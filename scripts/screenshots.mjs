@@ -683,7 +683,7 @@ async function run() {
   // ── Permanences and Jour J: « Épicerie de la Gare » (scripts/seed-demo-permanences.ts and
   //    scripts/seed-demo-day-of.ts), signed in as its organizer ─────────────────
   const epicerie = { email: "epicerie.admin@example.org", seed: "scripts/seed-demo-permanences.ts" }
-  const season = ONLY && !["admin-recurrence-form", "admin-recurrences"].some((n) => ONLY.has(n)) ? null : await signIn(browser, { ...epicerie, title: "Saison d'automne" })
+  const season = ONLY && !["admin-recurrence-form", "admin-recurrences", "admin-print-week"].some((n) => ONLY.has(n)) ? null : await signIn(browser, { ...epicerie, title: "Saison d'automne" })
   if (season) {
     const shifts = `${BASE}/admin/events/${season.eventId}/shifts`
     // « Répéter chaque semaine », filled: a Friday afternoon reception, Swiss holidays excluded
@@ -710,6 +710,13 @@ async function run() {
       await season.page.goto(shifts)
       await settle(season.page)
       await save(season.page, "admin-recurrences", { target: season.page.getByRole("region", { name: "Permanences récurrentes" }) })
+    })
+    // « Planning de la semaine » (#1507): the season's first week, days as columns and the
+    // permanences as rows, as the printable sheet shows it on screen before printing.
+    await shot("admin-print-week", async () => {
+      await season.page.goto(`${BASE}/api/admin/events/${season.eventId}/export/sheets/week`)
+      await settle(season.page)
+      await save(season.page, "admin-print-week", { target: season.page.locator("section.block").first() })
     })
     await season.context.close()
   }

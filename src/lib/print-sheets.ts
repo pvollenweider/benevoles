@@ -9,12 +9,13 @@ import { dayAxis, dayBands, shouldSplitDay, type DayBand } from "./day-sheet-ban
 import { conditionLine, scopeLine, confirmedLine, MULTIPLE_NOTE, numberNote, rowLabel, waitingLine, type AnswerSummary } from "./question-answer-summary"
 import { effectiveMinimum, placesInWords, shiftStaffingState, staffingStateText } from "./staffing"
 import { PRINT_BUTTON_SCRIPT_TAG } from "./inline-scripts"
+import { buildWeeks, rowTimeShown, type WeekCell } from "./weekly-grid"
 
 /**
- * Printable sheets (#400): paper still matters on site. Six views of one event, each a plain
+ * Printable sheets (#400): paper still matters on site. Seven views of one event, each a plain
  * HTML page designed for black-and-white printing: schedule per day, schedule per role, individual
- * schedule per volunteer, attendance sheet, list with phone numbers, summary of the answers to the
- * custom questions (#686). The two schedules reuse the Gantt of the full export (the product's
+ * schedule per volunteer, the week at a glance (#1507), attendance sheet, list with phone numbers,
+ * summary of the answers to the custom questions (#686). The two schedules reuse the Gantt of the full export (the product's
  * signature), restyled in monochrome; the role sheet only prints it when it adds information
  * (#1444), and the individual sheet shows contacts once then a table per day. Pure: the route only
  * loads the data and calls renderSheet.
@@ -23,6 +24,7 @@ import { PRINT_BUTTON_SCRIPT_TAG } from "./inline-scripts"
 export const SHEET_VIEWS = [
   { id: "day", name: "Planning par jour", description: "Pour chaque jour, la frise des postes avec les prénoms dans les créneaux, puis le détail avec les places libres.", audience: "volunteers" },
   { id: "role", name: "Planning par poste", description: "Une page par poste : ses créneaux, ses bénévoles, son responsable. À donner à chaque responsable.", audience: "volunteers" },
+  { id: "week", name: "Planning de la semaine", description: "Une page par semaine : les jours en colonnes, les horaires en lignes, les prénoms et le nombre d'inscrits dans chaque case. À afficher pour des permanences.", audience: "volunteers" },
   { id: "individual", name: "Planning individuel", description: "Une page par bénévole : ses contacts, puis ses créneaux de chaque jour avec ses coéquipiers. À remettre à l'arrivée.", audience: "volunteers" },
   { id: "attendance", name: "Feuille de présence", description: "Par créneau, une case à cocher par bénévole et des lignes vides pour les arrivées imprévues.", audience: "organizers" },
   { id: "phones", name: "Liste avec téléphones", description: "Tous les bénévoles par ordre alphabétique, une colonne par jour, avec téléphone, email et créneaux.", audience: "organizers" },
@@ -300,14 +302,15 @@ function bandCaptionRange(band: DayBand): string {
   return `de ${fmt(band.startMin)} à ${fmt(band.endMin)}`
 }
 
-function bandLegend(): string {
+/** `dash` says what « — » means on the sheet: nobody on a shift (day sheet), no shift that day (week). */
+function bandLegend(dash = "personne d'inscrit"): string {
   return `<ul class="legend" aria-label="Légende">
-        <li>Légende :</li>
+        <li aria-hidden="true">Légende :</li>
         <li><span class="swatch" aria-hidden="true"></span>complet</li>
         <li><span class="swatch swatch-free" aria-hidden="true"></span>places libres</li>
         <li><span class="swatch swatch-empty" aria-hidden="true"></span>personne</li>
         <li>2/3 inscrits / places</li>
-        <li>— personne d'inscrit</li>
+        <li>— ${dash}</li>
       </ul>`
 }
 
@@ -682,6 +685,51 @@ function individualView(d: SheetData): string {
   }).join("")
 }
 
+// ── The week at a glance (#1507) ───────────────────────────────────────────────────────────
+
+/** « 2/3 » only (owner's choice: the names already say who comes), spoken « 2 inscrits sur 3 places »; the hatching repeats it. */
+function weekCellState(c: WeekCell<SheetShift>): string {
+  return `<span class="fill-count mono" aria-hidden="true">${c.registered}/${c.capacity}</span><span class="sr-only">${placesInWords(c.registered, c.capacity)}</span>`
+}
+
+function weekCellHtml(c: WeekCell<SheetShift> | null): string {
+  if (!c) return `<td class="week-none"><span aria-hidden="true">—</span><span class="sr-only">pas de créneau</span></td>`
+  const fill = c.registered === 0 ? "empty" : c.registered < c.capacity ? "free" : "complete"
+  const names = c.names.length ? `<ul class="week-names" role="list">${c.names.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""
+  // Past four names a cell gets smaller type rather than pushing the week onto a second page.
+  return `<td data-fill="${fill}"${c.names.length > 4 ? ` class="dense"` : ""}>${names}<span class="week-state">${weekCellState(c)}</span></td>`
+}
+
+/** A row header: the label and the time range (or the label alone when it already says the time). */
+function weekRowHeader(role: string, label: string, startTime: string, endTime: string, roleCount: number): string {
+  const range = `<span class="mono nowrap">${esc(clockTime(startTime))}<span aria-hidden="true">–</span><span class="sr-only"> à </span>${esc(clockTime(endTime))}</span>`
+  const showRange = rowTimeShown({ label, startTime, endTime })
+  // With several postes, a screen reader hears the poste with each row: the group row is not repeated.
+  const rolePrefix = roleCount > 1 ? `<span class="sr-only">${esc(role)}, </span>` : ""
+  return `<th scope="row">${rolePrefix}${label ? `<span class="week-label">${esc(label)}</span>` : ""}${showRange ? range : ""}</th>`
+}
+
+function weekView(d: SheetData): string {
+  return buildWeeks(d.shifts).map((w, i) => {
+    const roleCount = w.groups.length
+    const title = `Semaine du ${fmtDayLong(w.days[0])} au ${fmtDay(w.days[6])}`
+    return `
+    <section class="block${i > 0 ? " page-before" : ""}">
+      ${sectionHead(esc(title), staffingLine(w.shifts))}
+      ${bandLegend("pas de créneau ce jour-là")}
+      <table class="week-table">
+        <caption class="sr-only">${esc(title)} : bénévoles et places par horaire et par jour</caption>
+        <colgroup><col class="w-row">${w.days.map(() => `<col>`).join("")}</colgroup>
+        <thead><tr><th scope="col">Horaire</th>${w.days.map((day) => `<th scope="col"><span aria-hidden="true">${esc(fmtDayShort(day))}</span><span class="sr-only">${esc(fmtDayLong(day))}</span></th>`).join("")}</tr></thead>
+        ${w.groups.map((g) => `<tbody>
+          ${roleCount > 1 ? `<tr class="week-role"><th scope="rowgroup" colspan="8">${esc(g.roleName)}</th></tr>` : ""}
+          ${g.rows.map((r) => `<tr>${weekRowHeader(g.roleName, r.label, r.startTime, r.endTime, roleCount)}${r.cells.map(weekCellHtml).join("")}</tr>`).join("")}
+        </tbody>`).join("")}
+      </table>
+    </section>`
+  }).join("")
+}
+
 /** Blank lines under each shift for people who turn up unannounced. */
 export const ATTENDANCE_SPARE_LINES = 2
 
@@ -770,7 +818,7 @@ function answersView(d: SheetData): string {
 }
 
 const BUILDERS: Record<SheetView, (d: SheetData) => string> = {
-  day: dayView, role: roleView, individual: individualView, attendance: attendanceView, phones: phonesView, answers: answersView,
+  day: dayView, role: roleView, week: weekView, individual: individualView, attendance: attendanceView, phones: phonesView, answers: answersView,
 }
 
 /**
@@ -779,7 +827,7 @@ const BUILDERS: Record<SheetView, (d: SheetData) => string> = {
  */
 export function renderSheet(view: SheetView, d: SheetData): string {
   const meta = SHEET_VIEWS.find((s) => s.id === view)!
-  const landscape = view === "day" || view === "role" || view === "phones"
+  const landscape = view === "day" || view === "role" || view === "week" || view === "phones"
   return `<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -882,6 +930,28 @@ export function renderSheet(view: SheetView, d: SheetData): string {
     .individual-table .next-day { white-space: nowrap; }
     .individual-table .with-cell { overflow-wrap: anywhere; }
 
+    /* ── The week at a glance (#1507): days as columns, time ranges as rows, the same black-and-white
+          fill as the dense day: white when complete, hatched with free places or nobody ───────── */
+    table.week-table { border-collapse: collapse; table-layout: fixed; width: 100%; margin: 4px 0 8px; }
+    .week-table col.w-row { width: 12%; }
+    .week-table th, .week-table td { border: 1px solid var(--rule); padding: 4px 5px; vertical-align: top; text-align: left; font-size: 12px; line-height: 1.3; }
+    .week-table thead th { font-size: 11px; font-weight: 700; white-space: nowrap; border-bottom: 2px solid var(--ink); background: #fff; }
+    .week-table tbody th { font-weight: 700; font-size: 11px; background: #fff; border-right: 2px solid var(--ink); }
+    .week-table .week-label { display: block; }
+    .week-table .week-role th { font-size: 12px; padding: 5px 5px 3px; border-top: 2px solid var(--ink); border-right: 1px solid var(--rule); background: var(--band); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .week-table td[data-fill="free"] { background: repeating-linear-gradient(135deg,#fff 0 3px,#d9d9d9 3px 5px); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .week-table td[data-fill="empty"] { background: repeating-linear-gradient(135deg,#fff 0 2px,#9a9a9a 2px 4px); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    /* Names and state on a white chip, legible on the hatching on screen as on paper. */
+    .week-names { list-style: none; margin: 0 0 2px; padding: 0; }
+    .week-names li, .week-state { display: table; background: #fff; padding: 0 2px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .week-names li { font-weight: 600; overflow-wrap: anywhere; }
+    .week-state { font-size: 11px; margin-top: 1px; }
+    .week-state .fill-count { margin-top: 0; padding: 0; }
+    .week-table td.dense { font-size: 10px; }
+    .week-table td.dense .week-state { font-size: 10px; }
+    .week-none { color: var(--ink-2); text-align: center !important; vertical-align: middle !important; }
+    .week-table tr { page-break-inside: avoid; break-inside: avoid; }
+
     /* ── Gantt (shared markup with the full export), monochrome and ink-sparing: white bars with a
           thick outline instead of solid fills, bold header text instead of a band ─────────── */
     /* Fixed layout (#923): the colgroup scales the time axis to the page width, so a long day
@@ -945,6 +1015,9 @@ export function renderSheet(view: SheetView, d: SheetData): string {
       .band-caption { font-size: 10px; }
       .phones-table th, .phones-table td { font-size: 11px; padding: 4px 6px; }
       .phones-table thead { display: table-header-group; }
+      .week-table thead { display: table-header-group; }
+      .week-table th, .week-table td { font-size: 11px; padding: 3px 4px; }
+      .week-table td.dense, .week-table td.dense .week-state { font-size: 9px; }
       .phones-table tbody tr:nth-child(even) th, .phones-table tbody tr:nth-child(even) td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .detail tbody tr:nth-child(even) td, .answers tbody tr:nth-child(even) th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }

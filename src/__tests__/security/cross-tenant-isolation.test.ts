@@ -306,6 +306,15 @@ describe("Events — cross-tenant isolation", () => {
     expect(res.status).toBe(404)
   })
 
+  it("GET /api/admin/events/[id]/export/week-csv returns 404 for an org-B event, reading only the scoped client (#1507)", async () => {
+    const { GET } = await import("@/app/api/admin/events/[id]/export/week-csv/route")
+    const db = setupGuard() // event.findFirst → null
+    const res = await GET(makeRequest("/api/admin/events/evt-b/export/week-csv"), params("evt-b"))
+    expect(res.status).toBe(404)
+    expect(db.event.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "evt-b" } }))
+    expect(prismaMock.event.findFirst).not.toHaveBeenCalled()
+  })
+
   it("GET /api/admin/events/[id]/export/attendance returns 404 for an org-B event", async () => {
     const { GET } = await import("@/app/api/admin/events/[id]/export/attendance/route")
     setupGuard() // event.findFirst → null

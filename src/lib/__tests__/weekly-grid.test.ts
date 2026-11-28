@@ -1,0 +1,145 @@
+import { describe, it, expect } from "vitest"
+import { buildWeeks, cellText, rowTimeShown, rowTitle, weekName, weekStartOf, weeklyCsv, type WeekGridShift } from "../weekly-grid"
+
+const shift = (over: Partial<WeekGridShift>): WeekGridShift => ({
+  roleName: "Accueil", label: "Accueil", date: "2026-11-30", startTime: "09:00", endTime: "12:00", capacity: 3, registrations: [], ...over,
+})
+const anna = { firstName: "Anna", lastName: "Müller" }
+const hoa = { firstName: "Hoa", lastName: "Nguyen" }
+const bilal = { firstName: "  Bilal ", lastName: "el Amrani" }
+
+describe("weekStartOf", () => {
+  it("gives the Monday of the calendar week, across months and years", () => {
+    expect(weekStartOf("2026-11-30")).toBe("2026-11-30") // a Monday
+    expect(weekStartOf("2026-12-06")).toBe("2026-11-30") // the Sunday after
+    expect(weekStartOf("2026-12-03")).toBe("2026-11-30")
+    expect(weekStartOf("2027-01-01")).toBe("2026-12-28") // a Friday, week begun in December
+  })
+})
+
+describe("weekName", () => {
+  it("writes the first name and the initial of the last name, trimmed and capitalised", () => {
+    expect(weekName(anna)).toBe("Anna M.")
+    expect(weekName(bilal)).toBe("Bilal E.")
+    expect(weekName({ firstName: "Lou", lastName: "" })).toBe("Lou")
+  })
+})
+
+describe("buildWeeks", () => {
+  it("puts one poste with regular slots on a Monday-to-Sunday grid, one row per time range", () => {
+    const weeks = buildWeeks([
+      shift({ date: "2026-11-30", registrations: [hoa, anna] }),
+      shift({ date: "2026-12-01", startTime: "12:00", endTime: "15:00" }),
+      shift({ date: "2026-12-04", registrations: [anna] }),
+    ])
+    expect(weeks).toHaveLength(1)
+    const [w] = weeks
+    expect(w.start).toBe("2026-11-30")
+    expect(w.days).toEqual(["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06"])
+    expect(w.groups.map((g) => g.roleName)).toEqual(["Accueil"])
+    const rows = w.groups[0].rows
+    expect(rows.map((r) => rowTitle(r))).toEqual(["09:00–12:00", "12:00–15:00"])
+    expect(rows[0].cells.map((c) => c?.names ?? null)).toEqual([["Anna M.", "Hoa N."], null, null, null, ["Anna M."], null, null])
+    expect(rows[0].cells[0]).toMatchObject({ registered: 2, capacity: 3 })
+    expect(rows[1].cells[1]).toMatchObject({ names: [], registered: 0, capacity: 3 })
+  })
+
+  it("groups several postes in the sheets' order: display order first, then first appearance", () => {
+    const [w] = buildWeeks([
+      shift({ roleName: "Cuisine", label: "Cuisine", displayOrder: 2 }),
+      shift({ roleName: "Accueil", label: "Accueil", displayOrder: 1, date: "2026-12-01" }),
+      shift({ roleName: "Bar", label: "Bar", displayOrder: 2, date: "2026-12-02" }),
+    ])
+    expect(w.groups.map((g) => g.roleName)).toEqual(["Accueil", "Cuisine", "Bar"])
+  })
+
+  it("keeps irregular hours apart: one row per distinct range, empty on the days without it", () => {
+    const [w] = buildWeeks([
+      shift({ date: "2026-11-30", startTime: "09:00", endTime: "12:00" }),
+      shift({ date: "2026-12-01", startTime: "10:00", endTime: "13:00" }),
+      shift({ date: "2026-12-02", startTime: "09:00", endTime: "11:00" }),
+    ])
+    const rows = w.groups[0].rows
+    expect(rows.map(rowTitle)).toEqual(["09:00–11:00", "09:00–12:00", "10:00–13:00"])
+    expect(rows[1].cells.map((c) => c !== null)).toEqual([true, false, false, false, false, false, false])
+  })
+
+  it("splits two shifts at the same time by their own label, and merges two identical ones", () => {
+    const [w] = buildWeeks([
+      shift({ label: "Entrée" }),
+      shift({ label: "Sortie" }),
+      shift({ label: "Entrée", capacity: 2, registrations: [anna] }),
+    ])
+    const rows = w.groups[0].rows
+    expect(rows.map(rowTitle)).toEqual(["Entrée 09:00–12:00", "Sortie 09:00–12:00"])
+    expect(rows[0].cells[0]).toMatchObject({ names: ["Anna M."], registered: 1, capacity: 5 })
+  })
+
+  it("makes one week per calendar week, a week across two months included, in order", () => {
+    const weeks = buildWeeks([
+      shift({ date: "2026-12-07" }),
+      shift({ date: "2026-11-30" }),
+      shift({ date: "2026-12-06", startTime: "15:00", endTime: "18:00" }),
+    ])
+    expect(weeks.map((w) => w.start)).toEqual(["2026-11-30", "2026-12-07"])
+    expect(weeks[0].shifts).toHaveLength(2)
+    expect(weeks[0].groups[0].rows[1].cells[6]).not.toBeNull() // Sunday 6 December
+  })
+
+  it("keeps a night shift on the day it starts", () => {
+    const [w] = buildWeeks([shift({ date: "2026-12-06", startTime: "22:00", endTime: "02:00" })])
+    expect(w.start).toBe("2026-11-30")
+    expect(w.groups[0].rows[0].cells[6]).not.toBeNull()
+    expect(rowTitle(w.groups[0].rows[0])).toBe("22:00–02:00")
+  })
+
+  it("returns no week without shifts", () => {
+    expect(buildWeeks([])).toEqual([])
+  })
+})
+
+describe("row titles", () => {
+  it("drops the range when the label already says the start time, with or without its zero", () => {
+    expect(rowTitle({ label: "Matin 09:00 - 12:00", startTime: "09:00", endTime: "12:00" })).toBe("Matin 09:00 - 12:00")
+    expect(rowTimeShown({ label: "Matin 9:00", startTime: "09:00", endTime: "12:00" })).toBe(false)
+    expect(rowTitle({ label: "Matin", startTime: "09:00", endTime: "12:00" })).toBe("Matin 09:00–12:00")
+    // « 9:00 » inside « 19:00 » is not the start time.
+    expect(rowTimeShown({ label: "Soirée 19:00", startTime: "09:00", endTime: "12:00" })).toBe(true)
+  })
+})
+
+describe("weeklyCsv", () => {
+  it("writes, per week, a title, a header with dated days, one line per row, and an empty line between weeks", () => {
+    const csv = weeklyCsv(buildWeeks([
+      shift({ date: "2026-11-30", registrations: [hoa, anna] }),
+      shift({ roleName: "Cuisine", label: "Cuisine", date: "2026-12-02", startTime: "12:00", endTime: "15:00", capacity: 2 }),
+      shift({ date: "2026-12-08" }),
+    ]))
+    expect(csv.startsWith("﻿")).toBe(true)
+    const lines = csv.slice(1).split("\r\n")
+    expect(lines).toEqual([
+      "Semaine du 30/11/2026 au 06/12/2026",
+      "Poste;Horaire;Lundi 30/11/2026;Mardi 01/12/2026;Mercredi 02/12/2026;Jeudi 03/12/2026;Vendredi 04/12/2026;Samedi 05/12/2026;Dimanche 06/12/2026",
+      "Accueil;09:00–12:00;Anna M., Hoa N. (2/3);;;;;;",
+      "Cuisine;12:00–15:00;;;aucun inscrit (0/2);;;;",
+      "",
+      "Semaine du 07/12/2026 au 13/12/2026",
+      "Poste;Horaire;Lundi 07/12/2026;Mardi 08/12/2026;Mercredi 09/12/2026;Jeudi 10/12/2026;Vendredi 11/12/2026;Samedi 12/12/2026;Dimanche 13/12/2026",
+      "Accueil;09:00–12:00;;aucun inscrit (0/3);;;;;",
+      "",
+    ])
+  })
+
+  it("neutralises a name a spreadsheet would read as a formula", () => {
+    const csv = weeklyCsv(buildWeeks([shift({ registrations: [{ firstName: "=HYPERLINK(1)", lastName: "X" }] })]))
+    expect(csv).toContain("'=HYPERLINK(1) X. (1/3)")
+  })
+
+  it("says so when there is no shift at all", () => {
+    expect(weeklyCsv([])).toBe("﻿Aucun créneau.\r\n")
+  })
+
+  it("leaves a day without a shift empty", () => {
+    expect(cellText(null)).toBe("")
+  })
+})

@@ -200,7 +200,7 @@ describe("split day sheet (#1431)", () => {
   it("uses the full legend: a visible title, the count sample and the empty-cell sample", () => {
     const html = renderSheet("day", sheet(denseDay()))
     expect(html).toContain('<ul class="legend" aria-label="Légende">')
-    expect(html).toContain("<li>Légende :</li>")
+    expect(html).toContain(`<li aria-hidden="true">Légende :</li>`)
     expect(html).toContain("2/3 inscrits / places</li>")
     expect(html).toContain("— personne d'inscrit</li>")
   })

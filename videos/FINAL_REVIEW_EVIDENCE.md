@@ -1555,3 +1555,7 @@ Une fois le premier secteur enregistré, la carte **Secteurs** des informations 
 **ORG_EMAIL_SETTINGS — READY, publiée, révision 7.** Le texte d'aide du résumé quotidien et de l'alerte immédiate est à jour. [Revue](evidence/batch44/org-email-settings/review.md).
 
 - **EVENT_VISIBILITY_REGISTRATION_WINDOW**, lot 44 phase C : prise 2 non retenue ; le menu natif n'apparaît pas dans la capture et la sélection Archivé suit sa mention. Voir [la revue](evidence/batch44/event-visibility-registration-window/review.md).
+
+## Planning de la semaine (#1507)
+
+La page « Documents à imprimer » gagne deux lignes dans « À afficher ou à remettre aux bénévoles » : **Planning de la semaine** et **Planning de la semaine (CSV)**. L'image d'**EVENT_REPORTS** (`event-reports`) sur cette liste est donc périmée, sans erreur de fond : sa narration ne compte pas les documents, et ses sélecteurs visent les liens par leur début d'intitulé, qui ne change pas. La vidéo, déjà à refilmer (voir plus haut), peut au même tournage présenter la nouvelle feuille ; rien à refaire d'ici là.

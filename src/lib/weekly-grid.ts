@@ -1,0 +1,187 @@
+// SPDX-FileCopyrightText: 2026 Philippe Vollenweider
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { csvDocument } from "./data-export"
+import { normalizeName } from "./gantt-utils"
+
+/**
+ * The week at a glance (#1507): one grid per calendar week, Monday to Sunday, the days as
+ * columns and each poste's time ranges as rows, a cell holding the confirmed volunteers of that
+ * shift and how full it is. Built for weekly permanences, where seven daily sheets hid the week.
+ * Pure: the printable sheet (print-sheets.ts) and the CSV route both read this grid.
+ */
+
+export type WeekGridVolunteer = { firstName: string; lastName: string }
+
+export type WeekGridShift = {
+  roleName: string
+  label: string
+  /** "YYYY-MM-DD": the day the shift starts, so a night shift stays on its first day. */
+  date: string
+  startTime: string
+  endTime: string
+  capacity: number
+  displayOrder?: number
+  registrations: WeekGridVolunteer[]
+}
+
+/** One day of one row: the shift (several when two identical ones exist), its names and its fill. */
+export type WeekCell<S extends WeekGridShift = WeekGridShift> = {
+  shifts: S[]
+  /** « Prénom N. », sorted by first name. */
+  names: string[]
+  registered: number
+  capacity: number
+}
+
+export type WeekRow<S extends WeekGridShift = WeekGridShift> = {
+  roleName: string
+  /** The shift's own label, empty when it only repeats the poste. */
+  label: string
+  startTime: string
+  endTime: string
+  /** Seven cells, Monday first; null when this row has no shift that day. */
+  cells: (WeekCell<S> | null)[]
+}
+
+export type WeekGroup<S extends WeekGridShift = WeekGridShift> = { roleName: string; rows: WeekRow<S>[] }
+
+export type Week<S extends WeekGridShift = WeekGridShift> = {
+  /** Monday, "YYYY-MM-DD". */
+  start: string
+  /** The seven days, Monday to Sunday. */
+  days: string[]
+  groups: WeekGroup<S>[]
+  /** Every shift of the week, for the section's figures. */
+  shifts: S[]
+}
+
+const DAY_MS = 86_400_000
+
+function addDays(iso: string, n: number): string {
+  return new Date(Date.parse(`${iso}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10)
+}
+
+/** The Monday of the calendar week holding `iso` (dates are calendar days, read in UTC). */
+export function weekStartOf(iso: string): string {
+  const weekday = new Date(`${iso}T00:00:00Z`).getUTCDay() // 0 = Sunday
+  return addDays(iso, -((weekday + 6) % 7))
+}
+
+/** « Anna M. »: the first name and the initial of the last name, as the owner chose for the grid. */
+export function weekName(v: WeekGridVolunteer): string {
+  const first = normalizeName(v.firstName)
+  const initial = normalizeName(v.lastName).charAt(0).toUpperCase()
+  return [first, initial ? `${initial}.` : ""].filter(Boolean).join(" ")
+}
+
+const ownLabel = (s: WeekGridShift) => {
+  const label = normalizeName(s.label)
+  return label && label !== normalizeName(s.roleName) ? label : ""
+}
+
+/** Postes in the order of the other sheets: lowest display order first, then first appearance. */
+function roleOrder(shifts: WeekGridShift[]): string[] {
+  const first = new Map<string, number>()
+  const order = new Map<string, number>()
+  shifts.forEach((s, i) => {
+    if (!first.has(s.roleName)) first.set(s.roleName, i)
+    order.set(s.roleName, Math.min(order.get(s.roleName) ?? Infinity, s.displayOrder ?? 0))
+  })
+  return [...first.keys()].sort((a, b) => (order.get(a)! - order.get(b)!) || first.get(a)! - first.get(b)!)
+}
+
+const byDateTime = (a: WeekGridShift, b: WeekGridShift) =>
+  a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime) || a.roleName.localeCompare(b.roleName, "fr")
+
+function cellOf<S extends WeekGridShift>(shifts: S[]): WeekCell<S> {
+  const people = shifts.flatMap((s) => s.registrations)
+  const names = people
+    .map((v) => ({ name: weekName(v), sort: `${normalizeName(v.firstName)} ${normalizeName(v.lastName)}` }))
+    .sort((a, b) => a.sort.localeCompare(b.sort, "fr"))
+    .map((p) => p.name)
+  return { shifts, names, registered: people.length, capacity: shifts.reduce((n, s) => n + s.capacity, 0) }
+}
+
+/**
+ * The weeks of an event, in order, each with only the weeks' own shifts. A row is one poste, one
+ * own label and one time range; rows sort by start then end time. Two shifts with the same poste,
+ * label, times and day share their cell (their names and places add up).
+ */
+export function buildWeeks<S extends WeekGridShift>(shifts: S[]): Week<S>[] {
+  const sorted = [...shifts].sort(byDateTime)
+  const roles = roleOrder(sorted)
+  const byWeek = new Map<string, S[]>()
+  for (const s of sorted) {
+    const start = weekStartOf(s.date)
+    byWeek.set(start, [...(byWeek.get(start) ?? []), s])
+  }
+  return [...byWeek.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([start, weekShifts]) => {
+    const days = Array.from({ length: 7 }, (_, i) => addDays(start, i))
+    const groups = roles
+      .filter((role) => weekShifts.some((s) => s.roleName === role))
+      .map((role) => {
+        const rows = new Map<string, { label: string; startTime: string; endTime: string; perDay: Map<string, S[]> }>()
+        for (const s of weekShifts.filter((x) => x.roleName === role)) {
+          const label = ownLabel(s)
+          const key = `${s.startTime}|${s.endTime}|${label}`
+          const row = rows.get(key) ?? { label, startTime: s.startTime, endTime: s.endTime, perDay: new Map<string, S[]>() }
+          row.perDay.set(s.date, [...(row.perDay.get(s.date) ?? []), s])
+          rows.set(key, row)
+        }
+        const ordered = [...rows.values()].sort((a, b) =>
+          a.startTime.localeCompare(b.startTime) || a.endTime.localeCompare(b.endTime) || a.label.localeCompare(b.label, "fr"))
+        return {
+          roleName: role,
+          rows: ordered.map((r) => ({
+            roleName: role, label: r.label, startTime: r.startTime, endTime: r.endTime,
+            cells: days.map((d) => (r.perDay.has(d) ? cellOf(r.perDay.get(d)!) : null)),
+          })),
+        }
+      })
+    return { start, days, groups, shifts: weekShifts }
+  })
+}
+
+/** The row's time range, unless its label already says it (« Matin 09:00 - 12:00 »). */
+export function rowTimeShown(row: Pick<WeekRow, "label" | "startTime" | "endTime">): boolean {
+  if (!row.label) return true
+  // « 09:00 », or « 9:00 » without its leading zero.
+  // Not preceded by a digit, so « 9:00 » is not found inside « 19:00 ».
+  const short = row.startTime.replace(/^0(\d)/, "$1")
+  return ![row.startTime, short].some((t) => new RegExp(`(^|\\D)${t}`).test(row.label))
+}
+
+/** « Matin 09:00–12:00 », « 09:00–12:00 », or the label alone when it already holds the time. */
+export function rowTitle(row: Pick<WeekRow, "label" | "startTime" | "endTime">): string {
+  const range = `${row.startTime}–${row.endTime}`
+  if (!row.label) return range
+  return rowTimeShown(row) ? `${row.label} ${range}` : row.label
+}
+
+/** « Anna M., Hoa N. (2/3) », « aucun inscrit (0/3) », or "" without a shift: one CSV cell. */
+export function cellText(cell: WeekCell | null): string {
+  if (!cell) return ""
+  const figures = `(${cell.registered}/${cell.capacity})`
+  return cell.names.length ? `${cell.names.join(", ")} ${figures}` : `aucun inscrit ${figures}`
+}
+
+const csvDate = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`
+const DAY_NAMES = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"]
+
+/**
+ * The same grid for a spreadsheet: per week, a title line, a header (« Poste », « Horaire », then
+ * the seven days with their date), one line per row, and an empty line before the next week. The
+ * shared serializer adds the BOM and semicolons Excel expects and neutralises formulas.
+ */
+export function weeklyCsv(weeks: Week[]): string {
+  const lines: string[][] = []
+  weeks.forEach((w, i) => {
+    if (i > 0) lines.push([])
+    lines.push([`Semaine du ${csvDate(w.days[0])} au ${csvDate(w.days[6])}`])
+    lines.push(["Poste", "Horaire", ...w.days.map((d, k) => `${DAY_NAMES[k]} ${csvDate(d)}`)])
+    for (const g of w.groups) for (const r of g.rows) lines.push([g.roleName, rowTitle(r), ...r.cells.map(cellText)])
+  })
+  const [first, ...rest] = lines.length ? lines : [["Aucun créneau."]]
+  return csvDocument(first, rest)
+}
