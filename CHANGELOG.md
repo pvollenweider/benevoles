@@ -22,11 +22,13 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Modifié
 
+- **Planning de la semaine** : quand le nombre d'inscrits est masqué, une case sans inscrit affiche un tiret au lieu de « personne ».
 - **Planning de la semaine** : avec plusieurs postes, le poste figure en tête de chaque ligne, dans la colonne « Poste et horaire », au lieu d'une ligne de séparation par poste : la semaine tient en moins de place.
 - **Modèles d'activité régulière** : épicerie participative, distribution alimentaire, permanence d'accueil et repair café créent maintenant un an de permanences au lieu de 13 semaines. Une activité qui tourne toute l'année n'a plus à être prolongée, et la page publique propose d'emblée un bouton par mois.
 
 ### Corrigé
 
+- **Documents à imprimer** : les plannings par jour, par poste et de la semaine rangent les postes dans l'ordre choisi dans l'administration, comme le CSV de la semaine et l'export complet, et non plus dans l'ordre où ils apparaissent.
 - **Écrire aux bénévoles** : si le serveur ne répond pas, l'aperçu le dit au lieu de laisser un bouton sans effet. À l'envoi, le message indique que l'envoi n'est pas confirmé et renvoie à « Messages envoyés » avant tout nouvel essai, au lieu d'un bouton bloqué ; ce message, comme un refus du serveur, prend le focus pour être lu par les lecteurs d'écran.
 - **Filtres par tag** (membres, disponibilités, invitations) : les tags suivent l'ordre alphabétique français, accents et majuscules compris ; « Électricien » ne passe plus après « zone ».
 

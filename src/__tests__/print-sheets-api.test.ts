@@ -43,6 +43,18 @@ describe("GET /api/admin/events/[id]/export/sheets/[view]", () => {
     expect(await (await get("attendance")).text()).toContain("☑")
   })
 
+  // #1507 review: the sheets loaded no display order, so postes came in order of first appearance
+  // while the week CSV followed the administration's order.
+  it("orders the postes as set in the administration, not by first appearance", async () => {
+    const shift = (id: string, roleName: string, startTime: string, displayOrder: number) => ({
+      ...event.shifts[0], id, roleName, label: roleName, startTime, endTime: "23:00", displayOrder, registrations: [],
+    })
+    findFirst.mockResolvedValue({ ...event, shifts: [shift("a", "Réception", "08:00", 2), shift("b", "Mise en rayon", "09:00", 1)] })
+    const html = await (await get("week")).text()
+    expect(findFirst.mock.calls[0][0].select.shifts.select.displayOrder).toBe(true)
+    expect(html.indexOf("Mise en rayon")).toBeLessThan(html.indexOf("Réception"))
+  })
+
   it("returns 404 for an unknown view, before reading anything, and for an event of another organization", async () => {
     expect((await get("badges")).status).toBe(404)
     expect(findFirst).not.toHaveBeenCalled()

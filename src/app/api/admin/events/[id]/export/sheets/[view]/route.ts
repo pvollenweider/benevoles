@@ -37,7 +37,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
         where: { status: { not: "cancelled" }, ...sector.shiftWhere },
         orderBy: [{ date: "asc" }, { startTime: "asc" }, { displayOrder: "asc" }],
         select: {
-          id: true, roleName: true, label: true, date: true, startTime: true, endTime: true, capacity: true, minVolunteers: true,
+          id: true, roleName: true, label: true, date: true, startTime: true, endTime: true, capacity: true, minVolunteers: true, displayOrder: true,
           locationDetails: true, contactName: true, contactPhone: true, instructions: true,
           registrations: {
             where: { status: "active" },
@@ -68,6 +68,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     shifts: event.shifts.map((s) => withSectorLeaders(withDayContact({
       id: s.id, roleName: s.roleName, label: s.label, date: s.date.toISOString().slice(0, 10),
       startTime: s.startTime, endTime: s.endTime, capacity: s.capacity, minVolunteers: s.minVolunteers,
+      // The postes in the order set in the administration (#1507 review): every sheet and the week CSV agree.
+      displayOrder: s.displayOrder,
       locationDetails: s.locationDetails, contactName: s.contactName, contactPhone: s.contactPhone, instructions: s.instructions,
       registrations: s.registrations.map((r) => ({
         id: r.volunteer.id, firstName: r.volunteer.firstName, lastName: r.volunteer.lastName, email: r.volunteer.email,

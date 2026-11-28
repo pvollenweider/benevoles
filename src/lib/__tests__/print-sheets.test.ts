@@ -589,6 +589,38 @@ describe("print sheets: Planning de la semaine", () => {
     expect(one).toContain(`<th scope="col">Horaire</th>`)
   })
 
+  it("hides the counts, hatching and legend for a poster, and shows a dash in a cell nobody took", () => {
+    const hidden = renderSheet("week", { ...week, hideCounts: true, countsToggleHref: "/api/admin/events/e1/export/sheets/week" })
+    expect(hidden).not.toContain(`class="fill-count`)
+    expect(hidden).not.toContain(`<td data-fill`)
+    expect(hidden).not.toContain(`class="legend"`)
+    expect(hidden).toContain("<li>Anna M.</li><li>Hoa N.</li>")
+    // A dash, like a day without the shift (owner's choice); « personne » for a screen reader.
+    expect(hidden).toContain(`<td class="week-none"><span aria-hidden="true">—</span><span class="sr-only">personne</span></td>`)
+    expect(hidden).not.toContain(`<span class="muted">personne</span>`)
+    // The week's figures shrink to the number of shifts.
+    expect(hidden).toContain(`<p class="stats">3 créneaux</p>`)
+    expect(hidden).toContain(`<a class="toggle-link" href="/api/admin/events/e1/export/sheets/week">Afficher le nombre d'inscrits</a>`)
+  })
+
+  it("offers to hide the counts on the week sheet only, a link that is never printed", () => {
+    const shown = renderSheet("week", { ...week, countsToggleHref: "/x?inscrits=masquer" })
+    expect(shown).toContain(`<a class="toggle-link" href="/x?inscrits=masquer">Masquer le nombre d'inscrits</a>`)
+    expect(shown).toContain(".print-btn, .toggle-link { display: none; }")
+    expect(renderSheet("day", { ...data, countsToggleHref: "/x" })).not.toContain("toggle-link\" href")
+    expect(renderSheet("week", week)).not.toContain(`<a class="toggle-link"`)
+  })
+
+  it("toggles `inscrits=masquer` in a relative link, keeping the sector filter", () => {
+    const base = "https://app.example.org/api/admin/events/e1/export/sheets/week"
+    expect(weekCountsHidden(base)).toBe(false)
+    expect(weekCountsToggleHref(base)).toBe("/api/admin/events/e1/export/sheets/week?inscrits=masquer")
+    expect(weekCountsToggleHref(`${base}?secteur=s1`)).toBe("/api/admin/events/e1/export/sheets/week?secteur=s1&inscrits=masquer")
+    expect(weekCountsHidden(`${base}?secteur=s1&inscrits=masquer`)).toBe(true)
+    expect(weekCountsToggleHref(`${base}?secteur=s1&inscrits=masquer`)).toBe("/api/admin/events/e1/export/sheets/week?secteur=s1")
+    expect(weekCountsHidden(`${base}?inscrits=autre`)).toBe(false)
+  })
+
   it("makes a crowded cell smaller instead of letting it grow", () => {
     const five = Array.from({ length: 5 }, (_, i) => ({ firstName: `P${i}`, lastName: "X", email: null, phone: null }))
     const crowded = renderSheet("week", { ...week, shifts: [shift({ id: "c", date: "2026-11-30", capacity: 6, registrations: five })] })
