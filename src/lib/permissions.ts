@@ -89,6 +89,7 @@ export const PERMISSIONS: Record<string, Partial<Record<Method, Level>>> = {
   "events/[id]/export/badges": { GET: "organizer" },
   "events/[id]/export/pdf": { GET: "organizer" },
   "events/[id]/export/sheets/[view]": { GET: "organizer" },
+  "events/[id]/export/week-csv": { GET: "organizer" },
   // Front-desk access of one event (#1142): created, listed, resent and revoked by an owner only,
   // from the event's day-of page. The role itself is never an admin level.
   "events/[id]/front-desk-access": { GET: "owner", POST: "owner" },

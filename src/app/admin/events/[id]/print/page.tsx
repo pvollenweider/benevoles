@@ -161,7 +161,11 @@ export default async function ReportsPage({ params, searchParams }: { params: Pr
       <section aria-labelledby="reports-volunteers" className="space-y-2">
         <h2 id="reports-volunteers" className="text-base font-semibold text-gray-900">À afficher ou à remettre aux bénévoles</h2>
         <ul role="list" className="bg-white border border-gray-200 rounded-xl divide-y divide-gray-100">
-          {forVolunteers.map((v) => row(withSectorFilter(`${base}/sheets/${v.id}`, sector.filter), v.name, v.description))}
+          {forVolunteers.flatMap((v) => [
+            row(withSectorFilter(`${base}/sheets/${v.id}`, sector.filter), v.name, v.description),
+            // The week at a glance (#1507) also as a spreadsheet, right under it: the same grid, names and places only.
+            ...(v.id === "week" ? [row(withSectorFilter(`${base}/week-csv`, sector.filter), "Planning de la semaine (CSV)", "Le même tableau pour un tableur : une ligne par horaire, une colonne par jour, avec les prénoms et le nombre d'inscrits.", undefined, "download")] : []),
+          ])}
         </ul>
       </section>
 

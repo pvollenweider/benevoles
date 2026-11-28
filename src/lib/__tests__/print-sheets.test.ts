@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { answerSummary } from "../question-answer-summary"
 import { EMERGENCY_NOTE } from "../shift-info"
+import { weekCountsHidden, weekCountsToggleHref } from "../print-sheets"
 import { ATTENDANCE_SPARE_LINES, emailWithBreaks, ganttOf, isSheetView, mergeTouchingShifts, phoneDays, renderSheet, roleTimelineAddsInfo, SHEET_VIEWS, staffingLine, volunteersOf, type SheetData, type SheetShift } from "../print-sheets"
 
 const alice = { firstName: "Alice", lastName: "Martin", email: "alice@x.ch", phone: "079 1", comment: null, checkedIn: true }
@@ -32,8 +33,8 @@ describe("print sheets", () => {
     expect(renderSheet("day", { ...data, shifts: [], sectorCaption: "Secteur : Parking" })).toContain("Aucun créneau dans ce choix (Secteur : Parking).")
   })
 
-  it("knows its six views, volunteers' first", () => {
-    expect(SHEET_VIEWS.map((v) => v.id)).toEqual(["day", "role", "individual", "attendance", "phones", "answers"])
+  it("knows its seven views, volunteers' first", () => {
+    expect(SHEET_VIEWS.map((v) => v.id)).toEqual(["day", "role", "week", "individual", "attendance", "phones", "answers"])
     expect(isSheetView("day")).toBe(true)
     expect(isSheetView("badge")).toBe(false)
   })
@@ -522,3 +523,105 @@ describe("volunteersOf identity", () => {
     expect(html).toContain("<colgroup>")
   })
 })
+
+// The week at a glance (#1507): one table per week, days as columns, time ranges as rows.
+describe("print sheets: Planning de la semaine", () => {
+  const anna = { firstName: "Anna", lastName: "Müller", email: "anna@example.org", phone: "079 555 10 10" }
+  const hoa = { firstName: "Hoa", lastName: "Nguyen", email: null, phone: null }
+  const week: SheetData = {
+    ...data,
+    shifts: [
+      shift({ id: "w1", roleName: "Accueil", label: "Matin 09:00 - 12:00", date: "2026-11-30", startTime: "09:00", endTime: "12:00", capacity: 3, registrations: [hoa, anna] }),
+      shift({ id: "w2", roleName: "Accueil", label: "Accueil", date: "2026-12-02", startTime: "15:00", endTime: "18:00", capacity: 2, registrations: [anna, hoa] }),
+      shift({ id: "w3", roleName: "Cuisine", label: "Cuisine", date: "2026-12-01", startTime: "12:00", endTime: "15:00", capacity: 2 }),
+      shift({ id: "w4", roleName: "Accueil", label: "Accueil", date: "2026-12-07", startTime: "15:00", endTime: "18:00", capacity: 1 }),
+    ],
+  }
+  const html = renderSheet("week", week)
+
+  it("prints in landscape, one section per week, Monday to Sunday with the week's figures", () => {
+    expect(html).toContain("size: A4 landscape")
+    expect(html).toContain("Semaine du lundi 30 novembre au dimanche 6 décembre 2026")
+    expect(html).toContain("Semaine du lundi 7 décembre au dimanche 13 décembre 2026")
+    expect(html.match(/<table class="week-table">/g)).toHaveLength(2)
+    expect(html.match(/class="block page-before"/g)).toHaveLength(1)
+    expect(html).toContain(`<span aria-hidden="true">lun. 30 nov.</span><span class="sr-only">lundi 30 novembre</span>`)
+    // Only the days with a shift: Monday, Tuesday and Wednesday of the first week.
+    expect(html).not.toContain("jeu. 3 déc.")
+    expect(html).not.toContain("dim. 6 déc.")
+  })
+
+  it("writes first names and initials, never a phone or an email", () => {
+    expect(html).toContain("<li>Anna M.</li><li>Hoa N.</li>")
+    expect(html).not.toContain("079 555 10 10")
+    expect(html).not.toContain("anna@example.org")
+    expect(html).not.toContain("Müller")
+  })
+
+  it("puts the count in the corner of a cell with free places, none on a full one, spoken in words", () => {
+    expect(html).toContain(`<td data-fill="free" class="with-count">`)
+    expect(html).toContain(`<span class="week-state"><span class="fill-count mono" aria-hidden="true">2/3</span><span class="sr-only">2 inscrits sur 3 places</span></span>`)
+    // A full shift: no figure, its white cell says it, « complet » for a screen reader.
+    expect(html).toContain(`<td data-fill="complete"><ul class="week-names" role="list"><li>Anna M.</li><li>Hoa N.</li></ul><span class="sr-only">complet</span></td>`)
+    expect(html).not.toContain(">2/2<")
+    expect(html).toContain(`<td data-fill="empty" class="with-count">`)
+    expect(html).toContain(`<span class="fill-count mono" aria-hidden="true">0/2</span><span class="sr-only">0 inscrit sur 2 places</span>`)
+    expect(html).toContain(".week-state { position: absolute; right: 4px; bottom: 3px;")
+    expect(html).not.toMatch(/places? libres?<\/span>/)
+    expect(html).not.toContain("<strong>Complet</strong>")
+    expect(html).toContain(`<td class="week-none"><span aria-hidden="true">—</span><span class="sr-only">pas de créneau</span></td>`)
+    // Its legend says what the dash means here, unlike the day sheet's.
+    expect(html).toContain("<li>— pas cet horaire ce jour-là</li>")
+    expect(html).not.toContain("<li>— personne d'inscrit</li>")
+  })
+
+  it("groups the rows by poste, the poste said with each row to a screen reader, and a label holding the time is not repeated", () => {
+    expect(html).toContain(`<th scope="rowgroup" colspan="4">Accueil</th>`)
+    expect(html).toContain(`<th scope="rowgroup" colspan="4">Cuisine</th>`)
+    expect(html).toContain(`<th scope="row"><span class="sr-only">Accueil, </span><span class="week-label">Matin 09:00 - 12:00</span></th>`)
+    expect(html).toContain(`<th scope="row"><span class="sr-only">Accueil, </span><span class="mono nowrap">15:00<span aria-hidden="true">–</span><span class="sr-only"> à </span>18:00</span></th>`)
+  })
+
+  it("has no group row and no poste prefix with a single poste", () => {
+    const one = renderSheet("week", { ...week, shifts: week.shifts.filter((s) => s.roleName === "Accueil") })
+    expect(one).not.toContain(`scope="rowgroup"`)
+    expect(one).not.toContain(`<span class="sr-only">Accueil, </span>`)
+  })
+
+  it("hides the counts, hatching and legend for a poster, and says « personne » in a cell nobody took", () => {
+    const hidden = renderSheet("week", { ...week, hideCounts: true, countsToggleHref: "/api/admin/events/e1/export/sheets/week" })
+    expect(hidden).not.toContain(`class="fill-count`)
+    expect(hidden).not.toContain(`<td data-fill`)
+    expect(hidden).not.toContain(`class="legend"`)
+    expect(hidden).toContain("<li>Anna M.</li><li>Hoa N.</li>")
+    expect(hidden).toContain(`<span class="muted">personne</span>`)
+    // The week's figures shrink to the number of shifts.
+    expect(hidden).toContain(`<p class="stats">3 créneaux</p>`)
+    expect(hidden).toContain(`<a class="toggle-link" href="/api/admin/events/e1/export/sheets/week">Afficher le nombre d'inscrits</a>`)
+  })
+
+  it("offers to hide the counts on the week sheet only, a link that is never printed", () => {
+    const shown = renderSheet("week", { ...week, countsToggleHref: "/x?inscrits=masquer" })
+    expect(shown).toContain(`<a class="toggle-link" href="/x?inscrits=masquer">Masquer le nombre d'inscrits</a>`)
+    expect(shown).toContain(".print-btn, .toggle-link { display: none; }")
+    expect(renderSheet("day", { ...data, countsToggleHref: "/x" })).not.toContain("toggle-link\" href")
+    expect(renderSheet("week", week)).not.toContain(`<a class="toggle-link"`)
+  })
+
+  it("toggles `inscrits=masquer` in a relative link, keeping the sector filter", () => {
+    const base = "https://app.example.org/api/admin/events/e1/export/sheets/week"
+    expect(weekCountsHidden(base)).toBe(false)
+    expect(weekCountsToggleHref(base)).toBe("/api/admin/events/e1/export/sheets/week?inscrits=masquer")
+    expect(weekCountsToggleHref(`${base}?secteur=s1`)).toBe("/api/admin/events/e1/export/sheets/week?secteur=s1&inscrits=masquer")
+    expect(weekCountsHidden(`${base}?secteur=s1&inscrits=masquer`)).toBe(true)
+    expect(weekCountsToggleHref(`${base}?secteur=s1&inscrits=masquer`)).toBe("/api/admin/events/e1/export/sheets/week?secteur=s1")
+    expect(weekCountsHidden(`${base}?inscrits=autre`)).toBe(false)
+  })
+
+  it("makes a crowded cell smaller instead of letting it grow", () => {
+    const five = Array.from({ length: 5 }, (_, i) => ({ firstName: `P${i}`, lastName: "X", email: null, phone: null }))
+    const crowded = renderSheet("week", { ...week, shifts: [shift({ id: "c", date: "2026-11-30", capacity: 6, registrations: five })] })
+    expect(crowded).toContain(`<td data-fill="free" class="with-count dense">`)
+  })
+})
+
