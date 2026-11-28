@@ -25,6 +25,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Planning de la semaine** : quand le nombre d'inscrits est masqué, une case sans inscrit affiche un tiret au lieu de « personne ».
 - **Planning de la semaine** : avec plusieurs postes, le poste figure en tête de chaque ligne, dans la colonne « Poste et horaire », au lieu d'une ligne de séparation par poste : la semaine tient en moins de place.
 - **Modèles d'activité régulière** : épicerie participative, distribution alimentaire, permanence d'accueil et repair café créent maintenant un an de permanences au lieu de 13 semaines. Une activité qui tourne toute l'année n'a plus à être prolongée, et la page publique propose d'emblée un bouton par mois.
+- **Qualité du code** : les appels à `parseInt` de `src/lib` utilisent `Number.parseInt`, sans changement de comportement. <!-- interne -->
 
 ### Corrigé
 

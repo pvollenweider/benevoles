@@ -50,8 +50,8 @@ export function normalizeTime(val: string): string {
   const clean = val.trim()
   if (!clean) return ""
   const [h, m] = clean.split(":")
-  const hours = parseInt(h, 10)
-  const minutes = m !== undefined ? parseInt(m, 10) : 0
+  const hours = Number.parseInt(h, 10)
+  const minutes = m !== undefined ? Number.parseInt(m, 10) : 0
   if (isNaN(hours)) return clean
   if (hours < 0 || hours > 23 || isNaN(minutes) || minutes < 0 || minutes > 59) return clean
   return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`
