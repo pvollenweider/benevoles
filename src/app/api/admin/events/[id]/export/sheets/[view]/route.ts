@@ -5,7 +5,7 @@ import { NextResponse } from "next/server"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { contactPhone } from "@/lib/contact-phone"
 import { orgTimeZone } from "@/lib/time-zone"
-import { isSheetView, renderSheet } from "@/lib/print-sheets"
+import { isSheetView, renderSheet, weekCountsHidden, weekCountsToggleHref } from "@/lib/print-sheets"
 import { answerSummary, answerSummarySelectFor } from "@/lib/question-answer-summary"
 import { withDayContact, withSectorLeaders } from "@/lib/shift-info"
 import { ORG_LOGO_SELECT, orgLogoOf } from "@/lib/org-logo"
@@ -61,6 +61,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     leaders: event.sectorLeaders,
     answers: forAnswers ? answerSummary(forAnswers.questions, forAnswers.registrations) : undefined,
     sectorCaption: sectorFilterCaption(sector.filter),
+    // The week sheet (#1507) can hide its counts for a poster: `?inscrits=masquer`, toggled by a link.
+    hideCounts: view === "week" && weekCountsHidden(req.url),
+    countsToggleHref: view === "week" ? weekCountsToggleHref(req.url) : null,
     // The role's sector leaders by name (#560) on the individual sheet, handed to the volunteers.
     shifts: event.shifts.map((s) => withSectorLeaders(withDayContact({
       id: s.id, roleName: s.roleName, label: s.label, date: s.date.toISOString().slice(0, 10),

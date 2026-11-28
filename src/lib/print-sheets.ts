@@ -69,6 +69,27 @@ export type SheetData = {
   answers?: AnswerSummary
   /** « Secteur : Parking » when the sheet is limited to one sector (#1170), under the title. */
   sectorCaption?: string | null
+  /** The week sheet (#1507) without counts, hatching or legend: names only, for a poster. */
+  hideCounts?: boolean
+  /** The week sheet's link that shows or hides the counts, keeping the other query parameters. */
+  countsToggleHref?: string | null
+}
+
+/** `?inscrits=masquer` on the week sheet (#1507): a link, so what is printed is what the page shows. */
+export const WEEK_COUNTS_PARAM = "inscrits"
+export const WEEK_COUNTS_HIDDEN = "masquer"
+
+export function weekCountsHidden(url: string): boolean {
+  return new URL(url).searchParams.get(WEEK_COUNTS_PARAM) === WEEK_COUNTS_HIDDEN
+}
+
+/** The same sheet with the counts toggled, as a relative link: path and other parameters kept. */
+export function weekCountsToggleHref(url: string): string {
+  const u = new URL(url)
+  if (u.searchParams.get(WEEK_COUNTS_PARAM) === WEEK_COUNTS_HIDDEN) u.searchParams.delete(WEEK_COUNTS_PARAM)
+  else u.searchParams.set(WEEK_COUNTS_PARAM, WEEK_COUNTS_HIDDEN)
+  const query = u.searchParams.toString()
+  return `${u.pathname}${query ? `?${query}` : ""}`
 }
 
 export const esc = (s: string | null | undefined) =>
@@ -692,8 +713,13 @@ function weekCellState(c: WeekCell<SheetShift>): string {
   return `<span class="fill-count mono" aria-hidden="true">${c.registered}/${c.capacity}</span><span class="sr-only">${placesInWords(c.registered, c.capacity)}</span>`
 }
 
-function weekCellHtml(c: WeekCell<SheetShift> | null): string {
+function weekCellHtml(c: WeekCell<SheetShift> | null, hideCounts = false): string {
   if (!c) return `<td class="week-none"><span aria-hidden="true">—</span><span class="sr-only">pas de créneau</span></td>`
+  if (hideCounts) {
+    // Names only: a cell nobody took says so in words, since there is no count left to read.
+    const people = c.names.length ? `<ul class="week-names" role="list">${c.names.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : `<span class="muted">personne</span>`
+    return `<td${c.names.length > 4 ? ` class="dense"` : ""}>${people}</td>`
+  }
   const fill = c.registered === 0 ? "empty" : c.registered < c.capacity ? "free" : "complete"
   const names = c.names.length ? `<ul class="week-names" role="list">${c.names.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""
   // Past four names a cell gets smaller type rather than pushing the week onto a second page.
@@ -710,20 +736,21 @@ function weekRowHeader(role: string, label: string, startTime: string, endTime: 
 }
 
 function weekView(d: SheetData): string {
+  const hide = !!d.hideCounts
   return buildWeeks(d.shifts).map((w, i) => {
     const roleCount = w.groups.length
     const title = `Semaine du ${fmtDayLong(w.days[0])} au ${fmtDay(w.days[6])}`
     return `
     <section class="block${i > 0 ? " page-before" : ""}">
-      ${sectionHead(esc(title), staffingLine(w.shifts))}
-      ${bandLegend("pas de créneau ce jour-là")}
+      ${sectionHead(esc(title), hide ? plural(w.shifts.length, "créneau") : staffingLine(w.shifts))}
+      ${hide ? "" : bandLegend("pas de créneau ce jour-là")}
       <table class="week-table">
         <caption class="sr-only">${esc(title)} : bénévoles et places par horaire et par jour</caption>
         <colgroup><col class="w-row">${w.days.map(() => `<col>`).join("")}</colgroup>
         <thead><tr><th scope="col">Horaire</th>${w.days.map((day) => `<th scope="col"><span aria-hidden="true">${esc(fmtDayShort(day))}</span><span class="sr-only">${esc(fmtDayLong(day))}</span></th>`).join("")}</tr></thead>
         ${w.groups.map((g) => `<tbody>
           ${roleCount > 1 ? `<tr class="week-role"><th scope="rowgroup" colspan="8">${esc(g.roleName)}</th></tr>` : ""}
-          ${g.rows.map((r) => `<tr>${weekRowHeader(g.roleName, r.label, r.startTime, r.endTime, roleCount)}${r.cells.map(weekCellHtml).join("")}</tr>`).join("")}
+          ${g.rows.map((r) => `<tr>${weekRowHeader(g.roleName, r.label, r.startTime, r.endTime, roleCount)}${r.cells.map((c) => weekCellHtml(c, hide)).join("")}</tr>`).join("")}
         </tbody>`).join("")}
       </table>
     </section>`
@@ -853,6 +880,11 @@ export function renderSheet(view: SheetView, d: SheetData): string {
     .print-btn { background: var(--ink); color: #fff; border: 2px solid var(--ink); border-radius: 6px; padding: 8px 16px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
     .print-btn:hover { background: #333; }
     .print-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+    .doc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    /* The week sheet's counts toggle (#1507): a secondary action beside « Imprimer », never printed. */
+    .toggle-link { color: var(--ink); border: 2px solid var(--ink); border-radius: 6px; padding: 6px 14px; font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; background: #fff; }
+    .toggle-link:hover { background: var(--band); }
+    .toggle-link:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
     /* ── Sections ────────────────────────────────────────────────────────── */
     .block { margin-bottom: 22px; }
@@ -1006,7 +1038,7 @@ export function renderSheet(view: SheetView, d: SheetData): string {
     @media print {
       body { padding: 0; font-size: 12px; max-width: none; }
       .doc-head { margin-bottom: 12px; }
-      .print-btn { display: none; }
+      .print-btn, .toggle-link { display: none; }
       .block { margin-bottom: 14px; }
       .stats { white-space: nowrap; }
       .gantt-table .slot-th { font-size: 10px; }
@@ -1034,7 +1066,10 @@ export function renderSheet(view: SheetView, d: SheetData): string {
         ${d.sectorCaption ? `<p class="kind"><strong>${esc(d.sectorCaption)}</strong></p>` : ""}
       </div>
     </div>
-    <button type="button" class="print-btn" data-print>Imprimer</button>
+    <div class="doc-actions">
+      ${view === "week" && d.countsToggleHref ? `<a class="toggle-link" href="${esc(d.countsToggleHref)}">${d.hideCounts ? "Afficher le nombre d'inscrits" : "Masquer le nombre d'inscrits"}</a>` : ""}
+      <button type="button" class="print-btn" data-print>Imprimer</button>
+    </div>
   </header>
   <main>
     ${d.shifts.length === 0 && view !== "answers" ? `<p class="meta">${d.sectorCaption ? `Aucun créneau dans ce choix (${esc(d.sectorCaption)}).` : "Aucun créneau."}</p>` : BUILDERS[view](d)}
