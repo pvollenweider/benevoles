@@ -744,17 +744,17 @@ function weekView(d: SheetData): string {
   const hide = !!d.hideCounts
   return buildWeeks(d.shifts).map((w, i) => {
     const roleCount = w.groups.length
-    const title = `Semaine du ${fmtDayLong(w.days[0])} au ${fmtDay(w.days[6])}`
+    const title = `Semaine du ${fmtDayLong(w.start)} au ${fmtDay(w.end)}`
     return `
     <section class="block${i > 0 ? " page-before" : ""}">
       ${sectionHead(esc(title), hide ? plural(w.shifts.length, "créneau") : staffingLine(w.shifts))}
-      ${hide ? "" : bandLegend("pas de créneau ce jour-là")}
+      ${hide ? "" : bandLegend("pas cet horaire ce jour-là")}
       <table class="week-table">
         <caption class="sr-only">${esc(title)} : bénévoles et places par horaire et par jour</caption>
         <colgroup><col class="w-row">${w.days.map(() => `<col>`).join("")}</colgroup>
         <thead><tr><th scope="col">Horaire</th>${w.days.map((day) => `<th scope="col"><span aria-hidden="true">${esc(fmtDayShort(day))}</span><span class="sr-only">${esc(fmtDayLong(day))}</span></th>`).join("")}</tr></thead>
         ${w.groups.map((g) => `<tbody>
-          ${roleCount > 1 ? `<tr class="week-role"><th scope="rowgroup" colspan="8">${esc(g.roleName)}</th></tr>` : ""}
+          ${roleCount > 1 ? `<tr class="week-role"><th scope="rowgroup" colspan="${w.days.length + 1}">${esc(g.roleName)}</th></tr>` : ""}
           ${g.rows.map((r) => `<tr>${weekRowHeader(g.roleName, r.label, r.startTime, r.endTime, roleCount)}${r.cells.map((c) => weekCellHtml(c, hide)).join("")}</tr>`).join("")}
         </tbody>`).join("")}
       </table>

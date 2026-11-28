@@ -5,7 +5,7 @@ import { csvDocument } from "./data-export"
 import { normalizeName } from "./gantt-utils"
 
 /**
- * The week at a glance (#1507): one grid per calendar week, Monday to Sunday, the days as
+ * The week at a glance (#1507): one grid per calendar week (its days with a shift only), the days as
  * columns and each poste's time ranges as rows, a cell holding the confirmed volunteers of that
  * shift and how full it is. Built for weekly permanences, where seven daily sheets hid the week.
  * Pure: the printable sheet (print-sheets.ts) and the CSV route both read this grid.
@@ -40,7 +40,7 @@ export type WeekRow<S extends WeekGridShift = WeekGridShift> = {
   label: string
   startTime: string
   endTime: string
-  /** Seven cells, Monday first; null when this row has no shift that day. */
+  /** One cell per day of the week's `days`; null when this row has no shift that day. */
   cells: (WeekCell<S> | null)[]
 }
 
@@ -49,7 +49,9 @@ export type WeekGroup<S extends WeekGridShift = WeekGridShift> = { roleName: str
 export type Week<S extends WeekGridShift = WeekGridShift> = {
   /** Monday, "YYYY-MM-DD". */
   start: string
-  /** The seven days, Monday to Sunday. */
+  /** Sunday, "YYYY-MM-DD": the title still names the whole calendar week. */
+  end: string
+  /** The week's days that have at least one shift, Monday first: a day with nothing planned has no column (owner's choice). */
   days: string[]
   groups: WeekGroup<S>[]
   /** Every shift of the week, for the section's figures. */
@@ -117,7 +119,7 @@ export function buildWeeks<S extends WeekGridShift>(shifts: S[]): Week<S>[] {
     byWeek.set(start, [...(byWeek.get(start) ?? []), s])
   }
   return [...byWeek.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([start, weekShifts]) => {
-    const days = Array.from({ length: 7 }, (_, i) => addDays(start, i))
+    const days = [...new Set(weekShifts.map((s) => s.date))].sort()
     const groups = roles
       .filter((role) => weekShifts.some((s) => s.roleName === role))
       .map((role) => {
@@ -139,7 +141,7 @@ export function buildWeeks<S extends WeekGridShift>(shifts: S[]): Week<S>[] {
           })),
         }
       })
-    return { start, days, groups, shifts: weekShifts }
+    return { start, end: addDays(start, 6), days, groups, shifts: weekShifts }
   })
 }
 
@@ -167,19 +169,20 @@ export function cellText(cell: WeekCell | null): string {
 }
 
 const csvDate = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`
-const DAY_NAMES = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"]
+const DAY_NAMES = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"]
+const dayName = (iso: string) => DAY_NAMES[new Date(`${iso}T00:00:00Z`).getUTCDay()]
 
 /**
  * The same grid for a spreadsheet: per week, a title line, a header (« Poste », « Horaire », then
- * the seven days with their date), one line per row, and an empty line before the next week. The
+ * the week's days that have a shift, with their date), one line per row, and an empty line before the next week. The
  * shared serializer adds the BOM and semicolons Excel expects and neutralises formulas.
  */
 export function weeklyCsv(weeks: Week[]): string {
   const lines: string[][] = []
   weeks.forEach((w, i) => {
     if (i > 0) lines.push([])
-    lines.push([`Semaine du ${csvDate(w.days[0])} au ${csvDate(w.days[6])}`])
-    lines.push(["Poste", "Horaire", ...w.days.map((d, k) => `${DAY_NAMES[k]} ${csvDate(d)}`)])
+    lines.push([`Semaine du ${csvDate(w.start)} au ${csvDate(w.end)}`])
+    lines.push(["Poste", "Horaire", ...w.days.map((d) => `${dayName(d)} ${csvDate(d)}`)])
     for (const g of w.groups) for (const r of g.rows) lines.push([g.roleName, rowTitle(r), ...r.cells.map(cellText)])
   })
   const [first, ...rest] = lines.length ? lines : [["Aucun créneau."]]

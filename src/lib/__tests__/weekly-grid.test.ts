@@ -26,7 +26,7 @@ describe("weekName", () => {
 })
 
 describe("buildWeeks", () => {
-  it("puts one poste with regular slots on a Monday-to-Sunday grid, one row per time range", () => {
+  it("puts one poste with regular slots on the week's days that have a shift, one row per time range", () => {
     const weeks = buildWeeks([
       shift({ date: "2026-11-30", registrations: [hoa, anna] }),
       shift({ date: "2026-12-01", startTime: "12:00", endTime: "15:00" }),
@@ -35,11 +35,13 @@ describe("buildWeeks", () => {
     expect(weeks).toHaveLength(1)
     const [w] = weeks
     expect(w.start).toBe("2026-11-30")
-    expect(w.days).toEqual(["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06"])
+    expect(w.end).toBe("2026-12-06")
+    // Wednesday, Thursday, Saturday and Sunday have nothing planned: no column (owner's choice).
+    expect(w.days).toEqual(["2026-11-30", "2026-12-01", "2026-12-04"])
     expect(w.groups.map((g) => g.roleName)).toEqual(["Accueil"])
     const rows = w.groups[0].rows
     expect(rows.map((r) => rowTitle(r))).toEqual(["09:00–12:00", "12:00–15:00"])
-    expect(rows[0].cells.map((c) => c?.names ?? null)).toEqual([["Anna M.", "Hoa N."], null, null, null, ["Anna M."], null, null])
+    expect(rows[0].cells.map((c) => c?.names ?? null)).toEqual([["Anna M.", "Hoa N."], null, ["Anna M."]])
     expect(rows[0].cells[0]).toMatchObject({ registered: 2, capacity: 3 })
     expect(rows[1].cells[1]).toMatchObject({ names: [], registered: 0, capacity: 3 })
   })
@@ -61,7 +63,7 @@ describe("buildWeeks", () => {
     ])
     const rows = w.groups[0].rows
     expect(rows.map(rowTitle)).toEqual(["09:00–11:00", "09:00–12:00", "10:00–13:00"])
-    expect(rows[1].cells.map((c) => c !== null)).toEqual([true, false, false, false, false, false, false])
+    expect(rows[1].cells.map((c) => c !== null)).toEqual([true, false, false])
   })
 
   it("splits two shifts at the same time by their own label, and merges two identical ones", () => {
@@ -83,13 +85,15 @@ describe("buildWeeks", () => {
     ])
     expect(weeks.map((w) => w.start)).toEqual(["2026-11-30", "2026-12-07"])
     expect(weeks[0].shifts).toHaveLength(2)
-    expect(weeks[0].groups[0].rows[1].cells[6]).not.toBeNull() // Sunday 6 December
+    expect(weeks[0].days).toEqual(["2026-11-30", "2026-12-06"])
+    expect(weeks[0].groups[0].rows[1].cells[1]).not.toBeNull() // Sunday 6 December
   })
 
   it("keeps a night shift on the day it starts", () => {
     const [w] = buildWeeks([shift({ date: "2026-12-06", startTime: "22:00", endTime: "02:00" })])
     expect(w.start).toBe("2026-11-30")
-    expect(w.groups[0].rows[0].cells[6]).not.toBeNull()
+    expect(w.days).toEqual(["2026-12-06"])
+    expect(w.groups[0].rows[0].cells[0]).not.toBeNull()
     expect(rowTitle(w.groups[0].rows[0])).toBe("22:00–02:00")
   })
 
@@ -109,7 +113,7 @@ describe("row titles", () => {
 })
 
 describe("weeklyCsv", () => {
-  it("writes, per week, a title, a header with dated days, one line per row, and an empty line between weeks", () => {
+  it("writes, per week, a title for the whole week, its days with a shift, one line per row, and an empty line between weeks", () => {
     const csv = weeklyCsv(buildWeeks([
       shift({ date: "2026-11-30", registrations: [hoa, anna] }),
       shift({ roleName: "Cuisine", label: "Cuisine", date: "2026-12-02", startTime: "12:00", endTime: "15:00", capacity: 2 }),
@@ -119,13 +123,13 @@ describe("weeklyCsv", () => {
     const lines = csv.slice(1).split("\r\n")
     expect(lines).toEqual([
       "Semaine du 30/11/2026 au 06/12/2026",
-      "Poste;Horaire;Lundi 30/11/2026;Mardi 01/12/2026;Mercredi 02/12/2026;Jeudi 03/12/2026;Vendredi 04/12/2026;Samedi 05/12/2026;Dimanche 06/12/2026",
-      "Accueil;09:00–12:00;Anna M., Hoa N. (2/3);;;;;;",
-      "Cuisine;12:00–15:00;;;aucun inscrit (0/2);;;;",
+      "Poste;Horaire;Lundi 30/11/2026;Mercredi 02/12/2026",
+      "Accueil;09:00–12:00;Anna M., Hoa N. (2/3);",
+      "Cuisine;12:00–15:00;;aucun inscrit (0/2)",
       "",
       "Semaine du 07/12/2026 au 13/12/2026",
-      "Poste;Horaire;Lundi 07/12/2026;Mardi 08/12/2026;Mercredi 09/12/2026;Jeudi 10/12/2026;Vendredi 11/12/2026;Samedi 12/12/2026;Dimanche 13/12/2026",
-      "Accueil;09:00–12:00;;aucun inscrit (0/3);;;;;",
+      "Poste;Horaire;Mardi 08/12/2026",
+      "Accueil;09:00–12:00;aucun inscrit (0/3)",
       "",
     ])
   })

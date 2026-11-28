@@ -546,6 +546,9 @@ describe("print sheets: Planning de la semaine", () => {
     expect(html.match(/<table class="week-table">/g)).toHaveLength(2)
     expect(html.match(/class="block page-before"/g)).toHaveLength(1)
     expect(html).toContain(`<span aria-hidden="true">lun. 30 nov.</span><span class="sr-only">lundi 30 novembre</span>`)
+    // Only the days with a shift: Monday, Tuesday and Wednesday of the first week.
+    expect(html).not.toContain("jeu. 3 déc.")
+    expect(html).not.toContain("dim. 6 déc.")
   })
 
   it("writes first names and initials, never a phone or an email", () => {
@@ -568,13 +571,13 @@ describe("print sheets: Planning de la semaine", () => {
     expect(html).not.toContain("<strong>Complet</strong>")
     expect(html).toContain(`<td class="week-none"><span aria-hidden="true">—</span><span class="sr-only">pas de créneau</span></td>`)
     // Its legend says what the dash means here, unlike the day sheet's.
-    expect(html).toContain("<li>— pas de créneau ce jour-là</li>")
+    expect(html).toContain("<li>— pas cet horaire ce jour-là</li>")
     expect(html).not.toContain("<li>— personne d'inscrit</li>")
   })
 
   it("groups the rows by poste, the poste said with each row to a screen reader, and a label holding the time is not repeated", () => {
-    expect(html).toContain(`<th scope="rowgroup" colspan="8">Accueil</th>`)
-    expect(html).toContain(`<th scope="rowgroup" colspan="8">Cuisine</th>`)
+    expect(html).toContain(`<th scope="rowgroup" colspan="4">Accueil</th>`)
+    expect(html).toContain(`<th scope="rowgroup" colspan="4">Cuisine</th>`)
     expect(html).toContain(`<th scope="row"><span class="sr-only">Accueil, </span><span class="week-label">Matin 09:00 - 12:00</span></th>`)
     expect(html).toContain(`<th scope="row"><span class="sr-only">Accueil, </span><span class="mono nowrap">15:00<span aria-hidden="true">–</span><span class="sr-only"> à </span>18:00</span></th>`)
   })
