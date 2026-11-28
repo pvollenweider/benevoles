@@ -735,9 +735,10 @@ function weekCellHtml(c: WeekCell<SheetShift> | null, hideCounts = false): strin
 function weekRowHeader(role: string, label: string, startTime: string, endTime: string, roleCount: number): string {
   const range = `<span class="mono nowrap">${esc(clockTime(startTime))}<span aria-hidden="true">–</span><span class="sr-only"> à </span>${esc(clockTime(endTime))}</span>`
   const showRange = rowTimeShown({ label, startTime, endTime })
-  // With several postes, a screen reader hears the poste with each row: the group row is not repeated.
-  const rolePrefix = roleCount > 1 ? `<span class="sr-only">${esc(role)}, </span>` : ""
-  return `<th scope="row">${rolePrefix}${label ? `<span class="week-label">${esc(label)}</span>` : ""}${showRange ? range : ""}</th>`
+  // With several postes, the poste heads each row header, in place of a group row: more compact,
+  // and every reader hears it with the row. With one poste it adds nothing and is left out.
+  const roleName = roleCount > 1 ? `<span class="week-role-name">${esc(role)}</span>` : ""
+  return `<th scope="row">${roleName}${label ? `<span class="week-label">${esc(label)}</span>` : ""}${showRange ? range : ""}</th>`
 }
 
 function weekView(d: SheetData): string {
@@ -752,9 +753,8 @@ function weekView(d: SheetData): string {
       <table class="week-table">
         <caption class="sr-only">${esc(title)} : bénévoles et places par horaire et par jour</caption>
         <colgroup><col class="w-row">${w.days.map(() => `<col>`).join("")}</colgroup>
-        <thead><tr><th scope="col">Horaire</th>${w.days.map((day) => `<th scope="col"><span aria-hidden="true">${esc(fmtDayShort(day))}</span><span class="sr-only">${esc(fmtDayLong(day))}</span></th>`).join("")}</tr></thead>
+        <thead><tr><th scope="col">${roleCount > 1 ? "Poste et horaire" : "Horaire"}</th>${w.days.map((day) => `<th scope="col"><span aria-hidden="true">${esc(fmtDayShort(day))}</span><span class="sr-only">${esc(fmtDayLong(day))}</span></th>`).join("")}</tr></thead>
         ${w.groups.map((g) => `<tbody>
-          ${roleCount > 1 ? `<tr class="week-role"><th scope="rowgroup" colspan="${w.days.length + 1}">${esc(g.roleName)}</th></tr>` : ""}
           ${g.rows.map((r) => `<tr>${weekRowHeader(g.roleName, r.label, r.startTime, r.endTime, roleCount)}${r.cells.map((c) => weekCellHtml(c, hide)).join("")}</tr>`).join("")}
         </tbody>`).join("")}
       </table>
@@ -975,7 +975,10 @@ export function renderSheet(view: SheetView, d: SheetData): string {
     .week-table thead th { font-size: 11px; font-weight: 700; white-space: nowrap; border-bottom: 2px solid var(--ink); background: #fff; }
     .week-table tbody th { font-weight: 700; font-size: 11px; background: #fff; border-right: 2px solid var(--ink); }
     .week-table .week-label { display: block; }
-    .week-table .week-role th { font-size: 12px; padding: 5px 5px 3px; border-top: 2px solid var(--ink); border-right: 1px solid var(--rule); background: var(--band); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .week-table .week-role-name { display: block; }
+    .week-table .week-role-name ~ * { font-weight: 400; }
+    /* Postes follow one another without a group row: a heavier rule marks where the next one starts. */
+    .week-table tbody + tbody tr:first-child > * { border-top: 2px solid var(--ink); }
     .week-table td[data-fill="free"] { background: repeating-linear-gradient(135deg,#fff 0 3px,#d9d9d9 3px 5px); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .week-table td[data-fill="empty"] { background: repeating-linear-gradient(135deg,#fff 0 2px,#9a9a9a 2px 4px); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     /* Names and state on a white chip, legible on the hatching on screen as on paper. */
