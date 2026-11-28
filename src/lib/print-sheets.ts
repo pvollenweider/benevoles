@@ -720,8 +720,10 @@ function weekCellState(c: WeekCell<SheetShift>): string {
 function weekCellHtml(c: WeekCell<SheetShift> | null, hideCounts = false): string {
   if (!c) return `<td class="week-none"><span aria-hidden="true">—</span><span class="sr-only">pas de créneau</span></td>`
   if (hideCounts) {
-    // Names only: a cell nobody took says so in words, since there is no count left to read.
-    const people = c.names.length ? `<ul class="week-names" role="list">${c.names.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : `<span class="muted">personne</span>`
+    // Names only. A cell nobody took shows a dash, like a day without the shift (owner's choice);
+    // a screen reader still hears « personne ».
+    if (c.names.length === 0) return `<td class="week-none"><span aria-hidden="true">—</span><span class="sr-only">personne</span></td>`
+    const people = `<ul class="week-names" role="list">${c.names.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>`
     return `<td${c.names.length > 4 ? ` class="dense"` : ""}>${people}</td>`
   }
   const fill = c.registered === 0 ? "empty" : c.registered < c.capacity ? "free" : "complete"
