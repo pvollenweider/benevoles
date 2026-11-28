@@ -555,13 +555,15 @@ describe("print sheets: Planning de la semaine", () => {
     expect(html).not.toContain("Müller")
   })
 
-  it("gives each cell its count only, spoken in words, with the hatching repeating it", () => {
-    expect(html).toContain(`<td data-fill="free">`)
-    expect(html).toContain(`<span class="fill-count mono" aria-hidden="true">2/3</span><span class="sr-only">2 inscrits sur 3 places</span>`)
-    expect(html).toContain(`<td data-fill="complete">`)
-    expect(html).toContain(`<span class="fill-count mono" aria-hidden="true">2/2</span><span class="sr-only">2 inscrits sur 2 places</span>`)
-    expect(html).toContain(`<td data-fill="empty">`)
+  it("puts the count in the corner of a cell with free places, none on a full one, spoken in words", () => {
+    expect(html).toContain(`<td data-fill="free" class="with-count">`)
+    expect(html).toContain(`<span class="week-state"><span class="fill-count mono" aria-hidden="true">2/3</span><span class="sr-only">2 inscrits sur 3 places</span></span>`)
+    // A full shift: no figure, its white cell says it, « complet » for a screen reader.
+    expect(html).toContain(`<td data-fill="complete"><ul class="week-names" role="list"><li>Anna M.</li><li>Hoa N.</li></ul><span class="sr-only">complet</span></td>`)
+    expect(html).not.toContain(">2/2<")
+    expect(html).toContain(`<td data-fill="empty" class="with-count">`)
     expect(html).toContain(`<span class="fill-count mono" aria-hidden="true">0/2</span><span class="sr-only">0 inscrit sur 2 places</span>`)
+    expect(html).toContain(".week-state { position: absolute; right: 4px; bottom: 3px;")
     expect(html).not.toMatch(/places? libres?<\/span>/)
     expect(html).not.toContain("<strong>Complet</strong>")
     expect(html).toContain(`<td class="week-none"><span aria-hidden="true">—</span><span class="sr-only">pas de créneau</span></td>`)
@@ -616,7 +618,7 @@ describe("print sheets: Planning de la semaine", () => {
   it("makes a crowded cell smaller instead of letting it grow", () => {
     const five = Array.from({ length: 5 }, (_, i) => ({ firstName: `P${i}`, lastName: "X", email: null, phone: null }))
     const crowded = renderSheet("week", { ...week, shifts: [shift({ id: "c", date: "2026-11-30", capacity: 6, registrations: five })] })
-    expect(crowded).toContain(`<td data-fill="free" class="dense">`)
+    expect(crowded).toContain(`<td data-fill="free" class="with-count dense">`)
   })
 })
 

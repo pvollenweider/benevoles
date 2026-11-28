@@ -708,9 +708,13 @@ function individualView(d: SheetData): string {
 
 // ── The week at a glance (#1507) ───────────────────────────────────────────────────────────
 
-/** « 2/3 » only (owner's choice: the names already say who comes), spoken « 2 inscrits sur 3 places »; the hatching repeats it. */
+/**
+ * Owner's choice: a full shift shows no figure (its white cell says it, « complet » for a screen
+ * reader); any other shows « 1/3 » in the cell's bottom right corner, spoken « 1 inscrit sur 3 places ».
+ */
 function weekCellState(c: WeekCell<SheetShift>): string {
-  return `<span class="fill-count mono" aria-hidden="true">${c.registered}/${c.capacity}</span><span class="sr-only">${placesInWords(c.registered, c.capacity)}</span>`
+  if (c.registered >= c.capacity) return `<span class="sr-only">complet</span>`
+  return `<span class="week-state"><span class="fill-count mono" aria-hidden="true">${c.registered}/${c.capacity}</span><span class="sr-only">${placesInWords(c.registered, c.capacity)}</span></span>`
 }
 
 function weekCellHtml(c: WeekCell<SheetShift> | null, hideCounts = false): string {
@@ -723,7 +727,8 @@ function weekCellHtml(c: WeekCell<SheetShift> | null, hideCounts = false): strin
   const fill = c.registered === 0 ? "empty" : c.registered < c.capacity ? "free" : "complete"
   const names = c.names.length ? `<ul class="week-names" role="list">${c.names.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""
   // Past four names a cell gets smaller type rather than pushing the week onto a second page.
-  return `<td data-fill="${fill}"${c.names.length > 4 ? ` class="dense"` : ""}>${names}<span class="week-state">${weekCellState(c)}</span></td>`
+  const classes = [fill === "complete" ? "" : "with-count", c.names.length > 4 ? "dense" : ""].filter(Boolean).join(" ")
+  return `<td data-fill="${fill}"${classes ? ` class="${classes}"` : ""}>${names}${weekCellState(c)}</td>`
 }
 
 /** A row header: the label and the time range (or the label alone when it already says the time). */
@@ -977,10 +982,13 @@ export function renderSheet(view: SheetView, d: SheetData): string {
     .week-names { list-style: none; margin: 0 0 2px; padding: 0; }
     .week-names li, .week-state { display: table; background: #fff; padding: 0 2px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .week-names li { font-weight: 600; overflow-wrap: anywhere; }
-    .week-state { font-size: 11px; margin-top: 1px; }
+    /* The count sits in the cell's bottom right corner; the cell keeps room for it under the names. */
+    .week-table td.with-count { position: relative; padding-bottom: 18px; }
+    .week-state { position: absolute; right: 4px; bottom: 3px; font-size: 11px; }
     .week-state .fill-count { margin-top: 0; padding: 0; }
     .week-table td.dense { font-size: 10px; }
     .week-table td.dense .week-state { font-size: 10px; }
+    .week-table td.dense.with-count { padding-bottom: 16px; }
     .week-none { color: var(--ink-2); text-align: center !important; vertical-align: middle !important; }
     .week-table tr { page-break-inside: avoid; break-inside: avoid; }
 
