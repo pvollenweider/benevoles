@@ -683,7 +683,7 @@ async function run() {
   // ── Permanences and Jour J: « Épicerie de la Gare » (scripts/seed-demo-permanences.ts and
   //    scripts/seed-demo-day-of.ts), signed in as its organizer ─────────────────
   const epicerie = { email: "epicerie.admin@example.org", seed: "scripts/seed-demo-permanences.ts" }
-  const season = ONLY && !["admin-recurrence-form", "admin-recurrences", "admin-print-week"].some((n) => ONLY.has(n)) ? null : await signIn(browser, { ...epicerie, title: "Saison d'automne" })
+  const season = ONLY && !["admin-recurrence-form", "admin-recurrences", "admin-print-week", "admin-print-week-names"].some((n) => ONLY.has(n)) ? null : await signIn(browser, { ...epicerie, title: "Saison d'automne" })
   if (season) {
     const shifts = `${BASE}/admin/events/${season.eventId}/shifts`
     // « Répéter chaque semaine », filled: a Friday afternoon reception, Swiss holidays excluded
@@ -717,6 +717,12 @@ async function run() {
       await season.page.goto(`${BASE}/api/admin/events/${season.eventId}/export/sheets/week`)
       await settle(season.page)
       await save(season.page, "admin-print-week", { target: season.page.locator("section.block").first() })
+    })
+    // The same week as a poster (#1507): « Masquer le nombre d'inscrits », names only.
+    await shot("admin-print-week-names", async () => {
+      await season.page.goto(`${BASE}/api/admin/events/${season.eventId}/export/sheets/week?inscrits=masquer`)
+      await settle(season.page)
+      await save(season.page, "admin-print-week-names", { target: season.page.locator("section.block").first() })
     })
     await season.context.close()
   }

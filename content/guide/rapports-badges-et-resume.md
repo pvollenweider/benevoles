@@ -40,6 +40,23 @@ Le **Planning de la semaine** est fait pour les permanences : il montre une sema
 
 ![Planning de la semaine d'une saison de permanences : les jours de la semaine où un créneau est prévu en colonnes, les postes et leurs horaires en lignes, avec dans les cases les prénoms et l'initiale du nom des bénévoles, le nombre d'inscrits sur les places en bas à droite des cases qui ne sont pas complètes, et un tiret quand un jour n'a pas cet horaire](/doc-img/admin-print-week.png)
 
+La même semaine avec **Masquer le nombre d'inscrits**, pour une affiche : les noms seuls, et un tiret dans une case sans inscrit comme pour un jour sans cet horaire.
+
+![Planning de la semaine en mode affiche : la même semaine de permanences, avec seulement les prénoms et l'initiale du nom des bénévoles dans les cases, sans chiffres, sans hachures ni légende, et un tiret dans les cases sans inscrit](/doc-img/admin-print-week-names.png)
+
+Et le début du fichier **Planning de la semaine (CSV)** pour cette semaine, tel qu'il s'ouvre dans un tableur (colonnes séparées par des points-virgules) :
+
+```
+Semaine du 30/11/2026 au 06/12/2026
+Poste;Horaire;Mardi 01/12/2026;Mercredi 02/12/2026;Jeudi 03/12/2026;Samedi 05/12/2026
+Caisse et accueil;09:00–12:00;;;;Gaëlle R., Henri P. (2/2)
+Caisse et accueil;17:00–19:30;Aline D., Bastien M. (2/2);;David P., Elsa G. (2/2);
+Mise en rayon;08:00–09:00;;;;Fabien M. (1/2)
+Réception des livraisons;18:00–19:30;;Céline R. (1/2);;
+```
+
+Une case vide veut dire que ce jour-là n'a pas cet horaire ; un créneau sans inscrit s'écrit « aucun inscrit (0/2) ». Chaque semaine suivante commence par sa propre ligne « Semaine du … », après une ligne vide.
+
 Dans le **Planning individuel**, les contacts ne sont écrits qu'une fois : contact du créneau, sinon contact le jour J de l'événement avec la phrase sur les numéros d'urgence, et nom du responsable du poste. Le lieu de rendez-vous, les consignes et les pages à lire avant le créneau sont regroupés par poste quand ils sont les mêmes pour tous ses créneaux ; s'ils diffèrent d'un créneau à l'autre du même poste, ils restent écrits à côté du créneau concerné. Le tableau de chaque journée réunit les créneaux qui se suivent sur le même poste et donne, pour chacun, l'horaire, le poste et les coéquipiers inscrits sur le même horaire.
 
 La **Liste avec téléphones** se lit en paysage : une colonne par jour de l'événement, puis dans la première colonne le nom, le téléphone et l'email du bénévole. Chaque jour montre ses créneaux, l'horaire dans une colonne à part et le poste à côté ; un long nom de poste passe à la ligne dans sa colonne, sans jamais revenir sous l'horaire. Deux créneaux qui se suivent sur le même poste et le même jour sont réunis sur une ligne, par exemple « 10:00–14:00 ».
