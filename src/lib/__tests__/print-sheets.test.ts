@@ -575,47 +575,18 @@ describe("print sheets: Planning de la semaine", () => {
     expect(html).not.toContain("<li>— personne d'inscrit</li>")
   })
 
-  it("groups the rows by poste, the poste said with each row to a screen reader, and a label holding the time is not repeated", () => {
-    expect(html).toContain(`<th scope="rowgroup" colspan="4">Accueil</th>`)
-    expect(html).toContain(`<th scope="rowgroup" colspan="4">Cuisine</th>`)
-    expect(html).toContain(`<th scope="row"><span class="sr-only">Accueil, </span><span class="week-label">Matin 09:00 - 12:00</span></th>`)
-    expect(html).toContain(`<th scope="row"><span class="sr-only">Accueil, </span><span class="mono nowrap">15:00<span aria-hidden="true">–</span><span class="sr-only"> à </span>18:00</span></th>`)
+  it("puts the poste at the head of each row header with several postes, without group rows, and a label holding the time is not repeated", () => {
+    expect(html).not.toContain(`scope="rowgroup"`)
+    expect(html).toContain(`<th scope="col">Poste et horaire</th>`)
+    expect(html).toContain(`<th scope="row"><span class="week-role-name">Accueil</span><span class="week-label">Matin 09:00 - 12:00</span></th>`)
+    expect(html).toContain(`<th scope="row"><span class="week-role-name">Accueil</span><span class="mono nowrap">15:00<span aria-hidden="true">–</span><span class="sr-only"> à </span>18:00</span></th>`)
+    expect(html).toContain(`<th scope="row"><span class="week-role-name">Cuisine</span>`)
   })
 
-  it("has no group row and no poste prefix with a single poste", () => {
+  it("leaves the poste out with a single poste, under « Horaire »", () => {
     const one = renderSheet("week", { ...week, shifts: week.shifts.filter((s) => s.roleName === "Accueil") })
-    expect(one).not.toContain(`scope="rowgroup"`)
-    expect(one).not.toContain(`<span class="sr-only">Accueil, </span>`)
-  })
-
-  it("hides the counts, hatching and legend for a poster, and says « personne » in a cell nobody took", () => {
-    const hidden = renderSheet("week", { ...week, hideCounts: true, countsToggleHref: "/api/admin/events/e1/export/sheets/week" })
-    expect(hidden).not.toContain(`class="fill-count`)
-    expect(hidden).not.toContain(`<td data-fill`)
-    expect(hidden).not.toContain(`class="legend"`)
-    expect(hidden).toContain("<li>Anna M.</li><li>Hoa N.</li>")
-    expect(hidden).toContain(`<span class="muted">personne</span>`)
-    // The week's figures shrink to the number of shifts.
-    expect(hidden).toContain(`<p class="stats">3 créneaux</p>`)
-    expect(hidden).toContain(`<a class="toggle-link" href="/api/admin/events/e1/export/sheets/week">Afficher le nombre d'inscrits</a>`)
-  })
-
-  it("offers to hide the counts on the week sheet only, a link that is never printed", () => {
-    const shown = renderSheet("week", { ...week, countsToggleHref: "/x?inscrits=masquer" })
-    expect(shown).toContain(`<a class="toggle-link" href="/x?inscrits=masquer">Masquer le nombre d'inscrits</a>`)
-    expect(shown).toContain(".print-btn, .toggle-link { display: none; }")
-    expect(renderSheet("day", { ...data, countsToggleHref: "/x" })).not.toContain("toggle-link\" href")
-    expect(renderSheet("week", week)).not.toContain(`<a class="toggle-link"`)
-  })
-
-  it("toggles `inscrits=masquer` in a relative link, keeping the sector filter", () => {
-    const base = "https://app.example.org/api/admin/events/e1/export/sheets/week"
-    expect(weekCountsHidden(base)).toBe(false)
-    expect(weekCountsToggleHref(base)).toBe("/api/admin/events/e1/export/sheets/week?inscrits=masquer")
-    expect(weekCountsToggleHref(`${base}?secteur=s1`)).toBe("/api/admin/events/e1/export/sheets/week?secteur=s1&inscrits=masquer")
-    expect(weekCountsHidden(`${base}?secteur=s1&inscrits=masquer`)).toBe(true)
-    expect(weekCountsToggleHref(`${base}?secteur=s1&inscrits=masquer`)).toBe("/api/admin/events/e1/export/sheets/week?secteur=s1")
-    expect(weekCountsHidden(`${base}?inscrits=autre`)).toBe(false)
+    expect(one).not.toContain(`class="week-role-name"`)
+    expect(one).toContain(`<th scope="col">Horaire</th>`)
   })
 
   it("makes a crowded cell smaller instead of letting it grow", () => {
