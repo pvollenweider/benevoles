@@ -364,6 +364,15 @@ describe("the imports of the whole file", () => {
     expect(performance.now() - started).toBeLessThan(2000)
   })
 
+  it("refuses a hidden import even when the base file already held a comment of that shape", () => {
+    const baseWithProse = `${base}// see the file from\n// the start\n`
+    expect(importSpecifiers(baseWithProse)).toContain(COMMENT_BEFORE_SPECIFIER)
+    const head = `${baseWithProse}import { p } from /* x */ "@/lib/push"\n`
+    expect(newImportProblems(FILE, head, baseWithProse).join(" | ")).toContain("has a comment between from or import and the module specifier")
+    // The same file, untouched, is refused too: the pattern in a file that is merged is the rule.
+    expect(newImportProblems(FILE, baseWithProse, baseWithProse).join(" | ")).toContain("has a comment between")
+  })
+
   it("refuses a comment that pads or hides a specifier, however long, and still reads the plain one", () => {
     const padded = `import { p } from // ${"x".repeat(5000)}\n  "@/lib/push"\n`
     expect(newImportProblems(FILE, `${base}${padded}`, base).join(" | ")).toContain("has a comment between from or import and the module specifier")

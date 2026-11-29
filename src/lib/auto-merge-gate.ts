@@ -196,7 +196,8 @@ export function importSpecifiers(text: string): string[] {
 /**
  * The imports a pull request adds to a file: those of the head text that the base text did not
  * have. A module keeps the imports it already has (they are part of its listing); a new one must
- * be a module of the list, or, in a test, one of the few a test needs.
+ * be a module of the list, or, in a test, one of the few a test needs. A comment before a module
+ * specifier is refused in any case, even when the base file already had one.
  */
 export function newImportProblems(filePath: string, text: string | undefined, baseText: string | undefined): string[] {
   if (text === undefined || baseText === undefined) return [`the content of ${filePath} is not available to check its imports`]
@@ -206,8 +207,10 @@ export function newImportProblems(filePath: string, text: string | undefined, ba
     const target = importedModule(spec)
     return target !== null && AUTO_MERGE_MODULES.includes(target)
   }
+  // The marker is refused wherever it appears in the file as it would be after the merge, whatever
+  // the base held: a comment that already stood before a specifier must not cover a new one.
   return importSpecifiers(text)
-    .filter((spec) => !known.has(spec) && !allowed(spec))
+    .filter((spec) => spec === COMMENT_BEFORE_SPECIFIER || (!known.has(spec) && !allowed(spec)))
     .map((spec) =>
       spec === COMMENT_BEFORE_SPECIFIER
         ? `${filePath} has ${spec}, which an automatic merge refuses`
