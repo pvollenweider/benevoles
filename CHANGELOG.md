@@ -20,6 +20,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Outils vidéo** : le lanceur local et les deux revues (audiovisuelle et son final) acceptent explicitement la vidéo des réglages de la page d'inscription, avec la vérification de son jeu de données fictif, et EVENT_VISIBILITY_REGISTRATION_WINDOW. <!-- interne -->
 - **Outils vidéo, deux voix** : une vidéo peut déclarer une seconde voix (`secondVoice`) et lui attribuer des segments ; chaque voix est générée en une prise continue, prouvée et validée séparément, et la relecture audiovisuelle sait que l'alternance est voulue. Les vidéos à une voix ne changent pas. <!-- interne -->
 - **Checklist de release** : chaque version remercie les contributeurs externes dont les PR ont été fusionnées, dans le CHANGELOG, les notes de release, l'article de blog et l'email aux administrateurs (`CONTRIBUTING.md`, point 12). <!-- interne -->
+- **Vocabulaire** : `docs/vocabulaire.md` fixe les deux écritures des heures et des durées, « 9 h 30 » dans une phrase et « 9h30 » dans une grille, une liste ou une étiquette. <!-- interne -->
 
 ### Modifié
 
