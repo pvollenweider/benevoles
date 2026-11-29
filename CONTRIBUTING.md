@@ -36,6 +36,18 @@ Mailpit (capture emails) accessible sur http://localhost:8025.
 3. Développer et commiter (voir conventions ci-dessous)
 4. Ouvrir une Pull Request vers `main`
 
+### Prendre une issue
+
+Une personne extérieure prend une issue en la demandant dans un commentaire (« I'd like to take this issue », « Je prends ce ticket »). Le workflow `.github/workflows/assign-on-request.yml` lui assigne alors l'issue, répond en anglais et en français, et mentionne le mainteneur, si toutes ces règles tiennent (`src/lib/assign-on-request.ts`) :
+
+- l'issue est ouverte, sans assigné, et porte `good first issue` ou `help wanted`, les labels que le mainteneur pose sur ce qu'il ouvre aux contributeurs ;
+- elle ne porte pas `auto-merge` : le mainteneur choisit lui-même le contributeur d'une issue de fusion automatique ;
+- le commentaire est celui d'une personne (ni un bot, ni le mainteneur) et demande l'issue à la première personne, sans négation : « please do not assign this to anyone » n'en est pas une ;
+- la personne n'a aucune autre issue assignée ni aucune PR ouverte dans le dépôt : une issue et une PR à la fois ;
+- au plus 5 issues sont en cours chez des personnes autres que le mainteneur : au-delà, la demande reste sans assignation et le mainteneur y répond (`MAX_IN_PROGRESS`).
+
+Quand la personne a déjà une issue ou une PR ouverte, ou que 5 issues sont en cours, le workflow le dit en une phrase et n'assigne rien. Sinon il se tait. Sa réponse est un texte fixe qui ne reprend rien de ce que la personne a écrit. Le commentaire n'est jamais passé à un shell, et le workflow ne lance aucun code de la personne.
+
 Les PRs doivent passer la CI avant d'être fusionnées. Contrôles de `ci.yml` et leur équivalent local :
 
 | Job CI | Contrôle | En local |
