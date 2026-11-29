@@ -23,6 +23,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Checklist de release** : chaque version remercie les contributeurs externes dont les PR ont été fusionnées, dans le CHANGELOG, les notes de release, l'article de blog et l'email aux administrateurs (`CONTRIBUTING.md`, point 12). <!-- interne -->
 - **Fusion automatique des contributions** : une PR extérieure dont l'issue porte le label `auto-merge`, relue (`review-ok`) et dans des limites strictes (modules de logique pure nommés un par un, tests et CHANGELOG, lignes ajoutées sans réseau ni environnement, 200 lignes au plus, contrôles verts de GitHub Actions) est fusionnée sans attendre le mainteneur ; toute autre attend sa relecture (`CONTRIBUTING.md`, « Fusion automatique des contributions »). <!-- interne -->
 - **Vocabulaire** : `docs/vocabulaire.md` fixe les deux écritures des heures et des durées, « 9 h 30 » dans une phrase et « 9h30 » dans une grille, une liste ou une étiquette. <!-- interne -->
+- **Tests unitaires** : couverture des aides d'affichage de la double authentification (`recoveryCodesFile`, `codeDigits`, `frenchLongDate`). <!-- interne -->
 
 ### Modifié
 
@@ -38,6 +39,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Documents à imprimer** : les plannings par jour, par poste et de la semaine rangent les postes dans l'ordre choisi dans l'administration, comme le CSV de la semaine et l'export complet, et non plus dans l'ordre où ils apparaissent.
 - **Écrire aux bénévoles** : si le serveur ne répond pas, l'aperçu le dit au lieu de laisser un bouton sans effet. À l'envoi, le message indique que l'envoi n'est pas confirmé et renvoie à « Messages envoyés » avant tout nouvel essai, au lieu d'un bouton bloqué ; ce message, comme un refus du serveur, prend le focus pour être lu par les lecteurs d'écran.
 - **Filtres par tag** (membres, disponibilités, invitations) : les tags suivent l'ordre alphabétique français, accents et majuscules compris ; « Électricien » ne passe plus après « zone ».
+- **Codes de secours (double authentification)** : dans le fichier téléchargé le 1er du mois, la date de création indique bien « 1er » au lieu de « 1 ».
 
 ## [2.9.0] — 2026-11-27
 
