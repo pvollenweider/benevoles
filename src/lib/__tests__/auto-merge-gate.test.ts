@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 import {
@@ -216,6 +216,9 @@ describe("where an automatic merge may write", () => {
     expect(reasonsOf({ files: [file(), changelog("- **Fix** : <!-- une autre balise -->")] })).toContain("adds an HTML tag")
     expect(reasonsOf({ files: [file(), changelog("- **Fix** : [clic](javascript:alert(1))")] })).toContain("link with a script scheme")
     expect(reasonsOf({ files: [file(), changelog("- **Fix** : [clic]( data:text/html,x)")] })).toContain("link with a script scheme")
+    expect(reasonsOf({ files: [file(), changelog("[ref]: javascript:alert(1)")] })).toContain("link with a script scheme")
+    expect(reasonsOf({ files: [file(), changelog("  [Ref]:   VBScript:msgbox(1)")] })).toContain("link with a script scheme")
+    expect(reasonsOf({ files: [file(), changelog("[ref]: /doc/admin#x")] })).toBe("")
     expect(reasonsOf({ files: [file(), file({ path: "CHANGELOG.md", additions: 30, deletions: 0, patch: patch("- x"), text: undefined, baseText: undefined })] })).toContain("diff of CHANGELOG.md is incomplete")
     // A long prose line is normal in a changelog: the line limit is for code.
     expect(reasonsOf({ files: [file(), changelog(`- **Fix** : ${"mot ".repeat(300)}`)] })).toBe("")
@@ -345,6 +348,15 @@ describe("the imports of the whole file", () => {
     expect(newImportProblems(FILE, withNew(statement), base).join(" | ")).toContain("adds an import of")
   })
 
+  it("reads a long input that cannot match in linear time: no backtracking on consecutive comments", () => {
+    const started = performance.now()
+    expect(importSpecifiers(`from ${"/**/".repeat(20000)}!`)).toEqual([])
+    expect(importSpecifiers(`from ${"// c\n".repeat(20000)}!`)).toEqual([])
+    expect(importSpecifiers(`from ${"/* a */ ".repeat(20000)}"./late"`)).toEqual(["./late"])
+    expect(importSpecifiers("from ".repeat(50000))).toEqual([])
+    expect(performance.now() - started).toBeLessThan(2000)
+  })
+
   it("is not fooled by a string that holds comment marks: it hides nothing from a check that strips nothing", () => {
     const hidden = 'const open = "/*"\nimport { p } from "@/lib/push"\nconst close = "*/"\n'
     expect(importSpecifiers(hidden)).toEqual(["@/lib/push"])
@@ -464,17 +476,19 @@ describe("the gate and the repository agree", () => {
     expect(merge).not.toMatch(/--admin|--auto/)
   })
 
-  it("no CI job that runs npm test or vitest holds a secret, but the job token that pulls the service images", () => {
+  it("no CI job of any workflow that runs npm test or vitest reads a secret other than the job token that pulls the service images", () => {
+    const dir = path.join(root, ".github/workflows")
     let found = 0
-    for (const workflowFile of [".github/workflows/ci.yml", ".github/workflows/deploy.yml"]) {
-      const text = readFileSync(path.join(root, workflowFile), "utf8")
+    for (const name of readdirSync(dir).filter((f) => f.endsWith(".yml"))) {
+      const text = readFileSync(path.join(dir, name), "utf8")
+      if (!text.includes("\njobs:\n")) continue
       const jobs = text.slice(text.indexOf("\njobs:\n") + 1).split(/\n(?=  [a-z0-9-]+:\n)/).slice(1)
-      expect(jobs.length, workflowFile).toBeGreaterThan(1)
       for (const job of jobs) {
         if (!/npm (?:run )?test|vitest/.test(job)) continue
         found++
-        const withoutJobToken = job.split("\n").filter((l) => !l.includes("secrets.GITHUB_TOKEN")).join("\n")
-        expect(withoutJobToken, `${workflowFile}: ${job.split("\n")[0]}`).not.toMatch(/secrets\.|environment:/)
+        // Every mention of « secrets » must be the job token, whatever else is on the line.
+        expect([...job.matchAll(/\bsecrets\b(?!\.GITHUB_TOKEN\b)/g)], `${name}: ${job.split("\n")[0]}`).toEqual([])
+        expect(job, `${name}: ${job.split("\n")[0]}`).not.toMatch(/environment:/)
       }
     }
     expect(found).toBeGreaterThanOrEqual(2)

@@ -176,7 +176,9 @@ function testImportAllowed(spec: string): boolean {
  * import too: the check errs toward refusing.
  */
 export function importSpecifiers(text: string): string[] {
-  const between = String.raw`(?:\s|\/\*[\s\S]*?\*\/|\/\/[^\n]*(?:\n|$))*`
+  // A block comment ends at its first « */ » (the body cannot hold one), and the alternatives start
+  // with different characters, so the scan is linear: consecutive comments have one reading only.
+  const between = String.raw`(?:\s|\/\*(?:[^*]|\*(?!\/))*\*\/|\/\/[^\n]*(?:\n|$))*`
   const specs: string[] = []
   for (const keyword of ["from", "import"]) {
     for (const m of text.matchAll(new RegExp(String.raw`\b${keyword}${between}["']([^"'\n]+)["']`, "g"))) specs.push(m[1])
@@ -228,7 +230,8 @@ export function changelogProblems(patch: string): string[] {
     if (!raw.startsWith("+")) continue
     const line = raw.slice(1).replaceAll("<!-- interne -->", "")
     if (/[<]/.test(line)) problems.add("CHANGELOG.md adds an HTML tag")
-    if (/\]\(\s*(?:javascript|data|vbscript):/i.test(line)) problems.add("CHANGELOG.md adds a link with a script scheme")
+    // An inline link « [x](javascript:...) » and a reference definition « [id]: javascript:... ».
+    if (/\]\(\s*(?:javascript|data|vbscript):|^\s*\[[^\]]*\]:\s*(?:javascript|data|vbscript):/i.test(line)) problems.add("CHANGELOG.md adds a link with a script scheme")
   }
   return [...problems]
 }
