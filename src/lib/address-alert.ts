@@ -64,7 +64,7 @@ export function refusalsText(outcomes: AlertOutcome[], timeZone: string): string
 
 const hour = (t: string) => {
   const [h, m = "00"] = t.split(":")
-  return m === "00" ? `${parseInt(h, 10)} h` : `${parseInt(h, 10)} h ${m}`
+  return m === "00" ? `${Number.parseInt(h, 10)} h` : `${Number.parseInt(h, 10)} h ${m}`
 }
 
 /**
