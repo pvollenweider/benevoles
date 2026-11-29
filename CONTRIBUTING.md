@@ -277,6 +277,24 @@ Checklist à suivre à chaque changement de version :
 11. Vérifier le déploiement (`gh run watch` sur le workflow *Build & Deploy* déclenché par le push sur `main`).
 12. **Remercier les contributeurs externes** : lister les PR fusionnées depuis la version précédente dont l'auteur n'est ni le mainteneur ni un bot (`gh pr list --state merged --search "merged:>=AAAA-MM-JJ" --json number,author,title`, avec la date du tag précédent). Remercier chaque auteur par son compte GitHub, avec le lien vers sa PR, dans la section de la version du `CHANGELOG.md` et les notes de la release GitHub, dans l'article de blog de la version et dans l'email « Nouveautés » aux administrateurs. Un contributeur qui préfère son nom à son compte GitHub le dit dans sa PR.
 
+## Fusion automatique des contributions
+
+Une contribution extérieure peut être fusionnée sans attendre le mainteneur, dans un cadre étroit. Deux labels y servent, que seul le compte du mainteneur peut poser :
+
+- **`auto-merge`**, sur une issue : le mainteneur a choisi d'avance que la PR de cette issue peut être fusionnée sans lui. Il le réserve aux issues petites et sans risque.
+- **`review-ok`**, sur une PR : son dernier commit a été relu (code correct, conforme à l'issue, tests, CHANGELOG, passe de sécurité). Un nouveau commit retire le label : il faut une nouvelle relecture.
+
+Quand une PR reçoit `review-ok`, le workflow `.github/workflows/auto-merge.yml` applique les règles de `src/lib/auto-merge-gate.ts` et fusionne seulement si toutes tiennent :
+
+- la PR ferme une issue (`Closes #N`) ouverte, qui porte `auto-merge` et qui est assignée à l'auteur de la PR ;
+- elle ne modifie que des fichiers à la racine de `src/lib/`, des tests (`__tests__/`) et `CHANGELOG.md`, hors fichiers sensibles (accès, jetons, isolation entre organisations, environnement, requêtes sortantes, et ce garde-fou lui-même) ;
+- elle change 200 lignes et 15 fichiers au plus ;
+- les contrôles requis sont verts sur son dernier commit, aucun autre n'a échoué, et la branche est à jour.
+
+Dans tous les autres cas, le workflow écrit ses raisons dans la PR et elle attend le mainteneur. Ces règles ne lisent jamais le contenu de la PR, seulement des faits donnés par GitHub : une relecture trompée ne suffit donc pas à faire fusionner autre chose. Le workflow s'exécute avec le code de `main`, jamais avec celui de la PR.
+
+La fusion utilise le secret `AUTO_MERGE_TOKEN` (un jeton du mainteneur, pour que le push sur `main` lance le déploiement). Sans ce secret, le workflow dit ce qu'il aurait fait et ne fusionne rien.
+
 ## Signaler un bug de sécurité
 
 Voir [SECURITY.md](SECURITY.md) : ne pas ouvrir d'issue publique.
