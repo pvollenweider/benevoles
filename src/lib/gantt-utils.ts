@@ -102,7 +102,7 @@ export function hourLabel(h: number): string {
 // The stored value keeps its meaning for the minute arithmetic (toMin/toMinEnd).
 export function clockTime(t: string): string {
   const [h, m = "00"] = t.split(":")
-  const hour = parseInt(h, 10)
+  const hour = Number.parseInt(h, 10)
   if (Number.isNaN(hour)) return t
   return `${String(((hour % 24) + 24) % 24).padStart(2, "0")}:${m}`
 }
@@ -118,7 +118,7 @@ export function fmtRange(start: string, end: string): string {
 export function fmt(t: string): string {
   const [hRaw, m] = t.split(":")
   // Legacy data may hold hours above 23 (24:00, 26:00): read them modulo 24.
-  const h = String(((parseInt(hRaw, 10) % 24) + 24) % 24).padStart(2, "0")
+  const h = String(((Number.parseInt(hRaw, 10) % 24) + 24) % 24).padStart(2, "0")
   return m === "00" ? `${h}h` : `${h}h${m}`
 }
 
