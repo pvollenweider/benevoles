@@ -13,6 +13,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Prendre une issue** : une personne extérieure qui demande une issue en commentaire se la voit assigner par un workflow, si l'issue est ouverte aux contributeurs (`good first issue` ou `help wanted`), libre, hors fusion automatique, et si la personne n'a rien d'autre d'ouvert ; au-delà de 5 issues en cours, la demande attend le mainteneur, qui est mentionné dans chaque réponse (`CONTRIBUTING.md`, « Prendre une issue »). <!-- interne -->
 - **Planning de la semaine** : une nouvelle feuille imprimable montre une semaine entière sur une page, les jours en colonnes et les horaires en lignes, avec dans chaque case le prénom et l'initiale des inscrits et leur nombre sur les places (« 2/3 »). Le même tableau se télécharge en CSV. Pensé pour les permanences (#1507).
 - **Se former en une heure** : une nouvelle page, [Se former](/se-former), enchaîne treize vidéos dans l'ordre d'une première activité, de la mise en place de l'espace au bilan, en moins d'une heure.
 - **Article de blog de la 2.9** : « benevol.app passe en 2.9 », avec les vidéos à jour de chaque nouveauté. <!-- interne -->
@@ -34,6 +35,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Fusion automatique des contributions** : le workflow `auto-merge.yml` était invalide (un deux-points dans une commande non entourée de guillemets) : GitHub l'affichait en échec sans job sur chaque push et chaque PR et ne l'exécutait jamais. Il est corrigé, et un test lit maintenant tous les fichiers de `.github/workflows/` avec un analyseur YAML (`yaml` devient une dépendance de développement explicite). <!-- interne -->
 - **Documents à imprimer** : les plannings par jour, par poste et de la semaine rangent les postes dans l'ordre choisi dans l'administration, comme le CSV de la semaine et l'export complet, et non plus dans l'ordre où ils apparaissent.
 - **Écrire aux bénévoles** : si le serveur ne répond pas, l'aperçu le dit au lieu de laisser un bouton sans effet. À l'envoi, le message indique que l'envoi n'est pas confirmé et renvoie à « Messages envoyés » avant tout nouvel essai, au lieu d'un bouton bloqué ; ce message, comme un refus du serveur, prend le focus pour être lu par les lecteurs d'écran.
 - **Filtres par tag** (membres, disponibilités, invitations) : les tags suivent l'ordre alphabétique français, accents et majuscules compris ; « Électricien » ne passe plus après « zone ».
