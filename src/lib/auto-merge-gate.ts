@@ -77,7 +77,7 @@ const SOURCE_DENY: [RegExp, string][] = [
   [/\batob\b|\bbtoa\b|\bBuffer\b|\bcrypto\b/, "encodes or hashes data"],
   [/\bwhile\s*\(\s*(?:true|1)\s*\)|\bfor\s*\(\s*;\s*;\s*\)/, "starts an endless loop"],
   [/\bfs\b|node:/, "uses the file system or a Node module"],
-  [/\\$/, "ends a line with a backslash, which continues a string on the next line"],
+  [/\\\r?$/, "ends a line with a backslash, which continues a string on the next line"],
 ]
 
 /** Added lines of a test that send the pull request back to the maintainer. */
@@ -89,7 +89,7 @@ const TEST_DENY: [RegExp, string][] = [
   [/writeFile|appendFile|rmSync|unlinkSync|mkdirSync|\bcopyFile|\brenameSync/, "writes to the file system"],
   [/\bfetch\b|XMLHttpRequest|WebSocket/, "reaches the network"],
   [/https?:\/\/(?!(?:[a-z0-9-]+\.)*(?:example\.(?:com|org|net)|example|localhost|benevol\.app)\b)/i, "writes a URL outside example domains"],
-  [/\\$/, "ends a line with a backslash, which continues a string on the next line"],
+  [/\\\r?$/, "ends a line with a backslash, which continues a string on the next line"],
 ]
 
 export type ChangedFile = {
@@ -194,11 +194,13 @@ export const BACKSLASH_IN_SPECIFIER = "a backslash in a module specifier"
  */
 export function importSpecifiers(text: string): string[] {
   const specs: string[] = []
+  // The closing quote is the opening one: an apostrophe inside a double-quoted name is part of it
+  // (« "./a'/../push" » is a path that climbs out of a folder named « a' »).
   for (const keyword of ["from", "import"]) {
-    for (const m of text.matchAll(new RegExp(String.raw`\b${keyword}\s*["']([^"'\n]+)["']`, "g"))) specs.push(m[1])
+    for (const m of text.matchAll(new RegExp(String.raw`\b${keyword}\s*(?:"([^"\n]*)"|'([^'\n]*)')`, "g"))) specs.push(m[1] ?? m[2])
   }
   if (/\b(?:from|import)\s*(?:\/\*|\/\/)/.test(text)) specs.push(COMMENT_BEFORE_SPECIFIER)
-  if (/\b(?:from|import)\s*["'][^"'\n]*\\/.test(text)) specs.push(BACKSLASH_IN_SPECIFIER)
+  if (/\b(?:from|import)\s*(?:"[^"\n]*\\|'[^'\n]*\\)/.test(text)) specs.push(BACKSLASH_IN_SPECIFIER)
   return specs
 }
 

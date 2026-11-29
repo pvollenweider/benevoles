@@ -286,6 +286,8 @@ describe("what the added lines do", () => {
     expect(addedLineProblems("src/lib/gantt-utils.ts", patch(...tail)).join(" | ")).toContain("ends a line with a backslash")
     expect(addedLineProblems("src/lib/__tests__/gantt-utils.test.ts", patch(...tail)).join(" | ")).toContain("ends a line with a backslash")
     expect(addedLineProblems("src/lib/gantt-utils.ts", patch("  const re = /a\\/g"))).toEqual([])
+    // A diff with CRLF line ends leaves a carriage return after the backslash.
+    expect(addedLineProblems("src/lib/gantt-utils.ts", `@@ -1 +1 @@\n+  const u = 'a\\\r\n`).join(" | ")).toContain("ends a line with a backslash")
   })
 
   it("sees a name that a line break separates from what follows it: each physical line of a diff is scanned", () => {
@@ -370,6 +372,21 @@ describe("the imports of the whole file", () => {
     importSpecifiers(`from ${" ".repeat(150000)}!`)
     importSpecifiers(`${"from ".repeat(30000)}"./late"`)
     expect(performance.now() - started).toBeLessThan(2000)
+  })
+
+  it("reads a specifier up to the quote that opened it: an apostrophe inside a double-quoted name is part of the name", () => {
+    expect(importSpecifiers(`import { p } from "./gantt-utils'/../push"`)).toEqual(["./gantt-utils'/../push"])
+    expect(importSpecifiers(`import { p } from './gantt-utils"/../push'`)).toEqual(['./gantt-utils"/../push'])
+    for (const text of [`import { p } from "./gantt-utils'/../push"`, `import { p } from './gantt-utils"/../push'`, `import "./gantt-utils'/../push"`]) {
+      expect(newImportProblems(FILE, `${base}${text}\n`, base).join(" | "), text).toContain("adds an import of")
+    }
+    expect(importSpecifiers('import { a } from "./a"\nimport { b } from \'./b\'')).toEqual(["./a", "./b"])
+    expect(importSpecifiers('import {} from ""')).toEqual([""])
+    expect(newImportProblems(FILE, `${base}import {} from ""\n`, base).join(" | ")).toContain("adds an import of")
+    // A backslash after an apostrophe inside a double-quoted name: a continuation the quote class used to miss.
+    const hidden = `import { p } from "./gantt-utils'\\\n/../push"\n`
+    expect(importSpecifiers(hidden)).toContain(BACKSLASH_IN_SPECIFIER)
+    expect(newImportProblems(FILE, `${base}${hidden}`, base).join(" | ")).toContain("backslash in a module specifier")
   })
 
   it("refuses a specifier a backslash writes in two ways: a string continues on the next line after one", () => {
