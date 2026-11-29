@@ -36,7 +36,46 @@ function gh(args) {
 }
 const api = (path) => JSON.parse(gh(["api", path]))
 const apiPages = (path) => JSON.parse(gh(["api", "--paginate", "--slurp", path])).flat()
-const encodePath = (p) => p.split("/").map(encodeURIComponent).join("/")
+
+/**
+ * Reads a commit's git tree level by level: an entry tells a regular file (mode 100644) from a
+ * symbolic link (120000), a submodule or an executable, which the files API of a pull request
+ * does not.
+ */
+function treeReader(commitSha) {
+  const commit = api(`repos/${repo}/git/commits/${commitSha}`)
+  const trees = new Map()
+  const tree = (sha) => {
+    if (!trees.has(sha)) trees.set(sha, api(`repos/${repo}/git/trees/${sha}`))
+    return trees.get(sha)
+  }
+  return (path) => {
+    let level = tree(commit.tree.sha)
+    const parts = path.split("/")
+    for (let i = 0; i < parts.length; i++) {
+      if (level.truncated) return null
+      const entry = level.tree.find((e) => e.path === parts[i])
+      if (!entry) return null
+      if (i === parts.length - 1) return entry
+      if (entry.type !== "tree") return null
+      level = tree(entry.sha)
+    }
+    return null
+  }
+}
+function kindOf(entry) {
+  if (!entry) return "unknown"
+  if (entry.type === "tree") return "dir"
+  if (entry.type === "commit") return "submodule"
+  if (entry.type === "blob" && entry.mode === "100644") return "file"
+  if (entry.type === "blob" && entry.mode === "120000") return "symlink"
+  return `file of mode ${entry.mode}`
+}
+function textOf(entry) {
+  if (!entry || entry.type !== "blob" || entry.mode !== "100644") return undefined
+  const blob = api(`repos/${repo}/git/blobs/${entry.sha}`)
+  return blob.encoding === "base64" ? Buffer.from(blob.content, "base64").toString("utf8") : undefined
+}
 
 const query = `query($owner: String!, $name: String!, $number: Int!) {
   repository(owner: $owner, name: $name) { pullRequest(number: $number) {
@@ -60,30 +99,26 @@ async function evaluate() {
   }
   const headSha = pull.head.sha
 
-  // The changed files of exactly this head commit (a commit cannot change), not of the pull request
-  // as it is now: a force-push cannot swap the diff between the two reads.
-  const compare = JSON.parse(gh(["api", "--paginate", "--slurp", `repos/${repo}/compare/${encodeURIComponent(pull.base.ref)}...${headSha}?per_page=100`])).flatMap((page) => page.files ?? [])
-  const files = compare.map((f) => ({
-    path: f.filename,
-    status: f.status,
-    additions: f.additions,
-    deletions: f.deletions,
-    patch: f.patch,
-    kind: "unknown",
-  }))
-  // What each path is at the head commit: a symbolic link or a submodule keeps an allowed name.
-  for (const file of files) {
-    if (file.status === "removed") {
-      file.kind = "removed"
-      continue
+  // The changed files between the base commit and the head commit as they are now. Both are
+  // commits, which cannot change: a force-push cannot swap the diff between two reads.
+  const baseSha = pull.base.sha
+  const compare = JSON.parse(gh(["api", "--paginate", "--slurp", `repos/${repo}/compare/${baseSha}...${headSha}?per_page=100`])).flatMap((page) => page.files ?? [])
+  const atHead = treeReader(headSha)
+  const atBase = treeReader(baseSha)
+  const files = compare.map((f) => {
+    const head = f.status === "removed" ? null : atHead(f.filename)
+    const kind = f.status === "removed" ? "removed" : kindOf(head)
+    return {
+      path: f.filename,
+      status: f.status,
+      additions: f.additions,
+      deletions: f.deletions,
+      patch: f.patch,
+      kind,
+      text: kind === "file" ? textOf(head) : undefined,
+      baseText: f.status === "added" ? "" : textOf(atBase(f.filename)),
     }
-    try {
-      const content = api(`repos/${repo}/contents/${encodePath(file.path)}?ref=${headSha}`)
-      file.kind = Array.isArray(content) ? "dir" : content.type
-    } catch {
-      file.kind = "unknown"
-    }
-  }
+  })
 
   // The latest run of each check, by name and by app: the checks come from the head commit.
   const latest = new Map()
@@ -107,9 +142,9 @@ async function evaluate() {
     complete: !issue.labels.pageInfo.hasNextPage && !issue.assignees.pageInfo.hasNextPage,
   }))
 
-  // The head must not have moved while the facts were read.
+  // Neither the head nor the base may have moved while the facts were read.
   const after = api(`repos/${repo}/pulls/${number}`)
-  if (after.head.sha !== headSha) return { decision: { merge: false, reasons: ["a commit was pushed while the facts were being read"] }, headSha: after.head.sha }
+  if (after.head.sha !== headSha || after.base.sha !== baseSha) return { decision: { merge: false, reasons: ["a commit was pushed while the facts were being read"] }, headSha: after.head.sha }
 
   const decision = autoMergeDecision({
     repoOwner: owner,

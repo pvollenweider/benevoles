@@ -46,7 +46,6 @@ export const AUTO_MERGE_MODULES: readonly string[] = [
   "src/lib/event-questions.ts",
   "src/lib/gantt-utils.ts",
   "src/lib/shifts-admin.ts",
-  "src/lib/workload.ts",
 ]
 
 /** Plain ASCII names under src/lib/__tests__: no separator, no look-alike character. */
@@ -68,6 +67,11 @@ const SOURCE_DENY: [RegExp, string][] = [
   [/\bconstructor\b|__proto__|\bprototype\b|\bsetPrototypeOf\b/, "touches constructors or prototypes"],
   [/\bset(?:Timeout|Interval)\s*\(\s*["'`]/, "runs a string as code"],
   [/\bimport\s*\(|\bimport\.meta\b/, "loads a module at run time"],
+  // Tripwires: a name built at run time (« "con" + "structor" ») or read by a string key is how a
+  // global is reached without writing its name. They make such code conspicuous and refused; they
+  // do not make it impossible (a name can also be built from variables).
+  [/\[\s*["'`]|["'`]\s*\+\s*["'`]|\.join\s*\(\s*["'`]{2}\s*\)|fromCharCode|fromCodePoint|String\.raw/, "builds a name at run time or reads a property by a string"],
+  [/\bthis\b|getPrototypeOf|getOwnProperty(?:Descriptors?|Names)|\bwith\s*\(/, "reaches an object it was not given"],
   [/\\u\{?[0-9a-fA-F]|\\x[0-9a-fA-F]{2}/, "uses an escape sequence"],
   [/https?:\/\/|wss?:\/\//, "writes a URL"],
   [/\batob\b|\bbtoa\b|\bBuffer\b|\bcrypto\b/, "encodes or hashes data"],
@@ -79,12 +83,12 @@ const SOURCE_DENY: [RegExp, string][] = [
 const TEST_DENY: [RegExp, string][] = [
   [/child_process|\bexecSync\b|\bexecFile\b|\bspawn(?:Sync)?\b|node:(?:net|http|https|http2|dns|tls|dgram|worker_threads|vm|cluster|inspector|repl)\b|from\s+["'](?:net|http|https|http2|dns|tls|dgram|worker_threads|vm|cluster)["']/, "starts a process or opens a connection"],
   [/\beval\b|\bFunction\b|\bconstructor\b|__proto__|\bprototype\b|\bimport\s*\(/, "runs a string as code or touches prototypes"],
+  [/\bglobalThis\b|\bglobal\b|\brequire\b|\bcreateRequire\b|node:module|\bprocess\.(?!env\b)/, "reaches a global object or loads a module"],
+  [/\[\s*["'`]|["'`]\s*\+\s*["'`]|fromCharCode|fromCodePoint/, "builds a name at run time or reads a property by a string"],
   [/writeFile|appendFile|rmSync|unlinkSync|mkdirSync|\bcopyFile|\brenameSync/, "writes to the file system"],
   [/\bfetch\b|XMLHttpRequest|WebSocket/, "reaches the network"],
   [/https?:\/\/(?!(?:[a-z0-9-]+\.)*(?:example\.(?:com|org|net)|example|localhost|benevol\.app)\b)/i, "writes a URL outside example domains"],
 ]
-
-const IMPORT_FROM = /(?:\bfrom|^\s*import)\s+["']([^"']+)["']/
 
 export type ChangedFile = {
   path: string
@@ -96,6 +100,9 @@ export type ChangedFile = {
   patch?: string
   /** What the path is at the head commit: « file », « symlink », « submodule », « dir ». */
   kind: string
+  /** The text of the file at the head commit, and at the base commit (empty when the file is added). */
+  text?: string
+  baseText?: string
 }
 
 export type GateInput = {
@@ -135,6 +142,11 @@ export function isAllowedPath(path: string): boolean {
   return path === "CHANGELOG.md" || AUTO_MERGE_MODULES.includes(path) || TEST_PATH.test(path)
 }
 
+/** Longest added line the gate reads: a longer one is refused as too long to review. */
+export const MAX_LINE_LENGTH = 400
+/** Largest file whose imports the gate reads. */
+export const MAX_TEXT_LENGTH = 200_000
+
 /**
  * The module an import of a source module reaches, when it is one of AUTO_MERGE_MODULES: a pure
  * module may import its pure neighbours, never a sensitive module of src/lib or anything else.
@@ -145,29 +157,69 @@ function importedModule(spec: string): string | null {
   return null
 }
 
+/** What a test of src/lib may import: the test runner, the files it reads, the code it tests. */
+function testImportAllowed(spec: string): boolean {
+  return ["vitest", "node:fs", "node:path", "node:url", "node:assert"].includes(spec) || spec.startsWith("./") || spec.startsWith("../") || spec.startsWith("@/lib/")
+}
+
+/**
+ * Module specifiers of the import and export-from statements of a whole file, comments removed,
+ * statements read across line breaks: an import split over two lines, or with a comment between
+ * « from » and its specifier, is read like any other.
+ */
+export function importSpecifiers(text: string): string[] {
+  const code = text.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, " ")
+  const specs: string[] = []
+  for (const m of code.matchAll(/\b(?:import|export)\b[^;]*?\bfrom\s*["']([^"']+)["']/g)) specs.push(m[1])
+  for (const m of code.matchAll(/\bimport\s*["']([^"']+)["']/g)) specs.push(m[1])
+  return specs
+}
+
+/**
+ * The imports a pull request adds to a file: those of the head text that the base text did not
+ * have. A module keeps the imports it already has (they are part of its listing); a new one must
+ * be a module of the list, or, in a test, one of the few a test needs.
+ */
+export function newImportProblems(filePath: string, text: string | undefined, baseText: string | undefined): string[] {
+  if (text === undefined || baseText === undefined) return [`the content of ${filePath} is not available to check its imports`]
+  if (text.length > MAX_TEXT_LENGTH || baseText.length > MAX_TEXT_LENGTH) return [`${filePath} is too large to check its imports`]
+  const known = new Set(importSpecifiers(baseText))
+  const allowed = TEST_PATH.test(filePath) ? testImportAllowed : (spec: string) => {
+    const target = importedModule(spec)
+    return target !== null && AUTO_MERGE_MODULES.includes(target)
+  }
+  return importSpecifiers(text)
+    .filter((spec) => !known.has(spec) && !allowed(spec))
+    .map((spec) => `${filePath} adds an import of « ${spec} », which an automatic merge may not add`)
+}
+
 /** What the added lines of a diff do that an automatic merge refuses; one entry per finding. */
 export function addedLineProblems(filePath: string, patch: string): string[] {
-  const isTest = TEST_PATH.test(filePath)
-  const deny = isTest ? TEST_DENY : SOURCE_DENY
+  const deny = TEST_PATH.test(filePath) ? TEST_DENY : SOURCE_DENY
   const problems = new Set<string>()
   // GitHub gives a diff without file headers: every line that starts with « + » is an added line,
   // even when its text starts with « ++ ».
   for (const raw of patch.split("\n")) {
     if (!raw.startsWith("+")) continue
     const line = raw.slice(1)
+    if (line.length > MAX_LINE_LENGTH) problems.add(`${filePath} has a line of more than ${MAX_LINE_LENGTH} characters, too long to review`)
     for (const [re, why] of deny) if (re.test(line)) problems.add(`${filePath} ${why}`)
-    if (!isTest) {
-      const spec = IMPORT_FROM.exec(line)?.[1]
-      if (spec !== undefined) {
-        const target = importedModule(spec)
-        if (target === null || !AUTO_MERGE_MODULES.includes(target)) problems.add(`${filePath} adds an import of « ${spec} », which is not a module of the automatic merge list`)
-      }
-    }
   }
   return [...problems]
 }
 
-const ALLOWED_STATUS = new Set(["added", "modified", "changed"])
+/** The added and removed lines a diff shows, to compare with what GitHub says it changed. */
+function patchCounts(patch: string): { added: number; removed: number } {
+  let added = 0
+  let removed = 0
+  for (const line of patch.split("\n")) {
+    if (line.startsWith("+")) added++
+    else if (line.startsWith("-")) removed++
+  }
+  return { added, removed }
+}
+
+const ALLOWED_STATUS = new Set(["added", "modified"])
 
 /** Every reason the pull request must wait for the maintainer; none means it may be merged. */
 export function autoMergeDecision(input: GateInput): GateDecision {
@@ -209,7 +261,13 @@ export function autoMergeDecision(input: GateInput): GateDecision {
     if (file.kind !== "file") reasons.push(`${file.path} is a ${file.kind} at the head commit, not a regular file`)
     if (file.path === "CHANGELOG.md") continue
     if (file.patch === undefined) reasons.push(`the diff of ${file.path} is not available (too large or binary)`)
-    else reasons.push(...addedLineProblems(file.path, file.patch))
+    else {
+      // A diff that shows fewer lines than GitHub counted is cut: what it hides cannot be read.
+      const { added, removed } = patchCounts(file.patch)
+      if (added !== file.additions || removed !== file.deletions) reasons.push(`the diff of ${file.path} is incomplete (${added}+/${removed}- shown, ${file.additions}+/${file.deletions}- changed)`)
+      reasons.push(...addedLineProblems(file.path, file.patch))
+    }
+    reasons.push(...newImportProblems(file.path, file.text, file.baseText))
   }
   const lines = input.files.reduce((n, f) => n + f.additions + f.deletions, 0)
   if (lines > MAX_CHANGED_LINES) reasons.push(`${lines} lines changed, ${MAX_CHANGED_LINES} at most`)

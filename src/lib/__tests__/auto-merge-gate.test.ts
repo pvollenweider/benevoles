@@ -10,9 +10,12 @@ import {
   MAX_CHANGED_LINES,
   MAX_FILES,
   REQUIRED_CHECKS,
+  MAX_LINE_LENGTH,
   addedLineProblems,
   autoMergeDecision,
+  importSpecifiers,
   isAllowedPath,
+  newImportProblems,
   type ChangedFile,
   type GateInput,
 } from "../auto-merge-gate"
@@ -20,15 +23,13 @@ import {
 const SHA = "a".repeat(40)
 const green = REQUIRED_CHECKS.map((name) => ({ name, conclusion: "success", appId: GITHUB_ACTIONS_APP_ID as number | null }))
 const patch = (...added: string[]) => ["@@ -1,2 +1,2 @@", " context line", "-  const old = 1", ...added.map((l) => `+${l}`)].join("\n")
-const file = (over: Partial<ChangedFile> = {}): ChangedFile => ({
-  path: "src/lib/gantt-utils.ts",
-  status: "modified",
-  additions: 2,
-  deletions: 2,
-  patch: patch("  const hour = Number.parseInt(h, 10)"),
-  kind: "file",
-  ...over,
-})
+const count = (p: string) => ({ added: p.split("\n").filter((l) => l.startsWith("+")).length, removed: p.split("\n").filter((l) => l.startsWith("-")).length })
+const BASE_TEXT = 'import { a } from "./gantt-utils"\nexport const x = 1\n'
+const file = (over: Partial<ChangedFile> = {}): ChangedFile => {
+  const p = "patch" in over ? over.patch : patch("  const hour = Number.parseInt(h, 10)")
+  const n = p === undefined ? { added: 1, removed: 0 } : count(p)
+  return { path: "src/lib/gantt-utils.ts", status: "modified", additions: n.added, deletions: n.removed, patch: p, kind: "file", text: BASE_TEXT, baseText: BASE_TEXT, ...over }
+}
 
 /** A pull request that may be merged: every test below breaks exactly one rule of it. */
 function eligible(over: Partial<GateInput> = {}): GateInput {
@@ -42,7 +43,7 @@ function eligible(over: Partial<GateInput> = {}): GateInput {
     closingComplete: true,
     files: [
       file(),
-      file({ path: "src/lib/__tests__/gantt-utils.test.ts", status: "added", additions: 8, deletions: 0, patch: patch('  expect(fmt("09:00")).toBe("09h")') }),
+      file({ path: "src/lib/__tests__/gantt-utils.test.ts", status: "added", patch: patch('  expect(fmt("09:00")).toBe("09h")'), baseText: "" }),
       file({ path: "CHANGELOG.md", additions: 1, deletions: 0, patch: undefined }),
     ],
     checks: [...green, { name: "Lighthouse", conclusion: "success", appId: GITHUB_ACTIONS_APP_ID }],
@@ -123,7 +124,7 @@ describe("autoMergeDecision: the issue", () => {
 })
 
 describe("where an automatic merge may write", () => {
-  it.each(["src/lib/address-alert.ts", "src/lib/event-questions.ts", "src/lib/gantt-utils.ts", "src/lib/shifts-admin.ts", "src/lib/workload.ts", "CHANGELOG.md", "src/lib/__tests__/urls.test.ts", "src/lib/__tests__/second-factor-display.test.ts"])("lets %s through", (p) => {
+  it.each(["src/lib/address-alert.ts", "src/lib/event-questions.ts", "src/lib/gantt-utils.ts", "src/lib/shifts-admin.ts", "CHANGELOG.md", "src/lib/__tests__/urls.test.ts", "src/lib/__tests__/second-factor-display.test.ts"])("lets %s through", (p) => {
     expect(isAllowedPath(p)).toBe(true)
   })
 
@@ -146,6 +147,8 @@ describe("where an automatic merge may write", () => {
     "src/lib/resolve-org.ts",
     "src/lib/leader-scope.ts",
     "src/lib/utils.ts",
+    "src/lib/workload.ts",
+    "src/lib/time-zone.ts",
     "src/lib/event-share.ts",
     "src/lib/auth-guard.ts",
     "src/lib/token-vault.ts",
@@ -167,13 +170,22 @@ describe("where an automatic merge may write", () => {
     expect(isAllowedPath(p)).toBe(false)
   })
 
-  it("lists only modules that exist at this path and carry no sensitive import", () => {
+  it("lists only modules whose whole import graph is pure: no environment, network, database or framework", () => {
     const root = path.resolve(__dirname, "../../..")
-    for (const modulePath of AUTO_MERGE_MODULES) {
-      const text = readFileSync(path.join(root, modulePath), "utf8")
-      expect(text, modulePath).not.toMatch(/from\s+["'](?:@\/lib\/(?:prisma|db|auth|env|token|session)|next\/|@prisma|server-only)/)
-      expect(text, modulePath).not.toMatch(/process\.env|fetch\s*\(/)
+    const seen = new Set<string>()
+    const visit = (rel: string) => {
+      if (seen.has(rel)) return
+      seen.add(rel)
+      const text = readFileSync(path.join(root, rel), "utf8")
+      expect(text, rel).not.toMatch(/process\.env|\bfetch\s*\(|from\s+["'](?:@\/lib\/(?:prisma|db|auth|env|token|session)|next\/|@prisma|server-only|node:)/)
+      for (const spec of importSpecifiers(text)) {
+        if (spec.startsWith("./")) visit(`src/lib/${spec.slice(2)}.ts`)
+        else if (spec.startsWith("@/lib/")) visit(`src/lib/${spec.slice("@/lib/".length)}.ts`)
+        else if (spec !== "nanoid") throw new Error(`${rel} imports « ${spec} »: the graph of a listed module imports nothing outside src/lib but nanoid (random identifiers, no network): decide before adding it`)
+      }
     }
+    for (const modulePath of AUTO_MERGE_MODULES) visit(modulePath)
+    expect(seen.size).toBeGreaterThanOrEqual(AUTO_MERGE_MODULES.length)
   })
 
   it("refuses a file that is outside the list and says which", () => {
@@ -182,7 +194,7 @@ describe("where an automatic merge may write", () => {
     expect(decision.reasons.join(" | ")).toContain("src/lib/push.ts is outside")
   })
 
-  it.each(["renamed", "removed", "copied", "unchanged"])("refuses a file that is %s", (status) => {
+  it.each(["renamed", "removed", "copied", "unchanged", "changed"])("refuses a file that is %s", (status) => {
     expect(reasonsOf({ files: [file({ status })] })).toContain(`is ${status}`)
   })
 
@@ -235,10 +247,20 @@ describe("what the added lines do", () => {
     ["obj.__proto__.polluted = true", "touches constructors or prototypes"],
     ["const f = \\u0066etch", "uses an escape sequence"],
     ["const s = '\\x66etch'", "uses an escape sequence"],
+    ['const g = Object["con" + "structor"]("return this")()', "builds a name at run time or reads a property by a string"],
+    ['const k = obj["key"]', "builds a name at run time or reads a property by a string"],
+    ['const n = ["con", "structor"].join("")', "builds a name at run time or reads a property by a string"],
+    ["const c = String.fromCharCode(99)", "builds a name at run time or reads a property by a string"],
+    ["const t = this", "reaches an object it was not given"],
+    ["Object.getPrototypeOf(x)", "reaches an object it was not given"],
     ["while (true) { work() }", "starts an endless loop"],
     ["for (;;) { work() }", "starts an endless loop"],
   ])("sends %s back to the maintainer", (line, why) => {
     expect(addedLineProblems("src/lib/gantt-utils.ts", patch(`  ${line}`)).join(" | ")).toContain(why)
+  })
+
+  it.each(["const hour = Number.parseInt(h, 10)", "// a plain comment", "const t = Number.NaN", "if (Number.isNaN(hours)) return clean", "return list.map((x) => x * 2)", "const [a, b = \"00\"] = t.split(\":\")"])("lets %s through", (line) => {
+    expect(addedLineProblems("src/lib/gantt-utils.ts", patch(line))).toEqual([])
   })
 
   it("sees a name that a line break separates from what follows it: each physical line of a diff is scanned", () => {
@@ -247,24 +269,6 @@ describe("what the added lines do", () => {
 
   it("reads an added line that starts with « ++ », which a diff shows with three plus signs", () => {
     expect(addedLineProblems("src/lib/gantt-utils.ts", patch("++process.env.COUNT")).join(" | ")).toContain(GLOBAL)
-  })
-
-  it.each([
-    'import { x } from "lodash"',
-    'import "polyfill"',
-    'import { y } from "next/server"',
-    'export * from "zod"',
-    // A pure module imports its pure neighbours only, never a sensitive module of src/lib.
-    'import { p } from "@/lib/push"',
-    'import { q } from "./push"',
-    'import { r } from "../utils"',
-    'import { s } from "@/lib/prisma-org"',
-  ])("refuses the new import %s", (line) => {
-    expect(addedLineProblems("src/lib/gantt-utils.ts", patch(line)).join(" | ")).toContain("adds an import of")
-  })
-
-  it.each(['import { x } from "./gantt-utils"', 'import { z } from "@/lib/workload"', "const hour = Number.parseInt(h, 10)", "// a plain comment", "const t = Number.NaN", "if (Number.isNaN(hours)) return clean"])("lets %s through", (line) => {
-    expect(addedLineProblems("src/lib/gantt-utils.ts", patch(line))).toEqual([])
   })
 
   it("reads added lines only: a removed or unchanged line that did the same is not a finding", () => {
@@ -287,6 +291,78 @@ describe("what the added lines do", () => {
   it("holds the whole pull request back when one file does something it must not", () => {
     const files = [file(), file({ path: "src/lib/shifts-admin.ts", patch: patch("  const s = process.env.AUTH_SECRET") })]
     expect(reasonsOf({ files })).toContain(`src/lib/shifts-admin.ts ${GLOBAL}`)
+  })
+})
+
+describe("the imports of the whole file", () => {
+  const FILE = "src/lib/gantt-utils.ts"
+  const base = 'import { a } from "./gantt-utils"\nimport { z } from "./staffing"\nexport const x = 1\n'
+  const withNew = (...lines: string[]) => `${base}${lines.join("\n")}\n`
+
+  it("reads every shape of import: one line, several lines, a comment before the specifier, side effects, re-exports", () => {
+    expect(importSpecifiers('import { a } from "./a"')).toEqual(["./a"])
+    expect(importSpecifiers('import {\n  a,\n  b,\n} from\n  "./multi"')).toEqual(["./multi"])
+    expect(importSpecifiers('import { a } from /* why */ "./commented"')).toEqual(["./commented"])
+    expect(importSpecifiers('import { a } from // why\n  "./line-comment"')).toEqual(["./line-comment"])
+    expect(importSpecifiers('import "./side-effect"')).toEqual(["./side-effect"])
+    expect(importSpecifiers('export * from "./all"\nexport { b } from "./named"')).toEqual(["./all", "./named"])
+    expect(importSpecifiers('import type { T } from "./types"')).toEqual(["./types"])
+    expect(importSpecifiers('// import { a } from "./in-a-comment"\n/* import b from "./also" */\nconst s = 1')).toEqual([])
+  })
+
+  it.each([
+    'import { x } from "lodash"',
+    'import "polyfill"',
+    'import { y } from "next/server"',
+    'export * from "zod"',
+    'import { p } from "@/lib/push"',
+    'import { q } from "./push"',
+    'import { r } from "../utils"',
+    'import { s } from "@/lib/prisma-org"',
+    'import { m } from\n  "@/lib/push"',
+    'import { n } from /* x */ "@/lib/push"',
+    'import {\n  a,\n} from\n// x\n"./push"',
+  ])("refuses the new import %s, however it is written", (statement) => {
+    expect(newImportProblems(FILE, withNew(statement), base).join(" | ")).toContain("adds an import of")
+  })
+
+  it("lets a module import its pure neighbours, and keep the imports it already had", () => {
+    expect(newImportProblems(FILE, withNew('import { w } from "./address-alert"', 'import { e } from "@/lib/event-questions"'), base)).toEqual([])
+    expect(newImportProblems(FILE, base, base)).toEqual([])
+    // « ./staffing » is not in the list but the file imported it before: it is not an addition.
+    expect(importSpecifiers(base)).toContain("./staffing")
+  })
+
+  it("lets a test import what a test needs, not what loads modules or comes from outside", () => {
+    const test = "src/lib/__tests__/gantt-utils.test.ts"
+    expect(newImportProblems(test, 'import { it } from "vitest"\nimport { fmt } from "../gantt-utils"\nimport { readFileSync } from "node:fs"\n', "")).toEqual([])
+    expect(newImportProblems(test, 'import x from "lodash"\n', "").join(" | ")).toContain("adds an import of « lodash »")
+    expect(newImportProblems(test, 'import { createRequire } from "node:module"\n', "").join(" | ")).toContain("node:module")
+  })
+
+  it("refuses when the content of the file could not be read, or is too large to read", () => {
+    expect(newImportProblems(FILE, undefined, base).join(" | ")).toContain("not available")
+    expect(newImportProblems(FILE, base, undefined).join(" | ")).toContain("not available")
+    expect(newImportProblems(FILE, "x".repeat(200_001), base).join(" | ")).toContain("too large")
+  })
+
+  it("is part of the decision: a pull request that adds a sensitive import waits, with the file named", () => {
+    const text = `${BASE_TEXT}import { p } from\n  "@/lib/push"\n`
+    expect(reasonsOf({ files: [file({ text })] })).toContain("src/lib/gantt-utils.ts adds an import of « @/lib/push »")
+  })
+})
+
+describe("a diff the gate can read in full", () => {
+  it("refuses a diff that shows fewer lines than GitHub counted: what it hides cannot be read", () => {
+    expect(reasonsOf({ files: [file({ additions: 40, deletions: 1 })] })).toContain("is incomplete (1+/1- shown, 40+/1- changed)")
+  })
+
+  it("refuses a line too long to review", () => {
+    expect(reasonsOf({ files: [file({ patch: patch(`  const x = "${"a".repeat(MAX_LINE_LENGTH)}"`) })] })).toContain("too long to review")
+  })
+
+  it("refuses a pull request whose file text is missing", () => {
+    expect(reasonsOf({ files: [file({ text: undefined })] })).toContain("not available to check its imports")
   })
 })
 
@@ -348,6 +424,21 @@ describe("the gate and the repository agree", () => {
     expect(merge).toContain("secrets.AUTO_MERGE_TOKEN")
     expect(merge).toContain("--match-head-commit")
     expect(merge).not.toMatch(/--admin|--auto/)
+  })
+
+  it("the jobs that run the unit tests hold no secret: a test merged automatically runs without any", () => {
+    const job = (text: string, name: string) => {
+      const start = text.indexOf(`\n  ${name}:\n`)
+      expect(start, name).toBeGreaterThan(-1)
+      const rest = text.slice(start + 1)
+      const end = rest.slice(2).search(/\n  [a-z0-9-]+:\n/)
+      return end === -1 ? rest : rest.slice(0, end + 2)
+    }
+    for (const workflowFile of [".github/workflows/ci.yml", ".github/workflows/deploy.yml"]) {
+      const block = job(readFileSync(path.join(root, workflowFile), "utf8"), "check")
+      expect(block, workflowFile).toMatch(/npm (?:run )?test|vitest/)
+      expect(block, workflowFile).not.toMatch(/secrets\.|environment:/)
+    }
   })
 
   it("asks for the narrowest permissions", () => {
