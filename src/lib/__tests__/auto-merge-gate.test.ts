@@ -6,6 +6,7 @@ import path from "node:path"
 import { describe, expect, it } from "vitest"
 import {
   AUTO_MERGE_MODULES,
+  BACKSLASH_IN_SPECIFIER,
   COMMENT_BEFORE_SPECIFIER,
   GITHUB_ACTIONS_APP_ID,
   MAX_CHANGED_LINES,
@@ -280,6 +281,13 @@ describe("what the added lines do", () => {
     expect(addedLineProblems("src/lib/gantt-utils.ts", patch(line))).toEqual([])
   })
 
+  it("refuses an added line that ends with a backslash, in a module and in a test", () => {
+    const tail = ["  const u = 'a\\"]
+    expect(addedLineProblems("src/lib/gantt-utils.ts", patch(...tail)).join(" | ")).toContain("ends a line with a backslash")
+    expect(addedLineProblems("src/lib/__tests__/gantt-utils.test.ts", patch(...tail)).join(" | ")).toContain("ends a line with a backslash")
+    expect(addedLineProblems("src/lib/gantt-utils.ts", patch("  const re = /a\\/g"))).toEqual([])
+  })
+
   it("sees a name that a line break separates from what follows it: each physical line of a diff is scanned", () => {
     expect(addedLineProblems("src/lib/gantt-utils.ts", patch("  const call = await", "    fetch", "      (u)")).join(" | ")).toContain("reaches the network")
   })
@@ -362,6 +370,20 @@ describe("the imports of the whole file", () => {
     importSpecifiers(`from ${" ".repeat(150000)}!`)
     importSpecifiers(`${"from ".repeat(30000)}"./late"`)
     expect(performance.now() - started).toBeLessThan(2000)
+  })
+
+  it("refuses a specifier a backslash writes in two ways: a string continues on the next line after one", () => {
+    const continued = 'import { p } from "@/lib/pu\\\nsh"\n'
+    expect(continued).toContain("pu\\\nsh")
+    expect(importSpecifiers(continued)).toContain(BACKSLASH_IN_SPECIFIER)
+    expect(newImportProblems(FILE, `${base}${continued}`, base).join(" | ")).toContain("has a backslash in a module specifier")
+    for (const text of ['import { p } from "@/lib/pu\\u0073h"', "import { p } from '@/lib/push\\'", 'import "@/lib/pu\\\nsh"']) {
+      expect(newImportProblems(FILE, `${base}${text}\n`, base).join(" | "), text).toContain("backslash in a module specifier")
+    }
+    // The base file may already hold one: it does not cover a new one.
+    const baseWith = `${base}import { q } from "./gantt-utils\\"\n`
+    expect(newImportProblems(FILE, `${baseWith}${continued}`, baseWith).join(" | ")).toContain("backslash")
+    expect(importSpecifiers('import { a } from "./gantt-utils"\nconst path = "C:\\\\dir"')).not.toContain(BACKSLASH_IN_SPECIFIER)
   })
 
   it("refuses a hidden import even when the base file already held a comment of that shape", () => {

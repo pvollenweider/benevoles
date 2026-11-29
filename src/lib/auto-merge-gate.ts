@@ -77,6 +77,7 @@ const SOURCE_DENY: [RegExp, string][] = [
   [/\batob\b|\bbtoa\b|\bBuffer\b|\bcrypto\b/, "encodes or hashes data"],
   [/\bwhile\s*\(\s*(?:true|1)\s*\)|\bfor\s*\(\s*;\s*;\s*\)/, "starts an endless loop"],
   [/\bfs\b|node:/, "uses the file system or a Node module"],
+  [/\\$/, "ends a line with a backslash, which continues a string on the next line"],
 ]
 
 /** Added lines of a test that send the pull request back to the maintainer. */
@@ -88,6 +89,7 @@ const TEST_DENY: [RegExp, string][] = [
   [/writeFile|appendFile|rmSync|unlinkSync|mkdirSync|\bcopyFile|\brenameSync/, "writes to the file system"],
   [/\bfetch\b|XMLHttpRequest|WebSocket/, "reaches the network"],
   [/https?:\/\/(?!(?:[a-z0-9-]+\.)*(?:example\.(?:com|org|net)|example|localhost|benevol\.app)\b)/i, "writes a URL outside example domains"],
+  [/\\$/, "ends a line with a backslash, which continues a string on the next line"],
 ]
 
 export type ChangedFile = {
@@ -174,6 +176,12 @@ function testImportAllowed(spec: string): boolean {
  * refused as if it were an import that is not allowed.
  */
 export const COMMENT_BEFORE_SPECIFIER = "a comment between from or import and the module specifier"
+/**
+ * A backslash in a module specifier: a string continues on the next line after one, and its escapes
+ * give a name other than the text. « from "@/lib/pu\⏎sh" » is « @/lib/push » to JavaScript and
+ * matches no pattern here. Real specifiers hold none.
+ */
+export const BACKSLASH_IN_SPECIFIER = "a backslash in a module specifier"
 
 /**
  * Module specifiers of the import and export-from statements of a whole file: every « from "x" »
@@ -190,6 +198,7 @@ export function importSpecifiers(text: string): string[] {
     for (const m of text.matchAll(new RegExp(String.raw`\b${keyword}\s*["']([^"'\n]+)["']`, "g"))) specs.push(m[1])
   }
   if (/\b(?:from|import)\s*(?:\/\*|\/\/)/.test(text)) specs.push(COMMENT_BEFORE_SPECIFIER)
+  if (/\b(?:from|import)\s*["'][^"'\n]*\\/.test(text)) specs.push(BACKSLASH_IN_SPECIFIER)
   return specs
 }
 
@@ -210,9 +219,9 @@ export function newImportProblems(filePath: string, text: string | undefined, ba
   // The marker is refused wherever it appears in the file as it would be after the merge, whatever
   // the base held: a comment that already stood before a specifier must not cover a new one.
   return importSpecifiers(text)
-    .filter((spec) => spec === COMMENT_BEFORE_SPECIFIER || (!known.has(spec) && !allowed(spec)))
+    .filter((spec) => spec === COMMENT_BEFORE_SPECIFIER || spec === BACKSLASH_IN_SPECIFIER || (!known.has(spec) && !allowed(spec)))
     .map((spec) =>
-      spec === COMMENT_BEFORE_SPECIFIER
+      spec === COMMENT_BEFORE_SPECIFIER || spec === BACKSLASH_IN_SPECIFIER
         ? `${filePath} has ${spec}, which an automatic merge refuses`
         : `${filePath} adds an import of « ${spec} », which an automatic merge may not add`,
     )
