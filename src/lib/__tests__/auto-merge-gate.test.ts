@@ -254,6 +254,11 @@ describe("what the added lines do", () => {
     ["const b = btoa(data)", "encodes or hashes data"],
     ["const b = Buffer.from(data, 'base64')", "encodes or hashes data"],
     ["const c = document.cookie", GLOBAL],
+    ['location.assign("/some-path")', GLOBAL],
+    ["history.pushState(null, '', u)", GLOBAL],
+    ["opener.postMessage(d, '*')", GLOBAL],
+    ["await indexedDB.databases()", GLOBAL],
+    ["new BroadcastChannel(n)", GLOBAL],
     ["globalThis.x = 1", GLOBAL],
     ['import fs from "node:fs"', "uses the file system or a Node module"],
     ["const x = fs.readFileSync(p)", "uses the file system or a Node module"],
@@ -278,7 +283,7 @@ describe("what the added lines do", () => {
     expect(addedLineProblems("src/lib/gantt-utils.ts", patch(`  ${line}`)).join(" | ")).toContain(why)
   })
 
-  it.each(["const hour = Number.parseInt(h, 10)", "// a plain comment", "const t = Number.NaN", "if (Number.isNaN(hours)) return clean", "return list.map((x) => x * 2)", "const [a, b = \"00\"] = t.split(\":\")"])("lets %s through", (line) => {
+  it.each(["const hour = Number.parseInt(h, 10)", "// a plain comment", "// the alert is raised again after the one of the day before", "const alertCount = alerts.length", "const t = Number.NaN", "if (Number.isNaN(hours)) return clean", "return list.map((x) => x * 2)", "const [a, b = \"00\"] = t.split(\":\")"])("lets %s through", (line) => {
     expect(addedLineProblems("src/lib/gantt-utils.ts", patch(line))).toEqual([])
   })
 

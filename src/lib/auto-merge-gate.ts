@@ -61,7 +61,7 @@ const TEST_PATH = /^src\/lib\/__tests__\/[A-Za-z0-9][A-Za-z0-9._-]*\.test\.ts$/
  * loop: those stay with the review.
  */
 const SOURCE_DENY: [RegExp, string][] = [
-  [/\b(?:process|require|module|exports|global|globalThis|window|self|document|navigator|localStorage|sessionStorage|Function|eval|Reflect|Proxy|WebAssembly|Worker|importScripts|SharedArrayBuffer|Atomics)\b/, "uses a global object, the environment or a way to run code"],
+  [/\b(?:process|require|module|exports|global|globalThis|window|self|document|navigator|localStorage|sessionStorage|location|history|opener|postMessage|indexedDB|caches|BroadcastChannel|MessageChannel|Notification|Function|eval|Reflect|Proxy|WebAssembly|Worker|importScripts|SharedArrayBuffer|Atomics)\b/, "uses a global object, the environment or a way to run code"],
   [/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|Request|Response|URL|URLSearchParams)\b/, "reaches the network"],
   [/\bchild_process\b|\bexecSync\b|\bexecFile\b|\bspawn(?:Sync)?\b/, "starts a process"],
   [/\bconstructor\b|__proto__|\bprototype\b|\bsetPrototypeOf\b/, "touches constructors or prototypes"],
