@@ -78,11 +78,11 @@ export function numberHint(q: { minValue?: number | null; maxValue?: number | nu
  */
 export function parseWholeNumber(v: unknown): number | null {
   if (v === undefined || v === null) return null
-  if (typeof v === "number") return Number.isInteger(v) ? v : NaN
-  if (typeof v !== "string") return NaN
+  if (typeof v === "number") return Number.isInteger(v) ? v : Number.NaN
+  if (typeof v !== "string") return Number.NaN
   const t = v.replace(/[\s\u00a0\u202f]/g, "")
   if (t === "") return null
-  return /^-?\d{1,9}$/.test(t) ? Number(t) : NaN
+  return /^-?\d{1,9}$/.test(t) ? Number(t) : Number.NaN
 }
 
 /** Why a number answer is refused, or null when it fits the question. */
