@@ -81,4 +81,4 @@ jobs:
         run: gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --squash --match-head-commit "$REVIEWED_SHA"
       - name: The gate is open but nothing is merged
         if: steps.decide.outputs.merge == 'true' && env.HAS_MERGE_TOKEN != 'true'
-        run: echo "The gate is open, but the secret AUTO_MERGE_TOKEN is not set: nothing is merged."
+        run: echo "The gate is open, but the secret AUTO_MERGE_TOKEN is not set, so nothing is merged."
