@@ -20,6 +20,17 @@ Les pages publiques parlent presque toujours de « bénévoles ». Selon le publ
 - **« Mes inscriptions »** est le nom de la page du bénévole : le libellé du bouton qui l'ouvre, et dans une phrase « ta page « Mes inscriptions » ». On ne dit ni « ton espace », ni « ton compte », ni « ton tableau de bord ».
 - **« lien personnel »** est le lien qui ouvre cette page. On l'emploie quand on parle du lien lui-même (« ton lien personnel », « renouveler ton lien personnel »), jamais pour nommer la page.
 
+## Les heures et les durées
+
+L'interface écrit une heure ou une durée de deux façons, selon la place.
+
+- **Dans une phrase**, avec des espaces : « 9 h », « 9 h 30 », « 2 h 30 de mission ». C'est la forme des messages, des alertes, des emails et des résumés.
+- **Dans une grille, une liste ou une étiquette**, en forme compacte : « 9h », « 9h30 », « 3h30 ». C'est la forme de la frise, des feuilles imprimables, des listes d'inscriptions et de l'heure d'enregistrement d'un formulaire.
+- **Une plage horaire dans une liste** s'écrit « 10:00–12:00 ».
+- Jamais de décimale (« 3,5 h ») ni de minutes seules après une heure ronde (« 9 h 00 »).
+
+Un nouveau texte reprend la forme de son contexte et la fonction qui existe déjà à côté (`fmtDuration`, `fmt`, `fmtHour`, `fmtRange`), sans en écrire une nouvelle.
+
 ## Garde-fous
 
 - L'interface, les emails et tout libellé d'interface cité restent « bénévole » : rien ne change dans les composants, les templates d'email et les libellés sous `src/`.
