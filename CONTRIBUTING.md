@@ -288,12 +288,12 @@ Quand une PR reçoit `review-ok`, le workflow `.github/workflows/auto-merge.yml`
 
 - la PR ferme une issue (`Closes #N`) de ce dépôt, ouverte, qui porte `auto-merge` et qui est assignée à l'auteur de la PR ;
 - elle ne modifie que des fichiers de la liste `AUTO_MERGE_MODULES` (des modules de logique pure, nommés un par un : jamais une règle sur les noms, car un fichier sensible peut porter un nom banal), des tests de `src/lib/__tests__/` et `CHANGELOG.md`, tous ajoutés ou modifiés (ni renommés, ni supprimés, ni liens symboliques) ;
-- ses lignes ajoutées ne lisent pas l'environnement, n'appellent aucun réseau ni processus, n'évaluent aucun texte comme du code, n'écrivent aucune URL (hors domaines d'exemple dans un test) et n'importent aucun nouveau module externe ;
+- ses lignes ajoutées n'emploient aucun des identifiants qui donnent accès à l'environnement, au réseau, à un processus ou à du code construit à l'exécution (`process`, `fetch`, `globalThis`, `Function`, `constructor`, séquences d'échappement…), n'écrivent aucune URL (hors domaines d'exemple dans un test) et n'importent que d'autres modules de la liste ;
 - elle change 200 lignes et 15 fichiers au plus ;
 - les contrôles requis sont verts sur son dernier commit, rapportés par GitHub Actions (le nom d'un contrôle ne suffit pas), aucun autre n'a échoué, et la branche est à jour ;
 - `review-ok` a été posé par le compte du mainteneur sur le commit qui est fusionné.
 
-Dans tous les autres cas, le workflow écrit ses raisons dans la PR et elle attend le mainteneur. Ces règles sont du code fixe : elles ne lisent jamais le contenu de la PR comme des consignes, seulement des faits donnés par GitHub et des motifs fixes sur les lignes ajoutées. Une relecture trompée ne suffit donc pas à faire fusionner autre chose. La décision est prise deux fois à quelques secondes d'écart. Le workflow s'exécute avec le code de `main`, jamais avec celui de la PR.
+Dans tous les autres cas, le workflow écrit ses raisons dans la PR et elle attend le mainteneur. Ces règles sont du code fixe : elles ne lisent jamais le contenu de la PR comme des consignes, seulement des faits donnés par GitHub et des motifs fixes sur les lignes ajoutées. Ces règles limitent ce qu'une relecture trompée peut laisser passer, elles ne prouvent pas qu'un code est inoffensif : un changement de logique, une expression régulière coûteuse ou une boucle lente restent l'affaire de la relecture, et le choix de l'issue par le mainteneur reste le contrôle de fond. La décision est prise deux fois à quelques secondes d'écart. Le workflow s'exécute avec le code de `main`, jamais avec celui de la PR.
 
 Pour étendre le périmètre, le mainteneur ajoute un module à `AUTO_MERGE_MODULES` par une PR ordinaire : ce fichier ne peut jamais être modifié par une fusion automatique.
 

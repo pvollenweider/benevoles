@@ -60,7 +60,10 @@ async function evaluate() {
   }
   const headSha = pull.head.sha
 
-  const files = apiPages(`repos/${repo}/pulls/${number}/files?per_page=100`).map((f) => ({
+  // The changed files of exactly this head commit (a commit cannot change), not of the pull request
+  // as it is now: a force-push cannot swap the diff between the two reads.
+  const compare = JSON.parse(gh(["api", "--paginate", "--slurp", `repos/${repo}/compare/${encodeURIComponent(pull.base.ref)}...${headSha}?per_page=100`])).flatMap((page) => page.files ?? [])
+  const files = compare.map((f) => ({
     path: f.filename,
     status: f.status,
     additions: f.additions,
@@ -103,6 +106,10 @@ async function evaluate() {
     assignees: issue.assignees.nodes.map((a) => a.login),
     complete: !issue.labels.pageInfo.hasNextPage && !issue.assignees.pageInfo.hasNextPage,
   }))
+
+  // The head must not have moved while the facts were read.
+  const after = api(`repos/${repo}/pulls/${number}`)
+  if (after.head.sha !== headSha) return { decision: { merge: false, reasons: ["a commit was pushed while the facts were being read"] }, headSha: after.head.sha }
 
   const decision = autoMergeDecision({
     repoOwner: owner,

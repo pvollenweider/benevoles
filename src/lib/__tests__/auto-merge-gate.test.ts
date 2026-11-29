@@ -205,35 +205,65 @@ describe("where an automatic merge may write", () => {
 })
 
 describe("what the added lines do", () => {
+  const GLOBAL = "uses a global object, the environment or a way to run code"
   it.each([
-    ["const t = process.env.SECRET_KEY", "reads the environment"],
-    ["const t = import.meta.env.X", "reads the environment"],
+    ["const t = process.env.SECRET_KEY", GLOBAL],
+    ["const t = import.meta.env.X", "loads a module at run time"],
     ["await fetch(url)", "reaches the network"],
     ["const ws = new WebSocket(u)", "reaches the network"],
     ["navigator.sendBeacon(u, d)", "reaches the network"],
     ['import { exec } from "child_process"', "starts a process"],
     ["execSync(cmd)", "starts a process"],
-    ["eval(code)", "runs a string as code"],
-    ["const f = new Function(code)", "runs a string as code"],
+    ["eval(code)", GLOBAL],
+    ["const f = new Function(code)", GLOBAL],
     ['setTimeout("run()", 10)', "runs a string as code"],
-    ['const m = require("x")', "loads a module at run time"],
+    ['const m = require("x")', GLOBAL],
     ['const m = await import("x")', "loads a module at run time"],
     ['const u = "https://evil.example.org/x"', "writes a URL"],
-    ["const b = btoa(data)", "encodes data"],
-    ["const b = Buffer.from(data, 'base64')", "encodes data"],
-    ["const c = document.cookie", "reaches a global object"],
-    ["globalThis.x = 1", "reaches a global object"],
+    ["const b = btoa(data)", "encodes or hashes data"],
+    ["const b = Buffer.from(data, 'base64')", "encodes or hashes data"],
+    ["const c = document.cookie", GLOBAL],
+    ["globalThis.x = 1", GLOBAL],
     ['import fs from "node:fs"', "uses the file system or a Node module"],
     ["const x = fs.readFileSync(p)", "uses the file system or a Node module"],
+    // The ways round a pattern on call shapes: a name is refused wherever it appears.
+    ["window?.['fe' + 'tch'](u)", GLOBAL],
+    ["const e = process['env']", GLOBAL],
+    ["fetch /* a comment */ (u)", "reaches the network"],
+    ["x.constructor.constructor('return 1')()", "touches constructors or prototypes"],
+    ["Object.prototype.polluted = true", "touches constructors or prototypes"],
+    ["obj.__proto__.polluted = true", "touches constructors or prototypes"],
+    ["const f = \\u0066etch", "uses an escape sequence"],
+    ["const s = '\\x66etch'", "uses an escape sequence"],
+    ["while (true) { work() }", "starts an endless loop"],
+    ["for (;;) { work() }", "starts an endless loop"],
   ])("sends %s back to the maintainer", (line, why) => {
     expect(addedLineProblems("src/lib/gantt-utils.ts", patch(`  ${line}`)).join(" | ")).toContain(why)
   })
 
-  it.each(['import { x } from "lodash"', 'import "polyfill"', 'import { y } from "next/server"', 'export * from "zod"'])("refuses the new import %s", (line) => {
+  it("sees a name that a line break separates from what follows it: each physical line of a diff is scanned", () => {
+    expect(addedLineProblems("src/lib/gantt-utils.ts", patch("  const call = await", "    fetch", "      (u)")).join(" | ")).toContain("reaches the network")
+  })
+
+  it("reads an added line that starts with « ++ », which a diff shows with three plus signs", () => {
+    expect(addedLineProblems("src/lib/gantt-utils.ts", patch("++process.env.COUNT")).join(" | ")).toContain(GLOBAL)
+  })
+
+  it.each([
+    'import { x } from "lodash"',
+    'import "polyfill"',
+    'import { y } from "next/server"',
+    'export * from "zod"',
+    // A pure module imports its pure neighbours only, never a sensitive module of src/lib.
+    'import { p } from "@/lib/push"',
+    'import { q } from "./push"',
+    'import { r } from "../utils"',
+    'import { s } from "@/lib/prisma-org"',
+  ])("refuses the new import %s", (line) => {
     expect(addedLineProblems("src/lib/gantt-utils.ts", patch(line)).join(" | ")).toContain("adds an import of")
   })
 
-  it.each(['import { x } from "./other"', 'import { y } from "../lib/other"', 'import { z } from "@/lib/other"', "const hour = Number.parseInt(h, 10)", "// a plain comment"])("lets %s through", (line) => {
+  it.each(['import { x } from "./gantt-utils"', 'import { z } from "@/lib/workload"', "const hour = Number.parseInt(h, 10)", "// a plain comment", "const t = Number.NaN", "if (Number.isNaN(hours)) return clean"])("lets %s through", (line) => {
     expect(addedLineProblems("src/lib/gantt-utils.ts", patch(line))).toEqual([])
   })
 
@@ -244,16 +274,19 @@ describe("what the added lines do", () => {
 
   it("scans tests too, with the rules of a test: example domains and mocks are fine, processes and the network are not", () => {
     const test = "src/lib/__tests__/gantt-utils.test.ts"
-    expect(addedLineProblems(test, patch('  const u = "https://example.com/x"', '  vi.stubEnv("TZ", "UTC")', "  const p = process.env.TZ"))).toEqual([])
+    expect(addedLineProblems(test, patch('  const u = "https://example.com/x"', '  vi.stubEnv("TZ", "UTC")', "  const p = process.env.TZ", '  import { readFileSync } from "node:fs"'))).toEqual([])
     expect(addedLineProblems(test, patch('  const u = "https://attacker.io/x"')).join(" | ")).toContain("writes a URL outside example domains")
     expect(addedLineProblems(test, patch('  import { exec } from "child_process"')).join(" | ")).toContain("starts a process")
+    expect(addedLineProblems(test, patch('  import net from "node:net"')).join(" | ")).toContain("opens a connection")
     expect(addedLineProblems(test, patch("  writeFileSync(p, d)")).join(" | ")).toContain("writes to the file system")
     expect(addedLineProblems(test, patch("  await fetch(u)")).join(" | ")).toContain("reaches the network")
+    expect(addedLineProblems(test, patch("  eval(code)")).join(" | ")).toContain("runs a string as code")
+    expect(addedLineProblems(test, patch("  x.constructor.constructor('1')()")).join(" | ")).toContain("touches prototypes")
   })
 
   it("holds the whole pull request back when one file does something it must not", () => {
     const files = [file(), file({ path: "src/lib/shifts-admin.ts", patch: patch("  const s = process.env.AUTH_SECRET") })]
-    expect(reasonsOf({ files })).toContain("src/lib/shifts-admin.ts reads the environment")
+    expect(reasonsOf({ files })).toContain(`src/lib/shifts-admin.ts ${GLOBAL}`)
   })
 })
 

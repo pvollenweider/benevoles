@@ -52,25 +52,35 @@ export const AUTO_MERGE_MODULES: readonly string[] = [
 /** Plain ASCII names under src/lib/__tests__: no separator, no look-alike character. */
 const TEST_PATH = /^src\/lib\/__tests__\/[A-Za-z0-9][A-Za-z0-9._-]*\.test\.ts$/
 
-/** Added lines of a source module that send the pull request back to the maintainer. */
+/**
+ * Added lines of a source module that send the pull request back to the maintainer. The rules
+ * name identifiers, not call shapes: `fetch`, `process` or `globalThis` are refused wherever they
+ * appear, so a comment between the name and the parenthesis, a line break or an optional chain
+ * changes nothing. Strings built at run time cannot reach a global once every way to a global is
+ * refused (`globalThis`, `window`, `self`, `global`, `Function`, `constructor`, `eval`, imports).
+ * They are fixed patterns on text, not a proof that code is harmless: a change of logic, a costly
+ * regular expression or a slow loop stays with the review.
+ */
 const SOURCE_DENY: [RegExp, string][] = [
-  [/process\.env|import\.meta\.env/, "reads the environment"],
-  [/\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|\bnavigator\./, "reaches the network or the browser"],
-  [/child_process|\bexecSync?\s*\(|\bspawn(?:Sync)?\s*\(/, "starts a process"],
-  [/\beval\s*\(|new\s+Function\b|\bset(?:Timeout|Interval)\s*\(\s*["'`]/, "runs a string as code"],
-  [/\brequire\s*\(|\bimport\s*\(/, "loads a module at run time"],
+  [/\b(?:process|require|module|exports|global|globalThis|window|self|document|navigator|localStorage|sessionStorage|Function|eval|Reflect|Proxy|WebAssembly|Worker|importScripts|SharedArrayBuffer|Atomics)\b/, "uses a global object, the environment or a way to run code"],
+  [/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|Request|Response|URL|URLSearchParams)\b/, "reaches the network"],
+  [/\bchild_process\b|\bexecSync\b|\bexecFile\b|\bspawn(?:Sync)?\b/, "starts a process"],
+  [/\bconstructor\b|__proto__|\bprototype\b|\bsetPrototypeOf\b/, "touches constructors or prototypes"],
+  [/\bset(?:Timeout|Interval)\s*\(\s*["'`]/, "runs a string as code"],
+  [/\bimport\s*\(|\bimport\.meta\b/, "loads a module at run time"],
+  [/\\u\{?[0-9a-fA-F]|\\x[0-9a-fA-F]{2}/, "uses an escape sequence"],
   [/https?:\/\/|wss?:\/\//, "writes a URL"],
-  [/\batob\s*\(|\bbtoa\s*\(|Buffer\.from\s*\(|crypto\.subtle/, "encodes data"],
-  [/\bdocument\.[a-z]|\bwindow\.[a-z]|localStorage|sessionStorage|globalThis|\bglobal\./, "reaches a global object"],
+  [/\batob\b|\bbtoa\b|\bBuffer\b|\bcrypto\b/, "encodes or hashes data"],
+  [/\bwhile\s*\(\s*(?:true|1)\s*\)|\bfor\s*\(\s*;\s*;\s*\)/, "starts an endless loop"],
   [/\bfs\b|node:/, "uses the file system or a Node module"],
 ]
 
 /** Added lines of a test that send the pull request back to the maintainer. */
 const TEST_DENY: [RegExp, string][] = [
-  [/child_process|\bexecSync?\s*\(|\bspawn(?:Sync)?\s*\(/, "starts a process"],
-  [/\beval\s*\(|new\s+Function\b/, "runs a string as code"],
-  [/writeFile|appendFile|rmSync|unlinkSync|mkdirSync|\bcopyFile/, "writes to the file system"],
-  [/\bfetch\s*\(|XMLHttpRequest|WebSocket/, "reaches the network"],
+  [/child_process|\bexecSync\b|\bexecFile\b|\bspawn(?:Sync)?\b|node:(?:net|http|https|http2|dns|tls|dgram|worker_threads|vm|cluster|inspector|repl)\b|from\s+["'](?:net|http|https|http2|dns|tls|dgram|worker_threads|vm|cluster)["']/, "starts a process or opens a connection"],
+  [/\beval\b|\bFunction\b|\bconstructor\b|__proto__|\bprototype\b|\bimport\s*\(/, "runs a string as code or touches prototypes"],
+  [/writeFile|appendFile|rmSync|unlinkSync|mkdirSync|\bcopyFile|\brenameSync/, "writes to the file system"],
+  [/\bfetch\b|XMLHttpRequest|WebSocket/, "reaches the network"],
   [/https?:\/\/(?!(?:[a-z0-9-]+\.)*(?:example\.(?:com|org|net)|example|localhost|benevol\.app)\b)/i, "writes a URL outside example domains"],
 ]
 
@@ -125,18 +135,33 @@ export function isAllowedPath(path: string): boolean {
   return path === "CHANGELOG.md" || AUTO_MERGE_MODULES.includes(path) || TEST_PATH.test(path)
 }
 
+/**
+ * The module an import of a source module reaches, when it is one of AUTO_MERGE_MODULES: a pure
+ * module may import its pure neighbours, never a sensitive module of src/lib or anything else.
+ */
+function importedModule(spec: string): string | null {
+  if (spec.startsWith("@/lib/")) return `src/lib/${spec.slice("@/lib/".length)}.ts`
+  if (spec.startsWith("./")) return `src/lib/${spec.slice(2)}.ts`
+  return null
+}
+
 /** What the added lines of a diff do that an automatic merge refuses; one entry per finding. */
-export function addedLineProblems(path: string, patch: string): string[] {
-  const deny = TEST_PATH.test(path) ? TEST_DENY : SOURCE_DENY
-  const isTest = TEST_PATH.test(path)
+export function addedLineProblems(filePath: string, patch: string): string[] {
+  const isTest = TEST_PATH.test(filePath)
+  const deny = isTest ? TEST_DENY : SOURCE_DENY
   const problems = new Set<string>()
+  // GitHub gives a diff without file headers: every line that starts with « + » is an added line,
+  // even when its text starts with « ++ ».
   for (const raw of patch.split("\n")) {
-    if (!raw.startsWith("+") || raw.startsWith("+++")) continue
+    if (!raw.startsWith("+")) continue
     const line = raw.slice(1)
-    for (const [re, why] of deny) if (re.test(line)) problems.add(`${path} ${why}`)
+    for (const [re, why] of deny) if (re.test(line)) problems.add(`${filePath} ${why}`)
     if (!isTest) {
       const spec = IMPORT_FROM.exec(line)?.[1]
-      if (spec !== undefined && !(spec.startsWith("./") || spec.startsWith("../") || spec.startsWith("@/lib/"))) problems.add(`${path} adds an import of « ${spec} »`)
+      if (spec !== undefined) {
+        const target = importedModule(spec)
+        if (target === null || !AUTO_MERGE_MODULES.includes(target)) problems.add(`${filePath} adds an import of « ${spec} », which is not a module of the automatic merge list`)
+      }
     }
   }
   return [...problems]
