@@ -35,13 +35,20 @@ const ALLOWED = [/^src\/lib\/[^/]+\.tsx?$/, /^src\/(?:.+\/)?__tests__\/[^/]+\.(?
  * Names that stay with the maintainer even under src/lib: access, secrets, tenant isolation, the
  * environment, outgoing requests and this gate itself.
  */
-const SENSITIVE = /auth|token|session|password|secret|crypt|prisma|permission|second-factor|totp|security|rate-limit|env\b|sentry|push-endpoint|csrf|origin|auto-merge|audit-exceptions/i
+const SENSITIVE =
+  /auth|token|session|password|secret|crypt|prisma|permission|second-factor|totp|security|rate-limit|env\b|sentry|push-endpoint|csrf|origin|auto-merge|audit-exceptions|login|sign-?in|invit|activation|bootstrap|sql|redirect|export|access|admin|guard|vault|erasure|lock/i
 
 export type GateInput = {
   repoOwner: string
+  /** « owner/name » of the repository the pull request targets. */
+  repo: string
   /** Who set `review-ok`: only the maintainer's account may. */
   labeledBy: string
+  /** The head commit when « review-ok » was set: the only commit this decision is about. */
+  reviewedSha: string
   pr: {
+    /** The head commit now. */
+    headSha: string
     author: string
     baseRef: string
     draft: boolean
@@ -54,7 +61,7 @@ export type GateInput = {
     labels: string[]
   }
   /** The issues the pull request closes (`Closes #N`). */
-  closingIssues: { number: number; state: string; labels: string[]; assignees: string[] }[]
+  closingIssues: { repo: string; number: number; state: string; labels: string[]; assignees: string[] }[]
   files: { path: string; status: string; additions: number; deletions: number; previousPath?: string }[]
   /** Check runs of the head commit, the latest run of each name. */
   checks: { name: string; conclusion: string | null }[]
@@ -72,6 +79,8 @@ export function autoMergeDecision(input: GateInput): GateDecision {
   const { pr } = input
 
   if (input.labeledBy !== input.repoOwner) reasons.push(`« ${REVIEW_LABEL} » was set by ${input.labeledBy}, not by the maintainer's account`)
+  if (!/^[0-9a-f]{40}$/.test(input.reviewedSha)) reasons.push("the reviewed commit is unknown")
+  else if (pr.headSha !== input.reviewedSha) reasons.push(`a commit was pushed after the review: ${pr.headSha.slice(0, 7)} is not the reviewed ${input.reviewedSha.slice(0, 7)}`)
   if (!pr.labels.includes(REVIEW_LABEL)) reasons.push(`the pull request does not carry « ${REVIEW_LABEL} »`)
   if (pr.author === input.repoOwner) reasons.push("the maintainer's own pull requests are not merged by this gate")
   if (pr.baseRef !== "main") reasons.push(`the base branch is ${pr.baseRef}, not main`)
@@ -80,6 +89,12 @@ export function autoMergeDecision(input: GateInput): GateDecision {
 
   if (input.closingIssues.length === 0) reasons.push("the pull request closes no issue (« Closes #N »)")
   for (const issue of input.closingIssues) {
+    // « Closes owner/other#1 » links an issue of any repository, one whose labels and assignees
+    // its owner sets freely: only an issue of this repository counts.
+    if (issue.repo !== input.repo) {
+      reasons.push(`the pull request closes ${issue.repo}#${issue.number}, an issue of another repository`)
+      continue
+    }
     if (issue.state !== "OPEN") reasons.push(`issue #${issue.number} is not open`)
     if (!issue.labels.includes(ISSUE_LABEL)) reasons.push(`issue #${issue.number} does not carry « ${ISSUE_LABEL} »`)
     if (!issue.assignees.includes(pr.author)) reasons.push(`issue #${issue.number} is not assigned to ${pr.author}`)

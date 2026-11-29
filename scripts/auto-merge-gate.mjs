@@ -10,7 +10,8 @@
 //
 // Environment: GH_TOKEN (read, and comments), MERGE_TOKEN (the maintainer's token that merges, so
 // that the push to main starts the deploy; without it nothing is merged), GITHUB_REPOSITORY,
-// PR_NUMBER, LABELED_BY.
+// PR_NUMBER, LABELED_BY, REVIEWED_SHA (the head commit when the label was set: the decision and the
+// merge are about that commit only).
 import { execFileSync } from "node:child_process"
 import { appendFileSync } from "node:fs"
 import { autoMergeDecision } from "../src/lib/auto-merge-gate.ts"
@@ -19,6 +20,7 @@ const dryRun = process.argv.includes("--dry-run")
 const repo = process.env.GITHUB_REPOSITORY
 const number = Number(process.env.PR_NUMBER)
 const labeledBy = process.env.LABELED_BY ?? ""
+const reviewedSha = process.env.REVIEWED_SHA ?? ""
 if (!repo || !Number.isInteger(number) || number <= 0) {
   console.error("GITHUB_REPOSITORY and PR_NUMBER are required")
   process.exit(2)
@@ -38,6 +40,8 @@ for (let i = 0; i < 6 && pull.mergeable_state === "unknown"; i++) {
   pull = api(`repos/${repo}/pulls/${number}`)
 }
 const headSha = pull.head.sha
+// Checks are read on the reviewed commit; when the head has moved, the gate refuses below.
+const checkedSha = /^[0-9a-f]{40}$/.test(reviewedSha) ? reviewedSha : headSha
 
 const files = apiPages(`repos/${repo}/pulls/${number}/files?per_page=100`).map((f) => ({
   path: f.filename,
@@ -49,7 +53,7 @@ const files = apiPages(`repos/${repo}/pulls/${number}/files?per_page=100`).map((
 
 // The latest run of each check name on the head commit.
 const latest = new Map()
-for (const page of apiPages(`repos/${repo}/commits/${headSha}/check-runs?per_page=100`)) {
+for (const page of apiPages(`repos/${repo}/commits/${checkedSha}/check-runs?per_page=100`)) {
   for (const run of page.check_runs ?? []) {
     const seen = latest.get(run.name)
     if (!seen || new Date(run.started_at) > new Date(seen.started_at)) latest.set(run.name, run)
@@ -59,10 +63,11 @@ const checks = [...latest.values()].map((run) => ({ name: run.name, conclusion: 
 
 const query = `query($owner: String!, $name: String!, $number: Int!) {
   repository(owner: $owner, name: $name) { pullRequest(number: $number) {
-    closingIssuesReferences(first: 20) { nodes { number state labels(first: 50) { nodes { name } } assignees(first: 20) { nodes { login } } } }
+    closingIssuesReferences(first: 20) { nodes { number state repository { nameWithOwner } labels(first: 50) { nodes { name } } assignees(first: 20) { nodes { login } } } }
   } } }`
 const closing = JSON.parse(gh(["api", "graphql", "-f", `query=${query}`, "-F", `owner=${owner}`, "-F", `name=${name}`, "-F", `number=${number}`]))
 const closingIssues = closing.data.repository.pullRequest.closingIssuesReferences.nodes.map((issue) => ({
+  repo: issue.repository.nameWithOwner,
   number: issue.number,
   state: issue.state,
   labels: issue.labels.nodes.map((l) => l.name),
@@ -71,8 +76,11 @@ const closingIssues = closing.data.repository.pullRequest.closingIssuesReference
 
 const decision = autoMergeDecision({
   repoOwner: owner,
+  repo,
   labeledBy,
+  reviewedSha,
   pr: {
+    headSha,
     author: pull.user.login,
     baseRef: pull.base.ref,
     draft: pull.draft,
@@ -102,5 +110,5 @@ if (!process.env.MERGE_TOKEN) {
   process.exit(0)
 }
 // --match-head-commit: a commit pushed since the decision cancels the merge.
-gh(["pr", "merge", String(number), "--repo", repo, "--squash", "--match-head-commit", headSha], { GH_TOKEN: process.env.MERGE_TOKEN })
-console.log(`Merged #${number} at ${headSha.slice(0, 7)}.`)
+gh(["pr", "merge", String(number), "--repo", repo, "--squash", "--match-head-commit", reviewedSha], { GH_TOKEN: process.env.MERGE_TOKEN })
+console.log(`Merged #${number} at ${reviewedSha.slice(0, 7)}.`)

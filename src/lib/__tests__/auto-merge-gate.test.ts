@@ -6,18 +6,21 @@ import path from "node:path"
 import { describe, expect, it } from "vitest"
 import { MAX_CHANGED_LINES, MAX_FILES, REQUIRED_CHECKS, autoMergeDecision, isAllowedPath, type GateInput } from "../auto-merge-gate"
 
+const SHA = "a".repeat(40)
 const green = REQUIRED_CHECKS.map((name) => ({ name, conclusion: "success" }))
 
 /** A pull request that may be merged: every test below breaks exactly one rule of it. */
 function eligible(over: Partial<GateInput> = {}): GateInput {
   return {
     repoOwner: "maintainer",
+    repo: "maintainer/app",
     labeledBy: "maintainer",
-    pr: { author: "amina-diallo", baseRef: "main", draft: false, mergeableState: "clean", labels: ["review-ok"] },
-    closingIssues: [{ number: 12, state: "OPEN", labels: ["good first issue", "auto-merge"], assignees: ["amina-diallo"] }],
+    reviewedSha: SHA,
+    pr: { headSha: SHA, author: "amina-diallo", baseRef: "main", draft: false, mergeableState: "clean", labels: ["review-ok"] },
+    closingIssues: [{ repo: "maintainer/app", number: 12, state: "OPEN", labels: ["good first issue", "auto-merge"], assignees: ["amina-diallo"] }],
     files: [
-      { path: "src/lib/shifts-admin.ts", status: "modified", additions: 2, deletions: 2 },
-      { path: "src/lib/__tests__/shifts-admin.test.ts", status: "modified", additions: 8, deletions: 0 },
+      { path: "src/lib/gantt-utils.ts", status: "modified", additions: 2, deletions: 2 },
+      { path: "src/lib/__tests__/gantt-utils.test.ts", status: "modified", additions: 8, deletions: 0 },
       { path: "CHANGELOG.md", status: "modified", additions: 1, deletions: 0 },
     ],
     checks: [...green, { name: "Lighthouse", conclusion: "success" }],
@@ -34,6 +37,16 @@ describe("autoMergeDecision", () => {
 
   it("waits when the review label was set by anyone but the maintainer's account", () => {
     expect(reasonsOf({ labeledBy: "amina-diallo" })).toContain("not by the maintainer's account")
+  })
+
+  it("waits when a commit was pushed after the review: the label of the old head does not carry over", () => {
+    const base = eligible()
+    expect(reasonsOf({ pr: { ...base.pr, headSha: "b".repeat(40) } })).toContain("pushed after the review")
+  })
+
+  it("waits when the reviewed commit is unknown", () => {
+    expect(reasonsOf({ reviewedSha: "" })).toContain("reviewed commit is unknown")
+    expect(reasonsOf({ reviewedSha: "main" })).toContain("reviewed commit is unknown")
   })
 
   it("waits when the review label is gone (a new commit removes it)", () => {
@@ -62,19 +75,26 @@ describe("autoMergeDecision", () => {
     expect(reasonsOf({ closingIssues: [] })).toContain("closes no issue")
   })
 
+  it("waits when the closed issue belongs to another repository, where anyone sets labels and assignees", () => {
+    const closingIssues = [{ repo: "amina-diallo/sandbox", number: 1, state: "OPEN", labels: ["auto-merge"], assignees: ["amina-diallo"] }]
+    const decision = autoMergeDecision(eligible({ closingIssues }))
+    expect(decision.merge).toBe(false)
+    expect(decision.reasons.join(" | ")).toContain("amina-diallo/sandbox#1, an issue of another repository")
+  })
+
   it("waits when the issue lacks the maintainer's « auto-merge » label", () => {
-    expect(reasonsOf({ closingIssues: [{ number: 12, state: "OPEN", labels: ["good first issue"], assignees: ["amina-diallo"] }] })).toContain("#12 does not carry « auto-merge »")
+    expect(reasonsOf({ closingIssues: [{ repo: "maintainer/app", number: 12, state: "OPEN", labels: ["good first issue"], assignees: ["amina-diallo"] }] })).toContain("#12 does not carry « auto-merge »")
   })
 
   it("waits when the issue is assigned to someone else, or already closed", () => {
-    expect(reasonsOf({ closingIssues: [{ number: 12, state: "OPEN", labels: ["auto-merge"], assignees: ["lucas-meyer"] }] })).toContain("not assigned to amina-diallo")
-    expect(reasonsOf({ closingIssues: [{ number: 12, state: "CLOSED", labels: ["auto-merge"], assignees: ["amina-diallo"] }] })).toContain("#12 is not open")
+    expect(reasonsOf({ closingIssues: [{ repo: "maintainer/app", number: 12, state: "OPEN", labels: ["auto-merge"], assignees: ["lucas-meyer"] }] })).toContain("not assigned to amina-diallo")
+    expect(reasonsOf({ closingIssues: [{ repo: "maintainer/app", number: 12, state: "CLOSED", labels: ["auto-merge"], assignees: ["amina-diallo"] }] })).toContain("#12 is not open")
   })
 
   it("waits when one of several closed issues is not labelled: a labelled issue cannot carry another", () => {
     const closingIssues = [
-      { number: 12, state: "OPEN", labels: ["auto-merge"], assignees: ["amina-diallo"] },
-      { number: 13, state: "OPEN", labels: [], assignees: ["amina-diallo"] },
+      { repo: "maintainer/app", number: 12, state: "OPEN", labels: ["auto-merge"], assignees: ["amina-diallo"] },
+      { repo: "maintainer/app", number: 13, state: "OPEN", labels: [], assignees: ["amina-diallo"] },
     ]
     expect(reasonsOf({ closingIssues })).toContain("#13 does not carry")
   })
@@ -114,11 +134,17 @@ describe("autoMergeDecision", () => {
     "src/lib/auto-merge-gate.ts",
     "src/lib/__tests__/auto-merge-gate.test.ts",
     "src/lib/audit-exceptions.ts",
+    "src/lib/admin-bootstrap.ts",
+    "src/lib/invitation-sending.ts",
+    "src/lib/member-erasure-register.ts",
+    "src/lib/workload-guard.ts",
+    "src/lib/apex-redirect.ts",
+    "src/lib/shifts-admin.ts",
   ])("keeps %s with the maintainer, even under src/lib", (file) => {
     expect(isAllowedPath(file)).toBe(false)
   })
 
-  it.each(["src/lib/shifts-admin.ts", "src/lib/event-questions.ts", "src/lib/__tests__/urls.test.ts", "src/components/__tests__/DayTimeline.react.test.tsx", "CHANGELOG.md"])("lets %s through", (file) => {
+  it.each(["src/lib/gantt-utils.ts", "src/lib/event-questions.ts", "src/lib/__tests__/urls.test.ts", "src/components/__tests__/DayTimeline.react.test.tsx", "CHANGELOG.md"])("lets %s through", (file) => {
     expect(isAllowedPath(file)).toBe(true)
   })
 
@@ -128,7 +154,7 @@ describe("autoMergeDecision", () => {
   })
 
   it("waits above the size limits", () => {
-    expect(reasonsOf({ files: [{ path: "src/lib/shifts-admin.ts", status: "modified", additions: MAX_CHANGED_LINES, deletions: 1 }] })).toContain("lines changed")
+    expect(reasonsOf({ files: [{ path: "src/lib/gantt-utils.ts", status: "modified", additions: MAX_CHANGED_LINES, deletions: 1 }] })).toContain("lines changed")
     const many = Array.from({ length: MAX_FILES + 1 }, (_, i) => ({ path: `src/lib/module-${i}.ts`, status: "modified", additions: 1, deletions: 0 }))
     expect(reasonsOf({ files: many })).toContain("files changed")
     expect(reasonsOf({ files: [] })).toContain("changes no file")
@@ -169,5 +195,8 @@ describe("the gate and the repository agree", () => {
     expect(workflow).not.toMatch(/ref:\s*\$\{\{\s*github\.event\.pull_request\.head/)
     expect(workflow).not.toMatch(/github\.head_ref|pull_request\.head\.ref|pull_request\.title|pull_request\.body/)
     expect(workflow).not.toMatch(/npm (ci|install|run|test)/)
+    // The decision is bound to the commit that was labelled, and a new commit loses the label at once.
+    expect(workflow).toContain("REVIEWED_SHA: ${{ github.event.pull_request.head.sha }}")
+    expect(workflow).not.toMatch(/^concurrency:/m)
   })
 })
