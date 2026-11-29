@@ -45,6 +45,8 @@ describe("normalizeTime", () => {
     expect(normalizeTime("24:00")).toBe("24:00")
     expect(normalizeTime("10:75")).toBe("10:75")
     expect(normalizeTime("abc")).toBe("abc")
+    expect(normalizeTime("ab:30")).toBe("ab:30")
+    expect(normalizeTime("10:xy")).toBe("10:xy")
   })
 })
 
