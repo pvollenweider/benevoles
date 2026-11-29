@@ -77,7 +77,7 @@ const SOURCE_DENY: [RegExp, string][] = [
   [/\batob\b|\bbtoa\b|\bBuffer\b|\bcrypto\b/, "encodes or hashes data"],
   [/\bwhile\s*\(\s*(?:true|1)\s*\)|\bfor\s*\(\s*;\s*;\s*\)/, "starts an endless loop"],
   [/\bfs\b|node:/, "uses the file system or a Node module"],
-  [/\\\r?$/, "ends a line with a backslash, which continues a string on the next line"],
+  [/\\(?:\r?$|[\r\u2028\u2029])/, "has a backslash before a line break, which continues a string on the next line"],
 ]
 
 /** Added lines of a test that send the pull request back to the maintainer. */
@@ -89,7 +89,7 @@ const TEST_DENY: [RegExp, string][] = [
   [/writeFile|appendFile|rmSync|unlinkSync|mkdirSync|\bcopyFile|\brenameSync/, "writes to the file system"],
   [/\bfetch\b|XMLHttpRequest|WebSocket/, "reaches the network"],
   [/https?:\/\/(?!(?:[a-z0-9-]+\.)*(?:example\.(?:com|org|net)|example|localhost|benevol\.app)\b)/i, "writes a URL outside example domains"],
-  [/\\\r?$/, "ends a line with a backslash, which continues a string on the next line"],
+  [/\\(?:\r?$|[\r\u2028\u2029])/, "has a backslash before a line break, which continues a string on the next line"],
 ]
 
 export type ChangedFile = {
@@ -182,6 +182,9 @@ export const COMMENT_BEFORE_SPECIFIER = "a comment between from or import and th
  * matches no pattern here. Real specifiers hold none.
  */
 export const BACKSLASH_IN_SPECIFIER = "a backslash in a module specifier"
+/** A dynamic import or import.meta, read over the whole file so that a line break after the keyword hides nothing. */
+export const DYNAMIC_IMPORT = "a dynamic import or import.meta"
+const MARKERS: readonly string[] = ["a comment between from or import and the module specifier", "a backslash in a module specifier", "a dynamic import or import.meta"]
 
 /**
  * Module specifiers of the import and export-from statements of a whole file: every « from "x" »
@@ -201,6 +204,7 @@ export function importSpecifiers(text: string): string[] {
   }
   if (/\b(?:from|import)\s*(?:\/\*|\/\/)/.test(text)) specs.push(COMMENT_BEFORE_SPECIFIER)
   if (/\b(?:from|import)\s*(?:"[^"\n]*\\|'[^'\n]*\\)/.test(text)) specs.push(BACKSLASH_IN_SPECIFIER)
+  if (/\bimport\s*(?:\(|\.)/.test(text)) specs.push(DYNAMIC_IMPORT)
   return specs
 }
 
@@ -221,9 +225,9 @@ export function newImportProblems(filePath: string, text: string | undefined, ba
   // The marker is refused wherever it appears in the file as it would be after the merge, whatever
   // the base held: a comment that already stood before a specifier must not cover a new one.
   return importSpecifiers(text)
-    .filter((spec) => spec === COMMENT_BEFORE_SPECIFIER || spec === BACKSLASH_IN_SPECIFIER || (!known.has(spec) && !allowed(spec)))
+    .filter((spec) => MARKERS.includes(spec) || (!known.has(spec) && !allowed(spec)))
     .map((spec) =>
-      spec === COMMENT_BEFORE_SPECIFIER || spec === BACKSLASH_IN_SPECIFIER
+      MARKERS.includes(spec)
         ? `${filePath} has ${spec}, which an automatic merge refuses`
         : `${filePath} adds an import of « ${spec} », which an automatic merge may not add`,
     )

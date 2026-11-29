@@ -8,6 +8,7 @@ import {
   AUTO_MERGE_MODULES,
   BACKSLASH_IN_SPECIFIER,
   COMMENT_BEFORE_SPECIFIER,
+  DYNAMIC_IMPORT,
   GITHUB_ACTIONS_APP_ID,
   MAX_CHANGED_LINES,
   MAX_FILES,
@@ -283,11 +284,18 @@ describe("what the added lines do", () => {
 
   it("refuses an added line that ends with a backslash, in a module and in a test", () => {
     const tail = ["  const u = 'a\\"]
-    expect(addedLineProblems("src/lib/gantt-utils.ts", patch(...tail)).join(" | ")).toContain("ends a line with a backslash")
-    expect(addedLineProblems("src/lib/__tests__/gantt-utils.test.ts", patch(...tail)).join(" | ")).toContain("ends a line with a backslash")
+    expect(addedLineProblems("src/lib/gantt-utils.ts", patch(...tail)).join(" | ")).toContain("backslash before a line break")
+    expect(addedLineProblems("src/lib/__tests__/gantt-utils.test.ts", patch(...tail)).join(" | ")).toContain("backslash before a line break")
     expect(addedLineProblems("src/lib/gantt-utils.ts", patch("  const re = /a\\/g"))).toEqual([])
     // A diff with CRLF line ends leaves a carriage return after the backslash.
-    expect(addedLineProblems("src/lib/gantt-utils.ts", `@@ -1 +1 @@\n+  const u = 'a\\\r\n`).join(" | ")).toContain("ends a line with a backslash")
+    expect(addedLineProblems("src/lib/gantt-utils.ts", `@@ -1 +1 @@\n+  const u = 'a\\\r\n`).join(" | ")).toContain("backslash before a line break")
+    // JavaScript also ends a line at CR, U+2028 and U+2029, in the middle of what a diff shows as one line.
+    for (const mid of ["\r", "\u2028", "\u2029"]) {
+      const text = `  const u = 'a\\${mid}b'`
+      expect(addedLineProblems("src/lib/gantt-utils.ts", patch(text)).join(" | "), JSON.stringify(mid)).toContain("backslash before a line break")
+      expect(addedLineProblems("src/lib/__tests__/gantt-utils.test.ts", patch(text)).join(" | "), JSON.stringify(mid)).toContain("backslash before a line break")
+    }
+    expect(addedLineProblems("src/lib/gantt-utils.ts", patch("  const re = /\\d+\\s*/"))).toEqual([])
   })
 
   it("sees a name that a line break separates from what follows it: each physical line of a diff is scanned", () => {
@@ -387,6 +395,19 @@ describe("the imports of the whole file", () => {
     const hidden = `import { p } from "./gantt-utils'\\\n/../push"\n`
     expect(importSpecifiers(hidden)).toContain(BACKSLASH_IN_SPECIFIER)
     expect(newImportProblems(FILE, `${base}${hidden}`, base).join(" | ")).toContain("backslash in a module specifier")
+  })
+
+  it("refuses a dynamic import or import.meta wherever a line break or a comment puts the parenthesis", () => {
+    for (const text of ['const m = await import("@/lib/push")', 'const m = await import\n  ("@/lib/push")', "const m = await import\n\n\t(x)", "const u = import\n.meta.url", "const u = import .meta.url"]) {
+      expect(importSpecifiers(text), text).toContain(DYNAMIC_IMPORT)
+      expect(newImportProblems(FILE, `${base}${text}\n`, base).join(" | "), text).toContain("has a dynamic import or import.meta")
+    }
+    // « import/**/(x) » is caught as a comment right after the keyword.
+    expect(importSpecifiers("const m = import/**/(x)")).toContain(COMMENT_BEFORE_SPECIFIER)
+    // A static import is not one, and the base file does not cover a new dynamic import.
+    expect(importSpecifiers('import { a } from "./a"')).not.toContain(DYNAMIC_IMPORT)
+    const baseWith = `${base}const m = import("./x")\n`
+    expect(newImportProblems(FILE, `${baseWith}const n = import("./y")\n`, baseWith).join(" | ")).toContain("dynamic import")
   })
 
   it("refuses a specifier a backslash writes in two ways: a string continues on the next line after one", () => {
