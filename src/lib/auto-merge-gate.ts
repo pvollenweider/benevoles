@@ -87,7 +87,7 @@ const TEST_DENY: [RegExp, string][] = [
   [/\bglobalThis\b|\bglobal\b|\brequire\b|\bcreateRequire\b|node:module|\bprocess\.(?!env\b)/, "reaches a global object or loads a module"],
   [/\[\s*["'`]|["'`]\s*\+\s*["'`]|fromCharCode|fromCodePoint/, "builds a name at run time or reads a property by a string"],
   [/writeFile|appendFile|rmSync|unlinkSync|mkdirSync|\bcopyFile|\brenameSync/, "writes to the file system"],
-  [/\bfetch\b|XMLHttpRequest|WebSocket/, "reaches the network"],
+  [/\bfetch\b|XMLHttpRequest|WebSocket|\bWorker\b|\bSharedWorker\b|importScripts|WebAssembly|\bAtomics\b|SharedArrayBuffer|\bReflect\b|\bProxy\b/, "reaches the network, starts a worker or loads code"],
   [/https?:\/\/(?!(?:[a-z0-9-]+\.)*(?:example\.(?:com|org|net)|example|localhost|benevol\.app)\b)/i, "writes a URL outside example domains"],
   [/\\(?:\r?$|[\r\u2028\u2029])/, "has a backslash before a line break, which continues a string on the next line"],
 ]

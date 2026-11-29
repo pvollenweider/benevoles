@@ -319,6 +319,9 @@ describe("what the added lines do", () => {
     expect(addedLineProblems(test, patch('  import net from "node:net"')).join(" | ")).toContain("opens a connection")
     expect(addedLineProblems(test, patch("  writeFileSync(p, d)")).join(" | ")).toContain("writes to the file system")
     expect(addedLineProblems(test, patch("  await fetch(u)")).join(" | ")).toContain("reaches the network")
+    for (const line of ['  const w = new Worker("./payload.js")', "  new SharedWorker(u)", "  importScripts(u)", "  WebAssembly.instantiate(b)", "  new Proxy(a, b)", "  Reflect.get(a, b)"]) {
+      expect(addedLineProblems(test, patch(line)).join(" | "), line).toContain("starts a worker or loads code")
+    }
     expect(addedLineProblems(test, patch("  eval(code)")).join(" | ")).toContain("runs a string as code")
     expect(addedLineProblems(test, patch('  const m = await vi.importActual("../push")')).join(" | ")).toContain("loads a module at run time")
     expect(addedLineProblems(test, patch('  vi.doMock("../push", () => ({}))')).join(" | ")).toContain("loads a module at run time")
