@@ -5,10 +5,16 @@
  * The safety valve of automatic merges (scripts/auto-merge-gate.mjs, .github/workflows/auto-merge.yml).
  *
  * A pull request from a contributor is merged without the maintainer only when every rule below
- * holds. The rules are mechanical on purpose: the code review that sets the `review-ok` label reads
- * text written by a stranger, so it can be fooled; this function reads only facts given by GitHub
- * (labels, authors, file paths, sizes, check results) and never the content of the pull request.
- * Whatever the review says, a pull request outside these bounds waits for the maintainer.
+ * holds. The rules are fixed code, not judgement: the code review that sets the `review-ok` label
+ * reads text written by a stranger and can be fooled, so nothing here depends on it.
+ *
+ * - WHERE: only the modules named in AUTO_MERGE_MODULES (an explicit list, never a deny-list of
+ *   names: a sensitive file can carry an innocuous name), tests of src/lib, and the changelog.
+ * - WHAT: the added lines are matched against fixed patterns (environment, network, processes,
+ *   code from strings, new imports). The content is never interpreted as instructions.
+ * - WHO: the issue was chosen by the maintainer (label, assignee, this repository), and the label
+ *   `review-ok` was set by the maintainer's account on the very commit that is merged.
+ * - PROOF: the required checks come from GitHub Actions on that commit.
  */
 
 /** Set by the maintainer on an issue: its pull request may be merged without them. */
@@ -18,6 +24,8 @@ export const REVIEW_LABEL = "review-ok"
 /** Added and removed lines, all files together. */
 export const MAX_CHANGED_LINES = 200
 export const MAX_FILES = 15
+/** The GitHub Actions app, the one the ruleset of `main` requires its checks from. */
+export const GITHUB_ACTIONS_APP_ID = 15368
 
 /** The checks the ruleset of `main` requires, by name. */
 export const REQUIRED_CHECKS = [
@@ -28,15 +36,57 @@ export const REQUIRED_CHECKS = [
   "E2E (Playwright, 2/2)",
 ] as const
 
-/** Where an automatic merge may write: shared logic, tests, and the changelog. */
-const ALLOWED = [/^src\/lib\/[^/]+\.tsx?$/, /^src\/(?:.+\/)?__tests__\/[^/]+\.(?:test|react\.test)\.tsx?$/, /^CHANGELOG\.md$/]
-
 /**
- * Names that stay with the maintainer even under src/lib: access, secrets, tenant isolation, the
- * environment, outgoing requests and this gate itself.
+ * The source modules an automatic merge may change, by exact path. A module goes here only when it
+ * is pure logic: no database, no session, no secret, no network, no tenant scoping. The list is
+ * part of this file, which an automatic merge can never change: only the maintainer extends it.
  */
-const SENSITIVE =
-  /auth|token|session|password|secret|crypt|prisma|permission|second-factor|totp|security|rate-limit|env\b|sentry|push-endpoint|csrf|origin|auto-merge|audit-exceptions|login|sign-?in|invit|activation|bootstrap|sql|redirect|export|access|admin|guard|vault|erasure|lock/i
+export const AUTO_MERGE_MODULES: readonly string[] = [
+  "src/lib/address-alert.ts",
+  "src/lib/event-questions.ts",
+  "src/lib/gantt-utils.ts",
+  "src/lib/shifts-admin.ts",
+  "src/lib/workload.ts",
+]
+
+/** Plain ASCII names under src/lib/__tests__: no separator, no look-alike character. */
+const TEST_PATH = /^src\/lib\/__tests__\/[A-Za-z0-9][A-Za-z0-9._-]*\.test\.ts$/
+
+/** Added lines of a source module that send the pull request back to the maintainer. */
+const SOURCE_DENY: [RegExp, string][] = [
+  [/process\.env|import\.meta\.env/, "reads the environment"],
+  [/\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|\bnavigator\./, "reaches the network or the browser"],
+  [/child_process|\bexecSync?\s*\(|\bspawn(?:Sync)?\s*\(/, "starts a process"],
+  [/\beval\s*\(|new\s+Function\b|\bset(?:Timeout|Interval)\s*\(\s*["'`]/, "runs a string as code"],
+  [/\brequire\s*\(|\bimport\s*\(/, "loads a module at run time"],
+  [/https?:\/\/|wss?:\/\//, "writes a URL"],
+  [/\batob\s*\(|\bbtoa\s*\(|Buffer\.from\s*\(|crypto\.subtle/, "encodes data"],
+  [/\bdocument\.[a-z]|\bwindow\.[a-z]|localStorage|sessionStorage|globalThis|\bglobal\./, "reaches a global object"],
+  [/\bfs\b|node:/, "uses the file system or a Node module"],
+]
+
+/** Added lines of a test that send the pull request back to the maintainer. */
+const TEST_DENY: [RegExp, string][] = [
+  [/child_process|\bexecSync?\s*\(|\bspawn(?:Sync)?\s*\(/, "starts a process"],
+  [/\beval\s*\(|new\s+Function\b/, "runs a string as code"],
+  [/writeFile|appendFile|rmSync|unlinkSync|mkdirSync|\bcopyFile/, "writes to the file system"],
+  [/\bfetch\s*\(|XMLHttpRequest|WebSocket/, "reaches the network"],
+  [/https?:\/\/(?!(?:[a-z0-9-]+\.)*(?:example\.(?:com|org|net)|example|localhost|benevol\.app)\b)/i, "writes a URL outside example domains"],
+]
+
+const IMPORT_FROM = /(?:\bfrom|^\s*import)\s+["']([^"']+)["']/
+
+export type ChangedFile = {
+  path: string
+  /** GitHub's file status: added, modified, changed, renamed, copied, removed. */
+  status: string
+  additions: number
+  deletions: number
+  /** The unified diff of the file; absent when GitHub does not give it (too large, binary). */
+  patch?: string
+  /** What the path is at the head commit: « file », « symlink », « submodule », « dir ». */
+  kind: string
+}
 
 export type GateInput = {
   repoOwner: string
@@ -61,17 +111,38 @@ export type GateInput = {
     labels: string[]
   }
   /** The issues the pull request closes (`Closes #N`). */
-  closingIssues: { repo: string; number: number; state: string; labels: string[]; assignees: string[] }[]
-  files: { path: string; status: string; additions: number; deletions: number; previousPath?: string }[]
-  /** Check runs of the head commit, the latest run of each name. */
-  checks: { name: string; conclusion: string | null }[]
+  closingIssues: { repo: string; number: number; state: string; labels: string[]; assignees: string[]; complete: boolean }[]
+  /** False when GitHub has more closing issues than were read. */
+  closingComplete: boolean
+  files: ChangedFile[]
+  /** Check runs of the head commit, the latest run of each name and app. */
+  checks: { name: string; conclusion: string | null; appId: number | null }[]
 }
 
 export type GateDecision = { merge: boolean; reasons: string[] }
 
 export function isAllowedPath(path: string): boolean {
-  return ALLOWED.some((re) => re.test(path)) && !SENSITIVE.test(path)
+  return path === "CHANGELOG.md" || AUTO_MERGE_MODULES.includes(path) || TEST_PATH.test(path)
 }
+
+/** What the added lines of a diff do that an automatic merge refuses; one entry per finding. */
+export function addedLineProblems(path: string, patch: string): string[] {
+  const deny = TEST_PATH.test(path) ? TEST_DENY : SOURCE_DENY
+  const isTest = TEST_PATH.test(path)
+  const problems = new Set<string>()
+  for (const raw of patch.split("\n")) {
+    if (!raw.startsWith("+") || raw.startsWith("+++")) continue
+    const line = raw.slice(1)
+    for (const [re, why] of deny) if (re.test(line)) problems.add(`${path} ${why}`)
+    if (!isTest) {
+      const spec = IMPORT_FROM.exec(line)?.[1]
+      if (spec !== undefined && !(spec.startsWith("./") || spec.startsWith("../") || spec.startsWith("@/lib/"))) problems.add(`${path} adds an import of « ${spec} »`)
+    }
+  }
+  return [...problems]
+}
+
+const ALLOWED_STATUS = new Set(["added", "modified", "changed"])
 
 /** Every reason the pull request must wait for the maintainer; none means it may be merged. */
 export function autoMergeDecision(input: GateInput): GateDecision {
@@ -88,6 +159,7 @@ export function autoMergeDecision(input: GateInput): GateDecision {
   if (pr.mergeableState !== "clean" && pr.mergeableState !== "unstable") reasons.push(`GitHub reports the pull request as « ${pr.mergeableState} », not « clean »`)
 
   if (input.closingIssues.length === 0) reasons.push("the pull request closes no issue (« Closes #N »)")
+  if (!input.closingComplete) reasons.push("the pull request closes more issues than could be read")
   for (const issue of input.closingIssues) {
     // « Closes owner/other#1 » links an issue of any repository, one whose labels and assignees
     // its owner sets freely: only an issue of this repository counts.
@@ -95,6 +167,7 @@ export function autoMergeDecision(input: GateInput): GateDecision {
       reasons.push(`the pull request closes ${issue.repo}#${issue.number}, an issue of another repository`)
       continue
     }
+    if (!issue.complete) reasons.push(`the labels or assignees of issue #${issue.number} were not all read`)
     if (issue.state !== "OPEN") reasons.push(`issue #${issue.number} is not open`)
     if (!issue.labels.includes(ISSUE_LABEL)) reasons.push(`issue #${issue.number} does not carry « ${ISSUE_LABEL} »`)
     if (!issue.assignees.includes(pr.author)) reasons.push(`issue #${issue.number} is not assigned to ${pr.author}`)
@@ -103,16 +176,26 @@ export function autoMergeDecision(input: GateInput): GateDecision {
   if (input.files.length === 0) reasons.push("the pull request changes no file")
   if (input.files.length > MAX_FILES) reasons.push(`${input.files.length} files changed, ${MAX_FILES} at most`)
   for (const file of input.files) {
-    const paths = file.previousPath ? [file.path, file.previousPath] : [file.path]
-    for (const p of paths) if (!isAllowedPath(p)) reasons.push(`${p} is outside what an automatic merge may change`)
+    if (!isAllowedPath(file.path)) {
+      reasons.push(`${file.path} is outside what an automatic merge may change`)
+      continue
+    }
+    if (!ALLOWED_STATUS.has(file.status)) reasons.push(`${file.path} is ${file.status}: only added or modified files are merged automatically`)
+    if (file.kind !== "file") reasons.push(`${file.path} is a ${file.kind} at the head commit, not a regular file`)
+    if (file.path === "CHANGELOG.md") continue
+    if (file.patch === undefined) reasons.push(`the diff of ${file.path} is not available (too large or binary)`)
+    else reasons.push(...addedLineProblems(file.path, file.patch))
   }
   const lines = input.files.reduce((n, f) => n + f.additions + f.deletions, 0)
   if (lines > MAX_CHANGED_LINES) reasons.push(`${lines} lines changed, ${MAX_CHANGED_LINES} at most`)
 
   for (const name of REQUIRED_CHECKS) {
-    const check = input.checks.find((c) => c.name === name)
-    if (!check) reasons.push(`check « ${name} » did not run on the head commit`)
-    else if (check.conclusion !== "success") reasons.push(`check « ${name} » is « ${check.conclusion ?? "pending"} »`)
+    const runs = input.checks.filter((c) => c.name === name)
+    const foreign = runs.filter((c) => c.appId !== GITHUB_ACTIONS_APP_ID)
+    const ours = runs.filter((c) => c.appId === GITHUB_ACTIONS_APP_ID)
+    if (foreign.length > 0) reasons.push(`check « ${name} » was also reported by another app (${foreign.map((c) => c.appId ?? "unknown").join(", ")})`)
+    if (ours.length === 0) reasons.push(`check « ${name} » did not run on the head commit (GitHub Actions)`)
+    for (const run of ours) if (run.conclusion !== "success") reasons.push(`check « ${name} » is « ${run.conclusion ?? "pending"} »`)
   }
   for (const check of input.checks) {
     if (check.conclusion === "failure" || check.conclusion === "timed_out" || check.conclusion === "action_required") {

@@ -279,21 +279,25 @@ Checklist à suivre à chaque changement de version :
 
 ## Fusion automatique des contributions
 
-Une contribution extérieure peut être fusionnée sans attendre le mainteneur, dans un cadre étroit. Deux labels y servent, que seul le compte du mainteneur peut poser :
+Une contribution extérieure peut être fusionnée sans attendre le mainteneur, dans un cadre étroit. Deux labels y servent, que seul le compte du mainteneur peut poser (personne d'autre n'a le droit d'étiqueter un ticket de ce dépôt) :
 
 - **`auto-merge`**, sur une issue : le mainteneur a choisi d'avance que la PR de cette issue peut être fusionnée sans lui. Il le réserve aux issues petites et sans risque.
 - **`review-ok`**, sur une PR : son dernier commit a été relu (code correct, conforme à l'issue, tests, CHANGELOG, passe de sécurité). Un nouveau commit retire le label : il faut une nouvelle relecture.
 
 Quand une PR reçoit `review-ok`, le workflow `.github/workflows/auto-merge.yml` applique les règles de `src/lib/auto-merge-gate.ts` et fusionne seulement si toutes tiennent :
 
-- la PR ferme une issue (`Closes #N`) ouverte, qui porte `auto-merge` et qui est assignée à l'auteur de la PR ;
-- elle ne modifie que des fichiers à la racine de `src/lib/`, des tests (`__tests__/`) et `CHANGELOG.md`, hors fichiers sensibles (accès, jetons, isolation entre organisations, environnement, requêtes sortantes, et ce garde-fou lui-même) ;
+- la PR ferme une issue (`Closes #N`) de ce dépôt, ouverte, qui porte `auto-merge` et qui est assignée à l'auteur de la PR ;
+- elle ne modifie que des fichiers de la liste `AUTO_MERGE_MODULES` (des modules de logique pure, nommés un par un : jamais une règle sur les noms, car un fichier sensible peut porter un nom banal), des tests de `src/lib/__tests__/` et `CHANGELOG.md`, tous ajoutés ou modifiés (ni renommés, ni supprimés, ni liens symboliques) ;
+- ses lignes ajoutées ne lisent pas l'environnement, n'appellent aucun réseau ni processus, n'évaluent aucun texte comme du code, n'écrivent aucune URL (hors domaines d'exemple dans un test) et n'importent aucun nouveau module externe ;
 - elle change 200 lignes et 15 fichiers au plus ;
-- les contrôles requis sont verts sur son dernier commit, aucun autre n'a échoué, et la branche est à jour.
+- les contrôles requis sont verts sur son dernier commit, rapportés par GitHub Actions (le nom d'un contrôle ne suffit pas), aucun autre n'a échoué, et la branche est à jour ;
+- `review-ok` a été posé par le compte du mainteneur sur le commit qui est fusionné.
 
-Dans tous les autres cas, le workflow écrit ses raisons dans la PR et elle attend le mainteneur. Ces règles ne lisent jamais le contenu de la PR, seulement des faits donnés par GitHub : une relecture trompée ne suffit donc pas à faire fusionner autre chose. Le workflow s'exécute avec le code de `main`, jamais avec celui de la PR.
+Dans tous les autres cas, le workflow écrit ses raisons dans la PR et elle attend le mainteneur. Ces règles sont du code fixe : elles ne lisent jamais le contenu de la PR comme des consignes, seulement des faits donnés par GitHub et des motifs fixes sur les lignes ajoutées. Une relecture trompée ne suffit donc pas à faire fusionner autre chose. La décision est prise deux fois à quelques secondes d'écart. Le workflow s'exécute avec le code de `main`, jamais avec celui de la PR.
 
-La fusion utilise le secret `AUTO_MERGE_TOKEN` (un jeton du mainteneur, pour que le push sur `main` lance le déploiement). Sans ce secret, le workflow dit ce qu'il aurait fait et ne fusionne rien.
+Pour étendre le périmètre, le mainteneur ajoute un module à `AUTO_MERGE_MODULES` par une PR ordinaire : ce fichier ne peut jamais être modifié par une fusion automatique.
+
+La fusion utilise le secret `AUTO_MERGE_TOKEN` (un jeton du mainteneur, pour que le push sur `main` lance le déploiement), donné à la seule étape de fusion. Sans ce secret, le workflow dit ce qu'il aurait fait et ne fusionne rien.
 
 ## Signaler un bug de sécurité
 

@@ -4,16 +4,19 @@ name: Auto-merge gate
 #
 # A contributor's pull request is merged without the maintainer only when the maintainer chose its
 # issue beforehand (label « auto-merge »), a review of the head commit set « review-ok », and the
-# mechanical rules of the gate hold: paths, size, checks, assignment.
+# fixed rules of the gate hold: modules, added lines, size, checks, assignment.
 #
 # SECURITY. This workflow runs on pull_request_target: it has write access and secrets while a
 # stranger's pull request is open. It therefore runs the code of the BASE branch only (the default
 # checkout of this event) and reads the pull request through the API as data. It must never check
 # out, install, build or run the head of the pull request, and never put a title, a body or a
 # branch name into a shell line (src/lib/__tests__/auto-merge-gate.test.ts guards this file).
+# The maintainer's token is given to the merge step alone, never to the step that reads the pull
+# request.
 
 on:
   pull_request_target:
+    branches: [main]
     types: [labeled, synchronize]
 
 permissions:
@@ -28,7 +31,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
-      issues: write
     steps:
       - name: Remove the label
         env:
@@ -47,7 +49,9 @@ jobs:
       contents: read
       pull-requests: write
       checks: read
-      issues: read
+    env:
+      # Only whether the secret exists: its value is never in the environment of a step but the merge.
+      HAS_MERGE_TOKEN: ${{ secrets.AUTO_MERGE_TOKEN != '' }}
     steps:
       # The base branch: the gate that decides is the one already on main, never the one a pull
       # request brings.
@@ -58,13 +62,23 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 26
-      - name: Decide, then merge or say why not
+      - name: Decide
+        id: decide
         env:
           GH_TOKEN: ${{ github.token }}
-          MERGE_TOKEN: ${{ secrets.AUTO_MERGE_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           LABELED_BY: ${{ github.event.sender.login }}
-          # The head commit when the label was set. The gate decides on this commit and merges this
-          # commit only: one pushed in the meantime is refused.
+          # The head commit when the label was set. The gate decides on this commit and the merge
+          # is about this commit only: one pushed in the meantime is refused.
           REVIEWED_SHA: ${{ github.event.pull_request.head.sha }}
         run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/auto-merge-gate.mjs
+      - name: Merge
+        if: steps.decide.outputs.merge == 'true' && env.HAS_MERGE_TOKEN == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.AUTO_MERGE_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REVIEWED_SHA: ${{ github.event.pull_request.head.sha }}
+        run: gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --squash --match-head-commit "$REVIEWED_SHA"
+      - name: The gate is open but nothing is merged
+        if: steps.decide.outputs.merge == 'true' && env.HAS_MERGE_TOKEN != 'true'
+        run: echo "The gate is open, but the secret AUTO_MERGE_TOKEN is not set: nothing is merged."
