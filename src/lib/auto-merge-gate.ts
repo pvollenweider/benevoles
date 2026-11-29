@@ -55,10 +55,10 @@ const TEST_PATH = /^src\/lib\/__tests__\/[A-Za-z0-9][A-Za-z0-9._-]*\.test\.ts$/
  * Added lines of a source module that send the pull request back to the maintainer. The rules
  * name identifiers, not call shapes: `fetch`, `process` or `globalThis` are refused wherever they
  * appear, so a comment between the name and the parenthesis, a line break or an optional chain
- * changes nothing. Strings built at run time cannot reach a global once every way to a global is
- * refused (`globalThis`, `window`, `self`, `global`, `Function`, `constructor`, `eval`, imports).
- * They are fixed patterns on text, not a proof that code is harmless: a change of logic, a costly
- * regular expression or a slow loop stays with the review.
+ * changes nothing. They are tripwires on text: they refuse the obvious ways to a global, a name
+ * built from literals or read by a string key, and they make obfuscation conspicuous. They do not
+ * stop a name built from variables, nor a change of logic, a costly regular expression or a slow
+ * loop: those stay with the review.
  */
 const SOURCE_DENY: [RegExp, string][] = [
   [/\b(?:process|require|module|exports|global|globalThis|window|self|document|navigator|localStorage|sessionStorage|Function|eval|Reflect|Proxy|WebAssembly|Worker|importScripts|SharedArrayBuffer|Atomics)\b/, "uses a global object, the environment or a way to run code"],
@@ -82,7 +82,7 @@ const SOURCE_DENY: [RegExp, string][] = [
 /** Added lines of a test that send the pull request back to the maintainer. */
 const TEST_DENY: [RegExp, string][] = [
   [/child_process|\bexecSync\b|\bexecFile\b|\bspawn(?:Sync)?\b|node:(?:net|http|https|http2|dns|tls|dgram|worker_threads|vm|cluster|inspector|repl)\b|from\s+["'](?:net|http|https|http2|dns|tls|dgram|worker_threads|vm|cluster)["']/, "starts a process or opens a connection"],
-  [/\beval\b|\bFunction\b|\bconstructor\b|__proto__|\bprototype\b|\bimport\s*\(/, "runs a string as code or touches prototypes"],
+  [/\beval\b|\bFunction\b|\bconstructor\b|__proto__|\bprototype\b|\bimport\s*\(|\bvi\.(?:importActual|importMock|doMock|doUnmock)\b/, "runs a string as code, loads a module at run time or touches prototypes"],
   [/\bglobalThis\b|\bglobal\b|\brequire\b|\bcreateRequire\b|node:module|\bprocess\.(?!env\b)/, "reaches a global object or loads a module"],
   [/\[\s*["'`]|["'`]\s*\+\s*["'`]|fromCharCode|fromCodePoint/, "builds a name at run time or reads a property by a string"],
   [/writeFile|appendFile|rmSync|unlinkSync|mkdirSync|\bcopyFile|\brenameSync/, "writes to the file system"],
@@ -157,21 +157,30 @@ function importedModule(spec: string): string | null {
   return null
 }
 
-/** What a test of src/lib may import: the test runner, the files it reads, the code it tests. */
+/**
+ * What a test of src/lib may import: the test runner, a few Node modules that read, and the code it
+ * tests, which is any module of src/lib (a name, no path that leaves src/lib).
+ */
 function testImportAllowed(spec: string): boolean {
-  return ["vitest", "node:fs", "node:path", "node:url", "node:assert"].includes(spec) || spec.startsWith("./") || spec.startsWith("../") || spec.startsWith("@/lib/")
+  if (["vitest", "node:fs", "node:path", "node:url", "node:assert"].includes(spec)) return true
+  // « ../name » and « ./name »: one segment, so no path that climbs out of src/lib.
+  if (/^\.\.?\/[A-Za-z0-9][A-Za-z0-9._-]*$/.test(spec)) return true
+  return /^@\/lib\/[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(spec) && !spec.split("/").includes("..")
 }
 
 /**
- * Module specifiers of the import and export-from statements of a whole file, comments removed,
- * statements read across line breaks: an import split over two lines, or with a comment between
- * « from » and its specifier, is read like any other.
+ * Module specifiers of the import and export-from statements of a whole file: every « from "x" »
+ * and « import "x" », whitespace and comments between the keyword and the quote skipped. Nothing
+ * is stripped beforehand: removing comments needs to know where strings begin, and a string that
+ * holds « /* » would then hide an import. A mention inside a comment or a string counts as an
+ * import too: the check errs toward refusing.
  */
 export function importSpecifiers(text: string): string[] {
-  const code = text.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, " ")
+  const between = String.raw`(?:\s|\/\*[\s\S]*?\*\/|\/\/[^\n]*(?:\n|$))*`
   const specs: string[] = []
-  for (const m of code.matchAll(/\b(?:import|export)\b[^;]*?\bfrom\s*["']([^"']+)["']/g)) specs.push(m[1])
-  for (const m of code.matchAll(/\bimport\s*["']([^"']+)["']/g)) specs.push(m[1])
+  for (const keyword of ["from", "import"]) {
+    for (const m of text.matchAll(new RegExp(String.raw`\b${keyword}${between}["']([^"'\n]+)["']`, "g"))) specs.push(m[1])
+  }
   return specs
 }
 
@@ -204,6 +213,22 @@ export function addedLineProblems(filePath: string, patch: string): string[] {
     const line = raw.slice(1)
     if (line.length > MAX_LINE_LENGTH) problems.add(`${filePath} has a line of more than ${MAX_LINE_LENGTH} characters, too long to review`)
     for (const [re, why] of deny) if (re.test(line)) problems.add(`${filePath} ${why}`)
+  }
+  return [...problems]
+}
+
+/**
+ * What the added lines of CHANGELOG.md may not hold: raw HTML (the file is rendered on the public
+ * site, sanitized afterwards, but this does not rely on it; the marker « <!-- interne --> » is the
+ * only tag allowed) and a link with a script scheme.
+ */
+export function changelogProblems(patch: string): string[] {
+  const problems = new Set<string>()
+  for (const raw of patch.split("\n")) {
+    if (!raw.startsWith("+")) continue
+    const line = raw.slice(1).replaceAll("<!-- interne -->", "")
+    if (/[<]/.test(line)) problems.add("CHANGELOG.md adds an HTML tag")
+    if (/\]\(\s*(?:javascript|data|vbscript):/i.test(line)) problems.add("CHANGELOG.md adds a link with a script scheme")
   }
   return [...problems]
 }
@@ -259,14 +284,18 @@ export function autoMergeDecision(input: GateInput): GateDecision {
     }
     if (!ALLOWED_STATUS.has(file.status)) reasons.push(`${file.path} is ${file.status}: only added or modified files are merged automatically`)
     if (file.kind !== "file") reasons.push(`${file.path} is a ${file.kind} at the head commit, not a regular file`)
-    if (file.path === "CHANGELOG.md") continue
-    if (file.patch === undefined) reasons.push(`the diff of ${file.path} is not available (too large or binary)`)
-    else {
-      // A diff that shows fewer lines than GitHub counted is cut: what it hides cannot be read.
-      const { added, removed } = patchCounts(file.patch)
-      if (added !== file.additions || removed !== file.deletions) reasons.push(`the diff of ${file.path} is incomplete (${added}+/${removed}- shown, ${file.additions}+/${file.deletions}- changed)`)
-      reasons.push(...addedLineProblems(file.path, file.patch))
+    if (file.patch === undefined) {
+      reasons.push(`the diff of ${file.path} is not available (too large or binary)`)
+      continue
     }
+    // A diff that shows fewer lines than GitHub counted is cut: what it hides cannot be read.
+    const { added, removed } = patchCounts(file.patch)
+    if (added !== file.additions || removed !== file.deletions) reasons.push(`the diff of ${file.path} is incomplete (${added}+/${removed}- shown, ${file.additions}+/${file.deletions}- changed)`)
+    if (file.path === "CHANGELOG.md") {
+      reasons.push(...changelogProblems(file.patch))
+      continue
+    }
+    reasons.push(...addedLineProblems(file.path, file.patch))
     reasons.push(...newImportProblems(file.path, file.text, file.baseText))
   }
   const lines = input.files.reduce((n, f) => n + f.additions + f.deletions, 0)

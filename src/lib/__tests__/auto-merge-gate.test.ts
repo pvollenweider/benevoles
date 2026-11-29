@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 import {
@@ -44,7 +44,7 @@ function eligible(over: Partial<GateInput> = {}): GateInput {
     files: [
       file(),
       file({ path: "src/lib/__tests__/gantt-utils.test.ts", status: "added", patch: patch('  expect(fmt("09:00")).toBe("09h")'), baseText: "" }),
-      file({ path: "CHANGELOG.md", additions: 1, deletions: 0, patch: undefined }),
+      file({ path: "CHANGELOG.md", patch: patch("- **Qualité du code** : un exemple, sans changement de comportement. <!-- interne -->"), text: undefined, baseText: undefined }),
     ],
     checks: [...green, { name: "Lighthouse", conclusion: "success", appId: GITHUB_ACTIONS_APP_ID }],
     ...over,
@@ -174,7 +174,7 @@ describe("where an automatic merge may write", () => {
     const root = path.resolve(__dirname, "../../..")
     const seen = new Set<string>()
     const visit = (rel: string) => {
-      if (seen.has(rel)) return
+      if (seen.has(rel) || !existsSync(path.join(root, rel))) return
       seen.add(rel)
       const text = readFileSync(path.join(root, rel), "utf8")
       expect(text, rel).not.toMatch(/process\.env|\bfetch\s*\(|from\s+["'](?:@\/lib\/(?:prisma|db|auth|env|token|session)|next\/|@prisma|server-only|node:)/)
@@ -202,10 +202,23 @@ describe("where an automatic merge may write", () => {
     expect(reasonsOf({ files: [file({ kind })] })).toContain(`is a ${kind} at the head commit`)
   })
 
-  it("refuses a source file or a test whose diff GitHub does not give; the changelog needs none", () => {
+  it("refuses a source file, a test or the changelog whose diff GitHub does not give", () => {
     expect(reasonsOf({ files: [file({ patch: undefined })] })).toContain("diff of src/lib/gantt-utils.ts is not available")
     expect(reasonsOf({ files: [file({ path: "src/lib/__tests__/gantt-utils.test.ts", patch: undefined })] })).toContain("not available")
+    expect(reasonsOf({ files: [file({ path: "CHANGELOG.md", patch: undefined })] })).toContain("diff of CHANGELOG.md is not available")
     expect(autoMergeDecision(eligible()).merge).toBe(true)
+  })
+
+  it("reads the changelog in full too, and refuses HTML and script links in it", () => {
+    const changelog = (...lines: string[]) => file({ path: "CHANGELOG.md", patch: patch(...lines), text: undefined, baseText: undefined })
+    expect(reasonsOf({ files: [file(), changelog("- **Fix** : texte. <!-- interne -->", "- **Autre** : voir [le guide](/doc/admin#x).")] })).toBe("")
+    expect(reasonsOf({ files: [file(), changelog('- **Fix** : <img src=x onerror=alert(1)>')] })).toContain("CHANGELOG.md adds an HTML tag")
+    expect(reasonsOf({ files: [file(), changelog("- **Fix** : <!-- une autre balise -->")] })).toContain("adds an HTML tag")
+    expect(reasonsOf({ files: [file(), changelog("- **Fix** : [clic](javascript:alert(1))")] })).toContain("link with a script scheme")
+    expect(reasonsOf({ files: [file(), changelog("- **Fix** : [clic]( data:text/html,x)")] })).toContain("link with a script scheme")
+    expect(reasonsOf({ files: [file(), file({ path: "CHANGELOG.md", additions: 30, deletions: 0, patch: patch("- x"), text: undefined, baseText: undefined })] })).toContain("diff of CHANGELOG.md is incomplete")
+    // A long prose line is normal in a changelog: the line limit is for code.
+    expect(reasonsOf({ files: [file(), changelog(`- **Fix** : ${"mot ".repeat(300)}`)] })).toBe("")
   })
 
   it("waits above the size limits", () => {
@@ -285,6 +298,10 @@ describe("what the added lines do", () => {
     expect(addedLineProblems(test, patch("  writeFileSync(p, d)")).join(" | ")).toContain("writes to the file system")
     expect(addedLineProblems(test, patch("  await fetch(u)")).join(" | ")).toContain("reaches the network")
     expect(addedLineProblems(test, patch("  eval(code)")).join(" | ")).toContain("runs a string as code")
+    expect(addedLineProblems(test, patch('  const m = await vi.importActual("../push")')).join(" | ")).toContain("loads a module at run time")
+    expect(addedLineProblems(test, patch('  vi.doMock("../push", () => ({}))')).join(" | ")).toContain("loads a module at run time")
+    expect(addedLineProblems(test, patch('  vi.mock("../push", () => ({ sent: vi.fn() }))'))).toEqual([])
+    expect(addedLineProblems(test, patch('  const g = Object["con" + "structor"]("return this")()')).join(" | ")).toContain("builds a name at run time")
     expect(addedLineProblems(test, patch("  x.constructor.constructor('1')()")).join(" | ")).toContain("touches prototypes")
   })
 
@@ -307,7 +324,9 @@ describe("the imports of the whole file", () => {
     expect(importSpecifiers('import "./side-effect"')).toEqual(["./side-effect"])
     expect(importSpecifiers('export * from "./all"\nexport { b } from "./named"')).toEqual(["./all", "./named"])
     expect(importSpecifiers('import type { T } from "./types"')).toEqual(["./types"])
-    expect(importSpecifiers('// import { a } from "./in-a-comment"\n/* import b from "./also" */\nconst s = 1')).toEqual([])
+    // Nothing is stripped: a mention in a comment counts as an import (the check errs toward refusing).
+    expect(importSpecifiers('// import { a } from "./in-a-comment"\n/* import b from "./also" */\nconst s = 1')).toEqual(["./in-a-comment", "./also"])
+    expect(importSpecifiers("const s = 1")).toEqual([])
   })
 
   it.each([
@@ -326,11 +345,25 @@ describe("the imports of the whole file", () => {
     expect(newImportProblems(FILE, withNew(statement), base).join(" | ")).toContain("adds an import of")
   })
 
+  it("is not fooled by a string that holds comment marks: it hides nothing from a check that strips nothing", () => {
+    const hidden = 'const open = "/*"\nimport { p } from "@/lib/push"\nconst close = "*/"\n'
+    expect(importSpecifiers(hidden)).toEqual(["@/lib/push"])
+    expect(newImportProblems(FILE, `${base}${hidden}`, base).join(" | ")).toContain("adds an import of « @/lib/push »")
+    const padded = `import {\n${"  a,\n".repeat(3000)}} from "@/lib/push"\n`
+    expect(newImportProblems(FILE, `${base}${padded}`, base).join(" | ")).toContain("adds an import of « @/lib/push »")
+  })
+
   it("lets a module import its pure neighbours, and keep the imports it already had", () => {
     expect(newImportProblems(FILE, withNew('import { w } from "./address-alert"', 'import { e } from "@/lib/event-questions"'), base)).toEqual([])
     expect(newImportProblems(FILE, base, base)).toEqual([])
     // « ./staffing » is not in the list but the file imported it before: it is not an addition.
     expect(importSpecifiers(base)).toContain("./staffing")
+  })
+
+  it("lets a test import the code it tests, never a path that leaves src/lib", () => {
+    const test = "src/lib/__tests__/gantt-utils.test.ts"
+    for (const ok of ["../gantt-utils", "@/lib/workload", "./helper"]) expect(newImportProblems(test, `import x from "${ok}"\n`, ""), ok).toEqual([])
+    for (const no of ["../../server/x", "../../../etc/x", "@/lib/../app/x", "../sub/x", "/abs/x", "node:child_process"]) expect(newImportProblems(test, `import x from "${no}"\n`, "").join(" | "), no).toContain("adds an import of")
   })
 
   it("lets a test import what a test needs, not what loads modules or comes from outside", () => {
@@ -412,9 +445,14 @@ describe("the gate and the repository agree", () => {
     expect(workflow).toMatch(/pull_request_target:\s*\n\s*branches:\s*\[main\]/)
   })
 
-  it("the decision is bound to the commit that was labelled, and a new commit loses the label at once", () => {
+  it("the decision is bound to the commit that was labelled, and a new commit loses the label in a job that never waits in a queue", () => {
     expect(workflow).toContain("REVIEWED_SHA: ${{ github.event.pull_request.head.sha }}")
     expect(workflow).not.toMatch(/^concurrency:/m)
+    const [, drop] = workflow.split("  drop-review:")
+    const [dropJob] = drop.split("\n  gate:")
+    expect(dropJob).toContain("github.event.action == 'synchronize'")
+    expect(dropJob).toContain("--remove-label review-ok")
+    expect(dropJob).not.toMatch(/concurrency:/)
   })
 
   it("the maintainer's token reaches the merge step only, never the step that reads the pull request", () => {
@@ -426,19 +464,20 @@ describe("the gate and the repository agree", () => {
     expect(merge).not.toMatch(/--admin|--auto/)
   })
 
-  it("the jobs that run the unit tests hold no secret: a test merged automatically runs without any", () => {
-    const job = (text: string, name: string) => {
-      const start = text.indexOf(`\n  ${name}:\n`)
-      expect(start, name).toBeGreaterThan(-1)
-      const rest = text.slice(start + 1)
-      const end = rest.slice(2).search(/\n  [a-z0-9-]+:\n/)
-      return end === -1 ? rest : rest.slice(0, end + 2)
-    }
+  it("no CI job that runs npm test or vitest holds a secret, but the job token that pulls the service images", () => {
+    let found = 0
     for (const workflowFile of [".github/workflows/ci.yml", ".github/workflows/deploy.yml"]) {
-      const block = job(readFileSync(path.join(root, workflowFile), "utf8"), "check")
-      expect(block, workflowFile).toMatch(/npm (?:run )?test|vitest/)
-      expect(block, workflowFile).not.toMatch(/secrets\.|environment:/)
+      const text = readFileSync(path.join(root, workflowFile), "utf8")
+      const jobs = text.slice(text.indexOf("\njobs:\n") + 1).split(/\n(?=  [a-z0-9-]+:\n)/).slice(1)
+      expect(jobs.length, workflowFile).toBeGreaterThan(1)
+      for (const job of jobs) {
+        if (!/npm (?:run )?test|vitest/.test(job)) continue
+        found++
+        const withoutJobToken = job.split("\n").filter((l) => !l.includes("secrets.GITHUB_TOKEN")).join("\n")
+        expect(withoutJobToken, `${workflowFile}: ${job.split("\n")[0]}`).not.toMatch(/secrets\.|environment:/)
+      }
     }
+    expect(found).toBeGreaterThanOrEqual(2)
   })
 
   it("asks for the narrowest permissions", () => {
