@@ -169,20 +169,27 @@ function testImportAllowed(spec: string): boolean {
 }
 
 /**
+ * What importSpecifiers reports when a comment stands between « from » or « import » and what
+ * follows. Real code never writes one; a comment there can only pad or hide a specifier, so it is
+ * refused as if it were an import that is not allowed.
+ */
+export const COMMENT_BEFORE_SPECIFIER = "a comment between from or import and the module specifier"
+
+/**
  * Module specifiers of the import and export-from statements of a whole file: every « from "x" »
- * and « import "x" », whitespace and comments between the keyword and the quote skipped. Nothing
- * is stripped beforehand: removing comments needs to know where strings begin, and a string that
- * holds « /* » would then hide an import. A mention inside a comment or a string counts as an
- * import too: the check errs toward refusing.
+ * and « import "x" », whitespace allowed between the keyword and the quote. Nothing is stripped
+ * beforehand (removing comments needs to know where strings begin, and a string that holds « /* »
+ * would then hide an import), and a comment between the keyword and the quote is not skipped but
+ * reported (see COMMENT_BEFORE_SPECIFIER): each pattern reads whitespace and one quote, so the scan
+ * is linear. A mention inside a comment or a string counts as an import: the check errs toward
+ * refusing.
  */
 export function importSpecifiers(text: string): string[] {
-  // A block comment ends at its first « */ » (the body cannot hold one), and the alternatives start
-  // with different characters, so the scan is linear: consecutive comments have one reading only.
-  const between = String.raw`(?:\s|\/\*(?:[^*]|\*(?!\/))*\*\/|\/\/[^\n]*(?:\n|$))*`
   const specs: string[] = []
   for (const keyword of ["from", "import"]) {
-    for (const m of text.matchAll(new RegExp(String.raw`\b${keyword}${between}["']([^"'\n]+)["']`, "g"))) specs.push(m[1])
+    for (const m of text.matchAll(new RegExp(String.raw`\b${keyword}\s*["']([^"'\n]+)["']`, "g"))) specs.push(m[1])
   }
+  if (/\b(?:from|import)\s*(?:\/\*|\/\/)/.test(text)) specs.push(COMMENT_BEFORE_SPECIFIER)
   return specs
 }
 
@@ -201,7 +208,11 @@ export function newImportProblems(filePath: string, text: string | undefined, ba
   }
   return importSpecifiers(text)
     .filter((spec) => !known.has(spec) && !allowed(spec))
-    .map((spec) => `${filePath} adds an import of « ${spec} », which an automatic merge may not add`)
+    .map((spec) =>
+      spec === COMMENT_BEFORE_SPECIFIER
+        ? `${filePath} has ${spec}, which an automatic merge refuses`
+        : `${filePath} adds an import of « ${spec} », which an automatic merge may not add`,
+    )
 }
 
 /** What the added lines of a diff do that an automatic merge refuses; one entry per finding. */

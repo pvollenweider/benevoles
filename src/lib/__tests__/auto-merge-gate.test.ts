@@ -6,6 +6,7 @@ import path from "node:path"
 import { describe, expect, it } from "vitest"
 import {
   AUTO_MERGE_MODULES,
+  COMMENT_BEFORE_SPECIFIER,
   GITHUB_ACTIONS_APP_ID,
   MAX_CHANGED_LINES,
   MAX_FILES,
@@ -322,13 +323,18 @@ describe("the imports of the whole file", () => {
   it("reads every shape of import: one line, several lines, a comment before the specifier, side effects, re-exports", () => {
     expect(importSpecifiers('import { a } from "./a"')).toEqual(["./a"])
     expect(importSpecifiers('import {\n  a,\n  b,\n} from\n  "./multi"')).toEqual(["./multi"])
-    expect(importSpecifiers('import { a } from /* why */ "./commented"')).toEqual(["./commented"])
-    expect(importSpecifiers('import { a } from // why\n  "./line-comment"')).toEqual(["./line-comment"])
+    // A comment between the keyword and the specifier is never written in real code: it is reported.
+    expect(importSpecifiers('import { a } from /* why */ "./commented"')).toEqual([COMMENT_BEFORE_SPECIFIER])
+    expect(importSpecifiers('import { a } from // why\n  "./line-comment"')).toEqual([COMMENT_BEFORE_SPECIFIER])
+    expect(importSpecifiers('import /* why */ "./side"')).toEqual([COMMENT_BEFORE_SPECIFIER])
     expect(importSpecifiers('import "./side-effect"')).toEqual(["./side-effect"])
     expect(importSpecifiers('export * from "./all"\nexport { b } from "./named"')).toEqual(["./all", "./named"])
     expect(importSpecifiers('import type { T } from "./types"')).toEqual(["./types"])
     // Nothing is stripped: a mention in a comment counts as an import (the check errs toward refusing).
     expect(importSpecifiers('// import { a } from "./in-a-comment"\n/* import b from "./also" */\nconst s = 1')).toEqual(["./in-a-comment", "./also"])
+    // Known false positive, accepted: a comment line that ends with « from » before another comment.
+    expect(importSpecifiers("// see the file from\n// the start\nconst a = 1")).toEqual([COMMENT_BEFORE_SPECIFIER])
+    expect(importSpecifiers("// see the file from\nconst a = 1")).toEqual([])
     expect(importSpecifiers("const s = 1")).toEqual([])
   })
 
@@ -345,16 +351,23 @@ describe("the imports of the whole file", () => {
     'import { n } from /* x */ "@/lib/push"',
     'import {\n  a,\n} from\n// x\n"./push"',
   ])("refuses the new import %s, however it is written", (statement) => {
-    expect(newImportProblems(FILE, withNew(statement), base).join(" | ")).toContain("adds an import of")
+    expect(newImportProblems(FILE, withNew(statement), base).join(" | ")).toMatch(/adds an import of|has a comment between from or import/)
   })
 
-  it("reads a long input that cannot match in linear time: no backtracking on consecutive comments", () => {
+  it("reads inputs of hundreds of thousands of characters in linear time, whatever repeats", () => {
     const started = performance.now()
-    expect(importSpecifiers(`from ${"/**/".repeat(20000)}!`)).toEqual([])
-    expect(importSpecifiers(`from ${"// c\n".repeat(20000)}!`)).toEqual([])
-    expect(importSpecifiers(`from ${"/* a */ ".repeat(20000)}"./late"`)).toEqual(["./late"])
-    expect(importSpecifiers("from ".repeat(50000))).toEqual([])
+    for (const unit of ["from // ", "from /* ", "import // ", "from /**/", "from ", "import ", "from \n", "/* from */ ", "from  "]) {
+      importSpecifiers(unit.repeat(40000))
+    }
+    importSpecifiers(`from ${" ".repeat(150000)}!`)
+    importSpecifiers(`${"from ".repeat(30000)}"./late"`)
     expect(performance.now() - started).toBeLessThan(2000)
+  })
+
+  it("refuses a comment that pads or hides a specifier, however long, and still reads the plain one", () => {
+    const padded = `import { p } from // ${"x".repeat(5000)}\n  "@/lib/push"\n`
+    expect(newImportProblems(FILE, `${base}${padded}`, base).join(" | ")).toContain("has a comment between from or import and the module specifier")
+    expect(newImportProblems(FILE, `${base}import { w } from "./address-alert"\n`, base)).toEqual([])
   })
 
   it("is not fooled by a string that holds comment marks: it hides nothing from a check that strips nothing", () => {
