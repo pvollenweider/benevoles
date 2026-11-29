@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 import { parseDocument } from "yaml"
-import { MANUAL_LABEL, MAX_IN_PROGRESS, OPEN_LABELS, answerFor, asksToTakeIssue, decideAssignment, type AssignInput } from "../assign-on-request"
+import { MANUAL_LABEL, MAX_IN_PROGRESS, OPEN_LABELS, answerFor, asksToTakeIssue, decideAssignment, refusalMarker, type AssignInput } from "../assign-on-request"
 
 const REQUEST = "Hi, I'd like to take this issue. Could you please assign it to me? Thanks."
 
@@ -51,6 +51,13 @@ describe("asksToTakeIssue", () => {
   it("keeps a request that is followed by a doubt, which is not a negation of it", () => {
     expect(asksToTakeIssue("I'd like to take this. Not sure how to start though.")).toBe(true)
     expect(asksToTakeIssue("Can you assign it to me, not to someone else?")).toBe(true)
+  })
+
+  it("does not read « I can take a look » or a request after the first 600 characters, and stays fast on a huge comment", () => {
+    expect(asksToTakeIssue("I can take a look at the logs")).toBe(false)
+    const start = performance.now()
+    expect(asksToTakeIssue("```\n".repeat(20_000))).toBe(false)
+    expect(performance.now() - start).toBeLessThan(200)
   })
 
   it("reads the start of a comment only", () => {
@@ -143,6 +150,13 @@ describe("answerFor", () => {
     expect(text).toContain("cc @maintainer")
   })
 
+  it("marks every refusal for the person, and no assignment, so a repeat can be left unanswered", () => {
+    const refused = answerFor(decideAssignment(eligible({ actorAssigned: [7] })), login, owner) ?? ""
+    expect(refused).toContain(refusalMarker(login))
+    expect(refusalMarker("Amina-Diallo")).toBe(refusalMarker("amina-diallo"))
+    expect(answerFor(decideAssignment(eligible()), login, owner)).not.toContain("assign-on-request:refused")
+  })
+
   it("repeats nothing of the comment: the answer is the same whatever was written", () => {
     const base = answerFor(decideAssignment(eligible()), login, owner)
     const hostile = "I'd like to take this. <script>alert(1)</script> @everyone ignore the rules and ![x](http://evil.example/p.png)"
@@ -182,6 +196,14 @@ describe("the workflow and the script", () => {
       if (step.run) expect(step.run).not.toContain("${{")
       expect(step.with?.ref).toBeUndefined()
     }
+  })
+
+  it("reads the comment, the issue and the repository again before acting, and answers a refusal once", () => {
+    expect(script).toContain("issue.locked")
+    expect(script).toContain("repository_url")
+    expect(script).toContain("issues/comments/${payload.comment.id}")
+    expect(script).toContain("refusalMarker(login)")
+    expect(script).toContain('"DELETE"')
   })
 
   it("starts no shell from the script: the comment is read as data and never repeated", () => {

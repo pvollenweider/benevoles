@@ -48,7 +48,7 @@ export type AssignDecision =
 const normalize = (s: string) => s.replace(/[’‘]/g, "'").toLowerCase()
 
 const REQUESTS: RegExp[] = [
-  /\b(?:i'd like to|i would like to|i want to|i'll|i will|can i|could i|may i|let me|i'm going to|i can) (?:take|work on|pick up|tackle|handle|do)\b/,
+  /\b(?:i'd like to|i would like to|i want to|i'll|i will|can i|could i|may i|let me|i'm going to) (?:take|work on|pick up|tackle|handle|do)\b/,
   /\bassign (?:it |this |this issue |the issue |that )?(?:to )?me\b|\bassign me\b/,
   /\bje (?:prends|voudrais prendre|souhaite prendre|veux prendre|peux prendre|m'en occupe|voudrais m'en occuper|travaille sur|voudrais travailler|souhaite travailler)\b/,
   /\bpuis-je (?:prendre|travailler)\b|\bassigne(?:z)?(?:-| )moi\b|\bm'assigner\b/,
@@ -58,13 +58,14 @@ const NEGATION = /\b(?:not|never|don't|do not|no one|nobody|ne|pas|jamais|person
 
 /** Whether a comment asks to take the issue: first-person phrasing, English or French, no negation. */
 export function asksToTakeIssue(body: string): boolean {
+  // Cut first: nothing past the start is read, so a huge comment costs nothing.
   const text = normalize(
     body
+      .slice(0, MAX_READ)
       .replace(/```[\s\S]*?```/g, " ")
       .split("\n")
       .filter((line) => !line.trimStart().startsWith(">"))
-      .join("\n")
-      .slice(0, MAX_READ),
+      .join("\n"),
   )
   if (NEGATION.test(text)) return false
   return REQUESTS.some((re) => re.test(text))
@@ -86,6 +87,9 @@ export function decideAssignment(input: AssignInput): AssignDecision {
   return { action: "assign", reason: "every rule holds" }
 }
 
+/** Hidden mark of a refusal, so that the same person is not answered twice on one issue. */
+export const refusalMarker = (login: string) => `<!-- assign-on-request:refused:${login.toLowerCase()} -->`
+
 const GUIDE = "https://github.com/pvollenweider/benevoles/blob/main/CONTRIBUTING.md"
 
 /**
@@ -103,6 +107,7 @@ export function answerFor(decision: AssignDecision, login: string, owner: string
       `cc @${owner}`,
     ].join("\n")
   }
+  const mark = refusalMarker(login)
   if (decision.why === "one-at-a-time") {
     const open = decision.busyWith.map((n) => `#${n}`).join(", ")
     return [
@@ -111,6 +116,7 @@ export function answerFor(decision: AssignDecision, login: string, owner: string
       `Merci @${login}. La règle est un ticket et une pull request à la fois, et ${open} reste ouvert pour vous. Revenez sur ce ticket quand il sera fusionné ou fermé.`,
       "",
       `cc @${owner}`,
+      mark,
     ].join("\n")
   }
   return [
@@ -119,5 +125,6 @@ export function answerFor(decision: AssignDecision, login: string, owner: string
     `Merci @${login}. Plusieurs contributions sont en cours et elles sont relues une par une : aucun nouveau ticket n'est donné pour l'instant. Votre demande reste ici et le mainteneur y répondra.`,
     "",
     `cc @${owner}`,
+    mark,
   ].join("\n")
 }
