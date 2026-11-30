@@ -11,6 +11,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ## [Unreleased]
 
+### Corrigé
+
+- **ReDoS dans `bounce-dsn`** : `addressOfFinalRecipient` remplace la regex super-linéaire `/\s*\([^)]*\)\s*$/` (SonarQube S8786) par un `lastIndexOf` suivi d'une vérification linéaire ; la fonction est maintenant exportée et couverte par un test avec une entrée hostile de 50 000 `(` sans `)` fermant. <!-- interne -->
+
 ### Ajouté
 
 - **Prendre une issue** : une personne extérieure qui demande une issue en commentaire se la voit assigner par un workflow, si l'issue est ouverte aux contributeurs (`good first issue` ou `help wanted`), libre, hors fusion automatique, et si la personne n'a rien d'autre d'ouvert ; au-delà de 5 issues en cours, la demande attend le mainteneur, qui est mentionné dans chaque réponse (`CONTRIBUTING.md`, « Prendre une issue »). <!-- interne -->

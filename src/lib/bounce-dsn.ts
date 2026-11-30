@@ -91,14 +91,16 @@ function enhancedStatusOf(value: string | undefined): string | null {
   return match ? match[1] : null
 }
 
-/** `rfc822; user@example.org` (or `rfc822;user@example.org`, or a `<…>` form) → the address. */
-function addressOfFinalRecipient(value: string): string | null {
+/** `rfc822; user@example.org` (or `rfc822;user@example.org`, or a `<…>` form) → the address. Exported for tests. */
+export function addressOfFinalRecipient(value: string): string | null {
   const afterType = value.includes(";") ? value.slice(value.indexOf(";") + 1) : value
   const angle = /<([^>]+)>/.exec(afterType)
-  const address = (angle?.[1] ?? afterType)
-    .trim()
-    .replace(/^mailto:/i, "")
-    .replace(/\s*\([^)]*\)\s*$/, "")
+  const trimmed = (angle?.[1] ?? afterType).trim().replace(/^mailto:/i, "")
+  // Strip a trailing comment such as `user@example.org (Jane)` without regex backtracking on hostile inputs.
+  const paren = trimmed.lastIndexOf("(")
+  const hasTrailingComment =
+    paren !== -1 && trimmed.endsWith(")") && trimmed.indexOf(")", paren) === trimmed.length - 1
+  const address = hasTrailingComment ? trimmed.slice(0, paren).trimEnd() : trimmed
   return address.includes("@") ? address : null
 }
 
