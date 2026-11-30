@@ -12,6 +12,7 @@ import { FRONT_DESK_HOME } from "@/lib/front-desk-pages"
 import { getOrgClient } from "@/lib/prisma-org"
 import { loadDayOf } from "@/lib/day-of-load"
 import FrontDeskDayOfBoard from "@/components/admin/FrontDeskDayOfBoard"
+import HelpLink from "@/components/admin/HelpLink"
 import SignOutButton from "@/components/admin/SignOutButton"
 
 export const dynamic = "force-dynamic"
@@ -62,6 +63,7 @@ export default async function FrontDeskDayOfPage({ params }: { params: Promise<{
             <p className="text-sm text-gray-700">{grant.event.organizationName}</p>
             <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 break-words focus:outline-none">{grant.event.title}</h1>
             <p className="text-sm text-gray-700">{dates}</p>
+            <HelpLink route="/admin/front-desk/events/[id]" />
           </div>
           <nav aria-label="Accès accueil" className="flex flex-wrap items-center gap-3">
             <Link href={FRONT_DESK_HOME} className="inline-flex items-center min-h-11 px-4 rounded-xl border border-gray-300 bg-white text-sm font-medium text-gray-800 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
