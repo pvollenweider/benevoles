@@ -4,7 +4,7 @@
 import { unionMinutes, type ExclusionCode, type Model } from "./proposal-eligibility"
 import { personStats } from "./proposal-objectives"
 import { certificates, outcomeOf, type Certificate, type ProposalOutcome } from "./proposal-proofs"
-import type { ProposalAssignment, SolveOutcome } from "./proposal-solver"
+import type { SolveOutcome } from "./proposal-solver"
 import { fmtDuration } from "./signup-recap"
 import type { WorkloadRule } from "./workload-policy"
 
@@ -270,9 +270,4 @@ export function personSentence(p: PersonReport): string {
   if (p.targetMinutes === 0) return `${dur(p.plannedMinutes)} prévues, sans objectif d'heures.`
   const gap = p.gapMinutes === 0 ? "objectif atteint" : p.gapMinutes < 0 ? `${dur(-p.gapMinutes)} sous l'objectif` : `${dur(p.gapMinutes)} au-dessus de l'objectif`
   return `${dur(p.plannedMinutes)} prévues pour un objectif de ${dur(p.targetMinutes)} : ${gap}.`
-}
-
-/** The generated assignments a report explains, for a caller that only kept the report. */
-export function assignmentsOf(r: Pick<ProposalReport, "assignments">): ProposalAssignment[] {
-  return r.assignments.map(({ shiftId, volunteerId }) => ({ shiftId, volunteerId }))
 }

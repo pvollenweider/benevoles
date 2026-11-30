@@ -32,6 +32,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Modèles d'activité régulière** : épicerie participative, distribution alimentaire, permanence d'accueil et repair café créent maintenant un an de permanences au lieu de 13 semaines. Une activité qui tourne toute l'année n'a plus à être prolongée, et la page publique propose d'emblée un bouton par mois.
 - **Qualité du code** : les appels à `parseInt` de `src/lib` utilisent `Number.parseInt`, sans changement de comportement. <!-- interne -->
 - **Qualité du code** : les appels à `isNaN` et les valeurs `NaN` de `src/lib` utilisent `Number.isNaN` et `Number.NaN`, sans changement de comportement. <!-- interne -->
+- **Qualité du code** : nettoyage des exports inutilisés de `src/lib` (exports morts supprimés et aides ou constantes réutilisées à la place de valeurs écrites à la main), sans changement de comportement. <!-- interne -->
 
 ### Corrigé
 

@@ -7,7 +7,7 @@ import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { SECTOR_LEADER_ADMIN_SELECT } from "@/lib/admin-row-selects"
 import { deletedPosteNames, livePosteNames } from "@/lib/leader-postes"
 import { canAdoptBeta } from "@/lib/beta-access"
-import { posteSectorsOf, scopeRoleNames } from "@/lib/leader-scope"
+import { LEGACY_LEADERS_TITLE, posteSectorsOf, scopeRoleNames } from "@/lib/leader-scope"
 import { activeSectors, sectorsAdopted } from "@/lib/sectors"
 
 export const dynamic = "force-dynamic"
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const ctx = await getOrgContext()
   const { id } = await params
   const event = ctx ? await ctx.db.event.findFirst({ where: { id }, select: { sectorsEnabled: true, sectorsAdoptedAt: true } }) : null
-  return { title: event && sectorsAdopted(event) ? "Responsables de poste et de secteur" : "Responsables de secteur" }
+  return { title: event && sectorsAdopted(event) ? "Responsables de poste et de secteur" : LEGACY_LEADERS_TITLE }
 }
 
 export default async function SectorLeadersPage({ params }: { params: Promise<{ id: string }> }) {
@@ -81,7 +81,7 @@ export default async function SectorLeadersPage({ params }: { params: Promise<{ 
   return (
     <div className="space-y-6">
       <div>
-        <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{adopted ? "Responsables de poste et de secteur" : "Responsables de secteur"}</h1>
+        <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{adopted ? "Responsables de poste et de secteur" : LEGACY_LEADERS_TITLE}</h1>
         <HelpLink route="/admin/events/[id]/sector-leaders" />
         <p className="text-sm text-gray-500">
           {adopted

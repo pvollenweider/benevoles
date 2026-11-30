@@ -100,7 +100,6 @@ function numberProblem(q: Question, n: number): string | null {
 
 /** The types a follow-up can depend on: their answers are a fixed list of choices. */
 export const PARENT_TYPES = ["yesno", "single", "multiple"] as const
-export const FOLLOW_UP_TERM = "question de suivi"
 
 /** Whether a question is a follow-up of another one. */
 export function isFollowUp(q: { parentId?: string | null }): boolean {

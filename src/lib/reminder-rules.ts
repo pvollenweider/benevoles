@@ -471,11 +471,6 @@ export function rescheduleQueuedOccurrences<T extends ReminderRuleRegistration>(
   return changes
 }
 
-/** The shift's local day as stored (`shiftLocalDay`), re-exported for callers of this module. */
-export function reminderLocalDay(shift: { date: Date }): string {
-  return shift.date.toISOString().slice(0, 10)
-}
-
 /** Start instant of a shift in the organisation's zone, for the anchor. */
 export function reminderShiftStart(shift: { date: Date; startTime: string }, timeZone: string): Date {
   return shiftStartInstant(shift, timeZone)
