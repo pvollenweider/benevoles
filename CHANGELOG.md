@@ -24,6 +24,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Fusion automatique des contributions** : une PR extérieure dont l'issue porte le label `auto-merge`, relue (`review-ok`) et dans des limites strictes (modules de logique pure nommés un par un, tests et CHANGELOG, lignes ajoutées sans réseau ni environnement, 200 lignes au plus, contrôles verts de GitHub Actions) est fusionnée sans attendre le mainteneur ; toute autre attend sa relecture (`CONTRIBUTING.md`, « Fusion automatique des contributions »). <!-- interne -->
 - **Vocabulaire** : `docs/vocabulaire.md` fixe les deux écritures des heures et des durées, « 9 h 30 » dans une phrase et « 9h30 » dans une grille, une liste ou une étiquette. <!-- interne -->
 - **Tests unitaires** : couverture des aides d'affichage de la double authentification (`recoveryCodesFile`, `codeDigits`, `frenchLongDate`). <!-- interne -->
+- **Tests unitaires** : couverture de `org-link-paths`, `day-contact`, `shift-capacity-schema` et `min-volunteers-schema`. <!-- interne -->
 
 ### Modifié
 
