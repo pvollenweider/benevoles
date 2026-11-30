@@ -15,7 +15,7 @@ import { toMin } from "@/lib/gantt-utils"
 import { isValidClock } from "@/lib/shift-time"
 import { normalizeTime } from "@/lib/shifts-admin"
 import { fmtHour } from "@/lib/registrations-list"
-import { defaultNeedWindow, notificationBlockedText, NEED_CAPACITY_DEFAULT } from "@/lib/day-of-need"
+import { defaultNeedWindow, needSendBlockedText, NEED_CAPACITY_DEFAULT } from "@/lib/day-of-need"
 import { shiftName, type DayOfShift } from "@/lib/day-of"
 import { registrationState, type RegistrationWindow } from "@/lib/registration-window"
 import type { OpenShift } from "@/lib/open-shifts"
@@ -98,7 +98,7 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
   const capacityRef = useRef<HTMLInputElement>(null)
   const stepHeadingRef = useRef<HTMLHeadingElement>(null)
 
-  const blocked = notificationBlockedText(registrationState(event, new Date()), timeZone)
+  const blocked = needSendBlockedText(event, new Date(), timeZone)
   const problems = {
     roleName: !roleName.trim(),
     startTime: !isValidClock(startTime),

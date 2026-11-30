@@ -12,7 +12,7 @@ export const RECOVERY_CODES_FILE_NAME = "benevol-codes-de-secours.txt"
 
 /** The downloaded file: what it is, for which account and site, when, then one code per line. */
 export function recoveryCodesFile(codes: string[], about: { site: string; email: string; createdAt: Date }): string {
-  const date = about.createdAt.toLocaleDateString("fr-CH", { day: "numeric", month: "long", year: "numeric" })
+  const date = frenchLongDate(about.createdAt)
   return [
     `Codes de secours de la double authentification, ${about.site}`,
     `Compte : ${about.email}`,

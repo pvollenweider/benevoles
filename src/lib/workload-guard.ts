@@ -42,11 +42,6 @@ export async function lockWorkloadExclusive(tx: Tx, eventId: string): Promise<vo
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${lockKey(eventId)}))`
 }
 
-/** Shared locks of several events, in a fixed order (a change touching more than one event). */
-export async function lockWorkloadSharedMany(tx: Tx, eventIds: string[]): Promise<void> {
-  for (const id of [...new Set(eventIds)].sort()) await lockWorkloadShared(tx, id)
-}
-
 /** What the event's protection says: off, on with a policy, or on with one that does not parse. */
 export type WorkloadGate = { kind: "off" } | { kind: "on"; policy: ActivePolicy } | { kind: "incomplete" }
 

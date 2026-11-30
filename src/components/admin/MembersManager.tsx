@@ -20,7 +20,7 @@ import ImportModal from "./members/ImportModal"
 import SortTh from "./members/SortTh"
 import { availabilityLabel, hasAvailability } from "@/lib/availability"
 import { outcomeClass } from "@/lib/status-message"
-import { ERASED_ROW, formatRecordDay, mergedRowSentence, recordDisplayName, recordSubject } from "@/lib/member-record-state"
+import { ERASED_ROW, formatRecordDay, isArchivedRecord, mergedRowSentence, recordDisplayName, recordSubject } from "@/lib/member-record-state"
 import MergedSentenceView from "./members/MergedSentenceView"
 import { useHidesColumns } from "./members/useHidesColumns"
 import { TABLE_SCROLL_HINT } from "@/lib/table-overflow"
@@ -840,7 +840,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
             <tbody>
               {filtered.map((m) => {
                 const record = m.record ?? { kind: "ordinary" as const }
-                const archived = record.kind !== "ordinary"
+                const archived = isArchivedRecord(record)
                 const subject = recordSubject(record, m.firstName, m.lastName, formatRecordDay)
                 return (
                 <tr key={m.id} className={`border-t border-gray-100 ${!m.active ? "bg-gray-50" : ""}`}>

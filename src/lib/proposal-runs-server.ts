@@ -210,11 +210,6 @@ export async function launchProposal(db: Db, input: { eventId: string; actorId: 
 
 let running = 0
 
-/** Runs in progress in this process (tests). */
-export function runningInProcess(): number {
-  return running
-}
-
 export type Claimed = { id: string; eventId: string; leaseToken: string }
 
 /** Claims the oldest queued run of any organisation, if any: running, a new attempt and lease. Exported for tests. */

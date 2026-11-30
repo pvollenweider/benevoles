@@ -524,7 +524,7 @@ export function policyValues(p: WorkloadPolicy): WorkloadPolicyValues {
  */
 export function buildPolicy(values: WorkloadPolicyValues, timeZone: string): WorkloadPolicy {
   const { offDay, meal, travel, minors, ...rest } = values
-  if (offDay && meal && travel && minors) return { version: 5, timeZone, ...rest, offDay, meal, travel, minors }
+  if (offDay && meal && travel && minors) return { version: WORKLOAD_POLICY_VERSION, timeZone, ...rest, offDay, meal, travel, minors }
   if (offDay && meal && travel) return { version: 4, timeZone, ...rest, offDay, meal, travel }
   if (offDay && meal) return { version: 3, timeZone, ...rest, offDay, meal }
   return offDay ? { version: 2, timeZone, ...rest, offDay } : { version: 1, timeZone, ...rest }

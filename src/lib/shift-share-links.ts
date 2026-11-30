@@ -17,22 +17,16 @@
  * stays readable, and no new code format is invented.
  */
 
-import { GROUP_CODE_LENGTH, generateGroupCode, parseGroupCode } from "./group-links"
+import { parseGroupCode } from "./group-links"
 import { registrationState, type RegistrationWindow } from "./registration-window"
 import { shiftStartsAt } from "./cancel-deadline"
 
 /** URL parameter of a shift share link: `/<event>?partage=<code>`. */
 export const SHIFT_SHARE_PARAM = "partage"
-export const SHIFT_SHARE_CODE_LENGTH = GROUP_CODE_LENGTH
 
 /** The code of the URL parameter, or null when it can't be one (nothing is looked up then). */
 export function parseShiftShareCode(raw: string | string[] | null | undefined): string | null {
   return parseGroupCode(raw)
-}
-
-/** A random code, never derived from the shift or a counter. `randomInt(n)` returns [0, n). */
-export function generateShiftShareCode(randomInt: (max: number) => number): string {
-  return generateGroupCode(randomInt)
 }
 
 /** A public event URL with the shift's code, whatever query it already has (`?org=` locally). */
