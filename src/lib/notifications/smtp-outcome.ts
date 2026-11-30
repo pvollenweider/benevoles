@@ -192,14 +192,6 @@ export function classifySmtpOutcome(
   return expectedRecipients.map((r) => byRecipient.get(r) ?? classifyRecipient(r, result.error))
 }
 
-/** `[reason]` (never "délivré") in the vocabulary used by the stored row, the logs and Sentry. */
-export const OUTCOME_LABELS: Record<SmtpOutcome, string> = {
-  accepted_by_relay: "accepted_by_relay",
-  rejected_permanent: "rejected_permanent",
-  failed_temporary: "failed_temporary",
-  unknown: "unknown",
-}
-
 /** Lowercased, trimmed: the same normalization the stored hash and the lookup both use. */
 export function normalizeAddress(email: string): string {
   return email.trim().toLowerCase()
