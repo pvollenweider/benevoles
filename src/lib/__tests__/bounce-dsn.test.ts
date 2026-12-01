@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest"
 import { readFileSync } from "fs"
 import { join } from "path"
 import {
+  addressOfFinalRecipient,
   directRefFromMessageId,
   isPermanentFailure,
   outboxIdFromMessageId,
@@ -23,6 +24,26 @@ const recipient = (over: Partial<DsnRecipient> = {}): DsnRecipient => ({
   status: "5.1.1",
   diagnosticCode: "smtp; 550 5.1.1 User unknown",
   ...over,
+})
+
+describe("addressOfFinalRecipient", () => {
+  it("strips a trailing comment and keeps unclosed or nested ones intact", () => {
+    expect(addressOfFinalRecipient("rfc822; user@example.org (Jane)")).toBe("user@example.org")
+    expect(addressOfFinalRecipient("rfc822; user@example.org (Jane)  ")).toBe("user@example.org")
+    expect(addressOfFinalRecipient("rfc822; user@example.org")).toBe("user@example.org")
+    expect(addressOfFinalRecipient("<user@example.org>")).toBe("user@example.org")
+    expect(addressOfFinalRecipient("rfc822; user@example.org (Jane (Jr))")).toBe("user@example.org (Jane (Jr))")
+  })
+
+  it("completes in well under 100 ms on a hostile value with many unclosed parentheses", () => {
+    // 50 000 unclosed `(` — no well-formed comment, so nothing is stripped.
+    const hostile = "a@b.c " + "(".repeat(50_000)
+    const start = performance.now()
+    const result = addressOfFinalRecipient(hostile)
+    const elapsed = performance.now() - start
+    expect(result).toBe(hostile)
+    expect(elapsed).toBeLessThan(100)
+  })
 })
 
 describe("parseBounceDsn", () => {
