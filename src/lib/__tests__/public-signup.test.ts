@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import {
   CONSENT_PRIVACY_HREF,
+  birthDateToSend,
+  sessionTokenAfterWithdrawal,
   EMPTY_SIGNUP_FORM,
   conflictingShiftIds,
   hasAvailableShift,
@@ -211,5 +213,38 @@ describe("birth date for the minors' protection", () => {
     expect(validateSignup({ form, charterAccepted: true, requirePhone: false, ageGatedShifts: [], minorsProtected: true } as never)).toContain("protège les moins de 18 ans")
     expect(birthDateHint([], true)).toBe("Requise : cet événement protège les moins de 18 ans (pauses et charge).")
     expect(birthDateHint([{ label: "Bar", minAge: 16 }], true)).toBe("Requise : Bar (16 ans min.) ; cet événement protège aussi les moins de 18 ans (pauses et charge).")
+  })
+})
+
+// The session of the public event page is one registration's token, kept on the device.
+describe("sessionTokenAfterWithdrawal", () => {
+  const left = [{ token: "tok-accueil" }, { token: "tok-vestiaire" }]
+
+  it("keeps the session's token when another registration is withdrawn", () => {
+    expect(sessionTokenAfterWithdrawal("tok-bar", "tok-accueil", [{ token: "tok-bar" }])).toBe("tok-bar")
+  })
+
+  it("moves to a registration still held when the session's own registration is withdrawn", () => {
+    expect(sessionTokenAfterWithdrawal("tok-bar", "tok-bar", left)).toBe("tok-accueil")
+  })
+
+  it("ends the session when nothing is held any more", () => {
+    expect(sessionTokenAfterWithdrawal("tok-bar", "tok-bar", [])).toBeNull()
+  })
+
+  it("has no session to move when there was none", () => {
+    expect(sessionTokenAfterWithdrawal(null, "tok-bar", left)).toBeNull()
+  })
+})
+
+// The birth date is asked only for a shift with a minimum age, or when the event protects minors.
+describe("birthDateToSend", () => {
+  it("sends the date while the form asks for it", () => {
+    expect(birthDateToSend(true, "2010-05-04")).toBe("2010-05-04")
+  })
+
+  it("sends nothing once the form no longer asks for it, whatever was typed before", () => {
+    expect(birthDateToSend(false, "2010-05-04")).toBe("")
+    expect(birthDateToSend(false, "")).toBe("")
   })
 })

@@ -36,6 +36,8 @@ import {
   toMyRegistrations,
   validateSignup,
   birthDateHint,
+  birthDateToSend,
+  sessionTokenAfterWithdrawal,
   type MyRegistration,
   type SignupForm,
 } from "@/lib/public-signup"
@@ -83,7 +85,7 @@ import { NEW_TAB_HINT, takeReturnToSchedule } from "@/lib/embed"
 import { successPath } from "@/lib/registration-success"
 import EmbedFrame from "@/components/public/EmbedFrame"
 import { attributionCode, groupFilterLine, groupFilterNotice, groupToggleAnnouncement, shiftsForGroup, type GroupFilter } from "@/lib/group-links"
-import { SHIFT_SHARE_AFTER_CLOSE_HINT, SHIFT_SHARE_HEADING, SHIFT_SHARE_UNAVAILABLE_NOTICE, parseShiftShareCode, type ShiftShareView } from "@/lib/shift-share-links"
+import { SHIFT_SHARE_AFTER_CLOSE_HINT, SHIFT_SHARE_HEADING, SHIFT_SHARE_UNAVAILABLE_NOTICE, type ShiftShareView } from "@/lib/shift-share-links"
 import RequiredMark from "@/components/RequiredMark"
 import { startingAnswers, type MyAnswerRow } from "@/lib/my-answers"
 import { SESSION_EMAIL_HINT, sessionFormNote, type SignupUpdates } from "@/lib/signup-updates"
@@ -527,7 +529,12 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     const sessionUrl = tokenPath("/api/public/registrations", token)
     if (!token || !sessionUrl) return
     fetch(sessionUrl)
-      .then((r) => r.ok ? r.json() : null)
+      .then((r) => {
+        // Unknown or cancelled for good (404, never a busy or failing server): forget it, so the
+        // device stops presenting a dead token at every visit.
+        if (r.status === 404) removeStored(storageKey)
+        return r.ok ? r.json() : null
+      })
       .then((data) => {
         if (!data?.registrations) return
         const regs = toMyRegistrations(data.registrations)
@@ -766,6 +773,8 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
           eventId: event!.id,
           shiftIds: Array.from(selectedShifts).filter((id) => !myShiftIds.has(id)),
           ...form,
+          // Never a date typed for a shift that was then unselected: the field is no longer shown.
+          birthDate: birthDateToSend(asksBirthDate, form.birthDate),
           // Proof of acceptance (#569): validateSignup already refused to get here without it.
           charterAccepted,
           // Only while the box is shown: never for a minor, nor once hidden by a birth date.
@@ -949,6 +958,15 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
       // good (#946): the confirm button goes, focus on « J'ai compris ».
       setFocusRequest({ candidates: [() => (failure?.status === 409 ? withdrawKeepRef.current : withdrawConfirmRef.current)] })
       return
+    }
+
+    // The device's session is one registration's token: if it was this one, it is dead now. Move
+    // to a registration still held, or forget the session when none is left.
+    const nextToken = sessionTokenAfterWithdrawal(sessionToken, pending.token, myRegistrations.filter((r) => r.token !== pending.token))
+    if (nextToken !== sessionToken) {
+      setSessionToken(nextToken)
+      if (nextToken) writeStored(storageKey, nextToken)
+      else removeStored(storageKey)
     }
 
     const from = withdrawFrom.current
@@ -1488,7 +1506,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                   heldShifts={heldShifts}
                   timeZone={event.timeZone}
                   workload={event.workload}
-                  birthDate={form.birthDate}
+                  birthDate={birthDateToSend(asksBirthDate, form.birthDate)}
                   variant="sidebar"
                   eventOverlapsAllowed={event.overlapsAllowed}
                 />
@@ -1517,7 +1535,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                   heldShifts={heldShifts}
                   timeZone={event.timeZone}
                   workload={event.workload}
-                  birthDate={form.birthDate}
+                  birthDate={birthDateToSend(asksBirthDate, form.birthDate)}
                   variant="card"
                   eventOverlapsAllowed={event.overlapsAllowed}
                 />

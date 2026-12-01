@@ -48,6 +48,24 @@ describe("MyAvailabilityPage", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Trop de tentatives" })).toBeInTheDocument()
   })
 
+  it("says the page is unavailable, not that the link is dead, on a server error, and retries", async () => {
+    const failed = () => res({ error: "Une erreur est survenue." }, 503)
+    const fetchMock = vi.fn().mockImplementationOnce(failed).mockImplementationOnce(failed).mockImplementation(() => res(view()))
+    vi.stubGlobal("fetch", fetchMock)
+    render(<MyAvailabilityPage />)
+    expect(await screen.findByRole("heading", { level: 1, name: "Page indisponible pour le moment" })).toBeInTheDocument()
+    expect(screen.getByText(/Le problème ne vient pas de ton lien, garde-le/)).toBeInTheDocument()
+    expect(screen.queryByText(/Lien introuvable/)).toBeNull()
+    expect(screen.queryByText(/connexion à internet/)).toBeNull()
+    // Still failing: said in the status, focus stays on the button.
+    fireEvent.click(screen.getByRole("button", { name: "Réessayer" }))
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Toujours impossible de charger la page."))
+    expect(screen.getByRole("heading", { level: 1, name: "Page indisponible pour le moment" })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "Réessayer" }))
+    const title = await screen.findByRole("heading", { level: 1, name: "Mes disponibilités pour Festival" })
+    await waitFor(() => expect(title).toHaveFocus())
+  })
+
   it("says the connection failed and retries, focusing the page once loaded", async () => {
     const fetchMock = vi.fn().mockRejectedValueOnce(new TypeError("offline")).mockRejectedValueOnce(new TypeError("offline")).mockImplementation(() => res(view()))
     vi.stubGlobal("fetch", fetchMock)

@@ -16,6 +16,7 @@ import { titlesMatch } from "@/lib/confirm-title"
 import { adminActor, diffFields, logEvent } from "@/lib/event-log"
 import { z } from "zod"
 import { validationError } from "@/lib/api-error"
+import { frontDeskExpiryRealignment } from "@/lib/front-desk-access"
 import { cappedText } from "@/lib/text-limits-schema"
 import { showScheduleSchema } from "@/lib/show-schedule-schema"
 import { EVENT_LOCATION_MAX, EVENT_TITLE_MAX, MARKDOWN_TEXT_MAX } from "@/lib/text-limits"
@@ -142,7 +143,13 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       ? await db.$transaction(async (tx) => {
         const refused = await eventDatesWorkloadCheck(tx, id, { startDate: nextStart, endDate: nextEnd })
         if (refused.length > 0) throw new EventDatesRefusal(refused)
-        return tx.event.update({ where: { id }, data: updateData })
+        const updated = await tx.event.update({ where: { id }, data: updateData })
+        // The front-desk accesses still live follow the event's last day (their stored end was
+        // set at the invitation): see frontDeskExpiryRealignment.
+        if (data.endDate && data.endDate !== owned.endDate.toISOString().slice(0, 10)) {
+          await tx.adminEventAccess.updateMany(frontDeskExpiryRealignment(id, { endDate: new Date(data.endDate), timeZone: zone }, new Date()))
+        }
+        return updated
       })
       : await db.event.update({ where: { id }, data: updateData })
 

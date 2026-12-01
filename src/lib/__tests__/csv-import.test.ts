@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest"
 import { parseCsv } from "../csv-import"
+import { membersCsv } from "../data-export"
 import { MEMBER_NAME_MAX, MEMBER_PHONE_MAX, MEMBER_TAG_MAX, MEMBER_TAGS_MAX } from "../text-limits"
 
 describe("parseCsv — header detection", () => {
@@ -182,5 +183,42 @@ describe("parseCsv — per-cell limits", () => {
     const result = parseCsv(`${head}Alice,Martin,a@x.com,,\n${long(MEMBER_NAME_MAX + 1)},Dupont,b@x.com,,`)
     expect(result.rows.map((r) => r.firstName)).toEqual(["Alice"])
     expect(result.errors).toHaveLength(1)
+  })
+})
+
+// #1579: Excel in French and the application's own exports separate columns with « ; ».
+describe("parseCsv — separator", () => {
+  it("reads a semicolon file", () => {
+    const result = parseCsv("Prénom;Nom;Email\nAline;Favre;aline@example.org\n")
+    expect(result.errors).toEqual([])
+    expect(result.rows).toEqual([{ line: 2, firstName: "Aline", lastName: "Favre", email: "aline@example.org", phone: undefined, tags: undefined }])
+    expect(result.detectedColumns).toMatchObject({ firstName: "Prénom", lastName: "Nom", email: "Email" })
+  })
+
+  it("reads a semicolon file that starts with a BOM, from a string or a buffer", () => {
+    const file = "\uFEFFPrénom;Nom\r\nAline;Favre\r\n"
+    expect(parseCsv(file).rows).toMatchObject([{ firstName: "Aline", lastName: "Favre" }])
+    expect(parseCsv(Buffer.from(file)).rows).toMatchObject([{ firstName: "Aline", lastName: "Favre" }])
+  })
+
+  it("keeps reading a comma file whose quoted tags cell holds every tag separator", () => {
+    const result = parseCsv('prenom,nom,tags\nAline,Favre,"a;b|c,d"')
+    expect(result.rows[0].tags).toEqual(["a", "b", "c", "d"])
+  })
+
+  it("chooses the separator from the header line, not from the data", () => {
+    expect(parseCsv("prenom,nom,tags\nAline,Favre,a;b;c").rows[0].tags).toEqual(["a", "b", "c"])
+    expect(parseCsv('prenom;nom;tags\nAline;Favre;"a,b"').rows[0].tags).toEqual(["a", "b"])
+    expect(parseCsv('"Nom, prénom d\'usage";prenom;nom\nx;Aline;Favre').rows).toMatchObject([{ firstName: "Aline", lastName: "Favre" }])
+  })
+
+  it("reads the members export back, phone included", () => {
+    const exported = membersCsv([{
+      firstName: "Aline", lastName: "Favre", email: "aline@example.org", phone: "+41 79 000 10 01", tags: ["bar", "montage"], active: true,
+      birthDate: null, availabilityPeriods: [], availabilityNote: null, notes: null, registrationCount: 0, createdAt: new Date("2026-01-05T10:00:00Z"),
+    } as unknown as Parameters<typeof membersCsv>[0][number]], "Europe/Zurich")
+    const result = parseCsv(Buffer.from(exported))
+    expect(result.errors).toEqual([])
+    expect(result.rows).toEqual([{ line: 2, firstName: "Aline", lastName: "Favre", email: "aline@example.org", phone: "+41 79 000 10 01", tags: ["bar", "montage"] }])
   })
 })

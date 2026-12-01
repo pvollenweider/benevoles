@@ -11,8 +11,27 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ## [Unreleased]
 
+### Corrigé
+
+- **Accès accueil et événement prolongé** : quand la date de fin d'un événement change, les accès accueil encore en cours suivent la nouvelle date. Auparavant, un accès gardait la fin fixée à l'invitation : il se coupait à 6 h le premier jour ajouté, alors que la page des accès annonçait la nouvelle date. Un accès déjà terminé ou révoqué ne revient pas.
+- **Page d'inscription, après une annulation** : annuler le créneau par lequel l'appareil reconnaissait le bénévole ne lui fait plus perdre sa session. L'appareil garde le lien d'un créneau encore tenu, ou oublie la session s'il n'en reste aucun. Auparavant, à la visite suivante, la page ne le reconnaissait plus et une nouvelle inscription ignorait ses changements de coordonnées sans le dire.
+- **Date de naissance à l'inscription** : une date tapée pour un créneau à âge minimum n'est plus envoyée ni enregistrée si ce créneau est retiré de la sélection avant la confirmation. Le récapitulatif annonçait déjà qu'elle n'était pas enregistrée.
+- **Heure d'un créneau** : une heure tapée sous une forme que le champ ne comprend pas (« 9h30 », « 9.30 », « 9:3x ») n'est plus changée en une autre heure à la sortie du champ (09:00 ou 09:03, enregistrée sans message). Elle reste telle quelle et l'enregistrement la refuse avec son message habituel (#1554).
+- **Import de membres en CSV** : un fichier dont les colonnes sont séparées par des points-virgules est lu, y compris l'export des membres de l'application et un CSV enregistré par Excel en français. Auparavant, chaque ligne était signalée « Prénom et nom manquants ». Le séparateur est choisi sur la ligne d'en-tête ; l'apostrophe que l'export place devant un numéro « +41… » est retirée à la relecture (#1579).
+- **Modifier un membre** : vider le téléphone ou les notes les efface vraiment. La fenêtre se fermait comme si c'était enregistré, et l'ancienne valeur restait (#1561).
+- **Mes inscriptions** : la page s'affiche aussi dans un navigateur qui refuse le stockage local (navigation privée stricte, données de site bloquées). Elle montrait « Une erreur est survenue. » alors que les inscriptions étaient chargées (#1556).
+- **Mes disponibilités** : une erreur passagère du serveur n'affiche plus « Lien introuvable ». La page dit qu'elle est indisponible pour le moment, que le problème ne vient pas du lien, et propose de réessayer (#1559).
+- **Gestion des postes** : lors du renommage d'un poste ou de l'application d'un réglage à tout le poste, une saisie refusée (nom trop long, libellé trop long, places ou minimum hors bornes) affiche le message précis de la règle plutôt que « Données invalides. ».
+- **Import de membres, « Mettre à jour »** : une fiche déjà présente ne perd plus son téléphone ni ses étiquettes quand le fichier n'a pas ces colonnes ou que les cellules sont vides. Ces deux champs sont remplacés seulement quand le fichier donne une valeur ; le prénom et le nom viennent toujours du fichier, et la fiche redevient active, comme avant.
+- **Documentation** : `docs/fonctionnalites.md` nomme les fonctions actuelles (`roleSettingsOf`, `outboxRecipientVerdict`), l'en-tête de `scripts/check-node-version.mjs` liste les sept scripts npm qui le lancent, et la structure du projet de `CONTRIBUTING.md` mentionne la tâche `bounces` et `content/ressources/` (#1551). <!-- interne -->
+- **Adresse d'une organisation créée par le super admin** : le nom coupé à 60 caractères ne peut plus donner une adresse qui finit par un tiret, que la page des paramètres de l'organisation refuserait ensuite. <!-- interne -->
+- **Dépendances** : `glob` passe en 14.0.7 (avis GHSA-qxr8-q827-836c, gravité moyenne, alerte Dependabot n° 199 : les motifs `ignore` n'avaient pas la limite d'expansion des accolades), avec `minimatch`, `brace-expansion` et `@isaacs/nonrecursive-glob-match` qui suivent. Seul l'outillage de build de Sentry l'utilise. <!-- interne -->
+- **Dépendances** : `cross-spawn` passe en 7.1.2 (avis critique GHSA-ghv9-86vm-4v8m, publié le 1er décembre, qui faisait échouer le contrôle des dépendances de production en CI) et l'exception `picomatch`, devenue inutile, est retirée. <!-- interne -->
+- **ReDoS dans `bounce-dsn`** : `addressOfFinalRecipient` remplace la regex super-linéaire `/\s*\([^)]*\)\s*$/` (SonarQube S8786) par un `lastIndexOf` suivi d'une vérification linéaire ; la fonction est maintenant exportée et couverte par un test avec une entrée hostile de 50 000 `(` sans `)` fermant. <!-- interne -->
+
 ### Ajouté
 
+- **Accès accueil** : une page d'aide écrite pour la personne qui tient l'accueil, « Pointer les présences à l'accueil » (ouvrir sa page, marquer une arrivée, une absence ou un départ avant la fin, ce qu'elle voit, quand son accès se termine). Un lien « Aide » y mène depuis sa page « Accès accueil » et depuis la page Jour J de l'événement.
 - **Prendre une issue** : une personne extérieure qui demande une issue en commentaire se la voit assigner par un workflow, si l'issue est ouverte aux contributeurs (`good first issue` ou `help wanted`), libre, hors fusion automatique, et si la personne n'a rien d'autre d'ouvert ; au-delà de 5 issues en cours, la demande attend le mainteneur, qui est mentionné dans chaque réponse (`CONTRIBUTING.md`, « Prendre une issue »). <!-- interne -->
 - **Planning de la semaine** : une nouvelle feuille imprimable montre une semaine entière sur une page, les jours en colonnes et les horaires en lignes, avec dans chaque case le prénom et l'initiale des inscrits et leur nombre sur les places (« 2/3 »). Le même tableau se télécharge en CSV. Pensé pour les permanences (#1507).
 - **Se former en une heure** : une nouvelle page, [Se former](/se-former), enchaîne treize vidéos dans l'ordre d'une première activité, de la mise en place de l'espace au bilan, en moins d'une heure.
@@ -24,6 +43,9 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Fusion automatique des contributions** : une PR extérieure dont l'issue porte le label `auto-merge`, relue (`review-ok`) et dans des limites strictes (modules de logique pure nommés un par un, tests et CHANGELOG, lignes ajoutées sans réseau ni environnement, 200 lignes au plus, contrôles verts de GitHub Actions) est fusionnée sans attendre le mainteneur ; toute autre attend sa relecture (`CONTRIBUTING.md`, « Fusion automatique des contributions »). <!-- interne -->
 - **Vocabulaire** : `docs/vocabulaire.md` fixe les deux écritures des heures et des durées, « 9 h 30 » dans une phrase et « 9h30 » dans une grille, une liste ou une étiquette. <!-- interne -->
 - **Tests unitaires** : couverture des aides d'affichage de la double authentification (`recoveryCodesFile`, `codeDigits`, `frenchLongDate`). <!-- interne -->
+- **Tests unitaires** : couverture de `org-link-paths`, `day-contact`, `shift-capacity-schema` et `min-volunteers-schema`. <!-- interne -->
+- **Tests unitaires** : couverture de `member-duplicates-schema` (corps de la demande « pas un doublon ») (#1575). <!-- interne -->
+- **Tests unitaires** : couverture de `member-merge-schema` (corps des demandes d'aperçu et de fusion de membres) (#1574). <!-- interne -->
 
 ### Modifié
 
@@ -33,9 +55,12 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Qualité du code** : les appels à `parseInt` de `src/lib` utilisent `Number.parseInt`, sans changement de comportement. <!-- interne -->
 - **Qualité du code** : les appels à `isNaN` et les valeurs `NaN` de `src/lib` utilisent `Number.isNaN` et `Number.NaN`, sans changement de comportement. <!-- interne -->
 - **Qualité du code** : nettoyage des exports inutilisés de `src/lib` (exports morts supprimés et aides ou constantes réutilisées à la place de valeurs écrites à la main), sans changement de comportement. <!-- interne -->
+- **Qualité du code** : `EventPageClient` n'importe plus `parseShiftShareCode`, qu'il n'utilise pas ; `npm run lint` ne signale plus aucun avertissement (#1550). <!-- interne -->
+- **Qualité du code** : la fonction `slugify` de la route des organisations du super admin est remplacée par celle de l'inscription, au résultat identique ; aucune adresse ni aucun nom de fichier ne change (#1515). <!-- interne -->
 
 ### Corrigé
 
+- **Liste des membres** : les lignes ne préchargent plus la fiche de chaque membre en arrière-plan. Faire défiler ou filtrer une longue liste lançait des milliers de requêtes inutiles au serveur (environ 15 000 en deux heures pour une seule session, mesurées dans les journaux d'accès) ; la fiche s'ouvre au clic, comme avant. <!-- interne -->
 - **Suivi des erreurs** : l'erreur « Can't find variable: SCDynimacBridge », levée par un script que le navigateur de la personne ajoute à la page (pas par le site), n'est plus envoyée à Sentry, comme les autres bruits d'extensions et de navigateurs intégrés. <!-- interne -->
 - **Fusion automatique des contributions** : le workflow `auto-merge.yml` était invalide (un deux-points dans une commande non entourée de guillemets) : GitHub l'affichait en échec sans job sur chaque push et chaque PR et ne l'exécutait jamais. Il est corrigé, et un test lit maintenant tous les fichiers de `.github/workflows/` avec un analyseur YAML (`yaml` devient une dépendance de développement explicite). <!-- interne -->
 - **Documents à imprimer** : les plannings par jour, par poste et de la semaine rangent les postes dans l'ordre choisi dans l'administration, comme le CSV de la semaine et l'export complet, et non plus dans l'ordre où ils apparaissent.

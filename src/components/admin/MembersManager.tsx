@@ -931,8 +931,10 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
                   <td className="px-4 py-3">
                     {/* min-h-11 sm:min-h-6 (44 px on a phone, 24 px from sm, #557 axe target-size): the hit area meets the minimum regardless of the small label text. One line (#1102): the wider page leaves room for them, and stacked actions made every row three lines tall; each keeps its own box and the gap, and a table still too wide scrolls in its region. */}
                     <div className="flex flex-nowrap justify-end gap-1 whitespace-nowrap">
+                      {/* No prefetch: one link per row, so scrolling or filtering a list of thousands would load every record's page in the background (measured: ~15,000 such requests from one session in two hours). The record opens on click, as before. */}
                       <Link
                         href={`/admin/members/${m.id}`}
+                        prefetch={false}
                         className="inline-flex items-center justify-center min-h-11 sm:min-h-6 px-1.5 text-xs text-gray-700 hover:text-blue-700 underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                       >
                         Activité{" "}<span className="sr-only">de {subject}</span>

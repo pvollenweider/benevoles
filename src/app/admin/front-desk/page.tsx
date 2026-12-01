@@ -8,6 +8,7 @@ import { auth } from "@/auth"
 import { ADMIN_HOME } from "@/lib/admin-next"
 import { isFrontDeskRole } from "@/lib/permissions"
 import { formatFrontDeskDay, loadFrontDeskAccesses, type FrontDeskEventLink } from "@/lib/front-desk-access"
+import HelpLink from "@/components/admin/HelpLink"
 import SignOutButton from "@/components/admin/SignOutButton"
 
 export const dynamic = "force-dynamic"
@@ -53,6 +54,7 @@ export default async function FrontDeskPage() {
       <div className="w-full max-w-lg">
         <div className="text-center mb-8">
           <h1 className="text-2xl font-bold text-gray-900">Accès accueil</h1>
+          <HelpLink route="/admin/front-desk" />
         </div>
         <div className="bg-white rounded-2xl border border-gray-200 p-6 space-y-5">
           {accesses.length === 0 ? (

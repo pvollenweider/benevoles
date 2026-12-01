@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest"
 
 vi.mock("../prisma", () => ({ prisma: {} }))
 
-import { FRONT_DESK_LAST_DAY_GRACE, formatFrontDeskDay, frontDeskAccessEnd, frontDeskAccessEndAt, frontDeskAccountPurgeDecision, frontDeskAccessStatus, isGrantLive, listEventFrontDeskAccesses, loadFrontDeskAccesses, loadFrontDeskGrant } from "../front-desk-access"
+import { FRONT_DESK_LAST_DAY_GRACE, formatFrontDeskDay, frontDeskAccessEnd, frontDeskExpiryRealignment, frontDeskAccessEndAt, frontDeskAccountPurgeDecision, frontDeskAccessStatus, isGrantLive, listEventFrontDeskAccesses, loadFrontDeskAccesses, loadFrontDeskGrant } from "../front-desk-access"
 
 // Front-desk access limited to one event (#1142): when a grant counts.
 const NOW = new Date("2027-06-12T09:00:00Z")
@@ -132,6 +132,29 @@ describe("formatFrontDeskDay", () => {
     // 23:00 UTC on 13 June is already 14 June in Zurich: the stored day is the 13th.
     expect(formatFrontDeskDay(new Date("2027-06-13T23:00:00Z"))).toBe("13 juin 2027")
     expect(formatFrontDeskDay("2027-06-14")).toBe("14 juin 2027")
+  })
+})
+
+// A grant's stored end follows the event's last day while the grant is still live.
+describe("frontDeskExpiryRealignment", () => {
+  const extended = { ...published, endDate: new Date("2027-06-21T00:00:00Z") }
+
+  it("sets the end of the event's grants to the morning after the new last day", () => {
+    const args = frontDeskExpiryRealignment("evt-1", extended, NOW)
+    expect(args.data).toEqual({ expiresAt: new Date("2027-06-22T04:00:00.000Z") })
+    expect(args.where.eventId).toBe("evt-1")
+  })
+
+  it("never touches a revoked grant nor one already expired", () => {
+    expect(frontDeskExpiryRealignment("evt-1", extended, NOW).where).toEqual({ eventId: "evt-1", revokedAt: null, expiresAt: { gt: NOW } })
+  })
+
+  it("a grant realigned to the extended event stays live through the day that was added", () => {
+    const { data } = frontDeskExpiryRealignment("evt-1", extended, NOW)
+    const addedDay = new Date("2027-06-21T10:00:00Z")
+    // With the end stored at the invitation, the access stopped on 21 June at 06:00 (04:00 UTC).
+    expect(isGrantLive({ revokedAt: null, expiresAt: frontDeskAccessEnd(published) }, extended, addedDay)).toBe(false)
+    expect(isGrantLive({ revokedAt: null, expiresAt: data.expiresAt }, extended, addedDay)).toBe(true)
   })
 })
 

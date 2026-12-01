@@ -327,3 +327,16 @@ describe("MyRegistrationPage — pages to read before a shift (#1324)", () => {
     expect(within(brief).getByRole("link", { name: "Accès" })).toBeInTheDocument()
   })
 })
+
+// #1556: a browser that refuses site storage used to turn a loaded page into the error screen.
+describe("MyRegistrationPage — browser storage refused", () => {
+  afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
+
+  it("shows the registrations when the token cannot be remembered on the device", async () => {
+    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new DOMException("refused", "SecurityError") })
+    await renderPage([bar])
+    expect(setItem).toHaveBeenCalled()
+    expect(screen.getByText("Bar")).toBeInTheDocument()
+    expect(screen.queryByText("Une erreur est survenue. Réessaie.")).toBeNull()
+  })
+})
