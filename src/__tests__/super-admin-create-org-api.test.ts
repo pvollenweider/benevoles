@@ -59,7 +59,7 @@ describe("POST /api/super-admin/organizations", () => {
     ["a".repeat(60), "a".repeat(60)],
     ["a".repeat(61), "a".repeat(60)],
     [`${"a".repeat(39)} b`, `${"a".repeat(39)}-b`],
-    [`${"a".repeat(59)} b`, `${"a".repeat(59)}-`],
+    [`${"a".repeat(59)} b`, "a".repeat(59)],
     [
       "Association de bénévoles du festival d'été de Saint-Légier et environs du lac",
       "association-de-benevoles-du-festival-d-ete-de-saint-legier-e",

@@ -39,6 +39,7 @@ describe("self-service sign-up rules (#810, part 4b)", () => {
   it("makes a subdomain from the name", () => {
     expect(slugify("Fête du Village de Saint-Légier !")).toBe("fete-du-village-de-saint-legier")
     expect(slugify("   ")).toBe("")
+    expect(slugify(`${"a".repeat(59)} b`)).toBe("a".repeat(59))
   })
 })
 

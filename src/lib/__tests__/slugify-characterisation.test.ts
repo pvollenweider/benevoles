@@ -46,7 +46,7 @@ describe("slugify implementations characterisation", () => {
     { input: a(60), utils: a(60), signup: a(60), qr: a(40), exp: a(60) },
     { input: a(61), utils: a(61), signup: a(60), qr: a(40), exp: a(60) },
     { input: `${a(39)} b`, utils: `${a(39)}-b`, signup: `${a(39)}-b`, qr: a(39), exp: `${a(39)}-b` },
-    { input: `${a(59)} b`, utils: `${a(59)}-b`, signup: `${a(59)}-`, qr: a(40), exp: `${a(59)}-` },
+    { input: `${a(59)} b`, utils: `${a(59)}-b`, signup: a(59), qr: a(40), exp: `${a(59)}-` },
     {
       input: LONG_NAME,
       utils: LONG_SLUG,
