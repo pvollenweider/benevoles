@@ -48,6 +48,11 @@ describe("normalizeTime", () => {
     expect(normalizeTime("ab:30")).toBe("ab:30")
     expect(normalizeTime("10:xy")).toBe("10:xy")
   })
+
+  // #1554: « 9h30 » used to become 09:00, a valid time saved without any message.
+  it("never turns a value it does not fully understand into another time", () => {
+    for (const typed of ["9h30", "9.30", "9 30", "7,5", "9:3x", "09:30:00", "9h", "-2", "9:"]) expect(normalizeTime(typed)).toBe(typed)
+  })
 })
 
 describe("roles", () => {

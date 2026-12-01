@@ -12,22 +12,13 @@ import { validationError } from "@/lib/api-error"
 import { isReservedOrgSlug } from "@/lib/org-subdomain"
 import { configuredAppUrl } from "@/lib/urls"
 import { initialReplyToEmail } from "@/lib/org-reply-to"
+import { slugify } from "@/lib/signup"
 
 const createOrgSchema = z.object({
   name: z.string().min(1).max(100),
   adminEmail: z.string().trim().toLowerCase().email(),
   adminName: z.string().min(1).max(100),
 })
-
-function slugify(name: string): string {
-  return name
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60)
-}
 
 function generateToken(): string {
   return randomBytes(32).toString("hex")
