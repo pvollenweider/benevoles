@@ -15,6 +15,7 @@ import type { AvailabilityPeriod } from "@/lib/availability"
 import type { FocusCandidate } from "@/lib/focus-return"
 import RequiredMark from "@/components/RequiredMark"
 import { addressCorrected } from "@/lib/member-address-change"
+import { memberEditBody } from "@/lib/member-edit-body"
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -61,17 +62,10 @@ export function EditMemberModal({ member, onClose, onSaved, fallbackFocusOnClose
     const outcome = await submit(() => fetch(`/api/admin/members/${member.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        firstName: firstName.trim(),
-        lastName: lastName.trim(),
-        email: email.trim() || undefined,
-        phone: phone.trim() || undefined,
-        tags: parseTags(tags),
-        notes: notes || undefined,
-        active,
-        availabilityPeriods: availability.periods,
-        availabilityNote: availability.note.trim() || null,
-      }),
+      body: JSON.stringify(memberEditBody({
+        firstName, lastName, email, phone, tags: parseTags(tags), notes, active,
+        availabilityPeriods: availability.periods, availabilityNote: availability.note,
+      })),
     }), { silent: true, fallback: "Erreur lors de la mise à jour." })
     if (!outcome.ok) { const f = fieldForStatus(outcome.status); fail(outcome.error, f, f ? elementFor(f) : null); return }
     onSaved()

@@ -93,7 +93,9 @@ function rowToMember(
   }
 
   const email = get("email") ? normalizeEmail(get("email")!) : undefined
-  const phone = get("phone") || undefined
+  // An export writes « '+41… » so a spreadsheet does not read the number as a formula (csvCell):
+  // that apostrophe is not part of the number.
+  const phone = get("phone").replace(/^'(?=[=+\-@])/, "") || undefined
   const tags = parseTagsValue(get("tags"))
 
   // The same limits as the other ways of adding a member (text-limits.ts). A cell over its limit is
@@ -125,8 +127,30 @@ function rowToMember(
   }
 }
 
+/**
+ * The column separator of a CSV file, read on its header line: « ; » when the header has more
+ * semicolons than commas outside quotes, « , » otherwise. Excel with French settings and the
+ * application's own exports (csvDocument) write « ; ». Only one separator is used for the whole
+ * file, so a tags cell such as « a;b » in a comma file stays one cell.
+ */
+export function csvDelimiter(text: string): "," | ";" {
+  let commas = 0
+  let semicolons = 0
+  let quoted = false
+  for (const ch of text.replace(/^\uFEFF/, "")) {
+    if (ch === '"') quoted = !quoted
+    else if (!quoted && (ch === "\n" || ch === "\r")) break
+    else if (!quoted && ch === ",") commas++
+    else if (!quoted && ch === ";") semicolons++
+  }
+  return semicolons > commas ? ";" : ","
+}
+
 export function parseCsv(content: string | Buffer): ImportPreview {
-  const records = parse(content, {
+  const text = typeof content === "string" ? content : content.toString("utf8")
+  const records = parse(text, {
+    bom: true,
+    delimiter: csvDelimiter(text),
     columns: true,
     skip_empty_lines: true,
     trim: true,

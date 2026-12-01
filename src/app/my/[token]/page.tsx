@@ -23,6 +23,7 @@ import AvailabilityForm from "@/components/AvailabilityForm"
 import { withdrawCopy, withdrawDoneMessage, withdrawFailureMessage } from "@/lib/volunteer-withdraw"
 import WithdrawMessageField from "@/components/public/WithdrawMessageField"
 import { announce } from "@/lib/announce"
+import { writeStored } from "@/lib/device-storage"
 import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/focus-return"
 import MissionBriefCard from "@/components/public/MissionBriefCard"
 import CalendarSubscribeCard from "@/components/public/CalendarSubscribeCard"
@@ -186,7 +187,8 @@ export default function MyRegistrationPage() {
           // the page up: an unknown or cancelled link is looked up once, as before.
           reloadRoster(token)
           if (d.event?.slug) {
-            localStorage.setItem(`benevoles_token_${d.event.slug}`, token)
+            // Never throws: a browser that refuses storage still shows the page (#1556).
+            writeStored(`benevoles_token_${d.event.slug}`, token)
           }
         }
         setLoading(false)

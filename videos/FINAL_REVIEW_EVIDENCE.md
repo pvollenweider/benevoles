@@ -1559,3 +1559,7 @@ Une fois le premier secteur enregistré, la carte **Secteurs** des informations 
 ## Planning de la semaine (#1507)
 
 La page « Documents à imprimer » gagne deux lignes dans « À afficher ou à remettre aux bénévoles » : **Planning de la semaine** et **Planning de la semaine (CSV)**. L'image d'**EVENT_REPORTS** (`event-reports`) sur cette liste est donc périmée, sans erreur de fond : sa narration ne compte pas les documents, et ses sélecteurs visent les liens par leur début d'intitulé, qui ne change pas. La vidéo, déjà à refilmer (voir plus haut), peut au même tournage présenter la nouvelle feuille ; rien à refaire d'ici là.
+
+## Import de membres, « Mettre à jour » sans effacement
+
+Une mise à jour par import ne remplace plus le téléphone ni les étiquettes d'une fiche quand le fichier ne donne pas de valeur (colonne absente ou cellule vide). La narration de **MEMBERS_IMPORT** (`members-import`), « Mettre à jour remplace le prénom, le nom, le téléphone et les tags de la fiche portant le même email », reste juste pour les deux fiches mises à jour à l'image (Camille et Julien, téléphone et étiquettes remplis dans le fichier), mais ne dit pas qu'une cellule vide garde la valeur de la fiche. Rien de faux à l'image ; la précision est à ajouter à la narration lors du prochain rendu de cette vidéo. Vidéo non régénérée dans ce changement.
