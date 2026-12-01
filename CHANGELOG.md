@@ -13,6 +13,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Confirmation d'une inscription avec une place et une liste d'attente** : quand un bénévole reconnu (invitation ou lien personnel) obtient une place sur un créneau et la liste d'attente sur un autre, la page de confirmation dit maintenant quels créneaux ne sont pas encore des places. Elle affichait seulement « Inscription confirmée ! » ; seul l'email le précisait.
 - **Accès accueil et événement prolongé** : quand la date de fin d'un événement change, les accès accueil encore en cours suivent la nouvelle date. Auparavant, un accès gardait la fin fixée à l'invitation : il se coupait à 6 h le premier jour ajouté, alors que la page des accès annonçait la nouvelle date. Un accès déjà terminé ou révoqué ne revient pas.
 - **Page d'inscription, après une annulation** : annuler le créneau par lequel l'appareil reconnaissait le bénévole ne lui fait plus perdre sa session. L'appareil garde le lien d'un créneau encore tenu, ou oublie la session s'il n'en reste aucun. Auparavant, à la visite suivante, la page ne le reconnaissait plus et une nouvelle inscription ignorait ses changements de coordonnées sans le dire.
 - **Date de naissance à l'inscription** : une date tapée pour un créneau à âge minimum n'est plus envoyée ni enregistrée si ce créneau est retiré de la sélection avant la confirmation. Le récapitulatif annonçait déjà qu'elle n'était pas enregistrée.

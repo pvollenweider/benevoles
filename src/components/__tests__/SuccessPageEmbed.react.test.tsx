@@ -100,3 +100,28 @@ describe("success page — public sign-up without a link", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveFocus()
   })
 })
+
+// A sign-up that got a place on one shift and the waiting list on another.
+describe("success page — places and a waiting list", () => {
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+    search = ""
+  })
+
+  it("keeps « Inscription confirmée ! » and says which part is only a waiting list", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(registration))))
+    search = new URLSearchParams({ token: "tok-1", waitlisted: "1" }).toString()
+    render(<SuccessPage />)
+    expect(await screen.findByRole("heading", { level: 1, name: "Inscription confirmée !" })).toBeInTheDocument()
+    expect(screen.getByText(/Un de tes créneaux est complet : pour ce créneau, tu es sur la liste d'attente/)).toBeInTheDocument()
+  })
+
+  it("shows no such notice for a sign-up with places only", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(registration))))
+    search = new URLSearchParams({ token: "tok-1" }).toString()
+    render(<SuccessPage />)
+    expect(await screen.findByRole("heading", { level: 1, name: "Inscription confirmée !" })).toBeInTheDocument()
+    expect(screen.queryByText(/liste d'attente/)).toBeNull()
+  })
+})
