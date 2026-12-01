@@ -261,3 +261,24 @@ export function birthDateHint(ageGated: { label: string; minAge: number | null }
   if (minorsProtected) return "Requise : cet événement protège les moins de 18 ans (pauses et charge)."
   return `Requis : ${shifts}`
 }
+
+/**
+ * The token the device remembers as this event's session, after one registration was withdrawn.
+ * The session is one registration's token: when that very registration goes, its token is dead
+ * (the server answers 404 to it), so the session moves to a registration still held, or ends when
+ * none is left. Withdrawing another registration changes nothing.
+ */
+export function sessionTokenAfterWithdrawal(current: string | null, withdrawn: string, remaining: { token: string }[]): string | null {
+  if (!current) return null
+  if (current !== withdrawn) return current
+  return remaining.find((r) => r.token !== withdrawn)?.token ?? null
+}
+
+/**
+ * The birth date a sign-up sends: only while the form asks for it (a selected shift with a minimum
+ * age, or an event that protects minors). A date typed for a shift then unselected stays in the
+ * form's state, but is not sent: the recap says which data is recorded, and that field is not shown.
+ */
+export function birthDateToSend(asked: boolean, typed: string): string {
+  return asked ? typed : ""
+}
