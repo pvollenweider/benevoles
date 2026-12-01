@@ -13,6 +13,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Documentation** : `docs/fonctionnalites.md` nomme les fonctions actuelles (`roleSettingsOf`, `outboxRecipientVerdict`), l'en-tête de `scripts/check-node-version.mjs` liste les sept scripts npm qui le lancent, et la structure du projet de `CONTRIBUTING.md` mentionne la tâche `bounces` et `content/ressources/` (#1551). <!-- interne -->
 - **Adresse d'une organisation créée par le super admin** : le nom coupé à 60 caractères ne peut plus donner une adresse qui finit par un tiret, que la page des paramètres de l'organisation refuserait ensuite. <!-- interne -->
 - **Dépendances** : `glob` passe en 14.0.7 (avis GHSA-qxr8-q827-836c, gravité moyenne, alerte Dependabot n° 199 : les motifs `ignore` n'avaient pas la limite d'expansion des accolades), avec `minimatch`, `brace-expansion` et `@isaacs/nonrecursive-glob-match` qui suivent. Seul l'outillage de build de Sentry l'utilise. <!-- interne -->
 - **Dépendances** : `cross-spawn` passe en 7.1.2 (avis critique GHSA-ghv9-86vm-4v8m, publié le 1er décembre, qui faisait échouer le contrôle des dépendances de production en CI) et l'exception `picomatch`, devenue inutile, est retirée. <!-- interne -->

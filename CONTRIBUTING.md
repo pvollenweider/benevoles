@@ -137,7 +137,7 @@ src/
     super-admin/            # organizations, product-updates, health, profile (rôle super_admin)
     api/
       public/ admin/ super-admin/
-      cron/                 # reminders, outbox (emails en attente), cleanup (purge RGPD), release-check, heartbeat (sauvegardes)
+      cron/                 # reminders, outbox (emails en attente), bounces (rebonds différés), cleanup (purge RGPD), release-check, heartbeat (sauvegardes)
       health/               # Sonde Kubernetes
   components/               # admin/, super-admin/, public/, __tests__/ (*.react.test.tsx, jsdom)
   lib/                      # Logique métier pure et testée (__tests__/), notifications/
@@ -159,6 +159,7 @@ content/                    # Sources Markdown des pages publiques (src/lib/doc-
   legal/                    # Accord de sous-traitance, liste des sous-traitants
   guide/                    # Documentation par tâche (#649), une page par fichier : /doc/<page> ; GUIDE_ADMIN.md et GUIDE_BENEVOLE.md, introductions de /doc/admin et /doc/benevole
   blog/                     # Articles du blog (#944) : /blog/<slug>
+  ressources/               # Guides pratiques : /ressources/<slug>
 ```
 
 ## Base de données

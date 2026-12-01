@@ -3,8 +3,9 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-// Runs automatically before `npm run dev` and `npm run test:e2e` (see package.json's
-// predev/pretest:e2e scripts — npm's own lifecycle convention, no extra wiring needed).
+// Runs automatically before `npm run dev`, `build`, `lint`, `typecheck`, `test`, `test:coverage`
+// and `test:e2e` (see package.json's predev, prebuild, prelint, pretypecheck, pretest,
+// pretest:coverage and pretest:e2e scripts — npm's own lifecycle convention, no extra wiring needed).
 //
 // Added after #228: a shell with no active Node version manager silently ran `next dev` under an
 // unrelated system Node install instead of the version pinned in .nvmrc. Nothing crashed or
