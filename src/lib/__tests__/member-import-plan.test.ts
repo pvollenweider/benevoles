@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
 import { parseCsv } from "../csv-import"
-import { parseOnDuplicate, planDigest, planImport, planSummary } from "../member-import-plan"
+import { memberUpdateData, parseOnDuplicate, planDigest, planImport, planSummary } from "../member-import-plan"
 
 const existing = [
   { id: "m-alice", email: "Alice@Example.com", tags: ["Bar", "parents"] },
@@ -46,6 +46,31 @@ describe("planImport", () => {
   it("does not match members without an email", () => {
     const plan = planImport(parseCsv("prenom,nom\nCarla,Rossi\nCarla,Rossi"), existing, "update")
     expect(plan.counts).toMatchObject({ create: 2, update: 0 })
+  })
+})
+
+// An update writes only what the file gives: a missing column or an empty cell used to clear the
+// member's phone and tags.
+describe("memberUpdateData", () => {
+  const planned = (file: string) => planImport(parseCsv(file), existing, "update").lines[0]
+
+  it("replaces the phone and the tags when the file gives them", () => {
+    const line = planned('prenom,nom,email,telephone,tags\nAlice,Martin,alice@example.com,+41 79 000 10 01,"accueil,bar"')
+    expect(memberUpdateData(line)).toEqual({ firstName: "Alice", lastName: "Martin", phone: "+41 79 000 10 01", tags: ["accueil", "bar"], active: true })
+  })
+
+  it("leaves the phone and the tags alone when the file has no such column", () => {
+    expect(memberUpdateData(planned("prenom,nom,email\nAlice,Martin,alice@example.com"))).toEqual({ firstName: "Alice", lastName: "Martin", active: true })
+  })
+
+  it("leaves the phone and the tags alone when the cells are empty", () => {
+    expect(memberUpdateData(planned("prenom,nom,email,telephone,tags\nAlice,Martin,alice@example.com,,"))).toEqual({ firstName: "Alice", lastName: "Martin", active: true })
+  })
+
+  it("handles the phone and the tags separately", () => {
+    const data = memberUpdateData(planned("prenom,nom,email,telephone,tags\nAlice,Martin,alice@example.com,,bar"))
+    expect(data).toEqual({ firstName: "Alice", lastName: "Martin", tags: ["bar"], active: true })
+    expect(data).not.toHaveProperty("phone")
   })
 })
 

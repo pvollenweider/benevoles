@@ -5,7 +5,7 @@ import { NextResponse } from "next/server"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { rateLimit } from "@/lib/rate-limit"
 import { analyseImport, readImportForm } from "@/lib/member-import-server"
-import { parseOnDuplicate } from "@/lib/member-import-plan"
+import { memberUpdateData, parseOnDuplicate } from "@/lib/member-import-plan"
 import { adminActor, logOrgEvent } from "@/lib/org-log"
 
 /**
@@ -52,7 +52,7 @@ export async function POST(req: Request) {
       if (line.action === "update" && line.existingId) {
         await db.volunteer.update({
           where: { id: line.existingId },
-          data: { firstName: line.firstName, lastName: line.lastName, phone: line.phone, tags: line.tags, active: true },
+          data: memberUpdateData(line),
         })
         updated++
       } else if (line.action === "create") {

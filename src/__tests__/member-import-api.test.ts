@@ -68,6 +68,15 @@ describe("member import API", () => {
     expect(JSON.stringify(logOrgEvent.mock.calls[0][0])).not.toMatch(/example\.com|Alice|Bob/)
   })
 
+  it("updates a member without clearing the phone or the tags the file does not give", async () => {
+    const file = "prenom,nom,email\nAlice,Martin,alice@example.com"
+    const { fileHash, planHash } = await (await preview(file, { onDuplicate: "update" })).json()
+    const { POST } = await import("@/app/api/admin/members/import/route")
+    const res = await POST(form(file, { onDuplicate: "update", fileHash, planHash }))
+    expect(res.status).toBe(200)
+    expect(update).toHaveBeenCalledWith({ where: { id: "m-alice" }, data: { firstName: "Alice", lastName: "Martin", active: true } })
+  })
+
   it("refuses an import that was not previewed", async () => {
     const { POST } = await import("@/app/api/admin/members/import/route")
     const res = await POST(form(CSV))
