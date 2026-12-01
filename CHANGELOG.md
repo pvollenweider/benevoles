@@ -13,6 +13,11 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Heure d'un créneau** : une heure tapée sous une forme que le champ ne comprend pas (« 9h30 », « 9.30 », « 9:3x ») n'est plus changée en une autre heure à la sortie du champ (09:00 ou 09:03, enregistrée sans message). Elle reste telle quelle et l'enregistrement la refuse avec son message habituel (#1554).
+- **Import de membres en CSV** : un fichier dont les colonnes sont séparées par des points-virgules est lu, y compris l'export des membres de l'application et un CSV enregistré par Excel en français. Auparavant, chaque ligne était signalée « Prénom et nom manquants ». Le séparateur est choisi sur la ligne d'en-tête ; l'apostrophe que l'export place devant un numéro « +41… » est retirée à la relecture (#1579).
+- **Modifier un membre** : vider le téléphone ou les notes les efface vraiment. La fenêtre se fermait comme si c'était enregistré, et l'ancienne valeur restait (#1561).
+- **Mes inscriptions** : la page s'affiche aussi dans un navigateur qui refuse le stockage local (navigation privée stricte, données de site bloquées). Elle montrait « Une erreur est survenue. » alors que les inscriptions étaient chargées (#1556).
+- **Mes disponibilités** : une erreur passagère du serveur n'affiche plus « Lien introuvable ». La page dit qu'elle est indisponible pour le moment, que le problème ne vient pas du lien, et propose de réessayer (#1559).
 - **Adresse d'une organisation créée par le super admin** : le nom coupé à 60 caractères ne peut plus donner une adresse qui finit par un tiret, que la page des paramètres de l'organisation refuserait ensuite. <!-- interne -->
 - **Dépendances** : `glob` passe en 14.0.7 (avis GHSA-qxr8-q827-836c, gravité moyenne, alerte Dependabot n° 199 : les motifs `ignore` n'avaient pas la limite d'expansion des accolades), avec `minimatch`, `brace-expansion` et `@isaacs/nonrecursive-glob-match` qui suivent. Seul l'outillage de build de Sentry l'utilise. <!-- interne -->
 - **Dépendances** : `cross-spawn` passe en 7.1.2 (avis critique GHSA-ghv9-86vm-4v8m, publié le 1er décembre, qui faisait échouer le contrôle des dépendances de production en CI) et l'exception `picomatch`, devenue inutile, est retirée. <!-- interne -->
