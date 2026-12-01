@@ -44,7 +44,7 @@ Si son accès se termine pendant qu'elle a la page ouverte, le tableau disparaî
 
 ## Quand l'accès se termine
 
-L'accès se termine à la fin du dernier jour de l'événement, dans le fuseau horaire de l'organisation. Un créneau de nuit qui se prolonge après minuit le dernier jour reste accessible jusqu'à 6 h le lendemain matin. Un événement archivé ferme l'accès immédiatement ; un événement déplacé à une autre date ne prolonge jamais l'accès au-delà de sa nouvelle fin.
+L'accès se termine à la fin du dernier jour de l'événement, dans le fuseau horaire de l'organisation. Un créneau de nuit qui se prolonge après minuit le dernier jour reste accessible jusqu'à 6 h le lendemain matin. Si vous changez la date de fin de l'événement, les accès encore en cours suivent la nouvelle date ; un accès déjà terminé ou révoqué ne revient pas, il faut inviter la personne à nouveau. Un événement archivé ferme l'accès immédiatement ; un événement déplacé à une autre date ne prolonge jamais l'accès au-delà de sa nouvelle fin.
 
 Le compte de la personne est effacé 90 jours après la fin de son dernier accès ; pour lui redonner un accès plus tard, invitez-la de nouveau.
 
