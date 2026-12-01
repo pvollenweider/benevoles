@@ -45,6 +45,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Tests unitaires** : couverture des aides d'affichage de la double authentification (`recoveryCodesFile`, `codeDigits`, `frenchLongDate`). <!-- interne -->
 - **Tests unitaires** : couverture de `org-link-paths`, `day-contact`, `shift-capacity-schema` et `min-volunteers-schema`. <!-- interne -->
 - **Tests unitaires** : couverture de `member-duplicates-schema` (corps de la demande « pas un doublon ») (#1575). <!-- interne -->
+- **Tests unitaires** : couverture de `member-merge-schema` (corps des demandes d'aperçu et de fusion de membres) (#1574). <!-- interne -->
 
 ### Modifié
 
