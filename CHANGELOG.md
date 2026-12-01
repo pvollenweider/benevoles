@@ -40,6 +40,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Qualité du code** : les appels à `parseInt` de `src/lib` utilisent `Number.parseInt`, sans changement de comportement. <!-- interne -->
 - **Qualité du code** : les appels à `isNaN` et les valeurs `NaN` de `src/lib` utilisent `Number.isNaN` et `Number.NaN`, sans changement de comportement. <!-- interne -->
 - **Qualité du code** : nettoyage des exports inutilisés de `src/lib` (exports morts supprimés et aides ou constantes réutilisées à la place de valeurs écrites à la main), sans changement de comportement. <!-- interne -->
+- **Qualité du code** : la fonction `slugify` de la route des organisations du super admin est remplacée par celle de l'inscription, au résultat identique ; aucune adresse ni aucun nom de fichier ne change (#1515). <!-- interne -->
 
 ### Corrigé
 
