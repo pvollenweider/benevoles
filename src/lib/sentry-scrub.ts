@@ -149,6 +149,10 @@ export const NO_PII_DATA_COLLECTION: NonNullable<InitOptions["dataCollection"]> 
  * - A WebExtension (Firefox, Safari) whose content script messages a tab that is gone rejects
  *   with « Invalid call to runtime.sendMessage(). Tab not found. »; the site never calls the
  *   extension API (BENEVOLAPP, issue 160883622, on a public event page).
+ * - A script injected into the page by something other than the site (an in-app browser or an
+ *   extension, not identified) calls a global of its own that is missing, « Can't find variable:
+ *   SCDynimacBridge » (WebKit wording), while an email field of a public event page is being
+ *   filled (BENEVOLAPP, issue 164765477). The name appears nowhere in this code or its dependencies.
  */
 export const BROWSER_NOISE_ERRORS: RegExp[] = [
   /__firefox__/,
@@ -157,6 +161,7 @@ export const BROWSER_NOISE_ERRORS: RegExp[] = [
   /MetaMask/,
   /Object Not Found Matching Id:\d+, MethodName:\w+, ParamCount:\d+/,
   /Invalid call to runtime\.sendMessage\(\)/,
+  /SCDynimacBridge/,
 ]
 
 // « Event `Event` (type=error) captured as promise rejection »: what the SDK reports when a promise
