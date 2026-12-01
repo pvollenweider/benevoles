@@ -185,6 +185,12 @@ describe("BROWSER_NOISE_ERRORS", () => {
     expect(ignored("Invalid call to runtime.sendMessage(). Tab not found.")).toBe(true)
   })
 
+  // Regression: a script injected into the page raised this while an email field was being filled.
+  it("drops the missing-global error of an injected bridge script", () => {
+    expect(ignored("ReferenceError: Can't find variable: SCDynimacBridge")).toBe(true)
+    expect(ignored("Can't find variable: SCDynimacBridge")).toBe(true)
+  })
+
   it("keeps the earlier extension filters", () => {
     for (const m of ["ReferenceError: __firefox__ is not defined", "DarkReader is not defined", "window.ethereum.selectedAddress", "MetaMask - RPC Error"]) {
       expect(ignored(m)).toBe(true)
@@ -192,7 +198,7 @@ describe("BROWSER_NOISE_ERRORS", () => {
   })
 
   it("keeps real application errors", () => {
-    for (const m of ["Object not found", "Tab not found", "Invalid call", "TypeError: Cannot read properties of undefined (reading 'update')", "Error: Not Found", "Lien invalide"]) {
+    for (const m of ["Can't find variable: Sentry", "Object not found", "Tab not found", "Invalid call", "TypeError: Cannot read properties of undefined (reading 'update')", "Error: Not Found", "Lien invalide"]) {
       expect(ignored(m)).toBe(false)
     }
   })
