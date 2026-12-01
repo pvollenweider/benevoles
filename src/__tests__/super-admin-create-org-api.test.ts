@@ -42,4 +42,42 @@ describe("POST /api/super-admin/organizations", () => {
     expect(res.status).toBe(409)
     expect(orgCreate).not.toHaveBeenCalled()
   })
+
+  it.each([
+    ["Fête d'été", "fete-d-ete"],
+    ["Œuvre", "uvre"],
+    ["straße", "stra-e"],
+    ["İstanbul", "istanbul"],
+    ["!!! --- ???", ""],
+    ["--foo--bar--", "foo-bar"],
+    ["🎉 Fête 🎪", "fete"],
+    ["🎉🎪✨", ""],
+    ["a".repeat(39), "a".repeat(39)],
+    ["a".repeat(40), "a".repeat(40)],
+    ["a".repeat(41), "a".repeat(41)],
+    ["a".repeat(59), "a".repeat(59)],
+    ["a".repeat(60), "a".repeat(60)],
+    ["a".repeat(61), "a".repeat(60)],
+    [`${"a".repeat(39)} b`, `${"a".repeat(39)}-b`],
+    [`${"a".repeat(59)} b`, `${"a".repeat(59)}-`],
+    [
+      "Association de bénévoles du festival d'été de Saint-Légier et environs du lac",
+      "association-de-benevoles-du-festival-d-ete-de-saint-legier-e",
+    ],
+    ["éèêàù", "eeeau"],
+    ["\u0301\u0302\u0308", ""],
+    ["a^b", "a-b"],
+  ])("derives slug %j → %j", async (name, expectedSlug) => {
+    const { POST } = await import("@/app/api/super-admin/organizations/route")
+    const res = await POST(post({ name, adminEmail: "owner@example.org", adminName: "Camille" }))
+    expect(res.status).toBe(201)
+    expect(orgCreate.mock.calls[0][0].data.slug).toBe(expectedSlug)
+  })
+
+  it("refuses an empty organization name before slugifying", async () => {
+    const { POST } = await import("@/app/api/super-admin/organizations/route")
+    const res = await POST(post({ name: "", adminEmail: "owner@example.org", adminName: "Camille" }))
+    expect(res.status).toBe(400)
+    expect(orgCreate).not.toHaveBeenCalled()
+  })
 })
