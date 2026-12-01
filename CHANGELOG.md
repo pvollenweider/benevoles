@@ -13,6 +13,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Gestion des postes** : lors du renommage d'un poste ou de l'application d'un réglage à tout le poste, une saisie refusée (nom trop long, libellé trop long, places ou minimum hors bornes) affiche le message précis de la règle plutôt que « Données invalides. ».
 - **Import de membres, « Mettre à jour »** : une fiche déjà présente ne perd plus son téléphone ni ses étiquettes quand le fichier n'a pas ces colonnes ou que les cellules sont vides. Ces deux champs sont remplacés seulement quand le fichier donne une valeur ; le prénom et le nom viennent toujours du fichier, et la fiche redevient active, comme avant.
 - **Adresse d'une organisation créée par le super admin** : le nom coupé à 60 caractères ne peut plus donner une adresse qui finit par un tiret, que la page des paramètres de l'organisation refuserait ensuite. <!-- interne -->
 - **Dépendances** : `glob` passe en 14.0.7 (avis GHSA-qxr8-q827-836c, gravité moyenne, alerte Dependabot n° 199 : les motifs `ignore` n'avaient pas la limite d'expansion des accolades), avec `minimatch`, `brace-expansion` et `@isaacs/nonrecursive-glob-match` qui suivent. Seul l'outillage de build de Sentry l'utilise. <!-- interne -->
