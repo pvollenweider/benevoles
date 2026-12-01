@@ -81,6 +81,23 @@ export function frontDeskAccessEnd(event: Pick<GrantEventFacts, "endDate" | "tim
 }
 
 /**
+ * The grants to realign when an event's last day moves, as an `updateMany` argument. Pure.
+ *
+ * A grant stores `expiresAt` = frontDeskAccessEnd at the time of the invitation, and isGrantLive
+ * also refuses past that instant. Without this, extending the event left the access ending on the
+ * old last day while the panel announced the new one. Only grants still live at the time of the
+ * change follow the event: a revoked grant stays revoked, and one already expired stays expired
+ * (reopening it is an explicit new invitation, with its email), so a date change never brings an
+ * ended access back. A shortened event is covered either way: isGrantLive reads the event's end.
+ */
+export function frontDeskExpiryRealignment(eventId: string, event: Pick<GrantEventFacts, "endDate" | "timeZone">, now: Date) {
+  return {
+    where: { eventId, revokedAt: null, expiresAt: { gt: now } },
+    data: { expiresAt: frontDeskAccessEnd(event) },
+  }
+}
+
+/**
  * The date and status rules of a grant, pure: revoked, never again; past `expiresAt`, dead (the
  * instant itself included); archived event, no access; and the event's own end ends it, whether
  * or not `expiresAt` was set: the later of the two never extends an access past the event.
