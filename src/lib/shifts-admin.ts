@@ -43,17 +43,19 @@ export function eventDates(start: string, end: string): string[] {
 }
 
 /**
- * "9" → "09:00", "9:5" → "09:05". Out-of-range values (24, 26, -2, 75 minutes) are kept as typed
- * so the server reports them, instead of being silently changed to a different time.
+ * "9" → "09:00", "9:5" → "09:05". Anything else is kept as typed so the server reports it, instead
+ * of being silently changed to a different time: out-of-range values (24, 26, 75 minutes), and
+ * every value that is not digits with an optional « :digits » (« 9h30 », « 9.30 », « 9:3x »), which
+ * a lenient reading would save as 09:00 or 09:03.
  */
 export function normalizeTime(val: string): string {
   const clean = val.trim()
   if (!clean) return ""
-  const [h, m] = clean.split(":")
-  const hours = Number.parseInt(h, 10)
-  const minutes = m !== undefined ? Number.parseInt(m, 10) : 0
-  if (Number.isNaN(hours)) return clean
-  if (hours < 0 || hours > 23 || Number.isNaN(minutes) || minutes < 0 || minutes > 59) return clean
+  const parts = /^(\d{1,2})(?::(\d{1,2}))?$/.exec(clean)
+  if (!parts) return clean
+  const hours = Number(parts[1])
+  const minutes = parts[2] === undefined ? 0 : Number(parts[2])
+  if (hours > 23 || minutes > 59) return clean
   return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`
 }
 

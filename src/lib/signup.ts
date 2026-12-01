@@ -89,15 +89,15 @@ export function confirmable(req: { expiresAt: Date; confirmedAt: Date | null } |
   return "ok"
 }
 
-/** An organisation's subdomain from its name: lowercase ASCII, dashes, 60 characters at most. */
+/** An organisation's subdomain from its name: lowercase ASCII, dashes, 60 characters at most, never starting or ending with a dash. */
 export function slugify(name: string): string {
   return name
     .toLowerCase()
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
     .slice(0, 60)
+    .replace(/^-+|-+$/g, "")
 }
 
 /** The operator alert of a new space: its name and the start of its description, one line each. */

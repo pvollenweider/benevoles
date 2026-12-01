@@ -112,6 +112,7 @@ describe("PATCH /api/admin/events/[id] — dates", () => {
   const patch = (body: unknown) =>
     new Request("http://localhost/api/admin/events/evt-a", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
   const params = { params: Promise.resolve({ id: "evt-a" }) }
+  const accessUpdateMany = vi.fn<(args: { where: { eventId: string; revokedAt: null; expiresAt: { gt: Date } }; data: { expiresAt: Date } }) => Promise<{ count: number }>>(async () => ({ count: 0 }))
 
   beforeEach(() => {
     vi.clearAllMocks()
@@ -120,6 +121,7 @@ describe("PATCH /api/admin/events/[id] — dates", () => {
     const db: Record<string, unknown> = {
       event: { findFirst: vi.fn().mockResolvedValue({ id: "evt-a", title: "F", publicStatus: "draft", startDate: new Date("2026-07-04T00:00:00Z"), endDate: new Date("2026-07-05T00:00:00Z"), publicInstructions: null, remindersEnabled: true, requirePhone: false, organization: { timeZone: null, publicationApprovedAt: new Date("2026-01-01T00:00:00Z") } }), update },
       shift: { count: vi.fn().mockResolvedValue(1) },
+      adminEventAccess: { updateMany: accessUpdateMany },
     }
     db.$transaction = (fn: (tx: unknown) => unknown) => fn(db)
     requireOrgSessionMock.mockResolvedValue({ db, organizationId: "org-a", session: {} })
@@ -134,6 +136,29 @@ describe("PATCH /api/admin/events/[id] — dates", () => {
     expect(update).not.toHaveBeenCalled()
     expect((await PATCH(patch({ endDate: "2026-07-04" }), params)).status).toBe(200)
     expect(datesCheck).toHaveBeenCalledWith(expect.anything(), "evt-a", { startDate: "2026-07-04", endDate: "2026-07-04" })
+  })
+
+  // A front-desk access stores its end at the invitation: it follows the event's last day.
+  it("moves the end of the live front-desk accesses with the event's last day, and only then", async () => {
+    const { PATCH } = await import("@/app/api/admin/events/[id]/route")
+    expect((await PATCH(patch({ endDate: "2026-07-06" }), params)).status).toBe(200)
+    expect(accessUpdateMany).toHaveBeenCalledOnce()
+    const args = accessUpdateMany.mock.calls[0][0]
+    expect(args.where).toMatchObject({ eventId: "evt-a", revokedAt: null })
+    expect(args.where.expiresAt.gt).toBeInstanceOf(Date)
+    // 7 July 2026 06:00 in Zurich (the default zone), i.e. 04:00 UTC.
+    expect(args.data).toEqual({ expiresAt: new Date("2026-07-07T04:00:00.000Z") })
+    accessUpdateMany.mockClear()
+    // The start alone moves: the accesses are left alone.
+    expect((await PATCH(patch({ startDate: "2026-07-03" }), params)).status).toBe(200)
+    expect(accessUpdateMany).not.toHaveBeenCalled()
+  })
+
+  it("leaves the front-desk accesses alone when the new dates are refused", async () => {
+    const { PATCH } = await import("@/app/api/admin/events/[id]/route")
+    datesCheck.mockResolvedValue([{ volunteerId: "v", name: "Sami Martin", findings: [], messages: ["x"] }])
+    expect((await PATCH(patch({ endDate: "2026-07-10" }), params)).status).toBe(409)
+    expect(accessUpdateMany).not.toHaveBeenCalled()
   })
 
   it("refuses new dates the days-off rule would break, saving nothing, and skips the check when the dates stay", async () => {

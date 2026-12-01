@@ -1,4 +1,6 @@
 import { describe, it, expect, vi } from "vitest"
+import { SHIFT_PLACES_MAX } from "@/lib/staffing"
+import { SHIFT_LABEL_MAX, SHIFT_ROLE_NAME_MAX } from "@/lib/text-limits"
 
 // Setting the limit of shifts per volunteer on a role (#466): applied to all its shifts, logged.
 const { updateMany, logEvent, db } = vi.hoisted(() => {
@@ -96,5 +98,21 @@ describe("PATCH /api/admin/events/[id]/roles/[roleName] — maxPerVolunteer", ()
     expect((await PATCH(patch({ assignedOnly: "oui" }), params)).status).toBe(400)
     // A day narrows places, minimum and label only: never the role's access.
     expect((await PATCH(patch({ assignedOnly: true, date: "2030-06-01" }), params)).status).toBe(400)
+  })
+
+  it.each([
+    [{ name: "a".repeat(SHIFT_ROLE_NAME_MAX + 1) }, `Le nom du poste : ${SHIFT_ROLE_NAME_MAX} caractères au maximum.`],
+    [{ label: "a".repeat(SHIFT_LABEL_MAX + 1) }, `Le libellé du créneau : ${SHIFT_LABEL_MAX} caractères au maximum.`],
+    [{ capacity: 0 }, "Indiquez au moins une personne par créneau."],
+    [{ capacity: SHIFT_PLACES_MAX + 1 }, `Un créneau ne peut pas dépasser ${SHIFT_PLACES_MAX} places.`],
+    [{ minVolunteers: 0 }, "Le minimum est d'au moins 1 personne. Laissez le champ vide pour ne pas fixer de minimum."],
+    [{}, "Rien à modifier."],
+    [{ reservedQuestionId: "q1" }, "La question et ses réponses vont ensemble."],
+    [{ name: "Buvette", date: "2030-06-01" }, "Un jour ne vaut que pour les places, le minimum et le libellé."],
+  ])("refuses %j with the schema's French message rather than « Données invalides. »", async (body, expectedMessage) => {
+    const { PATCH } = await import("@/app/api/admin/events/[id]/roles/[roleName]/route")
+    const res = await PATCH(patch(body), params)
+    expect(res.status).toBe(400)
+    expect(((await res.json()) as { error: string }).error).toBe(expectedMessage)
   })
 })
