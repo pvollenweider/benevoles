@@ -31,6 +31,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Accès accueil** : une page d'aide écrite pour la personne qui tient l'accueil, « Pointer les présences à l'accueil » (ouvrir sa page, marquer une arrivée, une absence ou un départ avant la fin, ce qu'elle voit, quand son accès se termine). Un lien « Aide » y mène depuis sa page « Accès accueil » et depuis la page Jour J de l'événement.
 - **Prendre une issue** : une personne extérieure qui demande une issue en commentaire se la voit assigner par un workflow, si l'issue est ouverte aux contributeurs (`good first issue` ou `help wanted`), libre, hors fusion automatique, et si la personne n'a rien d'autre d'ouvert ; au-delà de 5 issues en cours, la demande attend le mainteneur, qui est mentionné dans chaque réponse (`CONTRIBUTING.md`, « Prendre une issue »). <!-- interne -->
 - **Planning de la semaine** : une nouvelle feuille imprimable montre une semaine entière sur une page, les jours en colonnes et les horaires en lignes, avec dans chaque case le prénom et l'initiale des inscrits et leur nombre sur les places (« 2/3 »). Le même tableau se télécharge en CSV. Pensé pour les permanences (#1507).
 - **Se former en une heure** : une nouvelle page, [Se former](/se-former), enchaîne treize vidéos dans l'ordre d'une première activité, de la mise en place de l'espace au bilan, en moins d'une heure.

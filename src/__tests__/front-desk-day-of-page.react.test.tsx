@@ -66,7 +66,7 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe("the front-desk day-of page", () => {
-  it("renders the board inside its own main and h1, without AddNeedPanel, HelpLink, sector filter or other admin pages", async () => {
+  it("renders the board inside its own main and h1, without AddNeedPanel, sector filter or other admin pages, and with one help link to the public documentation", async () => {
     const { container } = render(await FrontDeskDayOfPage(params))
     expect(screen.getAllByRole("main")).toHaveLength(1)
     const main = screen.getByRole("main")
@@ -82,10 +82,13 @@ describe("the front-desk day-of page", () => {
     expect(screen.queryByRole("heading", { name: "Ajouter un besoin" })).toBeNull()
     expect(screen.queryByText("Autres pages de l'événement")).toBeNull()
     expect(screen.queryByText(/Secteur/)).toBeNull()
-    // Every link is either the front-desk area or a phone number: no other admin page.
+    // Every link is the front-desk area, a phone number, or the one help link to the public
+    // documentation page written for this role: no other admin page.
     const links = [...container.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")!)
     expect(links.length).toBeGreaterThan(0)
-    for (const href of links) expect(href.startsWith("/admin/front-desk") || href.startsWith("tel:")).toBe(true)
+    const helpLinks = links.filter((href) => href.startsWith("/doc/"))
+    expect(helpLinks).toEqual(["/doc/pointer-les-presences-a-l-accueil"])
+    for (const href of links.filter((h) => !h.startsWith("/doc/"))) expect(href.startsWith("/admin/front-desk") || href.startsWith("tel:")).toBe(true)
     expect(fake.state.calls).toEqual(["adminEventAccess.findFirst", "event.findFirst"])
     // The role's page does not read the registration window: it renders no « Ajouter un besoin ».
     expect(fake.state.eventArgs?.select).not.toHaveProperty("registrationsOpen")
