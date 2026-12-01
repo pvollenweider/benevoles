@@ -43,6 +43,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Vocabulaire** : `docs/vocabulaire.md` fixe les deux écritures des heures et des durées, « 9 h 30 » dans une phrase et « 9h30 » dans une grille, une liste ou une étiquette. <!-- interne -->
 - **Tests unitaires** : couverture des aides d'affichage de la double authentification (`recoveryCodesFile`, `codeDigits`, `frenchLongDate`). <!-- interne -->
 - **Tests unitaires** : couverture de `org-link-paths`, `day-contact`, `shift-capacity-schema` et `min-volunteers-schema`. <!-- interne -->
+- **Tests unitaires** : couverture de `member-duplicates-schema` (corps de la demande « pas un doublon ») (#1575). <!-- interne -->
 
 ### Modifié
 
