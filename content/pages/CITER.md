@@ -41,7 +41,7 @@ benevol.app is free, open source software for planning volunteer shifts. An asso
 - **Prix** : le service hébergé est gratuit aujourd'hui, sans abonnement ni fonction payante. La page [Tarifs](TARIFS.md) dit comment le projet est financé.
 - **Où** : développé en Suisse, hébergé en France, avec une copie de sauvegarde chiffrée en Suisse. Le cadre est écrit dans l'[accord de sous-traitance](../legal/ACCORD-SOUS-TRAITANCE.md) et la [liste des sous-traitants](../legal/SOUS-TRAITANTS.md).
 - **Accessibilité** : la [déclaration d'accessibilité](ACCESSIBILITE.md) dit ce qui est testé et les limites connues.
-- **Qui** : conçu et maintenu par Philippe Vollenweider, avec les retours des associations qui l'utilisent. Voir le [Manifeste](MANIFESTE.md).
+- **Qui** : conçu et maintenu par Philippe Vollenweider. Le code est ouvert : des contributeurs y participent, et les associations qui l'utilisent orientent son évolution. Voir le [Manifeste](MANIFESTE.md).
 
 ## Ce que benevol.app n'est pas
 

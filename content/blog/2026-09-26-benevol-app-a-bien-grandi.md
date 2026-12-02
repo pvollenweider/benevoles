@@ -2,6 +2,7 @@
 title: benevol.app a bien grandi 🌱
 date: 2026-09-26
 summary: Cet été, l'appli a pris plusieurs sérieuses claques de croissance : liste d'attente, pages perso, responsables de secteur, jalons, âge minimum.
+image: /doc-img/admin-dashboard.png
 ---
 
 ## ÇA A BOUGÉ

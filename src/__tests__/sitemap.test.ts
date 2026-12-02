@@ -33,7 +33,7 @@ describe("sitemap on the apex host", () => {
     withHeaders({ host: "www.benevol.app" })
     const sitemap = (await import("../app/sitemap")).default
     const entries = await sitemap()
-    expect(entries.map((e) => e.url).slice(0, 28)).toEqual([
+    expect(entries.map((e) => e.url).slice(0, 29)).toEqual([
       "https://www.benevol.app/",
       "https://www.benevol.app/fonctionnalites",
       // The editorial page on volunteer scheduling (#767).
@@ -65,6 +65,8 @@ describe("sitemap on the apex host", () => {
       "https://www.benevol.app/nouveautes",
       // The product newsletters, archived (#944).
       "https://www.benevol.app/blog",
+      // The platform in four totals (src/lib/public-figures.ts).
+      "https://www.benevol.app/chiffres",
       "https://www.benevol.app/accessibilite",
       // Privacy and terms (#747), written in their page.tsx: no source file, so no lastmod.
       "https://www.benevol.app/legal/privacy",
@@ -79,15 +81,15 @@ describe("sitemap on the apex host", () => {
     // without VIDEO_MEDIA_BASE_URL none can be played, so none is indexed.
     const { readDocUnits } = await import("../lib/doc-units")
     const units = readDocUnits()
-    expect(entries.map((e) => e.url).slice(28, 28 + units.length)).toEqual(units.map((u) => `https://www.benevol.app/doc/${u.slug}`))
+    expect(entries.map((e) => e.url).slice(29, 29 + units.length)).toEqual(units.map((u) => `https://www.benevol.app/doc/${u.slug}`))
     // Then the blog posts of content/blog/ (#944), newest first, each dated the day it was sent.
     const { readBlogPosts } = await import("../lib/blog")
     const posts = readBlogPosts()
-    expect(entries.map((e) => e.url).slice(28 + units.length, 28 + units.length + posts.length)).toEqual(posts.map((p) => `https://www.benevol.app/blog/${p.slug}`))
+    expect(entries.map((e) => e.url).slice(29 + units.length, 29 + units.length + posts.length)).toEqual(posts.map((p) => `https://www.benevol.app/blog/${p.slug}`))
     // Then the practical guides of content/ressources/ (#1258), most useful first, dated their last check.
     const { readRessources } = await import("../lib/ressources")
     const guides = readRessources()
-    expect(entries.map((e) => e.url).slice(28 + units.length + posts.length)).toEqual(guides.map((g) => `https://www.benevol.app/ressources/${g.slug}`))
+    expect(entries.map((e) => e.url).slice(29 + units.length + posts.length)).toEqual(guides.map((g) => `https://www.benevol.app/ressources/${g.slug}`))
     expect(entries.at(-1)?.lastModified).toEqual(new Date(`${guides.at(-1)!.updated}T00:00:00Z`))
     expect(entries.map((e) => e.url)).toContain("https://www.benevol.app/doc/revenir-sur-la-page-d-inscription")
     expect(entries.map((e) => e.url)).toContain("https://www.benevol.app/doc/configurer-les-creneaux")

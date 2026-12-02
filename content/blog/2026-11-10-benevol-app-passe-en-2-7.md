@@ -2,6 +2,7 @@
 title: benevol.app passe en 2.7 : les secteurs pour tous, et un jour J plus souple
 date: 2026-11-10
 summary: Secteurs pour tous, besoin de dernière minute le jour J, « Je ne peux pas » par créneau et ménage des membres en une fois.
+image: /doc-img/admin-sector-leaders.png
 version: 2.7.0
 ---
 

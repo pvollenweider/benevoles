@@ -4,6 +4,8 @@ import { publicPageJsonLd } from "@/lib/structured-data"
 import { loadDocLastmod } from "@/lib/doc-lastmod-load"
 import JsonLd from "@/components/public/JsonLd"
 import FeaturesPage from "@/components/public/FeaturesPage"
+import { pagePicture } from "@/components/public/PagePictures"
+import { sectionPicture } from "@/components/public/SectionPictures"
 import { featuresPageFaq, renderFeaturesPage } from "@/lib/public-content"
 import { apexBaseUrl } from "@/lib/urls"
 import { env } from "@/lib/env"
@@ -25,7 +27,7 @@ export default function Page() {
       {/* The page, its breadcrumb, the application it presents and its FAQ (#951), the questions
           the page renders (src/lib/structured-data.ts). */}
       <JsonLd data={publicPageJsonLd("/fonctionnalites", apexBaseUrl(), featuresPageFaq(page), loadDocLastmod())} />
-      <FeaturesPage page={page} />
+      <FeaturesPage page={page} picture={pagePicture("/fonctionnalites")} sectionArt={(sectionId) => sectionPicture("/fonctionnalites", sectionId)} />
     </>
   )
 }

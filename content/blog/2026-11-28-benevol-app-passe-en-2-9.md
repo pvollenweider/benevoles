@@ -2,6 +2,7 @@
 title: benevol.app passe en 2.9 : toutes ses inscriptions en un lien, une page d'inscription plus lisible
 date: 2026-11-28
 summary: Une page pour toutes les inscriptions, 50 modèles de messages, un créneau à partager seul, des créneaux qui se chevauchent, une frise plus lisible.
+image: /doc-img/public-my-page.png
 version: 2.9.0
 ---
 

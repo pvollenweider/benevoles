@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { releasePath } from "@/lib/changelog-versions"
 import { AUDIENCE_INDEX_PATH, AUDIENCE_PAGES, DOC_GUIDES, PUBLIC_PAGES, linkSourcesToRoutes, pageAvailable, splitTitle, type PublicPage } from "@/lib/doc-pages"
 import { markdownPathFor } from "@/lib/markdown-paths"
 import { DOC_GROUPS, docUnitAudience, sortDocUnits, type DocUnit } from "@/lib/doc-units"
@@ -132,12 +133,13 @@ export function docUnitSection(unit: DocUnit, base: string): LlmsSection {
 
 /** The released versions of /nouveautes as /llms-full.txt writes them, each under its anchored heading. */
 export function releasesMarkdown(releases: readonly ChangelogRelease[], base: string, repositoryUrl: string): string {
+  const versions = releases.map((r) => r.version)
   return releases
     .map((release) =>
       [
         `## Version ${release.version} — ${formatReleaseDate(release.date)}`,
         "",
-        `Adresse : ${absoluteUrl(base, `/nouveautes#${release.version}`)}`,
+        `Adresse : ${absoluteUrl(base, releasePath(release.version, versions))}`,
         "",
         repositoryLinks(portableMarkdown(releaseMarkdown(release), base, "/nouveautes"), repositoryUrl),
       ].join("\n"),
@@ -184,7 +186,7 @@ export function portableMarkdown(markdown: string, base: string, pagePath: strin
 const link = (title: string, url: string, note?: string) => `- [${title}](${url})${note ? `: ${note}` : ""}`
 
 /** Pages of the hosted service listed after the price: the manifesto (#1259), the citation page (#1323), the free software page (#1326), the service continuity page (#1357), then practical pages (#871, #1258). */
-export const RESOURCE_PATHS = ["/manifeste", "/citer", "/logiciel-libre-benevoles", "/continuite-du-service", "/se-former", "/tableur-ou-outil-dedie", "/ressources"]
+export const RESOURCE_PATHS = ["/manifeste", "/citer", "/logiciel-libre-benevoles", "/continuite-du-service", "/se-former", "/tableur-ou-outil-dedie", "/chiffres", "/ressources"]
 
 /**
  * The identity block of /llms.txt and /llms-full.txt (#1323), from CITER.md: the exact name, the
