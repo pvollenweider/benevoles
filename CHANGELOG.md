@@ -56,6 +56,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Tests unitaires** : couverture de `member-merge-schema` (corps des demandes d'aperçu et de fusion de membres) (#1574). <!-- interne -->
 - **Tests unitaires** : couverture de `question-role-data` (postes d'un événement lus depuis ses créneaux actifs) (#1576). <!-- interne -->
 - **Tests unitaires** : couverture de `invitation-outbox` (emails d'invitation encore en file d'attente et verrous par adresse) (#1577). <!-- interne -->
+- **Tests unitaires** : couverture de `draft-assignments-lifecycle` (brouillons d'affectation lors de la fusion de deux membres) (#1578). <!-- interne -->
 
 ### Modifié
 
