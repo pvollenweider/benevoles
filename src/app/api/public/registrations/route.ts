@@ -6,7 +6,7 @@ import { ORG_HEADER } from "@/lib/org-subdomain"
 import { NextResponse } from "next/server"
 import { birthDateSchema } from "@/lib/civil-date"
 import { prisma } from "@/lib/prisma"
-import { generateToken } from "@/lib/utils"
+import { formatCalendarDay, generateToken } from "@/lib/utils"
 import { deliverAfterResponse, enqueueNotifications } from "@/lib/notifications/outbox"
 import { buildSignupNotifications, type CreatedRegistration } from "@/lib/signup-notifications"
 import { groupsConfirmation, queueAddedShiftsConfirmation } from "@/lib/notifications/added-shifts-confirmation"
@@ -745,7 +745,7 @@ export async function POST(req: Request) {
               shifts: placements.map((p) => ({
                 label: p.shift.label,
                 roleName: p.shift.roleName,
-                date: p.shift.date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }),
+                date: formatCalendarDay(p.shift.date),
                 startTime: p.shift.startTime,
                 endTime: p.shift.endTime,
                 waitlist: p.placement.status === "waiting",

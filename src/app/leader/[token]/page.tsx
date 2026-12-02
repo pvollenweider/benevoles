@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { useParams } from "next/navigation"
 import { fmtRange } from "@/lib/gantt-utils"
-import { slugify } from "@/lib/utils"
+import { formatCalendarDay, slugify } from "@/lib/utils"
 import PublicFooter from "@/components/PublicFooter"
 import OrgUnavailableNotice from "@/components/public/OrgUnavailableNotice"
 import { isOrgUnavailable, orgUnavailableContact } from "@/lib/org-lifecycle"
@@ -189,7 +189,7 @@ export default function SectorLeaderPage() {
             <ul role="list" className="mt-2 space-y-1 text-sm text-gray-900">
               {belowMinimum.map((s) => (
                 <li key={shiftKey(s)}>
-                  {s.label}, {new Date(s.date).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })} · {fmtRange(s.startTime, s.endTime)}
+                  {s.label}, {formatCalendarDay(s.date)} · {fmtRange(s.startTime, s.endTime)}
                   <StaffingLine s={s} />
                 </li>
               ))}
@@ -204,7 +204,7 @@ export default function SectorLeaderPage() {
         ) : (
           <div className="space-y-4">
             {groups.map((group) => {
-              const date = new Date(group.date).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })
+              const date = formatCalendarDay(group.date)
               // Shift labels are free text — HTML ids can't contain whitespace, hence slugify().
               const headingId = `shift-${slugify(group.key) || "creneau"}`
               return (
