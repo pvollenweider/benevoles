@@ -18,6 +18,14 @@ describe("successPath", () => {
     expect(Object.fromEntries(q)).toEqual({ org: "a", token: "tok", waitlist: "1", requested: "2", active: "1" })
   })
 
+  // A place on one shift and the waiting list on another: the confirmation must be able to say so.
+  it("carries the number of shifts on a waiting list when the sign-up also got places", () => {
+    expect(query(successPath("fete", { waitlistShifts: 2, activeShifts: 1 }, new URLSearchParams(), false)).get("waitlisted")).toBe("2")
+    // Everything on the waiting list: the page is already about it, nothing more to carry.
+    expect(query(successPath("fete", { onWaitlist: true, waitlistShifts: 2 }, new URLSearchParams(), false)).has("waitlisted")).toBe(false)
+    expect(query(successPath("fete", { waitlistShifts: 0 }, new URLSearchParams(), false)).has("waitlisted")).toBe(false)
+  })
+
   it("leaves out the requested shifts when there are none, active defaults to 0", () => {
     expect(query(successPath("fete", { requestedShifts: 0 }, new URLSearchParams(), false)).has("requested")).toBe(false)
     expect(query(successPath("fete", { requestedShifts: 3 }, new URLSearchParams(), false)).get("active")).toBe("0")

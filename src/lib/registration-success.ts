@@ -15,6 +15,8 @@ import { setUpdatedParams, type SignupUpdates } from "./signup-updates"
 export interface SignupResult {
   editToken?: string | null
   onWaitlist?: boolean
+  /** How many of the shifts are on a waiting list; carried only when the sign-up got more than that. */
+  waitlistShifts?: number | string | null
   requestedShifts?: number | string | null
   activeShifts?: number | string | null
   /** What a sign-up from the personal page updated (#1013), said by the confirmation. */
@@ -33,6 +35,8 @@ export function successPath(eventSlug: string, result: SignupResult, current: UR
   if (org) params.set("org", org)
   if (result.editToken) params.set("token", result.editToken)
   if (result.onWaitlist) params.set("waitlist", "1")
+  // A place or a request on some shifts, the waiting list on others: the page says which part is not a place.
+  else if (Number(result.waitlistShifts) > 0) params.set("waitlisted", String(result.waitlistShifts))
   if (Number(result.requestedShifts) > 0) {
     params.set("requested", String(result.requestedShifts))
     params.set("active", String(result.activeShifts ?? 0))
