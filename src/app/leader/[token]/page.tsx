@@ -1,6 +1,7 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { flushSync } from "react-dom"
 import { useParams } from "next/navigation"
 import { fmtRange } from "@/lib/gantt-utils"
 import { formatCalendarDay, slugify } from "@/lib/utils"
@@ -15,6 +16,8 @@ import { telHref } from "@/lib/shift-info"
 import SectorLeaderRoster, { type RosterRegistration, type RosterStaffing } from "@/components/public/SectorLeaderRoster"
 import { leaderRosterCount } from "@/lib/leader-roster"
 import { titleWithSiteName } from "@/lib/document-title"
+import { announce } from "@/lib/announce"
+import { availabilityLinkFailure } from "@/lib/availability-link-failure"
 import LinksToPages from "@/components/ReadBeforeLinks"
 
 type RegistrationItem = {
@@ -96,6 +99,26 @@ function groupByShift(registrations: RegistrationItem[]): ShiftGroup[] {
   return Array.from(groups.values())
 }
 
+/**
+ * Why the page could not be shown (#1593). Only a 404 means the link is dead: too many attempts,
+ * a server error or a lost connection keep the link and offer to try again.
+ */
+type Failure = { kind: "not_found"; message: string | null } | { kind: "too_many" | "unavailable" | "offline" }
+type Loaded = { data: PageData } | { failure: Failure } | { orgUnavailable: { contact: string | null } }
+
+const FAILURE_TITLE: Record<Failure["kind"], string> = {
+  not_found: "Lien introuvable",
+  too_many: "Trop de tentatives",
+  unavailable: "Page indisponible pour le moment",
+  offline: "Connexion impossible",
+}
+
+const FAILURE_TEXT: Record<Exclude<Failure["kind"], "not_found">, string> = {
+  too_many: "Ce lien a été ouvert trop de fois en peu de temps. Attendez quelques minutes, puis réessayez.",
+  unavailable: "La page n'a pas pu être chargée. Le problème ne vient pas de votre lien, gardez-le\u00a0: réessayez dans quelques minutes.",
+  offline: "La page n'a pas pu être chargée : vérifiez votre connexion à internet, puis réessayez.",
+}
+
 export default function SectorLeaderPage() {
   const params = useParams()
   const token = params.token as string
@@ -103,41 +126,96 @@ export default function SectorLeaderPage() {
   const [data, setData] = useState<PageData | null>(null)
   // Not shaped like a token: no request, the page says the link is invalid straight away.
   const [loading, setLoading] = useState(() => isTokenShaped(token))
-  const [error, setError] = useState<string | null>(null)
+  const [failure, setFailure] = useState<Failure | null>(null)
   // The organisation is deactivated or suspended: a page of its own, without any of the roster.
   const [orgUnavailable, setOrgUnavailable] = useState<{ contact: string | null } | null>(null)
+  const [retrying, setRetrying] = useState(false)
+  const [retryStatus, setRetryStatus] = useState("")
+  const [retried, setRetried] = useState(false)
+  const failureTitleRef = useRef<HTMLHeadingElement>(null)
+  const url = tokenPath("/api/public/leader", token)
+
+  /** What the link gives: the page, or why not (#1593); nothing is set here, so it can run from an effect. */
+  const fetchPage = useCallback(async (): Promise<Loaded> => {
+    try {
+      const r = await fetch(url!)
+      const d = await r.json().catch(() => ({}))
+      if (isOrgUnavailable(d)) return { orgUnavailable: { contact: orgUnavailableContact(d) } }
+      if (!r.ok || d.error) {
+        const kind = r.ok ? "not_found" : availabilityLinkFailure(r.status)
+        return { failure: kind === "not_found" ? { kind, message: typeof d.error === "string" ? d.error : null } : { kind } }
+      }
+      return { data: d as PageData }
+    } catch {
+      return { failure: { kind: "offline" } }
+    }
+  }, [url])
+
+  const apply = useCallback((loaded: Loaded) => {
+    if ("data" in loaded) { setFailure(null); setData(loaded.data) }
+    else if ("failure" in loaded) setFailure(loaded.failure)
+    else setOrgUnavailable(loaded.orgUnavailable)
+    setLoading(false)
+  }, [])
 
   useEffect(() => {
-    const url = tokenPath("/api/public/leader", token)
     if (!url) return
-    fetch(url)
-      .then((r) => r.json())
-      .then((d) => {
-        if (isOrgUnavailable(d)) setOrgUnavailable({ contact: orgUnavailableContact(d) })
-        else if (d.error) setError(d.error)
-        else setData(d)
-        setLoading(false)
-      })
-      .catch(() => {
-        setError("Une erreur est survenue.")
-        setLoading(false)
-      })
-  }, [token])
+    let live = true
+    void fetchPage().then((loaded) => { if (live) apply(loaded) })
+    return () => { live = false }
+  }, [url, fetchPage, apply])
 
   useEffect(() => {
     if (data) document.title = titleWithSiteName(data.heading ?? `Responsable · ${data.roleName}`)
-  }, [data])
+    else if (failure) document.title = titleWithSiteName(FAILURE_TITLE[failure.kind])
+  }, [data, failure])
+
+  async function retry() {
+    if (retrying) return
+    setRetrying(true)
+    setRetried(true)
+    setRetryStatus("")
+    const loaded = await fetchPage()
+    // Rendered now, so the focus below finds the new page's title.
+    flushSync(() => { apply(loaded); setRetrying(false) })
+    const ok = !("failure" in loaded) || loaded.failure.kind === "not_found"
+    // The page that replaced the button (the roster, a dead link): focus on its title.
+    if (ok) {
+      const title = failureTitleRef.current ?? document.querySelector<HTMLElement>("main h1")
+      if (title && !title.hasAttribute("tabindex")) title.setAttribute("tabindex", "-1")
+      title?.focus()
+      return
+    }
+    announce(setRetryStatus, "Toujours impossible de charger la page. Réessayez dans un moment.")
+  }
 
   if (loading) return <div role="status" className="flex items-center justify-center min-h-screen text-gray-500">Chargement…</div>
 
-  if (orgUnavailable) return <OrgUnavailableNotice audience="leader" contact={orgUnavailable.contact} />
+  if (orgUnavailable) return <OrgUnavailableNotice audience="leader" contact={orgUnavailable.contact} focusHeading={retried} />
 
-  if (error || !data) {
+  if (failure || !data) {
+    // A value that is not a token makes no request: the link is invalid straight away.
+    const f: Failure = failure ?? { kind: "not_found", message: null }
     return (
       <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-        <div className="max-w-md w-full bg-white rounded-2xl border border-gray-200 p-8 text-center">
-          <h1 className="text-lg font-semibold text-gray-700 mb-2">Lien introuvable</h1>
-          <p className="text-sm text-gray-500">{error ?? "Ce lien n'est plus valide."}</p>
+        <div className="max-w-md w-full bg-white rounded-2xl border border-gray-200 p-8 text-center space-y-3" data-leader-failure={f.kind}>
+          <h1 ref={failureTitleRef} tabIndex={-1} className="text-lg font-semibold text-gray-700 outline-none">{FAILURE_TITLE[f.kind]}</h1>
+          {f.kind === "not_found" ? (
+            <p className="text-sm text-gray-500">{f.message ?? "Ce lien n'est plus valide."}</p>
+          ) : (
+            <>
+              <p className="text-sm text-gray-700">{FAILURE_TEXT[f.kind]}</p>
+              <button
+                type="button"
+                onClick={() => void retry()}
+                aria-disabled={retrying || undefined}
+                className="min-h-11 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 aria-disabled:cursor-wait focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+              >
+                {retrying ? "Nouvelle tentative…" : "Réessayer"}
+              </button>
+              <p role="status" className={retryStatus ? "text-sm text-gray-800" : "sr-only"}>{retryStatus}</p>
+            </>
+          )}
         </div>
       </main>
     )
