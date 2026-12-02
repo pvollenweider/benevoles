@@ -23,7 +23,7 @@ describe("/nouveautes metadata", () => {
     const m = await generateMetadata({ searchParams: Promise.resolve({ version }) })
     expect(titleOf(m)).toContain(`: version ${version}`)
     expect(titleOf(m)).toMatch(/\| benevol\.app$/)
-    expect(String(m.alternates?.canonical)).toMatch(new RegExp(`/nouveautes\\?version=${version.replace(/\./g, "\\.")}$`))
+    expect(String(m.alternates?.canonical).endsWith(`/nouveautes?version=${version}`)).toBe(true)
     expect((m.openGraph as { title?: string }).title).toBe(titleOf(m))
     expect((m.twitter as { title?: string }).title).toBe(titleOf(m))
   })
