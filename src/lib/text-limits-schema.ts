@@ -4,6 +4,9 @@
 import { z } from "zod"
 import { MEMBER_TAG_MAX, MEMBER_TAGS_MAX, tooLongMessage } from "./text-limits"
 
+/** Not empty once trimmed (#1565): a shift's poste name and label, on creation and on update. */
+export const notBlank = (value: string) => value.trim().length > 0
+
 /** A string capped at `max` characters, with a French message naming the field (text-limits.ts). */
 export function cappedText(max: number, label: string) {
   return z.string().max(max, { message: tooLongMessage(label, max) })

@@ -16,7 +16,7 @@ import { cancelShift } from "@/lib/shift-cancel"
 import { registrationToken } from "@/lib/token-vault"
 import { collectNotifications, deliverAfterResponse, enqueueNotifications } from "@/lib/notifications/outbox"
 import { validationError } from "@/lib/api-error"
-import { cappedText } from "@/lib/text-limits-schema"
+import { cappedText, notBlank } from "@/lib/text-limits-schema"
 import { SHIFT_DESCRIPTION_MAX, SHIFT_INTERNAL_NOTES_MAX, SHIFT_LABEL_MAX, SHIFT_LOCATION_DETAILS_MAX, SHIFT_ROLE_NAME_MAX } from "@/lib/text-limits"
 import { SHIFT_CONTACT_NAME_MAX, SHIFT_CONTACT_PHONE_MAX, SHIFT_INSTRUCTIONS_MAX } from "@/lib/shift-info"
 import { minVolunteersProblem } from "@/lib/staffing"
@@ -24,9 +24,6 @@ import { liveRoleShifts, ROLE_SETTINGS_SELECT, roleSettingsOf } from "@/lib/role
 import { endSwapsIn } from "@/lib/shift-swap-server"
 import { shiftMateriallyChanged } from "@/lib/shift-swaps"
 import { checkScheduleEdit, scheduleEditRefusalBody, ScheduleEditRefusalError } from "@/lib/workload-guard"
-
-/** Not empty once trimmed (#1565): creation requires both, and every list groups shifts by poste. */
-const notBlank = (value: string) => value.trim().length > 0
 
 const schema = z.object({
   roleName: cappedText(SHIFT_ROLE_NAME_MAX, "Le nom du poste").refine(notBlank, { message: "Le nom du poste est obligatoire." }).optional(),
