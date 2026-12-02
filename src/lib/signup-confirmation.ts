@@ -128,6 +128,19 @@ export function cancelledState(reason: string | null): "replaced" | "expired" | 
   return reason === "replaced" ? "replaced" : reason === "expired" ? "expired" : "cancelled"
 }
 
+/**
+ * The page a 410 from the confirm route leads to (#1592), from its `code`: replaced, cancelled and
+ * expired have their own view; « gone » (the places were taken meanwhile, nothing left to confirm)
+ * is the view the page shows when it is opened again in that case, « Ce lien n'est plus valable ».
+ * An unknown code keeps the former default, « expiré ».
+ */
+export function confirmRefusedState(code: unknown): "replaced" | "cancelled" | "invalid" | "expired" {
+  if (code === "replaced") return "replaced"
+  if (code === "cancelled") return "cancelled"
+  if (code === "gone") return "invalid"
+  return "expired"
+}
+
 /** The decision of a confirmation click, before any write. */
 export type SignupConfirmationDecision = "pending" | "confirmed" | "expired" | "replaced" | "cancelled" | "gone" | "invalid"
 
