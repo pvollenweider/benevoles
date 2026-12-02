@@ -147,6 +147,10 @@ export function memberHoursCsv(rows: MemberHoursExportRow[], rate?: VolunteerHou
     (acc, r) => ({ shiftsCount: acc.shiftsCount + r.shiftsCount, plannedHours: acc.plannedHours + r.plannedHours, attestedHours: acc.attestedHours + r.attestedHours, endedEarlyCount: acc.endedEarlyCount + (r.endedEarlyCount ?? 0) }),
     { shiftsCount: 0, plannedHours: 0, attestedHours: 0, endedEarlyCount: 0 },
   )
+  // The members' hours are already rounded to two decimals; adding them in floating point leaks
+  // artefacts (1.1 + 2.2 = 3.3000000000000003), so the total is rounded back to two decimals (#1552).
+  total.plannedHours = Math.round(total.plannedHours * 100) / 100
+  total.attestedHours = Math.round(total.attestedHours * 100) / 100
   const header = ["Prénom", "Nom", "Événements", "Créneaux", "Heures prévues", "Heures attestées", "Participations terminées avant la fin"]
   const lines: unknown[][] = rows.map((r) => [r.firstName, r.lastName, r.eventsCount, r.shiftsCount, r.plannedHours, r.attestedHours, r.endedEarlyCount ?? 0])
   const totalLine: unknown[] = ["Total", "", "", total.shiftsCount, total.plannedHours, total.attestedHours, total.endedEarlyCount]
