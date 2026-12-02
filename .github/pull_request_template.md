@@ -20,5 +20,8 @@
 - [ ] Migration qui transforme des données existantes : scénario dans `src/__integration__/migration-upgrade.int.test.ts`
 - [ ] Aucune migration déjà appliquée modifiée (vérifié par la CI)
 
+## Licence
+- [ ] Je place ma contribution sous licence AGPL-3.0-only et je confirme avoir le droit de la soumettre (CONTRIBUTING, « Licence et droits des contributions »)
+
 ## Issues liées
 Closes #
