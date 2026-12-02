@@ -25,9 +25,12 @@ import { endSwapsIn } from "@/lib/shift-swap-server"
 import { shiftMateriallyChanged } from "@/lib/shift-swaps"
 import { checkScheduleEdit, scheduleEditRefusalBody, ScheduleEditRefusalError } from "@/lib/workload-guard"
 
+/** Not empty once trimmed (#1565): creation requires both, and every list groups shifts by poste. */
+const notBlank = (value: string) => value.trim().length > 0
+
 const schema = z.object({
-  roleName: cappedText(SHIFT_ROLE_NAME_MAX, "Le nom du poste").optional(),
-  label: cappedText(SHIFT_LABEL_MAX, "Le libellé du créneau").optional(),
+  roleName: cappedText(SHIFT_ROLE_NAME_MAX, "Le nom du poste").refine(notBlank, { message: "Le nom du poste est obligatoire." }).optional(),
+  label: cappedText(SHIFT_LABEL_MAX, "Le libellé du créneau").refine(notBlank, { message: "Le libellé du créneau est obligatoire." }).optional(),
   description: cappedText(SHIFT_DESCRIPTION_MAX, "La description du créneau").optional().nullable(),
   date: civilDateSchema.optional(),
   startTime: clockSchema.optional(),
