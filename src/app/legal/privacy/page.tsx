@@ -38,11 +38,11 @@ export default function PrivacyPage() {
       <p>benevol.app est à la fois responsable du traitement et sous-traitant, selon les données :</p>
       <ul>
         <li>
-          <strong>Données des organisateurs d&apos;Organisations</strong> (nom, e-mail, mot de
+          <strong>Données des organisateurs d&apos;Organisations</strong> (nom, email, mot de
           passe) : benevol.app est <strong>responsable du traitement</strong>.
         </li>
         <li>
-          <strong>Données des bénévoles</strong> (nom, e-mail, disponibilités, présences) :
+          <strong>Données des bénévoles</strong> (nom, email, disponibilités, présences) :
           l&apos;Organisation est <strong>responsable du traitement</strong> ; benevol.app est{" "}
           <strong>sous-traitant</strong> agissant sur instruction de l&apos;Organisation.
         </li>
@@ -70,7 +70,7 @@ export default function PrivacyPage() {
           </thead>
           <tbody>
             <tr>
-              <td>Nom, adresse e-mail</td>
+              <td>Nom, adresse email</td>
               <td>Création et gestion du compte</td>
               <td>Exécution du contrat</td>
               <td>Durée du compte ; effacé avec l&apos;Organisation désactivée par l&apos;opérateur du service, au nettoyage quotidien qui suit {RETENTION_DAYS.deactivatedOrganization} jours sans modification de l&apos;Organisation (pas en cas de suspension ni de désactivation faute d&apos;activité)</td>
@@ -90,7 +90,7 @@ export default function PrivacyPage() {
       </p>
       <p>
         Un <strong>accès accueil</strong> est un compte créé par un propriétaire pour une personne
-        extérieure à l&apos;équipe, limité à un événement. Il contient son nom, son adresse e-mail et
+        extérieure à l&apos;équipe, limité à un événement. Il contient son nom, son adresse email et
         un mot de passe, ainsi que l&apos;événement auquel elle a accès. Il est effacé{" "}
         {RETENTION_DAYS.frontDeskAccount} jours après la fin de son dernier accès, ou avec
         l&apos;Organisation.
@@ -110,13 +110,13 @@ export default function PrivacyPage() {
           </thead>
           <tbody>
             <tr>
-              <td>Demande d&apos;espace : nom de l&apos;association, sa description et son besoin, votre nom et votre adresse e-mail, et, si vous y répondez, comment vous avez connu le site</td>
+              <td>Demande d&apos;espace : nom de l&apos;association, sa description et son besoin, votre nom et votre adresse email, et, si vous y répondez, comment vous avez connu le site</td>
               <td>Vérifier l&apos;adresse, créer l&apos;espace et son compte, examiner la demande avant d&apos;activer l&apos;espace ; la réponse facultative sert à savoir comment les associations découvrent le service (des totaux par réponse, sans suivi)</td>
               <td>Mesures précontractuelles prises à votre demande</td>
               <td>{RETENTION_DAYS.signupRequest} jours après la demande, confirmée ou non ; la description et la réponse facultative restent ensuite sur la fiche de l&apos;espace, visibles de l&apos;opérateur seulement, et suivent l&apos;Organisation</td>
             </tr>
             <tr>
-              <td>Liste de blocage : adresse e-mail ou nom de domaine bloqué, ou empreinte d&apos;une adresse IP (jamais l&apos;adresse en clair), avec la raison et l&apos;échéance</td>
+              <td>Liste de blocage : adresse email ou nom de domaine bloqué, ou empreinte d&apos;une adresse IP (jamais l&apos;adresse en clair), avec la raison et l&apos;échéance</td>
               <td>Empêcher les demandes abusives (envoi de spam, usurpation)</td>
               <td>Intérêt légitime</td>
               <td>Jusqu&apos;au retrait de l&apos;entrée ou à son échéance ; une adresse IP est toujours bloquée pour une durée limitée ({IP_MAX_DAYS} jours au plus)</td>
@@ -132,7 +132,7 @@ export default function PrivacyPage() {
       </div>
       <p>
         Une demande bloquée ou trop rapide reçoit la même réponse que les autres, et rien n&apos;est
-        enregistré. L&apos;e-mail de confirmation ne reprend aucun texte saisi dans le formulaire.
+        enregistré. L&apos;email de confirmation ne reprend aucun texte saisi dans le formulaire.
       </p>
 
       <h3 id="journaux-serveur">2.3 Visiteurs du site : journaux du serveur</h3>
@@ -180,7 +180,7 @@ export default function PrivacyPage() {
 
       <h2>3. Données que nous traitons en qualité de sous-traitant</h2>
       <p>
-        Les données que les Organisations collectent sur leurs bénévoles (nom, e-mail,
+        Les données que les Organisations collectent sur leurs bénévoles (nom, email,
         disponibilités, présences, notes éventuelles) sont traitées exclusivement pour le compte de
         l&apos;Organisation concernée.
       </p>
@@ -274,7 +274,7 @@ export default function PrivacyPage() {
           de l&apos;application et de la base de données PostgreSQL auto-hébergée
         </li>
         <li>
-          <strong>Service e-mail transactionnel</strong> : Gandi (France) — envoi des notifications
+          <strong>Service email transactionnel</strong> : Gandi (France) — envoi des notifications
         </li>
         <li>
           <strong>Suivi des erreurs techniques</strong> : Sentry (région Union européenne, Allemagne) —
@@ -292,7 +292,7 @@ export default function PrivacyPage() {
         </li>
       </ul>
       <p>
-        L&apos;hébergeur, le service e-mail et le suivi des erreurs sont liés par un accord de traitement
+        L&apos;hébergeur, le service email et le suivi des erreurs sont liés par un accord de traitement
         de données conforme aux exigences du RGPD. L&apos;accord de traitement d&apos;Infomaniak pour
         Swiss Backup est en cours de vérification. Jusqu&apos;à leur suppression, les anciennes
         copies sur Dropbox relèvent d&apos;un compte personnel, sans accord de traitement spécifique ;
@@ -408,7 +408,7 @@ export default function PrivacyPage() {
       <p>
         Nous pouvons mettre à jour cette politique à tout moment. La date de dernière mise à jour
         est indiquée en haut du document. Pour les modifications substantielles, nous notifierons
-        les organisateurs par e-mail.
+        les organisateurs par email.
       </p>
 
       <h2>9. Contact</h2>
