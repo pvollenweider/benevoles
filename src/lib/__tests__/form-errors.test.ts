@@ -9,12 +9,26 @@ describe("describeSignupFailure", () => {
     expect(f).toMatchObject({ kind: "conflict", message: "Âge minimum non atteint pour : Bar (18 ans).", retryable: false, maybeRecorded: false })
     expect(f.hint).not.toBe(SIGNUP_RETRY_HINT)
     expect(f.hint).toMatch(/planning/)
+    expect(f.hint).toMatch(/réponse/)
     expect(`${f.title} ${f.hint}`).not.toMatch(/connexion/i)
   })
 
-  it("a 404 (event unpublished meanwhile) is not retryable and has no connection hint (#1591)", () => {
+  it.each([
+    ["a reserved poste", { error: "Ce poste est réservé.", reservedRole: "Bar" }],
+    ["an answer condition (#962)", { error: "Ce créneau demande une autre réponse à « Permis ».", questionErrors: [{ questionId: "q1", message: "…" }] }],
+  ])("a 403 for %s gets the same outcome: its sentence, planning or answer, not retryable", (_case, body) => {
+    const f = describeSignupFailure({ status: 403, body })
+    expect(f).toMatchObject({ kind: "conflict", message: body.error, retryable: false, maybeRecorded: false })
+    expect(f.hint).toMatch(/planning/)
+    expect(f.hint).toMatch(/réponse/)
+  })
+
+  it("a 404 (event no longer published) asks to reload the page, without the planning button's kind (#1591)", () => {
     const f = describeSignupFailure({ status: 404, body: { error: "Événement introuvable" } })
-    expect(f).toMatchObject({ kind: "conflict", message: "Événement introuvable", retryable: false, maybeRecorded: false })
+    expect(f).toMatchObject({ kind: "unavailable", message: "Événement introuvable", retryable: false, maybeRecorded: false })
+    // « Revenir au planning » is shown for conflict and duplicate only
+    expect(["conflict", "duplicate"]).not.toContain(f.kind)
+    expect(f.hint).toMatch(/^Recharge la page/)
     expect(f.hint).not.toBe(SIGNUP_RETRY_HINT)
     expect(`${f.title} ${f.hint}`).not.toMatch(/connexion/i)
   })

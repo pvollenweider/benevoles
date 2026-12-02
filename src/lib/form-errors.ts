@@ -7,7 +7,7 @@
  * may have been recorded anyway. Built on the API error shape `{ error, details? }`.
  */
 
-export type FailureKind = "validation" | "conflict" | "duplicate" | "stale_link" | "busy" | "rate_limit" | "network" | "server"
+export type FailureKind = "validation" | "conflict" | "duplicate" | "stale_link" | "busy" | "rate_limit" | "network" | "server" | "unavailable"
 
 export type Failure = {
   kind: FailureKind
@@ -73,12 +73,15 @@ export function describeSignupFailure(i: FailureInput): Failure {
   }
   if (i.status === 403) {
     // A refusal a retry cannot fix (#1591): minimum age not reached, a poste reserved to other
-    // answers. The server's sentence says which shift; changing the choice is the way on.
-    return { kind: "conflict", title: "Inscription impossible sur ces créneaux", message: msg ?? "Ces créneaux ne sont pas ouverts à ton inscription.", hint: "Reviens au planning pour changer ton choix ; tes informations restent remplies.", retryable: false, maybeRecorded: false }
+    // answers, or an answer condition (#962, where the form also marks the question). The server's
+    // sentence says which shift or answer; changing the choice or the answer is the way on.
+    return { kind: "conflict", title: "Inscription impossible sur ces créneaux", message: msg ?? "Ces créneaux ne sont pas ouverts à ton inscription.", hint: "Reviens au planning pour changer ton choix, ou vérifie ta réponse ; tes informations restent remplies.", retryable: false, maybeRecorded: false }
   }
   if (i.status === 404) {
-    // The event was unpublished or removed meanwhile (#1591): trying again gives the same answer.
-    return { kind: "conflict", title: "Cet événement n'est plus ouvert aux inscriptions", message: msg ?? "Événement introuvable.", hint: "Reviens à la page de l'événement : il a peut-être été retiré ou modifié. Rien n'a été enregistré.", retryable: false, maybeRecorded: false }
+    // No published event of this organisation at this address any more (#1591): trying again gives
+    // the same answer. Its own kind, so the alert offers no « Revenir au planning »: the planning
+    // shown is the stale one, reloading the page shows where things stand.
+    return { kind: "unavailable", title: "Cet événement n'est plus ouvert aux inscriptions", message: msg ?? "Événement introuvable.", hint: "Recharge la page : l'événement a peut-être été retiré ou modifié. Rien n'a été enregistré.", retryable: false, maybeRecorded: false }
   }
   if (i.status === 429) {
     return { kind: "rate_limit", title: "Trop de tentatives", message: msg ?? "Trop de tentatives en peu de temps.", hint: "Patiente quelques minutes, puis confirme à nouveau.", retryable: false, maybeRecorded: false }
