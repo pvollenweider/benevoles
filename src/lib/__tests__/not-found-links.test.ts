@@ -22,7 +22,7 @@ describe("notFoundLinks", () => {
   it("on an organization's host: back to its events, at the root of that host, the site's pages on its address", () => {
     const { primary, note, links } = notFoundLinks({ slug: "festival" }, "festival.benevol.app", SITE)
     expect(primary).toEqual({ href: "/", label: "Voir les événements" })
-    expect(note).toMatch(/e-mail de confirmation/)
+    expect(note).toMatch(/email de confirmation/)
     expect(links.map((l) => l.href)).toEqual(["https://www.benevol.app/doc/benevole", "https://www.benevol.app/doc", "https://www.benevol.app/videos", "https://www.benevol.app/admin/login"])
   })
 

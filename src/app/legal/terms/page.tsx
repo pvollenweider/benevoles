@@ -83,12 +83,12 @@ export default function TermsPage() {
       </p>
       <ul>
         <li>
-          <strong>Données des organisateurs</strong> (nom, adresse e-mail, mot de passe hashé) :
+          <strong>Données des organisateurs</strong> (nom, adresse email, mot de passe hashé) :
           traitées par benevol.app en qualité de responsable du traitement, conformément à notre{" "}
           <Link href="/legal/privacy">Politique de confidentialité</Link>.
         </li>
         <li>
-          <strong>Données des bénévoles</strong> (nom, e-mail, disponibilités, etc.) : collectées
+          <strong>Données des bénévoles</strong> (nom, email, disponibilités, etc.) : collectées
           par l&apos;Organisation via le Service. L&apos;Organisation agit en qualité de responsable
           du traitement ; benevol.app agit en qualité de sous-traitant. L&apos;Organisation est
           seule responsable de la base légale du traitement, de l&apos;information des bénévoles et

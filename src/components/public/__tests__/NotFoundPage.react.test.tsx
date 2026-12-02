@@ -43,7 +43,7 @@ describe("NotFoundPage", () => {
   it("on an organization's host: back to its events, and where to find a personal link", () => {
     render(<NotFoundPage links={notFoundLinks({ slug: "festival" }, "festival.benevol.app", "https://www.benevol.app")} />)
     expect(screen.getByRole("link", { name: "Voir les événements" })).toHaveAttribute("href", "/")
-    expect(screen.getByText(/le lien personnel se trouve dans l'e-mail de confirmation/)).toBeInTheDocument()
+    expect(screen.getByText(/le lien personnel se trouve dans l'email de confirmation/)).toBeInTheDocument()
     const nav = screen.getByRole("navigation", { name: "Liens utiles" })
     expect(within(nav).getByRole("link", { name: "Guide bénévole" })).toBeInTheDocument()
     expect(within(nav).queryByRole("link", { name: "Fonctionnalités" })).toBeNull()

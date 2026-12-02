@@ -13,6 +13,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Pages légales et page introuvable** : la politique de confidentialité, les conditions d'utilisation et la page introuvable écrivent « email », comme le reste du site, et non plus « e-mail » (#1586).
 - **Export des heures par bénévole** : la ligne « Total » affiche des heures exactes à deux décimales. Elle pouvait montrer des décimales parasites, par exemple `3.3000000000000003` au lieu de `3.3` pour 1,1 h et 2,2 h (#1552).
 - **Dépendances** : `minimatch` passe en 11.0.10 pour `readdir-glob` et `@typescript-eslint/typescript-estree` (avis GHSA-cf2h-pxjq-68xw, gravité haute, publié le 1er décembre : temps de compilation quadratique pour de longs motifs avec jokers), ce qui faisait échouer le contrôle des dépendances de production en CI. `readdir-glob` vient de `exceljs`, par `archiver`. <!-- interne -->
 - **Confirmation d'une inscription avec une place et une liste d'attente** : quand un bénévole reconnu (invitation ou lien personnel) obtient une place sur un créneau et la liste d'attente sur un autre, la page de confirmation dit maintenant quels créneaux ne sont pas encore des places. Elle affichait seulement « Inscription confirmée ! » ; seul l'email le précisait.
