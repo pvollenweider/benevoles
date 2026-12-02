@@ -29,6 +29,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Dépendances** : `glob` passe en 14.0.7 (avis GHSA-qxr8-q827-836c, gravité moyenne, alerte Dependabot n° 199 : les motifs `ignore` n'avaient pas la limite d'expansion des accolades), avec `minimatch`, `brace-expansion` et `@isaacs/nonrecursive-glob-match` qui suivent. Seul l'outillage de build de Sentry l'utilise. <!-- interne -->
 - **Dépendances** : `cross-spawn` passe en 7.1.2 (avis critique GHSA-ghv9-86vm-4v8m, publié le 1er décembre, qui faisait échouer le contrôle des dépendances de production en CI) et l'exception `picomatch`, devenue inutile, est retirée. <!-- interne -->
 - **ReDoS dans `bounce-dsn`** : `addressOfFinalRecipient` remplace la regex super-linéaire `/\s*\([^)]*\)\s*$/` (SonarQube S8786) par un `lastIndexOf` suivi d'une vérification linéaire ; la fonction est maintenant exportée et couverte par un test avec une entrée hostile de 50 000 `(` sans `)` fermant. <!-- interne -->
+- **Contrôle E2E en CI** : l'installation des navigateurs Playwright est limitée à 4 minutes par tentative et reprise jusqu'à 3 fois, et le job E2E a une limite de 25 minutes. L'installation avait échoué une fois (code 100 d'`apt`) et s'était bloquée plus de 10 minutes deux fois en deux jours, ce qui laissait une PR en attente jusqu'à une annulation à la main. <!-- interne -->
 
 ### Ajouté
 
