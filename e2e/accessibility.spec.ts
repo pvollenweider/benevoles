@@ -25,6 +25,28 @@ test.describe("public pages", () => {
     })
   }
 
+  // The visual refresh (home steps, drawings on the content pages, blog, « Démarrer » band): the
+  // drawings are decorative, nothing scrolls sideways at 320 px, and the steps read in order.
+  for (const width of [320, 1280]) {
+    test(`the home steps, the blog and an illustrated page keep their structure and reflow at ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto("/")
+      const steps = page.getByRole("heading", { level: 3, name: /^Étape [123] :/ })
+      await expect(steps).toHaveCount(3)
+      await expect(page.getByRole("heading", { level: 3, name: /Vous voyez où il manque du monde/ })).toBeVisible()
+      // Every drawing is hidden from assistive technology and has no tab stop.
+      expect(await page.locator("main svg").evaluateAll((els) => els.filter((s) => !s.closest("[aria-hidden='true']")).length)).toBe(0)
+      expect.soft(await seriousViolations(page)).toEqual([])
+      for (const path of ["/", "/fonctionnalites", "/pour-qui", "/blog"]) {
+        await page.goto(path)
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+        expect(overflow, `${path} at ${width} px`).toBe(0)
+        expect.soft(await seriousViolations(page), path).toEqual([])
+      }
+    })
+  }
+
   // The FAQ answers are inside closed <details> during the scan above: open them all.
   test("/ FAQ answers have no serious violation", async ({ page }) => {
     await page.goto("/")

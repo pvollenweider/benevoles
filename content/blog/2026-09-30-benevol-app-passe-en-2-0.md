@@ -2,6 +2,7 @@
 title: benevol.app passe en 2.0 🌱
 date: 2026-09-30
 summary: Vous nous avez écrit, beaucoup. On a tout lu et on s'y est mis : l'appli a grandi, et la voilà en version 2.0.
+image: /doc-img/admin-new-event.png
 version: 2.0
 ---
 

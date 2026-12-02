@@ -34,6 +34,7 @@ export const APEX_ONLY_PATHS: readonly string[] = [
   "/citer",
   "/nouveautes",
   "/blog",
+  "/chiffres",
   "/ressources",
   "/accessibilite",
   "/legal",

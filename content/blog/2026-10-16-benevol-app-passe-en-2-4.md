@@ -2,6 +2,7 @@
 title: benevol.app passe en 2.4 : un lien par groupe, des questions plus fines, un rappel quand vous voulez
 date: 2026-10-16
 summary: Un lien et un QR code par club, l'inscription sur votre site, un minimum par créneau, des questions qui s'adaptent et des pages rangées en onglets.
+image: /doc-img/admin-group-links.png
 version: 2.4
 ---
 

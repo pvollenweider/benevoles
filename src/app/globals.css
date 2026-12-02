@@ -295,3 +295,26 @@ img[src^="/doc-img/"][width="422"][height="928"] {
   width: clamp(13.75rem, 45.47%, 18.2rem);
   max-width: 100%;
 }
+
+/* The book put before a link to the documentation on the public pages. The links written in React
+   carry the same drawing as an inline <svg> (src/components/public/DocIcon.tsx); the « En savoir
+   plus » lines the Markdown writes get it here, once at the start of the line, not before each link
+   of the sentence: the sentence stays a sentence. Decorative, in the text's own colour; in forced
+   colours it takes CanvasText, since a mask is painted with the background. */
+.doc-more::before {
+  content: "";
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 0.4em;
+  vertical-align: -0.2em;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6.5C10.5 5 8 4.5 4 4.5V18.5C8 18.5 10.5 19 12 20.5C13.5 19 16 18.5 20 18.5V4.5C16 4.5 13.5 5 12 6.5Z'/%3E%3Cpath d='M12 6.5V20.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6.5C10.5 5 8 4.5 4 4.5V18.5C8 18.5 10.5 19 12 20.5C13.5 19 16 18.5 20 18.5V4.5C16 4.5 13.5 5 12 6.5Z'/%3E%3Cpath d='M12 6.5V20.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@media (forced-colors: active) {
+  .doc-more::before {
+    background-color: CanvasText;
+    forced-color-adjust: none;
+  }
+}

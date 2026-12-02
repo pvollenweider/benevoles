@@ -325,6 +325,19 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
     guide: false,
   },
   {
+    // The platform in four totals (src/lib/public-figures.ts, read from the platform counters of the
+    // super admin's statistics): organisations, events, shifts and registrations created. Totals only.
+    path: "/chiffres",
+    title: "En chiffres",
+    summary: `Ce que ${SITE_NAME} a vu passer : organisations, événements, créneaux et inscriptions, en totaux.`,
+    metaTitle: `${SITE_NAME} en chiffres`,
+    metaDescription: `Combien d'organisations, d'événements, de créneaux et d'inscriptions sont passés par ${SITE_NAME} : quatre totaux, et comment les lire.`,
+    source: null,
+    priority: 0.4,
+    guide: false,
+    availability: "hosted",
+  },
+  {
     path: "/accessibilite",
     title: "Accessibilité",
     summary: "Ce qui a été vérifié pour l'accessibilité, comment, et les limites connues.",
