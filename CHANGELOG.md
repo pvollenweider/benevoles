@@ -13,7 +13,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
-- **Jour d'un créneau hors de Suisse** : la page du responsable, l'email d'inscription et l'email qui confirme une place obtenue en liste d'attente affichent le jour du créneau tel qu'il est enregistré, aussi dans un navigateur ou sur une instance auto-hébergée à l'ouest de l'heure UTC (à Montréal, un créneau du 14 juin s'affichait « samedi 13 juin »). L'email de la liste d'attente écrit le jour en toutes lettres, comme celui de l'inscription (#1595).
+- **Jour d'un créneau hors de Suisse** : la page du responsable, l'email d'inscription et l'email qui confirme une place obtenue en liste d'attente affichent le jour du créneau tel qu'il est enregistré, aussi dans un navigateur ou sur une instance auto-hébergée à l'ouest de l'heure UTC (à Montréal, un créneau du 14 juin s'affichait « samedi 13 juin »). (#1595).
 - **Pages légales et page introuvable** : la politique de confidentialité, les conditions d'utilisation et la page introuvable écrivent « email », comme le reste du site, et non plus « e-mail » (#1586).
 - **Export des heures par bénévole** : la ligne « Total » affiche des heures exactes à deux décimales. Elle pouvait montrer des décimales parasites, par exemple `3.3000000000000003` au lieu de `3.3` pour 1,1 h et 2,2 h (#1552).
 - **Dépendances** : `minimatch` passe en 11.0.10 pour `readdir-glob` et `@typescript-eslint/typescript-estree` (avis GHSA-cf2h-pxjq-68xw, gravité haute, publié le 1er décembre : temps de compilation quadratique pour de longs motifs avec jokers), ce qui faisait échouer le contrôle des dépendances de production en CI. `readdir-glob` vient de `exceljs`, par `archiver`. <!-- interne -->
