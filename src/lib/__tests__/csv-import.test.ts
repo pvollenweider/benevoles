@@ -250,3 +250,11 @@ describe("parseCsv — line numbers (#1555)", () => {
     expect(result.errors.map((e) => e.line)).toEqual([4, 5])
   })
 })
+
+describe("parseCsv — line numbers in a CR-only file (#1555)", () => {
+  it("numbers rows by line, a multi-line row by the line where it starts", () => {
+    const result = parseCsv('Prénom,Nom\rAline,Favre\r\r,Rochat\r"Bob\rJr",\rEve,Roux')
+    expect(result.rows.map((r) => r.line)).toEqual([2, 7])
+    expect(result.errors.map((e) => e.line)).toEqual([4, 5])
+  })
+})

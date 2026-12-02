@@ -172,7 +172,7 @@ export function parseCsv(content: string | Buffer): ImportPreview {
     // info.lines is the line where the record ends; blank lines and multi-line quoted cells make it
     // differ from the record index. The raw text carries the blank lines that precede the record
     // and its own terminator, which are not part of it.
-    const ownBreaks = raw.replace(/^[\r\n]+/, "").replace(/\n$/, "").match(/\r|\n/g)?.length ?? 0
+    const ownBreaks = raw.replace(/^[\r\n]+/, "").replace(/[\r\n]$/, "").match(/\r|\n/g)?.length ?? 0
     const result = rowToMember(record, detected, info.lines - ownBreaks)
     if (result.ok) rows.push(result.member)
     else errors.push(result.error)
