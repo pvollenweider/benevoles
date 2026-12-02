@@ -258,3 +258,13 @@ describe("parseCsv — line numbers in a CR-only file (#1555)", () => {
     expect(result.errors.map((e) => e.line)).toEqual([4, 5])
   })
 })
+
+describe("parseCsv — line numbers after a whitespace-only line (#1555)", () => {
+  it.each([
+    ["one", "Prénom,Nom\nAline,Favre\n  \n,Rochat\n"],
+    ["empty and whitespace-only", "Prénom,Nom\nAline,Favre\n\n  \n,Rochat\n"],
+  ])("counts %s line(s) before a faulty row", (_label, file) => {
+    const expected = file.split("\n").indexOf(",Rochat") + 1
+    expect(parseCsv(file).errors).toEqual([expect.objectContaining({ line: expected })])
+  })
+})
