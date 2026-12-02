@@ -13,8 +13,8 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Confirmation de l'adresse email** : une demande que l'organisation a annulée affiche « Cette demande a été annulée » après le clic sur « Confirmer mon inscription », et non plus « Ce lien a expiré ». Une demande dont les places ont été prises entre-temps affiche « Ce lien n'est plus valable », comme la page quand on la rouvre (#1592).
 - **Suivi des erreurs** : l'erreur « undefined is not an object (evaluating 'window.webkit.messageHandlers') », levée par un script que le navigateur intégré d'une application iOS ajoute à la page (pas par le site), n'est plus envoyée à Sentry, comme les autres bruits d'extensions et de navigateurs intégrés. <!-- interne -->
-
 - **Page du responsable, quand elle ne se charge pas** : « Lien introuvable » ne s'affiche plus que pour un lien qui ne marche plus. Trop de tentatives (plusieurs responsables sur le même Wi-Fi), une erreur du serveur ou une connexion perdue ont chacun leur titre et leur phrase, avec un bouton « Réessayer » : le responsable ne conclut plus que son lien est mort le jour de l'événement (#1593).
 - **Page du responsable d'un poste** : « N bénévoles inscrits » compte les personnes, et non plus les inscriptions. Une personne inscrite sur deux créneaux du poste compte une fois, comme sur la page d'un responsable de secteur ; les personnes en liste d'attente comptent aussi, comme là-bas (#1594).
 - **Jour d'un créneau hors de Suisse** : la page du responsable, l'email d'inscription et l'email qui confirme une place obtenue en liste d'attente affichent le jour du créneau tel qu'il est enregistré, aussi dans un navigateur ou sur une instance auto-hébergée à l'ouest de l'heure UTC (à Montréal, un créneau du 14 juin s'affichait « samedi 13 juin »). (#1595).

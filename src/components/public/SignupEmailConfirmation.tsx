@@ -5,7 +5,7 @@
 
 import { useState } from "react"
 import { dayLabel, spokenTimeRange } from "@/lib/spoken-time"
-import type { SignupConfirmationPageState } from "@/lib/signup-confirmation"
+import { confirmRefusedState, type SignupConfirmationPageState } from "@/lib/signup-confirmation"
 
 export type SignupConfirmationDetails = {
   eventTitle: string
@@ -75,7 +75,7 @@ export default function SignupEmailConfirmation({ token, state: initial, details
         if (body.counts) setCounts(body.counts as Counts)
         return
       }
-      if (res.status === 410) setState(body?.code === "replaced" ? "replaced" : "expired")
+      if (res.status === 410) setState(confirmRefusedState(body?.code))
       else if (res.status === 404) setState("invalid")
       else if (res.status === 403) setState("unavailable")
       else setError(typeof body?.error === "string" ? body.error : "La confirmation n'a pas abouti. Réessaie dans un instant.")

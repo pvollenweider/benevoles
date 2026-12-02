@@ -13,6 +13,7 @@ import {
   signupConfirmationDecision,
   signupConfirmationExpiry,
   signupConfirmationPageState,
+  confirmRefusedState,
 } from "../signup-confirmation"
 import { COMMITTED_STATUSES, LIVE_STATUSES, OCCUPYING_STATUSES, BOOKED_STATUSES } from "../registration-capacity"
 import { registrationsSummary } from "../registrations-list"
@@ -201,5 +202,18 @@ describe("the answer to a sign-up waiting for its address (#1253)", () => {
       confirmationWaiting: 0,
       confirmationTimeZone: "Europe/Zurich",
     })
+  })
+})
+
+describe("the page after a refused confirmation (#1592)", () => {
+  it.each([
+    ["replaced", "replaced"],
+    ["cancelled", "cancelled"],
+    ["gone", "invalid"],
+    ["expired", "expired"],
+    [undefined, "expired"],
+    ["something else", "expired"],
+  ])("code %s leads to %s", (code, state) => {
+    expect(confirmRefusedState(code)).toBe(state)
   })
 })
