@@ -36,6 +36,8 @@ Mailpit (capture emails) accessible sur http://localhost:8025.
 3. Développer et commiter (voir conventions ci-dessous)
 4. Ouvrir une Pull Request vers `main`
 
+Une correction de bug, un test, de la documentation ou un refactoring se propose par une PR, après avoir pris une issue (voir ci-dessous). Une **nouvelle fonctionnalité** ou un **changement de comportement** passe d'abord par une issue : décrivez le besoin et attendez la réponse du mainteneur avant d'écrire du code. Il décide de ce qui entre dans le produit ; le périmètre est décrit dans [PRODUCT.md](PRODUCT.md#core-loop-and-scope). Une proposition hors de ce périmètre reçoit `status:OUT-OF-SCOPE`, et l'issue est fermée avec une explication. Une PR de fonctionnalité sans issue acceptée peut être fermée sans relecture, quel que soit son auteur.
+
 ### Prendre une issue
 
 Une personne extérieure peut prendre une issue en la demandant dans un commentaire (« I'd like to take this issue », « Je prends ce ticket »). Le workflow `.github/workflows/assign-on-request.yml` lui assigne alors l'issue, répond en anglais et en français, et mentionne le mainteneur, si toutes ces règles tiennent (`src/lib/assign-on-request.ts`) :
@@ -99,7 +101,7 @@ Une issue triée porte un label par axe, pas plus :
 | Axe | Labels | Ce qu'il dit |
 | --- | --- | --- |
 | Type | `bug`, `enhancement`, `documentation`, `decision`, `epic`, `maintenance` | La nature du travail. `decision` : un choix à faire avant toute réalisation. `maintenance` : travail technique sans fonctionnalité visible. |
-| Statut | `status:NOW`, `status:LATER`, `status:PREPARE`, `status:VALIDATE` | `NOW` : défini, utile, à faire. `LATER` : gardé, pas maintenant (le propriétaire décide quand il bouge). `PREPARE` : préparer l'architecture seulement. `VALIDATE` : hypothèse à vérifier auprès des utilisateurs avant de construire. |
+| Statut | `status:NOW`, `status:LATER`, `status:PREPARE`, `status:VALIDATE`, `status:OUT-OF-SCOPE` | `NOW` : défini, utile, à faire. `LATER` : gardé, pas maintenant (le propriétaire décide quand il bouge). `PREPARE` : préparer l'architecture seulement. `VALIDATE` : hypothèse à vérifier auprès des utilisateurs avant de construire. `OUT-OF-SCOPE` : hors du périmètre de benevol.app (voir `PRODUCT.md`), refusé ; l'issue est fermée avec une explication et gardée pour l'historique. |
 | Domaine | `area:registration`, `area:event-management`, `area:day-of`, `area:communication`, `area:access`, `area:site`, `area:self-hosting`, `area:platform`, `area:business` | La partie du produit touchée en premier. |
 
 Les domaines : `registration` (côté bénévole : inscription, page personnelle, attestation), `event-management` (côté organisateur : créneaux, postes, listes, membres, contreparties), `day-of` (présences, pointage, accueil), `communication` (emails, rappels, notifications), `access` (comptes d'organisation, rôles, droits, cycle de vie), `site` (site public, guides, vidéos, visibilité), `self-hosting`, `platform` (socle technique : build, navigateurs, sécurité, outillage d'accessibilité, internationalisation), `business` (service hébergé : tarifs, offres, mesures et retours).
