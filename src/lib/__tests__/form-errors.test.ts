@@ -4,6 +4,33 @@ import { BUSY_SIGNUP_MESSAGE, busySignupRefusal, STALE_LINK_MESSAGE, staleLinkRe
 
 // Error recovery on important forms (#375).
 describe("describeSignupFailure", () => {
+  it("a 403 refusal (minimum age, reserved poste) shows the server's sentence and sends back to the planning, not retryable (#1591)", () => {
+    const f = describeSignupFailure({ status: 403, body: { error: "Âge minimum non atteint pour : Bar (18 ans)." } })
+    expect(f).toMatchObject({ kind: "conflict", message: "Âge minimum non atteint pour : Bar (18 ans).", retryable: false, maybeRecorded: false })
+    expect(f.hint).not.toBe(SIGNUP_RETRY_HINT)
+    expect(f.hint).toMatch(/planning/)
+    expect(`${f.title} ${f.hint}`).not.toMatch(/connexion/i)
+  })
+
+  it("a 404 (event unpublished meanwhile) is not retryable and has no connection hint (#1591)", () => {
+    const f = describeSignupFailure({ status: 404, body: { error: "Événement introuvable" } })
+    expect(f).toMatchObject({ kind: "conflict", message: "Événement introuvable", retryable: false, maybeRecorded: false })
+    expect(f.hint).not.toBe(SIGNUP_RETRY_HINT)
+    expect(`${f.title} ${f.hint}`).not.toMatch(/connexion/i)
+  })
+
+  it("a 403 or 404 without a sentence still says something", () => {
+    expect(describeSignupFailure({ status: 403, body: null }).message).toBeTruthy()
+    expect(describeSignupFailure({ status: 404, body: {} }).message).toBe("Événement introuvable.")
+  })
+
+  it("a 500 is unchanged: retryable, with the connection hint, maybe recorded", () => {
+    expect(describeSignupFailure({ status: 500, body: { error: "Erreur" } })).toEqual({
+      kind: "server", title: "Ton inscription n'a pas pu être enregistrée", message: "Erreur",
+      hint: SIGNUP_RETRY_HINT, retryable: true, maybeRecorded: true,
+    })
+  })
+
   it("tells validation, conflict, throttling, network and server failures apart", () => {
     expect(describeSignupFailure({ status: 400, body: { error: "Email invalide." } })).toMatchObject({ kind: "validation", message: "Email invalide.", retryable: false, maybeRecorded: false })
     expect(describeSignupFailure({ status: 409, body: { error: 'Le créneau "Bar" est complet.' } })).toMatchObject({ kind: "conflict", message: 'Le créneau "Bar" est complet.', retryable: false })
