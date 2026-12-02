@@ -4,6 +4,47 @@ import { BUSY_SIGNUP_MESSAGE, busySignupRefusal, STALE_LINK_MESSAGE, staleLinkRe
 
 // Error recovery on important forms (#375).
 describe("describeSignupFailure", () => {
+  it("a 403 refusal (minimum age, reserved poste) shows the server's sentence and sends back to the planning, not retryable (#1591)", () => {
+    const f = describeSignupFailure({ status: 403, body: { error: "Âge minimum non atteint pour : Bar (18 ans)." } })
+    expect(f).toMatchObject({ kind: "conflict", message: "Âge minimum non atteint pour : Bar (18 ans).", retryable: false, maybeRecorded: false })
+    expect(f.hint).not.toBe(SIGNUP_RETRY_HINT)
+    expect(f.hint).toMatch(/planning/)
+    expect(f.hint).toMatch(/réponse/)
+    expect(`${f.title} ${f.hint}`).not.toMatch(/connexion/i)
+  })
+
+  it.each([
+    ["a reserved poste", { error: "Ce poste est réservé.", reservedRole: "Bar" }],
+    ["an answer condition (#962)", { error: "Ce créneau demande une autre réponse à « Permis ».", questionErrors: [{ questionId: "q1", message: "…" }] }],
+  ])("a 403 for %s gets the same outcome: its sentence, planning or answer, not retryable", (_case, body) => {
+    const f = describeSignupFailure({ status: 403, body })
+    expect(f).toMatchObject({ kind: "conflict", message: body.error, retryable: false, maybeRecorded: false })
+    expect(f.hint).toMatch(/planning/)
+    expect(f.hint).toMatch(/réponse/)
+  })
+
+  it("a 404 (event no longer published) asks to reload the page, without the planning button's kind (#1591)", () => {
+    const f = describeSignupFailure({ status: 404, body: { error: "Événement introuvable" } })
+    expect(f).toMatchObject({ kind: "unavailable", message: "Événement introuvable", retryable: false, maybeRecorded: false })
+    // « Revenir au planning » is shown for conflict and duplicate only
+    expect(["conflict", "duplicate"]).not.toContain(f.kind)
+    expect(f.hint).toMatch(/^Recharge la page/)
+    expect(f.hint).not.toBe(SIGNUP_RETRY_HINT)
+    expect(`${f.title} ${f.hint}`).not.toMatch(/connexion/i)
+  })
+
+  it("a 403 or 404 without a sentence still says something", () => {
+    expect(describeSignupFailure({ status: 403, body: null }).message).toBeTruthy()
+    expect(describeSignupFailure({ status: 404, body: {} }).message).toBe("Événement introuvable.")
+  })
+
+  it("a 500 is unchanged: retryable, with the connection hint, maybe recorded", () => {
+    expect(describeSignupFailure({ status: 500, body: { error: "Erreur" } })).toEqual({
+      kind: "server", title: "Ton inscription n'a pas pu être enregistrée", message: "Erreur",
+      hint: SIGNUP_RETRY_HINT, retryable: true, maybeRecorded: true,
+    })
+  })
+
   it("tells validation, conflict, throttling, network and server failures apart", () => {
     expect(describeSignupFailure({ status: 400, body: { error: "Email invalide." } })).toMatchObject({ kind: "validation", message: "Email invalide.", retryable: false, maybeRecorded: false })
     expect(describeSignupFailure({ status: 409, body: { error: 'Le créneau "Bar" est complet.' } })).toMatchObject({ kind: "conflict", message: 'Le créneau "Bar" est complet.', retryable: false })
