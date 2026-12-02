@@ -122,7 +122,20 @@ test("an old link to a version's anchor opens the page of that version", async (
   await page.goto("/nouveautes")
   const versions = await allVersions(page)
   const older = versions[4]
+  // A link from elsewhere: the page is loaded with the anchor. (Going from /nouveautes to
+  // /nouveautes#X would only change the anchor, which does not load the page again.)
+  await page.goto("about:blank")
   await page.goto(`/nouveautes#${older}`)
+  await expect(page).toHaveURL(new RegExp(`/nouveautes\\?version=${escape(encodeURIComponent(older))}#`))
+  await expect(page.getByRole("main").locator("section h2")).toHaveText(`Version ${older}`)
+})
+
+test("an anchor to a version followed from the page itself opens that version too", async ({ page }) => {
+  await page.goto("/nouveautes")
+  const versions = await allVersions(page)
+  const older = versions[5]
+  // Only the anchor changes: no new page load, the page listens to it.
+  await page.evaluate((v) => { window.location.hash = v }, older)
   await expect(page).toHaveURL(new RegExp(`/nouveautes\\?version=${escape(encodeURIComponent(older))}#`))
   await expect(page.getByRole("main").locator("section h2")).toHaveText(`Version ${older}`)
 })
