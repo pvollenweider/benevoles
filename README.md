@@ -330,9 +330,9 @@ L'organisation courante est déterminée par le sous-domaine (`[orgSlug].benevol
 Copyright © 2026 Philippe Vollenweider.\
 Distribué sous licence [GNU Affero General Public License v3.0](LICENSE).
 
-Les contributions restent la propriété de leurs auteurs respectifs, et les composants tiers restent soumis à leurs propres licences (voir [NOTICE](NOTICE)).
+Les contributions restent la propriété de leurs auteurs respectifs et sont placées sous la même licence (voir [CONTRIBUTING](CONTRIBUTING.md#licence-et-droits-des-contributions)), et les composants tiers restent soumis à leurs propres licences (voir [NOTICE](NOTICE)).
 
-La licence porte sur le code seulement : le nom et la marque « benevol.app », son logo, le domaine benevol.app et les données du service hébergé n'en font pas partie. Une version modifiée ou hébergée ailleurs prend son propre nom et son propre logo.
+La licence porte sur le code seulement : elle ne concède pas le nom et la marque « benevol.app », son logo, le domaine benevol.app ni les données du service hébergé. Ils restent réservés : une version modifiée ou hébergée ailleurs ne peut pas les utiliser sans autorisation.
 
 ## Licence
 
