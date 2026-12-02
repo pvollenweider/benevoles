@@ -191,6 +191,17 @@ describe("BROWSER_NOISE_ERRORS", () => {
     expect(ignored("Can't find variable: SCDynimacBridge")).toBe(true)
   })
 
+  // Regression: a script of an iOS app's embedded browser raised this on a public event page.
+  it("drops the missing native bridge of an embedded iOS browser", () => {
+    expect(ignored("TypeError: undefined is not an object (evaluating 'window.webkit.messageHandlers')")).toBe(true)
+    expect(ignored("undefined is not an object (evaluating 'window.webkit.messageHandlers')")).toBe(true)
+  })
+
+  it("keeps a similar message about another object", () => {
+    expect(ignored("TypeError: undefined is not an object (evaluating 'shift.messageHandlers')")).toBe(false)
+    expect(ignored("TypeError: undefined is not an object (evaluating 'window.webkit')")).toBe(false)
+  })
+
   it("keeps the earlier extension filters", () => {
     for (const m of ["ReferenceError: __firefox__ is not defined", "DarkReader is not defined", "window.ethereum.selectedAddress", "MetaMask - RPC Error"]) {
       expect(ignored(m)).toBe(true)
