@@ -13,6 +13,7 @@ import { isTokenShaped, tokenPath } from "@/lib/token-path"
 import { mailtoHref } from "@/lib/email-address"
 import { telHref } from "@/lib/shift-info"
 import SectorLeaderRoster, { type RosterRegistration, type RosterStaffing } from "@/components/public/SectorLeaderRoster"
+import { leaderRosterCount } from "@/lib/leader-roster"
 import { titleWithSiteName } from "@/lib/document-title"
 import LinksToPages from "@/components/ReadBeforeLinks"
 
@@ -164,6 +165,9 @@ export default function SectorLeaderPage() {
   const groups = groupByShift(data.registrations)
   const staffingByKey = new Map((data.staffing ?? []).map((s) => [shiftKey(s), s]))
   const belowMinimum = (data.staffing ?? []).filter((s) => s.state === "below_minimum")
+  // People, not registrations (#1594): one person on two shifts counts once, as in the sector view;
+  // people on a waiting list count too, as they do there.
+  const peopleCount = leaderRosterCount(data.registrations)
 
   return (
     <>
@@ -173,7 +177,7 @@ export default function SectorLeaderPage() {
           <p className="text-sm text-gray-500">{data.event.title}</p>
           <h1 className="text-xl font-bold text-gray-900">{data.heading ?? `Responsable · ${data.roleName}`}</h1>
           <p className="text-sm text-gray-600 mt-1">
-            {data.registrations.length} bénévole{data.registrations.length > 1 ? "s" : ""} inscrit{data.registrations.length > 1 ? "s" : ""}
+            {peopleCount} bénévole{peopleCount > 1 ? "s" : ""} inscrit{peopleCount > 1 ? "s" : ""}
           </p>
         </div>
 

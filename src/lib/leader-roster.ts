@@ -23,7 +23,7 @@ export function leaderRosterDays(registrations: Reg[], staffing: { date: string 
  * How many people are signed up: one person on two shifts of the sector counts once. People are
  * told apart by name and email (the page has no volunteer id).
  */
-export function leaderRosterCount(registrations: Reg[]): number {
+export function leaderRosterCount(registrations: Pick<Reg, "volunteer">[]): number {
   return new Set(registrations.map((r) => `${r.volunteer.firstName}\0${r.volunteer.lastName}\0${(r.volunteer.email ?? "").toLowerCase()}`)).size
 }
 
