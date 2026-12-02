@@ -81,6 +81,17 @@ TypeScript est installé en deux versions côte à côte, selon la procédure of
 
 Les messages de commit et les titres de PR sont rédigés en anglais.
 
+## Licence et droits des contributions
+
+Le code est sous licence [GNU AGPL v3.0 seulement](LICENSE). Ces règles s'appliquent à toute contribution soumise à partir de leur publication.
+
+- **Votre contribution est sous la même licence.** En ouvrant une pull request, vous placez votre contribution sous licence AGPL-3.0-only, comme le reste du code, et vous confirmez avoir le droit de le faire : vous détenez les droits sur ce que vous soumettez, ou son origine et sa licence le permettent (code d'un tiers, extrait copié, texte ou code produit par un outil). Si vous contribuez dans le cadre d'un emploi ou pour une organisation, vous confirmez y être autorisé. Une contribution dont vous ne pouvez pas répondre n'est pas fusionnée.
+- **Vous gardez votre copyright.** Aucun droit n'est cédé au mainteneur.
+- **En-tête des nouveaux fichiers.** Il est facultatif. N'y mettez pas le nom d'une autre personne. Si vous en ajoutez un, écrivez `SPDX-FileCopyrightText: 2026 Les contributeurs de benevol.app` (une attribution collective, qui ne désigne pas les titulaires précis des droits) et `SPDX-License-Identifier: AGPL-3.0-only`.
+- **Outils d'IA.** Si vous utilisez un outil d'IA pour écrire du code ou du texte, vous restez responsable de ce que vous soumettez : relisez-le, et n'y laissez pas sciemment du code sous une licence incompatible avec l'AGPL-3.0.
+- **Nom et logo.** La licence porte sur le code seulement : elle ne concède pas le nom et la marque « benevol.app », le logo, le domaine ni les données du service hébergé (voir la section Licence du [README](README.md)).
+- **Qui décide.** Le mainteneur décide d'accepter ou non une contribution, et reste responsable de la direction du projet.
+
 ## Labels des issues
 
 Une issue triée porte un label par axe, pas plus :
