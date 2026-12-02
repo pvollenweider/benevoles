@@ -46,7 +46,7 @@ export default function ReleaseNotes({
         <>
           <ReleaseHashRedirect versions={versions} current={release.version} />
 
-          <ReleaseVersionPicker key={release.version} versions={allVersions} current={release.version} />
+          <ReleaseVersionPicker versions={allVersions} current={release.version} />
 
           <section className="[overflow-wrap:anywhere]">
             <h2 id={release.version}>Version {release.version}</h2>

@@ -84,16 +84,16 @@ export default async function FiguresPage() {
 
       {/* One figure per line, read as a sentence (« 310 organisations créées, 293 sont actives
           aujourd'hui »): its picture, the number, then what it counts and its context. */}
-      <ul role="list" className="not-prose mt-10 grid grid-cols-[auto_minmax(0,auto)_minmax(0,1fr)] gap-x-4 sm:gap-x-6">
+      <ul role="list" className="not-prose mt-10 grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-4 sm:grid-cols-[auto_minmax(0,auto)_minmax(0,1fr)] sm:gap-x-6">
         {figures.map((f) => (
-          <li key={f.key} className="col-span-3 grid grid-cols-subgrid items-center border-b border-gray-200 py-4 dark:border-gray-800">
-            <span aria-hidden="true" className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 forced-colors:border forced-colors:border-[CanvasText] dark:bg-blue-950">
+          <li key={f.key} className="col-span-2 grid grid-cols-subgrid sm:col-span-3 items-center border-b border-gray-200 py-4 dark:border-gray-800">
+            <span aria-hidden="true" className="hidden h-14 w-14 sm:flex items-center justify-center rounded-2xl bg-blue-50 forced-colors:border forced-colors:border-[CanvasText] dark:bg-blue-950">
               <svg viewBox="0 0 32 32" focusable="false" className="h-9 w-9" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
                 {FIGURE_ICONS[f.key]}
               </svg>
             </span>
             <span className="text-right text-3xl font-extrabold tabular-nums text-gray-900 dark:text-gray-50 sm:text-4xl">{formatFigure(f.value)}</span>
-            <span className="min-w-0 text-lg text-gray-900 dark:text-gray-100">
+            <span className="min-w-0 text-lg text-gray-900 [overflow-wrap:anywhere] dark:text-gray-100">
               {f.label}
               <span className="mt-1 block text-base font-normal text-gray-600 dark:text-gray-400">{f.note}</span>
             </span>

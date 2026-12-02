@@ -84,13 +84,34 @@ describe("ReleaseNotes", () => {
     vi.useRealTimers()
   })
 
+  // WCAG 3.2.2 / 2.1.1: typing a letter on a closed list picks the option that starts with it, like an arrow.
+  it("does not follow a letter typed on the closed list either, and follows the pointer again after a key left the list", () => {
+    render(<ReleaseNotes release={MID} allVersions={ALL} fullChangelogUrl={CHANGELOG} />)
+    const select = screen.getByRole("combobox", { name: "Choisir une version" })
+    fireEvent.keyDown(select, { key: "v" })
+    fireEvent.change(select, { target: { value: "1.0.0-beta.1" } })
+    fireEvent.keyUp(select, { key: "v" })
+    expect(push).not.toHaveBeenCalled()
+    // A key pressed and the focus lost before the key came up must not leave the list deaf to the pointer.
+    fireEvent.keyDown(select, { key: "ArrowDown" })
+    fireEvent.blur(select)
+    fireEvent.change(select, { target: { value: "2.1.0" } })
+    expect(push).toHaveBeenCalledWith("/nouveautes")
+  })
+
   // Regression: coming back to the latest version by a link or the back button kept the last choice in the list.
-  it("shows the version of the page in the list again when the page changes under it", () => {
+  it("shows the version of the page in the list again when the page changes under it, on the same element", () => {
     const { rerender } = render(<ReleaseNotes release={OLD} allVersions={ALL} fullChangelogUrl={CHANGELOG} />)
     const select = screen.getByRole("combobox", { name: "Choisir une version" })
     expect(select).toHaveValue("1.0.0-beta.1")
+    // A choice made, then the page changes: the list follows the page.
+    fireEvent.change(select, { target: { value: "2.0.0" } })
+    expect(select).toHaveValue("2.0.0")
     rerender(<ReleaseNotes release={NEW} allVersions={ALL} fullChangelogUrl={CHANGELOG} />)
-    expect(screen.getByRole("combobox", { name: "Choisir une version" })).toHaveValue("2.1.0")
+    const after = screen.getByRole("combobox", { name: "Choisir une version" })
+    expect(after).toHaveValue("2.1.0")
+    // Not remounted: a keyboard user who confirmed with Enter keeps the focus on the list.
+    expect(after).toBe(select)
   })
 
   it("shows the latest version in the list when the page is the latest", () => {

@@ -22,10 +22,16 @@ export default function ReleaseVersionPicker({ versions, current }: { versions: 
   const router = useRouter()
   const arrowed = useRef(false)
   // The list shows the version of the page: what is chosen until the page has changed, then the page's
-  // own again. The caller keys this component by `current` (the next and previous links, the back
-  // button and a link to the latest version change it), so the list starts again from the page's own
-  // version instead of keeping the last choice.
+  // own again (the next and previous links, the back button and a link to the latest version change
+  // `current` while this list stays mounted, so the focus stays on it). The state is adjusted while
+  // rendering, when the page's version differs from the one last seen (react.dev, « adjusting some
+  // state when a prop changes »): no effect, no second paint with the old choice.
   const [chosen, setChosen] = useState(current)
+  const [seen, setSeen] = useState(current)
+  if (seen !== current) {
+    setSeen(current)
+    setChosen(current)
+  }
   const ids = versions.map((v) => v.version)
   const go = (version: string) => {
     if (version !== current) router.push(releasePath(version, ids))
@@ -45,7 +51,7 @@ export default function ReleaseVersionPicker({ versions, current }: { versions: 
             name="version"
             value={chosen}
             aria-describedby="release-version-hint"
-            className="min-h-11 w-full appearance-none rounded-lg border-2 border-gray-400 bg-white py-2 pl-4 pr-11 text-base text-gray-900 focus-visible:border-blue-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:focus-visible:border-blue-400 dark:focus-visible:outline-blue-400"
+            className="min-h-11 w-full appearance-none rounded-lg border-2 border-gray-500 bg-white py-2 pl-4 pr-11 text-base text-gray-900 focus-visible:border-blue-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-gray-400 dark:bg-gray-900 dark:text-gray-100 dark:focus-visible:border-blue-400 dark:focus-visible:outline-blue-400"
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault()
@@ -53,11 +59,19 @@ export default function ReleaseVersionPicker({ versions, current }: { versions: 
                 const select = e.currentTarget
                 // After the key has committed the choice of an open list.
                 setTimeout(() => go(select.value), 0)
-              } else if (["ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"].includes(e.key)) {
+              } else if (!["Tab", "Shift", "Control", "Alt", "Meta"].includes(e.key)) {
+                // Any other key (the arrows, Home and End, but also typing a letter, which picks the
+                // option that starts with it) changes the value of a closed list without confirming.
                 arrowed.current = true
               }
             }}
             onKeyUp={() => {
+              arrowed.current = false
+            }}
+            onBlur={() => {
+              arrowed.current = false
+            }}
+            onPointerDown={() => {
               arrowed.current = false
             }}
             onChange={(e) => {

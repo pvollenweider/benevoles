@@ -43,6 +43,8 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Page « benevol.app en chiffres »** (`/chiffres`, service hébergé) : le nombre d'associations, d'événements, de créneaux créés, d'inscriptions à des créneaux et de personnes inscrites depuis le début, avec la date des chiffres. Ce sont des totaux : aucune association et aucune personne n'y apparaît.
+- **Dessins sur les pages publiques** : les pages de présentation (fonctionnalités, cas d'usage, tarifs, logiciel libre, continuité du service, tableur ou outil dédié, se former) illustrent chaque section par un dessin, avec le texte tantôt à gauche, tantôt à droite. Les dessins sont décoratifs : tout ce qu'ils montrent est aussi dit dans le texte.
 - **Propositions de fonctionnalité** : `CONTRIBUTING.md` dit qu'une nouvelle fonctionnalité ou un changement de comportement passe d'abord par une issue, avant tout code, et renvoie au périmètre décrit dans `PRODUCT.md`. Il décrit aussi le statut `status:OUT-OF-SCOPE`, pour une proposition hors de ce périmètre. <!-- interne -->
 - **Message après le déploiement** : quand une PR d'une personne extérieure au projet est déployée en production, un workflow (`announce-deploy.yml`) y poste un court message fixe, « Merged and live on production », avec le commit. Il ne lit rien de ce qu'écrit la PR, ne lance aucun code et ne répond qu'une fois par PR. <!-- interne -->
 - **Licence des contributions** : `CONTRIBUTING.md` dit maintenant qu'une contribution est placée sous AGPL-3.0, que son auteur garde son copyright, ce que contient l'en-tête d'un nouveau fichier, ce qui vaut pour les outils d'IA, que la licence ne concède pas le nom et le logo, et que le mainteneur décide des fusions. Le modèle de PR a une case pour confirmer la licence et le droit de soumettre la contribution. <!-- interne -->
@@ -68,6 +70,11 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Modifié
 
+- **Accueil** : « Comment ça marche » devient trois cartes numérotées (planning, lien à partager, téléphone des bénévoles), chacune avec son pictogramme, suivies d'un quatrième temps, « Ensuite » : voir où il manque du monde, puis ajuster les créneaux ou relancer.
+- **Blog** : la page prend toute la largeur. Le dernier article s'affiche en grande carte, les précédents en liste sur une colonne avec une vignette à gauche, et chaque article a son image (reprise à l'aperçu d'un lien partagé).
+- **Nouveautés** : la page affiche une version à la fois, la plus récente par défaut, avec une liste pour en choisir une autre, des liens vers la version précédente et la suivante et la liste de toutes les versions. Un lien du type `/nouveautes#2.9` ouvre toujours la bonne version.
+- **Pages publiques** : un lien vers la documentation est précédé d'un petit livre ouvert, et le lien « Démarrer » des pages de présentation est dans un bandeau bleu qui le fait ressortir.
+- **Citer benevol.app** : la ligne « Qui » dit que le code est ouvert, que des contributeurs y participent et que les associations qui l'utilisent orientent son évolution.
 - **Planning de la semaine** : quand le nombre d'inscrits est masqué, une case sans inscrit affiche un tiret au lieu de « personne ».
 - **Planning de la semaine** : avec plusieurs postes, le poste figure en tête de chaque ligne, dans la colonne « Poste et horaire », au lieu d'une ligne de séparation par poste : la semaine tient en moins de place.
 - **Modèles d'activité régulière** : épicerie participative, distribution alimentaire, permanence d'accueil et repair café créent maintenant un an de permanences au lieu de 13 semaines. Une activité qui tourne toute l'année n'a plus à être prolongée, et la page publique propose d'emblée un bouton par mois.

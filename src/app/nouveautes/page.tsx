@@ -3,7 +3,8 @@
 
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { publicPageMetadata } from "@/lib/doc-pages"
+import { publicPage, publicPageMetadata } from "@/lib/doc-pages"
+import { SITE_NAME, seoMetadata, socialImagePath } from "@/lib/seo-metadata"
 import { parseReleaseVersion, releasePath } from "@/lib/changelog-versions"
 import { renderChangelog } from "@/lib/public-content"
 import { apexBaseUrl } from "@/lib/urls"
@@ -15,13 +16,22 @@ import ReleaseNotes from "@/components/public/ReleaseNotes"
 type Props = { searchParams: Promise<{ version?: string | string[] }> }
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const meta = publicPageMetadata("/nouveautes", apexBaseUrl())
+  const base = apexBaseUrl()
+  const meta = publicPageMetadata("/nouveautes", base)
   const versions = renderChangelog().map((r) => r.version)
   const version = parseReleaseVersion((await searchParams).version, versions)
   if (!version || version === versions[0]) return meta
-  // Another version is its own page: its own title and its own canonical address.
-  const title = typeof meta.title === "string" ? `${meta.title} : version ${version}` : meta.title
-  return { ...meta, title, alternates: { ...meta.alternates, canonical: `${apexBaseUrl()}${releasePath(version, versions)}` } }
+  // Another version is its own page: its own title, its own canonical address, the page's social card.
+  const page = publicPage("/nouveautes")
+  return seoMetadata({
+    base,
+    path: releasePath(version, versions),
+    title: `${page.metaTitle} : version ${version}`,
+    description: page.metaDescription,
+    type: "website",
+    imageAlt: `${page.title}, ${SITE_NAME}`,
+    imagePath: socialImagePath(page.path),
+  })
 }
 
 // What changed, version by version (#757), rendered from CHANGELOG.md, its only copy: released

@@ -379,9 +379,9 @@ function LandingPage() {
               follows, seeing where people are missing, is the last item, wider and set apart. Arrows are
               decorative (aria-hidden): the order is the list's, and the numeral is hidden too, the
               heading says « Étape n ». */}
-          <ol role="list" className="mt-12 grid gap-x-14 md:grid-cols-3">
+          <ol role="list" className="mt-12 grid gap-x-14 lg:grid-cols-3">
             {STEPS.map((step, i) => (
-              <li key={step.title} className="relative flex flex-col pb-2 md:pb-0">
+              <li key={step.title} className="relative flex flex-col pb-2 lg:pb-0">
                 <div className="flex-1 rounded-xl border-2 border-blue-600 bg-white p-6 forced-colors:border-[CanvasText]">
                   {STEP_ICONS[i]}
                   <h3 className="mt-5 text-xl font-semibold">
@@ -392,13 +392,13 @@ function LandingPage() {
                   <p className="mt-3 max-w-[65ch] text-base text-gray-700 leading-relaxed">{step.text}</p>
                 </div>
                 {i < STEPS.length - 1 && (
-                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className="mx-auto my-2 h-7 w-7 md:absolute md:-right-12 md:top-1/2 md:mx-0 md:my-0 md:h-8 md:w-8 md:-translate-y-1/2 md:-rotate-90">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className="mx-auto my-2 h-7 w-7 lg:absolute lg:-right-12 lg:top-1/2 lg:mx-0 lg:my-0 lg:h-8 lg:w-8 lg:-translate-y-1/2 lg:-rotate-90">
                     <path className="fill-none stroke-blue-600 forced-colors:stroke-[CanvasText]" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" d="M12 3V20M5 13L12 20L19 13" />
                   </svg>
                 )}
               </li>
             ))}
-            <li className="mt-6 md:col-span-3 md:mt-8">
+            <li className="mt-6 lg:col-span-3 lg:mt-8">
               {/* The way on from the third step, said without arrows: what to do about a gap is not one path. */}
               <div className="flex items-center gap-5 rounded-xl border-2 border-blue-600 bg-blue-50 p-6 forced-colors:border-[CanvasText]">
                 <GapIcon />

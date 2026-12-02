@@ -85,7 +85,7 @@ function ActionLinks({ actions, onDark = false }: { actions: FeatureAction[]; on
                 <path d="M2.5 4h15A1.5 1.5 0 0 1 19 5.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 1 14.5v-9A1.5 1.5 0 0 1 2.5 4Zm.4 1.5L10 10.2l7.1-4.7H2.9Zm14.6 1.3-7.1 4.7a.75.75 0 0 1-.8 0L2.5 6.8v7.7h15V6.8Z" />
               </svg>
             )}
-            {isDocLink(action.href) && <DocIcon />}
+            {isDocLink(action.href) && <DocIcon className="mr-0" />}
             {action.label}
             {address && <span className="sr-only"> par email ({address})</span>}
             {primary && <span aria-hidden="true">→</span>}
@@ -247,7 +247,7 @@ function StartBand({ section }: { section: FeaturesSection }) {
           <h2 id={section.id} className="scroll-mt-6 text-3xl font-bold tracking-tight text-white sm:text-4xl break-words" style={balance}>
             {section.heading}
           </h2>
-          <Parts parts={section.parts} className="mt-6 [&_p]:text-lg [&_p]:leading-relaxed" prose="max-w-none text-blue-100 [&_a]:text-white [&_a]:underline [&_a]:underline-offset-2 [&_strong]:text-white" />
+          <Parts parts={section.parts} className="mt-6 [&_p]:text-lg [&_p]:leading-relaxed" prose="max-w-none text-blue-100 [&_a]:rounded [&_a]:text-white [&_a]:underline [&_a]:underline-offset-2 [&_a:focus-visible]:outline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-2 [&_a:focus-visible]:outline-white [&_strong]:text-white" />
           <ActionLinks actions={section.actions} onDark />
         </div>
       </div>
