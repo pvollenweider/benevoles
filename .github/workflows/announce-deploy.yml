@@ -1,0 +1,64 @@
+name: Announce deploy
+
+# After "Build & Deploy" has deployed a commit of main, tell the people outside the project whose
+# pull requests are in that commit that their change is live. The comment is a fixed text: nothing
+# written in a pull request (title, description, branch, author name) is read into a shell or into
+# the comment, and no pull request code is checked out or run. Pull requests of the owner, of members
+# and of bots are skipped. A pull request that already has a comment saying it is live (this one, or
+# one written by hand) gets nothing, so a run never repeats itself and the first run does not
+# comment on the pull requests announced by hand today.
+on:
+  workflow_run:
+    workflows: ["Build & Deploy"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  announce:
+    name: Announce on merged pull requests
+    if: github.event.workflow_run.conclusion == 'success' && github.repository == 'pvollenweider/benevoles'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+    steps:
+      - name: Comment once on each outside pull request that is now live
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          # The run must have deployed, not only built: the deploy job succeeded.
+          deployed=$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs" --jq '[.jobs[] | select(.name == "Deploy to Kubernetes" and .conclusion == "success")] | length')
+          if [ "$deployed" != "1" ]; then
+            echo "This run did not deploy: nothing to announce."
+            exit 0
+          fi
+          short="${SHA:0:7}"
+          # Pull requests merged in the last 6 hours, from people outside the project, not bots.
+          gh api "repos/$REPO/pulls?state=closed&base=main&sort=updated&direction=desc&per_page=50" --jq '.[]
+            | select(.merged_at != null and ((.merged_at | fromdate) > (now - 21600)))
+            | select(.author_association != "OWNER" and .author_association != "MEMBER" and .author_association != "COLLABORATOR")
+            | select(.user.type != "Bot")
+            | "\(.number) \(.merge_commit_sha)"' | while read -r number merge_sha; do
+            # Is the merge commit part of what was deployed? A pull request merged after this commit
+            # is announced by the run that deploys it.
+            status=$(gh api "repos/$REPO/compare/$merge_sha...$SHA" --jq .status 2>/dev/null || echo unknown)
+            case "$status" in
+              ahead | identical) ;;
+              *) continue ;;
+            esac
+            already=$(gh api "repos/$REPO/issues/$number/comments?per_page=100" --jq '[.[] | select(.body | test("live on production"; "i"))] | length')
+            if [ "$already" != "0" ]; then
+              continue
+            fi
+            gh pr comment "$number" --repo "$REPO" --body "$(printf 'Merged and live on production (commit `%s`). Thanks for the contribution.' "$short")"
+            echo "Announced on pull request $number."
+          done
