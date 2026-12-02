@@ -142,6 +142,9 @@ jobs:
     name: E2E (Playwright, ${{ matrix.shard }}/2)
     needs: build
     runs-on: ubuntu-latest
+    # A shard takes about 8 minutes. Without a limit, a step that hangs runs for GitHub's default of
+    # 6 hours, and the pull request stays blocked until someone cancels it by hand.
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -256,7 +259,19 @@ jobs:
 
       - name: Install Playwright browsers
         # WebKit for the "webkit-iphone" project (e2e/mobile/, iPhone emulation).
-        run: npx playwright install --with-deps chromium webkit
+        # This step downloads the browsers and runs apt on a fresh runner. It takes about 40 seconds,
+        # but on 2026-12-01 and 2026-12-02 it failed with apt's exit code 100 once and hung for more
+        # than 10 minutes twice. Each attempt is now bounded and the install is tried three times.
+        timeout-minutes: 12
+        run: |
+          for attempt in 1 2 3; do
+            if timeout --kill-after=10 240 npx playwright install --with-deps chromium webkit; then
+              exit 0
+            fi
+            echo "::warning::Playwright install, attempt $attempt of 3, failed or timed out"
+            sleep 15
+          done
+          exit 1
 
       - name: Run e2e tests
         # Both projects: "chromium" (whole suite) and "webkit-iphone" (e2e/mobile/ only), split
