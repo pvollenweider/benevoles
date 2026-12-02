@@ -36,6 +36,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Propositions de fonctionnalité** : `CONTRIBUTING.md` dit qu'une nouvelle fonctionnalité ou un changement de comportement passe d'abord par une issue, avant tout code, et renvoie au périmètre décrit dans `PRODUCT.md`. Il décrit aussi le statut `status:OUT-OF-SCOPE`, pour une proposition hors de ce périmètre. <!-- interne -->
 - **Message après le déploiement** : quand une PR d'une personne extérieure au projet est déployée en production, un workflow (`announce-deploy.yml`) y poste un court message fixe, « Merged and live on production », avec le commit. Il ne lit rien de ce qu'écrit la PR, ne lance aucun code et ne répond qu'une fois par PR. <!-- interne -->
 - **Licence des contributions** : `CONTRIBUTING.md` dit maintenant qu'une contribution est placée sous AGPL-3.0, que son auteur garde son copyright, ce que contient l'en-tête d'un nouveau fichier, ce qui vaut pour les outils d'IA, que la licence ne concède pas le nom et le logo, et que le mainteneur décide des fusions. Le modèle de PR a une case pour confirmer la licence et le droit de soumettre la contribution. <!-- interne -->
 - **Licence et nom dans le README** : la section Licence dit que les contributions sont placées sous la même licence, et que la licence ne concède pas le nom, le logo, le domaine ni les données du service hébergé, qui restent réservés. Elle ne dit plus qu'une version modifiée « prend son propre nom », ce qui ressemblait à une condition sur l'usage du code. <!-- interne -->
