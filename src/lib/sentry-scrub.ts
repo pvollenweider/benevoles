@@ -153,6 +153,12 @@ export const NO_PII_DATA_COLLECTION: NonNullable<InitOptions["dataCollection"]> 
  *   extension, not identified) calls a global of its own that is missing, « Can't find variable:
  *   SCDynimacBridge » (WebKit wording), while an email field of a public event page is being
  *   filled (BENEVOLAPP, issue 164765477). The name appears nowhere in this code or its dependencies.
+ * - The same kind of script reaches for the native bridge of an iOS app's embedded browser and
+ *   finds none: « undefined is not an object (evaluating 'window.webkit.messageHandlers') », thrown
+ *   from functions named sendDataToNative and sendPageHideMessage, on a public event page
+ *   (BENEVOLAPP, issue 165241745). Neither name, nor window.webkit, appears in this code or its
+ *   dependencies. denyUrls cannot catch it: the script runs in the page, so its frames carry the
+ *   page's own URL (the SDK only rewrites it to app:/// afterwards).
  */
 export const BROWSER_NOISE_ERRORS: RegExp[] = [
   /__firefox__/,
@@ -162,6 +168,7 @@ export const BROWSER_NOISE_ERRORS: RegExp[] = [
   /Object Not Found Matching Id:\d+, MethodName:\w+, ParamCount:\d+/,
   /Invalid call to runtime\.sendMessage\(\)/,
   /SCDynimacBridge/,
+  /window\.webkit\.messageHandlers/,
 ]
 
 // « Event `Event` (type=error) captured as promise rejection »: what the SDK reports when a promise
