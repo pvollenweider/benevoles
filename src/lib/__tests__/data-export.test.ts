@@ -82,6 +82,14 @@ describe("csv", () => {
     expect(lines[3]).toBe("Total;;;4;4.5;4;0")
   })
 
+  it("hours by volunteer: the total line has no floating-point artefacts, for planned and attested hours (#1552)", () => {
+    const csv = memberHoursCsv([
+      { firstName: "Zoé", lastName: "Roy", eventsCount: 1, shiftsCount: 1, plannedHours: 1.1, attestedHours: 0.1 },
+      { firstName: "Léo", lastName: "Dupont", eventsCount: 1, shiftsCount: 1, plannedHours: 2.2, attestedHours: 0.7 },
+    ])
+    expect(csv.split("\r\n")[3]).toBe("Total;;;2;3.3;0.8;0")
+  })
+
   it("hours by volunteer with an hourly rate (#867): estimated amounts from the minutes, rate and currency on every line", () => {
     const rate = { cents: 2550, currency: "CHF" as const, setAt: null }
     const csv = memberHoursCsv([
