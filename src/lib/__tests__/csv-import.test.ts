@@ -222,3 +222,49 @@ describe("parseCsv — separator", () => {
     expect(result.rows).toEqual([{ line: 2, firstName: "Aline", lastName: "Favre", email: "aline@example.org", phone: "+41 79 000 10 01", tags: ["bar", "montage"] }])
   })
 })
+
+describe("parseCsv — line numbers (#1555)", () => {
+  it("numbers a row by its line in the file after a blank line", () => {
+    const result = parseCsv("Prénom,Nom\nAline,Favre\n\n,Rochat\n")
+    expect(result.rows.map((r) => r.line)).toEqual([2])
+    expect(result.errors).toEqual([expect.objectContaining({ line: 4 })])
+  })
+
+  it("numbers a row after several blank lines and a CRLF file", () => {
+    const result = parseCsv("Prénom,Nom\r\nAline,Favre\r\n\r\n\r\n,Rochat\r\n")
+    expect(result.errors).toEqual([expect.objectContaining({ line: 5 })])
+  })
+
+  it.each([
+    ["LF", "\n"],
+    ["CRLF", "\r\n"],
+  ])("numbers a later row after a quoted cell with a line break (%s)", (_label, eol) => {
+    const file = ["Prénom,Nom", 'Aline,"Favre', 'Rochat"', ",Dupont", "Bob,Martin", ",Roux"].join(eol)
+    const result = parseCsv(file)
+    expect(result.rows.map((r) => r.line)).toEqual([2, 5])
+    expect(result.errors.map((e) => e.line)).toEqual([4, 6])
+  })
+
+  it("numbers a faulty multi-line row by the line where it starts", () => {
+    const result = parseCsv('Prénom,Nom\n\nAline,Favre\n"",\n"Bob\nJr",\n')
+    expect(result.errors.map((e) => e.line)).toEqual([4, 5])
+  })
+})
+
+describe("parseCsv — line numbers in a CR-only file (#1555)", () => {
+  it("numbers rows by line, a multi-line row by the line where it starts", () => {
+    const result = parseCsv('Prénom,Nom\rAline,Favre\r\r,Rochat\r"Bob\rJr",\rEve,Roux')
+    expect(result.rows.map((r) => r.line)).toEqual([2, 7])
+    expect(result.errors.map((e) => e.line)).toEqual([4, 5])
+  })
+})
+
+describe("parseCsv — line numbers after a whitespace-only line (#1555)", () => {
+  it.each([
+    ["one", "Prénom,Nom\nAline,Favre\n  \n,Rochat\n"],
+    ["empty and whitespace-only", "Prénom,Nom\nAline,Favre\n\n  \n,Rochat\n"],
+  ])("counts %s line(s) before a faulty row", (_label, file) => {
+    const expected = file.split("\n").indexOf(",Rochat") + 1
+    expect(parseCsv(file).errors).toEqual([expect.objectContaining({ line: expected })])
+  })
+})

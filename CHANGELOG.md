@@ -13,6 +13,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Import de membres en CSV** : les lignes en erreur gardent leur vrai numéro dans le fichier après une ligne vide ou une cellule entre guillemets qui contient un retour à la ligne. Elles portaient un numéro trop bas, ce qui désignait la mauvaise ligne (#1555).
 - **Inscription refusée pour l'âge, un poste réservé ou un événement retiré** : le message n'est plus présenté comme un problème de connexion à réessayer. Il garde la phrase du serveur, sans bouton pour réessayer, sous un titre qui dit que l'inscription est impossible et avec une indication pour revenir au planning changer son choix ou vérifier sa réponse ; pour un événement qui n'est plus publié, recharger la page (#1591).
 - **Confirmation de l'adresse email** : une demande que l'organisation a annulée affiche « Cette demande a été annulée » après le clic sur « Confirmer mon inscription », et non plus « Ce lien a expiré ». Une demande dont les places ont été prises entre-temps affiche « Ce lien n'est plus valable », comme la page quand on la rouvre (#1592).
 - **Suivi des erreurs** : l'erreur « undefined is not an object (evaluating 'window.webkit.messageHandlers') », levée par un script que le navigateur intégré d'une application iOS ajoute à la page (pas par le site), n'est plus envoyée à Sentry, comme les autres bruits d'extensions et de navigateurs intégrés. <!-- interne -->
