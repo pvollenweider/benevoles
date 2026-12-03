@@ -11,7 +11,7 @@ import { requireOrgSession } from "@/lib/auth-guard"
 import { clockSchema } from "@/lib/shift-time"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { validationError } from "@/lib/api-error"
-import { cappedText } from "@/lib/text-limits-schema"
+import { cappedText, notBlank } from "@/lib/text-limits-schema"
 import { SHIFT_DESCRIPTION_MAX, SHIFT_LABEL_MAX, SHIFT_LOCATION_DETAILS_MAX, SHIFT_ROLE_NAME_MAX } from "@/lib/text-limits"
 import { generateShiftSeries, seriesProblem } from "@/lib/shift-series"
 import { SHIFT_CONTACT_NAME_MAX, SHIFT_CONTACT_PHONE_MAX, SHIFT_INSTRUCTIONS_MAX } from "@/lib/shift-info"
@@ -24,7 +24,7 @@ type Tx = any
 
 const schema = z.object({
   eventId: z.string(),
-  roleName: cappedText(SHIFT_ROLE_NAME_MAX, "Le nom du poste").min(1),
+  roleName: cappedText(SHIFT_ROLE_NAME_MAX, "Le nom du poste").refine(notBlank, { message: "Le nom du poste est obligatoire." }),
   label: cappedText(SHIFT_LABEL_MAX, "Le libellé du créneau").optional(),
   description: cappedText(SHIFT_DESCRIPTION_MAX, "La description du créneau").optional(),
   date: civilDateSchema,
