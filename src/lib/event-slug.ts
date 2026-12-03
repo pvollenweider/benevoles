@@ -30,8 +30,13 @@ export function reservedEventSlugError(slug: string): string {
   return `Ce titre donnerait à l'événement l'adresse « /${slug} », réservée par le service. Changez le titre, par exemple en y ajoutant l'année.`
 }
 
-/** The slug a title gives, or the refusal when that slug is reserved. Pure: the route checks uniqueness. */
+/** The refusal shown when an event's title has no Latin letter or digit, so no address (same tone as reservedEventSlugError). */
+export const EMPTY_EVENT_SLUG_ERROR =
+  "Ce titre ne donnerait aucune adresse à l'événement : il faut y mettre au moins une lettre de l'alphabet latin ou un chiffre. Ajoutez-en au titre, par exemple l'année."
+
+/** The slug a title gives, or the refusal when that slug is empty or reserved. Pure: the route checks uniqueness. */
 export function eventSlugFromTitle(title: string): { slug: string } | { error: string } {
   const slug = slugify(title)
+  if (!slug) return { error: EMPTY_EVENT_SLUG_ERROR }
   return isReservedEventSlug(slug) ? { error: reservedEventSlugError(slug) } : { slug }
 }
