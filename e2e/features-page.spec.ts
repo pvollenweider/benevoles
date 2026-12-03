@@ -37,8 +37,10 @@ test("« Sur cette page » leads to every section, and « Comment ça marche » 
   await expect(page).toHaveURL(/#comment-ca-marche$/)
   // Sections are plain <section>s (not region landmarks): the steps are the list that follows the heading.
   const steps = page.locator("section:has(h2#comment-ca-marche) ol > li")
-  await expect(steps).toHaveCount(3)
-  await expect(steps.first().getByRole("heading", { level: 3 })).toHaveText("Étape 1 : Préparez le planning")
+  // Three numbered steps, then the « Ensuite » box (« Vous voyez où il manque du monde »).
+  await expect(steps).toHaveCount(4)
+  await expect(steps.first().getByRole("heading", { level: 3 })).toHaveText(/Étape 1 : (1\.\s*)?Préparez le planning/)
+  await expect(steps.last().getByRole("heading", { level: 3 })).toHaveText(/Ensuite : Vous voyez où il manque du monde/)
 })
 
 test("speaks to a volunteer who lands here: open the link received by email", async ({ page }) => {

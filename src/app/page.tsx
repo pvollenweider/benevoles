@@ -19,7 +19,8 @@ import { loadDocUnits } from "@/lib/doc-units"
 import { landingQuickstartLink, landingStartLinks, landingVolunteerGuideLink } from "@/lib/landing-start-guides"
 import LandingStartGuides from "@/components/public/LandingStartGuides"
 import DocIcon from "@/components/public/DocIcon"
-import { GapIcon, PhoneIcon, PlanningIcon, ShareIcon } from "@/components/public/StepIcons"
+import StepBoxes, { NextStepBox } from "@/components/public/StepBoxes"
+import { PhoneIcon, PlanningIcon, ShareIcon } from "@/components/public/StepIcons"
 import { SITE_CONTAINER_CLASS } from "@/components/public/site-container"
 import { isHostedService } from "@/lib/site"
 import { withMarkdownAlternate } from "@/lib/markdown-paths"
@@ -374,44 +375,9 @@ function LandingPage() {
           <h2 id="steps-heading" className="text-3xl sm:text-4xl font-bold tracking-tight" style={{ textWrap: "balance" } as React.CSSProperties}>
             Prêt en trois étapes
           </h2>
-          {/* The three steps are the boxes of the flow: one text, one picture. An arrow joins each to the next
-              (below md: pointing down, inside the box's own item; from md: to the right, in the gap). What
-              follows, seeing where people are missing, is the last item, wider and set apart. Arrows are
-              decorative (aria-hidden): the order is the list's, and the numeral is hidden too, the
-              heading says « Étape n ». */}
-          <ol role="list" className="mt-12 grid gap-x-14 lg:grid-cols-3">
-            {STEPS.map((step, i) => (
-              <li key={step.title} className="relative flex flex-col pb-2 lg:pb-0">
-                <div className="flex-1 rounded-xl border-2 border-blue-600 bg-white p-6 forced-colors:border-[CanvasText]">
-                  {STEP_ICONS[i]}
-                  <h3 className="mt-5 text-xl font-semibold">
-                    <span className="sr-only">Étape {i + 1} : </span>
-                    <span aria-hidden="true" className="mr-2 font-extrabold text-blue-700">{i + 1}.</span>
-                    {step.title}
-                  </h3>
-                  <p className="mt-3 max-w-[65ch] text-base text-gray-700 leading-relaxed">{step.text}</p>
-                </div>
-                {i < STEPS.length - 1 && (
-                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className="mx-auto my-2 h-7 w-7 lg:absolute lg:-right-12 lg:top-1/2 lg:mx-0 lg:my-0 lg:h-8 lg:w-8 lg:-translate-y-1/2 lg:-rotate-90">
-                    <path className="fill-none stroke-blue-600 forced-colors:stroke-[CanvasText]" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" d="M12 3V20M5 13L12 20L19 13" />
-                  </svg>
-                )}
-              </li>
-            ))}
-            <li className="mt-6 lg:col-span-3 lg:mt-8">
-              {/* The way on from the third step, said without arrows: what to do about a gap is not one path. */}
-              <div className="flex items-center gap-5 rounded-xl border-2 border-blue-600 bg-blue-50 p-6 forced-colors:border-[CanvasText]">
-                <GapIcon />
-                <div>
-                  <h3 className="text-xl font-semibold">
-                    <span className="sr-only">Ensuite : </span>
-                    Vous voyez où il manque du monde
-                  </h3>
-                  <p className="mt-2 max-w-[65ch] text-base text-gray-700 leading-relaxed">Il manque du monde ? On ajuste les créneaux ou on relance.</p>
-                </div>
-              </div>
-            </li>
-          </ol>
+          <StepBoxes steps={STEPS.map((step, i) => ({ ...step, icon: STEP_ICONS[i] }))}>
+            <NextStepBox />
+          </StepBoxes>
         </div>
       </section>
 

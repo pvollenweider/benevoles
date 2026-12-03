@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import StepBoxes, { NextStepBox } from "@/components/public/StepBoxes"
 import DocIcon from "@/components/public/DocIcon"
 import { PhoneIcon, PlanningIcon, ShareIcon } from "@/components/public/StepIcons"
 import { MAIN_CONTENT_ID } from "@/components/admin/SkipLink"
@@ -207,19 +208,9 @@ function SectionList({ sections, sectionArt }: { sections: FeaturesSection[]; se
             {s.faq ? (
               <Questions faq={s.faq} />
             ) : s.steps ? (
-              <ol role="list" className="mt-10 grid gap-10 md:grid-cols-3 md:gap-12">
-                {s.steps.map((step, i) => (
-                  <li key={step.title}>
-                    {s.id === "comment-ca-marche" && <div className="mb-5">{STEP_PICTURES[i]}</div>}
-                    <span aria-hidden="true" className="block text-5xl font-extrabold leading-none text-blue-700 dark:text-blue-300">{i + 1}</span>
-                    <h3 className="mt-4 text-xl font-semibold text-gray-900 dark:text-gray-50">
-                      <span className="sr-only">Étape {i + 1} : </span>
-                      {step.title.replace(/\.$/, "")}
-                    </h3>
-                    <p className="mt-3 max-w-[65ch] text-base leading-[1.75] text-gray-700 dark:text-gray-300" style={pretty}>{step.text}</p>
-                  </li>
-                ))}
-              </ol>
+              <StepBoxes steps={s.steps.map((step, i) => ({ title: step.title.replace(/\.$/, ""), text: step.text, icon: STEP_PICTURES[i] }))}>
+                <NextStepBox />
+              </StepBoxes>
             ) : (
               <Parts parts={s.parts} className="mt-6" />
             )}
