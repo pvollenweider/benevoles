@@ -39,7 +39,7 @@ test("« Sur cette page » leads to every section, and « Comment ça marche » 
   const steps = page.locator("section:has(h2#comment-ca-marche) ol > li")
   // Three numbered steps, then the « Ensuite » box (« Vous voyez où il manque du monde »).
   await expect(steps).toHaveCount(4)
-  await expect(steps.first().getByRole("heading", { level: 3 })).toHaveText(/Étape 1 : (1\. )?Préparez le planning/)
+  await expect(steps.first().getByRole("heading", { level: 3 })).toHaveText(/Étape 1 : (1\.\s*)?Préparez le planning/)
   await expect(steps.last().getByRole("heading", { level: 3 })).toHaveText(/Ensuite : Vous voyez où il manque du monde/)
 })
 
