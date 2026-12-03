@@ -146,7 +146,9 @@ describe("no personal token in the proxy access log", () => {
       // a pending sign-up's confirmation state on the result page (#1253): no secret, the token is in the email
       "confirm", "held", "waiting", "expires", "tz",
       // how many shifts of a sign-up are on a waiting list, on the result page: a count, no secret
-      "waitlisted"])
+      "waitlisted",
+      // the release shown on the public /nouveautes page (`?version=2.9.0`): a published version number
+      "version"])
     const files = execFileSync("git", ["ls-files", "src"], { encoding: "utf8" }).split("\n").filter((f) => /\.(ts|tsx)$/.test(f) && !f.includes("__tests__") && !f.includes("__integration__"))
     const keys = new Set<string>()
     for (const f of files) {

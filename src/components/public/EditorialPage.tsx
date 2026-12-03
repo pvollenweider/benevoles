@@ -4,6 +4,8 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import ContentShell from "@/components/public/ContentShell"
+import { pagePicture } from "@/components/public/PagePictures"
+import { sectionPicture } from "@/components/public/SectionPictures"
 import FeaturesPage, { type FeaturesPageVariant } from "@/components/public/FeaturesPage"
 import JsonLd from "@/components/public/JsonLd"
 import { pageAvailable, publicPage, publicPageMetadata } from "@/lib/doc-pages"
@@ -32,7 +34,7 @@ export default function EditorialPage({ path, eyebrow, variant }: { path: string
   return (
     <>
       <JsonLd data={publicPageJsonLd(path, apexBaseUrl(), featuresPageFaq(rendered), loadDocLastmod())} />
-      <FeaturesPage page={rendered} eyebrow={eyebrow} variant={variant} />
+      <FeaturesPage page={rendered} eyebrow={eyebrow} variant={variant} picture={pagePicture(path)} sectionArt={(sectionId) => sectionPicture(path, sectionId)} />
     </>
   )
 }
