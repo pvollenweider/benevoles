@@ -13,6 +13,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Inviter des membres** : le compteur de la fenêtre d'invitation accorde ses deux nombres (« 1 membre affiché · 1 sélectionné », le singulier aussi pour 0). Il affichait « 1 membres affichés · 1 sélectionnés » (#1545).
 - **Liste des membres** : le champ de recherche a un nom accessible (« Rechercher un membre »). Un lecteur d'écran annonçait un champ de recherche sans nom, le texte d'exemple ne comptant pas comme nom (#1549).
 - **Programme des spectacles par l'API** : les heures de début et de fin d'un spectacle doivent être au format HH:MM (00:00 à 23:59), comme celles d'un créneau. « 20h » ou « 25:99 » étaient acceptés et donnaient des valeurs fausses à l'affichage ; le formulaire, avec son champ d'heure, n'en envoyait jamais (#1564). <!-- interne -->
 - **Créer ou modifier un créneau par l'API** : un nom de poste ou un libellé vide, ou fait seulement d'espaces, est refusé à la création (créneau seul ou série) et à la modification (« Le nom du poste est obligatoire. », « Le libellé du créneau est obligatoire. »). Les formulaires n'envoyaient jamais une telle valeur, mais un créneau sans nom de poste cassait les listes groupées par poste (#1565). <!-- interne -->
