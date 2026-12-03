@@ -81,6 +81,12 @@ describe("MembersManager — debounced result-count announcement", () => {
     <MembersManager initialMembers={members} allTags={[]} defaultHoursPeriod={{ from: "2026-01-01", to: "2026-12-31" }} />,
   )
 
+  it("names the search box, the placeholder staying a hint", () => {
+    setup()
+    const search = screen.getByRole("searchbox", { name: "Rechercher un membre" })
+    expect(search).toHaveAttribute("placeholder", "Rechercher (nom, email, téléphone)…")
+  })
+
   it("announces nothing on first render", () => {
     setup()
     const regions = screen.getAllByRole("status", { hidden: true })
