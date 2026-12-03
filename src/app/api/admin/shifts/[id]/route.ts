@@ -16,7 +16,7 @@ import { cancelShift } from "@/lib/shift-cancel"
 import { registrationToken } from "@/lib/token-vault"
 import { collectNotifications, deliverAfterResponse, enqueueNotifications } from "@/lib/notifications/outbox"
 import { validationError } from "@/lib/api-error"
-import { cappedText } from "@/lib/text-limits-schema"
+import { cappedText, notBlank } from "@/lib/text-limits-schema"
 import { SHIFT_DESCRIPTION_MAX, SHIFT_INTERNAL_NOTES_MAX, SHIFT_LABEL_MAX, SHIFT_LOCATION_DETAILS_MAX, SHIFT_ROLE_NAME_MAX } from "@/lib/text-limits"
 import { SHIFT_CONTACT_NAME_MAX, SHIFT_CONTACT_PHONE_MAX, SHIFT_INSTRUCTIONS_MAX } from "@/lib/shift-info"
 import { minVolunteersProblem } from "@/lib/staffing"
@@ -26,8 +26,8 @@ import { shiftMateriallyChanged } from "@/lib/shift-swaps"
 import { checkScheduleEdit, scheduleEditRefusalBody, ScheduleEditRefusalError } from "@/lib/workload-guard"
 
 const schema = z.object({
-  roleName: cappedText(SHIFT_ROLE_NAME_MAX, "Le nom du poste").optional(),
-  label: cappedText(SHIFT_LABEL_MAX, "Le libellé du créneau").optional(),
+  roleName: cappedText(SHIFT_ROLE_NAME_MAX, "Le nom du poste").refine(notBlank, { message: "Le nom du poste est obligatoire." }).optional(),
+  label: cappedText(SHIFT_LABEL_MAX, "Le libellé du créneau").refine(notBlank, { message: "Le libellé du créneau est obligatoire." }).optional(),
   description: cappedText(SHIFT_DESCRIPTION_MAX, "La description du créneau").optional().nullable(),
   date: civilDateSchema.optional(),
   startTime: clockSchema.optional(),

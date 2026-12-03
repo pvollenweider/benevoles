@@ -148,24 +148,32 @@ export function csvDelimiter(text: string): "," | ";" {
 
 export function parseCsv(content: string | Buffer): ImportPreview {
   const text = typeof content === "string" ? content : content.toString("utf8")
-  const records = parse(text, {
+  // CRLF becomes LF before parsing: the parser counts a CRLF inside a quoted cell as two lines, which
+  // would shift every later line number. The line break kept in such a cell is only whitespace to us.
+  const records = parse(text.replace(/\r\n/g, "\n"), {
     bom: true,
     delimiter: csvDelimiter(text),
     columns: true,
     skip_empty_lines: true,
     trim: true,
-  }) as Record<string, string>[]
+    info: true,
+    raw: true,
+  }) as { record: Record<string, string>; raw: string; info: { lines: number } }[]
 
   if (records.length === 0) {
     return { rows: [], errors: [], detectedColumns: {} }
   }
 
-  const detected = detectColumns(Object.keys(records[0]))
+  const detected = detectColumns(Object.keys(records[0].record))
   const rows: ParsedMemberRow[] = []
   const errors: ImportError[] = []
 
-  records.forEach((row, idx) => {
-    const result = rowToMember(row, detected, idx + 2) // +2: header + 1-indexed
+  records.forEach(({ record, raw, info }) => {
+    // info.lines is the line where the record ends; blank lines and multi-line quoted cells make it
+    // differ from the record index. The raw text carries the blank lines that precede the record
+    // and its own terminator, which are not part of it.
+    const ownBreaks = raw.replace(/^\s*[\r\n]/, "").replace(/[\r\n]$/, "").match(/\r|\n/g)?.length ?? 0
+    const result = rowToMember(record, detected, info.lines - ownBreaks)
     if (result.ok) rows.push(result.member)
     else errors.push(result.error)
   })
