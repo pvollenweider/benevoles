@@ -13,6 +13,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Programme des spectacles par l'API** : les heures de début et de fin d'un spectacle doivent être au format HH:MM (00:00 à 23:59), comme celles d'un créneau. « 20h » ou « 25:99 » étaient acceptés et donnaient des valeurs fausses à l'affichage ; le formulaire, avec son champ d'heure, n'en envoyait jamais (#1564). <!-- interne -->
 - **Créer ou modifier un créneau par l'API** : un nom de poste ou un libellé vide, ou fait seulement d'espaces, est refusé à la création (créneau seul ou série) et à la modification (« Le nom du poste est obligatoire. », « Le libellé du créneau est obligatoire. »). Les formulaires n'envoyaient jamais une telle valeur, mais un créneau sans nom de poste cassait les listes groupées par poste (#1565). <!-- interne -->
 - **Import de membres en CSV** : les lignes en erreur gardent leur vrai numéro dans le fichier après une ligne vide ou une cellule entre guillemets qui contient un retour à la ligne. Elles portaient un numéro trop bas, ce qui désignait la mauvaise ligne (#1555).
 - **Inscription refusée pour l'âge, un poste réservé ou un événement retiré** : le message n'est plus présenté comme un problème de connexion à réessayer. Il garde la phrase du serveur, sans bouton pour réessayer, sous un titre qui dit que l'inscription est impossible et avec une indication pour revenir au planning changer son choix ou vérifier sa réponse ; pour un événement qui n'est plus publié, recharger la page (#1591).
