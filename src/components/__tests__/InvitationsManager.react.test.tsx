@@ -128,3 +128,23 @@ describe("InvitationsManager — reminders skip anyone emailed less than 48 hour
     expect(screen.getByRole("button", { name: "Relancer les 2 sans créneau" })).not.toHaveAttribute("aria-describedby")
   })
 })
+
+describe("InvitationsManager — invitation modal count (#1545)", () => {
+  afterEach(() => { cleanup() })
+  const member = (id: string) => ({ id, firstName: `F${id}`, lastName: "L", email: `${id}@x.ch`, tags: [] })
+
+  it("agrees the count with one member, listed and selected, and with zero", () => {
+    render(<InvitationsManager eventId="evt-1" members={[member("a")]} allTags={[]} invites={[]} />)
+    fireEvent.click(screen.getByRole("button", { name: "+ Inviter des membres" }))
+    expect(screen.getByText("1 membre affiché · 0 sélectionné")).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("checkbox", { name: "Inviter Fa L" }))
+    expect(screen.getByText("1 membre affiché · 1 sélectionné")).toBeInTheDocument()
+  })
+
+  it("keeps the plural from two", () => {
+    render(<InvitationsManager eventId="evt-1" members={[member("a"), member("b")]} allTags={[]} invites={[]} />)
+    fireEvent.click(screen.getByRole("button", { name: "+ Inviter des membres" }))
+    fireEvent.click(screen.getByRole("button", { name: "Tout sélectionner" }))
+    expect(screen.getByText("2 membres affichés · 2 sélectionnés")).toBeInTheDocument()
+  })
+})

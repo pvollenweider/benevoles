@@ -436,7 +436,7 @@ function InviteModal({
         </div>
 
         <div className="flex justify-between text-xs text-gray-500 mb-2">
-          <span>{filtered.length} membres affichés · {selected.size} sélectionnés</span>
+          <span>{filtered.length} membre{filtered.length > 1 ? "s" : ""} affiché{filtered.length > 1 ? "s" : ""} · {selected.size} sélectionné{selected.size > 1 ? "s" : ""}</span>
           <div className="flex gap-2">
             <button onClick={selectAllVisible} className="text-blue-600 hover:underline">Tout sélectionner</button>
             <button onClick={clearSelection} className="text-gray-500 hover:underline">Effacer</button>
