@@ -73,6 +73,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Modifié
 
+- **Guide de design** : `DESIGN.md` décrit les surfaces de la refonte visuelle (étapes de l'accueil, bandeau « Démarrer », dessins des pages publiques, blog, `/chiffres`, liste de choix d'une version), les exceptions assumées et les écarts connus (dessins répétés, épaisseur de trait, mode sombre des dessins, ombres au repos). <!-- interne -->
 - **Accueil** : « Comment ça marche » devient trois cartes numérotées (planning, lien à partager, téléphone des bénévoles), chacune avec son pictogramme, suivies d'un quatrième temps, « Ensuite » : voir où il manque du monde, puis ajuster les créneaux ou relancer.
 - **Blog** : la page prend toute la largeur. Le dernier article s'affiche en grande carte, les précédents en liste sur une colonne avec une vignette à gauche, et chaque article a son image (reprise à l'aperçu d'un lien partagé).
 - **Nouveautés** : la page affiche une version à la fois, la plus récente par défaut, avec une liste pour en choisir une autre, des liens vers la version précédente et la suivante et la liste de toutes les versions. Un lien du type `/nouveautes#2.9` ouvre toujours la bonne version.
