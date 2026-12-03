@@ -684,6 +684,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
+          aria-label="Rechercher un membre"
           placeholder="Rechercher (nom, email, téléphone)…"
           className="flex-1 min-w-[200px] border border-gray-500 rounded-lg px-3 py-1.5 text-sm"
         />
