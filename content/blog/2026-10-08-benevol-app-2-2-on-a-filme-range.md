@@ -2,6 +2,7 @@
 title: 🎬 benevol.app 2.2 : on a filmé, rangé, et ça va plus vite
 date: 2026-10-08
 summary: Après la 2.0, de quoi s'y retrouver : des tutoriels vidéo, une documentation en fiches courtes, et quelques outils qui manquaient encore le jour J.
+image: /doc-img/admin-event-overview.png
 version: 2.2
 ---
 

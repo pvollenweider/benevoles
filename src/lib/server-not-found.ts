@@ -49,6 +49,7 @@ export const STATIC_ROUTES: ReadonlySet<string> = new Set([
   "/benevoles-manifestation-sportive",
   "/benevoles-mairie-commune",
   "/blog",
+  "/chiffres",
   "/doc",
   "/doc/admin",
   "/doc/benevole",

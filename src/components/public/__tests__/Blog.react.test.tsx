@@ -55,7 +55,7 @@ describe("BlogPostView", () => {
     const back = screen.getAllByRole("link", { name: /Toutes les nouvelles/ })
     expect(back).toHaveLength(2)
     for (const link of back) expect(link).toHaveAttribute("href", "/blog")
-    expect(screen.getByRole("link", { name: "les nouveautés de la version 2.3" })).toHaveAttribute("href", "/nouveautes#2.3.0")
+    expect(screen.getByRole("link", { name: "les nouveautés de la version 2.3" })).toHaveAttribute("href", "/nouveautes")
   })
 
   it("links the whole changelog when the post's version isn't on /nouveautes", () => {

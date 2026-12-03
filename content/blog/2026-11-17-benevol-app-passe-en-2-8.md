@@ -2,6 +2,7 @@
 title: benevol.app passe en 2.8 : un jour J mieux tenu, des rappels à votre rythme
 date: 2026-11-17
 summary: Absences et départs le jour J, un accès accueil pour un seul événement, des rappels à votre rythme, une page par poste.
+image: /doc-img/admin-day-of.png
 version: 2.8.0
 ---
 

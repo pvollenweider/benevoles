@@ -8,6 +8,7 @@ import { DOC_GROUPS, loadDocUnits } from "../doc-units"
 import { headingIdsOf, renderPublicSource } from "../public-content"
 import { blogPostPath, loadBlogPosts } from "../blog"
 import { formatReleaseDate, parseChangelog, releaseMarkdown } from "../changelog"
+import { releasePath } from "../changelog-versions"
 import { loadRessources } from "../ressources"
 
 const BASE = "https://www.benevol.app"
@@ -200,7 +201,7 @@ describe("llmsFullTxt", () => {
     expect(full).toContain(`Adresse : ${BASE}/nouveautes`)
     for (const release of releases.slice(0, 3)) {
       expect(full).toContain(`## Version ${release.version} — ${formatReleaseDate(release.date)}`)
-      expect(full).toContain(`Adresse : ${BASE}/nouveautes#${release.version}`)
+      expect(full).toContain(`Adresse : ${BASE}${releasePath(release.version, releases.map((r) => r.version))}`)
     }
     expect(full).toContain(releaseMarkdown(releases[0]).split("\n").find((line) => line.startsWith("- "))!.slice(0, 40))
     expect(full).not.toContain("[Unreleased]")

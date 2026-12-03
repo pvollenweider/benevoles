@@ -2,6 +2,7 @@
 title: benevol.app passe en 2.3 : moins de ressaisie, plus de remplaçants
 date: 2026-10-12
 summary: Inscrire soi-même un membre connu, trouver vite qui remplace un désistement, et un formulaire qui se souvient du bénévole : trois demandes, une version.
+image: /doc-img/admin-registrations.png
 version: 2.3
 ---
 

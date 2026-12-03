@@ -39,8 +39,8 @@ beforeAll(() => {
 })
 
 function frame(Layout: (props: { children: React.ReactNode }) => React.ReactNode) {
-  // A layout that draws its own <main> (doc, features) gets one from its page; give it one here.
-  const own = Layout === DocLayout || Layout === FeaturesLayout
+  // A layout that draws its own <main> (doc, features, blog) gets one from its page; give it one here.
+  const own = Layout === DocLayout || Layout === FeaturesLayout || Layout === BlogLayout
   const { container } = render(<Layout>{own ? <main id="main"><h1>Titre</h1></main> : <h1>Titre</h1>}</Layout>)
   const banner = screen.getByRole("banner")
   const footer = screen.getByRole("contentinfo")
