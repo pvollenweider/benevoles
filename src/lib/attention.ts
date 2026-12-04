@@ -17,6 +17,12 @@ const DAY = 24 * 60 * 60 * 1000
 export const UNDERFILLED_WINDOW_DAYS = 7
 export const OFFER_WARNING_HOURS = 12
 export const INVITE_NUDGE_DAYS = 3
+/** An ended event still published after this many days joins the grouped « archive them » item
+ * (#1634): until then it keeps its own « L'archiver » line, the time for thank-yous, reports and
+ * backups. Fixed, not a setting. */
+export const ARCHIVE_GROUP_AFTER_DAYS = 30
+/** Fewer events than this keep their own line. */
+export const ARCHIVE_GROUP_MIN = 2
 
 export type AttentionShift = { date: Date; capacity: number; active: number; /** Minimum of people (#949); null = the same as capacity. */ minVolunteers?: number | null }
 export type AttentionEvent = {
@@ -77,7 +83,12 @@ export type AttentionItem = {
   /** Set when the action is archiving this event (#1098): the list shows a button that opens the
    * archive confirmation in place, not a link (`href` stays the event's overview). */
   archiveEventId?: string
+  /** Set on the grouped item (#1634): the events ended for more than ARCHIVE_GROUP_AFTER_DAYS and
+   * still published, oldest first. The list shows « Les archiver… » with a confirmation listing them. */
+  archiveEvents?: ArchivableEvent[]
 }
+
+export type ArchivableEvent = { id: string; title: string; /** ISO date (YYYY-MM-DD), the last day. */ endDate: string }
 
 const startOfUtcDay = (d: Date) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())
 const plural = (n: number, one: string, many: string) => (n > 1 ? many : one)
@@ -85,6 +96,9 @@ const plural = (n: number, one: string, many: string) => (n > 1 ? many : one)
 export function attentionItems({ now, events, offers, addressesToVerifyCount = 0 }: AttentionInput): AttentionItem[] {
   const today = startOfUtcDay(now)
   const items: AttentionItem[] = []
+  // Ended for longer than ARCHIVE_GROUP_AFTER_DAYS: lined up here, grouped after the loop.
+  const longEnded: AttentionEvent[] = []
+  const endedItem = endedItemFor
 
   if (addressesToVerifyCount > 0) {
     items.push({
@@ -99,11 +113,8 @@ export function attentionItems({ now, events, offers, addressesToVerifyCount = 0
     const ended = startOfUtcDay(e.endDate) < today
 
     if (ended) {
-      items.push({
-        id: `ended:${e.id}`, severity: "low", eventTitle: e.title,
-        message: "L'événement est terminé mais toujours publié.",
-        action: "L'archiver", href: base, archiveEventId: e.id,
-      })
+      if ((today - startOfUtcDay(e.endDate)) / DAY > ARCHIVE_GROUP_AFTER_DAYS) longEnded.push(e)
+      else items.push(endedItem(e))
       continue
     }
 
@@ -206,8 +217,36 @@ export function attentionItems({ now, events, offers, addressesToVerifyCount = 0
     }
   }
 
+  if (longEnded.length >= ARCHIVE_GROUP_MIN) {
+    const archiveEvents = longEnded
+      .map((e) => ({ id: e.id, title: e.title, endDate: new Date(startOfUtcDay(e.endDate)).toISOString().slice(0, 10) }))
+      .sort((a, b) => a.endDate.localeCompare(b.endDate))
+    items.push({
+      id: "ended-group", severity: "low", eventTitle: `${archiveEvents.length} événements`,
+      message: `Terminés depuis plus de ${ARCHIVE_GROUP_AFTER_DAYS} jours et toujours publiés.`,
+      action: "Les archiver", href: "/admin/events", archiveEvents,
+    })
+  } else {
+    for (const e of longEnded) items.push(endedItem(e))
+  }
+
   const rank = { high: 0, medium: 1, low: 2 }
   return items.sort((a, b) => rank[a.severity] - rank[b.severity])
+}
+
+/** The events the grouped item holds (#1634), for a page that has the events but not the whole
+ * attention input (the events list): published, ended for more than ARCHIVE_GROUP_AFTER_DAYS, and
+ * only once there are ARCHIVE_GROUP_MIN of them. Oldest first. */
+export function archivableEvents(
+  events: { id: string; title: string; endDate: Date; publicStatus: string }[],
+  now: Date,
+): ArchivableEvent[] {
+  const today = startOfUtcDay(now)
+  const long = events
+    .filter((e) => e.publicStatus === "published" && (today - startOfUtcDay(e.endDate)) / DAY > ARCHIVE_GROUP_AFTER_DAYS)
+    .map((e) => ({ id: e.id, title: e.title, endDate: new Date(startOfUtcDay(e.endDate)).toISOString().slice(0, 10) }))
+    .sort((a, b) => a.endDate.localeCompare(b.endDate))
+  return long.length >= ARCHIVE_GROUP_MIN ? long : []
 }
 
 /** What the event page's « À traiter » leaves to its other blocks: the coming shifts to complete
@@ -217,8 +256,20 @@ const COVERED_ON_EVENT_PAGE = new Set(["underfilled", "starting"])
 /** The items of one event, for its overview page: the dashboard's list, without what that page
  * already says elsewhere. */
 export function eventAttentionItems(items: AttentionItem[], eventId: string): AttentionItem[] {
-  return items.filter((i) => {
+  const own = items.filter((i) => {
     const [kind, id] = i.id.split(":")
     return id === eventId && !COVERED_ON_EVENT_PAGE.has(kind)
   })
+  // The grouped item (#1634) belongs to no single event, yet this event's page keeps its own
+  // « L'archiver » when it is one of the events the group holds.
+  const grouped = items.find((i) => i.archiveEvents?.some((e) => e.id === eventId))?.archiveEvents?.find((e) => e.id === eventId)
+  return grouped ? [...own, endedItemFor(grouped)] : own
+}
+
+function endedItemFor(e: { id: string; title: string }): AttentionItem {
+  return {
+    id: `ended:${e.id}`, severity: "low", eventTitle: e.title,
+    message: "L'événement est terminé mais toujours publié.",
+    action: "L'archiver", href: `/admin/events/${e.id}`, archiveEventId: e.id,
+  }
 }
