@@ -13,6 +13,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Import de membres** : le bilan de l'import accorde ses nombres (« 1 créé, 0 mis à jour, 1 ignoré (1 ligne lue) »). Il affichait « 1 créés, 1 ignorés (1 lignes lues) » (#1546).
 - **Créer, dupliquer un événement ou le créer depuis un modèle** : un titre sans lettre latine ni chiffre (« 🎄🎄 », « !!! », « Фестиваль », des espaces) est refusé avec une phrase qui demande d'en ajouter. L'événement était créé avec une adresse vide (#1562).
 - **Page Fonctionnalités** : les trois étapes de « Comment ça marche » reprennent la présentation de l'accueil, des boîtes reliées par des flèches avec le titre à côté du picto, suivies de « Vous voyez où il manque du monde ». Les deux pages partagent le même composant ; les textes restent ceux de `FEATURES.md`. <!-- interne -->
 - **Inviter des membres** : le compteur de la fenêtre d'invitation accorde ses deux nombres (« 1 membre affiché · 1 sélectionné », le singulier aussi pour 0). Il affichait « 1 membres affichés · 1 sélectionnés » (#1545).
