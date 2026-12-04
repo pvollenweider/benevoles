@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import DocIcon from "@/components/DocIcon"
 import { loadDocUnits } from "@/lib/doc-units"
 import { adminHelpLink, type AdminHelpRoute } from "@/lib/help-links"
 
@@ -8,7 +9,7 @@ import { adminHelpLink, type AdminHelpRoute } from "@/lib/help-links"
  * « Aide : <section> » under a main admin page's title (#568): the page of the documentation that
  * explains this screen (#649, src/lib/help-links.ts), named after the unit's title or heading. A
  * server component: it reads the units of content/guide/. A new tab, so a form being filled in stays as
- * it is; said visibly (↗) and to screen readers. 24 px tall at least (WCAG 2.5.8).
+ * it is; said visibly (↗) and to screen readers; the book before it (DocIcon, decorative) marks a page of the documentation, as on the public pages. 24 px tall at least (WCAG 2.5.8).
  */
 export default function HelpLink({ route }: { route: AdminHelpRoute }) {
   const { section, href } = adminHelpLink(route, loadDocUnits())
@@ -20,6 +21,7 @@ export default function HelpLink({ route }: { route: AdminHelpRoute }) {
         rel="noopener"
         className="inline-block py-0.5 font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
       >
+        <DocIcon />
         Aide&nbsp;: {section}{" "}
         <span className="sr-only">(ouvre dans un nouvel onglet)</span>
         <span aria-hidden="true" className="font-normal">↗</span>

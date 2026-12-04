@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /**
- * The picture put just before a link to the documentation on the public pages: an open book, drawn
+ * The picture put just before a link to the documentation on the public pages and before the admin help links: an open book, drawn
  * in the stroke of the other pictograms, at the size of the text (1.1 em) and in the link's own
  * colour. Decorative (aria-hidden): the link's words are the only information. The links the
  * Markdown writes (the « En savoir plus » lines) get the same book from the `doc-more` class

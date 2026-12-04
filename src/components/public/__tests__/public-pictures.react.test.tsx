@@ -7,7 +7,7 @@ import { render, cleanup } from "@testing-library/react"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
-import DocIcon from "../DocIcon"
+import DocIcon from "@/components/DocIcon"
 import { GapIcon, PhoneIcon, PlanningIcon, ShareIcon } from "../StepIcons"
 import { pagePicture } from "../PagePictures"
 import { sectionPicture } from "../SectionPictures"
