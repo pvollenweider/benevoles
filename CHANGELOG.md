@@ -49,6 +49,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Contrôle E2E en CI** : l'installation des navigateurs Playwright est limitée à 4 minutes par tentative et reprise jusqu'à 3 fois, et le job E2E a une limite de 25 minutes. L'installation avait échoué une fois (code 100 d'`apt`) et s'était bloquée plus de 10 minutes deux fois en deux jours, ce qui laissait une PR en attente jusqu'à une annulation à la main. <!-- interne -->
 - **Contrôle E2E en CI, suite** : quand le miroir `apt` du runner est lent, l'installation de Playwright dépassait ses 4 minutes, et l'interrompre laissait `apt-get` tenir le verrou `dpkg`, si bien que les deux tentatives suivantes échouaient aussitôt (code 100). `apt` attend maintenant le verrou (5 minutes) et reprend ses téléchargements (5 fois), chaque tentative dure 6 minutes au plus, et la limite du job E2E passe à 40 minutes. <!-- interne -->
 
+### Modifié
+
+- **Export des helpers** : retrait du mot-clé « export » sur les helpers de composants que personne n'importe, déplacement des trois fonctions d'annonce de rôle dans le module `src/lib/role-announcements.ts` avec leurs tests Vitest (#1569). <!-- interne -->
+
 ### Ajouté
 
 - **Archiver ensemble les événements terminés depuis longtemps** : à partir de deux événements terminés depuis plus de 30 jours et toujours publiés, le tableau de bord et la liste des événements n'affichent plus une ligne par événement mais une seule, « N événements, terminés depuis plus de 30 jours et toujours publiés », avec « Les archiver… ». Une confirmation sur place liste les événements, tous cochés, chacun décochable. Un événement terminé depuis moins de 30 jours garde sa ligne « L'archiver ». Dans la liste des événements, les événements archivés sont repliés derrière « Afficher les événements archivés (N) », et chacun a un bouton « Désarchiver » qui le remet en brouillon (#1634).

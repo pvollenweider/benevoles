@@ -11,8 +11,9 @@ import { parseTagList } from "@/lib/role-reservation"
 import { ASSIGNED_ONLY_HELP } from "@/lib/role-assignment"
 import { answerConditionChoices, type AnswerConditionQuestion } from "@/lib/role-answer"
 import type { RawShift } from "./types"
-import { NO_SECTOR_LABEL, NO_SECTOR_OPTION } from "@/lib/sectors"
+import { NO_SECTOR_OPTION } from "@/lib/sectors"
 import { mealOnTheGoAnnouncement, type PosteMealOnTheGo } from "@/lib/meal-on-the-go"
+import { accessAnnouncement, overlapAnnouncement, sectorAnnouncement } from "@/lib/role-announcements"
 
 // The inline editors of one role in the « Gérer les postes » panel: its access, tags reserving it
 // (#470) or assigned by the organisation only (#1145),
@@ -20,15 +21,6 @@ import { mealOnTheGoAnnouncement, type PosteMealOnTheGo } from "@/lib/meal-on-th
 // values, the busy role and the panel's error stay in RoleManagerPanel, which renders them.
 
 type SetShifts = React.Dispatch<React.SetStateAction<RawShift[]>>
-
-/** Announced once a role's « Accès » is saved (#470, #1145). */
-export function accessAnnouncement(role: string, assignedOnly: boolean, tags: string[], dropped = 0, condition?: { label: string; answers: string[] } | null): string {
-  if (assignedOnly) return `Poste « ${role} » : attribué par l'organisation uniquement.`
-  if (condition) return `Poste « ${role} » : réservé aux personnes qui répondent ${condition.answers.join(" ou ")} à « ${condition.label} ».`
-  if (tags.length === 0) return `Poste « ${role} » : ouvert à tous.`
-  return `Poste « ${role} » : réservé aux membres avec l'étiquette ${tags.join(" ou ")}.`
-    + (dropped > 0 ? ` ${dropped} étiquette${dropped > 1 ? "s" : ""} ignorée${dropped > 1 ? "s" : ""} (doublons, ou 10 au maximum).` : "")
-}
 
 export function RoleReserveForm({
   eventId, autoFocus = true, role, index, reservedTags, assignedOnly, value, onValueChange, assignedOnlyValue, onAssignedOnlyChange, busyRole, onBusyRoleChange, onActionError, onClose, setShifts, onAnnounce,
@@ -308,13 +300,6 @@ export function RoleLimitForm({
   )
 }
 
-/** Announced once a role's « Cumul » option is saved (#986). */
-export function overlapAnnouncement(role: string, overlapAllowed: boolean): string {
-  return overlapAllowed
-    ? `Poste « ${role} » : cumulable avec un autre créneau.`
-    : `Poste « ${role} » : ne se cumule plus avec un autre créneau.`
-}
-
 export function RoleOverlapForm({
   eventId, autoFocus = true, role, index, overlapAllowed, value, onValueChange, busyRole, onBusyRoleChange, onActionError, onClose, setShifts, onAnnounce,
 }: {
@@ -573,19 +558,6 @@ export function RoleColorPicker({
       })}
     </div>
   )
-}
-
-/**
- * Announced once a poste is moved to another sector (#1147): where it went and its place there,
- * so the next Monter / Descendre is predictable. `place` is 0-based, in its new group.
- */
-export function sectorAnnouncement(role: string, sectorName: string | null, place?: { index: number; total: number }): string {
-  const where = sectorName ? `dans le secteur « ${sectorName} »` : `dans « ${NO_SECTOR_LABEL} », sans secteur`
-  const at = !place || place.total <= 1 ? ""
-    : place.index === 0 ? `, en première position (1 sur ${place.total})`
-    : place.index === place.total - 1 ? `, en dernière position (${place.total} sur ${place.total})`
-    : `, en position ${place.index + 1} sur ${place.total}`
-  return `Poste « ${role} » déplacé ${where}${at}.`
 }
 
 /**

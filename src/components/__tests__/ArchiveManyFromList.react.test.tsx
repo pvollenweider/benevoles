@@ -76,7 +76,8 @@ describe("grouped archive (#1634)", () => {
     expect(fetchMock).toHaveBeenCalledWith("/api/admin/events/e2", expect.anything())
     expect(fetchMock).not.toHaveBeenCalledWith("/api/admin/events/e3", expect.anything())
     expect(screen.getByRole("heading", { name: "Ce qui demande votre attention" })).toHaveFocus()
-    expect(document.querySelector('[aria-live="polite"]')).toHaveTextContent("2 événements archivés.")
+    // The live region is written a tick after the click, like the other announcements: wait for it.
+    await waitFor(() => expect(document.querySelector('[aria-live="polite"]')).toHaveTextContent("2 événements archivés."))
   })
 
   it("nothing checked: the button says so and does nothing", () => {

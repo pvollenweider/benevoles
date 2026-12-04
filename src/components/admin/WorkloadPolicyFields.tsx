@@ -130,7 +130,7 @@ export default function WorkloadPolicyFields({ idPrefix, form, onChange, errors,
 const errorText = "mt-1 text-sm text-red-700"
 
 /** The key of a minors field in the problems (`minorsMaxDailyMinutes`) and in the ids. */
-export const minorsKey = (f: StricterField) => `minors${f.charAt(0).toUpperCase()}${f.slice(1)}`
+const minorsKey = (f: StricterField) => `minors${f.charAt(0).toUpperCase()}${f.slice(1)}`
 
 /**
  * « Moins de 18 ans » (#1171, lot 2): apply or not (required), then four durations, each at least as

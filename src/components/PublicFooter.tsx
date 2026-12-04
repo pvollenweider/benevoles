@@ -99,7 +99,7 @@ export function footerSiteColumns(name: string = siteName(), support: string | n
  * An organisation's pages: what its volunteers (and its organisers) need, then legal. Every one of
  * these is a page of the site, linked on its address (`apexBase`) from the organisation's host.
  */
-export function footerEventColumns(apexBase: string | null = null): readonly FooterColumn[] {
+function footerEventColumns(apexBase: string | null = null): readonly FooterColumn[] {
   const help: FooterColumn = {
     id: "help",
     title: "Aide",
@@ -112,7 +112,7 @@ export function footerEventColumns(apexBase: string | null = null): readonly Foo
 }
 
 /** The embedded sign-up (#948): legal links only, each in a new tab, the flow stays in the frame. */
-export function footerEmbedLinks(apexBase: string | null = null): readonly FooterLink[] {
+function footerEmbedLinks(apexBase: string | null = null): readonly FooterLink[] {
   return onApex(legalColumn().links, apexBase).map((l) => ({ ...l, newTab: true }))
 }
 
