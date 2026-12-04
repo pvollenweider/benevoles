@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 import fs from "fs"
 import path from "path"
-import { RESERVED_EVENT_SLUGS, eventSlugFromTitle, isReservedEventSlug, reservedEventSlugError } from "../event-slug"
+import { EMPTY_EVENT_SLUG_ERROR, RESERVED_EVENT_SLUGS, eventSlugFromTitle, isReservedEventSlug, reservedEventSlugError } from "../event-slug"
 import { APEX_ONLY_PATHS as ROUTING_PATHS } from "../apex-redirect"
 import { APEX_ONLY_PATHS, RESERVED_PATH_SEGMENTS } from "../reserved-paths"
 import { PUBLIC_PAGES } from "../doc-pages"
@@ -27,6 +27,16 @@ describe("reserved event slugs", () => {
     expect(eventSlugFromTitle("Pour qui ?")).toEqual({ error: reservedEventSlugError("pour-qui") })
     expect(eventSlugFromTitle("Fonctionnalités")).toEqual({ error: reservedEventSlugError("fonctionnalites") })
     expect(reservedEventSlugError("tarifs")).toContain("« /tarifs », réservée par le service")
+  })
+
+  it.each([
+    ["an emoji-only title", "🎄🎄"],
+    ["a punctuation-only title", "!!!"],
+    ["a non-Latin title", "Фестиваль"],
+    ["a title made of spaces", "   "],
+    ["an empty title", ""],
+  ])("refuse %s, which gives no address", (_name, title) => {
+    expect(eventSlugFromTitle(title)).toEqual({ error: EMPTY_EVENT_SLUG_ERROR })
   })
 
   it("accept any other title, a longer slug included", () => {
