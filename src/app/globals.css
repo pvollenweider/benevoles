@@ -297,7 +297,7 @@ img[src^="/doc-img/"][width="422"][height="928"] {
 }
 
 /* The book put before a link to the documentation on the public pages. The links written in React
-   carry the same drawing as an inline <svg> (src/components/public/DocIcon.tsx); the « En savoir
+   carry the same drawing as an inline <svg> (src/components/DocIcon.tsx); the « En savoir
    plus » lines the Markdown writes get it here, once at the start of the line, not before each link
    of the sentence: the sentence stays a sentence. Decorative, in the text's own colour; in forced
    colours it takes CanvasText, since a mask is painted with the background. */
