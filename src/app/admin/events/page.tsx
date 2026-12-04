@@ -8,8 +8,68 @@ import OnboardingChecklist from "@/components/admin/OnboardingChecklist"
 import { loadOnboarding } from "@/lib/onboarding-data"
 import { isUnlistedPublic } from "@/lib/event-visibility"
 import HelpLink from "@/components/admin/HelpLink"
+import AnnounceProvider from "@/components/admin/AnnounceProvider"
+import ArchiveManyFromList from "@/components/admin/ArchiveManyFromList"
+import ArchivedEventsToggle from "@/components/admin/ArchivedEventsToggle"
+import UnarchiveButton from "@/components/admin/UnarchiveButton"
+import { archivableEvents, ARCHIVE_GROUP_AFTER_DAYS } from "@/lib/attention"
 
 export const dynamic = "force-dynamic"
+
+type EventRowData = {
+  id: string; title: string; publicStatus: string; startDate: Date; location: string | null
+  isListed: boolean
+  shifts: unknown[]; totalRegistered: number; totalCapacity: number; spotsLeft: number
+}
+
+function EventRow({ event }: { event: EventRowData }) {
+  return (
+    <div className="bg-white rounded-xl border border-gray-200 p-4">
+      <div className="flex items-start justify-between gap-3 flex-wrap">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <Link
+              href={`/admin/events/${event.id}`}
+              className="font-semibold text-gray-900 hover:text-blue-600 transition-colors"
+            >
+              {event.title}
+            </Link>
+            <StatusBadge status={event.publicStatus} />
+            {isUnlistedPublic(event) && (
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-900">non répertorié</span>
+            )}
+          </div>
+          <p className="text-sm text-gray-500 mt-0.5">
+            {formatShortDate(event.startDate)}
+            {event.location && ` · ${event.location}`}
+          </p>
+          <div className="flex items-center gap-4 mt-2 text-xs text-gray-500">
+            <span>{event.shifts.length} créneau{event.shifts.length > 1 ? "x" : ""}</span>
+            <span>{event.totalRegistered}/{event.totalCapacity} inscrits</span>
+            {event.spotsLeft > 0 && (
+              <span className="text-orange-800 font-medium">{event.spotsLeft} manquant{event.spotsLeft > 1 ? "s" : ""}</span>
+            )}
+          </div>
+        </div>
+        <div className="flex items-center gap-2 flex-wrap justify-end">
+          {event.publicStatus === "archived" && <UnarchiveButton eventId={event.id} eventTitle={event.title} />}
+          <Link
+            href={`/admin/events/${event.id}/duplicate`}
+            className="text-xs text-gray-600 hover:text-gray-900 border border-gray-200 rounded-lg px-2 py-1 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+          >
+            Dupliquer<span className="sr-only"> {event.title}</span>
+          </Link>
+          <Link
+            href={`/admin/events/${event.id}`}
+            className="text-sm text-blue-600 hover:underline"
+          >
+            Gérer →
+          </Link>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 export default async function AdminEventsPage({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
   const ctx = await getOrgContext()
@@ -33,8 +93,14 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
     const totalRegistered = event.shifts.reduce((s, sh) => s + sh.registrations.length, 0)
     return { ...event, totalCapacity, totalRegistered, spotsLeft: totalCapacity - totalRegistered }
   })
+  // Archived events are folded away (#1634); published events ended for long are offered for
+  // archiving together, the same item as the dashboard's.
+  const current = enriched.filter((e) => e.publicStatus !== "archived")
+  const archived = enriched.filter((e) => e.publicStatus === "archived")
+  const toArchive = archivableEvents(enriched, new Date())
 
   return (
+    <AnnounceProvider>
     <div className="space-y-6">
       {deleted === "1" && <FlashMessage message="Événement supprimé." />}
       <div className="flex items-start justify-between gap-3 flex-wrap">
@@ -71,54 +137,32 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
           </Link>
         </div>
       ) : (
-        <div className="space-y-3">
-          {enriched.map((event) => (
-            <div key={event.id} className="bg-white rounded-xl border border-gray-200 p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <Link
-                      href={`/admin/events/${event.id}`}
-                      className="font-semibold text-gray-900 hover:text-blue-600 transition-colors"
-                    >
-                      {event.title}
-                    </Link>
-                    <StatusBadge status={event.publicStatus} />
-                    {isUnlistedPublic(event) && (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-900">non répertorié</span>
-                    )}
-                  </div>
-                  <p className="text-sm text-gray-500 mt-0.5">
-                    {formatShortDate(event.startDate)}
-                    {event.location && ` · ${event.location}`}
-                  </p>
-                  <div className="flex items-center gap-4 mt-2 text-xs text-gray-500">
-                    <span>{event.shifts.length} créneau{event.shifts.length > 1 ? "x" : ""}</span>
-                    <span>{event.totalRegistered}/{event.totalCapacity} inscrits</span>
-                    {event.spotsLeft > 0 && (
-                      <span className="text-orange-800 font-medium">{event.spotsLeft} manquant{event.spotsLeft > 1 ? "s" : ""}</span>
-                    )}
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 flex-shrink-0">
-                  <Link
-                    href={`/admin/events/${event.id}/duplicate`}
-                    className="text-xs text-gray-600 hover:text-gray-900 border border-gray-200 rounded-lg px-2 py-1 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-                  >
-                    Dupliquer<span className="sr-only"> {event.title}</span>
-                  </Link>
-                  <Link
-                    href={`/admin/events/${event.id}`}
-                    className="text-sm text-blue-600 hover:underline"
-                  >
-                    Gérer →
-                  </Link>
-                </div>
+        <div className="space-y-6">
+          {toArchive.length > 0 && (
+            <div role="group" aria-label="Événements terminés à archiver" className="bg-white border border-gray-200 rounded-xl p-4 flex items-start justify-between gap-3 flex-wrap">
+              <div className="min-w-0">
+                <p className="text-xs text-gray-600">
+                  <span className="inline-block rounded-full px-2 py-0.5 font-semibold mr-2 bg-gray-100 text-gray-700">Info</span>
+                  {toArchive.length} événements
+                </p>
+                <p className="text-sm text-gray-900 mt-1">Terminés depuis plus de {ARCHIVE_GROUP_AFTER_DAYS} jours et toujours publiés.</p>
+              </div>
+              <div className="min-w-0 max-w-full sm:max-w-md w-full sm:w-auto">
+                <ArchiveManyFromList events={toArchive} focusId="page-heading" />
               </div>
             </div>
-          ))}
+          )}
+          <div className="space-y-3">
+            {current.map((event) => <EventRow key={event.id} event={event} />)}
+          </div>
+          {archived.length > 0 && (
+            <ArchivedEventsToggle count={archived.length}>
+              {archived.map((event) => <EventRow key={event.id} event={event} />)}
+            </ArchivedEventsToggle>
+          )}
         </div>
       )}
     </div>
+    </AnnounceProvider>
   )
 }

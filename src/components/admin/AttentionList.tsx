@@ -4,6 +4,7 @@
 import Link from "next/link"
 import type { AttentionItem } from "@/lib/attention"
 import ArchiveFromList from "@/components/admin/ArchiveFromList"
+import ArchiveManyFromList from "@/components/admin/ArchiveManyFromList"
 
 const SEVERITY = {
   high: { label: "Urgent", badge: "bg-red-100 text-red-800" },
@@ -45,7 +46,11 @@ export default function AttentionList({ items }: { items: AttentionItem[] }) {
                 </p>
                 <p className="text-sm text-gray-900 mt-1">{item.message}</p>
               </div>
-              {item.archiveEventId ? (
+              {item.archiveEvents ? (
+                <div className="min-w-0 max-w-full sm:max-w-md w-full sm:w-auto">
+                  <ArchiveManyFromList events={item.archiveEvents} focusId={ATTENTION_HEADING_ID} />
+                </div>
+              ) : item.archiveEventId ? (
                 <div className="min-w-0 max-w-full sm:max-w-sm">
                   <ArchiveFromList eventId={item.archiveEventId} eventTitle={item.eventTitle} focusId={ATTENTION_HEADING_ID} />
                 </div>

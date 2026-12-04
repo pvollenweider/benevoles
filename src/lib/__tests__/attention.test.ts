@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { attentionItems, eventAttentionItems, overdueMilestonesMessage, type AttentionEvent } from "../attention"
+import { attentionItems, eventAttentionItems, archivableEvents, overdueMilestonesMessage, ARCHIVE_GROUP_AFTER_DAYS, type AttentionEvent } from "../attention"
 
 // « Ce qui demande votre attention » (#372): what an admin should act on, from the data.
 
@@ -90,6 +90,53 @@ describe("attentionItems", () => {
     const others = attentionItems({ now, events: [ev({ startDate: day(3), endDate: day(4), overdueMilestones: [{ title: "Louer la tente", ownerName: null }] })], offers: [] })
     expect(others.length).toBeGreaterThan(0)
     expect(others.every((i) => i.archiveEventId === undefined)).toBe(true)
+  })
+
+  describe("grouped « archive them » item (#1634)", () => {
+    const ended = (id: string, daysAgo: number) => ev({ id, title: `Fête ${id}`, startDate: day(-daysAgo - 1), endDate: day(-daysAgo) })
+
+    it("keeps one line per event ended for 30 days or less", () => {
+      const events = [ended("a", 5), ended("b", 20), ended("c", ARCHIVE_GROUP_AFTER_DAYS)]
+      expect(ids(attentionItems({ now, events, offers: [] })).sort()).toEqual(["ended:a", "ended:b", "ended:c"])
+    })
+
+    it("groups two or more events ended for more than 30 days, oldest first", () => {
+      const events = [ended("a", 40), ended("b", 200), ended("c", 31)]
+      const items = attentionItems({ now, events, offers: [] })
+      expect(ids(items)).toEqual(["ended-group"])
+      const [group] = items
+      expect(group).toMatchObject({ severity: "low", eventTitle: "3 événements", action: "Les archiver" })
+      expect(group.message).toBe("Terminés depuis plus de 30 jours et toujours publiés.")
+      expect(group.archiveEvents?.map((e) => e.id)).toEqual(["b", "a", "c"])
+      expect(group.archiveEvents?.[0]).toEqual({ id: "b", title: "Fête b", endDate: "2029-11-22" })
+      // The grouped item is not an archive button of one event.
+      expect(group.archiveEventId).toBeUndefined()
+    })
+
+    it("a single long-ended event keeps its own line", () => {
+      expect(ids(attentionItems({ now, events: [ended("a", 90)], offers: [] }))).toEqual(["ended:a"])
+    })
+
+    it("mixes recent lines and the group", () => {
+      const events = [ended("recent", 3), ended("old1", 60), ended("old2", 61)]
+      expect(ids(attentionItems({ now, events, offers: [] })).sort()).toEqual(["ended-group", "ended:recent"])
+    })
+
+    it("an event's own page keeps its « L'archiver » when the group holds it", () => {
+      const items = attentionItems({ now, events: [ended("a", 60), ended("b", 61)], offers: [] })
+      const onPage = eventAttentionItems(items, "a")
+      expect(onPage).toHaveLength(1)
+      expect(onPage[0]).toMatchObject({ id: "ended:a", archiveEventId: "a", action: "L'archiver" })
+      expect(eventAttentionItems(items, "zzz")).toEqual([])
+    })
+
+    it("archivableEvents: published only, 30 days boundary, at least two", () => {
+      const e = (id: string, daysAgo: number, publicStatus = "published") => ({ id, title: id, endDate: day(-daysAgo), publicStatus })
+      expect(archivableEvents([e("a", 31), e("b", 90)], now).map((x) => x.id)).toEqual(["b", "a"])
+      expect(archivableEvents([e("a", 30), e("b", 90)], now)).toEqual([])
+      expect(archivableEvents([e("a", 31), e("b", 90, "archived")], now)).toEqual([])
+      expect(archivableEvents([e("a", 31), e("b", 90, "draft")], now)).toEqual([])
+    })
   })
 
   it("sorts urgent first", () => {
