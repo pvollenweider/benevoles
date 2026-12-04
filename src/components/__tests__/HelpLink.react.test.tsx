@@ -19,6 +19,14 @@ describe("HelpLink", () => {
     expect(link).toHaveAttribute("rel", "noopener")
   })
 
+  it("puts the decorative book before the words, as the public pages do (#1638)", () => {
+    render(<HelpLink route="/admin/events/[id]/shifts" />)
+    const svg = screen.getByRole("link").querySelector("svg")
+    expect(svg).not.toBeNull()
+    expect(svg).toHaveAttribute("aria-hidden", "true")
+    expect(screen.getByRole("link").firstElementChild).toBe(svg)
+  })
+
   it("is named after the heading when the route names one, and opens the unit at that heading", () => {
     render(<HelpLink route="/admin/events/[id]/edit" />)
     const link = screen.getByRole("link", { name: "Aide\u00a0: Modifier un événement (ouvre dans un nouvel onglet)" })
@@ -28,7 +36,7 @@ describe("HelpLink", () => {
   it("shows the new tab visibly with an arrow hidden from assistive technologies", () => {
     render(<HelpLink route="/admin/events/[id]/staffing" />)
     const link = screen.getByRole("link", { name: /^Aide\u00a0: Où manque-t-il du monde \?/ })
-    const arrow = link.querySelector('[aria-hidden="true"]')
+    const arrow = link.querySelector('span[aria-hidden="true"]')
     expect(arrow).toHaveTextContent("↗")
   })
 })

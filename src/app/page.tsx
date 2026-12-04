@@ -18,7 +18,7 @@ import { CONTACT_EMAIL, LANDING_FAQ_SOURCE, REPOSITORY_URL, jsonLdScript, landin
 import { loadDocUnits } from "@/lib/doc-units"
 import { landingQuickstartLink, landingStartLinks, landingVolunteerGuideLink } from "@/lib/landing-start-guides"
 import LandingStartGuides from "@/components/public/LandingStartGuides"
-import DocIcon from "@/components/public/DocIcon"
+import DocIcon from "@/components/DocIcon"
 import StepBoxes, { NextStepBox } from "@/components/public/StepBoxes"
 import { PhoneIcon, PlanningIcon, ShareIcon } from "@/components/public/StepIcons"
 import { SITE_CONTAINER_CLASS } from "@/components/public/site-container"

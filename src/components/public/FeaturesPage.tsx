@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import StepBoxes, { NextStepBox } from "@/components/public/StepBoxes"
-import DocIcon from "@/components/public/DocIcon"
+import DocIcon from "@/components/DocIcon"
 import { PhoneIcon, PlanningIcon, ShareIcon } from "@/components/public/StepIcons"
 import { MAIN_CONTENT_ID } from "@/components/admin/SkipLink"
 import DocVideoInline from "@/components/videos/DocVideoInline"

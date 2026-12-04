@@ -1,6 +1,6 @@
 import Link from "next/link"
 import type { LandingStartLink } from "@/lib/landing-start-guides"
-import DocIcon from "@/components/public/DocIcon"
+import DocIcon from "@/components/DocIcon"
 import { SITE_CONTAINER_CLASS } from "@/components/public/site-container"
 
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"

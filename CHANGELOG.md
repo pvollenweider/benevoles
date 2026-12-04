@@ -11,6 +11,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ## [Unreleased]
 
+### Modifié
+
+- **Liens vers l'aide de l'espace d'administration** (« Aide : … », « En savoir plus ») : ils portent le même livre ouvert que les liens vers la documentation du site public, devant le texte. La flèche ↗ reste après, pour dire que le lien s'ouvre dans un nouvel onglet (#1638).
+
 ### Corrigé
 
 - **Import de membres** : le bilan de l'import accorde ses nombres (« 1 créé, 0 mis à jour, 1 ignoré (1 ligne lue) »). Il affichait « 1 créés, 1 ignorés (1 lignes lues) » (#1546).
