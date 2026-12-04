@@ -28,6 +28,7 @@ En haut, **Ce qui demande votre attention** liste, du plus urgent au moins urgen
 - bénévoles avec une charge élevée (plus de 8 h dans la journée, ou plus de 6 h d'affilée sans vraie pause) ; dans un événement qui protège les pauses et la charge, bénévoles dont le programme dépasse ses limites, et protection incomplète ;
 - événement qui commence dans la semaine ;
 - événement terminé mais toujours publié : **L'archiver** demande une confirmation sur place, puis l'archive sans quitter la page ;
+- plusieurs événements terminés depuis plus de 30 jours et toujours publiés : une seule ligne, **Les archiver…**, qui liste les événements (tous cochés, à décocher au besoin) et les archive ensemble après confirmation ;
 - membres avec une adresse à vérifier, quand un message important (confirmation, proposition de liste d'attente ou rappel) a été refusé définitivement : lien vers la liste des membres déjà filtrée.
 
 Quand rien ne demande votre attention, la section le dit.

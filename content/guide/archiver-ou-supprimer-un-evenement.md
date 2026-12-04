@@ -18,6 +18,10 @@ En haut de n'importe quelle page de l'événement, ouvrir le bouton **⋯** (**A
 
 Un événement terminé mais toujours publié apparaît aussi dans **Ce qui demande votre attention** du [Tableau de bord](tableau-de-bord.md) et dans **À traiter** de son aperçu : **L'archiver** y ouvre la même confirmation, sur place.
 
+Quand plusieurs événements sont terminés depuis plus de 30 jours et toujours publiés, ils se regroupent en une seule ligne, **Les archiver…** (aussi en haut de la liste des événements). La confirmation les liste, tous cochés : décochez ceux que vous gardez en ligne, puis **Archiver**. Avant 30 jours, chaque événement garde sa ligne **L'archiver** : le temps des remerciements, des rapports et des sauvegardes.
+
+Dans la liste des événements, les événements archivés sont repliés : **Afficher les événements archivés** les montre. **Désarchiver** remet un événement en brouillon, il n'est pas republié tant que vous ne cliquez pas sur **Publier**.
+
 ## Supprimer définitivement
 
 Seul un événement archivé peut être supprimé, et seulement par un propriétaire. Dans le menu **⋯** (**Autres actions**), **Supprimer définitivement…** mène à la section **Suppression définitive**, en bas de l'onglet **Paramètres** ; cliquer sur **Supprimer l'événement…**. La fenêtre de confirmation indique ce qui sera effacé : créneaux, inscriptions (listes d'attente comprises) et invitations. Les membres du pool et l'organisation sont conservés.
