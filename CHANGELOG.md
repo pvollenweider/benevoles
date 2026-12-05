@@ -97,6 +97,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Qualité du code** : nettoyage des exports inutilisés de `src/lib` (exports morts supprimés et aides ou constantes réutilisées à la place de valeurs écrites à la main), sans changement de comportement. <!-- interne -->
 - **Qualité du code** : `EventPageClient` n'importe plus `parseShiftShareCode`, qu'il n'utilise pas ; `npm run lint` ne signale plus aucun avertissement (#1550). <!-- interne -->
 - **Qualité du code** : la fonction `slugify` de la route des organisations du super admin est remplacée par celle de l'inscription, au résultat identique ; aucune adresse ni aucun nom de fichier ne change (#1515). <!-- interne -->
+- **Qualité du code** : retrait du mot-clé `export` devant les aides de composants que personne n'importe, et déplacement des trois fonctions d'annonce de rôle dans `src/lib/role-announcements.ts` avec leurs tests Vitest (#1569). <!-- interne -->
 
 ### Corrigé
 

@@ -8,7 +8,7 @@ import { isMinimumField, PERSONAL_FIELDS, STRICTER_LABELS, type PersonalField } 
 import type { DurationInput, PersonalFormState } from "@/lib/workload-policy-form"
 
 /** The key of a personal field in the problems (`personalMaxDailyMinutes`) and in the ids. */
-export const personalKey = (f: PersonalField) => `personal${f.charAt(0).toUpperCase()}${f.slice(1)}`
+const personalKey = (f: PersonalField) => `personal${f.charAt(0).toUpperCase()}${f.slice(1)}`
 
 /** The id of the input to focus for a personal field with a problem. */
 export const personalInputId = (idPrefix: string, field: string) => `${idPrefix}-${field}-hours`

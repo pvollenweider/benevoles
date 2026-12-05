@@ -7,7 +7,7 @@ import { useEffect, useState } from "react"
 import { posteSettingsHint } from "@/lib/poste-suggestions"
 
 /** Same pause as the recurrence summary: the hint is said once typing settles, not per key. */
-export const POSTE_HINT_DELAY_MS = 500
+const POSTE_HINT_DELAY_MS = 500
 
 /**
  * The hint under the poste field when an existing poste is chosen (#1018): the shift takes its

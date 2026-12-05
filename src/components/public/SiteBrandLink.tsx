@@ -22,7 +22,7 @@ export default function SiteBrandLink({ className = "" }: { className?: string }
   )
 }
 
-export function SiteLogo() {
+function SiteLogo() {
   return (
     // In dark mode the navy square would melt into the gray-900 header: a faint light ring keeps its edge.
     <svg aria-hidden="true" focusable="false" viewBox="0 0 64 64" className="size-6 shrink-0 rounded-[5px] dark:ring-1 dark:ring-white/25">
