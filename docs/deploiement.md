@@ -675,7 +675,7 @@ Pas de promotion de l'image de la pull request en production : la CI ne construi
 
 L'analyse CodeQL (JavaScript/TypeScript, Go, Actions) ne figure pas dans `.github/workflows/` : elle est configurée côté GitHub (paramètres de sécurité du dépôt).
 
-Chaque push sur `main` déploie donc en production. Les versions sont marquées par un commit `release: vX.Y.Z` (checklist dans [CONTRIBUTING.md](../CONTRIBUTING.md#publier-une-nouvelle-version)), un tag `vX.Y.Z` et une release GitHub.
+Chaque push sur `main` déploie donc en production. Les versions sont marquées par un commit `release: vX.Y.Z` (checklist dans [docs/maintenance.md](maintenance.md#publier-une-nouvelle-version)), un tag `vX.Y.Z` et une release GitHub.
 
 ## Corriger d'anciens horaires hors plage
 

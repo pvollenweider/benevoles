@@ -81,6 +81,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Tests unitaires** : couverture de `invitation-outbox` (emails d'invitation encore en file d'attente et verrous par adresse) (#1577). <!-- interne -->
 - **Tests unitaires** : couverture de `draft-assignments-lifecycle` (brouillons d'affectation lors de la fusion de deux membres) (#1578). <!-- interne -->
 - **Identité git des contributeurs** : `CONTRIBUTING.md` demande de vérifier `user.name` et `user.email` avant le premier commit, de relire l'auteur avant de pousser, et de ne mettre un `Co-authored-by:` que pour une personne qui a participé (#1640). <!-- interne -->
+- **Guide de contribution réorganisé** : `CONTRIBUTING.md` s'ouvre sur « Contribuer en 10 minutes », regroupe les règles de message de commit (anglais, format, identité), et passe de 334 à environ 310 lignes. La publication d'une version, la fusion automatique, le contrôle Lighthouse et les piles E2E en parallèle sont dans `docs/maintenance.md`, sans changement de règle (#1642). <!-- interne -->
 
 ### Modifié
 

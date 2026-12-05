@@ -2,6 +2,17 @@
 
 Merci de votre intérêt pour ce projet !
 
+## Contribuer en 10 minutes
+
+Le chemin d'une première contribution, dans l'ordre. Chaque étape renvoie à la section qui la détaille.
+
+1. **Choisir une issue.** Cherchez une issue `good first issue` ou `help wanted` et demandez-la dans un commentaire (« I'd like to take this issue »). Une seule à la fois : finissez-la avant la suivante ([Prendre une issue](#prendre-une-issue)). Une nouvelle fonctionnalité passe d'abord par une issue acceptée ([Workflow](#workflow)).
+2. **Installer.** Faites un fork, clonez-le, `nvm use` (Node 26), puis `make dev-setup` ([Mise en place locale](#mise-en-place-locale)). N'ajoutez ni `--force` ni `--ignore-scripts` à `npm install` : le second saute l'installation du hook pre-commit et la génération du client Prisma. Si l'installation échoue, dites-le dans l'issue plutôt que de la contourner.
+3. **Faire le changement** sur une branche de votre fork (`feat/…` ou `fix/…`), avec son test Vitest ([Tests](#tests)) et une ligne dans `[Unreleased]` du `CHANGELOG.md` ([Le CHANGELOG et la page Nouveautés](#le-changelog-et-la-page-nouveautés)).
+4. **Vérifier avant de pousser.** `make typecheck`, `make lint`, le test que vous avez écrit, puis `git diff --stat main...HEAD` (votre `main` à jour) : la liste des fichiers doit être celle de votre issue, rien d'autre.
+5. **Committer et ouvrir la PR.** Message `type(scope): description` en anglais, avec votre propre identité git ([Conventions de commit](#conventions-de-commit)). La PR vise `main` et dit `Closes #N`.
+6. **La relecture.** La CI lance les contrôles du tableau ci-dessous. Plusieurs tours sont normaux : le mainteneur relit le diff, le lien avec l'issue, les tests et le CHANGELOG. Ajoutez vos corrections sur la même branche. Un test qui échoue est une information : dites-le plutôt que de le contourner. La PR est fusionnée en un seul commit (squash), dont le message est son titre.
+
 ## Prérequis
 
 - Node.js **26** (`nvm use`, version lue dans `.nvmrc`)
@@ -69,19 +80,17 @@ Les PRs doivent passer la CI avant d'être fusionnées. Contrôles de `ci.yml` e
 
 Les jobs E2E et Lighthouse ne construisent pas l'application : ils démarrent le build du job Build après avoir vérifié qu'il vient du même commit, des mêmes dépendances et des mêmes réglages publics (fonctionnement, relances et artefact manquant : [docs/deploiement.md](docs/deploiement.md#construction-partagée-en-ci)).
 
-Lighthouse CI (#773) : le job mesure une URL par type de page publique (liste dans `lighthouserc.cjs`), en mobile puis en bureau, sur `next start` (le build du job Build) et la même base que les tests E2E. Le tableau des scores est dans le résumé du run, les rapports HTML dans l'artefact `lighthouse-reports` et sur le stockage public temporaire de Lighthouse (liens dans le journal). Le job échoue si une page descend sous 100 en accessibilité, bonnes pratiques ou SEO (mobile et bureau), ou sous 95 en performance sur bureau (et non 100 : un point perdu sur le runner partagé ne doit pas faire échouer un build). Deux catégories ne font qu'avertir : la performance mobile, que le runner partagé et `next start` sans la compression du site placent une vingtaine de points sous la production pour les pages les plus lourdes, et le SEO de la bibliothèque vidéo, en `noindex` voulu en CI faute de serveur de médias. Les deux mesures (mobile et bureau) sont toujours faites et publiées avant l'échec.
+Le job « Lighthouse » mesure les pages publiques en mobile et en bureau, et échoue si une page descend sous 100 en accessibilité, bonnes pratiques ou SEO, ou sous 95 en performance sur bureau. Le tableau des scores est dans le résumé du run. Le détail (pages mesurées, ce qui ne fait qu'avertir, rapports) est dans [docs/maintenance.md](docs/maintenance.md#contrôle-lighthouse-en-ci).
 
 `make typecheck` (ou `npm run typecheck`) régénère le client Prisma avant `tsc` : après un changement de schéma ou de branche, un client obsolète produit de faux échecs.
 
 Tests E2E : `make e2e-up && make e2e-setup && make e2e` la première fois, puis `make e2e`. Ils tournent sur une base et une boîte mail dédiées (`docker-compose.e2e.yml`, ports 5433, 1026 et 8026), avec `.env.e2e` créé depuis `e2e/e2e.env.example`, jamais sur la base de développement. `npm run test:e2e` seul lance `next dev`, qui lit `.env`, donc la base de développement.
 
-Plusieurs piles E2E en parallèle (un dossier de travail par branche, ou un serveur déjà lancé sur 3100) : chaque dossier prend un numéro de pile, `E2E_SLOT=N` (1 à 9), et l'utilise pour toutes les commandes : `make E2E_SLOT=2 e2e-up e2e-setup e2e`. La pile N a ses propres ports (serveur 3100+10N, Postgres 5433+10N, SMTP 1026+10N, Mailpit 8026+10N, calculés par `scripts/e2e-slot.mjs`), son projet Docker (`benevoles-e2e-N`), ses containers et son fichier `.env.e2e.N` ; `make E2E_SLOT=2 e2e-down` n'arrête que celle-là. Sans `E2E_SLOT`, c'est la pile historique (slot 0), celle de la CI. Avant de lancer Playwright, `make e2e` vérifie (`scripts/e2e-port-guard.mjs`) que le port n'est pas tenu par un serveur lancé depuis un autre dossier : Playwright le réutiliserait et testerait un autre code sur d'autres données. Dans ce cas, il attend (un contrôle toutes les 30 s, 5 minutes au plus) sans l'arrêter, puis échoue en nommant le processus.
+Plusieurs piles E2E à la fois (un dossier de travail par branche) : voir [docs/maintenance.md](docs/maintenance.md#piles-e2e-en-parallèle).
 
 Deux projets Playwright : `chromium` (toute la suite, sauf `e2e/mobile/`) et `webkit-iphone` (seulement `e2e/mobile/`, moteur WebKit avec émulation d'iPhone 15, pour les comportements propres à Safari comme un bouton touché qui ne prend pas le focus). `make e2e` lance les deux ; il faut avoir installé WebKit une fois avec `npx playwright install webkit`. Pour ne lancer que les parcours mobiles : `node --env-file=.env.e2e node_modules/.bin/playwright test --project=webkit-iphone`. Un test qui dépend du toucher (`tap()`) va dans `e2e/mobile/`.
 
 TypeScript est installé en deux versions côte à côte, selon la procédure officielle de TypeScript 7 : `@typescript/native` (TypeScript 7) fournit la commande `tsc` utilisée pour le type-check, et le paquet `typescript` pointe vers `@typescript/typescript6`, dont l'API reste nécessaire à typescript-eslint et au build Next.js. `tsc6` lance la vérification avec TypeScript 6 si besoin de comparer.
-
-Les messages de commit et les titres de PR sont rédigés en anglais.
 
 ## Licence et droits des contributions
 
@@ -129,6 +138,8 @@ Format : `type(scope): description courte`
 | `release` | Commit de version (`release: vX.Y.Z` : CHANGELOG, package.json, SECURITY.md…) |
 
 Exemples : `feat(admin): multi-page PDF export`, `fix(timeline): broken mobile scroll`
+
+Les messages de commit et les titres de PR sont rédigés en anglais, sur une ligne courte. Bon : `fix(members): clear phone and notes when the field is emptied`. À éviter : `Update file`, `WIP`, `changelog: …` (`changelog` n'est pas un type : la ligne du CHANGELOG va dans le commit du changement), et surtout la sortie d'un outil collée en message.
 
 **Votre identité.** Avant le premier commit, vérifiez dans votre clone `git config user.name` et `git config user.email` : vos commits doivent porter votre nom et votre adresse, pas ceux d'une autre personne (une configuration reprise d'un autre projet, d'un outil ou de l'historique du dépôt est une erreur courante). Avant de pousser, relisez l'auteur avec `git log -1 --format='%an <%ae>'`, y compris quand un outil commite à votre place. N'ajoutez une ligne `Co-authored-by:` que pour une personne qui a vraiment participé.
 
@@ -257,6 +268,7 @@ Elle doit aussi figurer dans `PERMISSIONS` (`src/lib/permissions.ts`) avec son n
 | `docs/accessibilite.md` | Vérifications d'accessibilité, à dater |
 | `docs/retention.md` | Durées de conservation ; tableaux générés par `npm run retention:docs` depuis `src/lib/retention.ts` |
 | `docs/configuration.md`, `docs/deploiement.md` | Variables d'environnement, déploiement et exploitation |
+| `docs/maintenance.md` | Guide du mainteneur : publier une version, fusion automatique, contrôle Lighthouse, piles E2E en parallèle |
 | `docs/architecture.md`, `docs/api.md`, `docs/roles-et-permissions.md` | Code, routes HTTP, rôles |
 | `docs/rgpd/` | Dossier RGPD interne (non publié) |
 
@@ -288,48 +300,9 @@ Un article est un fichier Markdown de `content/blog/`, nommé `AAAA-MM-JJ-slug.m
 - **Pas de titre avant la première section d'une version** : un `####` placé là (entre `## [x.y.z]` et le premier `###`) est rendu en paragraphe gras, pour ne pas sauter un niveau de titre ; les `####` vont dans une section.
 - **L'ancre d'une version** est son numéro (`/nouveautes#2.1.0`) : ne pas renommer une version publiée.
 
-## Publier une nouvelle version
+## Pour le mainteneur
 
-Checklist à suivre à chaque changement de version :
-
-1. **`CHANGELOG.md`** : `[Unreleased]` est complété à chaque PR fusionnée, étape par étape. À la release seulement, le nettoyer : une entrée par fonctionnalité telle qu'elle existe maintenant (fusionner les étapes successives), retirer les corrections de ce qui a été introduit depuis la dernière version publiée, puis vérifier qu'il ne manque rien et le renommer `[x.y.z] — AAAA-MM-JJ`. Omettre les chores purement internes (bump de dépendance, CI) sans impact utilisateur. Pour une version majeure, ouvrir la section par « Mise à jour depuis x » (voir 2.0.0).
-2. **`package.json` et `package-lock.json`** : bump du champ `"version"` (les deux fichiers : `package-lock.json` a sa propre copie du numéro à la racine et dans `packages[""]`).
-3. **`SECURITY.md`** : dans le même commit que le bump de `package.json`, mettre à jour la première ligne `X.Y.x` de la table « Versions supportées » à chaque changement de version mineure ou majeure (un correctif ne la change pas). **Vérifié en CI** (`scripts/check-security-md.mjs`, job « Type-check, lint & tests ») : la CI échoue si cette ligne ne correspond pas à la version majeure et mineure de `package.json`.
-4. **`docs/fonctionnalites.md`** : vérifier que les fonctionnalités ajoutées ou retirées depuis la dernière relecture y figurent. Pas de vérification automatique : audit manuel périodique.
-5. **`content/pages/FEATURES.md`** (page publique `/fonctionnalites`) : chaque fonctionnalité livrée y figure, aucune fonctionnalité non livrée n'y est annoncée (règle d'`AGENTS.md`).
-6. **`content/guide/GUIDE_ADMIN.md` / `content/guide/*.md`** : décrivent uniquement l'état actuel du produit, jamais de langage « depuis la version x, … ». Ce sont aussi les pages publiques `/doc/admin` et `/doc/<page>` (même source) ; `/doc/benevole` et `/doc/admin` listent les pages de leur rôle.
-7. **Changement incompatible** (variable obligatoire, manifeste, migration par Job) : section « Mise à jour depuis x » dans `docs/deploiement.md`, lien dans le README et en tête de la section du CHANGELOG.
-8. **Nouvelle variable d'environnement** : `src/lib/env.ts` si elle doit être validée au démarrage, `docs/configuration.md`, `.env.example`, l'étape « Sync k8s secret » de `.github/workflows/deploy.yml` et le secret GitHub correspondant.
-9. **Captures de la documentation** (`public/doc-img/`, utilisées par les guides et le README) : si des écrans ont changé, les régénérer sur une base jetable avec l'événement de démonstration (`scripts/seed-demo.ts` puis `npm run screenshots`, procédure en tête de `scripts/screenshots.mjs`), et relire les textes alternatifs. Hors release, la même règle s'applique à chaque PR qui modifie un écran montré (« Captures de la documentation » dans `AGENTS.md`, vérifiée en CI).
-10. **Tag et release GitHub** : après fusion de la PR de release sur `main`, sur ce commit : `git tag -a vX.Y.Z -m "vX.Y.Z"`, `git push origin vX.Y.Z`, puis `gh release create vX.Y.Z --notes-file <extrait du CHANGELOG>`. Le déploiement part du push sur `main`, pas du tag. Le numéro affiché dans le pied de page public (`v{version}`) vient directement de `package.json` : rien à modifier à la main de ce côté.
-11. Vérifier le déploiement (`gh run watch` sur le workflow *Build & Deploy* déclenché par le push sur `main`).
-12. **Remercier les contributeurs externes** : lister les PR fusionnées depuis la version précédente dont l'auteur n'est ni le mainteneur ni un bot (`gh pr list --state merged --search "merged:>=AAAA-MM-JJ" --json number,author,title`, avec la date du tag précédent). Remercier chaque auteur par son compte GitHub, avec le lien vers sa PR, dans la section de la version du `CHANGELOG.md` et les notes de la release GitHub, dans l'article de blog de la version et dans l'email « Nouveautés » aux administrateurs. Un contributeur qui préfère son nom à son compte GitHub le dit dans sa PR.
-
-## Fusion automatique des contributions
-
-Une contribution extérieure peut être fusionnée sans attendre le mainteneur, dans un cadre étroit. Deux labels y servent, que seul le compte du mainteneur peut poser (personne d'autre n'a le droit d'étiqueter un ticket ou une PR de ce dépôt) :
-
-- **`auto-merge`**, sur une issue : le mainteneur a choisi d'avance que la PR de cette issue peut être fusionnée sans lui. Il le réserve aux issues petites et sans risque.
-- **`review-ok`**, sur une PR : son dernier commit a été relu (code correct, conforme à l'issue, tests, CHANGELOG, passe de sécurité). Un nouveau commit retire le label (un job séparé, sans file d'attente), et la soupape refuse de toute façon un commit qui n'est pas celui qui a été relu.
-
-Quand une PR reçoit `review-ok`, le workflow `.github/workflows/auto-merge.yml` applique les règles de `src/lib/auto-merge-gate.ts` et fusionne seulement si toutes tiennent :
-
-- la PR ferme une issue (`Closes #N`) de ce dépôt, ouverte, qui porte `auto-merge` et qui est assignée à l'auteur de la PR ;
-- elle ne modifie que des fichiers de la liste `AUTO_MERGE_MODULES` (quelques modules de logique pure, nommés un par un : jamais une règle sur les noms, car un fichier sensible peut porter un nom banal, et dont tout le graphe d'imports est pur, ce qu'un test vérifie), des tests de `src/lib/__tests__/` et `CHANGELOG.md`, tous des fichiers ordinaires (ni lien symbolique, ni sous-module, ni exécutable, lus dans l'arbre Git du commit), ajoutés ou modifiés, jamais renommés ni supprimés ;
-- son diff est lu en entier : les lignes affichées correspondent au décompte de GitHub, et aucune ligne ajoutée d'un module ou d'un test ne dépasse 400 caractères ;
-- les lignes ajoutées d'un module n'emploient aucun des identifiants qui donnent accès à l'environnement, au réseau, à un processus ou à du code construit à l'exécution (`process`, `fetch`, `globalThis`, `Function`, `constructor`, `this`, séquences d'échappement…), ne construisent aucun nom par concaténation de chaînes ni ne lisent de propriété par une clé écrite en chaîne, n'écrivent aucune URL et ne se terminent par aucun antislash (qui continue une chaîne à la ligne suivante) ; celles d'un test obéissent aux mêmes interdits sur les globaux, les processus, le réseau, l'écriture disque, le chargement de modules à l'exécution (`vi.importActual`, `vi.doMock`) et les chaînes construites, sans interdire `this` ni les séquences d'échappement, et acceptent les URL des domaines d'exemple ; celles de `CHANGELOG.md` ne contiennent ni balise HTML (hors `<!-- interne -->`) ni lien à schéma script (en ligne ou en définition de référence) ;
-- ses nouveaux imports, lus sur le fichier entier et comparés à ceux du commit de base (une mention dans un commentaire ou une chaîne compte aussi, et un commentaire entre `from` ou `import` et le module, ou un antislash dans le nom d'un module, est refusé, même s'il figurait déjà dans le fichier : on refuse dans le doute), ne visent que d'autres modules de la liste ; pour un test : le lanceur de tests, quelques modules Node de lecture et le code testé, c'est-à-dire n'importe quel module de `src/lib` ;
-- elle change 200 lignes et 15 fichiers au plus ;
-- les contrôles requis sont verts sur son dernier commit, rapportés par GitHub Actions (le nom d'un contrôle ne suffit pas), aucun autre n'a échoué, et la branche est à jour ;
-- `review-ok` a été posé par le compte du mainteneur sur le commit qui est fusionné.
-
-Quand une règle n'est pas satisfaite, le workflow écrit ses raisons dans la PR et elle attend le mainteneur. Si l'API ou un droit manque, le job échoue visiblement et rien n'est fusionné ; sans le secret `AUTO_MERGE_TOKEN`, il le dit et ne fusionne rien.
-
-Ces règles sont du code fixe : elles ne lisent jamais le contenu de la PR comme des consignes, seulement des faits donnés par GitHub (états, auteurs, chemins, modes, tailles, contrôles) et des motifs fixes sur le texte. **Ce sont des garde-fous contre l'accident et l'évidence, pas une frontière de sécurité.** Elles empêchent qu'un clic sur `review-ok` fasse fusionner un workflow, une dépendance, un module sensible, une PR périmée ou un code qui appelle le réseau ou l'environnement. Elles ne peuvent pas arrêter un contributeur déterminé qui obscurcit son code (un nom construit à partir de variables passe des motifs sur du texte), ni un changement de logique, une expression régulière coûteuse ou une boucle lente. Ce qui protège vraiment, ce sont des choix humains : le mainteneur choisit l'issue, y assigne le contributeur et pose lui-même `review-ok` sur le commit qu'il a relu. Les jobs de CI qui lancent les tests ne reçoivent aucun secret, hors le jeton du job pour tirer les images de service (un test le vérifie pour `ci.yml` et `deploy.yml`). La décision est prise deux fois à quelques secondes d'écart, sur le commit de tête et le commit de base lus par leur identifiant. Reste une fenêtre de quelques secondes pendant laquelle un label ou une issue peut changer : GitHub ne permet pas de fusion atomique sur ces faits, `--match-head-commit` lie seulement le code, et la règle de `main` exige de toute façon la CI verte. Le workflow s'exécute avec le code de `main`, jamais avec celui de la PR.
-
-Pour étendre le périmètre, le mainteneur ajoute un module à `AUTO_MERGE_MODULES` par une PR ordinaire : ce fichier ne peut jamais être modifié par une fusion automatique.
-
-La fusion utilise le secret `AUTO_MERGE_TOKEN` (un jeton du mainteneur, pour que le push sur `main` lance le déploiement), donné à la seule étape de fusion. Sans ce secret, le workflow indique, quand toutes les règles tiennent, qu'il ne fusionne rien ; quand une règle échoue, il écrit seulement ses raisons dans la PR.
+Publier une version, la fusion automatique des contributions, le détail du contrôle Lighthouse et les piles E2E en parallèle sont dans [docs/maintenance.md](docs/maintenance.md).
 
 ## Signaler un bug de sécurité
 

@@ -57,7 +57,7 @@ async function main() {
     if (isOurs(cwd, root)) return
     if (Date.now() >= deadline) {
       console.error(`Port ${port} is held by pid ${pid} (${cwd ?? "unknown directory"}), not by this checkout. Not stopping it.`)
-      console.error(`Use another stack: E2E_SLOT=1 make e2e-up e2e-setup e2e (see CONTRIBUTING.md).`)
+      console.error(`Use another stack: E2E_SLOT=1 make e2e-up e2e-setup e2e (see docs/maintenance.md, « Piles E2E en parallèle »).`)
       process.exit(1)
     }
     console.error(`Port ${port} is held by pid ${pid} (${cwd ?? "unknown directory"}); checking again in 30 s (at most 5 minutes).`)
