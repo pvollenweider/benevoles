@@ -130,6 +130,8 @@ Format : `type(scope): description courte`
 
 Exemples : `feat(admin): multi-page PDF export`, `fix(timeline): broken mobile scroll`
 
+**Votre identité.** Avant le premier commit, vérifiez dans votre clone `git config user.name` et `git config user.email` : vos commits doivent porter votre nom et votre adresse, pas ceux d'une autre personne (une configuration reprise d'un autre projet, d'un outil ou de l'historique du dépôt est une erreur courante). Avant de pousser, relisez l'auteur avec `git log -1 --format='%an <%ae>'`, y compris quand un outil commite à votre place. N'ajoutez une ligne `Co-authored-by:` que pour une personne qui a vraiment participé.
+
 ## Structure du projet
 
 ```

@@ -80,6 +80,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Tests unitaires** : couverture de `question-role-data` (postes d'un événement lus depuis ses créneaux actifs) (#1576). <!-- interne -->
 - **Tests unitaires** : couverture de `invitation-outbox` (emails d'invitation encore en file d'attente et verrous par adresse) (#1577). <!-- interne -->
 - **Tests unitaires** : couverture de `draft-assignments-lifecycle` (brouillons d'affectation lors de la fusion de deux membres) (#1578). <!-- interne -->
+- **Identité git des contributeurs** : `CONTRIBUTING.md` demande de vérifier `user.name` et `user.email` avant le premier commit, de relire l'auteur avant de pousser, et de ne mettre un `Co-authored-by:` que pour une personne qui a participé (#1640). <!-- interne -->
 
 ### Modifié
 
