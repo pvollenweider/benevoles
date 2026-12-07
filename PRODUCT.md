@@ -83,7 +83,7 @@ Référence d'élégance : Notion / Linear — sobre, structuré, dense sans êt
 
 Citable dans une page, un guide, un courriel ou une vidéo :
 
-- **Vidéos** de la chaîne YouTube @benevolapp et de `medias.benevol.app` (catalogue `videos/catalog.json`).
+- **Vidéos** de `medias.benevol.app` (catalogue `videos/catalog.json`), lues par le lecteur du site : c'est la source. La chaîne YouTube @benevolapp en est une copie de diffusion : le site peut renvoyer à la chaîne, mais n'intègre jamais de lecteur YouTube (traceurs, cookies, publicités et suggestions hors de notre contrôle). Un texte ne renvoie à une vidéo YouTube que si elle a la même révision que dans le catalogue.
 - **Guides** `/doc` (`content/guide/`), **pages publiques** (`content/pages/`), **blog des versions** (`content/blog/`), **CHANGELOG**.
 - **Captures** de la documentation (`public/doc-img/`), générées sur des données de démonstration.
 - **Chiffres d'usage agrégés** (par exemple le nombre d'organisations actives), tirés d'une lecture de la production, jamais par personne ni par organisation identifiable.
