@@ -79,9 +79,14 @@ export const INLINE_SCRIPT_HASHES: readonly string[] = INLINE_SCRIPTS.map(
   (script) => `'sha256-${createHash("sha256").update(script, "utf8").digest("base64")}'`,
 )
 
-/** A fresh nonce for one response: 128 random bits, base64. */
+/**
+ * A fresh nonce for one response: 128 random bits, in the URL-safe base64 alphabet (« - » and
+ * « _ », no padding), which the nonce grammar of the Content-Security-Policy accepts. Plain base64
+ * can contain « / »: Google then read the nonce of the inline scripts as a relative address and
+ * crawled it (« /QWzM/6oiLehXmzjlHLiig== »), which filled Search Console with pages not found.
+ */
 export function createNonce(): string {
-  return randomBytes(16).toString("base64")
+  return randomBytes(16).toString("base64url")
 }
 
 /**
