@@ -56,7 +56,7 @@ const renderPanel = (over: { registrationsOpen?: boolean; assignedOnly?: boolean
   return { ...utils, onCreated, announce }
 }
 
-function submitOnBoard() {
+function submitOnBoard({ sector, startTime, endTime }: { sector?: string; startTime?: string; endTime?: string } = {}) {
   render(
     <DayOfBoard
       eventId="evt-1"
@@ -64,12 +64,15 @@ function submitOnBoard() {
       today={shift.date}
       refreshedAt="14h00"
       timeZone="Europe/Zurich"
+      sector={sector}
       registrationWindow={{ publicStatus: "published", registrationsOpen: true }}
       roles={["Buvette"]}
     />,
   )
   fireEvent.click(screen.getByRole("button", { name: "Ajouter un besoin" }))
   fireEvent.change(screen.getByLabelText(/^Poste/), { target: { value: "Buvette" } })
+  if (startTime) fireEvent.change(screen.getByLabelText(/^Début/), { target: { value: startTime } })
+  if (endTime) fireEvent.change(screen.getByLabelText(/^Fin/), { target: { value: endTime } })
   fireEvent.click(screen.getByRole("button", { name: "Ajouter le créneau" }))
 }
 
@@ -177,7 +180,7 @@ describe("AddNeedPanel", () => {
     submitOnBoard()
 
     const alert = await screen.findByRole("alert")
-    expect(alert).toHaveTextContent("Le créneau a peut-être été créé. Vous pourrez réessayer après la vérification du tableau.")
+    expect(alert).toHaveTextContent("Le créneau a peut-être été créé. Nous vérifions le tableau.")
     expect(alert).not.toHaveTextContent("rien n'a été créé")
     expect(fetchMock).toHaveBeenNthCalledWith(2, "/api/admin/events/evt-1/day-of", expect.anything())
     expect(screen.queryByRole("button", { name: /Ajouter le créneau|Réessayer/ })).not.toBeInTheDocument()
@@ -219,6 +222,26 @@ describe("AddNeedPanel", () => {
     expect(screen.queryByRole("button", { name: "Ajouter le créneau" })).not.toBeInTheDocument()
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
       "/api/admin/shifts", "/api/admin/events/evt-1/day-of", "/api/admin/events/evt-1/day-of",
+    ])
+  })
+
+  it.each([
+    { reason: "outside the three-hour window", startTime: "15:00", endTime: "17:00", sector: "", laterCount: 1, query: "" },
+    { reason: "hidden by the sector filter", startTime: "10:00", endTime: "12:00", sector: "sec-park", laterCount: 0, query: "?secteur=sec-park" },
+  ])("links to the shifts page instead of offering another POST when the need is $reason", async ({ startTime, endTime, sector, laterCount, query }) => {
+    vi.useFakeTimers({ toFake: ["Date"] })
+    vi.setSystemTime(new Date("2026-07-04T07:00:00Z")) // 09:00 in Zurich
+    fetchMock
+      .mockRejectedValueOnce(new TypeError("Network connection lost"))
+      .mockResolvedValueOnce(json({ board: { ...emptyBoard, laterCount }, today: shift.date, refreshedAt: "9h00" }))
+    submitOnBoard({ sector, startTime, endTime })
+
+    const link = await screen.findByRole("link", { name: "Créneaux" })
+    expect(link).toHaveAttribute("href", "/admin/events/evt-1/shifts")
+    expect(screen.getByRole("alert")).toHaveTextContent("Le créneau a peut-être été créé.")
+    expect(screen.queryByRole("button", { name: /Ajouter le créneau|Réessayer/ })).not.toBeInTheDocument()
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      "/api/admin/shifts", `/api/admin/events/evt-1/day-of${query}`,
     ])
   })
 

@@ -15,8 +15,9 @@ import { toMin } from "@/lib/gantt-utils"
 import { isValidClock } from "@/lib/shift-time"
 import { normalizeTime } from "@/lib/shifts-admin"
 import { fmtHour } from "@/lib/registrations-list"
-import { defaultNeedWindow, hasNewMatchingNeed, needSendBlockedText, NEED_CAPACITY_DEFAULT, type NeedDetails } from "@/lib/day-of-need"
+import { canCheckMissingNeed, defaultNeedWindow, hasNewMatchingNeed, needSendBlockedText, NEED_CAPACITY_DEFAULT, type NeedDetails } from "@/lib/day-of-need"
 import { shiftName, type DayOfBoard, type DayOfShift } from "@/lib/day-of"
+import { isFocusDropped } from "@/lib/focus-return"
 import { registrationState, type RegistrationWindow } from "@/lib/registration-window"
 import type { OpenShift } from "@/lib/open-shifts"
 import OpenShiftsFinder from "./OpenShiftsFinder"
@@ -60,6 +61,7 @@ type Props = {
   /** The event's existing postes, offered in the field. */
   roles: string[]
   board: DayOfBoard
+  sectorFiltered?: boolean
   /** Resolves with a fresh board once the parent applies the read, or undefined if it cannot. */
   reloadBoard: () => Promise<DayOfBoard | undefined>
   /** A new need on the board: inserted at once, announced, and the visible notice returned. */
@@ -77,7 +79,7 @@ const people = (n: number) => `${n} personne${n > 1 ? "s" : ""}`
 
 type NeedVerification = { need: NeedDetails; previousBoard: DayOfBoard }
 
-export default function AddNeedPanel({ eventId, today, timeZone, event, eventOverlapsAllowed = false, roles, board, reloadBoard, onCreated, announce }: Props) {
+export default function AddNeedPanel({ eventId, today, timeZone, event, eventOverlapsAllowed = false, roles, board, sectorFiltered = false, reloadBoard, onCreated, announce }: Props) {
   const id = useId()
   const [open, setOpen] = useState(false)
   const [step, setStep] = useState<"need" | "notify">("need")
@@ -88,7 +90,7 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
   const [locationDetails, setLocationDetails] = useState("")
   const [day, setDay] = useState(today)
   const [saving, setSaving] = useState(false)
-  const [verification, setVerification] = useState<NeedVerification | null>(null)
+  const [verification, setVerification] = useState<NeedVerification | "shifts" | null>(null)
   const [attempted, setAttempted] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [created, setCreated] = useState<CreatedShift | null>(null)
@@ -102,6 +104,7 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
   const startRef = useRef<HTMLInputElement>(null)
   const endRef = useRef<HTMLInputElement>(null)
   const capacityRef = useRef<HTMLInputElement>(null)
+  const shiftsLinkRef = useRef<HTMLAnchorElement>(null)
   const stepHeadingRef = useRef<HTMLHeadingElement>(null)
 
   const blocked = needSendBlockedText(event, new Date(), timeZone)
@@ -173,21 +176,31 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
   async function verifyNeed(attempt: NeedVerification) {
     setSaving(true)
     setVerification(attempt)
-    setError("Le créneau a peut-être été créé. Vous pourrez réessayer après la vérification du tableau.")
+    setError("Le créneau a peut-être été créé. Nous vérifions le tableau.")
     try {
+      const checkedAt = new Date()
       const freshBoard = await reloadBoard().catch(() => undefined)
       if (!freshBoard) {
         setError("Le créneau a peut-être été créé. Le tableau n’a pas pu être vérifié. Vérifiez votre connexion, puis vérifiez le tableau.")
         return
       }
-      setVerification(null)
       if (hasNewMatchingNeed(attempt.need, attempt.previousBoard, freshBoard)) {
         const message = "Le créneau est affiché sur le tableau."
+        setVerification(null)
         setError(null)
         setCreatedNotice(message)
         close(message)
         return
       }
+      if (!canCheckMissingNeed(attempt.need, { board: freshBoard, sectorFiltered, checkedAt, timeZone })) {
+        setVerification("shifts")
+        setError(null)
+        requestAnimationFrame(() => {
+          if (isFocusDropped(document.activeElement)) shiftsLinkRef.current?.focus()
+        })
+        return
+      }
+      setVerification(null)
       setError("Aucun nouveau créneau correspondant ne figure sur le tableau. Vous pouvez réessayer.")
     } finally {
       setSaving(false)
@@ -195,7 +208,7 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
   }
 
   async function createNeed() {
-    if (saving) return
+    if (saving || verification === "shifts") return
     if (verification) {
       await verifyNeed(verification)
       return
@@ -402,16 +415,27 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
               />
             </div>
           </div>
-          {error && <p role="alert" className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700">{error}</p>}
+          {(error || verification === "shifts") && (
+            <p role="alert" className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700">
+              {verification === "shifts" ? (
+                <>
+                  Le créneau a peut-être été créé. Pour le vérifier, ouvrez la page «&nbsp;
+                  <Link href={`/admin/events/${eventId}/shifts`} ref={shiftsLinkRef} className={linkClass}>Créneaux</Link>&nbsp;».
+                </>
+              ) : error}
+            </p>
+          )}
           <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={createNeed}
-              aria-disabled={saving || undefined}
-              className={`min-h-11 px-4 rounded-xl bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${saving ? "opacity-50 cursor-not-allowed" : ""}`}
-            >
-              {submitLabel}
-            </button>
+            {verification !== "shifts" && (
+              <button
+                type="button"
+                onClick={createNeed}
+                aria-disabled={saving || undefined}
+                className={`min-h-11 px-4 rounded-xl bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${saving ? "opacity-50 cursor-not-allowed" : ""}`}
+              >
+                {submitLabel}
+              </button>
+            )}
             <button type="button" onClick={() => { if (!saving) close() }} aria-disabled={saving || undefined} className="min-h-11 px-4 rounded-xl border border-gray-500 bg-white text-sm font-medium text-gray-800 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 aria-disabled:opacity-50">
               Annuler
             </button>

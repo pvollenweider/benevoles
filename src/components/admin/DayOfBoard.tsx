@@ -754,6 +754,7 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
           eventOverlapsAllowed={overlapsAllowed}
           roles={roles}
           board={board}
+          sectorFiltered={sector !== ""}
           reloadBoard={() => sync("after_action")}
           onCreated={onNeedCreated}
           announce={say}
