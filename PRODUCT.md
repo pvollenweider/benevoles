@@ -1,9 +1,5 @@
 # Product
 
-## Register
-
-product
-
 ## Users
 
 **Organisateurs** (admins) — responsables associatifs ou coordinateurs festival. Contexte : bureau, parfois mobile, sous pression avant et pendant l'événement. Tâche principale : créer les créneaux, inviter les membres du pool, suivre les inscriptions, exporter pour le terrain. Ils connaissent Excel et sont à l'aise avec les outils web, mais n'ont pas de temps à perdre à apprendre.
