@@ -33,10 +33,13 @@ export const PUBLIC_CRAWLERS: readonly string[] = [
   "CCBot",
 ]
 
-/** The apex rules: every crawler, the named ones in their own group, all kept out of `disallow`. */
-export function apexRobotsRules(disallow: readonly string[]): MetadataRoute.Robots["rules"] {
+/**
+ * The apex rules: every crawler, the named ones in their own group, all kept out of `disallow`,
+ * except the paths of `allow` that reach into it.
+ */
+export function apexRobotsRules(disallow: readonly string[], allow: readonly string[] = ["/"]): MetadataRoute.Robots["rules"] {
   return [
-    { userAgent: "*", allow: "/", disallow: [...disallow] },
-    { userAgent: [...PUBLIC_CRAWLERS], allow: "/", disallow: [...disallow] },
+    { userAgent: "*", allow: [...allow], disallow: [...disallow] },
+    { userAgent: [...PUBLIC_CRAWLERS], allow: [...allow], disallow: [...disallow] },
   ]
 }
