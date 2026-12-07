@@ -14,6 +14,7 @@ import { coordinatesOf, MAP_LINK_LABEL, MAP_LINK_SR_SUFFIX, osmLink } from "@/li
 import { describeSignupFailure, type Failure } from "@/lib/form-errors"
 import { SIGNUP_COMMENT_MAX, SIGNUP_PHONE_MAX } from "@/lib/signup-limits"
 import SignupRecap from "@/components/public/SignupRecap"
+import { MonthPicker } from "@/components/public/MonthPicker"
 import { blocksWorkload, recapWorkloadNotices, workloadNeedsBirthDate, type WorkloadMode } from "@/lib/workload-view"
 import { allowedOverlapNotices, isWaitlistShift, recapShifts } from "@/lib/signup-recap"
 import ShiftRow from "@/components/public/ShiftRow"
@@ -1293,22 +1294,18 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
               {/* Left: timelines */}
               <div className="space-y-6" ref={timelineColumnRef} onFocusCapture={keepShiftView}>
                 {months && month && (
-                  // A view filter of this page, not navigation: a group, like « Affichage des créneaux ».
-                  <div role="group" aria-label="Choisir le mois" className="flex flex-wrap gap-2">
-                    {months.map((m) => (
-                      <button
-                        key={m.key}
-                        type="button"
-                        aria-pressed={m.key === month.key}
-                        onClick={() => { setChosenMonth(m.key); setMonthNote(`${m.label} : ${m.days.length} date${m.days.length > 1 ? "s" : ""} affichée${m.days.length > 1 ? "s" : ""}.`) }}
-                        className={`min-h-11 px-4 rounded-xl border text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 forced-colors:aria-pressed:bg-[Highlight] ${m.key === month.key ? "bg-gray-900 text-white border-gray-900" : "border-gray-300 text-gray-700 hover:bg-gray-50"}`}
-                      >
-                        <span className="first-letter:uppercase inline-block">{m.label}</span>
-                        <span className="sr-only">, </span>
-                        <span className={`ml-1 ${m.key === month.key ? "text-gray-200" : "text-gray-600"}`}>({m.days.length} date{m.days.length > 1 ? "s" : ""})</span>
-                      </button>
-                    ))}
-                  </div>
+                  // A view filter of this page, not navigation, like « Affichage des créneaux ».
+                  <MonthPicker
+                    months={months}
+                    current={month.key}
+                    onChoose={(key, source) => {
+                      const m = months.find((x) => x.key === key)
+                      if (!m) return
+                      setChosenMonth(m.key)
+                      // The list already reads its new option: only a button choice is said again.
+                      setMonthNote(source === "list" ? "" : `${m.label} : ${m.days.length} date${m.days.length > 1 ? "s" : ""} affichée${m.days.length > 1 ? "s" : ""}.`)
+                    }}
+                  />
                 )}
                 {months && <p aria-live="polite" className="sr-only">{monthNote}</p>}
                 {longEvent && shownDays.length === 0 && (
