@@ -11,11 +11,23 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ## [Unreleased]
 
+### Ajouté
+
+- **Guide « Présences et tâches : savoir qui fait quoi »** : pour les équipes où les bénévoles choisissent leurs heures de présence puis se répartissent le travail. La page montre comment ajouter un poste par tâche, cumulable avec les présences, pour lire qui fait quoi dans « Voir qui est inscrit » et le Planning de la semaine, ce qu'il faut dire aux bénévoles pour que leur nom s'affiche, et comment faire l'essai sur un événement à part.
+- **Guide « Présences et tâches » illustré** : la page suit l'exemple d'une épicerie tenue par ses membres (caisse et accueil, plus trois tâches de la semaine), avec deux nouvelles captures, « Gérer les postes » avec les tâches cumulables et le Planning de la semaine avec une ligne par tâche.
+
+### Documentation
+
+- **`PRODUCT.md`** : retrait de la section « Register », que l'outil de revue d'interface ne lit plus. <!-- interne -->
+- **`PRODUCT.md` complété** : plateforme, positionnement, contexte d'usage (avant, pendant, jour J, après), preuves citables et à ne jamais fabriquer, principes produit. <!-- interne -->
+
 ### Modifié
 
-- **Liens vers l'aide de l'espace d'administration** (« Aide : … », « En savoir plus ») : ils portent le même livre ouvert que les liens vers la documentation du site public, devant le texte. La flèche ↗ reste après, pour dire que le lien s'ouvre dans un nouvel onglet (#1638).
+- **Choix du mois sur téléphone** : sur une saison de permanences, la page d'inscription montrait sur un téléphone un bouton par mois ; une saison d'un an en alignait treize, qui occupaient tout le premier écran et cachaient les dates. Sur un téléphone, le mois se choisit maintenant dans une liste, entre deux flèches mois précédent et mois suivant, et les dates du mois en cours s'affichent dès le premier écran. Sur un écran plus large, les boutons restent.
 
-### Corrigé
+## [2.10.0] — 2026-12-07
+
+### En bref
 
 - **Import de membres** : le bilan de l'import accorde ses nombres (« 1 créé, 0 mis à jour, 1 ignoré (1 ligne lue) »). Il affichait « 1 créés, 1 ignorés (1 lignes lues) » (#1546).
 - **Créer, dupliquer un événement ou le créer depuis un modèle** : un titre sans lettre latine ni chiffre (« 🎄🎄 », « !!! », « Фестиваль », des espaces) est refusé avec une phrase qui demande d'en ajouter. L'événement était créé avec une adresse vide (#1562).
@@ -53,64 +65,73 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Contrôle E2E en CI** : l'installation des navigateurs Playwright est limitée à 4 minutes par tentative et reprise jusqu'à 3 fois, et le job E2E a une limite de 25 minutes. L'installation avait échoué une fois (code 100 d'`apt`) et s'était bloquée plus de 10 minutes deux fois en deux jours, ce qui laissait une PR en attente jusqu'à une annulation à la main. <!-- interne -->
 - **Contrôle E2E en CI, suite** : quand le miroir `apt` du runner est lent, l'installation de Playwright dépassait ses 4 minutes, et l'interrompre laissait `apt-get` tenir le verrou `dpkg`, si bien que les deux tentatives suivantes échouaient aussitôt (code 100). `apt` attend maintenant le verrou (5 minutes) et reprend ses téléchargements (5 fois), chaque tentative dure 6 minutes au plus, et la limite du job E2E passe à 40 minutes. <!-- interne -->
 - **Jour J** — Après une coupure réseau pendant « Ajouter un besoin », le message indique que le créneau a peut-être été créé, puis le tableau est relu avant de proposer un nouvel essai.
+- **Planning de la semaine** : une semaine entière sur une page, à imprimer ou en CSV, pensée pour les permanences.
+- **Se former en une heure** : treize vidéos dans l'ordre d'une première activité.
+- **Archiver d'un coup les événements terminés** depuis plus de 30 jours.
+- **Un an de permanences** créé par les modèles d'activité régulière, au lieu de 13 semaines.
+- **Des pages publiques redessinées** : accueil, blog, nouveautés, et une page de chiffres.
+- **Des messages qui disent ce qui se passe** quand une inscription est refusée ou qu'une page ne se charge pas.
+- **Merci** à [@akx-vishnu](https://github.com/akx-vishnu), [@Kouakouy](https://github.com/Kouakouy), [@Beehtrix](https://github.com/Beehtrix) et [@maghen-rostant](https://github.com/maghen-rostant), dont les contributions sont dans cette version.
+
+### Mise à jour depuis 2.9.x
+
+Aucune migration, aucune nouvelle variable d'environnement : rien à changer, sur Kubernetes comme avec Docker Compose.
 
 ### Ajouté
 
-- **Archiver ensemble les événements terminés depuis longtemps** : à partir de deux événements terminés depuis plus de 30 jours et toujours publiés, le tableau de bord et la liste des événements n'affichent plus une ligne par événement mais une seule, « N événements, terminés depuis plus de 30 jours et toujours publiés », avec « Les archiver… ». Une confirmation sur place liste les événements, tous cochés, chacun décochable. Un événement terminé depuis moins de 30 jours garde sa ligne « L'archiver ». Dans la liste des événements, les événements archivés sont repliés derrière « Afficher les événements archivés (N) », et chacun a un bouton « Désarchiver » qui le remet en brouillon (#1634).
-- **Page « benevol.app en chiffres »** (`/chiffres`, service hébergé) : le nombre d'associations, d'événements, de créneaux créés, d'inscriptions à des créneaux et de personnes inscrites depuis le début, avec la date des chiffres. Ce sont des totaux : aucune association et aucune personne n'y apparaît.
-- **Dessins sur les pages publiques** : les pages de présentation (fonctionnalités, cas d'usage, tarifs, logiciel libre, continuité du service, tableur ou outil dédié, se former) illustrent chaque section par un dessin, avec le texte tantôt à gauche, tantôt à droite. Les dessins sont décoratifs : tout ce qu'ils montrent est aussi dit dans le texte.
-- **Propositions de fonctionnalité** : `CONTRIBUTING.md` dit qu'une nouvelle fonctionnalité ou un changement de comportement passe d'abord par une issue, avant tout code, et renvoie au périmètre décrit dans `PRODUCT.md`. Il décrit aussi le statut `status:OUT-OF-SCOPE`, pour une proposition hors de ce périmètre. <!-- interne -->
-- **Message après le déploiement** : quand une PR d'une personne extérieure au projet est déployée en production, un workflow (`announce-deploy.yml`) y poste un court message fixe, « Merged and live on production », avec le commit. Il ne lit rien de ce qu'écrit la PR, ne lance aucun code et ne répond qu'une fois par PR. <!-- interne -->
-- **Licence des contributions** : `CONTRIBUTING.md` dit maintenant qu'une contribution est placée sous AGPL-3.0, que son auteur garde son copyright, ce que contient l'en-tête d'un nouveau fichier, ce qui vaut pour les outils d'IA, que la licence ne concède pas le nom et le logo, et que le mainteneur décide des fusions. Le modèle de PR a une case pour confirmer la licence et le droit de soumettre la contribution. <!-- interne -->
-- **Licence et nom dans le README** : la section Licence dit que les contributions sont placées sous la même licence, et que la licence ne concède pas le nom, le logo, le domaine ni les données du service hébergé, qui restent réservés. Elle ne dit plus qu'une version modifiée « prend son propre nom », ce qui ressemblait à une condition sur l'usage du code. <!-- interne -->
-- **Accès accueil** : une page d'aide écrite pour la personne qui tient l'accueil, « Pointer les présences à l'accueil » (ouvrir sa page, marquer une arrivée, une absence ou un départ avant la fin, ce qu'elle voit, quand son accès se termine). Un lien « Aide » y mène depuis sa page « Accès accueil » et depuis la page Jour J de l'événement.
-- **Prendre une issue** : une personne extérieure qui demande une issue en commentaire se la voit assigner par un workflow, si l'issue est ouverte aux contributeurs (`good first issue` ou `help wanted`), libre, hors fusion automatique, et si la personne n'a rien d'autre d'ouvert ; au-delà de 5 issues en cours, la demande attend le mainteneur, qui est mentionné dans chaque réponse (`CONTRIBUTING.md`, « Prendre une issue »). <!-- interne -->
-- **Planning de la semaine** : une nouvelle feuille imprimable montre une semaine entière sur une page, les jours en colonnes et les horaires en lignes, avec dans chaque case le prénom et l'initiale des inscrits et leur nombre sur les places (« 2/3 »). Le même tableau se télécharge en CSV. Pensé pour les permanences (#1507).
-- **Se former en une heure** : une nouvelle page, [Se former](/se-former), enchaîne treize vidéos dans l'ordre d'une première activité, de la mise en place de l'espace au bilan, en moins d'une heure.
-- **Article de blog de la 2.9** : « benevol.app passe en 2.9 », avec les vidéos à jour de chaque nouveauté. <!-- interne -->
-- **Vidéos** : « Premiers pas de l’organisation » est à jour. « S’inscrire comme bénévole depuis son téléphone » et « Trouver et lire la page d’inscription » montrent la page d'inscription de la version 2.9 : la liste aux couleurs des postes sur un téléphone, et la phrase qui propose de le tourner pour voir la frise. « Ajouter ses créneaux à son calendrier » explique l'abonnement qui se met à jour tout seul ; les vidéos sur le choix des créneaux, « Voir qui est inscrit », les responsables de secteur, la convention des bénévoles, le tour de l'administration, la publication d'un événement, les paramètres des emails, « Créer un événement depuis une page blanche » et « Démarrer un événement avec un modèle » sont à jour. « Régler ce que voient les bénévoles sur la page d'inscription » présente les réglages de la page publique. « benevol.app en deux minutes » présente le parcours complet d’une fête, de sa préparation au bilan ; « Des bénévoles chaque semaine, sans refaire le planning » montre la création et le suivi d’une saison de permanences.
-- **Outils vidéo** : le lanceur local et les deux revues (audiovisuelle et son final) acceptent explicitement la vidéo des réglages de la page d'inscription, avec la vérification de son jeu de données fictif, et EVENT_VISIBILITY_REGISTRATION_WINDOW. <!-- interne -->
-- **Outils vidéo, deux voix** : une vidéo peut déclarer une seconde voix (`secondVoice`) et lui attribuer des segments ; chaque voix est générée en une prise continue, prouvée et validée séparément, et la relecture audiovisuelle sait que l'alternance est voulue. Les vidéos à une voix ne changent pas. <!-- interne -->
-- **Checklist de release** : chaque version remercie les contributeurs externes dont les PR ont été fusionnées, dans le CHANGELOG, les notes de release, l'article de blog et l'email aux administrateurs (`CONTRIBUTING.md`, point 12). <!-- interne -->
-- **Fusion automatique des contributions** : une PR extérieure dont l'issue porte le label `auto-merge`, relue (`review-ok`) et dans des limites strictes (modules de logique pure nommés un par un, tests et CHANGELOG, lignes ajoutées sans réseau ni environnement, 200 lignes au plus, contrôles verts de GitHub Actions) est fusionnée sans attendre le mainteneur ; toute autre attend sa relecture (`CONTRIBUTING.md`, « Fusion automatique des contributions »). <!-- interne -->
-- **Vocabulaire** : `docs/vocabulaire.md` fixe les deux écritures des heures et des durées, « 9 h 30 » dans une phrase et « 9h30 » dans une grille, une liste ou une étiquette. <!-- interne -->
-- **Tests unitaires** : couverture des aides d'affichage de la double authentification (`recoveryCodesFile`, `codeDigits`, `frenchLongDate`). <!-- interne -->
-- **Tests unitaires** : couverture de `org-link-paths`, `day-contact`, `shift-capacity-schema` et `min-volunteers-schema`. <!-- interne -->
-- **Tests unitaires** : couverture de `member-duplicates-schema` (corps de la demande « pas un doublon ») (#1575). <!-- interne -->
-- **Tests unitaires** : couverture de `member-merge-schema` (corps des demandes d'aperçu et de fusion de membres) (#1574). <!-- interne -->
-- **Tests unitaires** : couverture de `question-role-data` (postes d'un événement lus depuis ses créneaux actifs) (#1576). <!-- interne -->
-- **Tests unitaires** : couverture de `invitation-outbox` (emails d'invitation encore en file d'attente et verrous par adresse) (#1577). <!-- interne -->
-- **Tests unitaires** : couverture de `draft-assignments-lifecycle` (brouillons d'affectation lors de la fusion de deux membres) (#1578). <!-- interne -->
-- **Identité git des contributeurs** : `CONTRIBUTING.md` demande de vérifier `user.name` et `user.email` avant le premier commit, de relire l'auteur avant de pousser, et de ne mettre un `Co-authored-by:` que pour une personne qui a participé (#1640). <!-- interne -->
-- **Guide de contribution réorganisé** : `CONTRIBUTING.md` s'ouvre sur « Contribuer en 10 minutes », regroupe les règles de message de commit (anglais, format, identité), et passe de 334 à environ 310 lignes. La publication d'une version, la fusion automatique, le contrôle Lighthouse et les piles E2E en parallèle sont dans `docs/maintenance.md`, sans changement de règle (#1642). <!-- interne -->
+- **Planning de la semaine** : une feuille imprimable montre une semaine sur une page, les jours en colonnes et les horaires en lignes, avec le prénom et l'initiale des inscrits et leur nombre sur les places (« 2/3 »). Avec plusieurs postes, le poste figure en tête de chaque ligne. Le même tableau se télécharge en CSV (#1507).
+- **Se former en une heure** : la page [Se former](/se-former) enchaîne treize vidéos, de la mise en place de l'espace au bilan.
+- **Archiver ensemble les événements terminés depuis longtemps** : à partir de deux événements terminés depuis plus de 30 jours et toujours publiés, le tableau de bord et la liste des événements proposent une seule ligne, « Les archiver… », avec une confirmation qui les liste, chacun décochable. Les événements archivés sont repliés, et chacun a un bouton « Désarchiver » (#1634).
+- **benevol.app en chiffres** : la page [/chiffres](/chiffres) donne le nombre d'associations, d'événements, de créneaux, d'inscriptions et de personnes inscrites depuis le début. Ce sont des totaux : aucune association et aucune personne n'y apparaît.
+- **Dessins sur les pages publiques** : les pages de présentation illustrent chaque section par un dessin. Ils sont décoratifs : tout ce qu'ils montrent est aussi dit dans le texte.
+- **Accès accueil** : une page d'aide pour la personne qui tient l'accueil, « Pointer les présences à l'accueil », avec un lien « Aide » depuis sa page et depuis la page Jour J.
+- **Vidéos** : les vidéos de la page d'inscription, du calendrier, des responsables de secteur, de la convention des bénévoles et de la création d'un événement montrent la version actuelle. « benevol.app en deux minutes » présente le parcours complet d'une fête ; « Des bénévoles chaque semaine, sans refaire le planning », une saison de permanences.
+- **Contribuer au projet** : une issue ouverte aux contributeurs s'assigne à la personne qui la demande en commentaire ; une petite contribution relue, dans un cadre étroit, peut être fusionnée sans attendre le mainteneur ; une PR extérieure reçoit un message quand elle est en production. `CONTRIBUTING.md` s'ouvre sur « Contribuer en 10 minutes » et précise la licence des contributions, l'identité git et le passage par une issue avant tout code (#1526, #1640, #1642). <!-- interne -->
+- **Outils vidéo** : une vidéo peut déclarer une seconde voix et lui attribuer des segments (#1495). <!-- interne -->
+- **Tests unitaires** : couverture de neuf modules de `src/lib` (schémas de membres, de créneaux et de postes, file d'invitations, brouillons d'affectation, liens d'organisation, double authentification) (#1574 à #1578). <!-- interne -->
+- **Vocabulaire** : `docs/vocabulaire.md` fixe les deux écritures des heures, « 9 h 30 » dans une phrase et « 9h30 » dans une grille. <!-- interne -->
 
 ### Modifié
 
-- **Guide de design** : `DESIGN.md` décrit les surfaces de la refonte visuelle (étapes de l'accueil, bandeau « Démarrer », dessins des pages publiques, blog, `/chiffres`, liste de choix d'une version), les exceptions assumées et les écarts connus (dessins répétés, épaisseur de trait, mode sombre des dessins, ombres au repos). <!-- interne -->
-- **Accueil** : « Comment ça marche » devient trois cartes numérotées (planning, lien à partager, téléphone des bénévoles), chacune avec son pictogramme, suivies d'un quatrième temps, « Ensuite » : voir où il manque du monde, puis ajuster les créneaux ou relancer.
-- **Blog** : la page prend toute la largeur. Le dernier article s'affiche en grande carte, les précédents en liste sur une colonne avec une vignette à gauche, et chaque article a son image (reprise à l'aperçu d'un lien partagé).
-- **Nouveautés** : la page affiche une version à la fois, la plus récente par défaut, avec une liste pour en choisir une autre, des liens vers la version précédente et la suivante et la liste de toutes les versions. Un lien du type `/nouveautes#2.9` ouvre toujours la bonne version.
-- **Pages publiques** : un lien vers la documentation est précédé d'un petit livre ouvert, et le lien « Démarrer » des pages de présentation est dans un bandeau bleu qui le fait ressortir.
+- **Modèles d'activité régulière** : épicerie participative, distribution alimentaire, permanence d'accueil et repair café créent un an de permanences au lieu de 13 semaines. La page publique propose d'emblée un bouton par mois.
+- **Accueil et page Fonctionnalités** : « Comment ça marche » devient trois cartes numérotées reliées par des flèches (planning, lien à partager, téléphone des bénévoles), suivies de « Ensuite » : voir où il manque du monde.
+- **Blog** : le dernier article s'affiche en grande carte, les précédents en liste avec une vignette, et chaque article a son image.
+- **Nouveautés** : la page affiche une version à la fois, la plus récente par défaut, avec une liste pour en choisir une autre. Un lien du type `/nouveautes#2.9` ouvre toujours la bonne version.
+- **Liens vers la documentation** : sur les pages publiques comme dans l'administration (« Aide : … », « En savoir plus »), ils sont précédés d'un petit livre ouvert. Le lien « Démarrer » des pages de présentation est dans un bandeau bleu (#1638).
 - **Citer benevol.app** : la ligne « Qui » dit que le code est ouvert, que des contributeurs y participent et que les associations qui l'utilisent orientent son évolution.
-- **Planning de la semaine** : quand le nombre d'inscrits est masqué, une case sans inscrit affiche un tiret au lieu de « personne ».
-- **Planning de la semaine** : avec plusieurs postes, le poste figure en tête de chaque ligne, dans la colonne « Poste et horaire », au lieu d'une ligne de séparation par poste : la semaine tient en moins de place.
-- **Modèles d'activité régulière** : épicerie participative, distribution alimentaire, permanence d'accueil et repair café créent maintenant un an de permanences au lieu de 13 semaines. Une activité qui tourne toute l'année n'a plus à être prolongée, et la page publique propose d'emblée un bouton par mois.
-- **Qualité du code** : les appels à `parseInt` de `src/lib` utilisent `Number.parseInt`, sans changement de comportement. <!-- interne -->
-- **Qualité du code** : les appels à `isNaN` et les valeurs `NaN` de `src/lib` utilisent `Number.isNaN` et `Number.NaN`, sans changement de comportement. <!-- interne -->
-- **Qualité du code** : nettoyage des exports inutilisés de `src/lib` (exports morts supprimés et aides ou constantes réutilisées à la place de valeurs écrites à la main), sans changement de comportement. <!-- interne -->
-- **Qualité du code** : `EventPageClient` n'importe plus `parseShiftShareCode`, qu'il n'utilise pas ; `npm run lint` ne signale plus aucun avertissement (#1550). <!-- interne -->
-- **Qualité du code** : la fonction `slugify` de la route des organisations du super admin est remplacée par celle de l'inscription, au résultat identique ; aucune adresse ni aucun nom de fichier ne change (#1515). <!-- interne -->
-- **Qualité du code** : retrait du mot-clé `export` devant les aides de composants que personne n'importe, et déplacement des trois fonctions d'annonce de rôle dans `src/lib/role-announcements.ts` avec leurs tests Vitest (#1569). <!-- interne -->
+- **Guide de design** : `DESIGN.md` décrit les surfaces de la refonte visuelle, les exceptions assumées et les écarts connus. <!-- interne -->
+- **Qualité du code** : `Number.parseInt`, `Number.isNaN` et `Number.NaN` dans `src/lib`, exports inutilisés retirés, une seule fonction `slugify`, plus aucun avertissement de `npm run lint`. Sans changement de comportement (#1515, #1550, #1569). <!-- interne -->
 
 ### Corrigé
 
-- **Liste des membres** : les lignes ne préchargent plus la fiche de chaque membre en arrière-plan. Faire défiler ou filtrer une longue liste lançait des milliers de requêtes inutiles au serveur (environ 15 000 en deux heures pour une seule session, mesurées dans les journaux d'accès) ; la fiche s'ouvre au clic, comme avant. <!-- interne -->
-- **Suivi des erreurs** : l'erreur « Can't find variable: SCDynimacBridge », levée par un script que le navigateur de la personne ajoute à la page (pas par le site), n'est plus envoyée à Sentry, comme les autres bruits d'extensions et de navigateurs intégrés. <!-- interne -->
-- **Fusion automatique des contributions** : le workflow `auto-merge.yml` était invalide (un deux-points dans une commande non entourée de guillemets) : GitHub l'affichait en échec sans job sur chaque push et chaque PR et ne l'exécutait jamais. Il est corrigé, et un test lit maintenant tous les fichiers de `.github/workflows/` avec un analyseur YAML (`yaml` devient une dépendance de développement explicite). <!-- interne -->
-- **Documents à imprimer** : les plannings par jour, par poste et de la semaine rangent les postes dans l'ordre choisi dans l'administration, comme le CSV de la semaine et l'export complet, et non plus dans l'ordre où ils apparaissent.
-- **Écrire aux bénévoles** : si le serveur ne répond pas, l'aperçu le dit au lieu de laisser un bouton sans effet. À l'envoi, le message indique que l'envoi n'est pas confirmé et renvoie à « Messages envoyés » avant tout nouvel essai, au lieu d'un bouton bloqué ; ce message, comme un refus du serveur, prend le focus pour être lu par les lecteurs d'écran.
-- **Filtres par tag** (membres, disponibilités, invitations) : les tags suivent l'ordre alphabétique français, accents et majuscules compris ; « Électricien » ne passe plus après « zone ».
-- **Codes de secours (double authentification)** : dans le fichier téléchargé le 1er du mois, la date de création indique bien « 1er » au lieu de « 1 ».
+- **Inscription** : un refus pour l'âge, un poste réservé ou un événement retiré n'est plus présenté comme un problème de connexion à réessayer (#1591). Une demande de confirmation annulée par l'organisation dit « Cette demande a été annulée », et non « Ce lien a expiré » (#1592). Quand un bénévole reconnu obtient une place sur un créneau et la liste d'attente sur un autre, la page de confirmation dit lesquels ne sont pas encore des places. Annuler un créneau ne fait plus perdre sa session sur l'appareil. Une date de naissance tapée pour un créneau retiré de la sélection n'est plus enregistrée.
+- **Page du responsable** : « Lien introuvable » ne s'affiche plus que pour un lien qui ne marche plus ; trop de tentatives, une erreur du serveur ou une connexion perdue ont chacun leur message et un bouton « Réessayer » (#1593). « N bénévoles inscrits » compte les personnes, et non les inscriptions (#1594).
+- **Jour d'un créneau hors de Suisse** : la page du responsable et les emails d'inscription affichent le jour enregistré, aussi à l'ouest de l'heure UTC. À Montréal, un créneau du 14 juin s'affichait « samedi 13 juin » (#1595).
+- **Import de membres** : un fichier CSV séparé par des points-virgules est lu, y compris l'export de l'application et un CSV d'Excel en français (#1579). Les lignes en erreur gardent leur vrai numéro (#1555). « Mettre à jour » ne vide plus le téléphone ni les étiquettes quand le fichier ne les donne pas. Le bilan accorde ses nombres (#1546).
+- **Membres** : vider le téléphone ou les notes d'une fiche les efface vraiment (#1561). Le champ de recherche a un nom pour les lecteurs d'écran (#1549). Le compteur de la fenêtre d'invitation accorde ses nombres (#1545). Les filtres par tag suivent l'ordre alphabétique français, accents compris.
+- **Événements et créneaux** : un titre sans lettre latine ni chiffre (« 🎄🎄 », « !!! ») est refusé avec une phrase qui demande d'en ajouter, au lieu de créer un événement à l'adresse vide (#1562). Une heure tapée sous une forme que le champ ne comprend pas (« 9h30 ») n'est plus changée en une autre heure (#1554). Quand la date de fin d'un événement change, les accès accueil en cours suivent la nouvelle date. Le renommage d'un poste affiche le message précis de la règle plutôt que « Données invalides. ».
+- **Mes inscriptions et Mes disponibilités** : « Mes inscriptions » s'affiche aussi dans un navigateur qui refuse le stockage local (#1556). Une erreur passagère du serveur n'affiche plus « Lien introuvable » sur « Mes disponibilités » (#1559).
+- **Documents et exports** : les plannings imprimables rangent les postes dans l'ordre choisi dans l'administration. La ligne « Total » de l'export des heures par bénévole n'a plus de décimales parasites (#1552). Le fichier des codes de secours téléchargé le 1er du mois écrit « 1er ».
+- **Écrire aux bénévoles** : si le serveur ne répond pas, l'aperçu le dit. À l'envoi, le message indique que l'envoi n'est pas confirmé et renvoie à « Messages envoyés » avant tout nouvel essai.
+- **Pages légales et page introuvable** : elles écrivent « email », comme le reste du site (#1586).
+- **Liste des membres** : les lignes ne préchargent plus la fiche de chaque membre en arrière-plan, ce qui lançait des milliers de requêtes inutiles. <!-- interne -->
+- **API** : les heures d'un spectacle doivent être au format HH:MM (#1564) ; un nom de poste ou un libellé de créneau vide est refusé (#1565) ; une organisation créée par le super admin ne peut plus recevoir une adresse qui finit par un tiret. <!-- interne -->
+- **Moteurs de recherche** : le jeton de la politique de scripts ne contient plus de barre oblique, que Google prenait pour une adresse du site (pages introuvables dans la Search Console) ; `robots.txt` autorise le chargement du logo des organisations. <!-- interne -->
+- **Suivi des erreurs** : trois erreurs levées par des scripts que des navigateurs intégrés ajoutent aux pages (`SCDynimacBridge`, `window.webkit.messageHandlers`, `InvalidAccessError` dans `postMessage`) ne sont plus remontées. <!-- interne -->
+
+### Sécurité
+
+- **Dépendances** : `cross-spawn` 7.1.2 (GHSA-ghv9-86vm-4v8m), `minimatch` 11.0.10 (GHSA-cf2h-pxjq-68xw) et `glob` 14.0.7 (GHSA-qxr8-q827-836c) ; l'exception `picomatch` est retirée. Seuls des outils de build et d'export les utilisent. <!-- interne -->
+- **Analyse des avis de non-remise** : une expression régulière au temps de calcul super-linéaire est remplacée par une lecture linéaire (#1539). <!-- interne -->
+
+### Contributions
+
+Merci aux personnes extérieures au projet dont les PR sont dans cette version.
+
+- [@akx-vishnu](https://github.com/akx-vishnu) : [#1584](https://github.com/pvollenweider/benevoles/pull/1584), [#1600](https://github.com/pvollenweider/benevoles/pull/1600), [#1602](https://github.com/pvollenweider/benevoles/pull/1602), [#1603](https://github.com/pvollenweider/benevoles/pull/1603), [#1604](https://github.com/pvollenweider/benevoles/pull/1604), [#1606](https://github.com/pvollenweider/benevoles/pull/1606), [#1609](https://github.com/pvollenweider/benevoles/pull/1609), [#1615](https://github.com/pvollenweider/benevoles/pull/1615), [#1616](https://github.com/pvollenweider/benevoles/pull/1616), [#1617](https://github.com/pvollenweider/benevoles/pull/1617), [#1618](https://github.com/pvollenweider/benevoles/pull/1618), [#1619](https://github.com/pvollenweider/benevoles/pull/1619), [#1621](https://github.com/pvollenweider/benevoles/pull/1621), [#1624](https://github.com/pvollenweider/benevoles/pull/1624), [#1627](https://github.com/pvollenweider/benevoles/pull/1627), [#1629](https://github.com/pvollenweider/benevoles/pull/1629), [#1630](https://github.com/pvollenweider/benevoles/pull/1630), [#1632](https://github.com/pvollenweider/benevoles/pull/1632)
+- [@Kouakouy](https://github.com/Kouakouy) : [#1518](https://github.com/pvollenweider/benevoles/pull/1518), [#1524](https://github.com/pvollenweider/benevoles/pull/1524), [#1528](https://github.com/pvollenweider/benevoles/pull/1528), [#1530](https://github.com/pvollenweider/benevoles/pull/1530), [#1538](https://github.com/pvollenweider/benevoles/pull/1538), [#1539](https://github.com/pvollenweider/benevoles/pull/1539), [#1540](https://github.com/pvollenweider/benevoles/pull/1540), [#1589](https://github.com/pvollenweider/benevoles/pull/1589)
+- [@Beehtrix](https://github.com/Beehtrix) : [#1612](https://github.com/pvollenweider/benevoles/pull/1612), [#1626](https://github.com/pvollenweider/benevoles/pull/1626), [#1633](https://github.com/pvollenweider/benevoles/pull/1633)
+- [@maghen-rostant](https://github.com/maghen-rostant) : [#1637](https://github.com/pvollenweider/benevoles/pull/1637)
 
 ## [2.9.0] — 2026-11-27
 

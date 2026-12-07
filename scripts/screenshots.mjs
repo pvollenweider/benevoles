@@ -727,6 +727,26 @@ async function run() {
     await season.context.close()
   }
 
+  // « Présences et tâches » (guide presences-et-taches): the same grocery, one week of cash-desk
+  // presences and one cumulable poste per task (scripts/seed-demo-permanences.ts).
+  const tasks = ONLY && !["admin-tasks-roles", "admin-tasks-week"].some((n) => ONLY.has(n)) ? null : await signIn(browser, { ...epicerie, title: "Présences et tâches" })
+  if (tasks) {
+    await shot("admin-tasks-roles", async () => {
+      await tasks.page.goto(`${BASE}/admin/events/${tasks.eventId}/shifts`)
+      await settle(tasks.page)
+      await tasks.page.getByRole("button", { name: "Gérer les postes", exact: true }).click()
+      const panel = tasks.page.getByRole("heading", { name: "Gérer les postes", exact: true }).locator("xpath=../..")
+      await panel.waitFor()
+      await save(tasks.page, "admin-tasks-roles", { target: panel })
+    })
+    await shot("admin-tasks-week", async () => {
+      await tasks.page.goto(`${BASE}/api/admin/events/${tasks.eventId}/export/sheets/week?inscrits=masquer`)
+      await settle(tasks.page)
+      await save(tasks.page, "admin-tasks-week", { target: tasks.page.locator("section.block").first() })
+    })
+    await tasks.context.close()
+  }
+
   // « Qui est inscrit » (#1068), the organizer's side: the setting of « Marché de Noël » (on, with
   // its reminder), and the publication page of the « Marché de printemps » draft (setting on, the
   // default of a new event).

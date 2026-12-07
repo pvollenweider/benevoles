@@ -4,7 +4,7 @@ import path from "node:path"
 import type { ErrorEvent } from "@sentry/nextjs"
 import { isStaffPath, pathnameOf, replayAllowedFor, tracesSampleRateFor, urlCarriesSecret, STAFF_TRACES_SAMPLE_RATE } from "../sentry-client-policy"
 import { browserSentryAllowedOn, createSentryLoader, type SentryClientModule } from "../sentry-client-loader"
-import { beforeSendClient, isInjectedEvalRefusal, isInterruptedPageStream, isStacklessDomEventRejection, isStacklessNetworkRejection } from "../sentry-scrub"
+import { beforeSendClient, isInjectedBridgePostMessage, isInjectedEvalRefusal, isInterruptedPageStream, isStacklessDomEventRejection, isStacklessNetworkRejection } from "../sentry-scrub"
 
 // Deferred browser Sentry (#773).
 
@@ -323,6 +323,58 @@ describe("interrupted page stream (« Connection closed. »)", () => {
       expect(isInterruptedPageStream(e), `${type}: ${value}`).toBe(false)
       expect(beforeSendClient(e), `${type}: ${value}`).toBe(e)
     }
+  })
+})
+
+describe("postMessage refused inside an injected bridge script", () => {
+  // Sentry issue 166184977, on a public event page: the stack as the SDK sends it (oldest first).
+  const page = "app:///emballage-cadeaux-decembre"
+  const injected = [
+    { filename: page, lineno: 1, colno: 13836 },
+    { filename: page, function: "logSubmitButtonClicked", lineno: 1, colno: 5525 },
+    { filename: page, function: "sendPostMessage", lineno: 1, colno: 4593 },
+    { filename: page, function: "dispatchToBridge", lineno: 1, colno: 4222 },
+    { filename: "[native code]", function: "postMessage" },
+  ]
+  const value = (overrides: Record<string, unknown> = {}) => ({
+    type: "InvalidAccessError",
+    value: "The object does not support the operation or argument.",
+    mechanism: { type: "auto.browser.global_handlers.onunhandledrejection", handled: false },
+    stacktrace: { frames: injected },
+    ...overrides,
+  })
+  const event = (...values: Record<string, unknown>[]): ErrorEvent => ({ type: undefined, exception: { values } }) as ErrorEvent
+
+  it("drops the event seen in production", () => {
+    expect(isInjectedBridgePostMessage(event(value()))).toBe(true)
+    expect(beforeSendClient(event(value()))).toBeNull()
+  })
+
+  it("keeps it when a frame is in the app's scripts", () => {
+    for (const filename of ["app:///_next/static/chunks/x.js", "https://benevol.app/_next/static/chunks/x.js"]) {
+      const e = event(value({ stacktrace: { frames: [{ filename, function: "onSubmit" }, ...injected] } }))
+      expect(isInjectedBridgePostMessage(e), filename).toBe(false)
+      expect(beforeSendClient(e), filename).toBe(e)
+    }
+  })
+
+  it("keeps an InvalidAccessError without the bridge functions, or without a stack", () => {
+    const frames = [{ filename: page, function: "logSubmitButtonClicked" }, { filename: "[native code]", function: "postMessage" }]
+    for (const stacktrace of [{ frames }, { frames: [] }, undefined]) {
+      const e = event(value({ stacktrace }))
+      expect(isInjectedBridgePostMessage(e)).toBe(false)
+      expect(beforeSendClient(e)).toBe(e)
+    }
+  })
+
+  it("keeps another error type with the same stack, a mixed event, and an event without exception", () => {
+    const typed = event(value({ type: "TypeError" }))
+    expect(isInjectedBridgePostMessage(typed)).toBe(false)
+    expect(beforeSendClient(typed)).toBe(typed)
+    const mixed = event(value(), value({ type: "Error", value: "boom", stacktrace: undefined }))
+    expect(isInjectedBridgePostMessage(mixed)).toBe(false)
+    expect(beforeSendClient(mixed)).toBe(mixed)
+    expect(isInjectedBridgePostMessage({ type: undefined } as ErrorEvent)).toBe(false)
   })
 })
 

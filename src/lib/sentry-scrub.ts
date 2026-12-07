@@ -271,8 +271,37 @@ export function isInterruptedPageStream(event: Event): boolean {
   )
 }
 
+// The functions of a script that an embedded browser adds to the page to report form activity to
+// its host application through a message bridge. Neither name appears in this code or its
+// dependencies.
+const INJECTED_BRIDGE_FUNCTION = /^(?:dispatchToBridge|sendPostMessage)$/
+
+/**
+ * « InvalidAccessError: The object does not support the operation or argument. » (WebKit wording)
+ * rejected by postMessage inside a script injected into the page, while the sign-up form of a
+ * public event page is filled and sent: once on the email field, once on the submit button
+ * (BENEVOLAPP, issue 166184977, an unhandled rejection: postMessage, dispatchToBridge,
+ * sendPostMessage, logSubmitButtonClicked). The script runs in the page, so its frames carry the
+ * page's own URL and denyUrls cannot catch it, and the message is too general to be ignored by
+ * text: a real InvalidAccessError of the app must stay visible. Dropped only when every exception
+ * is an InvalidAccessError whose stack names one of the bridge functions and has no frame in the
+ * app's scripts (/_next/).
+ */
+export function isInjectedBridgePostMessage(event: Event): boolean {
+  const exceptions = event.exception?.values ?? []
+  if (exceptions.length === 0) return false
+  return exceptions.every((ex) => {
+    const frames = ex.stacktrace?.frames ?? []
+    return (
+      ex.type === "InvalidAccessError" &&
+      frames.some((frame) => INJECTED_BRIDGE_FUNCTION.test(frame.function ?? "")) &&
+      frames.every((frame) => !(frame.filename ?? "").includes("/_next/"))
+    )
+  })
+}
+
 /** Client `beforeSend`: drops browser noise that `ignoreErrors` cannot express, then scrubs. */
 export function beforeSendClient<T extends Event>(event: T): T | null {
-  if (isStacklessDomEventRejection(event) || isStacklessNetworkRejection(event) || isInjectedEvalRefusal(event) || isInterruptedPageStream(event)) return null
+  if (isStacklessDomEventRejection(event) || isStacklessNetworkRejection(event) || isInjectedEvalRefusal(event) || isInterruptedPageStream(event) || isInjectedBridgePostMessage(event)) return null
   return scrubEvent(event)
 }

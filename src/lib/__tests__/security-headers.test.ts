@@ -183,8 +183,14 @@ describe("contentSecurityPolicy", () => {
 
   it("draws a new 128-bit nonce each time", () => {
     const a = createNonce()
-    expect(Buffer.from(a, "base64")).toHaveLength(16)
+    expect(Buffer.from(a, "base64url")).toHaveLength(16)
     expect(createNonce()).not.toBe(a)
+  })
+
+  // Search Console listed pages not found such as « /QWzM/6oiLehXmzjlHLiig== »: a crawler read a
+  // nonce holding « / » as a relative address.
+  it("never puts « / », « + » or « = » in a nonce", () => {
+    for (let i = 0; i < 500; i++) expect(createNonce()).toMatch(/^[A-Za-z0-9_-]{22}$/)
   })
 })
 

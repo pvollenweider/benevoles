@@ -34,10 +34,12 @@ describe("robots (production domain: benevol.app)", () => {
     const robots = (await import("../app/robots")).default
     const result = await robots()
     const disallow = ["/admin", "/api/", "/my/", "/mes-inscriptions/", "/waitlist/", "/leader/", "/disponibilites/", "/ne-peux-pas/", "/confirmation/"]
-    const rules = result.rules as { userAgent: string | string[]; allow: string; disallow: string[] }[]
-    expect(rules[0]).toEqual({ userAgent: "*", allow: "/", disallow })
+    const rules = result.rules as { userAgent: string | string[]; allow: string[]; disallow: string[] }[]
+    // The organisations' logos live under /api/ and are opened by a longer rule of their own.
+    const allow = ["/", "/api/public/organizations/*/logo"]
+    expect(rules[0]).toEqual({ userAgent: "*", allow, disallow })
     // The search and AI crawlers are named and allowed, with the same private areas closed.
-    expect(rules[1]).toMatchObject({ allow: "/", disallow })
+    expect(rules[1]).toMatchObject({ allow, disallow })
     expect(rules[1].userAgent).toEqual(expect.arrayContaining(["Googlebot", "Bingbot", "GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot"]))
     // /videos is public and indexed (2026-10-07): never disallowed.
     expect(JSON.stringify(result.rules)).not.toContain("/videos")
@@ -50,7 +52,7 @@ describe("robots (production domain: benevol.app)", () => {
     const robots = (await import("../app/robots")).default
     const result = await robots()
     // Unchanged on an organisation's host: one group, its own sitemap.
-    expect(result.rules).toEqual({ userAgent: "*", allow: "/", disallow: ["/admin", "/api/", "/my/", "/mes-inscriptions/", "/waitlist/", "/leader/", "/disponibilites/", "/ne-peux-pas/", "/confirmation/"] })
+    expect(result.rules).toEqual({ userAgent: "*", allow: ["/", "/api/public/organizations/*/logo"], disallow: ["/admin", "/api/", "/my/", "/mes-inscriptions/", "/waitlist/", "/leader/", "/disponibilites/", "/ne-peux-pas/", "/confirmation/"] })
     expect(result.sitemap).toBe("https://lausanne-rocks.benevol.app/sitemap.xml")
   })
 })
@@ -66,7 +68,7 @@ describe("robots (dev: localhost)", () => {
     withHost("localhost:3000")
     const robots = (await import("../app/robots")).default
     const result = await robots()
-    expect((result.rules as object[])[0]).toMatchObject({ userAgent: "*", allow: "/" })
+    expect((result.rules as object[])[0]).toMatchObject({ userAgent: "*", allow: ["/", "/api/public/organizations/*/logo"] })
     expect(result.sitemap).toEqual(["http://localhost:3000/sitemap-index.xml", "http://localhost:3000/video-sitemap.xml"])
   })
 })
