@@ -339,7 +339,7 @@ describe("postMessage refused inside an injected bridge script", () => {
   const value = (overrides: Record<string, unknown> = {}) => ({
     type: "InvalidAccessError",
     value: "The object does not support the operation or argument.",
-    mechanism: { type: "auto.browser.global_handlers.onerror", handled: false },
+    mechanism: { type: "auto.browser.global_handlers.onunhandledrejection", handled: false },
     stacktrace: { frames: injected },
     ...overrides,
   })

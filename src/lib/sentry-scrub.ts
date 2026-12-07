@@ -278,8 +278,9 @@ const INJECTED_BRIDGE_FUNCTION = /^(?:dispatchToBridge|sendPostMessage)$/
 
 /**
  * « InvalidAccessError: The object does not support the operation or argument. » (WebKit wording)
- * thrown by postMessage inside a script injected into the page, when the sign-up button of a
- * public event page is pressed (BENEVOLAPP, issue 166184977: postMessage, dispatchToBridge,
+ * rejected by postMessage inside a script injected into the page, while the sign-up form of a
+ * public event page is filled and sent: once on the email field, once on the submit button
+ * (BENEVOLAPP, issue 166184977, an unhandled rejection: postMessage, dispatchToBridge,
  * sendPostMessage, logSubmitButtonClicked). The script runs in the page, so its frames carry the
  * page's own URL and denyUrls cannot catch it, and the message is too general to be ignored by
  * text: a real InvalidAccessError of the app must stay visible. Dropped only when every exception
