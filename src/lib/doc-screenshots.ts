@@ -74,6 +74,8 @@ export const DOC_SCREENSHOTS: Record<string, string[]> = {
   "admin-event-archive": ["src/app/admin/events/[id]/print/page.tsx"],
   "admin-print-week": ["src/lib/print-sheets.ts", "src/lib/weekly-grid.ts"],
   "admin-print-week-names": ["src/lib/print-sheets.ts", "src/lib/weekly-grid.ts"],
+  "admin-tasks-roles": ["src/app/admin/events/[id]/shifts/page.tsx"],
+  "admin-tasks-week": ["src/lib/print-sheets.ts", "src/lib/weekly-grid.ts"],
   "admin-email-settings": ["src/app/admin/settings/notifications/page.tsx"],
   "admin-emails-sent": ["src/app/admin/settings/notifications/page.tsx"],
   "admin-organisation-settings": ["src/app/admin/settings/admins/page.tsx"],
