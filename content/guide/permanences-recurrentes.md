@@ -60,7 +60,7 @@ Pour changer une seule date, modifiez ou supprimez son créneau comme n'importe 
 
 ## Ce que voient les bénévoles
 
-Un événement qui dure quatre semaines ou plus (une saison) n'affiche plus les jours passés, et personne ne peut s'inscrire à une date déjà passée. À partir de huit dates, la page les présente mois par mois : un bouton par mois indique le nombre de dates, et le premier mois avec des dates à venir s'affiche d'abord.
+Un événement qui dure quatre semaines ou plus (une saison) n'affiche plus les jours passés, et personne ne peut s'inscrire à une date déjà passée. À partir de huit dates, la page les présente mois par mois, et le premier mois avec des dates à venir s'affiche d'abord. Chaque mois indique son nombre de dates : un bouton par mois sur un ordinateur, une liste des mois entre deux flèches sur un téléphone.
 
 ## Dupliquer une saison
 
