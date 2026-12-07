@@ -44,6 +44,35 @@ describe("EventPageClient — long events (#866)", () => {
     expect(dayHeadings()).toHaveLength(5)
   })
 
+  it("on a phone, preselects the current month in the list and steps with previous and next", () => {
+    render(<EventPageClient orgSlug="org" eventSlug="saison" initialEvent={event} />)
+    const list = screen.getByRole("combobox", { name: "Choisir le mois" }) as HTMLSelectElement
+    // Today is 12 September: September, the current month, comes first and is chosen.
+    expect(list.value).toBe("2030-09")
+    expect(within(list).getAllByRole("option").map((o) => o.textContent)).toEqual(["Septembre 2030 (2 dates)", "Octobre 2030 (5 dates)", "Novembre 2030 (1 date)"])
+    // aria-disabled, not disabled: the focus stays on the arrow at the first or last month.
+    const first = screen.getByRole("button", { name: "Mois précédent" })
+    expect(first).toHaveAttribute("aria-disabled", "true")
+    fireEvent.click(first)
+    expect(list.value).toBe("2030-09")
+
+    fireEvent.click(screen.getByRole("button", { name: "Mois suivant : octobre 2030" }))
+    expect(list.value).toBe("2030-10")
+    expect(dayHeadings()).toHaveLength(5)
+    expect(screen.getByText("octobre 2030 : 5 dates affichées.")).toBeInTheDocument()
+
+    fireEvent.change(list, { target: { value: "2030-11" } })
+    expect(dayHeadings()).toHaveLength(1)
+    // The list reads its new option itself: nothing said twice.
+    expect(screen.queryByText(/dates? affichées?\.$/)).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Mois suivant" })).toHaveAttribute("aria-disabled", "true")
+    // The buttons shown from the sm breakpoint follow the same choice.
+    expect(within(screen.getByRole("group", { name: "Choisir le mois" })).getByRole("button", { name: /novembre 2030/i })).toHaveAttribute("aria-pressed", "true")
+
+    fireEvent.click(screen.getByRole("button", { name: "Mois précédent : octobre 2030" }))
+    expect(list.value).toBe("2030-10")
+  })
+
   it("shows every day of a short event, without months", () => {
     const short = { ...event, endDate: "2030-09-05T00:00:00.000Z", shifts: [shift("a", "2030-09-04"), shift("b", "2030-09-05")] }
     render(<EventPageClient orgSlug="org" eventSlug="fete" initialEvent={short} />)
