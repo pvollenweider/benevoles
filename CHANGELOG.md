@@ -52,6 +52,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **ReDoS dans `bounce-dsn`** : `addressOfFinalRecipient` remplace la regex super-linéaire `/\s*\([^)]*\)\s*$/` (SonarQube S8786) par un `lastIndexOf` suivi d'une vérification linéaire ; la fonction est maintenant exportée et couverte par un test avec une entrée hostile de 50 000 `(` sans `)` fermant. <!-- interne -->
 - **Contrôle E2E en CI** : l'installation des navigateurs Playwright est limitée à 4 minutes par tentative et reprise jusqu'à 3 fois, et le job E2E a une limite de 25 minutes. L'installation avait échoué une fois (code 100 d'`apt`) et s'était bloquée plus de 10 minutes deux fois en deux jours, ce qui laissait une PR en attente jusqu'à une annulation à la main. <!-- interne -->
 - **Contrôle E2E en CI, suite** : quand le miroir `apt` du runner est lent, l'installation de Playwright dépassait ses 4 minutes, et l'interrompre laissait `apt-get` tenir le verrou `dpkg`, si bien que les deux tentatives suivantes échouaient aussitôt (code 100). `apt` attend maintenant le verrou (5 minutes) et reprend ses téléchargements (5 fois), chaque tentative dure 6 minutes au plus, et la limite du job E2E passe à 40 minutes. <!-- interne -->
+- **Jour J** — Après une coupure réseau pendant « Ajouter un besoin », le message indique que le créneau a peut-être été créé, puis le tableau est relu avant de proposer un nouvel essai.
 
 ### Ajouté
 

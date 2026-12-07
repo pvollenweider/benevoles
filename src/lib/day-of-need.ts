@@ -11,12 +11,29 @@
 
 import { addMinutes, clockTime } from "./gantt-utils"
 import { formatMoment, registrationState, type RegistrationState, type RegistrationWindow } from "./registration-window"
-import { localDay } from "./day-of"
+import { localDay, type DayOfBoard, type DayOfShift } from "./day-of"
 
 export const NEED_CAPACITY_DEFAULT = 2
 export const NEED_DURATION_MINUTES = 120
 
 export type NeedWindow = { date: string; startTime: string; endTime: string }
+
+export type NeedDetails = NeedWindow & Pick<DayOfShift, "roleName" | "label" | "capacity">
+
+/** A matching shift already on the board before the POST cannot confirm that attempt. */
+export function hasNewMatchingNeed(need: NeedDetails, before: DayOfBoard, after: DayOfBoard): boolean {
+  const listed = (board: DayOfBoard) => [...board.inProgress, ...board.upcoming, ...board.earlier].flatMap((group) => group.shifts)
+  const knownIds = new Set(listed(before).map((shift) => shift.id))
+  return listed(after).some((shift) =>
+    !knownIds.has(shift.id) &&
+    shift.roleName === need.roleName &&
+    shift.label === need.label &&
+    shift.date === need.date &&
+    shift.startTime === need.startTime &&
+    shift.endTime === need.endTime &&
+    shift.capacity === need.capacity,
+  )
+}
 
 /**
  * The start offered by the form: `now` rounded down to the previous quarter hour, so the need

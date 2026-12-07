@@ -15,8 +15,8 @@ import { toMin } from "@/lib/gantt-utils"
 import { isValidClock } from "@/lib/shift-time"
 import { normalizeTime } from "@/lib/shifts-admin"
 import { fmtHour } from "@/lib/registrations-list"
-import { defaultNeedWindow, needSendBlockedText, NEED_CAPACITY_DEFAULT } from "@/lib/day-of-need"
-import { shiftName, type DayOfShift } from "@/lib/day-of"
+import { defaultNeedWindow, hasNewMatchingNeed, needSendBlockedText, NEED_CAPACITY_DEFAULT, type NeedDetails } from "@/lib/day-of-need"
+import { shiftName, type DayOfBoard, type DayOfShift } from "@/lib/day-of"
 import { registrationState, type RegistrationWindow } from "@/lib/registration-window"
 import type { OpenShift } from "@/lib/open-shifts"
 import OpenShiftsFinder from "./OpenShiftsFinder"
@@ -59,6 +59,9 @@ type Props = {
   eventOverlapsAllowed?: boolean
   /** The event's existing postes, offered in the field. */
   roles: string[]
+  board: DayOfBoard
+  /** Resolves with a fresh board once the parent applies the read, or undefined if it cannot. */
+  reloadBoard: () => Promise<DayOfBoard | undefined>
   /** A new need on the board: inserted at once, announced, and the visible notice returned. */
   onCreated: (shift: DayOfShift, sectorId: string | null) => string
   /** Says a step in the board's one live region (a second region would compete with it). */
@@ -72,7 +75,9 @@ const fieldClass = "input w-full min-h-11"
 
 const people = (n: number) => `${n} personne${n > 1 ? "s" : ""}`
 
-export default function AddNeedPanel({ eventId, today, timeZone, event, eventOverlapsAllowed = false, roles, onCreated, announce }: Props) {
+type NeedVerification = { need: NeedDetails; previousBoard: DayOfBoard }
+
+export default function AddNeedPanel({ eventId, today, timeZone, event, eventOverlapsAllowed = false, roles, board, reloadBoard, onCreated, announce }: Props) {
   const id = useId()
   const [open, setOpen] = useState(false)
   const [step, setStep] = useState<"need" | "notify">("need")
@@ -83,6 +88,7 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
   const [locationDetails, setLocationDetails] = useState("")
   const [day, setDay] = useState(today)
   const [saving, setSaving] = useState(false)
+  const [verification, setVerification] = useState<NeedVerification | null>(null)
   const [attempted, setAttempted] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [created, setCreated] = useState<CreatedShift | null>(null)
@@ -116,8 +122,11 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
   const invalidFields = Object.values(problems).some(Boolean)
 
   function openForm() {
-    const next = defaultNeedWindow(new Date(), timeZone)
     setOpen(true)
+    announce("Ajouter un besoin. Étape 1 sur 2 : le besoin.")
+    requestAnimationFrame(() => roleRef.current?.focus())
+    if (verification) return
+    const next = defaultNeedWindow(new Date(), timeZone)
     setStep("need")
     setRoleName("")
     setStartTime(next.startTime)
@@ -132,13 +141,11 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
     setContextError(null)
     setSent(null)
     setCreatedNotice("")
-    announce("Ajouter un besoin. Étape 1 sur 2 : le besoin.")
-    requestAnimationFrame(() => roleRef.current?.focus())
   }
 
-  function close() {
+  function close(message = "Ajout d'un besoin fermé.") {
     setOpen(false)
-    announce("Ajout d'un besoin fermé.")
+    announce(message)
     requestAnimationFrame(() => triggerRef.current?.focus())
   }
 
@@ -163,8 +170,36 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
     }
   }
 
+  async function verifyNeed(attempt: NeedVerification) {
+    setSaving(true)
+    setVerification(attempt)
+    setError("Le créneau a peut-être été créé. Vous pourrez réessayer après la vérification du tableau.")
+    try {
+      const freshBoard = await reloadBoard().catch(() => undefined)
+      if (!freshBoard) {
+        setError("Le créneau a peut-être été créé. Le tableau n’a pas pu être vérifié. Vérifiez votre connexion, puis vérifiez le tableau.")
+        return
+      }
+      setVerification(null)
+      if (hasNewMatchingNeed(attempt.need, attempt.previousBoard, freshBoard)) {
+        const message = "Le créneau est affiché sur le tableau."
+        setError(null)
+        setCreatedNotice(message)
+        close(message)
+        return
+      }
+      setError("Aucun nouveau créneau correspondant ne figure sur le tableau. Vous pouvez réessayer.")
+    } finally {
+      setSaving(false)
+    }
+  }
+
   async function createNeed() {
     if (saving) return
+    if (verification) {
+      await verifyNeed(verification)
+      return
+    }
     if (invalidFields) {
       setAttempted(true)
       setError(null)
@@ -178,22 +213,29 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
     }
     setSaving(true)
     setError(null)
+    const need: NeedDetails = {
+      roleName: roleName.trim(),
+      label: roleName.trim(),
+      date: day,
+      startTime,
+      endTime,
+      capacity: Number(capacity),
+    }
     try {
       const res = await fetch("/api/admin/shifts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           eventId,
-          roleName: roleName.trim(),
-          label: roleName.trim(),
-          date: day,
-          startTime,
-          endTime,
-          capacity: Number(capacity),
+          ...need,
           waitlistEnabled: false,
           ...(locationDetails.trim() ? { locationDetails: locationDetails.trim() } : {}),
         }),
-      })
+      }).catch(() => null)
+      if (!res) {
+        await verifyNeed({ need, previousBoard: board })
+        return
+      }
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
         setError(typeof data?.error === "string" ? data.error : "Le créneau n'a pas pu être ajouté.")
@@ -227,8 +269,6 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
       setCreatedNotice(onCreated(dayShift, shift.sectorId))
       requestAnimationFrame(() => stepHeadingRef.current?.focus())
       if (!shift.assignedOnly && registrationState(event, new Date()).open) await loadContext(shift.id)
-    } catch {
-      setError("Le créneau n'a pas pu être ajouté. Vérifiez votre connexion et réessayez : rien n'a été créé.")
     } finally {
       setSaving(false)
     }
@@ -237,6 +277,9 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
   const shiftLine = created
     ? `${shiftName(created)}, de ${fmtHour(created.startTime)} à ${fmtHour(created.endTime)}${toMin(created.endTime) <= toMin(created.startTime) ? " le lendemain" : ""}`
     : ""
+  const submitLabel = verification
+    ? (saving ? "Vérification…" : "Vérifier le tableau")
+    : (saving ? "Ajout…" : "Ajouter le créneau")
 
   return (
     <section aria-labelledby={`${id}-title`} className="bg-white rounded-2xl border border-blue-200 p-4 sm:p-5 space-y-3">
@@ -257,8 +300,7 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
         )}
       </div>
 
-      
-
+      {!open && createdNotice && !created && <p className="text-sm text-gray-800">{createdNotice}</p>}
       {open && step === "need" && (
         <div role="group" aria-labelledby={`${id}-need`} className="space-y-4 border-t border-gray-200 pt-4">
           <h3 id={`${id}-need`} className="text-sm font-semibold text-gray-900">Étape 1 sur 2 : le besoin</h3>
@@ -269,6 +311,7 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
               id={`${id}-role`}
               type="text"
               list={`${id}-roles`}
+              readOnly={!!verification}
               value={roleName}
               onChange={(e) => setRoleName(e.target.value)}
               required
@@ -293,6 +336,7 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
                 inputMode="numeric"
                 placeholder="HH:MM"
                 value={startTime}
+                readOnly={!!verification}
                 onChange={(e) => setStartTime(e.target.value)}
                 onBlur={(e) => setStartTime(normalizeTime(e.target.value))}
                 required
@@ -311,6 +355,7 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
                 inputMode="numeric"
                 placeholder="HH:MM"
                 value={endTime}
+                readOnly={!!verification}
                 onChange={(e) => setEndTime(e.target.value)}
                 onBlur={(e) => setEndTime(normalizeTime(e.target.value))}
                 required
@@ -335,6 +380,7 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
                 min="1"
                 inputMode="numeric"
                 value={capacity}
+                readOnly={!!verification}
                 onChange={(e) => setCapacity(e.target.value)}
                 required
                 aria-invalid={invalid.capacity || undefined}
@@ -349,6 +395,7 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
                 id={`${id}-place`}
                 type="text"
                 value={locationDetails}
+                readOnly={!!verification}
                 onChange={(e) => setLocationDetails(e.target.value)}
                 className={fieldClass}
                 placeholder="ex. Buvette, entrée sud"
@@ -363,9 +410,9 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
               aria-disabled={saving || undefined}
               className={`min-h-11 px-4 rounded-xl bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${saving ? "opacity-50 cursor-not-allowed" : ""}`}
             >
-              {saving ? "Ajout…" : "Ajouter le créneau"}
+              {submitLabel}
             </button>
-            <button type="button" onClick={close} className="min-h-11 px-4 rounded-xl border border-gray-500 bg-white text-sm font-medium text-gray-800 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+            <button type="button" onClick={() => { if (!saving) close() }} aria-disabled={saving || undefined} className="min-h-11 px-4 rounded-xl border border-gray-500 bg-white text-sm font-medium text-gray-800 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 aria-disabled:opacity-50">
               Annuler
             </button>
             <p className="text-sm text-gray-700">Le début est proposé à l&apos;heure actuelle, arrondie au quart d&apos;heure précédent.</p>
@@ -447,7 +494,7 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
           ) : null}
 
           <div className="flex flex-wrap items-center gap-3">
-            <button type="button" onClick={close} className="min-h-11 px-4 rounded-xl border border-gray-500 bg-white text-sm font-medium text-gray-800 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+            <button type="button" onClick={() => close()} className="min-h-11 px-4 rounded-xl border border-gray-500 bg-white text-sm font-medium text-gray-800 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
               Terminer
             </button>
             <p className="text-sm text-gray-700">Le créneau reste sur le tableau, même sans envoi.</p>

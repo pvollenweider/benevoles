@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
 import {
-  defaultNeedWindow, needCreatedAnnouncement, notificationBlockedText,
+  defaultNeedWindow, hasNewMatchingNeed, needCreatedAnnouncement, notificationBlockedText,
 } from "../day-of-need"
 import { addShiftToBoard, type DayOfBoard, type DayOfShift } from "../day-of"
 import {
@@ -99,6 +99,15 @@ describe("the created need on the board (#1304)", () => {
     expect(addShiftToBoard(board(), shift({ id: "tomorrow", date: "2026-07-05" }), now, TZ)).toEqual({ board: board(), phase: null })
     const once = addShiftToBoard(board(), shift({ id: "new" }), now, TZ)
     expect(addShiftToBoard(once.board, shift({ id: "new" }), now, TZ).board).toEqual(once.board)
+  })
+
+  it("recognises a matching shift with a new id, excluding earlier matches and different needs", () => {
+    const need = shift({ id: "existing" })
+    const now = new Date("2026-07-04T12:00:00Z")
+    const before = addShiftToBoard(board(), need, now, TZ).board
+    expect(hasNewMatchingNeed(need, before, before)).toBe(false)
+    expect(hasNewMatchingNeed(need, before, addShiftToBoard(before, { ...need, id: "other", capacity: 3 }, now, TZ).board)).toBe(false)
+    expect(hasNewMatchingNeed(need, before, addShiftToBoard(before, { ...need, id: "new" }, now, TZ).board)).toBe(true)
   })
 
   it("says where the shift is, or which filter hides it", () => {
