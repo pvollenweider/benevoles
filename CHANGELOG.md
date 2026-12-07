@@ -19,6 +19,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 ### Documentation
 
 - **`PRODUCT.md`** : retrait de la section « Register », que l'outil de revue d'interface ne lit plus. <!-- interne -->
+- **`PRODUCT.md` complété** : plateforme, positionnement, contexte d'usage (avant, pendant, jour J, après), preuves citables et à ne jamais fabriquer, principes produit. <!-- interne -->
 
 ### Modifié
 
