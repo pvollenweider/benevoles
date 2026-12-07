@@ -1,0 +1,82 @@
+---
+roles: [admin]
+group: preparer
+order: 47
+summary: Un poste par tâche, en plus des créneaux de présence, pour lire sur le planning qui fait quoi.
+related: [permanences-recurrentes, gerer-les-postes, rapports-badges-et-resume]
+added: 2026-12-07
+legacy: []
+aliases: []
+---
+
+# Présences et tâches : savoir qui fait quoi
+
+Dans certaines équipes, les bénévoles ne s'inscrivent pas à un poste précis : ils disent quand ils viennent, puis se répartissent le travail entre eux. Une permanence au local, un atelier, une équipe de rédaction ou de tri fonctionnent ainsi. Le planning dit alors qui est là, mais pas qui s'occupe de quoi.
+
+Cette page montre comment ajouter cette information sans rien changer à vos créneaux de présence : un poste par tâche, que chacun prend en plus de ses présences.
+
+## Le principe
+
+Dans benevol.app, l'organisation publie ce qu'il y a à faire et le bénévole choisit. Une tâche se décrit donc comme un poste, avec ses places, et non comme une note ajoutée après coup à une inscription.
+
+Vous gardez deux sortes de postes dans le même événement :
+
+- **vos postes de présence**, avec leurs créneaux habituels (« lundi de 9 h à 12 h ») ;
+- **un poste par tâche**, avec un seul créneau par semaine, que les bénévoles prennent en plus.
+
+## Mettre en place
+
+1. Dans les informations de l'événement, cochez **Montrer aux bénévoles qui est inscrit** (voir [Créer un événement](creer-un-evenement.md)).
+2. Créez un poste par tâche, avec le nombre de places voulu : une tâche complète n'accepte plus d'inscription.
+3. Donnez à chaque tâche un créneau par semaine. Un créneau a toujours une date et des heures : un créneau court le lundi, avec un libellé comme « Semaine du 8 décembre », se lit bien. Pour toute une saison, **Répéter chaque semaine** crée ces créneaux d'un coup (voir [Permanences récurrentes](permanences-recurrentes.md)).
+4. Dans **Gérer les postes**, ouvrez « Cumul : non » sur chaque poste de tâche et cochez **Poste cumulable avec un autre créneau** (voir [Gérer les postes](gerer-les-postes.md)). Sans cela, l'inscription est refusée dès qu'une tâche et une présence tombent aux mêmes heures.
+5. Si une tâche renvoie à des documents, mettez leur lien dans les **Infos pratiques pour les bénévoles** du créneau (voir [Configurer les créneaux](configurer-les-creneaux.md)). Les documents restent où ils sont, avec leurs propres droits d'accès.
+
+Pour qu'une même personne ne prenne pas trop de tâches, la **Limite par personne** d'un poste fixe un maximum.
+
+## Ce que voient les bénévoles
+
+Un bénévole prend ses présences et une ou plusieurs tâches dans la même inscription, ou une tâche seule s'il ne vient pas cette semaine-là. Le récapitulatif lui indique les créneaux qui ont lieu en même temps.
+
+Avec **Voir qui est inscrit**, chaque bénévole qui a une place confirmée voit, créneau par créneau, le prénom et l'initiale du nom de ceux qui ont choisi d'afficher leur nom, et le nombre des autres.
+
+Un point à dire à votre équipe : une case cochée sur le formulaire d'inscription ne suffit pas à afficher un nom. Le choix reste « À confirmer » tant que la personne ne l'a pas validé depuis sa page **Mes inscriptions**, dont le lien est dans ses emails. Demandez à vos bénévoles de s'inscrire depuis cette page : leur nom s'affiche alors tout de suite. Sans cela, les autres lisent seulement « 1 autre bénévole ». C'est voulu : personne ne peut faire afficher le nom de quelqu'un d'autre en tapant son adresse (voir [Qui est inscrit](ma-page-personnelle.md#qui-est-inscrit)).
+
+## Ce que vous voyez
+
+Le **Planning de la semaine** affiche une ligne par tâche, avec les prénoms de ceux qui la tiennent et le nombre de places prises, à côté de vos lignes de présence. Il s'imprime, et se télécharge en CSV (voir [Documents à imprimer](rapports-badges-et-resume.md#documents-a-imprimer)).
+
+## Avant de créer vos postes
+
+- **Le nom d'un poste est public.** La page d'inscription s'ouvre à toute personne qui en a le lien, et les noms des postes y sont lisibles. Un nom de tâche ne doit permettre d'identifier ni une personne ni une affaire : un code ou un intitulé général suffit.
+- **Seuls les organisateurs créent les postes.** Un bénévole ne modifie que ses propres inscriptions, ce qui évite les modifications accidentelles. Si plusieurs personnes doivent ajouter des tâches, donnez-leur un accès d'organisateur (voir [L'équipe d'organisation](equipe-d-organisation.md)).
+- **La tâche se lit à la semaine**, pas heure par heure : le planning dit qui tient une tâche cette semaine, et quand chacun est présent.
+
+## Ce que cette organisation ne fait pas
+
+benevol.app sait qui a pris quelle tâche. Il ne suit pas son avancement : ni étapes, ni notes de travail, ni tâche marquée comme terminée. Gardez pour cela l'outil que votre équipe utilise déjà.
+
+## Essayer sans déranger votre équipe
+
+Faites l'essai sur un événement à part, avec un titre qui dit que c'est un essai, trois ou quatre tâches et une semaine de créneaux. Inscrivez-vous avec deux de vos adresses, puis vérifiez :
+
+1. une inscription qui réunit une présence et une tâche aux mêmes heures est acceptée ;
+2. une tâche dont toutes les places sont prises refuse l'inscription suivante ;
+3. le Planning de la semaine affiche une ligne par tâche ;
+4. le nom d'un inscrit apparaît aux autres après une inscription faite depuis **Mes inscriptions**.
+
+Supprimez ensuite l'événement d'essai (voir [Archiver ou supprimer un événement](archiver-ou-supprimer-un-evenement.md)).
+
+## Questions fréquentes
+
+### Faut-il un créneau de tâche pour chaque demi-journée ?
+
+Non. Un créneau par semaine et par tâche suffit, puisque les présences disent déjà quand chacun vient. Reprendre toute la grille horaire pour chaque tâche multiplierait les créneaux sans rien apprendre de plus.
+
+### Peut-on laisser les bénévoles écrire eux-mêmes leur tâche ?
+
+Une [question aux bénévoles](questions-aux-benevoles.md) de type texte ou à choix enregistre une réponse par bénévole pour tout l'événement, lisible par les organisateurs. Elle convient quand chacun garde la même tâche d'un bout à l'autre. Quand les tâches changent d'une semaine à l'autre, un poste par tâche est plus juste.
+
+### Peut-on autoriser tous les chevauchements plutôt que de régler chaque poste ?
+
+Oui. L'option **Créneaux qui se chevauchent** de l'événement les autorise pour tous les postes. Régler le cumul poste par poste garde le refus entre deux présences aux mêmes heures.

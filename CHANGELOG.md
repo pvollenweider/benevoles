@@ -11,6 +11,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ## [Unreleased]
 
+### Ajouté
+
+- **Guide « Présences et tâches : savoir qui fait quoi »** : pour les équipes où les bénévoles choisissent leurs heures de présence puis se répartissent le travail. La page montre comment ajouter un poste par tâche, cumulable avec les présences, pour lire qui fait quoi dans « Voir qui est inscrit » et le Planning de la semaine, ce qu'il faut dire aux bénévoles pour que leur nom s'affiche, et comment faire l'essai sur un événement à part.
+
 ## [2.10.0] — 2026-12-07
 
 ### En bref
