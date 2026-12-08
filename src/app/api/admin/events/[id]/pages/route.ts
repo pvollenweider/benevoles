@@ -55,6 +55,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const existing = await db.eventPage.findMany({ where: { eventId }, select: { slug: true, displayOrder: true } })
   const existingSlugs = new Set(existing.map((p) => p.slug))
   const base = slugify(parsed.data.title) || "page"
+  const RESERVED_EVENT_PAGE_SLUGS = new Set(["success"])
+if (RESERVED_EVENT_PAGE_SLUGS.has(base)) {
+  return NextResponse.json(
+    { error: `L'adresse « /${base} » est réservée pour la page de confirmation d'inscription.` },
+    { status: 400 },
+  )
+}
   let slug = base
   let n = 2
   while (existingSlugs.has(slug)) {

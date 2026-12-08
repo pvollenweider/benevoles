@@ -101,4 +101,11 @@ describe("GET/POST /api/admin/events/[id]/pages", () => {
       expect.objectContaining({ data: expect.objectContaining({ action: "eventpage.created", entityType: "EventPage" }) }),
     )
   })
+  
+  it("POST rejects a title that slugifies to reserved slug success", async () => {
+    const { POST } = await import("@/app/api/admin/events/[id]/pages/route")
+    const res = await POST(post({ title: "SUCCESS", content: "x" }), { params: Promise.resolve({ id: "evt-1" }) })
+    expect(res.status).toBe(400)
+    expect(create).not.toHaveBeenCalled()
+  })
 })
