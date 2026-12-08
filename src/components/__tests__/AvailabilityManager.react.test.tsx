@@ -44,6 +44,26 @@ describe("AvailabilityManager", () => {
     expect(screen.getAllByRole("button", { name: /^Voir et corriger ?les disponibilités d'Emma Johansson$/ })).toHaveLength(2)
   })
 
+  it("does not offer to select displayed members when the search has no results", () => {
+    render(<AvailabilityManager
+      eventId="evt"
+      enabled
+      open
+      deadlineSentence="Réponses jusqu'au 1er juillet."
+      overview={overview([row()])}
+      members={[{ id: "v-l", firstName: "Louise", lastName: "Martin", email: "louise@example.org", tags: [] }]}
+      allTags={[]}
+    />)
+    fireEvent.click(screen.getByRole("button", { name: "Demander leurs disponibilités" }))
+    const dialog = within(screen.getByRole("dialog", { name: "Demander leurs disponibilités" }))
+    expect(dialog.getByRole("button", { name: "Sélectionner le membre affiché" })).toBeInTheDocument()
+
+    fireEvent.change(dialog.getByRole("searchbox", { name: "Rechercher un membre" }), { target: { value: "introuvable" } })
+
+    expect(dialog.getByText("Aucun membre à afficher.")).toBeInTheDocument()
+    expect(dialog.queryByRole("button", { name: /^Sélectionner / })).not.toBeInTheDocument()
+  })
+
   it("keeps the correction dialog open and its focus while a correction is saved", async () => {
     let resolveSave: (v: unknown) => void = () => {}
     fetchMock.mockImplementation(async (_url: string, init?: RequestInit) => {
