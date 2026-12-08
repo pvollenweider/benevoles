@@ -28,6 +28,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 ### Corrigé
 
 - **Jour J, ajouter un besoin** : après une coupure réseau, le message indique que le créneau a peut-être été créé. Le tableau est relu avant de proposer un nouvel essai. Si le tableau ne permet pas de vérifier, le message vous dirige vers « Créneaux » (#1597).
+- **Dépendances** : l'avis élevé GHSA-2756-j7rr-9464 sur `unzipper` (publié le 7 décembre) faisait échouer le contrôle des dépendances de production en CI. La version corrigée casse `exceljs`, et l'application n'atteint pas le code concerné : exception datée jusqu'au 8 janvier 2027. <!-- interne -->
 
 ## [2.10.0] — 2026-12-07
 
