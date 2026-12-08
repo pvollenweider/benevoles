@@ -45,7 +45,9 @@ describe("LeaderPage failures", () => {
     expect(await screen.findByRole("heading", { level: 1, name: heading })).toBeInTheDocument()
     expect(screen.queryByText("Lien introuvable")).not.toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Réessayer" })).toBeInTheDocument()
-    expect(document.title).toContain(heading)
+    // The title is set in an effect after the heading renders, and jsdom keeps the previous case's
+    // title until then: wait for it instead of reading it at once.
+    await waitFor(() => expect(document.title).toContain(heading))
   })
 
   it("shows the roster after a successful retry, with focus on its title", async () => {
