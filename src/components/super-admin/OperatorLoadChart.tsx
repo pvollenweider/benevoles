@@ -682,7 +682,7 @@ function EventDetail({
   canNext: boolean
 }) {
   const event = detail.event
-  const places = `${formatLoadNumber(event.registrations)} inscrits sur ${formatLoadNumber(event.capacity)} places`
+  const places = `${countLabel(event.registrations, "inscrit", "inscrits")} sur ${countLabel(event.capacity, "place", "places")}`
   const fill = detail.fillPercent === null ? "" : ` (${detail.fillPercent} %)`
   return (
     <>
@@ -698,13 +698,13 @@ function EventDetail({
       </DetailHeading>
       <p className="text-sm text-gray-700">
         {event.organizationName} · {eventDatesLabel(event.startDate, event.endDate)}
-        {event.archived && " (archivé)"} · sur tout l&apos;événement : {formatLoadNumber(event.shifts)} créneaux, {places}
+        {event.archived && " (archivé)"} · sur tout l&apos;événement : {countLabel(event.shifts, "créneau", "créneaux")}, {places}
         {fill}
       </p>
       <div role="region" aria-labelledby={titleId} tabIndex={0} className={REGION_CLASS}>
         <table className="w-full text-sm">
           <caption className="px-4 pb-1 pt-3 text-left text-sm text-gray-600">
-            {`Ses jours sur la période affichée (${range.definition.label.toLowerCase()}) : ${formatLoadNumber(detail.shifts)} créneaux, ${formatLoadNumber(detail.registrations)} inscrits`}
+            {`Ses jours sur la période affichée (${range.definition.label.toLowerCase()}) : ${countLabel(detail.shifts, "créneau", "créneaux")}, ${countLabel(detail.registrations, "inscrit", "inscrits")}`}
           </caption>
           <thead className="bg-gray-50 text-left text-gray-700">
             <tr>
