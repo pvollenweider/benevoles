@@ -78,8 +78,8 @@ export default async function DashboardPage() {
 
       {/* Stat cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <BigStatCard label="Événements" value={totalEvents} sub={`${publishedEvents} publié${publishedEvents !== 1 ? "s" : ""} · ${upcomingEvents} à venir`} />
-        <BigStatCard label="Bénévoles inscrits" value={totalRegistered} sub={`${totalVolunteers} bénévole${totalVolunteers !== 1 ? "s" : ""} unique${totalVolunteers !== 1 ? "s" : ""}`} />
+        <BigStatCard label="Événements" value={totalEvents} sub={`${publishedEvents} publié${publishedEvents > 1 ? "s" : ""} · ${upcomingEvents} à venir`} />
+        <BigStatCard label="Bénévoles inscrits" value={totalRegistered} sub={`${totalVolunteers} bénévole${totalVolunteers > 1 ? "s" : ""} unique${totalVolunteers > 1 ? "s" : ""}`} />
         <BigStatCard label="Taux de remplissage" value={`${fillRate} %`} sub={`${totalRegistered}/${totalCapacity} places`} />
         <BigStatCard label="Membres" value={totalMembers} sub={`${membersWithEmail} avec email`} />
       </div>
