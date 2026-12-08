@@ -303,7 +303,7 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
     return text !== null
   }
 
-  async function sync(kind: SyncKind) {
+  async function sync(kind: SyncKind): Promise<Board | undefined> {
     const sentAt = ++tick.current
     lastAttemptAt.current = nowMs()
     if (kind === "poll") pollInFlight.current = true
@@ -385,14 +385,14 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
 
     const reconnected = setFreshness("ok", 0, next.refreshedAt, kind === "after_action")
     const leftText = focusAfterSync.current?.leftText ?? null
-    if (kind === "after_action") return
+    if (kind === "after_action") return next.board
     if (kind === "manual") {
       const said = changesAnnouncement(addChanges(unsaid.current, changes))
       unsaid.current = NO_CHANGES
       if (!reconnected && !leftText) say(said ? said.replace(/^Liste mise à jour/, `Liste mise à jour à ${next.refreshedAt}`) : `Liste mise à jour à ${next.refreshedAt}.`)
-      return
+      return next.board
     }
-    if (reconnected || leftText) { unsaid.current = NO_CHANGES; return }
+    if (reconnected || leftText) { unsaid.current = NO_CHANGES; return next.board }
     unsaid.current = addChanges(unsaid.current, changes)
     const now = nowMs()
     const busy = actionsInFlight.current > 0 || now < typingUntil.current
@@ -402,6 +402,7 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
       lastChangesAt.current = now
       say(text)
     }
+    return next.board
   }
 
   // After a read changed the board: if the focused row's button went (its card moved to another
@@ -752,6 +753,9 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
           event={registrationWindow}
           eventOverlapsAllowed={overlapsAllowed}
           roles={roles}
+          board={board}
+          sectorFiltered={sector !== ""}
+          reloadBoard={() => sync("after_action")}
           onCreated={onNeedCreated}
           announce={say}
         />
