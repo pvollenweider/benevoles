@@ -256,4 +256,25 @@ describe("operator load chart", () => {
     expect(screen.getByText("Aucun créneau sur cette période.")).toBeInTheDocument()
     expect(screen.getByText("Autres créneaux")).toBeInTheDocument()
   })
+  
+  it("uses the singular for one shift, one registration and one place (#1547)", () => {
+    const single: OperatorLoadData = {
+      today: TODAY,
+      events: [event({ shifts: 1, capacity: 1, registrations: 1 })],
+      days: [day({ shifts: 1, capacity: 1, registrations: 1 })],
+    };
+    render(<OperatorLoadChart data={single} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Fête du village" }));
+    expect(
+      screen.getByText(
+        /sur tout l'événement : 1 créneau, 1 inscrit sur 1 place \(100 %\)/,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("table", {
+        name: /\(un mois de part et d'autre\) : 1 créneau, 1 inscrit$/,
+      }),
+    ).toBeInTheDocument();
+  })
 })
