@@ -28,6 +28,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 ### Corrigé
 
 - **Jour J, ajouter un besoin** : après une coupure réseau, le message indique que le créneau a peut-être été créé. Le tableau est relu avant de proposer un nouvel essai. Si le tableau ne permet pas de vérifier, le message vous dirige vers « Créneaux » (#1597).
+- **Jour J, ajouter un besoin** : quand le message dirige vers « Créneaux », le focus passe sur ce lien aussi sur un appareil lent, où il retombait parfois en haut de la page.
 
 ## [2.10.0] — 2026-12-07
 

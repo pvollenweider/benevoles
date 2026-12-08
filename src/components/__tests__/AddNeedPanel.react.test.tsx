@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, cleanup } from "@testing-library/react"
+import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react"
 
 import AddNeedPanel from "../admin/AddNeedPanel"
 import DayOfBoard from "../admin/DayOfBoard"
@@ -73,7 +73,10 @@ function submitOnBoard({ sector, startTime, endTime }: { sector?: string; startT
   fireEvent.change(screen.getByLabelText(/^Poste/), { target: { value: "Buvette" } })
   if (startTime) fireEvent.change(screen.getByLabelText(/^Début/), { target: { value: startTime } })
   if (endTime) fireEvent.change(screen.getByLabelText(/^Fin/), { target: { value: endTime } })
-  fireEvent.click(screen.getByRole("button", { name: "Ajouter le créneau" }))
+  // Focused like a real click or Enter, so that removing the button drops the focus.
+  const submit = screen.getByRole("button", { name: "Ajouter le créneau" })
+  submit.focus()
+  fireEvent.click(submit)
 }
 
 describe("AddNeedPanel", () => {
@@ -243,6 +246,36 @@ describe("AddNeedPanel", () => {
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
       "/api/admin/shifts", `/api/admin/events/evt-1/day-of${query}`,
     ])
+  })
+
+  it("moves the focus to the « Créneaux » link even when a frame runs before React commits", async () => {
+    // A slow device: a frame callback runs at once, while the focused submit button is still there.
+    // The fix no longer relies on a frame; this guards against moving the focus in one again.
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => { cb(0); return 0 })
+    vi.useFakeTimers({ toFake: ["Date"] })
+    vi.setSystemTime(new Date("2026-07-04T07:00:00Z")) // 09:00 in Zurich
+    fetchMock
+      .mockRejectedValueOnce(new TypeError("Network connection lost"))
+      .mockResolvedValueOnce(json({ board: { ...emptyBoard, laterCount: 1 }, today: shift.date, refreshedAt: "9h00" }))
+    submitOnBoard({ startTime: "15:00", endTime: "17:00" })
+
+    const link = await screen.findByRole("link", { name: "Créneaux" })
+    await waitFor(() => expect(link).toHaveFocus())
+  })
+
+  it("leaves the focus where the person moved it while the board was read", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] })
+    vi.setSystemTime(new Date("2026-07-04T07:00:00Z"))
+    const read = Promise.withResolvers<ReturnType<typeof json>>()
+    fetchMock.mockRejectedValueOnce(new TypeError("Network connection lost")).mockReturnValueOnce(read.promise)
+    submitOnBoard({ startTime: "15:00", endTime: "17:00" })
+
+    const cancel = await screen.findByRole("button", { name: "Annuler" })
+    cancel.focus()
+    read.resolve(json({ board: { ...emptyBoard, laterCount: 1 }, today: shift.date, refreshedAt: "9h00" }))
+    const link = await screen.findByRole("link", { name: "Créneaux" })
+    expect(cancel).toHaveFocus()
+    expect(link).not.toHaveFocus()
   })
 
   it("keeps the message of an HTTP refusal", async () => {

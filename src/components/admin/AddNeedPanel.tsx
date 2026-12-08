@@ -9,7 +9,7 @@
  * the shift exists before anything is sent, so a failed or retried send never creates another one.
  */
 
-import { useId, useRef, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import Link from "next/link"
 import { toMin } from "@/lib/gantt-utils"
 import { isValidClock } from "@/lib/shift-time"
@@ -124,6 +124,13 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
   }
   const invalidFields = Object.values(problems).some(Boolean)
 
+  // The « Créneaux » link replaces the submit button, which had focus. Moved after the commit that
+  // removes the button: a frame callback can run before React commits on a slow device, while the
+  // button is still focused, and the focus would then fall to the page.
+  useEffect(() => {
+    if (verification === "shifts" && isFocusDropped(document.activeElement)) shiftsLinkRef.current?.focus()
+  }, [verification])
+
   function openForm() {
     setOpen(true)
     announce("Ajouter un besoin. Étape 1 sur 2 : le besoin.")
@@ -195,9 +202,6 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
       if (!canCheckMissingNeed(attempt.need, { board: freshBoard, sectorFiltered, checkedAt, timeZone })) {
         setVerification("shifts")
         setError(null)
-        requestAnimationFrame(() => {
-          if (isFocusDropped(document.activeElement)) shiftsLinkRef.current?.focus()
-        })
         return
       }
       setVerification(null)
