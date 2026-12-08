@@ -28,7 +28,16 @@ export type AuditException = {
 /** An exception lasts a month at most; it can be renewed by a new decision, with a new date. */
 export const MAX_EXCEPTION_DAYS = 31
 
-export const AUDIT_EXCEPTIONS: readonly AuditException[] = []
+export const AUDIT_EXCEPTIONS: readonly AuditException[] = [
+  {
+    id: "GHSA-2756-j7rr-9464",
+    package: "unzipper",
+    reason:
+      "The fix (0.12.4) cannot be installed: exceljs 4.4.0, its latest release, requires unzipper ^0.10.11, and forcing 0.12.5 breaks exceljs's streaming workbook reader (\"Cannot read properties of undefined (reading 'sheets')\", checked on 2026-12-08). The flaw is a Zip Slip in unzipper's extraction to disk; exceljs only uses unzipper to parse a stream in that streaming reader, never to extract, and the application reads uploaded workbooks with wb.xlsx.load (src/lib/csv-import.ts), which goes through JSZip. At the end date, check for an exceljs release that accepts unzipper 0.12.4 or later.",
+    added: "2026-12-08",
+    until: "2027-01-08",
+  },
+]
 
 const BLOCKING_SEVERITIES = new Set(["high", "critical"])
 

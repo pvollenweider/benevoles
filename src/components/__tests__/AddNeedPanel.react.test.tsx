@@ -3,9 +3,11 @@
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, cleanup } from "@testing-library/react"
+import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react"
 
 import AddNeedPanel from "../admin/AddNeedPanel"
+import DayOfBoard from "../admin/DayOfBoard"
+import type { DayOfBoard as Board } from "@/lib/day-of"
 
 // « Ajouter un besoin » on Jour J (#1304): creation and notification are two separate actions.
 
@@ -33,6 +35,7 @@ const shift = {
 }
 
 const json = (body: unknown, status = 200) => ({ ok: status < 400, status, json: async () => body })
+const emptyBoard: Board = { inProgress: [], upcoming: [], earlier: [], laterCount: 0 }
 
 const renderPanel = (over: { registrationsOpen?: boolean; assignedOnly?: boolean } = {}) => {
   const onCreated = vi.fn(() => "Nouveau créneau : Buvette, de 14h à 16h. Il manque 2 personnes. Il est affiché sur le tableau.")
@@ -44,11 +47,36 @@ const renderPanel = (over: { registrationsOpen?: boolean; assignedOnly?: boolean
       timeZone="Europe/Zurich"
       event={{ publicStatus: "published", registrationsOpen: over.registrationsOpen ?? true }}
       roles={["Buvette"]}
+      board={emptyBoard}
+      reloadBoard={vi.fn()}
       onCreated={onCreated}
       announce={announce}
     />,
   )
   return { ...utils, onCreated, announce }
+}
+
+function submitOnBoard({ sector, startTime, endTime }: { sector?: string; startTime?: string; endTime?: string } = {}) {
+  render(
+    <DayOfBoard
+      eventId="evt-1"
+      board={emptyBoard}
+      today={shift.date}
+      refreshedAt="14h00"
+      timeZone="Europe/Zurich"
+      sector={sector}
+      registrationWindow={{ publicStatus: "published", registrationsOpen: true }}
+      roles={["Buvette"]}
+    />,
+  )
+  fireEvent.click(screen.getByRole("button", { name: "Ajouter un besoin" }))
+  fireEvent.change(screen.getByLabelText(/^Poste/), { target: { value: "Buvette" } })
+  if (startTime) fireEvent.change(screen.getByLabelText(/^Début/), { target: { value: startTime } })
+  if (endTime) fireEvent.change(screen.getByLabelText(/^Fin/), { target: { value: endTime } })
+  // Focused like a real click or Enter, so that removing the button drops the focus.
+  const submit = screen.getByRole("button", { name: "Ajouter le créneau" })
+  submit.focus()
+  fireEvent.click(submit)
 }
 
 describe("AddNeedPanel", () => {
@@ -60,6 +88,7 @@ describe("AddNeedPanel", () => {
   afterEach(() => {
     cleanup()
     vi.unstubAllGlobals()
+    vi.useRealTimers()
   })
 
   it("creates the shift, then loads the existing list: one creation, a visible notice, and no second shift on a retried load", async () => {
@@ -146,5 +175,119 @@ describe("AddNeedPanel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Ajouter le créneau" }))
     expect(await screen.findByText("Indiquez le poste du besoin.")).toBeInTheDocument()
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it("waits for a fresh board before offering another creation after a network failure", async () => {
+    const read = Promise.withResolvers<ReturnType<typeof json>>()
+    fetchMock.mockRejectedValueOnce(new TypeError("Network connection lost")).mockReturnValueOnce(read.promise)
+    submitOnBoard()
+
+    const alert = await screen.findByRole("alert")
+    expect(alert).toHaveTextContent("Le créneau a peut-être été créé. Nous vérifions le tableau.")
+    expect(alert).not.toHaveTextContent("rien n'a été créé")
+    expect(fetchMock).toHaveBeenNthCalledWith(2, "/api/admin/events/evt-1/day-of", expect.anything())
+    expect(screen.queryByRole("button", { name: /Ajouter le créneau|Réessayer/ })).not.toBeInTheDocument()
+    const verifying = screen.getByRole("button", { name: "Vérification…" })
+    expect(verifying).toHaveAttribute("aria-disabled", "true")
+    fireEvent.click(verifying)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+
+    read.resolve(json({ board: emptyBoard, today: shift.date, refreshedAt: "14h01" }))
+    expect(await screen.findByText("Aucun nouveau créneau correspondant ne figure sur le tableau. Vous pouvez réessayer.")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Ajouter le créneau" })).not.toHaveAttribute("aria-disabled")
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it("confirms a matching new shift after a failed read is retried without another POST", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] })
+    vi.setSystemTime(new Date("2026-07-04T12:00:00Z"))
+    const freshBoard: Board = {
+      ...emptyBoard,
+      inProgress: [{
+        key: "2026-07-04T14:00",
+        date: shift.date,
+        startTime: shift.startTime,
+        shifts: [{ ...shift, people: [], contactName: null, contactPhone: null }],
+      }],
+    }
+    fetchMock
+      .mockRejectedValueOnce(new TypeError("Network connection lost"))
+      .mockResolvedValueOnce(json({}, 503))
+      .mockResolvedValueOnce(json({ board: freshBoard, today: shift.date, refreshedAt: "14h01" }))
+    submitOnBoard()
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Le créneau a peut-être été créé. Le tableau n’a pas pu être vérifié.")
+    expect(screen.queryByRole("button", { name: "Ajouter le créneau" })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "Vérifier le tableau" }))
+
+    expect(await screen.findByText("Le créneau est affiché sur le tableau.")).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Buvette", level: 4 })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Ajouter le créneau" })).not.toBeInTheDocument()
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      "/api/admin/shifts", "/api/admin/events/evt-1/day-of", "/api/admin/events/evt-1/day-of",
+    ])
+  })
+
+  it.each([
+    { reason: "outside the three-hour window", startTime: "15:00", endTime: "17:00", sector: "", laterCount: 1, query: "" },
+    { reason: "hidden by the sector filter", startTime: "10:00", endTime: "12:00", sector: "sec-park", laterCount: 0, query: "?secteur=sec-park" },
+  ])("links to the shifts page instead of offering another POST when the need is $reason", async ({ startTime, endTime, sector, laterCount, query }) => {
+    vi.useFakeTimers({ toFake: ["Date"] })
+    vi.setSystemTime(new Date("2026-07-04T07:00:00Z")) // 09:00 in Zurich
+    fetchMock
+      .mockRejectedValueOnce(new TypeError("Network connection lost"))
+      .mockResolvedValueOnce(json({ board: { ...emptyBoard, laterCount }, today: shift.date, refreshedAt: "9h00" }))
+    submitOnBoard({ sector, startTime, endTime })
+
+    const link = await screen.findByRole("link", { name: "Créneaux" })
+    expect(link).toHaveAttribute("href", "/admin/events/evt-1/shifts")
+    expect(screen.getByRole("alert")).toHaveTextContent("Le créneau a peut-être été créé.")
+    expect(screen.queryByRole("button", { name: /Ajouter le créneau|Réessayer/ })).not.toBeInTheDocument()
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      "/api/admin/shifts", `/api/admin/events/evt-1/day-of${query}`,
+    ])
+  })
+
+  it("moves the focus to the « Créneaux » link even when a frame runs before React commits", async () => {
+    // A slow device: a frame callback runs at once, while the focused submit button is still there.
+    // The fix no longer relies on a frame; this guards against moving the focus in one again.
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => { cb(0); return 0 })
+    vi.useFakeTimers({ toFake: ["Date"] })
+    vi.setSystemTime(new Date("2026-07-04T07:00:00Z")) // 09:00 in Zurich
+    fetchMock
+      .mockRejectedValueOnce(new TypeError("Network connection lost"))
+      .mockResolvedValueOnce(json({ board: { ...emptyBoard, laterCount: 1 }, today: shift.date, refreshedAt: "9h00" }))
+    submitOnBoard({ startTime: "15:00", endTime: "17:00" })
+
+    const link = await screen.findByRole("link", { name: "Créneaux" })
+    await waitFor(() => expect(link).toHaveFocus())
+  })
+
+  it("leaves the focus where the person moved it while the board was read", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] })
+    vi.setSystemTime(new Date("2026-07-04T07:00:00Z"))
+    const read = Promise.withResolvers<ReturnType<typeof json>>()
+    fetchMock.mockRejectedValueOnce(new TypeError("Network connection lost")).mockReturnValueOnce(read.promise)
+    submitOnBoard({ startTime: "15:00", endTime: "17:00" })
+
+    const cancel = await screen.findByRole("button", { name: "Annuler" })
+    cancel.focus()
+    read.resolve(json({ board: { ...emptyBoard, laterCount: 1 }, today: shift.date, refreshedAt: "9h00" }))
+    const link = await screen.findByRole("link", { name: "Créneaux" })
+    expect(cancel).toHaveFocus()
+    expect(link).not.toHaveFocus()
+  })
+
+  it("keeps the message of an HTTP refusal", async () => {
+    fetchMock.mockResolvedValueOnce(json({ error: "Vérifiez les horaires du créneau." }, 422))
+    renderPanel()
+
+    fireEvent.click(screen.getByRole("button", { name: "Ajouter un besoin" }))
+    fireEvent.change(screen.getByLabelText(/^Poste/), { target: { value: "Buvette" } })
+    fireEvent.click(screen.getByRole("button", { name: "Ajouter le créneau" }))
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Vérifiez les horaires du créneau.")
+    expect(screen.getByRole("button", { name: "Ajouter le créneau" })).not.toHaveAttribute("aria-disabled")
+    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 })

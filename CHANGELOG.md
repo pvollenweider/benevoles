@@ -16,9 +16,20 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Guide « Présences et tâches : savoir qui fait quoi »** : pour les équipes où les bénévoles choisissent leurs heures de présence puis se répartissent le travail. La page montre comment ajouter un poste par tâche, cumulable avec les présences, pour lire qui fait quoi dans « Voir qui est inscrit » et le Planning de la semaine, ce qu'il faut dire aux bénévoles pour que leur nom s'affiche, et comment faire l'essai sur un événement à part.
 - **Guide « Présences et tâches » illustré** : la page suit l'exemple d'une épicerie tenue par ses membres (caisse et accueil, plus trois tâches de la semaine), avec deux nouvelles captures, « Gérer les postes » avec les tâches cumulables et le Planning de la semaine avec une ligne par tâche.
 
+### Documentation
+
+- **`PRODUCT.md`** : retrait de la section « Register », que l'outil de revue d'interface ne lit plus. <!-- interne -->
+- **`PRODUCT.md` complété** : plateforme, positionnement, contexte d'usage (avant, pendant, jour J, après), preuves citables et à ne jamais fabriquer, principes produit. <!-- interne -->
+
 ### Modifié
 
 - **Choix du mois sur téléphone** : sur une saison de permanences, la page d'inscription montrait sur un téléphone un bouton par mois ; une saison d'un an en alignait treize, qui occupaient tout le premier écran et cachaient les dates. Sur un téléphone, le mois se choisit maintenant dans une liste, entre deux flèches mois précédent et mois suivant, et les dates du mois en cours s'affichent dès le premier écran. Sur un écran plus large, les boutons restent.
+
+### Corrigé
+
+- **Jour J, ajouter un besoin** : après une coupure réseau, le message indique que le créneau a peut-être été créé. Le tableau est relu avant de proposer un nouvel essai. Si le tableau ne permet pas de vérifier, le message vous dirige vers « Créneaux » (#1597).
+- **Jour J, ajouter un besoin** : quand le message dirige vers « Créneaux », le focus passe sur ce lien aussi sur un appareil lent, où il retombait parfois en haut de la page.
+- **Dépendances** : l'avis élevé GHSA-2756-j7rr-9464 sur `unzipper` (publié le 7 décembre) faisait échouer le contrôle des dépendances de production en CI. La version corrigée casse `exceljs`, et l'application n'atteint pas le code concerné : exception datée jusqu'au 8 janvier 2027. <!-- interne -->
 
 ## [2.10.0] — 2026-12-07
 
