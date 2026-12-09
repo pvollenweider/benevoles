@@ -360,7 +360,9 @@ function AskModal({ eventId, members, allTags, askedIds, onClose, onDone }: { ev
         <p aria-hidden="true">{countText}</p>
         <p role="status" className="sr-only">{spokenCount}</p>
         <div className="flex gap-3">
-          <button type="button" onClick={() => setSelected((s) => new Set([...s, ...visible.map((m) => m.id)]))} className={`min-h-11 text-blue-700 underline underline-offset-2 rounded ${focusRing}`}>{visible.length === 1 ? "Sélectionner le membre affiché" : `Sélectionner les ${visible.length} membres affichés`}</button>
+          {visible.length > 0 && (
+            <button type="button" onClick={() => setSelected((s) => new Set([...s, ...visible.map((m) => m.id)]))} className={`min-h-11 text-blue-700 underline underline-offset-2 rounded ${focusRing}`}>{visible.length === 1 ? "Sélectionner le membre affiché" : `Sélectionner les ${visible.length} membres affichés`}</button>
+          )}
           <button type="button" onClick={() => setSelected(new Set())} className={`min-h-11 text-gray-700 underline underline-offset-2 rounded ${focusRing}`}>Effacer la sélection</button>
         </div>
       </div>
