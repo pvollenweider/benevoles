@@ -32,6 +32,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Dépendances** : l'avis élevé GHSA-2756-j7rr-9464 sur `unzipper` (publié le 7 décembre) faisait échouer le contrôle des dépendances de production en CI. La version corrigée casse `exceljs`, et l'application n'atteint pas le code concerné : exception datée jusqu'au 8 janvier 2027. <!-- interne -->
 - **Graphique de charge, détail d'un événement** : un événement avec un seul créneau, un seul inscrit ou une seule place affichait « 1 créneaux », « 1 inscrits » ou « 1 places ». Ces libellés s'accordent maintenant au singulier (#1547). <!-- interne -->
 - Dans **« Demander leurs disponibilités »**, le bouton de sélection des membres affichés est masqué quand la liste est vide (#1548).
+- **Tests** : le test de la page des responsables de poste lisait le titre de l'onglet avant sa mise à jour et échouait parfois sur une machine lente, ce qui a bloqué un déploiement. Il attend maintenant ce titre. <!-- interne -->
 
 ## [2.10.0] — 2026-12-07
 
