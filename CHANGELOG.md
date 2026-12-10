@@ -34,6 +34,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Graphique de charge, détail d'un événement** : un événement avec un seul créneau, un seul inscrit ou une seule place affichait « 1 créneaux », « 1 inscrits » ou « 1 places ». Ces libellés s'accordent maintenant au singulier (#1547). <!-- interne -->
 - Dans **« Demander leurs disponibilités »**, le bouton de sélection des membres affichés est masqué quand la liste est vide (#1548).
 - **Tests** : le test de la page des responsables de poste lisait le titre de l'onglet avant sa mise à jour et échouait parfois sur une machine lente, ce qui a bloqué un déploiement. Il attend maintenant ce titre. <!-- interne -->
+- **Pages d'événement** : un titre « Success » ne masque plus la page de confirmation d'inscription ; ce titre est refusé (#1582).
 
 ## [2.10.0] — 2026-12-07
 
