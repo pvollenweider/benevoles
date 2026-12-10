@@ -9,7 +9,7 @@ import { dayAxis, dayBands, shouldSplitDay, type DayBand } from "./day-sheet-ban
 import { conditionLine, scopeLine, confirmedLine, MULTIPLE_NOTE, numberNote, rowLabel, waitingLine, type AnswerSummary } from "./question-answer-summary"
 import { effectiveMinimum, placesInWords, shiftStaffingState, staffingStateText } from "./staffing"
 import { PRINT_BUTTON_SCRIPT_TAG } from "./inline-scripts"
-import { buildWeeks, rowTimeShown, type WeekCell } from "./weekly-grid"
+import { buildSingleGrid, buildWeeks, rowTimeShown, weekStartOf, type WeekCell } from "./weekly-grid"
 
 /**
  * Printable sheets (#400): paper still matters on site. Seven views of one event, each a plain
@@ -24,7 +24,7 @@ import { buildWeeks, rowTimeShown, type WeekCell } from "./weekly-grid"
 export const SHEET_VIEWS = [
   { id: "day", name: "Planning par jour", description: "Pour chaque jour, la frise des postes avec les prénoms dans les créneaux, puis le détail avec les places libres.", audience: "volunteers" },
   { id: "role", name: "Planning par poste", description: "Une page par poste : ses créneaux, ses bénévoles, son responsable. À donner à chaque responsable.", audience: "volunteers" },
-  { id: "week", name: "Planning de la semaine", description: "Une page par semaine : les jours en colonnes, les horaires en lignes, les prénoms et le nombre d'inscrits dans chaque case. À afficher pour des permanences.", audience: "volunteers" },
+  { id: "week", name: "Planning de la semaine", description: "Une page par semaine, ou tous les jours sur une page : les jours en colonnes, les horaires en lignes, les prénoms et le nombre d'inscrits dans chaque case. À afficher pour des permanences.", audience: "volunteers" },
   { id: "individual", name: "Planning individuel", description: "Une page par bénévole : ses contacts, puis ses créneaux de chaque jour avec ses coéquipiers. À remettre à l'arrivée.", audience: "volunteers" },
   { id: "attendance", name: "Feuille de présence", description: "Par créneau, une case à cocher par bénévole et des lignes vides pour les arrivées imprévues.", audience: "organizers" },
   { id: "phones", name: "Liste avec téléphones", description: "Tous les bénévoles par ordre alphabétique, une colonne par jour, avec téléphone, email et créneaux.", audience: "organizers" },
@@ -73,6 +73,14 @@ export type SheetData = {
   hideCounts?: boolean
   /** The week sheet's link that shows or hides the counts, keeping the other query parameters. */
   countsToggleHref?: string | null
+  /** The week sheet with every day in one table, without a page break between weeks. */
+  daysTogether?: boolean
+  /** The week sheet's link that joins or splits the weeks, keeping the other query parameters. */
+  daysToggleHref?: string | null
+  /** The week sheet printed on A3 landscape instead of A4: a table of many rows fits one page. */
+  paperA3?: boolean
+  /** The week sheet's link that switches between A4 and A3, keeping the other query parameters. */
+  paperToggleHref?: string | null
 }
 
 /** `?inscrits=masquer` on the week sheet (#1507): a link, so what is printed is what the page shows. */
@@ -88,6 +96,40 @@ export function weekCountsToggleHref(url: string): string {
   const u = new URL(url)
   if (u.searchParams.get(WEEK_COUNTS_PARAM) === WEEK_COUNTS_HIDDEN) u.searchParams.delete(WEEK_COUNTS_PARAM)
   else u.searchParams.set(WEEK_COUNTS_PARAM, WEEK_COUNTS_HIDDEN)
+  const query = u.searchParams.toString()
+  return `${u.pathname}${query ? `?${query}` : ""}`
+}
+
+/** `?jours=ensemble` on the week sheet: one table for every day of the event, not one page per week. */
+export const WEEK_DAYS_PARAM = "jours"
+export const WEEK_DAYS_TOGETHER = "ensemble"
+
+export function weekDaysTogether(url: string): boolean {
+  return new URL(url).searchParams.get(WEEK_DAYS_PARAM) === WEEK_DAYS_TOGETHER
+}
+
+/** The same sheet with the weeks joined or split, as a relative link: path and other parameters kept. */
+export function weekDaysToggleHref(url: string): string {
+  const u = new URL(url)
+  if (u.searchParams.get(WEEK_DAYS_PARAM) === WEEK_DAYS_TOGETHER) u.searchParams.delete(WEEK_DAYS_PARAM)
+  else u.searchParams.set(WEEK_DAYS_PARAM, WEEK_DAYS_TOGETHER)
+  const query = u.searchParams.toString()
+  return `${u.pathname}${query ? `?${query}` : ""}`
+}
+
+/** `?papier=a3` on the week sheet: the page size of the print, A4 unless asked. */
+export const WEEK_PAPER_PARAM = "papier"
+export const WEEK_PAPER_A3 = "a3"
+
+export function weekPaperA3(url: string): boolean {
+  return new URL(url).searchParams.get(WEEK_PAPER_PARAM) === WEEK_PAPER_A3
+}
+
+/** The same sheet on the other paper size, as a relative link: path and other parameters kept. */
+export function weekPaperToggleHref(url: string): string {
+  const u = new URL(url)
+  if (u.searchParams.get(WEEK_PAPER_PARAM) === WEEK_PAPER_A3) u.searchParams.delete(WEEK_PAPER_PARAM)
+  else u.searchParams.set(WEEK_PAPER_PARAM, WEEK_PAPER_A3)
   const query = u.searchParams.toString()
   return `${u.pathname}${query ? `?${query}` : ""}`
 }
@@ -743,21 +785,26 @@ function weekRowHeader(role: string, label: string, startTime: string, endTime: 
   return `<th scope="row">${roleName}${label ? `<span class="week-label">${esc(label)}</span>` : ""}${showRange ? range : ""}</th>`
 }
 
+/** Marks a cell (or header) as the first column of a calendar week, for the thick border of the joined table. */
+const markWeekStart = (cell: string, on: boolean) => (on ? cell.replace(/^<(td|th)/, "<$1 data-week-start") : cell)
+
 function weekView(d: SheetData): string {
   const hide = !!d.hideCounts
-  return buildWeeks(d.shifts).map((w, i) => {
+  return (d.daysTogether ? buildSingleGrid(d.shifts) : buildWeeks(d.shifts)).map((w, i) => {
     const roleCount = w.groups.length
-    const title = `Semaine du ${fmtDayLong(w.start)} au ${fmtDay(w.end)}`
+    // In the joined table, the first column of each calendar week after the first gets a thick left border.
+    const weekStarts = new Set(d.daysTogether ? w.days.flatMap((day, di) => (di > 0 && weekStartOf(day) !== weekStartOf(w.days[di - 1]) ? [di] : [])) : [])
+    const title = `${d.daysTogether ? "Du" : "Semaine du"} ${fmtDayLong(w.start)} au ${fmtDay(w.end)}`
     return `
     <section class="block${i > 0 ? " page-before" : ""}">
       ${sectionHead(esc(title), hide ? plural(w.shifts.length, "créneau") : staffingLine(w.shifts))}
       ${hide ? "" : bandLegend("pas cet horaire ce jour-là")}
-      <table class="week-table">
+      <table class="week-table${d.daysTogether ? " together" : ""}">
         <caption class="sr-only">${esc(title)} : bénévoles et places par horaire et par jour</caption>
         <colgroup><col class="w-row">${w.days.map(() => `<col>`).join("")}</colgroup>
-        <thead><tr><th scope="col">${roleCount > 1 ? "Poste et horaire" : "Horaire"}</th>${w.days.map((day) => `<th scope="col"><span aria-hidden="true">${esc(fmtDayShort(day))}</span><span class="sr-only">${esc(fmtDayLong(day))}</span></th>`).join("")}</tr></thead>
+        <thead><tr><th scope="col">${roleCount > 1 ? "Poste et horaire" : "Horaire"}</th>${w.days.map((day, di) => `<th scope="col"${weekStarts.has(di) ? " data-week-start" : ""}><span aria-hidden="true">${esc(fmtDayShort(day))}</span><span class="sr-only">${esc(fmtDayLong(day))}</span></th>`).join("")}</tr></thead>
         ${w.groups.map((g) => `<tbody>
-          ${g.rows.map((r) => `<tr>${weekRowHeader(g.roleName, r.label, r.startTime, r.endTime, roleCount)}${r.cells.map((c) => weekCellHtml(c, hide)).join("")}</tr>`).join("")}
+          ${g.rows.map((r) => `<tr>${weekRowHeader(g.roleName, r.label, r.startTime, r.endTime, roleCount)}${r.cells.map((c, ci) => markWeekStart(weekCellHtml(c, hide), weekStarts.has(ci))).join("")}</tr>`).join("")}
         </tbody>`).join("")}
       </table>
     </section>`
@@ -977,6 +1024,9 @@ export function renderSheet(view: SheetView, d: SheetData): string {
     .week-table thead th { font-size: 11px; font-weight: 700; white-space: nowrap; border-bottom: 2px solid var(--ink); background: #fff; }
     .week-table tbody th { font-weight: 700; font-size: 11px; background: #fff; border-right: 2px solid var(--ink); }
     .week-table .week-label { display: block; }
+.week-table.together thead th { white-space: normal; }
+.week-table [data-week-start] { border-left: 3px solid var(--ink); }
+.week-table .week-names li { overflow-wrap: anywhere; }
     .week-table .week-role-name { display: block; }
     .week-table .week-role-name ~ * { font-weight: 400; }
     /* Postes follow one another without a group row: a heavier rule marks where the next one starts. */
@@ -1047,7 +1097,7 @@ export function renderSheet(view: SheetView, d: SheetData): string {
 
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); border: 0; white-space: nowrap; }
 
-    @page { size: A4 ${landscape ? "landscape" : "portrait"}; margin: 1.1cm 1.2cm; }
+    @page { size: ${view === "week" && d.paperA3 ? "A3" : "A4"} ${landscape ? "landscape" : "portrait"}; margin: 1.1cm 1.2cm; }
     @media print {
       body { padding: 0; font-size: 12px; max-width: none; }
       .doc-head { margin-bottom: 12px; }
@@ -1081,6 +1131,8 @@ export function renderSheet(view: SheetView, d: SheetData): string {
     </div>
     <div class="doc-actions">
       ${view === "week" && d.countsToggleHref ? `<a class="toggle-link" href="${esc(d.countsToggleHref)}">${d.hideCounts ? "Afficher le nombre d'inscrits" : "Masquer le nombre d'inscrits"}</a>` : ""}
+      ${view === "week" && d.daysToggleHref && (d.daysTogether || buildWeeks(d.shifts).length > 1) ? `<a class="toggle-link" href="${esc(d.daysToggleHref)}">${d.daysTogether ? "Une page par semaine" : "Tous les jours sur une page"}</a>` : ""}
+      ${view === "week" && d.paperToggleHref ? `<a class="toggle-link" href="${esc(d.paperToggleHref)}">${d.paperA3 ? "Papier A4" : "Papier A3"}</a>` : ""}
       <button type="button" class="print-btn" data-print>Imprimer</button>
     </div>
   </header>
