@@ -80,7 +80,7 @@ export const DOC_SCREENSHOTS: Record<string, string[]> = {
   "admin-emails-sent": ["src/app/admin/settings/notifications/page.tsx"],
   "admin-organisation-settings": ["src/app/admin/settings/admins/page.tsx"],
   "admin-team": ["src/app/admin/settings/admins/page.tsx"],
-  "admin-login": ["src/app/admin/login/page.tsx"],
+  "admin-login": ["src/app/admin/login/page.tsx", "src/app/admin/login/LoginForm.tsx"],
   "admin-members": ["src/app/admin/members/page.tsx"],
   "admin-members-bulk-delete": ["src/app/admin/members/page.tsx"],
   "admin-duplicates": ["src/app/admin/members/duplicates/page.tsx"],
