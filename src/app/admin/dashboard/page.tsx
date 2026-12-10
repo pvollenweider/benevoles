@@ -8,6 +8,7 @@ import { loadAttention } from "@/lib/attention-data"
 import HelpLink from "@/components/admin/HelpLink"
 import AnnounceProvider from "@/components/admin/AnnounceProvider"
 import Link from "next/link"
+import { pluralSuffix } from "@/lib/plural";
 
 export const dynamic = "force-dynamic"
 
@@ -78,8 +79,8 @@ export default async function DashboardPage() {
 
       {/* Stat cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <BigStatCard label="Événements" value={totalEvents} sub={`${publishedEvents} publié${publishedEvents > 1 ? "s" : ""} · ${upcomingEvents} à venir`} />
-        <BigStatCard label="Bénévoles inscrits" value={totalRegistered} sub={`${totalVolunteers} bénévole${totalVolunteers > 1 ? "s" : ""} unique${totalVolunteers > 1 ? "s" : ""}`} />
+        <BigStatCard label="Événements" value={totalEvents} sub={`${publishedEvents} publié${pluralSuffix(publishedEvents)} · ${upcomingEvents} à venir`} />
+        <BigStatCard label="Bénévoles inscrits" value={totalRegistered} sub={`${totalVolunteers} bénévole${pluralSuffix(totalVolunteers)} unique${pluralSuffix(totalVolunteers)}`} />
         <BigStatCard label="Taux de remplissage" value={`${fillRate} %`} sub={`${totalRegistered}/${totalCapacity} places`} />
         <BigStatCard label="Membres" value={totalMembers} sub={`${membersWithEmail} avec email`} />
       </div>
