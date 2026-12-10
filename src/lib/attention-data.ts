@@ -69,6 +69,7 @@ export async function loadAttention(db: OrgScopedPrisma, organizationId: string,
 
   return attentionItems({
     now,
+    timeZone: orgTimeZone(events[0]?.organization),
     events: events.map((e) => ({
       id: e.id, title: e.title, startDate: e.startDate, endDate: e.endDate,
       shifts: e.shifts.map((s) => ({ date: s.date, capacity: s.capacity, minVolunteers: s.minVolunteers, roleName: s.roleName, active: s._count.registrations })),
