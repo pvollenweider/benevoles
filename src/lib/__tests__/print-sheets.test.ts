@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { answerSummary } from "../question-answer-summary"
 import { EMERGENCY_NOTE } from "../shift-info"
-import { weekCountsHidden, weekCountsToggleHref, weekDaysTogether, weekDaysToggleHref, weekPaperA3, weekPaperToggleHref } from "../print-sheets"
+import { weekCountsHidden, weekCountsToggleHref, weekDaysTogether, weekDaysToggleHref, weekJoinedOffered, weekPaperA3, weekPaperToggleHref } from "../print-sheets"
 import { ATTENDANCE_SPARE_LINES, emailWithBreaks, ganttOf, isSheetView, mergeTouchingShifts, phoneDays, renderSheet, roleTimelineAddsInfo, SHEET_VIEWS, staffingLine, volunteersOf, type SheetData, type SheetShift } from "../print-sheets"
 
 const alice = { firstName: "Alice", lastName: "Martin", email: "alice@x.ch", phone: "079 1", comment: null, checkedIn: true }
@@ -606,7 +606,7 @@ describe("print sheets: Planning de la semaine", () => {
   it("offers to hide the counts on the week sheet only, a link that is never printed", () => {
     const shown = renderSheet("week", { ...week, countsToggleHref: "/x?inscrits=masquer" })
     expect(shown).toContain(`<a class="toggle-link" href="/x?inscrits=masquer">Masquer le nombre d'inscrits</a>`)
-    expect(shown).toContain(".print-btn, .toggle-link { display: none; }")
+    expect(shown).toContain(".print-btn, .toggle-link, .print-hint { display: none; }")
     expect(renderSheet("day", { ...data, countsToggleHref: "/x" })).not.toContain("toggle-link\" href")
     expect(renderSheet("week", week)).not.toContain(`<a class="toggle-link"`)
   })
@@ -628,7 +628,7 @@ describe("print sheets: Planning de la semaine", () => {
     expect(together).toContain(`<table class="week-table together">`)
     expect(html).not.toContain(`<th scope="col" data-week-start>`)
     const oneWeek = { ...week, shifts: week.shifts.filter((s) => s.date < "2026-12-07"), daysToggleHref: "/x" }
-    expect(renderSheet("week", oneWeek)).not.toContain(`<a class="toggle-link" href="/x">Tous les jours sur une page</a>`)
+    expect(renderSheet("week", oneWeek)).not.toContain(`<a class="toggle-link" href="/x">Tous les jours dans un seul tableau</a>`)
     // Already joined: the way back stays.
     expect(renderSheet("week", { ...oneWeek, daysTogether: true })).toContain(`<a class="toggle-link" href="/x">Une page par semaine</a>`)
   })
@@ -637,11 +637,11 @@ describe("print sheets: Planning de la semaine", () => {
     expect(html).toMatch(/@page \{ size: A4 landscape;/)
     const a3 = renderSheet("week", { ...week, paperA3: true, paperToggleHref: "/x" })
     expect(a3).toMatch(/@page \{ size: A3 landscape;/)
-    expect(a3).toContain(`<a class="toggle-link" href="/x">Papier A4</a>`)
-    expect(renderSheet("week", { ...week, paperToggleHref: "/x?papier=a3" })).toContain(`<a class="toggle-link" href="/x?papier=a3">Papier A3</a>`)
+    expect(a3).toContain(`<a class="toggle-link" href="/x">Mettre en page pour A4</a>`)
+    expect(renderSheet("week", { ...week, paperToggleHref: "/x?papier=a3" })).toContain(`<a class="toggle-link" href="/x?papier=a3">Mettre en page pour A3</a>`)
     // Other sheets stay on A4, even when the option leaks in.
     expect(renderSheet("day", { ...data, paperA3: true, paperToggleHref: "/x" })).toMatch(/@page \{ size: A4 landscape;/)
-    expect(renderSheet("day", { ...data, paperToggleHref: "/x" })).not.toContain("Papier A3")
+    expect(renderSheet("day", { ...data, paperToggleHref: "/x" })).not.toContain("Mettre en page pour A3")
   })
 
   it("toggles `papier=a3` in a relative link, keeping the other parameters", () => {
@@ -652,9 +652,36 @@ describe("print sheets: Planning de la semaine", () => {
     expect(weekPaperToggleHref(`${base}?papier=a3&inscrits=masquer`)).toBe("/api/admin/events/e1/export/sheets/week?inscrits=masquer")
   })
 
+  it("grows the text by 15 % on A3, hints at the print dialog, and only in print", () => {
+    const a3 = renderSheet("week", { ...week, paperA3: true, paperToggleHref: "/x" })
+    expect(a3).toContain(`<body class="paper-a3">`)
+    expect(a3).toContain(`<p class="print-hint">Format A3 paysage : choisissez aussi A3 dans la fenêtre d'impression.</p>`)
+    expect(a3).toMatch(/@media print \{[\s\S]*\.paper-a3 \.week-table th, \.paper-a3 \.week-table td, \.paper-a3 \.week-state \{ font-size: 12\.6px; \}/)
+    expect(a3).toMatch(/\.print-btn, \.toggle-link, \.print-hint \{ display: none; \}/)
+    expect(html).toContain("<body>")
+    expect(html).not.toContain(`<p class="print-hint">`)
+  })
+
+  it("keeps a poste in one piece on a page, and gives the joined headers two fixed lines", () => {
+    expect(html).toMatch(/\.week-table tbody \{ break-inside: avoid;/)
+    const together = renderSheet("week", { ...week, daysTogether: true })
+    expect(together).toContain(`<span aria-hidden="true"><span class="hd-name">lun.</span> 30 nov.</span>`)
+    expect(html).not.toContain(`class="hd-name">lun.`)
+  })
+
+  it("offers the joined table over two calendar weeks, up to 14 days", () => {
+    const day = (iso: string) => ({ date: iso })
+    expect(weekJoinedOffered([day("2027-04-17"), day("2027-04-25")])).toBe(true)
+    expect(weekJoinedOffered([day("2027-04-19"), day("2027-04-23")])).toBe(false) // one calendar week
+    const fifteen = Array.from({ length: 15 }, (_, i) => day(new Date(Date.UTC(2027, 3, 1 + i)).toISOString().slice(0, 10)))
+    expect(weekJoinedOffered(fifteen)).toBe(false)
+    expect(weekJoinedOffered(fifteen.slice(0, 14))).toBe(true)
+    expect(renderSheet("week", { ...week, daysToggleHref: "/x", shifts: week.shifts.concat(fifteen.map((d, i) => shift({ id: `p${i}`, date: d.date }))) })).not.toContain("Tous les jours dans un seul tableau")
+  })
+
   it("offers to join the weeks on the week sheet only, and toggles `jours=ensemble` keeping the other parameters", () => {
-    expect(renderSheet("week", { ...week, daysToggleHref: "/x?jours=ensemble" })).toContain(`<a class="toggle-link" href="/x?jours=ensemble">Tous les jours sur une page</a>`)
-    expect(renderSheet("day", { ...data, daysToggleHref: "/x" })).not.toContain("Tous les jours sur une page")
+    expect(renderSheet("week", { ...week, daysToggleHref: "/x?jours=ensemble" })).toContain(`<a class="toggle-link" href="/x?jours=ensemble">Tous les jours dans un seul tableau</a>`)
+    expect(renderSheet("day", { ...data, daysToggleHref: "/x" })).not.toContain("Tous les jours dans un seul tableau")
     const base = "https://app.example.org/api/admin/events/e1/export/sheets/week"
     expect(weekDaysTogether(`${base}?jours=ensemble`)).toBe(true)
     expect(weekDaysTogether(base)).toBe(false)

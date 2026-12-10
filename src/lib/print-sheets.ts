@@ -117,6 +117,15 @@ export function weekDaysToggleHref(url: string): string {
   return `${u.pathname}${query ? `?${query}` : ""}`
 }
 
+/** The joined table stays readable up to this many day columns; beyond it the link is not offered. */
+export const WEEK_JOINED_MAX_DAYS = 14
+
+/** The « tous les jours » link: only for an event over two calendar weeks or more, and not too many days. */
+export function weekJoinedOffered(shifts: readonly { date: string }[]): boolean {
+  const days = new Set(shifts.map((s) => s.date))
+  return days.size <= WEEK_JOINED_MAX_DAYS && new Set([...days].map(weekStartOf)).size > 1
+}
+
 /** `?papier=a3` on the week sheet: the page size of the print, A4 unless asked. */
 export const WEEK_PAPER_PARAM = "papier"
 export const WEEK_PAPER_A3 = "a3"
@@ -785,6 +794,12 @@ function weekRowHeader(role: string, label: string, startTime: string, endTime: 
   return `<th scope="row">${roleName}${label ? `<span class="week-label">${esc(label)}</span>` : ""}${showRange ? range : ""}</th>`
 }
 
+/** « sam. 17 avr. » on two fixed lines (day name, then date) for the joined table, so the wrap is designed. */
+function dayHeadShort(iso: string): string {
+  const [name, ...date] = fmtDayShort(iso).split(" ")
+  return `<span class="hd-name">${esc(name)}</span> ${esc(date.join(" "))}`
+}
+
 /** Marks a cell (or header) as the first column of a calendar week, for the thick border of the joined table. */
 const markWeekStart = (cell: string, on: boolean) => (on ? cell.replace(/^<(td|th)/, "<$1 data-week-start") : cell)
 
@@ -802,7 +817,7 @@ function weekView(d: SheetData): string {
       <table class="week-table${d.daysTogether ? " together" : ""}">
         <caption class="sr-only">${esc(title)} : bénévoles et places par horaire et par jour</caption>
         <colgroup><col class="w-row">${w.days.map(() => `<col>`).join("")}</colgroup>
-        <thead><tr><th scope="col">${roleCount > 1 ? "Poste et horaire" : "Horaire"}</th>${w.days.map((day, di) => `<th scope="col"${weekStarts.has(di) ? " data-week-start" : ""}><span aria-hidden="true">${esc(fmtDayShort(day))}</span><span class="sr-only">${esc(fmtDayLong(day))}</span></th>`).join("")}</tr></thead>
+        <thead><tr><th scope="col">${roleCount > 1 ? "Poste et horaire" : "Horaire"}</th>${w.days.map((day, di) => `<th scope="col"${weekStarts.has(di) ? " data-week-start" : ""}><span aria-hidden="true">${d.daysTogether ? dayHeadShort(day) : esc(fmtDayShort(day))}</span><span class="sr-only">${esc(fmtDayLong(day))}</span></th>`).join("")}</tr></thead>
         ${w.groups.map((g) => `<tbody>
           ${g.rows.map((r) => `<tr>${weekRowHeader(g.roleName, r.label, r.startTime, r.endTime, roleCount)}${r.cells.map((c, ci) => markWeekStart(weekCellHtml(c, hide), weekStarts.has(ci))).join("")}</tr>`).join("")}
         </tbody>`).join("")}
@@ -1025,6 +1040,9 @@ export function renderSheet(view: SheetView, d: SheetData): string {
     .week-table tbody th { font-weight: 700; font-size: 11px; background: #fff; border-right: 2px solid var(--ink); }
     .week-table .week-label { display: block; }
 .week-table.together thead th { white-space: normal; }
+    .week-table.together .hd-name { display: block; }
+    .week-table tbody { break-inside: avoid; page-break-inside: avoid; }
+    .print-hint { margin: 0 0 10px; font-size: 12px; color: var(--ink-2); }
 .week-table [data-week-start] { border-left: 3px solid var(--ink); }
 .week-table .week-names li { overflow-wrap: anywhere; }
     .week-table .week-role-name { display: block; }
@@ -1101,7 +1119,7 @@ export function renderSheet(view: SheetView, d: SheetData): string {
     @media print {
       body { padding: 0; font-size: 12px; max-width: none; }
       .doc-head { margin-bottom: 12px; }
-      .print-btn, .toggle-link { display: none; }
+      .print-btn, .toggle-link, .print-hint { display: none; }
       .block { margin-bottom: 14px; }
       .stats { white-space: nowrap; }
       .gantt-table .slot-th { font-size: 10px; }
@@ -1113,13 +1131,16 @@ export function renderSheet(view: SheetView, d: SheetData): string {
       .week-table thead { display: table-header-group; }
       .week-table th, .week-table td { font-size: 11px; padding: 3px 4px; }
       .week-table td.dense, .week-table td.dense .week-state { font-size: 9px; }
+      /* On A3 the text grows by 15 %: a sheet displayed on a wall is read from further away. */
+      .paper-a3 .week-table th, .paper-a3 .week-table td, .paper-a3 .week-state { font-size: 12.6px; }
+      .paper-a3 .week-table td.dense, .paper-a3 .week-table td.dense .week-state { font-size: 10.4px; }
       .phones-table tbody tr:nth-child(even) th, .phones-table tbody tr:nth-child(even) td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .detail tbody tr:nth-child(even) td, .answers tbody tr:nth-child(even) th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
     @media (prefers-reduced-motion: no-preference) { .print-btn { transition: background-color 150ms ease-out; } }
   </style>
 </head>
-<body>
+<body${view === "week" && d.paperA3 ? ' class="paper-a3"' : ""}>
   <header class="doc-head">
     <div class="doc-id">
       ${printLogoHtml(d.logo, "org-logo", { maxWidth: 160, maxHeight: 56 })}
@@ -1131,12 +1152,13 @@ export function renderSheet(view: SheetView, d: SheetData): string {
     </div>
     <div class="doc-actions">
       ${view === "week" && d.countsToggleHref ? `<a class="toggle-link" href="${esc(d.countsToggleHref)}">${d.hideCounts ? "Afficher le nombre d'inscrits" : "Masquer le nombre d'inscrits"}</a>` : ""}
-      ${view === "week" && d.daysToggleHref && (d.daysTogether || buildWeeks(d.shifts).length > 1) ? `<a class="toggle-link" href="${esc(d.daysToggleHref)}">${d.daysTogether ? "Une page par semaine" : "Tous les jours sur une page"}</a>` : ""}
-      ${view === "week" && d.paperToggleHref ? `<a class="toggle-link" href="${esc(d.paperToggleHref)}">${d.paperA3 ? "Papier A4" : "Papier A3"}</a>` : ""}
+      ${view === "week" && d.daysToggleHref && (d.daysTogether || weekJoinedOffered(d.shifts)) ? `<a class="toggle-link" href="${esc(d.daysToggleHref)}">${d.daysTogether ? "Une page par semaine" : "Tous les jours dans un seul tableau"}</a>` : ""}
+      ${view === "week" && d.paperToggleHref ? `<a class="toggle-link" href="${esc(d.paperToggleHref)}">${d.paperA3 ? "Mettre en page pour A4" : "Mettre en page pour A3"}</a>` : ""}
       <button type="button" class="print-btn" data-print>Imprimer</button>
     </div>
   </header>
   <main>
+    ${view === "week" && d.paperA3 ? `<p class="print-hint">Format A3 paysage : choisissez aussi A3 dans la fenêtre d'impression.</p>` : ""}
     ${d.shifts.length === 0 && view !== "answers" ? `<p class="meta">${d.sectorCaption ? `Aucun créneau dans ce choix (${esc(d.sectorCaption)}).` : "Aucun créneau."}</p>` : BUILDERS[view](d)}
   </main>
   ${PRINT_BUTTON_SCRIPT_TAG}
