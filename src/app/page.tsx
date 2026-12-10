@@ -8,6 +8,7 @@ import { resolveOrgSlug } from "@/lib/resolve-org"
 import Image from "next/image"
 import GitHubMark from "@/components/GitHubMark"
 import PublicFooter from "@/components/PublicFooter"
+import SiteLoginButton from "@/components/public/SiteLoginButton"
 import OrgLogoImage from "@/components/OrgLogoImage"
 import { ORG_LOGO_SELECT, orgLogoOf, type OrgLogo } from "@/lib/org-logo"
 import { apexBaseUrl, orgBaseUrl, orgPageFooterSite } from "@/lib/urls"
@@ -302,7 +303,7 @@ function LandingPage() {
 
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
       <section className="bg-blue-900 pt-16 pb-0 sm:pt-24 overflow-hidden">
-        <div className={`${SITE_CONTAINER_CLASS} grid gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-end`}>
+        <div className={`${SITE_CONTAINER_CLASS} relative grid gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-end`}>
           <div className="pb-4 lg:pb-24">
             <h1
               className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-[1.05] tracking-tight"
@@ -366,6 +367,10 @@ function LandingPage() {
               )}
             </div>
           </div>
+          {/* « Se connecter » (#1668): the way back for an organiser, drawn in the hero's top right corner
+              (the page has no header) but last in the page: the sign-up button stays the first link
+              of the hero (e2e/home-doc-links.spec.ts, #810). */}
+          <SiteLoginButton tone="navy" className="absolute right-6 -top-[3.25rem] sm:-top-[4.5rem]" />
         </div>
       </section>
 
