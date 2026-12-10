@@ -15,6 +15,8 @@ Cliquer sur **Se connecter**, en haut à droite des pages du site (accueil, guid
 
 ![Page de connexion « Espace organisateur » : les champs Email et Mot de passe, le bouton « Se connecter », le lien « Mot de passe oublié ? » et le lien pour réactiver un espace désactivé](/doc-img/admin-login.png)
 
+Sur le service hébergé, un dernier lien sous le formulaire, « Pas encore d'espace ? Demander un espace », mène à la demande d'un nouvel espace pour votre organisation.
+
 Si vous avez reçu un **lien d'invitation** (email « Invitation à rejoindre… »), cliquez sur le bouton « Créer mon compte » dans l'email pour définir votre mot de passe avant votre première connexion.
 
 **Mot de passe oublié ?** Depuis la page de connexion, utilisez le lien du même nom et indiquez votre adresse. La page affiche « Demande enregistrée », la même réponse que l'adresse ait un compte ou non ; si elle en a un, un email contenant un lien de réinitialisation, valable une heure, vous est envoyé. Rien reçu ? Regardez dans vos indésirables. Seul le dernier lien reçu fonctionne. Au-delà de cinq demandes en une heure pour la même adresse, les suivantes n'envoient rien et ne changent rien : le dernier lien reçu reste valable. Changer votre mot de passe rend inutilisable un lien de réinitialisation encore en attente.
