@@ -24,8 +24,23 @@ describe("home of another instance (#760)", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: "Bénévoles du Jura" })).toBeInTheDocument()
     expect(screen.getAllByRole("link", { name: "Espace organisateur" })[0]).toHaveAttribute("href", "/admin/login")
+    // Its « Espace organisateur » button is already on the page: no header button here (#1668).
+    expect(screen.queryByRole("link", { name: /^Se connecter/ })).toBeNull()
     expect(screen.getByRole("link", { name: "Exploitant de cette instance" })).toHaveAttribute("href", "/legal/exploitant")
     expect(screen.queryByText(/OVH|Infomaniak|Soutenir le projet/)).toBeNull()
     expect(document.body.textContent).not.toMatch(/benevol\.app/)
+  })
+
+  it("gives the hosted landing page a « Se connecter » button in its first lines (#1668)", async () => {
+    vi.stubEnv("HOSTED_SERVICE", "true")
+    vi.resetModules()
+    const { default: HomePage } = await import("@/app/page")
+    render(await HomePage())
+
+    const login = screen.getByRole("link", { name: "Se connecter à l'espace organisateur" })
+    expect(login).toHaveAttribute("href", "/admin/login")
+    // Before the heading in the reading order: it is the first thing a returning organiser meets.
+    const h1 = screen.getByRole("heading", { level: 1 })
+    expect(login.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 })

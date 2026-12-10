@@ -11,7 +11,7 @@ aliases: []
 
 # Se connecter
 
-Cliquer sur **Espace organisateur**, en bas des pages publiques, et saisir vos identifiants d'organisateur. La connexion ouvre le [Tableau de bord](tableau-de-bord.md), qui commence par ce qui demande votre attention ; si vous aviez ouvert un lien vers une page de l'administration sans être connecté(e), elle s'ouvre directement après la connexion.
+Cliquer sur **Se connecter**, en haut à droite des pages du site (accueil, guides, blog), ou sur **Espace organisateur**, en bas des pages publiques, y compris la page d'inscription d'un événement, et saisir vos identifiants d'organisateur. Sur une page d'inscription affichée dans le site d'une association, aucun de ces liens n'apparaît : ouvrez directement la page `/admin` de benevol.app, qui renvoie vers la connexion si vous n'êtes pas connecté(e). La connexion ouvre le [Tableau de bord](tableau-de-bord.md), qui commence par ce qui demande votre attention ; si vous aviez ouvert un lien vers une page de l'administration sans être connecté(e), elle s'ouvre directement après la connexion.
 
 ![Page de connexion « Espace organisateur » : les champs Email et Mot de passe, le bouton « Se connecter », le lien « Mot de passe oublié ? » et le lien pour réactiver un espace désactivé](/doc-img/admin-login.png)
 
