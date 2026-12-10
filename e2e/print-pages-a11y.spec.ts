@@ -11,7 +11,8 @@ import { seriousViolations } from "./helpers/axe"
 const ORG_ADMIN_EMAIL = process.env.ORG_ADMIN_EMAIL ?? "org-admin@localhost"
 const ORG_ADMIN_PASSWORD = process.env.ORG_ADMIN_PASSWORD ?? "e2e-org-admin-password"
 
-const SHEETS = ["day", "role", "individual", "attendance", "phones", "answers"]
+// The week sheet twice: one page per week, and every day in one table (?jours=ensemble).
+const SHEETS = ["day", "role", "week", "week?jours=ensemble", "week?jours=ensemble&papier=a3", "individual", "attendance", "phones", "answers"]
 
 test("printable sheets, complete export and badges have no serious violation", async ({ page }) => {
   test.setTimeout(120_000)
