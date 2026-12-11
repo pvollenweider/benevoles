@@ -603,13 +603,17 @@ describe("print sheets: Planning de la semaine", () => {
     expect(hidden).toContain(`<a class="toggle-link" href="/api/admin/events/e1/export/sheets/week">Afficher le nombre d'inscrits</a>`)
   })
 
-  it("shows the minimum in words only when counts are visible", () => {
-    const withMinimum = { ...week, shifts: week.shifts.map((s) => ({ ...s, minVolunteers: 2 })) }
+  it("frames the count below a minimum and adds the legend only to the affected week", () => {
+    const withMinimum = { ...week, shifts: week.shifts.map((s) => ({ ...s, minVolunteers: s.id === "w3" ? 1 : s.id === "w4" ? null : 2 })) }
     const shown = renderSheet("week", withMinimum)
-    expect(shown).toContain(`<strong class="week-minimum">sous le minimum (2)</strong>`)
-    expect(shown).toContain(`<span class="week-minimum">minimum atteint</span>`)
-    expect(shown).toContain(`<span class="sr-only">complet</span></td>`)
-    expect(renderSheet("week", { ...withMinimum, hideCounts: true })).not.toContain(`class="week-minimum"`)
+    expect(shown).toContain(`<span class="fill-count mono week-minimum-frame" aria-hidden="true">0/2</span><span class="sr-only">0 inscrit sur 2 places, sous le minimum de 1</span>`)
+    expect(shown.match(/<li>.*>1\/3<\/span>sous le minimum<\/li>/g)).toHaveLength(1)
+    expect(shown.match(/class="fill-count mono week-minimum-frame"/g)).toHaveLength(2)
+    expect(shown).not.toContain("minimum atteint")
+    expect(html).not.toContain(`class="fill-count mono week-minimum-frame"`)
+    const hidden = renderSheet("week", { ...withMinimum, hideCounts: true })
+    expect(hidden).not.toContain(`class="fill-count mono week-minimum-frame"`)
+    expect(hidden).not.toContain("sous le minimum")
   })
 
   it("offers to hide the counts on the week sheet only, a link that is never printed", () => {
