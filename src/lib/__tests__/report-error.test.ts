@@ -20,6 +20,29 @@ describe("reportError", () => {
     expect(captureException).toHaveBeenCalledWith(err, { tags: { context: "waitlist.promote" } })
     consoleError.mockRestore()
   })
+
+  it("adds the tags computed from the error, keeps them out of the log line and never lets them replace the context", () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
+    captureException.mockClear()
+    const err = new Error("Command failed")
+
+    reportError("deferred_bounces.scan", () => ({ imap_status: "NO", context: "forged" }))(err)
+
+    expect(consoleError).toHaveBeenCalledWith("[deferred_bounces.scan] code=Error Command failed")
+    expect(captureException).toHaveBeenCalledWith(err, { tags: { imap_status: "NO", context: "deferred_bounces.scan" } })
+    consoleError.mockRestore()
+  })
+
+  it("still reports the error when the tags cannot be computed", () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
+    captureException.mockClear()
+    const err = new Error("x")
+
+    expect(() => reportError("a.b", () => { throw new Error("tags") })(err)).not.toThrow()
+
+    expect(captureException).toHaveBeenCalledWith(err, { tags: { context: "a.b" } })
+    consoleError.mockRestore()
+  })
 })
 
 // #1042: the raw error object (message, stack, own properties) no longer reaches the logs.

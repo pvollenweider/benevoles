@@ -9,6 +9,7 @@ import { z } from "zod"
 import { validationError } from "@/lib/api-error"
 import { cleanPageRoleNames } from "@/lib/event-page-postes"
 import { eventPostes } from "@/lib/poste-suggestions"
+import { isReservedEventPageSlug, reservedEventPageSlugError } from "@/lib/event-page-slug"
 
 const postSchema = z.object({
   title: z.string().min(1).max(120),
@@ -55,6 +56,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const existing = await db.eventPage.findMany({ where: { eventId }, select: { slug: true, displayOrder: true } })
   const existingSlugs = new Set(existing.map((p) => p.slug))
   const base = slugify(parsed.data.title) || "page"
+  if (isReservedEventPageSlug(base)) {
+    return NextResponse.json(
+      { error: reservedEventPageSlugError(base) },
+      { status: 400 },
+    )
+  }
   let slug = base
   let n = 2
   while (existingSlugs.has(slug)) {

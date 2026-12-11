@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { buildWeeks, cellText, rowTimeShown, rowTitle, weekName, weekStartOf, weeklyCsv, type WeekGridShift } from "../weekly-grid"
+import { buildSingleGrid, buildWeeks, cellText, rowTimeShown, rowTitle, weekName, weekStartOf, weeklyCsv, type WeekGridShift } from "../weekly-grid"
 
 const shift = (over: Partial<WeekGridShift>): WeekGridShift => ({
   roleName: "Accueil", label: "Accueil", date: "2026-11-30", startTime: "09:00", endTime: "12:00", capacity: 3, registrations: [], ...over,
@@ -145,5 +145,37 @@ describe("weeklyCsv", () => {
 
   it("leaves a day without a shift empty", () => {
     expect(cellText(null)).toBe("")
+  })
+})
+
+describe("buildSingleGrid", () => {
+  it("puts every day of an event over two calendar weeks in one grid, a column per day with a shift", () => {
+    // Saturday 17 to Sunday 25 April 2027: the first calendar week holds only its weekend.
+    const shifts = [
+      shift({ roleName: "Marais", label: "Marais", date: "2027-04-17", registrations: [anna] }),
+      shift({ roleName: "Marais", label: "Marais", date: "2027-04-25", registrations: [hoa] }),
+      shift({ roleName: "Accueil", label: "Accueil", date: "2027-04-20" }),
+    ]
+    expect(buildWeeks(shifts)).toHaveLength(2)
+    const grids = buildSingleGrid(shifts)
+    expect(grids).toHaveLength(1)
+    const [grid] = grids
+    expect(grid.start).toBe("2027-04-17")
+    expect(grid.end).toBe("2027-04-25")
+    expect(grid.days).toEqual(["2027-04-17", "2027-04-20", "2027-04-25"])
+    expect(grid.shifts).toHaveLength(3)
+    // One row per poste and time range, each with one cell per column, null where the poste has no shift that day.
+    const marais = grid.groups.find((g) => g.roleName === "Marais")!
+    expect(marais.rows).toHaveLength(1)
+    expect(marais.rows[0].cells.map((c) => c?.names ?? null)).toEqual([["Anna M."], null, ["Hoa N."]])
+  })
+
+  it("keeps the poste order and the rows of the weekly grid, and is empty without a shift", () => {
+    const shifts = [
+      shift({ roleName: "Cuisine", label: "Cuisine", date: "2027-04-17", displayOrder: 2 }),
+      shift({ roleName: "Accueil", label: "Accueil", date: "2027-04-18", displayOrder: 1 }),
+    ]
+    expect(buildSingleGrid(shifts)[0].groups.map((g) => g.roleName)).toEqual(["Accueil", "Cuisine"])
+    expect(buildSingleGrid([])).toEqual([])
   })
 })

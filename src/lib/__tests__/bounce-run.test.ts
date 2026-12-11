@@ -8,10 +8,12 @@ import type { PrismaClient } from "@/generated/prisma/client"
 
 vi.mock("@/lib/env", () => ({ env: { AUTH_SECRET: "test-secret-at-least-32-characters-long" } }))
 vi.mock("@/lib/prisma", () => ({ prisma: {} }))
-vi.mock("@/lib/report-error", () => ({ reportError: () => () => undefined }))
+const reportErrorFactory = vi.hoisted(() => vi.fn(() => () => undefined))
+vi.mock("@/lib/report-error", () => ({ reportError: reportErrorFactory }))
 
 import { deferredBounceAnalyzer, processDeferredBounces, LEGACY_DIRECT_BOUNCES_UNTIL, type BounceScanResult } from "../bounce-mailbox"
 import type { BounceMailboxConfig } from "../bounce-mailbox-config"
+import { imapErrorTags } from "../imap-error-tags"
 
 const config: BounceMailboxConfig = {
   host: "mail.gandi.net",
@@ -128,6 +130,12 @@ describe("processDeferredBounces", () => {
     expect(await deferredBounceAnalyzer({ db: outcomeDb, now: after })(raw)).toBe("uncorrelated")
     expect(outcome.findMany).not.toHaveBeenCalled()
     expect(outcome.create).not.toHaveBeenCalled()
+  })
+
+  it("reports a scan failure to Sentry with the tags of the refused IMAP command", async () => {
+    reportErrorFactory.mockClear()
+    await processDeferredBounces({ db, config, now: NOW, scan: vi.fn().mockRejectedValue(new Error("Command failed")) })
+    expect(reportErrorFactory).toHaveBeenCalledWith("deferred_bounces.scan", imapErrorTags)
   })
 
   it("reports a mailbox/connection failure without recording the raw error text", async () => {

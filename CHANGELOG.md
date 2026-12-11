@@ -13,8 +13,11 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Planning de la semaine, tous les jours dans un seul tableau** : un événement sur plusieurs semaines calendaires (du samedi 17 au dimanche 25 avril, par exemple) donnait une page par semaine, dont une page presque vide pour une semaine de deux jours. Le lien **Tous les jours dans un seul tableau**, en haut de la feuille, réunit tous les jours dans un seul tableau, sans saut de page entre les semaines (proposé jusqu'à 14 jours) ; **Une page par semaine** revient à la présentation d'origine. Le lien **Mettre en page pour A3** imprime la feuille en A3 paysage, avec un texte agrandi de 15 %, pour qu'un tableau de nombreuses lignes tienne sur une page ; **Mettre en page pour A4** revient au format d'origine. Un poste à plusieurs lignes n'est plus coupé entre deux pages. Les choix restent dans l'adresse de la feuille, comme « Masquer le nombre d'inscrits » (#1666).
 - **Guide « Présences et tâches : savoir qui fait quoi »** : pour les équipes où les bénévoles choisissent leurs heures de présence puis se répartissent le travail. La page montre comment ajouter un poste par tâche, cumulable avec les présences, pour lire qui fait quoi dans « Voir qui est inscrit » et le Planning de la semaine, ce qu'il faut dire aux bénévoles pour que leur nom s'affiche, et comment faire l'essai sur un événement à part.
 - **Guide « Présences et tâches » illustré** : la page suit l'exemple d'une épicerie tenue par ses membres (caisse et accueil, plus trois tâches de la semaine), avec deux nouvelles captures, « Gérer les postes » avec les tâches cumulables et le Planning de la semaine avec une ligne par tâche.
+- **« Se connecter » en haut des pages du site** (#1668) : un organisateur qui revenait sur le site ne trouvait pas l'accès à son espace, seulement un lien « Espace organisateur » tout en bas. Un bouton « Se connecter » apparaît en haut à droite de l'accueil, des guides, du blog et des autres pages du site, et mène à la page de connexion. Le lien du pied de page reste, pour les pages d'inscription d'un événement. Rien ne change pour les bénévoles.
+- **Page de connexion, « Demander un espace »** (#1671) : sur le service hébergé, un lien « Pas encore d'espace ? Demander un espace » sous le formulaire de connexion mène à la demande d'un espace. Quelqu'un qui arrive par « Se connecter » en voulant créer son espace n'avait nulle part où aller. Rien ne change sur les autres installations.
 
 ### Documentation
 
@@ -24,13 +27,19 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 ### Modifié
 
 - **Choix du mois sur téléphone** : sur une saison de permanences, la page d'inscription montrait sur un téléphone un bouton par mois ; une saison d'un an en alignait treize, qui occupaient tout le premier écran et cachaient les dates. Sur un téléphone, le mois se choisit maintenant dans une liste, entre deux flèches mois précédent et mois suivant, et les dates du mois en cours s'affichent dès le premier écran. Sur un écran plus large, les boutons restent.
+- **Boîte des rejets, erreur du serveur de messagerie** : quand le scan de la boîte des rejets échoue, l'événement Sentry indique maintenant la commande refusée, le statut et le code de réponse du serveur, sans texte du serveur ni adresse. <!-- interne -->
 
 ### Corrigé
 
 - Tableau de bord : « 0 publié » et « 0 bénévole unique » s'écrivent au singulier.
+- **Calcul des dates du tableau de bord « À traiter » selon le fuseau horaire de l'organisation** : les jours de référence (événements terminés, créneaux à venir et début d'événement) sont désormais évalués dans le fuseau horaire de l'organisation plutôt qu'en UTC (#1580). <!-- interne -->
 - **Jour J, ajouter un besoin** : après une coupure réseau, le message indique que le créneau a peut-être été créé. Le tableau est relu avant de proposer un nouvel essai. Si le tableau ne permet pas de vérifier, le message vous dirige vers « Créneaux » (#1597).
 - **Jour J, ajouter un besoin** : quand le message dirige vers « Créneaux », le focus passe sur ce lien aussi sur un appareil lent, où il retombait parfois en haut de la page.
 - **Dépendances** : l'avis élevé GHSA-2756-j7rr-9464 sur `unzipper` (publié le 7 décembre) faisait échouer le contrôle des dépendances de production en CI. La version corrigée casse `exceljs`, et l'application n'atteint pas le code concerné : exception datée jusqu'au 8 janvier 2027. <!-- interne -->
+- **Graphique de charge, détail d'un événement** : un événement avec un seul créneau, un seul inscrit ou une seule place affichait « 1 créneaux », « 1 inscrits » ou « 1 places ». Ces libellés s'accordent maintenant au singulier (#1547). <!-- interne -->
+- Dans **« Demander leurs disponibilités »**, le bouton de sélection des membres affichés est masqué quand la liste est vide (#1548).
+- **Tests** : le test de la page des responsables de poste lisait le titre de l'onglet avant sa mise à jour et échouait parfois sur une machine lente, ce qui a bloqué un déploiement. Il attend maintenant ce titre. <!-- interne -->
+- **Pages d'événement** : un titre « Success » ne masque plus la page de confirmation d'inscription ; ce titre est refusé (#1582).
 
 ## [2.10.0] — 2026-12-07
 

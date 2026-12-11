@@ -6,6 +6,7 @@ import type { PrismaClient } from "@/generated/prisma/client"
 import { prisma } from "./prisma"
 import { env } from "./env"
 import { reportError } from "./report-error"
+import { imapErrorTags } from "./imap-error-tags"
 import { addressHash } from "./notifications/smtp-outcome"
 import { outboxMessageHost } from "./notifications/outbox-message-id"
 import { bounceMailboxConfigFrom, type BounceMailboxConfig } from "./bounce-mailbox-config"
@@ -532,7 +533,7 @@ export async function processDeferredBounces(deps: ProcessDeferredBouncesDeps = 
 
   const db = deps.db ?? prisma
   const now = deps.now ?? new Date()
-  const report = deps.report ?? reportError("deferred_bounces.scan")
+  const report = deps.report ?? reportError("deferred_bounces.scan", imapErrorTags)
   const previous = await db.jobRun.findUnique({ where: { job: BOUNCE_JOB }, select: { summary: true } }).catch(() => null)
   if (!(await claimBounceRun(db, now))) return { configured: true, skipped: "overlap", ...ZERO_COUNTS }
 

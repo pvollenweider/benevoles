@@ -118,31 +118,46 @@ export function buildWeeks<S extends WeekGridShift>(shifts: S[]): Week<S>[] {
     const start = weekStartOf(s.date)
     byWeek.set(start, [...(byWeek.get(start) ?? []), s])
   }
-  return [...byWeek.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([start, weekShifts]) => {
-    const days = [...new Set(weekShifts.map((s) => s.date))].sort()
-    const groups = roles
-      .filter((role) => weekShifts.some((s) => s.roleName === role))
-      .map((role) => {
-        const rows = new Map<string, { label: string; startTime: string; endTime: string; perDay: Map<string, S[]> }>()
-        for (const s of weekShifts.filter((x) => x.roleName === role)) {
-          const label = ownLabel(s)
-          const key = `${s.startTime}|${s.endTime}|${label}`
-          const row = rows.get(key) ?? { label, startTime: s.startTime, endTime: s.endTime, perDay: new Map<string, S[]>() }
-          row.perDay.set(s.date, [...(row.perDay.get(s.date) ?? []), s])
-          rows.set(key, row)
-        }
-        const ordered = [...rows.values()].sort((a, b) =>
-          a.startTime.localeCompare(b.startTime) || a.endTime.localeCompare(b.endTime) || a.label.localeCompare(b.label, "fr"))
-        return {
-          roleName: role,
-          rows: ordered.map((r) => ({
-            roleName: role, label: r.label, startTime: r.startTime, endTime: r.endTime,
-            cells: days.map((d) => (r.perDay.has(d) ? cellOf(r.perDay.get(d)!) : null)),
-          })),
-        }
-      })
-    return { start, end: addDays(start, 6), days, groups, shifts: weekShifts }
-  })
+  return [...byWeek.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([start, weekShifts]) =>
+    gridOf(weekShifts, roles, start, addDays(start, 6)))
+}
+
+/**
+ * The whole event as one grid (the print option « Tous les jours sur une page »): the same rows and
+ * cells as a week, with a column for every day that has a shift, across the calendar weeks. `start`
+ * and `end` are the first and last of those days. Empty when there is no shift.
+ */
+export function buildSingleGrid<S extends WeekGridShift>(shifts: S[]): Week<S>[] {
+  if (shifts.length === 0) return []
+  const sorted = [...shifts].sort(byDateTime)
+  return [gridOf(sorted, roleOrder(sorted), sorted[0].date, sorted[sorted.length - 1].date)]
+}
+
+/** One grid from the shifts of a period: its days, then per poste its rows and their cells. */
+function gridOf<S extends WeekGridShift>(weekShifts: S[], roles: string[], start: string, end: string): Week<S> {
+  const days = [...new Set(weekShifts.map((s) => s.date))].sort()
+  const groups = roles
+    .filter((role) => weekShifts.some((s) => s.roleName === role))
+    .map((role) => {
+      const rows = new Map<string, { label: string; startTime: string; endTime: string; perDay: Map<string, S[]> }>()
+      for (const s of weekShifts.filter((x) => x.roleName === role)) {
+        const label = ownLabel(s)
+        const key = `${s.startTime}|${s.endTime}|${label}`
+        const row = rows.get(key) ?? { label, startTime: s.startTime, endTime: s.endTime, perDay: new Map<string, S[]>() }
+        row.perDay.set(s.date, [...(row.perDay.get(s.date) ?? []), s])
+        rows.set(key, row)
+      }
+      const ordered = [...rows.values()].sort((a, b) =>
+        a.startTime.localeCompare(b.startTime) || a.endTime.localeCompare(b.endTime) || a.label.localeCompare(b.label, "fr"))
+      return {
+        roleName: role,
+        rows: ordered.map((r) => ({
+          roleName: role, label: r.label, startTime: r.startTime, endTime: r.endTime,
+          cells: days.map((d) => (r.perDay.has(d) ? cellOf(r.perDay.get(d)!) : null)),
+        })),
+      }
+    })
+  return { start, end, days, groups, shifts: weekShifts }
 }
 
 /** The row's time range, unless its label already says it (« Matin 09:00 - 12:00 »). */
