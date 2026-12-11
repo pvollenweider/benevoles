@@ -243,3 +243,19 @@ describe("organisation time zone (#1580)", () => {
     expect(items.find((i) => i.id === "starting:e-11")?.message).toBe("L'événement commence dans 1 jour.")
   })
 })
+
+describe("archivableEvents time zone", () => {
+  it("evaluates archive threshold on each side of local midnight", () => {
+    const endDate = new Date("2030-06-10T00:00:00Z"); // 30 days before 2030-07-10, 31 days before 2030-07-11
+    const first = { ...ev({ id: "e-old-1", startDate: new Date("2030-06-09T00:00:00Z"), endDate }), publicStatus: "published" };
+    const second = { ...ev({ id: "e-old-2", startDate: new Date("2030-06-09T00:00:00Z"), endDate }), publicStatus: "published" };
+
+    // 2030-07-10 23:30 Europe/Zurich (UTC+2 in summer) -> still July 10 locally (30 days elapsed)
+    const beforeLocalMidnight = new Date("2030-07-10T21:30:00Z");
+    // 2030-07-11 00:30 Europe/Zurich (UTC+2 in summer) -> July 11 locally (31 days elapsed > 30)
+    const afterLocalMidnight = new Date("2030-07-10T22:30:00Z");
+
+    expect(archivableEvents([first, second], beforeLocalMidnight, "Europe/Zurich")).toEqual([]);
+    expect(archivableEvents([first, second], afterLocalMidnight, "Europe/Zurich").map((e) => e.id)).toEqual(["e-old-1", "e-old-2"]);
+  });
+});

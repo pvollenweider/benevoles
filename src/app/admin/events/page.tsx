@@ -79,6 +79,7 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
   const { deleted } = await searchParams
 
   const onboarding = await loadOnboarding(db, organizationId)
+  const org = await db.organization.findFirst({ where: { id: organizationId }, select: { timeZone: true } })
   const events = await db.event.findMany({
     include: {
       shifts: {
@@ -98,7 +99,7 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
   // archiving together, the same item as the dashboard's.
   const current = enriched.filter((e) => e.publicStatus !== "archived")
   const archived = enriched.filter((e) => e.publicStatus === "archived")
-  const toArchive = archivableEvents(enriched, new Date(), orgTimeZone(null))
+  const toArchive = archivableEvents(enriched, new Date(), orgTimeZone(org))
 
   return (
     <AnnounceProvider>
