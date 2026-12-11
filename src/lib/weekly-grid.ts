@@ -107,7 +107,7 @@ function cellOf<S extends WeekGridShift>(shifts: S[]): WeekCell<S> {
     .sort((a, b) => a.sort.localeCompare(b.sort, "fr"))
     .map((p) => p.name)
   const capacity = shifts.reduce((n, s) => n + s.capacity, 0)
-  // A shared cell adds up its figures, but each shift must reach its own minimum.
+  // Check each shift separately. A full cell has no count to frame, even if one overbooked shift offsets another below its minimum.
   const belowMinimum = people.length < capacity ? shifts.reduce((highest, s) => {
     const minimum = effectiveMinimum(s)
     return minimum !== null && s.registrations.length < minimum ? Math.max(highest, minimum) : highest

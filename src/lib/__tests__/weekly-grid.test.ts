@@ -78,13 +78,27 @@ describe("buildWeeks", () => {
   })
 
   it("keeps the highest unmet minimum when shifts share a cell", () => {
-    const reached = ["Anna", "Bilal", "Chloé", "David", "Emma"].map((firstName) => ({ firstName, lastName: "Exemple" }))
+    const reached = [
+      { firstName: "Aline", lastName: "Dupraz" },
+      { firstName: "Bastien", lastName: "Meylan" },
+      { firstName: "Chloé", lastName: "Dubois" },
+      { firstName: "David", lastName: "Perret" },
+      { firstName: "Emma", lastName: "Rossi" },
+    ]
     const [week] = buildWeeks([
       shift({ minVolunteers: 2, registrations: [anna] }),
       shift({ capacity: 5, minVolunteers: 4, registrations: [hoa] }),
       shift({ capacity: 6, minVolunteers: 5, registrations: reached }),
     ])
     expect(week.groups[0].rows[0].cells[0]).toMatchObject({ registered: 7, capacity: 14, belowMinimum: 4 })
+  })
+
+  it("leaves a full shared cell unmarked even when one shift is below its minimum", () => {
+    const [week] = buildWeeks([
+      shift({ capacity: 2, minVolunteers: 2, registrations: [anna] }),
+      shift({ capacity: 2, registrations: [hoa, bilal, { firstName: "Chloé", lastName: "Dubois" }] }),
+    ])
+    expect(week.groups[0].rows[0].cells[0]).toMatchObject({ registered: 4, capacity: 4, belowMinimum: null })
   })
 
   it("leaves full cells and shifts without an unmet minimum unmarked", () => {

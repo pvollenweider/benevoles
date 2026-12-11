@@ -40,6 +40,8 @@ Le **Planning de la semaine** est fait pour les permanences : il montre une sema
 
 Un effectif encadré signale un créneau sous son minimum. La légende explique le cadre, qui disparaît en mode affiche avec les effectifs. Dans le CSV, la même case indique « sous le minimum (2) » après l'effectif.
 
+La feuille et le CSV comptent uniquement les inscriptions confirmées. **Où manque-t-il du monde ?** compte aussi les demandes en attente qui réservent une place. Avec trois places, un minimum de deux, une inscription confirmée et une demande en attente, la feuille encadre donc `1/3` alors que le tableau de bord indique « minimum atteint ».
+
 ![Planning de la semaine d'une saison de permanences avec les jours en colonnes et les horaires par poste en lignes. Les cases donnent les prénoms et initiales. Un cadre autour de l'effectif 1/2 de la mise en rayon signale un créneau sous le minimum, comme l'explique la légende. Un tiret marque un jour sans créneau à cet horaire.](/doc-img/admin-print-week.png)
 
 La même semaine avec **Masquer le nombre d'inscrits**, pour une affiche : les noms seuls, et un tiret dans une case sans inscrit comme pour un jour sans cet horaire.

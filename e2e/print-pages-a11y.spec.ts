@@ -37,7 +37,13 @@ test("printable sheets, complete export and badges have no serious violation", a
 })
 
 test("the framed weekly count clears all five names in a dense A3 cell", async ({ page }) => {
-  const volunteers = ["Anna", "Bilal", "Chloé", "David", "Emma"].map((firstName) => ({ firstName, lastName: "Exemple", email: null, phone: null }))
+  const volunteers = [
+    ["Anna", "Müller"],
+    ["Bilal", "El Amrani"],
+    ["Chloé", "Dubois"],
+    ["David", "Perret"],
+    ["Emma", "Rossi"],
+  ].map(([firstName, lastName]) => ({ firstName, lastName, email: null, phone: null }))
   const below: SheetShift = {
     id: "below", roleName: "Accueil", label: "Accueil", date: "2027-04-17", startTime: "09:00", endTime: "13:00",
     capacity: 6, minVolunteers: 4, registrations: volunteers.slice(0, 2),
