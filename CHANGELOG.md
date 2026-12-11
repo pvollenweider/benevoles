@@ -27,6 +27,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 ### Modifié
 
 - **Choix du mois sur téléphone** : sur une saison de permanences, la page d'inscription montrait sur un téléphone un bouton par mois ; une saison d'un an en alignait treize, qui occupaient tout le premier écran et cachaient les dates. Sur un téléphone, le mois se choisit maintenant dans une liste, entre deux flèches mois précédent et mois suivant, et les dates du mois en cours s'affichent dès le premier écran. Sur un écran plus large, les boutons restent.
+- **Boîte des rejets, erreur du serveur de messagerie** : quand le scan de la boîte des rejets échoue, l'événement Sentry indique maintenant la commande refusée, le statut et le code de réponse du serveur, sans texte du serveur ni adresse. <!-- interne -->
 
 ### Corrigé
 
