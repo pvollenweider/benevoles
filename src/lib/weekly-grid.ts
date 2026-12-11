@@ -3,6 +3,7 @@
 
 import { csvDocument } from "./data-export"
 import { normalizeName } from "./gantt-utils"
+import { shiftStaffingState, staffingStateText } from "./staffing"
 
 /**
  * The week at a glance (#1507): one grid per calendar week (its days with a shift only), the days as
@@ -21,6 +22,7 @@ export type WeekGridShift = {
   startTime: string
   endTime: string
   capacity: number
+  minVolunteers?: number | null
   displayOrder?: number
   registrations: WeekGridVolunteer[]
 }
@@ -176,11 +178,27 @@ export function rowTitle(row: Pick<WeekRow, "label" | "startTime" | "endTime">):
   return rowTimeShown(row) ? `${row.label} ${range}` : row.label
 }
 
-/** « Anna M., Hoa N. (2/3) », « aucun inscrit (0/3) », or "" without a shift: one CSV cell. */
+/** Assess each shift separately: extra people on one shift cannot cover another's minimum. */
+export function weekCellMinimum(cell: WeekCell): { text: string; below: boolean } | null {
+  const states = cell.shifts.map((s) => shiftStaffingState({ ...s, active: s.registrations.length }))
+  if (cell.shifts.length === 1) {
+    const [state] = states
+    const text = state === "full" ? null : staffingStateText(cell.shifts[0], state)
+    return text ? { text, below: state === "below_minimum" } : null
+  }
+
+  const below = states.filter((state) => state === "below_minimum").length
+  if (below > 0) return { text: `${below} créneau${below > 1 ? "x" : ""} sous le minimum`, below: true }
+  const reached = states.filter((state) => state === "minimum_reached").length
+  return reached > 0 ? { text: `minimum atteint pour ${reached} créneau${reached > 1 ? "x" : ""}`, below: false } : null
+}
+
+/** The names, fill and minimum status for one CSV cell, or "" without a shift. */
 export function cellText(cell: WeekCell | null): string {
   if (!cell) return ""
-  const figures = `(${cell.registered}/${cell.capacity})`
-  return cell.names.length ? `${cell.names.join(", ")} ${figures}` : `aucun inscrit ${figures}`
+  const names = cell.names.length ? cell.names.join(", ") : "aucun inscrit"
+  const minimum = weekCellMinimum(cell)
+  return `${names} (${cell.registered}/${cell.capacity})${minimum ? ` · ${minimum.text}` : ""}`
 }
 
 const csvDate = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`

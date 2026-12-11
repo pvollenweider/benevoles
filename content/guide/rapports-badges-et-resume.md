@@ -38,7 +38,9 @@ Dans le **Planning par poste**, la frise n'est imprimée que lorsqu'elle apporte
 
 Le **Planning de la semaine** est fait pour les permanences : il montre une semaine entière sur une page A4 paysage. Chaque ligne est un horaire d'un poste, chaque colonne un jour où au moins un créneau est prévu : un jour sans rien de prévu n'a pas de colonne. Un tiret marque un jour qui n'a pas cet horaire. Comme dans le Planning par jour, une case est blanche quand le créneau est complet, hachurée clair quand il reste des places et hachurée dense quand personne n'est inscrit ; une case qui n'est pas complète le dit aussi par le nombre d'inscrits sur les places, « 1/3 », en bas à droite. Un créneau de nuit figure le jour où il commence. Pour une affiche, le bouton **Masquer le nombre d'inscrits**, en haut de la feuille, ne garde que les noms : plus de chiffres, de hachures ni de légende, et une case sans inscrit affiche un tiret ; **Afficher le nombre d'inscrits** les remet. Ce bouton ne s'imprime pas. Pour un événement qui s'étend sur plusieurs semaines du calendrier (du samedi 17 au dimanche 25 avril, par exemple), la feuille a une page par semaine, du lundi au dimanche : le lien **Tous les jours dans un seul tableau**, à côté, réunit tous les jours dans un seul tableau, avec une colonne par jour et une ligne par poste et horaire, sans saut de page entre les semaines ; **Une page par semaine** revient à la présentation d'origine. Ce lien est proposé jusqu'à 14 jours : au-delà, le tableau devient trop large et la feuille garde une page par semaine. Avec beaucoup de lignes, le tableau peut dépasser une page A4 : le lien **Mettre en page pour A3** règle la feuille en A3 paysage, avec un texte agrandi de 15 %, et une phrase au-dessus du tableau rappelle de choisir aussi A3 dans la fenêtre d'impression ; **Mettre en page pour A4** revient au format d'origine. Un poste qui a plusieurs lignes n'est jamais coupé entre deux pages. **Planning de la semaine (CSV)** télécharge le même tableau pour un tableur : pour chaque semaine, une ligne de titre, les jours datés en colonnes, puis une ligne par poste et horaire, chaque case avec les noms et le nombre d'inscrits sur les places. Ni téléphone ni email n'y figurent.
 
-![Planning de la semaine d'une saison de permanences : les jours de la semaine où un créneau est prévu en colonnes, les postes et leurs horaires en lignes, avec dans les cases les prénoms et l'initiale du nom des bénévoles, le nombre d'inscrits sur les places en bas à droite des cases qui ne sont pas complètes, et un tiret quand un jour n'a pas cet horaire](/doc-img/admin-print-week.png)
+Quand un créneau a un minimum et qu'il reste des places, la feuille et le CSV indiquent « sous le minimum (2) » ou « minimum atteint ». Le mode affiche masque aussi cette indication.
+
+![Planning de la semaine d'une saison de permanences avec les jours en colonnes et les horaires par poste en lignes. Les cases donnent les prénoms et initiales, l'effectif des créneaux incomplets et, s'il y a un minimum, les mentions « sous le minimum (2) » ou « minimum atteint ». Un tiret marque un jour sans créneau à cet horaire.](/doc-img/admin-print-week.png)
 
 La même semaine avec **Masquer le nombre d'inscrits**, pour une affiche : les noms seuls, et un tiret dans une case sans inscrit comme pour un jour sans cet horaire.
 
@@ -51,8 +53,8 @@ Semaine du 30/11/2026 au 06/12/2026
 Poste;Horaire;Mardi 01/12/2026;Mercredi 02/12/2026;Jeudi 03/12/2026;Samedi 05/12/2026
 Caisse et accueil;09:00–12:00;;;;Gaëlle R., Henri P. (2/2)
 Caisse et accueil;17:00–19:30;Aline D., Bastien M. (2/2);;David P., Elsa G. (2/2);
-Mise en rayon;08:00–09:00;;;;Fabien M. (1/2)
-Réception des livraisons;18:00–19:30;;Céline R. (1/2);;
+Mise en rayon;08:00–09:00;;;;Fabien M. (1/2) · sous le minimum (2)
+Réception des livraisons;18:00–19:30;;Céline R. (1/2) · minimum atteint;;
 ```
 
 Une case vide veut dire que ce jour-là n'a pas cet horaire ; un créneau sans inscrit s'écrit « aucun inscrit (0/2) ». Chaque semaine suivante commence par sa propre ligne « Semaine du … », après une ligne vide.

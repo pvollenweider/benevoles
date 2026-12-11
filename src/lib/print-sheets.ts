@@ -9,7 +9,7 @@ import { dayAxis, dayBands, shouldSplitDay, type DayBand } from "./day-sheet-ban
 import { conditionLine, scopeLine, confirmedLine, MULTIPLE_NOTE, numberNote, rowLabel, waitingLine, type AnswerSummary } from "./question-answer-summary"
 import { effectiveMinimum, placesInWords, shiftStaffingState, staffingStateText } from "./staffing"
 import { PRINT_BUTTON_SCRIPT_TAG } from "./inline-scripts"
-import { buildSingleGrid, buildWeeks, rowTimeShown, weekStartOf, type WeekCell } from "./weekly-grid"
+import { buildSingleGrid, buildWeeks, rowTimeShown, weekCellMinimum, weekStartOf, type WeekCell } from "./weekly-grid"
 
 /**
  * Printable sheets (#400): paper still matters on site. Seven views of one event, each a plain
@@ -779,9 +779,12 @@ function weekCellHtml(c: WeekCell<SheetShift> | null, hideCounts = false): strin
   }
   const fill = c.registered === 0 ? "empty" : c.registered < c.capacity ? "free" : "complete"
   const names = c.names.length ? `<ul class="week-names" role="list">${c.names.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""
+  const minimum = weekCellMinimum(c)
+  const minimumTag = minimum?.below ? "strong" : "span"
+  const minimumHtml = minimum ? `<${minimumTag} class="week-minimum">${esc(minimum.text)}</${minimumTag}>` : ""
   // Past four names a cell gets smaller type rather than pushing the week onto a second page.
   const classes = [fill === "complete" ? "" : "with-count", c.names.length > 4 ? "dense" : ""].filter(Boolean).join(" ")
-  return `<td data-fill="${fill}"${classes ? ` class="${classes}"` : ""}>${names}${weekCellState(c)}</td>`
+  return `<td data-fill="${fill}"${classes ? ` class="${classes}"` : ""}>${names}${weekCellState(c)}${minimumHtml}</td>`
 }
 
 /** A row header: the label and the time range (or the label alone when it already says the time). */
@@ -1053,8 +1056,9 @@ export function renderSheet(view: SheetView, d: SheetData): string {
     .week-table td[data-fill="empty"] { background: repeating-linear-gradient(135deg,#fff 0 2px,#9a9a9a 2px 4px); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     /* Names and state on a white chip, legible on the hatching on screen as on paper. */
     .week-names { list-style: none; margin: 0 0 2px; padding: 0; }
-    .week-names li, .week-state { display: table; background: #fff; padding: 0 2px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .week-names li, .week-state, .week-minimum { display: table; background: #fff; padding: 0 2px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .week-names li { font-weight: 600; overflow-wrap: anywhere; }
+    .week-minimum { overflow-wrap: anywhere; }
     /* The count sits in the cell's bottom right corner; the cell keeps room for it under the names. */
     .week-table td.with-count { position: relative; padding-bottom: 18px; }
     .week-state { position: absolute; right: 4px; bottom: 3px; font-size: 11px; }

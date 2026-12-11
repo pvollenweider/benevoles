@@ -139,6 +139,26 @@ describe("weeklyCsv", () => {
     expect(csv).toContain("'=HYPERLINK(1) X. (1/3)")
   })
 
+  it("writes minimum status only for shifts with a minimum and free places", () => {
+    const csv = weeklyCsv(buildWeeks([
+      shift({ date: "2026-11-30", minVolunteers: 2, registrations: [anna] }),
+      shift({ date: "2026-12-01", minVolunteers: 2, registrations: [anna, hoa] }),
+      shift({ date: "2026-12-02", minVolunteers: 2, registrations: [anna, bilal, hoa] }),
+      shift({ date: "2026-12-03", registrations: [anna] }),
+    ]))
+    expect(csv).toContain("Accueil;09:00–12:00;Anna M. (1/3) · sous le minimum (2);Anna M., Hoa N. (2/3) · minimum atteint;Anna M., Bilal E., Hoa N. (3/3);Anna M. (1/3)\r\n")
+  })
+
+  it("keeps shortages visible when several shifts share a cell", () => {
+    const csv = weeklyCsv(buildWeeks([
+      shift({ minVolunteers: 2, registrations: [anna] }),
+      shift({ minVolunteers: 1, registrations: [anna, bilal, hoa] }),
+      shift({ date: "2026-12-01", minVolunteers: 1, registrations: [anna] }),
+      shift({ date: "2026-12-01", minVolunteers: 1, registrations: [hoa] }),
+    ]))
+    expect(csv).toContain("(4/6) · 1 créneau sous le minimum;Anna M., Hoa N. (2/6) · minimum atteint pour 2 créneaux")
+  })
+
   it("says so when there is no shift at all", () => {
     expect(weeklyCsv([])).toBe("﻿Aucun créneau.\r\n")
   })

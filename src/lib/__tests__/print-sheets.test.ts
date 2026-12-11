@@ -603,6 +603,15 @@ describe("print sheets: Planning de la semaine", () => {
     expect(hidden).toContain(`<a class="toggle-link" href="/api/admin/events/e1/export/sheets/week">Afficher le nombre d'inscrits</a>`)
   })
 
+  it("shows the minimum in words only when counts are visible", () => {
+    const withMinimum = { ...week, shifts: week.shifts.map((s) => ({ ...s, minVolunteers: 2 })) }
+    const shown = renderSheet("week", withMinimum)
+    expect(shown).toContain(`<strong class="week-minimum">sous le minimum (2)</strong>`)
+    expect(shown).toContain(`<span class="week-minimum">minimum atteint</span>`)
+    expect(shown).toContain(`<span class="sr-only">complet</span></td>`)
+    expect(renderSheet("week", { ...withMinimum, hideCounts: true })).not.toContain(`class="week-minimum"`)
+  })
+
   it("offers to hide the counts on the week sheet only, a link that is never printed", () => {
     const shown = renderSheet("week", { ...week, countsToggleHref: "/x?inscrits=masquer" })
     expect(shown).toContain(`<a class="toggle-link" href="/x?inscrits=masquer">Masquer le nombre d'inscrits</a>`)
