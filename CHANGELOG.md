@@ -31,6 +31,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Calcul des dates du tableau de bord « À traiter » selon le fuseau horaire de l'organisation** : les jours de référence (événements terminés, créneaux à venir et début d'événement) sont désormais évalués dans le fuseau horaire de l'organisation plutôt qu'en UTC (#1580). <!-- interne -->
 - **Jour J, ajouter un besoin** : après une coupure réseau, le message indique que le créneau a peut-être été créé. Le tableau est relu avant de proposer un nouvel essai. Si le tableau ne permet pas de vérifier, le message vous dirige vers « Créneaux » (#1597).
 - **Jour J, ajouter un besoin** : quand le message dirige vers « Créneaux », le focus passe sur ce lien aussi sur un appareil lent, où il retombait parfois en haut de la page.
 - **Dépendances** : l'avis élevé GHSA-2756-j7rr-9464 sur `unzipper` (publié le 7 décembre) faisait échouer le contrôle des dépendances de production en CI. La version corrigée casse `exceljs`, et l'application n'atteint pas le code concerné : exception datée jusqu'au 8 janvier 2027. <!-- interne -->

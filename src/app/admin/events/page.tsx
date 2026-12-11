@@ -13,6 +13,7 @@ import ArchiveManyFromList from "@/components/admin/ArchiveManyFromList"
 import ArchivedEventsToggle from "@/components/admin/ArchivedEventsToggle"
 import UnarchiveButton from "@/components/admin/UnarchiveButton"
 import { archivableEvents, ARCHIVE_GROUP_AFTER_DAYS } from "@/lib/attention"
+import { orgTimeZone } from "@/lib/time-zone"
 
 export const dynamic = "force-dynamic"
 
@@ -78,6 +79,7 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
   const { deleted } = await searchParams
 
   const onboarding = await loadOnboarding(db, organizationId)
+  const org = await db.organization.findFirst({ where: { id: organizationId }, select: { timeZone: true } })
   const events = await db.event.findMany({
     include: {
       shifts: {
@@ -97,7 +99,7 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
   // archiving together, the same item as the dashboard's.
   const current = enriched.filter((e) => e.publicStatus !== "archived")
   const archived = enriched.filter((e) => e.publicStatus === "archived")
-  const toArchive = archivableEvents(enriched, new Date())
+  const toArchive = archivableEvents(enriched, new Date(), orgTimeZone(org))
 
   return (
     <AnnounceProvider>

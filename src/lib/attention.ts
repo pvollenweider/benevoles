@@ -11,6 +11,7 @@
  */
 
 import { WORKLOAD_LIMITS } from "./workload"
+import { APP_TIME_ZONE } from "./time-zone"
 import { shiftStaffingState } from "./staffing"
 
 const DAY = 24 * 60 * 60 * 1000
@@ -71,6 +72,8 @@ export type AttentionInput = {
    * waitlist offer, reminder) failed permanently (#599, owner decision 2026-10-04) — never for a
    * temporary incident alone. Org-wide, not tied to one event. */
   addressesToVerifyCount?: number
+  /** IANA time zone of the organisation (#1580); defaults to APP_TIME_ZONE. */
+  timeZone?: string
 }
 
 export type AttentionItem = {
@@ -91,10 +94,14 @@ export type AttentionItem = {
 export type ArchivableEvent = { id: string; title: string; /** ISO date (YYYY-MM-DD), the last day. */ endDate: string }
 
 const startOfUtcDay = (d: Date) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())
+function startOfDayInZone(d: Date, timeZone: string): number {
+  const isoDay = d.toLocaleDateString("sv-SE", { timeZone })
+  return Date.parse(`${isoDay}T00:00:00Z`)
+}
 const plural = (n: number, one: string, many: string) => (n > 1 ? many : one)
 
-export function attentionItems({ now, events, offers, addressesToVerifyCount = 0 }: AttentionInput): AttentionItem[] {
-  const today = startOfUtcDay(now)
+export function attentionItems({ now, events, offers, addressesToVerifyCount = 0, timeZone = APP_TIME_ZONE }: AttentionInput): AttentionItem[] {
+  const today = startOfDayInZone(now, timeZone)
   const items: AttentionItem[] = []
   // Ended for longer than ARCHIVE_GROUP_AFTER_DAYS: lined up here, grouped after the loop.
   const longEnded: AttentionEvent[] = []
@@ -240,8 +247,9 @@ export function attentionItems({ now, events, offers, addressesToVerifyCount = 0
 export function archivableEvents(
   events: { id: string; title: string; endDate: Date; publicStatus: string }[],
   now: Date,
+  timeZone: string = APP_TIME_ZONE,
 ): ArchivableEvent[] {
-  const today = startOfUtcDay(now)
+  const today = startOfDayInZone(now, timeZone)
   const long = events
     .filter((e) => e.publicStatus === "published" && (today - startOfUtcDay(e.endDate)) / DAY > ARCHIVE_GROUP_AFTER_DAYS)
     .map((e) => ({ id: e.id, title: e.title, endDate: new Date(startOfUtcDay(e.endDate)).toISOString().slice(0, 10) }))
