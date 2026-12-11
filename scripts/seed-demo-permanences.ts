@@ -95,6 +95,10 @@ async function main() {
     }
   }
 
+  // The first week of the weekly planning example shows a shift below its minimum.
+  const firstWeekEnd = new Date(addDays(SEASON_START, 7))
+  await prisma.shift.updateMany({ where: { eventId: event.id, roleName: "Mise en rayon", date: { lt: firstWeekEnd } }, data: { minVolunteers: 2 } })
+
   const shiftCount = await prisma.shift.count({ where: { eventId: event.id } })
   console.log(`Épicerie de la Gare : saison du ${draft.startDate} au ${draft.endDate}, ${draft.recurrences.length} permanences, ${shiftCount} créneaux.`)
 

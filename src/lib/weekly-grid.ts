@@ -3,6 +3,7 @@
 
 import { csvDocument } from "./data-export"
 import { normalizeName } from "./gantt-utils"
+import { effectiveMinimum } from "./staffing"
 
 /**
  * The week at a glance (#1507): one grid per calendar week (its days with a shift only), the days as
@@ -21,6 +22,7 @@ export type WeekGridShift = {
   startTime: string
   endTime: string
   capacity: number
+  minVolunteers?: number | null
   displayOrder?: number
   registrations: WeekGridVolunteer[]
 }
@@ -32,6 +34,8 @@ export type WeekCell<S extends WeekGridShift = WeekGridShift> = {
   names: string[]
   registered: number
   capacity: number
+  /** Highest minimum among the shifts below theirs, or null. Full cells are never marked. */
+  belowMinimum: number | null
 }
 
 export type WeekRow<S extends WeekGridShift = WeekGridShift> = {
@@ -102,7 +106,13 @@ function cellOf<S extends WeekGridShift>(shifts: S[]): WeekCell<S> {
     .map((v) => ({ name: weekName(v), sort: `${normalizeName(v.firstName)} ${normalizeName(v.lastName)}` }))
     .sort((a, b) => a.sort.localeCompare(b.sort, "fr"))
     .map((p) => p.name)
-  return { shifts, names, registered: people.length, capacity: shifts.reduce((n, s) => n + s.capacity, 0) }
+  const capacity = shifts.reduce((n, s) => n + s.capacity, 0)
+  // Check each shift separately. A full cell has no count to frame, even if one overbooked shift offsets another below its minimum.
+  const belowMinimum = people.length < capacity ? shifts.reduce((highest, s) => {
+    const minimum = effectiveMinimum(s)
+    return minimum !== null && s.registrations.length < minimum ? Math.max(highest, minimum) : highest
+  }, 0) : 0
+  return { shifts, names, registered: people.length, capacity, belowMinimum: belowMinimum || null }
 }
 
 /**
@@ -176,11 +186,20 @@ export function rowTitle(row: Pick<WeekRow, "label" | "startTime" | "endTime">):
   return rowTimeShown(row) ? `${row.label} ${range}` : row.label
 }
 
-/** « Anna M., Hoa N. (2/3) », « aucun inscrit (0/3) », or "" without a shift: one CSV cell. */
+/** The same shortage in the CSV and in the sheet's spoken count. */
+export function weekCellMinimumText(cell: WeekCell, spoken = false): string {
+  if (cell.belowMinimum === null) return ""
+  const shared = cell.shifts.length > 1 ? "dont un créneau " : ""
+  const threshold = spoken ? `de ${cell.belowMinimum}` : `(${cell.belowMinimum})`
+  return `${shared}sous le minimum ${threshold}`
+}
+
+/** The names, fill and minimum status for one CSV cell, or "" without a shift. */
 export function cellText(cell: WeekCell | null): string {
   if (!cell) return ""
-  const figures = `(${cell.registered}/${cell.capacity})`
-  return cell.names.length ? `${cell.names.join(", ")} ${figures}` : `aucun inscrit ${figures}`
+  const names = cell.names.length ? cell.names.join(", ") : "aucun inscrit"
+  const minimum = weekCellMinimumText(cell)
+  return `${names} (${cell.registered}/${cell.capacity})${minimum ? ` · ${minimum}` : ""}`
 }
 
 const csvDate = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`

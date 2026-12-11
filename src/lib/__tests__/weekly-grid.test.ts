@@ -77,6 +77,39 @@ describe("buildWeeks", () => {
     expect(rows[0].cells[0]).toMatchObject({ names: ["Anna M."], registered: 1, capacity: 5 })
   })
 
+  it("keeps the highest unmet minimum when shifts share a cell", () => {
+    const reached = [
+      { firstName: "Aline", lastName: "Dupraz" },
+      { firstName: "Bastien", lastName: "Meylan" },
+      { firstName: "Chloé", lastName: "Dubois" },
+      { firstName: "David", lastName: "Perret" },
+      { firstName: "Emma", lastName: "Rossi" },
+    ]
+    const [week] = buildWeeks([
+      shift({ minVolunteers: 2, registrations: [anna] }),
+      shift({ capacity: 5, minVolunteers: 4, registrations: [hoa] }),
+      shift({ capacity: 6, minVolunteers: 5, registrations: reached }),
+    ])
+    expect(week.groups[0].rows[0].cells[0]).toMatchObject({ registered: 7, capacity: 14, belowMinimum: 4 })
+  })
+
+  it("leaves a full shared cell unmarked even when one shift is below its minimum", () => {
+    const [week] = buildWeeks([
+      shift({ capacity: 2, minVolunteers: 2, registrations: [anna] }),
+      shift({ capacity: 2, registrations: [hoa, bilal, { firstName: "Chloé", lastName: "Dubois" }] }),
+    ])
+    expect(week.groups[0].rows[0].cells[0]).toMatchObject({ registered: 4, capacity: 4, belowMinimum: null })
+  })
+
+  it("leaves full cells and shifts without an unmet minimum unmarked", () => {
+    const [week] = buildWeeks([
+      shift({ date: "2026-11-30", capacity: 1, minVolunteers: 1, registrations: [anna] }),
+      shift({ date: "2026-12-01", minVolunteers: 1, registrations: [anna] }),
+      shift({ date: "2026-12-02" }),
+    ])
+    expect(week.groups[0].rows[0].cells.map((cell) => cell?.belowMinimum)).toEqual([null, null, null])
+  })
+
   it("makes one week per calendar week, a week across two months included, in order", () => {
     const weeks = buildWeeks([
       shift({ date: "2026-12-07" }),
@@ -137,6 +170,26 @@ describe("weeklyCsv", () => {
   it("neutralises a name a spreadsheet would read as a formula", () => {
     const csv = weeklyCsv(buildWeeks([shift({ registrations: [{ firstName: "=HYPERLINK(1)", lastName: "X" }] })]))
     expect(csv).toContain("'=HYPERLINK(1) X. (1/3)")
+  })
+
+  it("appends a shortage to the existing CSV cell only below the minimum", () => {
+    const csv = weeklyCsv(buildWeeks([
+      shift({ date: "2026-11-30", minVolunteers: 2, registrations: [anna] }),
+      shift({ date: "2026-12-01", minVolunteers: 2, registrations: [anna, hoa] }),
+      shift({ date: "2026-12-02", minVolunteers: 2, registrations: [anna, bilal, hoa] }),
+      shift({ date: "2026-12-03", registrations: [anna] }),
+    ]))
+    expect(csv).toContain("Accueil;09:00–12:00;Anna M. (1/3) · sous le minimum (2);Anna M., Hoa N. (2/3);Anna M., Bilal E., Hoa N. (3/3);Anna M. (1/3)\r\n")
+  })
+
+  it("keeps shortages visible when several shifts share a cell", () => {
+    const csv = weeklyCsv(buildWeeks([
+      shift({ minVolunteers: 2, registrations: [anna] }),
+      shift({ minVolunteers: 1, registrations: [anna, bilal, hoa] }),
+      shift({ date: "2026-12-01", minVolunteers: 1, registrations: [anna] }),
+      shift({ date: "2026-12-01", minVolunteers: 1, registrations: [hoa] }),
+    ]))
+    expect(csv).toContain("(4/6) · dont un créneau sous le minimum (2);Anna M., Hoa N. (2/6)")
   })
 
   it("says so when there is no shift at all", () => {

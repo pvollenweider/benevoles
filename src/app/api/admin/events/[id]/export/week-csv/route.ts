@@ -28,7 +28,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
         where: { status: { not: "cancelled" }, ...sector.shiftWhere },
         orderBy: [{ date: "asc" }, { startTime: "asc" }, { displayOrder: "asc" }],
         select: {
-          roleName: true, label: true, date: true, startTime: true, endTime: true, capacity: true, displayOrder: true,
+          roleName: true, label: true, date: true, startTime: true, endTime: true, capacity: true, minVolunteers: true, displayOrder: true,
           registrations: { where: { status: "active" }, select: { volunteer: { select: { firstName: true, lastName: true } } } },
         },
       },
@@ -38,7 +38,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
   const csv = weeklyCsv(buildWeeks(event.shifts.map((s) => ({
     roleName: s.roleName, label: s.label, date: s.date.toISOString().slice(0, 10),
-    startTime: s.startTime, endTime: s.endTime, capacity: s.capacity, displayOrder: s.displayOrder,
+    startTime: s.startTime, endTime: s.endTime, capacity: s.capacity, minVolunteers: s.minVolunteers, displayOrder: s.displayOrder,
     registrations: s.registrations.map((r) => r.volunteer),
   }))))
 
