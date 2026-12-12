@@ -39,6 +39,20 @@ describe("contactPhoneLines", () => {
     ])
   })
 
+  // A comparison on the last digits only would let a foreign number with the same tail pass as the
+  // profile's own and lose its « non vérifié » note.
+  it("still flags a number that only shares its last digits with the profile's", () => {
+    for (const typed of ["+33 7 91 11 22 33", "+49 79 111 22 33", "079 111 22 330", "79 111 22 33"]) {
+      expect(contactPhoneLines({ phone: typed, source: "public_form", volunteer: { phone: "079 111 22 33" } })[0].note).toBe(PHONE_NOTE_SIGNUP)
+    }
+  })
+
+  it("treats « 0041 », « +41 » and « 0 » spellings of one number as equal", () => {
+    for (const typed of ["0041 79 111 22 33", "+41791112233", "079-111-22-33"]) {
+      expect(contactPhoneLines({ phone: typed, source: "public_form", volunteer: { phone: "079 111 22 33" } })[0].note).toBeNull()
+    }
+  })
+
   it("keeps the number first: the first line is what contactPhone returns", () => {
     const reg = { phone: " 079 111 22 33 ", source: "public_form", volunteer: { phone: "079 222 33 44" } }
     expect(contactPhoneLines(reg)[0].phone).toBe(contactPhone(reg))
