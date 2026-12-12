@@ -119,9 +119,16 @@ test("« Mon calendrier »: a read-only subscription, never the personal link, t
   const subscribe = card.getByRole("link", { name: "S'abonner avec l'agenda de cet appareil" })
   await expect(subscribe).toHaveAttribute("href", /^webcal:\/\/.+\/calendar\.ics$/)
   expect(await subscribe.getAttribute("href")).not.toContain(token)
-  await expect(card.getByRole("link", { name: "Télécharger tout mon planning (fichier .ics)" })).toBeVisible()
+  const download = card.getByRole("link", { name: "Télécharger tout mon planning (fichier pour agenda)" })
+  await expect(download).toBeVisible()
 
-  await card.getByText("Google Agenda ou autre agenda en ligne").click()
+  const summary = card.getByText("Google Agenda ou autre agenda en ligne", { exact: true })
+  await summary.press("Enter")
+  const copy = card.getByRole("button", { name: "Copier l'adresse de l'abonnement" })
+  await expect(copy).toBeVisible()
+  for (const control of [subscribe, download, summary, copy]) {
+    expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+  }
   const address = (await card.locator("span[translate=no]").textContent())!.trim()
   expect(address).toMatch(/^https?:\/\/.+\/calendar\.ics$/)
   const path = new URL(address).pathname
