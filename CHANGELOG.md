@@ -43,6 +43,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Tests** : le test de la page des responsables de poste lisait le titre de l'onglet avant sa mise à jour et échouait parfois sur une machine lente, ce qui a bloqué un déploiement. Il attend maintenant ce titre. <!-- interne -->
 - **Pages d'événement** : un titre « Success » ne masque plus la page de confirmation d'inscription ; ce titre est refusé (#1582).
 
+### Sécurité
+
+- **« Réactiver mon espace » : une limite par destinataire** : le formulaire public peut viser l'adresse de n'importe quel administrateur d'un espace désactivé. Le lien de réactivation compte maintenant dans le plafond d'envois par adresse et par heure, comme les autres messages déclenchés depuis une page publique. <!-- interne -->
+
 ## [2.10.0] — 2026-12-07
 
 ### En bref

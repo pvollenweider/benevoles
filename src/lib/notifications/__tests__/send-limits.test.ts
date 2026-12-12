@@ -39,6 +39,11 @@ describe("email sending limits (#810)", () => {
     expect(sendWindows(null, "release_available", tight).map((w) => w.name)).toEqual(["global_per_minute"])
   })
 
+  it("caps the reactivation link per recipient: the public form can name any administrator's address", () => {
+    expect(sendWindows("org-1", "org_reactivation", tight, "a@b.ch").map((w) => w.name)).toEqual(["recipient_per_hour", "global_per_minute", "org_per_minute", "org_per_day"])
+    expect(sendWindows("org-1", "org_reactivation", tight, "a@b.ch")[0].key).not.toContain("a@b.ch")
+  })
+
   it("holds an email over the per-minute rate, with when to try again, and alerts once", async () => {
     const store = memoryStore()
     const alert = vi.fn()
