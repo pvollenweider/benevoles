@@ -1,5 +1,3 @@
-<!-- BROUILLON : texte écrit par l'agent, à relire par le propriétaire avant fusion : section « À ne pas confondre ». -->
-
 # Citer benevol.app
 
 Vous écrivez un article, une fiche d'annuaire ou une réponse à quelqu'un qui cherche un outil ? Cette page donne le nom exact, des descriptions à reprendre telles quelles, et des faits vérifiables, chacun avec la page qui le détaille.
