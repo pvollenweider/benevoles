@@ -13,7 +13,7 @@ benevol.app est un logiciel libre de planning pour bénévoles : l'association p
 ## Trois façons de s'en servir
 
 - **Utiliser le service hébergé.** Il est gratuit aujourd'hui, sans abonnement ni fonction payante : [demandez un espace](https://www.benevol.app/inscription), puis suivez [Créer son premier événement](content/guide/creer-son-premier-evenement.md). La page [Tarifs](https://www.benevol.app/tarifs) dit ce qui est compris et comment le projet est financé.
-- **L'installer sur votre serveur.** Le code est libre, sous licence AGPL : voir [Déploiement](docs/deploiement.md) et [Configuration](docs/configuration.md), ou [l'essayer d'abord sur votre machine](#essayer-sur-votre-machine).
+- **L'installer sur votre serveur.** Le code est libre, sous licence AGPL : suivre le [guide d'auto-hébergement](docs/auto-hebergement.md) (Docker Compose), avec [Déploiement](docs/deploiement.md) et [Configuration](docs/configuration.md) pour le détail, ou [l'essayer d'abord sur votre machine](#essayer-sur-votre-machine).
 - **Contribuer.** [CONTRIBUTING.md](CONTRIBUTING.md) décrit la mise en place, les conventions et les tests ; le [démarrage rapide](#démarrage-rapide-dev) est plus bas.
 
 Si vous utilisez benevol.app et voulez soutenir son développement, un café est toujours apprécié : [buymeacoffee.com/benevol.app](https://buymeacoffee.com/benevol.app).
@@ -39,7 +39,7 @@ docker logs benevoles-essai-ready-1 2>&1 | sed 's/Mot de passe  .*/Mot de passe 
 
 Pour tout arrêter et effacer : `docker compose -f docker-compose.essai.yml down -v`.
 
-Ce fichier sert à essayer, pas à installer : les ports ne répondent que sur votre machine, et l'image `latest` change à chaque mise à jour du service. Pour une vraie installation, voir [Déploiement](docs/deploiement.md). Sur un Mac Apple Silicon, l'image (construite pour amd64) tourne en émulation, un peu plus lentement.
+Ce fichier sert à essayer, pas à installer : les ports ne répondent que sur votre machine, et l'image `latest` change à chaque mise à jour du service. Pour une vraie installation, suivre le [guide d'auto-hébergement](docs/auto-hebergement.md). Sur un Mac Apple Silicon, l'image (construite pour amd64) tourne en émulation, un peu plus lentement.
 
 ## Documentation
 
@@ -51,6 +51,7 @@ Ce fichier sert à essayer, pas à installer : les ports ne répondent que sur v
 | [Présentation des fonctionnalités](content/pages/FEATURES.md) | Page publique `/fonctionnalites`, par besoins |
 | [Architecture](docs/architecture.md) | Découpage du code, multi-tenant, flux principaux |
 | [Configuration](docs/configuration.md) | Toutes les variables d'environnement |
+| [Auto-hébergement](docs/auto-hebergement.md) | Installer sa propre instance avec Docker Compose, pas à pas |
 | [Déploiement](docs/deploiement.md) | Docker, Kubernetes, CI/CD, sauvegardes |
 | [Double authentification](docs/double-authentification.md) | Second facteur du super admin : activation, codes de secours, réinitialisation d'urgence |
 | [Rôles et permissions](docs/roles-et-permissions.md) | Bénévoles, admins, super admin, isolation entre organisations |
@@ -236,6 +237,8 @@ Avec Docker Compose, le service `cron` de `docker-compose.yml` fait ces cinq app
 docker compose up -d                       # première installation, après avoir écrit .env
 git pull && docker compose up -d --build   # mise à jour
 ```
+
+Installation complète, pas à pas (image publiée, HTTPS, sauvegarde, mise à jour) : [docs/auto-hebergement.md](docs/auto-hebergement.md).
 
 `POSTGRES_PASSWORD` est obligatoire et PostgreSQL n'est pas publié sur l'hôte. Fichier `.env`, variables transmises, tâches planifiées et contrôle de santé : [docs/deploiement.md](docs/deploiement.md#docker-compose). Installation existante : [Mettre à jour une installation Compose existante](docs/deploiement.md#mettre-à-jour-une-installation-compose-existante).
 

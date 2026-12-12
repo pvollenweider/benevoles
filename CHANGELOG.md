@@ -22,6 +22,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Documentation
 
+- **Guide d'auto-hébergement avec Docker Compose** (`docs/auto-hebergement.md`, #761) : installation par l'image publiée, HTTPS avec un sous-domaine par organisation (exemple Caddy), première connexion, sauvegarde, restauration, mise à jour et vérifications. Les commandes ont été exécutées sur deux machines neuves ; la dernière section dit ce qui reste à confirmer sur une installation réelle (certificat wildcard par un vrai fournisseur DNS, serveur SMTP réel, construction depuis les sources). <!-- interne -->
 - **`PRODUCT.md`** : retrait de la section « Register », que l'outil de revue d'interface ne lit plus. <!-- interne -->
 - **`PRODUCT.md` complété** : plateforme, positionnement, contexte d'usage (avant, pendant, jour J, après), preuves citables et à ne jamais fabriquer, principes produit. <!-- interne -->
 
