@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type Ref } from "react"
 import { REPLAY_CANDIDATES_LOAD_ERROR, STORY_CANDIDATES_LOAD_ERROR } from "@/lib/event-log-explorer"
 
 /** Shown on programmatic focus after a keyboard action only; a mouse user sees no ring. */
-const FOCUS_TARGET = "focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+const FOCUS_TARGET = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 
 /** `focusRef` makes the text a focus target (never a tab stop): a picker moves the focus to it after « Réessayer ». */
 export function EmptyTabPrompt({ text, focusRef }: { text: string; focusRef?: Ref<HTMLDivElement> }) {
