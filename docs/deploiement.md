@@ -35,6 +35,8 @@ Une installation qui dure épingle un `sha-…` ou un digest (`docker inspect --
 
 ## Docker Compose
 
+Pour installer une instance pas à pas (image publiée, HTTPS avec un sous-domaine par organisation, première connexion, sauvegarde, restauration, mise à jour), suivre [auto-hebergement.md](auto-hebergement.md). Cette section décrit ce que fait `docker-compose.yml`.
+
 Nouvelle installation : placer les secrets dans un fichier `.env` à côté de `docker-compose.yml` (lu par Compose, à ne jamais commiter), puis lancer la stack.
 
 ```bash
