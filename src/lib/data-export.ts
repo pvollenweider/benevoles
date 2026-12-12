@@ -210,7 +210,7 @@ export type ArchiveInput = {
   exportedAt: Date
 }
 
-const SECRET_KEYS = new Set(["editToken", "editTokenHash", "editTokenEnc", "editTokenLegacy", "token", "tokenHash", "tokenEnc", "tokenLegacy", "passwordHash"])
+const SECRET_KEYS = new Set(["editToken", "editTokenHash", "editTokenEnc", "editTokenLegacy", "orgLinkTokenHash", "orgLinkTokenEnc", "orgLinkTokenLegacy", "token", "tokenHash", "tokenEnc", "tokenLegacy", "passwordHash"])
 
 /** Removes every access token or hash: an archive is data, never a way in. */
 export function stripSecrets<T>(v: T): T {

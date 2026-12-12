@@ -6,7 +6,7 @@ vi.mock("@/lib/workload-guard", async (importOriginal) => ({
   committedDuty: vi.fn(async () => []), checkScheduleEdit: vi.fn(async () => []),
 }))
 import { applySelect, expectNoSecretFields, secretKeyPaths } from "./helpers/no-secret-fields"
-import { REGISTRATION_ADMIN_SELECT, SECTOR_LEADER_ADMIN_SELECT } from "@/lib/admin-row-selects"
+import { REGISTRATION_ADMIN_SELECT, SECTOR_LEADER_ADMIN_SELECT, VOLUNTEER_ADMIN_SELECT } from "@/lib/admin-row-selects"
 
 // Admin responses never carry a link token, its hash or its encrypted copy (#1009). The mocked
 // models answer like Prisma does (applySelect): a route that forgets its `select` hands back the
@@ -17,7 +17,7 @@ vi.mock("@/lib/auth-guard", () => ({
   requireOrgSession: vi.fn(async () => ({ db: m.db, organizationId: "org-a", session: { user: { id: "adm-1", email: "lea@org-a.org", role: "admin", organizationId: "org-a" } } })),
 }))
 vi.mock("@/lib/prisma", () => ({ prisma: { volunteer: { findFirst: vi.fn(async () => null), update: vi.fn() } } }))
-vi.mock("@/lib/event-log", () => ({ logEvent: vi.fn(async () => "log-1"), adminActor: () => ({ type: "admin", id: "adm-1" }) }))
+vi.mock("@/lib/event-log", () => ({ logEvent: vi.fn(async () => "log-1"), adminActor: () => ({ type: "admin", id: "adm-1" }), diffFields: () => null }))
 vi.mock("@/lib/notifications/outbox", () => ({ enqueueNotifications: vi.fn(async () => []), deliverAfterResponse: () => {}, collectNotifications: () => ({ send: vi.fn(), payloads: [] }) }))
 vi.mock("@/lib/notifications", () => ({ sendNotification: vi.fn(async () => ({ ok: true })) }))
 vi.mock("@/lib/notifications/added-by-organizer", () => ({ queueAddedByOrganizer: vi.fn() }))
@@ -28,7 +28,13 @@ const SECRETS = { tokenLegacy: "clear-token", tokenHash: "h".repeat(64), tokenEn
 const REG_SECRETS = { editTokenLegacy: "clear-token", editTokenHash: "h".repeat(64), editTokenEnc: "v2:k1:iv:tag:ct" }
 
 const leaderRow = () => ({ id: "l1", eventId: "evt-1", roleName: "Bar", name: "Alice", email: "a@x.com", createdAt: new Date("2026-09-01"), ...SECRETS })
-const volunteerRow = () => ({ id: "v1", organizationId: "org-a", firstName: "René", lastName: "Meyer", email: "r@x.com", phone: null, tags: [], active: true, notes: null, createdAt: new Date("2026-01-01") })
+// The organisation-wide personal link of a member (#1429): a full Volunteer row carries these too.
+const ORG_LINK_SECRETS = { orgLinkTokenHash: "h".repeat(64), orgLinkTokenEnc: "v2:k1:iv:tag:ct", orgLinkTokenLegacy: "clear-org-token" }
+const volunteerRow = () => ({
+  id: "v1", organizationId: "org-a", firstName: "René", lastName: "Meyer", email: "r@x.com", phone: null, tags: [], active: true, notes: null,
+  birthDate: null, availabilityPeriods: [], availabilityNote: null, mergedIntoId: null, mergedAt: null, erasedAt: null, orgLinkIssuedAt: new Date("2026-01-02"),
+  createdAt: new Date("2026-01-01"), updatedAt: new Date("2026-01-01"), ...ORG_LINK_SECRETS,
+})
 const shiftRow = () => ({ id: "s1", eventId: "evt-1", roleName: "Bar", label: "Bar", capacity: 5, status: "open", date: new Date("2030-07-04"), startTime: "10:00", endTime: "12:00" })
 const registrationRow = () => ({
   id: "r1", eventId: "evt-1", shiftId: "s1", volunteerId: "v1", status: "active", source: "admin_manual", comment: null, phone: null,
@@ -73,6 +79,14 @@ describe("no-secret-fields helper", () => {
   it("the shared allow-lists name no secret column", () => {
     expectNoSecretFields(SECTOR_LEADER_ADMIN_SELECT)
     expectNoSecretFields(REGISTRATION_ADMIN_SELECT)
+    expectNoSecretFields(VOLUNTEER_ADMIN_SELECT)
+  })
+
+  it("the Volunteer allow-list keeps every readable column and none of the org link token", () => {
+    expect(Object.keys(VOLUNTEER_ADMIN_SELECT).sort()).toEqual([
+      "active", "availabilityNote", "availabilityPeriods", "birthDate", "createdAt", "email", "erasedAt", "firstName", "id", "lastName",
+      "mergedAt", "mergedIntoId", "notes", "orgLinkIssuedAt", "organizationId", "phone", "tags", "updatedAt",
+    ])
   })
 })
 
@@ -172,6 +186,27 @@ describe("main admin lists carry no secret fields (#1009)", () => {
     const { GET } = await import("@/app/api/admin/members/route")
     const body = await (await GET(json("/api/admin/members", "GET"))).json()
     expect(body).toHaveLength(1)
+    expect(body[0].firstName).toBe("René")
+    expectNoSecretFields(body)
+  })
+
+  it("POST /api/admin/members returns the created member without the org link token", async () => {
+    m.db = { volunteer: { findFirst: vi.fn(async () => null), create: answers(volunteerRow) } }
+    const { POST } = await import("@/app/api/admin/members/route")
+    const res = await POST(json("/api/admin/members", "POST", { firstName: "René", lastName: "Meyer", email: "r@x.com" }))
+    expect(res.status).toBe(201)
+    const body = await res.json()
+    expect(body.id).toBe("v1")
+    expectNoSecretFields(body)
+  })
+
+  it("PATCH /api/admin/members/[id] returns the updated member without the org link token", async () => {
+    m.db = { volunteer: { findFirst: vi.fn(async () => ({ ...volunteerRow(), email: "r@x.com" })), update: answers(volunteerRow) } }
+    const { PATCH } = await import("@/app/api/admin/members/[id]/route")
+    const res = await PATCH(json("/api/admin/members/v1", "PATCH", { notes: "ok" }), params({ id: "v1" }))
+    expect(res.status).toBe(200)
+    const body = await res.json()
+    expect(body.id).toBe("v1")
     expectNoSecretFields(body)
   })
 

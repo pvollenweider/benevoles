@@ -11,7 +11,7 @@ import { ACCENT_KEYS } from "@/lib/event-accent"
 import { SHIFT_VIEW_SETTINGS } from "@/lib/shift-view"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { reportError } from "@/lib/report-error"
-import { REGISTRATION_ADMIN_SELECT } from "@/lib/admin-row-selects"
+import { REGISTRATION_ADMIN_SELECT, VOLUNTEER_ADMIN_SELECT } from "@/lib/admin-row-selects"
 import { titlesMatch } from "@/lib/confirm-title"
 import { adminActor, diffFields, logEvent } from "@/lib/event-log"
 import { z } from "zod"
@@ -80,7 +80,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     include: {
       shifts: {
         // Never the personal link's token (#1009).
-        include: { registrations: { where: { status: "active" }, select: { ...REGISTRATION_ADMIN_SELECT, volunteer: true } } },
+        include: { registrations: { where: { status: "active" }, select: { ...REGISTRATION_ADMIN_SELECT, volunteer: { select: VOLUNTEER_ADMIN_SELECT } } } },
         orderBy: [{ date: "asc" }, { displayOrder: "asc" }, { startTime: "asc" }],
       },
     },

@@ -10,6 +10,7 @@ import { cappedText, memberTagsSchema } from "@/lib/text-limits-schema"
 import { MEMBER_NAME_MAX, MEMBER_NOTES_MAX, MEMBER_PHONE_MAX } from "@/lib/text-limits"
 import { availabilitySchema } from "@/lib/availability"
 import { isUniqueViolation } from "@/lib/registration-capacity"
+import { VOLUNTEER_ADMIN_SELECT } from "@/lib/admin-row-selects"
 import { memberWriteRefusal } from "@/lib/member-erasure"
 import { addressCorrected } from "@/lib/member-address-change"
 import { SEND_TRANSACTION_OPTIONS } from "@/lib/invitation-sending"
@@ -80,7 +81,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   let renewal: Awaited<ReturnType<typeof renewMemberLinks>> | null = null
   try {
     if (newEmail === undefined) {
-      volunteer = await db.volunteer.update({ where: { id }, data: updateData })
+      volunteer = await db.volunteer.update({ where: { id }, data: updateData, select: VOLUNTEER_ADMIN_SELECT })
     } else {
       const outcome = await db.$transaction(async (tx) => {
         await tx.$queryRaw`SELECT id FROM "Volunteer" WHERE id = ${id} FOR UPDATE`
@@ -88,7 +89,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         if (!locked) return { notFound: true as const }
         const refusal = memberWriteRefusal(locked)
         if (refusal) return { refused: refusal }
-        const updated = await tx.volunteer.update({ where: { id }, data: updateData })
+        const updated = await tx.volunteer.update({ where: { id }, data: updateData, select: VOLUNTEER_ADMIN_SELECT })
         const renewed = addressCorrected(locked.email, updated.email)
           ? await renewMemberLinks(tx as unknown as Tx, {
             organizationId,

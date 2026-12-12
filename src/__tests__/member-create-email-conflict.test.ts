@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, it, expect, vi, beforeEach } from "vitest"
+import { VOLUNTEER_ADMIN_SELECT } from "@/lib/admin-row-selects"
 
 // Two organisers adding one address at the same moment: the second request passes the findFirst
 // check and hits the unique key on create. It must answer the 409, not a 500.
@@ -61,6 +62,6 @@ describe("POST /api/admin/members: email already used", () => {
     setup(vi.fn().mockResolvedValue(null), create)
     const res = await post(body)
     expect(res.status).toBe(201)
-    expect(create).toHaveBeenCalledWith({ data: expect.objectContaining({ email: "a@x.com" }) })
+    expect(create).toHaveBeenCalledWith({ data: expect.objectContaining({ email: "a@x.com" }), select: VOLUNTEER_ADMIN_SELECT })
   })
 })
