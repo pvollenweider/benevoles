@@ -9,6 +9,7 @@
  */
 
 import { attendanceStateOf } from "./attendance-state"
+import { plural } from "./plural"
 
 export type ActivityFact = {
   at: Date
@@ -87,6 +88,5 @@ export function memberTimeline(s: ActivitySources): ActivityFact[] {
 export function activitySummary(s: ActivitySources): string {
   const events = new Set(s.registrations.filter((r) => r.status === "active").map((r) => r.event.id)).size
   const present = s.registrations.filter((r) => r.checkedInAt).length
-  const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`
   return `${plural(events, "événement", "événements")} avec une inscription confirmée, ${plural(present, "présence pointée", "présences pointées")}.`
 }

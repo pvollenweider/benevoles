@@ -22,6 +22,7 @@ import type { DraftProblem } from "@/lib/draft-assignments"
 import { useHidesColumns } from "@/components/admin/members/useHidesColumns"
 import ModalShell from "@/components/admin/ModalShell"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
+import { plural } from "@/lib/plural"
 
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 const linkClass = `font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded ${focusRing}`
@@ -55,7 +56,6 @@ const COVERAGE_ID = "day-coverage"
 
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
 const personName = (r: Pick<BoardRow, "firstName" | "lastName">) => `${r.firstName} ${r.lastName}`.trim()
-const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`
 
 /** « Bar · Soir » read « Bar, Soir »: the middle dot is shown, never spoken. */
 function ShiftName({ name }: { name: string }) {

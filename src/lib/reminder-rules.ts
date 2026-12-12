@@ -23,6 +23,7 @@ import {
 } from "./reminder-groups"
 import { ORG_INACTIVE_REASON } from "./outbox-org-cancel-reason"
 import { ORG_PENDING_REASON } from "./outbox-org-pending-reason"
+import { plural } from "./plural"
 
 export const REMINDER_RULE_UNITS = ["hours", "days"] as const
 export type ReminderRuleUnit = (typeof REMINDER_RULE_UNITS)[number]
@@ -648,8 +649,6 @@ export function reminderPreviewView(preview: CustomReminderPreview): CustomRemin
         shiftCount: preview.shiftCount,
       }
 }
-
-const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`
 
 /** « jeudi 12 juin à 08:00 », in the organisation's zone. */
 function previewMoment(iso: string, timeZone: string): string {

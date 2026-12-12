@@ -4,6 +4,7 @@
 import { toMin, toMinEnd } from "./gantt-utils"
 import { localDateTimeToUtc } from "./time-zone"
 import { contactText, onSiteContact, ORG_CONTACT_LABEL, sectorLeaderLabel, telHref, type ShiftInfo } from "./shift-info"
+import { plural } from "./plural"
 
 /**
  * Volunteer self-cancellation (#946). Pure (no Prisma): shared by the DELETE route (the source of
@@ -109,8 +110,6 @@ export function isLateWithdrawal(shiftStart: Date, now: Date): boolean {
 }
 
 // ── Words ───────────────────────────────────────────────────────────────────
-
-const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`
 
 /** « 2 jours », « 4 heures », « 1 jour et 6 heures »; null without an earlier deadline. */
 export function cancelDeadlineLabel(s: CancelDeadlineSetting | null | undefined): string | null {

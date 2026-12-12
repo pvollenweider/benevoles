@@ -23,6 +23,7 @@ import {
 import type { ProposalPageData } from "@/lib/proposal-page-data"
 import { useHidesColumns } from "@/components/admin/members/useHidesColumns"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
+import { plural } from "@/lib/plural"
 
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 const linkClass = `font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded ${focusRing}`
@@ -47,7 +48,6 @@ function StateBadge({ run }: { run: { status: string; outcome: string | null; st
   return <span className={`inline-block rounded-full border border-transparent px-2 py-0.5 text-xs font-medium ${TONE_CLASS[runTone(run)]}`}>{runStateLabel(run)}</span>
 }
 
-const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`
 const isDone = (r: { status: string } | null) => !!r && r.status !== "queued" && r.status !== "running"
 const runDate = (d: Date | string, timeZone: string) => new Date(d).toLocaleString("fr-FR", { timeZone, day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })
 
