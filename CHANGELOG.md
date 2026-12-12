@@ -11,10 +11,6 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ## [Unreleased]
 
-### Modifié
-
-- Factorisation des helpers partagés de durée (`fmtDuration`), d'accents (`fold`) et du libellé « Pas de réponse » (`NO_ANSWER_TEXT`) (#1573). <!-- interne -->
-
 ### Ajouté
 
 - Le **Planning de la semaine** encadre l'effectif d'un créneau sous le minimum. Le CSV l'indique en toutes lettres dans la case. Le mode affiche masque le cadre avec les effectifs (#1664).
@@ -36,6 +32,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Boîte des rejets, erreur du serveur de messagerie** : quand le scan de la boîte des rejets échoue, l'événement Sentry indique maintenant la commande refusée, le statut et le code de réponse du serveur, sans texte du serveur ni adresse. <!-- interne -->
 - **Un seul helper `plural`** (#1571) : les quinze copies identiques de la fonction qui écrit un nombre avec son nom (« 1 place », « 3 places ») sont remplacées par celle de `src/lib/plural.ts`. Aucun texte ne change. <!-- interne -->
 - **Un seul helper `isoDay`** (#1572) : les copies identiques de la fonction qui donne le jour `AAAA-MM-JJ` d'une date sont remplacées par celle de `src/lib/iso-day.ts`, un module sans dépendance. Aucun comportement ne change. <!-- interne -->
+- Factorisation des helpers partagés de durée (`fmtDuration`), d'accents (`fold`) et du libellé « Pas de réponse » (`NO_ANSWER_TEXT`) (#1573). <!-- interne -->
 
 ### Corrigé
 
