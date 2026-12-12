@@ -3,6 +3,7 @@
 
 import { prisma } from "./prisma"
 import { reportError } from "./report-error"
+import { canonicalIp, rateLimitGroup } from "./ip-address"
 
 /**
  * Fixed-window rate limiter, shared by every app replica (#322).
@@ -212,7 +213,7 @@ export async function isRateLimited(ip: string, route: string, limit: number, us
 export type ClientHeaders = { headers: Pick<Headers, "get"> }
 
 /**
- * Client IP as seen by our own reverse proxy (#289).
+ * The address our own reverse proxy saw (#289), as text.
  *
  * `X-Forwarded-For` is a list each proxy appends to: `client-supplied…, what proxy 1 saw, …`.
  * The leftmost entries are whatever the client chose to send, so keying rate limits on them
@@ -220,7 +221,7 @@ export type ClientHeaders = { headers: Pick<Headers, "get"> }
  * proxy closest to us: counted from the right, TRUSTED_PROXY_HOPS entries in (1 = the rightmost,
  * Traefik in front of the pod; raise it only if another proxy/LB appends in front of Traefik).
  */
-export function getClientIp(req: ClientHeaders): string {
+function forwardedAddress(req: ClientHeaders): string {
   const hops = Math.max(1, Number.parseInt(process.env.TRUSTED_PROXY_HOPS ?? "1", 10) || 1)
   const chain = (req.headers.get("x-forwarded-for") ?? "")
     .split(",")
@@ -228,4 +229,24 @@ export function getClientIp(req: ClientHeaders): string {
     .filter(Boolean)
   if (chain.length > 0) return chain[Math.max(0, chain.length - hops)]
   return req.headers.get("x-real-ip")?.trim() || "unknown"
+}
+
+/**
+ * What a rate limit counts in (SEC-002): the client's address, with an IPv6 client grouped by its
+ * /64, because one household or phone holds the whole /64 and could otherwise take a fresh bucket
+ * for every request. A carrier that puts many customers behind one /64 shares a bucket, as many
+ * customers behind one IPv4 NAT already do. For an exact match (the block list) use
+ * `getExactClientIp`.
+ */
+export function getClientIp(req: ClientHeaders): string {
+  return rateLimitGroup(forwardedAddress(req))
+}
+
+/**
+ * The client's own address in one canonical spelling (SEC-002), for an exact match: the sign-up
+ * block list. Text that is not an address (« unknown ») is returned as it is.
+ */
+export function getExactClientIp(req: ClientHeaders): string {
+  const raw = forwardedAddress(req)
+  return canonicalIp(raw) ?? raw
 }
