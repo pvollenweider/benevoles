@@ -50,7 +50,9 @@ describe("/continuite-du-service, the service continuity page (#1357)", () => {
     ])
     const faq = parseFaq(section("Questions fréquentes")!.markdown, slugifyHeading)
     expect(faq).not.toBeNull()
-    expect(faq!.length).toBe(3)
+    // The fourth says what protects an association if the maintainer stops.
+    expect(faq!.length).toBe(4)
+    expect(faq!.map((q) => q.question)).toContain("Que se passe-t-il si la personne qui maintient benevol.app arrête ?")
   })
 
   // The retention periods are those of the sub-processing agreement, the only place that sets them.

@@ -329,8 +329,12 @@ describe("LOGICIEL-PLANNING-BENEVOLES.md, the editorial page on volunteer schedu
   it("answers the questions people ask before choosing, every answer short enough to read", () => {
     const faq = page.sections.find((s) => s.id === "questions-frequentes")!.faq!
     expect(faq.map((q) => q.question)).toEqual([
+      "Comment fonctionne un logiciel de planning pour bénévoles ?",
       "Est-ce vraiment gratuit ?",
       "Est-ce adapté à une petite association ?",
+      "Un logiciel de planning est-il utile à une petite association ?",
+      "benevol.app est-il simple à utiliser ?",
+      "Peut-on planifier les bénévoles d'une buvette ?",
       "Les bénévoles doivent-ils créer un compte ?",
       "Faut-il installer une application ?",
       "Peut-on compter les heures de bénévolat pour un financeur ?",
