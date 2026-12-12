@@ -94,6 +94,62 @@ describe("EventForm autosave status (#616)", () => {
     expect(saveAlert()).toHaveTextContent("Les modifications n'ont pas été enregistrées.")
   })
 
+  it("a refused value shows the server's sentence, without « Réessayer », until the next save goes through (#1560)", async () => {
+    vi.useFakeTimers()
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({ ok: false, status: 400, json: async () => ({ error: "La date de fin ne peut pas précéder la date de début." }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ publicStatus: "draft" }) })
+    vi.stubGlobal("fetch", fetchMock)
+    renderForm()
+
+    editTitle("Festival 2026")
+    await debounce()
+
+    // The shared `saveAlert` finder looks for « enregistrées », which this sentence does not hold.
+    const refusal = () => screen.getAllByRole("alert").find((el) => el.textContent?.includes("date de fin"))
+    expect(refusal()).toHaveTextContent("La date de fin ne peut pas précéder la date de début. Les modifications ne sont pas enregistrées tant que cette valeur n'est pas corrigée.")
+    expect(refusal()).not.toHaveTextContent("Les modifications n'ont pas été enregistrées.")
+    expect(screen.queryByRole("button", { name: "Réessayer" })).not.toBeInTheDocument()
+    expect(screen.getByText("Modifications non enregistrées.")).toBeInTheDocument()
+
+    editTitle("Festival 2026, corrigé")
+    await debounce()
+
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(refusal()).toBeUndefined()
+  })
+
+  it("moves the focus to the status line when « Réessayer » goes away under it", async () => {
+    vi.useFakeTimers()
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({ ok: false, status: 500, json: async () => ({}) })
+      .mockResolvedValueOnce({ ok: false, status: 400, json: async () => ({ error: "La date de fin ne peut pas précéder la date de début." }) })
+    vi.stubGlobal("fetch", fetchMock)
+    renderForm()
+
+    editTitle("Festival 2026")
+    await debounce()
+    const retry = screen.getByRole("button", { name: "Réessayer" })
+    retry.focus()
+    await act(async () => { fireEvent.click(retry) })
+    await act(async () => { await vi.advanceTimersByTimeAsync(0) })
+
+    expect(screen.queryByRole("button", { name: "Réessayer" })).not.toBeInTheDocument()
+    expect(screen.getByText("Modifications non enregistrées.")).toHaveFocus()
+  })
+
+  it("a 400 without a sentence keeps the general text and « Réessayer »", async () => {
+    vi.useFakeTimers()
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 400, json: async () => ({}) }))
+    renderForm()
+
+    editTitle("Festival 2026")
+    await debounce()
+
+    expect(saveAlert()).toHaveTextContent("Les modifications n'ont pas été enregistrées.")
+    expect(screen.getByRole("button", { name: "Réessayer" })).toBeInTheDocument()
+  })
+
   it("a network error gives the network text", async () => {
     vi.useFakeTimers()
     const fetchMock = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"))

@@ -45,6 +45,7 @@
 import { shiftInstants } from "./ics"
 import { unionLength, type Interval } from "./interval-union"
 import { attendanceStateOf } from "./attendance-state"
+import { isoDay as dayOf } from "./iso-day"
 
 export type HourRegistration = {
   id: string
@@ -112,8 +113,6 @@ export type EventHourSummary = {
    * included (it is a recorded presence, even though its hours are not attested). */
   noCheckIn: boolean
 }
-
-const dayOf = (d: string | Date): string => (typeof d === "string" ? d.slice(0, 10) : d.toISOString().slice(0, 10))
 
 /** Only `active` registrations on a shift that was never cancelled count — see owner decisions on #556. */
 export function registrationCounts(r: Pick<HourRegistration, "status" | "shift">): boolean {

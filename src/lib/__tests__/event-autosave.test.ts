@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, it, expect } from "vitest"
-import { formatSavedAt, saveErrorText, shouldAnnounceSaved, visibleSaveText } from "../event-autosave"
+import { REFUSED_VALUE_CONSEQUENCE, REFUSED_VALUE_TEXT, formatSavedAt, saveErrorText, saveFailure, shouldAnnounceSaved, visibleSaveText } from "../event-autosave"
 
 describe("visibleSaveText", () => {
   it("is empty when idle", () => {
@@ -57,5 +57,45 @@ describe("shouldAnnounceSaved", () => {
 
   it("would still announce a save coming right after an error even before any announcement", () => {
     expect(shouldAnnounceSaved("error", false)).toBe(true)
+  })
+})
+
+describe("saveFailure (#1560)", () => {
+  const general = { text: "Les modifications n'ont pas été enregistrées.", retry: true }
+
+  it("shows the route's sentence for a refused value, then the consequence, without the retry", () => {
+    expect(saveFailure(400, { error: "La date de fin ne peut pas précéder la date de début." })).toEqual({
+      text: "La date de fin ne peut pas précéder la date de début. Les modifications ne sont pas enregistrées tant que cette valeur n'est pas corrigée.",
+      retry: false,
+    })
+  })
+
+  it("shows a text-over-its-cap sentence as is, although it comes with details", () => {
+    const sentence = "Message de rappel : 2000 caractères au maximum."
+    expect(saveFailure(400, { error: sentence, details: { fieldErrors: {} } })).toEqual({ text: `${sentence} ${REFUSED_VALUE_CONSEQUENCE}`, retry: false })
+  })
+
+  it("never shows a sentence that lists field keys: the general refusal instead, without the retry", () => {
+    const failure = saveFailure(400, { error: "Données invalides (reminderMessage).", details: { fieldErrors: { reminderMessage: ["Too big"] } } })
+    expect(failure).toEqual({ text: REFUSED_VALUE_TEXT, retry: false })
+    expect(failure.text).not.toContain("reminderMessage")
+  })
+
+  it("keeps the general sentence and the retry for a 400 without a sentence", () => {
+    expect(saveFailure(400, {})).toEqual(general)
+    expect(saveFailure(400, { error: "   " })).toEqual(general)
+    expect(saveFailure(400, { error: { fieldErrors: {} } })).toEqual(general)
+    expect(saveFailure(400, null)).toEqual(general)
+  })
+
+  it("keeps the general sentence and the retry for a server failure, whatever its body says", () => {
+    expect(saveFailure(500, {})).toEqual(general)
+    expect(saveFailure(500, { error: "Internal Server Error" })).toEqual(general)
+    expect(saveFailure(502, "Bad Gateway")).toEqual(general)
+  })
+
+  it("does the same for a refusal that is not about a value (session expired, event gone)", () => {
+    expect(saveFailure(401, { error: "Non autorisé" })).toEqual(general)
+    expect(saveFailure(404, { error: "Non trouvé" })).toEqual(general)
   })
 })

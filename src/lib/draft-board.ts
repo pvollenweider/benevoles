@@ -10,6 +10,7 @@ import { spokenTimeRange } from "./spoken-time"
 import { judgeDutyChange, workloadRefusalBody, type WorkloadGate } from "./workload-guard"
 import type { ReservedAnswerCondition } from "./role-answer"
 import type { DutyShift, WorkloadPerson } from "./workload-policy"
+import { isoDay as day } from "./iso-day"
 
 /**
  * The review screen of draft assignments (#1146, lot C), « Affectations en brouillon »: one row per
@@ -140,7 +141,6 @@ export type Board = { dates: string[]; rows: BoardRow[]; summary: BoardSummary }
 
 const MIN = 60_000
 const CELL_WORDED = new Set<DraftProblem["code"]>(["shift_changed", "availability_changed", "ack_missing"])
-const day = (d: Date | string) => (typeof d === "string" ? d.slice(0, 10) : d.toISOString().slice(0, 10))
 const shiftName = (s: { roleName: string; label: string }) => (s.label && s.label !== s.roleName ? `${s.roleName} · ${s.label}` : s.roleName)
 const duty = (s: BoardShift): DutyShift => ({ id: s.id, date: s.date, startTime: s.startTime, endTime: s.endTime, mealOnTheGo: s.mealOnTheGo, placeId: s.placeId, placeName: s.placeName })
 

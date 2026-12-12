@@ -6,6 +6,7 @@ import { digestDelayMs, queueDigestItem } from "./notifications/digest"
 import type { AvailabilityChangeItem } from "./notifications/templates/availability-changed"
 import { spokenShift } from "./spoken-time"
 import type { Mission } from "./availability-correction"
+import { isoDay as day } from "./iso-day"
 
 /**
  * The organisers' email when a person with a published mission corrects their availability
@@ -23,8 +24,6 @@ export const availabilityChangeGroupKey = (eventId: string, email: string) => `a
 export function mergeAvailabilityChangeItems(previous: AvailabilityChangeItem, next: AvailabilityChangeItem): AvailabilityChangeItem {
   return { volunteerName: next.volunteerName, outside: [...new Set([...previous.outside, ...next.outside])] }
 }
-
-const day = (d: Date | string) => (typeof d === "string" ? d.slice(0, 10) : d.toISOString().slice(0, 10))
 
 export function availabilityChangeItem(volunteerName: string, outside: readonly Mission[]): AvailabilityChangeItem {
   return { volunteerName, outside: outside.map((m) => spokenShift({ roleName: m.name, label: null, date: day(m.date), startTime: m.startTime, endTime: m.endTime })) }

@@ -13,6 +13,7 @@
  */
 
 import { APP_TIME_ZONE } from "./time-zone"
+import { isoDay } from "./iso-day"
 
 const DAY_MS = 86_400_000
 
@@ -35,10 +36,7 @@ export function civilDate(instant: Date, timeZone: string = APP_TIME_ZONE): stri
   return `${get("year")}-${get("month")}-${get("day")}`
 }
 
-/** The stored calendar day ("YYYY-MM-DD") of an event date (midnight UTC, as entered). */
-export function isoDay(date: Date | string): string {
-  return typeof date === "string" ? date.slice(0, 10) : date.toISOString().slice(0, 10)
-}
+export { isoDay }
 
 /** `day` shifted by `days` civil days, without any time-zone arithmetic (dates are plain days). */
 export function addDays(day: string, days: number): string {

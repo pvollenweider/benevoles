@@ -14,6 +14,7 @@ import { reservedAnswerConditions } from "./role-answer"
 import { orgTimeZone } from "./time-zone"
 import { WORKLOAD_EVENT_SELECT, workloadGateOf } from "./workload-guard"
 import { parsePersonalLimits } from "./workload-personal"
+import { isoDay as day } from "./iso-day"
 
 /**
  * The assignment proposal (#1172), server only: the frozen input of a run, read from the rows of an
@@ -61,8 +62,6 @@ type ShiftRow = {
 /** The answer with its dates in order: the fingerprint never depends on the order rows came in. */
 const sortedAnswer = (a: AnswerForFit | null): AnswerForFit | null =>
   a ? { ...a, days: [...a.days].sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : 0)) } : null
-
-const day = (d: Date | string) => (typeof d === "string" ? d.slice(0, 10) : d.toISOString().slice(0, 10))
 
 /**
  * Builds the input of a run on `eventId`. `replacement`: the frozen set of a run, or "compute" at
