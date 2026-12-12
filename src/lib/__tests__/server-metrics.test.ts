@@ -82,6 +82,15 @@ describe("server metric wording", () => {
     expect(formatPercent(31.4)).toBe("31 %")
   })
 
+  it("never shows 60 seconds at the minute boundary (#1553)", () => {
+    expect(formatUptime(59.6)).toBe("1 min")
+    expect(formatUptime(59.4)).toBe("59 s")
+    expect(formatUptime(30.2)).toBe("30 s")
+    expect(formatUptime(90)).toBe("1 min")
+    expect(formatUptime(3600)).toBe("1 h")
+    expect(formatUptime(86_400)).toBe("1 jour")
+  })
+
   it("reports every missing figure as unknown, never green", () => {
     const items = assessServerMetrics(UNAVAILABLE_SERVER_METRICS)
     expect(items.map((item) => item.id)).toEqual(["server:memory", "server:cpu", "server:event-loop", "server:uptime", "server:database"])

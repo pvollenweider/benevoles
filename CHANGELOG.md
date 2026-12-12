@@ -33,6 +33,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Santé du service, durées aux limites d'unité** (#1553) : une durée juste sous une heure ou un jour s'affichait « il y a 60 min » ou « il y a 24 h », et un temps de fonctionnement de 59,6 secondes « 60 s ». La valeur est maintenant arrondie avant le choix de l'unité : « il y a 1 h », « il y a 1 jour », « 1 min ». <!-- interne -->
 - **Ajouter un membre : deux ajouts simultanés de la même adresse** : le second répondait une erreur 500 « Une erreur est survenue. » au lieu du message « Un membre avec cet email existe déjà. ». Il reçoit maintenant ce message (#1566).
 - Tableau de bord : « 0 publié » et « 0 bénévole unique » s'écrivent au singulier.
 - **Calcul des dates du tableau de bord « À traiter » selon le fuseau horaire de l'organisation** : les jours de référence (événements terminés, créneaux à venir et début d'événement) sont désormais évalués dans le fuseau horaire de l'organisation plutôt qu'en UTC (#1580). <!-- interne -->

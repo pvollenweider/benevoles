@@ -105,8 +105,10 @@ export function formatMs(ms: number | null): string {
 /** Process uptime in plain French: « 45 s », « 12 min », « 3 h 20 min », « 4 jours ». */
 export function formatUptime(seconds: number | null): string {
   if (seconds == null || !Number.isFinite(seconds) || seconds < 0) return "—"
-  if (seconds < 60) return `${Math.round(seconds)} s`
-  const minutes = Math.floor(seconds / 60)
+  // Rounded before the unit is chosen: 59,6 seconds reads « 1 min », never « 60 s » (#1553).
+  const whole = Math.round(seconds)
+  if (whole < 60) return `${whole} s`
+  const minutes = Math.floor(whole / 60)
   if (minutes < 60) return `${minutes} min`
   const hours = Math.floor(minutes / 60)
   if (hours < 24) return minutes % 60 === 0 ? `${hours} h` : `${hours} h ${minutes % 60} min`
