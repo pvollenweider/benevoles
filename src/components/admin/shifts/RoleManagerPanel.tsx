@@ -529,7 +529,7 @@ export default function RoleManagerPanel({
                     autoFocus={editorAutoFocus}
                     onChange={e => { setRenameValue(e.target.value); setRenameError(null) }}
                     onKeyDown={e => {
-                      if (e.key === "Enter") submitRenameRole(role)
+                      if (e.key === "Enter") void submitRenameRole(role)
                       if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); cancelRename(role) }
                     }}
                     aria-invalid={renameError ? true : undefined}
@@ -539,7 +539,7 @@ export default function RoleManagerPanel({
                   {/* aria-disabled, not disabled: the button keeps focus during the request. */}
                   <button
                     type="button"
-                    onClick={() => submitRenameRole(role)}
+                    onClick={() => void submitRenameRole(role)}
                     aria-disabled={isBusy || undefined}
                     className="text-xs text-blue-600 font-medium hover:text-blue-800 aria-disabled:opacity-50 flex-shrink-0"
                   >

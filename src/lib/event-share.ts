@@ -25,6 +25,9 @@ export type EventForMetadata = Visibility & {
   organizationName: string
 }
 
+/** How much of a text is read to write its preview. */
+export const PREVIEW_SOURCE_MAX = 2000
+
 /**
  * The event's own description as one plain line: Markdown markers, HTML tags and line breaks removed,
  * whitespace collapsed, cut on a word boundary with « … » past `max` characters. Empty when
@@ -32,7 +35,10 @@ export type EventForMetadata = Visibility & {
  */
 export function previewText(text: string | null | undefined, max = PREVIEW_DESCRIPTION_MAX): string {
   if (!text) return ""
-  const plain = text
+  // Only the start of the text can end up in a preview. The patterns below get slow on a long
+  // text built for it (thousands of `[`, `<` or empty lines), and an info page holds up to 20,000
+  // characters, read on each public rendering (#1531).
+  const plain = text.slice(0, Math.max(PREVIEW_SOURCE_MAX, max * 10))
     .replace(/<[^>]*>/g, " ") // raw HTML tags (Markdown allows them)
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1") // images: keep the alt text
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1") // links: keep the label

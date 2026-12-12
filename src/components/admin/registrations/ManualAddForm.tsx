@@ -444,7 +444,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
             autoComplete="off"
             onChange={(e) => setQuery(e.target.value)}
             // Inside the add form: Enter searches instead of submitting the registration.
-            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); searchMembers() } }}
+            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void searchMembers() } }}
             placeholder="Nom ou email"
             className="input flex-1"
           />
@@ -594,7 +594,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
           <p id="add-error">{addError}</p>
           {overLimitFor !== null && !overLimit && <p className="mt-1">Le formulaire a changé : validez à nouveau.</p>}
           {overLimit && (
-            <button type="button" onClick={() => { if (!adding) handleAdd(null, true) }} aria-disabled={adding || undefined} aria-describedby="add-error" className={`mt-2 min-h-11 sm:min-h-6 text-sm font-medium text-red-800 underline underline-offset-2 hover:text-red-950 ${adding ? "opacity-60 cursor-wait" : ""}`}>
+            <button type="button" onClick={() => { if (!adding) void handleAdd(null, true) }} aria-disabled={adding || undefined} aria-describedby="add-error" className={`mt-2 min-h-11 sm:min-h-6 text-sm font-medium text-red-800 underline underline-offset-2 hover:text-red-950 ${adding ? "opacity-60 cursor-wait" : ""}`}>
               {adding ? "Ajout en cours…" : "Ajouter malgré la limite"}
             </button>
           )}
