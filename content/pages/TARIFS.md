@@ -31,6 +31,25 @@ Un nouvel espace passe aussi une courte vérification avant sa première publica
 
 benevol.app est un outil communautaire, pas un produit commercial. Son code est public, sous licence AGPL, et il évolue avec les retours des associations qui l'utilisent. Le faire vivre a quand même un coût : le développement, la documentation (guides et tutoriels vidéo) et l'hébergement. Aujourd'hui, ces coûts sont portés par le projet et par les dons. Si l'outil vous rend service, vous pouvez le soutenir par un don. Le [manifeste](MANIFESTE.md) dit pourquoi le projet existe et ce qu'il ne fera pas.
 
+## Combien coûte un logiciel de planning pour bénévoles ?
+
+Le service hébergé benevol.app est gratuit aujourd'hui, quel que soit le nombre de bénévoles, de créneaux ou d'événements.
+
+Pour les autres outils, le prix dépend surtout du mode de facturation. On en rencontre quatre :
+
+- **à l'événement**, avec un prix qui monte en général avec le nombre de bénévoles ;
+- **à l'année**, par abonnement, selon le nombre de bénévoles ou d'événements ;
+- **au bénévole inscrit** ;
+- **sur devis**, sans prix public.
+
+Plusieurs outils ont aussi une formule gratuite limitée, par exemple à un seul événement ou à quelques dizaines de bénévoles. Pour comparer, regardez ce que coûterait votre événement réel : le nombre de bénévoles, le nombre de jours et le nombre d'événements dans l'année.
+
+## Quel budget prévoir ?
+
+- **Sur le service hébergé benevol.app** : aujourd'hui, zéro franc, pour une buvette d'un après-midi comme pour un événement de trois jours. Il n'y a actuellement ni supplément par jour, par bénévole ou par créneau, ni frais de mise en service. Une petite association dispose des mêmes fonctions qu'une grande, au même prix.
+- **Sur votre propre serveur** : le logiciel est gratuit lui aussi. Comptez le prix d'un petit serveur et le temps de la personne qui l'installe et le tient à jour.
+- **Si vous voulez soutenir le projet** : un don, du montant de votre choix. Il n'est jamais demandé pour utiliser l'outil.
+
 ## Ce que benevol.app ne fait pas
 
 - Pas de publicité, et aucun cookie de pistage, d'analyse ou de publicité.
@@ -49,6 +68,10 @@ Le code est libre ; l'hébergement sur benevol.app est un service, gratuit aujou
 ### Faut-il une carte bancaire pour créer un espace ?
 
 Non. Pour demander un espace, vous donnez votre adresse email et quelques mots sur votre association. Aucun moyen de paiement n'est demandé.
+
+### Faut-il demander un devis ?
+
+Non, pour benevol.app aucun devis n'est nécessaire. Il n'y a ni bon de commande, ni rendez-vous commercial : vous [demandez un espace](/inscription) en ligne et vous préparez votre événement tout de suite.
 
 ### Y a-t-il une limite de bénévoles ou d'événements ?
 
