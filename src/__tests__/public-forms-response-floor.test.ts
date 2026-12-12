@@ -42,7 +42,7 @@ describe("public forms that must not tell known addresses from unknown ones (SEC
     const unknown = await timed(() => POST(post({ email: "nobody@x.com" })))
 
     findUnique.mockResolvedValue({ id: "a1", email: "a@x.com", name: "A", isActive: true, sessionVersion: 0, organizationId: null })
-    queryRaw.mockResolvedValueOnce([{ email: "a@x.com", sessionVersion: 0, isActive: true }]).mockResolvedValueOnce([{ count: 1 }])
+    queryRaw.mockResolvedValueOnce([{ email: "a@x.com", sessionVersion: 0, isActive: true }]).mockResolvedValueOnce([{ count: 1 }]).mockResolvedValueOnce([{ count: 1 }])
     const known = await timed(() => POST(post({ email: "a@x.com" })))
 
     expect(await unknown.res.json()).toEqual({ ok: true })

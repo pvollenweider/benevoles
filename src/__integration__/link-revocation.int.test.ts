@@ -111,7 +111,7 @@ describe.skipIf(!url)("revocation of links and queued emails", () => {
       const a = await admin()
       const snapshot = { id: a.id, email: a.email, name: a.name, organizationId: a.organizationId, sessionVersion: a.sessionVersion, isActive: true }
       expect((await changePassword(jsonRequest("POST", { currentPassword: PASSWORD, newPassword: "Nouveau-mot-de-passe-2026" }))).status).toBe(200)
-      expect(await requestPasswordRecovery(snapshot)).toEqual({ status: "stale" })
+      expect(await requestPasswordRecovery(snapshot, "203.0.113.50")).toEqual({ status: "stale" })
       expect((await prisma.adminUser.findUniqueOrThrow({ where: { id: a.id } })).passwordResetTokenHash).toBeNull()
       expect(await pendingPasswordResets(a.organizationId)).toHaveLength(0)
     })
@@ -121,7 +121,7 @@ describe.skipIf(!url)("revocation of links and queued emails", () => {
         const a = await admin()
         const snapshot = { id: a.id, email: a.email, name: a.name, organizationId: a.organizationId, sessionVersion: a.sessionVersion, isActive: true }
         const [recovery, change] = await Promise.all([
-          requestPasswordRecovery(snapshot),
+          requestPasswordRecovery(snapshot, "203.0.113.50"),
           changePassword(jsonRequest("POST", { currentPassword: PASSWORD, newPassword: "Nouveau-mot-de-passe-2026" })),
         ])
         expect(change.status).toBe(200)
