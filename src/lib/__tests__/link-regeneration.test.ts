@@ -11,7 +11,7 @@ import { hashToken } from "../token-hash"
 // TOKEN_ENCRYPTION_KEY in the test env, so tokens land in the legacy column — irrelevant here).
 
 const tokenMock = vi.hoisted(() => ({ n: 0 }))
-vi.mock("../utils", () => ({ generateToken: () => `new-token-${++tokenMock.n}` }))
+vi.mock("../utils", async (original) => ({ ...(await original<typeof import("../utils")>()), generateToken: () => `new-token-${++tokenMock.n}` }))
 
 const sendNotificationMock = vi.hoisted(() => vi.fn())
 vi.mock("../notifications", () => ({ sendNotification: sendNotificationMock }))

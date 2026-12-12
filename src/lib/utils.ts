@@ -10,15 +10,10 @@ export function generateToken(): string {
   return nanoid()
 }
 
-export function formatDate(date: Date | string): string {
-  const d = typeof date === "string" ? new Date(date) : date
-  return d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })
-}
-
 /**
  * A calendar day (stored at midnight UTC, or written YYYY-MM-DD) as « samedi 1 juin », read in UTC:
  * the same text on the server and in any browser, so the server-rendered public event page and its
- * hydration agree (#773). formatDate reads it in the runtime's zone instead.
+ * hydration agree (#773), and the same day in an email whatever the zone of the server (#1581).
  */
 export function formatCalendarDay(date: Date | string): string {
   const d = typeof date === "string" ? new Date(date) : date
@@ -33,9 +28,10 @@ export function formatNumericCalendarDay(date: Date | string): string {
   return d.toLocaleDateString("fr-FR", { timeZone: "UTC" })
 }
 
+/** The same calendar day as « 1 juin 2026 », read in UTC too (#1581): an event's start and end days. */
 export function formatShortDate(date: Date | string): string {
   const d = typeof date === "string" ? new Date(date) : date
-  return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })
+  return d.toLocaleDateString("fr-FR", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
 }
 
 // Age in whole years on `referenceDate` — the shift's date for the minimum-age rule (#192): what

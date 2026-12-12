@@ -48,7 +48,7 @@ function fmtSlot(mins: number) {
 }
 
 function fmtDate(d: Date) {
-  return d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+  return d.toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" })
 }
 
 function esc(s: string) {

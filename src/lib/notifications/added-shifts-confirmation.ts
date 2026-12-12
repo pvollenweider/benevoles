@@ -9,6 +9,7 @@ import { ensureOrgLinkForEmail, type OrgLinkEmailDb } from "@/lib/org-link"
 import { openPayload, sealPayload } from "./outbox"
 import { digestDelayMs } from "./digest-items"
 import type { NotificationPayload } from "./types"
+import { formatNumericCalendarDay } from "../utils"
 
 /**
  * The confirmation of shifts a volunteer adds to an event where they already hold a place or a
@@ -155,7 +156,7 @@ export async function resolveAddedShiftsConfirmation(payload: NotificationPayloa
       shifts: sorted.map((r) => ({
         label: r.shift.label,
         roleName: r.shift.roleName,
-        date: r.shift.date.toLocaleDateString("fr-FR"),
+        date: formatNumericCalendarDay(r.shift.date),
         startTime: r.shift.startTime,
         endTime: r.shift.endTime,
         ...pickShiftInfo(r.shift, r.event),

@@ -13,6 +13,7 @@ import { shiftStartsAt } from "./cancel-deadline"
 import { waitlistOfferExpiry } from "./waitlist-offer"
 import { committedDuty, judgeDutyChange, readWorkloadGate, readWorkloadPerson } from "./workload-guard"
 import { answerValuesMatch, reservedAnswerConditions } from "./role-answer"
+import { formatCalendarDay } from "./utils"
 
 /** Waiting people looked at for one freed spot, at most (a shift's waitlist is small). */
 const PROMOTION_CANDIDATES = 50
@@ -130,7 +131,7 @@ export async function promoteNextInWaitlist(shiftId: string, causedByLogId?: str
         volunteerName: next.volunteer.firstName,
         eventTitle: next.event.title,
         shiftLabel: next.shift.label,
-        shiftDate: next.shift.date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }),
+        shiftDate: formatCalendarDay(next.shift.date),
         shiftStart: next.shift.startTime,
         shiftEnd: next.shift.endTime,
         confirmUrl,

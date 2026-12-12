@@ -15,6 +15,7 @@ import { collectNotifications } from "./notifications/outbox"
 import { notifySectorLeadersOfSignup } from "./sector-leaders"
 import { pickShiftInfo, type ShiftInfo } from "./shift-info"
 import { cancelPolicySentence, type CancelDeadlineSetting } from "./cancel-deadline"
+import { formatNumericCalendarDay, formatCalendarDay } from "./utils"
 
 export type SignupShift = ShiftInfo & {
   id: string
@@ -72,7 +73,7 @@ export async function buildSignupNotifications(
     .map((s) => ({
       label: s.label,
       roleName: s.roleName,
-      date: s.date.toLocaleDateString("fr-FR"),
+      date: formatNumericCalendarDay(s.date),
       startTime: s.startTime,
       endTime: s.endTime,
       ...pickShiftInfo(s, event),
@@ -118,7 +119,7 @@ export async function buildSignupNotifications(
     shifts: shifts.map((s) => ({
       label: s.label,
       roleName: s.roleName,
-      date: s.date.toLocaleDateString("fr-FR"),
+      date: formatNumericCalendarDay(s.date),
       startTime: s.startTime,
       endTime: s.endTime,
     })),
@@ -147,7 +148,7 @@ export async function buildSignupNotifications(
         volunteerName: `${firstName} ${lastName}`,
         eventTitle: event.title,
         shiftLabel: shift.label,
-        shiftDate: shift.date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }),
+        shiftDate: formatCalendarDay(shift.date),
         shiftStart: shift.startTime,
         shiftEnd: shift.endTime,
         waitingPosition: wr.waitingPosition ?? 1,
