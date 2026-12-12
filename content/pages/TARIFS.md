@@ -35,21 +35,20 @@ benevol.app est un outil communautaire, pas un produit commercial. Son code est 
 
 ## Combien coûte un logiciel de planning pour bénévoles ?
 
-Avec benevol.app : rien aujourd'hui, quel que soit le nombre de bénévoles, de créneaux ou d'événements.
+Le service hébergé benevol.app est gratuit aujourd'hui, quel que soit le nombre de bénévoles, de créneaux ou d'événements.
 
-Ailleurs, cela dépend du mode de facturation. D'après les tarifs publics d'une quinzaine d'outils francophones et suisses, relevés en décembre 2026 :
+Pour les autres outils, le prix dépend surtout du mode de facturation. On en rencontre quatre :
 
-- **à l'événement**, un petit événement revient en général à un montant situé entre 100 et 400 francs ou euros, et un grand festival peut dépasser 1 000 francs ;
-- **à l'année**, une association paie le plus souvent entre 150 et 1 000 francs, selon le nombre de bénévoles ou d'événements ;
-- **au bénévole**, certains outils facturent un à deux euros par personne inscrite ;
-- plusieurs proposent une formule gratuite limitée, par exemple à un seul événement ou à quelques dizaines de bénévoles ;
-- d'autres ne publient aucun prix et répondent sur devis.
+- **à l'événement**, avec un prix qui monte en général avec le nombre de bénévoles ;
+- **à l'année**, par abonnement, selon le nombre de bénévoles ou d'événements ;
+- **au bénévole inscrit** ;
+- **sur devis**, sans prix public.
 
-Ces chiffres changent : vérifiez-les sur le site de chaque outil avant de comparer.
+Plusieurs outils ont aussi une formule gratuite limitée, par exemple à un seul événement ou à quelques dizaines de bénévoles. Pour comparer, regardez ce que coûterait votre événement réel : le nombre de bénévoles, le nombre de jours et le nombre d'événements dans l'année.
 
 ## Quel budget prévoir ?
 
-- **Sur le service hébergé** : zéro franc, pour une buvette d'un après-midi comme pour un événement de trois jours. Il n'y a pas de supplément par jour, par bénévole ou par créneau, ni de frais de mise en service. Le prix est le même pour une petite association que pour une grande, avec les mêmes fonctions.
+- **Sur le service hébergé benevol.app** : aujourd'hui, zéro franc, pour une buvette d'un après-midi comme pour un événement de trois jours. Il n'y a actuellement ni supplément par jour, par bénévole ou par créneau, ni frais de mise en service. Une petite association dispose des mêmes fonctions qu'une grande, au même prix.
 - **Sur votre propre serveur** : le logiciel est gratuit lui aussi. Comptez le prix d'un petit serveur et le temps de la personne qui l'installe et le tient à jour.
 - **Si vous voulez soutenir le projet** : un don, du montant de votre choix. Il n'est jamais demandé pour utiliser l'outil.
 
@@ -74,7 +73,7 @@ Non. Pour demander un espace, vous donnez votre adresse email et quelques mots s
 
 ### Faut-il demander un devis ?
 
-Non. Il n'y a ni devis, ni bon de commande, ni rendez-vous commercial : vous [demandez un espace](/inscription) en ligne et vous préparez votre événement tout de suite.
+Non, pour benevol.app aucun devis n'est nécessaire. Il n'y a ni bon de commande, ni rendez-vous commercial : vous [demandez un espace](/inscription) en ligne et vous préparez votre événement tout de suite.
 
 ### Y a-t-il une limite de bénévoles ou d'événements ?
 

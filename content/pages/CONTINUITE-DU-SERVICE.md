@@ -52,7 +52,7 @@ Utilisez le planning et les feuilles de présence imprimés avant l'événement.
 
 ### Que se passe-t-il si la personne qui maintient benevol.app arrête ?
 
-Trois choses protègent votre association. En cas d'arrêt définitif du service hébergé, les organisations sont prévenues au moins trois mois à l'avance. Vos données s'exportent à tout moment, dans des formats que d'autres outils relisent. Et le code est libre, sous licence AGPL : une association, une fédération ou un autre mainteneur peut reprendre le logiciel et l'installer sur son propre serveur.
+En cas d'arrêt définitif du service hébergé, les organisations sont prévenues au moins trois mois à l'avance. D'ici là, elles peuvent exporter leurs données, en CSV et dans une archive JSON par événement. Le code est libre, sous licence AGPL : une association, une fédération ou une autre personne peut reprendre le logiciel et l'installer sur son propre serveur, sans que cette reprise soit garantie.
 
 ### Puis-je récupérer mes données si je change d'outil ?
 
