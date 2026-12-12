@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest"
-import { addDays, describeSeries, fmtDuration, generateShiftSeries, seriesProblem, SERIES_MAX_SHIFTS } from "../shift-series"
+import { addDays, describeSeries, generateShiftSeries, seriesProblem, SERIES_MAX_SHIFTS } from "../shift-series"
+import { fmtDuration } from "../signup-recap"
 
 const times = (slots: { startTime: string; endTime: string }[]) => slots.map((s) => `${s.startTime}-${s.endTime}`)
 

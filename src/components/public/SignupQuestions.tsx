@@ -6,11 +6,10 @@
 import { Fragment } from "react"
 import { NO, TEXT_ANSWER_MAX, YES, numberHint, visibleQuestions, type Question } from "@/lib/event-questions"
 import RequiredMark from "@/components/RequiredMark"
+import { NO_ANSWER_TEXT } from "@/lib/my-answers"
 
 export type Answers = Record<string, string | string[]>
 
-/** The choice that clears an optional answer, on the personal page (`clearable`). */
-export const NO_ANSWER_CHOICE = "Pas de réponse"
 
 /**
  * The event's custom questions on the sign-up form (#483): labelled fields, choices grouped in
@@ -119,7 +118,7 @@ export default function SignupQuestions({ questions, answers, onChange, errors, 
                       }}
                       className="h-4 w-4 border-gray-500 text-blue-600"
                     />
-                    {c || NO_ANSWER_CHOICE}
+                    {c || NO_ANSWER_TEXT}
                   </label>
                 )
               })}

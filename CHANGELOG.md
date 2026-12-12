@@ -11,6 +11,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ## [Unreleased]
 
+### Modifié
+
+- Factorisation des helpers partagés de durée (`fmtDuration`), d'accents (`fold`) et du libellé « Pas de réponse » (`NO_ANSWER_TEXT`) (#1573). <!-- interne -->
+
 ### Ajouté
 
 - Le **Planning de la semaine** encadre l'effectif d'un créneau sous le minimum. Le CSV l'indique en toutes lettres dans la case. Le mode affiche masque le cadre avec les effectifs (#1664).
