@@ -43,6 +43,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Tests** : le test de la page des responsables de poste lisait le titre de l'onglet avant sa mise à jour et échouait parfois sur une machine lente, ce qui a bloqué un déploiement. Il attend maintenant ce titre. <!-- interne -->
 - **Pages d'événement** : un titre « Success » ne masque plus la page de confirmation d'inscription ; ce titre est refusé (#1582).
 
+### Sécurité
+
+- **Webhook cert-manager de Gandi : plus d'exécution en root** : l'image tournait en root et le pod n'avait aucun `securityContext`. L'image s'exécute maintenant sous l'identifiant 65532, le serveur écoute sur le port 10250 (`--secure-port`) au lieu de 443, et le pod reprend le cadre de `k8s/deployment.yaml` : seccomp par défaut, aucune capacité, système de fichiers racine en lecture seule. Ce fichier n'est pas appliqué par `deploy.yml` : à appliquer à la main, puis à vérifier par un renouvellement de certificat. <!-- interne -->
+
 ## [2.10.0] — 2026-12-07
 
 ### En bref
