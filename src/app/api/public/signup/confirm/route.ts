@@ -3,7 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { isSignupOpen } from "@/lib/signup-switch"
-import { rateLimit, getClientIp } from "@/lib/rate-limit"
+import { rateLimit, getClientIp, getExactClientIp } from "@/lib/rate-limit"
 import { signupClosedMessage } from "@/lib/signup"
 import { contactEmail } from "@/lib/site"
 import { confirmSignupRequest } from "@/lib/signup-server"
@@ -30,7 +30,7 @@ export async function POST(req: Request) {
   const token = typeof body?.token === "string" ? body.token : ""
   if (!token) return NextResponse.json({ error: MESSAGES.unknown, code: "unknown" }, { status: 400 })
 
-  const result = await confirmSignupRequest(token, new Date(), ip)
+  const result = await confirmSignupRequest(token, new Date(), getExactClientIp(req))
   if (!result.ok) return NextResponse.json({ error: MESSAGES[result.reason], code: result.reason }, { status: result.reason === "unknown" ? 404 : 409 })
   return NextResponse.json({ ok: true, inviteUrl: result.inviteUrl })
 }
