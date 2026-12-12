@@ -1,3 +1,5 @@
+<!-- BROUILLON : texte écrit par l'agent, à relire par le propriétaire avant fusion : question « Que se passe-t-il si la personne qui maintient benevol.app arrête ? ». -->
+
 # Vos données et votre événement restent entre vos mains
 
 Cette page explique comment benevol.app protège vos données, comment préparer votre événement pour qu'il ne dépende pas du service le jour même, et ce que le service hébergé ne garantit pas aujourd'hui.
@@ -47,6 +49,10 @@ Les [conditions d'utilisation](/legal/terms) font foi.
 ### Que faire si le service ne répond pas le jour de mon événement ?
 
 Utilisez le planning et les feuilles de présence imprimés avant l'événement. La page [État du service](https://statut.benevol.app) dit si une panne est en cours.
+
+### Que se passe-t-il si la personne qui maintient benevol.app arrête ?
+
+Trois choses protègent votre association. En cas d'arrêt définitif du service hébergé, les organisations sont prévenues au moins trois mois à l'avance. Vos données s'exportent à tout moment, dans des formats que d'autres outils relisent. Et le code est libre, sous licence AGPL : une association, une fédération ou un autre mainteneur peut reprendre le logiciel et l'installer sur son propre serveur.
 
 ### Puis-je récupérer mes données si je change d'outil ?
 
