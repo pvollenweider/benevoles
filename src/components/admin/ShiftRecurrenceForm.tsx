@@ -15,7 +15,7 @@ import { NO_SECTOR_LABEL } from "@/lib/sectors"
 import { resolveNewShiftDisplayOrder, toMin, toMinEnd } from "@/lib/gantt-utils"
 import { normalizeTime } from "@/lib/shifts-admin"
 import { isValidClock } from "@/lib/shift-time"
-import { fmtDuration } from "@/lib/shift-series"
+import { fmtDuration } from "@/lib/signup-recap"
 import {
   describeWeekdays, generateRecurrence, HOLIDAY_CALENDARS, recurrenceIssue, WEEKDAYS,
   type HolidayCalendar, type RecurrenceInput, type Weekday,
