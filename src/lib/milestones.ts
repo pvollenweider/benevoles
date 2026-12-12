@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { z } from "zod"
+import { civilDateSchema, isCivilDate } from "./civil-date"
 import { isOrgAccountRole, ORG_ACCOUNT_ROLE_WHERE } from "./permissions"
 
 /**
@@ -26,7 +28,8 @@ export function validateMilestoneInput(input: MilestoneInput): MilestoneValidati
   if (title.length > MILESTONE_TITLE_MAX) {
     return { ok: false, field: "title", message: `Le titre du jalon ne doit pas dépasser ${MILESTONE_TITLE_MAX} caractères.` }
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.dueDate) || Number.isNaN(Date.parse(`${input.dueDate}T00:00:00Z`))) {
+  // A real calendar day: JavaScript would read "2026-02-30" as 2 March (#1563).
+  if (!isCivilDate(input.dueDate)) {
     return { ok: false, field: "dueDate", message: "Indiquez l'échéance." }
   }
   const value: MilestoneInput = { title, dueDate: input.dueDate }
@@ -34,10 +37,19 @@ export function validateMilestoneInput(input: MilestoneInput): MilestoneValidati
   return { ok: true, value }
 }
 
+/** The title as the API accepts it: trimmed, then neither empty nor too long (#1563). */
+export const milestoneTitleSchema = z.string().trim().min(1).max(MILESTONE_TITLE_MAX)
+
+/**
+ * The due date as the API accepts it: a real calendar day written YYYY-MM-DD, stored at midnight
+ * UTC. Not `z.coerce.date()`, which reads "2026-02-30" as 2 March and `null` as 1 January 1970
+ * (#1563).
+ */
+export const milestoneDueDateSchema = civilDateSchema.transform((day) => new Date(`${day}T00:00:00Z`))
+
 /**
  * The `<input type="date">` value of a stored due date. The API stores the picked day at midnight
- * UTC (`z.coerce.date()` on "YYYY-MM-DD"), so the UTC day is the one that was picked, whatever the
- * browser's time zone.
+ * UTC, so the UTC day is the one that was picked, whatever the browser's time zone.
  */
 export function dueDateInputValue(iso: string): string {
   const d = new Date(iso)

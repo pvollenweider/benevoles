@@ -33,6 +33,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Jalons, dates impossibles et titres vides** (#1563) : par l'API, un jalon au 30 février était enregistré au 2 mars, une échéance `null` au 1er janvier 1970, et un titre fait d'espaces était accepté. L'API refuse maintenant une date qui n'existe pas, une échéance absente et un titre vide une fois les espaces retirés ; le titre est enregistré sans espaces autour. Le formulaire, qui utilise un champ de date, n'était pas touché. <!-- interne -->
 - **Ajouter un membre : deux ajouts simultanés de la même adresse** : le second répondait une erreur 500 « Une erreur est survenue. » au lieu du message « Un membre avec cet email existe déjà. ». Il reçoit maintenant ce message (#1566).
 - Tableau de bord : « 0 publié » et « 0 bénévole unique » s'écrivent au singulier.
 - **Calcul des dates du tableau de bord « À traiter » selon le fuseau horaire de l'organisation** : les jours de référence (événements terminés, créneaux à venir et début d'événement) sont désormais évalués dans le fuseau horaire de l'organisation plutôt qu'en UTC (#1580). <!-- interne -->
