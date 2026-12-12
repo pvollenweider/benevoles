@@ -56,6 +56,8 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Pages d'événement** : un titre « Success » ne masque plus la page de confirmation d'inscription ; ce titre est refusé (#1582).
 - **Journal de l'événement, listes « Rejouer » et « Récit »** (#1557) : quand la liste ne pouvait pas être chargée, l'onglet affichait « Rien à rejouer pour l'instant » ou « Aucun enchaînement à raconter », comme si le journal était vide, ou plantait sur une réponse refusée (session expirée). Il dit maintenant que la liste n'a pas pu être chargée et propose « Réessayer ».
 - **Jour d'un créneau dans les emails, sur un serveur à l'ouest de l'UTC** (#1581) : sur une instance installée sur un serveur dont le fuseau est à l'ouest de l'UTC, les emails (confirmation d'inscription, rappel, liste d'attente, désistement, annulation d'un créneau, message ciblé, nouveau lien), l'avis aux responsables de secteur, le journal d'un événement et l'export PDF du planning donnaient le jour d'un créneau ou la date d'un événement avec un jour d'avance. Ces jours se lisent maintenant en UTC, comme ils sont enregistrés. Le service hébergé, qui tourne en UTC, n'était pas touché.
+- **Capture « Planning de la semaine » du guide** (#1512) : la ligne des chiffres en haut à droite n'est plus coupée au bord de l'image. La capture `admin-print-week` est cadrée avec une marge autour du tableau.
+- Test de bout en bout de la feuille « Planning de la semaine » (#1513) : depuis « Documents à imprimer », la feuille s'ouvre dans un nouvel onglet avec les jours en colonnes et un en-tête par ligne, le lien « Masquer le nombre d'inscrits » retire les effectifs et la légende puis les remet, et le CSV se télécharge sous le nom `planning-semaine-…`. <!-- interne -->
 
 ### Sécurité
 

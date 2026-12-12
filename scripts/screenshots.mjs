@@ -101,6 +101,16 @@ async function save(page, name, { target, fullPage = false, clip, phone = false 
   console.log(`  ✓ ${name}.png`)
 }
 
+/** The box of `target` with a margin around it, as a clip of the page: nothing at its edges is cut. */
+async function framed(target, margin = 16) {
+  await target.scrollIntoViewIfNeeded()
+  const box = await target.boundingBox()
+  if (!box) throw new Error("framed: the target is not visible")
+  const x = Math.max(0, Math.floor(box.x - margin))
+  const y = Math.max(0, Math.floor(box.y - margin))
+  return { x, y, width: Math.ceil(box.x + box.width + margin) - x, height: Math.ceil(box.y + box.height + margin) - y }
+}
+
 const failures = []
 async function shot(name, fn) {
   if (ONLY && !ONLY.has(name)) return
@@ -716,7 +726,9 @@ async function run() {
     await shot("admin-print-week", async () => {
       await season.page.goto(`${BASE}/api/admin/events/${season.eventId}/export/sheets/week`)
       await settle(season.page)
-      await save(season.page, "admin-print-week", { target: season.page.locator("section.block").first() })
+      // A margin around the section: its figures line is right-aligned on the section's edge, and
+      // a capture framed on the element itself cut its last letters (#1512).
+      await save(season.page, "admin-print-week", { clip: await framed(season.page.locator("section.block").first()) })
     })
     // The same week as a poster (#1507): « Masquer le nombre d'inscrits », names only.
     await shot("admin-print-week-names", async () => {
