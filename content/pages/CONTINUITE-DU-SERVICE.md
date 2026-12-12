@@ -48,6 +48,10 @@ Les [conditions d'utilisation](/legal/terms) font foi.
 
 Utilisez le planning et les feuilles de présence imprimés avant l'événement. La page [État du service](https://statut.benevol.app) dit si une panne est en cours.
 
+### Que se passe-t-il si la personne qui maintient benevol.app arrête ?
+
+En cas d'arrêt définitif du service hébergé, les organisations sont prévenues au moins trois mois à l'avance. D'ici là, elles peuvent exporter leurs données, en CSV et dans une archive JSON par événement. Le code est libre, sous licence AGPL : une association, une fédération ou une autre personne peut reprendre le logiciel et l'installer sur son propre serveur, sans que cette reprise soit garantie.
+
 ### Puis-je récupérer mes données si je change d'outil ?
 
 Oui. Vos membres, votre journal d'activité et l'archive complète d'un événement s'exportent à tout moment.

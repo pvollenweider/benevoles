@@ -93,6 +93,10 @@ L'inscription et l'administration s'utilisent entièrement au clavier, et sont c
 
 ## Questions fréquentes
 
+### Comment fonctionne un logiciel de planning pour bénévoles ?
+
+L'organisation y décrit ses postes et ses créneaux, les bénévoles s'inscrivent eux-mêmes, et le logiciel compte les places puis envoie les confirmations et les rappels. Avec benevol.app, il y a trois étapes : construire le planning, partager un lien, suivre les inscriptions.
+
 ### Est-ce vraiment gratuit ?
 
 Oui. benevol.app n'a ni abonnement, ni fonction payante, ni plafond de bénévoles ou d'événements. Le code est open source, sous licence AGPL : il est public et libre de réutilisation. Si l'outil vous rend service, vous pouvez soutenir le projet par un don.
@@ -100,6 +104,18 @@ Oui. benevol.app n'a ni abonnement, ni fonction payante, ni plafond de bénévol
 ### Est-ce adapté à une petite association ?
 
 Oui. Une buvette d'un après-midi peut tenir en deux postes et quelques créneaux, sans rien d'autre à régler. Un modèle d'événement vous donne une base, et la liste des [premiers pas](../guide/premiers-pas.md) vous guide jusqu'au lien partagé, sans formation.
+
+### Un logiciel de planning est-il utile à une petite association ?
+
+Pas toujours : quand l'équipe est petite et qu'une seule personne tient le planning, un tableur peut suffire. Un outil comme benevol.app devient utile dès que vous cherchez du monde au-delà du premier cercle, ou que les relances vous prennent des soirées. La page [Tableur ou outil dédié ?](TABLEUR-OU-OUTIL-DEDIE.md) aide à trancher.
+
+### benevol.app est-il simple à utiliser ?
+
+Le plus simple dépend de vos besoins. Avec benevol.app, un bénévole choisit ses créneaux depuis un lien, sans créer de compte ni installer d'application, puis donne ses coordonnées et les informations que l'organisation demande. L'organisation part d'un modèle d'événement à adapter, et des [tutoriels vidéo](/videos) montrent le parcours.
+
+### Peut-on planifier les bénévoles d'une buvette ?
+
+Oui, benevol.app permet de planifier en ligne les bénévoles d'une buvette. Le modèle « Buvette » prépare une journée : la mise en place, le bar et la caisse par créneaux de trois heures, puis le rangement. Vous ajustez les horaires et le nombre de personnes par créneau. La page [Les bénévoles d'une fête de village](BENEVOLES-FETE-DE-VILLAGE.md) suit une buvette sur un week-end.
 
 ### Les bénévoles doivent-ils créer un compte ?
 
