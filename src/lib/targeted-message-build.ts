@@ -10,8 +10,9 @@ import { renderVariables, type VariableContext } from "./message-template"
 import { eventPublicUrl } from "./urls"
 import { LIVE_STATUSES } from "./registration-capacity"
 import { loadSectorFilter } from "./sector-filter-data"
+import { formatCalendarDay } from "./utils"
 
-const fmtDate = (d: Date) => d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })
+const fmtDate = formatCalendarDay
 
 export type TargetedEvent = { id: string; title: string; slug: string; organizationId: string; organization: { name: string; slug: string } }
 

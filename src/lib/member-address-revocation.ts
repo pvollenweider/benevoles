@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { generateToken } from "./utils"
+import { formatCalendarDay, generateToken } from "./utils"
 import { linkToken, registrationToken } from "./token-vault"
 import { enqueueNotifications, openPayload } from "./notifications/outbox"
 import type { NotificationPayload } from "./notifications/types"
@@ -146,7 +146,7 @@ export async function renewMemberLinks(tx: Tx, input: {
         memberName: volunteer.firstName,
         organizationName: i.event.organization.name,
         eventTitle: i.event.title,
-        eventDate: i.event.startDate.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }),
+        eventDate: formatCalendarDay(i.event.startDate),
         eventLocation: i.event.location,
         orgSlug: i.event.organization.slug,
         eventSlug: i.event.slug,

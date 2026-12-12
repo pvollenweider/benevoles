@@ -22,6 +22,7 @@ import { leadersCoveringRole } from "./leader-scope-data"
 import { deadlineMoment } from "./cancel-deadline"
 import { APP_TIME_ZONE, localDateTimeToUtc } from "./time-zone"
 import { ORG_ACCOUNT_ROLE_WHERE } from "./permissions"
+import { formatNumericCalendarDay } from "./utils"
 
 export type WithdrawalNotificationInput = {
   registrationId: string
@@ -64,7 +65,7 @@ export async function buildWithdrawalNotifications(
     shiftId: shift.id,
     shiftLabel: shift.label,
     roleName: shift.roleName,
-    shiftDate: shift.date.toLocaleDateString("fr-FR"),
+    shiftDate: formatNumericCalendarDay(shift.date),
     startTime: shift.startTime,
     endTime: shift.endTime,
     placesMissing: input.placesMissing,

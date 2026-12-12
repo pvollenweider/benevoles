@@ -11,6 +11,7 @@ import { sendNotification, type Send } from "./notifications"
 import { reportError } from "./report-error"
 import { linkToken } from "./token-vault"
 import { leadersCoveringRole } from "./leader-scope-data"
+import { formatNumericCalendarDay } from "./utils"
 
 export async function notifySectorLeadersOfSignup(params: {
   eventId: string
@@ -36,7 +37,7 @@ export async function notifySectorLeadersOfSignup(params: {
           eventTitle: params.eventTitle,
           volunteerName: params.volunteerName,
           shiftLabel: params.shift.label,
-          shiftDate: params.shift.date.toLocaleDateString("fr-FR"),
+          shiftDate: formatNumericCalendarDay(params.shift.date),
           startTime: params.shift.startTime,
           endTime: params.shift.endTime,
           orgSlug: params.orgSlug,

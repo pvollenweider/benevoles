@@ -24,6 +24,7 @@ import { pickShiftInfo, withDayContact, withSectorLeaders } from "./shift-info"
 import { registrationToken } from "./token-vault"
 import { hasEarlierDeadline, reminderCancelNotice, selfCancelDeadline } from "./cancel-deadline"
 import type { NotificationPayload } from "./notifications/types"
+import { formatCalendarDay } from "./utils"
 
 export const CUSTOM_REMINDER_KIND = "reminder_rule" as const
 
@@ -116,7 +117,7 @@ export function buildCustomReminderPayload(input: {
   const shifts = group.registrations.map((r) => ({
     label: r.shift.label,
     roleName: r.shift.roleName,
-    date: r.shift.date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }),
+    date: formatCalendarDay(r.shift.date),
     startTime: r.shift.startTime,
     endTime: r.shift.endTime,
     ...withSectorLeaders(withDayContact(pickShiftInfo(r.shift, event), event), r.shift.roleName, event.sectorLeaders),

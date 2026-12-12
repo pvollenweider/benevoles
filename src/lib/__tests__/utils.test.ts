@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from "vitest"
-import { shiftsOverlap, slugify, cn, generateToken, formatDate, formatCalendarDay, formatShortDate, calculateAgeAt, shiftsTooYoungFor } from "../utils"
+import { shiftsOverlap, slugify, cn, generateToken, formatCalendarDay, formatShortDate, calculateAgeAt, shiftsTooYoungFor } from "../utils"
 
 // ── shiftsOverlap ────────────────────────────────────────────────────────────
 
@@ -111,21 +111,7 @@ describe("generateToken", () => {
   })
 })
 
-// ── formatDate / formatShortDate ──────────────────────────────────────────────
-
-describe("formatDate", () => {
-  it("formate avec jour de la semaine, jour et mois en français", () => {
-    const result = formatDate("2025-08-02")
-    expect(result).toMatch(/samedi/)
-    expect(result).toMatch(/2/)
-    expect(result).toMatch(/août/)
-  })
-
-  it("accepte un objet Date", () => {
-    const result = formatDate(new Date("2025-12-25T12:00:00Z"))
-    expect(result).toMatch(/décembre/)
-  })
-})
+// ── formatCalendarDay / formatShortDate ──────────────────────────────────────────────
 
 // The public event page is server-rendered (#773): its day labels must read the same on the server
 // and in the browser, whatever their time zones.
@@ -133,10 +119,10 @@ describe("formatCalendarDay", () => {
   const tz = process.env.TZ
   afterEach(() => { if (tz === undefined) delete process.env.TZ; else process.env.TZ = tz })
 
-  it("writes a stored day (midnight UTC) as formatDate does in Europe", () => {
+  it("writes a stored day (midnight UTC) as its calendar day in Europe", () => {
     process.env.TZ = "Europe/Zurich"
     expect(formatCalendarDay("2025-08-02")).toBe("samedi 2 août")
-    expect(formatCalendarDay("2025-08-02T00:00:00.000Z")).toBe(formatDate("2025-08-02T00:00:00.000Z"))
+    expect(formatCalendarDay("2025-08-02T00:00:00.000Z")).toBe("samedi 2 août")
     expect(formatCalendarDay(new Date("2025-12-25T00:00:00Z"))).toBe("jeudi 25 décembre")
   })
 
