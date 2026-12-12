@@ -7,7 +7,7 @@ import { useEffect, useId, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { useRouter } from "next/navigation"
 import ModalShell from "./ModalShell"
-import { MESSAGE_BODY_MAX, MESSAGE_SUBJECT_MAX, type Audience } from "@/lib/targeted-message"
+import { MESSAGE_BODY_MAX, MESSAGE_SUBJECT_MAX, recipientCountOutcome, type Audience, type RecipientCountOutcome } from "@/lib/targeted-message"
 import { sendProblems, hasUnfilledPlaceholder, VARIABLES } from "@/lib/message-template"
 import { filterTemplates, groupTemplatesByCategory, TEMPLATE_SEARCH_THRESHOLD } from "@/lib/message-template-category"
 import { announce } from "@/lib/announce"
@@ -52,7 +52,10 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
   const [subject, setSubject] = useState("")
   const [message, setMessage] = useState("")
   // The count, tagged with the audience it was made for: a stale one means « counting ».
-  const [dryFor, setDryFor] = useState<{ key: string; data: DryRun | null } | null>(null)
+  const [dryFor, setDryFor] = useState<{ key: string; outcome: RecipientCountOutcome<DryRun> } | null>(null)
+  // « Recompter les destinataires » after a failed count (#1558): asks again for the same audience.
+  const [countAttempt, setCountAttempt] = useState(0)
+  const countRef = useRef<HTMLParagraphElement>(null)
   const [showPreview, setShowPreview] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const [sending, setSending] = useState(false)
@@ -110,6 +113,7 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
 
   // Recipient count for the chosen audience; the subject and message are placeholders here, the
   // count doesn't depend on them.
+  const countKey = `${audienceKey}#${countAttempt}`
   useEffect(() => {
     let cancelled = false
     fetch(`/api/admin/events/${eventId}/message`, {
@@ -117,13 +121,15 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ audience: JSON.parse(audienceKey), subject: "-", message: "-", dryRun: true }),
     })
-      .then((r) => r.json())
-      .then((d: DryRun) => { if (!cancelled) setDryFor({ key: audienceKey, data: d }) })
-      .catch(() => { if (!cancelled) setDryFor({ key: audienceKey, data: null }) })
+      .then(async (r) => ({ ok: r.ok, body: await r.json().catch(() => null) as unknown }))
+      .catch(() => null)
+      // A refused count or one without an answer is a failure with its reason, never a zero (#1558).
+      .then((response) => { if (!cancelled) setDryFor({ key: countKey, outcome: recipientCountOutcome<DryRun>(response) }) })
     return () => { cancelled = true }
-  }, [eventId, audienceKey])
-  const counting = dryFor?.key !== audienceKey
-  const dry = counting ? null : dryFor?.data ?? null
+  }, [eventId, audienceKey, countKey])
+  const counting = dryFor?.key !== countKey
+  const dry = !counting && dryFor?.outcome.ok ? dryFor.outcome.data : null
+  const countFailure = !counting && dryFor && !dryFor.outcome.ok ? dryFor.outcome.message : null
 
   // The picker (#1414): grouped by category, filtered by the search field once the list is long.
   const filteredTemplates = filterTemplates(templates, templateQuery)
@@ -171,7 +177,7 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
     // No answer, or an answer that is not JSON (a proxy error page): said, never a silent button.
     const d = res ? await res.json().catch(() => ({})) : {}
     if (!res || !res.ok) { setError(typeof d?.error === "string" ? d.error : res ? "Erreur lors de l'aperçu." : PREVIEW_NO_ANSWER); return }
-    setDryFor({ key: audienceKey, data: d })
+    setDryFor({ key: countKey, outcome: { ok: true, data: d } })
     setShowPreview(true)
   }
 
@@ -410,13 +416,25 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
             )}
           </div>
         ))}
-        <p id={`${id}-count`} aria-live="polite" aria-atomic="true" className="text-sm text-gray-700 pt-1">
+        <p ref={countRef} tabIndex={-1} id={`${id}-count`} aria-live="polite" aria-atomic="true" className={`text-sm pt-1 rounded focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${countFailure ? "text-red-700" : "text-gray-700"}`}>
+          {countFailure}
           {!counting && dry ? (recipients === 0 ? "Personne à qui écrire dans cette sélection." : later
             ? `${plural(recipients)} aujourd'hui${kind === "invited_without_shift" && (dry.waitlistOnly ?? 0) > 0 ? `, dont ${dry.waitlistOnly} en liste d'attente` : ""} ; le nombre est recalculé au moment de l'envoi.`
             : `${plural(recipients)} recevr${recipients > 1 ? "ont" : "a"} ce message${kind === "invited_without_shift" && (dry.waitlistOnly ?? 0) > 0 ? `, dont ${dry.waitlistOnly} en liste d'attente` : ""}.`) : ""}
           {!counting && dry && kind === "invited_without_shift" && (dry.declinedExcluded ?? 0) > 0 ? ` ${dry.declinedExcluded} personne${dry.declinedExcluded! > 1 ? "s ont" : " a"} indiqué ne pas être disponible${dry.declinedExcluded! > 1 ? "s" : ""} et ne reçoi${dry.declinedExcluded! > 1 ? "vent" : "t"} rien.` : ""}
         </p>
         {counting && <p aria-hidden="true" className="text-sm text-gray-600">Comptage…</p>}
+        {countFailure && (
+          <button
+            type="button"
+            // The button leaves with the failure: the focus goes to the line the new count fills,
+            // once the old failure is out of it (a screen reader would read it again otherwise).
+            onClick={() => { flushSync(() => setCountAttempt((n) => n + 1)); countRef.current?.focus() }}
+            className="text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 px-1 py-1 -mx-1 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+          >
+            Recompter les destinataires
+          </button>
+        )}
       </fieldset>
 
       {templates.length > 0 && (searchableTemplates ? (

@@ -33,6 +33,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Message aux bénévoles, comptage des destinataires en échec** (#1558) : quand le comptage était refusé (un secteur archivé dans un autre onglet, une session expirée), le formulaire affichait « Personne à qui écrire dans cette sélection. » ; sans réponse du serveur, il n'affichait rien et le bouton restait inactif. Il dit maintenant que le nombre de destinataires n'a pas pu être calculé, avec la raison donnée par le serveur, et propose « Recompter les destinataires ».
 - **Ajouter un membre : deux ajouts simultanés de la même adresse** : le second répondait une erreur 500 « Une erreur est survenue. » au lieu du message « Un membre avec cet email existe déjà. ». Il reçoit maintenant ce message (#1566).
 - Tableau de bord : « 0 publié » et « 0 bénévole unique » s'écrivent au singulier.
 - **Calcul des dates du tableau de bord « À traiter » selon le fuseau horaire de l'organisation** : les jours de référence (événements terminés, créneaux à venir et début d'événement) sont désormais évalués dans le fuseau horaire de l'organisation plutôt qu'en UTC (#1580). <!-- interne -->

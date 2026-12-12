@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { audienceFromQuery, audienceLabel, countDeclinedExcluded, messagePageHref, messageSchema, writeToSectorLabel, selectInvitedWithoutShift, selectRecipients, type RecipientRegistration } from "../targeted-message"
+import { audienceFromQuery, audienceLabel, countDeclinedExcluded, messagePageHref, messageSchema, recipientCountOutcome, RECIPIENT_COUNT_NO_ANSWER, writeToSectorLabel, selectInvitedWithoutShift, selectRecipients, type RecipientRegistration } from "../targeted-message"
 
 const reg = (id: string, over: Partial<RecipientRegistration> & { volunteerId: string; shiftId: string }): RecipientRegistration => ({
   status: "active",
@@ -131,5 +131,38 @@ describe("sector audience (#1170)", () => {
   it("names the sector in the link", () => {
     expect(writeToSectorLabel({ value: "sec-bar", label: "Buvette" })).toBe("Écrire au secteur Buvette")
     expect(writeToSectorLabel({ value: "autres", label: "Autres postes" })).toBe("Écrire aux « Autres postes »")
+  })
+})
+
+describe("recipientCountOutcome (#1558)", () => {
+  it("gives the server's figures on success, zero included", () => {
+    const body = { recipients: 12, audience: "tous les bénévoles", preview: null }
+    expect(recipientCountOutcome({ ok: true, body })).toEqual({ ok: true, data: body })
+    expect(recipientCountOutcome({ ok: true, body: { recipients: 0, audience: "liste d'attente", preview: null } }))
+      .toMatchObject({ ok: true, data: { recipients: 0 } })
+  })
+
+  it("reports a refusal with the server's message, never as a count of zero", () => {
+    expect(recipientCountOutcome({ ok: false, body: { error: "Créneau introuvable dans cet événement." } }))
+      .toEqual({ ok: false, message: "Le nombre de destinataires n'a pas pu être calculé : Créneau introuvable dans cet événement." })
+    expect(recipientCountOutcome({ ok: false, body: { error: "Non autorisé" } }))
+      .toEqual({ ok: false, message: "Le nombre de destinataires n'a pas pu être calculé : Non autorisé." })
+  })
+
+  it("reports a refusal without a message, or an answer that is not JSON", () => {
+    for (const response of [{ ok: false, body: {} }, { ok: false, body: null }, { ok: false, body: { error: "  " } }, { ok: false, body: "<html>" }]) {
+      expect(recipientCountOutcome(response)).toEqual({ ok: false, message: "Le nombre de destinataires n'a pas pu être calculé." })
+    }
+  })
+
+  it("does not trust a 200 without a count", () => {
+    for (const body of [null, {}, { error: "x" }, { recipients: "12" }, { recipients: Number.NaN }, []]) {
+      expect(recipientCountOutcome({ ok: true, body })).toEqual({ ok: false, message: "Le nombre de destinataires n'a pas pu être calculé." })
+    }
+  })
+
+  it("reports a request that got no answer", () => {
+    expect(recipientCountOutcome(null)).toEqual({ ok: false, message: RECIPIENT_COUNT_NO_ANSWER })
+    expect(RECIPIENT_COUNT_NO_ANSWER).toBe("Le nombre de destinataires n'a pas pu être calculé : le serveur n'a pas répondu. Vérifiez votre connexion.")
   })
 })
