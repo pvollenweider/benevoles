@@ -50,6 +50,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - Dans **« Demander leurs disponibilités »**, le bouton de sélection des membres affichés est masqué quand la liste est vide (#1548).
 - **Tests** : le test de la page des responsables de poste lisait le titre de l'onglet avant sa mise à jour et échouait parfois sur une machine lente, ce qui a bloqué un déploiement. Il attend maintenant ce titre. <!-- interne -->
 - **Pages d'événement** : un titre « Success » ne masque plus la page de confirmation d'inscription ; ce titre est refusé (#1582).
+- **Journal de l'événement, listes « Rejouer » et « Récit »** (#1557) : quand la liste ne pouvait pas être chargée, l'onglet affichait « Rien à rejouer pour l'instant » ou « Aucun enchaînement à raconter », comme si le journal était vide, ou plantait sur une réponse refusée (session expirée). Il dit maintenant que la liste n'a pas pu être chargée et propose « Réessayer ».
 
 ### Sécurité
 
