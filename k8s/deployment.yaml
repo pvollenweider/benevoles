@@ -54,6 +54,15 @@ spec:
         - name: next-route-cache
           emptyDir:
             sizeLimit: 64Mi
+        # Maintenance mode (#1533): the flag that freezes the platform for a restore or a move.
+        # The ConfigMap exists only while scripts/maintenance.mjs has created it, and holds the
+        # key `maintenance` only during a freeze: no ConfigMap or no key means open
+        # (src/lib/maintenance.ts). Never applied from this repository, so a deploy cannot
+        # reopen a frozen site.
+        - name: maintenance
+          configMap:
+            name: benevoles-maintenance
+            optional: true
 
       containers:
         - name: app
@@ -88,6 +97,11 @@ spec:
             # first time each is asked: about 5 MiB once all are there. Empty in the image too.
             - name: next-route-cache
               mountPath: /app/.next/server/route-cache
+            # The whole directory, not one file mounted by sub-path: such a mount is never
+            # refreshed, and the flag must appear and disappear without a restart.
+            - name: maintenance
+              mountPath: /etc/benevoles/maintenance
+              readOnly: true
           env:
             # Only the keys of benevoles-secret the app reads (#1050), not the whole secret:
             # POSTGRES_USER/POSTGRES_PASSWORD (postgres pod), BACKUP_PASSPHRASE (backup CronJob),

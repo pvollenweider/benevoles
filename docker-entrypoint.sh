@@ -17,6 +17,14 @@ if [ -z "${DATABASE_URL:-}" ]; then
   export DATABASE_URL
 fi
 
+# Maintenance mode (#1533): a pod restarted while the platform is frozen must come back and
+# serve the maintenance page even with the database stopped (a restore), so it does not wait
+# for it. Only where migrations are not this container's job (Kubernetes): elsewhere the wait
+# and the migrations below stay, whatever the flag. Path shared with src/lib/maintenance.ts.
+MAINTENANCE_FLAG="${MAINTENANCE_FILE:-/etc/benevoles/maintenance/maintenance}"
+if [ -f "$MAINTENANCE_FLAG" ] && [ "${MIGRATE_ON_START:-true}" = "false" ]; then
+  echo "↷ Maintenance en cours : démarrage sans attendre PostgreSQL"
+else
 echo "⏳ Attente de PostgreSQL…"
 until node -e "
   const net = require('net');
@@ -27,6 +35,7 @@ until node -e "
   sleep 1
 done
 echo "✓ PostgreSQL prêt"
+fi
 
 # Migrations: on by default (docker-compose / self-hosting). In Kubernetes they run once per
 # deploy in a dedicated Job (k8s/job-migrate.yaml, #314) and the app pods set
