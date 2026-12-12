@@ -1,0 +1,9 @@
+{
+  "name": "benevol-prisma-cli",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The Prisma CLI the production image runs migrations with (Dockerfile, stage prisma-cli). Locked: npm ci installs exactly the tree of package-lock.json. Bump `prisma` here and in package.json together, then run `npm install --package-lock-only --legacy-peer-deps` in this folder.",
+  "dependencies": {
+    "prisma": "7.10.1"
+  }
+}

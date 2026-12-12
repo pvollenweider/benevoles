@@ -52,6 +52,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Inscription d'une association : un ancien sous-domaine n'est plus réattribué** : le sous-domaine proposé à une nouvelle association ignorait l'historique des sous-domaines, que la page des paramètres respecte déjà. Une association qui avait renommé le sien le retrouvait attribué à une autre. Il reste réservé à la première. <!-- interne -->
 - **Inscription d'une association : liste de blocage et adresses avec `+`** : un blocage sur `nom@exemple.org` ne couvrait pas `nom+1@exemple.org`, qui arrive dans la même boîte. Les deux sont maintenant arrêtés. <!-- interne -->
 - **« Réactiver mon espace » : une limite par destinataire** : le formulaire public peut viser l'adresse de n'importe quel administrateur d'un espace désactivé. Le lien de réactivation compte maintenant dans le plafond d'envois par adresse et par heure, comme les autres messages déclenchés depuis une page publique. <!-- interne -->
+- **Image Docker : la CLI Prisma vient d'un lockfile** : l'étape qui prépare la CLI des migrations faisait `npm install prisma@7.10.1` sans lockfile, et son dossier est copié par-dessus `node_modules` de l'image finale. Les dépendances transitives dépendaient donc du jour du build. Elle installe maintenant l'arbre verrouillé de `docker/prisma-cli/package-lock.json` avec `npm ci`, et un test vérifie la version et les empreintes. <!-- interne -->
 
 
 ## [2.10.0] — 2026-12-07
