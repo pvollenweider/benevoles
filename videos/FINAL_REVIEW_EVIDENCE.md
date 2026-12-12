@@ -1563,3 +1563,8 @@ La page « Documents à imprimer » gagne deux lignes dans « À afficher ou à 
 ## Import de membres, « Mettre à jour » sans effacement
 
 Une mise à jour par import ne remplace plus le téléphone ni les étiquettes d'une fiche quand le fichier ne donne pas de valeur (colonne absente ou cellule vide). La narration de **MEMBERS_IMPORT** (`members-import`), « Mettre à jour remplace le prénom, le nom, le téléphone et les tags de la fiche portant le même email », reste juste pour les deux fiches mises à jour à l'image (Camille et Julien, téléphone et étiquettes remplis dans le fichier), mais ne dit pas qu'une cellule vide garde la valeur de la fiche. Rien de faux à l'image ; la précision est à ajouter à la narration lors du prochain rendu de cette vidéo. Vidéo non régénérée dans ce changement.
+
+## Carte « Mon calendrier », libellé du téléchargement (#1437)
+
+Le lien de la carte s'appelle maintenant **Télécharger tout mon planning (fichier pour agenda)** et son aide dit d'ouvrir le fichier avec son agenda ; les liens et le bouton de la carte sont plus hauts. L'image de **VOLUNTEER_CALENDAR** (`volunteer-calendar`) montre encore l'ancien libellé « (fichier .ics) », et sa narration dit « un fichier point i c s à importer une fois », ce qui reste exact mais ne reprend plus les mots de l'écran. Le sélecteur de capture et l'étape du lecteur sont à jour ; la vidéo n'a pas été régénérée dans ce travail (voix et capture), à refaire au prochain lot.
+
