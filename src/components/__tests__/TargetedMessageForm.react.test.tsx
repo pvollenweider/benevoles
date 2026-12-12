@@ -50,6 +50,31 @@ describe("TargetedMessageForm", () => {
     expect(screen.getByRole("button", { name: "Voir l'aperçu et envoyer" })).toHaveAccessibleDescription("Personne à qui écrire dans cette sélection.")
   })
 
+  it("says the count failed, with the server's reason, instead of « Personne à qui écrire » (#1558)", async () => {
+    fetchMock.mockResolvedValueOnce(json({ error: "Créneau introuvable dans cet événement." }, false))
+    setup()
+    const failure = "Le nombre de destinataires n'a pas pu être calculé : Créneau introuvable dans cet événement."
+    expect(await screen.findByText(failure)).toBeInTheDocument()
+    expect(screen.queryByText("Personne à qui écrire dans cette sélection.")).not.toBeInTheDocument()
+    const send = screen.getByRole("button", { name: "Voir l'aperçu et envoyer" })
+    expect(send).toHaveAttribute("aria-disabled", "true")
+    expect(send).toHaveAccessibleDescription(failure)
+
+    // « Recompter les destinataires » asks again for the same audience; the focus stays on the count line.
+    fireEvent.click(screen.getByRole("button", { name: "Recompter les destinataires" }))
+    expect(await screen.findByText("12 personnes recevront ce message.")).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Recompter les destinataires" })).not.toBeInTheDocument()
+    expect(document.activeElement).toHaveTextContent("12 personnes recevront ce message.")
+    expect(send).not.toHaveAttribute("aria-disabled", "true")
+  })
+
+  it("says so when the count gets no answer, instead of a silent disabled button (#1558)", async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"))
+    setup()
+    expect(await screen.findByText("Le nombre de destinataires n'a pas pu être calculé : le serveur n'a pas répondu. Vérifiez votre connexion.")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Recompter les destinataires" })).toBeInTheDocument()
+  })
+
   it("starts on the prefilled audience and its dependent select", async () => {
     setup({ kind: "role", roleName: "Accueil" })
     expect(screen.getByRole("radio", { name: "Les bénévoles d'un poste" })).toBeChecked()

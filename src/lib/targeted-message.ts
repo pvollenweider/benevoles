@@ -178,3 +178,29 @@ export function messagePageHref(eventId: string, f: { shiftId?: string; roleName
 export function writeToSectorLabel(sector: { value: string; label: string }): string {
   return sector.value === SECTOR_FILTER_OTHERS ? `Écrire aux « ${NO_SECTOR_LABEL} »` : `Écrire au secteur ${sector.label}`
 }
+
+// ── Recipient count of the form (#1558) ──────────────────────────────────────────────────────
+
+/** The answer to the form's count request: the server's figures, or why there are none. */
+export type RecipientCountOutcome<T> = { ok: true; data: T } | { ok: false; message: string }
+
+export const RECIPIENT_COUNT_FAILED = "Le nombre de destinataires n'a pas pu être calculé"
+export const RECIPIENT_COUNT_NO_ANSWER = `${RECIPIENT_COUNT_FAILED} : le serveur n'a pas répondu. Vérifiez votre connexion.`
+
+/**
+ * Reads the answer to the count request. A refusal (a sector archived in another tab, an expired
+ * session) or a request that got no answer is a failed count with its reason, never a count of
+ * zero: the form would say that nobody matches the selection.
+ * `response` is `null` when the request got no answer; `body` is the parsed JSON, `null` when
+ * the answer was not JSON.
+ */
+export function recipientCountOutcome<T extends { recipients: number }>(response: { ok: boolean; body: unknown } | null): RecipientCountOutcome<T> {
+  if (!response) return { ok: false, message: RECIPIENT_COUNT_NO_ANSWER }
+  const body = response.body && typeof response.body === "object" ? (response.body as Record<string, unknown>) : null
+  if (response.ok && body && typeof body.recipients === "number" && Number.isFinite(body.recipients)) {
+    return { ok: true, data: body as unknown as T }
+  }
+  const reason = !response.ok && body && typeof body.error === "string" ? body.error.trim() : ""
+  if (!reason) return { ok: false, message: `${RECIPIENT_COUNT_FAILED}.` }
+  return { ok: false, message: `${RECIPIENT_COUNT_FAILED} : ${reason}${/[.!?…]$/.test(reason) ? "" : "."}` }
+}
