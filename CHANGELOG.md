@@ -43,6 +43,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Tests** : le test de la page des responsables de poste lisait le titre de l'onglet avant sa mise à jour et échouait parfois sur une machine lente, ce qui a bloqué un déploiement. Il attend maintenant ce titre. <!-- interne -->
 - **Pages d'événement** : un titre « Success » ne masque plus la page de confirmation d'inscription ; ce titre est refusé (#1582).
 
+### Sécurité
+
+- **Image Docker : la CLI Prisma vient d'un lockfile** : l'étape qui prépare la CLI des migrations faisait `npm install prisma@7.10.1` sans lockfile, et son dossier est copié par-dessus `node_modules` de l'image finale. Les dépendances transitives dépendaient donc du jour du build. Elle installe maintenant l'arbre verrouillé de `docker/prisma-cli/package-lock.json` avec `npm ci`, et un test vérifie la version et les empreintes. <!-- interne -->
+
 ## [2.10.0] — 2026-12-07
 
 ### En bref
