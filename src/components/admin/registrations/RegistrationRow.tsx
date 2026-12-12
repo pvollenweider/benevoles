@@ -21,6 +21,7 @@ const sourceLabels: Record<string, string> = {
 
 type Props = {
   reg: Registration
+  timeZone: string
   selected: boolean
   onToggleSelected: () => void
   /** Opens the confirmation of the accept or refuse decision on a request (#484). */
@@ -37,7 +38,7 @@ type Props = {
 }
 
 // ── One row of the registrations table ──────────────────────────────────────
-export default function RegistrationRow({ reg, selected, onToggleSelected, onDecision, answers, workload, workloadBlocks = false, overlapsWith }: Props) {
+export default function RegistrationRow({ reg, timeZone, selected, onToggleSelected, onDecision, answers, workload, workloadBlocks = false, overlapsWith }: Props) {
   // Presence, absence and an early departure are shown for confirmed people only (#399, #1141).
   const attendance = reg.status === "active" ? attendanceStateOf(reg) : "expected"
   return (
@@ -66,7 +67,8 @@ export default function RegistrationRow({ reg, selected, onToggleSelected, onDec
           )}
           {attendance === "present" && reg.checkedInAt && (
             <span className="inline-flex items-center rounded-full bg-green-50 px-1.5 py-0.5 text-xs font-semibold text-green-800">
-              <span aria-hidden="true">✓ </span>Présent<span className="sr-only"> depuis {new Date(reg.checkedInAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span>
+              <span aria-hidden="true">✓ </span>Présent
+              <span className="sr-only"> depuis {new Date(reg.checkedInAt).toLocaleTimeString("fr-FR", { timeZone, hour: "2-digit", minute: "2-digit" })}</span>
             </span>
           )}
           {attendance === "absent" && (

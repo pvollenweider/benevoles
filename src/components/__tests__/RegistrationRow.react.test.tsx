@@ -15,7 +15,7 @@ const reg = (over: Partial<Registration> = {}): Registration => ({
   shift, isLeader: false, checkedInAt: null, ...over,
 })
 const renderRow = (props: Partial<Parameters<typeof RegistrationRow>[0]> = {}) => render(
-  <table><tbody><RegistrationRow reg={reg()} selected={false} onToggleSelected={() => {}} onDecision={() => {}} answers={[]} workload={[]} {...props} /></tbody></table>,
+  <table><tbody><RegistrationRow timeZone="Europe/Zurich" reg={reg()} selected={false} onToggleSelected={() => {}} onDecision={() => {}} answers={[]} workload={[]} {...props} /></tbody></table>,
 )
 
 describe("RegistrationRow", () => {
@@ -115,8 +115,8 @@ describe("RegistrationRow", () => {
   it("tells apart two rows of the same person by their checkbox names", () => {
     render(
       <table><tbody>
-        <RegistrationRow reg={reg()} selected={false} onToggleSelected={() => {}} onDecision={() => {}} answers={[]} workload={[]} />
-        <RegistrationRow reg={reg({ id: "r2", shift: { ...shift, id: "s2", label: "Bar", startTime: "22:00", endTime: "02:00" } })} selected={false} onToggleSelected={() => {}} onDecision={() => {}} answers={[]} workload={[]} />
+        <RegistrationRow timeZone="Europe/Zurich" reg={reg()} selected={false} onToggleSelected={() => {}} onDecision={() => {}} answers={[]} workload={[]} />
+        <RegistrationRow timeZone="Europe/Zurich" reg={reg({ id: "r2", shift: { ...shift, id: "s2", label: "Bar", startTime: "22:00", endTime: "02:00" } })} selected={false} onToggleSelected={() => {}} onDecision={() => {}} answers={[]} workload={[]} />
       </tbody></table>,
     )
     const names = screen.getAllByRole("checkbox").map((c) => c.getAttribute("id")).map((id) => document.querySelector(`label[for="${id}"]`)?.textContent?.trim())
@@ -148,6 +148,16 @@ describe("RegistrationRow", () => {
     renderRow()
     expect(screen.queryByText(/Présent/)).toBeNull()
     expect(screen.queryByText("Absent")).toBeNull()
+  })
+
+  it("announces the check-in time in the organisation's time zone", () => {
+    const checkedIn = reg({ checkedInAt: "2026-07-04T08:05:00.000Z" })
+    const { unmount } = renderRow({ reg: checkedIn, timeZone: "Europe/Zurich" })
+    expect(screen.getByText("depuis 10:05")).toHaveClass("sr-only")
+    unmount()
+
+    renderRow({ reg: checkedIn, timeZone: "Africa/Abidjan" })
+    expect(screen.getByText("depuis 08:05")).toHaveClass("sr-only")
   })
 
   it("a row with both a check-in and « absent » (rolling deployment) shows « Présent », never « Absent »", () => {
