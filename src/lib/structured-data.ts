@@ -5,7 +5,7 @@ import { DOC_ROLE_INFO, docGroup, docGroupHref, type DocUnit } from "@/lib/doc-u
 import { AUDIENCE_INDEX_PATH, publicPage } from "@/lib/doc-pages"
 import type { BlogPost } from "@/lib/blog"
 import { SITE_NAME, absoluteUrl, socialImagePath } from "@/lib/seo-metadata"
-import { contactEmail, isHostedService } from "@/lib/site"
+import { contactEmail, isHostedService, siteDomain } from "@/lib/site"
 
 /**
  * The structured data (schema.org JSON-LD) of the public pages of the apex site. Every node is a
@@ -31,6 +31,15 @@ const idOf = (base: string, name: string) => ({ "@id": `${homeUrl(base)}#${name}
 /** What the publisher is, true of every instance: it publishes the software, under its name. */
 export const ORGANIZATION_DESCRIPTION = `Éditeur de ${SITE_NAME}, logiciel libre de planning pour bénévoles.`
 
+/**
+ * Said of the hosted service only: other organisations carry the word « benevol » in their name
+ * (the Swiss umbrella of volunteering agencies and its listings site), and answer engines mix
+ * them up with this software. `disambiguatingDescription` is schema.org's field for exactly
+ * that; the citation page (/citer) says the same in full. No `alternateName`: the name has
+ * one spelling (#1323).
+ */
+export const HOSTED_DISAMBIGUATION = `Logiciel libre de planning pour bénévoles, à l'adresse ${siteDomain()}. Sans lien avec benevol Suisse, qui regroupe les services régionaux de bénévolat de Suisse alémanique, ni avec la plateforme d'annonces benevol-jobs.ch.`
+
 /** The publisher: the instance, what it is, its logo, its contact (in French) and its code. */
 export function organizationNode(base: string, hosted: boolean = isHostedService()): JsonLdNode {
   return {
@@ -39,6 +48,7 @@ export function organizationNode(base: string, hosted: boolean = isHostedService
     name: SITE_NAME,
     url: homeUrl(base),
     description: ORGANIZATION_DESCRIPTION,
+    ...(hosted ? { disambiguatingDescription: HOSTED_DISAMBIGUATION } : {}),
     logo: { "@type": "ImageObject", url: absoluteUrl(base, "/apple-icon.png"), width: 180, height: 180 },
     ...(CONTACT_EMAIL
       ? { email: CONTACT_EMAIL, contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: CONTACT_EMAIL, availableLanguage: "fr" } }
@@ -60,13 +70,14 @@ export function websiteNode(base: string): JsonLdNode {
 }
 
 /** The application: a web application for organisations, free (price 0) and open source (AGPL). */
-export function softwareApplicationNode(base: string, description: string): JsonLdNode {
+export function softwareApplicationNode(base: string, description: string, hosted: boolean = isHostedService()): JsonLdNode {
   return {
     "@type": "SoftwareApplication",
     ...idOf(base, "application"),
     name: SITE_NAME,
     url: homeUrl(base),
     description,
+    ...(hosted ? { disambiguatingDescription: HOSTED_DISAMBIGUATION } : {}),
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
     inLanguage: "fr",

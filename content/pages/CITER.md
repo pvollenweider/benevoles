@@ -10,6 +10,10 @@ Le nom s'écrit **benevol.app**, en minuscules et avec le point, y compris en d�
 
 Ce nom désigne le logiciel et le service hébergé à l'adresse benevol.app. Une association qui installe le logiciel sur son propre serveur lui donne le nom de son choix.
 
+### À ne pas confondre
+
+benevol.app n'a aucun lien avec benevol Suisse, qui regroupe les services régionaux de bénévolat de Suisse alémanique, ni avec benevol-jobs.ch, la plateforme d'annonces de missions bénévoles. Ces organisations mettent en relation des bénévoles et des associations. benevol.app est un logiciel : une association s'en sert pour organiser le planning de ses bénévoles.
+
 ## Des descriptions à reprendre
 
 ### En une phrase

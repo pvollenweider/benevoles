@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { breadcrumbNode, CONTACT_EMAIL, docUnitJsonLd, jsonLdScript, ORGANIZATION_DESCRIPTION, organizationNode, publicPageJsonLd, softwareApplicationNode, websiteNode } from "../structured-data"
+import { breadcrumbNode, CONTACT_EMAIL, docUnitJsonLd, HOSTED_DISAMBIGUATION, jsonLdScript, ORGANIZATION_DESCRIPTION, organizationNode, publicPageJsonLd, softwareApplicationNode, websiteNode } from "../structured-data"
 import { docGroup, loadDocUnits, type DocUnit } from "../doc-units"
 import { featuresPageFaq, renderFeaturesPage } from "../public-content"
 import fs from "fs"
@@ -97,6 +97,19 @@ describe("publicPageJsonLd", () => {
     expect(types(publicPageJsonLd("/logiciel-planning-benevoles", BASE))).toContain("SoftwareApplication")
     // #1326: the free software page presents the application too.
     expect(types(publicPageJsonLd("/logiciel-libre-benevoles", BASE))).toContain("SoftwareApplication")
+  })
+
+  // Answer engines mix the hosted service up with the Swiss organisations named « benevol »: the
+  // publisher and the application say they are not related, on the hosted service only.
+  it("disambiguates the hosted service from the organisations named benevol, and says nothing on another instance", () => {
+    for (const node of [organizationNode(BASE, true), softwareApplicationNode(BASE, "Planning des bénévoles.", true)]) {
+      expect(node.disambiguatingDescription).toBe(HOSTED_DISAMBIGUATION)
+      expect(node).not.toHaveProperty("alternateName")
+    }
+    expect(HOSTED_DISAMBIGUATION).toContain("Sans lien avec benevol Suisse")
+    expect(HOSTED_DISAMBIGUATION).toContain("benevol-jobs.ch")
+    expect(organizationNode(BASE, false)).not.toHaveProperty("disambiguatingDescription")
+    expect(softwareApplicationNode(BASE, "Planning des bénévoles.", false)).not.toHaveProperty("disambiguatingDescription")
   })
 
   // #1323: the citation page describes the application and its publisher by their stable @ids,
