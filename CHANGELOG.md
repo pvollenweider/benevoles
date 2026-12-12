@@ -32,6 +32,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Ajouter un membre : deux ajouts simultanés de la même adresse** : le second répondait une erreur 500 « Une erreur est survenue. » au lieu du message « Un membre avec cet email existe déjà. ». Il reçoit maintenant ce message (#1566).
 - Tableau de bord : « 0 publié » et « 0 bénévole unique » s'écrivent au singulier.
 - **Calcul des dates du tableau de bord « À traiter » selon le fuseau horaire de l'organisation** : les jours de référence (événements terminés, créneaux à venir et début d'événement) sont désormais évalués dans le fuseau horaire de l'organisation plutôt qu'en UTC (#1580). <!-- interne -->
 - **Jour J, ajouter un besoin** : après une coupure réseau, le message indique que le créneau a peut-être été créé. Le tableau est relu avant de proposer un nouvel essai. Si le tableau ne permet pas de vérifier, le message vous dirige vers « Créneaux » (#1597).

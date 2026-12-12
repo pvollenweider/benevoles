@@ -9,6 +9,9 @@ import { validationError } from "@/lib/api-error"
 import { cappedText, memberTagsSchema } from "@/lib/text-limits-schema"
 import { MEMBER_NAME_MAX, MEMBER_NOTES_MAX, MEMBER_PHONE_MAX } from "@/lib/text-limits"
 import { availabilitySchema } from "@/lib/availability"
+import { isUniqueViolation } from "@/lib/registration-capacity"
+
+const EMAIL_EXISTS = "Un membre avec cet email existe déjà."
 
 const volunteerSchema = z.object({
   firstName: z.string().min(1).max(MEMBER_NAME_MAX),
@@ -65,26 +68,30 @@ export async function POST(req: Request) {
   if (data.email) {
     const existing = await db.volunteer.findFirst({ where: { email: data.email } })
     if (existing) {
-      return NextResponse.json(
-        { error: "Un membre avec cet email existe déjà." },
-        { status: 409 },
-      )
+      return NextResponse.json({ error: EMAIL_EXISTS }, { status: 409 })
     }
   }
 
-  const volunteer = await db.volunteer.create({
-    data: {
-      firstName: data.firstName,
-      lastName: data.lastName,
-      email: data.email || null,
-      phone: data.phone || null,
-      tags: data.tags ?? [],
-      notes: data.notes || null,
-      active: data.active ?? true,
-      availabilityPeriods: data.availabilityPeriods ?? [],
-      availabilityNote: data.availabilityNote ?? null,
-    },
-  })
+  let volunteer
+  try {
+    volunteer = await db.volunteer.create({
+      data: {
+        firstName: data.firstName,
+        lastName: data.lastName,
+        email: data.email || null,
+        phone: data.phone || null,
+        tags: data.tags ?? [],
+        notes: data.notes || null,
+        active: data.active ?? true,
+        availabilityPeriods: data.availabilityPeriods ?? [],
+        availabilityNote: data.availabilityNote ?? null,
+      },
+    })
+  } catch (e) {
+    // Two simultaneous adds of one address: the second passes the check above and hits the unique key.
+    if (isUniqueViolation(e)) return NextResponse.json({ error: EMAIL_EXISTS }, { status: 409 })
+    throw e
+  }
 
   await logOrgEvent({
     organizationId,
