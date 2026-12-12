@@ -14,7 +14,7 @@ Ce nom désigne le logiciel et le service hébergé à l'adresse benevol.app. Un
 
 ### À ne pas confondre
 
-benevol.app n'a aucun lien avec benevol Suisse, qui regroupe les services régionaux de bénévolat de Suisse alémanique, ni avec benevol-jobs.ch, la plateforme d'annonces de missions bénévoles. Ces organisations mettent en relation des bénévoles et des associations. benevol.app est un logiciel : une association s'en sert pour organiser le planning de ses bénévoles.
+benevol.app est un logiciel libre qui aide les associations à organiser le planning de leurs bénévoles. Il est indépendant de benevol Suisse, l'organisation faîtière de services régionaux de bénévolat, et de sa plateforme d'annonces benevol-jobs.ch.
 
 ## Des descriptions à reprendre
 

@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest"
-import { breadcrumbNode, CONTACT_EMAIL, docUnitJsonLd, HOSTED_DISAMBIGUATION, jsonLdScript, ORGANIZATION_DESCRIPTION, organizationNode, publicPageJsonLd, softwareApplicationNode, websiteNode } from "../structured-data"
+import { afterEach, describe, it, expect, vi } from "vitest"
+import { breadcrumbNode, CONTACT_EMAIL, blogPostJsonLd, docUnitJsonLd, HOSTED_APPLICATION_DISAMBIGUATION, HOSTED_ORGANIZATION_DISAMBIGUATION, jsonLdScript, ORGANIZATION_DESCRIPTION, organizationNode, publicPageJsonLd, softwareApplicationNode, websiteNode } from "../structured-data"
 import { docGroup, loadDocUnits, type DocUnit } from "../doc-units"
 import { featuresPageFaq, renderFeaturesPage } from "../public-content"
 import fs from "fs"
@@ -99,17 +99,47 @@ describe("publicPageJsonLd", () => {
     expect(types(publicPageJsonLd("/logiciel-libre-benevoles", BASE))).toContain("SoftwareApplication")
   })
 
-  // Answer engines mix the hosted service up with the Swiss organisations named « benevol »: the
-  // publisher and the application say they are not related, on the hosted service only.
-  it("disambiguates the hosted service from the organisations named benevol, and says nothing on another instance", () => {
-    for (const node of [organizationNode(BASE, true), softwareApplicationNode(BASE, "Planning des bénévoles.", true)]) {
-      expect(node.disambiguatingDescription).toBe(HOSTED_DISAMBIGUATION)
+  // Answer engines mix the hosted service up with other organisations named « benevol »: the
+  // publisher and the application each say what they are, on the hosted service only, and
+  // without naming anyone else (the citation page does that, once).
+  it("says what the publisher and the application are on the hosted service, and names no other organisation", () => {
+    const org = organizationNode(BASE, true)
+    const app = softwareApplicationNode(BASE, "Planning des bénévoles.", true)
+    expect(org.disambiguatingDescription).toBe(HOSTED_ORGANIZATION_DISAMBIGUATION)
+    expect(app.disambiguatingDescription).toBe(HOSTED_APPLICATION_DISAMBIGUATION)
+    expect(HOSTED_ORGANIZATION_DISAMBIGUATION).toMatch(/^Éditeur du logiciel libre/)
+    expect(HOSTED_APPLICATION_DISAMBIGUATION).toMatch(/^Logiciel libre/)
+    for (const node of [org, app]) {
       expect(node).not.toHaveProperty("alternateName")
+      expect(String(node.disambiguatingDescription)).not.toMatch(/Suisse|jobs/i)
     }
-    expect(HOSTED_DISAMBIGUATION).toContain("Sans lien avec benevol Suisse")
-    expect(HOSTED_DISAMBIGUATION).toContain("benevol-jobs.ch")
     expect(organizationNode(BASE, false)).not.toHaveProperty("disambiguatingDescription")
     expect(softwareApplicationNode(BASE, "Planning des bénévoles.", false)).not.toHaveProperty("disambiguatingDescription")
+  })
+
+  // The graphs the pages really render read the instance's configuration: a page with both nodes,
+  // a guide page and a blog post, on the hosted service and on another instance.
+  describe("on the rendered graphs", () => {
+    afterEach(() => vi.unstubAllEnvs())
+    const graphs = () => [
+      publicPageJsonLd("/logiciel-libre-benevoles", BASE),
+      docUnitJsonLd(loadDocUnits()[0], BASE),
+      blogPostJsonLd({ slug: "un-article", title: "Un article", summary: "Résumé.", date: "2026-11-28" }, BASE),
+    ]
+    const described = (graph: unknown) => graphOf(graph as Parameters<typeof graphOf>[0]).filter((n) => "disambiguatingDescription" in n).map((n) => n["@type"])
+
+    it("the hosted service carries the descriptions", () => {
+      vi.stubEnv("HOSTED_SERVICE", "true")
+      const [page, guide, post] = graphs()
+      expect(described(page)).toEqual(["Organization", "SoftwareApplication"])
+      expect(described(guide)).toEqual(["Organization"])
+      expect(described(post)).toEqual(["Organization"])
+    })
+
+    it("another instance carries none", () => {
+      vi.stubEnv("HOSTED_SERVICE", "false")
+      for (const graph of graphs()) expect(JSON.stringify(graph)).not.toContain("disambiguatingDescription")
+    })
   })
 
   // #1323: the citation page describes the application and its publisher by their stable @ids,

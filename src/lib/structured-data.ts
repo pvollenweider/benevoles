@@ -32,13 +32,14 @@ const idOf = (base: string, name: string) => ({ "@id": `${homeUrl(base)}#${name}
 export const ORGANIZATION_DESCRIPTION = `Éditeur de ${SITE_NAME}, logiciel libre de planning pour bénévoles.`
 
 /**
- * Said of the hosted service only: other organisations carry the word « benevol » in their name
- * (the Swiss umbrella of volunteering agencies and its listings site), and answer engines mix
- * them up with this software. `disambiguatingDescription` is schema.org's field for exactly
- * that; the citation page (/citer) says the same in full. No `alternateName`: the name has
- * one spelling (#1323).
+ * Said of the hosted service only: other organisations carry the word « benevol » in their name,
+ * and answer engines mix them up with this software. `disambiguatingDescription` is schema.org's
+ * field for that. Each node says what it is, in positive terms: the other organisations are named
+ * once, on the citation page (/citer), never in the data of every page. No `alternateName`: the
+ * name has one spelling (#1323).
  */
-export const HOSTED_DISAMBIGUATION = `Logiciel libre de planning pour bénévoles, à l'adresse ${siteDomain()}. Sans lien avec benevol Suisse, qui regroupe les services régionaux de bénévolat de Suisse alémanique, ni avec la plateforme d'annonces benevol-jobs.ch.`
+export const HOSTED_ORGANIZATION_DISAMBIGUATION = `Éditeur du logiciel libre de planning pour bénévoles proposé sur ${siteDomain()}.`
+export const HOSTED_APPLICATION_DISAMBIGUATION = `Logiciel libre de planning pour bénévoles proposé sur ${siteDomain()}.`
 
 /** The publisher: the instance, what it is, its logo, its contact (in French) and its code. */
 export function organizationNode(base: string, hosted: boolean = isHostedService()): JsonLdNode {
@@ -48,7 +49,7 @@ export function organizationNode(base: string, hosted: boolean = isHostedService
     name: SITE_NAME,
     url: homeUrl(base),
     description: ORGANIZATION_DESCRIPTION,
-    ...(hosted ? { disambiguatingDescription: HOSTED_DISAMBIGUATION } : {}),
+    ...(hosted ? { disambiguatingDescription: HOSTED_ORGANIZATION_DISAMBIGUATION } : {}),
     logo: { "@type": "ImageObject", url: absoluteUrl(base, "/apple-icon.png"), width: 180, height: 180 },
     ...(CONTACT_EMAIL
       ? { email: CONTACT_EMAIL, contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: CONTACT_EMAIL, availableLanguage: "fr" } }
@@ -77,7 +78,7 @@ export function softwareApplicationNode(base: string, description: string, hoste
     name: SITE_NAME,
     url: homeUrl(base),
     description,
-    ...(hosted ? { disambiguatingDescription: HOSTED_DISAMBIGUATION } : {}),
+    ...(hosted ? { disambiguatingDescription: HOSTED_APPLICATION_DISAMBIGUATION } : {}),
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
     inLanguage: "fr",
