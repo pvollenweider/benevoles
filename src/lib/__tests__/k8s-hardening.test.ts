@@ -140,8 +140,15 @@ describe("k8s pod hardening (#1050)", () => {
       expect(app).not.toMatch(/readOnlyRootFilesystem: false/)
     })
 
-    it("mounts exactly the paths the server writes", () => {
-      expect(mounts).toEqual(APP_VOLUMES)
+    // The maintenance flag (#1533) is the one mount the server only reads: a ConfigMap that may
+    // not exist, mounted read-only as a whole directory so it is refreshed without a restart.
+    const READ_ONLY_MOUNTS: Record<string, string> = { maintenance: "/etc/benevoles/maintenance" }
+
+    it("mounts exactly the paths the server writes, and the maintenance flag read-only", () => {
+      expect(mounts).toEqual({ ...APP_VOLUMES, ...READ_ONLY_MOUNTS })
+      expect(app).toMatch(/- name: maintenance\n\s+mountPath: \/etc\/benevoles\/maintenance\n\s+readOnly: true\n/)
+      expect(app).toMatch(/- name: maintenance\n\s+configMap:\n\s+name: benevoles-maintenance\n\s+optional: true\n/)
+      expect(app).not.toMatch(/subPath:/)
     })
 
     it("each mount is an emptyDir on disk with a size limit, nothing from the node or a claim", () => {
