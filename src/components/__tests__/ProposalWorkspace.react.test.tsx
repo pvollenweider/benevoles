@@ -29,6 +29,7 @@ afterEach(() => {
 
 const data = (extra: Partial<ProposalPageData> = {}): ProposalPageData => ({
   eventId: "evt",
+  timeZone: "Europe/Zurich",
   dates: ["2031-07-10", "2031-07-11"],
   shifts: [
     { id: "s1", roleName: "Camion 1", label: "Camion 1", date: "2031-07-10", startTime: "09:00", endTime: "15:00", capacity: 2, held: 0, sector: null, open: true },
@@ -127,6 +128,15 @@ describe("ProposalWorkspace", () => {
     expect(screen.getByText("Toutes les places couvertes")).toBeInTheDocument()
     expect(screen.getByText("3 places couvertes sur 3")).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Voir les affectations en brouillon" })).toBeInTheDocument()
+  })
+
+  it("formats proposal dates in the organisation's time zone", () => {
+    const run = { ...baseRun, status: "finished", createdAt: new Date("2031-07-11T23:30:00Z") }
+    view(data({ timeZone: "Africa/Abidjan", run, runs: [{ ...run, coverage: null }] }))
+
+    const history = screen.getByRole("region", { name: "Propositions précédentes" })
+    expect(within(history).getByRole("link")).toHaveTextContent(/^Proposition 1, 11 juillet à 23:30/)
+    expect(screen.getByText("Proposition 1, lancée le 11 juillet à 23:30.")).toBeInTheDocument()
   })
 
   it("keeps its state when the server sends the same run again, and focuses the result when another run is shown", () => {

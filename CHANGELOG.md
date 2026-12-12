@@ -33,6 +33,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- Dans **Proposition d'affectations**, la date et l'heure de lancement des propositions s'affichent dans le fuseau horaire de l'organisation (#1568).
 - **Message aux bénévoles, comptage des destinataires en échec** (#1558) : quand le comptage était refusé (un secteur archivé dans un autre onglet, une session expirée), le formulaire affichait « Personne à qui écrire dans cette sélection. » ; sans réponse du serveur, il n'affichait rien et le bouton restait inactif. Il dit maintenant que le nombre de destinataires n'a pas pu être calculé, avec la raison donnée par le serveur, et propose « Recompter les destinataires ».
 - **Jalons, dates impossibles et titres vides** (#1563) : par l'API, un jalon au 30 février était enregistré au 2 mars, une échéance `null` au 1er janvier 1970, et un titre fait d'espaces était accepté. L'API refuse maintenant une date qui n'existe pas, une échéance absente et un titre vide une fois les espaces retirés ; le titre est enregistré sans espaces autour. Le formulaire, qui utilise un champ de date, n'était pas touché. <!-- interne -->
 - **Santé du service, durées aux limites d'unité** (#1553) : une durée juste sous une heure ou un jour s'affichait « il y a 60 min » ou « il y a 24 h », et un temps de fonctionnement de 59,6 secondes « 60 s ». La valeur est maintenant arrondie avant le choix de l'unité : « il y a 1 h », « il y a 1 jour », « 1 min ». <!-- interne -->
