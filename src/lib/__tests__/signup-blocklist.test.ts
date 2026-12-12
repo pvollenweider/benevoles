@@ -43,6 +43,13 @@ describe("sign-up block list (#810, part 5)", () => {
       { kind: "ip", value: ipKey("203.0.113.77", secret) },
     ])
     expect(signupKeys("camille@example.org", null, secret)).toHaveLength(2)
+    // `+tag` reaches the same mailbox: a block on the plain address covers the aliases too.
+    expect(signupKeys("Camille+spam1@Example.org", null, secret)).toEqual([
+      { kind: "email", value: "camille+spam1@example.org" },
+      { kind: "email", value: "camille@example.org" },
+      { kind: "domain", value: "example.org" },
+    ])
+    expect(signupKeys("+odd@example.org", null, secret)).toHaveLength(2)
     expect(blockApplies({ expiresAt: null }, now)).toBe(true)
     expect(blockApplies({ expiresAt: new Date(now.getTime() + 1000) }, now)).toBe(true)
     expect(blockApplies({ expiresAt: new Date(now.getTime() - 1000) }, now)).toBe(false)

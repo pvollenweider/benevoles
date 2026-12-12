@@ -43,6 +43,11 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Tests** : le test de la page des responsables de poste lisait le titre de l'onglet avant sa mise à jour et échouait parfois sur une machine lente, ce qui a bloqué un déploiement. Il attend maintenant ce titre. <!-- interne -->
 - **Pages d'événement** : un titre « Success » ne masque plus la page de confirmation d'inscription ; ce titre est refusé (#1582).
 
+### Sécurité
+
+- **Inscription d'une association : un ancien sous-domaine n'est plus réattribué** : le sous-domaine proposé à une nouvelle association ignorait l'historique des sous-domaines, que la page des paramètres respecte déjà. Une association qui avait renommé le sien le retrouvait attribué à une autre. Il reste réservé à la première. <!-- interne -->
+- **Inscription d'une association : liste de blocage et adresses avec `+`** : un blocage sur `nom@exemple.org` ne couvrait pas `nom+1@exemple.org`, qui arrive dans la même boîte. Les deux sont maintenant arrêtés. <!-- interne -->
+
 ## [2.10.0] — 2026-12-07
 
 ### En bref
