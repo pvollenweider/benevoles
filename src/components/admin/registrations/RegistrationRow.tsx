@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import StatusBadge from "../StatusBadge"
-import { contactPhone } from "@/lib/contact-phone"
+import { contactPhoneLines } from "@/lib/contact-phone"
 import type { WorkloadNotice } from "@/lib/workload-view"
 import { availabilityLabel, hasAvailability } from "@/lib/availability"
 import { spokenShortWhen } from "@/lib/spoken-time"
@@ -121,9 +121,11 @@ export default function RegistrationRow({ reg, selected, onToggleSelected, onDec
             ? <p key={w.key} className="text-xs text-red-700 mt-0.5"><span className="font-semibold">Limite dépassée :</span> {w.text}</p>
             : <p key={w.key} className="text-xs text-amber-900 mt-0.5"><span className="font-semibold">Charge élevée :</span> {w.text}</p>
         ))}
-        {contactPhone(reg) && <p className="text-xs text-gray-500">{contactPhone(reg)}</p>}
+        {contactPhoneLines(reg).map((l) => (
+          <p key={l.phone} className="text-xs text-gray-700">{l.note ? `${l.note} : ` : ""}{l.phone}</p>
+        ))}
         {hasAvailability(reg.volunteer) && <p className="text-xs text-gray-700"><span className="sr-only">Disponible : </span><span aria-hidden="true">🕒 </span>{availabilityLabel(reg.volunteer)}</p>}
-        {reg.comment && <p className="text-xs text-gray-500 italic mt-0.5">"{reg.comment}"</p>}
+        {reg.comment && <p className="text-xs text-gray-700 italic mt-0.5">Commentaire écrit lors de l’inscription : « {reg.comment} »</p>}
         {reg.charterAcceptance && <p className="text-xs text-gray-500 mt-0.5">{reg.charterAcceptance}</p>}
       </td>
       <td className="px-4 py-3 hidden sm:table-cell">

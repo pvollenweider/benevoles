@@ -27,6 +27,39 @@ describe("GET /api/public/leader/[token]", () => {
     expect(res.status).toBe(404)
   })
 
+  // A phone typed on the public form proves nothing about the person (anyone who knows an email can
+  // type any number), so the leader gets it labelled, next to the profile's number when they differ.
+  it("labels a sign-up phone that differs from the profile's, and keeps the profile's beside it", async () => {
+    findUnique.mockResolvedValue({
+      id: "l1", eventId: "evt-1", roleName: "Bar", name: "Alice", token: "tok",
+      event: { id: "evt-1", title: "Festival", slug: "festival", organization: OPEN_ORG },
+    })
+    findMany.mockResolvedValue([
+      {
+        id: "r1", status: "active", comment: null, phone: "079 111 22 33", source: "public_form",
+        volunteer: { firstName: "Bob", lastName: "L", email: "bob@x.com", phone: "079 222 33 44" },
+        shift: { label: "Bar", date: new Date("2026-06-01"), startTime: "18:00", endTime: "22:00" },
+      },
+      {
+        id: "r2", status: "active", comment: null, phone: "+41 79 222 33 44", source: "public_form",
+        volunteer: { firstName: "Cy", lastName: "M", email: "cy@x.com", phone: "079 222 33 44" },
+        shift: { label: "Bar", date: new Date("2026-06-01"), startTime: "18:00", endTime: "22:00" },
+      },
+    ])
+    const { GET } = await import("@/app/api/public/leader/[token]/route")
+    const res = await GET(get("tok"), { params: Promise.resolve({ token: "tok" }) })
+    const body = await res.json()
+
+    // The number shown first is unchanged: `phone` still answers « which number first ».
+    expect(body.registrations[0].volunteer.phone).toBe("079 111 22 33")
+    expect(body.registrations[0].volunteer.phones).toEqual([
+      { phone: "079 111 22 33", note: expect.stringContaining("non vérifié") },
+      { phone: "079 222 33 44", note: "Numéro de la fiche membre" },
+    ])
+    // The same number as the profile's, in another format: nothing to flag.
+    expect(body.registrations[1].volunteer.phones).toEqual([{ phone: "+41 79 222 33 44", note: null }])
+  })
+
   it("returns the roster scoped to the leader's roleName, active and waiting only", async () => {
     findUnique.mockResolvedValue({
       id: "l1", eventId: "evt-1", roleName: "Bar", name: "Alice", token: "tok",
