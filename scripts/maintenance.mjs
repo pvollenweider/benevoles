@@ -36,6 +36,10 @@ export const DATABASE_DEPLOYMENT = "postgres"
 /** Marks a job suspended by a freeze, so that reopening resumes exactly those. */
 export const SUSPENDED_ANNOTATION = "benevol.app/suspended-by-maintenance"
 export const MESSAGE_MAX = 300
+/** The label of the application's pods (k8s/deployment.yaml). */
+export const APP_SELECTOR = "app=benevoles-app"
+/** After the application is frozen: the time left to the requests that had already entered. */
+export const DRAIN_SECONDS = 30
 
 /**
  * @typedef {{ namespace: string, name: string, suspended: boolean, marked: boolean, active: number }} CronJobState
@@ -154,15 +158,15 @@ export function resumePatch() {
  * The script itself, with kubectl behind `kubectl(args, input?) → { status, stdout, stderr }` so
  * that tests run it against a fake cluster. Returns the exit code.
  * @param {string[]} argv
- * @param {{ kubectl: Kubectl, log?: (line: string) => void, sleep?: (ms: number) => Promise<void>, waitSeconds?: number }} deps
+ * @param {{ kubectl: Kubectl, log?: (line: string) => void, sleep?: (ms: number) => Promise<void>, waitSeconds?: number, drainSeconds?: number }} deps
  * @returns {Promise<number>}
  */
-export async function run(argv, { kubectl, log = console.log, sleep = (ms) => new Promise((r) => { setTimeout(r, ms) }), waitSeconds = 150 }) {
+export async function run(argv, { kubectl, log = console.log, sleep = (ms) => new Promise((r) => { setTimeout(r, ms) }), waitSeconds = 150, drainSeconds = DRAIN_SECONDS }) {
   let options
   try {
     options = parseArgs(argv)
   } catch (error) {
-    log(error.message)
+    log(error instanceof Error ? error.message : String(error))
     return 2
   }
   const k = (args, input) => kubectl(["--context", options.context, ...args], input)
@@ -187,15 +191,22 @@ export async function run(argv, { kubectl, log = console.log, sleep = (ms) => ne
   })
   // What the application itself answers, asked from inside its pod: the flag reaches the pod a
   // little after the ConfigMap changes (the kubelet refreshes the mounted file).
-  const podSaysFrozen = () => {
-    const probe = "fetch('http://127.0.0.1:3000/api/health').then(r=>r.json()).then(j=>console.log(j.maintenance===true?'frozen':'open')).catch(()=>console.log('unreachable'))"
-    const result = k(["-n", APP_NAMESPACE, "exec", `deploy/${APP_DEPLOYMENT}`, "--", "node", "-e", probe])
-    return result.status === 0 ? result.stdout.trim() : "unreachable"
+  // Every pod is asked: during a rollout two of them serve. « open » means the usual health
+  // answer, database included, not merely the absence of the flag.
+  const podsSay = () => {
+    const probe = "fetch('http://127.0.0.1:3000/api/health').then(r=>r.json()).then(j=>console.log(j.maintenance===true?'frozen':j.ok===true?'open':'unhealthy')).catch(()=>console.log('unreachable'))"
+    const pods = k(["-n", APP_NAMESPACE, "get", "pods", "-l", APP_SELECTOR, "--field-selector", "status.phase=Running", "-o", "jsonpath={.items[*].metadata.name}"])
+    const names = pods.status === 0 ? pods.stdout.trim().split(/\s+/).filter(Boolean) : []
+    if (!names.length) return ["unreachable"]
+    return names.map((name) => {
+      const result = k(["-n", APP_NAMESPACE, "exec", name, "--", "node", "-e", probe])
+      return result.status === 0 ? result.stdout.trim() : "unreachable"
+    })
   }
+  /** @param {string} wanted */
   const waitForPod = async (wanted) => {
     for (let waited = 0; waited <= waitSeconds; waited += 5) {
-      const state = podSaysFrozen()
-      if (state === wanted) return true
+      if (podsSay().every((state) => state === wanted)) return true
       if (waited < waitSeconds) await sleep(5000)
     }
     return false
@@ -238,7 +249,8 @@ export async function run(argv, { kubectl, log = console.log, sleep = (ms) => ne
         log(`L'application ne répond pas encore « maintenance » après ${waitSeconds} s. Le drapeau est écrit et les tâches sont suspendues : relancez la commande sans ON ni OFF pour revoir l'état, et n'arrêtez pas la base avant.`)
         return 1
       }
-      log("L'application est gelée : toute requête reçoit la page de maintenance.")
+      log(`L'application est gelée : toute nouvelle requête reçoit la page de maintenance. Attente de ${drainSeconds} s pour les requêtes déjà entrées…`)
+      await sleep(drainSeconds * 1000)
       const running = readJobs().filter((job) => job.active > 0)
       if (running.length) {
         log("Encore en cours, à laisser finir avant de toucher à la base :")
@@ -275,7 +287,10 @@ export async function run(argv, { kubectl, log = console.log, sleep = (ms) => ne
     log("L'application est rouverte et les tâches planifiées ont repris.")
     return 0
   } catch (error) {
-    log(error.message)
+    log(error instanceof Error ? error.message : String(error))
+    if (options.apply && options.mode !== "status") {
+      log("La commande s'est arrêtée en cours de route : une partie des changements peut être faite. Relancez-la sans ON ni OFF pour lire l'état, puis relancez la même commande : elle reprend ce qui manque.")
+    }
     return 1
   }
 }

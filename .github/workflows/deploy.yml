@@ -166,6 +166,19 @@ jobs:
             echo "date=$(git show -s --format=%cI "$deployed_sha")" >> "$GITHUB_OUTPUT"
           fi
 
+      # Maintenance mode (#1533): while the platform is frozen for a restore or a move, a deploy
+      # would run the migrations on a database being restored, and its site check would fail on
+      # the maintenance page. Stop here, before anything is applied. The frozen application
+      # answers its health check itself with `maintenance: true` (src/lib/maintenance.ts).
+      - name: Refuse a deploy during maintenance
+        run: |
+          body=$(curl -s --max-time 15 https://www.benevol.app/api/health || true)
+          if printf '%s' "$body" | grep -q '"maintenance":true'; then
+            echo "::error::The platform is in maintenance mode: not deploying. Reopen it first (make maintenance … OFF=1 APPLY=1, docs/deploiement.md « Mode maintenance »), then re-run this job."
+            exit 1
+          fi
+          echo "Not in maintenance."
+
       # k8s/namespace.yaml is cluster-scoped: applied by hand (docs/deploiement.md), the deploy
       # ServiceAccount only has rights inside the benevoles namespace.
       - name: Sync GHCR pull secret

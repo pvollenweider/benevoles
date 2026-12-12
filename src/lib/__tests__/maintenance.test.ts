@@ -187,6 +187,27 @@ describe("the proxy", () => {
     expect(guard).toBeLessThan(entry.indexOf("withSession("))
   })
 
+  it("a pod restarted while frozen starts without waiting for the database, only where migrations are not its job", () => {
+    const entrypoint = fs.readFileSync(path.join(process.cwd(), "docker-entrypoint.sh"), "utf8")
+    expect(entrypoint).toContain(`MAINTENANCE_FLAG="\${MAINTENANCE_FILE:-${DEFAULT_MAINTENANCE_FILE}}"`)
+    expect(entrypoint).toContain(`if [ -f "$MAINTENANCE_FLAG" ] && [ "\${MIGRATE_ON_START:-true}" = "false" ]; then`)
+    // The skip closes before the migrations: they keep their own switch.
+    expect(entrypoint.indexOf('echo "✓ PostgreSQL prêt"\nfi\n')).toBeGreaterThan(-1)
+    expect(entrypoint.indexOf('echo "✓ PostgreSQL prêt"\nfi\n')).toBeLessThan(entrypoint.indexOf("prisma migrate deploy"))
+  })
+
+  it("the deploy workflow stops before applying anything when the site answers « maintenance »", () => {
+    const workflow = fs.readFileSync(path.join(process.cwd(), ".github/workflows/deploy.yml"), "utf8")
+    const guard = workflow.indexOf("- name: Refuse a deploy during maintenance")
+    expect(guard).toBeGreaterThan(-1)
+    expect(workflow.slice(guard, guard + 600)).toContain(`grep -q '"maintenance":true'`)
+    // What the frozen application answers on its health check is what the workflow looks for.
+    expect(maintenanceAnswer({ pathname: "/api/health", method: "GET" }, ON, NOW).body).toContain('"maintenance":true')
+    for (const step of ["- name: Sync k8s secret", "kubectl apply -f k8s/networkpolicy.yaml", "k8s/job-migrate.yaml | kubectl apply"]) {
+      expect(workflow.indexOf(step), step).toBeGreaterThan(guard)
+    }
+  })
+
   it("mounts the flag in the pod at the path the application reads", () => {
     const deployment = fs.readFileSync(path.join(process.cwd(), "k8s/deployment.yaml"), "utf8")
     expect(deployment).toContain(`mountPath: ${path.dirname(DEFAULT_MAINTENANCE_FILE)}`)

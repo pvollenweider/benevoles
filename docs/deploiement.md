@@ -898,7 +898,7 @@ Le mode maintenance gèle la plateforme le temps d'une restauration de la base o
 
 Pendant le gel :
 
-- toute requête reçoit une page « Maintenance en cours » avec le code 503 et un en-tête `Retry-After` (une réponse JSON pour `/api/…`). Aucune page ni aucune route ne s'exécute, donc plus rien ne lit ni n'écrit dans la base : elle peut être arrêtée ;
+- toute requête qui passe par le proxy de l'application reçoit une page « Maintenance en cours » avec le code 503 et un en-tête `Retry-After` (une réponse JSON pour `/api/…`). Aucune page ni aucune route qui touche la base ne s'exécute : elle peut être arrêtée. Seuls restent servis les fichiers statiques (`/_next/static`, `/_next/image`, l'icône) et le relais des rapports d'erreur (`/monitoring`), qui ne lisent pas la base ;
 - les sondes du pod (`/api/health`, `/api/health/ready`) reçoivent 200 sans passer par la base, pour que le pod ne soit ni redémarré ni retiré du service ;
 - les tâches planifiées (rappels, emails en attente, retours d'emails, nettoyage, sauvegardes, vérification de version) sont suspendues.
 
@@ -929,9 +929,9 @@ make maintenance KUBE_CONTEXT=default OFF=1 APPLY=1
 
 Sans `APPLY=1`, la commande ne fait que lire. Elle n'a pas besoin de la base et ne supprime jamais rien.
 
-Le gel suspend d'abord les CronJobs des namespaces `benevoles` et `benevoles-offsite`, écrit le drapeau, attend que l'application réponde « maintenance », puis liste les tâches encore en cours : les laisser finir avant de toucher à la base. Chaque CronJob suspendu par le gel est marqué (annotation `benevol.app/suspended-by-maintenance`) ; la réouverture reprend ceux-là et laisse suspendu un CronJob qui l'était déjà avant.
+Le gel suspend d'abord les CronJobs des namespaces `benevoles` et `benevoles-offsite`, écrit le drapeau, attend que chaque pod de l'application réponde « maintenance », laisse 30 secondes aux requêtes déjà entrées, puis liste les tâches encore en cours : les laisser finir avant de toucher à la base. Si la commande s'arrête en cours de route (erreur `kubectl`), la relancer : elle reprend ce qui manque. Chaque CronJob suspendu par le gel est marqué (annotation `benevol.app/suspended-by-maintenance`) ; la réouverture reprend ceux-là et laisse suspendu un CronJob qui l'était déjà avant.
 
-La réouverture refuse de retirer le drapeau tant que le déploiement `postgres` n'est pas prêt : dès que le drapeau disparaît, les sondes relisent la base, et sans elle le pod redémarrerait en boucle. `FORCE=1` passe outre quand la base est ailleurs. Elle retire ensuite le drapeau, attend que l'application réponde normalement, puis reprend les tâches.
+La réouverture refuse de retirer le drapeau tant que le déploiement `postgres` n'est pas prêt : dès que le drapeau disparaît, les sondes relisent la base, et sans elle le pod redémarrerait en boucle. `FORCE=1` passe outre quand la base est ailleurs. Elle retire ensuite le drapeau, attend que chaque pod réponde normalement, base comprise (`/api/health` à `ok: true`), puis reprend les tâches. Tant que ce n'est pas le cas, les tâches restent suspendues.
 
 Les autres sites hébergés sur le même cluster ne sont pas concernés : le script ne lit et ne modifie que ces deux namespaces.
 
@@ -944,7 +944,7 @@ Les autres sites hébergés sur le même cluster ne sont pas concernés : le scr
 
 ### Restaurer la base
 
-1. Annoncer la fenêtre, puis ne rien fusionner sur `main` jusqu'à la réouverture : un déploiement lancerait les migrations sur la base en cours de restauration et sa vérification du site échouerait sur la page de maintenance.
+1. Annoncer la fenêtre, puis ne rien fusionner sur `main` jusqu'à la réouverture. Le workflow de déploiement s'arrête de lui-même, avant de rien appliquer, quand le site répond « maintenance » ; il suffit ensuite de relancer le job après la réouverture.
 2. Geler : `make maintenance KUBE_CONTEXT=default ON=1 APPLY=1`, et attendre la fin des tâches encore en cours.
 3. Prendre une dernière sauvegarde de l'état actuel avant de l'écraser, et exporter le registre des effacements ([rgpd/procedure-effacement.md](rgpd/procedure-effacement.md)).
 4. Restaurer, comme décrit dans « Sauvegarde et restauration » : déchiffrer, créer les rôles avant de charger, charger le dump.
@@ -972,7 +972,8 @@ Les médias (`medias.<domaine>`, `k8s/media.yaml`) et les copies hors site ont l
 - Cette procédure de déménagement n'a pas encore été répétée sur une machine jetable. La répéter une fois de bout en bout avant de s'y fier, et corriger cette page avec ce que la répétition apprend.
 - Le gel est global : pas de gel d'une seule organisation, pas de lecture seule.
 - L'espace super admin est fermé comme le reste pendant le gel : l'état se lit avec `make maintenance KUBE_CONTEXT=…`.
-- Sous Kubernetes, un pod qui redémarre pendant que la base est arrêtée revient gelé : le drapeau est lu avant tout accès à la base. Une migration (job de déploiement) échouerait, d'où la consigne de ne rien fusionner. Avec Docker Compose, le conteneur lance les migrations à son démarrage (`MIGRATE_ON_START`) : ne pas le redémarrer tant que la base est arrêtée.
+- Sous Kubernetes, un pod qui redémarre pendant que la base est arrêtée revient gelé : quand le drapeau est présent et que les migrations ne sont pas à sa charge (`MIGRATE_ON_START=false`), `docker-entrypoint.sh` démarre sans attendre PostgreSQL. Avec Docker Compose, le conteneur attend la base et lance les migrations à son démarrage : ne pas le redémarrer tant que la base est arrêtée.
+- Une requête entrée juste avant le gel peut encore écrire pendant quelques secondes : le script attend 30 secondes après le gel. Prendre la dernière sauvegarde après cette attente, pas avant.
 
 ## Checklist opérationnelle
 

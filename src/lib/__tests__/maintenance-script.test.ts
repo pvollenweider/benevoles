@@ -5,7 +5,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 import {
-  APP_NAMESPACE, CONFIGMAP, configMapManifest, CRONJOB_NAMESPACES, FLAG_KEY, flagContent, freezePlan, parseArgs, reopenPlan, run,
+  APP_NAMESPACE, APP_SELECTOR, CONFIGMAP, DRAIN_SECONDS, configMapManifest, CRONJOB_NAMESPACES, FLAG_KEY, flagContent, freezePlan, parseArgs, reopenPlan, run,
   SUSPENDED_ANNOTATION,
 } from "../../../scripts/maintenance.mjs"
 import { DEFAULT_MAINTENANCE_FILE, parseMaintenance } from "../maintenance"
@@ -16,7 +16,7 @@ import { DEFAULT_MAINTENANCE_FILE, parseMaintenance } from "../maintenance"
 type Job = { namespace: string; name: string; suspend?: boolean; marked?: boolean; active?: number }
 type Call = { args: string[]; input?: string }
 
-function cluster(initial: { jobs: Job[]; flag?: string | null; databaseReady?: boolean; podFollows?: boolean }) {
+function cluster(initial: { jobs: Job[]; flag?: string | null; databaseReady?: boolean; podFollows?: boolean; pods?: string[]; lagging?: string; unhealthy?: boolean }) {
   const state = { jobs: initial.jobs.map((job) => ({ ...job })), flag: initial.flag ?? null, configMapExists: initial.flag != null }
   const calls: Call[] = []
   const kubectl = (all: string[], input?: string) => {
@@ -53,9 +53,11 @@ function cluster(initial: { jobs: Job[]; flag?: string | null; databaseReady?: b
       state.flag = manifest.data[FLAG_KEY] ?? null
       return ok()
     }
+    if (rest[0] === "get" && rest[1] === "pods") return ok((initial.pods ?? ["app-1"]).join(" "))
     if (rest[0] === "exec") {
-      if (initial.podFollows === false) return ok("open\n")
-      return ok(state.flag === null ? "open\n" : "frozen\n")
+      if (initial.podFollows === false || rest[1] === initial.lagging) return ok("open\n")
+      if (state.flag === null) return ok(initial.unhealthy ? "unhealthy\n" : "open\n")
+      return ok("frozen\n")
     }
     return { status: 1, stdout: "", stderr: `unexpected: ${args.join(" ")}` }
   }
@@ -72,8 +74,9 @@ const JOBS: Job[] = [
 
 async function runScript(argv: string[], fake: ReturnType<typeof cluster>, waitSeconds = 10) {
   const lines: string[] = []
-  const code = await run(argv, { kubectl: fake.kubectl, log: (line: string) => lines.push(line), sleep: async () => {}, waitSeconds })
-  return { code, output: lines.join("\n") }
+  const slept: number[] = []
+  const code = await run(argv, { kubectl: fake.kubectl, log: (line: string) => lines.push(line), sleep: async (ms: number) => { slept.push(ms) }, waitSeconds })
+  return { code, output: lines.join("\n"), slept }
 }
 
 const writes = (calls: Call[]) => calls.filter(({ args }) => args.includes("patch") || args.includes("apply"))
@@ -110,6 +113,8 @@ describe("the flag", () => {
     expect(configMapManifest(false).data).toEqual({})
     const deployment = fs.readFileSync(path.join(process.cwd(), "k8s/deployment.yaml"), "utf8")
     expect(deployment).toContain(`name: ${CONFIGMAP}\n`)
+    const [key, value] = APP_SELECTOR.split("=")
+    expect(deployment).toMatch(new RegExp(`matchLabels:\\n\\s+${key}: ${value}\\n`))
   })
 
   it("covers every CronJob of the repository's manifests, in the namespaces the script reads", () => {
@@ -173,8 +178,10 @@ describe("the script", () => {
 
   it("freezes: suspends the jobs first, then writes the flag, then waits for the application", async () => {
     const fake = cluster({ jobs: JOBS })
-    const { code, output } = await runScript(["--context", "prod", "--on", "--apply", "--message", "Déménagement.", "--until", "2026-12-14T06:00:00Z"], fake)
+    const { code, output, slept } = await runScript(["--context", "prod", "--on", "--apply", "--message", "Déménagement.", "--until", "2026-12-14T06:00:00Z"], fake)
     expect(code).toBe(0)
+    // Requests that had entered before the freeze get time to finish.
+    expect(slept).toContain(DRAIN_SECONDS * 1000)
     expect(fake.state.flag).toBe("message: Déménagement.\nuntil: 2026-12-14T06:00:00.000Z\n")
     expect(fake.state.jobs.every((job) => job.suspend)).toBe(true)
     // Marked: the four it suspended, not the one that already was.
@@ -191,6 +198,42 @@ describe("the script", () => {
     expect(code).toBe(1)
     expect(output).toContain("ne répond pas encore « maintenance »")
     expect(output).toContain("n'arrêtez pas la base")
+  })
+
+  it("is frozen only when every pod says so: one pod of a rollout still open fails the freeze", async () => {
+    const fake = cluster({ jobs: JOBS, pods: ["app-1", "app-2"], lagging: "app-2" })
+    const { code, output } = await runScript(["--context", "prod", "--on", "--apply"], fake)
+    expect(code).toBe(1)
+    expect(output).toContain("ne répond pas encore « maintenance »")
+    expect(fake.calls.filter(({ args }) => args.includes("exec")).map(({ args }) => args[3])).toEqual(expect.arrayContaining(["app-1", "app-2"]))
+  })
+
+  it("does not resume the jobs while the reopened application is unhealthy", async () => {
+    const fake = cluster({ jobs: JOBS, unhealthy: true })
+    await runScript(["--context", "prod", "--on", "--apply"], fake)
+    const { code, output } = await runScript(["--context", "prod", "--off", "--apply"], fake)
+    expect(code).toBe(1)
+    expect(output).toContain("Les tâches planifiées restent suspendues")
+    expect(fake.state.jobs.every((job) => job.suspend)).toBe(true)
+  })
+
+  it("after a kubectl error half-way, says that part may be done and how to go on", async () => {
+    const fake = cluster({ jobs: JOBS })
+    let patches = 0
+    const flaky = (all: string[], input?: string) => {
+      if (all.includes("patch") && ++patches === 3) return { status: 1, stdout: "", stderr: "connection reset" }
+      return fake.kubectl(all, input)
+    }
+    const lines: string[] = []
+    const code = await run(["--context", "prod", "--on", "--apply"], { kubectl: flaky, log: (line: string) => lines.push(line), sleep: async () => {} })
+    expect(code).toBe(1)
+    expect(lines.join("\n")).toContain("connection reset")
+    expect(lines.join("\n")).toContain("une partie des changements peut être faite")
+    expect(fake.state.flag).toBeNull()
+    // The same command again finishes the freeze, and reopening resumes all four.
+    expect((await runScript(["--context", "prod", "--on", "--apply"], fake)).code).toBe(0)
+    await runScript(["--context", "prod", "--off", "--apply"], fake)
+    expect(fake.state.jobs.filter((job) => job.suspend).map((job) => job.name)).toEqual(["app-release-check"])
   })
 
   it("reopens: removes the flag, waits, then resumes only the jobs the freeze suspended", async () => {
