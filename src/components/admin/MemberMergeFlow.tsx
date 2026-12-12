@@ -187,7 +187,7 @@ export default function MemberMergeFlow({ member, initialOther }: { member: Memb
 
   function updateChoices(next: Choices) {
     setChoices(next)
-    if (other) loadPreview(other, next)
+    if (other) void loadPreview(other, next)
   }
 
   async function confirmMerge() {

@@ -38,9 +38,14 @@ export function formatCoordinates(c: Coordinates | null | undefined): string {
  * or space separated), an OpenStreetMap link (mlat/mlon or #map=z/lat/lon), a Google Maps link
  * (@lat,lon or q=lat,lon / ll=lat,lon), or a geo: URI. Returns null when nothing usable is found.
  */
+/** The longest text read as coordinates or as a map link. */
+export const COORDINATES_INPUT_MAX = 2000
+
 export function parseCoordinates(input: string | null | undefined): Coordinates | null {
   const text = (input ?? "").trim()
-  if (!text) return null
+  // A pasted map link is a few hundred characters at most: a longer text is not coordinates, and
+  // the pair patterns below get slow on a very long run of spaces (#1531).
+  if (!text || text.length > COORDINATES_INPUT_MAX) return null
   const num = "(-?\\d{1,3}(?:[.,]\\d+)?)"
   const toNum = (s: string) => Number(s.replace(",", "."))
   const candidates: RegExp[] = [

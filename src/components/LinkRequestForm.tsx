@@ -13,6 +13,9 @@ import { INVALID_LINK_STEPS, LINK_REQUEST_SUBMIT, LOST_LINK_INTRO, type LinkRequ
  * « why it fails » list, its own short line instead. `scrollClass` keeps its controls clear of a
  * fixed bar at the bottom of the screen when they take the focus (WCAG 2.4.11).
  */
+/** The longest address the request route accepts. */
+const EMAIL_MAX = 200
+
 export default function LinkRequestForm({ variant = "invalid", scrollClass = "" }: { variant?: LinkRequestVariant; scrollClass?: string } = {}) {
   const id = useId()
   const [email, setEmail] = useState("")
@@ -23,7 +26,10 @@ export default function LinkRequestForm({ variant = "invalid", scrollClass = "" 
   const [touched, setTouched] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+  // The length first: the route accepts 200 characters, and the pattern gets slow on a very long
+  // text built for it (#1531).
+  const address = email.trim()
+  const valid = address.length <= EMAIL_MAX && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)
   const showError = touched && !valid
   const errorText = email.trim().length === 0 ? "Indique l'adresse email utilisée pour t'inscrire." : "Indique une adresse email complète."
 

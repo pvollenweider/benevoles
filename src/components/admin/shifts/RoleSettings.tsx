@@ -105,7 +105,7 @@ export function RoleReserveForm({
     <form
       id={`reserve-form-${i}`}
       noValidate
-      onSubmit={(e) => { e.preventDefault(); saveReserve(role, assignedOnlyValue, parseTagList(value), questionId || null, accepted) }}
+      onSubmit={(e) => { e.preventDefault(); void saveReserve(role, assignedOnlyValue, parseTagList(value), questionId || null, accepted) }}
       // Escape waits for a running save, whose success closes the form and moves focus itself.
       onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); if (!isBusy) onClose(role) } }}
       className="flex flex-wrap items-end gap-2 px-3 py-2.5 mt-1 rounded-xl border border-blue-100 bg-blue-50/50"
@@ -180,7 +180,7 @@ export function RoleReserveForm({
       </button>
       {/* From the saved setting, never the draft: the button does not come and go under the hand. */}
       {(reservedTags.length > 0 || assignedOnly || reservedQuestionId) && (
-        <button type="button" onClick={() => { onQuestionIdChange?.(""); onAcceptedAnswersChange?.([]); saveReserve(role, false, [], null, []) }} aria-disabled={isBusy || undefined} className={`text-xs text-gray-700 hover:text-gray-900 py-1.5 ${isBusy ? "opacity-60 cursor-wait" : ""}`}>
+        <button type="button" onClick={() => { onQuestionIdChange?.(""); onAcceptedAnswersChange?.([]); void saveReserve(role, false, [], null, []) }} aria-disabled={isBusy || undefined} className={`text-xs text-gray-700 hover:text-gray-900 py-1.5 ${isBusy ? "opacity-60 cursor-wait" : ""}`}>
           Ouvrir à tous
         </button>
       )}
@@ -262,7 +262,7 @@ export function RoleLimitForm({
     <form
       id={`limit-form-${i}`}
       noValidate
-      onSubmit={(e) => { e.preventDefault(); saveRoleLimit(role, value.trim() === "" ? null : Number(value)) }}
+      onSubmit={(e) => { e.preventDefault(); void saveRoleLimit(role, value.trim() === "" ? null : Number(value)) }}
       onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); onClose(role) } }}
       className="flex flex-wrap items-end gap-2 px-3 py-2.5 mt-1 rounded-xl border border-blue-100 bg-blue-50/50"
     >
@@ -287,7 +287,7 @@ export function RoleLimitForm({
         {isBusy ? "Enregistrement…" : "Enregistrer"}
       </button>
       {limit !== null && (
-        <button type="button" onClick={() => saveRoleLimit(role, null)} aria-disabled={isBusy || undefined} className={`text-xs text-gray-700 hover:text-gray-900 py-1.5 ${isBusy ? "opacity-60 cursor-wait" : ""}`}>
+        <button type="button" onClick={() => void saveRoleLimit(role, null)} aria-disabled={isBusy || undefined} className={`text-xs text-gray-700 hover:text-gray-900 py-1.5 ${isBusy ? "opacity-60 cursor-wait" : ""}`}>
           Retirer la limite
         </button>
       )}
@@ -355,7 +355,7 @@ export function RoleOverlapForm({
     <form
       id={`overlap-form-${i}`}
       noValidate
-      onSubmit={(e) => { e.preventDefault(); saveOverlap(role, value) }}
+      onSubmit={(e) => { e.preventDefault(); void saveOverlap(role, value) }}
       // Escape waits for a running save, whose success closes the form and moves focus itself.
       onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); if (!isBusy) onClose(role) } }}
       className="flex flex-wrap items-center gap-2 px-3 py-2.5 mt-1 rounded-xl border border-blue-100 bg-blue-50/50"
@@ -442,7 +442,7 @@ export function RoleMealForm({
     <form
       id={`meal-form-${i}`}
       noValidate
-      onSubmit={(e) => { e.preventDefault(); save(value) }}
+      onSubmit={(e) => { e.preventDefault(); void save(value) }}
       onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); if (!isBusy) onClose(role) } }}
       className="flex flex-wrap items-center gap-2 px-3 py-2.5 mt-1 rounded-xl border border-blue-100 bg-blue-50/50"
     >
@@ -524,7 +524,7 @@ export function RoleColorPicker({
           which forced colours drop (#587). « Automatique » shows « ✓ » when pressed. */}
       <button
         type="button"
-        onClick={() => setRoleColor(role, null)}
+        onClick={() => void setRoleColor(role, null)}
         aria-pressed={colorKey === null}
         aria-disabled={busy || undefined}
         className={`min-h-6 text-xs px-2 py-1 rounded-full aria-disabled:opacity-50 ${colorKey === null ? "border-2 border-blue-700 bg-white font-medium text-gray-900" : "border border-gray-200 text-gray-700 hover:bg-white"}`}
@@ -541,7 +541,7 @@ export function RoleColorPicker({
           <button
             key={c.key}
             type="button"
-            onClick={() => setRoleColor(role, c.key)}
+            onClick={() => void setRoleColor(role, c.key)}
             aria-label={c.label}
             aria-pressed={selected}
             aria-disabled={busy || undefined}
@@ -620,7 +620,7 @@ export function RoleSectorForm({
     <form
       id={`sector-form-${i}`}
       noValidate
-      onSubmit={(e) => { e.preventDefault(); saveSector(role, value || null) }}
+      onSubmit={(e) => { e.preventDefault(); void saveSector(role, value || null) }}
       onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); if (!isBusy) onClose(role) } }}
       className="flex flex-wrap items-center gap-2 px-3 py-2.5 mt-1 rounded-xl border border-blue-100 bg-blue-50/50"
     >

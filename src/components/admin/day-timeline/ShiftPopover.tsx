@@ -436,7 +436,7 @@ export default function ShiftPopover({
               // People registered: nothing is saved before the confirmation, so nothing to revert.
               if (e.target.value === "cancelled" && shift.registrationCount > 0 && onCancelShift) { onCancelShift(shift.id); return }
               setStatus(e.target.value)
-              onPatch(shift.id, { status: e.target.value })
+              void onPatch(shift.id, { status: e.target.value })
               announce(e.target.value === "closed" ? "Inscriptions fermées." : e.target.value === "open" ? "Inscriptions rouvertes." : e.target.value === "cancelled" ? "Créneau annulé." : "Statut enregistré.")
             }}
             className={`${field} ${busy ? "opacity-50" : ""}`}

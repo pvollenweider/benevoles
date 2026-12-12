@@ -91,11 +91,26 @@ function enhancedStatusOf(value: string | undefined): string | null {
   return match ? match[1] : null
 }
 
+/**
+ * The first non-empty `<…>` of a header value, with or without its brackets. Written with
+ * `indexOf` and not a regex: a bounce is written by a third party, and `/<([^>]+)>/` on a value made
+ * of thousands of `<` rescans the rest of the text from each of them (#1531). Exported for tests.
+ */
+export function firstAngleBracketed(value: string, withBrackets = false): string | null {
+  let open = value.indexOf("<")
+  while (open !== -1) {
+    const close = value.indexOf(">", open + 1)
+    if (close === -1) return null
+    if (close > open + 1) return withBrackets ? value.slice(open, close + 1) : value.slice(open + 1, close)
+    open = value.indexOf("<", close + 1)
+  }
+  return null
+}
+
 /** `rfc822; user@example.org` (or `rfc822;user@example.org`, or a `<…>` form) → the address. Exported for tests. */
 export function addressOfFinalRecipient(value: string): string | null {
   const afterType = value.includes(";") ? value.slice(value.indexOf(";") + 1) : value
-  const angle = /<([^>]+)>/.exec(afterType)
-  const trimmed = (angle?.[1] ?? afterType).trim().replace(/^mailto:/i, "")
+  const trimmed = (firstAngleBracketed(afterType) ?? afterType).trim().replace(/^mailto:/i, "")
   // Strip a trailing comment such as `user@example.org (Jane)` without regex backtracking on hostile inputs.
   const paren = trimmed.lastIndexOf("(")
   const hasTrailingComment =
@@ -135,8 +150,7 @@ export function originalMessageIdFromHeaders(raw: Buffer | string): string | nul
   for (const line of unfolded.split("\n")) {
     const match = /^message-id\s*:\s*(.+)$/i.exec(line)
     if (!match) continue
-    const angle = /<[^>]+>/.exec(match[1])
-    return angle ? angle[0] : match[1].trim() || null
+    return firstAngleBracketed(match[1], true) ?? (match[1].trim() || null)
   }
   return null
 }
