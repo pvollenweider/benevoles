@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { requireOrgSession } from "@/lib/auth-guard"
+import { VOLUNTEER_ADMIN_SELECT } from "@/lib/admin-row-selects"
 import { eventArchive, exportFileName } from "@/lib/data-export"
 
 /** Full JSON archive of one event (#384): settings, shifts, registrations, pages, leaders, milestones, log. No token ever. */
@@ -17,7 +18,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     include: {
       organization: { select: { name: true, slug: true } },
       shifts: { orderBy: [{ date: "asc" }, { startTime: "asc" }] },
-      registrations: { include: { volunteer: true }, orderBy: { createdAt: "asc" } },
+      registrations: { include: { volunteer: { select: VOLUNTEER_ADMIN_SELECT } }, orderBy: { createdAt: "asc" } },
       pages: { orderBy: { displayOrder: "asc" } },
       questions: { orderBy: { position: "asc" }, include: { answers: { select: { volunteerId: true, values: true, updatedAt: true } } } },
       sectorLeaders: { select: { roleName: true, sector: { select: { name: true } }, name: true, email: true, createdAt: true }, orderBy: [{ roleName: "asc" }, { createdAt: "asc" }] },

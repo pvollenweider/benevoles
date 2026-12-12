@@ -158,6 +158,14 @@ spec:
         app: cert-manager-webhook-gandi
     spec:
       serviceAccountName: cert-manager-webhook-gandi
+      # Same posture as k8s/deployment.yaml. The image runs as 65532 (k8s/gandi-webhook/Dockerfile),
+      # so the server listens on 10250 and not on 443, a port only root may bind.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: cert-manager-webhook-gandi
           # Pinned to the commit tag published by .github/workflows/gandi-webhook.yml.
@@ -167,6 +175,7 @@ spec:
           image: ghcr.io/pvollenweider/benevoles/gandi-webhook:9dc1a8157a7b15de647c672c99d86e4db70c396b
           imagePullPolicy: IfNotPresent
           args:
+            - --secure-port=10250
             - --tls-cert-file=/tls/tls.crt
             - --tls-private-key-file=/tls/tls.key
             - --v=2
@@ -175,7 +184,7 @@ spec:
               value: "acme.bwolf.me"
           ports:
             - name: https
-              containerPort: 443
+              containerPort: 10250
               protocol: TCP
           livenessProbe:
             httpGet:
@@ -187,14 +196,25 @@ spec:
               scheme: HTTPS
               path: /healthz
               port: https
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
           volumeMounts:
             - name: certs
               mountPath: /tls
               readOnly: true
+            # In case the server writes a temporary file: the root filesystem is read-only.
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: certs
           secret:
             secretName: cert-manager-webhook-gandi-serving-cert
+        - name: tmp
+          emptyDir:
+            sizeLimit: 16Mi
 ---
 # ── Service ─────────────────────────────────────────────────────────────────
 apiVersion: v1

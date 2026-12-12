@@ -5,13 +5,38 @@ import type { Prisma } from "@/generated/prisma/client"
 
 /**
  * Allow-lists for rows that leave the server (#1009): admin API responses and props given to
- * client components. SectorLeader, Registration and MemberInvite hold the personal link's token
- * as `…Hash`, `…Enc` and `…Legacy` (src/lib/token-vault.ts): server-side secrets that never go
+ * client components. SectorLeader, Registration, MemberInvite and Volunteer hold the personal link's
+ * token as `…Hash`, `…Enc` and `…Legacy` (src/lib/token-vault.ts): server-side secrets that never go
  * to a browser, even an admin's. A new column is therefore hidden until it is added here.
  *
  * Kept free of runtime imports: only a type from the generated client, so a module used by a
  * client component can import these without pulling Prisma in.
  */
+
+/**
+ * Every Volunteer column except the organisation-wide personal link's token (`orgLinkToken…`, #1429).
+ * A new Volunteer column stays hidden from admin responses until it is added here.
+ */
+export const VOLUNTEER_ADMIN_SELECT = {
+  id: true,
+  organizationId: true,
+  firstName: true,
+  lastName: true,
+  email: true,
+  phone: true,
+  tags: true,
+  active: true,
+  notes: true,
+  birthDate: true,
+  availabilityPeriods: true,
+  availabilityNote: true,
+  mergedIntoId: true,
+  mergedAt: true,
+  erasedAt: true,
+  orgLinkIssuedAt: true,
+  createdAt: true,
+  updatedAt: true,
+} as const satisfies Prisma.VolunteerSelect
 
 export const SECTOR_LEADER_ADMIN_SELECT = {
   id: true,

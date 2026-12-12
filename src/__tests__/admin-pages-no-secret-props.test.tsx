@@ -9,10 +9,13 @@ const m = vi.hoisted(() => ({ db: {} as Record<string, unknown> }))
 vi.mock("@/lib/auth-guard", () => ({ getOrgContext: async () => ({ organizationId: "org-a", db: m.db, session: {} }) }))
 vi.mock("@/components/admin/SectorLeadersManager", () => ({ default: function SectorLeadersManager() { return null } }))
 vi.mock("@/components/admin/ShiftsManager", () => ({ default: function ShiftsManager() { return null } }))
+vi.mock("@/components/admin/RegistrationsManager", () => ({ default: function RegistrationsManager() { return null } }))
 vi.mock("@/components/admin/WizardSteps", () => ({ default: () => null }))
 // Beta gates (#1171, « repas sur le pouce possible » on the shifts page): closed here.
 vi.mock("@/lib/beta-access", () => ({ canAdoptBeta: async () => false }))
 vi.mock("@/components/admin/HelpLink", () => ({ default: () => null }))
+// The registrations page reaches the email channel, which parses the environment at import.
+vi.mock("@/lib/env", () => ({ env: {}, releaseCheckEnabled: () => false }))
 
 function find(node: ReactNode, name: string): ReactElement | null {
   if (!node || typeof node !== "object") return null
@@ -65,5 +68,33 @@ describe("admin pages pass no secret field to client components (#1009)", () => 
     expect(el?.props.initialShifts[0]).toMatchObject({ id: "s1", registrationCount: 2 })
     expect(el?.props.initialShifts[0]).not.toHaveProperty("registrations")
     expectNoSecretFields(el?.props)
+  })
+
+  it("registrations page: each row's volunteer carries no org link token (#1429)", async () => {
+    const volunteer = {
+      id: "v1", organizationId: "org-a", firstName: "René", lastName: "Meyer", email: "r@x.com", phone: null, tags: [], active: true, notes: null,
+      birthDate: null, availabilityPeriods: [], availabilityNote: null, mergedIntoId: null, mergedAt: null, erasedAt: null, orgLinkIssuedAt: null,
+      createdAt: new Date("2026-01-01"), updatedAt: new Date("2026-01-01"),
+      orgLinkTokenHash: "h".repeat(64), orgLinkTokenEnc: "v2:k1:iv:tag:ct", orgLinkTokenLegacy: "clear-org-token",
+    }
+    const shift = { id: "s1", eventId: "evt-1", roleName: "Bar", label: "Bar", capacity: 5, status: "open", date: new Date("2030-07-04"), startTime: "10:00", endTime: "12:00" }
+    const registration = {
+      id: "r1", eventId: "evt-1", shiftId: "s1", volunteerId: "v1", status: "active", source: "public", comment: null, phone: null, checkedInAt: null, attendanceStatus: null,
+      charterAcceptedAt: null, charterAcceptedHash: null, createdAt: new Date("2026-09-01"), updatedAt: new Date("2026-09-01"), signupConfirmation: null, groupLinkId: null,
+      editTokenHash: "h".repeat(64), editTokenEnc: "v2:k1:iv:tag:ct", editTokenLegacy: "clear-token", volunteer, shift,
+    }
+    // Any model the page reads beyond the event answers empty, like an empty table.
+    const empty = new Proxy({}, { get: () => vi.fn(async () => []) })
+    m.db = new Proxy({
+      event: { findFirst: answers(() => ({
+        id: "evt-1", title: "Festival", startDate: new Date("2030-07-04"), endDate: new Date("2030-07-05"), organization: { timeZone: "Europe/Zurich", volunteerCharter: null, hasOrgInsurance: false },
+        shifts: [shift], registrations: [registration], sectorLeaders: [], groupLinks: [], questions: [],
+      })) },
+    }, { get: (t, k) => (k in t ? (t as Record<string, unknown>)[k as string] : empty) })
+    const { default: Page } = await import("@/app/admin/events/[id]/registrations/page")
+    const el = find(await Page({ params: Promise.resolve({ id: "evt-1" }), searchParams: Promise.resolve({}) }), "RegistrationsManager") as ReactElement<Record<string, unknown>> | null
+    expect(el).not.toBeNull()
+    expect(JSON.stringify(el?.props)).toContain("René")
+    expectNoSecretFields(el?.props, ["charterAcceptance"])
   })
 })

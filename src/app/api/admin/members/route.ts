@@ -10,6 +10,7 @@ import { cappedText, memberTagsSchema } from "@/lib/text-limits-schema"
 import { MEMBER_NAME_MAX, MEMBER_NOTES_MAX, MEMBER_PHONE_MAX } from "@/lib/text-limits"
 import { availabilitySchema } from "@/lib/availability"
 import { isUniqueViolation } from "@/lib/registration-capacity"
+import { VOLUNTEER_ADMIN_SELECT } from "@/lib/admin-row-selects"
 
 const EMAIL_EXISTS = "Un membre avec cet email existe déjà."
 
@@ -48,6 +49,7 @@ export async function GET(req: Request) {
       ...(tag ? { tags: { has: tag } } : {}),
     },
     orderBy: [{ active: "desc" }, { lastName: "asc" }, { firstName: "asc" }],
+    select: VOLUNTEER_ADMIN_SELECT,
   })
 
   return NextResponse.json(volunteers)
@@ -86,6 +88,7 @@ export async function POST(req: Request) {
         availabilityPeriods: data.availabilityPeriods ?? [],
         availabilityNote: data.availabilityNote ?? null,
       },
+      select: VOLUNTEER_ADMIN_SELECT,
     })
   } catch (e) {
     // Two simultaneous adds of one address: the second passes the check above and hits the unique key.

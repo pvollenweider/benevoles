@@ -11,10 +11,13 @@ COPY package.json package-lock.json ./
 RUN npm ci --legacy-peer-deps
 
 # ── Stage 2 : prisma CLI avec toutes ses dépendances (engines inclus) ─────────
+# Arbre verrouillé (docker/prisma-cli/package-lock.json) : `npm install prisma@x` sans lockfile
+# résolvait les dépendances transitives au jour du build, et ce dossier est copié par-dessus
+# node_modules de l'image finale. Version vérifiée par src/lib/__tests__/docker-prisma-cli.test.ts.
 FROM node:26-alpine AS prisma-cli
 WORKDIR /prisma
-RUN npm install prisma@7.10.1 \
-    --save-exact \
+COPY docker/prisma-cli/package.json docker/prisma-cli/package-lock.json ./
+RUN npm ci \
     --legacy-peer-deps \
     --no-fund \
     --no-audit
