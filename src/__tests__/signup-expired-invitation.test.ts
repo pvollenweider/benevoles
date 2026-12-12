@@ -18,6 +18,7 @@ vi.mock("@/lib/prisma", () => ({
     adminUser: { findFirst: m.findFirst, count: m.count, deleteMany: m.deleteMany },
     signupRequest: { create: m.requestCreate, findUnique: m.requestFind, updateMany: m.requestClaim, update: m.requestUpdate },
     signupBlock: { findMany: vi.fn().mockResolvedValue([]) },
+    orgSlugHistory: { findFirst: vi.fn().mockResolvedValue(null) },
     organization: { findUnique: vi.fn().mockResolvedValue(null), create: m.orgCreate },
     async $transaction(fn: (tx: unknown) => unknown) { return fn(this) },
   },

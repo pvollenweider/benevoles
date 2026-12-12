@@ -45,7 +45,13 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Sécurité
 
+
+### Sécurité
+
 - **Fiche d'un membre : le jeton du lien personnel ne quitte plus le serveur** : les réponses de l'administration (liste des membres, création et modification d'un membre, détail d'un événement, ajout d'une inscription), les données de la page des inscriptions et l'archive JSON d'un événement renvoyaient la ligne complète du membre, avec les trois colonnes du jeton du lien d'organisation (`orgLinkTokenHash`, `orgLinkTokenEnc`, `orgLinkTokenLegacy`). Elles lisent maintenant une liste blanche de colonnes (`VOLUNTEER_ADMIN_SELECT`), et l'archive retire aussi ces trois clés. Un test échoue si l'une d'elles réapparaît. <!-- interne -->
+- **Inscription d'une association : un ancien sous-domaine n'est plus réattribué** : le sous-domaine proposé à une nouvelle association ignorait l'historique des sous-domaines, que la page des paramètres respecte déjà. Une association qui avait renommé le sien le retrouvait attribué à une autre. Il reste réservé à la première. <!-- interne -->
+- **Inscription d'une association : liste de blocage et adresses avec `+`** : un blocage sur `nom@exemple.org` ne couvrait pas `nom+1@exemple.org`, qui arrive dans la même boîte. Les deux sont maintenant arrêtés. <!-- interne -->
+
 
 ## [2.10.0] — 2026-12-07
 

@@ -75,11 +75,22 @@ export function validateBlock(input: BlockInput, secret: string, now: Date = new
   return { ok: true, block: { kind, value: ipKey(raw, secret), label: ipLabel(raw), reason, expiresAt: new Date(now.getTime() + days * 24 * 60 * 60 * 1000) } }
 }
 
+/** The address with its `+tag` removed, when it has one. */
+function withoutPlusTag(address: string, at: number): string {
+  if (at <= 0) return address
+  const local = address.slice(0, at)
+  const plus = local.indexOf("+")
+  return plus > 0 ? `${local.slice(0, plus)}${address.slice(at)}` : address
+}
+
 /** The values a sign-up is checked against: its address, its domain, its IP's key. */
 export function signupKeys(email: string, ip: string | null, secret: string): { kind: BlockKind; value: string }[] {
   const address = email.trim().toLowerCase()
   const keys: { kind: BlockKind; value: string }[] = [{ kind: "email", value: address }]
   const at = address.lastIndexOf("@")
+  // `name+tag@host` reaches the same mailbox as `name@host`: a block on the plain address covers it.
+  const plain = withoutPlusTag(address, at)
+  if (plain !== address) keys.push({ kind: "email", value: plain })
   if (at > 0) keys.push({ kind: "domain", value: address.slice(at + 1) })
   if (ip) keys.push({ kind: "ip", value: ipKey(ip, secret) })
   return keys
