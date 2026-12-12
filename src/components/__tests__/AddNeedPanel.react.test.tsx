@@ -271,6 +271,10 @@ describe("AddNeedPanel", () => {
     submitOnBoard({ startTime: "15:00", endTime: "17:00" })
 
     const cancel = await screen.findByRole("button", { name: "Annuler" })
+    // Opening the form asks for the focus on its first field in a frame callback. That frame must
+    // have passed before the person moves the focus, or it takes the focus back from « Annuler »
+    // (the test then failed about one run in two under load).
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
     cancel.focus()
     read.resolve(json({ board: { ...emptyBoard, laterCount: 1 }, today: shift.date, refreshedAt: "9h00" }))
     const link = await screen.findByRole("link", { name: "Créneaux" })
