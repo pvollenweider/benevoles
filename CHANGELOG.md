@@ -33,6 +33,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Jalons, dates impossibles et titres vides** (#1563) : par l'API, un jalon au 30 février était enregistré au 2 mars, une échéance `null` au 1er janvier 1970, et un titre fait d'espaces était accepté. L'API refuse maintenant une date qui n'existe pas, une échéance absente et un titre vide une fois les espaces retirés ; le titre est enregistré sans espaces autour. Le formulaire, qui utilise un champ de date, n'était pas touché. <!-- interne -->
 - **Santé du service, durées aux limites d'unité** (#1553) : une durée juste sous une heure ou un jour s'affichait « il y a 60 min » ou « il y a 24 h », et un temps de fonctionnement de 59,6 secondes « 60 s ». La valeur est maintenant arrondie avant le choix de l'unité : « il y a 1 h », « il y a 1 jour », « 1 min ». <!-- interne -->
 - **Ajouter un membre : deux ajouts simultanés de la même adresse** : le second répondait une erreur 500 « Une erreur est survenue. » au lieu du message « Un membre avec cet email existe déjà. ». Il reçoit maintenant ce message (#1566).
 - Tableau de bord : « 0 publié » et « 0 bénévole unique » s'écrivent au singulier.
