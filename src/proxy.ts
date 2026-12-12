@@ -25,6 +25,7 @@ import { markdownAnswer } from "@/lib/markdown-request"
 import { loadLlmsSources } from "@/lib/llms-sources"
 import { markdownPathForPage } from "@/lib/doc-pages"
 import { absoluteUrl } from "@/lib/seo-metadata"
+import { currentMaintenance, maintenanceAnswer } from "@/lib/maintenance"
 
 const { auth } = NextAuth(authConfig)
 
@@ -203,6 +204,14 @@ const withSession = auth((req: NextAuthRequest, event: NextFetchEvent) => {
  * response carried a fresh session cookie). Nothing here needs the session on those paths.
  */
 export default function proxy(req: NextRequest, event: NextFetchEvent) {
+  // --- Maintenance mode (#1533), before anything else: while the platform is frozen for a restore
+  // or a move, no page and no route runs, so nothing reads or writes the database. The probes of
+  // the pod are answered here too (src/lib/maintenance.ts). ---
+  const maintenance = currentMaintenance()
+  if (maintenance) {
+    const answer = maintenanceAnswer({ pathname: req.nextUrl.pathname, method: req.method }, maintenance, Date.now())
+    return new NextResponse(answer.body || null, { status: answer.status, headers: answer.headers })
+  }
   if (isAuthEndpoint(req.nextUrl.pathname)) return handle(Object.assign(req, { auth: null }))
   return withSession(req, event)
 }

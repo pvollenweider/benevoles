@@ -892,6 +892,88 @@ Le volume de sauvegarde local est sur le même cluster que la base : une panne d
 
 **Alerte automatique.** Le nettoyage nocturne (02:00 UTC, après les deux sauvegardes de 01:00 et 01:30) lit les signaux de vie et envoie à l'opérateur un push ntfy et un email quand la sauvegarde ou la copie hors site est en échec ou en retard (plus de 26 h), ou quand le test de restauration a échoué ou date de plus de 90 jours. Une même alerte ne part qu'une fois par jour et par tâche (`backup-alert:<tâche>:<date UTC>`) : le push et l'email sont dédupliqués par une trace conservée sept jours ; le lien mène à `/super-admin/health`. Le simple avertissement à 45 jours du test de restauration n'alerte pas. Une tâche qui n'a jamais tourné n'alerte pas : une instance Docker Compose, sans CronJob de sauvegarde, reste silencieuse. Le test de restauration complet reste manuel (voir la checklist ci-dessous) ; il envoie son propre signal de vie, que la page de santé réclame après 45 jours et passe en erreur après 90.
 
+## Mode maintenance
+
+Le mode maintenance gèle la plateforme le temps d'une restauration de la base ou d'un déménagement vers une autre machine. Une sauvegarde n'en a pas besoin : `pg_dump` lit un instantané cohérent pendant que le site tourne.
+
+Pendant le gel :
+
+- toute requête reçoit une page « Maintenance en cours » avec le code 503 et un en-tête `Retry-After` (une réponse JSON pour `/api/…`). Aucune page ni aucune route ne s'exécute, donc plus rien ne lit ni n'écrit dans la base : elle peut être arrêtée ;
+- les sondes du pod (`/api/health`, `/api/health/ready`) reçoivent 200 sans passer par la base, pour que le pod ne soit ni redémarré ni retiré du service ;
+- les tâches planifiées (rappels, emails en attente, retours d'emails, nettoyage, sauvegardes, vérification de version) sont suspendues.
+
+Il n'y a pas de lecture seule pour les bénévoles : tout est fermé, pointage du jour J compris. **Aucun gel n'est automatique.** Choisir un moment sans événement en cours et annoncer la fenêtre aux organisations concernées.
+
+### Comment ça marche
+
+Le drapeau est un fichier, pas un réglage en base : restaurer une sauvegarde plus ancienne rouvrirait sinon le site au milieu de la restauration. C'est la clé `maintenance` du ConfigMap `benevoles-maintenance`, monté dans le pod sous `/etc/benevoles/maintenance/` (`k8s/deployment.yaml`). L'application relit ce fichier au plus toutes les 5 secondes (`src/lib/maintenance.ts`) : pas de redémarrage. Pas de fichier, ou un fichier illisible, veut dire « ouvert ». Kubernetes met jusqu'à une ou deux minutes à porter un changement du ConfigMap dans le pod ; le script attend que l'application réponde avant de rendre la main.
+
+Le ConfigMap n'est dans aucun manifeste du dépôt : un déploiement ne peut ni geler ni rouvrir le site. Hors Kubernetes, la variable `MAINTENANCE_FILE` donne le chemin du fichier ; le créer gèle l'application, le supprimer la rouvre.
+
+Le fichier peut être vide, ou porter une phrase affichée sur la page et l'heure de retour prévue :
+
+```
+message: Déménagement vers un nouveau serveur.
+until: 2026-12-14T06:00:00Z
+```
+
+### Geler et rouvrir
+
+```bash
+make maintenance KUBE_CONTEXT=default                 # état actuel, rien n'est changé
+make maintenance KUBE_CONTEXT=default ON=1            # ce qu'un gel ferait
+make maintenance KUBE_CONTEXT=default ON=1 APPLY=1 MESSAGE="Déménagement vers un nouveau serveur." UNTIL=2026-12-14T06:00:00Z
+make maintenance KUBE_CONTEXT=default OFF=1           # ce qu'une réouverture ferait
+make maintenance KUBE_CONTEXT=default OFF=1 APPLY=1
+```
+
+Sans `APPLY=1`, la commande ne fait que lire. Elle n'a pas besoin de la base et ne supprime jamais rien.
+
+Le gel suspend d'abord les CronJobs des namespaces `benevoles` et `benevoles-offsite`, écrit le drapeau, attend que l'application réponde « maintenance », puis liste les tâches encore en cours : les laisser finir avant de toucher à la base. Chaque CronJob suspendu par le gel est marqué (annotation `benevol.app/suspended-by-maintenance`) ; la réouverture reprend ceux-là et laisse suspendu un CronJob qui l'était déjà avant.
+
+La réouverture refuse de retirer le drapeau tant que le déploiement `postgres` n'est pas prêt : dès que le drapeau disparaît, les sondes relisent la base, et sans elle le pod redémarrerait en boucle. `FORCE=1` passe outre quand la base est ailleurs. Elle retire ensuite le drapeau, attend que l'application réponde normalement, puis reprend les tâches.
+
+Les autres sites hébergés sur le même cluster ne sont pas concernés : le script ne lit et ne modifie que ces deux namespaces.
+
+### Ce qui se passe à la réouverture
+
+- Kubernetes peut lancer aussitôt une exécution de rattrapage par CronJob repris, sans attendre son prochain horaire.
+- Les rappels ne partent pas en rafale. Un rappel dont le créneau a déjà commencé n'est plus envoyé. Pour un événement sans règle de rappel propre, un rappel dont la fenêtre d'envoi est passée pendant le gel (2 heures) n'est pas envoyé non plus. Un rappel d'une règle propre à l'événement, dû pendant le gel et dont le créneau n'a pas commencé, part une fois, en retard, au premier passage.
+- Les emails restés en attente partent au premier passage de l'envoi.
+- La page `/super-admin/health` peut signaler un retard des tâches pendant et juste après le gel. Après un gel de plus d'une journée, l'alerte de sauvegarde en retard peut partir une fois.
+
+### Restaurer la base
+
+1. Annoncer la fenêtre, puis ne rien fusionner sur `main` jusqu'à la réouverture : un déploiement lancerait les migrations sur la base en cours de restauration et sa vérification du site échouerait sur la page de maintenance.
+2. Geler : `make maintenance KUBE_CONTEXT=default ON=1 APPLY=1`, et attendre la fin des tâches encore en cours.
+3. Prendre une dernière sauvegarde de l'état actuel avant de l'écraser, et exporter le registre des effacements ([rgpd/procedure-effacement.md](rgpd/procedure-effacement.md)).
+4. Restaurer, comme décrit dans « Sauvegarde et restauration » : déchiffrer, créer les rôles avant de charger, charger le dump.
+5. Rejouer le registre des effacements.
+6. Rouvrir : `make maintenance KUBE_CONTEXT=default OFF=1 APPLY=1`.
+7. Vérifier : la page d'accueil, une connexion à `/admin/login`, `/super-admin/health`, puis un événement connu.
+
+### Déménager vers une autre machine
+
+1. Quelques jours avant, baisser le TTL des enregistrements DNS du domaine (300 secondes), pour que la bascule soit suivie rapidement.
+2. Préparer la nouvelle machine comme une installation neuve (« Mise en place manuelle ») : cluster, secrets, certificats, base vide avec ses rôles. La laisser **gelée** dès le départ : créer le ConfigMap avec le drapeau avant d'appliquer le déploiement, ou lancer le gel dès que le déploiement existe.
+3. Annoncer la fenêtre, et ne rien fusionner sur `main` pendant l'opération.
+4. Geler l'ancienne machine et attendre la fin des tâches en cours. À partir de là, plus rien n'écrit : c'est l'instant de référence.
+5. Prendre la dernière sauvegarde sur l'ancienne machine et la transférer.
+6. La restaurer sur la nouvelle machine (étapes 4 et 5 de « Restaurer la base »). `scripts/restore-test-offsite.sh` montre l'enchaînement déchiffrement, chargement et contrôles.
+7. Vérifier la nouvelle machine sans la rouvrir : nombre d'organisations, d'événements et d'inscriptions comparés à l'ancienne, directement dans la base.
+8. Basculer le DNS vers la nouvelle machine, puis pointer le déploiement automatique (secrets du dépôt) vers elle.
+9. Rouvrir la nouvelle machine, vérifier comme à l'étape 7 de « Restaurer la base », et envoyer un email de test.
+10. Garder l'ancienne machine **gelée** jusqu'à ce que la nouvelle soit vérifiée et que l'ancien TTL soit écoulé : un visiteur dont le DNS n'a pas encore suivi voit la page de maintenance au lieu d'écrire dans l'ancienne base. Ne l'arrêter qu'ensuite.
+
+Les médias (`medias.<domaine>`, `k8s/media.yaml`) et les copies hors site ont leurs propres volumes : les déménager à part. Si d'autres sites partagent le cluster, ce déménagement ne les couvre pas.
+
+### Limites
+
+- Cette procédure de déménagement n'a pas encore été répétée sur une machine jetable. La répéter une fois de bout en bout avant de s'y fier, et corriger cette page avec ce que la répétition apprend.
+- Le gel est global : pas de gel d'une seule organisation, pas de lecture seule.
+- L'espace super admin est fermé comme le reste pendant le gel : l'état se lit avec `make maintenance KUBE_CONTEXT=…`.
+- Sous Kubernetes, un pod qui redémarre pendant que la base est arrêtée revient gelé : le drapeau est lu avant tout accès à la base. Une migration (job de déploiement) échouerait, d'où la consigne de ne rien fusionner. Avec Docker Compose, le conteneur lance les migrations à son démarrage (`MIGRATE_ON_START`) : ne pas le redémarrer tant que la base est arrêtée.
+
 ## Checklist opérationnelle
 
 Ce que rien n'automatise encore (voir « Limites actuelles ») et qu'il faut donc vérifier à la main.

@@ -4,7 +4,7 @@
 # Bénévoles — tâches de développement.
 # Usage : `make` (équivalent à `make help`).
 
-.PHONY: help dev dev-up dev-down dev-logs dev-reset dev-setup db-generate db-migrate db-seed db-studio test lint typecheck install e2e e2e-up e2e-down e2e-setup video-up video-down video-setup video-seed video-server video videos video-publish video-media-serve test-offsite-backup restore-test-offsite
+.PHONY: help maintenance dev dev-up dev-down dev-logs dev-reset dev-setup db-generate db-migrate db-seed db-studio test lint typecheck install e2e e2e-up e2e-down e2e-setup video-up video-down video-setup video-seed video-server video videos video-publish video-media-serve test-offsite-backup restore-test-offsite
 
 DEFAULT_GOAL := help
 
@@ -205,6 +205,15 @@ video-youtube: ## Envoie des vidéos sur la chaîne YouTube, avec sous-titres, v
 
 video-media-serve: ## Sert videos/output en local pour VIDEO_MEDIA_BASE_URL (PORT=4870 par défaut, mêmes en-têtes CORS/Content-Type que k8s/media.yaml)
 	node scripts/serve-video-media.mjs
+
+# ── Maintenance (#1533) ───────────────────────────────────────────────────────
+
+# Gèle la plateforme avant une restauration ou un déménagement (page 503, tâches planifiées
+# suspendues), puis la rouvre. Sans ON ni OFF : affiche l'état. Sans APPLY=1 : affiche seulement ce
+# qui serait fait. Rien n'est jamais supprimé. Procédure : docs/deploiement.md.
+maintenance: ## Gèle ou rouvre la plateforme (KUBE_CONTEXT=… [ON=1 [MESSAGE="…"] [UNTIL=2026-12-14T06:00:00Z] | OFF=1 [FORCE=1]] [APPLY=1])
+	@test -n "$(KUBE_CONTEXT)" || (echo "KUBE_CONTEXT=<contexte kubectl de production> est obligatoire (kubectl config get-contexts)"; exit 1)
+	@node scripts/maintenance.mjs --context "$(KUBE_CONTEXT)" $(if $(ON),--on) $(if $(OFF),--off) $(if $(APPLY),--apply) $(if $(FORCE),--force) $(if $(MESSAGE),--message "$(MESSAGE)") $(if $(UNTIL),--until "$(UNTIL)")
 
 # ── Copie hors site (#524) ─────────────────────────────────────────────────────
 
