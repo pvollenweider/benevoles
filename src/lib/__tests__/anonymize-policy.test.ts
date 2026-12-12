@@ -59,7 +59,8 @@ describe("anonymize-policy.json against prisma/schema.prisma", () => {
   it("never keeps a column that looks like a token, a hash that opens an account, or a secret", () => {
     // Hashes of public content (charterAcceptedHash, hash of a logo or a request) are not access.
     const KEEP_OK = new Set(["charterAcceptedHash", "hash", "requestHash", "inputHash", "termsHash", "shiftHash", "signalsFingerprint", "idempotencyKey", "addressHash", "recipientHashes"])
-    const risky = /token|secret|passwordhash|codehash|enc$|legacy$/i
+    // `code` is the share-link code of a group or a shift: whoever holds it can sign up.
+    const risky = /token|secret|passwordhash|codehash|enc$|legacy$|^code$/i
     const kept = Object.entries(policy.tables).flatMap(([t, cols]) => Object.entries(cols).filter(([c, a]) => a === "keep" && risky.test(c) && !KEEP_OK.has(c)).map(([c]) => `${t}.${c}`))
     // Expiry dates and flags only resemble tokens.
     expect(kept.filter((k) => !/Expires|Version|Step|Dismissed|Issued|Enabled|At$|Count$/.test(k))).toEqual([])

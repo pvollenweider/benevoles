@@ -281,7 +281,7 @@
   "EventGroupLink": {
    "id": "keep",
    "eventId": "keep",
-   "code": "keep",
+   "code": "secret",
    "name": "keep",
    "roleNames": "keep",
    "hideFull": "keep",
@@ -292,7 +292,7 @@
    "id": "keep",
    "eventId": "keep",
    "shiftId": "keep",
-   "code": "keep",
+   "code": "secret",
    "acceptsAfterClose": "keep",
    "createdById": "keep",
    "createdAt": "keep",
