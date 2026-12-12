@@ -44,6 +44,7 @@ import { fmtDay, fmtDuration } from "./signup-recap"
 import { toMin, toMinEnd } from "./gantt-utils"
 import { isValidTimeZone, localDateTimeToUtc } from "./time-zone"
 import { mergeIntervals } from "./interval-union"
+import { isoDay as dayKey } from "./iso-day"
 
 /**
  * The version written when every delivered section is answered. Older versions stay readable:
@@ -624,7 +625,6 @@ export type WorkloadFinding = {
 
 const MIN = 60_000
 const DAY_MS = 86_400_000
-const dayKey = (d: string | Date) => (typeof d === "string" ? d.slice(0, 10) : d.toISOString().slice(0, 10))
 const hhmm = (minutes: number) => `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`
 const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10)
 

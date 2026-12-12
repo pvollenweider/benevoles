@@ -19,6 +19,7 @@ import { shiftInstants } from "./ics"
 import { localDateTimeToUtc } from "./time-zone"
 import { PUSH_BODY_MAX, PUSH_TITLE_MAX } from "./targeted-message"
 import { plural } from "./plural"
+import { isoDay } from "./iso-day"
 
 export const OPEN_SHIFTS_MAX_SHIFTS = 20
 export const OPEN_SHIFTS_MAX_RECIPIENTS = 200
@@ -69,8 +70,6 @@ export type LiveRegistration = { volunteerId: string; shiftId: string; status: s
 export type InviteRef = { volunteerId: string; declined: boolean }
 
 // ── Time ────────────────────────────────────────────────────────────────────
-
-const isoDay = (d: DateLike) => (typeof d === "string" ? d.slice(0, 10) : d.toISOString().slice(0, 10))
 
 /**
  * Absolute wall-clock minutes of a shift, the way shiftsOverlap reads them: the date's day plus the

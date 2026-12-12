@@ -10,6 +10,7 @@ import { localDateTimeToUtc } from "./time-zone"
 import { fmtDay, fmtDuration } from "./signup-recap"
 import { reviewReasonTexts } from "./event-availability-text"
 import { que } from "./french-elision"
+import { isoDay as dayKey } from "./iso-day"
 
 /**
  * Assisted manual assignment (#1146, lot B): what an organiser sees before adding a person to a
@@ -230,7 +231,6 @@ export type CandidateRow = {
 }
 
 const lowerFirst = (s: string) => s.charAt(0).toLocaleLowerCase("fr-FR") + s.slice(1)
-const dayKey = (d: string | Date) => (typeof d === "string" ? d.slice(0, 10) : d.toISOString().slice(0, 10))
 
 /** Everything shown about one person for the shift. */
 export function assessCandidate(ctx: AssistContext, c: CandidateInput): CandidateRow {

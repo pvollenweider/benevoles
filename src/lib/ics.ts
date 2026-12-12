@@ -10,6 +10,7 @@
 import { toMin, toMinEnd } from "./gantt-utils"
 import { localDateTimeToUtc } from "./time-zone"
 import { siteDomain, siteName } from "@/lib/site"
+import { isoDay as dayOf } from "./iso-day"
 
 export type IcsShift = {
   /** Registration id: the stable identifier of the entry. */
@@ -74,7 +75,6 @@ export function icsFold(line: string): string {
 
 const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "")
 const hhmm = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`
-const dayOf = (d: string | Date) => (typeof d === "string" ? d.slice(0, 10) : d.toISOString().slice(0, 10))
 
 /** Start and end instants of a shift in the organisation's zone; an end past midnight is the next day. */
 export function shiftInstants(s: Pick<IcsShift, "date" | "startTime" | "endTime">, timeZone: string): { start: Date; end: Date } {
