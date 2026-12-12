@@ -18,7 +18,7 @@ Ta page **Mes inscriptions** s'ouvre avec ton **lien personnel**, reçu par emai
 https://[organisation].benevol.app/my/[token]
 ```
 
-![Page « Mes inscriptions » : la carte « Avant ta mission » (poste, horaire, lieu, responsable, consignes et pages de l'événement), puis la carte « Mon calendrier » : s'abonner avec l'agenda de cet appareil, Google Agenda ou autre agenda en ligne, et le téléchargement de tout le planning](/doc-img/public-my-page.png)
+![Page « Mes inscriptions » : la carte « Avant ta mission » (poste, horaire, lieu, responsable, consignes et pages de l'événement), puis la carte « Mon calendrier » : s'abonner avec l'agenda de cet appareil, Google Agenda ou autre agenda en ligne, et le lien « Télécharger tout mon planning (fichier pour agenda) »](/doc-img/public-my-page.png)
 
 ## Toutes tes inscriptions auprès de l'organisation
 
@@ -138,7 +138,7 @@ L'abonnement couvre tes créneaux de cet événement. Il continue de fonctionner
 
 Depuis [ta page de toutes tes inscriptions auprès de l'organisation](#toutes-tes-inscriptions-aupres-de-l-organisation), la même carte **Mon calendrier** propose un abonnement qui couvre **tous tes créneaux confirmés de l'organisation**, tous événements confondus, et qui se met à jour tout seul de la même façon. Les créneaux y gardent le même identifiant que dans l'abonnement d'un événement : un agenda qui dédoublonne par identifiant n'affiche qu'une fois un créneau présent dans les deux. Si tu avais déjà abonné le calendrier d'un événement, retire cet ancien abonnement quand tu prends celui de l'organisation : certains agendas afficheraient sinon les mêmes créneaux deux fois. L'abonnement de l'organisation change lui aussi quand ton lien personnel est renouvelé (ou quand l'organisation corrige ton adresse email, fusionne ta fiche ou l'efface) : l'ancienne adresse cesse de fonctionner. Ouvre le nouveau lien reçu par email, abonne-toi de nouveau avec la nouvelle adresse de sa carte **Mon calendrier**, puis retire l'ancien abonnement de ton agenda : il ne se met plus à jour. Le fichier `.ics` de cette page contient les mêmes créneaux, à importer une seule fois.
 
-**Télécharger un fichier (une seule fois).** Avec plusieurs créneaux — et dès le premier sur [ta page de toutes tes inscriptions auprès de l'organisation](#toutes-tes-inscriptions-aupres-de-l-organisation) —, **Télécharger tout mon planning (fichier .ics)** télécharge tes créneaux confirmés, et **Ajouter à mon calendrier** sous un créneau le fait pour lui seul. Ouvre le fichier pour l'importer. Ce fichier ne se met pas à jour tout seul : si un horaire change, tu reçois un email ; télécharge-le à nouveau (le créneau est alors remplacé, pas dupliqué, dans la plupart des calendriers).
+**Télécharger un fichier (une seule fois).** Avec plusieurs créneaux — et dès le premier sur [ta page de toutes tes inscriptions auprès de l'organisation](#toutes-tes-inscriptions-aupres-de-l-organisation) —, **Télécharger tout mon planning (fichier pour agenda)** télécharge tes créneaux confirmés, et **Ajouter à mon calendrier** sous un créneau le fait pour lui seul. Ouvre le fichier avec ton agenda pour y ajouter tes créneaux une seule fois. Ce fichier ne se met pas à jour tout seul : si un horaire change, tu reçois un email ; télécharge-le à nouveau (le créneau est alors remplacé, pas dupliqué, dans la plupart des calendriers).
 
 ## Mes disponibilités
 

@@ -32,6 +32,8 @@ describe("CalendarSubscribeCard", () => {
     const link = screen.getByRole("link", { name: "S'abonner avec l'agenda de cet appareil" })
     expect(link).toHaveAttribute("href", WEBCAL)
     expect(link).toHaveAccessibleDescription(/Android/)
+    expect(link).toHaveClass("min-h-11")
+    expect(screen.getByText("Google Agenda ou autre agenda en ligne")).toHaveClass("min-h-11")
     expect(screen.getByText(HTTPS).tagName).toBe("SPAN")
     // One file link only with several shifts.
     expect(screen.queryByRole("link", { name: /Télécharger/ })).toBeNull()
@@ -42,7 +44,9 @@ describe("CalendarSubscribeCard", () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     setClipboard({ writeText })
     render(<CalendarSubscribeCard webcalUrl={WEBCAL} httpsUrl={HTTPS} downloadHref={null} />)
-    fireEvent.click(screen.getByRole("button", { name: "Copier l'adresse de l'abonnement" }))
+    const copy = screen.getByRole("button", { name: "Copier l'adresse de l'abonnement" })
+    expect(copy).toHaveClass("min-h-11")
+    fireEvent.click(copy)
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(CALENDAR_COPIED))
     expect(writeText).toHaveBeenCalledWith(HTTPS)
     expect(screen.getByRole("status")).not.toHaveClass("sr-only")
@@ -73,9 +77,10 @@ describe("CalendarSubscribeCard", () => {
 
   it("keeps the one-off file of the whole planning, said not to update", () => {
     render(<CalendarSubscribeCard webcalUrl={WEBCAL} httpsUrl={HTTPS} downloadHref="/api/public/registrations/tok/calendar" />)
-    const file = screen.getByRole("link", { name: "Télécharger tout mon planning (fichier .ics)" })
+    const file = screen.getByRole("link", { name: "Télécharger tout mon planning (fichier pour agenda)" })
     expect(file).toHaveAttribute("href", "/api/public/registrations/tok/calendar")
     expect(file).toHaveAttribute("download")
-    expect(file).toHaveAccessibleDescription(/ne se met pas à jour/)
+    expect(file).toHaveClass("min-h-11")
+    expect(file).toHaveAccessibleDescription("Ouvre ce fichier avec ton agenda pour y ajouter tes créneaux une seule fois. Il ne se met pas à jour : l'abonnement ci-dessus, oui.")
   })
 })

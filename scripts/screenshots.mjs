@@ -175,9 +175,15 @@ async function run() {
   })
 
   await shot("public-my-page", async () => {
-    await p.goto(withOrg(`/my/${TOKENS.volunteer}`))
-    await settle(p)
-    await save(p, "public-my-page")
+    // Show the complete calendar card, including the hint below the download link.
+    await p.setViewportSize({ ...DESKTOP.viewport, height: 912 })
+    try {
+      await p.goto(withOrg(`/my/${TOKENS.volunteer}`))
+      await settle(p)
+      await save(p, "public-my-page")
+    } finally {
+      await p.setViewportSize(DESKTOP.viewport)
+    }
   })
 
   await shot("leader-page", async () => {

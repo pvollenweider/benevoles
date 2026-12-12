@@ -35,6 +35,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Un seul helper `plural`** (#1571) : les quinze copies identiques de la fonction qui écrit un nombre avec son nom (« 1 place », « 3 places ») sont remplacées par celle de `src/lib/plural.ts`. Aucun texte ne change. <!-- interne -->
 - **Un seul helper `isoDay`** (#1572) : les copies identiques de la fonction qui donne le jour `AAAA-MM-JJ` d'une date sont remplacées par celle de `src/lib/iso-day.ts`, un module sans dépendance. Aucun comportement ne change. <!-- interne -->
 - Factorisation des helpers partagés de durée (`fmtDuration`), d'accents (`fold`) et du libellé « Pas de réponse » (`NO_ANSWER_TEXT`) (#1573). <!-- interne -->
+- **Carte Mon calendrier** avec des liens, un volet et un bouton de copie plus faciles à toucher. Le lien de téléchargement du planning indique qu'il s'agit d'un fichier pour agenda, à ouvrir une fois (#1437).
 
 ### Corrigé
 
