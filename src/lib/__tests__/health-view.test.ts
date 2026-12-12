@@ -17,6 +17,22 @@ describe("health view", () => {
     expect(ago(at("2026-07-07T12:00:00Z"), now)).toBe("il y a 3 jours")
   })
 
+  it("never shows 60 minutes or 24 hours at a unit boundary (#1553)", () => {
+    const before = (ms: number) => new Date(now.getTime() - ms)
+    const MIN = 60_000
+    const H = 60 * MIN
+    expect(ago(before(59.6 * MIN), now)).toBe("il y a 1 h")
+    expect(ago(before(23.6 * H), now)).toBe("il y a 1 jour")
+    // Just under the rounding point, the smaller unit still shows its last value.
+    expect(ago(before(59.4 * MIN), now)).toBe("il y a 59 min")
+    expect(ago(before(23.4 * H), now)).toBe("il y a 23 h")
+    // Middle of each unit: unchanged.
+    expect(ago(before(30 * MIN), now)).toBe("il y a 30 min")
+    expect(ago(before(12 * H), now)).toBe("il y a 12 h")
+    expect(ago(before(36 * H), now)).toBe("il y a 2 jours")
+    expect(ago(before(10_000), now)).toBe("il y a 1 min")
+  })
+
   it("jobs: ok within the window, error when late, failed or stuck, unknown when never run", () => {
     expect(assessJob("Nettoyage", run("2026-07-10T02:05:00Z"), now, 26).level).toBe("ok")
     expect(assessJob("Nettoyage", run("2026-07-08T02:05:00Z"), now, 26)).toMatchObject({ level: "error", detail: "Dernier succès il y a 2 jours ; attendu toutes les 26 h." })
