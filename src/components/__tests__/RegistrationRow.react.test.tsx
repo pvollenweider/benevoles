@@ -30,9 +30,29 @@ describe("RegistrationRow", () => {
     expect(screen.getByText(/^Responsable/)).not.toHaveAttribute("title")
     expect(screen.getByText("Formulaire")).toBeInTheDocument()
     expect(screen.getByRole("listitem")).toHaveTextContent("Taille : M")
-    expect(screen.getByText("\"Par téléphone\"")).toBeInTheDocument()
+    // The comment says in words that it was typed on the public form, which proves nothing about the person.
+    expect(screen.getByText(/Commentaire écrit lors de l.inscription/)).toHaveTextContent("« Par téléphone »")
     fireEvent.click(screen.getByLabelText("Sélectionner l'inscription de Alice Martin, Bar, Soir, samedi 4 juillet, de 18h à 20h"))
     expect(onToggleSelected).toHaveBeenCalledTimes(1)
+  })
+
+  // SEC-003: a phone typed on the public form proves nothing about the person, so the organiser reads
+  // where it comes from, in words, and sees the profile's number beside it when they differ.
+  it("says in words that a sign-up phone is not verified, and shows the profile's number beside it", () => {
+    renderRow({ reg: reg({ phone: "079 111 22 33", volunteer: { id: "v1", firstName: "Alice", lastName: "Martin", email: "alice@x.ch", phone: "079 222 33 44" } }) })
+    expect(screen.getByText(/079 111 22 33/)).toHaveTextContent("non vérifié")
+    expect(screen.getByText(/079 222 33 44/)).toHaveTextContent("Numéro de la fiche membre")
+  })
+
+  it("shows one plain line when the sign-up phone is the profile's own number", () => {
+    renderRow({ reg: reg({ phone: "+41 79 222 33 44", volunteer: { id: "v1", firstName: "Alice", lastName: "Martin", email: "alice@x.ch", phone: "079 222 33 44" } }) })
+    expect(screen.getByText(/79 222 33 44/)).not.toHaveTextContent("non vérifié")
+    expect(screen.queryByText(/Numéro de la fiche membre/)).toBeNull()
+  })
+
+  it("does not flag a phone an organiser typed", () => {
+    renderRow({ reg: reg({ source: "admin_manual", phone: "079 111 22 33" }) })
+    expect(screen.getByText(/079 111 22 33/)).not.toHaveTextContent("non vérifié")
   })
 
   // Review of #555: the volunteer cell holds the email, decisions, answers and warnings; as a row

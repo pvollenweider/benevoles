@@ -24,7 +24,7 @@ type RegistrationItem = {
   id: string
   status: string
   comment: string | null
-  volunteer: { firstName: string; lastName: string; email: string | null; phone: string }
+  volunteer: { firstName: string; lastName: string; email: string | null; phone: string; phones?: { phone: string; note: string | null }[] }
   shift: { label: string; date: string; startTime: string; endTime: string }
 }
 
@@ -307,11 +307,16 @@ export default function SectorLeaderPage() {
                           {mailtoHref(reg.volunteer.email) ? (
                             <a href={mailtoHref(reg.volunteer.email)!} className="hover:text-blue-600 underline-offset-2 hover:underline">{reg.volunteer.email}</a>
                           ) : reg.volunteer.email && <span>{reg.volunteer.email}</span>}
-                          {reg.volunteer.phone && (telHref(reg.volunteer.phone) !== "tel:" ? (
-                            <a href={telHref(reg.volunteer.phone)} className="hover:text-blue-600 underline-offset-2 hover:underline">{reg.volunteer.phone}</a>
-                          ) : <span>{reg.volunteer.phone}</span>)}
+                          {(reg.volunteer.phones ?? (reg.volunteer.phone ? [{ phone: reg.volunteer.phone, note: null }] : [])).map((l) => (
+                            <span key={l.phone} className="text-gray-700">
+                              {l.note ? `${l.note} : ` : ""}
+                              {telHref(l.phone) !== "tel:" ? (
+                                <a href={telHref(l.phone)} className="inline-block py-1 underline-offset-2 hover:text-blue-600 hover:underline">{l.phone}</a>
+                              ) : l.phone}
+                            </span>
+                          ))}
                         </div>
-                        {reg.comment && <p className="text-xs text-gray-600 mt-1 italic">{reg.comment}</p>}
+                        {reg.comment && <p className="text-xs text-gray-700 mt-1 italic">Commentaire écrit lors de l’inscription : « {reg.comment} »</p>}
                       </li>
                     ))}
                   </ul>

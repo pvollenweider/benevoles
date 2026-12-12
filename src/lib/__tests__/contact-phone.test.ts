@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { contactPhone } from "../contact-phone"
+import { contactPhone, contactPhoneLines, PHONE_NOTE_PROFILE, PHONE_NOTE_SIGNUP } from "../contact-phone"
 
 describe("contactPhone", () => {
   it("prefers the phone given for the registration", () => {
@@ -14,5 +14,58 @@ describe("contactPhone", () => {
   it("treats blank values as missing", () => {
     expect(contactPhone({ phone: "  ", volunteer: { phone: "079 999" } })).toBe("079 999")
     expect(contactPhone({ phone: null, volunteer: { phone: " " } })).toBeNull()
+  })
+})
+
+// The number from the public form proves nothing about the person: anyone who knows a volunteer's
+// email can type any number there. It still shows first (#298), but never unlabelled.
+describe("contactPhoneLines", () => {
+  it("flags a sign-up number that differs from the profile's, and shows both", () => {
+    expect(contactPhoneLines({ phone: "079 111 22 33", source: "public_form", volunteer: { phone: "079 222 33 44" } })).toEqual([
+      { phone: "079 111 22 33", note: PHONE_NOTE_SIGNUP },
+      { phone: "079 222 33 44", note: PHONE_NOTE_PROFILE },
+    ])
+  })
+
+  it("flags a sign-up number when the profile has none to compare with", () => {
+    expect(contactPhoneLines({ phone: "079 111 22 33", source: "public_form", volunteer: { phone: null } })).toEqual([
+      { phone: "079 111 22 33", note: PHONE_NOTE_SIGNUP },
+    ])
+  })
+
+  it("leaves a sign-up number unflagged when the profile holds the same one, in any format", () => {
+    expect(contactPhoneLines({ phone: "+41 79 111 22 33", source: "public_form", volunteer: { phone: "079 111 22 33" } })).toEqual([
+      { phone: "+41 79 111 22 33", note: null },
+    ])
+  })
+
+  it("keeps the number first: the first line is what contactPhone returns", () => {
+    const reg = { phone: " 079 111 22 33 ", source: "public_form", volunteer: { phone: "079 222 33 44" } }
+    expect(contactPhoneLines(reg)[0].phone).toBe(contactPhone(reg))
+  })
+
+  it("does not flag a number an organiser typed", () => {
+    expect(contactPhoneLines({ phone: "079 111 22 33", source: "admin_manual", volunteer: { phone: "079 222 33 44" } })).toEqual([
+      { phone: "079 111 22 33", note: null },
+    ])
+  })
+
+  it("shows the profile's own number without a note when nothing was given for the registration", () => {
+    expect(contactPhoneLines({ phone: null, source: "public_form", volunteer: { phone: "079 222 33 44" } })).toEqual([
+      { phone: "079 222 33 44", note: null },
+    ])
+  })
+
+  it("returns nothing when there is no number, and treats blanks as missing", () => {
+    expect(contactPhoneLines({ phone: "  ", volunteer: { phone: " " } })).toEqual([])
+    expect(contactPhoneLines({ volunteer: { phone: null } })).toEqual([])
+  })
+
+  it("flags a sign-up number whose source is unknown rather than trusting it", () => {
+    expect(contactPhoneLines({ phone: "079 111 22 33", volunteer: { phone: null } })[0].note).toBe(PHONE_NOTE_SIGNUP)
+  })
+
+  it("says « non vérifié » in words", () => {
+    expect(PHONE_NOTE_SIGNUP).toContain("non vérifié")
   })
 })
