@@ -5,7 +5,7 @@ import { randomBytes } from "crypto"
 import { prisma } from "./prisma"
 import { hashToken } from "./token-hash"
 import { enqueueNotifications } from "./notifications/outbox"
-import { recipientWindowKey, sendLimits } from "./notifications/send-limits"
+import { recipientSourceWindowKey, recipientWindowKey, sendLimits } from "./notifications/send-limits"
 import type { Tx } from "./registration-capacity"
 
 /**
@@ -16,6 +16,11 @@ import type { Tx } from "./registration-capacity"
  *  - the account must still be the one the request read: same address, same sessionVersion
  *    (bumped by every password change or reset), still active. A request that started before a
  *    password change or an address change never writes a link after it;
+ *  - one source (the requester's network) can ask for at most EMAIL_LIMIT_RECIPIENT_PER_SOURCE_PER_HOUR
+ *    links for one address per hour, taken before the address's own cap. Without it, one source
+ *    could use the whole per-recipient cap on a known address and keep its owner from ever getting
+ *    a link (SEC-002). It is a floor, not a lock: a caller with several networks still reaches the
+ *    address cap, and no cap at all would also be starvation, only slower to notice;
  *  - the per-recipient cap (EMAIL_LIMIT_RECIPIENT_PER_HOUR, the same window as the other public
  *    emails) is taken here, atomically. Over it, nothing changes: the link already received keeps
  *    working, no email is queued. Taking the cap at delivery instead would replace the link
@@ -35,6 +40,7 @@ export type RecoveryAccount = { id: string; email: string; name: string; organiz
 export type RecoveryOutcome =
   | { status: "queued"; outboxIds: string[] }
   | { status: "over_cap" }
+  | { status: "over_source_cap" }
   | { status: "stale" }
 
 /** Whether the account, read again under the lock, is still the one the request started from. */
@@ -64,14 +70,18 @@ export function resetLink(appUrl: string | undefined, token: string): string {
   return `${(appUrl ?? "http://localhost:3000").replace(/\/$/, "")}/admin/reset-password?token=${token}`
 }
 
-/** One recovery request for an account read by the route (see the module comment). */
-export async function requestPasswordRecovery(account: RecoveryAccount, now: Date = new Date()): Promise<RecoveryOutcome> {
+/** One recovery request for an account read by the route, from `source` (see the module comment). */
+export async function requestPasswordRecovery(account: RecoveryAccount, source: string, now: Date = new Date()): Promise<RecoveryOutcome> {
   const token = randomBytes(32).toString("hex")
   const resetUrl = resetLink(process.env.NEXT_PUBLIC_APP_URL, token)
   return prisma.$transaction(async (tx) => {
     const [locked] = await tx.$queryRaw<{ email: string; sessionVersion: number; isActive: boolean }[]>`
       SELECT email, "sessionVersion", "isActive" FROM "AdminUser" WHERE id = ${account.id} FOR UPDATE`
     if (!recoveryStillCurrent(account, locked ?? null)) return { status: "stale" as const }
+    // This source's share first: a request over it must not use a slot of the address's budget.
+    if (!(await takeRecipientBudget(tx, recipientSourceWindowKey(account.email, source, "password_reset"), sendLimits().recipientPerSourcePerHour))) {
+      return { status: "over_source_cap" as const }
+    }
     if (!(await takeRecipientBudget(tx, recipientWindowKey(account.email, "password_reset"), sendLimits().recipientPerHour))) {
       return { status: "over_cap" as const }
     }

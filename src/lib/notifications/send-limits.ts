@@ -57,6 +57,15 @@ export function recipientWindowKey(email: string, kind: NotificationKind): strin
   return `email:recipient:${recipientKey(email)}:${kind}:hour`
 }
 
+/**
+ * The window of one source asking for one public kind for one address: the source is hashed, like
+ * the address, so the table holds neither.
+ */
+export function recipientSourceWindowKey(email: string, source: string, kind: NotificationKind): string {
+  const src = createHash("sha256").update(source.trim().toLowerCase()).digest("hex").slice(0, 32)
+  return `email:recipient-source:${recipientKey(email)}:${src}:${kind}:hour`
+}
+
 export function sendCategory(kind: NotificationKind): SendCategory {
   if (BULK.includes(kind)) return "bulk"
   if (ACCOUNT.includes(kind)) return "account"
@@ -84,6 +93,12 @@ export const DEFAULT_SEND_LIMITS = {
   /** Emails triggered from a public page (password reset, confirmation, lost link) to one address, per hour. */
   recipientPerHour: 5,
   /**
+   * Password-reset requests for one address from one source (the requester's network, see
+   * `getClientIp`), per hour (SEC-002). Smaller than `recipientPerHour`, so one source cannot use up
+   * the address's whole budget and keep its owner from getting a link.
+   */
+  recipientPerSourcePerHour: 2,
+  /**
    * Sign-up confirmation emails of the whole platform, per hour (#810): the form must not become a
    * mail cannon. A trade-off: someone can use it up on purpose and delay real sign-ups for up to an
    * hour (past the per-IP and per-address limits); the operator is alerted when it is reached.
@@ -101,6 +116,7 @@ const ENV: Record<keyof SendLimits, string> = {
   orgAccountPerDay: "EMAIL_LIMIT_ORG_ACCOUNT_PER_DAY",
   globalPerMinute: "EMAIL_LIMIT_GLOBAL_PER_MINUTE",
   recipientPerHour: "EMAIL_LIMIT_RECIPIENT_PER_HOUR",
+  recipientPerSourcePerHour: "EMAIL_LIMIT_RECIPIENT_PER_SOURCE_PER_HOUR",
   signupConfirmationsPerHour: "EMAIL_LIMIT_SIGNUP_PER_HOUR",
 }
 

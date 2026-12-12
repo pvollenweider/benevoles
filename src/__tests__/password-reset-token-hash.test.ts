@@ -28,8 +28,8 @@ describe("password reset tokens are stored hashed (#269)", () => {
 
   it("forgot-password stores the hash and emails the plaintext", async () => {
     findUnique.mockResolvedValue({ id: "a1", email: "a@x.com", name: "A", isActive: true, sessionVersion: 0, organizationId: null })
-    // The account row read again under its lock, then the per-recipient budget taken.
-    queryRaw.mockResolvedValueOnce([{ email: "a@x.com", sessionVersion: 0, isActive: true }]).mockResolvedValueOnce([{ count: 1 }])
+    // The account row read again under its lock, then the source's share and the per-recipient budget taken.
+    queryRaw.mockResolvedValueOnce([{ email: "a@x.com", sessionVersion: 0, isActive: true }]).mockResolvedValueOnce([{ count: 1 }]).mockResolvedValueOnce([{ count: 1 }])
     sendNotification.mockResolvedValue({ ok: true })
     const { POST } = await import("@/app/api/public/forgot-password/route")
     await POST(json("http://localhost/api/public/forgot-password", { email: "a@x.com" }))
