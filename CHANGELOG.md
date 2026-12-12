@@ -35,6 +35,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Un seul helper `plural`** (#1571) : les quinze copies identiques de la fonction qui écrit un nombre avec son nom (« 1 place », « 3 places ») sont remplacées par celle de `src/lib/plural.ts`. Aucun texte ne change. <!-- interne -->
 - **Un seul helper `isoDay`** (#1572) : les copies identiques de la fonction qui donne le jour `AAAA-MM-JJ` d'une date sont remplacées par celle de `src/lib/iso-day.ts`, un module sans dépendance. Aucun comportement ne change. <!-- interne -->
 - Factorisation des helpers partagés de durée (`fmtDuration`), d'accents (`fold`) et du libellé « Pas de réponse » (`NO_ANSWER_TEXT`) (#1573). <!-- interne -->
+- **Page Membres d'une organisation à long historique** (#1369) : les colonnes d'heures et de dernière participation sont calculées en lisant les inscriptions par lots de 200 membres, au lieu de charger d'un coup toutes les inscriptions de tous les événements passés. Les chiffres affichés sont les mêmes. Mesuré sur une organisation fictive de 5 000 membres et 500 000 inscriptions : l'ancienne lecture épuise 256 Mo de mémoire, la nouvelle y tient. <!-- interne -->
 
 ### Corrigé
 
