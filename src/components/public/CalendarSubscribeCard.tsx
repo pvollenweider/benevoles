@@ -13,9 +13,9 @@ import {
 } from "@/lib/calendar-card-copy"
 
 const linkClass =
-  "inline-block py-1 text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+  "inline-flex min-h-11 items-center text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 const buttonClass =
-  "text-sm font-medium border border-blue-600 text-blue-700 px-3 py-1.5 rounded-xl hover:bg-blue-50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+  "inline-flex min-h-11 items-center text-sm font-medium border border-blue-600 text-blue-700 px-3 rounded-xl hover:bg-blue-50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 
 export const CALENDAR_TITLE_ID = "calendar-title"
 
@@ -77,8 +77,9 @@ export default function CalendarSubscribeCard({
         </p>
       </div>
 
-      <details>
-        <summary className="cursor-pointer py-1 text-sm font-medium text-gray-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+      <details className="group">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-medium text-gray-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 [&::-webkit-details-marker]:hidden">
+          <span aria-hidden="true" className="size-1.5 shrink-0 -rotate-45 border-b border-r border-current group-open:rotate-45" />
           Google Agenda ou autre agenda en ligne
         </summary>
         <div className="mt-2 space-y-2">
@@ -104,10 +105,10 @@ export default function CalendarSubscribeCard({
       {downloadHref && (
         <div>
           <a href={downloadHref} download aria-describedby="calendar-download-hint" className={linkClass}>
-            Télécharger tout mon planning (fichier .ics)
+            Télécharger tout mon planning (fichier pour agenda)
           </a>
           <p id="calendar-download-hint" className="text-xs text-gray-600">
-            Un fichier à importer une fois : il ne se met pas à jour.
+            Ouvre ce fichier avec ton agenda pour y ajouter tes créneaux une seule fois. Il ne se met pas à jour : l&apos;abonnement ci-dessus, oui.
           </p>
         </div>
       )}

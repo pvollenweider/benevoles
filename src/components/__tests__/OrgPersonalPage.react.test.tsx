@@ -229,7 +229,7 @@ describe("OrgPersonalPage", () => {
     }
     render(<OrgPersonalPage token="tok" data={{ ...base, calendarFeed: feed, registrations: [base.registrations[0]] }} />)
     const card = screen.getByRole("region", { name: "Mon calendrier" })
-    expect(within(card).getByRole("link", { name: "Télécharger tout mon planning (fichier .ics)" })).toHaveAttribute("href", feed.download)
+    expect(within(card).getByRole("link", { name: "Télécharger tout mon planning (fichier pour agenda)" })).toHaveAttribute("href", feed.download)
   })
 
   it("removes the calendar card after a renewal, and says in the visible notice and the live region that the agenda must be subscribed again", async () => {
