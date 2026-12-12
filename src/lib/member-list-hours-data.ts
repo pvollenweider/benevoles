@@ -43,16 +43,26 @@ export async function memberListHoursInBatches(
 
 /**
  * From the database: active registrations only, on any shift (a cancelled shift is left out by
- * volunteerHourEntries, same rule as the certificate, #556), across every event of the
- * organisation. `db` is scoped to the organisation.
+ * volunteerHourEntries, same rule as the certificate, #556), across every event the member has a
+ * registration on. Read through the member, as the page always did, so the scope is the same:
+ * the member belongs to the organisation `db` is scoped to.
  */
 export function loadMemberListHours(db: OrgScopedPrisma, volunteerIds: string[], timeZone: string, today: string): Promise<Map<string, MemberListHours>> {
-  return memberListHoursInBatches(volunteerIds, (ids) => db.registration.findMany({
-    where: { status: "active", volunteerId: { in: ids } },
-    select: {
-      id: true, volunteerId: true, status: true, checkedInAt: true, attendanceStatus: true,
-      shift: { select: { id: true, roleName: true, label: true, date: true, startTime: true, endTime: true, status: true } },
-      event: { select: { id: true, title: true } },
-    },
-  }), timeZone, today)
+  return memberListHoursInBatches(volunteerIds, async (ids) => {
+    const members = await db.volunteer.findMany({
+      where: { id: { in: ids } },
+      select: {
+        id: true,
+        registrations: {
+          where: { status: "active" },
+          select: {
+            id: true, status: true, checkedInAt: true, attendanceStatus: true,
+            shift: { select: { id: true, roleName: true, label: true, date: true, startTime: true, endTime: true, status: true } },
+            event: { select: { id: true, title: true } },
+          },
+        },
+      },
+    })
+    return members.flatMap((m) => m.registrations.map((r) => ({ ...r, volunteerId: m.id })))
+  }, timeZone, today)
 }
