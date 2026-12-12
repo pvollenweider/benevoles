@@ -1,5 +1,3 @@
-<!-- BROUILLON : texte écrit par l'agent, à relire par le propriétaire avant fusion : question « Que se passe-t-il si la personne qui maintient benevol.app arrête ? ». -->
-
 # Vos données et votre événement restent entre vos mains
 
 Cette page explique comment benevol.app protège vos données, comment préparer votre événement pour qu'il ne dépende pas du service le jour même, et ce que le service hébergé ne garantit pas aujourd'hui.

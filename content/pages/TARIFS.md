@@ -1,5 +1,3 @@
-<!-- BROUILLON : texte écrit par l'agent, à relire par le propriétaire avant fusion : sections « Combien coûte un logiciel de planning pour bénévoles ? » et « Quel budget prévoir ? », question « Faut-il demander un devis ? ». -->
-
 # benevol.app, un logiciel libre avec un hébergement actuellement gratuit
 
 benevol.app recouvre deux choses distinctes. D'un côté, le logiciel : son code est libre, publié sous licence AGPL, et chacun peut l'installer sur son propre serveur. De l'autre, le service hébergé à l'adresse benevol.app : il est gratuit aujourd'hui pour les associations, sans abonnement et sans fonction réservée à une formule payante. Les bénévoles, eux, ne paient rien.

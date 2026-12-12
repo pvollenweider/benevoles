@@ -1,5 +1,3 @@
-<!-- BROUILLON : texte écrit par l'agent, à relire par le propriétaire avant fusion : questions « Comment fonctionne un logiciel de planning pour bénévoles ? », « Un logiciel de planning est-il utile à une petite association ? », « benevol.app est-il simple à utiliser ? » et « Peut-on planifier les bénévoles d'une buvette ? ». -->
-
 # Logiciel de planning pour bénévoles
 
 benevol.app est un logiciel de planning pour les bénévoles et le staff d'un événement. Vous découpez la journée en postes et en créneaux, puis vous partagez un lien. Chaque bénévole choisit ses créneaux depuis son téléphone, sans créer de compte ni installer d'application.
