@@ -62,6 +62,20 @@ describe("GET/POST /api/admin/events/[id]/milestones", () => {
     expect(create).not.toHaveBeenCalled()
   })
 
+  it("POST rejects a day that does not exist, a null date and a blank title (#1563)", async () => {
+    const { POST } = await import("@/app/api/admin/events/[id]/milestones/route")
+    for (const body of [
+      { title: "Louer la tente", dueDate: "2026-02-30" },
+      { title: "Louer la tente", dueDate: "2026-13-01" },
+      { title: "Louer la tente", dueDate: null },
+      { title: "   ", dueDate: "2026-09-20" },
+    ]) {
+      const res = await POST(post(body), { params: Promise.resolve({ id: "evt-1" }) })
+      expect(res.status).toBe(400)
+    }
+    expect(create).not.toHaveBeenCalled()
+  })
+
   it("POST rejects an invalid date", async () => {
     const { POST } = await import("@/app/api/admin/events/[id]/milestones/route")
     const res = await POST(post({ title: "Fermer les inscriptions", dueDate: "not-a-date" }), { params: Promise.resolve({ id: "evt-1" }) })

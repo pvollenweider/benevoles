@@ -7,10 +7,11 @@ import { adminActor, diffFields, logEvent } from "@/lib/event-log"
 import { z } from "zod"
 import { validationError } from "@/lib/api-error"
 import { checkMilestoneOwner, MILESTONE_OWNER_SELECT } from "@/lib/milestone-owner"
+import { milestoneDueDateSchema, milestoneTitleSchema } from "@/lib/milestones"
 
 const patchSchema = z.object({
-  title: z.string().min(1).max(140).optional(),
-  dueDate: z.coerce.date().optional(),
+  title: milestoneTitleSchema.optional(),
+  dueDate: milestoneDueDateSchema.optional(),
   done: z.boolean().optional(),
   // An admin account of the organisation (#985), null to remove the owner.
   ownerId: z.string().min(1).max(64).nullable().optional(),

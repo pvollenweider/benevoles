@@ -14,11 +14,17 @@ export const LEVEL_LABELS: Record<HealthLevel, string> = { ok: "OK", warn: "À s
 const HOUR = 3_600_000
 const DAY = 24 * HOUR
 
+/**
+ * « il y a 10 min », « il y a 3 h », « il y a 3 jours ». The value is rounded before the unit is
+ * chosen: 59,6 minutes reads « il y a 1 h », never « il y a 60 min » (#1553).
+ */
 export function ago(from: Date, now: Date): string {
   const ms = now.getTime() - from.getTime()
-  if (ms < HOUR) return `il y a ${Math.max(1, Math.round(ms / 60_000))} min`
-  if (ms < DAY) return `il y a ${Math.round(ms / HOUR)} h`
-  const days = Math.round(ms / DAY)
+  const minutes = Math.round(ms / 60_000)
+  if (minutes < 60) return `il y a ${Math.max(1, minutes)} min`
+  const hours = Math.round(ms / HOUR)
+  if (hours < 24) return `il y a ${hours} h`
+  const days = Math.max(1, Math.round(ms / DAY))
   return `il y a ${days} jour${days > 1 ? "s" : ""}`
 }
 

@@ -90,7 +90,7 @@ describe("PATCH/DELETE /api/admin/events/[id]/milestones/[milestoneId]", () => {
 
   it("PATCH refuses an empty title or a missing date, like creation (#989)", async () => {
     const { PATCH } = await import("@/app/api/admin/events/[id]/milestones/[milestoneId]/route")
-    for (const body of [{ title: "" }, { dueDate: "pas une date" }, { title: "a".repeat(141) }]) {
+    for (const body of [{ title: "" }, { title: "   " }, { dueDate: "pas une date" }, { dueDate: "2026-02-30" }, { dueDate: null }, { title: "a".repeat(141) }]) {
       const res = await PATCH(patch(body), { params: Promise.resolve({ id: "evt-1", milestoneId: "m1" }) })
       expect(res.status).toBe(400)
     }

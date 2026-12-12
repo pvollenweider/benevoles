@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 import {
   daysUntilDue, dueDateInputValue, eligibleOwnerWhere, isEligibleMilestoneOwner, isMilestoneOverdue, milestoneChanges,
-  milestoneReminderDue, ownerOptionLabel, ownerOptions, replaceMilestone, sortMilestones, validateMilestoneInput,
+  milestoneDueDateSchema, milestoneReminderDue, milestoneTitleSchema, ownerOptionLabel, ownerOptions, replaceMilestone, sortMilestones, validateMilestoneInput,
 } from "../milestones"
 
 describe("validateMilestoneInput (#989)", () => {
@@ -30,6 +30,36 @@ describe("validateMilestoneInput (#989)", () => {
 
   it("accepts a past date, as the API does", () => {
     expect(validateMilestoneInput({ title: "Commander les t-shirts", dueDate: "2020-01-01" }).ok).toBe(true)
+  })
+})
+
+describe("milestone dates and titles the API accepts (#1563)", () => {
+  it("refuses a day that does not exist, in the form validator", () => {
+    for (const dueDate of ["2026-02-30", "2026-13-01"]) {
+      expect(validateMilestoneInput({ title: "Rappels", dueDate }))
+        .toEqual({ ok: false, field: "dueDate", message: "Indiquez l'échéance." })
+    }
+    expect(validateMilestoneInput({ title: "Rappels", dueDate: "2026-02-28" }).ok).toBe(true)
+  })
+
+  it("refuses a day that does not exist, null and a free string, in the API schema", () => {
+    for (const dueDate of ["2026-02-30", "2026-13-01", null, undefined, "", "pas une date", 0, "2026-02-28T10:00:00Z"]) {
+      expect(milestoneDueDateSchema.safeParse(dueDate).success).toBe(false)
+    }
+  })
+
+  it("stores a real day at midnight UTC", () => {
+    const parsed = milestoneDueDateSchema.safeParse("2026-02-28")
+    expect(parsed.success && parsed.data.toISOString()).toBe("2026-02-28T00:00:00.000Z")
+    expect(milestoneDueDateSchema.safeParse("2028-02-29").success).toBe(true)
+  })
+
+  it("refuses a title that is empty once trimmed, and trims the others", () => {
+    for (const title of ["", "   ", "\t\n", null, "a".repeat(141)]) {
+      expect(milestoneTitleSchema.safeParse(title).success).toBe(false)
+    }
+    expect(milestoneTitleSchema.parse("  Louer la tente ")).toBe("Louer la tente")
+    expect(milestoneTitleSchema.safeParse("a".repeat(140)).success).toBe(true)
   })
 })
 

@@ -7,10 +7,11 @@ import { adminActor, logEvent } from "@/lib/event-log"
 import { z } from "zod"
 import { validationError } from "@/lib/api-error"
 import { checkMilestoneOwner, MILESTONE_OWNER_SELECT } from "@/lib/milestone-owner"
+import { milestoneDueDateSchema, milestoneTitleSchema } from "@/lib/milestones"
 
 const postSchema = z.object({
-  title: z.string().min(1).max(140),
-  dueDate: z.coerce.date(),
+  title: milestoneTitleSchema,
+  dueDate: milestoneDueDateSchema,
   // An admin account of the organisation (#985); null or absent for none.
   ownerId: z.string().min(1).max(64).nullable().optional(),
 })
