@@ -1191,7 +1191,7 @@ async function main() {
       await scene("calendar", async (at) => {
         // Demonstrate the real volunteer command, not an unrelated admin list.
         await page.goto(`${baseUrl}/my/demo-volunteer-camille-0001`); await settle(page)
-        const calendar = page.getByRole("link", { name: "Télécharger tout mon planning (fichier .ics)", exact: true })
+        const calendar = page.getByRole("link", { name: "Télécharger tout mon planning (fichier pour agenda)", exact: true })
         await calendar.scrollIntoViewIfNeeded()
         await at(0.22)
         const downloading = page.waitForEvent("download")
