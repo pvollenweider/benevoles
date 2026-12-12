@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
 import { getOrgContext } from "@/lib/auth-guard"
+import { VOLUNTEER_ADMIN_SELECT } from "@/lib/admin-row-selects"
 import Link from "next/link"
 import RegistrationsManager from "@/components/admin/RegistrationsManager"
 import { workloadModeOf } from "@/lib/workload-view"
@@ -54,7 +55,7 @@ export default async function RegistrationsPage({
       },
       registrations: {
         where: { status: { in: [...BOOKED_STATUSES] }, ...sector.registrationWhere },
-        include: { volunteer: true, shift: true, signupConfirmation: { select: { expiresAt: true } } },
+        include: { volunteer: { select: VOLUNTEER_ADMIN_SELECT }, shift: true, signupConfirmation: { select: { expiresAt: true } } },
         orderBy: [{ status: "asc" }, { createdAt: "desc" }],
       },
       sectorLeaders: { select: { roleName: true, email: true } },

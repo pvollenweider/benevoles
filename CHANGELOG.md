@@ -43,6 +43,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Tests** : le test de la page des responsables de poste lisait le titre de l'onglet avant sa mise à jour et échouait parfois sur une machine lente, ce qui a bloqué un déploiement. Il attend maintenant ce titre. <!-- interne -->
 - **Pages d'événement** : un titre « Success » ne masque plus la page de confirmation d'inscription ; ce titre est refusé (#1582).
 
+### Sécurité
+
+- **Fiche d'un membre : le jeton du lien personnel ne quitte plus le serveur** : les réponses de l'administration (liste des membres, création et modification d'un membre, détail d'un événement, ajout d'une inscription), les données de la page des inscriptions et l'archive JSON d'un événement renvoyaient la ligne complète du membre, avec les trois colonnes du jeton du lien d'organisation (`orgLinkTokenHash`, `orgLinkTokenEnc`, `orgLinkTokenLegacy`). Elles lisent maintenant une liste blanche de colonnes (`VOLUNTEER_ADMIN_SELECT`), et l'archive retire aussi ces trois clés. Un test échoue si l'une d'elles réapparaît. <!-- interne -->
+
 ## [2.10.0] — 2026-12-07
 
 ### En bref

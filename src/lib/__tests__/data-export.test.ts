@@ -145,6 +145,13 @@ describe("event archive", () => {
     expect(stripSecrets({ a: { tokenHash: "x", keep: 1 } })).toEqual({ a: { keep: 1 } })
   })
 
+  it("removes the organisation-wide personal link's token from every volunteer of the archive (#1429)", () => {
+    const row = { id: "v1", firstName: "Ana", orgLinkTokenHash: "h".repeat(64), orgLinkTokenEnc: "v2:k1:iv:tag:ct", orgLinkTokenLegacy: "clear-org-token", orgLinkIssuedAt: "2026-01-02" }
+    expect(stripSecrets({ registrations: [{ id: "r1", volunteer: row }] })).toEqual({ registrations: [{ id: "r1", volunteer: { id: "v1", firstName: "Ana", orgLinkIssuedAt: "2026-01-02" } }] })
+    const text = JSON.stringify(stripSecrets({ registrations: [{ volunteer: row }] }))
+    expect(text).not.toMatch(/orgLinkToken|clear-org-token/)
+  })
+
   it("names files safely", () => {
     expect(exportFileName("Fête d'été 2026 !", new Date("2026-07-04T10:00:00Z"), "json")).toBe("fete-d-ete-2026-2026-07-04.json")
     expect(exportFileName("", new Date("2026-07-04T10:00:00Z"), "csv")).toBe("export-2026-07-04.csv")
