@@ -4,3 +4,8 @@
 export function pluralSuffix(count: number): string {
   return count > 1 ? "s" : ""
 }
+
+/** « 0 place », « 1 place », « 3 places »: the count with its noun, singular below two as French asks. */
+export function plural(n: number, one: string, many: string): string {
+  return `${n} ${n > 1 ? many : one}`
+}

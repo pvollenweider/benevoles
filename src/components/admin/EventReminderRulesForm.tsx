@@ -15,6 +15,7 @@ import {
   type CustomReminderPreviewView,
   type EventReminderRulesState,
 } from "@/lib/reminder-rules"
+import { plural } from "@/lib/plural"
 
 type DraftRule = {
   /** Stable React key; never sent to the server. */
@@ -50,8 +51,6 @@ const toDrafts = (rules: EventReminderRulesState["rules"]): DraftRule[] =>
 
 const signature = (rules: readonly DraftRule[]): string =>
   rules.map((rule) => `${rule.id ?? ""}\u0000${rule.unit}\u0000${Number(rule.value)}\u0000${rule.enabled ? "1" : "0"}`).join("|")
-
-const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`
 
 /**
  * « Délais des rappels automatiques » (#1139): the legacy three delays or the event's own rules,

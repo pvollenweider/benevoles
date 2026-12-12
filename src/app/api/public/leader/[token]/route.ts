@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma"
 import { ORG_LIFECYCLE_SELECT, orgLinksOpen } from "@/lib/org-lifecycle"
 import { orgUnavailableResponse } from "@/lib/org-lifecycle-response"
 import { rateLimit, getClientIp } from "@/lib/rate-limit"
-import { contactPhone } from "@/lib/contact-phone"
+import { contactPhone, contactPhoneLines } from "@/lib/contact-phone"
 import { linkToken } from "@/lib/token-vault"
 import { shiftStaffingState } from "@/lib/staffing"
 import { leaderPageHeading, leaderScopeOf, scopeRoleNames } from "@/lib/leader-scope"
@@ -100,6 +100,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
         lastName: r.volunteer.lastName,
         email: r.volunteer.email,
         phone: contactPhone(r) ?? "",
+        // The same numbers with where each comes from: a number typed on the public form proves
+        // nothing about the person, and the page says so. `phone` stays for a page loaded earlier.
+        phones: contactPhoneLines(r),
       },
       shift: {
         roleName: r.shift.roleName,

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { kindLabel } from "@/lib/outbox-view"
+import { plural } from "./plural"
 
 /**
  * What the super admin reads about sending limits reached (#1100): pure functions, no Prisma (the
@@ -31,8 +32,6 @@ const LIMIT_LABELS: Record<string, string> = {
 export function limitLabel(limit: string): string {
   return LIMIT_LABELS[limit] ?? `Plafond ${limit}`
 }
-
-const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`
 
 /** « 1 email retenu », « 3 emails retenus »; null when none. */
 export function heldText(n: number): string | null {

@@ -15,6 +15,7 @@
 
 import { leftShiftSentence, personName, shiftName, type DayOfBoard, type DayOfGroup, type DayOfPerson, type DayOfShift } from "./day-of"
 import { attendanceStateOf, type AttendanceState } from "./attendance-state"
+import { plural } from "./plural"
 
 /** Between two polls while the page is visible and the last poll went through. */
 export const DAY_OF_POLL_MS = 25_000
@@ -227,8 +228,6 @@ export function changedShownRows(before: DayOfBoard, marksBefore: LocalMarks, af
   }
   return ids
 }
-
-const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`
 
 /** Said after a poll that changed something; null when nothing did (polls are silent then). */
 export function changesAnnouncement(c: BoardChanges): string | null {
