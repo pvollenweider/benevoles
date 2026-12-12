@@ -30,6 +30,18 @@ export function csvDocument(header: string[], rows: unknown[][]): string {
   return "﻿" + [header, ...rows].map((r) => r.map(csvCell).join(";")).join("\r\n") + "\r\n"
 }
 
+/**
+ * The same document in pieces, for an export sent as it is read (#1369): `csvStart(header)`
+ * followed by `csvLines(rows)` for each batch of rows is exactly `csvDocument(header, allRows)`.
+ */
+export function csvStart(header: string[]): string {
+  return "﻿" + header.map(csvCell).join(";") + "\r\n"
+}
+
+export function csvLines(rows: unknown[][]): string {
+  return rows.map((r) => r.map(csvCell).join(";") + "\r\n").join("")
+}
+
 const when = (d: Date | string | null | undefined, timeZone: string) =>
   d ? new Date(d).toLocaleString("fr-FR", { timeZone, day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : ""
 const day = (d: Date | string | null | undefined) => (d ? new Date(d).toISOString().slice(0, 10) : "")
@@ -90,11 +102,11 @@ export type MemberExportRow = {
   }[]
 }
 
-/** Every member of the organization, one row each; the notes are the admins' own, exported too. */
-export function membersCsv(rows: MemberExportRow[], timeZone: string): string {
-  return csvDocument(
-    ["Prénom", "Nom", "Email", "Téléphone", "Étiquettes", "Actif", "Date de naissance", "Disponibilités", "Remarque de disponibilité", "Notes", "Inscriptions", "Membre depuis", "Derniers envois (résultat)", "Convention acceptée (dernière fois)", "Rappels automatiques (historique)"],
-    rows.map((r) => [
+export const MEMBERS_CSV_HEADER = ["Prénom", "Nom", "Email", "Téléphone", "Étiquettes", "Actif", "Date de naissance", "Disponibilités", "Remarque de disponibilité", "Notes", "Inscriptions", "Membre depuis", "Derniers envois (résultat)", "Convention acceptée (dernière fois)", "Rappels automatiques (historique)"]
+
+/** One member as the cells of its line. */
+export function memberCsvRow(r: MemberExportRow, timeZone: string): unknown[] {
+  return [
       r.firstName, r.lastName, r.email, r.phone, r.tags.join(", "), r.active ? "oui" : "non", day(r.birthDate),
       r.availabilityPeriods.join(", "), r.availabilityNote, r.notes, r.registrationCount, when(r.createdAt, timeZone),
       (r.deliveryOutcomes ?? []).map((o) => `${when(o.date, timeZone)} ${o.kind} : ${o.outcome}${o.reason ? ` (${o.reason})` : ""}`).join(" ; "),
@@ -107,8 +119,12 @@ export function membersCsv(rows: MemberExportRow[], timeZone: string): string {
         const delay = o.ruleHours === null ? "" : `, ${o.ruleHours} h avant`
         return `${localDayLabel(o.localDay)} « ${o.eventTitle} » : ${status}${timing}${delay}`
       }).join(" ; "),
-    ]),
-  )
+  ]
+}
+
+/** Every member of the organization, one row each; the notes are the admins' own, exported too. */
+export function membersCsv(rows: MemberExportRow[], timeZone: string): string {
+  return csvDocument(MEMBERS_CSV_HEADER, rows.map((r) => memberCsvRow(r, timeZone)))
 }
 
 export type MemberHoursExportRow = {
