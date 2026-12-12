@@ -734,7 +734,7 @@ async function run() {
     await shot("admin-print-week-names", async () => {
       await season.page.goto(`${BASE}/api/admin/events/${season.eventId}/export/sheets/week?inscrits=masquer`)
       await settle(season.page)
-      await save(season.page, "admin-print-week-names", { target: season.page.locator("section.block").first() })
+      await save(season.page, "admin-print-week-names", { clip: await framed(season.page.locator("section.block").first()) })
     })
     await season.context.close()
   }
