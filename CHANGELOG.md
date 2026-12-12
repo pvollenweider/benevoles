@@ -43,6 +43,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Tests** : le test de la page des responsables de poste lisait le titre de l'onglet avant sa mise à jour et échouait parfois sur une machine lente, ce qui a bloqué un déploiement. Il attend maintenant ce titre. <!-- interne -->
 - **Pages d'événement** : un titre « Success » ne masque plus la page de confirmation d'inscription ; ce titre est refusé (#1582).
 
+### Sécurité
+
+- **Script d'anonymisation d'un dump (`scripts/anonymize-dump.py`)** : il ne traitait que 3 tables, par position de colonne, et laissait en clair, dans un dump destiné à un poste de développement, les jetons des liens personnels, les commentaires, les dates de naissance, les secrets TOTP, les contacts du jour J et le contenu des messages. Une colonne ajoutée au schéma changeait en silence ce qu'il lisait. Le script lit maintenant les colonnes par leur nom dans `scripts/anonymize-policy.json`, qui classe toutes les colonnes du schéma, et il s'arrête sans rien écrire (code 2) devant une table, une colonne, un `INSERT` ou un schéma qu'il ne connaît pas. Les tables de journaux, de file d'envoi et d'abonnements push sont vidées. Un test compare la politique au schéma Prisma, et le script a été vérifié sur un vrai `pg_dump` restauré avec les clés étrangères actives. <!-- interne -->
+
 ## [2.10.0] — 2026-12-07
 
 ### En bref
