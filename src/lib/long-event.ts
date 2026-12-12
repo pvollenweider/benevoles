@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { isoDay } from "./iso-day"
+
 /**
  * Long-running events (#866): a season of weekly permanences holds dozens of dates. Their public
  * page shows one month at a time and leaves past days out, and nobody can sign up for a day that
@@ -13,9 +15,6 @@ export const LONG_EVENT_DAYS = 28
 export const MONTH_VIEW_MIN_DAYS = 8
 
 const DAY_MS = 86_400_000
-
-/** "YYYY-MM-DD" of a date or an ISO string. */
-const isoDay = (d: Date | string) => (typeof d === "string" ? d : d.toISOString()).slice(0, 10)
 
 export function isLongEvent(start: Date | string | null | undefined, end: Date | string | null | undefined): boolean {
   if (!start || !end) return false

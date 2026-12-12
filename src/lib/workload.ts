@@ -15,6 +15,7 @@ import { toMin, toMinEnd } from "./gantt-utils"
 import { fmtDay, fmtDuration } from "./signup-recap"
 import { localDateTimeToUtc } from "./time-zone"
 import { unionLength } from "./interval-union"
+import { isoDay as dayKey } from "./iso-day"
 
 export const WORKLOAD_LIMITS = {
   /** Above this total on one day, a warning. */
@@ -33,7 +34,6 @@ export type WorkloadWarning =
   | { kind: "continuous"; day: string; minutes: number; startTime: string; endTime: string; shiftIds: string[] }
 
 const MIN = 60_000
-const dayKey = (d: string | Date) => (typeof d === "string" ? d.slice(0, 10) : d.toISOString().slice(0, 10))
 const hhmm = (minutes: number) => `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`
 
 type Interval = { id: string; day: string; start: number; end: number; startTime: string; endTime: string }

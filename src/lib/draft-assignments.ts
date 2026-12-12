@@ -13,6 +13,7 @@ import { shiftsClash } from "./shift-overlap"
 import { materialTerms, type SwapShift } from "./shift-swaps"
 import { spokenShift } from "./spoken-time"
 import { shiftsTooYoungFor } from "./utils"
+import { isoDay as day } from "./iso-day"
 
 /**
  * Draft assignments and their publication (#1146, lot C; Codex design of 2026-10-30): the rules,
@@ -224,7 +225,6 @@ export type BatchInput = {
 const LIVE = new Set(["active", "waiting", "offered", "requested"])
 const COMMITTED = new Set(["active", "requested"])
 
-const day = (d: Date | string) => (typeof d === "string" ? d.slice(0, 10) : d.toISOString().slice(0, 10))
 const nameOf = (p: Pick<BatchPerson, "firstName" | "lastName">) => `${p.firstName} ${p.lastName}`.trim()
 /** « Bar, Soir, samedi… » → itself; « le créneau… » → « Le créneau… ». */
 const capFirst = (t: string) => t.charAt(0).toLocaleUpperCase("fr-FR") + t.slice(1)
