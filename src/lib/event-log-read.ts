@@ -11,7 +11,8 @@ import type { EventLog as EventLogRow } from "@/generated/prisma/client"
 import { fmtRange } from "./gantt-utils"
 import { APP_TIME_ZONE } from "./time-zone"
 
-const shiftDateFmt = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit" })
+// A shift's day is stored at midnight UTC: read in UTC, whatever the zone of the server (#1581).
+const shiftDateFmt = new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", day: "2-digit", month: "2-digit" })
 
 export interface EventLogEntry {
   id: string

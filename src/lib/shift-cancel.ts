@@ -16,7 +16,7 @@
  */
 import { prisma } from "@/lib/prisma"
 import { logEvent, type LogActor } from "@/lib/event-log"
-import { formatDate } from "@/lib/utils"
+import { formatCalendarDay } from "@/lib/utils"
 import { collectNotifications, deliverAfterResponse, enqueueNotifications } from "@/lib/notifications/outbox"
 import { endSwapsIn } from "./shift-swap-server"
 
@@ -61,7 +61,7 @@ export async function cancelShift(shift: CancellableShift, actor: LogActor, opti
         orgSlug: shift.event.organization.slug,
         eventSlug: shift.event.slug,
         shiftLabel: shift.label,
-        shiftDate: formatDate(shift.date),
+        shiftDate: formatCalendarDay(shift.date),
       },
     })
   }
