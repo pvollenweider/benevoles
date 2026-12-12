@@ -49,7 +49,7 @@ function StateBadge({ run }: { run: { status: string; outcome: string | null; st
 
 const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`
 const isDone = (r: { status: string } | null) => !!r && r.status !== "queued" && r.status !== "running"
-const runDate = (d: Date | string) => new Date(d).toLocaleString("fr-FR", { timeZone: "Europe/Zurich", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })
+const runDate = (d: Date | string, timeZone: string) => new Date(d).toLocaleString("fr-FR", { timeZone, day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })
 
 /** What is announced when a run changes state: its state and, once done, the key counts. */
 function doneText(r: Run): string {
@@ -463,7 +463,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
           <div className="space-y-1">
             <h2 id="proposal-result" ref={resultHeading} tabIndex={-1} className="text-base font-semibold text-gray-900 rounded focus:outline-none">{isDone(run) ? "Résultat de la proposition" : "Proposition en cours"}</h2>
             {isDone(run) && report && <p className="text-lg font-semibold text-gray-900">{coverageLine(report.coverage)}</p>}
-            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-700"><StateBadge run={run} /><span>{runLine(run.ordinal, runDate(run.createdAt))}</span></p>
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-700"><StateBadge run={run} /><span>{runLine(run.ordinal, runDate(run.createdAt, data.timeZone))}</span></p>
           </div>
           {!isDone(run) && (
             <div className="space-y-2">
@@ -826,7 +826,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
               return (
                 <li key={r.id}>
                   <Link href={`${basePath}?run=${r.id}`} aria-current={current ? "page" : undefined} className={`inline-block py-1.5 ${current ? linkClass.replace("font-medium", "font-bold") : linkClass}`}>
-                    {historyEntry(r, runDate(r.createdAt))}
+                    {historyEntry(r, runDate(r.createdAt, data.timeZone))}
                   </Link>
                 </li>
               )

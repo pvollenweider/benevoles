@@ -38,6 +38,7 @@ export type ProposalPagePerson = {
 
 export type ProposalPageData = {
   eventId: string
+  timeZone: string
   dates: string[]
   shifts: ProposalPageShift[]
   postes: { roleName: string; sector: string | null; capacity: number }[]
@@ -129,7 +130,7 @@ export async function loadProposalPage(db: Db, organizationId: string, eventId: 
   for (const s of shifts) shiftWords[s.id] = spokenShift({ roleName: s.roleName, label: s.label, date: s.date, startTime: s.startTime, endTime: s.endTime })
 
   return {
-    eventId, dates: gate.dates, shifts, postes, people, protection: workload.kind, maxEventMinutes: cap,
+    eventId, timeZone, dates: gate.dates, shifts, postes, people, protection: workload.kind, maxEventMinutes: cap,
     lastConfiguration: await latestConfiguration(db, eventId), runs, proposedByShift, run, names, shiftWords,
   }
 }
