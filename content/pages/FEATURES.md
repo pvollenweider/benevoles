@@ -28,7 +28,7 @@ C'est gratuit, open source et hébergé en France. Ça convient aussi bien à un
 - **Des permanences qui reviennent chaque semaine** : l'accueil du mercredi ou la distribution du samedi se décrit une fois pour toute la saison, jours fériés et fermetures exclus.
 - **Un bon départ** : des modèles d'événement (festival, buvette, manifestation sportive, fête de village) et d'activités régulières (épicerie participative, distribution alimentaire, permanence d'accueil, repair café), ou l'événement de l'an dernier dupliqué avec toutes ses dates décalées.
 - **Un brouillon, puis la publication**, après une page de vérification qui signale ce qui manque : un créneau sans lieu ou sans contact, des inscriptions fermées sans date d'ouverture.
-- **Des secteurs**, quand un événement compte beaucoup de postes : « Parking Nord » et « Parking Sud » se regroupent dans le secteur « Parking ». Le planning, les filtres, les documents à imprimer et les messages suivent vos secteurs ; les bénévoles ne les voient pas. L'option se choisit événement par événement, désactivée par défaut.
+- **Des secteurs**, quand un événement compte beaucoup de postes : « Parking Nord » et « Parking Sud » se regroupent dans le secteur « Parking ». Le planning, les filtres, les documents à imprimer et les messages suivent vos secteurs ; les bénévoles ne les voient pas, sauf si vous choisissez de regrouper les créneaux par secteur sur la page d'inscription. L'option se choisit événement par événement, désactivée par défaut.
 
 <!-- video: EVENT_CREATE_PUBLISH_OVERVIEW -->
 
@@ -39,8 +39,9 @@ En savoir plus : [créer un événement](../guide/creer-un-evenement.md), [confi
 <!-- image: VOLUNTEER_REGISTER | La page d'inscription sur un téléphone : le créneau choisi, puis le court formulaire « Vos informations ». -->
 
 - **Sans compte ni mot de passe** : le bénévole ouvre le lien, choisit ses créneaux et confirme. Pour un deuxième événement, ses coordonnées sont déjà remplies s'il utilise le même appareil.
-- **Plusieurs créneaux en une fois**, avec les places restantes et les chevauchements signalés, puis un récapitulatif avant de confirmer. Un poste peut se cumuler avec un autre créneau, comme les premiers secours tenus depuis la buvette.
-- **En frise ou en liste** : le planning de la journée s'affiche en frise, ou en liste dans l'ordre des heures, plus confortable sur un petit téléphone ; le choix reste gardé sur l'appareil.
+- **Plusieurs créneaux en une fois**, avec les places restantes et les chevauchements signalés, puis un récapitulatif avant de confirmer. Un poste peut se cumuler avec un autre créneau, comme les premiers secours tenus depuis la buvette, ou l'événement peut autoriser tous les chevauchements.
+- **Les détails d'un créneau avant de le choisir** : description, lieu avec la carte et consignes, sans le sélectionner.
+- **En frise ou en liste** : le planning de la journée s'affiche en frise, ou en liste dans l'ordre des heures. Sur un téléphone tenu droit, la liste s'ouvre d'office quand la frise n'y serait pas lisible ; sur un écran plus large, la frise s'affiche même si une longue journée demande de la faire défiler latéralement ; une saison de permanences s'affiche toujours en liste. L'organisation choisit le défaut de son événement, et le choix de chacun reste gardé sur son appareil.
 - **Une liste d'attente** : quand une place se libère, la personne suivante la reçoit par email et a 24 heures pour la prendre.
 - **Une confirmation par email, si vous le souhaitez** : sur les événements où vous l'activez, un bénévole qui s'inscrit sans lien personnel réserve ses places le temps de confirmer son adresse. Il reçoit un email qui liste ses créneaux et l'échéance, puis un bouton **Confirmer mon inscription** ; ouvrir le lien ne suffit pas. Les places sont tenues 24 heures au plus, jamais au-delà du début du premier créneau. Un créneau complet avec liste d'attente n'y entre qu'à la confirmation. Désactivée par défaut, l'option laisse le parcours d'inscription immédiate inchangé.
 - **Vos règles** : un âge minimum, un téléphone obligatoire, une validation pour les postes sensibles, quelques questions (taille de t-shirt, permis, ou un nombre comme les invités au repas, additionné pour vous), dont certaines posées seulement après une réponse donnée (« Combien de personnes ? » si le bénévole mange avec vous) ou seulement aux bénévoles de certains postes (la caisse pour l'équipe du bar), des postes réservés aux membres qui portent une étiquette ou à une réponse donnée à une de vos questions à choix, ou des postes que vous attribuez vous-même, absents de la page d'inscription.
@@ -54,16 +55,18 @@ En savoir plus : [s'inscrire](../guide/s-inscrire.md), [la liste d'attente](../g
 
 ## Garder chacun informé
 
-<!-- image: TARGETED_MESSAGES | Les modèles de messages : un briefing réutilisable, avec le prénom du bénévole et le nom de l'événement remplis à l'envoi. -->
+<!-- image: MESSAGE_TEMPLATES | L'aperçu de l'alerte météo pour la pluie, avec les mentions à compléter surlignées. -->
 
-- **Une confirmation par email**, avec un lien personnel pour retrouver ses créneaux et ses réponses à vos questions (et les corriger, vous êtes prévenu par email), en prendre d'autres tant que les inscriptions sont ouvertes, les annuler ou les ajouter à son calendrier, par un fichier à importer ou par un abonnement que son agenda met à jour tout seul quand un horaire change ou qu'un créneau est annulé. L'annulation reste possible jusqu'au début du créneau, ou jusqu'au délai que vous fixez (par exemple 2 jours avant) ; ensuite, le bénévole voit qui prévenir. Un bénévole qui a perdu son lien le redemande par email depuis la page d'inscription.
+- **Une confirmation par email**, avec un lien personnel pour retrouver ses créneaux et ses réponses à vos questions (et les corriger, vous êtes prévenu par email), en prendre d'autres tant que les inscriptions sont ouvertes, les annuler ou les ajouter à son calendrier, par un fichier à importer ou par un abonnement que son agenda met à jour tout seul quand un horaire change ou qu'un créneau est annulé. Un **lien pour toutes ses inscriptions auprès de l'organisation** rassemble ses créneaux à venir de tous vos événements, avec leur état et le même délai d'annulation que chaque événement ; c'est celui que portent l'email de confirmation et les rappels, il peut le renouveler en un clic, et « J'ai perdu mon lien » envoie ce seul lien. Sa carte **Mon calendrier** abonne son agenda à **tous ses créneaux confirmés de l'organisation**, tous événements confondus, et se met à jour toute seule. L'annulation reste possible jusqu'au début du créneau, ou jusqu'au délai que vous fixez (par exemple 2 jours avant) ; ensuite, le bénévole voit qui prévenir.
 - **Des rappels automatiques** deux jours avant, la veille et le jour même, ou les délais que vous fixez pour un événement (jusqu'à trois, en heures ou en jours). Quand un bénévole a plusieurs créneaux le même jour pour le même événement, un seul rappel les regroupe. Le bénévole peut aussi les recevoir en notification sur son téléphone ; sur iPhone, sa page personnelle lui explique comment l'ajouter à l'écran d'accueil, ce qu'iOS demande pour les notifications.
-- **Des messages ciblés** à tous les inscrits, à un poste, à un créneau ou à la liste d'attente, avec un aperçu, des modèles réutilisables et l'historique des envois.
+- **Des messages ciblés** à tous les inscrits, à un poste, à un créneau ou à la liste d'attente, avec un aperçu, des modèles réutilisables et l'historique des envois. Une bibliothèque de 50 textes prêts à l'emploi, classés par thème, montre l'email tel que le bénévole le recevra ; les mentions à compléter sont signalées et bloquent l'envoi tant qu'elles restent.
 - **Le suivi de chaque envoi groupé** : invitations, relances, rappels et messages sont listés avec leur nombre de destinataires et ce que sont devenus leurs emails (envoyés, en attente, en échec), y compris quand le plafond d'envoi en a fait attendre une partie, sans jamais garder les adresses.
 - **Un rappel à la date de votre choix** : programmez un message pour un jour et une heure précis, en plus des rappels automatiques ; les destinataires sont comptés au moment de l'envoi, et vous pouvez l'annuler jusque-là.
 - **Les inscrits sont prévenus** par email si un créneau change d'horaire ou est annulé.
 
 <!-- video: TARGETED_MESSAGES -->
+
+<!-- video: MESSAGE_TEMPLATES -->
 
 En savoir plus : [les rappels](../guide/rappels.md), [écrire aux bénévoles](../guide/ecrire-aux-benevoles.md).
 
@@ -73,6 +76,7 @@ En savoir plus : [les rappels](../guide/rappels.md), [écrire aux bénévoles](.
 
 - **Les créneaux à compléter**, du plus dégarni au plus proche du complet, et les postes sans personne. Ceux qui n'ont pas encore leur minimum passent en tête : « 2/4 · minimum atteint » ne se confond plus avec « 0/4 ».
 - **Chercher des bénévoles** parmi vos membres pour ces créneaux, puis leur écrire en une fois. C'est vous qui choisissez, l'outil ne classe ni ne présélectionne personne ; **Tout cocher** prend d'un coup les personnes que le filtre affiche, et **Inscrits aujourd'hui** restreint la liste à celles qui sont déjà sur place. Une notification peut partir en plus de l'email, sur leurs appareils abonnés, et elle expire avec le créneau. Sous chaque créneau, leur email propose **Je prends ce créneau**, qui l'ouvre prêt à confirmer, et **Je ne peux pas** : une page nomme le créneau, la personne confirme, et vous voyez ensuite **A répondu non le …** pour ce créneau seulement, sans qu'elle disparaisse de votre liste.
+- **Partager un seul créneau** qui manque de monde : un lien public l'affiche seul, avec ses places libres, à coller dans le groupe de discussion ou sur la page de l'association. Une option permet même d'accepter une inscription après la fermeture des inscriptions de l'événement, tant que ce créneau n'a pas commencé et qu'il reste une place, et vous voyez combien d'inscriptions le lien a apportées.
 - **Un désistement, un remplaçant** : l'email qui vous prévient propose **Trouver un remplaçant** pour le créneau resté vide, et plusieurs désistements du même événement à quelques minutes d'intervalle arrivent dans un seul email. Un désistement moins de 24 heures avant le début vous parvient tout de suite, marqué « dernière minute ». Une annulation faite par erreur se rétablit depuis les inscriptions.
 - **Un tableau de bord**, la page d'arrivée après la connexion, qui commence par ce qui presse : créneaux des prochains jours pas encore complets, demandes à valider, jalons en retard avec la personne qui s'en occupe, prévenue par email trois jours avant l'échéance.
 - **Une recherche globale** (Ctrl + K, ou Cmd + K sur Mac) pour retrouver un bénévole, une inscription, un événement ou un créneau.
@@ -85,15 +89,16 @@ En savoir plus : [où manque-t-il du monde ?](../guide/ou-manque-t-il-du-monde.m
 
 <!-- image: EVENT_REPORTS | Le planning imprimé : pour chaque poste, les créneaux de la journée et le nom des bénévoles inscrits, lisible en noir et blanc. -->
 
-- **Une page faite pour le téléphone** : les créneaux en cours et ceux des trois prochaines heures, qui est arrivé et qui manque. Touchez « Marquer présent » quand un bénévole arrive, ou son numéro pour l'appeler. La page se met à jour seule : une arrivée marquée sur un autre téléphone y apparaît.
+- **Une page faite pour le téléphone** : les créneaux en cours et ceux des trois prochaines heures, qui est arrivé et qui manque. Touchez « Marquer présent » quand un bénévole arrive, « Marquer absent » s'il ne vient pas, « Marquer parti avant la fin » s'il repart avant la fin du créneau, ou son numéro pour l'appeler. La page se met à jour seule : une arrivée, une absence ou un départ noté sur un autre téléphone y apparaît.
 - **Un besoin imprévu, sans quitter la page** : **Ajouter un besoin** crée le créneau en quelques champs, puis propose aussitôt les bénévoles déjà inscrits aujourd'hui, par email et par notification. Le créneau apparaît sur le tableau avec ses places manquantes, même si l'envoi échoue et qu'on le retente.
-- **Le planning complet en frise**, prêt à imprimer, et des feuilles pour le terrain : par jour, par poste et par bénévole, et une feuille de présence à cocher.
+- **Le planning complet en frise**, prêt à imprimer, et des feuilles pour le terrain : par jour, par poste et par bénévole, une semaine entière sur une page pour les permanences, aussi en CSV, et une feuille de présence à cocher. Le planning de la semaine et son CSV signalent les créneaux sous le minimum d'inscrits.
 - **Des badges** à imprimer et découper, avec le prénom et le poste de chaque bénévole.
+- **Un accès accueil pour le jour J, limité à un événement** : invitez par email une personne de l'accueil, extérieure à votre équipe, pour qu'elle marque les présences sur la page Jour J de ce seul événement. Elle voit le nom et le téléphone des bénévoles attendus, rien d'autre de votre espace, et son accès se termine à la fin de l'événement ; vous pouvez le révoquer à tout moment. Son compte est effacé 90 jours après la fin de son dernier accès. [Voir la vidéo](/videos/FRONT_DESK_ACCESS).
 - **Des responsables de secteur** qui suivent les bénévoles de leur poste, ou de tout un secteur, depuis un lien personnel, sans compte. Une question rattachée à leur poste (le repas du soir pour l'équipe Cuisine) leur fait suivre les réponses que les bénévoles modifient.
 
 <!-- video: ATTENDANCE_CHECK_IN -->
 
-En savoir plus : [les présences le jour J](../guide/presences-le-jour-j.md), [documents à imprimer, badges et résumé](../guide/rapports-badges-et-resume.md), [les responsables de secteur](../guide/responsables-de-secteur.md).
+En savoir plus : [les présences le jour J](../guide/presences-le-jour-j.md), [donner un accès accueil pour le jour J](../guide/acces-accueil-jour-j.md), [documents à imprimer, badges et résumé](../guide/rapports-badges-et-resume.md), [les responsables de secteur](../guide/responsables-de-secteur.md).
 
 ## Les grands événements, en bêta
 
@@ -111,8 +116,8 @@ En savoir plus : [recueillir les disponibilités](../guide/recueillir-les-dispon
 
 ## Après l'événement
 
-- **Le bilan** compte les bénévoles distincts, nouveaux et de retour, les heures prévues et celles attestées par une présence, le remplissage par poste et les créneaux restés incomplets. Il existe aussi en résumé imprimable.
-- **Une attestation de bénévolat** imprimable pour un membre et une période, avec ses événements, ses postes et ses heures ; deux créneaux tenus en même temps n'y comptent qu'une fois.
+- **Le bilan** compte les bénévoles distincts, nouveaux et de retour, les heures prévues et celles attestées par une présence, les participations terminées avant la fin, le remplissage par poste et les créneaux restés incomplets. Il existe aussi en résumé imprimable.
+- **Une attestation de bénévolat** imprimable pour un membre et une période, avec ses événements, ses postes et ses heures ; deux créneaux tenus en même temps n'y comptent qu'une fois, et une participation terminée avant la fin est comptée à part, sans heures inventées.
 - **Les heures par bénévole** sur une période, dans un fichier CSV, pour le rapport annuel.
 - **La valeur du travail bénévole**, si vous le souhaitez : avec le taux horaire choisi par votre association, le bilan et le fichier des heures donnent une estimation en francs ou en euros, utile pour un dossier de subvention ou les comptes annuels.
 - **Tout est noté** : le journal d'activité de chaque événement retrace qui a fait quoi, et quand.
@@ -140,11 +145,11 @@ En savoir plus : [gérer les membres](../guide/gerer-les-membres.md), [doublons 
 ## À l'image de votre association
 
 - **Votre adresse**, du type `votre-association.benevol.app`, avec votre nom, votre logo et une couleur pour l'en-tête de vos pages.
-- **Votre charte du bénévole**, à accepter avant de s'inscrire, et des pages d'information pour chaque événement : accès, FAQ, règlement.
+- **Votre convention des bénévoles**, à accepter avant de s'inscrire, ou aucune si vous préférez, et des pages d'information pour chaque événement : accès, FAQ, règlement.
 - **Une page pour les bénévoles d'un poste** : rattachez une page d'information à un ou plusieurs postes ; les personnes qui ont une place confirmée reçoivent son lien avant leur créneau, dans la confirmation, les rappels et leur page Mes inscriptions, sans que la page cesse d'être publique.
 - **Votre fuseau horaire**, pour que rappels et horaires tombent juste.
 
-En savoir plus : [personnaliser l'organisation](../guide/personnaliser-l-organisation.md), [la charte du bénévole](../guide/charte-du-benevole.md).
+En savoir plus : [personnaliser l'organisation](../guide/personnaliser-l-organisation.md), [la convention des bénévoles](../guide/convention-des-benevoles.md).
 
 ## Un outil sur lequel compter
 
@@ -167,7 +172,7 @@ Les [tutoriels vidéo](/videos) montrent chaque étape en quelques minutes, avec
 
 ### Un bénévole peut-il prendre plusieurs créneaux ?
 
-Oui, en une seule inscription : il sélectionne ses créneaux sur le planning, relit le récapitulatif et confirme une fois. Deux créneaux qui se chevauchent ne peuvent pas être pris ensemble, sauf sur un poste que vous rendez cumulable avec un autre créneau, comme les premiers secours tenus depuis la buvette. Sur un poste très demandé, vous pouvez limiter le nombre de créneaux par personne, par exemple à deux pour la loge des artistes.
+Oui, en une seule inscription : il sélectionne ses créneaux sur le planning, relit le récapitulatif et confirme une fois. Deux créneaux qui se chevauchent ne peuvent pas être pris ensemble, sauf sur un poste que vous rendez cumulable avec un autre créneau, comme les premiers secours tenus depuis la buvette, ou quand vous autorisez les chevauchements pour tout l'événement. Sur un poste très demandé, vous pouvez limiter le nombre de créneaux par personne, par exemple à deux pour la loge des artistes.
 
 ### Que se passe-t-il quand un créneau est complet ?
 

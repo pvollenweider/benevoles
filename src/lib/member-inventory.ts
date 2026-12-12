@@ -152,6 +152,10 @@ export const VOLUNTEER_FIELDS_ON_ERASURE: Record<string, "clear" | "keep"> = {
   birthDate: "clear",
   availabilityPeriods: "clear",
   availabilityNote: "clear",
+  orgLinkTokenHash: "clear",
+  orgLinkTokenEnc: "clear",
+  orgLinkTokenLegacy: "clear",
+  orgLinkIssuedAt: "clear",
   mergedIntoId: "keep",
   mergedAt: "keep",
   erasedAt: "clear",
@@ -163,9 +167,11 @@ export const VOLUNTEER_FIELDS_ON_ERASURE: Record<string, "clear" | "keep"> = {
  * Every column of Registration, and what an erasure does with it. "regenerate" = a fresh token
  * nobody is ever sent, so every personal link of the person stops working.
  *
- * The charter acceptance proof (#569, hash of the text shown and date) is kept: it identifies a
+ * The convention acceptance proof (#569, hash of the text shown and date) is kept: it identifies a
  * text version, not a person, and once the registration no longer points to anyone it says only
  * "this anonymous registration accepted that version" — the same as the registration's own date.
+ * Both columns are null for a registration made while the organisation asked for no convention
+ * (#1468), so the exported acceptance date is empty there.
  */
 export const REGISTRATION_FIELDS_ON_ERASURE: Record<string, "clear" | "keep" | "regenerate"> = {
   id: "keep",
@@ -186,11 +192,18 @@ export const REGISTRATION_FIELDS_ON_ERASURE: Record<string, "clear" | "keep" | "
   waitingOfferedAt: "keep",
   waitingExpiresAt: "keep",
   checkedInAt: "keep",
+  // The recorded absence (#1141): a fact about an anonymous registration, like the check-in, that
+  // the event summary still counts. `attendanceBy` is an admin account's id, not the volunteer's.
+  attendanceStatus: "keep",
+  attendanceAt: "keep",
+  attendanceBy: "keep",
   linkEmailedAt: "keep",
   charterAcceptedHash: "keep",
   charterAcceptedAt: "keep",
   // The share link per group it came through (#947): the club's link, not the person.
   groupLinkId: "keep",
+  // The shift share link it came through (#1386): the shift's link, not the person.
+  shiftShareLinkId: "keep",
   // The pending confirmation (#1253) is deleted on erasure; its provisional rows stay, scrubbed,
   // and the foreign key is set to null.
   signupConfirmationId: "keep",

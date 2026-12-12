@@ -1,34 +1,42 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-11T15:14:08.372Z",
-  "videoSha256": "c8ee461f9875a0574d8ad7b5459f5af09ddd9f8359561afe81168906ee958512",
-  "promptSha256": "b0a2aad92a2e5e6d323ddc47fb3d67ec6f426cb3a03c3411fdf5b089cb57f941",
-  "clipSha256": "ac418f8332ccf9ba2d9c7c5f9889f0821c4c9ebdaf9021ff0117aeb3f139f7a6",
+  "reviewedAt": "2026-11-27T20:21:45.417Z",
+  "videoSha256": "70b3d1912845c2159aeca8d622458c134b8be6538822a94f8f0019ce87967971",
+  "promptSha256": "64cdd5f2a0f98415f816342f8fb84ee20ddf5fc9660eba556c2840e827484c2b",
+  "clipSha256": "944f7924373d12b64a5fbf0cac60f85e46a3b1b234c7c0c33ca425c128eb5f0a",
   "scene": "test",
   "review": {
-    "heardOpening": "M'envoyer un email de test envoie un exemple",
+    "heardOpening": "M'envoyer un email de test envoie un exemple à votre propre compte",
     "checkpoints": [
       {
-        "spokenSeconds": 0,
+        "spokenSeconds": 0.8,
         "spoken": "M’envoyer un email de test envoie un exemple à votre propre compte",
         "visibleSeconds": 0,
-        "visible": "Clic sur le bouton M'envoyer un email de test et affichage du message de confirmation",
+        "visible": "Bouton « M'envoyer un email de test » avec confirmation d'envoi affichée en dessous",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 4.6,
+        "spokenSeconds": 6.1,
         "spoken": "Ouvrons le message reçu dans la boîte locale de démonstration",
-        "visibleSeconds": 4.8,
-        "visible": "Affichage de la boîte de réception Mailpit avec le courriel de test ouvert",
+        "visibleSeconds": 6,
+        "visible": "Affichage du message de test ouvert dans l'interface de messagerie",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 8,
+        "spokenSeconds": 9.5,
         "spoken": "Vérifiez l’expéditeur et l’adresse de réponse, ici benevoles arobase example point org",
-        "visibleSeconds": 5.5,
-        "visible": "Champs From et Reply-To affichant benevoles@example.org et corps du message visibles",
+        "visibleSeconds": 6,
+        "visible": "En-tête de l'email affichant From et Reply-To avec benevoles@example.org",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 16.5,
+        "spoken": "puis le texte qui rappelle où la réponse arrivera",
+        "visibleSeconds": 6,
+        "visible": "Corps du message indiquant « Si vous y répondez, la réponse part vers : benevoles@example.org »",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +45,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix fluide, claire et bien synchronisée avec les actions affichées."
+      "observation": "Voix claire, posée et bien articulée, parfaitement synchronisée avec la transition d'écran."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

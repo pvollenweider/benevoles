@@ -27,6 +27,7 @@ import { rosterDisplayName } from "./shift-roster-text"
 import { checkDutyChange, lockWorkloadShared, readWorkloadGate, type WorkloadVerdict } from "./workload-guard"
 import { AvailabilityAckError, checkAvailabilityAcksFor, logAvailabilityAcks, readAvailabilityGate } from "./availability-assist-data"
 import { FIT_LABELS, type AckGiven, type AckMissing } from "./availability-assist"
+import { ORG_ACCOUNT_ROLE_WHERE } from "./permissions"
 
 /** The swap code of a workload refusal (#1171): the first rule broken, never whose plan. */
 function workloadSwapCode(v: Exclude<WorkloadVerdict, { ok: true }>): SwapRefusalCode {
@@ -170,7 +171,7 @@ const REG_SELECT = {
 } as const
 
 const EVENT_SELECT = {
-  id: true, title: true, organizationId: true, publicStatus: true, shiftSwapsEnabled: true, shiftSwapsApproval: true,
+  id: true, title: true, organizationId: true, publicStatus: true, shiftSwapsEnabled: true, shiftSwapsApproval: true, overlapsAllowed: true,
   cancelDeadlineDays: true, cancelDeadlineHours: true,
   organization: { select: { slug: true, timeZone: true, active: true, suspendedAt: true } },
 } as const
@@ -230,6 +231,7 @@ async function personCheck(tx: Tx, event: LoadedEvent, giving: LoadedRegistratio
     limits: roleLimits(roleShifts),
     answerCondition,
     answers,
+    eventOverlapsAllowed: event.overlapsAllowed,
   })
 }
 
@@ -546,9 +548,21 @@ async function lockForStep(tx: Tx, requestId: string, organizationId?: string) {
   return { req, event, stale }
 }
 
+/**
+ * What a swapped registration loses: it starts again on its new shift, with no reminder sent and
+ * nobody present, absent or gone before the end. The three attendance columns of #1141 go with the
+ * check-in, so a row never keeps « absent » or « left_early » (nor its author and time) for a
+ * shift the person no longer holds.
+ */
+export const SWAP_REGISTRATION_RESETS = {
+  reminderJ2Sent: null, reminderJ1Sent: null, reminderDdSent: null,
+  checkedInAt: null, attendanceStatus: null, attendanceAt: null, attendanceBy: null,
+  waitingPosition: null, waitingOfferedAt: null, waitingExpiresAt: null,
+} as const
+
 /** The swap itself, inside the step's transaction once every rule passed (E14, E15). */
 async function applySwap(tx: Tx, req: LockedRequest, event: LoadedEvent, mine: LoadedRegistration, theirs: LoadedRegistration, actor: LogActor, now: Date, extra: { decidedById?: string; acks?: AckGiven[] } = {}): Promise<string[]> {
-  const resets = { reminderJ2Sent: null, reminderJ1Sent: null, reminderDdSent: null, checkedInAt: null, waitingPosition: null, waitingOfferedAt: null, waitingExpiresAt: null }
+  const resets = SWAP_REGISTRATION_RESETS
   const moved = [
     await tx.registration.updateMany({ where: { id: mine.id, volunteerId: mine.volunteerId, shiftId: mine.shiftId, status: "active" }, data: { shiftId: theirs.shiftId, ...resets } }),
     await tx.registration.updateMany({ where: { id: theirs.id, volunteerId: theirs.volunteerId, shiftId: theirs.shiftId, status: "active" }, data: { shiftId: mine.shiftId, ...resets } }),
@@ -623,7 +637,8 @@ export async function confirmSwap(db: SwapDbLike, input: { requestId: string; vo
       })
       // The organisers are told: nothing changes until one of them approves, before the deadline.
       const deadline = swapDeadline({ expiresAt: req.expiresAt, given: [mine!.shift, theirs!.shift], setting: event, timeZone: orgTimeZone(event.organization) })
-      const admins = await tx.adminUser.findMany({ where: { organizationId: event.organizationId, isActive: true }, select: { email: true, name: true } })
+      // The administrators as before: a front-desk account (#1142) approves nothing and is not written to.
+      const admins = await tx.adminUser.findMany({ where: { organizationId: event.organizationId, isActive: true, ...ORG_ACCOUNT_ROLE_WHERE }, select: { email: true, name: true } })
       outboxIds = await queue(tx, event, admins.map((a) => approvalPayload(event, req, a, mine!, theirs!, deadline)))
       return { ok: true, requestId: req.id, status: "approval" }
     }

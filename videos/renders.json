@@ -1,6 +1,6 @@
 {
   "admin-features-tour": {
-    "durationMs": 331240,
+    "durationMs": 305320,
     "width": 1280,
     "height": 800,
     "poster": true
@@ -18,13 +18,13 @@
     "poster": true
   },
   "assignment-publication": {
-    "durationMs": 164280,
+    "durationMs": 174440,
     "width": 1280,
     "height": 800,
     "poster": true
   },
   "attendance-check-in": {
-    "durationMs": 407920,
+    "durationMs": 461680,
     "width": 1280,
     "height": 800,
     "poster": true
@@ -42,7 +42,7 @@
     "poster": true
   },
   "email-delivery-failures": {
-    "durationMs": 295120,
+    "durationMs": 321360,
     "width": 1280,
     "height": 800,
     "poster": true
@@ -60,13 +60,13 @@
     "poster": true
   },
   "event-create-blank": {
-    "durationMs": 152040,
+    "durationMs": 158120,
     "width": 1280,
     "height": 800,
     "poster": true
   },
   "event-create-template": {
-    "durationMs": 117320,
+    "durationMs": 115320,
     "width": 1280,
     "height": 800,
     "poster": true
@@ -84,13 +84,13 @@
     "poster": true
   },
   "event-program-pages-qr": {
-    "durationMs": 165080,
+    "durationMs": 194280,
     "width": 1280,
     "height": 800,
     "poster": true
   },
   "event-questions": {
-    "durationMs": 539800,
+    "durationMs": 533960,
     "width": 1280,
     "height": 800,
     "poster": true
@@ -102,13 +102,25 @@
     "poster": true
   },
   "event-review-publish": {
-    "durationMs": 128120,
+    "durationMs": 130400,
+    "width": 1280,
+    "height": 800,
+    "poster": true
+  },
+  "event-signup-page-settings": {
+    "durationMs": 123840,
     "width": 1280,
     "height": 800,
     "poster": true
   },
   "event-visibility-registration-window": {
     "durationMs": 127000,
+    "width": 1280,
+    "height": 800,
+    "poster": true
+  },
+  "front-desk-access": {
+    "durationMs": 170160,
     "width": 1280,
     "height": 800,
     "poster": true
@@ -120,13 +132,13 @@
     "poster": true
   },
   "last-minute-changes": {
-    "durationMs": 395480,
+    "durationMs": 465440,
     "width": 1280,
     "height": 800,
     "poster": true
   },
   "masterclass-03-first-steps": {
-    "durationMs": 201680,
+    "durationMs": 204720,
     "width": 1280,
     "height": 800,
     "poster": true
@@ -150,19 +162,25 @@
     "poster": true
   },
   "members-management": {
-    "durationMs": 235360,
+    "durationMs": 238840,
     "width": 1280,
     "height": 800,
     "poster": true
   },
   "members-reminders": {
-    "durationMs": 199680,
+    "durationMs": 212320,
+    "width": 1280,
+    "height": 800,
+    "poster": true
+  },
+  "message-templates": {
+    "durationMs": 98400,
     "width": 1280,
     "height": 800,
     "poster": true
   },
   "org-email-settings": {
-    "durationMs": 199120,
+    "durationMs": 198960,
     "width": 1280,
     "height": 800,
     "poster": true
@@ -180,7 +198,7 @@
     "poster": true
   },
   "org-timezone-charter": {
-    "durationMs": 133480,
+    "durationMs": 133880,
     "width": 1280,
     "height": 800,
     "poster": true
@@ -198,19 +216,31 @@
     "poster": true
   },
   "organizer-monitor-followup": {
-    "durationMs": 197480,
+    "durationMs": 199480,
     "width": 1280,
     "height": 800,
     "poster": true
   },
   "platform-internal-administration": {
-    "durationMs": 480640,
+    "durationMs": 458240,
+    "width": 1280,
+    "height": 800,
+    "poster": true
+  },
+  "presentation-benevol-app": {
+    "durationMs": 81800,
+    "width": 1280,
+    "height": 800,
+    "poster": true
+  },
+  "presentation-permanences": {
+    "durationMs": 68720,
     "width": 1280,
     "height": 800,
     "poster": true
   },
   "privacy-personal-links": {
-    "durationMs": 365360,
+    "durationMs": 358560,
     "width": 1280,
     "height": 800,
     "poster": true
@@ -228,19 +258,19 @@
     "poster": true
   },
   "reminders-changes": {
-    "durationMs": 252080,
+    "durationMs": 288640,
     "width": 1280,
     "height": 800,
     "poster": true
   },
   "sector-leaders": {
-    "durationMs": 282640,
+    "durationMs": 292360,
     "width": 1280,
     "height": 800,
     "poster": true
   },
   "sectors": {
-    "durationMs": 220480,
+    "durationMs": 220840,
     "width": 1280,
     "height": 800,
     "poster": true
@@ -252,13 +282,13 @@
     "poster": true
   },
   "shift-create-edit-detail": {
-    "durationMs": 132200,
+    "durationMs": 134760,
     "width": 1280,
     "height": 800,
     "poster": true
   },
   "shift-create-series": {
-    "durationMs": 105360,
+    "durationMs": 103040,
     "width": 1280,
     "height": 800,
     "poster": true
@@ -282,7 +312,7 @@
     "poster": true
   },
   "shift-roster-visibility": {
-    "durationMs": 244920,
+    "durationMs": 262360,
     "width": 1280,
     "height": 800,
     "poster": true
@@ -294,13 +324,13 @@
     "poster": true
   },
   "shift-timeline-quick-actions": {
-    "durationMs": 128120,
+    "durationMs": 126360,
     "width": 1280,
     "height": 800,
     "poster": true
   },
   "shift-waitlist-offer": {
-    "durationMs": 109760,
+    "durationMs": 117640,
     "width": 1280,
     "height": 800,
     "poster": true
@@ -312,13 +342,13 @@
     "poster": true
   },
   "staffing-gaps": {
-    "durationMs": 218000,
+    "durationMs": 268320,
     "width": 1280,
     "height": 800,
     "poster": true
   },
   "targeted-messages": {
-    "durationMs": 337720,
+    "durationMs": 361920,
     "width": 1280,
     "height": 800,
     "poster": true
@@ -330,13 +360,13 @@
     "poster": true
   },
   "volunteer-calendar": {
-    "durationMs": 182520,
+    "durationMs": 99200,
     "width": 1280,
     "height": 800,
     "poster": true
   },
   "volunteer-choose-shifts": {
-    "durationMs": 164720,
+    "durationMs": 171680,
     "width": 1280,
     "height": 800,
     "poster": true
@@ -348,7 +378,7 @@
     "poster": true
   },
   "volunteer-discover-event": {
-    "durationMs": 183480,
+    "durationMs": 176680,
     "width": 1280,
     "height": 800,
     "poster": true
@@ -366,19 +396,25 @@
     "poster": true
   },
   "volunteer-hours-certificate": {
-    "durationMs": 280320,
+    "durationMs": 311360,
+    "width": 1280,
+    "height": 800,
+    "poster": true
+  },
+  "volunteer-org-registrations": {
+    "durationMs": 90760,
     "width": 1280,
     "height": 800,
     "poster": true
   },
   "volunteer-personal-registrations": {
-    "durationMs": 172040,
+    "durationMs": 185120,
     "width": 1280,
     "height": 800,
     "poster": true
   },
   "volunteer-register-mobile": {
-    "durationMs": 50640,
+    "durationMs": 60360,
     "width": 390,
     "height": 844,
     "poster": true

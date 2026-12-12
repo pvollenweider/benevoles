@@ -6,8 +6,12 @@
  * « Sur validation » shift (#484), which is not a place and must never read like one.
  */
 
+import { WAITLIST_OFFER_HOURS } from "./waitlist-copy"
+
 export type SignupOutcome = {
   waitlist: boolean
+  /** Shifts on a waiting list in a sign-up that also got places or requests (`waitlist` is false then). */
+  waitlisted: number
   requested: number
   active: number
   /** The event asks for the address to be proven before the places become firm (#1253). */
@@ -23,6 +27,7 @@ export function readOutcome(params: { get(name: string): string | null }): Signu
   const n = (v: string | null) => (v && /^\d+$/.test(v) ? Number(v) : 0)
   return {
     waitlist: params.get("waitlist") === "1",
+    waitlisted: n(params.get("waitlisted")),
     requested: n(params.get("requested")),
     active: n(params.get("active")),
     emailConfirmation: params.get("confirm") === "1",
@@ -44,8 +49,22 @@ export function outcomeHeading(o: SignupOutcome): string {
 export function requestNotice(o: SignupOutcome): string | null {
   if (o.requested === 0) return null
   const which = o.requested > 1 ? `${o.requested} créneaux sont sur validation` : "Ce créneau est sur validation"
-  const lead = o.active > 0 ? (o.requested > 1 ? `${o.requested} de tes créneaux sont sur validation` : "Un de tes créneaux est sur validation") : which
+  // Other shifts beside the requests (places, or a waiting list): « un de tes créneaux », never « ce créneau ».
+  const lead = o.active > 0 || o.waitlisted > 0 ? (o.requested > 1 ? `${o.requested} de tes créneaux sont sur validation` : "Un de tes créneaux est sur validation") : which
   return `${lead} : ce n'est pas encore une inscription confirmée. La place t'est réservée le temps que l'organisation réponde, et tu recevras un email avec sa réponse.`
+}
+
+/**
+ * The waiting-list notice of a sign-up that got places too, or null. When every shift is on a
+ * waiting list the whole page is about it (heading and « Comment ça marche »), so nothing is added.
+ * Without it, « Inscription confirmée ! » read as if every chosen shift were a place.
+ */
+export function waitlistNotice(o: SignupOutcome): string | null {
+  if (o.waitlist || o.waitlisted === 0) return null
+  const lead = o.waitlisted > 1
+    ? `${o.waitlisted} de tes créneaux sont complets : pour ces créneaux, tu es sur la liste d'attente, ce ne sont pas encore des places confirmées.`
+    : "Un de tes créneaux est complet : pour ce créneau, tu es sur la liste d'attente, ce n'est pas encore une place confirmée."
+  return `${lead} Si une place se libère, tu recevras un email et tu auras ${WAITLIST_OFFER_HOURS} heures pour la prendre.`
 }
 
 /**

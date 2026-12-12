@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { PENDING_ORG_WHERE, abandonedSignupSpaceWhere, expiredDeactivatedOrgWhere, pendingSummary } from "@/lib/org-review"
+import { PENDING_ORG_WHERE, pendingSummary } from "@/lib/org-review"
+import { deleteAbandonedSignupSpaces, deleteExpiredDeactivatedOrgs } from "@/lib/org-cleanup"
 import { notifyOperator } from "@/lib/operator-alerts"
 import { backupAlerts } from "@/lib/backup-alerts"
 import { countsToFreeze } from "@/lib/message-history"
@@ -28,6 +29,8 @@ import { loadPastEventOrganizations, runPastEventBatch, sendPastEventNotice } fr
 import { inactivityMode } from "@/lib/org-inactivity"
 import { loadInactivityReport } from "@/lib/org-inactivity-data"
 import { runInactivityProcedure, type ProcedureCounts } from "@/lib/org-inactivity-procedure"
+import { purgeDueFrontDeskAccounts } from "@/lib/front-desk-purge"
+import { FRONT_DESK_ROLE } from "@/lib/permissions"
 
 export const dynamic = "force-dynamic"
 
@@ -75,29 +78,11 @@ async function run(req: Request) {
   // AdminUser.organizationId is only SET NULL: the organization's admins are deleted with it here,
   // as the super admin's deletion does. Otherwise an active admin outlived the organization (step 3
   // only removes inactive ones), with its email and password hash kept indefinitely.
-  const { deletedOrgs, deletedOrgAdmins } = await prisma.$transaction(async (tx) => {
-    const orgs = await tx.organization.findMany({
-      // Never a suspended one, nor one deactivated for inactivity (src/lib/org-review.ts).
-      where: expiredDeactivatedOrgWhere(orgCutoff),
-      select: { id: true },
-    })
-    const orgIds = orgs.map((o) => o.id)
-    if (orgIds.length === 0) return { deletedOrgs: { count: 0 }, deletedOrgAdmins: { count: 0 } }
-    const admins = await tx.adminUser.findMany({ where: { organizationId: { in: orgIds } }, select: { id: true } })
-    const deletedOrgs = await tx.organization.deleteMany({ where: { id: { in: orgIds } } })
-    const deletedOrgAdmins = await tx.adminUser.deleteMany({ where: { id: { in: admins.map((a) => a.id) } } })
-    return { deletedOrgs, deletedOrgAdmins }
-  })
+  const { deletedOrgs, deletedOrgAdmins } = await prisma.$transaction((tx) => deleteExpiredDeactivatedOrgs(tx, orgCutoff))
 
   // --- 1b. Sign-up spaces never activated (#810): the owner never chose a password. Deleted with
   // their inactive account (step 3 would remove the account alone and leave the space pending).
-  const deletedAbandonedSpaces = await prisma.$transaction(async (tx) => {
-    const orgs = await tx.organization.findMany({ where: abandonedSignupSpaceWhere(adminCutoff), select: { id: true } })
-    const orgIds = orgs.map((o) => o.id)
-    if (orgIds.length === 0) return { count: 0 }
-    await tx.adminUser.deleteMany({ where: { organizationId: { in: orgIds }, isActive: false } })
-    return tx.organization.deleteMany({ where: { id: { in: orgIds } } })
-  })
+  const { deletedOrgs: deletedAbandonedSpaces } = await prisma.$transaction((tx) => deleteAbandonedSignupSpaces(tx, adminCutoff))
 
   // --- 2. Orphan volunteers ---
   // Registrations were cascade-deleted with their organization's events above.
@@ -116,14 +101,30 @@ async function run(req: Request) {
 
   // --- 3. Admin invitations never accepted (isActive stays false until then), and org accounts
   // left without an organization by a cleanup that predates step 1 deleting them.
+  // A front-desk account is left to step 3b even when it never activated: its own rule is 90 days
+  // after the end of its last access, not 30 days after its last modification.
   const deletedAdmins = await prisma.adminUser.deleteMany({
     where: {
       OR: [
-        { isActive: false, updatedAt: { lt: adminCutoff } },
+        { isActive: false, updatedAt: { lt: adminCutoff }, role: { not: FRONT_DESK_ROLE } },
         { organizationId: null, role: { not: "super_admin" } },
       ],
     },
   })
+
+  // --- 3b. Front-desk accounts whose accesses are all over (#1142): deleted 90 days after the
+  // latest end among them, their grants cascading away. One account's failure is reported and
+  // counted by the purge itself, which goes on with the others; a failure of the whole step (the
+  // candidate query) is reported here and never stops the following steps. The next night retries.
+  let deletedFrontDeskAccounts = 0
+  let failedFrontDeskAccounts = 0
+  try {
+    const result = await purgeDueFrontDeskAccounts(now)
+    deletedFrontDeskAccounts = result.deleted
+    failedFrontDeskAccounts = result.failed
+  } catch (e) {
+    reportError("cleanup.front_desk_accounts")(e)
+  }
 
   // --- 4. Expired password-reset tokens (housekeeping, not GDPR-critical) ---
   // Note: setup tokens (invite links) are deliberately NOT cleared here. Their
@@ -345,10 +346,13 @@ async function run(req: Request) {
             await sendPastEventNotice(org.id, observed.find((o) => o.organizationId === org.id) ?? null, step.firstBatchOn, now)
             pastEventsDone.notices++
           } else if (step.kind === "batch") {
-            const c: PastEventBatchCounts = await runPastEventBatch(org.id, now)
-            pastEventsDone.batches++
-            pastEventsDone.events += c.events
-            pastEventsDone.registrations += c.registrations
+            // `null`: another cleanup running at the same time has this organisation's batch.
+            const c: PastEventBatchCounts | null = await runPastEventBatch(org.id, now)
+            if (c) {
+              pastEventsDone.batches++
+              pastEventsDone.events += c.events
+              pastEventsDone.registrations += c.registrations
+            }
           }
         } catch (e) {
           // One organisation's failure never stops the others; the next night tries again.
@@ -388,6 +392,8 @@ async function run(req: Request) {
       volunteers: deletedVolunteers.count,
       mergedMemberTombstones: deletedMergedTombstones.count,
       adminUsers: deletedOrgAdmins.count + deletedAdmins.count,
+      frontDeskAccounts: deletedFrontDeskAccounts,
+      frontDeskAccountsFailed: failedFrontDeskAccounts,
     },
     tokensCleaned: {
       passwordReset: clearedResetTokens.count,

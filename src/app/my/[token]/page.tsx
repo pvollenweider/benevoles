@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import PersonalLinkPanel from "@/components/PersonalLinkPanel"
+import AllRegistrationsLinkCard from "@/components/public/AllRegistrationsLinkCard"
 import LinkRequestForm from "@/components/LinkRequestForm"
 import DocMoreLink from "@/components/DocMoreLink"
 import { SECTION_DOC_LINKS, docHref } from "@/lib/help-links"
@@ -22,6 +23,7 @@ import AvailabilityForm from "@/components/AvailabilityForm"
 import { withdrawCopy, withdrawDoneMessage, withdrawFailureMessage } from "@/lib/volunteer-withdraw"
 import WithdrawMessageField from "@/components/public/WithdrawMessageField"
 import { announce } from "@/lib/announce"
+import { writeStored } from "@/lib/device-storage"
 import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/focus-return"
 import MissionBriefCard from "@/components/public/MissionBriefCard"
 import CalendarSubscribeCard from "@/components/public/CalendarSubscribeCard"
@@ -185,7 +187,8 @@ export default function MyRegistrationPage() {
           // the page up: an unknown or cancelled link is looked up once, as before.
           reloadRoster(token)
           if (d.event?.slug) {
-            localStorage.setItem(`benevoles_token_${d.event.slug}`, token)
+            // Never throws: a browser that refuses storage still shows the page (#1556).
+            writeStored(`benevoles_token_${d.event.slug}`, token)
           }
         }
         setLoading(false)
@@ -576,6 +579,9 @@ export default function MyRegistrationPage() {
           contactEmail={data.contactEmail ?? null}
           eventTitle={data.event.title}
         />
+
+        {/* One link for every event of the organisation (#1429): emailed, never shown here. */}
+        <AllRegistrationsLinkCard token={token} />
 
         {data.registrations.some((r) => r.status !== "active") && (
           <section aria-labelledby="waitlist-how" className="bg-amber-50 border border-amber-100 rounded-xl p-4 text-sm text-amber-900">

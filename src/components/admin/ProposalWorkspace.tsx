@@ -13,6 +13,7 @@ import { TABLE_SCROLL_HINT } from "@/lib/table-overflow"
 import { dayLabel } from "@/lib/spoken-time"
 import { fmtDuration } from "@/lib/signup-recap"
 import { staleSentence, type InputPart, type ProposalConfig } from "@/lib/proposal-config"
+import { ROTATION_SUGGESTION } from "@/lib/proposal-input"
 import { assignmentSentence, gapSentence, personSentence, stateSentence, type ProposalReport } from "@/lib/proposal-explanations"
 import {
   ANOTHER_HINT, anotherOffer, anotherReplaceRecap, coverageDetails, coverageLine, droppedSentence, expiredSentence, fillMissingTargets, formatHours, formToConfig, historyEntry, NO_OTHER_SENTENCE, ONLY_ONE_SENTENCE,
@@ -256,10 +257,11 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
   }
 
   function applyRotationSuggestion() {
-    setMaxConsecutive("2")
-    setMaxNights("2")
+    const { maxConsecutiveDays, maxNightAddOns } = ROTATION_SUGGESTION
+    setMaxConsecutive(String(maxConsecutiveDays))
+    setMaxNights(String(maxNightAddOns))
     setProblems((list) => withoutProblem(withoutProblem(list, "proposal-consecutive"), "proposal-nights"))
-    announce(setStatus, "Au plus 2 jours d'affilée sur une même catégorie et 2 ajouts de nuit par personne.")
+    announce(setStatus, `Au plus ${maxConsecutiveDays} jours d'affilée sur une même catégorie et ${maxNightAddOns} ajouts de nuit par personne.`)
   }
 
   function checkForm() {
@@ -775,7 +777,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
               </div>
             </div>
             <p id="rotation-hint" className="text-sm text-gray-600">Laissez vide pour ne pas en tenir compte.</p>
-            <button type="button" className={smallButton} onClick={applyRotationSuggestion}>Remplir avec 2 jours d&apos;affilée et 2 ajouts de nuit au plus</button>
+            <button type="button" className={smallButton} onClick={applyRotationSuggestion}>Remplir avec {ROTATION_SUGGESTION.maxConsecutiveDays} jours d&apos;affilée et {ROTATION_SUGGESTION.maxNightAddOns} ajouts de nuit au plus</button>
           </div>
         </details>
 

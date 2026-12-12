@@ -45,6 +45,13 @@ describe("normalizeTime", () => {
     expect(normalizeTime("24:00")).toBe("24:00")
     expect(normalizeTime("10:75")).toBe("10:75")
     expect(normalizeTime("abc")).toBe("abc")
+    expect(normalizeTime("ab:30")).toBe("ab:30")
+    expect(normalizeTime("10:xy")).toBe("10:xy")
+  })
+
+  // #1554: « 9h30 » used to become 09:00, a valid time saved without any message.
+  it("never turns a value it does not fully understand into another time", () => {
+    for (const typed of ["9h30", "9.30", "9 30", "7,5", "9:3x", "09:30:00", "9h", "-2", "9:"]) expect(normalizeTime(typed)).toBe(typed)
   })
 })
 
@@ -173,5 +180,15 @@ describe("shiftListStatus", () => {
     expect(shiftListStatus({ status: "full", registrationCount: 2, capacity: 4 })).toBe("full")
     expect(shiftListStatus({ status: "open", registrationCount: 1, capacity: 4 })).toBe("open")
     expect(shiftListStatus({ status: "closed", registrationCount: 4, capacity: 4 })).toBe("closed")
+  })
+})
+
+// Short shifts (#1470): a narrow bar shows its label first, and its name follows.
+describe("timelineBarName with the label first", () => {
+  it("puts the shift's own label before its hours, and only when it differs from the poste", () => {
+    const s = { roleName: "Signaleurs", label: "Km 12", date: "2026-07-04", startTime: "08:00", endTime: "08:30", registrationCount: 0, capacity: 2 }
+    expect(timelineBarName(s, { labelFirst: true })).toBe("Signaleurs, Km 12, 08h–08h30, 0/2 inscrit, 2 libres, modifier")
+    expect(timelineBarName(s)).toBe("Signaleurs, 08h–08h30, Km 12, 0/2 inscrit, 2 libres, modifier")
+    expect(timelineBarName({ ...s, label: "Signaleurs" }, { labelFirst: true })).toBe("Signaleurs, 08h–08h30, 0/2 inscrit, 2 libres, modifier")
   })
 })

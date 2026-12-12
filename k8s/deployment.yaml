@@ -29,6 +29,11 @@ spec:
         - name: ghcr-secret
       # The app never calls the Kubernetes API (#1050).
       automountServiceAccountToken: false
+      # Rolling update (#1442): the preStop sleep runs before SIGTERM, and this grace period
+      # leaves room for it plus the app's own shutdown. Traefik stops routing to a pod once it is
+      # terminating, but the update takes a moment to reach it; without the sleep, a request sent
+      # in that window reaches a process already gone and the browser reports a network failure.
+      terminationGracePeriodSeconds: 30
       # The image runs as nextjs (uid 1001, Dockerfile); runAsNonRoot needs the numeric id since
       # the image only names the user. Group 1001 (nodejs) owns the app files.
       securityContext:
@@ -38,22 +43,57 @@ spec:
         seccompProfile:
           type: RuntimeDefault
 
+      # Emptied with the pod: each new pod starts with empty caches, as each new container did.
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 16Mi
+        - name: next-cache
+          emptyDir:
+            sizeLimit: 512Mi
+        - name: next-route-cache
+          emptyDir:
+            sizeLimit: 64Mi
+
       containers:
         - name: app
           image: ${APP_IMAGE}
           ports:
             - containerPort: 3000
-          # readOnlyRootFilesystem stays off: Next.js writes its cache at run time, optimised images
-          # in .next/cache and pages it renders again in .next/server/app (#1050).
+          # Native kubelet sleep action (k3s v1.34), no binary needed in the read-only image:
+          # during a rolling update Traefik stops routing to the pod when it becomes terminating,
+          # and this delay lets that update propagate before the app receives SIGTERM (#1442).
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
+          # Read-only root filesystem: the application files belong to root in the image
+          # (Dockerfile) and nothing outside the three volumes below can be written. They are the
+          # paths the server writes, measured with `docker diff` on a running container; no page is
+          # rendered again into .next/server/app (no route of the build has a revalidation delay).
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: [ALL]
+          volumeMounts:
+            # The readiness file written after the warm-up (docker-entrypoint.sh).
+            - name: tmp
+              mountPath: /tmp
+            # Optimised images (/_next/image). Next.js keeps at most 200 MiB there
+            # (src/lib/image-disk-cache.ts); the volume leaves it more than twice that.
+            - name: next-cache
+              mountPath: /app/.next/cache
+            # Copies of the static routes built into the image (icons, social cards), made the
+            # first time each is asked: about 5 MiB once all are there. Empty in the image too.
+            - name: next-route-cache
+              mountPath: /app/.next/server/route-cache
           env:
             # Only the keys of benevoles-secret the app reads (#1050), not the whole secret:
             # POSTGRES_USER/POSTGRES_PASSWORD (postgres pod), BACKUP_PASSPHRASE (backup CronJob),
-            # OFFSITE_BUCKET (off-site copy) and ADMIN_EMAIL/ADMIN_PASSWORD (startup bootstrap and
-            # prisma/seed.ts, deliberately not given to the Kubernetes app) stay out. A key added to
+            # OFFSITE_BUCKET (off-site copy, namespace benevoles-offsite) and
+            # ADMIN_EMAIL/ADMIN_PASSWORD (startup bootstrap and prisma/seed.ts, deliberately not
+            # given to the Kubernetes app) stay out. A key added to
             # the secret in deploy.yml is added here too, or to the list of keys the app never reads
             # (src/lib/__tests__/k8s-hardening.test.ts).
             # Optional keys stay optional, as they were with envFrom.
@@ -144,6 +184,37 @@ spec:
                   name: benevoles-secret
                   key: SMTP_PASSWORD
                   optional: true
+            # Deferred bounces (#602), optional: the IMAPS mailbox read every 15 minutes.
+            - name: IMAP_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: benevoles-secret
+                  key: IMAP_HOST
+                  optional: true
+            - name: IMAP_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: benevoles-secret
+                  key: IMAP_PORT
+                  optional: true
+            - name: IMAP_USER
+              valueFrom:
+                secretKeyRef:
+                  name: benevoles-secret
+                  key: IMAP_USER
+                  optional: true
+            - name: IMAP_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: benevoles-secret
+                  key: IMAP_PASSWORD
+                  optional: true
+            - name: IMAP_PROCESSED_FOLDER
+              valueFrom:
+                secretKeyRef:
+                  name: benevoles-secret
+                  key: IMAP_PROCESSED_FOLDER
+                  optional: true
             - name: EMAIL_FROM
               valueFrom:
                 secretKeyRef:
@@ -231,13 +302,17 @@ spec:
               value: "3000"
             - name: HOSTNAME
               value: "0.0.0.0"
+          # Memory: the process sits near 300 Mi once warm. With a 512 Mi limit Node capped its heap
+          # around 256 MB, and one heavy request ended the process on « heap out of memory »
+          # (2026-11-16, hourly reminders). 1 Gi gives the heap about twice the room; the node has
+          # 32 Gi. No --max-old-space-size: Node sizes its heap from this limit.
           resources:
             requests:
               cpu: 100m
-              memory: 256Mi
+              memory: 384Mi
             limits:
               cpu: 500m
-              memory: 512Mi
+              memory: 1Gi
           # Ready only once the warm-up is over (docker-entrypoint.sh, scripts/warmup.mjs, capped at
           # 60 s): 503 until then, so with maxUnavailable 0 the old pod keeps the traffic meanwhile.
           # Then the same database check as /api/health. See src/lib/readiness.ts.

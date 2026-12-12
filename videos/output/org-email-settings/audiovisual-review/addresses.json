@@ -1,9 +1,9 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-11T15:13:55.390Z",
-  "videoSha256": "c8ee461f9875a0574d8ad7b5459f5af09ddd9f8359561afe81168906ee958512",
-  "promptSha256": "02d8e61682ef6d2e638757929709732ab74677b60c6db5b53536ed44ee4d7deb",
-  "clipSha256": "5eb2630c4d3067ae881219d881c12aef447c72bfc71f6b2e5909de69399bdf83",
+  "reviewedAt": "2026-11-27T20:21:13.968Z",
+  "videoSha256": "70b3d1912845c2159aeca8d622458c134b8be6538822a94f8f0019ce87967971",
+  "promptSha256": "ad439d9d1d8033ec4970d8717c4754ea7bab95980cd617641d86f5ab57ac0928",
+  "clipSha256": "28d821995090f2482631a0fcf97d0e89e693414fbc7bdc1054630300e9b96b3a",
   "scene": "addresses",
   "review": {
     "heardOpening": "Le résumé quotidien des adresses à vérifier",
@@ -12,23 +12,23 @@
         "spokenSeconds": 0,
         "spoken": "Le résumé quotidien des adresses à vérifier aide à repérer les problèmes de contact.",
         "visibleSeconds": 0,
-        "visible": "Option cochée « Résumé quotidien des adresses à vérifier » visible dans la section Réglages des emails.",
+        "visible": "Option cochée « Résumé quotidien des adresses à vérifier » affichée sur la page Paramètres des emails.",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 4.1,
+        "spokenSeconds": 4.5,
         "spoken": "Il part seulement si une confirmation, une proposition de place ou un rappel a échoué définitivement depuis la veille.",
-        "visibleSeconds": 0,
-        "visible": "Sous-titre descriptif affiché sous la case à cocher précisant les conditions d'envoi en cas d'échec définitif.",
+        "visibleSeconds": 4.5,
+        "visible": "Texte explicatif visible sous la case à cocher détaillant les conditions d'envoi en cas d'échec définitif.",
         "sync": "aligned",
         "severity": "none"
       },
       {
         "spokenSeconds": 13.5,
         "spoken": "L’équipe reçoit au maximum un résumé par jour, même après plusieurs échecs.",
-        "visibleSeconds": 0,
-        "visible": "Mention « Un email par jour aux administrateurs actifs » affichée sur la page.",
+        "visibleSeconds": 13.5,
+        "visible": "Écran stable maintenu sur la configuration des emails automatiques.",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +37,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix féminine claire, posée et bien articulée, accompagnée d'un fond musical discret."
+      "observation": "Voix de synthèse féminine fluide, naturelle et parfaitement intelligible, sans artefact audio."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

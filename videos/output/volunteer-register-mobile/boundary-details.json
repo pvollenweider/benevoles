@@ -1,0 +1,12 @@
+{
+  "anchor": "Ajoute ensuite tes coordonnées. Elles servent uniquement à l’organisation de l’événement",
+  "windowStart": 13.734000000000002,
+  "result": {
+    "found": true,
+    "startSeconds": 8.2,
+    "wordsHeard": "Ajoute"
+  },
+  "onset": 21.934,
+  "proposedCut": 21.7332295,
+  "note": "Proposal only; recut then independently audit before capture"
+}

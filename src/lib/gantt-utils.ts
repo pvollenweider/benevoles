@@ -3,6 +3,20 @@
 
 export type GanttShow = { name: string; date: string; startTime: string; endTime: string }
 
+/**
+ * A name as it must print: each part trimmed, inner whitespace runs collapsed. Stored data keeps
+ * the volunteer's own spacing; only the displayed name is normalised (#1444), so a first name with
+ * a trailing space or a last name typed with two spaces never renders « Michel  ANDRÉ ».
+ */
+export function normalizeName(value: string | null | undefined): string {
+  return (value ?? "").trim().replace(/\s+/g, " ")
+}
+
+/** « Prénom Nom », normalised, or the part that exists. */
+export function personName(person: { firstName?: string | null; lastName?: string | null }): string {
+  return [normalizeName(person.firstName), normalizeName(person.lastName)].filter(Boolean).join(" ")
+}
+
 export function toMin(t: string): number {
   const [h, m] = t.split(":").map(Number)
   return h * 60 + m
@@ -88,7 +102,7 @@ export function hourLabel(h: number): string {
 // The stored value keeps its meaning for the minute arithmetic (toMin/toMinEnd).
 export function clockTime(t: string): string {
   const [h, m = "00"] = t.split(":")
-  const hour = parseInt(h, 10)
+  const hour = Number.parseInt(h, 10)
   if (Number.isNaN(hour)) return t
   return `${String(((hour % 24) + 24) % 24).padStart(2, "0")}:${m}`
 }
@@ -104,7 +118,7 @@ export function fmtRange(start: string, end: string): string {
 export function fmt(t: string): string {
   const [hRaw, m] = t.split(":")
   // Legacy data may hold hours above 23 (24:00, 26:00): read them modulo 24.
-  const h = String(((parseInt(hRaw, 10) % 24) + 24) % 24).padStart(2, "0")
+  const h = String(((Number.parseInt(hRaw, 10) % 24) + 24) % 24).padStart(2, "0")
   return m === "00" ? `${h}h` : `${h}h${m}`
 }
 
@@ -119,6 +133,23 @@ export function fmtHours(totalHours: number): string {
 
 export function clamp(n: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, n))
+}
+
+/**
+ * Column widths of the Gantt, in percent of the table width (#923). The table is laid out with
+ * `table-layout: fixed; width: 100%`, so the time axis is scaled to the page instead of every
+ * 15-minute slot claiming a minimum width: a long day (08:00 to 02:00 is 72 slots) used to push
+ * the table past the right edge of the page and of the screen preview, cutting the evening off.
+ * The role and label columns keep a fixed share; the slots split the rest equally.
+ *
+ * Lives here, below both the full export and the printable sheets, so the dense-day rule
+ * (`day-sheet-bands.ts`) can read it without importing the export module back.
+ */
+export function ganttColumnWidths(slotCount: number, hasLabel: boolean): { role: number; label: number | null; slot: number } {
+  const role = hasLabel ? 9 : 11
+  const label = hasLabel ? 10 : null
+  const slot = slotCount > 0 ? Math.floor(((100 - role - (label ?? 0)) / slotCount) * 10000) / 10000 : 0
+  return { role, label, slot }
 }
 
 // A new shift for an *existing* role must join that role's own displayOrder (shared per role —

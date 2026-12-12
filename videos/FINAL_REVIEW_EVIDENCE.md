@@ -155,6 +155,8 @@ et `admin-navigation`. Aucune narration ne décrit la disposition du tableau.
 
 Ces vidéos n'ont pas été régénérées dans la même PR.
 
+
+**Résolu pour ATTENDANCE_CHECK_IN — lot 41, 16 novembre 2026, révision 5.** Nouvelle narration et nouvelle prise contrôlées et publiées ; les autres vidéos citées dans cet écart gardent leur propre statut. [Preuves](evidence/batch41/attendance-check-in/review-report.txt).
 ## Écart connu : confirmation et lien perdu (#1097)
 
 Après une inscription par le lien public, la page de confirmation dit maintenant
@@ -252,6 +254,8 @@ Image seulement (la narration reste juste) :
 
 Ces vidéos n'ont pas été régénérées dans la même PR.
 
+
+**Résolu pour ATTENDANCE_CHECK_IN — lot 41, 16 novembre 2026, révision 5.** Nouvelle narration et nouvelle prise contrôlées et publiées ; les autres vidéos citées dans cet écart gardent leur propre statut. [Preuves](evidence/batch41/attendance-check-in/review-report.txt).
 ## Écart connu : communications préremplies depuis une version (#762)
 
 L'écran `/super-admin/product-updates` a maintenant, en tête de la carte
@@ -376,6 +380,8 @@ Image seulement (la narration reste juste) :
 
 Ces vidéos n'ont pas été régénérées dans la même PR.
 
+
+**Résolu pour ATTENDANCE_CHECK_IN — lot 41, 16 novembre 2026, révision 5.** Nouvelle narration et nouvelle prise contrôlées et publiées ; les autres vidéos citées dans cet écart gardent leur propre statut. [Preuves](evidence/batch41/attendance-check-in/review-report.txt).
 ## Écart connu : commutateur d'assurance de la charte
 
 Dans Paramètres, section « Charte des bénévoles », la phrase sous le
@@ -510,6 +516,8 @@ zéro et renomment la fiche ; `prepare-accessibility` (créé une seule fois) de
 une base vidéo remise à zéro. Au prochain rendu, incrémenter `revision` et mettre à
 jour `updatedAt` dans `videos/catalog.json` pour chacune de ces huit vidéos.
 
+
+**Résolu pour ATTENDANCE_CHECK_IN — lot 41, 16 novembre 2026, révision 5.** Nouvelle narration et nouvelle prise contrôlées et publiées ; les autres vidéos citées dans cet écart gardent leur propre statut. [Preuves](evidence/batch41/attendance-check-in/review-report.txt).
 ## Vidéos des fonctions bêta : sources et production (#1168, #1147, #1169, #1174)
 
 Les quatre rendus ont été publiés dans les lots 32 et 33. Chaque rendu utilise
@@ -980,6 +988,9 @@ Pour chaque vidéo, aperçu puis `make video-publish KUBE_CONTEXT=default ID=…
 
 ## À refilmer : page après une inscription publique sans preuve de l'adresse (2026-11-01)
 
+**Résolu au lot 41 (16 novembre 2026)** pour `VOLUNTEER_REGISTER` (révision 4), `PRIVACY_PERSONAL_LINKS` (révision 6) et `SHIFT_ROSTER_VISIBILITY` (révision 3). Les deux reprises non publiées restent listées ci-dessous.
+
+
 Une inscription publique sans lien d'invitation ni lien personnel affiche
 maintenant toujours la page « Demande d'inscription reçue » (plus
 « Inscription confirmée ! », « Tu es sur la liste d'attente ! » ni
@@ -996,29 +1007,19 @@ travail (voix et capture) ; révision du catalogue à incrémenter au rendu :
   chapitre et recorder réécrits (la scène du chevauchement montre la page
   neutre puis l'email reçu par Aline ; le nouvel essai de Nicolas montre la
   même page) ; nouvelle voix nécessaire.
-- `VOLUNTEER_REGISTER` : **À refilmer**. Narration de `success`
-  (« ta demande est envoyée ! Regarde tes emails ») et sélecteur du texte de la
-  page mis à jour ; nouvelle voix de ce segment.
-- `PRIVACY_PERSONAL_LINKS`, `SHIFT_ROSTER_VISIBILITY`,
-  `REGISTRATION_MONITOR_FOLLOWUP` (scène `test`) : narration
-  inchangée, mais l'image de la page de succès d'une inscription publique
-  montre l'ancien titre ; sélecteurs mis à jour (les deux titres acceptés,
-  « Demande d'inscription reçue » exigé pour `PRIVACY_PERSONAL_LINKS`). À
-  refilmer au prochain passage.
+- `REGISTRATION_MONITOR_FOLLOWUP` (scène `test`) : l'image publiée montre
+  l'ancien titre après une inscription publique. La narration reste juste et
+  le sélecteur de capture accepte le nouveau titre.
 
 ## Double authentification du super admin (constat F6) : outils de capture de l'opérateur
 
-Le super admin donne désormais un code d'application d'authentification après son mot de passe. Aucune vidéo publiée ne montre la connexion de l'opérateur (`platform-internal-administration` ouvre sa session avant l'enregistrement), donc aucune régénération n'est nécessaire pour ce changement. Les outils qui se connectent avec le compte fictif `video.operator.platform@example.org` passent le second facteur avec `videos/lib/operator-second-factor.ts` (secret fixe de démonstration, inscrit par `scripts/seed-video-operator.ts` et chiffré avec la clé locale des vidéos) : `videos/tools/record.ts`, `prepare-operator.ts`, `check-batch25-origin.ts`, `inspect-operator-sessions.ts`, `verify-operator-lifecycle.ts`. **Non vérifié** sur la pile vidéo de l'opérateur (base `benevoles_video_operator`) : à confirmer à la prochaine capture de cette vidéo, après un nouveau seed.
+Le super admin donne désormais un code d'application d'authentification après son mot de passe. Aucune vidéo publiée ne montre la connexion de l'opérateur (`platform-internal-administration` ouvre sa session avant l'enregistrement), donc aucune régénération n'est nécessaire pour ce changement. Les outils qui se connectent avec le compte fictif `video.operator.platform@example.org` passent le second facteur avec `videos/lib/operator-second-factor.ts` (secret fixe de démonstration, inscrit par `scripts/seed-video-operator.ts` et chiffré avec la clé locale des vidéos) : `videos/tools/record.ts`, `prepare-operator.ts`, `check-batch25-origin.ts`, `inspect-operator-sessions.ts`, `verify-operator-lifecycle.ts`. Le second facteur a été vérifié sur la pile opérateur du lot 42.
 
 ## Désabonnement des nouveautés produit par POST (F-07)
 
 Le lien de désabonnement des emails de nouveautés produit n'écrit plus en
 ouvrant : il ouvre une page de confirmation, et le bouton « Me désabonner »
-envoie le POST. `platform-internal-administration`, scène `broadcast`, montre
-l'ancien parcours (désabonnement à l'ouverture du lien). Recorder, script et
-narration mis à jour dans la même PR ; **régénération pas faite dans ce
-travail** (voix et capture). Révision et `updatedAt` du catalogue à incrémenter
-au rendu de la nouvelle version.
+envoie le POST. La reprise opérateur du lot 42 montre la confirmation et le résultat du vrai désabonnement.
 
 ## « Ajouter un besoin » sur Jour J (#1304)
 
@@ -1031,6 +1032,8 @@ régénération dans ce travail (voix et capture longues). Aucune vidéo publié
 « Chercher des bénévoles ». Révision du catalogue à incrémenter au rendu.
 
 
+
+**Résolu pour ATTENDANCE_CHECK_IN — lot 41, 16 novembre 2026, révision 5.** Nouvelle narration et nouvelle prise contrôlées et publiées ; les autres vidéos citées dans cet écart gardent leur propre statut. [Preuves](evidence/batch41/attendance-check-in/review-report.txt).
 ## Lot 39 — sortie des secteurs de la bêta, 2026-11-10
 
 BETA_ACCESS : READY et publiée, révision 2, après aperçu puis APPLY=1 (contexte default). Build main `058f35c463cf3b1e6b47596201d0ab6f78ab3015`, BUILD_ID `rLDQoLz1bzvkYVRMNsVYi`. Une prise narrée, 120,600 s, musique 15,4–19,2 LU sous la voix, minimum sans voix −33,7 LUFS ; dix ancres et cinq clics sonorisés validés. Cinq chapitres AV / quinze points, zéro signalement, zéro tutoiement VTT/ASR finale. Quatre fonctions bêta seulement, aucun secteur dans leurs listes. [Rapport et preuves](evidence/beta-access/batch39/review-report.txt).
@@ -1080,6 +1083,9 @@ renders.json inchangé ; `doc-img: unchanged`. Aucun push, merge ni message ntfy
 
 ## Pages rattachées à un poste (#1324), 14 novembre 2026
 
+**Résolu pour EVENT_PROGRAM_PAGES_QR (lot 41, 16 novembre 2026)** : nouveau segment, narration entière, rattachement réel et lien personnel filmés, revue READY puis publication révision 5.
+
+
 Le formulaire d'une page d'information affiche désormais un avertissement « Cette page est
 publique » et un groupe de cases « Pour les bénévoles de ces postes » ; la liste des pages peut
 porter une troisième ligne « Pour le poste … ». Vidéo à revoir, image seulement (narration et
@@ -1088,6 +1094,9 @@ ne montre le lien « À lire avant ton créneau » : les scénarios des vidéos 
 page à un poste. Pas de nouveau rendu dans ce changement.
 
 ## Délais de rappels propres à un événement (#1139, PR 2), 15 novembre 2026
+
+**Résolu pour REMINDERS_CHANGES et ORG_EMAIL_SETTINGS (lot 41, 16 novembre 2026)** : nouvelles narrations intégrales et images actuelles, revues puis publications révision 5. La vidéo des rappels montre les délais propres et les prochains envois. ADMIN_FEATURES_OVERVIEW reste à traiter dans ce lot.
+
 
 L’onglet **Messages**, section **Rappels**, gagne le formulaire « Délais des rappels automatiques »
 (radios « Délais habituels » / « Délais propres à cet événement », jusqu’à trois rappels, bloc
@@ -1144,3 +1153,413 @@ dans ce travail :
 
 Les pages Tarifs, Logiciel libre et Manifeste gagnent une phrase avec un lien ; aucune vidéo ne les
 montre.
+
+## État « absent » sur Jour J et dans les inscriptions (#1141), 16 novembre 2026
+
+Une inscription confirmée est maintenant attendue, présente ou **absente**. Sur Jour J, chaque
+personne attendue a un second bouton **Marquer absent** ; le badge « Présent » porte le signe
+« ✓ », un badge **Absent** existe, et le compteur d'un créneau devient « N présents sur M
+attendus, K absents » dès qu'une absence est notée. Dans les inscriptions, la barre des actions sur
+la sélection gagne **Marquer absents (n)** et, quand la sélection contient des absents,
+**Annuler l'absence (n)** ; la ligne de résumé ajoute « , K absents ». L'export des présences
+gagne une colonne « Absence notée » juste après « Pointé le ». Aucune vidéo n'est régénérée dans
+ce travail (voix et capture longues) ; aucun manifeste, script ni sélecteur n'est modifié.
+
+- `ATTENDANCE_CHECK_IN` : **à refilmer au prochain passage**. Image : chapitres `one`, `group`,
+  `correction`, `multiple` et `cancelled` (la barre de sélection des inscriptions ne montre pas
+  « Marquer absents ») ; chapitre `export` (le visualiseur du CSV téléchargé ne montre pas la
+  colonne « Absence notée ») ; chapitres `dayof-*` (pas de bouton « Marquer absent », badge
+  « Présent » sans « ✓ »). Narration : elle reste juste, mais ne dit rien de l'absence notée ;
+  « repérer les absences » (chapitre `welcome`) et « une personne pas encore arrivée reste sans
+  marque » (chapitre `group`) décrivent toujours une personne non marquée, pas l'état « Absent ».
+  Le résumé et les étapes du bloc `viewer` ne citent pas « Marquer absent ». Sélecteurs relus,
+  aucun ne casse : les boutons sont cherchés par leur nom exact (« Marquer présent, Prénom Nom »,
+  « Annuler la présence, Prénom Nom », `^Marquer présents? \(n\)$`, « Annuler la présence (n) »),
+  et le contrôle du CSV lit les colonnes « Email », « Présent » et « Pointé le » par leur nom, pas
+  par leur position.
+- `REGISTRATION_MONITOR_FOLLOWUP`, chapitre `actions` : deux lignes sont sélectionnées et la barre
+  « Actions sur la sélection » est montrée ; son image n'a pas le bouton « Marquer absents ». La
+  narration ne cite aucun bouton de la barre. Sélecteurs inchangés (« Sélectionner l'inscription
+  de … », « Désélectionner »).
+- `LAST_MINUTE_CHANGES`, chapitre qui ouvre Jour J pour « Ajouter un besoin » : les lignes des
+  personnes attendues visibles à l'image n'ont pas « Marquer absent ». Narration sans rapport avec
+  les présences ; sélecteurs inchangés.
+- `SECTORS`, chapitre `sectors-pages` : Jour J est affichée un instant avec le filtre Secteur ;
+  même écart d'image sur les lignes visibles. Narration et sélecteurs inchangés.
+
+Révisions du catalogue à incrémenter au rendu. Les captures `admin-day-of` et celles de la page des
+inscriptions (`admin-registrations`, `admin-registrations-requests`, `admin-refuse-request`,
+`admin-make-leader-modal`) sont déclarées sur des écrans modifiés et restent à régénérer avec une
+base jetable : aucun fichier de `public/doc-img/` n'a été modifié dans ce travail.
+
+
+**Résolu pour ATTENDANCE_CHECK_IN — lot 41, 16 novembre 2026, révision 5.** Nouvelle narration et nouvelle prise contrôlées et publiées ; les autres vidéos citées dans cet écart gardent leur propre statut. [Preuves](evidence/batch41/attendance-check-in/review-report.txt).
+## État « parti avant la fin » (#1141, second lot), 16 novembre 2026
+
+Une inscription confirmée a désormais quatre états : attendue, présente, **absente** ou **partie
+avant la fin**. Une personne présente a un second bouton **Marquer parti avant la fin** ; une
+personne partie avant la fin porte le badge bleu « → Parti avant la fin », son premier bouton
+devient **Annuler le départ**, et le compteur du créneau ajoute « , K partis avant la fin ». Dans
+les inscriptions, la barre des actions gagne **Marquer partis avant la fin (n)** et, quand la
+sélection contient de tels départs, **Annuler le départ (n)** ; la ligne de résumé les compte à
+part. L'export des présences gagne une colonne « Parti avant la fin » après « Absence notée »,
+sans changer les autres colonnes. L'attestation et le bilan comptent ces participations à part,
+jamais en heures. Aucune vidéo n'est régénérée dans ce travail (voix et capture longues) ; aucun
+sélecteur de capture ne casse, la narration et les manifestes ne sont pas modifiés. Le test e2e
+mobile de Jour J attend désormais la fin du délai de stabilisation avant d'annuler une présence.
+
+- `ATTENDANCE_CHECK_IN` : **à refilmer au prochain passage**. Image : chapitres `one`, `group`,
+  `correction`, `multiple` (la barre de sélection montre en plus « Marquer parti avant la fin (n) »
+  quand une personne présente est sélectionnée) ; chapitre `export` (le visualiseur du CSV
+  téléchargé montre la colonne « Parti avant la fin ») ; chapitres `dayof-*` (bouton
+  « Marquer parti avant la fin » sur les lignes présentes, badge et compteur à quatre états).
+  Narration : elle reste juste sur la présence et son annulation, mais ne dit rien du départ avant
+  la fin. Sélecteurs relus, aucun ne casse : les boutons sont cherchés par leur nom exact
+  (« Marquer présent, Prénom Nom », « Annuler la présence, Prénom Nom », `^Marquer présents? \(n\)$`,
+  « Annuler la présence (n) »), et le contrôle du CSV lit les colonnes « Email », « Présent » et
+  « Pointé le » par leur nom, pas par leur position.
+- `VOLUNTEER_HOURS_CERTIFICATE` : **à refilmer au prochain passage**. Image : le tableau de
+  l'attestation gagne la colonne « Terminées avant la fin » (toujours visible) ; la liste des
+  membres peut afficher sous « Heures attestées » le nombre de participations terminées avant la
+  fin. Narration : « les heures attestées comptent les créneaux passés avec une présence
+  enregistrée » ne dit pas qu'un départ avant la fin, bien que sa présence soit enregistrée, ne
+  compte pas. Sélecteurs inchangés (noms de colonnes et de boutons).
+- `REGISTRATION_MONITOR_FOLLOWUP`, chapitre `actions` : image, la barre « Actions sur la sélection »
+  gagne « Marquer parti avant la fin (n) » si une personne présente est sélectionnée. Narration sans
+  rapport avec les présences ; sélecteurs inchangés (« Sélectionner l'inscription de … »,
+  « Désélectionner »).
+- `LAST_MINUTE_CHANGES`, chapitre qui ouvre Jour J pour « Ajouter un besoin » : image, les lignes
+  des personnes présentes ont le second bouton « Marquer parti avant la fin ». Narration sans
+  rapport avec les présences ; sélecteurs inchangés.
+- `SECTORS`, chapitre `sectors-pages` : Jour J est affichée un instant avec le filtre Secteur ;
+  même écart d'image sur les lignes présentes. Narration et sélecteurs inchangés.
+- `MEMBERS_MANAGEMENT` : image inchangée tant que la base de tournage n'a pas de départ avant la
+  fin ; narration à nuancer au prochain passage, car une présence enregistrée peut désormais être
+  un départ avant la fin, qui n'atteste aucune heure.
+
+Les captures `admin-day-of`, `admin-registrations`, `admin-registrations-requests`,
+`admin-refuse-request`, `admin-make-leader-modal`, `admin-members`, `admin-members-bulk-delete`,
+`admin-print` et `admin-event-archive` sont déclarées sur des écrans dont la source a changé et
+restent à régénérer avec une base jetable : aucun fichier de `public/doc-img/` n'a été modifié dans
+ce travail.
+
+
+**Résolu pour ATTENDANCE_CHECK_IN — lot 41, 16 novembre 2026, révision 5.** Nouvelle narration et nouvelle prise contrôlées et publiées ; les autres vidéos citées dans cet écart gardent leur propre statut. [Preuves](evidence/batch41/attendance-check-in/review-report.txt).
+## #1142, second lot : accès accueil limité à un événement
+
+La page Jour J des organisateurs gagne, pour un propriétaire seulement, une section repliée
+« Accès accueil » en bas de page (invitation, renvoi, révocation). Aucune vidéo n'est régénérée
+dans ce travail. Les vidéos dont un chapitre montre la page Jour J ou son bas de page sont à
+relire au prochain passage :
+
+- `ATTENDANCE_CHECK_IN` : chapitres `dayof-*` ; la section « Accès accueil » apparaît sous le
+  tableau pour un propriétaire. La narration ne la mentionne pas.
+- `LAST_MINUTE_CHANGES` : chapitre qui ouvre Jour J pour « Ajouter un besoin » ; même section
+  ajoutée sous le tableau.
+- `SECTORS` : chapitre `sectors-pages`, qui affiche Jour J un instant ; même section ajoutée.
+
+Les sélecteurs de capture ne changent pas (la section est un `<details>` fermé, sans incidence sur
+les boutons et les champs déjà filmés). Aucun fichier de `public/doc-img/` n'est modifié.
+
+
+
+**Résolu pour ATTENDANCE_CHECK_IN — lot 41, 16 novembre 2026, révision 5.** Nouvelle narration et nouvelle prise contrôlées et publiées ; les autres vidéos citées dans cet écart gardent leur propre statut. [Preuves](evidence/batch41/attendance-check-in/review-report.txt).
+## Lot 41 — tentative du 16 novembre 2026 : build produit bloqué
+
+Le build neuf du main épinglé `f9fcec47d32af10b0837b2de87beb61535d30888` vérifie les 2 438 entrées du produit et compile le JavaScript, puis Next.js refuse l'export `buildDocIndexJson` de `src/app/api/public/doc-index/route.ts:21` dans ses types de route générés. Aucun BUILD_ID vérifié, aucune prise ni publication. L'interdiction de modifier `src/` est respectée ; aucun ancien build n'est utilisé.
+
+Les sources du pointage sont préparées pour les quatre états, leurs annulations, les deux colonnes de l'export et l'exclusion des départs anticipés des heures attestées. La narration continue complète a été générée ; son audit indépendant signale douze frontières de chapitres à revoir. Ni le découpage ni une capture ne sont validés. Tous les écarts restent ouverts : aucun n'est marqué résolu sans nouveau film contrôlé.
+
+Catalogue, dates, révisions, `renders.json`, guides et captures inchangés. [Rapport, inventaire NOT DONE et contrôles](evidence/batch41/review-report.md), [journal de l'échec du build](evidence/batch41/build-main-failure.log). Aucune annonce de livraison au CHANGELOG. Aucun push, merge ni message ntfy.
+
+
+### Lot 41 — reprise après #1381, 16 novembre 2026 (en cours)
+
+Le blocage du premier build est résolu par main : `e8ed666a48294d77213f8bf64fe35898314b0ed9` (#1381) déplace le helper hors de la route. Rebase sans conflit, contenu du commit `5c659750` conservé sous `f7f6fa5a`. Un seul nouveau build propre, 2 440 entrées vérifiées, BUILD_ID `HO6mRRAZuOevekAmdhN_C` ; [preuve](evidence/batch41/product-build-resume.json) et [journal](evidence/batch41/build-main-resume.log). Le premier échec ci-dessus reste historique. Aucun fichier produit modifié.
+
+Les douze frontières signalées du pointage sont corrigées sur les silences mesurés du même master ; les quinze chapitres passent leur nouvel audit indépendant. La répétition publique locale complète réussit. Le rôle propriétaire de la fixture est corrigé en `admin` (rôle produit), et les écritures passent par la passerelle publique locale vérifiée ; la compilation et ses protections restent intactes. La prise et les revues finales sont en cours : aucun nouvel écart déclaré résolu, aucune publication à ce stade.
+
+
+### FRONT_DESK_ACCESS — nouvelle vidéo du lot 41, 16 novembre 2026
+
+**READY et publiée**, révision 1, 170,160 s, main `e8ed666a`, BUILD_ID `HO6mRRAZuOevekAmdhN_C`. Une prise narrée après répétition ; huit chapitres AV / 30 points sans signalement, huit ASR source et finales réussies. Le master Kore est une génération entière, frontières corrigées sur les silences ; sa revue signale une variation naturelle d'intonation tout en concluant explicitement à une seule voix constante (rapport initial et résolution conservés).
+
+Invitation, véritable email et activation, connexion accueil, pointage et révocation vérifiés ; aucune expiration simulée. Corps réel de l'email cadré x320/y312/960×488, sans écran technique. Musique 14,8–19,5 LU, minimum seule −34,1 LUFS, aucun trou ; 19 clics réels sonorisés. ASR multilingue complète et VTT : zéro tutoiement du spectateur. Description 108 octets. Aperçu puis APPLY=1 sur default, cinq fichiers envoyés. Lien du guide et de FEATURES ajouté. [Rapport et preuves](evidence/batch41/front-desk-access/review-report.txt). Aucun défaut produit constaté ; aucune écoute subjective humaine revendiquée.
+
+
+### ATTENDANCE_CHECK_IN — reprise terminée du lot 41, 16 novembre 2026
+
+**READY et publiée**, révision 5, 461,680 s, main `e8ed666a`, BUILD_ID `HO6mRRAZuOevekAmdhN_C`. Les douze frontières initiales sont corrigées et les quinze chapitres source/final passent l'ASR indépendante. Deux prises narrées : la première est rejetée pour la ligne de Zoé sous le cadre ; la seconde montre la recherche et ses résultats, les quatre états et leurs annulations sur Jour J et dans les inscriptions, les deux colonnes CSV, et la nuance des heures attestées.
+
+Quinze chapitres AV / 61 points. Cinq rapports bruts signalent des observations, conservées et résolues par les images finales, les vrais événements d'entrée et les contrôles d'état : présence d'Aline et rechargements, classification des créneaux commencés avec la veille initialement montrée, deux recherches distinctes, rafraîchissement automatique distinct du clic manuel. [Contre-preuves](evidence/batch41/attendance-check-in/take2-counterchecks.json). Musique 14,7–19,2 LU, minimum seule −34,0 LUFS, aucun trou ; 46 clics et 46 touches réels sonorisés. ASR multilingue complète et VTT : zéro tutoiement. Corps mobile réellement capturé centré sans la marge native grise, brut final conservé.
+
+Aperçu puis APPLY=1 sur default, cinq fichiers envoyés. [Rapport complet](evidence/batch41/attendance-check-in/review-report.txt). L'incident d'archivage de la première prise (brut perdu, MP4 et preuves conservés) n'est pas masqué ; le recorder archive désormais automatiquement le brut et sa timeline avant une nouvelle capture, avec deux tests de préservation de fichiers. Aucun troisième tournage ni fichier produit modifié ; aucune écoute subjective humaine revendiquée.
+
+## Lot 41 — rappels et réglages e-mail publiés, 16 novembre 2026
+
+**REMINDERS_CHANGES : READY, publiée, révision 5, 290,800 s. ORG_EMAIL_SETTINGS : READY, publiée, révision 5, 202,960 s.** Même produit main `e8ed666a48294d77213f8bf64fe35898314b0ed9`, BUILD_ID `HO6mRRAZuOevekAmdhN_C`. Deux prises narrées chacune, premières rejetées et conservées. Les limites de deux prises sont respectées. Narrations intégrales Kore, nouvelles coupes vérifiées, ASR de chaque chapitre final et de la bande entière ; zéro tutoiement du spectateur. Les deux « ton » des rappels citent exactement le message saisi et affiché.
+
+Rappels : dix chapitres AV / 35 points, deux signalements de clics absents contredits par les images et les événements réels ; les rapports bruts et les contre-preuves restent conservés. Deux véritables courriels d’annulation lisibles. Réglages : dix chapitres AV / 30 points, une observation sur la démonstration d’une case facultative, sans contradiction avec la phrase conditionnelle ; le passage final de la boîte aux envois est corrigé dans la deuxième prise. Musique respectivement 14,1–19,8 et 14,8–19,5 LU sous la voix, aucun trou. 31 clics / 132 touches et 12 clics / 22 touches réels sonorisés. Aperçu puis APPLY=1 sur default pour chacune, cinq fichiers envoyés. [Rapport des rappels](evidence/batch41/reminders-changes/review-report.txt), [rapport des réglages](evidence/batch41/org-email-settings/review-report.txt).
+
+Les écarts historiques d’image pour ces deux vidéos (libellés, navigation, réglages d’e-mail et aide) sont résolus par ces nouvelles prises du produit actuel ; l’historique et les écarts des autres vidéos restent ouverts. Aucun changement du produit, aucune écoute subjective humaine revendiquée.
+
+## Lot 41 — heures et attestation publiées, 16 novembre 2026
+
+**VOLUNTEER_HOURS_CERTIFICATE : READY, publiée, révision 4, 311,360 s.** Même main `e8ed666a48294d77213f8bf64fe35898314b0ed9`, BUILD_ID `HO6mRRAZuOevekAmdhN_C`. Nouvelle narration entière Kore et huit coupes vérifiées ; huit chapitres ASR finaux et bande entière, zéro tutoiement. Deux prises narrées : le CSV trop tardif de la première est corrigé sur « Dans ce vrai fichier » dans la seconde.
+
+La fixture montre un vrai départ anticipé et le libellé actuel « Participations terminées avant la fin », conditionnel à un nombre positif. Douze heures prévues et six attestées, une participation terminée avant la fin et zéro heure prévue sans présence dans l’attestation. Deux vrais CSV à sept colonnes, puis le vrai PDF A4 d’une page : logo gris, colonnes et signatures complets. Le bouton produit d’impression est réellement actionné ; la démonstration headless produit le PDF depuis une seconde vraie prévisualisation avec les mêmes contrôles, sans intercepter print ni recopier le HTML. La fenêtre native n’est pas présentée comme vérifiée.
+
+Huit chapitres AV / 33 points ; deux observations brutes conservées et résolues par les images, les états ARIA réellement vérifiés, le comparateur inchangé de main et le PDF : un tri peut garder l’ordre déjà correct, et le logo coloré à l’écran est bien gris à l’impression. Musique 14,5–19,2 LU, aucun trou ; 18 clics et 42 touches réels sonorisés. Aperçu puis APPLY=1 sur default, cinq fichiers envoyés. [Rapport et contre-preuves](evidence/batch41/volunteer-hours-certificate/review-report.txt). Les écarts historiques de cette vidéo sont résolus par cette prise du produit actuel ; ceux des autres vidéos restent ouverts. Aucun changement produit, aucune écoute subjective humaine revendiquée.
+
+## Lot 41 — membres et pages par poste publiés, 16 novembre 2026
+
+**MEMBERS_MANAGEMENT : READY, publiée, révision 8, 238,840 s. EVENT_PROGRAM_PAGES_QR : READY, publiée, révision 5, 194,280 s.** Même main `e8ed666a48294d77213f8bf64fe35898314b0ed9`, BUILD_ID `HO6mRRAZuOevekAmdhN_C`.
+
+Membres : la première prise annonçait soixante fiches face au compteur 63. Le texte dit désormais plusieurs dizaines de fiches ; toute la voix Puck a été régénérée avant la seconde et dernière prise. La nuance du départ anticipé sans heure attestée est prononcée. Dix chapitres ASR et AV / 38 points, aucune observation, zéro tutoiement ; musique 13,9–19,0 LU et minimum seule −34,1 LUFS, aucun trou. 36 clics et 132 touches réels sonorisés. [Rapport](evidence/batch41/members-management/review-report.txt).
+
+Pages : un nouveau segment rattache la vraie page à Accueil, montre l’avertissement public et le lien « À lire avant ton créneau » sur la page personnelle d’Aline Mercier réellement confirmée, puis ouvre le même contenu public. Nouvelle voix Kore entière, neuf chapitres ASR et AV / 31 points sans observation, un seul « ton » qui cite le lien affiché et aucun tutoiement du spectateur. Musique 14,7–19,6 LU, minimum seule −34,4 LUFS, aucun trou ; 30 clics et 115 touches réels sonorisés. Une prise narrée. La date d’exemple du 14 novembre reste celle prononcée ; le produit indique correctement que cet événement et son créneau sont terminés. [Rapport](evidence/batch41/event-program-pages-qr/review-report.txt).
+
+Pour chacune : aperçu puis APPLY=1 sur default, cinq fichiers envoyés, vérification distante sans fichier à renvoyer. Les écarts historiques de ces deux vidéos sont résolus par ces images actuelles ; ceux des autres vidéos restent ouverts. Aucun changement du produit, aucune écoute subjective humaine revendiquée.
+
+Les cinq captures documentaires demandées ont été régénérées par `ONLY=admin-reminders,admin-print,admin-event-archive,admin-members,admin-members-bulk-delete npm run screenshots`, sur une nouvelle base canonique indépendante des vidéos et le même build vérifié. Quatre sont identiques octet pour octet à main ; seule `admin-print`, déjà mise à jour dans ce lot, conserve les dates et l’en-tête du scénario actuel. Les textes alternatifs ont été relus et restent exacts. Les essais préliminaires sur la base vidéo avaient conservé des personnes de tournage ; ils sont remplacés par cette exécution isolée, sans effacer leur historique de preuve. [Preuve et empreintes](evidence/batch41/doc-captures-isolated.json).
+
+## Lot 41 — inscription sur téléphone publiée, 16 novembre 2026
+
+**VOLUNTEER_REGISTER : READY, publiée, révision 4, 56,080 s, 390×844.** Même main `e8ed666a48294d77213f8bf64fe35898314b0ed9`, BUILD_ID `HO6mRRAZuOevekAmdhN_C`. Nouvelle narration Kore entière, six frontières recalées, sept chapitres ASR et AV / 21 points sans observation. Une prise narrée après répétition. Véritable inscription publique puis titre actuel « Demande d’inscription reçue », sans lien personnel sur cet écran ; le vrai email contient un lien dont l’API retourne l’inscription active d’Alex Martin. Preuve séparée sans conserver le jeton.
+
+Bande finale multilingue et VTT : deux « tu » littéraux, treize candidats de registre au total, tous voulus et permis pour l’audience exclusivement bénévole. Musique 16,0–19,0 LU sous la voix, aucun trou ; dix clics réels sonorisés et aucune touche inventée pour fill(). Aperçu puis APPLY=1 sur default, cinq fichiers envoyés. [Rapport et images](evidence/batch41/volunteer-register-mobile/review-report.txt). Les écarts historiques de cette vidéo sont résolus ; aucun changement produit ni écoute subjective humaine revendiquée.
+
+## Lot 41 — erreurs d’inscription non publiées, 16 novembre 2026
+
+Deux prises, **NOT READY**, 310,68 s. Les corrections du formulaire et des deux cartes personnelles sont prouvées ; les onze ASR et la validation technique passent. Deux défauts de capture subsistent : clic de nouvelle confirmation environ 1,9 s avant son verbe et notification réelle d’un autre scénario Mailpit pendant le message. La limite de deux prises interdit une troisième capture ; aucun défaut produit ni modification de src. L’écart reste ouvert et la révision publiée reste inchangée. [Rapport et preuves finales](evidence/batch41/volunteer-confirmation-errors/review-report.txt).
+
+## Lot 41 — confidentialité et liens personnels publiés, 16 novembre 2026
+
+**PRIVACY_PERSONAL_LINKS : READY, publiée, révision 6, 358,56 s.** Une nouvelle voix Kore continue, neuf limites de chapitres alignées, dix ASR source et final conformes. Dix revues AV / 41 points ; le signalement brut de fin tronquée est contredit par l’ASR du MP4 (mot final complet et aucun écart de bord) et son silence final de 178 ms. Les images montrent les deux organisations, les vrais messages reçus, la récupération neutre, la révocation réelle, les vues limitées et la différence rapport/CSV ; les CGU affichent le 15 novembre 2026. Un « Ton » cité, aucun tutoiement du spectateur ; musique 15,3–19,7 LU, aucun trou. Aperçu puis APPLY=1, quatre fichiers envoyés et transcription déjà identique. Les écarts historiques de cette vidéo sont résolus. [Rapport et contre-preuve conservée](evidence/batch41/privacy-personal-links/review-report.txt). Aucun changement produit ni écoute subjective humaine revendiquée.
+
+## Lot 41 — suivi des inscriptions non publié, 16 novembre 2026
+
+**REGISTRATION_MONITOR_FOLLOWUP : NOT READY**, deux prises, 191,48 s. Le destinataire « créneau » omis dans la première prise est réellement sélectionné dans la seconde après correction et répétition. Deux défauts temporels restent visibles : fermeture de la demande 1,7 s avant son annonce et filtres manipulés trop tôt dans leur énumération. La limite de deux prises interdit une troisième capture ; aucun changement produit. ASR et validation technique passent, musique 14,6–19,0 LU sans trou, zéro tutoiement ; les observations brutes sont conservées. L’écart reste ouvert, aucune publication ni hausse de révision. [Rapport et preuves](evidence/batch41/organizer-monitor-followup/review-report.txt).
+
+## Lot 41 — secteurs publiés, 16 novembre 2026
+
+**SECTORS : READY, publiée, révision 3, 226,08 s.** Nouvelle voix Puck continue, dix limites alignées et onze ASR source/final conformes. Onze revues AV / 39 points et 22 images finales inspectées. Le seul signalement constate l’absence de barre du navigateur : la phrase sur la persistance dans l’adresse est une explication, pas une promesse d’afficher cette barre. Le recorder vérifie réellement le paramètre secteur et la réouverture ; une contre-vérification indépendante conserve l’URL actuelle et retrouve Parking avec cinq inscriptions. L’observation brute reste visible. Secteurs disponibles sans consentement ni activation bêta ; musique 15,0–19,4 LU sans trou, zéro tutoiement, 28 clics et 37 touches réels sonorisés. Aperçu puis APPLY=1, quatre fichiers envoyés et transcription déjà identique, vérification distante cinq inchangés. Les écarts historiques de cette vidéo sont résolus. [Rapport et preuves](evidence/batch41/sectors/review-report.txt). Aucun changement produit ni écoute subjective humaine revendiquée.
+
+## Lot 41 — visibilité des équipes publiée, 16 novembre 2026
+
+**SHIFT_ROSTER_VISIBILITY : READY, publiée, révision 3, 260,00 s.** Une nouvelle voix Kore continue, sept limites alignées, huit ASR source/final conformes. Huit revues AV / 34 points et seize images finales inspectées. L’unique signalement d’état absent est contredit par l’image finale exacte : « À confirmer » est bien lisible sous l’interrupteur désactivé. Les preuves de comportements réels passent, y compris email/lien, accord ancien élargi explicitement, nom masqué pour les autres, invitation et mineur exclu. Un « toi » cité dans le libellé « Avec toi », aucun tutoiement du spectateur ; musique 14,7–20,0 LU sans trou. Aperçu puis APPLY=1, cinq fichiers envoyés et vérification distante cinq inchangés. Les écarts historiques de cette vidéo sont résolus. [Rapport et contre-preuve](evidence/batch41/shift-roster-visibility/review-report.txt). Aucun changement produit ni écoute subjective humaine revendiquée.
+
+## Lot 41 — visite d’administration publiée, 16 novembre 2026
+
+**ADMIN_FEATURES_OVERVIEW : READY, publiée, révision 6, 292,68 s.** Nouvelle voix Kore continue incluant la phrase sur les délais propres à l’événement, quinze limites alignées et seize ASR source/final conformes. Seize revues AV / 54 points, aucun signalement ; 32 images finales inspectées, dont le formulaire réel des délais dans Messages. L’ancien doublon de compte local est retiré sous garde d’identité exacte avant le tournage. Musique 15,3–19,7 LU sans trou, zéro tutoiement, vingt clics et huit touches réels sonorisés. Aperçu puis APPLY=1, cinq fichiers envoyés. Les écarts historiques de cette vidéo sont résolus. [Rapport et images](evidence/batch41/admin-features-tour/review-report.txt). Aucun changement produit ni écoute subjective humaine revendiquée.
+
+## Lot 41 — imprévus non publiés, 16 novembre 2026
+
+**LAST_MINUTE_CHANGES : NOT READY**, deux prises, 403,28 s. La modification trop précoce des horaires de la première prise est corrigée et contrôlée dans la seconde. Le chapitre d’ajout manuel garde toutefois une saisie et un retour au résultat en retard de cinq à sept secondes. Onze revues AV / 45 points, onze ASR et validation technique ; onze vrais messages reçus vérifiés, musique 13,4–19,8 LU sans trou, zéro tutoiement. Les défauts sont ceux du recorder, sans changement produit. La limite de deux prises interdit une troisième capture ; l’écart historique reste ouvert, aucune publication ni hausse de révision. [Rapport et images exactes](evidence/batch41/last-minute-changes/review-report.txt).
+
+## Lot 41 — clôture de la phase 1, 16 novembre 2026
+
+Les quinze vidéos des points 1 à 9 ont été traitées : **douze READY publiées**, trois **NOT READY non publiées** après leurs deux prises autorisées (erreurs d’inscription, suivi des inscriptions, imprévus). Leurs écarts restent ouverts avec les images et raisons ci-dessus ; aucune troisième prise ni assemblage de prises différentes. Les 67 MP4 du catalogue publié ont tous été mesurés directement sur le serveur public, et leurs deux affiches vérifiées ; `renders.json` reprend ces mesures, avec douze entrées modifiées, uniquement celles effectivement publiées. Les rendus des trois vidéos non publiées restent ceux du serveur. [Mesures distantes](evidence/batch41/published-renders-phase1.json). Les cinq captures documentaires et leurs textes alternatifs sont contrôlés sur une base jetable indépendante. La phase 2 suit désormais les 36 écarts historiques H dans leur ordre initial, sans effacer cet historique.
+
+## Lot 41 — phase 2, gestes de Frise : écart H résolu, 16 novembre 2026
+
+**SHIFT_TIMELINE_QUICK_ACTIONS : READY, publiée, révision 6, 126,36 s.** Première vidéo H reprise dans l’ordre du fichier : nouvelle voix Kore continue, six limites de chapitres corrigées avant la prise, sept ASR source/final conformes. Le contrôle des mots réellement prononcés corrige un repère de saisie tardif avant la première prise narrée. Sept revues AV / 25 points ; deux observations brutes sont résolues par les images : « Relève suivante » est réellement saisi puis enregistré, et le panneau qui s’ouvre automatiquement après le redimensionnement est fermé puis rouvert au moment demandé. Le champ Minimum, le nouveau panneau d’application au poste, les libellés actuels et le Minimum (optionnel) de l’éditeur sont visibles. Les écarts historiques de minimum et de libellés de cette vidéo sont résolus ; les autres vidéos gardent leur statut. Musique 13,9–18,7 LU sans trou, zéro tutoiement, 22 clics et 59 touches réels sonorisés. Aperçu puis APPLY=1, cinq fichiers envoyés et vérification distante cinq inchangés ; durée et affiches publiées contrôlées, `renders.json` mis à jour pour garder ce commit publiable. [Rapport et contre-preuves](evidence/batch41/phase2/shift-timeline-quick-actions/review-report.txt). Aucun changement produit ni écoute subjective humaine revendiquée.
+
+## Lot 41 — phase 2, série de créneaux : écart H résolu, 16 novembre 2026
+
+**SHIFT_CREATE_SERIES : READY, publiée, révision 7, 103,04 s.** Deuxième vidéo H dans l’ordre initial : nouvelle voix Puck continue, sept ASR source/final et contrôle de voix conformes. Deux répétitions, une seule prise narrée ; première ligne centrée avant son décompte. Sept revues AV / 24 points sans signalement, quatorze images finales inspectées. Les Minimum par créneau (optionnel) et Minimum (optionnel) sont visibles ; six relèves réelles, quatre places pour la première et trois pour les cinq autres. Les écarts historiques de minimum et de libellés de cette vidéo sont résolus ; le scénario part d’un planning publié et n’entre pas dans l’assistant, donc la note conditionnelle sur son ancien en-tête ne s’applique pas. Musique 13,0–18,9 LU sans trou, zéro tutoiement, douze clics réels sonorisés. Aperçu puis APPLY=1, quatre fichiers envoyés et transcription déjà identique ; vérification distante cinq inchangés, durée publiée mesurée et métadonnées synchronisées. [Rapport et preuves](evidence/batch41/phase2/shift-create-series/review-report.txt). Aucun changement produit ni écoute subjective humaine revendiquée.
+
+## Lot 41 — phase 2, éditeur de créneau : écart H résolu, 16 novembre 2026
+
+**SHIFT_CREATE_EDIT_DETAIL : READY, publiée, révision 6, 134,76 s.** Troisième vidéo H dans l’ordre initial : nouvelle voix Kore continue, six limites corrigées avant la prise, sept ASR source/final et contrôle de voix conformes. Deux répétitions, une seule prise narrée ; pauses des heures raccourcies avant la prise pour terminer leur saisie pendant leur explication. Sept revues AV / 25 points sans signalement, quatorze images finales inspectées. Minimum (optionnel), aide des paramètres du poste et libellés actuels sont visibles ; le vrai créneau 18h–21h30 est enregistré avec trois places et ses informations pratiques, puis relu. Les écarts historiques de minimum et de libellés de cette vidéo sont résolus. Musique 15,4–19,1 LU sans trou, zéro tutoiement, dix-neuf clics réels sonorisés. Aperçu puis APPLY=1, cinq fichiers envoyés ; vérification distante cinq inchangés et durée publiée synchronisée. [Rapport et preuves](evidence/batch41/phase2/shift-create-edit-detail/review-report.txt). Aucun changement produit ni écoute subjective humaine revendiquée.
+
+## Refilmé au lot 43 : « Partager ce créneau » sur « Où manque-t-il du monde ? » (#1386)
+
+Chaque créneau à compléter porte maintenant un troisième lien, **Partager ce créneau**, après « Chercher des bénévoles » et « Voir les disponibilités » ; il ouvre une fenêtre avec le lien public du créneau, « Copier le lien », « QR code PNG » et la case « Accepter une inscription même si les inscriptions de l'événement sont fermées ». Les sélecteurs de capture visent des liens de `staffing-underfilled` et ne cassent pas ; seule l'image change. Le lot 43 montre l'ouverture du partage et le retour « Lien copié » dans **LAST_MINUTE_CHANGES**, révision 7. [Image du rendu](evidence/batch43/last-minute-changes/take2/shift-share.jpg).
+
+## À refilmer : planning en liste sur téléphone (#1407, 18 novembre 2026)
+
+Sur la page d'inscription, un téléphone tenu droit ouvre maintenant le planning en **Liste** (la frise reste l'affichage des écrans plus larges), et le choix « Frise / Liste » porte un libellé visible, « Affichage des créneaux », et une icône par bouton.
+
+- **volunteer-discover-event**, scène « Sur téléphone » : la narration dit que le planning est plus large que l'écran et qu'on le fait défiler ; c'est vrai de la frise, plus de l'affichage d'office. La capture touche maintenant « Frise » avant de faire défiler. Narration à revoir (dire que le téléphone ouvre la liste, et que « Frise » ou le téléphone tourné à l'horizontale donne la journée entière), puis refilmer.
+
+## Lot 42 — bibliothèque de modèles, 19 novembre 2026
+
+**MESSAGE_TEMPLATES : READY, publiée, révision 1, 98,40 s, 1280 × 800.** Main vérifié `04aac36196087830380b672268679e360c121ea1`. Répétition suivie de deux prises narrées. La seconde montre les trois mentions mises en évidence, le refus au champ Message, l'enregistrement du modèle corrigé et l'aperçu destiné à un bénévole fictif. Les catégories sont visibles dans la bibliothèque et dans l'éditeur. Le recorder vérifie le groupe « Météo et imprévus » du sélecteur natif au moment du choix. La capture Chromium montre le champ et la sélection effectuée. Le parcours se termine à l'aperçu.
+
+Six chapitres ASR source et final, 20 points de contrôle AV, musique 15,7–18,8 LU sous la voix. Le rapport automatique du chapitre bibliothèque signale « Déjà dans mes modèles » comme absent à tort. Le clic intervient à 31,789 s et l'image du MP4 à 34,8 s montre le libellé sur la bonne carte. Aperçu puis APPLY=1 sur default, cinq fichiers envoyés. Le MP4 distant a été mesuré et l'affiche répond HTTP 200. [État du lot](evidence/batch42/STATUS.md), [validation](evidence/batch42/message-templates-take2/validation.json), [rapport AV](evidence/batch42/message-templates-take2/inspect.json), [image après l'ajout](evidence/batch42/message-templates-take2/library-added.jpg).
+
+**TARGETED_MESSAGES : READY, publiée, révision 5, 361,92 s, 1280 × 800.** Le nouveau chapitre présente la bibliothèque et renvoie au tutoriel. Le formulaire de création montre « Infos pratiques ». Répétition complète après remise à zéro ciblée de Mailpit, puis une prise narrée. Treize chapitres ASR source et final, 46 points de contrôle AV, aucun signalement. Cinq emails fictifs reçus, deux corps personnalisés montrés et un seul email pour Léa malgré ses deux inscriptions. Musique 14,2–19,1 LU sous la voix (−34,1 LUFS au minimum quand elle joue seule). Aperçu puis APPLY=1 sur default, cinq fichiers envoyés. Le MP4 distant a été mesuré et l'affiche répond HTTP 200. [Validation](evidence/batch42/targeted-messages/validation.json), [contrôles de la campagne](evidence/batch42/targeted-messages/targeted-message-checks.json), [revue du nouveau chapitre](evidence/batch42/targeted-messages/audiovisual/template-library.json).
+
+**ADMIN_FEATURES_OVERVIEW : READY, publiée, révision 7, 293,96 s, 1280 × 800.** La visite montre le nouvel écran « Modèles de messages ». Le texte de la narration reste identique. Les WAV d'origine étaient absents du clone. Une nouvelle génération Kore a été contrôlée après suppression du doublon du chapitre sur les créneaux. Une prise narrée après répétition. Seize chapitres ASR source et final, 52 points de contrôle AV, aucun signalement, musique 14,9–19,6 LU sous la voix. Aperçu puis APPLY=1 sur default. Le MP4 distant a été mesuré et l'affiche répond HTTP 200. [Validation](evidence/batch42/admin-features-tour/validation.json), [revue du chapitre Messages](evidence/batch42/admin-features-tour/audiovisual/messages.json), [nouvel écran](evidence/batch42/admin-features-tour/templates.jpg).
+
+**PLATFORM_INTERNAL_ADMINISTRATION : READY, publiée, révision 5, 458,24 s, 1280 × 800.** L'instance séparée sur 43104 utilise un build vérifié avec l'origine publique pour la redirection de désabonnement. Le navigateur passe par la passerelle locale. Précontrôles de même origine et d'origine étrangère, second facteur et véritable POST vérifiés. Deux prises narrées. La seconde montre la section « Serveur », cadre les tâches sur la phrase correspondante et confirme le désabonnement à 46,225 s du chapitre (repère à 45,736 s). Douze chapitres ASR source et final, musique 12,9–18,6 LU sous la voix. La revue du chapitre Identifiant confond l'ouverture du détail avec la navigation suivante. L'image du MP4 à 148,7 s (18,585 s du chapitre) montre déjà le nouvel identifiant dans l'en-tête et le formulaire. Aperçu puis APPLY=1 sur default, cinq fichiers envoyés. Le MP4 distant a été mesuré et l'affiche répond HTTP 200. [Validation](evidence/batch42/platform-internal-administration/validation.json), [santé du serveur](evidence/batch42/platform-internal-administration/server-health.jpg), [tâches](evidence/batch42/platform-internal-administration/scheduled-tasks.jpg), [désabonnement](evidence/batch42/platform-internal-administration/unsubscribe-result.jpg), [détail renommé](evidence/batch42/platform-internal-administration/renamed-detail.jpg).
+
+**STAFFING_GAPS : READY, publiée, révision 4, 268,32 s, 1280 × 800.** Le nouveau chapitre ouvre « Partager ce créneau » pour la buvette du samedi soir, vérifie la copie du lien affiché et montre le QR code et l'option après fermeture. La deuxième prise conserve l'écran des demandes jusqu'à la fin du chapitre et cadre le samedi à 1/3, manque 2, après l'ajout de Julien. Dix chapitres ASR source et final, musique 14,5–19,8 LU sous la voix. La revue du partage décrit le clic comme absent. Le repère est à 5,829 s du chapitre et le clic réel à 6,319 s. Les deux images du MP4 montrent le pointeur sur le bouton, puis le changement de « Lien prêt » à « Lien copié ». Aperçu puis APPLY=1 sur default, cinq fichiers envoyés. MP4 distant mesuré et affiche HTTP 200. [Validation](evidence/batch42/staffing-gaps/validation.json), [avant le clic](evidence/batch42/staffing-gaps/shift-share-before-copy.jpg), [lien copié](evidence/batch42/staffing-gaps/shift-share.jpg), [créneau du samedi après ajout](evidence/batch42/staffing-gaps/updated-saturday-shift.jpg).
+
+**LAST_MINUTE_CHANGES : NOT READY après deux prises.** Le nouveau partage, l'ajout de Zoé et les onze courriels fictifs ont été vérifiés. La deuxième prise laisse l'aperçu Jour J lisible de 28,061 à 31,160 s du chapitre. Le champ Places est prérempli à 2 avant sa modification, et le vrai récapitulatif confirme 1 place. L'email de changement d'horaire reste trop bref. Dans « Décaler un horaire », la lecture est annoncée à 18,234 s. Le vrai message apparaît à 20,815 s et le planning revient à 21,895 s, soit 1,080 s de lecture. ASR de la bande entière et validation technique réussies. La révision publiée est conservée. [Validation](evidence/batch42/last-minute-changes/take2/validation.json), [revue du changement d'horaire](evidence/batch42/last-minute-changes/take2/schedule.json), [image du message](evidence/batch42/last-minute-changes/take2/schedule-email.jpg).
+
+**SECTORS : READY, publiée, révision 4, 220,84 s, 1280 × 800.** Le rapport du secteur Parking montre « Partager ce créneau » à 163,2 s. Le texte reste identique, la voix Puck a été régénérée faute de WAV locaux. Une prise après répétition. Onze chapitres ASR source et final, musique 14,9–19,4 LU sous la voix. Deux observations brutes sont conservées. L'image du MP4 montre le lien « Organiser les secteurs dans Créneaux » sur la carte et le bouton « Gérer les postes » sur l'écran suivant. Le recorder vérifie la persistance du filtre Parking à la réouverture, sans afficher la barre du navigateur. Aperçu puis APPLY=1 sur default, quatre fichiers envoyés et transcription identique. MP4 distant mesuré et affiche HTTP 200. [Validation](evidence/batch42/sectors/validation.json), [partage dans Parking](evidence/batch42/sectors/parking-share.jpg), [lien exact avant le clic](evidence/batch42/sectors/enable-link.jpg), [filtre rouvert](evidence/batch42/sectors/reopened-parking-filter.jpg).
+
+**VOLUNTEER_REGISTER : READY, publiée, révision 5, 54,20 s, 390 × 844.** « Liste » est sélectionné au chargement sur téléphone, sous « Affichage des créneaux ». Le choix part de la liste et l'inscription publique mène à « Demande d'inscription reçue ». Le texte narratif reste identique, avec une nouvelle piste Kore. Deux prises après répétition. La deuxième cale le consentement et garde le bouton visible avant la confirmation. Sept chapitres ASR source et final, 21 points de contrôle AV sans signalement, musique 15,4–18,6 LU sous la voix. Aperçu puis APPLY=1, quatre fichiers envoyés et transcription identique. MP4 distant mesuré et affiche HTTP 200. [Validation](evidence/batch42/volunteer-register-mobile/validation.json), [liste par défaut](evidence/batch42/volunteer-register-mobile/default-list.jpg), [demande reçue](evidence/batch42/volunteer-register-mobile/request-received.jpg).
+
+**VOLUNTEER_DISCOVER_EVENT : READY, publiée, révision 4, 167,88 s, 1280 × 800.** Le téléphone tenu droit ouvre la liste, la capture passe à « Frise », fait défiler la journée et descend au dimanche ; la narration le dit. Validée et publiée le 19 novembre à 14 h 21 sans que le catalogue, `renders.json` ni l'état du lot soient mis à jour ; rattrapé ensuite, avec la modification de capture restée hors commit (pause sur la FAQ, fenêtre portrait mesurée, défilement vers le dimanche). MP4 distant mesuré et affiche HTTP 200. [Rapport](evidence/batch42/volunteer-discover-event/review-report.txt), [validation](evidence/batch42/volunteer-discover-event/validation.json), [liste par défaut](evidence/batch42/volunteer-discover-event/portrait-default-list.jpg), [frise](evidence/batch42/volunteer-discover-event/portrait-frise.jpg).
+
+**Reprises du lot 42 passées au lot 43** : `VOLUNTEER_CONFIRMATION_ERRORS` et `REGISTRATION_MONITOR_FOLLOWUP` (pas commencées). `TARGETED_MESSAGES` et `VOLUNTEER_REGISTER` ont été tournées avant le bouton « Mes inscriptions » des emails (#1429) : elles restent listées ci-dessous pour le lot 43.
+
+## À refilmer : liste avec téléphones par jour (#1431, 19 novembre 2026)
+
+La **liste avec téléphones** est maintenant un tableau en paysage : une ligne par bénévole (nom, téléphone, email) et une colonne par jour de l'événement, avec les créneaux qui se suivent sur le même poste réunis. La narration d'**EVENT_REPORTS** (`event-reports`) reste juste — retrouver une personne, son email, son téléphone et ses créneaux — mais l'image du chapitre Contacts est périmée. Aucun sélecteur de capture ne vise la mise en page ; la vidéo est à refilmer au prochain lot. Le planning par jour et l'export complet ne changent que sur une journée dense, absente du jeu de tournage.
+
+## À refilmer : plannings par poste et individuel (#1444, 19 novembre 2026)
+
+**EVENT_REPORTS** (`event-reports`) est **à refilmer** : le planning par poste n'affiche plus de frise quand elle ne dirait rien de plus que son tableau (et découpe une journée dense en tranches de 6 h), et le planning individuel n'a plus de frise ni de cartes par créneau — les contacts sont réunis une fois en haut, puis un tableau par journée donne l'horaire, le poste et les coéquipiers. La narration des chapitres « planning individuel » et « vérifier avant d'imprimer », le bloc `viewer` et les repères du recorder sont mis à jour dans la même PR ; aucune capture n'est régénérée ici (voix et capture longues). Révision du catalogue à incrémenter au rendu.
+
+## À refilmer : lien « Mes inscriptions » commun (#1429, 19 novembre 2026)
+
+L'email de confirmation, les rappels et les autres emails de gestion portent maintenant un seul bouton **Mes inscriptions** vers le lien personnel de l'organisation (`/mes-inscriptions/<token>`), avec la phrase « Ce lien ouvre toutes tes inscriptions auprès de [organisation]. Ne le partage pas. » ; les emails d'action propres à un événement (place proposée, échange, disponibilités, demande à valider, invitation) gardent leur lien, et les anciens liens d'événement continuent de fonctionner. Aucune capture n'est régénérée dans ce lot.
+
+**Narration à revoir sur le lien personnel et son renouvellement** :
+
+- **PRIVACY_PERSONAL_LINKS** (`privacy-personal-links`) : narration et images des chapitres « lien personnel », « lien invalide » et « renouvellement » à reprendre pour la portée organisation et la phrase affichée dans l'email.
+
+**Vidéos montrant un email de confirmation ou de rappel** (bouton et phrase de portée périmés ; capture à refaire, narration à ajuster quand elle cite le bouton ou le lien) :
+
+- **VOLUNTEER_CONFIRMATION_ERRORS** (`volunteer-confirmation-errors`) : email de confirmation et email « Demande d'inscription non enregistrée », tous deux avec leur lien personnel.
+- **PRIVACY_PERSONAL_LINKS** (`privacy-personal-links`) : email réel, ouverture du lien personnel, renvoi et lien invalide.
+- **REMINDERS_CHANGES** (`reminders-changes`) : rappel manuel, rappels J-2/J-1/jour J et email de changement d'horaire.
+- **TARGETED_MESSAGES** (`targeted-messages`) : email de message ciblé avec bouton de gestion.
+
+**Vidéos visitant la page `/my` (image seulement ; une carte « Retrouver toutes mes inscriptions » y a été ajoutée, aucune narration ne la cite)** : `EVENT_PROGRAM_PAGES_QR`, `PRIVACY_PERSONAL_LINKS`, `SHIFT_APPROVAL`, `SHIFT_NIGHT_DST`, `SHIFT_ROSTER_VISIBILITY`, `SHIFT_SWAPS`, `SHIFT_WAITLIST_OFFER`, `VOLUNTEER_CALENDAR`, `VOLUNTEER_CHOOSE_SHIFTS`, `VOLUNTEER_PHONE_NOTIFICATIONS`, `VOLUNTEER_SESSION_AVAILABILITY`, `WORKLOAD_PROTECTION`, `LAST_MINUTE_CHANGES`, `MEMBERS_DUPLICATES_MERGE`, `VOLUNTEER_CONFIRMATION_ERRORS`. À reprendre au prochain lot vidéo, en même temps que la nouvelle carte (quinze vidéos, sans compter les vidéos d'administration qui ne font que citer la page).
+
+## Lot 43 — Retrouver toutes mes inscriptions, 19 novembre 2026
+
+**VOLUNTEER_ORG_REGISTRATIONS — READY, publiée, révision 1, 90,76 s.** Le parcours couvre le lien perdu, les inscriptions de deux événements, l’annulation d’un créneau, la copie de l’adresse du calendrier et le renouvellement. Les courriels de récupération et de renouvellement filmés emploient le libellé « Voir mes inscriptions » et leur phrase complète de confidentialité. [Suivi et preuves](evidence/batch43/STATUS.md).
+
+**VOLUNTEER_PERSONAL_REGISTRATIONS — READY, publiée, révision 4, 185,12 s.** Le tour part de la page commune, ouvre le détail de l’événement et montre le renouvellement du lien de l’organisation. [Revue et contrôles](evidence/batch43/volunteer-personal-registrations/review.md).
+
+**PRIVACY_PERSONAL_LINKS — NOT READY après deux prises.** La première prise montre les libellés actuels et passe la validation, mais l’invitation et le courriel de renouvellement restent trop brefs. La narration de la seconde a été revue, puis la capture s’est arrêtée lorsque le courriel de récupération de Léa n’est pas arrivé. La révision publiée reste en place. [Suivi des deux prises](evidence/batch43/STATUS.md).
+
+**VOLUNTEER_CONFIRMATION_ERRORS — NOT READY après deux prises.** Les deux courriels ont été refilmés et leur temps de lecture est suffisant. Les consentements ont été recalés sur la deuxième prise. La confirmation suivant la coupure simulée part encore avant sa consigne. La révision publiée reste en place. [Suivi des prises](evidence/batch43/STATUS.md).
+
+**VOLUNTEER_REGISTER — READY, publiée, révision 6, 57,28 s.** Le tutoriel garde la liste au chargement du téléphone et montre le vrai courriel, son bouton « Mes inscriptions » et sa phrase de confidentialité. Le parcours s’arrête à ce message. [Revue et preuves](evidence/batch43/volunteer-register-mobile/review.md).
+
+**TARGETED_MESSAGES — NOT READY après deux prises.** Le cadrage de la seconde montre le bouton commun et la phrase de confidentialité. Le clic « Modifier » du chapitre final devance encore son annonce. La révision 5 du lot 42 reste publiée. [Revue et preuves](evidence/batch43/targeted-messages/take2/review.md).
+
+**REMINDERS_CHANGES — NOT READY après deux prises.** Le contrôle du build a écarté la première prise après la fusion de #1440 pendant la capture. La deuxième montre le lien commun dans les vrais rappels et le courriel de changement avec assez de temps de lecture. La narration finale attribue au courriel de Lucas une précision distincte sur sa demande qui ne figure pas dans le texte reçu. La révision 5 reste publiée. [Revue et preuves](evidence/batch43/reminders-changes/take2/review.md).
+
+**LAST_MINUTE_CHANGES — READY, publiée, révision 7, 465,44 s.** Le vrai courriel de changement est lisible 14,88 s, avec les deux horaires, le bouton commun et sa phrase de confidentialité. Le partage montre « Lien copié ». La seconde prise rétablit les consignes de saisie du nom et sépare les confirmations. Douze chapitres vérifiés, onze courriels fictifs reçus et affiche distante HTTP 200. [Revue et preuves](evidence/batch43/last-minute-changes/take2/review.md).
+
+**ASSIGNMENT_PUBLICATION — READY, publiée, révision 2, 174,44 s.** Le vrai courriel des missions ouvre la page de l'organisation, puis « Voir l'événement » donne accès au détail et à l'annulation avec un mot. La nouvelle carte du lien commun apparaît sur le détail. La seconde prise cale la correction de disponibilité et la transition audio. Douze chapitres vérifiés et affiche distante HTTP 200. [Revue et preuves](evidence/batch43/assignment-publication/take2/review.md).
+
+**MEMBERS_REMINDERS — READY, publiée, révision 6, 212,32 s.** Les deux messages destinés à Anna gardent son lien d'invitation à l'événement, avec « Voir les missions et m'inscrire » et « Choisir mes créneaux ». Le message ciblé est lisible 10,12 s avant l'historique. Huit chapitres vérifiés et affiche distante HTTP 200. [Revue et preuves](evidence/batch43/members-reminders/take1/review.md).
+
+**ORG_EMAIL_SETTINGS — READY, publiée, révision 6, 210,60 s.** Le courriel de test montre l'expéditeur, le propriétaire fictif et l'adresse de réponse enregistrée. Dix chapitres vérifiés et affiche distante HTTP 200. [Revue et preuves](evidence/batch43/org-email-settings/take1/review.md).
+
+**EVENT_QUESTIONS — READY, publiée, révision 6, 533,96 s.** Les seize chapitres passent la validation et la transcription. La revue ciblée maintient une alerte sur la taille L, visible sélectionnée sur le MP4 à 380,2 s. La publication a été autorisée après vérification des images. MP4 mesuré et affiche HTTP 200. [Revue et preuves](evidence/batch43/event-questions/take2/review.md).
+
+**SHIFT_WAITLIST_OFFER — READY, publiée, révision 5, 117,64 s.** Le vrai courriel d'offre reste lisible 14,24 s. Son lien ouvre l'offre du créneau Buvette sans changer son statut. Sept chapitres vérifiés et affiche distante HTTP 200. [Revue et preuves](evidence/batch43/shift-waitlist-offer/take1/review.md).
+
+**EMAIL_DELIVERY_FAILURES — READY, publiée, révision 4, 321,36 s.** Le courriel à l'adresse corrigée montre le destinataire puis le bouton commun et sa phrase. Huit chapitres vérifiés et affiche distante HTTP 200. [Revue et preuves](evidence/batch43/email-delivery-failures/take2/review.md).
+
+**EVENT_REPORTS — NOT READY après deux prises, révision 3 maintenue.** Les colonnes par jour de la liste avec téléphones et le PDF d'une page de Léa sont visibles. Dans la seconde prise, la Buvette reste au bas du cadre quand ses horaires sont annoncés, et la ligne de Léa défile trop vite dans l'export complet. Les dix chapitres ont passé la validation technique et la transcription. [Revue et preuves](evidence/batch43/event-reports/take2/review.md).
+
+**REGISTRATION_MONITOR_FOLLOWUP — READY, publiée, révision 6, 199,48 s.** La demande se ferme au moment annoncé. Le choix du poste, le filtre du créneau et la recherche sont visibles dans l'ordre. L'aperçu du courriel et la confirmation montrent trois destinataires fictifs sans envoi. Treize chapitres validés, affiche distante HTTP 200 et sous-titres identiques. [Revue et preuves](evidence/batch43/organizer-monitor-followup/take2/review.md).
+
+## À refilmer : affichage des créneaux par défaut (#1407, 26 novembre 2026)
+
+La largeur où la frise reste lisible compte maintenant la bordure de sa carte (2 px), et une journée dont un créneau est trop court pour imprimer sa fin et son état n'est lisible à aucune largeur : la frise n'y est jamais le défaut. Le formulaire d'événement porte un nouveau groupe **Affichage des créneaux par défaut** entre les inscriptions et la couleur de la page, avec son texte d'aide ; la page publique réserve la ligne de « Tourne le téléphone pour voir la journée en frise. » et l'affiche sur un téléphone tenu droit. Les contextes de capture passent `reducedMotion: "reduce"` (`videos/tools/record.ts`) : l'indication unique sur « Frise » ne joue pas et son anneau n'est pas filmé.
+
+Pour le jeu de tournage de `scripts/seed-demo.ts` (« Fête du village de Montvert »), `friseFromWidth` vaut **640 px** en « Automatique » (834 px lisibles, plafonnés) : à 390 px le téléphone ouvre toujours la liste et la frise déborde, donc la phrase de défilement reste vraie. Pour `scripts/seed-demo-roster.ts` (« Marché de Noël »), il vaut aussi **640 px** (654 px lisibles, plafonnés). Aucun sélecteur de capture ne change pour autant.
+
+- **EVENT_CREATE_BLANK** (`event-create-blank`), **EVENT_CREATE_TEMPLATE** (`event-create-template`), **EVENT_VISIBILITY_REGISTRATION_WINDOW** (`event-visibility-registration-window`) et **EVENT_DUPLICATE** (`event-duplicate`) : le nouveau groupe allonge et décale le formulaire ; les scènes qui cadrent les champs sous les inscriptions sont périmées. À refilmer.
+- Confirmés en plus : **ORGANIZER_CREATE_PUBLISH** (`organizer-create-publish`, la scène « inscription » cadre « Heures du fuseau de l'organisation », juste au-dessus du nouveau groupe). À refilmer.
+- Vérifiés et laissés tels quels : `event-review-publish` (revue, aperçu et partage seulement), `event-program-pages-qr` (Spectacles, en haut du formulaire), `reminders-changes` (message de rappel et case, au-dessus), `shift-eligibility-rules` (Description et Téléphone, au-dessus), `last-minute-changes` (aucune scène sur le formulaire d'événement). Aucune capture n'est régénérée dans ce changement.
+
+## À refilmer : couleur du poste et lignes grisées dans la liste (#1407, 26 novembre 2026)
+
+Dans la vue **Liste**, un créneau qui peut être choisi porte désormais un bord gauche de 6 px à la couleur de son poste, et un créneau qui ne peut pas être choisi devient une ligne grise sans cadre ni couleur, dont l'état suit le titre ou passe dessous quand la ligne est trop étroite. Une vidéo montre la liste avec son ancien aspect ; sa narration reste juste, seule l'image est périmée. À refilmer avec le prochain lot :
+
+- **SHIFT_ELIGIBILITY_RULES** (`shift-eligibility-rules`) : la liste de la page publique montre l'ancien aspect.
+
+La narration ne change pas.
+
+## À refilmer : convention des bénévoles (#1468, 27 novembre 2026)
+
+Le texte accepté à l'inscription s'appelle désormais « convention des bénévoles » partout. Les paramètres gagnent le commutateur « Demander aux bénévoles d'accepter une convention », qui peut être désactivé : le formulaire public n'affiche alors ni case, ni lien, ni fenêtre. Les sources (narration, bloc `viewer`, scripts, sélecteurs de capture) ont été mises à jour ; les vidéos ci-dessous restent à refilmer. L'étiquette `charte` retirée de `ORG_TIMEZONE_CHARTER` n'est pas remise : le catalogue affiche ses étiquettes aux visiteurs sur la page de la vidéo, et elles servent aussi à la recherche.
+
+**Narration et image changent** :
+
+- **ORG_FIRST_STEPS** (`masterclass-03-first-steps`) : la narration des chapitres « checklist » et « identité », le bloc `viewer` et le script changent ; l'image montre la section renommée dans les paramètres.
+
+**Image seule** (la narration écrite change de casse, la prononciation reste la même) :
+
+- **VOLUNTEER_FORM_RECAP** (`volunteer-form-recap`) : la fenêtre de la convention porte le nouveau titre ; la narration ne fait que perdre la majuscule.
+- **ACCESSIBILITY_KEYBOARD_DISPLAY** (`accessibility-keyboard-display`) : le sélecteur de vérification vise le nouveau titre de section ; l'image des paramètres est périmée par le titre et le commutateur ajouté.
+
+**Sources ajustées sans refilm** :
+
+- **DATA_EXPORTS_ARCHIVES** (`data-exports-archives`) : seules deux occurrences écrites de « Convention » passent en minuscules ; le fichier CSV montré et l'image ne changent pas.
+- **WORKLOAD_PROTECTION** (`workload-protection`) : le scénario dit « convention » au lieu de « charte » ; aucune narration, aucun bloc `viewer`, aucune image ne change.
+
+## À refilmer : chevauchements autorisés pour l'événement (#1467, 27 novembre 2026)
+
+Le formulaire d'événement porte un nouveau groupe **Créneaux qui se chevauchent**, après les inscriptions et avant « Affichage des créneaux par défaut » : une ligne d'état, un bouton « Autoriser les chevauchements… » et, une fois l'option active, une note. Le réglage est désactivé par défaut : dans tous les jeux de tournage, les refus et mentions de chevauchement filmés restent vrais, et aucun sélecteur de capture ne change.
+
+- Image seule, le groupe allonge et décale le formulaire sous les inscriptions : **EVENT_CREATE_BLANK**, **EVENT_CREATE_TEMPLATE**, **EVENT_VISIBILITY_REGISTRATION_WINDOW**, **EVENT_DUPLICATE**, **ORGANIZER_CREATE_PUBLISH**, déjà listées dans « À refilmer : affichage des créneaux par défaut ». À refilmer en une seule fois.
+- Vérifiées et laissées telles quelles, leur narration parle du refus d'un chevauchement, qui reste la règle par défaut : `volunteer-choose-shifts`, `volunteer-confirmation-errors`, `registrations-management`, `shift-swaps`, `accessibility-keyboard-display`, `members-duplicates-merge`.
+- Le tour d'administration du lot 44 montre désormais ces groupes ; les autres vidéos ci-dessus restent à refilmer.
+
+## À refilmer : détails d'un créneau sans le choisir (#1471, 27 novembre 2026)
+
+Dans la vue **Liste** de la page d'inscription, chaque créneau qui a des informations (description, lieu, consignes) porte un bouton « Détails » sur sa propre ligne ; sous la **Frise**, une ligne affiche les détails du créneau survolé, parcouru au clavier ou touché, et une phrase d'invite avant cela. Les noms des boutons de créneau ne changent pas : aucun sélecteur de capture ne casse.
+
+- Image seule, la liste s'allonge et la frise gagne une ligne : **VOLUNTEER_FORM_RECAP**, **SHIFT_ELIGIBILITY_RULES**, déjà listées pour la vue Liste.
+
+## À refilmer : créneaux regroupés par secteur sur la page d'inscription (#1469, 27 novembre 2026)
+
+Une fois le premier secteur enregistré, la carte **Secteurs** des informations de l'événement montre un second interrupteur, « Regrouper les créneaux par secteur sur la page d'inscription », désactivé par défaut. Activé, la page d'inscription range les créneaux de chaque journée sous le nom de leur secteur. Sans l'option, la page d'inscription ne change pas : aucun sélecteur de capture ne casse.
+
+- **SECTORS** (`sectors`) : narration modifiée (« Les bénévoles ne voient pas les secteurs, sauf si vous choisissez de regrouper les créneaux par secteur sur la page d'inscription »), avec le bloc `viewer` et le script ; la carte Secteurs filmée après le premier secteur montre le nouvel interrupteur. À refilmer avec le prochain lot.
+
+## Lot 44 — en cours, 27 novembre 2026
+
+**VOLUNTEER_REGISTER — READY, publiée, révision 7.** La seconde prise passe la revue audiovisuelle, la transcription indépendante du MP4, la revue des images et la validation ; la narration est inchangée. [Suivi et preuves](evidence/batch44/STATUS.md).
+
+**VOLUNTEER_DISCOVER_EVENT — READY, publiée, révision 5.** La seconde prise montre la liste, ses couleurs et le conseil de rotation avant la frise. [Revue](evidence/batch44/volunteer-discover-event/review.md).
+
+**SHIFT_ROSTER_VISIBILITY — READY, publiée, révision 4.** La liste et la ligne de frise montrent les états actuels ; le courriel ouvre le lien commun. [Revue](evidence/batch44/shift-roster-visibility/review.md).
+
+**SHIFT_ELIGIBILITY_RULES — NOT READY, non publiée.** La première prise affiche tardivement l'explication du quota ; la seconde corrige ce point, mais la revue et sa contre-vérification signalent une prononciation et des manipulations à reprendre dans la scène de réponse. [Suivi et preuves](evidence/batch44/STATUS.md).
+
+**VOLUNTEER_CHOOSE_SHIFTS — READY, publiée, révision 4.** Le parcours montre le sélecteur et la ligne de détails actuels. [Revue](evidence/batch44/volunteer-choose-shifts/review.md).
+
+**VOLUNTEER_FORM_RECAP — NOT READY, non publiée.** La première prise signale un changement de voix ; la seconde corrige la voix mais le retrait annoncé dans la scène de charge n'est pas montré assez longtemps. [Suivi et preuves](evidence/batch44/STATUS.md).
+
+**VOLUNTEER_CALENDAR — READY, publiée, révision 4.** La nouvelle narration présente l'abonnement de l'organisation et le fichier ponctuel ; le flux et son horaire modifié sont vérifiés. [Revue](evidence/batch44/volunteer-calendar/review.md).
+
+**SECTORS — NOT READY, non publiée.** La seconde prise montre l'interrupteur de regroupement désactivé, mais la revue signale que l'adresse évoquée pour le filtre n'est pas visible. [Suivi et preuves](evidence/batch44/STATUS.md).
+
+**SECTOR_LEADERS — READY, publiée, révision 8.** La carte Secteurs n'est pas filmée dans ce parcours. [Revue](evidence/batch44/sector-leaders/review.md).
+
+**ORG_TIMEZONE_CHARTER — READY, publiée, révision 5.** La convention et son commutateur sont présentés dans les paramètres et le formulaire. [Revue](evidence/batch44/org-timezone-charter/review.md).
+
+**ORG_FIRST_STEPS — NOT READY, non publiée.** La répétition atteint le guide mais le lecteur vidéo réel est absent du serveur isolé sans source média ; aucun lecteur de substitution n'a été utilisé. [Suivi et preuves](evidence/batch44/STATUS.md).
+
+**ADMIN_FEATURES_OVERVIEW — READY, publiée, révision 8.** Le formulaire actuel montre aussi les réglages d'affichage et de chevauchement (#1407, #1467). [Revue](evidence/batch44/admin-features-tour/review.md).
+
+**EVENT_REVIEW_PUBLISH — READY, publiée, révision 5.** La fenêtre de l'aperçu porte le titre actuel de la convention. [Revue](evidence/batch44/event-review-publish/review.md).
+
+**ACCESSIBILITY_KEYBOARD_DISPLAY — NOT READY, non publiée.** L'autorisation Accessibilité macOS est refusée au processus de capture ; les inserts Safari et VoiceOver requis ne peuvent pas être vérifiés. [Preuve](evidence/batch44/accessibility-keyboard-display/native-preflight.txt).
+
+**ORG_EMAIL_SETTINGS — READY, publiée, révision 7.** Le texte d'aide du résumé quotidien et de l'alerte immédiate est à jour. [Revue](evidence/batch44/org-email-settings/review.md).
+
+- **EVENT_VISIBILITY_REGISTRATION_WINDOW**, lot 44 phase C : prise 2 non retenue ; le menu natif n'apparaît pas dans la capture et la sélection Archivé suit sa mention. Voir [la revue](evidence/batch44/event-visibility-registration-window/review.md).
+
+## Planning de la semaine (#1507)
+
+La page « Documents à imprimer » gagne deux lignes dans « À afficher ou à remettre aux bénévoles » : **Planning de la semaine** et **Planning de la semaine (CSV)**. L'image d'**EVENT_REPORTS** (`event-reports`) sur cette liste est donc périmée, sans erreur de fond : sa narration ne compte pas les documents, et ses sélecteurs visent les liens par leur début d'intitulé, qui ne change pas. La vidéo, déjà à refilmer (voir plus haut), peut au même tournage présenter la nouvelle feuille ; rien à refaire d'ici là.
+
+## Import de membres, « Mettre à jour » sans effacement
+
+Une mise à jour par import ne remplace plus le téléphone ni les étiquettes d'une fiche quand le fichier ne donne pas de valeur (colonne absente ou cellule vide). La narration de **MEMBERS_IMPORT** (`members-import`), « Mettre à jour remplace le prénom, le nom, le téléphone et les tags de la fiche portant le même email », reste juste pour les deux fiches mises à jour à l'image (Camille et Julien, téléphone et étiquettes remplis dans le fichier), mais ne dit pas qu'une cellule vide garde la valeur de la fiche. Rien de faux à l'image ; la précision est à ajouter à la narration lors du prochain rendu de cette vidéo. Vidéo non régénérée dans ce changement.

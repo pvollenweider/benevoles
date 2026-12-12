@@ -106,7 +106,7 @@ export default function ImportModal({ onClose, onImported }: { onClose: () => vo
       {result ? (
         <div className="space-y-4">
           <p ref={resultRef} tabIndex={-1} className="bg-green-50 border border-green-200 rounded-xl p-3 text-sm text-green-800 focus:outline-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-green-600">
-            Import terminé : <strong>{result.created}</strong> créés, <strong>{result.updated}</strong> mis à jour, <strong>{result.skipped}</strong> ignorés ({result.totalParsed} lignes lues).
+            Import terminé : <strong>{result.created}</strong> créé{result.created > 1 ? "s" : ""}, <strong>{result.updated}</strong> mis à jour, <strong>{result.skipped}</strong> ignoré{result.skipped > 1 ? "s" : ""} ({result.totalParsed} ligne{result.totalParsed > 1 ? "s" : ""} lue{result.totalParsed > 1 ? "s" : ""}).
           </p>
           {result.errors.length > 0 && <ErrorsTable errors={result.errors} caption={`${result.errors.length} ligne${result.errors.length > 1 ? "s" : ""} non importée${result.errors.length > 1 ? "s" : ""}`} />}
           <div className="flex justify-end">

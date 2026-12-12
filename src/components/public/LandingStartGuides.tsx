@@ -1,5 +1,6 @@
 import Link from "next/link"
 import type { LandingStartLink } from "@/lib/landing-start-guides"
+import DocIcon from "@/components/DocIcon"
 import { SITE_CONTAINER_CLASS } from "@/components/public/site-container"
 
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
@@ -24,6 +25,7 @@ export default function LandingStartGuides({ links, guide }: { links: readonly L
           {links.map((link) => (
             <li key={link.href}>
               <Link href={link.href} className={`text-lg font-semibold text-blue-700 underline underline-offset-4 hover:text-blue-900 rounded ${focusRing}`}>
+                <DocIcon />
                 {link.title}
               </Link>
               <p className="mt-2 text-base text-gray-600 leading-relaxed">{link.summary}</p>
@@ -34,6 +36,7 @@ export default function LandingStartGuides({ links, guide }: { links: readonly L
           <p className="mt-12 text-base text-gray-600 leading-relaxed max-w-2xl">
             Et pour vos bénévoles&nbsp;:{" "}
             <Link href={guide.href} className={`font-semibold text-blue-700 underline underline-offset-4 hover:text-blue-900 rounded ${focusRing}`}>
+              <DocIcon />
               {guide.title}
             </Link>
             .{" "}{guide.summary}
@@ -41,6 +44,7 @@ export default function LandingStartGuides({ links, guide }: { links: readonly L
         )}
         <p className="mt-8">
           <Link href="/doc" className={`text-lg font-semibold text-blue-700 underline underline-offset-4 hover:text-blue-900 rounded ${focusRing}`}>
+            <DocIcon />
             Toute la documentation<span aria-hidden="true"> →</span>
           </Link>
         </p>

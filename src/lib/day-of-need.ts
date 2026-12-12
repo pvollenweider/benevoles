@@ -11,12 +11,44 @@
 
 import { addMinutes, clockTime } from "./gantt-utils"
 import { formatMoment, registrationState, type RegistrationState, type RegistrationWindow } from "./registration-window"
-import { localDay } from "./day-of"
+import { localDay, shiftPhase, type DayOfBoard, type DayOfShift } from "./day-of"
 
 export const NEED_CAPACITY_DEFAULT = 2
 export const NEED_DURATION_MINUTES = 120
 
 export type NeedWindow = { date: string; startTime: string; endTime: string }
+
+export type NeedDetails = NeedWindow & Pick<DayOfShift, "roleName" | "label" | "capacity">
+
+function listedShifts(board: DayOfBoard): DayOfShift[] {
+  return [...board.inProgress, ...board.upcoming, ...board.earlier].flatMap((group) => group.shifts)
+}
+
+/** A matching shift already on the board before the POST cannot confirm that attempt. */
+export function hasNewMatchingNeed(need: NeedDetails, before: DayOfBoard, after: DayOfBoard): boolean {
+  const knownIds = new Set(listedShifts(before).map((shift) => shift.id))
+  return listedShifts(after).some((shift) =>
+    !knownIds.has(shift.id) &&
+    shift.roleName === need.roleName &&
+    shift.label === need.label &&
+    shift.date === need.date &&
+    shift.startTime === need.startTime &&
+    shift.endTime === need.endTime &&
+    shift.capacity === need.capacity,
+  )
+}
+
+/** A filtered board can check an absence only when it shows that it includes the poste. */
+export function canCheckMissingNeed(need: NeedDetails, { board, sectorFiltered, checkedAt, timeZone }: {
+  board: DayOfBoard
+  sectorFiltered: boolean
+  checkedAt: Date
+  timeZone: string
+}): boolean {
+  const phase = shiftPhase(need, checkedAt, timeZone)
+  if (phase === null || phase === "later") return false
+  return !sectorFiltered || listedShifts(board).some((shift) => shift.roleName === need.roleName)
+}
 
 /**
  * The start offered by the form: `now` rounded down to the previous quarter hour, so the need

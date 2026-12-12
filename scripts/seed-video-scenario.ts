@@ -9,6 +9,7 @@ import { workloadWarnings } from "../src/lib/workload"
 import { staffingSummary } from "../src/lib/staffing"
 import { selectRecipients, selectInvitedWithoutShift } from "../src/lib/targeted-message"
 import { localDateTimeToUtc } from "../src/lib/time-zone"
+import { resolveDay } from "../src/lib/event-availability"
 import { mkdir, writeFile } from "node:fs/promises"
 import { expectedMemberV2, createSeedProofV2 } from "../videos/lib/member-fixture-v2"
 
@@ -50,6 +51,43 @@ async function freshOrganization() {
 }
 
 async function main() {
+  if (scenario === "volunteer-org-registrations") {
+    const database = new URL(process.env.DATABASE_URL!)
+    if (!["localhost", "127.0.0.1"].includes(database.hostname) || database.port !== "45433" || database.pathname !== "/benevoles_video") {
+      throw new Error("Organisation registrations fixture requires the isolated video database")
+    }
+    const { orgRegistrationsFixture: fixture } = await import("../videos/lib/org-registrations-fixture")
+    const organizationId = fixture.id
+    await prisma.$transaction(async tx => {
+      await tx.organization.upsert({
+        where: { id: organizationId },
+        create: { id: organizationId, slug: fixture.slug, name: fixture.name, timeZone: "Europe/Zurich" },
+        update: {},
+      })
+      await tx.registration.deleteMany({ where: { event: { organizationId } } })
+      await tx.event.deleteMany({ where: { organizationId } })
+      await tx.volunteer.deleteMany({ where: { organizationId } })
+      const volunteer = await tx.volunteer.create({
+        data: { organizationId, firstName: "Léa", lastName: "Rochat", email: fixture.email },
+      })
+      for (const [index, sample] of fixture.events.entries()) {
+        const date = new Date()
+        date.setUTCHours(0, 0, 0, 0)
+        date.setUTCDate(date.getUTCDate() + 10 + index * 7)
+        const event = await tx.event.create({
+          data: { organizationId, slug: sample.slug, title: sample.title, publicStatus: "published", startDate: date, endDate: date, cancelDeadlineHours: index === 0 ? 24 : null },
+        })
+        const shift = await tx.shift.create({
+          data: { eventId: event.id, label: sample.role, roleName: sample.role, date, startTime: "09:00", endTime: "11:00", capacity: 4 },
+        })
+        await tx.registration.create({
+          data: { eventId: event.id, shiftId: shift.id, volunteerId: volunteer.id, ...registrationToken.data(crypto.randomUUID()) },
+        })
+      }
+    })
+    console.log("✓ Organisation registrations: two upcoming events for Léa Rochat")
+    return
+  }
   if (scenario === "privacy-personal-links") {
     const { seedVideoPrivacy } = await import("./seed-video-privacy")
     return seedVideoPrivacy(prisma)
@@ -110,6 +148,16 @@ async function main() {
   if (scenario === "workload-protection") {
     const { seedVideoWorkloadProtection } = await import("./seed-video-workload")
     return seedVideoWorkloadProtection(prisma)
+  }
+  // The permanences presentation: a repair café, its own organisation (scripts/seed-video-repair-cafe.ts).
+  if (scenario === "repair-cafe-presentation") {
+    const { seedVideoRepairCafe } = await import("./seed-video-repair-cafe")
+    return seedVideoRepairCafe(prisma)
+  }
+  // The sign-up page settings: its own organisation (scripts/seed-video-signup-settings.ts).
+  if (scenario === "signup-page-settings") {
+    const { seedVideoSignupPageSettings } = await import("./seed-video-signup-settings")
+    return seedVideoSignupPageSettings(prisma)
   }
   // Assignment proposals (#1172): its own organisation (scripts/seed-video-proposals.ts).
   if (scenario === "assignment-proposals") {
@@ -179,6 +227,17 @@ async function main() {
     console.log(`✓ Reminder fixture: +48h/+24h/+3h local ${timeZone}; closed confirmed slot; draft/disabled witnesses; requested/waiting exclusions; separate change/cancel shifts; generated ${now.toISOString()}`)
     return
   }
+  if (scenario === "message-templates") {
+    const event = await prisma.event.findFirstOrThrow({ where: { organizationId: "default", slug: "fete-du-village" } })
+    const registrations = await prisma.registration.findMany({ where: { eventId: event.id }, include: { volunteer: true, shift: true } })
+    const recipients = selectRecipients(registrations, { kind: "event" })
+    if (!recipients.length || recipients.some(person => !person.volunteer.email?.endsWith("@example.org"))) {
+      throw new Error("Message templates requires confirmed fictional recipients")
+    }
+    await prisma.messageTemplate.deleteMany({ where: { organizationId: "default", name: "Alerte météo : pluie", category: "Météo et imprévus" } })
+    console.log("✓ Message templates: fictional recipients and rain template reset")
+    return
+  }
   if (scenario === "targeted-messages") {
     const recorderModel = await prisma.messageTemplate.findMany({ where: {
       organizationId: "default", name: "Briefing avant le créneau",
@@ -227,6 +286,26 @@ async function main() {
   }
   if (scenario === "staffing-gaps") {
     const event = await prisma.event.findFirstOrThrow({ where: { organizationId: "default", slug: "fete-du-village" } })
+    const photographer = await prisma.volunteer.findFirstOrThrow({
+      where: { organizationId: "default", email: "julien.favre@example.org", firstName: "Julien", lastName: "Favre" },
+    })
+    const saturday = event.startDate!
+    const response = await prisma.availabilityDay.findFirstOrThrow({
+      where: { eventId: event.id, date: saturday, request: { volunteerId: photographer.id, answeredBy: "volunteer" } },
+    })
+    const availability = resolveDay({ date: saturday.toISOString().slice(0, 10), ranges: [{ start: "10:00", end: "12:00" }] }, "Europe/Zurich")
+    if (!availability.ok) throw new Error(availability.error)
+    await prisma.availabilityDay.update({
+      where: { id: response.id },
+      data: {
+        ranges: {
+          deleteMany: {},
+          create: availability.value.ranges.map(({ startTime, endTime, startsAt, endsAt }) => ({
+            eventId: event.id, startTime, endTime, startsAt, endsAt,
+          })),
+        },
+      },
+    })
     const accueil = await prisma.shift.findFirstOrThrow({ where: { eventId: event.id, roleName: "Accueil", startTime: "09:00" } })
     await prisma.shift.update({ where: { id: accueil.id }, data: { capacity: 6 } })
     await prisma.shift.updateMany({ where: { eventId: event.id, roleName: "Accueil", startTime: "15:00" }, data: { status: "closed" } })
@@ -336,6 +415,9 @@ async function main() {
     const event = await prisma.event.findFirstOrThrow({ where: { organizationId: "default", slug: "fete-du-village" } })
     const camille = await prisma.volunteer.findFirstOrThrow({ where: { organizationId: "default", email: "camille.rochat@example.org" } })
     const accueil = await prisma.shift.findFirstOrThrow({ where: { eventId: event.id, roleName: "Accueil", startTime: "09:00" } })
+    const { orgLinkTokenData } = await import("../src/lib/org-link")
+    const { personalTourOrgToken } = await import("../videos/lib/org-registrations-fixture")
+    await prisma.volunteer.update({ where: { id: camille.id }, data: orgLinkTokenData(personalTourOrgToken) })
     await prisma.registration.deleteMany({ where: { eventId: event.id, volunteerId: camille.id, shift: { roleName: "Démontage" } } })
     await prisma.shift.deleteMany({ where: { eventId: event.id, roleName: "Rangement", label: "Rangement de nuit — calendrier" } })
     await prisma.shift.update({ where: { id: accueil.id }, data: { contactName: "Manon Aebi", contactPhone: "079 000 00 03", instructions: "Arrive 15 minutes avant, au stand bleu.", latitude: 46.1805734, longitude: 6.1228285 } })
@@ -361,6 +443,9 @@ async function main() {
     const request = await prisma.shift.create({ data: { eventId: event.id, roleName: "Navette", label: "Navette du dimanche", date: sunday, startTime: "08:00", endTime: "10:00", capacity: 2, requiresApproval: true, colorKey: "violet", displayOrder: 3 } })
     await prisma.registration.create({ data: { eventId: event.id, volunteerId: camille.id, shiftId: offer.id, status: "offered", source: "public_form", waitingExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000), ...registrationToken.data("demo-offer-camille-0001") } })
     await prisma.registration.create({ data: { eventId: event.id, volunteerId: camille.id, shiftId: request.id, status: "requested", source: "public_form", ...registrationToken.data("demo-request-camille-0001") } })
+    const { orgLinkTokenData } = await import("../src/lib/org-link")
+    const { personalTourOrgToken } = await import("../videos/lib/org-registrations-fixture")
+    await prisma.volunteer.update({ where: { id: camille.id }, data: orgLinkTokenData(personalTourOrgToken) })
     console.log("✓ Personal withdrawals: Camille has active, waiting, offered and requested registrations without overlapping shifts")
     return
   }

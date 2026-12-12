@@ -6,10 +6,13 @@ import { orgTimeZone } from "@/lib/time-zone"
 import { coordinatesOf } from "@/lib/map-link"
 import { OCCUPYING_STATUSES } from "@/lib/registration-capacity"
 import { ORG_LOGO_SELECT, orgLogoOf } from "@/lib/org-logo"
-import { publicShifts } from "@/lib/role-assignment"
+import { assignedOnlyRoles, publicShifts } from "@/lib/role-assignment"
+import { SCOPE_ROLES } from "@/lib/question-scope"
 import { workloadModeOf } from "@/lib/workload-view"
 import { shiftHasEnded } from "@/lib/shift-ended"
 import { reservedAnswerConditions } from "@/lib/role-answer"
+import { shiftViewSetting } from "@/lib/shift-view"
+import { publicSectorsOf } from "@/lib/sectors"
 
 /**
  * What volunteers see of an event on its public page. Shared by the public API and the admin
@@ -18,7 +21,7 @@ import { reservedAnswerConditions } from "@/lib/role-answer"
  */
 export const publicEventInclude = {
   // The logo's metadata only (#300): the page loads the image from its own URL.
-  organization: { select: { name: true, slug: true, volunteerCharter: true, hasOrgInsurance: true, timeZone: true, logo: ORG_LOGO_SELECT } },
+  organization: { select: { name: true, slug: true, volunteerCharter: true, hasOrgInsurance: true, volunteerConventionEnabled: true, timeZone: true, logo: ORG_LOGO_SELECT } },
   shifts: {
     where: { status: { not: "cancelled" } },
     // Every spot taken counts, a pending request or a waitlist offer included (#484): the page
@@ -27,6 +30,8 @@ export const publicEventInclude = {
     include: { registrations: { where: { status: { in: [...OCCUPYING_STATUSES] } } }, place: { select: { name: true } } },
     orderBy: [{ date: "asc" }, { displayOrder: "asc" }, { startTime: "asc" }],
   },
+  // Sectors (#1469): read only to group the shifts when the event chose it (`publicSectorsOf`).
+  sectors: { where: { archivedAt: null }, select: { id: true, name: true, displayOrder: true, archivedAt: true } },
   pages: {
     select: { slug: true, title: true },
     orderBy: { displayOrder: "asc" },
@@ -43,6 +48,43 @@ export const publicEventInclude = {
 
 export type PublicEventRow = Prisma.EventGetPayload<{ include: typeof publicEventInclude }>
 
+/**
+ * The questions the anonymous page receives: those scoped to postes drop the names of postes
+ * assigned by the organisation only, and a question left with no poste is not published, nor are
+ * its follow-ups (#1016). A person on such a poste still gets the question from their own page,
+ * which reads the questions itself. Questions asked to the whole event are unchanged.
+ */
+export function publicQuestions<Q extends { id: string; parentId?: string | null; displayScope?: string | null; displayRoleNames?: string[] | null }>(
+  questions: Q[],
+  hidden: Set<string>,
+): Q[] {
+  if (hidden.size === 0) return questions
+  const dropped = new Set<string>()
+  const kept = new Map<string, Q>()
+  for (const q of questions) {
+    const names = q.displayRoleNames ?? []
+    if (q.displayScope !== SCOPE_ROLES || !names.some((n) => hidden.has(n))) {
+      kept.set(q.id, q)
+      continue
+    }
+    const visible = names.filter((n) => !hidden.has(n))
+    if (visible.length === 0) dropped.add(q.id)
+    else kept.set(q.id, { ...q, displayRoleNames: visible })
+  }
+  // A follow-up is asked to the people its parent is asked to: it goes with a dropped parent.
+  let changed = true
+  while (changed) {
+    changed = false
+    for (const q of questions) {
+      if (q.parentId && dropped.has(q.parentId) && !dropped.has(q.id)) {
+        dropped.add(q.id)
+        changed = true
+      }
+    }
+  }
+  return questions.filter((q) => !dropped.has(q.id)).map((q) => kept.get(q.id) ?? q)
+}
+
 export function toPublicEvent(event: PublicEventRow, now: Date = new Date()) {
   const timeZone = orgTimeZone(event.organization)
   const eventPoint = coordinatesOf(event)
@@ -51,6 +93,8 @@ export function toPublicEvent(event: PublicEventRow, now: Date = new Date()) {
   // Answer conditions (#962), shared by a poste's shifts: said on every one of them, never hidden.
   const answerConditions = reservedAnswerConditions(event.shifts)
   const questionById = new Map((event.questions ?? []).map((q) => [q.id, q]))
+  // Sectors (#1469): only when the event groups its shifts by sector on the sign-up page.
+  const publicSectors = publicSectorsOf(event)
   const shifts = publicShifts(event.shifts).map((shift) => {
     // Meeting point (#191): the shift's whole pair, else the event's, never half of each.
     const point = coordinatesOf(shift) ?? eventPoint
@@ -75,6 +119,7 @@ export function toPublicEvent(event: PublicEventRow, now: Date = new Date()) {
     latitude: point?.latitude ?? null,
     longitude: point?.longitude ?? null,
     displayOrder: shift.displayOrder,
+    sectorId: publicSectors.sectorOf(shift.sectorId),
     waitlistEnabled: shift.waitlistEnabled,
     requiresApproval: shift.requiresApproval,
     minAge: shift.minAge,
@@ -100,7 +145,7 @@ export function toPublicEvent(event: PublicEventRow, now: Date = new Date()) {
   })
 
   return {
-    questions: event.questions ?? [],
+    questions: publicQuestions(event.questions ?? [], assignedOnlyRoles(event.shifts)),
     id: event.id,
     slug: event.slug,
     title: event.title,
@@ -129,11 +174,21 @@ export function toPublicEvent(event: PublicEventRow, now: Date = new Date()) {
     // the event's rules, not anyone's data.
     workload: workloadModeOf(event, orgTimeZone(event.organization)),
     accentColorKey: event.accentColorKey,
+    // Default view of the shifts (#1407): the public page applies it under the visitor's choice.
+    publicShiftView: shiftViewSetting(event.publicShiftView),
+    // Overlapping shifts allowed for the event (#1467): the page warns instead of refusing.
+    overlapsAllowed: !!event.overlapsAllowed,
     showSchedule: event.showSchedule,
     // Both needed to show the exact charter text the sign-up route hashes (#569): resolveCharterText.
     volunteerCharter: event.organization.volunteerCharter,
     hasOrgInsurance: event.organization.hasOrgInsurance,
+    // Whether the sign-up asks for the volunteer convention at all (#1468): isVolunteerConventionAsked.
+    volunteerConventionEnabled: event.organization.volunteerConventionEnabled,
     shifts,
+    // The sectors the shifts are grouped by (#1469), in order; empty unless the event chose it.
+    // Only those a published shift is in: a sector holding only postes assigned by the organisation
+    // (#1145) is never named.
+    sectors: publicSectors.sectors.filter((s) => shifts.some((shift) => shift.sectorId === s.id)),
     // Never the postes a page is attached to (#1324): the link is for the confirmed volunteers
     // reached with a personal or leader link, and for emails. Pick the two public fields here, so
     // a wider query can never leak `roleNames` into the page, its API, the embed or the preview.

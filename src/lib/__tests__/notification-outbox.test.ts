@@ -15,6 +15,8 @@ const m = vi.hoisted(() => ({
   after: vi.fn(),
   reported: vi.fn(),
   volunteerFindUnique: vi.fn(),
+  volunteerFindFirst: vi.fn(),
+  volunteerUpdateMany: vi.fn(),
   registrationFindUnique: vi.fn(),
   leaderFindUnique: vi.fn(),
   adminFindUnique: vi.fn(),
@@ -23,7 +25,7 @@ const m = vi.hoisted(() => ({
 }))
 vi.mock("../prisma", () => ({
   prisma: {
-    volunteer: { findUnique: m.volunteerFindUnique },
+    volunteer: { findUnique: m.volunteerFindUnique, findFirst: m.volunteerFindFirst, updateMany: m.volunteerUpdateMany },
     registration: { findUnique: m.registrationFindUnique },
     sectorLeader: { findUnique: m.leaderFindUnique },
     adminUser: { findUnique: m.adminFindUnique },
@@ -93,6 +95,26 @@ describe("collectNotifications / enqueueNotifications / deliverAfterResponse", (
     expect(m.create).toHaveBeenLastCalledWith(expect.objectContaining({ data: expect.objectContaining({ organizationId: "org-c" }) }))
     await enqueueNotifications([payload])
     expect(m.create).toHaveBeenLastCalledWith(expect.objectContaining({ data: expect.objectContaining({ organizationId: null }) }))
+  })
+
+  it("issues and attaches the organisation-wide link to a general email at enqueue (#1429, lot B)", async () => {
+    m.create.mockResolvedValue({ id: "n1" })
+    m.volunteerFindFirst.mockImplementation(async (args: { select: Record<string, unknown> }) =>
+      "organization" in args.select
+        ? { organization: { name: "Rhône Rocks" } }
+        : { orgLinkTokenHash: null, orgLinkTokenEnc: null, orgLinkTokenLegacy: null, orgLinkIssuedAt: null })
+    m.volunteerUpdateMany.mockResolvedValue({ count: 1 })
+    await enqueueNotifications([{
+      kind: "registration_confirmation",
+      recipient: { email: "julie@example.com", name: "Julie Martin" },
+      volunteerId: "vol-1",
+      organizationId: "org-1",
+      data: { volunteerName: "Julie Martin", eventTitle: "Festival", shifts: [] },
+    }])
+    const stored = openPayload((m.create.mock.calls[0][0] as { data: { payload: unknown } }).data.payload)
+    expect(stored.data.orgToken).toMatch(/^[A-Za-z0-9_-]{43}$/)
+    expect(stored.data.organizationName).toBe("Rhône Rocks")
+    expect(m.volunteerUpdateMany).toHaveBeenCalledOnce()
   })
 
   it("doesn't store a notification whose recipient has no email: it could never be delivered", async () => {
@@ -184,6 +206,35 @@ describe("deliverOutbox", () => {
     m.sendNotification.mockResolvedValueOnce({ ok: false, reason: "smtp:failed_temporary:other:-:-", recipientRejected: true })
     expect(await deliverOutbox({ now })).toEqual({ sent: 0, retried: 1, failed: 0, cancelled: 0, held: 0 })
     expect(m.reported).not.toHaveBeenCalled()
+  })
+
+  // Sentry 159916088 (2026-11-13): a domain that never resolved stays « temporary » by its code
+  // (450 4.1.2), so the row is retried, then gives up at its last attempt. That is a mistyped
+  // address too, the same reading as the health page's: failed as before, warned, not reported.
+  it("does not report a domain still not found at the last attempt (450 4.1.2)", async () => {
+    m.findUniqueOrThrow.mockResolvedValue({ id: "n1", attempts: MAX_ATTEMPTS - 1, payload })
+    m.sendNotification.mockResolvedValue({ ok: false, reason: "smtp:failed_temporary:domain_not_found:450:4.1.2" })
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    try {
+      expect(await deliverOutbox({ now })).toEqual({ sent: 0, retried: 0, failed: 1, cancelled: 0, held: 0 })
+      expect(m.reported).not.toHaveBeenCalled()
+      expect(String(warn.mock.calls[0][0])).toContain("outbox.gave_up.registration_confirmation")
+    } finally {
+      warn.mockRestore()
+    }
+  })
+
+  it("retries that same refusal before the last attempt, without reporting it", async () => {
+    m.sendNotification.mockResolvedValue({ ok: false, reason: "smtp:failed_temporary:domain_not_found:450:4.1.2" })
+    expect(await deliverOutbox({ now })).toEqual({ sent: 0, retried: 1, failed: 0, cancelled: 0, held: 0 })
+    expect(m.reported).not.toHaveBeenCalled()
+  })
+
+  it("still reports another temporary refusal that gave up: a relay or a timeout is ours to look at", async () => {
+    m.findUniqueOrThrow.mockResolvedValue({ id: "n1", attempts: MAX_ATTEMPTS - 1, payload })
+    m.sendNotification.mockResolvedValue({ ok: false, reason: "smtp:failed_temporary:other:451:4.3.0" })
+    expect(await deliverOutbox({ now })).toEqual({ sent: 0, retried: 0, failed: 1, cancelled: 0, held: 0 })
+    expect(m.reported).toHaveBeenCalledWith("outbox.gave_up.registration_confirmation", expect.any(Error))
   })
 
   it("isRecipientDataFailure needs both permanent and the recipient flag", () => {

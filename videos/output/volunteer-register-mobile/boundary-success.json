@@ -1,0 +1,12 @@
+{
+  "anchor": "Et voilà, ta demande est envoyée ! Regarde tes emails. Ouvre",
+  "windowStart": 28.551000000000002,
+  "result": {
+    "found": true,
+    "startSeconds": 12.9,
+    "wordsHeard": "Et voilà ta demande est envoyée Regarde tes emails Ouvre"
+  },
+  "onset": 41.451,
+  "proposedCut": 41.2429375,
+  "note": "Proposal only; recut then independently audit before capture"
+}

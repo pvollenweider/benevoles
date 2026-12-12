@@ -89,7 +89,7 @@ export function workloadWarnings(shifts: WorkloadShift[], timeZone: string, limi
 
 const clock = (t: string) => {
   const [h, m] = t.split(":")
-  const hour = ((parseInt(h, 10) % 24) + 24) % 24
+  const hour = ((Number.parseInt(h, 10) % 24) + 24) % 24
   return m === "00" ? `${hour} h` : `${hour} h ${m}`
 }
 

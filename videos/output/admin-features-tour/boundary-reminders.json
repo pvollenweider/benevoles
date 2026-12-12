@@ -1,0 +1,12 @@
+{
+  "anchor": "Les rappels automatiques peuvent partir deux jours avant, la veille et",
+  "windowStart": 208.079,
+  "result": {
+    "found": true,
+    "startSeconds": 12.2,
+    "wordsHeard": "Les rappels automatiques peuvent partir deux jours avant, la veille et"
+  },
+  "onset": 220.279,
+  "proposedCut": 219.95387499999998,
+  "note": "Proposal only; recut then independently audit before capture"
+}

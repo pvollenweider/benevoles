@@ -45,6 +45,8 @@ const DESKTOP = { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, 
 const MOBILE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, locale: "fr-CH", timezoneId: "Europe/Zurich" }
 
 const withOrg = (p) => `${BASE}${p}${p.includes("?") ? "&" : "?"}org=${ORG}`
+// No capture may catch the one-time hint mid-animation (#1407): mark it played before any load.
+const playedShiftViewHint = () => localStorage.setItem("benevoles:public-shift-view-hint", "1")
 
 async function settle(page) {
   await page.waitForLoadState("networkidle")
@@ -63,10 +65,37 @@ async function settle(page) {
   await page.waitForTimeout(500)
 }
 
-/** Screenshot of the viewport, of the full page, or of one element. */
-async function save(page, name, { target, fullPage = false, clip } = {}) {
+/**
+ * A phone drawn around a capture of its screen, so a reader sees at once that the picture is a
+ * phone and which way it is held. Plain shapes, no brand: a dark rounded body, the screen, a
+ * camera dot on the short side. Transparent outside the body, for the light and dark doc themes.
+ */
+const PHONE = { side: 14, end: 40, radius: 38, body: "#22262c", edge: "#3b424b", dot: "#0c0e11" }
+async function framePhone(browser, screen, { width, height }, file) {
+  const turned = width > height
+  const [padX, padY] = turned ? [PHONE.end, PHONE.side] : [PHONE.side, PHONE.end]
+  const dot = turned ? `left:${PHONE.end / 2 - 4}px;top:calc(50% - 4px)` : `top:${PHONE.end / 2 - 4}px;left:calc(50% - 4px)`
+  const context = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: width + 2 * padX + 8, height: height + 2 * padY + 8 } })
+  const page = await context.newPage()
+  await page.setContent(`<body style="margin:0;background:transparent">
+    <div id="phone" style="position:relative;display:inline-block;box-sizing:border-box;padding:${padY}px ${padX}px;background:${PHONE.body};border:2px solid ${PHONE.edge};border-radius:${PHONE.radius}px">
+      <span style="position:absolute;width:8px;height:8px;border-radius:50%;background:${PHONE.dot};${dot}"></span>
+      <img alt="" width="${width}" height="${height}" style="display:block" src="data:image/png;base64,${screen.toString("base64")}">
+    </div></body>`)
+  await page.locator("#phone img").evaluate((img) => img.decode())
+  await page.locator("#phone").screenshot({ path: file, omitBackground: true })
+  await context.close()
+}
+
+/**
+ * Screenshot of the viewport, of the full page, or of one element. `phone`: the viewport as a
+ * phone's screen, drawn inside a phone (never with `target`, `clip` or `fullPage`: a screen is
+ * what the phone shows, no more).
+ */
+async function save(page, name, { target, fullPage = false, clip, phone = false } = {}) {
   const file = path.join(OUT, `${name}.png`)
-  if (target) await target.screenshot({ path: file })
+  if (phone) await framePhone(page.context().browser(), await page.screenshot(), page.viewportSize(), file)
+  else if (target) await target.screenshot({ path: file })
   else if (clip) await page.screenshot({ path: file, clip, fullPage })
   else await page.screenshot({ path: file, fullPage })
   console.log(`  ✓ ${name}.png`)
@@ -111,6 +140,7 @@ async function run() {
   // ── What volunteers see ──────────────────────────────────────────────────
   console.log("Public pages…")
   const desk = await browser.newContext(DESKTOP)
+  await desk.addInitScript(playedShiftViewHint)
   const p = await desk.newPage()
 
   await shot("public-timeline", async () => {
@@ -159,6 +189,7 @@ async function run() {
   // A fresh context: the selection of the shots above is kept by the browser.
   await shot("public-waitlist-selection", async () => {
     const fresh = await browser.newContext(DESKTOP)
+    await fresh.addInitScript(playedShiftViewHint)
     const w = await fresh.newPage()
     await w.goto(withOrg(`/${EVENT_SLUG}`))
     await settle(w)
@@ -192,12 +223,72 @@ async function run() {
     await save(p, "public-signup", { target: p.locator("main") })
   })
 
+  // The Frise on a phone, chosen with « Frise » (a phone opens on the list, #1407).
   await shot("public-timeline-mobile", async () => {
     const mob = await browser.newContext(MOBILE)
+    await mob.addInitScript(playedShiftViewHint)
     const m = await mob.newPage()
+    await m.addInitScript(() => localStorage.setItem("benevoles:public-shift-view", "frise"))
     await m.goto(withOrg(`/${EVENT_SLUG}`))
     await settle(m)
     await save(m, "public-timeline-mobile")
+    await mob.close()
+  })
+
+  // The same screen drawn inside a phone, for the pages and the README that show it as a picture
+  // (the home page draws its own phone around « public-timeline-mobile », which stays bare).
+  await shot("public-timeline-phone", async () => {
+    const mob = await browser.newContext(MOBILE)
+    await mob.addInitScript(playedShiftViewHint)
+    const m = await mob.newPage()
+    await m.addInitScript(() => localStorage.setItem("benevoles:public-shift-view", "frise"))
+    await m.goto(withOrg(`/${EVENT_SLUG}`))
+    await settle(m)
+    await save(m, "public-timeline-phone", { phone: true })
+    await mob.close()
+  })
+
+  // The planning as a phone shows it (#1407), each capture drawn inside a phone:
+  //  - held upright with no choice made: the list, and the sentence that offers the Frise;
+  //  - held upright with « Frise » chosen: the chart cut at the right, to scroll sideways;
+  //  - turned sideways: the whole day.
+  // Always the screen as held, never a full-page capture: that one resizes the page, and what
+  // depends on the way the phone is held (the sentence, the view) would be gone from the picture.
+  const toPlanning = (page) => page.locator("#shift-view-label").evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 20))
+  await shot("public-list-mobile", async () => {
+    const mob = await browser.newContext(MOBILE)
+    await mob.addInitScript(playedShiftViewHint)
+    const m = await mob.newPage()
+    await m.goto(withOrg(`/${EVENT_SLUG}`))
+    await settle(m)
+    await m.getByText("Pour voir la journée en frise, tourne le téléphone ou touche « Frise ».").waitFor({ state: "visible" })
+    await toPlanning(m)
+    await save(m, "public-list-mobile", { phone: true })
+    await mob.close()
+  })
+  await shot("public-timeline-phone-upright", async () => {
+    const mob = await browser.newContext(MOBILE)
+    await mob.addInitScript(playedShiftViewHint)
+    const m = await mob.newPage()
+    await m.addInitScript(() => localStorage.setItem("benevoles:public-shift-view", "frise"))
+    await m.goto(withOrg(`/${EVENT_SLUG}`))
+    await settle(m)
+    await m.getByRole("region", { name: /^Planning du / }).first().waitFor({ state: "visible" })
+    await toPlanning(m)
+    await save(m, "public-timeline-phone-upright", { phone: true })
+    await mob.close()
+  })
+  await shot("public-timeline-phone-turned", async () => {
+    const mob = await browser.newContext({ ...MOBILE, viewport: { width: 844, height: 390 } })
+    await mob.addInitScript(playedShiftViewHint)
+    const m = await mob.newPage()
+    await m.goto(withOrg(`/${EVENT_SLUG}`))
+    await settle(m)
+    const chart = m.getByRole("region", { name: /^Planning du / }).first()
+    await chart.waitFor({ state: "visible" })
+    // From the first day's title: its whole chart fits the screen, down to the hours.
+    await m.getByRole("heading", { level: 2 }).first().evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 16))
+    await save(m, "public-timeline-phone-turned", { phone: true })
     await mob.close()
   })
 
@@ -205,10 +296,11 @@ async function run() {
   // dates. Needs scripts/seed-demo-permanences.ts (its own organisation, « Épicerie de la Gare »).
   await shot("public-permanences-mobile", async () => {
     const mob = await browser.newContext(MOBILE)
+    await mob.addInitScript(playedShiftViewHint)
     const m = await mob.newPage()
     await m.goto(`${BASE}/saison-automne?org=epicerie-de-la-gare`)
     await settle(m)
-    await save(m, "public-permanences-mobile")
+    await save(m, "public-permanences-mobile", { phone: true })
     await mob.close()
   })
 
@@ -217,6 +309,7 @@ async function run() {
   // before the setting was turned on: her name is hidden, the others who chose it are listed).
   await shot("public-roster-signup-box", async () => {
     const fresh = await browser.newContext(DESKTOP)
+    await fresh.addInitScript(playedShiftViewHint)
     const r = await fresh.newPage()
     await r.goto(`${BASE}/${ROSTER.event}?org=${ROSTER.org}`)
     await settle(r)
@@ -244,6 +337,7 @@ async function run() {
   // who is on the bar she touched.
   await shot("public-roster-switch", async () => {
     const lea = await browser.newContext(DESKTOP)
+    await lea.addInitScript(playedShiftViewHint)
     const l = await lea.newPage()
     await l.goto(`${BASE}/my/${ROSTER.token}?org=${ROSTER.org}`)
     await settle(l)
@@ -335,6 +429,7 @@ async function run() {
     const shiftId = href ? new URL(href, BASE).searchParams.get("shift") : null
     if (!shiftId) throw new Error("no underfilled shift link found")
     const publicContext = await browser.newContext(DESKTOP)
+    await publicContext.addInitScript(playedShiftViewHint)
     const d = await publicContext.newPage()
     await d.goto(withOrg(`/ne-peux-pas/invitation/${TOKENS.invite}/${shiftId}`))
     await settle(d)
@@ -588,7 +683,7 @@ async function run() {
   // ── Permanences and Jour J: « Épicerie de la Gare » (scripts/seed-demo-permanences.ts and
   //    scripts/seed-demo-day-of.ts), signed in as its organizer ─────────────────
   const epicerie = { email: "epicerie.admin@example.org", seed: "scripts/seed-demo-permanences.ts" }
-  const season = ONLY && !["admin-recurrence-form", "admin-recurrences"].some((n) => ONLY.has(n)) ? null : await signIn(browser, { ...epicerie, title: "Saison d'automne" })
+  const season = ONLY && !["admin-recurrence-form", "admin-recurrences", "admin-print-week", "admin-print-week-names"].some((n) => ONLY.has(n)) ? null : await signIn(browser, { ...epicerie, title: "Saison d'automne" })
   if (season) {
     const shifts = `${BASE}/admin/events/${season.eventId}/shifts`
     // « Répéter chaque semaine », filled: a Friday afternoon reception, Swiss holidays excluded
@@ -616,7 +711,40 @@ async function run() {
       await settle(season.page)
       await save(season.page, "admin-recurrences", { target: season.page.getByRole("region", { name: "Permanences récurrentes" }) })
     })
+    // « Planning de la semaine » (#1507): the season's first week, days as columns and the
+    // permanences as rows, as the printable sheet shows it on screen before printing.
+    await shot("admin-print-week", async () => {
+      await season.page.goto(`${BASE}/api/admin/events/${season.eventId}/export/sheets/week`)
+      await settle(season.page)
+      await save(season.page, "admin-print-week", { target: season.page.locator("section.block").first() })
+    })
+    // The same week as a poster (#1507): « Masquer le nombre d'inscrits », names only.
+    await shot("admin-print-week-names", async () => {
+      await season.page.goto(`${BASE}/api/admin/events/${season.eventId}/export/sheets/week?inscrits=masquer`)
+      await settle(season.page)
+      await save(season.page, "admin-print-week-names", { target: season.page.locator("section.block").first() })
+    })
     await season.context.close()
+  }
+
+  // « Présences et tâches » (guide presences-et-taches): the same grocery, one week of cash-desk
+  // presences and one cumulable poste per task (scripts/seed-demo-permanences.ts).
+  const tasks = ONLY && !["admin-tasks-roles", "admin-tasks-week"].some((n) => ONLY.has(n)) ? null : await signIn(browser, { ...epicerie, title: "Présences et tâches" })
+  if (tasks) {
+    await shot("admin-tasks-roles", async () => {
+      await tasks.page.goto(`${BASE}/admin/events/${tasks.eventId}/shifts`)
+      await settle(tasks.page)
+      await tasks.page.getByRole("button", { name: "Gérer les postes", exact: true }).click()
+      const panel = tasks.page.getByRole("heading", { name: "Gérer les postes", exact: true }).locator("xpath=../..")
+      await panel.waitFor()
+      await save(tasks.page, "admin-tasks-roles", { target: panel })
+    })
+    await shot("admin-tasks-week", async () => {
+      await tasks.page.goto(`${BASE}/api/admin/events/${tasks.eventId}/export/sheets/week?inscrits=masquer`)
+      await settle(tasks.page)
+      await save(tasks.page, "admin-tasks-week", { target: tasks.page.locator("section.block").first() })
+    })
+    await tasks.context.close()
   }
 
   // « Qui est inscrit » (#1068), the organizer's side: the setting of « Marché de Noël » (on, with
@@ -641,13 +769,16 @@ async function run() {
     await spring.context.close()
   }
 
-  // « Jour J » on a phone, as on site: the first screen, the running shift with one person marked,
-  // and the « Ajouter un besoin » action (#1304).
+  // « Jour J » on a phone, as on site: the card of the running shift, with a person not marked
+  // yet and a person marked present, and the buttons each state offers (#1141). Framed on the
+  // card: the first screen of the page stops above the volunteers' rows.
   await shot("admin-day-of", async () => {
     const dayOf = await signIn(browser, { ...epicerie, device: MOBILE, title: "Inventaire d'automne", seed: "scripts/seed-demo-day-of.ts" })
     await dayOf.page.goto(`${BASE}/admin/events/${dayOf.eventId}/day-of`)
     await settle(dayOf.page)
-    await save(dayOf.page, "admin-day-of")
+    const card = dayOf.page.locator("li[data-shift-id]").filter({ has: dayOf.page.getByRole("heading", { name: "Comptage en rayon" }) }).first()
+    await card.scrollIntoViewIfNeeded()
+    await save(dayOf.page, "admin-day-of", { target: card })
     await dayOf.context.close()
   })
 

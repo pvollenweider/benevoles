@@ -24,6 +24,25 @@ export const REFERRER_POLICY_HEADER = { key: "Referrer-Policy", value: "strict-o
  */
 export const CALENDAR_FEED_HEADER_RULES = [
   { source: "/api/public/registrations/:token/calendar.ics", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
+  // The organisation-wide feed (#1429, lot C) is a secret address too.
+  { source: "/api/public/mes-inscriptions/:token/calendar.ics", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
+] as const
+
+/**
+ * The organisation-wide personal page (#1429) is a secret address, like /my/<token>: never cached
+ * by the browser or an intermediary, never indexed, and no Referer at all (not even the origin)
+ * when the volunteer follows a link away from it.
+ */
+export const ORG_PERSONAL_PAGE_HEADER_RULES = [
+  {
+    source: "/mes-inscriptions/:path*",
+    headers: [
+      { key: "Cache-Control", value: "private, no-store" },
+      { key: "Pragma", value: "no-cache" },
+      { key: "Referrer-Policy", value: "no-referrer" },
+      { key: "X-Robots-Tag", value: "noindex" },
+    ],
+  },
 ] as const
 
 /**
@@ -60,9 +79,14 @@ export const INLINE_SCRIPT_HASHES: readonly string[] = INLINE_SCRIPTS.map(
   (script) => `'sha256-${createHash("sha256").update(script, "utf8").digest("base64")}'`,
 )
 
-/** A fresh nonce for one response: 128 random bits, base64. */
+/**
+ * A fresh nonce for one response: 128 random bits, in the URL-safe base64 alphabet (« - » and
+ * « _ », no padding), which the nonce grammar of the Content-Security-Policy accepts. Plain base64
+ * can contain « / »: Google then read the nonce of the inline scripts as a relative address and
+ * crawled it (« /QWzM/6oiLehXmzjlHLiig== »), which filled Search Console with pages not found.
+ */
 export function createNonce(): string {
-  return randomBytes(16).toString("base64")
+  return randomBytes(16).toString("base64url")
 }
 
 /**
@@ -135,6 +159,7 @@ export const APP_TOP_LEVEL_SEGMENTS: readonly string[] = [
   "benevoles-manifestation-sportive",
   "benevoles-mairie-commune",
   "blog",
+  "chiffres",
   "confirmation",
   "disponibilites",
   "doc",
@@ -155,8 +180,10 @@ export const APP_TOP_LEVEL_SEGMENTS: readonly string[] = [
   "super-admin",
   "tableur-ou-outil-dedie",
   "manifeste",
+  "mes-inscriptions",
   "citer",
   "continuite-du-service",
+  "se-former",
   "tarifs",
   "videos",
   "waitlist",

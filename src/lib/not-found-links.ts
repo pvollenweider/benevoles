@@ -61,7 +61,7 @@ export function notFoundLinks(org: NotFoundOrg | null, host: string, apexUrl: st
   const apexBase = onOrgHost ? apexLinkBase(apexUrl) : null
   return {
     primary: { href: onOrgHost ? "/" : `/?org=${encodeURIComponent(org.slug)}`, label: "Voir les événements" },
-    note: "Pour retrouver ses inscriptions, le lien personnel se trouve dans l'e-mail de confirmation.",
+    note: "Pour retrouver ses inscriptions, le lien personnel se trouve dans l'email de confirmation.",
     links: [GUIDE_BENEVOLE, DOCUMENTATION, VIDEOS, ORGANIZER_SPACE].map((link) => ({ ...link, href: apexHref(link.href, apexBase) })),
   }
 }

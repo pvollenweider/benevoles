@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-11-27T17:04:37.799Z",
+  "videoSha256": "b6e62ceecd3366c1a3e368134cc97edb658cb55104beecb4df2c657e8385188e",
+  "promptSha256": "2cac244ba4e01721e9b1a2bc83603751ceb1f013c370d9152bdc240fbfd273f4",
+  "clipSha256": "136eccb97b3b88afffd599eebad94060ae4fadd3437189d56af9a3ab9c7ec32e",
+  "scene": "welcome",
+  "review": {
+    "heardOpening": "Envie de donner un coup de main",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0,
+        "spoken": "Envie de donner un coup de main ?",
+        "visibleSeconds": 0,
+        "visible": "Titre en surimpression « S'inscrire comme bénévole depuis son téléphone » sur l'écran mobile",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 1.5,
+        "spoken": "Ouvre le lien reçu, ou scanne le QR code affiché par l’association.",
+        "visibleSeconds": 2.8,
+        "visible": "Disparition du bandeau d'introduction, affichant la page de l'événement « Fête du village de Montvert »",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 5.4,
+        "spoken": "Tu peux choisir ton créneau directement depuis ton téléphone.",
+        "visibleSeconds": 5.4,
+        "visible": "Affichage de la liste des créneaux disponibles sur smartphone (notamment « 07h-09h - Montage »)",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix féminine claire, naturelle et dynamique, parfaitement intelligible."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

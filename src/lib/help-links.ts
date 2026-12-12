@@ -47,6 +47,9 @@ export const ADMIN_HELP_LINKS = {
   "/admin/members/[id]/certificate": { unit: "gerer-les-membres", heading: "Attestation de bénévolat" },
   "/admin/members/[id]/merge": { unit: "doublons-et-fusion", heading: "Fusionner deux fiches en double" },
   "/admin/members/duplicates": { unit: "doublons-et-fusion", heading: "Doublons possibles" },
+  // The front-desk account (#1142) has these two pages and no other; its page is written for it.
+  "/admin/front-desk": { unit: "pointer-les-presences-a-l-accueil" },
+  "/admin/front-desk/events/[id]": { unit: "pointer-les-presences-a-l-accueil" },
   "/admin/search": { unit: "rechercher" },
   "/admin/account": { unit: "se-connecter" },
   // Seven of the page's eight sections are the organisation's settings (#1096); the team and the
@@ -69,7 +72,7 @@ export const SECTION_DOC_LINKS = {
   admin: {
     milestones: { unit: "jalons" },
     adminTeam: { unit: "equipe-d-organisation" },
-    charter: { unit: "charte-du-benevole" },
+    charter: { unit: "convention-des-benevoles" },
   },
   benevole: {
     chooseShifts: { unit: "choisir-ses-creneaux" },

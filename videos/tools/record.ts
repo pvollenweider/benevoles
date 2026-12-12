@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises"
+import { createHash } from "node:crypto"
+import { mkdir, readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { chromium, type Locator, type Page } from "playwright"
 import { launchVideoBrowser, PUBLIC_URL_PROBE_PATH, servedWithPublicUrl, videoAdminEmail, videoRequestProxy } from "../lib/public-hosts"
@@ -16,8 +17,11 @@ if (!reference) throw new Error("Usage: npm run video:record -- <VIDEO_ID>")
 
 const localBaseUrl = (process.env.VIDEO_BASE_URL ?? "http://localhost:43100").replace(/\/$/, "")
 const batch40Public = ["LAST_MINUTE_CHANGES", "SHIFT_ELIGIBILITY_RULES", "MEMBERS_IMPORT"].includes(reference)
-const publicOperator = batch40Public || ["BETA_ACCESS", "SECTORS", "SHIFT_SWAPS", "SECTOR_LEADERS", "PRIVACY_PERSONAL_LINKS", "WORKLOAD_PROTECTION", "ASSIGNMENT_PROPOSALS", "ASSIGNMENT_PUBLICATION", "VOLUNTEER_EVENT_AVAILABILITY"].includes(reference) || reference === "SHIFT_ROSTER_VISIBILITY" || (reference === "PLATFORM_INTERNAL_ADMINISTRATION" && process.env.VIDEO_OPERATOR_PUBLIC === "1") || (reference === "ORG_TEAM_PERMISSIONS" && process.env.VIDEO_PUBLIC_CAPTURE === "1")
-const baseUrl = batch40Public ? `https://${reference === "LAST_MINUTE_CHANGES" ? "formation-imprevus" : "default"}.benevol.app` : publicOperator ? "https://www.benevol.app" : localBaseUrl
+const attendancePublic = reference === "ATTENDANCE_CHECK_IN"
+const frontDeskPublic = reference === "FRONT_DESK_ACCESS"
+const batch41Public = process.env.VIDEO_PUBLIC_CAPTURE === "1"
+const publicOperator = batch41Public || frontDeskPublic || attendancePublic || batch40Public || ["BETA_ACCESS", "SECTORS", "SHIFT_SWAPS", "SECTOR_LEADERS", "PRIVACY_PERSONAL_LINKS", "WORKLOAD_PROTECTION", "ASSIGNMENT_PROPOSALS", "ASSIGNMENT_PUBLICATION", "VOLUNTEER_EVENT_AVAILABILITY", "EVENT_SIGNUP_PAGE_SETTINGS", "EVENT_VISIBILITY_REGISTRATION_WINDOW", "RECURRING_PRESENTATION"].includes(reference) || reference === "SHIFT_ROSTER_VISIBILITY" || (reference === "PLATFORM_INTERNAL_ADMINISTRATION" && process.env.VIDEO_OPERATOR_PUBLIC === "1") || (reference === "ORG_TEAM_PERMISSIONS" && process.env.VIDEO_PUBLIC_CAPTURE === "1")
+const baseUrl = frontDeskPublic ? "https://formation-accueil.benevol.app" : attendancePublic ? "https://formation-jour-j.benevol.app" : batch41Public ? `https://${process.env.VIDEO_ORG ?? "default"}.benevol.app` : batch40Public ? `https://${reference === "LAST_MINUTE_CHANGES" ? "formation-imprevus" : "default"}.benevol.app` : publicOperator ? "https://www.benevol.app" : localBaseUrl
 const host = new URL(localBaseUrl).hostname
 if (host !== "localhost" && host !== "127.0.0.1" && host !== "::1") {
   throw new Error(`Refusing to record against non-local host ${host}`)
@@ -45,7 +49,7 @@ async function metadata(file: string): Promise<AudioMetadata | null> {
 async function settle(page: Page) {
   // Public maps may keep tile requests open; the seven batch 22-7 journeys
   // assert their actual headings and controls after DOM and font readiness.
-  const publicRefresh = ["LAST_MINUTE_CHANGES", "VOLUNTEER_PERSONAL_REGISTRATIONS", "VOLUNTEER_CALENDAR", "PRIVACY_PERSONAL_LINKS", "VOLUNTEER_DISCOVER_EVENT", "VOLUNTEER_REGISTER", "VOLUNTEER_CHOOSE_SHIFTS", "VOLUNTEER_FORM_RECAP", "VOLUNTEER_CONFIRMATION_ERRORS", "VOLUNTEER_SESSION_AVAILABILITY", "VOLUNTEER_EVENT_AVAILABILITY", "ASSIGNMENT_PUBLICATION", "ACCESSIBILITY_KEYBOARD_DISPLAY"].some(id => process.argv.includes(id))
+  const publicRefresh = ["EMAIL_DELIVERY_FAILURES", "EVENT_QUESTIONS", "LAST_MINUTE_CHANGES", "VOLUNTEER_PERSONAL_REGISTRATIONS", "VOLUNTEER_CALENDAR", "PRIVACY_PERSONAL_LINKS", "VOLUNTEER_DISCOVER_EVENT", "VOLUNTEER_REGISTER", "VOLUNTEER_CHOOSE_SHIFTS", "VOLUNTEER_FORM_RECAP", "VOLUNTEER_CONFIRMATION_ERRORS", "VOLUNTEER_SESSION_AVAILABILITY", "VOLUNTEER_EVENT_AVAILABILITY", "ASSIGNMENT_PUBLICATION", "ACCESSIBILITY_KEYBOARD_DISPLAY"].some(id => process.argv.includes(id))
   await page.waitForLoadState(publicRefresh ? "domcontentloaded" : "networkidle")
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" })
   await page.evaluate(() => document.fonts?.ready)
@@ -193,11 +197,11 @@ async function fillVisibly(page: Page, field: Locator, value: string, pauseMs = 
 }
 
 async function main() {
-  // The canonical proves the deployment URL: explicit HTTP capture origins for batch 25-2,
-  // public video domain for the other journeys. Visible local links still fail final review.
+  // The canonical proves the deployment URL: explicit HTTP for local captures
+  // that need it, the public video domain for the other journeys.
   const manifest = await loadManifest(reference!)
   const probeHtml = await (await fetch(`${localBaseUrl}${PUBLIC_URL_PROBE_PATH}`)).text()
-  const localOriginCapture = ["LAST_MINUTE_CHANGES", "PLATFORM_INTERNAL_ADMINISTRATION"].includes(manifest.id) && !publicOperator
+  const localOriginCapture = ["LAST_MINUTE_CHANGES", "PLATFORM_INTERNAL_ADMINISTRATION", "EVENT_QUESTIONS", "EMAIL_DELIVERY_FAILURES", "REGISTRATION_MONITOR_FOLLOWUP"].includes(manifest.id) && !publicOperator
   if (localOriginCapture ? !probeHtml.includes(`<link rel="canonical" href="${baseUrl}${PUBLIC_URL_PROBE_PATH}"`) : !servedWithPublicUrl(probeHtml)) throw new Error("Capture deployment origin does not match the expected canonical URL")
   const product = await pinProductBuildForCapture(localBaseUrl)
   if ((await catalogEntry(reference!)).captureReady === false) throw new Error(`${manifest.id}: real UI recorder and fixture are not ready; refusing a substitute capture`)
@@ -226,11 +230,12 @@ async function main() {
   const durations = new Map(manifest.segments.map((segment) => [segment.id, fallbackTiming ? segment.fallbackDurationMs : audio?.segments[segment.id]?.durationMs ?? segment.fallbackDurationMs]))
   await mkdir(dir, { recursive: true })
   await (await import("../lib/prepare-settings-mailbox")).prepareSettingsMailbox(slug, dir)
-  await rm(rawVideo, { force: true })
+  const archivedCapture = await (await import("../lib/archive-capture")).archiveCapture(dir)
+  if (archivedCapture) console.log(`Previous capture preserved: ${archivedCapture}`)
 
   // Native date controls also depend on Chromium's UI/process locale, not just
   // the context's Accept-Language. Keep French narration separate from this.
-  const batch22French = ["shift-roster-visibility", "beta-access", "sectors", "shift-swaps", "workload-protection", "assignment-proposals", "assignment-publication", "volunteer-event-availability", "volunteer-personal-registrations", "volunteer-calendar", "privacy-personal-links", "volunteer-discover-event", "volunteer-register-mobile", "volunteer-choose-shifts", "volunteer-form-recap", "volunteer-confirmation-errors", "volunteer-session-availability", "accessibility-keyboard-display", "org-email-settings", "org-public-identity", "org-team-permissions", "org-timezone-charter", "organization-activity-log", "email-delivery-failures", "data-exports-archives", "global-search", "platform-internal-administration", "members-management", "members-import", "members-invitations", "members-duplicates-merge", "members-reminders", "volunteer-hours-certificate", "volunteer-badges", "registrations-management", "registrations-place-member", "organizer-monitor-followup", "staffing-gaps", "sector-leaders", "attendance-check-in", "last-minute-changes", "targeted-messages", "reminders-changes", "shift-create-edit-detail", "shift-create-series", "shift-eligibility-rules", "shift-night-dst", "shift-timeline-quick-actions", "shift-waitlist-offer", "shifts-roles-views", "shift-recurrence", "shift-approval", "event-duplicate", "event-archive-delete", "event-milestones", "event-program-pages-qr", "event-questions", "event-reports", "event-visibility-registration-window", "event-activity-log", "admin-navigation", "admin-features-tour", "masterclass-03-first-steps", "event-create-blank", "event-create-template", "organizer-create-publish", "event-review-publish"].includes(slug)
+  const batch22French = ["volunteer-org-registrations", "front-desk-access", "shift-roster-visibility", "beta-access", "sectors", "shift-swaps", "workload-protection", "assignment-proposals", "assignment-publication", "volunteer-event-availability", "volunteer-personal-registrations", "volunteer-calendar", "privacy-personal-links", "volunteer-discover-event", "volunteer-register-mobile", "volunteer-choose-shifts", "volunteer-form-recap", "volunteer-confirmation-errors", "volunteer-session-availability", "accessibility-keyboard-display", "org-email-settings", "org-public-identity", "org-team-permissions", "org-timezone-charter", "organization-activity-log", "email-delivery-failures", "data-exports-archives", "global-search", "platform-internal-administration", "members-management", "members-import", "members-invitations", "members-duplicates-merge", "members-reminders", "volunteer-hours-certificate", "volunteer-badges", "registrations-management", "registrations-place-member", "organizer-monitor-followup", "staffing-gaps", "sector-leaders", "attendance-check-in", "last-minute-changes", "message-templates", "targeted-messages", "reminders-changes", "shift-create-edit-detail", "shift-create-series", "shift-eligibility-rules", "shift-night-dst", "shift-timeline-quick-actions", "shift-waitlist-offer", "shifts-roles-views", "shift-recurrence", "shift-approval", "event-duplicate", "event-archive-delete", "event-milestones", "event-program-pages-qr", "event-questions", "event-reports", "event-visibility-registration-window", "event-activity-log", "admin-navigation", "admin-features-tour", "masterclass-03-first-steps", "event-create-blank", "event-create-template", "organizer-create-publish", "event-review-publish"].includes(slug)
   const questionsFrenchLauncher = (batch22French || ["event-questions", "volunteer-hours-certificate", "admin-navigation", "volunteer-confirmation-errors", "members-import", "data-exports-archives"].includes(slug)) && process.platform === "darwin"
   const frenchChromiumRevision = batch22French || slug === "members-import" ? "1254" : "1243"
   if (questionsFrenchLauncher && chromium.executablePath() !== `/Users/pol/Library/Caches/ms-playwright/chromium-${frenchChromiumRevision}/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`) throw new Error("Questions French launcher must be reverified against the current Playwright Chromium binary")
@@ -325,7 +330,7 @@ async function main() {
     try {
       await action(at)
     } catch (error) {
-      if (["beta-access", "sectors", "shift-swaps", "workload-protection", "assignment-proposals", "assignment-publication", "volunteer-event-availability", "members-management", "members-import", "members-invitations", "members-duplicates-merge", "members-reminders", "volunteer-hours-certificate", "volunteer-badges", "registrations-management", "registrations-place-member", "organizer-monitor-followup", "staffing-gaps", "sector-leaders", "attendance-check-in", "last-minute-changes", "targeted-messages", "reminders-changes", "shift-create-edit-detail", "shift-create-series", "shift-eligibility-rules", "shift-night-dst", "shift-timeline-quick-actions", "shift-waitlist-offer", "shifts-roles-views", "shift-recurrence", "shift-approval"].includes(slug)) {
+      if (["privacy-personal-links", "volunteer-confirmation-errors", "event-program-pages-qr", "org-email-settings", "front-desk-access", "beta-access", "sectors", "shift-swaps", "workload-protection", "assignment-proposals", "assignment-publication", "volunteer-event-availability", "members-management", "members-import", "members-invitations", "members-duplicates-merge", "members-reminders", "volunteer-hours-certificate", "volunteer-badges", "registrations-management", "registrations-place-member", "organizer-monitor-followup", "staffing-gaps", "sector-leaders", "attendance-check-in", "last-minute-changes", "message-templates", "targeted-messages", "reminders-changes", "shift-create-edit-detail", "shift-create-series", "shift-eligibility-rules", "shift-night-dst", "shift-timeline-quick-actions", "shift-waitlist-offer", "shifts-roles-views", "shift-recurrence", "shift-approval"].includes(slug)) {
         await mkdir(path.join(dir, "review"), { recursive: true })
         await page.screenshot({ path: path.join(dir, "review", "rehearsal-failure.png") }).catch(() => {})
         await writeFile(path.join(dir, "review", "rehearsal-failure.json"), JSON.stringify({ scene: id, url: page.url(), elapsedMs: Math.round(performance.now() - startedAt), error: String(error), purpose: rehearsal ? "rehearsal" : "narration-timed" }, null, 2))
@@ -376,7 +381,7 @@ async function main() {
       if (!(await heading.isVisible())) throw new Error("Demo event not found; run scripts/seed-demo.ts on the local database first")
     } else if (slug !== "volunteer-form-recap" && slug !== "volunteer-confirmation-errors") {
       await page.goto(`${baseUrl}/admin/login`)
-      await page.getByLabel("Email").fill(slug === "platform-internal-administration" ? "video.operator.platform@example.org" : slug === "privacy-personal-links" ? "video.privacy.a.owner@example.org" : slug === "last-minute-changes" ? "video.last-minute.owner@example.org" : slug === "organization-activity-log" ? "video.org-activity.owner@example.org" : slug === "data-exports-archives" ? "video.exports.owner@example.org" : betaSlugs.includes(slug) ? (await import("../lib/record-beta-features")).BETA_OWNER_EMAIL : slug === "workload-protection" ? (await import("../lib/record-workload-protection")).WORKLOAD_OWNER_EMAIL : slug === "assignment-proposals" ? (await import("../lib/record-assignment-proposals")).PROPOSALS_OWNER_EMAIL : slug === "assignment-publication" ? (await import("../lib/record-assignment-publication")).PUBLICATION_OWNER_EMAIL : slug === "volunteer-event-availability" ? (await import("../lib/record-volunteer-event-availability")).VOLUNTEER_AVAILABILITY_OWNER_EMAIL : videoAdminEmail())
+      await page.getByLabel("Email").fill(slug === "platform-internal-administration" ? "video.operator.platform@example.org" : slug === "privacy-personal-links" ? "video.privacy.a.owner@example.org" : slug === "last-minute-changes" ? "video.last-minute.owner@example.org" : slug === "organization-activity-log" ? "video.org-activity.owner@example.org" : slug === "data-exports-archives" ? "video.exports.owner@example.org" : betaSlugs.includes(slug) ? (await import("../lib/record-beta-features")).BETA_OWNER_EMAIL : slug === "workload-protection" ? (await import("../lib/record-workload-protection")).WORKLOAD_OWNER_EMAIL : slug === "assignment-proposals" ? (await import("../lib/record-assignment-proposals")).PROPOSALS_OWNER_EMAIL : slug === "assignment-publication" ? (await import("../lib/record-assignment-publication")).PUBLICATION_OWNER_EMAIL : slug === "volunteer-event-availability" ? (await import("../lib/record-volunteer-event-availability")).VOLUNTEER_AVAILABILITY_OWNER_EMAIL : slug === "event-signup-page-settings" ? (await import("../lib/record-signup-page-settings")).SIGNUP_SETTINGS_OWNER_EMAIL : slug === "presentation-permanences" ? (await import("../lib/record-recurring-presentation")).REPAIR_OWNER_EMAIL : videoAdminEmail())
       await page.getByLabel("Mot de passe").fill(process.env.ORG_ADMIN_PASSWORD ?? "e2e-org-admin-password")
       await page.getByRole("button", { name: "Se connecter" }).click()
       if (slug === "platform-internal-administration") await (await import("../lib/operator-second-factor")).passOperatorSecondFactor(page)
@@ -431,11 +436,12 @@ async function main() {
       }
     }
 
-    if (slug === "targeted-messages" || slug === "staffing-gaps" || slug === "registrations-place-member" || slug === "registrations-management" || slug === "members-reminders" || slug === "members-invitations" || slug === "sector-leaders" || slug === "volunteer-personal-registrations" || slug === "volunteer-session-availability" || slug === "volunteer-calendar") {
+    if (slug === "message-templates" || slug === "targeted-messages" || slug === "staffing-gaps" || slug === "registrations-place-member" || slug === "registrations-management" || slug === "members-reminders" || slug === "members-invitations" || slug === "sector-leaders" || slug === "volunteer-personal-registrations" || slug === "volunteer-session-availability" || slug === "volunteer-calendar") {
       const href = await page.getByRole("link", { name: "Fête du village de Montvert" }).first().getAttribute("href")
       if (!href) throw new Error("Seed event link not found")
       featureEventId = href.split("/").filter(Boolean).at(-1)!
-      await page.goto(slug === "targeted-messages" ? `${baseUrl}/admin/events/${featureEventId}/message` : slug === "staffing-gaps" ? `${baseUrl}/admin/events/${featureEventId}` : slug === "registrations-place-member" || slug === "registrations-management" ? `${baseUrl}/admin/events/${featureEventId}/registrations` : slug === "members-invitations" || slug === "members-reminders" ? `${baseUrl}/admin/events/${featureEventId}/invitations` : slug === "sector-leaders" ? `${baseUrl}/admin/events/${featureEventId}/sector-leaders` : `${baseUrl}/my/demo-volunteer-camille-0001`); await settle(page)
+      const personalTour = ["volunteer-personal-registrations", "volunteer-calendar"].includes(slug) ? (await import("../lib/org-registrations-fixture")).personalTourOrgToken : null
+      await page.goto(personalTour ? `${baseUrl}/mes-inscriptions/${personalTour}` : slug === "message-templates" ? `${baseUrl}/admin/settings/admins` : slug === "targeted-messages" ? `${baseUrl}/admin/events/${featureEventId}/message` : slug === "staffing-gaps" ? `${baseUrl}/admin/events/${featureEventId}` : slug === "registrations-place-member" || slug === "registrations-management" ? `${baseUrl}/admin/events/${featureEventId}/registrations` : slug === "members-invitations" || slug === "members-reminders" ? `${baseUrl}/admin/events/${featureEventId}/invitations` : slug === "sector-leaders" ? `${baseUrl}/admin/events/${featureEventId}/sector-leaders` : `${baseUrl}/my/demo-volunteer-camille-0001`); await settle(page)
     }
 
     if (slug === "event-activity-log") {
@@ -549,7 +555,9 @@ async function main() {
     recording = true
     startedAt = performance.now()
 
-    if (slug === "shift-roster-visibility") {
+    if (slug === "volunteer-org-registrations") {
+      await (await import("../lib/record-org-registrations")).recordOrgRegistrations({ page, mailbox: mailpitBase, scene, tap })
+    } else if (slug === "shift-roster-visibility") {
       await (await import("../lib/record-shift-roster")).recordShiftRoster({ page, base: baseUrl, dir, scene, tap, settle, fill: fillVisibly })
     } else if (betaSlugs.includes(slug)) {
       const beta = await import("../lib/record-beta-features")
@@ -557,6 +565,15 @@ async function main() {
       if (slug === "beta-access") await beta.recordBetaAccess({ ...tools, operator: betaSessions!.operator, owner: betaSessions!.owner })
       else if (slug === "sectors") await beta.recordSectors(tools)
       else await beta.recordShiftSwaps(tools)
+    } else if (slug === "presentation-benevol-app") {
+      // The product presentation: a village fête from preparation to review, on the demo organisation.
+      await (await import("../lib/record-product-presentation")).recordProductPresentation({ page, base: baseUrl, publicUrl: `${baseUrl}/${eventSlug}?org=${encodeURIComponent(org)}`, title: manifest.title, scene, tap, settle, fill: fillVisibly })
+    } else if (slug === "presentation-permanences") {
+      // The permanences presentation: a repair café season, its own organisation and recorder.
+      await (await import("../lib/record-recurring-presentation")).recordRecurringPresentation({ page, base: baseUrl, title: manifest.title, scene, tap, settle, fill: fillVisibly })
+    } else if (slug === "event-signup-page-settings") {
+      // The sign-up page settings: its own organisation and recorder.
+      await (await import("../lib/record-signup-page-settings")).recordSignupPageSettings({ page, base: baseUrl, title: manifest.title, scene, tap, settle, typeNaturally })
     } else if (slug === "workload-protection") {
       // Breaks and workload protection (#1171): its own organisation and recorder.
       await (await import("../lib/record-workload-protection")).recordWorkloadProtection({ page, base: baseUrl, title: manifest.title, scene, tap, settle, typeNaturally })
@@ -577,9 +594,13 @@ async function main() {
       await page.screencast.showChapter(manifest.title, { description: "Le parcours bénévole, simplement", duration: 2_300 })
     })
 
-    const shift = page.getByRole("button", { name: /^15h–18h \d+\/\d+, Accueil : sélectionner/ })
+    // A phone opens on the list (#1407): the list item is named by its visible text.
+    const shift = page.getByRole("button", { name: /^15h–18h · Accueil\b/ })
     await scene("discover", async () => {
-      await shift.scrollIntoViewIfNeeded()
+      const display = page.getByRole("group", { name: "Affichage des créneaux" })
+      await display.getByRole("button", { name: "Liste", exact: true, pressed: true }).waitFor()
+      await display.evaluate(group => group.scrollIntoView({ block: "start" }))
+      await shift.waitFor()
       await page.waitForTimeout(700)
     })
 
@@ -592,21 +613,31 @@ async function main() {
       await page.getByRole("heading", { name: "Tes informations" }).waitFor()
     })
 
-    const stamp = Date.now()
+    const registrationEmail = "alex.martin@example.org"
+    const confirmationQuery = `to:${registrationEmail} subject:"Inscription confirmée"`
+    const confirmationMessages = async () => {
+      const response = await page.request.get(`${mailpitBase}/api/v1/search`, { params: { query: confirmationQuery } })
+      if (!response.ok()) throw new Error("Mobile confirmation mailbox unavailable")
+      const body = await response.json() as { messages?: { ID: string; To: { Address: string }[] }[] }
+      return (body.messages ?? []).filter(mail => mail.To.some(recipient => recipient.Address === registrationEmail))
+    }
+    const previousConfirmations = new Set((await confirmationMessages()).map(mail => mail.ID))
     await scene("details", async () => {
       await fillVisibly(page, page.getByRole("textbox", { name: "Prénom", exact: true }), "Alex", 180)
       await fillVisibly(page, page.getByRole("textbox", { name: "Nom", exact: true }), "Martin", 180)
-      await fillVisibly(page, page.getByRole("textbox", { name: "Email", exact: true }), `alex.martin.video.${stamp}@example.org`, 180)
+      await fillVisibly(page, page.getByRole("textbox", { name: "Email", exact: true }), registrationEmail, 180)
       await fillVisibly(page, page.getByRole("textbox", { name: /Téléphone/, exact: true }), "079 000 12 34", 180)
     })
 
-    await scene("preferences", async () => {
+    await scene("preferences", async at => {
       const size = page.getByRole("radio", { name: "M", exact: true })
       await size.scrollIntoViewIfNeeded()
       await tap(page, size)
       const charter = page.locator("label").filter({ hasText: "J'ai lu et j'accepte" }).getByRole("checkbox")
+      await at(0.32) /* mid-sentence: accept the charter on « accepte la convention » */
       await tap(page, charter)
       const privacy = page.getByRole("checkbox", { name: /^J'accepte que l'association qui organise cet événement/ })
+      await at(0.57) /* mid-sentence: accept the use of data when it is named */
       await tap(page, privacy)
     })
 
@@ -614,18 +645,46 @@ async function main() {
       const submit = page.getByRole("button", { name: "Confirmer mon inscription" })
       await at("Un dernier coup d’œil au")
       await page.getByText(/^Tes créneaux/).filter({ visible: true }).first().scrollIntoViewIfNeeded()
-      await at("confirme ton inscription.")
+      await at(0.54) /* mid-sentence: bring the button into view after showing the recap */
       await submit.scrollIntoViewIfNeeded()
+      await at(0.8) /* mid-sentence: confirm after the spoken instruction begins */
       await tap(page, submit)
       await page.waitForURL(new RegExp(`/${eventSlug}/success`), { timeout: 20_000 })
-      await page.getByRole("heading", { name: /inscription confirmée|demande d'inscription reçue/i }).waitFor()
+      await page.getByRole("heading", { name: "Demande d'inscription reçue", exact: true }).waitFor()
     })
 
-    await scene("success", async () => {
-      // A public sign-up without proof of the address: the neutral page sends to the emails (AUTHZ-01).
+    await scene("success", async at => {
       const emailNotice = page.getByText(/^Merci pour ton engagement\. Vérifie tes emails/)
       await emailNotice.scrollIntoViewIfNeeded()
-      await page.waitForTimeout(900)
+      await at("Ouvre le courriel de confirmation")
+      const incoming = (await confirmationMessages()).filter(mail => !previousConfirmations.has(mail.ID))
+      if (incoming.length !== 1) throw new Error("Expected one new mobile confirmation email")
+      const message = await page.request.get(`${mailpitBase}/api/v1/message/${encodeURIComponent(incoming[0].ID)}`)
+      if (!message.ok()) throw new Error("The received mobile confirmation could not be read")
+      const body = await message.json() as { HTML?: string }
+      if (!body.HTML) throw new Error("The received mobile confirmation has no HTML body")
+      // Render the exact MIME body at phone width, without Mailpit's desktop chrome.
+      await page.goto("about:blank")
+      await page.setContent(body.HTML, { waitUntil: "domcontentloaded" })
+      const { ORG_EMAIL_SCOPE_SENTENCE } = await import("../../src/lib/org-personal-page")
+      const button = page.getByRole("link", { name: "Mes inscriptions", exact: true })
+      const target = new URL(await button.getAttribute("href") ?? "")
+      if (target.hostname !== "default.benevol.app" || !target.pathname.startsWith("/mes-inscriptions/")) {
+        throw new Error("The email does not open the organisation's registrations")
+      }
+      const scope = ORG_EMAIL_SCOPE_SENTENCE("Fêtes de Montvert")
+      const scopeText = page.getByText(scope, { exact: true })
+      await scopeText.waitFor()
+      await button.scrollIntoViewIfNeeded()
+      for (const element of [button, scopeText]) {
+        const frame = await element.boundingBox()
+        if (!frame || frame.y < 0 || frame.y + frame.height > manifest.viewport.height) throw new Error("Mobile confirmation text is outside the viewport")
+      }
+      await page.screenshot()
+      await writeFile(path.join(dir, "mobile-confirmation-mail.json"), JSON.stringify({
+        messageId: incoming[0].ID, recipient: registrationEmail, button: "Mes inscriptions", scope,
+        htmlSha256: createHash("sha256").update(body.HTML).digest("hex"),
+      }, null, 2) + "\n")
     })
     } else if (slug === "admin-navigation") {
       await scene("welcome", async () => {
@@ -990,9 +1049,9 @@ async function main() {
         await page.goto(`${baseUrl}/admin/settings/admins`); await settle(page)
       })
 
-      await page.screencast.showChapter("La charte", { description: "Le cadre accepté par chaque bénévole", duration: 1_400 })
+      await page.screencast.showChapter("La convention", { description: "Le cadre accepté par chaque bénévole", duration: 1_400 })
       await scene("charter", async (at) => {
-        const heading = page.getByRole("heading", { name: "Charte des bénévoles" })
+        const heading = page.getByRole("heading", { name: "Convention des bénévoles" })
         await heading.scrollIntoViewIfNeeded()
         const panel = heading.locator("xpath=ancestor::div[contains(@class,'rounded-2xl')]")
         const charter = panel.locator("textarea")
@@ -1001,8 +1060,8 @@ async function main() {
         await tap(page, insurance)
         await at(0.23) /* mid-sentence */
         await tap(page, insurance)
-        await at("Réinitialiser la charte par défaut")
-        await tap(page, panel.getByRole("button", { name: "Réinitialiser la charte par défaut", exact: true }))
+        await at("Réinitialiser la convention par défaut")
+        await tap(page, panel.getByRole("button", { name: "Réinitialiser la convention par défaut", exact: true }))
         const completeText = await charter.inputValue()
         if (!completeText.includes("dès que possible") || !completeText.includes("3. L'organisation")) {
           throw new Error("Current complete convention required: do not capture the obsolete build or the one-sentence test text")
@@ -1028,9 +1087,9 @@ async function main() {
         await page.locator("label").filter({ hasText: "J'ai lu et j'accepte" }).scrollIntoViewIfNeeded()
         await at("Ouvrez la convention depuis le")
         await tap(page, page.getByRole("button", { name: "convention des bénévoles" }))
-        await page.getByRole("dialog", { name: "Convention des Bénévoles" }).waitFor()
+        await page.getByRole("dialog", { name: "Convention des bénévoles" }).waitFor()
         await at("faisons-le défiler pour lire aussi")
-        const dialog = page.getByRole("dialog", { name: "Convention des Bénévoles" })
+        const dialog = page.getByRole("dialog", { name: "Convention des bénévoles" })
         const box = await dialog.boundingBox()
         if (!box) throw new Error("Convention dialog is not visible")
         const previousScroll = await dialog.evaluate(element => [element, ...element.querySelectorAll("*")].reduce((sum, node) => sum + node.scrollTop, 0))
@@ -1052,7 +1111,7 @@ async function main() {
         await page.locator("label").filter({ hasText: "J'ai lu et j'accepte" }).scrollIntoViewIfNeeded()
         await at("Une modification de votre texte")
         await page.goto(`${baseUrl}/admin/settings/admins`); await settle(page)
-        await page.getByRole("heading", { name: "Charte des bénévoles", exact: true }).scrollIntoViewIfNeeded()
+        await page.getByRole("heading", { name: "Convention des bénévoles", exact: true }).scrollIntoViewIfNeeded()
         await at("Pour une information urgente, utilisez")
         await page.goto(`${baseUrl}/admin/events/${featureEventId}/message`); await settle(page)
         await page.getByRole("heading", { name: "Messages", exact: true }).scrollIntoViewIfNeeded()
@@ -1241,7 +1300,8 @@ async function main() {
         await page.getByRole("dialog").waitFor()
         createdBar = await newBarAfter(before)
         drawnEnd = await page.getByRole("dialog").getByLabel("Fin", { exact: true }).inputValue()
-        await at("Donnez-lui un libellé")
+        await at("Le créneau est créé")
+        await at(0.58) /* source-audio onset: « Donnez-lui » is 10.72 s; the silence-only sentence estimate was 2 s late */
         await typeQuickAction(page.getByRole("dialog").getByLabel("Libellé", { exact: true }), drawnLabel)
         await at("Donnez-lui un libellé, ajustez les")
         await tap(page, page.getByRole("dialog").getByLabel("Places", { exact: true }))
@@ -1441,10 +1501,11 @@ async function main() {
         const rows = page.locator("tr").filter({ hasText: "Buvette série" })
         if (await rows.count() !== 6) throw new Error("Series result must contain exactly six actual shifts")
         const first = rows.first()
+        await first.evaluate(element => element.scrollIntoView({ block: "center" }))
         await first.getByText("0/4", { exact: true }).waitFor()
         for (let index = 1; index < 6; index++) await rows.nth(index).getByText("0/3", { exact: true }).waitFor()
         await at("quatre places pour la première relève")
-        await first.evaluate(element => element.scrollIntoView({ block: "center" }))
+        await first.getByText("0/4", { exact: true }).waitFor()
         await at("Une série bien découpée facilite")
         await rows.last().scrollIntoViewIfNeeded()
       })
@@ -1575,12 +1636,11 @@ async function main() {
         if (await date.count()) {
           await tap(page, date)
           await date.selectOption({ index: 1 })
-          await page.waitForTimeout(500)
         }
         await at("La date, l’heure de début")
-        await fillVisibly(page, page.getByLabel(/^Début(?: \*)?$/), "18:00", 850)
+        await fillVisibly(page, page.getByLabel(/^Début(?: \*)?$/), "18:00", 150)
         await at("La date, l’heure de début")
-        await fillVisibly(page, page.getByLabel(/^Fin(?: \*)?$/), "21:30", 850)
+        await fillVisibly(page, page.getByLabel(/^Fin(?: \*)?$/), "21:30", 150)
         await at("La capacité indique combien de")
         await enterDetailText(page.getByLabel(/^Places(?: \*)?$/), "3")
         if (await page.getByLabel(/^Début(?: \*)?$/).inputValue() !== "18:00" || await page.getByLabel(/^Fin(?: \*)?$/).inputValue() !== "21:30") throw new Error("Detailed shift hours must match the visible actual form values")
@@ -1696,6 +1756,16 @@ async function main() {
         if (await timeline.getAttribute("aria-pressed") !== "true") throw new Error("Timeline view was not selected")
       })
     } else if (slug === "shift-waitlist-offer") {
+      const waitlistMailApi = "http://localhost:48026/api/v1/messages?limit=1000"
+      type WaitlistMail = { ID: string; Subject: string; To: { Address: string }[] }
+      const readWaitlistInbox = async () => {
+        const response = await page.request.get(waitlistMailApi)
+        if (!response.ok()) throw new Error("Local waitlist mailbox unavailable")
+        return (await response.json() as { messages: WaitlistMail[] }).messages
+      }
+      const priorIds = new Set((await readWaitlistInbox()).map(mail => mail.ID))
+      let offerPath = ""
+      let waitlistMailId = ""
       const waitlistShift = await page.evaluate(async (eventId) => {
         const response = await fetch(`/api/admin/events/${eventId}`)
         if (!response.ok) throw new Error(`Cannot load event: ${response.status}`)
@@ -1751,13 +1821,31 @@ async function main() {
       await scene("release", async (at) => {
         await page.goto(`${baseUrl}/my/demo-waitlist-release-zoe-0001`); await settle(page)
         await page.getByRole("heading", { name: /Mes inscriptions/ }).waitFor()
-        await at(0.28) /* mid-sentence */
+        await at("Quand une personne confirmée se désinscrit")
         await tap(page, page.getByRole("button", { name: `Annuler le créneau ${waitlistShift.label}` }))
         await page.getByRole("alertdialog").waitFor()
-        await at(0.52) /* mid-sentence */
+        await at("Une offre est envoyée à la première personne en attente")
         await tap(page, page.getByRole("button", { name: "Oui, annuler" }))
         await page.getByText(/annulée/i).first().waitFor()
-        await at(0.78) /* mid-sentence */
+        let message: WaitlistMail | undefined
+        for (let attempt = 0; attempt < 40 && !message; attempt++) {
+          message = (await readWaitlistInbox()).find(mail =>
+            !priorIds.has(mail.ID) && mail.Subject.includes("Une place s'est libérée") &&
+            mail.To.some(to => to.Address === "camille.rochat@example.org"))
+          if (!message) await page.waitForTimeout(250)
+        }
+        if (!message) throw new Error("Expected a newly delivered event offer for Camille")
+        await at("Ouvrons le courriel reçu par Camille")
+        await page.goto(`http://localhost:48026/view/${encodeURIComponent(message.ID)}`)
+        const body = page.frameLocator("iframe")
+        const offer = body.getByRole("link", { name: "Confirmer ma participation", exact: true })
+        await offer.evaluate(element => element.scrollIntoView({ block: "center", behavior: "instant" }))
+        const box = await offer.boundingBox()
+        const href = await offer.getAttribute("href")
+        if (!box || box.y < 264 || box.y + box.height > 800 || !href) throw new Error("Event offer must be readable within the mail crop")
+        offerPath = new URL(href).pathname
+        if (offerPath !== "/waitlist/demo-waitlist-camille-0001/confirm") throw new Error("Offer link must open Camille’s single waitlist place")
+        waitlistMailId = message.ID
       })
 
       await scene("volunteer", async (at) => {
@@ -1769,7 +1857,10 @@ async function main() {
         await at(0.26) /* mid-sentence */
         await offeredCard.getByText(/Confirme avant/).scrollIntoViewIfNeeded()
         await at("Le lien Prendre la place ouvre")
-        await tap(page, offeredCard.getByRole("link", { name: `Prendre la place : ${waitlistShift.label}`, exact: true }))
+        const offer = offeredCard.getByRole("link", { name: `Prendre la place : ${waitlistShift.label}`, exact: true })
+        const href = await offer.getAttribute("href")
+        if (!href || new URL(href, baseUrl).pathname !== offerPath) throw new Error("Personal page and email must open the same offer")
+        await tap(page, offer)
         await page.getByRole("button", { name: "Prendre la place", exact: true }).waitFor()
         const unchangedOffer = await (await page.request.get(`${baseUrl}/api/public/registrations/demo-waitlist-camille-0001`)).json()
         if (!unchangedOffer.registrations.some((registration: { status: string; shift: { id: string } }) => registration.status === "offered" && registration.shift.id === waitlistShift.id)) throw new Error("Opening an offer must leave it offered")
@@ -1798,6 +1889,7 @@ async function main() {
         await at(0.62) /* mid-sentence */
         await offeredRow.getByText("Place proposée", { exact: true }).scrollIntoViewIfNeeded()
       })
+      await writeFile(path.join(dir, "waitlist-offer-checks.json"), JSON.stringify({ mailId: waitlistMailId, currentOfferDelivered: true, eventSpecificOfferLinkVerified: true, offeredStateUnchangedByOpening: true }, null, 2) + "\n")
     } else if (slug === "shift-approval") {
       await page.goto(`${baseUrl}/admin/events/${featureEventId}/shifts`); await settle(page)
       await scene("welcome", async () => {
@@ -1966,7 +2058,7 @@ async function main() {
         await page.screenshot({ path: path.join(dir, "review", "product-quota-frise.png") })
         await writeFile(path.join(dir, "review", "product-quota-frise.json"), JSON.stringify({ url: page.url(), elapsedMs: Math.round(performance.now() - startedAt), visibleBarText: quotaText, accessibleName: await limited.getAttribute("aria-label"), check: "Quota reason checked in the visible label under the bar, with the button accessible name checked separately" }, null, 2))
         if (!/limite/i.test(quotaText)) throw new Error("Product bug: Frise quota reached is only in the accessible name, absent from visible bar text; exact frame/URL in review/product-quota-frise.*")
-        await at("Elle peut d’abord retirer un")
+        // Show the full reason during the sentence that describes the limit.
         await tap(page, page.getByRole("button", { name: "Liste", exact: true }))
         const listQuota = page.getByRole("button", { name: /Buvette.*Limite de 2 créneaux par personne atteinte/i }).first()
         await listQuota.scrollIntoViewIfNeeded()
@@ -2120,6 +2212,9 @@ async function main() {
         await page.goto(`${publicEventUrl}/faq`); await settle(page)
         await page.getByRole("heading", { name: "Questions fréquentes" }).waitFor()
         await at("Tu peux revenir au planning")
+        // This narration joins the two sentences without a clean pause.
+        // Hold the FAQ until the actual onset of « Tu peux revenir ».
+        if (!quickRehearsal) await page.waitForTimeout(1500)
         await page.goto(publicEventUrl); await settle(page)
       })
 
@@ -2153,24 +2248,43 @@ async function main() {
         await reserved.focus()
       })
 
-      await page.screencast.showChapter("Sur téléphone", { description: "Faire défiler sans perdre les détails", duration: 1_400 })
+      await page.screencast.showChapter("Sur téléphone", { description: "De la liste à la frise", duration: 1_400 })
+      let portraitStart = 0
       await scene("mobile", async (at) => {
+        portraitStart = Math.round(performance.now() - startedAt)
         await page.setViewportSize({ width: 390, height: 800 })
+        const mobileEmulation = await page.context().newCDPSession(page)
+        await mobileEmulation.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 })
+        await mobileEmulation.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 800, deviceScaleFactor: 1, mobile: true, screenWidth: 390, screenHeight: 800 })
         await page.goto(`${baseUrl}/${eventSlug}?org=${encodeURIComponent(org)}`); await settle(page)
-        const hint = page.getByText(/Fais défiler pour voir toutes les plages/).first()
-        await hint.scrollIntoViewIfNeeded()
-        await at("Glisse doucement pour parcourir la")
+        await page.getByText("Pour voir la journée en frise, tourne le téléphone ou touche « Frise ».").waitFor({ state: "visible" })
+        const display = page.getByRole("group", { name: "Affichage des créneaux" })
+        await display.getByRole("button", { name: "Liste", exact: true, pressed: true }).waitFor()
+        await display.evaluate(group => group.scrollIntoView({ block: "start" }))
+        await page.getByRole("list", { name: /Créneaux du/ }).first().waitFor()
+        await at("Touche Frise pour retrouver")
+        await tap(page, display.getByRole("button", { name: "Frise", exact: true }))
         const timeline = page.getByRole("region", { name: /Planning du/ }).first()
-        await timeline.evaluate((element) => { element.scrollLeft = element.scrollWidth * 0.46 })
-        await at(0.65) /* mid-sentence: continue the demonstrated horizontal swipe */
-        await timeline.evaluate((element) => { element.scrollLeft = element.scrollWidth })
-        await at("Tu retrouves les heures, les")
-        await page.getByText(/Brunch/).first().scrollIntoViewIfNeeded()
+        await page.getByText(/Fais défiler pour voir toutes les plages/).first().scrollIntoViewIfNeeded()
+        await at("Glisse dans la frise")
+        const didScroll = await timeline.evaluate(element => {
+          element.scrollLeft = element.scrollWidth
+          return element.scrollLeft > 0
+        })
+        if (!didScroll) throw new Error("The portrait Frise did not scroll horizontally")
+        await at("Descends ensuite pour retrouver")
+        const sunday = page.getByRole("region", { name: /Planning du/ }).nth(1)
+        await sunday.getByText(/Brunch/).waitFor()
+        await sunday.evaluate(day => day.scrollIntoView({ block: "start" }))
+        await mobileEmulation.send("Emulation.setTouchEmulationEnabled", { enabled: false })
+        await mobileEmulation.send("Emulation.clearDeviceMetricsOverride")
+        await mobileEmulation.detach()
       })
+      portraitFrames.push({ startMs: portraitStart, endMs: Math.round(performance.now() - startedAt), width: 390, height: 800 })
+      await page.setViewportSize({ width: 1280, height: 800 })
 
       await page.screencast.showChapter("Une invitation personnelle", { description: "Le bon accès, sans inscription automatique", duration: 1_400 })
       await scene("invitation", async (at) => {
-        await page.setViewportSize({ width: 1280, height: 800 })
         await page.goto(`${baseUrl}/${eventSlug}?org=${encodeURIComponent(org)}&token=demo-invite-julien-security-0001`); await settle(page)
         const security = page.getByRole("button", { name: /, Sécurité[^:]* : sélectionner/ }).first()
         await security.scrollIntoViewIfNeeded()
@@ -2328,9 +2442,9 @@ async function main() {
         await typeNaturally(page, page.getByLabel(/Commentaire/), "Je prévois une pause avant la nuit.")
       })
       await scene("agreement", async (at) => {
-        await at("Ouvre la Convention des Bénévoles")
+        await at("Ouvre la convention des bénévoles")
         await tap(page, page.getByRole("button", { name: "convention des bénévoles" }))
-        await page.getByRole("dialog", { name: "Convention des Bénévoles" }).waitFor()
+        await page.getByRole("dialog", { name: "Convention des bénévoles" }).waitFor()
         await at(0.44) /* mid-sentence */
         await tap(page, page.getByRole("button", { name: "J'ai lu et j'accepte" }))
         await at("Lire puis cocher ces deux")
@@ -2363,9 +2477,13 @@ async function main() {
       for (const status of ["active", "waiting", "offered", "requested"]) {
         if (!initial.registrations.some((r: { status: string }) => r.status === status)) throw new Error(`Personal demo missing ${status}`)
       }
+      const orgPage = page.url()
       await scene("welcome", async (at) => {
-        await page.screencast.showChapter(manifest.title, { description: "Ton planning et tes choix, depuis ton lien personnel", duration: 2_300 })
-        await page.getByRole("heading", { name: "Mes inscriptions" }).waitFor()
+        await page.getByRole("heading", { name: "Toutes mes inscriptions", exact: true }).waitFor()
+        await at("Pour les détails")
+        const list = page.getByRole("region", { name: "Tous tes créneaux à venir" })
+        await tap(page, list.getByRole("link", { name: /Voir l’événement|Voir l'événement/ }).first())
+        await page.getByRole("heading", { name: "Mes inscriptions", exact: true }).waitFor()
         await at("Ici, Camille a une place")
         await page.getByText(/Créneau sur validation/).scrollIntoViewIfNeeded()
       })
@@ -2438,98 +2556,81 @@ async function main() {
         await at("Retirer une inscription ne supprime")
         await page.getByRole("button", { name: /: sélectionner/ }).first().scrollIntoViewIfNeeded()
       })
+      await scene("renew", async at => {
+        await page.goto(orgPage)
+        const renew = page.getByRole("button", { name: "Renouveler mon lien", exact: true })
+        await renew.scrollIntoViewIfNeeded()
+        await at("Si tu penses l’avoir partagé")
+        await tap(page, renew)
+        await page.getByText(/^Ton lien a été renouvelé/).waitFor()
+      })
     } else if (slug === "volunteer-calendar") {
-      const personalUrl = `${baseUrl}/my/demo-volunteer-camille-0001`
-      const initialCalendar = await page.evaluate(async () => (await fetch("/api/public/registrations/demo-volunteer-camille-0001")).json())
-      const nightDate = initialCalendar.registrations.find((r: { shift: { label: string } }) => r.shift.label === "Rangement de nuit — calendrier")?.shift.date.slice(0, 10)
-      if (!nightDate) throw new Error("Calendar fixture is missing its overnight shift")
+      const { personalTourOrgToken } = await import("../lib/org-registrations-fixture")
+      const personalUrl = `${baseUrl}/mes-inscriptions/${personalTourOrgToken}`
+      const initial = await page.evaluate(async () => (await fetch("/api/public/registrations/demo-volunteer-camille-0001")).json())
+      const nightDate = initial.registrations.find((r: { shift: { label: string } }) => r.shift.label === "Rangement de nuit — calendrier")?.shift.date.slice(0, 10)
+      if (!nightDate) throw new Error("Calendar fixture missing overnight shift")
       const nextDate = new Date(Date.parse(`${nightDate}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10)
       const { localDateTimeToUtc } = await import("../../src/lib/time-zone")
-      // The fixture can cross Zurich's autumn clock change; never assume UTC+2.
-      const icsInstant = (date: string, time: string) => localDateTimeToUtc(new Date(`${date}T00:00:00Z`), time, initialCalendar.timeZone ?? "Europe/Zurich").toISOString().replace(/[-:]/g, "").replace(".000", "")
-      const folder = path.join(dir, "downloads")
-      await mkdir(folder, { recursive: true })
-      const download = async (link: Locator, filename: string) => {
-        const pending = page.waitForEvent("download")
-        await tap(page, link)
-        const file = await pending
-        const target = path.join(folder, filename)
-        await file.saveAs(target)
-        return (await readFile(target, "utf8")).replace(/\r\n[ \t]/g, "")
-      }
-      const allLink = () => page.getByRole("link", { name: /^Télécharger tout mon planning/ })
+      const instant = (date: string, time: string) => localDateTimeToUtc(new Date(`${date}T00:00:00Z`), time, initial.timeZone ?? "Europe/Zurich").toISOString().replace(/[-:]/g, "").replace(".000", "")
+      const card = () => page.getByRole("region", { name: "Mon calendrier" })
       const events = (ics: string) => ics.split("BEGIN:VEVENT").slice(1).map(block => block.split("END:VEVENT")[0])
-      let oldPlanning = ""
-      let newPlanning = ""
+      const uids = (ics: string) => [...ics.matchAll(/^UID:(.+)$/gm)].map(match => match[1].trim()).sort()
+      const maskAddress = async () => { await page.addStyleTag({ content: '#calendar-title + p ~ details span[translate="no"] { filter: blur(8px) }' }) }
+      const openPage = async () => { await page.goto(personalUrl); await settle(page); await maskAddress(); await card().waitFor() }
+      await openPage()
+      const webcal = card().getByRole("link", { name: "S'abonner avec l'agenda de cet appareil" })
+      const href = await webcal.getAttribute("href")
+      if (!href?.startsWith("webcal:")) throw new Error("Real subscription link missing")
+      const feedPath = new URL(href.replace(/^webcal:/, "https:")).pathname
+      const fetchFeed = () => page.evaluate(async path => { const response = await fetch(path); if (!response.ok) throw new Error(`Calendar feed HTTP ${response.status}`); return (await response.text()).replace(/\r\n[ \t]/g, "") }, feedPath)
+      const before = await fetchFeed()
+      if (events(before).length !== 3 || !before.includes("Rangement de nuit") || !before.includes("Accueil") || events(before).some(e => /Buvette.*14.?18/i.test(e))) throw new Error("Subscription must contain exactly the confirmed shifts and no waitlist")
+      const oldNight = events(before).find(e => e.includes("Rangement de nuit"))
+      if (!oldNight?.includes(`DTSTART:${instant(nightDate, "22:00")}`)) throw new Error("Initial subscription time incorrect")
       await scene("welcome", async () => {
-        await page.screencast.showChapter(manifest.title, { description: "Un fichier pour les créneaux confirmés", duration: 2_300 })
-        await allLink().waitFor()
+        await page.screencast.showChapter(manifest.title, { description: "Un abonnement pour tes créneaux confirmés", duration: 2_300 })
+        await card().scrollIntoViewIfNeeded()
       })
-      await scene("one", async at => {
-        const one = await download(page.getByRole("link", { name: /Ajouter à mon calendrier.*Accueil/ }), "accueil.ics")
-        if (events(one).length !== 1 || !one.includes("Accueil")) throw new Error("Single calendar download is not exactly Accueil")
-        await at("Ce téléchargement ne crée pas")
-        await page.getByText(/Un fichier à importer une fois/).scrollIntoViewIfNeeded()
+      await scene("page", async () => { await card().scrollIntoViewIfNeeded() })
+      await scene("device", async at => { await at("choisis S'abonner avec l'agenda"); await webcal.scrollIntoViewIfNeeded(); await webcal.focus() })
+      await scene("online", async at => {
+        await at("ouvre Google Agenda ou autre")
+        await tap(page, card().getByText("Google Agenda ou autre agenda en ligne", { exact: true }))
+        await at("puis copie l'adresse de l'abonnement")
+        await tap(page, card().getByRole("button", { name: "Copier l'adresse de l'abonnement" }))
+        await card().getByRole("status").waitFor({ state: "visible" })
       })
-      await scene("all", async at => {
-        oldPlanning = await download(allLink(), "planning-original.ics")
-        if (events(oldPlanning).length !== 3) throw new Error("Calendar export must contain exactly three confirmed registrations")
-        if (!oldPlanning.includes("Rangement de nuit") || !oldPlanning.includes("Accueil")) throw new Error("Calendar export is missing a confirmed shift")
-        await at("L'inscription en liste d'attente n'y")
-        await page.getByRole("button", { name: "Quitter la liste d'attente du créneau Buvette", exact: true }).scrollIntoViewIfNeeded()
-      })
-      await scene("import", async at => {
-        // User requested no native Calendar access. Explain import over the real download
-        // control and its hint; do not fabricate or claim a calendar-client result.
-        await allLink().scrollIntoViewIfNeeded()
-        await at(0.48) /* mid-sentence */
-        await page.getByText(/Un fichier à importer une fois/).scrollIntoViewIfNeeded()
-      })
-      await scene("details", async at => {
-        for (const expected of ["Arrive 15 minutes avant", "Manon Aebi", "/my/", "GEO:"]) {
-          if (!oldPlanning.includes(expected)) throw new Error(`Calendar download missing ${expected}`)
-        }
-        await page.getByText("Arrive 15 minutes avant, au stand bleu.", { exact: true }).scrollIntoViewIfNeeded()
-        await at("le lieu, les consignes et")
-        await page.locator("#avant-ta-mission").getByText(/Manon Aebi,/).scrollIntoViewIfNeeded()
-        await at("Garde ce fichier pour toi")
-        await page.getByRole("heading", { name: "Ton lien personnel", exact: true }).scrollIntoViewIfNeeded()
-      })
-      await scene("night", async () => {
-        await page.getByText("Rangement de nuit — calendrier", { exact: true }).scrollIntoViewIfNeeded()
-        const night = events(oldPlanning).find(event => event.includes("Rangement de nuit"))
-        if (!night?.includes(`DTSTART:${icsInstant(nightDate, "22:00")}`) || !night.includes(`DTEND:${icsInstant(nextDate, "02:00")}`)) throw new Error("Overnight calendar dates or Zurich conversion incorrect")
-      })
+      await scene("privacy", async () => { await card().scrollIntoViewIfNeeded() })
       await scene("change", async at => {
+        await at("Si l'organisation change un horaire")
         await page.goto(`${baseUrl}/admin/events/${featureEventId}/shifts`); await settle(page)
         await tap(page, page.getByRole("button", { name: "Liste", exact: true }))
         const row = page.getByRole("row").filter({ hasText: "Rangement de nuit — calendrier" })
         await tap(page, row.getByRole("button", { name: /^Modifier le créneau/ }))
         await fillVisibly(page, page.getByLabel(/^Début(?:\s|$)/), "23:00")
-        await at("il ne se met pas")
         await tap(page, page.getByRole("button", { name: "Enregistrer", exact: true }))
         await page.getByRole("heading", { name: "Modifier le créneau", exact: true }).waitFor({ state: "hidden" })
-        if ((await readFile(path.join(folder, "planning-original.ics"), "utf8")).replace(/\r\n[ \t]/g, "") !== oldPlanning) throw new Error("Previously downloaded calendar changed unexpectedly")
-        await at(0.75) /* mid-sentence */
-        await page.goto(personalUrl); await settle(page)
-        await page.getByText("Rangement de nuit — calendrier", { exact: true }).scrollIntoViewIfNeeded()
+        await openPage()
+        const after = await fetchFeed()
+        const night = events(after).find(e => e.includes("Rangement de nuit"))
+        if (JSON.stringify(uids(before)) !== JSON.stringify(uids(after)) || !night?.includes(`DTSTART:${instant(nightDate, "23:00")}`) || !night.includes(`DTEND:${instant(nextDate, "02:00")}`)) throw new Error("Updated feed time or identifiers incorrect")
+        await card().scrollIntoViewIfNeeded()
       })
-      await scene("reimport", async at => {
-        newPlanning = await download(allLink(), "planning-modifie.ics")
-        const uids = (ics: string) => [...ics.matchAll(/^UID:(.+)$/gm)].map(match => match[1].trim()).sort()
-        if (JSON.stringify(uids(oldPlanning)) !== JSON.stringify(uids(newPlanning))) throw new Error("Calendar registration identifiers changed")
-        const night = events(newPlanning).find(event => event.includes("Rangement de nuit"))
-        if (!night?.includes(`DTSTART:${icsInstant(nightDate, "23:00")}`)) throw new Error("Updated calendar does not contain 23:00 Zurich start")
-        if (!night.includes(`DTEND:${icsInstant(nextDate, "02:00")}`)) throw new Error("PRODUCT BUG: shifting overnight start also changed its 02:00 end; refuse a misleading calendar take")
-        await at(0.52) /* mid-sentence */
-        await page.getByText(/Un fichier à importer une fois/).scrollIntoViewIfNeeded()
+      await scene("file", async at => {
+        await card().scrollIntoViewIfNeeded()
+        await at("Télécharger tout mon planning")
+        const pending = page.waitForEvent("download")
+        await tap(page, card().getByRole("link", { name: /^Télécharger tout mon planning/ }))
+        const file = await pending
+        const folder = path.join(dir, "downloads"); await mkdir(folder, { recursive: true })
+        const target = path.join(folder, "planning.ics"); await file.saveAs(target)
+        const downloaded = (await readFile(target, "utf8")).replace(/\r\n[ \t]/g, "")
+        if (events(downloaded).length !== 3 || JSON.stringify(uids(downloaded)) !== JSON.stringify(uids(before))) throw new Error("Browser download differs from confirmed subscription")
       })
-      await scene("result", async at => {
-        await page.getByRole("heading", { name: "Mes inscriptions", exact: true }).scrollIntoViewIfNeeded()
-        await at(0.50) /* mid-sentence */
-        await page.getByRole("button", { name: "Quitter la liste d'attente du créneau Buvette", exact: true }).scrollIntoViewIfNeeded()
-      })
-      await writeFile(path.join(dir, "calendar-download-checks.json"), JSON.stringify({ checkedAt: new Date().toISOString(), originalEvents: events(oldPlanning).length, updatedEvents: events(newPlanning).length, stableRegistrationIds: true, overnightUtcVerified: true, originalFileUnchanged: true, nativeCalendarImport: "Not performed, per user request" }, null, 2))
+      await scene("renew", async () => { await card().scrollIntoViewIfNeeded() })
+      await scene("result", async () => { await page.getByRole("heading", { name: "Toutes mes inscriptions", exact: true }).scrollIntoViewIfNeeded() })
+      await writeFile(path.join(dir, "calendar-subscription-checks.json"), JSON.stringify({ checkedAt: new Date().toISOString(), confirmedEvents: events(before).length, waitlistExcluded: true, stableIdentifiers: true, changedTimeVerified: true, browserDownload: true, externalCalendar: "not filmed", addressMasked: true }, null, 2))
     } else if (slug === "privacy-personal-links") {
       if (!privacyRecording) throw new Error("Privacy recording preparation missing")
       const { recordPrivacy } = await import("../lib/record-privacy")
@@ -2551,13 +2652,16 @@ async function main() {
     } else if (slug === "event-activity-log") {
       const { recordEventLog } = await import("../lib/record-event-log")
       await recordEventLog({ page, base: baseUrl, eventId: featureEventId, directory: dir, title: manifest.title, scene, tap, settle })
+    } else if (slug === "front-desk-access") {
+      const { recordFrontDesk } = await import("../lib/record-front-desk")
+      await recordFrontDesk({ page, base: baseUrl, directory: dir, title: manifest.title, scene, tap, settle })
     } else if (slug === "attendance-check-in") {
       const { recordAttendance } = await import("../lib/record-attendance")
       const { recordDayOf } = await import("../lib/record-day-of")
       const { verifyDayOfReviewFixture } = await import("../lib/verify-dayof-review-fixture")
       const { PrismaClient } = await import("../../src/generated/prisma/client")
       const { pgAdapter } = await import("../../src/lib/prisma-adapter")
-      if (baseUrl !== "http://localhost:43108") throw new Error("Attendance requires its independent Jour J server")
+      if (localBaseUrl !== "http://localhost:43108" || baseUrl !== "https://formation-jour-j.benevol.app") throw new Error("Attendance requires its independent Jour J server and local public gateway")
       const db = new PrismaClient({ adapter: pgAdapter(process.env.DATABASE_URL) })
       try {
         await verifyDayOfReviewFixture(db)
@@ -2583,6 +2687,93 @@ async function main() {
     } else if (slug === "reminders-changes") {
       const { recordReminders } = await import("../lib/record-reminders")
       await recordReminders({ page, base: baseUrl, eventId: featureEventId, directory: dir, title: manifest.title, scene, tap, settle })
+    } else if (slug === "message-templates") {
+      page.setDefaultTimeout(12_000)
+      const name = "Alerte météo : pluie"
+      const category = "Météo et imprévus"
+      const library = page.getByRole("dialog", { name: "Ajouter des modèles" })
+      const card = library.getByRole("listitem").filter({ has: page.getByRole("heading", { name, exact: true }) })
+      const body = page.getByRole("textbox", { name: /^Message(?: \*)?$/ })
+      const preview = page.getByRole("button", { name: "Voir l'aperçu et envoyer", exact: true })
+      const email = page.getByRole("dialog", { name: "Aperçu de l'email", exact: true })
+      const applyButton = page.getByRole("button", { name: "Utiliser ce modèle", exact: true })
+      const eventUrl = `${baseUrl}/admin/events/${featureEventId}`
+      const templatesUrl = `${baseUrl}/admin/settings/message-templates`
+      const chooseTemplate = async (showGroups = false) => {
+        const picker = page.getByLabel("Partir d'un modèle", { exact: true })
+        await picker.locator(`optgroup[label="${category}"]`).getByRole("option", { name, exact: true }).waitFor({ state: "attached" })
+        if (showGroups) {
+          await tap(page, picker)
+          await page.waitForTimeout(500)
+          await picker.press("Escape")
+        }
+        await picker.selectOption({ label: name })
+      }
+      let original = ""
+      let corrected = ""
+      await scene("library", async at => {
+        await at("Dans les paramètres de l'organisation")
+        await tap(page, page.getByRole("link", { name: "Modèles de messages", exact: true }))
+        await tap(page, page.getByRole("button", { name: "Ajouter des modèles", exact: true }))
+        await at("Repérez l'alerte pluie")
+        await card.scrollIntoViewIfNeeded()
+      })
+      await scene("inspect", async at => {
+        await at("Cliquez sur Aperçu")
+        await tap(page, card.getByRole("button", { name: /^Aperçu/ }))
+        const frameTitle = `Aperçu de l'email « ${name} »`
+        await page.getByTitle(frameTitle, { exact: true }).evaluate(frame => frame.scrollIntoView({ block: "center" }))
+        const highlighted = page.frameLocator(`iframe[title="${frameTitle}"]`).locator("mark:visible").filter({ hasText: "[à compléter" })
+        await highlighted.first().waitFor()
+        if (await highlighted.count() !== 3) throw new Error("Expected three highlighted placeholders")
+        await at("Les mentions surlignées indiquent")
+        await highlighted.last().evaluate(mark => mark.scrollIntoView({ block: "center" }))
+        await at("Cliquez sur Ajouter à mes modèles")
+        await tap(page, card.getByRole("button", { name: /^Ajouter à mes modèles/ }))
+        await card.getByText(/Déjà dans mes modèles/).waitFor()
+      })
+      await scene("apply", async at => {
+        await page.goto(eventUrl)
+        await tap(page, page.getByRole("link", { name: "Messages", exact: true }))
+        await page.getByRole("heading", { name: "Écrire aux bénévoles", exact: true }).waitFor()
+        await at("Dans Partir d'un modèle")
+        await chooseTemplate(true)
+        await at("Cliquez sur Utiliser ce modèle")
+        await tap(page, applyButton)
+        original = await body.inputValue()
+        if ((original.match(/\[à compléter/g) ?? []).length !== 3) throw new Error("Library text was not applied")
+      })
+      await scene("blocked", async at => {
+        await at("Demandez l'aperçu")
+        await tap(page, preview)
+        await page.getByRole("alert").filter({ hasText: "À corriger : message" }).waitFor()
+        if (await body.getAttribute("aria-invalid") !== "true" || await email.isVisible()) throw new Error("Incomplete message was not blocked at the field")
+        await body.scrollIntoViewIfNeeded()
+      })
+      await scene("edit", async at => {
+        await page.goto(templatesUrl)
+        await tap(page, page.getByRole("button", { name: `Modifier le modèle « ${name} »`, exact: true }))
+        await at("Indiquez qu'il pleuvra samedi")
+        corrected = original
+          .replace("[à compléter : quel jour, à quelle heure]", "samedi dès 14 h")
+          .replace("[à compléter : Pas de panique, tout est maintenu ! Ou ce qui change]", "La fête est maintenue !")
+          .replace("[à compléter : tente, abri…]", "la halle du village")
+        if (corrected.includes("[à compléter")) throw new Error("Unexpected placeholder in the library text")
+        await tap(page, body)
+        await body.fill(corrected)
+        await at("Enregistrez le modèle")
+        await tap(page, page.getByRole("button", { name: "Enregistrer", exact: true }))
+        await body.waitFor({ state: "hidden" })
+      })
+      await scene("preview", async at => {
+        await page.goto(`${eventUrl}/message`)
+        await chooseTemplate()
+        await tap(page, applyButton)
+        if (await body.inputValue() !== corrected) throw new Error("Corrected template was not saved")
+        await at("Ouvrez l'aperçu de l'email")
+        await tap(page, preview)
+        await email.waitFor()
+      })
     } else if (slug === "targeted-messages") {
       if (!process.env.DATABASE_URL?.includes("benevoles_video")) throw new Error("Messages require isolated video DB")
       const { PrismaClient } = await import("../../src/generated/prisma/client")
@@ -2642,12 +2833,22 @@ async function main() {
           await tap(page, page.getByRole("radio", { name: "Les bénévoles d'un poste", exact: true })); await page.getByLabel(/^Poste(?: \*)?$/).selectOption("Buvette"); await settle(page)
           checks.multipleRegistrationsOneRecipient = true
         })
-        await scene("template-create", async at => {
+        const templateLibrary = page.getByRole("dialog", { name: "Ajouter des modèles" })
+        await scene("template-library", async at => {
           await page.goto(templatesUrl); await settle(page)
+          await at("Cliquez sur Ajouter des modèles")
+          await tap(page, page.getByRole("button", { name: "Ajouter des modèles", exact: true }))
+          await templateLibrary.getByRole("heading", { name: "Recruter et compléter" }).waitFor()
+        })
+        await scene("template-create", async at => {
           if (await db.messageTemplate.count({ where: { organizationId: "default", name: modelName } })) throw new Error("Model already exists; reset scenario")
+          await at("Pour écrire votre propre texte")
+          await tap(page, templateLibrary.getByRole("button", { name: "Fermer", exact: true }))
           await tap(page, page.getByRole("button", { name: "Nouveau modèle", exact: true }))
           await at("Prenons Briefing avant le créneau")
           await writeField(page.getByLabel(/^Nom du modèle(?: \*)?$/), modelName)
+          await at("Pour la catégorie, choisissons Infos pratiques")
+          await page.getByLabel("Catégorie", { exact: true }).selectOption("Infos pratiques")
           await at("L'objet annonce le sujet de l'email")
           await writeField(page.getByLabel(/^Objet(?: \*)?$/), subject)
           await at("Dans le message, une salutation")
@@ -2667,7 +2868,7 @@ async function main() {
           await page.goto(url); await settle(page)
           await writeField(page.getByLabel(/^Objet(?: \*)?$/), "Merci pour ton aide")
           await writeField(page.getByLabel(/^Message(?: \*)?$/), "On se retrouve au stand d'accueil.")
-          await page.getByLabel("Partir d'un modèle", { exact: true }).selectOption({ label: modelName })
+          await page.getByLabel(/^(Partir d'un modèle|Modèle)$/).selectOption({ label: modelName })
           if (await page.getByLabel(/^Objet(?: \*)?$/).inputValue() !== "Merci pour ton aide") throw new Error("Selection replaced text prematurely")
           await at("L'objet et le texte changent"); await tap(page, page.getByRole("button", { name: "Utiliser ce modèle", exact: true }))
           await at("Si ce n'est pas ce")
@@ -2735,12 +2936,28 @@ async function main() {
           const inbox = await (await page.request.get("http://localhost:48026/api/v1/messages?limit=1000")).json() as { messages: { ID: string; Subject: string; To: { Address: string }[]; Created: string }[] }
           const mails = inbox.messages.filter(m => m.Subject.includes("Ton briefing pour Buvette") && Date.parse(m.Created) >= history.createdAt.getTime() - 1000)
           if (mails.length !== recipients.length || mails.filter(m => m.To.some(t => t.Address === "lea.giroud@example.org")).length !== 1) throw new Error("Actual campaign mail deduplication failed")
-          for (const recipient of recipients.slice(0, 2)) {
-            await at("Dans notre boîte de test, ouvrons les emails")
+          const { ORG_EMAIL_SCOPE_SENTENCE } = await import("../../src/lib/org-personal-page")
+          for (const [index, recipient] of recipients.slice(0, 2).entries()) {
+            if (index === 0) await at("Dans la boîte de test")
+            else await at("Dans le deuxième email")
             const mail = mails.find(m => m.To.some(t => t.Address === recipient.volunteer.email)); if (!mail) throw new Error("Recipient mail missing")
             await openRegistrationTakeMailbox(page, dir, mail.ID, 'subject:"Ton briefing pour Buvette" "Fête du village de Montvert"')
-            const text = await page.frameLocator("iframe").locator("body").innerText()
+            const body = page.frameLocator("iframe")
+            const text = await body.locator("body").innerText()
             if (!text.includes(recipient.volunteer.firstName) || !text.includes("Prends aussi une gourde")) throw new Error("Actual personalized mail missing content")
+            const link = body.getByRole("link", { name: "Mes inscriptions", exact: true })
+            if (!(await link.getAttribute("href"))?.includes("/mes-inscriptions/")) throw new Error("Targeted message is missing the organisation link")
+            const scope = body.getByText(ORG_EMAIL_SCOPE_SENTENCE("Fêtes de Montvert"), { exact: true })
+            await scope.waitFor()
+            if (index === 1) {
+              await at("Le bouton Mes inscriptions")
+              await scope.evaluate(element => element.scrollIntoView({ block: "center", behavior: "instant" }))
+              for (const field of [link, scope]) {
+                const box = await field.boundingBox()
+                if (!box || box.y < 264 || box.y + box.height > 800) throw new Error("Targeted email content is outside the Mailpit crop")
+              }
+              checks.organisationLinkVisibleInEmail = true
+            }
           }
           await at("La section Messages programmés est séparée"); await page.goto(url); await settle(page)
           await page.getByRole("heading", { name: "Messages programmés", exact: true }).scrollIntoViewIfNeeded()
@@ -2819,6 +3036,24 @@ async function main() {
           // Keep the message visible through the complete explanation.
         })
         await returnToReport()
+        await scene("share", async at => {
+          const row = section("staffing-underfilled").getByRole("listitem").filter({
+            has: page.getByRole("link", { name: /^Buvette.*18:00.*22:00/ }),
+          })
+          await at("Pour trouver du renfort")
+          await tap(page, row.getByRole("button", { name: /^Partager ce créneau pour/ }))
+          const dialog = page.getByRole("dialog", { name: "Partager ce créneau", exact: true })
+          const publicLink = dialog.getByText(/^https:\/\/default\.benevol\.app\//)
+          await publicLink.waitFor()
+          const url = (await publicLink.innerText()).trim()
+          await at("Cliquez sur Copier le lien")
+          await tap(page, dialog.getByRole("button", { name: "Copier le lien", exact: true }))
+          if (await page.evaluate(() => navigator.clipboard.readText()) !== url) throw new Error("Copied URL differs from the displayed public shift link")
+          await dialog.getByRole("link", { name: /^QR code PNG/ }).waitFor()
+          await dialog.getByRole("checkbox", { name: /^Accepter une inscription même si/ }).waitFor()
+          checks.copiedPublicShiftLink = true
+        })
+        await tap(page, page.getByRole("dialog", { name: "Partager ce créneau", exact: true }).getByRole("button", { name: "Fermer", exact: true }))
         await scene("requests", async at => {
           await section("staffing-full").getByRole("link", { name: /Navette.*08:00.*12:00/ }).scrollIntoViewIfNeeded()
           const held = initial.full.find(s => s.roleName === "Navette" && s.startTime === "08:00")
@@ -2831,8 +3066,8 @@ async function main() {
           if (await page.locator("tbody tr").count() !== 2) throw new Error("Requests link didn't filter list")
           await page.getByRole("row").filter({ hasText: "Lucas Girard" }).waitFor()
           await page.getByRole("row").filter({ hasText: "Marc Duc" }).waitFor()
-          await at("La confirmation et la demande"); await returnToReport()
         })
+        await returnToReport()
         await scene("waiting", async at => {
           await section("staffing-waitlist").scrollIntoViewIfNeeded()
           await section("staffing-waitlist").getByText("3 personnes en attente", { exact: false }).waitFor()
@@ -2885,7 +3120,11 @@ async function main() {
           if (after.totals.missing !== initial.totals.missing - 1 || after.totals.active !== initial.totals.active + 1 || after.emptyRoles.some(r => r.roleName === "Photos")) throw new Error("Report didn't reflect actual assignment")
           checks.finalTotals = after.totals
           checks.photoRoleNoLongerEntirelyEmpty = true
-          await section("staffing-overview").scrollIntoViewIfNeeded()
+          const updatedShift = section("staffing-underfilled").getByRole("listitem").filter({
+            has: page.getByRole("link", { name: /^Photos.*sam\..*10:00.*12:00/ }),
+          })
+          await updatedShift.getByText(/manque 2/).waitFor()
+          await updatedShift.evaluate(row => row.scrollIntoView({ block: "center" }))
         })
         await writeFile(path.join(dir, "staffing-checks.json"), JSON.stringify({ checkedAt: new Date().toISOString(), ...checks }, null, 2))
       } finally { await db.$disconnect() }
@@ -3233,32 +3472,48 @@ async function main() {
       const originalInvites = await db.memberInvite.findMany({ where: { eventId: featureEventId }, select: { id: true, volunteerId: true, volunteer: { select: { email: true } }, ...linkToken.select } })
       const originalTokens = new Map(originalInvites.map(i => [i.id, linkToken.reveal(i)]))
       await db.$disconnect()
-      const openMail = async (subject: string, email?: string) => {
-        const response = await page.request.get("http://localhost:48026/api/v1/messages")
-        const inbox = await response.json() as { messages: { ID: string; To: { Address: string }[]; Subject: string; Created: string }[] }
-        const mail = inbox.messages.filter(m => m.Subject.includes(subject) && (!email || m.To.some(t => t.Address === email))).sort((a, b) => Date.parse(b.Created) - Date.parse(a.Created))[0]
-        if (!mail) throw new Error("Real reminder email not found")
-        await page.goto(`http://localhost:48026/view/${mail.ID}`); await page.waitForLoadState("domcontentloaded"); await page.waitForTimeout(650)
+      const annaEmail = "anna.buhler@example.org"
+      const findAnnaMail = async (subject: string) => {
+        for (let attempt = 0; attempt < 32; attempt++) {
+          const response = await page.request.get("http://localhost:48026/api/v1/messages?limit=500")
+          if (!response.ok()) throw new Error("Local reminder mailbox unavailable")
+          const inbox = await response.json() as { messages: { ID: string; To: { Address: string }[]; Subject: string }[] }
+          const matches = inbox.messages.filter(m => m.Subject.includes(subject) && m.To.some(t => t.Address === annaEmail))
+          if (matches.length > 1) throw new Error("Earlier reminder messages for Anna were not cleared")
+          if (matches.length === 1) return matches[0].ID
+          await page.waitForTimeout(250)
+        }
+        throw new Error("Real reminder email for Anna not found")
+      }
+      const openMail = async (id: string, button: string) => {
+        await page.goto(`http://localhost:48026/view/${id}`)
+        const body = page.frameLocator("iframe")
+        const link = body.getByRole("link", { name: button, exact: true })
+        await link.evaluate(element => element.scrollIntoView({ block: "center", behavior: "instant" }))
+        const box = await link.boundingBox()
+        const href = await link.getAttribute("href")
+        if (!box || box.y < 264 || box.y + box.height > 800 || !href) throw new Error("The invitation button must fit in the Mailpit crop")
+        return new URL(href)
       }
       await scene("welcome", async () => { await page.screencast.showChapter(manifest.title, { description: "Un rappel utile, sans pression", duration: 2_300 }) })
       await scene("statuses", async at => {
         await page.goto(`${baseUrl}/admin/events/${featureEventId}/registrations`); await page.waitForLoadState("domcontentloaded"); await page.waitForTimeout(650)
         const search = page.getByRole("textbox", { name: "Rechercher un bénévole", exact: true })
-        await fillVisibly(page, search, "Anna")
+        await at("Anna est en liste d'attente"); await fillVisibly(page, search, "Anna")
         await page.getByRole("row").filter({ hasText: "Anna" }).waitFor()
-        await at(0.26) /* mid-sentence */; await fillVisibly(page, search, "Tom")
-        await at(0.42) /* mid-sentence */; await fillVisibly(page, search, "Lucas")
+        await at("Tom a reçu une offre"); await fillVisibly(page, search, "Tom")
+        await at("Lucas attend la validation"); await fillVisibly(page, search, "Lucas")
         await page.getByRole("row").filter({ hasText: "Lucas" }).getByText("Demande à traiter", { exact: true }).first().waitFor()
         await at("Une autre a déjà une"); await fillVisibly(page, search, "Camille")
       })
       await scene("confirm", async at => {
         await page.goto(adminUrl); await page.waitForLoadState("domcontentloaded"); await page.waitForTimeout(650)
         const button = page.getByRole("button", { name: /^Relancer .*sans créneau/ })
-        await tap(page, button)
+        await at("Le bouton Relancer les personnes sans créneau"); await tap(page, button)
         await at("Vous pouvez encore annuler.")
         await tap(page, page.getByRole("dialog", { name: /^Relancer .*sans créneau confirmé/ }).getByRole("button", { name: "Annuler", exact: true }))
-        await at("Pour cette démonstration, nous confirmons"); await tap(page, button)
-        await at("Pour cette démonstration, nous confirmons")
+        await at("Rouvrons le récapitulatif"); await tap(page, button)
+        await at("Confirmons l'envoi réel")
         const response = page.waitForResponse(r => r.url().endsWith("/invitations/remind") && r.request().method() === "POST")
         await tap(page, page.getByRole("dialog", { name: /^Relancer .*sans créneau confirmé/ }).getByRole("button", { name: "Relancer", exact: true }))
         const result = await response
@@ -3268,23 +3523,22 @@ async function main() {
         await page.getByText(`${sent.queued} relances en cours d'envoi.`, { exact: true }).waitFor()
       })
       await scene("link", async at => {
+        const reminderMail = await findAnnaMail("On a besoin de toi")
         await at("Ouvrons l'email reçu dans")
-        await openMail("On a besoin de toi", "anna.buhler@example.org")
-        const href = await page.frameLocator("iframe").getByRole("link", { name: /Voir les missions/ }).getAttribute("href")
-        if (!href) throw new Error("Reminder has no real invitation link")
-        const token = new URL(href).searchParams.get("token")
-        const annaInvite = originalInvites.filter(invite => invite.volunteer.email === "anna.buhler@example.org")
+        const invitation = await openMail(reminderMail, "Voir les missions et m'inscrire")
+        const token = invitation.searchParams.get("token")
+        const annaInvite = originalInvites.filter(invite => invite.volunteer.email === annaEmail)
         if (annaInvite.length !== 1 || !token || token !== originalTokens.get(annaInvite[0].id)) throw new Error("Reminder link must retain the exact recipient's original invitation token")
         checks.originalInvitationTokenRetained = true
-        await at(0.67) /* mid-sentence */
         const current = await summary()
         if (JSON.stringify(current) !== JSON.stringify(initialSummary)) throw new Error("Reminder changed participation counts")
       })
       await scene("message", async at => {
         await page.goto(adminUrl); await page.waitForLoadState("domcontentloaded"); await page.waitForTimeout(650)
-        await tap(page, page.getByRole("link", { name: /^Écrire un message .*sans créneau/ }))
+        await at("utilisez Écrire un message"); await tap(page, page.getByRole("link", { name: /^Écrire un message .*sans créneau/ }))
         await page.waitForLoadState("domcontentloaded"); await page.waitForTimeout(650)
         if (!await page.getByRole("radio", { name: "Les invités sans créneau confirmé", exact: true }).isChecked()) throw new Error("Wrong prefilled message audience")
+        await at("Nous saisissons un objet clair")
         await typeNaturally(page, page.getByRole("textbox", { name: "Objet", exact: true }), "Un horaire qui te convient")
         await typeNaturally(page, page.getByRole("textbox", { name: "Message", exact: true }), "Tu peux choisir un horaire si tu le souhaites. Merci !")
         await at("Avant d'envoyer, prévisualisez")
@@ -3292,27 +3546,31 @@ async function main() {
         await page.getByRole("dialog", { name: "Aperçu de l'email", exact: true }).waitFor()
       })
       await scene("waitlist", async at => {
-        await at("Vous pouvez rappeler qu'elles n'ont")
+        await at("Revenons au message")
         await tap(page, page.getByRole("dialog").getByRole("button", { name: "Retour au message", exact: true }))
         await page.getByText(/dont .*en liste d'attente/).scrollIntoViewIfNeeded()
         await at("Vous pouvez rappeler qu'elles n'ont")
         await fillVisibly(page, page.getByRole("textbox", { name: "Message", exact: true }), "Tu peux choisir un horaire si tu le souhaites. Si tu es en attente, ta demande reste enregistrée. Merci !")
-        await at("c'est vous qui choisissez le")
+        await at("Vérifions le nouvel aperçu")
         await tap(page, page.getByRole("button", { name: "Voir l'aperçu et envoyer", exact: true }))
       })
       await scene("send", async at => {
         await at("Une fois le groupe et")
         await tap(page, page.getByRole("dialog", { name: "Aperçu de l'email", exact: true }).getByRole("button", { name: /^Envoyer à/ }))
+        await at("Confirmons avec le bouton")
         const response = page.waitForResponse(r => r.url().endsWith(`/events/${featureEventId}/message`) && r.request().method() === "POST" && !r.request().postDataJSON().dryRun)
         await tap(page, page.getByRole("dialog", { name: "Confirmer l'envoi", exact: true }).getByRole("button", { name: "Confirmer l'envoi", exact: true }))
         const result = await response
         if (!result.ok()) throw new Error("Targeted reminder failed")
         checks.targetedMessage = await result.json()
         await page.getByRole("heading", { name: /^Message envoyé à/ }).waitFor()
+        const targetedMail = await findAnnaMail("Un horaire qui te convient")
         await at("Nous ouvrons le vrai message")
-        await openMail("Un horaire qui te convient")
-        await at(0.38) /* mid-sentence: show the delivered email before the same sentence introduces history */
-        // The same sentence announces the email, then the administrative history.
+        const signup = await openMail(targetedMail, "Choisir mes créneaux")
+        const annaInvite = originalInvites.find(invite => invite.volunteer.email === annaEmail)
+        if (!annaInvite || signup.pathname !== "/fete-du-village" || signup.searchParams.get("token") !== originalTokens.get(annaInvite.id)) throw new Error("The targeted reminder must keep Anna's event invitation link")
+        checks.targetedInvitationLinkRetained = true
+        await at("Passons à l'historique")
         await page.goto(`${baseUrl}/admin/events/${featureEventId}/message`); await page.waitForLoadState("domcontentloaded"); await page.waitForTimeout(650)
         await page.getByText("Un horaire qui te convient", { exact: true }).first().scrollIntoViewIfNeeded()
         await at("Un email remis au serveur")
@@ -3630,7 +3888,7 @@ async function main() {
       const { execFile } = await import("node:child_process")
       const { promisify } = await import("node:util")
       const execute = promisify(execFile)
-      if (baseUrl !== "http://localhost:43114" || org !== "formation-heures" || process.env.ORG_ADMIN_EMAIL !== HOURS_OWNER) throw new Error("Hours require their dedicated owned local server")
+      if (localBaseUrl !== "http://localhost:43114" || baseUrl !== "https://formation-heures.benevol.app" || org !== "formation-heures" || process.env.ORG_ADMIN_EMAIL !== HOURS_OWNER) throw new Error("Hours require their dedicated owned local server")
       const { db, product: hoursProduct, unregister } = await loadCurrentVideoPrisma("http://localhost:43114")
       try {
         const preparation = JSON.parse(await readFile(path.join(dir, "preparation.json"), "utf8"))
@@ -3649,13 +3907,32 @@ async function main() {
           },
           preparePrintedPdf: async current => {
             const printedFrom = current.url()
+            const printSettings = {
+              from: await current.getByLabel("Du", { exact: true }).inputValue(),
+              to: await current.getByLabel("Au", { exact: true }).inputValue(),
+              note: await current.getByLabel("Texte libre (facultatif)", { exact: true }).inputValue(),
+              includePlanned: await current.getByRole("checkbox", { name: "Inclure les heures prévues sans présence saisie", exact: true }).isChecked(),
+            }
             const folder = path.join(dir, "documents"); await mkdir(folder, { recursive: true })
             return async () => {
               // The product button has already invoked its genuine window.print.
               // Headless Chromium has no visible print dialog; use its actual
               // print engine afterwards, without intercepting or replacing it.
               const file = path.join(folder, "attestation-aline.pdf")
-              await current.pdf({ path: file, format: "A4", printBackground: true, preferCSSPageSize: true })
+              // Headless Chromium leaves the real window.print pending. A second
+              // genuine product preview uses the same UI settings and its print
+              // engine; no print interception or copied HTML is involved.
+              const printPage = await current.context().newPage()
+              try {
+                await printPage.goto(printedFrom); await settle(printPage)
+                await printPage.getByLabel("Du", { exact: true }).fill(printSettings.from)
+                await printPage.getByLabel("Au", { exact: true }).fill(printSettings.to)
+                await printPage.getByLabel("Texte libre (facultatif)", { exact: true }).fill(printSettings.note)
+                await printPage.getByRole("checkbox", { name: "Inclure les heures prévues sans présence saisie", exact: true }).setChecked(printSettings.includePlanned)
+                const logo = printPage.getByRole("article", { name: "Attestation de bénévolat", exact: true }).locator("img")
+                await logo.evaluate((image: HTMLImageElement) => image.decode())
+                await printPage.pdf({ path: file, format: "A4", printBackground: true, preferCSSPageSize: true })
+              } finally { await printPage.close() }
               const bytes = await readFile(file)
               const extracted = await execute("pdftotext", ["-layout", file, "-"])
               const info = await execute("pdfinfo", [file])
@@ -3713,13 +3990,20 @@ async function main() {
             }
             if (!mail) throw new Error("Fresh actual confirmation email required; old mailbox messages cannot substitute")
             await current.goto(`http://localhost:48026/view/${encodeURIComponent(mail.ID)}`); await settle(current)
+            const { ORG_EMAIL_SCOPE_SENTENCE } = await import("../../src/lib/org-personal-page")
             const frame = current.frameLocator("iframe")
-            const anchor = frame.locator('a[href*="/my/"]').first()
-            await anchor.waitFor(); await anchor.scrollIntoViewIfNeeded()
+            const anchor = frame.getByRole("link", { name: "Mes inscriptions", exact: true })
+            const scope = frame.getByText(ORG_EMAIL_SCOPE_SENTENCE(owned.name), { exact: true })
+            await scope.evaluate(element => element.scrollIntoView({ block: "center", behavior: "instant" }))
+            for (const field of [anchor, scope]) {
+              const box = await field.boundingBox()
+              if (!box || box.y < 264 || box.y + box.height > 800) throw new Error("Organisation link and scope must fit inside the mail crop")
+            }
             const rawHref = await anchor.getAttribute("href")
-            if (!rawHref) throw new Error("Real received email lacks its personal link")
+            if (!rawHref) throw new Error("Real confirmation email lacks its organisation link")
             const actual = new URL(rawHref)
-            if (!(actual.hostname === "formation-questions.video.invalid" || actual.hostname === "formation-questions.benevol.app" || actual.origin === baseUrl) || !/^\/my\/[^/]+$/.test(actual.pathname)) throw new Error("Received personal link is outside the fictional organization")
+            const allowedHost = ["formation-questions.video.invalid", "formation-questions.benevol.app"].includes(actual.hostname) || actual.origin === baseUrl
+            if (!allowedHost || !/^\/mes-inscriptions\/[^/]+$/.test(actual.pathname)) throw new Error("Received organisation link is outside the fictional organisation")
             const local = new URL(actual.pathname, baseUrl)
             local.searchParams.set("org", "formation-questions")
             observations.freshEmail = { mailId: mail.ID, exactRecipient: recipient, messageProducedDuringThisTake: true, trainingDomainReplayedLocally: actual.origin !== baseUrl }
@@ -3755,7 +4039,7 @@ async function main() {
       }
       await scene("welcome", async () => {
         await page.screencast.showChapter(manifest.title, { description: "Des fiches utiles, sans complication", duration: 2_300 })
-        await page.getByText("60 membres", { exact: true }).waitFor()
+        await page.getByText("63 membres", { exact: true }).waitFor()
       })
       await scene("create", async at => {
         await tap(page, page.getByRole("button", { name: "+ Nouveau membre", exact: true }))
@@ -3771,7 +4055,7 @@ async function main() {
         await form.waitFor({ state: "hidden" })
         await page.getByRole("button", { name: "Modifier Maya Berger", exact: true }).waitFor()
         await mayaRow().getByText("maya.berger@example.org", { exact: true }).waitFor()
-        await page.getByText("61 membres", { exact: true }).waitFor()
+        await page.getByText("64 membres", { exact: true }).waitFor()
       })
       await scene("edit", async at => {
         await editMaya()
@@ -4350,6 +4634,35 @@ async function main() {
         await tap(page, confirmation.getByRole("button", { name: "Annuler", exact: true }))
       })
 
+      await scene("post-pages", async at => {
+        await at("Rattachons maintenant cette page au poste Accueil")
+        await tap(page, page.getByRole("button", { name: "Modifier la page « Ce qu’il faut apporter »", exact: true }))
+        const form = page.getByRole("dialog", { name: "Modifier la page", exact: true })
+        await form.getByText(/Cette page est publique/).waitFor()
+        const group = form.getByRole("group", { name: "Pour les bénévoles de ces postes", exact: true })
+        await at("Dans Modifier, le groupe Pour les bénévoles")
+        await group.scrollIntoViewIfNeeded()
+        await tap(page, group.getByRole("checkbox", { name: "Accueil", exact: true }))
+        await tap(page, form.getByRole("button", { name: "Enregistrer", exact: true }))
+        await form.waitFor({ state: "hidden" })
+        await page.getByRole("listitem").filter({ hasText: "Ce qu’il faut apporter" }).getByText("Pour le poste Accueil", { exact: true }).waitFor()
+        await at("L'avertissement le rappelle")
+        await tap(page, page.getByRole("button", { name: "Modifier la page « Ce qu’il faut apporter »", exact: true }))
+        await form.getByText(/Cette page est publique/).scrollIntoViewIfNeeded()
+        await at("Voici la vraie page Mes inscriptions d'Aline")
+        const { PAGES_PERSONAL_TOKEN } = await import("../lib/foundation-pages-fixture")
+        await page.goto(`https://formation-pages.benevol.app/my/${PAGES_PERSONAL_TOKEN}`); await settle(page)
+        await page.getByRole("link", { name: /À lire avant ton créneau.*Ce qu.il faut apporter/ }).first().scrollIntoViewIfNeeded()
+        const link = page.getByRole("link", { name: /À lire avant ton créneau.*Ce qu.il faut apporter/ }).first()
+        await link.waitFor()
+        await at("Ouvrons-le")
+        const destination = await link.getAttribute("href")
+        if (!destination) throw new Error("Actual poste page link missing")
+        await tap(page, link)
+        await page.goto(new URL(destination, "https://formation-pages.benevol.app").href); await settle(page)
+        await page.getByText("Une gourde", { exact: true }).waitFor()
+      })
+
       await scene("public", async (at) => {
         // The public page links are relative. A host carrying the organization is
         // required, just as in production; ?org= on localhost isn't propagated by
@@ -4512,10 +4825,10 @@ async function main() {
         const status = page.getByLabel("Statut")
         await status.scrollIntoViewIfNeeded()
         await at("Brouillon signifie invisible au public")
-        await saveVisibility(() => status.selectOption("draft"))
-        await at("Publié rend la page accessible")
-        await saveVisibility(() => status.selectOption("published"))
+        await tap(page, status)
         await at("Un événement ne peut passer à Publié")
+        await page.keyboard.press("Escape")
+        await saveVisibility(() => status.selectOption("published"))
         await page.getByText(/Un événement ne peut être publié qu'avec au moins un créneau/).scrollIntoViewIfNeeded()
       })
 
@@ -4548,7 +4861,7 @@ async function main() {
 
       // The fully rendered public page can keep background requests open.
       // Wait for its actual content instead of network idleness.
-      await page.goto(`${baseUrl}/${eventSlug}?org=${encodeURIComponent(org)}`, { waitUntil: "domcontentloaded" })
+      await page.goto(`https://${org}.benevol.app/${eventSlug}`, { waitUntil: "domcontentloaded" })
       await page.getByRole("heading", { name: "Fête du village de Montvert", exact: true }).waitFor()
       await page.getByText(/inscriptions ouvrent le/i).waitFor()
       await page.evaluate(() => document.fonts.ready)
@@ -4565,6 +4878,9 @@ async function main() {
         const status = page.getByLabel("Statut")
         await status.scrollIntoViewIfNeeded()
         await at("Après l’événement")
+        await tap(page, status)
+        await at("Fermer les inscriptions suffit")
+        await page.keyboard.press("Escape")
         await saveVisibility(() => status.selectOption("archived"))
         await at(0.70)
         await page.goto(`${baseUrl}/admin/events`); await settle(page)
@@ -4627,8 +4943,12 @@ async function main() {
         await at("Choisissons aussi une taille de t-shirt")
         await tap(page, page.getByRole("radio", { name: "M", exact: true }))
         if (!await page.getByRole("radio", { name: "M", exact: true }).isChecked()) throw new Error("The demonstrated t-shirt size must actually be selected")
+        await at("Le formulaire permet de relire")
+        await tap(page, page.getByRole("button", { name: "convention des bénévoles", exact: true }))
+        const convention = page.getByRole("dialog", { name: "Convention des bénévoles" })
+        await convention.waitFor()
         await at("Acceptons cette convention")
-        await tap(page, page.locator("label").filter({ hasText: "J'ai lu et j'accepte" }).getByRole("checkbox"))
+        await tap(page, convention.getByRole("button", { name: "J'ai lu et j'accepte", exact: true }))
         await tap(page, page.getByRole("checkbox", { name: /^J'accepte que l'association qui organise cet événement/ }))
       })
 
@@ -4914,8 +5234,9 @@ async function main() {
         await page.screencast.showChapter("Une équipe autonome et maîtrisée", { description: "Des comptes nominatifs, des droits adaptés", duration: 2_300 })
       })
     } else if (slug === "org-email-settings") {
-      if (baseUrl !== "http://localhost:43102" || org !== "formation-email" || process.env.ORG_ADMIN_EMAIL !== "video.email.owner@example.org") throw new Error("Email recording requires its owned synthetic fixture")
+      if (!["http://localhost:43100", "http://localhost:43102"].includes(localBaseUrl) || (baseUrl !== localBaseUrl && baseUrl !== "https://formation-email.benevol.app") || org !== "formation-email" || process.env.ORG_ADMIN_EMAIL !== "video.email.owner@example.org") throw new Error("Email recording requires its owned synthetic fixture")
       const emailEventId = "video-foundation-email-event-0"
+      const emailChecks: Record<string, unknown> = {}
       await page.goto(`${baseUrl}/admin/settings/notifications`); await settle(page)
       await scene("welcome", async () => {
         await page.screencast.showChapter(manifest.title, { description: "Rappels, alertes et réponses", duration: 2_300 })
@@ -4930,11 +5251,11 @@ async function main() {
         if (!box) throw new Error("Reminder controls are not visible")
         const detailStart = Math.round(performance.now() - startedAt)
         detailFrames.push({ startMs: detailStart, endMs: detailStart + 1, x: Math.max(0, Math.min(640, Math.floor(box.x - 25))), y: Math.max(0, Math.min(400, Math.floor(box.y - 35))), width: 640, height: 400 })
-        await at("Décochons puis recochons le premier rappel")
+        await at("Décochons le premier rappel")
         const j2 = page.getByRole("checkbox", { name: /Rappel J-2/ })
-        if (await j2.isChecked()) await tap(page, j2)
-        await at("Décochons puis recochons le premier rappel")
-        await page.waitForTimeout(650)
+        if (!await j2.isChecked()) throw new Error("Fresh fixture must start with the first reminder enabled")
+        await tap(page, j2)
+        await at("Recochons-le")
         await tap(page, j2)
         await at(0.70)
         await page.getByText(/un événement peut en plus couper tous ses rappels/).scrollIntoViewIfNeeded()
@@ -4944,22 +5265,20 @@ async function main() {
         await page.goto(`${baseUrl}/admin/events/${emailEventId}/edit`); await settle(page)
         const enabled = page.getByRole("checkbox", { name: "Rappels automatiques", exact: true })
         await enabled.scrollIntoViewIfNeeded()
-        await at(0.19)
-        if (!await enabled.isChecked()) {
-          const saved = page.waitForResponse(response => response.url().endsWith(`/api/admin/events/${emailEventId}`) && response.request().method() === "PATCH")
-          await tap(page, enabled)
-          if (!(await saved).ok()) throw new Error("Event reminder enable was not saved")
-          await page.getByText(/^Modifications enregistrées à/).waitFor()
-        }
-        await at(0.35)
+        if (!await enabled.isChecked()) throw new Error("Fresh email fixture must start with event reminders enabled")
+        await at("Décochez la case Rappels automatiques")
         const saved = page.waitForResponse(response => response.url().endsWith(`/api/admin/events/${emailEventId}`) && response.request().method() === "PATCH")
         await tap(page, enabled)
         if (!(await saved).ok()) throw new Error("Event reminder disable was not saved")
         await page.getByText(/^Modifications enregistrées à/).waitFor()
         await at("Son onglet Messages")
         await page.goto(`${baseUrl}/admin/events/${emailEventId}/message`); await settle(page)
-        await page.getByRole("heading", { name: "Messages", exact: true }).scrollIntoViewIfNeeded()
-        await page.getByText("Rappels automatiques coupés pour cet événement", { exact: true }).waitFor()
+        const actualSummary = page.getByText("Rappels automatiques coupés pour cet événement", { exact: true })
+        await actualSummary.waitFor(); await actualSummary.scrollIntoViewIfNeeded()
+        await page.waitForTimeout(500)
+        const summaryBox = await actualSummary.boundingBox()
+        if (!summaryBox || summaryBox.y < 0 || summaryBox.y + summaryBox.height > 800) throw new Error("Actual reminder summary is outside the captured viewport")
+        emailChecks.eventReminderDisabledAndReported = true
       })
 
       await scene("admin-alert", async (at) => {
@@ -4999,7 +5318,7 @@ async function main() {
         await replyTo.fill("")
         await replyTo.pressSequentially("benevoles@example.org", { delay: 115 })
         if (await replyTo.inputValue() !== "benevoles@example.org") throw new Error("Reply address must be fully entered before showing its result")
-        await at(0.72)
+        await at("Cette adresse apparaît aussi")
         await page.getByText(/Cette adresse figure aussi sur la page « Mes inscriptions »/).scrollIntoViewIfNeeded()
       })
 
@@ -5028,23 +5347,28 @@ async function main() {
           await page.waitForTimeout(200)
         }
         if (!mailId) throw new Error("Actual test message missing from isolated SMTP inbox")
-        const detail = await (await page.request.get(`http://localhost:48026/api/v1/message/${mailId}`)).json() as { Text: string; ReplyTo?: { Address: string }[]; Headers?: Record<string, string[]> }
-        if (!detail.Text.includes("benevoles@example.org")) throw new Error("Test message does not use saved reply-to address")
+        const detail = await (await page.request.get(`http://localhost:48026/api/v1/message/${mailId}`)).json() as {
+          Text: string; From: { Address: string }; To: { Address: string }[]; ReplyTo: { Address: string }[]
+        }
+        if (detail.To.length !== 1 || detail.To[0].Address !== "video.email.owner@example.org") throw new Error("Test message must only reach the owner")
+        if (!detail.Text.includes("benevoles@example.org") || detail.ReplyTo.length !== 1 || detail.ReplyTo[0].Address !== "benevoles@example.org" || !detail.From.Address) throw new Error("Test message headers or body differ from the saved configuration")
         await at("Ouvrons le message reçu")
         await page.goto(`http://localhost:48026/view/${mailId}`); await settle(page)
-        await page.frameLocator("iframe").locator("body").getByText(/Cet email vérifie l'envoi/).filter({ visible: true }).waitFor()
-        const detailStart = Math.round(performance.now() - startedAt)
-        detailFrames.push({ startMs: detailStart, endMs: detailStart + 1, x: 300, y: 0, width: 960, height: 600 })
+        const body = page.frameLocator("iframe").locator("body")
+        await body.getByText(/Cet email vérifie l'envoi/).filter({ visible: true }).waitFor()
+        if (await body.locator('a[href*="/mes-inscriptions/"], a[href*="/my/"]').count()) throw new Error("The owner test must not contain a volunteer's personal link")
+        emailChecks.ownerTest = { mailId, ownerOnly: true, sender: detail.From.Address, replyTo: detail.ReplyTo[0].Address, replyAddressInBody: true, noPersonalLink: true }
+        // The assembler frames the real sender/reply-to rows and body together, excluding the client date and technical controls.
       })
 
       await scene("result", async (at) => {
-        await at("Les paramètres sont enregistrés")
+        await at("Dans Emails envoyés")
         await page.goto(`${baseUrl}/admin/settings/notifications`); await settle(page)
         await page.getByRole("heading", { name: "Paramètres des emails" }).waitFor()
-        await at("Dans Emails envoyés")
         await page.getByRole("heading", { name: "Emails envoyés", exact: true }).scrollIntoViewIfNeeded()
         await page.getByRole("row").filter({ hasText: "video.email.owner@example.org" }).first().waitFor()
       })
+      await writeFile(path.join(dir, "email-settings-checks.json"), JSON.stringify(emailChecks, null, 2) + "\n")
     } else if (slug === "organizer-create-publish") {
       let organizerEventId = ""
       let organizerPublicUrl = ""
@@ -5085,16 +5409,21 @@ async function main() {
         await page.getByRole("status").filter({ hasText: /2 créneaux créés/ }).waitFor()
       })
 
-      await scene("delivery", async () => {
+      await scene("delivery", async at => {
         await tap(page, page.getByRole("button", { name: "+ Ajouter un créneau" }))
         const editor = page.getByRole("group", { name: "Nouveau créneau" })
-        await typeNaturally(page, editor.getByLabel("Poste *"), "Livraison")
-        await fillVisibly(page, editor.getByLabel("Libellé"), "Livraison — permis B requis", 400)
-        await fillVisibly(page, editor.getByLabel("Début *"), "09:00", 400)
-        await fillVisibly(page, editor.getByLabel("Fin *"), "12:00", 400)
-        await fillVisibly(page, editor.getByLabel("Âge minimum (optionnel)"), "18", 400)
-        await fillVisibly(page, editor.getByLabel("Description"), "Permis B valide obligatoire", 400)
-        await fillVisibly(page, editor.getByLabel("Consigne pratique"), "Permis de conduire valide obligatoire. Véhicule fourni.", 400)
+        await editor.getByLabel("Poste *").fill("Livraison")
+        await editor.getByLabel("Libellé").fill("Livraison — permis B requis")
+        await editor.getByLabel("Début *").fill("09:00")
+        await editor.getByLabel("Fin *").fill("12:00")
+        await at("Il faut avoir au moins")
+        await fillVisibly(page, editor.getByLabel("Âge minimum (optionnel)"), "18", 150)
+        await at("posséder un permis B valide")
+        await at(0.40) /* mid-sentence: named licence, after the visible age */
+        await fillVisibly(page, editor.getByLabel("Description"), "Permis B valide obligatoire", 150)
+        await at("Ces conditions sont visibles par les bénévoles")
+        await fillVisibly(page, editor.getByLabel("Consigne pratique"), "Permis de conduire valide obligatoire. Véhicule fourni.", 150)
+        await at(0.97) /* mid-sentence: retain the real instructions through the last words « véhicule fourni » */
         await tap(page, editor.getByRole("button", { name: "Ajouter", exact: true }))
         await page.getByRole("status").filter({ hasText: /Créneau ajouté : Livraison/ }).waitFor()
       })
@@ -5136,9 +5465,9 @@ async function main() {
         await tap(page, previewShift)
         await tap(page, page.getByRole("button", { name: /^Continuer/ }))
         await page.getByRole("heading", { name: "Tes informations" }).waitFor()
-        await fillVisibly(page, page.getByRole("textbox", { name: "Prénom", exact: true }), "Alex", 180)
-        await fillVisibly(page, page.getByRole("textbox", { name: "Nom", exact: true }), "Martin", 180)
-        await fillVisibly(page, page.getByRole("textbox", { name: "Email", exact: true }), "alex.martin@example.org", 180)
+        await page.getByRole("textbox", { name: "Prénom", exact: true }).fill("Alex")
+        await page.getByRole("textbox", { name: "Nom", exact: true }).fill("Martin")
+        await page.getByRole("textbox", { name: "Email", exact: true }).fill("alex.martin@example.org")
         const charter = page.locator("label").filter({ hasText: "J'ai lu et j'accepte" }).getByRole("checkbox")
         await tap(page, charter)
         const privacy = page.getByRole("checkbox", { name: /^J'accepte que l'association qui organise cet événement/ })
@@ -5157,15 +5486,19 @@ async function main() {
         await settle(page)
       })
 
-      await scene("publish", async () => {
+      await scene("publish", async at => {
+        await at("Quand tout est prêt, publiez le planning")
+        await at(0.18) /* mid-sentence: the actual publication verb */
         await tap(page, page.getByRole("button", { name: "Publier" }))
         await page.getByText("L'événement est publié : les bénévoles peuvent s'inscrire.").waitFor()
         organizerPublicUrl = (await page.getByText("Lien à partager :", { exact: false }).locator("span").textContent())?.trim() ?? ""
         if (!organizerPublicUrl) throw new Error("Published event has no public URL")
       })
 
-      await scene("qr", async () => {
+      await scene("qr", async at => {
         await tap(page, page.getByRole("link", { name: "Partage", exact: true }))
+        await at("ouvrez le QR code")
+        await at(0.30) /* mid-sentence: after the examples of where to share it */
         await tap(page, page.getByRole("link", { name: "QR code", exact: true }))
         await page.getByRole("heading", { name: "QR code", exact: true }).waitFor()
         await page.getByText("Scanner pour s'inscrire").scrollIntoViewIfNeeded()
@@ -5193,7 +5526,7 @@ async function main() {
         await at("L’application analyse les colonnes")
         await tap(page, page.getByRole("button", { name: "Analyser le fichier" }))
         await page.getByText("Analyse du fichier, rien n'est encore enregistré.").waitFor()
-        await at(0.86) /* mid-sentence: confirm after the analysis explanation */
+        await at(0.96) /* mid-sentence: let the complete analysis explanation finish before confirmation */
         await tap(page, page.getByRole("button", { name: "Importer 12 membres" }))
         await page.getByText(/Import terminé :/).waitFor()
         await tap(page, page.getByRole("button").filter({ hasText: /^Fermer$/ }))
@@ -5235,7 +5568,7 @@ async function main() {
         await show("Adresse de votre espace", 0.12)
         await show("Titre de la page publique", 0.48)
         await show("Fuseau horaire", 0.68)
-        await show("Charte des bénévoles", 0.82)
+        await show("Convention des bénévoles", 0.82)
       })
 
       await scene("team", async (at) => {
@@ -5256,6 +5589,8 @@ async function main() {
         await at("Même publié, il peut rester")
         await at("Les inscriptions peuvent être immédiates")
         await page.getByText("Inscriptions", { exact: true }).last().scrollIntoViewIfNeeded()
+        await page.getByText("Affichage des créneaux par défaut", { exact: true }).scrollIntoViewIfNeeded()
+        await page.waitForTimeout(2000)
       })
 
       await scene("appearance", async (at) => {
@@ -5398,6 +5733,8 @@ async function main() {
         await page.getByRole("group", { name: "Quand l'envoyer ?", exact: true }).scrollIntoViewIfNeeded()
         await at("La section Messages programmés permet")
         await page.getByRole("heading", { name: "Messages programmés", exact: true }).scrollIntoViewIfNeeded()
+        await at("Des délais propres à l'événement")
+        await page.getByRole("form", { name: "Délais des rappels automatiques", exact: true }).scrollIntoViewIfNeeded()
       })
 
       await page.goto(`${baseUrl}/admin/settings/notifications`); await settle(page)
@@ -5465,7 +5802,8 @@ async function main() {
         await at(0.28) /* mid-sentence */
         await tap(page, page.getByRole("button", { name: /Accepter la demande de/ }).first())
         await page.getByRole("dialog").waitFor()
-        await at("Ici, on referme simplement la fenêtre")
+        await at("Ici, refermons la fenêtre")
+        await page.waitForTimeout(650)
         await tap(page, page.getByRole("button", { name: "Annuler" }))
       })
 
@@ -5473,17 +5811,22 @@ async function main() {
       await scene("filters", async (at) => {
         await at("Quand la liste grandit")
         const roleFilter = page.getByLabel("Filtrer par poste")
+        await page.waitForTimeout(450)
+        await tap(page, roleFilter)
+        await roleFilter.press("Escape")
         await roleFilter.selectOption("Buvette")
         const shiftFilter = page.getByRole("combobox", { name: "Filtrer par créneau", exact: true })
+        await at("Précisez le créneau")
         await tap(page, shiftFilter)
         await tap(page, page.getByRole("option").filter({ visible: true }).nth(1))
+        await at("Vous pouvez aussi isoler les demandes")
         await tap(page, shiftFilter)
         await tap(page, page.getByRole("option", { name: "Tous les créneaux", exact: true }).filter({ visible: true }))
         await roleFilter.selectOption("")
         await tap(page, page.getByLabel(/Demandes à traiter/))
         await tap(page, page.getByLabel(/Demandes à traiter/))
         await roleFilter.selectOption("Buvette")
-        await at(0.42) /* mid-sentence */
+        await at("Enfin, utilisez la recherche")
         const registrationSearch = page.locator("#reg-search")
         await fillVisibly(page, registrationSearch, "Camille")
         await at("En quelques secondes, vous isolez")
@@ -5494,7 +5837,7 @@ async function main() {
       await scene("actions", async (at) => {
         const selectCamille = page.getByLabel(/Sélectionner l'inscription de Camille Rochat/).first()
         await tap(page, selectCamille)
-        await at(0.42) /* mid-sentence */
+        await at("Sélectionnez plusieurs lignes")
         await tap(page, page.getByLabel(/Sélectionner l'inscription de Camille Rochat/).nth(1))
         await page.getByRole("group", { name: "Actions sur la sélection" }).scrollIntoViewIfNeeded()
         await at(0.78) /* mid-sentence */
@@ -5507,11 +5850,17 @@ async function main() {
         await page.getByRole("heading", { name: "Écrire aux bénévoles" }).waitFor()
         await at("tous les inscrits, un poste")
         await tap(page, page.getByLabel("Les bénévoles d'un poste"))
-        await at(0.38) /* mid-sentence */
         await page.getByLabel("Poste", { exact: true }).selectOption("Buvette")
+        await at("un créneau")
+        await at(0.42) /* the named option inside the same enumerating sentence */
+        const shiftAudience = page.getByLabel("Les bénévoles d'un créneau", { exact: true })
+        await tap(page, shiftAudience)
+        if (!(await shiftAudience.isChecked())) throw new Error("Actual shift audience must be selected while it is named")
         await at("la liste d’attente")
+        await at(0.50) /* next named option in this sentence */
         await tap(page, page.getByLabel("Les personnes en liste d'attente"))
         await at("ou les invités qui n’ont encore aucun créneau confirmé")
+        await at(0.58) /* last named option in this sentence */
         await tap(page, page.getByLabel("Les invités sans créneau confirmé"))
         await at(0.88) /* mid-sentence */
         await tap(page, page.getByLabel("Les personnes en liste d'attente"))
@@ -5520,7 +5869,7 @@ async function main() {
       await scene("message", async (at) => {
         await page.getByText(/personnes? recevr(?:a|ont) ce message/).waitFor()
         await at(0.10) /* mid-sentence */
-        await page.getByLabel("Partir d'un modèle").selectOption({ label: "Point de rendez-vous" })
+        await page.getByLabel(/^(Partir d'un modèle|Modèle)$/).selectOption({ label: "Point de rendez-vous" })
         await tap(page, page.getByRole("button", { name: "Utiliser ce modèle" }))
         await at("Avant d’envoyer quoi que ce")
         await tap(page, page.getByRole("button", { name: "Voir l'aperçu et envoyer" }))
@@ -5543,8 +5892,11 @@ async function main() {
           throw new Error(`Message preview did not open. Alerts: ${alerts.join(" | ") || "none"}. Form: ${formText.slice(0, 800)}`)
         }
         await at("La confirmation finale évite les")
+        const preview = page.getByRole("dialog", { name: "Aperçu de l'email" })
+        await tap(page, preview.getByRole("button", { name: /^Envoyer à / }))
+        await page.getByRole("dialog", { name: "Confirmer l'envoi" }).waitFor()
       })
-      await tap(page, page.getByRole("button", { name: "Retour au message" }))
+      await tap(page, page.getByRole("dialog", { name: "Confirmer l'envoi" }).getByRole("button", { name: "Annuler", exact: true }))
 
       await page.goto(`${baseUrl}/admin/settings/notifications`); await settle(page)
       await scene("reminders", async (at) => {
@@ -5605,7 +5957,7 @@ async function main() {
         const titleForm = titleField.locator("xpath=ancestor::form")
         await tap(page, titleForm.getByRole("button", { name: "Enregistrer" }))
         await titleForm.getByText("Titre enregistré.").waitFor()
-        const charterHeading = page.getByRole("heading", { name: "Charte des bénévoles" })
+        const charterHeading = page.getByRole("heading", { name: "Convention des bénévoles" })
         await charterHeading.scrollIntoViewIfNeeded()
         const charterBox = charterHeading.locator("xpath=ancestor::div[contains(@class,'rounded-2xl')]")
         const charter = charterBox.locator("textarea")

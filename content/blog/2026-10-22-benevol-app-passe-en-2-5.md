@@ -2,6 +2,7 @@
 title: benevol.app passe en 2.5 : savoir avec qui on sera
 date: 2026-10-22
 summary: Les bénévoles voient qui est inscrit sur chaque créneau, les réponses à vos emails vous arrivent sans réglage, et la Frise se parcourt au clavier.
+image: /doc-img/public-roster-card.png
 version: 2.5
 ---
 

@@ -1,34 +1,34 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-11T15:13:48.550Z",
-  "videoSha256": "c8ee461f9875a0574d8ad7b5459f5af09ddd9f8359561afe81168906ee958512",
-  "promptSha256": "6b50a931184e04fe354b00af3b805261d2e6b5d2b35b4bc5a9b12ef37a884402",
-  "clipSha256": "f3e174e4f076e3d3bb15e3985f3b14bf0ea45b37e35d5ef25b5757e120992c6a",
+  "reviewedAt": "2026-11-27T20:20:50.965Z",
+  "videoSha256": "70b3d1912845c2159aeca8d622458c134b8be6538822a94f8f0019ce87967971",
+  "promptSha256": "db6c480e161e4233506e437bab427928c8b732a7db4e152ee924a9660032d8d2",
+  "clipSha256": "7e3380f086fef17e756efe4c3f450990795011e9631bdcd131fce7131da54b09",
   "scene": "admin-alert",
   "review": {
-    "heardOpening": "L'option Prévenir les administrateurs à chaque inscription",
+    "heardOpening": "L'option Prévenir les organisateurs à chaque inscription",
     "checkpoints": [
       {
         "spokenSeconds": 0.8,
-        "spoken": "Prévenir les administrateurs à chaque inscription",
-        "visibleSeconds": 1,
-        "visible": "L'option 'Prévenir les administrateurs à chaque inscription' est affichée et cochée dans les réglages des emails",
+        "spoken": "L'option Prévenir les organisateurs à chaque inscription",
+        "visibleSeconds": 0.8,
+        "visible": "Ligne avec case à cocher « Prévenir les organisateurs à chaque inscription » affichée dans les Paramètres des emails",
         "sync": "aligned",
         "severity": "none"
       },
       {
         "spokenSeconds": 4,
-        "spoken": "lorsqu’une personne s’inscrit depuis la page publique",
-        "visibleSeconds": 4.8,
-        "visible": "Le curseur décoche la case 'Prévenir les administrateurs à chaque inscription'",
+        "spoken": "envoie un email à chaque organisateur actif",
+        "visibleSeconds": 4.5,
+        "visible": "Le curseur décoche l'option « Prévenir les organisateurs à chaque inscription »",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 7.5,
-        "spoken": "Elle facilite le suivi d’un petit événement",
-        "visibleSeconds": 7.2,
-        "visible": "Le curseur recoche la case 'Prévenir les administrateurs à chaque inscription'",
+        "spokenSeconds": 8.5,
+        "spoken": "Elle facilite le suivi d'un petit événement",
+        "visibleSeconds": 8.5,
+        "visible": "Vue stable de la liste des paramètres d'emails avec l'option décochée",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +37,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix claire, posée et bien articulée, synchronisée avec les manipulations à l'écran."
+      "observation": "Voix claire, posée et bien articulée, synchronisée avec l'affichage."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

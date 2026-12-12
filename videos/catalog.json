@@ -79,7 +79,6 @@
       "category": "organization-settings",
       "tags": [
         "fuseau-horaire",
-        "charte",
         "convention",
         "rappels",
         "heures"
@@ -92,9 +91,9 @@
       "audience": [
         "organisateur"
       ],
-      "feature": "Fuseau horaire et charte des bénévoles",
-      "updatedAt": "2026-10-16",
-      "revision": 4,
+      "feature": "Fuseau horaire et convention des bénévoles",
+      "updatedAt": "2026-11-27",
+      "revision": 5,
       "level": "avance"
     },
     {
@@ -142,9 +141,10 @@
         "organisateur"
       ],
       "feature": "Réglages des emails",
-      "updatedAt": "2026-10-16",
-      "revision": 4,
-      "level": "essentiel"
+      "updatedAt": "2026-11-27",
+      "revision": 7,
+      "level": "essentiel",
+      "updated": "2026-11-20"
     },
     {
       "id": "EVENT_CREATE_BLANK",
@@ -167,8 +167,8 @@
         "organisateur"
       ],
       "feature": "Création d'un événement",
-      "updatedAt": "2026-10-15",
-      "revision": 6,
+      "updatedAt": "2026-11-27",
+      "revision": 7,
       "level": "essentiel"
     },
     {
@@ -193,8 +193,8 @@
         "organisateur"
       ],
       "feature": "Modèles d'événement",
-      "updatedAt": "2026-10-15",
-      "revision": 5,
+      "updatedAt": "2026-11-27",
+      "revision": 6,
       "level": "essentiel"
     },
     {
@@ -217,8 +217,8 @@
         "organisateur"
       ],
       "feature": "Publication d'un événement",
-      "updatedAt": "2026-10-15",
-      "revision": 4,
+      "updatedAt": "2026-11-27",
+      "revision": 5,
       "level": "essentiel"
     },
     {
@@ -291,9 +291,10 @@
         "organisateur"
       ],
       "feature": "Pages d'information et QR code",
-      "updatedAt": "2026-10-16",
-      "revision": 4,
-      "level": "essentiel"
+      "updatedAt": "2026-11-16",
+      "revision": 5,
+      "level": "essentiel",
+      "updated": "2026-11-16"
     },
     {
       "id": "EVENT_MILESTONES",
@@ -344,6 +345,33 @@
       "level": "avance"
     },
     {
+      "id": "EVENT_SIGNUP_PAGE_SETTINGS",
+      "manifest": "event-signup-page-settings",
+      "category": "event-preparation",
+      "tags": [
+        "page-publique",
+        "frise",
+        "liste",
+        "chevauchements",
+        "convention",
+        "secteurs"
+      ],
+      "published": true,
+      "seedScenario": "signup-page-settings",
+      "themes": [
+        "evenement-cycle-de-vie",
+        "planning-creneaux"
+      ],
+      "audience": [
+        "organisateur"
+      ],
+      "feature": "Réglages de la page d'inscription",
+      "updatedAt": "2026-11-28",
+      "revision": 1,
+      "level": "avance",
+      "added": "2026-11-27"
+    },
+    {
       "id": "EVENT_QUESTIONS",
       "manifest": "event-questions",
       "category": "event-preparation",
@@ -363,8 +391,8 @@
         "organisateur"
       ],
       "feature": "Questions aux bénévoles",
-      "updatedAt": "2026-10-16",
-      "revision": 5,
+      "updatedAt": "2026-11-20",
+      "revision": 6,
       "level": "essentiel"
     },
     {
@@ -413,9 +441,10 @@
         "organisateur"
       ],
       "feature": "Créneaux : création et détail",
-      "updatedAt": "2026-10-16",
-      "revision": 5,
-      "level": "essentiel"
+      "updatedAt": "2026-11-16",
+      "revision": 6,
+      "level": "essentiel",
+      "updated": "2026-11-16"
     },
     {
       "id": "SHIFT_CREATE_SERIES",
@@ -438,9 +467,10 @@
         "organisateur"
       ],
       "feature": "Séries de créneaux",
-      "updatedAt": "2026-10-16",
-      "revision": 6,
-      "level": "essentiel"
+      "updatedAt": "2026-11-16",
+      "revision": 7,
+      "level": "essentiel",
+      "updated": "2026-11-16"
     },
     {
       "id": "SHIFT_RECURRENCE",
@@ -488,9 +518,10 @@
         "organisateur"
       ],
       "feature": "Frise du planning",
-      "updatedAt": "2026-10-16",
-      "revision": 5,
-      "level": "avance"
+      "updatedAt": "2026-11-16",
+      "revision": 6,
+      "level": "avance",
+      "updated": "2026-11-16"
     },
     {
       "id": "SHIFT_NIGHT_DST",
@@ -539,8 +570,8 @@
         "organisateur"
       ],
       "feature": "Liste d'attente et offres de place",
-      "updatedAt": "2026-10-17",
-      "revision": 4,
+      "updatedAt": "2026-11-20",
+      "revision": 5,
       "level": "essentiel"
     },
     {
@@ -618,8 +649,8 @@
         "benevole"
       ],
       "feature": "Page publique de l'événement",
-      "updatedAt": "2026-10-16",
-      "revision": 3,
+      "updatedAt": "2026-11-27",
+      "revision": 5,
       "level": "decouverte"
     },
     {
@@ -644,8 +675,8 @@
         "benevole"
       ],
       "feature": "Choix des créneaux sur la page publique",
-      "updatedAt": "2026-10-16",
-      "revision": 3,
+      "updatedAt": "2026-11-27",
+      "revision": 4,
       "level": "essentiel"
     },
     {
@@ -716,11 +747,34 @@
       "audience": [
         "benevole"
       ],
-      "updatedAt": "2026-10-16",
-      "revision": 3,
+      "updatedAt": "2026-11-19",
+      "revision": 4,
       "themes": [
         "parcours-benevole"
       ]
+    },
+    {
+      "id": "VOLUNTEER_ORG_REGISTRATIONS",
+      "manifest": "volunteer-org-registrations",
+      "category": "volunteer-experience",
+      "tags": [
+        "lien-personnel",
+        "inscriptions",
+        "calendrier"
+      ],
+      "seedScenario": "volunteer-org-registrations",
+      "feature": "Page « Mes inscriptions » de l’organisation",
+      "level": "essentiel",
+      "published": true,
+      "audience": [
+        "benevole"
+      ],
+      "updatedAt": "2026-11-19",
+      "revision": 1,
+      "themes": [
+        "parcours-benevole"
+      ],
+      "thumbnailTitle": "Retrouver toutes mes inscriptions"
     },
     {
       "id": "VOLUNTEER_CALENDAR",
@@ -734,14 +788,14 @@
         "mise-à-jour"
       ],
       "seedScenario": "personal-calendar",
-      "feature": "Export calendrier des créneaux",
+      "feature": "Abonnement au calendrier des créneaux",
       "level": "essentiel",
       "published": true,
       "audience": [
         "benevole"
       ],
-      "updatedAt": "2026-10-16",
-      "revision": 3,
+      "updatedAt": "2026-11-27",
+      "revision": 4,
       "themes": [
         "parcours-benevole"
       ]
@@ -839,9 +893,11 @@
         "benevole"
       ],
       "feature": "Inscription bénévole",
-      "updatedAt": "2026-10-16",
-      "revision": 3,
-      "level": "decouverte"
+      "updatedAt": "2026-11-27",
+      "revision": 7,
+      "level": "decouverte",
+      "updated": "2026-11-19",
+      "thumbnailTitle": "S’inscrire depuis son téléphone"
     },
     {
       "id": "EVENT_CREATE_PUBLISH_OVERVIEW",
@@ -868,6 +924,60 @@
       "level": "decouverte"
     },
     {
+      "id": "RECURRING_PRESENTATION",
+      "manifest": "presentation-permanences",
+      "category": "getting-started",
+      "tags": [
+        "présentation",
+        "permanences",
+        "récurrence",
+        "saison",
+        "repair-café"
+      ],
+      "published": true,
+      "seedScenario": "repair-cafe-presentation",
+      "themes": [
+        "planning-creneaux",
+        "parcours-benevole"
+      ],
+      "audience": [
+        "organisateur"
+      ],
+      "feature": "Permanences toute l'année",
+      "thumbnailTitle": "Une permanence, toute la saison",
+      "updatedAt": "2026-11-28",
+      "revision": 1,
+      "level": "decouverte",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "PRODUCT_PRESENTATION",
+      "manifest": "presentation-benevol-app",
+      "category": "getting-started",
+      "tags": [
+        "présentation",
+        "découverte",
+        "planning",
+        "inscription",
+        "jour-j"
+      ],
+      "published": true,
+      "seedScenario": "demo",
+      "themes": [
+        "evenement-cycle-de-vie",
+        "parcours-benevole"
+      ],
+      "audience": [
+        "organisateur"
+      ],
+      "feature": "Présentation de benevol.app",
+      "thumbnailTitle": "Vos bénévoles, sans le tableur",
+      "updatedAt": "2026-11-28",
+      "revision": 1,
+      "level": "decouverte",
+      "added": "2026-11-28"
+    },
+    {
       "id": "ADMIN_FEATURES_OVERVIEW",
       "manifest": "admin-features-tour",
       "category": "getting-started",
@@ -885,9 +995,11 @@
         "organisateur"
       ],
       "feature": "Vue d'ensemble de l'administration",
-      "updatedAt": "2026-10-16",
-      "revision": 5,
-      "level": "decouverte"
+      "updatedAt": "2026-11-27",
+      "revision": 8,
+      "level": "decouverte",
+      "updated": "2026-11-19",
+      "thumbnailTitle": "Organiser ses bénévoles"
     },
     {
       "id": "REGISTRATION_MONITOR_FOLLOWUP",
@@ -908,8 +1020,8 @@
         "organisateur"
       ],
       "feature": "Suivi des inscriptions et relances",
-      "updatedAt": "2026-10-16",
-      "revision": 5,
+      "updatedAt": "2026-11-20",
+      "revision": 6,
       "level": "essentiel"
     },
     {
@@ -931,8 +1043,8 @@
         "organisateur"
       ],
       "feature": "Premiers pas d'une organisation",
-      "updatedAt": "2026-10-15",
-      "revision": 3,
+      "updatedAt": "2026-11-28",
+      "revision": 4,
       "level": "decouverte"
     },
     {
@@ -957,8 +1069,8 @@
         "organisateur"
       ],
       "feature": "Responsables de secteur",
-      "updatedAt": "2026-11-10",
-      "revision": 7,
+      "updatedAt": "2026-11-27",
+      "revision": 8,
       "level": "essentiel",
       "updated": "2026-11-10"
     },
@@ -1009,11 +1121,11 @@
         "organisateur"
       ],
       "feature": "Secteurs",
-      "updatedAt": "2026-11-10",
-      "revision": 2,
+      "updatedAt": "2026-11-19",
+      "revision": 4,
       "level": "avance",
       "added": "2026-10-29",
-      "updated": "2026-11-10"
+      "updated": "2026-11-19"
     },
     {
       "id": "SHIFT_SWAPS",
@@ -1120,8 +1232,8 @@
         "organisateur"
       ],
       "feature": "Publication des affectations en brouillon",
-      "updatedAt": "2026-11-01",
-      "revision": 1,
+      "updatedAt": "2026-11-19",
+      "revision": 2,
       "level": "avance",
       "added": "2026-11-01"
     },
@@ -1145,9 +1257,10 @@
         "organisateur"
       ],
       "feature": "Liste des membres",
-      "updatedAt": "2026-10-16",
-      "revision": 7,
-      "level": "essentiel"
+      "updatedAt": "2026-11-16",
+      "revision": 8,
+      "level": "essentiel",
+      "updated": "2026-11-16"
     },
     {
       "id": "DATA_EXPORTS_ARCHIVES",
@@ -1245,9 +1358,36 @@
         "organisateur"
       ],
       "feature": "Pointage des présences",
-      "updatedAt": "2026-10-16",
-      "revision": 4,
-      "level": "essentiel"
+      "updatedAt": "2026-11-16",
+      "revision": 5,
+      "level": "essentiel",
+      "updated": "2026-11-16",
+      "thumbnailTitle": "Accueillir les bénévoles le jour J"
+    },
+    {
+      "id": "FRONT_DESK_ACCESS",
+      "manifest": "front-desk-access",
+      "category": "registrations-followup",
+      "tags": [
+        "accueil",
+        "jour-j",
+        "présences",
+        "accès"
+      ],
+      "published": true,
+      "seedScenario": "front-desk-access",
+      "themes": [
+        "jour-j"
+      ],
+      "audience": [
+        "organisateur"
+      ],
+      "feature": "Accès accueil limité à un événement",
+      "updatedAt": "2026-11-16",
+      "revision": 1,
+      "level": "essentiel",
+      "updated": "2026-11-16",
+      "added": "2026-11-16"
     },
     {
       "id": "EVENT_REPORTS",
@@ -1317,9 +1457,11 @@
         "organisateur"
       ],
       "feature": "Rappels et messages de changement",
-      "updatedAt": "2026-10-16",
-      "revision": 4,
-      "level": "essentiel"
+      "updatedAt": "2026-11-16",
+      "revision": 5,
+      "level": "essentiel",
+      "updated": "2026-11-16",
+      "thumbnailTitle": "Rappels et changements de planning"
     },
     {
       "id": "TARGETED_MESSAGES",
@@ -1342,9 +1484,32 @@
         "organisateur"
       ],
       "feature": "Messages ciblés et modèles",
-      "updatedAt": "2026-10-16",
-      "revision": 4,
+      "updatedAt": "2026-11-19",
+      "revision": 5,
       "level": "essentiel"
+    },
+    {
+      "id": "MESSAGE_TEMPLATES",
+      "manifest": "message-templates",
+      "category": "registrations-followup",
+      "tags": [
+        "messages",
+        "modèles",
+        "email"
+      ],
+      "published": true,
+      "seedScenario": "message-templates",
+      "themes": [
+        "inscriptions-communication"
+      ],
+      "audience": [
+        "organisateur"
+      ],
+      "feature": "Bibliothèque de modèles de messages",
+      "updatedAt": "2026-11-19",
+      "revision": 1,
+      "level": "essentiel",
+      "thumbnailTitle": "Partir d’un modèle de message"
     },
     {
       "id": "STAFFING_GAPS",
@@ -1368,8 +1533,8 @@
         "organisateur"
       ],
       "feature": "Où manque-t-il du monde ?",
-      "updatedAt": "2026-10-16",
-      "revision": 3,
+      "updatedAt": "2026-11-19",
+      "revision": 4,
       "level": "essentiel"
     },
     {
@@ -1443,8 +1608,8 @@
         "organisateur"
       ],
       "feature": "Relance des invités",
-      "updatedAt": "2026-10-16",
-      "revision": 5,
+      "updatedAt": "2026-11-19",
+      "revision": 6,
       "level": "essentiel"
     },
     {
@@ -1540,9 +1705,10 @@
         "organisateur"
       ],
       "feature": "Heures de bénévolat et attestation",
-      "updatedAt": "2026-10-16",
-      "revision": 3,
-      "level": "essentiel"
+      "updatedAt": "2026-11-16",
+      "revision": 4,
+      "level": "essentiel",
+      "updated": "2026-11-16"
     },
     {
       "id": "ACCESSIBILITY_KEYBOARD_DISPLAY",
@@ -1589,8 +1755,8 @@
         "organisateur"
       ],
       "feature": "Suivi de livraison des emails",
-      "updatedAt": "2026-10-16",
-      "revision": 3,
+      "updatedAt": "2026-11-20",
+      "revision": 4,
       "level": "avance"
     },
     {
@@ -1612,8 +1778,8 @@
         "super-admin"
       ],
       "feature": "Administration de la plateforme",
-      "updatedAt": "2026-10-21",
-      "revision": 4,
+      "updatedAt": "2026-11-19",
+      "revision": 5,
       "level": "avance"
     },
     {
@@ -1638,10 +1804,11 @@
         "organisateur"
       ],
       "feature": "Liens publics, personnels et de responsables",
-      "updatedAt": "2026-10-29",
-      "revision": 5,
+      "updatedAt": "2026-11-16",
+      "revision": 6,
       "level": "essentiel",
-      "updated": "2026-10-29"
+      "updated": "2026-11-16",
+      "thumbnailTitle": "Les bons liens aux bonnes personnes"
     },
     {
       "id": "LAST_MINUTE_CHANGES",
@@ -1665,10 +1832,10 @@
         "organisateur"
       ],
       "feature": "Gérer un imprévu",
-      "updatedAt": "2026-11-11",
-      "revision": 6,
+      "updatedAt": "2026-11-19",
+      "revision": 7,
       "level": "essentiel",
-      "updated": "2026-11-11"
+      "updated": "2026-11-19"
     },
     {
       "id": "SHIFT_ROSTER_VISIBILITY",
@@ -1691,10 +1858,11 @@
         "benevole"
       ],
       "feature": "Qui est inscrit",
-      "updatedAt": "2026-10-22",
-      "revision": 2,
+      "updatedAt": "2026-11-27",
+      "revision": 4,
       "level": "essentiel",
-      "added": "2026-10-21"
+      "added": "2026-10-21",
+      "updated": "2026-11-16"
     }
   ]
 }

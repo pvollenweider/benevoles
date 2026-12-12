@@ -1,0 +1,12 @@
+{
+  "anchor": "Un dernier coup d’œil au récapitulatif, et c’est parti : confirme",
+  "windowStart": 23.393,
+  "result": {
+    "found": true,
+    "startSeconds": 12.4,
+    "wordsHeard": "Un dernier coup d'œil au récapitulatif et c'est parti confirme"
+  },
+  "onset": 35.793,
+  "proposedCut": 35.594792,
+  "note": "Proposal only; recut then independently audit before capture"
+}

@@ -1,118 +1,118 @@
 {
   "id": "ADMIN_FEATURES_OVERVIEW",
   "slug": "admin-features-tour",
-  "validatedAt": "2026-10-16T10:40:07.984Z",
+  "validatedAt": "2026-11-27T20:24:19.735Z",
   "continuousNarration": true,
   "sentenceRevision": false,
   "narrationContentChecked": true,
   "voice": "Kore",
-  "captureMs": 331240,
+  "captureMs": 305320,
   "scenes": [
     {
       "id": "intro",
-      "visualMs": 14108,
-      "audioMs": 14107,
-      "driftMs": 1
-    },
-    {
-      "id": "organization",
-      "visualMs": 16164,
-      "audioMs": 16162,
+      "visualMs": 12247,
+      "audioMs": 12245,
       "driftMs": 2
     },
     {
+      "id": "organization",
+      "visualMs": 15117,
+      "audioMs": 15116,
+      "driftMs": 1
+    },
+    {
       "id": "team",
-      "visualMs": 19581,
-      "audioMs": 19577,
-      "driftMs": 4
+      "visualMs": 19798,
+      "audioMs": 19798,
+      "driftMs": 0
     },
     {
       "id": "lifecycle",
-      "visualMs": 20256,
-      "audioMs": 20255,
+      "visualMs": 19250,
+      "audioMs": 19249,
       "driftMs": 1
     },
     {
       "id": "appearance",
-      "visualMs": 15027,
-      "audioMs": 15028,
-      "driftMs": -1
-    },
-    {
-      "id": "duplicate",
-      "visualMs": 12092,
-      "audioMs": 12091,
+      "visualMs": 14789,
+      "audioMs": 14788,
       "driftMs": 1
     },
     {
+      "id": "duplicate",
+      "visualMs": 11565,
+      "audioMs": 11562,
+      "driftMs": 3
+    },
+    {
       "id": "shift-methods",
-      "visualMs": 19100,
-      "audioMs": 19100,
-      "driftMs": 0
+      "visualMs": 16183,
+      "audioMs": 16180,
+      "driftMs": 3
     },
     {
       "id": "shift-fields",
-      "visualMs": 22325,
-      "audioMs": 22325,
-      "driftMs": 0
+      "visualMs": 17952,
+      "audioMs": 17948,
+      "driftMs": 4
     },
     {
       "id": "registrations",
-      "visualMs": 18621,
-      "audioMs": 18615,
-      "driftMs": 6
-    },
-    {
-      "id": "members",
-      "visualMs": 18045,
-      "audioMs": 18043,
-      "driftMs": 2
-    },
-    {
-      "id": "questions",
-      "visualMs": 22815,
-      "audioMs": 22812,
-      "driftMs": 3
-    },
-    {
-      "id": "pages",
-      "visualMs": 18672,
-      "audioMs": 18670,
-      "driftMs": 2
-    },
-    {
-      "id": "messages",
-      "visualMs": 27805,
-      "audioMs": 27802,
-      "driftMs": 3
-    },
-    {
-      "id": "reminders",
-      "visualMs": 13361,
-      "audioMs": 13362,
-      "driftMs": -1
-    },
-    {
-      "id": "reports",
-      "visualMs": 21044,
-      "audioMs": 21044,
+      "visualMs": 15153,
+      "audioMs": 15153,
       "driftMs": 0
     },
     {
+      "id": "members",
+      "visualMs": 15489,
+      "audioMs": 15486,
+      "driftMs": 3
+    },
+    {
+      "id": "questions",
+      "visualMs": 19633,
+      "audioMs": 19632,
+      "driftMs": 1
+    },
+    {
+      "id": "pages",
+      "visualMs": 15592,
+      "audioMs": 15591,
+      "driftMs": 1
+    },
+    {
+      "id": "messages",
+      "visualMs": 27208,
+      "audioMs": 27206,
+      "driftMs": 2
+    },
+    {
+      "id": "reminders",
+      "visualMs": 12109,
+      "audioMs": 12105,
+      "driftMs": 4
+    },
+    {
+      "id": "reports",
+      "visualMs": 20642,
+      "audioMs": 20641,
+      "driftMs": 1
+    },
+    {
       "id": "activity",
-      "visualMs": 17649,
-      "audioMs": 17647,
+      "visualMs": 17512,
+      "audioMs": 17510,
       "driftMs": 2
     }
   ],
-  "anchorsChecked": 20,
+  "anchorsChecked": 21,
   "music": {
-    "voicedWindows": 284,
-    "musicOnlyWindows": 10,
-    "smallestGapLu": 14.1,
-    "largestGapLu": 19.6,
-    "quietestMusicOnlyLufs": -33.7,
-    "loudestMusicOnlyLufs": -32.9,
+    "voicedWindows": 260,
+    "musicOnlyWindows": 8,
+    "smallestGapLu": 15.5,
+    "largestGapLu": 19.7,
+    "quietestMusicOnlyLufs": -33.8,
+    "loudestMusicOnlyLufs": -32.8,
     "medianVoiceLufs": -16.2
   },
   "issues": []

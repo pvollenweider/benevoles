@@ -2,7 +2,12 @@ import { describe, it, expect, vi, beforeEach } from "vitest"
 
 // « Jour J » board route polled by the open page (#1141): the same facts as the page, never cached.
 const requireOrgSessionMock = vi.hoisted(() => vi.fn())
-vi.mock("@/lib/auth-guard", () => ({ requireOrgSession: requireOrgSessionMock }))
+vi.mock("@/lib/auth-guard", () => ({
+  requireOrgSession: requireOrgSessionMock,
+  // The day-of and bulk routes ask requireFrontDeskOrOrganizer (#1142): for an organiser it is the
+  // same session, marked as such. The front-desk side is tested in security/front-desk-*.test.ts.
+  requireFrontDeskOrOrganizer: async () => { const g = await requireOrgSessionMock(); return g instanceof Response ? g : { ...g, access: "organizer", grant: null } },
+}))
 vi.mock("@/lib/prisma", () => ({ prisma: {} }))
 
 import { GET } from "@/app/api/admin/events/[id]/day-of/route"
@@ -34,7 +39,7 @@ describe("GET /api/admin/events/[id]/day-of", () => {
     expect(body.today).toBe("2026-07-04")
     expect(body.refreshedAt).toBe("14h30")
     expect(body.board.inProgress[0].shifts[0].people).toEqual([
-      { registrationId: "r1", firstName: "Zoé", lastName: "Müller", phone: "079", checkedInAt: "2026-07-04T11:05:00.000Z" },
+      { registrationId: "r1", firstName: "Zoé", lastName: "Müller", phone: "079", checkedInAt: "2026-07-04T11:05:00.000Z", attendanceStatus: null },
     ])
     expect(findFirst.mock.calls[0][0].select.shifts.select.registrations.where).toEqual({ status: "active" })
   })

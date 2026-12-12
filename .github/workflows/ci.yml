@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
 
@@ -40,7 +40,7 @@ jobs:
           fetch-depth: 2
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: npm
@@ -49,7 +49,8 @@ jobs:
         run: npm ci --legacy-peer-deps
 
       - name: Production dependencies have no high or critical advisory
-        run: npm audit --omit=dev --audit-level=high
+        # Fails on any high or critical advisory but the dated exceptions of src/lib/audit-exceptions.ts.
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-prod-audit.mjs
 
       - name: Generate Prisma client
         run: npx prisma generate
@@ -101,7 +102,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: npm
@@ -141,6 +142,10 @@ jobs:
     name: E2E (Playwright, ${{ matrix.shard }}/2)
     needs: build
     runs-on: ubuntu-latest
+    # A shard takes about 10 minutes, plus up to 22 for the browser install when the runner's apt
+    # mirror is slow. Without a limit, a step that hangs runs for GitHub's default of 6 hours, and
+    # the pull request stays blocked until someone cancels it by hand.
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -215,7 +220,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: npm
@@ -255,7 +260,23 @@ jobs:
 
       - name: Install Playwright browsers
         # WebKit for the "webkit-iphone" project (e2e/mobile/, iPhone emulation).
-        run: npx playwright install --with-deps chromium webkit
+        # This step downloads the browsers and runs apt on a fresh runner. It takes about 40 seconds,
+        # but the runner's apt mirror is sometimes very slow (a package can take 50 seconds): an
+        # install then ran past 4 minutes, and killing it left apt-get running as root, which kept
+        # the dpkg lock, so every later attempt failed at once with apt's exit code 100.
+        # So apt waits for the lock instead of failing (DPkg::Lock::Timeout) and retries its downloads
+        # (Acquire::Retries), and each attempt gets 6 minutes before the install is tried again.
+        timeout-minutes: 22
+        run: |
+          printf 'Acquire::Retries "5";\nDPkg::Lock::Timeout "300";\n' | sudo tee /etc/apt/apt.conf.d/80-ci-install >/dev/null
+          for attempt in 1 2 3; do
+            if timeout --kill-after=10 360 npx playwright install --with-deps chromium webkit; then
+              exit 0
+            fi
+            echo "::warning::Playwright install, attempt $attempt of 3, failed or timed out"
+            sleep 15
+          done
+          exit 1
 
       - name: Run e2e tests
         # Both projects: "chromium" (whole suite) and "webkit-iphone" (e2e/mobile/ only), split
@@ -318,7 +339,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: npm

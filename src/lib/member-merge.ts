@@ -23,6 +23,7 @@
  */
 
 import { shiftsClash } from "./shift-overlap"
+import { attendanceStateOf } from "./attendance-state"
 
 export type FieldChoice = "keep" | "absorb"
 
@@ -70,6 +71,8 @@ export interface RegistrationLite {
   shiftId: string
   status: string
   checkedInAt: Date | null
+  /** "absent" when the absence was recorded (#1141); null or missing otherwise. */
+  attendanceStatus?: string | null
 }
 
 export interface InviteLite {
@@ -128,6 +131,8 @@ export interface MemberMergeInput {
   sectorLeadersMatchingAbsorbed: SectorLeaderLite[]
   /** HMAC-SHA256 of the kept record's normalized email, if any — for the DeliveryOutcome rule. */
   keepAddressHash: string | null
+  /** Per event, whether its shifts may overlap (#1467). Absent = off, as before the setting. */
+  eventOverlapsAllowed?: Record<string, boolean>
 }
 
 export const MERGEABLE_FIELDS = ["firstName", "lastName", "email", "phone", "birthDate", "availabilityNote"] as const
@@ -219,11 +224,18 @@ export type MergeConflict =
 
 const LIVE_REGISTRATION_STATUSES = new Set(["active", "waiting", "offered", "requested"])
 
-/** Rank of a live registration for "who wins a same-shift conflict": attendance beats everything. */
-function registrationRank(r: RegistrationLite): number {
+/**
+ * Rank of a live registration for "who wins a same-shift conflict": attendance beats everything.
+ * A present one wins over a left-early one, which wins over an absent one, which wins over an
+ * expected one (#1141): what an organizer recorded on site is kept. The winner keeps its own row,
+ * so its attendance columns stay as they were written; the loser is cancelled, nothing is copied
+ * from one row to the other.
+ */
+export function registrationRank(r: RegistrationLite): number {
   const base: Record<string, number> = { active: 3, offered: 2, requested: 1, waiting: 0 }
   const rank = base[r.status] ?? -1
-  return r.checkedInAt ? rank + 10 : rank
+  const state = attendanceStateOf(r)
+  return state === "present" ? rank + 10 : state === "left_early" ? rank + 7 : state === "absent" ? rank + 5 : rank
 }
 
 const shiftById = (shifts: ShiftMeta[]) => new Map(shifts.map((s) => [s.id, s]))
@@ -265,7 +277,10 @@ export function mergeConflicts(input: MemberMergeInput, choices: MemberMergeChoi
       if (b.shiftId === a.shiftId) continue
       const shiftB = shifts.get(b.shiftId)
       if (!shiftB) continue
-      if (shiftsClash(shiftA, shiftB)) {
+      // The setting covers two shifts of the same event only: a pair that spans two events is never
+      // exempted, even when both events allow overlaps.
+      const allowed = shiftA.eventId === shiftB.eventId && !!input.eventOverlapsAllowed?.[shiftA.eventId]
+      if (shiftsClash(shiftA, shiftB, allowed)) {
         conflicts.push({ kind: "overlap", shiftIds: [shiftA.id, shiftB.id], labels: [shiftA.label, shiftB.label] })
       }
     }

@@ -4,12 +4,15 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import ContentShell from "@/components/public/ContentShell"
+import { pagePicture } from "@/components/public/PagePictures"
+import { sectionPicture } from "@/components/public/SectionPictures"
 import FeaturesPage, { type FeaturesPageVariant } from "@/components/public/FeaturesPage"
 import JsonLd from "@/components/public/JsonLd"
 import { pageAvailable, publicPage, publicPageMetadata } from "@/lib/doc-pages"
 import { env } from "@/lib/env"
 import { featuresPageFaq, renderFeaturesPage } from "@/lib/public-content"
 import { publicPageJsonLd } from "@/lib/structured-data"
+import { loadDocLastmod } from "@/lib/doc-lastmod-load"
 import { CONTENT_VIEWPORT } from "@/lib/seo-metadata"
 import { apexBaseUrl } from "@/lib/urls"
 
@@ -30,8 +33,8 @@ export default function EditorialPage({ path, eyebrow, variant }: { path: string
   const rendered = renderFeaturesPage(env.VIDEO_MEDIA_BASE_URL, page.source, page.title)
   return (
     <>
-      <JsonLd data={publicPageJsonLd(path, apexBaseUrl(), featuresPageFaq(rendered))} />
-      <FeaturesPage page={rendered} eyebrow={eyebrow} variant={variant} />
+      <JsonLd data={publicPageJsonLd(path, apexBaseUrl(), featuresPageFaq(rendered), loadDocLastmod())} />
+      <FeaturesPage page={rendered} eyebrow={eyebrow} variant={variant} picture={pagePicture(path)} sectionArt={(sectionId) => sectionPicture(path, sectionId)} />
     </>
   )
 }

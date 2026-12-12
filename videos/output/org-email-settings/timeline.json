@@ -1,18 +1,18 @@
 {
   "slug": "org-email-settings",
   "capturePurpose": "narration-timed",
-  "recordedAt": "2026-10-11T15:12:34.783Z",
+  "recordedAt": "2026-11-27T20:19:30.082Z",
   "video": "capture.webm",
   "product": {
-    "commit": "dbe9875584400f2cc3f331ea19267ab04c1eec19",
-    "sourceTree": "fb6a1a9f8277f2e5b3f0c8535d658ce3313d7f19",
-    "productSourceSha256": "6fe23426e0e658114fbbfe4bb7df5410b2606e03a5bfc04603392aa88114dfb3",
-    "buildId": "FCLCqO4jFR7lUbWQJ4dOp",
-    "snapshot": "/tmp/benevoles-video-production.batch3",
-    "builtAt": "2026-10-11T14:44:49.543Z"
+    "commit": "27875d4c2e57b1072ab3880405695d1872a5460e",
+    "sourceTree": "c20234f334484ea7ffd80b068e68ed48255d95b7",
+    "productSourceSha256": "58fb5a5eb03a24b241f02aa45450bfc677e42e5bb46cda36c2a2227f89a17784",
+    "buildId": "WhmgksIKqT4RNMXyOkZNI",
+    "snapshot": "/tmp/benevoles-video-production.aNOKSf",
+    "builtAt": "2026-11-27T17:11:47.388Z"
   },
   "captureEnvironment": {
-    "locale": "fr-FR",
+    "locale": "fr-CH",
     "timeZone": "Europe/Zurich",
     "organization": "formation-email",
     "scenario": "ORG_EMAIL_SETTINGS",
@@ -26,292 +26,293 @@
   "inputEvents": [
     {
       "kind": "click",
-      "atMs": 29601
+      "atMs": 28349
     },
     {
       "kind": "click",
-      "atMs": 31053
+      "atMs": 30459
     },
     {
       "kind": "click",
-      "atMs": 43542
+      "atMs": 42926
     },
     {
       "kind": "click",
-      "atMs": 46308
+      "atMs": 66657
     },
     {
       "kind": "click",
-      "atMs": 62320
+      "atMs": 71122
     },
     {
       "kind": "click",
-      "atMs": 66869
+      "atMs": 88356
     },
     {
       "kind": "click",
-      "atMs": 84572
+      "atMs": 90922
     },
     {
       "kind": "click",
-      "atMs": 86985
+      "atMs": 103205
     },
     {
       "kind": "click",
-      "atMs": 99235
+      "atMs": 109388
     },
     {
       "kind": "click",
-      "atMs": 105300
+      "atMs": 122588
+    },
+    {
+      "kind": "key",
+      "atMs": 122901
+    },
+    {
+      "kind": "key",
+      "atMs": 122906
+    },
+    {
+      "kind": "key",
+      "atMs": 123026
+    },
+    {
+      "kind": "key",
+      "atMs": 123145
+    },
+    {
+      "kind": "key",
+      "atMs": 123263
+    },
+    {
+      "kind": "key",
+      "atMs": 123382
+    },
+    {
+      "kind": "key",
+      "atMs": 123501
+    },
+    {
+      "kind": "key",
+      "atMs": 123620
+    },
+    {
+      "kind": "key",
+      "atMs": 123739
+    },
+    {
+      "kind": "key",
+      "atMs": 123856
+    },
+    {
+      "kind": "key",
+      "atMs": 123973
+    },
+    {
+      "kind": "key",
+      "atMs": 124092
+    },
+    {
+      "kind": "key",
+      "atMs": 124211
+    },
+    {
+      "kind": "key",
+      "atMs": 124329
+    },
+    {
+      "kind": "key",
+      "atMs": 124448
+    },
+    {
+      "kind": "key",
+      "atMs": 124567
+    },
+    {
+      "kind": "key",
+      "atMs": 124685
+    },
+    {
+      "kind": "key",
+      "atMs": 124801
+    },
+    {
+      "kind": "key",
+      "atMs": 124919
+    },
+    {
+      "kind": "key",
+      "atMs": 125043
+    },
+    {
+      "kind": "key",
+      "atMs": 125161
+    },
+    {
+      "kind": "key",
+      "atMs": 125279
     },
     {
       "kind": "click",
-      "atMs": 118403
-    },
-    {
-      "kind": "key",
-      "atMs": 118719
-    },
-    {
-      "kind": "key",
-      "atMs": 118729
-    },
-    {
-      "kind": "key",
-      "atMs": 118849
-    },
-    {
-      "kind": "key",
-      "atMs": 118967
-    },
-    {
-      "kind": "key",
-      "atMs": 119085
-    },
-    {
-      "kind": "key",
-      "atMs": 119202
-    },
-    {
-      "kind": "key",
-      "atMs": 119320
-    },
-    {
-      "kind": "key",
-      "atMs": 119443
-    },
-    {
-      "kind": "key",
-      "atMs": 119564
-    },
-    {
-      "kind": "key",
-      "atMs": 119685
-    },
-    {
-      "kind": "key",
-      "atMs": 119811
-    },
-    {
-      "kind": "key",
-      "atMs": 119932
-    },
-    {
-      "kind": "key",
-      "atMs": 120049
-    },
-    {
-      "kind": "key",
-      "atMs": 120170
-    },
-    {
-      "kind": "key",
-      "atMs": 120292
-    },
-    {
-      "kind": "key",
-      "atMs": 120413
-    },
-    {
-      "kind": "key",
-      "atMs": 120535
-    },
-    {
-      "kind": "key",
-      "atMs": 120656
-    },
-    {
-      "kind": "key",
-      "atMs": 120778
-    },
-    {
-      "kind": "key",
-      "atMs": 120899
-    },
-    {
-      "kind": "key",
-      "atMs": 121020
-    },
-    {
-      "kind": "key",
-      "atMs": 121144
+      "atMs": 135687
     },
     {
       "kind": "click",
-      "atMs": 129334
-    },
-    {
-      "kind": "click",
-      "atMs": 146583
+      "atMs": 153170
     }
   ],
   "cues": [
     {
       "id": "welcome",
-      "startMs": 1094,
-      "endMs": 19151
+      "startMs": 1175,
+      "endMs": 17650
     },
     {
       "id": "reminders",
-      "startMs": 21310,
-      "endMs": 39295
+      "startMs": 19833,
+      "endMs": 39045
     },
     {
       "id": "event-reminders",
-      "startMs": 39748,
-      "endMs": 57138
+      "startMs": 39498,
+      "endMs": 61515
     },
     {
       "id": "admin-alert",
-      "startMs": 57591,
-      "endMs": 71770
+      "startMs": 61969,
+      "endMs": 75945
     },
     {
       "id": "withdrawal",
-      "startMs": 72223,
-      "endMs": 91532
+      "startMs": 76398,
+      "endMs": 95368
     },
     {
       "id": "addresses",
-      "startMs": 91985,
-      "endMs": 109833
+      "startMs": 95821,
+      "endMs": 113969
     },
     {
       "id": "reply-to",
-      "startMs": 112013,
-      "endMs": 128064
+      "startMs": 116136,
+      "endMs": 134435
     },
     {
       "id": "save",
-      "startMs": 128516,
-      "endMs": 143829
+      "startMs": 134887,
+      "endMs": 150247
     },
     {
       "id": "test",
-      "startMs": 145991,
-      "endMs": 165704
+      "startMs": 152406,
+      "endMs": 179165
     },
     {
       "id": "result",
-      "startMs": 166157,
-      "endMs": 183690
+      "startMs": 179619,
+      "endMs": 197908
     }
   ],
   "anchors": [
     {
       "segmentId": "reminders",
-      "phrase": "Décochons puis recochons le premier rappel",
-      "startMs": 7808,
-      "endMs": 9706,
-      "cueMs": 29118
+      "phrase": "Décochons le premier rappel",
+      "startMs": 8001,
+      "endMs": 9550,
+      "cueMs": 27836
     },
     {
       "segmentId": "reminders",
-      "phrase": "Décochons puis recochons le premier rappel",
-      "startMs": 7808,
-      "endMs": 9706,
-      "cueMs": 29904
+      "phrase": "Recochons-le",
+      "startMs": 10141,
+      "endMs": 11154,
+      "cueMs": 29976
     },
     {
       "segmentId": "event-reminders",
-      "phrase": "Sa section Communications",
-      "startMs": 7120,
-      "endMs": 10177,
-      "cueMs": 47228
+      "phrase": "Décochez la case Rappels automatiques",
+      "startMs": 2937,
+      "endMs": 6900,
+      "cueMs": 42442
+    },
+    {
+      "segmentId": "event-reminders",
+      "phrase": "Son onglet Messages",
+      "startMs": 7413,
+      "endMs": 9798,
+      "cueMs": 46912
     },
     {
       "segmentId": "withdrawal",
       "phrase": "Décocher cette option coupe aussi",
-      "startMs": 11550,
-      "endMs": 14715,
-      "cueMs": 83777
+      "startMs": 11484,
+      "endMs": 14267,
+      "cueMs": 87884
     },
     {
       "segmentId": "reply-to",
       "phrase": "Saisissons benevoles arobase example point org",
-      "startMs": 5894,
-      "endMs": 8857,
-      "cueMs": 117908
+      "startMs": 5964,
+      "endMs": 9525,
+      "cueMs": 122102
+    },
+    {
+      "segmentId": "reply-to",
+      "phrase": "Cette adresse apparaît aussi",
+      "startMs": 11523,
+      "endMs": 18031,
+      "cueMs": 127661
     },
     {
       "segmentId": "save",
-      "phrase": "Enregistrez les réglages avant de les tester",
-      "startMs": 345,
-      "endMs": 2497,
-      "cueMs": 128863
+      "phrase": "Enregistrez les paramètres avant de les tester",
+      "startMs": 326,
+      "endMs": 2918,
+      "cueMs": 135219
     },
     {
       "segmentId": "save",
-      "phrase": "Le message Réglages enregistrés",
-      "startMs": 2911,
-      "endMs": 6875,
-      "cueMs": 131429
+      "phrase": "Le message Paramètres enregistrés",
+      "startMs": 3524,
+      "endMs": 7305,
+      "cueMs": 138413
     },
     {
       "segmentId": "test",
       "phrase": "M’envoyer un email de test",
-      "startMs": 0,
-      "endMs": 4167,
-      "cueMs": 146114
+      "startMs": 291,
+      "endMs": 5415,
+      "cueMs": 152699
     },
     {
       "segmentId": "test",
       "phrase": "Ouvrons le message reçu",
-      "startMs": 4624,
-      "endMs": 7474,
-      "cueMs": 150616
-    },
-    {
-      "segmentId": "result",
-      "phrase": "Les réglages sont enregistrés",
-      "startMs": 363,
-      "endMs": 5687,
-      "cueMs": 166522
+      "startMs": 5830,
+      "endMs": 8903,
+      "cueMs": 158238
     },
     {
       "segmentId": "result",
       "phrase": "Dans Emails envoyés",
-      "startMs": 6065,
-      "endMs": 12925,
-      "cueMs": 172223
+      "startMs": 5626,
+      "endMs": 13418,
+      "cueMs": 185248
     }
   ],
   "detailFrames": [
     {
-      "startMs": 21354,
-      "endMs": 21355,
+      "startMs": 19882,
+      "endMs": 19883,
       "x": 140,
       "y": 223,
       "width": 640,
       "height": 400
-    },
+    }
+  ],
+  "mailpitFocusFrames": [
     {
-      "startMs": 151878,
-      "endMs": 151879,
-      "x": 300,
-      "y": 0,
-      "width": 960,
-      "height": 600
+      "startMs": 158440,
+      "endMs": 185400
     }
   ]
 }

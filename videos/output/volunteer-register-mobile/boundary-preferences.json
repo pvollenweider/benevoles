@@ -1,0 +1,12 @@
+{
+  "anchor": "Réponds aux quelques questions pratiques, puis accepte la convention et l’utilisation",
+  "windowStart": 20.595,
+  "result": {
+    "found": true,
+    "startSeconds": 8.52,
+    "wordsHeard": "Réponds"
+  },
+  "onset": 29.115,
+  "proposedCut": 28.733791500000002,
+  "note": "Proposal only; recut then independently audit before capture"
+}

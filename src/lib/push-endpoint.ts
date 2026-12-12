@@ -65,7 +65,7 @@ function ipv6Groups(address: string): number[] | null {
   const right = tail ? tail.split(":") : []
   const missing = 8 - left.length - right.length
   if (tail === undefined ? missing !== 0 : missing < 1) return null
-  const groups = [...left, ...Array(tail === undefined ? 0 : missing).fill("0"), ...right].map((g) => parseInt(g, 16))
+  const groups = [...left, ...Array(tail === undefined ? 0 : missing).fill("0"), ...right].map((g) => Number.parseInt(g, 16))
   return groups.length === 8 && groups.every((g) => g >= 0 && g <= 0xffff) ? groups : null
 }
 

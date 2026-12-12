@@ -2,33 +2,53 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { requireOrgSession } from "@/lib/auth-guard"
+import { requireFrontDeskOrOrganizer } from "@/lib/auth-guard"
+import { isFrontDeskBulkAction } from "@/lib/permissions"
 import { adminActor } from "@/lib/event-log"
-import { addSectorLeader, cancelRegistrations, resendManagementLinks, setPresence } from "@/lib/admin-registration-actions"
+import { addSectorLeader, cancelRegistrations, resendManagementLinks, setAttendance } from "@/lib/admin-registration-actions"
 import { z } from "zod"
 import { registrationToken } from "@/lib/token-vault"
 import { validationError } from "@/lib/api-error"
+import type { AttendanceTransition } from "@/lib/attendance-state"
+import { isListedOnDayOfBoard } from "@/lib/day-of"
+import { orgTimeZone } from "@/lib/time-zone"
 
 // Bulk actions on the registrations list (#292): one request for the whole selection instead
 // of one per row. All-or-nothing on ownership: every id must be a registration of this event,
-// in this organization, or nothing is done.
+// in this organization, or nothing is done. Attendance actions (#1141) are check_in,
+// undo_check_in, mark_absent, undo_absent, mark_left_early and undo_left_early.
+//
+// A front-desk account holding a live grant on this event (#1142) may use the attendance actions
+// only: any other action is refused with a 403 before the event or a registration is read. The
+// guard reads the grant for the event of the path, and the ownership check below is on that same
+// event, for every id, before any write. It also records attendance only for the people its board
+// lists at this moment (isListedOnDayOfBoard: active registration, shift of the day shown): an id
+// outside the board gets the same 404 as an id of another event, before any write.
 const schema = z.object({
-  action: z.enum(["cancel", "make_leader", "resend_link", "check_in", "undo_check_in"]),
+  action: z.enum(["cancel", "make_leader", "resend_link", "check_in", "undo_check_in", "mark_absent", "undo_absent", "mark_left_early", "undo_left_early"]),
   registrationIds: z.array(z.string().min(1)).min(1).max(500),
+  // Attendance actions only (#1141), optional: registration id → the shift the page showed it
+  // on. A registration that has moved to another shift since is not written and comes back as
+  // unchanged with `moved: true`. Callers that send nothing keep the previous behaviour.
+  observedShifts: z.record(z.string().min(1), z.string().min(1)).optional(),
 })
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const guard = await requireOrgSession()
+  const { id: eventId } = await params
+  const guard = await requireFrontDeskOrOrganizer(eventId)
   if (guard instanceof NextResponse) return guard
   const { db, organizationId } = guard
 
-  const { id: eventId } = await params
   const parsed = schema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) return validationError(parsed.error)
+  // Front desk: attendance only. Organisers and owners keep every action.
+  if (guard.access !== "organizer" && !isFrontDeskBulkAction(parsed.data.action)) {
+    return NextResponse.json({ error: "Accès refusé" }, { status: 403 })
+  }
 
   const event = await db.event.findFirst({
     where: { id: eventId },
-    select: { id: true, title: true, organization: { select: { slug: true } } },
+    select: { id: true, title: true, organization: { select: { slug: true, timeZone: true } } },
   })
   if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
 
@@ -37,10 +57,17 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     where: { id: { in: ids }, eventId },
     include: {
       volunteer: { select: { id: true, firstName: true, lastName: true, email: true } },
-      shift: { select: { roleName: true } },
+      shift: { select: { roleName: true, date: true, startTime: true, endTime: true, status: true } },
     },
   })
   if (regs.length !== ids.length) return NextResponse.json({ error: "Inscription introuvable" }, { status: 404 })
+  if (guard.access === "front_desk") {
+    const now = new Date()
+    const timeZone = orgTimeZone(event.organization)
+    if (!regs.every((r) => r.status === "active" && isListedOnDayOfBoard(r.shift, now, timeZone))) {
+      return NextResponse.json({ error: "Inscription introuvable" }, { status: 404 })
+    }
+  }
 
   const actor = adminActor(guard.session)
 
@@ -70,9 +97,19 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       return NextResponse.json({ done, alreadyLeader, skipped })
     }
     case "check_in":
-    case "undo_check_in": {
-      const changedIds = await setPresence(db, actor, regs, parsed.data.action === "check_in")
-      return NextResponse.json({ done: changedIds.length, changedIds, skipped: ids.length - changedIds.length })
+    case "undo_check_in":
+    case "mark_absent":
+    case "undo_absent":
+    case "mark_left_early":
+    case "undo_left_early": {
+      const observed = parsed.data.observedShifts ?? {}
+      const targets = regs.map((r) => ({ id: r.id, eventId: r.eventId, shiftId: r.shiftId, status: r.status, checkedInAt: r.checkedInAt, observedShiftId: Object.hasOwn(observed, r.id) ? observed[r.id] : null }))
+      const results = await setAttendance(db, actor, targets, parsed.data.action as AttendanceTransition)
+      const changedIds = results.filter((r) => r.changed).map((r) => r.id)
+      // `done` and `changedIds` stay for existing callers; `results` gives the state of every
+      // requested registration after the call, including the ones that changed nothing, with
+      // `moved` (on another shift than the one acted on) or `gone` (no longer there) when so.
+      return NextResponse.json({ done: changedIds.length, changedIds, skipped: ids.length - changedIds.length, results })
     }
     case "resend_link": {
       const active = regs.filter((r) => r.status === "active")

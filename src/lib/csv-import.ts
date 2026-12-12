@@ -4,6 +4,7 @@
 import { parse } from "csv-parse/sync"
 import ExcelJS from "exceljs"
 import { isValidEmailAddress, normalizeEmail } from "./email-address"
+import { MEMBER_NAME_MAX, MEMBER_PHONE_MAX, MEMBER_TAG_MAX, MEMBER_TAGS_MAX, tooLongMessage } from "./text-limits"
 
 export type ParsedMemberRow = {
   /** Line in the file (the header is line 1), for the preview and error messages. */
@@ -92,8 +93,21 @@ function rowToMember(
   }
 
   const email = get("email") ? normalizeEmail(get("email")!) : undefined
-  const phone = get("phone") || undefined
+  // An export writes « '+41… » so a spreadsheet does not read the number as a formula (csvCell):
+  // that apostrophe is not part of the number.
+  const phone = get("phone").replace(/^'(?=[=+\-@])/, "") || undefined
   const tags = parseTagsValue(get("tags"))
+
+  // The same limits as the other ways of adding a member (text-limits.ts). A cell over its limit is
+  // reported, never cut: the organiser fixes the file and sees what was typed.
+  const tooLong =
+    firstName.length > MEMBER_NAME_MAX ? tooLongMessage("Le prénom", MEMBER_NAME_MAX)
+    : lastName.length > MEMBER_NAME_MAX ? tooLongMessage("Le nom", MEMBER_NAME_MAX)
+    : phone && phone.length > MEMBER_PHONE_MAX ? tooLongMessage("Le téléphone", MEMBER_PHONE_MAX)
+    : tags.length > MEMBER_TAGS_MAX ? `Trop d'étiquettes : ${MEMBER_TAGS_MAX} au maximum.`
+    : tags.some((t) => t.length > MEMBER_TAG_MAX) ? tooLongMessage("Une étiquette", MEMBER_TAG_MAX)
+    : null
+  if (tooLong) return { ok: false, error: { line: lineNumber, reason: tooLong } }
 
   // The same rule as the other ways of adding a member: one address, nothing else in the cell.
   if (email && !isValidEmailAddress(email)) {
@@ -113,23 +127,53 @@ function rowToMember(
   }
 }
 
+/**
+ * The column separator of a CSV file, read on its header line: « ; » when the header has more
+ * semicolons than commas outside quotes, « , » otherwise. Excel with French settings and the
+ * application's own exports (csvDocument) write « ; ». Only one separator is used for the whole
+ * file, so a tags cell such as « a;b » in a comma file stays one cell.
+ */
+export function csvDelimiter(text: string): "," | ";" {
+  let commas = 0
+  let semicolons = 0
+  let quoted = false
+  for (const ch of text.replace(/^\uFEFF/, "")) {
+    if (ch === '"') quoted = !quoted
+    else if (!quoted && (ch === "\n" || ch === "\r")) break
+    else if (!quoted && ch === ",") commas++
+    else if (!quoted && ch === ";") semicolons++
+  }
+  return semicolons > commas ? ";" : ","
+}
+
 export function parseCsv(content: string | Buffer): ImportPreview {
-  const records = parse(content, {
+  const text = typeof content === "string" ? content : content.toString("utf8")
+  // CRLF becomes LF before parsing: the parser counts a CRLF inside a quoted cell as two lines, which
+  // would shift every later line number. The line break kept in such a cell is only whitespace to us.
+  const records = parse(text.replace(/\r\n/g, "\n"), {
+    bom: true,
+    delimiter: csvDelimiter(text),
     columns: true,
     skip_empty_lines: true,
     trim: true,
-  }) as Record<string, string>[]
+    info: true,
+    raw: true,
+  }) as { record: Record<string, string>; raw: string; info: { lines: number } }[]
 
   if (records.length === 0) {
     return { rows: [], errors: [], detectedColumns: {} }
   }
 
-  const detected = detectColumns(Object.keys(records[0]))
+  const detected = detectColumns(Object.keys(records[0].record))
   const rows: ParsedMemberRow[] = []
   const errors: ImportError[] = []
 
-  records.forEach((row, idx) => {
-    const result = rowToMember(row, detected, idx + 2) // +2: header + 1-indexed
+  records.forEach(({ record, raw, info }) => {
+    // info.lines is the line where the record ends; blank lines and multi-line quoted cells make it
+    // differ from the record index. The raw text carries the blank lines that precede the record
+    // and its own terminator, which are not part of it.
+    const ownBreaks = raw.replace(/^\s*[\r\n]/, "").replace(/[\r\n]$/, "").match(/\r|\n/g)?.length ?? 0
+    const result = rowToMember(record, detected, info.lines - ownBreaks)
     if (result.ok) rows.push(result.member)
     else errors.push(result.error)
   })

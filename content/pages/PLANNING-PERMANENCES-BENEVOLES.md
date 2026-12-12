@@ -8,11 +8,11 @@ C'est gratuit, open source et hébergé en France.
 - [Demander un espace](/inscription)
 - [Voir le guide des permanences](../guide/permanences-recurrentes.md)
 
-![La page d'inscription de la saison d'automne de l'Épicerie de la Gare, sur un téléphone : un bouton par mois avec son nombre de dates, d'octobre à janvier, puis la caisse et l'accueil du mardi, complets, et la réception des livraisons du mercredi, une place prise sur deux.](/doc-img/public-permanences-mobile.png)
+![La page d'inscription de la saison d'automne de l'Épicerie de la Gare, sur un téléphone : le mois choisi, « Décembre 2026 (10 dates) », entre les flèches mois précédent et mois suivant, puis les dates du mois, avec la caisse et l'accueil du mardi, complets, et la réception des livraisons du mercredi, une place libre sur deux.](/doc-img/public-permanences-mobile.png)
 
 ## Une saison type
 
-Quatre modèles d'activité régulière créent une saison de 13 semaines déjà remplie de permanences, que vous ajustez ensuite :
+Quatre modèles d'activité régulière créent une saison d'un an déjà remplie de permanences, que vous ajustez ensuite :
 
 - **Épicerie participative** : caisse et accueil le mardi et le jeudi de 17 h à 19 h 30 et le samedi de 9 h à 12 h, mise en rayon le samedi de 8 h à 9 h, réception des livraisons le mercredi de 18 h à 19 h 30.
 - **Distribution alimentaire** : tri des denrées le vendredi de 14 h à 17 h, transport le samedi de 8 h à 9 h, distribution de 9 h à 12 h.
@@ -43,7 +43,7 @@ En savoir plus : [les permanences récurrentes](../guide/permanences-recurrentes
 
 ## Ce que voient les bénévoles
 
-Sur une saison de quatre semaines ou plus, la page d'inscription masque les jours passés, et personne ne peut s'inscrire à une date déjà passée. À partir de huit dates, elle les range par mois : un bouton par mois indique son nombre de dates, et le premier mois à venir s'affiche d'abord.
+Sur une saison de quatre semaines ou plus, la page d'inscription masque les jours passés, et personne ne peut s'inscrire à une date déjà passée. À partir de huit dates, elle les range par mois, et le premier mois à venir s'affiche d'abord. Chaque mois indique son nombre de dates : un bouton par mois sur un ordinateur, une liste des mois entre deux flèches sur un téléphone, pour que les dates restent visibles dès le premier écran.
 
 Le bénévole choisit plusieurs créneaux en une fois et confirme avec son nom et son email. Il reçoit un lien personnel pour retrouver ses dates, en annuler une ou les ajouter à son calendrier. Il peut annuler jusqu'au début du créneau ; si vous fixez un délai plus tôt, par exemple 2 jours avant, sa page lui indique ensuite qui prévenir.
 

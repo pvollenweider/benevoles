@@ -8,10 +8,11 @@ import Link from "next/link"
 import HelpLink from "@/components/admin/HelpLink"
 import AvailabilityManager from "@/components/admin/AvailabilityManager"
 import { loadAvailabilityOverview } from "@/lib/event-availability-server"
-import { answersOpen, organiserDeadlineSentence } from "@/lib/event-availability-text"
+import { answersOpen, AVAILABILITY_PAGE_TITLE, organiserDeadlineSentence } from "@/lib/event-availability-text"
+import { sortTags } from "@/lib/sort-tags"
 
 export const dynamic = "force-dynamic"
-export const metadata: Metadata = { title: "Disponibilités" }
+export const metadata: Metadata = { title: AVAILABILITY_PAGE_TITLE }
 
 /**
  * « Disponibilités » (#1146, beta): who was asked, where each answer stands, the requests and the
@@ -30,12 +31,12 @@ export default async function EventAvailabilityPage({ params }: { params: Promis
   ])
   if (!overview) notFound()
   const open = answersOpen(event.availabilityDeadline)
-  const allTags = [...new Set(members.flatMap((m) => m.tags))].sort()
+  const allTags = sortTags(members.flatMap((m) => m.tags))
 
   return (
     <div className="space-y-5">
       <div>
-        <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">Disponibilités</h1>
+        <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{AVAILABILITY_PAGE_TITLE}</h1>
         <HelpLink route="/admin/events/[id]/availability" />
         <p className="text-sm text-gray-700 mt-1">
           Pour placer des personnes sur un créneau selon leurs réponses :{" "}

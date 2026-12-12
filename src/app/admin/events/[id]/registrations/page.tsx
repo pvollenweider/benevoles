@@ -150,6 +150,7 @@ export default async function RegistrationsPage({
         initialRequestsOnly={demandes === "1"}
         groupLinks={event.groupLinks}
         availability={event.availabilityEnabled || !!event.availabilityAdoptedAt}
+        eventOverlapsAllowed={event.overlapsAllowed}
         sectorFilter={sectorValue ? { value: sectorValue, label: sector.options.find((o) => o.value === sectorValue)?.label ?? "" } : null}
         initialGroupFilter={lien && (lien === "none" || event.groupLinks.some((l) => l.id === lien)) ? lien : ""}
         initialRegistrations={event.registrations.map((r) => ({
@@ -167,6 +168,7 @@ export default async function RegistrationsPage({
             ? confirmationDeadlineLabel(r.signupConfirmation.expiresAt, orgTimeZone(event.organization))
             : null,
           checkedInAt: r.checkedInAt?.toISOString() ?? null,
+          attendanceStatus: r.attendanceStatus ?? null,
           charterAcceptance: r.charterAcceptedAt
             ? charterAcceptanceLabel({ acceptedAt: r.charterAcceptedAt, hash: r.charterAcceptedHash, currentHash: currentCharterHash, timeZone: orgTimeZone(event.organization) })
             : null,

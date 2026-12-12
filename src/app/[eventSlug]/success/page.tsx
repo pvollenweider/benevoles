@@ -2,7 +2,7 @@
 
 import { useParams, useSearchParams } from "next/navigation"
 import { WAITLIST_STEPS } from "@/lib/waitlist-copy"
-import { outcomeHeading, readOutcome, requestNotice, UNPROVEN_HEADING, UNPROVEN_RETRY_TEXT, UNPROVEN_TEXT } from "@/lib/signup-outcome"
+import { outcomeHeading, readOutcome, requestNotice, waitlistNotice, UNPROVEN_HEADING, UNPROVEN_RETRY_TEXT, UNPROVEN_TEXT } from "@/lib/signup-outcome"
 import { confirmationDeadlineLabel, confirmationRequestNotice } from "@/lib/signup-confirmation"
 import Link from "next/link"
 import { Suspense, useEffect, useRef, useState } from "react"
@@ -45,6 +45,8 @@ function SuccessContent() {
   // Only requests, no place yet (#484): no celebration, no confirmation message.
   const onlyRequests = outcome.requested > 0 && outcome.active === 0
   const notice = requestNotice(outcome)
+  // Places on some shifts, the waiting list on others: said under the heading, as a request is.
+  const waitNotice = waitlistNotice(outcome)
   // A request waiting for the address's confirmation (#1253): no place is firm yet, and the page
   // says which email to open and until when the places are held.
   const confirmationNotice = outcome.emailConfirmation
@@ -126,6 +128,9 @@ function SuccessContent() {
           <h1 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 mb-2 focus:outline-none">{outcomeHeading(outcome)}</h1>
           {notice && (
             <p className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900 text-left mb-4">{notice}</p>
+          )}
+          {waitNotice && (
+            <p className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900 text-left mb-4">{waitNotice}</p>
           )}
           {updatedLine && <p className="text-sm text-gray-700 mb-4">{updatedLine}</p>}
 

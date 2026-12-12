@@ -1,42 +1,42 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-16T10:35:46.242Z",
-  "videoSha256": "5b38dbf0d1b2c866536b574aec455698aa6a5fe9c52ac04e3d6c768d6d60b1cd",
-  "promptSha256": "840f72f133f28a7fcb3523d9e3d0d24a87b819566edbfd1fd22f3162629e36bf",
-  "clipSha256": "d3f866cd1fa7cc27027a67311601e94e9cf1a7e07fcb10e43dfe4525c8f9743c",
+  "reviewedAt": "2026-11-27T19:47:13.654Z",
+  "videoSha256": "f71ff41c5baf4eadda3aaf0a03c8b106bd635e8f625612a6ef04e4e4503cf5ce",
+  "promptSha256": "585b1f4b4667db94a49456cae56e8b976a3b367d9e984028fb1c72210a45794b",
+  "clipSha256": "f8fa731aa20f27188490f802cab8a3b8ad21446cee8c87b1097f56db3e6eba91",
   "scene": "organization",
   "review": {
     "heardOpening": "Tout commence avec l'identité de l'organisation",
     "checkpoints": [
       {
-        "spokenSeconds": 1,
-        "spoken": "Tout commence avec l’identité de l’organisation.",
-        "visibleSeconds": 0.5,
-        "visible": "Page des paramètres de l'organisation avec le logo et le titre de la page publique affichés.",
+        "spokenSeconds": 0.8,
+        "spoken": "Tout commence avec l'identité de l'organisation",
+        "visibleSeconds": 0.8,
+        "visible": "Affichage de la page de paramètres avec le logo et le titre de la page publique",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 4.1,
-        "spoken": "L’adresse de votre espace détermine votre sous-domaine sur benevol point app.",
-        "visibleSeconds": 4,
-        "visible": "Section « Adresse de votre espace » visible avec la mention du sous-domaine .benevol.app.",
+        "spokenSeconds": 3.2,
+        "spoken": "L'adresse de votre espace détermine votre sous-domaine sur benevol point app",
+        "visibleSeconds": 3,
+        "visible": "Section Adresse de votre espace visible avec l'identifiant fetes-de-montvert",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 10.5,
+        "spokenSeconds": 9.6,
         "spoken": "le fuseau horaire",
-        "visibleSeconds": 11,
-        "visible": "Défilement vers le bas révélant le champ « Fuseau horaire » (Europe/Zurich).",
+        "visibleSeconds": 10,
+        "visible": "Défilement vers le champ Fuseau horaire configuré sur Europe/Zurich",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 12.6,
-        "spoken": "et la Charte des bénévoles que chacun devra accepter.",
-        "visibleSeconds": 13,
-        "visible": "Section « Charte des bénévoles » visible avec l'interrupteur et le texte d'engagement.",
+        "spokenSeconds": 11.2,
+        "spoken": "la convention des bénévoles que chacun devra accepter",
+        "visibleSeconds": 11.5,
+        "visible": "Section Convention des bénévoles visible avec les options et le texte d'engagement",
         "sync": "aligned",
         "severity": "none"
       }
@@ -45,7 +45,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix off posée, claire et chaleureuse, parfaitement synchronisée avec le défilement de l'interface."
+      "observation": "Voix féminine naturelle, posée et parfaitement synchronisée avec le défilement de l'interface."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

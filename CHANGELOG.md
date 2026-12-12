@@ -13,53 +13,232 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
-- **Navigateurs compatibles** : une page de la documentation donne les versions minimales (Safari 16.4, Chrome, Edge et Firefox 111), explique comment reconnaître un appareil trop ancien et quoi faire ; le message « Cette page n'a pas fini de se charger » y renvoie (#1343).
-- **Essayer sur sa machine** : `docker-compose.essai.yml` lance benevol.app avec Docker en deux commandes, sans le code, avec un compte de super admin d'essai et une boîte de réception locale ; son mot de passe et les clés de l'application sont tirés au hasard au premier lancement (#1333).
-- Le premier super admin d'une instance auto-hébergée peut être créé au démarrage à partir de `ADMIN_EMAIL`, `ADMIN_PASSWORD` et `ADMIN_NAME`, sans lancer le seed depuis un checkout (#1334).
-- **Logiciel libre** : une page publique qui explique ce que « libre » veut dire pour benevol.app (licence AGPL, code public, installation chez vous) et ce que l'outil laisse à d'autres (#1326).
-- **Mairies, communes et collectivités** : une cinquième page « Pour qui ? » pour les fêtes communales et les forums des associations, avec un lien par société locale (#1325).
-- **Citer benevol.app** : une page publique qui donne le nom exact, des descriptions à reprendre telles quelles et des faits vérifiables, avec un bouton pour copier chaque texte (#1323).
-- **Réserver un poste selon une réponse** (#962) : l'éditeur « Accès » de « Gérer les postes » choisit une question à choix posée à tous les bénévoles et les réponses acceptées ; le créneau affiche « Réponse requise : … » et l'inscription vérifie la réponse, y compris depuis « Mes inscriptions », la liste d'attente, les échanges et la confirmation par email.
-- **Une page d'information pour les bénévoles d'un poste** (#1324) : rattachez une page à un ou plusieurs postes ; les personnes qui ont une place confirmée reçoivent son lien avant leur créneau, dans la confirmation, les rappels et leur page Mes inscriptions, sans que la page cesse d'être publique.
-- **Continuité du service** : une page publique dit comment vos données sont sauvegardées, comment garder votre planning utilisable sur papier si le service ne répond pas le jour de l'événement, comment partir avec vos données, et ce que le service hébergé ne garantit pas. Elle est liée depuis les pages Tarifs, Logiciel libre et Manifeste (#1357).
-- **Délais de rappels propres à chaque événement** : depuis l'onglet Messages, section Rappels, choisissez jusqu'à trois rappels en heures ou en jours pour un événement, activez-les ou désactivez-les, et voyez le prochain envoi avec le nombre de personnes et de créneaux ; ces délais remplacent les trois rappels habituels et les paramètres de l'organisation pour cet événement, et un rappel déjà parti n'est jamais renvoyé, même après avoir retiré puis recréé le même délai (#1139).
+- Le **Planning de la semaine** encadre l'effectif d'un créneau sous le minimum. Le CSV l'indique en toutes lettres dans la case. Le mode affiche masque le cadre avec les effectifs (#1664).
+- **Planning de la semaine, tous les jours dans un seul tableau** : un événement sur plusieurs semaines calendaires (du samedi 17 au dimanche 25 avril, par exemple) donnait une page par semaine, dont une page presque vide pour une semaine de deux jours. Le lien **Tous les jours dans un seul tableau**, en haut de la feuille, réunit tous les jours dans un seul tableau, sans saut de page entre les semaines (proposé jusqu'à 14 jours) ; **Une page par semaine** revient à la présentation d'origine. Le lien **Mettre en page pour A3** imprime la feuille en A3 paysage, avec un texte agrandi de 15 %, pour qu'un tableau de nombreuses lignes tienne sur une page ; **Mettre en page pour A4** revient au format d'origine. Un poste à plusieurs lignes n'est plus coupé entre deux pages. Les choix restent dans l'adresse de la feuille, comme « Masquer le nombre d'inscrits » (#1666).
+- **Guide « Présences et tâches : savoir qui fait quoi »** : pour les équipes où les bénévoles choisissent leurs heures de présence puis se répartissent le travail. La page montre comment ajouter un poste par tâche, cumulable avec les présences, pour lire qui fait quoi dans « Voir qui est inscrit » et le Planning de la semaine, ce qu'il faut dire aux bénévoles pour que leur nom s'affiche, et comment faire l'essai sur un événement à part.
+- **Guide « Présences et tâches » illustré** : la page suit l'exemple d'une épicerie tenue par ses membres (caisse et accueil, plus trois tâches de la semaine), avec deux nouvelles captures, « Gérer les postes » avec les tâches cumulables et le Planning de la semaine avec une ligne par tâche.
+- **« Se connecter » en haut des pages du site** (#1668) : un organisateur qui revenait sur le site ne trouvait pas l'accès à son espace, seulement un lien « Espace organisateur » tout en bas. Un bouton « Se connecter » apparaît en haut à droite de l'accueil, des guides, du blog et des autres pages du site, et mène à la page de connexion. Le lien du pied de page reste, pour les pages d'inscription d'un événement. Rien ne change pour les bénévoles.
+- **Page de connexion, « Demander un espace »** (#1671) : sur le service hébergé, un lien « Pas encore d'espace ? Demander un espace » sous le formulaire de connexion mène à la demande d'un espace. Quelqu'un qui arrive par « Se connecter » en voulant créer son espace n'avait nulle part où aller. Rien ne change sur les autres installations.
+
+### Documentation
+
+- **`PRODUCT.md`** : retrait de la section « Register », que l'outil de revue d'interface ne lit plus. <!-- interne -->
+- **`PRODUCT.md` complété** : plateforme, positionnement, contexte d'usage (avant, pendant, jour J, après), preuves citables et à ne jamais fabriquer, principes produit. <!-- interne -->
 
 ### Modifié
 
-- **Conditions d'utilisation** : si le service hébergé devait s'arrêter définitivement, les organisations sont prévenues au moins trois mois à l'avance, pour exporter leurs données ou préparer une autre solution (article 7) (#1357).
-- Les emails (expéditeur par défaut, invitation, bienvenue, nouvelle version), les titres d'onglet et le fichier NOTICE disent « benevol.app », ou le nom de l'instance, au lieu de l'ancien nom « Bénévoles » (#1340).
-- Le README du dépôt s'ouvre sur le nom officiel « benevol.app », les liens vers le site et trois façons de se servir de l'outil ; son aperçu, raccourci, renvoie à la présentation publique des fonctionnalités. <!-- interne -->
-- La page « Citer benevol.app » propose le logo à télécharger (SVG et PNG) avec ses conditions d'utilisation ; dans le pied de page, son lien s'appelle « Presse » et rejoint la colonne du projet, à côté du code source.
-- Le filtre de la documentation cherche dans tout le texte des fiches, comprend les mots proches et les synonymes, et classe les résultats par pertinence (#1319).
-- **Vidéos de formation** : imprévus, règles d’accès aux postes et import des membres actualisés pour les besoins du jour J, « Je ne peux pas », les postes réservés par réponse et la suppression ou désactivation groupée ; les guides concernés et le billet de la 2.7 renvoient vers ces vidéos.
-- La page de confirmation d'une inscription par email affiche le nom et le téléphone que la confirmation enregistrera dans la fiche, et dit quoi faire si la demande ne vient pas de vous.
-- Dans la documentation et les pages publiques, un guillemet « ou », un deux-points, un point-virgule, un point d'interrogation ou d'exclamation ne se retrouve plus seul en début ou en fin de ligne : l'espace qui le lie à son mot est insécable (#1341).
+- **Choix du mois sur téléphone** : sur une saison de permanences, la page d'inscription montrait sur un téléphone un bouton par mois ; une saison d'un an en alignait treize, qui occupaient tout le premier écran et cachaient les dates. Sur un téléphone, le mois se choisit maintenant dans une liste, entre deux flèches mois précédent et mois suivant, et les dates du mois en cours s'affichent dès le premier écran. Sur un écran plus large, les boutons restent.
+- **Boîte des rejets, erreur du serveur de messagerie** : quand le scan de la boîte des rejets échoue, l'événement Sentry indique maintenant la commande refusée, le statut et le code de réponse du serveur, sans texte du serveur ni adresse. <!-- interne -->
 
 ### Corrigé
 
-- Les délais de rappels propres à un événement ont désormais pour identité leur délai en heures : changer un délai retire l'ancien et ajoute le nouveau, donc les personnes déjà rappelées peuvent recevoir le nouveau s'il tombe encore avant leur créneau, mais un même délai n'est jamais renvoyé deux fois pour le même jour (retirer puis recréer un délai garde son historique archivé). L'aperçu ne plafonne plus les inscriptions les plus proches et regroupe chaque journée avec tous ses créneaux, y compris ceux déjà commencés : il n'annonce plus un rappel que le cron annulerait, et trouve un rappel dû plus tôt pour un jour plus lointain ; il bloque aussi un brouillon. Retirer une règle pendant qu'un de ses emails est en cours d'envoi l'archive au lieu de la supprimer, et l'envoi accepté reste dans son historique. Le formulaire réutilise les identifiants résolus sans remonter le champ en cours d'édition, et le cron attend le verrou d'enregistrement puis poursuit les autres événements après une erreur (#1139). <!-- interne -->
-- Le guide des rappels ne promet plus un rappel pour chaque inscription tardive ni un regroupement systématique : il dit ce qui part vraiment quand une place est confirmée après l'heure d'un rappel (#1139).
-- Le nettoyage nocturne ne s'arrête plus sur l'email d'une organisation supprimée (un espace refusé, par exemple) : ces emails sont purgés à l'échéance comme les autres et comptés au niveau de la plateforme. Tant qu'un tel email restait en file, les étapes suivantes du nettoyage ne s'exécutaient pas.
-- Les rappels à délais propres à un événement ne sont plus perdus quand un créneau recule puis revient plus tôt, y compris après un nouvel essai ou une retenue d'envoi, et une retenue n'est plus comptée deux fois pour un même e-mail et une même heure ; ils ne repartent plus après un échec définitif, y compris lors d'une fusion de fiches, mais un échec définitif peut être relancé par l'administrateur, qui rouvre l'occurrence avec l'e-mail ; l'état « envoyé » est conservé lors d'une fusion ; ils apparaissent dans l'export des membres pour une demande d'accès (#1139). <!-- interne -->
-- Dans les formulaires de l'administration et la demande d'un espace, une erreur de champ n'est plus annoncée deux fois par un lecteur d'écran : elle est dite avec le champ qui la reçoit, ou par l'alerte quand le champ avait déjà le focus ; un second échec identique est redit une fois, sans faire disparaître le cadre ni retirer le marquage du champ (#739).
-- Le site fonctionne de nouveau avec Safari 15.4 à 16.3 (iPhone et Mac qui n'ont pas reçu les mises à jour de 2023) : les pages ne démarraient pas, les formulaires et le choix des créneaux restaient sans effet. La page « Navigateurs compatibles » indique Safari 15.4 comme version minimale (#1343).
-- Sur un navigateur trop ancien pour le site (par exemple un iPhone qui ne reçoit plus de mises à jour), la demande d'un espace et la page d'inscription d'un événement ne restent plus muettes : un message dit que la page n'a pas démarré et propose de mettre à jour ou de changer d'appareil (#1343).
-- La vidéothèque, les pages vidéo et le sitemap des vidéos annoncent la durée réelle des vidéos publiées : quatre durées étaient anciennes (dont celles du lot 40) et sept vidéos récentes n'avaient pas leur durée ni leur affiche déclarées.
+- **Ajouter un membre : deux ajouts simultanés de la même adresse** : le second répondait une erreur 500 « Une erreur est survenue. » au lieu du message « Un membre avec cet email existe déjà. ». Il reçoit maintenant ce message (#1566).
+- Tableau de bord : « 0 publié » et « 0 bénévole unique » s'écrivent au singulier.
+- **Calcul des dates du tableau de bord « À traiter » selon le fuseau horaire de l'organisation** : les jours de référence (événements terminés, créneaux à venir et début d'événement) sont désormais évalués dans le fuseau horaire de l'organisation plutôt qu'en UTC (#1580). <!-- interne -->
+- **Jour J, ajouter un besoin** : après une coupure réseau, le message indique que le créneau a peut-être été créé. Le tableau est relu avant de proposer un nouvel essai. Si le tableau ne permet pas de vérifier, le message vous dirige vers « Créneaux » (#1597).
+- **Jour J, ajouter un besoin** : quand le message dirige vers « Créneaux », le focus passe sur ce lien aussi sur un appareil lent, où il retombait parfois en haut de la page.
+- **Dépendances** : l'avis élevé GHSA-2756-j7rr-9464 sur `unzipper` (publié le 7 décembre) faisait échouer le contrôle des dépendances de production en CI. La version corrigée casse `exceljs`, et l'application n'atteint pas le code concerné : exception datée jusqu'au 8 janvier 2027. <!-- interne -->
+- **Graphique de charge, détail d'un événement** : un événement avec un seul créneau, un seul inscrit ou une seule place affichait « 1 créneaux », « 1 inscrits » ou « 1 places ». Ces libellés s'accordent maintenant au singulier (#1547). <!-- interne -->
+- Dans **« Demander leurs disponibilités »**, le bouton de sélection des membres affichés est masqué quand la liste est vide (#1548).
+- **Tests** : le test de la page des responsables de poste lisait le titre de l'onglet avant sa mise à jour et échouait parfois sur une machine lente, ce qui a bloqué un déploiement. Il attend maintenant ce titre. <!-- interne -->
+- **Pages d'événement** : un titre « Success » ne masque plus la page de confirmation d'inscription ; ce titre est refusé (#1582).
+
+## [2.10.0] — 2026-12-07
+
+### En bref
+
+- **Planning de la semaine** : une semaine entière sur une page, à imprimer ou en CSV, pensée pour les permanences.
+- **Se former en une heure** : treize vidéos dans l'ordre d'une première activité.
+- **Archiver d'un coup les événements terminés** depuis plus de 30 jours.
+- **Un an de permanences** créé par les modèles d'activité régulière, au lieu de 13 semaines.
+- **Des pages publiques redessinées** : accueil, blog, nouveautés, et une page de chiffres.
+- **Des messages qui disent ce qui se passe** quand une inscription est refusée ou qu'une page ne se charge pas.
+- **Merci** à [@akx-vishnu](https://github.com/akx-vishnu), [@Kouakouy](https://github.com/Kouakouy), [@Beehtrix](https://github.com/Beehtrix) et [@maghen-rostant](https://github.com/maghen-rostant), dont les contributions sont dans cette version.
+
+### Mise à jour depuis 2.9.x
+
+Aucune migration, aucune nouvelle variable d'environnement : rien à changer, sur Kubernetes comme avec Docker Compose.
+
+### Ajouté
+
+- **Planning de la semaine** : une feuille imprimable montre une semaine sur une page, les jours en colonnes et les horaires en lignes, avec le prénom et l'initiale des inscrits et leur nombre sur les places (« 2/3 »). Avec plusieurs postes, le poste figure en tête de chaque ligne. Le même tableau se télécharge en CSV (#1507).
+- **Se former en une heure** : la page [Se former](/se-former) enchaîne treize vidéos, de la mise en place de l'espace au bilan.
+- **Archiver ensemble les événements terminés depuis longtemps** : à partir de deux événements terminés depuis plus de 30 jours et toujours publiés, le tableau de bord et la liste des événements proposent une seule ligne, « Les archiver… », avec une confirmation qui les liste, chacun décochable. Les événements archivés sont repliés, et chacun a un bouton « Désarchiver » (#1634).
+- **benevol.app en chiffres** : la page [/chiffres](/chiffres) donne le nombre d'associations, d'événements, de créneaux, d'inscriptions et de personnes inscrites depuis le début. Ce sont des totaux : aucune association et aucune personne n'y apparaît.
+- **Dessins sur les pages publiques** : les pages de présentation illustrent chaque section par un dessin. Ils sont décoratifs : tout ce qu'ils montrent est aussi dit dans le texte.
+- **Accès accueil** : une page d'aide pour la personne qui tient l'accueil, « Pointer les présences à l'accueil », avec un lien « Aide » depuis sa page et depuis la page Jour J.
+- **Vidéos** : les vidéos de la page d'inscription, du calendrier, des responsables de secteur, de la convention des bénévoles et de la création d'un événement montrent la version actuelle. « benevol.app en deux minutes » présente le parcours complet d'une fête ; « Des bénévoles chaque semaine, sans refaire le planning », une saison de permanences.
+- **Contribuer au projet** : une issue ouverte aux contributeurs s'assigne à la personne qui la demande en commentaire ; une petite contribution relue, dans un cadre étroit, peut être fusionnée sans attendre le mainteneur ; une PR extérieure reçoit un message quand elle est en production. `CONTRIBUTING.md` s'ouvre sur « Contribuer en 10 minutes » et précise la licence des contributions, l'identité git et le passage par une issue avant tout code (#1526, #1640, #1642). <!-- interne -->
+- **Outils vidéo** : une vidéo peut déclarer une seconde voix et lui attribuer des segments (#1495). <!-- interne -->
+- **Tests unitaires** : couverture de neuf modules de `src/lib` (schémas de membres, de créneaux et de postes, file d'invitations, brouillons d'affectation, liens d'organisation, double authentification) (#1574 à #1578). <!-- interne -->
+- **Vocabulaire** : `docs/vocabulaire.md` fixe les deux écritures des heures, « 9 h 30 » dans une phrase et « 9h30 » dans une grille. <!-- interne -->
+
+### Modifié
+
+- **Modèles d'activité régulière** : épicerie participative, distribution alimentaire, permanence d'accueil et repair café créent un an de permanences au lieu de 13 semaines. La page publique propose d'emblée un bouton par mois.
+- **Accueil et page Fonctionnalités** : « Comment ça marche » devient trois cartes numérotées reliées par des flèches (planning, lien à partager, téléphone des bénévoles), suivies de « Ensuite » : voir où il manque du monde.
+- **Blog** : le dernier article s'affiche en grande carte, les précédents en liste avec une vignette, et chaque article a son image.
+- **Nouveautés** : la page affiche une version à la fois, la plus récente par défaut, avec une liste pour en choisir une autre. Un lien du type `/nouveautes#2.9` ouvre toujours la bonne version.
+- **Liens vers la documentation** : sur les pages publiques comme dans l'administration (« Aide : … », « En savoir plus »), ils sont précédés d'un petit livre ouvert. Le lien « Démarrer » des pages de présentation est dans un bandeau bleu (#1638).
+- **Citer benevol.app** : la ligne « Qui » dit que le code est ouvert, que des contributeurs y participent et que les associations qui l'utilisent orientent son évolution.
+- **Guide de design** : `DESIGN.md` décrit les surfaces de la refonte visuelle, les exceptions assumées et les écarts connus. <!-- interne -->
+- **Qualité du code** : `Number.parseInt`, `Number.isNaN` et `Number.NaN` dans `src/lib`, exports inutilisés retirés, une seule fonction `slugify`, plus aucun avertissement de `npm run lint`. Sans changement de comportement (#1515, #1550, #1569). <!-- interne -->
+
+### Corrigé
+
+- **Inscription** : un refus pour l'âge, un poste réservé ou un événement retiré n'est plus présenté comme un problème de connexion à réessayer (#1591). Une demande de confirmation annulée par l'organisation dit « Cette demande a été annulée », et non « Ce lien a expiré » (#1592). Quand un bénévole reconnu obtient une place sur un créneau et la liste d'attente sur un autre, la page de confirmation dit lesquels ne sont pas encore des places. Annuler un créneau ne fait plus perdre sa session sur l'appareil. Une date de naissance tapée pour un créneau retiré de la sélection n'est plus enregistrée.
+- **Page du responsable** : « Lien introuvable » ne s'affiche plus que pour un lien qui ne marche plus ; trop de tentatives, une erreur du serveur ou une connexion perdue ont chacun leur message et un bouton « Réessayer » (#1593). « N bénévoles inscrits » compte les personnes, et non les inscriptions (#1594).
+- **Jour d'un créneau hors de Suisse** : la page du responsable et les emails d'inscription affichent le jour enregistré, aussi à l'ouest de l'heure UTC. À Montréal, un créneau du 14 juin s'affichait « samedi 13 juin » (#1595).
+- **Import de membres** : un fichier CSV séparé par des points-virgules est lu, y compris l'export de l'application et un CSV d'Excel en français (#1579). Les lignes en erreur gardent leur vrai numéro (#1555). « Mettre à jour » ne vide plus le téléphone ni les étiquettes quand le fichier ne les donne pas. Le bilan accorde ses nombres (#1546).
+- **Membres** : vider le téléphone ou les notes d'une fiche les efface vraiment (#1561). Le champ de recherche a un nom pour les lecteurs d'écran (#1549). Le compteur de la fenêtre d'invitation accorde ses nombres (#1545). Les filtres par tag suivent l'ordre alphabétique français, accents compris.
+- **Événements et créneaux** : un titre sans lettre latine ni chiffre (« 🎄🎄 », « !!! ») est refusé avec une phrase qui demande d'en ajouter, au lieu de créer un événement à l'adresse vide (#1562). Une heure tapée sous une forme que le champ ne comprend pas (« 9h30 ») n'est plus changée en une autre heure (#1554). Quand la date de fin d'un événement change, les accès accueil en cours suivent la nouvelle date. Le renommage d'un poste affiche le message précis de la règle plutôt que « Données invalides. ».
+- **Mes inscriptions et Mes disponibilités** : « Mes inscriptions » s'affiche aussi dans un navigateur qui refuse le stockage local (#1556). Une erreur passagère du serveur n'affiche plus « Lien introuvable » sur « Mes disponibilités » (#1559).
+- **Documents et exports** : les plannings imprimables rangent les postes dans l'ordre choisi dans l'administration. La ligne « Total » de l'export des heures par bénévole n'a plus de décimales parasites (#1552). Le fichier des codes de secours téléchargé le 1er du mois écrit « 1er ».
+- **Écrire aux bénévoles** : si le serveur ne répond pas, l'aperçu le dit. À l'envoi, le message indique que l'envoi n'est pas confirmé et renvoie à « Messages envoyés » avant tout nouvel essai.
+- **Pages légales et page introuvable** : elles écrivent « email », comme le reste du site (#1586).
+- **Liste des membres** : les lignes ne préchargent plus la fiche de chaque membre en arrière-plan, ce qui lançait des milliers de requêtes inutiles. <!-- interne -->
+- **API** : les heures d'un spectacle doivent être au format HH:MM (#1564) ; un nom de poste ou un libellé de créneau vide est refusé (#1565) ; une organisation créée par le super admin ne peut plus recevoir une adresse qui finit par un tiret. <!-- interne -->
+- **Moteurs de recherche** : le jeton de la politique de scripts ne contient plus de barre oblique, que Google prenait pour une adresse du site (pages introuvables dans la Search Console) ; `robots.txt` autorise le chargement du logo des organisations. <!-- interne -->
+- **Suivi des erreurs** : trois erreurs levées par des scripts que des navigateurs intégrés ajoutent aux pages (`SCDynimacBridge`, `window.webkit.messageHandlers`, `InvalidAccessError` dans `postMessage`) ne sont plus remontées. <!-- interne -->
+
+### Sécurité
+
+- **Dépendances** : `cross-spawn` 7.1.2 (GHSA-ghv9-86vm-4v8m), `minimatch` 11.0.10 (GHSA-cf2h-pxjq-68xw) et `glob` 14.0.7 (GHSA-qxr8-q827-836c) ; l'exception `picomatch` est retirée. Seuls des outils de build et d'export les utilisent. <!-- interne -->
+- **Analyse des avis de non-remise** : une expression régulière au temps de calcul super-linéaire est remplacée par une lecture linéaire (#1539). <!-- interne -->
+
+### Contributions
+
+Merci aux personnes extérieures au projet dont les PR sont dans cette version.
+
+- [@akx-vishnu](https://github.com/akx-vishnu) : [#1584](https://github.com/pvollenweider/benevoles/pull/1584), [#1600](https://github.com/pvollenweider/benevoles/pull/1600), [#1602](https://github.com/pvollenweider/benevoles/pull/1602), [#1603](https://github.com/pvollenweider/benevoles/pull/1603), [#1604](https://github.com/pvollenweider/benevoles/pull/1604), [#1606](https://github.com/pvollenweider/benevoles/pull/1606), [#1609](https://github.com/pvollenweider/benevoles/pull/1609), [#1615](https://github.com/pvollenweider/benevoles/pull/1615), [#1616](https://github.com/pvollenweider/benevoles/pull/1616), [#1617](https://github.com/pvollenweider/benevoles/pull/1617), [#1618](https://github.com/pvollenweider/benevoles/pull/1618), [#1619](https://github.com/pvollenweider/benevoles/pull/1619), [#1621](https://github.com/pvollenweider/benevoles/pull/1621), [#1624](https://github.com/pvollenweider/benevoles/pull/1624), [#1627](https://github.com/pvollenweider/benevoles/pull/1627), [#1629](https://github.com/pvollenweider/benevoles/pull/1629), [#1630](https://github.com/pvollenweider/benevoles/pull/1630), [#1632](https://github.com/pvollenweider/benevoles/pull/1632)
+- [@Kouakouy](https://github.com/Kouakouy) : [#1518](https://github.com/pvollenweider/benevoles/pull/1518), [#1524](https://github.com/pvollenweider/benevoles/pull/1524), [#1528](https://github.com/pvollenweider/benevoles/pull/1528), [#1530](https://github.com/pvollenweider/benevoles/pull/1530), [#1538](https://github.com/pvollenweider/benevoles/pull/1538), [#1539](https://github.com/pvollenweider/benevoles/pull/1539), [#1540](https://github.com/pvollenweider/benevoles/pull/1540), [#1589](https://github.com/pvollenweider/benevoles/pull/1589)
+- [@Beehtrix](https://github.com/Beehtrix) : [#1612](https://github.com/pvollenweider/benevoles/pull/1612), [#1626](https://github.com/pvollenweider/benevoles/pull/1626), [#1633](https://github.com/pvollenweider/benevoles/pull/1633)
+- [@maghen-rostant](https://github.com/maghen-rostant) : [#1637](https://github.com/pvollenweider/benevoles/pull/1637)
+
+## [2.9.0] — 2026-11-27
+
+### En bref
+
+- **Toutes ses inscriptions en un lien** : chaque bénévole retrouve ses créneaux de tous vos événements sur une seule page, et peut y abonner son agenda.
+- **50 modèles de messages prêts à l'emploi**, à ajouter en un clic.
+- **Partager un seul créneau** qui manque de monde, par un lien ou un QR code.
+- **Une page d'inscription plus lisible** : liste ou frise selon l'écran, détails d'un créneau sans le choisir, et créneaux regroupés par secteur si vous le souhaitez.
+- **Des créneaux qui se chevauchent**, quand votre événement l'autorise.
+
+### Mise à jour depuis 2.8.x
+
+Les migrations ajoutent des colonnes sans rien retirer ; elles passent par le Job habituel (Kubernetes) ou au démarrage (Docker Compose).
+
+- **Kubernetes : action requise avant la mise à jour.** L'application et les migrations se connectent chacune avec leur propre rôle PostgreSQL : créer les rôles `benevoles_owner` et `benevoles_app`, puis les secrets GitHub `APP_DB_PASSWORD` et `MIGRATE_DB_PASSWORD`, sans quoi le déploiement s'arrête avant de toucher au cluster. Le conteneur de l'application passe aussi en lecture seule. Voir `docs/deploiement.md`, « Mise à jour depuis 2.8.x ».
+- **Docker Compose** : rien à changer.
+- **Facultatif** : les réglages `IMAP_*` activent la lecture des refus d'emails arrivés après l'envoi (`docs/configuration.md`).
+
+### Ajouté
+
+- **Mes inscriptions, pour toute l'organisation** : un lien personnel rassemble les créneaux à venir d'un bénévole dans tous vos événements ; il peut y annuler un créneau, et « J'ai perdu mon lien » le lui renvoie (#1429).
+- **Mon calendrier** : le bénévole abonne son agenda à tous ses créneaux confirmés, qui se met à jour tout seul quand un horaire change (#1429).
+- **Bibliothèque de modèles de messages** : 50 textes en 11 catégories, avec l'aperçu de l'email ; les mentions « [à compléter] » bloquent l'envoi tant qu'elles restent (#1414).
+- **Partager ce créneau** : depuis « Où manque-t-il du monde ? », un lien public et un QR code vers un seul créneau, qui peut accepter des inscriptions après la fermeture de l'événement (#1386).
+- **Détails d'un créneau sans le choisir** : un lien « Détails » sous chaque créneau de la liste, et une ligne sous la frise pour le créneau survolé, parcouru au clavier ou touché (#1471).
+- **Créneaux regroupés par secteur sur la page d'inscription**, en liste comme en frise ; désactivé par défaut, vos secteurs ne sont visibles des bénévoles que si vous l'activez (#1469).
+- **Créneaux qui se chevauchent** : une option de l'événement autorise deux créneaux aux mêmes heures, avec confirmation ; les chevauchements restent signalés dans les inscriptions (#1467).
+- **Alerte immédiate** quand l'adresse d'un bénévole attendu dans les trois jours est refusée, avec son prochain créneau et son téléphone (#1476).
+- **Refus d'emails arrivés après l'envoi** : l'adresse passe « Adresse à vérifier » dans le quart d'heure, comme pour un refus immédiat.
+- **État du service** : [statut.benevol.app](https://statut.benevol.app), hébergé hors du serveur, vérifie le site toutes les 5 minutes et garde l'historique des incidents (#1387).
+- **Pages en Markdown** : chaque page publique existe aussi à son adresse suivie de `.md`.
+- **Vidéos** : « Retrouver toutes mes inscriptions », l'ajout d'un modèle de la bibliothèque, et onze vidéos actualisées.
+- **Emails envoyés aux administrateurs** : sur la fiche d'une organisation, l'opérateur voit par jour et par type les emails envoyés à ses administrateurs sur les 30 derniers jours, acceptés ou refusés, sans adresse ni contenu. <!-- interne -->
+- **Adresses refusées après l'envoi, côté opérateur** : les avis de non-remise sont lus toutes les quinze minutes dans la boîte des notifications, et la page « Santé du service » affiche le dernier passage et les avis non rapprochés. Jusqu'au 31 décembre 2026, un avis qui concerne un email envoyé avant cette version est rapproché par l'adresse seule. La mise en route est décrite dans la configuration. <!-- interne -->
+- **Santé du service** : la page affiche aussi la mémoire, le CPU, la durée de marche, la taille de la base et les connexions ouvertes. <!-- interne -->
+- **Chaîne YouTube** : la chaîne @benevolapp est en ligne avec une playlist par thème ; `make video-youtube` y envoie une vidéo avec ses sous-titres et sa vignette. Le site garde ses propres vidéos. <!-- interne -->
+- **Vidéos, test de régression** : `npm run video:regress` réassemble quelques vidéos de référence avec les outils actuels et compare le résultat à la version acceptée. <!-- interne -->
+
+### Modifié
+
+- **Frise ou liste selon l'écran** : la page d'inscription choisit la vue la plus lisible ; l'organisateur peut imposer l'une ou l'autre, et le choix du visiteur l'emporte toujours (#1407).
+- **Vue Liste** : chaque créneau disponible porte la couleur de son poste ; ceux qu'on ne peut pas choisir sont plus discrets.
+- **Créneaux courts** : la ligne sous la frise donne le nom, les horaires et les places du créneau pointé ; dans la frise des organisateurs, une barre courte montre d'abord son libellé (#1470).
+- **Convention des bénévoles** : c'est son nom partout, et une organisation peut choisir de ne pas en demander (#1468).
+- **Emails de confirmation et de rappel** : le bouton **Mes inscriptions** ouvre toutes les inscriptions auprès de l'organisation ; les liens déjà reçus fonctionnent toujours (#1429).
+- **Plannings imprimables** : les journées denses sont découpées en tranches de six heures, le planning par poste n'imprime plus de frise inutile, le planning individuel donne un tableau par journée, et la liste avec téléphones passe en paysage (#1431, #1444).
+- **Nouveaux espaces validés automatiquement** : au plus 100 emails groupés par jour, jusqu'à leur relecture par l'opérateur.
+- **Page d'accueil** : la première phrase dit ce qu'est benevol.app, « un logiciel libre de planning pour bénévoles ».
+- **Statistiques de l'opérateur** : la page se lit en deux groupes, « Charge actuelle » et « Croissance et inscription ». Le premier ajoute les événements en cours et à venir, le rythme des inscriptions, l'heure la plus chargée, les emails en attente, un graphique « Charge par jour » et les 10 prochains événements. La liste des organisations signale celles qui ont un événement en cours ou proche, et peut filtrer dessus. <!-- interne -->
+- **Isolation réseau** : dans le cluster, chaque composant ne joint plus que ce dont il a besoin. L'application joint la base, le DNS, Traefik et internet ; PostgreSQL et le serveur de médias n'ouvrent aucune connexion sortante ; les sauvegardes, les migrations et les tâches planifiées sont limitées de la même façon. <!-- interne -->
+- **Référencement** : données structurées complétées (éditeur, contact, dates de modification, pages vidéo), une seule redirection depuis une adresse sans « www » ni « https », et pages modifiées signalées aux moteurs IndexNow après chaque mise en ligne. <!-- interne -->
+
+### Sécurité
+
+- **Inscription avec confirmation par e-mail** : la page affichée après l'envoi est la même pour toutes les demandes ; c'est l'e-mail reçu qui dit la suite.
+- **Liens reçus par email** : après trop de liens erronés depuis un même réseau, les pages de confirmation, de place proposée et « Je ne peux pas » se bloquent une heure pour ce réseau, et le disent.
+- **Sauvegardes** : elles sont chiffrées avec GnuPG, qui refuse un fichier modifié après coup ; les anciens fichiers restent lisibles. La copie hors site vit dans son propre namespace, hors de portée du compte de déploiement, et un fichier déjà envoyé n'est plus jamais réécrit (`docs/deploiement.md`). <!-- interne -->
+- **Rôles PostgreSQL en production** : l'application se connecte avec un rôle qui ne peut que lire et écrire des lignes, les migrations avec le rôle propriétaire du schéma. Deux nouveaux secrets, `APP_DB_PASSWORD` et `MIGRATE_DB_PASSWORD`, une nouvelle clé `MIGRATE_DATABASE_URL`, et des rôles à créer à la main avant le déploiement (`docs/deploiement.md`, « Rôles PostgreSQL »). <!-- interne -->
+- **Fichiers de l'application en lecture seule** : le serveur ne peut plus modifier ses propres fichiers ; sur Kubernetes, le conteneur a un système de fichiers en lecture seule, avec trois volumes pour ce qu'il écrit. Rien à changer avec Docker Compose (`docs/deploiement.md`, « Restrictions des pods »). <!-- interne -->
+- **Dépendances** : nginx du serveur de médias passe à la branche stable 1.30 et n'annonce plus sa version ; `effect` passe à 3.22.5 (GHSA-7589-6fvf-x4pw). Aucune des failles corrigées n'était atteignable. <!-- interne -->
+
+### Corrigé
+
+- **Inscription avec confirmation par e-mail** : une personne n'est plus refusée parce qu'une autre a fait des demandes avec son adresse, et une demande qui échoue ne remplace plus celle en attente.
+- **Rappels propres à un événement** : un rappel ajouté ou modifié après son heure ne part plus pour les personnes déjà inscrites.
+- **Poste attribué par l'organisation** : une question posée seulement à ce poste, et le nom du poste, n'apparaissent plus sur la page d'inscription.
+- **Rétablir une inscription** : refusé, avec la fiche à utiliser, quand la fiche de la personne a été effacée ou fusionnée.
+- **Accès accueil** : il enregistre les présences du jour affiché, et seulement pour les personnes que la page montre.
+- **Longueurs et nombres maximums** sur les fiches, les commentaires, le programme des spectacles et les places, avec un message clair, et signalés ligne par ligne à l'import.
+- **Connexion interrompue** : la page se recharge d'elle-même, ou propose « Recharger la page », au lieu d'un écran d'erreur en anglais.
+- **`/llms.txt`** : un lien vers une section d'une page mène à cette section.
+- **Mise à jour sans coupure** : lors d'un déploiement, l'ancien pod attend que le routeur cesse de lui envoyer des requêtes avant de s'arrêter. <!-- interne -->
+- **Suivi des erreurs** : les connexions coupées (y compris leur forme Firefox, « Error in input stream ») et les scripts injectés par une extension du visiteur ne sont plus envoyés à Sentry. <!-- interne -->
+- **Robustesse des routes** : un corps de requête mal formé reçoit une erreur 400 au lieu d'une erreur serveur ; deux demandes d'inscription simultanées pour une même nouvelle adresse aboutissent toutes deux ; le nettoyage de nuit conserve une organisation réactivée entre-temps. <!-- interne -->
+- **Droits** : la page Équipe ne permet plus de modifier un compte d'administration de la plateforme ; la liste des accès accueil ne retient que les comptes de l'organisation ; le cookie de l'organisation choisie par l'opérateur porte le préfixe `__Host-` (à choisir de nouveau une fois). <!-- interne -->
+- **Intégration continue** : les tests de droits couvrent toutes les formes d'export des routes ; un avis de sécurité sans correctif peut être accepté un mois au plus, avec sa raison (première exception : `picomatch`, jusqu'au 17 décembre 2026). <!-- interne -->
+
+## [2.8.0] — 2026-11-17
+
+### En bref
+
+- **Qui est venu, qui est reparti** : le jour J, une absence ou un départ avant la fin se note d'un geste, et ne gonfle jamais les heures attestées.
+- **Un accès accueil pour un seul événement** : une personne extérieure à l'équipe marque les présences, sans rien voir d'autre de l'espace.
+- **Des rappels à votre rythme** : jusqu'à trois délais propres à un événement, en heures ou en jours.
+- **Une page pour les bénévoles d'un poste**, envoyée avec la confirmation et les rappels.
+- **Un poste réservé selon une réponse** à une de vos questions à choix.
+
+### Mise à jour depuis 2.7.x
+
+Les migrations passent par le Job habituel (Kubernetes) ou au démarrage (Docker Compose) ; elles ajoutent des tables et des colonnes sans rien retirer.
+
+- **Docker Compose** : `CRON_SECRET` devient obligatoire dans `.env`, et le fichier lance lui-même les tâches planifiées. Retirer d'abord du cron de l'hôte les appels à `/api/cron/*` (`docs/deploiement.md`, « Mise à jour depuis 2.7.x »).
+
+### Ajouté
+
+- **Absences et départs avant la fin** le jour J et dans les inscriptions, avec compteurs et colonnes dans l'export des présences ; une participation terminée avant la fin est comptée à part, jamais en heures (#1141).
+- **Accès accueil pour le jour J**, limité à un événement, invité par email, révocable, effacé 90 jours après son dernier accès (#1142).
+- **Délais de rappels propres à un événement**, dans l'onglet Messages, avec l'aperçu du prochain envoi (#1139).
+- **Page d'information par poste**, dont le lien part avec la confirmation, les rappels et la page Mes inscriptions (#1324).
+- **Poste réservé selon une réponse** à une question à choix, vérifiée à chaque inscription (#962).
+- **Navigateurs compatibles** : une page de la documentation, et un message clair sur un appareil trop ancien (#1343).
+- **Essayer sur sa machine** avec `docker-compose.essai.yml`, et premier super admin créé au démarrage d'une instance auto-hébergée (#1333, #1334).
+- **Pages publiques** : Logiciel libre, Mairies et collectivités, Citer benevol.app, Continuité du service (#1323, #1325, #1326, #1357).
+
+### Modifié
+
+- **Conditions d'utilisation** : un arrêt définitif du service hébergé serait annoncé au moins trois mois à l'avance (#1357).
+- La recherche dans la documentation lit tout le texte des fiches, comprend les mots proches et classe par pertinence (#1319).
+- La confirmation d'une inscription par email montre le nom et le téléphone qu'elle enregistrera.
+- Emails et titres d'onglet disent « benevol.app », ou le nom de l'instance (#1340).
+- Vidéos de formation : une nouvelle vidéo sur l'accès accueil, et quinze vidéos actualisées (présences, rappels, attestations, membres, pages d'information, créneaux…).
+
+### Corrigé
+
+- Le site fonctionne de nouveau avec Safari 15.4 à 16.3 (#1343).
+- Les rappels horaires n'épuisent plus la mémoire du serveur, et ne partent plus en double quand deux exécutions se chevauchent (#1362).
+- Le nettoyage nocturne ne s'arrête plus sur l'email d'une organisation supprimée.
+- Une erreur de champ n'est plus annoncée deux fois par un lecteur d'écran (#739).
+- La vidéothèque annonce la durée réelle des vidéos.
 
 ### Exploitation
 
-- Guide d'auto-hébergement avec Docker Compose (`docs/auto-hebergement.md`) : un squelette, pas encore suivi de bout en bout sur une machine vierge (#761). <!-- interne -->
-- **Docker Compose** (#761) : `docker-compose.yml` lance les tâches planifiées lui-même (service `cron` : emails en file toutes les 5 minutes, rappels toutes les heures, nettoyage à 02:00 UTC, vérification de version à 03:00 UTC) et dit si l'application est saine (`docker compose ps`, `docker compose up -d --wait`). `CRON_SECRET` devient obligatoire dans `.env` : sans lui, Compose refuse de démarrer et dit comment en générer un. **Installation existante** : ajouter `CRON_SECRET` à `.env` (la valeur déjà utilisée par votre cron, sinon `openssl rand -base64 32`), et retirer d'abord du cron de l'hôte les appels à `/api/cron/*`, pour qu'aucune tâche ne soit appelée deux fois. `AUTH_URL` suit `NEXT_PUBLIC_APP_URL` par défaut, et les variables facultatives courantes sont transmises quand elles sont définies dans `.env`.
-- Les rappels automatiques acceptent des délais propres à chaque événement (jusqu'à trois règles en heures ou en jours), avec une table d'état durable qui empêche un double envoi et une remise en file par l'outbox ; le réglage arrive dans l'onglet Messages avec la PR 2 (#1139). <!-- interne -->
-- La migration `20261115120000_event_reminder_rule_archive` ajoute `EventReminderRule.archivedAt` (nullable, sans valeur par défaut ni rétro-remplissage) pour archiver une règle retirée qui a déjà envoyé un rappel ; la version précédente l'ignore et le déploiement progressif reste compatible (#1139). <!-- interne -->
-- Les tests unitaires vérifient aussi les phrases annoncées par un lecteur d'écran virtuel (une approximation, ni VoiceOver ni NVDA) sur l'enregistrement d'une page, une erreur de champ, un compteur d'inscriptions et un lien lu hors contexte (#739). <!-- interne -->
-- Les issues du dépôt suivent trois axes de labels (type, statut, domaine), décrits dans `CONTRIBUTING.md` ; le modèle « Amélioration » pose le label `enhancement`. <!-- interne -->
-- Le manifeste du webhook Gandi désigne l'image construite avec OpenTelemetry 1.47.0 et Go 1.26, déployée sur le cluster le 14 novembre 2026. <!-- interne -->
-- `basic-ftp`, une dépendance indirecte de Lighthouse CI (outil de développement), passe à la 6.2.x par `overrides` (une alerte de sécurité). <!-- interne -->
-- Le webhook Gandi de cert-manager passe à OpenTelemetry 1.47.0 (deux alertes de sécurité) et se construit avec Go 1.26. <!-- interne -->
-- Le suivi des erreurs du navigateur ne fonctionne plus que sur benevol.app : une instance lancée depuis l'image publiée (essai local, auto-hébergement) n'envoie plus les erreurs de ses visiteurs au Sentry de benevol.app (#1335).
-- Le build webpack (celui des vidéos) ne s'arrête plus à la collecte des pages : `isomorphic-dompurify`, qui embarque sa propre version de jsdom, reste chargé depuis `node_modules`.
-- Sentry ignore l'erreur « Invalid call to runtime.sendMessage(). Tab not found. », levée par une extension de navigateur et non par le site.
+- **Docker Compose** : service `cron` intégré et contrôle de santé de l'application (#761).
+- Une instance lancée depuis l'image publiée n'envoie plus ses erreurs de navigateur au Sentry de benevol.app (#1335).
 
 ## [2.7.0] — 2026-11-10
 

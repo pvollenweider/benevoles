@@ -38,7 +38,7 @@ Renseigne :
 
 Si tu t'es déjà inscrit à un autre événement depuis ce navigateur, ton prénom, ton nom, ton email et ton téléphone sont déjà remplis : vérifie-les, c'est tout. Ces coordonnées restent seulement sur ton appareil. Sur un appareil partagé, **Ce n'est pas moi, effacer** vide ces champs et les oublie ; **Quitter la session** les oublie aussi.
 
-Avant de confirmer, un **récapitulatif** (dans la colonne de droite sur ordinateur, au-dessus du formulaire sur téléphone) reprend tes créneaux dans l'ordre, avec le jour et les heures (« jusqu'au lendemain » pour un créneau qui passe minuit), ce qui les sépare (enchaînés, pause, ou **chevauchement** : dans ce cas l'inscription sera refusée, retire un créneau ; si l'un des deux postes se cumule avec un autre créneau, le récapitulatif dit simplement qu'ils ont lieu en même temps et l'inscription est acceptée), si chaque inscription est ferme, en liste d'attente ou sur validation, l'âge minimum éventuel, et la liste exacte des données transmises à l'organisation.
+Avant de confirmer, un **récapitulatif** (dans la colonne de droite sur ordinateur, au-dessus du formulaire sur téléphone) reprend tes créneaux dans l'ordre, avec le jour et les heures (« jusqu'au lendemain » pour un créneau qui passe minuit), ce qui les sépare (enchaînés, pause, ou **chevauchement** : dans ce cas l'inscription sera refusée, retire un créneau ; si l'un des deux postes se cumule avec un autre créneau, le récapitulatif dit simplement qu'ils ont lieu en même temps et l'inscription est acceptée ; si l'organisation autorise les chevauchements pour cet événement, un encadré « À vérifier » nomme les créneaux concernés et l'inscription est acceptée aussi), si chaque inscription est ferme, en liste d'attente ou sur validation, l'âge minimum éventuel, et la liste exacte des données transmises à l'organisation.
 
 ## Infos pratiques d'un créneau
 
@@ -64,13 +64,13 @@ Tant que tu n'as pas confirmé :
 - un créneau complet avec liste d'attente ne te réserve rien : tu entres dans la liste d'attente **au moment de ta confirmation**, avec ton rang à ce moment-là ;
 - sur un créneau **sur validation**, ta demande n'arrive à l'organisation qu'après ta confirmation ; elle devient alors une demande normale, avec l'email « Demande reçue » et le bouton d'acceptation ou de refus pour l'organisation.
 
-Une nouvelle demande pour la même adresse et le même événement remplace la demande précédente encore en attente : ses places sont libérées et tu reçois un nouvel email. À l'échéance, tes places sont remises à disposition et la liste d'attente est prévenue ; si tu ouvres un lien expiré, la page te l'explique et te propose de refaire une demande. Confirmer après l'échéance ne reprend jamais une place déjà donnée à quelqu'un d'autre.
+Une nouvelle demande pour la même adresse et le même événement remplace la demande précédente encore en attente : ses places sont libérées et tu reçois un nouvel email. Une demande qui ne peut pas être enregistrée, par exemple pour un créneau où tu es déjà inscrit, laisse la précédente en place. À l'échéance, tes places sont remises à disposition et la liste d'attente est prévenue ; si tu ouvres un lien expiré, la page te l'explique et te propose de refaire une demande. Confirmer après l'échéance ne reprend jamais une place déjà donnée à quelqu'un d'autre.
 
 Si tu t'inscris depuis ton **lien personnel** ou depuis le lien de ton **invitation**, ton adresse est déjà prouvée : tu suis directement le parcours habituel, sans email de confirmation.
 
 ## Confirmation
 
-Après l'inscription, un **email de confirmation** est envoyé à ton adresse. Il récapitule tes créneaux, dit si chacun est une place, une place en liste d'attente ou une demande sur validation, et contient ton **lien personnel** pour gérer ton inscription (voir [Ton lien personnel](lien-personnel.md)).
+Après l'inscription, un **email de confirmation** est envoyé à ton adresse. Il récapitule tes créneaux, dit si chacun est une place, une place en liste d'attente ou une demande sur validation, et son bouton **Mes inscriptions** ouvre ton lien personnel pour toutes tes inscriptions auprès de l'organisation, avec la phrase qui en rappelle la portée ; les liens propres à un événement déjà reçus continuent de fonctionner (voir [Ton lien personnel](lien-personnel.md)).
 
 Ce lien t'est envoyé uniquement par email, jamais affiché à l'écran, pour que personne ne puisse y accéder en saisissant ton adresse à ta place. Pour la même raison, la page qui suit l'envoi du formulaire ne dit rien de tes inscriptions : elle affiche **Demande d'inscription reçue** et t'invite à regarder tes emails. Si ton adresse avait déjà une inscription qui empêche celle-ci (le même créneau, un créneau en même temps, la limite de créneaux d'un poste, ou les pauses et limites de charge de l'événement), rien n'est enregistré et un email **Demande d'inscription non enregistrée** t'explique pourquoi, avec ton lien personnel. Seule exception : si tu t'inscris depuis un lien d'invitation reçu par email ou depuis ta page **Mes inscriptions**, l'adresse est bien la tienne : la page de succès dit alors directement ce qui est enregistré et affiche ton lien. **Revenir à l'événement** te ramène au planning.
 
@@ -86,7 +86,7 @@ Tout ce que tu as saisi reste en place. Le message dit de quoi il s'agit : un c
 
 ### J'ai un message « Ce créneau chevauche une inscription existante »
 
-Tu as déjà une inscription sur un créneau qui se passe en même temps. Ce message apparaît quand tu t'inscris depuis ta page **Mes inscriptions** ou depuis un lien d'invitation : les créneaux qui se chevauchent avec une de tes inscriptions n'y peuvent pas être sélectionnés, et le récapitulatif signale un chevauchement avant l'envoi. Depuis le formulaire public, c'est l'email **Demande d'inscription non enregistrée** qui te le dit. Seuls les postes que l'organisation a rendus cumulables avec un autre créneau échappent à cette règle.
+Tu as déjà une inscription sur un créneau qui se passe en même temps. Ce message apparaît quand tu t'inscris depuis ta page **Mes inscriptions** ou depuis un lien d'invitation : les créneaux qui se chevauchent avec une de tes inscriptions n'y peuvent pas être sélectionnés, et le récapitulatif signale un chevauchement avant l'envoi. Depuis le formulaire public, c'est l'email **Demande d'inscription non enregistrée** qui te le dit. Les postes que l'organisation a rendus cumulables avec un autre créneau échappent à cette règle, comme tous les créneaux d'un événement pour lequel elle autorise les chevauchements.
 
 ### Où sont utilisées mes données personnelles ?
 

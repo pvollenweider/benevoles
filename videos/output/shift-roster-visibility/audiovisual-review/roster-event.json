@@ -1,42 +1,58 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-22T09:37:57.529Z",
-  "videoSha256": "1c2554e5f75a482353c1ccf305dee280c62b5a36e1d58797af1d0171b3cc7518",
+  "reviewedAt": "2026-11-27T17:47:47.100Z",
+  "videoSha256": "047f1868f59eb6fc827eafe396c736dfe156cbaf5ae79035633e52ca71f74059",
   "promptSha256": "d34f452605a25a15ad5d6afb1dae998485f2e357f1baf532ca2d78830590193b",
-  "clipSha256": "b276901eb0f0188955f5b6c933f288bcdb0bff934b958ba707dd82868495b0f4",
+  "clipSha256": "059ca6e25421e94acf862cd1d878fe19ec653c7a7f781e6a04606632a02b5ca0",
   "scene": "roster-event",
   "review": {
-    "heardOpening": "Sur la page de l'événement, l'interrupteur Voir qui est inscrit",
+    "heardOpening": "Sur la page de l'événement, l'interrupteur",
     "checkpoints": [
       {
-        "spokenSeconds": 7.5,
+        "spokenSeconds": 2.1,
+        "spoken": "l'interrupteur Voir qui est inscrit se trouve à côté de Frise et Liste",
+        "visibleSeconds": 2,
+        "visible": "L'interrupteur 'Voir qui est inscrit' est visible et activé à côté des boutons Frise et Liste",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 10.4,
         "spoken": "Passons en Liste.",
-        "visibleSeconds": 8,
-        "visible": "Bascule vers la vue Liste avec les détails des inscrits par créneau",
+        "visibleSeconds": 10.8,
+        "visible": "Bascule vers la vue Liste avec les créneaux détaillés",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 9,
+        "spokenSeconds": 13,
         "spoken": "Sur votre créneau, la ligne commence par Avec toi.",
-        "visibleSeconds": 9,
-        "visible": "Affichage de la mention « Avec toi : David P. et 1 autre bénévole » sur le créneau Accueil",
+        "visibleSeconds": 12.5,
+        "visible": "Sous le créneau Accueil (09h-12h), la mention 'Avec toi, David P. et 1 autre bénévole' apparaît",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 18.8,
+        "spokenSeconds": 24.3,
         "spoken": "Passons en Frise.",
-        "visibleSeconds": 19.3,
-        "visible": "Clic sur l'onglet Frise et réaffichage du planning sous forme de barres",
+        "visibleSeconds": 23.5,
+        "visible": "Retour à l'affichage en Frise",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 22.3,
-        "spoken": "Survolez un créneau : la ligne sous le graphique du jour montre les personnes de cette barre.",
-        "visibleSeconds": 22.8,
-        "visible": "Survol du créneau Buvette et affichage sous la frise de « Sur ce créneau : Bruno F. »",
+        "spokenSeconds": 28,
+        "spoken": "Survolez un créneau",
+        "visibleSeconds": 27.5,
+        "visible": "Survol du créneau Buvette (12h-14h) affichant les détails des personnes inscrites en dessous du graphique",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 36.8,
+        "spoken": "Tab entre dans le planning du jour, les flèches parcourent ses barres",
+        "visibleSeconds": 37,
+        "visible": "Navigation au clavier déplaçant la sélection sur la barre 16h-18h Rangement",
         "sync": "aligned",
         "severity": "none"
       }
@@ -45,7 +61,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix posée, claire et bien articulée, synchronisée avec les actions à l'écran."
+      "observation": "Voix claire, posée, bien articulée et parfaitement synchronisée avec les manipulations à l'écran."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

@@ -1,79 +1,80 @@
 {
   "id": "ORG_EMAIL_SETTINGS",
   "slug": "org-email-settings",
-  "validatedAt": "2026-10-11T15:12:48.203Z",
+  "validatedAt": "2026-11-27T20:24:19.248Z",
   "continuousNarration": true,
+  "sentenceRevision": false,
   "narrationContentChecked": true,
   "voice": "Kore",
-  "captureMs": 189200,
+  "captureMs": 198960,
   "scenes": [
     {
       "id": "welcome",
-      "visualMs": 18057,
-      "audioMs": 18057,
-      "driftMs": 0
+      "visualMs": 16475,
+      "audioMs": 16470,
+      "driftMs": 5
     },
     {
       "id": "reminders",
-      "visualMs": 17985,
-      "audioMs": 17981,
-      "driftMs": 4
+      "visualMs": 19212,
+      "audioMs": 19211,
+      "driftMs": 1
     },
     {
       "id": "event-reminders",
-      "visualMs": 17390,
-      "audioMs": 17388,
-      "driftMs": 2
+      "visualMs": 22017,
+      "audioMs": 22014,
+      "driftMs": 3
     },
     {
       "id": "admin-alert",
-      "visualMs": 14179,
-      "audioMs": 14179,
-      "driftMs": 0
+      "visualMs": 13976,
+      "audioMs": 13973,
+      "driftMs": 3
     },
     {
       "id": "withdrawal",
-      "visualMs": 19309,
-      "audioMs": 19308,
+      "visualMs": 18970,
+      "audioMs": 18969,
       "driftMs": 1
     },
     {
       "id": "addresses",
-      "visualMs": 17848,
-      "audioMs": 17846,
-      "driftMs": 2
+      "visualMs": 18148,
+      "audioMs": 18144,
+      "driftMs": 4
     },
     {
       "id": "reply-to",
-      "visualMs": 16051,
-      "audioMs": 16045,
-      "driftMs": 6
+      "visualMs": 18299,
+      "audioMs": 18297,
+      "driftMs": 2
     },
     {
       "id": "save",
-      "visualMs": 15313,
-      "audioMs": 15311,
-      "driftMs": 2
+      "visualMs": 15360,
+      "audioMs": 15359,
+      "driftMs": 1
     },
     {
       "id": "test",
-      "visualMs": 19713,
-      "audioMs": 19713,
-      "driftMs": 0
+      "visualMs": 26759,
+      "audioMs": 26756,
+      "driftMs": 3
     },
     {
       "id": "result",
-      "visualMs": 17533,
-      "audioMs": 17531,
+      "visualMs": 18289,
+      "audioMs": 18287,
       "driftMs": 2
     }
   ],
-  "anchorsChecked": 11,
+  "anchorsChecked": 12,
   "music": {
-    "voicedWindows": 173,
+    "voicedWindows": 186,
     "musicOnlyWindows": 0,
-    "smallestGapLu": 13.2,
-    "largestGapLu": 18.1,
+    "smallestGapLu": 14.2,
+    "largestGapLu": 19.7,
     "quietestMusicOnlyLufs": null,
     "loudestMusicOnlyLufs": null,
     "medianVoiceLufs": -16.4

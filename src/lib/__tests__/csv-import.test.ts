@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { parseCsv } from "../csv-import"
+import { membersCsv } from "../data-export"
+import { MEMBER_NAME_MAX, MEMBER_PHONE_MAX, MEMBER_TAG_MAX, MEMBER_TAGS_MAX } from "../text-limits"
 
 describe("parseCsv — header detection", () => {
   it("detects standard French headers", () => {
@@ -144,5 +146,125 @@ describe("parseCsv — one valid address per member", () => {
     const result = rowFor("")
     expect(result.errors).toHaveLength(0)
     expect(result.rows[0].email).toBeUndefined()
+  })
+})
+
+describe("parseCsv — per-cell limits", () => {
+  const head = "prenom,nom,email,telephone,tags\n"
+  const long = (n: number) => "a".repeat(n)
+
+  it("reports an over-long first name, last name or phone as a row error, never truncated", () => {
+    const result = parseCsv(`${head}${long(MEMBER_NAME_MAX + 1)},Martin,a@x.com,,\nAlice,${long(MEMBER_NAME_MAX + 1)},b@x.com,,\nBob,Dupont,c@x.com,${long(MEMBER_PHONE_MAX + 1)},`)
+    expect(result.rows).toEqual([])
+    expect(result.errors.map((e) => e.line)).toEqual([2, 3, 4])
+    expect(result.errors[0].reason).toContain("prénom")
+    expect(result.errors[1].reason).toContain("nom")
+    expect(result.errors[2].reason).toContain("téléphone")
+    expect(result.errors.every((e) => e.reason.includes("caractères au maximum"))).toBe(true)
+  })
+
+  it("accepts cells exactly at the limits", () => {
+    const result = parseCsv(`${head}${long(MEMBER_NAME_MAX)},${long(MEMBER_NAME_MAX)},a@x.com,${long(MEMBER_PHONE_MAX)},${long(MEMBER_TAG_MAX)}`)
+    expect(result.errors).toEqual([])
+    expect(result.rows[0].firstName).toHaveLength(MEMBER_NAME_MAX)
+    expect(result.rows[0].tags).toEqual([long(MEMBER_TAG_MAX)])
+  })
+
+  it("reports a tag that is too long and a cell with too many tags", () => {
+    const tooMany = Array.from({ length: MEMBER_TAGS_MAX + 1 }, (_, i) => `t${i}`).join(";")
+    const result = parseCsv(`${head}Alice,Martin,a@x.com,,${long(MEMBER_TAG_MAX + 1)}\nBob,Dupont,b@x.com,,${tooMany}`)
+    expect(result.rows).toEqual([])
+    expect(result.errors.map((e) => e.line)).toEqual([2, 3])
+    expect(result.errors[0].reason).toContain("étiquette")
+    expect(result.errors[1].reason).toContain("étiquette")
+  })
+
+  it("keeps the valid rows of a file that also has an over-long one", () => {
+    const result = parseCsv(`${head}Alice,Martin,a@x.com,,\n${long(MEMBER_NAME_MAX + 1)},Dupont,b@x.com,,`)
+    expect(result.rows.map((r) => r.firstName)).toEqual(["Alice"])
+    expect(result.errors).toHaveLength(1)
+  })
+})
+
+// #1579: Excel in French and the application's own exports separate columns with « ; ».
+describe("parseCsv — separator", () => {
+  it("reads a semicolon file", () => {
+    const result = parseCsv("Prénom;Nom;Email\nAline;Favre;aline@example.org\n")
+    expect(result.errors).toEqual([])
+    expect(result.rows).toEqual([{ line: 2, firstName: "Aline", lastName: "Favre", email: "aline@example.org", phone: undefined, tags: undefined }])
+    expect(result.detectedColumns).toMatchObject({ firstName: "Prénom", lastName: "Nom", email: "Email" })
+  })
+
+  it("reads a semicolon file that starts with a BOM, from a string or a buffer", () => {
+    const file = "\uFEFFPrénom;Nom\r\nAline;Favre\r\n"
+    expect(parseCsv(file).rows).toMatchObject([{ firstName: "Aline", lastName: "Favre" }])
+    expect(parseCsv(Buffer.from(file)).rows).toMatchObject([{ firstName: "Aline", lastName: "Favre" }])
+  })
+
+  it("keeps reading a comma file whose quoted tags cell holds every tag separator", () => {
+    const result = parseCsv('prenom,nom,tags\nAline,Favre,"a;b|c,d"')
+    expect(result.rows[0].tags).toEqual(["a", "b", "c", "d"])
+  })
+
+  it("chooses the separator from the header line, not from the data", () => {
+    expect(parseCsv("prenom,nom,tags\nAline,Favre,a;b;c").rows[0].tags).toEqual(["a", "b", "c"])
+    expect(parseCsv('prenom;nom;tags\nAline;Favre;"a,b"').rows[0].tags).toEqual(["a", "b"])
+    expect(parseCsv('"Nom, prénom d\'usage";prenom;nom\nx;Aline;Favre').rows).toMatchObject([{ firstName: "Aline", lastName: "Favre" }])
+  })
+
+  it("reads the members export back, phone included", () => {
+    const exported = membersCsv([{
+      firstName: "Aline", lastName: "Favre", email: "aline@example.org", phone: "+41 79 000 10 01", tags: ["bar", "montage"], active: true,
+      birthDate: null, availabilityPeriods: [], availabilityNote: null, notes: null, registrationCount: 0, createdAt: new Date("2026-01-05T10:00:00Z"),
+    } as unknown as Parameters<typeof membersCsv>[0][number]], "Europe/Zurich")
+    const result = parseCsv(Buffer.from(exported))
+    expect(result.errors).toEqual([])
+    expect(result.rows).toEqual([{ line: 2, firstName: "Aline", lastName: "Favre", email: "aline@example.org", phone: "+41 79 000 10 01", tags: ["bar", "montage"] }])
+  })
+})
+
+describe("parseCsv — line numbers (#1555)", () => {
+  it("numbers a row by its line in the file after a blank line", () => {
+    const result = parseCsv("Prénom,Nom\nAline,Favre\n\n,Rochat\n")
+    expect(result.rows.map((r) => r.line)).toEqual([2])
+    expect(result.errors).toEqual([expect.objectContaining({ line: 4 })])
+  })
+
+  it("numbers a row after several blank lines and a CRLF file", () => {
+    const result = parseCsv("Prénom,Nom\r\nAline,Favre\r\n\r\n\r\n,Rochat\r\n")
+    expect(result.errors).toEqual([expect.objectContaining({ line: 5 })])
+  })
+
+  it.each([
+    ["LF", "\n"],
+    ["CRLF", "\r\n"],
+  ])("numbers a later row after a quoted cell with a line break (%s)", (_label, eol) => {
+    const file = ["Prénom,Nom", 'Aline,"Favre', 'Rochat"', ",Dupont", "Bob,Martin", ",Roux"].join(eol)
+    const result = parseCsv(file)
+    expect(result.rows.map((r) => r.line)).toEqual([2, 5])
+    expect(result.errors.map((e) => e.line)).toEqual([4, 6])
+  })
+
+  it("numbers a faulty multi-line row by the line where it starts", () => {
+    const result = parseCsv('Prénom,Nom\n\nAline,Favre\n"",\n"Bob\nJr",\n')
+    expect(result.errors.map((e) => e.line)).toEqual([4, 5])
+  })
+})
+
+describe("parseCsv — line numbers in a CR-only file (#1555)", () => {
+  it("numbers rows by line, a multi-line row by the line where it starts", () => {
+    const result = parseCsv('Prénom,Nom\rAline,Favre\r\r,Rochat\r"Bob\rJr",\rEve,Roux')
+    expect(result.rows.map((r) => r.line)).toEqual([2, 7])
+    expect(result.errors.map((e) => e.line)).toEqual([4, 5])
+  })
+})
+
+describe("parseCsv — line numbers after a whitespace-only line (#1555)", () => {
+  it.each([
+    ["one", "Prénom,Nom\nAline,Favre\n  \n,Rochat\n"],
+    ["empty and whitespace-only", "Prénom,Nom\nAline,Favre\n\n  \n,Rochat\n"],
+  ])("counts %s line(s) before a faulty row", (_label, file) => {
+    const expected = file.split("\n").indexOf(",Rochat") + 1
+    expect(parseCsv(file).errors).toEqual([expect.objectContaining({ line: expected })])
   })
 })

@@ -72,6 +72,7 @@ Après avoir ajouté, renommé ou retiré une page, mettre à jour la liste ci-d
 - [Configurer les créneaux](configurer-les-creneaux.md) : Poser les créneaux d'un événement sur le planning : poste, horaires, places, infos pratiques et notes internes. Pour : organisateurs.
 - [Créer une série de créneaux](creer-une-serie-de-creneaux.md) : Couvrir une plage horaire avec des créneaux qui se suivent, de même durée, en une seule saisie avec un aperçu. Pour : organisateurs.
 - [Permanences récurrentes](permanences-recurrentes.md) : Une permanence qui revient chaque semaine se décrit une fois ; toutes ses dates sont créées, jours fériés et fermetures exclus. Pour : organisateurs.
+- [Présences et tâches : savoir qui fait quoi](presences-et-taches.md) : Un poste par tâche, en plus des créneaux de présence, pour lire sur le planning qui fait quoi. Pour : organisateurs.
 - [Horaires et créneaux de nuit](horaires-et-nuit.md) : Saisir les horaires d'un créneau de 00:00 à 23:59, et poser un créneau qui passe minuit ou commence après minuit. Pour : organisateurs.
 - [Modifier vite depuis le planning](modifier-vite-depuis-le-planning.md) : Changer les places, les horaires ou l'état d'un créneau, le dupliquer ou le supprimer sans quitter le planning. Pour : organisateurs.
 - [Gérer les postes](gerer-les-postes.md) : Réordonner, renommer, colorer, limiter, réserver, rendre cumulables ou regrouper en secteurs les postes. Pour : organisateurs.
@@ -96,8 +97,10 @@ Après avoir ajouté, renommé ou retiré une page, mettre à jour la liste ci-d
 
 ### Le jour J
 
-- [Présences le jour J](presences-le-jour-j.md) : Le jour J, suivre sur téléphone les créneaux en cours et à venir, et marquer les présences à l'arrivée des bénévoles. Pour : organisateurs.
+- [Présences le jour J](presences-le-jour-j.md) : Le jour J, suivre sur téléphone les créneaux en cours et à venir, et marquer les présences à l'arrivée comme les départs avant la fin. Pour : organisateurs.
+- [Donner un accès accueil pour le jour J](acces-accueil-jour-j.md) : Inviter une personne de l'accueil à marquer les présences d'un seul événement le jour J, puis révoquer son accès. Pour : organisateurs.
 - [Documents à imprimer, badges et résumé](rapports-badges-et-resume.md) : Les plannings et listes à imprimer, les badges des bénévoles, le résumé pour faire le bilan et l'archive complète d'un événement. Pour : organisateurs.
+- [Pointer les présences à l'accueil](pointer-les-presences-a-l-accueil.md) : Vous tenez l'accueil avec un accès accueil : ouvrir la page Jour J, marquer les arrivées, les absences et les départs avant la fin. Pour : organisateurs.
 
 ### Membres et invitations
 
@@ -109,7 +112,7 @@ Après avoir ajouté, renommé ou retiré une page, mettre à jour la liste ci-d
 
 ### Communiquer avec les bénévoles
 
-- [Écrire aux bénévoles](ecrire-aux-benevoles.md) : Envoyer un email aux inscrits d'un événement, d'un poste ou d'un créneau, avec des modèles, et retrouver les messages envoyés. Pour : organisateurs.
+- [Écrire aux bénévoles](ecrire-aux-benevoles.md) : Envoyer un email aux inscrits d'un événement, d'un poste ou d'un créneau, avec des modèles ou la bibliothèque, et retrouver les envois. Pour : organisateurs.
 - [Paramètres et suivi des emails](parametres-et-suivi-des-emails.md) : Régler les rappels, les alertes et l'adresse de réponse de l'organisation, et suivre l'état de chaque email envoyé. Pour : organisateurs.
 
 ### Paramètres de l'organisation
@@ -118,7 +121,7 @@ Après avoir ajouté, renommé ou retiré une page, mettre à jour la liste ci-d
 - [Exporter et conserver ses données](exporter-et-conserver-ses-donnees.md) : Exporter un événement, les membres ou le journal à tout moment, et savoir combien de temps chaque donnée est conservée. Pour : organisateurs.
 - [Journal d'activité de l'organisation](journal-d-activite-de-l-organisation.md) : La liste chronologique de ce qui concerne l'organisation plutôt qu'un événement : membres, comptes organisateurs, emails, paramètres. Pour : organisateurs.
 - [Personnaliser l'organisation](personnaliser-l-organisation.md) : Nom, adresse, logo, titre public, fuseau horaire, « Qui est inscrit » par défaut et taux horaire pour valoriser le bénévolat. Pour : organisateurs.
-- [Charte du bénévole](charte-du-benevole.md) : Personnaliser la convention que les bénévoles acceptent avant de s'inscrire, et retrouver la preuve de leur acceptation. Pour : organisateurs.
+- [Convention des bénévoles](convention-des-benevoles.md) : Personnaliser la convention que les bénévoles acceptent avant de s'inscrire, ou choisir de ne pas en demander, et retrouver la preuve d'acceptation. Pour : organisateurs.
 
 ### Aide
 

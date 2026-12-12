@@ -101,6 +101,8 @@ export async function signupConfirmationShifts(row: { waitlistShiftIds: string[]
 
 export type SignupConfirmationView = {
   state: SignupConfirmationPageState
+  /** Whether the token names a request at all: an unknown one counts as a failed lookup. */
+  linkFound: boolean
   details: {
     eventTitle: string
     eventSlug: string
@@ -126,11 +128,12 @@ export async function signupConfirmationView(token: string, now: Date = new Date
     row?.registrations.map((r) => r.status) ?? [],
     row?.waitlistShiftIds ?? [],
   )
-  if (!row || !state) return { state: "invalid", details: null }
+  if (!row || !state) return { state: "invalid", details: null, linkFound: !!row }
   const shifts = await signupConfirmationShifts(row)
   const byId = new Map(shifts.map((s) => [s.id, s]))
   return {
     state,
+    linkFound: true,
     details: {
       eventTitle: row.event.title,
       eventSlug: row.event.slug,
@@ -304,6 +307,10 @@ export async function confirmSignupConfirmation(token: string, now: Date = new D
               ...registrationToken.data(token),
               status: "waiting",
               waitingPosition: position,
+              // Proof of acceptance copied from the request, exactly as it was recorded (#569): a
+              // request made while no convention was asked has none, and keeps none even if the
+              // organisation turned the convention on before this confirmation (#1468). The
+              // volunteer signed up under the rules shown to them.
               charterAcceptedHash: current.charterAcceptedHash,
               charterAcceptedAt: current.charterAcceptedAt,
               groupLinkId: current.groupLinkId,
@@ -328,6 +335,7 @@ export async function confirmSignupConfirmation(token: string, now: Date = new D
               ...registrationToken.data(token),
               status: next,
               waitingPosition: null,
+              // Same proof as the request recorded, which may be none (#1468).
               charterAcceptedHash: current.charterAcceptedHash,
               charterAcceptedAt: current.charterAcceptedAt,
               groupLinkId: current.groupLinkId,
@@ -495,15 +503,30 @@ export async function expireSignupConfirmations(now: Date = new Date(), limit = 
   return { expired, shifts: [...shifts] }
 }
 
-/** Marks a pending request replaced and frees its held places, in the caller's transaction. */
-export async function replacePendingSignupConfirmation(
+/** A pending request of an address on an event, with the places it holds. */
+export type PendingSignupConfirmation = { id: string; registrations: { id: string; shiftId: string }[] }
+
+/** The address's pending request on the event, read in the caller's transaction; null if none. */
+export async function findPendingSignupConfirmation(
   tx: ConfirmationTx,
-  input: { eventId: string; email: string; now: Date; reason: "replaced" | "proven" },
-): Promise<{ shiftIds: string[]; confirmationId: string | null }> {
-  const previous = await tx.signupConfirmation.findFirst({
+  input: { eventId: string; email: string },
+): Promise<PendingSignupConfirmation | null> {
+  return tx.signupConfirmation.findFirst({
     where: { eventId: input.eventId, email: input.email, confirmedAt: null, cancelledAt: null },
     select: { id: true, registrations: { where: { status: "unconfirmed" }, select: { id: true, shiftId: true } } },
   })
+}
+
+/**
+ * Marks a pending request replaced and frees its held places, in the caller's transaction.
+ * `previous`, when given, is the request findPendingSignupConfirmation read earlier in the same
+ * transaction (under the same locks); otherwise it is read here.
+ */
+export async function replacePendingSignupConfirmation(
+  tx: ConfirmationTx,
+  input: { eventId: string; email: string; now: Date; reason: "replaced" | "proven"; previous?: PendingSignupConfirmation | null },
+): Promise<{ shiftIds: string[]; confirmationId: string | null }> {
+  const previous = input.previous !== undefined ? input.previous : await findPendingSignupConfirmation(tx, input)
   if (!previous) return { shiftIds: [], confirmationId: null }
   const updated = await tx.signupConfirmation.updateMany({
     where: { id: previous.id, confirmedAt: null, cancelledAt: null },

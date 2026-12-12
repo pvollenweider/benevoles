@@ -54,7 +54,7 @@ export default async function ReportsPage({ params, searchParams }: { params: Pr
             id: true, roleName: true, sectorId: true, updatedAt: true, label: true, date: true, startTime: true, endTime: true, capacity: true, minVolunteers: true, status: true,
             registrations: {
               where: { status: { in: [...LIVE_STATUSES] } },
-              select: { status: true, checkedInAt: true, volunteerId: true, volunteer: { select: { id: true, firstName: true, lastName: true, email: true } } },
+              select: { status: true, checkedInAt: true, attendanceStatus: true, volunteerId: true, volunteer: { select: { id: true, firstName: true, lastName: true, email: true } } },
             },
           },
         },
@@ -92,6 +92,7 @@ export default async function ReportsPage({ params, searchParams }: { params: Pr
         volunteerId: r.volunteerId,
         status: r.status,
         checkedInAt: r.checkedInAt,
+        attendanceStatus: r.attendanceStatus,
         shift: { id: s.id, roleName: s.roleName, label: s.label, date: s.date, startTime: s.startTime, endTime: s.endTime, status: s.status },
         event: { id: event.id, title: event.title },
       })),
@@ -160,7 +161,11 @@ export default async function ReportsPage({ params, searchParams }: { params: Pr
       <section aria-labelledby="reports-volunteers" className="space-y-2">
         <h2 id="reports-volunteers" className="text-base font-semibold text-gray-900">À afficher ou à remettre aux bénévoles</h2>
         <ul role="list" className="bg-white border border-gray-200 rounded-xl divide-y divide-gray-100">
-          {forVolunteers.map((v) => row(withSectorFilter(`${base}/sheets/${v.id}`, sector.filter), v.name, v.description))}
+          {forVolunteers.flatMap((v) => [
+            row(withSectorFilter(`${base}/sheets/${v.id}`, sector.filter), v.name, v.description),
+            // The week at a glance (#1507) also as a spreadsheet, right under it: the same grid, names and places only.
+            ...(v.id === "week" ? [row(withSectorFilter(`${base}/week-csv`, sector.filter), "Planning de la semaine (CSV)", "Le même tableau pour un tableur : une ligne par horaire, une colonne par jour, avec les prénoms et le nombre d'inscrits.", undefined, "download")] : []),
+          ])}
         </ul>
       </section>
 
@@ -251,6 +256,15 @@ export default async function ReportsPage({ params, searchParams }: { params: Pr
             <p className="text-sm text-gray-800 mt-1">
               <strong>{fmtDuration(summary.plannedMinutes)}</strong> prévues, dont <strong>{fmtDuration(summary.attestedMinutes)}</strong> attestées (présence enregistrée).
             </p>
+            {summary.endedEarlyCount > 0 && (
+              // A left-early participation is a recorded participation whose duration is unknown:
+              // a count beside the attested figures, never hours (#1141).
+              <p className="text-sm text-gray-800 mt-1">
+                {summary.endedEarlyCount === 1
+                  ? "1 participation terminée avant la fin n'est pas comptée dans les heures attestées."
+                  : `${summary.endedEarlyCount} participations terminées avant la fin ne sont pas comptées dans les heures attestées.`}
+              </p>
+            )}
             {hourRate && valuation && (
               <p className="text-sm text-gray-800 mt-1">
                 Valeur estimée (contribution volontaire en nature) : <strong>{formatMoney(valuation.plannedCents, hourRate.currency)}</strong> pour les heures prévues,

@@ -10,6 +10,7 @@ import { duplicatedScope } from "./question-scope"
 import { leadersForCopy } from "./leader-postes"
 import { buildPolicy, parseWorkloadPolicy, policyValues, type WorkloadPolicy } from "./workload-policy"
 import { cleanPageRoleNames } from "./event-page-postes"
+import type { ShiftViewSetting } from "./shift-view"
 
 /**
  * Event duplication with explicit choices (#378, on top of #356). The organizer picks a title,
@@ -113,6 +114,10 @@ export type DuplicableEvent = {
   /** The organisation's default for new events (#1068): the copy's value when the settings are not copied. */
   organizationRosterDefault?: boolean
   accentColorKey: string | null
+  /** Default view of the shifts (#1407): copied with the settings, else « auto ». */
+  publicShiftView?: ShiftViewSetting
+  /** Overlapping shifts allowed (#1467): copied with the settings only, like the default view. */
+  overlapsAllowed?: boolean
   /** Day-of contact (#560): copied with the settings, like the other messages. */
   dayContactName?: string | null
   dayContactPhone?: string | null
@@ -132,6 +137,8 @@ export type DuplicableEvent = {
   /** Sectors (#1147): the source's option, its adoption and its sectors (archived ones included, left out of the copy). */
   sectorsEnabled?: boolean
   sectorsAdoptedAt?: Date | null
+  /** Shifts grouped by sector on the sign-up page (#1469): copied with the settings, with the sectors. */
+  publicSectorGrouping?: boolean
   sectors?: { id: string; name: string; displayOrder: number; archivedAt: Date | null }[]
   /** Places of the event (#1171, lot 2); the active ones are copied with fresh ids. */
   places?: { id: string; name: string; displayOrder: number; archivedAt: Date | null }[]
@@ -310,6 +317,8 @@ export function duplicatePlan(source: DuplicableEvent, options: DuplicateOptions
       requireEmailConfirmation: copy.settings ? source.requireEmailConfirmation ?? false : false,
       shiftRosterEnabled: copy.settings ? source.shiftRosterEnabled ?? false : source.organizationRosterDefault ?? false,
       accentColorKey: copy.settings ? source.accentColorKey : null,
+      publicShiftView: copy.settings ? source.publicShiftView ?? "auto" : "auto",
+      overlapsAllowed: copy.settings ? !!source.overlapsAllowed : false,
       dayContactName: copy.settings ? source.dayContactName ?? null : null,
       dayContactPhone: copy.settings ? source.dayContactPhone ?? null : null,
       cancelDeadlineDays: copy.settings ? source.cancelDeadlineDays ?? null : null,
@@ -317,6 +326,7 @@ export function duplicatePlan(source: DuplicableEvent, options: DuplicateOptions
       showSchedule: copy.settings ? shows.map((s) => ({ ...s, date: shiftIsoDate(s.date, offsetDays) })) : [],
       sectorsEnabled: sectorPlan.sectorsEnabled,
       sectorsAdoptedAt: sectorPlan.sectorsAdoptedAt,
+      publicSectorGrouping: copy.settings && !!sectorPlan.sectorsAdoptedAt ? !!source.publicSectorGrouping : false,
       ...duplicatedSwaps(source, !!copy.settings),
     },
     sectors: sectorPlan.sectors,

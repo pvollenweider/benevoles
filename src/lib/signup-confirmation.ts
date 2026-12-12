@@ -7,6 +7,8 @@
  * (`src/lib/signup-confirmation-server.ts`) does the database work.
  */
 
+import { TOO_MANY_ATTEMPTS, TOO_MANY_ATTEMPTS_TITLE, type TooManyAttemptsState } from "./too-many-attempts"
+
 /** How long a provisional reservation stays, like a waitlist offer (#946). */
 export const SIGNUP_CONFIRMATION_HOURS = 24
 
@@ -29,6 +31,53 @@ export function confirmationDeadlineLabel(expiresAt: Date | string | null | unde
   const day = date.toLocaleDateString("fr-FR", { timeZone, weekday: "long", day: "numeric", month: "long" })
   const time = date.toLocaleTimeString("fr-FR", { timeZone, hour: "2-digit", minute: "2-digit" })
   return `${day} à ${time}`
+}
+
+/** What the sign-up answer says of a request waiting for its address to be proven. */
+export type PendingConfirmationSummary = { expiresAt: Date; held: number; waiting: number }
+
+/**
+ * The summary of a request from where each selected shift would be placed and when it starts:
+ * the deadline, the places held (a place or a request to approve) and the waitlist entries. It
+ * depends only on the selection and on the shifts' own state, never on the registrations of the
+ * address: the sign-up route computes it the same way whether the request is recorded or not.
+ */
+export function pendingConfirmationSummary(placements: readonly { status: string; startsAt: Date }[], now: Date): PendingConfirmationSummary {
+  const firstStart = new Date(Math.min(...placements.map((p) => p.startsAt.getTime())))
+  return {
+    expiresAt: signupConfirmationExpiry(now, firstStart),
+    held: placements.filter((p) => p.status === "active" || p.status === "requested").length,
+    waiting: placements.filter((p) => p.status === "waiting").length,
+  }
+}
+
+/**
+ * The summary answered for a request that ends as a notice to the owner outside the transaction
+ * (a duplicate key, attempts spent): computed like the others, from where the last attempt placed
+ * each selected shift; if it stopped before placing them, from the selection with every shift
+ * counted as held. The deadline depends only on `now` and the first start either way.
+ */
+export function noticeConfirmationSummary(placed: readonly { status: string; startsAt: Date }[] | null, selectionStarts: readonly Date[], now: Date): PendingConfirmationSummary {
+  return pendingConfirmationSummary(placed ?? selectionStarts.map((startsAt) => ({ status: "active", startsAt })), now)
+}
+
+/**
+ * The body answered to a sign-up without proof of the address on an event that confirms by email:
+ * one shape, built here only, for a recorded request and for one that is not (the owner of the
+ * address is then told by email).
+ */
+export function emailConfirmationAnswer(summary: PendingConfirmationSummary, timeZone: string) {
+  return {
+    success: true,
+    editToken: null,
+    linkSentByEmail: true,
+    received: true,
+    emailConfirmation: true,
+    confirmationExpiresAt: summary.expiresAt.toISOString(),
+    confirmationHeld: summary.held,
+    confirmationWaiting: summary.waiting,
+    confirmationTimeZone: timeZone,
+  }
 }
 
 /**
@@ -79,6 +128,19 @@ export function cancelledState(reason: string | null): "replaced" | "expired" | 
   return reason === "replaced" ? "replaced" : reason === "expired" ? "expired" : "cancelled"
 }
 
+/**
+ * The page a 410 from the confirm route leads to (#1592), from its `code`: replaced, cancelled and
+ * expired have their own view; « gone » (the places were taken meanwhile, nothing left to confirm)
+ * is the view the page shows when it is opened again in that case, « Ce lien n'est plus valable ».
+ * An unknown code keeps the former default, « expiré ».
+ */
+export function confirmRefusedState(code: unknown): "replaced" | "cancelled" | "invalid" | "expired" {
+  if (code === "replaced") return "replaced"
+  if (code === "cancelled") return "cancelled"
+  if (code === "gone") return "invalid"
+  return "expired"
+}
+
 /** The decision of a confirmation click, before any write. */
 export type SignupConfirmationDecision = "pending" | "confirmed" | "expired" | "replaced" | "cancelled" | "gone" | "invalid"
 
@@ -108,7 +170,7 @@ export function confirmationIdentityLines(input: { firstName: string; lastName: 
 }
 
 /** The browser tab title per state (WCAG 2.4.2): set by generateMetadata, then by the page. */
-export const SIGNUP_CONFIRMATION_PAGE_TITLES: Record<SignupConfirmationPageState, string> = {
+export const SIGNUP_CONFIRMATION_PAGE_TITLES: Record<SignupConfirmationPageState | TooManyAttemptsState, string> = {
   pending: "Confirme ton inscription",
   confirmed: "Inscription confirmée",
   expired: "Lien expiré",
@@ -116,6 +178,7 @@ export const SIGNUP_CONFIRMATION_PAGE_TITLES: Record<SignupConfirmationPageState
   cancelled: "Demande annulée",
   invalid: "Lien expiré ou invalide",
   unavailable: "Espace indisponible",
+  [TOO_MANY_ATTEMPTS]: TOO_MANY_ATTEMPTS_TITLE,
 }
 
 /** What the result page says after a sign-up waiting for its email confirmation (#1253). */

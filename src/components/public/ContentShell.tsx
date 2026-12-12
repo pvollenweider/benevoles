@@ -5,6 +5,7 @@ import PublicFooter from "@/components/PublicFooter"
 import SkipLink, { MAIN_CONTENT_ID } from "@/components/admin/SkipLink"
 import DocThemeToggle from "@/app/doc/DocThemeToggle"
 import ContentNav from "@/components/public/ContentNav"
+import SiteLoginButton from "@/components/public/SiteLoginButton"
 import ContentShellRoot from "@/components/public/ContentShellRoot"
 import SiteBrandLink from "@/components/public/SiteBrandLink"
 import { SITE_CONTAINER_CLASS, SITE_READING_COLUMN_CLASS } from "@/components/public/site-container"
@@ -77,7 +78,12 @@ export default function ContentShell({ children, layout = "article" }: { childre
         {/* relative: the « Pour qui ? » list of ContentNav opens under the header on a phone. */}
         <div className={`${SITE_CONTAINER_CLASS} relative py-4 flex items-center justify-between flex-wrap gap-x-2 gap-y-4`}>
           <SiteBrandLink className="text-gray-900 dark:text-gray-100 hover:text-gray-600 dark:hover:text-gray-300 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400" />
-          <div className="flex items-center gap-3">
+          {/* « Se connecter » (#1668): in the page right after the brand, so Tab reaches it before the
+              navigation when it sits on the brand's line (below `lg`, at the right, the navigation
+              wrapped under it, as wide as the header); from `lg` it is drawn after the theme toggle.
+              One link, placed by `order`, so it is not in the page twice. */}
+          <SiteLoginButton className="order-2 ml-auto -my-3 lg:order-3 lg:ml-3" />
+          <div className="order-3 flex w-full items-center gap-3 lg:order-2 lg:ml-auto lg:w-auto">
             <ContentNav audiences={audienceNav()} />
             <DocThemeToggle />
           </div>

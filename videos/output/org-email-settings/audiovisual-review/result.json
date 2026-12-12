@@ -1,53 +1,43 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-11T15:14:16.713Z",
-  "videoSha256": "c8ee461f9875a0574d8ad7b5459f5af09ddd9f8359561afe81168906ee958512",
-  "promptSha256": "ebfa92c86a0553043b53a7d6f0f27d8d6dd0f8b61823a818670f84e7193cd75f",
-  "clipSha256": "5de26cdb07249e4bba50cf943260f125a2c686d196a6d68c4b04a15e1eb847ec",
+  "reviewedAt": "2026-11-27T20:21:56.028Z",
+  "videoSha256": "70b3d1912845c2159aeca8d622458c134b8be6538822a94f8f0019ce87967971",
+  "promptSha256": "cbf1afe02d49b02f1392c4b71decd3113624096a6e132b6cec368862fae040b9",
+  "clipSha256": "877bf792e6dfb8a74396e5dae510b9446431039d6d772cc333ade62f7f9e3ce2",
   "scene": "result",
   "review": {
-    "heardOpening": "Les réglages sont enregistrés et le message de test",
+    "heardOpening": "Les paramètres sont enregistrés et le message de test",
     "checkpoints": [
       {
-        "spokenSeconds": 1.2,
+        "spokenSeconds": 2.2,
         "spoken": "le message de test est visible dans la boîte de démonstration",
-        "visibleSeconds": 1.2,
-        "visible": "La boîte de démonstration n'est pas affichée ; l'écran reste sur le haut de la page des réglages d'emails",
-        "sync": "missing",
-        "severity": "minor"
-      },
-      {
-        "spokenSeconds": 5.3,
-        "spoken": "Dans Emails envoyés",
-        "visibleSeconds": 5.5,
-        "visible": "Défilement vers le bas découvrant la section et le tableau « Emails envoyés »",
+        "visibleSeconds": 0.5,
+        "visible": "Affichage du courriel reçu intitulé « Email de test — Les amis de Montvert »",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 7.1,
-        "spoken": "Envoyé indique une acceptation par le serveur d’envoi",
-        "visibleSeconds": 6.5,
-        "visible": "Colonne État affichant le badge vert « Envoyé » pour chaque email",
+        "spokenSeconds": 6.2,
+        "spoken": "Dans Emails envoyés, Envoyé indique une acceptation par le serveur d’envoi",
+        "visibleSeconds": 6,
+        "visible": "Retour sur la page Paramètres avec la section « Emails envoyés » affichant le statut « Envoyé »",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 14,
-        "spoken": "utilisez plutôt les messages ciblés de l’événement",
+        "spokenSeconds": 14.5,
+        "spoken": "Pour écrire ponctuellement à un groupe, utilisez plutôt les messages ciblés de l’événement",
         "visibleSeconds": 14,
-        "visible": "Conseil méthodologique sur plan fixe du tableau des emails envoyés",
+        "visible": "Écran stable sur la page des paramètres d'e-mails pour cette recommandation générale de conclusion",
         "sync": "aligned",
         "severity": "none"
       }
     ],
-    "issues": [
-      "00:01 - 00:04 : La boîte de démonstration mentionnée à l'oral (« le message de test est visible dans la boîte de démonstration ») n'est pas montrée à l'écran."
-    ],
+    "issues": [],
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix claire, posée et bien articulée, qualité audio irréprochable."
+      "observation": "Voix claire, posée et bien articulée, parfaitement synchronisée avec les visuels."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

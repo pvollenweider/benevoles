@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-11-27T17:04:55.290Z",
+  "videoSha256": "b6e62ceecd3366c1a3e368134cc97edb658cb55104beecb4df2c657e8385188e",
+  "promptSha256": "59ed9b6f90dd83522f91612c19a185c349cab01bad0306fafba8e1a1770ea248",
+  "clipSha256": "ae40ffd03170d24dfaacdbb00096f19a46ef5811f30324ec682bb95bdd1fdbc4",
+  "scene": "discover",
+  "review": {
+    "heardOpening": "Sur la page de l'événement",
+    "checkpoints": [
+      {
+        "spokenSeconds": 2,
+        "spoken": "tu retrouves les horaires",
+        "visibleSeconds": 0,
+        "visible": "Les plages horaires de chaque créneau (ex. 07h–09h, 08h–12h) sont affichées dans la liste",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 3,
+        "spoken": "les postes",
+        "visibleSeconds": 0,
+        "visible": "Les intitulés des postes (Montage, Navette, Accueil, Buvette) apparaissent en face des horaires",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 4.1,
+        "spoken": "le nombre de places encore disponibles",
+        "visibleSeconds": 0,
+        "visible": "Le statut de disponibilité est visible sous chaque intitulé (ex. 2 places libres sur 6, Complet, 1 place libre sur 3)",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix off féminine claire, posée et bien articulée, synchronisée avec l'écran affiché."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

@@ -1,18 +1,18 @@
 {
   "slug": "volunteer-register-mobile",
   "capturePurpose": "narration-timed",
-  "recordedAt": "2026-10-11T22:21:24.853Z",
+  "recordedAt": "2026-11-27T17:04:15.717Z",
   "video": "capture.webm",
   "product": {
-    "commit": "42ca641bda58d3daae3dcd8f3cf7f997d9dcfef9",
-    "sourceTree": "588beaf8d80cc59d1a3e68cd23f25a309c64af8b",
-    "productSourceSha256": "e4e0ebadcce277108908d6389055fc753b5bc9e829a2b534812be587cea7d5b3",
-    "buildId": "y5HTtrg_9cOS9PQo5uo57",
-    "snapshot": "/tmp/benevoles-video-production.batch7",
-    "builtAt": "2026-10-11T21:29:41.103Z"
+    "commit": "27875d4c2e57b1072ab3880405695d1872a5460e",
+    "sourceTree": "c20234f334484ea7ffd80b068e68ed48255d95b7",
+    "productSourceSha256": "58fb5a5eb03a24b241f02aa45450bfc677e42e5bb46cda36c2a2227f89a17784",
+    "buildId": "SnDoVVXeIpWiSWHVLWJ4W",
+    "snapshot": "/tmp/benevoles-video-production.ao2Ycj",
+    "builtAt": "2026-11-27T16:58:04.102Z"
   },
   "captureEnvironment": {
-    "locale": "fr-FR",
+    "locale": "fr-CH",
     "timeZone": "Europe/Zurich",
     "organization": "default",
     "scenario": "VOLUNTEER_REGISTER",
@@ -26,96 +26,96 @@
   "inputEvents": [
     {
       "kind": "click",
-      "atMs": 17435
+      "atMs": 16775
     },
     {
       "kind": "click",
-      "atMs": 19150
+      "atMs": 18550
     },
     {
       "kind": "click",
-      "atMs": 23784
+      "atMs": 23643
     },
     {
       "kind": "click",
-      "atMs": 24766
+      "atMs": 24659
     },
     {
       "kind": "click",
-      "atMs": 25749
+      "atMs": 25659
     },
     {
       "kind": "click",
-      "atMs": 26734
+      "atMs": 26660
     },
     {
       "kind": "click",
-      "atMs": 30634
+      "atMs": 31095
     },
     {
       "kind": "click",
-      "atMs": 31416
+      "atMs": 33276
     },
     {
       "kind": "click",
-      "atMs": 32200
+      "atMs": 34959
     },
     {
       "kind": "click",
-      "atMs": 41833
+      "atMs": 42892
     }
   ],
   "cues": [
     {
       "id": "welcome",
       "startMs": 0,
-      "endMs": 9533
+      "endMs": 8828
     },
     {
       "id": "discover",
-      "startMs": 9987,
-      "endMs": 16489
+      "startMs": 9280,
+      "endMs": 15825
     },
     {
       "id": "choose",
-      "startMs": 16942,
-      "endMs": 22830
+      "startMs": 16280,
+      "endMs": 22648
     },
     {
       "id": "details",
-      "startMs": 23284,
-      "endMs": 29678
+      "startMs": 23129,
+      "endMs": 30131
     },
     {
       "id": "preferences",
-      "startMs": 30131,
-      "endMs": 36714
+      "startMs": 30583,
+      "endMs": 37446
     },
     {
       "id": "confirm",
-      "startMs": 37167,
-      "endMs": 42678
+      "startMs": 37898,
+      "endMs": 43549
     },
     {
       "id": "success",
-      "startMs": 43129,
-      "endMs": 53333
+      "startMs": 44002,
+      "endMs": 59809
     }
   ],
   "anchors": [
     {
       "segmentId": "confirm",
       "phrase": "Un dernier coup d’œil au",
-      "startMs": 333,
-      "endMs": 3630,
-      "cueMs": 37502
+      "startMs": 401,
+      "endMs": 3084,
+      "cueMs": 38302
     },
     {
-      "segmentId": "confirm",
-      "phrase": "confirme ton inscription.",
-      "startMs": 4163,
-      "endMs": 5184,
-      "cueMs": 41334
+      "segmentId": "success",
+      "phrase": "Ouvre le courriel de confirmation",
+      "startMs": 3601,
+      "endMs": 6403,
+      "cueMs": 47604
     }
   ]
 }

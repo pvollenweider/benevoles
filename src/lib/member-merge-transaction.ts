@@ -17,6 +17,7 @@ import { parsePersonalLayers, storedPersonalLayers, stricterLimits } from "./wor
 import type { OrgScopedPrisma } from "./prisma-org"
 import { generateToken } from "./utils"
 import { registrationToken, linkToken } from "./token-vault"
+import { clearOrgLinkData } from "./org-link"
 import { addressHash } from "./notifications/smtp-outcome"
 import { env } from "./env"
 import {
@@ -84,8 +85,8 @@ export async function loadMergeInput(db: OrgScopedPrisma, keepId: string, absorb
   if (refusal) return { error: refusal }
 
   const [keepRegistrations, absorbRegistrations, keepInvites, absorbInvites, keepShiftDeclines, absorbShiftDeclines, keepAnswers, absorbAnswers, absorbPushSubscriptions, absorbDeliveryOutcomes, sectorLeadersMatchingAbsorbed] = await Promise.all([
-    db.registration.findMany({ where: { volunteerId: keepId }, select: { id: true, eventId: true, shiftId: true, status: true, checkedInAt: true } }),
-    db.registration.findMany({ where: { volunteerId: absorbId }, select: { id: true, eventId: true, shiftId: true, status: true, checkedInAt: true } }),
+    db.registration.findMany({ where: { volunteerId: keepId }, select: { id: true, eventId: true, shiftId: true, status: true, checkedInAt: true, attendanceStatus: true } }),
+    db.registration.findMany({ where: { volunteerId: absorbId }, select: { id: true, eventId: true, shiftId: true, status: true, checkedInAt: true, attendanceStatus: true } }),
     db.memberInvite.findMany({ where: { volunteerId: keepId }, select: { id: true, eventId: true, usedAt: true } }),
     db.memberInvite.findMany({ where: { volunteerId: absorbId }, select: { id: true, eventId: true, usedAt: true } }),
     db.shiftDecline.findMany({ where: { volunteerId: keepId }, select: { id: true, shiftId: true, declinedAt: true } }),
@@ -101,6 +102,8 @@ export async function loadMergeInput(db: OrgScopedPrisma, keepId: string, absorb
 
   const shiftIds = [...new Set([...keepRegistrations, ...absorbRegistrations].map((r) => r.shiftId))]
   const shifts = shiftIds.length ? await db.shift.findMany({ where: { id: { in: shiftIds } }, select: SHIFT_SELECT }) : []
+  // The event setting of the shifts compared (#1467), by event: a merge may span several events.
+  const events = shifts.length ? await db.event.findMany({ where: { id: { in: [...new Set(shifts.map((s) => s.eventId))] } }, select: { id: true, overlapsAllowed: true } }) : []
 
   // The DeliveryOutcome rule compares against the KEPT member's final address (what the member's
   // address will actually be once the merge's field choices are applied), not necessarily its
@@ -109,6 +112,7 @@ export async function loadMergeInput(db: OrgScopedPrisma, keepId: string, absorb
 
   return {
     keep, absorb, shifts,
+    eventOverlapsAllowed: Object.fromEntries(events.map((e) => [e.id, e.overlapsAllowed])),
     keepRegistrations, absorbRegistrations, keepInvites, absorbInvites,
     keepShiftDeclines, absorbShiftDeclines, keepAnswers, absorbAnswers,
     absorbPushSubscriptions, absorbDeliveryOutcomes, sectorLeadersMatchingAbsorbed,
@@ -280,6 +284,7 @@ export async function runMemberMerge(
       data: {
         firstName: "", lastName: "", email: null, phone: null, notes: null, birthDate: null,
         tags: [], availabilityPeriods: [], availabilityNote: null,
+        orgLinkTokenHash: null, orgLinkTokenEnc: null, orgLinkTokenLegacy: null, orgLinkIssuedAt: null,
         active: false,
         mergedIntoId: keepId,
         mergedAt: new Date(),
@@ -311,6 +316,11 @@ export async function runMemberMerge(
     for (const id of plan.tokenRegeneration.inviteIds) {
       await tx.memberInvite.update({ where: { id }, data: linkToken.data(generateToken()) })
     }
+    // Same rule for the organisation-wide link (#1429): the surviving record's old one may have
+    // been delivered to the absorbed record's wrong address. Cleared by id inside this
+    // transaction (never by a hash read before it, which a concurrent issue could miss); the next
+    // need issues a fresh one lazily, so a merge never mass-issues.
+    await tx.volunteer.updateMany({ where: { id: keepId, orgLinkTokenHash: { not: null } }, data: clearOrgLinkData() })
 
     // 6b. Cancel pending outbox rows addressed to the absorbed record's (pre-merge) address —
     // owner decision, #600. NotificationOutbox has no FK to Volunteer (only the sealed payload

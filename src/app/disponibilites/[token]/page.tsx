@@ -17,6 +17,7 @@ import { dayLabel } from "@/lib/spoken-time"
 import { dayAnswerText, datesCountText, nbspQuotes } from "@/lib/availability-editor"
 import { answerState, type AnswerState, type DayAnswerInput } from "@/lib/event-availability"
 import { titleWithSiteName } from "@/lib/document-title"
+import { availabilityLinkFailure } from "@/lib/availability-link-failure"
 import {
   AVAILABILITY_LINK_NOTICE, CORRECTION_NOTICE, CORRECTION_SAVED_TEXT, DEADLINE_PASSED_ERROR, LINK_NOT_FOUND_ERROR,
   closedNowSentence, contactLine, correctionDeadlineSentence, deadlineSentence, myAvailabilityTitle, savedSentence,
@@ -39,8 +40,10 @@ type View = {
 type Failure =
   | { kind: "not_found"; organizationName: string | null }
   | { kind: "too_many" }
+  | { kind: "unavailable" }
   | { kind: "offline" }
 
+const UNAVAILABLE_TITLE = "Page indisponible pour le moment"
 const LINK = "font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 
 /** Where the answer stands, in words: « Réponse partielle : 3 dates sur 11 ». */
@@ -94,8 +97,10 @@ export default function MyAvailabilityPage() {
       const r = await fetch(url!, { cache: "no-store" })
       const data = await r.json().catch(() => ({}))
       if (isOrgUnavailable(data)) return { orgUnavailable: { contact: orgUnavailableContact(data) } }
-      if (r.status === 429) return { failure: { kind: "too_many" } }
-      if (!r.ok) return { failure: { kind: "not_found", organizationName: typeof data.organizationName === "string" ? data.organizationName : null } }
+      if (!r.ok) {
+        const kind = availabilityLinkFailure(r.status)
+        return { failure: kind === "not_found" ? { kind, organizationName: typeof data.organizationName === "string" ? data.organizationName : null } : { kind } }
+      }
       return { view: data as View }
     } catch {
       return { failure: { kind: "offline" } }
@@ -120,6 +125,7 @@ export default function MyAvailabilityPage() {
     if (view) document.title = titleWithSiteName(myAvailabilityTitle(view.event.title))
     else if (failure?.kind === "not_found") document.title = titleWithSiteName("Lien introuvable")
     else if (failure?.kind === "too_many") document.title = titleWithSiteName("Trop de tentatives")
+    else if (failure?.kind === "unavailable") document.title = titleWithSiteName(UNAVAILABLE_TITLE)
     else if (failure?.kind === "offline") document.title = titleWithSiteName("Connexion impossible")
   }, [view, failure])
 
@@ -163,7 +169,7 @@ export default function MyAvailabilityPage() {
   if (orgUnavailable) return <OrgUnavailableNotice audience="volunteer" contact={orgUnavailable.contact} focusHeading={retried} />
   if (failure || !view) {
     const f: Failure = failure ?? { kind: "not_found", organizationName: null }
-    const title = f.kind === "not_found" ? "Lien introuvable" : f.kind === "too_many" ? "Trop de tentatives" : "Connexion impossible"
+    const title = f.kind === "not_found" ? "Lien introuvable" : f.kind === "too_many" ? "Trop de tentatives" : f.kind === "unavailable" ? UNAVAILABLE_TITLE : "Connexion impossible"
     return (
       <>
         <main className="flex-1 bg-gray-50 flex items-center justify-center px-4 py-12">
@@ -180,6 +186,8 @@ export default function MyAvailabilityPage() {
                 <p className="text-sm text-gray-700">
                   {f.kind === "too_many"
                     ? "Ce lien a été ouvert trop de fois en peu de temps. Attends quelques minutes, puis réessaie."
+                    : f.kind === "unavailable"
+                    ? "La page n'a pas pu être chargée. Le problème ne vient pas de ton lien, garde-le\u00a0: réessaie dans quelques minutes. Tes réponses déjà enregistrées ne sont pas perdues."
                     : "La page n'a pas pu être chargée : vérifie ta connexion à internet, puis réessaie. Tes réponses déjà enregistrées ne sont pas perdues."}
                 </p>
                 <button

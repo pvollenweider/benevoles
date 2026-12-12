@@ -1,9 +1,9 @@
 {
   "effectsPreset": "soft-input-v2",
   "music": "mixkit-tech-house-vibes-130.mp3",
-  "clicks": 26,
-  "keys": 5,
-  "effectsSha256": "31a25086babf60147e75a2c35f114dfac32b9cd4806fb9d58daa52f019fee9c6",
-  "timelineSha256": "b0acae918e9469402ed01fbea4af368852cf7521709566b6993f1e3c5ef8faa1",
-  "videoSha256": "1c2554e5f75a482353c1ccf305dee280c62b5a36e1d58797af1d0171b3cc7518"
+  "clicks": 28,
+  "keys": 6,
+  "effectsSha256": "234f35010505c0fc2234227086f2fa87c6b09be52245b28dbcef635e5ef359ac",
+  "timelineSha256": "87d585b05c674412203f2d347b21297cb9984a88f630e64022e3d38a038ea2f8",
+  "videoSha256": "047f1868f59eb6fc827eafe396c736dfe156cbaf5ae79035633e52ca71f74059"
 }

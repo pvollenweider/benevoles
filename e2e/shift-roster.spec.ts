@@ -2,7 +2,7 @@ import { test, expect, type Page } from "@playwright/test"
 import { seriousViolations } from "./helpers/axe"
 import { waitForHydration } from "./helpers/hydration"
 import { createPublicEvent, publicSignUp, randomIp, type PublicEvent } from "./helpers/public-signup"
-import { getMessageText, waitForMessage } from "./helpers/mailpit"
+import { getMessageText, waitForMessage, eventTokenFromEmail } from "./helpers/mailpit"
 
 const ORG_ADMIN_EMAIL = process.env.ORG_ADMIN_EMAIL ?? "org-admin@localhost"
 const ORG_ADMIN_PASSWORD = process.env.ORG_ADMIN_PASSWORD ?? "e2e-org-admin-password"
@@ -88,7 +88,7 @@ test("on by default, sign up with the notice, confirm, seen on the event page by
   await page.getByRole("button", { name: "Confirmer mon inscription" }).click()
   await expect(page).toHaveURL(new RegExp(`/${event.slug}/success`))
   const mail = await waitForMessage(`to:"${alineEmail}"`)
-  const alineLink = (await getMessageText(mail.ID)).match(/\/my\/([\w-]+)/)?.[1] ?? ""
+  const alineLink = await eventTokenFromEmail(await getMessageText(mail.ID))
   expect(alineLink).toBeTruthy()
 
   // 4. Another confirmed volunteer (Caisse): their card shows their own shift only, nobody named
@@ -138,7 +138,7 @@ test("on by default, sign up with the notice, confirm, seen on the event page by
   await bruno.getByRole("button", { name: "Frise", exact: true }).click()
   await expect(bruno.getByText(/Touche, survole ou sélectionne/)).toBeVisible()
   await bruno.getByRole("button", { name: /, Buvette[^:]* : sélectionner/ }).first().focus()
-  await expect(bruno.getByText("Buvette · 10h–12h")).toBeVisible()
+  await expect(bruno.getByText("10h–12h · Buvette")).toBeVisible()
   // #1075: a shift that can't be chosen (here Bruno's own) is reached with the arrows too, and
   // brings up its line; its description says who is on it.
   await bruno.keyboard.press("ArrowDown")
@@ -147,7 +147,7 @@ test("on by default, sign up with the notice, confirm, seen on the event page by
   await expect(own).toHaveAccessibleName("14h–16h, Caisse : inscription confirmée")
   await expect(own).toHaveAttribute("aria-disabled", "true")
   await expect(own).toHaveAccessibleDescription("Avec toi : personne d'autre pour l'instant.")
-  await expect(bruno.getByText("Caisse · 14h–16h")).toBeVisible()
+  await expect(bruno.getByText("14h–16h · Caisse")).toBeVisible()
   await bruno.keyboard.press("ArrowUp")
   await expect(bruno.getByRole("button", { name: /, Buvette[^:]* : sélectionner/ }).first()).toBeFocused()
   await bruno.setViewportSize({ width: 320, height: 800 })

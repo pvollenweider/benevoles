@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Metadata, MetadataRoute } from "next"
+import { cleanSitePath, markdownPathFor, withMarkdownAlternate } from "@/lib/markdown-paths"
 import { SITE_NAME, seoMetadata } from "@/lib/seo-metadata"
 import { HOSTED_SERVICE_URL, isHostedService } from "@/lib/site"
 
@@ -215,6 +216,20 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
     presentation: true,
   },
   {
+    // The training path (2026-11-28): thirteen published videos in the order of a first activity,
+    // under an hour, for an organisation that wants to train its team without a live session.
+    path: "/se-former",
+    title: "Se former en une heure",
+    summary: `Treize vidéos dans l'ordre d'une première activité : mise en place, planning, inscriptions, messages, jour J et bilan, en moins d'une heure.`,
+    metaTitle: `Se former à ${SITE_NAME} en une heure`,
+    metaDescription: `Treize vidéos sous-titrées, dans l'ordre d'une première activité : mise en place, planning, inscriptions, messages, jour J et bilan.`,
+    source: "content/pages/SE-FORMER.md",
+    priority: 0.5,
+    guide: false,
+    availability: "hosted",
+    presentation: true,
+  },
+  {
     // The service continuity page (#1357): backups and restore, the paper fallback for the day,
     // the way out (exports, AGPL, self-hosting), the limits of the hosted service and the notice
     // before a final shutdown, with a visible FAQ that is also its FAQPage structured data. A trust
@@ -308,6 +323,19 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
     source: null,
     priority: 0.5,
     guide: false,
+  },
+  {
+    // The platform in four totals (src/lib/public-figures.ts, read from the platform counters of the
+    // super admin's statistics): organisations, events, shifts and registrations created. Totals only.
+    path: "/chiffres",
+    title: "En chiffres",
+    summary: `Ce que ${SITE_NAME} a vu passer : organisations, événements, créneaux et inscriptions, en totaux.`,
+    metaTitle: `${SITE_NAME} en chiffres`,
+    metaDescription: `Combien d'organisations, d'événements, de créneaux et d'inscriptions sont passés par ${SITE_NAME} : quatre totaux, et comment les lire.`,
+    source: null,
+    priority: 0.4,
+    guide: false,
+    availability: "hosted",
   },
   {
     path: "/accessibilite",
@@ -449,11 +477,13 @@ export function publicPage(path: string): PublicPage {
 /**
  * Metadata of a public content page: its own title and description, an absolute canonical on
  * the apex host (the same page also answers on organisation subdomains), Open Graph and Twitter
- * with its own social card, indexable (src/lib/seo-metadata.ts).
+ * with its own social card, indexable (src/lib/seo-metadata.ts), and the page's Markdown variant
+ * when it has one (a source file; the home, units, posts and guides add theirs where they are
+ * built).
  */
 export function publicPageMetadata(path: string, base: string): Metadata {
   const page = publicPage(path)
-  return seoMetadata({
+  const metadata = seoMetadata({
     base,
     path: page.path,
     title: page.metaTitle,
@@ -461,6 +491,42 @@ export function publicPageMetadata(path: string, base: string): Metadata {
     type: "website",
     imageAlt: `${page.title}, ${SITE_NAME}`,
   })
+  return page.source && pageAvailable(page) ? withMarkdownAlternate(metadata, base, page.path) : metadata
+}
+
+/**
+ * The lookups the proxy already needs for its server-rendered 404 (src/lib/server-not-found.ts),
+ * reused to announce a Markdown variant in the response (`Link` header, src/proxy.ts).
+ */
+export type MarkdownPageLookups = {
+  /** `/doc/<slug>` is a documentation unit (not a former slug that redirects). */
+  docUnitExists?: (slug: string) => boolean
+  /** `/blog/<slug>` is a post. */
+  blogPostExists?: (slug: string) => boolean
+  /** `/ressources/<slug>` is a practical guide. */
+  ressourceExists?: (slug: string) => boolean
+}
+
+/**
+ * The `.md` path of a page whose HTML response may announce its Markdown variant (`Link` header in
+ * the proxy), or null. A public page with a source, the home, a documentation unit, a blog post or
+ * a practical guide. The lookups tell a unit from a former slug (which redirects) and a post or
+ * guide from an unknown one. Pure, but for those lookups; the proxy checks the path again when it serves it
+ * (src/lib/markdown-pages.ts).
+ */
+export function markdownPathForPage(pathname: string, lookups: MarkdownPageLookups = {}): string | null {
+  const path = cleanSitePath(pathname)
+  if (path === null) return null
+  if (path === "/") return markdownPathFor(path)
+  const page = PUBLIC_PAGES.find((candidate) => candidate.path === path)
+  if (page) return page.source && pageAvailable(page) ? markdownPathFor(path) : null
+  const segments = path.split("/").filter(Boolean)
+  if (segments.length !== 2 || segments.some((segment) => segment.includes("."))) return null
+  const [folder, slug] = segments
+  if (folder === "doc") return lookups.docUnitExists?.(slug) ? markdownPathFor(path) : null
+  if (folder === "blog") return lookups.blogPostExists?.(slug) ? markdownPathFor(path) : null
+  if (folder === "ressources") return lookups.ressourceExists?.(slug) ? markdownPathFor(path) : null
+  return null
 }
 
 /**
@@ -521,6 +587,13 @@ const LEADING_COMMENTS_RE = /^(?:\s*<!--[\s\S]*?-->)*\s*/
  * change from its source file (null when unknown), injected, like the units, so the list stays
  * pure and testable.
  */
+/**
+ * The files the apex home is rendered from (src/app/page.tsx and its FAQ): its sitemap lastmod is
+ * the later of their last commits. Same list as HOME_PAGE_SOURCES in scripts/doc-lastmod.mjs; a
+ * test checks the two match.
+ */
+export const HOME_PAGE_SOURCES = ["src/app/page.tsx", "content/pages/FAQ-ACCUEIL.md"] as const
+
 export function apexSitemap(
   base: string,
   modifiedAt: (source: string) => Date | null,
@@ -536,8 +609,11 @@ export function apexSitemap(
     const lastModified = source ? modifiedAt(source) : pagePath === "/blog" && posts.length > 0 ? day([...posts].sort((a, b) => b.date.localeCompare(a.date))[0].date) : null
     return { url: `${root}${pagePath}`, changeFrequency: "monthly" as const, priority, ...(lastModified ? { lastModified } : {}) }
   }
+  // The home's last change is the later of its own files' (HOME_PAGE_SOURCES), unknown without dates.
+  const homeDates = HOME_PAGE_SOURCES.map(modifiedAt).filter((d): d is Date => d !== null)
+  const homeModified = homeDates.length > 0 ? new Date(Math.max(...homeDates.map((d) => d.getTime()))) : null
   return [
-    { url: `${root}/`, changeFrequency: "weekly", priority: 1 },
+    { url: `${root}/`, changeFrequency: "weekly", priority: 1, ...(homeModified ? { lastModified: homeModified } : {}) },
     ...availablePublicPages(hosted).map((p) => entry(p.path, p.source, p.priority)),
     ...units.map((u) => entry(`/doc/${u.slug}`, u.source, DOC_UNIT_PRIORITY)),
     // The blog's posts (#944): a post doesn't change once sent, its date is its last change.

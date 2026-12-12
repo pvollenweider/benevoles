@@ -49,6 +49,7 @@ const PAGES: { path: string; types: string[]; ogType: string }[] = [
   { path: "/logiciel-libre-benevoles", types: ["WebPage", "BreadcrumbList", "SoftwareApplication", "FAQPage"], ogType: "website" },
   // #1357: the service continuity page, a trust page with its own FAQ.
   { path: "/continuite-du-service", types: ["WebPage", "BreadcrumbList", "FAQPage"], ogType: "website" },
+  { path: "/se-former", types: ["WebPage", "BreadcrumbList"], ogType: "website" },
   { path: "/doc", types: ["CollectionPage", "BreadcrumbList", "Organization"], ogType: "website" },
   { path: "/doc/revenir-sur-la-page-d-inscription", types: ["TechArticle", "BreadcrumbList", "Organization"], ogType: "article" },
   { path: "/legal/privacy", types: ["WebPage", "BreadcrumbList"], ogType: "website" },
@@ -129,8 +130,21 @@ test("llms.txt sums up the site with absolute links to its pages", async ({ requ
   expect(response.headers()["content-type"]).toContain("text/plain")
   const text = await response.text()
   expect(text.startsWith("# benevol.app\n\n> ")).toBe(true)
-  expect(text).toContain(`](${BASE}/fonctionnalites)`)
-  expect(text).toContain(`](${BASE}/doc/revenir-sur-la-page-d-inscription)`)
+  expect(text).toContain(`](${BASE}/fonctionnalites.md)`)
+  expect(text).toContain(`](${BASE}/doc/revenir-sur-la-page-d-inscription.md)`)
   expect(text).toContain(`](${BASE}/llms-full.txt)`)
+  expect(text).not.toContain("](#")
   expect((await request.get("/llms-full.txt")).status()).toBe(200)
+})
+
+test("each public page has a Markdown variant at its address + .md, linked both ways", async ({ request }) => {
+  const markdown = await request.get("/fonctionnalites.md")
+  expect(markdown.status()).toBe(200)
+  expect(markdown.headers()["content-type"]).toContain("text/markdown")
+  expect(markdown.headers()["link"]).toBe(`<${BASE}/fonctionnalites>; rel="canonical"`)
+  expect(await markdown.text()).toContain(`> Version Markdown de ${BASE}/fonctionnalites`)
+  const html = await request.get("/fonctionnalites")
+  expect(html.headers()["link"]).toContain(`<${BASE}/fonctionnalites.md>; rel="alternate"; type="text/markdown"`)
+  expect(await html.text()).toContain(`<link rel="alternate" type="text/markdown" href="${BASE}/fonctionnalites.md"/>`)
+  expect((await request.get("/page-qui-n-existe-pas.md")).status()).toBe(404)
 })

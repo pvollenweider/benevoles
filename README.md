@@ -74,7 +74,7 @@ Cette liste est volontairement courte. La présentation publique, par besoins, e
 
 | Planning bénévole (ordinateur) | Planning bénévole (mobile) | Tableau de bord |
 |---|---|---|
-| ![Planning public d'un événement : les postes en lignes, les créneaux en barres colorées par jour, avec places restantes, liste d'attente, « Sur validation » et poste réservé](public/doc-img/public-timeline.png) | ![Planning public sur mobile, les créneaux du jour en barres colorées](public/doc-img/public-timeline-mobile.png) | ![Tableau de bord de l'administration : « Ce qui demande votre attention », du plus urgent au moins urgent](public/doc-img/admin-dashboard.png) |
+| ![Planning public d'un événement : les postes en lignes, les créneaux en barres colorées par jour, avec places restantes, liste d'attente, « Sur validation » et poste réservé](public/doc-img/public-timeline.png) | ![Planning public sur mobile, les créneaux du jour en barres colorées](public/doc-img/public-timeline-phone.png) | ![Tableau de bord de l'administration : « Ce qui demande votre attention », du plus urgent au moins urgent](public/doc-img/admin-dashboard.png) |
 
 > Les captures de la documentation (`public/doc-img/`) viennent de l'événement de démonstration (`scripts/seed-demo.ts`) et se régénèrent avec `npm run screenshots` sur une stack locale, jamais en production. La procédure est dans l'en-tête de `scripts/screenshots.mjs`, les variables (`BASE_URL`, `DEMO_ORG`, `ONLY`, `PUBLIC_ONLY`) dans [docs/configuration.md](docs/configuration.md#scripts-et-tests).
 
@@ -200,12 +200,13 @@ En production, les migrations sont appliquées une fois par déploiement, par un
 
 ## Tâches planifiées (cron)
 
-Cinq endpoints, protégés par `Authorization: Bearer $CRON_SECRET` :
+Six endpoints, protégés par `Authorization: Bearer $CRON_SECRET` :
 
 | Endpoint | Méthodes | Rôle | Fréquence |
 |----------|----------|------|-----------|
 | `/api/cron/reminders` | `GET`, `POST` | Rappels J-2, J-1 et Jour J (email et push) selon les paramètres de l'organisation ; expiration des offres de liste d'attente et promotion du suivant ; nouvel essai des emails en échec (file d'envoi) | toutes les heures |
 | `/api/cron/outbox` | `POST` | Envoi des messages programmés arrivés à leur heure, puis des emails de la file arrivés à échéance, dont les emails groupés (« inscrit par un organisateur », désistements d'un même événement) qui attendent quelques minutes pour regrouper les créneaux ; sans lui, les messages programmés ne partent pas et les emails groupés partent au passage horaire des rappels | toutes les 5 minutes |
+| `/api/cron/bounces` | `POST` | Rejets différés (#602) : lecture IMAPS de la boîte des notifications, rapprochement des avis de non-remise par `Message-ID`, puis enregistrement d'un refus définitif comme un refus immédiat. Sans réglage `IMAP_*`, ne fait rien | toutes les 15 minutes |
 | `/api/cron/cleanup` | `GET`, `POST` | Purge RGPD : organisations désactivées depuis plus de 30 jours avec leurs comptes organisateurs, comptes organisateurs inactifs (désactivés ou invitation jamais acceptée) depuis plus de 30 jours, bénévoles orphelins, jetons de réinitialisation expirés, emails envoyés (en échec : après 30 jours), messages ciblés et messages programmés terminés de plus de 12 mois, compteurs de limites expirés, et les autres durées de [docs/retention.md](docs/retention.md) ; chiffrement des anciens liens personnels ; résumé quotidien des adresses à vérifier ; procédure d'inactivité des organisations et anonymisation des événements passés, si elles sont activées | une fois par jour |
 | `/api/cron/release-check` | `GET`, `POST` | Instances auto-hébergées (#612) : compare la version déployée à la dernière release publique GitHub (sans jeton), prévient les super admins par email une fois par nouvelle version, affiche la dernière version connue sur `/super-admin/health`. Sans effet si `RELEASE_CHECK=off` (aucune requête sortante) | une fois par jour |
 | `/api/cron/heartbeat` | `POST` | Signal de vie des tâches extérieures à l'application (`backup`, `backup-offsite`, `restore-test`), affiché sur `/super-admin/health` | à la fin de chaque sauvegarde réussie |
@@ -218,13 +219,14 @@ Si `CRON_SECRET` est vide, les endpoints refusent toutes les requêtes en produc
 # Exemple crontab (CRON_SECRET défini dans l'environnement du crontab)
 0 * * * * curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://votre-domaine.com/api/cron/reminders
 */5 * * * * curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://votre-domaine.com/api/cron/outbox
+*/15 * * * * curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://votre-domaine.com/api/cron/bounces
 0 2 * * * curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://votre-domaine.com/api/cron/cleanup
 0 3 * * * curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://votre-domaine.com/api/cron/release-check
 ```
 
-Sur Kubernetes, `k8s/` fournit les CronJobs `app-reminders` (toutes les heures), `app-outbox` (toutes les 5 minutes), `app-cleanup` (02:00 UTC), `app-release-check` (03:00 UTC), `postgres-backup` (`pg_dump` chiffré à 01:00 UTC, rétention 30 jours) et `backup-offsite` (copie des fichiers chiffrés vers Infomaniak Swiss Backup à 01:30 UTC, rétention 90 jours).
+Sur Kubernetes, `k8s/` fournit les CronJobs `app-reminders` (toutes les heures), `app-outbox` (toutes les 5 minutes), `app-bounces` (toutes les 15 minutes), `app-cleanup` (02:00 UTC), `app-release-check` (03:00 UTC), `postgres-backup` (`pg_dump` chiffré à 01:00 UTC, rétention 30 jours) et `backup-offsite` (copie des fichiers chiffrés vers Infomaniak Swiss Backup à 01:30 UTC, rétention 90 jours).
 
-Avec Docker Compose, le service `cron` de `docker-compose.yml` fait ces quatre appels aux mêmes heures, sans cron de l'hôte ; les sauvegardes restent à mettre en place.
+Avec Docker Compose, le service `cron` de `docker-compose.yml` fait ces cinq appels aux mêmes heures, sans cron de l'hôte ; les sauvegardes restent à mettre en place.
 
 ## Déploiement
 
@@ -236,6 +238,10 @@ git pull && docker compose up -d --build   # mise à jour
 ```
 
 `POSTGRES_PASSWORD` est obligatoire et PostgreSQL n'est pas publié sur l'hôte. Fichier `.env`, variables transmises, tâches planifiées et contrôle de santé : [docs/deploiement.md](docs/deploiement.md#docker-compose). Installation existante : [Mettre à jour une installation Compose existante](docs/deploiement.md#mettre-à-jour-une-installation-compose-existante).
+
+**Depuis 2.8.x**, sur Kubernetes, l'application et les migrations ont chacune leur rôle PostgreSQL : créer les rôles et les secrets `APP_DB_PASSWORD` et `MIGRATE_DB_PASSWORD` avant la mise à jour, voir [Mise à jour depuis 2.8.x](docs/deploiement.md#mise-à-jour-depuis-28x). Rien à changer avec Docker Compose.
+
+**Depuis 2.7.x**, Docker Compose lance lui-même les tâches planifiées et demande `CRON_SECRET` dans `.env` : retirer d'abord du cron de l'hôte les appels à `/api/cron/*`, voir [Mise à jour depuis 2.7.x](docs/deploiement.md#mise-à-jour-depuis-27x).
 
 **Depuis 2.5.x**, Docker Compose demande `POSTGRES_PASSWORD` et `AUTH_SECRET` avant la mise à jour, et chaque organisateur se reconnecte une fois : voir [Mise à jour depuis 2.5.x](docs/deploiement.md#mise-à-jour-depuis-25x).
 
@@ -264,14 +270,14 @@ src/
 │   ├── product-updates/unsubscribed/     # Désabonnement des nouveautés produit
 │   ├── admin/                            # Administration d'une organisation
 │   │   ├── dashboard/, events/, members/, search/, account/
-│   │   ├── settings/                     # admins/ (équipe, nom, slug, charte, fuseau), notifications/, message-templates/, activity/
+│   │   ├── settings/                     # admins/ (équipe, nom, slug, convention, fuseau), notifications/, message-templates/, activity/
 │   │   └── login, forgot-password, reset-password, accept-invite/
 │   ├── super-admin/                      # organizations/, health/ (santé du service), product-updates/, profile/
 │   └── api/
 │       ├── admin/                        # API protégée par org
 │       ├── super-admin/                  # API super admin
 │       ├── public/                       # API publique (inscriptions, liens personnels, push…)
-│       ├── cron/                         # reminders, outbox, cleanup, release-check, heartbeat
+│       ├── cron/                         # reminders, outbox, bounces, cleanup, release-check, heartbeat
 │       ├── health/                       # Sonde Kubernetes (SELECT 1)
 │       └── auth/                         # NextAuth
 ├── components/                           # admin/, public/, super-admin/, DayTimeline.tsx (timeline publique)
@@ -299,7 +305,7 @@ content/                                  # Sources Markdown des pages publiques
 
 | Modèle | Description |
 |--------|-------------|
-| `Organization` | Tenant (org) avec slug unique, flag `active`, charte du bénévole, option d'assurance de l'organisation, titre de la page publique et fuseau horaire |
+| `Organization` | Tenant (org) avec slug unique, flag `active`, convention des bénévoles, option d'assurance de l'organisation, titre de la page publique et fuseau horaire |
 | `AdminUser` | Compte d'administration : `admin` ou `organizer` rattaché à une org, ou `super_admin` sans org ; onboarding par token révocable |
 | `Event` | Événement avec dates, statut, slug unique par org |
 | `Shift` | Créneau horaire (rôle, capacité, statut, ordre) |
@@ -324,9 +330,9 @@ L'organisation courante est déterminée par le sous-domaine (`[orgSlug].benevol
 Copyright © 2026 Philippe Vollenweider.\
 Distribué sous licence [GNU Affero General Public License v3.0](LICENSE).
 
-Les contributions restent la propriété de leurs auteurs respectifs, et les composants tiers restent soumis à leurs propres licences (voir [NOTICE](NOTICE)).
+Les contributions restent la propriété de leurs auteurs respectifs et sont placées sous la même licence (voir [CONTRIBUTING](CONTRIBUTING.md#licence-et-droits-des-contributions)), et les composants tiers restent soumis à leurs propres licences (voir [NOTICE](NOTICE)).
 
-La licence porte sur le code seulement : le nom et la marque « benevol.app », son logo, le domaine benevol.app et les données du service hébergé n'en font pas partie. Une version modifiée ou hébergée ailleurs prend son propre nom et son propre logo.
+La licence porte sur le code seulement : elle ne concède pas le nom et la marque « benevol.app », son logo, le domaine benevol.app ni les données du service hébergé. Ils restent réservés : une version modifiée ou hébergée ailleurs ne peut pas les utiliser sans autorisation.
 
 ## Licence
 

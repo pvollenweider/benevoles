@@ -129,7 +129,8 @@ export const FAIL_CLOSED_ROUTES: ReadonlySet<string> = new Set([
   "forgot-password", "reset-password", "org-reactivation", "org-reactivation-confirm",
   // Anonymous sign-ups
   "signup", "signup-confirm", "registrations",
-  // Confirmation by email of a public sign-up (#1253): the link token is a secret.
+  // Confirmation by email of a public sign-up (#1253): the link token is a secret, and the address
+  // limit counts per event, address and connection (src/lib/signup-limits.ts, key in signup-address-limit.ts).
   "signup-email-confirm", "signup-email-confirm-address",
   // Link tokens: failed lookups, and the pages that look a token up
   "reg-token-miss", "reg-feed-miss", "avail-token-miss", "member-invite-roster-miss",
@@ -206,6 +207,11 @@ export async function isRateLimited(ip: string, route: string, limit: number, us
 }
 
 /**
+ * What getClientIp reads: a Request, or `{ headers: await headers() }` in a server component.
+ */
+export type ClientHeaders = { headers: Pick<Headers, "get"> }
+
+/**
  * Client IP as seen by our own reverse proxy (#289).
  *
  * `X-Forwarded-For` is a list each proxy appends to: `client-supplied…, what proxy 1 saw, …`.
@@ -214,7 +220,7 @@ export async function isRateLimited(ip: string, route: string, limit: number, us
  * proxy closest to us: counted from the right, TRUSTED_PROXY_HOPS entries in (1 = the rightmost,
  * Traefik in front of the pod; raise it only if another proxy/LB appends in front of Traefik).
  */
-export function getClientIp(req: Request): string {
+export function getClientIp(req: ClientHeaders): string {
   const hops = Math.max(1, Number.parseInt(process.env.TRUSTED_PROXY_HOPS ?? "1", 10) || 1)
   const chain = (req.headers.get("x-forwarded-for") ?? "")
     .split(",")

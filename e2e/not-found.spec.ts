@@ -69,7 +69,7 @@ test("on an organization: an unknown event leads back to its events", async ({ p
   await expectNotFoundPage(page)
   const back = page.getByRole("link", { name: "Voir les événements" })
   await expect(back).toHaveAttribute("href", "/?org=default")
-  await expect(page.getByText(/le lien personnel se trouve dans l'e-mail de confirmation/)).toBeVisible()
+  await expect(page.getByText(/le lien personnel se trouve dans l'email de confirmation/)).toBeVisible()
   await back.click()
   await expect(page).toHaveURL(/\/\?org=default$/)
   await expect(page.getByRole("heading", { level: 1 })).not.toHaveText(H1)

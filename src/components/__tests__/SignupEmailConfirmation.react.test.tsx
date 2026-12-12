@@ -72,4 +72,16 @@ describe("confirmation page (#1253)", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Erreur")
     expect(screen.getByRole("button", { name: "Confirmer mon inscription" })).toBeInTheDocument()
   })
+  it.each([
+    ["cancelled", "Cette demande a été annulée"],
+    ["replaced", "Cette demande a été remplacée"],
+    ["expired", "Ce lien a expiré"],
+    ["gone", "Ce lien n'est plus valable"],
+  ])("a 410 with code %s shows « %s » (#1592)", async (code, heading) => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 410, json: async () => ({ error: "…", code }) }))
+    render(<SignupEmailConfirmation token="tok" state="pending" details={details} />)
+    fireEvent.click(screen.getByRole("button", { name: "Confirmer mon inscription" }))
+    expect(await screen.findByRole("heading", { name: heading })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Confirmer mon inscription" })).not.toBeInTheDocument()
+  })
 })

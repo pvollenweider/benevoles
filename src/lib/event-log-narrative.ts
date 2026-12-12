@@ -13,6 +13,7 @@ import type { EventLogEntry, ShiftLabel } from "./event-log-read"
 import { APP_TIME_ZONE } from "./time-zone"
 import { listingChangeLabel } from "./event-visibility"
 import { logValueLabel } from "./log-value-labels"
+import { ATTENDANCE_LABELS, type AttendanceState } from "./attendance-state"
 import { fmtDuration } from "./signup-recap"
 
 const dateFmt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" })
@@ -68,6 +69,8 @@ const FIELD_LABELS: Record<string, string> = {
   overlapAllowed: "cumulable avec un autre créneau",
   // « Attribué par l'organisation uniquement » (#1145).
   assignedOnly: "attribué par l'organisation uniquement",
+  // Shift share link (#1386): accepts a sign-up after the event's registrations closed.
+  acceptsAfterClose: "accepte après la fermeture des inscriptions",
   // « Accès par une réponse » (#962).
   reservedAnswer: "accès par une réponse",
   // « Repas sur le pouce possible » (#1171, lot 2).
@@ -86,6 +89,9 @@ const FIELD_LABELS: Record<string, string> = {
   requirePhone: "téléphone obligatoire",
   // Shift roster between volunteers (#1068): the event's setting, and a volunteer's own choice.
   shiftRosterEnabled: "qui est inscrit, visible des bénévoles confirmés et des membres invités",
+  // Default view of the shifts on the public page (#1407).
+  publicShiftView: "affichage des créneaux par défaut",
+  overlapsAllowed: "créneaux qui se chevauchent",
   rosterName: "nom affiché aux autres bénévoles",
   rosterAudience: "nom visible par",
   isListed: "visibilité",
@@ -109,6 +115,8 @@ const FIELD_LABELS: Record<string, string> = {
   ownerId: "qui s'en occupe",
   // A check-in (#399): the time it was recorded, « enregistrée » for an undone one (stored as "set").
   checkedInAt: "présence",
+  // A recorded absence, departure or their undo (#1141): the state before and after, in words.
+  attendance: "pointage",
   // A volunteer's answer changed from the personal page (#984); `question` names it in the sentence.
   answer: "réponse",
   // A follow-up question's condition (#1016): « Si « Oui » à « … » », or none.
@@ -118,6 +126,7 @@ const FIELD_LABELS: Record<string, string> = {
   // Sectors (#1147): a poste's sector (by name), the event's option and how many postes moved.
   sector: "secteur",
   sectorsEnabled: "organisation des postes par secteurs",
+  publicSectorGrouping: "créneaux regroupés par secteur sur la page d'inscription",
   // Shift swaps (#1174): the event's options.
   shiftSwapsEnabled: "demandes d'échange de créneaux",
   shiftSwapsApproval: "validation de chaque échange",
@@ -165,6 +174,7 @@ export function describeChanges(changes: EventLogEntry["changes"], shiftLabels?:
         : field === "isListed" ? listingChangeLabel(v)
         : field === "answer" && (v === null || v === undefined) ? "pas de réponse"
         : field === "checkedInAt" && v === "set" ? "enregistrée"
+        : field === "attendance" && typeof v === "string" && v in ATTENDANCE_LABELS ? ATTENDANCE_LABELS[v as AttendanceState].toLowerCase()
         : field === "availabilityAck" && v !== null && v !== undefined ? ackEvidenceText(v) ?? "confirmé"
         : logValueLabel(field, v, entityType) ?? fmtValue(v)
       return `${label} : ${fmt(from)} → ${fmt(to)}`
@@ -200,6 +210,16 @@ export const ACTION_VERB: Record<string, (actor: string) => string> = {
   "registration.waitlist_confirmed": (a) => `${a} a confirmé sa place`,
   "registration.checked_in": (a) => `${a} a marqué la personne présente`,
   "registration.check_in_undone": (a) => `${a} a annulé la présence`,
+  "registration.marked_absent": (a) => `${a} a marqué la personne absente`,
+  "registration.absence_undone": (a) => `${a} a annulé l'absence`,
+  "registration.marked_left_early": (a) => `${a} a marqué la personne partie avant la fin`,
+  "registration.departure_undone": (a) => `${a} a annulé le départ`,
+  // Front-desk access limited to one event (#1142): no name or email in the entry, the account and
+  // its grant are named by their ids like every other event-log target.
+  "frontdesk.access_granted": (a) => `${a} a donné un accès accueil`,
+  "frontdesk.access_reopened": (a) => `${a} a rouvert un accès accueil`,
+  "frontdesk.invitation_resent": (a) => `${a} a renvoyé l'invitation à un accès accueil`,
+  "frontdesk.access_revoked": (a) => `${a} a révoqué un accès accueil`,
   "registration.requested": (a) => `${a} a demandé une inscription`,
   "registration.confirmation_requested": (a) => `${a} a demandé une inscription à confirmer par email`,
   "registration.confirmed_by_email": (a) => `${a} a confirmé son inscription par email`,
@@ -242,6 +262,8 @@ export const ACTION_VERB: Record<string, (actor: string) => string> = {
   "grouplink.created": (a) => `${a} a créé un lien de groupe`,
   "grouplink.updated": (a) => `${a} a modifié un lien de groupe`,
   "grouplink.deleted": (a) => `${a} a supprimé un lien de groupe`,
+  "shiftshare.created": (a) => `${a} a créé un lien pour un créneau`,
+  "shiftshare.updated": (a) => `${a} a modifié un lien de créneau`,
   "sector.created": (a) => `${a} a créé un secteur`,
   "sector.updated": (a) => `${a} a renommé un secteur`,
   "sector.archived": (a) => `${a} a archivé un secteur`,
@@ -291,6 +313,8 @@ const SHIFT_AWARE_ACTIONS = new Set([
   "registration.created", "registration.cancelled", "registration.restored", "registration.waitlist_joined",
   "registration.waitlist_offered", "registration.waitlist_confirmed", "registration.baseline",
   "registration.checked_in", "registration.check_in_undone",
+  "registration.marked_absent", "registration.absence_undone",
+  "registration.marked_left_early", "registration.departure_undone",
   "registration.requested", "registration.accepted", "registration.refused", "registration.swapped",
   "registration.confirmation_requested", "registration.confirmed_by_email",
   "registration.availability_acknowledged",

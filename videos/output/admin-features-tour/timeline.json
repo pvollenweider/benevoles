@@ -1,15 +1,15 @@
 {
   "slug": "admin-features-tour",
   "capturePurpose": "narration-timed",
-  "recordedAt": "2026-10-16T10:34:52.748Z",
+  "recordedAt": "2026-11-27T19:46:10.022Z",
   "video": "capture.webm",
   "product": {
-    "commit": "89a884c8d58c22dda6800481e1238bdc4e219dff",
-    "sourceTree": "60284d6b5fdf08719063fe06492832a52a45d996",
-    "productSourceSha256": "bb3c83ca2cff86f744551f64b0f97ab94601895d1893bcce4312c18b0e47413d",
-    "buildId": "gHYEjPtpdQYUNytuIhMkh",
-    "snapshot": "/tmp/benevoles-video-production.Batch231",
-    "builtAt": "2026-10-16T08:22:06.973Z"
+    "commit": "27875d4c2e57b1072ab3880405695d1872a5460e",
+    "sourceTree": "c20234f334484ea7ffd80b068e68ed48255d95b7",
+    "productSourceSha256": "58fb5a5eb03a24b241f02aa45450bfc677e42e5bb46cda36c2a2227f89a17784",
+    "buildId": "WhmgksIKqT4RNMXyOkZNI",
+    "snapshot": "/tmp/benevoles-video-production.aNOKSf",
+    "builtAt": "2026-11-27T17:11:47.388Z"
   },
   "captureEnvironment": {
     "locale": "fr-CH",
@@ -26,339 +26,346 @@
   "inputEvents": [
     {
       "kind": "click",
-      "atMs": 112546
+      "atMs": 107855
     },
     {
       "kind": "click",
-      "atMs": 115372
+      "atMs": 109699
     },
     {
       "kind": "click",
-      "atMs": 116205
+      "atMs": 110516
     },
     {
       "kind": "click",
-      "atMs": 117022
+      "atMs": 111333
     },
     {
       "kind": "click",
-      "atMs": 117908
+      "atMs": 112150
     },
     {
       "kind": "click",
-      "atMs": 118711
+      "atMs": 113032
     },
     {
       "kind": "click",
-      "atMs": 119986
+      "atMs": 114135
     },
     {
       "kind": "click",
-      "atMs": 120623
+      "atMs": 114668
     },
     {
       "kind": "click",
-      "atMs": 122721
+      "atMs": 116433
     },
     {
       "kind": "click",
-      "atMs": 124430
+      "atMs": 118100
     },
     {
       "kind": "click",
-      "atMs": 130130
+      "atMs": 122849
     },
     {
       "kind": "click",
-      "atMs": 199390
+      "atMs": 181214
     },
     {
       "kind": "click",
-      "atMs": 202836
+      "atMs": 184395
     },
     {
       "kind": "click",
-      "atMs": 224202
+      "atMs": 202981
     },
     {
       "kind": "click",
-      "atMs": 227901
+      "atMs": 205779
     },
     {
       "kind": "click",
-      "atMs": 229584
+      "atMs": 207461
     },
     {
       "kind": "click",
-      "atMs": 231217
+      "atMs": 209111
     },
     {
       "kind": "click",
-      "atMs": 233017
+      "atMs": 209929
     },
     {
       "kind": "click",
-      "atMs": 326814
+      "atMs": 300459
     },
     {
       "kind": "click",
-      "atMs": 327630
+      "atMs": 301292
     },
     {
       "kind": "key",
-      "atMs": 327938
+      "atMs": 301600
     },
     {
       "kind": "key",
-      "atMs": 328036
+      "atMs": 301698
     },
     {
       "kind": "key",
-      "atMs": 328135
+      "atMs": 301798
     },
     {
       "kind": "key",
-      "atMs": 328233
+      "atMs": 301898
     },
     {
       "kind": "key",
-      "atMs": 328331
+      "atMs": 301997
     },
     {
       "kind": "key",
-      "atMs": 328428
+      "atMs": 302096
     },
     {
       "kind": "key",
-      "atMs": 328526
+      "atMs": 302196
     },
     {
       "kind": "key",
-      "atMs": 328807
+      "atMs": 302477
     }
   ],
   "cues": [
     {
       "id": "intro",
-      "startMs": 1,
-      "endMs": 14109
+      "startMs": 0,
+      "endMs": 12247
     },
     {
       "id": "organization",
-      "startMs": 17440,
-      "endMs": 33604
+      "startMs": 15609,
+      "endMs": 30726
     },
     {
       "id": "team",
-      "startMs": 34059,
-      "endMs": 53640
+      "startMs": 31177,
+      "endMs": 50975
     },
     {
       "id": "lifecycle",
-      "startMs": 57021,
-      "endMs": 77277
+      "startMs": 54452,
+      "endMs": 73702
     },
     {
       "id": "appearance",
-      "startMs": 77732,
-      "endMs": 92759
+      "startMs": 74155,
+      "endMs": 88944
     },
     {
       "id": "duplicate",
-      "startMs": 94492,
-      "endMs": 106584
+      "startMs": 90726,
+      "endMs": 102291
     },
     {
       "id": "shift-methods",
-      "startMs": 110097,
-      "endMs": 129197
+      "startMs": 105741,
+      "endMs": 121924
     },
     {
       "id": "shift-fields",
-      "startMs": 129650,
-      "endMs": 151975
+      "startMs": 122377,
+      "endMs": 140329
     },
     {
       "id": "registrations",
-      "startMs": 155389,
-      "endMs": 174010
+      "startMs": 143808,
+      "endMs": 158961
     },
     {
       "id": "members",
-      "startMs": 175715,
-      "endMs": 193760
+      "startMs": 160731,
+      "endMs": 176220
     },
     {
       "id": "questions",
-      "startMs": 195495,
-      "endMs": 218310
+      "startMs": 177985,
+      "endMs": 197618
     },
     {
       "id": "pages",
-      "startMs": 219995,
-      "endMs": 238667
+      "startMs": 199361,
+      "endMs": 214953
     },
     {
       "id": "messages",
-      "startMs": 242102,
-      "endMs": 269907
+      "startMs": 218433,
+      "endMs": 245641
     },
     {
       "id": "reminders",
-      "startMs": 271570,
-      "endMs": 284931
+      "startMs": 247275,
+      "endMs": 259384
     },
     {
       "id": "reports",
-      "startMs": 288369,
-      "endMs": 309413
+      "startMs": 262854,
+      "endMs": 283496
     },
     {
       "id": "activity",
-      "startMs": 312790,
-      "endMs": 330439
+      "startMs": 286970,
+      "endMs": 304482
     }
   ],
   "anchors": [
     {
       "segmentId": "team",
       "phrase": "Les responsables de secteur reçoivent",
-      "startMs": 9939,
-      "endMs": 19047,
-      "cueMs": 43999
+      "startMs": 10643,
+      "endMs": 19201,
+      "cueMs": 41821
     },
     {
       "segmentId": "lifecycle",
       "phrase": "Un événement suit un cycle",
-      "startMs": 530,
-      "endMs": 2821,
-      "cueMs": 57556
+      "startMs": 599,
+      "endMs": 2329,
+      "cueMs": 55052
     },
     {
       "segmentId": "lifecycle",
       "phrase": "Même publié, il peut rester",
-      "startMs": 8789,
-      "endMs": 15140,
-      "cueMs": 65811
+      "startMs": 9329,
+      "endMs": 13609,
+      "cueMs": 63781
     },
     {
       "segmentId": "lifecycle",
       "phrase": "Les inscriptions peuvent être immédiates",
-      "startMs": 15630,
-      "endMs": 19922,
-      "cueMs": 72654
+      "startMs": 14079,
+      "endMs": 18864,
+      "cueMs": 68532
     },
     {
       "segmentId": "appearance",
       "phrase": "Le lieu peut recevoir des",
-      "startMs": 6933,
-      "endMs": 8881,
-      "cueMs": 84667
+      "startMs": 6604,
+      "endMs": 8220,
+      "cueMs": 80760
     },
     {
       "segmentId": "duplicate",
       "phrase": "Vous choisissez ce qui est repris",
-      "startMs": 6081,
-      "endMs": 7541,
-      "cueMs": 100574
+      "startMs": 5581,
+      "endMs": 6974,
+      "cueMs": 96308
     },
     {
       "segmentId": "shift-methods",
       "phrase": "ajouter un créneau depuis la",
-      "startMs": 4783,
-      "endMs": 12826,
-      "cueMs": 114882
+      "startMs": 3475,
+      "endMs": 10806,
+      "cueMs": 109216
     },
     {
       "segmentId": "shift-methods",
       "phrase": "ajouter un créneau depuis la",
-      "startMs": 4783,
-      "endMs": 12826,
-      "cueMs": 115694
+      "startMs": 3475,
+      "endMs": 10806,
+      "cueMs": 110017
     },
     {
       "segmentId": "shift-methods",
       "phrase": "Pour des horaires répétitifs, la",
-      "startMs": 13044,
-      "endMs": 18687,
-      "cueMs": 123935
+      "startMs": 11506,
+      "endMs": 15854,
+      "cueMs": 117594
     },
     {
       "segmentId": "shift-fields",
       "phrase": "La liste d’attente et l’inscription",
-      "startMs": 18321,
-      "endMs": 21650,
-      "cueMs": 147973
+      "startMs": 13731,
+      "endMs": 17587,
+      "cueMs": 136109
     },
     {
       "segmentId": "questions",
       "phrase": "taille de t-shirt, régime alimentaire",
-      "startMs": 3415,
-      "endMs": 11276,
-      "cueMs": 198911
+      "startMs": 2741,
+      "endMs": 9867,
+      "cueMs": 180728
     },
     {
       "segmentId": "questions",
       "phrase": "Une question de suivi peut",
-      "startMs": 12309,
-      "endMs": 16957,
-      "cueMs": 207827
+      "startMs": 10481,
+      "endMs": 14651,
+      "cueMs": 188604
     },
     {
       "segmentId": "questions",
       "phrase": "Vous décidez si la réponse",
-      "startMs": 17618,
-      "endMs": 22256,
-      "cueMs": 213114
+      "startMs": 14968,
+      "endMs": 19320,
+      "cueMs": 192960
     },
     {
       "segmentId": "pages",
       "phrase": "Donnez un titre et rédigez",
-      "startMs": 7391,
-      "endMs": 11677,
-      "cueMs": 227387
+      "startMs": 5900,
+      "endMs": 9177,
+      "cueMs": 205263
     },
     {
       "segmentId": "pages",
       "phrase": "Puis organisez leur ordre avec",
-      "startMs": 12551,
-      "endMs": 14715,
-      "cueMs": 232547
+      "startMs": 9829,
+      "endMs": 11764,
+      "cueMs": 209419
     },
     {
       "segmentId": "messages",
       "phrase": "Les modèles réutilisables acceptent des",
-      "startMs": 8988,
-      "endMs": 15626,
-      "cueMs": 251091
+      "startMs": 6755,
+      "endMs": 12966,
+      "cueMs": 225189
     },
     {
       "segmentId": "messages",
       "phrase": "Vous choisissez un envoi immédiat",
-      "startMs": 16540,
-      "endMs": 22504,
-      "cueMs": 258643
+      "startMs": 13378,
+      "endMs": 19107,
+      "cueMs": 231814
     },
     {
       "segmentId": "messages",
       "phrase": "La section Messages programmés permet",
-      "startMs": 23528,
-      "endMs": 27245,
-      "cueMs": 265631
+      "startMs": 19700,
+      "endMs": 21866,
+      "cueMs": 238134
+    },
+    {
+      "segmentId": "messages",
+      "phrase": "Des délais propres à l'événement",
+      "startMs": 21993,
+      "endMs": 26966,
+      "cueMs": 240426
     },
     {
       "segmentId": "reports",
       "phrase": "Les badges se génèrent en",
-      "startMs": 12264,
-      "endMs": 20686,
-      "cueMs": 300634
+      "startMs": 12281,
+      "endMs": 20253,
+      "cueMs": 275141
     },
     {
       "segmentId": "activity",
       "phrase": "La recherche globale permet ensuite",
-      "startMs": 13527,
-      "endMs": 17222,
-      "cueMs": 326319
+      "startMs": 13006,
+      "endMs": 17068,
+      "cueMs": 299977
     }
   ]
 }

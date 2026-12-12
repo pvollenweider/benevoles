@@ -36,6 +36,11 @@ const TOKEN_ROUTE_PREFIXES = tokenRoutePrefixes()
 // read from the app router above; the query ones only exist here).
 const TOKEN_URLS = [
   `/my/${FAKE}`,
+  `/mes-inscriptions/${FAKE}`,
+  `/mes-inscriptions/${FAKE}/evenement/evt-1`,
+  `/api/public/mes-inscriptions/${FAKE}`,
+  `/api/public/mes-inscriptions/${FAKE}/renouveler`,
+  `/api/public/mes-inscriptions/${FAKE}/calendar.ics`,
   `/waitlist/${FAKE}/confirm`,
   `/leader/${FAKE}`,
   `/api/public/registrations/${FAKE}`,
@@ -132,12 +137,18 @@ describe("no personal token in the proxy access log", () => {
       "revision", "volunteerId", "date",
       // the proposal run shown (#1172, `?run=`), behind the admin login: an id, no secret
       "run",
+      // the filtered organisations list (#1371, `?filtre=auto-a-relire`), behind the super admin login
+      "filtre",
       // the database connection string's startup options (prisma-adapter.ts, #1172), never a request URL
       "options",
       // external links, never to this server: OpenStreetMap (map-link.ts), mailto subject
       "mlat", "mlon", "subject",
       // a pending sign-up's confirmation state on the result page (#1253): no secret, the token is in the email
-      "confirm", "held", "waiting", "expires", "tz"])
+      "confirm", "held", "waiting", "expires", "tz",
+      // how many shifts of a sign-up are on a waiting list, on the result page: a count, no secret
+      "waitlisted",
+      // the release shown on the public /nouveautes page (`?version=2.9.0`): a published version number
+      "version"])
     const files = execFileSync("git", ["ls-files", "src"], { encoding: "utf8" }).split("\n").filter((f) => /\.(ts|tsx)$/.test(f) && !f.includes("__tests__") && !f.includes("__integration__"))
     const keys = new Set<string>()
     for (const f of files) {

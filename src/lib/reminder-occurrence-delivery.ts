@@ -19,7 +19,7 @@ import {
   type ReminderGroup,
 } from "./reminder-groups"
 import { orgTimeZone } from "./time-zone"
-import { reminderPlaceActiveAt, reminderRuleDueAt, reminderRuleHours, type ReminderRuleInput } from "./reminder-rules"
+import { reminderPlaceActiveAt, reminderRuleAppliedAt, reminderRuleDueAt, reminderRuleHours, type ReminderRuleInput } from "./reminder-rules"
 import { pickShiftInfo, withDayContact, withSectorLeaders } from "./shift-info"
 import { registrationToken } from "./token-vault"
 import { hasEarlierDeadline, reminderCancelNotice, selfCancelDeadline } from "./cancel-deadline"
@@ -89,6 +89,8 @@ export type CustomReminderData = {
     readBefore?: { slug: string; title: string }[] | null
   }[]
   editToken: string
+  /** The organisation-wide link (#1429, lot B), issued when the reminder is queued. */
+  orgToken?: string
   hoursUntil: number
   /** The rule's delay in elapsed hours, for the generic copy. */
   ruleHours: number
@@ -194,11 +196,15 @@ export async function resolveCustomRuleReminder(payload: NotificationPayload, no
   if (hours === null) return { kind: "cancel", reason: "Délai de rappel invalide." }
   const dueAt = reminderRuleDueAt(group.earliestStart, hours)
   if (dueAt.getTime() > now.getTime()) return { kind: "defer", until: dueAt }
+  if (!reminderRuleAppliedAt(rule, dueAt)) return { kind: "cancel", reason: "Rappel mis en place après son heure." }
   if (!group.registrations.some((r) => reminderPlaceActiveAt(r).getTime() <= dueAt.getTime())) {
     return { kind: "cancel", reason: "Inscription confirmée après l'heure du rappel." }
   }
   const built = buildCustomReminderPayload({ occurrenceId: occurrence.id, rule, event, group, now, timeZone })
   if (!built.recipient.email?.trim()) return { kind: "cancel", reason: "Aucune adresse email." }
+  // Keep the organisation-wide link issued when the reminder was queued (#1429, lot B): the
+  // fresh payload is rebuilt from the rows and would otherwise fall back to the event link.
+  if (typeof data.orgToken === "string" && data.orgToken) built.data.orgToken = data.orgToken
   return { kind: "send", payload: built }
 }
 

@@ -6,6 +6,9 @@ import "@testing-library/jest-dom/vitest"
 import { render, screen, cleanup, fireEvent } from "@testing-library/react"
 
 import DayTimeline, { type TimelineShift } from "../DayTimeline"
+import { act } from "@testing-library/react"
+import { shiftDetailsById, DETAILS_HOVER_DELAY_MS } from "@/lib/shift-details"
+import type { ShiftRosterEntry } from "@/lib/shift-roster"
 
 const shift = (id: string, over: Partial<TimelineShift> = {}): TimelineShift => ({
   id, roleName: "Bar", label: "Bar", startTime: "18:00", endTime: "20:00", status: "open", capacity: 5, registered: 2, spotsLeft: 3, ...over,
@@ -207,13 +210,13 @@ describe("DayTimeline with the roster", () => {
     const a = screen.getByRole("button", { name: /^18h–20h/ })
     expect(a).toHaveAccessibleDescription("Sur ce créneau : Aline, initiale M et 1 autre bénévole.")
     fireEvent.focus(a)
-    expect(screen.getByText("Bar · 18h–20h")).toBeInTheDocument()
+    expect(screen.getByText("18h–20h · Bar")).toBeInTheDocument()
     fireEvent.pointerLeave(a)
-    expect(screen.getByText("Bar · 18h–20h")).toBeInTheDocument()
+    expect(screen.getByText("18h–20h · Bar")).toBeInTheDocument()
     const b = screen.getByRole("button", { name: /^20h–22h/ })
     expect(b).toHaveAccessibleDescription("Sur ce créneau : personne d'autre pour l'instant.")
     fireEvent.click(b)
-    expect(screen.getByText("Bar · 20h–22h")).toBeInTheDocument()
+    expect(screen.getByText("20h–22h · Bar")).toBeInTheDocument()
   })
 
   it("a full (aria-disabled) bar lets the tap through to update the line", () => {
@@ -223,7 +226,7 @@ describe("DayTimeline with the roster", () => {
     expect(bar).toHaveAttribute("aria-disabled", "true")
     expect(bar.className).toContain("pointer-events-none")
     fireEvent.click(bar.parentElement!)
-    expect(screen.getByText("Bar · 18h–20h")).toBeInTheDocument()
+    expect(screen.getByText("18h–20h · Bar")).toBeInTheDocument()
   })
 
   it("nothing of the roster without the switch", () => {
@@ -324,6 +327,102 @@ describe("DayTimeline with the keyboard", () => {
     bar("open").focus()
     fireEvent.keyDown(bar("open"), { key: "ArrowLeft" })
     expect(bar("full")).toHaveAccessibleDescription("Sur ce créneau : Zoé, initiale R.")
-    expect(screen.getByText("Bar · 08h–10h")).toBeInTheDocument()
+    expect(screen.getByText("08h–10h · Bar")).toBeInTheDocument()
+  })
+})
+
+// Details under the frise (#1471): read without selecting.
+describe("DayTimeline details", () => {
+  afterEach(() => { cleanup(); vi.useRealTimers() })
+  const details = shiftDetailsById([{ id: "a", description: "Servir les boissons", locationDetails: "Entrée B", instructions: "Chaussures fermées" }])
+  const line = () => document.querySelector("[data-frise-detail]") as HTMLElement
+
+  it("describes each bar with its place and says where the rest is", () => {
+    render(<DayTimeline shifts={[shift("a"), shift("b", { startTime: "10:00", endTime: "12:00" })]} shows={[]} selected={new Set()} onToggle={() => {}} details={details} />)
+    const bars = screen.getAllByRole("button").filter((b) => b.closest("[role=region]"))
+    const withDetails = bars.find((b) => (b.getAttribute("aria-describedby") ?? "").includes("details-bar-a"))!
+    expect(withDetails).toHaveAccessibleDescription(/Lieu : Entrée B\. Détails sous le planning\./)
+    expect(line()).toHaveTextContent(/vue « Liste » montre les détails sans choisir/)
+  })
+
+  const detailsAB = shiftDetailsById([{ id: "a", description: "Servir les boissons", locationDetails: "Entrée B" }, { id: "b", description: "Accueillir les visiteurs" }])
+  const wrapperOf = (id: string) => (document.querySelector(`[aria-describedby~="details-bar-${id}"]`) as HTMLElement).parentElement!
+
+  it("shows a bar's details at once on focus, on a click and on a touch", () => {
+    render(<DayTimeline shifts={[shift("a"), shift("b", { startTime: "10:00", endTime: "12:00" })]} shows={[]} selected={new Set()} onToggle={() => {}} details={detailsAB} />)
+    fireEvent.focus(wrapperOf("a"))
+    expect(line()).toHaveTextContent("Servir les boissons")
+    fireEvent.click(wrapperOf("b"))
+    expect(line()).toHaveTextContent("Accueillir les visiteurs")
+    fireEvent.pointerEnter(wrapperOf("a"), { pointerType: "touch" })
+    expect(line()).toHaveTextContent("Servir les boissons")
+  })
+
+  it("keeps the bar rested on when the pointer then only crosses another, mouse or pen", () => {
+    vi.useFakeTimers()
+    render(<DayTimeline shifts={[shift("a"), shift("b", { startTime: "10:00", endTime: "12:00" })]} shows={[]} selected={new Set()} onToggle={() => {}} details={detailsAB} />)
+    fireEvent.pointerEnter(wrapperOf("a"), { pointerType: "mouse" })
+    act(() => { vi.advanceTimersByTime(DETAILS_HOVER_DELAY_MS) })
+    fireEvent.pointerLeave(wrapperOf("a"), { pointerType: "mouse" })
+    fireEvent.pointerEnter(wrapperOf("b"), { pointerType: "pen" })
+    act(() => { vi.advanceTimersByTime(DETAILS_HOVER_DELAY_MS / 2) })
+    fireEvent.pointerLeave(wrapperOf("b"), { pointerType: "pen" })
+    act(() => { vi.advanceTimersByTime(DETAILS_HOVER_DELAY_MS * 2) })
+    expect(line()).toHaveTextContent("Servir les boissons")
+  })
+
+  it("keeps the roster's own behaviour and prompt when there are no details", () => {
+    const roster = new Map<string, ShiftRosterEntry>([["a", { names: ["Aline M."], othersCount: 0, own: false } as unknown as ShiftRosterEntry]])
+    render(<DayTimeline shifts={[shift("a")]} shows={[]} selected={new Set()} onToggle={() => {}} roster={roster} />)
+    const roleLine = document.querySelector("[data-roster-detail]") as HTMLElement
+    expect(roleLine).toHaveTextContent(/qui est inscrit/)
+    expect(roleLine).not.toHaveTextContent(/détails/)
+    expect(roleLine.className).toContain("min-h-16")
+  })
+
+  it("adds no line and no description at all without roster and details", () => {
+    render(<DayTimeline shifts={[shift("a")]} shows={[]} selected={new Set()} onToggle={() => {}} />)
+    expect(line()).toBeNull()
+    expect(document.querySelector('[aria-describedby*="details-bar-"], [aria-describedby*="roster-bar-"]')).toBeNull()
+  })
+
+  it("shows a bar's details after a rest for a mouse pointer", () => {
+    vi.useFakeTimers()
+    render(<DayTimeline shifts={[shift("a"), shift("b", { startTime: "10:00", endTime: "12:00" })]} shows={[]} selected={new Set()} onToggle={() => {}} details={details} />)
+    const barA = document.querySelector('[aria-describedby~="details-bar-a"]') as HTMLElement
+    fireEvent.pointerEnter(barA.parentElement!, { pointerType: "mouse" })
+    expect(line()).not.toHaveTextContent("Servir les boissons")
+    act(() => { vi.advanceTimersByTime(DETAILS_HOVER_DELAY_MS) })
+    expect(line()).toHaveTextContent("Servir les boissons")
+    expect(line()).toHaveTextContent(/À savoir :\s*Chaussures fermées/)
+  })
+
+  it("does not follow a pointer that only crosses a bar", () => {
+    vi.useFakeTimers()
+    render(<DayTimeline shifts={[shift("a")]} shows={[]} selected={new Set()} onToggle={() => {}} details={details} />)
+    const wrapper = (document.querySelector('[aria-describedby~="details-bar-a"]') as HTMLElement).parentElement!
+    fireEvent.pointerEnter(wrapper, { pointerType: "mouse" })
+    fireEvent.pointerLeave(wrapper, { pointerType: "mouse" })
+    act(() => { vi.advanceTimersByTime(DETAILS_HOVER_DELAY_MS * 2) })
+    expect(line()).not.toHaveTextContent("Servir les boissons")
+  })
+})
+
+// Short shifts (#1470): a line names the bar pointed at, even without details or roster.
+describe("DayTimeline with short shifts", () => {
+  afterEach(cleanup)
+  const line = () => document.querySelector("[data-frise-detail]") as HTMLElement
+
+  it("names the bar's shift, hours and places in the list's words, at once on focus", () => {
+    render(<DayTimeline shifts={[shift("a", { roleName: "Signaleurs", label: "Km 12", startTime: "08:00", endTime: "08:30", capacity: 2, registered: 1, spotsLeft: 1 })]} shows={[]} selected={new Set()} onToggle={() => {}} shortShifts />)
+    expect(line()).toHaveTextContent("Pointe ou parcours un créneau pour voir ici son nom, ses horaires et ses places.")
+    fireEvent.focus((document.querySelector('[data-shift-id="a"]') as HTMLElement).parentElement!)
+    expect(line()).toHaveTextContent("08h–08h30 · Signaleurs (Km 12)")
+    expect(line()).toHaveTextContent("1 place libre sur 2")
+  })
+
+  it("adds nothing when the event has no short shift", () => {
+    render(<DayTimeline shifts={[shift("a")]} shows={[]} selected={new Set()} onToggle={() => {}} />)
+    expect(line()).toBeNull()
   })
 })

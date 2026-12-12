@@ -4,7 +4,7 @@ import path from "node:path"
 import type { ErrorEvent } from "@sentry/nextjs"
 import { isStaffPath, pathnameOf, replayAllowedFor, tracesSampleRateFor, urlCarriesSecret, STAFF_TRACES_SAMPLE_RATE } from "../sentry-client-policy"
 import { browserSentryAllowedOn, createSentryLoader, type SentryClientModule } from "../sentry-client-loader"
-import { beforeSendClient, isStacklessDomEventRejection, isStacklessNetworkRejection } from "../sentry-scrub"
+import { beforeSendClient, isInjectedBridgePostMessage, isInjectedEvalRefusal, isInterruptedPageStream, isStacklessDomEventRejection, isStacklessNetworkRejection } from "../sentry-scrub"
 
 // Deferred browser Sentry (#773).
 
@@ -272,7 +272,167 @@ describe("stackless network failures (Safari « Load failed » after a deploy)",
   })
 })
 
+describe("interrupted page stream (« Connection closed. »)", () => {
+  const exception = (overrides: Record<string, unknown> = {}) => ({
+    type: "Error",
+    value: "Connection closed.",
+    mechanism: { type: "generic", handled: true },
+    stacktrace: { frames: [{ filename: "app:///_next/static/chunks/x.js", function: "r", lineno: 1, colno: 1 }, { filename: "app:///_next/static/chunks/x.js", function: "r", lineno: 2, colno: 2 }] },
+    ...overrides,
+  })
+  const event = (...values: Record<string, unknown>[]): ErrorEvent => ({ type: undefined, exception: { values } }) as ErrorEvent
+
+  it("drops the React Server Components client's interrupted stream", () => {
+    const e = event(exception())
+    expect(isInterruptedPageStream(e)).toBe(true)
+    expect(beforeSendClient(e)).toBeNull()
+  })
+
+  it("keeps a message that only mentions the words, or another error type", () => {
+    for (const value of ["Connection closed", "Connection closed. Retrying", "WebSocket Connection closed."]) {
+      const e = event(exception({ value }))
+      expect(isInterruptedPageStream(e), value).toBe(false)
+      expect(beforeSendClient(e), value).toBe(e)
+    }
+    const typed = event(exception({ type: "TypeError" }))
+    expect(isInterruptedPageStream(typed)).toBe(false)
+    expect(beforeSendClient(typed)).toBe(typed)
+  })
+
+  it("keeps it when one exception among several is not the exact message, or when there is none", () => {
+    const mixed = event(exception(), exception({ value: "boom" }))
+    expect(isInterruptedPageStream(mixed)).toBe(false)
+    expect(beforeSendClient(mixed)).toBe(mixed)
+    const none = { type: undefined } as ErrorEvent
+    expect(isInterruptedPageStream(none)).toBe(false)
+    expect(beforeSendClient(none)).toBe(none)
+  })
+  // Firefox's wording for the same interruption (Sentry issue 164148668): no stack at all.
+  it("drops Firefox's « Error in input stream » when it has no stack", () => {
+    const firefox = event({ type: "TypeError", value: "Error in input stream", mechanism: { type: "generic", handled: true } })
+    expect(isInterruptedPageStream(firefox)).toBe(true)
+    expect(beforeSendClient(firefox)).toBeNull()
+  })
+
+  it("keeps Firefox's message when a stack frame could point at our code, or with another type or wording", () => {
+    const framed = event(exception({ type: "TypeError", value: "Error in input stream" }))
+    expect(isInterruptedPageStream(framed)).toBe(false)
+    expect(beforeSendClient(framed)).toBe(framed)
+    for (const [type, value] of [["Error", "Error in input stream"], ["TypeError", "Error in input stream while parsing"], ["TypeError", "error in input stream"]]) {
+      const e = event({ type, value })
+      expect(isInterruptedPageStream(e), `${type}: ${value}`).toBe(false)
+      expect(beforeSendClient(e), `${type}: ${value}`).toBe(e)
+    }
+  })
+})
+
+describe("postMessage refused inside an injected bridge script", () => {
+  // Sentry issue 166184977, on a public event page: the stack as the SDK sends it (oldest first).
+  const page = "app:///emballage-cadeaux-decembre"
+  const injected = [
+    { filename: page, lineno: 1, colno: 13836 },
+    { filename: page, function: "logSubmitButtonClicked", lineno: 1, colno: 5525 },
+    { filename: page, function: "sendPostMessage", lineno: 1, colno: 4593 },
+    { filename: page, function: "dispatchToBridge", lineno: 1, colno: 4222 },
+    { filename: "[native code]", function: "postMessage" },
+  ]
+  const value = (overrides: Record<string, unknown> = {}) => ({
+    type: "InvalidAccessError",
+    value: "The object does not support the operation or argument.",
+    mechanism: { type: "auto.browser.global_handlers.onunhandledrejection", handled: false },
+    stacktrace: { frames: injected },
+    ...overrides,
+  })
+  const event = (...values: Record<string, unknown>[]): ErrorEvent => ({ type: undefined, exception: { values } }) as ErrorEvent
+
+  it("drops the event seen in production", () => {
+    expect(isInjectedBridgePostMessage(event(value()))).toBe(true)
+    expect(beforeSendClient(event(value()))).toBeNull()
+  })
+
+  it("keeps it when a frame is in the app's scripts", () => {
+    for (const filename of ["app:///_next/static/chunks/x.js", "https://benevol.app/_next/static/chunks/x.js"]) {
+      const e = event(value({ stacktrace: { frames: [{ filename, function: "onSubmit" }, ...injected] } }))
+      expect(isInjectedBridgePostMessage(e), filename).toBe(false)
+      expect(beforeSendClient(e), filename).toBe(e)
+    }
+  })
+
+  it("keeps an InvalidAccessError without the bridge functions, or without a stack", () => {
+    const frames = [{ filename: page, function: "logSubmitButtonClicked" }, { filename: "[native code]", function: "postMessage" }]
+    for (const stacktrace of [{ frames }, { frames: [] }, undefined]) {
+      const e = event(value({ stacktrace }))
+      expect(isInjectedBridgePostMessage(e)).toBe(false)
+      expect(beforeSendClient(e)).toBe(e)
+    }
+  })
+
+  it("keeps another error type with the same stack, a mixed event, and an event without exception", () => {
+    const typed = event(value({ type: "TypeError" }))
+    expect(isInjectedBridgePostMessage(typed)).toBe(false)
+    expect(beforeSendClient(typed)).toBe(typed)
+    const mixed = event(value(), value({ type: "Error", value: "boom", stacktrace: undefined }))
+    expect(isInjectedBridgePostMessage(mixed)).toBe(false)
+    expect(beforeSendClient(mixed)).toBe(mixed)
+    expect(isInjectedBridgePostMessage({ type: undefined } as ErrorEvent)).toBe(false)
+  })
+})
+
 // Regression guards: what every public page downloads (#773).
+describe("string evaluation refused by the script policy, from an injected script", () => {
+  const CHROME =
+    "Evaluating a string as JavaScript violates the following Content Security Policy directive because 'unsafe-eval' is not an allowed source of script: script-src 'self' 'nonce-abc' 'strict-dynamic' 'sha256-xyz'"
+  const WEBKIT = "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self'\".\n"
+  const anonymous = [{ filename: "<anonymous>", function: "eval" }, { filename: "<anonymous>", function: "injFunc", lineno: 1, colno: 156 }, { filename: "<anonymous>", lineno: 1, colno: 172 }]
+  const value = (overrides: Record<string, unknown> = {}) => ({
+    type: "EvalError",
+    value: CHROME,
+    mechanism: { type: "auto.browser.global_handlers.onerror", handled: false },
+    stacktrace: { frames: anonymous },
+    ...overrides,
+  })
+  const event = (...values: Record<string, unknown>[]): ErrorEvent => ({ type: undefined, exception: { values } }) as ErrorEvent
+
+  it("drops the event seen in production (three anonymous frames)", () => {
+    expect(isInjectedEvalRefusal(event(value()))).toBe(true)
+    expect(beforeSendClient(event(value()))).toBeNull()
+  })
+
+  it("drops the WebKit wording, and an event without any stack", () => {
+    expect(isInjectedEvalRefusal(event(value({ value: WEBKIT })))).toBe(true)
+    expect(isInjectedEvalRefusal(event(value({ stacktrace: undefined })))).toBe(true)
+    expect(isInjectedEvalRefusal(event(value({ stacktrace: { frames: [] } })))).toBe(true)
+    expect(isInjectedEvalRefusal(event(value({ stacktrace: { frames: [{ filename: "chrome-extension://abc/content.js" }] } })))).toBe(true)
+  })
+
+  it("keeps it when a frame is in the app (Sentry app:/// path or a full URL)", () => {
+    for (const filename of ["app:///_next/static/chunks/x.js", "https://benevol.app/_next/static/chunks/x.js"]) {
+      const e = event(value({ stacktrace: { frames: [...anonymous, { filename }] } }))
+      expect(isInjectedEvalRefusal(e)).toBe(false)
+      expect(beforeSendClient(e)).toBe(e)
+    }
+  })
+
+  it("keeps an EvalError that is not about the script policy", () => {
+    const e = event(value({ value: "Code generation from strings disallowed for this context" }))
+    expect(isInjectedEvalRefusal(e)).toBe(false)
+    expect(beforeSendClient(e)).toBe(e)
+  })
+
+  it("keeps another error with anonymous frames only", () => {
+    const e = event(value({ type: "TypeError", value: "x is not a function" }))
+    expect(isInjectedEvalRefusal(e)).toBe(false)
+    expect(beforeSendClient(e)).toBe(e)
+  })
+
+  it("keeps an event with two exception values when only one matches", () => {
+    const e = event(value(), value({ type: "Error", value: "boom" }))
+    expect(isInjectedEvalRefusal(e)).toBe(false)
+    expect(beforeSendClient(e)).toBe(e)
+    expect(isInjectedEvalRefusal({ type: undefined } as ErrorEvent)).toBe(false)
+  })
+})
+
 describe("browser Sentry only on the allowed domains (#1335)", () => {
   it("runs on benevol.app and its organisations' subdomains", () => {
     for (const host of ["benevol.app", "www.benevol.app", "ape-chateauneuf.benevol.app", "WWW.Benevol.App", "benevol.app."]) {

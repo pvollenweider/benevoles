@@ -44,7 +44,7 @@ Sous chaque créneau à compléter, **Chercher des bénévoles** ouvre une page 
 
 1. Cochez les créneaux à proposer, parmi ceux qui manquent de monde (places libres indiquées, et « sous le minimum » ou « minimum atteint » pour un créneau qui a un minimum ; l'email aux membres n'en parle pas).
 2. La liste des membres apparaît, par ordre alphabétique, sans classement ni score. Pour chaque membre, les raisons de sa présence sont écrites : ses étiquettes, sa disponibilité générale (indicative : elle ne confirme rien pour ces créneaux) et si elle correspond aux horaires choisis, s'il est déjà inscrit à l'événement, s'il est déjà invité ou s'il recevra une invitation. Si la personne a répondu **Je ne peux pas** pour un des créneaux choisis, la raison **A répondu non le …** apparaît, avec la date de sa réponse. Filtrez par **Étiquette** ou cherchez un nom si besoin.
-3. Un membre dont une inscription chevauche un créneau choisi, même de quelques minutes, est affiché avec la mention **Chevauchement** et la durée en commun : ce créneau ne lui est pas proposé. Ce n'est pas le cas si l'un des deux postes est cumulable avec un autre créneau : le créneau lui est alors proposé. S'il n'a plus rien à recevoir, sa case n'est pas cochable.
+3. Un membre dont une inscription chevauche un créneau choisi, même de quelques minutes, est affiché avec la mention **Chevauchement** et la durée en commun : ce créneau ne lui est pas proposé. Ce n'est pas le cas si l'un des deux postes est cumulable avec un autre créneau, ou si l'événement autorise les chevauchements : le créneau lui est alors proposé. S'il n'a plus rien à recevoir, sa case n'est pas cochable.
 4. Personne n'est coché d'avance : cochez vous-même chaque personne, ou **Tout cocher** pour prendre d'un coup toutes les personnes que le filtre affiche et qui peuvent vraiment recevoir l'email, dans la limite de 200 destinataires par envoi. La case **Inscrits aujourd'hui** restreint la liste aux personnes qui ont déjà un créneau aujourd'hui dans le fuseau de l'organisation : un créneau de nuit commencé la veille compte, un créneau qui finit à minuit pile non. Les membres inactifs, sans email, déjà inscrits sur tous les créneaux choisis, sans l'étiquette d'un poste réservé, ou dont la date de naissance connue est sous l'âge minimum du créneau ne sont pas listés ; une phrase dit combien ont été laissés de côté et pourquoi. Les membres qui ont répondu « pas disponible » à leur invitation sont aussi laissés de côté, sauf si vous cochez **Afficher aussi les membres qui ont répondu « pas disponible »**.
 5. Ajoutez si vous le souhaitez un mot pour accompagner l'email, et cochez **Envoyer aussi une notification sur le téléphone** pour prévenir les appareils abonnés des destinataires, en plus de l'email. Puis **Voir l'aperçu et envoyer** : l'aperçu montre l'email reçu par la première personne, rappelle le nombre de destinataires et, si la notification est cochée, le nombre d'appareils abonnés avant l'envoi. La notification expire avec le dernier créneau proposé, pas trois jours après.
 
@@ -61,6 +61,22 @@ Chaque personne reçoit un seul email avec les créneaux qu'elle peut prendre (d
 L'envoi passe par la file d'envoi, compte dans la même limite horaire que [Écrire aux bénévoles](ecrire-aux-benevoles.md), et figure dans les **Messages envoyés** et les **Envois groupés** de l'événement. Les inscriptions doivent être ouvertes : sinon l'envoi est refusé.
 
 Depuis la page [Jour J](presences-le-jour-j.md#ajouter-un-besoin), **Ajouter un besoin** ouvre cette même liste pour le créneau qui vient d'être créé, avec **Inscrits aujourd'hui** coché d'avance et la notification cochée d'avance : c'est le chemin le plus court quand un besoin apparaît pendant l'événement.
+
+## Partager un créneau dans un groupe de discussion
+
+Quand une place se libère la veille ou le jour même, le plus court chemin est souvent le groupe de discussion de l'association ou sa page. Sur chaque créneau à compléter, **Partager ce créneau**, à côté de **Chercher des bénévoles**, ouvre un panneau avec un lien public vers ce seul créneau. Un poste attribué par l'organisation uniquement n'a pas ce bouton : il garde **Ajouter à la main depuis les inscriptions**.
+
+Le lien est créé au premier clic, puis reste le même : on peut le recopier ou réimprimer son QR code sans qu'il change. Le panneau affiche le lien et :
+
+- **Copier le lien** le copie, par exemple pour le coller dans le groupe de discussion ou sur la page de l'association. « Lien copié. » s'affiche sous les boutons ; si le navigateur refuse la copie, le lien est sélectionné.
+- **Partager** ouvre le partage de votre téléphone ou de votre navigateur, quand celui-ci sait le faire.
+- **QR code PNG** télécharge le QR code de ce lien, à imprimer ou à montrer sur place.
+- **Accepter une inscription même si les inscriptions de l'événement sont fermées**, avec la phrase « Valable pour ce créneau seulement, tant qu'il reste une place et qu'il n'a pas commencé. » : l'option est enregistrée dès que vous la cochez ou la décochez. Sans elle, les dates d'inscription de l'événement s'appliquent comme d'habitude. Avec elle, une personne peut encore s'inscrire sur ce créneau après la fermeture des inscriptions, mais jamais avant leur ouverture ni sur un événement non publié.
+- **N inscriptions par ce lien** compte les inscriptions arrivées par ce lien, pour voir s'il a servi.
+
+La personne qui ouvre le lien voit l'événement réduit à ce créneau, avec une phrase qui dit que l'organisation a besoin de monde, puis les places restantes et le formulaire habituel. Les autres règles ne changent pas : postes réservés, âge minimum, réponses demandées et validation éventuelle s'appliquent comme sur la page de l'événement. Dès que le créneau est complet ou qu'il a commencé, la page affiche de nouveau tout l'événement avec la phrase « Ce créneau est complet ou déjà commencé. Voici les autres créneaux de l'événement. » : le lien ne mène jamais à une liste d'attente. Un lien supprimé, un code erroné ou le lien d'un autre événement ouvrent la page normale de l'événement, sans message.
+
+La création du lien et chaque changement de l'option figurent dans le [journal de l'événement](journal-de-l-evenement.md).
 
 ## Questions fréquentes
 

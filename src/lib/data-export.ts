@@ -68,9 +68,10 @@ export type MemberExportRow = {
    */
   deliveryOutcomes?: { date: Date | string; kind: string; outcome: string; reason: string | null }[]
   /**
-   * Last time this member accepted the volunteer charter at a public sign-up (#569), across all
+   * Last time this member accepted the volunteer convention at a public sign-up (#569), across all
    * their registrations; null if every one of their registrations was added by an admin by hand
-   * (no volunteer consent was given there) or they have none.
+   * (no volunteer consent was given there), if the organisation asked for no convention (#1468),
+   * or if they have none.
    */
   charterAcceptedAt?: Date | string | null
   /**
@@ -123,6 +124,8 @@ export type MemberHoursExportRow = {
    * the rounded hours. Falls back to the hours when absent. */
   plannedMinutes?: number
   attestedMinutes?: number
+  /** Participations ended before the end (#1141): a count, never hours. */
+  endedEarlyCount?: number
 }
 
 /**
@@ -130,19 +133,27 @@ export type MemberHoursExportRow = {
  * the period (or every member, when the caller asked to include those without one — `rows` already
  * reflects that choice), plus a total line for the organization.
  *
+ * The count of participations ended before the end (#1141) follows « Heures attestées »: a count,
+ * never hours (a left-early shift attests none). The other columns keep their names, order and
+ * values.
+ *
  * With the organisation's hourly rate (#867), four more columns: the estimated value of the planned
  * and of the attested hours (each member's amount rounded to the cent, the total is the sum of those
  * amounts, so the file adds up), then the rate and its currency, repeated on every line so a line
- * read alone still says how it was valued. Without a rate, the file is exactly as before.
+ * read alone still says how it was valued. Without a rate, the file has no valuation columns.
  */
 export function memberHoursCsv(rows: MemberHoursExportRow[], rate?: VolunteerHourRate | null): string {
   const total = rows.reduce(
-    (acc, r) => ({ shiftsCount: acc.shiftsCount + r.shiftsCount, plannedHours: acc.plannedHours + r.plannedHours, attestedHours: acc.attestedHours + r.attestedHours }),
-    { shiftsCount: 0, plannedHours: 0, attestedHours: 0 },
+    (acc, r) => ({ shiftsCount: acc.shiftsCount + r.shiftsCount, plannedHours: acc.plannedHours + r.plannedHours, attestedHours: acc.attestedHours + r.attestedHours, endedEarlyCount: acc.endedEarlyCount + (r.endedEarlyCount ?? 0) }),
+    { shiftsCount: 0, plannedHours: 0, attestedHours: 0, endedEarlyCount: 0 },
   )
-  const header = ["Prénom", "Nom", "Événements", "Créneaux", "Heures prévues", "Heures attestées"]
-  const lines: unknown[][] = rows.map((r) => [r.firstName, r.lastName, r.eventsCount, r.shiftsCount, r.plannedHours, r.attestedHours])
-  const totalLine: unknown[] = ["Total", "", "", total.shiftsCount, total.plannedHours, total.attestedHours]
+  // The members' hours are already rounded to two decimals; adding them in floating point leaks
+  // artefacts (1.1 + 2.2 = 3.3000000000000003), so the total is rounded back to two decimals (#1552).
+  total.plannedHours = Math.round(total.plannedHours * 100) / 100
+  total.attestedHours = Math.round(total.attestedHours * 100) / 100
+  const header = ["Prénom", "Nom", "Événements", "Créneaux", "Heures prévues", "Heures attestées", "Participations terminées avant la fin"]
+  const lines: unknown[][] = rows.map((r) => [r.firstName, r.lastName, r.eventsCount, r.shiftsCount, r.plannedHours, r.attestedHours, r.endedEarlyCount ?? 0])
+  const totalLine: unknown[] = ["Total", "", "", total.shiftsCount, total.plannedHours, total.attestedHours, total.endedEarlyCount]
   if (!rate) return csvDocument(header, [...lines, totalLine])
 
   const values = rows.map((r) =>

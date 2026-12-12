@@ -43,17 +43,19 @@ export function eventDates(start: string, end: string): string[] {
 }
 
 /**
- * "9" → "09:00", "9:5" → "09:05". Out-of-range values (24, 26, -2, 75 minutes) are kept as typed
- * so the server reports them, instead of being silently changed to a different time.
+ * "9" → "09:00", "9:5" → "09:05". Anything else is kept as typed so the server reports it, instead
+ * of being silently changed to a different time: out-of-range values (24, 26, 75 minutes), and
+ * every value that is not digits with an optional « :digits » (« 9h30 », « 9.30 », « 9:3x »), which
+ * a lenient reading would save as 09:00 or 09:03.
  */
 export function normalizeTime(val: string): string {
   const clean = val.trim()
   if (!clean) return ""
-  const [h, m] = clean.split(":")
-  const hours = parseInt(h, 10)
-  const minutes = m !== undefined ? parseInt(m, 10) : 0
-  if (isNaN(hours)) return clean
-  if (hours < 0 || hours > 23 || isNaN(minutes) || minutes < 0 || minutes > 59) return clean
+  const parts = /^(\d{1,2})(?::(\d{1,2}))?$/.exec(clean)
+  if (!parts) return clean
+  const hours = Number(parts[1])
+  const minutes = parts[2] === undefined ? 0 : Number(parts[2])
+  if (hours > 23 || minutes > 59) return clean
   return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`
 }
 
@@ -134,14 +136,18 @@ export function timelineBarTime(s: { startTime: string; endTime: string }): stri
 
 /**
  * The accessible name of a shift's bar on the admin timeline: the role (shown by the row, not the
- * bar), then the bar's visible text in its order, then the action: « Bar, 10h30–12h15, Soir,
+ * bar), then the bar's visible text in its order, then the action. A narrow bar (#1470,
+ * NARROW_BAR_PX) shows its label before its hours, and its name follows (`labelFirst`): « Bar, 10h30–12h15, Soir,
  * 3/5 inscrits, 2 libres, modifier ». It holds the visible words in a row so that a voice command
  * using them reaches the bar (WCAG 2.5.3, axe `label-content-name-mismatch`); the « · » of the bar
  * becomes a comma. The hours and places in words (#587) are its description, `timelineBarDescription`.
  */
-export function timelineBarName(s: BarShift): string {
-  const label = s.label && s.label !== s.roleName ? `, ${s.label}` : ""
-  return `${s.roleName}, ${timelineBarTime(s)}${label}, ${timelineBarPlaces(s).split(" · ").join(", ")}, modifier`
+export function timelineBarName(s: BarShift, opts: { labelFirst?: boolean } = {}): string {
+  const hasLabel = !!s.label && s.label !== s.roleName
+  const places = timelineBarPlaces(s).split(" · ").join(", ")
+  if (hasLabel && opts.labelFirst) return `${s.roleName}, ${s.label}, ${timelineBarTime(s)}, ${places}, modifier`
+  const label = hasLabel ? `, ${s.label}` : ""
+  return `${s.roleName}, ${timelineBarTime(s)}${label}, ${places}, modifier`
 }
 
 /**

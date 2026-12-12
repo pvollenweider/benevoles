@@ -14,10 +14,19 @@ import { errorLogLine, safeErrorContext } from "@/lib/report-error-log"
  * (#1042); Sentry gets the error itself, scrubbed by its beforeSend.
  *
  *   await promoteNextInWaitlist(shiftId).catch(reportError("waitlist.promote"))
+ *
+ * `extraTags` adds Sentry tags computed from the error (a short fixed alphabet, never text from
+ * the error: see `imapErrorTags`). They never reach the log line, and cannot replace `context`.
  */
-export function reportError(context: string) {
+export function reportError(context: string, extraTags?: (error: unknown) => Record<string, string>) {
   return (error: unknown): void => {
     console.error(errorLogLine(context, error))
-    Sentry.captureException(error, { tags: { context: safeErrorContext(context) } })
+    let extra: Record<string, string> = {}
+    try {
+      extra = extraTags?.(error) ?? {}
+    } catch {
+      // A tag that cannot be computed must not hide the error it describes.
+    }
+    Sentry.captureException(error, { tags: { ...extra, context: safeErrorContext(context) } })
   }
 }

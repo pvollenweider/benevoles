@@ -4,6 +4,7 @@ import { orgTimeZone } from "@/lib/time-zone"
 import { cancelDeadlineFormFrom } from "@/lib/cancel-deadline"
 import { getOrgContext } from "@/lib/auth-guard"
 import EventForm from "@/components/admin/EventForm"
+import { shiftViewSetting } from "@/lib/shift-view"
 import type { Metadata } from "next"
 import Link from "next/link"
 import WizardSteps from "@/components/admin/WizardSteps"
@@ -77,6 +78,8 @@ export default async function EditEventPage({ params, searchParams }: { params: 
     registrationOpensAt: utcToLocalInput(event.registrationOpensAt, timeZone),
     registrationClosesAt: utcToLocalInput(event.registrationClosesAt, timeZone),
     accentColorKey: event.accentColorKey,
+    publicShiftView: shiftViewSetting(event.publicShiftView),
+    overlapsAllowed: event.overlapsAllowed,
     latitude: event.latitude,
     longitude: event.longitude,
     dayContactName: event.dayContactName ?? "",
@@ -118,7 +121,7 @@ export default async function EditEventPage({ params, searchParams }: { params: 
         />
       )}
       {availability && <EventAvailabilityOption eventId={event.id} initial={availability} />}
-      {sectorsOffered && <EventSectorsOption eventId={event.id} initialEnabled={event.sectorsEnabled} adopted={sectorsAdopted(event)} />}
+      {sectorsOffered && <EventSectorsOption eventId={event.id} initialEnabled={event.sectorsEnabled} adopted={sectorsAdopted(event)} initialPublicGrouping={event.publicSectorGrouping} />}
       {!wizard && (
         <section aria-labelledby={DELETE_SECTION_ID} className="border-t border-gray-200 pt-6 space-y-3">
           <FocusTargetHeading id={DELETE_SECTION_ID} className="text-base font-semibold text-gray-900">Suppression définitive</FocusTargetHeading>

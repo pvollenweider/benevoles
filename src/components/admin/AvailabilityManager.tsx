@@ -14,9 +14,9 @@ import { useHidesColumns } from "@/components/admin/members/useHidesColumns"
 import ModalShell from "@/components/admin/ModalShell"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import AvailabilityEditor, { type SaveOutcome } from "@/components/AvailabilityEditor"
-import { ANSWER_STATE_LABELS, type AnswerState, type DayAnswerInput } from "@/lib/event-availability"
+import { type AnswerState, type DayAnswerInput } from "@/lib/event-availability"
 import { datesCountText } from "@/lib/availability-editor"
-import { linkStateText, remindHintText, sendResultIsWarning, sendResultText, type SendResult } from "@/lib/event-availability-text"
+import { answerStateLabel, linkStateText, remindHintText, sendResultIsWarning, sendResultText, type SendResult } from "@/lib/event-availability-text"
 import type { AvailabilityOverview, AvailabilityOverviewRow } from "@/lib/event-availability-server"
 import { reviewReasonTexts } from "@/lib/availability-correction"
 import { flushSync } from "react-dom"
@@ -132,7 +132,7 @@ export default function AvailabilityManager({ eventId, enabled, open, deadlineSe
 
   const filters: { id: Filter; label: string; value: number }[] = [
     { id: "all", label: "Toutes", value: overview.rows.length },
-    ...(["none", "partial", "complete", "unavailable"] as const).map((s) => ({ id: s, label: ANSWER_STATE_LABELS[s], value: overview.counts[s] })),
+    ...(["none", "partial", "complete", "unavailable"] as const).map((s) => ({ id: s, label: answerStateLabel(s), value: overview.counts[s] })),
   ]
 
   /** « Voir et corriger » and « Marquer comme vu » of a person, in the table (t) or the phone list (m). */
@@ -206,7 +206,7 @@ export default function AvailabilityManager({ eventId, enabled, open, deadlineSe
                 <p className="font-medium text-gray-900">{r.firstName} {r.lastName}</p>
                 {reviewReasonTexts(r.reviewReason).map((t) => <p key={t} className="text-xs text-amber-800">{t}</p>)}
                 <OutsideMissions missions={r.outsideMissions} />
-                <p><span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${STATE_BADGE[r.state]}`}>{ANSWER_STATE_LABELS[r.state]}</span> <span className="text-gray-800">{datesCountText(r.answeredDates, overview.dates.length)}</span></p>
+                <p><span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${STATE_BADGE[r.state]}`}>{answerStateLabel(r.state)}</span> <span className="text-gray-800">{datesCountText(r.answeredDates, overview.dates.length)}</span></p>
                 <p className="text-gray-700">Dernière réponse : {lastAnswerText(r, overview.timeZone)}</p>
                 <p className="text-gray-700">{linkText(r, enabled, overview.timeZone)}</p>
                 {rowActions(r, "m")}
@@ -235,7 +235,7 @@ export default function AvailabilityManager({ eventId, enabled, open, deadlineSe
                       {r.firstName} {r.lastName}
                       {reviewReasonTexts(r.reviewReason).map((t) => <span key={t} className="block text-xs font-normal text-amber-800">{t}</span>)}
                     </th>
-                    <td className="px-4 py-2"><span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${STATE_BADGE[r.state]}`}>{ANSWER_STATE_LABELS[r.state]}</span></td>
+                    <td className="px-4 py-2"><span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${STATE_BADGE[r.state]}`}>{answerStateLabel(r.state)}</span></td>
                     <td className="px-4 py-2 text-gray-800 whitespace-nowrap">{datesCountText(r.answeredDates, overview.dates.length)}</td>
                     <td className="px-4 py-2 text-gray-800">{lastAnswerText(r, overview.timeZone)}</td>
                     <td className="px-4 py-2 text-gray-800">{linkText(r, enabled, overview.timeZone)}</td>
@@ -360,7 +360,9 @@ function AskModal({ eventId, members, allTags, askedIds, onClose, onDone }: { ev
         <p aria-hidden="true">{countText}</p>
         <p role="status" className="sr-only">{spokenCount}</p>
         <div className="flex gap-3">
-          <button type="button" onClick={() => setSelected((s) => new Set([...s, ...visible.map((m) => m.id)]))} className={`min-h-11 text-blue-700 underline underline-offset-2 rounded ${focusRing}`}>{visible.length === 1 ? "Sélectionner le membre affiché" : `Sélectionner les ${visible.length} membres affichés`}</button>
+          {visible.length > 0 && (
+            <button type="button" onClick={() => setSelected((s) => new Set([...s, ...visible.map((m) => m.id)]))} className={`min-h-11 text-blue-700 underline underline-offset-2 rounded ${focusRing}`}>{visible.length === 1 ? "Sélectionner le membre affiché" : `Sélectionner les ${visible.length} membres affichés`}</button>
+          )}
           <button type="button" onClick={() => setSelected(new Set())} className={`min-h-11 text-gray-700 underline underline-offset-2 rounded ${focusRing}`}>Effacer la sélection</button>
         </div>
       </div>

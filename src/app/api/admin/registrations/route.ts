@@ -15,7 +15,7 @@ import { validationError } from "@/lib/api-error"
 import { roleLimitAdminMessage, roleLimitBreaches, roleLimits } from "@/lib/role-limit"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { queueAddedByOrganizer } from "@/lib/notifications/added-by-organizer"
-import { manualAddNotice, manualAddNoticeLog } from "@/lib/manual-add-notice"
+import { MANUAL_ADD_MAX_SHIFTS, manualAddNotice, manualAddNoticeLog } from "@/lib/manual-add-notice"
 import { localDateTimeToUtc, orgTimeZone } from "@/lib/time-zone"
 import { checkDutyChange, judgeDutyChange, lockVolunteerRows, lockWorkloadShared, readWorkloadGate, withPlaceNames, workloadRefusalBody, WorkloadRefusalError } from "@/lib/workload-guard"
 import { lockShifts } from "@/lib/registration-capacity"
@@ -24,6 +24,8 @@ import { checkShiftOverrides, ShiftCancelledError, ShiftOverrideError } from "@/
 import { cancelledShiftMessage, overrideLogValue, type ShiftOverrideNeed } from "@/lib/shift-override"
 import { OCCUPYING_STATUSES } from "@/lib/registration-capacity"
 import { memberWriteRefusal } from "@/lib/member-erasure"
+import { MEMBER_NAME_MAX, MEMBER_PHONE_MAX } from "@/lib/text-limits"
+import { SIGNUP_COMMENT_MAX, SIGNUP_ID_MAX } from "@/lib/signup-limits"
 
 /** The organiser's refusal (#1171): who, and the first limit the addition would break. */
 function manualAddWorkloadBody(e: WorkloadRefusalError, name: string, shiftCount: number) {
@@ -31,25 +33,24 @@ function manualAddWorkloadBody(e: WorkloadRefusalError, name: string, shiftCount
   return workloadRefusalBody(e.verdict, lead)
 }
 
-/** Shifts at most in one submit (#918): a person's whole programme, not a bulk import. */
-const MAX_SHIFTS = 30
 
 /** The person was erased or merged between the first read and the lock: nothing is created. */
 class TombstoneRefusal extends Error {}
 
 const schema = z.object({
-  eventId: z.string(),
+  eventId: z.string().max(SIGNUP_ID_MAX),
   /** One shift: the original API, still answered with the registration itself. */
-  shiftId: z.string().optional(),
+  shiftId: z.string().max(SIGNUP_ID_MAX).optional(),
   /** Several shifts for the same person in one submit (#918), all or nothing. */
-  shiftIds: z.array(z.string()).max(MAX_SHIFTS).optional(),
+  shiftIds: z.array(z.string().max(SIGNUP_ID_MAX)).max(MANUAL_ADD_MAX_SHIFTS).optional(),
   /** A member already in the organization's list (#914): placed without retyping, email or not. */
-  volunteerId: z.string().optional(),
-  firstName: z.string().optional(),
-  lastName: z.string().optional(),
+  volunteerId: z.string().max(SIGNUP_ID_MAX).optional(),
+  /** Same limits as a member added by hand: the registration creates one. */
+  firstName: z.string().max(MEMBER_NAME_MAX).optional(),
+  lastName: z.string().max(MEMBER_NAME_MAX).optional(),
   email: z.string().trim().toLowerCase().email().optional().or(z.literal("")),
-  phone: z.string().optional(),
-  comment: z.string().optional(),
+  phone: z.string().max(MEMBER_PHONE_MAX).optional(),
+  comment: z.string().max(SIGNUP_COMMENT_MAX).optional(),
   /** The admin saw the role-limit warning and adds anyway (#466). */
   allowOverLimit: z.boolean().optional(),
   /**
@@ -57,13 +58,13 @@ const schema = z.object({
    * are not available for, each bound to their answer's revision and the shift's hours
    * (src/lib/availability-assist.ts). Never a way past the workload protection.
    */
-  availabilityAck: z.array(z.string().max(400)).max(MAX_SHIFTS).optional(),
+  availabilityAck: z.array(z.string().max(400)).max(MANUAL_ADD_MAX_SHIFTS).optional(),
   /**
    * A full or closed shift (AUTHZ-15): the organiser's confirmation, one key per shift, bound to
    * the person, the shift's status, places and spots taken (src/lib/shift-override.ts). A
    * cancelled shift is refused whatever is sent.
    */
-  shiftOverride: z.array(z.string().max(400)).max(MAX_SHIFTS).optional(),
+  shiftOverride: z.array(z.string().max(400)).max(MANUAL_ADD_MAX_SHIFTS).optional(),
   /**
    * Birth date (#1171, lot 2): asked when the event protects minors and the person has none on
    * file. Stored on a new person, or on a member without one; an existing date is never replaced.
@@ -82,7 +83,7 @@ export async function POST(req: Request) {
   if (guard instanceof NextResponse) return guard
   const { db, organizationId } = guard
 
-  const body = await req.json()
+  const body = await req.json().catch(() => null)
   const parsed = schema.safeParse(body)
   if (!parsed.success) return validationError(parsed.error)
 
@@ -221,7 +222,7 @@ export async function POST(req: Request) {
             source: "admin_manual",
             comment,
             // No charterAcceptedHash/At (#569): an admin adds this registration by hand, so no
-            // volunteer consent to the charter was ever given here.
+            // volunteer consent to the convention was ever given here.
             ...registrationToken.data(generateToken()),
           },
           // Returned to the admin: never the stored token (#1009); the link only goes by email.

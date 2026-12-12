@@ -25,6 +25,13 @@ export const OPERATOR_ACTIONS = [
   "blocklist.removed",
   "signup.closed",
   "signup.opened",
+  "auto_approval.activated",
+  "auto_approval.until_changed",
+  "auto_approval.deactivated",
+  "auto_approval.cut_off",
+  "auto_approval.expired",
+  "auto_approval.reviewed",
+  "auto_approval.notice_dismissed",
   "beta.capability_opened",
   "beta.capability_closed",
 ] as const
@@ -47,6 +54,13 @@ export const OPERATOR_ACTION_LABELS: Record<OperatorAction, string> = {
   "blocklist.removed": "Retrait de la liste de blocage",
   "signup.closed": "Inscriptions fermées",
   "signup.opened": "Inscriptions rouvertes",
+  "auto_approval.activated": "Validation automatique activée",
+  "auto_approval.until_changed": "Date de fin de la validation automatique modifiée",
+  "auto_approval.deactivated": "Validation automatique désactivée",
+  "auto_approval.cut_off": "Validation automatique coupée par le plafond",
+  "auto_approval.expired": "Validation automatique expirée",
+  "auto_approval.reviewed": "Espace validé automatiquement relu",
+  "auto_approval.notice_dismissed": "Avis de coupure de la validation automatique masqué",
   "beta.capability_opened": "Fonction bêta ouverte à l'essai",
   "beta.capability_closed": "Fonction bêta fermée aux nouvelles adoptions",
 }
@@ -55,6 +69,13 @@ export const OPERATOR_ACTION_LABELS: Record<OperatorAction, string> = {
 export function operatorActionLabel(action: string): string {
   return (OPERATOR_ACTION_LABELS as Record<string, string>)[action] ?? action
 }
+
+/**
+ * Who decided, when the action can have several origins (#1371): the operator from the super
+ * admin space, or the automatic validation. Kept apart from `detail`, which is the human reason
+ * shown in the journal.
+ */
+export type OperatorLogSource = "operator" | "automatic"
 
 export type OperatorLogInput = {
   action: OperatorAction
@@ -65,6 +86,8 @@ export type OperatorLogInput = {
   target: string
   /** The reason given, when there is one (suspension, block). */
   detail?: string | null
+  /** How the decision was taken, when it matters (automatic validation, #1371). */
+  source?: OperatorLogSource
 }
 
 /** The row to store. */
@@ -77,6 +100,7 @@ export function operatorLogData(input: OperatorLogInput) {
     entityId: input.entityId,
     target: input.target,
     detail: input.detail?.trim() || null,
+    ...(input.source ? { source: input.source } : {}),
   }
 }
 

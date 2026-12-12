@@ -39,8 +39,8 @@ beforeAll(() => {
 })
 
 function frame(Layout: (props: { children: React.ReactNode }) => React.ReactNode) {
-  // A layout that draws its own <main> (doc, features) gets one from its page; give it one here.
-  const own = Layout === DocLayout || Layout === FeaturesLayout
+  // A layout that draws its own <main> (doc, features, blog) gets one from its page; give it one here.
+  const own = Layout === DocLayout || Layout === FeaturesLayout || Layout === BlogLayout
   const { container } = render(<Layout>{own ? <main id="main"><h1>Titre</h1></main> : <h1>Titre</h1>}</Layout>)
   const banner = screen.getByRole("banner")
   const footer = screen.getByRole("contentinfo")
@@ -71,6 +71,13 @@ describe("one site header and footer for every public content page", () => {
     expect(within(banner).getByRole("navigation", { name: "Présentation, guides et blog" })).toBeInTheDocument()
     expect(within(banner).getByRole("button", { name: /^Pour qui \?/ })).toBeInTheDocument()
     expect(within(banner).getByRole("button", { name: "Thème sombre" })).toHaveAttribute("aria-pressed", "false")
+    // #1668: the organiser's way back in, once, right after the brand in the reading order (below
+    // `lg` it is drawn on the brand's line, so Tab reaches it before the navigation).
+    const login = within(banner).getAllByRole("link", { name: "Se connecter à l'espace organisateur" })
+    expect(login).toHaveLength(1)
+    expect(login[0]).toHaveAttribute("href", "/admin/login")
+    expect(within(banner).getByRole("link", { name: "benevol.app" }).compareDocumentPosition(login[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(login[0].compareDocumentPosition(within(banner).getByRole("navigation")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     // The dark theme is scoped to the frame's root, set by its inline script, never on <html>.
     expect(page.root).toHaveAttribute("data-theme-scope")
     expect(page.root.querySelector(":scope > script")?.textContent).toContain('localStorage.getItem("doc-theme")')

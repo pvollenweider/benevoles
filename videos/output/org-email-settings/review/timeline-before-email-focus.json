@@ -1,0 +1,312 @@
+{
+  "slug": "org-email-settings",
+  "capturePurpose": "narration-timed",
+  "recordedAt": "2026-11-27T20:19:30.082Z",
+  "video": "capture.webm",
+  "product": {
+    "commit": "27875d4c2e57b1072ab3880405695d1872a5460e",
+    "sourceTree": "c20234f334484ea7ffd80b068e68ed48255d95b7",
+    "productSourceSha256": "58fb5a5eb03a24b241f02aa45450bfc677e42e5bb46cda36c2a2227f89a17784",
+    "buildId": "WhmgksIKqT4RNMXyOkZNI",
+    "snapshot": "/tmp/benevoles-video-production.aNOKSf",
+    "builtAt": "2026-11-27T17:11:47.388Z"
+  },
+  "captureEnvironment": {
+    "locale": "fr-CH",
+    "timeZone": "Europe/Zurich",
+    "organization": "formation-email",
+    "scenario": "ORG_EMAIL_SETTINGS",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "mobile": false
+  },
+  "inputAudioVersion": 1,
+  "inputEvents": [
+    {
+      "kind": "click",
+      "atMs": 28349
+    },
+    {
+      "kind": "click",
+      "atMs": 30459
+    },
+    {
+      "kind": "click",
+      "atMs": 42926
+    },
+    {
+      "kind": "click",
+      "atMs": 66657
+    },
+    {
+      "kind": "click",
+      "atMs": 71122
+    },
+    {
+      "kind": "click",
+      "atMs": 88356
+    },
+    {
+      "kind": "click",
+      "atMs": 90922
+    },
+    {
+      "kind": "click",
+      "atMs": 103205
+    },
+    {
+      "kind": "click",
+      "atMs": 109388
+    },
+    {
+      "kind": "click",
+      "atMs": 122588
+    },
+    {
+      "kind": "key",
+      "atMs": 122901
+    },
+    {
+      "kind": "key",
+      "atMs": 122906
+    },
+    {
+      "kind": "key",
+      "atMs": 123026
+    },
+    {
+      "kind": "key",
+      "atMs": 123145
+    },
+    {
+      "kind": "key",
+      "atMs": 123263
+    },
+    {
+      "kind": "key",
+      "atMs": 123382
+    },
+    {
+      "kind": "key",
+      "atMs": 123501
+    },
+    {
+      "kind": "key",
+      "atMs": 123620
+    },
+    {
+      "kind": "key",
+      "atMs": 123739
+    },
+    {
+      "kind": "key",
+      "atMs": 123856
+    },
+    {
+      "kind": "key",
+      "atMs": 123973
+    },
+    {
+      "kind": "key",
+      "atMs": 124092
+    },
+    {
+      "kind": "key",
+      "atMs": 124211
+    },
+    {
+      "kind": "key",
+      "atMs": 124329
+    },
+    {
+      "kind": "key",
+      "atMs": 124448
+    },
+    {
+      "kind": "key",
+      "atMs": 124567
+    },
+    {
+      "kind": "key",
+      "atMs": 124685
+    },
+    {
+      "kind": "key",
+      "atMs": 124801
+    },
+    {
+      "kind": "key",
+      "atMs": 124919
+    },
+    {
+      "kind": "key",
+      "atMs": 125043
+    },
+    {
+      "kind": "key",
+      "atMs": 125161
+    },
+    {
+      "kind": "key",
+      "atMs": 125279
+    },
+    {
+      "kind": "click",
+      "atMs": 135687
+    },
+    {
+      "kind": "click",
+      "atMs": 153170
+    }
+  ],
+  "cues": [
+    {
+      "id": "welcome",
+      "startMs": 1175,
+      "endMs": 17650
+    },
+    {
+      "id": "reminders",
+      "startMs": 19833,
+      "endMs": 39045
+    },
+    {
+      "id": "event-reminders",
+      "startMs": 39498,
+      "endMs": 61515
+    },
+    {
+      "id": "admin-alert",
+      "startMs": 61969,
+      "endMs": 75945
+    },
+    {
+      "id": "withdrawal",
+      "startMs": 76398,
+      "endMs": 95368
+    },
+    {
+      "id": "addresses",
+      "startMs": 95821,
+      "endMs": 113969
+    },
+    {
+      "id": "reply-to",
+      "startMs": 116136,
+      "endMs": 134435
+    },
+    {
+      "id": "save",
+      "startMs": 134887,
+      "endMs": 150247
+    },
+    {
+      "id": "test",
+      "startMs": 152406,
+      "endMs": 179165
+    },
+    {
+      "id": "result",
+      "startMs": 179619,
+      "endMs": 197908
+    }
+  ],
+  "anchors": [
+    {
+      "segmentId": "reminders",
+      "phrase": "Décochons le premier rappel",
+      "startMs": 8001,
+      "endMs": 9550,
+      "cueMs": 27836
+    },
+    {
+      "segmentId": "reminders",
+      "phrase": "Recochons-le",
+      "startMs": 10141,
+      "endMs": 11154,
+      "cueMs": 29976
+    },
+    {
+      "segmentId": "event-reminders",
+      "phrase": "Décochez la case Rappels automatiques",
+      "startMs": 2937,
+      "endMs": 6900,
+      "cueMs": 42442
+    },
+    {
+      "segmentId": "event-reminders",
+      "phrase": "Son onglet Messages",
+      "startMs": 7413,
+      "endMs": 9798,
+      "cueMs": 46912
+    },
+    {
+      "segmentId": "withdrawal",
+      "phrase": "Décocher cette option coupe aussi",
+      "startMs": 11484,
+      "endMs": 14267,
+      "cueMs": 87884
+    },
+    {
+      "segmentId": "reply-to",
+      "phrase": "Saisissons benevoles arobase example point org",
+      "startMs": 5964,
+      "endMs": 9525,
+      "cueMs": 122102
+    },
+    {
+      "segmentId": "reply-to",
+      "phrase": "Cette adresse apparaît aussi",
+      "startMs": 11523,
+      "endMs": 18031,
+      "cueMs": 127661
+    },
+    {
+      "segmentId": "save",
+      "phrase": "Enregistrez les paramètres avant de les tester",
+      "startMs": 326,
+      "endMs": 2918,
+      "cueMs": 135219
+    },
+    {
+      "segmentId": "save",
+      "phrase": "Le message Paramètres enregistrés",
+      "startMs": 3524,
+      "endMs": 7305,
+      "cueMs": 138413
+    },
+    {
+      "segmentId": "test",
+      "phrase": "M’envoyer un email de test",
+      "startMs": 291,
+      "endMs": 5415,
+      "cueMs": 152699
+    },
+    {
+      "segmentId": "test",
+      "phrase": "Ouvrons le message reçu",
+      "startMs": 5830,
+      "endMs": 8903,
+      "cueMs": 158238
+    },
+    {
+      "segmentId": "result",
+      "phrase": "Dans Emails envoyés",
+      "startMs": 5626,
+      "endMs": 13418,
+      "cueMs": 185248
+    }
+  ],
+  "detailFrames": [
+    {
+      "startMs": 19882,
+      "endMs": 19883,
+      "x": 140,
+      "y": 223,
+      "width": 640,
+      "height": 400
+    }
+  ]
+}

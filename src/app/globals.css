@@ -214,3 +214,107 @@ html:has([data-theme-scope].dark) {
 .hydration-notice > p {
   margin-bottom: 1rem;
 }
+
+/* One-time hint on the « Frise » button of the public event page (#1407, part C): the three bars
+   of the icon draw in from the left once, and a neutral ring expands and fades around the button
+   twice. Decoration only: no text change, nothing announced, and the base state is the full icon
+   (keyframes only define the starting frame). Under « Réduire les animations » nothing replaces
+   it; in forced colours the ring is hidden. */
+@keyframes shift-view-bars-draw {
+  from { stroke-dashoffset: 1; }
+}
+
+@keyframes shift-view-ring {
+  0% { opacity: 0.55; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.12); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shift-view-hint {
+    position: relative;
+  }
+
+  .shift-view-hint .shift-view-bars path {
+    stroke-dasharray: 1;
+    animation: shift-view-bars-draw 900ms ease-out both;
+  }
+
+  .shift-view-hint .shift-view-bars path:nth-child(2) { animation-delay: 120ms; }
+  .shift-view-hint .shift-view-bars path:nth-child(3) { animation-delay: 240ms; }
+
+  /* A pseudo-element, never an outline: neutral gray-400, unlike the blue-600 focus ring. The ring
+     follows the button's own corners: « Frise » is rounded on its left side only. */
+  .shift-view-hint::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid #9ca3af;
+    border-radius: 11px 0 0 11px;
+    pointer-events: none;
+    opacity: 0;
+    animation: shift-view-ring 900ms ease-out 2;
+  }
+
+  /* Not started, and cancelled, while the button has the keyboard focus. */
+  .shift-view-hint:focus-visible .shift-view-bars path,
+  .shift-view-hint:focus-visible::after {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .shift-view-hint .shift-view-bars path {
+    animation: none;
+    stroke-dasharray: none;
+  }
+
+  .shift-view-hint::after {
+    content: none;
+    display: none;
+  }
+}
+
+
+/* Phone captures of the documentation, found by the size src/lib/doc-images.ts gives them
+   (422 × 928 upright, 928 × 422 turned): a phone is not stretched to the text column. The turned
+   phone takes the column up to 40rem; the upright one takes the share that keeps both at the same
+   scale (422 / 928 of it), and never less than 13.75rem so it stays readable on a narrow screen.
+   The picture is already a phone: no frame, corner or shadow of the other captures around it. */
+img[src^="/doc-img/"][width="422"][height="928"],
+img[src^="/doc-img/"][width="928"][height="422"] {
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+img[src^="/doc-img/"][width="928"][height="422"] {
+  width: 100%;
+  max-width: 40rem;
+}
+img[src^="/doc-img/"][width="422"][height="928"] {
+  width: clamp(13.75rem, 45.47%, 18.2rem);
+  max-width: 100%;
+}
+
+/* The book put before a link to the documentation on the public pages. The links written in React
+   carry the same drawing as an inline <svg> (src/components/DocIcon.tsx); the « En savoir
+   plus » lines the Markdown writes get it here, once at the start of the line, not before each link
+   of the sentence: the sentence stays a sentence. Decorative, in the text's own colour; in forced
+   colours it takes CanvasText, since a mask is painted with the background. */
+.doc-more::before {
+  content: "";
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 0.4em;
+  vertical-align: -0.2em;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6.5C10.5 5 8 4.5 4 4.5V18.5C8 18.5 10.5 19 12 20.5C13.5 19 16 18.5 20 18.5V4.5C16 4.5 13.5 5 12 6.5Z'/%3E%3Cpath d='M12 6.5V20.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6.5C10.5 5 8 4.5 4 4.5V18.5C8 18.5 10.5 19 12 20.5C13.5 19 16 18.5 20 18.5V4.5C16 4.5 13.5 5 12 6.5Z'/%3E%3Cpath d='M12 6.5V20.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@media (forced-colors: active) {
+  .doc-more::before {
+    background-color: CanvasText;
+    forced-color-adjust: none;
+  }
+}

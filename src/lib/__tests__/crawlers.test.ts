@@ -6,8 +6,16 @@ describe("apexRobotsRules", () => {
 
   it("allows every crawler, and names the search and AI crawlers, each group keeping the private areas closed", () => {
     expect(apexRobotsRules(disallow)).toEqual([
-      { userAgent: "*", allow: "/", disallow },
-      { userAgent: [...PUBLIC_CRAWLERS], allow: "/", disallow },
+      { userAgent: "*", allow: ["/"], disallow },
+      { userAgent: [...PUBLIC_CRAWLERS], allow: ["/"], disallow },
+    ])
+  })
+
+  it("repeats in each group the paths opened inside a closed area", () => {
+    const allow = ["/", "/api/public/organizations/*/logo"]
+    expect(apexRobotsRules(disallow, allow)).toEqual([
+      { userAgent: "*", allow, disallow },
+      { userAgent: [...PUBLIC_CRAWLERS], allow, disallow },
     ])
   })
 

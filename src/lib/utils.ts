@@ -25,6 +25,14 @@ export function formatCalendarDay(date: Date | string): string {
   return d.toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
 }
 
+
+
+/** The same calendar day as « 14/06/2026 », read in UTC like formatCalendarDay (#1595). */
+export function formatNumericCalendarDay(date: Date | string): string {
+  const d = typeof date === "string" ? new Date(date) : date
+  return d.toLocaleDateString("fr-FR", { timeZone: "UTC" })
+}
+
 export function formatShortDate(date: Date | string): string {
   const d = typeof date === "string" ? new Date(date) : date
   return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })

@@ -8,6 +8,7 @@ import { isValidWindow, localInputToUtc, WINDOW_ORDER_ERROR } from "@/lib/regist
 import { civilDateSchema, DATE_ORDER_ERROR, isOrderedPeriod } from "@/lib/civil-date"
 import { COORDINATE_PAIR_ERROR, isCoordinatePair } from "@/lib/map-link"
 import { ACCENT_KEYS } from "@/lib/event-accent"
+import { SHIFT_VIEW_SETTINGS } from "@/lib/shift-view"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { reportError } from "@/lib/report-error"
 import { REGISTRATION_ADMIN_SELECT } from "@/lib/admin-row-selects"
@@ -15,8 +16,10 @@ import { titlesMatch } from "@/lib/confirm-title"
 import { adminActor, diffFields, logEvent } from "@/lib/event-log"
 import { z } from "zod"
 import { validationError } from "@/lib/api-error"
+import { frontDeskExpiryRealignment } from "@/lib/front-desk-access"
 import { cappedText } from "@/lib/text-limits-schema"
-import { EVENT_LOCATION_MAX, EVENT_TITLE_MAX, MARKDOWN_TEXT_MAX, SHOW_NAME_MAX } from "@/lib/text-limits"
+import { showScheduleSchema } from "@/lib/show-schedule-schema"
+import { EVENT_LOCATION_MAX, EVENT_TITLE_MAX, MARKDOWN_TEXT_MAX } from "@/lib/text-limits"
 import { EVENT_PUBLIC_STATUSES } from "@/lib/statuses"
 import { isPublishing, publishBlocker } from "@/lib/event-publish"
 import { dayContactSchema } from "@/lib/day-contact"
@@ -27,13 +30,6 @@ import { eventDatesRefusalBody, eventDatesWorkloadCheck, type PersonFindings } f
 class EventDatesRefusal extends Error {
   constructor(readonly people: PersonFindings[]) { super("Workload protection refuses the new dates") }
 }
-
-const showSchema = z.object({
-  name: cappedText(SHOW_NAME_MAX, "Le nom du spectacle"),
-  date: civilDateSchema,
-  startTime: z.string(),
-  endTime: z.string(),
-})
 
 const schema = z.object({
   title: cappedText(EVENT_TITLE_MAX, "Le titre").min(1).optional(),
@@ -50,7 +46,7 @@ const schema = z.object({
   registrationsOpen: z.boolean().optional(),
   registrationOpensAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/).nullable().optional().or(z.literal("")),
   registrationClosesAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/).nullable().optional().or(z.literal("")),
-  showSchedule: z.array(showSchema).optional(),
+  showSchedule: showScheduleSchema.optional(),
   reminderMessage: z.string().max(2000).optional().nullable(),
   remindersEnabled: z.boolean().optional(),
   requirePhone: z.boolean().optional(),
@@ -60,6 +56,10 @@ const schema = z.object({
   shiftRosterEnabled: z.boolean().optional(),
   /** Accent colour of the public page (#300): a palette key, or null for the neutral header. */
   accentColorKey: z.enum(ACCENT_KEYS).optional().nullable(),
+  /** Default view of the shifts on the public page (#1407): auto, frise or liste. */
+  publicShiftView: z.enum(SHIFT_VIEW_SETTINGS).optional(),
+  /** Overlapping shifts allowed for the whole event (#1467): a strict boolean. */
+  overlapsAllowed: z.boolean().optional(),
   latitude: z.number().min(-90).max(90).nullable().optional(),
   longitude: z.number().min(-180).max(180).nullable().optional(),
   /** Day-of contact (#560), for registered volunteers only. Not in the event log: a phone number. */
@@ -97,13 +97,13 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const { db } = guard
 
   const { id } = await params
-  const body = await req.json()
+  const body = await req.json().catch(() => null)
   const parsed = schema.safeParse(body)
   if (!parsed.success) return validationError(parsed.error)
 
   const owned = await db.event.findFirst({
     where: { id },
-    select: { id: true, title: true, publicStatus: true, isListed: true, startDate: true, endDate: true, publicInstructions: true, remindersEnabled: true, requirePhone: true, requireEmailConfirmation: true, shiftRosterEnabled: true, cancelDeadlineDays: true, cancelDeadlineHours: true, registrationsOpen: true, registrationOpensAt: true, registrationClosesAt: true, organization: { select: { timeZone: true, publicationApprovedAt: true } } },
+    select: { id: true, title: true, publicStatus: true, isListed: true, startDate: true, endDate: true, publicInstructions: true, remindersEnabled: true, requirePhone: true, requireEmailConfirmation: true, shiftRosterEnabled: true, publicShiftView: true, overlapsAllowed: true, cancelDeadlineDays: true, cancelDeadlineHours: true, registrationsOpen: true, registrationOpensAt: true, registrationClosesAt: true, organization: { select: { timeZone: true, publicationApprovedAt: true } } },
   })
   if (!owned) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
 
@@ -143,7 +143,13 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       ? await db.$transaction(async (tx) => {
         const refused = await eventDatesWorkloadCheck(tx, id, { startDate: nextStart, endDate: nextEnd })
         if (refused.length > 0) throw new EventDatesRefusal(refused)
-        return tx.event.update({ where: { id }, data: updateData })
+        const updated = await tx.event.update({ where: { id }, data: updateData })
+        // The front-desk accesses still live follow the event's last day (their stored end was
+        // set at the invitation): see frontDeskExpiryRealignment.
+        if (data.endDate && data.endDate !== owned.endDate.toISOString().slice(0, 10)) {
+          await tx.adminEventAccess.updateMany(frontDeskExpiryRealignment(id, { endDate: new Date(data.endDate), timeZone: zone }, new Date()))
+        }
+        return updated
       })
       : await db.event.update({ where: { id }, data: updateData })
 
@@ -159,6 +165,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       "requirePhone",
       "requireEmailConfirmation",
       "shiftRosterEnabled",
+      "publicShiftView",
+      "overlapsAllowed",
       "cancelDeadlineDays",
       "cancelDeadlineHours",
       "isListed",

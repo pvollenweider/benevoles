@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { shiftCapacitySchema } from "@/lib/shift-capacity-schema"
 import { civilDateSchema } from "@/lib/civil-date"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { clockSchema } from "@/lib/shift-time"
@@ -20,7 +21,7 @@ const schema = z.object({
   from: civilDateSchema,
   startTime: clockSchema.optional(),
   endTime: clockSchema.optional(),
-  capacity: z.number().int().optional(),
+  capacity: shiftCapacitySchema.optional(),
   notifyVolunteers: z.boolean().optional(),
 })
 
@@ -37,7 +38,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { db } = guard
   const { id } = await params
 
-  const parsed = schema.safeParse(await req.json())
+  const parsed = schema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) return validationError(parsed.error, { useIssueMessage: true })
   const { from, notifyVolunteers, ...change } = parsed.data
 

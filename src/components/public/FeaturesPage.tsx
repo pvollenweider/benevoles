@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import StepBoxes, { NextStepBox } from "@/components/public/StepBoxes"
+import DocIcon from "@/components/DocIcon"
+import { PhoneIcon, PlanningIcon, ShareIcon } from "@/components/public/StepIcons"
 import { MAIN_CONTENT_ID } from "@/components/admin/SkipLink"
 import DocVideoInline from "@/components/videos/DocVideoInline"
 import CitationBlock from "@/components/public/CitationBlock"
@@ -51,7 +54,12 @@ export const ESSAY_PROSE_CLASS = `${PROSE_BASE_CLASS}
 
 export type FeaturesPageVariant = "features" | "essay"
 
-function ActionLinks({ actions }: { actions: FeatureAction[] }) {
+/** A link to the documentation (a guide page of the site), which gets a book before its words. */
+function isDocLink(href: string): boolean {
+  return href === "/doc" || href.startsWith("/doc/")
+}
+
+function ActionLinks({ actions, onDark = false }: { actions: FeatureAction[]; onDark?: boolean }) {
   if (actions.length === 0) return null
   return (
     <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
@@ -63,7 +71,11 @@ function ActionLinks({ actions }: { actions: FeatureAction[] }) {
             key={action.href}
             href={action.href}
             className={
-              primary
+              onDark
+                ? primary
+                  ? `inline-flex items-center gap-2 rounded-full border border-white bg-white px-6 py-3 text-base font-semibold text-blue-900 transition-colors hover:bg-blue-50 ${focusRing} focus-visible:outline-white`
+                  : `inline-flex items-center rounded py-2 text-base font-medium text-white underline underline-offset-4 hover:decoration-2 ${focusRing} focus-visible:outline-white`
+                : primary
                 ? `inline-flex items-center gap-2 rounded-full bg-blue-700 px-6 py-3 text-base font-semibold text-white hover:bg-blue-800 dark:bg-blue-300 dark:text-gray-950 dark:hover:bg-blue-200 border border-transparent transition-colors ${focusRing}`
                 : `inline-flex items-center py-2 text-base font-medium text-blue-700 dark:text-blue-300 underline underline-offset-4 hover:decoration-2 rounded ${focusRing}`
             }
@@ -74,6 +86,7 @@ function ActionLinks({ actions }: { actions: FeatureAction[] }) {
                 <path d="M2.5 4h15A1.5 1.5 0 0 1 19 5.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 1 14.5v-9A1.5 1.5 0 0 1 2.5 4Zm.4 1.5L10 10.2l7.1-4.7H2.9Zm14.6 1.3-7.1 4.7a.75.75 0 0 1-.8 0L2.5 6.8v7.7h15V6.8Z" />
               </svg>
             )}
+            {isDocLink(action.href) && <DocIcon className="mr-0" />}
             {action.label}
             {address && <span className="sr-only"> par email ({address})</span>}
             {primary && <span aria-hidden="true">→</span>}
@@ -84,13 +97,21 @@ function ActionLinks({ actions }: { actions: FeatureAction[] }) {
   )
 }
 
+/**
+ * The « En savoir plus : … » lines of the Markdown, which point to the documentation, get the class
+ * that puts a book before the line (`doc-more`, src/app/globals.css).
+ */
+function markDocMore(html: string): string {
+  return html.replace(/<p>(\s*En savoir plus\b)/g, '<p class="doc-more">$1')
+}
+
 /** A block's HTML with its inline players where its video lines stand and its citations drawn by the page. */
 function Parts({ parts, className = "", prose = FEATURES_PROSE_CLASS }: { parts: RenderedFeaturePart[]; className?: string; prose?: string }) {
   return (
     <div className={`${prose} ${className}`} style={pretty}>
       {parts.map((part, i) =>
         part.kind === "html" ? (
-          <div key={i} dangerouslySetInnerHTML={{ __html: part.html }} />
+          <div key={i} dangerouslySetInnerHTML={{ __html: markDocMore(part.html) }} />
         ) : part.kind === "video" ? (
           <DocVideoInline key={i} player={part.player} />
         ) : (
@@ -151,7 +172,83 @@ function Questions({ faq }: { faq: RenderedQuestion[] }) {
  * sections separated by space rather than rules, the lead size on the opening's first paragraph
  * only, and quotes drawn as a plain rule on the left (ESSAY_PROSE_CLASS).
  */
-export default function FeaturesPage({ page, eyebrow = "Fonctionnalités", variant = "features" }: { page: RenderedFeaturesPage; eyebrow?: string; variant?: FeaturesPageVariant }) {
+type FeaturesSection = RenderedFeaturesPage["sections"][number]
+
+/**
+ * The sections of the page, one after the other, the text and its picture on alternate sides. The
+ * « Démarrer » section is the page's call to action: it leaves the container and sits on a band of
+ * the action blue (StartBand), so it is seen from afar. The sections before and after it each keep
+ * the site container.
+ */
+function SectionList({ sections, sectionArt }: { sections: FeaturesSection[]; sectionArt?: (sectionId: string) => React.ReactNode }) {
+  const nodes: React.ReactNode[] = []
+  let run: React.ReactNode[] = []
+  const flush = () => {
+    if (run.length > 0) nodes.push(<div key={`run-${nodes.length}`} className={SITE_CONTAINER_CLASS}>{run}</div>)
+    run = []
+  }
+  sections.forEach((s, index) => {
+    if (s.id === "demarrer") {
+      flush()
+      nodes.push(<StartBand key={s.id} section={s} />)
+      return
+    }
+    const still = s.stills[0]
+    // A section without a still of its own may have a drawing (SectionPictures.tsx) in the same slot.
+    const art = still ? null : (sectionArt?.(s.id) ?? null)
+    const hasMedia = Boolean(still) || Boolean(art)
+    const flip = index % 2 === 1
+    run.push(
+      <section key={s.id} className="py-16 sm:py-20 border-b border-gray-100 dark:border-gray-800 last:border-b-0">
+        <div className={hasMedia ? "grid gap-10 lg:grid-cols-12 lg:gap-12 lg:items-start" : ""}>
+          <div className={hasMedia ? `lg:col-span-6 ${flip ? "lg:order-2 lg:col-start-7" : ""}` : ""}>
+            <h2 id={s.id} className="scroll-mt-6 text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-50 break-words" style={balance}>
+              {s.heading}
+            </h2>
+            {s.faq ? (
+              <Questions faq={s.faq} />
+            ) : s.steps ? (
+              <StepBoxes steps={s.steps.map((step, i) => ({ title: step.title.replace(/\.$/, ""), text: step.text, icon: STEP_PICTURES[i] }))}>
+                <NextStepBox />
+              </StepBoxes>
+            ) : (
+              <Parts parts={s.parts} className="mt-6" />
+            )}
+            <ActionLinks actions={s.actions} />
+          </div>
+          {hasMedia && (
+            <div className={`min-w-0 lg:col-span-6 lg:mt-14 ${flip ? "lg:order-1 lg:col-start-1" : ""} ${still ? "" : "flex lg:justify-center"}`}>
+              {still ? <Still still={still} /> : art}
+            </div>
+          )}
+        </div>
+      </section>,
+    )
+  })
+  flush()
+  return <>{nodes}</>
+}
+
+/** The « Démarrer » call to action, on a band of the action blue across the page: white text, a white button. */
+function StartBand({ section }: { section: FeaturesSection }) {
+  return (
+    <section aria-labelledby={section.id} className="bg-blue-900 py-16 sm:py-20 forced-colors:border-y forced-colors:border-[CanvasText]">
+      <div className={SITE_CONTAINER_CLASS}>
+        <div className="max-w-3xl">
+          <h2 id={section.id} className="scroll-mt-6 text-3xl font-bold tracking-tight text-white sm:text-4xl break-words" style={balance}>
+            {section.heading}
+          </h2>
+          <Parts parts={section.parts} className="mt-6 [&_p]:text-lg [&_p]:leading-relaxed" prose="max-w-none text-blue-100 [&_a]:rounded [&_a]:text-white [&_a]:underline [&_a]:underline-offset-2 [&_a:focus-visible]:outline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-2 [&_a:focus-visible]:outline-white [&_strong]:text-white" />
+          <ActionLinks actions={section.actions} onDark />
+        </div>
+      </div>
+    </section>
+  )
+}
+
+const STEP_PICTURES = [<PlanningIcon key="planning" />, <ShareIcon key="share" />, <PhoneIcon key="phone" />]
+
+export default function FeaturesPage({ page, eyebrow = "Fonctionnalités", variant = "features", picture = null, sectionArt }: { page: RenderedFeaturesPage; eyebrow?: string; variant?: FeaturesPageVariant; picture?: React.ReactNode; sectionArt?: (sectionId: string) => React.ReactNode }) {
   if (variant === "essay") return <EssayPage page={page} eyebrow={eyebrow} />
   const { intro, sections } = page
   const heroStill = intro.stills[0]
@@ -161,9 +258,12 @@ export default function FeaturesPage({ page, eyebrow = "Fonctionnalités", varia
   const heroMedia = Boolean(heroStill) || introVideos.length > 0
   return (
     <main id={MAIN_CONTENT_ID} tabIndex={-1} className="focus:outline-none">
+      {/* The opening sits on a tinted band, the same on every page of this layout; without a still or a
+          video, the page's own small drawing (PagePictures.tsx), if it has one, fills the right-hand side. */}
+      <div className="bg-blue-50 dark:bg-blue-950/40">
       <section className={`${SITE_CONTAINER_CLASS} pt-12 pb-16 sm:pt-16`}>
-        <div className={heroMedia ? "grid gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center" : "max-w-3xl"}>
-          <div>
+        <div className={heroMedia ? "grid gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center" : picture ? "grid gap-10 md:grid-cols-[minmax(0,1fr)_auto] md:items-center" : "max-w-3xl"}>
+          <div className={heroMedia || !picture ? undefined : "max-w-3xl"}>
             {/* The small label belongs to the title: an <hgroup>, so it reads as its lead-in, not a heading of its own. */}
             <hgroup>
               <p className="text-base font-semibold text-blue-700 dark:text-blue-300">{eyebrow}</p>
@@ -174,14 +274,17 @@ export default function FeaturesPage({ page, eyebrow = "Fonctionnalités", varia
             <Parts parts={introText} className="mt-6 [&_p]:text-lg sm:[&_p]:text-xl [&_p]:leading-relaxed" />
             <ActionLinks actions={intro.actions} />
           </div>
-          {heroMedia && (
+          {heroMedia ? (
             <div className="min-w-0">
               {heroStill && <Still still={heroStill} priority />}
               {introVideos.length > 0 && <Parts parts={introVideos} className="mt-4" />}
             </div>
+          ) : (
+            picture
           )}
         </div>
       </section>
+      </div>
 
       <nav aria-labelledby="features-toc" className="border-y border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950">
         <div className={`${SITE_CONTAINER_CLASS} py-6`}>
@@ -198,47 +301,7 @@ export default function FeaturesPage({ page, eyebrow = "Fonctionnalités", varia
         </div>
       </nav>
 
-      <div className={SITE_CONTAINER_CLASS}>
-        {sections.map((s, index) => {
-          const still = s.stills[0]
-          const flip = index % 2 === 1
-          return (
-            <section key={s.id} className="py-16 sm:py-20 border-b border-gray-100 dark:border-gray-800 last:border-b-0">
-              <div className={still ? "grid gap-10 lg:grid-cols-12 lg:gap-12 lg:items-start" : ""}>
-                <div className={still ? `lg:col-span-6 ${flip ? "lg:order-2 lg:col-start-7" : ""}` : ""}>
-                  <h2 id={s.id} className="scroll-mt-6 text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-50 break-words" style={balance}>
-                    {s.heading}
-                  </h2>
-                  {s.faq ? (
-                    <Questions faq={s.faq} />
-                  ) : s.steps ? (
-                    <ol role="list" className="mt-10 grid gap-10 md:grid-cols-3 md:gap-12">
-                      {s.steps.map((step, i) => (
-                        <li key={step.title}>
-                          <span aria-hidden="true" className="block text-5xl font-extrabold leading-none text-blue-700 dark:text-blue-300">{i + 1}</span>
-                          <h3 className="mt-4 text-xl font-semibold text-gray-900 dark:text-gray-50">
-                            <span className="sr-only">Étape {i + 1} : </span>
-                            {step.title.replace(/\.$/, "")}
-                          </h3>
-                          <p className="mt-3 max-w-[65ch] text-base leading-[1.75] text-gray-700 dark:text-gray-300" style={pretty}>{step.text}</p>
-                        </li>
-                      ))}
-                    </ol>
-                  ) : (
-                    <Parts parts={s.parts} className="mt-6" />
-                  )}
-                  <ActionLinks actions={s.actions} />
-                </div>
-                {still && (
-                  <div className={`min-w-0 lg:col-span-6 lg:mt-14 ${flip ? "lg:order-1 lg:col-start-1" : ""}`}>
-                    <Still still={still} />
-                  </div>
-                )}
-              </div>
-            </section>
-          )
-        })}
-      </div>
+      <SectionList sections={sections} sectionArt={sectionArt} />
     </main>
   )
 }

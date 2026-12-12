@@ -14,7 +14,7 @@
  * stay fast. The scoping logic itself is covered in prisma-org.test.ts.
  */
 
-import { describe, it, expect, vi, beforeEach } from "vitest"
+import { describe, it, expect, vi, beforeEach, beforeAll, afterAll } from "vitest"
 // Workload protection (#1171) runs on Postgres (src/__integration__/workload-policy.int.test.ts): off here.
 vi.mock("@/lib/workload-guard", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/workload-guard")>()),
@@ -29,8 +29,18 @@ vi.mock("@/lib/shift-swap-gate", () => ({ swapsShipped: () => true }))
 // ── Shared mocks ──────────────────────────────────────────────────────────────
 
 const requireOrgSessionMock = vi.fn()
+/** Set by the « Front desk » block: the real requireFrontDeskOrOrganizer, instead of the organiser passthrough. */
+const frontDeskGuard: { real: ((eventId: string) => Promise<unknown>) | null } = { real: null }
 vi.mock("@/lib/auth-guard", () => ({
   requireOrgSession: requireOrgSessionMock,
+  // The day-of and bulk routes ask requireFrontDeskOrOrganizer (#1142): for an organiser it is the
+  // same session, marked as such. The « Front desk » block at the end of this file swaps in the
+  // real guard (frontDeskGuard) to run its own cross-tenant cases.
+  requireFrontDeskOrOrganizer: async (eventId: string) => {
+    if (frontDeskGuard.real) return frontDeskGuard.real(eventId)
+    const g = await requireOrgSessionMock()
+    return g instanceof Response ? g : { ...g, access: "organizer", grant: null }
+  },
   getOrgContext: vi.fn(),
 }))
 
@@ -75,6 +85,7 @@ const prismaMock = {
     findFirst: vi.fn().mockResolvedValue(null), // holder of an invited address (#1053)
     deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
     create: vi.fn().mockResolvedValue({ id: "adm-new" }),
+    update: vi.fn(),
     count: vi.fn().mockResolvedValue(2),
     delete: vi.fn().mockResolvedValue({}),
   },
@@ -111,6 +122,12 @@ const prismaMock = {
 vi.mock("next/server", async (importOriginal) => ({ ...(await importOriginal<typeof import("next/server")>()), after: vi.fn() }))
 vi.mock("@/lib/push", () => ({ pushDeviceCount: vi.fn().mockResolvedValue(0), sendTargetedPush: vi.fn() }))
 vi.mock("@/lib/prisma", () => ({ prisma: prismaMock }))
+
+// The organisation-wide link lookup is mocked here: its own token/scoping tests live in
+// src/__tests__/security/org-personal-link-isolation.test.ts. These entries only keep the new
+// routes in the cross-tenant inventory.
+const orgLinkLookupMock = vi.hoisted(() => vi.fn())
+vi.mock("@/lib/org-link", () => ({ lookupOrgLink: orgLinkLookupMock, ensureOrgLink: vi.fn() }))
 // The targeted-message route hashes addresses for the "adresses à vérifier" warning (#599), which
 // needs AUTH_SECRET: mocked here like every other test that imports a module reaching @/lib/env.
 vi.mock("@/lib/env", () => ({ env: { AUTH_SECRET: "a".repeat(32), ADMIN_NOTIFICATION_EMAIL: undefined } }))
@@ -179,6 +196,7 @@ function mockScopedDb(overrides: DbOverrides = {}) {
     organization: {
       findUnique: vi.fn().mockResolvedValue({ id: ORG_A, name: "Org A" }),
       findFirst: vi.fn().mockResolvedValue({ id: ORG_A, name: "Org A" }),
+      ...((overrides.organization as object) ?? {}),
     },
     duplicateDismissal: {
       findMany: vi.fn().mockResolvedValue([]),
@@ -193,6 +211,14 @@ function mockScopedDb(overrides: DbOverrides = {}) {
       delete: vi.fn(),
       ...((overrides.eventGroupLink as object) ?? {}),
     },
+    shiftShareLink: {
+      findMany: vi.fn().mockResolvedValue([]),
+      findFirst: vi.fn().mockResolvedValue(null),
+      create: vi.fn().mockResolvedValue({ id: "slink-a", shiftId: "shift-a", code: "abcd2345", acceptsAfterClose: false }),
+      update: vi.fn(),
+      delete: vi.fn(),
+      ...((overrides.shiftShareLink as object) ?? {}),
+    },
     eventPage: {
       findMany: vi.fn().mockResolvedValue([]),
       findFirst: vi.fn().mockResolvedValue(null),
@@ -206,6 +232,13 @@ function mockScopedDb(overrides: DbOverrides = {}) {
       findFirst: vi.fn().mockResolvedValue(null),
       update: vi.fn(),
       ...((overrides.eventMilestone as object) ?? {}),
+    },
+    adminEventAccess: {
+      findFirst: vi.fn().mockResolvedValue(null),
+      findMany: vi.fn().mockResolvedValue([]),
+      create: vi.fn().mockResolvedValue({ id: "grant-a" }),
+      update: vi.fn().mockResolvedValue({ id: "grant-a" }),
+      ...((overrides.adminEventAccess as object) ?? {}),
     },
   }
 }
@@ -271,6 +304,15 @@ describe("Events — cross-tenant isolation", () => {
     setupGuard() // event.findFirst → null
     const res = await GET(makeRequest("/api/admin/events/evt-b/export/badges"), params("evt-b"))
     expect(res.status).toBe(404)
+  })
+
+  it("GET /api/admin/events/[id]/export/week-csv returns 404 for an org-B event, reading only the scoped client (#1507)", async () => {
+    const { GET } = await import("@/app/api/admin/events/[id]/export/week-csv/route")
+    const db = setupGuard() // event.findFirst → null
+    const res = await GET(makeRequest("/api/admin/events/evt-b/export/week-csv"), params("evt-b"))
+    expect(res.status).toBe(404)
+    expect(db.event.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "evt-b" } }))
+    expect(prismaMock.event.findFirst).not.toHaveBeenCalled()
   })
 
   it("GET /api/admin/events/[id]/export/attendance returns 404 for an org-B event", async () => {
@@ -1284,7 +1326,7 @@ describe("Shifts — cross-tenant isolation", () => {
     const db = { ...mockScopedDb(), messageTemplate: { findFirst: vi.fn().mockResolvedValue(null), update, delete: del } }
     requireOrgSessionMock.mockResolvedValue({ db, organizationId: ORG_A, session: SESSION_A })
     const p = { params: Promise.resolve({ id: "tpl-b" }) }
-    expect((await mod.PATCH(makeRequest("/api/admin/settings/message-templates/tpl-b", "PATCH", { name: "X", subject: "x", body: "y" }), p)).status).toBe(404)
+    expect((await mod.PATCH(makeRequest("/api/admin/settings/message-templates/tpl-b", "PATCH", { name: "X", category: "Après", subject: "x", body: "y" }), p)).status).toBe(404)
     expect((await mod.DELETE(makeRequest("/api/admin/settings/message-templates/tpl-b", "DELETE"), p)).status).toBe(404)
     expect(update).not.toHaveBeenCalled()
     expect(del).not.toHaveBeenCalled()
@@ -1523,6 +1565,43 @@ describe("Registrations — cross-tenant isolation", () => {
     expect(prismaMock.registration.update).not.toHaveBeenCalled()
   })
 
+  it("POST /api/admin/events/[id]/registrations/bulk: the absence actions return 404 for an org-B event and write nothing (#1141)", async () => {
+    const { POST } = await import("@/app/api/admin/events/[id]/registrations/bulk/route")
+    for (const action of ["mark_absent", "undo_absent"]) {
+      const findMany = vi.fn()
+      const updateMany = vi.fn()
+      setupGuard({ registration: { findMany, updateMany } }) // event.findFirst → null
+      const res = await POST(
+        makeRequest("/api/admin/events/evt-b/registrations/bulk", "POST", { action, registrationIds: ["reg-b"] }),
+        params("evt-b"),
+      )
+      expect(res.status, action).toBe(404)
+      expect(findMany).not.toHaveBeenCalled()
+      expect(updateMany).not.toHaveBeenCalled()
+    }
+  })
+
+  it("POST /api/admin/events/[id]/registrations/bulk: the absence actions return 404 when a selected registration is org-B's, and mark nobody (#1141)", async () => {
+    const { POST } = await import("@/app/api/admin/events/[id]/registrations/bulk/route")
+    for (const action of ["mark_absent", "undo_absent"]) {
+      // The scoped client finds org-A's registration only: reg-b is not visible.
+      const findMany = vi.fn().mockResolvedValue([{ id: "reg-a", eventId: "evt-a", shiftId: "shift-a", status: "active" }])
+      const updateMany = vi.fn()
+      setupGuard({
+        event: { findFirst: vi.fn().mockResolvedValue({ id: "evt-a", title: "A", organization: { slug: "a" } }) },
+        registration: { findMany, updateMany },
+      })
+      const res = await POST(
+        makeRequest("/api/admin/events/evt-a/registrations/bulk", "POST", { action, registrationIds: ["reg-a", "reg-b"] }),
+        params("evt-a"),
+      )
+      expect(res.status, action).toBe(404)
+      expect(findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { id: { in: ["reg-a", "reg-b"] }, eventId: "evt-a" } }))
+      // All or nothing: org-A's own registration is not marked either.
+      expect(updateMany).not.toHaveBeenCalled()
+    }
+  })
+
   it("POST /api/admin/events/[id]/registrations/bulk returns 404 when a selected registration is org-B's", async () => {
     const { POST } = await import("@/app/api/admin/events/[id]/registrations/bulk/route")
     setupGuard({
@@ -1569,7 +1648,7 @@ describe("Admin settings — cross-tenant isolation", () => {
 
     const res = await DELETE(makeRequest("/api/admin/settings/admins/adm-b", "DELETE"), params("adm-b"))
     expect(res.status).toBe(404)
-    expect(prismaMock.adminUser.findFirst.mock.calls[0][0].where).toEqual({ id: "adm-b", organizationId: ORG_A })
+    expect(prismaMock.adminUser.findFirst.mock.calls[0][0].where).toEqual({ id: "adm-b", organizationId: ORG_A, role: { in: ["admin", "organizer"] } })
     expect(prismaMock.adminUser.delete).not.toHaveBeenCalled()
   })
 
@@ -1772,7 +1851,7 @@ describe("Milestones — cross-tenant isolation", () => {
       params("evt-a"),
     )
     expect(res.status).toBe(422)
-    expect(db.adminUser.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "adm-b", organizationId: ORG_A, isActive: true } }))
+    expect(db.adminUser.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "adm-b", organizationId: ORG_A, isActive: true, role: { in: ["admin", "organizer", "super_admin"] } } }))
     expect(create).not.toHaveBeenCalled()
   })
 
@@ -1789,7 +1868,7 @@ describe("Milestones — cross-tenant isolation", () => {
       { params: Promise.resolve({ id: "evt-a", milestoneId: "m-a" }) },
     )
     expect(res.status).toBe(422)
-    expect(db.adminUser.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "adm-b", organizationId: ORG_A, isActive: true } }))
+    expect(db.adminUser.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "adm-b", organizationId: ORG_A, isActive: true, role: { in: ["admin", "organizer", "super_admin"] } } }))
     expect(db.eventMilestone.update).not.toHaveBeenCalled()
     expect(prismaMock.adminUser.findUnique).not.toHaveBeenCalled()
   })
@@ -1861,6 +1940,55 @@ describe("Group links — cross-tenant isolation (#947)", () => {
     const { GET } = await import("@/app/api/admin/events/[id]/qr/route")
     setupGuard({ event: { findFirst: vi.fn().mockResolvedValue({ slug: "fete", title: "Fête", organization: { slug: "org-a" } }) } })
     const res = await GET(makeRequest("/api/admin/events/evt-a/qr?link=link-b"), params("evt-a"))
+    expect(res.status).toBe(404)
+  })
+})
+
+// ── Share link for one shift (#1386) ─────────────────────────────────────────
+
+describe("Shift share links — cross-tenant isolation (#1386)", () => {
+  beforeEach(() => vi.clearAllMocks())
+  const linkParams = (id: string, linkId: string) => ({ params: Promise.resolve({ id, linkId }) })
+  const ORG_A_EVENT = { id: "evt-a", slug: "fete", organization: { slug: "org-a" } }
+
+  it("POST /api/admin/events/[id]/shift-links returns 404 for an org-B event and creates nothing", async () => {
+    const { POST } = await import("@/app/api/admin/events/[id]/shift-links/route")
+    const db = setupGuard()
+    const res = await POST(makeRequest("/api/admin/events/evt-b/shift-links", "POST", { shiftId: "shift-b" }), params("evt-b"))
+    expect(res.status).toBe(404)
+    expect(db.shift.findFirst).not.toHaveBeenCalled()
+    expect(db.shiftShareLink.create).not.toHaveBeenCalled()
+  })
+
+  it("POST /api/admin/events/[id]/shift-links returns 404 for an org-B shift of an org-A event", async () => {
+    const { POST } = await import("@/app/api/admin/events/[id]/shift-links/route")
+    const db = setupGuard({ event: { findFirst: vi.fn().mockResolvedValue(ORG_A_EVENT) } }) // shift.findFirst → null
+    const res = await POST(makeRequest("/api/admin/events/evt-a/shift-links", "POST", { shiftId: "shift-b" }), params("evt-a"))
+    expect(res.status).toBe(404)
+    expect(db.shiftShareLink.create).not.toHaveBeenCalled()
+  })
+
+  it("PATCH /api/admin/events/[id]/shift-links/[linkId] returns 404 for an org-B event", async () => {
+    const { PATCH } = await import("@/app/api/admin/events/[id]/shift-links/[linkId]/route")
+    const db = setupGuard()
+    const res = await PATCH(makeRequest("/api/admin/events/evt-b/shift-links/link-b", "PATCH", { acceptsAfterClose: true }), linkParams("evt-b", "link-b"))
+    expect(res.status).toBe(404)
+    expect(db.shiftShareLink.update).not.toHaveBeenCalled()
+  })
+
+  it("PATCH of an org-B link through an org-A event returns 404, read only through the scoped client", async () => {
+    const { PATCH } = await import("@/app/api/admin/events/[id]/shift-links/[linkId]/route")
+    const db = setupGuard({ event: { findFirst: vi.fn().mockResolvedValue(ORG_A_EVENT) } }) // link lookup → null
+    const res = await PATCH(makeRequest("/api/admin/events/evt-a/shift-links/link-b", "PATCH", { acceptsAfterClose: true }), linkParams("evt-a", "link-b"))
+    expect(res.status).toBe(404)
+    expect(db.shiftShareLink.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "link-b", eventId: "evt-a" } }))
+    expect(db.shiftShareLink.update).not.toHaveBeenCalled()
+  })
+
+  it("GET /api/admin/events/[id]/shift-links/[linkId]/qr returns 404 for an org-B link", async () => {
+    const { GET } = await import("@/app/api/admin/events/[id]/shift-links/[linkId]/qr/route")
+    setupGuard({ event: { findFirst: vi.fn().mockResolvedValue({ slug: "fete", organization: { slug: "org-a" } }) } })
+    const res = await GET(makeRequest("/api/admin/events/evt-a/shift-links/link-b/qr"), linkParams("evt-a", "link-b"))
     expect(res.status).toBe(404)
   })
 })
@@ -2224,6 +2352,15 @@ describe("Sectors — cross-tenant isolation (#1147)", () => {
     expect((await mode.PUT(makeRequest("/api/admin/events/evt-b/sectors/mode", "PUT", { enabled: false }), params("evt-b"))).status).toBe(404)
     expect(db.$transaction).not.toHaveBeenCalled()
     expect(tx.event.update).not.toHaveBeenCalled()
+  })
+
+  it("PUT sectors/public (#1469) returns 404 for an org-B event and changes nothing", async () => {
+    const route = await import("@/app/api/admin/events/[id]/sectors/public/route")
+    const update = vi.fn()
+    const db = setupGuard({ event: { findFirst: vi.fn().mockResolvedValue(null), update } })
+    expect((await route.PUT(makeRequest("/api/admin/events/evt-b/sectors/public", "PUT", { enabled: true }), params("evt-b"))).status).toBe(404)
+    expect(db.event.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "evt-b" } }))
+    expect(update).not.toHaveBeenCalled()
   })
 
   it("an org-B sector through an org-A event is not found: the row locks filter on the event and the organisation", async () => {
@@ -3009,9 +3146,9 @@ describe("Members, templates, team, password, invitation — cross-tenant isolat
     Object.assign(db, extra)
     expect((await GET()).status).toBe(200)
     expect(extra.messageTemplate.findMany).toHaveBeenCalledOnce()
-    const res = await POST(makeRequest("/api/admin/settings/message-templates", "POST", { name: "Rappel", subject: "Rappel", body: "Bonjour" }))
+    const res = await POST(makeRequest("/api/admin/settings/message-templates", "POST", { name: "Rappel", category: "Après", subject: "Rappel", body: "Bonjour" }))
     expect(res.status).toBeLessThan(300)
-    expect(extra.messageTemplate.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ organizationId: ORG_A }) }))
+    expect(extra.messageTemplate.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ organizationId: ORG_A, category: "Après" }) }))
   })
 
   it("PATCH /api/admin/settings/admins/[id] returns 404 for an org-B admin and changes nothing", async () => {
@@ -3022,7 +3159,7 @@ describe("Members, templates, team, password, invitation — cross-tenant isolat
     Object.assign(prismaMock.adminUser, { update })
     const res = await PATCH(makeRequest("/api/admin/settings/admins/adm-b", "PATCH", { role: "organizer" }), params("adm-b"))
     expect(res.status).toBe(404)
-    expect(prismaMock.adminUser.findFirst.mock.calls[0][0].where).toEqual({ id: "adm-b", organizationId: ORG_A })
+    expect(prismaMock.adminUser.findFirst.mock.calls[0][0].where).toEqual({ id: "adm-b", organizationId: ORG_A, role: { in: ["admin", "organizer"] } })
     expect(update).not.toHaveBeenCalled()
   })
 
@@ -3043,5 +3180,227 @@ describe("Members, templates, team, password, invitation — cross-tenant isolat
     expect((await GET(makeRequest("/api/admin/accept-invite?token=unknown"))).status).toBe(404)
     expect((await POST(makeRequest("/api/admin/accept-invite", "POST", { token: "unknown", password: "Un-mot-de-passe-solide-2026" }))).status).toBe(404)
     expect(updateMany).not.toHaveBeenCalled()
+  })
+})
+
+// ── Front-desk access, owner side (#1142) ─────────────────────────────────────
+// The routes an owner uses to create, list, resend and revoke an access. The guard here is the
+// mocked requireOrgSession (as for every other route of this file): the point is that the route
+// only ever reads its event through the caller's scoped client.
+describe("Front-desk access, owner side — cross-tenant isolation (#1142)", () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  const eventParams = (id: string) => ({ params: Promise.resolve({ id }) })
+  const accessParams = (id: string, accessId: string) => ({ params: Promise.resolve({ id, accessId }) })
+
+  it("GET /api/admin/events/[id]/front-desk-access returns 404 for an org-B event and lists nothing", async () => {
+    const { GET } = await import("@/app/api/admin/events/[id]/front-desk-access/route")
+    const db = setupGuard()
+    const res = await GET(makeRequest("/api/admin/events/evt-b/front-desk-access"), eventParams("evt-b"))
+    expect(res.status).toBe(404)
+    expect(db.adminEventAccess.findMany).not.toHaveBeenCalled()
+  })
+
+  it("POST /api/admin/events/[id]/front-desk-access creates no account and no grant for an org-B event", async () => {
+    const { POST } = await import("@/app/api/admin/events/[id]/front-desk-access/route")
+    const db = setupGuard({ organization: { findUnique: vi.fn().mockResolvedValue({ id: ORG_A, name: "Org A", outboundEmailApprovedAt: new Date("2026-01-01T00:00:00Z") }) } })
+    const res = await POST(makeRequest("/api/admin/events/evt-b/front-desk-access", "POST", { name: "Léa Favre", email: "lea.favre@example.org" }), eventParams("evt-b"))
+    expect(res.status).toBe(404)
+    expect(db.adminEventAccess.create).not.toHaveBeenCalled()
+    expect(prismaMock.adminUser.create).not.toHaveBeenCalled()
+  })
+
+  it("POST gives an address held by another organisation the same 202 as a free one, and creates nothing", async () => {
+    const { POST } = await import("@/app/api/admin/events/[id]/front-desk-access/route")
+    const db = setupGuard({ organization: { findUnique: vi.fn().mockResolvedValue({ id: ORG_A, name: "Org A", outboundEmailApprovedAt: new Date("2026-01-01T00:00:00Z") }) } })
+    db.event.findFirst.mockResolvedValue({ id: "evt-a", title: "Fête du village", startDate: new Date("2027-06-12T00:00:00Z"), endDate: new Date("2027-06-14T00:00:00Z"), organization: { name: "Org A", timeZone: "Europe/Zurich" } })
+    prismaMock.adminUser.findFirst.mockResolvedValue({ id: "adm-b", organizationId: "org-b", name: "Léa Favre", email: "lea.favre@example.org", role: "front_desk", isActive: true, setupTokenHash: null, setupTokenExpiresAt: null })
+    const res = await POST(makeRequest("/api/admin/events/evt-a/front-desk-access", "POST", { name: "Léa Favre", email: "lea.favre@example.org" }), eventParams("evt-a"))
+    expect(res.status).toBe(202)
+    expect(await res.json()).toEqual({ accepted: true })
+    expect(db.adminEventAccess.create).not.toHaveBeenCalled()
+    expect(prismaMock.adminUser.create).not.toHaveBeenCalled()
+  })
+
+  it("DELETE /api/admin/events/[id]/front-desk-access/[accessId] returns 404 for an org-B event or another event's access", async () => {
+    const { DELETE } = await import("@/app/api/admin/events/[id]/front-desk-access/[accessId]/route")
+    const db = setupGuard()
+    expect((await DELETE(makeRequest("/api/admin/events/evt-b/front-desk-access/gr-b", "DELETE"), accessParams("evt-b", "gr-b"))).status).toBe(404)
+    expect((await DELETE(makeRequest("/api/admin/events/evt-a/front-desk-access/gr-b", "DELETE"), accessParams("evt-a", "gr-b"))).status).toBe(404)
+    expect(db.adminEventAccess.update).not.toHaveBeenCalled()
+    expect(prismaMock.adminUser.update).not.toHaveBeenCalled()
+  })
+
+  it("POST .../[accessId]/resend returns 404 for an org-B event or another event's access, and sends nothing", async () => {
+    const { POST } = await import("@/app/api/admin/events/[id]/front-desk-access/[accessId]/resend/route")
+    const db = setupGuard()
+    expect((await POST(makeRequest("/api/admin/events/evt-b/front-desk-access/gr-b/resend", "POST"), accessParams("evt-b", "gr-b"))).status).toBe(404)
+    expect((await POST(makeRequest("/api/admin/events/evt-a/front-desk-access/gr-b/resend", "POST"), accessParams("evt-a", "gr-b"))).status).toBe(404)
+    expect(db.adminEventAccess.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "gr-b", eventId: "evt-a" } }))
+    expect(prismaMock.adminUser.update).not.toHaveBeenCalled()
+  })
+
+  it("GET lists only the event's rows through the scoped client, never the raw one", async () => {
+    const { GET } = await import("@/app/api/admin/events/[id]/front-desk-access/route")
+    const db = setupGuard({
+      event: { findFirst: vi.fn().mockResolvedValue({ id: "evt-a" }) },
+      adminEventAccess: { findMany: vi.fn().mockResolvedValue([]) },
+    })
+    expect((await GET(makeRequest("/api/admin/events/evt-a/front-desk-access"), eventParams("evt-a"))).status).toBe(200)
+    expect(db.adminEventAccess.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ eventId: "evt-a" }) }))
+  })
+})
+
+// ── Front desk (#1142) ────────────────────────────────────────────────────────
+// The guard of the two routes a front-desk account reaches, the real one this time (the rest of
+// this file mocks auth-guard): a grant never crosses to another organisation's event, whatever
+// the database returns, and the route then reads only through the organisation's scoped client.
+describe("Front desk — cross-tenant isolation (#1142)", () => {
+  const authMock = vi.fn()
+  const grantFindFirst = vi.fn()
+  let scoped: ReturnType<typeof mockScopedDb>
+  const registrationUpdateMany = vi.fn()
+
+  // Colette Favre, front-desk account of org A, granted on org A's event evt-a.
+  const COLETTE = { user: { id: "adm-colette", name: "Colette Favre", email: "colette.favre@example.org", role: "front_desk", organizationId: ORG_A } }
+  const eventRow = (over: Record<string, unknown> = {}) => ({
+    id: "evt-a", organizationId: ORG_A, publicStatus: "published", title: "Fête du village",
+    startDate: new Date("2027-06-12T00:00:00Z"), endDate: new Date("2027-06-14T00:00:00Z"),
+    organization: { name: "Org A", timeZone: "Europe/Zurich" },
+    ...over,
+  })
+  const grantRow = (over: Record<string, unknown> = {}) => ({
+    id: "grant-1", adminUserId: "adm-colette", eventId: "evt-a", organizationId: ORG_A, expiresAt: null, revokedAt: null,
+    adminUser: { organizationId: ORG_A, isActive: true, role: "front_desk" },
+    event: eventRow(),
+    ...over,
+  })
+  const extra = prismaMock as unknown as Record<string, unknown>
+
+  beforeAll(async () => {
+    vi.doMock("@/auth", () => ({ auth: authMock, signIn: vi.fn(), signOut: vi.fn(), unstable_update: vi.fn(), handlers: {} }))
+    const actual = await vi.importActual<typeof import("@/lib/auth-guard")>("@/lib/auth-guard")
+    frontDeskGuard.real = (eventId) => actual.requireFrontDeskOrOrganizer(eventId)
+  })
+  afterAll(() => {
+    frontDeskGuard.real = null
+    vi.doUnmock("@/auth")
+    delete extra.adminEventAccess
+    delete extra.$extends
+  })
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    authMock.mockResolvedValue(COLETTE)
+    prismaMock.organization.findUnique.mockResolvedValue({ name: "Org A", timeZone: null, active: true })
+    grantFindFirst.mockResolvedValue(grantRow())
+    registrationUpdateMany.mockResolvedValue({ count: 0 })
+    scoped = mockScopedDb({ registration: { updateMany: registrationUpdateMany } })
+    extra.adminEventAccess = { findFirst: grantFindFirst }
+    // getOrgClient(organizationId): the scoped client, which only ever sees org A's rows here.
+    extra.$extends = () => scoped
+  })
+
+  const bulkBody = { action: "check_in", registrationIds: ["reg-a", "reg-b"] }
+
+  it("GET /api/admin/events/[id]/day-of: a grant on org A's event gives nothing on an org-B event — 403, nothing read", async () => {
+    const { GET } = await import("@/app/api/admin/events/[id]/day-of/route")
+    const res = await GET(makeRequest("/api/admin/events/evt-b/day-of"), params("evt-b"))
+    expect(res.status).toBe(403)
+    // The grant was asked for that event, in the caller's organisation, with an event of that organisation.
+    expect(grantFindFirst.mock.calls[0][0].where).toMatchObject({ adminUserId: "adm-colette", eventId: "evt-b", organizationId: ORG_A, event: { organizationId: ORG_A } })
+    expect(scoped.event.findFirst).not.toHaveBeenCalled()
+    expect(prismaMock.event.findFirst).not.toHaveBeenCalled()
+  })
+
+  it("POST /api/admin/events/[id]/registrations/bulk: the same for an org-B event — 403, nothing read or written", async () => {
+    const { POST } = await import("@/app/api/admin/events/[id]/registrations/bulk/route")
+    const res = await POST(makeRequest("/api/admin/events/evt-b/registrations/bulk", "POST", bulkBody), params("evt-b"))
+    expect(res.status).toBe(403)
+    expect(scoped.event.findFirst).not.toHaveBeenCalled()
+    expect(scoped.registration.findMany).not.toHaveBeenCalled()
+    expect(registrationUpdateMany).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ["a grant row of org B on its own event", grantRow({ organizationId: "org-b", eventId: "evt-b", event: eventRow({ id: "evt-b", organizationId: "org-b", organization: { name: "Org B", timeZone: "Europe/Zurich" } }) })],
+    ["a grant row of org A pointing to an org-B event", grantRow({ eventId: "evt-b", event: eventRow({ id: "evt-b", organizationId: "org-b", organization: { name: "Org B", timeZone: "Europe/Zurich" } }) })],
+    ["a grant row of an org-B account", grantRow({ eventId: "evt-b", adminUser: { organizationId: "org-b", isActive: true, role: "front_desk" }, event: eventRow({ id: "evt-b" }) })],
+  ])("even if the database returned %s, both routes refuse — 403", async (_label, row) => {
+    grantFindFirst.mockResolvedValue(row)
+    const dayOf = await import("@/app/api/admin/events/[id]/day-of/route")
+    expect((await dayOf.GET(makeRequest("/api/admin/events/evt-b/day-of"), params("evt-b"))).status).toBe(403)
+    const bulk = await import("@/app/api/admin/events/[id]/registrations/bulk/route")
+    expect((await bulk.POST(makeRequest("/api/admin/events/evt-b/registrations/bulk", "POST", bulkBody), params("evt-b"))).status).toBe(403)
+    expect(scoped.event.findFirst).not.toHaveBeenCalled()
+    expect(registrationUpdateMany).not.toHaveBeenCalled()
+  })
+
+  it("POST bulk on the granted event with an org-B registration in the selection: 404 as a whole, nothing written", async () => {
+    const { POST } = await import("@/app/api/admin/events/[id]/registrations/bulk/route")
+    scoped.event.findFirst.mockResolvedValue({ id: "evt-a", title: "Fête du village", organization: { slug: "org-a" } })
+    // The scoped read only returns org A's registration of this event: reg-b (org B) is missing.
+    scoped.registration.findMany.mockResolvedValue([{ id: "reg-a", eventId: "evt-a", shiftId: "s1", status: "active", volunteer: { id: "v1", firstName: "Nadia", lastName: "Rochat", email: null }, shift: { roleName: "Accueil" } }])
+    const res = await POST(makeRequest("/api/admin/events/evt-a/registrations/bulk", "POST", bulkBody), params("evt-a"))
+    expect(res.status).toBe(404)
+    expect(scoped.registration.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { id: { in: ["reg-a", "reg-b"] }, eventId: "evt-a" } }))
+    expect(registrationUpdateMany).not.toHaveBeenCalled()
+    expect(prismaMock.registration.update).not.toHaveBeenCalled()
+  })
+
+  it("the routes read through the caller's own organisation: the scoped client is the one of the session, never the event's", async () => {
+    const extendsSpy = vi.fn(() => scoped)
+    extra.$extends = extendsSpy
+    const { GET } = await import("@/app/api/admin/events/[id]/day-of/route")
+    const res = await GET(makeRequest("/api/admin/events/evt-a/day-of"), params("evt-a"))
+    // Past the guard; the scoped mock has no such event (404), read through the scoped client only.
+    expect(res.status).toBe(404)
+    expect(extendsSpy).toHaveBeenCalledTimes(1)
+    expect(scoped.event.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "evt-a" } }))
+    expect(prismaMock.event.findFirst).not.toHaveBeenCalled()
+  })
+
+  it("a front-desk account of org B gets nothing on org A's event, whatever grant it holds at home", async () => {
+    authMock.mockResolvedValue({ user: { ...COLETTE.user, id: "adm-paulo", organizationId: "org-b" } })
+    grantFindFirst.mockResolvedValue(null) // no row matches { organizationId: "org-b", eventId: "evt-a", event: { organizationId: "org-b" } }
+    const { GET } = await import("@/app/api/admin/events/[id]/day-of/route")
+    expect((await GET(makeRequest("/api/admin/events/evt-a/day-of"), params("evt-a"))).status).toBe(403)
+    expect(grantFindFirst.mock.calls[0][0].where).toMatchObject({ adminUserId: "adm-paulo", eventId: "evt-a", organizationId: "org-b", event: { organizationId: "org-b" } })
+    expect(scoped.event.findFirst).not.toHaveBeenCalled()
+  })
+})
+
+// ── Organisation-wide personal link (#1429) ─────────────────────────────────
+
+describe("Organisation-wide personal link — cross-tenant isolation (#1429)", () => {
+  const targetA = {
+    id: "vol-a", organizationId: ORG_A, firstName: "Même", lastName: "Adresse", email: "same@example.ch",
+    organization: { id: ORG_A, name: "Org A", slug: "org-a", timeZone: "Europe/Zurich", active: true, suspendedAt: null },
+  }
+
+  it("DELETE /api/public/mes-inscriptions/[token] answers 404 for a registration id of another organisation", async () => {
+    orgLinkLookupMock.mockResolvedValue(targetA)
+    prismaMock.registration.findFirst.mockResolvedValueOnce(null) // the id is org-B's
+    const { DELETE } = await import("@/app/api/public/mes-inscriptions/[token]/route")
+    const res = await DELETE(
+      makeRequest("/api/public/mes-inscriptions/tok-a", "DELETE", { registrationId: "reg-b" }),
+      { params: Promise.resolve({ token: "tok-a" }) },
+    )
+    expect(res.status).toBe(404)
+    expect(prismaMock.registration.findFirst.mock.calls.at(-1)?.[0].where).toMatchObject({
+      id: "reg-b",
+      volunteerId: "vol-a",
+      event: { organizationId: ORG_A },
+    })
+  })
+
+  it("POST /api/public/registrations/[token]/org-link answers 404 for an event token of another organisation", async () => {
+    prismaMock.registration.findFirst.mockResolvedValueOnce(null) // the scoped lookup finds nothing
+    const { POST } = await import("@/app/api/public/registrations/[token]/org-link/route")
+    const res = await POST(
+      makeRequest("/api/public/registrations/tok-b/org-link", "POST"),
+      { params: Promise.resolve({ token: "tok-b" }) },
+    )
+    expect(res.status).toBe(404)
   })
 })

@@ -2,7 +2,7 @@
 
 benevol.app vise le niveau **AA des WCAG 2.2**. Cette page dit ce qui a été vérifié, comment, et ce qui ne l'est pas encore.
 
-Déclaration établie le 5 octobre 2026, mise à jour le 14 novembre 2026, sur la base d'une auto-évaluation à la même date.
+Déclaration établie le 5 octobre 2026, mise à jour le 26 novembre 2026, sur la base d'une auto-évaluation à la même date.
 
 ## Périmètre
 
@@ -28,12 +28,12 @@ Parcours concernés : découvrir un événement ; choisir ses créneaux ; rempli
 
 - Aucun essai complet avec un lecteur d'écran (NVDA, JAWS, VoiceOver) n'a encore été mené sur ces parcours.
 - Aucun audit n'a été réalisé par un organisme indépendant.
-- Certains écrans ne sont pas encore analysés automatiquement : la page du responsable de secteur, la confirmation d'une inscription, l'acceptation d'une place de liste d'attente et les conditions d'utilisation ; dans l'administration, les journaux, les paramètres des emails, les modèles de messages, les pages des disponibilités datées et des affectations en brouillon (en bêta) et une partie des fenêtres qui s'ouvrent par-dessus la page.
+- Certains écrans ne sont pas encore analysés automatiquement : la page du responsable de secteur, la confirmation d'une inscription et l'acceptation d'une place de liste d'attente (seul leur message « Réessaie dans une heure », affiché quand trop de liens ont été ouverts depuis le même réseau, l'est, comme celui de la page « Je ne peux pas »), et les conditions d'utilisation ; dans l'administration, les journaux, les paramètres des emails, les modèles de messages, les pages des disponibilités datées et des affectations en brouillon (en bêta) et une partie des fenêtres qui s'ouvrent par-dessus la page.
 - Le formulaire d'inscription, surtout utilisé sur téléphone, n'est analysé qu'en affichage ordinateur.
 
 ## Limites connues
 
-- Le **planning** d'une journée s'affiche par défaut en frise horizontale, qu'il faut faire défiler latéralement sur un petit écran. Le bouton « Liste », au-dessus du planning, présente les mêmes créneaux heure par heure, sans défilement horizontal ; ce choix est mémorisé sur l'appareil.
+- Le **planning** d'une journée s'affiche par défaut en **frise** dès qu'un écran assez large peut la montrer, même si la journée est longue : sur un téléphone tenu droit, c'est la **liste** quand la frise n'y serait pas lisible, et sur un écran plus large (téléphone tourné, tablette, ordinateur zoomé) la frise peut demander de **faire défiler latéralement** pour voir toutes les plages. Une saison de permanences de 28 jours ou plus s'affiche toujours en **liste**, quel que soit l'écran. L'organisation peut choisir pour son événement « Automatique », « Frise » ou « Liste » ; le défaut « Frise » impose la frise sur tous les écrans, y compris sur un téléphone, où il faut parfois la faire défiler sur le côté, une limite connue. Le choix « Frise » ou « Liste », au-dessus du planning, est mémorisé sur l'appareil et l'emporte sur ces défauts.
 - Le **planning**, les **feuilles** et les **badges** à imprimer sont des pages HTML, analysées par les tests automatiques comme le reste du site : ce sont elles, ouvertes dans le navigateur, la version accessible de ces documents. Un PDF enregistré depuis le navigateur n'est balisé pour les lecteurs d'écran que si le navigateur le fait. Les présences s'exportent aussi en CSV.
 - Sur une **frise** très resserrée, une barre trop étroite n'affiche que son heure de début, alors que son nom pour les lecteurs d'écran et la commande vocale dit toute la plage horaire (« 07h–09h ») : dire l'heure de début suffit à l'atteindre à la voix.
 - Sur la page **Mes inscriptions**, la partie **Échanger un créneau** ne se met pas à jour toute seule quand l'autre personne répond ou que l'organisation valide : il faut recharger la page. Chaque action dit son résultat, et l'email reçu le confirme.

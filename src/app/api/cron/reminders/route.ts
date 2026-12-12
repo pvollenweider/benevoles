@@ -17,12 +17,14 @@ import { reportError } from "@/lib/report-error"
 import { deliverOutbox, outboxHealth } from "@/lib/notifications/outbox"
 import * as Sentry from "@sentry/nextjs"
 import { registrationToken } from "@/lib/token-vault"
+import { readLegacyReminderRecipient, type LegacyReminderDb } from "@/lib/org-link-email"
 import { orgTimeZone } from "@/lib/time-zone"
-import { remindersDue, type GroupableRegistration } from "@/lib/reminder-groups"
+import { reminderCandidateDates, remindersDue, type GroupableRegistration } from "@/lib/reminder-groups"
 import { REMINDER_WINDOW_HOURS } from "@/lib/automatic-reminders"
 import { sendMilestoneOwnerReminders } from "@/lib/milestone-reminders"
 import { expireSwapRequests } from "@/lib/shift-swap-server"
 import { queueCustomRuleReminders } from "@/lib/reminder-rules-server"
+import { claimReminderGroup, releaseReminderGroup } from "@/lib/reminder-claims"
 
 export const dynamic = "force-dynamic"
 
@@ -72,7 +74,8 @@ async function run(req: Request) {
     const lower = new Date(now.getTime() + win.minHours * 3600 * 1000)
     const upper = new Date(now.getTime() + win.maxHours * 3600 * 1000)
 
-    // Pull every active registration that has not received this reminder yet. The window is
+    // Pull the active registrations of the days around the window that have not received this
+    // reminder yet. The window is
     // computed on the candidate set in JS (cheap with index + status filter), per *group*
     // (#672): several shifts of the same volunteer, event and local day are sent as one email,
     // triggered once the earliest of them enters the window — see groupRemindersByDay.
@@ -83,7 +86,9 @@ async function run(req: Request) {
         // An event whose rules are all archived is back in default mode: an archived row is
         // history, not a custom delay, so the legacy windows apply again.
         event: { remindersEnabled: true, publicStatus: "published", reminderRules: { none: { archivedAt: null } } },
-        shift: { status: { not: "cancelled" } },
+        // Only the days around this window: never the whole history of registrations that did
+        // not get this reminder (src/lib/reminder-groups.ts, reminderCandidateDates).
+        shift: { status: { not: "cancelled" }, date: reminderCandidateDates(lower, upper) },
       },
       include: {
         volunteer: true,
@@ -115,35 +120,61 @@ async function run(req: Request) {
         // by name: reminders go to confirmed volunteers only.
         ...withSectorLeaders(withDayContact(pickShiftInfo(r.shift, r.event), r.event), r.shift.roleName, r.event.sectorLeaders),
       }))
-      const result = await sendNotification({
-        kind: win.kind,
-        recipient: { email: first.volunteer.email, name: first.volunteer.firstName },
-        volunteerId: first.volunteerId,
-        organizationId: first.event.organizationId,
-        data: {
-          volunteerName: first.volunteer.firstName,
-          eventTitle: first.event.title,
-          eventId: first.eventId,
-          organizationName: first.event.organization.name,
-          orgSlug: first.event.organization.slug,
-          shifts,
-          // Any registration's token of this volunteer+event opens the same personal page,
-          // listing every one of their shifts for the event (src/app/api/public/registrations).
-          editToken: registrationToken.reveal(first),
-          hoursUntil: Math.max(0, Math.round((group.earliestStart.getTime() - now.getTime()) / (3600 * 1000))),
-          // The event's earlier self-cancellation deadline (#946), for the group's first shift.
-          cancelNotice: reminderCancelNotice(first.shift, first.event, orgTimeZone(first.event.organization), now),
-          cancelClosed: hasEarlierDeadline(first.event) && now >= selfCancelDeadline(first.shift, first.event, orgTimeZone(first.event.organization)),
-        },
-      })
-      if (result.ok) {
-        // Every shift of the group is marked in the same pass: a later run never re-sends any of
-        // them, and a send that failed (below) leaves all of them unmarked, so the whole group is
-        // retried together next time (#672).
-        await prisma.registration.updateMany({
-          where: { id: { in: group.registrations.map((r) => r.id) } },
-          data: { [win.field]: now },
+      // Claimed before the send: two calls running together never both write to the volunteer.
+      // A group another call holds is neither sent nor failed here (src/lib/reminder-claims.ts).
+      const ids = group.registrations.map((r) => r.id)
+      if (!(await claimReminderGroup(ids, win.field, now))) continue
+      // Anything that throws from here, building the email or sending it, gives the group back.
+      const result = await (async () => {
+        // The reminder's main button is the organisation-wide link (#1429, lot B). The rows were
+        // selected with the address read then; the token and the current address are read in one
+        // transaction, so a token issued now never reaches the old inbox of an address that changed
+        // since. A member without an address has no email to send and no link is issued for them.
+        const recipient = first.volunteer.email?.trim()
+          ? await readLegacyReminderRecipient(prisma as unknown as LegacyReminderDb, {
+              volunteerId: first.volunteerId,
+              organizationId: first.event.organizationId,
+              selectedEmail: first.volunteer.email,
+              organizationName: first.event.organization.name,
+              now,
+            })
+          : null
+        // The address changed after selection: nothing is sent to the old one. The group is given
+        // back below, so a later run writes to the current address.
+        if (!recipient) return null
+        return sendNotification({
+          kind: win.kind,
+          recipient: { email: recipient.email, name: first.volunteer.firstName },
+          volunteerId: first.volunteerId,
+          organizationId: first.event.organizationId,
+          data: {
+            volunteerName: first.volunteer.firstName,
+            eventTitle: first.event.title,
+            eventId: first.eventId,
+            organizationName: first.event.organization.name,
+            orgSlug: first.event.organization.slug,
+            shifts,
+            // Any registration's token of this volunteer+event opens the same personal page,
+            // listing every one of their shifts for the event (src/app/api/public/registrations).
+            editToken: registrationToken.reveal(first),
+            ...(recipient.orgToken ? { orgToken: recipient.orgToken } : {}),
+            hoursUntil: Math.max(0, Math.round((group.earliestStart.getTime() - now.getTime()) / (3600 * 1000))),
+            // The event's earlier self-cancellation deadline (#946), for the group's first shift.
+            cancelNotice: reminderCancelNotice(first.shift, first.event, orgTimeZone(first.event.organization), now),
+            cancelClosed: hasEarlierDeadline(first.event) && now >= selfCancelDeadline(first.shift, first.event, orgTimeZone(first.event.organization)),
+          },
         })
+      })().catch(async (e) => {
+        await releaseReminderGroup(ids, win.field)
+        throw e
+      })
+      if (result === null) {
+        // An address that changed after selection: the claim goes back for the next run.
+        await releaseReminderGroup(ids, win.field)
+        continue
+      }
+      if (result.ok) {
+        // Every shift of the group stays marked: a later run never re-sends any of them (#672).
         const hoursLabel =
           win.kind === "reminder_j2" ? "dans 2 jours" :
           win.kind === "reminder_j1" ? "demain" : "aujourd'hui"
@@ -158,6 +189,8 @@ async function run(req: Request) {
         }).catch(reportError("push.reminder"))
         sent++
       } else {
+        // The whole group is given back, so it is retried together next time (#672).
+        await releaseReminderGroup(ids, win.field)
         failed++
       }
     }

@@ -102,6 +102,22 @@ export function planImport(
 }
 
 /**
+ * What an "update" line writes on the existing member. The names always come from the file, and
+ * the member is made active again. The phone and the tags are replaced only when the file gives
+ * a value: a file without that column, or a line with an empty cell, leaves the member's own
+ * phone and tags as they are instead of clearing them.
+ */
+export function memberUpdateData(line: PlannedLine): { firstName: string; lastName: string; phone?: string; tags?: string[]; active: true } {
+  return {
+    firstName: line.firstName,
+    lastName: line.lastName,
+    ...(line.phone ? { phone: line.phone } : {}),
+    ...(line.tags.length > 0 ? { tags: line.tags } : {}),
+    active: true,
+  }
+}
+
+/**
  * A stable text of what the plan will write, hashed by the server: the confirm is refused when
  * it no longer matches the preview (a member created or changed meanwhile).
  */

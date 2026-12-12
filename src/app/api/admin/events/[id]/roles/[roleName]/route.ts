@@ -5,6 +5,8 @@ import { NextResponse } from "next/server"
 import { NOTIFIED_COMMITTED_STATUSES } from "@/lib/registration-capacity"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { z } from "zod"
+import { shiftCapacitySchema } from "@/lib/shift-capacity-schema"
+import { minVolunteersSchema } from "@/lib/min-volunteers-schema"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { cancelShift } from "@/lib/shift-cancel"
 import { COLOR_OPTIONS } from "@/lib/roles"
@@ -20,6 +22,8 @@ import { removeRoleFromPage, renameRoleInPage } from "@/lib/event-page-postes"
 import { assignPosteSector } from "@/lib/sector-adoption"
 import { endSwapsAfter, endSwapsIn } from "@/lib/shift-swap-server"
 import { checkScheduleEdit, scheduleEditRefusalBody, ScheduleEditRefusalError } from "@/lib/workload-guard"
+import { validationError } from "@/lib/api-error"
+import { SHIFT_LABEL_MAX, SHIFT_ROLE_NAME_MAX, tooLongMessage } from "@/lib/text-limits"
 
 /**
  * Share links per group (#947) name their roles: a rename or a deletion is carried into every link
@@ -83,12 +87,12 @@ async function updateQuestionScopes(
 const COLOR_KEYS = COLOR_OPTIONS.map((c) => c.key) as [string, ...string[]]
 
 const updateSchema = z.object({
-  name: z.string().trim().min(1).max(100).optional(),
+  name: z.string().trim().min(1).max(SHIFT_ROLE_NAME_MAX, { message: tooLongMessage("Le nom du poste", SHIFT_ROLE_NAME_MAX) }).optional(),
   colorKey: z.enum(COLOR_KEYS).nullable().optional(),
   /** Applied to every live shift of the role (#398), never below the people confirmed on a shift. */
-  capacity: z.number().int().min(1).optional(),
+  capacity: shiftCapacitySchema.optional(),
   /** Minimum of people on every live shift of the role (#949), with or without `capacity`; null removes it. */
-  minVolunteers: z.number().nullable().optional(),
+  minVolunteers: minVolunteersSchema,
   /** Shifts per volunteer on this role (#466); null removes the limit. */
   maxPerVolunteer: z.number().int().min(1).max(100).nullable().optional(),
   /** Tags one of which a member needs for this role (#470); [] opens it to everyone. */
@@ -109,7 +113,7 @@ const updateSchema = z.object({
    */
   mealOnTheGo: z.boolean().optional(),
   /** Label copied onto the live shifts, with the places and minimum (#1017). */
-  label: z.string().trim().min(1).max(200).optional(),
+  label: z.string().trim().min(1).max(SHIFT_LABEL_MAX, { message: tooLongMessage("Le libellé du créneau", SHIFT_LABEL_MAX) }).optional(),
   /** Day the places, minimum and label apply to (#1017, « ce jour »); absent: the whole event. */
   date: z.string().refine(isCivilDate).optional(),
 }).refine((d) => d.name !== undefined || d.colorKey !== undefined || d.capacity !== undefined || d.minVolunteers !== undefined || d.label !== undefined || d.maxPerVolunteer !== undefined || d.reservedTags !== undefined || d.reservedQuestionId !== undefined || d.reservedAnswers !== undefined || d.overlapAllowed !== undefined || d.assignedOnly !== undefined || d.sectorId !== undefined || d.mealOnTheGo !== undefined, { message: "Rien à modifier." })
@@ -127,10 +131,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   // Next already decodes the segment: decoding it again throws on a name with « % » (« Calcul 10% »).
   const decodedRole = roleName
 
-  const body = await req.json()
+  const body = await req.json().catch(() => null)
   const parsed = updateSchema.safeParse(body)
   if (!parsed.success) {
-    return NextResponse.json({ error: "Données invalides." }, { status: 400 })
+    return validationError(parsed.error, { useIssueMessage: true })
   }
   const { name: newName, colorKey, capacity, minVolunteers, maxPerVolunteer, overlapAllowed, assignedOnly, sectorId, mealOnTheGo, label, date } = parsed.data
   const reservedTags = parsed.data.reservedTags === undefined ? undefined : parseTagList(parsed.data.reservedTags.join(","))

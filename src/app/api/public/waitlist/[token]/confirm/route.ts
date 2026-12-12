@@ -15,6 +15,7 @@ import { lockShifts } from "@/lib/registration-capacity"
 import { checkDutyChange, lockVolunteerRows, lockWorkloadShared, readWorkloadGate, workloadRefusalBody, WorkloadRefusalError } from "@/lib/workload-guard"
 import { clearShiftDeclines } from "@/lib/shift-decline-clear"
 import { answerConditionRefusal, answerValuesMatch, reservedAnswerConditions } from "@/lib/role-answer"
+import { formatNumericCalendarDay } from "@/lib/utils"
 
 /**
  * Accepts a spot offered from the waitlist. POST only (#1044): the offer email's link opens a
@@ -103,7 +104,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ token:
       const shift = {
         label: reg.shift.label,
         roleName: reg.shift.roleName,
-        date: reg.shift.date.toLocaleDateString("fr-FR"),
+        date: formatNumericCalendarDay(reg.shift.date),
         startTime: reg.shift.startTime,
         endTime: reg.shift.endTime,
       }

@@ -12,12 +12,13 @@ import type { NotificationPayload } from "../types"
 import { withOrgLogo, type RenderedEmail } from "./shared"
 import { emailLogoHtml, type OrgLogo } from "../../org-logo"
 import { renderConfirmation, renderRegistrationRequested, renderRegistrationRefused, renderShiftModified, renderShiftCancelled, renderRegistrationLinkResend, renderRegistrationRemoved, renderRegistrationWithdrawn, renderRegistrationRestored, renderRegistrationAddedByOrganizer, renderSignupEmailConfirmation } from "./registration"
-import { renderMemberInvite, renderAdminInvite } from "./invitations"
+import { renderOrgPersonalLink, renderOrgPersonalLinkRenewed } from "./org-link"
+import { renderMemberInvite, renderAdminInvite, renderFrontDeskInvite } from "./invitations"
 import { renderReminderJ2, renderReminderJ1, renderReminderDd, renderReminderRule, renderManualReminder, renderTargetedMessage } from "./reminders"
 import { renderWaitlistConfirmation, renderWaitlistOffered } from "./waitlist"
 import { renderSectorLeaderInvite, renderSectorLeaderNewSignup } from "./sector-leaders"
 import { renderOpenShifts } from "./open-shifts"
-import { renderAdminNotification, renderPasswordReset, renderAdminWelcome, renderProductUpdate, renderReleaseAvailable, renderAddressesToVerifySummary, renderPastEventNotice, renderOperatorAlert, renderSignupConfirmation, renderSignupAccountLink, renderSpaceApproved, renderOrgReactivation, renderOrgInactivityNotice, renderOrgInactivityDeactivated, renderMilestoneOwnerReminder } from "./administration"
+import { renderAdminNotification, renderPasswordReset, renderAdminWelcome, renderProductUpdate, renderReleaseAvailable, renderAddressesToVerifySummary, renderAddressToVerifyAlert, renderPastEventNotice, renderOperatorAlert, renderSignupConfirmation, renderSignupAccountLink, renderSpaceApproved, renderOrgReactivation, renderOrgInactivityNotice, renderOrgInactivityDeactivated, renderMilestoneOwnerReminder } from "./administration"
 import { renderSectorLeaderWithdrawalDigest, renderWithdrawalAdminDigest } from "./withdrawal-digest"
 import { renderAnswersChanged, renderSectorLeaderAnswersChanged } from "./answers-changed"
 import { renderAvailabilityRequest } from "./availability"
@@ -63,6 +64,8 @@ function renderKind(payload: NotificationPayload): RenderedEmail {
       return renderAdminNotification(payload)
     case "admin_invite":
       return renderAdminInvite(payload)
+    case "front_desk_invite":
+      return renderFrontDeskInvite(payload)
     case "admin_welcome":
       return renderAdminWelcome(payload)
     case "password_reset":
@@ -89,6 +92,10 @@ function renderKind(payload: NotificationPayload): RenderedEmail {
       return renderSpaceApproved(payload)
     case "registration_link_resend":
       return renderRegistrationLinkResend(payload)
+    case "org_personal_link":
+      return renderOrgPersonalLink(payload)
+    case "org_personal_link_renewed":
+      return renderOrgPersonalLinkRenewed(payload)
     case "targeted_message":
       return renderTargetedMessage(payload)
     case "registration_requested":
@@ -107,6 +114,8 @@ function renderKind(payload: NotificationPayload): RenderedEmail {
       return renderReleaseAvailable(payload)
     case "addresses_to_verify_summary":
       return renderAddressesToVerifySummary(payload)
+    case "address_to_verify_alert":
+      return renderAddressToVerifyAlert(payload)
     case "past_event_notice":
       return renderPastEventNotice(payload)
     case "org_reactivation":

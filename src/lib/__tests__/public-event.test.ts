@@ -46,6 +46,22 @@ describe("toPublicEvent", () => {
   })
 })
 
+// The default view of the shifts (#1407): sent to the public page, with a safe fallback.
+describe("toPublicEvent shift view setting", () => {
+  const row = (publicShiftView: string) => ({
+    id: "e", slug: "fete", title: "Fête", description: null, location: null, startDate: new Date(), endDate: new Date(),
+    publicInstructions: null, confirmationMessage: null, requirePhone: false, showSchedule: [], publicShiftView,
+    organization: { name: "Org", slug: "org", volunteerCharter: null }, pages: [], shifts: [],
+  } as unknown as PublicEventRow)
+
+  it("passes « frise » and « liste » through, and falls back to « auto » for anything else", () => {
+    expect(toPublicEvent(row("frise")).publicShiftView).toBe("frise")
+    expect(toPublicEvent(row("liste")).publicShiftView).toBe("liste")
+    expect(toPublicEvent(row("auto")).publicShiftView).toBe("auto")
+    expect(toPublicEvent(row("autre")).publicShiftView).toBe("auto")
+  })
+})
+
 // The public page resolves the charter with the same inputs as the sign-up route, which hashes it (#569).
 describe("toPublicEvent charter", () => {
   it("passes the organization's insurance choice with its charter", () => {
@@ -58,6 +74,17 @@ describe("toPublicEvent charter", () => {
     const out = toPublicEvent(row)
     expect(out.volunteerCharter).toBeNull()
     expect(out.hasOrgInsurance).toBe(false)
+  })
+
+  it("passes whether the organisation asks for a convention at all", () => {
+    const row = (volunteerConventionEnabled: boolean) => ({
+      id: "e", slug: "fete", title: "Fête", description: null, location: null, startDate: new Date(), endDate: new Date(),
+      publicInstructions: null, confirmationMessage: null, requirePhone: false, showSchedule: [],
+      organization: { name: "Org", slug: "org", volunteerCharter: null, hasOrgInsurance: true, volunteerConventionEnabled },
+      pages: [], shifts: [],
+    } as unknown as PublicEventRow)
+    expect(toPublicEvent(row(true)).volunteerConventionEnabled).toBe(true)
+    expect(toPublicEvent(row(false)).volunteerConventionEnabled).toBe(false)
   })
 })
 
@@ -117,5 +144,47 @@ describe("publicEventPayload", () => {
     const text = JSON.stringify(publicEventPayload(row))
     expect(text).not.toContain("079 000 00 00")
     expect(text).not.toContain("079 111 11 11")
+  })
+})
+
+// A poste assigned by the organisation only is never named on the anonymous page, questions included.
+describe("toPublicEvent questions of a hidden poste", () => {
+  const shift = (id: string, roleName: string, assignedOnly: boolean) => ({
+    id, roleName, label: roleName, description: null, date: new Date(), startTime: "10:00", endTime: "12:00", capacity: 2, status: "open",
+    locationDetails: null, instructions: null, displayOrder: 0, waitlistEnabled: false, minAge: null, colorKey: null, assignedOnly, registrations: [],
+  })
+  const q = (id: string, over: Record<string, unknown> = {}) => ({
+    id, label: `Question ${id}`, type: "text", options: [], required: false, minValue: null, maxValue: null, parentId: null, showIfValues: [],
+    displayScope: "event", displayRoleNames: [], ...over,
+  })
+  const row = (questions: unknown[]) => ({
+    id: "e", slug: "fete", title: "Fête", description: null, location: null, startDate: new Date(), endDate: new Date(),
+    publicInstructions: null, confirmationMessage: null, requirePhone: false, showSchedule: [],
+    organization: { name: "Org", slug: "org", volunteerCharter: null },
+    pages: [], shifts: [shift("s1", "Bar", false), shift("s2", "Régie", true)], questions,
+  }) as unknown as PublicEventRow
+
+  it("drops a question scoped only to the hidden poste, and its follow-ups", () => {
+    const out = toPublicEvent(row([
+      q("a", { displayScope: "roles", displayRoleNames: ["Régie"] }),
+      q("b", { parentId: "a", showIfValues: ["oui"] }),
+      q("c", { parentId: "b" }),
+    ]))
+    expect(out.questions).toEqual([])
+    expect(JSON.stringify(out)).not.toContain("Régie")
+  })
+
+  it("keeps only the visible poste names of a question scoped to both", () => {
+    const out = toPublicEvent(row([q("a", { displayScope: "roles", displayRoleNames: ["Régie", "Bar"] })]))
+    expect(out.questions).toHaveLength(1)
+    expect(out.questions[0].displayRoleNames).toEqual(["Bar"])
+    expect(JSON.stringify(out)).not.toContain("Régie")
+  })
+
+  it("leaves a question asked to the whole event, and one scoped to a visible poste, unchanged", () => {
+    const all = q("a")
+    const bar = q("b", { displayScope: "roles", displayRoleNames: ["Bar"] })
+    const child = q("c", { parentId: "b" })
+    expect(toPublicEvent(row([all, bar, child])).questions).toEqual([all, bar, child])
   })
 })

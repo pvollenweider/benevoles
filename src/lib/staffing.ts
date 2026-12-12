@@ -26,6 +26,8 @@ export type StaffingShift = {
   closed: boolean
   /** Minimum of people the shift can run with (#949); null or absent = the same as capacity. */
   minVolunteers?: number | null
+  /** Role assigned by the organisation only (#1145): no public link, no « Partager ce créneau ». */
+  assignedOnly?: boolean | null
 }
 
 export type StaffingShiftLine = StaffingShift & {
@@ -86,15 +88,37 @@ export function spokenStaffingState(s: { capacity: number; minVolunteers?: numbe
   return staffingStateText(s, state)
 }
 
+/** « 2 inscrits sur 3 places »: the spoken form of « 2/3 » on the printed sheets and the export. */
+export function placesInWords(registered: number, capacity: number): string {
+  return `${registered} inscrit${registered > 1 ? "s" : ""} sur ${capacity} place${capacity > 1 ? "s" : ""}`
+}
+
+/** The most places a shift can have, and so the most its minimum can ask for: far above any real shift, far below what a database integer holds. */
+export const SHIFT_PLACES_MAX = 10000
+
+/** Why a shift's places can't be saved, or null: a whole number from 1 to SHIFT_PLACES_MAX. */
+export function shiftCapacityProblem(capacity: number): string | null {
+  if (!Number.isInteger(capacity)) return "Les places sont un nombre entier de personnes."
+  if (capacity < 1) return "Indiquez au moins une personne par créneau."
+  if (capacity > SHIFT_PLACES_MAX) return `Un créneau ne peut pas dépasser ${SHIFT_PLACES_MAX} places.`
+  return null
+}
+
 /** Why a minimum can't be saved with these places, or null. Empty (null) is always fine: no minimum. */
 export function minVolunteersProblem(min: number | null | undefined, capacity: number): string | null {
   if (min == null) return null
   if (!Number.isInteger(min)) return "Le minimum est un nombre entier de personnes. Laissez le champ vide pour ne pas fixer de minimum."
   if (min < 1) return "Le minimum est d'au moins 1 personne. Laissez le champ vide pour ne pas fixer de minimum."
+  if (min > SHIFT_PLACES_MAX) return `Le minimum ne peut pas dépasser ${SHIFT_PLACES_MAX} personnes.`
   if (Number.isInteger(capacity) && capacity >= 1 && min > capacity) {
     return `Le minimum (${min}) dépasse les places (${capacity}) : baissez le minimum ou augmentez les places.`
   }
   return null
+}
+
+/** Whether a minimum is a possible number, whatever the places: a whole number from 1 to SHIFT_PLACES_MAX, or none. */
+export function minVolunteersShapeProblem(min: number | null | undefined): string | null {
+  return minVolunteersProblem(min, SHIFT_PLACES_MAX)
 }
 
 /** A minimum typed in a form: "" is none, anything else a number (checked by minVolunteersProblem). */

@@ -1,0 +1,46 @@
+name: Assign on request
+
+# Gives an issue to the person who asks for it in a comment, when the rules of
+# src/lib/assign-on-request.ts hold: an issue the maintainer opened to contributors (label
+# « good first issue » or « help wanted »), not yet assigned, not an issue of the automatic merge,
+# the person has nothing else open here, and no more than a few issues are in progress.
+#
+# SECURITY. issue_comment runs with a write token and the code of the default branch, while the
+# comment is written by anyone. The workflow therefore never checks out anything but the default
+# branch, never puts the comment, the title or any other text of the event into a shell line, and
+# hands the event to the script as a file, read as data. It answers with a fixed text that repeats
+# nothing the commenter wrote (src/lib/__tests__/assign-on-request.test.ts guards this file).
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+jobs:
+  assign:
+    name: Assign
+    # An issue, not a pull request, and a person, not a bot: the script checks again.
+    if: github.event.issue.pull_request == null && github.event.comment.user.type == 'User'
+    runs-on: ubuntu-latest
+    # One run per issue at a time: when two people ask together, the second sees the first.
+    concurrency:
+      group: assign-on-request-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - name: Assign the commenter when the rules allow it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/assign-on-request.mjs

@@ -7,6 +7,7 @@ import { sendNotification } from "@/lib/notifications"
 import { unsubscribeToken } from "@/lib/product-updates"
 import { z } from "zod"
 import { validationError } from "@/lib/api-error"
+import { PRODUCT_UPDATE_RECIPIENT_WHERE } from "@/lib/product-update-recipients"
 
 const schema = z.object({
   subject: z.string().min(1).max(150),
@@ -23,13 +24,13 @@ export async function POST(req: Request) {
   if (guard instanceof NextResponse) return guard
   const { db, session } = guard
 
-  const body = await req.json()
+  const body = await req.json().catch(() => null)
   const parsed = schema.safeParse(body)
   if (!parsed.success) return validationError(parsed.error)
   const { subject, content } = parsed.data
 
   const recipients = await db.adminUser.findMany({
-    where: { isActive: true, receiveProductUpdates: true },
+    where: { isActive: true, receiveProductUpdates: true, ...PRODUCT_UPDATE_RECIPIENT_WHERE },
     select: { id: true, email: true, name: true },
   })
 

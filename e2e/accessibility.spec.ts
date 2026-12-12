@@ -17,11 +17,33 @@ const SUPER_ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "e2e-admin-password"
 test.describe("public pages", () => {
   // /videos and /videos/[id] (#644): the public video library, same accessibility bar as every other page.
   // The audience pages, their index and the pricing page (#872, #950).
-  for (const path of ["/", "/fonctionnalites", "/logiciel-planning-benevoles", "/pour-qui", "/benevoles-fete-de-village", "/benevoles-festival", "/benevoles-manifestation-sportive", "/benevoles-mairie-commune", "/planning-permanences-benevoles", "/tarifs", "/tableur-ou-outil-dedie", "/logiciel-libre-benevoles", "/continuite-du-service", "/doc", "/doc/admin", "/doc/benevole", "/doc/creer-son-premier-evenement", "/doc/creer-un-evenement", "/doc/rappels", "/accessibilite", "/legal/privacy", "/legal/sous-traitance", "/legal/sous-traitants", "/videos", "/videos/EVENT_CREATE_BLANK"]) {
+  for (const path of ["/", "/fonctionnalites", "/logiciel-planning-benevoles", "/pour-qui", "/benevoles-fete-de-village", "/benevoles-festival", "/benevoles-manifestation-sportive", "/benevoles-mairie-commune", "/planning-permanences-benevoles", "/tarifs", "/tableur-ou-outil-dedie", "/logiciel-libre-benevoles", "/continuite-du-service", "/se-former", "/doc", "/doc/admin", "/doc/benevole", "/doc/creer-son-premier-evenement", "/doc/creer-un-evenement", "/doc/rappels", "/accessibilite", "/legal/privacy", "/legal/sous-traitance", "/legal/sous-traitants", "/videos", "/videos/EVENT_CREATE_BLANK"]) {
     test(`${path} has no serious violation`, async ({ page }) => {
       await page.goto(path)
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
       expect.soft(await seriousViolations(page)).toEqual([])
+    })
+  }
+
+  // The visual refresh (home steps, drawings on the content pages, blog, « Démarrer » band): the
+  // drawings are decorative, nothing scrolls sideways at 320 px, and the steps read in order.
+  for (const width of [320, 1280]) {
+    test(`the home steps, the blog and an illustrated page keep their structure and reflow at ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto("/")
+      const steps = page.getByRole("heading", { level: 3, name: /^Étape [123] :/ })
+      await expect(steps).toHaveCount(3)
+      await expect(page.getByRole("heading", { level: 3, name: /Vous voyez où il manque du monde/ })).toBeVisible()
+      // Every drawing is hidden from assistive technology and has no tab stop.
+      expect(await page.locator("main svg").evaluateAll((els) => els.filter((s) => !s.closest("[aria-hidden='true']")).length)).toBe(0)
+      expect.soft(await seriousViolations(page)).toEqual([])
+      for (const path of ["/", "/fonctionnalites", "/pour-qui", "/blog"]) {
+        await page.goto(path)
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+        expect(overflow, `${path} at ${width} px`).toBe(0)
+        expect.soft(await seriousViolations(page), path).toEqual([])
+      }
     })
   }
 
@@ -50,7 +72,7 @@ test.describe("content pages on a phone, in dark mode", () => {
   // Documentation units (#649): the breadcrumb wraps at 320 px; an organisers' unit has wide tables.
   // /doc/rappels: a unit for both audiences, with its jump links, previous and next, « Dans ce thème ».
   // The video library and the legal documents (#1116): in the content pages' frame, dark theme included.
-  for (const path of ["/accessibilite", "/logiciel-planning-benevoles", "/planning-permanences-benevoles", "/tarifs", "/tableur-ou-outil-dedie", "/logiciel-libre-benevoles", "/continuite-du-service", "/doc", "/doc/revenir-sur-la-page-d-inscription", "/doc/creer-un-evenement", "/doc/rappels", "/videos", "/legal/privacy", "/legal/terms", "/legal/sous-traitance", "/legal/sous-traitants"]) {
+  for (const path of ["/accessibilite", "/logiciel-planning-benevoles", "/planning-permanences-benevoles", "/tarifs", "/tableur-ou-outil-dedie", "/logiciel-libre-benevoles", "/continuite-du-service", "/se-former", "/doc", "/doc/revenir-sur-la-page-d-inscription", "/doc/creer-un-evenement", "/doc/rappels", "/videos", "/legal/privacy", "/legal/terms", "/legal/sous-traitance", "/legal/sous-traitants"]) {
     test(`${path} has no serious violation at 320 px, dark`, async ({ page }) => {
       await page.goto(path)
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible()

@@ -2,6 +2,7 @@
 title: benevol.app passe en 2.6 : préparer, puis publier en une fois
 date: 2026-11-01
 summary: Disponibilités date par date, affectations préparées puis publiées en une fois, secteurs et échanges de créneaux en bêta, un jour J plus serein.
+image: /doc-img/admin-availability-assign.png
 version: 2.6.0
 ---
 

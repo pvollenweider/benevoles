@@ -3,7 +3,9 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useEffect, useLayoutEffect, useRef, useState, useMemo } from "react"
+import { hasShortShift, shiftDetailsById } from "@/lib/shift-details"
+import type { PublicSector } from "@/lib/sectors"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo } from "react"
 import { closedMessage, openUntilMessage, registrationState } from "@/lib/registration-window"
 import { eventAccent } from "@/lib/event-accent"
 import type { OrgLogo } from "@/lib/org-logo"
@@ -12,8 +14,9 @@ import { coordinatesOf, MAP_LINK_LABEL, MAP_LINK_SR_SUFFIX, osmLink } from "@/li
 import { describeSignupFailure, type Failure } from "@/lib/form-errors"
 import { SIGNUP_COMMENT_MAX, SIGNUP_PHONE_MAX } from "@/lib/signup-limits"
 import SignupRecap from "@/components/public/SignupRecap"
+import { MonthPicker } from "@/components/public/MonthPicker"
 import { blocksWorkload, recapWorkloadNotices, workloadNeedsBirthDate, type WorkloadMode } from "@/lib/workload-view"
-import { isWaitlistShift } from "@/lib/signup-recap"
+import { allowedOverlapNotices, isWaitlistShift, recapShifts } from "@/lib/signup-recap"
 import ShiftRow from "@/components/public/ShiftRow"
 import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
@@ -25,6 +28,7 @@ import {
   hasAvailableShift as anyShiftAvailable,
   isShiftSelectable,
   noAvailableShiftText,
+  overlappingTakenLabel,
   prefillContact,
   proposedShiftState,
   proposedShiftText,
@@ -33,6 +37,8 @@ import {
   toMyRegistrations,
   validateSignup,
   birthDateHint,
+  birthDateToSend,
+  sessionTokenAfterWithdrawal,
   type MyRegistration,
   type SignupForm,
 } from "@/lib/public-signup"
@@ -54,11 +60,13 @@ import ShiftDayList from "@/components/ShiftDayList"
 import { useHydrated } from "@/lib/use-hydrated"
 import HydrationNotice from "@/components/HydrationNotice"
 import { groupDaysByMonth, isLongEvent, usesMonthView, visibleDays } from "@/lib/long-event"
-import { readShiftView, saveShiftView, type ShiftView } from "@/lib/shift-view"
+import { readShiftView, readShiftViewHintPlayed, saveShiftView, saveShiftViewHintPlayed, shiftViewButtonLook, shiftViewSetting, shownShiftView, showsRotateHint, wideShiftViewQuery, type ShiftView, type ShiftViewButtonLook, type ShiftViewSetting } from "@/lib/shift-view"
+import { chartMinWidth, daySpan, friseFromWidth, friseReadableWidth, type FriseDay } from "@/lib/frise-geometry"
+import { useMediaQuery } from "@/lib/use-media-query"
 import { heldKinds } from "@/lib/public-timeline"
 import PublicFooter, { type FooterSite } from "@/components/PublicFooter"
 import SkipLink, { MAIN_CONTENT_ID } from "@/components/admin/SkipLink"
-import { resolveCharterText } from "@/lib/volunteer-charter"
+import { isVolunteerConventionAsked, resolveCharterText } from "@/lib/volunteer-charter"
 import {
   ROSTER_NOTICE_VERSION, ROSTER_QUERY_PARAM, eventPageRosterViewer, signupRosterBox, type ShiftRosterEntry,
 } from "@/lib/shift-roster"
@@ -78,6 +86,7 @@ import { NEW_TAB_HINT, takeReturnToSchedule } from "@/lib/embed"
 import { successPath } from "@/lib/registration-success"
 import EmbedFrame from "@/components/public/EmbedFrame"
 import { attributionCode, groupFilterLine, groupFilterNotice, groupToggleAnnouncement, shiftsForGroup, type GroupFilter } from "@/lib/group-links"
+import { SHIFT_SHARE_AFTER_CLOSE_HINT, SHIFT_SHARE_HEADING, SHIFT_SHARE_UNAVAILABLE_NOTICE, type ShiftShareView } from "@/lib/shift-share-links"
 import RequiredMark from "@/components/RequiredMark"
 import { startingAnswers, type MyAnswerRow } from "@/lib/my-answers"
 import { SESSION_EMAIL_HINT, sessionFormNote, type SignupUpdates } from "@/lib/signup-updates"
@@ -113,6 +122,8 @@ type Shift = {
   reservedAnswer?: { questionId: string; questionLabel: string; answers: string[] } | null
   /** Its role may overlap another shift (#986): never shown as a conflict. */
   overlapAllowed?: boolean
+  /** Its sector (#1469), only when the event groups its shifts by sector; else null or absent. */
+  sectorId?: string | null
 }
 
 type Show = { name: string; date: string; startTime: string; endTime: string }
@@ -144,11 +155,19 @@ export type EventData = {
   /** Workload (#465 warnings, or the #1171 protection limits); absent from an older payload = warnings. */
   workload?: WorkloadMode
   accentColorKey: string | null
+  /** Default view of the shifts (part A): "auto", "frise" or "liste"; absent = "auto". */
+  publicShiftView?: ShiftViewSetting
+  /** The event allows overlapping shifts (#1467): warn, never refuse. */
+  overlapsAllowed?: boolean
   showSchedule: Show[]
   volunteerCharter: string | null
   /** With volunteerCharter, picks the exact text the sign-up route hashes (#569). */
   hasOrgInsurance: boolean
+  /** Whether the sign-up asks for the convention at all (#1468); absent = asked. */
+  volunteerConventionEnabled?: boolean
   shifts: Shift[]
+  /** The sectors the page groups the shifts by (#1469), in order; empty or absent = no grouping. */
+  sectors?: PublicSector[]
   pages: { slug: string; title: string }[]
   /** Only in the admin preview (#370). */
   publicStatus?: string
@@ -169,13 +188,18 @@ type PreviewResult = { subject: string; html: string; confirmationMessage: strin
  * the server. A filtered page shows only the link's roles, says so, and lets the visitor see every
  * role; the sign-up is counted for the link either way.
  *
+ * `shiftShare` (#1386): the share link for one shift the page was opened with (`?partage=<code>`),
+ * resolved by the server with the same rule as the sign-up route. A bookable link shows only that
+ * shift, with a short line; a shift that is full, started or closed falls back to the whole event
+ * with a notice; a closed window keeps the event's usual message.
+ *
  * `embed` (#948): the sign-up in the association's own website, inside an iframe (`?embed=1`). The
  * organisation's branding and the whole flow stay; the « Retour » link and the site footer go,
  * what leaves the flow (event pages, personal page, legal pages) opens in a new tab, the
  * « Continuer » bar is not fixed (a resized frame is as tall as its content) and the page's height
  * is posted to the site around it (EmbedFrame).
  */
-export default function EventPageClient({ orgSlug, eventSlug, preview, initialEvent, privacyHref = CONSENT_PRIVACY_HREF, groupFilter = { kind: "none" }, embed = false, footerSite }: {
+export default function EventPageClient({ orgSlug, eventSlug, preview, initialEvent, privacyHref = CONSENT_PRIVACY_HREF, groupFilter = { kind: "none" }, shiftShare = { kind: "none" }, embed = false, footerSite }: {
   /** The consent's privacy link, from the server (#760: the operator page on another instance). */
   privacyHref?: string
   orgSlug: string
@@ -184,6 +208,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   preview?: { eventId: string; adminEventUrl: string; helpLink?: React.ReactNode }
   initialEvent?: EventData
   groupFilter?: GroupFilter
+  shiftShare?: ShiftShareView
   embed?: boolean
   /** The footer's links to the site's pages and its name, from the server (src/lib/urls.ts, `orgPageFooterSite`). */
   footerSite?: FooterSite
@@ -203,6 +228,9 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   type MyReg = MyRegistration
 
   const [event, setEvent] = useState<EventData | null>(initialEvent ?? null)
+  // One decision for the whole page (#1468): render the box and the modal, require them at
+  // validation, and know whether a stale refusal can point at a box at all.
+  const conventionAsked = isVolunteerConventionAsked(event?.volunteerConventionEnabled)
   const [loading, setLoading] = useState(!initialEvent)
   const serverRendered = !!initialEvent
   const [selectedShifts, setSelectedShifts] = useState<Set<string>>(new Set())
@@ -238,15 +266,91 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   // « Voir tous les postes » (#947): the visitor lifts the group link's filter, and can put it back.
   const [showAllRoles, setShowAllRoles] = useState(false)
   const [groupNote, setGroupNote] = useState("")
-  // « Frise » or « Liste » (#808): the timeline by default (and in the server HTML), the visitor's
-  // choice kept on the device and read once hydrated. The admin preview never reads storage.
+  // « Frise » or « Liste » (#808, part B): the visitor's choice kept on the device and read once
+  // hydrated (the admin preview never reads storage); with none, the event's setting, else the
+  // width from which the timeline stays readable. A long event shows the list on every width.
+  // Before the width is known, « auto » renders both and a page-level media query shows one.
   const hydrated = useHydrated()
   const [chosenShiftView, setChosenShiftView] = useState<ShiftView | null>(null)
-  const shiftView: ShiftView = chosenShiftView ?? (hydrated && !preview ? readShiftView() : null) ?? "frise"
+  // The screen's default stops following the width (a phone turned sideways, a page zoomed past
+  // the breakpoint) once a shift is focused or picked: it must not vanish under the visitor's
+  // finger or keyboard focus. Picked counts too: Safari on iOS does not focus a tapped button.
+  const [keptShiftView, setKeptShiftView] = useState<ShiftView | null>(null)
+  // The event's days as the width rule sees them: every shift, grouped by date, plus the show
+  // bands of that day (their span counts, exactly as the chart draws it).
+  const friseDays = useMemo<FriseDay[]>(() => {
+    const byDay = new Map<string, FriseDay>()
+    const dayOf = (key: string) => {
+      let day = byDay.get(key)
+      if (!day) { day = { shifts: [], shows: [] }; byDay.set(key, day) }
+      return day
+    }
+    for (const shift of event?.shifts ?? []) dayOf(shift.date.slice(0, 10)).shifts.push(shift)
+    for (const show of event?.showSchedule ?? []) (dayOf(show.date).shows ??= []).push(show)
+    return [...byDay.values()]
+  }, [event?.shifts, event?.showSchedule])
+  // `friseFromWidth`: 0 = always, null = never, else the viewport from which the timeline is the
+  // default, capped at 640 px (never later than the old `sm` breakpoint).
+  const fromWidth = useMemo(() => (event
+    ? friseFromWidth({
+        setting: shiftViewSetting(event.publicShiftView),
+        long: isLongEvent(event.startDate, event.endDate),
+        readableWidth: friseReadableWidth(friseDays),
+      })
+    : null), [event, friseDays])
+  const wideScreen = useMediaQuery(wideShiftViewQuery(fromWidth ?? 0))
+  const savedShiftView = hydrated && !preview ? readShiftView() : null
+  const keepShiftView = () => { if (shiftView !== "auto" && !keptShiftView) setKeptShiftView(shiftView) }
+  const shiftView = shownShiftView(chosenShiftView ?? keptShiftView, savedShiftView, wideScreen, fromWidth)
   const chooseShiftView = (view: ShiftView) => {
     setChosenShiftView(view)
+    // A choice ends the hint for good: the class never stays on the button once a view is chosen.
+    setHintActive(false)
     if (!preview) saveShiftView(view)
   }
+  // The one-time hint on « Frise » (part C): only while the list is shown, with no choice made and
+  // only once on this device. Decoration only: it changes no text and is never announced.
+  const [hintActive, setHintActive] = useState(false)
+  useEffect(() => {
+    if (!hydrated || preview || embed || shiftView !== "liste") return
+    if (chosenShiftView || savedShiftView || readShiftViewHintPlayed()) return
+    // Nothing plays under reduced motion: no animation, and no flag written either.
+    if (typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    // One frame later: a decoration, never a render-time side effect. The flag is written once the
+    // hint really starts, not before the frame that starts it.
+    const start = requestAnimationFrame(() => {
+      setHintActive(true)
+      saveShiftViewHintPlayed()
+    })
+    // Finite even if the animation ends differently: a fixed count and a total under 5 s.
+    const stop = setTimeout(() => setHintActive(false), 3600)
+    // Always clear on cleanup: the class can never stay on the button.
+    return () => {
+      cancelAnimationFrame(start)
+      clearTimeout(stop)
+      setHintActive(false)
+    }
+  }, [hydrated, preview, embed, shiftView, chosenShiftView, savedShiftView])
+  // « Tourne le téléphone… » (part D): a touch device held upright whose screen could show the
+  // timeline. Its line is reserved from the server HTML on, so the list does not jump down a line
+  // once hydration shows it.
+  const coarsePointer = useMediaQuery("(pointer: coarse)")
+  const portrait = useMediaQuery("(orientation: portrait)")
+  const screenLongSide = useScreenLongSide()
+  const rotateHint = showsRotateHint({
+    view: shiftView,
+    chosen: chosenShiftView,
+    saved: savedShiftView,
+    kept: keptShiftView,
+    from: fromWidth,
+    coarsePointer,
+    portrait,
+    screenLongSide,
+  })
+  // Measured once the timeline column exists: a sentence that says the chart scrolls would be
+  // false on a wide screen where it fits.
+  const [timelineColumnRef, timelineColumnWidth] = useElementWidth<HTMLDivElement>(!!event)
+
   // Long events (#866): one month at a time, chosen by the visitor; null = the first month shown.
   const [chosenMonth, setChosenMonth] = useState<string | null>(null)
   // Said once the month is changed: the dates below the buttons are swapped silently otherwise.
@@ -329,6 +433,9 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   const closedShiftIds = useMemo(() => new Set(myRegistrations.filter((r) => r.cancellable === false).map((r) => r.shiftId)), [myRegistrations])
   // Held shifts by status, for the schedule: named and drawn as the visitor's own (#534).
   const heldByShift = useMemo(() => heldKinds(myRegistrations), [myRegistrations])
+  // What a volunteer can read about each shift before choosing it (#1471): « Détails » in the
+  // list, the line under the frise.
+  const shiftDetailsMap = useMemo(() => shiftDetailsById(event?.shifts ?? []), [event?.shifts])
   // Shifts of reserved roles (#470) this visitor can't take; the server checks it again at sign-up.
   const reservedShiftIds = useMemo(
     () => new Set((event?.shifts ?? []).filter((s) => s.reserved && !allowedReserved.has(s.roleName)).map((s) => s.id)),
@@ -374,9 +481,16 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   const rosterBox = signupRosterBox(!!event?.shiftRosterEnabled, ageGatedSelectedShifts.length > 0 ? form.birthDate : "", event?.startDate ?? "")
 
   const conflictingShiftIds = useMemo(
-    () => (event ? computeConflictingShiftIds(event.shifts, selectedShifts, myShiftIds) : new Set<string>()),
+    () => (event ? computeConflictingShiftIds(event.shifts, selectedShifts, myShiftIds, event.overlapsAllowed) : new Set<string>()),
     [event, selectedShifts, myShiftIds]
   )
+  // The recap's amber block (#1467) is shown for a picked or held overlap the event allows: the
+  // confirm button references that one element, never both recaps.
+  const allowedOverlapShown = useMemo(() => {
+    if (!event?.overlapsAllowed) return false
+    const rows = recapShifts((event.shifts ?? []).filter((s) => selectedShifts.has(s.id)))
+    return allowedOverlapNotices(rows, heldShifts).length > 0
+  }, [event, selectedShifts, heldShifts])
 
   useEffect(() => {
     if (serverRendered) return
@@ -416,7 +530,12 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     const sessionUrl = tokenPath("/api/public/registrations", token)
     if (!token || !sessionUrl) return
     fetch(sessionUrl)
-      .then((r) => r.ok ? r.json() : null)
+      .then((r) => {
+        // Unknown or cancelled for good (404, never a busy or failing server): forget it, so the
+        // device stops presenting a dead token at every visit.
+        if (r.status === 404) removeStored(storageKey)
+        return r.ok ? r.json() : null
+      })
       .then((data) => {
         if (!data?.registrations) return
         const regs = toMyRegistrations(data.registrations)
@@ -442,7 +561,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     enabled: !!event?.shiftRosterEnabled,
     embed,
     preview: !!previewEventId,
-    groupLink: groupFilter.kind !== "none",
+    groupLink: groupFilter.kind !== "none" || shiftShare.kind !== "none",
     inviteToken,
     sessionToken: hasConfirmedSession ? sessionToken : null,
   })
@@ -492,22 +611,31 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   if (!event) return <div role="alert" className="flex items-center justify-center min-h-screen text-gray-500">Événement introuvable.</div>
 
   // Registration window (#463). This page only shows published events, or a preview of what
-  // volunteers will see once published: either way, the window decides.
+  // volunteers will see once published: either way, the window decides. A shift share link (#1386)
+  // may accept after the close (its own rule, decided by the server): the shift is then bookable
+  // even though the event's window is closed.
+  const shiftShareBookable = shiftShare.kind === "bookable"
   const windowState = registrationState({ ...event, publicStatus: "published" })
-  const accepting = windowState.open
-  const windowClosedText = closedMessage(windowState, event.timeZone)
-  const windowUntilText = openUntilMessage(windowState, event.timeZone)
+  const accepting = windowState.open || shiftShareBookable
+  const windowClosedText = shiftShareBookable ? null : closedMessage(windowState, event.timeZone)
+  const windowUntilText = shiftShareBookable ? null : openUntilMessage(windowState, event.timeZone)
   // A group link (#947) shows its roles only; the visitor's held and selected shifts always stay.
-  const groupFiltered = groupFilter.kind === "filtered"
+  // A shift share link takes precedence and is not a group filter.
+  const groupFiltered = groupFilter.kind === "filtered" && !shiftShareBookable
   const keptShiftIds = new Set([...myShiftIds, ...selectedShifts])
-  const shownShifts = groupFiltered && !showAllRoles ? shiftsForGroup(event.shifts, groupFilter, keptShiftIds) : event.shifts
-  const groupNotice = groupFilterNotice(groupFilter)
+  const sharedShifts = shiftShareBookable ? event.shifts.filter((s) => s.id === shiftShare.shiftId) : null
+  const shownShifts = sharedShifts ?? (groupFiltered && !showAllRoles ? shiftsForGroup(event.shifts, groupFilter, keptShiftIds) : event.shifts)
+  const groupNotice = shiftShareBookable ? null : groupFilterNotice(groupFilter)
   const shiftsByDay = groupShiftsByDay(shownShifts)
   // A season of permanences (#866): past days left out, one month at a time from 8 dates on.
   // « Today » in the organisation's zone; the server answers the same for the days it renders.
   const longEvent = isLongEvent(event.startDate, event.endDate)
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: event.timeZone })
   const shownDays = visibleDays(Object.keys(shiftsByDay), today, longEvent)
+  // A short shift among those the page shows (#1470): every shown day's frise then gets the line
+  // naming the bar pointed at. Decided once, from what the page shows (a group or shared link
+  // without the short poste gets no line).
+  const shortShiftsLine = hasShortShift(shownDays.flatMap((day) => shiftsByDay[day] ?? []))
   const months = usesMonthView(shownDays) ? groupDaysByMonth(shownDays) : null
   const month = months ? (months.find((m) => m.key === chosenMonth) ?? months[0]) : null
   const daysOnPage = month ? month.days : shownDays
@@ -530,6 +658,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
 
   /** Selects or unselects a shift; false when refused (the reason is said where it applies). */
   function toggleShift(id: string): boolean {
+    keepShiftView()
     if (!accepting && !selectedShifts.has(id)) return false
     const target = event?.shifts.find((s) => s.id === id)
     if (!isShiftSelectable(target, myShiftIds)) return false
@@ -548,6 +677,13 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     }
     setLimitNotice("")
     setLimitNoticeDay(null)
+    // The event allows overlaps (#1467): the planning no longer marks a conflict, so the existing
+    // status region says the overlap and that it is allowed, once, at pick time.
+    if (target && event?.overlapsAllowed && !selectedShifts.has(id)) {
+      const taken = event.shifts.filter((s) => s.id !== id && (selectedShifts.has(s.id) || myShiftIds.has(s.id)))
+      const label = overlappingTakenLabel(target, taken)
+      if (label) announce(setLimitNotice, `Ce créneau est en même temps que « ${label} ». C'est autorisé.`)
+    }
     setSelectedShifts((prev) => {
       const next = new Set(prev)
       if (next.has(id)) { next.delete(id); return next }
@@ -565,6 +701,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     const invalid = validateSignup({
       form,
       charterAccepted,
+      volunteerConventionEnabled: event?.volunteerConventionEnabled,
       requirePhone: event?.requirePhone ?? false,
       ageGatedShifts: ageGatedSelectedShifts,
       minorsProtected,
@@ -582,7 +719,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
         requestAnimationFrame(() => document.getElementById(`q-${first.condition.questionId}`)?.focus())
         return
       }
-      const box = !charterAccepted ? "charter" : !form.consent ? "consent" : null
+      const box = conventionAsked && !charterAccepted ? "charter" : !form.consent ? "consent" : null
       setInvalidCheckbox(box)
       // A missing birth date (minimum age, minors' protection) is said on its field, which takes focus.
       const birth = !box && asksBirthDate && !form.birthDate
@@ -637,6 +774,8 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
           eventId: event!.id,
           shiftIds: Array.from(selectedShifts).filter((id) => !myShiftIds.has(id)),
           ...form,
+          // Never a date typed for a shift that was then unselected: the field is no longer shown.
+          birthDate: birthDateToSend(asksBirthDate, form.birthDate),
           // Proof of acceptance (#569): validateSignup already refused to get here without it.
           charterAccepted,
           // Only while the box is shown: never for a minor, nor once hidden by a birth date.
@@ -648,6 +787,8 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
           inviteToken: inviteToken ?? undefined,
           // The sign-up counts for the group link the page was opened with (#947).
           groupCode: attributionCode(groupFilter) ?? undefined,
+          // The sign-up is for this shift only, through the shift share link (#1386).
+          shiftLinkCode: shiftShareBookable ? shiftShare.code : undefined,
           // From the personal page (#1013): the changes made here are saved.
           personalToken: inSession ? sessionToken! : undefined,
         }),
@@ -685,11 +826,19 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
       }
       // Errors never carry a management token (#285): the owner gets it by email instead.
       setFailure(describeSignupFailure({ status: res.status, body: data }))
-      // The server refused the charter (#569): back to the checkbox, the alert is still announced.
+      // The server refused the convention (#569): back to the checkbox, the alert is still announced.
       if (data.field === "charterAccepted") {
-        setCharterAccepted(false)
-        setInvalidCheckbox("charter")
-        requestAnimationFrame(() => document.getElementById("reg-charter")?.focus())
+        // Stale page (#1468): the convention was turned on after this page loaded, so there is
+        // no box to mark or focus. The failure message takes focus and says to reload the page.
+        const box = conventionAsked ? document.getElementById("reg-charter") : null
+        if (box) {
+          setCharterAccepted(false)
+          setInvalidCheckbox("charter")
+          requestAnimationFrame(() => box.focus())
+        } else {
+          setInvalidCheckbox(null)
+          requestAnimationFrame(() => failureRef.current?.focus())
+        }
         return
       }
       requestAnimationFrame(() => failureRef.current?.focus())
@@ -812,6 +961,15 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
       return
     }
 
+    // The device's session is one registration's token: if it was this one, it is dead now. Move
+    // to a registration still held, or forget the session when none is left.
+    const nextToken = sessionTokenAfterWithdrawal(sessionToken, pending.token, myRegistrations.filter((r) => r.token !== pending.token))
+    if (nextToken !== sessionToken) {
+      setSessionToken(nextToken)
+      if (nextToken) writeStored(storageKey, nextToken)
+      else removeStored(storageKey)
+    }
+
     const from = withdrawFrom.current
     const shift = event?.shifts.find((s) => s.id === pending.shiftId)
     setMyRegistrations((prev) => prev.filter((r) => r.token !== pending.token))
@@ -844,6 +1002,10 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
 
   const page = (
     <div className={embed ? "bg-gray-50" : "min-h-screen bg-gray-50"}>
+      {/* The « auto » view (part B): one media query, computed from this event's width, replaces the
+          fixed `sm` breakpoint for the two view wrappers and the toggle's pressed look. Only a
+          number is interpolated, never anything typed by an organiser. */}
+      {fromWidth !== null && fromWidth > 0 && <style>{shiftViewBreakpointCss(fromWidth)}</style>}
       {/* The preview sits inside the admin layout, which already has its own skip link and main. */}
       {!preview && <SkipLink />}
       {preview && (
@@ -997,6 +1159,18 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
               </div>
             )}
 
+            {/* Share link for one shift (#1386): the shift the organisation needs people for, or
+                the notice that it is no longer bookable and the whole event is shown instead. */}
+            {shiftShareBookable && (
+              <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-950">
+                <p>{SHIFT_SHARE_HEADING}</p>
+                {!windowState.open && <p className="mt-1">{SHIFT_SHARE_AFTER_CLOSE_HINT}</p>}
+              </div>
+            )}
+            {shiftShare.kind === "unavailable" && (
+              <p className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">{SHIFT_SHARE_UNAVAILABLE_NOTICE}</p>
+            )}
+
             {proposedShiftId && (() => {
               const proposed = event.shifts.find((s) => s.id === proposedShiftId)
               const state = proposedShiftState(proposed, { myShiftIds, selected: selectedShifts, reservedIds: reservedShiftIds, accepting })
@@ -1022,7 +1196,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
 
             {/* Share link per group (#947): which group the page is for, and the way out of the filter.
                 One button whose label flips, so the focus stays on it; the result is announced. */}
-            {groupFilter.kind === "filtered" && (
+            {groupFiltered && (
               <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-950 flex flex-wrap items-center justify-between gap-3">
                 <p className="min-w-0 break-words">
                   {showAllRoles ? "Tous les postes de l'événement sont affichés." : groupFilterLine(groupFilter.name, groupFilter.roleNames.length)}
@@ -1036,7 +1210,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                 </button>
               </div>
             )}
-            {groupFilter.kind === "filtered" && <p role="status" className="sr-only">{groupNote}</p>}
+            {groupFiltered && <p role="status" className="sr-only">{groupNote}</p>}
             {groupNotice && (
               <p className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">{groupNotice}</p>
             )}
@@ -1045,18 +1219,32 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                 « Voir qui est inscrit » (#1068) beside it, a separate switch, only for an identified
                 visitor; its label never changes. */}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <div role="group" aria-label="Affichage des créneaux" className="inline-flex rounded-xl border border-gray-300 text-sm">
+            {/* Named by visible words, each choice with a small picture of what it shows (#1407):
+                the two words alone were easy to miss on a phone. While the width is unknown
+                (« auto »), the look of the pressed button follows the CSS breakpoint. */}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span id="shift-view-label" className="text-sm text-gray-700">Affichage des créneaux</span>
+            <div
+              role="group"
+              aria-labelledby="shift-view-label"
+              className="inline-flex rounded-xl border border-gray-300 text-sm"
+              // The one-time hint (part C) stops on the first interaction with these buttons.
+              onPointerDown={() => setHintActive(false)}
+              onFocusCapture={() => setHintActive(false)}
+            >
               {(["frise", "liste"] as const).map((view) => (
                 <button
                   key={view}
                   type="button"
-                  aria-pressed={shiftView === view}
+                  aria-pressed={shiftView === "auto" ? undefined : shiftView === view}
                   onClick={() => chooseShiftView(view)}
-                  className={`min-h-11 px-4 font-medium transition-colors first:rounded-l-[11px] last:rounded-r-[11px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 forced-colors:aria-pressed:bg-[Highlight] ${shiftView === view ? "bg-gray-900 text-white" : "text-gray-700 hover:bg-gray-50"}`}
+                  className={`inline-flex min-h-11 items-center gap-2 px-4 font-medium transition-colors first:rounded-l-[11px] last:rounded-r-[11px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 forced-colors:aria-pressed:bg-[Highlight] ${SHIFT_VIEW_BUTTON_LOOK[shiftViewButtonLook(view, shiftView)]} ${view === "frise" && hintActive && shiftView === "liste" ? "shift-view-hint" : ""}`}
                 >
+                  <ShiftViewIcon view={view} />
                   {view === "frise" ? "Frise" : "Liste"}
                 </button>
               ))}
+            </div>
             </div>
             {rosterUrl && (
               // A switch (DESIGN.md §5), not a third view: an on/off display setting beside the
@@ -1071,6 +1259,20 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
               </Switch>
             )}
             </div>
+            {/* Turning the phone is the other way to the timeline (part D). Its line is reserved
+                from the server HTML on, inside a wrapper the event's media query shows only below
+                the threshold, on a touch device held upright: nothing moves when hydration shows
+                it. The wrapper exists only while the list is (or may be) the view shown: once
+                « Frise » is chosen, the timeline is shown and the reserved line would be an empty
+                band; a display:none element adds no `space-y` space either. `invisible` keeps it
+                out of the accessibility tree until the condition holds, and keeps its place when
+                the condition stops, so the list does not move under the finger. Not a live region,
+                not tied to the group. */}
+            {!preview && !embed && fromWidth !== null && fromWidth > 0 && shiftView !== "frise" && (
+              <div className="event-shift-rotate-narrow">
+                <p className={`text-sm text-gray-700 ${rotateHint ? "" : "invisible"}`}>Pour voir la journée en frise, tourne le téléphone ou touche « Frise ».</p>
+              </div>
+            )}
             {/* The guide's page on reading the schedule (#1096); in a sentence, not beside the switches. */}
             <p className="text-sm text-gray-700">Comment lire le planning et choisir tes créneaux : <DocMoreLink href={docHref(SECTION_DOC_LINKS.benevole.chooseShifts)} about="la lecture du planning" /></p>
             {rosterUrl && rosterOn && (
@@ -1090,24 +1292,20 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
             {/* minmax(0,1fr): the timelines column may shrink below the chart width and scroll */}
             <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-8 lg:items-start">
               {/* Left: timelines */}
-              <div className="space-y-6">
+              <div className="space-y-6" ref={timelineColumnRef} onFocusCapture={keepShiftView}>
                 {months && month && (
-                  // A view filter of this page, not navigation: a group, like « Affichage des créneaux ».
-                  <div role="group" aria-label="Choisir le mois" className="flex flex-wrap gap-2">
-                    {months.map((m) => (
-                      <button
-                        key={m.key}
-                        type="button"
-                        aria-pressed={m.key === month.key}
-                        onClick={() => { setChosenMonth(m.key); setMonthNote(`${m.label} : ${m.days.length} date${m.days.length > 1 ? "s" : ""} affichée${m.days.length > 1 ? "s" : ""}.`) }}
-                        className={`min-h-11 px-4 rounded-xl border text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 forced-colors:aria-pressed:bg-[Highlight] ${m.key === month.key ? "bg-gray-900 text-white border-gray-900" : "border-gray-300 text-gray-700 hover:bg-gray-50"}`}
-                      >
-                        <span className="first-letter:uppercase inline-block">{m.label}</span>
-                        <span className="sr-only">, </span>
-                        <span className={`ml-1 ${m.key === month.key ? "text-gray-200" : "text-gray-600"}`}>({m.days.length} date{m.days.length > 1 ? "s" : ""})</span>
-                      </button>
-                    ))}
-                  </div>
+                  // A view filter of this page, not navigation, like « Affichage des créneaux ».
+                  <MonthPicker
+                    months={months}
+                    current={month.key}
+                    onChoose={(key, source) => {
+                      const m = months.find((x) => x.key === key)
+                      if (!m) return
+                      setChosenMonth(m.key)
+                      // The list already reads its new option: only a button choice is said again.
+                      setMonthNote(source === "list" ? "" : `${m.label} : ${m.days.length} date${m.days.length > 1 ? "s" : ""} affichée${m.days.length > 1 ? "s" : ""}.`)
+                    }}
+                  />
                 )}
                 {months && <p aria-live="polite" className="sr-only">{monthNote}</p>}
                 {longEvent && shownDays.length === 0 && (
@@ -1115,17 +1313,27 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                 )}
                 {daysOnPage.map((day) => [day, shiftsByDay[day]] as const).map(([day, dayShifts]) => {
                   const dayShows = (event.showSchedule ?? []).filter((s) => s.date === day)
+                  // Measured: the sentence is only true when this day's chart really scrolls
+                  // (its min-width exceeds the card's inner width, borders excluded). Not in the
+                  // server HTML: the width is unknown there.
+                  const axis = daySpan({ shifts: dayShifts, shows: dayShows })
+                  const chartOverflows = hydrated && timelineColumnWidth !== null && !!axis
+                    && chartMinWidth(axis.span) > timelineColumnWidth - 2
                   return (
                     <div key={day}>
                       <h2 className="text-sm font-semibold text-gray-600 mb-3">
                         {formatCalendarDay(day)}
                       </h2>
-                      {shiftView === "frise" && (
-                        <p className="sm:hidden text-[11px] text-gray-500 text-center mb-1.5">
+                      {shiftView === "frise" && chartOverflows && (
+                        <p className="text-[11px] text-gray-500 text-center mb-1.5">
                           <span aria-hidden="true">← </span>Fais défiler pour voir toutes les plages<span aria-hidden="true"> →</span>
                         </p>
                       )}
-                      {shiftView === "liste" ? (
+                      {/* « auto » (#1407): both views, split by this event's own breakpoint (the
+                          <style> above); display:none keeps the hidden one out of the tab order
+                          and the reading. */}
+                      {shiftView !== "frise" && (
+                        <div className={shiftView === "auto" ? "event-shift-view-narrow" : undefined}>
                         <ShiftDayList
                           shifts={dayShifts}
                           shows={dayShows}
@@ -1140,8 +1348,13 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                           reservedShiftIds={reservedShiftIds}
                           dayLabel={formatCalendarDay(day)}
                           roster={shownRoster}
+                          details={shiftDetailsMap}
+                          sectors={event.sectors}
                         />
-                      ) : (
+                        </div>
+                      )}
+                      {shiftView !== "liste" && (
+                        <div className={shiftView === "auto" ? "event-shift-view-wide" : undefined}>
                       <DayTimeline
                         shifts={dayShifts}
                         shows={dayShows}
@@ -1155,7 +1368,11 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                         reservedShiftIds={reservedShiftIds}
                         dayLabel={formatCalendarDay(day)}
                         roster={shownRoster}
+                        details={shiftDetailsMap}
+                        shortShifts={shortShiftsLine}
+                        sectors={event.sectors}
                       />
+                        </div>
                       )}
                       {limitNotice && limitNoticeDay === day && (
                         <p className="mt-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-medium text-amber-950">{limitNotice}</p>
@@ -1286,8 +1503,9 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                   heldShifts={heldShifts}
                   timeZone={event.timeZone}
                   workload={event.workload}
-                  birthDate={form.birthDate}
+                  birthDate={birthDateToSend(asksBirthDate, form.birthDate)}
                   variant="sidebar"
+                  eventOverlapsAllowed={event.overlapsAllowed}
                 />
                 <div className="px-4 py-3 border-t border-gray-100 bg-gray-50">
                   <p className="text-[11px] text-gray-500 font-medium">{event.organizationName}</p>
@@ -1314,8 +1532,9 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                   heldShifts={heldShifts}
                   timeZone={event.timeZone}
                   workload={event.workload}
-                  birthDate={form.birthDate}
+                  birthDate={birthDateToSend(asksBirthDate, form.birthDate)}
                   variant="card"
+                  eventOverlapsAllowed={event.overlapsAllowed}
                 />
               </div>
 
@@ -1438,30 +1657,33 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                     className="w-full border border-gray-500 rounded-xl px-3 py-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500 resize-none"
                   />
                 </div>
-                <label className="flex items-start gap-3 cursor-pointer">
-                  <input
-                    id="reg-charter"
-                    type="checkbox"
-                    checked={charterAccepted}
-                    aria-invalid={invalidCheckbox === "charter" || undefined}
-                    aria-describedby={invalidCheckbox === "charter" ? (failure ? "signup-failure" : "signup-error") : undefined}
-                    onChange={(e) => { setCharterAccepted(e.target.checked); if (e.target.checked && invalidCheckbox === "charter") setInvalidCheckbox(null) }}
-                    className="mt-0.5 h-4 w-4 rounded border-gray-500 text-blue-600"
-                  />
-                  <span className="text-sm text-gray-600">
-                    J&apos;ai lu et j&apos;accepte la{" "}
-                    <button
-                      ref={charterTriggerRef}
-                      type="button"
-                      // Same WebKit fallback to <main> as for the ✕: ModalShell restores its opener.
-                      onClick={() => setShowCharter(true)}
-                      className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
-                    >
-                      convention des bénévoles
-                    </button>
-                    .
-                  </span>
-                </label>
+                {/* No convention asked (#1468): only the data consent remains, and no modal is reachable. */}
+                {conventionAsked && (
+                  <label className="flex items-start gap-3 cursor-pointer">
+                    <input
+                      id="reg-charter"
+                      type="checkbox"
+                      checked={charterAccepted}
+                      aria-invalid={invalidCheckbox === "charter" || undefined}
+                      aria-describedby={invalidCheckbox === "charter" ? (failure ? "signup-failure" : "signup-error") : undefined}
+                      onChange={(e) => { setCharterAccepted(e.target.checked); if (e.target.checked && invalidCheckbox === "charter") setInvalidCheckbox(null) }}
+                      className="mt-0.5 h-4 w-4 rounded border-gray-500 text-blue-600"
+                    />
+                    <span className="text-sm text-gray-600">
+                      J&apos;ai lu et j&apos;accepte la{" "}
+                      <button
+                        ref={charterTriggerRef}
+                        type="button"
+                        // Same WebKit fallback to <main> as for the ✕: ModalShell restores its opener.
+                        onClick={() => setShowCharter(true)}
+                        className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
+                      >
+                        convention des bénévoles
+                      </button>
+                      .
+                    </span>
+                  </label>
+                )}
 
                 <label className="flex items-start gap-3 cursor-pointer">
                   <input
@@ -1540,7 +1762,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                   ref={submitButtonRef}
                   type="submit"
                   aria-disabled={submitting || undefined}
-                  aria-describedby={workloadBlocked ? "signup-workload-blocked" : undefined}
+                  aria-describedby={workloadBlocked ? "signup-workload-blocked" : allowedOverlapShown ? "signup-recap-allowed-overlaps" : undefined}
                   className={`w-full bg-blue-600 text-white rounded-2xl py-4 text-base font-semibold hover:bg-blue-700 motion-safe:active:scale-[0.98] transition-all ${submitting ? "opacity-50 cursor-not-allowed" : ""}`}
                 >
                   {submitting ? "Envoi en cours…" : preview ? "Voir la confirmation (aperçu)" : "Confirmer mon inscription"}
@@ -1552,9 +1774,9 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
         )}
       </ContentLandmark>
 
-      {showCharter && (
+      {conventionAsked && showCharter && (
         <ModalShell
-          title="Convention des Bénévoles"
+          title="Convention des bénévoles"
           onClose={closeCharter}
           closeOnBackdrop={false}
           panelClassName="max-w-lg"
@@ -1608,6 +1830,127 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
  * preview it is a plain <div>, the admin layout's <main id="main"> already wrapping the page.
  * The header (title, session) stays a banner outside it, the dialogs and the footer after it.
  */
+// The pressed look of « Frise » / « Liste »; with the width unknown, the page's own media query
+// decides (#1407), through the two custom classes below.
+const SHIFT_VIEW_BUTTON_LOOK: Record<ShiftViewButtonLook, string> = {
+  on: "bg-gray-900 text-white",
+  off: "text-gray-700 hover:bg-gray-50",
+  "on-when-wide": "event-shift-look-wide",
+  "on-when-narrow": "event-shift-look-narrow",
+}
+
+/**
+ * The one media query that shows the right view before the width is read (#1407): the two view
+ * wrappers and the toggle's pressed look share this event's breakpoint, so nothing moves once the
+ * script knows the width. The only interpolated value is `from`, a computed number.
+ */
+function shiftViewBreakpointCss(from: number): string {
+  return [
+    // The rotate sentence's line: rendered only while the list is (or may be) the view shown, and
+    // shown only below the breakpoint, on a touch device held upright. A narrow desktop window, a
+    // phone turned sideways, or a timeline shown at every width keep no blank line. The later
+    // min-width block overrides this one above the breakpoint.
+    ".event-shift-rotate-narrow{display:none}",
+    "@media (pointer:coarse) and (orientation:portrait){.event-shift-rotate-narrow{display:block}}",
+    // Below the breakpoint: the timeline wrapper is hidden, the list wrapper is the block; the
+    // « Liste » button is pressed-looking, « Frise » is not.
+    ".event-shift-view-wide{display:none}",
+    ".event-shift-look-wide{color:#374151}",
+    ".event-shift-look-narrow{background-color:#111827;color:#fff}",
+    "@media (hover:hover){.event-shift-look-wide:hover{background-color:#f9fafb}.event-shift-look-narrow:hover{background-color:#111827}}",
+    // From the breakpoint up: the list wrapper goes, the timeline wrapper takes over, the pressed
+    // look swaps, and the rotate sentence's reserved line goes with the list.
+    `@media (min-width:${from}px){`,
+    ".event-shift-view-narrow{display:none}",
+    ".event-shift-view-wide{display:block}",
+    ".event-shift-rotate-narrow{display:none}",
+    ".event-shift-look-wide{background-color:#111827;color:#fff}",
+    ".event-shift-look-narrow{background-color:transparent;color:#374151}",
+    ".event-shift-look-wide:hover{background-color:#111827}",
+    ".event-shift-look-narrow:hover{background-color:#f9fafb}",
+    "}",
+  ].join("\n")
+}
+
+/** The `window.screen` long side, live (rotation), never the viewport's height. */
+function useScreenLongSide(): number | null {
+  const [longSide, setLongSide] = useState<number | null>(null)
+  useEffect(() => {
+    const read = () => {
+      const side = Math.max(window.screen?.width ?? 0, window.screen?.height ?? 0)
+      setLongSide(side > 0 ? side : null)
+    }
+    read()
+    window.addEventListener("resize", read)
+    window.addEventListener("orientationchange", read)
+    const orientation = window.screen?.orientation
+    orientation?.addEventListener?.("change", read)
+    return () => {
+      window.removeEventListener("resize", read)
+      window.removeEventListener("orientationchange", read)
+      orientation?.removeEventListener?.("change", read)
+    }
+  }, [])
+  return longSide
+}
+
+/**
+ * The client width of the element a callback ref is given, measured after hydration. `null` until
+ * it is known: a caller that must not render before measuring keeps it out of the server HTML.
+ * A callback ref, not an observer created once: the measured column is unmounted on the sign-up
+ * form and mounted again on the way back, so the observer must follow the node it is given and
+ * disconnect from the old one.
+ */
+function useElementWidth<T extends HTMLElement>(enabled: boolean): [(node: T | null) => void, number | null] {
+  const [width, setWidth] = useState<number | null>(null)
+  const disconnect = useRef<(() => void) | null>(null)
+  const ref = useCallback((node: T | null) => {
+    disconnect.current?.()
+    disconnect.current = null
+    if (!node) {
+      setWidth(null)
+      return
+    }
+    const read = () => setWidth(node.clientWidth > 0 ? node.clientWidth : null)
+    read()
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", read)
+      disconnect.current = () => window.removeEventListener("resize", read)
+      return
+    }
+    const observer = new ResizeObserver(read)
+    observer.observe(node)
+    disconnect.current = () => observer.disconnect()
+  }, [])
+  // Unmounted: never keep observing a detached node.
+  useEffect(() => () => {
+    disconnect.current?.()
+    disconnect.current = null
+  }, [])
+  return [ref, enabled ? width : null]
+}
+
+/** A small picture of each view (#1407): bars across a line of time, or rows one under another. */
+function ShiftViewIcon({ view }: { view: ShiftView }) {
+  return (
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 16 16" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round">
+      {view === "frise" ? (
+        // `shift-view-bars`: the one-time hint draws these three bars in, from the left (part C).
+        <g className="shift-view-bars">
+          <path d="M2 4h6" pathLength={1} />
+          <path d="M6 8h7" pathLength={1} />
+          <path d="M4 12h5" pathLength={1} />
+        </g>
+      ) : (
+        <>
+          <path d="M2 4h.01M2 8h.01M2 12h.01" strokeWidth="2.5" />
+          <path d="M5.5 4H14M5.5 8H14M5.5 12H14" />
+        </>
+      )}
+    </svg>
+  )
+}
+
 function ContentLandmark({ preview, className, children }: { preview: boolean; className: string; children: React.ReactNode }) {
   if (preview) return <div className={className}>{children}</div>
   return (

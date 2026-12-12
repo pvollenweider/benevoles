@@ -202,9 +202,17 @@ describe("apexSitemap", () => {
     const d = new Date("2026-09-30T10:00:00Z")
     const entries = apexSitemap("https://www.benevol.app/", (src) => (src === "content/pages/FEATURES.md" ? d : null))
     expect(entries[0]).toEqual({ url: "https://www.benevol.app/", changeFrequency: "weekly", priority: 1 })
-    expect(entries.map((e) => e.url)).toEqual(["https://www.benevol.app/", "https://www.benevol.app/fonctionnalites", "https://www.benevol.app/logiciel-planning-benevoles", "https://www.benevol.app/pour-qui", "https://www.benevol.app/benevoles-fete-de-village", "https://www.benevol.app/benevoles-festival", "https://www.benevol.app/benevoles-manifestation-sportive", "https://www.benevol.app/benevoles-mairie-commune", "https://www.benevol.app/planning-permanences-benevoles", "https://www.benevol.app/tarifs", "https://www.benevol.app/tableur-ou-outil-dedie", "https://www.benevol.app/logiciel-libre-benevoles", "https://www.benevol.app/continuite-du-service", "https://www.benevol.app/manifeste", "https://www.benevol.app/citer", "https://www.benevol.app/ressources", "https://www.benevol.app/inscription", "https://www.benevol.app/nouveautes", "https://www.benevol.app/blog", "https://www.benevol.app/accessibilite", "https://www.benevol.app/legal/privacy", "https://www.benevol.app/legal/terms", "https://www.benevol.app/legal/sous-traitance", "https://www.benevol.app/legal/sous-traitants", "https://www.benevol.app/doc", "https://www.benevol.app/doc/admin", "https://www.benevol.app/doc/benevole"])
+    expect(entries.map((e) => e.url)).toEqual(["https://www.benevol.app/", "https://www.benevol.app/fonctionnalites", "https://www.benevol.app/logiciel-planning-benevoles", "https://www.benevol.app/pour-qui", "https://www.benevol.app/benevoles-fete-de-village", "https://www.benevol.app/benevoles-festival", "https://www.benevol.app/benevoles-manifestation-sportive", "https://www.benevol.app/benevoles-mairie-commune", "https://www.benevol.app/planning-permanences-benevoles", "https://www.benevol.app/tarifs", "https://www.benevol.app/tableur-ou-outil-dedie", "https://www.benevol.app/logiciel-libre-benevoles", "https://www.benevol.app/se-former", "https://www.benevol.app/continuite-du-service", "https://www.benevol.app/manifeste", "https://www.benevol.app/citer", "https://www.benevol.app/ressources", "https://www.benevol.app/inscription", "https://www.benevol.app/nouveautes", "https://www.benevol.app/blog", "https://www.benevol.app/chiffres", "https://www.benevol.app/accessibilite", "https://www.benevol.app/legal/privacy", "https://www.benevol.app/legal/terms", "https://www.benevol.app/legal/sous-traitance", "https://www.benevol.app/legal/sous-traitants", "https://www.benevol.app/doc", "https://www.benevol.app/doc/admin", "https://www.benevol.app/doc/benevole"])
     expect(entries.find((e) => e.url.endsWith("/fonctionnalites"))).toMatchObject({ lastModified: d, priority: 0.9 })
     expect(entries.find((e) => e.url.endsWith("/doc/benevole"))).not.toHaveProperty("lastModified")
+  })
+
+  it("dates the home by the later of its own files' last commits", () => {
+    const early = new Date("2026-10-01T10:00:00Z")
+    const late = new Date("2026-11-17T08:00:00Z")
+    const dates: Record<string, Date> = { "src/app/page.tsx": early, "content/pages/FAQ-ACCUEIL.md": late }
+    const entries = apexSitemap("https://www.benevol.app", (src) => dates[src] ?? null)
+    expect(entries[0]).toEqual({ url: "https://www.benevol.app/", changeFrequency: "weekly", priority: 1, lastModified: late })
   })
 
   it("lists the documentation units after the pages, with their own file's date (#649)", () => {

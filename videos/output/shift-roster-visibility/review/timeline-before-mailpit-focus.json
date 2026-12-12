@@ -1,0 +1,404 @@
+{
+  "slug": "shift-roster-visibility",
+  "capturePurpose": "narration-timed",
+  "recordedAt": "2026-11-27T17:46:05.530Z",
+  "video": "capture.webm",
+  "product": {
+    "commit": "27875d4c2e57b1072ab3880405695d1872a5460e",
+    "sourceTree": "c20234f334484ea7ffd80b068e68ed48255d95b7",
+    "productSourceSha256": "58fb5a5eb03a24b241f02aa45450bfc677e42e5bb46cda36c2a2227f89a17784",
+    "buildId": "WhmgksIKqT4RNMXyOkZNI",
+    "snapshot": "/tmp/benevoles-video-production.aNOKSf",
+    "builtAt": "2026-11-27T17:11:47.388Z"
+  },
+  "captureEnvironment": {
+    "locale": "fr-CH",
+    "timeZone": "Europe/Zurich",
+    "organization": "formation-roster",
+    "scenario": "SHIFT_ROSTER_VISIBILITY",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "mobile": false
+  },
+  "inputAudioVersion": 1,
+  "inputEvents": [
+    {
+      "kind": "click",
+      "atMs": 21439
+    },
+    {
+      "kind": "click",
+      "atMs": 22253
+    },
+    {
+      "kind": "click",
+      "atMs": 44770
+    },
+    {
+      "kind": "click",
+      "atMs": 46336
+    },
+    {
+      "kind": "click",
+      "atMs": 59720
+    },
+    {
+      "kind": "click",
+      "atMs": 69188
+    },
+    {
+      "kind": "click",
+      "atMs": 69987
+    },
+    {
+      "kind": "click",
+      "atMs": 71920
+    },
+    {
+      "kind": "click",
+      "atMs": 72784
+    },
+    {
+      "kind": "click",
+      "atMs": 73651
+    },
+    {
+      "kind": "click",
+      "atMs": 75134
+    },
+    {
+      "kind": "click",
+      "atMs": 75933
+    },
+    {
+      "kind": "click",
+      "atMs": 96366
+    },
+    {
+      "kind": "click",
+      "atMs": 97149
+    },
+    {
+      "kind": "click",
+      "atMs": 104632
+    },
+    {
+      "kind": "click",
+      "atMs": 106626
+    },
+    {
+      "kind": "click",
+      "atMs": 122917
+    },
+    {
+      "kind": "click",
+      "atMs": 130065
+    },
+    {
+      "kind": "click",
+      "atMs": 147116
+    },
+    {
+      "kind": "click",
+      "atMs": 158898
+    },
+    {
+      "kind": "key",
+      "atMs": 172112
+    },
+    {
+      "kind": "key",
+      "atMs": 172217
+    },
+    {
+      "kind": "key",
+      "atMs": 172321
+    },
+    {
+      "kind": "key",
+      "atMs": 172438
+    },
+    {
+      "kind": "key",
+      "atMs": 172549
+    },
+    {
+      "kind": "key",
+      "atMs": 172551
+    },
+    {
+      "kind": "click",
+      "atMs": 187319
+    },
+    {
+      "kind": "click",
+      "atMs": 190379
+    },
+    {
+      "kind": "click",
+      "atMs": 217364
+    },
+    {
+      "kind": "click",
+      "atMs": 221630
+    },
+    {
+      "kind": "click",
+      "atMs": 222412
+    },
+    {
+      "kind": "click",
+      "atMs": 232812
+    },
+    {
+      "kind": "click",
+      "atMs": 239862
+    },
+    {
+      "kind": "click",
+      "atMs": 240645
+    }
+  ],
+  "cues": [
+    {
+      "id": "roster-setting",
+      "startMs": 1920,
+      "endMs": 35996
+    },
+    {
+      "id": "roster-publication",
+      "startMs": 38259,
+      "endMs": 60258
+    },
+    {
+      "id": "roster-signup",
+      "startMs": 62515,
+      "endMs": 98568
+    },
+    {
+      "id": "roster-confirm",
+      "startMs": 100829,
+      "endMs": 133602
+    },
+    {
+      "id": "roster-event",
+      "startMs": 135862,
+      "endMs": 178617
+    },
+    {
+      "id": "roster-invite",
+      "startMs": 180878,
+      "endMs": 198411
+    },
+    {
+      "id": "roster-existing",
+      "startMs": 200670,
+      "endMs": 225936
+    },
+    {
+      "id": "roster-withdraw",
+      "startMs": 228201,
+      "endMs": 261629
+    }
+  ],
+  "anchors": [
+    {
+      "segmentId": "roster-setting",
+      "phrase": "Ouvrons un nouvel événement",
+      "startMs": 13216,
+      "endMs": 14375,
+      "cueMs": 15137
+    },
+    {
+      "segmentId": "roster-setting",
+      "phrase": "Vous pouvez la décocher pour cet événement",
+      "startMs": 19037,
+      "endMs": 21326,
+      "cueMs": 20957
+    },
+    {
+      "segmentId": "roster-setting",
+      "phrase": "Le rappel demande d’informer les bénévoles",
+      "startMs": 21589,
+      "endMs": 26571,
+      "cueMs": 23510
+    },
+    {
+      "segmentId": "roster-publication",
+      "phrase": "Vous pouvez la désactiver puis la réactiver",
+      "startMs": 6020,
+      "endMs": 7957,
+      "cueMs": 44282
+    },
+    {
+      "segmentId": "roster-publication",
+      "phrase": "Sur Vérifier avant publication",
+      "startMs": 8652,
+      "endMs": 11665,
+      "cueMs": 48145
+    },
+    {
+      "segmentId": "roster-publication",
+      "phrase": "Publions l’événement",
+      "startMs": 20965,
+      "endMs": 21635,
+      "cueMs": 59225
+    },
+    {
+      "segmentId": "roster-signup",
+      "phrase": "Choisissez un créneau",
+      "startMs": 6167,
+      "endMs": 8103,
+      "cueMs": 68683
+    },
+    {
+      "segmentId": "roster-signup",
+      "phrase": "Renseignez votre prénom",
+      "startMs": 8872,
+      "endMs": 11585,
+      "cueMs": 71389
+    },
+    {
+      "segmentId": "roster-signup",
+      "phrase": "Acceptez la convention",
+      "startMs": 12146,
+      "endMs": 15347,
+      "cueMs": 74663
+    },
+    {
+      "segmentId": "roster-signup",
+      "phrase": "La case de visibilité est facultative",
+      "startMs": 16158,
+      "endMs": 18522,
+      "cueMs": 78674
+    },
+    {
+      "segmentId": "roster-signup",
+      "phrase": "Un lien En savoir plus ouvre le guide",
+      "startMs": 27975,
+      "endMs": 29656,
+      "cueMs": 90493
+    },
+    {
+      "segmentId": "roster-signup",
+      "phrase": "Cochez cette case",
+      "startMs": 33382,
+      "endMs": 35714,
+      "cueMs": 95900
+    },
+    {
+      "segmentId": "roster-confirm",
+      "phrase": "Ouvrez le véritable email de confirmation",
+      "startMs": 338,
+      "endMs": 3203,
+      "cueMs": 101177
+    },
+    {
+      "segmentId": "roster-confirm",
+      "phrase": "Suivez son lien personnel",
+      "startMs": 3326,
+      "endMs": 4401,
+      "cueMs": 104156
+    },
+    {
+      "segmentId": "roster-confirm",
+      "phrase": "La carte Qui est inscrit montre uniquement",
+      "startMs": 5174,
+      "endMs": 13969,
+      "cueMs": 107008
+    },
+    {
+      "segmentId": "roster-confirm",
+      "phrase": "Activez Afficher mon nom aux autres bénévoles",
+      "startMs": 21598,
+      "endMs": 23631,
+      "cueMs": 122438
+    },
+    {
+      "segmentId": "roster-confirm",
+      "phrase": "Pour consulter les autres créneaux",
+      "startMs": 27226,
+      "endMs": 32274,
+      "cueMs": 128056
+    },
+    {
+      "segmentId": "roster-event",
+      "phrase": "Passons en Liste",
+      "startMs": 10760,
+      "endMs": 11619,
+      "cueMs": 146622
+    },
+    {
+      "segmentId": "roster-event",
+      "phrase": "Passons en Frise",
+      "startMs": 22547,
+      "endMs": 23518,
+      "cueMs": 158411
+    },
+    {
+      "segmentId": "roster-event",
+      "phrase": "Survolez un créneau",
+      "startMs": 26182,
+      "endMs": 27246,
+      "cueMs": 162046
+    },
+    {
+      "segmentId": "roster-event",
+      "phrase": "En Frise, Tab entre dans le planning du jour",
+      "startMs": 36241,
+      "endMs": 42515,
+      "cueMs": 172108
+    },
+    {
+      "segmentId": "roster-invite",
+      "phrase": "Activez Voir qui est inscrit",
+      "startMs": 5951,
+      "endMs": 7880,
+      "cueMs": 186831
+    },
+    {
+      "segmentId": "roster-invite",
+      "phrase": "En Liste, Aline apparaît",
+      "startMs": 9009,
+      "endMs": 14373,
+      "cueMs": 189890
+    },
+    {
+      "segmentId": "roster-existing",
+      "phrase": "Cliquez sur ce bouton pour élargir cet accord",
+      "startMs": 16201,
+      "endMs": 18577,
+      "cueMs": 216872
+    },
+    {
+      "segmentId": "roster-existing",
+      "phrase": "Sur le lien d’invitation, Bruno devient visible",
+      "startMs": 19291,
+      "endMs": 21902,
+      "cueMs": 219962
+    },
+    {
+      "segmentId": "roster-withdraw",
+      "phrase": "Désactivez Afficher mon nom aux autres bénévoles",
+      "startMs": 4129,
+      "endMs": 6820,
+      "cueMs": 232331
+    },
+    {
+      "segmentId": "roster-withdraw",
+      "phrase": "Sur la page ouverte par l’invitation",
+      "startMs": 10054,
+      "endMs": 13038,
+      "cueMs": 238257
+    },
+    {
+      "segmentId": "roster-withdraw",
+      "phrase": "Pour terminer, voici la même page sans identification",
+      "startMs": 17602,
+      "endMs": 21116,
+      "cueMs": 245806
+    }
+  ]
+}

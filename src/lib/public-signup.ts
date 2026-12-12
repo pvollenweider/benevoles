@@ -3,9 +3,11 @@
 
 import { shiftsTooYoungFor } from "./utils"
 import { shiftsClash } from "./shift-overlap"
+import { shiftsOverlap } from "./utils"
 import { tooLongSignupField } from "./signup-limits"
 import { answerConditionProblems, answerConditionRefusal, rawAnswerValues, type ReservedAnswerCondition } from "./role-answer"
 import { INSTANCE_OPERATOR_PATH, isHostedService } from "@/lib/site"
+import { isVolunteerConventionAsked } from "./volunteer-charter"
 
 /**
  * Pure logic of the public sign-up page (EventPageClient), kept out of the component so it can
@@ -101,7 +103,8 @@ export function isShiftSelectable(shift: SignupShift | undefined, myShiftIds: Se
 }
 
 /** Shifts that clash with something already selected or registered, so they can't be picked too (#986: a cumulable role never clashes). */
-export function conflictingShiftIds<S extends SignupShift>(shifts: S[], selected: Set<string>, myShiftIds: Set<string>): Set<string> {
+export function conflictingShiftIds<S extends SignupShift>(shifts: S[], selected: Set<string>, myShiftIds: Set<string>, eventOverlapsAllowed = false): Set<string> {
+  if (eventOverlapsAllowed) return new Set()
   const taken = shifts.filter((s) => selected.has(s.id) || myShiftIds.has(s.id))
   return new Set(
     shifts
@@ -109,6 +112,15 @@ export function conflictingShiftIds<S extends SignupShift>(shifts: S[], selected
       .filter((candidate) => taken.some((ref) => shiftsClash(candidate, ref)))
       .map((s) => s.id),
   )
+}
+
+/** The first selected or held shift the picked one overlaps, named for the status announcement (#1467). */
+export function overlappingTakenLabel(
+  shift: SignupShift | undefined,
+  taken: { id: string; label: string; date: string; startTime: string; endTime: string }[],
+): string | null {
+  if (!shift) return null
+  return taken.find((s) => s.id !== shift.id && shiftsOverlap(shift, s))?.label ?? null
 }
 
 /** Whether at least one shift can still be signed up for (open, or full with a waitlist; never one that is over). */
@@ -138,6 +150,8 @@ export function shiftsByDay<S extends { date: string }>(shifts: S[]): Record<str
 export function validateSignup(input: {
   form: SignupForm
   charterAccepted: boolean
+  /** An organisation may ask for no convention at all (#1468); absent = asked (older payloads). */
+  volunteerConventionEnabled?: boolean
   requirePhone: boolean
   ageGatedShifts: SignupShift[]
   /** The event protects minors (#1171, lot 2): the birth date is required. */
@@ -148,7 +162,9 @@ export function validateSignup(input: {
   answers?: Record<string, unknown>
 }): string | null {
   const { form } = input
-  if (!input.charterAccepted) return "Accepte la convention des bénévoles."
+  if (isVolunteerConventionAsked(input.volunteerConventionEnabled) && !input.charterAccepted) {
+    return "Accepte la convention des bénévoles."
+  }
   if (!form.consent) return "Coche la case d'accord sur tes données pour t'inscrire."
   if (!form.firstName || !form.lastName || !form.email) return "Prénom, nom et email sont obligatoires."
   // `required` already blocks an empty field; this catches a whitespace-only one.
@@ -244,4 +260,25 @@ export function birthDateHint(ageGated: { label: string; minAge: number | null }
   if (shifts && minorsProtected) return `Requise : ${shifts} ; cet événement protège aussi les moins de 18 ans (pauses et charge).`
   if (minorsProtected) return "Requise : cet événement protège les moins de 18 ans (pauses et charge)."
   return `Requis : ${shifts}`
+}
+
+/**
+ * The token the device remembers as this event's session, after one registration was withdrawn.
+ * The session is one registration's token: when that very registration goes, its token is dead
+ * (the server answers 404 to it), so the session moves to a registration still held, or ends when
+ * none is left. Withdrawing another registration changes nothing.
+ */
+export function sessionTokenAfterWithdrawal(current: string | null, withdrawn: string, remaining: { token: string }[]): string | null {
+  if (!current) return null
+  if (current !== withdrawn) return current
+  return remaining.find((r) => r.token !== withdrawn)?.token ?? null
+}
+
+/**
+ * The birth date a sign-up sends: only while the form asks for it (a selected shift with a minimum
+ * age, or an event that protects minors). A date typed for a shift then unselected stays in the
+ * form's state, but is not sent: the recap says which data is recorded, and that field is not shown.
+ */
+export function birthDateToSend(asked: boolean, typed: string): string {
+  return asked ? typed : ""
 }

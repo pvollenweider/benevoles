@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-11-27T17:05:05.779Z",
+  "videoSha256": "b6e62ceecd3366c1a3e368134cc97edb658cb55104beecb4df2c657e8385188e",
+  "promptSha256": "49be947f69517dc4e6e4b6c44cb85a0f833d430385e0276837934a1c9c30e19e",
+  "clipSha256": "5aa372e2fa049417bac1a2d518bf79c029f19b95e57259b04cd2dd28a1275110",
+  "scene": "choose",
+  "review": {
+    "heardOpening": "Choisis simplement le créneau",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0,
+        "spoken": "Choisis simplement le créneau qui te convient.",
+        "visibleSeconds": 0.5,
+        "visible": "Le créneau « 15h–18h · Accueil » est coché dans la liste.",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 2.2,
+        "spoken": "Ici, on rejoint l’équipe d’accueil",
+        "visibleSeconds": 2.1,
+        "visible": "La page « Tes informations » s'affiche avec le créneau « Accueil » récapitulé.",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 3.8,
+        "spoken": "de quinze heures à dix-huit heures.",
+        "visibleSeconds": 2.1,
+        "visible": "L'horaire « 15:00–18:00 » est visible dans le bloc récapitulatif.",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix claire, posée et bien synchronisée avec les actions à l'écran."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

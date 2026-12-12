@@ -321,6 +321,8 @@ Les scénarios de `videos/lib/record-*.ts` typent leur paramètre avec `Cue` (`s
 une phrase de sa scène (la plus proche `scene("id", …)` au-dessus) : une coquille ou une narration
 modifiée sans son repère échoue en test, pas au milieu d'une prise.
 
+Avant la première prise narrée, `node --env-file=.env.video.local --import tsx videos/tools/locate-action-phrases.ts <ID>` peut comparer les repères de la répétition rapide aux mots réellement prononcés dans les WAV source déjà contrôlés par ASR. Le rapport `action-phrase-onsets.json`, lié aux empreintes des WAV, signale les écarts avec les débuts de phrase estimés par silence. C’est un diagnostic : il ne change aucun repère, ne valide pas une vidéo et ne remplace pas la revue AV finale. Relisez aussi le temps nécessaire aux saisies ; une attente bien placée ne garantit pas que tout le formulaire sera rempli pendant la phrase.
+
 ### Adresses affichées : benevol.app, jamais localhost
 
 Les liens à partager, QR codes, emails et adresses d'événement que montrent les vidéos sont ceux
@@ -523,6 +525,128 @@ make video-publish KUBE_CONTEXT=<contexte> POSTERS_ONLY=1           # aperçu
 make video-publish KUBE_CONTEXT=<contexte> POSTERS_ONLY=1 APPLY=1   # envoi
 ```
 
+## Baseline et boucle de régression
+
+Quelques vidéos de référence gardent, hors de Git, la matière première d'un réassemblage : la
+capture brute, la timeline, les enregistrements de narration, l'audio, la musique et le résultat
+accepté de la boucle. Ce dossier vit dans `$TUTOCAST_BASELINE`, jamais dans le dépôt : aucune
+capture, aucun audio, aucune vidéo et aucune image n'est commité.
+
+Il sert de filet de sécurité : après une modification du pipeline, la boucle réassemble ces vidéos
+avec `assemble.ts` et `validate.ts` inchangés, puis compare le résultat au golden accepté (textes,
+structure, durée, niveaux, images). Une différence stricte, ou au-delà d'une tolérance, fait échouer
+la boucle ; les valeurs qui dépendent de l'encodeur sont seulement signalées.
+
+```bash
+# ajouter une capture et son audio, puis vérifier l'inventaire
+npm run video:baseline -- add --dir "$TUTOCAST_BASELINE" --from "<output folder of a render that keeps its captures>" --slugs "<slug>" --music "$VIDEO_MUSIC_PATH"
+npm run video:baseline -- verify --dir "$TUTOCAST_BASELINE"
+
+# déclarer la deuxième copie, sur un autre disque
+npm run video:baseline -- set-backup --dir "$TUTOCAST_BASELINE" --location "<copie-de-secours>"
+
+# réassembler et comparer toutes les vidéos, ou une seule
+npm run video:regress -- --dir "$TUTOCAST_BASELINE"
+npm run video:regress -- --dir "$TUTOCAST_BASELINE" --slug event-reports
+
+# accepter un nouveau golden, uniquement pour un changement voulu
+npm run video:regress -- --dir "$TUTOCAST_BASELINE" --accept --note "changement voulu : ..."
+```
+
+`add` refuse un ensemble dont l'audio de narration ne correspond pas à son audit et à ses
+enregistrements de génération, avant d'avoir copié quoi que ce soit ; un ensemble n'est confirmé que
+par son premier golden accepté (`video:regress --accept`). Une seule commande à la fois travaille sur
+un dossier de baseline : le verrou `.lock` le garantit, et un verrou laissé par un processus disparu
+est repris.
+
+`--accept` refuse un run invalide ou un passage noir, et exige une note : le golden devient la
+référence des comparaisons suivantes, on ne l'accepte donc que lorsqu'on a compris et voulu la
+différence. `--slug` limite la boucle à une vidéo, `--keep` conserve le dossier temporaire de travail
+pour l'inspecter. Une acceptation interrompue est réparée au run suivant, qui imprime en une ligne ce
+qu'il a réparé.
+
+### Restaurer, recopier et réparer
+
+Depuis la deuxième copie (`<second copy>`) vers la baseline (`<baseline>`), remplacer son contenu par
+le même contenu, puis vérifier :
+
+```bash
+# deuxième copie -> baseline (restauration)
+rsync -a --delete "<second copy>/README.md" "<second copy>/inventory.json" "<second copy>/music" "<second copy>/videos" "<second copy>/golden" "<baseline>/"
+npm run video:baseline -- verify --dir "<baseline>"
+```
+
+Le même transfert, dans l'autre sens, garde la deuxième copie à jour : le lancer après chaque `add`
+et chaque `--accept`, puis `verify` sur la copie.
+
+```bash
+# baseline -> deuxième copie (après chaque add et chaque --accept)
+rsync -a --delete "<baseline>/README.md" "<baseline>/inventory.json" "<baseline>/music" "<baseline>/videos" "<baseline>/golden" "<second copy>/"
+npm run video:baseline -- verify --dir "<second copy>"
+```
+
+Quand une commande refuse le dossier, le restaurer depuis la deuxième copie. Sans deuxième copie,
+supprimer `golden/<slug>/` et accepter de nouveau. Un `.lock` laissé derrière peut être supprimé à la
+main quand aucune commande ne tourne.
+
+La boucle ne remplace pas le rendu complet : une vidéo refilmée ou une narration régénérée suit
+toujours le parcours habituel (capture, assemblage, validation, publication), puis son golden est
+accepté avec la note qui explique le nouveau rendu.
+
+## Chaîne YouTube (@benevolapp)
+
+La chaîne sert à être trouvé (YouTube, Google, assistants d'IA) ; le site garde son propre
+lecteur, sans intégration YouTube. Elle porte une sélection de vidéos, jamais toute la
+bibliothèque. `make video-youtube` envoie une vidéo telle qu'elle est publiée sur
+medias.benevol.app :
+
+- le MP4, avec un titre (titre du manifeste + « · benevol.app »), une description (description,
+  étapes et « À retenir » du bloc `viewer`, lien vers `/videos/<ID>`, définition de `/citer`) et des
+  étiquettes tirées du catalogue (`videos/lib/youtube-plan.ts`) ;
+- un enregistrement téléphone (portrait) part dans un cadre 1920 x 1080, sinon YouTube en ferait
+  un Short (affichage 9:16, vignette recadrée, liens de la description non cliquables) : fond de
+  la vignette (logo, public, titre) et l'enregistrement dans un téléphone à droite, même cadence et
+  même durée, son copié, donc les sous-titres restent calés (`frameVideo`, Playwright + ffmpeg) ;
+- les sous-titres : la VTT publiée, donc le texte exact de la narration ;
+- une vignette 1280 x 720 (`videos/lib/youtube-thumbnail.ts`, rendue par Playwright avec la police
+  système) : fond bleu de la marque, logo, public (« Organisateurs » ou « Bénévoles », d'après
+  `audience`), titre court en gros (`thumbnailTitle` du catalogue, 40 caractères au plus, sinon le
+  titre du manifeste, réduit s'il déborde), et l'affiche de la vidéo dans un cadre de téléphone
+  (enregistrement de moins de 600 px de large) ou une fenêtre de navigateur. Une vignette déjà
+  envoyée est refaite quand son contenu ou `THUMBNAIL_STYLE` change. Vignettes personnalisées :
+  chaîne vérifiée par téléphone.
+
+```bash
+make video-youtube ID=VOLUNTEER_REGISTER                           # aperçu
+make video-youtube ID=VOLUNTEER_REGISTER APPLY=1                   # envoi, en privé
+make video-youtube IDS="A B" PRIVACY=public APPLY=1                # envoi public
+make video-youtube ALL=1 EXCEPT="A B" PRIVACY=public APPLY=1        # toutes les vidéos publiées, sauf A et B
+```
+
+Chaque thème du catalogue (`themes`, libellés de `src/lib/video-catalog.ts`) a sa playlist publique,
+créée au premier besoin ; une vidéo entre dans la playlist de chacun de ses thèmes. Quota : chaque
+nouvelle vidéo coûte environ 500 unités (400 pour les sous-titres, 50 pour la vignette, 50 par
+playlist) sur les 10 000 du jour. Quand le quota est épuisé, l'outil s'arrête proprement et la
+même commande, relancée le lendemain (après 9 h en Suisse), reprend où il s'était arrêté.
+
+Un nouvel envoi est privé sauf `PRIVACY=…` (l'API publie en public quand rien n'est dit) ; une
+vidéo déjà envoyée garde sa visibilité, sauf si `PRIVACY=…` la change (sans nouvel envoi). La
+narration est une voix de synthèse (Gemini) : chaque vidéo est déclarée comme contenu synthétique
+(`containsSyntheticMedia`).
+`videos/youtube.json` garde les playlists par thème et, par slug, l'identifiant YouTube, la révision envoyée et ce qui est
+fait (sous-titres, vignette) ; il se commite. Une révision plus récente dans `catalog.json` donne
+un nouvel envoi (YouTube ne remplace pas le fichier d'une vidéo), de même qu'un changement de
+format ; l'ancienne version passe en « non répertoriée », ou reste privée si elle n'a jamais été
+publique, sans suppression. Si les sous-titres ou la vignette échouent, relancer la
+même commande termine ce qui manque sans renvoyer la vidéo. Quota par défaut : 100 envois de
+vidéo par jour, et 10 000 unités pour le reste (400 par piste de sous-titres).
+
+Identifiants, hors du dépôt, dans `~/.config/benevol-youtube/` (ou `BENEVOL_YOUTUBE_DIR`) : le
+client OAuth « Application de bureau » du projet Google Cloud `benevol-app-youtube`
+(`client_secret_*.json`), et `token.json`, écrit en mode 600 après la première autorisation
+dans le navigateur. Tant que l'application OAuth reste en mode « Test », Google retire
+l'autorisation au bout de 7 jours ; le script la redemande alors.
+
 ## Bibliothèque vidéo publique (`/videos`, #644)
 
 `src/lib/video-catalog.ts` lit `catalog.json`, `renders.json`, les manifestes et les scripts
@@ -694,8 +818,10 @@ respectivement `http://localhost:43102` (`local-production.ts serve-capture`) et
 `src/lib/urls.ts` lit la variable par nom dynamique, y compris depuis le proxy ;
 le port opérateur est donc lu à l’exécution. La configuration de build conserve
 aussi le schéma HTTP pour toute expression publique susceptible d’être intégrée.
-Le recorder contrôle le canonique local pour ces deux captures. Les autres prises
-restent soumises au contrôle du domaine public. Aucun contrôle produit n’est modifié.
+Le recorder contrôle le canonique local pour ces captures. Pour
+`REGISTRATION_MONITOR_FOLLOWUP`, lancer `local-production.ts serve-capture`
+avec `VIDEO_PRODUCT_PORT=43100` pour que le navigateur puisse calculer les
+destinataires et ouvrir l’aperçu du message depuis la même origine HTTP.
 
 Après compilation vérifiée et seed, lancer `check-batch25-origin.ts` (et son
 argument `operator` pour 43104), avec `.env.video.e2e`. Le navigateur fait un
@@ -724,6 +850,13 @@ La passerelle CONNECT réservée à benevol.app permet aussi aux requêtes de
 contrôle Playwright de rester locales. Aucun Origin, écran ou résultat produit
 n’est réécrit. Les liens d’activation et la redirection d’ancien slug viennent
 ainsi du produit et sont vérifiés sur leurs véritables adresses publiques.
+
+Pour filmer la confirmation du désabonnement (lot 42), construire la copie
+jetable vérifiée avec `VIDEO_BUILD_ORIGIN=https://www.benevol.app`. Next intègre
+cette adresse dans la redirection du POST. Servir cette copie avec
+`operator-local.ts serve-public` sur 43104, puis filmer via la même passerelle
+locale. Les contrôles d'origine HTTP utilisent la compilation habituelle,
+sans ce réglage.
 
 ### Reprise opérateur : cadrage du vrai message (lot 27-2)
 

@@ -28,8 +28,13 @@ export type ShiftStatus = (typeof SHIFT_STATUSES)[number]
 export const EVENT_PUBLIC_STATUSES = ["draft", "published", "archived"] as const
 export type EventPublicStatus = (typeof EVENT_PUBLIC_STATUSES)[number]
 
-/** Owner (« admin »), organiser (#469) and platform super admin. */
-export const ADMIN_ROLES = ["admin", "organizer", "super_admin"] as const
+/**
+ * Owner (« admin »), organiser (#469), platform super admin, and the front-desk role (#1142,
+ * FRONT_DESK_ROLE in src/lib/permissions.ts). The last one is a stored role that is NOT an admin
+ * level and never joins ORG_ROLES: it only carries a per-event grant. The CHECK constraint on
+ * AdminUser.role accepts exactly these values (migration 20261118120000_front_desk_role).
+ */
+export const ADMIN_ROLES = ["admin", "organizer", "super_admin", "front_desk"] as const
 export type AdminRole = (typeof ADMIN_ROLES)[number]
 
 export const OUTBOX_STATUSES = ["pending", "sending", "sent", "failed", "cancelled"] as const

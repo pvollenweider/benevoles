@@ -1,12 +1,12 @@
 {
   "anchor": "Voici la page vue par un visiteur anonyme. Aucun interrupteur pour",
-  "windowStart": 41.019999999999996,
+  "windowStart": 49.55500000000001,
   "result": {
     "found": true,
-    "startSeconds": 15.3,
+    "startSeconds": 6.96,
     "wordsHeard": "Voici la page vue par un visiteur anonyme. Aucun interrupteur pour"
   },
-  "onset": 56.31999999999999,
-  "proposedCut": 56.019521,
+  "onset": 56.51500000000001,
+  "proposedCut": 56.0677085,
   "note": "Proposal only; recut then independently audit before capture"
 }

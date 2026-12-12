@@ -95,8 +95,62 @@ async function main() {
     }
   }
 
+  // The first week of the weekly planning example shows a shift below its minimum.
+  const firstWeekEnd = new Date(addDays(SEASON_START, 7))
+  await prisma.shift.updateMany({ where: { eventId: event.id, roleName: "Mise en rayon", date: { lt: firstWeekEnd } }, data: { minVolunteers: 2 } })
+
   const shiftCount = await prisma.shift.count({ where: { eventId: event.id } })
   console.log(`Épicerie de la Gare : saison du ${draft.startDate} au ${draft.endDate}, ${draft.recurrences.length} permanences, ${shiftCount} créneaux.`)
+
+  await seedTasksWeek(org.id, people)
+}
+
+/**
+ * « Présences et tâches » (guide content/guide/presences-et-taches.md): one week of cash-desk
+ * presences plus one cumulable poste per task, each with a single short Monday shift labelled with
+ * the week. Its own event, so the season above and its captures and videos stay as they are.
+ */
+async function seedTasksWeek(organizationId: string, people: { id: string; firstName: string }[]) {
+  const monday = SEASON_START
+  const weekLabel = `Semaine du ${new Date(`${monday}T00:00:00Z`).toLocaleDateString("fr-CH", { day: "numeric", month: "long", timeZone: "UTC" })}`
+  const event = await prisma.event.create({
+    data: {
+      organizationId,
+      slug: "presences-et-taches",
+      title: "Présences et tâches",
+      description: "Chacun dit quand il tient la caisse, et prend une tâche de la semaine s'il le souhaite.",
+      location: "Rue de la Gare 12",
+      publicStatus: "published",
+      registrationsOpen: true,
+      shiftRosterEnabled: true,
+      startDate: new Date(monday),
+      endDate: new Date(addDays(monday, 6)),
+    },
+  })
+  const who = (first: string) => people.find((p) => p.firstName === first)!
+  const shifts = [
+    { roleName: "Caisse et accueil", date: addDays(monday, 1), startTime: "17:00", endTime: "19:30", capacity: 3, order: 0, overlap: false, people: ["Aline", "Bastien"] },
+    { roleName: "Caisse et accueil", date: addDays(monday, 3), startTime: "17:00", endTime: "19:30", capacity: 3, order: 0, overlap: false, people: ["David", "Elsa"] },
+    { roleName: "Caisse et accueil", date: addDays(monday, 5), startTime: "09:00", endTime: "12:00", capacity: 3, order: 0, overlap: false, people: ["Gaëlle", "Fabien"] },
+    { roleName: "Commandes fournisseurs", date: monday, startTime: "09:00", endTime: "09:30", capacity: 1, order: 1, overlap: true, people: ["Céline"] },
+    { roleName: "Inventaire du frigo", date: monday, startTime: "09:00", endTime: "09:30", capacity: 1, order: 2, overlap: true, people: ["Bastien"] },
+    { roleName: "Affiches et lettre d'info", date: monday, startTime: "09:00", endTime: "09:30", capacity: 2, order: 3, overlap: true, people: ["Henri"] },
+  ]
+  for (const s of shifts) {
+    const shift = await prisma.shift.create({
+      data: {
+        eventId: event.id, roleName: s.roleName, label: s.overlap ? weekLabel : s.roleName, date: new Date(s.date),
+        startTime: s.startTime, endTime: s.endTime, capacity: s.capacity, displayOrder: s.order, overlapAllowed: s.overlap, status: "open",
+      },
+    })
+    for (const first of s.people) {
+      const v = who(first)
+      await prisma.registration.create({
+        data: { eventId: event.id, shiftId: shift.id, volunteerId: v.id, status: "active", source: "public_form", ...registrationToken.data(`demo-tasks-${shift.id}-${v.id}`) },
+      })
+    }
+  }
+  console.log(`Épicerie de la Gare : « Présences et tâches », ${weekLabel}, ${shifts.length} créneaux.`)
 }
 
 main()

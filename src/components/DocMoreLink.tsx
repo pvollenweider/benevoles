@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import DocIcon from "@/components/DocIcon"
+
 /**
  * « En savoir plus ↗ » after a short hint: the page of the documentation that holds the details
  * (src/lib/help-links.ts docHref). A new tab, so a form being filled in stays as it is; said
@@ -17,6 +19,7 @@ export default function DocMoreLink({ href, about, className = "" }: { href: str
       rel="noopener"
       className={`inline-block py-0.5 font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${className}`}
     >
+      <DocIcon />
       En savoir plus{" "}<span className="sr-only">sur {about} (ouvre dans un nouvel onglet)</span>{" "}
       <span aria-hidden="true" className="font-normal">↗</span>
     </a>

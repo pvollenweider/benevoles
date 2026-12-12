@@ -10,7 +10,8 @@ type StreamedSpan = Parameters<NonNullable<InitOptions["beforeSendSpan"]>>[0]
 /**
  * Removes secret access tokens from what is sent to Sentry. Some URLs of the
  * app carry a token that gives access to a volunteer's registration:
- *   /my/<token>, /waitlist/<token>/confirm, /api/public/registrations/<token>,
+ *   /my/<token>, /mes-inscriptions/<token> (#1429), /waitlist/<token>/confirm,
+ *   /api/public/registrations/<token>, /api/public/mes-inscriptions/<token>,
  *   /api/public/member-invite/<token>, /disponibilites/<token> and /api/public/availability/<token>
  *   (#1146), a sector leader's /leader/<token> (page and
  *   API) and ?token=<token> (invitations, password reset, account activation).
@@ -19,7 +20,7 @@ type StreamedSpan = Parameters<NonNullable<InitOptions["beforeSendSpan"]>>[0]
  * kept out of the proxy's access log (k8s/ingressroute-tokens.yaml).
  */
 
-const TOKEN_PATH = /(\/(?:my|waitlist|member-invite|registrations|confirmations|confirmation|leader|disponibilites|availability)\/)[^/?#\s"']+/g
+const TOKEN_PATH = /(\/(?:my|mes-inscriptions|waitlist|member-invite|registrations|confirmations|confirmation|leader|disponibilites|availability)\/)[^/?#\s"']+/g
 // « Je ne peux pas » for one shift (#1303): /ne-peux-pas/<invitation|inscription>/<token>/<shiftId>,
 // the token is the second segment.
 const DECLINE_TOKEN_PATH = /(\/ne-peux-pas\/[^/?#\s"']+\/)[^/?#\s"']+/g
@@ -148,6 +149,16 @@ export const NO_PII_DATA_COLLECTION: NonNullable<InitOptions["dataCollection"]> 
  * - A WebExtension (Firefox, Safari) whose content script messages a tab that is gone rejects
  *   with « Invalid call to runtime.sendMessage(). Tab not found. »; the site never calls the
  *   extension API (BENEVOLAPP, issue 160883622, on a public event page).
+ * - A script injected into the page by something other than the site (an in-app browser or an
+ *   extension, not identified) calls a global of its own that is missing, « Can't find variable:
+ *   SCDynimacBridge » (WebKit wording), while an email field of a public event page is being
+ *   filled (BENEVOLAPP, issue 164765477). The name appears nowhere in this code or its dependencies.
+ * - The same kind of script reaches for the native bridge of an iOS app's embedded browser and
+ *   finds none: « undefined is not an object (evaluating 'window.webkit.messageHandlers') », thrown
+ *   from functions named sendDataToNative and sendPageHideMessage, on a public event page
+ *   (BENEVOLAPP, issue 165241745). Neither name, nor window.webkit, appears in this code or its
+ *   dependencies. denyUrls cannot catch it: the script runs in the page, so its frames carry the
+ *   page's own URL (the SDK only rewrites it to app:/// afterwards).
  */
 export const BROWSER_NOISE_ERRORS: RegExp[] = [
   /__firefox__/,
@@ -156,6 +167,8 @@ export const BROWSER_NOISE_ERRORS: RegExp[] = [
   /MetaMask/,
   /Object Not Found Matching Id:\d+, MethodName:\w+, ParamCount:\d+/,
   /Invalid call to runtime\.sendMessage\(\)/,
+  /SCDynimacBridge/,
+  /window\.webkit\.messageHandlers/,
 ]
 
 // « Event `Event` (type=error) captured as promise rejection »: what the SDK reports when a promise
@@ -179,8 +192,9 @@ export function isStacklessDomEventRejection(event: Event): boolean {
 // What browsers say when a fetch never got an answer: Safari « Load failed », Chrome « Failed to
 // fetch », Firefox « NetworkError when attempting to fetch resource. ». Seen when a tab opened
 // before a deploy asks for a file of the previous build, or the network drops; Next reloads the
-// page itself. With no stack there is no code of ours to point at.
-const NETWORK_FAILURE = /^(?:Load failed|Failed to fetch|NetworkError when attempting to fetch resource\.?)$/
+// page itself. With no stack there is no code of ours to point at. Shared with the recovery page
+// (src/lib/global-error-recovery.ts) so the two never disagree on what a network failure is.
+export const NETWORK_FAILURE = /^(?:Load failed|Failed to fetch|NetworkError when attempting to fetch resource\.?)$/
 
 /** An unhandled rejection that is only a browser network failure, without any stack (client only). */
 export function isStacklessNetworkRejection(event: Event): boolean {
@@ -195,8 +209,99 @@ export function isStacklessNetworkRejection(event: Event): boolean {
   )
 }
 
+// What a browser says when the script policy (CSP without 'unsafe-eval') refuses to evaluate a
+// string. Chromium (V8 throws an EvalError): « Evaluating a string as JavaScript violates the
+// following Content Security Policy directive because 'unsafe-eval' is not an allowed source of
+// script: … » (seen in production). WebKit (Safari): « Refused to evaluate a string as JavaScript
+// because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script … » (message
+// built in WebKit's ContentSecurityPolicyDirectiveList.cpp). Chromium's console line starts with the
+// same « Refused to evaluate a string as JavaScript because ». Firefox's wording is not covered:
+// it could not be sourced, so its events stay visible.
+const EVAL_REFUSED_BY_POLICY =
+  /^(?:Evaluating a string as JavaScript violates the following Content Security Policy directive because 'unsafe-eval'|Refused to evaluate a string as JavaScript because 'unsafe-eval')/
+
+// A frame that cannot be a script of the app: no file, « <anonymous> » (code built by eval or
+// new Function in a script injected into the page) or a browser extension. Anything else, in
+// particular /_next/static/… (« app:///_next/… » once Sentry rewrote it), counts as the app's.
+const FOREIGN_FRAME = /^(?:<anonymous>|(?:chrome|moz|safari|safari-web)-extension:)/
+
+/**
+ * A string evaluation refused by the script policy, with no frame in the app (client only): a
+ * script injected by the visitor's software (extension, in-app browser, translation or security
+ * tool) that the policy rightly refused (« injFunc » on a public event page). The app has no
+ * eval() or new Function(), so there is nothing to fix. A single frame in the app keeps the event:
+ * the app or a dependency would have evaluated a string, which must stay visible. With no stack at
+ * all the event cannot be located, so it is dropped, as the stackless predicates above do.
+ */
+export function isInjectedEvalRefusal(event: Event): boolean {
+  const exceptions = event.exception?.values ?? []
+  if (exceptions.length === 0) return false
+  return exceptions.every(
+    (ex) =>
+      EVAL_REFUSED_BY_POLICY.test(ex.value ?? "") &&
+      (ex.stacktrace?.frames ?? []).every((frame) => !frame.filename || FOREIGN_FRAME.test(frame.filename)),
+  )
+}
+
+/**
+ * Firefox's wording when the body of a response stops arriving while it is read: the same
+ * interrupted page stream, seen in production right after a sign-in redirected to the dashboard
+ * (Sentry issue 164148668, no stack, handled by the framework). Dropped only without any stack
+ * frame: with one, the event could point at code of ours and stays visible.
+ */
+const FIREFOX_INTERRUPTED_BODY = "Error in input stream"
+
+/**
+ * « Connection closed. » raised by the React Server Components client when the stream of a page
+ * ends before all its data arrived: the connection dropped, the laptop went to sleep, the tab was
+ * closed or the navigation was interrupted. The server-side equivalents are already ignored
+ * (sentry.server.config.ts, « The destination stream closed early » and « aborted »). Unlike the
+ * network rejections above, the event does carry a stack, but the stack says nothing about the
+ * app's own code. Only the exact value, with type `Error`, is dropped, and only when every
+ * exception matches; another message that merely contains the words (a WebSocket, a retry),
+ * another type, and an event without exception stay visible.
+ */
+export function isInterruptedPageStream(event: Event): boolean {
+  const exceptions = event.exception?.values ?? []
+  if (exceptions.length === 0) return false
+  return exceptions.every(
+    (ex) =>
+      (ex.type === "Error" && ex.value === "Connection closed.") ||
+      (ex.type === "TypeError" && ex.value === FIREFOX_INTERRUPTED_BODY && !ex.stacktrace?.frames?.length),
+  )
+}
+
+// The functions of a script that an embedded browser adds to the page to report form activity to
+// its host application through a message bridge. Neither name appears in this code or its
+// dependencies.
+const INJECTED_BRIDGE_FUNCTION = /^(?:dispatchToBridge|sendPostMessage)$/
+
+/**
+ * « InvalidAccessError: The object does not support the operation or argument. » (WebKit wording)
+ * rejected by postMessage inside a script injected into the page, while the sign-up form of a
+ * public event page is filled and sent: once on the email field, once on the submit button
+ * (BENEVOLAPP, issue 166184977, an unhandled rejection: postMessage, dispatchToBridge,
+ * sendPostMessage, logSubmitButtonClicked). The script runs in the page, so its frames carry the
+ * page's own URL and denyUrls cannot catch it, and the message is too general to be ignored by
+ * text: a real InvalidAccessError of the app must stay visible. Dropped only when every exception
+ * is an InvalidAccessError whose stack names one of the bridge functions and has no frame in the
+ * app's scripts (/_next/).
+ */
+export function isInjectedBridgePostMessage(event: Event): boolean {
+  const exceptions = event.exception?.values ?? []
+  if (exceptions.length === 0) return false
+  return exceptions.every((ex) => {
+    const frames = ex.stacktrace?.frames ?? []
+    return (
+      ex.type === "InvalidAccessError" &&
+      frames.some((frame) => INJECTED_BRIDGE_FUNCTION.test(frame.function ?? "")) &&
+      frames.every((frame) => !(frame.filename ?? "").includes("/_next/"))
+    )
+  })
+}
+
 /** Client `beforeSend`: drops browser noise that `ignoreErrors` cannot express, then scrubs. */
 export function beforeSendClient<T extends Event>(event: T): T | null {
-  if (isStacklessDomEventRejection(event) || isStacklessNetworkRejection(event)) return null
+  if (isStacklessDomEventRejection(event) || isStacklessNetworkRejection(event) || isInjectedEvalRefusal(event) || isInterruptedPageStream(event) || isInjectedBridgePostMessage(event)) return null
   return scrubEvent(event)
 }

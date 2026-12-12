@@ -198,9 +198,41 @@ describe("EventPageClient — withdrawing a held shift", () => {
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
     expect(screen.queryAllByRole("button", { name: "Annuler le créneau Bar" })).toHaveLength(0)
     expect(accueilX()).toHaveFocus()
-    await waitFor(() => expect(notice()).toHaveTextContent("Créneau annulé : Bar, samedi 6 juillet, de 10h à 12h."))
+    await waitFor(() => expect(notice()).toHaveTextContent("Créneau annulé : Bar, samedi 6 juillet 2030, de 10h à 12h."))
     // The bar is offered again.
     expect(document.querySelector('[data-shift-id="s-bar"]')).toHaveAccessibleName(/, Bar : sélectionner/)
+  })
+
+  // The device remembers one registration's token as the session. Withdrawing that very
+  // registration used to leave its dead token there: session lost at the next visit.
+  it("on success, the remembered token moves to a registration still held", async () => {
+    await renderPage()
+    open(barX())
+    confirm()
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
+    expect(localStorage.getItem("benevoles_token_fete")).toBe("tok-accueil")
+  })
+
+  it("on success, withdrawing another registration keeps the remembered token", async () => {
+    await renderPage()
+    open(accueilX())
+    confirm("Oui, quitter")
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
+    expect(localStorage.getItem("benevoles_token_fete")).toBe("tok-bar")
+  })
+
+  it("forgets a remembered token the server no longer knows, and keeps it on a server error", async () => {
+    const answer = (status: number) => vi.stubGlobal("fetch", vi.fn((url: string) =>
+      Promise.resolve(url.startsWith("/api/public/fete") ? json(event) : json({ error: "x" }, status))))
+    answer(503)
+    render(<EventPageClient orgSlug="org" eventSlug="fete" />)
+    await screen.findByRole("heading", { level: 1, name: "Fête d'été" })
+    await act(async () => { await Promise.resolve() })
+    expect(localStorage.getItem("benevoles_token_fete")).toBe("tok-bar")
+    cleanup()
+    answer(404)
+    render(<EventPageClient orgSlug="org" eventSlug="fete" />)
+    await waitFor(() => expect(localStorage.getItem("benevoles_token_fete")).toBeNull())
   })
 
   it("on success with no row left: focus on the shift's bar in the schedule", async () => {
@@ -262,7 +294,7 @@ describe("EventPageClient — charter dialog", () => {
 
   it("is a modal with a trap, closes with Escape from anywhere and gives focus back to its link", async () => {
     const link = await openCharter()
-    const dialog = screen.getByRole("dialog", { name: "Convention des Bénévoles" })
+    const dialog = screen.getByRole("dialog", { name: "Convention des bénévoles" })
     expect(dialog).toHaveAttribute("aria-modal", "true")
     const close = screen.getByRole("button", { name: "Fermer" })
     expect(close).toHaveFocus()

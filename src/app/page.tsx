@@ -8,6 +8,7 @@ import { resolveOrgSlug } from "@/lib/resolve-org"
 import Image from "next/image"
 import GitHubMark from "@/components/GitHubMark"
 import PublicFooter from "@/components/PublicFooter"
+import SiteLoginButton from "@/components/public/SiteLoginButton"
 import OrgLogoImage from "@/components/OrgLogoImage"
 import { ORG_LOGO_SELECT, orgLogoOf, type OrgLogo } from "@/lib/org-logo"
 import { apexBaseUrl, orgBaseUrl, orgPageFooterSite } from "@/lib/urls"
@@ -18,8 +19,12 @@ import { CONTACT_EMAIL, LANDING_FAQ_SOURCE, REPOSITORY_URL, jsonLdScript, landin
 import { loadDocUnits } from "@/lib/doc-units"
 import { landingQuickstartLink, landingStartLinks, landingVolunteerGuideLink } from "@/lib/landing-start-guides"
 import LandingStartGuides from "@/components/public/LandingStartGuides"
+import DocIcon from "@/components/DocIcon"
+import StepBoxes, { NextStepBox } from "@/components/public/StepBoxes"
+import { PhoneIcon, PlanningIcon, ShareIcon } from "@/components/public/StepIcons"
 import { SITE_CONTAINER_CLASS } from "@/components/public/site-container"
 import { isHostedService } from "@/lib/site"
+import { withMarkdownAlternate } from "@/lib/markdown-paths"
 import { SITE_NAME, seoMetadata } from "@/lib/seo-metadata"
 import { isSignupOpen } from "@/lib/signup-switch"
 import { env } from "@/lib/env"
@@ -182,6 +187,8 @@ export default async function HomePage() {
 
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
 
+const STEP_ICONS = [<PlanningIcon key="planning" />, <ShareIcon key="share" />, <PhoneIcon key="phone" />]
+
 const STEPS = [
   {
     title: "Vous préparez le planning",
@@ -218,16 +225,20 @@ const BENEFITS = [
   },
 ]
 
-/** The home of an instance that is not the hosted service (#760): its marketing describes that service. */
+/** The home of an instance that is not the hosted service (#760): its marketing describes that service, with the home's Markdown variant. */
 function instanceHomeMetadata(base: string): Metadata {
-  return seoMetadata({
+  return withMarkdownAlternate(
+    seoMetadata({
+      base,
+      path: "/",
+      title: "Planning et inscriptions des bénévoles",
+      description: `${SITE_NAME} : le planning des bénévoles, les inscriptions en ligne par créneau, les rappels et le jour J, pour les associations de cette instance.`,
+      type: "website",
+      imageAlt: SITE_NAME,
+    }),
     base,
-    path: "/",
-    title: "Planning et inscriptions des bénévoles",
-    description: `${SITE_NAME} : le planning des bénévoles, les inscriptions en ligne par créneau, les rappels et le jour J, pour les associations de cette instance.`,
-    type: "website",
-    imageAlt: SITE_NAME,
-  })
+    "/",
+  )
 }
 
 async function InstanceHome() {
@@ -292,7 +303,7 @@ function LandingPage() {
 
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
       <section className="bg-blue-900 pt-16 pb-0 sm:pt-24 overflow-hidden">
-        <div className={`${SITE_CONTAINER_CLASS} grid gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-end`}>
+        <div className={`${SITE_CONTAINER_CLASS} relative grid gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-end`}>
           <div className="pb-4 lg:pb-24">
             <h1
               className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-[1.05] tracking-tight"
@@ -301,9 +312,12 @@ function LandingPage() {
               Un lien, et vos bénévoles s&apos;inscrivent.
             </h1>
             <p className="mt-6 text-lg sm:text-xl text-blue-100 max-w-xl leading-relaxed" style={{ textWrap: "pretty" } as React.CSSProperties}>
-              Ils choisissent leurs créneaux sur leur téléphone, sans créer de compte. Vous voyez tout de
-              suite où il manque du monde, et l&apos;application envoie les rappels à votre place. Le jour
-              J, le planning s&apos;imprime sur une feuille.
+              {/* Opens with what the product is, the /citer definition (content/pages/CITER.md): the
+                  sentence search engines and AI assistants quote, under a slogan heading. */}
+              {SITE_NAME} est un logiciel libre de planning pour bénévoles&nbsp;: vos bénévoles choisissent
+              leurs créneaux sur leur téléphone, sans créer de compte. Vous voyez tout de suite où il
+              manque du monde, et l&apos;application envoie les rappels à votre place. Le jour J, le
+              planning s&apos;imprime sur une feuille.
             </p>
             <p className="mt-3 text-base text-blue-200 max-w-xl leading-relaxed">
               Fait pour les festivals, les buvettes et les fêtes de village, mais aussi pour toute
@@ -322,6 +336,7 @@ function LandingPage() {
                   className={`inline-flex items-center gap-2 py-2 text-white text-base font-semibold underline underline-offset-4 decoration-blue-300 hover:decoration-white rounded ${focusRing} focus-visible:outline-white`}
                 >
                   {/* Says it opens a guide: the page creates nothing by itself. */}
+                  <DocIcon className="mr-0" />
                   Guide&nbsp;: créer son premier événement<span aria-hidden="true"> →</span>
                 </Link>
               )}
@@ -352,6 +367,10 @@ function LandingPage() {
               )}
             </div>
           </div>
+          {/* « Se connecter » (#1668): the way back for an organiser, drawn in the hero's top right corner
+              (the page has no header) but last in the page: the sign-up button stays the first link
+              of the hero (e2e/home-doc-links.spec.ts, #810). */}
+          <SiteLoginButton tone="navy" className="absolute right-6 -top-[3.25rem] sm:-top-[4.5rem]" />
         </div>
       </section>
 
@@ -361,18 +380,9 @@ function LandingPage() {
           <h2 id="steps-heading" className="text-3xl sm:text-4xl font-bold tracking-tight" style={{ textWrap: "balance" } as React.CSSProperties}>
             Prêt en trois étapes
           </h2>
-          <ol role="list" className="mt-12 grid gap-10 md:grid-cols-3 md:gap-12">
-            {STEPS.map((step, i) => (
-              <li key={step.title}>
-                <span aria-hidden="true" className="block text-5xl font-extrabold text-blue-700 leading-none">{i + 1}</span>
-                <h3 className="mt-4 text-xl font-semibold">
-                  <span className="sr-only">Étape {i + 1} : </span>
-                  {step.title}
-                </h3>
-                <p className="mt-3 max-w-[65ch] text-base text-gray-600 leading-relaxed">{step.text}</p>
-              </li>
-            ))}
-          </ol>
+          <StepBoxes steps={STEPS.map((step, i) => ({ ...step, icon: STEP_ICONS[i] }))}>
+            <NextStepBox />
+          </StepBoxes>
         </div>
       </section>
 

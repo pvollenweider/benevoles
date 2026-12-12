@@ -20,7 +20,7 @@ import ImportModal from "./members/ImportModal"
 import SortTh from "./members/SortTh"
 import { availabilityLabel, hasAvailability } from "@/lib/availability"
 import { outcomeClass } from "@/lib/status-message"
-import { ERASED_ROW, formatRecordDay, mergedRowSentence, recordDisplayName, recordSubject } from "@/lib/member-record-state"
+import { ERASED_ROW, formatRecordDay, isArchivedRecord, mergedRowSentence, recordDisplayName, recordSubject } from "@/lib/member-record-state"
 import MergedSentenceView from "./members/MergedSentenceView"
 import { useHidesColumns } from "./members/useHidesColumns"
 import { TABLE_SCROLL_HINT } from "@/lib/table-overflow"
@@ -684,6 +684,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
+          aria-label="Rechercher un membre"
           placeholder="Rechercher (nom, email, téléphone)…"
           className="flex-1 min-w-[200px] border border-gray-500 rounded-lg px-3 py-1.5 text-sm"
         />
@@ -840,7 +841,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
             <tbody>
               {filtered.map((m) => {
                 const record = m.record ?? { kind: "ordinary" as const }
-                const archived = record.kind !== "ordinary"
+                const archived = isArchivedRecord(record)
                 const subject = recordSubject(record, m.firstName, m.lastName, formatRecordDay)
                 return (
                 <tr key={m.id} className={`border-t border-gray-100 ${!m.active ? "bg-gray-50" : ""}`}>
@@ -908,6 +909,13 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
                   </td>
                   <td className="px-4 py-3 text-gray-600">
                     {m.hoursAttested > 0 ? fmtHours(m.hoursAttested) : <span className="text-gray-500">—</span>}
+                    {/* A left-early participation is a recorded participation whose duration is
+                        unknown: counted here, never turned into hours (#1141). */}
+                    {(m.participationsEndedEarly ?? 0) > 0 && (
+                      <div className="text-xs text-gray-700">
+                        {m.participationsEndedEarly} participation{m.participationsEndedEarly! > 1 ? "s" : ""} terminée{m.participationsEndedEarly! > 1 ? "s" : ""} avant la fin
+                      </div>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-gray-600">
                     {m.lastShiftDate ? (
@@ -924,8 +932,10 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
                   <td className="px-4 py-3">
                     {/* min-h-11 sm:min-h-6 (44 px on a phone, 24 px from sm, #557 axe target-size): the hit area meets the minimum regardless of the small label text. One line (#1102): the wider page leaves room for them, and stacked actions made every row three lines tall; each keeps its own box and the gap, and a table still too wide scrolls in its region. */}
                     <div className="flex flex-nowrap justify-end gap-1 whitespace-nowrap">
+                      {/* No prefetch: one link per row, so scrolling or filtering a list of thousands would load every record's page in the background (measured: ~15,000 such requests from one session in two hours). The record opens on click, as before. */}
                       <Link
                         href={`/admin/members/${m.id}`}
+                        prefetch={false}
                         className="inline-flex items-center justify-center min-h-11 sm:min-h-6 px-1.5 text-xs text-gray-700 hover:text-blue-700 underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                       >
                         Activité{" "}<span className="sr-only">de {subject}</span>

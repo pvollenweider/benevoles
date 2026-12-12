@@ -3,6 +3,7 @@
 import assert from "node:assert/strict"
 import { PrismaClient } from "../../src/generated/prisma/client"
 import { pgAdapter } from "../../src/lib/prisma-adapter"
+import { DEFAULT_NOTIFICATION_SETTINGS } from "../../src/lib/notification-settings"
 async function main() {
   const url = new URL(process.env.DATABASE_URL ?? "")
   assert(["localhost", "127.0.0.1"].includes(url.hostname) && url.port === "45433" && url.pathname === "/benevoles_video")
@@ -14,14 +15,32 @@ async function main() {
   try {
     const existing = await db.organization.findUnique({ where: { id } })
     if (existing) {
+      if (scenario === "pages") await (await import("../lib/foundation-pages-fixture")).preparePagesVolunteer(db)
       assert.equal(existing.slug, slug)
       if (scenario === "email") {
         assert.equal(await db.adminUser.count({ where: { organizationId: id, email: "video.email.owner@example.org" } }), 1)
         // Reset only this synthetic organization's test-email counter. Never
         // touch IP limits, another organization, or production counters.
         await db.rateLimit.deleteMany({ where: { key: "notification-test:org:video-foundation-email" } })
+        const eventId = `${id}-event-0`
+        const event = await db.event.findUniqueOrThrow({ where: { id: eventId }, include: { shifts: true, registrations: true } })
+        assert(event.organizationId === id && event.description === "Événement fictif de formation." && event.registrations.length === 0 && event.shifts.length === 2 && event.shifts.every(s => [0, 1].some(i => s.id === `${eventId}-shift-${i}`)))
+        const date = new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`)
+        date.setUTCDate(date.getUTCDate() + 7)
+        await db.$transaction([
+          db.organization.update({ where: { id }, data: { replyToEmail: null, notificationSettings: DEFAULT_NOTIFICATION_SETTINGS } }),
+          db.event.update({ where: { id: eventId }, data: { startDate: date, endDate: date, remindersEnabled: true } }),
+          db.shift.updateMany({ where: { eventId }, data: { date } }),
+        ])
       }
-      if (scenario === "charter") await db.organization.update({ where: { id }, data: { timeZone: "Europe/Paris" } })
+      if (scenario === "charter") {
+        const date = new Date(`${new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10)}T00:00:00Z`)
+        await db.$transaction([
+          db.organization.update({ where: { id }, data: { timeZone: "Europe/Paris" } }),
+          db.event.update({ where: { id: `${id}-event-0` }, data: { startDate: date, endDate: date } }),
+          db.shift.updateMany({ where: { eventId: `${id}-event-0` }, data: { date } }),
+        ])
+      }
       if (scenario === "team") {
         await db.organization.update({ where: { id }, data: { outboundEmailApprovedAt: new Date("2026-10-01T08:00:00Z"), publicationApprovedAt: new Date("2026-10-01T08:00:00Z") } })
         assert.equal(await db.adminUser.count({ where: { organizationId: id, email: "video.team.owner@example.org" } }), 1)
@@ -65,8 +84,8 @@ async function main() {
       ] })
       if (scenario === "identity") await tx.orgSlugHistory.create({ data: { id: `${id}-old-address`, organizationId: id, slug: "montvert-ancien" } })
       for (const [index, title] of (scenario === "identity" ? ["Fête du village de Montvert", "Marché solidaire", "Rencontre des organisateurs"] : ["Fête du village de Montvert"]).entries()) {
-        const eventId = `${id}-event-${index}`, date = new Date(`2026-11-${14 + index * 7}T00:00:00Z`)
-        await tx.event.create({ data: { id: eventId, organizationId: id, title, slug: `rencontre-${index}`, description: "Événement fictif de formation.", location: "Place du Collège, Montvert", startDate: date, endDate: date, publicStatus: "published", isListed: index !== 2, remindersEnabled: false } })
+        const eventId = `${id}-event-${index}`, date = scenario === "email" || scenario === "charter" ? new Date(`${new Date(Date.now() + (scenario === "charter" ? 14 : 7) * 86400000).toISOString().slice(0, 10)}T00:00:00Z`) : new Date(`2026-11-${14 + index * 7}T00:00:00Z`)
+        await tx.event.create({ data: { id: eventId, organizationId: id, title, slug: `rencontre-${index}`, description: "Événement fictif de formation.", location: "Place du Collège, Montvert", startDate: date, endDate: date, publicStatus: "published", isListed: index !== 2, remindersEnabled: scenario === "email" } })
         for (const [order, roleName] of ["Accueil", "Buvette"].entries()) await tx.shift.create({ data: { id: `${eventId}-shift-${order}`, eventId, date, roleName, label: order ? "Service du midi" : "Entrée principale", startTime: order ? "12:00" : "09:00", endTime: order ? "14:00" : "12:00", capacity: 4, status: "open", displayOrder: order } })
         if (scenario === "planning") {
           for (const [order, shift] of [
@@ -83,6 +102,7 @@ async function main() {
         if (scenario === "pages") for (const [order, [pageTitle, pageSlug]] of [["Questions fréquentes", "questions-frequentes"], ["Accès et parking", "acces-parking"]].entries()) await tx.eventPage.create({ data: { id: `${id}-page-${order}`, eventId, title: pageTitle, slug: pageSlug, displayOrder: order, content: `# ${pageTitle}\n\nContenu fictif de formation.` } })
       }
     })
+    if (scenario === "pages") await (await import("../lib/foundation-pages-fixture")).preparePagesVolunteer(db)
     console.log(`Separate owned ${scenario} fixture created; no messages sent and no other scenario modified.`)
   } finally { await db.$disconnect() }
 }

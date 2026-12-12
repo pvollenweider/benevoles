@@ -16,6 +16,7 @@ const linkClass =
 
 const NEW_TAB = "(ouvre dans un nouvel onglet)"
 const REPOSITORY_URL = "https://github.com/pvollenweider/benevoles"
+const STATUS_URL = "https://statut.benevol.app"
 
 type FooterLink = { href: string; label: string; external?: boolean; github?: boolean; newTab?: boolean }
 type FooterColumn = { id: string; title: string; links: readonly FooterLink[] }
@@ -76,6 +77,8 @@ export function footerSiteColumns(name: string = siteName(), support: string | n
         { href: "/videos", label: "Tutoriels vidéo" },
         { href: "/nouveautes", label: "Nouveautés" },
         { href: "/blog", label: "Blog" },
+        // The hosted service's status page (#1387), served off its server so it answers in an outage.
+        ...(hosted ? [{ href: STATUS_URL, label: "État du service", external: true }] : []),
       ],
     },
     {
@@ -96,7 +99,7 @@ export function footerSiteColumns(name: string = siteName(), support: string | n
  * An organisation's pages: what its volunteers (and its organisers) need, then legal. Every one of
  * these is a page of the site, linked on its address (`apexBase`) from the organisation's host.
  */
-export function footerEventColumns(apexBase: string | null = null): readonly FooterColumn[] {
+function footerEventColumns(apexBase: string | null = null): readonly FooterColumn[] {
   const help: FooterColumn = {
     id: "help",
     title: "Aide",
@@ -109,7 +112,7 @@ export function footerEventColumns(apexBase: string | null = null): readonly Foo
 }
 
 /** The embedded sign-up (#948): legal links only, each in a new tab, the flow stays in the frame. */
-export function footerEmbedLinks(apexBase: string | null = null): readonly FooterLink[] {
+function footerEmbedLinks(apexBase: string | null = null): readonly FooterLink[] {
   return onApex(legalColumn().links, apexBase).map((l) => ({ ...l, newTab: true }))
 }
 
