@@ -11,7 +11,7 @@ import { WINDOW_ORDER_ERROR, localWindowOrderInvalid } from "@/lib/registration-
 import { isCompleteTime, addMinutes } from "@/lib/gantt-utils"
 import { LISTED_FIELD_HELP, LISTED_FIELD_LABEL, UNLISTED_HINT, visibilityLabel } from "@/lib/event-visibility"
 import { announce } from "@/lib/announce"
-import { type SaveState, formatSavedAt, saveErrorText, shouldAnnounceSaved, visibleSaveText } from "@/lib/event-autosave"
+import { type SaveFailure, type SaveState, formatSavedAt, saveErrorText, saveFailure, shouldAnnounceSaved, visibleSaveText } from "@/lib/event-autosave"
 import { DAY_CONTACT_NAME_MAX, DAY_CONTACT_PHONE_MAX } from "@/lib/day-contact"
 import { EVENT_LOCATION_MAX, EVENT_TITLE_MAX, MARKDOWN_TEXT_MAX, SHOW_NAME_MAX } from "@/lib/text-limits"
 import { ROSTER_DOC_LINKS, ROSTER_DOC_TOPIC, ROSTER_ENABLE_REMINDER, ROSTER_SETTING_HINT, ROSTER_SETTING_LABEL } from "@/lib/shift-roster-text"
@@ -141,8 +141,18 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
   const [savedAnnouncement, setSavedAnnouncement] = useState("")
   // The alert's text, kept across a retry (while `save.kind` is transiently "saving" again) and
   // cleared only by the next successful save — separate from `save` so the alert and its
-  // « Réessayer » button don't disappear the moment a retry starts.
-  const [saveError, setSaveError] = useState<string | null>(null)
+  // « Réessayer » button don't disappear the moment a retry starts. A refused value (#1560)
+  // shows the server's sentence without the button: the next edit saves again.
+  const [saveError, setSaveError] = useState<SaveFailure | null>(null)
+  // « Réessayer » leaves the page when the save goes through or the value is refused: if the
+  // focus was on it, it goes to the status line instead of being lost.
+  const saveStatusRef = useRef<HTMLParagraphElement>(null)
+  const retryFocusedRef = useRef(false)
+  useEffect(() => {
+    if (saveError?.retry || !retryFocusedRef.current) return
+    retryFocusedRef.current = false
+    saveStatusRef.current?.focus()
+  }, [saveError])
   // Overlapping shifts (#1467): the one button opens the confirmation before turning it on.
   const [overlapsDialogOpen, setOverlapsDialogOpen] = useState(false)
   const [overlapsTurnedOff, setOverlapsTurnedOff] = useState(false)
@@ -216,10 +226,10 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
       }
       console.error("Save error:", res.status)
       setSave({ kind: "error", reason: "server" })
-      setSaveError(saveErrorText("server"))
+      setSaveError(saveFailure(res.status, data))
     } catch {
       setSave({ kind: "error", reason: "network" })
-      setSaveError(saveErrorText("network"))
+      setSaveError({ text: saveErrorText("network"), retry: true })
     }
   }
 
@@ -342,22 +352,26 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
             per D11, and a failure alert that stays until the next successful save. */}
         {isEdit && (
           <div className="flex flex-col items-end gap-1 -mb-3">
-            <p className={`text-xs ${save.kind === "error" ? "text-red-800" : save.kind === "saved" ? "text-green-800" : "text-gray-700"}`}>
+            <p ref={saveStatusRef} tabIndex={-1} className={`text-xs rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${save.kind === "error" ? "text-red-800" : save.kind === "saved" ? "text-green-800" : "text-gray-700"}`}>
               {visibleSaveText(save)}
             </p>
             <p role="status" className="sr-only">{savedAnnouncement}</p>
             <div role="alert" className={saveError ? "text-sm text-red-800 bg-red-50 border border-red-200 rounded-xl px-3 py-2 flex items-center gap-3" : "sr-only"}>
               {saveError && (
                 <>
-                  <span>{saveError}</span>
-                  <button
-                    type="button"
-                    onClick={() => { if (save.kind !== "saving") void saveNow() }}
-                    aria-disabled={save.kind === "saving" || undefined}
-                    className="font-medium underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
-                  >
-                    Réessayer
-                  </button>
+                  <span>{saveError.text}</span>
+                  {saveError.retry && (
+                    <button
+                      type="button"
+                      onClick={() => { if (save.kind !== "saving") void saveNow() }}
+                      onFocus={() => { retryFocusedRef.current = true }}
+                      onBlur={() => { retryFocusedRef.current = false }}
+                      aria-disabled={save.kind === "saving" || undefined}
+                      className="font-medium underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+                    >
+                      Réessayer
+                    </button>
+                  )}
                 </>
               )}
             </div>

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { blockApplies, ipKey, ipLabel, signupKeys, validateBlock, IP_DEFAULT_DAYS } from "../signup-blocklist"
+import { blockApplies, ipKey, ipKeys, ipLabel, signupKeys, validateBlock, IP_DEFAULT_DAYS } from "../signup-blocklist"
 
 const secret = "test-secret-value"
 const now = new Date("2026-10-09T12:00:00Z")
@@ -53,5 +53,21 @@ describe("sign-up block list (#810, part 5)", () => {
     expect(blockApplies({ expiresAt: null }, now)).toBe(true)
     expect(blockApplies({ expiresAt: new Date(now.getTime() + 1000) }, now)).toBe(true)
     expect(blockApplies({ expiresAt: new Date(now.getTime() - 1000) }, now)).toBe(false)
+  })
+
+  // SEC-002: one IPv6 address has many spellings; a block on one must stop them all.
+  it("an IPv6 block applies whatever the spelling of the address", () => {
+    expect(ipKey("2001:DB8::1", secret)).toBe(ipKey("2001:db8:0:0:0:0:0:1", secret))
+    expect(ipKey("::ffff:203.0.113.7", secret)).toBe(ipKey("203.0.113.7", secret))
+    expect(ipKey("2001:db8::1", secret)).not.toBe(ipKey("2001:db8::2", secret))
+  })
+
+  it("an IPv6 entry stored before the canonical spelling (raw lowercase text) still matches", () => {
+    const legacy = ipKeys("2001:db8::1", secret)
+    expect(legacy).toHaveLength(2)
+    expect(legacy).toContain(ipKey("2001:db8::1", secret))
+    const keys = signupKeys("a@example.org", "2001:db8::1", secret).filter((k) => k.kind === "ip").map((k) => k.value)
+    expect(keys).toEqual(legacy)
+    expect(ipKeys("203.0.113.7", secret)).toHaveLength(1)
   })
 })

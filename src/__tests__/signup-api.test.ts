@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 const server = vi.hoisted(() => ({ createSignupRequest: vi.fn(), confirmSignupRequest: vi.fn(), signupRequestState: vi.fn(), signupBlocked: vi.fn() }))
 const limiter = vi.hoisted(() => ({ ok: true }))
 vi.mock("@/lib/signup-server", () => server)
-vi.mock("@/lib/rate-limit", () => ({ rateLimit: vi.fn(async () => ({ ok: limiter.ok, remaining: 1, retryAfter: 0 })), getClientIp: () => "203.0.113.1" }))
+vi.mock("@/lib/rate-limit", () => ({ rateLimit: vi.fn(async () => ({ ok: limiter.ok, remaining: 1, retryAfter: 0 })), getClientIp: () => "203.0.113.1", getExactClientIp: () => "203.0.113.1" }))
 vi.mock("@/lib/report-error", () => ({ reportError: () => () => {} }))
 // The operator's switch (#810), stored as a platform setting: open unless a test closes it.
 const setting = vi.hoisted(() => ({ value: null as null | { closed: boolean } }))

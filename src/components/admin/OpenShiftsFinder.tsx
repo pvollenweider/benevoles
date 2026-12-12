@@ -14,6 +14,7 @@ import {
 } from "@/lib/open-shifts"
 import { reservedForText } from "@/lib/role-reservation"
 import type { ShiftDeclineRef } from "@/lib/shift-declines"
+import { fold } from "@/lib/text-fold"
 
 type Props = {
   eventId: string
@@ -46,7 +47,6 @@ type Sent = { sent: number; skipped: number; noLongerOpen: number; newInvitation
 const linkClass =
   "font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 const people = (n: number) => `${n} personne${n > 1 ? "s" : ""}`
-const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase("fr")
 
 /**
  * The shifts to propose, the members with the reasons they're listed, a manual selection, a
