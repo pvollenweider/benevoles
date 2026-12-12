@@ -16,6 +16,7 @@ import { createHmac } from "node:crypto"
  * Pure (crypto only): validation, normalisation, matching.
  */
 
+import { canonicalIp } from "./ip-address"
 import { IP_DEFAULT_DAYS, IP_MAX_DAYS, REASON_MAX, REASON_MIN, type BlockKind } from "./signup-blocklist-limits"
 
 export { IP_DEFAULT_DAYS, IP_MAX_DAYS, REASON_MAX, REASON_MIN, type BlockKind }
@@ -27,9 +28,25 @@ export const COMMON_PROVIDERS: readonly string[] = [
   "bluewin.ch", "orange.fr", "wanadoo.fr", "free.fr", "sfr.fr", "laposte.net", "hispeed.ch", "sunrise.ch",
 ]
 
-/** An IP as a key: HMAC with the application secret, so a dump of the table yields no address. */
+const hmacIp = (text: string, secret: string) => createHmac("sha256", secret).update(text).digest("hex")
+
+/**
+ * An IP as a key: HMAC with the application secret, so a dump of the table yields no address. The
+ * address is put in its canonical spelling first (SEC-002), so `2001:DB8::1` and
+ * `2001:db8:0:0:0:0:0:1` are one entry.
+ */
 export function ipKey(ip: string, secret: string): string {
-  return createHmac("sha256", secret).update(ip.trim().toLowerCase()).digest("hex")
+  return hmacIp(canonicalIp(ip) ?? ip.trim().toLowerCase(), secret)
+}
+
+/**
+ * The keys a request's address can match: the canonical one, and the key an entry made before the
+ * canonical spelling existed would carry (the raw lowercase text), so an old IPv6 block still applies.
+ */
+export function ipKeys(ip: string, secret: string): string[] {
+  const legacy = hmacIp(ip.trim().toLowerCase(), secret)
+  const canonical = ipKey(ip, secret)
+  return canonical === legacy ? [canonical] : [canonical, legacy]
 }
 
 /** The last characters of an IP, for the super admin's list (never the whole address). */
@@ -92,7 +109,7 @@ export function signupKeys(email: string, ip: string | null, secret: string): { 
   const plain = withoutPlusTag(address, at)
   if (plain !== address) keys.push({ kind: "email", value: plain })
   if (at > 0) keys.push({ kind: "domain", value: address.slice(at + 1) })
-  if (ip) keys.push({ kind: "ip", value: ipKey(ip, secret) })
+  if (ip) for (const value of ipKeys(ip, secret)) keys.push({ kind: "ip", value })
   return keys
 }
 

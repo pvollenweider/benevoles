@@ -17,6 +17,7 @@ import { fmtLongDate as fmtDate, normalizeTime } from "@/lib/shifts-admin"
 import { isValidClock } from "@/lib/shift-time"
 import { spokenTimeRange } from "@/lib/spoken-time"
 import { SHIFT_FIELD_ERRORS, missingFieldsSummary, type ShiftField } from "@/lib/shift-editor-form"
+import { fmtDuration } from "@/lib/signup-recap"
 import { describeSeries, generateShiftSeries, seriesProblem, SERIES_MAX_BREAK_MINUTES, SERIES_MIN_SLOT_MINUTES, type SeriesSlot } from "@/lib/shift-series"
 import { minVolunteersProblem, parseMinVolunteers } from "@/lib/staffing"
 import type { AdminShift } from "./AdminDayTimeline"
@@ -249,7 +250,7 @@ export default function ShiftSeriesForm({ panelId, eventId, dates, existingShift
         <div>
           <label htmlFor={`${id}-slot`} className="block text-xs font-medium text-gray-600 mb-1">Durée d&apos;un créneau <span aria-hidden="true">*</span></label>
           <select id={`${id}-slot`} required value={SLOT_OPTIONS.includes(slotMinutes) ? slotMinutes : "custom"} onChange={(e) => { if (e.target.value !== "custom") setSlotMinutes(Number(e.target.value)) }} className="input">
-            {SLOT_OPTIONS.map((m) => <option key={m} value={m}>{m < 60 ? `${m} min` : m % 60 === 0 ? `${m / 60} h` : `${Math.floor(m / 60)} h ${m % 60}`}</option>)}
+            {SLOT_OPTIONS.map((m) => <option key={m} value={m}>{fmtDuration(m)}</option>)}
             {!SLOT_OPTIONS.includes(slotMinutes) && <option value="custom">{slotMinutes} min</option>}
           </select>
         </div>

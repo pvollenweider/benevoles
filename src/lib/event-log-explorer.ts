@@ -142,3 +142,6 @@ export function entryCountByEntity(entries: Pick<ExplorerEntry, "entityId">[]): 
 /** Said in place of the story or the replay when their request fails (#1272), never an empty state. */
 export const STORY_LOAD_ERROR = "Impossible de charger le récit. Réessayez."
 export const REPLAY_LOAD_ERROR = "Impossible de charger l'historique. Réessayez."
+/** The pickers' lists (#1557): said with a « Réessayer » button, never the empty state. */
+export const REPLAY_CANDIDATES_LOAD_ERROR = "Impossible de charger les éléments à rejouer."
+export const STORY_CANDIDATES_LOAD_ERROR = "Impossible de charger les enchaînements à lire."

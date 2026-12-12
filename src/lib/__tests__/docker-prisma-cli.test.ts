@@ -28,6 +28,14 @@ describe("the Prisma CLI of the production image", () => {
     expect(lock.packages["node_modules/prisma"]?.version).toBe(pinned)
   })
 
+  // Prisma 7.10.1 pins effect 3.20.0 exactly, below the fix for a ReDoS in Schema.TemplateLiteral
+  // (GHSA, fixed in 3.22.1). The override lifts it; `migrate deploy` was run with it.
+  it("locks effect at the version that fixes the Schema.TemplateLiteral ReDoS", () => {
+    const [major, minor, patch] = (lock.packages["node_modules/effect"]?.version ?? "0.0.0").split(".").map(Number)
+    expect(major).toBe(3)
+    expect(minor > 22 || (minor === 22 && patch >= 1)).toBe(true)
+  })
+
   it("is the major.minor the app builds against", () => {
     const [major, minor] = cli.dependencies.prisma.split(".")
     expect(app.dependencies.prisma).toMatch(new RegExp(`^\\^${major}\\.${minor}\\.`))

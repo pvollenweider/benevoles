@@ -10,6 +10,7 @@ import { normalizeEmail } from "@/lib/email-address"
 import { deliverAfterResponse, enqueueNotifications } from "@/lib/notifications/outbox"
 import { canSelfReactivate, REACTIVATION_LINK_HOURS } from "@/lib/org-reactivation"
 import { isOrgAccountRole } from "@/lib/permissions"
+import { withResponseFloor } from "@/lib/response-floor"
 
 /**
  * « Réactiver mon espace » (#811), step 1: an address. When it belongs to an active administrator
@@ -17,6 +18,11 @@ import { isOrgAccountRole } from "@/lib/permissions"
  * every case, so the form tells nobody which addresses or spaces exist.
  */
 export async function POST(req: Request) {
+  // The known and the unknown address answer in the same time (src/lib/response-floor.ts, SEC-008).
+  return withResponseFloor(() => handle(req))
+}
+
+async function handle(req: Request): Promise<Response> {
   const rl = await rateLimit(getClientIp(req), "org-reactivation", 5, 60 * 60 * 1000)
   if (!rl.ok) return NextResponse.json({ ok: true })
 

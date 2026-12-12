@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { fold } from "./text-fold"
 /**
  * Categories of message templates (#482, library #1414). The eleven library categories keep the
  * order of the library; « Autres » is the default for a template written by hand and the fallback
@@ -21,6 +22,7 @@ export const LIBRARY_CATEGORIES = [
   "Après",
   "Activités régulières",
 ] as const
+
 
 export const OTHER_CATEGORY = "Autres"
 export const TEMPLATE_CATEGORIES = [...LIBRARY_CATEGORIES, OTHER_CATEGORY] as const
@@ -46,7 +48,6 @@ export function groupTemplatesByCategory<T extends { category: string }>(templat
     .map(([category, items]) => ({ category, items }))
 }
 
-const fold = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("fr")
 
 /**
  * Templates matching every word of a search (name, subject or category, accents and case

@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from "vitest"
-import { getClientIp } from "../rate-limit"
+import { getClientIp, getExactClientIp } from "../rate-limit"
 
 const req = (headers: Record<string, string>) => new Request("http://localhost/x", { headers })
 
@@ -41,5 +41,25 @@ describe("getClientIp (#289)", () => {
   it("falls back to X-Real-IP, then 'unknown'", () => {
     expect(getClientIp(req({ "x-real-ip": "203.0.113.8" }))).toBe("203.0.113.8")
     expect(getClientIp(req({}))).toBe("unknown")
+  })
+
+  // SEC-002
+  it("counts an IPv6 client by its /64: a fresh address in the same prefix is the same bucket", () => {
+    const a = getClientIp(req({ "x-forwarded-for": "2001:db8:1:2:aaaa:bbbb:cccc:dddd" }))
+    const b = getClientIp(req({ "x-forwarded-for": "2001:db8:1:2:1111:2222:3333:4444" }))
+    expect(a).toBe("2001:db8:1:2::/64")
+    expect(b).toBe(a)
+    expect(getClientIp(req({ "x-forwarded-for": "2001:db8:1:3::1" }))).not.toBe(a)
+  })
+
+  it("an IPv4-mapped address counts in its IPv4 bucket", () => {
+    expect(getClientIp(req({ "x-forwarded-for": "::ffff:203.0.113.7" }))).toBe("203.0.113.7")
+  })
+
+  it("getExactClientIp keeps the whole address, in one spelling, for the block list", () => {
+    expect(getExactClientIp(req({ "x-forwarded-for": "2001:DB8:1:2::AB" }))).toBe("2001:db8:1:2:0:0:0:ab")
+    expect(getExactClientIp(req({ "x-forwarded-for": "2001:db8:1:2:0:0:0:ab" }))).toBe(getExactClientIp(req({ "x-forwarded-for": "2001:db8:1:2::ab" })))
+    expect(getExactClientIp(req({ "x-forwarded-for": "1.2.3.4, 203.0.113.7" }))).toBe("203.0.113.7")
+    expect(getExactClientIp(req({}))).toBe("unknown")
   })
 })

@@ -10,8 +10,14 @@ import { requestPasswordRecovery } from "@/lib/password-recovery"
 import { alertRefusedAtRequest } from "@/lib/notifications/send-limits"
 import { recordLimitHit } from "@/lib/notifications/limit-hits"
 import { bumpPlatformCounter } from "@/lib/usage-stats"
+import { withResponseFloor } from "@/lib/response-floor"
 
+// The known and the unknown address answer in the same time (src/lib/response-floor.ts, SEC-008).
 export async function POST(req: Request) {
+  return withResponseFloor(() => handle(req))
+}
+
+async function handle(req: Request): Promise<Response> {
   const rl = await rateLimit(getClientIp(req), "forgot-password", 5, 60 * 60 * 1000)
   if (!rl.ok) {
     return NextResponse.json({ ok: true }) // don't leak rate-limit info on auth routes

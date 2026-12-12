@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { fromMin, toMin, toMinEnd } from "./gantt-utils"
+import { fmtDuration } from "./signup-recap"
 
 /**
  * A series of shifts in one go (#393): « Buvette, samedi de 10 h à 22 h, créneaux de deux heures »
@@ -79,9 +80,3 @@ export function describeSeries(slots: SeriesSlot[]): string {
   return last !== full ? `${head}, le dernier de ${fmtDuration(last)}` : head
 }
 
-export function fmtDuration(minutes: number): string {
-  const h = Math.floor(minutes / 60)
-  const m = minutes % 60
-  if (h === 0) return `${m} min`
-  return m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, "0")}`
-}

@@ -3,7 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { isSignupOpen } from "@/lib/signup-switch"
-import { rateLimit, getClientIp } from "@/lib/rate-limit"
+import { rateLimit, getClientIp, getExactClientIp } from "@/lib/rate-limit"
 import { reportError } from "@/lib/report-error"
 import { looksAutomated, signupSchema, SIGNUP_ACCEPTED_MESSAGE, signupClosedMessage } from "@/lib/signup"
 import { contactEmail } from "@/lib/site"
@@ -31,7 +31,7 @@ export async function POST(req: Request) {
 
   try {
     // Block list (#810, part 5): the same answer, nothing stored.
-    if (await signupBlocked(parsed.data.email, ip)) return accepted
+    if (await signupBlocked(parsed.data.email, getExactClientIp(req))) return accepted
     await createSignupRequest(parsed.data)
   } catch (e) {
     reportError("signup.create")(e)

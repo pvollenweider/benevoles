@@ -693,6 +693,7 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
                 <RegistrationRow
                   key={reg.id}
                   reg={reg}
+                  timeZone={timeZone}
                   selected={selectedIds.has(reg.id)}
                   onToggleSelected={() => toggleSelected(reg.id)}
                   onDecision={(kind) => openDecision(reg, kind)}
