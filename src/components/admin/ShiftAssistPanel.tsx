@@ -17,6 +17,7 @@ import {
   type AssistSort, type CandidateRow, type FitState,
 } from "@/lib/availability-assist"
 import { fmtDuration } from "@/lib/signup-recap"
+import { plural } from "@/lib/plural"
 
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 const linkClass = `font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded ${focusRing}`
@@ -31,8 +32,6 @@ const FIT_BADGE: Record<FitState, string> = {
   unknown: "bg-[#fef3c7] text-[#92400e]",
   outside: "bg-[#f3f4f6] text-[#374151]",
 }
-
-const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`
 
 /** « Nadia Rochat », or « Nadia Rochat (nadia.rochat@example.org) » when another listed person has the same name. */
 const spokenName = (row: CandidateRow) => `${row.firstName} ${row.lastName}${row.sameNameHint ? ` (${row.sameNameHint})` : ""}`

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { plural } from "./plural"
+
 /**
  * Bulk send history (#1101): one SendBatch per batch of emails sent at once from an event, and
  * its delivery in words. Pure (no Prisma: also read by client components); the rows come from
@@ -113,8 +115,6 @@ export function batchCountsToFreeze(rows: (BatchRow & { sendBatchId: string | nu
   }
   return out
 }
-
-const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`
 
 /** « 118 envoyés, 1 en échec, 1 annulé, 2 en attente », zero parts left out (« Aucun email parti » if all zero). */
 export function batchDeliveryLabel(d: BatchDelivery): string {

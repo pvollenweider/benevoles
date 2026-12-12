@@ -15,8 +15,7 @@ import {
   type CustomReminderPreviewView,
   type EventReminderRuleView,
 } from "./reminder-rules"
-
-const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`
+import { plural } from "./plural"
 
 /** « 30 personnes confirmées, 2 demandes à traiter, 16 places encore libres. » Null without a place. */
 export function placesSentence(p: { capacity: number; confirmed: number; requested: number; left: number; unconfirmed?: number }): string | null {

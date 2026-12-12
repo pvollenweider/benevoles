@@ -18,6 +18,7 @@ import { declinedShiftsOf, shiftDeclineReason, type ShiftDeclineRef } from "./sh
 import { shiftInstants } from "./ics"
 import { localDateTimeToUtc } from "./time-zone"
 import { PUSH_BODY_MAX, PUSH_TITLE_MAX } from "./targeted-message"
+import { plural } from "./plural"
 
 export const OPEN_SHIFTS_MAX_SHIFTS = 20
 export const OPEN_SHIFTS_MAX_RECIPIENTS = 200
@@ -335,8 +336,6 @@ export function openShiftsPushTtlSeconds(shifts: OpenShift[], now: Date, timeZon
 }
 
 // ── Words ───────────────────────────────────────────────────────────────────
-
-const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`
 
 /** « Bar », or « Bar (Service du soir) » when the shift has its own label. */
 export function shiftName(s: { roleName: string; label: string }): string {

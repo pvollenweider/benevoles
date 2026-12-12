@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { plural } from "./plural"
+
 /**
  * « Appliquer au poste » from the Frise popover (#1017): the places, the minimum and the label of one
  * shift copied onto the poste's other live shifts, on this day or over the whole event. Shared by the
@@ -38,8 +40,6 @@ export function labelToApply(typed: string, atOpening: string, roleName: string)
   if (!label || label === roleName || label === atOpening.trim()) return undefined
   return label
 }
-
-const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`
 
 /** What the action copies, as sent: `minVolunteers` undefined keeps each shift's own, null removes it. */
 export type ApplyValues = { capacity: number; minVolunteers?: number | null; label?: string }
