@@ -5,7 +5,7 @@ import { NextResponse } from "next/server"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, diffFields, logOrgEvent } from "@/lib/org-log"
 import { z } from "zod"
-import { validationError } from "@/lib/api-error"
+import { notFoundResponse, validationError } from "@/lib/api-error"
 import { cappedText, memberTagsSchema } from "@/lib/text-limits-schema"
 import { MEMBER_NAME_MAX, MEMBER_NOTES_MAX, MEMBER_PHONE_MAX } from "@/lib/text-limits"
 import { availabilitySchema } from "@/lib/availability"
@@ -43,7 +43,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (!parsed.success) return validationError(parsed.error)
 
   const before = await db.volunteer.findFirst({ where: { id } })
-  if (!before) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!before) return notFoundResponse()
   // An erased record (#516) stays empty, and a merge tombstone (#600) holds no data: personal data
   // can't be typed back into either.
   const tombstone = memberWriteRefusal(before)
@@ -101,7 +101,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
           : null
         return { updated, renewed }
       }, SEND_TRANSACTION_OPTIONS)
-      if ("notFound" in outcome) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+      if ("notFound" in outcome) return notFoundResponse()
       if ("refused" in outcome) return NextResponse.json({ error: outcome.refused }, { status: 409 })
       volunteer = outcome.updated
       renewal = outcome.renewed
@@ -162,7 +162,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   const { id } = await params
 
   const owned = await db.volunteer.findFirst({ where: { id }, select: { id: true } })
-  if (!owned) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!owned) return notFoundResponse()
 
   // Soft delete: keep history (registrations, future stats) but hide from roster.
   await db.volunteer.update({ where: { id }, data: { active: false } })

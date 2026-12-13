@@ -3,7 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { requireOrgSession } from "@/lib/auth-guard"
-import { validationError } from "@/lib/api-error"
+import { notFoundResponse, validationError } from "@/lib/api-error"
 import { dismissDuplicateSchema } from "@/lib/member-duplicates-schema"
 import { signalsFingerprint } from "@/lib/member-duplicates"
 import { adminActor } from "@/lib/event-log"
@@ -29,7 +29,7 @@ export async function POST(req: Request) {
   const [idA, idB] = volunteerIdA < volunteerIdB ? [volunteerIdA, volunteerIdB] : [volunteerIdB, volunteerIdA]
   const a = await db.volunteer.findFirst({ where: { id: idA }, select: { id: true } })
   const b = await db.volunteer.findFirst({ where: { id: idB }, select: { id: true } })
-  if (!a || !b) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!a || !b) return notFoundResponse()
 
   const fingerprint = signalsFingerprint(signals)
   const actor = adminActor(session)

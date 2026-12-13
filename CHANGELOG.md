@@ -44,6 +44,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Vidéo du calendrier** (#1437) : le sélecteur de capture et l'étape du lecteur suivent le nouveau libellé « Télécharger tout mon planning (fichier pour agenda) ». La vidéo elle-même reste à régénérer, noté dans `videos/FINAL_REVIEW_EVIDENCE.md`. <!-- interne -->
 - **Vidéo du calendrier refilmée** : la carte « Mon calendrier » montre le libellé actuel du téléchargement du planning (#1437).
 - **Helpers partagés d'erreurs d'API** (#1704) : `notFoundResponse` et `tooManyRequestsResponse` (`src/lib/api-error.ts`) remplacent les réponses 404 et 429 écrites à la main dans `src/app/api/admin/events`. Aucun texte ni statut ne change. <!-- interne -->
+- **Réponses 404 de l’API des membres** (#1704). Les routes de gestion des membres réutilisent `notFoundResponse` pour les réponses « Non trouvé ». <!-- interne -->
 
 ### Corrigé
 

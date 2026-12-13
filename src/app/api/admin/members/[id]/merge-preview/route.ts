@@ -3,7 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { requireOrgSession } from "@/lib/auth-guard"
-import { validationError } from "@/lib/api-error"
+import { notFoundResponse, validationError } from "@/lib/api-error"
 import { mergeRequestSchema } from "@/lib/member-merge-schema"
 import { loadMergeInput, withKeepAddressHash } from "@/lib/member-merge-transaction"
 import { buildMergePreview, resolvedFields } from "@/lib/member-merge"
@@ -26,7 +26,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const loaded = await loadMergeInput(db, keepId, absorbId)
   if ("error" in loaded) {
-    return NextResponse.json({ error: loaded.error }, { status: loaded.error === "Non trouvé" ? 404 : 409 })
+    if (loaded.error === "Non trouvé") return notFoundResponse()
+    return NextResponse.json({ error: loaded.error }, { status: 409 })
   }
 
   const finalEmail = resolvedFields(loaded, choices).email
