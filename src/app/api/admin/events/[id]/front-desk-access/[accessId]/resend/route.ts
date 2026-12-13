@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { randomBytes } from "crypto"
+import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 // The account and its grant are written together; both were checked against the caller's event
 // and organisation first. AdminUser is not tenant-scoped.
@@ -52,7 +53,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   // The same daily budget as an invitation (#1142): every request counts, so repeatedly rotating
   // a pending account's link cannot bypass the advertised 20 per day.
   const rl = await rateLimit(`org:${guard.organizationId}`, "front-desk-invite", FRONT_DESK_INVITES_PER_DAY, INVITE_WINDOW_MS)
-  if (!rl.ok) return NextResponse.json({ error: "Trop d'invitations aujourd'hui. Réessayez demain." }, { status: 429, headers: { "Retry-After": String(rl.retryAfter) } })
+  if (!rl.ok) return tooManyRequestsResponse("Trop d'invitations aujourd'hui. Réessayez demain.", { headers: { "Retry-After": String(rl.retryAfter) } })
 
   const access = await (db as unknown as ResendDb).adminEventAccess.findFirst({
     where: { id: accessId, eventId },
@@ -67,7 +68,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
       },
     },
   })
-  if (!access?.adminUser || !access.event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!access?.adminUser || !access.event) return notFoundResponse()
   const now = new Date()
   if (!isGrantLive(access, { publicStatus: access.event.publicStatus, endDate: access.event.endDate, timeZone: orgTimeZone(access.event.organization) }, now)) {
     return NextResponse.json({ error: "Cet accès n'est plus actif." }, { status: 409 })
@@ -112,7 +113,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
       },
     }], tx)
   })
-  if (outboxIds === null) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (outboxIds === null) return notFoundResponse()
   deliverAfterResponse(outboxIds)
 
   await logEvent({

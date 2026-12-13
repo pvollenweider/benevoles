@@ -8,7 +8,7 @@ import { adminActor } from "@/lib/event-log"
 import { addSectorLeader, cancelRegistrations, resendManagementLinks, setAttendance } from "@/lib/admin-registration-actions"
 import { z } from "zod"
 import { registrationToken } from "@/lib/token-vault"
-import { validationError } from "@/lib/api-error"
+import { validationError, notFoundResponse } from "@/lib/api-error"
 import type { AttendanceTransition } from "@/lib/attendance-state"
 import { isListedOnDayOfBoard } from "@/lib/day-of"
 import { orgTimeZone } from "@/lib/time-zone"
@@ -50,7 +50,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     where: { id: eventId },
     select: { id: true, title: true, organization: { select: { slug: true, timeZone: true } } },
   })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   const ids = [...new Set(parsed.data.registrationIds)]
   const regs = await db.registration.findMany({
@@ -60,12 +60,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       shift: { select: { roleName: true, date: true, startTime: true, endTime: true, status: true } },
     },
   })
-  if (regs.length !== ids.length) return NextResponse.json({ error: "Inscription introuvable" }, { status: 404 })
+  if (regs.length !== ids.length) return notFoundResponse("Inscription introuvable")
   if (guard.access === "front_desk") {
     const now = new Date()
     const timeZone = orgTimeZone(event.organization)
     if (!regs.every((r) => r.status === "active" && isListedOnDayOfBoard(r.shift, now, timeZone))) {
-      return NextResponse.json({ error: "Inscription introuvable" }, { status: 404 })
+      return notFoundResponse("Inscription introuvable")
     }
   }
 

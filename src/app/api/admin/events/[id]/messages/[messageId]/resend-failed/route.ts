@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { deliverAfterResponse } from "@/lib/notifications/outbox"
@@ -18,7 +19,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const { id, messageId } = await params
 
   const message = await db.targetedMessage.findFirst({ where: { id: messageId, eventId: id }, select: { id: true } })
-  if (!message) return NextResponse.json({ error: "Message introuvable" }, { status: 404 })
+  if (!message) return notFoundResponse("Message introuvable")
 
   const ids = await retryFailedOfMessage(message.id, organizationId)
   if (ids.length > 0) {

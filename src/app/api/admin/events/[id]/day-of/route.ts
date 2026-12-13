@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireFrontDeskOrOrganizer } from "@/lib/auth-guard"
 import { loadDayOf, type DayOfSnapshot } from "@/lib/day-of-load"
 import { sectorFilterOfRequest } from "@/lib/sector-filter-data"
@@ -23,9 +24,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const guard = await requireFrontDeskOrOrganizer(id)
   if (guard instanceof NextResponse) return guard
   const sector = await sectorFilterOfRequest(guard.db, id, req)
-  if (!sector) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!sector) return notFoundResponse()
   const loaded = await loadDayOf(guard.db, id, new Date(), sector.shiftWhere)
-  if (!loaded) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!loaded) return notFoundResponse()
   const body: DayOfSnapshot = { board: loaded.board, today: loaded.today, refreshedAt: loaded.refreshedAt }
   return NextResponse.json(body, { headers: { "Cache-Control": "no-store" } })
 }

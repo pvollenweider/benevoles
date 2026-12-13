@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 // The account row lock reads AdminUser, which the org-scoped client does not scope by a plain
 // `where` for `$queryRaw`; the lock query itself carries the caller's `organizationId`.
@@ -41,7 +42,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
     where: { id: accessId, eventId },
     select: { id: true, adminUserId: true },
   })
-  if (!access) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!access) return notFoundResponse()
 
   const now = new Date()
   let outcome: { revokedNow: boolean } | null
@@ -69,7 +70,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
     reportError("frontdesk.access_revoke")(e)
     return NextResponse.json({ error: "La révocation n'a pas pu être faite. Rien n'a été modifié. Réessayez.", notApplied: true }, { status: 500 })
   }
-  if (!outcome) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!outcome) return notFoundResponse()
 
   // Only a revocation performed by this request is a new event; the idempotent path logs nothing.
   if (outcome.revokedNow) {

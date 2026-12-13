@@ -7,7 +7,7 @@ import { requireOrgSession } from "@/lib/auth-guard"
 import { DEFAULT_COPY, duplicatedWorkload, duplicateOptionsSchema, duplicatePlan } from "@/lib/event-duplicate"
 import { addSectorLeader } from "@/lib/admin-registration-actions"
 import { adminActor } from "@/lib/event-log"
-import { validationError } from "@/lib/api-error"
+import { validationError, notFoundResponse } from "@/lib/api-error"
 import { deletedPosteNames } from "@/lib/leader-postes"
 import { canAdoptBeta } from "@/lib/beta-access"
 import { newEventShiftSwapsEnabled } from "@/lib/shift-swap-data"
@@ -56,7 +56,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     },
   })
 
-  if (!source) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!source) return notFoundResponse()
 
   // A deleted poste (every shift cancelled) keeps its leaders; they don't follow the copy (#1010).
   // Read only when leaders are to be copied.

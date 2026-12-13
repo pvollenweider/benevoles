@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { loadDraftOptions } from "@/lib/draft-board-data"
 
@@ -20,6 +21,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const date = url.searchParams.get("date") ?? ""
   if (!volunteerId || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return NextResponse.json({ error: "Choisissez une personne et une date." }, { status: 400 })
   const result = await loadDraftOptions(guard.db, id, volunteerId, date)
-  if (!result) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!result) return notFoundResponse()
   return NextResponse.json(result, { headers: { "Cache-Control": "private, no-store" } })
 }

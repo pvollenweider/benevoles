@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { sendMemberInvite } from "@/lib/notification-helpers"
 import { rateLimit } from "@/lib/rate-limit"
@@ -32,10 +33,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     where: { id: eventId },
     include: { organization: { select: { name: true, slug: true } } },
   })
-  if (!event) return NextResponse.json({ error: "Événement introuvable." }, { status: 404 })
+  if (!event) return notFoundResponse("Événement introuvable.")
 
   const rl = await rateLimit(`org:${organizationId}`, "invitation-test", INVITE_TEST_LIMIT, INVITE_TEST_WINDOW_MS)
-  if (!rl.ok) return NextResponse.json({ error: INVITE_TEST_RATE_ERROR }, { status: 429 })
+  if (!rl.ok) return tooManyRequestsResponse(INVITE_TEST_RATE_ERROR)
 
   const result = await sendMemberInvite({
     to: parsed.data.email,

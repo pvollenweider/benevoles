@@ -4,7 +4,7 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { requireOrgSession } from "@/lib/auth-guard"
-import { validationError } from "@/lib/api-error"
+import { validationError, notFoundResponse } from "@/lib/api-error"
 
 // Page ids only, bounded: each one becomes a scoped update below.
 const schema = z.object({ pageIds: z.array(z.string().min(1).max(64)).max(200) })
@@ -20,7 +20,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { pageIds } = parsed.data
 
   const event = await db.event.findFirst({ where: { id: eventId }, select: { id: true } })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   await Promise.all(
     pageIds.map((pageId, index) =>

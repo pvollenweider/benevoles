@@ -14,7 +14,7 @@ import { prisma } from "@/lib/prisma"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { enqueueNotifications, deliverAfterResponse } from "@/lib/notifications/outbox"
 import { hashToken } from "@/lib/token-hash"
-import { validationError } from "@/lib/api-error"
+import { validationError, notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { isUniqueViolation } from "@/lib/registration-capacity"
 import { rateLimit } from "@/lib/rate-limit"
 import { reportError } from "@/lib/report-error"
@@ -83,7 +83,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (guard instanceof NextResponse) return guard
   const { id } = await params
   const event = await guard.db.event.findFirst({ where: { id }, select: { id: true } })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
   const accesses = await listEventFrontDeskAccesses(guard.db, guard.organizationId, id, new Date())
   return NextResponse.json({ accesses }, { headers: { "Cache-Control": "no-store" } })
 }
@@ -113,20 +113,20 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { name, email } = parsed.data
 
   const org = await db.organization.findUnique({ where: { id: organizationId }, select: { name: true, outboundEmailApprovedAt: true } })
-  if (!org) return NextResponse.json({ error: "Organisation introuvable." }, { status: 404 })
+  if (!org) return notFoundResponse("Organisation introuvable.")
   // A space awaiting validation invites nobody yet (#1045), like the team's own invitations.
   if (!canInviteAdmins(org)) return NextResponse.json({ error: ADMIN_INVITE_PENDING_ERROR, code: "org_pending" }, { status: 403 })
 
   // Counted before the address is looked up, whatever the outcome, so the budget also bounds
   // attempts on addresses that receive nothing.
   const rl = await rateLimit(`org:${organizationId}`, "front-desk-invite", FRONT_DESK_INVITES_PER_DAY, INVITE_WINDOW_MS)
-  if (!rl.ok) return NextResponse.json({ error: "Trop d'invitations aujourd'hui. Réessayez demain." }, { status: 429, headers: { "Retry-After": String(rl.retryAfter) } })
+  if (!rl.ok) return tooManyRequestsResponse("Trop d'invitations aujourd'hui. Réessayez demain.", { headers: { "Retry-After": String(rl.retryAfter) } })
 
   const event = await (db as unknown as InviteDb).event.findFirst({
     where: { id: eventId },
     select: { id: true, title: true, startDate: true, endDate: true, organization: { select: { name: true, timeZone: true } } },
   })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   const now = new Date()
   const expiresAt = frontDeskAccessEnd({ endDate: event.endDate, timeZone: orgTimeZone(event.organization) })

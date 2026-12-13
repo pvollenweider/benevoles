@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { roleAssignedOnly } from "@/lib/role-assignment"
@@ -28,14 +29,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!parsed.success) return NextResponse.json({ error: "Données invalides.", field: "shiftId" }, { status: 400 })
 
   const event = await db.event.findFirst({ where: { id }, select: eventSelect })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   // The shift is read through the scoped client: another event's or organisation's shift is unknown.
   const shift = await db.shift.findFirst({
     where: { id: parsed.data.shiftId, eventId: id },
     select: { id: true, roleName: true, status: true },
   })
-  if (!shift || shift.status === "cancelled") return NextResponse.json({ error: "Créneau introuvable." }, { status: 404 })
+  if (!shift || shift.status === "cancelled") return notFoundResponse("Créneau introuvable.")
 
   // A role assigned by the organisation only (#1145) is never offered publicly, so it has no link.
   // The check reads every live shift of the role, like the public page does.

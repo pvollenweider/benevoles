@@ -5,7 +5,7 @@ import { cancelPolicySentence } from "@/lib/cancel-deadline"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { requireOrgSession } from "@/lib/auth-guard"
-import { validationError } from "@/lib/api-error"
+import { validationError, notFoundResponse } from "@/lib/api-error"
 import { publicEventInclude, toPublicEvent } from "@/lib/public-event"
 import { render } from "@/lib/notifications/templates"
 import { pickShiftInfo } from "@/lib/shift-info"
@@ -23,7 +23,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params
 
   const event = await guard.db.event.findFirst({ where: { id }, include: publicEventInclude })
-  if (!event) return NextResponse.json({ error: "Événement non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse("Événement non trouvé")
 
   return NextResponse.json({ ...toPublicEvent(event), publicStatus: event.publicStatus })
 }
@@ -48,7 +48,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { firstName, lastName, shiftIds } = parsed.data
 
   const event = await guard.db.event.findFirst({ where: { id }, include: publicEventInclude })
-  if (!event) return NextResponse.json({ error: "Événement non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse("Événement non trouvé")
 
   const selected = event.shifts.filter((s) => shiftIds.includes(s.id))
   if (selected.length === 0) return NextResponse.json({ error: "Aucun créneau de cet événement sélectionné." }, { status: 400 })

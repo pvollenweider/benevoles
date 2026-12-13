@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { loadOrganiserSwaps } from "@/lib/shift-swap-data"
 import { swapsShipped } from "@/lib/shift-swap-gate"
@@ -16,7 +17,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (guard instanceof NextResponse) return guard
   const { id } = await params
   const swaps = await loadOrganiserSwaps(guard.db, id)
-  if (!swaps) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!swaps) return notFoundResponse()
   if (!swapsShipped()) return NextResponse.json({ shiftSwapsEnabled: false, shiftSwapsApproval: swaps.shiftSwapsApproval, requests: [] })
   return NextResponse.json(swaps)
 }

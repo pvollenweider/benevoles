@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { setPersonalLimits } from "@/lib/workload-personal-data"
@@ -17,10 +18,10 @@ async function handle(guard: Guard, req: Request, params: Promise<{ id: string; 
   const { db } = guard
   const { id, volunteerId } = await params
   const event = await db.event.findFirst({ where: { id }, select: { id: true } })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
   // The person must be a member of this organisation (the scoped client says so).
   const member = await db.volunteer.findFirst({ where: { id: volunteerId }, select: { id: true } })
-  if (!member) return NextResponse.json({ error: "Personne introuvable sur cet événement." }, { status: 404 })
+  if (!member) return notFoundResponse("Personne introuvable sur cet événement.")
   const body = remove ? null : ((await req.json().catch(() => null)) as { limits?: unknown } | null)?.limits ?? {}
   const result = await setPersonalLimits(db, id, volunteerId, body, "admin")
   if (!result.ok) return NextResponse.json({ error: result.error, problems: result.problems, workload: result.workload, code: result.workload ? "workload" : undefined }, { status: result.status })

@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { PUBLIC_GROUPING_NOT_ADOPTED_ERROR, sectorsAdopted } from "@/lib/sectors"
@@ -25,7 +26,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   if (!parsed.success) return NextResponse.json({ error: "Indiquez s'il faut regrouper ou non les créneaux par secteur." }, { status: 400 })
 
   const event = await db.event.findFirst({ where: { id }, select: { id: true, sectorsEnabled: true, sectorsAdoptedAt: true, publicSectorGrouping: true } })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
   if (!sectorsAdopted(event)) return NextResponse.json({ error: PUBLIC_GROUPING_NOT_ADOPTED_ERROR }, { status: 409 })
 
   const enabled = parsed.data.enabled

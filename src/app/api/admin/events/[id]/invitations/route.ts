@@ -11,7 +11,7 @@ import { adminActor, logEvent } from "@/lib/event-log"
 import { z } from "zod"
 import { randomBytes } from "crypto"
 import { linkToken } from "@/lib/token-vault"
-import { validationError } from "@/lib/api-error"
+import { validationError, notFoundResponse } from "@/lib/api-error"
 import { inviteState, inviteStateCounts } from "@/lib/invite-state"
 
 const postSchema = z.object({
@@ -27,7 +27,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const { id: eventId } = await params
 
   const event = await db.event.findFirst({ where: { id: eventId }, select: { id: true } })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   const invites = await db.memberInvite.findMany({
     where: { eventId },
@@ -109,7 +109,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     where: { id: eventId },
     include: { organization: { select: { name: true, slug: true } } },
   })
-  if (!event) return NextResponse.json({ error: "Événement non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse("Événement non trouvé")
 
   // Only consider volunteers that belong to this org.
   const volunteers = await db.volunteer.findMany({

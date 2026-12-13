@@ -5,7 +5,7 @@ import { NextResponse } from "next/server"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, diffFields, logEvent } from "@/lib/event-log"
 import { z } from "zod"
-import { validationError } from "@/lib/api-error"
+import { validationError, notFoundResponse } from "@/lib/api-error"
 import { cleanPageRoleNames } from "@/lib/event-page-postes"
 import { eventPostes } from "@/lib/poste-suggestions"
 
@@ -27,10 +27,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (!parsed.success) return validationError(parsed.error)
 
   const event = await db.event.findFirst({ where: { id: eventId }, select: { id: true } })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   const before = await db.eventPage.findFirst({ where: { id: pageId, eventId } })
-  if (!before) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!before) return notFoundResponse()
 
   // Only names a live shift still carries (#1324): a stored name no live shift has any more is
   // dropped, as for a group link.
@@ -72,10 +72,10 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
 
   const { id: eventId, pageId } = await params
   const event = await db.event.findFirst({ where: { id: eventId }, select: { id: true } })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   const page = await db.eventPage.findFirst({ where: { id: pageId, eventId } })
-  if (!page) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!page) return notFoundResponse()
 
   await db.eventPage.delete({ where: { id: pageId } })
 
