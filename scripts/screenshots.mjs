@@ -332,7 +332,7 @@ async function run() {
     await r.getByRole("button", { name: /^16h–20h .*Vin chaud : sélectionner/ }).first().click()
     await r.getByRole("button", { name: /^Continuer/ }).first().click()
     await settle(r)
-    const top = r.locator("#reg-charter").locator("xpath=ancestor::label[1]")
+    const top = r.locator("[data-charter-row]")
     // The required boxes and the optional one with its hint, all in the viewport.
     await top.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 120))
     const a = await top.boundingBox()

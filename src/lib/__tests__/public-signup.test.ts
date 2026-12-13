@@ -248,3 +248,23 @@ describe("birthDateToSend", () => {
     expect(birthDateToSend(false, "")).toBe("")
   })
 })
+
+describe("withSignupFieldFlag", () => {
+  it("adds and removes a field without touching the given set", async () => {
+    const { withSignupFieldFlag } = await import("@/lib/public-signup")
+    const none: ReadonlySet<"firstName" | "lastName" | "email" | "phone"> = new Set()
+    const one = withSignupFieldFlag(none, "email", true)
+    expect([...one]).toEqual(["email"])
+    expect(none.size).toBe(0)
+    const two = withSignupFieldFlag(one, "phone", true)
+    expect([...withSignupFieldFlag(two, "email", false)]).toEqual(["phone"])
+    expect([...two].sort()).toEqual(["email", "phone"])
+  })
+
+  it("is harmless when the field is already in the asked state", async () => {
+    const { withSignupFieldFlag } = await import("@/lib/public-signup")
+    expect([...withSignupFieldFlag(new Set(["email"]), "email", true)]).toEqual(["email"])
+    expect([...withSignupFieldFlag(new Set(), "email", false)]).toEqual([])
+  })
+})
+
