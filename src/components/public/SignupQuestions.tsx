@@ -54,7 +54,8 @@ export default function SignupQuestions({ questions, answers, onChange, errors, 
         const fieldId = `q-${q.id}`
         const message = errors.get(q.id)
         const bad = !!message
-        const aria = { "aria-invalid": bad || undefined, "aria-describedby": bad ? `${fieldId}-error` : undefined }
+        // Always said, "false" included: WebKit reads an empty required field as invalid otherwise.
+        const aria = { "aria-invalid": bad, "aria-describedby": bad ? `${fieldId}-error` : undefined }
         const errorLine = bad ? <p id={`${fieldId}-error`} className="text-xs text-red-700 mt-1">{message}</p> : null
         if (q.type === "text") {
           return (
@@ -81,7 +82,7 @@ export default function SignupQuestions({ questions, answers, onChange, errors, 
                 required={q.required}
                 value={(answers[q.id] as string) ?? ""}
                 onChange={(e) => onChange(q.id, e.target.value)}
-                aria-invalid={bad || undefined}
+                aria-invalid={bad}
                 aria-describedby={[hintId, bad ? `${fieldId}-error` : null].filter(Boolean).join(" ")}
                 className={`w-full sm:w-40 border rounded-xl px-3 py-3 text-sm tabular-nums focus:outline-hidden focus:ring-2 focus:ring-blue-500 ${bad ? "border-red-600" : "border-gray-500"}`}
               />

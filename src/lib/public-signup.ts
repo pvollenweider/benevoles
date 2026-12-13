@@ -282,3 +282,14 @@ export function sessionTokenAfterWithdrawal(current: string | null, withdrawn: s
 export function birthDateToSend(asked: boolean, typed: string): string {
   return asked ? typed : ""
 }
+
+/** The sign-up text fields whose refusal is said on the field itself (aria-invalid). */
+export type SignupTextField = "firstName" | "lastName" | "email" | "phone"
+
+/** The refused fields with one more or one fewer; a new set, the given one is left as it is. */
+export function withSignupFieldFlag(current: ReadonlySet<SignupTextField>, field: SignupTextField, on: boolean): ReadonlySet<SignupTextField> {
+  const next = new Set(current)
+  if (on) next.add(field)
+  else next.delete(field)
+  return next
+}

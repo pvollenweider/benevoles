@@ -41,6 +41,8 @@ import {
   sessionTokenAfterWithdrawal,
   type MyRegistration,
   type SignupForm,
+  type SignupTextField,
+  withSignupFieldFlag,
 } from "@/lib/public-signup"
 import { roleLimitBreaches, roleLimitSelectionMessage, roleLimits } from "@/lib/role-limit"
 import { spokenShift } from "@/lib/spoken-time"
@@ -475,6 +477,12 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   const minorsProtected = !!event?.workload && workloadNeedsBirthDate(event.workload)
   const asksBirthDate = ageGatedSelectedShifts.length > 0 || minorsProtected
   const [birthDateInvalid, setBirthDateInvalid] = useState(false)
+  // The text fields the browser refused at the last send (`invalid` event), or the form itself (a
+  // phone of spaces only). Said with an explicit aria-invalid, "false" included: without it WebKit
+  // reads an empty required field as invalid before anyone typed in it (VoiceOver: « invalid data »).
+  const [invalidFields, setInvalidFields] = useState<ReadonlySet<SignupTextField>>(new Set())
+  const flagField = (field: SignupTextField, on: boolean) =>
+    setInvalidFields((current) => (current.has(field) === on ? current : withSignupFieldFlag(current, field, on)))
 
   // The shift roster's box (#1068): shown when the event has the roster, replaced by a sentence
   // when the birth date asked for an age-gated shift says under 18.
@@ -724,8 +732,12 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
       // A missing birth date (minimum age, minors' protection) is said on its field, which takes focus.
       const birth = !box && asksBirthDate && !form.birthDate
       setBirthDateInvalid(birth)
+      // A required phone of spaces only passes the browser's own check: marked and focused here.
+      const blankPhone = !box && !birth && (event?.requirePhone ?? false) && !form.phone.trim()
+      if (blankPhone) flagField("phone", true)
       if (box) requestAnimationFrame(() => document.getElementById(`reg-${box}`)?.focus())
       else if (birth) requestAnimationFrame(() => document.getElementById("reg-birthdate")?.focus())
+      else if (blankPhone) requestAnimationFrame(() => document.getElementById("reg-phone")?.focus())
       return
     }
     setInvalidCheckbox(null)
@@ -1566,7 +1578,9 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                       required
                       autoComplete="given-name"
                       value={form.firstName}
-                      onChange={(e) => setForm((f) => ({ ...f, firstName: e.target.value }))}
+                      aria-invalid={invalidFields.has("firstName")}
+                      onInvalid={() => flagField("firstName", true)}
+                      onChange={(e) => { setForm((f) => ({ ...f, firstName: e.target.value })); flagField("firstName", false) }}
                       className="w-full border border-gray-500 rounded-xl px-3 py-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
@@ -1578,7 +1592,9 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                       required
                       autoComplete="family-name"
                       value={form.lastName}
-                      onChange={(e) => setForm((f) => ({ ...f, lastName: e.target.value }))}
+                      aria-invalid={invalidFields.has("lastName")}
+                      onInvalid={() => flagField("lastName", true)}
+                      onChange={(e) => { setForm((f) => ({ ...f, lastName: e.target.value })); flagField("lastName", false) }}
                       className="w-full border border-gray-500 rounded-xl px-3 py-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
@@ -1592,7 +1608,9 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                     autoComplete="email"
                     aria-describedby={inSession ? "reg-email-hint" : undefined}
                     value={form.email}
-                    onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                    aria-invalid={invalidFields.has("email")}
+                    onInvalid={() => flagField("email", true)}
+                    onChange={(e) => { setForm((f) => ({ ...f, email: e.target.value })); flagField("email", false) }}
                     className="w-full border border-gray-500 rounded-xl px-3 py-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                   />
                   {inSession && <p id="reg-email-hint" className="text-xs text-gray-600 mt-1">{SESSION_EMAIL_HINT}</p>}
@@ -1610,7 +1628,9 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                     autoComplete="tel"
                     maxLength={SIGNUP_PHONE_MAX}
                     value={form.phone}
-                    onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
+                    aria-invalid={invalidFields.has("phone")}
+                    onInvalid={() => flagField("phone", true)}
+                    onChange={(e) => { setForm((f) => ({ ...f, phone: e.target.value })); flagField("phone", false) }}
                     className="w-full border border-gray-500 rounded-xl px-3 py-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
@@ -1623,7 +1643,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                       required
                       autoComplete="bday"
                       aria-describedby="reg-birthdate-hint"
-                      aria-invalid={birthDateInvalid && !form.birthDate ? true : undefined}
+                      aria-invalid={birthDateInvalid && !form.birthDate}
                       value={form.birthDate}
                       onChange={(e) => { setForm((f) => ({ ...f, birthDate: e.target.value })); setBirthDateInvalid(false) }}
                       className="w-full border border-gray-500 rounded-xl px-3 py-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
@@ -1659,18 +1679,22 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                 </div>
                 {/* No convention asked (#1468): only the data consent remains, and no modal is reachable. */}
                 {conventionAsked && (
-                  <label className="flex items-start gap-3 cursor-pointer">
+                  // Not one <label> around it all: the button inside would take the sentence as its
+                  // name (VoiceOver read « J'ai lu et j'accepte la . , bouton »). The box is named by
+                  // the whole sentence, the label keeps its words clickable, the button its own name.
+                  <div data-charter-row className="flex items-start gap-3">
                     <input
                       id="reg-charter"
                       type="checkbox"
                       checked={charterAccepted}
+                      aria-labelledby="reg-charter-text"
                       aria-invalid={invalidCheckbox === "charter" || undefined}
                       aria-describedby={invalidCheckbox === "charter" ? (failure ? "signup-failure" : "signup-error") : undefined}
                       onChange={(e) => { setCharterAccepted(e.target.checked); if (e.target.checked && invalidCheckbox === "charter") setInvalidCheckbox(null) }}
-                      className="mt-0.5 h-4 w-4 rounded border-gray-500 text-blue-600"
+                      className="mt-0.5 h-4 w-4 rounded border-gray-500 text-blue-600 cursor-pointer"
                     />
-                    <span className="text-sm text-gray-600">
-                      J&apos;ai lu et j&apos;accepte la{" "}
+                    <span id="reg-charter-text" className="text-sm text-gray-600">
+                      <label htmlFor="reg-charter" className="cursor-pointer">J&apos;ai lu et j&apos;accepte la</label>{" "}
                       <button
                         ref={charterTriggerRef}
                         type="button"
@@ -1682,7 +1706,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                       </button>
                       .
                     </span>
-                  </label>
+                  </div>
                 )}
 
                 <label className="flex items-start gap-3 cursor-pointer">
