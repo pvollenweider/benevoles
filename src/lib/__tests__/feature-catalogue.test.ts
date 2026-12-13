@@ -115,9 +115,11 @@ const IGNORED: ReadonlySet<string> = new Set([
 const PART_OF_ROW: Readonly<Record<string, string>> = {
   "acces-accueil-jour-j#ce-que-la-personne-voit": "Page de l'accueil",
   "creer-son-espace#en-cas-de-souci": "Demande d'espace",
+  "creer-un-evenement#modifier-un-evenement": "Page blanche",
   "ecrire-aux-benevoles#messages-programmes": "Programmer un envoi",
   "exporter-et-conserver-ses-donnees#evenements-termines-depuis-plus-de-3-ans": "Durées de conservation",
   "jalons#modifier-ou-supprimer-un-jalon": "Jalons",
+  "publier-un-evenement#vue-publique": "Aperçu comme un bénévole",
   "ma-page-personnelle#toutes-tes-inscriptions-aupres-de-l-organisation": "Un lien pour toute l'organisation",
   "ma-page-personnelle#qui-est-inscrit": "Voir qui est inscrit",
   "navigateurs-compatibles#quoi-faire": "Navigateurs anciens",
