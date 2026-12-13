@@ -27,6 +27,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Documentation
 
+- **Catalogue filtrable des fonctionnalités** (`docs/catalogue-fonctionnalites.html`) : page autonome qui recense 228 fonctionnalités de la version 2.10.0 en dix sections (préparer, inscrire, informer, combler, jour J, après, membres, organisation, site, plateforme), filtrables par moment, par rôle et par statut (disponible, option désactivée par défaut, bêta), chacune liée à sa fiche de `/doc` ou à la documentation technique. Établie depuis `docs/fonctionnalites.md`, les guides et `src/lib/beta-capabilities.ts` ; outil d'équipe, distinct de la page publique `/fonctionnalites`. <!-- interne -->
 - **Guide d'auto-hébergement avec Docker Compose** (`docs/auto-hebergement.md`, #761) : installation par l'image publiée, HTTPS avec un sous-domaine par organisation (exemple Caddy), première connexion, sauvegarde, restauration, mise à jour et vérifications. Les commandes ont été exécutées sur deux machines neuves ; la dernière section dit ce qui reste à confirmer sur une installation réelle (certificat wildcard par un vrai fournisseur DNS, serveur SMTP réel, construction depuis les sources). <!-- interne -->
 - **`PRODUCT.md`** : retrait de la section « Register », que l'outil de revue d'interface ne lit plus. <!-- interne -->
 - **`PRODUCT.md` complété** : plateforme, positionnement, contexte d'usage (avant, pendant, jour J, après), preuves citables et à ne jamais fabriquer, principes produit. <!-- interne -->
