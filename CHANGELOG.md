@@ -31,6 +31,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **`PRODUCT.md`** : retrait de la section « Register », que l'outil de revue d'interface ne lit plus. <!-- interne -->
 - **`PRODUCT.md` complété** : plateforme, positionnement, contexte d'usage (avant, pendant, jour J, après), preuves citables et à ne jamais fabriquer, principes produit. <!-- interne -->
 - **Accessibilité, zoom et couleurs forcées sur le parcours d'inscription** (#1707) : le parcours public (page de l'événement, choix d'un créneau, formulaire, confirmation) a été vérifié le 13 décembre 2026 sous Chromium à 200 % et 400 % de zoom, avec le texte seul à 200 %, et en couleurs forcées émulées. Il aboutit partout, sans défilement horizontal ni focus masqué. La page **Accessibilité** dit deux limites constatées : en contraste élevé, les boutons principaux de l'inscription s'affichent sans cadre, et la frise coupe un nom de poste trop long. Aucun lecteur d'écran n'a été testé.
+- **Accessibilité, parcours d'inscription lu par VoiceOver** (#1707) : le parcours public a été lu en entier par VoiceOver sur macOS le 13 décembre 2026, de la page de l'événement à la confirmation. Il aboutit et chaque contrôle est nommé. Un constat reste ouvert et figure dans les limites connues de la page Accessibilité : à l'arrivée sur la confirmation, seul le nom du site est annoncé. Le relevé daté est dans `docs/accessibilite.md`.
 
 ### Modifié
 

@@ -40,6 +40,7 @@ Parcours concernés : découvrir un événement ; choisir ses créneaux ; rempli
 - Sur un **navigateur trop ancien** (par exemple un iPhone qui ne reçoit plus de mises à jour), les formulaires et le choix des créneaux ne fonctionnent pas. Sur la demande d'un espace et sur la page d'inscription d'un événement, un message l'indique et propose d'utiliser un autre appareil.
 - Avec la **traduction automatique du navigateur**, les pages restent utilisables, mais un texte qui change pendant l'utilisation peut rester dans son état précédent jusqu'à ce que le navigateur le traduise de nouveau ; recharger la page le remet à jour.
 - Avec un **thème de contraste élevé** (couleurs imposées par le système), les boutons principaux de l'inscription, comme **Continuer** et **Confirmer mon inscription**, s'affichent sans cadre : ils restent utilisables et gardent leur contour au clavier, mais se distinguent moins du texte qui les entoure.
+- Après l'envoi de l'inscription, un **lecteur d'écran** n'annonce à l'arrivée que le nom du site : il faut lire la page pour entendre « Demande d'inscription reçue ». L'inscription est bien enregistrée.
 - Sur la **frise**, le nom d'un poste trop long est coupé après deux lignes dans la colonne de gauche ; la vue **Liste** l'affiche en entier.
 - Le lien **Voir sur la carte** ouvre OpenStreetMap, un service externe dont nous ne maîtrisons pas l'accessibilité.
 - Le contenu écrit par les organisateurs (messages, pages d'information, consignes) dépend de leur rédaction.
