@@ -4,7 +4,7 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { requireOrgSession } from "@/lib/auth-guard"
-import { validationError } from "@/lib/api-error"
+import { validationError, notFoundResponse } from "@/lib/api-error"
 import { proposalAccess } from "@/lib/proposal-access"
 import { listTargets, MAX_TARGET_MINUTES, MAX_TARGETS_PER_SAVE, saveTargets } from "@/lib/proposal-targets-server"
 
@@ -30,7 +30,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const access = await proposalAccess(guard.db, guard.organizationId, id)
   if (!access.ok) return NextResponse.json({ error: access.error }, { status: access.status })
   const targets = await listTargets(guard.db, id)
-  if (!targets) return NextResponse.json({ error: "Événement introuvable." }, { status: 404 })
+  if (!targets) return notFoundResponse("Événement introuvable.")
   return NextResponse.json({ targets })
 }
 

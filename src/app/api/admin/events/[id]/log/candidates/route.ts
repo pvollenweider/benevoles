@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { listReplayCandidates, listStoryCandidates } from "@/lib/event-log-read"
 import { orgTimeZone } from "@/lib/time-zone"
@@ -19,7 +20,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
   const { id: eventId } = await params
   const event = await db.event.findFirst({ where: { id: eventId }, select: { id: true, organization: { select: { timeZone: true } } } })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   const kind = new URL(req.url).searchParams.get("kind")
   if (kind === "story") {

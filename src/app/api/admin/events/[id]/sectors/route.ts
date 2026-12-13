@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { createSector } from "@/lib/sector-adoption"
@@ -23,7 +24,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params
 
   const event = await db.event.findFirst({ where: { id }, select: { id: true, sectorsEnabled: true, sectorsAdoptedAt: true } })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
   const sectors = await db.sector.findMany({ where: { eventId: id }, select: SECTOR_SELECT, orderBy: [{ displayOrder: "asc" }, { name: "asc" }] })
   return NextResponse.json({ sectorsEnabled: event.sectorsEnabled, sectorsAdoptedAt: event.sectorsAdoptedAt, sectors })
 }
@@ -39,7 +40,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!name) return NextResponse.json({ error: `Indiquez le nom du secteur (${SECTOR_NAME_MAX} caractères au plus).`, field: "name" }, { status: 400 })
 
   const event = await db.event.findFirst({ where: { id }, select: { id: true } })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   const result = await createSector(db, organizationId, id, name)
   if (!result.ok) return NextResponse.json({ error: result.error, ...(result.error === SECTOR_NAME_TAKEN_ERROR ? { field: "name" } : {}) }, { status: result.status })

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { listEventLogs, getCausalChain } from "@/lib/event-log-read"
 import { orgTimeZone } from "@/lib/time-zone"
@@ -22,7 +23,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
   const { id: eventId } = await params
   const event = await db.event.findFirst({ where: { id: eventId }, select: { id: true, organization: { select: { timeZone: true } } } })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   const url = new URL(req.url)
   const chainOf = url.searchParams.get("chainOf")
@@ -30,7 +31,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     // Read within this event only; the root check below stays as a second guard.
     const { entries: chain, shiftLabels } = await getCausalChain(eventId, chainOf)
     if (chain.length > 0 && chain[0].eventId !== eventId) {
-      return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+      return notFoundResponse()
     }
     // The narrative is written in the browser: it needs the organization's zone, not its own (#344).
     return NextResponse.json({ entries: chain, shiftLabels, timeZone: orgTimeZone(event.organization) })

@@ -5,7 +5,7 @@ import { NextResponse } from "next/server"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, diffFields, logEvent } from "@/lib/event-log"
 import { z } from "zod"
-import { validationError } from "@/lib/api-error"
+import { validationError, notFoundResponse } from "@/lib/api-error"
 import { checkMilestoneOwner, MILESTONE_OWNER_SELECT } from "@/lib/milestone-owner"
 import { milestoneDueDateSchema, milestoneTitleSchema } from "@/lib/milestones"
 
@@ -28,10 +28,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (!parsed.success) return validationError(parsed.error)
 
   const event = await db.event.findFirst({ where: { id: eventId }, select: { id: true } })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   const before = await db.eventMilestone.findFirst({ where: { id: milestoneId, eventId } })
-  if (!before) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!before) return notFoundResponse()
 
   // Only an owner actually sent is checked: an unchanged edit never re-checks a former owner.
   const { ownerId, ...fields } = parsed.data
@@ -75,10 +75,10 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
 
   const { id: eventId, milestoneId } = await params
   const event = await db.event.findFirst({ where: { id: eventId }, select: { id: true } })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   const milestone = await db.eventMilestone.findFirst({ where: { id: milestoneId, eventId } })
-  if (!milestone) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!milestone) return notFoundResponse()
 
   await db.eventMilestone.delete({ where: { id: milestoneId } })
 

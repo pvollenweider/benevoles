@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { proposalAccess } from "@/lib/proposal-access"
 import { readRun } from "@/lib/proposal-runs-server"
@@ -17,6 +18,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const access = await proposalAccess(guard.db, guard.organizationId, id)
   if (!access.ok) return NextResponse.json({ error: access.error }, { status: access.status })
   const run = await readRun(guard.db, id, runId)
-  if (!run) return NextResponse.json({ error: "Proposition introuvable." }, { status: 404 })
+  if (!run) return notFoundResponse("Proposition introuvable.")
   return NextResponse.json({ run })
 }

@@ -42,6 +42,8 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Carte Mon calendrier** avec des liens, un volet et un bouton de copie plus faciles à toucher. Le lien de téléchargement du planning indique qu'il s'agit d'un fichier pour agenda, à ouvrir une fois (#1437).
 - **Page Membres d'une organisation à long historique** (#1369) : les colonnes d'heures et de dernière participation sont calculées en lisant les inscriptions par lots de 200 membres, au lieu de charger d'un coup toutes les inscriptions de tous les événements passés. Les chiffres affichés sont les mêmes. Mesuré sur une organisation fictive de 5 000 membres et 500 000 inscriptions : l'ancienne lecture épuise 256 Mo de mémoire, la nouvelle y tient. L'export CSV des membres est lui aussi lu par lots de 200 membres et envoyé au fil de la lecture, au lieu d'être construit en entier en mémoire : le fichier est identique. <!-- interne -->
 - **Vidéo du calendrier** (#1437) : le sélecteur de capture et l'étape du lecteur suivent le nouveau libellé « Télécharger tout mon planning (fichier pour agenda) ». La vidéo elle-même reste à régénérer, noté dans `videos/FINAL_REVIEW_EVIDENCE.md`. <!-- interne -->
+- **Vidéo du calendrier refilmée** : la carte « Mon calendrier » montre le libellé actuel du téléchargement du planning (#1437).
+- **Helpers partagés d'erreurs d'API** (#1704) : `notFoundResponse` et `tooManyRequestsResponse` (`src/lib/api-error.ts`) remplacent les réponses 404 et 429 écrites à la main dans `src/app/api/admin/events`. Aucun texte ni statut ne change. <!-- interne -->
 
 ### Corrigé
 

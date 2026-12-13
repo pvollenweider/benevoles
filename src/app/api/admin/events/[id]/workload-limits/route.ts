@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { COMMITTED_STATUSES } from "@/lib/registration-capacity"
 import { listPersonalLimits } from "@/lib/workload-personal-data"
@@ -17,7 +18,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const { db } = guard
   const { id } = await params
   const event = await db.event.findFirst({ where: { id }, select: { id: true } })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
   const regs = await db.registration.findMany({
     where: { eventId: id, status: { in: [...COMMITTED_STATUSES] } },
     select: { volunteerId: true, volunteer: { select: { firstName: true, lastName: true } } },

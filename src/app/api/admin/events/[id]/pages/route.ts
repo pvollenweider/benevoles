@@ -6,7 +6,7 @@ import { requireOrgSession } from "@/lib/auth-guard"
 import { slugify } from "@/lib/utils"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { z } from "zod"
-import { validationError } from "@/lib/api-error"
+import { validationError, notFoundResponse } from "@/lib/api-error"
 import { cleanPageRoleNames } from "@/lib/event-page-postes"
 import { eventPostes } from "@/lib/poste-suggestions"
 import { isReservedEventPageSlug, reservedEventPageSlugError } from "@/lib/event-page-slug"
@@ -25,7 +25,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 
   const { id: eventId } = await params
   const event = await db.event.findFirst({ where: { id: eventId }, select: { id: true } })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   const pages = await db.eventPage.findMany({
     where: { eventId },
@@ -45,7 +45,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!parsed.success) return validationError(parsed.error)
 
   const event = await db.event.findFirst({ where: { id: eventId }, select: { id: true } })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   // Only names a live shift still carries: a stale form or a crafted call can't revive a poste.
   const liveShifts = parsed.data.roleNames === undefined

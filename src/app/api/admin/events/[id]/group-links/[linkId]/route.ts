@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent, type LogChanges } from "@/lib/event-log"
 import { eventPublicUrl } from "@/lib/urls"
@@ -29,9 +30,9 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   }
 
   const event = await db.event.findFirst({ where: { id }, select: eventSelect })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
   const before = await db.eventGroupLink.findFirst({ where: { id: linkId, eventId: id } })
-  if (!before) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!before) return notFoundResponse()
 
   if (parsed.data.name !== undefined && await nameTaken(db, id, parsed.data.name, linkId)) {
     return NextResponse.json({ error: GROUP_LINK_NAME_TAKEN, field: "name" }, { status: 409 })
@@ -78,9 +79,9 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
 
   const { id, linkId } = await params
   const event = await db.event.findFirst({ where: { id }, select: { id: true } })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
   const link = await db.eventGroupLink.findFirst({ where: { id: linkId, eventId: id } })
-  if (!link) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!link) return notFoundResponse()
 
   await db.eventGroupLink.delete({ where: { id: linkId } })
 

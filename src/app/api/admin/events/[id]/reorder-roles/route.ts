@@ -4,7 +4,7 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { requireOrgSession } from "@/lib/auth-guard"
-import { validationError } from "@/lib/api-error"
+import { validationError, notFoundResponse } from "@/lib/api-error"
 
 // Role names only, bounded: each one becomes a scoped update below.
 const schema = z.object({ roleOrder: z.array(z.string().min(1).max(500)).max(200) })
@@ -20,7 +20,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { roleOrder } = parsed.data
 
   const owned = await db.event.findFirst({ where: { id }, select: { id: true } })
-  if (!owned) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!owned) return notFoundResponse()
 
   await Promise.all(
     roleOrder.map((roleName, index) =>

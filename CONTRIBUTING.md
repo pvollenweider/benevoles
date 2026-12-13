@@ -223,7 +223,7 @@ En local : `node scripts/check-migrations.mjs origin/main`.
 
 ## Erreurs d'API
 
-Toutes les routes répondent en erreur avec `{ error: string, details?: … }` : `error` est un message en français affichable tel quel, `details` porte des données structurées si utile. Pour un échec de validation zod, utiliser `validationError(parsed.error)` (`src/lib/api-error.ts`), jamais `{ error: parsed.error.flatten() }`.
+Toutes les routes répondent en erreur avec `{ error: string, details?: … }` : `error` est un message en français affichable tel quel, `details` porte des données structurées si utile. Pour un échec de validation zod, utiliser `validationError(parsed.error)` (`src/lib/api-error.ts`), jamais `{ error: parsed.error.flatten() }`. Pour un 404 ou un 429, utiliser `notFoundResponse(message?)` et `tooManyRequestsResponse(message?, opts?)` du même module, sans changer le texte du message.
 
 ## Paramètres et limites par organisation
 

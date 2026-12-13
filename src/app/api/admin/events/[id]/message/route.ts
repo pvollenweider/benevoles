@@ -3,7 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { requireOrgSession } from "@/lib/auth-guard"
-import { validationError } from "@/lib/api-error"
+import { validationError, notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { rateLimit } from "@/lib/rate-limit"
 import { render } from "@/lib/notifications/templates"
 import { deliverAfterResponse, enqueueBatch } from "@/lib/notifications/outbox"
@@ -38,7 +38,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     where: { id },
     select: { id: true, title: true, slug: true, organizationId: true, organization: { select: { name: true, slug: true } } },
   })
-  if (!event) return NextResponse.json({ error: "Événement non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse("Événement non trouvé")
 
   if (audience.kind === "shift") {
     const shift = await db.shift.findFirst({ where: { id: audience.shiftId, eventId: id }, select: { id: true } })
@@ -87,7 +87,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   // Per organization, all events together: a typo'd audience or a stuck button can't flood.
   const rl = await rateLimit(`org:${organizationId}`, "targeted-message", MESSAGE_RATE_LIMIT, 60 * 60 * 1000)
-  if (!rl.ok) return NextResponse.json({ error: "Trop de messages envoyés cette heure. Réessayez plus tard." }, { status: 429 })
+  if (!rl.ok) return tooManyRequestsResponse("Trop de messages envoyés cette heure. Réessayez plus tard.")
 
   const batchId = crypto.randomUUID()
   const pushDevices = push ? await pushDeviceCount(recipients.map((r) => r.volunteerId)) : 0

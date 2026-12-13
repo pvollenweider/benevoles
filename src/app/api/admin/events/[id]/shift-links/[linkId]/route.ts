@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { loadAdminShiftLink, shiftShareLinkLogValues, type ShiftShareLinkRow } from "@/lib/shift-share-links-data"
@@ -24,12 +25,12 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (!parsed.success) return NextResponse.json({ error: "Données invalides.", field: "acceptsAfterClose" }, { status: 400 })
 
   const event = await db.event.findFirst({ where: { id }, select: eventSelect })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
   const before: ShiftShareLinkRow | null = await db.shiftShareLink.findFirst({
     where: { id: linkId, eventId: id },
     select: { id: true, shiftId: true, code: true, acceptsAfterClose: true },
   })
-  if (!before) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!before) return notFoundResponse()
 
   const after: ShiftShareLinkRow = before.acceptsAfterClose === parsed.data.acceptsAfterClose
     ? before

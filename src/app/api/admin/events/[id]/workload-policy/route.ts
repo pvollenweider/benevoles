@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { loadWorkloadPolicyState, setWorkloadPolicy } from "@/lib/workload-policy-data"
@@ -20,7 +21,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (guard instanceof NextResponse) return guard
   const { id } = await params
   const state = await loadWorkloadPolicyState(guard.db, guard.organizationId, id)
-  if (!state) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!state) return notFoundResponse()
   return NextResponse.json(state)
 }
 

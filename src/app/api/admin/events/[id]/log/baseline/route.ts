@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { logEvent, SYSTEM_ACTOR, type LogChanges } from "@/lib/event-log"
 
@@ -31,7 +32,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
       memberInvites: true,
     },
   })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   const existingEntityIds = new Set(
     (

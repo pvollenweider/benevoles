@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-13T13:06:12.840Z",
+  "videoSha256": "b17229cec5ac045dd5743f1ca1c39856abcc893711b78ccce23becf7fd52a9b5",
+  "promptSha256": "c9e37819e707194cb68d39a14101302b86014036dce8216bfb36cfb85f8fffd9",
+  "clipSha256": "d696e4bf1aac67e9408bb409e01fb00d280e95b6ab4eff6da43857c2b22facd8",
+  "scene": "welcome",
+  "review": {
+    "heardOpening": "Tes créneaux confirmés peuvent rejoindre l'agenda",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.5,
+        "spoken": "Tes créneaux confirmés peuvent rejoindre l'agenda que tu utilises déjà",
+        "visibleSeconds": 0.5,
+        "visible": "Bandeau titre 'Ajouter ses créneaux à son calendrier' puis affichage de la section 'Mon calendrier'",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 3.5,
+        "spoken": "Le plus simple est de t'y abonner",
+        "visibleSeconds": 3.2,
+        "visible": "Affichage de la section 'Mon calendrier' avec les liens d'abonnement ('S'abonner avec l'agenda de cet appareil')",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 5.4,
+        "spoken": "ton agenda se met ensuite à jour tout seul",
+        "visibleSeconds": 5.4,
+        "visible": "Texte explicatif à l'écran détaillant la mise à jour automatique des créneaux",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix off masculine claire, fluide et naturelle, bien articulée."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

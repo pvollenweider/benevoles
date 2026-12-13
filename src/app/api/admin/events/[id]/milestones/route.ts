@@ -5,7 +5,7 @@ import { NextResponse } from "next/server"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { z } from "zod"
-import { validationError } from "@/lib/api-error"
+import { validationError, notFoundResponse } from "@/lib/api-error"
 import { checkMilestoneOwner, MILESTONE_OWNER_SELECT } from "@/lib/milestone-owner"
 import { milestoneDueDateSchema, milestoneTitleSchema } from "@/lib/milestones"
 
@@ -23,7 +23,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 
   const { id: eventId } = await params
   const event = await db.event.findFirst({ where: { id: eventId }, select: { id: true } })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   const milestones = await db.eventMilestone.findMany({
     where: { eventId },
@@ -44,7 +44,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!parsed.success) return validationError(parsed.error)
 
   const event = await db.event.findFirst({ where: { id: eventId }, select: { id: true } })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   const ownerId = parsed.data.ownerId ?? null
   if (ownerId) {

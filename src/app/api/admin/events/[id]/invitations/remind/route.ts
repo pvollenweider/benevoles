@@ -8,7 +8,7 @@ import { deliverAfterResponse, enqueueBatch } from "@/lib/notifications/outbox"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { z } from "zod"
 import { linkToken } from "@/lib/token-vault"
-import { validationError } from "@/lib/api-error"
+import { validationError, notFoundResponse } from "@/lib/api-error"
 import { REMIND_COOLDOWN_MS, SEND_TRANSACTION_OPTIONS, emailedWithin, inviteEmailDedupeKey, sendCutoff } from "@/lib/invitation-sending"
 import { lockSameEmails, outstandingInviteEmails } from "@/lib/invitation-outbox"
 
@@ -38,7 +38,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     where: { id: eventId },
     include: { organization: { select: { name: true, slug: true } } },
   })
-  if (!event) return NextResponse.json({ error: "Événement non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse("Événement non trouvé")
 
   const invites = await db.memberInvite.findMany({
     where: { eventId },

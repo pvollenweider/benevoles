@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { formatScheduledFor } from "@/lib/scheduled-message"
@@ -19,7 +20,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const { id, scheduledId } = await params
 
   const scheduled = await db.scheduledMessage.findFirst({ where: { id: scheduledId, eventId: id }, select: { id: true, subject: true, scheduledFor: true, event: { select: { organization: { select: { timeZone: true } } } } } })
-  if (!scheduled) return NextResponse.json({ error: "Message programmé introuvable" }, { status: 404 })
+  if (!scheduled) return notFoundResponse("Message programmé introuvable")
 
   const { count } = await db.scheduledMessage.updateMany({
     where: { id: scheduled.id, eventId: id, status: "scheduled" },

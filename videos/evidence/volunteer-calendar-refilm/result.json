@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-13T13:07:35.355Z",
+  "videoSha256": "b17229cec5ac045dd5743f1ca1c39856abcc893711b78ccce23becf7fd52a9b5",
+  "promptSha256": "39740e961596bd30194b711044cbd90f68407a91d54c303e920ff545f2d71a92",
+  "clipSha256": "3f0adac3bd116ad3b71a76e22a9f29570f809a09e3ac04a50e0dcc734ea4fbb7",
+  "scene": "result",
+  "review": {
+    "heardOpening": "En cas de doute, ta page Mes inscriptions",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0,
+        "spoken": "En cas de doute",
+        "visibleSeconds": 0,
+        "visible": "Page affichant le récapitulatif des inscriptions",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 1.1,
+        "spoken": "ta page Mes inscriptions",
+        "visibleSeconds": 0,
+        "visible": "Titre 'Toutes mes inscriptions' visible à l'écran",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 2.4,
+        "spoken": "et les emails de l'organisation font foi",
+        "visibleSeconds": 2.4,
+        "visible": "Écran stable récapitulatif en appui de la conclusion",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix claire, posée et bien synchronisée."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

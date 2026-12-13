@@ -1,77 +1,77 @@
 {
   "id": "VOLUNTEER_CALENDAR",
   "slug": "volunteer-calendar",
-  "validatedAt": "2026-11-27T20:24:18.885Z",
+  "validatedAt": "2026-12-13T13:06:08.479Z",
   "continuousNarration": true,
   "sentenceRevision": false,
   "narrationContentChecked": true,
   "voice": "Puck",
-  "captureMs": 99200,
+  "captureMs": 102080,
   "scenes": [
     {
       "id": "welcome",
-      "visualMs": 8562,
-      "audioMs": 8561,
-      "driftMs": 1
+      "visualMs": 8292,
+      "audioMs": 8289,
+      "driftMs": 3
     },
     {
       "id": "page",
-      "visualMs": 10506,
-      "audioMs": 10504,
-      "driftMs": 2
+      "visualMs": 11029,
+      "audioMs": 11028,
+      "driftMs": 1
     },
     {
       "id": "device",
-      "visualMs": 14193,
-      "audioMs": 14184,
-      "driftMs": 9
+      "visualMs": 15899,
+      "audioMs": 15898,
+      "driftMs": 1
     },
     {
       "id": "online",
-      "visualMs": 15480,
-      "audioMs": 15479,
-      "driftMs": 1
+      "visualMs": 16227,
+      "audioMs": 16227,
+      "driftMs": 0
     },
     {
       "id": "privacy",
-      "visualMs": 10901,
-      "audioMs": 10899,
-      "driftMs": 2
-    },
-    {
-      "id": "change",
-      "visualMs": 10239,
-      "audioMs": 10238,
+      "visualMs": 10868,
+      "audioMs": 10867,
       "driftMs": 1
     },
     {
+      "id": "change",
+      "visualMs": 10061,
+      "audioMs": 10059,
+      "driftMs": 2
+    },
+    {
       "id": "file",
-      "visualMs": 10928,
-      "audioMs": 10923,
-      "driftMs": 5
+      "visualMs": 11482,
+      "audioMs": 11482,
+      "driftMs": 0
     },
     {
       "id": "renew",
-      "visualMs": 8857,
-      "audioMs": 8856,
+      "visualMs": 8890,
+      "audioMs": 8889,
       "driftMs": 1
     },
     {
       "id": "result",
-      "visualMs": 4758,
-      "audioMs": 4756,
-      "driftMs": 2
+      "visualMs": 4581,
+      "audioMs": 4581,
+      "driftMs": 0
     }
   ],
   "anchorsChecked": 5,
   "music": {
-    "voicedWindows": 93,
+    "voicedWindows": 96,
     "musicOnlyWindows": 0,
-    "smallestGapLu": 14.5,
-    "largestGapLu": 18.7,
+    "smallestGapLu": 13.8,
+    "largestGapLu": 18.3,
     "quietestMusicOnlyLufs": null,
     "loudestMusicOnlyLufs": null,
-    "medianVoiceLufs": -16.4
+    "medianVoiceLufs": -16.6
   },
   "issues": []
 }

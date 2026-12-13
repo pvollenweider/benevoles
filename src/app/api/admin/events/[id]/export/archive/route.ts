@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { VOLUNTEER_ADMIN_SELECT } from "@/lib/admin-row-selects"
 import { eventArchive, exportFileName } from "@/lib/data-export"
@@ -26,7 +27,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       logs: { orderBy: { createdAt: "asc" } },
     },
   })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   const { organization, shifts, registrations, pages, questions, sectorLeaders, milestones, logs, ...rest } = event
   const now = new Date()

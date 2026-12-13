@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { untagVolunteerIfNoLongerResponsable } from "@/lib/sector-leaders"
@@ -14,10 +15,10 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
 
   const { id: eventId, leaderId } = await params
   const event = await db.event.findFirst({ where: { id: eventId }, select: { id: true } })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   const leader = await db.sectorLeader.findFirst({ where: { id: leaderId, eventId }, select: { roleName: true, sector: { select: { name: true } }, email: true } })
-  if (!leader) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!leader) return notFoundResponse()
 
   await db.sectorLeader.delete({ where: { id: leaderId } })
 

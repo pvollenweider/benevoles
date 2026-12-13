@@ -1566,5 +1566,4 @@ Une mise à jour par import ne remplace plus le téléphone ni les étiquettes d
 
 ## Carte « Mon calendrier », libellé du téléchargement (#1437)
 
-Le lien de la carte s'appelle maintenant **Télécharger tout mon planning (fichier pour agenda)** et son aide dit d'ouvrir le fichier avec son agenda ; les liens et le bouton de la carte sont plus hauts. L'image de **VOLUNTEER_CALENDAR** (`volunteer-calendar`) montre encore l'ancien libellé « (fichier .ics) », et sa narration dit « un fichier point i c s à importer une fois », ce qui reste exact mais ne reprend plus les mots de l'écran. Le sélecteur de capture et l'étape du lecteur sont à jour ; la vidéo n'a pas été régénérée dans ce travail (voix et capture), à refaire au prochain lot.
-
+**VOLUNTEER_CALENDAR** refilmée, READY et publiée en révision 5 : [revue](evidence/volunteer-calendar-refilm/review.md).

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { canPublish, PUBLICATION_REQUESTED_MESSAGE } from "@/lib/org-approval"
 import { rateLimit } from "@/lib/rate-limit"
@@ -22,7 +23,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     where: { id },
     select: { title: true, organization: { select: { name: true, slug: true, publicationApprovedAt: true } } },
   })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
   if (canPublish(event.organization)) return NextResponse.json({ error: "Votre espace est validé : vous pouvez publier." }, { status: 409 })
 
   const allowed = await rateLimit(ctx.organizationId, "publication-request", 1, 24 * 60 * 60 * 1000)

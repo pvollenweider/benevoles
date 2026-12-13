@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { eventPublicUrl } from "@/lib/urls"
 import QRCode from "qrcode"
@@ -24,7 +25,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     where: { id },
     select: { slug: true, title: true, organization: { select: { slug: true } } },
   })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   // `download=1` (the group links' buttons, #947): saved as a file even when opened in a new tab.
   const disposition = url.searchParams.get("download") === "1" ? "attachment" : "inline"
@@ -33,7 +34,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const linkId = url.searchParams.get("link")
   if (linkId) {
     const link = await db.eventGroupLink.findFirst({ where: { id: linkId, eventId: id }, select: { code: true, name: true } })
-    if (!link) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+    if (!link) return notFoundResponse()
     target = groupLinkUrl(target, link.code)
     stem = groupQrFileStem(event.slug, link.name)
   }

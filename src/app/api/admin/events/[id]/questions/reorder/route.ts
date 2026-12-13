@@ -4,7 +4,7 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { requireOrgSession } from "@/lib/auth-guard"
-import { validationError } from "@/lib/api-error"
+import { validationError, notFoundResponse } from "@/lib/api-error"
 import { normalisedOrder } from "@/lib/question-follow-up"
 
 const schema = z.object({ ids: z.array(z.string()).min(1).max(20) })
@@ -23,7 +23,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const active = await db.eventQuestion.findMany({ where: { eventId: id, archivedAt: null }, select: { id: true, parentId: true } })
   const known = new Set(active.map((q) => q.id))
-  if (active.length === 0) return NextResponse.json({ error: "Événement introuvable" }, { status: 404 })
+  if (active.length === 0) return notFoundResponse("Événement introuvable")
   if (parsed.data.ids.length !== known.size || parsed.data.ids.some((q) => !known.has(q))) {
     return NextResponse.json({ error: "La liste des questions a changé : rechargez la page." }, { status: 409 })
   }

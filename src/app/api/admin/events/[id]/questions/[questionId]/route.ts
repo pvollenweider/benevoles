@@ -3,7 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { requireOrgSession } from "@/lib/auth-guard"
-import { validationError } from "@/lib/api-error"
+import { validationError, notFoundResponse } from "@/lib/api-error"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { questionChangeProblem } from "@/lib/event-questions"
 import { questionSchema } from "@/lib/event-questions-schema"
@@ -46,7 +46,7 @@ export async function PATCH(req: Request, { params }: Params) {
   if (guard instanceof NextResponse) return guard
   const { id, questionId } = await params
   const existing = await load(guard, id, questionId)
-  if (!existing) return NextResponse.json({ error: "Question introuvable" }, { status: 404 })
+  if (!existing) return notFoundResponse("Question introuvable")
 
   const parsed = questionSchema.safeParse(await req.json().catch(() => ({})))
   if (!parsed.success) return validationError(parsed.error, { useIssueMessage: true })
@@ -153,7 +153,7 @@ export async function DELETE(_req: Request, { params }: Params) {
   if (guard instanceof NextResponse) return guard
   const { id, questionId } = await params
   const existing = await load(guard, id, questionId)
-  if (!existing) return NextResponse.json({ error: "Question introuvable" }, { status: 404 })
+  if (!existing) return notFoundResponse("Question introuvable")
 
   // A poste reserved by this question's answer (#962): deleting or archiving it would silently open
   // the poste. Refused with the poste's name until its condition is removed.
