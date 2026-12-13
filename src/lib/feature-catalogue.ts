@@ -4,13 +4,16 @@
 /**
  * Reader for `content/pages/CATALOGUE.md`, the one-row-per-feature table: sections (`##`) by
  * moment of the event, optional themes (`###`), and under each a table whose columns are
- * « Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche ». The Markdown file is the only
+ * « Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche ». The Markdown file is the only
  * source: it reads on GitHub as it is, and anything that shows the catalogue parses it here.
  * Pure, no file access: the caller gives the text.
  */
 
 export const CATALOGUE_ROLES = ["Organisateur", "Bénévole", "Accueil et responsables", "Super admin", "Tout le monde"] as const
 export const CATALOGUE_STATUSES = ["Disponible", "Option", "Bêta"] as const
+/** The nature of a feature, whatever the moment it serves: one per row. */
+export const CATALOGUE_TYPES = ["Planning", "Inscription", "Communication", "Suivi", "Documents", "Données", "Paramètres", "Accès et sécurité", "Site et aide", "Exploitation"] as const
+export type CatalogueType = (typeof CATALOGUE_TYPES)[number]
 export type CatalogueRole = (typeof CATALOGUE_ROLES)[number]
 export type CatalogueStatus = (typeof CATALOGUE_STATUSES)[number]
 
@@ -25,6 +28,7 @@ export type CatalogueRow = {
   description: string
   role: CatalogueRole
   status: CatalogueStatus
+  type: CatalogueType
   link: CatalogueLink
   section: string
   theme: string | null
@@ -76,16 +80,17 @@ export function parseCatalogue(markdown: string): Catalogue {
     }
     const c = cells(raw)
     if (c[0] === "Fonctionnalité" || /^:?-+:?$/.test(c[0])) return
-    if (c.length !== 5) { problems.push(`ligne ${line} : 5 colonnes attendues, ${c.length} trouvées`); return }
-    const [name, description, role, status, fiche] = c
+    if (c.length !== 6) { problems.push(`ligne ${line} : 6 colonnes attendues, ${c.length} trouvées`); return }
+    const [name, description, role, status, type, fiche] = c
     const target = /^\[[^\]]+\]\(([^)]+)\)$/.exec(fiche)?.[1]
     const link = target ? parseCatalogueLink(target) : null
     if (!name || !description) problems.push(`ligne ${line} : nom ou description vide`)
     if (!(CATALOGUE_ROLES as readonly string[]).includes(role)) problems.push(`ligne ${line} : « Pour qui » inconnu (${role})`)
     if (!(CATALOGUE_STATUSES as readonly string[]).includes(status)) problems.push(`ligne ${line} : statut inconnu (${status})`)
+    if (!(CATALOGUE_TYPES as readonly string[]).includes(type)) problems.push(`ligne ${line} : type inconnu (${type})`)
     if (!link) { problems.push(`ligne ${line} : fiche illisible (${fiche})`); return }
     if (!theme) { theme = { title: null, rows: [] }; section.themes.push(theme) }
-    const row: CatalogueRow = { name, description, role: role as CatalogueRole, status: status as CatalogueStatus, link, section: section.title, theme: theme.title, line }
+    const row: CatalogueRow = { name, description, role: role as CatalogueRole, status: status as CatalogueStatus, type: type as CatalogueType, link, section: section.title, theme: theme.title, line }
     theme.rows.push(row)
     rows.push(row)
   })

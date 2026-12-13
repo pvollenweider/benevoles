@@ -23,12 +23,12 @@ const headings = (file: string, levels: RegExp) =>
 describe("parseCatalogue", () => {
   const sample = [
     "# Titre", "", "## Préparer", "", "Mettre en place.", "", "### Créer", "",
-    "| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |", "|---|---|---|---|---|",
-    "| Assistant | Trois étapes \\| guidées. | Organisateur | Disponible | [fiche](../guide/creer.md#etape) |",
-    "| Tarifs | La page. | Tout le monde | Option | [fiche](/tarifs) |",
+    "| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |", "|---|---|---|---|---|---|",
+    "| Assistant | Trois étapes \\| guidées. | Organisateur | Disponible | Planning | [fiche](../guide/creer.md#etape) |",
+    "| Tarifs | La page. | Tout le monde | Option | Site et aide | [fiche](/tarifs) |",
     "", "## Plateforme", "",
-    "| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |", "|---|---|---|---|---|",
-    "| Santé | Le service. | Super admin | Bêta | [fiche](../../docs/maintenance.md) |",
+    "| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |", "|---|---|---|---|---|---|",
+    "| Santé | Le service. | Super admin | Bêta | Exploitation | [fiche](../../docs/maintenance.md) |",
   ].join("\n")
 
   it("reads sections, themes and rows", () => {
@@ -38,19 +38,20 @@ describe("parseCatalogue", () => {
       ["Préparer", "Mettre en place.", ["Créer"]],
       ["Plateforme", "", [null]],
     ])
-    expect(c.rows[0]).toMatchObject({ name: "Assistant", description: "Trois étapes | guidées.", role: "Organisateur", status: "Disponible", section: "Préparer", theme: "Créer", link: { kind: "guide", slug: "creer", anchor: "etape" } })
+    expect(c.rows[0]).toMatchObject({ name: "Assistant", description: "Trois étapes | guidées.", role: "Organisateur", status: "Disponible", type: "Planning", section: "Préparer", theme: "Créer", link: { kind: "guide", slug: "creer", anchor: "etape" } })
     expect(c.rows[1].link).toEqual({ kind: "site", path: "/tarifs" })
     expect(c.rows[2]).toMatchObject({ theme: null, link: { kind: "repo", file: "docs/maintenance.md" } })
   })
 
   it("reports an unknown role or status, a wrong column count, an unreadable link and a name used twice", () => {
-    const head = "## S\n\n| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |\n|---|---|---|---|---|\n"
+    const head = "## S\n\n| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |\n|---|---|---|---|---|---|\n"
     const problems = (row: string) => parseCatalogue(head + row).problems
-    expect(problems("| A | b | Visiteur | Disponible | [fiche](/x) |")[0]).toContain("« Pour qui » inconnu")
-    expect(problems("| A | b | Bénévole | Prévu | [fiche](/x) |")[0]).toContain("statut inconnu")
-    expect(problems("| A | b | Bénévole | Disponible |")[0]).toContain("5 colonnes")
-    expect(problems("| A | b | Bénévole | Disponible | https://example.org |")[0]).toContain("fiche illisible")
-    expect(problems("| A | b | Bénévole | Disponible | [fiche](/x) |\n| A | c | Bénévole | Disponible | [fiche](/y) |")[0]).toContain("déjà à la ligne")
+    expect(problems("| A | b | Visiteur | Disponible | Suivi | [fiche](/x) |")[0]).toContain("« Pour qui » inconnu")
+    expect(problems("| A | b | Bénévole | Prévu | Suivi | [fiche](/x) |")[0]).toContain("statut inconnu")
+    expect(problems("| A | b | Bénévole | Disponible | [fiche](/x) |")[0]).toContain("6 colonnes")
+    expect(problems("| A | b | Bénévole | Disponible | Divers | [fiche](/x) |")[0]).toContain("type inconnu")
+    expect(problems("| A | b | Bénévole | Disponible | Suivi | https://example.org |")[0]).toContain("fiche illisible")
+    expect(problems("| A | b | Bénévole | Disponible | Suivi | [fiche](/x) |\n| A | c | Bénévole | Disponible | Suivi | [fiche](/y) |")[0]).toContain("déjà à la ligne")
   })
 
   it("refuses a link that leaves the repository or names another site", () => {
@@ -62,7 +63,7 @@ describe("parseCatalogue", () => {
 
 describe("uncoveredGuideSections", () => {
   const guides = new Map([["a", [{ text: "Un", anchor: "un" }, { text: "Questions fréquentes", anchor: "questions-frequentes" }, { text: "Deux", anchor: "deux" }]], ["b", [{ text: "Trois", anchor: "trois" }]], ["c", []]])
-  const row = (target: string) => parseCatalogue(`## S\n\n| A${target} | b | Bénévole | Disponible | [fiche](${target}) |`).rows[0]
+  const row = (target: string) => parseCatalogue(`## S\n\n| A${target} | b | Bénévole | Disponible | Suivi | [fiche](${target}) |`).rows[0]
 
   it("names the sections and pages no row points at, generic headings aside", () => {
     expect(uncoveredGuideSections([row("../guide/a.md#un"), row("../guide/b.md")], guides)).toEqual(["a#deux", "c"])

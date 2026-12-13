@@ -1,484 +1,464 @@
 # Toutes les fonctionnalités
 
-Une ligne par fonctionnalité, rangée par moment de l'événement. Chaque ligne dit ce que fait la fonction, pour qui, son statut, et renvoie à sa fiche.
+Une ligne par fonctionnalité, rangée par moment de l'événement ; la colonne « Type » dit de quelle nature elle est. Chaque ligne dit ce que fait la fonction, pour qui, son statut, et renvoie à sa fiche.
 
 **Statuts.** Disponible : actif dès l'ouverture de l'espace. Option : désactivé par défaut, à activer par événement ou pour l'organisation. Bêta : fonction à l'essai, ouverte par un propriétaire dans les paramètres puis activée événement par événement.
 
-## Préparer le planning
+## Préparer
 
-Mettre en place l'événement, ses postes et ses créneaux, puis le publier.
+Mettre en place l'événement : créneaux, règles d'inscription, questions, publication.
 
 ### Créer l'événement
 
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Assistant de création | Trois étapes guidées : informations, créneaux, vérification. | Organisateur | Disponible | [fiche](../guide/creer-son-premier-evenement.md#2-creer-l-evenement) |
-| Modèles d'événement | Festival, buvette, manifestation sportive, fête de village, montage-démontage, avec postes et créneaux prêts. | Organisateur | Disponible | [fiche](../guide/creer-un-evenement.md#partir-d-un-modele) |
-| Modèles d'activités régulières | Épicerie participative, distribution alimentaire, permanence d'accueil, repair café. | Organisateur | Disponible | [fiche](../guide/permanences-recurrentes.md#partir-d-un-exemple) |
-| Page blanche | Créer un événement de zéro, toujours d'abord en brouillon. | Organisateur | Disponible | [fiche](../guide/creer-un-evenement.md#page-blanche) |
-| Duplication avec choix | Copier une édition en décalant toutes les dates ; créneaux, messages, pages et responsables cochés au choix. | Organisateur | Disponible | [fiche](../guide/dupliquer-un-evenement.md) |
-| Duplication d'une saison | Les permanences récurrentes sont recréées sur la nouvelle période, jours fériés recalculés. | Organisateur | Disponible | [fiche](../guide/permanences-recurrentes.md#dupliquer-une-saison) |
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Assistant de création | Trois étapes guidées : informations, créneaux, vérification. | Organisateur | Disponible | Planning | [fiche](../guide/creer-son-premier-evenement.md#2-creer-l-evenement) |
+| Modèles d'événement | Festival, buvette, manifestation sportive, fête de village, montage-démontage, avec postes et créneaux prêts. | Organisateur | Disponible | Planning | [fiche](../guide/creer-un-evenement.md#partir-d-un-modele) |
+| Modèles d'activités régulières | Épicerie participative, distribution alimentaire, permanence d'accueil, repair café. | Organisateur | Disponible | Planning | [fiche](../guide/permanences-recurrentes.md#partir-d-un-exemple) |
+| Page blanche | Créer un événement de zéro, toujours d'abord en brouillon. | Organisateur | Disponible | Planning | [fiche](../guide/creer-un-evenement.md#page-blanche) |
+| Duplication avec choix | Copier une édition en décalant toutes les dates ; créneaux, messages, pages et responsables cochés au choix. | Organisateur | Disponible | Planning | [fiche](../guide/dupliquer-un-evenement.md) |
+| Duplication d'une saison | Les permanences récurrentes sont recréées sur la nouvelle période, jours fériés recalculés. | Organisateur | Disponible | Planning | [fiche](../guide/permanences-recurrentes.md#dupliquer-une-saison) |
 
 ### Postes et créneaux
 
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Postes et créneaux | Poste, libellé, date, horaires, nombre de places, statut et ordre d'affichage. | Organisateur | Disponible | [fiche](../guide/configurer-les-creneaux.md#ajouter-un-creneau) |
-| Créneaux de nuit | Un créneau peut finir le lendemain ; il reste rattaché à son jour de début. | Organisateur | Disponible | [fiche](../guide/horaires-et-nuit.md) |
-| Série de créneaux | Une plage découpée en créneaux réguliers, avec pause facultative et aperçu avant création. | Organisateur | Disponible | [fiche](../guide/creer-une-serie-de-creneaux.md) |
-| Permanences récurrentes | Chaque semaine ou une semaine sur deux, sur une saison, jours fériés et fermetures exclus. | Organisateur | Disponible | [fiche](../guide/permanences-recurrentes.md) |
-| Modifier ou arrêter une permanence | Les permanences d'un événement sont listées avec leur rythme, leur période et leurs dates à venir, et se modifient ou s'arrêtent. | Organisateur | Disponible | [fiche](../guide/permanences-recurrentes.md#modifier-ou-arreter-une-permanence) |
-| Minimum de personnes | Seuil facultatif sous la capacité : sous le minimum, minimum atteint ou complet. | Organisateur | Option | [fiche](../guide/configurer-les-creneaux.md#minimum-de-personnes) |
-| Statuts d'un créneau | Ouvert, fermé, complet ou annulé ; annuler prévient les inscrits. | Organisateur | Disponible | [fiche](../guide/configurer-les-creneaux.md) |
-| Infos pratiques par créneau | Lieu de rendez-vous, consigne courte et personne de contact, repris dans emails et rappels. | Organisateur | Disponible | [fiche](../guide/s-inscrire.md#infos-pratiques-d-un-creneau) |
-| Contact le jour J | Un nom et un téléphone pour l'événement, utilisés quand un créneau n'a pas de contact propre. | Organisateur | Disponible | [fiche](../guide/creer-un-evenement.md#modifier-un-evenement) |
-| Lien vers la carte | Coordonnées du lieu ou du rendez-vous, ouvertes dans OpenStreetMap ; aucune requête avant le clic. | Organisateur | Disponible | [fiche](../guide/s-inscrire.md#infos-pratiques-d-un-creneau) |
-| Gérer les postes | Renommer, réordonner, colorer un poste et régler ses accès en une fois pour tous ses créneaux. | Organisateur | Disponible | [fiche](../guide/gerer-les-postes.md) |
-| Secteurs | Regrouper des postes (« Parking » pour Nord et Sud) ; planning, filtres, impressions et messages suivent. | Organisateur | Option | [fiche](../guide/gerer-les-postes.md#organiser-les-postes-par-secteurs) |
-| Créneaux groupés par secteur | Sur la page d'inscription, les créneaux peuvent être rangés par secteur. | Organisateur | Option | [fiche](../guide/gerer-les-postes.md#regrouper-les-creneaux-par-secteur-sur-la-page-d-inscription) |
-| Modifier vite depuis le planning | Un clic sur un créneau change places, minimum ou libellé, pour ce créneau, ce jour ou tout le poste. | Organisateur | Disponible | [fiche](../guide/modifier-vite-depuis-le-planning.md) |
-| Planning en frise ou en liste | Côté organisateur, vue par jour ou tableau plat, commutables. | Organisateur | Disponible | [fiche](../guide/configurer-les-creneaux.md) |
-| Programme des spectacles | Plages de spectacles par jour, affichées en fond sur le planning public et les exports. | Organisateur | Disponible | [fiche](../guide/programme-des-spectacles.md) |
-| Présences et tâches | Un poste par tâche en plus des créneaux de présence, pour lire sur le planning qui fait quoi. | Organisateur | Disponible | [fiche](../guide/presences-et-taches.md) |
-
-### Page de l'événement et publication
-
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Couleur de l'en-tête | Une couleur de la palette des postes pour la page de l'événement, contraste vérifié. | Organisateur | Disponible | [fiche](../guide/creer-un-evenement.md#la-page-de-l-evenement) |
-| Instructions publiques | Un texte de l'organisation en haut de la page d'inscription, repris dans « Avant ta mission ». | Organisateur | Disponible | [fiche](../guide/creer-un-evenement.md#page-blanche) |
-| Affichage par défaut de l'événement | L'organisation impose frise, liste ou choix automatique. | Organisateur | Disponible | [fiche](../guide/creer-un-evenement.md#la-page-de-l-evenement) |
-| Pages personnalisées | Pages en Markdown pour un événement : accès, FAQ, règlement, matériel. | Organisateur | Disponible | [fiche](../guide/pages-personnalisees.md) |
-| Page rattachée à des postes | Le lien de la page part aux inscrits du poste avant leur créneau ; la page reste publique. | Organisateur | Disponible | [fiche](../guide/pages-personnalisees.md#une-page-ne-concerne-qu-un-poste-comment-la-montrer-a-ses-benevoles) |
-| Message de confirmation personnalisé | Texte en Markdown de l'organisation, sur la page de succès et dans l'email. | Organisateur | Disponible | [fiche](../guide/creer-un-evenement.md#modifier-un-evenement) |
-| Aperçu comme un bénévole | La page publique telle qu'un bénévole la verra, brouillons compris. | Organisateur | Disponible | [fiche](../guide/publier-un-evenement.md#vue-publique) |
-| Vérification avant publication | Liste ce qui manque : dates, créneaux, lieu, contact, date d'ouverture. | Organisateur | Disponible | [fiche](../guide/publier-un-evenement.md#verification-et-publication) |
-| Demander la publication | Tant que l'espace n'est pas validé, le bouton de publication prévient l'opérateur au lieu de publier. | Organisateur | Disponible | [fiche](../guide/creer-son-espace.md#pendant-la-verification) |
-| Brouillon, publication, archive | Étapes visibles : brouillon, prêt à publier, publié, terminé, archivé. | Organisateur | Disponible | [fiche](../guide/publier-un-evenement.md#brouillon-publie-repertorie-archive) |
-| Événement non répertorié | Publié mais absent de la page de l'organisation et des moteurs ; accessible par son lien. | Organisateur | Option | [fiche](../guide/publier-un-evenement.md#brouillon-publie-repertorie-archive) |
-
-### Jalons
-
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Jalons | Dates clés de l'organisation, avec échéance, fait ou pas fait. | Organisateur | Disponible | [fiche](../guide/jalons.md) |
-| Responsable d'un jalon | Un organisateur assigné, prévenu par email trois jours avant l'échéance. | Organisateur | Disponible | [fiche](../guide/jalons.md#qui-s-occupe-d-un-jalon) |
-
-## Régler les inscriptions
-
-Qui peut s'inscrire, à quoi, et ce qu'on lui demande.
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Postes et créneaux | Poste, libellé, date, horaires, nombre de places, statut et ordre d'affichage. | Organisateur | Disponible | Planning | [fiche](../guide/configurer-les-creneaux.md#ajouter-un-creneau) |
+| Créneaux de nuit | Un créneau peut finir le lendemain ; il reste rattaché à son jour de début. | Organisateur | Disponible | Planning | [fiche](../guide/horaires-et-nuit.md) |
+| Série de créneaux | Une plage découpée en créneaux réguliers, avec pause facultative et aperçu avant création. | Organisateur | Disponible | Planning | [fiche](../guide/creer-une-serie-de-creneaux.md) |
+| Permanences récurrentes | Chaque semaine ou une semaine sur deux, sur une saison, jours fériés et fermetures exclus. | Organisateur | Disponible | Planning | [fiche](../guide/permanences-recurrentes.md) |
+| Modifier ou arrêter une permanence | Les permanences d'un événement sont listées avec leur rythme, leur période et leurs dates à venir, et se modifient ou s'arrêtent. | Organisateur | Disponible | Planning | [fiche](../guide/permanences-recurrentes.md#modifier-ou-arreter-une-permanence) |
+| Minimum de personnes | Seuil facultatif sous la capacité : sous le minimum, minimum atteint ou complet. | Organisateur | Option | Planning | [fiche](../guide/configurer-les-creneaux.md#minimum-de-personnes) |
+| Statuts d'un créneau | Ouvert, fermé, complet ou annulé ; annuler prévient les inscrits. | Organisateur | Disponible | Planning | [fiche](../guide/configurer-les-creneaux.md) |
+| Infos pratiques par créneau | Lieu de rendez-vous, consigne courte et personne de contact, repris dans emails et rappels. | Organisateur | Disponible | Planning | [fiche](../guide/s-inscrire.md#infos-pratiques-d-un-creneau) |
+| Contact le jour J | Un nom et un téléphone pour l'événement, utilisés quand un créneau n'a pas de contact propre. | Organisateur | Disponible | Planning | [fiche](../guide/creer-un-evenement.md#modifier-un-evenement) |
+| Lien vers la carte | Coordonnées du lieu ou du rendez-vous, ouvertes dans OpenStreetMap ; aucune requête avant le clic. | Organisateur | Disponible | Planning | [fiche](../guide/s-inscrire.md#infos-pratiques-d-un-creneau) |
+| Gérer les postes | Renommer, réordonner, colorer un poste et régler ses accès en une fois pour tous ses créneaux. | Organisateur | Disponible | Planning | [fiche](../guide/gerer-les-postes.md) |
+| Secteurs | Regrouper des postes (« Parking » pour Nord et Sud) ; planning, filtres, impressions et messages suivent. | Organisateur | Option | Planning | [fiche](../guide/gerer-les-postes.md#organiser-les-postes-par-secteurs) |
+| Créneaux groupés par secteur | Sur la page d'inscription, les créneaux peuvent être rangés par secteur. | Organisateur | Option | Planning | [fiche](../guide/gerer-les-postes.md#regrouper-les-creneaux-par-secteur-sur-la-page-d-inscription) |
+| Modifier vite depuis le planning | Un clic sur un créneau change places, minimum ou libellé, pour ce créneau, ce jour ou tout le poste. | Organisateur | Disponible | Planning | [fiche](../guide/modifier-vite-depuis-le-planning.md) |
+| Planning en frise ou en liste | Côté organisateur, vue par jour ou tableau plat, commutables. | Organisateur | Disponible | Planning | [fiche](../guide/configurer-les-creneaux.md) |
+| Programme des spectacles | Plages de spectacles par jour, affichées en fond sur le planning public et les exports. | Organisateur | Disponible | Planning | [fiche](../guide/programme-des-spectacles.md) |
+| Présences et tâches | Un poste par tâche en plus des créneaux de présence, pour lire sur le planning qui fait quoi. | Organisateur | Disponible | Planning | [fiche](../guide/presences-et-taches.md) |
 
 ### Ouverture et conditions
 
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Ouverture et fermeture des inscriptions | Dates d'ouverture et de fermeture indépendantes de la publication ; le planning reste consultable. | Organisateur | Disponible | [fiche](../guide/ouvrir-et-fermer-les-inscriptions.md) |
-| Téléphone obligatoire | L'événement peut exiger un numéro à l'inscription. | Organisateur | Option | [fiche](../guide/creer-un-evenement.md#modifier-un-evenement) |
-| Convention des bénévoles | Texte à accepter avant de s'inscrire, ou aucune convention. | Organisateur | Disponible | [fiche](../guide/convention-des-benevoles.md) |
-| Confirmation de l'adresse email | Places tenues 24 h au plus, jusqu'au clic sur « Confirmer mon inscription ». | Organisateur | Option | [fiche](../guide/s-inscrire.md#si-l-organisation-demande-de-confirmer-ton-adresse-email) |
-| Inscription sur validation | Sur certains créneaux, l'inscription devient une demande à accepter ou refuser. | Organisateur | Option | [fiche](../guide/inscriptions-sur-validation.md) |
-| Liste d'attente | Sur un créneau complet ; la place libérée part au suivant, qui a 24 h pour la prendre. | Bénévole | Option | [fiche](../guide/liste-d-attente.md) |
-| Âge minimum | Un créneau réservé aux personnes d'un âge donné, vérifié à l'inscription. | Organisateur | Option | [fiche](../guide/age-minimum.md#cote-organisation) |
-| Date de naissance au besoin | Demandée seulement si un créneau choisi a un âge minimum. | Bénévole | Disponible | [fiche](../guide/age-minimum.md#cote-benevole) |
-| Délai d'annulation | Jusqu'au début du créneau ou jusqu'au délai fixé ; ensuite la page dit qui prévenir. | Organisateur | Disponible | [fiche](../guide/ma-page-personnelle.md#jusqu-a-quand-annuler) |
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Ouverture et fermeture des inscriptions | Dates d'ouverture et de fermeture indépendantes de la publication ; le planning reste consultable. | Organisateur | Disponible | Inscription | [fiche](../guide/ouvrir-et-fermer-les-inscriptions.md) |
+| Téléphone obligatoire | L'événement peut exiger un numéro à l'inscription. | Organisateur | Option | Inscription | [fiche](../guide/creer-un-evenement.md#modifier-un-evenement) |
+| Convention des bénévoles | Texte à accepter avant de s'inscrire, ou aucune convention. | Organisateur | Disponible | Inscription | [fiche](../guide/convention-des-benevoles.md) |
+| Confirmation de l'adresse email | Places tenues 24 h au plus, jusqu'au clic sur « Confirmer mon inscription ». | Organisateur | Option | Inscription | [fiche](../guide/s-inscrire.md#si-l-organisation-demande-de-confirmer-ton-adresse-email) |
+| Inscription sur validation | Sur certains créneaux, l'inscription devient une demande à accepter ou refuser. | Organisateur | Option | Inscription | [fiche](../guide/inscriptions-sur-validation.md) |
+| Liste d'attente | Sur un créneau complet ; la place libérée part au suivant, qui a 24 h pour la prendre. | Bénévole | Option | Inscription | [fiche](../guide/liste-d-attente.md) |
+| Âge minimum | Un créneau réservé aux personnes d'un âge donné, vérifié à l'inscription. | Organisateur | Option | Inscription | [fiche](../guide/age-minimum.md#cote-organisation) |
+| Date de naissance au besoin | Demandée seulement si un créneau choisi a un âge minimum. | Bénévole | Disponible | Inscription | [fiche](../guide/age-minimum.md#cote-benevole) |
+| Délai d'annulation | Jusqu'au début du créneau ou jusqu'au délai fixé ; ensuite la page dit qui prévenir. | Organisateur | Disponible | Paramètres | [fiche](../guide/ma-page-personnelle.md#jusqu-a-quand-annuler) |
 
 ### Règles par poste
 
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Postes réservés à une étiquette | Seuls les membres invités qui portent l'étiquette peuvent prendre le poste. | Organisateur | Option | [fiche](../guide/gerer-les-postes.md) |
-| Poste réservé à une réponse | Le poste n'est ouvert qu'à une réponse donnée (permis de conduire : oui). | Organisateur | Option | [fiche](../guide/questions-aux-benevoles.md#reserver-un-poste-selon-une-reponse) |
-| Poste attribué par l'organisation | Absent de la page d'inscription ; seule l'organisation y place des personnes. | Organisateur | Option | [fiche](../guide/gerer-les-postes.md) |
-| Limite par personne | Nombre maximum de créneaux d'un même poste par bénévole. | Organisateur | Option | [fiche](../guide/gerer-les-postes.md) |
-| Poste cumulable | Un poste qui peut se tenir en même temps qu'un autre créneau (premiers secours depuis la buvette). | Organisateur | Option | [fiche](../guide/gerer-les-postes.md) |
-| Chevauchements autorisés | Réglage d'événement : deux créneaux aux mêmes heures possibles pour une même personne. | Organisateur | Option | [fiche](../guide/presences-et-taches.md#peut-on-autoriser-tous-les-chevauchements-plutot-que-de-regler-chaque-poste) |
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Postes réservés à une étiquette | Seuls les membres invités qui portent l'étiquette peuvent prendre le poste. | Organisateur | Option | Inscription | [fiche](../guide/gerer-les-postes.md) |
+| Poste réservé à une réponse | Le poste n'est ouvert qu'à une réponse donnée (permis de conduire : oui). | Organisateur | Option | Inscription | [fiche](../guide/questions-aux-benevoles.md#reserver-un-poste-selon-une-reponse) |
+| Poste attribué par l'organisation | Absent de la page d'inscription ; seule l'organisation y place des personnes. | Organisateur | Option | Inscription | [fiche](../guide/gerer-les-postes.md) |
+| Limite par personne | Nombre maximum de créneaux d'un même poste par bénévole. | Organisateur | Option | Inscription | [fiche](../guide/gerer-les-postes.md) |
+| Poste cumulable | Un poste qui peut se tenir en même temps qu'un autre créneau (premiers secours depuis la buvette). | Organisateur | Option | Inscription | [fiche](../guide/gerer-les-postes.md) |
+| Chevauchements autorisés | Réglage d'événement : deux créneaux aux mêmes heures possibles pour une même personne. | Organisateur | Option | Inscription | [fiche](../guide/presences-et-taches.md#peut-on-autoriser-tous-les-chevauchements-plutot-que-de-regler-chaque-poste) |
 
 ### Questions aux bénévoles
 
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Questions aux bénévoles | Jusqu'à 5 questions : texte, oui-non, choix unique ou multiple, obligatoires ou non. | Organisateur | Disponible | [fiche](../guide/questions-aux-benevoles.md) |
-| Question de type nombre | Un nombre borné (invités au repas), additionné pour vous. | Organisateur | Disponible | [fiche](../guide/questions-aux-benevoles.md#question-de-type-nombre) |
-| Question de suivi | Posée seulement après une réponse donnée (« Combien de personnes ? »). | Organisateur | Disponible | [fiche](../guide/questions-aux-benevoles.md#question-de-suivi) |
-| Question pour certains postes | Posée seulement aux bénévoles des postes choisis. | Organisateur | Disponible | [fiche](../guide/questions-aux-benevoles.md#poser-une-question-a-certains-postes-seulement) |
-| Question rattachée à un poste | Les changements de réponse vont aux responsables de ce poste. | Organisateur | Disponible | [fiche](../guide/questions-aux-benevoles.md#rattacher-une-question-a-un-poste) |
-| Synthèse des réponses | Un tableau par question avec le nombre de réponses et les totaux. | Organisateur | Disponible | [fiche](../guide/questions-aux-benevoles.md#synthese-des-reponses) |
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Questions aux bénévoles | Jusqu'à 5 questions : texte, oui-non, choix unique ou multiple, obligatoires ou non. | Organisateur | Disponible | Inscription | [fiche](../guide/questions-aux-benevoles.md) |
+| Question de type nombre | Un nombre borné (invités au repas), additionné pour vous. | Organisateur | Disponible | Inscription | [fiche](../guide/questions-aux-benevoles.md#question-de-type-nombre) |
+| Question de suivi | Posée seulement après une réponse donnée (« Combien de personnes ? »). | Organisateur | Disponible | Inscription | [fiche](../guide/questions-aux-benevoles.md#question-de-suivi) |
+| Question pour certains postes | Posée seulement aux bénévoles des postes choisis. | Organisateur | Disponible | Inscription | [fiche](../guide/questions-aux-benevoles.md#poser-une-question-a-certains-postes-seulement) |
+| Question rattachée à un poste | Les changements de réponse vont aux responsables de ce poste. | Organisateur | Disponible | Inscription | [fiche](../guide/questions-aux-benevoles.md#rattacher-une-question-a-un-poste) |
+| Synthèse des réponses | Un tableau par question avec le nombre de réponses et les totaux. | Organisateur | Disponible | Documents | [fiche](../guide/questions-aux-benevoles.md#synthese-des-reponses) |
 
-## Faire venir les bénévoles
+### Page de l'événement et publication
 
-Diffuser le lien d'inscription et inviter les membres.
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Couleur de l'en-tête | Une couleur de la palette des postes pour la page de l'événement, contraste vérifié. | Organisateur | Disponible | Paramètres | [fiche](../guide/creer-un-evenement.md#la-page-de-l-evenement) |
+| Instructions publiques | Un texte de l'organisation en haut de la page d'inscription, repris dans « Avant ta mission ». | Organisateur | Disponible | Paramètres | [fiche](../guide/creer-un-evenement.md#page-blanche) |
+| Affichage par défaut de l'événement | L'organisation impose frise, liste ou choix automatique. | Organisateur | Disponible | Paramètres | [fiche](../guide/creer-un-evenement.md#la-page-de-l-evenement) |
+| Pages personnalisées | Pages en Markdown pour un événement : accès, FAQ, règlement, matériel. | Organisateur | Disponible | Paramètres | [fiche](../guide/pages-personnalisees.md) |
+| Page rattachée à des postes | Le lien de la page part aux inscrits du poste avant leur créneau ; la page reste publique. | Organisateur | Disponible | Paramètres | [fiche](../guide/pages-personnalisees.md#une-page-ne-concerne-qu-un-poste-comment-la-montrer-a-ses-benevoles) |
+| Message de confirmation personnalisé | Texte en Markdown de l'organisation, sur la page de succès et dans l'email. | Organisateur | Disponible | Paramètres | [fiche](../guide/creer-un-evenement.md#modifier-un-evenement) |
+| Aperçu comme un bénévole | La page publique telle qu'un bénévole la verra, brouillons compris. | Organisateur | Disponible | Paramètres | [fiche](../guide/publier-un-evenement.md#vue-publique) |
+| Vérification avant publication | Liste ce qui manque : dates, créneaux, lieu, contact, date d'ouverture. | Organisateur | Disponible | Paramètres | [fiche](../guide/publier-un-evenement.md#verification-et-publication) |
+| Demander la publication | Tant que l'espace n'est pas validé, le bouton de publication prévient l'opérateur au lieu de publier. | Organisateur | Disponible | Paramètres | [fiche](../guide/creer-son-espace.md#pendant-la-verification) |
+| Brouillon, publication, archive | Étapes visibles : brouillon, prêt à publier, publié, terminé, archivé. | Organisateur | Disponible | Paramètres | [fiche](../guide/publier-un-evenement.md#brouillon-publie-repertorie-archive) |
+| Événement non répertorié | Publié mais absent de la page de l'organisation et des moteurs ; accessible par son lien. | Organisateur | Option | Paramètres | [fiche](../guide/publier-un-evenement.md#brouillon-publie-repertorie-archive) |
+
+### Jalons
+
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Jalons | Dates clés de l'organisation, avec échéance, fait ou pas fait. | Organisateur | Disponible | Suivi | [fiche](../guide/jalons.md) |
+| Responsable d'un jalon | Un organisateur assigné, prévenu par email trois jours avant l'échéance. | Organisateur | Disponible | Suivi | [fiche](../guide/jalons.md#qui-s-occupe-d-un-jalon) |
+
+### Affecter selon les disponibilités
+
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Disponibilités datées | Chaque membre indique ses plages libres date par date, par un lien personnel ; vous voyez qui a répondu. | Organisateur | Bêta | Planning | [fiche](../guide/recueillir-les-disponibilites.md) |
+| Relancer les disponibilités sans réponse | Renvoyer la demande aux personnes qui n'ont pas répondu, sauf à celles écrites il y a moins de 48 h. | Organisateur | Bêta | Planning | [fiche](../guide/recueillir-les-disponibilites.md#voir-qui-a-repondu) |
+| Corriger les disponibilités d'un membre | Saisir ou modifier les plages d'une personne à sa place ; une réponse changée après publication est signalée. | Organisateur | Bêta | Planning | [fiche](../guide/recueillir-les-disponibilites.md#voir-qui-a-repondu) |
+| Affecter selon les disponibilités | Placer les personnes en voyant leurs plages libres et les conflits. | Organisateur | Bêta | Planning | [fiche](../guide/recueillir-les-disponibilites.md#affecter-selon-les-disponibilites) |
+| Affectations en brouillon | Une ligne par personne, une colonne par date ; un brouillon ne prend aucune place et n'envoie rien. | Organisateur | Bêta | Planning | [fiche](../guide/recueillir-les-disponibilites.md#preparer-des-affectations-en-brouillon) |
+| Verrouiller un brouillon | Un brouillon verrouillé est gardé par toute nouvelle proposition de répartition. | Organisateur | Bêta | Planning | [fiche](../guide/recueillir-les-disponibilites.md#preparer-des-affectations-en-brouillon) |
+| Publication groupée | Tout publier d'un coup, ou rien si un point bloque ; un seul email par bénévole. | Organisateur | Bêta | Planning | [fiche](../guide/recueillir-les-disponibilites.md#publier-les-affectations) |
+| Proposition de répartition | Remplit les brouillons selon disponibilités, règles et objectif d'heures, et explique chaque place vide. | Organisateur | Bêta | Planning | [fiche](../guide/recueillir-les-disponibilites.md#generer-une-proposition-d-affectations) |
+| Pauses et charge protégées | Limites de travail continu, d'heures, de repos, de repas et de trajet ; toute affectation qui les dépasse est refusée. | Organisateur | Bêta | Planning | [fiche](../guide/suivre-les-inscriptions.md#protection-des-pauses-et-de-la-charge-beta) |
+| Limites personnelles de charge | Pour une personne, des limites plus strictes que celles de l'événement. | Organisateur | Bêta | Planning | [fiche](../guide/suivre-les-inscriptions.md#protection-des-pauses-et-de-la-charge-beta) |
+| Lieux des missions | Les lieux d'un événement et les temps de trajet entre eux, pour les règles de charge. | Organisateur | Bêta | Planning | [fiche](../guide/configurer-les-creneaux.md#lieux-des-missions-beta) |
+
+## Inscrire
+
+Diffuser le lien, inviter les membres, et ce que vit le bénévole qui choisit ses créneaux.
 
 ### Partager le lien
 
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Copier le lien | Le lien public prêt à coller, avec aperçu soigné dans les messageries. | Organisateur | Disponible | [fiche](../guide/partager-le-lien.md) |
-| QR code | QR code de la page d'inscription, en PNG ou SVG. | Organisateur | Disponible | [fiche](../guide/partager-le-lien.md#qr-code) |
-| Un lien par club ou équipe | Chaque groupe reçoit un lien qui n'affiche que ses postes, avec le nombre d'inscriptions apportées. | Organisateur | Disponible | [fiche](../guide/partager-le-lien.md#un-lien-par-groupe) |
-| Un lien pour un seul créneau | Lien public qui montre un créneau qui manque de monde, à coller dans un groupe de discussion. | Organisateur | Disponible | [fiche](../guide/partager-le-lien.md#un-lien-pour-un-seul-creneau) |
-| Inscription sur le site de l'association | Code à coller : le parcours complet s'affiche dans une page du site, au nom de l'organisation. | Organisateur | Disponible | [fiche](../guide/partager-le-lien.md#integrer-l-inscription-a-votre-site) |
-| Page publique de l'organisation | Liste des événements publiés avec dates et lieu. | Bénévole | Disponible | [fiche](../guide/trouver-la-page-d-inscription.md) |
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Copier le lien | Le lien public prêt à coller, avec aperçu soigné dans les messageries. | Organisateur | Disponible | Inscription | [fiche](../guide/partager-le-lien.md) |
+| QR code | QR code de la page d'inscription, en PNG ou SVG. | Organisateur | Disponible | Inscription | [fiche](../guide/partager-le-lien.md#qr-code) |
+| Un lien par club ou équipe | Chaque groupe reçoit un lien qui n'affiche que ses postes, avec le nombre d'inscriptions apportées. | Organisateur | Disponible | Inscription | [fiche](../guide/partager-le-lien.md#un-lien-par-groupe) |
+| Un lien pour un seul créneau | Lien public qui montre un créneau qui manque de monde, à coller dans un groupe de discussion. | Organisateur | Disponible | Inscription | [fiche](../guide/partager-le-lien.md#un-lien-pour-un-seul-creneau) |
+| Inscription sur le site de l'association | Code à coller : le parcours complet s'affiche dans une page du site, au nom de l'organisation. | Organisateur | Disponible | Inscription | [fiche](../guide/partager-le-lien.md#integrer-l-inscription-a-votre-site) |
+| Page publique de l'organisation | Liste des événements publiés avec dates et lieu. | Bénévole | Disponible | Inscription | [fiche](../guide/trouver-la-page-d-inscription.md) |
 
 ### Inviter les membres
 
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Inviter des membres | Invitations par nom ou étiquette, lien personnel préremplissant le formulaire. | Organisateur | Disponible | [fiche](../guide/inviter-des-membres.md#envoyer-des-invitations) |
-| Email de test de l'invitation | Recevoir l'invitation à une adresse de son choix, pour la voir avant l'envoi. | Organisateur | Disponible | [fiche](../guide/inviter-des-membres.md#envoyer-des-invitations) |
-| Invitation personnelle | Le lien d'invitation préremplit le formulaire du membre. | Bénévole | Disponible | [fiche](../guide/trouver-la-page-d-inscription.md#invite-e-personnellement-par-l-organisation) |
-| « Qui est inscrit » pour les membres invités | Un membre invité voit qui est déjà inscrit, créneau par créneau, avant même de s'inscrire, quand l'événement le montre. | Bénévole | Option | [fiche](../guide/inviter-des-membres.md#qui-est-inscrit-pour-les-membres-invites) |
-| « Je ne suis pas disponible » | Le membre invité répond qu'il ne viendra pas à l'événement. | Bénévole | Disponible | [fiche](../guide/inviter-des-membres.md#pas-disponible) |
-| Suivi des invitations | Inscrits, pas disponibles, sans réponse, avec filtre. | Organisateur | Disponible | [fiche](../guide/inviter-des-membres.md#suivre-l-etat-des-invitations) |
-| Relancer les sans-réponse | Un email aux invités qui n'ont pas répondu, message personnalisable. | Organisateur | Disponible | [fiche](../guide/inviter-des-membres.md#relancer-les-invites-sans-reponse) |
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Inviter des membres | Invitations par nom ou étiquette, lien personnel préremplissant le formulaire. | Organisateur | Disponible | Communication | [fiche](../guide/inviter-des-membres.md#envoyer-des-invitations) |
+| Email de test de l'invitation | Recevoir l'invitation à une adresse de son choix, pour la voir avant l'envoi. | Organisateur | Disponible | Communication | [fiche](../guide/inviter-des-membres.md#envoyer-des-invitations) |
+| Invitation personnelle | Le lien d'invitation préremplit le formulaire du membre. | Bénévole | Disponible | Communication | [fiche](../guide/trouver-la-page-d-inscription.md#invite-e-personnellement-par-l-organisation) |
+| « Qui est inscrit » pour les membres invités | Un membre invité voit qui est déjà inscrit, créneau par créneau, avant même de s'inscrire, quand l'événement le montre. | Bénévole | Option | Communication | [fiche](../guide/inviter-des-membres.md#qui-est-inscrit-pour-les-membres-invites) |
+| « Je ne suis pas disponible » | Le membre invité répond qu'il ne viendra pas à l'événement. | Bénévole | Disponible | Communication | [fiche](../guide/inviter-des-membres.md#pas-disponible) |
+| Suivi des invitations | Inscrits, pas disponibles, sans réponse, avec filtre. | Organisateur | Disponible | Communication | [fiche](../guide/inviter-des-membres.md#suivre-l-etat-des-invitations) |
+| Relancer les sans-réponse | Un email aux invités qui n'ont pas répondu, message personnalisable. | Organisateur | Disponible | Communication | [fiche](../guide/inviter-des-membres.md#relancer-les-invites-sans-reponse) |
 
-## S'inscrire
+### Le parcours du bénévole
 
-Ce que vit le bénévole qui choisit ses créneaux.
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Inscription sans compte | Choisir ses créneaux et confirmer, sans compte ni mot de passe. | Bénévole | Disponible | Inscription | [fiche](../guide/s-inscrire.md) |
+| Planning en frise | Une ligne par poste, places affichées dans chaque barre, défilement tactile. | Bénévole | Disponible | Inscription | [fiche](../guide/choisir-ses-creneaux.md#lire-le-planning) |
+| Frise ou liste | Bascule entre frise et liste ; automatique selon la largeur d'écran, choix gardé sur l'appareil. | Bénévole | Disponible | Inscription | [fiche](../guide/choisir-ses-creneaux.md#lire-le-planning) |
+| Saisons longues | Pour 28 jours ou plus : jours passés masqués, dates groupées par mois. | Bénévole | Disponible | Inscription | [fiche](../guide/choisir-ses-creneaux.md#un-evenement-sur-toute-une-saison) |
+| Détails d'un créneau | Description, lieu, carte et consignes consultables sans sélectionner le créneau. | Bénévole | Disponible | Inscription | [fiche](../guide/choisir-ses-creneaux.md#lire-les-details-d-un-creneau-sans-le-choisir) |
+| Plusieurs créneaux en une fois | Sélection multiple avec places restantes et chevauchements grisés. | Bénévole | Disponible | Inscription | [fiche](../guide/choisir-ses-creneaux.md#selectionner-un-creneau) |
+| Récapitulatif avant confirmation | Créneaux triés, fins le lendemain, pauses et chevauchements signalés. | Bénévole | Disponible | Inscription | [fiche](../guide/s-inscrire.md#confirmation) |
+| Commentaire à l'inscription | Un commentaire facultatif pour l'organisation, lu aussi par les responsables du poste. | Bénévole | Disponible | Inscription | [fiche](../guide/s-inscrire.md) |
+| Alerte de charge | Avertit, sans bloquer, au-delà de 8 h par jour ou 6 h sans pause. | Bénévole | Disponible | Inscription | [fiche](../guide/s-inscrire.md) |
+| Créneaux terminés | Un créneau fini est marqué « Terminé » et ne peut plus être pris. | Bénévole | Disponible | Inscription | [fiche](../guide/choisir-ses-creneaux.md) |
+| Coordonnées reprises | Prénom, nom, email et téléphone préremplis pour l'événement suivant, sur le même appareil. | Bénévole | Disponible | Inscription | [fiche](../guide/revenir-sur-la-page-d-inscription.md) |
+| Session reconnue | Revenu sur la page, le bénévole voit ses créneaux déjà pris. | Bénévole | Disponible | Inscription | [fiche](../guide/revenir-sur-la-page-d-inscription.md) |
+| Voir qui est inscrit | Prénom et initiale des inscrits de chaque créneau, pour les bénévoles confirmés et les membres invités. | Bénévole | Disponible | Inscription | [fiche](../guide/choisir-ses-creneaux.md#voir-qui-est-inscrit) |
+| Masquer son nom | Chacun choisit d'apparaître ou non, et peut se masquer à tout moment. | Bénévole | Disponible | Données | [fiche](../guide/ma-page-personnelle.md#qui-peut-voir-mon-nom) |
+| Noms des mineurs protégés | Le nom d'un bénévole de moins de 18 ans n'est jamais montré aux autres bénévoles. | Bénévole | Disponible | Données | [fiche](../guide/choisir-ses-creneaux.md#voir-qui-est-inscrit) |
+| Navigateurs anciens | Un navigateur trop vieux est reconnu et la marche à suivre est donnée. | Bénévole | Disponible | Inscription | [fiche](../guide/navigateurs-compatibles.md) |
 
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Inscription sans compte | Choisir ses créneaux et confirmer, sans compte ni mot de passe. | Bénévole | Disponible | [fiche](../guide/s-inscrire.md) |
-| Planning en frise | Une ligne par poste, places affichées dans chaque barre, défilement tactile. | Bénévole | Disponible | [fiche](../guide/choisir-ses-creneaux.md#lire-le-planning) |
-| Frise ou liste | Bascule entre frise et liste ; automatique selon la largeur d'écran, choix gardé sur l'appareil. | Bénévole | Disponible | [fiche](../guide/choisir-ses-creneaux.md#lire-le-planning) |
-| Saisons longues | Pour 28 jours ou plus : jours passés masqués, dates groupées par mois. | Bénévole | Disponible | [fiche](../guide/choisir-ses-creneaux.md#un-evenement-sur-toute-une-saison) |
-| Détails d'un créneau | Description, lieu, carte et consignes consultables sans sélectionner le créneau. | Bénévole | Disponible | [fiche](../guide/choisir-ses-creneaux.md#lire-les-details-d-un-creneau-sans-le-choisir) |
-| Plusieurs créneaux en une fois | Sélection multiple avec places restantes et chevauchements grisés. | Bénévole | Disponible | [fiche](../guide/choisir-ses-creneaux.md#selectionner-un-creneau) |
-| Récapitulatif avant confirmation | Créneaux triés, fins le lendemain, pauses et chevauchements signalés. | Bénévole | Disponible | [fiche](../guide/s-inscrire.md#confirmation) |
-| Commentaire à l'inscription | Un commentaire facultatif pour l'organisation, lu aussi par les responsables du poste. | Bénévole | Disponible | [fiche](../guide/s-inscrire.md) |
-| Alerte de charge | Avertit, sans bloquer, au-delà de 8 h par jour ou 6 h sans pause. | Bénévole | Disponible | [fiche](../guide/s-inscrire.md) |
-| Créneaux terminés | Un créneau fini est marqué « Terminé » et ne peut plus être pris. | Bénévole | Disponible | [fiche](../guide/choisir-ses-creneaux.md) |
-| Coordonnées reprises | Prénom, nom, email et téléphone préremplis pour l'événement suivant, sur le même appareil. | Bénévole | Disponible | [fiche](../guide/revenir-sur-la-page-d-inscription.md) |
-| Session reconnue | Revenu sur la page, le bénévole voit ses créneaux déjà pris. | Bénévole | Disponible | [fiche](../guide/revenir-sur-la-page-d-inscription.md) |
-| Voir qui est inscrit | Prénom et initiale des inscrits de chaque créneau, pour les bénévoles confirmés et les membres invités. | Bénévole | Disponible | [fiche](../guide/choisir-ses-creneaux.md#voir-qui-est-inscrit) |
-| Masquer son nom | Chacun choisit d'apparaître ou non, et peut se masquer à tout moment. | Bénévole | Disponible | [fiche](../guide/ma-page-personnelle.md#qui-peut-voir-mon-nom) |
-| Noms des mineurs protégés | Le nom d'un bénévole de moins de 18 ans n'est jamais montré aux autres bénévoles. | Bénévole | Disponible | [fiche](../guide/choisir-ses-creneaux.md#voir-qui-est-inscrit) |
-| Navigateurs anciens | Un navigateur trop vieux est reconnu et la marche à suivre est donnée. | Bénévole | Disponible | [fiche](../guide/navigateurs-compatibles.md) |
+## Informer
 
-## La page personnelle du bénévole
-
-Un lien personnel, sans compte, pour retrouver et modifier ses inscriptions.
+La page personnelle du bénévole, les rappels et les messages de l'organisation.
 
 ### Retrouver ses inscriptions
 
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Page « Mes inscriptions » | Tous ses créneaux à venir, leur état, les infos pratiques et les actions possibles. | Bénévole | Disponible | [fiche](../guide/ma-page-personnelle.md) |
-| Tous mes créneaux | La liste de ses créneaux, chacun avec son lieu de rendez-vous, sa consigne et sa personne de contact. | Bénévole | Disponible | [fiche](../guide/ma-page-personnelle.md#tous-mes-creneaux) |
-| « Avant ta mission » | En tête de page, le prochain créneau avec lieu, contact, consignes et pages à lire. | Bénévole | Disponible | [fiche](../guide/ma-page-personnelle.md#avant-ta-mission) |
-| Responsable nommé | « Responsable du poste : … » sur la page personnelle, dans les rappels et le planning imprimé. | Bénévole | Disponible | [fiche](../guide/ma-page-personnelle.md#avant-ta-mission) |
-| Mes réponses | Revoir et corriger ses réponses ; l'organisation est prévenue. | Bénévole | Disponible | [fiche](../guide/ma-page-personnelle.md#mes-reponses) |
-| Un lien pour toute l'organisation | Un seul lien rassemble les créneaux de tous les événements de l'organisation. | Bénévole | Disponible | [fiche](../guide/lien-personnel.md#un-lien-pour-toutes-tes-inscriptions-aupres-de-l-organisation) |
-| Lien perdu | « J'ai perdu mon lien » renvoie le lien à l'adresse donnée. | Bénévole | Disponible | [fiche](../guide/lien-personnel.md#tu-n-as-plus-le-lien) |
-| Renouveler son lien | Le bénévole remplace son lien en un clic ; l'ancien cesse de marcher. | Bénévole | Disponible | [fiche](../guide/lien-personnel.md) |
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Page « Mes inscriptions » | Tous ses créneaux à venir, leur état, les infos pratiques et les actions possibles. | Bénévole | Disponible | Inscription | [fiche](../guide/ma-page-personnelle.md) |
+| Tous mes créneaux | La liste de ses créneaux, chacun avec son lieu de rendez-vous, sa consigne et sa personne de contact. | Bénévole | Disponible | Inscription | [fiche](../guide/ma-page-personnelle.md#tous-mes-creneaux) |
+| « Avant ta mission » | En tête de page, le prochain créneau avec lieu, contact, consignes et pages à lire. | Bénévole | Disponible | Inscription | [fiche](../guide/ma-page-personnelle.md#avant-ta-mission) |
+| Responsable nommé | « Responsable du poste : … » sur la page personnelle, dans les rappels et le planning imprimé. | Bénévole | Disponible | Inscription | [fiche](../guide/ma-page-personnelle.md#avant-ta-mission) |
+| Mes réponses | Revoir et corriger ses réponses ; l'organisation est prévenue. | Bénévole | Disponible | Inscription | [fiche](../guide/ma-page-personnelle.md#mes-reponses) |
+| Un lien pour toute l'organisation | Un seul lien rassemble les créneaux de tous les événements de l'organisation. | Bénévole | Disponible | Inscription | [fiche](../guide/lien-personnel.md#un-lien-pour-toutes-tes-inscriptions-aupres-de-l-organisation) |
+| Lien perdu | « J'ai perdu mon lien » renvoie le lien à l'adresse donnée. | Bénévole | Disponible | Inscription | [fiche](../guide/lien-personnel.md#tu-n-as-plus-le-lien) |
+| Renouveler son lien | Le bénévole remplace son lien en un clic ; l'ancien cesse de marcher. | Bénévole | Disponible | Inscription | [fiche](../guide/lien-personnel.md) |
 
 ### Modifier ses inscriptions
 
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| S'inscrire à d'autres créneaux | Depuis sa page, tant que les inscriptions sont ouvertes. | Bénévole | Disponible | [fiche](../guide/ma-page-personnelle.md#s-inscrire-a-d-autres-creneaux) |
-| Annuler un créneau | Depuis sa page, avec un mot facultatif pour l'organisation et un email de confirmation. | Bénévole | Disponible | [fiche](../guide/ma-page-personnelle.md#annuler-un-creneau) |
-| Changer de créneau | En deux temps : s'inscrire au nouveau créneau, puis annuler l'ancien depuis sa page. | Bénévole | Disponible | [fiche](../guide/ma-page-personnelle.md#changer-de-creneau) |
-| Mes disponibilités | Le bénévole tient à jour ses disponibilités générales et datées. | Bénévole | Disponible | [fiche](../guide/ma-page-personnelle.md#mes-disponibilites) |
-| Mes limites | Sur un événement protégé, demander des limites de pauses et de charge plus strictes que celles de l'événement. | Bénévole | Bêta | [fiche](../guide/ma-page-personnelle.md#pauses-et-charge) |
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| S'inscrire à d'autres créneaux | Depuis sa page, tant que les inscriptions sont ouvertes. | Bénévole | Disponible | Inscription | [fiche](../guide/ma-page-personnelle.md#s-inscrire-a-d-autres-creneaux) |
+| Annuler un créneau | Depuis sa page, avec un mot facultatif pour l'organisation et un email de confirmation. | Bénévole | Disponible | Inscription | [fiche](../guide/ma-page-personnelle.md#annuler-un-creneau) |
+| Changer de créneau | En deux temps : s'inscrire au nouveau créneau, puis annuler l'ancien depuis sa page. | Bénévole | Disponible | Inscription | [fiche](../guide/ma-page-personnelle.md#changer-de-creneau) |
+| Mes disponibilités | Le bénévole tient à jour ses disponibilités générales et datées. | Bénévole | Disponible | Inscription | [fiche](../guide/ma-page-personnelle.md#mes-disponibilites) |
+| Mes limites | Sur un événement protégé, demander des limites de pauses et de charge plus strictes que celles de l'événement. | Bénévole | Bêta | Inscription | [fiche](../guide/ma-page-personnelle.md#pauses-et-charge) |
+| Échanger un créneau | Deux bénévoles du même poste ou secteur échangent leurs créneaux, validation possible. | Bénévole | Bêta | Inscription | [fiche](../guide/ma-page-personnelle.md#echanger-un-creneau) |
 
 ### Calendrier et téléphone
 
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Ajouter au calendrier | Fichier à importer dans son agenda. | Bénévole | Disponible | [fiche](../guide/ma-page-personnelle.md#ajouter-mes-creneaux-a-mon-calendrier) |
-| Abonnement au calendrier | L'agenda suit tout seul les créneaux confirmés de l'organisation, changements et annulations compris. | Bénévole | Disponible | [fiche](../guide/ma-page-personnelle.md#ajouter-mes-creneaux-a-mon-calendrier) |
-| Notifications sur le téléphone | Rappels et messages aussi en notification, une fois la page ajoutée à l'écran d'accueil sur iPhone. | Bénévole | Disponible | [fiche](../guide/rappels.md#recevoir-les-rappels-sur-ton-telephone) |
-| Page installable | « Mes inscriptions » s'installe comme une application, sans store. | Bénévole | Disponible | [fiche](../guide/rappels.md#installer-ta-page-sur-android-ou-sur-un-ordinateur) |
-
-## Garder chacun informé
-
-Confirmations, rappels et messages de l'organisation.
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Ajouter au calendrier | Fichier à importer dans son agenda. | Bénévole | Disponible | Documents | [fiche](../guide/ma-page-personnelle.md#ajouter-mes-creneaux-a-mon-calendrier) |
+| Abonnement au calendrier | L'agenda suit tout seul les créneaux confirmés de l'organisation, changements et annulations compris. | Bénévole | Disponible | Documents | [fiche](../guide/ma-page-personnelle.md#ajouter-mes-creneaux-a-mon-calendrier) |
+| Notifications sur le téléphone | Rappels et messages aussi en notification, une fois la page ajoutée à l'écran d'accueil sur iPhone. | Bénévole | Disponible | Communication | [fiche](../guide/rappels.md#recevoir-les-rappels-sur-ton-telephone) |
+| Page installable | « Mes inscriptions » s'installe comme une application, sans store. | Bénévole | Disponible | Communication | [fiche](../guide/rappels.md#installer-ta-page-sur-android-ou-sur-un-ordinateur) |
 
 ### Emails automatiques
 
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Email de confirmation | Récapitulatif des créneaux et lien personnel. | Bénévole | Disponible | [fiche](../guide/s-inscrire.md#confirmation) |
-| Rappels automatiques | Deux jours avant, la veille et le jour même, ou jusqu'à trois délais propres à l'événement. | Bénévole | Disponible | [fiche](../guide/rappels.md#rappels-automatiques) |
-| Rappels regroupés | Plusieurs créneaux le même jour : un seul rappel. | Bénévole | Disponible | [fiche](../guide/rappels.md#un-benevole-inscrit-sur-plusieurs-creneaux-le-meme-jour-recoit-il-beaucoup-de-rappels) |
-| Délais de rappel par événement | Jusqu'à trois délais en heures ou en jours. | Organisateur | Disponible | [fiche](../guide/rappels.md#donner-des-delais-propres-a-un-evenement) |
-| Modification d'un créneau | Les inscrits sont prévenus si l'horaire change ou si le créneau est annulé. | Bénévole | Disponible | [fiche](../guide/rappels.md#notifications-de-modification) |
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Email de confirmation | Récapitulatif des créneaux et lien personnel. | Bénévole | Disponible | Communication | [fiche](../guide/s-inscrire.md#confirmation) |
+| Rappels automatiques | Deux jours avant, la veille et le jour même, ou jusqu'à trois délais propres à l'événement. | Bénévole | Disponible | Communication | [fiche](../guide/rappels.md#rappels-automatiques) |
+| Rappels regroupés | Plusieurs créneaux le même jour : un seul rappel. | Bénévole | Disponible | Communication | [fiche](../guide/rappels.md#un-benevole-inscrit-sur-plusieurs-creneaux-le-meme-jour-recoit-il-beaucoup-de-rappels) |
+| Délais de rappel par événement | Jusqu'à trois délais en heures ou en jours. | Organisateur | Disponible | Paramètres | [fiche](../guide/rappels.md#donner-des-delais-propres-a-un-evenement) |
+| Modification d'un créneau | Les inscrits sont prévenus si l'horaire change ou si le créneau est annulé. | Bénévole | Disponible | Communication | [fiche](../guide/rappels.md#notifications-de-modification) |
 
 ### Messages de l'organisation
 
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Messages ciblés | À tous les inscrits, un poste, un créneau, la liste d'attente ou les invités sans créneau. | Organisateur | Disponible | [fiche](../guide/ecrire-aux-benevoles.md) |
-| Aperçu avant envoi | L'email tel que reçu, avec le nombre de destinataires. | Organisateur | Disponible | [fiche](../guide/ecrire-aux-benevoles.md) |
-| Modèles de messages | Vos modèles et une bibliothèque de 50 textes ; les mentions à compléter bloquent l'envoi. | Organisateur | Disponible | [fiche](../guide/ecrire-aux-benevoles.md#modeles-de-messages) |
-| Programmer un envoi | Un message à une date et une heure précises, annulable jusque-là. | Organisateur | Disponible | [fiche](../guide/ecrire-aux-benevoles.md#programmer-l-envoi) |
-| Rappel manuel | Un message de rappel prêt dans l'événement, envoyé en un clic. | Organisateur | Disponible | [fiche](../guide/ecrire-aux-benevoles.md#rappel-manuel) |
-| Suivi des envois groupés | Invitations, relances, rappels et messages avec destinataires et résultat de chaque email. | Organisateur | Disponible | [fiche](../guide/ecrire-aux-benevoles.md#envois-groupes) |
-| Renvoyer les emails en échec d'un message | Un bouton renvoie seulement les emails d'un message qui n'ont pas pu partir. | Organisateur | Disponible | [fiche](../guide/ecrire-aux-benevoles.md#envois-groupes) |
-| Historique des messages | Qui a écrit quoi, quand, à qui, et le résultat. | Organisateur | Disponible | [fiche](../guide/ecrire-aux-benevoles.md#messages-envoyes) |
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Messages ciblés | À tous les inscrits, un poste, un créneau, la liste d'attente ou les invités sans créneau. | Organisateur | Disponible | Communication | [fiche](../guide/ecrire-aux-benevoles.md) |
+| Aperçu avant envoi | L'email tel que reçu, avec le nombre de destinataires. | Organisateur | Disponible | Communication | [fiche](../guide/ecrire-aux-benevoles.md) |
+| Modèles de messages | Vos modèles et une bibliothèque de 50 textes ; les mentions à compléter bloquent l'envoi. | Organisateur | Disponible | Communication | [fiche](../guide/ecrire-aux-benevoles.md#modeles-de-messages) |
+| Programmer un envoi | Un message à une date et une heure précises, annulable jusque-là. | Organisateur | Disponible | Communication | [fiche](../guide/ecrire-aux-benevoles.md#programmer-l-envoi) |
+| Rappel manuel | Un message de rappel prêt dans l'événement, envoyé en un clic. | Organisateur | Disponible | Communication | [fiche](../guide/ecrire-aux-benevoles.md#rappel-manuel) |
+| Suivi des envois groupés | Invitations, relances, rappels et messages avec destinataires et résultat de chaque email. | Organisateur | Disponible | Communication | [fiche](../guide/ecrire-aux-benevoles.md#envois-groupes) |
+| Renvoyer les emails en échec d'un message | Un bouton renvoie seulement les emails d'un message qui n'ont pas pu partir. | Organisateur | Disponible | Communication | [fiche](../guide/ecrire-aux-benevoles.md#envois-groupes) |
+| Historique des messages | Qui a écrit quoi, quand, à qui, et le résultat. | Organisateur | Disponible | Communication | [fiche](../guide/ecrire-aux-benevoles.md#messages-envoyes) |
 
 ### Suivi des emails
 
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Paramètres des emails | Rappels activables un par un, email à chaque inscription ou désistement, adresse de réponse. | Organisateur | Disponible | [fiche](../guide/parametres-et-suivi-des-emails.md#parametres-des-emails) |
-| Email de test | Un propriétaire s'envoie un email avec les paramètres enregistrés, pour vérifier l'expéditeur et l'adresse de réponse. | Organisateur | Disponible | [fiche](../guide/parametres-et-suivi-des-emails.md#parametres-des-emails) |
-| Emails envoyés | Les 200 derniers emails de l'organisation, avec la raison d'un échec. | Organisateur | Disponible | [fiche](../guide/parametres-et-suivi-des-emails.md#emails-envoyes) |
-| Renvoyer un email en échec | Remettre en file un email en échec définitif, depuis la liste des emails envoyés. | Organisateur | Disponible | [fiche](../guide/parametres-et-suivi-des-emails.md#emails-envoyes) |
-| Adresses à vérifier | Les adresses qui rejettent les emails sont signalées avant chaque envoi. | Organisateur | Disponible | [fiche](../guide/parametres-et-suivi-des-emails.md) |
-| Résumé des adresses refusées | Un email quotidien liste les adresses à corriger, et une alerte immédiate pour une personne attendue bientôt. | Organisateur | Disponible | [fiche](../guide/parametres-et-suivi-des-emails.md) |
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Paramètres des emails | Rappels activables un par un, email à chaque inscription ou désistement, adresse de réponse. | Organisateur | Disponible | Paramètres | [fiche](../guide/parametres-et-suivi-des-emails.md#parametres-des-emails) |
+| Email de test | Un propriétaire s'envoie un email avec les paramètres enregistrés, pour vérifier l'expéditeur et l'adresse de réponse. | Organisateur | Disponible | Communication | [fiche](../guide/parametres-et-suivi-des-emails.md#parametres-des-emails) |
+| Emails envoyés | Les 200 derniers emails de l'organisation, avec la raison d'un échec. | Organisateur | Disponible | Communication | [fiche](../guide/parametres-et-suivi-des-emails.md#emails-envoyes) |
+| Renvoyer un email en échec | Remettre en file un email en échec définitif, depuis la liste des emails envoyés. | Organisateur | Disponible | Communication | [fiche](../guide/parametres-et-suivi-des-emails.md#emails-envoyes) |
+| Adresses à vérifier | Les adresses qui rejettent les emails sont signalées avant chaque envoi. | Organisateur | Disponible | Communication | [fiche](../guide/parametres-et-suivi-des-emails.md) |
+| Résumé des adresses refusées | Un email quotidien liste les adresses à corriger, et une alerte immédiate pour une personne attendue bientôt. | Organisateur | Disponible | Communication | [fiche](../guide/parametres-et-suivi-des-emails.md) |
 
-## Voir où il manque du monde
+## Combler
 
 Repérer les manques, trouver du monde et suivre les inscriptions.
 
 ### Repérer
 
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Tableau de bord | La page d'arrivée : ce qui presse, remplissage par événement, compteurs. | Organisateur | Disponible | [fiche](../guide/tableau-de-bord.md) |
-| Ce qui demande votre attention | Créneaux incomplets des 7 jours, demandes à valider, jalons en retard, du plus urgent au moins urgent. | Organisateur | Disponible | [fiche](../guide/tableau-de-bord.md) |
-| Où manque-t-il du monde ? | Postes vides et créneaux à compléter, ceux sous le minimum en tête. | Organisateur | Disponible | [fiche](../guide/ou-manque-t-il-du-monde.md) |
-| Aperçu de l'événement | « Il manque encore N personnes », points à traiter et prochaines étapes. | Organisateur | Disponible | [fiche](../guide/publier-un-evenement.md) |
-| Recherche globale | Ctrl + K ou Cmd + K : bénévoles, inscriptions, événements et créneaux. | Organisateur | Disponible | [fiche](../guide/rechercher.md) |
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Tableau de bord | La page d'arrivée : ce qui presse, remplissage par événement, compteurs. | Organisateur | Disponible | Suivi | [fiche](../guide/tableau-de-bord.md) |
+| Ce qui demande votre attention | Créneaux incomplets des 7 jours, demandes à valider, jalons en retard, du plus urgent au moins urgent. | Organisateur | Disponible | Suivi | [fiche](../guide/tableau-de-bord.md) |
+| Où manque-t-il du monde ? | Postes vides et créneaux à compléter, ceux sous le minimum en tête. | Organisateur | Disponible | Suivi | [fiche](../guide/ou-manque-t-il-du-monde.md) |
+| Aperçu de l'événement | « Il manque encore N personnes », points à traiter et prochaines étapes. | Organisateur | Disponible | Suivi | [fiche](../guide/publier-un-evenement.md) |
+| Recherche globale | Ctrl + K ou Cmd + K : bénévoles, inscriptions, événements et créneaux. | Organisateur | Disponible | Suivi | [fiche](../guide/rechercher.md) |
 
 ### Trouver du monde
 
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Chercher des bénévoles | Choisir des membres pour des créneaux à compléter et leur écrire en une fois. | Organisateur | Disponible | [fiche](../guide/ou-manque-t-il-du-monde.md#chercher-des-benevoles) |
-| « Je prends ce créneau » | Dans l'email, ouvre la page avec le créneau prêt à confirmer. | Bénévole | Disponible | [fiche](../guide/ou-manque-t-il-du-monde.md#chercher-des-benevoles) |
-| « Je ne peux pas » | Réponse par créneau, visible pour l'organisation sans retirer la personne de la liste. | Bénévole | Disponible | [fiche](../guide/ou-manque-t-il-du-monde.md#chercher-des-benevoles) |
-| Filtre « Inscrits aujourd'hui » | Ne garder que les membres déjà sur place. | Organisateur | Disponible | [fiche](../guide/ou-manque-t-il-du-monde.md#chercher-des-benevoles) |
-| Partager un créneau | Lien public vers un seul créneau ; peut accepter une inscription après la fermeture. | Organisateur | Disponible | [fiche](../guide/ou-manque-t-il-du-monde.md#partager-un-creneau-dans-un-groupe-de-discussion) |
-| Trouver un remplaçant | Depuis l'email de désistement, chercher quelqu'un pour la place restée vide. | Organisateur | Disponible | [fiche](../guide/ou-manque-t-il-du-monde.md#chercher-des-benevoles) |
-| Désistements regroupés | Plusieurs désistements rapprochés arrivent dans un seul email. | Organisateur | Disponible | [fiche](../guide/suivre-les-inscriptions.md) |
-| Désistement de dernière minute | Moins de 24 h avant : email immédiat, marqué « dernière minute ». | Organisateur | Disponible | [fiche](../guide/questions-frequentes-organisateurs.md#suivre-l-evenement) |
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Chercher des bénévoles | Choisir des membres pour des créneaux à compléter et leur écrire en une fois. | Organisateur | Disponible | Communication | [fiche](../guide/ou-manque-t-il-du-monde.md#chercher-des-benevoles) |
+| « Je prends ce créneau » | Dans l'email, ouvre la page avec le créneau prêt à confirmer. | Bénévole | Disponible | Communication | [fiche](../guide/ou-manque-t-il-du-monde.md#chercher-des-benevoles) |
+| « Je ne peux pas » | Réponse par créneau, visible pour l'organisation sans retirer la personne de la liste. | Bénévole | Disponible | Communication | [fiche](../guide/ou-manque-t-il-du-monde.md#chercher-des-benevoles) |
+| Filtre « Inscrits aujourd'hui » | Ne garder que les membres déjà sur place. | Organisateur | Disponible | Communication | [fiche](../guide/ou-manque-t-il-du-monde.md#chercher-des-benevoles) |
+| Partager un créneau | Lien public vers un seul créneau ; peut accepter une inscription après la fermeture. | Organisateur | Disponible | Communication | [fiche](../guide/ou-manque-t-il-du-monde.md#partager-un-creneau-dans-un-groupe-de-discussion) |
+| Trouver un remplaçant | Depuis l'email de désistement, chercher quelqu'un pour la place restée vide. | Organisateur | Disponible | Communication | [fiche](../guide/ou-manque-t-il-du-monde.md#chercher-des-benevoles) |
+| Désistements regroupés | Plusieurs désistements rapprochés arrivent dans un seul email. | Organisateur | Disponible | Communication | [fiche](../guide/suivre-les-inscriptions.md) |
+| Désistement de dernière minute | Moins de 24 h avant : email immédiat, marqué « dernière minute ». | Organisateur | Disponible | Communication | [fiche](../guide/questions-frequentes-organisateurs.md#suivre-l-evenement) |
 
 ### Suivre les inscriptions
 
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Suivi des inscriptions | Tableau filtrable par texte, poste et créneau, avec réponses et alertes de charge. | Organisateur | Disponible | [fiche](../guide/suivre-les-inscriptions.md) |
-| Actions par sélection | Cocher des lignes puis agir sur toute la sélection. | Organisateur | Disponible | [fiche](../guide/suivre-les-inscriptions.md) |
-| Demandes à valider | Accepter ou refuser, avec une note facultative au refus. | Organisateur | Disponible | [fiche](../guide/inscriptions-sur-validation.md#cote-organisation) |
-| Demandes en attente de confirmation | Les places tenues avant confirmation de l'adresse apparaissent à part, avec leur échéance. | Organisateur | Disponible | [fiche](../guide/suivre-les-inscriptions.md) |
-| Ajouter quelqu'un à la main | Placer un membre sur un ou plusieurs créneaux, conflits et limites signalés. | Organisateur | Disponible | [fiche](../guide/suivre-les-inscriptions.md#ajouter-quelqu-un-a-la-main) |
-| Retirer de leur créneau | Retrait groupé annulable pendant 10 secondes, email à chaque personne. | Organisateur | Disponible | [fiche](../guide/suivre-les-inscriptions.md) |
-| Rétablir une inscription annulée | Les annulations récentes se rétablissent depuis les inscriptions. | Organisateur | Disponible | [fiche](../guide/suivre-les-inscriptions.md#retablir-une-inscription-annulee) |
-| Renvoyer le lien | Réémettre le lien personnel des bénévoles sélectionnés. | Organisateur | Disponible | [fiche](../guide/suivre-les-inscriptions.md) |
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Suivi des inscriptions | Tableau filtrable par texte, poste et créneau, avec réponses et alertes de charge. | Organisateur | Disponible | Suivi | [fiche](../guide/suivre-les-inscriptions.md) |
+| Actions par sélection | Cocher des lignes puis agir sur toute la sélection. | Organisateur | Disponible | Suivi | [fiche](../guide/suivre-les-inscriptions.md) |
+| Demandes à valider | Accepter ou refuser, avec une note facultative au refus. | Organisateur | Disponible | Suivi | [fiche](../guide/inscriptions-sur-validation.md#cote-organisation) |
+| Demandes en attente de confirmation | Les places tenues avant confirmation de l'adresse apparaissent à part, avec leur échéance. | Organisateur | Disponible | Suivi | [fiche](../guide/suivre-les-inscriptions.md) |
+| Ajouter quelqu'un à la main | Placer un membre sur un ou plusieurs créneaux, conflits et limites signalés. | Organisateur | Disponible | Suivi | [fiche](../guide/suivre-les-inscriptions.md#ajouter-quelqu-un-a-la-main) |
+| Retirer de leur créneau | Retrait groupé annulable pendant 10 secondes, email à chaque personne. | Organisateur | Disponible | Suivi | [fiche](../guide/suivre-les-inscriptions.md) |
+| Rétablir une inscription annulée | Les annulations récentes se rétablissent depuis les inscriptions. | Organisateur | Disponible | Suivi | [fiche](../guide/suivre-les-inscriptions.md#retablir-une-inscription-annulee) |
+| Renvoyer le lien | Réémettre le lien personnel des bénévoles sélectionnés. | Organisateur | Disponible | Suivi | [fiche](../guide/suivre-les-inscriptions.md) |
 
-## Les grands événements
+## Jour J et après
 
-Fonctions avancées, à l'essai, pour les événements qui comptent beaucoup de postes ou de bénévoles.
-
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Disponibilités datées | Chaque membre indique ses plages libres date par date, par un lien personnel ; vous voyez qui a répondu. | Organisateur | Bêta | [fiche](../guide/recueillir-les-disponibilites.md) |
-| Relancer les disponibilités sans réponse | Renvoyer la demande aux personnes qui n'ont pas répondu, sauf à celles écrites il y a moins de 48 h. | Organisateur | Bêta | [fiche](../guide/recueillir-les-disponibilites.md#voir-qui-a-repondu) |
-| Corriger les disponibilités d'un membre | Saisir ou modifier les plages d'une personne à sa place ; une réponse changée après publication est signalée. | Organisateur | Bêta | [fiche](../guide/recueillir-les-disponibilites.md#voir-qui-a-repondu) |
-| Affecter selon les disponibilités | Placer les personnes en voyant leurs plages libres et les conflits. | Organisateur | Bêta | [fiche](../guide/recueillir-les-disponibilites.md#affecter-selon-les-disponibilites) |
-| Affectations en brouillon | Une ligne par personne, une colonne par date ; un brouillon ne prend aucune place et n'envoie rien. | Organisateur | Bêta | [fiche](../guide/recueillir-les-disponibilites.md#preparer-des-affectations-en-brouillon) |
-| Verrouiller un brouillon | Un brouillon verrouillé est gardé par toute nouvelle proposition de répartition. | Organisateur | Bêta | [fiche](../guide/recueillir-les-disponibilites.md#preparer-des-affectations-en-brouillon) |
-| Publication groupée | Tout publier d'un coup, ou rien si un point bloque ; un seul email par bénévole. | Organisateur | Bêta | [fiche](../guide/recueillir-les-disponibilites.md#publier-les-affectations) |
-| Proposition de répartition | Remplit les brouillons selon disponibilités, règles et objectif d'heures, et explique chaque place vide. | Organisateur | Bêta | [fiche](../guide/recueillir-les-disponibilites.md#generer-une-proposition-d-affectations) |
-| Pauses et charge protégées | Limites de travail continu, d'heures, de repos, de repas et de trajet ; toute affectation qui les dépasse est refusée. | Organisateur | Bêta | [fiche](../guide/suivre-les-inscriptions.md#protection-des-pauses-et-de-la-charge-beta) |
-| Limites personnelles de charge | Pour une personne, des limites plus strictes que celles de l'événement. | Organisateur | Bêta | [fiche](../guide/suivre-les-inscriptions.md#protection-des-pauses-et-de-la-charge-beta) |
-| Lieux des missions | Les lieux d'un événement et les temps de trajet entre eux, pour les règles de charge. | Organisateur | Bêta | [fiche](../guide/configurer-les-creneaux.md#lieux-des-missions-beta) |
-| Échanger un créneau | Deux bénévoles du même poste ou secteur échangent leurs créneaux, validation possible. | Bénévole | Bêta | [fiche](../guide/ma-page-personnelle.md#echanger-un-creneau) |
-
-## Tenir le jour J
-
-Pointage, imprévus, responsables et documents de terrain.
+Pointage, responsables, documents de terrain, puis bilans et archivage.
 
 ### Pointer les présences
 
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Page Jour J | Sur téléphone : créneaux en cours et des trois prochaines heures, qui est là, qui manque. | Organisateur | Disponible | [fiche](../guide/presences-le-jour-j.md) |
-| Présent, absent, parti | Quatre états notés en un geste, mis à jour sur tous les téléphones. | Accueil et responsables | Disponible | [fiche](../guide/presences-le-jour-j.md) |
-| Appeler un bénévole | Le numéro se touche directement depuis la page. | Accueil et responsables | Disponible | [fiche](../guide/presences-le-jour-j.md) |
-| Ajouter un besoin | Un créneau imprévu créé sur place, proposé aux inscrits du jour par email et notification. | Organisateur | Disponible | [fiche](../guide/presences-le-jour-j.md#ajouter-un-besoin) |
-| Présences depuis les inscriptions | Marquer présents ou annuler la présence en groupe. | Organisateur | Disponible | [fiche](../guide/presences-le-jour-j.md#depuis-les-inscriptions) |
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Page Jour J | Sur téléphone : créneaux en cours et des trois prochaines heures, qui est là, qui manque. | Organisateur | Disponible | Suivi | [fiche](../guide/presences-le-jour-j.md) |
+| Présent, absent, parti | Quatre états notés en un geste, mis à jour sur tous les téléphones. | Accueil et responsables | Disponible | Suivi | [fiche](../guide/presences-le-jour-j.md) |
+| Appeler un bénévole | Le numéro se touche directement depuis la page. | Accueil et responsables | Disponible | Suivi | [fiche](../guide/presences-le-jour-j.md) |
+| Ajouter un besoin | Un créneau imprévu créé sur place, proposé aux inscrits du jour par email et notification. | Organisateur | Disponible | Suivi | [fiche](../guide/presences-le-jour-j.md#ajouter-un-besoin) |
+| Présences depuis les inscriptions | Marquer présents ou annuler la présence en groupe. | Organisateur | Disponible | Suivi | [fiche](../guide/presences-le-jour-j.md#depuis-les-inscriptions) |
 
 ### Accueil et responsables
 
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Accès accueil | Une personne extérieure pointe les arrivées d'un seul événement ; accès limité dans le temps et révocable. | Accueil et responsables | Disponible | [fiche](../guide/acces-accueil-jour-j.md) |
-| Page de l'accueil | Nom et téléphone des personnes attendues, rien d'autre de l'espace. | Accueil et responsables | Disponible | [fiche](../guide/pointer-les-presences-a-l-accueil.md) |
-| Responsables de secteur | Un lien personnel sans compte pour suivre les inscrits d'un poste ou d'un secteur. | Accueil et responsables | Disponible | [fiche](../guide/responsables-de-secteur.md) |
-| Responsable de tout un secteur | Un seul responsable pour tous les postes d'un secteur. | Accueil et responsables | Option | [fiche](../guide/responsables-de-secteur.md#confier-tout-un-secteur) |
-| Rendre responsable | Désigner un inscrit responsable de son poste depuis les inscriptions. | Organisateur | Disponible | [fiche](../guide/responsables-de-secteur.md) |
-| Alerte aux responsables | Email à chaque nouvelle inscription et aux changements de réponses de leur poste. | Accueil et responsables | Disponible | [fiche](../guide/responsables-de-secteur.md) |
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Accès accueil | Une personne extérieure pointe les arrivées d'un seul événement ; accès limité dans le temps et révocable. | Accueil et responsables | Disponible | Accès et sécurité | [fiche](../guide/acces-accueil-jour-j.md) |
+| Page de l'accueil | Nom et téléphone des personnes attendues, rien d'autre de l'espace. | Accueil et responsables | Disponible | Accès et sécurité | [fiche](../guide/pointer-les-presences-a-l-accueil.md) |
+| Responsables de secteur | Un lien personnel sans compte pour suivre les inscrits d'un poste ou d'un secteur. | Accueil et responsables | Disponible | Accès et sécurité | [fiche](../guide/responsables-de-secteur.md) |
+| Responsable de tout un secteur | Un seul responsable pour tous les postes d'un secteur. | Accueil et responsables | Option | Accès et sécurité | [fiche](../guide/responsables-de-secteur.md#confier-tout-un-secteur) |
+| Rendre responsable | Désigner un inscrit responsable de son poste depuis les inscriptions. | Organisateur | Disponible | Accès et sécurité | [fiche](../guide/responsables-de-secteur.md) |
+| Alerte aux responsables | Email à chaque nouvelle inscription et aux changements de réponses de leur poste. | Accueil et responsables | Disponible | Communication | [fiche](../guide/responsables-de-secteur.md) |
 
 ### Documents à imprimer
 
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Planning imprimable | Frise par jour avec les prénoms, lisible en noir et blanc. | Organisateur | Disponible | [fiche](../guide/rapports-badges-et-resume.md#documents-a-imprimer) |
-| Feuilles de terrain | Par jour, par poste, par bénévole, semaine sur une page, feuille de présence ; aussi en CSV. | Organisateur | Disponible | [fiche](../guide/rapports-badges-et-resume.md#documents-a-imprimer) |
-| Planning de la semaine | Une semaine de permanences sur une page A4 : les jours en colonnes, les horaires par poste en lignes, les créneaux sous le minimum encadrés. | Organisateur | Disponible | [fiche](../guide/rapports-badges-et-resume.md#documents-a-imprimer) |
-| Badges | Dix par feuille A4 : prénom, poste, créneaux au choix, bandeau de couleur. | Organisateur | Disponible | [fiche](../guide/rapports-badges-et-resume.md#badges) |
-| Export PDF | Planning, récapitulatif par poste et liste des bénévoles, prêts à imprimer. | Organisateur | Disponible | [fiche](../guide/rapports-badges-et-resume.md) |
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Planning imprimable | Frise par jour avec les prénoms, lisible en noir et blanc. | Organisateur | Disponible | Documents | [fiche](../guide/rapports-badges-et-resume.md#documents-a-imprimer) |
+| Feuilles de terrain | Par jour, par poste, par bénévole, semaine sur une page, feuille de présence ; aussi en CSV. | Organisateur | Disponible | Documents | [fiche](../guide/rapports-badges-et-resume.md#documents-a-imprimer) |
+| Planning de la semaine | Une semaine de permanences sur une page A4 : les jours en colonnes, les horaires par poste en lignes, les créneaux sous le minimum encadrés. | Organisateur | Disponible | Documents | [fiche](../guide/rapports-badges-et-resume.md#documents-a-imprimer) |
+| Badges | Dix par feuille A4 : prénom, poste, créneaux au choix, bandeau de couleur. | Organisateur | Disponible | Documents | [fiche](../guide/rapports-badges-et-resume.md#badges) |
+| Export PDF | Planning, récapitulatif par poste et liste des bénévoles, prêts à imprimer. | Organisateur | Disponible | Documents | [fiche](../guide/rapports-badges-et-resume.md) |
 
-## Après l'événement
+### Après l'événement
 
-Bilans, attestations, journal et archivage.
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Résumé de l'événement | Bénévoles distincts, nouveaux et de retour, heures prévues et attestées, remplissage par poste. | Organisateur | Disponible | Documents | [fiche](../guide/rapports-badges-et-resume.md#resume-de-l-evenement) |
+| Attestation de bénévolat | Document imprimable pour un membre et une période ; deux créneaux simultanés comptés une fois. | Organisateur | Disponible | Documents | [fiche](../guide/gerer-les-membres.md#attestation-de-benevolat) |
+| Heures par bénévole | Export CSV sur une période, pour le rapport annuel. | Organisateur | Disponible | Documents | [fiche](../guide/gerer-les-membres.md#heures-par-benevole-pour-une-periode-csv) |
+| Valeur du travail bénévole | Estimation en CHF ou EUR au taux horaire choisi, dans le résumé et l'export des heures. | Organisateur | Option | Documents | [fiche](../guide/personnaliser-l-organisation.md#valorisation-du-benevolat) |
+| Journal de l'événement | Qui a fait quoi et quand : explorer, rejouer un état passé ou lire le récit d'une action. | Organisateur | Disponible | Suivi | [fiche](../guide/journal-de-l-evenement.md) |
+| Archive complète | L'événement entier en JSON, sans jetons. | Organisateur | Disponible | Documents | [fiche](../guide/exporter-et-conserver-ses-donnees.md) |
+| Archiver | Ranger un événement terminé, seul ou plusieurs à la fois depuis le tableau de bord. | Organisateur | Disponible | Données | [fiche](../guide/archiver-ou-supprimer-un-evenement.md#archiver) |
+| Désarchiver | Un événement archivé revient en brouillon, jamais directement publié. | Organisateur | Disponible | Données | [fiche](../guide/archiver-ou-supprimer-un-evenement.md#archiver) |
+| Supprimer définitivement | Réservé aux propriétaires et aux événements archivés. | Organisateur | Disponible | Données | [fiche](../guide/archiver-ou-supprimer-un-evenement.md#supprimer-definitivement) |
 
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Résumé de l'événement | Bénévoles distincts, nouveaux et de retour, heures prévues et attestées, remplissage par poste. | Organisateur | Disponible | [fiche](../guide/rapports-badges-et-resume.md#resume-de-l-evenement) |
-| Attestation de bénévolat | Document imprimable pour un membre et une période ; deux créneaux simultanés comptés une fois. | Organisateur | Disponible | [fiche](../guide/gerer-les-membres.md#attestation-de-benevolat) |
-| Heures par bénévole | Export CSV sur une période, pour le rapport annuel. | Organisateur | Disponible | [fiche](../guide/gerer-les-membres.md#heures-par-benevole-pour-une-periode-csv) |
-| Valeur du travail bénévole | Estimation en CHF ou EUR au taux horaire choisi, dans le résumé et l'export des heures. | Organisateur | Option | [fiche](../guide/personnaliser-l-organisation.md#valorisation-du-benevolat) |
-| Journal de l'événement | Qui a fait quoi et quand : explorer, rejouer un état passé ou lire le récit d'une action. | Organisateur | Disponible | [fiche](../guide/journal-de-l-evenement.md) |
-| Archive complète | L'événement entier en JSON, sans jetons. | Organisateur | Disponible | [fiche](../guide/exporter-et-conserver-ses-donnees.md) |
-| Archiver | Ranger un événement terminé, seul ou plusieurs à la fois depuis le tableau de bord. | Organisateur | Disponible | [fiche](../guide/archiver-ou-supprimer-un-evenement.md#archiver) |
-| Désarchiver | Un événement archivé revient en brouillon, jamais directement publié. | Organisateur | Disponible | [fiche](../guide/archiver-ou-supprimer-un-evenement.md#archiver) |
-| Supprimer définitivement | Réservé aux propriétaires et aux événements archivés. | Organisateur | Disponible | [fiche](../guide/archiver-ou-supprimer-un-evenement.md#supprimer-definitivement) |
+## Organisation et membres
 
-## Vos membres et leurs données
-
-Fiches, imports, doublons et données personnelles.
-
-### Fiches
-
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Fiches membres | Coordonnées, étiquettes, notes internes et disponibilités générales. | Organisateur | Disponible | [fiche](../guide/gerer-les-membres.md) |
-| Liste triable | Tri par prénom, nom, heures prévues, heures attestées, dernière participation. | Organisateur | Disponible | [fiche](../guide/gerer-les-membres.md) |
-| Recherche et étiquettes | Recherche par texte, filtre par étiquette. | Organisateur | Disponible | [fiche](../guide/gerer-les-membres.md) |
-| Import CSV ou Excel | Aperçu de ce qui sera créé, mis à jour ou ignoré avant l'import. | Organisateur | Disponible | [fiche](../guide/gerer-les-membres.md) |
-| Activité d'un membre | Chronologie de ses invitations, réponses, inscriptions et présences. | Organisateur | Disponible | [fiche](../guide/gerer-les-membres.md) |
-| Export des membres | Liste complète à tout moment. | Organisateur | Disponible | [fiche](../guide/exporter-et-conserver-ses-donnees.md) |
-
-### Doublons et suppressions
-
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Doublons possibles | Repérés par nom, téléphone et email. | Organisateur | Disponible | [fiche](../guide/doublons-et-fusion.md#doublons-possibles) |
-| Fusion de fiches | Champ par champ, par un propriétaire, sans perdre d'inscription. | Organisateur | Disponible | [fiche](../guide/doublons-et-fusion.md#fusionner-deux-fiches-en-double) |
-| Supprimer une fiche | Une fiche sans inscription se supprime définitivement. | Organisateur | Disponible | [fiche](../guide/effacer-ou-supprimer-un-membre.md#supprimer-une-fiche) |
-| Suppression en masse | Les membres qui ont des inscriptions sont laissés et nommés. | Organisateur | Disponible | [fiche](../guide/effacer-ou-supprimer-un-membre.md#supprimer-plusieurs-fiches-en-une-fois) |
-| Désactivation en masse | Réversible, sans email. | Organisateur | Disponible | [fiche](../guide/effacer-ou-supprimer-un-membre.md#desactiver-plusieurs-fiches-en-une-fois) |
-
-### Données personnelles
-
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Effacement sur demande | Les données personnelles disparaissent, les inscriptions restent anonymes pour les chiffres. | Organisateur | Disponible | [fiche](../guide/effacer-ou-supprimer-un-membre.md#effacer-les-donnees-personnelles-d-un-membre) |
-| Durées de conservation | Données anonymisées 3 ans après la fin d'un événement. | Organisateur | Disponible | [fiche](../guide/exporter-et-conserver-ses-donnees.md#durees-de-conservation) |
-
-## Votre organisation
-
-L'espace, l'équipe, l'apparence et les paramètres par défaut.
+L'espace, l'équipe, les paramètres par défaut, les fiches et les données personnelles.
 
 ### Espace et équipe
 
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Demande d'espace | Une association crée son espace en ligne ; publication après une courte vérification. | Organisateur | Disponible | [fiche](../guide/creer-son-espace.md) |
-| Premiers pas | Liste de mise en place, dans l'ordre, jusqu'au premier lien partagé. | Organisateur | Disponible | [fiche](../guide/premiers-pas.md) |
-| Connexion | Email et mot de passe, tentatives limitées, mot de passe oublié. | Organisateur | Disponible | [fiche](../guide/se-connecter.md) |
-| Changer son mot de passe | Depuis « Mon compte » ; les autres sessions sont déconnectées. | Organisateur | Disponible | [fiche](../guide/se-connecter.md) |
-| Organisateurs et propriétaires | Deux rôles : préparer et suivre, ou régler en plus l'espace et l'équipe. | Organisateur | Disponible | [fiche](../guide/equipe-d-organisation.md) |
-| Inviter un organisateur | Lien d'activation par email, valable 7 jours. | Organisateur | Disponible | [fiche](../guide/equipe-d-organisation.md) |
-| Journal d'activité | Changements sur les membres et les comptes organisateurs, sans données personnelles. | Organisateur | Disponible | [fiche](../guide/journal-d-activite-de-l-organisation.md) |
-| Export du journal d'activité | Tout le journal de l'organisation en CSV, du plus ancien au plus récent. | Organisateur | Disponible | [fiche](../guide/journal-d-activite-de-l-organisation.md) |
-| Données séparées | Chaque organisation ne voit que ses propres données. | Organisateur | Disponible | [fiche](/legal/privacy) |
-| Espace inutilisé | Un espace sans activité depuis 18 mois et sans événement prévu peut être signalé puis désactivé, si l'opérateur active cette vérification. | Organisateur | Option | [fiche](../guide/exporter-et-conserver-ses-donnees.md#un-espace-qui-n-est-plus-utilise) |
-| Garder ou réactiver son espace | « Conserver mon organisation » depuis le message d'avertissement, ou un lien reçu par email pour réactiver un espace désactivé. | Organisateur | Disponible | [fiche](../guide/exporter-et-conserver-ses-donnees.md#un-espace-qui-n-est-plus-utilise) |
-| Supprimer l'organisation | Fermer l'espace et effacer ses données. | Organisateur | Disponible | [fiche](../guide/exporter-et-conserver-ses-donnees.md#supprimer-une-organisation) |
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Demande d'espace | Une association crée son espace en ligne ; publication après une courte vérification. | Organisateur | Disponible | Accès et sécurité | [fiche](../guide/creer-son-espace.md) |
+| Premiers pas | Liste de mise en place, dans l'ordre, jusqu'au premier lien partagé. | Organisateur | Disponible | Accès et sécurité | [fiche](../guide/premiers-pas.md) |
+| Connexion | Email et mot de passe, tentatives limitées, mot de passe oublié. | Organisateur | Disponible | Accès et sécurité | [fiche](../guide/se-connecter.md) |
+| Changer son mot de passe | Depuis « Mon compte » ; les autres sessions sont déconnectées. | Organisateur | Disponible | Accès et sécurité | [fiche](../guide/se-connecter.md) |
+| Organisateurs et propriétaires | Deux rôles : préparer et suivre, ou régler en plus l'espace et l'équipe. | Organisateur | Disponible | Accès et sécurité | [fiche](../guide/equipe-d-organisation.md) |
+| Inviter un organisateur | Lien d'activation par email, valable 7 jours. | Organisateur | Disponible | Accès et sécurité | [fiche](../guide/equipe-d-organisation.md) |
+| Journal d'activité | Changements sur les membres et les comptes organisateurs, sans données personnelles. | Organisateur | Disponible | Suivi | [fiche](../guide/journal-d-activite-de-l-organisation.md) |
+| Export du journal d'activité | Tout le journal de l'organisation en CSV, du plus ancien au plus récent. | Organisateur | Disponible | Documents | [fiche](../guide/journal-d-activite-de-l-organisation.md) |
+| Données séparées | Chaque organisation ne voit que ses propres données. | Organisateur | Disponible | Données | [fiche](/legal/privacy) |
+| Espace inutilisé | Un espace sans activité depuis 18 mois et sans événement prévu peut être signalé puis désactivé, si l'opérateur active cette vérification. | Organisateur | Option | Données | [fiche](../guide/exporter-et-conserver-ses-donnees.md#un-espace-qui-n-est-plus-utilise) |
+| Garder ou réactiver son espace | « Conserver mon organisation » depuis le message d'avertissement, ou un lien reçu par email pour réactiver un espace désactivé. | Organisateur | Disponible | Données | [fiche](../guide/exporter-et-conserver-ses-donnees.md#un-espace-qui-n-est-plus-utilise) |
+| Supprimer l'organisation | Fermer l'espace et effacer ses données. | Organisateur | Disponible | Données | [fiche](../guide/exporter-et-conserver-ses-donnees.md#supprimer-une-organisation) |
 
 ### Apparence et paramètres par défaut
 
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Adresse de l'organisation | Sous-domaine du type votre-association.benevol.app ; les anciennes adresses redirigent. | Organisateur | Disponible | [fiche](../guide/personnaliser-l-organisation.md#nom-et-adresse-de-l-organisation) |
-| Logo | PNG ou JPEG, affiché sur les pages publiques. | Organisateur | Disponible | [fiche](../guide/personnaliser-l-organisation.md#logo-de-l-organisation) |
-| Titre de la page publique | Le titre en haut de la page de l'organisation. | Organisateur | Disponible | [fiche](../guide/personnaliser-l-organisation.md#titre-de-la-page-publique) |
-| Fuseau horaire | Pour que rappels, horaires et échéances tombent juste. | Organisateur | Disponible | [fiche](../guide/personnaliser-l-organisation.md#fuseau-horaire) |
-| Convention par défaut | Texte éditable, assurance RC de l'organisation ou de chaque bénévole. | Organisateur | Disponible | [fiche](../guide/convention-des-benevoles.md) |
-| « Qui est inscrit » par défaut | Réglage par défaut pour les nouveaux événements. | Organisateur | Disponible | [fiche](../guide/personnaliser-l-organisation.md#qui-est-inscrit-parametre-par-defaut) |
-| Secteurs par défaut | Activer les secteurs pour tous les nouveaux événements. | Organisateur | Disponible | [fiche](../guide/personnaliser-l-organisation.md#secteurs-parametre-par-defaut) |
-| Pauses et charge par défaut | Les limites de pauses et de charge de l'organisation, recopiées dans chaque nouvel événement. | Organisateur | Bêta | [fiche](../guide/personnaliser-l-organisation.md#protection-des-pauses-et-de-la-charge-valeurs-par-defaut) |
-| Échanges de créneaux par défaut | Autoriser ou non les demandes d'échange dans les nouveaux événements. | Organisateur | Bêta | [fiche](../guide/personnaliser-l-organisation.md#echanges-de-creneaux-parametre-par-defaut) |
-| Fonctions bêta | Un propriétaire fait participer l'organisation, puis active chaque fonction événement par événement. | Organisateur | Disponible | [fiche](../guide/personnaliser-l-organisation.md#fonctions-beta) |
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Adresse de l'organisation | Sous-domaine du type votre-association.benevol.app ; les anciennes adresses redirigent. | Organisateur | Disponible | Paramètres | [fiche](../guide/personnaliser-l-organisation.md#nom-et-adresse-de-l-organisation) |
+| Logo | PNG ou JPEG, affiché sur les pages publiques. | Organisateur | Disponible | Paramètres | [fiche](../guide/personnaliser-l-organisation.md#logo-de-l-organisation) |
+| Titre de la page publique | Le titre en haut de la page de l'organisation. | Organisateur | Disponible | Paramètres | [fiche](../guide/personnaliser-l-organisation.md#titre-de-la-page-publique) |
+| Fuseau horaire | Pour que rappels, horaires et échéances tombent juste. | Organisateur | Disponible | Paramètres | [fiche](../guide/personnaliser-l-organisation.md#fuseau-horaire) |
+| Convention par défaut | Texte éditable, assurance RC de l'organisation ou de chaque bénévole. | Organisateur | Disponible | Paramètres | [fiche](../guide/convention-des-benevoles.md) |
+| « Qui est inscrit » par défaut | Réglage par défaut pour les nouveaux événements. | Organisateur | Disponible | Paramètres | [fiche](../guide/personnaliser-l-organisation.md#qui-est-inscrit-parametre-par-defaut) |
+| Secteurs par défaut | Activer les secteurs pour tous les nouveaux événements. | Organisateur | Disponible | Paramètres | [fiche](../guide/personnaliser-l-organisation.md#secteurs-parametre-par-defaut) |
+| Pauses et charge par défaut | Les limites de pauses et de charge de l'organisation, recopiées dans chaque nouvel événement. | Organisateur | Bêta | Paramètres | [fiche](../guide/personnaliser-l-organisation.md#protection-des-pauses-et-de-la-charge-valeurs-par-defaut) |
+| Échanges de créneaux par défaut | Autoriser ou non les demandes d'échange dans les nouveaux événements. | Organisateur | Bêta | Paramètres | [fiche](../guide/personnaliser-l-organisation.md#echanges-de-creneaux-parametre-par-defaut) |
+| Fonctions bêta | Un propriétaire fait participer l'organisation, puis active chaque fonction événement par événement. | Organisateur | Disponible | Paramètres | [fiche](../guide/personnaliser-l-organisation.md#fonctions-beta) |
 
 ### Aide
 
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Aide contextuelle | Chaque écran principal a un lien « Aide » vers sa fiche. | Organisateur | Disponible | [fiche](../guide/aide-et-retours.md#aide-depuis-chaque-ecran) |
-| Signaler un problème | Une adresse, sans compte à créer. | Organisateur | Disponible | [fiche](../guide/aide-et-retours.md#signaler-un-probleme-ou-proposer-une-amelioration) |
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Aide contextuelle | Chaque écran principal a un lien « Aide » vers sa fiche. | Organisateur | Disponible | Site et aide | [fiche](../guide/aide-et-retours.md#aide-depuis-chaque-ecran) |
+| Signaler un problème | Une adresse, sans compte à créer. | Organisateur | Disponible | Site et aide | [fiche](../guide/aide-et-retours.md#signaler-un-probleme-ou-proposer-une-amelioration) |
 
-## Le site et la documentation
+### Fiches des membres
 
-Ce que trouve un visiteur de benevol.app.
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Fiches membres | Coordonnées, étiquettes, notes internes et disponibilités générales. | Organisateur | Disponible | Données | [fiche](../guide/gerer-les-membres.md) |
+| Liste triable | Tri par prénom, nom, heures prévues, heures attestées, dernière participation. | Organisateur | Disponible | Données | [fiche](../guide/gerer-les-membres.md) |
+| Recherche et étiquettes | Recherche par texte, filtre par étiquette. | Organisateur | Disponible | Données | [fiche](../guide/gerer-les-membres.md) |
+| Import CSV ou Excel | Aperçu de ce qui sera créé, mis à jour ou ignoré avant l'import. | Organisateur | Disponible | Documents | [fiche](../guide/gerer-les-membres.md) |
+| Activité d'un membre | Chronologie de ses invitations, réponses, inscriptions et présences. | Organisateur | Disponible | Données | [fiche](../guide/gerer-les-membres.md) |
+| Export des membres | Liste complète à tout moment. | Organisateur | Disponible | Documents | [fiche](../guide/exporter-et-conserver-ses-donnees.md) |
 
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Fonctionnalités | Présentation publique par besoins. | Tout le monde | Disponible | [fiche](/fonctionnalites) |
-| Pour qui ? | Une page par situation : fête de village, festival, course, commune, permanences. | Tout le monde | Disponible | [fiche](/pour-qui) |
-| Tarifs | Gratuit ; comment le projet est financé. | Tout le monde | Disponible | [fiche](/tarifs) |
-| Tableur ou outil dédié ? | Quand un tableur suffit, quand il devient lourd. | Tout le monde | Disponible | [fiche](/tableur-ou-outil-dedie) |
-| Guides organisateur et bénévole | Une fiche par tâche, avec captures, vidéos et FAQ. | Tout le monde | Disponible | [fiche](/doc) |
-| Tutoriels vidéo | Chaque étape en quelques minutes, avec transcription. | Tout le monde | Disponible | [fiche](/videos) |
-| Se former en une heure | Un parcours de treize vidéos, dans l'ordre d'une première activité. | Tout le monde | Disponible | [fiche](/se-former) |
-| Avis sur les vidéos | « Cette vidéo vous a-t-elle été utile ? » sous chaque tutoriel, réponse anonyme. | Tout le monde | Disponible | [fiche](/videos) |
-| Guides pratiques | Méthodes qui marchent aussi sans logiciel. | Tout le monde | Disponible | [fiche](/ressources) |
-| Nouveautés | Ce que chaque version apporte, avec sa date. | Tout le monde | Disponible | [fiche](/nouveautes) |
-| Blog | Newsletters archivées, avec flux Atom. | Tout le monde | Disponible | [fiche](/blog) |
-| Chiffres | Les totaux de la plateforme, datés, sans donnée d'une organisation ou d'une personne. | Tout le monde | Disponible | [fiche](/chiffres) |
-| Manifeste | Pourquoi le projet existe. | Tout le monde | Disponible | [fiche](/manifeste) |
-| Citer benevol.app | Le nom et des descriptions prêtes à citer. | Tout le monde | Disponible | [fiche](/citer) |
-| Continuité du service | Sauvegardes, comment ne pas dépendre du service le jour J, et ce qui n'est pas garanti. | Tout le monde | Disponible | [fiche](/continuite-du-service) |
-| Accessibilité | Clavier et lecteurs d'écran ; limites connues déclarées. | Tout le monde | Disponible | [fiche](/accessibilite) |
-| Confidentialité et conditions | Politique de confidentialité et conditions d'utilisation. | Tout le monde | Disponible | [fiche](/legal/privacy) |
-| Accord de sous-traitance | RGPD et loi suisse, avec la liste des sous-traitants. | Organisateur | Disponible | [fiche](/legal/sous-traitance) |
-| Version Markdown des pages | Chaque page publique existe aussi en Markdown, pour les assistants IA. | Tout le monde | Disponible | [fiche](/fonctionnalites) |
-| Thème clair ou sombre | Sur la documentation, mémorisé d'une visite à l'autre. | Tout le monde | Disponible | [fiche](/doc) |
+### Doublons et suppressions
 
-## La plateforme
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Doublons possibles | Repérés par nom, téléphone et email. | Organisateur | Disponible | Données | [fiche](../guide/doublons-et-fusion.md#doublons-possibles) |
+| Fusion de fiches | Champ par champ, par un propriétaire, sans perdre d'inscription. | Organisateur | Disponible | Données | [fiche](../guide/doublons-et-fusion.md#fusionner-deux-fiches-en-double) |
+| Supprimer une fiche | Une fiche sans inscription se supprime définitivement. | Organisateur | Disponible | Données | [fiche](../guide/effacer-ou-supprimer-un-membre.md#supprimer-une-fiche) |
+| Suppression en masse | Les membres qui ont des inscriptions sont laissés et nommés. | Organisateur | Disponible | Données | [fiche](../guide/effacer-ou-supprimer-un-membre.md#supprimer-plusieurs-fiches-en-une-fois) |
+| Désactivation en masse | Réversible, sans email. | Organisateur | Disponible | Données | [fiche](../guide/effacer-ou-supprimer-un-membre.md#desactiver-plusieurs-fiches-en-une-fois) |
 
-Super admin, sécurité, exploitation et auto-hébergement.
+### Données personnelles
+
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Effacement sur demande | Les données personnelles disparaissent, les inscriptions restent anonymes pour les chiffres. | Organisateur | Disponible | Données | [fiche](../guide/effacer-ou-supprimer-un-membre.md#effacer-les-donnees-personnelles-d-un-membre) |
+| Durées de conservation | Données anonymisées 3 ans après la fin d'un événement. | Organisateur | Disponible | Données | [fiche](../guide/exporter-et-conserver-ses-donnees.md#durees-de-conservation) |
+
+## Site et plateforme
+
+Ce que trouve un visiteur de benevol.app, et ce que gère l'opérateur du service.
+
+### Le site et la documentation
+
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Fonctionnalités | Présentation publique par besoins. | Tout le monde | Disponible | Site et aide | [fiche](/fonctionnalites) |
+| Pour qui ? | Une page par situation : fête de village, festival, course, commune, permanences. | Tout le monde | Disponible | Site et aide | [fiche](/pour-qui) |
+| Tarifs | Gratuit ; comment le projet est financé. | Tout le monde | Disponible | Site et aide | [fiche](/tarifs) |
+| Tableur ou outil dédié ? | Quand un tableur suffit, quand il devient lourd. | Tout le monde | Disponible | Site et aide | [fiche](/tableur-ou-outil-dedie) |
+| Guides organisateur et bénévole | Une fiche par tâche, avec captures, vidéos et FAQ. | Tout le monde | Disponible | Site et aide | [fiche](/doc) |
+| Tutoriels vidéo | Chaque étape en quelques minutes, avec transcription. | Tout le monde | Disponible | Site et aide | [fiche](/videos) |
+| Se former en une heure | Un parcours de treize vidéos, dans l'ordre d'une première activité. | Tout le monde | Disponible | Site et aide | [fiche](/se-former) |
+| Avis sur les vidéos | « Cette vidéo vous a-t-elle été utile ? » sous chaque tutoriel, réponse anonyme. | Tout le monde | Disponible | Site et aide | [fiche](/videos) |
+| Guides pratiques | Méthodes qui marchent aussi sans logiciel. | Tout le monde | Disponible | Site et aide | [fiche](/ressources) |
+| Nouveautés | Ce que chaque version apporte, avec sa date. | Tout le monde | Disponible | Site et aide | [fiche](/nouveautes) |
+| Blog | Newsletters archivées, avec flux Atom. | Tout le monde | Disponible | Site et aide | [fiche](/blog) |
+| Chiffres | Les totaux de la plateforme, datés, sans donnée d'une organisation ou d'une personne. | Tout le monde | Disponible | Site et aide | [fiche](/chiffres) |
+| Manifeste | Pourquoi le projet existe. | Tout le monde | Disponible | Site et aide | [fiche](/manifeste) |
+| Citer benevol.app | Le nom et des descriptions prêtes à citer. | Tout le monde | Disponible | Site et aide | [fiche](/citer) |
+| Continuité du service | Sauvegardes, comment ne pas dépendre du service le jour J, et ce qui n'est pas garanti. | Tout le monde | Disponible | Site et aide | [fiche](/continuite-du-service) |
+| Accessibilité | Clavier et lecteurs d'écran ; limites connues déclarées. | Tout le monde | Disponible | Site et aide | [fiche](/accessibilite) |
+| Confidentialité et conditions | Politique de confidentialité et conditions d'utilisation. | Tout le monde | Disponible | Site et aide | [fiche](/legal/privacy) |
+| Accord de sous-traitance | RGPD et loi suisse, avec la liste des sous-traitants. | Organisateur | Disponible | Site et aide | [fiche](/legal/sous-traitance) |
+| Version Markdown des pages | Chaque page publique existe aussi en Markdown, pour les assistants IA. | Tout le monde | Disponible | Site et aide | [fiche](/fonctionnalites) |
+| Thème clair ou sombre | Sur la documentation, mémorisé d'une visite à l'autre. | Tout le monde | Disponible | Site et aide | [fiche](/doc) |
 
 ### Espaces et organisations
 
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Espaces en attente | Valider ou refuser un nouvel espace ; alerte à l'opérateur. | Super admin | Disponible | [fiche](../../docs/inscription-libre-service.md) |
-| Validation automatique | Option temporaire qui valide seule un nouvel espace après quelques minutes. | Super admin | Option | [fiche](../../docs/inscription-libre-service.md) |
-| Fermer les inscriptions d'espaces | Interrupteur sans déploiement. | Super admin | Disponible | [fiche](../../docs/inscription-libre-service.md) |
-| Liste de blocage | Adresse, domaine ou IP, avec raison et expiration. | Super admin | Disponible | [fiche](../../docs/inscription-libre-service.md) |
-| Liste des organisations | État, activité, propriétaire et compteurs, triable et filtrable. | Super admin | Disponible | [fiche](../../docs/roles-et-permissions.md) |
-| Gérer une organisation | Créer, renommer, désactiver, suspendre pour abus, basculer dans son espace. | Super admin | Disponible | [fiche](../../docs/roles-et-permissions.md) |
-| Ouvrir une fonction bêta | Une case par fonction livrée et encore à l'essai. | Super admin | Disponible | [fiche](../guide/personnaliser-l-organisation.md#fonctions-beta) |
-| Journal de l'opérateur | Toutes les décisions de l'espace super admin. | Super admin | Disponible | [fiche](../../docs/roles-et-permissions.md) |
-| Statistiques | Charge actuelle, croissance, inscriptions, 10 prochains événements ; aucune donnée de bénévole. | Super admin | Disponible | [fiche](../../docs/roles-et-permissions.md) |
-| Nouveautés aux organisateurs | Email de nouveautés en Markdown, test, envoi, désabonnement. | Super admin | Disponible | [fiche](../../docs/maintenance.md) |
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Espaces en attente | Valider ou refuser un nouvel espace ; alerte à l'opérateur. | Super admin | Disponible | Exploitation | [fiche](../../docs/inscription-libre-service.md) |
+| Validation automatique | Option temporaire qui valide seule un nouvel espace après quelques minutes. | Super admin | Option | Exploitation | [fiche](../../docs/inscription-libre-service.md) |
+| Fermer les inscriptions d'espaces | Interrupteur sans déploiement. | Super admin | Disponible | Exploitation | [fiche](../../docs/inscription-libre-service.md) |
+| Liste de blocage | Adresse, domaine ou IP, avec raison et expiration. | Super admin | Disponible | Exploitation | [fiche](../../docs/inscription-libre-service.md) |
+| Liste des organisations | État, activité, propriétaire et compteurs, triable et filtrable. | Super admin | Disponible | Exploitation | [fiche](../../docs/roles-et-permissions.md) |
+| Gérer une organisation | Créer, renommer, désactiver, suspendre pour abus, basculer dans son espace. | Super admin | Disponible | Exploitation | [fiche](../../docs/roles-et-permissions.md) |
+| Ouvrir une fonction bêta | Une case par fonction livrée et encore à l'essai. | Super admin | Disponible | Paramètres | [fiche](../guide/personnaliser-l-organisation.md#fonctions-beta) |
+| Journal de l'opérateur | Toutes les décisions de l'espace super admin. | Super admin | Disponible | Suivi | [fiche](../../docs/roles-et-permissions.md) |
+| Statistiques | Charge actuelle, croissance, inscriptions, 10 prochains événements ; aucune donnée de bénévole. | Super admin | Disponible | Suivi | [fiche](../../docs/roles-et-permissions.md) |
+| Nouveautés aux organisateurs | Email de nouveautés en Markdown, test, envoi, désabonnement. | Super admin | Disponible | Communication | [fiche](../../docs/maintenance.md) |
 
 ### Exploitation
 
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Santé du service | Base, file d'emails, tâches planifiées, sauvegardes, ressources du serveur. | Super admin | Disponible | [fiche](../../docs/maintenance.md) |
-| Alertes à l'opérateur | Notification sur téléphone et email : nouvel espace, demande de publication, plafond d'envoi atteint, sauvegarde manquée, espace bientôt désactivé. | Super admin | Disponible | [fiche](../../docs/configuration.md) |
-| Nouvelle version disponible | Vérification quotidienne pour les instances auto-hébergées, bannière et email. | Super admin | Disponible | [fiche](../../docs/maintenance.md) |
-| Mode maintenance | La plateforme peut être gelée le temps d'une restauration de la base ou d'un déménagement vers une autre machine. | Super admin | Disponible | [fiche](../../docs/deploiement.md) |
-| Auto-hébergement | Docker Compose ou Kubernetes, migrations automatiques. | Super admin | Disponible | [fiche](../../docs/auto-hebergement.md) |
-| Sauvegarde et restauration | Sauvegarde nocturne de la base et restauration sur un serveur neuf, pour une instance auto-hébergée. | Super admin | Disponible | [fiche](../../docs/auto-hebergement.md) |
-| Licence AGPL | Code ouvert, publié sur GitHub. | Tout le monde | Disponible | [fiche](/logiciel-libre-benevoles) |
-| Plafonds d'envoi | Limites d'emails par heure, chaque dépassement noté. | Super admin | Disponible | [fiche](../../docs/configuration.md) |
-| Conservation automatique | Nettoyage nocturne selon des durées documentées. | Super admin | Disponible | [fiche](../../docs/retention.md) |
-| Hébergement en France | Sauvegarde chiffrée en Suisse, aucun cookie de pistage. | Tout le monde | Disponible | [fiche](/legal/sous-traitants) |
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Santé du service | Base, file d'emails, tâches planifiées, sauvegardes, ressources du serveur. | Super admin | Disponible | Exploitation | [fiche](../../docs/maintenance.md) |
+| Alertes à l'opérateur | Notification sur téléphone et email : nouvel espace, demande de publication, plafond d'envoi atteint, sauvegarde manquée, espace bientôt désactivé. | Super admin | Disponible | Communication | [fiche](../../docs/configuration.md) |
+| Nouvelle version disponible | Vérification quotidienne pour les instances auto-hébergées, bannière et email. | Super admin | Disponible | Exploitation | [fiche](../../docs/maintenance.md) |
+| Mode maintenance | La plateforme peut être gelée le temps d'une restauration de la base ou d'un déménagement vers une autre machine. | Super admin | Disponible | Exploitation | [fiche](../../docs/deploiement.md) |
+| Auto-hébergement | Docker Compose ou Kubernetes, migrations automatiques. | Super admin | Disponible | Exploitation | [fiche](../../docs/auto-hebergement.md) |
+| Sauvegarde et restauration | Sauvegarde nocturne de la base et restauration sur un serveur neuf, pour une instance auto-hébergée. | Super admin | Disponible | Exploitation | [fiche](../../docs/auto-hebergement.md) |
+| Licence AGPL | Code ouvert, publié sur GitHub. | Tout le monde | Disponible | Exploitation | [fiche](/logiciel-libre-benevoles) |
+| Plafonds d'envoi | Limites d'emails par heure, chaque dépassement noté. | Super admin | Disponible | Exploitation | [fiche](../../docs/configuration.md) |
+| Conservation automatique | Nettoyage nocturne selon des durées documentées. | Super admin | Disponible | Données | [fiche](../../docs/retention.md) |
+| Hébergement en France | Sauvegarde chiffrée en Suisse, aucun cookie de pistage. | Tout le monde | Disponible | Données | [fiche](/legal/sous-traitants) |
 
 ### Sécurité
 
-| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |
-|---|---|---|---|---|
-| Double authentification | Code d'application et codes de secours pour le super admin. | Super admin | Disponible | [fiche](../../docs/double-authentification.md) |
-| Jetons chiffrés | Liens personnels stockés en empreinte et chiffrés, avec rotation de clé. | Super admin | Disponible | [fiche](../../docs/architecture.md) |
-| Jetons hors des journaux | Les adresses à jeton ne sont pas écrites dans les journaux d'accès. | Super admin | Disponible | [fiche](../../docs/architecture.md) |
-| En-têtes de sécurité | Politique de scripts, protection contre l'affichage dans un cadre. | Super admin | Disponible | [fiche](../../SECURITY.md) |
+| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
+|---|---|---|---|---|---|
+| Double authentification | Code d'application et codes de secours pour le super admin. | Super admin | Disponible | Accès et sécurité | [fiche](../../docs/double-authentification.md) |
+| Jetons chiffrés | Liens personnels stockés en empreinte et chiffrés, avec rotation de clé. | Super admin | Disponible | Accès et sécurité | [fiche](../../docs/architecture.md) |
+| Jetons hors des journaux | Les adresses à jeton ne sont pas écrites dans les journaux d'accès. | Super admin | Disponible | Accès et sécurité | [fiche](../../docs/architecture.md) |
+| En-têtes de sécurité | Politique de scripts, protection contre l'affichage dans un cadre. | Super admin | Disponible | Accès et sécurité | [fiche](../../SECURITY.md) |
