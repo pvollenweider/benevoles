@@ -47,6 +47,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Vidéo du calendrier refilmée** : la carte « Mon calendrier » montre le libellé actuel du téléchargement du planning (#1437).
 - **Helpers partagés d'erreurs d'API** (#1704) : `notFoundResponse` et `tooManyRequestsResponse` (`src/lib/api-error.ts`) remplacent les réponses 404 et 429 écrites à la main dans `src/app/api/admin/events`. Aucun texte ni statut ne change. <!-- interne -->
 - **Réponses 404 de l’API des membres** (#1704). Les routes de gestion des membres réutilisent `notFoundResponse` pour les réponses « Non trouvé ». <!-- interne -->
+- **Vidéo du calendrier sur YouTube** (#1437) : la version refilmée (révision 5) est en ligne sur la chaîne, avec ses sous-titres et sa vignette ; l'ancienne version passe en non répertoriée. <!-- interne -->
 
 ### Corrigé
 
