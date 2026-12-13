@@ -11,6 +11,9 @@
  */
 import { embedFlowParams } from "./embed"
 import { setUpdatedParams, type SignupUpdates } from "./signup-updates"
+import { outcomeHeading, readOutcome, UNPROVEN_HEADING } from "./signup-outcome"
+import { confirmationRequestNotice } from "./signup-confirmation"
+import { tokenOrNull } from "./token-path"
 
 export interface SignupResult {
   editToken?: string | null
@@ -76,4 +79,16 @@ export function successBackLink(eventSlug: string, current: URLSearchParams, emb
  */
 export function showsPersonalLinkEmailNote(o: { hasToken: boolean; embed: boolean; waitlistOnly: boolean }): boolean {
   return !o.waitlistOnly && (o.embed || !o.hasToken)
+}
+
+/**
+ * The heading of the confirmation page, from its address (#1707): the page's h1 and its tab title
+ * are this one string, so a screen reader hears the outcome on arrival, not the site's name.
+ * Without a personal link in the address (a public sign-up without proof of the address), the
+ * heading stays the neutral one, or asks to check the emails when a confirmation is awaited.
+ */
+export function successHeading(params: { get(name: string): string | null }): string {
+  const outcome = readOutcome(params)
+  if (tokenOrNull(params.get("token"))) return outcomeHeading(outcome)
+  return outcome.emailConfirmation ? confirmationRequestNotice({ held: outcome.held, waiting: outcome.waiting, deadline: null }).heading : UNPROVEN_HEADING
 }

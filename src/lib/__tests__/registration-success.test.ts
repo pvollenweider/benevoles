@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest"
-import { showsPersonalLinkEmailNote, successBackLink, successPath } from "../registration-success"
+import { showsPersonalLinkEmailNote, successBackLink, successHeading, successPath } from "../registration-success"
+import { UNPROVEN_HEADING } from "../signup-outcome"
 
 const query = (path: string) => new URLSearchParams(path.split("?")[1] ?? "")
 
@@ -85,5 +86,29 @@ describe("showsPersonalLinkEmailNote", () => {
   it("is never said for a waiting list only: that email has no personal link", () => {
     expect(showsPersonalLinkEmailNote({ hasToken: false, embed: false, waitlistOnly: true })).toBe(false)
     expect(showsPersonalLinkEmailNote({ hasToken: false, embed: true, waitlistOnly: true })).toBe(false)
+  })
+})
+
+// #1707: the heading and the tab title of the confirmation page are this one string.
+describe("successHeading", () => {
+  const q = (o: Record<string, string>) => new URLSearchParams(o)
+
+  it("without a personal link, stays neutral whatever the address says", () => {
+    expect(successHeading(q({}))).toBe(UNPROVEN_HEADING)
+    expect(successHeading(q({ waitlist: "1", requested: "2" }))).toBe(UNPROVEN_HEADING)
+  })
+
+  it("without a personal link, asks to check the emails when a confirmation is awaited", () => {
+    expect(successHeading(q({ confirm: "1", held: "1" }))).toBe("Vérifie tes emails")
+  })
+
+  it("with a personal link, says the outcome", () => {
+    expect(successHeading(q({ token: "tok-1" }))).toBe("Inscription confirmée !")
+    expect(successHeading(q({ token: "tok-1", waitlist: "1" }))).toBe("Tu es sur la liste d'attente !")
+    expect(successHeading(q({ token: "tok-1", requested: "1" }))).toBe("Demande envoyée")
+  })
+
+  it("a value that is not shaped like a personal link counts as none", () => {
+    expect(successHeading(q({ token: "a b/../c", waitlist: "1" }))).toBe(UNPROVEN_HEADING)
   })
 })

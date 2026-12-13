@@ -11,7 +11,8 @@ vi.mock("next/navigation", () => ({
   useParams: () => ({ eventSlug: "fete" }),
 }))
 
-import SuccessPage from "@/app/[eventSlug]/success/page"
+import SuccessPage, { generateMetadata } from "@/app/[eventSlug]/success/page"
+import { siteName } from "@/lib/site"
 import { PERSONAL_LINK_EMAIL_NOTE } from "@/lib/personal-link"
 import { UNPROVEN_HEADING, UNPROVEN_TEXT } from "@/lib/signup-outcome"
 
@@ -57,6 +58,34 @@ describe("success page — embedded (#948)", () => {
     expect(screen.getByRole("link", { name: "Revenir à l'événement" })).toHaveAttribute("href", "/fete")
     expect(screen.queryByRole("link", { name: /Retour à l.accueil/ })).not.toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Espace organisateur" })).toBeInTheDocument()
+  })
+
+  // #1707: reached without a full page load, the page left the tab title on the site's name and
+  // focus on the body, so VoiceOver said only « benevol.app » on arrival.
+  it("outside the frame too, moves focus to the heading, the same string as the tab title", async () => {
+    render(<SuccessPage />)
+    const heading = screen.getByRole("heading", { level: 1, name: UNPROVEN_HEADING })
+    await waitFor(() => expect(heading).toHaveFocus())
+    expect((await generateMetadata({ searchParams: Promise.resolve({}) })).title).toBe(`${UNPROVEN_HEADING} — ${siteName()}`)
+  })
+
+  it("with a personal link, the tab title and the focused heading say the same outcome, and focus stays once the details are loaded", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(registration))))
+    search = "token=tok-1"
+    render(<SuccessPage />)
+    const heading = screen.getByRole("heading", { level: 1 })
+    await waitFor(() => expect(heading).toHaveFocus())
+    expect((await generateMetadata({ searchParams: Promise.resolve({ token: "tok-1" }) })).title).toBe(`${heading.textContent} — ${siteName()}`)
+    await waitFor(() => expect(screen.queryByText("Chargement des détails")).not.toBeInTheDocument())
+    expect(heading).toHaveFocus()
+  })
+
+  it("a confirmation by email awaited: the title asks to check the emails, as the heading does", async () => {
+    search = "confirm=1&held=1"
+    render(<SuccessPage />)
+    const heading = screen.getByRole("heading", { level: 1 })
+    const title = (await generateMetadata({ searchParams: Promise.resolve(Object.fromEntries(new URLSearchParams(search))) })).title
+    expect(title).toBe(`${heading.textContent} — ${siteName()}`)
   })
 })
 

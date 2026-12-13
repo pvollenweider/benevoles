@@ -31,6 +31,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **`PRODUCT.md`** : retrait de la section « Register », que l'outil de revue d'interface ne lit plus. <!-- interne -->
 - **`PRODUCT.md` complété** : plateforme, positionnement, contexte d'usage (avant, pendant, jour J, après), preuves citables et à ne jamais fabriquer, principes produit. <!-- interne -->
 - **Accessibilité, zoom et couleurs forcées sur le parcours d'inscription** (#1707) : le parcours public (page de l'événement, choix d'un créneau, formulaire, confirmation) a été vérifié le 13 décembre 2026 sous Chromium à 200 % et 400 % de zoom, avec le texte seul à 200 %, et en couleurs forcées émulées. Il aboutit partout, sans défilement horizontal ni focus masqué. La page **Accessibilité** dit deux limites constatées : en contraste élevé, les boutons principaux de l'inscription s'affichent sans cadre, et la frise coupe un nom de poste trop long. Aucun lecteur d'écran n'a été testé.
+- **Accessibilité, parcours d'inscription lu par VoiceOver** (#1707) : le parcours public a été lu en entier par VoiceOver sur macOS le 13 décembre 2026, de la page de l'événement à la confirmation. Il aboutit et chaque contrôle est nommé. Le relevé daté est dans `docs/accessibilite.md`.
 
 ### Modifié
 
@@ -69,6 +70,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Capture « Planning de la semaine » du guide** (#1512) : la ligne des chiffres en haut à droite n'est plus coupée au bord de l'image. Les deux captures de cette feuille (`admin-print-week`, `admin-print-week-names`) sont cadrées avec une marge autour du tableau et montrent la même semaine.
 - Test de bout en bout de la feuille « Planning de la semaine » (#1513) : depuis « Documents à imprimer », la feuille s'ouvre dans un nouvel onglet avec les jours en colonnes et un en-tête par ligne, le lien « Masquer le nombre d'inscrits » retire les effectifs et la légende puis les remet, et le CSV se télécharge sous le nom `planning-semaine-…`. <!-- interne -->
 - **Formulaire d'inscription lu par un lecteur d'écran** (#1707) : le bouton qui ouvre la convention des bénévoles s'annonce par son propre nom (« convention des bénévoles ») au lieu d'un bout de la phrase de la case à cocher, et la case reste nommée par la phrase entière. Les champs obligatoires (prénom, nom, email, téléphone, questions de l'organisation) ne sont plus annoncés invalides avant toute saisie ; ils le sont après un envoi refusé, jusqu'à la correction. Un téléphone obligatoire fait seulement d'espaces est signalé sur son champ, qui reçoit le focus. Constaté avec VoiceOver.
+- **Confirmation d'inscription annoncée par un lecteur d'écran** (#1707) : à l'arrivée sur la page de confirmation, un lecteur d'écran ne disait que le nom du site, et il fallait lire la page pour savoir que la demande était partie. Le titre de l'onglet dit maintenant le résultat (« Demande d'inscription reçue », par exemple) et le focus va sur ce titre.
 
 ### Sécurité
 
