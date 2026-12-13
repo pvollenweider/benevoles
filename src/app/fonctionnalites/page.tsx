@@ -27,7 +27,7 @@ export default function Page() {
       {/* The page, its breadcrumb, the application it presents and its FAQ (#951), the questions
           the page renders (src/lib/structured-data.ts). */}
       <JsonLd data={publicPageJsonLd("/fonctionnalites", apexBaseUrl(), featuresPageFaq(page), loadDocLastmod())} />
-      <FeaturesPage page={page} picture={pagePicture("/fonctionnalites")} sectionArt={(sectionId) => sectionPicture("/fonctionnalites", sectionId)} />
+      <FeaturesPage page={page} picture={pagePicture("/fonctionnalites")} sectionArt={(sectionId) => sectionPicture("/fonctionnalites", sectionId)} fullList={{ lead: "Vous cherchez une fonction précise ?", label: "Toutes les fonctionnalités, une par ligne", href: "/fonctionnalites/toutes" }} />
     </>
   )
 }

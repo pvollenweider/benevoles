@@ -54,6 +54,7 @@ export const STATIC_ROUTES: ReadonlySet<string> = new Set([
   "/doc/admin",
   "/doc/benevole",
   "/fonctionnalites",
+  "/fonctionnalites/toutes",
   "/inscription",
   "/inscription/confirmer",
   "/legal/exploitant",

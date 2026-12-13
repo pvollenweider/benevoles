@@ -198,6 +198,8 @@ benevol.app est ouvert aux associations qui veulent l'essayer. Demandez votre es
 - [Demander un espace](/inscription)
 - [Créer son premier événement](../guide/creer-son-premier-evenement.md)
 
+Pour retrouver une fonction précise, la page [Toutes les fonctionnalités](/fonctionnalites/toutes) les liste une par une, avec un lien vers la page de documentation de chacune.
+
 ## Ce que benevol.app ne fait pas, volontairement
 
 Pour rester simple, benevol.app s'en tient au planning des bénévoles. Il ne fait pas :

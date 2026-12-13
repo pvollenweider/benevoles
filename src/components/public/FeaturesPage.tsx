@@ -248,7 +248,7 @@ function StartBand({ section }: { section: FeaturesSection }) {
 
 const STEP_PICTURES = [<PlanningIcon key="planning" />, <ShareIcon key="share" />, <PhoneIcon key="phone" />]
 
-export default function FeaturesPage({ page, eyebrow = "Fonctionnalités", variant = "features", picture = null, sectionArt }: { page: RenderedFeaturesPage; eyebrow?: string; variant?: FeaturesPageVariant; picture?: React.ReactNode; sectionArt?: (sectionId: string) => React.ReactNode }) {
+export default function FeaturesPage({ page, eyebrow = "Fonctionnalités", variant = "features", picture = null, sectionArt, fullList = null }: { page: RenderedFeaturesPage; eyebrow?: string; variant?: FeaturesPageVariant; picture?: React.ReactNode; /** A link under « Sur cette page » to the complete list (/fonctionnalites only): a sentence, its link text inside. */ fullList?: { lead: string; label: string; href: string } | null; sectionArt?: (sectionId: string) => React.ReactNode }) {
   if (variant === "essay") return <EssayPage page={page} eyebrow={eyebrow} />
   const { intro, sections } = page
   const heroStill = intro.stills[0]
@@ -298,6 +298,14 @@ export default function FeaturesPage({ page, eyebrow = "Fonctionnalités", varia
               </li>
             ))}
           </ul>
+          {fullList && (
+            <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
+              {fullList.lead}{" "}
+              <a href={fullList.href} className={`text-blue-700 dark:text-blue-300 underline underline-offset-2 hover:decoration-2 rounded ${focusRing}`}>
+                {fullList.label}
+              </a>
+            </p>
+          )}
         </div>
       </nav>
 

@@ -85,6 +85,7 @@ COPY --from=builder /app/prisma.config.ts ./prisma.config.ts
 COPY --from=builder /app/content/guide/GUIDE_ADMIN.md ./content/guide/GUIDE_ADMIN.md
 COPY --from=builder /app/content/guide/GUIDE_BENEVOLE.md ./content/guide/GUIDE_BENEVOLE.md
 COPY --from=builder /app/content/pages/FEATURES.md ./content/pages/FEATURES.md
+COPY --from=builder /app/content/pages/CATALOGUE.md ./content/pages/CATALOGUE.md
 COPY --from=builder /app/content/pages/LOGICIEL-PLANNING-BENEVOLES.md ./content/pages/LOGICIEL-PLANNING-BENEVOLES.md
 # Pages « Pour qui ? » (#872), tarifs (#950) et questions de l'accueil (#951).
 COPY --from=builder /app/content/pages/POUR-QUI.md ./content/pages/POUR-QUI.md

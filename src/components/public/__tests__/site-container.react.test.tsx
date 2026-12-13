@@ -94,6 +94,17 @@ describe("site container (one width for every public page)", () => {
     expectSiteContainer(container.querySelector("nav > div"))
   })
 
+  it("links the complete list under « Sur cette page » only when the page gives one", () => {
+    const page = { title: "Fonctionnalités", intro: { parts: [], stills: [], actions: [] }, sections: [] } as never
+    const { unmount } = render(<FeaturesPage page={page} />)
+    expect(screen.queryByRole("link", { name: "Toutes les fonctionnalités, une par ligne" })).toBeNull()
+    unmount()
+    render(<FeaturesPage page={page} fullList={{ lead: "Vous cherchez une fonction précise ?", label: "Toutes les fonctionnalités, une par ligne", href: "/fonctionnalites/toutes" }} />)
+    const link = screen.getByRole("link", { name: "Toutes les fonctionnalités, une par ligne" })
+    expect(link).toHaveAttribute("href", "/fonctionnalites/toutes")
+    expect(link.closest("nav")).toHaveAccessibleName("Sur cette page")
+  })
+
   it("frames the legal pages' header, main and footer", () => {
     render(<LegalLayout><h1>Politique de confidentialité</h1></LegalLayout>)
     const { header, footerWrapper } = frameParts()

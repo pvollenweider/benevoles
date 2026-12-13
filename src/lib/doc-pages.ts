@@ -74,6 +74,18 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
     guide: false,
   },
   {
+    // Every feature, one row each (src/lib/feature-catalogue.ts), under /fonctionnalites: linked from
+    // that page and from the documentation index, not from the header navigation.
+    path: "/fonctionnalites/toutes",
+    title: "Toutes les fonctionnalités",
+    summary: `La liste complète de ce que fait ${SITE_NAME}, une fonctionnalité par ligne.`,
+    metaTitle: "Toutes les fonctionnalités, une par ligne",
+    metaDescription: `Toutes les fonctions de ${SITE_NAME}, une par ligne : ce que fait chacune, pour qui, son statut, et un lien vers la page de documentation qui la montre.`,
+    source: "content/pages/CATALOGUE.md",
+    priority: 0.6,
+    guide: false,
+  },
+  {
     // An editorial page (#767), laid out like /fonctionnalites (src/lib/features-page.ts), for
     // people who search for a volunteer scheduling tool: what it does, then a visible FAQ that is
     // also its FAQPage structured data. Linked from the home and /fonctionnalites, not from the

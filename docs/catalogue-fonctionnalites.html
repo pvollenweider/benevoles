@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fonctionnalités benevol.app</title>
+<meta name="claude:search" content="Catalogue filtrable de toutes les fonctionnalités de benevol.app, un outil de planning de bénévoles. On filtre par moment de l'événement, par rôle et par statut, ou on cherche un mot ; chaque ligne renvoie vers sa fiche de documentation. Tableau groupé par étape, aux couleurs bleu et gris de l'application.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f9fafb,#0f141c);--card:light-dark(#fff,#161d28);--ink:light-dark(#111827,#e8ecf2);--mut:light-dark(#4b5563,#a3adbd);--line:light-dark(#e5e7eb,#263142);--blue:light-dark(#2563eb,#6b9bff);--head:light-dark(#2563eb,#1b3a7a);--amb:light-dark(#92400e,#f5c46b);--ambg:light-dark(#fef3c7,#3a2c10);--grn:light-dark(#15803d,#6fd393);--grng:light-dark(#dcfce7,#12301e);--vio:light-dark(#6b21a8,#c9a2f5);--viog:light-dark(#f3e8ff,#2a1b3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+a{color:var(--blue)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--head);color:#fff;padding:36px 0 28px}
+header h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 10px;font-weight:800;letter-spacing:-.02em}
+header p{margin:0;max-width:62ch;font-size:17px;opacity:.92}
+.kpis{display:flex;flex-wrap:wrap;gap:12px 32px;margin-top:24px}
+.kpis b{display:block;font-size:34px;line-height:1.1}
+.kpis span{font-size:14px;opacity:.88}
+.split{display:flex;height:10px;border-radius:9999px;overflow:hidden;margin-top:18px;max-width:640px;background:rgba(255,255,255,.2)}
+.split i{display:block;height:100%;border-right:2px solid var(--head)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:13px;opacity:.9;max-width:640px}
+</style>
+<header><div class="wrap">
+<h1>Tout ce que fait benevol.app</h1>
+<p>Chaque fonctionnalité de l'application, classée par moment de l'événement et par personne concernée. Chaque nom ouvre la fiche qui la documente en détail.</p>
+<div class="kpis"><div><b id="kTot"></b><span>fonctionnalités</span></div><div><b id="kOpt"></b><span>options à activer</span></div><div><b id="kBeta"></b><span>en bêta</span></div></div>
+<div class="split" id="split" aria-hidden="true"></div>
+<div class="legend" id="legend"></div>
+</div></header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:12px 0}
+.bar .wrap{display:grid;gap:8px}
+#q{width:100%;font:inherit;font-size:16px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:44px}
+#q:focus-visible,.chip:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.row{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.row .lab{flex:none;align-self:center;font-size:13px;color:var(--mut);width:5.5em}
+.chip{flex:none;font:inherit;font-size:14px;min-height:36px;padding:6px 14px;border-radius:9999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:13px;color:var(--mut)}
+#reset{font:inherit;font-size:13px;background:none;border:0;color:var(--blue);cursor:pointer;padding:0;text-decoration:underline}
+@media(max-width:600px){.bar{position:static}}
+</style>
+<div class="bar"><div class="wrap">
+<input id="q" type="search" placeholder="Chercher : rappel, liste d'attente, badge…" aria-label="Chercher une fonctionnalité">
+<div class="row" id="fMoment" role="group" aria-label="Moment"><span class="lab">Moment</span></div>
+<div class="row" id="fWho" role="group" aria-label="Pour qui"><span class="lab">Pour qui</span></div>
+<div class="row" id="fStat" role="group" aria-label="Statut"><span class="lab">Statut</span></div>
+<div class="foot"><span id="count" aria-live="polite"></span><button id="reset" type="button" hidden>Tout afficher</button></div>
+</div></div>
+
+<style>
+main{padding:24px 0 56px}
+section{margin-bottom:32px}
+section h2{font-size:22px;margin:0 0 2px;display:flex;gap:10px;align-items:baseline}
+section h2 small{font-size:14px;font-weight:500;color:var(--mut)}
+section .sub{color:var(--mut);font-size:15px;margin:0 0 12px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;font-weight:600;color:var(--mut);padding:10px 14px;border-bottom:1px solid var(--line)}
+td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+tr:last-child td{border-bottom:0}
+td.n{font-weight:600;width:27%}
+td.n a{text-decoration:none}td.n a:hover{text-decoration:underline}
+td.n a::after{content:" ↗";font-weight:400;font-size:13px;color:var(--mut)}
+td.w{width:15%;font-size:14px;color:var(--mut)}
+td.s{width:8.5em}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:9999px;white-space:nowrap}
+.t-stable{background:var(--grng);color:var(--grn)}.t-beta{background:var(--viog);color:var(--vio)}.t-option{background:var(--ambg);color:var(--amb)}
+.empty{padding:40px 0;text-align:center;color:var(--mut)}
+@media(max-width:600px){.tw{overflow:visible}.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack tr:last-child{border-bottom:0}.stack td{display:block;border:0;padding:2px 14px;width:auto}.stack td.n{font-size:16px}.stack td.w{display:inline-block;padding-right:6px}.stack td.s{display:inline-block;padding-left:0}.stack tr{grid-template-columns:auto 1fr}.stack td.n,.stack td.d{grid-column:1/-1}}
+</style>
+<main class="wrap" id="list"></main>
+
+<style>
+footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut);font-size:14px}
+footer p{margin:0 0 6px;max-width:80ch}
+</style>
+<footer><div class="wrap">
+<p><b>Statuts.</b> Disponible : actif dès l'ouverture de l'espace. Option : réglage désactivé par défaut, à activer par événement ou pour l'organisation. Bêta : fonction à l'essai, ouverte par un propriétaire dans les paramètres puis activée événement par événement.</p>
+<p>Établi à partir de l'inventaire détaillé du dépôt (docs/fonctionnalites.md), des guides et du code de la version 2.10.0. Les liens mènent aux fiches de benevol.app/doc, et ceux de la plateforme à la documentation technique sur GitHub.</p>
+</div></footer>
+
+<script>
+{
+// [moment, nom, description, qui, statut, lien]
+// lien : "slug#ancre" -> /doc/slug#ancre ; "/chemin" -> benevol.app/chemin ; "gh:chemin" -> GitHub
+const F=[
+// ---------- PRÉPARER
+["prep","Assistant de création","Trois étapes guidées : informations, créneaux, vérification.","org","stable","creer-son-premier-evenement#2-creer-l-evenement"],
+["prep","Modèles d'événement","Festival, buvette, manifestation sportive, fête de village, montage-démontage, avec postes et créneaux prêts.","org","stable","creer-un-evenement#partir-d-un-modele"],
+["prep","Modèles d'activités régulières","Épicerie participative, distribution alimentaire, permanence d'accueil, repair café.","org","stable","permanences-recurrentes#partir-d-un-exemple"],
+["prep","Page blanche","Créer un événement de zéro, toujours d'abord en brouillon.","org","stable","creer-un-evenement#page-blanche"],
+["prep","Duplication avec choix","Copier une édition en décalant toutes les dates ; créneaux, messages, pages et responsables cochés au choix.","org","stable","dupliquer-un-evenement"],
+["prep","Duplication d'une saison","Les permanences récurrentes sont recréées sur la nouvelle période, jours fériés recalculés.","org","stable","permanences-recurrentes#dupliquer-une-saison"],
+["prep","Postes et créneaux","Poste, libellé, date, horaires, nombre de places, statut et ordre d'affichage.","org","stable","configurer-les-creneaux#ajouter-un-creneau"],
+["prep","Créneaux de nuit","Un créneau peut finir le lendemain ; il reste rattaché à son jour de début.","org","stable","horaires-et-nuit"],
+["prep","Série de créneaux","Une plage découpée en créneaux réguliers, avec pause facultative et aperçu avant création.","org","stable","creer-une-serie-de-creneaux"],
+["prep","Permanences récurrentes","Chaque semaine ou une semaine sur deux, sur une saison, jours fériés et fermetures exclus.","org","stable","permanences-recurrentes"],
+["prep","Minimum de personnes","Seuil facultatif sous la capacité : sous le minimum, minimum atteint ou complet.","org","option","configurer-les-creneaux#minimum-de-personnes"],
+["prep","Infos pratiques par créneau","Lieu de rendez-vous, consigne courte et personne de contact, repris dans emails et rappels.","org","stable","s-inscrire#infos-pratiques-d-un-creneau"],
+["prep","Contact le jour J","Un nom et un téléphone pour l'événement, utilisés quand un créneau n'a pas de contact propre.","org","stable","creer-un-evenement#modifier-un-evenement"],
+["prep","Lien vers la carte","Coordonnées du lieu ou du rendez-vous, ouvertes dans OpenStreetMap ; aucune requête avant le clic.","org","stable","s-inscrire#infos-pratiques-d-un-creneau"],
+["prep","Gérer les postes","Renommer, réordonner, colorer un poste et régler ses accès en une fois pour tous ses créneaux.","org","stable","gerer-les-postes"],
+["prep","Secteurs","Regrouper des postes (« Parking » pour Nord et Sud) ; planning, filtres, impressions et messages suivent.","org","option","gerer-les-postes#organiser-les-postes-par-secteurs"],
+["prep","Créneaux groupés par secteur","Sur la page d'inscription, les créneaux peuvent être rangés par secteur.","org","option","gerer-les-postes#regrouper-les-creneaux-par-secteur-sur-la-page-d-inscription"],
+["prep","Modifier vite depuis le planning","Un clic sur un créneau change places, minimum ou libellé, pour ce créneau, ce jour ou tout le poste.","org","stable","modifier-vite-depuis-le-planning"],
+["prep","Planning en frise ou en liste","Côté organisateur, vue par jour ou tableau plat, commutables.","org","stable","configurer-les-creneaux"],
+["prep","Statuts d'un créneau","Ouvert, fermé, complet ou annulé ; annuler prévient les inscrits.","org","stable","configurer-les-creneaux"],
+["prep","Programme des spectacles","Plages de spectacles par jour, affichées en fond sur le planning public et les exports.","org","stable","programme-des-spectacles"],
+["prep","Ouverture et fermeture des inscriptions","Dates d'ouverture et de fermeture indépendantes de la publication ; le planning reste consultable.","org","stable","ouvrir-et-fermer-les-inscriptions"],
+["prep","Vérification avant publication","Liste ce qui manque : dates, créneaux, lieu, contact, date d'ouverture.","org","stable","publier-un-evenement#verification-et-publication"],
+["prep","Brouillon, publication, archive","Étapes visibles : brouillon, prêt à publier, publié, terminé, archivé.","org","stable","publier-un-evenement#brouillon-publie-repertorie-archive"],
+["prep","Événement non répertorié","Publié mais absent de la page de l'organisation et des moteurs ; accessible par son lien.","org","option","publier-un-evenement#brouillon-publie-repertorie-archive"],
+["prep","Aperçu comme un bénévole","La page publique telle qu'un bénévole la verra, brouillons compris.","org","stable","publier-un-evenement#vue-publique"],
+["prep","Couleur de l'en-tête","Une couleur de la palette des postes pour la page de l'événement, contraste vérifié.","org","stable","creer-un-evenement#la-page-de-l-evenement"],
+["prep","Pages personnalisées","Pages en Markdown pour un événement : accès, FAQ, règlement, matériel.","org","stable","pages-personnalisees"],
+["prep","Page rattachée à des postes","Le lien de la page part aux inscrits du poste avant leur créneau ; la page reste publique.","org","stable","pages-personnalisees#une-page-ne-concerne-qu-un-poste-comment-la-montrer-a-ses-benevoles"],
+["prep","Jalons","Dates clés de l'organisation, avec échéance, fait ou pas fait.","org","stable","jalons"],
+["prep","Responsable d'un jalon","Un organisateur assigné, prévenu par email trois jours avant l'échéance.","org","stable","jalons#qui-s-occupe-d-un-jalon"],
+["prep","Âge minimum","Un créneau réservé aux personnes d'un âge donné, vérifié à l'inscription.","org","option","age-minimum#cote-organisation"],
+["prep","Disponibilités datées","Chaque membre indique ses plages libres date par date, par un lien personnel ; vous voyez qui a répondu.","org","beta","recueillir-les-disponibilites"],
+["prep","Affecter selon les disponibilités","Placer les personnes en voyant leurs plages libres et les conflits.","org","beta","recueillir-les-disponibilites#affecter-selon-les-disponibilites"],
+["prep","Affectations en brouillon","Une ligne par personne, une colonne par date ; un brouillon ne prend aucune place et n'envoie rien.","org","beta","recueillir-les-disponibilites#preparer-des-affectations-en-brouillon"],
+["prep","Publication groupée","Tout publier d'un coup, ou rien si un point bloque ; un seul email par bénévole.","org","beta","recueillir-les-disponibilites#publier-les-affectations"],
+["prep","Proposition de répartition","Remplit les brouillons selon disponibilités, règles et objectif d'heures, et explique chaque place vide.","org","beta","recueillir-les-disponibilites#generer-une-proposition-d-affectations"],
+["prep","Pauses et charge protégées","Limites de travail continu, d'heures, de repos, de repas et de trajet ; toute affectation qui les dépasse est refusée.","org","beta","suivre-les-inscriptions#protection-des-pauses-et-de-la-charge-beta"],
+["prep","Lieux des missions","Les lieux d'un événement et les temps de trajet entre eux, pour les règles de charge.","org","beta","configurer-les-creneaux#lieux-des-missions-beta"],
+["prep","Présences et tâches","Un poste par tâche en plus des créneaux de présence, pour lire sur le planning qui fait quoi.","org","stable","presences-et-taches"],
+
+// ---------- INSCRIRE
+["insc","Inscription sans compte","Choisir ses créneaux et confirmer, sans compte ni mot de passe.","ben","stable","s-inscrire"],
+["insc","Planning en frise","Une ligne par poste, places affichées dans chaque barre, défilement tactile.","ben","stable","choisir-ses-creneaux#lire-le-planning"],
+["insc","Frise ou liste","Bascule entre frise et liste ; automatique selon la largeur d'écran, choix gardé sur l'appareil.","ben","stable","choisir-ses-creneaux#lire-le-planning"],
+["insc","Affichage par défaut de l'événement","L'organisation impose frise, liste ou choix automatique.","org","stable","creer-un-evenement#la-page-de-l-evenement"],
+["insc","Saisons longues","Pour 28 jours ou plus : jours passés masqués, dates groupées par mois.","ben","stable","choisir-ses-creneaux#un-evenement-sur-toute-une-saison"],
+["insc","Détails d'un créneau","Description, lieu, carte et consignes consultables sans sélectionner le créneau.","ben","stable","choisir-ses-creneaux#lire-les-details-d-un-creneau-sans-le-choisir"],
+["insc","Plusieurs créneaux en une fois","Sélection multiple avec places restantes et chevauchements grisés.","ben","stable","choisir-ses-creneaux#selectionner-un-creneau"],
+["insc","Récapitulatif avant confirmation","Créneaux triés, fins le lendemain, pauses et chevauchements signalés.","ben","stable","s-inscrire#confirmation"],
+["insc","Alerte de charge","Avertit, sans bloquer, au-delà de 8 h par jour ou 6 h sans pause.","ben","stable","s-inscrire"],
+["insc","Créneaux terminés","Un créneau fini est marqué « Terminé » et ne peut plus être pris.","ben","stable","choisir-ses-creneaux"],
+["insc","Coordonnées reprises","Prénom, nom, email et téléphone préremplis pour l'événement suivant, sur le même appareil.","ben","stable","revenir-sur-la-page-d-inscription"],
+["insc","Session reconnue","Revenu sur la page, le bénévole voit ses créneaux déjà pris.","ben","stable","revenir-sur-la-page-d-inscription"],
+["insc","Téléphone obligatoire","L'événement peut exiger un numéro à l'inscription.","org","option","creer-un-evenement#modifier-un-evenement"],
+["insc","Date de naissance au besoin","Demandée seulement si un créneau choisi a un âge minimum.","ben","stable","age-minimum#cote-benevole"],
+["insc","Convention des bénévoles","Texte à accepter avant de s'inscrire, ou aucune convention.","org","stable","convention-des-benevoles"],
+["insc","Liste d'attente","Sur un créneau complet ; la place libérée part au suivant, qui a 24 h pour la prendre.","ben","option","liste-d-attente"],
+["insc","Inscription sur validation","Sur certains créneaux, l'inscription devient une demande à accepter ou refuser.","org","option","inscriptions-sur-validation"],
+["insc","Confirmation de l'adresse email","Places tenues 24 h au plus, jusqu'au clic sur « Confirmer mon inscription ».","org","option","s-inscrire#si-l-organisation-demande-de-confirmer-ton-adresse-email"],
+["insc","Postes réservés à une étiquette","Seuls les membres invités qui portent l'étiquette peuvent prendre le poste.","org","option","gerer-les-postes"],
+["insc","Poste réservé à une réponse","Le poste n'est ouvert qu'à une réponse donnée (permis de conduire : oui).","org","option","questions-aux-benevoles#reserver-un-poste-selon-une-reponse"],
+["insc","Poste attribué par l'organisation","Absent de la page d'inscription ; seule l'organisation y place des personnes.","org","option","gerer-les-postes"],
+["insc","Limite par personne","Nombre maximum de créneaux d'un même poste par bénévole.","org","option","gerer-les-postes"],
+["insc","Poste cumulable","Un poste qui peut se tenir en même temps qu'un autre créneau (premiers secours depuis la buvette).","org","option","gerer-les-postes"],
+["insc","Chevauchements autorisés","Réglage d'événement : deux créneaux aux mêmes heures possibles pour une même personne.","org","option","presences-et-taches#peut-on-autoriser-tous-les-chevauchements-plutot-que-de-regler-chaque-poste"],
+["insc","Questions aux bénévoles","Jusqu'à 5 questions : texte, oui-non, choix unique ou multiple, obligatoires ou non.","org","stable","questions-aux-benevoles"],
+["insc","Question de type nombre","Un nombre borné (invités au repas), additionné pour vous.","org","stable","questions-aux-benevoles#question-de-type-nombre"],
+["insc","Question de suivi","Posée seulement après une réponse donnée (« Combien de personnes ? »).","org","stable","questions-aux-benevoles#question-de-suivi"],
+["insc","Question pour certains postes","Posée seulement aux bénévoles des postes choisis.","org","stable","questions-aux-benevoles#poser-une-question-a-certains-postes-seulement"],
+["insc","Question rattachée à un poste","Les changements de réponse vont aux responsables de ce poste.","org","stable","questions-aux-benevoles#rattacher-une-question-a-un-poste"],
+["insc","Synthèse des réponses","Un tableau par question avec le nombre de réponses et les totaux.","org","stable","questions-aux-benevoles#synthese-des-reponses"],
+["insc","Voir qui est inscrit","Prénom et initiale des inscrits de chaque créneau, pour les bénévoles confirmés et les membres invités.","ben","stable","choisir-ses-creneaux#voir-qui-est-inscrit"],
+["insc","Masquer son nom","Chacun choisit d'apparaître ou non, et peut se masquer à tout moment.","ben","stable","ma-page-personnelle#qui-peut-voir-mon-nom"],
+["insc","Invitation personnelle","Le lien d'invitation préremplit le formulaire du membre.","ben","stable","trouver-la-page-d-inscription#invite-e-personnellement-par-l-organisation"],
+["insc","« Je ne suis pas disponible »","Le membre invité répond qu'il ne viendra pas à l'événement.","ben","stable","inviter-des-membres#pas-disponible"],
+["insc","Un lien par club ou équipe","Chaque groupe reçoit un lien qui n'affiche que ses postes, avec le nombre d'inscriptions apportées.","org","stable","partager-le-lien#un-lien-par-groupe"],
+["insc","Un lien pour un seul créneau","Lien public qui montre un créneau qui manque de monde, à coller dans un groupe de discussion.","org","stable","partager-le-lien#un-lien-pour-un-seul-creneau"],
+["insc","Inscription sur le site de l'association","Code à coller : le parcours complet s'affiche dans une page du site, au nom de l'organisation.","org","stable","partager-le-lien#integrer-l-inscription-a-votre-site"],
+["insc","QR code","QR code de la page d'inscription, en PNG ou SVG.","org","stable","partager-le-lien#qr-code"],
+["insc","Copier le lien","Le lien public prêt à coller, avec aperçu soigné dans les messageries.","org","stable","partager-le-lien"],
+["insc","Navigateurs anciens","Un navigateur trop vieux est reconnu et la marche à suivre est donnée.","ben","stable","navigateurs-compatibles"],
+
+// ---------- INFORMER
+["info","Email de confirmation","Récapitulatif des créneaux et lien personnel.","ben","stable","s-inscrire#confirmation"],
+["info","Message de confirmation personnalisé","Texte en Markdown de l'organisation, sur la page de succès et dans l'email.","org","stable","creer-un-evenement#modifier-un-evenement"],
+["info","Page « Mes inscriptions »","Tous ses créneaux à venir, leur état, les infos pratiques et les actions possibles.","ben","stable","ma-page-personnelle"],
+["info","Un lien pour toute l'organisation","Un seul lien rassemble les créneaux de tous les événements de l'organisation.","ben","stable","lien-personnel#un-lien-pour-toutes-tes-inscriptions-aupres-de-l-organisation"],
+["info","Lien perdu","« J'ai perdu mon lien » renvoie le lien à l'adresse donnée.","ben","stable","lien-personnel#tu-n-as-plus-le-lien"],
+["info","Renouveler son lien","Le bénévole remplace son lien en un clic ; l'ancien cesse de marcher.","ben","stable","lien-personnel"],
+["info","« Avant ta mission »","En tête de page, le prochain créneau avec lieu, contact, consignes et pages à lire.","ben","stable","ma-page-personnelle#avant-ta-mission"],
+["info","Responsable nommé","« Responsable du poste : … » sur la page personnelle, dans les rappels et le planning imprimé.","ben","stable","ma-page-personnelle#avant-ta-mission"],
+["info","S'inscrire à d'autres créneaux","Depuis sa page, tant que les inscriptions sont ouvertes.","ben","stable","ma-page-personnelle#s-inscrire-a-d-autres-creneaux"],
+["info","Mes réponses","Revoir et corriger ses réponses ; l'organisation est prévenue.","ben","stable","ma-page-personnelle#mes-reponses"],
+["info","Annuler un créneau","Depuis sa page, avec un mot facultatif pour l'organisation et un email de confirmation.","ben","stable","ma-page-personnelle#annuler-un-creneau"],
+["info","Délai d'annulation","Jusqu'au début du créneau ou jusqu'au délai fixé ; ensuite la page dit qui prévenir.","org","stable","ma-page-personnelle#jusqu-a-quand-annuler"],
+["info","Changer de créneau","En deux temps : s'inscrire au nouveau créneau, puis annuler l'ancien depuis sa page.","ben","stable","ma-page-personnelle#changer-de-creneau"],
+["info","Échanger un créneau","Deux bénévoles du même poste ou secteur échangent leurs créneaux, validation possible.","ben","beta","ma-page-personnelle#echanger-un-creneau"],
+["info","Mes disponibilités","Le bénévole tient à jour ses disponibilités générales et datées.","ben","stable","ma-page-personnelle#mes-disponibilites"],
+["info","Ajouter au calendrier","Fichier à importer dans son agenda.","ben","stable","ma-page-personnelle#ajouter-mes-creneaux-a-mon-calendrier"],
+["info","Abonnement au calendrier","L'agenda suit tout seul les créneaux confirmés de l'organisation, changements et annulations compris.","ben","stable","ma-page-personnelle#ajouter-mes-creneaux-a-mon-calendrier"],
+["info","Rappels automatiques","Deux jours avant, la veille et le jour même, ou jusqu'à trois délais propres à l'événement.","ben","stable","rappels#rappels-automatiques"],
+["info","Rappels regroupés","Plusieurs créneaux le même jour : un seul rappel.","ben","stable","rappels#un-benevole-inscrit-sur-plusieurs-creneaux-le-meme-jour-recoit-il-beaucoup-de-rappels"],
+["info","Délais de rappel par événement","Jusqu'à trois délais en heures ou en jours.","org","stable","rappels#donner-des-delais-propres-a-un-evenement"],
+["info","Notifications sur le téléphone","Rappels et messages aussi en notification, une fois la page ajoutée à l'écran d'accueil sur iPhone.","ben","stable","rappels#recevoir-les-rappels-sur-ton-telephone"],
+["info","Page installable","« Mes inscriptions » s'installe comme une application, sans store.","ben","stable","rappels#installer-ta-page-sur-android-ou-sur-un-ordinateur"],
+["info","Messages ciblés","À tous les inscrits, un poste, un créneau, la liste d'attente ou les invités sans créneau.","org","stable","ecrire-aux-benevoles"],
+["info","Aperçu avant envoi","L'email tel que reçu, avec le nombre de destinataires.","org","stable","ecrire-aux-benevoles"],
+["info","Modèles de messages","Vos modèles et une bibliothèque de 50 textes ; les mentions à compléter bloquent l'envoi.","org","stable","ecrire-aux-benevoles#modeles-de-messages"],
+["info","Programmer un envoi","Un message à une date et une heure précises, annulable jusque-là.","org","stable","ecrire-aux-benevoles#programmer-l-envoi"],
+["info","Rappel manuel","Un message de rappel prêt dans l'événement, envoyé en un clic.","org","stable","ecrire-aux-benevoles#rappel-manuel"],
+["info","Suivi des envois groupés","Invitations, relances, rappels et messages avec destinataires et résultat de chaque email.","org","stable","ecrire-aux-benevoles#envois-groupes"],
+["info","Historique des messages","Qui a écrit quoi, quand, à qui, et le résultat.","org","stable","ecrire-aux-benevoles#messages-envoyes"],
+["info","Adresses à vérifier","Les adresses qui rejettent les emails sont signalées avant chaque envoi.","org","stable","parametres-et-suivi-des-emails"],
+["info","Modification d'un créneau","Les inscrits sont prévenus si l'horaire change ou si le créneau est annulé.","ben","stable","rappels#notifications-de-modification"],
+["info","Paramètres des emails","Rappels activables un par un, email à chaque inscription ou désistement, adresse de réponse.","org","stable","parametres-et-suivi-des-emails#parametres-des-emails"],
+["info","Emails envoyés","Les 200 derniers emails de l'organisation, avec la raison d'un échec.","org","stable","parametres-et-suivi-des-emails#emails-envoyes"],
+["info","Résumé des adresses refusées","Un email quotidien liste les adresses à corriger, et une alerte immédiate pour une personne attendue bientôt.","org","stable","parametres-et-suivi-des-emails"],
+
+// ---------- COMBLER
+["comb","Tableau de bord","La page d'arrivée : ce qui presse, remplissage par événement, compteurs.","org","stable","tableau-de-bord"],
+["comb","Ce qui demande votre attention","Créneaux incomplets des 7 jours, demandes à valider, jalons en retard, du plus urgent au moins urgent.","org","stable","tableau-de-bord"],
+["comb","Où manque-t-il du monde ?","Postes vides et créneaux à compléter, ceux sous le minimum en tête.","org","stable","ou-manque-t-il-du-monde"],
+["comb","Aperçu de l'événement","« Il manque encore N personnes », points à traiter et prochaines étapes.","org","stable","publier-un-evenement"],
+["comb","Chercher des bénévoles","Choisir des membres pour des créneaux à compléter et leur écrire en une fois.","org","stable","ou-manque-t-il-du-monde#chercher-des-benevoles"],
+["comb","« Je prends ce créneau »","Dans l'email, ouvre la page avec le créneau prêt à confirmer.","ben","stable","ou-manque-t-il-du-monde#chercher-des-benevoles"],
+["comb","« Je ne peux pas »","Réponse par créneau, visible pour l'organisation sans retirer la personne de la liste.","ben","stable","ou-manque-t-il-du-monde#chercher-des-benevoles"],
+["comb","Filtre « Inscrits aujourd'hui »","Ne garder que les membres déjà sur place.","org","stable","ou-manque-t-il-du-monde#chercher-des-benevoles"],
+["comb","Partager un créneau","Lien public vers un seul créneau ; peut accepter une inscription après la fermeture.","org","stable","ou-manque-t-il-du-monde#partager-un-creneau-dans-un-groupe-de-discussion"],
+["comb","Inviter des membres","Invitations par nom ou étiquette, lien personnel préremplissant le formulaire.","org","stable","inviter-des-membres#envoyer-des-invitations"],
+["comb","Suivi des invitations","Inscrits, pas disponibles, sans réponse, avec filtre.","org","stable","inviter-des-membres#suivre-l-etat-des-invitations"],
+["comb","Relancer les sans-réponse","Un email aux invités qui n'ont pas répondu, message personnalisable.","org","stable","inviter-des-membres#relancer-les-invites-sans-reponse"],
+["comb","Trouver un remplaçant","Depuis l'email de désistement, chercher quelqu'un pour la place restée vide.","org","stable","ou-manque-t-il-du-monde#chercher-des-benevoles"],
+["comb","Désistements regroupés","Plusieurs désistements rapprochés arrivent dans un seul email.","org","stable","suivre-les-inscriptions"],
+["comb","Désistement de dernière minute","Moins de 24 h avant : email immédiat, marqué « dernière minute ».","org","stable","questions-frequentes-organisateurs#suivre-l-evenement"],
+["comb","Suivi des inscriptions","Tableau filtrable par texte, poste et créneau, avec réponses et alertes de charge.","org","stable","suivre-les-inscriptions"],
+["comb","Actions par sélection","Cocher des lignes puis agir sur toute la sélection.","org","stable","suivre-les-inscriptions"],
+["comb","Demandes à valider","Accepter ou refuser, avec une note facultative au refus.","org","stable","inscriptions-sur-validation#cote-organisation"],
+["comb","Ajouter quelqu'un à la main","Placer un membre sur un ou plusieurs créneaux, conflits et limites signalés.","org","stable","suivre-les-inscriptions#ajouter-quelqu-un-a-la-main"],
+["comb","Retirer de leur créneau","Retrait groupé annulable pendant 10 secondes, email à chaque personne.","org","stable","suivre-les-inscriptions"],
+["comb","Rétablir une inscription annulée","Les annulations récentes se rétablissent depuis les inscriptions.","org","stable","suivre-les-inscriptions#retablir-une-inscription-annulee"],
+["comb","Renvoyer le lien","Réémettre le lien personnel des bénévoles sélectionnés.","org","stable","suivre-les-inscriptions"],
+["comb","Demandes en attente de confirmation","Les places tenues avant confirmation de l'adresse apparaissent à part, avec leur échéance.","org","stable","suivre-les-inscriptions"],
+["comb","Recherche globale","Ctrl + K ou Cmd + K : bénévoles, inscriptions, événements et créneaux.","org","stable","rechercher"],
+
+// ---------- JOUR J
+["jourj","Page Jour J","Sur téléphone : créneaux en cours et des trois prochaines heures, qui est là, qui manque.","org","stable","presences-le-jour-j"],
+["jourj","Présent, absent, parti","Quatre états notés en un geste, mis à jour sur tous les téléphones.","acc","stable","presences-le-jour-j"],
+["jourj","Appeler un bénévole","Le numéro se touche directement depuis la page.","acc","stable","presences-le-jour-j"],
+["jourj","Ajouter un besoin","Un créneau imprévu créé sur place, proposé aux inscrits du jour par email et notification.","org","stable","presences-le-jour-j#ajouter-un-besoin"],
+["jourj","Présences depuis les inscriptions","Marquer présents ou annuler la présence en groupe.","org","stable","presences-le-jour-j#depuis-les-inscriptions"],
+["jourj","Accès accueil","Une personne extérieure pointe les arrivées d'un seul événement ; accès limité dans le temps et révocable.","acc","stable","acces-accueil-jour-j"],
+["jourj","Page de l'accueil","Nom et téléphone des personnes attendues, rien d'autre de l'espace.","acc","stable","pointer-les-presences-a-l-accueil"],
+["jourj","Responsables de secteur","Un lien personnel sans compte pour suivre les inscrits d'un poste ou d'un secteur.","acc","stable","responsables-de-secteur"],
+["jourj","Responsable de tout un secteur","Un seul responsable pour tous les postes d'un secteur.","acc","option","responsables-de-secteur#confier-tout-un-secteur"],
+["jourj","Alerte aux responsables","Email à chaque nouvelle inscription et aux changements de réponses de leur poste.","acc","stable","responsables-de-secteur"],
+["jourj","Rendre responsable","Désigner un inscrit responsable de son poste depuis les inscriptions.","org","stable","responsables-de-secteur"],
+["jourj","Planning imprimable","Frise par jour avec les prénoms, lisible en noir et blanc.","org","stable","rapports-badges-et-resume#documents-a-imprimer"],
+["jourj","Feuilles de terrain","Par jour, par poste, par bénévole, semaine sur une page, feuille de présence ; aussi en CSV.","org","stable","rapports-badges-et-resume#documents-a-imprimer"],
+["jourj","Badges","Dix par feuille A4 : prénom, poste, créneaux au choix, bandeau de couleur.","org","stable","rapports-badges-et-resume#badges"],
+["jourj","Export PDF","Planning, récapitulatif par poste et liste des bénévoles, prêts à imprimer.","org","stable","rapports-badges-et-resume"],
+
+// ---------- APRÈS
+["apres","Résumé de l'événement","Bénévoles distincts, nouveaux et de retour, heures prévues et attestées, remplissage par poste.","org","stable","rapports-badges-et-resume#resume-de-l-evenement"],
+["apres","Attestation de bénévolat","Document imprimable pour un membre et une période ; deux créneaux simultanés comptés une fois.","org","stable","gerer-les-membres#attestation-de-benevolat"],
+["apres","Heures par bénévole","Export CSV sur une période, pour le rapport annuel.","org","stable","gerer-les-membres#heures-par-benevole-pour-une-periode-csv"],
+["apres","Valeur du travail bénévole","Estimation en CHF ou EUR au taux horaire choisi, dans le résumé et l'export des heures.","org","option","personnaliser-l-organisation#valorisation-du-benevolat"],
+["apres","Journal de l'événement","Qui a fait quoi et quand : explorer, rejouer un état passé ou lire le récit d'une action.","org","stable","journal-de-l-evenement"],
+["apres","Archive complète","L'événement entier en JSON, sans jetons.","org","stable","exporter-et-conserver-ses-donnees"],
+["apres","Archiver","Ranger un événement terminé, seul ou plusieurs à la fois depuis le tableau de bord.","org","stable","archiver-ou-supprimer-un-evenement#archiver"],
+["apres","Supprimer définitivement","Réservé aux propriétaires et aux événements archivés.","org","stable","archiver-ou-supprimer-un-evenement#supprimer-definitivement"],
+
+// ---------- MEMBRES
+["memb","Fiches membres","Coordonnées, étiquettes, notes internes et disponibilités générales.","org","stable","gerer-les-membres"],
+["memb","Liste triable","Tri par prénom, nom, heures prévues, heures attestées, dernière participation.","org","stable","gerer-les-membres"],
+["memb","Recherche et étiquettes","Recherche par texte, filtre par étiquette.","org","stable","gerer-les-membres"],
+["memb","Import CSV ou Excel","Aperçu de ce qui sera créé, mis à jour ou ignoré avant l'import.","org","stable","gerer-les-membres"],
+["memb","Activité d'un membre","Chronologie de ses invitations, réponses, inscriptions et présences.","org","stable","gerer-les-membres"],
+["memb","Doublons possibles","Repérés par nom, téléphone et email.","org","stable","doublons-et-fusion#doublons-possibles"],
+["memb","Fusion de fiches","Champ par champ, par un propriétaire, sans perdre d'inscription.","org","stable","doublons-et-fusion#fusionner-deux-fiches-en-double"],
+["memb","Supprimer une fiche","Une fiche sans inscription se supprime définitivement.","org","stable","effacer-ou-supprimer-un-membre#supprimer-une-fiche"],
+["memb","Suppression en masse","Les membres qui ont des inscriptions sont laissés et nommés.","org","stable","effacer-ou-supprimer-un-membre#supprimer-plusieurs-fiches-en-une-fois"],
+["memb","Désactivation en masse","Réversible, sans email.","org","stable","effacer-ou-supprimer-un-membre#desactiver-plusieurs-fiches-en-une-fois"],
+["memb","Effacement sur demande","Les données personnelles disparaissent, les inscriptions restent anonymes pour les chiffres.","org","stable","effacer-ou-supprimer-un-membre#effacer-les-donnees-personnelles-d-un-membre"],
+["memb","Export des membres","Liste complète à tout moment.","org","stable","exporter-et-conserver-ses-donnees"],
+["memb","Durées de conservation","Données anonymisées 3 ans après la fin d'un événement.","org","stable","exporter-et-conserver-ses-donnees#durees-de-conservation"],
+
+// ---------- ORGANISATION
+["orga","Demande d'espace","Une association crée son espace en ligne ; publication après une courte vérification.","org","stable","creer-son-espace"],
+["orga","Premiers pas","Liste de mise en place, dans l'ordre, jusqu'au premier lien partagé.","org","stable","premiers-pas"],
+["orga","Connexion","Email et mot de passe, tentatives limitées, mot de passe oublié.","org","stable","se-connecter"],
+["orga","Organisateurs et propriétaires","Deux rôles : préparer et suivre, ou régler en plus l'espace et l'équipe.","org","stable","equipe-d-organisation"],
+["orga","Inviter un organisateur","Lien d'activation par email, valable 7 jours.","org","stable","equipe-d-organisation"],
+["orga","Adresse de l'organisation","Sous-domaine du type votre-association.benevol.app ; les anciennes adresses redirigent.","org","stable","personnaliser-l-organisation#nom-et-adresse-de-l-organisation"],
+["orga","Logo","PNG ou JPEG, affiché sur les pages publiques.","org","stable","personnaliser-l-organisation#logo-de-l-organisation"],
+["orga","Titre de la page publique","Le titre en haut de la page de l'organisation.","org","stable","personnaliser-l-organisation#titre-de-la-page-publique"],
+["orga","Page publique de l'organisation","Liste des événements publiés avec dates et lieu.","ben","stable","trouver-la-page-d-inscription"],
+["orga","Fuseau horaire","Pour que rappels, horaires et échéances tombent juste.","org","stable","personnaliser-l-organisation#fuseau-horaire"],
+["orga","Convention par défaut","Texte éditable, assurance RC de l'organisation ou de chaque bénévole.","org","stable","convention-des-benevoles"],
+["orga","« Qui est inscrit » par défaut","Réglage par défaut pour les nouveaux événements.","org","stable","personnaliser-l-organisation#qui-est-inscrit-parametre-par-defaut"],
+["orga","Secteurs par défaut","Activer les secteurs pour tous les nouveaux événements.","org","stable","personnaliser-l-organisation#secteurs-parametre-par-defaut"],
+["orga","Fonctions bêta","Un propriétaire fait participer l'organisation, puis active chaque fonction événement par événement.","org","stable","personnaliser-l-organisation#fonctions-beta"],
+["orga","Journal d'activité","Changements sur les membres et les comptes organisateurs, sans données personnelles.","org","stable","journal-d-activite-de-l-organisation"],
+["orga","Aide contextuelle","Chaque écran principal a un lien « Aide » vers sa fiche.","org","stable","aide-et-retours#aide-depuis-chaque-ecran"],
+["orga","Signaler un problème","Une adresse, sans compte à créer.","org","stable","aide-et-retours#signaler-un-probleme-ou-proposer-une-amelioration"],
+["orga","Données séparées","Chaque organisation ne voit que ses propres données.","org","stable","/legal/privacy"],
+["orga","Supprimer l'organisation","Fermer l'espace et effacer ses données.","org","stable","exporter-et-conserver-ses-donnees#supprimer-une-organisation"],
+
+// ---------- SITE ET DOCUMENTATION
+["site","Fonctionnalités","Présentation publique par besoins.","tous","stable","/fonctionnalites"],
+["site","Pour qui ?","Une page par situation : fête de village, festival, course, commune, permanences.","tous","stable","/pour-qui"],
+["site","Tarifs","Gratuit ; comment le projet est financé.","tous","stable","/tarifs"],
+["site","Tableur ou outil dédié ?","Quand un tableur suffit, quand il devient lourd.","tous","stable","/tableur-ou-outil-dedie"],
+["site","Guides organisateur et bénévole","Une fiche par tâche, avec captures, vidéos et FAQ.","tous","stable","/doc"],
+["site","Tutoriels vidéo","Chaque étape en quelques minutes, avec transcription.","tous","stable","/videos"],
+["site","Guides pratiques","Méthodes qui marchent aussi sans logiciel.","tous","stable","/ressources"],
+["site","Nouveautés","Ce que chaque version apporte, avec sa date.","tous","stable","/nouveautes"],
+["site","Blog","Newsletters archivées, avec flux Atom.","tous","stable","/blog"],
+["site","Accessibilité","Clavier et lecteurs d'écran ; limites connues déclarées.","tous","stable","/accessibilite"],
+["site","Confidentialité et conditions","Politique de confidentialité et conditions d'utilisation.","tous","stable","/legal/privacy"],
+["site","Accord de sous-traitance","RGPD et loi suisse, avec la liste des sous-traitants.","org","stable","/legal/sous-traitance"],
+["site","Version Markdown des pages","Chaque page publique existe aussi en Markdown, pour les assistants IA.","tous","stable","/fonctionnalites"],
+["site","Thème clair ou sombre","Sur la documentation, mémorisé d'une visite à l'autre.","tous","stable","/doc"],
+
+// ---------- PLATEFORME
+["plat","Espaces en attente","Valider ou refuser un nouvel espace ; alerte à l'opérateur.","sa","stable","gh:docs/inscription-libre-service.md"],
+["plat","Validation automatique","Option temporaire qui valide seule un nouvel espace après quelques minutes.","sa","option","gh:docs/inscription-libre-service.md"],
+["plat","Fermer les inscriptions d'espaces","Interrupteur sans déploiement.","sa","stable","gh:docs/inscription-libre-service.md"],
+["plat","Liste de blocage","Adresse, domaine ou IP, avec raison et expiration.","sa","stable","gh:docs/inscription-libre-service.md"],
+["plat","Liste des organisations","État, activité, propriétaire et compteurs, triable et filtrable.","sa","stable","gh:docs/roles-et-permissions.md"],
+["plat","Gérer une organisation","Créer, renommer, désactiver, suspendre pour abus, basculer dans son espace.","sa","stable","gh:docs/roles-et-permissions.md"],
+["plat","Journal de l'opérateur","Toutes les décisions de l'espace super admin.","sa","stable","gh:docs/roles-et-permissions.md"],
+["plat","Ouvrir une fonction bêta","Une case par fonction livrée et encore à l'essai.","sa","stable","personnaliser-l-organisation#fonctions-beta"],
+["plat","Statistiques","Charge actuelle, croissance, inscriptions, 10 prochains événements ; aucune donnée de bénévole.","sa","stable","gh:docs/roles-et-permissions.md"],
+["plat","Nouveautés aux organisateurs","Email de nouveautés en Markdown, test, envoi, désabonnement.","sa","stable","gh:docs/maintenance.md"],
+["plat","Santé du service","Base, file d'emails, tâches planifiées, sauvegardes, ressources du serveur.","sa","stable","gh:docs/maintenance.md"],
+["plat","Nouvelle version disponible","Vérification quotidienne pour les instances auto-hébergées, bannière et email.","sa","stable","gh:docs/maintenance.md"],
+["plat","Double authentification","Code d'application et codes de secours pour le super admin.","sa","stable","gh:docs/double-authentification.md"],
+["plat","Plafonds d'envoi","Limites d'emails par heure, chaque dépassement noté.","sa","stable","gh:docs/configuration.md"],
+["plat","Jetons chiffrés","Liens personnels stockés en empreinte et chiffrés, avec rotation de clé.","sa","stable","gh:docs/architecture.md"],
+["plat","Jetons hors des journaux","Les adresses à jeton ne sont pas écrites dans les journaux d'accès.","sa","stable","gh:docs/architecture.md"],
+["plat","En-têtes de sécurité","Politique de scripts, protection contre l'affichage dans un cadre.","sa","stable","gh:SECURITY.md"],
+["plat","Conservation automatique","Nettoyage nocturne selon des durées documentées.","sa","stable","gh:docs/retention.md"],
+["plat","Hébergement en France","Sauvegarde chiffrée en Suisse, aucun cookie de pistage.","tous","stable","/legal/sous-traitants"],
+["plat","Auto-hébergement","Docker Compose ou Kubernetes, migrations automatiques.","sa","stable","gh:docs/auto-hebergement.md"],
+["plat","Licence AGPL","Code ouvert, publié sur GitHub.","tous","stable","/logiciel-libre-benevoles"]
+];
+
+const M=[
+ ["prep","Préparer","Mettre en place l'événement, ses postes et ses créneaux."],
+ ["insc","Inscrire","Ce que vit le bénévole qui choisit ses créneaux, et les règles qui l'encadrent."],
+ ["info","Informer","Confirmations, page personnelle, rappels et messages."],
+ ["comb","Combler","Repérer les manques, trouver du monde et suivre les inscriptions."],
+ ["jourj","Jour J","Pointage, imprévus, responsables et documents de terrain."],
+ ["apres","Après","Bilans, attestations, journal et archivage."],
+ ["memb","Membres","Fiches, imports, doublons et données personnelles."],
+ ["orga","Organisation","Espace, équipe, apparence et réglages par défaut."],
+ ["site","Site et documentation","Ce que trouve un visiteur de benevol.app."],
+ ["plat","Plateforme","Super admin, sécurité, exploitation et auto-hébergement."]
+];
+const W={org:"Organisateur",ben:"Bénévole",acc:"Accueil et responsables",sa:"Super admin",tous:"Tout le monde"};
+const S={stable:"Disponible",option:"Option",beta:"Bêta"};
+const SC={stable:"#4ade80",option:"#fbbf24",beta:"#c084fc"};
+const D="https://benevol.app",G="https://github.com/pvollenweider/benevoles/blob/main/";
+const href=l=>l.startsWith("gh:")?G+l.slice(3):l.startsWith("/")?D+l:D+"/doc/"+l;
+const st={q:"",m:new Set(),w:new Set(),s:new Set()};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=t=>t.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const n=k=>F.filter(f=>f[4]==k).length;
+document.getElementById("kTot").textContent=F.length;
+document.getElementById("kOpt").textContent=n("option");
+document.getElementById("kBeta").textContent=n("beta");
+document.getElementById("split").innerHTML=Object.keys(S).map(k=>`<i style="width:${n(k)/F.length*100}%;background:${SC[k]}"></i>`).join("");
+document.getElementById("legend").innerHTML=Object.keys(S).map(k=>`<span>${S[k]} : ${n(k)}</span>`).join("");
+function chips(id,entries,set){
+ const el=document.getElementById(id);
+ el.insertAdjacentHTML("beforeend",entries.map(([k,v,c])=>`<button class="chip" type="button" aria-pressed="false" data-k="${k}">${esc(v)} <span aria-hidden="true">${c}</span></button>`).join(""));
+ el.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.k;set.has(k)?set.delete(k):set.add(k);b.setAttribute("aria-pressed",set.has(k));draw()});
+}
+chips("fMoment",M.map(m=>[m[0],m[1],F.filter(f=>f[0]==m[0]).length]),st.m);
+chips("fWho",Object.entries(W).map(([k,v])=>[k,v,F.filter(f=>f[3]==k).length]),st.w);
+chips("fStat",Object.entries(S).map(([k,v])=>[k,v,n(k)]),st.s);
+const list=document.getElementById("list"),count=document.getElementById("count"),reset=document.getElementById("reset"),q=document.getElementById("q");
+function draw(){
+ const s=norm(st.q.trim());
+ const rows=F.filter(f=>(!st.m.size||st.m.has(f[0]))&&(!st.w.size||st.w.has(f[3]))&&(!st.s.size||st.s.has(f[4]))&&(!s||norm(f[1]+" "+f[2]).includes(s)));
+ const filtered=rows.length<F.length;
+ count.textContent=filtered?rows.length+" sur "+F.length+" fonctionnalités":F.length+" fonctionnalités";
+ reset.hidden=!(st.q||st.m.size||st.w.size||st.s.size);
+ if(!rows.length){list.innerHTML='<p class="empty">Aucune fonctionnalité ne correspond.</p>';return}
+ list.innerHTML=M.filter(m=>rows.some(r=>r[0]==m[0])).map(m=>{const rs=rows.filter(r=>r[0]==m[0]);return `<section id="${m[0]}"><h2>${esc(m[1])} <small>${rs.length}</small></h2><p class="sub">${esc(m[2])}</p><div class="tw"><table class="stack"><thead><tr><th>Fonctionnalité</th><th>Ce que ça fait</th><th>Pour qui</th><th>Statut</th></tr></thead><tbody>${rs.map(r=>`<tr><td class="n"><a href="${esc(href(r[5]))}" target="_blank" rel="noopener">${esc(r[1])}</a></td><td class="d">${esc(r[2])}</td><td class="w">${esc(W[r[3]])}</td><td class="s"><span class="tag t-${r[4]}">${S[r[4]]}</span></td></tr>`).join("")}</tbody></table></div></section>`}).join("");
+}
+q.addEventListener("input",e=>{st.q=e.target.value;draw()});
+reset.addEventListener("click",()=>{st.q="";q.value="";for(const k of["m","w","s"])st[k].clear();document.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed","false"));draw()});
+draw();
+}
+</script>
+</body>
+</html>

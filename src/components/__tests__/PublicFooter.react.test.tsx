@@ -48,7 +48,7 @@ describe("PublicFooter", () => {
       render(<PublicFooter variant="site" />)
       expect(columns()).toEqual({
         // #872, #950: what the service is, for whom and at what price, from every page.
-        "Découvrir": [["Pour qui ?", "/pour-qui"], ["Tarifs", "/tarifs"], ["Logiciel libre", "/logiciel-libre-benevoles"], ["Manifeste", "/manifeste"], ["Guides pratiques", "/ressources"]],
+        "Découvrir": [["Pour qui ?", "/pour-qui"], ["Toutes les fonctionnalités", "/fonctionnalites/toutes"], ["Tarifs", "/tarifs"], ["Logiciel libre", "/logiciel-libre-benevoles"], ["Manifeste", "/manifeste"], ["Guides pratiques", "/ressources"]],
         // #757 (changelog) and the public video library stay one click away from every page.
         // #1387: the status page, off the server, from every page of the hosted service.
         "Aide": [["Documentation", "/doc"], ["Tutoriels vidéo", "/videos"], ["Nouveautés", "/nouveautes"], ["Blog", "/blog"], ["État du service (ouvre dans un nouvel onglet)", "https://statut.benevol.app"]],
