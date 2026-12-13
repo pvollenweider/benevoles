@@ -42,7 +42,7 @@ export default function Page() {
         <p className="mt-4 max-w-[65ch] text-lg leading-relaxed text-gray-700 dark:text-gray-300">{catalogueLead(view.rows)}</p>
         <p className="mt-3 max-w-[65ch] text-base leading-relaxed text-gray-700 dark:text-gray-300">
           <strong className="font-semibold text-gray-900 dark:text-gray-100">Disponible</strong>&nbsp;: actif dès l&apos;ouverture de l&apos;espace.{" "}
-          <strong className="font-semibold text-gray-900 dark:text-gray-100">Option</strong>&nbsp;: à activer pour un événement ou pour l&apos;organisation.{" "}
+          <strong className="font-semibold text-gray-900 dark:text-gray-100">Option</strong>&nbsp;: sans effet tant que vous ne l&apos;avez pas réglé, pour un créneau, un poste, un événement ou l&apos;organisation.{" "}
           <strong className="font-semibold text-gray-900 dark:text-gray-100">Bêta</strong>&nbsp;: à l&apos;essai, ouvert par un propriétaire dans les paramètres. Pour une présentation par besoins, voir{" "}
           <Link href="/fonctionnalites" className="rounded text-blue-700 underline underline-offset-2 hover:decoration-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-blue-300 dark:focus-visible:outline-blue-400">
             Fonctionnalités

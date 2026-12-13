@@ -2,7 +2,7 @@
 
 Une ligne par fonctionnalité, rangée par moment de l'événement ; la colonne « Type » dit de quelle nature elle est. Chaque ligne dit ce que fait la fonction, pour qui, son statut, et renvoie à sa fiche.
 
-**Statuts.** Disponible : actif dès l'ouverture de l'espace. Option : désactivé par défaut, à activer par événement ou pour l'organisation. Bêta : fonction à l'essai, ouverte par un propriétaire dans les paramètres puis activée événement par événement.
+**Statuts.** Disponible : actif dès l'ouverture de l'espace. Option : sans effet tant que vous ne l'avez pas réglé, pour un créneau, un poste, un événement ou l'organisation. Bêta : fonction à l'essai, ouverte par un propriétaire dans les paramètres puis activée événement par événement.
 
 ## Préparer
 
