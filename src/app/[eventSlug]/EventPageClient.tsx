@@ -43,6 +43,7 @@ import {
   type SignupForm,
   type SignupTextField,
   withSignupFieldFlag,
+  nativeInvalidMessage,
 } from "@/lib/public-signup"
 import { roleLimitBreaches, roleLimitSelectionMessage, roleLimits } from "@/lib/role-limit"
 import { spokenShift } from "@/lib/spoken-time"
@@ -484,6 +485,29 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   const flagField = (field: SignupTextField, on: boolean) =>
     setInvalidFields((current) => (current.has(field) === on ? current : withSignupFieldFlag(current, field, on)))
 
+  // What the browser refused at the last send, said in the page's language under the field (#1719):
+  // its own bubble is in the browser's language and does not name the field. One field at a time,
+  // the one the browser focuses: the first `invalid` event of a send (they do not bubble, hence the
+  // capture on the form). A custom question shows it through its own error line.
+  const [nativeError, setNativeError] = useState<{ field: string; message: string } | null>(null)
+  const nativeInvalidSeen = useRef(false)
+  const fieldChanged = (id: string) => setNativeError((n) => (n?.field === id ? null : n))
+  function handleNativeInvalid(e: React.FormEvent<HTMLFormElement>) {
+    if (nativeInvalidSeen.current) return
+    nativeInvalidSeen.current = true
+    setTimeout(() => { nativeInvalidSeen.current = false }, 0)
+    const el = e.target as HTMLInputElement
+    const question = formQuestions.find((q) => el.id === `q-${q.id}` || el.id.startsWith(`q-${q.id}-`))
+    const label = question?.label ?? el.labels?.[0]?.textContent ?? ""
+    const message = nativeInvalidMessage({ id: el.id, type: el.type, label, validity: el.validity })
+    if (question) { setNativeError(null); setQuestionErrors(new Map([[question.id, message]])) }
+    else setNativeError({ field: el.id, message })
+  }
+  const nativeErrorLine = (id: string) =>
+    nativeError?.field === id ? <p id={`${id}-error`} className="text-xs text-red-700 mt-1">{nativeError.message}</p> : null
+  const describedBy = (id: string, ...others: (string | false | undefined)[]) =>
+    [...others, nativeError?.field === id && `${id}-error`].filter(Boolean).join(" ") || undefined
+
   // The shift roster's box (#1068): shown when the event has the roster, replaced by a sentence
   // when the birth date asked for an age-gated shift says under 18.
   const rosterBox = signupRosterBox(!!event?.shiftRosterEnabled, ageGatedSelectedShifts.length > 0 ? form.birthDate : "", event?.startDate ?? "")
@@ -703,6 +727,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    setNativeError(null)
     // #962: the answer conditions of the shifts being added, checked with the stored answers.
     const newShifts = (event?.shifts ?? []).filter((s) => selectedShifts.has(s.id) && !myShiftIds.has(s.id))
     const answerProblems = signupAnswerConditionProblems(newShifts, answers)
@@ -1555,7 +1580,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
 
               {/* Above the form (#1096): not a Tab stop between its fields. */}
               <p className="mb-4 text-sm"><DocMoreLink href={docHref(SECTION_DOC_LINKS.benevole.signUp)} about="l'inscription" /></p>
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} onInvalidCapture={handleNativeInvalid} className="space-y-4">
                 <p aria-hidden="true" className="text-xs text-gray-600">Les champs marqués d&apos;un astérisque (*) sont obligatoires.</p>
                 {inSession && (
                   <p className="rounded-xl bg-gray-50 border border-gray-200 px-3 py-2 text-sm text-gray-700">{sessionFormNote(formQuestions.length > 0)}</p>
@@ -1582,10 +1607,12 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                       autoComplete="given-name"
                       value={form.firstName}
                       aria-invalid={invalidFields.has("firstName")}
+                      aria-describedby={describedBy("reg-firstname")}
                       onInvalid={() => flagField("firstName", true)}
-                      onChange={(e) => { setForm((f) => ({ ...f, firstName: e.target.value })); flagField("firstName", false) }}
+                      onChange={(e) => { setForm((f) => ({ ...f, firstName: e.target.value })); flagField("firstName", false); fieldChanged("reg-firstname") }}
                       className="w-full border border-gray-500 rounded-xl px-3 py-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                     />
+                    {nativeErrorLine("reg-firstname")}
                   </div>
                   <div>
                     <label htmlFor="reg-lastname" className="block text-sm font-medium text-gray-700 mb-1">Nom<RequiredMark /></label>
@@ -1596,10 +1623,12 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                       autoComplete="family-name"
                       value={form.lastName}
                       aria-invalid={invalidFields.has("lastName")}
+                      aria-describedby={describedBy("reg-lastname")}
                       onInvalid={() => flagField("lastName", true)}
-                      onChange={(e) => { setForm((f) => ({ ...f, lastName: e.target.value })); flagField("lastName", false) }}
+                      onChange={(e) => { setForm((f) => ({ ...f, lastName: e.target.value })); flagField("lastName", false); fieldChanged("reg-lastname") }}
                       className="w-full border border-gray-500 rounded-xl px-3 py-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                     />
+                    {nativeErrorLine("reg-lastname")}
                   </div>
                 </div>
                 <div>
@@ -1609,13 +1638,14 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                     type="email"
                     required
                     autoComplete="email"
-                    aria-describedby={inSession ? "reg-email-hint" : undefined}
+                    aria-describedby={describedBy("reg-email", inSession && "reg-email-hint")}
                     value={form.email}
                     aria-invalid={invalidFields.has("email")}
                     onInvalid={() => flagField("email", true)}
-                    onChange={(e) => { setForm((f) => ({ ...f, email: e.target.value })); flagField("email", false) }}
+                    onChange={(e) => { setForm((f) => ({ ...f, email: e.target.value })); flagField("email", false); fieldChanged("reg-email") }}
                     className="w-full border border-gray-500 rounded-xl px-3 py-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                   />
+                  {nativeErrorLine("reg-email")}
                   {inSession && <p id="reg-email-hint" className="text-xs text-gray-600 mt-1">{SESSION_EMAIL_HINT}</p>}
                 </div>
                 <div>
@@ -1632,10 +1662,12 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                     maxLength={SIGNUP_PHONE_MAX}
                     value={form.phone}
                     aria-invalid={invalidFields.has("phone")}
+                    aria-describedby={describedBy("reg-phone")}
                     onInvalid={() => flagField("phone", true)}
-                    onChange={(e) => { setForm((f) => ({ ...f, phone: e.target.value })); flagField("phone", false) }}
+                    onChange={(e) => { setForm((f) => ({ ...f, phone: e.target.value })); flagField("phone", false); fieldChanged("reg-phone") }}
                     className="w-full border border-gray-500 rounded-xl px-3 py-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                   />
+                  {nativeErrorLine("reg-phone")}
                 </div>
                 {asksBirthDate && (
                   <div>
@@ -1645,12 +1677,13 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                       type="date"
                       required
                       autoComplete="bday"
-                      aria-describedby="reg-birthdate-hint"
-                      aria-invalid={birthDateInvalid && !form.birthDate}
+                      aria-describedby={describedBy("reg-birthdate", "reg-birthdate-hint")}
+                      aria-invalid={(birthDateInvalid && !form.birthDate) || nativeError?.field === "reg-birthdate"}
                       value={form.birthDate}
-                      onChange={(e) => { setForm((f) => ({ ...f, birthDate: e.target.value })); setBirthDateInvalid(false) }}
+                      onChange={(e) => { setForm((f) => ({ ...f, birthDate: e.target.value })); setBirthDateInvalid(false); fieldChanged("reg-birthdate") }}
                       className="w-full border border-gray-500 rounded-xl px-3 py-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                     />
+                    {nativeErrorLine("reg-birthdate")}
                     <p id="reg-birthdate-hint" className="text-xs text-gray-500 mt-1">
                       {birthDateHint(ageGatedSelectedShifts, minorsProtected)}
                     </p>
@@ -1707,7 +1740,8 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                       >
                         convention des bénévoles
                       </button>
-                      .
+                      {/* Hidden from assistive technology (#1719): VoiceOver read it as an item of its own. */}
+                      <span aria-hidden="true">.</span>
                     </span>
                   </div>
                 )}

@@ -56,7 +56,7 @@ describe("sign-up form, as given to a screen reader", () => {
 
   it("names the convention box by the whole sentence, and its words still tick it", async () => {
     await openForm()
-    const box = screen.getByRole("checkbox", { name: "J'ai lu et j'accepte la convention des bénévoles ." })
+    const box = screen.getByRole("checkbox", { name: "J'ai lu et j'accepte la convention des bénévoles" })
     expect(box).toBe(field("reg-charter"))
     expect(box).not.toBeChecked()
     fireEvent.click(screen.getByText("J'ai lu et j'accepte la"))
@@ -96,5 +96,50 @@ describe("sign-up form, as given to a screen reader", () => {
     await waitFor(() => expect(field("reg-phone")).toHaveFocus())
     expect(field("reg-phone")).toHaveAttribute("aria-invalid", "true")
     expect(screen.getByText("Le téléphone est obligatoire pour cet événement.")).toBeInTheDocument()
+  })
+
+  // #1719: VoiceOver read the full stop after the button as an item of its own.
+  it("keeps the full stop after the convention button out of what a screen reader reads", async () => {
+    await openForm()
+    const stop = document.querySelector("#reg-charter-text > span[aria-hidden]")
+    expect(stop).toHaveTextContent(".")
+    expect(stop).toHaveAttribute("aria-hidden", "true")
+  })
+
+  // #1719: the browser's bubble is in the browser's language and does not name the field.
+  it("names in French the first field the browser refuses, under it and tied to it", async () => {
+    await openForm()
+    // The browser sends one event per refused field, in the order of the form.
+    for (const id of ["reg-firstname", "reg-lastname", "reg-email"]) fireEvent.invalid(field(id))
+
+    const line = screen.getByText("Indique ton prénom.")
+    expect(line).toHaveAttribute("id", "reg-firstname-error")
+    expect(field("reg-firstname")).toHaveAccessibleDescription("Indique ton prénom.")
+    expect(screen.queryByText("Indique ton nom.")).not.toBeInTheDocument()
+    expect(field("reg-lastname")).not.toHaveAttribute("aria-describedby")
+  })
+
+  it("moves the sentence to the next refused field at the next send, and drops it when the field is typed in", async () => {
+    await openForm()
+    fireEvent.invalid(field("reg-firstname"))
+    await new Promise((r) => setTimeout(r, 5)) // the next send is a later task
+    fireEvent.change(field("reg-firstname"), { target: { value: "Léa" } })
+    expect(screen.queryByText("Indique ton prénom.")).not.toBeInTheDocument()
+    expect(field("reg-firstname")).not.toHaveAttribute("aria-describedby")
+
+    fireEvent.invalid(field("reg-lastname"))
+    expect(field("reg-lastname")).toHaveAccessibleDescription("Indique ton nom.")
+    await new Promise((r) => setTimeout(r, 5))
+    fireEvent.change(field("reg-lastname"), { target: { value: "Martin" } })
+    fireEvent.change(field("reg-email"), { target: { value: "lea" } })
+    fireEvent.invalid(field("reg-email"))
+    expect(field("reg-email")).toHaveAccessibleDescription("L'adresse email n'est pas valide (exemple : nom@domaine.ch).")
+  })
+
+  it("says a refused custom question through its own error line, named by its label", async () => {
+    await openForm({ ...baseEvent, questions: [{ id: "q1", label: "Taille de t-shirt", type: "text", required: true, options: [], parentId: null, showWhen: null }] } as unknown as EventData)
+    fireEvent.invalid(field("q-q1"))
+    expect(field("q-q1")).toHaveAccessibleDescription("Remplis le champ « Taille de t-shirt ».")
+    expect(field("q-q1")).toHaveAttribute("aria-invalid", "true")
   })
 })

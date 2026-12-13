@@ -17,6 +17,8 @@ import {
   type SignupShift,
   proposedShiftState,
   proposedShiftText,
+  fieldLabelName,
+  nativeInvalidMessage,
 } from "../public-signup"
 
 const shift = (id: string, over: Partial<SignupShift> = {}): SignupShift => ({
@@ -268,3 +270,38 @@ describe("withSignupFieldFlag", () => {
   })
 })
 
+
+// #1719: the sentence shown under a field the browser refused, in the page's language.
+describe("nativeInvalidMessage", () => {
+  const missing = { valueMissing: true }
+
+  it("names each known field left empty", () => {
+    expect(nativeInvalidMessage({ id: "reg-firstname", label: "Prénom *", validity: missing })).toBe("Indique ton prénom.")
+    expect(nativeInvalidMessage({ id: "reg-lastname", label: "Nom *", validity: missing })).toBe("Indique ton nom.")
+    expect(nativeInvalidMessage({ id: "reg-email", type: "email", label: "Email *", validity: missing })).toBe("Indique ton adresse email.")
+    expect(nativeInvalidMessage({ id: "reg-phone", type: "tel", label: "Téléphone *", validity: missing })).toBe("Indique ton numéro de téléphone.")
+    expect(nativeInvalidMessage({ id: "reg-birthdate", type: "date", label: "Date de naissance *", validity: missing })).toBe("Indique ta date de naissance.")
+  })
+
+  it("quotes the label of any other field left empty, without its required mark", () => {
+    expect(nativeInvalidMessage({ id: "q-abc", label: "Taille de t-shirt *", validity: missing })).toBe("Remplis le champ « Taille de t-shirt ».")
+    expect(nativeInvalidMessage({ id: "q-abc", label: "", validity: missing })).toBe("Remplis ce champ.")
+  })
+
+  it("gives an example for an address the browser does not take for an email", () => {
+    expect(nativeInvalidMessage({ id: "reg-email", type: "email", label: "Email *", validity: { typeMismatch: true } })).toBe("L'adresse email n'est pas valide (exemple : nom@domaine.ch).")
+  })
+
+  it("falls back to the label for any other refusal", () => {
+    expect(nativeInvalidMessage({ id: "q-abc", type: "text", label: "Code postal", validity: {} })).toBe("Le champ « Code postal » n'est pas valide.")
+    expect(nativeInvalidMessage({ id: "x", label: " ", validity: {} })).toBe("Ce champ n'est pas valide.")
+  })
+})
+
+describe("fieldLabelName", () => {
+  it("drops the required mark, the optional note and extra spaces", () => {
+    expect(fieldLabelName("Prénom *")).toBe("Prénom")
+    expect(fieldLabelName("Téléphone  (facultatif, mais super utile)")).toBe("Téléphone")
+    expect(fieldLabelName("  Régime   alimentaire (facultatif) ")).toBe("Régime alimentaire")
+  })
+})

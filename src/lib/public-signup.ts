@@ -293,3 +293,31 @@ export function withSignupFieldFlag(current: ReadonlySet<SignupTextField>, field
   else next.delete(field)
   return next
 }
+
+/** What the browser found wrong with a control at a refused send (a subset of ValidityState). */
+export type NativeValidity = { valueMissing?: boolean; typeMismatch?: boolean }
+
+const MISSING_FIELD: Record<string, string> = {
+  "reg-firstname": "Indique ton prénom.",
+  "reg-lastname": "Indique ton nom.",
+  "reg-email": "Indique ton adresse email.",
+  "reg-phone": "Indique ton numéro de téléphone.",
+  "reg-birthdate": "Indique ta date de naissance.",
+}
+
+/** A field's label as a name to quote: without the required mark or the « (facultatif) » note. */
+export function fieldLabelName(text: string): string {
+  return text.replace(/\*/g, "").replace(/\(facultatif[^)]*\)/gi, "").replace(/\s+/g, " ").trim()
+}
+
+/**
+ * The sentence shown under a field the browser refused (#1719). The browser's own bubble is in
+ * the browser's language and does not name the field: a screen reader heard « Fill out this
+ * field », or nothing. This one is in the page's language, tied to the field, and says what to do.
+ */
+export function nativeInvalidMessage(control: { id: string; type?: string; label: string; validity: NativeValidity }): string {
+  const name = fieldLabelName(control.label)
+  if (control.validity.valueMissing) return MISSING_FIELD[control.id] ?? (name ? `Remplis le champ « ${name} ».` : "Remplis ce champ.")
+  if (control.validity.typeMismatch && control.type === "email") return "L'adresse email n'est pas valide (exemple : nom@domaine.ch)."
+  return name ? `Le champ « ${name} » n'est pas valide.` : "Ce champ n'est pas valide."
+}
