@@ -1487,7 +1487,10 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
             {/* Mobile: fixed bottom CTA */}
             {fixedMobileCta && (
               <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 pointer-events-none">
-                <div className="max-w-2xl mx-auto px-4 pb-5 pt-10 bg-gradient-to-t from-gray-50 via-gray-50/90 to-transparent pointer-events-none">
+                {/* Forced colours drop the gradient and the button's shadow (#1717): the bar becomes an
+                    opaque strip with an edge, and takes the pointer so a row hidden under it is
+                    not activated through it. */}
+                <div data-continue-bar className="max-w-2xl mx-auto px-4 pb-5 pt-10 bg-gradient-to-t from-gray-50 via-gray-50/90 to-transparent pointer-events-none forced-colors:pt-5 forced-colors:bg-[Canvas] forced-colors:border-t forced-colors:border-[CanvasText] forced-colors:pointer-events-auto">
                   <button
                     data-continue
                     onClick={openForm}

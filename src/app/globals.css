@@ -133,6 +133,20 @@ html:has([data-theme-scope].dark) {
   }
 }
 
+/* Filled buttons in forced colours (#1717): the fill is what tells a « Continuer » or a « Confirmer
+   mon inscription » from the text around it, and forced colours (Windows Contrast themes) remove
+   it, shadow included. A transparent border is repainted in a system colour, as the outline above
+   is, and gives the button its edge back. Keyed on `text-white`: every filled control has it,
+   whatever its fill. In @layer base so a `border-*` utility still wins; only inside the media
+   query, so nothing moves outside forced colours. */
+@layer base {
+  @media (forced-colors: active) {
+    :is(button, a, [role="button"], summary).text-white {
+      border: 1px solid transparent;
+    }
+  }
+}
+
 /* An invalid field at rest (#1123): the red border alone is about as dark as the gray-500 resting
    border (1.01:1), so a second pixel of red, drawn as a shadow, keeps it apart by its weight, not
    by its hue alone. Not on focus, where the field's own focus indicator takes the box-shadow. In
