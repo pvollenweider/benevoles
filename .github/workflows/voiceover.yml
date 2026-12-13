@@ -82,7 +82,15 @@ jobs:
           npx prisma migrate deploy
           npx prisma db seed
 
+      - name: Build
+        # The default heap is too small for the type check on this runner (out of memory).
+        env:
+          NODE_OPTIONS: --max-old-space-size=5120
+        run: npm run build
+
       - name: Run the journey with VoiceOver
+        env:
+          E2E_SERVER: prebuilt
         run: npx playwright test --config playwright.voiceover.config.ts
 
       - name: Show the transcript
