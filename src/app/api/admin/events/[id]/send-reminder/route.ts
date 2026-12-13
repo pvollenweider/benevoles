@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { deliverAfterResponse, enqueueBatch } from "@/lib/notifications/outbox"
 import type { NotificationPayload } from "@/lib/notifications/types"
@@ -27,7 +28,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     where: { id },
     include: { organization: { select: { name: true, slug: true } } },
   })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   // Defense in depth: re-scope the registration lookup explicitly via
   // event.organizationId so a route bug can't leak another org's data.

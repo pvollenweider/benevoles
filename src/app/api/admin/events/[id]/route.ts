@@ -15,7 +15,7 @@ import { REGISTRATION_ADMIN_SELECT, VOLUNTEER_ADMIN_SELECT } from "@/lib/admin-r
 import { titlesMatch } from "@/lib/confirm-title"
 import { adminActor, diffFields, logEvent } from "@/lib/event-log"
 import { z } from "zod"
-import { validationError } from "@/lib/api-error"
+import { validationError, notFoundResponse } from "@/lib/api-error"
 import { frontDeskExpiryRealignment } from "@/lib/front-desk-access"
 import { cappedText } from "@/lib/text-limits-schema"
 import { showScheduleSchema } from "@/lib/show-schedule-schema"
@@ -86,7 +86,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     },
   })
 
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   return NextResponse.json(event)
 }
@@ -105,7 +105,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     where: { id },
     select: { id: true, title: true, publicStatus: true, isListed: true, startDate: true, endDate: true, publicInstructions: true, remindersEnabled: true, requirePhone: true, requireEmailConfirmation: true, shiftRosterEnabled: true, publicShiftView: true, overlapsAllowed: true, cancelDeadlineDays: true, cancelDeadlineHours: true, registrationsOpen: true, registrationOpensAt: true, registrationClosesAt: true, organization: { select: { timeZone: true, publicationApprovedAt: true } } },
   })
-  if (!owned) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!owned) return notFoundResponse()
 
   const data = parsed.data
   // Whatever the interface (edit form, publish toggle, review page, direct call): no
@@ -212,7 +212,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   const { id } = await params
 
   const owned = await db.event.findFirst({ where: { id }, select: { id: true, title: true, publicStatus: true } })
-  if (!owned) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!owned) return notFoundResponse()
 
   if (owned.publicStatus !== "archived") {
     return NextResponse.json({ error: "Archivez l'événement avant de le supprimer." }, { status: 409 })

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { buildDayParts, type PdfSectors, type VolData, type ShiftRow, type ShowEntry, directoryRegistrations } from "@/lib/pdf-export-gantt"
 import { roleSectorOf } from "@/lib/role-settings"
@@ -29,7 +30,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
   const { id } = await params
   const sector = await sectorFilterOfRequest(db, id, req)
-  if (!sector) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!sector) return notFoundResponse()
   const caption = sectorFilterCaption(sector.filter)
 
   const event = await db.event.findFirst({
@@ -50,7 +51,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     },
   })
 
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   // ── Build 3 global sections ───────────────────────────────────────────────
   const dayMap = new Map<string, { date: Date; shifts: ShiftRow[] }>()

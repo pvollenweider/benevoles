@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { updateSector } from "@/lib/sector-adoption"
@@ -32,7 +33,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (name === null) return NextResponse.json({ error: `Indiquez le nom du secteur (${SECTOR_NAME_MAX} caractères au plus).`, field: "name" }, { status: 400 })
 
   const event = await db.event.findFirst({ where: { id }, select: { id: true } })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   const result = await updateSector(db, organizationId, id, sectorId, { name, archived: parsed.data.archived, detachPostes: parsed.data.detachPostes }, adminActor(guard.session))
   if (!result.ok) {

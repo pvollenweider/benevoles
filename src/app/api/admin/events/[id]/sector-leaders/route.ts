@@ -6,7 +6,7 @@ import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor } from "@/lib/event-log"
 import { addSectorLeader } from "@/lib/admin-registration-actions"
 import { z } from "zod"
-import { validationError } from "@/lib/api-error"
+import { validationError, notFoundResponse } from "@/lib/api-error"
 import { SECTOR_LEADER_ADMIN_SELECT } from "@/lib/admin-row-selects"
 import { canAdoptBeta } from "@/lib/beta-access"
 import { SECTOR_LEADERS_CLOSED_ERROR } from "@/lib/leader-scope"
@@ -26,7 +26,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 
   const { id: eventId } = await params
   const event = await db.event.findFirst({ where: { id: eventId }, select: { id: true } })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   const leaders = await db.sectorLeader.findMany({
     where: { eventId },
@@ -51,7 +51,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     where: { id: eventId },
     select: { title: true, organization: { select: { slug: true } } },
   })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   // A sector leader (#1169) follows the event's sectors: refused while the organisation's links are
   // not open. The event's sectors and adoption are checked under their locks by addSectorLeader.

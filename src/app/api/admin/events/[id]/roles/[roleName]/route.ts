@@ -22,7 +22,7 @@ import { removeRoleFromPage, renameRoleInPage } from "@/lib/event-page-postes"
 import { assignPosteSector } from "@/lib/sector-adoption"
 import { endSwapsAfter, endSwapsIn } from "@/lib/shift-swap-server"
 import { checkScheduleEdit, scheduleEditRefusalBody, ScheduleEditRefusalError } from "@/lib/workload-guard"
-import { validationError } from "@/lib/api-error"
+import { validationError, notFoundResponse } from "@/lib/api-error"
 import { SHIFT_LABEL_MAX, SHIFT_ROLE_NAME_MAX, tooLongMessage } from "@/lib/text-limits"
 
 /**
@@ -142,7 +142,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const reservedAnswers = parsed.data.reservedAnswers
 
   const owned = await db.event.findFirst({ where: { id }, select: { id: true } })
-  if (!owned) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!owned) return notFoundResponse()
 
   // eventId is already org-verified above; `event: { organizationId }` here is defense-in-depth
   // on top of that, matching reorder-roles/route.ts's own pattern for the same raw-prisma calls.
@@ -150,7 +150,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     where: { eventId: id, roleName: decodedRole, event: { organizationId } },
     select: { id: true, label: true, date: true, startTime: true, endTime: true, colorKey: true, capacity: true, minVolunteers: true, status: true, maxPerVolunteer: true, reservedTags: true, reservedQuestionId: true, reservedAnswers: true, overlapAllowed: true, assignedOnly: true, sectorId: true, mealOnTheGo: true, _count: { select: { registrations: { where: { status: "active" } } } } },
   })
-  if (shifts.length === 0) return NextResponse.json({ error: "Poste introuvable" }, { status: 404 })
+  if (shifts.length === 0) return notFoundResponse("Poste introuvable")
 
   // Places, minimum and label (#398, #949, #1017), planned before anything is written: a minimum
   // above a shift's places refuses the whole request, with its message, rather than half-applying it.
@@ -160,7 +160,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     shifts.map((s) => ({ ...s, roleName: decodedRole, date: dayOf(s.date) })),
     decodedRole, date === undefined ? "event" : "day", date ?? "",
   )
-  if (date !== undefined && live.length === 0) return NextResponse.json({ error: "Aucun créneau du poste ce jour." }, { status: 404 })
+  if (date !== undefined && live.length === 0) return notFoundResponse("Aucun créneau du poste ce jour.")
   const plan = capacity !== undefined
     ? capacityPlan(live.map((s) => ({ id: s.id, capacity: s.capacity, active: s._count.registrations })), capacity)
     : { updates: [] as { id: string; capacity: number }[], keptHigher: [] as string[] }
@@ -420,7 +420,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   const decodedRole = roleName
 
   const owned = await db.event.findFirst({ where: { id }, select: { id: true } })
-  if (!owned) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!owned) return notFoundResponse()
 
   // eventId is already org-verified above; `event: { organizationId }` here is defense-in-depth
   // on top of that, matching reorder-roles/route.ts's own pattern for the same raw-prisma calls.
@@ -431,7 +431,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
       registrations: { where: { status: { in: [...NOTIFIED_COMMITTED_STATUSES] } }, include: { volunteer: true } },
     },
   })
-  if (shifts.length === 0) return NextResponse.json({ error: "Poste introuvable" }, { status: 404 })
+  if (shifts.length === 0) return notFoundResponse("Poste introuvable")
 
   const actor = adminActor(guard.session)
   let cancelledRegistrations = 0

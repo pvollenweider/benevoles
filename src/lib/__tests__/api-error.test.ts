@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
 import { z } from "zod"
-import { invalidFieldsMessage, validationError, notFound, tooManyRequests } from "../api-error"
+import { invalidFieldsMessage, validationError, notFoundResponse, tooManyRequestsResponse } from "../api-error"
 
 const schema = z.object({ email: z.string().email(), phone: z.string().min(3), nested: z.object({ a: z.number() }) })
 const error = schema.safeParse({ email: "x", phone: "1", nested: { a: "no" } }).error!
@@ -24,34 +24,37 @@ describe("API error format (#320)", () => {
   })
 })
 
-describe("notFound", () => {
+describe("notFoundResponse", () => {
   it("returns 404 with default message 'Non trouvé'", async () => {
-    const res = notFound()
+    const res = notFoundResponse()
     expect(res.status).toBe(404)
-    const body = await res.json()
-    expect(body.error).toBe("Non trouvé")
+    expect(await res.json()).toEqual({ error: "Non trouvé" })
   })
 
   it("returns 404 with custom message", async () => {
-    const res = notFound("Événement non trouvé")
+    const res = notFoundResponse("Événement non trouvé")
     expect(res.status).toBe(404)
-    const body = await res.json()
-    expect(body.error).toBe("Événement non trouvé")
-  })
-
-  it("returns 404 with empty string message", async () => {
-    const res = notFound("")
-    expect(res.status).toBe(404)
-    const body = await res.json()
-    expect(body.error).toBe("")
+    expect(await res.json()).toEqual({ error: "Événement non trouvé" })
   })
 })
 
-describe("tooManyRequests", () => {
-  it("returns 427 with 'Trop de tentatives.'", async () => {
-    const res = tooManyRequests()
+describe("tooManyRequestsResponse", () => {
+  it("returns 429 with 'Trop de tentatives.'", async () => {
+    const res = tooManyRequestsResponse()
     expect(res.status).toBe(429)
-    const body = await res.json()
-    expect(body.error).toBe("Trop de tentatives.")
+    expect(await res.json()).toEqual({ error: "Trop de tentatives." })
+  })
+
+  it("returns 429 with a custom message", async () => {
+    const res = tooManyRequestsResponse("Trop de tentatives. Réessayez plus tard.")
+    expect(res.status).toBe(429)
+    expect(await res.json()).toEqual({ error: "Trop de tentatives. Réessayez plus tard." })
+  })
+
+  it("returns 429 with custom headers", async () => {
+    const res = tooManyRequestsResponse("Trop de tentatives. Réessayez plus tard.", { headers: { "Retry-After": "60" } })
+    expect(res.status).toBe(429)
+    expect(res.headers.get("Retry-After")).toBe("60")
+    expect(await res.json()).toEqual({ error: "Trop de tentatives. Réessayez plus tard." })
   })
 })

@@ -5,7 +5,7 @@ import { after, NextResponse } from "next/server"
 import { randomBytes } from "crypto"
 import { z } from "zod"
 import { requireOrgSession } from "@/lib/auth-guard"
-import { validationError } from "@/lib/api-error"
+import { validationError, notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { rateLimit } from "@/lib/rate-limit"
 import { linkToken, registrationToken } from "@/lib/token-vault"
 import { render } from "@/lib/notifications/templates"
@@ -67,7 +67,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { shiftIds, volunteerIds, note, includeDeclined, registeredToday, push, dryRun } = parsed.data
 
   const ctx = await loadOpenShiftsContext(db, id)
-  if (!ctx) return NextResponse.json({ error: "Événement non trouvé" }, { status: 404 })
+  if (!ctx) return notFoundResponse("Événement non trouvé")
   const { event } = ctx
 
   if (!acceptsRegistrations(event)) {
@@ -152,7 +152,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   // Shared with the targeted messages (#396): one budget per organization and hour.
   const rl = await rateLimit(`org:${organizationId}`, "targeted-message", MESSAGE_RATE_LIMIT, 60 * 60 * 1000)
-  if (!rl.ok) return NextResponse.json({ error: "Trop de messages envoyés cette heure. Réessayez plus tard." }, { status: 429 })
+  if (!rl.ok) return tooManyRequestsResponse("Trop de messages envoyés cette heure. Réessayez plus tard.")
 
   // Personal page of members already registered without an invitation.
   const editTokens = new Map<string, string>()
@@ -282,10 +282,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (!shiftId) return NextResponse.json({ error: "Créneau manquant." }, { status: 400 })
 
   const ctx = await loadOpenShiftsContext(db, id)
-  if (!ctx) return NextResponse.json({ error: "Événement non trouvé" }, { status: 404 })
+  if (!ctx) return notFoundResponse("Événement non trouvé")
   const shift = ctx.openShifts.find((s) => s.id === shiftId)
   if (!shift) {
-    return NextResponse.json({ error: "Ce créneau n'est plus à compléter. Rechargez la page." }, { status: 404 })
+    return notFoundResponse("Ce créneau n'est plus à compléter. Rechargez la page.")
   }
   return NextResponse.json({
     shift,

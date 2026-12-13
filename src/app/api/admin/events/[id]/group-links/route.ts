@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { eventPublicUrl } from "@/lib/urls"
@@ -29,7 +30,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 
   const { id } = await params
   const event = await db.event.findFirst({ where: { id }, select: eventSelect })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   return NextResponse.json(await loadAdminGroupLinks(db, event))
 }
@@ -48,7 +49,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
 
   const event = await db.event.findFirst({ where: { id }, select: eventSelect })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   if (await nameTaken(db, id, parsed.data.name)) {
     return NextResponse.json({ error: GROUP_LINK_NAME_TAKEN, field: "name" }, { status: 409 })

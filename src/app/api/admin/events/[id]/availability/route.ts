@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { deliverAfterResponse } from "@/lib/notifications/outbox"
@@ -20,7 +21,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (guard instanceof NextResponse) return guard
   const { id } = await params
   const overview = await loadAvailabilityOverview(guard.db, id)
-  if (!overview) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!overview) return notFoundResponse()
   return NextResponse.json(overview, { headers: { "Cache-Control": "private, no-store" } })
 }
 

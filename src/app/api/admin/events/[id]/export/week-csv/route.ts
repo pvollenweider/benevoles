@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { slugify } from "@/lib/utils"
 import { buildWeeks, weeklyCsv } from "@/lib/weekly-grid"
@@ -18,7 +19,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (guard instanceof NextResponse) return guard
   const { id } = await params
   const sector = await sectorFilterOfRequest(guard.db, id, req)
-  if (!sector) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!sector) return notFoundResponse()
 
   const event = await guard.db.event.findFirst({
     where: { id },
@@ -34,7 +35,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       },
     },
   })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   const csv = weeklyCsv(buildWeeks(event.shifts.map((s) => ({
     roleName: s.roleName, label: s.label, date: s.date.toISOString().slice(0, 10),

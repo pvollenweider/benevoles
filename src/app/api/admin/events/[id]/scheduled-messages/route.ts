@@ -3,7 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { requireOrgSession } from "@/lib/auth-guard"
-import { validationError } from "@/lib/api-error"
+import { validationError, notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { rateLimit } from "@/lib/rate-limit"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { MESSAGE_RATE_LIMIT } from "@/lib/targeted-message"
@@ -33,7 +33,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     where: { id },
     select: { id: true, title: true, slug: true, organizationId: true, publicStatus: true, organization: { select: { name: true, slug: true, timeZone: true } } },
   })
-  if (!event) return NextResponse.json({ error: "Événement non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse("Événement non trouvé")
   if (event.publicStatus === "archived") return NextResponse.json({ error: "Cet événement est archivé : aucun message ne peut y être programmé." }, { status: 400 })
 
   const timeZone = orgTimeZone(event.organization)
@@ -53,7 +53,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   // Shared with the immediate sends: a stuck button can't flood the queue for later either.
   const rl = await rateLimit(`org:${organizationId}`, "targeted-message", MESSAGE_RATE_LIMIT, 60 * 60 * 1000)
-  if (!rl.ok) return NextResponse.json({ error: "Trop de messages envoyés ou programmés cette heure. Réessayez plus tard." }, { status: 429 })
+  if (!rl.ok) return tooManyRequestsResponse("Trop de messages envoyés ou programmés cette heure. Réessayez plus tard.")
 
   // The label of the audience and today's count, for the list and the log; the recipients
   // themselves are computed again when it goes.

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { contactPhone } from "@/lib/contact-phone"
 import { orgTimeZone } from "@/lib/time-zone"
@@ -20,9 +21,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const guard = await requireOrgSession()
   if (guard instanceof NextResponse) return guard
   const { id, view } = await params
-  if (!isSheetView(view)) return NextResponse.json({ error: "Vue inconnue" }, { status: 404 })
+  if (!isSheetView(view)) return notFoundResponse("Vue inconnue")
   const sector = await sectorFilterOfRequest(guard.db, id, req)
-  if (!sector) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!sector) return notFoundResponse()
 
   const event = await guard.db.event.findFirst({
     where: { id },
@@ -47,7 +48,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       },
     },
   })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   // The answers summary (#686) counts every live registration, not only the confirmed ones above.
   const forAnswers = view === "answers" ? await guard.db.event.findFirst({ where: { id }, select: answerSummarySelectFor(sector.shiftWhere) }) : null

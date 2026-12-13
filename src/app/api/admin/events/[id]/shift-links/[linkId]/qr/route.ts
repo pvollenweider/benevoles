@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 import QRCode from "qrcode"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { eventPublicUrl } from "@/lib/urls"
 import { groupQrFileStem } from "@/lib/group-links"
@@ -25,13 +26,13 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     where: { id },
     select: { slug: true, organization: { select: { slug: true } } },
   })
-  if (!event) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse()
 
   const link = await db.shiftShareLink.findFirst({
     where: { id: linkId, eventId: id },
     select: { code: true, shift: { select: { label: true, roleName: true } } },
   })
-  if (!link) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!link) return notFoundResponse()
 
   const target = shiftShareLinkUrl(eventPublicUrl(event.organization.slug, event.slug), link.code)
   const stem = groupQrFileStem(event.slug, link.shift.label || link.shift.roleName)

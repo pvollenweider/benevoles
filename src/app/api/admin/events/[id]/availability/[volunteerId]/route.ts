@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { availabilitySubmissionSchema, submissionIssue } from "@/lib/event-availability"
@@ -19,7 +20,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (guard instanceof NextResponse) return guard
   const { id, volunteerId } = await params
   const person = await loadPersonAvailability(guard.db, id, volunteerId)
-  if (!person) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!person) return notFoundResponse()
   return NextResponse.json(person, { headers: { "Cache-Control": "private, no-store" } })
 }
 
@@ -31,7 +32,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     guard.db.event.findFirst({ where: { id }, select: { id: true } }),
     guard.db.volunteer.findFirst({ where: { id: volunteerId }, select: { id: true } }),
   ])
-  if (!event || !person) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!event || !person) return notFoundResponse()
   const body = await req.json().catch(() => null)
   const parsed = availabilitySubmissionSchema.safeParse(body)
   if (!parsed.success) return NextResponse.json(submissionIssue(parsed.error, body), { status: 400 })
