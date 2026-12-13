@@ -76,7 +76,12 @@ jobs:
           npm install --no-save --legacy-peer-deps @guidepup/guidepup@0.41.0 @guidepup/playwright@0.21.0
           npx playwright install webkit
           # The screen reader assets this Guidepup version needs (VoiceOver preferences), per project.
+          # The setup action bundles an older setup than this Guidepup version expects (it left no
+          # VoiceOver local preferences file): run the matching setup too, then install the assets.
+          npx --yes @guidepup/setup@0.30.0 setup --ci
           npx --yes @guidepup/setup@0.30.0 install
+          ls -la "$HOME/Library/Group Containers/group.com.apple.VoiceOver/Library/Preferences" 2>/dev/null || echo "no VoiceOver group container"
+          ls -la "$HOME/Library/Preferences" | grep -i voiceover || echo "no VoiceOver file in ~/Library/Preferences"
 
       - name: Migrate + seed the database
         run: |
