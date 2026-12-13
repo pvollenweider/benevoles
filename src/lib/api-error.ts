@@ -29,3 +29,19 @@ export function validationError(error: z.ZodError, opts: { useIssueMessage?: boo
   const message = tooLong ? tooLong.message : opts.useIssueMessage ? firstIssueMessage(error) : invalidFieldsMessage(error)
   return NextResponse.json({ error: message, details: error.flatten() }, { status: 400 })
 }
+
+/**
+ * Return a 404 "Not found" JSON response.
+ * If `message` is provided, use it as the `error` value;
+ * otherwise default to `"Non trouvé"`.
+ */
+export function notFound(message?: string) {
+  return NextResponse.json({ error: message ?? "Non trouvé" }, { status: 404 })
+}
+
+/**
+ * Return a 429 "Too many requests" JSON response.
+ */
+export function tooManyRequests() {
+  return NextResponse.json({ error: "Trop de tentatives." }, { status: 429 })
+}
