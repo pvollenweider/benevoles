@@ -28,8 +28,10 @@ test("opens with the promise and leads to the sign-up page, at the top and at th
 test("« Sur cette page » leads to every section, and « Comment ça marche » has three steps", async ({ page }) => {
   await page.goto("/fonctionnalites")
   const toc = page.getByRole("navigation", { name: "Sur cette page" })
-  const links = toc.getByRole("link")
+  // The section links, in the list; the sentence under it leads to the complete list, another page.
+  const links = toc.getByRole("list").getByRole("link")
   expect(await links.count()).toBeGreaterThan(10)
+  await expect(toc.getByRole("link", { name: "Toutes les fonctionnalités, une par ligne" })).toHaveAttribute("href", "/fonctionnalites/toutes")
   for (const href of await links.evaluateAll((as) => as.map((a) => a.getAttribute("href")!))) {
     await expect(page.locator(`h2${href}`), href).toHaveCount(1)
   }
@@ -69,4 +71,29 @@ test("fits a 375 px phone without horizontal scroll", async ({ page }) => {
   await page.goto("/fonctionnalites")
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(overflow).toBe(0)
+})
+
+test("the complete list opens from « Sur cette page », in the site frame, and its filters narrow it", async ({ page }) => {
+  await page.goto("/fonctionnalites")
+  await page.getByRole("navigation", { name: "Sur cette page" }).getByRole("link", { name: "Toutes les fonctionnalités, une par ligne" }).click()
+  await expect(page).toHaveURL(/\/fonctionnalites\/toutes$/)
+  await expect(page.getByRole("heading", { level: 1, name: "Toutes les fonctionnalités" })).toBeVisible()
+  await expect(page.getByRole("banner")).toBeVisible()
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: "Toutes les fonctionnalités" })).toHaveAttribute("href", "/fonctionnalites/toutes")
+  const main = page.getByRole("main")
+  const all = await main.getByRole("row").count()
+  expect(all).toBeGreaterThan(250)
+  await page.getByLabel("Statut").selectOption("Bêta")
+  await expect(main.getByText(/^\d+ fonctionnalités sur \d+$/)).toBeVisible()
+  expect(await main.getByRole("row").count()).toBeLessThan(all)
+  await page.getByRole("button", { name: "Retirer le filtre Bêta" }).click()
+  await expect(page.getByLabel("Statut")).toBeFocused()
+  // A word no row has, found in the guide the rows point at.
+  await page.getByLabel("Chercher un mot").fill("absence")
+  await expect(main.getByText(/dont la fiche contient « absence »/).first()).toBeVisible()
+  await page.getByLabel("Chercher un mot").fill("zzzz")
+  await expect(main.getByText("Aucune fonctionnalité ne correspond à ces critères.")).toBeVisible()
+  await main.getByRole("button", { name: "Tout afficher" }).last().click()
+  await expect(page.getByLabel("Chercher un mot")).toBeFocused()
+  expect(await main.getByRole("row").count()).toBe(all)
 })
