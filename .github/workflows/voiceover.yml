@@ -75,6 +75,8 @@ jobs:
           npm ci --legacy-peer-deps
           npm install --no-save --legacy-peer-deps @guidepup/guidepup@0.41.0 @guidepup/playwright@0.21.0
           npx playwright install webkit
+          # The screen reader assets this Guidepup version needs (VoiceOver preferences), per project.
+          npx --yes @guidepup/setup@0.30.0 install
 
       - name: Migrate + seed the database
         run: |
