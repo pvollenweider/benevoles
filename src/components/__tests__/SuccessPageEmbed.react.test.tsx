@@ -58,6 +58,29 @@ describe("success page — embedded (#948)", () => {
     expect(screen.queryByRole("link", { name: /Retour à l.accueil/ })).not.toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Espace organisateur" })).toBeInTheDocument()
   })
+
+  // #1707: reached without a full page load, the page left the tab title on the site's name and
+  // focus on the body, so VoiceOver said only « benevol.app » on arrival.
+  it("outside the frame too, names the outcome in the tab title and moves focus to the heading", async () => {
+    document.head.innerHTML = '<meta name="application-name" content="benevol.app">'
+    document.title = "benevol.app"
+    render(<SuccessPage />)
+    const heading = screen.getByRole("heading", { level: 1, name: UNPROVEN_HEADING })
+    await waitFor(() => expect(heading).toHaveFocus())
+    expect(document.title).toBe(`${UNPROVEN_HEADING} — benevol.app`)
+    document.head.innerHTML = ""
+  })
+
+  it("with a personal link, the tab title and the focused heading say the same outcome", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(registration))))
+    search = "token=tok-1"
+    render(<SuccessPage />)
+    const heading = screen.getByRole("heading", { level: 1 })
+    await waitFor(() => expect(heading).toHaveFocus())
+    expect(document.title).toBe(heading.textContent)
+    await waitFor(() => expect(screen.queryByText("Chargement des détails")).not.toBeInTheDocument())
+    expect(heading).toHaveFocus()
+  })
 })
 
 // A public sign-up without proof of the address (AUTHZ-01, #285): the server answers the same

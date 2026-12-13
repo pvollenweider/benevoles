@@ -19,6 +19,7 @@ import { PERSONAL_LINK_DOC_LINKS, PERSONAL_LINK_EMAIL_NOTE } from "@/lib/persona
 import { showsPersonalLinkEmailNote, successBackLink } from "@/lib/registration-success"
 import DocMoreLink from "@/components/DocMoreLink"
 import { tokenOrNull, tokenPath } from "@/lib/token-path"
+import { titleWithSiteName } from "@/lib/document-title"
 
 type RegistrationData = {
   volunteer: { firstName: string; email: string }
@@ -36,10 +37,6 @@ function SuccessContent() {
   // (a third-party frame may not ask for notifications).
   const embed = isEmbedMode(params.get(EMBED_PARAM))
   const headingRef = useRef<HTMLHeadingElement>(null)
-  useEffect(() => {
-    // Brings the confirmation into view in the site around the frame, and says it.
-    if (embed) headingRef.current?.focus()
-  }, [embed])
   const outcome = readOutcome(params)
   const isWaitlist = outcome.waitlist
   // Only requests, no place yet (#484): no celebration, no confirmation message.
@@ -62,6 +59,16 @@ function SuccessContent() {
   // none to show (a public sign-up: the link only goes out by email, #285).
   const back = successBackLink(eventSlug, params, embed)
   const emailNote = !outcome.emailConfirmation && showsPersonalLinkEmailNote({ hasToken: !!token, embed, waitlistOnly: isWaitlist })
+
+  // One string for the heading and the tab title (#1707): the page is reached without a full load,
+  // so a screen reader said only the site's name on arrival. The title now names the outcome, and
+  // focus goes to the heading, which says it; embedded, that also brings the confirmation into
+  // view in the site around the frame.
+  const heading = token ? outcomeHeading(outcome) : (confirmationNotice?.heading ?? UNPROVEN_HEADING)
+  useEffect(() => {
+    document.title = titleWithSiteName(heading)
+    headingRef.current?.focus()
+  }, [heading])
 
   const [regData, setRegData] = useState<RegistrationData | null>(null)
   const [fetching, setFetching] = useState(!!token)
@@ -94,7 +101,7 @@ function SuccessContent() {
   const card = !token ? (
     confirmationNotice ? (
       <>
-        <h1 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 mb-2 focus:outline-none">{confirmationNotice.heading}</h1>
+        <h1 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 mb-2 focus:outline-none">{heading}</h1>
         <p className="text-gray-700 text-sm mb-3">{confirmationNotice.text}</p>
         {confirmationNotice.deadline && (
           <p className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900 text-left mb-3">{confirmationNotice.deadline}</p>
@@ -103,7 +110,7 @@ function SuccessContent() {
       </>
     ) : (
       <>
-        <h1 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 mb-2 focus:outline-none">{UNPROVEN_HEADING}</h1>
+        <h1 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 mb-2 focus:outline-none">{heading}</h1>
         <p className="text-gray-700 text-sm mb-3">{UNPROVEN_TEXT}</p>
         <p className="text-gray-700 text-sm mb-6">
           {UNPROVEN_RETRY_TEXT}{" "}
@@ -125,7 +132,7 @@ function SuccessContent() {
           {card ?? (
             <>
           <span aria-hidden="true" className="text-5xl block mb-4">{outcome.emailConfirmation ? "✉️" : isWaitlist || onlyRequests ? "🕐" : "🎉"}</span>
-          <h1 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 mb-2 focus:outline-none">{outcomeHeading(outcome)}</h1>
+          <h1 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 mb-2 focus:outline-none">{heading}</h1>
           {notice && (
             <p className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900 text-left mb-4">{notice}</p>
           )}
