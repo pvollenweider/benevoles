@@ -1,0 +1,109 @@
+// SPDX-FileCopyrightText: 2026 Philippe Vollenweider
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { describe, it, expect } from "vitest"
+import fs from "fs"
+import path from "path"
+import { parseCatalogue, parseCatalogueLink, uncoveredGuideSections } from "../feature-catalogue"
+import { slugifyHeading } from "../heading-anchors"
+import { PUBLIC_PAGES } from "../doc-pages"
+
+const root = path.resolve(__dirname, "../../..")
+const read = (file: string) => fs.readFileSync(path.join(root, file), "utf8")
+const catalogue = parseCatalogue(read("content/pages/CATALOGUE.md"))
+
+/** Every guide page, with its `##` to `####` headings and their anchors. */
+const guideFiles = fs.readdirSync(path.join(root, "content/guide")).filter((f) => f.endsWith(".md"))
+const headings = (file: string, levels: RegExp) =>
+  read(`content/guide/${file}`).split("\n").filter((l) => levels.test(l)).map((l) => {
+    const text = l.replace(/^#+ /, "").trim()
+    return { text, anchor: slugifyHeading(text) }
+  })
+
+describe("parseCatalogue", () => {
+  const sample = [
+    "# Titre", "", "## Préparer", "", "Mettre en place.", "", "### Créer", "",
+    "| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |", "|---|---|---|---|---|",
+    "| Assistant | Trois étapes \\| guidées. | Organisateur | Disponible | [fiche](../guide/creer.md#etape) |",
+    "| Tarifs | La page. | Tout le monde | Option | [fiche](/tarifs) |",
+    "", "## Plateforme", "",
+    "| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |", "|---|---|---|---|---|",
+    "| Santé | Le service. | Super admin | Bêta | [fiche](../../docs/maintenance.md) |",
+  ].join("\n")
+
+  it("reads sections, themes and rows", () => {
+    const c = parseCatalogue(sample)
+    expect(c.problems).toEqual([])
+    expect(c.sections.map((s) => [s.title, s.intro, s.themes.map((t) => t.title)])).toEqual([
+      ["Préparer", "Mettre en place.", ["Créer"]],
+      ["Plateforme", "", [null]],
+    ])
+    expect(c.rows[0]).toMatchObject({ name: "Assistant", description: "Trois étapes | guidées.", role: "Organisateur", status: "Disponible", section: "Préparer", theme: "Créer", link: { kind: "guide", slug: "creer", anchor: "etape" } })
+    expect(c.rows[1].link).toEqual({ kind: "site", path: "/tarifs" })
+    expect(c.rows[2]).toMatchObject({ theme: null, link: { kind: "repo", file: "docs/maintenance.md" } })
+  })
+
+  it("reports an unknown role or status, a wrong column count, an unreadable link and a name used twice", () => {
+    const head = "## S\n\n| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Fiche |\n|---|---|---|---|---|\n"
+    const problems = (row: string) => parseCatalogue(head + row).problems
+    expect(problems("| A | b | Visiteur | Disponible | [fiche](/x) |")[0]).toContain("« Pour qui » inconnu")
+    expect(problems("| A | b | Bénévole | Prévu | [fiche](/x) |")[0]).toContain("statut inconnu")
+    expect(problems("| A | b | Bénévole | Disponible |")[0]).toContain("5 colonnes")
+    expect(problems("| A | b | Bénévole | Disponible | https://example.org |")[0]).toContain("fiche illisible")
+    expect(problems("| A | b | Bénévole | Disponible | [fiche](/x) |\n| A | c | Bénévole | Disponible | [fiche](/y) |")[0]).toContain("déjà à la ligne")
+  })
+
+  it("refuses a link that leaves the repository or names another site", () => {
+    expect(parseCatalogueLink("../../../etc/passwd")).toBeNull()
+    expect(parseCatalogueLink("https://example.org")).toBeNull()
+    expect(parseCatalogueLink("../guide/s-inscrire.md")).toEqual({ kind: "guide", slug: "s-inscrire", anchor: null })
+  })
+})
+
+describe("uncoveredGuideSections", () => {
+  const guides = new Map([["a", [{ text: "Un", anchor: "un" }, { text: "Questions fréquentes", anchor: "questions-frequentes" }, { text: "Deux", anchor: "deux" }]], ["b", [{ text: "Trois", anchor: "trois" }]], ["c", []]])
+  const row = (target: string) => parseCatalogue(`## S\n\n| A${target} | b | Bénévole | Disponible | [fiche](${target}) |`).rows[0]
+
+  it("names the sections and pages no row points at, generic headings aside", () => {
+    expect(uncoveredGuideSections([row("../guide/a.md#un"), row("../guide/b.md")], guides)).toEqual(["a#deux", "c"])
+  })
+
+  it("leaves out what is ignored on purpose", () => {
+    expect(uncoveredGuideSections([row("../guide/a.md#un"), row("../guide/b.md")], guides, new Set(["a#deux", "c"]))).toEqual([])
+  })
+})
+
+describe("content/pages/CATALOGUE.md", () => {
+  it("parses without a problem", () => {
+    expect(catalogue.problems).toEqual([])
+    expect(catalogue.rows.length).toBeGreaterThan(200)
+  })
+
+  it("points every row at a page, a section or a file that exists", () => {
+    const sitePaths = new Set(PUBLIC_PAGES.map((p) => p.path))
+    const broken = catalogue.rows.filter(({ link }) => {
+      if (link.kind === "site") return !sitePaths.has(link.path) && !fs.existsSync(path.join(root, "src/app", link.path, "page.tsx"))
+      if (link.kind === "repo") return !fs.existsSync(path.join(root, link.file))
+      const file = `${link.slug}.md`
+      if (!guideFiles.includes(file)) return true
+      return link.anchor !== null && !headings(file, /^#{2,4} /).some((h) => h.anchor === link.anchor)
+    }).map((r) => `ligne ${r.line} : ${r.name}`)
+    expect(broken).toEqual([])
+  })
+
+  // The completeness check: a guide page or `##` section added without its row fails here.
+  it("covers every guide page and section", () => {
+    const guides = new Map(guideFiles.map((f) => [f.replace(/\.md$/, ""), headings(f, /^## /)]))
+    expect(uncoveredGuideSections(catalogue.rows, guides, IGNORED)).toEqual([])
+  })
+})
+
+/** Guide pages and sections left out on purpose: indexes, and steps or angles of a feature that has its row. */
+const IGNORED: ReadonlySet<string> = new Set([
+  // Indexes and question pages: they point at features, they are not features.
+  "README", "GUIDE_ADMIN", "GUIDE_BENEVOLE", "questions-frequentes-benevole", "questions-frequentes-organisateurs",
+  // The steps of the first-event tutorial: each one is a feature with its own row.
+  ...["1-ouvrir-votre-espace", "3-poser-les-postes-et-les-creneaux", "4-ouvrir-les-inscriptions", "5-publier", "6-faire-une-inscription-de-test", "7-partager-le-lien", "8-suivre-les-inscriptions"].map((a) => `creer-son-premier-evenement#${a}`),
+  // A how-to of « Voir qui est inscrit », which has its row.
+  "creer-un-evenement#activer-qui-est-inscrit-sur-un-evenement-qui-a-deja-des-inscrits",
+])
