@@ -66,11 +66,11 @@ describe("uncoveredGuideSections", () => {
   const row = (target: string) => parseCatalogue(`## S\n\n| A${target} | b | Bénévole | Disponible | Suivi | [fiche](${target}) |`).rows[0]
 
   it("names the sections and pages no row points at, generic headings aside", () => {
-    expect(uncoveredGuideSections([row("../guide/a.md#un"), row("../guide/b.md")], guides)).toEqual(["a#deux", "c"])
+    expect(uncoveredGuideSections([row("../guide/a.md#un"), row("../guide/b.md")], guides)).toEqual(["a#deux", "b#trois", "c"])
   })
 
   it("leaves out what is ignored on purpose", () => {
-    expect(uncoveredGuideSections([row("../guide/a.md#un"), row("../guide/b.md")], guides, new Set(["a#deux", "c"]))).toEqual([])
+    expect(uncoveredGuideSections([row("../guide/a.md#un"), row("../guide/b.md")], guides, new Set(["a#deux", "b#trois", "c"]))).toEqual([])
   })
 })
 
@@ -95,7 +95,9 @@ describe("content/pages/CATALOGUE.md", () => {
   // The completeness check: a guide page or `##` section added without its row fails here.
   it("covers every guide page and section", () => {
     const guides = new Map(guideFiles.map((f) => [f.replace(/\.md$/, ""), headings(f, /^## /)]))
-    expect(uncoveredGuideSections(catalogue.rows, guides, IGNORED)).toEqual([])
+    const names = new Set(catalogue.rows.map((r) => r.name))
+    expect(Object.values(PART_OF_ROW).filter((name) => !names.has(name))).toEqual([])
+    expect(uncoveredGuideSections(catalogue.rows, guides, new Set([...IGNORED, ...Object.keys(PART_OF_ROW)]))).toEqual([])
   })
 })
 
@@ -108,3 +110,22 @@ const IGNORED: ReadonlySet<string> = new Set([
   // A how-to of « Voir qui est inscrit », which has its row.
   "creer-un-evenement#activer-qui-est-inscrit-sur-un-evenement-qui-a-deja-des-inscrits",
 ])
+
+/** Guide sections that describe one side of a feature listed under another anchor: section → the row that covers it. */
+const PART_OF_ROW: Readonly<Record<string, string>> = {
+  "acces-accueil-jour-j#ce-que-la-personne-voit": "Page de l'accueil",
+  "creer-son-espace#en-cas-de-souci": "Demande d'espace",
+  "ecrire-aux-benevoles#messages-programmes": "Programmer un envoi",
+  "exporter-et-conserver-ses-donnees#evenements-termines-depuis-plus-de-3-ans": "Durées de conservation",
+  "jalons#modifier-ou-supprimer-un-jalon": "Jalons",
+  "ma-page-personnelle#toutes-tes-inscriptions-aupres-de-l-organisation": "Un lien pour toute l'organisation",
+  "ma-page-personnelle#qui-est-inscrit": "Voir qui est inscrit",
+  "navigateurs-compatibles#quoi-faire": "Navigateurs anciens",
+  "pointer-les-presences-a-l-accueil#ouvrir-votre-page": "Inviter une personne à l'accueil",
+  "pointer-les-presences-a-l-accueil#quand-votre-acces-se-termine": "Fin automatique de l'accès accueil",
+  "presences-et-taches#mettre-en-place": "Présences et tâches",
+  "presences-et-taches#avant-de-creer-vos-postes": "Présences et tâches",
+  "presences-et-taches#ce-que-cette-organisation-ne-fait-pas": "Présences et tâches",
+  "presences-et-taches#essayer-sans-deranger-votre-equipe": "Présences et tâches",
+  "recueillir-les-disponibilites#quand-les-disponibilites-changent-apres-la-publication": "Corriger les disponibilités d'un membre",
+}

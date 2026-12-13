@@ -107,9 +107,10 @@ export function parseCatalogue(markdown: string): Catalogue {
 const GENERIC_HEADING = /^(Questions fréquentes|Côté bénévole|Côté organisation|Le principe|Ce que voient les bénévoles|Ce que vous voyez)$/
 
 /**
- * The `##` sections of the guides that no row covers. A section is covered when a row points at
- * it, or when a row points at its whole page (the page is then one feature). This is what makes
- * a new guide section without its catalogue row fail the tests.
+ * The guide pages no row points at, and the `##` sections no row cites by its anchor. A row that
+ * points at a whole page covers the page, not its sections: each section needs its own row, or a
+ * reasoned exception passed in `ignored`. This is what makes a new guide section fail the test
+ * until the catalogue lists it.
  */
 export function uncoveredGuideSections(rows: readonly CatalogueRow[], guides: ReadonlyMap<string, readonly { text: string; anchor: string }[]>, ignored: ReadonlySet<string> = new Set()): string[] {
   const whole = new Set<string>()
@@ -123,7 +124,6 @@ export function uncoveredGuideSections(rows: readonly CatalogueRow[], guides: Re
   for (const [slug, headings] of guides) {
     if (ignored.has(slug)) continue
     if (!whole.has(slug) && ![...anchors].some((a) => a.startsWith(`${slug}#`))) { missing.push(slug); continue }
-    if (whole.has(slug)) continue
     for (const h of headings) {
       const key = `${slug}#${h.anchor}`
       if (!anchors.has(key) && !GENERIC_HEADING.test(h.text) && !ignored.has(key)) missing.push(key)

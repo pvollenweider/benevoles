@@ -104,7 +104,9 @@ Mettre en place l'événement : créneaux, règles d'inscription, questions, pub
 
 | Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
 |---|---|---|---|---|---|
-| Disponibilités datées | Chaque membre indique ses plages libres date par date, par un lien personnel ; vous voyez qui a répondu. | Organisateur | Bêta | Planning | [fiche](../guide/recueillir-les-disponibilites.md) |
+| Disponibilités datées | Chaque membre indique ses plages libres date par date, par un lien personnel ; vous voyez qui a répondu. | Organisateur | Bêta | Planning | [fiche](../guide/recueillir-les-disponibilites.md#activer-la-collecte) |
+| Demander les disponibilités | Choisir des membres actifs ; chacun reçoit par email son lien personnel, et un membre sans email est saisi par l'organisation. | Organisateur | Bêta | Planning | [fiche](../guide/recueillir-les-disponibilites.md#demander-les-disponibilites) |
+| Indiquer ses disponibilités | Sans compte, la personne répond date par date : disponible à certaines heures, ou pas disponible. | Bénévole | Bêta | Planning | [fiche](../guide/recueillir-les-disponibilites.md#ce-que-voit-la-personne-sollicitee) |
 | Relancer les disponibilités sans réponse | Renvoyer la demande aux personnes qui n'ont pas répondu, sauf à celles écrites il y a moins de 48 h. | Organisateur | Bêta | Planning | [fiche](../guide/recueillir-les-disponibilites.md#voir-qui-a-repondu) |
 | Corriger les disponibilités d'un membre | Saisir ou modifier les plages d'une personne à sa place ; une réponse changée après publication est signalée. | Organisateur | Bêta | Planning | [fiche](../guide/recueillir-les-disponibilites.md#voir-qui-a-repondu) |
 | Affecter selon les disponibilités | Placer les personnes en voyant leurs plages libres et les conflits. | Organisateur | Bêta | Planning | [fiche](../guide/recueillir-les-disponibilites.md#affecter-selon-les-disponibilites) |
@@ -162,7 +164,7 @@ Diffuser le lien, inviter les membres, et ce que vit le bénévole qui choisit s
 | Voir qui est inscrit | Prénom et initiale des inscrits de chaque créneau, pour les bénévoles confirmés et les membres invités. | Bénévole | Disponible | Inscription | [fiche](../guide/choisir-ses-creneaux.md#voir-qui-est-inscrit) |
 | Masquer son nom | Chacun choisit d'apparaître ou non, et peut se masquer à tout moment. | Bénévole | Disponible | Données | [fiche](../guide/ma-page-personnelle.md#qui-peut-voir-mon-nom) |
 | Noms des mineurs protégés | Le nom d'un bénévole de moins de 18 ans n'est jamais montré aux autres bénévoles. | Bénévole | Disponible | Données | [fiche](../guide/choisir-ses-creneaux.md#voir-qui-est-inscrit) |
-| Navigateurs anciens | Un navigateur trop vieux est reconnu et la marche à suivre est donnée. | Bénévole | Disponible | Inscription | [fiche](../guide/navigateurs-compatibles.md) |
+| Navigateurs anciens | Un navigateur trop vieux est reconnu et la marche à suivre est donnée. | Bénévole | Disponible | Inscription | [fiche](../guide/navigateurs-compatibles.md#reconnaitre-un-navigateur-trop-ancien) |
 
 ## Informer
 
@@ -180,6 +182,8 @@ La page personnelle du bénévole, les rappels et les messages de l'organisation
 | Un lien pour toute l'organisation | Un seul lien rassemble les créneaux de tous les événements de l'organisation. | Bénévole | Disponible | Inscription | [fiche](../guide/lien-personnel.md#un-lien-pour-toutes-tes-inscriptions-aupres-de-l-organisation) |
 | Lien perdu | « J'ai perdu mon lien » renvoie le lien à l'adresse donnée. | Bénévole | Disponible | Inscription | [fiche](../guide/lien-personnel.md#tu-n-as-plus-le-lien) |
 | Renouveler son lien | Le bénévole remplace son lien en un clic ; l'ancien cesse de marcher. | Bénévole | Disponible | Inscription | [fiche](../guide/lien-personnel.md) |
+| Page « Ce lien ne fonctionne pas » | Un lien coupé, annulé ou remplacé mène à une page qui propose de recevoir un nouveau lien par email. | Bénévole | Disponible | Inscription | [fiche](../guide/lien-personnel.md#la-page-ce-lien-ne-fonctionne-pas-s-affiche) |
+| Page « Espace indisponible » | Quand l'espace de l'organisation est fermé, le lien personnel le dit et donne une adresse pour les questions sur ses données. | Bénévole | Disponible | Inscription | [fiche](../guide/lien-personnel.md#la-page-espace-indisponible-s-affiche) |
 
 ### Modifier ses inscriptions
 
@@ -191,6 +195,7 @@ La page personnelle du bénévole, les rappels et les messages de l'organisation
 | Mes disponibilités | Le bénévole tient à jour ses disponibilités générales et datées. | Bénévole | Disponible | Inscription | [fiche](../guide/ma-page-personnelle.md#mes-disponibilites) |
 | Mes limites | Sur un événement protégé, demander des limites de pauses et de charge plus strictes que celles de l'événement. | Bénévole | Bêta | Inscription | [fiche](../guide/ma-page-personnelle.md#pauses-et-charge) |
 | Échanger un créneau | Deux bénévoles du même poste ou secteur échangent leurs créneaux, validation possible. | Bénévole | Bêta | Inscription | [fiche](../guide/ma-page-personnelle.md#echanger-un-creneau) |
+| Autoriser les échanges de créneaux | Réglage d'événement : deux bénévoles confirmés peuvent demander un échange entre créneaux du même poste ou du même secteur. | Organisateur | Bêta | Paramètres | [fiche](../guide/suivre-les-inscriptions.md#echanges-de-creneaux-entre-benevoles-beta) |
 
 ### Calendrier et téléphone
 
@@ -293,8 +298,12 @@ Pointage, responsables, documents de terrain, puis bilans et archivage.
 
 | Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
 |---|---|---|---|---|---|
-| Accès accueil | Une personne extérieure pointe les arrivées d'un seul événement ; accès limité dans le temps et révocable. | Accueil et responsables | Disponible | Accès et sécurité | [fiche](../guide/acces-accueil-jour-j.md) |
+| Accès accueil | Une personne extérieure pointe les arrivées d'un seul événement ; accès limité dans le temps et révocable. | Accueil et responsables | Disponible | Accès et sécurité | [fiche](../guide/acces-accueil-jour-j.md#ce-que-l-acces-permet) |
 | Page de l'accueil | Nom et téléphone des personnes attendues, rien d'autre de l'espace. | Accueil et responsables | Disponible | Accès et sécurité | [fiche](../guide/pointer-les-presences-a-l-accueil.md) |
+| Inviter une personne à l'accueil | Son nom et son email depuis la page Jour J ; elle reçoit un lien d'activation valable sept jours. | Organisateur | Disponible | Accès et sécurité | [fiche](../guide/acces-accueil-jour-j.md#inviter-une-personne) |
+| Révoquer un accès accueil | L'accès se ferme tout de suite, même si la page est déjà ouverte. | Organisateur | Disponible | Accès et sécurité | [fiche](../guide/acces-accueil-jour-j.md#revoquer-un-acces) |
+| Fin automatique de l'accès accueil | L'accès se termine à la fin du dernier jour de l'événement ; un créneau de nuit reste accessible jusqu'à 6 h le lendemain. | Accueil et responsables | Disponible | Accès et sécurité | [fiche](../guide/acces-accueil-jour-j.md#quand-l-acces-se-termine) |
+| Pointage à l'accueil sur téléphone | Les créneaux en cours, puis ceux des 3 prochaines heures ; les créneaux terminés se rouvrent pour une arrivée oubliée. | Accueil et responsables | Disponible | Suivi | [fiche](../guide/pointer-les-presences-a-l-accueil.md#marquer-les-presences) |
 | Responsables de secteur | Un lien personnel sans compte pour suivre les inscrits d'un poste ou d'un secteur. | Accueil et responsables | Disponible | Accès et sécurité | [fiche](../guide/responsables-de-secteur.md) |
 | Responsable de tout un secteur | Un seul responsable pour tous les postes d'un secteur. | Accueil et responsables | Option | Accès et sécurité | [fiche](../guide/responsables-de-secteur.md#confier-tout-un-secteur) |
 | Rendre responsable | Désigner un inscrit responsable de son poste depuis les inscriptions. | Organisateur | Disponible | Accès et sécurité | [fiche](../guide/responsables-de-secteur.md) |
@@ -332,7 +341,8 @@ L'espace, l'équipe, les paramètres par défaut, les fiches et les données per
 
 | Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
 |---|---|---|---|---|---|
-| Demande d'espace | Une association crée son espace en ligne ; publication après une courte vérification. | Organisateur | Disponible | Accès et sécurité | [fiche](../guide/creer-son-espace.md) |
+| Demande d'espace | Une association crée son espace en ligne ; publication après une courte vérification. | Organisateur | Disponible | Accès et sécurité | [fiche](../guide/creer-son-espace.md#faire-la-demande) |
+| Confirmation de l'adresse | Un email avec un lien valable 24 heures ; seul le bouton de la page ouverte crée l'espace. | Organisateur | Disponible | Accès et sécurité | [fiche](../guide/creer-son-espace.md#confirmer-votre-adresse) |
 | Premiers pas | Liste de mise en place, dans l'ordre, jusqu'au premier lien partagé. | Organisateur | Disponible | Accès et sécurité | [fiche](../guide/premiers-pas.md) |
 | Connexion | Email et mot de passe, tentatives limitées, mot de passe oublié. | Organisateur | Disponible | Accès et sécurité | [fiche](../guide/se-connecter.md) |
 | Changer son mot de passe | Depuis « Mon compte » ; les autres sessions sont déconnectées. | Organisateur | Disponible | Accès et sécurité | [fiche](../guide/se-connecter.md) |
