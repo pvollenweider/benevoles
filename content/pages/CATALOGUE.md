@@ -289,8 +289,8 @@ Pointage, responsables, documents de terrain, puis bilans et archivage.
 | Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche |
 |---|---|---|---|---|---|
 | Page Jour J | Sur téléphone : créneaux en cours et des trois prochaines heures, qui est là, qui manque. | Organisateur | Disponible | Suivi | [fiche](../guide/presences-le-jour-j.md) |
-| Présent, absent, parti | Quatre états notés en un geste, mis à jour sur tous les téléphones. | Accueil et responsables | Disponible | Suivi | [fiche](../guide/presences-le-jour-j.md) |
-| Appeler un bénévole | Le numéro se touche directement depuis la page. | Accueil et responsables | Disponible | Suivi | [fiche](../guide/presences-le-jour-j.md) |
+| Présent, absent, parti | Quatre états notés en un geste, mis à jour sur tous les téléphones. | Organisateur | Disponible | Suivi | [fiche](../guide/presences-le-jour-j.md) |
+| Appeler un bénévole | Le numéro se touche directement depuis la page. | Organisateur | Disponible | Suivi | [fiche](../guide/presences-le-jour-j.md) |
 | Ajouter un besoin | Un créneau imprévu créé sur place, proposé aux inscrits du jour par email et notification. | Organisateur | Disponible | Suivi | [fiche](../guide/presences-le-jour-j.md#ajouter-un-besoin) |
 | Présences depuis les inscriptions | Marquer présents ou annuler la présence en groupe. | Organisateur | Disponible | Suivi | [fiche](../guide/presences-le-jour-j.md#depuis-les-inscriptions) |
 
