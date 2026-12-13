@@ -1,4 +1,4 @@
-import { test, expect, type Browser, type Page } from "@playwright/test"
+import { test, expect, type Locator, type Browser, type Page } from "@playwright/test"
 import { execFileSync } from "node:child_process"
 import {
   checkFocused, checkSelectedStates, emulateForcedColors, expectNoFailures, shot, stateSignature, sweep,
@@ -190,6 +190,50 @@ for (const scheme of ["light", "dark"] as Scheme[]) {
       failures.push(...(await sweep(page, "event page with a selection", { min: 6 })).failures)
       failures.push(...(await checkSelectedStates(page, "event page")))
       await shot(page, timeline, name("event", "timeline", "selected"))
+      settle(failures)
+    })
+
+    // #1717: a filled button loses its fill and its shadow in forced colours; its border is what
+    // is left to tell it from the text around it.
+    test("public sign-up: filled buttons keep an edge, and the fixed bar is an opaque strip", async ({ page }) => {
+      const failures: string[] = []
+      const edge = async (locator: Locator, what: string) => {
+        const b = await locator.evaluate((el) => {
+          const c = getComputedStyle(el)
+          return { style: c.borderTopStyle, width: c.borderTopWidth, color: c.borderTopColor, sides: [c.borderRightWidth, c.borderBottomWidth, c.borderLeftWidth] }
+        })
+        if (b.style !== "solid" || parseFloat(b.width) < 1 || b.sides.some((w) => parseFloat(w) < 1) || /rgba\(\d+, \d+, \d+, 0\)|transparent/.test(b.color)) {
+          failures.push(`${what}: no visible border in forced colours (${b.style} ${b.width} ${b.color}, other sides ${b.sides.join(" ")})`)
+        }
+      }
+      await page.goto(publicUrl())
+      await page.getByRole("button", { name: /, Accueil[^:]* : sélectionner/ }).first().click()
+      const next = page.getByRole("button", { name: /^Continuer/ }).filter({ visible: true }).first()
+      await edge(next, "« Continuer »")
+      await shot(page, next, name("event", "continue", "idle"))
+      await next.click()
+      const submit = page.getByRole("button", { name: "Confirmer mon inscription" })
+      await edge(submit, "« Confirmer mon inscription »")
+      await shot(page, submit, name("signup", "submit", "idle"))
+
+      // The fixed bar of a narrow screen: an opaque strip with a top edge, the button inside it.
+      await page.setViewportSize({ width: 320, height: 640 })
+      await page.goto(publicUrl())
+      await page.getByRole("button", { name: /Accueil/ }).filter({ visible: true }).first().click()
+      const bar = page.locator("[data-continue-bar]")
+      await expect(bar).toBeVisible()
+      await edge(bar.getByRole("button", { name: /^Continuer/ }), "« Continuer » in the fixed bar")
+      const strip = await bar.evaluate((el) => {
+        const c = getComputedStyle(el)
+        const r = el.getBoundingClientRect()
+        const hit = document.elementFromPoint(r.left + 4, r.top + 4)
+        return { background: c.backgroundColor, body: getComputedStyle(document.body).backgroundColor, image: c.backgroundImage, top: `${c.borderTopStyle} ${c.borderTopWidth} ${c.borderTopColor}`, hitsBar: hit === el, overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth }
+      })
+      if (strip.background !== strip.body) failures.push(`fixed bar: background ${strip.background} is not the page's (${strip.body})`)
+      if (!/^solid [1-9]/.test(strip.top) || /rgba\(\d+, \d+, \d+, 0\)|transparent/.test(strip.top)) failures.push(`fixed bar: no top edge (${strip.top})`)
+      if (!strip.hitsBar) failures.push("fixed bar: a point in its padding reaches what is under it")
+      if (strip.overflow) failures.push("fixed bar: the page scrolls sideways at 320 px")
+      await shot(page, bar, name("event", "continue-bar", "320"))
       settle(failures)
     })
 
