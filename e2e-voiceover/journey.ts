@@ -154,7 +154,12 @@ export async function signUpJourney(page: Page, browser: Browser, reader: Reader
     await pause(1500)
     await heard("6-confirm", "script", "click « Confirmer mon inscription »", "the activate command had no effect: clicked by the script instead")
   }
-  await readThrough("7-confirmation", 25)
+  // A new page: what was said on arrival is above. The cursor is then brought back into the page
+  // (as after the first load) to read it from the top.
+  await heard("7-confirmation", "script", `arrival, page title « ${await page.title()} », focus on ${await page.evaluate(() => document.activeElement?.tagName ?? "nothing")}`)
+  await reader.navigateToWebContent()
+  await heard("7-confirmation", "screen reader", "navigate to web content")
+  await readThrough("7-confirmation", 60)
 
   } finally {
     // Written even when the journey stops half-way: a partial transcript is still worth reading.

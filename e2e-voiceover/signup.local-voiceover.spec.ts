@@ -32,6 +32,9 @@ function localVoiceOver(page: Page): Reader & { stop(): void } {
       // VoiceOver follows keyboard focus: a focusable marker at the very top brings its cursor into
       // the page, before the first real item.
       await page.bringToFront()
+      // VoiceOver reads the frontmost application: the browser window must be it, not the terminal.
+      await new Promise<void>((resolve) => execFile("/usr/bin/osascript", ["-e", 'tell application id "org.webkit.Playwright" to activate'], { timeout: 15_000 }, () => resolve()))
+      await page.waitForTimeout(1500)
       await page.evaluate(() => {
         const m = document.createElement("span")
         m.id = "__vo_marker__"; m.tabIndex = -1; m.textContent = "Début de la page"
