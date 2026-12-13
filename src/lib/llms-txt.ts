@@ -237,6 +237,9 @@ export function llmsTxt(s: LlmsSources): string {
   out.push(link(features.title, pageUrl(features), features.summary))
   // A section anchor only exists on the HTML page: a `.md` variant has no anchors.
   for (const section of markdownSections(s.features)) out.push(`  ${link(section.title, url(`${features.path}#${section.id}`))}`)
+  // The complete list, one row per feature (content/pages/CATALOGUE.md).
+  const catalogue = PUBLIC_PAGES.find((p) => p.path === "/fonctionnalites/toutes")!
+  out.push(link(catalogue.title, pageUrl(catalogue), catalogue.summary))
   if (pageAvailable(planning)) out.push(link(planning.title, pageUrl(planning), planning.summary))
   // The audience pages under their index (#872), then the price (#950): the hosted service's pages.
   const audienceIndex = PUBLIC_PAGES.find((p) => p.path === AUDIENCE_INDEX_PATH)!
@@ -303,6 +306,7 @@ export function llmsFullTxt(s: LlmsSources): string {
   // blog, before the documentation and the legal pages.
   const features = PUBLIC_PAGES.find((candidate) => candidate.path === "/fonctionnalites")!
   page(features, s.features)
+  page(PUBLIC_PAGES.find((candidate) => candidate.path === "/fonctionnalites/toutes")!)
   const planning = PUBLIC_PAGES.find((candidate) => candidate.path === "/logiciel-planning-benevoles")!
   if (pageAvailable(planning)) page(planning)
   const audienceIndex = PUBLIC_PAGES.find((p) => p.path === AUDIENCE_INDEX_PATH)!

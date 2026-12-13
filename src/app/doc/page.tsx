@@ -44,6 +44,7 @@ export default function DocIndexPage() {
         Vous découvrez {SITE_NAME} ? La page <Link href="/fonctionnalites">Fonctionnalités</Link> présente ce que
         fait l&apos;outil, besoin par besoin. Pour voir chaque étape à l&apos;écran, les{" "}
         <Link href="/videos">tutoriels vidéo</Link> la montrent en quelques minutes, avec leur transcription.
+        Pour retrouver une fonction précise, la page <Link href="/fonctionnalites/toutes">Toutes les fonctionnalités</Link> les liste une par une.
         Ce qui a changé récemment est dans les <Link href="/nouveautes">nouveautés</Link>, version par version.
       </p>
       <DocUnitIndex units={units} />

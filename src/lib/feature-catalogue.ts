@@ -51,7 +51,16 @@ export function parseCatalogueLink(target: string): CatalogueLink | null {
 
 /** The cells of a table line; `\|` is a literal bar inside a cell. */
 function cells(line: string): string[] {
-  return line.trim().replace(/^\|/, "").replace(/\|$/, "").split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, "|"))
+  const out: string[] = []
+  let cell = ""
+  const text = line.trim().replace(/^\|/, "").replace(/\|$/, "")
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === "\\" && text[i + 1] === "|") { cell += "|"; i++ }
+    else if (text[i] === "|") { out.push(cell.trim()); cell = "" }
+    else cell += text[i]
+  }
+  out.push(cell.trim())
+  return out
 }
 
 export function parseCatalogue(markdown: string): Catalogue {
