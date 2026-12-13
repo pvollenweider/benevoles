@@ -1,15 +1,15 @@
 {
   "slug": "volunteer-calendar",
   "capturePurpose": "narration-timed",
-  "recordedAt": "2026-11-27T18:35:42.324Z",
+  "recordedAt": "2026-12-13T13:05:51.587Z",
   "video": "capture.webm",
   "product": {
-    "commit": "27875d4c2e57b1072ab3880405695d1872a5460e",
-    "sourceTree": "c20234f334484ea7ffd80b068e68ed48255d95b7",
-    "productSourceSha256": "58fb5a5eb03a24b241f02aa45450bfc677e42e5bb46cda36c2a2227f89a17784",
-    "buildId": "WhmgksIKqT4RNMXyOkZNI",
-    "snapshot": "/tmp/benevoles-video-production.aNOKSf",
-    "builtAt": "2026-11-27T17:11:47.388Z"
+    "commit": "ccb563b1e1b2026d6d393b5c3a85f0813c7407ea",
+    "sourceTree": "b77637dd8487c6c4c249eada576f7935720d0f5e",
+    "productSourceSha256": "fe94a51fbc8a47205f245cb56ba46c0366b2ee63def75cc8e951907900585886",
+    "buildId": "HurUXuUFkPX1d6LX8ZRjS",
+    "snapshot": "/tmp/benevoles-video-production.calendar45",
+    "builtAt": "2026-12-13T12:55:40.702Z"
   },
   "captureEnvironment": {
     "locale": "fr-CH",
@@ -26,115 +26,115 @@
   "inputEvents": [
     {
       "kind": "click",
-      "atMs": 36415
+      "atMs": 40793
     },
     {
       "kind": "click",
-      "atMs": 37232
+      "atMs": 44060
     },
     {
       "kind": "click",
-      "atMs": 64554
+      "atMs": 67060
     },
     {
       "kind": "click",
-      "atMs": 65397
+      "atMs": 67876
     },
     {
       "kind": "click",
-      "atMs": 66298
+      "atMs": 68725
     },
     {
       "kind": "click",
-      "atMs": 68023
+      "atMs": 70375
     },
     {
       "kind": "click",
-      "atMs": 75757
+      "atMs": 78357
     }
   ],
   "cues": [
     {
       "id": "welcome",
-      "startMs": 678,
-      "endMs": 9240
+      "startMs": 661,
+      "endMs": 8953
     },
     {
       "id": "page",
-      "startMs": 9698,
-      "endMs": 20204
+      "startMs": 9409,
+      "endMs": 20438
     },
     {
       "id": "device",
-      "startMs": 20658,
-      "endMs": 34851
+      "startMs": 20889,
+      "endMs": 36788
     },
     {
       "id": "online",
-      "startMs": 35303,
-      "endMs": 50783
+      "startMs": 37239,
+      "endMs": 53466
     },
     {
       "id": "privacy",
-      "startMs": 51235,
-      "endMs": 62136
+      "startMs": 53920,
+      "endMs": 64788
     },
     {
       "id": "change",
-      "startMs": 62590,
-      "endMs": 72829
+      "startMs": 65239,
+      "endMs": 75300
     },
     {
       "id": "file",
-      "startMs": 73287,
-      "endMs": 84215
+      "startMs": 75752,
+      "endMs": 87234
     },
     {
       "id": "renew",
-      "startMs": 84672,
-      "endMs": 93529
+      "startMs": 87687,
+      "endMs": 96577
     },
     {
       "id": "result",
-      "startMs": 93980,
-      "endMs": 98738
+      "startMs": 97028,
+      "endMs": 101609
     }
   ],
   "anchors": [
     {
       "segmentId": "device",
       "phrase": "choisis S'abonner avec l'agenda",
-      "startMs": 565,
-      "endMs": 6982,
-      "cueMs": 21224
+      "startMs": 455,
+      "endMs": 8055,
+      "cueMs": 21345
     },
     {
       "segmentId": "online",
       "phrase": "ouvre Google Agenda ou autre",
-      "startMs": 616,
-      "endMs": 7601,
-      "cueMs": 35921
+      "startMs": 559,
+      "endMs": 7977,
+      "cueMs": 37799
     },
     {
       "segmentId": "online",
       "phrase": "puis copie l'adresse de l'abonnement",
-      "startMs": 616,
-      "endMs": 7601,
-      "cueMs": 36722
+      "startMs": 559,
+      "endMs": 7977,
+      "cueMs": 41097
     },
     {
       "segmentId": "change",
       "phrase": "Si l'organisation change un horaire",
-      "startMs": 535,
-      "endMs": 6377,
-      "cueMs": 63125
+      "startMs": 623,
+      "endMs": 6136,
+      "cueMs": 65863
     },
     {
       "segmentId": "file",
       "phrase": "Télécharger tout mon planning",
-      "startMs": 1938,
-      "endMs": 6481,
-      "cueMs": 75228
+      "startMs": 2110,
+      "endMs": 6413,
+      "cueMs": 77863
     }
   ]
 }

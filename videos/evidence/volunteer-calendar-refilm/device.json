@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-13T13:06:34.265Z",
+  "videoSha256": "b17229cec5ac045dd5743f1ca1c39856abcc893711b78ccce23becf7fd52a9b5",
+  "promptSha256": "92334f907dc5d15463e3f4ce21be6449981b50abfcb7717eb56adfa5538aa1c3",
+  "clipSha256": "76a0ea380519fcc249d9ec9b9d211148f670a2f68a3734cb8ef50a4c7dcb6e45",
+  "scene": "device",
+  "review": {
+    "heardOpening": "Sur un iPhone, un iPad, un Mac",
+    "checkpoints": [
+      {
+        "spokenSeconds": 5,
+        "spoken": "choisis S'abonner avec l'agenda de cet appareil",
+        "visibleSeconds": 0,
+        "visible": "Le bouton encadré « S'abonner avec l'agenda de cet appareil » est bien visible à l'écran",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 8.8,
+        "spoken": "Ton agenda s'ouvre et te demande de confirmer l'abonnement",
+        "visibleSeconds": 8.8,
+        "visible": "L'écran reste fixe sur la page web, l'application externe n'étant pas affichée",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 12.2,
+        "spoken": "Cette étape se passe dans ton agenda : elle n'est pas filmée ici",
+        "visibleSeconds": 12.2,
+        "visible": "Maintien de l'écran explicatif stable conformément à la précision orale",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix de synthèse claire, posée et parfaitement compréhensible avec un ton pédagogique."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-13T13:07:18.159Z",
+  "videoSha256": "b17229cec5ac045dd5743f1ca1c39856abcc893711b78ccce23becf7fd52a9b5",
+  "promptSha256": "3989933cf1c6d3cf69c4d921a0463c6d327fe0bb93d50c6dae8b5f1e8836c4a3",
+  "clipSha256": "71022895ab833fe59b15586ad119980e1d99a01d80839a1357840f1769297868",
+  "scene": "file",
+  "review": {
+    "heardOpening": "Tu préfères un fichier",
+    "checkpoints": [
+      {
+        "spokenSeconds": 1.2,
+        "spoken": "Télécharger tout mon planning",
+        "visibleSeconds": 1.8,
+        "visible": "Le curseur survole le lien « Télécharger tout mon planning (fichier pour agenda) »",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 3.4,
+        "spoken": "te donne un fichier point i c s à importer une fois",
+        "visibleSeconds": 2.5,
+        "visible": "Lien et mention du format .ics visibles dans la section « Mon calendrier »",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 6.8,
+        "spoken": "Lui ne se met pas à jour",
+        "visibleSeconds": 6.8,
+        "visible": "Texte explicatif visible sous le lien : « Il ne se met pas à jour : l'abonnement ci-dessus, oui »",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix masculine claire, chaleureuse et bien articulée, accompagnée d'un fond musical discret."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

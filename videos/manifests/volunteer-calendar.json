@@ -4,6 +4,7 @@
   "title": "Ajouter ses créneaux à son calendrier",
   "description": "Abonner son agenda aux créneaux confirmés de l'organisation ou télécharger un fichier à importer une fois.",
   "language": "fr-CH",
+  "posterAtMs": 14000,
   "voice": "Puck",
   "continuousNarration": true,
   "voiceStyle": "French, warm and friendly with an audible smile. Patient conversational delivery, clear articulation and natural pauses.",
