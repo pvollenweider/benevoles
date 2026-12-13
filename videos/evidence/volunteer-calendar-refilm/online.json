@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-13T13:06:44.816Z",
+  "videoSha256": "b17229cec5ac045dd5743f1ca1c39856abcc893711b78ccce23becf7fd52a9b5",
+  "promptSha256": "6d9fc95bbabc9380222fb6c97ecaf001c7f7a2fec63b4587a349857765ef3b84",
+  "clipSha256": "cdf291d6e53a0e3a4132d14531d6aceaec64115282c46197d5fb47a888271e9d",
+  "scene": "online",
+  "review": {
+    "heardOpening": "Avec Google Agenda, et donc sur un téléphone Android",
+    "checkpoints": [
+      {
+        "spokenSeconds": 3.3,
+        "spoken": "ouvre Google Agenda ou autre agenda en ligne",
+        "visibleSeconds": 3.2,
+        "visible": "Clic pour déplier la section « Google Agenda ou autre agenda en ligne »",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 6.3,
+        "spoken": "puis copie l'adresse de l'abonnement",
+        "visibleSeconds": 6.5,
+        "visible": "Clic sur le bouton « Copier l'adresse de l'abonnement », confirmation « Adresse copiée » affichée",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 11.2,
+        "spoken": "choisis Autres agendas, puis À partir de l'URL, et colle l'adresse",
+        "visibleSeconds": 10,
+        "visible": "Instructions textuelles correspondantes visibles à l'écran sous la section dépliée",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix claire, posée et bien synchronisée avec les actions et le contenu affiché."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

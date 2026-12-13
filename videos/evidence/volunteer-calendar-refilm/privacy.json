@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-13T13:06:52.884Z",
+  "videoSha256": "b17229cec5ac045dd5743f1ca1c39856abcc893711b78ccce23becf7fd52a9b5",
+  "promptSha256": "e0999df317eb0e956b571c3edd27c6d33f39c46b1ab35b52a36d382b135a9004",
+  "clipSha256": "bbbb206108077f881bb65b79b7eb6509808b4f07d9f5f11b7975c01ab3027d40",
+  "scene": "privacy",
+  "review": {
+    "heardOpening": "L'abonnement contient seulement tes créneaux confirmés",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.5,
+        "spoken": "L'abonnement contient seulement tes créneaux confirmés",
+        "visibleSeconds": 0.5,
+        "visible": "Page 'Mon calendrier' avec le texte explicatif et l'adresse d'abonnement",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 2.5,
+        "spoken": "pas la liste d'attente, ni les demandes à valider",
+        "visibleSeconds": 2.5,
+        "visible": "Affichage stable de la section d'abonnement au calendrier",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 5.8,
+        "spoken": "Son adresse permet de voir tes créneaux, pas de les modifier",
+        "visibleSeconds": 5.8,
+        "visible": "Texte 'Cette adresse montre seulement les créneaux confirmés, sans permettre de les modifier' et bouton 'Copier l'adresse de l'abonnement'",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix off fluide, claire et bien articulée, synchronisée avec l'affichage à l'écran."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

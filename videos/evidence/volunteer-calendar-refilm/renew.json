@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-13T13:07:27.262Z",
+  "videoSha256": "b17229cec5ac045dd5743f1ca1c39856abcc893711b78ccce23becf7fd52a9b5",
+  "promptSha256": "1bf7b40dad17ed2e832e1027205e95116fb5d8c19ed0fbdbd77b2721eae0a134",
+  "clipSha256": "5749451e48f7b03b2f60e5cdf0fa0e61485df7731112c03096d2b1195ea2425d",
+  "scene": "renew",
+  "review": {
+    "heardOpening": "Si ton lien personnel est renouvelé",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.5,
+        "spoken": "Si ton lien personnel est renouvelé, l'adresse de l'abonnement change aussi.",
+        "visibleSeconds": 0.5,
+        "visible": "Page 'Toutes mes inscriptions' affichant la section 'Mon calendrier' avec les explications sur l'abonnement.",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 4.1,
+        "spoken": "Abonne-toi de nouveau depuis le nouveau lien",
+        "visibleSeconds": 4.1,
+        "visible": "Liens d'abonnement visibles à l'écran ('S'abonner avec l'agenda de cet appareil', 'Google Agenda ou autre agenda en ligne').",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 6.3,
+        "spoken": "puis retire l'ancien abonnement de ton agenda.",
+        "visibleSeconds": 6.3,
+        "visible": "Consigne textuelle affichée dans l'encadré : 'Retire cet ancien abonnement de ton agenda'.",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix de synthèse claire, dynamique et bien articulée, accompagnée d'un fond musical discret."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

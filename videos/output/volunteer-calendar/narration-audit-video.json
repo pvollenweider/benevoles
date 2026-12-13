@@ -1,15 +1,15 @@
 {
   "model": "gemini-3.8-flash",
   "promptVersion": 2,
-  "auditedAt": "2026-11-27T18:36:43.336Z",
-  "revalidatedAt": "2026-11-27T18:36:43.340Z",
+  "auditedAt": "2026-12-13T13:08:41.819Z",
+  "revalidatedAt": "2026-12-13T13:08:41.820Z",
   "source": "actual final MP4 audio",
-  "videoSha256": "e899e455f12531f158d3ad279ad4c23e0e2b0a9a3011dad87045233b5a6c20e2",
+  "videoSha256": "b17229cec5ac045dd5743f1ca1c39856abcc893711b78ccce23becf7fd52a9b5",
   "note": "Independent multilingual ASR evidence, reused only for identical audio/text and audit instructions; not a full audiovisual or voice-quality validation",
   "segments": [
     {
       "id": "welcome",
-      "audioSha256": "125e25173de29f728dc05a68388c34bf9db9879d4434bdc19786f81978201467",
+      "audioSha256": "aebefcd1a918a32e475e3a55db795455062d1baf0ae0c8f005d3e7050cddfac8",
       "recognized": "Tes créneaux confirmés peuvent rejoindre l'agenda que tu utilises déjà. Le plus simple est de t'y abonner. Ton agenda se met ensuite à jour tout seul.",
       "expected": "Tes créneaux confirmés peuvent rejoindre l'agenda que tu utilises déjà. Le plus simple est de t'y abonner : ton agenda se met ensuite à jour tout seul.",
       "wordErrorRate": 0,
@@ -19,7 +19,7 @@
     },
     {
       "id": "page",
-      "audioSha256": "e5c0465104e5c84807886dba36ce6c99db25cc9535e50f88836183e1faf2a427",
+      "audioSha256": "e680975dd50407f13b349ed45bbc5fbc1ae9bec674e627c5d3301b7b9d556681",
       "recognized": "Ouvre ta page Mes inscriptions depuis ton lien personnel. La carte Mon calendrier réunit tous tes créneaux confirmés auprès de l'organisation, tous événements confondus.",
       "expected": "Ouvre ta page Mes inscriptions depuis ton lien personnel. La carte Mon calendrier réunit tous tes créneaux confirmés auprès de l'organisation, tous événements confondus.",
       "wordErrorRate": 0,
@@ -29,8 +29,8 @@
     },
     {
       "id": "device",
-      "audioSha256": "279df35a118fa2a935a381261694a975ff255c5dedc381135b435c95394f1b1c",
-      "recognized": "Sur un iPhone, un iPad, un Mac ou avec Outlook ou Thunderbird, choisis S'abonner avec l'agenda de cet appareil. Ton agenda s'ouvre et te demande de confirmer l'abonnement. Cette étape se passe dans ton agenda, elle n'est pas filmée ici.",
+      "audioSha256": "5d531ce219c2cf8c0d123f42f9c219543274a878363726831b8469a87f91c101",
+      "recognized": "Sur un iPhone, un iPad, un Mac ou avec Outlook ou Thunderbird, choisis s'abonner avec l'agenda de cet appareil. Ton agenda s'ouvre et te demande de confirmer l'abonnement. Cette étape se passe dans ton agenda. Elle n'est pas filmée ici.",
       "expected": "Sur un iPhone, un iPad, un Mac, ou avec Outlook ou Thunderbird, choisis S'abonner avec l'agenda de cet appareil. Ton agenda s'ouvre et te demande de confirmer l'abonnement. Cette étape se passe dans ton agenda : elle n'est pas filmée ici.",
       "wordErrorRate": 0,
       "needsReview": false,
@@ -39,17 +39,17 @@
     },
     {
       "id": "online",
-      "audioSha256": "7f87c081637d04c28c23e60f64446b69b3391b3e8732e3feda2dc7e456f87a84",
-      "recognized": "Avec Google Agenda, et donc sur un téléphone Android, ouvre Google Agenda ou autre agenda en ligne, puis copier l'adresse de l'abonnement. Sur un ordinateur, dans Google Agenda, choisis Autres agendas, puis À partir de l'URL, et colle l'adresse.",
+      "audioSha256": "f3438ddf575c60cc5d569ad2c27e852897cc5ca70b17f7d8cd4cf1d6c35ce1b2",
+      "recognized": "Avec Google Agenda, et donc sur un téléphone Android, ouvre Google Agenda ou autre agenda en ligne, puis copie l'adresse de l'abonnement. Sur un ordinateur, dans Google Agenda, choisis Autres agendas, puis À partir de l'URL, et colle l'adresse.",
       "expected": "Avec Google Agenda, et donc sur un téléphone Android, ouvre Google Agenda ou autre agenda en ligne, puis copie l'adresse de l'abonnement. Sur un ordinateur, dans Google Agenda, choisis Autres agendas, puis À partir de l'URL, et colle l'adresse.",
-      "wordErrorRate": 0.023255813953488372,
+      "wordErrorRate": 0,
       "needsReview": false,
       "unexpectedInstructions": [],
       "edgeIssues": []
     },
     {
       "id": "privacy",
-      "audioSha256": "57d1348fa0bb5fef6a1a12f6695f999f0eeb9837d6c844a21dcce93e43126a85",
+      "audioSha256": "25230dc41c980a0cfa42c3fbb8cd43040d47447beba2f26e9529764a89cba6e9",
       "recognized": "L'abonnement contient seulement tes créneaux confirmés, pas la liste d'attente ni les demandes à valider. Son adresse permet de voir tes créneaux, pas de les modifier. Garde-la quand même pour toi.",
       "expected": "L'abonnement contient seulement tes créneaux confirmés : pas la liste d'attente, ni les demandes à valider. Son adresse permet de voir tes créneaux, pas de les modifier. Garde-la quand même pour toi.",
       "wordErrorRate": 0,
@@ -59,8 +59,8 @@
     },
     {
       "id": "change",
-      "audioSha256": "9e6c0c8de92343b3010bd55e835e28682e2a49caa22600d87910c9e68999d592",
-      "recognized": "Si l'organisation change un horaire, tu reçois un email et ton agenda reprend le nouvel horaire sans rien refaire. Selon l'agenda, cela prend quelques heures, parfois un jour.",
+      "audioSha256": "8fe5807373b7cb8dc77d6da075e4ec97b0e8f8bc9d2bffefad67c049b04fadce",
+      "recognized": "Si l'organisation change un horaire, tu reçois un e-mail et ton agenda reprend le nouvel horaire sans rien refaire. Selon l'agenda, cela prend quelques heures, parfois un jour.",
       "expected": "Si l'organisation change un horaire, tu reçois un email, et ton agenda reprend le nouvel horaire sans rien refaire. Selon l'agenda, cela prend quelques heures, parfois un jour.",
       "wordErrorRate": 0,
       "needsReview": false,
@@ -69,7 +69,7 @@
     },
     {
       "id": "file",
-      "audioSha256": "a458af58323d16b9a18502e3c7c02b12d901b592560978bc6c4878ce1ccb892f",
+      "audioSha256": "d3f2cfd68c9c79c6a0c00e7156ac0efb94b13679eaa206090c136118c6a93051",
       "recognized": "Tu préfères un fichier ? Télécharger tout mon planning te donne un fichier .ics à importer une fois. Lui ne se met pas à jour. Après un changement, télécharge-le de nouveau.",
       "expected": "Tu préfères un fichier ? Télécharger tout mon planning te donne un fichier point i c s à importer une fois. Lui ne se met pas à jour : après un changement, télécharge-le de nouveau.",
       "wordErrorRate": 0.11764705882352941,
@@ -79,7 +79,7 @@
     },
     {
       "id": "renew",
-      "audioSha256": "3d805379078cf612629c4fa9f93aa81007860d09730b246dd50893784b06340c",
+      "audioSha256": "a3c1a6f69de2bb6d1912b3eb42ba36f254660d03d80411927fa42ddd187d8570",
       "recognized": "Si ton lien personnel est renouvelé, l'adresse de l'abonnement change aussi. Abonne-toi de nouveau depuis le nouveau lien, puis retire l'ancien abonnement de ton agenda.",
       "expected": "Si ton lien personnel est renouvelé, l'adresse de l'abonnement change aussi. Abonne-toi de nouveau depuis le nouveau lien, puis retire l'ancien abonnement de ton agenda.",
       "wordErrorRate": 0,
@@ -89,7 +89,7 @@
     },
     {
       "id": "result",
-      "audioSha256": "3ec0e5be290f95fe4c6cc89fdf5e20d4b6c3a9ae4fc039548ec0122898684d02",
+      "audioSha256": "071d13c131d633e964f19f3ece2f203e77d97e50e9c256001347634cddb429d0",
       "recognized": "En cas de doute, ta page Mes inscriptions et les e-mails de l'organisation font foi.",
       "expected": "En cas de doute, ta page Mes inscriptions et les emails de l'organisation font foi.",
       "wordErrorRate": 0.125,

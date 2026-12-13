@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-13T13:06:23.632Z",
+  "videoSha256": "b17229cec5ac045dd5743f1ca1c39856abcc893711b78ccce23becf7fd52a9b5",
+  "promptSha256": "c3d68f6585944527f2a357c9511b7fc4695eb1a0588cedc5a606cf12bc56574b",
+  "clipSha256": "1a1f8e7ceb92b3afe6987e03d31428aa90fbbf8e6efa781a9ef4736dd50d59c1",
+  "scene": "page",
+  "review": {
+    "heardOpening": "Ouvre ta page Mes inscriptions depuis ton lien personnel",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.5,
+        "spoken": "Ouvre ta page Mes inscriptions",
+        "visibleSeconds": 0,
+        "visible": "La page est déjà ouverte avec le titre « Toutes mes inscriptions » affiché en haut à gauche.",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 2.2,
+        "spoken": "depuis ton lien personnel",
+        "visibleSeconds": 0,
+        "visible": "L'espace personnel au nom de Camille Rochat est visible sous le titre.",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 4.5,
+        "spoken": "La carte Mon calendrier réunit tous tes créneaux confirmés",
+        "visibleSeconds": 4.5,
+        "visible": "Le bloc « Mon calendrier » est présent à l'écran avec les explications sur la synchronisation des créneaux.",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix claire, posée et bien articulée, avec une intonation naturelle."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}
