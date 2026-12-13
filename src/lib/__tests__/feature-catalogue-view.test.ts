@@ -131,6 +131,7 @@ describe("/fonctionnalites/toutes", () => {
     expect(read("Dockerfile")).toContain("/app/content/pages/CATALOGUE.md ./content/pages/CATALOGUE.md")
     expect(read("content/pages/FEATURES.md")).toContain("](/fonctionnalites/toutes)")
     expect(read("src/app/doc/page.tsx")).toContain('href="/fonctionnalites/toutes"')
+    expect(read("src/app/fonctionnalites/page.tsx")).toContain('href: "/fonctionnalites/toutes"')
   })
 
   it("loads every row with a link, and the words of the guide sections", () => {

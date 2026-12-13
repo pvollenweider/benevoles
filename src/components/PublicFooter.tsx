@@ -62,6 +62,7 @@ export function footerSiteColumns(name: string = siteName(), support: string | n
           title: "Découvrir",
           links: [
             { href: "/pour-qui", label: "Pour qui ?" },
+            { href: "/fonctionnalites/toutes", label: "Toutes les fonctionnalités" },
             { href: "/tarifs", label: "Tarifs" },
             { href: "/logiciel-libre-benevoles", label: "Logiciel libre" },
             { href: "/manifeste", label: "Manifeste" },
