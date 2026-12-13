@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { requireOrgSession } from "@/lib/auth-guard"
+import { notFoundResponse } from "@/lib/api-error"
 import { adminActor, logOrgEvent } from "@/lib/org-log"
 
 /**
@@ -18,7 +19,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const { id } = await params
 
   const member = await guard.db.volunteer.findFirst({ where: { id }, select: { id: true } })
-  if (!member) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!member) return notFoundResponse()
 
   await logOrgEvent({
     organizationId: guard.organizationId,
