@@ -11,7 +11,7 @@ const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? `http://localhost:${PORT}`
 export default withGuidepup({
   testDir: "./e2e-voiceover",
   reportSlowTests: null,
-  timeout: 15 * 60 * 1000,
+  timeout: 10 * 60 * 1000,
   retries: 0,
   reporter: [["list"], ["html", { open: "never" }]],
   use: { baseURL, trace: "retain-on-failure", screenshot: "only-on-failure", locale: "fr-CH", timezoneId: "Europe/Zurich" },

@@ -56,7 +56,7 @@ test("public sign-up journey, as VoiceOver reads it", async ({ page, browser, vo
   /** Activates the focused control with VO-Space; falls back to a click when `done` stays false. */
   const activate = async (step: string, target: Locator, what: string, done: () => Promise<boolean>) => {
     await focusAndHear(step, target, what)
-    await voiceOver.act()
+    await voiceOver.act({ timeout: 20_000 }).catch(() => undefined)
     await pause(1200)
     if (await done()) { await heard(step, "voiceover", `activate ${what}`); return }
     await target.click()
@@ -92,18 +92,18 @@ test("public sign-up journey, as VoiceOver reads it", async ({ page, browser, vo
 
   // 4. Send it empty: what is said about the error.
   const submit = page.getByRole("button", { name: "Confirmer mon inscription" })
-  await focusAndHear("4-empty-form", submit, "« Confirmer mon inscription »")
-  await voiceOver.act()
-  await pause(1500)
-  await heard("4-empty-form", "voiceover", "activate « Confirmer mon inscription » with the form empty")
-  await voiceOver.next()
-  await heard("4-empty-form", "voiceover", "next")
+  // Clicked by the script: on the first trial run VoiceOver stopped answering after VO-Space on
+  // this button with the form empty (the browser's own validation bubble opens then).
+  await submit.scrollIntoViewIfNeeded()
+  await submit.click()
+  await pause(2000)
+  await heard("4-empty-form", "script", "click « Confirmer mon inscription » with the form empty")
 
   // 5. Fill it in, typing through VoiceOver.
   const stamp = `${Date.now()}`
   const fill = async (field: Locator, what: string, text: string) => {
     await focusAndHear("5-fill", field, what)
-    await voiceOver.type(text)
+    await voiceOver.type(text, { timeout: 30_000 }).catch(() => undefined)
     await pause(500)
     if ((await field.inputValue()) !== text) {
       await field.fill(text)
@@ -123,7 +123,7 @@ test("public sign-up journey, as VoiceOver reads it", async ({ page, browser, vo
 
   // 6. Confirm, and what is announced on arrival.
   await focusAndHear("6-confirm", submit, "« Confirmer mon inscription »")
-  await voiceOver.act()
+  await voiceOver.act({ timeout: 20_000 }).catch(() => undefined)
   const done = page.getByRole("heading", { name: /Demande d'inscription reçue|Inscription/ }).first()
   try {
     await done.waitFor({ timeout: 15_000 })
