@@ -7,16 +7,19 @@ import { withGuidepup } from "@guidepup/playwright"
 // so they never run with the ordinary suite or on a developer's own machine by accident.
 const PORT = process.env.E2E_PORT ?? "3100"
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? `http://localhost:${PORT}`
+// SCREEN_READER=nvda on a Windows runner (NVDA with Chromium); VoiceOver with WebKit otherwise.
+const nvda = process.env.SCREEN_READER === "nvda"
 
 export default withGuidepup({
   testDir: "./e2e-voiceover",
+  testMatch: nvda ? "**/*.nvda.spec.ts" : "**/*.voiceover.spec.ts",
   reportSlowTests: null,
   timeout: 10 * 60 * 1000,
   retries: 0,
   reporter: [["list"], ["html", { open: "never" }]],
   use: { baseURL, trace: "retain-on-failure", screenshot: "only-on-failure", locale: "fr-CH", timezoneId: "Europe/Zurich" },
-  // Playwright's WebKit build, not Safari itself: the closest engine Guidepup can drive.
-  projects: [{ name: "webkit", use: { ...devices["Desktop Safari"] } }],
+  // VoiceOver: Playwright's WebKit build, not Safari itself, the closest engine Guidepup can drive.
+  projects: nvda ? [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }] : [{ name: "webkit", use: { ...devices["Desktop Safari"] } }],
   webServer: {
     // The workflow builds in its own step (with a larger heap: the type check runs out of memory on
     // a macOS runner otherwise) and sets E2E_SERVER=prebuilt.

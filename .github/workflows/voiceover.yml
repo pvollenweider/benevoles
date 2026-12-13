@@ -1,8 +1,8 @@
-name: VoiceOver (trial)
+name: Screen readers (trial)
 
-# Trial for #1707: the public sign-up journey read by the real VoiceOver of a macOS runner, driven
-# by Guidepup. It records what is said; it gates nothing. Runs on demand, and on pushes to the
-# trial branch while the trial lasts.
+# Trial for #1707: the public sign-up journey read by the real VoiceOver of a macOS runner and the
+# real NVDA of a Windows runner, driven by Guidepup. It records what is said; it gates nothing. Runs on demand, and on
+# pushes to the trial branch while the trial lasts.
 on:
   workflow_dispatch:
   push:
@@ -15,34 +15,37 @@ concurrency:
   group: voiceover-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  DATABASE_URL: postgresql://benevoles:benevoles@localhost:5432/benevoles_e2e
+  # Throwaway values, used only inside this ephemeral job (same as the E2E job of ci.yml).
+  AUTH_SECRET: ci-e2e-only-secret-not-used-anywhere-else-0000
+  TOKEN_ENCRYPTION_KEY: Y2ktZTJlLW9ubHktdG9rZW4ta2V5LTMyLWJ5dGVzISE=
+  ADMIN_EMAIL: admin@localhost
+  ADMIN_PASSWORD: ci-e2e-admin-password
+  ORG_ADMIN_EMAIL: org-admin@localhost
+  ORG_ADMIN_PASSWORD: ci-e2e-org-admin-password
+  ADMIN_NOTIFICATION_EMAIL: fallback-should-not-receive@localhost
+  SMTP_HOST: localhost
+  SMTP_PORT: "1025"
+  SMTP_SECURE: "false"
+  SMTP_USER: dev
+  SMTP_PASSWORD: dev
+  EMAIL_FROM: "Bénévoles e2e <notifications@benevol.app>"
+  MAILPIT_URL: http://localhost:8025
+  DIGEST_DELAY_SECONDS: "0"
+  CRON_SECRET: ci-e2e-only-cron-not-used-anywhere-else
+  NEXT_PUBLIC_APP_URL: http://localhost:3100
+  AUTH_URL: http://localhost:3100
+  AUTH_TRUST_HOST: "true"
+  E2E_PORT: "3100"
+
 jobs:
   voiceover:
     name: VoiceOver, sign-up journey
+    # On demand only while the NVDA job is being tried: pushes run NVDA alone.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-15
     timeout-minutes: 60
-    env:
-      DATABASE_URL: postgresql://benevoles:benevoles@localhost:5432/benevoles_e2e
-      # Throwaway values, used only inside this ephemeral job (same as the E2E job of ci.yml).
-      AUTH_SECRET: ci-e2e-only-secret-not-used-anywhere-else-0000
-      TOKEN_ENCRYPTION_KEY: Y2ktZTJlLW9ubHktdG9rZW4ta2V5LTMyLWJ5dGVzISE=
-      ADMIN_EMAIL: admin@localhost
-      ADMIN_PASSWORD: ci-e2e-admin-password
-      ORG_ADMIN_EMAIL: org-admin@localhost
-      ORG_ADMIN_PASSWORD: ci-e2e-org-admin-password
-      ADMIN_NOTIFICATION_EMAIL: fallback-should-not-receive@localhost
-      SMTP_HOST: localhost
-      SMTP_PORT: "1025"
-      SMTP_SECURE: "false"
-      SMTP_USER: dev
-      SMTP_PASSWORD: dev
-      EMAIL_FROM: "Bénévoles e2e <notifications@benevol.app>"
-      MAILPIT_URL: http://localhost:8025
-      DIGEST_DELAY_SECONDS: "0"
-      CRON_SECRET: ci-e2e-only-cron-not-used-anywhere-else
-      NEXT_PUBLIC_APP_URL: http://localhost:3100
-      AUTH_URL: http://localhost:3100
-      AUTH_TRUST_HOST: "true"
-      E2E_PORT: "3100"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -115,5 +118,83 @@ jobs:
             playwright-report/
             test-results/
             recordings/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  nvda:
+    name: NVDA, sign-up journey
+    runs-on: windows-2025
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Set the runner up for screen reader automation
+        uses: guidepup/setup-action@acf1a64cc26292ebe0db6a28d1341bd1bae93c65 # 0.21.0
+
+      - name: Start PostgreSQL and Mailpit
+        # No Linux containers on Windows runners: PostgreSQL is the one the image ships (stopped by
+        # default, superuser postgres / root), Mailpit is its release binary.
+        shell: pwsh
+        run: |
+          $svc = Get-Service -Name "postgresql*" | Select-Object -First 1
+          Set-Service -InputObject $svc -StartupType Manual
+          Start-Service -InputObject $svc
+          $env:PGPASSWORD = "root"
+          & "$env:PGBIN\psql.exe" -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE ROLE benevoles LOGIN SUPERUSER PASSWORD 'benevoles'"
+          & "$env:PGBIN\createdb.exe" -U postgres -O benevoles benevoles_e2e
+          Invoke-WebRequest -Uri "https://github.com/axllent/mailpit/releases/download/v1.35.1/mailpit-windows-amd64.zip" -OutFile "$env:RUNNER_TEMP\mailpit.zip"
+          Expand-Archive -Path "$env:RUNNER_TEMP\mailpit.zip" -DestinationPath "$env:RUNNER_TEMP\mailpit"
+          Start-Process -FilePath "$env:RUNNER_TEMP\mailpit\mailpit.exe" -ArgumentList "--smtp-auth-accept-any","--smtp-auth-allow-insecure" -WindowStyle Hidden
+
+      - name: Install dependencies
+        # Guidepup is installed here only, without touching package.json, while this is a trial.
+        run: |
+          npm ci --legacy-peer-deps
+          npm install --no-save --legacy-peer-deps @guidepup/guidepup@0.41.0 @guidepup/playwright@0.21.0
+          npx playwright install chromium
+          # This Guidepup version looks for NVDA in its own cache: the matching setup puts it there.
+          npx --yes @guidepup/setup@0.30.0 setup --ci
+          npx --yes @guidepup/setup@0.30.0 install
+
+      - name: Migrate + seed the database
+        run: |
+          npx prisma generate
+          npx prisma migrate deploy
+          npx prisma db seed
+
+      - name: Build
+        env:
+          NODE_OPTIONS: --max-old-space-size=5120
+        run: npm run build
+
+      - name: Run the journey with NVDA
+        env:
+          E2E_SERVER: prebuilt
+          SCREEN_READER: nvda
+        run: npx playwright test --config playwright.voiceover.config.ts
+
+      - name: Show the transcript
+        if: always()
+        run: |
+          if [ -f nvda-results/transcript.md ]; then cat nvda-results/transcript.md >> "$GITHUB_STEP_SUMMARY"; else echo "No transcript was written." >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Upload the transcript and reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nvda-signup
+          path: |
+            nvda-results/
+            playwright-report/
+            test-results/
           retention-days: 14
           if-no-files-found: ignore
