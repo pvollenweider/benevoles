@@ -102,7 +102,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 
 ## [2.10.0] — 2026-12-07
-- **Dépendances : `unzipper` corrigé** (GHSA-2756-j7rr-9464, CVE-2026-59972) : `unzipper` passe en 0.12.5 par un `override`, et l'exception datée du contrôle des dépendances est retirée. Cette version casse le lecteur de classeurs « en flux » d'`exceljs` (`WorkbookReader`), que l'application n'utilise pas : elle lit les classeurs importés avec `wb.xlsx.load`, qui passe par JSZip. Un test vérifie qu'aucun code de l'application ne s'en sert et que l'import d'un classeur fonctionne. Au passage, `fstream`, `rimraf` 2 et un ancien `glob` 7 quittent les dépendances de production. <!-- interne -->
+- **Dépendances : `unzipper` corrigé** (GHSA-2756-j7rr-9464, CVE-2026-59972) : `unzipper` passe en 0.12.5 par un `override`, et l'exception datée du contrôle des dépendances est retirée. Cette version casse le lecteur de classeurs « en flux » d'`exceljs` (`WorkbookReader`), que l'application n'utilise pas : elle lit les classeurs importés avec `wb.xlsx.load`, qui passe par JSZip. Un test vérifie qu'aucun code de l'application ne s'en sert et que l'import d'un classeur fonctionne. `exceljs` est déclaré paquet serveur externe (`next.config.ts`) : la nouvelle version d’`unzipper` contient un appel optionnel à `@aws-sdk/client-s3` que le build ne peut pas résoudre, et que l’application n’atteint pas. Au passage, `fstream`, `rimraf` 2 et un ancien `glob` 7 quittent les dépendances de production. <!-- interne -->
 
 ### En bref
 
