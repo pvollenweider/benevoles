@@ -1,0 +1,12 @@
+{
+  "anchor": "Publier les affectations demande une confirmation : alors seulement les places",
+  "windowStart": 114.435,
+  "result": {
+    "found": true,
+    "startSeconds": 30.29,
+    "wordsHeard": "Publier les affectations demande une confirmation alors seulement les places"
+  },
+  "onset": 144.725,
+  "proposedCut": 144.434583,
+  "note": "Proposal only; recut then independently audit before capture"
+}

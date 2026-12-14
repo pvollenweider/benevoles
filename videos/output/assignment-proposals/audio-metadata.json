@@ -1,0 +1,62 @@
+{
+  "model": "gemini-3.8-flash-tts",
+  "voice": "Kore",
+  "generatedAt": "2026-12-14T12:25:54.779Z",
+  "segments": {
+    "ap-welcome": {
+      "file": "audio/ap-welcome.wav",
+      "durationMs": 13814,
+      "generationSha256": "d51e32e37d94b1f065f1d2d77bc05014429f06c032d25eb3384701d3ecc01634"
+    },
+    "ap-drafts": {
+      "file": "audio/ap-drafts.wav",
+      "durationMs": 19029,
+      "generationSha256": "d51e32e37d94b1f065f1d2d77bc05014429f06c032d25eb3384701d3ecc01634"
+    },
+    "ap-scope": {
+      "file": "audio/ap-scope.wav",
+      "durationMs": 12789,
+      "generationSha256": "d51e32e37d94b1f065f1d2d77bc05014429f06c032d25eb3384701d3ecc01634"
+    },
+    "ap-targets": {
+      "file": "audio/ap-targets.wav",
+      "durationMs": 13415,
+      "generationSha256": "d51e32e37d94b1f065f1d2d77bc05014429f06c032d25eb3384701d3ecc01634"
+    },
+    "ap-wishes": {
+      "file": "audio/ap-wishes.wav",
+      "durationMs": 9620,
+      "generationSha256": "d51e32e37d94b1f065f1d2d77bc05014429f06c032d25eb3384701d3ecc01634"
+    },
+    "ap-launch": {
+      "file": "audio/ap-launch.wav",
+      "durationMs": 12060,
+      "generationSha256": "d51e32e37d94b1f065f1d2d77bc05014429f06c032d25eb3384701d3ecc01634"
+    },
+    "ap-result": {
+      "file": "audio/ap-result.wav",
+      "durationMs": 18930,
+      "generationSha256": "d51e32e37d94b1f065f1d2d77bc05014429f06c032d25eb3384701d3ecc01634"
+    },
+    "ap-load": {
+      "file": "audio/ap-load.wav",
+      "durationMs": 15487,
+      "generationSha256": "d51e32e37d94b1f065f1d2d77bc05014429f06c032d25eb3384701d3ecc01634"
+    },
+    "ap-lock": {
+      "file": "audio/ap-lock.wav",
+      "durationMs": 12954,
+      "generationSha256": "d51e32e37d94b1f065f1d2d77bc05014429f06c032d25eb3384701d3ecc01634"
+    },
+    "ap-adjust": {
+      "file": "audio/ap-adjust.wav",
+      "durationMs": 16337,
+      "generationSha256": "d51e32e37d94b1f065f1d2d77bc05014429f06c032d25eb3384701d3ecc01634"
+    },
+    "ap-publish": {
+      "file": "audio/ap-publish.wav",
+      "durationMs": 18085,
+      "generationSha256": "d51e32e37d94b1f065f1d2d77bc05014429f06c032d25eb3384701d3ecc01634"
+    }
+  }
+}

@@ -1,42 +1,50 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-11-16T21:47:59.961Z",
-  "videoSha256": "4653dc79571706a49eeec87491213f683a99fc0d87f06d5568d9f74cf1d2c5da",
-  "promptSha256": "6779fc3003c59ddd2e70d33d82f152c835f5ba07a2ed86d43dc7d58620036f3f",
-  "clipSha256": "59fd9577bff9c2c80b3b9f1b9fa1a42c71006ee743866ecbd3696af5350d5c96",
+  "reviewedAt": "2026-12-14T12:52:49.577Z",
+  "videoSha256": "dc8f2fde75fe65fa43ee65e294b751e0f1a7c0d1cb5713f6182c5844c7d4d14f",
+  "promptSha256": "26ca4f2224a98e2e77fd0d618ea9bd8939adb0d290f68ebcef8ad393cf1c809a",
+  "clipSha256": "fd07fea832344e844d83d4f04ff9d52f5a6e294c17835cea5b2ceb5f46c2f037",
   "scene": "withdrawal",
   "review": {
-    "heardOpening": "Aline ne peut plus venir à l'accueil.",
+    "heardOpening": "Aline ne peut plus venir à l'accueil",
     "checkpoints": [
       {
-        "spokenSeconds": 3.1,
+        "spokenSeconds": 3.6,
         "spoken": "Depuis son lien personnel, elle annule son inscription.",
-        "visibleSeconds": 3.4,
-        "visible": "Clic sur « Annuler » en face du créneau puis confirmation sur le bouton « Oui, annuler ».",
+        "visibleSeconds": 4.5,
+        "visible": "Clic sur le bouton Annuler puis confirmation sur le bouton Oui, annuler",
         "sync": "aligned",
         "severity": "none"
       },
       {
         "spokenSeconds": 10.3,
         "spoken": "Revenons dans les inscriptions côté organisation.",
-        "visibleSeconds": 10.8,
-        "visible": "Transition vers la page « Inscriptions » de l'interface organisateur.",
+        "visibleSeconds": 10.5,
+        "visible": "Affichage du tableau de bord organisateur sur l'onglet Inscriptions",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 21.3,
+        "spokenSeconds": 13.7,
+        "spoken": "Son inscription n'est plus une confirmation active.",
+        "visibleSeconds": 14,
+        "visible": "La ligne d'Aline Martin apparaît grisée et barrée dans la liste des bénévoles",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 21.6,
         "spoken": "Ouvrons le vrai email reçu par Nicolas.",
-        "visibleSeconds": 23.1,
-        "visible": "Affichage de l'email adressé à Nicolas proposant la place libérée.",
+        "visibleSeconds": 23,
+        "visible": "Affichage de l'email adressé à Nicolas l'informant qu'une place s'est libérée",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 24.3,
-        "spoken": "On y retrouve le créneau et un délai de réponse.",
-        "visibleSeconds": 24.3,
-        "visible": "Détails du créneau (17 novembre 10:00-12:00) et mention de l'expiration du lien.",
+        "spokenSeconds": 27.2,
+        "spoken": "Le bouton Confirmer ma participation concerne cette seule place.",
+        "visibleSeconds": 27.5,
+        "visible": "Bouton bleu « Confirmer ma participation » bien visible dans le corps de l'email",
         "sync": "aligned",
         "severity": "none"
       }
@@ -45,7 +53,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix claire, posée, bien articulée et parfaitement synchronisée avec les actions affichées."
+      "observation": "Voix off posée, claire et dynamique, parfaitement synchronisée avec les actions à l'écran."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

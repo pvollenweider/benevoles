@@ -1,0 +1,52 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-14T12:37:06.504Z",
+  "videoSha256": "c822b64671107e7875ea75ef0ffcb695d616920de1fceeea7d2e5e19111ac2a0",
+  "promptSha256": "1dcc512cfb06e98801a9a6681dd8c1496c4d245f9461a5fb5ab85d8a55055ef6",
+  "clipSha256": "91779f0979792973131248dc6c857a9643286ded9601aa10350f918e7e4ddc1f",
+  "scene": "ap-drafts",
+  "review": {
+    "heardOpening": "Aux Rencontres du Val d'Orsel",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.8,
+        "spoken": "onze personnes ont indiqué leurs disponibilités",
+        "visibleSeconds": 0,
+        "visible": "Page Disponibilités affichant l'état des réponses des personnes sollicitées",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 6.2,
+        "spoken": "ouvrons Affectations en brouillon",
+        "visibleSeconds": 6.7,
+        "visible": "Ouverture et affichage de la page Affectations en brouillon",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 9.3,
+        "spoken": "une ligne par personne, une colonne par date avec les places à pourvoir",
+        "visibleSeconds": 9.7,
+        "visible": "Tableau Planning par personne et par jour avec une ligne par bénévole, les colonnes par date et les places à pourvoir",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 15.6,
+        "spoken": "Cliquons sur Générer une proposition",
+        "visibleSeconds": 16.5,
+        "visible": "Clic sur Générer une proposition et affichage de la page Proposition d'affectations",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix féminine claire, fluide et naturelle, bien synchronisée avec les manipulations."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

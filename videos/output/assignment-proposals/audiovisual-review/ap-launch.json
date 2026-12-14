@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-14T12:37:43.440Z",
+  "videoSha256": "c822b64671107e7875ea75ef0ffcb695d616920de1fceeea7d2e5e19111ac2a0",
+  "promptSha256": "5194a48f14282b52e945f2b785a552b7c896fced468e44fdccdf8e789e09b49e",
+  "clipSha256": "ebfce3240f5e868990e9837ef17df36c5ec8935892ff9efd1957a60fd9ae6a4d",
+  "scene": "ap-launch",
+  "review": {
+    "heardOpening": "Rotation, nuit et réserve reste replié",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.5,
+        "spoken": "Rotation, nuit et réserve reste replié, sans réglage.",
+        "visibleSeconds": 0.5,
+        "visible": "La section « Rotation, nuit et réserve (facultatif) - Aucun réglage » apparaît bien repliée.",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 4.1,
+        "spoken": "Puis Générer une proposition",
+        "visibleSeconds": 4.5,
+        "visible": "Clic sur le bouton bleu « Générer une proposition », suivi de l'état « Lancement... ».",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 8.7,
+        "spoken": "ce premier calcul donne la même proposition.",
+        "visibleSeconds": 7,
+        "visible": "Affichage de la page de résultat de la proposition avec 29 places couvertes sur 31.",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix off féminine claire, fluide et posée, sans bruit parasite."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

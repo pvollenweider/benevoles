@@ -53,6 +53,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Vidéo du calendrier sur YouTube** (#1437) : la version refilmée (révision 5) est en ligne sur la chaîne, avec ses sous-titres et sa vignette ; l'ancienne version passe en non répertoriée. <!-- interne -->
 - **Réponses 404 de l’API des créneaux** (#1704). Les routes de gestion des créneaux réutilisent `notFoundResponse` pour les réponses où la ressource est introuvable. <!-- interne -->
 - **Réponses 404 de l’API des inscriptions** (#1704). Les routes d’administration des inscriptions réutilisent `notFoundResponse`. <!-- interne -->
+- **Vidéos refilmées** : « Générer une proposition d'affectations » montre les objectifs d'heures écrits « 12 h » et « 7 h 30 » (#1588), et « Gérer un imprévu sans perdre le fil » le choix du jour dans « Ajouter un besoin » (#1599).
 - **Réponses 404 et 429 de l’API super-admin** (#1704). Les routes de super-administration réutilisent les helpers partagés pour les réponses qui contiennent uniquement un message d’erreur. <!-- interne -->
 
 ### Corrigé
@@ -103,6 +104,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 
 ## [2.10.0] — 2026-12-07
+- **Dépendances : `unzipper` corrigé** (GHSA-2756-j7rr-9464, CVE-2026-59972) : `unzipper` passe en 0.12.5 par un `override`, et l'exception datée du contrôle des dépendances est retirée. Cette version casse le lecteur de classeurs « en flux » d'`exceljs` (`WorkbookReader`), que l'application n'utilise pas : elle lit les classeurs importés avec `wb.xlsx.load`, qui passe par JSZip. Un test vérifie qu'aucun code de l'application ne s'en sert et que l'import d'un classeur fonctionne. `exceljs` est déclaré paquet serveur externe (`next.config.ts`) : la nouvelle version d’`unzipper` contient un appel optionnel à `@aws-sdk/client-s3` que le build ne peut pas résoudre, et que l’application n’atteint pas. Au passage, `fstream`, `rimraf` 2 et un ancien `glob` 7 quittent les dépendances de production. <!-- interne -->
 
 ### En bref
 

@@ -1,0 +1,12 @@
+{
+  "anchor": "Aux Rencontres du Val d'Orsel, onze personnes ont indiqué leurs disponibilités.",
+  "windowStart": 0,
+  "result": {
+    "found": true,
+    "startSeconds": 14,
+    "wordsHeard": "Aux"
+  },
+  "onset": 14,
+  "proposedCut": 13.8144375,
+  "note": "Proposal only; recut then independently audit before capture"
+}

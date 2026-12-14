@@ -1,42 +1,42 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-11-16T21:48:12.989Z",
-  "videoSha256": "4653dc79571706a49eeec87491213f683a99fc0d87f06d5568d9f74cf1d2c5da",
+  "reviewedAt": "2026-12-14T12:53:35.765Z",
+  "videoSha256": "dc8f2fde75fe65fa43ee65e294b751e0f1a7c0d1cb5713f6182c5844c7d4d14f",
   "promptSha256": "771264862ff2453f11e613510d6d18ce833eaef2e0a417ecb37413b9a1d869c4",
-  "clipSha256": "fc34368e0aeb8337a46dad93bdcc9d0e3f386415d06675217609d55027b9dc3e",
+  "clipSha256": "9e64fe45f4c4cf939111fe75e63ebfae422e4f3cd061b49945b99fc0ae6dbd41",
   "scene": "availability",
   "review": {
-    "heardOpening": "Pour chercher de l'aide, regardons les disponibilités",
+    "heardOpening": "Pour chercher de l'aide, regardons les disponibilités générales dans les membres.",
     "checkpoints": [
       {
-        "spokenSeconds": 5.4,
+        "spokenSeconds": 4.1,
         "spoken": "Zoé a indiqué le matin, avec une remarque.",
-        "visibleSeconds": 5,
-        "visible": "Filtre sur Zoé affichant 'Matin - Peut aussi aider en début d'après-midi après confirmation.' puis ouverture de la fiche de modification",
+        "visibleSeconds": 3.5,
+        "visible": "Recherche filtrée sur Zoé affichant la mention « Matin - Peut aussi aider en début d'après-midi après confirmation. »",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 15.6,
-        "spoken": "Regardons aussi ses inscriptions, pour éviter un chevauchement.",
-        "visibleSeconds": 18.5,
-        "visible": "Navigation vers la page 'Activité de Zoé Papadopoulos' affichant ses inscriptions",
+        "spokenSeconds": 14.1,
+        "spoken": "Regardons aussi ses inscriptions pour éviter un chevauchement.",
+        "visibleSeconds": 17.5,
+        "visible": "Ouverture de la page « Activité de Zoé Papadopoulos » montrant son inscription à « Accueil - Accueil du soir ».",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 32.5,
+        "spokenSeconds": 30.1,
         "spoken": "Sarah répond Je ne peux pas pour ce seul créneau.",
-        "visibleSeconds": 31,
-        "visible": "Clic sur 'Confirmer que je ne peux pas' puis confirmation enregistrée",
+        "visibleSeconds": 29.8,
+        "visible": "Clic sur « Confirmer que je ne peux pas » puis confirmation affichée à l'écran.",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 37.3,
-        "spoken": "A répondu non le, indique sa réponse, sans la retirer de la liste.",
-        "visibleSeconds": 37,
-        "visible": "Dans la liste des bénévoles, mention 'A répondu non le 16 novembre 2026' sous Sarah Smith",
+        "spokenSeconds": 33.2,
+        "spoken": "Dans Chercher des bénévoles, A répondu non le indique sa réponse",
+        "visibleSeconds": 34.8,
+        "visible": "Page « Chercher des bénévoles » avec la mention « A répondu non le 14 décembre 2026 » sous Sarah Smith.",
         "sync": "aligned",
         "severity": "none"
       }
@@ -45,7 +45,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix claire, posée et bien synchronisée avec les actions affichées à l'écran."
+      "observation": "Voix off posée, claire et bien articulée, parfaitement synchronisée avec la démonstration visuelle."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-14T12:37:53.993Z",
+  "videoSha256": "c822b64671107e7875ea75ef0ffcb695d616920de1fceeea7d2e5e19111ac2a0",
+  "promptSha256": "6b3c57c97dc5d3abbae2410e5223308bb2d345ae0af366ec371ba958de54fb0f",
+  "clipSha256": "6a8d0c73b83974477ecdf0a713627da0e0bd18bfd7f1f290e355aa6b65d0589e",
+  "scene": "ap-result",
+  "review": {
+    "heardOpening": "En quelques secondes le résultat s'affiche",
+    "checkpoints": [
+      {
+        "spokenSeconds": 2.1,
+        "spoken": "le résultat s'affiche en haut de la page : vingt-neuf places couvertes sur trente et une",
+        "visibleSeconds": 0,
+        "visible": "Section 'Résultat de la proposition : 29 places couvertes sur 31' affichée à l'écran",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 7.3,
+        "spoken": "Couverture complète impossible : personne n'est disponible pour tout le rangement du Kiosque, dimanche soir",
+        "visibleSeconds": 0,
+        "visible": "Texte 'Couverture complète impossible' et bloc 'Places restées vides (1) : Rangement du Kiosque, dimanche 3 janvier... Personne n'est disponible sur tout ce créneau'",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 14.8,
+        "spoken": "Proposer une autre répartition en chercherait une autre, sur le même périmètre",
+        "visibleSeconds": 0,
+        "visible": "Bouton 'Proposer une autre répartition' avec la mention explicative 'Même périmètre et mêmes réglages'",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix claire, posée, parfaitement synchronisée avec la page affichée."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

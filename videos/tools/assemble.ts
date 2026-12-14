@@ -10,6 +10,7 @@ import { promisify } from "node:util"
 import { loadManifest, videoDir, type AudioMetadata, type Timeline } from "../lib/manifest"
 import { readableCaptions } from "../lib/captions"
 import { inputAudio } from "../lib/input-audio"
+import { videoTargetCommit } from "../lib/product-build"
 import { frameLevels, MUSIC_LOOP, MUSIC_MIX, MUSIC_RULE, musicLevelIssues, musicLevelSummary, musicLoopCopies, musicWindows, NARRATION_LEVEL, parseEbur128Integrated, parseEbur128Momentary, segmentGainDb } from "../lib/music-levels"
 
 const exec = promisify(execFile)
@@ -52,8 +53,8 @@ async function main() {
   if (["ORG_EMAIL_SETTINGS", "EMAIL_DELIVERY_FAILURES"].includes(manifest.id)) await (await import("./focus-email-settings")).focusEmailSettings(manifest.id)
   if (manifest.id === "ATTENDANCE_CHECK_IN") await (await import("./focus-attendance")).focusAttendance()
   const timeline = await json<Timeline>(path.join(dir, "timeline.json"))
-  const { stdout: targetMain } = await exec("git", ["rev-parse", "origin/main"])
-  if (timeline.product?.commit !== targetMain.trim() || !timeline.product?.buildId || !timeline.product?.productSourceSha256) throw new Error("Capture provenance missing or not on target main; recapture, never retroactively stamp an old video")
+  const targetMain = await videoTargetCommit()
+  if (timeline.product?.commit !== targetMain || !timeline.product?.buildId || !timeline.product?.productSourceSha256) throw new Error("Capture provenance missing or not on target main; recapture, never retroactively stamp an old video")
   if (timeline.capturePurpose === "rehearsal") throw new Error("Refusing to assemble a rehearsal as a narrated video; record again against the verified narration first")
   const audio = await json<AudioMetadata>(path.join(dir, "audio-metadata.json"))
   const narrationAudit = await json<{ promptVersion?: number; segments: { id: string; expected: string; audioSha256: string; needsReview: boolean }[] }>(path.join(dir, "narration-audit.json"))

@@ -1,0 +1,371 @@
+{
+  "slug": "assignment-proposals",
+  "capturePurpose": "narration-timed",
+  "recordedAt": "2026-12-14T12:36:06.547Z",
+  "video": "capture.webm",
+  "product": {
+    "commit": "f0676943f1de707f33211fffc3e8b40d40bd3c5f",
+    "sourceTree": "470bbc4457b2c610cd3de0142df82fcdc4d1038c",
+    "productSourceSha256": "3d752c79f863106756d5729c6e4fdb1dacd1874c94f2de691a44c010aa1f9809",
+    "buildId": "iU_6sGOuh-QuseX5e4c0X",
+    "snapshot": "/tmp/benevoles-video-production.refilm1588",
+    "builtAt": "2026-12-14T12:27:41.048Z"
+  },
+  "captureEnvironment": {
+    "locale": "fr-CH",
+    "timeZone": "Europe/Zurich",
+    "organization": "default",
+    "scenario": "ASSIGNMENT_PROPOSALS",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "mobile": false
+  },
+  "inputAudioVersion": 1,
+  "inputEvents": [
+    {
+      "kind": "click",
+      "atMs": 22201
+    },
+    {
+      "kind": "click",
+      "atMs": 32344
+    },
+    {
+      "kind": "click",
+      "atMs": 57920
+    },
+    {
+      "kind": "click",
+      "atMs": 64785
+    },
+    {
+      "kind": "key",
+      "atMs": 65097
+    },
+    {
+      "kind": "key",
+      "atMs": 65104
+    },
+    {
+      "kind": "click",
+      "atMs": 67269
+    },
+    {
+      "kind": "click",
+      "atMs": 70070
+    },
+    {
+      "kind": "click",
+      "atMs": 83187
+    },
+    {
+      "kind": "click",
+      "atMs": 119618
+    },
+    {
+      "kind": "click",
+      "atMs": 130492
+    },
+    {
+      "kind": "click",
+      "atMs": 135251
+    },
+    {
+      "kind": "click",
+      "atMs": 137650
+    },
+    {
+      "kind": "click",
+      "atMs": 139051
+    },
+    {
+      "kind": "click",
+      "atMs": 148133
+    },
+    {
+      "kind": "click",
+      "atMs": 151733
+    },
+    {
+      "kind": "click",
+      "atMs": 152900
+    },
+    {
+      "kind": "click",
+      "atMs": 153917
+    },
+    {
+      "kind": "click",
+      "atMs": 158283
+    },
+    {
+      "kind": "click",
+      "atMs": 159781
+    },
+    {
+      "kind": "click",
+      "atMs": 167500
+    },
+    {
+      "kind": "click",
+      "atMs": 172532
+    }
+  ],
+  "cues": [
+    {
+      "id": "ap-welcome",
+      "startMs": 1362,
+      "endMs": 15176
+    },
+    {
+      "id": "ap-drafts",
+      "startMs": 15628,
+      "endMs": 34659
+    },
+    {
+      "id": "ap-scope",
+      "startMs": 36919,
+      "endMs": 49710
+    },
+    {
+      "id": "ap-targets",
+      "startMs": 51969,
+      "endMs": 65858
+    },
+    {
+      "id": "ap-wishes",
+      "startMs": 66311,
+      "endMs": 75933
+    },
+    {
+      "id": "ap-launch",
+      "startMs": 78200,
+      "endMs": 90262
+    },
+    {
+      "id": "ap-result",
+      "startMs": 92528,
+      "endMs": 111460
+    },
+    {
+      "id": "ap-load",
+      "startMs": 111911,
+      "endMs": 127401
+    },
+    {
+      "id": "ap-lock",
+      "startMs": 129666,
+      "endMs": 142622
+    },
+    {
+      "id": "ap-adjust",
+      "startMs": 144892,
+      "endMs": 161229
+    },
+    {
+      "id": "ap-publish",
+      "startMs": 163494,
+      "endMs": 181580
+    }
+  ],
+  "anchors": [
+    {
+      "segmentId": "ap-drafts",
+      "phrase": "Depuis la page Disponibilités",
+      "startMs": 6079,
+      "endMs": 9025,
+      "cueMs": 21709
+    },
+    {
+      "segmentId": "ap-drafts",
+      "phrase": "une ligne par personne",
+      "startMs": 9892,
+      "endMs": 16025,
+      "cueMs": 25524
+    },
+    {
+      "segmentId": "ap-drafts",
+      "phrase": "Cliquons sur Générer une proposition",
+      "startMs": 16182,
+      "endMs": 18775,
+      "cueMs": 31812
+    },
+    {
+      "segmentId": "ap-scope",
+      "phrase": "Dans Périmètre",
+      "startMs": 6537,
+      "endMs": 9902,
+      "cueMs": 43457
+    },
+    {
+      "segmentId": "ap-targets",
+      "phrase": "Jules n'a pas répondu",
+      "startMs": 250,
+      "endMs": 1644,
+      "cueMs": 52221
+    },
+    {
+      "segmentId": "ap-targets",
+      "phrase": "Appliquer la suggestion les remplit",
+      "startMs": 5463,
+      "endMs": 9821,
+      "cueMs": 57434
+    },
+    {
+      "segmentId": "ap-targets",
+      "phrase": "tapons six",
+      "startMs": 12302,
+      "endMs": 12979,
+      "cueMs": 64272
+    },
+    {
+      "segmentId": "ap-wishes",
+      "phrase": "Pour Emma",
+      "startMs": 442,
+      "endMs": 3074,
+      "cueMs": 66753
+    },
+    {
+      "segmentId": "ap-wishes",
+      "phrase": "pour Lucas",
+      "startMs": 3271,
+      "endMs": 5836,
+      "cueMs": 69584
+    },
+    {
+      "segmentId": "ap-wishes",
+      "phrase": "Ces souhaits passent après",
+      "startMs": 6115,
+      "endMs": 9056,
+      "cueMs": 72428
+    },
+    {
+      "segmentId": "ap-launch",
+      "phrase": "Puis Générer une proposition",
+      "startMs": 4475,
+      "endMs": 5007,
+      "cueMs": 82678
+    },
+    {
+      "segmentId": "ap-result",
+      "phrase": "Couverture complète impossible",
+      "startMs": 7684,
+      "endMs": 9103,
+      "cueMs": 100214
+    },
+    {
+      "segmentId": "ap-result",
+      "phrase": "Proposer une autre répartition",
+      "startMs": 14584,
+      "endMs": 18664,
+      "cueMs": 107114
+    },
+    {
+      "segmentId": "ap-load",
+      "phrase": "La charge par personne",
+      "startMs": 267,
+      "endMs": 4689,
+      "cueMs": 112181
+    },
+    {
+      "segmentId": "ap-load",
+      "phrase": "Dans Affectations proposées",
+      "startMs": 7180,
+      "endMs": 10175,
+      "cueMs": 119093
+    },
+    {
+      "segmentId": "ap-load",
+      "phrase": "Emma est au bar vendredi",
+      "startMs": 10506,
+      "endMs": 12128,
+      "cueMs": 122421
+    },
+    {
+      "segmentId": "ap-lock",
+      "phrase": "De retour au planning",
+      "startMs": 332,
+      "endMs": 4525,
+      "cueMs": 130001
+    },
+    {
+      "segmentId": "ap-lock",
+      "phrase": "Ouvrons celui d'Emma",
+      "startMs": 5097,
+      "endMs": 7372,
+      "cueMs": 134766
+    },
+    {
+      "segmentId": "ap-lock",
+      "phrase": "une nouvelle proposition ne le remplacera pas",
+      "startMs": 7638,
+      "endMs": 10093,
+      "cueMs": 137959
+    },
+    {
+      "segmentId": "ap-lock",
+      "phrase": "Le cadenas le signale",
+      "startMs": 10584,
+      "endMs": 12577,
+      "cueMs": 140251
+    },
+    {
+      "segmentId": "ap-adjust",
+      "phrase": "Léa doit partir plus tôt vendredi",
+      "startMs": 341,
+      "endMs": 2319,
+      "cueMs": 145247
+    },
+    {
+      "segmentId": "ap-adjust",
+      "phrase": "ouvrons son brouillon de billetterie",
+      "startMs": 2747,
+      "endMs": 6837,
+      "cueMs": 147640
+    },
+    {
+      "segmentId": "ap-adjust",
+      "phrase": "et confirmons",
+      "startMs": 2747,
+      "endMs": 6837,
+      "cueMs": 152039
+    },
+    {
+      "segmentId": "ap-adjust",
+      "phrase": "Dans la case de Lou",
+      "startMs": 7446,
+      "endMs": 12073,
+      "cueMs": 153391
+    },
+    {
+      "segmentId": "ap-adjust",
+      "phrase": "Une proposition ne remplace jamais",
+      "startMs": 12308,
+      "endMs": 15804,
+      "cueMs": 158592
+    },
+    {
+      "segmentId": "ap-publish",
+      "phrase": "alors seulement les places sont prises",
+      "startMs": 3487,
+      "endMs": 6703,
+      "cueMs": 166985
+    },
+    {
+      "segmentId": "ap-publish",
+      "phrase": "Tant que vous ne publiez pas",
+      "startMs": 8572,
+      "endMs": 13638,
+      "cueMs": 172068
+    },
+    {
+      "segmentId": "ap-publish",
+      "phrase": "La vidéo suivante montre la publication",
+      "startMs": 14004,
+      "endMs": 18085,
+      "cueMs": 177500
+    }
+  ]
+}
