@@ -122,7 +122,7 @@ export async function recordAssignmentProposals(options: Options) {
     assert.equal(await noah.inputValue(), "", "Noah has no target before the suggestion is applied")
     await at("Appliquer la suggestion les remplit")
     await tap(page, page.getByRole("button", { name: "Appliquer la suggestion : 6 h par date où la personne a indiqué une plage libre", exact: true }))
-    assert.equal(await noah.inputValue(), "12", "Noah's suggestion: two available dates")
+    assert.equal(await noah.inputValue(), "12 h", "Noah's suggestion: two available dates")
     await at("tapons six")
     await noah.scrollIntoViewIfNeeded()
     await tap(page, noah)

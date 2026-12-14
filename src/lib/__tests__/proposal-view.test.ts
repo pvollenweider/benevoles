@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, it, expect } from "vitest"
-import { coverageLine, droppedSentence, expiredSentence, LEASE_EXPIRED_SENTENCE, QUEUE_EXPIRED_SENTENCE, fillMissingTargets, formatHours, ANOTHER_HINT, anotherOffer, anotherReplaceRecap, formToConfig, historyEntry, NO_OTHER_SENTENCE, ONLY_ONE_SENTENCE, runLine, sameAsSentence, parseHours, posteChoicesFrom, replacedDraftCount, rotationSummary, runStateLabel, runTone, scopeShiftIds, summaryProblems, withoutProblem, type PageShift, type ProposalForm } from "../proposal-view"
+import { coverageLine, droppedSentence, expiredSentence, LEASE_EXPIRED_SENTENCE, QUEUE_EXPIRED_SENTENCE, fillMissingTargets, formatHours, spokenHours, ANOTHER_HINT, anotherOffer, anotherReplaceRecap, formToConfig, historyEntry, NO_OTHER_SENTENCE, ONLY_ONE_SENTENCE, runLine, sameAsSentence, parseHours, posteChoicesFrom, replacedDraftCount, rotationSummary, runStateLabel, runTone, scopeShiftIds, summaryProblems, withoutProblem, type PageShift, type ProposalForm } from "../proposal-view"
 
 // The page « Proposition d'affectations » (#1172): the form turned into a run's configuration.
 const shifts: PageShift[] = [
@@ -63,7 +63,7 @@ describe("form to configuration", () => {
     expect(r.ok).toBe(false)
     if (r.ok) return
     expect(r.problems).toEqual([
-      { field: "target-p1", message: "Léa Favre : indiquez un objectif en heures (0 pour aucun objectif), par exemple 12 ou 7,5." },
+      { field: "target-p1", message: "Léa Favre : indiquez une durée, par exemple 12 h ou 7 h 30\u00a0; 0 pour aucun objectif." },
       { field: "reserve-0", message: "Renfort : indiquez une réserve entre 0 et 1." },
       { field: "reserve-1", message: "Nuit : indiquez une réserve entre 0 et 2." },
     ])
@@ -89,16 +89,33 @@ describe("form to configuration", () => {
 })
 
 describe("helpers", () => {
-  it("reads and writes hours in French", () => {
-    expect(parseHours("7,5")).toBe(450)
-    expect(parseHours(" 12 ")).toBe(720)
-    expect(parseHours("0")).toBe(0)
-    expect(parseHours("-1")).toBeNull()
-    expect(parseHours("")).toBeNull()
-    expect(parseHours("800")).toBeNull()
-    expect(formatHours(450)).toBe("7,5")
-    expect(formatHours(360)).toBe("6")
-    expect(formatHours(20)).toBe("0,33")
+  it("reads hours as typed: whole, decimal or hours and minutes (#1588)", () => {
+    for (const [typed, minutes] of [["7,5", 450], ["7.5", 450], [" 12 ", 720], ["12 h", 720], ["12h", 720], ["7 h 30", 450], ["7h30", 450], ["7 H 30", 450], ["7h05", 425], ["0", 0], ["0 h", 0], ["0 h 20", 20], ["12 heures", 720], ["1 heure", 60], ["7,5 h", 450], ["7 heures 30", 450]] as const) {
+      expect(parseHours(typed), typed).toBe(minutes)
+    }
+    for (const typed of ["-1", "", "800", "7h75", "7h60", "7 h 3 0", "h30", "7,5 h 30", "sept"]) expect(parseHours(typed), typed).toBeNull()
+  })
+
+  it("writes hours without decimals, as everywhere else", () => {
+    expect(formatHours(450)).toBe("7 h 30")
+    expect(formatHours(360)).toBe("6 h")
+    expect(formatHours(0)).toBe("0 h")
+    expect(formatHours(20)).toBe("0 h 20")
+    expect(formatHours(425)).toBe("7 h 05")
+  })
+
+  it("says the duration in words for a screen reader", () => {
+    expect(spokenHours(450)).toBe("7 heures 30")
+    expect(spokenHours(720)).toBe("12 heures")
+    expect(spokenHours(60)).toBe("1 heure")
+    expect(spokenHours(0)).toBe("0 heure")
+    expect(spokenHours(20)).toBe("20 minutes")
+    expect(spokenHours(1)).toBe("1 minute")
+  })
+
+  it("keeps the exact minutes on a round trip", () => {
+    for (let m = 0; m <= 24 * 60; m += 7) expect(parseHours(formatHours(m))).toBe(m)
+    expect(parseHours(formatHours(720 * 60))).toBe(720 * 60)
   })
 
   it("keeps only open shifts in the scope", () => {
@@ -208,20 +225,20 @@ describe("missing hour targets (#1172 review)", () => {
     if (r.ok) return
     expect(r.problems.filter((p) => p.kind === "target_missing").map((p) => p.field)).toEqual(["target-p1", "target-p2"])
     const items = summaryProblems(r.problems)
-    expect(items.map((i) => i.message)).toEqual(["2 personnes sans objectif d'heures", "P3 : indiquez un objectif en heures (0 pour aucun objectif), par exemple 12 ou 7,5."])
+    expect(items.map((i) => i.message)).toEqual(["2 personnes sans objectif d'heures", "P3 : indiquez une durée, par exemple 12 h ou 7 h 30\u00a0; 0 pour aucun objectif."])
     expect(items[0]).toMatchObject({ field: "target-p1", missingTargets: 2 })
   })
 
   it("keeps a single missing target as its own named item", () => {
     const r = formToConfig(form({ people: [people[0], people[4]] }), shifts, () => "Noah De Jong")
     if (r.ok) throw new Error("expected problems")
-    expect(summaryProblems(r.problems).map((i) => i.message)).toEqual(["Noah De Jong : indiquez un objectif en heures (0 pour aucun objectif), par exemple 12 ou 7,5."])
+    expect(summaryProblems(r.problems).map((i) => i.message)).toEqual(["Noah De Jong : indiquez une durée, par exemple 12 h ou 7 h 30\u00a0; 0 pour aucun objectif."])
   })
 
   it("fills the suggestion only where an included person has no target, never over a typed value", () => {
     const r = fillMissingTargets(people, () => 720)
     expect(r.filled).toBe(2)
-    expect(r.people.map((p) => p.targetHours)).toEqual(["12", "12", "beaucoup", "", "4"])
+    expect(r.people.map((p) => p.targetHours)).toEqual(["12 h", "12 h", "beaucoup", "", "4"])
   })
 
   it("clears only the fixed field's problem", () => {

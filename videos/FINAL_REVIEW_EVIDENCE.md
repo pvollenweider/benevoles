@@ -1567,3 +1567,7 @@ Une mise à jour par import ne remplace plus le téléphone ni les étiquettes d
 ## Carte « Mon calendrier », libellé du téléchargement (#1437)
 
 **VOLUNTEER_CALENDAR** refilmée, READY et publiée en révision 5 : [revue](evidence/volunteer-calendar-refilm/review.md).
+
+## Heures de l'écran de proposition sans décimale (#1588)
+
+Les objectifs d'heures et la suggestion de l'écran « Proposition d'affectations » s'écrivent maintenant « 12 h » ou « 7 h 30 » au lieu de « 12 » ou « 7,5 ». Dans **ASSIGNMENT_PROPOSALS** (`assignment-proposals`), le champ de Noah montre « 12 » après « Appliquer la suggestion » ; le produit montre « 12 h ». La narration (« six heures par date », « tapons six ») reste juste et la saisie « 6 » est toujours acceptée. L'enregistreur attend « 12 h » depuis ce changement. Image périmée sans erreur de fond, à refilmer avec le prochain lot.

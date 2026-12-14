@@ -38,19 +38,51 @@ export function scopeShiftIds(shifts: readonly PageShift[], dates: readonly stri
   return shifts.filter((s) => s.open && d.has(s.date) && p.has(s.roleName)).map((s) => s.id).sort()
 }
 
-/** « 7,5 » or « 7.5 » hours as minutes; null when it is not a number of hours between 0 and 720. */
+/**
+ * An hour target as minutes (#1588): « 12 », « 12 h », « 12 heures », « 7 h 30 », « 7h30 », « 7,5 »,
+ * « 7.5 » or « 7,5 h ».
+ * Null when it is not a duration between 0 and 720 hours, or when its minutes are not 0 to 59.
+ * The display is always « 7 h 30 » (formatHours); typing is lenient, the value is stored in minutes.
+ */
 export function parseHours(text: string): number | null {
-  const t = text.trim().replace(",", ".")
-  if (!/^\d+(\.\d+)?$/.test(t)) return null
-  const minutes = Math.round(Number(t) * 60)
+  const t = text.trim().replace(/\s+/g, " ").toLocaleLowerCase("fr-FR")
+  let minutes: number
+  const hm = /^(\d+) ?(?:h|heures?)(?: ?(\d{1,2}))?$/.exec(t)
+  if (hm) {
+    const m = hm[2] === undefined ? 0 : Number(hm[2])
+    if (m > 59) return null
+    minutes = Number(hm[1]) * 60 + m
+  } else {
+    const d = t.replace(",", ".").replace(/ ?(?:h|heures?)$/, "")
+    if (!/^\d+(\.\d+)?$/.test(d)) return null
+    minutes = Math.round(Number(d) * 60)
+  }
   return minutes >= 0 && minutes <= 720 * 60 ? minutes : null
 }
 
-/** Minutes as hours in French: 450 → « 7,5 », 360 → « 6 ». */
+/** Minutes as an hour target, without decimals (docs/vocabulaire.md): 450 → « 7 h 30 », 360 → « 6 h », 0 → « 0 h ». */
 export function formatHours(minutes: number): string {
-  const h = Math.round((minutes / 60) * 100) / 100
-  return String(h).replace(".", ",")
+  const total = Math.round(minutes)
+  const h = Math.floor(total / 60)
+  const m = total % 60
+  return m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, "0")}`
 }
+
+/**
+ * The same duration in words, for a screen reader (« 7 h 30 » can be spelled out letter by letter):
+ * 450 → « 7 heures 30 », 60 → « 1 heure », 20 → « 20 minutes », 0 → « 0 heure ».
+ */
+export function spokenHours(minutes: number): string {
+  const total = Math.round(minutes)
+  const h = Math.floor(total / 60)
+  const m = total % 60
+  if (h === 0 && m > 0) return `${m} minute${m >= 2 ? "s" : ""}`
+  const hours = `${h} heure${h >= 2 ? "s" : ""}`
+  return m === 0 ? hours : `${hours} ${m}`
+}
+
+/** The error of a target field that is not a duration (#1588). */
+export const TARGET_FORMAT_ERROR = "Indiquez une durée, par exemple 12 h ou 7 h 30\u00a0; 0 pour aucun objectif."
 
 const normalise = (s: string) => s.trim().replace(/\s+/g, " ").toLocaleLowerCase("fr-FR")
 
@@ -82,8 +114,8 @@ export function formToConfig(form: ProposalForm, shifts: readonly PageShift[], n
     // The person's name leads the message: a list of these must tell its links apart (WCAG 2.4.4).
     const who = nameOf(p.volunteerId)
     const lead = (text: string) => (who ? `${who} : ${text.charAt(0).toLocaleLowerCase("fr-FR")}${text.slice(1)}` : text)
-    if (p.targetHours.trim() === "") problems.push({ field: `target-${p.volunteerId}`, message: lead("Indiquez un objectif en heures (0 pour aucun objectif), par exemple 12 ou 7,5."), kind: "target_missing" })
-    else if (minutes === null) problems.push({ field: `target-${p.volunteerId}`, message: lead("Indiquez un objectif en heures (0 pour aucun objectif), par exemple 12 ou 7,5.") })
+    if (p.targetHours.trim() === "") problems.push({ field: `target-${p.volunteerId}`, message: lead(TARGET_FORMAT_ERROR), kind: "target_missing" })
+    else if (minutes === null) problems.push({ field: `target-${p.volunteerId}`, message: lead(TARGET_FORMAT_ERROR) })
     else targets.push({ volunteerId: p.volunteerId, targetMinutes: minutes })
     if (p.prefer && p.prefer === p.avoid) problems.push({ field: `avoid-${p.volunteerId}`, message: lead("Un poste ne peut pas être à la fois souhaité et à éviter.") })
   }
