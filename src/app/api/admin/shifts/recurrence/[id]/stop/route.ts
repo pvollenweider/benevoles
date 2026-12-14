@@ -6,7 +6,7 @@ import { z } from "zod"
 import { civilDateSchema } from "@/lib/civil-date"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
-import { validationError } from "@/lib/api-error"
+import { notFoundResponse, validationError } from "@/lib/api-error"
 import { NOTIFIED_COMMITTED_STATUSES } from "@/lib/registration-capacity"
 import { cancelShift } from "@/lib/shift-cancel"
 import { addDays } from "@/lib/shift-series"
@@ -36,7 +36,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { from, confirm } = parsed.data
 
   const loaded = await loadRuleShifts(db, id)
-  if (!loaded) return NextResponse.json({ error: "Permanence introuvable" }, { status: 404 })
+  if (!loaded) return notFoundResponse("Permanence introuvable")
   const { rule, shifts } = loaded
   const plan = planStop(shifts, from)
   if (plan.remove.length + plan.cancelQuiet.length + plan.withPeople.length === 0) {
