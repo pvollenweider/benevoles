@@ -11,7 +11,7 @@ import { shiftCapacitySchema } from "@/lib/shift-capacity-schema"
 import { minVolunteersSchema } from "@/lib/min-volunteers-schema"
 import { clockSchema, SAME_TIME_ERROR } from "@/lib/shift-time"
 import { adminActor, logEvent } from "@/lib/event-log"
-import { validationError } from "@/lib/api-error"
+import { notFoundResponse, validationError } from "@/lib/api-error"
 import { cappedText, notBlank } from "@/lib/text-limits-schema"
 import { SHIFT_DESCRIPTION_MAX, SHIFT_INTERNAL_NOTES_MAX, SHIFT_LABEL_MAX, SHIFT_LOCATION_DETAILS_MAX, SHIFT_ROLE_NAME_MAX } from "@/lib/text-limits"
 import { SHIFT_CONTACT_NAME_MAX, SHIFT_CONTACT_PHONE_MAX, SHIFT_INSTRUCTIONS_MAX } from "@/lib/shift-info"
@@ -71,7 +71,7 @@ export async function POST(req: Request) {
   const data = parsed.data
 
   const owned = await db.event.findFirst({ where: { id: data.eventId }, select: { id: true, startDate: true, endDate: true } })
-  if (!owned) return NextResponse.json({ error: "Événement introuvable" }, { status: 404 })
+  if (!owned) return notFoundResponse("Événement introuvable")
   if (!isDayInPeriod(data.date, owned.startDate, owned.endDate)) return NextResponse.json({ error: SHIFT_OUTSIDE_EVENT_ERROR }, { status: 400 })
   if (data.placeId) {
     const placeProblem = placeChoiceProblem(await db.eventPlace.findMany({ where: { eventId: data.eventId }, select: { id: true, name: true, archivedAt: true } }), data.placeId, null)

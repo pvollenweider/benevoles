@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { requireOrgSession } from "@/lib/auth-guard"
+import { notFoundResponse } from "@/lib/api-error"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { slotAfter } from "@/lib/shift-quick-edit"
 import { liveRoleShifts, ROLE_SETTINGS_SELECT, roleSettingsOf } from "@/lib/role-settings"
@@ -20,7 +21,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const { id } = await params
 
   const source = await db.shift.findFirst({ where: { id } })
-  if (!source) return NextResponse.json({ error: "Créneau introuvable" }, { status: 404 })
+  if (!source) return notFoundResponse("Créneau introuvable")
 
   const poste = roleSettingsOf(await db.shift.findMany({ where: liveRoleShifts(source.eventId, source.roleName), select: ROLE_SETTINGS_SELECT }), source.roleName)
   const slot = slotAfter({ date: source.date.toISOString().slice(0, 10), startTime: source.startTime, endTime: source.endTime })

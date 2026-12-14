@@ -8,7 +8,7 @@ import { civilDateSchema } from "@/lib/civil-date"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { clockSchema } from "@/lib/shift-time"
 import { adminActor, logEvent } from "@/lib/event-log"
-import { validationError } from "@/lib/api-error"
+import { notFoundResponse, validationError } from "@/lib/api-error"
 import { registrationToken } from "@/lib/token-vault"
 import { collectNotifications, deliverAfterResponse, enqueueNotifications } from "@/lib/notifications/outbox"
 import { planChange } from "@/lib/shift-recurrence"
@@ -43,7 +43,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { from, notifyVolunteers, ...change } = parsed.data
 
   const loaded = await loadRuleShifts(db, id)
-  if (!loaded) return NextResponse.json({ error: "Permanence introuvable" }, { status: 404 })
+  if (!loaded) return notFoundResponse("Permanence introuvable")
   const { rule, shifts } = loaded
 
   const plan = planChange(rule, shifts, from, change)

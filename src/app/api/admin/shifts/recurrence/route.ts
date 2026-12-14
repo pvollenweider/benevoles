@@ -8,7 +8,7 @@ import { civilDateSchema } from "@/lib/civil-date"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { clockSchema } from "@/lib/shift-time"
 import { adminActor, logEvent } from "@/lib/event-log"
-import { validationError } from "@/lib/api-error"
+import { notFoundResponse, validationError } from "@/lib/api-error"
 import { cappedText } from "@/lib/text-limits-schema"
 import { SHIFT_LABEL_MAX, SHIFT_LOCATION_DETAILS_MAX, SHIFT_ROLE_NAME_MAX } from "@/lib/text-limits"
 import { generateRecurrence, recurrenceProblem, type RecurrenceInput } from "@/lib/shift-recurrence"
@@ -63,7 +63,7 @@ export async function POST(req: Request) {
   const { eventId, roleName, label, from, until, weekdays, everyWeeks, startTime, endTime, slotMinutes, breakMinutes = 0, capacity, holidays, closures, sectorId, ...info } = parsed.data
 
   const owned = await db.event.findFirst({ where: { id: eventId }, select: { id: true, startDate: true, endDate: true } })
-  if (!owned) return NextResponse.json({ error: "Événement introuvable" }, { status: 404 })
+  if (!owned) return notFoundResponse("Événement introuvable")
 
   const input: RecurrenceInput = {
     from, until, weekdays: [...new Set(weekdays)].sort() as RecurrenceInput["weekdays"], everyWeeks,

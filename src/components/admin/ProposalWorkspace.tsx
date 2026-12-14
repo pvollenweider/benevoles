@@ -16,7 +16,7 @@ import { staleSentence, type InputPart, type ProposalConfig } from "@/lib/propos
 import { ROTATION_SUGGESTION } from "@/lib/proposal-input"
 import { assignmentSentence, gapSentence, personSentence, stateSentence, type ProposalReport } from "@/lib/proposal-explanations"
 import {
-  ANOTHER_HINT, anotherOffer, anotherReplaceRecap, coverageDetails, coverageLine, droppedSentence, expiredSentence, fillMissingTargets, formatHours, formToConfig, historyEntry, NO_OTHER_SENTENCE, ONLY_ONE_SENTENCE,
+  ANOTHER_HINT, anotherOffer, anotherReplaceRecap, coverageDetails, coverageLine, droppedSentence, expiredSentence, fillMissingTargets, formatHours, spokenHours, formToConfig, historyEntry, NO_OTHER_SENTENCE, ONLY_ONE_SENTENCE,
   posteChoicesFrom, replacedDraftCount, rotationSummary, runLine, runStateLabel, runTone, sameAsSentence, scopeShiftIds, summaryProblems, TARGET_FIELD_ERROR, withoutProblem,
   type FormProblem, type PersonChoice, type PosteChoice, type RunTone,
 } from "@/lib/proposal-view"
@@ -584,7 +584,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
           <h3 id="proposal-people" ref={peopleHeading} tabIndex={-1} className="text-base font-semibold text-gray-900 rounded focus:outline-none">Personnes et objectifs d&apos;heures</h3>
           <p className="max-w-[75ch] text-sm text-gray-700">L&apos;objectif est l&apos;engagement de chaque personne, en heures sur l&apos;événement (0 pour aucun objectif) : la proposition compare la charge de chacun à son propre objectif, sans chercher l&apos;égalité. Les valeurs d&apos;une personne non incluse sont gardées mais ne servent pas.</p>
           <button type="button" className={smallButton} onClick={applySuggestion}>Appliquer la suggestion : 6 h par date où la personne a indiqué une plage libre</button>
-          <p id="target-hint" className="max-w-[75ch] text-sm text-gray-600">En heures, par exemple 12 ou 7,5. Suggestion plafonnée par le maximum de l&apos;événement{data.maxEventMinutes ? ` (${fmtDuration(data.maxEventMinutes)})` : ""}.</p>
+          <p id="target-hint" className="max-w-[75ch] text-sm text-gray-600">Par exemple : 12 h ou 7 h 30. Vous pouvez aussi saisir 7,5. Suggestion plafonnée par le maximum de l&apos;événement{data.maxEventMinutes ? ` (${fmtDuration(data.maxEventMinutes)})` : ""}.</p>
           {problemOf("proposal-people") && <p className="text-sm text-red-700">{problemOf("proposal-people")!.message}</p>}
           {data.people.length === 0 && <p className="text-sm text-gray-800">Personne n&apos;a encore été sollicité pour ses disponibilités sur cet événement.</p>}
 
@@ -617,10 +617,10 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
                         <td className="px-3 py-2"><input type="checkbox" className="h-6 w-6 accent-blue-600" aria-labelledby={`col-include ${rowId}`} checked={c.included} onChange={(e) => updatePerson(p.volunteerId, { included: e.target.checked })} /></td>
                         <td className="px-3 py-2 text-gray-800">{p.answered ? "A répondu" : "Sans réponse"}</td>
                         <td className="px-3 py-2">
-                          <input id={`target-${p.volunteerId}`} type="text" inputMode="decimal" autoComplete="off" className={`${input} w-24`} aria-labelledby={`col-target ${rowId}`} aria-describedby={[err && `target-err-${p.volunteerId}`, "target-hint"].filter(Boolean).join(" ")} aria-invalid={err ? true : undefined} value={c.targetHours} onChange={(e) => updatePerson(p.volunteerId, { targetHours: e.target.value })} />
+                          <input id={`target-${p.volunteerId}`} type="text" autoComplete="off" className={`${input} w-24`} aria-labelledby={`col-target ${rowId}`} aria-describedby={[err && `target-err-${p.volunteerId}`, "target-hint"].filter(Boolean).join(" ")} aria-invalid={err ? true : undefined} value={c.targetHours} onChange={(e) => updatePerson(p.volunteerId, { targetHours: e.target.value })} />
                           {err && <p id={`target-err-${p.volunteerId}`} className="mt-1 max-w-[30ch] text-xs text-red-700">{targetError(err, p.suggestionMinutes)}</p>}
                         </td>
-                        <td className="px-3 py-2 text-gray-800">{formatHours(p.suggestionMinutes)}<span aria-hidden="true">{" h"}</span><span className="sr-only"> heures suggérées</span></td>
+                        <td className="px-3 py-2 text-gray-800"><span aria-hidden="true">{formatHours(p.suggestionMinutes)}</span><span className="sr-only">{spokenHours(p.suggestionMinutes)} suggérées</span></td>
                         <td className="px-3 py-2">
                           <select className={input} aria-labelledby={`col-prefer ${rowId}`} value={c.prefer} onChange={(e) => updatePerson(p.volunteerId, { prefer: e.target.value })}>
                             <option value="">Aucun</option>
@@ -654,10 +654,10 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
                   <fieldset className="rounded-xl border border-gray-200 bg-white p-3 space-y-2">
                     <legend className="px-1 text-sm font-medium text-gray-900 break-words">{who}</legend>
                     <label className="flex min-h-11 items-center gap-2 text-sm text-gray-900"><input type="checkbox" className="h-6 w-6 accent-blue-600" checked={c.included} onChange={(e) => updatePerson(p.volunteerId, { included: e.target.checked })} />Inclure{" "}<span className="sr-only">{who}</span></label>
-                    <p className="text-sm text-gray-800">{p.answered ? "A répondu" : "Sans réponse"}. Suggestion : {formatHours(p.suggestionMinutes)} heure{p.suggestionMinutes >= 120 ? "s" : ""}.</p>
+                    <p className="text-sm text-gray-800">{p.answered ? "A répondu" : "Sans réponse"}. Suggestion : <span aria-hidden="true">{formatHours(p.suggestionMinutes)}</span><span className="sr-only">{spokenHours(p.suggestionMinutes)}</span>.</p>
                     <div>
                       <label htmlFor={`m-target-${p.volunteerId}`} className="block text-sm font-medium text-gray-900">Objectif d&apos;heures{" "}<span className="sr-only">{who}</span></label>
-                      <input id={`m-target-${p.volunteerId}`} type="text" inputMode="decimal" autoComplete="off" className={`${input} w-28`} aria-describedby={[err && `m-target-err-${p.volunteerId}`, "target-hint"].filter(Boolean).join(" ")} aria-invalid={err ? true : undefined} value={c.targetHours} onChange={(e) => updatePerson(p.volunteerId, { targetHours: e.target.value })} />
+                      <input id={`m-target-${p.volunteerId}`} type="text" autoComplete="off" className={`${input} w-28`} aria-describedby={[err && `m-target-err-${p.volunteerId}`, "target-hint"].filter(Boolean).join(" ")} aria-invalid={err ? true : undefined} value={c.targetHours} onChange={(e) => updatePerson(p.volunteerId, { targetHours: e.target.value })} />
                       {err && <p id={`m-target-err-${p.volunteerId}`} className="mt-1 text-xs text-red-700">{targetError(err, p.suggestionMinutes)}</p>}
                     </div>
                     <div className="grid gap-2 sm:grid-cols-2">
@@ -899,7 +899,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
 /** The error under a target field: short, with the suggested value when the field is empty. */
 function targetError(p: FormProblem, suggestionMinutes: number): string {
   if (p.kind !== "target_missing") return p.message
-  return `${TARGET_FIELD_ERROR} Suggestion : ${formatHours(suggestionMinutes)} h.`
+  return `${TARGET_FIELD_ERROR} Suggestion : ${formatHours(suggestionMinutes)}.`
 }
 
 /** Each person's target against what is planned: a table from md up, a list below (no sideways scroll at 320 px). */
