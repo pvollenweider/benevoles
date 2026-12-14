@@ -65,7 +65,7 @@ describe("ProposalWorkspace", () => {
     const table = screen.getByRole("table", { name: /Personnes à inclure/ })
     expect(within(table).getByRole("checkbox", { name: "Inclure Léa Favre" })).toBeChecked()
     expect(within(table).getByRole("checkbox", { name: "Inclure Marco Rossi" })).not.toBeChecked() // never answered
-    expect(within(table).getByRole("textbox", { name: "Objectif d'heures Marco Rossi" })).toHaveValue("6")
+    expect(within(table).getByRole("textbox", { name: "Objectif d'heures Marco Rossi" })).toHaveValue("6 h")
     expect(within(table).getByRole("combobox", { name: "Poste à éviter Léa Favre" })).toBeInTheDocument()
     const postes = screen.getByRole("table", { name: /Catégorie de rotation, ajout de nuit et réserve/ })
     expect(within(postes).getByRole("textbox", { name: "Réserve à garder par créneau Renfort" })).toHaveAccessibleDescription(/^0 à 1 Réserve\s: /)
@@ -76,7 +76,7 @@ describe("ProposalWorkspace", () => {
   it("fills the suggestion for the people included and says how many changed", async () => {
     view()
     fireEvent.click(screen.getByRole("button", { name: /^Appliquer la suggestion/ }))
-    expect(within(screen.getByRole("table", { name: /Personnes à inclure/ })).getByRole("textbox", { name: "Objectif d'heures Léa Favre" })).toHaveValue("12")
+    expect(within(screen.getByRole("table", { name: /Personnes à inclure/ })).getByRole("textbox", { name: "Objectif d'heures Léa Favre" })).toHaveValue("12 h")
     await waitFor(() => expect(status()).toHaveTextContent("Objectif rempli pour 1 personne ; 0 inchangé."))
   })
 
@@ -96,7 +96,7 @@ describe("ProposalWorkspace", () => {
     fireEvent.click(screen.getByRole("button", { name: "Générer une proposition" }))
     const heading = screen.getByRole("heading", { name: "1 point à corriger" })
     expect(heading).toHaveFocus()
-    expect(screen.getByRole("link", { name: /^Léa Favre\s: indiquez un objectif en heures/ })).toHaveAttribute("href", "#target-v1")
+    expect(screen.getByRole("link", { name: /^Léa Favre\s: indiquez une durée, par exemple 12 h ou 7 h 30/ })).toHaveAttribute("href", "#target-v1")
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
@@ -199,8 +199,8 @@ describe("ProposalWorkspace", () => {
     expect(within(table).getByRole("textbox", { name: "Objectif d'heures Léa Favre" })).toHaveAttribute("aria-invalid", "true")
     expect(within(table).getByRole("textbox", { name: "Objectif d'heures Léa Favre" })).toHaveAccessibleDescription(/Objectif à indiquer \(0 pour aucun\)\. Suggestion\s: 12 h\./)
     fireEvent.click(screen.getByRole("button", { name: "Appliquer la suggestion aux 2 personnes sans objectif" }))
-    expect(within(table).getByRole("textbox", { name: "Objectif d'heures Léa Favre" })).toHaveValue("12")
-    expect(within(table).getByRole("textbox", { name: "Objectif d'heures Noah De Jong" })).toHaveValue("6")
+    expect(within(table).getByRole("textbox", { name: "Objectif d'heures Léa Favre" })).toHaveValue("12 h")
+    expect(within(table).getByRole("textbox", { name: "Objectif d'heures Noah De Jong" })).toHaveValue("6 h")
     expect(within(table).getByRole("textbox", { name: "Objectif d'heures Marco Rossi" })).toHaveValue("3") // typed, kept
     expect(screen.queryByRole("heading", { name: /point à corriger/ })).not.toBeInTheDocument()
     expect(screen.getByRole("heading", { name: "Personnes et objectifs d'heures" })).toHaveFocus()
