@@ -51,6 +51,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Réponses 404 de l’API des membres** (#1704). Les routes de gestion des membres réutilisent `notFoundResponse` pour les réponses « Non trouvé ». <!-- interne -->
 - **Vidéo du calendrier sur YouTube** (#1437) : la version refilmée (révision 5) est en ligne sur la chaîne, avec ses sous-titres et sa vignette ; l'ancienne version passe en non répertoriée. <!-- interne -->
 - **Réponses 404 de l’API des créneaux** (#1704). Les routes de gestion des créneaux réutilisent `notFoundResponse` pour les réponses où la ressource est introuvable. <!-- interne -->
+- **Réponses 404 de l’API des inscriptions** (#1704). Les routes d’administration des inscriptions réutilisent `notFoundResponse`. <!-- interne -->
 
 ### Corrigé
 
