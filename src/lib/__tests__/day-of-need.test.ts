@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
 import {
-  canCheckMissingNeed, defaultNeedWindow, hasNewMatchingNeed, needCreatedAnnouncement, notificationBlockedText,
+  canCheckMissingNeed, defaultNeedWindow, hasNewMatchingNeed, needAlreadyOver, needCreatedAnnouncement, needDayChoices, nextDay, NEED_OVER_ERROR, notificationBlockedText,
 } from "../day-of-need"
 import { addShiftToBoard, type DayOfBoard, type DayOfShift } from "../day-of"
 import {
@@ -130,6 +130,49 @@ describe("the created need on the board (#1304)", () => {
     expect(needCreatedAnnouncement({ ...base, phase: "later" })).toContain("compté dans « Encore 3 créneaux plus tard aujourd'hui », pas listé")
     expect(needCreatedAnnouncement({ ...base, phase: "in_progress", hiddenBySearch: true })).toContain("masqué par la recherche")
     expect(needCreatedAnnouncement({ ...base, phase: "in_progress", hiddenBySector: true })).toContain("masqué par le filtre de secteur")
+  })
+
+  it("says where to find a need dated tomorrow, which the board does not list yet (#1599)", () => {
+    const base = { name: "Bar", hours: "de 14h à 16h", missing: 2, laterCount: 0, hiddenBySearch: false, hiddenBySector: false }
+    const text = needCreatedAnnouncement({ ...base, phase: null, laterDay: "dimanche 13 décembre" })
+    expect(text).toContain("Il est daté de demain, dimanche 13 décembre")
+    expect(text).toContain("la page « Créneaux »")
+    expect(text).not.toContain("Il est affiché sur le tableau")
+    // Starting within the board's window, a need dated tomorrow is listed like any other.
+    expect(needCreatedAnnouncement({ ...base, phase: "upcoming", laterDay: "dimanche 13 décembre" })).toContain("Il est affiché sur le tableau.")
+  })
+})
+
+describe("the day of a need (#1599)", () => {
+  const event = { start: "2026-12-11", end: "2026-12-13" }
+
+  it("offers today, and tomorrow only while it is one of the event's days", () => {
+    expect(needDayChoices("2026-12-12", event)).toEqual([
+      { date: "2026-12-12", label: "Aujourd'hui, samedi 12 décembre" },
+      { date: "2026-12-13", label: "Demain, dimanche 13 décembre" },
+    ])
+    expect(needDayChoices("2026-12-13", event)).toEqual([{ date: "2026-12-13", label: "Aujourd'hui, dimanche 13 décembre" }])
+    expect(needDayChoices("2026-12-12", null)).toHaveLength(1)
+    expect(needDayChoices("2026-12-12", { start: "2026-12-11T00:00:00.000Z", end: "2026-12-13T00:00:00.000Z" })).toHaveLength(2)
+  })
+
+  it("crosses months and years", () => {
+    expect(nextDay("2026-12-31")).toBe("2027-01-01")
+    expect(nextDay("2027-02-28")).toBe("2027-03-01")
+  })
+
+  it("refuses a need already over, keeps one that started and still runs", () => {
+    // 23:50 in Zurich on 12 December.
+    const now = new Date("2026-12-12T22:50:00Z")
+    // « 00:30 to 02:00 » meant tonight, left on today: over almost a day ago.
+    expect(needAlreadyOver({ date: "2026-12-12", startTime: "00:30", endTime: "02:00" }, now, TZ)).toBe(true)
+    // The same hours on tomorrow: fine.
+    expect(needAlreadyOver({ date: "2026-12-13", startTime: "00:30", endTime: "02:00" }, now, TZ)).toBe(false)
+    // Missing someone since ten minutes: started, still running.
+    expect(needAlreadyOver({ date: "2026-12-12", startTime: "23:40", endTime: "01:40" }, now, TZ)).toBe(false)
+    // Ends exactly now: over.
+    expect(needAlreadyOver({ date: "2026-12-12", startTime: "21:50", endTime: "23:50" }, now, TZ)).toBe(true)
+    expect(NEED_OVER_ERROR).toBe("Ce créneau est déjà terminé. Vérifiez la date et les heures.")
   })
 })
 

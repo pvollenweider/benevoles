@@ -282,6 +282,94 @@ describe("AddNeedPanel", () => {
     expect(link).not.toHaveFocus()
   })
 
+  describe("the day of the need (#1599)", () => {
+    const panel = (eventDays?: { start: string; end: string }) => {
+      const onCreated = vi.fn(() => "Nouveau créneau : Buvette.")
+      render(
+        <AddNeedPanel
+          eventId="evt-1"
+          today="2026-12-12"
+          timeZone="Europe/Zurich"
+          event={{ publicStatus: "published", registrationsOpen: true }}
+          eventDays={eventDays}
+          roles={["Buvette"]}
+          board={emptyBoard}
+          reloadBoard={vi.fn()}
+          onCreated={onCreated}
+          announce={vi.fn()}
+        />,
+      )
+      fireEvent.click(screen.getByRole("button", { name: "Ajouter un besoin" }))
+      fireEvent.change(screen.getByLabelText(/^Poste/), { target: { value: "Buvette" } })
+      return { onCreated }
+    }
+    const typeHours = (start: string, end: string) => {
+      fireEvent.change(screen.getByLabelText(/^Début/), { target: { value: start } })
+      fireEvent.change(screen.getByLabelText(/^Fin/), { target: { value: end } })
+    }
+
+    it("offers today and tomorrow, set to today, and refuses tonight's hours left on today", async () => {
+      vi.useFakeTimers({ toFake: ["Date"] })
+      vi.setSystemTime(new Date("2026-12-12T22:50:00Z")) // 23:50 in Zurich
+      fetchMock.mockImplementation(async (url: string) => {
+        if (url === "/api/admin/shifts") return json({ ...shift, date: "2026-12-13", startTime: "00:30", endTime: "02:00", sectorId: null }, 201)
+        return json({ shift, shifts: [shift], eventShifts: [], members: [], registrations: [], invites: [], declines: [], tags: [] })
+      })
+      panel({ start: "2026-12-11", end: "2026-12-13" })
+      const group = screen.getByRole("group", { name: "Jour" })
+      const today = screen.getByRole("radio", { name: "Aujourd'hui, samedi 12 décembre" })
+      const tomorrow = screen.getByRole("radio", { name: "Demain, dimanche 13 décembre" })
+      expect(today).toBeChecked()
+      expect(tomorrow).not.toBeChecked()
+
+      typeHours("00:30", "02:00")
+      fireEvent.click(screen.getByRole("button", { name: "Ajouter le créneau" }))
+      const start = screen.getByLabelText(/^Début/)
+      await waitFor(() => expect(start).toHaveFocus())
+      expect(fetchMock).not.toHaveBeenCalled()
+      expect(start).toHaveAttribute("aria-invalid", "true")
+      expect(start).toHaveAccessibleDescription("Ce créneau est déjà terminé. Vérifiez la date et les heures.")
+      expect(screen.getByLabelText(/^Fin/)).toHaveAccessibleDescription("Ce créneau est déjà terminé. Vérifiez la date et les heures.")
+      expect(group).toHaveAccessibleDescription("Ce créneau est déjà terminé. Vérifiez la date et les heures.")
+
+      // Choosing tomorrow clears the refusal, without moving the focus.
+      fireEvent.click(tomorrow)
+      expect(tomorrow).toBeChecked()
+      expect(screen.queryByText("Ce créneau est déjà terminé. Vérifiez la date et les heures.")).toBeNull()
+      expect(start).not.toHaveAttribute("aria-invalid")
+
+      fireEvent.click(screen.getByRole("button", { name: "Ajouter le créneau" }))
+      expect(await screen.findByRole("heading", { level: 3, name: "Étape 2 sur 2 : prévenir" })).toBeInTheDocument()
+      const posts = fetchMock.mock.calls.filter(([url]) => url === "/api/admin/shifts")
+      expect(posts).toHaveLength(1)
+      expect(JSON.parse(posts[0][1].body)).toMatchObject({ date: "2026-12-13", startTime: "00:30", endTime: "02:00" })
+      expect(screen.getByText(/demain dimanche 13 décembre, de/)).toBeInTheDocument()
+    })
+
+    it("keeps a need that started and still runs (« il manque quelqu'un depuis 10 minutes »)", async () => {
+      vi.useFakeTimers({ toFake: ["Date"] })
+      vi.setSystemTime(new Date("2026-12-12T13:10:00Z")) // 14:10 in Zurich
+      fetchMock.mockImplementation(async (url: string) => {
+        if (url === "/api/admin/shifts") return json({ ...shift, date: "2026-12-12", sectorId: null }, 201)
+        return json({ shift, shifts: [shift], eventShifts: [], members: [], registrations: [], invites: [], declines: [], tags: [] })
+      })
+      panel({ start: "2026-12-11", end: "2026-12-13" })
+      typeHours("14:00", "16:00")
+      fireEvent.click(screen.getByRole("button", { name: "Ajouter le créneau" }))
+      expect(await screen.findByRole("heading", { level: 3, name: "Étape 2 sur 2 : prévenir" })).toBeInTheDocument()
+      expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ date: "2026-12-12" })
+    })
+
+    it("does not offer tomorrow on the event's last day, and shows the day", () => {
+      vi.useFakeTimers({ toFake: ["Date"] })
+      vi.setSystemTime(new Date("2026-12-13T09:00:00Z"))
+      panel({ start: "2026-12-11", end: "2026-12-13" })
+      expect(screen.queryByRole("group", { name: "Jour" })).toBeNull()
+      expect(screen.queryAllByRole("radio")).toHaveLength(0)
+      expect(screen.getByText("Jour : Aujourd'hui, dimanche 13 décembre")).toBeInTheDocument()
+    })
+  })
+
   it("keeps the message of an HTTP refusal", async () => {
     fetchMock.mockResolvedValueOnce(json({ error: "Vérifiez les horaires du créneau." }, 422))
     renderPanel()

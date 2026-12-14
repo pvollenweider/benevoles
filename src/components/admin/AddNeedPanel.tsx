@@ -15,7 +15,7 @@ import { toMin } from "@/lib/gantt-utils"
 import { isValidClock } from "@/lib/shift-time"
 import { normalizeTime } from "@/lib/shifts-admin"
 import { fmtHour } from "@/lib/registrations-list"
-import { canCheckMissingNeed, defaultNeedWindow, hasNewMatchingNeed, needSendBlockedText, NEED_CAPACITY_DEFAULT, type NeedDetails } from "@/lib/day-of-need"
+import { canCheckMissingNeed, defaultNeedWindow, hasNewMatchingNeed, needAlreadyOver, needDayChoices, needDayName, needSendBlockedText, NEED_CAPACITY_DEFAULT, NEED_OVER_ERROR, type NeedDayChoice, type NeedDetails } from "@/lib/day-of-need"
 import { shiftName, type DayOfBoard, type DayOfShift } from "@/lib/day-of"
 import { isFocusDropped } from "@/lib/focus-return"
 import { registrationState, type RegistrationWindow } from "@/lib/registration-window"
@@ -58,6 +58,8 @@ type Props = {
   event: RegistrationWindow
   /** The event allows overlapping shifts (#1467): the finder offers them. */
   eventOverlapsAllowed?: boolean
+  /** The event's first and last days: « Demain » is offered only within them (#1599). */
+  eventDays?: { start: string; end: string }
   /** The event's existing postes, offered in the field. */
   roles: string[]
   board: DayOfBoard
@@ -79,7 +81,7 @@ const people = (n: number) => `${n} personne${n > 1 ? "s" : ""}`
 
 type NeedVerification = { need: NeedDetails; previousBoard: DayOfBoard }
 
-export default function AddNeedPanel({ eventId, today, timeZone, event, eventOverlapsAllowed = false, roles, board, sectorFiltered = false, reloadBoard, onCreated, announce }: Props) {
+export default function AddNeedPanel({ eventId, today, timeZone, event, eventOverlapsAllowed = false, eventDays, roles, board, sectorFiltered = false, reloadBoard, onCreated, announce }: Props) {
   const id = useId()
   const [open, setOpen] = useState(false)
   const [step, setStep] = useState<"need" | "notify">("need")
@@ -89,6 +91,9 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
   const [capacity, setCapacity] = useState(String(NEED_CAPACITY_DEFAULT))
   const [locationDetails, setLocationDetails] = useState("")
   const [day, setDay] = useState(today)
+  const [choices, setChoices] = useState<NeedDayChoice[]>(() => needDayChoices(today, eventDays ?? null))
+  // « Ce créneau est déjà terminé » (#1599): set by a refused save, cleared when the day or a time changes.
+  const [over, setOver] = useState(false)
   const [saving, setSaving] = useState(false)
   const [verification, setVerification] = useState<NeedVerification | "shifts" | null>(null)
   const [attempted, setAttempted] = useState(false)
@@ -143,7 +148,11 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
     setEndTime(next.endTime)
     setCapacity(String(NEED_CAPACITY_DEFAULT))
     setLocationDetails("")
-    setDay(next.date)
+    // The day as of now, not as of the page's load: past midnight, « Aujourd'hui » is the new day.
+    const days = needDayChoices(next.date, eventDays ?? null)
+    setChoices(days)
+    setDay(days[0].date)
+    setOver(false)
     setAttempted(false)
     setError(null)
     setCreated(null)
@@ -228,6 +237,13 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
       })
       return
     }
+    if (needAlreadyOver({ date: day, startTime, endTime }, new Date(), timeZone)) {
+      setOver(true)
+      setError(null)
+      // Début carries the sentence (aria-describedby); the day choice is one step back.
+      requestAnimationFrame(() => startRef.current?.focus())
+      return
+    }
     setSaving(true)
     setError(null)
     const need: NeedDetails = {
@@ -292,7 +308,7 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
   }
 
   const shiftLine = created
-    ? `${shiftName(created)}, de ${fmtHour(created.startTime)} à ${fmtHour(created.endTime)}${toMin(created.endTime) <= toMin(created.startTime) ? " le lendemain" : ""}`
+    ? `${shiftName(created)}, ${day !== choices[0]?.date ? `demain ${needDayName(day)}, ` : ""}de ${fmtHour(created.startTime)} à ${fmtHour(created.endTime)}${toMin(created.endTime) <= toMin(created.startTime) ? " le lendemain" : ""}`
     : ""
   const submitLabel = verification
     ? (saving ? "Vérification…" : "Vérifier le tableau")
@@ -343,6 +359,29 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
             {invalid.roleName && <p id={`${id}-role-error`} className="text-xs text-red-700 mt-1">Indiquez le poste du besoin.</p>}
             <p className="text-xs text-gray-600 mt-1">Un poste existant garde ses réglages, son secteur et son ordre. Un nom nouveau crée un poste.</p>
           </div>
+          {choices.length > 1 ? (
+            <fieldset aria-describedby={over ? `${id}-over-error` : undefined}>
+              <legend className="block text-sm font-medium text-gray-700 mb-1">Jour</legend>
+              <div className="flex flex-col sm:flex-row sm:flex-wrap gap-x-4">
+                {choices.map((c) => (
+                  <label key={c.date} className="flex min-h-11 items-center gap-2 text-sm text-gray-900">
+                    <input
+                      type="radio"
+                      name={`${id}-day`}
+                      value={c.date}
+                      checked={day === c.date}
+                      disabled={!!verification}
+                      onChange={() => { setDay(c.date); setOver(false) }}
+                      className="h-5 w-5 accent-blue-600"
+                    />
+                    {c.label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ) : choices.length === 1 ? (
+            <p className="text-sm text-gray-700">Jour : {choices[0].label}</p>
+          ) : null}
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label htmlFor={`${id}-start`} className="block text-sm font-medium text-gray-700 mb-1">Début <span aria-hidden="true">*</span></label>
@@ -354,12 +393,12 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
                 placeholder="HH:MM"
                 value={startTime}
                 readOnly={!!verification}
-                onChange={(e) => setStartTime(e.target.value)}
+                onChange={(e) => { setStartTime(e.target.value); setOver(false) }}
                 onBlur={(e) => setStartTime(normalizeTime(e.target.value))}
                 required
-                aria-invalid={invalid.startTime || undefined}
-                aria-describedby={invalid.startTime ? `${id}-start-error` : undefined}
-                className={`${fieldClass} ${invalid.startTime ? "!border-red-600" : ""}`}
+                aria-invalid={invalid.startTime || over || undefined}
+                aria-describedby={[invalid.startTime && `${id}-start-error`, over && `${id}-over-error`].filter(Boolean).join(" ") || undefined}
+                className={`${fieldClass} ${invalid.startTime || over ? "!border-red-600" : ""}`}
               />
               {invalid.startTime && <p id={`${id}-start-error`} className="text-xs text-red-700 mt-1">Indiquez l&apos;heure de début (HH:MM).</p>}
             </div>
@@ -373,12 +412,12 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
                 placeholder="HH:MM"
                 value={endTime}
                 readOnly={!!verification}
-                onChange={(e) => setEndTime(e.target.value)}
+                onChange={(e) => { setEndTime(e.target.value); setOver(false) }}
                 onBlur={(e) => setEndTime(normalizeTime(e.target.value))}
                 required
-                aria-invalid={invalid.endTime || invalid.sameTime || undefined}
-                aria-describedby={invalid.endTime || invalid.sameTime ? `${id}-end-error` : undefined}
-                className={`${fieldClass} ${invalid.endTime || invalid.sameTime ? "!border-red-600" : ""}`}
+                aria-invalid={invalid.endTime || invalid.sameTime || over || undefined}
+                aria-describedby={[(invalid.endTime || invalid.sameTime) && `${id}-end-error`, over && `${id}-over-error`].filter(Boolean).join(" ") || undefined}
+                className={`${fieldClass} ${invalid.endTime || invalid.sameTime || over ? "!border-red-600" : ""}`}
               />
               {(invalid.endTime || invalid.sameTime) && (
                 <p id={`${id}-end-error`} className="text-xs text-red-700 mt-1">
@@ -387,6 +426,7 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
               )}
             </div>
           </div>
+          {over && <p id={`${id}-over-error`} className="text-sm text-red-700 -mt-2">{NEED_OVER_ERROR}</p>}
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label htmlFor={`${id}-capacity`} className="block text-sm font-medium text-gray-700 mb-1">Places <span aria-hidden="true">*</span></label>
@@ -508,7 +548,7 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
               declines={context.declines}
               tags={context.tags}
               initialShiftIds={[context.shift.id]}
-              today={day}
+              today={choices[0]?.date ?? day}
               timeZone={timeZone}
               registeredTodayDefault
               pushDefaultOn
