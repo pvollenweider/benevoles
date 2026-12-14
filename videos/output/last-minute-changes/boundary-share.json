@@ -1,0 +1,12 @@
+{
+  "anchor": "Il manque encore quelqu'un pour installer le matériel demain. Depuis ce",
+  "windowStart": 113.10000000000002,
+  "result": {
+    "found": true,
+    "startSeconds": 8.92,
+    "wordsHeard": "Il"
+  },
+  "onset": 122.02000000000002,
+  "proposedCut": 121.91847899999999,
+  "note": "Proposal only; recut then independently audit before capture"
+}

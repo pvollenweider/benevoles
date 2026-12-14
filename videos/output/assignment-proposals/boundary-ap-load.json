@@ -1,0 +1,12 @@
+{
+  "anchor": "La charge par personne compare les heures prévues à l'objectif de",
+  "windowStart": 74.158,
+  "result": {
+    "found": true,
+    "startSeconds": 26.2,
+    "wordsHeard": "La charge par personne compare les heures prévues à l'objectif de"
+  },
+  "onset": 100.358,
+  "proposedCut": 99.65572900000001,
+  "note": "Proposal only; recut then independently audit before capture"
+}

@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-14T12:37:35.972Z",
+  "videoSha256": "c822b64671107e7875ea75ef0ffcb695d616920de1fceeea7d2e5e19111ac2a0",
+  "promptSha256": "c0c227026895dcffbbfb73f88d1248e90ad77ee9e2aba1c4a55c9d3d05366769",
+  "clipSha256": "1bbf04127ebdf0a797cbb0539381461faa4af3f618b2aa44964fc42d805714fc",
+  "scene": "ap-wishes",
+  "review": {
+    "heardOpening": "Pour Emma, Bar des Tilleuls",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.5,
+        "spoken": "Pour Emma, Bar des Tilleuls comme poste souhaité",
+        "visibleSeconds": 0.8,
+        "visible": "Sélection de « Bar des Tilleuls » dans la colonne Poste souhaité pour Emma Johansson",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 3,
+        "spoken": "pour Lucas, Parking comme poste à éviter",
+        "visibleSeconds": 3.6,
+        "visible": "Défilement vers le bas et affichage de « Parking » dans la colonne Poste à éviter pour Lucas Silva",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 5.9,
+        "spoken": "Ces souhaits passent après les règles et l'équilibre des heures",
+        "visibleSeconds": 6,
+        "visible": "Vue stable sur le bas du tableau des affectations et le bouton Générer une proposition",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix claire, posée et parfaitement synchronisée avec les actions affichées à l'écran."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

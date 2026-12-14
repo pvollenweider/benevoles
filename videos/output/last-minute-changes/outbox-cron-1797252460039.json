@@ -1,0 +1,38 @@
+{
+  "product": {
+    "commit": "f0676943f1de707f33211fffc3e8b40d40bd3c5f",
+    "sourceTree": "470bbc4457b2c610cd3de0142df82fcdc4d1038c",
+    "productSourceSha256": "3d752c79f863106756d5729c6e4fdb1dacd1874c94f2de691a44c010aa1f9809",
+    "buildId": "iU_6sGOuh-QuseX5e4c0X",
+    "snapshot": "/tmp/benevoles-video-production.refilm1588",
+    "builtAt": "2026-12-14T12:27:41.048Z"
+  },
+  "at": "2026-12-14T12:47:40.039Z",
+  "note": "Off-screen few-minutes ellipse: only nextAttemptAt changed; real compiled cron/SMTP delivery, no fabricated payload/status/attempt count",
+  "dueIds": [],
+  "temporarilyHeldOtherFixtureIds": [
+    "cmxn9h5z10047iya5wwq2bjn0"
+  ],
+  "actualCronResult": {
+    "scheduled": {
+      "sent": 0,
+      "skipped": 0,
+      "failed": 0
+    },
+    "outbox": {
+      "sent": 0,
+      "retried": 0,
+      "failed": 0,
+      "cancelled": 0,
+      "held": 0,
+      "autoApproval": {
+        "candidates": 0,
+        "approved": 0,
+        "skipped": 0,
+        "failed": 0,
+        "cutOff": 0,
+        "expired": 0
+      }
+    }
+  }
+}

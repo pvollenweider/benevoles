@@ -1,12 +1,12 @@
 {
   "anchor": "Une place proposée n'est pas encore une personne confirmée. Nicolas doit",
-  "windowStart": 31.073,
+  "windowStart": 50.45,
   "result": {
     "found": true,
-    "startSeconds": 29.9,
+    "startSeconds": 16.4,
     "wordsHeard": "Une place proposée n'est pas encore une personne confirmée. Nicolas doit"
   },
-  "onset": 60.973,
-  "proposedCut": 60.2391875,
+  "onset": 66.85,
+  "proposedCut": 66.6290415,
   "note": "Proposal only; recut then independently audit before capture"
 }

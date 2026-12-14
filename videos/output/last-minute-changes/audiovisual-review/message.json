@@ -1,64 +1,91 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-11-16T21:48:25.074Z",
-  "videoSha256": "4653dc79571706a49eeec87491213f683a99fc0d87f06d5568d9f74cf1d2c5da",
-  "promptSha256": "0ab1fef9018dc9ebf48cbce3c2af803be558dd4ccd80d5ab235c8797cdd0c511",
-  "clipSha256": "6c8f2684ac3617f9dddd4d6357dc4191580c242260ea39a227dcf9029ecf86c0",
+  "reviewedAt": "2026-12-14T12:53:56.557Z",
+  "videoSha256": "dc8f2fde75fe65fa43ee65e294b751e0f1a7c0d1cb5713f6182c5844c7d4d14f",
+  "promptSha256": "ba9a9a38997ca451b8444930e4eaf66ec1555d3c0e6fdb2b44e7e38cdbcfc6e8",
+  "clipSha256": "05e7ae9b486c079429482f722af519912c6672470ab8d48c68267d0786f9be60",
   "scene": "message",
   "review": {
-    "heardOpening": "Depuis les messages de l'événement, choisissons",
+    "heardOpening": "Depuis les messages de l'événement",
     "checkpoints": [
       {
-        "spokenSeconds": 1.2,
-        "spoken": "choisissons les bénévoles d'un créneau, puis Installation du matériel",
-        "visibleSeconds": 2.1,
+        "spokenSeconds": 0,
+        "spoken": "Depuis les messages de l'événement, choisissons les bénévoles d'un créneau",
+        "visibleSeconds": 1,
+        "visible": "Option 'Les bénévoles d'un créneau' sélectionnée dans le formulaire des messages",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 24.3,
-        "spoken": "Vérifions l'aperçu et le destinataire, puis confirmons l'envoi",
-        "visibleSeconds": 24.8,
+        "spokenSeconds": 4,
+        "spoken": "puis Installation du matériel",
+        "visibleSeconds": 2.5,
+        "visible": "Créneau 'Logistique - Installation du matériel' sélectionné",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 28.3,
-        "spoken": "Ouvrons le vrai email reçu",
-        "visibleSeconds": 30.2,
+        "spokenSeconds": 22,
+        "spoken": "Ouvrons l'aperçu.",
+        "visibleSeconds": 24.5,
+        "visible": "Ouverture de la modale 'Aperçu de l'email'",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 36.6,
-        "spoken": "Revenons aux inscriptions et ouvrons l'ajout manuel",
-        "visibleSeconds": 42.8,
-        "sync": "late",
-        "severity": "minor"
+        "spokenSeconds": 28.5,
+        "spoken": "Confirmons l'envoi.",
+        "visibleSeconds": 30,
+        "visible": "Clic sur 'Confirmer l'envoi' dans la boîte de dialogue",
+        "sync": "aligned",
+        "severity": "none"
       },
       {
-        "spokenSeconds": 45.1,
-        "spoken": "Choisissons le créneau de logistique, de midi à quatorze heures, puis ajoutons-la",
-        "visibleSeconds": 52.3,
-        "sync": "late",
-        "severity": "major"
+        "spokenSeconds": 33,
+        "spoken": "Ouvrons le vrai email reçu.",
+        "visibleSeconds": 34.5,
+        "visible": "Affichage de l'email reçu adressé à Emma",
+        "sync": "aligned",
+        "severity": "none"
       },
       {
-        "spokenSeconds": 49.6,
-        "spoken": "Enfin, revenons à la couverture : le poste est rempli",
-        "visibleSeconds": 55.1,
-        "sync": "late",
-        "severity": "major"
+        "spokenSeconds": 49,
+        "spoken": "Ouvrons l'ajout manuel dans les inscriptions.",
+        "visibleSeconds": 52.5,
+        "visible": "Retour à l'onglet Inscriptions et clic sur '+ Ajouter manuellement'",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 52,
+        "spoken": "Saisissons le prénom et le nom de Zoé.",
+        "visibleSeconds": 54,
+        "visible": "Saisie de 'Zoé' et 'Papadopoulos' dans le formulaire d'inscription manuelle",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 59,
+        "spoken": "Choisissons le créneau de logistique, de midi à quatorze heures, puis ajoutons-la.",
+        "visibleSeconds": 60,
+        "visible": "Sélection du créneau de logistique 12h-14h et clic sur 'Ajouter'",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 64,
+        "spoken": "Enfin, revenons à la couverture : le poste est rempli.",
+        "visibleSeconds": 64.5,
+        "visible": "Affichage de la page Créneaux ('Où manque-t-il du monde ?') où le créneau n'apparaît plus à compléter",
+        "sync": "aligned",
+        "severity": "none"
       }
     ],
-    "issues": [
-      "Désynchronisation marquée à partir de 00:45 : la voix annonce la sélection du créneau et l'ajout de la bénévole alors que les champs d'identité sont encore en cours de saisie à l'écran (le créneau n'est choisi qu'à 00:52).",
-      "À 00:50, la voix annonce déjà le retour à la couverture, mais l'écran n'y bascule qu'à 00:55 après validation du formulaire d'inscription."
-    ],
+    "issues": [],
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix féminine claire, posée et bien articulée, mais en avance sur les manipulations finales à l'écran."
+      "observation": "Voix féminine claire, calme et dynamique, parfaitement intelligible et synchronisée avec le déroulement de la démonstration."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-14T12:37:16.573Z",
+  "videoSha256": "c822b64671107e7875ea75ef0ffcb695d616920de1fceeea7d2e5e19111ac2a0",
+  "promptSha256": "53b340e3f3474fca48d9524087ff46efe5ec944f5bcefcd55aed24773a716406",
+  "clipSha256": "1b42e5026b5f8762f385dc0fcbaf0f3bdbc5f1176abced409cf1c885b84c97d4",
+  "scene": "ap-scope",
+  "review": {
+    "heardOpening": "Ce qui est vérifié rappelle les règles",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.5,
+        "spoken": "Ce qui est vérifié rappelle les règles toujours respectées, dont la protection des pauses et de la charge, ici activée.",
+        "visibleSeconds": 0.5,
+        "visible": "Section 'Ce qui est vérifié' visible avec la ligne 'Protection des pauses et de la charge : activée.'",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 6.8,
+        "spoken": "Dans Périmètre, les trois dates et les cinq postes sont cochés",
+        "visibleSeconds": 6.8,
+        "visible": "Défilement vers la section 'Périmètre' affichant les trois dates et cinq postes cochés",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 9.8,
+        "spoken": "quatorze créneaux, trente et une places à pourvoir.",
+        "visibleSeconds": 9.8,
+        "visible": "Ligne '14 créneaux, 31 places à pourvoir' affichée sous les filtres de postes",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix claire, posée et parfaitement audible, avec un ton explicatif régulier."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

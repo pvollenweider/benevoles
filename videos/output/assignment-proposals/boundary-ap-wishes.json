@@ -1,0 +1,12 @@
+{
+  "anchor": "Pour Emma, Bar des Tilleuls comme poste souhaité ; pour Lucas,",
+  "windowStart": 29.046999999999997,
+  "result": {
+    "found": true,
+    "startSeconds": 30.6,
+    "wordsHeard": "Pour Emma, Bar des Tilleuls comme poste souhaité ; pour Lucas"
+  },
+  "onset": 59.647,
+  "proposedCut": 59.047,
+  "note": "Proposal only; recut then independently audit before capture"
+}

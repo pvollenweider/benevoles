@@ -1,0 +1,52 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-14T12:38:26.764Z",
+  "videoSha256": "c822b64671107e7875ea75ef0ffcb695d616920de1fceeea7d2e5e19111ac2a0",
+  "promptSha256": "b7bd2412d79bae5f70af332b3381365f9ac56e55be58fb4357bbfc39ff2a75b5",
+  "clipSha256": "7f5548f8276e75b28b84e4aadb809a3564979273d51951e2c9da606d83cf39d5",
+  "scene": "ap-adjust",
+  "review": {
+    "heardOpening": "Léa doit partir plus tôt vendredi",
+    "checkpoints": [
+      {
+        "spokenSeconds": 2,
+        "spoken": "ouvrons son brouillon de billetterie",
+        "visibleSeconds": 2.6,
+        "visible": "Ouverture de la fenêtre modale « Brouillon de Léa Müller : Billetterie, vendredi 1 janvier »",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 4.2,
+        "spoken": "puis Retirer ce brouillon, et confirmons.",
+        "visibleSeconds": 6.2,
+        "visible": "Clic sur « Retirer ce brouillon » puis confirmation sur le bouton rouge « Retirer le brouillon »",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 7.4,
+        "spoken": "Dans la case de Lou, Ajouter",
+        "visibleSeconds": 8.3,
+        "visible": "Défilement vers la ligne de Lou Tóth et clic sur « + Ajouter » pour le vendredi 1er janvier",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 9.6,
+        "spoken": "puis Ajouter en brouillon sur la billetterie.",
+        "visibleSeconds": 12.7,
+        "visible": "Clic sur le bouton « Ajouter en brouillon » sous la section Billetterie, de 17h à 20h",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix féminine claire, posée et bien synchronisée avec les manipulations à l'écran."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

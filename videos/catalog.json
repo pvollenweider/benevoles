@@ -1205,8 +1205,8 @@
         "organisateur"
       ],
       "feature": "Proposition d'affectations",
-      "updatedAt": "2026-11-01",
-      "revision": 4,
+      "updatedAt": "2026-12-14",
+      "revision": 5,
       "level": "avance",
       "added": "2026-10-30",
       "updated": "2026-11-01"
@@ -1832,8 +1832,8 @@
         "organisateur"
       ],
       "feature": "Gérer un imprévu",
-      "updatedAt": "2026-11-19",
-      "revision": 7,
+      "updatedAt": "2026-12-14",
+      "revision": 8,
       "level": "essentiel",
       "updated": "2026-11-19"
     },

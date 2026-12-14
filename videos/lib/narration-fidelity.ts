@@ -3,6 +3,16 @@
 
 const normalized = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\be-mail\b/g, "email").replace(/[^a-z0-9]+/g, " ").trim()
 
+function frenchSmallNumber(value: string): string {
+  const n = Number(value)
+  const units = ["zero", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize"]
+  if (n <= 16) return units[n]
+  if (n < 20) return `dix ${units[n - 10]}`
+  if (n >= 70) return value
+  const tens = ["", "", "vingt", "trente", "quarante", "cinquante", "soixante"][Math.floor(n / 10)]
+  return `${tens}${n % 10 === 1 ? " et" : ""}${n % 10 ? ` ${units[n % 10]}` : ""}`
+}
+
 /** Equivalent written/spoken notations used in the CSV demonstration, not a WER waiver. */
 export function narrationWords(text: string): string[] {
   return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
@@ -16,6 +26,8 @@ export function narrationWords(text: string): string[] {
     .replace(/\b(100|200|400)\s*%/g, (_, value: string) => ({ "100": "cent pour cent", "200": "deux cents pour cent", "400": "quatre cents pour cent" })[value]!)
     .replace(/\+41\b/g, "plus quarante et un")
     .replace(/=\s*1\s*\+\s*1\b/g, "egal un plus un")
+    // Recognition may use digits for small counts read aloud in French.
+    .replace(/\b(?:[0-9]|[1-6][0-9])\b/g, frenchSmallNumber)
     .replace(/=/g, " egal ").replace(/\+/g, " plus ").replace(/@/g, " arobase ")
     .replace(/(^|[\s,])-(?=[\s,]|$)/g, "$1 moins ")
     .match(/[a-z0-9]+/g) ?? []

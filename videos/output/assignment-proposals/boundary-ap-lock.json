@@ -1,0 +1,12 @@
+{
+  "anchor": "De retour au planning, chaque brouillon proposé porte la mention Proposé.",
+  "windowStart": 89.024,
+  "result": {
+    "found": true,
+    "startSeconds": 26.25,
+    "wordsHeard": "De retour au planning"
+  },
+  "onset": 115.274,
+  "proposedCut": 115.1430625,
+  "note": "Proposal only; recut then independently audit before capture"
+}

@@ -1,0 +1,12 @@
+{
+  "anchor": "Léa doit partir plus tôt vendredi : ouvrons son brouillon de",
+  "windowStart": 100.63,
+  "result": {
+    "found": true,
+    "startSeconds": 27.78,
+    "wordsHeard": "Léa doit partir plus tôt vendredi ouvrons son brouillon de"
+  },
+  "onset": 128.41,
+  "proposedCut": 128.097521,
+  "note": "Proposal only; recut then independently audit before capture"
+}

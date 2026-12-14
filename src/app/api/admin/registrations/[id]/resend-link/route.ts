@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { requireOrgSession } from "@/lib/auth-guard"
+import { notFoundResponse } from "@/lib/api-error"
 import { sendNotification } from "@/lib/notifications"
 import { registrationToken } from "@/lib/token-vault"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
@@ -20,7 +21,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const { id } = await params
 
   const owned = await db.registration.findFirst({ where: { id }, select: { id: true, status: true } })
-  if (!owned) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!owned) return notFoundResponse()
   if (owned.status !== "active") {
     return NextResponse.json({ error: "Cette inscription n'est plus active." }, { status: 409 })
   }

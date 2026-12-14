@@ -1,0 +1,12 @@
+{
+  "anchor": "En quelques secondes, le résultat s'affiche en haut de la page",
+  "windowStart": 50.726,
+  "result": {
+    "found": true,
+    "startSeconds": 30.34,
+    "wordsHeard": "En quelques secondes le résultat s'affiche en haut de la page"
+  },
+  "onset": 81.066,
+  "proposedCut": 80.726167,
+  "note": "Proposal only; recut then independently audit before capture"
+}

@@ -11,7 +11,7 @@ import { z } from "zod"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { isUniqueViolation } from "@/lib/registration-capacity"
 import { registrationToken } from "@/lib/token-vault"
-import { validationError } from "@/lib/api-error"
+import { notFoundResponse, validationError } from "@/lib/api-error"
 import { roleLimitAdminMessage, roleLimitBreaches, roleLimits } from "@/lib/role-limit"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { queueAddedByOrganizer } from "@/lib/notifications/added-by-organizer"
@@ -98,7 +98,7 @@ export async function POST(req: Request) {
     },
   })))
   const shifts = found.filter((s): s is NonNullable<typeof s> => s !== null)
-  if (shifts.length !== ids.length) return NextResponse.json({ error: "Créneau introuvable" }, { status: 404 })
+  if (shifts.length !== ids.length) return notFoundResponse("Créneau introuvable")
 
   const usedEmail = email || null
   // The confirmation's subject (AUTHZ-15): stable between the refusal and the retry, even for a new
@@ -111,7 +111,7 @@ export async function POST(req: Request) {
       : null
   // Another organization's member, or one deleted since the search: never created in its place.
   if (volunteerId && !volunteer) {
-    return NextResponse.json({ error: "Ce membre n'existe plus. Cherchez-le à nouveau." }, { status: 404 })
+    return notFoundResponse("Ce membre n'existe plus. Cherchez-le à nouveau.")
   }
   // An erased record or a merge tombstone is never registered (checked again under the lock below).
   const tombstone = volunteer ? memberWriteRefusal(volunteer) : null

@@ -1,12 +1,12 @@
 {
   "anchor": "Depuis les messages de l'événement, choisissons les bénévoles d'un créneau, puis",
-  "windowStart": 133.017,
+  "windowStart": 173.97000000000003,
   "result": {
     "found": true,
-    "startSeconds": 26.04,
-    "wordsHeard": "Depuis les messages de l'événement, choisissons les bénévoles d'un créneau, puis"
+    "startSeconds": 9.08,
+    "wordsHeard": "Depuis les messages de l'événement"
   },
-  "onset": 159.057,
-  "proposedCut": 158.4244375,
+  "onset": 183.05000000000004,
+  "proposedCut": 182.9165415,
   "note": "Proposal only; recut then independently audit before capture"
 }

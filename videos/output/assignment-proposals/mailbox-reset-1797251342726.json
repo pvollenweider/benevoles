@@ -1,0 +1,6 @@
+{
+  "slug": "assignment-proposals",
+  "pattern": "^video\\.proposals\\.[a-z]+@example\\.org$",
+  "deletedIds": [],
+  "unrelatedMessagesPreserved": true
+}

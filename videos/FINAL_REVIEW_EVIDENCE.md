@@ -1570,8 +1570,8 @@ Une mise à jour par import ne remplace plus le téléphone ni les étiquettes d
 
 ## Heures de l'écran de proposition sans décimale (#1588)
 
-Les objectifs d'heures et la suggestion de l'écran « Proposition d'affectations » s'écrivent maintenant « 12 h » ou « 7 h 30 » au lieu de « 12 » ou « 7,5 ». Dans **ASSIGNMENT_PROPOSALS** (`assignment-proposals`), le champ de Noah montre « 12 » après « Appliquer la suggestion » ; le produit montre « 12 h ». La narration (« six heures par date », « tapons six ») reste juste et la saisie « 6 » est toujours acceptée. L'enregistreur attend « 12 h » depuis ce changement. Image périmée sans erreur de fond, à refilmer avec le prochain lot.
+**ASSIGNMENT_PROPOSALS** refilmée, READY et publiée en révision 5 : le champ et la suggestion montrent « 12 h » et l'exemple « 12 h ou 7 h 30 ». [Revue](evidence/assignment-proposals-refilm-1588-1599/review.md).
 
 ## « Ajouter un besoin » : choix du jour (#1599)
 
-Le formulaire « Ajouter un besoin » du Jour J montre maintenant le jour (« Jour : Aujourd'hui, … ») ou, quand le lendemain fait partie de l'événement, un choix **Aujourd'hui** / **Demain** entre le poste et les heures. Dans **LAST_MINUTE_CHANGES** (`last-minute-changes`), l'image du formulaire n'a pas cette ligne ; la narration reste juste et les champs remplis par l'enregistreur gardent leurs noms. Image périmée sans erreur de fond, à refilmer avec le prochain lot.
+**LAST_MINUTE_CHANGES** refilmée, READY et publiée en révision 8 : le formulaire montre le choix « Aujourd'hui » / « Demain », et le besoin est ajouté sans refus. Une première voix générée répétait un passage ; elle a été écartée et remplacée par une prise complète. [Revue](evidence/last-minute-changes-refilm-1588-1599/review.md).

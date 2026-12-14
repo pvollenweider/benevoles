@@ -9,7 +9,7 @@ import { adminActor, logEvent } from "@/lib/event-log"
 import { cancelRegistrations } from "@/lib/admin-registration-actions"
 import { isUniqueViolation } from "@/lib/registration-capacity"
 import { reportError } from "@/lib/report-error"
-import { validationError } from "@/lib/api-error"
+import { notFoundResponse, validationError } from "@/lib/api-error"
 import { REGISTRATION_ADMIN_SELECT } from "@/lib/admin-row-selects"
 import { endSwapsAfter } from "@/lib/shift-swap-server"
 
@@ -29,7 +29,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (!parsed.success) return validationError(parsed.error)
 
   const owned = await db.registration.findFirst({ where: { id }, select: { id: true, status: true, comment: true } })
-  if (!owned) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!owned) return notFoundResponse()
   // Putting a registration back to a place goes through « Rétablir » (#809), which checks the
   // shift hasn't started and a spot is free, or through the decision on a request (#484): this
   // route would overbook silently and tell no one.
@@ -108,7 +108,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   const { id } = await params
 
   const owned = await db.registration.findFirst({ where: { id }, select: { id: true, eventId: true, shiftId: true, status: true } })
-  if (!owned) return NextResponse.json({ error: "Non trouvé" }, { status: 404 })
+  if (!owned) return notFoundResponse()
 
   // Same path as the bulk "Retirer de leur créneau" (#292).
   await cancelRegistrations(db, adminActor(guard.session), [owned])

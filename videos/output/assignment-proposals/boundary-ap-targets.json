@@ -1,0 +1,12 @@
+{
+  "anchor": "Jules n'a pas répondu : il n'est pas inclus. Les objectifs",
+  "windowStart": 18.75,
+  "result": {
+    "found": true,
+    "startSeconds": 27.02,
+    "wordsHeard": "Jules n'a pas répondu"
+  },
+  "onset": 45.769999999999996,
+  "proposedCut": 45.6318125,
+  "note": "Proposal only; recut then independently audit before capture"
+}
