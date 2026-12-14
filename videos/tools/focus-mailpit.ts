@@ -9,6 +9,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises"
 import path from "node:path"
 import { pathToFileURL } from "node:url"
 import { loadManifest, videoDir, type Timeline } from "../lib/manifest"
+import { videoTargetCommit } from "../lib/product-build"
 const exec = promisify(execFile)
 export async function focusMailpit(reference: string) {
   const manifest = await loadManifest(reference)
@@ -16,8 +17,8 @@ export async function focusMailpit(reference: string) {
   const dir = videoDir(manifest.slug), file = path.join(dir, "timeline.json")
   const original = await readFile(file)
   const timeline = JSON.parse(original.toString()) as Timeline
-  const { stdout: target } = await exec("git", ["rev-parse", "origin/main"])
-  assert(timeline.capturePurpose === "narration-timed" && timeline.product?.commit === target.trim())
+  const target = await videoTargetCommit()
+  assert(timeline.capturePurpose === "narration-timed" && timeline.product?.commit === target)
 
   const source = path.join(dir, timeline.video), sourceSha256 = createHash("sha256").update(await readFile(source)).digest("hex")
   // Actual Mailpit toolbar colour at a fixed desktop pixel, sampled every output

@@ -53,6 +53,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Vidéo du calendrier sur YouTube** (#1437) : la version refilmée (révision 5) est en ligne sur la chaîne, avec ses sous-titres et sa vignette ; l'ancienne version passe en non répertoriée. <!-- interne -->
 - **Réponses 404 de l’API des créneaux** (#1704). Les routes de gestion des créneaux réutilisent `notFoundResponse` pour les réponses où la ressource est introuvable. <!-- interne -->
 - **Réponses 404 de l’API des inscriptions** (#1704). Les routes d’administration des inscriptions réutilisent `notFoundResponse`. <!-- interne -->
+- **Vidéos refilmées** : « Générer une proposition d'affectations » montre les objectifs d'heures écrits « 12 h » et « 7 h 30 » (#1588), et « Gérer un imprévu sans perdre le fil » le choix du jour dans « Ajouter un besoin » (#1599).
 
 ### Corrigé
 

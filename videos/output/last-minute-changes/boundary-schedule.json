@@ -1,12 +1,12 @@
 {
   "anchor": "Le matériel arrive plus tard : nous devons décaler un horaire.",
-  "windowStart": 223.41,
+  "windowStart": 270,
   "result": {
     "found": true,
-    "startSeconds": 29.9,
-    "wordsHeard": "Le"
+    "startSeconds": 32.18,
+    "wordsHeard": "Le matériel arrive plus tard : nous devons décaler un horaire."
   },
-  "onset": 253.31,
-  "proposedCut": 252.64668749999998,
+  "onset": 302.18,
+  "proposedCut": 302.186333,
   "note": "Proposal only; recut then independently audit before capture"
 }

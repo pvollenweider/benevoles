@@ -1,0 +1,60 @@
+{
+  "checkedAt": "2026-12-14T12:31:49.213Z",
+  "scenario": "last-minute-changes",
+  "exactEventTitles": [
+    "Fête des imprévus"
+  ],
+  "deletedMessages": [
+    {
+      "ID": "0MZ9t2ZteS1UZH0XMjdPFM",
+      "MessageID": "outbox-cmxn94zqe000zbfa5cbujyb8r@localhost",
+      "Read": false,
+      "From": {
+        "Name": "Bénévoles vidéo",
+        "Address": "notifications@benevol.app"
+      },
+      "To": [
+        {
+          "Name": "",
+          "Address": "video.last-minute.owner@example.org"
+        }
+      ],
+      "Cc": null,
+      "Bcc": null,
+      "ReplyTo": [],
+      "Subject": "Désistement de dernière minute — Fête des imprévus — démonstration",
+      "Created": "2026-12-14T12:31:38.902Z",
+      "Username": "",
+      "Tags": [],
+      "Size": 4308,
+      "Attachments": 0,
+      "Snippet": "Dernière minute : Aline Martin se désiste de Accueil · Accueil du matin. Désistement de dernière minute : le créneau commence le mardi 15 décembre à 10:00. Aline Martin se désiste de Accueil ..."
+    },
+    {
+      "ID": "5COtQrm3nKhsXUV15yWprA",
+      "MessageID": "outbox-cmxn94zpz000xbfa5zwfo5uav@localhost",
+      "Read": false,
+      "From": {
+        "Name": "Bénévoles vidéo",
+        "Address": "notifications@benevol.app"
+      },
+      "To": [
+        {
+          "Name": "",
+          "Address": "video.last-minute.person.1@example.org"
+        }
+      ],
+      "Cc": null,
+      "Bcc": null,
+      "ReplyTo": [],
+      "Subject": "🎉 Une place s'est libérée — Fête des imprévus — démonstration",
+      "Created": "2026-12-14T12:31:38.868Z",
+      "Username": "",
+      "Tags": [],
+      "Size": 4135,
+      "Attachments": 0,
+      "Snippet": "Une place s'est libérée ! Confirme avant le mardi 15 décembre à 10:00. Hello Nicolas ! 🎉 Bonne nouvelle : une place s'est libérée pour Accueil du matin lors de Fête des imprévus — démons..."
+    }
+  ],
+  "preservedIds": []
+}

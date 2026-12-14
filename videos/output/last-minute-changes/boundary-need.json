@@ -1,12 +1,12 @@
 {
   "anchor": "Le matériel arrive plus tôt et une paire de mains supplémentaire",
-  "windowStart": 192.091,
+  "windowStart": 245.34200000000004,
   "result": {
     "found": true,
-    "startSeconds": 24.08,
+    "startSeconds": 10.94,
     "wordsHeard": "Le matériel arrive plus tôt et une paire de mains supplémentaire"
   },
-  "onset": 216.171,
-  "proposedCut": 215.761125,
+  "onset": 256.28200000000004,
+  "proposedCut": 256.078146,
   "note": "Proposal only; recut then independently audit before capture"
 }

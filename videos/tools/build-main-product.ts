@@ -19,8 +19,8 @@ async function main() {
   const commit = pinnedCommit ?? revision.trim()
   if (pinnedCommit) {
     const { stdout: head } = await exec("git", ["rev-parse", "HEAD"])
-    if (revision.trim() !== pinnedCommit) throw new Error("Pinned build must match local origin/main")
-    await exec("git", ["merge-base", "--is-ancestor", pinnedCommit, head.trim()])
+    if (head.trim() !== pinnedCommit) throw new Error("Pinned build must match checkout HEAD")
+    await exec("git", ["merge-base", "--is-ancestor", pinnedCommit, revision.trim()])
   } else {
     const { stdout: remote } = await exec("git", ["ls-remote", "origin", "refs/heads/main"])
     if (remote.split(/\s/)[0] !== commit) throw new Error("Remote main advanced; refresh the target before building")

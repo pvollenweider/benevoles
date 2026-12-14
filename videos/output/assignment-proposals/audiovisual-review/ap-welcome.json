@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-14T12:36:56.449Z",
+  "videoSha256": "c822b64671107e7875ea75ef0ffcb695d616920de1fceeea7d2e5e19111ac2a0",
+  "promptSha256": "9e7642f497f9756f62bf9b69e6d0223c0516e6d517385e68bb8352a4eb646fe9",
+  "clipSha256": "2332067f614ebfbe84284f9e20b64a6d33c211723d7c40df9c40964a128bdefa",
+  "scene": "ap-welcome",
+  "review": {
+    "heardOpening": "La proposition d'affectations, en bêta",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0,
+        "spoken": "La proposition d'affectations, en bêta",
+        "visibleSeconds": 0,
+        "visible": "Titre superposé au centre de l'écran : « Générer une proposition d'affectations » avec sous-titre explicatif",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 3.2,
+        "spoken": "prépare un planning en brouillon selon les disponibilités",
+        "visibleSeconds": 3,
+        "visible": "Disparition du bandeau d'introduction, affichage de l'onglet « Disponibilités » avec tableau des réponses des bénévoles",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 8.8,
+        "spoken": "Rien n'est publié, et aucun bénévole n'est prévenu, sans votre décision.",
+        "visibleSeconds": 8.8,
+        "visible": "Vue d'ensemble stable de la page des disponibilités de l'événement",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix claire, posée et bien articulée, parfaitement synchronisée avec les éléments affichés."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

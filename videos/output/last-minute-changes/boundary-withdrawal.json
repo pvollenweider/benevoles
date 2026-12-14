@@ -1,12 +1,12 @@
 {
   "anchor": "Aline ne peut plus venir à l'accueil. Depuis son lien personnel,",
-  "windowStart": 0,
+  "windowStart": 18.091,
   "result": {
     "found": true,
-    "startSeconds": 29.7,
-    "wordsHeard": "Aline ne peut plus venir"
+    "startSeconds": 12.2,
+    "wordsHeard": "Aline ne peut plus venir à l'accueil. Depuis son lien personnel"
   },
-  "onset": 29.7,
-  "proposedCut": 29.297458499999998,
+  "onset": 30.291,
+  "proposedCut": 29.87675,
   "note": "Proposal only; recut then independently audit before capture"
 }

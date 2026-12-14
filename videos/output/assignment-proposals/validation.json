@@ -1,0 +1,89 @@
+{
+  "id": "ASSIGNMENT_PROPOSALS",
+  "slug": "assignment-proposals",
+  "validatedAt": "2026-12-14T12:36:46.805Z",
+  "continuousNarration": true,
+  "sentenceRevision": false,
+  "narrationContentChecked": true,
+  "voice": "Kore",
+  "captureMs": 182040,
+  "scenes": [
+    {
+      "id": "ap-welcome",
+      "visualMs": 13814,
+      "audioMs": 13814,
+      "driftMs": 0
+    },
+    {
+      "id": "ap-drafts",
+      "visualMs": 19031,
+      "audioMs": 19029,
+      "driftMs": 2
+    },
+    {
+      "id": "ap-scope",
+      "visualMs": 12791,
+      "audioMs": 12789,
+      "driftMs": 2
+    },
+    {
+      "id": "ap-targets",
+      "visualMs": 13889,
+      "audioMs": 13415,
+      "driftMs": 474
+    },
+    {
+      "id": "ap-wishes",
+      "visualMs": 9622,
+      "audioMs": 9620,
+      "driftMs": 2
+    },
+    {
+      "id": "ap-launch",
+      "visualMs": 12062,
+      "audioMs": 12060,
+      "driftMs": 2
+    },
+    {
+      "id": "ap-result",
+      "visualMs": 18932,
+      "audioMs": 18930,
+      "driftMs": 2
+    },
+    {
+      "id": "ap-load",
+      "visualMs": 15490,
+      "audioMs": 15487,
+      "driftMs": 3
+    },
+    {
+      "id": "ap-lock",
+      "visualMs": 12956,
+      "audioMs": 12954,
+      "driftMs": 2
+    },
+    {
+      "id": "ap-adjust",
+      "visualMs": 16337,
+      "audioMs": 16337,
+      "driftMs": 0
+    },
+    {
+      "id": "ap-publish",
+      "visualMs": 18086,
+      "audioMs": 18085,
+      "driftMs": 1
+    }
+  ],
+  "anchorsChecked": 28,
+  "music": {
+    "voicedWindows": 152,
+    "musicOnlyWindows": 0,
+    "smallestGapLu": 15.2,
+    "largestGapLu": 18.9,
+    "quietestMusicOnlyLufs": null,
+    "loudestMusicOnlyLufs": null,
+    "medianVoiceLufs": -16.4
+  },
+  "issues": []
+}

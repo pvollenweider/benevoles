@@ -1,42 +1,50 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-11-16T21:48:40.019Z",
-  "videoSha256": "4653dc79571706a49eeec87491213f683a99fc0d87f06d5568d9f74cf1d2c5da",
+  "reviewedAt": "2026-12-14T12:54:09.244Z",
+  "videoSha256": "dc8f2fde75fe65fa43ee65e294b751e0f1a7c0d1cb5713f6182c5844c7d4d14f",
   "promptSha256": "9e67d4e43b4d465597b98ef68d13ad9ba25e08c3ee6d1bad9dc345720ea42018",
-  "clipSha256": "864cb4801250c016c7bc67c173fa769357d5e6269cf6ac40f461b7bfc706673c",
+  "clipSha256": "e80c55f9f4bb39347e1037a5513d109f3d66e4cab92020b5240e59a1e88651f3",
   "scene": "need",
   "review": {
     "heardOpening": "Le matériel arrive plus tôt",
     "checkpoints": [
       {
-        "spokenSeconds": 4.5,
+        "spokenSeconds": 5,
         "spoken": "Sur la page Jour J, ouvrons Ajouter un besoin.",
-        "visibleSeconds": 5.5,
-        "visible": "Clic sur l'onglet Jour J puis ouverture du formulaire Ajouter un besoin.",
+        "visibleSeconds": 6.8,
+        "visible": "Clic sur l'onglet Jour J puis ouverture du formulaire Ajouter un besoin",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 8.5,
+        "spokenSeconds": 8.9,
         "spoken": "Indiquons le poste Renfort matériel, le début, la fin et une place.",
-        "visibleSeconds": 10.5,
-        "visible": "Saisie du poste Renfort matériel, horaires 22:30 à 00:30 et 1 place.",
+        "visibleSeconds": 10.8,
+        "visible": "Saisie de Renfort matériel, des horaires 13:45 - 15:45 et du nombre de places",
         "sync": "aligned",
         "severity": "none"
       },
       {
         "spokenSeconds": 15,
         "spoken": "Ajouter le créneau enregistre d'abord le besoin.",
-        "visibleSeconds": 15.8,
-        "visible": "Clic sur le bouton Ajouter le créneau et affichage de l'étape 2 sur 2.",
+        "visibleSeconds": 15.6,
+        "visible": "Clic sur Ajouter le créneau et affichage de l'Étape 2 sur 2 : prévenir",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 27,
+        "spokenSeconds": 21,
+        "spoken": "Inscrits aujourd'hui est déjà coché, comme la notification sur téléphone.",
+        "visibleSeconds": 22,
+        "visible": "Cases Inscrits aujourd'hui et Envoyer aussi une notification sur le téléphone cochées par défaut",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 26,
         "spoken": "Sélectionnons une personne proposée, vérifions l'aperçu, puis envoyons.",
-        "visibleSeconds": 27.5,
-        "visible": "Sélection d'Emma Johansson, ouverture de l'aperçu puis clic sur Envoyer à 1 personne.",
+        "visibleSeconds": 27.2,
+        "visible": "Sélection d'Emma Johansson, ouverture de la modale d'aperçu puis clic sur Envoyer à 1 personne",
         "sync": "aligned",
         "severity": "none"
       }
@@ -45,7 +53,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix off posée, claire et parfaitement synchronisée avec les actions à l'écran."
+      "observation": "Voix off posée, claire et bien synchronisée avec les manipulations à l'écran."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
