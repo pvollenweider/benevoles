@@ -1,60 +1,60 @@
 {
-  "checkedAt": "2026-11-16T21:47:21.085Z",
+  "checkedAt": "2026-12-14T12:51:30.906Z",
   "scope": "actual local SMTP inbox and outbox; not proof of reading by a person or audiovisual validation",
   "messages": [
     {
       "kind": "waitlist_offered",
-      "mailId": "6E9Y11PpvUMaWaxnp2nE4h",
+      "mailId": "5uC2xHTw0apNvfjj20Z98S",
       "recipient": "video.last-minute.person.1@example.org"
     },
     {
       "kind": "registration_cancelled",
-      "mailId": "40Rhe6sl6mVJD64Hy9dZwG",
+      "mailId": "477wRPS2WAtqbQ84svEwI0",
       "recipient": "video.last-minute.owner@example.org"
     },
     {
       "kind": "registration_withdrawn",
-      "mailId": "24Q2lAiPcp7UwlRPPSFPzm",
+      "mailId": "6YXmEQqKLVrldBuAVAQNaK",
       "recipient": "video.last-minute.person.0@example.org"
     },
     {
       "kind": "registration_confirmation",
-      "mailId": "3wjTjprgyJiHv9TEX3LFgp",
+      "mailId": "0Uw1OKvsPIVYETA0GEzit1",
       "recipient": "video.last-minute.person.1@example.org"
     },
     {
       "kind": "open_shifts",
-      "mailId": "20GKZISeABPVRvdm6uNEDz",
+      "mailId": "6WlRStKke0MW0AP8bu4Qn1",
       "recipient": "video.last-minute.person.4@example.org"
     },
     {
       "kind": "targeted_message",
-      "mailId": "7DlmZXJrMH1yKw5333Z66S",
+      "mailId": "2ngn97DJdHEjGPntrFuvY8",
       "recipient": "video.last-minute.person.3@example.org"
     },
     {
       "kind": "registration_added_by_organizer",
-      "mailId": "3BAiKkerCo353e2N47Qam6",
+      "mailId": "1oyYId5nHgR99OdwH2HvWR",
       "recipient": "video.last-minute.person.2@example.org"
     },
     {
       "kind": "open_shifts",
-      "mailId": "3GBkqKPrQyxProGo20UCZH",
+      "mailId": "6Hir4FMVTtzsTxBsMhriX2",
       "recipient": "video.last-minute.person.3@example.org"
     },
     {
       "kind": "shift_modified",
-      "mailId": "7JPA17tRBrnVz8AOburN6r",
+      "mailId": "3KxFRtM8ksw7uoTazCAonh",
       "recipient": "video.last-minute.person.4@example.org"
     },
     {
       "kind": "shift_cancelled",
-      "mailId": "5wjemZUGIlG0BD4LKMBNED",
+      "mailId": "3ABVrNJ5ZdAKkVudHN1ye2",
       "recipient": "video.last-minute.person.0@example.org"
     },
     {
       "kind": "shift_cancelled",
-      "mailId": "6LUYIsLmBPLwWVwjyx6bGq",
+      "mailId": "46QNYtYbD8osjoQ7l5XE9n",
       "recipient": "video.last-minute.person.5@example.org"
     }
   ],

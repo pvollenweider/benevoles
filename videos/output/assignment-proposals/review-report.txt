@@ -1,0 +1,4 @@
+STATUS: READY
+
+Produit f0676943f1de707f33211fffc3e8b40d40bd3c5f, build vérifié iU_6sGOuh-QuseX5e4c0X. Jeu dédié réinitialisé avant répétition et prise narrée ; onze scènes, zéro observation à la revue audiovisuelle assistée. Image du MP4 à 60 s : exemple « 12 h ou 7 h 30 » et valeur suggérée « 12 h » ; saisie « 6 » vérifiée pendant la capture.
+MP4 182,040 s ; SHA-256 c822b64671107e7875ea75ef0ffcb695d616920de1fceeea7d2e5e19111ac2a0. Musique 15,2–18,9 LU sous la voix. Validate réussi (28 repères de phrase), ASR multilingue complète et par chapitre, aucun tutoiement ni parole parasite ; voix Kore constante. L'ASR écrit « cherchera » là où le sous-titre écrit « chercherait » : distinction orthographique/phonétique incertaine, sans autre écart de contenu relevé. Affiches et métadonnées dans review/renders-generated.json. Suite vidéo : 52 fichiers, 1 721 tests réussis. Aucun défaut produit constaté.

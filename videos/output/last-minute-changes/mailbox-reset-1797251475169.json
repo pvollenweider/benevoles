@@ -1,0 +1,235 @@
+{
+  "checkedAt": "2026-12-14T12:31:15.169Z",
+  "scenario": "last-minute-changes",
+  "exactEventTitles": [
+    "Fête des imprévus"
+  ],
+  "deletedMessages": [
+    {
+      "ID": "5JozUayFD9zM6XzNUNKmUI",
+      "MessageID": "outbox-cmxn946bp000gbfa5i89gc2gm@localhost",
+      "Read": true,
+      "From": {
+        "Name": "Bénévoles vidéo",
+        "Address": "notifications@benevol.app"
+      },
+      "To": [
+        {
+          "Name": "",
+          "Address": "video.last-minute.person.2@example.org"
+        }
+      ],
+      "Cc": null,
+      "Bcc": null,
+      "ReplyTo": [],
+      "Subject": "Tu es inscrit·e : Fête des imprévus — démonstration",
+      "Created": "2026-12-14T12:31:06.279Z",
+      "Username": "",
+      "Tags": [],
+      "Size": 4363,
+      "Attachments": 0,
+      "Snippet": "Inscrit·e : Logistique, Installation du matériel, mardi 15 décembre, de 12h à 14h. Hello Zoé, Colette Jensen, de Formation — imprévus, t'a inscrit·e à Fête des imprévus — démonstration ..."
+    },
+    {
+      "ID": "6lDf40XcGyM0kxAiwK6cwk",
+      "MessageID": "outbox-cmxn9464u0004bfa55af4qpy5@localhost",
+      "Read": true,
+      "From": {
+        "Name": "Bénévoles vidéo",
+        "Address": "notifications@benevol.app"
+      },
+      "To": [
+        {
+          "Name": "",
+          "Address": "video.last-minute.person.0@example.org"
+        }
+      ],
+      "Cc": null,
+      "Bcc": null,
+      "ReplyTo": [],
+      "Subject": "Ton inscription a été annulée : Fête des imprévus — démonstration",
+      "Created": "2026-12-14T12:31:06.17Z",
+      "Username": "",
+      "Tags": [],
+      "Size": 3546,
+      "Attachments": 0,
+      "Snippet": "Ton inscription a été annulée : Fête des imprévus — démonstration. Hello Aline, Ton inscription a été annulée, le 14 décembre à 13:31, depuis ton lien personnel : Fête des imprévus — ..."
+    },
+    {
+      "ID": "6K5djilxhQJf8f9XZzxAc3",
+      "MessageID": "outbox-cmxn946fu000nbfa5x0wk3u1c@localhost",
+      "Read": true,
+      "From": {
+        "Name": "Bénévoles vidéo",
+        "Address": "notifications@benevol.app"
+      },
+      "To": [
+        {
+          "Name": "",
+          "Address": "video.last-minute.person.5@example.org"
+        }
+      ],
+      "Cc": null,
+      "Bcc": null,
+      "ReplyTo": [],
+      "Subject": "Info : créneau annulé — Fête des imprévus — démonstration",
+      "Created": "2026-12-14T12:31:01.01Z",
+      "Username": "",
+      "Tags": [],
+      "Size": 3948,
+      "Attachments": 0,
+      "Snippet": "Toutes nos excuses — d'autres créneaux restent peut-être disponibles. Hello Lucas ! Le créneau Caisse de la petite scène du mardi 15 décembre pour Fête des imprévus — démonstration a malhe..."
+    },
+    {
+      "ID": "4WDVsdcQl9pBf3VRUvCByG",
+      "MessageID": "outbox-cmxn946fs000mbfa5vrud01o0@localhost",
+      "Read": true,
+      "From": {
+        "Name": "Bénévoles vidéo",
+        "Address": "notifications@benevol.app"
+      },
+      "To": [
+        {
+          "Name": "",
+          "Address": "video.last-minute.person.0@example.org"
+        }
+      ],
+      "Cc": null,
+      "Bcc": null,
+      "ReplyTo": [],
+      "Subject": "Info : créneau annulé — Fête des imprévus — démonstration",
+      "Created": "2026-12-14T12:31:00.879Z",
+      "Username": "",
+      "Tags": [],
+      "Size": 3948,
+      "Attachments": 0,
+      "Snippet": "Toutes nos excuses — d'autres créneaux restent peut-être disponibles. Hello Aline ! Le créneau Caisse de la petite scène du mardi 15 décembre pour Fête des imprévus — démonstration a malhe..."
+    },
+    {
+      "ID": "3rwJB5qclYDGfjFk4i4RZg",
+      "MessageID": "outbox-cmxn946et000kbfa5rp7b09zo@localhost",
+      "Read": true,
+      "From": {
+        "Name": "Bénévoles vidéo",
+        "Address": "notifications@benevol.app"
+      },
+      "To": [
+        {
+          "Name": "",
+          "Address": "video.last-minute.person.4@example.org"
+        }
+      ],
+      "Cc": null,
+      "Bcc": null,
+      "ReplyTo": [],
+      "Subject": "Info : changement d'horaire — Fête des imprévus — démonstration",
+      "Created": "2026-12-14T12:31:00.846Z",
+      "Username": "",
+      "Tags": [],
+      "Size": 4539,
+      "Attachments": 0,
+      "Snippet": "Nouvel horaire : mardi 15 décembre · 14:30–16:30 (était 14:00–16:00) Hello Sarah ! Petite info : le créneau Réception du matériel pour Fête des imprévus — démonstration a changé d'hora..."
+    },
+    {
+      "ID": "4TcTvOBLluqEOtg6SZzUPy",
+      "MessageID": "outbox-cmxn946960009bfa51qykkcu7@localhost",
+      "Read": true,
+      "From": {
+        "Name": "Bénévoles vidéo",
+        "Address": "notifications@benevol.app"
+      },
+      "To": [
+        {
+          "Name": "",
+          "Address": "video.last-minute.person.3@example.org"
+        }
+      ],
+      "Cc": null,
+      "Bcc": null,
+      "ReplyTo": [],
+      "Subject": "Un coup de main pour la logistique ? — Fête des imprévus — démonstration",
+      "Created": "2026-12-14T12:31:00.662Z",
+      "Username": "",
+      "Tags": [],
+      "Size": 4891,
+      "Attachments": 0,
+      "Snippet": "Il reste une place de 12h à 14h. Merci de nous répondre avant de modifier votre planning. Hello Emma ! 👋 Un message de Formation — imprévus au sujet de Fête des imprévus — démonstration. ..."
+    },
+    {
+      "ID": "4vacNln0ywOYfKVIh8QEaA",
+      "MessageID": "outbox-cmxn9466n0005bfa5dxtkwgk8@localhost",
+      "Read": true,
+      "From": {
+        "Name": "Bénévoles vidéo",
+        "Address": "notifications@benevol.app"
+      },
+      "To": [
+        {
+          "Name": "",
+          "Address": "video.last-minute.person.1@example.org"
+        }
+      ],
+      "Cc": null,
+      "Bcc": null,
+      "ReplyTo": [],
+      "Subject": "Inscription confirmée — Fête des imprévus — démonstration 🎉",
+      "Created": "2026-12-14T12:31:00.583Z",
+      "Username": "",
+      "Tags": [],
+      "Size": 5087,
+      "Attachments": 0,
+      "Snippet": "1 créneau confirmé — on a hâte de te retrouver ! Hello Nicolas ! 🎉 Super, ton inscription pour Fête des imprévus — démonstration est confirmée ! Accueil du matin · 15/12/2026 · 10:00..."
+    },
+    {
+      "ID": "2ATTOSkXDYBmim53sNhPpG",
+      "MessageID": "outbox-cmxn9464k0003bfa5iwe13ri2@localhost",
+      "Read": true,
+      "From": {
+        "Name": "Bénévoles vidéo",
+        "Address": "notifications@benevol.app"
+      },
+      "To": [
+        {
+          "Name": "",
+          "Address": "video.last-minute.owner@example.org"
+        }
+      ],
+      "Cc": null,
+      "Bcc": null,
+      "ReplyTo": [],
+      "Subject": "Désistement de dernière minute — Fête des imprévus — démonstration",
+      "Created": "2026-12-14T12:31:00.546Z",
+      "Username": "",
+      "Tags": [],
+      "Size": 4308,
+      "Attachments": 0,
+      "Snippet": "Dernière minute : Aline Martin se désiste de Accueil · Accueil du matin. Désistement de dernière minute : le créneau commence le mardi 15 décembre à 10:00. Aline Martin se désiste de Accueil ..."
+    },
+    {
+      "ID": "6e49Og642aMhCan905bWck",
+      "MessageID": "outbox-cmxn946430001bfa5ysph17p0@localhost",
+      "Read": true,
+      "From": {
+        "Name": "Bénévoles vidéo",
+        "Address": "notifications@benevol.app"
+      },
+      "To": [
+        {
+          "Name": "",
+          "Address": "video.last-minute.person.1@example.org"
+        }
+      ],
+      "Cc": null,
+      "Bcc": null,
+      "ReplyTo": [],
+      "Subject": "🎉 Une place s'est libérée — Fête des imprévus — démonstration",
+      "Created": "2026-12-14T12:31:00.537Z",
+      "Username": "",
+      "Tags": [],
+      "Size": 4135,
+      "Attachments": 0,
+      "Snippet": "Une place s'est libérée ! Confirme avant le mardi 15 décembre à 10:00. Hello Nicolas ! 🎉 Bonne nouvelle : une place s'est libérée pour Accueil du matin lors de Fête des imprévus — démons..."
+    }
+  ],
+  "preservedIds": []
+}

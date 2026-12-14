@@ -1,12 +1,12 @@
 {
   "anchor": "Où manque-t-il encore du monde ? Ouvrons la vue de couverture",
-  "windowStart": 57.900000000000006,
+  "windowStart": 88.697,
   "result": {
     "found": true,
-    "startSeconds": 30.22,
+    "startSeconds": 5.8,
     "wordsHeard": "Où manque-t-il encore du monde ? Ouvrons la vue de couverture"
   },
-  "onset": 88.12,
-  "proposedCut": 87.900125,
+  "onset": 94.497,
+  "proposedCut": 94.2915625,
   "note": "Proposal only; recut then independently audit before capture"
 }

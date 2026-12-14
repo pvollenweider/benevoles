@@ -1,0 +1,12 @@
+{
+  "anchor": "Ce qui est vérifié rappelle les règles toujours respectées, dont la",
+  "windowStart": 0,
+  "result": {
+    "found": true,
+    "startSeconds": 32.82,
+    "wordsHeard": "Ce qui est vérifié rappelle les règles toujours respectées, dont la"
+  },
+  "onset": 32.82,
+  "proposedCut": 32.8432085,
+  "note": "Proposal only; recut then independently audit before capture"
+}

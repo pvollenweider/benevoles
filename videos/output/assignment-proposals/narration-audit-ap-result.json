@@ -1,0 +1,20 @@
+{
+  "model": "gemini-3.8-flash",
+  "promptVersion": 2,
+  "auditedAt": "2026-12-14T12:30:10.653Z",
+  "revalidatedAt": "2026-12-14T12:30:10.654Z",
+  "source": "generated narration WAV",
+  "note": "Independent multilingual ASR evidence, reused only for identical audio/text and audit instructions; not a full audiovisual or voice-quality validation",
+  "segments": [
+    {
+      "id": "ap-result",
+      "audioSha256": "00cf675968de64ae22e7acaebaab0a80ada2c6f966ee9c36e082d846c3c8e316",
+      "recognized": "En quelques secondes, le résultat s'affiche en haut de la page. 29 places couvertes sur 31, écrit dans les brouillons. Couverture complète impossible, personne n'est disponible pour tout le rangement du kiosque dimanche soir, et la raison est écrite. Proposer une autre répartition en cherchera une autre sur le même périmètre.",
+      "expected": "En quelques secondes, le résultat s'affiche en haut de la page : vingt-neuf places couvertes sur trente et une, écrites dans les brouillons. Couverture complète impossible : personne n'est disponible pour tout le rangement du Kiosque, dimanche soir, et la raison est écrite. Proposer une autre répartition en chercherait une autre, sur le même périmètre.",
+      "wordErrorRate": 0.125,
+      "needsReview": true,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    }
+  ]
+}

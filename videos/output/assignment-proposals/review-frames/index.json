@@ -1,0 +1,406 @@
+{
+  "video": "assignment-proposals",
+  "source": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/assignment-proposals.mp4",
+  "sourceSha256": "c822b64671107e7875ea75ef0ffcb695d616920de1fceeea7d2e5e19111ac2a0",
+  "capturePurpose": "narration-timed",
+  "extractedAt": "2026-12-14T12:36:51.662Z",
+  "note": "Six actual MP4 frames per scene, including chapter start, midpoint and end; not a full audiovisual verification",
+  "frames": [
+    {
+      "scene": "ap-welcome",
+      "fraction": 0.04343419719125525,
+      "seconds": 1.962,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-welcome-4.png"
+    },
+    {
+      "scene": "ap-welcome",
+      "fraction": 0.25,
+      "seconds": 4.8155,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-welcome-25.png"
+    },
+    {
+      "scene": "ap-welcome",
+      "fraction": 0.45,
+      "seconds": 7.5783000000000005,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-welcome-45.png"
+    },
+    {
+      "scene": "ap-welcome",
+      "fraction": 0.6,
+      "seconds": 9.6504,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-welcome-60.png"
+    },
+    {
+      "scene": "ap-welcome",
+      "fraction": 0.85,
+      "seconds": 13.1039,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-welcome-85.png"
+    },
+    {
+      "scene": "ap-welcome",
+      "fraction": 0.9782829014043724,
+      "seconds": 14.876,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-welcome-end.png"
+    },
+    {
+      "scene": "ap-drafts",
+      "fraction": 0.03152750775051232,
+      "seconds": 16.228,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-drafts-3.png"
+    },
+    {
+      "scene": "ap-drafts",
+      "fraction": 0.25,
+      "seconds": 20.38575,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-drafts-25.png"
+    },
+    {
+      "scene": "ap-drafts",
+      "fraction": 0.45,
+      "seconds": 24.191950000000002,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-drafts-45.png"
+    },
+    {
+      "scene": "ap-drafts",
+      "fraction": 0.6,
+      "seconds": 27.046599999999998,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-drafts-60.png"
+    },
+    {
+      "scene": "ap-drafts",
+      "fraction": 0.85,
+      "seconds": 31.80435,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-drafts-85.png"
+    },
+    {
+      "scene": "ap-drafts",
+      "fraction": 0.9842362461247438,
+      "seconds": 34.359,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-drafts-end.png"
+    },
+    {
+      "scene": "ap-scope",
+      "fraction": 0.04690798217496677,
+      "seconds": 37.519,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-scope-5.png"
+    },
+    {
+      "scene": "ap-scope",
+      "fraction": 0.25,
+      "seconds": 40.11675,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-scope-25.png"
+    },
+    {
+      "scene": "ap-scope",
+      "fraction": 0.45,
+      "seconds": 42.674949999999995,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-scope-45.png"
+    },
+    {
+      "scene": "ap-scope",
+      "fraction": 0.6,
+      "seconds": 44.593599999999995,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-scope-60.png"
+    },
+    {
+      "scene": "ap-scope",
+      "fraction": 0.85,
+      "seconds": 47.79135,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-scope-85.png"
+    },
+    {
+      "scene": "ap-scope",
+      "fraction": 0.9765460089125166,
+      "seconds": 49.41,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-scope-end.png"
+    },
+    {
+      "scene": "ap-targets",
+      "fraction": 0.04319965440276478,
+      "seconds": 52.569,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-targets-4.png"
+    },
+    {
+      "scene": "ap-targets",
+      "fraction": 0.25,
+      "seconds": 55.44125,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-targets-25.png"
+    },
+    {
+      "scene": "ap-targets",
+      "fraction": 0.45,
+      "seconds": 58.21905,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-targets-45.png"
+    },
+    {
+      "scene": "ap-targets",
+      "fraction": 0.6,
+      "seconds": 60.3024,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-targets-60.png"
+    },
+    {
+      "scene": "ap-targets",
+      "fraction": 0.85,
+      "seconds": 63.77465,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-targets-85.png"
+    },
+    {
+      "scene": "ap-targets",
+      "fraction": 0.9784001727986176,
+      "seconds": 65.558,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-targets-end.png"
+    },
+    {
+      "scene": "ap-wishes",
+      "fraction": 0.06235709831635834,
+      "seconds": 66.911,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-wishes-6.png"
+    },
+    {
+      "scene": "ap-wishes",
+      "fraction": 0.25,
+      "seconds": 68.7165,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-wishes-25.png"
+    },
+    {
+      "scene": "ap-wishes",
+      "fraction": 0.45,
+      "seconds": 70.64089999999999,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-wishes-45.png"
+    },
+    {
+      "scene": "ap-wishes",
+      "fraction": 0.6,
+      "seconds": 72.0842,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-wishes-60.png"
+    },
+    {
+      "scene": "ap-wishes",
+      "fraction": 0.85,
+      "seconds": 74.4897,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-wishes-85.png"
+    },
+    {
+      "scene": "ap-wishes",
+      "fraction": 0.9688214508418208,
+      "seconds": 75.633,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-wishes-end.png"
+    },
+    {
+      "scene": "ap-launch",
+      "fraction": 0.0497429945282706,
+      "seconds": 78.8,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-launch-5.png"
+    },
+    {
+      "scene": "ap-launch",
+      "fraction": 0.25,
+      "seconds": 81.2155,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-launch-25.png"
+    },
+    {
+      "scene": "ap-launch",
+      "fraction": 0.45,
+      "seconds": 83.6279,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-launch-45.png"
+    },
+    {
+      "scene": "ap-launch",
+      "fraction": 0.6,
+      "seconds": 85.43719999999999,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-launch-60.png"
+    },
+    {
+      "scene": "ap-launch",
+      "fraction": 0.85,
+      "seconds": 88.4527,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-launch-85.png"
+    },
+    {
+      "scene": "ap-launch",
+      "fraction": 0.9751285027358647,
+      "seconds": 89.962,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-launch-end.png"
+    },
+    {
+      "scene": "ap-result",
+      "fraction": 0.031692372702302976,
+      "seconds": 93.128,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-result-3.png"
+    },
+    {
+      "scene": "ap-result",
+      "fraction": 0.25,
+      "seconds": 97.261,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-result-25.png"
+    },
+    {
+      "scene": "ap-result",
+      "fraction": 0.45,
+      "seconds": 101.0474,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-result-45.png"
+    },
+    {
+      "scene": "ap-result",
+      "fraction": 0.6,
+      "seconds": 103.88719999999999,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-result-60.png"
+    },
+    {
+      "scene": "ap-result",
+      "fraction": 0.85,
+      "seconds": 108.6202,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-result-85.png"
+    },
+    {
+      "scene": "ap-result",
+      "fraction": 0.9841538136488485,
+      "seconds": 111.16,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-result-end.png"
+    },
+    {
+      "scene": "ap-load",
+      "fraction": 0.03873466752743705,
+      "seconds": 112.511,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-load-4.png"
+    },
+    {
+      "scene": "ap-load",
+      "fraction": 0.25,
+      "seconds": 115.7835,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-load-25.png"
+    },
+    {
+      "scene": "ap-load",
+      "fraction": 0.45,
+      "seconds": 118.8815,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-load-45.png"
+    },
+    {
+      "scene": "ap-load",
+      "fraction": 0.6,
+      "seconds": 121.205,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-load-60.png"
+    },
+    {
+      "scene": "ap-load",
+      "fraction": 0.85,
+      "seconds": 125.0775,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-load-85.png"
+    },
+    {
+      "scene": "ap-load",
+      "fraction": 0.9806326662362814,
+      "seconds": 127.101,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-load-end.png"
+    },
+    {
+      "scene": "ap-lock",
+      "fraction": 0.04631058968817536,
+      "seconds": 130.266,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-lock-5.png"
+    },
+    {
+      "scene": "ap-lock",
+      "fraction": 0.25,
+      "seconds": 132.905,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-lock-25.png"
+    },
+    {
+      "scene": "ap-lock",
+      "fraction": 0.45,
+      "seconds": 135.49620000000002,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-lock-45.png"
+    },
+    {
+      "scene": "ap-lock",
+      "fraction": 0.6,
+      "seconds": 137.4396,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-lock-60.png"
+    },
+    {
+      "scene": "ap-lock",
+      "fraction": 0.85,
+      "seconds": 140.67860000000002,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-lock-85.png"
+    },
+    {
+      "scene": "ap-lock",
+      "fraction": 0.9768447051559124,
+      "seconds": 142.322,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-lock-end.png"
+    },
+    {
+      "scene": "ap-adjust",
+      "fraction": 0.036726449164473284,
+      "seconds": 145.492,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-adjust-4.png"
+    },
+    {
+      "scene": "ap-adjust",
+      "fraction": 0.25,
+      "seconds": 148.97625,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-adjust-25.png"
+    },
+    {
+      "scene": "ap-adjust",
+      "fraction": 0.45,
+      "seconds": 152.24365,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-adjust-45.png"
+    },
+    {
+      "scene": "ap-adjust",
+      "fraction": 0.6,
+      "seconds": 154.69420000000002,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-adjust-60.png"
+    },
+    {
+      "scene": "ap-adjust",
+      "fraction": 0.85,
+      "seconds": 158.77845000000002,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-adjust-85.png"
+    },
+    {
+      "scene": "ap-adjust",
+      "fraction": 0.9816367754177634,
+      "seconds": 160.929,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-adjust-end.png"
+    },
+    {
+      "scene": "ap-publish",
+      "fraction": 0.033174831361273915,
+      "seconds": 164.094,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-publish-3.png"
+    },
+    {
+      "scene": "ap-publish",
+      "fraction": 0.25,
+      "seconds": 168.0155,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-publish-25.png"
+    },
+    {
+      "scene": "ap-publish",
+      "fraction": 0.45,
+      "seconds": 171.6327,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-publish-45.png"
+    },
+    {
+      "scene": "ap-publish",
+      "fraction": 0.6,
+      "seconds": 174.34560000000002,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-publish-60.png"
+    },
+    {
+      "scene": "ap-publish",
+      "fraction": 0.85,
+      "seconds": 178.8671,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-publish-85.png"
+    },
+    {
+      "scene": "ap-publish",
+      "fraction": 0.9834125843193631,
+      "seconds": 181.28,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/video-refilm/videos/output/assignment-proposals/review-frames/ap-publish-end.png"
+    }
+  ]
+}

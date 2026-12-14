@@ -1,12 +1,12 @@
 {
   "anchor": "Pour comprendre l'imprévu après coup, ouvrons le journal de l'événement. Retrouvons",
-  "windowStart": 286.845,
+  "windowStart": 453.82700000000006,
   "result": {
     "found": true,
-    "startSeconds": 27.7,
+    "startSeconds": 48.96,
     "wordsHeard": "Pour comprendre l'imprévu après coup, ouvrons le journal de l'événement. Retrouvons"
   },
-  "onset": 314.545,
-  "proposedCut": 314.14095799999996,
+  "onset": 502.78700000000003,
+  "proposedCut": 502.142771,
   "note": "Proposal only; recut then independently audit before capture"
 }

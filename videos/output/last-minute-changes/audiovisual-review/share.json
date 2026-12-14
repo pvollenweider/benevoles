@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-14T12:53:23.440Z",
+  "videoSha256": "dc8f2fde75fe65fa43ee65e294b751e0f1a7c0d1cb5713f6182c5844c7d4d14f",
+  "promptSha256": "5ffc8f14dfe0b43a58a26337e90fa8adb5b1347abf8b6bb0d967cda5bb18033b",
+  "clipSha256": "b67ff03f626b9a0e30f57f6a5f5aab6a878efba6d36d11c4f961ec208de85787",
+  "scene": "share",
+  "review": {
+    "heardOpening": "Il manque encore quelqu'un pour installer",
+    "checkpoints": [
+      {
+        "spokenSeconds": 4.1,
+        "spoken": "ouvrez Partager ce créneau",
+        "visibleSeconds": 3.7,
+        "visible": "Clic sur le lien 'Partager ce créneau' et ouverture de la fenêtre modale",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 6.3,
+        "spoken": "Cliquez sur Copier le lien",
+        "visibleSeconds": 6.2,
+        "visible": "Clic sur le bouton 'Copier le lien' avec confirmation 'Lien copié'",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 16.7,
+        "spoken": "cette case permet de laisser ce créneau accessible",
+        "visibleSeconds": 16.5,
+        "visible": "Case à cocher visible : 'Accepter une inscription même si les inscriptions de l'événement sont fermées'",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix féminine claire, dynamique et bien articulée, parfaitement synchronisée avec les actions à l'écran."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

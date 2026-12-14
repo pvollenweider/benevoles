@@ -4,6 +4,11 @@ import assert from "node:assert/strict"
 import { test } from "vitest"
 import { narrationWords, unexpectedPauseInstructions } from "../narration-fidelity"
 
+test("normalizes spoken small counts without equating different numbers", () => {
+  assert.deepEqual(narrationWords("29 places sur 31"), narrationWords("vingt-neuf places sur trente et un"))
+  assert.notDeepEqual(narrationWords("29 places"), narrationWords("vingt-huit places"))
+})
+
 test("demo domain homophones and spelled hyphen retain their spoken meaning", () => {
   assert.deepEqual(narrationWords("fetes-de-montvert point benevol point app"), narrationWords("fête tiret de Mont vert point bénévole point app"))
   assert.notDeepEqual(narrationWords("autre-espace point benevol point app"), narrationWords("fête tiret de Mont vert point bénévole point app"))

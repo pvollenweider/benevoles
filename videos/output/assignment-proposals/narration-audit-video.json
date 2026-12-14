@@ -1,0 +1,121 @@
+{
+  "model": "gemini-3.8-flash",
+  "promptVersion": 2,
+  "auditedAt": "2026-12-14T12:38:23.707Z",
+  "revalidatedAt": "2026-12-14T12:38:23.708Z",
+  "source": "actual final MP4 audio",
+  "videoSha256": "c822b64671107e7875ea75ef0ffcb695d616920de1fceeea7d2e5e19111ac2a0",
+  "note": "Independent multilingual ASR evidence, reused only for identical audio/text and audit instructions; not a full audiovisual or voice-quality validation",
+  "segments": [
+    {
+      "id": "ap-welcome",
+      "audioSha256": "ccb20ae22accc146858089d86ccb395187f4b8d3d545752bd87d58e899d6d4f3",
+      "recognized": "La proposition d'affectation, en bêta, prépare un planning en brouillon selon les disponibilités, les règles de l'événement et l'objectif d'heures de chacun. Rien n'est publié et aucun bénévole n'est prévenu sans votre décision.",
+      "expected": "La proposition d'affectations, en bêta, prépare un planning en brouillon selon les disponibilités, les règles de l'événement et l'objectif d'heures de chacun. Rien n'est publié, et aucun bénévole n'est prévenu, sans votre décision.",
+      "wordErrorRate": 0.02564102564102564,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "ap-drafts",
+      "audioSha256": "9f43c8eca35c66cee3f6ddf2863989842d5645c6087f66b2c7c21df1e4b13f9f",
+      "recognized": "Aux rencontres du Val d'Orsay, onze personnes ont indiqué leur disponibilité. Depuis la page Disponibilités, ouvrons Affectation en brouillon. Une ligne par personne, une colonne par date avec les places à pourvoir, et encore aucune affectation. Cliquons sur Générer une proposition.",
+      "expected": "Aux Rencontres du Val d'Orsel, onze personnes ont indiqué leurs disponibilités. Depuis la page Disponibilités, ouvrons Affectations en brouillon : une ligne par personne, une colonne par date avec les places à pourvoir, et encore aucune affectation. Cliquons sur Générer une proposition.",
+      "wordErrorRate": 0.09523809523809523,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "ap-scope",
+      "audioSha256": "ccf98e2a7348b4e03fc15b8fb28cc62ac3de09ac7928e4d18349da8e287c6aab",
+      "recognized": "Ce qui est vérifié rappelle les règles toujours respectées, dont la protection des pauses et de la charge ici activée. Dans périmètre, les trois dates et les cinq postes sont cochés, quatorze créneaux, trente et une places à pourvoir.",
+      "expected": "Ce qui est vérifié rappelle les règles toujours respectées, dont la protection des pauses et de la charge, ici activée. Dans Périmètre, les trois dates et les cinq postes sont cochés : quatorze créneaux, trente et une places à pourvoir.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "ap-targets",
+      "audioSha256": "b3650af5705fba0f96032b73e20741ec05760e9034e5d874e0993fde387d4ff4",
+      "recognized": "Jules n'a pas répondu, il n'est pas inclus. Les objectifs d'heures sont vides. Appliquer la suggestion les remplit. Six heures par date où la personne est libre. Noah ne veut que six heures en tout, tapons six.",
+      "expected": "Jules n'a pas répondu : il n'est pas inclus. Les objectifs d'heures sont vides : Appliquer la suggestion les remplit, six heures par date où la personne est libre. Noah ne veut que six heures en tout : tapons six.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "ap-wishes",
+      "audioSha256": "a3d708e37651160079192aca1edbd6bf01c4bf8ba0f4ca00a3b593d340a09817",
+      "recognized": "Pour Emma, bar des tilleuls comme poste souhaité. Pour Lucas, parking comme poste à éviter. Ces souhaits passent après les règles et l'équilibre des heures.",
+      "expected": "Pour Emma, Bar des Tilleuls comme poste souhaité ; pour Lucas, Parking comme poste à éviter. Ces souhaits passent après les règles et l'équilibre des heures.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "ap-launch",
+      "audioSha256": "4f58858e10c40a22c038289f8fdebef12d5f547a6d83e2a5e7d7c590806ca47c",
+      "recognized": "Rotation nuit et réserve restent repliées sans réglage. Puis générer une proposition. Avec les mêmes données et les mêmes réglages, ce premier calcul donne la même proposition.",
+      "expected": "Rotation, nuit et réserve reste replié, sans réglage. Puis Générer une proposition : avec les mêmes données et les mêmes réglages, ce premier calcul donne la même proposition.",
+      "wordErrorRate": 0.07407407407407407,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "ap-result",
+      "audioSha256": "227ebb3cb804eeb312dbf92fc03134893e3bd7d433de9c0bef8fadacdd9c1441",
+      "recognized": "En quelques secondes le résultat s'affiche en haut de la page 29 places couvertes sur 31 écrites dans les brouillons couverture complète impossible. Personne n'est disponible pour tout le rangement du kiosque dimanche soir et la raison est écrite. Proposer une autre répartition en cherchera une autre sur le même périmètre",
+      "expected": "En quelques secondes, le résultat s'affiche en haut de la page : vingt-neuf places couvertes sur trente et une, écrites dans les brouillons. Couverture complète impossible : personne n'est disponible pour tout le rangement du Kiosque, dimanche soir, et la raison est écrite. Proposer une autre répartition en chercherait une autre, sur le même périmètre.",
+      "wordErrorRate": 0.03571428571428571,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "ap-load",
+      "audioSha256": "edbf3ca8708a31b456dc53f5df2d31f4860190fad06b35a2307075052be30cb1",
+      "recognized": "La charge par personne compare les heures prévues à l'objectif de chacun. Noah a ses six heures. Dans Affectations proposées, chaque ligne dit pourquoi. Emma est au bar vendredi, disponible sur tout le créneau, c'est son poste souhaité.",
+      "expected": "La charge par personne compare les heures prévues à l'objectif de chacun : Noah a ses six heures. Dans Affectations proposées, chaque ligne dit pourquoi. Emma est au bar vendredi : disponible sur tout le créneau, c'est son poste souhaité.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "ap-lock",
+      "audioSha256": "655e53a71e3eb23ef11d8b02c0e37b81f4052e0a2a725e76c4e36e957f8f2991",
+      "recognized": "De retour au planning, chaque brouillon proposé porte la mention proposé. Ouvrons celui d'Emma, puis verrouillez. Une nouvelle proposition ne le remplacera pas. Le cadenas le signale sur le planning.",
+      "expected": "De retour au planning, chaque brouillon proposé porte la mention Proposé. Ouvrons celui d'Emma, puis Verrouiller : une nouvelle proposition ne le remplacera pas. Le cadenas le signale sur le planning.",
+      "wordErrorRate": 0.03225806451612903,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "ap-adjust",
+      "audioSha256": "52393295442a14f3bb6f684a451571af6c6e0c40513ce25c9b875f2f20d0b171",
+      "recognized": "Léa doit partir plus tôt vendredi. Ouvrons son brouillon de billetterie, puis retirer ce brouillon et confirmons. Dans la case de Lou, ajouter, puis ajouter en brouillon sur la billetterie. Une proposition ne remplace jamais un brouillon manuel.",
+      "expected": "Léa doit partir plus tôt vendredi : ouvrons son brouillon de billetterie, puis Retirer ce brouillon, et confirmons. Dans la case de Lou, Ajouter, puis Ajouter en brouillon sur la billetterie. Une proposition ne remplace jamais un brouillon manuel.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "ap-publish",
+      "audioSha256": "2d7c72ea8662a7bb038dac838240f53b6252d2315c1b64bb6e3a689cd4403b85",
+      "recognized": "Publier les affectations demande une confirmation. Alors seulement, les places sont prises et chacun reçoit son e-mail. Annulons ici. Tant que vous ne publiez pas, la proposition reste un brouillon, et aucun bénévole n'est prévenu. La vidéo suivante montre la publication, et ce que reçoivent les bénévoles.",
+      "expected": "Publier les affectations demande une confirmation : alors seulement les places sont prises, et chacun reçoit son email. Annulons ici. Tant que vous ne publiez pas, la proposition reste un brouillon, et aucun bénévole n'est prévenu. La vidéo suivante montre la publication, et ce que reçoivent les bénévoles.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    }
+  ]
+}

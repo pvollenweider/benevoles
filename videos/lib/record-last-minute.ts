@@ -21,6 +21,7 @@ export async function recordLastMinute(options: { page: Page; base: string; dire
   const mailProof = JSON.parse(await readFile(path.join(directory, "mail-checks.json"), "utf8"))
   if (!proof.priorAttendancePreserved || !proof.actualCausalJournal || !mailProof.schedulePendingExcluded) throw new Error("Actual functional and SMTP preflight required")
   const db = new PrismaClient({ adapter: pgAdapter(process.env.DATABASE_URL) })
+  const flushOutbox = () => promisify(execFile)(process.execPath, ["--import", "tsx", path.join(path.dirname(process.env.TSX_TSCONFIG_PATH ?? path.resolve("tsconfig.json")), "videos/tools/flush-last-minute-outbox.ts")], { env: process.env })
   const eventId = "video-last-minute-event", url = `${base}/admin/events/${eventId}`
   const go = async (target: string) => { await page.goto(target); await settle(page) }
   const write = async (field: Locator, value: string) => {
@@ -32,7 +33,7 @@ export async function recordLastMinute(options: { page: Page; base: string; dire
   const inbox = async (): Promise<Mail[]> => (await (await page.request.get("http://localhost:48026/api/v1/messages?limit=1000")).json()).messages
   const findNewMail = async (prior: Set<string>, recipient: string, expected: string[]) => {
     // Off-screen delivery ellipse: make only this fixture’s pending rows due, then use the real cron.
-    await promisify(execFile)(process.execPath, ["--import", "tsx", "videos/tools/flush-last-minute-outbox.ts"], { env: process.env })
+    await flushOutbox()
     let found: Mail | undefined
     for (let attempt = 0; attempt < 40 && !found; attempt++) {
       for (const mail of (await inbox()).filter(mail => !prior.has(mail.ID) && mail.To.some(to => to.Address === recipient))) {
@@ -139,7 +140,7 @@ export async function recordLastMinute(options: { page: Page; base: string; dire
       const prior = new Set((await inbox()).map(mail => mail.ID))
       const offered = await page.request.post(`${url.replace("/admin/events/", "/api/admin/events/")}/open-shifts`, { data: { shiftIds: ["video-last-minute-shift-1"], volunteerIds: ["video-last-minute-person-4"], note: "Une place pour aider au matériel.", includeDeclined: false, registeredToday: false, push: false, dryRun: false } })
       if (!offered.ok()) throw new Error("Actual open-shift email request failed")
-      await promisify(execFile)(process.execPath, ["--import", "tsx", "videos/tools/flush-last-minute-outbox.ts"], { env: process.env })
+      await flushOutbox()
       let declineLink: string | undefined
       for (let attempt = 0; attempt < 40 && !declineLink; attempt++) {
         for (const mail of (await inbox()).filter(mail => !prior.has(mail.ID) && mail.To.some(to => to.Address === "video.last-minute.person.4@example.org"))) {

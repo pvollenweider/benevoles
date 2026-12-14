@@ -1,21 +1,19 @@
 {
   "product": {
-    "commit": "e8ed666a48294d77213f8bf64fe35898314b0ed9",
-    "sourceTree": "0bbbe179086261896ad916c785afc276d3708af7",
-    "productSourceSha256": "adc46efaf73e212f4d2825281f2b06c17f4b3c685410312b979423d583523ff3",
-    "buildId": "HO6mRRAZuOevekAmdhN_C",
-    "snapshot": "/tmp/benevoles-video-production.DjebK9ng",
-    "builtAt": "2026-11-16T19:13:45.446Z"
+    "commit": "f0676943f1de707f33211fffc3e8b40d40bd3c5f",
+    "sourceTree": "470bbc4457b2c610cd3de0142df82fcdc4d1038c",
+    "productSourceSha256": "3d752c79f863106756d5729c6e4fdb1dacd1874c94f2de691a44c010aa1f9809",
+    "buildId": "iU_6sGOuh-QuseX5e4c0X",
+    "snapshot": "/tmp/benevoles-video-production.refilm1588",
+    "builtAt": "2026-12-14T12:27:41.048Z"
   },
-  "at": "2026-11-16T21:45:18.093Z",
+  "at": "2026-12-14T12:49:14.026Z",
   "note": "Off-screen few-minutes ellipse: only nextAttemptAt changed; real compiled cron/SMTP delivery, no fabricated payload/status/attempt count",
   "dueIds": [
-    "cmwjsjr2c00p6m9a53gvusuol"
+    "cmxn9q7fi001oyia5s439ai0u"
   ],
   "temporarilyHeldOtherFixtureIds": [
-    "cmwjs58f20048v8a5ozpd6l5z",
-    "cmwjs58f20047v8a5fcguwgr9",
-    "cmwjr8w5d00j6m9a5ss3swt2o"
+    "cmxn9h5z10047iya5wwq2bjn0"
   ],
   "actualCronResult": {
     "scheduled": {

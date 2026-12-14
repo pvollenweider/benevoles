@@ -1,0 +1,60 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-14T12:38:13.542Z",
+  "videoSha256": "c822b64671107e7875ea75ef0ffcb695d616920de1fceeea7d2e5e19111ac2a0",
+  "promptSha256": "902c298d2c433bc606bad42ee9416c496b2a4dcc02b3f08784a25b43e5237a0b",
+  "clipSha256": "d30aab53f541e184e17d591f76993c7bf232a4f423f098f623ab66611e951520",
+  "scene": "ap-lock",
+  "review": {
+    "heardOpening": "De retour au planning",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.8,
+        "spoken": "De retour au planning",
+        "visibleSeconds": 1.5,
+        "visible": "Retour à la vue des inscriptions avec le planning par personne et par jour affiché",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 2.3,
+        "spoken": "chaque brouillon proposé porte la mention Proposé",
+        "visibleSeconds": 2.5,
+        "visible": "La mention « Proposé » apparaît à côté des créneaux en brouillon dans la grille",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 4.8,
+        "spoken": "Ouvrons celui d'Emma",
+        "visibleSeconds": 5.3,
+        "visible": "Clic sur le créneau brouillon d'Emma Johansson et ouverture de la fenêtre modale",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 6.4,
+        "spoken": "puis Verrouiller",
+        "visibleSeconds": 7.3,
+        "visible": "Clic sur le bouton « Verrouiller » dans la fenêtre modale",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 10.5,
+        "spoken": "Le cadenas le signale sur le planning",
+        "visibleSeconds": 10.8,
+        "visible": "L'icône de cadenas avec la mention « Verrouillé » s'affiche sur la case d'Emma",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix claire, posée et bien synchronisée avec les actions à l'écran."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

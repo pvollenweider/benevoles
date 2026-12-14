@@ -196,8 +196,9 @@ async function main() {
         await verifyProductBuild("http://localhost:43102")
       }
       if (["last-minute-changes", "reminders-changes"].includes(rest[0])) {
+        const proof = await verifyProductBuild(productOrigin)
         await new Promise<void>((resolve, reject) => {
-          const cleanup = spawn(process.execPath, ["--import", "tsx", "videos/tools/prepare-registration-mailbox.ts", rest[0]], { env, stdio: "inherit" })
+          const cleanup = spawn(process.execPath, ["--import", "tsx", path.join(proof.snapshot, "videos/tools/prepare-registration-mailbox.ts"), rest[0]], { env: { ...env, TSX_TSCONFIG_PATH: path.join(proof.snapshot, "tsconfig.json") }, stdio: "inherit" })
           cleanup.on("error", reject); cleanup.on("exit", code => code === 0 ? resolve() : reject(new Error(`Owned reminder/imprevu mailbox cleanup failed (${code})`)))
         })
       }

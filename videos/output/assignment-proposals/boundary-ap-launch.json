@@ -1,0 +1,12 @@
+{
+  "anchor": "Rotation, nuit et réserve reste replié, sans réglage. Puis Générer une",
+  "windowStart": 38.667,
+  "result": {
+    "found": true,
+    "startSeconds": 30.15,
+    "wordsHeard": "Rotation"
+  },
+  "onset": 68.81700000000001,
+  "proposedCut": 68.666604,
+  "note": "Proposal only; recut then independently audit before capture"
+}
