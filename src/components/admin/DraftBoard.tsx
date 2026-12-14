@@ -9,7 +9,8 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { announce } from "@/lib/announce"
 import { focusFirstAvailable } from "@/lib/focus-return"
-import { NETWORK_ERROR, requestJson } from "@/lib/use-submit"
+import { NETWORK_ERROR } from "@/lib/use-submit"
+import { ApiError, apiFetch } from "@/lib/api-client"
 import { TABLE_SCROLL_HINT } from "@/lib/table-overflow"
 import { fmtShortDate } from "@/lib/registrations-list"
 import { dayLabel } from "@/lib/spoken-time"
@@ -177,16 +178,26 @@ export default function DraftBoard({ eventId, board, day, view: initialView, sco
     if (!confirming || confirming.busy) return
     publishKey.current ??= crypto.randomUUID()
     setConfirming({ busy: true, error: null })
-    let res: Response
-    let data: { error?: string; code?: string; problems?: DraftProblem[]; published?: number; people?: number } = {}
+    let data: { error?: string; code?: string; problems?: DraftProblem[]; published?: number; people?: number } | undefined
     try {
-      res = await fetch(`/api/admin/events/${eventId}/drafts/publish`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ selection: summary.selection, idempotencyKey: publishKey.current }) })
-      data = await res.json().catch(() => ({}))
-    } catch {
-      setConfirming({ busy: false, error: NETWORK_ERROR })
+      data = await apiFetch<{ error?: string; code?: string; problems?: DraftProblem[]; published?: number; people?: number }>(
+        `/api/admin/events/${eventId}/drafts/publish`,
+        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ selection: summary.selection, idempotencyKey: publishKey.current }) }
+      )
+    } catch (err) {
+      if (err instanceof ApiError && err.details && typeof err.details === "object" && "problems" in err.details && Array.isArray((err.details as { problems?: unknown }).problems)) {
+        publishKey.current = null
+        const problems = (err.details as { problems: DraftProblem[] }).problems
+        setPublished(null)
+        setRefusal({ lead: err.message || "Rien n'a été publié.", problems, unlisted: null, board })
+        setConfirming(null)
+        startTransition(() => router.refresh())
+        return
+      }
+      setConfirming({ busy: false, error: err instanceof ApiError ? err.message : NETWORK_ERROR })
       return
     }
-    if (res.ok) {
+    if (true) {
       publishKey.current = null
       // The block says the result (focused, never also a status: it would be read twice).
       focusAfterClose.current = "published"
@@ -197,14 +208,6 @@ export default function DraftBoard({ eventId, board, day, view: initialView, sco
       return
     }
     publishKey.current = null
-    if (data.problems && data.problems.length > 0) {
-      setPublished(null)
-      setRefusal({ lead: data.error ?? "Rien n'a été publié.", problems: data.problems, unlisted: null, board })
-      setConfirming(null)
-      startTransition(() => router.refresh())
-      return
-    }
-    setConfirming({ busy: false, error: typeof data.error === "string" ? data.error : "La publication n'a pas abouti. Rien n'a été publié." })
   }
 
   /** A summary link: the visible cell (grid or day list), else the page of that day. */
@@ -251,8 +254,12 @@ export default function DraftBoard({ eventId, board, day, view: initialView, sco
     if (row.seenRevision === null) return
     if (seen && !seen.error) { later("Une action est en cours : attendez sa réponse."); return }
     setSeen({ id: row.volunteerId, error: null })
-    const res = await requestJson(() => fetch(`/api/admin/events/${eventId}/availability/${row.volunteerId}/review`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ revision: row.seenRevision }) }))
-    if (!res.ok) { setSeen({ id: row.volunteerId, error: res.error }); return }
+    try {
+      await apiFetch(`/api/admin/events/${eventId}/availability/${row.volunteerId}/review`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ revision: row.seenRevision }) })
+    } catch (err) {
+      setSeen({ id: row.volunteerId, error: err instanceof ApiError ? err.message : NETWORK_ERROR })
+      return
+    }
     flushSync(() => setSeen(null))
     document.getElementById(ids.row(layout, row.volunteerId))?.focus()
     later(`Disponibilités ${de(personName(row))} marquées comme vues.`)
@@ -662,13 +669,13 @@ function DraftDialog({ eventId, target, live, canLock, onClose }: { eventId: str
     }
     try {
       const url = `/api/admin/events/${eventId}/drafts/${draft.id}`
-      const res = kind === "review"
-        ? await fetch(url, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ revision, ackKey: acked ? draft.ackKey : null }) })
-        : await fetch(`${url}?revision=${revision}`, { method: "DELETE" })
-      const data = await res.json().catch(() => ({}))
-      if (!res.ok) { fail(typeof data.error === "string" ? data.error : "L'action n'a pas abouti."); return }
-    } catch {
-      fail(NETWORK_ERROR)
+      if (kind === "review") {
+        await apiFetch(url, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ revision, ackKey: acked ? draft.ackKey : null }) })
+      } else {
+        await apiFetch(`${url}?revision=${revision}`, { method: "DELETE" })
+      }
+    } catch (err) {
+      fail(err instanceof ApiError ? err.message : NETWORK_ERROR)
       return
     }
     const what = `${who}, ${spokenName(item.name)}, ${day}`
@@ -681,21 +688,19 @@ function DraftDialog({ eventId, target, live, canLock, onClose }: { eventId: str
     setBusy("lock")
     setError(null)
     try {
-      const res = await fetch(`/api/admin/events/${eventId}/drafts/${draft.id}/lock`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ revision, locked: !locked }) })
-      const data = await res.json().catch(() => ({}))
+      const data = await apiFetch<{ draft?: { locked?: boolean; revision?: number } }>(
+        `/api/admin/events/${eventId}/drafts/${draft.id}/lock`,
+        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ revision, locked: !locked }) }
+      )
       setBusy(null)
-      if (!res.ok) {
-        setError(typeof data.error === "string" ? data.error : "L'action n'a pas abouti.")
-        startTransition(() => router.refresh())
-        return
-      }
-      setLocked(!!data.draft?.locked)
-      setRevision(data.draft?.revision ?? revision + 1)
-      announce(setDialogStatus, data.draft?.locked ? "Brouillon verrouillé." : "Brouillon déverrouillé.")
+      setLocked(!!data?.draft?.locked)
+      setRevision(data?.draft?.revision ?? revision + 1)
+      announce(setDialogStatus, data?.draft?.locked ? "Brouillon verrouillé." : "Brouillon déverrouillé.")
       startTransition(() => router.refresh())
-    } catch {
+    } catch (err) {
       setBusy(null)
-      setError(NETWORK_ERROR)
+      setError(err instanceof ApiError ? err.message : NETWORK_ERROR)
+      if (err instanceof ApiError) startTransition(() => router.refresh())
     }
   }
 
@@ -783,16 +788,14 @@ function OptionsDialog({ eventId, target, onClose }: { eventId: string; target: 
   useEffect(() => {
     let live = true
     announce(setStatus, "Chargement…")
-    fetch(`/api/admin/events/${eventId}/drafts/options?volunteerId=${encodeURIComponent(row.volunteerId)}&date=${date}`, { cache: "no-store" })
-      .then(async (r) => ({ ok: r.ok, data: await r.json().catch(() => ({})) }))
-      .then(({ ok, data }) => {
+    apiFetch<{ options?: DraftOption[] }>(`/api/admin/events/${eventId}/drafts/options?volunteerId=${encodeURIComponent(row.volunteerId)}&date=${date}`, { cache: "no-store" })
+      .then((data) => {
         if (!live) return
-        if (!ok) { setLoadError(typeof data.error === "string" ? data.error : "Les créneaux n'ont pas pu être lus."); setStatus(""); return }
-        const options = (data.options ?? []) as DraftOption[]
+        const options = (data?.options ?? []) as DraftOption[]
         setItems(options.map((option) => ({ option, added: false, acked: false, ackError: false, error: null })))
         announce(setStatus, options.length === 0 ? `Aucun créneau le ${day}.` : `${plural(options.length, "créneau", "créneaux")} le ${day}.`)
       })
-      .catch(() => { if (live) { setLoadError(NETWORK_ERROR); setStatus("") } })
+      .catch((err) => { if (live) { setLoadError(err instanceof ApiError ? err.message : NETWORK_ERROR); setStatus("") } })
     return () => { live = false }
   }, [eventId, row.volunteerId, date, day])
 
@@ -810,13 +813,9 @@ function OptionsDialog({ eventId, target, onClose }: { eventId: string; target: 
     update(o.shiftId, { error: null })
     let error: string | null = null
     try {
-      const res = await fetch(`/api/admin/events/${eventId}/drafts`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ shiftId: o.shiftId, volunteerId: row.volunteerId, ackKey: o.ackKey && it.acked ? o.ackKey : null }) })
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}))
-        error = typeof data.error === "string" ? data.error : "Le brouillon n'a pas été ajouté."
-      }
-    } catch {
-      error = NETWORK_ERROR
+      await apiFetch(`/api/admin/events/${eventId}/drafts`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ shiftId: o.shiftId, volunteerId: row.volunteerId, ackKey: o.ackKey && it.acked ? o.ackKey : null }) })
+    } catch (err) {
+      error = err instanceof ApiError ? err.message : NETWORK_ERROR
     }
     setBusy(null)
     if (error) { update(o.shiftId, { error }); return }

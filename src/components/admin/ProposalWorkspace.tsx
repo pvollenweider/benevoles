@@ -9,6 +9,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { announce } from "@/lib/announce"
 import { NETWORK_ERROR } from "@/lib/use-submit"
+import { ApiError, apiFetch } from "@/lib/api-client"
 import { TABLE_SCROLL_HINT } from "@/lib/table-overflow"
 import { dayLabel } from "@/lib/spoken-time"
 import { fmtDuration } from "@/lib/signup-recap"
@@ -191,9 +192,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
     const id = run.id
     const timer = setInterval(async () => {
       try {
-        const res = await fetch(`/api/admin/events/${data.eventId}/proposals/${id}`, { cache: "no-store" })
-        if (!res.ok) throw new Error("poll")
-        const body = (await res.json()) as { run: Run }
+        const body = await apiFetch<{ run: Run }>(`/api/admin/events/${data.eventId}/proposals/${id}`, { cache: "no-store" })
         if (pollFailed.current) { pollFailed.current = false; setAlert(null) }
         const next = body.run
         const state = `${next.status}:${next.outcome}`
@@ -296,17 +295,23 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
       const changes = form.targets.filter((t) => data.people.find((p) => p.volunteerId === t.volunteerId)?.targetMinutes !== t.targetMinutes)
         .map((t) => ({ ...t, revision: data.people.find((p) => p.volunteerId === t.volunteerId)?.targetRevision ?? null }))
       if (changes.length > 0) {
-        const res = await fetch(`/api/admin/events/${data.eventId}/proposal-targets`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ targets: changes }) })
-        if (!res.ok) {
-          const body = await res.json().catch(() => ({}))
-          return fail(`${typeof body.error === "string" ? body.error : "Les objectifs d'heures n'ont pas été enregistrés."} Aucune proposition n'a été lancée.`)
+        try {
+          await apiFetch(`/api/admin/events/${data.eventId}/proposal-targets`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ targets: changes }) })
+        } catch (err) {
+          const msg = err instanceof ApiError ? err.message : "Les objectifs d'heures n'ont pas été enregistrés."
+          return fail(`${msg} Aucune proposition n'a été lancée.`)
         }
       }
       launchKey.current ??= crypto.randomUUID()
-      const res = await fetch(`/api/admin/events/${data.eventId}/proposals`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idempotencyKey: launchKey.current, configuration: form.config }) })
-      const body = await res.json().catch(() => ({}))
-      if (!res.ok) { launchKey.current = null; return fail(typeof body.error === "string" ? body.error : "La proposition n'a pas pu être lancée.") }
+      let body: { runId: string; notice?: string } | undefined
+      try {
+        body = await apiFetch<{ runId: string; notice?: string }>(`/api/admin/events/${data.eventId}/proposals`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idempotencyKey: launchKey.current, configuration: form.config }) })
+      } catch (err) {
+        launchKey.current = null
+        return fail(err instanceof ApiError ? err.message : "La proposition n'a pas pu être lancée.")
+      }
       launchKey.current = null
+      if (!body?.runId) return
       await follow(body.runId, body.notice ? `Proposition lancée. ${body.notice}` : "Proposition lancée : calcul en attente.")
     } catch {
       fail(NETWORK_ERROR)
@@ -323,8 +328,8 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
   async function follow(runId: string, said: string) {
     let next: Run | null = null
     try {
-      const read = await fetch(`/api/admin/events/${data.eventId}/proposals/${runId}`, { cache: "no-store" })
-      next = read.ok ? ((await read.json()) as { run: Run }).run : null
+      const read = await apiFetch<{ run: Run }>(`/api/admin/events/${data.eventId}/proposals/${runId}`, { cache: "no-store" })
+      next = read.run
     } catch { next = null }
     setLaunching(false)
     if (!next) {
@@ -361,16 +366,19 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
     setLaunching(true)
     if (anotherKey.current?.runId !== runId) anotherKey.current = { runId, key: crypto.randomUUID() }
     try {
-      const res = await fetch(`/api/admin/events/${data.eventId}/proposals`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idempotencyKey: anotherKey.current.key, anotherOf: runId }) })
-      const body = await res.json().catch(() => ({}))
-      if (!res.ok) {
+      let body: { runId: string; notice?: string } | undefined
+      try {
+        body = await apiFetch<{ runId: string; notice?: string }>(`/api/admin/events/${data.eventId}/proposals`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idempotencyKey: anotherKey.current.key, anotherOf: runId }) })
+      } catch (err) {
         anotherKey.current = null
         setLaunching(false)
         // In the page's alert, above the result; the focus stays on the button (no second announcement).
-        setAlert({ text: `${typeof body.error === "string" ? body.error : "L'autre répartition n'a pas pu être lancée."} Rien n'a été remplacé.`, reload: false })
+        const msg = err instanceof ApiError ? err.message : "L'autre répartition n'a pas pu être lancée."
+        setAlert({ text: `${msg} Rien n'a été remplacé.`, reload: false })
         return
       }
       anotherKey.current = null
+      if (!body?.runId) return
       await follow(body.runId, body.notice ? `Autre répartition demandée. ${body.notice}` : "Autre répartition demandée : calcul en attente.")
     } catch {
       // A network failure keeps the key: trying again returns the same run if it was recorded.
@@ -384,20 +392,19 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
     setBusy("cancel")
     setAlert((a) => (a?.reload ? a : null))
     try {
-      const res = await fetch(`/api/admin/events/${data.eventId}/proposals/${run.id}/cancel`, { method: "POST" })
-      const body = await res.json().catch(() => ({}))
-      if (res.ok) announce(setStatus, "Arrêt demandé : la recherche s'arrête dans quelques secondes.")
-      else {
-        // Refused because the computation ended meanwhile: show that end, not a stale refusal.
-        const read = await fetch(`/api/admin/events/${data.eventId}/proposals/${run.id}`, { cache: "no-store" }).catch(() => null)
-        const next = read?.ok ? ((await read.json()) as { run: Run }).run : null
+      try {
+        await apiFetch(`/api/admin/events/${data.eventId}/proposals/${run.id}/cancel`, { method: "POST" })
+        announce(setStatus, "Arrêt demandé : la recherche s'arrête dans quelques secondes.")
+      } catch (err) {
+        const read = await apiFetch<{ run: Run }>(`/api/admin/events/${data.eventId}/proposals/${run.id}`, { cache: "no-store" }).catch(() => null)
+        const next = read?.run ?? null
         if (next && isDone(next)) {
           lastState.current = `${next.status}:${next.outcome}`
           flushSync(() => setRun(next))
           resultHeading.current?.focus()
           announce(setStatus, doneText(next))
           startTransition(() => router.refresh())
-        } else setAlert({ text: typeof body.error === "string" ? body.error : "L'arrêt n'a pas abouti.", reload: false })
+        } else setAlert({ text: err instanceof ApiError ? err.message : "L'arrêt n'a pas abouti.", reload: false })
       }
     } catch {
       setAlert({ text: NETWORK_ERROR, reload: false })
@@ -409,11 +416,16 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
     if (!run || busy) return
     setBusy("write")
     try {
-      const res = await fetch(`/api/admin/events/${data.eventId}/proposals/${run.id}/write`, { method: "POST" })
-      const body = await res.json().catch(() => ({}))
-      if (!res.ok) { setBusy(null); setConfirmWrite({ error: typeof body.error === "string" ? body.error : "L'écriture n'a pas abouti. Rien n'a été écrit." }); return }
-      const read = await fetch(`/api/admin/events/${data.eventId}/proposals/${run.id}`, { cache: "no-store" })
-      const next = read.ok ? ((await read.json()) as { run: Run }).run : run
+      let body: { written?: number } | undefined
+      try {
+        body = await apiFetch<{ written?: number }>(`/api/admin/events/${data.eventId}/proposals/${run.id}/write`, { method: "POST" })
+      } catch (err) {
+        setBusy(null)
+        setConfirmWrite({ error: err instanceof ApiError ? err.message : "L'écriture n'a pas abouti. Rien n'a été écrit." })
+        return
+      }
+      const read = await apiFetch<{ run: Run }>(`/api/admin/events/${data.eventId}/proposals/${run.id}`, { cache: "no-store" })
+      const next = read.run
       setBusy(null)
       flushSync(() => { setConfirmWrite(null); setRun(next) })
       // The dialog gave the focus back while unmounting (flushSync): now the heading of what changed.
