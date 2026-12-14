@@ -14,7 +14,10 @@ const nextConfig: NextConfig = {
   // isomorphic-dompurify ships its own jsdom (the root jsdom is a newer test-only copy). Bundled by
   // webpack, that jsdom opens browser/default-stylesheet.css next to the bundle and the build stops
   // while collecting page data: keep the package on node_modules, as Turbopack already does.
-  serverExternalPackages: ["isomorphic-dompurify"],
+  // exceljs (member import) stays on node_modules too: unzipper 0.12.5, forced for GHSA-2756-j7rr-9464,
+  // has an optional require("@aws-sdk/client-s3") in a reader the app never calls, which a bundler
+  // cannot resolve. Loaded by Node at run time, that require only runs if that reader is used.
+  serverExternalPackages: ["isomorphic-dompurify", "exceljs"],
   allowedDevOrigins: ["localhost", "127.0.0.1"],
   // The version shown by client components (src/lib/app-version.ts), inlined at build time: importing
   // package.json there shipped the whole file in the public pages' JavaScript (#773).
