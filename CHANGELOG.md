@@ -53,6 +53,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Vidéo du calendrier sur YouTube** (#1437) : la version refilmée (révision 5) est en ligne sur la chaîne, avec ses sous-titres et sa vignette ; l'ancienne version passe en non répertoriée. <!-- interne -->
 - **Réponses 404 de l’API des créneaux** (#1704). Les routes de gestion des créneaux réutilisent `notFoundResponse` pour les réponses où la ressource est introuvable. <!-- interne -->
 - **Réponses 404 de l’API des inscriptions** (#1704). Les routes d’administration des inscriptions réutilisent `notFoundResponse`. <!-- interne -->
+- **Réponses 404 et 429 de l’API super-admin** (#1704). Les routes de super-administration réutilisent les helpers partagés pour les réponses qui contiennent uniquement un message d’erreur. <!-- interne -->
 
 ### Corrigé
 

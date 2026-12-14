@@ -6,7 +6,7 @@ import { requireSuperAdmin } from "@/lib/auth-guard"
 import { sendNotification } from "@/lib/notifications"
 import { unsubscribeToken } from "@/lib/product-updates"
 import { z } from "zod"
-import { validationError } from "@/lib/api-error"
+import { notFoundResponse, validationError } from "@/lib/api-error"
 
 const schema = z.object({
   subject: z.string().min(1).max(150),
@@ -32,7 +32,7 @@ export async function POST(req: Request) {
 
   if (!session.user?.id) return NextResponse.json({ error: "Session invalide" }, { status: 401 })
   const self = await db.adminUser.findUnique({ where: { id: session.user.id }, select: { id: true, email: true, name: true } })
-  if (!self) return NextResponse.json({ error: "Compte introuvable" }, { status: 404 })
+  if (!self) return notFoundResponse("Compte introuvable")
 
   // The unsubscribe link always signs the calling super admin's own id, even when the test is
   // sent to a custom address — that address isn't necessarily a real AdminUser, and this is only
