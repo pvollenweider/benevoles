@@ -18,6 +18,7 @@ import {
   dayOfBoardUrl,
   filterGroups,
   groupHeading,
+  localDay,
   missingLine,
   personName,
   presenceLine,
@@ -32,7 +33,7 @@ import {
   type DayOfPerson,
   type DayOfShift,
 } from "@/lib/day-of"
-import { needCreatedAnnouncement } from "@/lib/day-of-need"
+import { needCreatedAnnouncement, needDayName } from "@/lib/day-of-need"
 import type { RegistrationWindow } from "@/lib/registration-window"
 import { fold } from "@/lib/text-fold"
 import { ATTENDANCE_TRANSITIONS, type AttendanceTransition } from "@/lib/attendance-state"
@@ -103,6 +104,8 @@ type Props = {
   registrationWindow?: RegistrationWindow
   /** The event allows overlapping shifts (#1467): the finder offers them. */
   overlapsAllowed?: boolean
+  /** The event's first and last days ("YYYY-MM-DD"): « Ajouter un besoin » offers tomorrow only within them (#1599). */
+  eventDays?: { start: string; end: string }
   /** The event's active sector ids, to tell whether the page's filter hides the new shift. */
   activeSectorIds?: string[]
   /**
@@ -146,7 +149,7 @@ const telClass = `inline-flex items-center min-h-11 px-3 rounded-xl border borde
  * page. Search, focus, an action in flight and the marks made here survive each read (merge and
  * ordering rules in day-of-sync.ts). Polls are silent unless something changed elsewhere.
  */
-export default function DayOfBoard({ eventId, board: initialBoard, today: initialToday, refreshedAt: initialRefreshedAt, sector = "", roles = [], timeZone, registrationWindow, overlapsAllowed = false, activeSectorIds = [], frontDesk = false, onAccessEnded }: Props) {
+export default function DayOfBoard({ eventId, board: initialBoard, today: initialToday, refreshedAt: initialRefreshedAt, sector = "", roles = [], timeZone, registrationWindow, overlapsAllowed = false, eventDays, activeSectorIds = [], frontDesk = false, onAccessEnded }: Props) {
   const [snap, setSnap] = useState<Snapshot>({ board: initialBoard, today: initialToday, refreshedAt: initialRefreshedAt })
   const { board, today, refreshedAt } = snap
   const [query, setQuery] = useState("")
@@ -254,7 +257,9 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
   function onNeedCreated(shift: DayOfShift, sectorId: string | null): string {
     const now = new Date()
     const result = addShiftToBoard(snapRef.current.board, shift, now, timeZone)
-    const next = { ...snapRef.current, board: result.board, today: shift.date }
+    // The local day, not the shift's: a need dated tomorrow (#1599) must not move the board's day.
+    const today = localDay(now, timeZone)
+    const next = { ...snapRef.current, board: result.board, today }
     appliedAt.current = ++tick.current
     snapRef.current = next
     setSnap(next)
@@ -271,6 +276,7 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
       laterCount: result.board.laterCount,
       hiddenBySearch,
       hiddenBySector,
+      laterDay: shift.date > today ? needDayName(shift.date) : undefined,
     })
     say(text)
     return text
@@ -752,6 +758,7 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
           timeZone={timeZone}
           event={registrationWindow}
           eventOverlapsAllowed={overlapsAllowed}
+          eventDays={eventDays}
           roles={roles}
           board={board}
           sectorFiltered={sector !== ""}

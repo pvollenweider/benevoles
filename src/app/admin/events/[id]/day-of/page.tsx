@@ -96,6 +96,7 @@ export default async function DayOfPage({ params, searchParams }: { params: Prom
           registrationClosesAt: event.registrationClosesAt?.toISOString() ?? null,
         }}
         overlapsAllowed={event.overlapsAllowed}
+        eventDays={{ start: event.startDate.toISOString().slice(0, 10), end: event.endDate.toISOString().slice(0, 10) }}
         activeSectorIds={sector.options.filter((o) => o.value && o.value !== "autres").map((o) => o.value)}
       />
 

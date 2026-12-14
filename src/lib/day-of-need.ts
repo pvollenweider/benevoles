@@ -12,6 +12,7 @@
 import { addMinutes, clockTime } from "./gantt-utils"
 import { formatMoment, registrationState, type RegistrationState, type RegistrationWindow } from "./registration-window"
 import { localDay, shiftPhase, type DayOfBoard, type DayOfShift } from "./day-of"
+import { shiftInstants } from "./ics"
 
 export const NEED_CAPACITY_DEFAULT = 2
 export const NEED_DURATION_MINUTES = 120
@@ -64,6 +65,44 @@ export function defaultNeedWindow(now: Date, timeZone: string): NeedWindow {
   return { date: localDay(now, timeZone), startTime, endTime: addMinutes(startTime, NEED_DURATION_MINUTES) }
 }
 
+/** The day after a "YYYY-MM-DD" day, same format. */
+export function nextDay(day: string): string {
+  const d = new Date(`${day.slice(0, 10)}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + 1)
+  return d.toISOString().slice(0, 10)
+}
+
+/** « samedi 12 décembre », from a "YYYY-MM-DD" day. */
+export function needDayName(day: string): string {
+  return new Date(`${day.slice(0, 10)}T00:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
+}
+
+export type NeedDayChoice = { date: string; label: string }
+
+/**
+ * The days « Ajouter un besoin » offers (#1599): today, and tomorrow only while tomorrow is still
+ * one of the event's days. A time alone cannot tell « needed since ten minutes » from « tonight
+ * after midnight »; the explicit day does. Without the event's dates, only today.
+ */
+export function needDayChoices(today: string, eventDays: { start: string; end: string } | null): NeedDayChoice[] {
+  const choices = [{ date: today, label: `Aujourd'hui, ${needDayName(today)}` }]
+  const tomorrow = nextDay(today)
+  if (eventDays && tomorrow >= eventDays.start.slice(0, 10) && tomorrow <= eventDays.end.slice(0, 10)) {
+    choices.push({ date: tomorrow, label: `Demain, ${needDayName(tomorrow)}` })
+  }
+  return choices
+}
+
+export const NEED_OVER_ERROR = "Ce créneau est déjà terminé. Vérifiez la date et les heures."
+
+/**
+ * A need that would already be over is refused (#1599). One that has started and still runs is
+ * fine (« il manque quelqu'un depuis 10 minutes »). An end at or before the start is the next day.
+ */
+export function needAlreadyOver(need: NeedWindow, now: Date, timeZone: string): boolean {
+  return shiftInstants(need, timeZone).end.getTime() <= now.getTime()
+}
+
 /**
  * Why nobody can be notified when the shift is created but registrations are closed (#1304):
  * names what blocks — the switch, an opening date not reached, a closing date passed — so the
@@ -97,9 +136,14 @@ export function needCreatedAnnouncement(input: {
   laterCount: number
   hiddenBySearch: boolean
   hiddenBySector: boolean
+  /** « dimanche 13 décembre » for a need dated after today (#1599): the board does not list it yet. */
+  laterDay?: string
 }): string {
   const places = `Il manque ${input.missing} personne${input.missing > 1 ? "s" : ""}.`
   const head = `Nouveau créneau : ${input.name}, ${input.hours}. ${places}`
+  if (input.phase === null && input.laterDay) {
+    return `${head} Il est daté de demain, ${input.laterDay} : il s'affichera sur cette page demain. D'ici là, il figure dans la page « Créneaux ».`
+  }
   if (input.phase === null) return `${head} Il n'est pas dans la fenêtre affichée du jour J.`
   if (input.phase === "later") {
     return `${head} Il commence dans plus de 3 heures : il est compté dans « Encore ${input.laterCount} créneau${input.laterCount > 1 ? "x" : ""} plus tard aujourd'hui », pas listé.`

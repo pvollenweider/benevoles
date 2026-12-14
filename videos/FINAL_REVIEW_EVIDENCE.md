@@ -1567,3 +1567,7 @@ Une mise à jour par import ne remplace plus le téléphone ni les étiquettes d
 ## Carte « Mon calendrier », libellé du téléchargement (#1437)
 
 **VOLUNTEER_CALENDAR** refilmée, READY et publiée en révision 5 : [revue](evidence/volunteer-calendar-refilm/review.md).
+
+## « Ajouter un besoin » : choix du jour (#1599)
+
+Le formulaire « Ajouter un besoin » du Jour J montre maintenant le jour (« Jour : Aujourd'hui, … ») ou, quand le lendemain fait partie de l'événement, un choix **Aujourd'hui** / **Demain** entre le poste et les heures. Dans **LAST_MINUTE_CHANGES** (`last-minute-changes`), l'image du formulaire n'a pas cette ligne ; la narration reste juste et les champs remplis par l'enregistreur gardent leurs noms. Image périmée sans erreur de fond, à refilmer avec le prochain lot.
