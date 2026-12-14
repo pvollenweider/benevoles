@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { PASSWORD_CHECK_BLOCKED, passwordCheckAllowed, recordPasswordCheckFailure } from "@/lib/admin-session"
 import { getClientIp } from "@/lib/rate-limit"
@@ -42,12 +43,12 @@ export async function POST(req: Request) {
     where: { id: adminId },
     select: { passwordHash: true },
   })
-  if (!admin) return NextResponse.json({ error: "Compte introuvable." }, { status: 404 })
+  if (!admin) return notFoundResponse("Compte introuvable.")
 
   // Failed checks are limited per account and IP (#358), before bcrypt runs.
   const ip = getClientIp(req)
   if (!(await passwordCheckAllowed(ip, adminId))) {
-    return NextResponse.json({ error: PASSWORD_CHECK_BLOCKED }, { status: 429 })
+    return tooManyRequestsResponse(PASSWORD_CHECK_BLOCKED)
   }
   const valid = await bcrypt.compare(currentPassword, admin.passwordHash)
   if (!valid) {

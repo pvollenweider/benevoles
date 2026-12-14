@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { tooManyRequestsResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { deliverAfterResponse, enqueueNotifications } from "@/lib/notifications/outbox"
 import { rateLimit } from "@/lib/rate-limit"
@@ -21,7 +22,7 @@ export async function POST() {
   if (!email) return NextResponse.json({ error: "Votre compte n'a pas d'adresse email." }, { status: 400 })
 
   const rl = await rateLimit(`org:${organizationId}`, "notification-test", 5, 60 * 60 * 1000)
-  if (!rl.ok) return NextResponse.json({ error: "Cinq emails de test par heure au plus. Réessayez plus tard." }, { status: 429 })
+  if (!rl.ok) return tooManyRequestsResponse("Cinq emails de test par heure au plus. Réessayez plus tard.")
 
   const org = await prisma.organization.findUnique({ where: { id: organizationId }, select: { name: true, slug: true, replyToEmail: true } })
   const name = session.user?.name ?? "Admin"

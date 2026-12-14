@@ -11,7 +11,7 @@ import { passwordSchema } from "@/lib/password"
 import { rateLimit, getClientIp } from "@/lib/rate-limit"
 import { hashToken } from "@/lib/token-hash"
 import { deliverAfterResponse } from "@/lib/notifications/outbox"
-import { validationError } from "@/lib/api-error"
+import { notFoundResponse, tooManyRequestsResponse, validationError } from "@/lib/api-error"
 import { activateAccount } from "@/lib/account-activation-server"
 import { activationAllowed } from "@/lib/activation-budget"
 
@@ -50,7 +50,7 @@ async function checkToken(token: string) {
 export async function GET(req: Request) {
   const rl = await rateLimit(getClientIp(req), "accept-invite-check", 30, 60 * 60 * 1000)
   if (!rl.ok) {
-    return NextResponse.json({ error: "Trop de tentatives. Réessayez plus tard." }, { status: 429 })
+    return tooManyRequestsResponse("Trop de tentatives. Réessayez plus tard.")
   }
 
   const token = new URL(req.url).searchParams.get("token") ?? ""
@@ -72,7 +72,7 @@ export async function POST(req: Request) {
 
   // Counted before the token lookup and bcrypt, so parallel requests can't all get through.
   if (!(await activationAllowed(getClientIp(req), token))) {
-    return NextResponse.json({ error: "Trop de tentatives. Réessayez plus tard." }, { status: 429 })
+    return tooManyRequestsResponse("Trop de tentatives. Réessayez plus tard.")
   }
 
   const result = await checkToken(token)
@@ -103,7 +103,7 @@ export async function POST(req: Request) {
     // Lost to another consumption, a replacement or the expiry: same answer as a fresh lookup.
     const now = await checkToken(token)
     return now.ok
-      ? NextResponse.json({ error: INVALID_ERROR }, { status: 404 })
+      ? notFoundResponse(INVALID_ERROR)
       : NextResponse.json({ error: now.error }, { status: now.status })
   }
   deliverAfterResponse(outboxIds)

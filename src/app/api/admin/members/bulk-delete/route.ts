@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { tooManyRequestsResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor } from "@/lib/event-log"
 import { BULK_DELETE_MAX } from "@/lib/member-bulk-deletion"
@@ -54,10 +55,9 @@ export async function POST(req: Request) {
   // the other destructive admin routes do for their own quotas.
   const rl = await rateLimit(`org:${organizationId}`, "member-bulk-delete", 60, 60 * 60 * 1000)
   if (!rl.ok) {
-    return NextResponse.json(
-      { error: "Trop de suppressions groupées cette heure. Réessayez plus tard." },
-      { status: 429, headers: { "Retry-After": String(rl.retryAfter) } },
-    )
+    return tooManyRequestsResponse("Trop de suppressions groupées cette heure. Réessayez plus tard.", {
+      headers: { "Retry-After": String(rl.retryAfter) },
+    })
   }
 
   const result = await runBulkMemberDeletion(db, organizationId, adminActor(session), ids, {

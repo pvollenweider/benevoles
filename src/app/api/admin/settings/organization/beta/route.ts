@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logOrgEvent } from "@/lib/org-log"
 import { readOpenBetaCapabilities } from "@/lib/beta-access"
@@ -25,7 +26,7 @@ export async function PUT(req: Request) {
     prisma.organization.findUnique({ where: { id: organizationId }, select: { betaOptInAt: true } }),
     readOpenBetaCapabilities(),
   ])
-  if (!org) return NextResponse.json({ error: "Organisation introuvable." }, { status: 404 })
+  if (!org) return notFoundResponse("Organisation introuvable.")
 
   const decision = decideBetaOptIn(!!org.betaOptInAt, body, open)
   if (!decision.ok) return NextResponse.json({ error: decision.error }, { status: decision.status })
