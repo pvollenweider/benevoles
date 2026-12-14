@@ -112,3 +112,48 @@ describe("PATCH /api/admin/members/[id] — a corrected address renews the membe
   })
 })
 
+
+describe("PATCH /api/admin/members/[id] — an address is corrected, never removed (#1587)", () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it("refuses an emptied address on a member who has one, without writing", async () => {
+    const findFirst = vi.fn().mockResolvedValueOnce(alice)
+    const update = vi.fn()
+    setup(findFirst, update)
+    for (const email of ["", null]) {
+      findFirst.mockResolvedValueOnce(alice)
+      const res = await patch({ firstName: "Alicia", email })
+      expect(res.status).toBe(400)
+      expect((await res.json()).error).toMatch(/pas la supprimer ici/)
+    }
+    expect(update).not.toHaveBeenCalled()
+  })
+
+  it("refuses it under the row lock too, when the address was added in between", async () => {
+    const findFirst = vi.fn().mockResolvedValueOnce({ ...alice, email: null })
+    const update = vi.fn()
+    setup(findFirst, update)
+    const res = await patch({ email: "" })
+    expect(res.status).toBe(400)
+    expect(update).not.toHaveBeenCalled()
+  })
+
+  it("leaves a member without an address editable", async () => {
+    const noEmail = { ...alice, email: null }
+    const findFirst = vi.fn().mockResolvedValueOnce(noEmail)
+    const update = vi.fn().mockResolvedValue({ ...noEmail, firstName: "Alicia" })
+    setup(findFirst, update)
+    requireOrgSessionMock.mockResolvedValue({
+      db: {
+        volunteer: { findFirst, update },
+        $transaction: (fn: (t: unknown) => unknown) => fn({ $queryRaw: vi.fn(), volunteer: { findFirst: vi.fn().mockResolvedValue({ email: null, erasedAt: null }), update } }),
+      },
+      organizationId: "org-a",
+      session: { user: { id: "admin-1" } },
+    })
+    orgLogCreate.mockResolvedValue({ id: "log-1" })
+    const res = await patch({ firstName: "Alicia", email: "" })
+    expect(res.status).toBe(200)
+    expect(update).toHaveBeenCalled()
+  })
+})

@@ -20,8 +20,8 @@ export type MemberEditForm = {
  *
  * An emptied phone or emptied notes go as `null`: `undefined` is dropped by JSON.stringify, the
  * route then leaves the field alone, and the old value stayed although the form looked saved.
- * An emptied email is still left out: taking an address away has effects of its own (the member's
- * links), and this form does not do it.
+ * An emptied email is left out: this form corrects an address but never removes one (#1587,
+ * src/lib/member-email-removal.ts); the form refuses it before sending, and so does the route.
  */
 export function memberEditBody(form: MemberEditForm) {
   return {

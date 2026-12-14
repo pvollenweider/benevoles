@@ -523,12 +523,17 @@ describe.skipIf(!url)("revocation of links and queued emails", () => {
       expect(hashToken(String(inviteEmail.data.token))).toBe((await prisma.memberInvite.findFirstOrThrow({ where: { volunteerId: v.id } })).tokenHash)
     })
 
-    it("removing the address renews the links and sends nothing; adding one to a member without renews nothing", async () => {
-      const { v, personal } = await member(`${tag}-typo-${seq++}@example.org`)
-      const removed = await edit(v.id, { email: null })
-      expect(removed.status).toBe(200)
-      expect((await removed.json()).linksRenewed).toMatchObject({ emailsQueued: 0 })
-      expect((await openPersonal(personal)).status).toBe(404)
+    it("removing the address is refused and changes nothing (#1587); adding one to a member without renews nothing", async () => {
+      const email = `${tag}-typo-${seq++}@example.org`
+      const { v, reg, personal } = await member(email)
+      for (const emptied of [null, ""]) {
+        const removed = await edit(v.id, { email: emptied })
+        expect(removed.status).toBe(400)
+        expect((await removed.json()).error).toMatch(/pas la supprimer ici/)
+      }
+      expect((await prisma.volunteer.findUniqueOrThrow({ where: { id: v.id } })).email).toBe(email)
+      expect((await prisma.registration.findUniqueOrThrow({ where: { id: reg.id } })).editTokenHash).toBe(reg.editTokenHash)
+      expect((await openPersonal(personal)).status).toBe(200)
 
       const without = await member(null)
       const added = await edit(without.v.id, { email: `${tag}-first-${seq++}@example.org` })

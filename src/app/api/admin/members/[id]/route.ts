@@ -15,6 +15,7 @@ import { memberWriteRefusal } from "@/lib/member-erasure"
 import { addressCorrected } from "@/lib/member-address-change"
 import { SEND_TRANSACTION_OPTIONS } from "@/lib/invitation-sending"
 import { renewMemberLinks } from "@/lib/member-address-revocation"
+import { EMAIL_REMOVAL_REFUSED, emailRemovalRefused } from "@/lib/member-email-removal"
 import { deliverAfterResponse } from "@/lib/notifications/outbox"
 import type { Tx } from "@/lib/registration-capacity"
 
@@ -61,10 +62,16 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (data.availabilityPeriods !== undefined) updateData.availabilityPeriods = data.availabilityPeriods
   if (data.availabilityNote !== undefined) updateData.availabilityNote = data.availabilityNote
 
+  // An address is corrected here, never removed (#1587): refuse an emptied address on a member who
+  // has one, here and again under the row lock below.
+  const newEmail = updateData.email as string | null | undefined
+  if (newEmail !== undefined && emailRemovalRefused(before.email, newEmail)) {
+    return NextResponse.json({ error: EMAIL_REMOVAL_REFUSED }, { status: 400 })
+  }
+
   // Emails are unique per organisation (Volunteer_organizationId_email_key): answer a clean 409,
   // as member creation does, instead of letting the constraint surface as a 500. The check covers
   // the usual case; the catch covers a concurrent write taking the address in between.
-  const newEmail = updateData.email as string | null | undefined
   if (newEmail && newEmail !== before.email) {
     const taken = await db.volunteer.findFirst({ where: { email: newEmail, NOT: { id } } })
     if (taken) return NextResponse.json({ error: EMAIL_TAKEN }, { status: 409 })
@@ -89,6 +96,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         if (!locked) return { notFound: true as const }
         const refusal = memberWriteRefusal(locked)
         if (refusal) return { refused: refusal }
+        if (emailRemovalRefused(locked.email, newEmail)) return { removalRefused: true as const }
         const updated = await tx.volunteer.update({ where: { id }, data: updateData, select: VOLUNTEER_ADMIN_SELECT })
         const renewed = addressCorrected(locked.email, updated.email)
           ? await renewMemberLinks(tx as unknown as Tx, {
@@ -102,6 +110,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         return { updated, renewed }
       }, SEND_TRANSACTION_OPTIONS)
       if ("notFound" in outcome) return notFoundResponse()
+      if ("removalRefused" in outcome) return NextResponse.json({ error: EMAIL_REMOVAL_REFUSED }, { status: 400 })
       if ("refused" in outcome) return NextResponse.json({ error: outcome.refused }, { status: 409 })
       volunteer = outcome.updated
       renewal = outcome.renewed
