@@ -16,15 +16,17 @@ import type { FocusCandidate } from "@/lib/focus-return"
 import RequiredMark from "@/components/RequiredMark"
 import { addressCorrected } from "@/lib/member-address-change"
 import { memberEditBody } from "@/lib/member-edit-body"
+import { EMAIL_REMOVAL_ERROR, EMAIL_REMOVAL_REFUSED, emailRemovalRefused } from "@/lib/member-email-removal"
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 type FieldKey = "firstName" | "lastName" | "email"
 
 /** The checks a member form makes before sending; returns the first problem, with its field. */
-function memberProblem(v: { firstName: string; lastName: string; email: string }): { field: FieldKey; message: string } | null {
+function memberProblem(v: { firstName: string; lastName: string; email: string; savedEmail?: string | null }): { field: FieldKey; message: string } | null {
   if (!v.firstName.trim()) return { field: "firstName", message: "Indiquez le prénom." }
   if (!v.lastName.trim()) return { field: "lastName", message: "Indiquez le nom." }
+  if (emailRemovalRefused(v.savedEmail, v.email)) return { field: "email", message: EMAIL_REMOVAL_ERROR }
   if (v.email.trim() && !EMAIL.test(v.email.trim())) return { field: "email", message: "Indiquez une adresse email complète, ou laissez le champ vide." }
   return null
 }
@@ -57,7 +59,7 @@ export function EditMemberModal({ member, onClose, onSaved, fallbackFocusOnClose
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    const problem = memberProblem({ firstName, lastName, email })
+    const problem = memberProblem({ firstName, lastName, email, savedEmail: member.email })
     if (problem) { fail(problem.message, problem.field, elementFor(problem.field)); return }
     const outcome = await submit(() => fetch(`/api/admin/members/${member.id}`, {
       method: "PATCH",
@@ -82,7 +84,8 @@ export function EditMemberModal({ member, onClose, onSaved, fallbackFocusOnClose
         <Field
           label="Email" type="email" value={email} onChange={setEmail} inputRef={emailRef} invalid={isInvalid("email")} errorId={errorId} autoComplete="off"
           liveHint
-          hint={EMAIL.test(email.trim()) && addressCorrected(member.email, email) ? LINKS_RENEWED_HINT : undefined}
+          hint={emailRemovalRefused(member.email, email) ? EMAIL_REMOVAL_REFUSED
+            : EMAIL.test(email.trim()) && addressCorrected(member.email, email) ? LINKS_RENEWED_HINT : undefined}
         />
         <Field label="Téléphone" type="tel" value={phone} onChange={setPhone} autoComplete="off" />
         <Field label="Étiquettes (séparées par des virgules)" value={tags} onChange={setTags} placeholder="bénévole, bar" hint={TAGS_HINT} />
