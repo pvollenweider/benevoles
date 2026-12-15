@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { ORG_LIFECYCLE_SELECT, orgLinksOpen } from "@/lib/org-lifecycle"
@@ -16,8 +17,8 @@ import { askedQuestions } from "@/lib/question-scope"
 import { answerChanges, answersClosedText, answersEditState } from "@/lib/answer-changes"
 import { recordAnswerChanges, writeAnswerChanges } from "@/lib/answer-change-save"
 
-const tooManyAttempts = () => NextResponse.json({ error: "Trop de tentatives. Réessaie dans quelques minutes." }, { status: 429 })
-const notFound = () => NextResponse.json({ error: "Lien invalide ou inscription annulée." }, { status: 404 })
+const tooManyAttempts = () => tooManyRequestsResponse("Trop de tentatives. Réessaie dans quelques minutes.")
+const notFound = () => notFoundResponse("Lien invalide ou inscription annulée.")
 
 /** Only the answers, by question id: anything else in the body (an event, a volunteer) is ignored. */
 const bodySchema = z.object({ answers: z.record(z.string(), z.unknown()) })
