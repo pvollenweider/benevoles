@@ -76,6 +76,11 @@ spec:
               value: "true"
             - name: SIGNUP
               value: "off"
+            # Test OAuth clients of the MCP connector (#1742): the pentest client and Claude Code,
+            # both on loopback redirects (any port). Staging only.
+            - name: MCP_PREREGISTERED_CLIENTS
+              value: '[{"client_id":"bv-pentest","client_name":"Client de test (pentest)","redirect_uris":["http://127.0.0.1/callback"]},{"client_id":"claude-code","client_name":"Claude Code","redirect_uris":["http://localhost/callback","http://127.0.0.1/callback"]}]'
+
             - name: PORT
               value: "3000"
             - name: HOSTNAME
