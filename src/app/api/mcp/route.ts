@@ -1,0 +1,90 @@
+// SPDX-FileCopyrightText: 2026 Philippe Vollenweider
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js"
+import { insufficientScope, mcpEndpoints, notFound, readBodyLimited, servesMcp, unauthorizedChallenge } from "@/lib/mcp-http"
+import { logMcpAccess, mcpGloballyEnabled, verifyMcpAccessToken } from "@/lib/mcp-oauth-store"
+import { TOOL_SCOPES, buildOrganiserMcpServer } from "@/lib/mcp-organiser-server"
+import { getClientIp, rateLimit } from "@/lib/rate-limit"
+import { reportError } from "@/lib/report-error"
+
+/**
+ * The organiser MCP endpoint (#1742, lot 2): an assistant authorised by an organiser (OAuth, see
+ * /api/oauth/token) calls tools on that organiser's organisation. Every request:
+ * 1. bearer token in the Authorization header only, checked with the organiser's current rights;
+ * 2. a tool needing a scope the token lacks gets a 403 `insufficient_scope` (step-up);
+ * 3. one JSON-RPC message per request, an unknown tool refused before anything else;
+ * 4. one access log line per call, and no log line means no call (fail-closed).
+ * Stateless JSON answers. 404 while the connector is closed on the platform.
+ */
+export const dynamic = "force-dynamic"
+
+const MAX_BODY_BYTES = 64 * 1024
+
+type RpcMessage = { id?: unknown; method?: unknown; params?: { name?: unknown } }
+
+const rpcError = (id: string | number | null, code: number, message: string, status = 200) =>
+  Response.json({ jsonrpc: "2.0", id, error: { code, message } }, { status, headers: { "Cache-Control": "no-store" } })
+
+export async function POST(req: Request) {
+  if (!servesMcp(req) || !(await mcpGloballyEnabled())) return notFound()
+  const limit = await rateLimit(getClientIp(req), "mcp_organiser", 120, 60_000)
+  if (!limit.ok) return Response.json({ error: "slow_down" }, { status: 429, headers: { "Retry-After": String(limit.retryAfter) } })
+
+  const header = req.headers.get("authorization") ?? ""
+  const match = /^Bearer ([^\s]+)$/i.exec(header)
+  if (new URL(req.url).searchParams.has("access_token")) return unauthorizedChallenge(undefined, "invalid_token")
+  if (!match) return unauthorizedChallenge()
+  const auth = await verifyMcpAccessToken(match[1], mcpEndpoints().resource)
+  if (!auth) return unauthorizedChallenge(undefined, "invalid_token")
+
+  const raw = await readBodyLimited(req, MAX_BODY_BYTES)
+  if (raw === null) return new Response(null, { status: 413 })
+  let body: unknown
+  try {
+    body = JSON.parse(raw)
+  } catch {
+    return rpcError(null, -32700, "Parse error", 400)
+  }
+  // One message per request: JSON-RPC batches are not part of the MCP version this server speaks,
+  // and refusing them keeps one call, one scope check and one log line.
+  if (Array.isArray(body) || !body || typeof body !== "object") return rpcError(null, -32600, "Invalid request: one JSON-RPC message per request", 400)
+  const m = body as RpcMessage
+  const id = typeof m.id === "string" || typeof m.id === "number" ? m.id : null
+  const tool = m.method === "tools/call" ? (typeof m.params?.name === "string" ? m.params.name : "") : null
+
+  if (tool !== null) {
+    // A tool without a declared scope cannot be called: forgetting TOOL_SCOPES fails closed.
+    if (!Object.hasOwn(TOOL_SCOPES, tool)) return rpcError(id, -32602, "Unknown tool")
+    const needed = TOOL_SCOPES[tool]
+    if (!auth.scopes.includes(needed)) return insufficientScope([...new Set([...auth.scopes, needed])])
+  }
+
+  try {
+    await logMcpAccess({
+      organizationId: auth.organizationId,
+      adminUserId: auth.adminUserId,
+      clientId: auth.clientId,
+      method: typeof m.method === "string" ? m.method : "unknown",
+      tool,
+    })
+  } catch (error) {
+    reportError("mcp.access_log")(error)
+    return Response.json({ error: "temporarily_unavailable", error_description: "Access log unavailable: call refused" }, { status: 503, headers: { "Retry-After": "60" } })
+  }
+
+  const server = buildOrganiserMcpServer(auth)
+  const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true })
+  try {
+    await server.connect(transport)
+    const response = await transport.handleRequest(req, { parsedBody: body })
+    response.headers.set("Cache-Control", "no-store")
+    return response
+  } finally {
+    void server.close()
+  }
+}
+
+const methodNotAllowed = () => new Response(null, { status: 405, headers: { Allow: "POST" } })
+export const GET = methodNotAllowed
+export const DELETE = methodNotAllowed

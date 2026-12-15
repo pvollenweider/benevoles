@@ -204,6 +204,12 @@ export const PERMISSIONS: Record<string, Partial<Record<Method, Level>>> = {
   "registrations/[id]/resend-link": { POST: "organizer" },
   "registrations/[id]/decision": { POST: "organizer" },
   "registrations/[id]/restore": { POST: "organizer" },
+  // AI assistants (MCP connector, #1742): an organiser consents for their own account and may
+  // withdraw their own access; the route itself lets an owner withdraw any (src/app/api/admin/mcp).
+  "mcp/consent": { POST: "organizer" },
+  "mcp/grants/[id]": { DELETE: "organizer" },
+  // The organisation's switch commits the whole organisation: owner only.
+  "mcp/settings": { PATCH: "owner" },
   "settings/activity": { GET: "organizer" },
   "settings/activity/export": { GET: "organizer" },
   "settings/admins": { GET: "organizer", POST: "owner" },

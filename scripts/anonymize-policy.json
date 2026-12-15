@@ -10,6 +10,10 @@
   "ErasureRecord",
   "EventLog",
   "JobRun",
+  "McpAccessLog",
+  "McpAuthCode",
+  "McpGrant",
+  "McpToken",
   "NotificationOutbox",
   "OperatorLog",
   "OrgInactivityStep",
@@ -69,6 +73,7 @@
    "volunteerHourRateSetAt": "keep",
    "betaOptInAt": "keep",
    "betaOptInById": "keep",
+   "mcpEnabled": "keep",
    "createdAt": "keep",
    "updatedAt": "keep"
   },

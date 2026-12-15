@@ -31,6 +31,7 @@ import { loadInactivityReport } from "@/lib/org-inactivity-data"
 import { runInactivityProcedure, type ProcedureCounts } from "@/lib/org-inactivity-procedure"
 import { purgeDueFrontDeskAccounts } from "@/lib/front-desk-purge"
 import { FRONT_DESK_ROLE } from "@/lib/permissions"
+import { pruneMcpAuthorisations } from "@/lib/mcp-oauth-store"
 
 export const dynamic = "force-dynamic"
 
@@ -246,6 +247,9 @@ async function run(req: Request) {
   // --- 6d ter. The operator's log (#810), past its retention window.
   const deletedOperatorLogs = await prisma.operatorLog.deleteMany({ where: { createdAt: { lt: daysAgo(now, RETENTION_DAYS.operatorLog) } } })
 
+  // --- 6d quater. AI assistants (#1742): expired codes and tokens, and access log lines past their window.
+  const mcpPruned = await pruneMcpAuthorisations(now)
+
   // --- 6d bis. Expired entries of the sign-up block list (#810, part 5): IP entries always expire.
   const deletedSignupBlocks = await prisma.signupBlock.deleteMany({ where: { expiresAt: { lt: now } } })
 
@@ -387,6 +391,9 @@ async function run(req: Request) {
       signupRequests: deletedSignupRequests.count,
       signupBlocks: deletedSignupBlocks.count,
       operatorLogs: deletedOperatorLogs.count,
+      mcpCodes: mcpPruned.codes,
+      mcpTokens: mcpPruned.tokens,
+      mcpAccessLogs: mcpPruned.logs,
       organizations: deletedOrgs.count,
       abandonedSignupSpaces: deletedAbandonedSpaces.count,
       volunteers: deletedVolunteers.count,

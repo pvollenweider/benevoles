@@ -35,6 +35,10 @@ export const PERSONAL_API_PREFIXES = [
   "/api/public/org-keep",
   "/api/public/org-reactivation",
   "/api/public/product-updates",
+  // The MCP connectors (#1742): the organiser endpoint answers organisation data, the OAuth
+  // routes tokens. The public documentation endpoint below them gets the same headers: harmless.
+  "/api/mcp",
+  "/api/oauth",
 ] as const
 
 /**
@@ -50,8 +54,6 @@ export const NOT_PERSONAL_API_ROUTES = [
   "/api/public/organizations/[id]/logo",
   "/api/public/doc-index",
   "/api/public/video-feedback",
-  // The public MCP connector (#1742): the public pages only, what /llms-full.txt already publishes.
-  "/api/mcp/docs",
 ] as const
 
 export const NO_STORE_HEADERS = [

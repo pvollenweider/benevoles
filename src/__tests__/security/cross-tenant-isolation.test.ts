@@ -3404,3 +3404,44 @@ describe("Organisation-wide personal link — cross-tenant isolation (#1429)", (
     expect(res.status).toBe(404)
   })
 })
+
+// ── AI assistants (MCP connector, #1742) ─────────────────────────────────────
+
+describe("AI assistants (#1742) — cross-tenant isolation", () => {
+  const mcp = prismaMock as unknown as Record<string, Record<string, ReturnType<typeof vi.fn>>>
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mcp.mcpGrant = { findFirst: vi.fn().mockResolvedValue(null), deleteMany: vi.fn().mockResolvedValue({ count: 0 }), upsert: vi.fn() }
+    mcp.mcpAuthCode = { create: vi.fn() }
+    mcp.platformSetting = { findUnique: vi.fn().mockResolvedValue({ value: { enabled: true } }) }
+    mcp.organization.findUnique.mockResolvedValue({ mcpEnabled: true })
+  })
+
+  it("DELETE /api/admin/mcp/grants/[id] answers 404 for another organisation's grant and deletes nothing", async () => {
+    setupGuard()
+    const { DELETE } = await import("@/app/api/admin/mcp/grants/[id]/route")
+    const res = await DELETE(makeRequest("/api/admin/mcp/grants/grant-b", "DELETE"), { params: Promise.resolve({ id: "grant-b" }) })
+    expect(res.status).toBe(404)
+    expect(mcp.mcpGrant.findFirst.mock.calls[0][0].where).toEqual({ id: "grant-b", organizationId: ORG_A })
+    expect(mcp.mcpGrant.deleteMany).not.toHaveBeenCalled()
+  })
+
+  it("PATCH /api/admin/mcp/settings changes and clears the caller's organisation only", async () => {
+    setupGuard()
+    const { PATCH } = await import("@/app/api/admin/mcp/settings/route")
+    const res = await PATCH(makeRequest("/api/admin/mcp/settings", "PATCH", { enabled: false }))
+    expect(res.status).toBe(200)
+    expect(mcp.organization.update.mock.calls[0][0].where).toEqual({ id: ORG_A })
+    expect(mcp.mcpGrant.deleteMany.mock.calls[0][0].where).toEqual({ organizationId: ORG_A })
+  })
+
+  it("POST /api/admin/mcp/consent refuses an account that belongs to another organisation", async () => {
+    requireOrgSessionMock.mockResolvedValue({ db: mockScopedDb(), organizationId: ORG_A, session: { user: { id: "adm-b", role: "organizer", organizationId: ORG_A } } })
+    mcp.adminUser.findUnique.mockResolvedValueOnce({ id: "adm-b", isActive: true, organizationId: "org-b", sessionVersion: 0 })
+    const { POST } = await import("@/app/api/admin/mcp/consent/route")
+    const res = await POST(makeRequest("/api/admin/mcp/consent", "POST", { decision: "allow", params: { client_id: "https://claude.ai/m" } }))
+    expect(res.status).toBe(403)
+    expect(mcp.mcpGrant.upsert).not.toHaveBeenCalled()
+    expect(mcp.mcpAuthCode.create).not.toHaveBeenCalled()
+  })
+})

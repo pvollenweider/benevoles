@@ -1,0 +1,171 @@
+// SPDX-FileCopyrightText: 2026 Philippe Vollenweider
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import dns from "node:dns/promises"
+import net from "node:net"
+import { Agent, fetch as undiciFetch } from "undici"
+import { isRegistrableRedirectUri } from "@/lib/mcp-oauth"
+
+/**
+ * OAuth clients of the organiser MCP connector (#1742, lot 2), identified by a Client ID Metadata
+ * Document (CIMD): the client ID is an HTTPS URL that serves the client's metadata. No dynamic
+ * registration. Fetching a URL chosen by a third party is a server-side request forgery risk, so:
+ * HTTPS only, no private, loopback, link-local or metadata address (checked again at connection
+ * time, against DNS rebinding), no redirect followed, 3 seconds, 16 KB, then cached.
+ */
+
+export type McpClient = { clientId: string; clientName: string; redirectUris: string[] }
+
+export class McpClientError extends Error {}
+
+const FETCH_TIMEOUT_MS = 3000
+const MAX_DOCUMENT_BYTES = 16 * 1024
+const CACHE_MS = 10 * 60_000
+const CACHE_MAX_ENTRIES = 200
+
+/**
+ * Addresses a metadata document must never be fetched from: everything that is not a public unicast
+ * address. IPv6 forms that embed an IPv4 address (mapped, compatible, NAT64, 6to4) are decoded and
+ * checked as that IPv4 address; Teredo, site-local, unique-local, link-local, multicast and
+ * documentation ranges are refused outright.
+ */
+const BLOCKED = new net.BlockList()
+for (const [network, prefix] of [
+  ["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8], ["169.254.0.0", 16], ["172.16.0.0", 12],
+  ["192.0.0.0", 24], ["192.0.2.0", 24], ["192.168.0.0", 16], ["198.18.0.0", 15], ["198.51.100.0", 24], ["203.0.113.0", 24], ["224.0.0.0", 3],
+] as const) BLOCKED.addSubnet(network, prefix, "ipv4")
+for (const [network, prefix] of [
+  ["::", 128], ["::1", 128], ["2001::", 32], ["2001:db8::", 32], ["fc00::", 7], ["fe80::", 10], ["fec0::", 10], ["ff00::", 8],
+] as const) BLOCKED.addSubnet(network, prefix, "ipv6")
+
+/** The IPv4 address an IPv6 address embeds, for the forms that route to IPv4; null otherwise. */
+function embeddedIpv4(ipv6: string): string | null {
+  const groups = expandIpv6(ipv6)
+  if (!groups) return null
+  const v4 = (hi: number, lo: number) => `${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`
+  const zero = (from: number, to: number) => groups.slice(from, to).every((g) => g === 0)
+  if (zero(0, 5) && (groups[5] === 0xffff || groups[5] === 0)) return v4(groups[6], groups[7]) // ::ffff:a.b.c.d, ::a.b.c.d
+  if (groups[0] === 0x64 && groups[1] === 0xff9b && zero(2, 6)) return v4(groups[6], groups[7]) // NAT64 64:ff9b::/96
+  if (groups[0] === 0x2002) return v4(groups[1], groups[2]) // 6to4 2002::/16
+  return null
+}
+
+function expandIpv6(ip: string): number[] | null {
+  let text = ip.toLowerCase().split("%", 1)[0]
+  const dotted = /(\d+\.\d+\.\d+\.\d+)$/.exec(text)
+  if (dotted) {
+    const parts = dotted[1].split(".").map(Number)
+    text = text.slice(0, -dotted[1].length) + `${((parts[0] << 8) | parts[1]).toString(16)}:${((parts[2] << 8) | parts[3]).toString(16)}`
+  }
+  const [head, tail] = text.split("::")
+  const h = head ? head.split(":") : []
+  const tl = tail !== undefined && tail ? tail.split(":") : []
+  const missing = 8 - h.length - tl.length
+  if (text.includes("::") ? missing < 0 : h.length !== 8) return null
+  const all = [...h, ...Array(text.includes("::") ? missing : 0).fill("0"), ...tl].map((g) => Number.parseInt(g, 16))
+  return all.length === 8 && all.every((g) => Number.isInteger(g) && g >= 0 && g <= 0xffff) ? all : null
+}
+
+export function isForbiddenAddress(ip: string): boolean {
+  if (net.isIPv4(ip)) return BLOCKED.check(ip, "ipv4")
+  if (!net.isIPv6(ip)) return true
+  const v4 = embeddedIpv4(ip)
+  if (v4 !== null) return isForbiddenAddress(v4)
+  return BLOCKED.check(ip, "ipv6")
+}
+
+/** A client ID that may be fetched: an HTTPS URL with a path, no credentials, no fragment, not an IP literal of a forbidden range. */
+export function clientIdUrl(clientId: string): URL {
+  let url: URL
+  try {
+    url = new URL(clientId)
+  } catch {
+    throw new McpClientError("client_id must be a URL")
+  }
+  if (url.protocol !== "https:" || url.pathname === "/" || url.username || url.password || url.hash || url.port) {
+    throw new McpClientError("client_id must be an https URL with a path, on the default port")
+  }
+  const host = url.hostname.replace(/^\[|\]$/g, "")
+  if (net.isIP(host) && isForbiddenAddress(host)) throw new McpClientError("client_id points to a forbidden address")
+  return url
+}
+
+/** The client a metadata document describes, checked: it names itself, and its redirect URIs are acceptable. */
+export function parseClientMetadata(clientId: string, doc: unknown): McpClient {
+  if (!doc || typeof doc !== "object") throw new McpClientError("client metadata is not an object")
+  const d = doc as Record<string, unknown>
+  if (d.client_id !== clientId) throw new McpClientError("client_id does not match the document's address")
+  const uris = d.redirect_uris
+  if (!Array.isArray(uris) || uris.length === 0 || uris.length > 20 || !uris.every((u) => typeof u === "string" && isRegistrableRedirectUri(u))) {
+    throw new McpClientError("redirect_uris missing or not acceptable")
+  }
+  const method = d.token_endpoint_auth_method
+  if (method !== undefined && method !== "none") throw new McpClientError("only public clients (token_endpoint_auth_method none) are accepted")
+  const rawName = typeof d.client_name === "string" ? d.client_name : ""
+  // Shown on the consent screen: printable text only, short.
+  const clientName = rawName.replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/g, "").trim().slice(0, 80) || new URL(clientId).hostname
+  return { clientId, clientName, redirectUris: uris as string[] }
+}
+
+// Every connection resolves the host again and refuses a forbidden address.
+const guardedAgent = new Agent({
+  connect: {
+    lookup(hostname, options, callback) {
+      dns.lookup(hostname, { all: true, verbatim: true }).then((addresses) => {
+        if (addresses.length === 0 || addresses.some((a) => isForbiddenAddress(a.address))) {
+          callback(new McpClientError("client metadata host resolves to a forbidden address"), "", 0)
+          return
+        }
+        if ((options as { all?: boolean }).all) (callback as unknown as (e: null, a: typeof addresses) => void)(null, addresses)
+        else callback(null, addresses[0].address, addresses[0].family)
+      }, (error: Error) => callback(error, "", 0))
+    },
+  },
+})
+
+const cache = new Map<string, { client: McpClient; until: number }>()
+
+/** The client behind a client ID, fetched (or from the cache). Throws McpClientError when it is not acceptable. */
+export async function resolveMcpClient(clientId: string, fetchImpl: typeof undiciFetch = undiciFetch): Promise<McpClient> {
+  const cached = cache.get(clientId)
+  if (cached && cached.until > Date.now()) return cached.client
+  const url = clientIdUrl(clientId)
+  let res: Awaited<ReturnType<typeof undiciFetch>>
+  try {
+    res = await fetchImpl(url, { dispatcher: guardedAgent, redirect: "manual", signal: AbortSignal.timeout(FETCH_TIMEOUT_MS), headers: { accept: "application/json" } })
+  } catch (error) {
+    throw new McpClientError(error instanceof McpClientError ? error.message : "client metadata could not be fetched")
+  }
+  if (res.status !== 200) throw new McpClientError(`client metadata answered ${res.status}`)
+  const declared = Number(res.headers.get("content-length") ?? "0")
+  if (declared > MAX_DOCUMENT_BYTES) throw new McpClientError("client metadata too large")
+  const reader = res.body?.getReader()
+  if (!reader) throw new McpClientError("client metadata is empty")
+  const chunks: Uint8Array[] = []
+  let size = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    size += value.byteLength
+    if (size > MAX_DOCUMENT_BYTES) {
+      await reader.cancel()
+      throw new McpClientError("client metadata too large")
+    }
+    chunks.push(value)
+  }
+  let doc: unknown
+  try {
+    doc = JSON.parse(Buffer.concat(chunks).toString("utf8"))
+  } catch {
+    throw new McpClientError("client metadata is not JSON")
+  }
+  const client = parseClientMetadata(clientId, doc)
+  if (cache.size >= CACHE_MAX_ENTRIES) cache.delete(cache.keys().next().value as string)
+  cache.set(clientId, { client, until: Date.now() + CACHE_MS })
+  return client
+}
+
+/** For tests only. */
+export function clearMcpClientCache(): void {
+  cache.clear()
+}

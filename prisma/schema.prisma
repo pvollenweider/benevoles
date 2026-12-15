@@ -12,130 +12,135 @@ datasource db {
 }
 
 model Organization {
-  id               String   @id @default(cuid())
-  name             String
-  slug             String   @unique
-  active           Boolean  @default(true)
-  volunteerCharter String?
-  hasOrgInsurance  Boolean  @default(true)
+  id                         String    @id @default(cuid())
+  name                       String
+  slug                       String    @unique
+  active                     Boolean   @default(true)
+  volunteerCharter           String?
+  hasOrgInsurance            Boolean   @default(true)
   // « Demander aux bénévoles d'accepter une convention » (#1468): on by default. Off, a public
   // sign-up asks only for the data consent, and no acceptance proof is stored. Existing
   // organisations keep the default text and behaviour.
-  volunteerConventionEnabled Boolean @default(true)
+  volunteerConventionEnabled Boolean   @default(true)
   // « Qui est inscrit » (#1068): the value a NEW event of this organisation starts with
   // (Event.shiftRosterEnabled). On by default; existing events keep their own value.
-  shiftRosterDefault Boolean @default(true)
+  shiftRosterDefault         Boolean   @default(true)
   // « Organiser les postes par secteurs » (#1147): the value a NEW event of this organisation starts
   // with (Event.sectorsEnabled), applied by the creation routes while the organisation is active
   // and not suspended. Off by default; existing events keep their own value.
-  sectorsDefault     Boolean @default(false)
+  sectorsDefault             Boolean   @default(false)
   // « Autoriser les demandes d'échange de créneaux » (#1174): the value a NEW event of this
   // organisation starts with (Event.shiftSwapsEnabled), applied by the creation routes only while
   // the beta capability « shiftSwaps » can be adopted. On by default; existing events keep theirs.
-  shiftSwapsDefault  Boolean @default(true)
+  shiftSwapsDefault          Boolean   @default(true)
   // « Protection des pauses et de la charge » (#1171, beta capability « workloadProtection »): the
   // values a NEW event of this organisation starts with ({ enabled, values }, src/lib/workload-policy.ts),
   // copied by the creation routes only while the capability can be adopted, never inherited live.
   // Null = new events start without protection. Existing events keep their own policy.
-  workloadPolicyDefault Json?
-  publicTitle      String? // headline of the public events page; null = "Bénévoles"
+  workloadPolicyDefault      Json?
+  publicTitle                String? // headline of the public events page; null = "Bénévoles"
   // IANA time zone of the organization's events (#344): shift times are local wall-clock times in
   // this zone (reminders, emails, event log, PDF export). null = deployment default (APP_TIME_ZONE).
-  timeZone         String?
+  timeZone                   String?
   // Notification settings (#381): reply-to for volunteers' answers, and which automatic emails
   // go out (src/lib/notification-settings.ts). Null = defaults.
-  replyToEmail         String?
-  notificationSettings Json?
+  replyToEmail               String?
+  notificationSettings       Json?
   // First-run checklist hidden by an admin (#369). Progress itself is derived from the data.
-  onboardingDismissedAt DateTime?
+  onboardingDismissedAt      DateTime?
   // Suspension for abuse (#810, src/lib/org-suspension.ts): set only with active = false. Never
   // lifted by « Réactiver » or a self-service flow, never erased by the nightly cleanup.
   // The reason is the operator's note, shown only in the super admin space.
-  suspendedAt      DateTime?
-  suspensionReason String?
+  suspendedAt                DateTime?
+  suspensionReason           String?
   // Grants of an organisation awaiting validation (#810, src/lib/org-approval.ts): publishing and
   // emailing third parties, separately. Null = not granted. Granted by default at creation; only
   // the self-service sign-up creates an organisation with both explicitly null.
-  publicationApprovedAt   DateTime? @default(now())
-  outboundEmailApprovedAt DateTime? @default(now())
+  publicationApprovedAt      DateTime? @default(now())
+  outboundEmailApprovedAt    DateTime? @default(now())
   // What the association wrote about itself and its need when signing up (#810): helps the
   // operator validate the space. Shown only in the super admin space; null for other spaces.
-  signupDescription String?
+  signupDescription          String?
   // « Comment avez-vous connu … ? » (#1094, src/lib/signup-source.ts), copied from the request:
   // one of SIGNUP_SOURCES, and a short precision for « Autre ». Optional; super admin only.
-  signupSource       String?
-  signupSourceDetail String?
+  signupSource               String?
+  signupSourceDetail         String?
   // When the space was created by the self-service sign-up (#810): null for any other creation.
   // Feeds the sign-up indicators of the statistics (median validation delay, unused spaces).
-  signupAt          DateTime?
+  signupAt                   DateTime?
   // Automatic validation of new spaces (#1371): when the scheduled step validated this space. Set
   // by the automatic path only (approveOrganization with the automatic actor); null otherwise.
-  autoApprovedAt         DateTime?
+  autoApprovedAt             DateTime?
   // When the operator marked that automatic validation as reviewed (#1371): the mark stays, this
   // date says it was reread. Null = « Validation automatique, à relire ».
-  autoApprovalReviewedAt DateTime?
+  autoApprovalReviewedAt     DateTime?
   // Periodic check that the space is still wanted (#811, src/lib/org-inactivity.ts): the latest
   // meaningful activity (administrators' changes, volunteers' registrations; never scheduled jobs
   // nor page views), and the latest « Conserver mon organisation », kept apart on purpose.
-  lastMeaningfulActivityAt DateTime?
-  lastRetentionConfirmedAt DateTime?
+  lastMeaningfulActivityAt   DateTime?
+  lastRetentionConfirmedAt   DateTime?
   // The operator's hand on that check (#811): nothing happens before `inactivityPostponedUntil`,
   // and an exempt organisation is never deactivated automatically (« Ne jamais désactiver »).
-  inactivityPostponedUntil DateTime?
-  inactivityExempt         Boolean   @default(false)
+  inactivityPostponedUntil   DateTime?
+  inactivityExempt           Boolean   @default(false)
   // Set when the check deactivated the space for lack of activity (#811). Only such a space can be
   // reactivated by its own administrators (« Réactiver mon espace »), and the nightly cleanup does
   // not erase it after 30 days like a space deactivated by the operator.
-  inactivityDeactivatedAt  DateTime?
+  inactivityDeactivatedAt    DateTime?
   // The procedure under way (#811, ORG_INACTIVITY=on): when the first « Souhaitez-vous conserver
   // votre espace ? » was sent (the reminders and the deactivation count from it), and how many of
   // its three emails went out. Both cleared when the procedure stops (activity, confirmation,
   // upcoming event, postponement, exclusion).
-  inactivityNoticeAt       DateTime?
-  inactivityEmailsSent     Int       @default(0)
+  inactivityNoticeAt         DateTime?
+  inactivityEmailsSent       Int       @default(0)
   // Since #1114 each of the three messages is a row of OrgInactivityStep, confirmed once a copy
   // is accepted by the relay. The planned date: start of the day (organisation's time zone) from
   // which the space may be deactivated; it only moves later. `inactivityBlockedAt`: the procedure
   // is blocked (a step not confirmed in time, or an older procedure without proof) and the
   // operator was alerted, once; cleared when it is no longer blocked. All cleared when it stops.
-  inactivityPlannedAt      DateTime?
-  inactivityBlockedAt      DateTime?
+  inactivityPlannedAt        DateTime?
+  inactivityBlockedAt        DateTime?
   // Retention of past events (#813): the notice sent 30 days before the first batch, the last batch.
-  pastEventNoticeAt DateTime?
-  pastEventBatchAt  DateTime?
+  pastEventNoticeAt          DateTime?
+  pastEventBatchAt           DateTime?
   // Valuing volunteer work (#867, src/lib/volunteer-hour-value.ts): the hourly rate the association
   // chooses (in cents) and its currency ("CHF" | "EUR"), set or cleared together, and when it was
   // last set. All null = no valuation anywhere (event summary, hours export).
-  volunteerHourRateCents    Int?
-  volunteerHourRateCurrency String?
-  volunteerHourRateSetAt    DateTime?
+  volunteerHourRateCents     Int?
+  volunteerHourRateCurrency  String?
+  volunteerHourRateSetAt     DateTime?
   // Beta access (#1168, src/lib/beta-capabilities.ts): when an owner turned on « Essayer les
   // fonctions avancées en bêta » in Paramètres, and who (AdminUser.id, no relation: the account may
   // be removed later; the OrgLog entry keeps the trace). Null = not taking part, the default.
   // Leaving clears both and only blocks new adoptions: nothing already in use changes.
-  betaOptInAt   DateTime?
-  betaOptInById String?
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  betaOptInAt                DateTime?
+  betaOptInById              String?
+  // The organiser MCP connector (#1742): off until an owner switches it on in Paramètres. Closing
+  // it refuses every assistant call at once, tokens already issued included (src/lib/mcp-auth.ts).
+  mcpEnabled                 Boolean   @default(false)
+  createdAt                  DateTime  @default(now())
+  updatedAt                  DateTime  @updatedAt
 
-  events      Event[]
-  volunteers  Volunteer[]
-  admins      AdminUser[]
-  keepLinks   OrgKeepLink[]
-  inactivitySteps OrgInactivityStep[]
-  slugHistory OrgSlugHistory[]
-  logs        OrgLog[]
-  targetedMessages TargetedMessage[]
-  sendBatches SendBatch[]
-  scheduledMessages ScheduledMessage[]
-  messageTemplates MessageTemplate[]
+  events              Event[]
+  volunteers          Volunteer[]
+  admins              AdminUser[]
+  keepLinks           OrgKeepLink[]
+  inactivitySteps     OrgInactivityStep[]
+  slugHistory         OrgSlugHistory[]
+  logs                OrgLog[]
+  targetedMessages    TargetedMessage[]
+  sendBatches         SendBatch[]
+  scheduledMessages   ScheduledMessage[]
+  messageTemplates    MessageTemplate[]
   duplicateDismissals DuplicateDismissal[]
-  charterVersions CharterVersion[]
-  logo        OrganizationLogo?
-  erasureRecords  ErasureRecord[]
-  counters    OrganizationCounter[]
-  emailLimitHits EmailLimitHit[]
-  deliveryCounts NotificationDeliveryCount[]
+  charterVersions     CharterVersion[]
+  logo                OrganizationLogo?
+  erasureRecords      ErasureRecord[]
+  counters            OrganizationCounter[]
+  emailLimitHits      EmailLimitHit[]
+  deliveryCounts      NotificationDeliveryCount[]
+  mcpGrants           McpGrant[]
+  mcpAccessLogs       McpAccessLog[]
 }
 
 // The organization's logo (#300), processed server-side (PNG or JPEG, at most 512 px on its longest
@@ -162,93 +167,93 @@ model OrgSlugHistory {
 }
 
 model Event {
-  id                  String    @id @default(cuid())
-  organizationId      String
-  slug                String
-  title               String
-  description         String?
-  location            String?
-  publicStatus        String    @default("draft")
+  id                        String    @id @default(cuid())
+  organizationId            String
+  slug                      String
+  title                     String
+  description               String?
+  location                  String?
+  publicStatus              String    @default("draft")
   // Unlisted events (#414): published and reachable by their link, but absent from the
   // organization's public page, the public list API and the sitemap (noindex). Discretion, not
   // access control: anyone with the link can open it. Independent from publicStatus.
-  isListed            Boolean   @default(true)
-  startDate           DateTime
-  endDate             DateTime
-  publicInstructions  String?
-  confirmationMessage String?
-  showSchedule        Json      @default("[]")
-  reminderMessage     String?
-  reminderSentAt      DateTime?
-  remindersEnabled    Boolean   @default(true)
+  isListed                  Boolean   @default(true)
+  startDate                 DateTime
+  endDate                   DateTime
+  publicInstructions        String?
+  confirmationMessage       String?
+  showSchedule              Json      @default("[]")
+  reminderMessage           String?
+  reminderSentAt            DateTime?
+  remindersEnabled          Boolean   @default(true)
   // Public sign-up form requires a phone number (asked by an organizer who calls volunteers on
   // the day). Only the public form: an admin adding someone by hand may not have it.
-  requirePhone        Boolean   @default(false)
+  requirePhone              Boolean   @default(false)
   // Confirmation of public sign-ups by email (#1253). Off by default, existing events included:
   // a public sign-up without proof of the address reserves its places provisionally and only
   // becomes a registration once its email link is confirmed (src/lib/signup-confirmation.ts).
-  requireEmailConfirmation Boolean @default(false)
+  requireEmailConfirmation  Boolean   @default(false)
   // Accent colour of the public page (#300, part 1): a key of the curated palette
   // (src/lib/event-accent.ts), never a free value, so the header stays readable.
-  accentColorKey      String?
+  accentColorKey            String?
   // Default view of the shifts on the public page (#1407): "auto" (the timeline from the width
   // where it stays readable, the list below; always the list for a long event), "frise" or
   // "liste". A visitor's choice, kept on the device, still wins. A validated set of values.
-  publicShiftView     String    @default("auto")
+  publicShiftView           String    @default("auto")
   // Overlapping shifts allowed for the whole event (#1467): off by default. When on, the one
   // overlap rule (src/lib/shift-overlap.ts) lets every two shifts of this event overlap, whatever
   // their postes; per-poste `Shift.overlapAllowed` values are kept and apply again when it is off.
-  overlapsAllowed     Boolean   @default(false)
+  overlapsAllowed           Boolean   @default(false)
   // Registration window (#463), independent from publication: a published event can be visible
   // while sign-ups are closed. Open by default so existing events keep working; copies and
   // templates start closed. Optional schedule, as instants (entered in the organisation's zone).
-  registrationsOpen    Boolean   @default(true)
-  registrationOpensAt  DateTime?
-  registrationClosesAt DateTime?
+  registrationsOpen         Boolean   @default(true)
+  registrationOpensAt       DateTime?
+  registrationClosesAt      DateTime?
   // Coordinates of the place (#191): typed once, shown as a map link; default for the shifts.
-  latitude            Float?
-  longitude           Float?
+  latitude                  Float?
+  longitude                 Float?
   // Day-of contact (#560): whom registered volunteers call on site when their shift has no
   // contact of its own. Shown only to registered volunteers (personal page, reminders,
   // individual printed sheet), never on the public page, the public API or metadata.
-  dayContactName      String?
-  dayContactPhone     String?
+  dayContactName            String?
+  dayContactPhone           String?
   // Self-cancellation deadline (#946): how long before each shift's start a confirmed
   // volunteer can still cancel with their personal link. Both null (or 0) = until the shift starts,
   // the default for every event; never after the start. Days are calendar days in the
   // organisation's zone, hours a duration on top. Admin removal is never limited by it.
-  cancelDeadlineDays  Int?
-  cancelDeadlineHours Int?
+  cancelDeadlineDays        Int?
+  cancelDeadlineHours       Int?
   // Shift roster between volunteers (#1068): when on, the event's identified viewers (confirmed
   // volunteers, invited members) see « Aline M. » for the volunteers who opted in (RosterConsent).
   // New events start with Organization.shiftRosterDefault, set by the creation routes; the column
   // default stays false (existing events and seeds keep their value). Turning it on shows nobody
   // by itself, and nobody is opted in on their behalf.
-  shiftRosterEnabled  Boolean   @default(false)
+  shiftRosterEnabled        Boolean   @default(false)
   // Sectors grouping several postes (#1147, src/lib/sectors.ts). The option can be turned on while
   // the organisation is active and not suspended, and off as long as no sector was saved.
   // `sectorsAdoptedAt` is set in the same transaction as the first saved sector, under a row lock
   // on this event (src/lib/sector-adoption.ts): from then on the event keeps the sector structure,
   // even with every sector archived, and the option can no longer be turned off.
-  sectorsEnabled      Boolean   @default(false)
-  sectorsAdoptedAt    DateTime?
+  sectorsEnabled            Boolean   @default(false)
+  sectorsAdoptedAt          DateTime?
   // Group the shifts by sector on the sign-up page (#1469): off by default, so sector names, written
   // under the promise that volunteers never see them, become public only when an organiser chooses
   // it. Read only once the event adopted sectors (src/lib/public-event.ts).
-  publicSectorGrouping Boolean  @default(false)
+  publicSectorGrouping      Boolean   @default(false)
   // Shift swaps between volunteers (#1174, beta capability « shiftSwaps », src/lib/shift-swaps.ts):
   // two confirmed volunteers of the same poste trade their shifts. Off for every existing event
   // (column default); a new event starts with Organization.shiftSwapsDefault while the capability
   // can be adopted. `shiftSwapsApproval`: every swap waits for an organiser's approval, not only
   // those involving a shift « sur validation ».
-  shiftSwapsEnabled   Boolean   @default(false)
-  shiftSwapsApproval  Boolean   @default(false)
+  shiftSwapsEnabled         Boolean   @default(false)
+  shiftSwapsApproval        Boolean   @default(false)
   // Protection des pauses et de la charge (#1171, beta capability « workloadProtection »,
   // src/lib/workload-policy.ts): when on, every assignment path refuses a change that leaves a
   // person over the event's limits. `workloadPolicy` is the versioned policy, the time zone
   // snapshotted when protection was turned on; an enabled event whose policy does not parse refuses
   // every new commitment (fail closed). Off for every existing event (column default).
-  workloadProtectionEnabled Boolean @default(false)
+  workloadProtectionEnabled Boolean   @default(false)
   workloadPolicy            Json?
   // Dated availability (#1146, lot A, beta capability « availability », src/lib/event-availability.ts):
   // each person asked gives free time ranges per date of the event (AvailabilityRequest). Off for
@@ -262,32 +267,32 @@ model Event {
   availabilityTimeZone      String?
   availabilityDeadline      DateTime?
   // Retention of past events (#813): when its registrations were anonymised, 3 years after its end.
-  personalDataAnonymizedAt DateTime?
-  createdAt           DateTime  @default(now())
-  updatedAt           DateTime  @updatedAt
+  personalDataAnonymizedAt  DateTime?
+  createdAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @updatedAt
 
-  organization  Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  shifts        Shift[]
-  shiftRecurrences ShiftRecurrence[]
-  registrations Registration[]
-  memberInvites MemberInvite[]
-  logs          EventLog[]
-  pages         EventPage[]
-  sectorLeaders SectorLeader[]
-  milestones    EventMilestone[]
-  targetedMessages TargetedMessage[]
-  sendBatches      SendBatch[]
-  scheduledMessages   ScheduledMessage[]
-  questions        EventQuestion[]
-  questionAnswers  QuestionAnswer[]
-  groupLinks       EventGroupLink[]
-  shiftShareLinks  ShiftShareLink[]
-  rosterConsents   RosterConsent[]
-  signupConfirmations SignupConfirmation[]
-  sectors          Sector[]
-  places           EventPlace[]
-  volunteerLimits  EventVolunteerLimit[]
-  shiftSwapRequests ShiftSwapRequest[]
+  organization         Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  shifts               Shift[]
+  shiftRecurrences     ShiftRecurrence[]
+  registrations        Registration[]
+  memberInvites        MemberInvite[]
+  logs                 EventLog[]
+  pages                EventPage[]
+  sectorLeaders        SectorLeader[]
+  milestones           EventMilestone[]
+  targetedMessages     TargetedMessage[]
+  sendBatches          SendBatch[]
+  scheduledMessages    ScheduledMessage[]
+  questions            EventQuestion[]
+  questionAnswers      QuestionAnswer[]
+  groupLinks           EventGroupLink[]
+  shiftShareLinks      ShiftShareLink[]
+  rosterConsents       RosterConsent[]
+  signupConfirmations  SignupConfirmation[]
+  sectors              Sector[]
+  places               EventPlace[]
+  volunteerLimits      EventVolunteerLimit[]
+  shiftSwapRequests    ShiftSwapRequest[]
   availabilityRequests AvailabilityRequest[]
   availabilityDays     AvailabilityDay[]
   availabilityRanges   AvailabilityRange[]
@@ -311,12 +316,12 @@ model Event {
 // event, and two rows may not resolve to the same number of hours; checked by the pure validator.
 // `displayOrder` is the order the settings screen will show (PR 2); `id` stays stable across edits.
 model EventReminderRule {
-  id           String   @id @default(cuid())
+  id           String    @id @default(cuid())
   eventId      String
   unit         String // "hours" | "days"
   value        Int
-  enabled      Boolean  @default(true)
-  displayOrder Int      @default(0)
+  enabled      Boolean   @default(true)
+  displayOrder Int       @default(0)
   // A removed rule that already sent at least one occurrence, or has one of its emails in flight
   // (`sending`), is archived instead of deleted (#1139): the history keeps protecting those
   // volunteers if the same delay is recreated. Null means active; an archived rule is hidden, never
@@ -327,10 +332,10 @@ model EventReminderRule {
   // place taken after that instant). Null on rows written before the column: `createdAt` applies.
   // `updatedAt` cannot serve: every save rewrites each kept row, an unchanged one included.
   activeSince  DateTime?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
-  event       Event               @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  event       Event                @relation(fields: [eventId], references: [id], onDelete: Cascade)
   occurrences ReminderOccurrence[]
 
   @@index([eventId, displayOrder])
@@ -716,14 +721,14 @@ model EventPage {
 // giving admin access to the rest of the event. Read-only on purpose: no mutation surface
 // to secure yet. Several leaders can share a scope, and one person can lead several (one row each).
 model SectorLeader {
-  id        String   @id @default(cuid())
-  eventId   String
-  roleName  String?
+  id          String   @id @default(cuid())
+  eventId     String
+  roleName    String?
   // NO ACTION: a sector is never deleted while it has leaders (the app archives sectors), and the
   // event's cascade still removes both in one statement.
-  sectorId  String?
-  name      String
-  email     String
+  sectorId    String?
+  name        String
+  email       String
   // Access token of the personal link (#290). Looked up by `…Hash` (SHA-256); re-sent from
   // `…Enc` (AES-256-GCM, key TOKEN_ENCRYPTION_KEY, see src/lib/token-vault.ts). `…Legacy` is the
   // former clear-text column: only filled when no key is configured, and emptied by the cleanup
@@ -731,7 +736,7 @@ model SectorLeader {
   tokenLegacy String?  @map("token")
   tokenHash   String   @unique
   tokenEnc    String?
-  createdAt DateTime @default(now())
+  createdAt   DateTime @default(now())
 
   event  Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
   sector Sector? @relation(fields: [sectorId], references: [id], onDelete: NoAction)
@@ -800,19 +805,19 @@ model ShiftShareLink {
 // now, not surfaced to sector leaders (#186) — most milestones cut across the whole event, not
 // one role. Sorted by dueDate, not a manual displayOrder like EventPage/Shift.
 model EventMilestone {
-  id        String   @id @default(cuid())
-  eventId   String
-  title     String
-  dueDate   DateTime
-  done      Boolean  @default(false)
+  id              String    @id @default(cuid())
+  eventId         String
+  title           String
+  dueDate         DateTime
+  done            Boolean   @default(false)
   // Who is in charge (#985): an admin account of the event's organisation, active when chosen
   // (checked by the API, src/lib/milestones.ts). Cleared when the account is deleted.
-  ownerId   String?
+  ownerId         String?
   // When the owner was emailed that the due date approaches (cron reminders, #985). Reset when
   // the owner or the due date changes, so the new owner or date gets its own reminder.
   ownerRemindedAt DateTime?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   event Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
   owner AdminUser? @relation(fields: [ownerId], references: [id], onDelete: SetNull)
@@ -847,9 +852,9 @@ model EventLog {
   // it follows this chain, it does not guess one from proximity.
   createdAt     DateTime @default(now())
 
-  event     Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  causedBy  EventLog?  @relation("LogCausality", fields: [causedByLogId], references: [id], onDelete: SetNull)
-  caused    EventLog[] @relation("LogCausality")
+  event    Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  causedBy EventLog?  @relation("LogCausality", fields: [causedByLogId], references: [id], onDelete: SetNull)
+  caused   EventLog[] @relation("LogCausality")
 
   @@index([eventId, createdAt])
   @@index([causedByLogId])
@@ -979,57 +984,57 @@ model ProductUpdateSend {
 }
 
 model Shift {
-  id              String   @id @default(cuid())
-  eventId         String
-  roleName        String
-  label           String
-  description     String?
-  date            DateTime
-  startTime       String
-  endTime         String
-  capacity        Int
+  id                 String   @id @default(cuid())
+  eventId            String
+  roleName           String
+  label              String
+  description        String?
+  date               DateTime
+  startTime          String
+  endTime            String
+  capacity           Int
   // Minimum of people the shift can run with (#949): 1 ≤ minVolunteers ≤ capacity. Null = the same
   // as capacity, so a shift without a minimum behaves as before (« complet » or not). Only the
   // organizers see it (below minimum, minimum reached, full); the public page shows free places only.
-  minVolunteers   Int?
-  status          String   @default("open")
-  locationDetails String?
-  displayOrder    Int      @default(0)
-  internalNotes   String?
-  waitlistEnabled Boolean  @default(false)
+  minVolunteers      Int?
+  status             String   @default("open")
+  locationDetails    String?
+  displayOrder       Int      @default(0)
+  internalNotes      String?
+  waitlistEnabled    Boolean  @default(false)
   // Sign-up approval (#484): a public sign-up becomes a request (status "requested") that holds
   // a spot until an organizer accepts it (→ active) or refuses it (→ refused).
-  requiresApproval Boolean @default(false)
+  requiresApproval   Boolean  @default(false)
   // Practical info for the volunteers of this shift (#397), shown with the place
   // (locationDetails) in the confirmation email, the reminders, the personal page and the
   // public sign-up recap. Short by design: no mission sheets, files or workflows. Longer
   // practical content belongs to an EventPage (#1324), optionally attached to the shift's
   // poste (EventPage.roleNames), which this field links to instead of holding it.
-  contactName     String?
-  contactPhone    String?
-  instructions    String?
+  contactName        String?
+  contactPhone       String?
+  instructions       String?
   // Coordinates of the meeting point (#191); null = the event's.
-  latitude        Float?
-  longitude       Float?
+  latitude           Float?
+  longitude          Float?
   // Minimum age to self-register, in years — see issue #192. Enforced server-side at
   // registration (Volunteer.birthDate, collected on the public form only when at least one
   // selected shift requires it). Not proactively greyed out on the public timeline: we don't
   // know a first-time visitor's age until they fill the form, so the timeline shows it as an
   // informational badge instead — see DayTimeline.tsx.
-  minAge          Int?
+  minAge             Int?
   // Admin override for the role's display color — a key into the curated palette in
   // src/lib/roles.tsx (never a raw hex/CSS color: every option there is pre-checked for AA
   // contrast with the white bar text). Null falls back to the existing keyword/hash-based
   // default. Shared per role, set uniformly across its shifts — see displayOrder above and
   // issue #219.
-  colorKey        String?
+  colorKey           String?
   // Optional limit of shifts per volunteer for this role (#466): live registrations (confirmed,
   // offered, waitlist) of one volunteer on the role's shifts of the event. Shared per role, set
   // uniformly across its shifts like colorKey. Null = no limit.
-  maxPerVolunteer Int?
+  maxPerVolunteer    Int?
   // Role reserved to members with one of these tags (#470), checked from the member invitation at
   // sign-up. Shared per role like colorKey. Empty = open to everyone.
-  reservedTags    String[] @default([])
+  reservedTags       String[] @default([])
   // Role reserved to volunteers who answered one choice question of the event (#962): the question
   // (an EventQuestion of the same event, asked to every volunteer, not a follow-up) and the accepted
   // answers among its choices. Shared per role like colorKey, set on every shift by the role route.
@@ -1044,40 +1049,40 @@ model Shift {
   // (src/lib/shift-overlap.ts). Shared per role like colorKey: set on every shift of the role by the
   // role route, taken by a shift created in (or moved to) the role (src/lib/role-settings.ts, like
   // colorKey, maxPerVolunteer, reservedTags and displayOrder, #1002), and by event duplication.
-  overlapAllowed  Boolean  @default(false)
+  overlapAllowed     Boolean  @default(false)
   // Role « Attribué par l'organisation uniquement » (#1145): its shifts are never offered publicly
   // (public page and API, group links, embeds, invitations) and the public sign-up refuses them;
   // organisers add people by hand. A role is assigned-only as soon as one of its live shifts is
   // (src/lib/role-assignment.ts). Shared per role like colorKey (role route, src/lib/role-settings.ts,
   // event and shift duplication). False = public behaviour unchanged.
-  assignedOnly    Boolean  @default(false)
+  assignedOnly       Boolean  @default(false)
   // « Repas sur le pouce possible » (#1171, lot 2): the meal can be taken during this mission, so
   // it does not take time out of a meal window of the workload protection; it still counts as work.
   // Per shift (one poste can differ from one day to another); the poste screen sets it on all of
   // its shifts at once. False = the meal needs time without this mission.
-  mealOnTheGo     Boolean  @default(false)
+  mealOnTheGo        Boolean  @default(false)
   // Place of the mission (#1171, lot 2): an EventPlace of the same event, or null (not checked for
   // the travel margin). Per shift (one poste can run on several stages). SetNull covers a manual
   // cleanup only: the app archives places, an archived place stays on its shifts and is checked.
-  placeId         String?
+  placeId            String?
   // Recurring permanence (#866) this shift was generated by; null for a shift created on its own.
   // Kept on the shift when the rule is deleted (SetNull): the shift and its registrations stay.
-  recurrenceId    String?
+  recurrenceId       String?
   // Sector of the poste (#1147): shared per role like colorKey (role route, src/lib/role-settings.ts,
   // shift creation, event duplication), null = « Sans secteur ». Shown to organisers only.
-  sectorId        String?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  sectorId           String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
 
-  event         Event            @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  reservedQuestion EventQuestion? @relation(fields: [reservedQuestionId], references: [id], onDelete: SetNull)
-  recurrence    ShiftRecurrence? @relation(fields: [recurrenceId], references: [id], onDelete: SetNull)
-  sector        Sector?          @relation(fields: [sectorId], references: [id], onDelete: SetNull)
-  place         EventPlace?      @relation(fields: [placeId], references: [id], onDelete: SetNull)
-  registrations Registration[]
-  shareLink     ShiftShareLink?
+  event            Event             @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  reservedQuestion EventQuestion?    @relation(fields: [reservedQuestionId], references: [id], onDelete: SetNull)
+  recurrence       ShiftRecurrence?  @relation(fields: [recurrenceId], references: [id], onDelete: SetNull)
+  sector           Sector?           @relation(fields: [sectorId], references: [id], onDelete: SetNull)
+  place            EventPlace?       @relation(fields: [placeId], references: [id], onDelete: SetNull)
+  registrations    Registration[]
+  shareLink        ShiftShareLink?
   draftAssignments DraftAssignment[]
-  declines      ShiftDecline[]
+  declines         ShiftDecline[]
 
   @@index([recurrenceId])
   @@index([sectorId])
@@ -1118,22 +1123,22 @@ model ShiftRecurrence {
 }
 
 model Volunteer {
-  id             String   @id @default(cuid())
-  organizationId String?
-  firstName      String
-  lastName       String
-  email          String?
-  phone          String?
-  tags           String[] @default([])
-  active         Boolean  @default(true)
-  notes          String?
+  id                  String    @id @default(cuid())
+  organizationId      String?
+  firstName           String
+  lastName            String
+  email               String?
+  phone               String?
+  tags                String[]  @default([])
+  active              Boolean   @default(true)
+  notes               String?
   // Collected only when the volunteer selects a shift with a minimum age (Shift.minAge, #192) —
   // never asked upfront for everyone. Kept on the profile (not re-asked every event) once given.
-  birthDate      DateTime?
+  birthDate           DateTime?
   // Optional general availability (#402): "morning" / "afternoon" / "evening", and a short note
   // on exceptions. Read by organizers when placing someone by hand; never used to match or filter
   // automatically, and not asked on the public form.
-  availabilityPeriods String[] @default([])
+  availabilityPeriods String[]  @default([])
   availabilityNote    String?
   // Member merge (#600): set once this record was absorbed into another one, confirmed by an
   // organizer as the same person. `mergedIntoId` is the mapping old ids resolve through
@@ -1141,13 +1146,13 @@ model Volunteer {
   // (src/lib/retention.ts) — purged by the cleanup cron like the rest of the merge data. A merged
   // record is always `active: false` and has every personal field cleared (names emptied, email
   // null, phone/notes/birthDate/tags/availability cleared) — see src/lib/member-merge-transaction.ts.
-  mergedIntoId   String?
-  mergedAt       DateTime?
+  mergedIntoId        String?
+  mergedAt            DateTime?
   // Erasure of personal data (#516, owner decision 2026-10-05: anonymise, not delete): set once the
   // record was emptied (names « Bénévole effacé », every other personal field cleared, inactive)
   // while its registrations stay for counts, hours and history. Never cleared again; an erased
   // record can't be edited, merged or erased twice. See src/lib/member-erasure-transaction.ts.
-  erasedAt       DateTime?
+  erasedAt            DateTime?
   // Organisation-wide personal link (#1429, lot A): one token per volunteer and organisation that
   // opens /mes-inscriptions/<token>, listing every upcoming registration of this member in the
   // organisation, recent and future events alike. Issued lazily when first needed (lost link, renewal,
@@ -1155,32 +1160,32 @@ model Volunteer {
   // `…Hash` for lookup (SHA-256), `…Enc` (AES-256-GCM, TOKEN_ENCRYPTION_KEY) to re-send it,
   // `…Legacy` only while no key is configured. Rotated on address correction, merge, erasure and
   // link regeneration; « Renouveler mon lien » replaces it. See src/lib/org-link.ts.
-  orgLinkTokenHash   String?  @unique
-  orgLinkTokenEnc    String?
-  orgLinkTokenLegacy String?
-  orgLinkIssuedAt    DateTime?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  orgLinkTokenHash    String?   @unique
+  orgLinkTokenEnc     String?
+  orgLinkTokenLegacy  String?
+  orgLinkIssuedAt     DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
 
-  organization  Organization?  @relation(fields: [organizationId], references: [id], onDelete: SetNull)
-  registrations     Registration[]
-  reminderOccurrences ReminderOccurrence[]
-  signupConfirmations SignupConfirmation[]
-  invites           MemberInvite[]
-  shiftDeclines     ShiftDecline[]
-  pushSubscriptions PushSubscription[]
-  questionAnswers   QuestionAnswer[]
-  deliveryOutcomes  DeliveryOutcome[]
-  rosterConsents    RosterConsent[]
-  workloadLimits    EventVolunteerLimit[]
-  availabilityRequests AvailabilityRequest[]
-  draftAssignments  DraftAssignment[]
-  proposalTargets   EventVolunteerTarget[]
-  mergedInto        Volunteer?     @relation("VolunteerMerge", fields: [mergedIntoId], references: [id], onDelete: SetNull)
-  mergedFrom        Volunteer[]    @relation("VolunteerMerge")
+  organization           Organization?          @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  registrations          Registration[]
+  reminderOccurrences    ReminderOccurrence[]
+  signupConfirmations    SignupConfirmation[]
+  invites                MemberInvite[]
+  shiftDeclines          ShiftDecline[]
+  pushSubscriptions      PushSubscription[]
+  questionAnswers        QuestionAnswer[]
+  deliveryOutcomes       DeliveryOutcome[]
+  rosterConsents         RosterConsent[]
+  workloadLimits         EventVolunteerLimit[]
+  availabilityRequests   AvailabilityRequest[]
+  draftAssignments       DraftAssignment[]
+  proposalTargets        EventVolunteerTarget[]
+  mergedInto             Volunteer?             @relation("VolunteerMerge", fields: [mergedIntoId], references: [id], onDelete: SetNull)
+  mergedFrom             Volunteer[]            @relation("VolunteerMerge")
   // Possible-duplicate dismissals (#601) naming this record as either side of the pair.
-  duplicateDismissalsAsA DuplicateDismissal[] @relation("DuplicateDismissalA")
-  duplicateDismissalsAsB DuplicateDismissal[] @relation("DuplicateDismissalB")
+  duplicateDismissalsAsA DuplicateDismissal[]   @relation("DuplicateDismissalA")
+  duplicateDismissalsAsB DuplicateDismissal[]   @relation("DuplicateDismissalB")
 
   // Also unique case-insensitively: "Volunteer_organizationId_email_ci_key" on lower(trim(email)), created by migration
   // 20260930110000_email_case_insensitive_unique (#342). Expression indexes can't be declared here;
@@ -1192,72 +1197,72 @@ model Volunteer {
 }
 
 model Registration {
-  id               String    @id @default(cuid())
-  eventId          String
-  shiftId          String
-  volunteerId      String
-  status           String    @default("active")
-  source           String    @default("public_form")
-  comment          String?
+  id                   String    @id @default(cuid())
+  eventId              String
+  shiftId              String
+  volunteerId          String
+  status               String    @default("active")
+  source               String    @default("public_form")
+  comment              String?
   // Phone given on the public form for this registration. The volunteer profile is only updated
   // with proof of email ownership (#285), so without this a phone the event requires
   // (Event.requirePhone) would be lost for an already-known volunteer. Displayed in priority
   // over the profile's phone — see contactPhone() in src/lib/contact-phone.ts.
-  phone            String?
+  phone                String?
   // Access token of the personal link (#290). Looked up by `…Hash` (SHA-256); re-sent from
   // `…Enc` (AES-256-GCM, key TOKEN_ENCRYPTION_KEY, see src/lib/token-vault.ts). `…Legacy` is the
   // former clear-text column: only filled when no key is configured, and emptied by the cleanup
   // cron once one is, so a DB dump alone yields no usable link.
-  editTokenLegacy  String?   @map("editToken")
-  editTokenHash    String    @unique
-  editTokenEnc     String?
-  reminderJ2Sent   DateTime?
-  reminderJ1Sent   DateTime?
-  reminderDdSent   DateTime?
-  waitingPosition  Int?
-  waitingOfferedAt DateTime?
-  waitingExpiresAt DateTime?
+  editTokenLegacy      String?   @map("editToken")
+  editTokenHash        String    @unique
+  editTokenEnc         String?
+  reminderJ2Sent       DateTime?
+  reminderJ1Sent       DateTime?
+  reminderDdSent       DateTime?
+  waitingPosition      Int?
+  waitingOfferedAt     DateTime?
+  waitingExpiresAt     DateTime?
   // Lightweight check-in (#399): when the organizer marked this person present on site. Null
   // until then; cleared by « Annuler la présence ». No terminals, badges or access control.
-  checkedInAt      DateTime?
+  checkedInAt          DateTime?
   // Explicit attendance (#1141): "absent" when an organizer recorded that the person did not come
   // (checkedInAt stays null), "left_early" when the person came and left before the end (checkedInAt
   // stays set; no departure time or duration is stored). Null for expected and present. Cleared by
   // « Annuler l'absence » or « Annuler le départ ».
-  attendanceStatus String?
+  attendanceStatus     String?
   // When the absence or the departure was recorded (server time), and the AdminUser who recorded
   // it. `attendanceBy` is a plain string, not a foreign key: the account may be deleted later, the
   // event log keeps the name.
-  attendanceAt     DateTime?
-  attendanceBy     String?
+  attendanceAt         DateTime?
+  attendanceBy         String?
   // Last email carrying the personal link (confirmation or re-send), for the personal page (#376).
-  linkEmailedAt    DateTime?
+  linkEmailedAt        DateTime?
   // Proof of acceptance of the volunteer charter at public sign-up (#569): SHA-256 of the exact
   // text shown (src/lib/charter-hash.ts; resolved back to its text via CharterVersion) and when.
   // Null for a registration added by an admin (source "admin_manual"): no volunteer consent was
   // given there, so nothing is recorded.
-  charterAcceptedHash String?
-  charterAcceptedAt   DateTime?
+  charterAcceptedHash  String?
+  charterAcceptedAt    DateTime?
   // The group link (#947) the public sign-up came through, set by the server from the link's code;
   // null for the main link, an admin addition, or once that group link is deleted.
-  groupLinkId      String?
+  groupLinkId          String?
   // The shift share link (#1386) the public sign-up came through, set by the server from the
   // link's code; null otherwise, or once that shift link is deleted.
-  shiftShareLinkId String?
+  shiftShareLinkId     String?
   // Provisional reservation awaiting confirmation by email (#1253). Null for any other
   // registration; set on the places held while the volunteer proves the address.
   signupConfirmationId String?
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
 
-  event     Event           @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  shift     Shift           @relation(fields: [shiftId], references: [id], onDelete: Cascade)
-  volunteer Volunteer       @relation(fields: [volunteerId], references: [id])
-  groupLink EventGroupLink? @relation(fields: [groupLinkId], references: [id], onDelete: SetNull)
-  shiftShareLink ShiftShareLink? @relation(fields: [shiftShareLinkId], references: [id], onDelete: SetNull)
+  event              Event               @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  shift              Shift               @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  volunteer          Volunteer           @relation(fields: [volunteerId], references: [id])
+  groupLink          EventGroupLink?     @relation(fields: [groupLinkId], references: [id], onDelete: SetNull)
+  shiftShareLink     ShiftShareLink?     @relation(fields: [shiftShareLinkId], references: [id], onDelete: SetNull)
   signupConfirmation SignupConfirmation? @relation(fields: [signupConfirmationId], references: [id], onDelete: SetNull)
-  swapRequests      ShiftSwapRequest[] @relation("SwapRequester")
-  swapCounterOffers ShiftSwapRequest[] @relation("SwapCounterpart")
+  swapRequests       ShiftSwapRequest[]  @relation("SwapRequester")
+  swapCounterOffers  ShiftSwapRequest[]  @relation("SwapCounterpart")
 
   // One live registration per volunteer and shift (#264). Partial: cancelled rows are kept for
   // history, and a volunteer may cancel then register again. Backstops the route-level check,
@@ -1273,7 +1278,6 @@ model Registration {
   @@index([signupConfirmationId])
 }
 
-
 // A public sign-up waiting for its email address to be proven (#1253), when the event asks for it
 // (Event.requireEmailConfirmation). One row per request (address + event), covering every shift
 // chosen: the places it holds are Registration rows with status "unconfirmed" and this id; the
@@ -1283,43 +1287,43 @@ model Registration {
 // first shift's start). `cancelledAt` says the request was replaced, expired or withdrawn; a
 // confirmation is idempotent and keeps its recorded counts.
 model SignupConfirmation {
-  id              String    @id @default(cuid())
-  eventId         String
-  volunteerId     String
-  email           String
-  firstName       String
-  lastName        String
-  phone           String?
-  birthDate       DateTime?
-  comment         String?
-  tokenHash       String    @unique
-  expiresAt       DateTime
-  confirmedAt     DateTime?
-  cancelledAt     DateTime?
+  id                  String    @id @default(cuid())
+  eventId             String
+  volunteerId         String
+  email               String
+  firstName           String
+  lastName            String
+  phone               String?
+  birthDate           DateTime?
+  comment             String?
+  tokenHash           String    @unique
+  expiresAt           DateTime
+  confirmedAt         DateTime?
+  cancelledAt         DateTime?
   // "replaced" (a newer request for the same address), "expired" (the cron), "withdrawn" (an
   // organiser cancelled every held place).
-  cancelReason    String?
+  cancelReason        String?
   // The statuses recorded at the click, so a repeated click shows the same result.
-  resultActive    Int?
-  resultRequested Int?
-  resultWaiting   Int?
+  resultActive        Int?
+  resultRequested     Int?
+  resultWaiting       Int?
   // Proof of acceptance stored until the confirmation creates the registrations (#569); null when
   // the organisation asks for no convention (#1468).
   charterAcceptedHash String?
   charterAcceptedAt   DateTime?
-  groupLinkId     String?
-  source          String    @default("public_form")
+  groupLinkId         String?
+  source              String    @default("public_form")
   // The shifts that were full with a waitlist at the request: only listed in the email, entered
   // in the waitlist when the volunteer confirms (their rank is taken then).
-  waitlistShiftIds String[] @default([])
+  waitlistShiftIds    String[]  @default([])
   // Custom answers (#483) kept until the confirmation, by question id.
-  answers         Json?
-  rosterNameVisible   Boolean @default(false)
+  answers             Json?
+  rosterNameVisible   Boolean   @default(false)
   rosterNoticeVersion String?
-  createdAt       DateTime  @default(now())
+  createdAt           DateTime  @default(now())
 
-  event     Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  volunteer Volunteer @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+  event         Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  volunteer     Volunteer      @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
   registrations Registration[]
 
   @@unique([eventId, email], map: "SignupConfirmation_pending_key", where: raw("confirmedAt IS NULL AND cancelledAt IS NULL"))
@@ -1368,8 +1372,8 @@ model ShiftSwapRequest {
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
 
-  event        Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  registration Registration  @relation("SwapRequester", fields: [registrationId], references: [id], onDelete: Cascade)
+  event               Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  registration        Registration  @relation("SwapRequester", fields: [registrationId], references: [id], onDelete: Cascade)
   counterRegistration Registration? @relation("SwapCounterpart", fields: [counterRegistrationId], references: [id], onDelete: SetNull)
 
   // One open request per registration, on either side (the other side's exclusivity is checked
@@ -1382,22 +1386,22 @@ model ShiftSwapRequest {
 }
 
 model MemberInvite {
-  id          String    @id @default(cuid())
-  eventId     String
-  volunteerId String
+  id             String    @id @default(cuid())
+  eventId        String
+  volunteerId    String
   // Access token of the personal link (#290). Looked up by `…Hash` (SHA-256); re-sent from
   // `…Enc` (AES-256-GCM, key TOKEN_ENCRYPTION_KEY, see src/lib/token-vault.ts). `…Legacy` is the
   // former clear-text column: only filled when no key is configured, and emptied by the cleanup
   // cron once one is, so a DB dump alone yields no usable link.
-  tokenLegacy String?   @map("token")
-  tokenHash   String    @unique
-  tokenEnc    String?
-  sentAt      DateTime  @default(now())
-  usedAt      DateTime?
+  tokenLegacy    String?   @map("token")
+  tokenHash      String    @unique
+  tokenEnc       String?
+  sentAt         DateTime  @default(now())
+  usedAt         DateTime?
   // Set when the member answers « Je ne suis pas disponible » from the invite link (#558); never
   // from the admin side. Cleared when they register from the same link (change of mind), but a
   // later withdrawal of all their shifts does not set it back (product decision, #558).
-  declinedAt  DateTime?
+  declinedAt     DateTime?
   // When the invitation email was last sent again (#1105): a reminder (« Relancer les invités sans
   // réponse ») or a new invitation of someone already invited. With `sentAt`, it keeps a reminder
   // from emailing the same person twice within 48 h (src/lib/invitation-sending.ts).
@@ -1454,28 +1458,28 @@ model ErasureRecord {
 // NotificationPayload given to sendNotification (recipient + template data, so it holds PII):
 // rows are deleted once sent (cleanup cron), and failed ones after 30 days.
 model NotificationOutbox {
-  id            String    @id @default(cuid())
-  payload       Json
-  status        String    @default("pending") // "pending" | "sending" | "sent" | "failed" | "cancelled" (#814)
-  attempts      Int       @default(0)
-  nextAttemptAt DateTime  @default(now())
+  id                String             @id @default(cuid())
+  payload           Json
+  status            String             @default("pending") // "pending" | "sending" | "sent" | "failed" | "cancelled" (#814)
+  attempts          Int                @default(0)
+  nextAttemptAt     DateTime           @default(now())
   // The delivery's own constraint (#1139): retry backoff or sending-limit hold. A custom reminder
   // also has a shift deadline; nextAttemptAt is the later of the two, so a shift moved back earlier
   // can advance the row without losing a retry or a hold. Null when there is no such constraint.
   deliveryNotBefore DateTime?
-  claimedAt     DateTime?
-  lastError     String?
+  claimedAt         DateTime?
+  lastError         String?
   // Optional business key (#315): the same notification enqueued twice (retried request,
   // repeated trigger) is stored once. Nullable and unique, so rows without a key never collide.
-  dedupeKey     String?   @unique
-  sentAt        DateTime?
-  createdAt     DateTime  @default(now())
+  dedupeKey         String?            @unique
+  sentAt            DateTime?
+  createdAt         DateTime           @default(now())
   // The organization the notification belongs to (#382), for the admin delivery page. Nullable:
   // rows enqueued before the column existed, and the rare system-level ones.
-  organizationId String?
+  organizationId    String?
   // The targeted message this email belongs to (#467), for its delivery summary.
   targetedMessageId String?
-  targetedMessage   TargetedMessage? @relation(fields: [targetedMessageId], references: [id], onDelete: SetNull)
+  targetedMessage   TargetedMessage?   @relation(fields: [targetedMessageId], references: [id], onDelete: SetNull)
   // Last time a sending limit held this email back (#1100); null = never held. Lets one email
   // held several times count once per hour in EmailLimitHit, and tells « still held » apart.
   lastHeldAt        DateTime?
@@ -1483,7 +1487,7 @@ model NotificationOutbox {
   firstHeldAt       DateTime?
   // The batch it was sent with (#1101): invitations, a reminder, a message to volunteers.
   sendBatchId       String?
-  sendBatch         SendBatch? @relation(fields: [sendBatchId], references: [id], onDelete: SetNull)
+  sendBatch         SendBatch?         @relation(fields: [sendBatchId], references: [id], onDelete: SetNull)
   // The inactivity step this copy belongs to (#1114): its « sent » confirms the step.
   inactivityStepId  String?
   inactivityStep    OrgInactivityStep? @relation(fields: [inactivityStepId], references: [id], onDelete: SetNull)
@@ -1555,46 +1559,46 @@ model MessageTemplate {
 // or not. At most a few per event. A question with answers is never deleted: removing it archives
 // it (archivedAt), so the answers stay for the admin views and exports until the event goes.
 model EventQuestion {
-  id         String    @id @default(cuid())
-  eventId    String
-  position   Int       @default(0)
-  label      String
+  id               String    @id @default(cuid())
+  eventId          String
+  position         Int       @default(0)
+  label            String
   // "text" | "yesno" | "single" | "multiple" | "number"
-  type       String
-  options    String[]  @default([])
-  required   Boolean   @default(false)
+  type             String
+  options          String[]  @default([])
+  required         Boolean   @default(false)
   // Bounds of a "number" question (#1015), whole numbers 0 or more: null minValue means 0, null
   // maxValue no upper bound. Null for the other types.
-  minValue   Int?
-  maxValue   Int?
+  minValue         Int?
+  maxValue         Int?
   // Poste the question concerns (#984, part 3): a volunteer's later change of their answer goes to
   // that role's sector leaders instead of the organisers. Roles have no table (they are the
   // roleName shared by shifts), so this is the name, kept in step like EventGroupLink.roleNames:
   // renamed with the role, cleared when the role is deleted (src/app/api/admin/events/[id]/roles/
   // [roleName]/route.ts). Null = the organisers, as before. Who is asked is displayScope's job.
-  roleName   String?
+  roleName         String?
   // Follow-up question (#1016): shown only when the volunteer's answer to the parent question (a
   // yes/no or choice question of the same event, itself not a follow-up) is one of showIfValues;
   // hidden and not required otherwise, its stored answer cleared when the parent answer stops
   // matching. One level only. Removing a parent removes its follow-ups too (deleted when
   // unanswered, archived otherwise), in the API: SetNull is only the database's safety net.
-  parentId     String?
-  showIfValues String[]  @default([])
+  parentId         String?
+  showIfValues     String[]  @default([])
   // Display scope (#1140), apart from roleName (which only routes change emails): "event" = asked
   // to every volunteer (default, every question created before); "roles" = asked only to volunteers
   // whose live registrations include a shift of one of displayRoleNames (the role names of the
   // event's shifts, kept in step on rename, dropped on deletion: "roles" with none left is asked to
   // nobody rather than widened to everyone). A follow-up has no scope of its own: it follows its
   // parent's (src/lib/question-scope.ts). Answers stay attached to the question, whatever the scope.
-  displayScope     String   @default("event")
-  displayRoleNames String[] @default([])
-  archivedAt DateTime?
-  createdAt  DateTime  @default(now())
+  displayScope     String    @default("event")
+  displayRoleNames String[]  @default([])
+  archivedAt       DateTime?
+  createdAt        DateTime  @default(now())
 
-  event     Event            @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  parent    EventQuestion?   @relation("QuestionFollowUps", fields: [parentId], references: [id], onDelete: SetNull)
-  followUps EventQuestion[]  @relation("QuestionFollowUps")
-  answers   QuestionAnswer[]
+  event            Event            @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  parent           EventQuestion?   @relation("QuestionFollowUps", fields: [parentId], references: [id], onDelete: SetNull)
+  followUps        EventQuestion[]  @relation("QuestionFollowUps")
+  answers          QuestionAnswer[]
   // Postes whose access depends on this question's answer (#962).
   reservedByShifts Shift[]
 
@@ -1687,7 +1691,7 @@ model TargetedMessage {
 // whose shift is gone or whose audience is empty when due is "skipped", with the reason. Kept as
 // long as targeted messages (12 months), deleted with the event.
 model ScheduledMessage {
-  id                String           @id @default(cuid())
+  id                String    @id @default(cuid())
   organizationId    String
   eventId           String
   authorId          String?
@@ -1698,16 +1702,16 @@ model ScheduledMessage {
   // scheduling time for the list.
   audience          Json
   audienceLabel     String
-  push              Boolean          @default(false)
-  scheduledFor      DateTime        
-  status            String           @default("scheduled") // "scheduled" | "sending" | "sent" | "cancelled" | "skipped"
-  claimedAt         DateTime?       
+  push              Boolean   @default(false)
+  scheduledFor      DateTime
+  status            String    @default("scheduled") // "scheduled" | "sending" | "sent" | "cancelled" | "skipped"
+  claimedAt         DateTime?
   skipReason        String?
-  cancelledAt       DateTime?       
+  cancelledAt       DateTime?
   cancelledByName   String?
   // The history row created when it went.
-  targetedMessageId String?          @unique
-  createdAt         DateTime         @default(now())
+  targetedMessageId String?   @unique
+  createdAt         DateTime  @default(now())
 
   organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   event           Event            @relation(fields: [eventId], references: [id], onDelete: Cascade)
@@ -1758,39 +1762,39 @@ model PushSubscription {
 }
 
 model AdminUser {
-  id                     String    @id @default(cuid())
-  organizationId         String?
+  id                            String    @id @default(cuid())
+  organizationId                String?
   // Also unique case-insensitively: "AdminUser_email_ci_key" on lower(trim(email)), created by migration
   // 20260930110000_email_case_insensitive_unique (#342). Expression indexes can't be declared here;
   // if `prisma migrate dev` ever proposes dropping it, remove that statement from the generated SQL.
-  email                  String    @unique
-  name                   String
-  passwordHash           String
+  email                         String    @unique
+  name                          String
+  passwordHash                  String
   // Incremented on every password change or reset (#360); copied into the JWT at sign-in and
   // re-checked on every request (refreshAdminToken), so sessions opened before the change end.
-  sessionVersion         Int       @default(0)
-  role                   String    @default("admin")
-  isActive               Boolean   @default(true)
+  sessionVersion                Int       @default(0)
+  role                          String    @default("admin")
+  isActive                      Boolean   @default(true)
   // When the account became active by its one-time link (#1371): the automatic validation of a
   // space waits AUTO_APPROVAL_MIN_AGE_MINUTES after it. Null for an account active before this
   // column, or created active by another path (such an account is never selected automatically).
-  activatedAt            DateTime?
+  activatedAt                   DateTime?
   // SHA-256 (hex) of the one-time links emailed to the admin, never the tokens themselves (#269):
   // a DB dump or backup must not hand out working account-setup / password-reset links. The
   // plaintext exists only in the email; see src/lib/token-hash.ts.
-  setupTokenHash         String?   @unique
-  setupTokenExpiresAt    DateTime?
-  passwordResetTokenHash String?   @unique
-  passwordResetExpiresAt DateTime?
+  setupTokenHash                String?   @unique
+  setupTokenExpiresAt           DateTime?
+  passwordResetTokenHash        String?   @unique
+  passwordResetExpiresAt        DateTime?
   // Single-use link « Réactiver mon espace » (#811): hash only, 24 hours, for an organisation
   // deactivated for inactivity. Cleared when used, and when the organisation is active again.
-  orgReactivationTokenHash String?   @unique
-  orgReactivationExpiresAt DateTime?
+  orgReactivationTokenHash      String?   @unique
+  orgReactivationExpiresAt      DateTime?
   // Product-update emails (#200) — distinct from having an account at all. Defaults to opted
   // in (this is how the super admin reaches the beta-tester pool); an admin can unsubscribe via
   // a signed link in the email itself, no login required.
-  receiveProductUpdates       Boolean   @default(true)
-  productUpdatesUnsubscribedAt DateTime?
+  receiveProductUpdates         Boolean   @default(true)
+  productUpdatesUnsubscribedAt  DateTime?
   // Release banner (#612): the version this super admin dismissed. A newer version makes the
   // banner reappear even though this field is unchanged — the comparison, not a reset, does it.
   releaseBannerDismissedVersion String?
@@ -1799,17 +1803,18 @@ model AdminUser {
   // `totpPendingSecretEnc` holds an enrolment not confirmed yet, bound to the sign-in that started
   // it and short-lived; `totpLastUsedStep` is the last accepted 30-second step, so a code is never
   // accepted twice. Reset by scripts/reset-two-factor.ts. See src/lib/second-factor-server.ts.
-  totpSecretEnc          String?
-  totpPendingSecretEnc   String?
-  totpEnabledAt          DateTime?
-  totpLastUsedStep       Int?
-  createdAt              DateTime  @default(now())
-  updatedAt              DateTime  @updatedAt
+  totpSecretEnc                 String?
+  totpPendingSecretEnc          String?
+  totpEnabledAt                 DateTime?
+  totpLastUsedStep              Int?
+  createdAt                     DateTime  @default(now())
+  updatedAt                     DateTime  @updatedAt
 
-  organization  Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  organization  Organization?       @relation(fields: [organizationId], references: [id], onDelete: SetNull)
   milestones    EventMilestone[]
   recoveryCodes AdminRecoveryCode[]
   eventAccesses AdminEventAccess[]
+  mcpGrants     McpGrant[]
 
   @@index([organizationId])
   @@index([setupTokenHash])
@@ -2086,4 +2091,91 @@ model PlatformSetting {
   value       Json
   updatedById String?
   updatedAt   DateTime @updatedAt
+}
+
+// MCP connector authorisation (#1742, lot 2). An organiser lets an AI assistant (an OAuth client,
+// identified by its client ID metadata document URL) act with their account, read-only, within
+// their organisation. One grant per account and client; consenting again replaces its scopes.
+// Revoking deletes the grant, which deletes its codes and tokens: a revoked token cannot come back.
+// `sessionVersion` is the account's at consent: a password change ends the grant, like sessions.
+// Rights are read again on every call (src/lib/mcp-auth.ts), never trusted from the token.
+model McpGrant {
+  id             String    @id @default(cuid())
+  organizationId String
+  adminUserId    String
+  clientId       String
+  clientName     String
+  scopes         String[]
+  sessionVersion Int
+  createdAt      DateTime  @default(now())
+  lastUsedAt     DateTime?
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  adminUser    AdminUser     @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  codes        McpAuthCode[]
+  tokens       McpToken[]
+
+  @@unique([adminUserId, clientId])
+  @@index([organizationId])
+}
+
+// A one-time authorisation code (#1742): SHA-256 only, 60 seconds, deleted when exchanged.
+// Bound to the PKCE challenge (S256), the redirect URI and the resource it was issued for.
+model McpAuthCode {
+  codeHash      String   @id
+  grantId       String
+  codeChallenge String
+  redirectUri   String
+  resource      String
+  scopes        String[]
+  expiresAt     DateTime
+  createdAt     DateTime @default(now())
+
+  grant McpGrant @relation(fields: [grantId], references: [id], onDelete: Cascade)
+
+  @@index([grantId])
+  @@index([expiresAt])
+}
+
+// Access and refresh tokens (#1742): SHA-256 only. A refresh token is single use: its use issues a
+// new pair of the same `family`; presenting a used one again deletes the whole family (replay).
+// A new consent deletes every token and code of the grant: an old family never comes back to life.
+model McpToken {
+  tokenHash       String    @id
+  grantId         String
+  kind            String
+  family          String
+  // When the family's first pair was issued (the consent): a family ends after 90 days whatever
+  // the refreshes, and old rows of a family can be pruned without losing that date.
+  familyCreatedAt DateTime
+  scopes          String[]
+  resource        String
+  expiresAt       DateTime
+  usedAt          DateTime?
+  createdAt       DateTime  @default(now())
+
+  grant McpGrant @relation(fields: [grantId], references: [id], onDelete: Cascade)
+
+  @@index([grantId])
+  @@index([family])
+  @@index([expiresAt])
+}
+
+// One line per MCP call of the organiser connector (#1742): who, which client, which tool, how many
+// items, never the content of the answer and no IP address. Kept 365 days (src/lib/retention.ts).
+// A call whose line cannot be written is refused (fail-closed).
+model McpAccessLog {
+  id             String   @id @default(cuid())
+  at             DateTime @default(now())
+  organizationId String
+  adminUserId    String?
+  clientId       String
+  method         String
+  tool           String?
+  itemCount      Int?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, at])
+  @@index([at])
 }

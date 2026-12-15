@@ -1,0 +1,136 @@
+// SPDX-FileCopyrightText: 2026 Philippe Vollenweider
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto"
+
+/**
+ * The pure rules of the organiser MCP connector's authorisation (#1742, lot 2): scopes, PKCE,
+ * redirect URIs, token format and lifetimes, the resource identifier. No database, no request:
+ * the store (src/lib/mcp-oauth-store.ts) and the routes call these. Design and threat model in
+ * docs/mcp/.
+ */
+
+/** What an assistant may be allowed, each a separate consent line. Few, and none writes. */
+export const MCP_SCOPES = ["read:events", "read:registrations", "read:contacts", "read:answers", "draft:messages"] as const
+export type McpScope = (typeof MCP_SCOPES)[number]
+
+export const MCP_SCOPE_LABELS: Record<McpScope, string> = {
+  "read:events": "Voir vos événements, leurs créneaux et leur remplissage",
+  "read:registrations": "Voir les inscriptions : prénom, nom, créneau et statut",
+  "read:contacts": "Voir les emails et téléphones des bénévoles",
+  "read:answers": "Voir les réponses des bénévoles aux questions",
+  "draft:messages": "Préparer des brouillons de messages, que vous seul pouvez envoyer",
+}
+
+/** What a client gets when it names nothing: the least. Also the scope of the 401 challenge. */
+export const MCP_DEFAULT_SCOPES: readonly McpScope[] = ["read:events"]
+
+export const MCP_CODE_TTL_SECONDS = 60
+/** Long enough that a client is not refreshing all the time; rights are rechecked on every call anyway. */
+export const MCP_ACCESS_TTL_SECONDS = 30 * 60
+export const MCP_REFRESH_TTL_SECONDS = 30 * 24 * 3600
+/** A token family (one consent) ends after this, whatever the refreshes: the organiser consents again. */
+export const MCP_FAMILY_MAX_AGE_SECONDS = 90 * 24 * 3600
+
+/** The scopes of a `scope` parameter that this server knows, each once, in canonical order. Unknown names are dropped. */
+export function parseScopes(scope: string | null | undefined): McpScope[] {
+  const asked = new Set((scope ?? "").split(/\s+/).filter(Boolean))
+  return MCP_SCOPES.filter((s) => asked.has(s))
+}
+
+/** Requested scopes, or the default when the request names none this server knows. */
+export function requestedScopes(scope: string | null | undefined): McpScope[] {
+  const parsed = parseScopes(scope)
+  return parsed.length > 0 ? parsed : [...MCP_DEFAULT_SCOPES]
+}
+
+/** Scopes valid for a call: the token's, cut down to what the grant still allows. */
+export function effectiveScopes(tokenScopes: readonly string[], grantScopes: readonly string[]): McpScope[] {
+  return MCP_SCOPES.filter((s) => tokenScopes.includes(s) && grantScopes.includes(s))
+}
+
+/** A new random secret (codes, tokens): 256 bits, base64url, with a prefix secret scanners can match. */
+export function newSecret(prefix: "bvc" | "bva" | "bvr"): string {
+  return `${prefix}_${randomBytes(32).toString("base64url")}`
+}
+
+/** RFC 7636: 43 to 128 characters of [A-Z a-z 0-9 - . _ ~]. */
+const PKCE_VERIFIER = /^[A-Za-z0-9\-._~]{43,128}$/
+/** An S256 challenge is the base64url of a SHA-256: 43 characters. */
+const PKCE_CHALLENGE = /^[A-Za-z0-9\-_]{43}$/
+
+export function isPkceChallenge(challenge: string | null | undefined): challenge is string {
+  return typeof challenge === "string" && PKCE_CHALLENGE.test(challenge)
+}
+
+/** Whether `verifier` matches an S256 `challenge`, compared in constant time. */
+export function verifyPkceS256(verifier: string | null | undefined, challenge: string): boolean {
+  if (typeof verifier !== "string" || !PKCE_VERIFIER.test(verifier) || !isPkceChallenge(challenge)) return false
+  const computed = Buffer.from(createHash("sha256").update(verifier, "ascii").digest("base64url"))
+  const expected = Buffer.from(challenge)
+  return computed.length === expected.length && timingSafeEqual(computed, expected)
+}
+
+const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"])
+
+/**
+ * Whether a requested redirect URI is one the client registered: the exact string, except a
+ * loopback HTTP address (a desktop or command-line client, RFC 8252 §7.3), whose port is chosen
+ * at run time: same scheme, host, path and query, any port. Never a fragment.
+ */
+export function redirectUriAllowed(requested: string, registered: readonly string[]): boolean {
+  let asked: URL
+  try {
+    asked = new URL(requested)
+  } catch {
+    return false
+  }
+  if (asked.hash || asked.username || asked.password) return false
+  return registered.some((r) => {
+    if (r === requested) return true
+    let reg: URL
+    try {
+      reg = new URL(r)
+    } catch {
+      return false
+    }
+    return reg.protocol === "http:" && asked.protocol === "http:" && LOOPBACK_HOSTS.has(reg.hostname) && reg.hostname === asked.hostname
+      && reg.pathname === asked.pathname && reg.search === asked.search
+  })
+}
+
+/** A redirect URI a client may register: HTTPS, or HTTP on a loopback address; no fragment, no credentials. */
+export function isRegistrableRedirectUri(uri: string): boolean {
+  let u: URL
+  try {
+    u = new URL(uri)
+  } catch {
+    return false
+  }
+  if (u.hash || u.username || u.password) return false
+  return u.protocol === "https:" || (u.protocol === "http:" && LOOPBACK_HOSTS.has(u.hostname))
+}
+
+/** The URI an authorisation answer goes back to, with its parameters (state and issuer always echoed). */
+export function authorizationRedirect(redirectUri: string, params: Record<string, string | undefined>): string {
+  const target = new URL(redirectUri)
+  for (const [key, value] of Object.entries(params)) if (value !== undefined) target.searchParams.set(key, value)
+  return target.toString()
+}
+
+/** The organiser connector's resource identifier (RFC 8707): the MCP endpoint on the apex host. */
+export function mcpResourceUrl(apexBase: string): string {
+  return `${apexBase.replace(/\/+$/, "")}/api/mcp`
+}
+
+/** Two resource identifiers are the same, fragment and one trailing slash aside. */
+export function sameResource(a: string | null | undefined, b: string): boolean {
+  if (!a) return false
+  const clean = (v: string) => v.split("#", 1)[0].replace(/\/$/, "")
+  return clean(a) === clean(b)
+}
+
+/** An OAuth error body (RFC 6749 §5.2), with no-store as the spec asks for token answers. */
+export function oauthError(error: string, description: string, status = 400, headers: Record<string, string> = {}): Response {
+  return Response.json({ error, error_description: description }, { status, headers: { "Cache-Control": "no-store", Pragma: "no-cache", ...headers } })
+}

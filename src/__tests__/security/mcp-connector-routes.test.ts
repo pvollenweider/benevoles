@@ -1,0 +1,283 @@
+/**
+ * The organiser MCP connector's routes (#1742, lot 2): discovery, token, revocation, the protected
+ * MCP endpoint, the consent and the organisation's settings. Database: an in-memory stand-in of
+ * the connector's models (src/lib/__tests__/mcp-fake-db.ts). Cross-tenant cases at the end.
+ */
+import { createHash, randomBytes } from "node:crypto"
+import { NextResponse } from "next/server"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+import { createMcpFakeDb } from "@/lib/__tests__/mcp-fake-db"
+
+const fake = createMcpFakeDb()
+const extraDb = {
+  organization: {
+    findUnique: async ({ where }: { where: { id: string } }) => fake.state.orgs.get(where.id) ?? null,
+    update: async ({ where, data }: { where: { id: string }; data: { mcpEnabled: boolean } }) => Object.assign(fake.state.orgs.get(where.id)!, data),
+  },
+}
+vi.mock("@/lib/prisma", () => ({ prisma: { ...fake.db, organization: extraDb.organization, $transaction: async (fn: (tx: unknown) => unknown) => fn({ ...fake.db, organization: extraDb.organization }) } }))
+vi.mock("@/lib/rate-limit", () => ({ rateLimit: vi.fn(async () => ({ ok: true, remaining: 10, retryAfter: 0 })), getClientIp: () => "203.0.113.9" }))
+vi.mock("@/lib/report-error", () => ({ reportError: () => () => undefined }))
+const logOrgEvent = vi.fn(async () => "log-1")
+vi.mock("@/lib/org-log", () => ({ logOrgEvent, adminActor: () => ({ type: "admin", id: "actor" }) }))
+
+const session = { current: null as null | { level: "owner" | "organizer"; user: { id: string; role: string }; organizationId: string } }
+vi.mock("@/lib/auth-guard", () => ({
+  requireOrgSession: async (level: "owner" | "organizer" = "organizer") => {
+    const s = session.current
+    if (!s) return NextResponse.json({ error: "unauthorized" }, { status: 401 })
+    if (level === "owner" && s.level !== "owner") return NextResponse.json({ error: "owner only" }, { status: 403 })
+    return { session: { user: s.user }, organizationId: s.organizationId }
+  },
+}))
+const CLIENT = "https://claude.ai/oauth/mcp-oauth-client-metadata"
+const REDIRECT = "https://claude.ai/api/mcp/auth_callback"
+vi.mock("@/lib/mcp-client-metadata", async (orig) => {
+  const real = await orig<typeof import("@/lib/mcp-client-metadata")>()
+  return {
+    ...real,
+    resolveMcpClient: async (id: string) => {
+      if (id !== CLIENT) throw new real.McpClientError("unknown client")
+      return { clientId: CLIENT, clientName: "Claude", redirectUris: [REDIRECT] }
+    },
+  }
+})
+
+const BASE = "https://www.benevol.app"
+const RESOURCE = `${BASE}/api/mcp`
+const store = await import("@/lib/mcp-oauth-store")
+const tokenRoute = await import("@/app/api/oauth/token/route")
+const revokeRoute = await import("@/app/api/oauth/revoke/route")
+const mcpRoute = await import("@/app/api/mcp/route")
+const prmRoute = await import("@/app/.well-known/oauth-protected-resource/api/mcp/route")
+const asRoute = await import("@/app/.well-known/oauth-authorization-server/route")
+const consentRoute = await import("@/app/api/admin/mcp/consent/route")
+const settingsRoute = await import("@/app/api/admin/mcp/settings/route")
+const grantRoute = await import("@/app/api/admin/mcp/grants/[id]/route")
+
+const HOST = "www.benevol.app"
+const pkce = () => {
+  const verifier = randomBytes(32).toString("base64url")
+  return { verifier, challenge: createHash("sha256").update(verifier).digest("base64url") }
+}
+const form = (path: string, body: Record<string, string>, headers: Record<string, string> = {}) =>
+  new Request(`${BASE}${path}`, { method: "POST", headers: { host: HOST, "content-type": "application/x-www-form-urlencoded", ...headers }, body: new URLSearchParams(body).toString() })
+const mcp = (token: string | null, message: unknown, headers: Record<string, string> = {}, path = "/api/mcp") =>
+  mcpRoute.POST(new Request(`${BASE}${path}`, { method: "POST", headers: { host: HOST, "content-type": "application/json", accept: "application/json, text/event-stream", ...(token ? { authorization: `Bearer ${token}` } : {}), ...headers }, body: JSON.stringify(message) }))
+const call = (name: string) => ({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: {} } })
+
+async function codeFor(scopes: ("read:events" | "read:registrations")[] = ["read:events"], user = "u-a", org = "org-a") {
+  const p = pkce()
+  const code = await store.createAuthorizationCode({ adminUserId: user, organizationId: org, sessionVersion: 0, clientId: CLIENT, clientName: "Claude", scopes, redirectUri: REDIRECT, codeChallenge: p.challenge, resource: RESOURCE })
+  return { code, verifier: p.verifier }
+}
+async function tokens(scopes: ("read:events" | "read:registrations")[] = ["read:events"], user = "u-a", org = "org-a") {
+  const { code, verifier } = await codeFor(scopes, user, org)
+  const res = await tokenRoute.POST(form("/api/oauth/token", { grant_type: "authorization_code", code, code_verifier: verifier, redirect_uri: REDIRECT, client_id: CLIENT, resource: RESOURCE }))
+  expect(res.status).toBe(200)
+  return res.json() as Promise<{ access_token: string; refresh_token: string; scope: string }>
+}
+
+beforeEach(() => {
+  vi.stubEnv("NEXT_PUBLIC_APP_URL", BASE)
+  const s = fake.state
+  s.globalEnabled = true; s.logBroken = false
+  s.users.clear(); s.orgs.clear(); s.grants.clear(); s.codes.clear(); s.tokens.clear(); s.logs.length = 0
+  s.orgs.set("org-a", { id: "org-a", name: "Fête du village", active: true, mcpEnabled: true })
+  s.orgs.set("org-b", { id: "org-b", name: "Autre association", active: true, mcpEnabled: true })
+  s.users.set("u-a", { id: "u-a", name: "Léa Rochat", isActive: true, role: "organizer", organizationId: "org-a", sessionVersion: 0 })
+  s.users.set("u-a2", { id: "u-a2", name: "Paul Meier", isActive: true, role: "organizer", organizationId: "org-a", sessionVersion: 0 })
+  s.users.set("u-b", { id: "u-b", name: "Marc Favre", isActive: true, role: "admin", organizationId: "org-b", sessionVersion: 0 })
+  session.current = { level: "organizer", user: { id: "u-a", role: "organizer" }, organizationId: "org-a" }
+  logOrgEvent.mockClear()
+})
+
+describe("discovery", () => {
+  it("publishes both metadata documents on the site's host", async () => {
+    const prm = await (await prmRoute.GET(new Request(`${BASE}/x`, { headers: { host: HOST } }))).json()
+    expect(prm).toMatchObject({ resource: RESOURCE, authorization_servers: [BASE] })
+    const as = await (await asRoute.GET(new Request(`${BASE}/x`, { headers: { host: HOST } }))).json()
+    expect(as).toMatchObject({ issuer: BASE, code_challenge_methods_supported: ["S256"], token_endpoint_auth_methods_supported: ["none"], client_id_metadata_document_supported: true })
+    expect(as.registration_endpoint).toBeUndefined()
+    expect(as.scopes_supported).not.toContain("offline_access")
+  })
+  it("answers 404 everywhere while the connector is closed, or on an organisation's host", async () => {
+    fake.state.globalEnabled = false
+    expect((await prmRoute.GET(new Request(`${BASE}/x`, { headers: { host: HOST } }))).status).toBe(404)
+    expect((await asRoute.GET(new Request(`${BASE}/x`, { headers: { host: HOST } }))).status).toBe(404)
+    expect((await tokenRoute.POST(form("/api/oauth/token", { grant_type: "refresh_token" }))).status).toBe(404)
+    expect((await mcp("bva_x", call("get_connection"))).status).toBe(404)
+    fake.state.globalEnabled = true
+    expect((await asRoute.GET(new Request(`${BASE}/x`, { headers: { host: "club.benevol.app", "x-org-slug": "club" } }))).status).toBe(404)
+    expect((await asRoute.GET(new Request(`${BASE}/x`, { headers: { host: "evil.example" } }))).status).toBe(404)
+  })
+})
+
+describe("token endpoint", () => {
+  it("exchanges a code, then a refresh token, with no-store", async () => {
+    const { code, verifier } = await codeFor()
+    const res = await tokenRoute.POST(form("/api/oauth/token", { grant_type: "authorization_code", code, code_verifier: verifier, redirect_uri: REDIRECT, client_id: CLIENT, resource: RESOURCE }))
+    expect(res.headers.get("cache-control")).toBe("no-store")
+    const t = await res.json()
+    const r = await tokenRoute.POST(form("/api/oauth/token", { grant_type: "refresh_token", refresh_token: t.refresh_token, client_id: CLIENT }))
+    expect(r.status).toBe(200)
+    expect((await tokenRoute.POST(form("/api/oauth/token", { grant_type: "refresh_token", refresh_token: t.refresh_token, client_id: CLIENT }))).status).toBe(400)
+  })
+  it("refuses JSON bodies, repeated parameters, client secrets, unknown grants, missing fields", async () => {
+    const json = new Request(`${BASE}/api/oauth/token`, { method: "POST", headers: { host: HOST, "content-type": "application/json" }, body: "{}" })
+    expect((await tokenRoute.POST(json)).status).toBe(400)
+    const twice = new Request(`${BASE}/api/oauth/token`, { method: "POST", headers: { host: HOST, "content-type": "application/x-www-form-urlencoded" }, body: "grant_type=authorization_code&client_id=a&client_id=b" })
+    expect((await (await tokenRoute.POST(twice)).json()).error).toBe("invalid_request")
+    expect((await tokenRoute.POST(form("/api/oauth/token", { grant_type: "refresh_token", refresh_token: "x", client_id: CLIENT }, { authorization: "Basic eDp5" }))).status).toBe(401)
+    expect((await (await tokenRoute.POST(form("/api/oauth/token", { grant_type: "client_credentials", client_id: CLIENT }))).json()).error).toBe("unsupported_grant_type")
+    expect((await (await tokenRoute.POST(form("/api/oauth/token", { grant_type: "authorization_code", client_id: CLIENT }))).json()).error).toBe("invalid_request")
+  })
+  it("revocation answers 200 whatever the token, and kills the family of its own client", async () => {
+    const t = await tokens()
+    expect((await revokeRoute.POST(form("/api/oauth/revoke", { token: "unknown", client_id: CLIENT }))).status).toBe(200)
+    expect((await revokeRoute.POST(form("/api/oauth/revoke", { token: t.refresh_token, client_id: CLIENT }))).status).toBe(200)
+    expect((await mcp(t.access_token, call("get_connection"))).status).toBe(401)
+  })
+})
+
+describe("MCP endpoint", () => {
+  it("401 with the discovery challenge without a token, or with a bad one", async () => {
+    const res = await mcp(null, { jsonrpc: "2.0", id: 1, method: "tools/list", params: {} })
+    expect(res.status).toBe(401)
+    expect(res.headers.get("www-authenticate")).toBe(`Bearer resource_metadata="${BASE}/.well-known/oauth-protected-resource/api/mcp", scope="read:events"`)
+    expect((await mcp("bva_" + "x".repeat(43), call("get_connection"))).headers.get("www-authenticate")).toContain('error="invalid_token"')
+  })
+  it("refuses a token in the query string", async () => {
+    const t = await tokens()
+    expect((await mcp(t.access_token, call("get_connection"), {}, `/api/mcp?access_token=${t.access_token}`)).status).toBe(401)
+  })
+  it("answers a tool call within the organisation, and logs it without content", async () => {
+    const t = await tokens()
+    const res = await mcp(t.access_token, call("get_connection"))
+    expect(res.status).toBe(200)
+    expect(res.headers.get("cache-control")).toBe("no-store")
+    const text = JSON.parse((await res.json()).result.content[0].text)
+    expect(text).toMatchObject({ organisation: "Fête du village", connectedAs: "Léa Rochat" })
+    expect(fake.state.logs).toEqual([expect.objectContaining({ organizationId: "org-a", adminUserId: "u-a", clientId: CLIENT, method: "tools/call", tool: "get_connection" })])
+    expect(JSON.stringify(fake.state.logs)).not.toContain("Fête du village")
+  })
+  it("403 insufficient_scope with the union of scopes when a tool needs more", async () => {
+    const t = await tokens(["read:registrations"])
+    const res = await mcp(t.access_token, call("get_connection"))
+    expect(res.status).toBe(403)
+    expect(res.headers.get("www-authenticate")).toContain('error="insufficient_scope", scope="read:registrations read:events"')
+  })
+  it("refuses an unknown tool, and inherited names, before logging anything", async () => {
+    const t = await tokens()
+    for (const name of ["delete_everything", "constructor", "toString", "__proto__"]) {
+      const json = await (await mcp(t.access_token, call(name))).json()
+      expect(json.error?.code, name).toBe(-32602)
+    }
+    expect(fake.state.logs).toHaveLength(0)
+  })
+  it("refuses a JSON-RPC batch, so a request is one call and one log line", async () => {
+    const t = await tokens()
+    const res = await mcp(t.access_token, Array.from({ length: 50 }, () => ({ jsonrpc: "2.0", id: 1, method: "tools/list" })))
+    expect(res.status).toBe(400)
+    expect(fake.state.logs).toHaveLength(0)
+  })
+  it("every tool the server registers has a declared scope", async () => {
+    const { buildOrganiserMcpServer, TOOL_SCOPES } = await import("@/lib/mcp-organiser-server")
+    const server = buildOrganiserMcpServer({ grantId: "g", organizationId: "org-a", adminUserId: "u-a", clientId: CLIENT, scopes: ["read:events"], expiresAt: new Date() })
+    const registered = Object.keys((server as unknown as { _registeredTools: Record<string, unknown> })._registeredTools)
+    expect(registered.length).toBeGreaterThan(0)
+    for (const name of registered) expect(Object.hasOwn(TOOL_SCOPES, name), name).toBe(true)
+  })
+  it("refuses an oversized body without reading it all", async () => {
+    const t = await tokens()
+    const big = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: { pad: "x".repeat(70_000) } })
+    expect((await mcp(t.access_token, JSON.parse(big))).status).toBe(413)
+    const tokenRes = await tokenRoute.POST(form("/api/oauth/token", { grant_type: "refresh_token", refresh_token: "x".repeat(9000), client_id: CLIENT }))
+    expect(tokenRes.status).toBe(413)
+  })
+  it("refuses the call when the access log cannot be written (fail-closed)", async () => {
+    const t = await tokens()
+    fake.state.logBroken = true
+    expect((await mcp(t.access_token, call("get_connection"))).status).toBe(503)
+  })
+  it("cuts an existing token when the owner switches the organisation off", async () => {
+    const t = await tokens()
+    session.current = { level: "owner", user: { id: "u-a", role: "admin" }, organizationId: "org-a" }
+    await settingsRoute.PATCH(new Request(`${BASE}/api/admin/mcp/settings`, { method: "PATCH", body: JSON.stringify({ enabled: false }) }))
+    expect((await mcp(t.access_token, call("get_connection"))).status).toBe(401)
+    expect(fake.state.grants.size).toBe(0)
+  })
+})
+
+describe("consent", () => {
+  const params = (over: Record<string, string> = {}) => ({ response_type: "code", client_id: CLIENT, redirect_uri: REDIRECT, code_challenge: pkce().challenge, code_challenge_method: "S256", scope: "read:events", state: "st", resource: RESOURCE, ...over })
+  const post = (body: unknown) => consentRoute.POST(new Request(`${BASE}/api/admin/mcp/consent`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }))
+
+  it("allow: back to the client with a code, the state and the issuer", async () => {
+    const res = await post({ decision: "allow", params: params() })
+    const to = new URL((await res.json()).redirectTo)
+    expect(to.origin + to.pathname).toBe(REDIRECT)
+    expect(to.searchParams.get("code")).toMatch(/^bvc_/)
+    expect(to.searchParams.get("state")).toBe("st")
+    expect(to.searchParams.get("iss")).toBe(BASE)
+    expect(res.headers.get("cache-control")).toBe("no-store")
+    expect([...fake.state.grants.values()][0]).toMatchObject({ adminUserId: "u-a", organizationId: "org-a", scopes: ["read:events"] })
+  })
+  it("deny: access_denied, and nothing recorded", async () => {
+    const to = new URL((await (await post({ decision: "deny", params: params() })).json()).redirectTo)
+    expect(to.searchParams.get("error")).toBe("access_denied")
+    expect(fake.state.grants.size).toBe(0)
+  })
+  it("refuses while the organisation has not switched it on", async () => {
+    fake.state.orgs.get("org-a")!.mcpEnabled = false
+    expect((await post({ decision: "allow", params: params() })).status).toBe(403)
+  })
+  it("refuses an unknown client or a foreign redirect URI with an error, never a redirect", async () => {
+    for (const p of [params({ client_id: "https://evil.example/m" }), params({ redirect_uri: "https://evil.example/cb" })]) {
+      const res = await post({ decision: "allow", params: p })
+      expect(res.status).toBe(400)
+      expect((await res.json()).redirectTo).toBeUndefined()
+    }
+    expect(fake.state.grants.size).toBe(0)
+  })
+  it("refuses the super admin and unknown fields", async () => {
+    expect((await post({ decision: "allow", params: params(), extra: 1 })).status).toBe(400)
+    session.current = { level: "owner", user: { id: "sa", role: "super_admin" }, organizationId: "org-a" }
+    expect((await post({ decision: "allow", params: params() })).status).toBe(403)
+  })
+})
+
+describe("settings and cross-tenant isolation", () => {
+  const patch = (enabled: boolean) => settingsRoute.PATCH(new Request(`${BASE}/api/admin/mcp/settings`, { method: "PATCH", body: JSON.stringify({ enabled }) }))
+  const revoke = (id: string) => grantRoute.DELETE(new Request(`${BASE}/api/admin/mcp/grants/${id}`, { method: "DELETE" }), { params: Promise.resolve({ id }) })
+
+  it("only an owner switches; switching off deletes the organisation's grants only, and is logged", async () => {
+    await tokens(["read:events"], "u-a", "org-a")
+    await tokens(["read:events"], "u-b", "org-b")
+    expect((await patch(false)).status).toBe(403)
+    session.current = { level: "owner", user: { id: "u-a", role: "admin" }, organizationId: "org-a" }
+    expect(await (await patch(false)).json()).toEqual({ enabled: false, revokedGrants: 1 })
+    expect([...fake.state.grants.values()].map((g) => g.organizationId)).toEqual(["org-b"])
+    expect(logOrgEvent).toHaveBeenCalledWith(expect.objectContaining({ organizationId: "org-a", action: "organization.mcp_disabled" }))
+  })
+  it("another organisation's grant is not found; an organiser cannot revoke a colleague's; can revoke their own", async () => {
+    await tokens(["read:events"], "u-b", "org-b")
+    const foreign = [...fake.state.grants.values()][0].id
+    expect((await revoke(foreign)).status).toBe(404)
+    expect(fake.state.grants.has(foreign)).toBe(true)
+
+    await tokens(["read:events"], "u-a2", "org-a")
+    const colleague = [...fake.state.grants.values()].find((g) => g.adminUserId === "u-a2")!.id
+    expect((await revoke(colleague)).status).toBe(403)
+
+    await tokens(["read:events"], "u-a", "org-a")
+    const own = [...fake.state.grants.values()].find((g) => g.adminUserId === "u-a")!.id
+    expect((await revoke(own)).status).toBe(200)
+    expect(fake.state.grants.has(own)).toBe(false)
+  })
+  it("a token of one organisation never reads another's", async () => {
+    const t = await tokens(["read:events"], "u-b", "org-b")
+    const text = JSON.parse((await (await mcp(t.access_token, call("get_connection"))).json()).result.content[0].text)
+    expect(text.organisation).toBe("Autre association")
+  })
+})

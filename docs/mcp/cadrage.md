@@ -85,6 +85,28 @@ Serveur MCP dans l'application Next.js, sur une route dédiée, appelant les fon
 - Code : `src/lib/mcp-public.ts` (pur), `src/lib/mcp-public-server.ts`, `src/app/api/mcp/docs/route.ts`, avec leurs tests.
 - Reste avant une éventuelle mise en ligne : l'annoncer dans `/llms.txt` et la documentation, l'essayer avec l'inspecteur MCP et comme connecteur personnalisé, décision du mainteneur.
 
+## Lot 2 : autorisation (fait sur la branche)
+
+- Tables : `McpGrant` (un accès par organisateur et assistant), `McpAuthCode` (code à usage unique, 60 s), `McpToken` (jetons d'accès 30 min et de renouvellement 30 jours, empreintes SHA-256 seulement, famille limitée à 90 jours), `McpAccessLog` (365 jours, sans contenu ni adresse IP) ; colonne `Organization.mcpEnabled`.
+- Adresses : métadonnées `/.well-known/oauth-protected-resource/api/mcp` et `/.well-known/oauth-authorization-server`, consentement `/admin/assistants/autoriser`, jetons `/api/oauth/token`, révocation `/api/oauth/revoke`, point MCP `/api/mcp` (un seul outil au lot 2 : `get_connection`).
+- Paramètres : page « Assistants IA » (`/admin/settings/assistants`) : interrupteur du propriétaire (désactiver retire tous les accès), liste des assistants, retrait d'un accès (un organisateur retire le sien, un propriétaire n'importe lequel).
+- Deux interrupteurs : `mcpEnabled` par organisation, et le réglage de plateforme `mcp.organiserConnector` (`{"enabled": true}`) de l'opérateur. **Tant que ce dernier n'est pas posé, toutes les adresses du connecteur organisateur répondent 404** : une mise en production du lot 2 reste inerte.
+- Revues : accessibilité (7 points corrigés) ; revue de sécurité approfondie du 15 décembre 2026 (1 grave, 2 moyens, 6 mineurs, tous corrigés et couverts par un test) :
+  - un nouveau consentement efface les codes et jetons de l'accès existant (sinon une famille volée revivait après un changement de mot de passe) ;
+  - un outil absent de `TOOL_SCOPES` est refusé (« Unknown tool ») et un test vérifie que chaque outil enregistré y figure ;
+  - une requête MCP ne contient qu'un message JSON-RPC (pas de lot) : un appel, un contrôle de droit, une ligne de journal ;
+  - nettoyage quotidien des codes et jetons échus et du journal (`pruneMcpAuthorisations`, règles dans `src/lib/retention.ts`) ;
+  - corps des requêtes lus avec une limite en octets ;
+  - rotation du jeton de renouvellement et émission de la nouvelle paire dans une même transaction ;
+  - une erreur d'autorisation s'affiche chez nous, avec un lien de retour, au lieu d'une redirection automatique ;
+  - organisation suspendue refusée ; garde SSRF étendue aux formes IPv6 qui contiennent une adresse IPv4 ;
+  - `no-store` sur la réponse qui porte le code.
+
+### Avant toute mise en service (décision du mainteneur)
+
+- Sortie réseau : le serveur doit pouvoir lire les documents de métadonnées des clients (par exemple sur claude.ai) ; vérifier la politique de sortie du cluster (« egress ») et l'ouvrir au strict nécessaire, en HTTPS.
+- Lot 3 (outils de lecture), textes légaux, guide organisateur, puis le pentest interne du parcours complet et un audit indépendant, avant tout pilote.
+
 ## Prochaine étape
 
-Prototype jetable (sur une base de test, jamais en production) : un outil protégé, connecté à deux ou trois clients réels, pour vérifier ce qu'ils supportent (CIMD, métadonnées, rafraîchissement, step-up) avant de figer l'autorisation.
+Lot 3 : outils de lecture (événements, créneaux, inscriptions, présences), avec leurs droits, plafonds et textes libres balisés ; textes légaux et guide organisateur.

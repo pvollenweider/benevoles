@@ -1,0 +1,80 @@
+// SPDX-FileCopyrightText: 2026 Philippe Vollenweider
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { NextResponse } from "next/server"
+import { z } from "zod"
+import { requireOrgSession } from "@/lib/auth-guard"
+import { checkAuthorizeRequest } from "@/lib/mcp-authorize"
+import { mcpEndpoints } from "@/lib/mcp-http"
+import { authorizationRedirect } from "@/lib/mcp-oauth"
+import { createAuthorizationCode, mcpGloballyEnabled } from "@/lib/mcp-oauth-store"
+// The consent reads the AdminUser and Organization rows by their own ids (not tenant-scoped models).
+// eslint-disable-next-line no-restricted-imports
+import { prisma } from "@/lib/prisma"
+import { getClientIp, rateLimit } from "@/lib/rate-limit"
+
+/**
+ * The organiser's answer on the consent screen of the MCP connector (#1742, lot 2). Everything is
+ * checked again here (the page's checks are not trusted): the account and its organisation now,
+ * the client fetched again, its redirect URI, PKCE, the resource. Answers the address to send the
+ * browser to: the assistant's redirect URI with a one-time code, or with access_denied.
+ * Same-origin JSON only, like every admin mutation (proxy, src/lib/request-origin.ts).
+ */
+const bodySchema = z.strictObject({
+  decision: z.enum(["allow", "deny"]),
+  params: z.strictObject({
+    response_type: z.string().max(20).optional(),
+    client_id: z.string().max(500).optional(),
+    redirect_uri: z.string().max(2000).optional(),
+    code_challenge: z.string().max(200).optional(),
+    code_challenge_method: z.string().max(20).optional(),
+    scope: z.string().max(500).optional(),
+    state: z.string().max(1000).optional(),
+    resource: z.string().max(500).optional(),
+  }),
+})
+
+export async function POST(req: Request) {
+  const guard = await requireOrgSession()
+  if (guard instanceof NextResponse) return guard
+  const { session, organizationId } = guard
+  // The super admin has no organisation of its own to delegate.
+  if (session.user?.role === "super_admin" || !session.user?.id) return NextResponse.json({ error: "Réservé aux organisateurs d'une organisation." }, { status: 403 })
+
+  const limit = await rateLimit(getClientIp(req), "mcp_consent", 20, 60_000)
+  if (!limit.ok) return NextResponse.json({ error: "Trop de demandes. Réessayez dans une minute." }, { status: 429, headers: { "Retry-After": String(limit.retryAfter) } })
+
+  const parsed = bodySchema.safeParse(await req.json().catch(() => null))
+  if (!parsed.success) return NextResponse.json({ error: "Demande invalide." }, { status: 400 })
+
+  const [account, org, globallyEnabled] = await Promise.all([
+    prisma.adminUser.findUnique({ where: { id: session.user.id }, select: { id: true, isActive: true, organizationId: true, sessionVersion: true } }),
+    prisma.organization.findUnique({ where: { id: organizationId }, select: { mcpEnabled: true } }),
+    mcpGloballyEnabled(),
+  ])
+  if (!globallyEnabled || !org?.mcpEnabled) return NextResponse.json({ error: "Les assistants IA ne sont pas activés pour votre organisation." }, { status: 403 })
+  if (!account?.isActive || account.organizationId !== organizationId) return NextResponse.json({ error: "Compte non autorisé." }, { status: 403 })
+
+  const e = mcpEndpoints()
+  const check = await checkAuthorizeRequest(parsed.data.params, e.resource, e.issuer)
+  if (check.kind === "show-error") return NextResponse.json({ error: check.message }, { status: 400 })
+  if (check.kind === "redirect") return NextResponse.json({ redirectTo: check.to })
+
+  if (parsed.data.decision === "deny") {
+    return NextResponse.json({ redirectTo: authorizationRedirect(check.redirectUri, { error: "access_denied", error_description: "The organiser refused", state: check.state, iss: e.issuer }) })
+  }
+
+  const code = await createAuthorizationCode({
+    adminUserId: account.id,
+    organizationId,
+    sessionVersion: account.sessionVersion,
+    clientId: check.client.clientId,
+    clientName: check.client.clientName,
+    scopes: check.scopes,
+    redirectUri: check.redirectUri,
+    codeChallenge: check.codeChallenge,
+    resource: check.resource,
+  })
+  // The answer carries a one-time code: never stored by a cache.
+  return NextResponse.json({ redirectTo: authorizationRedirect(check.redirectUri, { code, state: check.state, iss: e.issuer }) }, { headers: { "Cache-Control": "no-store" } })
+}

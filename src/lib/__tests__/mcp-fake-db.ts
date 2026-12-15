@@ -1,0 +1,142 @@
+// An in-memory stand-in for the Prisma models of the MCP connector (#1742), with just the queries
+// src/lib/mcp-oauth-store.ts and the MCP routes use. Relations are resolved like Prisma's `include`
+// and `select`, and deleting a grant deletes its codes and tokens (onDelete: Cascade).
+
+type Grant = { id: string; organizationId: string; adminUserId: string; clientId: string; clientName: string; scopes: string[]; sessionVersion: number; createdAt: Date; lastUsedAt: Date | null }
+type Code = { codeHash: string; grantId: string; codeChallenge: string; redirectUri: string; resource: string; scopes: string[]; expiresAt: Date; createdAt: Date }
+type Token = { tokenHash: string; grantId: string; kind: string; family: string; familyCreatedAt: Date; scopes: string[]; resource: string; expiresAt: Date; usedAt: Date | null; createdAt: Date }
+type User = { id: string; name: string; isActive: boolean; role: string; organizationId: string | null; sessionVersion: number }
+type Org = { id: string; name: string; active: boolean; mcpEnabled: boolean; suspendedAt?: Date | null; timeZone?: string | null }
+
+export function createMcpFakeDb() {
+  const state = {
+    globalEnabled: true,
+    logBroken: false,
+    users: new Map<string, User>(),
+    orgs: new Map<string, Org>(),
+    grants: new Map<string, Grant>(),
+    codes: new Map<string, Code>(),
+    tokens: new Map<string, Token>(),
+    logs: [] as Record<string, unknown>[],
+    clock: 0,
+  }
+  let seq = 0
+  // Strictly increasing creation times, so « first of a family » is well defined.
+  const stamp = () => new Date(Date.UTC(2026, 11, 15) + ++state.clock)
+
+  const grantFacts = (g: Grant) => {
+    const u = state.users.get(g.adminUserId)!
+    const o = state.orgs.get(g.organizationId)!
+    return { ...g, adminUser: { isActive: u.isActive, role: u.role, organizationId: u.organizationId, sessionVersion: u.sessionVersion, name: u.name }, organization: { active: o.active, mcpEnabled: o.mcpEnabled, suspendedAt: o.suspendedAt ?? null } }
+  }
+  const deleteGrant = (id: string) => {
+    state.grants.delete(id)
+    for (const [k, c] of state.codes) if (c.grantId === id) state.codes.delete(k)
+    for (const [k, t] of state.tokens) if (t.grantId === id) state.tokens.delete(k)
+  }
+
+  const db = {
+    platformSetting: {
+      findUnique: async () => (state.globalEnabled ? { value: { enabled: true } } : null),
+    },
+    organization: {
+      findUnique: async ({ where }: { where: { id: string } }) => state.orgs.get(where.id) ?? null,
+    },
+    adminUser: {
+      findUnique: async ({ where }: { where: { id: string } }) => state.users.get(where.id) ?? null,
+    },
+    mcpGrant: {
+      findUnique: async ({ where }: { where: { adminUserId_clientId: { adminUserId: string; clientId: string } } }) =>
+        [...state.grants.values()].find((g) => g.adminUserId === where.adminUserId_clientId.adminUserId && g.clientId === where.adminUserId_clientId.clientId) ?? null,
+      upsert: async ({ where, create, update }: { where: { adminUserId_clientId: { adminUserId: string; clientId: string } }; create: Omit<Grant, "id" | "createdAt" | "lastUsedAt">; update: Partial<Grant> }) => {
+        const found = [...state.grants.values()].find((g) => g.adminUserId === where.adminUserId_clientId.adminUserId && g.clientId === where.adminUserId_clientId.clientId)
+        if (found) {
+          Object.assign(found, update)
+          return { id: found.id }
+        }
+        const g: Grant = { id: `grant-${++seq}`, createdAt: stamp(), lastUsedAt: null, ...create }
+        state.grants.set(g.id, g)
+        return { id: g.id }
+      },
+      update: async ({ where, data }: { where: { id: string }; data: Partial<Grant> }) => Object.assign(state.grants.get(where.id)!, data),
+      findMany: async ({ where }: { where: { organizationId: string; adminUserId?: string } }) =>
+        [...state.grants.values()].filter((g) => g.organizationId === where.organizationId && (where.adminUserId === undefined || g.adminUserId === where.adminUserId)).map(grantFacts),
+      findFirst: async ({ where }: { where: { id: string; organizationId: string } }) => {
+        const g = state.grants.get(where.id)
+        return g && g.organizationId === where.organizationId ? g : null
+      },
+      deleteMany: async ({ where }: { where: { id?: string; organizationId: string } }) => {
+        const doomed = [...state.grants.values()].filter((g) => g.organizationId === where.organizationId && (where.id === undefined || g.id === where.id))
+        doomed.forEach((g) => deleteGrant(g.id))
+        return { count: doomed.length }
+      },
+    },
+    mcpAuthCode: {
+      create: async ({ data }: { data: Omit<Code, "createdAt"> }) => {
+        state.codes.set(data.codeHash, { ...data, createdAt: stamp() })
+      },
+      findUnique: async ({ where }: { where: { codeHash: string } }) => {
+        const c = state.codes.get(where.codeHash)
+        return c ? { ...c, grant: grantFacts(state.grants.get(c.grantId)!) } : null
+      },
+      deleteMany: async ({ where }: { where: { codeHash?: string; grantId?: string; expiresAt?: { lt: Date } } }) => {
+        let count = 0
+        for (const [k, c] of state.codes) {
+          if ((where.codeHash === undefined || k === where.codeHash) && (where.grantId === undefined || c.grantId === where.grantId) && (where.expiresAt === undefined || c.expiresAt < where.expiresAt.lt)) { state.codes.delete(k); count++ }
+        }
+        return { count }
+      },
+    },
+    mcpToken: {
+      createMany: async ({ data }: { data: Omit<Token, "createdAt" | "usedAt">[] }) => {
+        for (const t of data) state.tokens.set(t.tokenHash, { ...t, usedAt: null, createdAt: stamp() })
+      },
+      findUnique: async ({ where }: { where: { tokenHash: string } }) => {
+        const t = state.tokens.get(where.tokenHash)
+        return t ? { ...t, grant: grantFacts(state.grants.get(t.grantId)!) } : null
+      },
+      updateMany: async ({ where, data }: { where: { tokenHash: string; usedAt: null }; data: { usedAt: Date } }) => {
+        const t = state.tokens.get(where.tokenHash)
+        if (!t || t.usedAt !== null) return { count: 0 }
+        t.usedAt = data.usedAt
+        return { count: 1 }
+      },
+      deleteMany: async ({ where }: { where: { family?: string | { notIn: string[] }; grantId?: string; kind?: string; expiresAt?: { lt: Date } } }) => {
+        let count = 0
+        for (const [k, t] of state.tokens) {
+          const fam = where.family === undefined || (typeof where.family === "string" ? t.family === where.family : !where.family.notIn.includes(t.family))
+          if (fam && (where.grantId === undefined || t.grantId === where.grantId) && (where.kind === undefined || t.kind === where.kind) && (where.expiresAt === undefined || t.expiresAt < where.expiresAt.lt)) { state.tokens.delete(k); count++ }
+        }
+        return { count }
+      },
+      findMany: async ({ where }: { where: { kind: string; expiresAt: { gte: Date } } }) =>
+        [...new Set([...state.tokens.values()].filter((t) => t.kind === where.kind && t.expiresAt >= where.expiresAt.gte).map((t) => t.family))].map((family) => ({ family })),
+      findFirst: async ({ where }: { where: { family: string } }) => {
+        const first = [...state.tokens.values()].filter((t) => t.family === where.family).sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())[0]
+        return first ? { createdAt: first.createdAt } : null
+      },
+    },
+    mcpAccessLog: {
+      create: async ({ data }: { data: Record<string, unknown> }) => {
+        if (state.logBroken) throw new Error("log store down")
+        state.logs.push({ at: new Date(), ...data })
+      },
+      deleteMany: async ({ where }: { where: { at: { lt: Date } } }) => {
+        const before = state.logs.length
+        state.logs = state.logs.filter((l) => !((l.at as Date) < where.at.lt))
+        return { count: before - state.logs.length }
+      },
+    },
+    $transaction: async <T,>(fn: (tx: unknown) => Promise<T>) => fn(db),
+  }
+
+  /** A shift of the clock for every row created from now on, and the « now » to pass to the store. */
+  const ageAll = (ms: number) => {
+    for (const t of state.tokens.values()) {
+      t.createdAt = new Date(t.createdAt.getTime() - ms)
+      t.familyCreatedAt = new Date(t.familyCreatedAt.getTime() - ms)
+    }
+  }
+
+  return { db, state, ageAll }
+}

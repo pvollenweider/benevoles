@@ -58,6 +58,8 @@ export const RETENTION_DAYS = {
   deliveryCounter: 395,
   /** The operator's decisions (#810): space validated, refused, suspended, deleted, block list. */
   operatorLog: 365,
+  /** One line per call of the organiser MCP connector (#1742): who, which assistant, which tool, never the answer. */
+  mcpAccessLog: 365,
   /** Self-service sign-up request (#810): name, contact name and address typed on /inscription. */
   signupRequest: 7,
   /** Operator alert rows in the outbox: title, message, health link, and the recipient's email.
@@ -158,6 +160,24 @@ export const RETENTION: readonly RetentionEntry[] = [
     duration: `${d.operatorLog} jours après la décision`,
     trigger: "décision de l'opérateur",
     mechanism: "nettoyage quotidien (cron cleanup)",
+    backups: inBackups,
+    public: true,
+  },
+  {
+    data: "Accès donnés à un assistant IA par un organisateur : l'assistant (son identifiant et son nom déclaré), les droits accordés, l'organisateur, la date de l'autorisation et de la dernière utilisation ; codes et jetons d'accès, sous forme d'empreinte seulement",
+    purpose: "Permettre à l'assistant autorisé de lire les données de l'organisation au nom de l'organisateur, et lui retirer cet accès",
+    duration: "tant que l'accès n'est pas retiré ; un code expire après 60 secondes, un jeton d'accès après 30 minutes, un jeton de renouvellement après 30 jours, et l'autorisation doit être redonnée au plus tard après 90 jours",
+    trigger: "autorisation donnée par un organisateur",
+    mechanism: "retrait par l'organisateur ou un propriétaire, désactivation des assistants IA par un propriétaire (tous les accès de l'organisation), effacement de l'organisateur ou de l'organisation ; codes et jetons échus supprimés par le nettoyage quotidien (cron cleanup)",
+    backups: inBackups,
+    public: true,
+  },
+  {
+    data: "Journal des appels des assistants IA : date, organisation, organisateur, assistant, type d'appel et outil appelé ; jamais le contenu des réponses ni l'adresse IP",
+    purpose: "Pouvoir retracer ce qu'un assistant a consulté, et en répondre",
+    duration: `${d.mcpAccessLog} jours après l'appel`,
+    trigger: "appel d'un assistant IA",
+    mechanism: "nettoyage quotidien (cron cleanup) ; effacé avec l'organisation",
     backups: inBackups,
     public: true,
   },

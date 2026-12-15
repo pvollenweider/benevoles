@@ -1,0 +1,142 @@
+import { createHash, randomBytes } from "node:crypto"
+import { describe, expect, it } from "vitest"
+import {
+  MCP_DEFAULT_SCOPES, authorizationRedirect, effectiveScopes, isRegistrableRedirectUri, mcpResourceUrl, newSecret,
+  parseScopes, redirectUriAllowed, requestedScopes, sameResource, verifyPkceS256,
+} from "../mcp-oauth"
+import { McpClientError, clientIdUrl, isForbiddenAddress, parseClientMetadata, resolveMcpClient, clearMcpClientCache } from "../mcp-client-metadata"
+import { checkAuthorizeRequest } from "../mcp-authorize"
+
+describe("scopes", () => {
+  it("keeps known scopes once, in canonical order", () => {
+    expect(parseScopes("read:registrations  read:events read:events admin:all")).toEqual(["read:events", "read:registrations"])
+    expect(parseScopes(null)).toEqual([])
+  })
+  it("defaults to the least when nothing known is asked", () => {
+    expect(requestedScopes("offline_access")).toEqual([...MCP_DEFAULT_SCOPES])
+  })
+  it("cuts a token's scopes to what the grant still allows", () => {
+    expect(effectiveScopes(["read:events", "read:contacts"], ["read:events"])).toEqual(["read:events"])
+  })
+})
+
+describe("PKCE S256", () => {
+  const verifier = randomBytes(32).toString("base64url")
+  const challenge = createHash("sha256").update(verifier).digest("base64url")
+  it("accepts the matching verifier only", () => {
+    expect(verifyPkceS256(verifier, challenge)).toBe(true)
+    expect(verifyPkceS256(randomBytes(32).toString("base64url"), challenge)).toBe(false)
+  })
+  it("refuses malformed verifiers and challenges (plain method included)", () => {
+    expect(verifyPkceS256("short", challenge)).toBe(false)
+    expect(verifyPkceS256(verifier, verifier)).toBe(false)
+    expect(verifyPkceS256(undefined, challenge)).toBe(false)
+  })
+})
+
+describe("redirect URIs", () => {
+  it("matches exactly, except the port of a loopback address", () => {
+    expect(redirectUriAllowed("https://claude.ai/api/mcp/auth_callback", ["https://claude.ai/api/mcp/auth_callback"])).toBe(true)
+    expect(redirectUriAllowed("https://claude.ai/api/mcp/auth_callback/", ["https://claude.ai/api/mcp/auth_callback"])).toBe(false)
+    expect(redirectUriAllowed("http://localhost:53210/callback", ["http://localhost/callback"])).toBe(true)
+    expect(redirectUriAllowed("http://127.0.0.1:9/callback", ["http://localhost/callback"])).toBe(false)
+    expect(redirectUriAllowed("http://localhost:1/other", ["http://localhost/callback"])).toBe(false)
+    expect(redirectUriAllowed("https://localhost:1/callback", ["http://localhost/callback"])).toBe(false)
+    expect(redirectUriAllowed("https://claude.ai/cb#x", ["https://claude.ai/cb#x"])).toBe(false)
+  })
+  it("registers https or loopback http only", () => {
+    expect(isRegistrableRedirectUri("https://claude.ai/cb")).toBe(true)
+    expect(isRegistrableRedirectUri("http://127.0.0.1/cb")).toBe(true)
+    expect(isRegistrableRedirectUri("http://evil.example/cb")).toBe(false)
+    expect(isRegistrableRedirectUri("javascript:alert(1)")).toBe(false)
+    expect(isRegistrableRedirectUri("https://u:p@claude.ai/cb")).toBe(false)
+  })
+  it("adds the answer's parameters to the return address", () => {
+    expect(authorizationRedirect("https://claude.ai/cb?x=1", { code: "c", state: "s", iss: "https://www.benevol.app", error: undefined })).toBe("https://claude.ai/cb?x=1&code=c&state=s&iss=https%3A%2F%2Fwww.benevol.app")
+  })
+})
+
+describe("resource and secrets", () => {
+  it("names the MCP endpoint on the apex host", () => {
+    expect(mcpResourceUrl("https://www.benevol.app/")).toBe("https://www.benevol.app/api/mcp")
+    expect(sameResource("https://www.benevol.app/api/mcp/", "https://www.benevol.app/api/mcp")).toBe(true)
+    expect(sameResource("https://www.benevol.app/api/mcp2", "https://www.benevol.app/api/mcp")).toBe(false)
+    expect(sameResource(null, "https://www.benevol.app/api/mcp")).toBe(false)
+  })
+  it("makes distinct prefixed secrets", () => {
+    const a = newSecret("bva")
+    expect(a).toMatch(/^bva_[A-Za-z0-9_-]{43}$/)
+    expect(newSecret("bva")).not.toBe(a)
+  })
+})
+
+describe("client metadata documents", () => {
+  const ID = "https://claude.ai/oauth/mcp-oauth-client-metadata"
+  it("forbids private, loopback, link-local, metadata and special addresses", () => {
+    for (const ip of ["127.0.0.1", "10.0.0.1", "172.20.1.1", "192.168.0.1", "169.254.169.254", "100.64.0.1", "0.0.0.0", "::1", "fd12::1", "fe80::1", "::ffff:10.0.0.1", "not-an-ip"]) expect(isForbiddenAddress(ip), ip).toBe(true)
+    expect(isForbiddenAddress("160.79.104.10")).toBe(false)
+    // IPv6 forms that embed or tunnel IPv4, and the other non-global ranges (security review).
+    for (const ip of ["::7f00:1", "::127.0.0.1", "64:ff9b::a00:1", "2002:a00:1::", "2002:7f00:1::1", "2001:0:4136:e378::1", "fec0::1", "2001:db8::1", "ff02::1"]) expect(isForbiddenAddress(ip), ip).toBe(true)
+    expect(isForbiddenAddress("2606:4700:4700::1111")).toBe(false)
+    expect(isForbiddenAddress("2002:5db8:d70e::1")).toBe(false)
+  })
+  it("accepts an https URL with a path only", () => {
+    expect(clientIdUrl(ID).hostname).toBe("claude.ai")
+    for (const bad of ["http://claude.ai/m", "https://claude.ai/", "https://claude.ai:8443/m", "https://u:p@claude.ai/m", "https://127.0.0.1/m", "https://[::1]/m", "not a url"]) expect(() => clientIdUrl(bad), bad).toThrow(McpClientError)
+  })
+  it("checks the document names itself and has acceptable redirect URIs", () => {
+    const ok = parseClientMetadata(ID, { client_id: ID, client_name: "Claude‮", redirect_uris: ["https://claude.ai/api/mcp/auth_callback"], token_endpoint_auth_method: "none" })
+    expect(ok.clientName).toBe("Claude")
+    expect(() => parseClientMetadata(ID, { client_id: "https://other.example/m", redirect_uris: ["https://claude.ai/cb"] })).toThrow(McpClientError)
+    expect(() => parseClientMetadata(ID, { client_id: ID, redirect_uris: ["http://evil.example/cb"] })).toThrow(McpClientError)
+    expect(() => parseClientMetadata(ID, { client_id: ID, redirect_uris: ["https://claude.ai/cb"], token_endpoint_auth_method: "client_secret_basic" })).toThrow(McpClientError)
+    expect(parseClientMetadata(ID, { client_id: ID, redirect_uris: ["https://claude.ai/cb"] }).clientName).toBe("claude.ai")
+  })
+  it("fetches without following redirects, refuses errors, oversize and non-JSON, then caches", async () => {
+    clearMcpClientCache()
+    const doc = JSON.stringify({ client_id: ID, client_name: "Claude", redirect_uris: ["https://claude.ai/cb"] })
+    const calls: RequestInit[] = []
+    const fetchOk = (async (_u: unknown, init: RequestInit) => { calls.push(init); return new Response(doc, { status: 200 }) }) as never
+    expect((await resolveMcpClient(ID, fetchOk)).clientName).toBe("Claude")
+    expect(calls[0].redirect).toBe("manual")
+    await resolveMcpClient(ID, fetchOk)
+    expect(calls).toHaveLength(1)
+    clearMcpClientCache()
+    await expect(resolveMcpClient(ID, (async () => new Response(null, { status: 302, headers: { location: "http://169.254.169.254/" } })) as never)).rejects.toThrow(McpClientError)
+    await expect(resolveMcpClient(ID, (async () => new Response("x".repeat(20_000), { status: 200 })) as never)).rejects.toThrow(/too large/)
+    await expect(resolveMcpClient(ID, (async () => new Response("<html>", { status: 200 })) as never)).rejects.toThrow(/not JSON/)
+    await expect(resolveMcpClient(ID, (async () => { throw new Error("ECONNREFUSED") }) as never)).rejects.toThrow(McpClientError)
+  })
+})
+
+describe("checkAuthorizeRequest", () => {
+  const ID = "https://claude.ai/oauth/meta"
+  const client = { clientId: ID, clientName: "Claude", redirectUris: ["https://claude.ai/cb"] }
+  const resolve = async (id: string) => { if (id !== ID) throw new McpClientError("unknown"); return client }
+  const challenge = createHash("sha256").update(randomBytes(32).toString("base64url")).digest("base64url")
+  const good = { response_type: "code", client_id: ID, redirect_uri: "https://claude.ai/cb", code_challenge: challenge, code_challenge_method: "S256", scope: "read:events", state: "abc", resource: "https://www.benevol.app/api/mcp" }
+  const run = (p: Record<string, string | undefined>) => checkAuthorizeRequest(p, "https://www.benevol.app/api/mcp", "https://www.benevol.app", resolve)
+
+  it("accepts a well-formed request", async () => {
+    expect(await run(good)).toMatchObject({ kind: "ok", redirectUri: "https://claude.ai/cb", scopes: ["read:events"], state: "abc" })
+  })
+  it("shows the error on our page, never redirects, while client or redirect URI is not trusted", async () => {
+    expect((await run({ ...good, client_id: undefined })).kind).toBe("show-error")
+    expect((await run({ ...good, client_id: "https://evil.example/m" })).kind).toBe("show-error")
+    expect((await run({ ...good, redirect_uri: "https://evil.example/cb" })).kind).toBe("show-error")
+  })
+  it("sends other errors back to the client with state and issuer", async () => {
+    const r = await run({ ...good, code_challenge_method: "plain" })
+    expect(r.kind).toBe("redirect")
+    if (r.kind === "redirect") {
+      const u = new URL(r.to)
+      expect(u.origin + u.pathname).toBe("https://claude.ai/cb")
+      expect(u.searchParams.get("error")).toBe("invalid_request")
+      expect(u.searchParams.get("state")).toBe("abc")
+      expect(u.searchParams.get("iss")).toBe("https://www.benevol.app")
+    }
+    expect((await run({ ...good, response_type: "token" })).kind).toBe("redirect")
+    expect((await run({ ...good, code_challenge: undefined })).kind).toBe("redirect")
+    expect((await run({ ...good, resource: "https://evil.example/mcp" })).kind).toBe("redirect")
+  })
+})

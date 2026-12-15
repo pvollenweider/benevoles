@@ -1,0 +1,275 @@
+// SPDX-FileCopyrightText: 2026 Philippe Vollenweider
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { randomUUID } from "node:crypto"
+import { prisma } from "@/lib/prisma"
+import { hasLevel } from "@/lib/permissions"
+import { RETENTION_DAYS } from "@/lib/retention"
+import { hashToken } from "@/lib/token-hash"
+import {
+  MCP_ACCESS_TTL_SECONDS,
+  MCP_CODE_TTL_SECONDS,
+  MCP_FAMILY_MAX_AGE_SECONDS,
+  MCP_REFRESH_TTL_SECONDS,
+  effectiveScopes,
+  newSecret,
+  parseScopes,
+  sameResource,
+  verifyPkceS256,
+  type McpScope,
+} from "@/lib/mcp-oauth"
+
+/**
+ * Storage of the organiser MCP connector's authorisation (#1742, lot 2): grants, one-time codes,
+ * access and refresh tokens, all stored as SHA-256 only. Every check of a token reads the account,
+ * its organisation and both switches again (`grantStillValid`): a token never outlives the
+ * organiser's current rights.
+ */
+
+/** The platform-wide switch, set by the operator. Off unless set. */
+export const MCP_GLOBAL_SETTING_KEY = "mcp.organiserConnector"
+
+export async function mcpGloballyEnabled(): Promise<boolean> {
+  const row = await prisma.platformSetting.findUnique({ where: { key: MCP_GLOBAL_SETTING_KEY }, select: { value: true } })
+  const value = row?.value as { enabled?: unknown } | null | undefined
+  return value?.enabled === true
+}
+
+export type GrantFacts = {
+  organizationId: string
+  sessionVersion: number
+  adminUser: { isActive: boolean; role: string; organizationId: string | null; sessionVersion: number }
+  organization: { active: boolean; mcpEnabled: boolean; suspendedAt: Date | null }
+}
+
+/**
+ * Whether a grant may still be used: connector open on the platform and for the organisation, the
+ * organisation active and not suspended, the account active, still an organiser of that same organisation (owner or
+ * organiser; never the super admin, a front-desk account or any other role), and its password
+ * unchanged since the consent.
+ */
+export function grantStillValid(grant: GrantFacts, globallyEnabled: boolean): boolean {
+  const u = grant.adminUser
+  return globallyEnabled
+    && grant.organization.mcpEnabled
+    && grant.organization.active
+    && grant.organization.suspendedAt === null
+    && u.isActive
+    && u.role !== "super_admin"
+    && hasLevel(u.role, "organizer")
+    && u.organizationId === grant.organizationId
+    && u.sessionVersion === grant.sessionVersion
+}
+
+const grantFactsSelect = {
+  organizationId: true,
+  sessionVersion: true,
+  adminUser: { select: { isActive: true, role: true, organizationId: true, sessionVersion: true } },
+  organization: { select: { active: true, mcpEnabled: true, suspendedAt: true } },
+} as const
+
+const secondsFromNow = (seconds: number, now: Date) => new Date(now.getTime() + seconds * 1000)
+
+export type ConsentInput = {
+  adminUserId: string
+  organizationId: string
+  sessionVersion: number
+  clientId: string
+  clientName: string
+  scopes: readonly McpScope[]
+  redirectUri: string
+  codeChallenge: string
+  resource: string
+}
+
+/**
+ * Records the organiser's consent (one grant per account and client) and returns a one-time code.
+ * A new consent for a grant that exists deletes its codes and tokens first: a token family issued
+ * before (stolen, or from before a password change or a move to another organisation) must never
+ * become valid again because the grant's facts match once more.
+ */
+export async function createAuthorizationCode(input: ConsentInput, now = new Date()): Promise<string> {
+  const code = newSecret("bvc")
+  await prisma.$transaction(async (tx) => {
+    const existing = await tx.mcpGrant.findUnique({ where: { adminUserId_clientId: { adminUserId: input.adminUserId, clientId: input.clientId } }, select: { id: true } })
+    if (existing) {
+      await tx.mcpToken.deleteMany({ where: { grantId: existing.id } })
+      await tx.mcpAuthCode.deleteMany({ where: { grantId: existing.id } })
+    }
+    const grant = await tx.mcpGrant.upsert({
+      where: { adminUserId_clientId: { adminUserId: input.adminUserId, clientId: input.clientId } },
+      create: { organizationId: input.organizationId, adminUserId: input.adminUserId, clientId: input.clientId, clientName: input.clientName, scopes: [...input.scopes], sessionVersion: input.sessionVersion },
+      update: { organizationId: input.organizationId, clientName: input.clientName, scopes: [...input.scopes], sessionVersion: input.sessionVersion },
+      select: { id: true },
+    })
+    await tx.mcpAuthCode.create({
+      data: { codeHash: hashToken(code), grantId: grant.id, codeChallenge: input.codeChallenge, redirectUri: input.redirectUri, resource: input.resource, scopes: [...input.scopes], expiresAt: secondsFromNow(MCP_CODE_TTL_SECONDS, now) },
+    })
+  })
+  return code
+}
+
+export type TokenPair = { access_token: string; token_type: "Bearer"; expires_in: number; refresh_token: string; scope: string }
+export type TokenResult = { ok: true; tokens: TokenPair } | { ok: false; error: "invalid_grant" | "invalid_scope" | "invalid_target"; description: string }
+
+const invalidGrant = (description: string): TokenResult => ({ ok: false, error: "invalid_grant", description })
+
+type Db = Pick<typeof prisma, "mcpToken">
+
+async function issuePair(db: Db, grantId: string, family: { id: string; createdAt: Date }, scopes: readonly McpScope[], resource: string, now: Date): Promise<TokenPair> {
+  const access = newSecret("bva")
+  const refresh = newSecret("bvr")
+  const common = { grantId, family: family.id, familyCreatedAt: family.createdAt, scopes: [...scopes], resource }
+  await db.mcpToken.createMany({
+    data: [
+      { ...common, tokenHash: hashToken(access), kind: "access", expiresAt: secondsFromNow(MCP_ACCESS_TTL_SECONDS, now) },
+      { ...common, tokenHash: hashToken(refresh), kind: "refresh", expiresAt: secondsFromNow(MCP_REFRESH_TTL_SECONDS, now) },
+    ],
+  })
+  return { access_token: access, token_type: "Bearer", expires_in: MCP_ACCESS_TTL_SECONDS, refresh_token: refresh, scope: scopes.join(" ") }
+}
+
+/**
+ * Exchanges a one-time code for a token pair. The code is deleted first, whatever happens next, so
+ * it can never be used twice. Client, redirect URI, resource and PKCE verifier must all match.
+ */
+export async function exchangeAuthorizationCode(
+  input: { code: string; clientId: string; redirectUri: string; codeVerifier: string; resource: string | null },
+  expectedResource: string,
+  now = new Date(),
+): Promise<TokenResult> {
+  const codeHash = hashToken(input.code)
+  const row = await prisma.mcpAuthCode.findUnique({ where: { codeHash }, include: { grant: { select: { id: true, clientId: true, scopes: true, ...grantFactsSelect } } } })
+  if (!row) return invalidGrant("invalid or used code")
+  // Single use: only the request that actually deletes the code may go on.
+  const deleted = await prisma.mcpAuthCode.deleteMany({ where: { codeHash } })
+  if (deleted.count !== 1) return invalidGrant("invalid or used code")
+  if (row.expiresAt <= now) return invalidGrant("expired code")
+  if (row.grant.clientId !== input.clientId) return invalidGrant("code issued to another client")
+  if (row.redirectUri !== input.redirectUri) return invalidGrant("redirect_uri does not match")
+  if (input.resource !== null && !sameResource(input.resource, row.resource)) return { ok: false, error: "invalid_target", description: "resource does not match" }
+  if (!sameResource(row.resource, expectedResource)) return { ok: false, error: "invalid_target", description: "unknown resource" }
+  if (!verifyPkceS256(input.codeVerifier, row.codeChallenge)) return invalidGrant("code_verifier does not match")
+  if (!grantStillValid(row.grant, await mcpGloballyEnabled())) return invalidGrant("authorisation no longer valid")
+  const scopes = effectiveScopes(row.scopes, row.grant.scopes)
+  if (scopes.length === 0) return { ok: false, error: "invalid_scope", description: "no scope left" }
+  return { ok: true, tokens: await issuePair(prisma, row.grant.id, { id: randomUUID(), createdAt: now }, scopes, row.resource, now) }
+}
+
+/**
+ * Exchanges a refresh token for a new pair of the same family. Single use: a second presentation of
+ * a used refresh token deletes the whole family (stolen token or replay). A family ends after
+ * MCP_FAMILY_MAX_AGE_SECONDS; the organiser consents again.
+ */
+export async function exchangeRefreshToken(
+  input: { refreshToken: string; clientId: string; resource: string | null; scope: string | null },
+  expectedResource: string,
+  now = new Date(),
+): Promise<TokenResult> {
+  const tokenHash = hashToken(input.refreshToken)
+  const row = await prisma.mcpToken.findUnique({ where: { tokenHash }, include: { grant: { select: { id: true, clientId: true, scopes: true, ...grantFactsSelect } } } })
+  if (!row || row.kind !== "refresh") return invalidGrant("invalid refresh token")
+  if (row.grant.clientId !== input.clientId) return invalidGrant("refresh token issued to another client")
+  if (row.usedAt !== null) {
+    await prisma.mcpToken.deleteMany({ where: { family: row.family } })
+    return invalidGrant("refresh token already used: authorisation revoked")
+  }
+  if (row.expiresAt <= now) return invalidGrant("refresh token expired")
+  if (now.getTime() - row.familyCreatedAt.getTime() > MCP_FAMILY_MAX_AGE_SECONDS * 1000) {
+    await prisma.mcpToken.deleteMany({ where: { family: row.family } })
+    return invalidGrant("authorisation too old: consent again")
+  }
+  if (input.resource !== null && !sameResource(input.resource, row.resource)) return { ok: false, error: "invalid_target", description: "resource does not match" }
+  if (!sameResource(row.resource, expectedResource)) return { ok: false, error: "invalid_target", description: "unknown resource" }
+  if (!grantStillValid(row.grant, await mcpGloballyEnabled())) return invalidGrant("authorisation no longer valid")
+  const allowed = effectiveScopes(row.scopes, row.grant.scopes)
+  const asked = input.scope === null ? allowed : parseScopes(input.scope)
+  if (asked.some((s) => !allowed.includes(s)) || asked.length === 0) return { ok: false, error: "invalid_scope", description: "scope wider than granted" }
+
+  // Claim and issue in one transaction: a concurrent replay waits on the claimed row, then finds it
+  // used and deletes the family, including the pair issued here, which is committed by then.
+  const tokens = await prisma.$transaction(async (tx) => {
+    const claimed = await tx.mcpToken.updateMany({ where: { tokenHash, usedAt: null }, data: { usedAt: now } })
+    if (claimed.count !== 1) return null
+    return issuePair(tx, row.grant.id, { id: row.family, createdAt: row.familyCreatedAt }, asked, row.resource, now)
+  })
+  if (!tokens) {
+    await prisma.mcpToken.deleteMany({ where: { family: row.family } })
+    return invalidGrant("refresh token already used: authorisation revoked")
+  }
+  // The used access tokens of the family stay valid until they expire: they are short-lived.
+  return { ok: true, tokens }
+}
+
+export type McpAuth = {
+  grantId: string
+  organizationId: string
+  adminUserId: string
+  clientId: string
+  scopes: McpScope[]
+  expiresAt: Date
+}
+
+/** The authority behind an access token, or null: unknown, expired, for another resource, or no longer valid. */
+export async function verifyMcpAccessToken(token: string, expectedResource: string, now = new Date()): Promise<McpAuth | null> {
+  if (!/^bva_[A-Za-z0-9_-]{43}$/.test(token)) return null
+  const row = await prisma.mcpToken.findUnique({
+    where: { tokenHash: hashToken(token) },
+    include: { grant: { select: { id: true, clientId: true, scopes: true, adminUserId: true, lastUsedAt: true, ...grantFactsSelect } } },
+  })
+  if (!row || row.kind !== "access" || row.expiresAt <= now || !sameResource(row.resource, expectedResource)) return null
+  if (!grantStillValid(row.grant, await mcpGloballyEnabled())) return null
+  const scopes = effectiveScopes(row.scopes, row.grant.scopes)
+  if (scopes.length === 0) return null
+  if (!row.grant.lastUsedAt || now.getTime() - row.grant.lastUsedAt.getTime() > 5 * 60_000) {
+    await prisma.mcpGrant.update({ where: { id: row.grant.id }, data: { lastUsedAt: now } })
+  }
+  return { grantId: row.grant.id, organizationId: row.grant.organizationId, adminUserId: row.grant.adminUserId, clientId: row.grant.clientId, scopes, expiresAt: row.expiresAt }
+}
+
+/** RFC 7009: revokes a token's whole family when the token belongs to this client; silent otherwise. */
+export async function revokeMcpToken(token: string, clientId: string): Promise<void> {
+  const row = await prisma.mcpToken.findUnique({ where: { tokenHash: hashToken(token) }, select: { family: true, grant: { select: { clientId: true } } } })
+  if (row && row.grant.clientId === clientId) await prisma.mcpToken.deleteMany({ where: { family: row.family } })
+}
+
+export type GrantSummary = { id: string; clientId: string; clientName: string; scopes: McpScope[]; createdAt: Date; lastUsedAt: Date | null; adminUserName: string }
+
+/** The assistants connected in an organisation, most recently used first. */
+export async function listMcpGrants(organizationId: string): Promise<GrantSummary[]> {
+  const rows = await prisma.mcpGrant.findMany({
+    where: { organizationId },
+    orderBy: [{ lastUsedAt: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }],
+    select: { id: true, clientId: true, clientName: true, scopes: true, createdAt: true, lastUsedAt: true, adminUser: { select: { name: true } } },
+  })
+  return rows.map((r) => ({ id: r.id, clientId: r.clientId, clientName: r.clientName, scopes: parseScopes(r.scopes.join(" ")), createdAt: r.createdAt, lastUsedAt: r.lastUsedAt, adminUserName: r.adminUser.name }))
+}
+
+/** Deletes a grant of this organisation, with its codes and tokens. Returns whether one was deleted. */
+export async function revokeMcpGrant(grantId: string, organizationId: string): Promise<boolean> {
+  const { count } = await prisma.mcpGrant.deleteMany({ where: { id: grantId, organizationId } })
+  return count === 1
+}
+
+export type McpAccessEntry = { organizationId: string; adminUserId: string; clientId: string; method: string; tool?: string | null; itemCount?: number | null }
+
+/**
+ * Deletes what the connector no longer needs (daily cleanup): codes past their expiry, access tokens
+ * past theirs, refresh-token families whose every token has expired, and access log lines older than
+ * RETENTION_DAYS.mcpAccessLog (src/lib/retention.ts). A family is pruned as a whole only, so its replay detection holds
+ * while any of its refresh tokens can still be presented.
+ */
+
+export async function pruneMcpAuthorisations(now = new Date()): Promise<{ codes: number; tokens: number; logs: number }> {
+  const codes = (await prisma.mcpAuthCode.deleteMany({ where: { expiresAt: { lt: now } } })).count
+  const accessTokens = (await prisma.mcpToken.deleteMany({ where: { kind: "access", expiresAt: { lt: now } } })).count
+  const live = await prisma.mcpToken.findMany({ where: { kind: "refresh", expiresAt: { gte: now } }, select: { family: true }, distinct: ["family"] })
+  const deadFamilies = await prisma.mcpToken.deleteMany({ where: { kind: "refresh", expiresAt: { lt: now }, family: { notIn: live.map((f) => f.family) } } })
+  const logs = (await prisma.mcpAccessLog.deleteMany({ where: { at: { lt: new Date(now.getTime() - RETENTION_DAYS.mcpAccessLog * 24 * 3600 * 1000) } } })).count
+  return { codes, tokens: accessTokens + deadFamilies.count, logs }
+}
+
+/** Writes one access log line. Throws when it cannot: the caller refuses the call (fail-closed). */
+export async function logMcpAccess(entry: McpAccessEntry): Promise<void> {
+  await prisma.mcpAccessLog.create({ data: { organizationId: entry.organizationId, adminUserId: entry.adminUserId, clientId: entry.clientId.slice(0, 500), method: entry.method.slice(0, 100), tool: entry.tool?.slice(0, 100) ?? null, itemCount: entry.itemCount ?? null } })
+}

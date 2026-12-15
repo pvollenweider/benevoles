@@ -1,0 +1,264 @@
+import { createHash, randomBytes } from "node:crypto"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+import { createMcpFakeDb } from "./mcp-fake-db"
+
+const fake = createMcpFakeDb()
+vi.mock("@/lib/prisma", () => ({ prisma: fake.db }))
+
+const store = await import("../mcp-oauth-store")
+const { MCP_ACCESS_TTL_SECONDS, MCP_FAMILY_MAX_AGE_SECONDS, MCP_REFRESH_TTL_SECONDS } = await import("../mcp-oauth")
+
+const RESOURCE = "https://www.benevol.app/api/mcp"
+const CLIENT = "https://claude.ai/oauth/mcp-oauth-client-metadata"
+const REDIRECT = "https://claude.ai/api/mcp/auth_callback"
+
+const pkce = () => {
+  const verifier = randomBytes(32).toString("base64url")
+  return { verifier, challenge: createHash("sha256").update(verifier).digest("base64url") }
+}
+
+function reset() {
+  const s = fake.state
+  s.globalEnabled = true
+  s.logBroken = false
+  s.users.clear(); s.orgs.clear(); s.grants.clear(); s.codes.clear(); s.tokens.clear(); s.logs.length = 0
+  s.orgs.set("org-a", { id: "org-a", name: "Fête du village", active: true, mcpEnabled: true })
+  s.orgs.set("org-b", { id: "org-b", name: "Autre association", active: true, mcpEnabled: true })
+  s.users.set("u-a", { id: "u-a", name: "Léa Rochat", isActive: true, role: "organizer", organizationId: "org-a", sessionVersion: 3 })
+  s.users.set("u-b", { id: "u-b", name: "Marc Favre", isActive: true, role: "admin", organizationId: "org-b", sessionVersion: 0 })
+}
+beforeEach(reset)
+
+async function consent(scopes: ("read:events" | "read:registrations")[] = ["read:events"], user = "u-a", org = "org-a") {
+  const p = pkce()
+  const code = await store.createAuthorizationCode({ adminUserId: user, organizationId: org, sessionVersion: fake.state.users.get(user)!.sessionVersion, clientId: CLIENT, clientName: "Claude", scopes, redirectUri: REDIRECT, codeChallenge: p.challenge, resource: RESOURCE })
+  return { code, verifier: p.verifier }
+}
+const exchange = (code: string, verifier: string, over: Partial<{ clientId: string; redirectUri: string; resource: string | null }> = {}, now?: Date) =>
+  store.exchangeAuthorizationCode({ code, clientId: CLIENT, redirectUri: REDIRECT, codeVerifier: verifier, resource: RESOURCE, ...over }, RESOURCE, now)
+async function login(scopes: ("read:events" | "read:registrations")[] = ["read:events"]) {
+  const { code, verifier } = await consent(scopes)
+  const r = await exchange(code, verifier)
+  if (!r.ok) throw new Error(r.description)
+  return r.tokens
+}
+
+describe("authorisation code", () => {
+  it("issues a token pair once, for the consented scopes", async () => {
+    const t = await login(["read:events", "read:registrations"])
+    expect(t.access_token).toMatch(/^bva_[A-Za-z0-9_-]{43}$/)
+    expect(t.refresh_token).toMatch(/^bvr_/)
+    expect(t.expires_in).toBe(MCP_ACCESS_TTL_SECONDS)
+    expect(t.scope).toBe("read:events read:registrations")
+  })
+
+  it("stores codes and tokens as hashes only", async () => {
+    const { code } = await consent()
+    expect([...fake.state.codes.keys()].some((k) => k.includes(code))).toBe(false)
+    expect(fake.state.codes.has(createHash("sha256").update(code).digest("hex"))).toBe(true)
+  })
+
+  it("refuses a code used twice, even with the right verifier", async () => {
+    const { code, verifier } = await consent()
+    expect((await exchange(code, verifier)).ok).toBe(true)
+    expect(await exchange(code, verifier)).toMatchObject({ ok: false, error: "invalid_grant" })
+  })
+
+  it("burns the code on a failed attempt: a wrong verifier, then the right one, both fail", async () => {
+    const { code, verifier } = await consent()
+    expect((await exchange(code, pkce().verifier)).ok).toBe(false)
+    expect((await exchange(code, verifier)).ok).toBe(false)
+  })
+
+  it("refuses another client, another redirect URI, another resource, an expired code", async () => {
+    for (const over of [{ clientId: "https://evil.example/meta.json" }, { redirectUri: "https://claude.ai/api/mcp/other" }, { resource: "https://evil.example/mcp" }]) {
+      const { code, verifier } = await consent()
+      expect((await exchange(code, verifier, over)).ok, JSON.stringify(over)).toBe(false)
+    }
+    const { code, verifier } = await consent()
+    expect((await exchange(code, verifier, {}, new Date(Date.now() + 61_000))).ok).toBe(false)
+  })
+
+  it("refuses when rights changed between consent and exchange", async () => {
+    const { code, verifier } = await consent()
+    fake.state.orgs.get("org-a")!.mcpEnabled = false
+    expect((await exchange(code, verifier)).ok).toBe(false)
+  })
+})
+
+describe("access token", () => {
+  it("gives the organisation and scopes of the grant", async () => {
+    const t = await login(["read:events", "read:registrations"])
+    const auth = await store.verifyMcpAccessToken(t.access_token, RESOURCE)
+    expect(auth).toMatchObject({ organizationId: "org-a", adminUserId: "u-a", clientId: CLIENT, scopes: ["read:events", "read:registrations"] })
+  })
+
+  it("is refused for another resource, expired, malformed or a refresh token", async () => {
+    const t = await login()
+    expect(await store.verifyMcpAccessToken(t.access_token, "https://evil.example/api/mcp")).toBeNull()
+    expect(await store.verifyMcpAccessToken(t.access_token, RESOURCE, new Date(Date.now() + (MCP_ACCESS_TTL_SECONDS + 1) * 1000))).toBeNull()
+    expect(await store.verifyMcpAccessToken("bva_short", RESOURCE)).toBeNull()
+    expect(await store.verifyMcpAccessToken(t.refresh_token, RESOURCE)).toBeNull()
+  })
+
+  it.each([
+    ["the platform switch is off", () => { fake.state.globalEnabled = false }],
+    ["the organisation switch is off", () => { fake.state.orgs.get("org-a")!.mcpEnabled = false }],
+    ["the organisation is deactivated", () => { fake.state.orgs.get("org-a")!.active = false }],
+    ["the account is deactivated", () => { fake.state.users.get("u-a")!.isActive = false }],
+    ["the account became front desk", () => { fake.state.users.get("u-a")!.role = "front_desk" }],
+    ["the account became super admin", () => { fake.state.users.get("u-a")!.role = "super_admin" }],
+    ["the account moved to another organisation", () => { fake.state.users.get("u-a")!.organizationId = "org-b" }],
+    ["the password was changed", () => { fake.state.users.get("u-a")!.sessionVersion = 4 }],
+  ])("is refused at once when %s", async (_label, change) => {
+    const t = await login()
+    expect(await store.verifyMcpAccessToken(t.access_token, RESOURCE)).not.toBeNull()
+    change()
+    expect(await store.verifyMcpAccessToken(t.access_token, RESOURCE)).toBeNull()
+  })
+
+  it("is refused once the organiser consents again, even with fewer scopes", async () => {
+    const t = await login(["read:events", "read:registrations"])
+    await consent(["read:events"])
+    expect(await store.verifyMcpAccessToken(t.access_token, RESOURCE)).toBeNull()
+  })
+
+  it("dies with its grant", async () => {
+    const t = await login()
+    const grantId = [...fake.state.grants.keys()][0]
+    expect(await store.revokeMcpGrant(grantId, "org-b")).toBe(false)
+    expect(await store.verifyMcpAccessToken(t.access_token, RESOURCE)).not.toBeNull()
+    expect(await store.revokeMcpGrant(grantId, "org-a")).toBe(true)
+    expect(await store.verifyMcpAccessToken(t.access_token, RESOURCE)).toBeNull()
+  })
+})
+
+describe("refresh token", () => {
+  const refresh = (token: string, over: Partial<{ clientId: string; resource: string | null; scope: string | null }> = {}, now?: Date) =>
+    store.exchangeRefreshToken({ refreshToken: token, clientId: CLIENT, resource: RESOURCE, scope: null, ...over }, RESOURCE, now)
+
+  it("rotates: a new pair, and the old refresh token is spent", async () => {
+    const t = await login()
+    const r = await refresh(t.refresh_token)
+    expect(r.ok).toBe(true)
+    if (r.ok) expect(r.tokens.refresh_token).not.toBe(t.refresh_token)
+  })
+
+  it("replay of a spent refresh token revokes the whole family", async () => {
+    const t = await login()
+    const r = await refresh(t.refresh_token)
+    if (!r.ok) throw new Error("rotation failed")
+    expect(await refresh(t.refresh_token)).toMatchObject({ ok: false, error: "invalid_grant" })
+    expect(await store.verifyMcpAccessToken(r.tokens.access_token, RESOURCE)).toBeNull()
+    expect((await refresh(r.tokens.refresh_token)).ok).toBe(false)
+  })
+
+  it("refuses another client and a wider scope; allows a narrower one", async () => {
+    const t = await login(["read:events", "read:registrations"])
+    expect((await refresh(t.refresh_token, { clientId: "https://evil.example/m" })).ok).toBe(false)
+    const t2 = await login(["read:events"])
+    expect(await refresh(t2.refresh_token, { scope: "read:events read:contacts" })).toMatchObject({ ok: false, error: "invalid_scope" })
+    const t3 = await login(["read:events", "read:registrations"])
+    const narrow = await refresh(t3.refresh_token, { scope: "read:events" })
+    expect(narrow.ok && narrow.tokens.scope).toBe("read:events")
+  })
+
+  it("expires, and a family ends after its maximum age", async () => {
+    const t = await login()
+    expect((await refresh(t.refresh_token, {}, new Date(Date.now() + (MCP_REFRESH_TTL_SECONDS + 1) * 1000))).ok).toBe(false)
+    const t2 = await login()
+    fake.ageAll((MCP_FAMILY_MAX_AGE_SECONDS + 1) * 1000)
+    expect(await refresh(t2.refresh_token)).toMatchObject({ ok: false, description: expect.stringContaining("consent again") })
+  })
+
+  it("is refused when the organiser lost their rights", async () => {
+    const t = await login()
+    fake.state.users.get("u-a")!.isActive = false
+    expect((await refresh(t.refresh_token)).ok).toBe(false)
+  })
+
+  it("revocation (RFC 7009) by its own client kills the family; by another client, nothing", async () => {
+    const t = await login()
+    await store.revokeMcpToken(t.access_token, "https://evil.example/m")
+    expect(await store.verifyMcpAccessToken(t.access_token, RESOURCE)).not.toBeNull()
+    await store.revokeMcpToken(t.refresh_token, CLIENT)
+    expect(await store.verifyMcpAccessToken(t.access_token, RESOURCE)).toBeNull()
+  })
+})
+
+describe("security review fixes (#1742)", () => {
+  it("a new consent never revives an old token family (password changed, then consented again)", async () => {
+    const old = await login()
+    fake.state.users.get("u-a")!.sessionVersion = 4
+    expect(await store.verifyMcpAccessToken(old.access_token, RESOURCE)).toBeNull()
+    await consent()
+    expect(await store.verifyMcpAccessToken(old.access_token, RESOURCE)).toBeNull()
+    expect((await store.exchangeRefreshToken({ refreshToken: old.refresh_token, clientId: CLIENT, resource: RESOURCE, scope: null }, RESOURCE)).ok).toBe(false)
+  })
+
+  it("a new consent deletes the grant's pending codes too", async () => {
+    const first = await consent()
+    await consent()
+    expect((await exchange(first.code, first.verifier)).ok).toBe(false)
+  })
+
+  it("a suspended organisation is refused even while still marked active", async () => {
+    const t = await login()
+    fake.state.orgs.get("org-a")!.suspendedAt = new Date()
+    expect(await store.verifyMcpAccessToken(t.access_token, RESOURCE)).toBeNull()
+  })
+
+  it("a used refresh token presented again revokes the family before any other check", async () => {
+    const t = await login()
+    const r = await store.exchangeRefreshToken({ refreshToken: t.refresh_token, clientId: CLIENT, resource: RESOURCE, scope: null }, RESOURCE)
+    if (!r.ok) throw new Error("rotation failed")
+    // Even with a wider scope that would fail its own check, the replay is caught and kills the family.
+    expect((await store.exchangeRefreshToken({ refreshToken: t.refresh_token, clientId: CLIENT, resource: RESOURCE, scope: "read:contacts" }, RESOURCE)).ok).toBe(false)
+    expect(await store.verifyMcpAccessToken(r.tokens.access_token, RESOURCE)).toBeNull()
+  })
+
+  it("prunes expired codes and access tokens, dead families only, and old log lines", async () => {
+    await consent(["read:events"], "u-b", "org-b") // a code never exchanged
+    const live = await login()
+    const later = new Date(Date.now() + 2 * 3600 * 1000)
+    fake.state.logs.push({ at: new Date(Date.now() - 400 * 24 * 3600 * 1000), organizationId: "org-a" }, { at: new Date(), organizationId: "org-a" })
+    const pruned = await store.pruneMcpAuthorisations(later)
+    expect(pruned.codes).toBeGreaterThanOrEqual(1)
+    expect(pruned.logs).toBe(1)
+    // The live family's refresh token is kept: it can still be presented, and its replay detected.
+    expect([...fake.state.tokens.values()].some((x) => x.kind === "refresh")).toBe(true)
+    expect([...fake.state.tokens.values()].some((x) => x.kind === "access")).toBe(false)
+    void live
+  })
+})
+
+describe("grants and access log", () => {
+  it("keeps one grant per account and client, replaced on a new consent", async () => {
+    await consent(["read:events"])
+    await consent(["read:events", "read:registrations"])
+    expect(fake.state.grants.size).toBe(1)
+    expect([...fake.state.grants.values()][0].scopes).toEqual(["read:events", "read:registrations"])
+  })
+
+  it("lists an organisation's grants only", async () => {
+    await consent(["read:events"], "u-a", "org-a")
+    await consent(["read:events"], "u-b", "org-b")
+    const listed = await store.listMcpGrants("org-a")
+    expect(listed.map((g) => g.adminUserName)).toEqual(["Léa Rochat"])
+  })
+
+  it("throws when the access log cannot be written", async () => {
+    fake.state.logBroken = true
+    await expect(store.logMcpAccess({ organizationId: "org-a", adminUserId: "u-a", clientId: CLIENT, method: "tools/call", tool: "get_connection" })).rejects.toThrow()
+  })
+})
+
+describe("grantStillValid", () => {
+  const base = { organizationId: "org-a", sessionVersion: 1, adminUser: { isActive: true, role: "admin", organizationId: "org-a", sessionVersion: 1 }, organization: { active: true, mcpEnabled: true, suspendedAt: null } }
+  it("accepts an owner and an organiser, refuses everything else", () => {
+    expect(store.grantStillValid(base, true)).toBe(true)
+    expect(store.grantStillValid({ ...base, adminUser: { ...base.adminUser, role: "organizer" } }, true)).toBe(true)
+    expect(store.grantStillValid(base, false)).toBe(false)
+    expect(store.grantStillValid({ ...base, adminUser: { ...base.adminUser, role: "viewer" } }, true)).toBe(false)
+  })
+})
