@@ -21,6 +21,18 @@ export function buildPublicMcpServer(sources: LlmsSources): McpServer {
   const server = new McpServer(MCP_PUBLIC_SERVER_INFO, {
     instructions: `Documentation publique de ${SITE_NAME}, logiciel libre de planning des bénévoles. Cherchez avec search_documentation, puis lisez la page avec read_page. Citez l'adresse de la page. Aucune donnée d'organisation ni de bénévole n'est accessible ici.`,
   })
+  registerDocumentationTools(server, sources)
+  return server
+}
+
+/** The documentation tools' names, shared by the public server and the organiser server. */
+export const DOCUMENTATION_TOOLS = ["search_documentation", "read_page", "list_pages"] as const
+
+/**
+ * Registers the three documentation tools on a server. `onCall` runs once per call: the organiser
+ * server counts each call as one item of its daily cap (public content, never personal data).
+ */
+export function registerDocumentationTools(server: McpServer, sources: LlmsSources, onCall: () => void = () => undefined): void {
   const annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const
 
   server.registerTool("search_documentation", {
@@ -29,6 +41,7 @@ export function buildPublicMcpServer(sources: LlmsSources): McpServer {
     inputSchema: { query: z.string().min(2).max(MCP_QUERY_MAX_CHARS).describe("Mots à chercher, en français"), limit: z.number().int().min(1).max(MCP_SEARCH_MAX_RESULTS).optional().describe("Nombre de résultats, 5 par défaut") },
     annotations,
   }, async ({ query, limit }) => {
+    onCall()
     const hits = searchPublicPages(sources, query, limit ?? 5)
     if (hits.length === 0) return text("Aucune page ne contient tous ces mots. Essayez moins de mots, ou list_pages pour voir toutes les pages.")
     return text(JSON.stringify(hits.map((h) => ({ title: h.title, path: h.path, url: absoluteUrl(sources.base, h.path), kind: h.kind, summary: h.summary, excerpt: h.excerpt }))))
@@ -40,6 +53,7 @@ export function buildPublicMcpServer(sources: LlmsSources): McpServer {
     inputSchema: { path: z.string().min(1).max(300).describe("Chemin de la page sur le site, ou son adresse complète") },
     annotations,
   }, async ({ path }) => {
+    onCall()
     const page = readPublicPage(sources, path)
     if (!page.found) return { isError: true, ...text("Page introuvable. Utilisez search_documentation ou list_pages pour trouver son chemin.") }
     return text(page.markdown)
@@ -51,9 +65,8 @@ export function buildPublicMcpServer(sources: LlmsSources): McpServer {
     inputSchema: { kind: z.enum(MCP_PAGE_KINDS).optional().describe("page : pages du site ; guide : documentation ; ressource : guides pratiques ; blog : articles") },
     annotations,
   }, async ({ kind }) => {
+    onCall()
     const pages = mcpPublicCatalogue(sources).filter((p) => !kind || p.kind === kind)
     return text(JSON.stringify(pages.map((p) => ({ title: p.title, path: p.path, kind: p.kind, summary: p.summary }))))
   })
-
-  return server
 }

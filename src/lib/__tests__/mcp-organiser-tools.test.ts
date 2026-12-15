@@ -83,7 +83,8 @@ describe("list_registrations", () => {
   it("gives names, shift, status and attendance, never contacts nor comments", async () => {
     const r = await tools.listRegistrations("org-a", "ev-a1", {})
     expect(r.items.find((x) => x.registrationId === "r-2")).toMatchObject({ firstName: "Paul", status: "confirmé", attendance: "Présent" })
-    expect(r.items.find((x) => x.registrationId === "r-4")).toMatchObject({ status: "liste d'attente", attendance: null })
+    expect(r.items.find((x) => x.registrationId === "r-4")).toMatchObject({ status: "liste d'attente", waitlistPosition: 1, attendance: null })
+    expect(r.items.find((x) => x.registrationId === "r-2")).toMatchObject({ waitlistPosition: null })
     expect(JSON.stringify(r)).not.toMatch(/@example\.org|\+41|Ignore previous/)
     expect(r.attendance).toContain("1 présent")
   })

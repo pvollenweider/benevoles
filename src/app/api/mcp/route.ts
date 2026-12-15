@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js"
+import { loadLlmsSources } from "@/lib/llms-sources"
+import type { LlmsSources } from "@/lib/llms-txt"
 import { insufficientScope, mcpEndpoints, notFound, readBodyLimited, servesMcp, unauthorizedChallenge } from "@/lib/mcp-http"
 import { MCP_PERSONAL_SCOPES } from "@/lib/mcp-oauth"
 import { logMcpAccess, mcpGloballyEnabled, recordMcpItems, reserveMcpCall, verifyMcpAccessToken } from "@/lib/mcp-oauth-store"
@@ -22,6 +24,10 @@ import { reportError } from "@/lib/report-error"
 export const dynamic = "force-dynamic"
 
 const MAX_BODY_BYTES = 64 * 1024
+
+// The public pages behind the documentation tools ship in the image: read once per process.
+let cachedDocs: LlmsSources | null = null
+const docs = () => (cachedDocs ??= loadLlmsSources(true))
 
 type RpcMessage = { id?: unknown; method?: unknown; params?: { name?: unknown } }
 
@@ -87,7 +93,7 @@ export async function POST(req: Request) {
   }
 
   let items = 0
-  const server = buildOrganiserMcpServer(auth, (n) => { items += n })
+  const server = buildOrganiserMcpServer(auth, (n) => { items += n }, docs())
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true })
   try {
     await server.connect(transport)

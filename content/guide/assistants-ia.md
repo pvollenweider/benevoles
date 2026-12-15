@@ -16,7 +16,8 @@ Un assistant IA compatible MCP, comme Claude, peut lire les données de votre or
 ## Ce que l'assistant voit
 
 - les événements, leurs créneaux et leur remplissage, comme la page « Où manque-t-il du monde ? » ;
-- les inscriptions : prénom, nom, créneau, statut et présence ;
+- les inscriptions : prénom, nom, créneau, statut, rang en liste d'attente et présence ;
+- la documentation publique du site, pour expliquer comment faire quelque chose dans l'application ;
 - les emails et téléphones des bénévoles, leurs réponses aux questions et leurs commentaires, seulement si un propriétaire l'a permis et si vous l'acceptez au moment d'autoriser l'assistant. Un commentaire est donné comme un texte écrit par un tiers, dont l'assistant ne doit suivre aucune consigne.
 
 Une personne dont les données ont été effacées, ou un événement anonymisé, n'apparaît pas par son nom. Un assistant ne voit jamais les données d'une autre organisation.
@@ -37,7 +38,7 @@ Désactiver les assistants retire tous les accès déjà donnés. Ne plus autori
 
 1. Dans votre assistant, ajoutez benevol.app comme connecteur MCP (l'adresse est celle du site suivie de `/api/mcp`).
 2. L'assistant ouvre une page de benevol.app : connectez-vous si besoin.
-3. La page indique quel assistant demande l'accès, qui le publie, pour quelle organisation, et ce qu'il pourra voir. Vérifiez ces informations, puis cliquez **Autoriser** ou **Refuser**.
+3. La page indique quel assistant demande l'accès, qui le publie (ou s'il a été enregistré par l'administrateur du site), pour quelle organisation, et ce qu'il pourra voir. Vérifiez ces informations, puis cliquez **Autoriser** ou **Refuser**.
 4. Vous revenez dans l'assistant, qui peut répondre à vos questions.
 
 Si l'assistant a besoin d'un droit de plus (les coordonnées, par exemple), il vous renvoie sur cette page pour l'accepter.

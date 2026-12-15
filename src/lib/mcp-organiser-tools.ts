@@ -182,7 +182,7 @@ export async function listRegistrations(organizationId: string, eventId: string,
       where,
       orderBy: REGISTRATION_ORDER,
       select: {
-        id: true, status: true, checkedInAt: true, attendanceStatus: true,
+        id: true, status: true, waitingPosition: true, checkedInAt: true, attendanceStatus: true,
         shift: { select: { id: true, roleName: true, label: true, date: true, startTime: true, endTime: true } },
         volunteer: { select: { firstName: true, lastName: true, erasedAt: true } },
       },
@@ -198,6 +198,8 @@ export async function listRegistrations(organizationId: string, eventId: string,
       firstName: hidden ? null : r.volunteer.firstName,
       lastName: hidden ? null : r.volunteer.lastName,
       status: STATUS_LABEL[r.status] ?? r.status,
+      // Rank in the shift's waitlist, as the volunteer sees it on their page; the first is offered a freed spot.
+      waitlistPosition: r.status === "waiting" ? r.waitingPosition ?? null : null,
       attendance: r.status === "active" ? ATTENDANCE_LABELS[attendanceStateOf(r)] : null,
       shift: { shiftId: r.shift.id, role: r.shift.roleName, label: r.shift.label || null, date: day(r.shift.date), start: r.shift.startTime, end: r.shift.endTime },
     }

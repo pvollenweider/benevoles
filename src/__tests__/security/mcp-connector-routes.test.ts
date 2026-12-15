@@ -171,6 +171,17 @@ describe("MCP endpoint", () => {
     expect(fake.state.logs).toEqual([expect.objectContaining({ organizationId: "org-a", adminUserId: "u-a", clientId: CLIENT, method: "tools/call", tool: "get_connection" })])
     expect(JSON.stringify(fake.state.logs)).not.toContain("Fête du village")
   })
+  it("offers the public documentation to explain how the app works, logged like any tool", async () => {
+    const t = await tokens()
+    const list = await (await mcp(t.access_token, { jsonrpc: "2.0", id: 1, method: "tools/list", params: {} })).json()
+    const names = list.result.tools.map((tool: { name: string }) => tool.name)
+    expect(names).toEqual(expect.arrayContaining(["search_documentation", "read_page", "list_pages", "list_events"]))
+    const res = await mcp(t.access_token, call("search_documentation", { query: "liste d'attente" }))
+    expect(res.status).toBe(200)
+    const hits = await result(res)
+    expect(hits.some((h: { path: string }) => h.path === "/doc/liste-d-attente")).toBe(true)
+    expect(fake.state.logs.at(-1)).toMatchObject({ organizationId: "org-a", tool: "search_documentation" })
+  })
   it("403 insufficient_scope with the union of scopes when a tool needs more", async () => {
     const t = await tokens(["read:registrations"])
     const res = await mcp(t.access_token, call("get_connection"))
