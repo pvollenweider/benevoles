@@ -26,7 +26,7 @@ export default function PrivacyPage() {
     <>
       <JsonLd data={publicPageJsonLd("/legal/privacy", apexBaseUrl(), [], loadDocLastmod())} />
       <h1>Politique de confidentialité</h1>
-      <p className="text-gray-500 dark:text-gray-400 text-sm">Dernière mise à jour : 16 novembre 2026</p>
+      <p className="text-gray-500 dark:text-gray-400 text-sm">Dernière mise à jour : 15 décembre 2026</p>
 
       <p>
         La présente politique décrit comment <strong>benevol.app</strong>, éditée par{" "}
@@ -303,6 +303,11 @@ export default function PrivacyPage() {
         La <Link href="/legal/sous-traitants">liste des sous-traitants</Link> précise, pour chacun, les
         données concernées, la localisation et les garanties en place. Tout ajout ou remplacement est
         annoncé à l&apos;avance aux Organisations, comme le prévoit l&apos;accord de sous-traitance.
+      </p>
+      <p>
+        La page d&apos;état du service (statut.benevol.app) est hébergée par GitHub. Elle ne contient
+        aucune donnée des Organisations, des bénévoles ni des membres ; GitHub voit l&apos;adresse IP
+        des personnes qui l&apos;ouvrent.
       </p>
 
       <h2>5. Sécurité</h2>

@@ -1,6 +1,6 @@
 # Liste des sous-traitants
 
-Version du 6 octobre 2026.
+Version du 15 décembre 2026.
 
 Pour faire fonctionner benevol.app, nous faisons appel aux prestataires ci-dessous. Ils traitent les données que votre organisation nous confie (bénévoles, membres, inscriptions, messages) uniquement pour les besoins du service et sur nos instructions, jamais pour leur propre compte.
 
@@ -52,7 +52,7 @@ Ces services ne reçoivent aucune donnée de vos bénévoles ni de vos membres, 
 
 - **Gandi**, pour le nom de domaine et sa zone DNS ;
 - **Let's Encrypt**, pour les certificats de sécurité (HTTPS), qui ne voit que les noms de domaine publics ;
-- **GitHub**, interrogé une fois par jour, sans aucune donnée personnelle, pour savoir si une nouvelle version du logiciel est publiée ;
+- **GitHub**, interrogé une fois par jour, sans aucune donnée personnelle, pour savoir si une nouvelle version du logiciel est publiée. GitHub héberge aussi la [page d'état du service](https://statut.benevol.app), qui vérifie de l'extérieur que les pages publiques répondent : elle ne contient aucune donnée de vos bénévoles ni de vos membres, et GitHub ne voit que l'adresse IP de qui l'ouvre ;
 - **OpenStreetMap**, quand une personne clique sur le lien « voir sur la carte » : c'est son navigateur qui ouvre la carte, le service ne transmet rien.
 
 Les vidéos tutorielles sont servies par notre propre serveur et ne contiennent que des données fictives.
