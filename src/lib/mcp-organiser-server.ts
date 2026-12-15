@@ -16,6 +16,9 @@ import { SITE_NAME } from "@/lib/seo-metadata"
  * missing scope is an HTTP 403 the client can act on; a tool missing there cannot be called.
  */
 
+
+// How a shift is counted, as on the « Où manque-t-il du monde ? » page (src/lib/staffing.ts).
+const STAFFING_FIELDS = " Champs : registered = bénévoles confirmés ; requested = demandes à valider, qui retiennent leur place ; waiting = liste d'attente, qui ne prend aucune place ; state « full » quand confirmés et demandes remplissent les places, « below_minimum » ou « minimum_reached » face au minimum, « open » sans minimum."
 export const MCP_ORGANISER_SERVER_INFO = { name: "benevol-app", title: `${SITE_NAME} : votre organisation`, version: "0.2.0" } as const
 
 /** The scope each tool needs. A tool missing here cannot be called: the route answers « Unknown tool » (tested). */
@@ -89,14 +92,14 @@ export function buildOrganiserMcpServer(auth: McpAuth, countItems: ItemCounter =
 
   server.registerTool("get_staffing", {
     title: "Où manque-t-il du monde ?",
-    description: "Pour un événement : le bilan des places, les créneaux sous le minimum, ceux qui ont des places libres, les postes vides et les listes d'attente, comme la page « Où manque-t-il du monde ? ».",
+    description: "Pour un événement : le bilan des places, les créneaux sous le minimum, ceux qui ont des places libres, les postes vides et les listes d'attente, comme la page « Où manque-t-il du monde ? »." + STAFFING_FIELDS,
     inputSchema: { eventId },
     annotations: readOnly,
   }, async (args) => answer(() => getStaffing(auth.organizationId, args.eventId)))
 
   server.registerTool("list_shifts", {
     title: "Lister les créneaux",
-    description: "Les créneaux d'un événement avec leur remplissage (inscrits, places, minimum, attente). Peut être limité à un jour.",
+    description: "Les créneaux d'un événement avec leur remplissage (inscrits, places, minimum, attente). Peut être limité à un jour." + STAFFING_FIELDS,
     inputSchema: { eventId, date: isoDay.optional().describe("Jour, au format AAAA-MM-JJ"), ...pageArgs },
     annotations: readOnly,
   }, async (args) => answer(() => listShifts(auth.organizationId, args.eventId, args)))
