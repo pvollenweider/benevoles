@@ -57,6 +57,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Réponses 404 et 429 de l’API super-admin** (#1704). Les routes de super-administration réutilisent les helpers partagés pour les réponses qui contiennent uniquement un message d’erreur. <!-- interne -->
 - **Réponses 404 et 429 de l’API d’administration** (#1704). Les réglages, l’acceptation d’invitation, le second facteur et les limites de requêtes des membres réutilisent les helpers d’erreur partagés. <!-- interne -->
 - **Réponses 404 et 429 de l’API publique d’inscription** (#1704). Les routes d’inscription publique réutilisent les helpers d’erreur partagés pour les réponses JSON migrées. <!-- interne -->
+- **Réponses 404 et 429 de l’API publique « Mes inscriptions »** (#1704). Les routes personnelles d’organisation réutilisent `notFoundResponse` et `tooManyRequestsResponse` pour les réponses JSON migrées. <!-- interne -->
 
 ### Corrigé
 
