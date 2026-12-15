@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 // Organization itself isn't tenant-scoped, and the slug checks look at other orgs on purpose.
 // eslint-disable-next-line no-restricted-imports
@@ -57,7 +58,7 @@ export async function PATCH(req: Request) {
       where: { id: organizationId },
       select: { slug: true },
     })
-    if (!current) return NextResponse.json({ error: "Organisation introuvable." }, { status: 404 })
+    if (!current) return notFoundResponse("Organisation introuvable.")
 
     if (current.slug !== slug) {
       const taken = await prisma.organization.findFirst({ where: { slug, id: { not: organizationId } } })

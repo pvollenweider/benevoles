@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { retryOutboxRow } from "@/lib/outbox-data"
 import { deliverAfterResponse } from "@/lib/notifications/outbox"
@@ -16,7 +17,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const { id } = await params
 
   const ok = await retryOutboxRow(id, organizationId)
-  if (!ok) return NextResponse.json({ error: "Cet email ne peut pas être renvoyé : introuvable, pas en échec, ou remplacé par un envoi plus récent du même email." }, { status: 404 })
+  if (!ok) return notFoundResponse("Cet email ne peut pas être renvoyé : introuvable, pas en échec, ou remplacé par un envoi plus récent du même email.")
 
   await logOrgEvent({ organizationId, actor: adminActor(session), action: "notification.retried", entityType: "NotificationOutbox", entityId: id })
   deliverAfterResponse([id])

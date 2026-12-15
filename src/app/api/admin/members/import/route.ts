@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { tooManyRequestsResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { rateLimit } from "@/lib/rate-limit"
 import { analyseImport, readImportForm } from "@/lib/member-import-server"
@@ -27,7 +28,7 @@ export async function POST(req: Request) {
   }
 
   const rl = await rateLimit(`org:${organizationId}`, "member-import", 10, 60 * 60 * 1000)
-  if (!rl.ok) return NextResponse.json({ error: "Trop d'imports cette heure-ci. Réessayez plus tard." }, { status: 429 })
+  if (!rl.ok) return tooManyRequestsResponse("Trop d'imports cette heure-ci. Réessayez plus tard.")
 
   const onDuplicate = parseOnDuplicate(form.get("onDuplicate"))
   const result = await analyseImport(form.get("file"), db, organizationId, onDuplicate)
