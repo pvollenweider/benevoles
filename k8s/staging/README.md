@@ -13,7 +13,7 @@ Environnement de test sur le serveur de production, isolé de la production. Mis
 ## Construire et déployer une branche
 
 1. Mettre la branche à tester sur la branche `staging` du dépôt (par le mainteneur), ou lancer l'action « Staging image » à la main. L'action `.github/workflows/staging-image.yml` construit l'image `ghcr.io/pvollenweider/benevoles:staging-<commit>` (et `:staging`), sans les secrets de construction de la production.
-2. Déployer : `kubectl -n benevoles-staging set image deployment/benevoles-app app=ghcr.io/pvollenweider/benevoles:staging-<commit>` puis `kubectl -n benevoles-staging rollout status deployment/benevoles-app`. Les migrations tournent au démarrage.
+2. Déployer : `kubectl -n benevoles-staging set image deployment/benevoles-app app=ghcr.io/pvollenweider/benevoles:staging-<commit>` puis `kubectl -n benevoles-staging rollout status deployment/benevoles-app`. Les migrations tournent au démarrage. Toujours changer l'étiquette : le déploiement est figé sur `staging-<commit>`, un simple `rollout restart` relance l'ancienne image.
 
 ## Mise en place (une fois)
 
