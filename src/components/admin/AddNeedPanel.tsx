@@ -81,6 +81,19 @@ const people = (n: number) => `${n} personne${n > 1 ? "s" : ""}`
 
 type NeedVerification = { need: NeedDetails; previousBoard: DayOfBoard }
 
+// A 2xx whose body is empty or unreadable parses to {} (or null): it carries no shift to show.
+function hasCreatedShift(data: unknown): boolean {
+  if (!data || typeof data !== "object") return false
+  const d = data as Record<string, unknown>
+  return (
+    typeof d.id === "string" &&
+    typeof d.roleName === "string" &&
+    typeof d.startTime === "string" &&
+    typeof d.endTime === "string" &&
+    typeof d.capacity === "number"
+  )
+}
+
 export default function AddNeedPanel({ eventId, today, timeZone, event, eventOverlapsAllowed = false, eventDays, roles, board, sectorFiltered = false, reloadBoard, onCreated, announce }: Props) {
   const id = useId()
   const [open, setOpen] = useState(false)
@@ -273,6 +286,10 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
       if (!res.ok) {
         setError(typeof data?.error === "string" ? data.error : "Le créneau n'a pas pu être ajouté.")
         return
+      }
+      if (!hasCreatedShift(data)) {
+        await verifyNeed({ need, previousBoard: board });
+        return;
       }
       const shift: CreatedShift = {
         id: data.id,
