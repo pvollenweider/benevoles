@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { prisma } from "@/lib/prisma"
 import { getClientIp, memoryStore, rateLimit } from "@/lib/rate-limit"
 import { loadVideoCatalog } from "@/lib/video-catalog-load"
@@ -23,7 +24,7 @@ const ipWindows = memoryStore()
 export async function POST(req: Request) {
   const rl = await rateLimit(getClientIp(req), "video-feedback", FEEDBACK_RATE_LIMIT.limit, FEEDBACK_RATE_LIMIT.windowMs, ipWindows)
   if (!rl.ok) {
-    return NextResponse.json({ error: "Trop de réponses." }, { status: 429, headers: { "Retry-After": String(rl.retryAfter) } })
+    return tooManyRequestsResponse("Trop de réponses.", { headers: { "Retry-After": String(rl.retryAfter) } })
   }
 
   const parsed = feedbackBodySchema.safeParse(await req.json().catch(() => null))
@@ -32,7 +33,7 @@ export async function POST(req: Request) {
 
   const catalog = loadVideoCatalog()
   const target = checkFeedbackTarget(body, catalog)
-  if (target === "unknown-video") return NextResponse.json({ error: "Vidéo inconnue." }, { status: 404 })
+  if (target === "unknown-video") return notFoundResponse("Vidéo inconnue.")
   if (target === "stale-revision") return NextResponse.json({ error: "Cette vidéo a été mise à jour." }, { status: 409 })
   const video = catalog.find((v) => v.id === body.videoId)!
 
