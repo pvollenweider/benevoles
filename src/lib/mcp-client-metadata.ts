@@ -107,6 +107,14 @@ export function parseClientMetadata(clientId: string, doc: unknown): McpClient {
   return { clientId, clientName, redirectUris: uris as string[] }
 }
 
+/**
+ * Host that publishes a client's metadata document, shown on the consent screen; null for a client
+ * the operator registered (`MCP_PREREGISTERED_CLIENTS`), whose identifier is never an address.
+ */
+export function clientPublisher(clientId: string): string | null {
+  return URL.canParse(clientId) ? new URL(clientId).hostname : null
+}
+
 // Every connection resolves the host again and refuses a forbidden address.
 const guardedAgent = new Agent({
   connect: {

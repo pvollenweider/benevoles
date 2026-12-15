@@ -4,7 +4,7 @@ import {
   MCP_DEFAULT_SCOPES, authorizationRedirect, effectiveScopes, isRegistrableRedirectUri, mcpResourceUrl, newSecret,
   parseScopes, redirectUriAllowed, requestedScopes, sameResource, verifyPkceS256,
 } from "../mcp-oauth"
-import { McpClientError, clientIdUrl, isForbiddenAddress, parseClientMetadata, preregisteredClients, resolveMcpClient, clearMcpClientCache } from "../mcp-client-metadata"
+import { McpClientError, clientIdUrl, clientPublisher, isForbiddenAddress, parseClientMetadata, preregisteredClients, resolveMcpClient, clearMcpClientCache } from "../mcp-client-metadata"
 import { checkAuthorizeRequest } from "../mcp-authorize"
 
 describe("scopes", () => {
@@ -162,5 +162,14 @@ describe("clients pre-registered by the operator", () => {
   })
   it("names a client without a declared name by its id", () => {
     expect(preregisteredClients(JSON.stringify([{ client_id: "test-client", redirect_uris: ["https://a.example/cb"] }])).get("test-client")?.clientName).toBe("test-client")
+  })
+})
+
+describe("client publisher on the consent screen", () => {
+  it("is the host of a metadata document address", () => {
+    expect(clientPublisher("https://claude.ai/oauth/mcp-client.json")).toBe("claude.ai")
+  })
+  it("is null for a pre-registered client, whose id is not an address (regression: the page crashed)", () => {
+    expect(clientPublisher("claude-code")).toBeNull()
   })
 })

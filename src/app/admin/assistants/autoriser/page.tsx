@@ -7,6 +7,8 @@ import { auth } from "@/auth"
 import McpConsentForm from "@/components/admin/McpConsentForm"
 import { FRONT_DESK_HOME } from "@/lib/front-desk-pages"
 import { checkAuthorizeRequest, single, type AuthorizeParams } from "@/lib/mcp-authorize"
+import { clientPublisher } from "@/lib/mcp-client-metadata"
+import { siteName } from "@/lib/site"
 import { mcpEndpoints } from "@/lib/mcp-http"
 import { MCP_SCOPE_LABELS, scopesAllowedByOrganisation } from "@/lib/mcp-oauth"
 import { mcpGloballyEnabled } from "@/lib/mcp-oauth-store"
@@ -94,7 +96,7 @@ export default async function AuthorizeAssistantPage({ searchParams }: { searchP
   if (scopes.length === 0) {
     return <Problem message="Cet assistant ne demande que l'accès aux coordonnées ou aux réponses des bénévoles, que votre organisation n'autorise pas. Il n'a pas été autorisé." />
   }
-  const clientHost = new URL(check.client.clientId).hostname
+  const clientHost = clientPublisher(check.client.clientId)
   const returnHost = new URL(check.redirectUri).host
 
   return (
@@ -103,7 +105,10 @@ export default async function AuthorizeAssistantPage({ searchParams }: { searchP
         <div className="space-y-1">
           <h2 id="consent-heading" className="text-base font-semibold text-gray-900">{check.client.clientName} demande à accéder à {org.name}</h2>
           <p className="text-sm text-gray-600">
-            Nom déclaré par l&apos;assistant, publié par <strong className="font-semibold text-gray-900">{clientHost}</strong>. Il agira en votre nom, {session.user.name}.
+            {clientHost
+              ? <>Nom déclaré par l&apos;assistant, publié par <strong className="font-semibold text-gray-900">{clientHost}</strong>.</>
+              : <>Assistant enregistré par l&apos;administrateur de {siteName()}.</>}{" "}
+            Il agira en votre nom, {session.user.name}.
           </p>
         </div>
 
