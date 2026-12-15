@@ -1,10 +1,10 @@
 import { createHash, randomBytes } from "node:crypto"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import {
   MCP_DEFAULT_SCOPES, authorizationRedirect, effectiveScopes, isRegistrableRedirectUri, mcpResourceUrl, newSecret,
   parseScopes, redirectUriAllowed, requestedScopes, sameResource, verifyPkceS256,
 } from "../mcp-oauth"
-import { McpClientError, clientIdUrl, isForbiddenAddress, parseClientMetadata, resolveMcpClient, clearMcpClientCache } from "../mcp-client-metadata"
+import { McpClientError, clientIdUrl, isForbiddenAddress, parseClientMetadata, preregisteredClients, resolveMcpClient, clearMcpClientCache } from "../mcp-client-metadata"
 import { checkAuthorizeRequest } from "../mcp-authorize"
 
 describe("scopes", () => {
@@ -138,5 +138,29 @@ describe("checkAuthorizeRequest", () => {
     expect((await run({ ...good, response_type: "token" })).kind).toBe("redirect")
     expect((await run({ ...good, code_challenge: undefined })).kind).toBe("redirect")
     expect((await run({ ...good, resource: "https://evil.example/mcp" })).kind).toBe("redirect")
+  })
+})
+
+describe("clients pre-registered by the operator", () => {
+  const one = JSON.stringify([{ client_id: "claude-code-test", client_name: "Claude Code", redirect_uris: ["http://localhost/callback"] }])
+  it("reads a valid list, never fetches it, and keeps the loopback port rule", async () => {
+    const clients = preregisteredClients(one)
+    expect(clients.get("claude-code-test")).toMatchObject({ clientName: "Claude Code", redirectUris: ["http://localhost/callback"] })
+    vi.stubEnv("MCP_PREREGISTERED_CLIENTS", one)
+    const neverFetch = (async () => { throw new Error("must not fetch") }) as never
+    expect((await resolveMcpClient("claude-code-test", neverFetch)).clientId).toBe("claude-code-test")
+    vi.unstubAllEnvs()
+  })
+  it("ignores the whole list when any entry is invalid, or when it is not JSON", () => {
+    expect(preregisteredClients(undefined).size).toBe(0)
+    expect(preregisteredClients("not json").size).toBe(0)
+    for (const bad of [
+      [{ client_id: "https://claude.ai/m", redirect_uris: ["https://claude.ai/cb"] }],
+      [{ client_id: "ok-client", redirect_uris: ["http://evil.example/cb"] }],
+      [{ client_id: "ok-client", redirect_uris: ["https://a.example/cb"] }, { client_id: "X", redirect_uris: ["https://a.example/cb"] }],
+    ]) expect(preregisteredClients(JSON.stringify(bad)).size, JSON.stringify(bad)).toBe(0)
+  })
+  it("names a client without a declared name by its id", () => {
+    expect(preregisteredClients(JSON.stringify([{ client_id: "test-client", redirect_uris: ["https://a.example/cb"] }])).get("test-client")?.clientName).toBe("test-client")
   })
 })

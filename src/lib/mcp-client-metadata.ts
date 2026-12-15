@@ -103,7 +103,7 @@ export function parseClientMetadata(clientId: string, doc: unknown): McpClient {
   if (method !== undefined && method !== "none") throw new McpClientError("only public clients (token_endpoint_auth_method none) are accepted")
   const rawName = typeof d.client_name === "string" ? d.client_name : ""
   // Shown on the consent screen: printable text only, short.
-  const clientName = rawName.replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/g, "").trim().slice(0, 80) || new URL(clientId).hostname
+  const clientName = rawName.replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/g, "").trim().slice(0, 80) || (URL.canParse(clientId) ? new URL(clientId).hostname : clientId)
   return { clientId, clientName, redirectUris: uris as string[] }
 }
 
@@ -123,10 +123,42 @@ const guardedAgent = new Agent({
   },
 })
 
+/**
+ * Clients registered by the operator (RFC 7591 « pre-registration »), for clients that cannot publish
+ * a metadata document (a desktop client, a test client): MCP_PREREGISTERED_CLIENTS, a JSON array of
+ * { client_id, client_name, redirect_uris }. Their ids are never URLs, so they cannot shadow a
+ * document. Read from the server's environment only; an invalid value is ignored as a whole.
+ */
+const PREREGISTERED_ID = /^[a-z0-9][a-z0-9-]{2,63}$/
+
+export function preregisteredClients(raw: string | undefined = process.env.MCP_PREREGISTERED_CLIENTS): Map<string, McpClient> {
+  const clients = new Map<string, McpClient>()
+  if (!raw) return clients
+  let list: unknown
+  try {
+    list = JSON.parse(raw)
+  } catch {
+    return clients
+  }
+  if (!Array.isArray(list) || list.length > 20) return clients
+  for (const item of list) {
+    const c = item as Record<string, unknown>
+    if (typeof c?.client_id !== "string" || !PREREGISTERED_ID.test(c.client_id)) return new Map()
+    try {
+      clients.set(c.client_id, { ...parseClientMetadata(c.client_id, { ...c, client_id: c.client_id }) })
+    } catch {
+      return new Map()
+    }
+  }
+  return clients
+}
+
 const cache = new Map<string, { client: McpClient; until: number }>()
 
 /** The client behind a client ID, fetched (or from the cache). Throws McpClientError when it is not acceptable. */
 export async function resolveMcpClient(clientId: string, fetchImpl: typeof undiciFetch = undiciFetch): Promise<McpClient> {
+  const registered = preregisteredClients().get(clientId)
+  if (registered) return registered
   const cached = cache.get(clientId)
   if (cached && cached.until > Date.now()) return cached.client
   const url = clientIdUrl(clientId)

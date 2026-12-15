@@ -104,7 +104,7 @@ Serveur MCP dans l'application Next.js, sur une route dédiée, appelant les fon
 
 ### Avant toute mise en service (décision du mainteneur)
 
-- Sortie réseau : le serveur doit pouvoir lire les documents de métadonnées des clients (par exemple sur claude.ai) ; vérifier la politique de sortie du cluster (« egress ») et l'ouvrir au strict nécessaire, en HTTPS.
+- Sortie réseau : vérifié le 15 décembre 2026, la politique de la production (`k8s/networkpolicy.yaml`, `app-egress`) laisse déjà l'application joindre Internet (hors plages du cluster) : la lecture des documents de métadonnées des clients fonctionne sans changement.
 - Lot 3 (outils de lecture), textes légaux, guide organisateur, puis le pentest interne du parcours complet et un audit indépendant, avant tout pilote.
 
 ## Lot 3 : outils de lecture (fait sur la branche)
@@ -119,6 +119,11 @@ Serveur MCP dans l'application Next.js, sur une route dédiée, appelant les fon
 - Erreurs : jamais de message interne renvoyé au client (message générique, erreur signalée) ; dates vérifiées comme vraies dates.
 - Textes : politique de confidentialité, annexes I et II de l'accord de sous-traitance (version du 15 décembre 2026), guide organisateur `content/guide/assistants-ia.md` (`/doc/assistants-ia`), lignes du catalogue des fonctionnalités (statut « Option »). **Rédigés par Claude : à relire par le mainteneur.** La modification de l'accord de sous-traitance devra être annoncée à l'avance aux organisations avant la mise en production.
 - Revues : accessibilité (rien à corriger) ; revue de sécurité du lot 3 (3 moyens, 5 mineurs, tous corrigés et couverts par un test) : plafond journalier atomique, commentaires derrière le réglage du propriétaire, requêtes bornées et paginées en base, erreurs génériques, comptage exact, retrait durable des droits personnels, pas de boucle de consentement, base simulée des tests rendue fidèle (pagination, ordre, comptage).
+
+## Staging et clients préenregistrés
+
+- Staging `https://staging.benevol.app` sur le serveur de production, isolé (`k8s/staging/README.md`) : pour l'essai de bout en bout avec un vrai client et le pentest.
+- Clients préenregistrés par l'opérateur (`MCP_PREREGISTERED_CLIENTS`, tableau JSON de `{ client_id, client_name, redirect_uris }`) pour les clients qui ne publient pas de document de métadonnées (Claude Code, client de test) ; identifiants jamais des URL ; une liste invalide est ignorée en entier.
 
 ## Prochaine étape
 
