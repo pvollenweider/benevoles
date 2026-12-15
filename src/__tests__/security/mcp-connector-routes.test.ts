@@ -11,7 +11,8 @@ import { createMcpFakeDb } from "@/lib/__tests__/mcp-fake-db"
 const fake = createMcpFakeDb()
 const extraDb = {
   organization: {
-    findUnique: async ({ where }: { where: { id: string } }) => fake.state.orgs.get(where.id) ?? null,
+    // A copy, as Prisma returns: a later update must not change a row already read.
+    findUnique: async ({ where }: { where: { id: string } }) => { const o = fake.state.orgs.get(where.id); return o ? { ...o } : null },
     update: async ({ where, data }: { where: { id: string }; data: { mcpEnabled: boolean } }) => Object.assign(fake.state.orgs.get(where.id)!, data),
   },
 }
@@ -43,9 +44,16 @@ vi.mock("@/lib/mcp-client-metadata", async (orig) => {
   }
 })
 
+vi.mock("@/lib/prisma-org", async () => {
+  const { fakeOrgClient } = await import("@/lib/__tests__/mcp-fake-org-client")
+  return { getOrgClient: (id: string) => fakeOrgClient(id) }
+})
+
 const BASE = "https://www.benevol.app"
 const RESOURCE = `${BASE}/api/mcp`
 const store = await import("@/lib/mcp-oauth-store")
+const { seedFixtures } = await import("@/lib/__tests__/mcp-fake-org-client")
+const { MCP_DAILY_ITEM_CAP } = await import("@/lib/mcp-organiser-tools")
 const tokenRoute = await import("@/app/api/oauth/token/route")
 const revokeRoute = await import("@/app/api/oauth/revoke/route")
 const mcpRoute = await import("@/app/api/mcp/route")
@@ -64,14 +72,15 @@ const form = (path: string, body: Record<string, string>, headers: Record<string
   new Request(`${BASE}${path}`, { method: "POST", headers: { host: HOST, "content-type": "application/x-www-form-urlencoded", ...headers }, body: new URLSearchParams(body).toString() })
 const mcp = (token: string | null, message: unknown, headers: Record<string, string> = {}, path = "/api/mcp") =>
   mcpRoute.POST(new Request(`${BASE}${path}`, { method: "POST", headers: { host: HOST, "content-type": "application/json", accept: "application/json, text/event-stream", ...(token ? { authorization: `Bearer ${token}` } : {}), ...headers }, body: JSON.stringify(message) }))
-const call = (name: string) => ({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: {} } })
+const call = (name: string, args: Record<string, unknown> = {}) => ({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } })
+const result = async (res: Response) => JSON.parse((await res.json()).result.content[0].text)
 
-async function codeFor(scopes: ("read:events" | "read:registrations")[] = ["read:events"], user = "u-a", org = "org-a") {
+async function codeFor(scopes: ("read:events" | "read:registrations" | "read:contacts")[] = ["read:events"], user = "u-a", org = "org-a") {
   const p = pkce()
   const code = await store.createAuthorizationCode({ adminUserId: user, organizationId: org, sessionVersion: 0, clientId: CLIENT, clientName: "Claude", scopes, redirectUri: REDIRECT, codeChallenge: p.challenge, resource: RESOURCE })
   return { code, verifier: p.verifier }
 }
-async function tokens(scopes: ("read:events" | "read:registrations")[] = ["read:events"], user = "u-a", org = "org-a") {
+async function tokens(scopes: ("read:events" | "read:registrations" | "read:contacts")[] = ["read:events"], user = "u-a", org = "org-a") {
   const { code, verifier } = await codeFor(scopes, user, org)
   const res = await tokenRoute.POST(form("/api/oauth/token", { grant_type: "authorization_code", code, code_verifier: verifier, redirect_uri: REDIRECT, client_id: CLIENT, resource: RESOURCE }))
   expect(res.status).toBe(200)
@@ -90,6 +99,7 @@ beforeEach(() => {
   s.users.set("u-b", { id: "u-b", name: "Marc Favre", isActive: true, role: "admin", organizationId: "org-b", sessionVersion: 0 })
   session.current = { level: "organizer", user: { id: "u-a", role: "organizer" }, organizationId: "org-a" }
   logOrgEvent.mockClear()
+  seedFixtures()
 })
 
 describe("discovery", () => {
@@ -183,7 +193,7 @@ describe("MCP endpoint", () => {
   })
   it("every tool the server registers has a declared scope", async () => {
     const { buildOrganiserMcpServer, TOOL_SCOPES } = await import("@/lib/mcp-organiser-server")
-    const server = buildOrganiserMcpServer({ grantId: "g", organizationId: "org-a", adminUserId: "u-a", clientId: CLIENT, scopes: ["read:events"], expiresAt: new Date() })
+    const server = buildOrganiserMcpServer({ grantId: "g", organizationId: "org-a", adminUserId: "u-a", clientId: CLIENT, scopes: ["read:events"], expiresAt: new Date(), personalDataAllowed: false })
     const registered = Object.keys((server as unknown as { _registeredTools: Record<string, unknown> })._registeredTools)
     expect(registered.length).toBeGreaterThan(0)
     for (const name of registered) expect(Object.hasOwn(TOOL_SCOPES, name), name).toBe(true)
@@ -222,6 +232,14 @@ describe("consent", () => {
     expect(to.searchParams.get("iss")).toBe(BASE)
     expect(res.headers.get("cache-control")).toBe("no-store")
     expect([...fake.state.grants.values()][0]).toMatchObject({ adminUserId: "u-a", organizationId: "org-a", scopes: ["read:events"] })
+  })
+  it("never records contacts or answers in a grant while the owner does not allow them", async () => {
+    await post({ decision: "allow", params: params({ scope: "read:events read:contacts read:answers" }) })
+    expect([...fake.state.grants.values()][0].scopes).toEqual(["read:events"])
+    fake.state.grants.clear()
+    const only = await (await post({ decision: "allow", params: params({ scope: "read:contacts" }) })).json()
+    expect(new URL(only.redirectTo).searchParams.get("error")).toBe("invalid_scope")
+    expect(fake.state.grants.size).toBe(0)
   })
   it("deny: access_denied, and nothing recorded", async () => {
     const to = new URL((await (await post({ decision: "deny", params: params() })).json()).redirectTo)
@@ -279,5 +297,82 @@ describe("settings and cross-tenant isolation", () => {
     const t = await tokens(["read:events"], "u-b", "org-b")
     const text = JSON.parse((await (await mcp(t.access_token, call("get_connection"))).json()).result.content[0].text)
     expect(text.organisation).toBe("Autre association")
+  })
+})
+
+describe("read tools (lot 3)", () => {
+  it("lists events and staffing of the token's organisation, and counts the items in the log", async () => {
+    const t = await tokens()
+    const events = await result(await mcp(t.access_token, call("list_events", { includePast: true })))
+    expect(events.items.map((e: { id: string }) => e.id)).toEqual(["ev-a1", "ev-a0"])
+    expect(fake.state.logs.at(-1)).toMatchObject({ tool: "list_events", itemCount: 2 })
+    const staffing = await result(await mcp(t.access_token, call("get_staffing", { eventId: "ev-a1" })))
+    expect(staffing.totals.shifts).toBe(3)
+  })
+  it("another organisation's event is not found through the endpoint", async () => {
+    const t = await tokens(["read:events", "read:registrations"])
+    const json = await (await mcp(t.access_token, call("list_registrations", { eventId: "ev-b1" }))).json()
+    expect(json.result.isError).toBe(true)
+    expect(JSON.stringify(json)).not.toContain("Marc")
+  })
+  it("contacts need read:contacts: 403 step-up without it, when the organisation allows them", async () => {
+    fake.state.orgs.get("org-a")!.mcpPersonalDataAllowed = true
+    const t = await tokens(["read:events", "read:registrations"])
+    const res = await mcp(t.access_token, call("get_registration_contacts", { eventId: "ev-a1" }))
+    expect(res.status).toBe(403)
+    expect(res.headers.get("www-authenticate")).toContain("read:contacts")
+  })
+  it("contacts are never granted while the owner does not allow personal data, and stop at once when withdrawn", async () => {
+    const consented = await tokens(["read:events", "read:contacts"])
+    expect((await store.verifyMcpAccessToken(consented.access_token, RESOURCE))?.scopes).toEqual(["read:events"])
+
+    fake.state.orgs.get("org-a")!.mcpPersonalDataAllowed = true
+    const t = await tokens(["read:events", "read:contacts"])
+    const contacts = await result(await mcp(t.access_token, call("get_registration_contacts", { eventId: "ev-a1" })))
+    expect(contacts.items.length).toBe(3)
+
+    fake.state.orgs.get("org-a")!.mcpPersonalDataAllowed = false
+    const refused = await mcp(t.access_token, call("get_registration_contacts", { eventId: "ev-a1" }))
+    // Not a 403: consenting again could not help while the organisation does not allow it (no loop).
+    expect(refused.status).toBe(200)
+    expect((await refused.json()).error.code).toBe(-32001)
+  })
+  it("comments need read:answers, which needs the owner's permission too", async () => {
+    const t = await tokens(["read:events", "read:registrations"])
+    expect((await (await mcp(t.access_token, call("list_volunteer_comments", { eventId: "ev-a1" }))).json()).error.code).toBe(-32001)
+    fake.state.orgs.get("org-a")!.mcpPersonalDataAllowed = true
+    expect((await mcp(t.access_token, call("list_volunteer_comments", { eventId: "ev-a1" }))).status).toBe(403)
+  })
+  it("withdrawing personal data removes it from the grants: allowing it again does not bring it back", async () => {
+    fake.state.orgs.get("org-a")!.mcpPersonalDataAllowed = true
+    const t = await tokens(["read:events", "read:contacts"])
+    session.current = { level: "owner", user: { id: "u-a", role: "admin" }, organizationId: "org-a" }
+    const patch = (body: unknown) => settingsRoute.PATCH(new Request(`${BASE}/api/admin/mcp/settings`, { method: "PATCH", body: JSON.stringify(body) }))
+    await patch({ personalData: false })
+    await patch({ personalData: true })
+    expect([...fake.state.grants.values()][0].scopes).toEqual(["read:events"])
+    expect((await mcp(t.access_token, call("get_registration_contacts", { eventId: "ev-a1" }))).status).toBe(403)
+  })
+  it("reserves before the call, then keeps the real count; refuses a call that would pass the daily cap", async () => {
+    const t = await tokens()
+    fake.state.logs.push({ id: "old", at: new Date(), organizationId: "org-a", itemCount: MCP_DAILY_ITEM_CAP - 100 })
+    await mcp(t.access_token, call("list_events"))
+    expect(fake.state.logs.at(-1)).toMatchObject({ tool: "list_events", itemCount: 1 })
+    // 4 901 used: a page tool reserves 100 and would pass the cap.
+    const json = await (await mcp(t.access_token, call("list_events"))).json()
+    expect(json.error.message).toContain("Limite quotidienne")
+    // get_connection reserves 1 only: still answered.
+    expect((await mcp(t.access_token, call("get_connection"))).status).toBe(200)
+  })
+  it("keeps the reservation when the real count cannot be written (counted high, never low)", async () => {
+    const t = await tokens()
+    const update = fake.db.mcpAccessLog.update
+    fake.db.mcpAccessLog.update = async () => { throw new Error("down") }
+    try {
+      expect((await mcp(t.access_token, call("list_events"))).status).toBe(200)
+      expect(fake.state.logs.at(-1)).toMatchObject({ tool: "list_events", itemCount: 100 })
+    } finally {
+      fake.db.mcpAccessLog.update = update
+    }
   })
 })

@@ -18,8 +18,16 @@ export const MCP_SCOPE_LABELS: Record<McpScope, string> = {
   "read:events": "Voir vos événements, leurs créneaux et leur remplissage",
   "read:registrations": "Voir les inscriptions : prénom, nom, créneau et statut",
   "read:contacts": "Voir les emails et téléphones des bénévoles",
-  "read:answers": "Voir les réponses des bénévoles aux questions",
+  "read:answers": "Voir les réponses aux questions et les commentaires des bénévoles",
   "draft:messages": "Préparer des brouillons de messages, que vous seul pouvez envoyer",
+}
+
+/** The scopes that reach volunteers' personal data: usable only while the owner allows it (Organization.mcpPersonalDataAllowed). */
+export const MCP_PERSONAL_SCOPES: readonly McpScope[] = ["read:contacts", "read:answers"]
+
+/** Scopes without the personal ones when the organisation does not allow them. */
+export function scopesAllowedByOrganisation<T extends string>(scopes: readonly T[], personalDataAllowed: boolean): T[] {
+  return personalDataAllowed ? [...scopes] : scopes.filter((s) => !(MCP_PERSONAL_SCOPES as readonly string[]).includes(s))
 }
 
 /** What a client gets when it names nothing: the least. Also the scope of the 401 challenge. */

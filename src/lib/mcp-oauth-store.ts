@@ -13,6 +13,7 @@ import {
   MCP_REFRESH_TTL_SECONDS,
   effectiveScopes,
   newSecret,
+  scopesAllowedByOrganisation,
   parseScopes,
   sameResource,
   verifyPkceS256,
@@ -39,7 +40,7 @@ export type GrantFacts = {
   organizationId: string
   sessionVersion: number
   adminUser: { isActive: boolean; role: string; organizationId: string | null; sessionVersion: number }
-  organization: { active: boolean; mcpEnabled: boolean; suspendedAt: Date | null }
+  organization: { active: boolean; mcpEnabled: boolean; suspendedAt: Date | null; mcpPersonalDataAllowed?: boolean }
 }
 
 /**
@@ -65,7 +66,7 @@ const grantFactsSelect = {
   organizationId: true,
   sessionVersion: true,
   adminUser: { select: { isActive: true, role: true, organizationId: true, sessionVersion: true } },
-  organization: { select: { active: true, mcpEnabled: true, suspendedAt: true } },
+  organization: { select: { active: true, mcpEnabled: true, suspendedAt: true, mcpPersonalDataAllowed: true } },
 } as const
 
 const secondsFromNow = (seconds: number, now: Date) => new Date(now.getTime() + seconds * 1000)
@@ -151,7 +152,7 @@ export async function exchangeAuthorizationCode(
   if (!sameResource(row.resource, expectedResource)) return { ok: false, error: "invalid_target", description: "unknown resource" }
   if (!verifyPkceS256(input.codeVerifier, row.codeChallenge)) return invalidGrant("code_verifier does not match")
   if (!grantStillValid(row.grant, await mcpGloballyEnabled())) return invalidGrant("authorisation no longer valid")
-  const scopes = effectiveScopes(row.scopes, row.grant.scopes)
+  const scopes = scopesAllowedByOrganisation(effectiveScopes(row.scopes, row.grant.scopes), row.grant.organization.mcpPersonalDataAllowed === true)
   if (scopes.length === 0) return { ok: false, error: "invalid_scope", description: "no scope left" }
   return { ok: true, tokens: await issuePair(prisma, row.grant.id, { id: randomUUID(), createdAt: now }, scopes, row.resource, now) }
 }
@@ -182,7 +183,7 @@ export async function exchangeRefreshToken(
   if (input.resource !== null && !sameResource(input.resource, row.resource)) return { ok: false, error: "invalid_target", description: "resource does not match" }
   if (!sameResource(row.resource, expectedResource)) return { ok: false, error: "invalid_target", description: "unknown resource" }
   if (!grantStillValid(row.grant, await mcpGloballyEnabled())) return invalidGrant("authorisation no longer valid")
-  const allowed = effectiveScopes(row.scopes, row.grant.scopes)
+  const allowed = scopesAllowedByOrganisation(effectiveScopes(row.scopes, row.grant.scopes), row.grant.organization.mcpPersonalDataAllowed === true)
   const asked = input.scope === null ? allowed : parseScopes(input.scope)
   if (asked.some((s) => !allowed.includes(s)) || asked.length === 0) return { ok: false, error: "invalid_scope", description: "scope wider than granted" }
 
@@ -208,6 +209,8 @@ export type McpAuth = {
   clientId: string
   scopes: McpScope[]
   expiresAt: Date
+  /** The owner allows contacts and answers (Organization.mcpPersonalDataAllowed), read now. */
+  personalDataAllowed: boolean
 }
 
 /** The authority behind an access token, or null: unknown, expired, for another resource, or no longer valid. */
@@ -219,12 +222,13 @@ export async function verifyMcpAccessToken(token: string, expectedResource: stri
   })
   if (!row || row.kind !== "access" || row.expiresAt <= now || !sameResource(row.resource, expectedResource)) return null
   if (!grantStillValid(row.grant, await mcpGloballyEnabled())) return null
-  const scopes = effectiveScopes(row.scopes, row.grant.scopes)
+  // Contacts and answers stop at once when the owner withdraws them, tokens already issued included.
+  const scopes = scopesAllowedByOrganisation(effectiveScopes(row.scopes, row.grant.scopes), row.grant.organization.mcpPersonalDataAllowed === true)
   if (scopes.length === 0) return null
   if (!row.grant.lastUsedAt || now.getTime() - row.grant.lastUsedAt.getTime() > 5 * 60_000) {
     await prisma.mcpGrant.update({ where: { id: row.grant.id }, data: { lastUsedAt: now } })
   }
-  return { grantId: row.grant.id, organizationId: row.grant.organizationId, adminUserId: row.grant.adminUserId, clientId: row.grant.clientId, scopes, expiresAt: row.expiresAt }
+  return { grantId: row.grant.id, organizationId: row.grant.organizationId, adminUserId: row.grant.adminUserId, clientId: row.grant.clientId, scopes, expiresAt: row.expiresAt, personalDataAllowed: row.grant.organization.mcpPersonalDataAllowed === true }
 }
 
 /** RFC 7009: revokes a token's whole family when the token belongs to this client; silent otherwise. */
@@ -243,6 +247,22 @@ export async function listMcpGrants(organizationId: string): Promise<GrantSummar
     select: { id: true, clientId: true, clientName: true, scopes: true, createdAt: true, lastUsedAt: true, adminUser: { select: { name: true } } },
   })
   return rows.map((r) => ({ id: r.id, clientId: r.clientId, clientName: r.clientName, scopes: parseScopes(r.scopes.join(" ")), createdAt: r.createdAt, lastUsedAt: r.lastUsedAt, adminUserName: r.adminUser.name }))
+}
+
+/**
+ * Removes contacts and answers from every grant of the organisation (the owner withdrew them):
+ * allowing them again later does not bring them back without a new consent.
+ */
+export async function withdrawPersonalScopes(organizationId: string, db: Pick<typeof prisma, "mcpGrant"> = prisma): Promise<number> {
+  const grants = await db.mcpGrant.findMany({ where: { organizationId }, select: { id: true, scopes: true } })
+  let changed = 0
+  for (const g of grants) {
+    const kept = scopesAllowedByOrganisation(parseScopes(g.scopes.join(" ")), false)
+    if (kept.length === g.scopes.length) continue
+    await db.mcpGrant.update({ where: { id: g.id }, data: { scopes: kept } })
+    changed++
+  }
+  return changed
 }
 
 /** Deletes a grant of this organisation, with its codes and tokens. Returns whether one was deleted. */
@@ -269,7 +289,31 @@ export async function pruneMcpAuthorisations(now = new Date()): Promise<{ codes:
   return { codes, tokens: accessTokens + deadFamilies.count, logs }
 }
 
-/** Writes one access log line. Throws when it cannot: the caller refuses the call (fail-closed). */
-export async function logMcpAccess(entry: McpAccessEntry): Promise<void> {
-  await prisma.mcpAccessLog.create({ data: { organizationId: entry.organizationId, adminUserId: entry.adminUserId, clientId: entry.clientId.slice(0, 500), method: entry.method.slice(0, 100), tool: entry.tool?.slice(0, 100) ?? null, itemCount: entry.itemCount ?? null } })
+/** Writes one access log line and returns its id. Throws when it cannot: the caller refuses the call (fail-closed). */
+export async function logMcpAccess(entry: McpAccessEntry): Promise<string> {
+  const row = await prisma.mcpAccessLog.create({ data: { organizationId: entry.organizationId, adminUserId: entry.adminUserId, clientId: entry.clientId.slice(0, 500), method: entry.method.slice(0, 100), tool: entry.tool?.slice(0, 100) ?? null, itemCount: entry.itemCount ?? null }, select: { id: true } })
+  return row.id
 }
+
+/**
+ * Reserves `reserve` items of the organisation's daily cap and writes the call's log line, under a
+ * transaction-scoped advisory lock on the organisation: parallel calls are counted one after the
+ * other, so they cannot all pass a check made before any of them is counted. Null when the cap
+ * would be passed. Throws when the log cannot be written (the caller refuses the call).
+ */
+export async function reserveMcpCall(entry: McpAccessEntry, reserve: number, cap: number, now = new Date()): Promise<string | null> {
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`mcp-cap:${entry.organizationId}`}))`
+    const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
+    const used = (await tx.mcpAccessLog.aggregate({ where: { organizationId: entry.organizationId, at: { gte: start } }, _sum: { itemCount: true } }))._sum.itemCount ?? 0
+    if (used + reserve > cap) return null
+    const row = await tx.mcpAccessLog.create({ data: { organizationId: entry.organizationId, adminUserId: entry.adminUserId, clientId: entry.clientId.slice(0, 500), method: entry.method.slice(0, 100), tool: entry.tool?.slice(0, 100) ?? null, itemCount: reserve }, select: { id: true } })
+    return row.id
+  })
+}
+
+/** Records how many items a logged call returned (the daily cap counts them). */
+export async function recordMcpItems(logId: string, itemCount: number): Promise<void> {
+  await prisma.mcpAccessLog.update({ where: { id: logId }, data: { itemCount } })
+}
+

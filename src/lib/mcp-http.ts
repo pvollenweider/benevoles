@@ -25,8 +25,7 @@ export function mcpEndpoints(base = apexBaseUrl()) {
     authorization: `${root}/admin/assistants/autoriser`,
     token: `${root}/api/oauth/token`,
     revocation: `${root}/api/oauth/revoke`,
-    // The organiser guide comes with lot 3; until then the documentation index.
-    documentation: `${root}/doc`,
+    documentation: `${root}/doc/assistants-ia`,
   }
 }
 

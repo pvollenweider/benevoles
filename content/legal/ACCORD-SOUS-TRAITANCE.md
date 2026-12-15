@@ -1,6 +1,6 @@
 # Accord de sous-traitance (art. 28 RGPD et art. 9 nLPD)
 
-Version du 23 octobre 2026.
+Version du 15 décembre 2026.
 
 Cet accord encadre les données personnelles que benevol.app traite pour le compte de votre organisation. Il répond à l'article 28 du règlement général sur la protection des données (RGPD) et à l'article 9 de la loi fédérale suisse sur la protection des données (nLPD). Il complète les [conditions générales d'utilisation](/legal/terms) et s'applique dès que votre organisation utilise le service.
 
@@ -106,6 +106,7 @@ Nous pouvons faire évoluer cet accord, notamment pour suivre la loi ou le servi
 - **Catégories particulières** : le service n'en demande aucune ; les champs libres peuvent en recevoir (voir l'article 14).
 - **Nature des opérations** : hébergement, enregistrement, consultation, modification, envoi d'emails et de notifications, export, sauvegarde, effacement ; communication du prénom et de l'initiale du nom des bénévoles qui l'acceptent, et du nombre des autres bénévoles confirmés de chaque créneau, aux bénévoles confirmés de l'événement et aux membres que vous y invitez (« Qui est inscrit » : réglage par événement, activé par défaut pour vos nouveaux événements selon la valeur choisie dans vos paramètres, désactivable à tout moment).
 - **Finalités** : planifier les bénévoles de vos événements ; gérer les inscriptions ; permettre à vos bénévoles de savoir avec qui ils seront et de choisir leurs créneaux (« Qui est inscrit ») ; envoyer les communications que vous décidez ; produire les exports et documents que vous demandez.
+- **Assistants IA, si vous les activez** : à la demande d'un de vos organisateurs, le service transmet à l'assistant IA que cet organisateur a autorisé les données que l'assistant demande, en lecture seule et dans la limite des droits accordés ; les coordonnées, les réponses aux questions et les commentaires des bénévoles seulement si un de vos propriétaires l'a permis. Cette transmission se fait sur votre instruction : vous choisissez l'assistant et son fournisseur, qui n'est pas un sous-traitant ultérieur du service, et vous en répondez comme responsable du traitement. Chaque appel est noté dans un journal (date, organisateur, assistant, outil appelé, sans le contenu des réponses).
 - **Durées de conservation** : celles indiquées dans la [politique de confidentialité](/legal/privacy#conservation).
 
 ## Annexe II : mesures techniques et organisationnelles
@@ -115,6 +116,7 @@ Nous pouvons faire évoluer cet accord, notamment pour suivre la loi ou le servi
 - mots de passe des administrateurs hachés (bcrypt) ; sessions invalidées au changement de mot de passe ;
 - séparation stricte des données entre organisations, vérifiée par des tests automatiques ;
 - rôles d'administration (propriétaire, organisateur) vérifiés par le serveur à chaque requête ;
+- accès des assistants IA désactivés par défaut ; jetons d'accès de courte durée, stockés sous forme d'empreinte, liés à un organisateur et à des droits limités en lecture ; droits revérifiés à chaque appel ; accès retirables à tout moment ;
 - limitation de fréquence des requêtes, contre les abus ;
 - liens personnels exclus des journaux d'accès et des rapports d'erreur ; aucune adresse de page transmise aux sites externes (en-tête `Referer`) ;
 - journaux d'activité sans les valeurs personnelles modifiées ;

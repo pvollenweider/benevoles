@@ -1,5 +1,6 @@
 -- AlterTable
-ALTER TABLE "Organization" ADD COLUMN     "mcpEnabled" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "Organization" ADD COLUMN     "mcpEnabled" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN     "mcpPersonalDataAllowed" BOOLEAN NOT NULL DEFAULT false;
 
 -- CreateTable
 CREATE TABLE "McpGrant" (

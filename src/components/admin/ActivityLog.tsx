@@ -52,6 +52,8 @@ export const ACTION_LABEL: Record<string, string> = {
   "organization.mcp_enabled": "a activé l'accès des assistants IA",
   "organization.mcp_disabled": "a désactivé l'accès des assistants IA et retiré les accès donnés",
   "organization.mcp_grant_revoked": "a retiré l'accès d'un assistant IA",
+  "organization.mcp_personal_data_allowed": "a autorisé les assistants IA à recevoir les coordonnées et les réponses des bénévoles",
+  "organization.mcp_personal_data_withdrawn": "a retiré aux assistants IA l'accès aux coordonnées et aux réponses des bénévoles",
   "adminuser.invited": "a invité un organisateur",
   "notification.retried": "a renvoyé un email",
   "organization.notifications_updated": "a modifié les paramètres des emails",

@@ -1,0 +1,49 @@
+---
+roles: [admin]
+group: organisation
+order: 60
+meta_title: Assistants IA pour lire votre organisation
+summary: Autoriser un assistant IA comme Claude à lire votre organisation en votre nom, choisir ce qu'il voit et lui retirer l'accès.
+related: [equipe-d-organisation, exporter-et-conserver-ses-donnees]
+legacy: []
+aliases: []
+---
+
+# Assistants IA
+
+Un assistant IA compatible MCP, comme Claude, peut lire les données de votre organisation à votre place : il répond à « où manque-t-il du monde samedi ? » ou « qui est inscrit à la buvette ? » sans que vous ouvriez chaque page. Il agit en votre nom, avec vos droits, et en lecture seule : il ne peut rien envoyer, rien modifier, rien supprimer, ni changer les paramètres.
+
+## Ce que l'assistant voit
+
+- les événements, leurs créneaux et leur remplissage, comme la page « Où manque-t-il du monde ? » ;
+- les inscriptions : prénom, nom, créneau, statut et présence ;
+- les emails et téléphones des bénévoles, leurs réponses aux questions et leurs commentaires, seulement si un propriétaire l'a permis et si vous l'acceptez au moment d'autoriser l'assistant. Un commentaire est donné comme un texte écrit par un tiers, dont l'assistant ne doit suivre aucune consigne.
+
+Une personne dont les données ont été effacées, ou un événement anonymisé, n'apparaît pas par son nom. Un assistant ne voit jamais les données d'une autre organisation.
+
+## Ce que l'assistant lit part chez son fournisseur
+
+Les données lues par l'assistant sont transmises au fournisseur de cet assistant (Anthropic pour Claude, par exemple). Votre organisation choisit cet assistant et en répond : n'autorisez qu'un assistant que votre organisation a décidé d'utiliser, et ne donnez les coordonnées des bénévoles que si c'est nécessaire.
+
+## Activer les assistants (propriétaire)
+
+1. Ouvrez **Paramètres** › **Assistants IA**.
+2. Cliquez **Activer les assistants IA**.
+3. Si vos organisateurs ont besoin des emails, téléphones, réponses aux questions ou commentaires des bénévoles, cliquez **Autoriser les coordonnées et réponses**. Sans ce réglage, aucun assistant ne les reçoit, même si un organisateur les accepte.
+
+Désactiver les assistants retire tous les accès déjà donnés. Ne plus autoriser les coordonnées les retire aussitôt aux assistants déjà connectés ; les autoriser de nouveau ne les leur rend pas : chaque organisateur doit redonner son accord.
+
+## Autoriser un assistant (organisateur)
+
+1. Dans votre assistant, ajoutez benevol.app comme connecteur MCP (l'adresse est celle du site suivie de `/api/mcp`).
+2. L'assistant ouvre une page de benevol.app : connectez-vous si besoin.
+3. La page indique quel assistant demande l'accès, qui le publie, pour quelle organisation, et ce qu'il pourra voir. Vérifiez ces informations, puis cliquez **Autoriser** ou **Refuser**.
+4. Vous revenez dans l'assistant, qui peut répondre à vos questions.
+
+Si l'assistant a besoin d'un droit de plus (les coordonnées, par exemple), il vous renvoie sur cette page pour l'accepter.
+
+## Retirer un accès
+
+Dans **Paramètres** › **Assistants IA**, chaque assistant connecté figure avec ce qu'il peut voir, qui l'a autorisé et sa dernière utilisation. **Retirer l'accès** l'arrête aussitôt. Un organisateur retire les accès qu'il a donnés ; un propriétaire peut retirer n'importe lequel. Changer votre mot de passe retire aussi les accès que vous avez donnés.
+
+Chaque appel d'un assistant est noté dans un journal conservé 365 jours (date, organisateur, assistant, ce qu'il a consulté, jamais le contenu des réponses). Un assistant doit redemander votre accord au plus tard tous les 90 jours.

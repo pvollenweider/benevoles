@@ -3,8 +3,10 @@
 
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js"
 import { insufficientScope, mcpEndpoints, notFound, readBodyLimited, servesMcp, unauthorizedChallenge } from "@/lib/mcp-http"
-import { logMcpAccess, mcpGloballyEnabled, verifyMcpAccessToken } from "@/lib/mcp-oauth-store"
-import { TOOL_SCOPES, buildOrganiserMcpServer } from "@/lib/mcp-organiser-server"
+import { MCP_PERSONAL_SCOPES } from "@/lib/mcp-oauth"
+import { logMcpAccess, mcpGloballyEnabled, recordMcpItems, reserveMcpCall, verifyMcpAccessToken } from "@/lib/mcp-oauth-store"
+import { MCP_DAILY_ITEM_CAP, MCP_PAGE_LIMIT } from "@/lib/mcp-organiser-tools"
+import { TOOL_RESERVATION, TOOL_SCOPES, buildOrganiserMcpServer } from "@/lib/mcp-organiser-server"
 import { getClientIp, rateLimit } from "@/lib/rate-limit"
 import { reportError } from "@/lib/report-error"
 
@@ -57,28 +59,42 @@ export async function POST(req: Request) {
     // A tool without a declared scope cannot be called: forgetting TOOL_SCOPES fails closed.
     if (!Object.hasOwn(TOOL_SCOPES, tool)) return rpcError(id, -32602, "Unknown tool")
     const needed = TOOL_SCOPES[tool]
-    if (!auth.scopes.includes(needed)) return insufficientScope([...new Set([...auth.scopes, needed])])
+    if (!auth.scopes.includes(needed)) {
+      // A right the organisation does not allow: asking for consent again would only loop.
+      if ((MCP_PERSONAL_SCOPES as readonly string[]).includes(needed) && !auth.personalDataAllowed) {
+        return rpcError(id, -32001, "Votre organisation n'autorise pas les assistants à recevoir les coordonnées ni les réponses des bénévoles. Un propriétaire peut le permettre dans les paramètres.")
+      }
+      return insufficientScope([...new Set([...auth.scopes, needed])])
+    }
   }
 
+  // One log line per call, written before the call (no line, no call). A tool call first reserves
+  // the most it can return against the organisation's daily cap, under a lock: pagination alone
+  // does not stop a bulk copy, and parallel calls cannot all pass a check made before any is counted.
+  const entry = { organizationId: auth.organizationId, adminUserId: auth.adminUserId, clientId: auth.clientId, method: typeof m.method === "string" ? m.method : "unknown", tool }
+  let logId: string
   try {
-    await logMcpAccess({
-      organizationId: auth.organizationId,
-      adminUserId: auth.adminUserId,
-      clientId: auth.clientId,
-      method: typeof m.method === "string" ? m.method : "unknown",
-      tool,
-    })
+    if (tool !== null) {
+      const reserved = await reserveMcpCall(entry, TOOL_RESERVATION[tool] ?? MCP_PAGE_LIMIT, MCP_DAILY_ITEM_CAP)
+      if (reserved === null) return rpcError(id, -32000, `Limite quotidienne atteinte (${MCP_DAILY_ITEM_CAP} éléments par jour pour l'organisation). Réessayez demain.`)
+      logId = reserved
+    } else {
+      logId = await logMcpAccess(entry)
+    }
   } catch (error) {
     reportError("mcp.access_log")(error)
     return Response.json({ error: "temporarily_unavailable", error_description: "Access log unavailable: call refused" }, { status: 503, headers: { "Retry-After": "60" } })
   }
 
-  const server = buildOrganiserMcpServer(auth)
+  let items = 0
+  const server = buildOrganiserMcpServer(auth, (n) => { items += n })
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true })
   try {
     await server.connect(transport)
     const response = await transport.handleRequest(req, { parsedBody: body })
     response.headers.set("Cache-Control", "no-store")
+    // The real count replaces the reservation; if it cannot be written, the reservation stays (counted high, never low).
+    if (tool !== null) await recordMcpItems(logId, items).catch(reportError("mcp.access_log_items"))
     return response
   } finally {
     void server.close()

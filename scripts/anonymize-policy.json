@@ -74,6 +74,7 @@
    "betaOptInAt": "keep",
    "betaOptInById": "keep",
    "mcpEnabled": "keep",
+   "mcpPersonalDataAllowed": "keep",
    "createdAt": "keep",
    "updatedAt": "keep"
   },

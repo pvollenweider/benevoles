@@ -13,7 +13,7 @@ export type AssistantGrantView = { id: string; clientName: string; clientHost: s
  * The organisation's AI assistants (#1742): the owner's switch, then the assistants connected, each
  * with what it may do and a « Retirer l'accès » button (an organiser sees it on their own only).
  */
-export default function McpAssistantsPanel({ enabled, isOwner, grants }: { enabled: boolean; isOwner: boolean; grants: AssistantGrantView[] }) {
+export default function McpAssistantsPanel({ enabled, personalData, isOwner, grants }: { enabled: boolean; personalData: boolean; isOwner: boolean; grants: AssistantGrantView[] }) {
   const router = useRouter()
   const [busy, setBusy] = useState<string | null>(null)
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null)
@@ -92,6 +92,25 @@ export default function McpAssistantsPanel({ enabled, isOwner, grants }: { enabl
           <p className="text-sm text-gray-600">Seul un propriétaire peut changer ce réglage.</p>
         )}
       </section>
+
+      {enabled && (
+        <section aria-labelledby="mcp-personal-heading" className="rounded-2xl border border-gray-200 bg-white p-6 space-y-3">
+          <h2 id="mcp-personal-heading" className="text-sm font-semibold text-gray-900">Coordonnées et réponses des bénévoles</h2>
+          <p className="text-sm text-gray-700">
+            {personalData
+              ? "Autorisées : un organisateur peut donner à un assistant les emails, téléphones, réponses aux questions et commentaires des bénévoles. Ces données partent alors chez le fournisseur de l'assistant."
+              : "Non autorisées : les assistants voient les prénoms, noms, créneaux et présences, jamais les emails, téléphones, réponses aux questions ni commentaires."}
+          </p>
+          {isOwner && (
+            <button type="button" aria-disabled={busy !== null || undefined}
+              onClick={() => send("personal", "/api/admin/mcp/settings", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ personalData: !personalData }) },
+                personalData ? "Coordonnées et réponses retirées aux assistants, y compris aux accès déjà donnés." : "Coordonnées et réponses autorisées. Chaque organisateur choisit de les donner ou non à son assistant.")}
+              className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50 aria-disabled:opacity-60">
+              {busy === "personal" ? "Enregistrement…" : personalData ? "Ne plus autoriser les coordonnées et réponses" : "Autoriser les coordonnées et réponses"}
+            </button>
+          )}
+        </section>
+      )}
 
       <section aria-labelledby="mcp-grants-heading" className="rounded-2xl border border-gray-200 bg-white p-6 space-y-3">
         <h2 id="mcp-grants-heading" className="text-sm font-semibold text-gray-900">Assistants connectés</h2>

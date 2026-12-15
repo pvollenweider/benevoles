@@ -8,7 +8,7 @@ import McpConsentForm from "@/components/admin/McpConsentForm"
 import { FRONT_DESK_HOME } from "@/lib/front-desk-pages"
 import { checkAuthorizeRequest, single, type AuthorizeParams } from "@/lib/mcp-authorize"
 import { mcpEndpoints } from "@/lib/mcp-http"
-import { MCP_SCOPE_LABELS } from "@/lib/mcp-oauth"
+import { MCP_SCOPE_LABELS, scopesAllowedByOrganisation } from "@/lib/mcp-oauth"
 import { mcpGloballyEnabled } from "@/lib/mcp-oauth-store"
 import { hasLevel, isFrontDeskRole, isOwnerRole } from "@/lib/permissions"
 // Reads the Organization row of the session (not a tenant-scoped model).
@@ -57,7 +57,7 @@ export default async function AuthorizeAssistantPage({ searchParams }: { searchP
   }
   if (!(await mcpGloballyEnabled())) return <Problem message="Les assistants IA ne sont pas disponibles sur ce service." />
 
-  const org = await prisma.organization.findUnique({ where: { id: session.user.organizationId }, select: { name: true, active: true, mcpEnabled: true } })
+  const org = await prisma.organization.findUnique({ where: { id: session.user.organizationId }, select: { name: true, active: true, mcpEnabled: true, mcpPersonalDataAllowed: true } })
   if (!org?.active) return <Problem message="Votre organisation n'est pas active." />
   if (!org.mcpEnabled) {
     return isOwnerRole(session.user.role)
@@ -89,6 +89,11 @@ export default async function AuthorizeAssistantPage({ searchParams }: { searchP
     )
   }
 
+  const scopes = scopesAllowedByOrganisation(check.scopes, org.mcpPersonalDataAllowed)
+  const withheld = check.scopes.length - scopes.length
+  if (scopes.length === 0) {
+    return <Problem message="Cet assistant ne demande que l'accès aux coordonnées ou aux réponses des bénévoles, que votre organisation n'autorise pas. Il n'a pas été autorisé." />
+  }
   const clientHost = new URL(check.client.clientId).hostname
   const returnHost = new URL(check.redirectUri).host
 
@@ -105,8 +110,11 @@ export default async function AuthorizeAssistantPage({ searchParams }: { searchP
         <div>
           <h3 className="text-sm font-semibold text-gray-900">Ce qu&apos;il pourra faire</h3>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-gray-800">
-            {check.scopes.map((s) => <li key={s}>{MCP_SCOPE_LABELS[s]}</li>)}
+            {scopes.map((s) => <li key={s}>{MCP_SCOPE_LABELS[s]}</li>)}
           </ul>
+          {withheld > 0 && (
+            <p className="mt-2 text-sm text-gray-600">Il demandait aussi les coordonnées ou les réponses des bénévoles : votre organisation ne les autorise pas, elles ne lui seront pas données.</p>
+          )}
           <p className="mt-2 text-sm text-gray-600">Il ne pourra rien envoyer, rien supprimer, ni changer vos paramètres.</p>
         </div>
 

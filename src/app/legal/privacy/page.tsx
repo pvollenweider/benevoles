@@ -309,6 +309,16 @@ export default function PrivacyPage() {
         aucune donnée des Organisations, des bénévoles ni des membres ; GitHub voit l&apos;adresse IP
         des personnes qui l&apos;ouvrent.
       </p>
+      <p>
+        Une Organisation peut activer l&apos;accès des assistants IA (par exemple Claude). Un organisateur
+        autorise alors un assistant de son choix à lire, en son nom, les données de l&apos;Organisation :
+        événements, créneaux, inscriptions et présences, et les coordonnées, réponses et commentaires des
+        bénévoles seulement si un propriétaire de l&apos;Organisation l&apos;a permis. Ces données sont transmises au
+        fournisseur de l&apos;assistant, que l&apos;Organisation choisit et dont elle répond : il n&apos;est pas un
+        sous-traitant du Service. L&apos;accès est désactivé par défaut et peut être retiré à tout moment
+        dans les paramètres de l&apos;Organisation. Chaque appel est noté dans un journal, conservé 365
+        jours, sans le contenu des réponses.
+      </p>
 
       <h2>5. Sécurité</h2>
       <p>Nous mettons en œuvre les mesures techniques et organisationnelles suivantes :</p>

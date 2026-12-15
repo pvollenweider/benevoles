@@ -107,6 +107,19 @@ Serveur MCP dans l'application Next.js, sur une route dédiée, appelant les fon
 - Sortie réseau : le serveur doit pouvoir lire les documents de métadonnées des clients (par exemple sur claude.ai) ; vérifier la politique de sortie du cluster (« egress ») et l'ouvrir au strict nécessaire, en HTTPS.
 - Lot 3 (outils de lecture), textes légaux, guide organisateur, puis le pentest interne du parcours complet et un audit indépendant, avant tout pilote.
 
+## Lot 3 : outils de lecture (fait sur la branche)
+
+- Outils (`src/lib/mcp-organiser-tools.ts`, `src/lib/mcp-organiser-server.ts`), tous en lecture seule, chacun avec son droit :
+  - `list_events`, `get_staffing` (même calcul que « Où manque-t-il du monde ? »), `list_shifts` : `read:events` ;
+  - `list_registrations` (prénom, nom, créneau, statut, présence ; ni coordonnées ni commentaire) : `read:registrations` ;
+  - `get_registration_contacts` : `read:contacts` ; `list_volunteer_comments` (commentaires coupés à 280 caractères et marqués non fiables) : `read:answers`.
+- Réglage du propriétaire `Organization.mcpPersonalDataAllowed`, désactivé par défaut : sans lui, `read:contacts` et `read:answers` ne sont ni proposés au consentement ni utilisables ; le désactiver les retire des accès existants (les réactiver ne les rend pas sans nouvel accord) ; une demande d'outil personnel répond « non autorisé par votre organisation » au lieu d'une nouvelle demande de consentement (pas de boucle).
+- Lectures par le client limité à l'organisation, pagination en base (`skip`/`take`, ordre stable terminé par l'identifiant, total par `count`), effectifs comptés par la base (`groupBy`), au plus 2 000 créneaux et 50 lignes par rubrique du bilan ; personnes effacées et événements anonymisés jamais nommés.
+- Plafonds : 100 éléments par appel ; 5 000 par organisation et par jour, réservés avant l'appel sous un verrou par organisation (`reserveMcpCall`, verrou consultatif PostgreSQL), puis le compte réel ; si le compte réel ne peut pas être écrit, la réservation reste.
+- Erreurs : jamais de message interne renvoyé au client (message générique, erreur signalée) ; dates vérifiées comme vraies dates.
+- Textes : politique de confidentialité, annexes I et II de l'accord de sous-traitance (version du 15 décembre 2026), guide organisateur `content/guide/assistants-ia.md` (`/doc/assistants-ia`), lignes du catalogue des fonctionnalités (statut « Option »). **Rédigés par Claude : à relire par le mainteneur.** La modification de l'accord de sous-traitance devra être annoncée à l'avance aux organisations avant la mise en production.
+- Revues : accessibilité (rien à corriger) ; revue de sécurité du lot 3 (3 moyens, 5 mineurs, tous corrigés et couverts par un test) : plafond journalier atomique, commentaires derrière le réglage du propriétaire, requêtes bornées et paginées en base, erreurs génériques, comptage exact, retrait durable des droits personnels, pas de boucle de consentement, base simulée des tests rendue fidèle (pagination, ordre, comptage).
+
 ## Prochaine étape
 
-Lot 3 : outils de lecture (événements, créneaux, inscriptions, présences), avec leurs droits, plafonds et textes libres balisés ; textes légaux et guide organisateur.
+Avant tout pilote : essai de bout en bout avec un vrai client sur un environnement de test, ouverture de la sortie réseau pour les documents de métadonnées, pentest interne du parcours complet, puis audit indépendant. Le lot 4 (brouillons de messages) ne commence qu'après.

@@ -36,7 +36,7 @@ export default async function AssistantsSettingsPage() {
   }
 
   const [org, grants] = await Promise.all([
-    prisma.organization.findUnique({ where: { id: ctx.organizationId }, select: { mcpEnabled: true, timeZone: true } }),
+    prisma.organization.findUnique({ where: { id: ctx.organizationId }, select: { mcpEnabled: true, mcpPersonalDataAllowed: true, timeZone: true } }),
     listMcpGrants(ctx.organizationId),
   ])
   const tz = orgTimeZone(org)
@@ -60,7 +60,7 @@ export default async function AssistantsSettingsPage() {
       <p className="text-sm text-gray-700">
         Un assistant IA autorisé lit les données de l&apos;organisation au nom de l&apos;organisateur qui l&apos;a autorisé, avec ses droits. Il ne peut rien envoyer, rien supprimer, ni changer les paramètres. Ce qu&apos;il lit part chez le fournisseur de l&apos;assistant.
       </p>
-      <McpAssistantsPanel enabled={Boolean(org?.mcpEnabled)} isOwner={hasLevel(ctx.session.user?.role, "owner")} grants={views} />
+      <McpAssistantsPanel enabled={Boolean(org?.mcpEnabled)} personalData={Boolean(org?.mcpPersonalDataAllowed)} isOwner={hasLevel(ctx.session.user?.role, "owner")} grants={views} />
     </div>
   )
 }

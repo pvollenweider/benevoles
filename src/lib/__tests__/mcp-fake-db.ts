@@ -6,7 +6,7 @@ type Grant = { id: string; organizationId: string; adminUserId: string; clientId
 type Code = { codeHash: string; grantId: string; codeChallenge: string; redirectUri: string; resource: string; scopes: string[]; expiresAt: Date; createdAt: Date }
 type Token = { tokenHash: string; grantId: string; kind: string; family: string; familyCreatedAt: Date; scopes: string[]; resource: string; expiresAt: Date; usedAt: Date | null; createdAt: Date }
 type User = { id: string; name: string; isActive: boolean; role: string; organizationId: string | null; sessionVersion: number }
-type Org = { id: string; name: string; active: boolean; mcpEnabled: boolean; suspendedAt?: Date | null; timeZone?: string | null }
+type Org = { id: string; name: string; active: boolean; mcpEnabled: boolean; suspendedAt?: Date | null; mcpPersonalDataAllowed?: boolean; timeZone?: string | null }
 
 export function createMcpFakeDb() {
   const state = {
@@ -27,7 +27,7 @@ export function createMcpFakeDb() {
   const grantFacts = (g: Grant) => {
     const u = state.users.get(g.adminUserId)!
     const o = state.orgs.get(g.organizationId)!
-    return { ...g, adminUser: { isActive: u.isActive, role: u.role, organizationId: u.organizationId, sessionVersion: u.sessionVersion, name: u.name }, organization: { active: o.active, mcpEnabled: o.mcpEnabled, suspendedAt: o.suspendedAt ?? null } }
+    return { ...g, adminUser: { isActive: u.isActive, role: u.role, organizationId: u.organizationId, sessionVersion: u.sessionVersion, name: u.name }, organization: { active: o.active, mcpEnabled: o.mcpEnabled, suspendedAt: o.suspendedAt ?? null, mcpPersonalDataAllowed: o.mcpPersonalDataAllowed ?? false } }
   }
   const deleteGrant = (id: string) => {
     state.grants.delete(id)
@@ -119,8 +119,17 @@ export function createMcpFakeDb() {
     mcpAccessLog: {
       create: async ({ data }: { data: Record<string, unknown> }) => {
         if (state.logBroken) throw new Error("log store down")
-        state.logs.push({ at: new Date(), ...data })
+        const row = { id: `log-${++seq}`, at: new Date(), ...data }
+        state.logs.push(row)
+        return { id: row.id }
       },
+      update: async ({ where, data }: { where: { id: string }; data: { itemCount: number } }) => {
+        const row = state.logs.find((l) => l.id === where.id)
+        if (row) row.itemCount = data.itemCount
+      },
+      aggregate: async ({ where }: { where: { organizationId: string; at: { gte: Date } } }) => ({
+        _sum: { itemCount: state.logs.filter((l) => l.organizationId === where.organizationId && (l.at as Date) >= where.at.gte).reduce((n, l) => n + (Number(l.itemCount) || 0), 0) || null },
+      }),
       deleteMany: async ({ where }: { where: { at: { lt: Date } } }) => {
         const before = state.logs.length
         state.logs = state.logs.filter((l) => !((l.at as Date) < where.at.lt))
@@ -128,6 +137,7 @@ export function createMcpFakeDb() {
       },
     },
     $transaction: async <T,>(fn: (tx: unknown) => Promise<T>) => fn(db),
+    $executeRaw: async () => 0,
   }
 
   /** A shift of the clock for every row created from now on, and the « now » to pass to the store. */

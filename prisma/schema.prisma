@@ -118,6 +118,9 @@ model Organization {
   // The organiser MCP connector (#1742): off until an owner switches it on in Paramètres. Closing
   // it refuses every assistant call at once, tokens already issued included (src/lib/mcp-auth.ts).
   mcpEnabled                 Boolean   @default(false)
+  // Whether assistants may be granted the volunteers' contact details and answers (#1742, lot 3):
+  // off by default, set by an owner. Off, those two rights are neither offered nor usable.
+  mcpPersonalDataAllowed     Boolean   @default(false)
   createdAt                  DateTime  @default(now())
   updatedAt                  DateTime  @updatedAt
 

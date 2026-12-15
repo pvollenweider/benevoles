@@ -6,7 +6,7 @@ import { z } from "zod"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { checkAuthorizeRequest } from "@/lib/mcp-authorize"
 import { mcpEndpoints } from "@/lib/mcp-http"
-import { authorizationRedirect } from "@/lib/mcp-oauth"
+import { authorizationRedirect, scopesAllowedByOrganisation } from "@/lib/mcp-oauth"
 import { createAuthorizationCode, mcpGloballyEnabled } from "@/lib/mcp-oauth-store"
 // The consent reads the AdminUser and Organization rows by their own ids (not tenant-scoped models).
 // eslint-disable-next-line no-restricted-imports
@@ -49,7 +49,7 @@ export async function POST(req: Request) {
 
   const [account, org, globallyEnabled] = await Promise.all([
     prisma.adminUser.findUnique({ where: { id: session.user.id }, select: { id: true, isActive: true, organizationId: true, sessionVersion: true } }),
-    prisma.organization.findUnique({ where: { id: organizationId }, select: { mcpEnabled: true } }),
+    prisma.organization.findUnique({ where: { id: organizationId }, select: { mcpEnabled: true, mcpPersonalDataAllowed: true } }),
     mcpGloballyEnabled(),
   ])
   if (!globallyEnabled || !org?.mcpEnabled) return NextResponse.json({ error: "Les assistants IA ne sont pas activés pour votre organisation." }, { status: 403 })
@@ -64,13 +64,16 @@ export async function POST(req: Request) {
     return NextResponse.json({ redirectTo: authorizationRedirect(check.redirectUri, { error: "access_denied", error_description: "The organiser refused", state: check.state, iss: e.issuer }) })
   }
 
+  // Contacts and answers only when the owner allows them: never recorded in the grant otherwise.
+  const scopes = scopesAllowedByOrganisation(check.scopes, org.mcpPersonalDataAllowed)
+  if (scopes.length === 0) return NextResponse.json({ redirectTo: authorizationRedirect(check.redirectUri, { error: "invalid_scope", error_description: "No requested scope is allowed in this organisation", state: check.state, iss: e.issuer }) })
   const code = await createAuthorizationCode({
     adminUserId: account.id,
     organizationId,
     sessionVersion: account.sessionVersion,
     clientId: check.client.clientId,
     clientName: check.client.clientName,
-    scopes: check.scopes,
+    scopes,
     redirectUri: check.redirectUri,
     codeChallenge: check.codeChallenge,
     resource: check.resource,
