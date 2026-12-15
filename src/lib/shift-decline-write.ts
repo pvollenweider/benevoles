@@ -14,6 +14,7 @@
 
 import { NextResponse } from "next/server"
 import { headers } from "next/headers"
+import { notFoundResponse, tooManyRequestsResponse } from "./api-error"
 import { prisma } from "./prisma"
 import { logEvent } from "./event-log"
 import { orgUnavailableResponse } from "./org-lifecycle-response"
@@ -62,12 +63,12 @@ export async function postShiftDecline(
 ): Promise<NextResponse> {
   // Before any read, like member-invite/[token]/decline (#558).
   const rl = await rateLimit(getClientIp(req), SHIFT_DECLINE_RATE_LIMIT[secret], SHIFT_DECLINE_PER_HOUR, HOUR)
-  if (!rl.ok) return NextResponse.json({ error: "Trop de tentatives." }, { status: 429 })
+  if (!rl.ok) return tooManyRequestsResponse()
 
   const orgSlug = (await headers()).get("x-org-slug")
   const lookup = await loadShiftDeclineTarget({ secret, token, shiftId, orgSlug })
   // One answer for every refusal: unknown, revoked or foreign link (#541).
-  if (lookup.kind === "invalid") return NextResponse.json({ error: "Lien invalide" }, { status: 404 })
+  if (lookup.kind === "invalid") return notFoundResponse("Lien invalide")
   if (lookup.kind === "org_unavailable") return orgUnavailableResponse()
 
   const { target } = lookup
