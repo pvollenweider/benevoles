@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { requireSuperAdmin } from "@/lib/auth-guard"
+import { notFoundResponse } from "@/lib/api-error"
 import { prisma } from "@/lib/prisma"
 import { cookies } from "next/headers"
 import { canonicalRedirect, orgSwitchUrl, safeAdminNext } from "@/lib/admin-next"
@@ -24,7 +25,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const { id } = await params
   const org = await prisma.organization.findUnique({ where: { id }, select: { id: true } })
-  if (!org) return NextResponse.json({ error: "Organisation non trouvée" }, { status: 404 })
+  if (!org) return notFoundResponse("Organisation non trouvée")
 
   const cookieStore = await cookies()
   const cookie = superAdminOrgCookie()

@@ -10,7 +10,7 @@ import { passwordSchema } from "@/lib/password"
 import { RESET_LINK_REVOKED } from "@/lib/password-reset-revocation"
 import { PASSWORD_CHECK_BLOCKED, passwordCheckAllowed, recordPasswordCheckFailure } from "@/lib/admin-session"
 import { getClientIp } from "@/lib/rate-limit"
-import { validationError } from "@/lib/api-error"
+import { notFoundResponse, tooManyRequestsResponse, validationError } from "@/lib/api-error"
 
 const schema = z
   .object({
@@ -33,12 +33,12 @@ export async function PATCH(req: Request) {
   const { email, currentPassword, newPassword } = parsed.data
 
   const user = await prisma.adminUser.findUnique({ where: { id: session.user.id } })
-  if (!user) return NextResponse.json({ error: "Utilisateur introuvable." }, { status: 404 })
+  if (!user) return notFoundResponse("Utilisateur introuvable.")
 
   // Failed checks are limited per account and IP (#358), before bcrypt runs.
   const ip = getClientIp(req)
   if (!(await passwordCheckAllowed(ip, user.id))) {
-    return NextResponse.json({ error: PASSWORD_CHECK_BLOCKED }, { status: 429 })
+    return tooManyRequestsResponse(PASSWORD_CHECK_BLOCKED)
   }
   const valid = await bcrypt.compare(currentPassword, user.passwordHash)
   if (!valid) {

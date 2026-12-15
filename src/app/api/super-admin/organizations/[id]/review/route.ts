@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { requireSuperAdmin } from "@/lib/auth-guard"
+import { notFoundResponse } from "@/lib/api-error"
 import { prisma } from "@/lib/prisma"
 import { decideReview } from "@/lib/org-review"
 import { approveOrganization } from "@/lib/org-approval-server"
@@ -24,7 +25,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     where: { id },
     select: { id: true, active: true, suspendedAt: true, publicationApprovedAt: true, outboundEmailApprovedAt: true },
   })
-  if (!org) return NextResponse.json({ error: "Organisation non trouvée" }, { status: 404 })
+  if (!org) return notFoundResponse("Organisation non trouvée")
 
   const outcome = decideReview(org, body?.decision)
   if (!outcome.ok) return NextResponse.json({ error: outcome.error }, { status: outcome.status })
@@ -56,7 +57,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!result.approved) {
     // Same responses as today for a space no longer awaiting validation; the race with a refusal
     // or a suspension ends here instead of writing a second time.
-    if (result.reason === "not_found") return NextResponse.json({ error: "Organisation non trouvée" }, { status: 404 })
+    if (result.reason === "not_found") return notFoundResponse("Organisation non trouvée")
     return NextResponse.json({ error: "Cet espace n'est pas en attente de validation." }, { status: 409 })
   }
 

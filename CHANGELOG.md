@@ -54,6 +54,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Réponses 404 de l’API des créneaux** (#1704). Les routes de gestion des créneaux réutilisent `notFoundResponse` pour les réponses où la ressource est introuvable. <!-- interne -->
 - **Réponses 404 de l’API des inscriptions** (#1704). Les routes d’administration des inscriptions réutilisent `notFoundResponse`. <!-- interne -->
 - **Vidéos refilmées** : « Générer une proposition d'affectations » montre les objectifs d'heures écrits « 12 h » et « 7 h 30 » (#1588), et « Gérer un imprévu sans perdre le fil » le choix du jour dans « Ajouter un besoin » (#1599).
+- **Réponses 404 et 429 de l’API super-admin** (#1704). Les routes de super-administration réutilisent les helpers partagés pour les réponses qui contiennent uniquement un message d’erreur. <!-- interne -->
 
 ### Corrigé
 

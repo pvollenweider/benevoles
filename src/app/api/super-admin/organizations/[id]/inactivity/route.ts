@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { requireSuperAdmin } from "@/lib/auth-guard"
+import { notFoundResponse } from "@/lib/api-error"
 import { logOperator, organizationTarget } from "@/lib/operator-log"
 import { isPostponeMonths, postponedUntil } from "@/lib/org-inactivity"
 import { prisma } from "@/lib/prisma"
@@ -29,7 +30,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   if (hasExempt && typeof body.exempt !== "boolean") return NextResponse.json({ error: "Indiquez s'il faut exclure l'organisation ou non." }, { status: 400 })
 
   const org = await prisma.organization.findUnique({ where: { id }, select: { id: true, name: true, slug: true } })
-  if (!org) return NextResponse.json({ error: "Organisation non trouvée" }, { status: 404 })
+  if (!org) return notFoundResponse("Organisation non trouvée")
 
   const now = new Date()
   const until = hasPostpone && isPostponeMonths(body.postponeMonths) ? postponedUntil(now, body.postponeMonths) : null
