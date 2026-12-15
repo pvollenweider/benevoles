@@ -197,17 +197,13 @@ export default function DraftBoard({ eventId, board, day, view: initialView, sco
       setConfirming({ busy: false, error: err instanceof ApiError ? err.message : NETWORK_ERROR })
       return
     }
-    if (true) {
-      publishKey.current = null
-      // The block says the result (focused, never also a status: it would be read twice).
-      focusAfterClose.current = "published"
-      setRefusal(null)
-      setPublished({ count: data.published ?? 0, people: data.people ?? 0, withoutEmail: summary.withoutEmail })
-      setConfirming(null)
-      startTransition(() => router.refresh())
-      return
-    }
     publishKey.current = null
+    // The block says the result (focused, never also a status: it would be read twice).
+    focusAfterClose.current = "published"
+    setRefusal(null)
+    setPublished({ count: data?.published ?? 0, people: data?.people ?? 0, withoutEmail: summary.withoutEmail })
+    setConfirming(null)
+    startTransition(() => router.refresh())
   }
 
   /** A summary link: the visible cell (grid or day list), else the page of that day. */
@@ -788,7 +784,7 @@ function OptionsDialog({ eventId, target, onClose }: { eventId: string; target: 
   useEffect(() => {
     let live = true
     announce(setStatus, "Chargement…")
-    apiFetch<{ options?: DraftOption[] }>(`/api/admin/events/${eventId}/drafts/options?volunteerId=${encodeURIComponent(row.volunteerId)}&date=${date}`, { cache: "no-store" })
+    apiFetch<{ options?: DraftOption[] }>(`/api/admin/events/${eventId}/drafts/options?volunteerId=${encodeURIComponent(row.volunteerId)}&date=${date}`, { cache: "no-store" }, { fallback: "Les créneaux n'ont pas pu être lus." })
       .then((data) => {
         if (!live) return
         const options = (data?.options ?? []) as DraftOption[]
@@ -813,7 +809,7 @@ function OptionsDialog({ eventId, target, onClose }: { eventId: string; target: 
     update(o.shiftId, { error: null })
     let error: string | null = null
     try {
-      await apiFetch(`/api/admin/events/${eventId}/drafts`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ shiftId: o.shiftId, volunteerId: row.volunteerId, ackKey: o.ackKey && it.acked ? o.ackKey : null }) })
+      await apiFetch(`/api/admin/events/${eventId}/drafts`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ shiftId: o.shiftId, volunteerId: row.volunteerId, ackKey: o.ackKey && it.acked ? o.ackKey : null }) }, { fallback: "Le brouillon n'a pas été ajouté." })
     } catch (err) {
       error = err instanceof ApiError ? err.message : NETWORK_ERROR
     }

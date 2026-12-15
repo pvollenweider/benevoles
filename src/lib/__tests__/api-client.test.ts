@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { ApiError, apiFetch } from "../api-client"
+import { apiFetch } from "../api-client"
+import { GENERIC_ERROR } from "../use-submit"
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -44,17 +45,23 @@ describe("apiFetch", () => {
     })
   })
 
-  it("falls back to generic error message when non-2xx body has no error string", async () => {
+  it("uses caller fallback when non-2xx body has no error string", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(mockResponse("not-json", { status: 500 }))
-    try {
-      await apiFetch("/api/boom")
-      expect.unreachable()
-    } catch (err) {
-      expect(err).toBeInstanceOf(ApiError)
-      const apiErr = err as ApiError
-      expect(apiErr.status).toBe(500)
-      expect(typeof apiErr.message).toBe("string")
-      expect(apiErr.message.length).toBeGreaterThan(0)
-    }
+    await expect(
+      apiFetch("/api/boom", undefined, { fallback: "Horaires non enregistrés." }),
+    ).rejects.toMatchObject({
+      name: "ApiError",
+      message: "Horaires non enregistrés.",
+      status: 500,
+    })
+  })
+
+  it("falls back to GENERIC_ERROR when non-2xx has empty body and no fallback option", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(mockResponse("", { status: 502 }))
+    await expect(apiFetch("/api/empty-error")).rejects.toMatchObject({
+      name: "ApiError",
+      message: GENERIC_ERROR,
+      status: 502,
+    })
   })
 })
