@@ -45,7 +45,7 @@ const data = (extra: Partial<ProposalPageData> = {}): ProposalPageData => ({
   ...extra,
 })
 const view = (d = data()) => render(<ProposalWorkspace data={d} eventInfoHref="/admin/events/evt/edit" draftsHref="/admin/events/evt/availability/drafts" basePath="/admin/events/evt/availability/proposal" />)
-const ok = (body: unknown, status = 200) => ({ ok: status < 400, status, json: async () => body })
+const ok = (body: unknown, status = 200) => ({ ok: status < 400, status, json: async () => body, text: async () => (typeof body === "string" ? body : JSON.stringify(body ?? "")) })
 const status = () => document.querySelector('p[role="status"]')!
 
 const baseRun = {
