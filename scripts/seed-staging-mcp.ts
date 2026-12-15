@@ -17,7 +17,10 @@ async function main() {
   const password = process.env.ORG_B_PASSWORD
   if (!password) throw new Error("ORG_B_PASSWORD is required")
   await prisma.platformSetting.upsert({ where: { key: "mcp.organiserConnector" }, update: { value: { enabled: true } }, create: { key: "mcp.organiserConnector", value: { enabled: true } } })
-  await prisma.organization.update({ where: { id: "default" }, data: { mcpEnabled: true } })
+  // AI assistants are a beta capability (« aiAssistants »): open it, and the default organisation
+  // takes part in the beta, so its owner can switch the assistants off and on again.
+  await prisma.platformSetting.upsert({ where: { key: "beta.capabilities" }, update: { value: { open: ["aiAssistants"] } }, create: { key: "beta.capabilities", value: { open: ["aiAssistants"] } } })
+  await prisma.organization.update({ where: { id: "default" }, data: { mcpEnabled: true, betaOptInAt: new Date() } })
   const orgB = await prisma.organization.upsert({ where: { slug: "autre-asso" }, update: {}, create: { slug: "autre-asso", name: "Autre association (fictive)", mcpEnabled: true } })
   await prisma.adminUser.upsert({
     where: { email: "org-b-admin@example.org" },

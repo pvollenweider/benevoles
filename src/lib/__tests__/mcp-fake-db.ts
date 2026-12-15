@@ -6,11 +6,13 @@ type Grant = { id: string; organizationId: string; adminUserId: string; clientId
 type Code = { codeHash: string; grantId: string; codeChallenge: string; redirectUri: string; resource: string; scopes: string[]; expiresAt: Date; createdAt: Date }
 type Token = { tokenHash: string; grantId: string; kind: string; family: string; familyCreatedAt: Date; scopes: string[]; resource: string; expiresAt: Date; usedAt: Date | null; createdAt: Date }
 type User = { id: string; name: string; isActive: boolean; role: string; organizationId: string | null; sessionVersion: number }
-type Org = { id: string; name: string; active: boolean; mcpEnabled: boolean; suspendedAt?: Date | null; mcpPersonalDataAllowed?: boolean; timeZone?: string | null }
+type Org = { id: string; name: string; active: boolean; mcpEnabled: boolean; suspendedAt?: Date | null; mcpPersonalDataAllowed?: boolean; timeZone?: string | null; betaOptInAt?: Date | null }
 
 export function createMcpFakeDb() {
   const state = {
     globalEnabled: true,
+    // The operator's open beta capabilities (« beta.capabilities »).
+    openBeta: ["aiAssistants"] as string[],
     logBroken: false,
     users: new Map<string, User>(),
     orgs: new Map<string, Org>(),
@@ -37,7 +39,8 @@ export function createMcpFakeDb() {
 
   const db = {
     platformSetting: {
-      findUnique: async () => (state.globalEnabled ? { value: { enabled: true } } : null),
+      findUnique: async ({ where }: { where: { key: string } }) =>
+        where.key === "beta.capabilities" ? { value: state.openBeta } : state.globalEnabled ? { value: { enabled: true } } : null,
     },
     organization: {
       findUnique: async ({ where }: { where: { id: string } }) => state.orgs.get(where.id) ?? null,

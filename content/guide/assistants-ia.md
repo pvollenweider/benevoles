@@ -28,6 +28,8 @@ Les données lues par l'assistant sont transmises au fournisseur de cet assistan
 
 ## Activer les assistants (propriétaire)
 
+Les assistants IA sont une fonction en bêta : votre organisation doit d'abord rejoindre la bêta dans **Paramètres**, section **Fonctions bêta**. Une organisation qui les a déjà activés les garde, même si elle quitte la bêta.
+
 1. Ouvrez **Paramètres** › **Assistants IA**.
 2. Cliquez **Activer les assistants IA**.
 3. Si vos organisateurs ont besoin des emails, téléphones, réponses aux questions ou commentaires des bénévoles, cliquez **Autoriser les coordonnées et réponses**. Sans ce réglage, aucun assistant ne les reçoit, même si un organisateur les accepte.

@@ -90,7 +90,7 @@ async function tokens(scopes: ("read:events" | "read:registrations" | "read:cont
 beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_APP_URL", BASE)
   const s = fake.state
-  s.globalEnabled = true; s.logBroken = false
+  s.globalEnabled = true; s.logBroken = false; s.openBeta = ["aiAssistants"]
   s.users.clear(); s.orgs.clear(); s.grants.clear(); s.codes.clear(); s.tokens.clear(); s.logs.length = 0
   s.orgs.set("org-a", { id: "org-a", name: "Fête du village", active: true, mcpEnabled: true })
   s.orgs.set("org-b", { id: "org-b", name: "Autre association", active: true, mcpEnabled: true })
@@ -288,6 +288,30 @@ describe("settings and cross-tenant isolation", () => {
     expect(await (await patch(false)).json()).toEqual({ enabled: false, revokedGrants: 1 })
     expect([...fake.state.grants.values()].map((g) => g.organizationId)).toEqual(["org-b"])
     expect(logOrgEvent).toHaveBeenCalledWith(expect.objectContaining({ organizationId: "org-a", action: "organization.mcp_disabled" }))
+  })
+  it("switching on is a beta adoption: refused outside the beta, allowed once the organisation takes part", async () => {
+    session.current = { level: "owner", user: { id: "u-a", role: "admin" }, organizationId: "org-a" }
+    fake.state.orgs.get("org-a")!.mcpEnabled = false
+    const refused = await patch(true)
+    expect(refused.status).toBe(403)
+    expect((await refused.json()).error).toContain("bêta")
+    expect(fake.state.orgs.get("org-a")!.mcpEnabled).toBe(false)
+    // Taking part, but the operator closed the capability: still refused.
+    fake.state.orgs.get("org-a")!.betaOptInAt = new Date()
+    fake.state.openBeta = []
+    expect((await patch(true)).status).toBe(403)
+    fake.state.openBeta = ["aiAssistants"]
+    expect(await (await patch(true)).json()).toMatchObject({ enabled: true })
+    expect(fake.state.orgs.get("org-a")!.mcpEnabled).toBe(true)
+  })
+  it("an organisation already on keeps its switches outside the beta: personal data, then off", async () => {
+    session.current = { level: "owner", user: { id: "u-a", role: "admin" }, organizationId: "org-a" }
+    fake.state.openBeta = []
+    const body = (b: unknown) => settingsRoute.PATCH(new Request(`${BASE}/api/admin/mcp/settings`, { method: "PATCH", body: JSON.stringify(b) }))
+    expect((await body({ personalData: true })).status).toBe(200)
+    expect((await body({ enabled: true, personalData: false })).status).toBe(200)
+    expect((await patch(false)).status).toBe(200)
+    expect((await patch(true)).status).toBe(403)
   })
   it("another organisation's grant is not found; an organiser cannot revoke a colleague's; can revoke their own", async () => {
     await tokens(["read:events"], "u-b", "org-b")

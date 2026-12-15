@@ -6,12 +6,14 @@ import Link from "next/link"
 import { redirect } from "next/navigation"
 import McpAssistantsPanel, { type AssistantGrantView } from "@/components/admin/McpAssistantsPanel"
 import { getOrgContext } from "@/lib/auth-guard"
-import { MCP_SCOPE_LABELS } from "@/lib/mcp-oauth"
+import { canAdoptBeta, readOpenBetaCapabilities } from "@/lib/beta-access"
+import { MCP_SCOPE_LABELS, mcpSwitchOffer } from "@/lib/mcp-oauth"
 import { listMcpGrants, mcpGloballyEnabled } from "@/lib/mcp-oauth-store"
 import { hasLevel } from "@/lib/permissions"
 // Reads the Organization row for its switch and time zone, not a tenant-scoped model.
 // eslint-disable-next-line no-restricted-imports
 import { prisma } from "@/lib/prisma"
+import { contactEmail } from "@/lib/site"
 import { orgTimeZone } from "@/lib/time-zone"
 
 export const dynamic = "force-dynamic"
@@ -35,10 +37,14 @@ export default async function AssistantsSettingsPage() {
     return <div className="space-y-6 max-w-2xl">{header}<p className="text-sm text-gray-700">Les assistants IA ne sont pas disponibles sur ce service pour le moment.</p></div>
   }
 
-  const [org, grants] = await Promise.all([
+  const [org, grants, openBeta, canAdopt] = await Promise.all([
     prisma.organization.findUnique({ where: { id: ctx.organizationId }, select: { mcpEnabled: true, mcpPersonalDataAllowed: true, timeZone: true } }),
     listMcpGrants(ctx.organizationId),
+    readOpenBetaCapabilities(),
+    canAdoptBeta(ctx.organizationId, "aiAssistants"),
   ])
+  // A beta capability (« aiAssistants »): the switch while it can be adopted or is already on.
+  const offer = mcpSwitchOffer(Boolean(org?.mcpEnabled), canAdopt, openBeta.includes("aiAssistants"))
   const tz = orgTimeZone(org)
   const day = (d: Date) => d.toLocaleDateString("fr-FR", { timeZone: tz, day: "numeric", month: "long", year: "numeric" })
   const views: AssistantGrantView[] = grants.map((g) => ({
@@ -60,7 +66,7 @@ export default async function AssistantsSettingsPage() {
       <p className="text-sm text-gray-700">
         Un assistant IA autorisé lit les données de l&apos;organisation au nom de l&apos;organisateur qui l&apos;a autorisé, avec ses droits. Il ne peut rien envoyer, rien supprimer, ni changer les paramètres. Ce qu&apos;il lit part chez le fournisseur de l&apos;assistant.
       </p>
-      <McpAssistantsPanel enabled={Boolean(org?.mcpEnabled)} personalData={Boolean(org?.mcpPersonalDataAllowed)} isOwner={hasLevel(ctx.session.user?.role, "owner")} grants={views} />
+      <McpAssistantsPanel enabled={Boolean(org?.mcpEnabled)} personalData={Boolean(org?.mcpPersonalDataAllowed)} isOwner={hasLevel(ctx.session.user?.role, "owner")} grants={views} offer={offer} contact={contactEmail()} />
     </div>
   )
 }

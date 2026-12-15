@@ -5,7 +5,9 @@
 
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
+import Link from "next/link"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
+import type { McpSwitchOffer } from "@/lib/mcp-oauth"
 
 export type AssistantGrantView = { id: string; clientName: string; clientHost: string; rights: string[]; grantedBy: string; mine: boolean; createdLabel: string; lastUsedLabel: string | null }
 
@@ -13,7 +15,7 @@ export type AssistantGrantView = { id: string; clientName: string; clientHost: s
  * The organisation's AI assistants (#1742): the owner's switch, then the assistants connected, each
  * with what it may do and a « Retirer l'accès » button (an organiser sees it on their own only).
  */
-export default function McpAssistantsPanel({ enabled, personalData, isOwner, grants }: { enabled: boolean; personalData: boolean; isOwner: boolean; grants: AssistantGrantView[] }) {
+export default function McpAssistantsPanel({ enabled, personalData, isOwner, grants, offer = "switch", contact = null }: { enabled: boolean; personalData: boolean; isOwner: boolean; grants: AssistantGrantView[]; offer?: McpSwitchOffer; contact?: string | null }) {
   const router = useRouter()
   const [busy, setBusy] = useState<string | null>(null)
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null)
@@ -83,7 +85,20 @@ export default function McpAssistantsPanel({ enabled, personalData, isOwner, gra
             ? "Activé : un organisateur peut autoriser un assistant IA (Claude, par exemple) à lire les données de l'organisation en son nom."
             : "Désactivé : aucun assistant IA ne peut accéder aux données de l'organisation."}
         </p>
-        {isOwner ? (
+        {offer === "join_beta" ? (
+          <p className="text-sm text-gray-700">
+            Les assistants IA sont une fonction en bêta.{" "}
+            {isOwner
+              ? <>Pour les activer, rejoignez d&apos;abord la bêta dans <Link href="/admin/settings/admins#org-beta-title" className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">Paramètres, section Fonctions bêta</Link>.</>
+              : "Un propriétaire de l'organisation peut rejoindre la bêta pour les activer."}
+          </p>
+        ) : offer === "unavailable" ? (
+          <p className="text-sm text-gray-700">
+            Les assistants IA sont en bêta et ne sont pas encore ouverts à de nouvelles organisations.
+            {contact && <>{" "}Pour demander l&apos;accès, écrivez à{" "}
+              <a href={`mailto:${contact}`} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{contact}</a>.</>}
+          </p>
+        ) : isOwner ? (
           <button type="button" onClick={toggle} aria-disabled={busy !== null || undefined}
             className={`rounded-lg px-4 py-2 text-sm font-semibold aria-disabled:opacity-60 ${enabled ? "border border-gray-300 bg-white text-gray-800 hover:bg-gray-50" : "bg-blue-600 text-white hover:bg-blue-700"}`}>
             {busy === "switch" ? "Enregistrement…" : enabled ? "Désactiver les assistants IA" : "Activer les assistants IA"}

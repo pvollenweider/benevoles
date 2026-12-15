@@ -142,3 +142,16 @@ export function sameResource(a: string | null | undefined, b: string): boolean {
 export function oauthError(error: string, description: string, status = 400, headers: Record<string, string> = {}): Response {
   return Response.json({ error, error_description: description }, { status, headers: { "Cache-Control": "no-store", Pragma: "no-cache", ...headers } })
 }
+
+/**
+ * What the owner's switch offers (#1742, beta « aiAssistants »): an organisation already on keeps
+ * its switch (what is in use never depends on the beta); otherwise the switch only while the
+ * organisation may adopt the capability, a pointer to the beta while the capability is open but the
+ * organisation does not take part, and nothing to switch while the operator has not opened it.
+ */
+export type McpSwitchOffer = "switch" | "join_beta" | "unavailable"
+export function mcpSwitchOffer(enabled: boolean, canAdopt: boolean, capabilityOpen: boolean): McpSwitchOffer {
+  if (enabled || canAdopt) return "switch"
+  return capabilityOpen ? "join_beta" : "unavailable"
+}
+

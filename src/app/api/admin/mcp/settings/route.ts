@@ -4,6 +4,7 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { requireOrgSession } from "@/lib/auth-guard"
+import { canAdoptBeta } from "@/lib/beta-access"
 import { withdrawPersonalScopes } from "@/lib/mcp-oauth-store"
 import { adminActor, logOrgEvent } from "@/lib/org-log"
 // The switch is a column of the Organization row (not a tenant-scoped model); grants are deleted by organizationId.
@@ -13,7 +14,10 @@ import { prisma } from "@/lib/prisma"
 /**
  * The organisation's switches for AI assistants (#1742). Owner only.
  * - `enabled`: switching off deletes every grant of the organisation, with its tokens; switching on
- *   again asks each organiser to consent again.
+ *   again asks each organiser to consent again. Switching on is a beta adoption (« aiAssistants »,
+ *   src/lib/beta-capabilities.ts): refused unless the capability is open and the organisation takes
+ *   part in the beta. Switching off, and the personal-data switch of an organisation already on,
+ *   stay allowed (what is in use never depends on the beta).
  * - `personalData` (lot 3): whether assistants may be granted volunteers' contact details and
  *   answers. Switching it off removes those two rights from every token at once.
  * Logged in the organisation's activity.
@@ -32,11 +36,19 @@ export async function PATCH(req: Request) {
   const enabled = parsed.data.enabled ?? before.mcpEnabled
   const personalData = parsed.data.personalData ?? before.mcpPersonalDataAllowed
   let revoked = 0
+  let betaRefused = false
   await prisma.$transaction(async (tx) => {
+    if (enabled && !before.mcpEnabled && !(await canAdoptBeta(organizationId, "aiAssistants", tx))) {
+      betaRefused = true
+      return
+    }
     await tx.organization.update({ where: { id: organizationId }, data: { mcpEnabled: enabled, mcpPersonalDataAllowed: personalData } })
     if (!enabled) revoked = (await tx.mcpGrant.deleteMany({ where: { organizationId } })).count
     else if (before.mcpPersonalDataAllowed && !personalData) await withdrawPersonalScopes(organizationId, tx)
   })
+  if (betaRefused) {
+    return NextResponse.json({ error: "Les assistants IA sont en bêta : rejoignez la bêta dans Paramètres pour les activer." }, { status: 403 })
+  }
   if (before.mcpPersonalDataAllowed !== personalData) {
     await logOrgEvent({
       organizationId,

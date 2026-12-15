@@ -36,12 +36,13 @@ describe("registry", () => {
     expect(OPENABLE_CAPABILITY_IDS).not.toContain("sectorLeaders")
   })
 
-  it("keeps the four other features in the beta, with their labels", () => {
-    expect(OPENABLE_CAPABILITY_IDS).toEqual(["shiftSwaps", "workloadProtection", "availability", "assignmentProposals"])
+  it("keeps the five other features in the beta, with their labels", () => {
+    expect(OPENABLE_CAPABILITY_IDS).toEqual(["shiftSwaps", "workloadProtection", "availability", "assignmentProposals", "aiAssistants"])
     expect(BETA_CAPABILITIES.shiftSwaps.shipped).toBe(true)
     expect(BETA_CAPABILITIES.workloadProtection.shipped).toBe(true)
     expect(BETA_CAPABILITIES.availability.shipped).toBe(true)
     expect(BETA_CAPABILITIES.assignmentProposals.shipped).toBe(true)
+    expect(BETA_CAPABILITIES.aiAssistants.shipped).toBe(true)
     expect(BETA_CAPABILITIES.sectors.label).toBe("Secteurs")
     expect(BETA_CAPABILITIES.sectors.description).toMatch(/^Regrouper plusieurs postes sous une même coordination\.$/)
   })

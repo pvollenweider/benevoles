@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto"
 import { describe, expect, it, vi } from "vitest"
 import {
   MCP_DEFAULT_SCOPES, authorizationRedirect, effectiveScopes, isRegistrableRedirectUri, mcpResourceUrl, newSecret,
-  parseScopes, redirectUriAllowed, requestedScopes, sameResource, verifyPkceS256,
+  mcpSwitchOffer, parseScopes, redirectUriAllowed, requestedScopes, sameResource, verifyPkceS256,
 } from "../mcp-oauth"
 import { McpClientError, clientIdUrl, clientPublisher, isForbiddenAddress, parseClientMetadata, preregisteredClients, resolveMcpClient, clearMcpClientCache } from "../mcp-client-metadata"
 import { checkAuthorizeRequest } from "../mcp-authorize"
@@ -173,3 +173,15 @@ describe("client publisher on the consent screen", () => {
     expect(clientPublisher("claude-code")).toBeNull()
   })
 })
+
+describe("owner's switch in the beta (aiAssistants)", () => {
+  it("keeps the switch of an organisation already on, whatever the beta", () => {
+    expect(mcpSwitchOffer(true, false, false)).toBe("switch")
+  })
+  it("offers the switch only while the organisation may adopt the capability", () => {
+    expect(mcpSwitchOffer(false, true, true)).toBe("switch")
+    expect(mcpSwitchOffer(false, false, true)).toBe("join_beta")
+    expect(mcpSwitchOffer(false, false, false)).toBe("unavailable")
+  })
+})
+
