@@ -37,6 +37,7 @@ import {
 import { statusBoxClass } from "@/lib/status-message"
 import { ATTENDANCE_TRANSITIONS, attendanceStateOf, type AttendanceState, type AttendanceTransition } from "@/lib/attendance-state"
 import { messagePageHref, writeToSectorLabel } from "@/lib/targeted-message"
+import { bulkAttendanceMessage } from "@/lib/attendance-bulk-message"
 
 /** Typing in the search box: its count is announced once typing has paused this long. */
 const SEARCH_ANNOUNCE_MS = 500
@@ -321,18 +322,12 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
       return { ...r, ...columns(plan.to, r.checkedInAt ?? at, r.checkedInAt ?? at) }
     }))
     setSelectedIds(new Set())
-    const n = changed.size
-    const s = n > 1 ? "s" : ""
-    const said: Record<AttendanceTransition, string> = {
-      check_in: `${n} personne${s} marquée${s} présente${s}.`,
-      undo_check_in: `Présence annulée pour ${n} personne${s}.`,
-      mark_absent: `${n} personne${s} marquée${s} absente${s}.`,
-      undo_absent: `Absence annulée pour ${n} personne${s}.`,
-      mark_left_early: `${n} personne${s} marquée${s} partie${s} avant la fin.`,
-      undo_left_early: `Départ annulé pour ${n} personne${s}.`,
-    }
-    // Nothing changed: every row was already in another state, recorded elsewhere meanwhile.
-    const text = n === 0 ? "Rien n'a changé : ces personnes ont déjà été marquées sur un autre appareil." : said[transition]
+    // Changed rows, plus the ones left alone and why (#1598): already recorded elsewhere, or moved/gone.
+    const rows = targets.map((r) => {
+      const t = truth.get(r.id)
+      return { changed: changed.has(r.id), moved: t?.moved, gone: t?.gone }
+    })
+    const text = bulkAttendanceMessage(transition, targets.length, rows)
     // Cleared first so the same sentence twice in a row is announced again.
     setActionStatus("")
     requestAnimationFrame(() => {
