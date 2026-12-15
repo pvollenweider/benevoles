@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { env } from "@/lib/env"
 import { prisma } from "@/lib/prisma"
 import { ORG_LIFECYCLE_SELECT, orgLinksOpen } from "@/lib/org-lifecycle"
@@ -25,7 +26,7 @@ const schema = z.object({
 // — an email alone would let anyone receive another volunteer's management link.
 export async function POST(req: Request) {
   const rl = await rateLimit(getClientIp(req), "push-subscribe", 10, 60 * 60 * 1000)
-  if (!rl.ok) return NextResponse.json({ error: "Trop de tentatives." }, { status: 429 })
+  if (!rl.ok) return tooManyRequestsResponse()
 
   const body = await req.json().catch(() => null)
   const parsed = schema.safeParse(body)
@@ -42,7 +43,7 @@ export async function POST(req: Request) {
     select: { volunteerId: true, event: { select: { organization: { select: ORG_LIFECYCLE_SELECT } } } },
   })
   if (!registration) {
-    return NextResponse.json({ error: "Inscription introuvable" }, { status: 404 })
+    return notFoundResponse("Inscription introuvable")
   }
   // No new device while the organisation is closed. Unsubscribing below stays possible: it only
   // removes the volunteer's own subscription and gives nothing back.
@@ -64,7 +65,7 @@ export async function POST(req: Request) {
     })
     return true
   })
-  if (!attached) return NextResponse.json({ error: "Inscription introuvable" }, { status: 404 })
+  if (!attached) return notFoundResponse("Inscription introuvable")
 
   return NextResponse.json({ ok: true })
 }
@@ -80,7 +81,7 @@ const unsubscribeSchema = z.object({
 // counts: someone who left may want the reminders to stop.
 export async function DELETE(req: Request) {
   const rl = await rateLimit(getClientIp(req), "push-unsubscribe", 10, 60 * 60 * 1000)
-  if (!rl.ok) return NextResponse.json({ error: "Trop de tentatives." }, { status: 429 })
+  if (!rl.ok) return tooManyRequestsResponse()
 
   const parsed = unsubscribeSchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ error: "Données invalides" }, { status: 400 })
@@ -90,7 +91,7 @@ export async function DELETE(req: Request) {
     where: registrationToken.where(editToken),
     select: { volunteerId: true },
   })
-  if (!registration) return NextResponse.json({ error: "Inscription introuvable" }, { status: 404 })
+  if (!registration) return notFoundResponse("Inscription introuvable")
 
   await prisma.pushSubscription
     .deleteMany({ where: { endpoint, volunteerId: registration.volunteerId } })

@@ -3,6 +3,7 @@
 
 import { cancelPolicySentence } from "@/lib/cancel-deadline"
 import { NextResponse } from "next/server"
+import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { prisma } from "@/lib/prisma"
 import { ORG_LIFECYCLE_SELECT, orgLinksOpen } from "@/lib/org-lifecycle"
 import { orgUnavailableResponse } from "@/lib/org-lifecycle-response"
@@ -24,7 +25,7 @@ import { formatNumericCalendarDay } from "@/lib/utils"
  */
 export async function POST(_req: Request, { params }: { params: Promise<{ token: string }> }) {
   const rl = await rateLimit(getClientIp(_req), "waitlist-confirm", 10, 60 * 60 * 1000)
-  if (!rl.ok) return NextResponse.json({ error: "Trop de requêtes." }, { status: 429 })
+  if (!rl.ok) return tooManyRequestsResponse("Trop de requêtes.")
 
   const { token } = await params
 
@@ -38,7 +39,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ token:
   })
 
   if (!reg) {
-    return NextResponse.json({ error: "Lien invalide, déjà confirmé ou expiré." }, { status: 404 })
+    return notFoundResponse("Lien invalide, déjà confirmé ou expiré.")
   }
   if (!orgLinksOpen(reg.event.organization)) return orgUnavailableResponse()
 
@@ -144,7 +145,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ token:
     throw e
   }
   if (!outboxIds) {
-    return NextResponse.json({ error: "Lien invalide, déjà confirmé ou expiré." }, { status: 404 })
+    return notFoundResponse("Lien invalide, déjà confirmé ou expiré.")
   }
 
   // Link back to the offer that made this possible, itself already linked to whatever

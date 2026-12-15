@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { tooManyRequestsResponse } from "@/lib/api-error"
 import bcrypt from "bcryptjs"
 import { prisma } from "@/lib/prisma"
 import { passwordErrors } from "@/lib/password"
@@ -13,7 +14,7 @@ const INVALID_ERROR = "Lien invalide ou expiré."
 export async function POST(req: Request) {
   const rl = await rateLimit(getClientIp(req), "reset-password", 10, 60 * 60 * 1000)
   if (!rl.ok) {
-    return NextResponse.json({ error: "Trop de tentatives. Réessayez plus tard." }, { status: 429 })
+    return tooManyRequestsResponse("Trop de tentatives. Réessayez plus tard.")
   }
 
   const { token, password } = await req.json().catch(() => ({}))

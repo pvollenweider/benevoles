@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { tooManyRequestsResponse } from "@/lib/api-error"
 import { isSignupOpen } from "@/lib/signup-switch"
 import { rateLimit, getClientIp, getExactClientIp } from "@/lib/rate-limit"
 import { signupClosedMessage } from "@/lib/signup"
@@ -24,7 +25,7 @@ export async function POST(req: Request) {
   if (!(await isSignupOpen())) return NextResponse.json({ error: signupClosedMessage(contactEmail()), code: "signup_closed" }, { status: 403 })
   const ip = getClientIp(req)
   const rl = await rateLimit(ip, "signup-confirm", 20, 60 * 60 * 1000)
-  if (!rl.ok) return NextResponse.json({ error: "Trop d'essais. Réessayez dans une heure." }, { status: 429 })
+  if (!rl.ok) return tooManyRequestsResponse("Trop d'essais. Réessayez dans une heure.")
 
   const body = await req.json().catch(() => null) as { token?: unknown } | null
   const token = typeof body?.token === "string" ? body.token : ""

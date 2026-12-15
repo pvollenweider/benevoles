@@ -3,6 +3,7 @@
 
 import { PUBLIC_ORG_WHERE } from "@/lib/org-approval"
 import { NextResponse } from "next/server"
+import { notFoundResponse } from "@/lib/api-error"
 import { headers } from "next/headers"
 import { prisma } from "@/lib/prisma"
 import { publicEventInclude, toPublicEvent } from "@/lib/public-event"
@@ -16,7 +17,7 @@ export async function GET(
   // `?org=` only where that is allowed. Never read from the query here.
   const orgSlug = (await headers()).get("x-org-slug")
 
-  if (!orgSlug) return NextResponse.json({ error: "Organisation introuvable" }, { status: 404 })
+  if (!orgSlug) return notFoundResponse("Organisation introuvable")
 
   const event = await prisma.event.findFirst({
     where: {
@@ -27,7 +28,7 @@ export async function GET(
     include: publicEventInclude,
   })
 
-  if (!event) return NextResponse.json({ error: "Événement non trouvé" }, { status: 404 })
+  if (!event) return notFoundResponse("Événement non trouvé")
 
   return NextResponse.json(toPublicEvent(event))
 }

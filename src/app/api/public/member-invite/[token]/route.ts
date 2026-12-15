@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { headers } from "next/headers"
 import { prisma } from "@/lib/prisma"
 import { ORG_LIFECYCLE_SELECT, orgLinksOpen } from "@/lib/org-lifecycle"
@@ -14,7 +15,7 @@ import { publicShifts } from "@/lib/role-assignment"
 import { myAnswerRows, myAnswersQuery } from "@/lib/my-answers"
 
 /** One answer for every refusal: an unknown, revoked or foreign invitation looks the same (#541). */
-const invalid = () => NextResponse.json({ error: "Lien invalide" }, { status: 404 })
+const invalid = () => notFoundResponse("Lien invalide")
 
 /** The event page reads it once per load; above this, someone is trying tokens. */
 const MEMBER_INVITE_READS_PER_HOUR = 30
@@ -31,7 +32,7 @@ export async function GET(
   { params }: { params: Promise<{ token: string }> },
 ) {
   const rl = await rateLimit(getClientIp(req), "member-invite-read", MEMBER_INVITE_READS_PER_HOUR, 60 * 60 * 1000)
-  if (!rl.ok) return NextResponse.json({ error: "Trop de tentatives." }, { status: 429 })
+  if (!rl.ok) return tooManyRequestsResponse()
 
   const { token } = await params
   const url = new URL(req.url)
