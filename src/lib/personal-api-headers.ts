@@ -50,6 +50,8 @@ export const NOT_PERSONAL_API_ROUTES = [
   "/api/public/organizations/[id]/logo",
   "/api/public/doc-index",
   "/api/public/video-feedback",
+  // The public MCP connector (#1742): the public pages only, what /llms-full.txt already publishes.
+  "/api/mcp/docs",
 ] as const
 
 export const NO_STORE_HEADERS = [

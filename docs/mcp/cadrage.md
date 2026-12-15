@@ -36,9 +36,29 @@ Protocole sans état : pas d'identifiant de session à protéger ; chaque requê
 
 Bonnes pratiques retenues : consentement par client, correspondance exacte de `redirect_uri`, cookies de consentement `__Host-` avec `Secure`, `HttpOnly`, `SameSite=Lax`.
 
+## Ce que demande Anthropic pour Claude
+
+Lu le 15 décembre 2026 dans la documentation d'Anthropic (« Building connectors », sa page « Authentication », ses critères de revue, l'article d'aide « Getting started with custom connectors using remote MCP », la page MCP de Claude Code). À relire avant le lot 2 : une des pages d'aide visées n'existait plus.
+
+| Sujet | Ce que dit Anthropic | Conséquence pour nous |
+|---|---|---|
+| Transport | « Streamable HTTP » pour les serveurs distants ; l'ancien HTTP+SSE est en cours d'abandon | Streamable HTTP seul |
+| Réseau | Claude.ai, Desktop et mobile se connectent depuis les serveurs d'Anthropic : adresse publique, HTTPS, port 443 seulement | Pas de test avec claude.ai sur un poste local ; Claude Code, lui, se connecte depuis le poste |
+| Enregistrement du client | CIMD et enregistrement dynamique pris en charge. Claude utilise le CIMD seulement si les métadonnées annoncent `client_id_metadata_document_supported: true` **et** `none` dans `token_endpoint_auth_methods_supported` ; sinon il se rabat sur l'enregistrement dynamique | Nos métadonnées annoncent les deux (vérifié sur le prototype) : pas besoin d'enregistrement dynamique pour Claude |
+| Client préenregistré | Option « Your own OAuth client » ; adresse de retour `https://claude.ai/api/mcp/auth_callback` | Solution de repli possible |
+| Claude Code | Redirection en boucle locale (`http://localhost:PORT/callback` ou `127.0.0.1`), port libre | Accepter la boucle locale sans comparer le port |
+| PKCE et découverte | PKCE S256 exigé ; découverte par le 401 et `resource_metadata` ; seule la première entrée de `authorization_servers` est lue | Un seul serveur d'autorisation annoncé |
+| Jetons | Rafraîchissement sur un 401 et jusqu'à 5 minutes avant l'expiration ; rotation des jetons de rafraîchissement obligatoire pour les clients publics ; une erreur de rafraîchissement doit être `invalid_grant` ; corps en `application/x-www-form-urlencoded` ; jamais de jeton dans l'URL | Conforme au prototype. Un jeton d'accès de 5 minutes serait rafraîchi en permanence : viser 15 à 30 minutes, les droits étant de toute façon revérifiés à chaque appel |
+| `offline_access` | Demandé par Claude s'il figure dans les métadonnées | Ne pas l'annoncer |
+| Délais | 10 s pour la découverte, l'enregistrement et l'échange de jeton ; 30 s pour le rafraîchissement ; 240 s par outil ; environ 150 000 caractères par résultat | Plafonner nos réponses bien en dessous |
+| Outils (critères de l'annuaire) | Chaque outil a un `title` et `readOnlyHint: true` ou `destructiveHint: true` ; lecture et écriture dans des outils séparés ; pas d'outil fourre-tout ; noms de 64 caractères au plus ; pas de consigne cachée dans les descriptions ; documentation publique ; tests avec l'inspecteur MCP et comme connecteur personnalisé | Appliqué dès le lot 1, même sans viser l'annuaire tout de suite |
+| Sécurité | Droits limités au nécessaire ; le serveur peut restreindre les droits demandés ; vigilance sur l'injection de consignes | Conforme au modèle de menace |
+
+Anthropic ne recommande pas de produit particulier pour le serveur : sa documentation renvoie aux SDK MCP officiels (TypeScript, Python). Nous utilisons le SDK TypeScript officiel.
+
 ## Briques logicielles (versions au 15 décembre 2026, à revérifier)
 
-- `@modelcontextprotocol/sdk` 1.32.2 : serveur MCP, transport HTTP.
+- `@modelcontextprotocol/sdk` 1.32.2 (version exacte dans `package.json`) : serveur MCP et transport `WebStandardStreamableHTTPServerTransport`, qui prend une `Request` et rend une `Response` : il se branche tel quel sur une route Next.js, sans Express. Seules les briques d'autorisation du SDK (`mcpAuthRouter`, `requireBearerAuth`) reposent sur Express : au lot 2, leur logique sera reprise dans des routes Next.js. Le SDK ajoute une alerte `npm audit` modérée (`@hono/node-server`, fonction `serveStatic` que nous n'utilisons pas) ; le contrôle de la CI (`scripts/check-prod-audit.mjs`, élevé et critique) passe.
 - Serveur d'autorisation : à choisir au prototype. Candidats : `oidc-provider` 9.x (complet, certifié OpenID, plus lourd à intégrer) ou un composant léger écrit pour nos seuls besoins (code d'autorisation + PKCE + CIMD + rafraîchissement). Critère : moins de code de sécurité écrit à la main, mais une surface que l'on comprend entièrement.
 - next-auth reste la connexion de l'organisateur ; il n'est pas un fournisseur OAuth.
 
@@ -55,6 +75,15 @@ Serveur MCP dans l'application Next.js, sur une route dédiée, appelant les fon
 | Contenu du journal | Outil, organisation, utilisateur, client, nombre d'éléments, horodatage ; jamais le contenu des réponses |
 | Enregistrement des clients | CIMD, plus préenregistrement si nécessaire ; pas de DCR |
 | Droits | `read:events`, `read:registrations`, `read:contacts`, `read:answers`, `draft:messages` |
+
+## Lot 1 : connecteur public (fait sur la branche)
+
+- Adresse : `POST /api/mcp/docs`, sur le site principal seulement (404 sur l'hôte d'une organisation, staging ou un hôte inconnu, comme `/llms.txt`).
+- Trois outils en lecture seule, chacun avec un titre et `readOnlyHint` : `search_documentation`, `read_page`, `list_pages`.
+- Source unique : `markdownForPath` (`src/lib/markdown-pages.ts`), le même constructeur que `/llms-full.txt` et les variantes `.md`. Une page qui n'y est pas publiée n'est pas lisible par le connecteur.
+- Garde-fous : 60 appels par minute et par adresse, corps de 16 Ko au plus, page coupée à 60 000 caractères, sans état ni session, aucune lecture en base hors la limite d'appels.
+- Code : `src/lib/mcp-public.ts` (pur), `src/lib/mcp-public-server.ts`, `src/app/api/mcp/docs/route.ts`, avec leurs tests.
+- Reste avant une éventuelle mise en ligne : l'annoncer dans `/llms.txt` et la documentation, l'essayer avec l'inspecteur MCP et comme connecteur personnalisé, décision du mainteneur.
 
 ## Prochaine étape
 
