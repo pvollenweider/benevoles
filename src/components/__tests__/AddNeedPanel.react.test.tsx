@@ -228,6 +228,37 @@ describe("AddNeedPanel", () => {
     ).not.toHaveAttribute("aria-disabled");
   });
 
+  it.each([
+    ["an empty object", {}],
+    ["a null body", null],
+  ])(
+    "checks the board when the create response is a 200 with %s",
+    async (_name, body) => {
+      fetchMock
+        .mockResolvedValueOnce(json(body))
+        .mockResolvedValueOnce(
+          json({
+            board: emptyBoard,
+            today: shift.date,
+            refreshedAt: "14h01",
+          }),
+        );
+      submitOnBoard();
+
+      expect(
+        await screen.findByText(
+          "Aucun nouveau créneau correspondant ne figure sur le tableau. Vous pouvez réessayer.",
+        ),
+      ).toBeInTheDocument();
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(fetchMock).toHaveBeenNthCalledWith(
+        2,
+        "/api/admin/events/evt-1/day-of",
+        expect.anything(),
+      );
+    },
+  );
+
   it("confirms a matching new shift after a failed read is retried without another POST", async () => {
     vi.useFakeTimers({ toFake: ["Date"] })
     vi.setSystemTime(new Date("2026-07-04T12:00:00Z"))
