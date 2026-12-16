@@ -130,7 +130,7 @@ Le connecteur des assistants IA (#1742) accepte les clients qui publient un docu
 
 | Variable | Requis | Description |
 |----------|--------|-------------|
-| `MCP_PREREGISTERED_CLIENTS` | non | Tableau JSON de `{ "client_id", "client_name", "redirect_uris" }`. `client_id` en minuscules, chiffres et tirets (3 à 64 caractères), jamais une adresse ; une redirection locale (`localhost`, `127.0.0.1`) vaut pour tous les ports. Une liste invalide est ignorée en entier. Utilisée sur le staging (`k8s/staging/app.yaml`) |
+| `MCP_PREREGISTERED_CLIENTS` | non | Tableau JSON de `{ "client_id", "client_name", "redirect_uris" }`. `client_id` en minuscules, chiffres et tirets (3 à 64 caractères), jamais une adresse ; une redirection locale (`localhost`, `127.0.0.1`) vaut pour tous les ports. Une liste invalide est ignorée en entier. Sur le service hébergé, Claude Code y est déclaré (`claude-code`, écrit par `.github/workflows/deploy.yml`) ; sur le staging, aussi le client du pentest (`k8s/staging/app.yaml`) |
 
 ## Sentry (optionnel)
 

@@ -192,3 +192,14 @@ describe("scopes offered", () => {
     expect(effectiveScopes(["read:events", "draft:messages"], ["read:events", "draft:messages"])).toEqual(["read:events"])
   })
 })
+
+describe("production configuration of pre-registered clients", () => {
+  it("deploy.yml registers Claude Code with loopback redirects only, in a form the server accepts", async () => {
+    const { readFileSync } = await import("node:fs")
+    const line = readFileSync(".github/workflows/deploy.yml", "utf8").split("\n").find((l) => l.trim().startsWith("MCP_PREREGISTERED_CLIENTS:"))!
+    const value = line.slice(line.indexOf("'") + 1, line.lastIndexOf("'"))
+    const clients = preregisteredClients(value)
+    expect([...clients.keys()]).toEqual(["claude-code"])
+    expect(clients.get("claude-code")!.redirectUris.every((u) => /^http:\/\/(localhost|127\.0\.0\.1)\//.test(u))).toBe(true)
+  })
+})
