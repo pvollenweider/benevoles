@@ -3,9 +3,29 @@
 
 import { signOut } from "next-auth/react"
 
+let pending: Promise<void> | null = null
+
 /**
  * « Se déconnecter » of the admin, one definition: the user menu of the top bar and the
  * front-desk landing page (#1142) both call it. next-auth ends the session on the server too
  * (events.signOut in src/auth.ts, revokeSession), then opens the login page.
+ *
+ * One sign-out at a time: a second click while the first is under way gets the same promise,
+ * instead of a second request pair that the page change cuts off (Safari then reports an
+ * unhandled « Load failed », Sentry 168462385). A failed sign-out leaves the user signed in and
+ * may be tried again; it is never an unhandled rejection.
  */
-export const signOutOfAdmin = () => signOut({ callbackUrl: "/admin/login" })
+export function signOutOfAdmin(): Promise<void> {
+  pending ??= signOut({ callbackUrl: "/admin/login" }).then(
+    () => undefined,
+    () => {
+      pending = null
+    },
+  )
+  return pending
+}
+
+/** Tests only: forget a sign-out under way. */
+export function resetSignOutForTests(): void {
+  pending = null
+}
