@@ -32,6 +32,8 @@ Hors périmètre : le reste de l'application (audité séparément), l'infrastru
 - Pentest interne sur le staging (22 contrôles) et campagne de 40 questions avec un vrai client : `docs/mcp/pentest-2026-12-15.md`, script `prototype/mcp/pentest-staging.mjs`.
 - Revue de sécurité statique ciblée du 16 décembre, trois constats corrigés, F1 prouvé avant et après sur le staging : `docs/mcp/revue-securite-2026-12-16.md`, journaux dans `docs/mcp/preuves/`. Ses conclusions « rien trouvé » viennent de la lecture du code ; le pentest du 15 décembre a couvert ces points en dynamique.
 
+- Audit interne du 16 décembre (relecture indépendante du code et 40 contrôles dynamiques), A1 et A2 corrigés et contre-vérifiés, A3 et A4 ouverts et soumis à l'audit externe : `docs/mcp/audit-interne-2026-12-16.md`.
+
 L'auditeur est libre de refaire ou contredire ces travaux.
 
 ## Attendus
