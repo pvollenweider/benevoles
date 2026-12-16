@@ -37,6 +37,8 @@ export const messageSchema = z.object({
   dryRun: z.boolean().optional(),
   /** Also a push notification to the recipients' subscribed devices (#468); the email always goes. */
   push: z.boolean().optional(),
+  /** The assistant's draft this message was opened from (#1742, lot 4): consumed when it goes. */
+  draftId: z.string().min(1).max(64).optional(),
 })
 
 export const PUSH_TITLE_MAX = 60

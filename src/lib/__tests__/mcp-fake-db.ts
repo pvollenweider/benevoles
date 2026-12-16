@@ -10,6 +10,7 @@ type Org = { id: string; name: string; active: boolean; mcpEnabled: boolean; sus
 
 export function createMcpFakeDb() {
   const state = {
+    drafts: [] as (Record<string, unknown> & { id: string; organizationId: string; expiresAt: Date })[],
     globalEnabled: true,
     // When the operator last switched the connector on (audit A4): codes and families before it are refused.
     globalSince: new Date(Date.UTC(2026, 0, 1)),
@@ -64,8 +65,9 @@ export function createMcpFakeDb() {
       findUnique: async ({ where }: { where: { id: string } }) => state.users.get(where.id) ?? null,
     },
     mcpGrant: {
-      findUnique: async ({ where }: { where: { adminUserId_clientId: { adminUserId: string; clientId: string } } }) =>
-        [...state.grants.values()].find((g) => g.adminUserId === where.adminUserId_clientId.adminUserId && g.clientId === where.adminUserId_clientId.clientId) ?? null,
+      findUnique: async ({ where }: { where: { id?: string; adminUserId_clientId?: { adminUserId: string; clientId: string } } }) =>
+        where.id !== undefined ? state.grants.get(where.id) ?? null
+          : [...state.grants.values()].find((g) => g.adminUserId === where.adminUserId_clientId!.adminUserId && g.clientId === where.adminUserId_clientId!.clientId) ?? null,
       upsert: async ({ where, create, update }: { where: { adminUserId_clientId: { adminUserId: string; clientId: string } }; create: Omit<Grant, "id" | "createdAt" | "lastUsedAt">; update: Partial<Grant> }) => {
         const found = [...state.grants.values()].find((g) => g.adminUserId === where.adminUserId_clientId.adminUserId && g.clientId === where.adminUserId_clientId.clientId)
         if (found) {
@@ -110,6 +112,20 @@ export function createMcpFakeDb() {
           if ((where.codeHash === undefined || k === where.codeHash) && (where.grantId === undefined || c.grantId === where.grantId) && (where.expiresAt === undefined || c.expiresAt < where.expiresAt.lt)) { state.codes.delete(k); count++ }
         }
         return { count }
+      },
+    },
+    // Message drafts of lot 4 (#1742): the few operations the draft tool uses.
+    mcpMessageDraft: {
+      deleteMany: async ({ where }: { where: { expiresAt: { lt: Date } } }) => {
+        const before = state.drafts.length
+        state.drafts = state.drafts.filter((d) => !(d.expiresAt < where.expiresAt.lt))
+        return { count: before - state.drafts.length }
+      },
+      count: async ({ where }: { where: { organizationId: string; expiresAt: { gt: Date } } }) => state.drafts.filter((d) => d.organizationId === where.organizationId && d.expiresAt > where.expiresAt.gt).length,
+      create: async ({ data }: { data: Record<string, unknown> & { organizationId: string; expiresAt: Date } }) => {
+        const row = { ...data, id: `draft-${state.drafts.length + 1}` }
+        state.drafts.push(row)
+        return { id: row.id }
       },
     },
     mcpToken: {

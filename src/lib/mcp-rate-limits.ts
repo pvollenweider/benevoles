@@ -13,7 +13,7 @@ import { rateLimit } from "@/lib/rate-limit"
  *   but wide enough for a provider's shared addresses: it only bounds the cost of anonymous
  *   requests (a token lookup each), never the normal traffic of many organisations.
  *
- * All of them stay open when the counter store fails (they are not in FAIL_CLOSED_ROUTES): they
+ * All of them but the draft limit stay open when the counter store fails (they are not in FAIL_CLOSED_ROUTES): they
  * guard against load, not a secret. Tokens and codes are 256-bit random values that no rate of
  * guessing reaches, and the organisation's daily item cap, which bounds what can be read, refuses
  * when its own store fails (reserveMcpCall, src/lib/mcp-oauth-store.ts).
@@ -39,6 +39,10 @@ export const MCP_LIMITS = {
    * from writing one line per refused request.
    */
   refusalLogPerGrant: 20,
+  /** Message drafts per grant and per hour (lot 4): a write, so it refuses while the store fails. */
+  draftsPerGrantPerHour: 10,
+  /** Drafts waiting for review per organisation, counted under a lock when one is created. */
+  draftsPendingPerOrganisation: 20,
 } as const
 
 const MINUTE = 60_000
@@ -57,6 +61,14 @@ export async function limitMcpCaller(auth: { grantId: string; organizationId: st
   const org = await rateLimit(auth.organizationId, "mcp_org", MCP_LIMITS.mcpPerOrganisation, MINUTE)
   return org.ok ? org : { ...org, by: "org" }
 }
+
+/** Whether this grant may write one more message draft this hour (MCP_LIMITS.draftsPerGrantPerHour; fails closed). */
+export async function mayDraftMessage(grantId: string): Promise<LimitResult> {
+  return rateLimit(grantId, MCP_DRAFT_ROUTE, MCP_LIMITS.draftsPerGrantPerHour, 60 * MINUTE)
+}
+
+/** The rate-limit route of message drafts, in FAIL_CLOSED_ROUTES. */
+export const MCP_DRAFT_ROUTE = "mcp_draft_grant"
 
 /** Whether a refused call of this grant still gets its access log line this minute (MCP_LIMITS.refusalLogPerGrant). */
 export async function mayLogMcpRefusal(grantId: string): Promise<boolean> {

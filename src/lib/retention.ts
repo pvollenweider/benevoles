@@ -60,6 +60,8 @@ export const RETENTION_DAYS = {
   operatorLog: 365,
   /** One line per call of the organiser MCP connector (#1742): who, which assistant, which tool, never the answer. */
   mcpAccessLog: 365,
+  /** A message draft an MCP assistant prepared (#1742, lot 4), not sent: subject, text, audience. */
+  mcpMessageDraft: 30,
   /** Self-service sign-up request (#810): name, contact name and address typed on /inscription. */
   signupRequest: 7,
   /** Operator alert rows in the outbox: title, message, health link, and the recipient's email.
@@ -169,6 +171,15 @@ export const RETENTION: readonly RetentionEntry[] = [
     duration: "tant que l'accès n'est pas retiré ; un code expire après 60 secondes, un jeton d'accès après 30 minutes, un jeton de renouvellement après 30 jours, et l'autorisation doit être redonnée au plus tard après 90 jours",
     trigger: "autorisation donnée par un organisateur",
     mechanism: "retrait par l'organisateur ou un propriétaire, désactivation des assistants IA par un propriétaire (tous les accès de l'organisation), effacement de l'organisateur ou de l'organisation ; codes et jetons échus supprimés par le nettoyage quotidien (cron cleanup)",
+    backups: inBackups,
+    public: true,
+  },
+  {
+    data: "Brouillons de messages préparés par un assistant IA : objet, texte, destinataires choisis (un groupe, jamais une liste de personnes), événement, nom de l'assistant et date",
+    purpose: "Laisser l'organisateur relire, modifier et envoyer lui-même un message que l'assistant a préparé",
+    duration: `jusqu'à son envoi, sa programmation ou sa suppression par l'organisateur, au plus ${d.mcpMessageDraft} jours`,
+    trigger: "demande de l'organisateur à son assistant IA",
+    mechanism: "supprimé à l'envoi, à la programmation ou par l'organisateur ; nettoyage quotidien (cron cleanup) ; effacé avec l'événement, à son anonymisation ou avec l'organisation",
     backups: inBackups,
     public: true,
   },

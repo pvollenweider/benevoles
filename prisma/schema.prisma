@@ -134,6 +134,7 @@ model Organization {
   targetedMessages    TargetedMessage[]
   sendBatches         SendBatch[]
   scheduledMessages   ScheduledMessage[]
+  mcpMessageDrafts    McpMessageDraft[]
   messageTemplates    MessageTemplate[]
   duplicateDismissals DuplicateDismissal[]
   charterVersions     CharterVersion[]
@@ -286,6 +287,7 @@ model Event {
   targetedMessages     TargetedMessage[]
   sendBatches          SendBatch[]
   scheduledMessages    ScheduledMessage[]
+  mcpMessageDrafts     McpMessageDraft[]
   questions            EventQuestion[]
   questionAnswers      QuestionAnswer[]
   groupLinks           EventGroupLink[]
@@ -2113,10 +2115,11 @@ model McpGrant {
   createdAt      DateTime  @default(now())
   lastUsedAt     DateTime?
 
-  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  adminUser    AdminUser     @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  adminUser    AdminUser         @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
   codes        McpAuthCode[]
   tokens       McpToken[]
+  drafts       McpMessageDraft[]
 
   @@unique([adminUserId, clientId])
   @@index([organizationId])
@@ -2125,14 +2128,14 @@ model McpGrant {
 // A one-time authorisation code (#1742): SHA-256 only, 60 seconds, deleted when exchanged.
 // Bound to the PKCE challenge (S256), the redirect URI and the resource it was issued for.
 model McpAuthCode {
-  codeHash      String   @id
+  codeHash      String    @id
   grantId       String
   codeChallenge String
   redirectUri   String
   resource      String
   scopes        String[]
   expiresAt     DateTime
-  createdAt     DateTime @default(now())
+  createdAt     DateTime  @default(now())
   // Set at the first exchange, with the token family it issued: the code row stays until it
   // expires, so a replay is recognised and deletes that family (audit E5).
   usedAt        DateTime?
@@ -2188,4 +2191,32 @@ model McpAccessLog {
 
   @@index([organizationId, at])
   @@index([at])
+}
+
+// A message an MCP assistant prepared for an organiser (#1742, lot 4): never sent by the assistant.
+// The organiser opens it in the event's « Message » page, may change everything, and sends or
+// schedules it there; the recipients are computed then, from the audience the organiser confirms.
+// Holds an audience selector (src/lib/targeted-message.ts), never a list of people. Deleted once
+// sent, scheduled or discarded, 30 days after creation, or with its event.
+model McpMessageDraft {
+  id             String   @id @default(cuid())
+  organizationId String
+  eventId        String
+  // The access that wrote it; emptied when that access goes (revocation, switch-off), so the
+  // organiser keeps the work while the assistant loses its access.
+  grantId        String?
+  clientName     String
+  subject        String
+  message        String
+  audience       Json
+  expiresAt      DateTime
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  event        Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  grant        McpGrant?    @relation(fields: [grantId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, expiresAt])
+  @@index([eventId])
+  @@index([expiresAt])
 }

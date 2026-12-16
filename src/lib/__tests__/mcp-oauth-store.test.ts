@@ -234,6 +234,12 @@ describe("security review fixes (#1742)", () => {
     expect([...fake.state.tokens.values()].some((x) => x.kind === "access")).toBe(false)
     void live
   })
+  it("deletes the message drafts no one sent before they expired, and keeps the others (lot 4)", async () => {
+    const now = new Date()
+    fake.state.drafts.push({ id: "old", organizationId: "org-a", expiresAt: new Date(now.getTime() - 1000) }, { id: "live", organizationId: "org-a", expiresAt: new Date(now.getTime() + 3600_000) })
+    expect((await store.pruneMcpAuthorisations(now)).drafts).toBe(1)
+    expect(fake.state.drafts.map((d) => d.id)).toEqual(["live"])
+  })
 })
 
 describe("grants and access log", () => {

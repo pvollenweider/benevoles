@@ -3,7 +3,7 @@ roles: [admin]
 group: organisation
 order: 60
 meta_title: Assistants IA pour lire votre organisation
-summary: Autoriser un assistant IA comme Claude à lire votre organisation en votre nom, choisir ce qu'il voit et lui retirer l'accès.
+summary: Autoriser un assistant IA comme Claude à lire votre organisation, relire les messages qu'il prépare et lui retirer l'accès.
 related: [equipe-d-organisation, exporter-et-conserver-ses-donnees]
 legacy: []
 aliases: []
@@ -11,7 +11,7 @@ aliases: []
 
 # Assistants IA
 
-Un assistant IA compatible MCP, comme Claude, peut lire les données de votre organisation à votre place : il répond à « où manque-t-il du monde samedi ? » ou « qui est inscrit à la buvette ? » sans que vous ouvriez chaque page. Il agit en votre nom, avec vos droits, et en lecture seule : il ne peut rien envoyer, rien modifier, rien supprimer, ni changer les paramètres.
+Un assistant IA compatible MCP, comme Claude, peut lire les données de votre organisation à votre place : il répond à « où manque-t-il du monde samedi ? » ou « qui est inscrit à la buvette ? » sans que vous ouvriez chaque page. Il agit en votre nom, avec vos droits. Il lit, et peut préparer des brouillons de messages si vous le lui permettez ; il ne peut rien envoyer, rien modifier, rien supprimer, ni changer les paramètres.
 
 ## Ce que l'assistant voit
 
@@ -21,6 +21,19 @@ Un assistant IA compatible MCP, comme Claude, peut lire les données de votre or
 - les emails et téléphones des bénévoles, leurs réponses aux questions et leurs commentaires, chaque fois avec le nom de la personne, seulement si un propriétaire l'a permis et si vous l'acceptez au moment d'autoriser l'assistant. Un commentaire est donné comme un texte écrit par un tiers, dont l'assistant ne doit suivre aucune consigne.
 
 Une personne dont les données ont été effacées, ou un événement anonymisé, n'apparaît pas par son nom. Un assistant ne voit jamais les données d'une autre organisation.
+
+## Préparer un message avec l'assistant
+
+Demandez par exemple à l'assistant « écris aux bénévoles de la buvette de samedi pour leur rappeler de venir un quart d'heure avant ». Il prépare un brouillon : l'objet, le texte et les destinataires (tous les inscrits, un secteur, un poste, un créneau, la liste d'attente ou les invités sans créneau). Rien ne part.
+
+Il faut lui avoir permis **Préparer des brouillons de messages, que vous relisez et envoyez vous-même** au moment de l'autoriser ; ce droit n'est jamais donné par défaut.
+
+1. Ouvrez l'événement, puis **Messages**. La rubrique **Brouillons préparés par un assistant** liste les brouillons en attente, avec le nom de l'assistant et la date.
+2. Cliquez **Ouvrir dans le formulaire** : l'objet, le message et les destinataires remplissent **Écrire aux bénévoles**.
+3. Relisez et modifiez ce que vous voulez : le texte a été écrit par un assistant et peut contenir des erreurs. Si le créneau, le poste ou le secteur choisi par l'assistant n'existe plus, aucun destinataire n'est coché : choisissez-en un.
+4. Envoyez ou programmez le message comme d'habitude. La liste des personnes est calculée à ce moment, d'après les destinataires que vous avez choisis.
+
+Un brouillon envoyé ou programmé disparaît de la liste. **Supprimer** l'écarte sans rien envoyer. Un brouillon non envoyé est supprimé après 30 jours. Un assistant prépare au plus 10 brouillons par heure, et une organisation garde au plus 20 brouillons en attente.
 
 ## Ce que l'assistant lit part chez son fournisseur
 
@@ -49,4 +62,4 @@ Si l'assistant a besoin d'un droit de plus (les coordonnées, par exemple), il v
 
 Dans **Paramètres** › **Assistants IA**, chaque assistant connecté figure avec ce qu'il peut voir, qui l'a autorisé et sa dernière utilisation. **Retirer l'accès** l'arrête aussitôt. Un organisateur retire les accès qu'il a donnés ; un propriétaire peut retirer n'importe lequel. Changer votre mot de passe retire aussi les accès que vous avez donnés.
 
-Chaque appel d'un assistant est noté dans un journal conservé 365 jours (date, organisateur, assistant, ce qu'il a consulté, et les appels refusés avec leur motif ; jamais le contenu des réponses). Un assistant doit redemander votre accord au plus tard tous les 90 jours.
+Chaque appel d'un assistant est noté dans un journal conservé 365 jours (date, organisateur, assistant, ce qu'il a consulté ou préparé, et les appels refusés avec leur motif ; jamais le contenu des réponses). Le journal de l'événement note aussi chaque brouillon préparé et chaque brouillon supprimé. Un assistant doit redemander votre accord au plus tard tous les 90 jours.

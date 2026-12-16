@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react"
+import { render, screen, fireEvent, cleanup, waitFor, within } from "@testing-library/react"
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }))
 
@@ -115,6 +115,34 @@ describe("TargetedMessageForm", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Champs obligatoires manquants : objet, message.")
     expect(screen.getByLabelText("Objet *")).toHaveAttribute("aria-invalid", "true")
     expect(screen.getByLabelText("Objet *")).toHaveFocus()
+  })
+
+  it("opens an assistant's draft (lot 4): its text and audience in the fields, said to be checked, its id sent once", async () => {
+    render(<TargetedMessageForm eventId="evt-1" roles={["Bar", "Accueil"]} shifts={[]} initialAudience={{ kind: "role", roleName: "Bar" }} draft={{ id: "dr-1", clientName: "Claude", subject: "Merci", message: "Bonjour {prénom}", audienceGone: null }} />)
+    expect(screen.getByText(/Brouillon préparé par Claude : relisez/)).toBeInTheDocument()
+    expect(screen.getByLabelText("Objet *")).toHaveValue("Merci")
+    expect(screen.getByLabelText("Message *")).toHaveValue("Bonjour {prénom}")
+    expect(screen.getByRole("radio", { name: "Les bénévoles d'un poste" })).toBeChecked()
+    await screen.findByText("3 personnes recevront ce message.")
+    fireEvent.click(screen.getByRole("button", { name: "Voir l'aperçu et envoyer" }))
+    fireEvent.click(await screen.findByRole("button", { name: "Envoyer à 3 personnes" }))
+    fireEvent.click(await screen.findByRole("button", { name: "Confirmer l'envoi" }))
+    await screen.findByRole("heading", { name: "Message envoyé à 3 personnes" })
+    const sends = fetchMock.mock.calls.filter(([, init]) => !JSON.parse(init.body).dryRun)
+    expect(sends.map(([, init]) => JSON.parse(init.body).draftId)).toEqual(["dr-1"])
+  })
+
+  it("a draft whose shift is gone chooses no audience: said under « Destinataires », nothing counted, the send asks for one first", async () => {
+    render(<TargetedMessageForm eventId="evt-1" roles={["Bar"]} shifts={[]} initialAudience={{ kind: "event" }} draft={{ id: "dr-2", clientName: "Claude", subject: "Merci", message: "Bonjour", audienceGone: "Le créneau choisi par l'assistant n'existe plus dans cet événement : choisissez à qui écrire." }} />)
+    for (const radio of within(screen.getByRole("group", { name: "Destinataires" })).getAllByRole("radio")) expect(radio).not.toBeChecked()
+    expect(screen.getByRole("group", { name: "Destinataires" })).toHaveAccessibleDescription("Le créneau choisi par l'assistant n'existe plus dans cet événement : choisissez à qui écrire.")
+    expect(screen.getByText("Choisissez d'abord les destinataires.")).toBeInTheDocument()
+    expect(fetchMock).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole("button", { name: "Voir l'aperçu et envoyer" }))
+    expect(await screen.findByRole("alert")).toHaveTextContent("Champs obligatoires manquants : destinataires.")
+    expect(screen.getByRole("radio", { name: "Tous les bénévoles inscrits" })).toHaveFocus()
+    fireEvent.click(screen.getByRole("radio", { name: "Tous les bénévoles inscrits" }))
+    expect(await screen.findByText("12 personnes recevront ce message.")).toBeInTheDocument()
   })
 
   it("previews, asks for confirmation with the count, sends once, then announces the result", async () => {

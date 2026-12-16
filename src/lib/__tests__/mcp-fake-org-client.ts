@@ -118,6 +118,8 @@ export function fakeOrgClient(organizationId: string) {
     },
     shift: {
       count: async ({ where }: { where: ShWhere }) => shs(where).length,
+      findFirst: async ({ where }: { where: { id?: string; eventId: string; roleName?: string } }) =>
+        fixtures.shifts.find((s) => ownEventIds().has(s.eventId) && s.eventId === where.eventId && (where.id === undefined || s.id === where.id) && (where.roleName === undefined || s.roleName === where.roleName)) ?? null,
       findMany: async ({ where, ...w }: { where: ShWhere } & Win) =>
         windowOf(shs(where), w).map((s) => ({ ...s, sector: s.sectorId ? { name: fixtures.sectors.find((x) => x.id === s.sectorId)!.name } : null })),
     },

@@ -230,9 +230,11 @@ describe("owner's switch in the beta (aiAssistants)", () => {
 
 
 describe("scopes offered", () => {
-  it("never offers a right without a tool behind it: no message drafts before lot 4", () => {
-    expect(parseScopes("read:events draft:messages")).toEqual(["read:events"])
-    expect(effectiveScopes(["read:events", "draft:messages"], ["read:events", "draft:messages"])).toEqual(["read:events"])
+  it("knows the message-draft right of lot 4, never a right with no tool (checked against TOOL_SCOPES in the routes test)", () => {
+    expect(parseScopes("read:events draft:messages send:messages")).toEqual(["read:events", "draft:messages"])
+    expect(effectiveScopes(["read:events", "draft:messages"], ["read:events"])).toEqual(["read:events"])
+    expect(MCP_PERSONAL_SCOPES).not.toContain("draft:messages")
+    expect(MCP_DEFAULT_SCOPES).not.toContain("draft:messages")
   })
 })
 
