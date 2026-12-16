@@ -1,13 +1,17 @@
 import { createHash, randomBytes } from "node:crypto"
 import { describe, expect, it, vi } from "vitest"
 import {
-  MCP_DEFAULT_SCOPES, authorizationRedirect, effectiveScopes, isRegistrableRedirectUri, mcpResourceUrl, newSecret,
+  MCP_DEFAULT_SCOPES, MCP_PERSONAL_SCOPES, MCP_SCOPE_LABELS, authorizationRedirect, effectiveScopes, isRegistrableRedirectUri, mcpResourceUrl, newSecret,
   mcpSwitchOffer, parseScopes, redirectUriAllowed, requestedScopes, sameResource, verifyPkceS256,
 } from "../mcp-oauth"
-import { McpClientError, clientIdUrl, clientPublisher, isForbiddenAddress, parseClientMetadata, preregisteredClients, resolveMcpClient, clearMcpClientCache } from "../mcp-client-metadata"
+import { McpClientError, clientIdUrl, clientPublisher, isForbiddenAddress, metadataAddressAllowed, ownAddresses, parseClientMetadata, preregisteredClients, resolveMcpClient, clearMcpClientCache } from "../mcp-client-metadata"
 import { checkAuthorizeRequest } from "../mcp-authorize"
 
 describe("scopes", () => {
+  it("the labels of the personal-data rights say they give the person's name too (audit E4)", () => {
+    // get_registration_contacts, list_volunteer_comments and list_question_answers return firstName and lastName.
+    for (const scope of MCP_PERSONAL_SCOPES) expect(MCP_SCOPE_LABELS[scope], scope).toMatch(/\bnom\b/)
+  })
   it("keeps known scopes once, in canonical order", () => {
     expect(parseScopes("read:registrations  read:events read:events admin:all")).toEqual(["read:events", "read:registrations"])
     expect(parseScopes(null)).toEqual([])
@@ -43,6 +47,18 @@ describe("redirect URIs", () => {
     expect(redirectUriAllowed("http://localhost:1/other", ["http://localhost/callback"])).toBe(false)
     expect(redirectUriAllowed("https://localhost:1/callback", ["http://localhost/callback"])).toBe(false)
     expect(redirectUriAllowed("https://claude.ai/cb#x", ["https://claude.ai/cb#x"])).toBe(false)
+  })
+  it("a loopback redirect must be the registered address with only its port changed, written the same way (audit E6)", () => {
+    const reg = ["http://127.0.0.1/callback"]
+    expect(redirectUriAllowed("http://127.0.0.1:53111/callback", reg)).toBe(true)
+    expect(redirectUriAllowed("http://127.0.0.1/callback", reg)).toBe(true)
+    for (const variant of [
+      "http://127.0.0.1:53111/callback#", "http://127.0.0.1:53111/callback?", "http://127.0.0.1:53111/x/../callback", "http://127.0.0.1:53111/%2e/callback",
+      "http://127.0.0.1:53111\\callback", "http://127.0.0.1:53111/callback/", "http://127.0.0.1:53111/Callback", "http://127.0.\t0.1:53111/callback",
+      "http://2130706433:53111/callback", "http://0x7f000001:53111/callback", "http://127.1:53111/callback", "http://127.0.0.1:053111/callback",
+      "HTTP://127.0.0.1:53111/callback", "http://localhost:53111/callback",
+    ]) expect(redirectUriAllowed(variant, reg), JSON.stringify(variant)).toBe(false)
+    expect(isRegistrableRedirectUri("http://127.0.0.1/cb#")).toBe(false)
   })
   it("registers https or loopback http only", () => {
     expect(isRegistrableRedirectUri("https://claude.ai/cb")).toBe(true)
@@ -80,6 +96,27 @@ describe("client metadata documents", () => {
     expect(isForbiddenAddress("2606:4700:4700::1111")).toBe(false)
     expect(isForbiddenAddress("2002:5db8:d70e::1")).toBe(false)
   })
+  it("refuses the special ranges the external audit listed, and any IPv6 outside global unicast (audit E7)", () => {
+    for (const ip of ["192.88.99.1", "100::1", "2001:2::1", "2001:20::1", "2001:2f:ffff::1", "3fff::1", "5f00::1", "4000::1", "1::1"]) expect(isForbiddenAddress(ip), ip).toBe(true)
+    for (const ip of ["2a00:1450:4001:80b::200e", "2606:4700:4700::1111", "2001:4860:4860::8888"]) expect(isForbiddenAddress(ip), ip).toBe(false)
+  })
+  it("never fetches from the server's own public addresses, so not through the proxy in front of it (audit E7)", async () => {
+    clearMcpClientCache()
+    const ownSet = await ownAddresses(async () => [{ address: "203.0.114.7" }, { address: "2a01:4f8:0:0::7" }], "https://staging.benevol.app")
+    expect(metadataAddressAllowed("203.0.114.7", ownSet)).toBe(false)
+    expect(metadataAddressAllowed("2a01:4f8::7", ownSet)).toBe(false)
+    // The server's IPv4 address written as IPv6 (an AAAA record can say so) is still its own.
+    for (const ip of ["::ffff:203.0.114.7", "::ffff:cb00:7207", "64:ff9b::cb00:7207", "2002:cb00:7207::1"]) expect(metadataAddressAllowed(ip, ownSet), ip).toBe(false)
+    expect(metadataAddressAllowed("160.79.104.10", ownSet)).toBe(true)
+    // An IP literal client_id equal to the server's address is refused before any request.
+    let fetched = false
+    await expect(resolveMcpClient("https://203.0.114.7/meta", (async () => { fetched = true; return new Response("{}") }) as never)).rejects.toThrow(/forbidden address/)
+    expect(fetched).toBe(false)
+    // A failed lookup of our own host leaves the list empty; the other checks still apply.
+    clearMcpClientCache()
+    expect((await ownAddresses(async () => { throw new Error("ENOTFOUND") }, "https://staging.benevol.app")).size).toBe(0)
+    clearMcpClientCache()
+  })
   it("accepts an https URL with a path only", () => {
     expect(clientIdUrl(ID).hostname).toBe("claude.ai")
     for (const bad of ["http://claude.ai/m", "https://claude.ai/", "https://claude.ai:8443/m", "https://u:p@claude.ai/m", "https://127.0.0.1/m", "https://[::1]/m", "not a url"]) expect(() => clientIdUrl(bad), bad).toThrow(McpClientError)
@@ -106,6 +143,12 @@ describe("client metadata documents", () => {
     await expect(resolveMcpClient(ID, (async () => new Response("x".repeat(20_000), { status: 200 })) as never)).rejects.toThrow(/too large/)
     await expect(resolveMcpClient(ID, (async () => new Response("<html>", { status: 200 })) as never)).rejects.toThrow(/not JSON/)
     await expect(resolveMcpClient(ID, (async () => { throw new Error("ECONNREFUSED") }) as never)).rejects.toThrow(McpClientError)
+  })
+  it("a body that fails while being read (timeout, cut connection) is a client that could not be identified, not a server error (audit E2)", async () => {
+    clearMcpClientCache()
+    const failing = (error: unknown) => (async () => new Response(new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode("{\"client_id\":")); c.error(error) } }), { status: 200 })) as never
+    await expect(resolveMcpClient(ID, failing(new DOMException("The operation was aborted due to timeout", "TimeoutError")))).rejects.toThrow(McpClientError)
+    await expect(resolveMcpClient(ID, failing(new Error("socket hang up")))).rejects.toThrow(/could not be read/)
   })
 })
 

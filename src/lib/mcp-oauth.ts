@@ -22,8 +22,10 @@ export type McpScope = (typeof MCP_SCOPES)[number]
 export const MCP_SCOPE_LABELS: Record<McpScope, string> = {
   "read:events": "Voir vos événements, leurs créneaux et leur remplissage",
   "read:registrations": "Voir les inscriptions : prénom, nom, créneau et statut",
-  "read:contacts": "Voir les emails et téléphones des bénévoles",
-  "read:answers": "Voir les réponses aux questions et les commentaires des bénévoles",
+  // These two also give the person's first and last name, even without read:registrations: the
+  // label says so (audit E4).
+  "read:contacts": "Voir le nom, l'email et le téléphone des bénévoles",
+  "read:answers": "Voir les réponses aux questions et les commentaires des bénévoles, avec leur nom",
 }
 
 /** The scopes that reach volunteers' personal data: usable only while the owner allows it (Organization.mcpPersonalDataAllowed). */
@@ -88,16 +90,19 @@ const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"])
 /**
  * Whether a requested redirect URI is one the client registered: the exact string, except a
  * loopback HTTP address (a desktop or command-line client, RFC 8252 §7.3), whose port is chosen
- * at run time: same scheme, host, path and query, any port. Never a fragment.
+ * at run time: then the registered address with only its port changed, compared as written, so an
+ * empty query, `..`, `%2e`, a backslash, a tab or a numeric host do not pass (audit E6). Never a
+ * fragment, not even an empty one.
  */
 export function redirectUriAllowed(requested: string, registered: readonly string[]): boolean {
+  if (requested.includes("#")) return false
   let asked: URL
   try {
     asked = new URL(requested)
   } catch {
     return false
   }
-  if (asked.hash || asked.username || asked.password) return false
+  if (asked.username || asked.password) return false
   return registered.some((r) => {
     if (r === requested) return true
     let reg: URL
@@ -106,13 +111,15 @@ export function redirectUriAllowed(requested: string, registered: readonly strin
     } catch {
       return false
     }
-    return reg.protocol === "http:" && asked.protocol === "http:" && LOOPBACK_HOSTS.has(reg.hostname) && reg.hostname === asked.hostname
-      && reg.pathname === asked.pathname && reg.search === asked.search
+    if (reg.protocol !== "http:" || !LOOPBACK_HOSTS.has(reg.hostname) || asked.protocol !== "http:") return false
+    reg.port = asked.port
+    return reg.href === requested
   })
 }
 
-/** A redirect URI a client may register: HTTPS, or HTTP on a loopback address; no fragment, no credentials. */
+/** A redirect URI a client may register: HTTPS, or HTTP on a loopback address; no fragment (not even an empty one), no credentials. */
 export function isRegistrableRedirectUri(uri: string): boolean {
+  if (uri.includes("#")) return false
   let u: URL
   try {
     u = new URL(uri)

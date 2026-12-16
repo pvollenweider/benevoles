@@ -144,6 +144,31 @@ describe("token endpoint", () => {
     expect((await (await tokenRoute.POST(form("/api/oauth/token", { grant_type: "client_credentials", client_id: CLIENT }))).json()).error).toBe("unsupported_grant_type")
     expect((await (await tokenRoute.POST(form("/api/oauth/token", { grant_type: "authorization_code", client_id: CLIENT }))).json()).error).toBe("invalid_request")
   })
+  it("a replayed code is refused and deletes the tokens of the first exchange (audit E5)", async () => {
+    const { code, verifier } = await codeFor()
+    const exchange = () => tokenRoute.POST(form("/api/oauth/token", { grant_type: "authorization_code", code, code_verifier: verifier, redirect_uri: REDIRECT, client_id: CLIENT, resource: RESOURCE }))
+    const first = await exchange()
+    expect(first.status).toBe(200)
+    const t = await first.json()
+    expect((await mcp(t.access_token, call("get_connection"))).status).toBe(200)
+    const replay = await exchange()
+    expect(replay.status).toBe(400)
+    expect((await replay.json()).error).toBe("invalid_grant")
+    // Both tokens of the first exchange are gone.
+    expect((await mcp(t.access_token, call("get_connection"))).status).toBe(401)
+    expect((await tokenRoute.POST(form("/api/oauth/token", { grant_type: "refresh_token", refresh_token: t.refresh_token, client_id: CLIENT }))).status).toBe(400)
+    // The used code stays until it expires (so a later replay is still recognised), then the cleanup deletes it.
+    expect(fake.state.codes.size).toBe(1)
+    await store.pruneMcpAuthorisations(new Date(Date.now() + 3600_000))
+    expect(fake.state.codes.size).toBe(0)
+  })
+  it("a code burnt by a failed exchange issued nothing, and a second try is refused without effect on other grants (audit E5)", async () => {
+    const other = await tokens(["read:events"], "u-a2")
+    const { code, verifier } = await codeFor()
+    expect((await tokenRoute.POST(form("/api/oauth/token", { grant_type: "authorization_code", code, code_verifier: "wrong".repeat(10), redirect_uri: REDIRECT, client_id: CLIENT, resource: RESOURCE }))).status).toBe(400)
+    expect((await tokenRoute.POST(form("/api/oauth/token", { grant_type: "authorization_code", code, code_verifier: verifier, redirect_uri: REDIRECT, client_id: CLIENT, resource: RESOURCE }))).status).toBe(400)
+    expect((await mcp(other.access_token, call("get_connection"))).status).toBe(200)
+  })
   it("revocation answers 200 whatever the token, and kills the family of its own client", async () => {
     const t = await tokens()
     expect((await revokeRoute.POST(form("/api/oauth/revoke", { token: "unknown", client_id: CLIENT }))).status).toBe(200)
@@ -387,6 +412,19 @@ describe("read tools (lot 3)", () => {
     expect((await (await mcp(t.access_token, call("list_question_answers", { eventId: "ev-a1" }))).json()).error.code).toBe(-32001)
     fake.state.orgs.get("org-a")!.mcpPersonalDataAllowed = true
     expect((await mcp(t.access_token, call("list_question_answers", { eventId: "ev-a1" }))).status).toBe(403)
+  })
+  it("the daily cap counts the summary lines of list_question_answers, not only the page of items (audit E1)", async () => {
+    fake.state.orgs.get("org-a")!.mcpPersonalDataAllowed = true
+    const t = await tokens(["read:events", "read:answers"] as never)
+    const res = await mcp(t.access_token, call("list_question_answers", { eventId: "ev-a1", limit: 1 }))
+    const body = await result(res)
+    const rows = body.questions.reduce((n: number, q: { rows: unknown[] }) => n + q.rows.length, 0)
+    expect(rows).toBeGreaterThan(0)
+    const { itemsIn } = await import("@/lib/mcp-organiser-tools")
+    const count = fake.state.logs.at(-1)!.itemCount as number
+    expect(count).toBe(itemsIn(body))
+    // At least the page, each question and each summary line (a multiple-choice answer's values add more).
+    expect(count).toBeGreaterThanOrEqual(body.items.length + body.questions.length + rows)
   })
   it("withdrawing personal data removes it from the grants: allowing it again does not bring it back", async () => {
     fake.state.orgs.get("org-a")!.mcpPersonalDataAllowed = true

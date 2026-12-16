@@ -3,7 +3,7 @@
 // and `select`, and deleting a grant deletes its codes and tokens (onDelete: Cascade).
 
 type Grant = { id: string; organizationId: string; adminUserId: string; clientId: string; clientName: string; scopes: string[]; sessionVersion: number; createdAt: Date; lastUsedAt: Date | null }
-type Code = { codeHash: string; grantId: string; codeChallenge: string; redirectUri: string; resource: string; scopes: string[]; expiresAt: Date; createdAt: Date }
+type Code = { codeHash: string; grantId: string; codeChallenge: string; redirectUri: string; resource: string; scopes: string[]; expiresAt: Date; createdAt: Date; usedAt?: Date | null; family?: string | null }
 type Token = { tokenHash: string; grantId: string; kind: string; family: string; familyCreatedAt: Date; scopes: string[]; resource: string; expiresAt: Date; usedAt: Date | null; createdAt: Date }
 type User = { id: string; name: string; isActive: boolean; role: string; organizationId: string | null; sessionVersion: number }
 type Org = { id: string; name: string; active: boolean; mcpEnabled: boolean; suspendedAt?: Date | null; mcpPersonalDataAllowed?: boolean; timeZone?: string | null; betaOptInAt?: Date | null }
@@ -92,7 +92,13 @@ export function createMcpFakeDb() {
     mcpAuthCode: {
       create: async ({ data }: { data: Omit<Code, "createdAt"> }) => {
         // The real clock, like token families: both are compared with the switch's `since`.
-        state.codes.set(data.codeHash, { ...data, createdAt: new Date() })
+        state.codes.set(data.codeHash, { ...data, createdAt: new Date(), usedAt: null, family: null })
+      },
+      updateMany: async ({ where, data }: { where: { codeHash: string; usedAt: null }; data: { usedAt: Date; family: string } }) => {
+        const c = state.codes.get(where.codeHash)
+        if (!c || c.usedAt) return { count: 0 }
+        Object.assign(c, data)
+        return { count: 1 }
       },
       findUnique: async ({ where }: { where: { codeHash: string } }) => {
         const c = state.codes.get(where.codeHash)

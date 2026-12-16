@@ -31,6 +31,12 @@ describe("pure helpers", () => {
     expect(tools.itemsIn({ belowMinimum: [1], underfilled: [1, 2], emptyRoles: [] })).toBe(3)
     expect(tools.itemsIn({ organisation: "x" })).toBe(1)
   })
+  it("counts a question's summary lines too, so limit: 1 does not carry every free-text answer for one item (audit E1)", () => {
+    const rows = Array.from({ length: 400 }, (_, i) => ({ answer: `réponse ${i}`, kind: "text", confirmed: 1, waiting: 0 }))
+    // Before: 2 (one question, one item). Now: the question, its 400 lines and the item.
+    expect(tools.itemsIn({ questions: [{ questionId: "q", rows }], items: [{ volunteerId: "v" }], untrustedFields: ["answer"] })).toBe(402)
+    expect(tools.itemsIn({ questions: [{ questionId: "q1", rows: [1, 2] }, { questionId: "q2", rows: [1] }], items: [] })).toBe(5)
+  })
 })
 
 describe("tools read the token's organisation only", () => {

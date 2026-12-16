@@ -43,8 +43,9 @@ export const TOOL_SCOPES: Readonly<Record<string, McpScope>> = {
 export const TOOL_RESERVATION: Readonly<Record<string, number>> = {
   get_connection: 1,
   get_staffing: 250,
-  // A page of answers plus one summary line per question.
-  list_question_answers: 150,
+  // A page of answers, plus each question and its summary lines (counted since audit E1): the
+  // free-text lines can be as many as the event's distinct answers. The real count replaces it.
+  list_question_answers: 300,
   ...Object.fromEntries(DOCUMENTATION_TOOLS.map((name) => [name, 1])),
 }
 

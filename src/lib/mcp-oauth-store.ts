@@ -187,9 +187,17 @@ export async function exchangeAuthorizationCode(
   const codeHash = hashToken(input.code)
   const row = await prisma.mcpAuthCode.findUnique({ where: { codeHash }, include: { grant: { select: { id: true, clientId: true, scopes: true, ...grantFactsSelect } } } })
   if (!row) return invalidGrant("invalid or used code")
-  // Single use: only the request that actually deletes the code may go on.
-  const deleted = await prisma.mcpAuthCode.deleteMany({ where: { codeHash } })
-  if (deleted.count !== 1) return invalidGrant("invalid or used code")
+  // Single use: only the request that marks the code used may go on, and it records the family it
+  // will issue. A replay means the code was intercepted (OAuth 2.1, 4.1.3): the tokens of the first
+  // exchange are deleted too (audit E5). The row stays until it expires, then the daily cleanup
+  // deletes it (pruneMcpAuthorisations).
+  const family = randomUUID()
+  const claimed = await prisma.mcpAuthCode.updateMany({ where: { codeHash, usedAt: null }, data: { usedAt: now, family } })
+  if (claimed.count !== 1) {
+    const used = await prisma.mcpAuthCode.findUnique({ where: { codeHash }, select: { family: true } })
+    if (used?.family) await prisma.mcpToken.deleteMany({ where: { family: used.family } })
+    return invalidGrant("invalid or used code")
+  }
   if (row.expiresAt <= now) return invalidGrant("expired code")
   if (row.grant.clientId !== input.clientId) return invalidGrant("code issued to another client")
   if (row.redirectUri !== input.redirectUri) return invalidGrant("redirect_uri does not match")
@@ -199,7 +207,7 @@ export async function exchangeAuthorizationCode(
   if (!grantStillValid(row.grant, issuedSinceSwitch(row.createdAt, await mcpGlobalSwitch()))) return invalidGrant("authorisation no longer valid")
   const scopes = scopesAllowedByOrganisation(effectiveScopes(row.scopes, row.grant.scopes), row.grant.organization.mcpPersonalDataAllowed === true)
   if (scopes.length === 0) return { ok: false, error: "invalid_scope", description: "no scope left" }
-  return { ok: true, tokens: await issuePair(prisma, row.grant.id, { id: randomUUID(), createdAt: now }, scopes, row.resource, now) }
+  return { ok: true, tokens: await issuePair(prisma, row.grant.id, { id: family, createdAt: now }, scopes, row.resource, now) }
 }
 
 /**
