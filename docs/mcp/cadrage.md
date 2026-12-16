@@ -161,59 +161,55 @@ Ce qui change avec le temps (journal des organisateurs) : la plupart des modific
 
 À cadrer avant de coder : un droit par famille (`propose:shifts`, `propose:questions`…), l'écran de confirmation qui montre l'avant et l'après, ce qui se passe pour les inscrits d'un créneau modifié, et un modèle de menace propre (une proposition peut retirer des places ou donner des droits).
 
-## Lot 5 : propositions de modifications (conception, 16 décembre 2026)
+## Lot 5 : propositions de modifications (conception du 16 décembre 2026, revue par Codex)
 
-Principe : l'assistant construit une proposition (créer un événement, ou modifier un événement existant), la revoit avec l'organisateur autant de fois qu'il faut dans la conversation, puis l'organisateur la relit dans l'application et l'applique d'un clic. Rien ne change dans l'événement avant ce clic. Un événement créé ainsi reste en brouillon : la publication reste un geste de l'organisateur. Cela respecte « affectation et publication sans validation explicite de l'organisation : pas construit » de `PRODUCT.md`, et sert les capacités 1 et 2 (créer un événement, construire vite postes et créneaux).
+Principe : l'assistant construit une proposition et la revoit avec l'organisateur autant de fois qu'il faut dans la conversation. L'organisateur la relit ensuite dans l'application et l'applique d'un clic. Rien ne change dans l'événement avant ce clic, et rien n'est publié : un événement créé ainsi reste en brouillon. Cela respecte « affectation et publication sans validation explicite de l'organisation : pas construit » de `PRODUCT.md`, et sert les capacités 1 et 2 (créer un événement, construire vite postes et créneaux).
 
 ### Droit
 
-Un sixième droit, `propose:changes` : « Proposer des changements d'événement, que vous relisez et appliquez vous-même ». Jamais par défaut. Le cadrage fixait « cinq droits au plus » : ce lot le porte à six (décision à confirmer par le mainteneur). Il ne crée aucun rôle ; seul un organisateur qui peut déjà modifier l'événement peut appliquer.
-
-### Ce qu'une proposition peut contenir (v1)
-
-Tiré de l'inventaire de la production et des exemples du mainteneur :
-
-- événement : titre, dates, lieu, description, consignes publiques, fenêtre d'inscription, téléphone obligatoire, délai d'annulation (création seulement : identifiant et adresse publique fixés à l'application) ;
-- secteurs : créer, renommer ;
-- créneaux : créer (date, début, fin, nuit comprise, poste, libellé, places, minimum, liste d'attente, validation, secteur, consignes), modifier ces mêmes champs, annuler ;
-- questions d'inscription : créer, modifier, retirer (oui/non, texte, choix unique ou multiple, nombre ; obligatoire ; limitée à des postes ; question de suivi) ;
-- pour un créneau modifié ou annulé qui a des inscrits : un brouillon de message du lot 4 pour les prévenir, préparé avec la proposition.
-
-Hors v1, à reprendre après : responsables de secteur (donnent des droits à une personne), créneaux récurrents (l'assistant écrit les créneaux un par un, au plus 500 opérations), lieux, pages d'information, programme public, liens de groupe. Le concert du dimanche n'a pas d'objet dans le produit aujourd'hui : l'assistant le met dans la description ou les consignes publiques.
-
-### Modèle
-
-Table `McpChangeProposal` : organisation, événement (vide pour une création), accès (`grantId`, mis à vide à la révocation), nom de l'assistant, résumé en une phrase, liste d'opérations (JSON validé par un schéma zod strict, au plus 500), empreinte de l'état de départ (pour chaque créneau, secteur ou question touché, sa date de modification ; pour l'événement, la sienne), révision (entier), expiration 30 jours, dates. Pas d'état : supprimée à l'application ou au rejet, ou à l'expiration. Le nom « proposition » existe déjà pour les propositions d'affectation (#1172) : l'interface dit « Changements proposés par un assistant ».
-
-Les opérations désignent les objets existants par leur identifiant (lu avec `list_shifts`, `list_sectors`, `list_questions`) et les objets créés dans la même proposition par une clé locale (`ref`), pour qu'un créneau créé puisse viser un secteur créé.
-
-### Outils
-
-- `propose_event_changes` (créer ou remplacer une proposition) : prend `eventId` (ou `create: true`), le résumé, les opérations, et optionnellement `proposalId` pour réviser une proposition en attente du même accès. Valide tout comme l'application le ferait (horaires, places ≥ minimum, places ≥ inscrits actuels, secteur de l'événement, options des questions) et renvoie soit les problèmes, opération par opération, soit l'aperçu de ce qui changera (« 4 créneaux plus longs, 2 avec des inscrits à prévenir ») et `proposalId`. Rien n'est appliqué.
-- `list_sectors`, `list_questions` (lecture, `read:events`) : ce qu'il faut pour désigner les objets.
-- Pas d'outil d'application : appliquer n'existe que dans l'application, session organisateur, comme envoyer au lot 4.
-
-### Relecture et application
-
-- Page « Changements proposés par un assistant » : liste sur l'aperçu de l'événement (et dans « Événements » pour une création), puis un écran par proposition, groupé par secteur puis poste : avant → après pour chaque champ, créneaux ajoutés, annulés ; un encadré pour chaque créneau qui a des inscrits (« 6 inscrits, l'horaire change : un message pour les prévenir est préparé »).
-- « Appliquer » : une transaction, tout ou rien, sous verrou de l'événement. Si un objet touché a changé depuis la proposition (empreinte), rien n'est appliqué et l'écran dit lesquels : l'assistant refait sa proposition à partir de l'état actuel. Les opérations passent par les mêmes fonctions que l'interface (validation, journal, annulation d'un créneau avec ses règles) : leur logique, aujourd'hui dans les routes, est extraite dans `src/lib` d'abord, pour qu'il n'existe qu'un seul chemin.
-- Le journal de l'événement note chaque changement comme fait par l'organisateur, avec la mention de la proposition et de l'assistant.
-- Après application, les brouillons de message préparés pour les inscrits apparaissent dans « Messages » (lot 4) : l'organisateur les envoie lui-même.
-- « Rejeter » supprime la proposition sans rien changer.
-
-### Garde-fous
-
-- Jamais de suppression d'inscription, jamais de changement d'inscription ; réduire les places sous le nombre d'inscrits est refusé, annuler un créneau avec des inscrits exige le brouillon de message.
-- Limites : 10 propositions (ou révisions) par accès et par heure (refus si le compteur ne répond pas), 20 en attente par organisation sous verrou, 500 opérations, 1 élément du plafond quotidien par appel.
-- Textes de l'assistant affichés en texte brut et signalés comme écrits par un assistant ; libellés et consignes bornés comme dans l'interface.
-- Un événement anonymisé ou passé refuse les propositions.
-- Modèle de menace : nouvelles lignes pour une proposition qui retire des places, change des horaires d'inscrits, ou vise un autre événement ; test d'isolation entre organisations pour chaque nouvelle route.
+Un sixième droit, `propose:changes` : « Proposer des changements d'événement, que vous relisez et appliquez vous-même ». Jamais par défaut. Le cadrage fixait « cinq droits au plus » : ce lot le porte à six (**décision du mainteneur attendue**). Il ne crée aucun rôle. Appliquer demande, au moment du clic, la permission actuelle de l'organisateur sur l'événement.
 
 ### Découpage
 
-- 5a : moteur (table, schéma des opérations, validation, empreinte, application), créneaux et secteurs d'un événement existant, écran de relecture, brouillons pour les inscrits.
-- 5b : création d'un événement de A à Z (mêmes opérations plus les champs de l'événement), questions d'inscription.
-- 5c, si le besoin se confirme : responsables de secteur, récurrences, lieux, pages.
+- **5a, le moteur et le planning d'un événement existant** : créer des créneaux ; modifier un créneau (date, début, fin, nuit comprise, libellé, places, minimum, liste d'attente, validation, secteur, consignes) ; créer ou renommer un secteur. Au plus 100 opérations par proposition. C'est ce qui change le plus dans l'historique de la production.
+- **5b, la création de A à Z** : les mêmes opérations, plus les champs de l'événement (titre, dates, lieu, description, consignes publiques, fenêtre d'inscription, téléphone obligatoire, délai d'annulation). L'événement est créé en brouillon.
+- **5c, les questions d'inscription**, avec les types et règles du formulaire existant (archivage, suivis, réponses déjà données, postes réservés), sans en faire un constructeur de formulaires.
+- **Plus tard, après décision produit** : l'annulation d'un créneau (elle annule des inscriptions, clôt des échanges, peut dépublier l'événement et envoie des notifications), le changement de poste d'un créneau qui a des inscrits, le renommage d'un poste, les responsables de secteur, les récurrences, les lieux et les pages. Le concert du dimanche n'a pas d'objet dans le produit : l'assistant le met dans la description ou les consignes publiques.
+
+### Modèle
+
+Table `McpChangeProposal` : organisation, événement (vide pour une création, en 5b), accès (`grantId`, mis à vide à la révocation : la proposition reste, l'écran dit « accès retiré depuis »), nom de l'assistant, liste d'opérations (JSON validé par un schéma zod strict), révision (entier, +1 à chaque remplacement), condensat SHA-256 des opérations normalisées, et pour chaque champ touché sa valeur de départ. Expiration 30 jours. Pas d'état : la ligne est supprimée à l'application, au rejet ou à l'expiration. Le nom « proposition » existe déjà pour les affectations (#1172) : l'interface dit « Changements proposés par un assistant ».
+
+Les opérations désignent un objet existant par son identifiant (lu avec `list_shifts`, `list_sectors`) et un secteur créé dans la même proposition par une clé locale (`ref`). Une `ref` est définie avant d'être utilisée, une seule fois ; seuls les secteurs en ont, donc pas de cycle. Deux opérations sur le même créneau sont refusées.
+
+### Outils
+
+- `propose_event_changes` : `eventId`, les opérations, et `proposalId` pour réviser une proposition en attente du même accès. Le serveur vérifie l'organisation, l'événement, le droit effectif et l'appartenance de chaque identifiant et de chaque `ref`, puis valide comme l'application (horaires, places ≥ minimum, places ≥ inscrits actifs, secteur de l'événement, bornes des textes). Il renvoie les problèmes opération par opération, ou un aperçu calculé par le serveur (« 3 créneaux ajoutés, 4 plus longs, dont 2 avec des inscrits ») et `proposalId` avec sa révision. Rien n'est appliqué.
+- `list_sectors` (lecture, `read:events`).
+- Pas de résumé libre écrit par l'assistant : ce qu'on montre est calculé à partir des opérations validées et des valeurs réelles. Pas d'outil d'application.
+
+### Relecture et application
+
+- Les propositions en attente sont listées sur l'aperçu de l'événement. Un écran par proposition, groupé par secteur puis par poste, paginé : avant → après pour chaque champ, créneaux ajoutés. Pour chaque créneau modifié qui a des inscrits : leur nombre, et les effets réels (horaire qui change, échanges en cours clos, charge de travail). Rien de ce que l'assistant a écrit n'est interprété : texte brut, signalé comme écrit par un assistant.
+- Le bouton « Appliquer » envoie l'identifiant, la révision et le condensat affichés. La transaction :
+  1. consomme la proposition (`deleteMany` sur identifiant, révision et condensat, organisation, événement, non expirée ; refus si le compte n'est pas 1, donc ni double clic, ni rejeu, ni révision passée en douce) ;
+  2. prend le verrou de l'événement, puis verrouille les créneaux touchés dans l'ordre de leur identifiant (`FOR UPDATE`, le même protocole que les inscriptions dans `registration-capacity.ts`) ;
+  3. compare chaque valeur de départ enregistrée avec la valeur actuelle, et recalcule les inscrits actifs et les effets. Si quelque chose diffère de ce qui a été affiché, tout est annulé et l'écran dit quoi : l'organisateur relit de nouveau, ou l'assistant refait sa proposition ;
+  4. applique les opérations par les fonctions métier communes, journal et file d'envoi dans la même transaction ; les envois partent après le commit.
+- Pour chaque créneau modifié qui a des inscrits, l'application crée dans la même transaction un brouillon de message du lot 4 (audience : ce créneau, texte proposé par le serveur, modifiable). Ces brouillons ne comptent pas dans la limite de 20 en attente, mais sont regroupés : un par créneau, au plus 20 par proposition, sinon la proposition est refusée à la validation. L'écran le dit avant le clic : les inscrits ne sont prévenus que quand l'organisateur envoie.
+- « Rejeter » supprime la proposition sans rien changer. Le journal de l'événement note chaque changement comme fait par l'organisateur, avec la mention de la proposition et de l'assistant.
+
+### Code à préparer
+
+La logique de création et de modification d'un créneau vit aujourd'hui dans les routes (autorisation, lectures, transaction, journal, envoi après réponse mêlés). Elle est extraite en fonctions métier qui prennent un client de transaction et un contexte d'autorisation explicite, écrivent mutations, journal et file d'envoi dans la transaction reçue, et laissent l'envoi après commit à l'appelant. Les routes deviennent des adaptateurs, et un test vérifie qu'elles se comportent comme avant.
+
+### Garde-fous
+
+- Aucune inscription supprimée ou modifiée en 5a ; réduire les places sous les inscrits actifs (statuts qui comptent pour la capacité, comme `registration-capacity.ts`) est refusé.
+- Limites : 10 propositions ou révisions par accès et par heure (refus si le compteur ne répond pas), 20 en attente par organisation sous verrou, 100 opérations, 1 élément du plafond quotidien par appel.
+- Un événement anonymisé ou terminé (date de fin passée, dans le fuseau de l'organisation) refuse les propositions, à la validation et à l'application. Une proposition expirée pendant la relecture ne s'applique pas.
+- Toutes les données lues par l'assistant (noms, consignes, commentaires) restent non fiables ; l'aperçu serveur est ce qui fait foi.
+- Modèle de menace : nouvelles lignes pour une proposition qui retire des places, change l'horaire d'inscrits, vise un autre événement ou une autre organisation, ou est révisée pendant la relecture. Tests : identifiants étrangers ou périmés, `ref` mal formées, double application, révision concurrente, inscription concurrente jusqu'au commit, isolation entre organisations pour chaque nouvelle route.
 
 ## Staging et clients préenregistrés
 
