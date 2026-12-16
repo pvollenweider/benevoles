@@ -3,6 +3,7 @@
 
 import { Prisma } from "@/generated/prisma/client"
 import { prisma } from "@/lib/prisma"
+import { RETENTION_DAYS } from "@/lib/retention"
 import { getOrgClient } from "@/lib/prisma-org"
 import { logEvent } from "@/lib/event-log"
 import { sendProblems } from "@/lib/message-template"
@@ -18,7 +19,7 @@ import { MESSAGE_BODY_MAX, MESSAGE_SUBJECT_MAX, audienceSchema, type Audience } 
  * from the audience they confirm (threat T2). Design in docs/mcp/cadrage.md, « Lot 4 ».
  */
 
-export const MCP_DRAFT_TTL_DAYS = 30
+export const MCP_DRAFT_TTL_DAYS = RETENTION_DAYS.mcpMessageDraft
 
 /** Control characters (line breaks included) have no place in an email subject. */
 const CONTROL = /[\u0000-\u001f\u007f-\u009f]/

@@ -116,6 +116,11 @@ export function createMcpFakeDb() {
     },
     // Message drafts of lot 4 (#1742): the few operations the draft tool uses.
     mcpMessageDraft: {
+      deleteMany: async ({ where }: { where: { expiresAt: { lt: Date } } }) => {
+        const before = state.drafts.length
+        state.drafts = state.drafts.filter((d) => !(d.expiresAt < where.expiresAt.lt))
+        return { count: before - state.drafts.length }
+      },
       count: async ({ where }: { where: { organizationId: string; expiresAt: { gt: Date } } }) => state.drafts.filter((d) => d.organizationId === where.organizationId && d.expiresAt > where.expiresAt.gt).length,
       create: async ({ data }: { data: Record<string, unknown> & { organizationId: string; expiresAt: Date } }) => {
         const row = { ...data, id: `draft-${state.drafts.length + 1}` }
