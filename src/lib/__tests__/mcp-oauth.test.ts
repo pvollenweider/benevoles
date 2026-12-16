@@ -48,6 +48,18 @@ describe("redirect URIs", () => {
     expect(redirectUriAllowed("https://localhost:1/callback", ["http://localhost/callback"])).toBe(false)
     expect(redirectUriAllowed("https://claude.ai/cb#x", ["https://claude.ai/cb#x"])).toBe(false)
   })
+  it("a loopback redirect must be the registered address with only its port changed, written the same way (audit E6)", () => {
+    const reg = ["http://127.0.0.1/callback"]
+    expect(redirectUriAllowed("http://127.0.0.1:53111/callback", reg)).toBe(true)
+    expect(redirectUriAllowed("http://127.0.0.1/callback", reg)).toBe(true)
+    for (const variant of [
+      "http://127.0.0.1:53111/callback#", "http://127.0.0.1:53111/callback?", "http://127.0.0.1:53111/x/../callback", "http://127.0.0.1:53111/%2e/callback",
+      "http://127.0.0.1:53111\\callback", "http://127.0.0.1:53111/callback/", "http://127.0.0.1:53111/Callback", "http://127.0.\t0.1:53111/callback",
+      "http://2130706433:53111/callback", "http://0x7f000001:53111/callback", "http://127.1:53111/callback", "http://127.0.0.1:053111/callback",
+      "HTTP://127.0.0.1:53111/callback", "http://localhost:53111/callback",
+    ]) expect(redirectUriAllowed(variant, reg), JSON.stringify(variant)).toBe(false)
+    expect(isRegistrableRedirectUri("http://127.0.0.1/cb#")).toBe(false)
+  })
   it("registers https or loopback http only", () => {
     expect(isRegistrableRedirectUri("https://claude.ai/cb")).toBe(true)
     expect(isRegistrableRedirectUri("http://127.0.0.1/cb")).toBe(true)
