@@ -30,6 +30,13 @@ type Props = {
   timeZone?: string
   /** « Programmer l'envoi » is offered (not on an archived event). */
   canSchedule?: boolean
+  /**
+   * A message draft an assistant prepared (#1742, lot 4), opened from « Brouillons préparés par un
+   * assistant »: its text fills the fields and its id goes with the send, which consumes it.
+   * `audienceGone` explains that the shift, poste or sector it named is gone: no audience is chosen
+   * then, the organiser picks one (never a silent fallback to everyone).
+   */
+  draft?: { id: string; clientName: string; subject: string; message: string; audienceGone: string | null }
 }
 
 type DryRun = { recipients: number; pushDevices?: number; waitlistOnly?: number; declinedExcluded?: number; audience: string; preview: { subject: string; html: string } | null; addressesToVerify?: number }
@@ -42,15 +49,19 @@ const SEND_NO_ANSWER = "Le serveur n'a pas répondu : l'envoi n'est pas confirm�
  * Subject, message, audience; a live recipient count; a preview; then a confirmation naming the
  * number of people written to (#396). Sending goes through the outbox on the server.
  */
-export default function TargetedMessageForm({ eventId, roles, shifts, sectors = [], initialAudience, templates = [], timeZone = "Europe/Zurich", canSchedule = true }: Props) {
+export default function TargetedMessageForm({ eventId, roles, shifts, sectors = [], initialAudience, templates = [], timeZone = "Europe/Zurich", canSchedule = true, draft }: Props) {
   const router = useRouter()
   const id = useId()
-  const [kind, setKind] = useState<Audience["kind"]>(initialAudience.kind)
+  // "" only for a draft whose audience is gone: no radio checked until the organiser picks one.
+  const [kind, setKind] = useState<Audience["kind"] | "">(draft?.audienceGone ? "" : initialAudience.kind)
   const [roleName, setRoleName] = useState(initialAudience.kind === "role" ? initialAudience.roleName : roles[0] ?? "")
   const [shiftId, setShiftId] = useState(initialAudience.kind === "shift" ? initialAudience.shiftId : shifts[0]?.id ?? "")
   const [sectorId, setSectorId] = useState(initialAudience.kind === "sector" ? initialAudience.sectorId : sectors[0]?.value ?? "")
-  const [subject, setSubject] = useState("")
-  const [message, setMessage] = useState("")
+  const [subject, setSubject] = useState(draft?.subject ?? "")
+  const [message, setMessage] = useState(draft?.message ?? "")
+  // Sent with the message, then forgotten: the draft is consumed by the send or the scheduling.
+  const [draftId, setDraftId] = useState(draft?.id)
+  const draftNoticeRef = useRef<HTMLDivElement>(null)
   // The count, tagged with the audience it was made for: a stale one means « counting ».
   const [dryFor, setDryFor] = useState<{ key: string; outcome: RecipientCountOutcome<DryRun> } | null>(null)
   // « Recompter les destinataires » after a failed count (#1558): asks again for the same audience.
@@ -88,9 +99,10 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
   const cancelRef = useRef<HTMLButtonElement>(null)
   const resultRef = useRef<HTMLHeadingElement>(null)
 
-  const audience: Audience =
-    kind === "role" ? { kind, roleName } : kind === "shift" ? { kind, shiftId } : kind === "sector" ? { kind, sectorId } : { kind }
-  const audienceKey = JSON.stringify(audience)
+  const audience: Audience | null =
+    kind === "" ? null : kind === "role" ? { kind, roleName } : kind === "shift" ? { kind, shiftId } : kind === "sector" ? { kind, sectorId } : { kind }
+  const audienceKey = audience ? JSON.stringify(audience) : ""
+  const audienceMissing = audience === null
   // Template variables and `[à compléter]` (#482, #1414) checked as the text is typed, with the same rule as the server.
   const subjectProblems = sendProblems(subject, kind)
   const messageProblems = sendProblems(message, kind)
@@ -102,7 +114,7 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
   // alert and the focus, so they never disagree.
   const subjectToFix = subjectMissing || subjectProblems.length > 0
   const messageToFix = messageMissing || messageProblems.length > 0
-  const fieldsToFix = [subjectToFix && "objet", messageToFix && "message"].filter(Boolean).join(", ")
+  const fieldsToFix = [audienceMissing && "destinataires", subjectToFix && "objet", messageToFix && "message"].filter(Boolean).join(", ")
   const later = when === "later"
   // Checked with the same rule as the server, only once « Programmer l'envoi » is chosen (the
   // clock is read on the client then, never during the first render).
@@ -115,6 +127,7 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
   // count doesn't depend on them.
   const countKey = `${audienceKey}#${countAttempt}`
   useEffect(() => {
+    if (!audienceKey) return
     let cancelled = false
     fetch(`/api/admin/events/${eventId}/message`, {
       method: "POST",
@@ -127,7 +140,7 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
       .then((response) => { if (!cancelled) setDryFor({ key: countKey, outcome: recipientCountOutcome<DryRun>(response) }) })
     return () => { cancelled = true }
   }, [eventId, audienceKey, countKey])
-  const counting = dryFor?.key !== countKey
+  const counting = !audienceMissing && dryFor?.key !== countKey
   const dry = !counting && dryFor?.outcome.ok ? dryFor.outcome.data : null
   const countFailure = !counting && dryFor && !dryFor.outcome.ok ? dryFor.outcome.message : null
 
@@ -141,6 +154,14 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
 
   const [restartCount, setRestartCount] = useState(0)
   useEffect(() => { if (sent || scheduled) resultRef.current?.focus() }, [sent, scheduled])
+  // Opened or closed from the drafts list (a link to #message-write): the notice, or the section
+  // heading once closed, takes the focus, so the change is heard; never on a plain page load.
+  // Once, on load: after a send the page refreshes without the draft and the result keeps the focus.
+  useEffect(() => {
+    if (window.location.hash !== "#message-write") return
+    if (draftNoticeRef.current) draftNoticeRef.current.focus()
+    else document.getElementById("message-write")?.focus()
+  }, [])
   // After « Écrire un autre message » the clicked button is gone: land on the subject field.
   useEffect(() => { if (restartCount > 0) document.getElementById(`${id}-subject`)?.focus() }, [restartCount, id])
   // The count of matching templates, debounced: one announcement while typing, never the query.
@@ -159,8 +180,8 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
   async function preview() {
     setAttempted(true)
     setAttempt((n) => n + 1)
-    if (subjectToFix || messageToFix) {
-      document.getElementById(subjectToFix ? `${id}-subject` : `${id}-message`)?.focus()
+    if (audienceMissing || subjectToFix || messageToFix) {
+      document.getElementById(audienceMissing ? `${id}-kind-event` : subjectToFix ? `${id}-subject` : `${id}-message`)?.focus()
       return
     }
     if (whenProblem) {
@@ -188,7 +209,7 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
     const res = await fetch(`/api/admin/events/${eventId}/scheduled-messages`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ audience, subject, message, push, date, time }),
+      body: JSON.stringify({ audience, subject, message, push, date, time, draftId }),
     }).catch(() => null)
     const d = res ? await res.json().catch(() => ({})) : {}
     setSending(false)
@@ -205,6 +226,7 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
       return
     }
     setConfirming(false)
+    setDraftId(undefined)
     setScheduled({ when: d.when, audience: d.audience, recipients: d.recipients })
     // « Messages programmés » below shows it, with « Annuler l'envoi »; client state is kept.
     router.refresh()
@@ -218,7 +240,7 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
     const res = await fetch(`/api/admin/events/${eventId}/message`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ audience, subject, message, push }),
+      body: JSON.stringify({ audience, subject, message, push, draftId }),
     }).catch(() => null)
     const d = res ? await res.json().catch(() => ({})) : {}
     setSending(false)
@@ -232,6 +254,7 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
       return
     }
     setConfirming(false)
+    setDraftId(undefined)
     setSent({ ...d, pushRequested: push })
     // The « Messages envoyés » list below (#467) shows the new message; client state is kept.
     router.refresh()
@@ -370,9 +393,20 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
 
   return (
     <form noValidate onSubmit={(e) => { e.preventDefault(); preview() }} className="bg-white rounded-2xl border border-gray-200 p-5 space-y-5">
+      {draft && (
+        <div ref={draftNoticeRef} tabIndex={-1} className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-gray-900 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+          <p>
+            Brouillon préparé par {draft.clientName} : relisez l&apos;objet, le message et les destinataires avant d&apos;envoyer. Rien n&apos;est parti.
+          </p>
+          <a href={`/admin/events/${eventId}/message#message-write`} className="mt-1 inline-block font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+            Fermer le brouillon
+          </a>
+        </div>
+      )}
       <p aria-hidden="true" className="text-xs text-gray-600">Les champs marqués d&apos;un astérisque (*) sont obligatoires.</p>
-      <fieldset className="space-y-2">
+      <fieldset className="space-y-2" aria-describedby={draft?.audienceGone ? `${id}-audience-gone` : undefined}>
         <legend className="text-sm font-medium text-gray-800">Destinataires</legend>
+        {draft?.audienceGone && <p id={`${id}-audience-gone`} className="text-sm text-amber-900">{draft.audienceGone}</p>}
         {([
           ["event", "Tous les bénévoles inscrits"],
           ["sector", "Les bénévoles d'un secteur"],
@@ -418,6 +452,7 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
         ))}
         <p ref={countRef} tabIndex={-1} id={`${id}-count`} aria-live="polite" aria-atomic="true" className={`text-sm pt-1 rounded focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${countFailure ? "text-red-700" : "text-gray-700"}`}>
           {countFailure}
+          {audienceMissing ? "Choisissez d'abord les destinataires." : null}
           {!counting && dry ? (recipients === 0 ? "Personne à qui écrire dans cette sélection." : later
             ? `${plural(recipients)} aujourd'hui${kind === "invited_without_shift" && (dry.waitlistOnly ?? 0) > 0 ? `, dont ${dry.waitlistOnly} en liste d'attente` : ""} ; le nombre est recalculé au moment de l'envoi.`
             : `${plural(recipients)} recevr${recipients > 1 ? "ont" : "a"} ce message${kind === "invited_without_shift" && (dry.waitlistOnly ?? 0) > 0 ? `, dont ${dry.waitlistOnly} en liste d'attente` : ""}.`) : ""}

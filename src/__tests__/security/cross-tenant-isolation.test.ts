@@ -1310,6 +1310,17 @@ describe("Shifts — cross-tenant isolation", () => {
     expect(db.registration.findMany).not.toHaveBeenCalled()
   })
 
+  it("DELETE /api/admin/events/[id]/assistant-drafts/[draftId] deletes nothing of org B and answers 409 (#1742 lot 4)", async () => {
+    const { DELETE } = await import("@/app/api/admin/events/[id]/assistant-drafts/[draftId]/route")
+    // The org-scoped client never matches a row of another organisation.
+    const deleteMany = vi.fn().mockResolvedValue({ count: 0 })
+    const db = { ...mockScopedDb(), mcpMessageDraft: { deleteMany } }
+    requireOrgSessionMock.mockResolvedValue({ db, organizationId: ORG_A, session: SESSION_A })
+    const res = await DELETE(makeRequest("/api/admin/events/evt-b/assistant-drafts/dr-b", "DELETE"), { params: Promise.resolve({ id: "evt-b", draftId: "dr-b" }) })
+    expect(res.status).toBe(409)
+    expect(deleteMany).toHaveBeenCalledWith({ where: { id: "dr-b", eventId: "evt-b" } })
+  })
+
   it("POST /api/admin/events/[id]/scheduled-messages/[scheduledId]/cancel returns 404 for an org-B scheduled message (#1019)", async () => {
     const { POST } = await import("@/app/api/admin/events/[id]/scheduled-messages/[scheduledId]/cancel/route")
     const updateMany = vi.fn()
