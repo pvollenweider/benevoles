@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma"
 import { hasLevel } from "@/lib/permissions"
 import { RETENTION_DAYS } from "@/lib/retention"
 import { hashToken } from "@/lib/token-hash"
+import { MCP_GLOBAL_SETTING_KEY, issuedSinceSwitch, parseMcpGlobalSwitch, type McpGlobalSwitch } from "@/lib/mcp-global-switch"
 import {
   MCP_ACCESS_TTL_SECONDS,
   MCP_CODE_TTL_SECONDS,
@@ -27,13 +28,19 @@ import {
  * organiser's current rights.
  */
 
-/** The platform-wide switch, set by the operator. Off unless set. */
-export const MCP_GLOBAL_SETTING_KEY = "mcp.organiserConnector"
+export { MCP_GLOBAL_SETTING_KEY }
+
+/**
+ * The platform-wide switch, set by the operator (src/lib/mcp-global-switch.ts): closed unless set,
+ * and open only since a date. Codes and token families issued before that date are refused.
+ */
+export async function mcpGlobalSwitch(): Promise<McpGlobalSwitch> {
+  const row = await prisma.platformSetting.findUnique({ where: { key: MCP_GLOBAL_SETTING_KEY }, select: { value: true } })
+  return parseMcpGlobalSwitch(row?.value)
+}
 
 export async function mcpGloballyEnabled(): Promise<boolean> {
-  const row = await prisma.platformSetting.findUnique({ where: { key: MCP_GLOBAL_SETTING_KEY }, select: { value: true } })
-  const value = row?.value as { enabled?: unknown } | null | undefined
-  return value?.enabled === true
+  return (await mcpGlobalSwitch()).open
 }
 
 export type GrantFacts = {
@@ -83,15 +90,41 @@ export type ConsentInput = {
   resource: string
 }
 
+export type ConsentResult =
+  | { ok: true; code: string; scopes: McpScope[] }
+  | { ok: false; reason: "closed" | "account" | "no_scope" }
+
+type LockedOrganisation = { active: boolean; mcpEnabled: boolean; mcpPersonalDataAllowed: boolean; suspendedAt: Date | null }
+
 /**
  * Records the organiser's consent (one grant per account and client) and returns a one-time code.
  * A new consent for a grant that exists deletes its codes and tokens first: a token family issued
  * before (stolen, or from before a password change or a move to another organisation) must never
  * become valid again because the grant's facts match once more.
+ *
+ * Decided again inside the transaction (audit A4), with the organisation's row locked (`FOR SHARE`)
+ * and the platform switch's row too: the owner's switches, the operator's switch, the
+ * organisation's state and the account are read there, and contacts and answers are filtered
+ * there. Every change of those rows (the owner's settings, a suspension, a deactivation, the
+ * operator's switch) takes a write lock on the same row, so it waits for this consent to commit
+ * and then deletes the grant it wrote, or this consent waits for it and sees it. A grant can
+ * therefore never be written just after the deletion that should have removed it.
  */
-export async function createAuthorizationCode(input: ConsentInput, now = new Date()): Promise<string> {
+export async function createAuthorizationCode(input: ConsentInput, now = new Date()): Promise<ConsentResult> {
   const code = newSecret("bvc")
-  await prisma.$transaction(async (tx) => {
+  return prisma.$transaction(async (tx): Promise<ConsentResult> => {
+    const [org] = await tx.$queryRaw<LockedOrganisation[]>`
+      SELECT "active", "mcpEnabled", "mcpPersonalDataAllowed", "suspendedAt" FROM "Organization" WHERE "id" = ${input.organizationId} FOR SHARE`
+    const [setting] = await tx.$queryRaw<{ value: unknown }[]>`
+      SELECT "value" FROM "PlatformSetting" WHERE "key" = ${MCP_GLOBAL_SETTING_KEY} FOR SHARE`
+    const account = await tx.adminUser.findUnique({ where: { id: input.adminUserId }, select: { isActive: true, role: true, organizationId: true, sessionVersion: true } })
+    const sw = parseMcpGlobalSwitch(setting?.value)
+    if (!org || !sw.open || !org.mcpEnabled || !org.active || org.suspendedAt !== null) return { ok: false, reason: "closed" }
+    if (!account || !grantStillValid({ organizationId: input.organizationId, sessionVersion: input.sessionVersion, adminUser: account, organization: org }, true)) return { ok: false, reason: "account" }
+    // Contacts and answers only when the owner allows them, as read under the lock: never recorded in the grant otherwise.
+    const scopes = scopesAllowedByOrganisation(input.scopes, org.mcpPersonalDataAllowed === true)
+    if (scopes.length === 0) return { ok: false, reason: "no_scope" }
+
     const existing = await tx.mcpGrant.findUnique({ where: { adminUserId_clientId: { adminUserId: input.adminUserId, clientId: input.clientId } }, select: { id: true } })
     if (existing) {
       await tx.mcpToken.deleteMany({ where: { grantId: existing.id } })
@@ -99,15 +132,27 @@ export async function createAuthorizationCode(input: ConsentInput, now = new Dat
     }
     const grant = await tx.mcpGrant.upsert({
       where: { adminUserId_clientId: { adminUserId: input.adminUserId, clientId: input.clientId } },
-      create: { organizationId: input.organizationId, adminUserId: input.adminUserId, clientId: input.clientId, clientName: input.clientName, scopes: [...input.scopes], sessionVersion: input.sessionVersion },
-      update: { organizationId: input.organizationId, clientName: input.clientName, scopes: [...input.scopes], sessionVersion: input.sessionVersion },
+      create: { organizationId: input.organizationId, adminUserId: input.adminUserId, clientId: input.clientId, clientName: input.clientName, scopes: [...scopes], sessionVersion: input.sessionVersion },
+      update: { organizationId: input.organizationId, clientName: input.clientName, scopes: [...scopes], sessionVersion: input.sessionVersion },
       select: { id: true },
     })
     await tx.mcpAuthCode.create({
-      data: { codeHash: hashToken(code), grantId: grant.id, codeChallenge: input.codeChallenge, redirectUri: input.redirectUri, resource: input.resource, scopes: [...input.scopes], expiresAt: secondsFromNow(MCP_CODE_TTL_SECONDS, now) },
+      data: { codeHash: hashToken(code), grantId: grant.id, codeChallenge: input.codeChallenge, redirectUri: input.redirectUri, resource: input.resource, scopes: [...scopes], expiresAt: secondsFromNow(MCP_CODE_TTL_SECONDS, now) },
     })
+    return { ok: true, code, scopes }
   })
-  return code
+}
+
+/**
+ * Deletes the connector's authorisations of an organisation, or of one account, with their codes
+ * and tokens (cascade), in the caller's transaction (audit A4). Called by every transition that
+ * makes them invalid: suspension and deactivation of the organisation, by the operator or for
+ * inactivity. Refusing them at each call (`grantStillValid`) is not enough: they would work again
+ * once the organisation is reactivated, without a new consent. Returns the number deleted.
+ */
+export async function revokeMcpAccess(tx: Pick<typeof prisma, "mcpGrant">, scope: { organizationId: string } | { adminUserId: string }): Promise<number> {
+  const where = "organizationId" in scope ? { organizationId: scope.organizationId } : { adminUserId: scope.adminUserId }
+  return (await tx.mcpGrant.deleteMany({ where })).count
 }
 
 export type TokenPair = { access_token: string; token_type: "Bearer"; expires_in: number; refresh_token: string; scope: string }
@@ -151,7 +196,7 @@ export async function exchangeAuthorizationCode(
   if (input.resource !== null && !sameResource(input.resource, row.resource)) return { ok: false, error: "invalid_target", description: "resource does not match" }
   if (!sameResource(row.resource, expectedResource)) return { ok: false, error: "invalid_target", description: "unknown resource" }
   if (!verifyPkceS256(input.codeVerifier, row.codeChallenge)) return invalidGrant("code_verifier does not match")
-  if (!grantStillValid(row.grant, await mcpGloballyEnabled())) return invalidGrant("authorisation no longer valid")
+  if (!grantStillValid(row.grant, issuedSinceSwitch(row.createdAt, await mcpGlobalSwitch()))) return invalidGrant("authorisation no longer valid")
   const scopes = scopesAllowedByOrganisation(effectiveScopes(row.scopes, row.grant.scopes), row.grant.organization.mcpPersonalDataAllowed === true)
   if (scopes.length === 0) return { ok: false, error: "invalid_scope", description: "no scope left" }
   return { ok: true, tokens: await issuePair(prisma, row.grant.id, { id: randomUUID(), createdAt: now }, scopes, row.resource, now) }
@@ -182,7 +227,7 @@ export async function exchangeRefreshToken(
   }
   if (input.resource !== null && !sameResource(input.resource, row.resource)) return { ok: false, error: "invalid_target", description: "resource does not match" }
   if (!sameResource(row.resource, expectedResource)) return { ok: false, error: "invalid_target", description: "unknown resource" }
-  if (!grantStillValid(row.grant, await mcpGloballyEnabled())) return invalidGrant("authorisation no longer valid")
+  if (!grantStillValid(row.grant, issuedSinceSwitch(row.familyCreatedAt, await mcpGlobalSwitch()))) return invalidGrant("authorisation no longer valid")
   const allowed = scopesAllowedByOrganisation(effectiveScopes(row.scopes, row.grant.scopes), row.grant.organization.mcpPersonalDataAllowed === true)
   const asked = input.scope === null ? allowed : parseScopes(input.scope)
   if (asked.some((s) => !allowed.includes(s)) || asked.length === 0) return { ok: false, error: "invalid_scope", description: "scope wider than granted" }
@@ -221,7 +266,8 @@ export async function verifyMcpAccessToken(token: string, expectedResource: stri
     include: { grant: { select: { id: true, clientId: true, scopes: true, adminUserId: true, lastUsedAt: true, ...grantFactsSelect } } },
   })
   if (!row || row.kind !== "access" || row.expiresAt <= now || !sameResource(row.resource, expectedResource)) return null
-  if (!grantStillValid(row.grant, await mcpGloballyEnabled())) return null
+  // A family consented before the operator last switched the connector on is refused (audit A4).
+  if (!grantStillValid(row.grant, issuedSinceSwitch(row.familyCreatedAt, await mcpGlobalSwitch()))) return null
   // Contacts and answers stop at once when the owner withdraws them, tokens already issued included.
   const scopes = scopesAllowedByOrganisation(effectiveScopes(row.scopes, row.grant.scopes), row.grant.organization.mcpPersonalDataAllowed === true)
   if (scopes.length === 0) return null

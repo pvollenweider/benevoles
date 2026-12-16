@@ -4,6 +4,7 @@
 import { NO_STORE, notFound, readBodyLimited, servesMcp } from "@/lib/mcp-http"
 import { oauthError } from "@/lib/mcp-oauth"
 import { mcpGloballyEnabled, revokeMcpToken } from "@/lib/mcp-oauth-store"
+import { MCP_LIMITS } from "@/lib/mcp-rate-limits"
 import { getClientIp, rateLimit } from "@/lib/rate-limit"
 
 /**
@@ -15,7 +16,8 @@ export const dynamic = "force-dynamic"
 
 export async function POST(req: Request) {
   if (!servesMcp(req) || !(await mcpGloballyEnabled())) return notFound()
-  const limit = await rateLimit(getClientIp(req), "mcp_revoke", 30, 60_000)
+  // By address (audit A3): revocation proves nothing about the caller, a token is only looked up.
+  const limit = await rateLimit(getClientIp(req), "mcp_revoke", MCP_LIMITS.revokePerAddress, 60_000)
   if (!limit.ok) return oauthError("slow_down", "Too many requests", 429, { "Retry-After": String(limit.retryAfter) })
   if (!(req.headers.get("content-type") ?? "").toLowerCase().startsWith("application/x-www-form-urlencoded")) {
     return oauthError("invalid_request", "Body must be application/x-www-form-urlencoded")

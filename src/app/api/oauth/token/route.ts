@@ -4,6 +4,7 @@
 import { mcpEndpoints, NO_STORE, notFound, readBodyLimited, servesMcp } from "@/lib/mcp-http"
 import { oauthError } from "@/lib/mcp-oauth"
 import { exchangeAuthorizationCode, exchangeRefreshToken, mcpGloballyEnabled } from "@/lib/mcp-oauth-store"
+import { MCP_LIMITS } from "@/lib/mcp-rate-limits"
 import { getClientIp, rateLimit } from "@/lib/rate-limit"
 
 /**
@@ -14,11 +15,14 @@ import { getClientIp, rateLimit } from "@/lib/rate-limit"
 export const dynamic = "force-dynamic"
 
 const MAX_BODY_BYTES = 8 * 1024
-const LIMIT_PER_MINUTE = 30
 
 export async function POST(req: Request) {
   if (!servesMcp(req) || !(await mcpGloballyEnabled())) return notFound()
-  const limit = await rateLimit(getClientIp(req), "mcp_token", LIMIT_PER_MINUTE, 60_000)
+  // By address only (audit A3, src/lib/mcp-rate-limits.ts), wide for a provider's shared addresses.
+  // Not by client_id: hosted assistants use one client_id for all their users, so it would be
+  // shared like the address. Not by token family: a refresh token is single use, and a second
+  // presentation deletes its family, so one family cannot be replayed at any rate.
+  const limit = await rateLimit(getClientIp(req), "mcp_token", MCP_LIMITS.tokenPerAddress, 60_000)
   if (!limit.ok) return oauthError("slow_down", "Too many requests", 429, { "Retry-After": String(limit.retryAfter) })
 
   if (!(req.headers.get("content-type") ?? "").toLowerCase().startsWith("application/x-www-form-urlencoded")) {
