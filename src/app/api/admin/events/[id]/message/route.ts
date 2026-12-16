@@ -17,6 +17,7 @@ import { after } from "next/server"
 import { loadAddressStatuses } from "@/lib/delivery-outcomes-data"
 import { addressHash } from "@/lib/notifications/smtp-outcome"
 import { env } from "@/lib/env"
+import { DraftGoneError, DRAFT_GONE, consumeMcpDraft } from "@/lib/message-draft-consume"
 
 /**
  * POST /api/admin/events/[id]/message (#396): a subject and a message to the volunteers of the
@@ -32,7 +33,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const parsed = messageSchema.safeParse(await req.json().catch(() => ({})))
   if (!parsed.success) return validationError(parsed.error, { useIssueMessage: true })
-  const { audience, subject, message, dryRun, push } = parsed.data
+  const { audience, subject, message, dryRun, push, draftId } = parsed.data
 
   const event = await db.event.findFirst({
     where: { id },
@@ -93,26 +94,34 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const pushDevices = push ? await pushDeviceCount(recipients.map((r) => r.volunteerId)) : 0
   // The history row (#467) and its emails are stored together: no message without its trace.
   let historyId: string | null = null
-  const outboxIds = await db.$transaction(async (tx) => {
-    const history = await tx.targetedMessage.create({
-      data: {
-        organizationId,
-        eventId: id,
-        authorId: guard.session.user?.id ?? null,
-        authorName: guard.session.user?.name || guard.session.user?.email || "Organisateur",
-        subject,
-        message,
-        audienceLabel: label,
-        recipientCount: recipients.length,
-        pushRequested: !!push,
-        pushDevices,
-      },
-      select: { id: true },
+  let outboxIds: string[]
+  try {
+    outboxIds = await db.$transaction(async (tx) => {
+      // An assistant's draft (lot 4) goes once: deleted here, or the whole send is undone.
+      await consumeMcpDraft(tx, organizationId, id, draftId)
+      const history = await tx.targetedMessage.create({
+        data: {
+          organizationId,
+          eventId: id,
+          authorId: guard.session.user?.id ?? null,
+          authorName: guard.session.user?.name || guard.session.user?.email || "Organisateur",
+          subject,
+          message,
+          audienceLabel: label,
+          recipientCount: recipients.length,
+          pushRequested: !!push,
+          pushDevices,
+        },
+        select: { id: true },
+      })
+      historyId = history.id
+      // Its « envoi groupé » (#1101) too: the history row keeps the text, the batch the delivery.
+      return enqueueBatch(recipients.map((r) => payloadFor(r, batchId)), tx, { organizationId, targetedMessageId: history.id, batch: { kind: "targeted_message", eventId: id, actorId: guard.session.user?.id ?? null } })
     })
-    historyId = history.id
-    // Its « envoi groupé » (#1101) too: the history row keeps the text, the batch the delivery.
-    return enqueueBatch(recipients.map((r) => payloadFor(r, batchId)), tx, { organizationId, targetedMessageId: history.id, batch: { kind: "targeted_message", eventId: id, actorId: guard.session.user?.id ?? null } })
-  })
+  } catch (error) {
+    if (error instanceof DraftGoneError) return NextResponse.json({ error: DRAFT_GONE }, { status: 409 })
+    throw error
+  }
   deliverAfterResponse(outboxIds)
 
   // The push only complements the email (#468): sent after the response, to each recipient's own

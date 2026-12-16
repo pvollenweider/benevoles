@@ -33,6 +33,7 @@ const regs = [
 ]
 
 let db: Record<string, unknown>
+const draftDelete = vi.fn()
 const historyCreate = vi.fn()
 
 const post = (body: unknown) =>
@@ -50,9 +51,10 @@ describe("POST /api/admin/events/[id]/message", () => {
       shift: { findFirst: vi.fn().mockResolvedValue({ id: "bar1" }) },
       registration: { findMany: vi.fn().mockResolvedValue(regs) },
       // History row and emails in one transaction (#467).
-      $transaction: async (fn: (tx: unknown) => unknown) => fn({ targetedMessage: { create: historyCreate } }),
+      $transaction: async (fn: (tx: unknown) => unknown) => fn({ targetedMessage: { create: historyCreate }, mcpMessageDraft: { deleteMany: draftDelete } }),
     }
     historyCreate.mockResolvedValue({ id: "msg-1" })
+    draftDelete.mockResolvedValue({ count: 1 })
     requireOrgSessionMock.mockResolvedValue({ db, organizationId: "org-a", session: { user: { id: "adm-1", name: "Léa Admin" } } })
   })
 
@@ -82,6 +84,17 @@ describe("POST /api/admin/events/[id]/message", () => {
     expect(body.addressesToVerify).toBe(1)
   })
 
+  it("an assistant's draft (lot 4) goes once: consumed with the send; a second send of it sends nothing", async () => {
+    const { POST } = await import("@/app/api/admin/events/[id]/message/route")
+    expect((await POST(post({ ...base, audience: { kind: "event" }, draftId: "dr-1" }), params)).status).toBe(200)
+    expect(draftDelete.mock.calls[0][0].where).toMatchObject({ id: "dr-1", eventId: "evt-a", organizationId: "org-a" })
+    draftDelete.mockResolvedValue({ count: 0 })
+    enqueueNotifications.mockClear()
+    deliverAfterResponse.mockClear()
+    const again = await POST(post({ ...base, audience: { kind: "event" }, draftId: "dr-1" }), params)
+    expect(again.status).toBe(409)
+    expect(deliverAfterResponse).not.toHaveBeenCalled()
+  })
   it("sends one email per person through the outbox, with their shifts in the audience, and logs it", async () => {
     const { POST } = await import("@/app/api/admin/events/[id]/message/route")
     const res = await POST(post({ ...base, audience: { kind: "role", roleName: "Bar" } }), params)
