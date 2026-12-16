@@ -13,6 +13,7 @@
   "McpAccessLog",
   "McpAuthCode",
   "McpGrant",
+  "McpMessageDraft",
   "McpToken",
   "NotificationOutbox",
   "OperatorLog",
