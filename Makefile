@@ -226,6 +226,7 @@ restore-test-offsite: ## Test de restauration réel (montage Swiss Backup ou OFF
 # ── SonarQube local (docs/qualite-sonarqube.md) ──────────────────────────────
 
 SONAR_TOKEN_FILE ?= $(HOME)/.config/benevoles/sonar-token
+SONAR_SCAN_VERSION ?= 5.1.0
 
 sonar-up: ## Démarre SonarQube en local (http://localhost:9000), rien ne sort de la machine
 	docker compose -f docker-compose.sonar.yml up -d
@@ -246,9 +247,11 @@ sonar: ## Analyse le code avec SonarQube local (jeton dans ~/.config/benevoles/s
 	@test -n "$$SONAR_TOKEN" -o -s "$(SONAR_TOKEN_FILE)" || (echo "Jeton manquant : créez-le dans http://localhost:9000 (Mon compte › Sécurité) et enregistrez-le dans $(SONAR_TOKEN_FILE)"; exit 1)
 	$(if $(COVERAGE),npm run test:coverage,)
 	@# Le jeton passe par l'environnement, jamais par la ligne de commande ni par l'écho de make.
-	@SONAR_TOKEN="$${SONAR_TOKEN:-$$(cat "$(SONAR_TOKEN_FILE)")}" docker run --rm --add-host=host.docker.internal:host-gateway \
-	  -e SONAR_HOST_URL=http://host.docker.internal:9000 -e SONAR_TOKEN \
-	  -v "$(CURDIR):/usr/src" -w /usr/src sonarsource/sonar-scanner-cli:latest
+	@# Scanner natif (@sonar/scan) : il télécharge son moteur et son JRE depuis le serveur local.
+	@# Pas de scanner en Docker : son image n'existe qu'en amd64 et, émulée sur un Mac arm64, son
+	@# analyseur JS/TS manque de mémoire.
+	@SONAR_TOKEN="$${SONAR_TOKEN:-$$(cat "$(SONAR_TOKEN_FILE)")}" SONAR_HOST_URL=http://localhost:9000 \
+	  npx --yes @sonar/scan@$(SONAR_SCAN_VERSION)
 	@echo "→ Résultats : http://localhost:9000/dashboard?id=benevoles"
 
 # ── Qualité ──────────────────────────────────────────────────────────────────

@@ -1,6 +1,6 @@
 # Analyse SonarQube locale
 
-SonarQube Community tourne sur le poste du développeur, à la demande, pour compléter les contrôles de la CI (TypeScript, ESLint, Vitest avec seuils de couverture, `npm audit` de production, tests de sécurité). Le serveur et l'analyse s'exécutent dans Docker sur la machine : le code et les résultats n'en sortent pas, et aucun service SonarQube extérieur n'est utilisé.
+SonarQube Community tourne sur le poste du développeur, à la demande, pour compléter les contrôles de la CI (TypeScript, ESLint, Vitest avec seuils de couverture, `npm audit` de production, tests de sécurité). Le serveur tourne dans Docker et l'analyse sur la machine : le code et les résultats n'en sortent pas, et aucun service SonarQube extérieur n'est utilisé. Seuls le paquet npm du scanner et l'image du serveur sont téléchargés.
 
 Ce n'est pas un contrôle de la CI : rien ne bloque une PR sur un résultat SonarQube.
 
@@ -40,7 +40,11 @@ ou, pour relancer d'abord les tests avec couverture (`npm run test:coverage`) et
 make sonar COVERAGE=1
 ```
 
-Le scanner (`sonarsource/sonar-scanner-cli`) tourne lui aussi dans Docker. Sa configuration est dans `sonar-project.properties` : code analysé dans `src`, `scripts`, `videos/lib` et `videos/tools` ; tests, code Prisma généré et fichiers publics exclus.
+Le scanner est le paquet npm officiel `@sonar/scan`, lancé par `npx` dans une version fixée (`SONAR_SCAN_VERSION` dans le `Makefile`). Il tourne directement sur le poste et télécharge son moteur et son Java depuis le serveur SonarQube local. L'image Docker du scanner n'existe qu'en amd64 : émulée sur un Mac arm64, son analyseur JavaScript et TypeScript manque de mémoire.
+
+Sa configuration est dans `sonar-project.properties` : code analysé dans `src`, `scripts`, `videos/lib` et `videos/tools` ; tests, code Prisma généré et fichiers publics exclus ; 4 Go de mémoire pour l'analyseur JavaScript et TypeScript.
+
+Avec `COVERAGE=1`, un test en échec arrête la commande avant l'analyse. Pour analyser quand même avec la couverture obtenue : `npx vitest run --coverage --coverage.reportOnFailure`, puis `make sonar`.
 
 Résultats : `http://localhost:9000/dashboard?id=benevoles`.
 
