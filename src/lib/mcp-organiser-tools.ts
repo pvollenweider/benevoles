@@ -272,3 +272,51 @@ export async function registrationContacts(organizationId: string, eventId: stri
   }))
   return { event: { id: event.id, title: event.title }, ...pageOf(items, total, window) }
 }
+
+/**
+ * Answers to the event's custom questions (« Taille de t-shirt »…), behind `read:answers` like the
+ * comments. First the count per option of each choice question, as the page « Synthèse des
+ * réponses » gives it, which needs no name; then the answers, a page at a time, with who gave them.
+ * A text answer is a volunteer's free text: cut and marked untrusted, like a comment. Erased
+ * people and anonymised events give nothing.
+ */
+export async function questionAnswers(organizationId: string, eventId: string, opts: { questionId?: string; cursor?: string; limit?: number }) {
+  const { db, event } = await ownEvent(organizationId, eventId)
+  const head = { event: { id: event.id, title: event.title } }
+  if (event.personalDataAnonymizedAt) return { ...head, questions: [], items: [], total: 0, note: "Les données personnelles de cet événement ont été anonymisées." }
+  const questions = await db.eventQuestion.findMany({
+    where: { eventId: event.id, archivedAt: null, ...(opts.questionId ? { id: opts.questionId } : {}) },
+    orderBy: [{ position: "asc" }, { id: "asc" }],
+    select: { id: true, label: true, type: true, options: true },
+  })
+  const ids = questions.map((q) => q.id)
+  const where = { eventId: event.id, questionId: { in: ids }, volunteer: { erasedAt: null } }
+  const window = pageWindow(opts.cursor, opts.limit)
+  const [all, total, rows] = await Promise.all([
+    db.questionAnswer.findMany({ where, select: { questionId: true, values: true }, take: 10_000 }),
+    db.questionAnswer.count({ where }),
+    db.questionAnswer.findMany({
+      where,
+      orderBy: [{ question: { position: "asc" } }, { questionId: "asc" }, { id: "asc" }],
+      select: { questionId: true, values: true, volunteer: { select: { id: true, firstName: true, lastName: true } } },
+      ...window,
+    }),
+  ])
+  const typeOf = new Map(questions.map((q) => [q.id, q.type]))
+  const summary = questions.map((q) => {
+    const mine = all.filter((a) => a.questionId === q.id)
+    const counts = q.type === "single" || q.type === "multiple" || q.type === "yesno"
+      ? Object.fromEntries([...new Set([...q.options, ...mine.flatMap((a) => a.values)])].map((v) => [v, mine.filter((a) => a.values.includes(v)).length]))
+      : null
+    return { questionId: q.id, label: q.label, type: q.type, answered: mine.length, ...(counts ? { counts } : {}) }
+  })
+  const items = rows.map((r) => ({
+    questionId: r.questionId,
+    volunteerId: r.volunteer.id,
+    firstName: r.volunteer.firstName,
+    lastName: r.volunteer.lastName,
+    answer: typeOf.get(r.questionId) === "text" ? untrustedText(r.values.join(" ")) : r.values,
+  }))
+  return { ...head, questions: summary, ...pageOf(items, total, window) }
+}
+

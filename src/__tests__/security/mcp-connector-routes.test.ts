@@ -378,6 +378,12 @@ describe("read tools (lot 3)", () => {
     fake.state.orgs.get("org-a")!.mcpPersonalDataAllowed = true
     expect((await mcp(t.access_token, call("list_volunteer_comments", { eventId: "ev-a1" }))).status).toBe(403)
   })
+  it("answers to the event's questions need read:answers and the owner's permission, like comments", async () => {
+    const t = await tokens(["read:events", "read:registrations"])
+    expect((await (await mcp(t.access_token, call("list_question_answers", { eventId: "ev-a1" }))).json()).error.code).toBe(-32001)
+    fake.state.orgs.get("org-a")!.mcpPersonalDataAllowed = true
+    expect((await mcp(t.access_token, call("list_question_answers", { eventId: "ev-a1" }))).status).toBe(403)
+  })
   it("withdrawing personal data removes it from the grants: allowing it again does not bring it back", async () => {
     fake.state.orgs.get("org-a")!.mcpPersonalDataAllowed = true
     const t = await tokens(["read:events", "read:contacts"])

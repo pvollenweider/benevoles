@@ -151,3 +151,25 @@ describe("what the first test campaign on staging asked for (#1742)", () => {
   })
 })
 
+describe("list_question_answers (read:answers)", () => {
+  it("counts each option without names, like the summary of answers, and leaves out archived questions and erased people", async () => {
+    const r = await tools.questionAnswers("org-a", "ev-a1", {})
+    expect(r.questions).toEqual([
+      { questionId: "q-tshirt", label: "Taille de t-shirt", type: "single", answered: 3, counts: { S: 0, M: 2, L: 1 } },
+      { questionId: "q-diet", label: "Régime alimentaire", type: "text", answered: 1 },
+    ])
+    expect(r.total).toBe(4)
+    expect(JSON.stringify(r)).not.toContain("archivée")
+  })
+  it("marks a free-text answer as untrusted, and gives choices as they are", async () => {
+    const r = await tools.questionAnswers("org-a", "ev-a1", {})
+    const diet = r.items.find((i) => i.questionId === "q-diet")!
+    expect(diet.answer).toMatchObject({ untrusted: true, text: expect.stringContaining("Végétarien") })
+    expect(r.items.find((i) => i.questionId === "q-tshirt")!.answer).toEqual(["M"])
+  })
+  it("never reads another organisation's questions, and gives nothing for an anonymised event", async () => {
+    await expect(tools.questionAnswers("org-a", "ev-b1", {})).rejects.toThrow(tools.McpToolError)
+    expect(await tools.questionAnswers("org-a", "ev-a0", {})).toMatchObject({ questions: [], items: [], total: 0 })
+  })
+})
+
