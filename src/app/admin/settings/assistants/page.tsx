@@ -25,7 +25,6 @@ const linkClass = "font-medium text-blue-700 underline underline-offset-2 hover:
 export default async function AssistantsSettingsPage() {
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
-  if (ctx.session.user?.role === "super_admin") redirect("/admin/settings/admins")
 
   const header = (
     <div>
@@ -33,6 +32,18 @@ export default async function AssistantsSettingsPage() {
       <h1 id="page-heading" tabIndex={-1} className="text-2xl font-bold text-gray-900 mt-1 focus:outline-none">Assistants IA</h1>
     </div>
   )
+  // A super admin acting in an organisation cannot authorise an assistant (the consent refuses it):
+  // say so here instead of sending them away without a word.
+  if (ctx.session.user?.role === "super_admin") {
+    return (
+      <div className="space-y-6 max-w-2xl">
+        {header}
+        <p className="text-sm text-gray-700">
+          Les assistants IA se règlent avec un compte de l&apos;organisation : un propriétaire les active, un organisateur les autorise. Un compte super admin ne peut ni les régler ni autoriser un assistant.
+        </p>
+      </div>
+    )
+  }
   if (!(await mcpGloballyEnabled())) {
     return <div className="space-y-6 max-w-2xl">{header}<p className="text-sm text-gray-700">Les assistants IA ne sont pas disponibles sur ce service pour le moment.</p></div>
   }
