@@ -161,7 +161,7 @@ Ce qui change avec le temps (journal des organisateurs) : la plupart des modific
 
 À cadrer avant de coder : un droit par famille (`propose:shifts`, `propose:questions`…), l'écran de confirmation qui montre l'avant et l'après, ce qui se passe pour les inscrits d'un créneau modifié, et un modèle de menace propre (une proposition peut retirer des places ou donner des droits).
 
-## Lot 5 : propositions de modifications (conception du 16 décembre 2026, revue par Codex)
+## Lot 5 : propositions de modifications (conception du 16 décembre 2026, revue par Codex ; 5a fait sur la branche)
 
 Principe : l'assistant construit une proposition et la revoit avec l'organisateur autant de fois qu'il faut dans la conversation. L'organisateur la relit ensuite dans l'application et l'applique d'un clic. Rien ne change dans l'événement avant ce clic, et rien n'est publié : un événement créé ainsi reste en brouillon. Cela respecte « affectation et publication sans validation explicite de l'organisation : pas construit » de `PRODUCT.md`, et sert les capacités 1 et 2 (créer un événement, construire vite postes et créneaux).
 
@@ -210,6 +210,16 @@ La logique de création et de modification d'un créneau vit aujourd'hui dans le
 - Un événement anonymisé ou terminé (date de fin passée, dans le fuseau de l'organisation) refuse les propositions, à la validation et à l'application. Une proposition expirée pendant la relecture ne s'applique pas.
 - Toutes les données lues par l'assistant (noms, consignes, commentaires) restent non fiables ; l'aperçu serveur est ce qui fait foi.
 - Modèle de menace : nouvelles lignes pour une proposition qui retire des places, change l'horaire d'inscrits, vise un autre événement ou une autre organisation, ou est révisée pendant la relecture. Tests : identifiants étrangers ou périmés, `ref` mal formées, double application, révision concurrente, inscription concurrente jusqu'au commit, isolation entre organisations pour chaque nouvelle route.
+
+### 5a réalisé (16 décembre 2026)
+
+Fait comme conçu, avec ces écarts :
+
+- Le secteur d'un créneau appartient à son poste (`newShiftsSector`) : 5a ne déplace pas un créneau d'un secteur à l'autre. `create_shift` ne choisit un secteur que pour un nouveau poste ; pour un poste existant, il doit être celui du poste.
+- Pas de brouillon du lot 4 pour les inscrits d'un créneau dont l'horaire change : l'application envoie l'email habituel « créneau modifié » (le même qu'une modification à la main), si l'organisateur garde la case cochée. La liste suit la route existante.
+- L'écran de relecture n'est pas paginé : au plus 100 opérations, un tableau pour les créneaux ajoutés, une carte par créneau modifié (jour et horaires en une seule ligne avant → après). Il relance les vérifications à l'affichage : une proposition que l'événement a dépassée le dit et ne peut plus qu'être rejetée.
+- Après application, la proposition est supprimée ; le journal de l'événement garde chaque changement et une ligne « proposition appliquée » avec l'assistant.
+- Code : `mcp-change-proposals.ts` (opérations, vérifications, état de départ), `mcp-change-propose.ts` (outil), `mcp-change-apply.ts` (application, rejet), `mcp-change-review.ts` (vue), `shift-create.ts`, `shift-update.ts` et `createSectorInTx`/`updateSectorInTx` partagés avec les routes.
 
 ## Staging et clients préenregistrés
 
