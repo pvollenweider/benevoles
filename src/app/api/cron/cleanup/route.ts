@@ -248,7 +248,8 @@ async function run(req: Request) {
   const deletedOperatorLogs = await prisma.operatorLog.deleteMany({ where: { createdAt: { lt: daysAgo(now, RETENTION_DAYS.operatorLog) } } })
 
   // --- 6d quater. AI assistants (#1742): expired codes and tokens, access log lines past their
-  // window, and message drafts not sent within RETENTION_DAYS.mcpMessageDraft.
+  // window, and message drafts not sent within RETENTION_DAYS.mcpMessageDraft,
+  // event changes not applied within RETENTION_DAYS.mcpChangeProposal.
   const mcpPruned = await pruneMcpAuthorisations(now)
 
   // --- 6d bis. Expired entries of the sign-up block list (#810, part 5): IP entries always expire.
@@ -396,6 +397,7 @@ async function run(req: Request) {
       mcpTokens: mcpPruned.tokens,
       mcpAccessLogs: mcpPruned.logs,
       mcpMessageDrafts: mcpPruned.drafts,
+      mcpChangeProposals: mcpPruned.proposals,
       organizations: deletedOrgs.count,
       abandonedSignupSpaces: deletedAbandonedSpaces.count,
       volunteers: deletedVolunteers.count,

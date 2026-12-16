@@ -22,6 +22,9 @@ import { loadReviewChecks } from "@/lib/review-checks-data"
 import ArchiveFromList from "@/components/admin/ArchiveFromList"
 import { lastMessageSentence, nextCustomReminderFromPreview, nextLegacyReminder, placesSentence } from "@/lib/event-overview"
 import { loadEventReminderRulesState } from "@/lib/reminder-rules-data"
+import ProposalRejectedNotice from "@/components/admin/ProposalRejectedNotice"
+import { proposalExpiry, proposalMoment, proposalSummary } from "@/lib/mcp-change-review"
+import type { ProposalPreview } from "@/lib/mcp-change-proposals"
 
 export const dynamic = "force-dynamic"
 
@@ -35,12 +38,13 @@ const h2Class = "text-base font-semibold text-gray-900"
  * the next steps and milestones, then the communication. The header (title, stage, primary
  * action, « ⋯ », tabs) comes from the layout.
  */
-export default async function AdminEventPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function AdminEventPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ proposition?: string }> }) {
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { db, organizationId } = ctx
 
   const { id } = await params
+  const rejected = (await searchParams).proposition === "rejetee"
 
   const event = await db.event.findFirst({
     where: { id },
@@ -73,13 +77,19 @@ export default async function AdminEventPage({ params }: { params: Promise<{ id:
   // The possible owners of a milestone (#985): the organisation's active admin accounts.
   // « À traiter » (#372) for this event only; the checklist (#401) while it is a draft.
   // Invited members (#1098): the published stage's « Inviter » step says how many.
-  const [team, attention, review, lastMessage, invitedCount] = await Promise.all([
+  const [team, attention, review, lastMessage, invitedCount, pendingProposals] = await Promise.all([
     db.adminUser.findMany({ where: eligibleOwnerWhere(organizationId), select: { id: true, name: true }, orderBy: { name: "asc" } }),
     published ? loadAttention(db, organizationId, now, { eventId: id }).then((items) => eventAttentionItems(items, id)) : Promise.resolve([]),
     isDraft ? loadReviewChecks(db, id, now) : Promise.resolve(null),
     db.targetedMessage.findFirst({ where: { eventId: id }, orderBy: { createdAt: "desc" }, select: { subject: true, createdAt: true, recipientCount: true } }),
     published ? db.memberInvite.count({ where: { eventId: id } }) : Promise.resolve(0),
+    // Event changes an assistant proposed (#1742, lot 5a), waiting for the organiser's review.
+    db.mcpChangeProposal.findMany({ where: { eventId: id, expiresAt: { gt: now } }, orderBy: { createdAt: "desc" }, select: { id: true, clientName: true, preview: true, createdAt: true, expiresAt: true } }),
   ])
+  const proposals = pendingProposals.map((p) => ({
+    id: p.id, clientName: p.clientName, summary: proposalSummary(p.preview as ProposalPreview),
+    moment: proposalMoment(p.createdAt, timeZone), expires: proposalExpiry(p.expiresAt, timeZone),
+  }))
 
   const count = (status: string) => event.shifts.reduce((n, sh) => n + sh.registrations.filter((r) => r.status === status).length, 0)
   const totalCapacity = event.shifts.reduce((s, sh) => s + sh.capacity, 0)
@@ -131,6 +141,7 @@ export default async function AdminEventPage({ params }: { params: Promise<{ id:
     <div className="space-y-8">
       {/* The event's title (h1) is in the layout's header; the help of this tab comes first here. */}
       <HelpLink route="/admin/events/[id]" />
+      {rejected && <ProposalRejectedNotice />}
       <section aria-labelledby="overview-staffing" className={sectionClass}>
         <h2 id="overview-staffing" className={h2Class}>Où manque-t-il du monde ?</h2>
         <p className="text-sm text-gray-800">
@@ -149,6 +160,27 @@ export default async function AdminEventPage({ params }: { params: Promise<{ id:
           )}
         </p>
       </section>
+
+      {proposals.length > 0 && (
+        <section aria-labelledby="overview-proposals" className={sectionClass}>
+          <h2 id="overview-proposals" className={h2Class}>Changements proposés par un assistant</h2>
+          <p className="text-sm text-gray-800">Rien n&apos;a encore changé : relisez chaque proposition avant de l&apos;appliquer.</p>
+          <ul role="list" className="bg-white border border-gray-200 rounded-xl divide-y divide-gray-100">
+            {proposals.map((p) => (
+              <li key={p.id} className="px-4 py-3 text-sm space-y-1">
+                <p className="text-gray-900">Proposé par {p.clientName}, le {p.moment}</p>
+                <p className="text-gray-900">{p.summary}</p>
+                <p className="text-gray-700">Supprimée le {p.expires} si elle n&apos;est pas appliquée.</p>
+                <p>
+                  <Link href={`${base}/proposals/${p.id}`} className={linkClass}>
+                    Relire les changements<span className="sr-only"> proposés par {p.clientName} le {p.moment}</span>
+                  </Link>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {published && (
         <section aria-labelledby="overview-todo" className={sectionClass}>

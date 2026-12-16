@@ -80,7 +80,8 @@ export async function applyProposal(db: Db, input: ApplyInput): Promise<{ create
           if (change.kind === "renamed") logs.push({ action: "sector.updated", entityType: "Sector", entityId: o.sectorId, changes: { name: { from: change.from, to: change.to } } })
           sectors++
         } else if (o.op === "create_shift") {
-          const { op: _op, sectorRef, sectorId, ...fields } = o
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars -- `op` is not a shift field
+          const { op, sectorRef, sectorId, ...fields } = o
           const sector = sectorRef ? refs.get(sectorRef) : sectorId
           const data = shiftCreateSchema.parse({ ...fields, eventId: input.eventId, ...(sector ? { sectorId: sector } : {}) })
           const result = await createShiftRecord(tx, input.organizationId, data)

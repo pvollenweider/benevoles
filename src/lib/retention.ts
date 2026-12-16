@@ -186,6 +186,15 @@ export const RETENTION: readonly RetentionEntry[] = [
     public: true,
   },
   {
+    data: "Changements d'événement proposés par un assistant IA : secteurs et créneaux à créer ou modifier (libellés, horaires, places, consignes), état de départ des créneaux concernés, événement, nom de l'assistant et date",
+    purpose: "Laisser l'organisateur relire les changements que l'assistant propose et les appliquer ou les rejeter lui-même",
+    duration: `jusqu'à leur application ou leur rejet par l'organisateur, au plus ${d.mcpChangeProposal} jours`,
+    trigger: "demande de l'organisateur à son assistant IA",
+    mechanism: "supprimés à l'application, au rejet ou au remplacement par une version plus récente ; nettoyage quotidien (cron cleanup) ; effacés avec l'événement, à son anonymisation ou avec l'organisation",
+    backups: inBackups,
+    public: true,
+  },
+  {
     data: "Journal des appels des assistants IA : date, organisation, organisateur, assistant, type d'appel, outil appelé et suite donnée (servi, ou motif du refus) ; jamais le contenu des réponses ni l'adresse IP",
     purpose: "Pouvoir retracer ce qu'un assistant a consulté, et en répondre",
     duration: `${d.mcpAccessLog} jours après l'appel`,
