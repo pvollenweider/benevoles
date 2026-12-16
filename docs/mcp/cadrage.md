@@ -148,6 +148,8 @@ Même principe que les brouillons : l'assistant propose, l'organisateur voit le 
 - « dimanche, concert sur la place de 14 h à 16 h » : élément du programme public de l'événement ;
 - « le responsable du bar ce soir sera Boris, déjà membre » : responsable de poste, qui donne des droits.
 
+Cible plus large (mainteneur, 16 décembre 2026) : créer un événement de A à Z par la conversation, avec des allers-retours avant qu'il existe. L'assistant construit un projet d'événement (informations, postes et secteurs, créneaux et places, minimums, questions d'inscription, responsables, programme, messages), le montre, le corrige sur demande, puis l'organisateur le crée en un clic depuis l'application, comme l'assistant de création actuel. Les cas à couvrir se tirent des événements réels de la production (structure seulement : nombre de jours, postes, secteurs, créneaux de nuit, minimums, questions, invités sans créneau), lus en lecture seule et sans données personnelles, après accord du mainteneur.
+
 À cadrer avant de coder : un droit par famille (`propose:shifts`, `propose:questions`…), l'écran de confirmation qui montre l'avant et l'après, ce qui se passe pour les inscrits d'un créneau modifié, et un modèle de menace propre (une proposition peut retirer des places ou donner des droits).
 
 ## Staging et clients préenregistrés
