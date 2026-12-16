@@ -138,7 +138,7 @@ export function createMcpFakeDb() {
     mcpAccessLog: {
       create: async ({ data }: { data: Record<string, unknown> }) => {
         if (state.logBroken) throw new Error("log store down")
-        const row = { id: `log-${++seq}`, at: new Date(), ...data }
+        const row = { id: `log-${++seq}`, at: new Date(), outcome: "ok", ...data }
         state.logs.push(row)
         return { id: row.id }
       },

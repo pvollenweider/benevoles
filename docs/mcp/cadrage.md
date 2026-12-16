@@ -129,4 +129,4 @@ Serveur MCP dans l'application Next.js, sur une route dédiée, appelant les fon
 
 Pentest interne fait le 15 décembre 2026 sur le staging : 22 contrôles sur 22, rapport dans `docs/mcp/pentest-2026-12-15.md`. La sortie réseau était déjà ouverte, aucun changement nécessaire.
 
-Avant tout pilote : essai de bout en bout avec un vrai client sur le staging, puis audit indépendant. Le lot 4 (brouillons de messages) ne commence qu'après.
+Avant tout pilote : essai de bout en bout avec un vrai client sur le staging, puis audit indépendant. L'audit externe du 16 décembre 2026 tient lieu d'audit indépendant (décision du mainteneur du 16 décembre) ; ses constats A3, A4 et E3 sont corrigés. Le lot 4 (brouillons de messages) ne commence qu'après.

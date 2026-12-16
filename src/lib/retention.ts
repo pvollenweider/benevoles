@@ -173,7 +173,7 @@ export const RETENTION: readonly RetentionEntry[] = [
     public: true,
   },
   {
-    data: "Journal des appels des assistants IA : date, organisation, organisateur, assistant, type d'appel et outil appelé ; jamais le contenu des réponses ni l'adresse IP",
+    data: "Journal des appels des assistants IA : date, organisation, organisateur, assistant, type d'appel, outil appelé et suite donnée (servi, ou motif du refus) ; jamais le contenu des réponses ni l'adresse IP",
     purpose: "Pouvoir retracer ce qu'un assistant a consulté, et en répondre",
     duration: `${d.mcpAccessLog} jours après l'appel`,
     trigger: "appel d'un assistant IA",

@@ -335,6 +335,23 @@ export async function pruneMcpAuthorisations(now = new Date()): Promise<{ codes:
   return { codes, tokens: accessTokens + deadFamilies.count, logs }
 }
 
+/**
+ * Why a call with a valid token was refused (audit E3), stored in McpAccessLog.outcome; « ok » for
+ * a served call. A probe of the tools a client has no right to, or a client over its rate limit,
+ * leaves a trace. Requests refused before the token is read (no token, bad token, over the limit
+ * per address) belong to no organisation and are not logged here.
+ */
+export type McpLogOutcome = "ok" | "rate_limited_grant" | "rate_limited_org" | "unknown_tool" | "insufficient_scope" | "personal_data_refused" | "daily_cap"
+
+/**
+ * Writes the log line of a refused call: no itemCount, so it takes nothing from the daily cap. Best
+ * effort: the call is refused whether or not the line is written, so a failure is reported, never
+ * thrown. The caller bounds how many it writes (MCP_LIMITS.refusalLogPerGrant).
+ */
+export async function logMcpRefusal(entry: McpAccessEntry, outcome: Exclude<McpLogOutcome, "ok">): Promise<void> {
+  await prisma.mcpAccessLog.create({ data: { organizationId: entry.organizationId, adminUserId: entry.adminUserId, clientId: entry.clientId.slice(0, 500), method: entry.method.slice(0, 100), tool: entry.tool?.slice(0, 100) ?? null, itemCount: null, outcome }, select: { id: true } })
+}
+
 /** Writes one access log line and returns its id. Throws when it cannot: the caller refuses the call (fail-closed). */
 export async function logMcpAccess(entry: McpAccessEntry): Promise<string> {
   const row = await prisma.mcpAccessLog.create({ data: { organizationId: entry.organizationId, adminUserId: entry.adminUserId, clientId: entry.clientId.slice(0, 500), method: entry.method.slice(0, 100), tool: entry.tool?.slice(0, 100) ?? null, itemCount: entry.itemCount ?? null }, select: { id: true } })
