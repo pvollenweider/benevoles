@@ -26,6 +26,11 @@ describe("signOutOfAdmin (Sentry 168462385)", () => {
     await expect(first).resolves.toBeUndefined()
   })
 
+  it("accepts a signOut that gives back no promise (as test stubs do)", async () => {
+    signOut.mockReturnValue(undefined)
+    await expect(signOutOfAdmin()).resolves.toBeUndefined()
+  })
+
   it("never leaves an unhandled rejection, and lets a failed sign-out be tried again", async () => {
     signOut.mockRejectedValueOnce(new TypeError("Load failed"))
     await expect(signOutOfAdmin()).resolves.toBeUndefined()
