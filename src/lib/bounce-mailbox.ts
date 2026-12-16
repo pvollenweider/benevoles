@@ -6,7 +6,7 @@ import type { PrismaClient } from "@/generated/prisma/client"
 import { prisma } from "./prisma"
 import { env } from "./env"
 import { reportError } from "./report-error"
-import { imapErrorTags } from "./imap-error-tags"
+import { imapErrorTags, isTransientImapFailure } from "./imap-error-tags"
 import { addressHash } from "./notifications/smtp-outcome"
 import { outboxMessageHost } from "./notifications/outbox-message-id"
 import { bounceMailboxConfigFrom, type BounceMailboxConfig } from "./bounce-mailbox-config"
@@ -534,7 +534,7 @@ export async function processDeferredBounces(deps: ProcessDeferredBouncesDeps = 
   const db = deps.db ?? prisma
   const now = deps.now ?? new Date()
   const report = deps.report ?? reportError("deferred_bounces.scan", imapErrorTags)
-  const previous = await db.jobRun.findUnique({ where: { job: BOUNCE_JOB }, select: { summary: true } }).catch(() => null)
+  const previous = await db.jobRun.findUnique({ where: { job: BOUNCE_JOB }, select: { summary: true, ok: true } }).catch(() => null)
   if (!(await claimBounceRun(db, now))) return { configured: true, skipped: "overlap", ...ZERO_COUNTS }
 
   let result: BounceScanResult
@@ -544,7 +544,10 @@ export async function processDeferredBounces(deps: ProcessDeferredBouncesDeps = 
       ? await deps.scan(config)
       : await scanBounceMailbox(config, { analyze: deferredBounceAnalyzer({ db, now }) })
   } catch (e) {
-    report(e)
+    // A temporary refusal after a good run is retried by the next run (15 minutes later): logged,
+    // not reported. Two failures in a row are reported, whatever their kind.
+    if (isTransientImapFailure(e) && previous?.ok === true) console.warn("[deferred_bounces.scan] temporary IMAP refusal, retried at the next run")
+    else report(e)
     result = { ...ZERO_COUNTS, errors: 1, processedFolder: config.processedFolder }
     // No raw error text: it may name a server or an address, and tells the operator nothing useful.
     error = "Lecture de la boîte des rejets impossible."
