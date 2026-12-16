@@ -169,6 +169,15 @@ describe("list_question_answers (read:answers)", () => {
     expect(diet.answer).toMatchObject({ untrusted: true, text: expect.stringContaining("Végétarien") })
     expect(r.items.find((i) => i.questionId === "q-tshirt" && i.firstName === "Léa")).toMatchObject({ answer: ["M"], status: "confirmé" })
   })
+  it("marks a free-text answer in the summary lines too, not only in the items (audit A1)", async () => {
+    const r = await tools.questionAnswers("org-a", "ev-a1", {})
+    const textRows = r.questions.find((q) => q.questionId === "q-diet")!.rows.filter((row) => row.kind === "text")
+    expect(textRows.length).toBeGreaterThan(0)
+    for (const row of textRows) expect(row.answer).toMatchObject({ untrusted: true, text: expect.stringContaining("Végétarien") })
+    expect(JSON.stringify(r.questions)).not.toMatch(/"answer":"Végétarien/)
+    // Choice lines are the organisation's own options, given as they are.
+    expect(r.questions.find((q) => q.questionId === "q-tshirt")!.rows.find((row) => row.kind === "option")!.answer).toEqual(expect.any(String))
+  })
   it("never reads another organisation's questions, and gives nothing for an anonymised event", async () => {
     await expect(tools.questionAnswers("org-a", "ev-b1", {})).rejects.toThrow(tools.McpToolError)
     expect(await tools.questionAnswers("org-a", "ev-a0", {})).toMatchObject({ questions: [], items: [], total: 0 })

@@ -48,6 +48,11 @@ export async function POST(req: Request) {
     return Response.json({ jsonrpc: "2.0", error: { code: -32700, message: "Parse error" }, id: null }, { status: 400 })
   }
 
+  // One message per request, as on /api/mcp: a batch would run many searches under one count of
+  // the per-address limit (audit A2).
+  if (Array.isArray(parsedBody) || !parsedBody || typeof parsedBody !== "object") {
+    return Response.json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Invalid request: one JSON-RPC message per request" } }, { status: 400 })
+  }
   const server = buildPublicMcpServer(sources())
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true })
   try {

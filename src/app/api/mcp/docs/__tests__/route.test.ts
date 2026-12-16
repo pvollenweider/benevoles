@@ -95,6 +95,11 @@ describe("POST /api/mcp/docs", () => {
     expect((await bad.json()).error.code).toBe(-32700)
   })
 
+  it("refuses a JSON-RPC batch, so one request is one call under the per-address limit (audit A2)", async () => {
+    const res = await call([tool("search_documentation", { query: "liste" }), tool("search_documentation", { query: "créneau" }), rpc("tools/list")])
+    expect(res.status).toBe(400)
+    expect((await res.json()).error.code).toBe(-32600)
+  })
   it("stops reading a streamed body without a length as soon as it passes the limit (security review F2)", async () => {
     let pulled = 0
     const chunk = new TextEncoder().encode("x".repeat(4096))

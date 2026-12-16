@@ -325,6 +325,7 @@ export async function questionAnswers(organizationId: string, eventId: string, o
   }))
   const questions = summary.questions
     .filter((q) => !opts.questionId || q.id === opts.questionId)
-    .map((q) => ({ questionId: q.id, label: q.label, type: q.type, rows: q.rows, ...(q.condition ? { condition: q.condition } : {}), ...(q.scope ? { scope: q.scope } : {}) }))
+    // A text question's summary lines hold what volunteers typed: cut and marked, like the items (audit A1).
+    .map((q) => ({ questionId: q.id, label: q.label, type: q.type, rows: q.rows.map((r) => (r.kind === "text" ? { ...r, answer: untrustedText(r.answer) } : r)), ...(q.condition ? { condition: q.condition } : {}), ...(q.scope ? { scope: q.scope } : {}) }))
   return { ...head, ...VOLUNTEER_FIELDS, confirmedPeople: summary.confirmedCount, waitingPeople: summary.waitingCount, questions, ...pageOf(items, listed.length, window) }
 }
