@@ -186,15 +186,21 @@ export async function resolveMcpClient(clientId: string, fetchImpl: typeof undic
   if (!reader) throw new McpClientError("client metadata is empty")
   const chunks: Uint8Array[] = []
   let size = 0
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) break
-    size += value.byteLength
-    if (size > MAX_DOCUMENT_BYTES) {
-      await reader.cancel()
-      throw new McpClientError("client metadata too large")
+  // Reading the body can fail too, at the 3-second timeout or when the server cuts the connection:
+  // that is a client that could not be identified, never a server error (audit E2).
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      size += value.byteLength
+      if (size > MAX_DOCUMENT_BYTES) {
+        await reader.cancel().catch(() => undefined)
+        throw new McpClientError("client metadata too large")
+      }
+      chunks.push(value)
     }
-    chunks.push(value)
+  } catch (error) {
+    throw error instanceof McpClientError ? error : new McpClientError("client metadata could not be read")
   }
   let doc: unknown
   try {

@@ -107,6 +107,12 @@ describe("client metadata documents", () => {
     await expect(resolveMcpClient(ID, (async () => new Response("<html>", { status: 200 })) as never)).rejects.toThrow(/not JSON/)
     await expect(resolveMcpClient(ID, (async () => { throw new Error("ECONNREFUSED") }) as never)).rejects.toThrow(McpClientError)
   })
+  it("a body that fails while being read (timeout, cut connection) is a client that could not be identified, not a server error (audit E2)", async () => {
+    clearMcpClientCache()
+    const failing = (error: unknown) => (async () => new Response(new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode("{\"client_id\":")); c.error(error) } }), { status: 200 })) as never
+    await expect(resolveMcpClient(ID, failing(new DOMException("The operation was aborted due to timeout", "TimeoutError")))).rejects.toThrow(McpClientError)
+    await expect(resolveMcpClient(ID, failing(new Error("socket hang up")))).rejects.toThrow(/could not be read/)
+  })
 })
 
 describe("checkAuthorizeRequest", () => {
