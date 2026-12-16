@@ -138,6 +138,32 @@ describe("processDeferredBounces", () => {
     expect(reportErrorFactory).toHaveBeenCalledWith("deferred_bounces.scan", imapErrorTags)
   })
 
+  it("logs a temporary IMAP refusal after a good run, and reports it when the previous run failed too", async () => {
+    const unavailable = Object.assign(new Error("Command failed"), { responseStatus: "NO", serverResponseCode: "UNAVAILABLE", executedCommand: "A1 AUTHENTICATE PLAIN" })
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined)
+    const report = vi.fn()
+    mocks.findUnique.mockResolvedValue({ summary: null, ok: true })
+    const first = await run({ scan: vi.fn().mockRejectedValue(unavailable), report })
+    expect(report).not.toHaveBeenCalled()
+    expect(warn).toHaveBeenCalledOnce()
+    // Still recorded as a failed run, for the health page and the next run.
+    expect(first).toMatchObject({ errors: 1, error: "Lecture de la boîte des rejets impossible." })
+    expect(mocks.update.mock.calls.at(-1)![0].data).toMatchObject({ ok: false })
+
+    mocks.findUnique.mockResolvedValue({ summary: null, ok: false })
+    await run({ scan: vi.fn().mockRejectedValue(unavailable), report })
+    expect(report).toHaveBeenCalledOnce()
+    warn.mockRestore()
+  })
+
+  it("reports a refused password at once, even after a good run", async () => {
+    const refused = Object.assign(new Error("Command failed"), { responseStatus: "NO", serverResponseCode: "AUTHENTICATIONFAILED", authenticationFailed: true })
+    const report = vi.fn()
+    mocks.findUnique.mockResolvedValue({ summary: null, ok: true })
+    await run({ scan: vi.fn().mockRejectedValue(refused), report })
+    expect(report).toHaveBeenCalledOnce()
+  })
+
   it("reports a mailbox/connection failure without recording the raw error text", async () => {
     const report = vi.fn()
     const scan = vi.fn().mockRejectedValue(new Error("AUTHENTICATIONFAILED notifications@benevol.app secret leaked?"))
