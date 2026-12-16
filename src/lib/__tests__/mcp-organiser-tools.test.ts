@@ -57,7 +57,7 @@ describe("tools read the token's organisation only", () => {
 describe("get_staffing", () => {
   it("says what the staffing page says, counted by the database", async () => {
     const s = await tools.getStaffing("org-a", "ev-a1")
-    expect(s.totals).toMatchObject({ shifts: 3, capacity: 9, active: 4, waiting: 1 })
+    expect(s.totals).toMatchObject({ shifts: 3, capacity: 9, active: 4, waiting: 2 })
     expect(s.belowMinimum.map((l) => l.shiftId)).toEqual(["sh-1"])
     expect(s.underfilled.map((l) => l.shiftId)).toContain("sh-3")
     expect(JSON.stringify(s)).not.toContain("Léa")
@@ -97,7 +97,7 @@ describe("list_registrations", () => {
   it("pages from the database, with a total", async () => {
     const page = await tools.listRegistrations("org-a", "ev-a1", { limit: 2 })
     expect(page.items).toHaveLength(2)
-    expect(page).toMatchObject({ total: 5, cursor: "2" })
+    expect(page).toMatchObject({ total: 6, cursor: "2" })
   })
 })
 
@@ -118,3 +118,36 @@ describe("get_registration_contacts", () => {
     expect((await tools.registrationContacts("org-a", "ev-a0", {})).items).toEqual([])
   })
 })
+
+describe("what the first test campaign on staging asked for (#1742)", () => {
+  it("list_events leaves cancelled shifts out of the count, like every other tool", async () => {
+    const events = await tools.listEvents("org-a", {})
+    expect(events.items.find((e) => e.id === "ev-a1")).toMatchObject({ shifts: 3 })
+    expect((await tools.listShifts("org-a", "ev-a1", {})).total).toBe(3)
+  })
+  it("get_staffing names the sectors and, with the right to see registrations, their leaders", async () => {
+    const without = await tools.getStaffing("org-a", "ev-a1")
+    expect(without.sectors).toEqual([{ sector: "Restauration", shifts: 1, leaders: 1 }])
+    expect(JSON.stringify(without)).not.toContain("Aeby")
+    const withNames = await tools.getStaffing("org-a", "ev-a1", { leaderNames: true })
+    expect(withNames.sectors).toEqual([{ sector: "Restauration", shifts: 1, leaders: 1, leaderNames: ["Frédéric Aeby"] }])
+    expect(withNames.belowMinimum.find((l) => l.shiftId === "sh-1")).toMatchObject({ sector: "Restauration" })
+  })
+  it("tells a spot on offer from a queue, and gives its deadline", async () => {
+    const shifts = await tools.listShifts("org-a", "ev-a1", {})
+    expect(shifts.items.find((s) => s.shiftId === "sh-3")).toMatchObject({ waiting: 1, offered: 1 })
+    expect(shifts.items.find((s) => s.shiftId === "sh-1")).toMatchObject({ sector: "Restauration", waiting: 1, offered: 0 })
+    const regs = await tools.listRegistrations("org-a", "ev-a1", {})
+    expect(regs.items.find((r) => r.registrationId === "r-6")).toMatchObject({ status: "place proposée", offerExpiresAt: "2027-06-18T10:00:00.000Z" })
+    expect(regs.items.find((r) => r.registrationId === "r-2")).toMatchObject({ offerExpiresAt: null })
+  })
+  it("says why a name is missing, and links the same person across events without contact data", async () => {
+    const regs = await tools.listRegistrations("org-a", "ev-a1", {})
+    expect(regs.items.find((r) => r.registrationId === "r-5")).toMatchObject({ firstName: null, volunteerId: null, nameHidden: "Données effacées à la demande de la personne" })
+    expect(regs.items.find((r) => r.registrationId === "r-2")).toMatchObject({ volunteerId: "vol-paul" })
+    expect(regs.items.find((r) => r.registrationId === "r-2")).not.toHaveProperty("nameHidden")
+    const old = await tools.listRegistrations("org-a", "ev-a0", {})
+    expect(old.items[0]).toMatchObject({ volunteerId: null, nameHidden: "Événement anonymisé : noms retirés" })
+  })
+})
+

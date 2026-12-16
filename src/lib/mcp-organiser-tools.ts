@@ -58,17 +58,22 @@ export function isRealDay(value: string): boolean {
 const day = (d: Date) => d.toISOString().slice(0, 10)
 
 type ShiftFacts = { id: string; roleName: string; label: string; date: Date; startTime: string; endTime: string; capacity: number; minVolunteers: number | null; status: string; assignedOnly: boolean; sectorId: string | null }
-type Counts = Map<string, { active: number; waiting: number; requested: number }>
+// `waiting` counts the waitlist with the spots offered from it, as the « Où manque-t-il du monde ? » page
+// does; `offered` is that subset, so an assistant can tell a spot on offer from a queue.
+type Counts = Map<string, { active: number; waiting: number; requested: number; offered: number }>
 
 /** Live registrations of an event counted per shift and status, by the database. */
 async function countsByShift(db: ReturnType<typeof getOrgClient>, eventId: string): Promise<Counts> {
   const groups = await db.registration.groupBy({ by: ["shiftId", "status"], where: { eventId, status: { in: [...LIVE_STATUSES] } }, _count: { _all: true } })
   const counts: Counts = new Map()
   for (const g of groups) {
-    const c = counts.get(g.shiftId) ?? { active: 0, waiting: 0, requested: 0 }
+    const c = counts.get(g.shiftId) ?? { active: 0, waiting: 0, requested: 0, offered: 0 }
     if (g.status === "active") c.active += g._count._all
     else if (g.status === "requested") c.requested += g._count._all
-    else c.waiting += g._count._all
+    else {
+      c.waiting += g._count._all
+      if (g.status === "offered") c.offered += g._count._all
+    }
     counts.set(g.shiftId, c)
   }
   return counts
@@ -76,30 +81,50 @@ async function countsByShift(db: ReturnType<typeof getOrgClient>, eventId: strin
 
 /** The staffing facts of one shift, as the « Où manque-t-il du monde ? » page computes them. */
 export function staffingShiftOf(s: ShiftFacts, counts: Counts) {
-  const c = counts.get(s.id) ?? { active: 0, waiting: 0, requested: 0 }
+  const c = counts.get(s.id) ?? { active: 0, waiting: 0, requested: 0, offered: 0 }
   return {
     id: s.id, roleName: s.roleName, label: s.label, date: day(s.date), startTime: s.startTime, endTime: s.endTime,
     capacity: s.capacity, minVolunteers: s.minVolunteers, closed: s.status === "closed", assignedOnly: s.assignedOnly, ...c,
   }
 }
 
-const lineOut = (l: StaffingShiftLine) => ({
-  shiftId: l.id, role: l.roleName, label: l.label || null, date: l.date, start: l.startTime, end: l.endTime,
-  registered: l.active, capacity: l.capacity, minimum: l.minVolunteers ?? null, missing: l.missing, waiting: l.waiting, requested: l.requested ?? 0, state: l.state,
+/** What a staffing line carries beyond the page's own figures: its sector's name and the spots on offer. */
+type LineExtra = Map<string, { sector: string | null; offered: number }>
+
+const lineOut = (extra: LineExtra) => (l: StaffingShiftLine) => ({
+  shiftId: l.id, role: l.roleName, label: l.label || null, sector: extra.get(l.id)?.sector ?? null, date: l.date, start: l.startTime, end: l.endTime,
+  registered: l.active, capacity: l.capacity, minimum: l.minVolunteers ?? null, missing: l.missing, waiting: l.waiting, offered: extra.get(l.id)?.offered ?? 0, requested: l.requested ?? 0, state: l.state,
 })
+
+/** The event's sectors (archived ones left out) with their leaders: names only when `leaderNames`. */
+export type SectorFacts = { id: string; name: string; archivedAt: Date | null }
+export type LeaderFacts = { roleName: string | null; sectorId: string | null; name: string }
+export function sectorsOut(sectors: SectorFacts[], leaders: LeaderFacts[], shifts: { sectorId: string | null; status: string }[], leaderNames: boolean) {
+  return sectors.filter((s) => s.archivedAt === null).map((s) => {
+    const own = leaders.filter((l) => l.sectorId === s.id)
+    return {
+      sector: s.name,
+      shifts: shifts.filter((sh) => sh.sectorId === s.id && sh.status !== "cancelled").length,
+      leaders: own.length,
+      ...(leaderNames ? { leaderNames: own.map((l) => l.name) } : {}),
+    }
+  })
+}
 
 const LINES_MAX = 50
 
 /** What `get_staffing` answers: the headline, the totals and the shifts to act on, like the page. */
-export function staffingAnswer(shifts: ShiftFacts[], counts: Counts, leaderRoles: string[]) {
+export function staffingAnswer(shifts: ShiftFacts[], counts: Counts, leaderRoles: string[], sectorNames: Map<string, string> = new Map()) {
   const summary = staffingSummary(shifts.filter((s) => s.status !== "cancelled").map((s) => staffingShiftOf(s, counts)), leaderRoles)
+  const extra: LineExtra = new Map(shifts.map((s) => [s.id, { sector: s.sectorId ? sectorNames.get(s.sectorId) ?? null : null, offered: counts.get(s.id)?.offered ?? 0 }]))
+  const out = lineOut(extra)
   return {
     headline: staffingHeadline(summary.totals),
     totals: summary.totals,
-    belowMinimum: summary.belowMinimum.slice(0, LINES_MAX).map(lineOut),
-    underfilled: summary.underfilled.slice(0, LINES_MAX).map(lineOut),
+    belowMinimum: summary.belowMinimum.slice(0, LINES_MAX).map(out),
+    underfilled: summary.underfilled.slice(0, LINES_MAX).map(out),
     emptyRoles: summary.emptyRoles.slice(0, LINES_MAX),
-    waitlisted: summary.waitlisted.slice(0, LINES_MAX).map(lineOut),
+    waitlisted: summary.waitlisted.slice(0, LINES_MAX).map(out),
     rolesWithoutLeader: summary.usesLeaders ? summary.rolesWithoutLeader.slice(0, LINES_MAX) : [],
   }
 }
@@ -130,24 +155,30 @@ export async function listEvents(organizationId: string, opts: { includePast?: b
       where,
       // Upcoming first in date order; with the past included, the most recent first.
       orderBy: opts.includePast ? [{ startDate: "desc" }, { id: "asc" }] : [{ startDate: "asc" }, { id: "asc" }],
-      select: { id: true, title: true, startDate: true, endDate: true, publicStatus: true, location: true, registrationsOpen: true, _count: { select: { shifts: true } } },
+      // Cancelled shifts are left out of the count, as every other tool leaves them out.
+      select: { id: true, title: true, startDate: true, endDate: true, publicStatus: true, location: true, registrationsOpen: true, _count: { select: { shifts: { where: { status: { not: "cancelled" } } } } } },
       ...window,
     }),
   ])
   return pageOf(events.map((e) => ({ id: e.id, title: e.title, start: day(e.startDate), end: day(e.endDate), status: e.publicStatus, location: e.location, registrationsOpen: e.registrationsOpen, shifts: e._count.shifts })), total, window)
 }
 
-export async function getStaffing(organizationId: string, eventId: string) {
+export async function getStaffing(organizationId: string, eventId: string, opts: { leaderNames?: boolean } = {}) {
   const { db, event } = await ownEvent(organizationId, eventId)
   const [full, counts] = await Promise.all([
     db.event.findFirst({
       where: { id: event.id },
-      select: { shifts: { select: SHIFT_FIELDS, take: MCP_MAX_SHIFTS, orderBy: [{ date: "asc" }, { startTime: "asc" }, { id: "asc" }] }, sectorLeaders: { select: { roleName: true, sectorId: true } }, sectors: { select: { id: true, archivedAt: true } } },
+      select: { shifts: { select: SHIFT_FIELDS, take: MCP_MAX_SHIFTS, orderBy: [{ date: "asc" }, { startTime: "asc" }, { id: "asc" }] }, sectorLeaders: { select: { roleName: true, sectorId: true, name: true } }, sectors: { select: { id: true, name: true, archivedAt: true }, orderBy: [{ displayOrder: "asc" }, { id: "asc" }] } },
     }),
     countsByShift(db, event.id),
   ])
   if (!full) throw new McpToolError("Événement introuvable dans votre organisation.")
-  return { event: { id: event.id, title: event.title }, ...staffingAnswer(full.shifts, counts, leaderRoleNamesOf(full.sectorLeaders, full.shifts, full.sectors)) }
+  const sectorNames = new Map(full.sectors.map((s) => [s.id, s.name]))
+  return {
+    event: { id: event.id, title: event.title },
+    sectors: sectorsOut(full.sectors, full.sectorLeaders, full.shifts, opts.leaderNames === true),
+    ...staffingAnswer(full.shifts, counts, leaderRoleNamesOf(full.sectorLeaders, full.shifts, full.sectors), sectorNames),
+  }
 }
 
 export async function listShifts(organizationId: string, eventId: string, opts: { date?: string; cursor?: string; limit?: number }) {
@@ -157,14 +188,14 @@ export async function listShifts(organizationId: string, eventId: string, opts: 
   const window = pageWindow(opts.cursor, opts.limit)
   const [total, shifts, counts] = await Promise.all([
     db.shift.count({ where }),
-    db.shift.findMany({ where, orderBy: [{ date: "asc" }, { startTime: "asc" }, { roleName: "asc" }, { id: "asc" }], select: SHIFT_FIELDS, ...window }),
+    db.shift.findMany({ where, orderBy: [{ date: "asc" }, { startTime: "asc" }, { roleName: "asc" }, { id: "asc" }], select: { ...SHIFT_FIELDS, sector: { select: { name: true } } }, ...window }),
     countsByShift(db, event.id),
   ])
   const lines = staffingSummary(shifts.map((s) => staffingShiftOf(s, counts)), [])
   const state = new Map([...lines.underfilled, ...lines.full, ...lines.waitlisted].map((l) => [l.id, l.state]))
   const rows = shifts.map((s) => {
     const f = staffingShiftOf(s, counts)
-    return { shiftId: s.id, role: s.roleName, label: s.label || null, date: f.date, start: s.startTime, end: s.endTime, registered: f.active, capacity: s.capacity, minimum: s.minVolunteers, waiting: f.waiting, requested: f.requested, closed: f.closed, state: state.get(s.id) ?? null }
+    return { shiftId: s.id, role: s.roleName, label: s.label || null, sector: s.sector?.name ?? null, date: f.date, start: s.startTime, end: s.endTime, registered: f.active, capacity: s.capacity, minimum: s.minVolunteers, waiting: f.waiting, offered: f.offered, requested: f.requested, closed: f.closed, state: state.get(s.id) ?? null }
   })
   return { event: { id: event.id, title: event.title }, ...pageOf(rows, total, window) }
 }
@@ -182,9 +213,9 @@ export async function listRegistrations(organizationId: string, eventId: string,
       where,
       orderBy: REGISTRATION_ORDER,
       select: {
-        id: true, status: true, waitingPosition: true, checkedInAt: true, attendanceStatus: true,
+        id: true, status: true, waitingPosition: true, waitingExpiresAt: true, checkedInAt: true, attendanceStatus: true,
         shift: { select: { id: true, roleName: true, label: true, date: true, startTime: true, endTime: true } },
-        volunteer: { select: { firstName: true, lastName: true, erasedAt: true } },
+        volunteer: { select: { id: true, firstName: true, lastName: true, erasedAt: true } },
       },
       ...window,
     }),
@@ -192,14 +223,20 @@ export async function listRegistrations(organizationId: string, eventId: string,
   ])
   const anonymised = event.personalDataAnonymizedAt !== null
   const items = rows.map((r) => {
-    const hidden = anonymised || r.volunteer.erasedAt !== null
+    const erased = r.volunteer.erasedAt !== null
+    const hidden = anonymised || erased
     return {
       registrationId: r.id,
+      // The same person across events (an internal id, never contact data); hidden with the name.
+      volunteerId: hidden ? null : r.volunteer.id,
       firstName: hidden ? null : r.volunteer.firstName,
       lastName: hidden ? null : r.volunteer.lastName,
+      ...(hidden ? { nameHidden: erased ? "Données effacées à la demande de la personne" : "Événement anonymisé : noms retirés" } : {}),
       status: STATUS_LABEL[r.status] ?? r.status,
       // Rank in the shift's waitlist, as the volunteer sees it on their page; the first is offered a freed spot.
       waitlistPosition: r.status === "waiting" ? r.waitingPosition ?? null : null,
+      // A spot offered from the waitlist: taken by the person before this time, or passed to the next one.
+      offerExpiresAt: r.status === "offered" ? r.waitingExpiresAt?.toISOString() ?? null : null,
       attendance: r.status === "active" ? ATTENDANCE_LABELS[attendanceStateOf(r)] : null,
       shift: { shiftId: r.shift.id, role: r.shift.roleName, label: r.shift.label || null, date: day(r.shift.date), start: r.shift.startTime, end: r.shift.endTime },
     }

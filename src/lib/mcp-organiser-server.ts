@@ -19,7 +19,7 @@ import { SITE_NAME } from "@/lib/seo-metadata"
  */
 
 // How a shift is counted, as on the « Où manque-t-il du monde ? » page (src/lib/staffing.ts).
-const STAFFING_FIELDS = " Champs : registered = bénévoles confirmés ; requested = demandes à valider, qui retiennent leur place ; waiting = liste d'attente, qui ne prend aucune place ; state « full » quand confirmés et demandes remplissent les places, « below_minimum » ou « minimum_reached » face au minimum, « open » sans minimum."
+const STAFFING_FIELDS = " Champs : registered = bénévoles confirmés ; requested = demandes à valider, qui retiennent leur place ; waiting = liste d'attente, qui ne prend aucune place, places proposées comprises ; offered = parmi elles, les places proposées à une personne de la liste, en attente de sa réponse ; sector = secteur du créneau, s'il y en a ; state « full » quand confirmés et demandes remplissent les places, « below_minimum » ou « minimum_reached » face au minimum, « open » sans minimum."
 export const MCP_ORGANISER_SERVER_INFO = { name: "benevol-app", title: `${SITE_NAME} : votre organisation`, version: "0.2.0" } as const
 
 /** The scope each tool needs. A tool missing here cannot be called: the route answers « Unknown tool » (tested). */
@@ -90,17 +90,17 @@ export function buildOrganiserMcpServer(auth: McpAuth, countItems: ItemCounter =
 
   server.registerTool("list_events", {
     title: "Lister les événements",
-    description: "Liste les événements de l'organisation : titre, dates, statut, nombre de créneaux. Par défaut ceux qui ne sont pas terminés.",
+    description: "Liste les événements de l'organisation : titre, dates, statut, nombre de créneaux (les créneaux annulés ne sont pas comptés). Par défaut ceux qui ne sont pas terminés.",
     inputSchema: { includePast: z.boolean().optional().describe("Inclure les événements terminés"), ...pageArgs },
     annotations: readOnly,
   }, async (args) => answer(() => listEvents(auth.organizationId, args)))
 
   server.registerTool("get_staffing", {
     title: "Où manque-t-il du monde ?",
-    description: "Pour un événement : le bilan des places, les créneaux sous le minimum, ceux qui ont des places libres, les postes vides et les listes d'attente, comme la page « Où manque-t-il du monde ? »." + STAFFING_FIELDS,
+    description: "Pour un événement : le bilan des places, les créneaux sous le minimum, ceux qui ont des places libres, les postes vides et les listes d'attente, comme la page « Où manque-t-il du monde ? ». sectors : les secteurs de l'événement, leur nombre de créneaux et de responsables (leurs noms avec le droit de voir les inscriptions) ; rolesWithoutLeader : les postes sans responsable, ni de poste ni de secteur." + STAFFING_FIELDS,
     inputSchema: { eventId },
     annotations: readOnly,
-  }, async (args) => answer(() => getStaffing(auth.organizationId, args.eventId)))
+  }, async (args) => answer(() => getStaffing(auth.organizationId, args.eventId, { leaderNames: auth.scopes.includes("read:registrations") })))
 
   server.registerTool("list_shifts", {
     title: "Lister les créneaux",
@@ -111,7 +111,7 @@ export function buildOrganiserMcpServer(auth: McpAuth, countItems: ItemCounter =
 
   server.registerTool("list_registrations", {
     title: "Lister les inscriptions",
-    description: "Les inscriptions d'un événement : prénom, nom, créneau, statut, rang en liste d'attente (waitlistPosition : la place libérée est proposée d'abord au rang 1) et présence. Sans email, téléphone ni commentaire.",
+    description: "Les inscriptions d'un événement : prénom, nom, créneau, statut, rang en liste d'attente (waitlistPosition : la place libérée est proposée d'abord au rang 1), échéance d'une place proposée (offerExpiresAt) et présence. volunteerId identifie la même personne d'un événement à l'autre. Un nom absent est expliqué par nameHidden (données effacées à la demande de la personne, ou événement anonymisé). Sans email, téléphone ni commentaire.",
     inputSchema: { eventId, shiftId: z.string().min(1).max(64).optional().describe("Limiter à un créneau"), ...pageArgs },
     annotations: readOnly,
   }, async (args) => answer(() => listRegistrations(auth.organizationId, args.eventId, args)))
