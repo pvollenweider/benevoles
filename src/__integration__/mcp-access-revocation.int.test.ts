@@ -88,10 +88,14 @@ describe.skipIf(!url)("MCP authorisations follow the organisation's state (audit
   it("switching the connector off for the platform deletes every grant in the same transaction", async () => {
     const s = await space("global")
     expect((await consentOf(s)).ok).toBe(true)
-    const deleted = await prisma.$transaction((tx) => setMcpGlobalSwitch(tx, false))
-    expect(deleted).toBeGreaterThanOrEqual(1)
+    const off = await prisma.$transaction((tx) => setMcpGlobalSwitch(tx, false))
+    expect(off.state === "closed" && off.deleted).toBeGreaterThanOrEqual(1)
     expect(await prisma.mcpGrant.count({ where: { organizationId: s.org.id } })).toBe(0)
     expect(await consentOf(s)).toEqual({ ok: false, reason: "closed" })
-    await prisma.$transaction((tx) => setMcpGlobalSwitch(tx, true))
+    const on = await prisma.$transaction((tx) => setMcpGlobalSwitch(tx, true))
+    expect(on.state).toBe("opened")
+    // A second « on » keeps the opening date: it must not kill the tokens issued since.
+    const again = await prisma.$transaction((tx) => setMcpGlobalSwitch(tx, true))
+    expect(again).toEqual({ state: "already_open", since: on.state === "opened" ? on.since : null })
   })
 })

@@ -10,8 +10,9 @@
  *
  * - off: closes the connector and deletes every grant of every organisation, with its codes and
  *   tokens, in one transaction. The incident switch: nothing issued before survives it.
- * - on: opens the connector from now (`since`). Codes and token families issued before are refused
- *   even if a grant was left behind; each organiser consents again.
+ * - on: opens the connector from now (`since`, from the database clock). Codes and token families
+ *   issued before are refused even if a grant was left behind; each organiser consents again.
+ *   Changes nothing when the connector is already open.
  * - status: prints the stored value and the number of grants, changes nothing.
  *
  * Never write `mcp.organiserConnector` by hand: a value without `since` keeps the connector closed
@@ -37,8 +38,10 @@ async function main() {
     console.log(`Connector: ${sw.open ? `open since ${sw.since!.toISOString()}` : "closed"}; stored value: ${JSON.stringify(row?.value ?? null)}; grants: ${await prisma.mcpGrant.count()}`)
     return
   }
-  const deleted = await prisma.$transaction((tx) => setMcpGlobalSwitch(tx, action === "on"))
-  console.log(action === "on" ? "Connector open from now: older codes and tokens stay refused." : `Connector closed; ${deleted} grant(s) deleted with their tokens.`)
+  const result = await prisma.$transaction((tx) => setMcpGlobalSwitch(tx, action === "on"))
+  if (result.state === "opened") console.log(`Connector open since ${result.since.toISOString()}: older codes and tokens stay refused.`)
+  else if (result.state === "already_open") console.log(`Connector already open since ${result.since.toISOString()}; nothing changed.`)
+  else console.log(`Connector closed; ${result.deleted} grant(s) deleted with their tokens.`)
 }
 
 main().finally(() => prisma.$disconnect())

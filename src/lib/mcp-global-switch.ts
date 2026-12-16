@@ -13,7 +13,8 @@
  * reviving old tokens.
  *
  * The operator switches with `scripts/mcp-connector-switch.ts`, which writes the value and, when
- * switching off, deletes every grant in the same transaction (`setMcpGlobalSwitch`).
+ * switching off, deletes every grant in the same transaction (`setMcpGlobalSwitch`). Switching on
+ * an open connector changes nothing; `since` comes from the database clock.
  *
  * No Prisma import: the operator script passes its own client.
  */
@@ -45,18 +46,35 @@ export function mcpGlobalSwitchValue(enabled: boolean, now: Date): { enabled: bo
 }
 
 type SwitchDb = {
+  $queryRaw(query: TemplateStringsArray, ...values: unknown[]): Promise<unknown>
   platformSetting: { upsert(args: { where: { key: string }; create: { key: string; value: object }; update: { value: object } }): Promise<unknown> }
   mcpGrant: { deleteMany(args: { where: Record<string, never> }): Promise<{ count: number }> }
 }
 
+export type McpSwitchResult =
+  | { state: "opened"; since: Date }
+  | { state: "already_open"; since: Date }
+  | { state: "closed"; deleted: number }
+
 /**
- * Switches the connector for the whole platform, in the caller's transaction. Off deletes every
- * grant, with its codes and tokens (cascade): switching on again asks every organiser to consent
- * again. Returns the number of grants deleted.
+ * Switches the connector for the whole platform, in the caller's transaction.
+ *
+ * - The switch row is locked first (`FOR UPDATE`): a consent, which reads it `FOR SHARE`, and a
+ *   second run of the script wait for this one.
+ * - On, when the connector is already open, changes nothing. Moving `since` forward would kill
+ *   every token while leaving the grants listed as valid under « Assistants IA ».
+ * - On otherwise takes `since` from the database clock, read after the lock, so the date does not
+ *   depend on the clock of the machine running the script. `now` overrides it in tests only.
+ * - Off deletes every grant, with its codes and tokens (cascade), even when already closed, so
+ *   leftovers go too: switching on again asks every organiser to consent again.
  */
-export async function setMcpGlobalSwitch(tx: SwitchDb, enabled: boolean, now: Date = new Date()): Promise<number> {
-  const value = mcpGlobalSwitchValue(enabled, now)
+export async function setMcpGlobalSwitch(tx: SwitchDb, enabled: boolean, now?: Date): Promise<McpSwitchResult> {
+  const rows = (await tx.$queryRaw`SELECT "value" FROM "PlatformSetting" WHERE "key" = ${MCP_GLOBAL_SETTING_KEY} FOR UPDATE`) as { value: unknown }[]
+  const current = parseMcpGlobalSwitch(rows[0]?.value)
+  if (enabled && current.open) return { state: "already_open", since: current.since! }
+  const at = now ?? ((await tx.$queryRaw`SELECT clock_timestamp() AS "now"`) as { now: Date }[])[0].now
+  const value = mcpGlobalSwitchValue(enabled, at)
   await tx.platformSetting.upsert({ where: { key: MCP_GLOBAL_SETTING_KEY }, create: { key: MCP_GLOBAL_SETTING_KEY, value }, update: { value } })
-  if (enabled) return 0
-  return (await tx.mcpGrant.deleteMany({ where: {} })).count
+  if (enabled) return { state: "opened", since: at }
+  return { state: "closed", deleted: (await tx.mcpGrant.deleteMany({ where: {} })).count }
 }
