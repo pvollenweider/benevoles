@@ -2133,6 +2133,10 @@ model McpAuthCode {
   scopes        String[]
   expiresAt     DateTime
   createdAt     DateTime @default(now())
+  // Set at the first exchange, with the token family it issued: the code row stays until it
+  // expires, so a replay is recognised and deletes that family (audit E5).
+  usedAt        DateTime?
+  family        String?
 
   grant McpGrant @relation(fields: [grantId], references: [id], onDelete: Cascade)
 
