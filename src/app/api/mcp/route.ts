@@ -9,6 +9,7 @@ import { MCP_PERSONAL_SCOPES } from "@/lib/mcp-oauth"
 import { logMcpAccess, mcpGloballyEnabled, recordMcpItems, reserveMcpCall, verifyMcpAccessToken } from "@/lib/mcp-oauth-store"
 import { MCP_DAILY_ITEM_CAP, MCP_PAGE_LIMIT } from "@/lib/mcp-organiser-tools"
 import { TOOL_RESERVATION, TOOL_SCOPES, buildOrganiserMcpServer } from "@/lib/mcp-organiser-server"
+import { MCP_LIMITS, limitMcpCaller } from "@/lib/mcp-rate-limits"
 import { getClientIp, rateLimit } from "@/lib/rate-limit"
 import { reportError } from "@/lib/report-error"
 
@@ -31,13 +32,17 @@ const docs = () => (cachedDocs ??= loadLlmsSources(true))
 
 type RpcMessage = { id?: unknown; method?: unknown; params?: { name?: unknown } }
 
+const slowDown = (retryAfter: number) => Response.json({ error: "slow_down" }, { status: 429, headers: { "Retry-After": String(retryAfter), "Cache-Control": "no-store" } })
+
 const rpcError = (id: string | number | null, code: number, message: string, status = 200) =>
   Response.json({ jsonrpc: "2.0", id, error: { code, message } }, { status, headers: { "Cache-Control": "no-store" } })
 
 export async function POST(req: Request) {
   if (!servesMcp(req) || !(await mcpGloballyEnabled())) return notFound()
-  const limit = await rateLimit(getClientIp(req), "mcp_organiser", 120, 60_000)
-  if (!limit.ok) return Response.json({ error: "slow_down" }, { status: 429, headers: { "Retry-After": String(limit.retryAfter) } })
+  // Before authentication, by address: wide, since a hosted assistant's provider shares its
+  // addresses between all its users (audit A3, src/lib/mcp-rate-limits.ts).
+  const limit = await rateLimit(getClientIp(req), "mcp_organiser", MCP_LIMITS.mcpPerAddress, 60_000)
+  if (!limit.ok) return slowDown(limit.retryAfter)
 
   const header = req.headers.get("authorization") ?? ""
   const match = /^Bearer ([^\s]+)$/i.exec(header)
@@ -45,6 +50,9 @@ export async function POST(req: Request) {
   if (!match) return unauthorizedChallenge()
   const auth = await verifyMcpAccessToken(match[1], mcpEndpoints().resource)
   if (!auth) return unauthorizedChallenge(undefined, "invalid_token")
+  // Then by grant and by organisation: one organisation never uses up another's budget.
+  const callerLimit = await limitMcpCaller(auth)
+  if (!callerLimit.ok) return slowDown(callerLimit.retryAfter)
 
   const raw = await readBodyLimited(req, MAX_BODY_BYTES)
   if (raw === null) return new Response(null, { status: 413 })

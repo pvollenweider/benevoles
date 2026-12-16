@@ -11,6 +11,10 @@ type Org = { id: string; name: string; active: boolean; mcpEnabled: boolean; sus
 export function createMcpFakeDb() {
   const state = {
     globalEnabled: true,
+    // When the operator last switched the connector on (audit A4): codes and families before it are refused.
+    globalSince: new Date(Date.UTC(2026, 0, 1)),
+    // A raw stored value instead of the one built from globalEnabled and globalSince (null: built).
+    globalValue: null as unknown,
     // The operator's open beta capabilities (« beta.capabilities »).
     openBeta: ["aiAssistants"] as string[],
     logBroken: false,
@@ -20,6 +24,8 @@ export function createMcpFakeDb() {
     codes: new Map<string, Code>(),
     tokens: new Map<string, Token>(),
     logs: [] as Record<string, unknown>[],
+    // The raw queries run, in order (row locks).
+    locks: [] as string[],
     clock: 0,
   }
   let seq = 0
@@ -37,10 +43,19 @@ export function createMcpFakeDb() {
     for (const [k, t] of state.tokens) if (t.grantId === id) state.tokens.delete(k)
   }
 
+  const switchRow = () => state.globalValue !== null ? { value: state.globalValue } : state.globalEnabled ? { value: { enabled: true, since: state.globalSince.toISOString() } } : null
+  const lockedOrg = (id: string) => {
+    const o = state.orgs.get(id)
+    return o ? { active: o.active, mcpEnabled: o.mcpEnabled, mcpPersonalDataAllowed: o.mcpPersonalDataAllowed ?? false, suspendedAt: o.suspendedAt ?? null } : null
+  }
+
   const db = {
     platformSetting: {
       findUnique: async ({ where }: { where: { key: string } }) =>
-        where.key === "beta.capabilities" ? { value: state.openBeta } : state.globalEnabled ? { value: { enabled: true } } : null,
+        where.key === "beta.capabilities" ? { value: state.openBeta } : switchRow(),
+      upsert: async ({ update }: { where: { key: string }; create: { value: object }; update: { value: object } }) => {
+        state.globalValue = update.value
+      },
     },
     organization: {
       findUnique: async ({ where }: { where: { id: string } }) => state.orgs.get(where.id) ?? null,
@@ -68,15 +83,16 @@ export function createMcpFakeDb() {
         const g = state.grants.get(where.id)
         return g && g.organizationId === where.organizationId ? g : null
       },
-      deleteMany: async ({ where }: { where: { id?: string; organizationId: string } }) => {
-        const doomed = [...state.grants.values()].filter((g) => g.organizationId === where.organizationId && (where.id === undefined || g.id === where.id))
+      deleteMany: async ({ where }: { where: { id?: string; organizationId?: string; adminUserId?: string } }) => {
+        const doomed = [...state.grants.values()].filter((g) => (where.organizationId === undefined || g.organizationId === where.organizationId) && (where.adminUserId === undefined || g.adminUserId === where.adminUserId) && (where.id === undefined || g.id === where.id))
         doomed.forEach((g) => deleteGrant(g.id))
         return { count: doomed.length }
       },
     },
     mcpAuthCode: {
       create: async ({ data }: { data: Omit<Code, "createdAt"> }) => {
-        state.codes.set(data.codeHash, { ...data, createdAt: stamp() })
+        // The real clock, like token families: both are compared with the switch's `since`.
+        state.codes.set(data.codeHash, { ...data, createdAt: new Date() })
       },
       findUnique: async ({ where }: { where: { codeHash: string } }) => {
         const c = state.codes.get(where.codeHash)
@@ -141,6 +157,14 @@ export function createMcpFakeDb() {
     },
     $transaction: async <T,>(fn: (tx: unknown) => Promise<T>) => fn(db),
     $executeRaw: async () => 0,
+    // The row locks of the consent and the owner's settings: the rows as they are now.
+    $queryRaw: async (strings: TemplateStringsArray, ...values: unknown[]) => {
+      const sql = strings.join("?")
+      state.locks.push(sql.replace(/\s+/g, " ").trim())
+      if (sql.includes('FROM "PlatformSetting"')) { const row = switchRow(); return row ? [row] : [] }
+      if (sql.includes('FROM "Organization"')) { const o = lockedOrg(values[0] as string); return o ? [o] : [] }
+      return []
+    },
   }
 
   /** A shift of the clock for every row created from now on, and the « now » to pass to the store. */

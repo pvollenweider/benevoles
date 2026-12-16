@@ -83,6 +83,9 @@ describe.skipIf(!url)("periodic check, ORG_INACTIVITY=on, on Postgres (#811, #11
 
   it("sends three confirmed messages in order, then deactivates after the announced day, and erases nothing", async () => {
     const { org } = await space("idle")
+    // Audit A4: an AI assistant's authorisation, deleted by the deactivation (not just refused).
+    const owner = await prisma.adminUser.findFirstOrThrow({ where: { organizationId: org.id } })
+    await prisma.mcpGrant.create({ data: { organizationId: org.id, adminUserId: owner.id, clientId: "https://claude.ai/oauth/mcp-oauth-client-metadata", clientName: "Claude", scopes: ["read:events"], sessionVersion: owner.sessionVersion } })
 
     expect(await night(at(0), org.id)).toMatchObject({ first: 1 })
     let state = await prisma.organization.findUniqueOrThrow({ where: { id: org.id } })
@@ -120,7 +123,9 @@ describe.skipIf(!url)("periodic check, ORG_INACTIVITY=on, on Postgres (#811, #11
 
     // Not on the 75th night (still the announced day in Zurich), the night after.
     expect(await night(at(75), org.id)).toMatchObject({ deactivated: 0 })
+    expect(await prisma.mcpGrant.count({ where: { organizationId: org.id } })).toBe(1)
     expect(await night(at(76), org.id)).toMatchObject({ deactivated: 1 })
+    expect(await prisma.mcpGrant.count({ where: { organizationId: org.id } })).toBe(0)
     state = await prisma.organization.findUniqueOrThrow({ where: { id: org.id } })
     expect(state).toMatchObject({ active: false, inactivityDeactivatedAt: at(76), inactivityNoticeAt: null, inactivityPlannedAt: null })
     expect(await prisma.orgKeepLink.count({ where: { organizationId: org.id } })).toBe(0)

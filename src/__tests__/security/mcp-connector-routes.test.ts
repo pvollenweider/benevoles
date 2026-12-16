@@ -77,8 +77,9 @@ const result = async (res: Response) => JSON.parse((await res.json()).result.con
 
 async function codeFor(scopes: ("read:events" | "read:registrations" | "read:contacts")[] = ["read:events"], user = "u-a", org = "org-a") {
   const p = pkce()
-  const code = await store.createAuthorizationCode({ adminUserId: user, organizationId: org, sessionVersion: 0, clientId: CLIENT, clientName: "Claude", scopes, redirectUri: REDIRECT, codeChallenge: p.challenge, resource: RESOURCE })
-  return { code, verifier: p.verifier }
+  const r = await store.createAuthorizationCode({ adminUserId: user, organizationId: org, sessionVersion: 0, clientId: CLIENT, clientName: "Claude", scopes, redirectUri: REDIRECT, codeChallenge: p.challenge, resource: RESOURCE })
+  if (!r.ok) throw new Error(`consent refused: ${r.reason}`)
+  return { code: r.code, verifier: p.verifier }
 }
 async function tokens(scopes: ("read:events" | "read:registrations" | "read:contacts")[] = ["read:events"], user = "u-a", org = "org-a") {
   const { code, verifier } = await codeFor(scopes, user, org)
@@ -91,6 +92,7 @@ beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_APP_URL", BASE)
   const s = fake.state
   s.globalEnabled = true; s.logBroken = false; s.openBeta = ["aiAssistants"]
+  s.globalSince = new Date(Date.UTC(2026, 0, 1)); s.globalValue = null; s.locks.length = 0
   s.users.clear(); s.orgs.clear(); s.grants.clear(); s.codes.clear(); s.tokens.clear(); s.logs.length = 0
   s.orgs.set("org-a", { id: "org-a", name: "Fête du village", active: true, mcpEnabled: true })
   s.orgs.set("org-b", { id: "org-b", name: "Autre association", active: true, mcpEnabled: true })
@@ -415,5 +417,106 @@ describe("read tools (lot 3)", () => {
     } finally {
       fake.db.mcpAccessLog.update = update
     }
+  })
+})
+
+// Audit A3: hosted assistants share their provider's addresses, so a limit by address alone lets
+// one organisation use up every other organisation's budget.
+const limiter = vi.mocked((await import("@/lib/rate-limit")).rateLimit)
+const realRateLimit = (await vi.importActual<typeof import("@/lib/rate-limit")>("@/lib/rate-limit")).rateLimit
+describe("rate limits by grant and by organisation (audit A3)", () => {
+  const calls = (route: string) => limiter.mock.calls.filter((c) => c[1] === route)
+  const allow = async () => ({ ok: true, remaining: 10, retryAfter: 0 })
+  beforeEach(() => { limiter.mockReset(); limiter.mockImplementation(allow) })
+
+  it("an authenticated call counts against its grant and its organisation; the address limit stays wide", async () => {
+    const t = await tokens()
+    expect((await mcp(t.access_token, call("get_connection"))).status).toBe(200)
+    const grantId = [...fake.state.grants.keys()][0]
+    expect(calls("mcp_organiser")).toEqual([["203.0.113.9", "mcp_organiser", 600, 60_000]])
+    expect(calls("mcp_grant")).toEqual([[grantId, "mcp_grant", 120, 60_000]])
+    expect(calls("mcp_org")).toEqual([["org-a", "mcp_org", 300, 60_000]])
+  })
+
+  it("a request without a valid token touches no grant's or organisation's budget", async () => {
+    expect((await mcp(null, call("get_connection"))).status).toBe(401)
+    expect((await mcp(`bva_${"x".repeat(43)}`, call("get_connection"))).status).toBe(401)
+    expect(calls("mcp_organiser")).toHaveLength(2)
+    expect(calls("mcp_grant")).toEqual([])
+    expect(calls("mcp_org")).toEqual([])
+  })
+
+  it("one organisation using up its budget does not refuse another behind the same address", async () => {
+    // The real limiter, on its in-memory store (NODE_ENV=test).
+    limiter.mockImplementation((key, route, limit, windowMs) => realRateLimit(key, route, limit, windowMs))
+    const a = await tokens()
+    const b = await tokens(["read:events"], "u-b", "org-b")
+    const list = { jsonrpc: "2.0", id: 1, method: "tools/list" }
+    for (let i = 0; i < 120; i++) expect((await mcp(a.access_token, list)).status).toBe(200)
+    const refused = await mcp(a.access_token, list)
+    expect(refused.status).toBe(429)
+    expect(Number(refused.headers.get("retry-after"))).toBeGreaterThan(0)
+    // Same address (getClientIp is fixed here), another organisation: still served.
+    expect((await mcp(b.access_token, list)).status).toBe(200)
+  })
+
+  it("the organisation's budget is shared by its assistants, and refuses with 429", async () => {
+    limiter.mockImplementation(async (_key, route) => (route === "mcp_org" ? { ok: false, remaining: 0, retryAfter: 17 } : { ok: true, remaining: 10, retryAfter: 0 }))
+    const t = await tokens()
+    const res = await mcp(t.access_token, call("get_connection"))
+    expect(res.status).toBe(429)
+    expect(res.headers.get("retry-after")).toBe("17")
+    expect(fake.state.logs).toEqual([])
+  })
+
+  it("a grant over its budget is not counted against its organisation", async () => {
+    limiter.mockImplementation(async (_key, route) => (route === "mcp_grant" ? { ok: false, remaining: 0, retryAfter: 5 } : { ok: true, remaining: 10, retryAfter: 0 }))
+    const t = await tokens()
+    expect((await mcp(t.access_token, call("get_connection"))).status).toBe(429)
+    expect(calls("mcp_org")).toEqual([])
+  })
+
+  it("the consent counts by account, then the token and revocation endpoints by a wider address limit", async () => {
+    const params = { response_type: "code", client_id: CLIENT, redirect_uri: REDIRECT, code_challenge: pkce().challenge, code_challenge_method: "S256", scope: "read:events", state: "st", resource: RESOURCE }
+    await consentRoute.POST(new Request(`${BASE}/api/admin/mcp/consent`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ decision: "allow", params }) }))
+    expect(calls("mcp_consent")).toEqual([["203.0.113.9", "mcp_consent", 60, 60_000]])
+    expect(calls("mcp_consent_account")).toEqual([["u-a", "mcp_consent_account", 20, 60_000]])
+    await tokenRoute.POST(form("/api/oauth/token", { grant_type: "refresh_token", refresh_token: "bvr_x", client_id: CLIENT }))
+    await revokeRoute.POST(form("/api/oauth/revoke", { token: "bvr_x", client_id: CLIENT }))
+    expect(calls("mcp_token")).toEqual([["203.0.113.9", "mcp_token", 120, 60_000]])
+    expect(calls("mcp_revoke")).toEqual([["203.0.113.9", "mcp_revoke", 60, 60_000]])
+  })
+})
+
+// Audit A4, the race between a consent and the owner switching off.
+describe("consent and settings serialised on the organisation's row (audit A4)", () => {
+  const params = () => ({ response_type: "code", client_id: CLIENT, redirect_uri: REDIRECT, code_challenge: pkce().challenge, code_challenge_method: "S256", scope: "read:events read:contacts", state: "st", resource: RESOURCE })
+  const post = () => consentRoute.POST(new Request(`${BASE}/api/admin/mcp/consent`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ decision: "allow", params: params() }) }))
+
+  it("a consent whose first look saw the connector on writes nothing once the owner has switched it off", async () => {
+    // The route's first look reads the organisation as it was when the screen was answered…
+    const stale = { ...fake.state.orgs.get("org-a")!, mcpEnabled: true }
+    vi.spyOn(extraDb.organization, "findUnique").mockResolvedValueOnce(stale as never)
+    // …while the owner switched off in between: the decision under lock sees it.
+    fake.state.orgs.get("org-a")!.mcpEnabled = false
+    expect((await post()).status).toBe(403)
+    expect(fake.state.grants.size).toBe(0)
+    expect(fake.state.codes.size).toBe(0)
+  })
+
+  it("contacts are filtered as the owner allows them under the lock, not at the first look", async () => {
+    fake.state.orgs.get("org-a")!.mcpPersonalDataAllowed = true
+    const stale = { ...fake.state.orgs.get("org-a")! }
+    vi.spyOn(extraDb.organization, "findUnique").mockResolvedValueOnce(stale as never)
+    fake.state.orgs.get("org-a")!.mcpPersonalDataAllowed = false
+    const res = await post()
+    expect(new URL((await res.json()).redirectTo).searchParams.get("code")).toMatch(/^bvc_/)
+    expect([...fake.state.grants.values()][0].scopes).toEqual(["read:events"])
+  })
+
+  it("the owner's settings lock the organisation's row before reading and writing it", async () => {
+    session.current = { level: "owner", user: { id: "u-a", role: "admin" }, organizationId: "org-a" }
+    await settingsRoute.PATCH(new Request(`${BASE}/api/admin/mcp/settings`, { method: "PATCH", body: JSON.stringify({ enabled: false }) }))
+    expect(fake.state.locks).toEqual([expect.stringMatching(/FROM "Organization" WHERE "id" = \? FOR UPDATE$/)])
   })
 })

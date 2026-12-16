@@ -20,6 +20,9 @@ const pkce = () => {
 function reset() {
   const s = fake.state
   s.globalEnabled = true
+  s.globalSince = new Date(Date.UTC(2026, 0, 1))
+  s.globalValue = null
+  s.locks.length = 0
   s.logBroken = false
   s.users.clear(); s.orgs.clear(); s.grants.clear(); s.codes.clear(); s.tokens.clear(); s.logs.length = 0
   s.orgs.set("org-a", { id: "org-a", name: "Fête du village", active: true, mcpEnabled: true })
@@ -31,8 +34,9 @@ beforeEach(reset)
 
 async function consent(scopes: ("read:events" | "read:registrations")[] = ["read:events"], user = "u-a", org = "org-a") {
   const p = pkce()
-  const code = await store.createAuthorizationCode({ adminUserId: user, organizationId: org, sessionVersion: fake.state.users.get(user)!.sessionVersion, clientId: CLIENT, clientName: "Claude", scopes, redirectUri: REDIRECT, codeChallenge: p.challenge, resource: RESOURCE })
-  return { code, verifier: p.verifier }
+  const r = await store.createAuthorizationCode({ adminUserId: user, organizationId: org, sessionVersion: fake.state.users.get(user)!.sessionVersion, clientId: CLIENT, clientName: "Claude", scopes, redirectUri: REDIRECT, codeChallenge: p.challenge, resource: RESOURCE })
+  if (!r.ok) throw new Error(`consent refused: ${r.reason}`)
+  return { code: r.code, verifier: p.verifier }
 }
 const exchange = (code: string, verifier: string, over: Partial<{ clientId: string; redirectUri: string; resource: string | null }> = {}, now?: Date) =>
   store.exchangeAuthorizationCode({ code, clientId: CLIENT, redirectUri: REDIRECT, codeVerifier: verifier, resource: RESOURCE, ...over }, RESOURCE, now)
@@ -260,5 +264,103 @@ describe("grantStillValid", () => {
     expect(store.grantStillValid({ ...base, adminUser: { ...base.adminUser, role: "organizer" } }, true)).toBe(true)
     expect(store.grantStillValid(base, false)).toBe(false)
     expect(store.grantStillValid({ ...base, adminUser: { ...base.adminUser, role: "viewer" } }, true)).toBe(false)
+  })
+})
+
+// Audit A4: an authorisation made invalid by the operator's switch never comes back by itself.
+describe("operator's platform switch (since)", () => {
+  const refresh = (t: { refresh_token: string }) => store.exchangeRefreshToken({ refreshToken: t.refresh_token, clientId: CLIENT, resource: RESOURCE, scope: null }, RESOURCE)
+
+  it("switched off then on: an older token family stays refused, a new consent works", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] })
+    try {
+      const t0 = new Date("2026-12-16T10:00:00.000Z")
+      vi.setSystemTime(t0)
+      const old = await login()
+      // Off, then on an hour later: the stored value now carries the time it was switched on.
+      fake.state.globalEnabled = false
+      expect(await store.verifyMcpAccessToken(old.access_token, RESOURCE)).toBeNull()
+      vi.setSystemTime(new Date(t0.getTime() + 3600_000))
+      fake.state.globalEnabled = true
+      fake.state.globalSince = new Date()
+      expect(await store.verifyMcpAccessToken(old.access_token, RESOURCE)).toBeNull()
+      expect(await refresh(old)).toMatchObject({ ok: false, error: "invalid_grant" })
+      const fresh = await login()
+      expect(await store.verifyMcpAccessToken(fresh.access_token, RESOURCE)).not.toBeNull()
+      expect((await refresh(fresh)).ok).toBe(true)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it("a code issued before the switch was turned on again is refused", async () => {
+    const { code, verifier } = await consent()
+    fake.state.globalSince = new Date(Date.now() + 1000)
+    expect(await exchange(code, verifier)).toMatchObject({ ok: false, error: "invalid_grant" })
+  })
+
+  it("a stored value without a date closes the connector instead of reviving old tokens", async () => {
+    const t = await login()
+    fake.state.globalValue = { enabled: true }
+    expect(await store.mcpGloballyEnabled()).toBe(false)
+    expect(await store.verifyMcpAccessToken(t.access_token, RESOURCE)).toBeNull()
+  })
+})
+
+describe("revokeMcpAccess", () => {
+  it("deletes an organisation's grants with their tokens, and nothing of another organisation", async () => {
+    const a = await login()
+    const { code, verifier } = await consent(["read:events"], "u-b", "org-b")
+    const b = await exchange(code, verifier)
+    if (!b.ok) throw new Error(b.description)
+    expect(await store.revokeMcpAccess(fake.db as never, { organizationId: "org-a" })).toBe(1)
+    expect([...fake.state.grants.values()].map((g) => g.organizationId)).toEqual(["org-b"])
+    expect(await store.verifyMcpAccessToken(a.access_token, RESOURCE)).toBeNull()
+    expect(await store.verifyMcpAccessToken(b.tokens.access_token, RESOURCE)).not.toBeNull()
+    // Reactivating the organisation later brings nothing back: only org-b's pair is left.
+    expect(fake.state.tokens.size).toBe(2)
+  })
+
+  it("deletes one account's grants only", async () => {
+    await login()
+    fake.state.users.set("u-a2", { id: "u-a2", name: "Paul Meier", isActive: true, role: "organizer", organizationId: "org-a", sessionVersion: 0 })
+    await consent(["read:events"], "u-a2")
+    expect(await store.revokeMcpAccess(fake.db as never, { adminUserId: "u-a" })).toBe(1)
+    expect([...fake.state.grants.values()].map((g) => g.adminUserId)).toEqual(["u-a2"])
+  })
+})
+
+// Audit A4, the race: the consent decides again inside its transaction, under the row locks.
+describe("consent decided under lock", () => {
+  const input = (over: Partial<Parameters<typeof store.createAuthorizationCode>[0]> = {}) => ({ adminUserId: "u-a", organizationId: "org-a", sessionVersion: 3, clientId: CLIENT, clientName: "Claude", scopes: ["read:events"] as ("read:events" | "read:contacts")[], redirectUri: REDIRECT, codeChallenge: pkce().challenge, resource: RESOURCE, ...over })
+
+  it("locks the organisation's row and the switch's row before writing", async () => {
+    expect((await store.createAuthorizationCode(input())).ok).toBe(true)
+    expect(fake.state.locks).toEqual([
+      expect.stringMatching(/FROM "Organization" WHERE "id" = \? FOR SHARE$/),
+      expect.stringMatching(/FROM "PlatformSetting" WHERE "key" = \? FOR SHARE$/),
+    ])
+  })
+
+  it.each([
+    ["the owner switched the organisation off", () => { fake.state.orgs.get("org-a")!.mcpEnabled = false }, "closed"],
+    ["the operator switched the connector off", () => { fake.state.globalEnabled = false }, "closed"],
+    ["the organisation was suspended", () => { fake.state.orgs.get("org-a")!.suspendedAt = new Date() }, "closed"],
+    ["the organisation was deactivated", () => { fake.state.orgs.get("org-a")!.active = false }, "closed"],
+    ["the account was deactivated", () => { fake.state.users.get("u-a")!.isActive = false }, "account"],
+    ["the password changed", () => { fake.state.users.get("u-a")!.sessionVersion = 4 }, "account"],
+  ])("writes nothing when %s since the screen was read", async (_label, change, reason) => {
+    change()
+    expect(await store.createAuthorizationCode(input())).toEqual({ ok: false, reason })
+    expect(fake.state.grants.size).toBe(0)
+    expect(fake.state.codes.size).toBe(0)
+  })
+
+  it("filters contacts and answers as the owner allows them now, not as the screen read it", async () => {
+    fake.state.orgs.get("org-a")!.mcpPersonalDataAllowed = false
+    const r = await store.createAuthorizationCode(input({ scopes: ["read:events", "read:contacts"] }))
+    expect(r).toMatchObject({ ok: true, scopes: ["read:events"] })
+    expect([...fake.state.grants.values()][0].scopes).toEqual(["read:events"])
+    expect(await store.createAuthorizationCode(input({ scopes: ["read:contacts"] }))).toEqual({ ok: false, reason: "no_scope" })
   })
 })

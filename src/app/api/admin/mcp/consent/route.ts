@@ -11,6 +11,7 @@ import { createAuthorizationCode, mcpGloballyEnabled } from "@/lib/mcp-oauth-sto
 // The consent reads the AdminUser and Organization rows by their own ids (not tenant-scoped models).
 // eslint-disable-next-line no-restricted-imports
 import { prisma } from "@/lib/prisma"
+import { MCP_LIMITS } from "@/lib/mcp-rate-limits"
 import { getClientIp, rateLimit } from "@/lib/rate-limit"
 
 /**
@@ -41,12 +42,16 @@ export async function POST(req: Request) {
   // The super admin has no organisation of its own to delegate.
   if (session.user?.role === "super_admin" || !session.user?.id) return NextResponse.json({ error: "Réservé aux organisateurs d'une organisation." }, { status: 403 })
 
-  const limit = await rateLimit(getClientIp(req), "mcp_consent", 20, 60_000)
+  // By account, the person answering (audit A3); by address too, wider, for an office behind one address.
+  const byAddress = await rateLimit(getClientIp(req), "mcp_consent", MCP_LIMITS.consentPerAddress, 60_000)
+  const limit = byAddress.ok ? await rateLimit(session.user.id, "mcp_consent_account", MCP_LIMITS.consentPerAccount, 60_000) : byAddress
   if (!limit.ok) return NextResponse.json({ error: "Trop de demandes. Réessayez dans une minute." }, { status: 429, headers: { "Retry-After": String(limit.retryAfter) } })
 
   const parsed = bodySchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ error: "Demande invalide." }, { status: 400 })
 
+  // A first look, for a clear answer before the client is fetched. Decided again, under lock, when
+  // the grant is written (createAuthorizationCode, audit A4).
   const [account, org, globallyEnabled] = await Promise.all([
     prisma.adminUser.findUnique({ where: { id: session.user.id }, select: { id: true, isActive: true, organizationId: true, sessionVersion: true } }),
     prisma.organization.findUnique({ where: { id: organizationId }, select: { mcpEnabled: true, mcpPersonalDataAllowed: true } }),
@@ -64,10 +69,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ redirectTo: authorizationRedirect(check.redirectUri, { error: "access_denied", error_description: "The organiser refused", state: check.state, iss: e.issuer }) })
   }
 
-  // Contacts and answers only when the owner allows them: never recorded in the grant otherwise.
+  // Contacts and answers only when the owner allows them: filtered again, under lock, in createAuthorizationCode.
+  const noScope = () => NextResponse.json({ redirectTo: authorizationRedirect(check.redirectUri, { error: "invalid_scope", error_description: "No requested scope is allowed in this organisation", state: check.state, iss: e.issuer }) })
   const scopes = scopesAllowedByOrganisation(check.scopes, org.mcpPersonalDataAllowed)
-  if (scopes.length === 0) return NextResponse.json({ redirectTo: authorizationRedirect(check.redirectUri, { error: "invalid_scope", error_description: "No requested scope is allowed in this organisation", state: check.state, iss: e.issuer }) })
-  const code = await createAuthorizationCode({
+  if (scopes.length === 0) return noScope()
+  const consent = await createAuthorizationCode({
     adminUserId: account.id,
     organizationId,
     sessionVersion: account.sessionVersion,
@@ -78,6 +84,12 @@ export async function POST(req: Request) {
     codeChallenge: check.codeChallenge,
     resource: check.resource,
   })
+  if (!consent.ok) {
+    // The owner, the operator or the account changed while the screen was open.
+    if (consent.reason === "no_scope") return noScope()
+    if (consent.reason === "closed") return NextResponse.json({ error: "Les assistants IA ne sont pas activés pour votre organisation." }, { status: 403 })
+    return NextResponse.json({ error: "Compte non autorisé." }, { status: 403 })
+  }
   // The answer carries a one-time code: never stored by a cache.
-  return NextResponse.json({ redirectTo: authorizationRedirect(check.redirectUri, { code, state: check.state, iss: e.issuer }) }, { headers: { "Cache-Control": "no-store" } })
+  return NextResponse.json({ redirectTo: authorizationRedirect(check.redirectUri, { code: consent.code, state: check.state, iss: e.issuer }) }, { headers: { "Cache-Control": "no-store" } })
 }
