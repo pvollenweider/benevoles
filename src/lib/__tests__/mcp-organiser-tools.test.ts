@@ -152,24 +152,25 @@ describe("what the first test campaign on staging asked for (#1742)", () => {
 })
 
 describe("list_question_answers (read:answers)", () => {
-  it("counts each option without names, like the summary of answers, and leaves out archived questions and erased people", async () => {
+  it("gives the summary of answers' own figures, counting only people still registered", async () => {
     const r = await tools.questionAnswers("org-a", "ev-a1", {})
-    expect(r.questions).toEqual([
-      { questionId: "q-tshirt", label: "Taille de t-shirt", type: "single", answered: 3, counts: { S: 0, M: 2, L: 1 } },
-      { questionId: "q-diet", label: "Régime alimentaire", type: "text", answered: 1 },
-    ])
-    expect(r.total).toBe(4)
+    const tshirt = r.questions.find((q) => q.questionId === "q-tshirt")!
+    const row = (answer: string) => tshirt.rows.find((x) => x.answer === answer)
+    expect(row("M")).toMatchObject({ confirmed: 2 })
+    // Nora cancelled every registration: her stored « L » is not counted.
+    expect(row("L")).toMatchObject({ confirmed: 1 })
     expect(JSON.stringify(r)).not.toContain("archivée")
   })
-  it("marks a free-text answer as untrusted, and gives choices as they are", async () => {
+  it("lists the answers of people still registered only, a free-text one marked untrusted", async () => {
     const r = await tools.questionAnswers("org-a", "ev-a1", {})
+    expect(r.items.map((i) => i.firstName)).not.toContain("Nora")
+    expect(r.total).toBe(4)
     const diet = r.items.find((i) => i.questionId === "q-diet")!
     expect(diet.answer).toMatchObject({ untrusted: true, text: expect.stringContaining("Végétarien") })
-    expect(r.items.find((i) => i.questionId === "q-tshirt")!.answer).toEqual(["M"])
+    expect(r.items.find((i) => i.questionId === "q-tshirt" && i.firstName === "Léa")).toMatchObject({ answer: ["M"], status: "confirmé" })
   })
   it("never reads another organisation's questions, and gives nothing for an anonymised event", async () => {
     await expect(tools.questionAnswers("org-a", "ev-b1", {})).rejects.toThrow(tools.McpToolError)
     expect(await tools.questionAnswers("org-a", "ev-a0", {})).toMatchObject({ questions: [], items: [], total: 0 })
   })
 })
-

@@ -5,6 +5,7 @@ import { attendanceStateOf, ATTENDANCE_LABELS } from "@/lib/attendance-state"
 import { attendanceSummary, attendanceTotals } from "@/lib/attendance"
 import { leaderRoleNamesOf } from "@/lib/leader-scope"
 import { getOrgClient } from "@/lib/prisma-org"
+import { answerSummary, answerSummarySelect, countedPeople } from "@/lib/question-answer-summary"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { staffingHeadline, staffingSummary, type StaffingShiftLine } from "@/lib/staffing"
 
@@ -275,48 +276,49 @@ export async function registrationContacts(organizationId: string, eventId: stri
 
 /**
  * Answers to the event's custom questions (« Taille de t-shirt »…), behind `read:answers` like the
- * comments. First the count per option of each choice question, as the page « Synthèse des
- * réponses » gives it, which needs no name; then the answers, a page at a time, with who gave them.
- * A text answer is a volunteer's free text: cut and marked untrusted, like a comment. Erased
- * people and anonymised events give nothing.
+ * comments. The figures are the page « Synthèse des réponses »'s own (answerSummary, #686): only
+ * the people still registered count, confirmed and waiting apart (an answer stays stored after a
+ * cancellation), archived questions left out, a question asked to some postes counted on them
+ * only. The answers listed follow the same rule, with who gave them, a page at a time; a text
+ * answer is a volunteer's free text, cut and marked untrusted. Erased people and anonymised events
+ * give nothing.
  */
 export async function questionAnswers(organizationId: string, eventId: string, opts: { questionId?: string; cursor?: string; limit?: number }) {
   const { db, event } = await ownEvent(organizationId, eventId)
   const head = { event: { id: event.id, title: event.title } }
   if (event.personalDataAnonymizedAt) return { ...head, questions: [], items: [], total: 0, note: "Les données personnelles de cet événement ont été anonymisées." }
-  const questions = await db.eventQuestion.findMany({
-    where: { eventId: event.id, archivedAt: null, ...(opts.questionId ? { id: opts.questionId } : {}) },
-    orderBy: [{ position: "asc" }, { id: "asc" }],
-    select: { id: true, label: true, type: true, options: true },
+  const full = await db.event.findFirst({ where: { id: event.id }, select: answerSummarySelect })
+  if (!full) throw new McpToolError("Événement introuvable dans votre organisation.")
+  const summary = answerSummary(full.questions, full.registrations)
+  const people = countedPeople(full.registrations)
+  const wanted = full.questions.filter((q) => !opts.questionId || q.id === opts.questionId)
+  // The people a question was asked to: everyone counted, or those registered on its postes.
+  const askedTo = (q: (typeof wanted)[number]) => q.displayScope === "roles"
+    ? new Set(full.registrations.filter((r) => people.has(r.volunteerId) && (q.displayRoleNames ?? []).includes(r.shift?.roleName ?? "")).map((r) => r.volunteerId))
+    : new Set(people.keys())
+  const answers = wanted.flatMap((q) => {
+    const asked = askedTo(q)
+    return q.answers.filter((a) => asked.has(a.volunteerId)).map((a) => ({ question: q, ...a }))
   })
-  const ids = questions.map((q) => q.id)
-  const where = { eventId: event.id, questionId: { in: ids }, volunteer: { erasedAt: null } }
+  const volunteers = await db.volunteer.findMany({
+    where: { id: { in: [...new Set(answers.map((a) => a.volunteerId))] }, erasedAt: null },
+    select: { id: true, firstName: true, lastName: true },
+  })
+  const named = new Map(volunteers.map((v) => [v.id, v]))
+  const listed = answers
+    .filter((a) => named.has(a.volunteerId))
+    .sort((a, b) => wanted.indexOf(a.question) - wanted.indexOf(b.question) || a.volunteerId.localeCompare(b.volunteerId))
   const window = pageWindow(opts.cursor, opts.limit)
-  const [all, total, rows] = await Promise.all([
-    db.questionAnswer.findMany({ where, select: { questionId: true, values: true }, take: 10_000 }),
-    db.questionAnswer.count({ where }),
-    db.questionAnswer.findMany({
-      where,
-      orderBy: [{ question: { position: "asc" } }, { questionId: "asc" }, { id: "asc" }],
-      select: { questionId: true, values: true, volunteer: { select: { id: true, firstName: true, lastName: true } } },
-      ...window,
-    }),
-  ])
-  const typeOf = new Map(questions.map((q) => [q.id, q.type]))
-  const summary = questions.map((q) => {
-    const mine = all.filter((a) => a.questionId === q.id)
-    const counts = q.type === "single" || q.type === "multiple" || q.type === "yesno"
-      ? Object.fromEntries([...new Set([...q.options, ...mine.flatMap((a) => a.values)])].map((v) => [v, mine.filter((a) => a.values.includes(v)).length]))
-      : null
-    return { questionId: q.id, label: q.label, type: q.type, answered: mine.length, ...(counts ? { counts } : {}) }
-  })
-  const items = rows.map((r) => ({
-    questionId: r.questionId,
-    volunteerId: r.volunteer.id,
-    firstName: r.volunteer.firstName,
-    lastName: r.volunteer.lastName,
-    answer: typeOf.get(r.questionId) === "text" ? untrustedText(r.values.join(" ")) : r.values,
+  const items = listed.slice(window.skip, window.skip + window.take).map((a) => ({
+    questionId: a.question.id,
+    volunteerId: a.volunteerId,
+    firstName: named.get(a.volunteerId)!.firstName,
+    lastName: named.get(a.volunteerId)!.lastName,
+    status: people.get(a.volunteerId) === "confirmed" ? "confirmé" : "en attente",
+    answer: a.question.type === "text" ? untrustedText(a.values.join(" ")) : a.values,
   }))
-  return { ...head, questions: summary, ...pageOf(items, total, window) }
+  const questions = summary.questions
+    .filter((q) => !opts.questionId || q.id === opts.questionId)
+    .map((q) => ({ questionId: q.id, label: q.label, type: q.type, rows: q.rows, ...(q.condition ? { condition: q.condition } : {}), ...(q.scope ? { scope: q.scope } : {}) }))
+  return { ...head, confirmedPeople: summary.confirmedCount, waitingPeople: summary.waitingCount, questions, ...pageOf(items, listed.length, window) }
 }
-
