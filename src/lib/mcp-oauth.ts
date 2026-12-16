@@ -10,8 +10,13 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto"
  * docs/mcp/.
  */
 
-/** What an assistant may be allowed, each a separate consent line. Few, and none writes. */
-export const MCP_SCOPES = ["read:events", "read:registrations", "read:contacts", "read:answers", "draft:messages"] as const
+/**
+ * What an assistant may be allowed, each a separate consent line. Few, and none writes. Only scopes
+ * with a tool behind them: « draft:messages » comes with lot 4 (message drafts), not before, so no
+ * consent screen or get_connection ever promises a right the server cannot serve. A grant stored
+ * with a scope missing here loses it at once (effectiveScopes keeps known scopes only).
+ */
+export const MCP_SCOPES = ["read:events", "read:registrations", "read:contacts", "read:answers"] as const
 export type McpScope = (typeof MCP_SCOPES)[number]
 
 export const MCP_SCOPE_LABELS: Record<McpScope, string> = {
@@ -19,7 +24,6 @@ export const MCP_SCOPE_LABELS: Record<McpScope, string> = {
   "read:registrations": "Voir les inscriptions : prénom, nom, créneau et statut",
   "read:contacts": "Voir les emails et téléphones des bénévoles",
   "read:answers": "Voir les réponses aux questions et les commentaires des bénévoles",
-  "draft:messages": "Préparer des brouillons de messages, que vous seul pouvez envoyer",
 }
 
 /** The scopes that reach volunteers' personal data: usable only while the owner allows it (Organization.mcpPersonalDataAllowed). */

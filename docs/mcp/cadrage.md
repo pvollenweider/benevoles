@@ -74,7 +74,7 @@ Serveur MCP dans l'application Next.js, sur une route dédiée, appelant les fon
 | Conservation du journal d'accès | 365 jours après l'appel, puis suppression par le nettoyage quotidien ; effacé avec l'organisation. Même durée que les journaux d'accès du proxy et le journal des décisions de l'opérateur (`docs/retention.md`), dans la fourchette de 6 mois à 1 an recommandée par la CNIL pour les journaux de traçabilité. Aucune adresse IP n'y est enregistrée (le client est identifié par son identifiant OAuth). Décision du mainteneur du 15 décembre 2026 (« selon les normes standard et compatible avec nos CGU »). À ajouter dans `src/lib/retention.ts` (source unique, vérifiée par un test) au lot 3 |
 | Contenu du journal | Outil, organisation, utilisateur, client, nombre d'éléments, horodatage ; jamais le contenu des réponses |
 | Enregistrement des clients | CIMD, plus préenregistrement si nécessaire ; pas de DCR |
-| Droits | `read:events`, `read:registrations`, `read:contacts`, `read:answers`, `draft:messages` |
+| Droits | `read:events`, `read:registrations`, `read:contacts`, `read:answers` ; `draft:messages` arrive avec le lot 4 (brouillons), jamais annoncé avant |
 
 ## Lot 1 : connecteur public (fait sur la branche)
 

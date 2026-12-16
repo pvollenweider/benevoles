@@ -185,3 +185,10 @@ describe("owner's switch in the beta (aiAssistants)", () => {
   })
 })
 
+
+describe("scopes offered", () => {
+  it("never offers a right without a tool behind it: no message drafts before lot 4", () => {
+    expect(parseScopes("read:events draft:messages")).toEqual(["read:events"])
+    expect(effectiveScopes(["read:events", "draft:messages"], ["read:events", "draft:messages"])).toEqual(["read:events"])
+  })
+})
