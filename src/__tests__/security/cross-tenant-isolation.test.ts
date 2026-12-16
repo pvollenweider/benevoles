@@ -1321,6 +1321,33 @@ describe("Shifts — cross-tenant isolation", () => {
     expect(deleteMany).toHaveBeenCalledWith({ where: { id: "dr-b", eventId: "evt-b" } })
   })
 
+  it("POST /api/admin/events/[id]/assistant-proposals/[proposalId]/apply applies nothing of org B: 409, no lock, no write (#1742 lot 5)", async () => {
+    const { POST } = await import("@/app/api/admin/events/[id]/assistant-proposals/[proposalId]/apply/route")
+    // The proposal is looked up with organisation A and event B: never found.
+    const findFirst = vi.fn().mockResolvedValue(null)
+    const deleteMany = vi.fn()
+    const queryRaw = vi.fn()
+    const tx = { mcpChangeProposal: { findFirst, deleteMany }, $queryRaw: queryRaw, shift: { update: vi.fn(), create: vi.fn() } }
+    const db = { ...mockScopedDb(), $transaction: vi.fn(async (fn: (t: unknown) => unknown) => fn(tx)) }
+    requireOrgSessionMock.mockResolvedValue({ db, organizationId: ORG_A, session: SESSION_A })
+    const res = await POST(makeRequest("/api/admin/events/evt-b/assistant-proposals/pr-b/apply", "POST", { revision: 1, digest: "a".repeat(64), notify: true }), { params: Promise.resolve({ id: "evt-b", proposalId: "pr-b" }) })
+    expect(res.status).toBe(409)
+    expect(findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ id: "pr-b", organizationId: ORG_A, eventId: "evt-b" }) }))
+    expect(deleteMany).not.toHaveBeenCalled()
+    expect(queryRaw).not.toHaveBeenCalled()
+    expect(tx.shift.update).not.toHaveBeenCalled()
+  })
+
+  it("DELETE /api/admin/events/[id]/assistant-proposals/[proposalId] rejects nothing of org B and answers 409 (#1742 lot 5)", async () => {
+    const { DELETE } = await import("@/app/api/admin/events/[id]/assistant-proposals/[proposalId]/route")
+    const deleteMany = vi.fn().mockResolvedValue({ count: 0 })
+    const db = { ...mockScopedDb(), mcpChangeProposal: { deleteMany } }
+    requireOrgSessionMock.mockResolvedValue({ db, organizationId: ORG_A, session: SESSION_A })
+    const res = await DELETE(makeRequest("/api/admin/events/evt-b/assistant-proposals/pr-b", "DELETE"), { params: Promise.resolve({ id: "evt-b", proposalId: "pr-b" }) })
+    expect(res.status).toBe(409)
+    expect(deleteMany).toHaveBeenCalledWith({ where: { id: "pr-b", eventId: "evt-b", organizationId: ORG_A } })
+  })
+
   it("POST /api/admin/events/[id]/scheduled-messages/[scheduledId]/cancel returns 404 for an org-B scheduled message (#1019)", async () => {
     const { POST } = await import("@/app/api/admin/events/[id]/scheduled-messages/[scheduledId]/cancel/route")
     const updateMany = vi.fn()
