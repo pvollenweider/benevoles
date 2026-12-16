@@ -105,6 +105,8 @@ describe("client metadata documents", () => {
     const ownSet = await ownAddresses(async () => [{ address: "203.0.114.7" }, { address: "2a01:4f8:0:0::7" }], "https://staging.benevol.app")
     expect(metadataAddressAllowed("203.0.114.7", ownSet)).toBe(false)
     expect(metadataAddressAllowed("2a01:4f8::7", ownSet)).toBe(false)
+    // The server's IPv4 address written as IPv6 (an AAAA record can say so) is still its own.
+    for (const ip of ["::ffff:203.0.114.7", "::ffff:cb00:7207", "64:ff9b::cb00:7207", "2002:cb00:7207::1"]) expect(metadataAddressAllowed(ip, ownSet), ip).toBe(false)
     expect(metadataAddressAllowed("160.79.104.10", ownSet)).toBe(true)
     // An IP literal client_id equal to the server's address is refused before any request.
     let fetched = false

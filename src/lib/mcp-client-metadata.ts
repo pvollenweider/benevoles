@@ -101,9 +101,15 @@ export async function ownAddresses(lookup: (host: string) => Promise<{ address: 
   return addresses
 }
 
-/** One spelling per address, so an IPv6 written two ways compares equal. */
+/**
+ * One spelling per address, so the same address written two ways compares equal: an IPv6 form that
+ * embeds an IPv4 address (mapped, compatible, NAT64, 6to4) becomes that IPv4 address, any other
+ * IPv6 its expanded form. Applied to both sides of the own-address check.
+ */
 function normaliseAddress(ip: string): string {
   if (!net.isIPv6(ip)) return ip
+  const v4 = embeddedIpv4(ip)
+  if (v4 !== null) return v4
   const groups = expandIpv6(ip)
   return groups ? groups.map((g) => g.toString(16)).join(":") : ip.toLowerCase()
 }
