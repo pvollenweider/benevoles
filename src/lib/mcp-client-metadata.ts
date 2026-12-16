@@ -36,6 +36,8 @@ for (const [network, prefix] of [
 ] as const) BLOCKED.addSubnet(network, prefix, "ipv4")
 for (const [network, prefix] of [
   ["::", 128], ["::1", 128], ["2001::", 32], ["2001:db8::", 32], ["fc00::", 7], ["fe80::", 10], ["fec0::", 10], ["ff00::", 8],
+  // Local-use NAT64 (RFC 8215): where its IPv4 sits depends on the network's own prefix length, so the whole range is refused.
+  ["64:ff9b:1::", 48],
 ] as const) BLOCKED.addSubnet(network, prefix, "ipv6")
 
 /** The IPv4 address an IPv6 address embeds, for the forms that route to IPv4; null otherwise. */
@@ -45,6 +47,7 @@ function embeddedIpv4(ipv6: string): string | null {
   const v4 = (hi: number, lo: number) => `${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`
   const zero = (from: number, to: number) => groups.slice(from, to).every((g) => g === 0)
   if (zero(0, 5) && (groups[5] === 0xffff || groups[5] === 0)) return v4(groups[6], groups[7]) // ::ffff:a.b.c.d, ::a.b.c.d
+  if (zero(0, 4) && groups[4] === 0xffff && groups[5] === 0) return v4(groups[6], groups[7]) // IPv4-translated ::ffff:0:a.b.c.d (SIIT)
   if (groups[0] === 0x64 && groups[1] === 0xff9b && zero(2, 6)) return v4(groups[6], groups[7]) // NAT64 64:ff9b::/96
   if (groups[0] === 0x2002) return v4(groups[1], groups[2]) // 6to4 2002::/16
   return null

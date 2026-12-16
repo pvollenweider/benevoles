@@ -203,3 +203,13 @@ describe("production configuration of pre-registered clients", () => {
     expect(clients.get("claude-code")!.redirectUris.every((u) => /^http:\/\/(localhost|127\.0\.0\.1)\//.test(u))).toBe(true)
   })
 })
+
+describe("SSRF guard, IPv6 forms that reach IPv4 (security review F3)", () => {
+  it("refuses local-use NAT64 and decodes IPv4-translated addresses", () => {
+    expect(isForbiddenAddress("64:ff9b:1::a00:1")).toBe(true)
+    expect(isForbiddenAddress("::ffff:0:10.0.0.1")).toBe(true)
+    expect(isForbiddenAddress("::ffff:0:127.0.0.1")).toBe(true)
+    expect(isForbiddenAddress("::ffff:0:8.8.8.8")).toBe(false)
+  })
+})
+

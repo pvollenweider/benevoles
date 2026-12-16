@@ -6,6 +6,7 @@ import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { loadLlmsSources } from "@/lib/llms-sources"
 import type { LlmsSources } from "@/lib/llms-txt"
 import { servesMarkdown } from "@/lib/markdown-request"
+import { readBodyLimited } from "@/lib/mcp-http"
 import { buildPublicMcpServer } from "@/lib/mcp-public-server"
 import { getClientIp, rateLimit } from "@/lib/rate-limit"
 
@@ -37,10 +38,9 @@ export async function POST(req: Request) {
   const limit = await rateLimit(getClientIp(req), "mcp_docs", LIMIT_PER_MINUTE, 60_000)
   if (!limit.ok) return tooManyRequestsResponse("Trop de demandes. Réessayez dans une minute.", { headers: { "Retry-After": String(limit.retryAfter) } })
 
-  const declared = Number(req.headers.get("content-length") ?? "0")
-  if (declared > MAX_BODY_BYTES) return new Response(null, { status: 413 })
-  const raw = await req.text()
-  if (raw.length > MAX_BODY_BYTES) return new Response(null, { status: 413 })
+  // Counted while it is read: a chunked body declares no length, and is never read whole first.
+  const raw = await readBodyLimited(req, MAX_BODY_BYTES)
+  if (raw === null) return new Response(null, { status: 413 })
   let parsedBody: unknown
   try {
     parsedBody = JSON.parse(raw)

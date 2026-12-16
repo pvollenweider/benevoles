@@ -95,6 +95,26 @@ describe("POST /api/mcp/docs", () => {
     expect((await bad.json()).error.code).toBe(-32700)
   })
 
+  it("stops reading a streamed body without a length as soon as it passes the limit (security review F2)", async () => {
+    let pulled = 0
+    const chunk = new TextEncoder().encode("x".repeat(4096))
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled++
+        if (pulled > 1000) controller.close()
+        else controller.enqueue(chunk)
+      },
+    })
+    const req = new Request(`https://${HOST}/api/mcp/docs`, {
+      method: "POST",
+      headers: { host: HOST, "content-type": "application/json", accept: "application/json, text/event-stream" },
+      body,
+      duplex: "half",
+    } as RequestInit)
+    expect((await POST(req)).status).toBe(413)
+    // 16 KB is four or five chunks: far from the 4 MB the stream would give.
+    expect(pulled).toBeLessThan(10)
+  })
   it("offers no stream and no session to end", () => {
     expect(GET().status).toBe(405)
     expect(DELETE().status).toBe(405)
