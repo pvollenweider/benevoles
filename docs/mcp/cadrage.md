@@ -120,7 +120,7 @@ Serveur MCP dans l'application Next.js, sur une route dédiée, appelant les fon
 - Textes : politique de confidentialité, annexes I et II de l'accord de sous-traitance (version du 15 décembre 2026), guide organisateur `content/guide/assistants-ia.md` (`/doc/assistants-ia`), lignes du catalogue des fonctionnalités (statut « Option »). **Rédigés par Claude : à relire par le mainteneur.** La modification de l'accord de sous-traitance devra être annoncée à l'avance aux organisations avant la mise en production.
 - Revues : accessibilité (rien à corriger) ; revue de sécurité du lot 3 (3 moyens, 5 mineurs, tous corrigés et couverts par un test) : plafond journalier atomique, commentaires derrière le réglage du propriétaire, requêtes bornées et paginées en base, erreurs génériques, comptage exact, retrait durable des droits personnels, pas de boucle de consentement, base simulée des tests rendue fidèle (pagination, ordre, comptage).
 
-## Lot 4 : brouillons de messages (conception, 16 décembre 2026)
+## Lot 4 : brouillons de messages (fait sur la branche, conception du 16 décembre 2026)
 
 Principe : l'assistant prépare, l'organisateur relit et envoie lui-même depuis l'écran « Message » existant. Aucun envoi, aucune programmation, aucune notification push ne part d'un outil MCP.
 
@@ -134,6 +134,22 @@ Principe : l'assistant prépare, l'organisateur relit et envoie lui-même depuis
 - À mettre à jour : guide `assistants-ia`, `FEATURES.md` et `CATALOGUE.md` (statut « Option »), `docs/fonctionnalites.md` au moment de la release, modèle de menace (T2, E2, I5), règles de conservation, CHANGELOG ; vérifier captures et vidéos de l'écran « Message » (rubrique absente sans brouillon, donc a priori inchangées).
 - Pentest ciblé avant fusion : brouillon d'une autre organisation ou d'un autre événement, créneau ou secteur étranger, brouillon falsifié ou rejoué à l'envoi, variables hors contexte, injection dans l'objet (retours à la ligne), avalanche de brouillons, accès révoqué.
 
+Réalisé comme conçu, avec ces précisions : la rubrique des brouillons est une section à part avant « Écrire aux bénévoles » ; « Ouvrir dans le formulaire » recharge la page avec `?brouillon=<id>` (le formulaire repart du texte du brouillon) ; le journal de l'événement note aussi la suppression d'un brouillon ; la durée de 30 jours est `RETENTION_DAYS.mcpMessageDraft`. Limite connue : un brouillon vise un seul créneau ou un seul poste ; « dimanche après-midi au parking » sur plusieurs créneaux demande soit le poste entier, soit un brouillon par créneau.
+
+## Suite envisagée : propositions de modifications (exemples du mainteneur, 16 décembre 2026)
+
+Même principe que les brouillons : l'assistant propose, l'organisateur voit le changement et le confirme dans l'application ; rien ne change sans lui. Exemples donnés :
+
+- « augmenter à 5 personnes la buvette de samedi pour les créneaux entre 17 h et 21 h » : places de créneaux existants ;
+- « ajouter un poste vendredi après-midi pour faire les courses avant l'ouverture de la buvette à 16 h » : nouveau créneau ;
+- « le bar du soir ne peut pas fonctionner à moins de 2 personnes » : minimum d'un créneau ;
+- « le bar du samedi soir se prolonge jusqu'à 4 h au lieu de 2 h, il faudra du monde et l'équipe de rangement décale » : horaires de créneaux ; les personnes déjà inscrites n'ont pas accepté le nouvel horaire, la proposition doit prévoir de les prévenir (un brouillon du lot 4) plutôt que de changer leur engagement sans rien dire ;
+- « demander aux bénévoles s'ils ont un régime particulier pour l'équipe cuisine » : question du formulaire d'inscription (avec une liste de questions types : régime, allergies, repas, t-shirt, transport et covoiturage, compétences, âge pour le bar, hygiène pour la cuisine, contact d'urgence ; les questions de santé restent facultatives et disent à quoi elles servent) ;
+- « dimanche, concert sur la place de 14 h à 16 h » : élément du programme public de l'événement ;
+- « le responsable du bar ce soir sera Boris, déjà membre » : responsable de poste, qui donne des droits.
+
+À cadrer avant de coder : un droit par famille (`propose:shifts`, `propose:questions`…), l'écran de confirmation qui montre l'avant et l'après, ce qui se passe pour les inscrits d'un créneau modifié, et un modèle de menace propre (une proposition peut retirer des places ou donner des droits).
+
 ## Staging et clients préenregistrés
 
 - Staging `https://staging.benevol.app` sur le serveur de production, isolé (`k8s/staging/README.md`) : pour l'essai de bout en bout avec un vrai client et le pentest.
@@ -143,4 +159,4 @@ Principe : l'assistant prépare, l'organisateur relit et envoie lui-même depuis
 
 Pentest interne fait le 15 décembre 2026 sur le staging : 22 contrôles sur 22, rapport dans `docs/mcp/pentest-2026-12-15.md`. La sortie réseau était déjà ouverte, aucun changement nécessaire.
 
-Avant tout pilote : essai de bout en bout avec un vrai client sur le staging, puis audit indépendant. L'audit externe du 16 décembre 2026 tient lieu d'audit indépendant (décision du mainteneur du 16 décembre) ; ses constats A3, A4 et E3 sont corrigés. Le lot 4 (brouillons de messages) ne commence qu'après.
+Avant tout pilote : essai de bout en bout avec un vrai client sur le staging, puis audit indépendant. L'audit externe du 16 décembre 2026 tient lieu d'audit indépendant (décision du mainteneur du 16 décembre) ; ses constats A3, A4 et E3 sont corrigés. Le lot 4 (brouillons de messages) est fait sur la branche depuis le 16 décembre 2026.
