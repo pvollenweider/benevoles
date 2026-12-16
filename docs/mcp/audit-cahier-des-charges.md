@@ -30,6 +30,7 @@ Hors périmètre : le reste de l'application (audité séparément), l'infrastru
 - Modèle de menace STRIDE et analyse d'impact courte : `docs/mcp/modele-de-menace.md`.
 - Revues de sécurité internes des lots 2 et 3 (17 constats corrigés), analyse statique, scan des dépendances et des secrets.
 - Pentest interne sur le staging (22 contrôles) et campagne de 40 questions avec un vrai client : `docs/mcp/pentest-2026-12-15.md`, script `prototype/mcp/pentest-staging.mjs`.
+- Revue de sécurité statique ciblée du 16 décembre, trois constats corrigés, F1 prouvé avant et après sur le staging : `docs/mcp/revue-securite-2026-12-16.md`, journaux dans `docs/mcp/preuves/`. Ses conclusions « rien trouvé » viennent de la lecture du code ; le pentest du 15 décembre a couvert ces points en dynamique.
 
 L'auditeur est libre de refaire ou contredire ces travaux.
 
