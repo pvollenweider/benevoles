@@ -4,7 +4,7 @@ import {
   MCP_DEFAULT_SCOPES, MCP_PERSONAL_SCOPES, MCP_SCOPE_LABELS, authorizationRedirect, effectiveScopes, isRegistrableRedirectUri, mcpResourceUrl, newSecret,
   mcpSwitchOffer, parseScopes, redirectUriAllowed, requestedScopes, sameResource, verifyPkceS256,
 } from "../mcp-oauth"
-import { McpClientError, clientIdUrl, clientPublisher, isForbiddenAddress, parseClientMetadata, preregisteredClients, resolveMcpClient, clearMcpClientCache } from "../mcp-client-metadata"
+import { McpClientError, clientIdUrl, clientPublisher, isForbiddenAddress, metadataAddressAllowed, ownAddresses, parseClientMetadata, preregisteredClients, resolveMcpClient, clearMcpClientCache } from "../mcp-client-metadata"
 import { checkAuthorizeRequest } from "../mcp-authorize"
 
 describe("scopes", () => {
@@ -95,6 +95,25 @@ describe("client metadata documents", () => {
     for (const ip of ["::7f00:1", "::127.0.0.1", "64:ff9b::a00:1", "2002:a00:1::", "2002:7f00:1::1", "2001:0:4136:e378::1", "fec0::1", "2001:db8::1", "ff02::1"]) expect(isForbiddenAddress(ip), ip).toBe(true)
     expect(isForbiddenAddress("2606:4700:4700::1111")).toBe(false)
     expect(isForbiddenAddress("2002:5db8:d70e::1")).toBe(false)
+  })
+  it("refuses the special ranges the external audit listed, and any IPv6 outside global unicast (audit E7)", () => {
+    for (const ip of ["192.88.99.1", "100::1", "2001:2::1", "2001:20::1", "2001:2f:ffff::1", "3fff::1", "5f00::1", "4000::1", "1::1"]) expect(isForbiddenAddress(ip), ip).toBe(true)
+    for (const ip of ["2a00:1450:4001:80b::200e", "2606:4700:4700::1111", "2001:4860:4860::8888"]) expect(isForbiddenAddress(ip), ip).toBe(false)
+  })
+  it("never fetches from the server's own public addresses, so not through the proxy in front of it (audit E7)", async () => {
+    clearMcpClientCache()
+    const ownSet = await ownAddresses(async () => [{ address: "203.0.114.7" }, { address: "2a01:4f8:0:0::7" }], "https://staging.benevol.app")
+    expect(metadataAddressAllowed("203.0.114.7", ownSet)).toBe(false)
+    expect(metadataAddressAllowed("2a01:4f8::7", ownSet)).toBe(false)
+    expect(metadataAddressAllowed("160.79.104.10", ownSet)).toBe(true)
+    // An IP literal client_id equal to the server's address is refused before any request.
+    let fetched = false
+    await expect(resolveMcpClient("https://203.0.114.7/meta", (async () => { fetched = true; return new Response("{}") }) as never)).rejects.toThrow(/forbidden address/)
+    expect(fetched).toBe(false)
+    // A failed lookup of our own host leaves the list empty; the other checks still apply.
+    clearMcpClientCache()
+    expect((await ownAddresses(async () => { throw new Error("ENOTFOUND") }, "https://staging.benevol.app")).size).toBe(0)
+    clearMcpClientCache()
   })
   it("accepts an https URL with a path only", () => {
     expect(clientIdUrl(ID).hostname).toBe("claude.ai")

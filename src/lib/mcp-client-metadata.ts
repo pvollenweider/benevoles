@@ -26,19 +26,24 @@ const CACHE_MAX_ENTRIES = 200
 /**
  * Addresses a metadata document must never be fetched from: everything that is not a public unicast
  * address. IPv6 forms that embed an IPv4 address (mapped, compatible, NAT64, 6to4) are decoded and
- * checked as that IPv4 address; Teredo, site-local, unique-local, link-local, multicast and
- * documentation ranges are refused outright.
+ * checked as that IPv4 address; any other IPv6 address must be global unicast (2000::/3, an allow
+ * list), less the special ranges inside it (audit E7). Teredo, site-local, unique-local, link-local,
+ * multicast and documentation ranges are refused outright.
  */
 const BLOCKED = new net.BlockList()
 for (const [network, prefix] of [
   ["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8], ["169.254.0.0", 16], ["172.16.0.0", 12],
-  ["192.0.0.0", 24], ["192.0.2.0", 24], ["192.168.0.0", 16], ["198.18.0.0", 15], ["198.51.100.0", 24], ["203.0.113.0", 24], ["224.0.0.0", 3],
+  ["192.0.0.0", 24], ["192.0.2.0", 24], ["192.88.99.0", 24], ["192.168.0.0", 16], ["198.18.0.0", 15], ["198.51.100.0", 24], ["203.0.113.0", 24], ["224.0.0.0", 3],
 ] as const) BLOCKED.addSubnet(network, prefix, "ipv4")
 for (const [network, prefix] of [
   ["::", 128], ["::1", 128], ["2001::", 32], ["2001:db8::", 32], ["fc00::", 7], ["fe80::", 10], ["fec0::", 10], ["ff00::", 8],
+  // Special ranges inside 2000::/3: benchmarking, ORCHIDv2, documentation (RFC 9637).
+  ["2001:2::", 48], ["2001:20::", 28], ["3fff::", 20],
   // Local-use NAT64 (RFC 8215): where its IPv4 sits depends on the network's own prefix length, so the whole range is refused.
   ["64:ff9b:1::", 48],
 ] as const) BLOCKED.addSubnet(network, prefix, "ipv6")
+const GLOBAL_UNICAST = new net.BlockList()
+GLOBAL_UNICAST.addSubnet("2000::", 3, "ipv6")
 
 /** The IPv4 address an IPv6 address embeds, for the forms that route to IPv4; null otherwise. */
 function embeddedIpv4(ipv6: string): string | null {
@@ -74,7 +79,38 @@ export function isForbiddenAddress(ip: string): boolean {
   if (!net.isIPv6(ip)) return true
   const v4 = embeddedIpv4(ip)
   if (v4 !== null) return isForbiddenAddress(v4)
-  return BLOCKED.check(ip, "ipv6")
+  return !GLOBAL_UNICAST.check(ip, "ipv6") || BLOCKED.check(ip, "ipv6")
+}
+
+/**
+ * The server's own public addresses: those of the site's host (NEXT_PUBLIC_APP_URL). A metadata
+ * document is never fetched from them, so the fetch cannot reach the reverse proxy in front of this
+ * server, nor a site it serves next to ours, from an address inside it (audit E7). Looked up once
+ * per CACHE_MS; when the lookup fails the list is empty and the other checks still apply.
+ */
+let own: { addresses: Set<string>; until: number } | null = null
+export async function ownAddresses(lookup: (host: string) => Promise<{ address: string }[]> = (h) => dns.lookup(h, { all: true, verbatim: true }), appUrl = process.env.NEXT_PUBLIC_APP_URL): Promise<Set<string>> {
+  if (own && own.until > Date.now()) return own.addresses
+  let addresses = new Set<string>()
+  try {
+    if (appUrl) addresses = new Set((await lookup(new URL(appUrl).hostname)).map((a) => normaliseAddress(a.address)))
+  } catch {
+    addresses = new Set()
+  }
+  own = { addresses, until: Date.now() + CACHE_MS }
+  return addresses
+}
+
+/** One spelling per address, so an IPv6 written two ways compares equal. */
+function normaliseAddress(ip: string): string {
+  if (!net.isIPv6(ip)) return ip
+  const groups = expandIpv6(ip)
+  return groups ? groups.map((g) => g.toString(16)).join(":") : ip.toLowerCase()
+}
+
+/** Whether a resolved address may serve a metadata document: public, and not this server's own. */
+export function metadataAddressAllowed(ip: string, ownSet: ReadonlySet<string>): boolean {
+  return !isForbiddenAddress(ip) && !ownSet.has(normaliseAddress(ip))
 }
 
 /** A client ID that may be fetched: an HTTPS URL with a path, no credentials, no fragment, not an IP literal of a forbidden range. */
@@ -122,8 +158,8 @@ export function clientPublisher(clientId: string): string | null {
 const guardedAgent = new Agent({
   connect: {
     lookup(hostname, options, callback) {
-      dns.lookup(hostname, { all: true, verbatim: true }).then((addresses) => {
-        if (addresses.length === 0 || addresses.some((a) => isForbiddenAddress(a.address))) {
+      Promise.all([dns.lookup(hostname, { all: true, verbatim: true }), ownAddresses()]).then(([addresses, ownSet]) => {
+        if (addresses.length === 0 || addresses.some((a) => !metadataAddressAllowed(a.address, ownSet))) {
           callback(new McpClientError("client metadata host resolves to a forbidden address"), "", 0)
           return
         }
@@ -173,6 +209,9 @@ export async function resolveMcpClient(clientId: string, fetchImpl: typeof undic
   const cached = cache.get(clientId)
   if (cached && cached.until > Date.now()) return cached.client
   const url = clientIdUrl(clientId)
+  // An IP literal is not looked up at connection time: its own-address check is here.
+  const literal = url.hostname.replace(/^\[|\]$/g, "")
+  if (net.isIP(literal) && !metadataAddressAllowed(literal, await ownAddresses())) throw new McpClientError("client_id points to a forbidden address")
   let res: Awaited<ReturnType<typeof undiciFetch>>
   try {
     res = await fetchImpl(url, { dispatcher: guardedAgent, redirect: "manual", signal: AbortSignal.timeout(FETCH_TIMEOUT_MS), headers: { accept: "application/json" } })
@@ -217,4 +256,5 @@ export async function resolveMcpClient(clientId: string, fetchImpl: typeof undic
 /** For tests only. */
 export function clearMcpClientCache(): void {
   cache.clear()
+  own = null
 }
