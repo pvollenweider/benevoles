@@ -238,6 +238,8 @@ export const ACTION_VERB: Record<string, (actor: string) => string> = {
   "message.scheduled": (a) => `${a} a programmé un message`,
   "message.schedule_cancelled": (a) => `${a} a annulé un message programmé`,
   "message.schedule_skipped": () => "un message programmé n'est pas parti",
+  // Lot 4 of the MCP connector (#1742): the assistant writes, the organiser sends.
+  "message.draft_prepared": (a) => `l'assistant IA de ${a} a préparé un brouillon de message`,
   "question.created": (a) => `${a} a ajouté une question`,
   "question.updated": (a) => `${a} a modifié une question`,
   "question.removed": (a) => `${a} a retiré une question`,

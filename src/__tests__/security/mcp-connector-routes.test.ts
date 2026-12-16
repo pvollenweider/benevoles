@@ -75,13 +75,13 @@ const mcp = (token: string | null, message: unknown, headers: Record<string, str
 const call = (name: string, args: Record<string, unknown> = {}) => ({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } })
 const result = async (res: Response) => JSON.parse((await res.json()).result.content[0].text)
 
-async function codeFor(scopes: ("read:events" | "read:registrations" | "read:contacts")[] = ["read:events"], user = "u-a", org = "org-a") {
+async function codeFor(scopes: ("read:events" | "read:registrations" | "read:contacts" | "draft:messages")[] = ["read:events"], user = "u-a", org = "org-a") {
   const p = pkce()
   const r = await store.createAuthorizationCode({ adminUserId: user, organizationId: org, sessionVersion: 0, clientId: CLIENT, clientName: "Claude", scopes, redirectUri: REDIRECT, codeChallenge: p.challenge, resource: RESOURCE })
   if (!r.ok) throw new Error(`consent refused: ${r.reason}`)
   return { code: r.code, verifier: p.verifier }
 }
-async function tokens(scopes: ("read:events" | "read:registrations" | "read:contacts")[] = ["read:events"], user = "u-a", org = "org-a") {
+async function tokens(scopes: ("read:events" | "read:registrations" | "read:contacts" | "draft:messages")[] = ["read:events"], user = "u-a", org = "org-a") {
   const { code, verifier } = await codeFor(scopes, user, org)
   const res = await tokenRoute.POST(form("/api/oauth/token", { grant_type: "authorization_code", code, code_verifier: verifier, redirect_uri: REDIRECT, client_id: CLIENT, resource: RESOURCE }))
   expect(res.status).toBe(200)
@@ -214,6 +214,24 @@ describe("MCP endpoint", () => {
     const res = await mcp(t.access_token, call("get_connection"))
     expect(res.status).toBe(403)
     expect(res.headers.get("www-authenticate")).toContain('error="insufficient_scope", scope="read:registrations read:events"')
+  })
+  it("a message draft needs its own right (lot 4): without it, 403 asking for draft:messages and nothing stored", async () => {
+    const t = await tokens(["read:events", "read:registrations"])
+    const res = await mcp(t.access_token, call("draft_targeted_message", { eventId: "x", audience: { kind: "event" }, subject: "s", message: "m" }))
+    expect(res.status).toBe(403)
+    expect(res.headers.get("www-authenticate")).toContain("draft:messages")
+    expect(fake.state.logs.at(-1)).toMatchObject({ tool: "draft_targeted_message", outcome: "insufficient_scope" })
+  })
+  it("with the right, a draft is stored for the organiser and nothing is sent; a foreign event is refused (lot 4)", async () => {
+    const t = await tokens(["read:events", "draft:messages"])
+    const res = await mcp(t.access_token, call("draft_targeted_message", { eventId: "ev-a1", audience: { kind: "event" }, subject: "Merci", message: "Bonjour {prénom}" }))
+    const r = await result(res)
+    expect(r).toMatchObject({ draftId: "draft-1", sent: false })
+    expect(fake.state.drafts).toEqual([expect.objectContaining({ organizationId: "org-a", eventId: "ev-a1", clientName: "Claude", audience: { kind: "event" } })])
+    expect(fake.state.logs.at(-1)).toMatchObject({ tool: "draft_targeted_message", outcome: "ok", itemCount: 1 })
+    const foreign = await (await mcp(t.access_token, call("draft_targeted_message", { eventId: "ev-b1", audience: { kind: "event" }, subject: "Merci", message: "Bonjour" }))).json()
+    expect(foreign.result.isError).toBe(true)
+    expect(fake.state.drafts).toHaveLength(1)
   })
   it("refuses an unknown tool, and inherited names, with a refusal line each and nothing reserved (audit E3)", async () => {
     const t = await tokens()
