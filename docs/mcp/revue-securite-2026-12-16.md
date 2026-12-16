@@ -2,8 +2,7 @@
 
 - Cible de la revue statique : `pvollenweider/benevoles`, `origin/feat/mcp-connector` @ `52167334` (22 commits au-dessus de main, base `810c7b7ab067`).
 - Correctifs arrivés après la revue : `f3d33cab` (F1, F2, F3 et leurs tests), `78967ad2` (cas d'injection dans le seed du staging, CHANGELOG), `9fd3259b` (documentation de la preuve live). Le test « avant » de F1 a tourné sur `staging-0fc6338`, le test « après » sur `staging-f3d33ca`.
-- Méthode : revue statique ciblée, lecture humaine de chaque fichier du connecteur, puis preuve live de F1 sur le staging. Pas de campagne automatisée : pas de liste de travail exhaustive, pas de contrôles scellés.
-- Revue statique, puis preuve live de F1 sur le staging (section F1). Rien commité.
+- Méthode : revue statique ciblée, lecture humaine de chaque fichier du connecteur, puis preuve live de F1 et test live de F2 sur le staging. Pas de campagne automatisée : pas de liste de travail exhaustive, pas de contrôles scellés.
 
 ## Périmètre lu
 
@@ -50,6 +49,16 @@
 - Impact borné par la limite de corps du proxy Next si elle s'applique (non vérifié) et par le rate-limit par IP (60/min, appliqué avant la lecture).
 - Correctif : `const raw = await readBodyLimited(req, MAX_BODY_BYTES); if (raw === null) return 413`.
 
+#### F2, test live du correctif (16/12/2026)
+
+- Substrat : image `staging-f3d33ca` (commit `f3d33cab`), relue avant le test. Une seule image testée : `staging-0fc6338` ne tournait plus, il n'y a pas de comparaison avant/après.
+- Accès : `/api/mcp/docs` refuse tout hôte qui commence par `staging.`, et Traefik ne route aucun autre nom vers le pod. Les requêtes passent donc par `kubectl port-forward` vers le pod, avec l'en-tête `Host: www.staging.benevol.app`. Seule l'entrée publique est contournée : le code de la route est celui de l'image.
+- Contrôle positif : `tools/list` avec cet hôte répond 200 et la liste des outils. Contrôle négatif : le même appel avec `Host: staging.benevol.app` répond 404.
+- Limite de taille : 15 Ko → 200 et 17 Ko → 413, avec ou sans `Content-Length` ; 64 Ko et 20 Mo envoyés par morceaux → 413. Ces codes ne départagent pas l'ancien code du nouveau : l'ancien répondait aussi 413, après avoir lu tout le corps.
+- Discriminant, la mémoire du conteneur (`memory.current` du cgroup, lue chaque seconde) pendant un envoi de 200 Mo par morceaux : 213 Mio avant, entre 240 et 276 Mio pendant, sans tendance à la hausse, 230 Mio après ; réponse 413, aucun redémarrage du pod (limite mémoire : 768 Mio). Lire le corps en entier aurait ajouté au moins 200 Mio.
+- Limite : la conclusion sur l'ancien comportement vient de la lecture de `req.text()`, pas d'une mesure. Aucune donnée du staging n'a changé ; l'accès direct au pod est fermé.
+- Verdict F2 : correctif vérifié live sur `staging-f3d33ca` ; le constat d'origine reste ⚠️ statique.
+
 ### F3. Liste de blocage SSRF du fetch CIMD : deux préfixes IPv6 non couverts — Info, ⚠️ statique
 
 - `src/lib/mcp-client-metadata.ts:37-50` : ni `64:ff9b:1::/48` (NAT64 local, RFC 8215) ni `::ffff:0:a.b.c.d` (IPv4-translated, SIIT) ne sont décodés vers l'IPv4 embarqué. Atteignable seulement si le réseau du cluster fait du NAT64 avec ces préfixes ; sinon rien. Le reste (contrôle à la connexion via `lookup`, pas de redirection, 3 s, 16 KB, HTTPS, port par défaut) est solide.
@@ -70,6 +79,6 @@
 
 ## Limites
 
-- F1 rejoué en live sur le staging. F2 et F3 corrigés dans `f3d33cab` et couverts par des tests unitaires, mais vérifiés par lecture du code seulement. F2 ne peut pas être rejoué sur le staging : `/api/mcp/docs` ne répond que sur le domaine principal et renvoie 404 sur `staging.benevol.app`. La vérification live est à faire en production, une fois le connecteur fusionné. Les tests Vitest de la branche n'ont pas été lancés ici.
-- Dépendances non ré-auditées (le pentest du 15/12 couvre `@hono/node-server`) ; limite de corps du proxy Next non vérifiée (F2).
+- F1 rejoué en live sur le staging. Correctif de F2 vérifié live sur le staging, par un accès direct au pod (section F2). F3 corrigé dans `f3d33cab` et couvert par des tests unitaires, mais vérifié par lecture du code seulement : un test live demande un réseau qui fait du NAT64. Les tests Vitest de la branche n'ont pas été lancés ici.
+- Dépendances non ré-auditées (le pentest du 15/12 couvre `@hono/node-server`) ; limite de corps du proxy Next non vérifiée (le test de F2 a contourné Traefik, pas le proxy Next).
 - Hors périmètre lu : fichiers UI (`McpAssistantsPanel`, page des paramètres), docs et guides, `prisma` en dehors des modèles MCP.
