@@ -1,0 +1,126 @@
+// SPDX-FileCopyrightText: 2026 Philippe Vollenweider
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { logEvent, type LogActor, type LogChanges } from "@/lib/event-log"
+import { deliverAfterResponse, enqueueNotifications } from "@/lib/notifications/outbox"
+import type { NotificationPayload } from "@/lib/notifications/types"
+import { isUniqueViolation, lockShifts } from "@/lib/registration-capacity"
+import { createSectorInTx, lockEventSectors, updateSectorInTx } from "@/lib/sector-adoption"
+import { SECTOR_NAME_TAKEN_ERROR } from "@/lib/sectors"
+import { createdShiftChanges, createShiftRecord, shiftCreateSchema } from "@/lib/shift-create"
+import { SHIFT_BEFORE_UPDATE_INCLUDE, shiftUpdateProblem, updateShiftInTx, type ShiftBeforeUpdate } from "@/lib/shift-update"
+import { checkProposal, sameBaseline, type ProposalOperation } from "@/lib/mcp-change-proposals"
+
+/**
+ * Applying event changes an MCP assistant proposed (#1742, lot 5a), by an organiser in the
+ * application. All or nothing, in one transaction:
+ *   1. the proposal is read and deleted with the revision and digest the review showed: a second
+ *      click, a replay, or a revision made while the organiser was reading finds nothing (409);
+ *   2. the event row is locked, then the shifts edited, in the order of their id (the lock the
+ *      sign-ups take in registration-capacity.ts), so no sign-up slips between check and write;
+ *   3. the operations are checked again against the event as it is now, and the starting state is
+ *      compared with the one stored at review: if anything moved, everything is undone (409);
+ *   4. the operations go through the same functions as the shift and sector editors, notifications
+ *      queued in the same transaction and delivered after the commit.
+ * Any refusal throws, which rolls the transaction back: the proposal is not consumed.
+ */
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Db = any
+
+export class ProposalApplyError extends Error {
+  constructor(readonly status: 404 | 409, message: string, readonly details: string[] = []) {
+    super(message)
+  }
+}
+
+export const PROPOSAL_GONE = "Cette proposition a déjà été appliquée, rejetée, révisée par l'assistant ou a expiré. Rechargez la page."
+export const PROPOSAL_MOVED = "L'événement a changé depuis cette proposition : rien n'a été appliqué. Demandez à l'assistant de la refaire à partir de l'état actuel."
+
+type Logged = { action: string; entityType: "Shift" | "Sector" | "Event"; entityId: string; changes?: LogChanges }
+
+export type ApplyInput = { organizationId: string; eventId: string; proposalId: string; revision: number; digest: string; notify: boolean; actor: LogActor; now?: Date }
+
+export async function applyProposal(db: Db, input: ApplyInput): Promise<{ created: number; edited: number; sectors: number; notified: number }> {
+  const now = input.now ?? new Date()
+  let outcome: { logs: Logged[]; outboxIds: string[]; created: number; edited: number; sectors: number; notified: number; clientName: string }
+  try {
+    outcome = await db.$transaction(async (tx: Db) => {
+      const where = { id: input.proposalId, organizationId: input.organizationId, eventId: input.eventId, revision: input.revision, digest: input.digest, expiresAt: { gt: now } }
+      const row = await tx.mcpChangeProposal.findFirst({ where, select: { id: true, operations: true, baseline: true, clientName: true } })
+      if (!row) throw new ProposalApplyError(409, PROPOSAL_GONE)
+      const consumed = await tx.mcpChangeProposal.deleteMany({ where })
+      if (consumed.count !== 1) throw new ProposalApplyError(409, PROPOSAL_GONE)
+
+      if (!(await lockEventSectors(tx, input.eventId, input.organizationId))) throw new ProposalApplyError(404, "Événement introuvable")
+      const operations = row.operations as ProposalOperation[]
+      const edited = [...new Set(operations.flatMap((o) => (o.op === "update_shift" ? [o.shiftId] : [])))].sort()
+      if (edited.length > 0) await lockShifts(tx, edited)
+
+      const checked = await checkProposal(tx, input.organizationId, input.eventId, operations, now)
+      if (!checked.ok) throw new ProposalApplyError(409, PROPOSAL_MOVED, checked.problems.map((p) => p.message))
+      if (!sameBaseline(checked.baseline, row.baseline)) throw new ProposalApplyError(409, PROPOSAL_MOVED)
+
+      const logs: Logged[] = []
+      const payloads: NotificationPayload[] = []
+      const refs = new Map<string, string>()
+      let created = 0, editedCount = 0, sectors = 0
+      for (const o of checked.operations) {
+        if (o.op === "create_sector") {
+          const result = await createSectorInTx(tx, input.organizationId, input.eventId, o.name.replace(/\s+/g, " ").trim())
+          if (!result.ok) throw new ProposalApplyError(409, result.error)
+          refs.set(o.ref, result.value.sector.id)
+          logs.push({ action: "sector.created", entityType: "Sector", entityId: result.value.sector.id, changes: { name: { from: null, to: result.value.sector.name } } })
+          if (result.value.adopted) logs.push({ action: "event.sectors_adopted", entityType: "Event", entityId: input.eventId })
+          sectors++
+        } else if (o.op === "rename_sector") {
+          const result = await updateSectorInTx(tx, input.organizationId, input.eventId, o.sectorId, { name: o.name.replace(/\s+/g, " ").trim() }, input.actor)
+          if (!result.ok) throw new ProposalApplyError(409, result.error)
+          const change = result.value.change
+          if (change.kind === "renamed") logs.push({ action: "sector.updated", entityType: "Sector", entityId: o.sectorId, changes: { name: { from: change.from, to: change.to } } })
+          sectors++
+        } else if (o.op === "create_shift") {
+          const { op: _op, sectorRef, sectorId, ...fields } = o
+          const sector = sectorRef ? refs.get(sectorRef) : sectorId
+          const data = shiftCreateSchema.parse({ ...fields, eventId: input.eventId, ...(sector ? { sectorId: sector } : {}) })
+          const result = await createShiftRecord(tx, input.organizationId, data)
+          if (!result.ok) throw new ProposalApplyError(409, result.error)
+          logs.push({ action: "shift.created", entityType: "Shift", entityId: result.shift.id, changes: createdShiftChanges(data, result.sectorName) })
+          created++
+        } else {
+          const before = await tx.shift.findFirst({ where: { id: o.shiftId, eventId: input.eventId }, include: SHIFT_BEFORE_UPDATE_INCLUDE }) as ShiftBeforeUpdate | null
+          if (!before) throw new ProposalApplyError(409, PROPOSAL_MOVED)
+          const problem = await shiftUpdateProblem(tx, before, o.set)
+          if (problem) throw new ProposalApplyError(409, problem.error)
+          const result = await updateShiftInTx(tx, before, o.set, { actor: input.actor, notify: input.notify })
+          payloads.push(...result.payloads)
+          if (result.changes) logs.push({ action: "shift.updated", entityType: "Shift", entityId: o.shiftId, changes: result.changes })
+          editedCount++
+        }
+      }
+      const outboxIds = await enqueueNotifications(payloads, tx, { organizationId: input.organizationId })
+      return { logs, outboxIds, created, edited: editedCount, sectors, notified: payloads.length, clientName: row.clientName }
+    })
+  } catch (e) {
+    // Two sectors of one name written at once: the database's case-insensitive index refuses one.
+    if (isUniqueViolation(e)) throw new ProposalApplyError(409, SECTOR_NAME_TAKEN_ERROR)
+    throw e
+  }
+
+  for (const l of outcome.logs) await logEvent({ eventId: input.eventId, actor: input.actor, ...l })
+  await logEvent({
+    eventId: input.eventId, actor: input.actor, action: "proposal.applied", entityType: "McpChangeProposal", entityId: input.proposalId,
+    changes: { assistant: { from: null, to: outcome.clientName }, created: { from: null, to: outcome.created }, edited: { from: null, to: outcome.edited }, sectors: { from: null, to: outcome.sectors } },
+  })
+  deliverAfterResponse(outcome.outboxIds)
+  return { created: outcome.created, edited: outcome.edited, sectors: outcome.sectors, notified: outcome.notified }
+}
+
+/** Deletes a proposal without changing anything; false when it is no longer there. */
+export async function rejectProposal(db: Db, input: { organizationId: string; eventId: string; proposalId: string; actor: LogActor }): Promise<boolean> {
+  const { count } = await db.mcpChangeProposal.deleteMany({ where: { id: input.proposalId, eventId: input.eventId, organizationId: input.organizationId } })
+  if (count !== 1) return false
+  await logEvent({ eventId: input.eventId, actor: input.actor, action: "proposal.rejected", entityType: "McpChangeProposal", entityId: input.proposalId })
+  return true
+}
+

@@ -216,6 +216,21 @@ export async function listShifts(organizationId: string, eventId: string, opts: 
   return { event: { id: event.id, title: event.title }, ...pageOf(rows, total, window) }
 }
 
+/** The sectors of an event (#1742, lot 5): what a proposal names with sectorId, archived ones flagged. */
+export async function listSectors(organizationId: string, eventId: string) {
+  const { db, event } = await ownEvent(organizationId, eventId)
+  const [state, sectors] = await Promise.all([
+    db.event.findFirst({ where: { id: event.id }, select: { sectorsEnabled: true, sectorsAdoptedAt: true } }),
+    db.sector.findMany({ where: { eventId: event.id }, orderBy: [{ displayOrder: "asc" }, { name: "asc" }], select: { id: true, name: true, archivedAt: true } }),
+  ])
+  return {
+    event: { id: event.id, title: event.title },
+    sectorsInUse: Boolean(state?.sectorsAdoptedAt),
+    sectorsAllowed: Boolean(state?.sectorsAdoptedAt) || Boolean(state?.sectorsEnabled),
+    items: sectors.map((s) => ({ sectorId: s.id, name: s.name, archived: s.archivedAt !== null })),
+  }
+}
+
 const STATUS_LABEL: Record<string, string> = { active: "confirmé", waiting: "liste d'attente", offered: "place proposée", requested: "demande à valider" }
 const REGISTRATION_ORDER = [{ shift: { date: "asc" as const } }, { shift: { startTime: "asc" as const } }, { createdAt: "asc" as const }, { id: "asc" as const }]
 

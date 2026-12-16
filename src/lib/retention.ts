@@ -62,6 +62,8 @@ export const RETENTION_DAYS = {
   mcpAccessLog: 365,
   /** A message draft an MCP assistant prepared (#1742, lot 4), not sent: subject, text, audience. */
   mcpMessageDraft: 30,
+  /** Event changes an MCP assistant proposed (#1742, lot 5), not applied: operations on shifts and sectors. */
+  mcpChangeProposal: 30,
   /** Self-service sign-up request (#810): name, contact name and address typed on /inscription. */
   signupRequest: 7,
   /** Operator alert rows in the outbox: title, message, health link, and the recipient's email.

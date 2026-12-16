@@ -135,6 +135,7 @@ model Organization {
   sendBatches         SendBatch[]
   scheduledMessages   ScheduledMessage[]
   mcpMessageDrafts    McpMessageDraft[]
+  mcpChangeProposals  McpChangeProposal[]
   messageTemplates    MessageTemplate[]
   duplicateDismissals DuplicateDismissal[]
   charterVersions     CharterVersion[]
@@ -288,6 +289,7 @@ model Event {
   sendBatches          SendBatch[]
   scheduledMessages    ScheduledMessage[]
   mcpMessageDrafts     McpMessageDraft[]
+  mcpChangeProposals   McpChangeProposal[]
   questions            EventQuestion[]
   questionAnswers      QuestionAnswer[]
   groupLinks           EventGroupLink[]
@@ -2115,11 +2117,12 @@ model McpGrant {
   createdAt      DateTime  @default(now())
   lastUsedAt     DateTime?
 
-  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  adminUser    AdminUser         @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  adminUser    AdminUser           @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
   codes        McpAuthCode[]
   tokens       McpToken[]
   drafts       McpMessageDraft[]
+  proposals    McpChangeProposal[]
 
   @@unique([adminUserId, clientId])
   @@index([organizationId])
@@ -2211,6 +2214,34 @@ model McpMessageDraft {
   audience       Json
   expiresAt      DateTime
   createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  event        Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  grant        McpGrant?    @relation(fields: [grantId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, expiresAt])
+  @@index([eventId])
+  @@index([expiresAt])
+}
+
+/// Event changes proposed by an MCP assistant (#1742, lot 5a): operations on sectors and shifts, applied
+/// only by an organiser in the application, in one transaction. No state: deleted when applied,
+/// rejected or expired. `baseline` is the starting state the review showed, compared at apply.
+model McpChangeProposal {
+  id             String   @id @default(cuid())
+  organizationId String
+  eventId        String
+  /// The grant that proposed it; null once revoked (the proposal stays, the review says so).
+  grantId        String?
+  clientName     String
+  operations     Json
+  baseline       Json
+  preview        Json
+  revision       Int      @default(1)
+  digest         String
+  expiresAt      DateTime
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   event        Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
