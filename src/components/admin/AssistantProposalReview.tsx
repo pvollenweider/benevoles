@@ -215,7 +215,7 @@ export default function AssistantProposalReview({ eventId, proposalId, revision,
                     aria-describedby="proposal-notify-hint"
                     aria-disabled={disabled}
                     onChange={(e) => { if (!busy) setNotify(e.target.checked) }}
-                    className={`mt-0.5 h-4 w-4 rounded border-gray-400 ${focusRing}`}
+                    className={`mt-0.5 h-4 w-4 rounded border-gray-500 ${focusRing}`}
                   />
                   Prévenir par email les personnes inscrites dont l&apos;horaire change
                 </label>

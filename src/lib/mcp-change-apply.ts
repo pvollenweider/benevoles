@@ -37,7 +37,7 @@ export class ProposalApplyError extends Error {
 export const PROPOSAL_GONE = "Cette proposition a déjà été appliquée, rejetée, révisée par l'assistant ou a expiré. Rechargez la page."
 export const PROPOSAL_MOVED = "L'événement a changé depuis cette proposition : rien n'a été appliqué. Demandez à l'assistant de la refaire à partir de l'état actuel."
 
-type Logged = { action: string; entityType: "Shift" | "Sector" | "Event"; entityId: string; changes?: LogChanges }
+type Logged = { action: "sector.created" | "sector.updated" | "shift.created" | "shift.updated" | "event.sectors_adopted"; entityType: "Shift" | "Sector" | "Event"; entityId: string; changes?: LogChanges }
 
 export type ApplyInput = { organizationId: string; eventId: string; proposalId: string; revision: number; digest: string; notify: boolean; actor: LogActor; now?: Date }
 
@@ -108,7 +108,9 @@ export async function applyProposal(db: Db, input: ApplyInput): Promise<{ create
     throw e
   }
 
-  for (const l of outcome.logs) await logEvent({ eventId: input.eventId, actor: input.actor, ...l })
+  for (const { action, ...l } of outcome.logs) {
+    await logEvent({ eventId: input.eventId, actor: input.actor, action: action satisfies "sector.created" | "sector.updated" | "shift.created" | "shift.updated" | "event.sectors_adopted", ...l })
+  }
   await logEvent({
     eventId: input.eventId, actor: input.actor, action: "proposal.applied", entityType: "McpChangeProposal", entityId: input.proposalId,
     changes: { assistant: { from: null, to: outcome.clientName }, created: { from: null, to: outcome.created }, edited: { from: null, to: outcome.edited }, sectors: { from: null, to: outcome.sectors } },
