@@ -190,13 +190,15 @@ describe("MCP endpoint", () => {
     expect(res.status).toBe(403)
     expect(res.headers.get("www-authenticate")).toContain('error="insufficient_scope", scope="read:registrations read:events"')
   })
-  it("refuses an unknown tool, and inherited names, before logging anything", async () => {
+  it("refuses an unknown tool, and inherited names, with a refusal line each and nothing reserved (audit E3)", async () => {
     const t = await tokens()
     for (const name of ["delete_everything", "constructor", "toString", "__proto__"]) {
       const json = await (await mcp(t.access_token, call(name))).json()
       expect(json.error?.code, name).toBe(-32602)
     }
-    expect(fake.state.logs).toHaveLength(0)
+    expect(fake.state.logs.map((l) => [l.tool, l.outcome, l.itemCount])).toEqual([
+      ["delete_everything", "unknown_tool", null], ["constructor", "unknown_tool", null], ["toString", "unknown_tool", null], ["__proto__", "unknown_tool", null],
+    ])
   })
   it("refuses a JSON-RPC batch, so a request is one call and one log line", async () => {
     const t = await tokens()
@@ -466,7 +468,7 @@ describe("rate limits by grant and by organisation (audit A3)", () => {
     const res = await mcp(t.access_token, call("get_connection"))
     expect(res.status).toBe(429)
     expect(res.headers.get("retry-after")).toBe("17")
-    expect(fake.state.logs).toEqual([])
+    expect(fake.state.logs).toEqual([expect.objectContaining({ organizationId: "org-a", outcome: "rate_limited_org", itemCount: null })])
   })
 
   it("a grant over its budget is not counted against its organisation", async () => {
@@ -485,6 +487,59 @@ describe("rate limits by grant and by organisation (audit A3)", () => {
     await revokeRoute.POST(form("/api/oauth/revoke", { token: "bvr_x", client_id: CLIENT }))
     expect(calls("mcp_token")).toEqual([["203.0.113.9", "mcp_token", 120, 60_000]])
     expect(calls("mcp_revoke")).toEqual([["203.0.113.9", "mcp_revoke", 60, 60_000]])
+  })
+})
+
+// Audit E3: a call refused after its token is read leaves an access log line saying why.
+describe("refused calls in the access log (audit E3)", () => {
+  const allow = async () => ({ ok: true, remaining: 10, retryAfter: 0 })
+  beforeEach(() => { limiter.mockReset(); limiter.mockImplementation(allow) })
+  const refusals = () => fake.state.logs.filter((l) => l.outcome !== "ok").map((l) => ({ tool: l.tool, outcome: l.outcome, itemCount: l.itemCount, adminUserId: l.adminUserId, clientId: l.clientId }))
+
+  it("a grant over its rate limit: one line, without reading the body", async () => {
+    limiter.mockImplementation(async (_key, route) => (route === "mcp_grant" ? { ok: false, remaining: 0, retryAfter: 5 } : { ok: true, remaining: 10, retryAfter: 0 }))
+    const t = await tokens()
+    expect((await mcp(t.access_token, call("list_events"))).status).toBe(429)
+    expect(refusals()).toEqual([{ tool: null, outcome: "rate_limited_grant", itemCount: null, adminUserId: "u-a", clientId: CLIENT }])
+  })
+
+  it("a missing right and a personal right the organisation does not allow", async () => {
+    const t = await tokens(["read:registrations"])
+    expect((await mcp(t.access_token, call("get_connection"))).status).toBe(403)
+    expect((await (await mcp(t.access_token, call("get_registration_contacts", { eventId: "ev-a1" }))).json()).error.code).toBe(-32001)
+    expect(refusals().map((r) => [r.tool, r.outcome, r.itemCount])).toEqual([["get_connection", "insufficient_scope", null], ["get_registration_contacts", "personal_data_refused", null]])
+  })
+
+  it("the daily cap: a refusal line, and refusals never count against the cap", async () => {
+    const t = await tokens()
+    fake.state.logs.push({ id: "old", at: new Date(), organizationId: "org-a", itemCount: MCP_DAILY_ITEM_CAP - 50, outcome: "ok" })
+    expect((await (await mcp(t.access_token, call("list_events"))).json()).error.message).toContain("Limite quotidienne")
+    expect(refusals().map((r) => [r.tool, r.outcome, r.itemCount])).toEqual([["list_events", "daily_cap", null]])
+    // Many refusals later, the cap still has its 50 items: get_connection (1) is served.
+    for (let i = 0; i < 10; i++) await mcp(t.access_token, call("nope"))
+    expect((await mcp(t.access_token, call("get_connection"))).status).toBe(200)
+  })
+
+  it("at most 20 refusal lines per grant and minute, so a client stuck on its limit does not fill the log", async () => {
+    limiter.mockImplementation((key, route, limit, windowMs) => realRateLimit(key, route, limit, windowMs))
+    const t = await tokens()
+    for (let i = 0; i < 30; i++) await mcp(t.access_token, call("nope"))
+    expect(refusals()).toHaveLength(20)
+    expect(limiter.mock.calls.filter((c) => c[1] === "mcp_refusal_log")[0].slice(1)).toEqual(["mcp_refusal_log", 20, 60_000])
+  })
+
+  it("still refuses when the refusal line cannot be written", async () => {
+    const t = await tokens()
+    fake.state.logBroken = true
+    const json = await (await mcp(t.access_token, call("nope"))).json()
+    expect(json.error.code).toBe(-32602)
+  })
+
+  it("a served call is marked ok", async () => {
+    const t = await tokens()
+    expect((await mcp(t.access_token, call("get_connection"))).status).toBe(200)
+    expect(fake.state.logs.at(-1)).toMatchObject({ tool: "get_connection" })
+    expect(refusals()).toEqual([])
   })
 })
 

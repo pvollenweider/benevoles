@@ -2176,6 +2176,9 @@ model McpAccessLog {
   method         String
   tool           String?
   itemCount      Int?
+  // « ok » for a served call; otherwise why it was refused (audit E3, McpLogOutcome in
+  // src/lib/mcp-oauth-store.ts). A refusal line has no itemCount: it takes nothing from the daily cap.
+  outcome        String   @default("ok")
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 

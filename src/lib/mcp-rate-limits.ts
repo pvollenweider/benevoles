@@ -33,6 +33,12 @@ export const MCP_LIMITS = {
   consentPerAccount: 20,
   /** Consent per address, before the account's own budget: an office behind one address. */
   consentPerAddress: 60,
+  /**
+   * Access log lines of refused calls per grant (audit E3): the first ones of each minute are what
+   * an operator needs to see a probe or a loop, and the bound keeps a client hammering its limit
+   * from writing one line per refused request.
+   */
+  refusalLogPerGrant: 20,
 } as const
 
 const MINUTE = 60_000
@@ -42,10 +48,17 @@ export type LimitResult = { ok: boolean; retryAfter: number }
 /**
  * The limits of an authenticated MCP request: its grant first, then its organisation. A request
  * refused by its grant's limit is not counted against the organisation, so one assistant that
- * loops does not take the budget of the organisation's other assistants.
+ * loops does not take the budget of the organisation's other assistants. `by` says which limit
+ * refused it (the access log line, audit E3).
  */
-export async function limitMcpCaller(auth: { grantId: string; organizationId: string }): Promise<LimitResult> {
+export async function limitMcpCaller(auth: { grantId: string; organizationId: string }): Promise<LimitResult & { by?: "grant" | "org" }> {
   const grant = await rateLimit(auth.grantId, "mcp_grant", MCP_LIMITS.mcpPerGrant, MINUTE)
-  if (!grant.ok) return grant
-  return rateLimit(auth.organizationId, "mcp_org", MCP_LIMITS.mcpPerOrganisation, MINUTE)
+  if (!grant.ok) return { ...grant, by: "grant" }
+  const org = await rateLimit(auth.organizationId, "mcp_org", MCP_LIMITS.mcpPerOrganisation, MINUTE)
+  return org.ok ? org : { ...org, by: "org" }
+}
+
+/** Whether a refused call of this grant still gets its access log line this minute (MCP_LIMITS.refusalLogPerGrant). */
+export async function mayLogMcpRefusal(grantId: string): Promise<boolean> {
+  return (await rateLimit(grantId, "mcp_refusal_log", MCP_LIMITS.refusalLogPerGrant, MINUTE)).ok
 }

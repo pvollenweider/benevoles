@@ -6,10 +6,10 @@ import { loadLlmsSources } from "@/lib/llms-sources"
 import type { LlmsSources } from "@/lib/llms-txt"
 import { insufficientScope, mcpEndpoints, notFound, readBodyLimited, servesMcp, unauthorizedChallenge } from "@/lib/mcp-http"
 import { MCP_PERSONAL_SCOPES } from "@/lib/mcp-oauth"
-import { logMcpAccess, mcpGloballyEnabled, recordMcpItems, reserveMcpCall, verifyMcpAccessToken } from "@/lib/mcp-oauth-store"
+import { type McpAccessEntry, type McpLogOutcome, logMcpAccess, logMcpRefusal, mcpGloballyEnabled, recordMcpItems, reserveMcpCall, verifyMcpAccessToken } from "@/lib/mcp-oauth-store"
 import { MCP_DAILY_ITEM_CAP, MCP_PAGE_LIMIT } from "@/lib/mcp-organiser-tools"
 import { TOOL_RESERVATION, TOOL_SCOPES, buildOrganiserMcpServer } from "@/lib/mcp-organiser-server"
-import { MCP_LIMITS, limitMcpCaller } from "@/lib/mcp-rate-limits"
+import { MCP_LIMITS, limitMcpCaller, mayLogMcpRefusal } from "@/lib/mcp-rate-limits"
 import { getClientIp, rateLimit } from "@/lib/rate-limit"
 import { reportError } from "@/lib/report-error"
 
@@ -19,7 +19,9 @@ import { reportError } from "@/lib/report-error"
  * 1. bearer token in the Authorization header only, checked with the organiser's current rights;
  * 2. a tool needing a scope the token lacks gets a 403 `insufficient_scope` (step-up);
  * 3. one JSON-RPC message per request, an unknown tool refused before anything else;
- * 4. one access log line per call, and no log line means no call (fail-closed).
+ * 4. one access log line per call, and no log line means no call (fail-closed);
+ * 5. a call refused after the token is read (rate limit, unknown tool, missing right, daily cap)
+ *    gets a line too, with why (audit E3), at most MCP_LIMITS.refusalLogPerGrant per minute.
  * Stateless JSON answers. 404 while the connector is closed on the platform.
  */
 export const dynamic = "force-dynamic"
@@ -37,6 +39,20 @@ const slowDown = (retryAfter: number) => Response.json({ error: "slow_down" }, {
 const rpcError = (id: string | number | null, code: number, message: string, status = 200) =>
   Response.json({ jsonrpc: "2.0", id, error: { code, message } }, { status, headers: { "Cache-Control": "no-store" } })
 
+/**
+ * Writes the access log line of a refused call (audit E3), then returns the refusal unchanged. The
+ * line is best effort and bounded per grant: the call is refused either way, and a client stuck on
+ * its limit does not write one line per request.
+ */
+async function refused(grantId: string, entry: McpAccessEntry, outcome: Exclude<McpLogOutcome, "ok">, response: Response): Promise<Response> {
+  try {
+    if (await mayLogMcpRefusal(grantId)) await logMcpRefusal(entry, outcome)
+  } catch (error) {
+    reportError("mcp.refusal_log")(error)
+  }
+  return response
+}
+
 export async function POST(req: Request) {
   if (!servesMcp(req) || !(await mcpGloballyEnabled())) return notFound()
   // Before authentication, by address: wide, since a hosted assistant's provider shares its
@@ -52,7 +68,11 @@ export async function POST(req: Request) {
   if (!auth) return unauthorizedChallenge(undefined, "invalid_token")
   // Then by grant and by organisation: one organisation never uses up another's budget.
   const callerLimit = await limitMcpCaller(auth)
-  if (!callerLimit.ok) return slowDown(callerLimit.retryAfter)
+  const who = { organizationId: auth.organizationId, adminUserId: auth.adminUserId, clientId: auth.clientId }
+  if (!callerLimit.ok) {
+    // The body is not read: the line says which limit refused the request, not what it asked.
+    return refused(auth.grantId, { ...who, method: "unknown", tool: null }, callerLimit.by === "org" ? "rate_limited_org" : "rate_limited_grant", slowDown(callerLimit.retryAfter))
+  }
 
   const raw = await readBodyLimited(req, MAX_BODY_BYTES)
   if (raw === null) return new Response(null, { status: 413 })
@@ -68,29 +88,29 @@ export async function POST(req: Request) {
   const m = body as RpcMessage
   const id = typeof m.id === "string" || typeof m.id === "number" ? m.id : null
   const tool = m.method === "tools/call" ? (typeof m.params?.name === "string" ? m.params.name : "") : null
+  const entry = { ...who, method: typeof m.method === "string" ? m.method : "unknown", tool }
 
   if (tool !== null) {
     // A tool without a declared scope cannot be called: forgetting TOOL_SCOPES fails closed.
-    if (!Object.hasOwn(TOOL_SCOPES, tool)) return rpcError(id, -32602, "Unknown tool")
+    if (!Object.hasOwn(TOOL_SCOPES, tool)) return refused(auth.grantId, entry, "unknown_tool", rpcError(id, -32602, "Unknown tool"))
     const needed = TOOL_SCOPES[tool]
     if (!auth.scopes.includes(needed)) {
       // A right the organisation does not allow: asking for consent again would only loop.
       if ((MCP_PERSONAL_SCOPES as readonly string[]).includes(needed) && !auth.personalDataAllowed) {
-        return rpcError(id, -32001, "Votre organisation n'autorise pas les assistants à recevoir les coordonnées ni les réponses des bénévoles. Un propriétaire peut le permettre dans les paramètres.")
+        return refused(auth.grantId, entry, "personal_data_refused", rpcError(id, -32001, "Votre organisation n'autorise pas les assistants à recevoir les coordonnées ni les réponses des bénévoles. Un propriétaire peut le permettre dans les paramètres."))
       }
-      return insufficientScope([...new Set([...auth.scopes, needed])])
+      return refused(auth.grantId, entry, "insufficient_scope", insufficientScope([...new Set([...auth.scopes, needed])]))
     }
   }
 
   // One log line per call, written before the call (no line, no call). A tool call first reserves
   // the most it can return against the organisation's daily cap, under a lock: pagination alone
   // does not stop a bulk copy, and parallel calls cannot all pass a check made before any is counted.
-  const entry = { organizationId: auth.organizationId, adminUserId: auth.adminUserId, clientId: auth.clientId, method: typeof m.method === "string" ? m.method : "unknown", tool }
   let logId: string
   try {
     if (tool !== null) {
       const reserved = await reserveMcpCall(entry, TOOL_RESERVATION[tool] ?? MCP_PAGE_LIMIT, MCP_DAILY_ITEM_CAP)
-      if (reserved === null) return rpcError(id, -32000, `Limite quotidienne atteinte (${MCP_DAILY_ITEM_CAP} éléments par jour pour l'organisation). Réessayez demain.`)
+      if (reserved === null) return refused(auth.grantId, entry, "daily_cap", rpcError(id, -32000, `Limite quotidienne atteinte (${MCP_DAILY_ITEM_CAP} éléments par jour pour l'organisation). Réessayez demain.`))
       logId = reserved
     } else {
       logId = await logMcpAccess(entry)
