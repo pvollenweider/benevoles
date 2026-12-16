@@ -150,6 +150,15 @@ Même principe que les brouillons : l'assistant propose, l'organisateur voit le 
 
 Cible plus large (mainteneur, 16 décembre 2026) : créer un événement de A à Z par la conversation, avec des allers-retours avant qu'il existe. L'assistant construit un projet d'événement (informations, postes et secteurs, créneaux et places, minimums, questions d'inscription, responsables, programme, messages), le montre, le corrige sur demande, puis l'organisateur le crée en un clic depuis l'application, comme l'assistant de création actuel. Les cas à couvrir se tirent des événements réels de la production (structure seulement : nombre de jours, postes, secteurs, créneaux de nuit, minimums, questions, invités sans créneau), lus en lecture seule et sans données personnelles, après accord du mainteneur.
 
+Inventaire de la production (16 décembre 2026, lecture seule, agrégé, aucun nom) :
+
+- 494 événements avec au moins un créneau. 331 durent plus d'un jour, 130 plus de 14 jours (saisons, permanences). Médiane de 14 créneaux et 4 postes ; 10 % dépassent 77 créneaux.
+- Usage : 161 avec un minimum par créneau, 117 avec la liste d'attente, 91 avec des créneaux de nuit (fin après minuit), 117 avec des créneaux récurrents, 81 avec les secteurs, 49 avec validation, 30 avec des créneaux réservés (âge, étiquettes, réponse, affectation seule), 30 avec des questions, 34 avec des responsables de secteur, 60 avec une fenêtre d'inscription.
+- Questions : oui/non (souvent obligatoire : cotisation, repas, photos), texte libre (ce qu'on apporte, compétences), choix multiples (pâtisseries, t-shirt, sandwich), nombre (personnes d'une famille), questions de suivi.
+- Postes les plus courants : buvette, rangement, caisse, montage, bar, démontage, accueil, mise en place, billetterie, animation enfants, grillades, ravitaillement, cuisine, inscriptions et dossards, signaleurs.
+
+Ce qui change avec le temps (journal des organisateurs) : la plupart des modifications de créneaux tombent dans le dernier mois et la dernière semaine (places, horaires, nom du poste, date, minimum, annulation), jusque pendant l'événement. Les invitations partent surtout la dernière semaine, les messages la dernière semaine et pendant. Les secteurs et les questions se créent plutôt tôt. 403 événements sur 449 ont été édités sur 1 à 4 jours avant leur début, quelques-uns sur plus de 20. L'assistant doit donc savoir modifier un événement existant aussi bien que le créer, et prévenir les inscrits quand un horaire ou un poste change.
+
 À cadrer avant de coder : un droit par famille (`propose:shifts`, `propose:questions`…), l'écran de confirmation qui montre l'avant et l'après, ce qui se passe pour les inscrits d'un créneau modifié, et un modèle de menace propre (une proposition peut retirer des places ou donner des droits).
 
 ## Staging et clients préenregistrés
