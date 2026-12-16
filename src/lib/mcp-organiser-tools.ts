@@ -135,11 +135,20 @@ export function staffingAnswer(shifts: ShiftFacts[], counts: Counts, leaderRoles
   }
 }
 
-/** How many items an answer carries, for the daily cap. */
+/**
+ * How many items an answer carries, for the daily cap: every element of a top-level list, plus the
+ * elements of the lists each of them holds. A question's summary lines (`questions[].rows`) are
+ * data too: counted one level down, one call with `limit: 1` can no longer return every free-text
+ * answer of an event for the price of one item (audit E1). Counted high rather than low.
+ */
 export function itemsIn(answer: Record<string, unknown>): number {
-  let n = 0
   // untrustedFields names fields, it carries no data: never counted.
-  for (const [key, value] of Object.entries(answer)) if (Array.isArray(value) && key !== "untrustedFields") n += value.length
+  const lists = (o: Record<string, unknown>) => Object.entries(o).filter(([key, value]) => key !== "untrustedFields" && Array.isArray(value)).map(([, value]) => value as unknown[])
+  let n = 0
+  for (const list of lists(answer)) {
+    n += list.length
+    for (const element of list) if (element && typeof element === "object" && !Array.isArray(element)) for (const inner of lists(element as Record<string, unknown>)) n += inner.length
+  }
   return Math.max(1, n)
 }
 

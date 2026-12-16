@@ -388,6 +388,19 @@ describe("read tools (lot 3)", () => {
     fake.state.orgs.get("org-a")!.mcpPersonalDataAllowed = true
     expect((await mcp(t.access_token, call("list_question_answers", { eventId: "ev-a1" }))).status).toBe(403)
   })
+  it("the daily cap counts the summary lines of list_question_answers, not only the page of items (audit E1)", async () => {
+    fake.state.orgs.get("org-a")!.mcpPersonalDataAllowed = true
+    const t = await tokens(["read:events", "read:answers"] as never)
+    const res = await mcp(t.access_token, call("list_question_answers", { eventId: "ev-a1", limit: 1 }))
+    const body = await result(res)
+    const rows = body.questions.reduce((n: number, q: { rows: unknown[] }) => n + q.rows.length, 0)
+    expect(rows).toBeGreaterThan(0)
+    const { itemsIn } = await import("@/lib/mcp-organiser-tools")
+    const count = fake.state.logs.at(-1)!.itemCount as number
+    expect(count).toBe(itemsIn(body))
+    // At least the page, each question and each summary line (a multiple-choice answer's values add more).
+    expect(count).toBeGreaterThanOrEqual(body.items.length + body.questions.length + rows)
+  })
   it("withdrawing personal data removes it from the grants: allowing it again does not bring it back", async () => {
     fake.state.orgs.get("org-a")!.mcpPersonalDataAllowed = true
     const t = await tokens(["read:events", "read:contacts"])
