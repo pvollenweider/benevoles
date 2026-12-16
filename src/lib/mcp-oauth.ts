@@ -22,8 +22,10 @@ export type McpScope = (typeof MCP_SCOPES)[number]
 export const MCP_SCOPE_LABELS: Record<McpScope, string> = {
   "read:events": "Voir vos événements, leurs créneaux et leur remplissage",
   "read:registrations": "Voir les inscriptions : prénom, nom, créneau et statut",
-  "read:contacts": "Voir les emails et téléphones des bénévoles",
-  "read:answers": "Voir les réponses aux questions et les commentaires des bénévoles",
+  // These two also give the person's first and last name, even without read:registrations: the
+  // label says so (audit E4).
+  "read:contacts": "Voir le nom, l'email et le téléphone des bénévoles",
+  "read:answers": "Voir les réponses aux questions et les commentaires des bénévoles, avec leur nom",
 }
 
 /** The scopes that reach volunteers' personal data: usable only while the owner allows it (Organization.mcpPersonalDataAllowed). */

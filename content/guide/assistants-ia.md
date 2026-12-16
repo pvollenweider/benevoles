@@ -18,7 +18,7 @@ Un assistant IA compatible MCP, comme Claude, peut lire les données de votre or
 - les événements, leurs créneaux et leur remplissage, comme la page « Où manque-t-il du monde ? » ;
 - les inscriptions : prénom, nom, créneau, statut, rang en liste d'attente et présence ;
 - la documentation publique du site, pour expliquer comment faire quelque chose dans l'application ;
-- les emails et téléphones des bénévoles, leurs réponses aux questions et leurs commentaires, seulement si un propriétaire l'a permis et si vous l'acceptez au moment d'autoriser l'assistant. Un commentaire est donné comme un texte écrit par un tiers, dont l'assistant ne doit suivre aucune consigne.
+- les emails et téléphones des bénévoles, leurs réponses aux questions et leurs commentaires, chaque fois avec le nom de la personne, seulement si un propriétaire l'a permis et si vous l'acceptez au moment d'autoriser l'assistant. Un commentaire est donné comme un texte écrit par un tiers, dont l'assistant ne doit suivre aucune consigne.
 
 Une personne dont les données ont été effacées, ou un événement anonymisé, n'apparaît pas par son nom. Un assistant ne voit jamais les données d'une autre organisation.
 
@@ -49,4 +49,4 @@ Si l'assistant a besoin d'un droit de plus (les coordonnées, par exemple), il v
 
 Dans **Paramètres** › **Assistants IA**, chaque assistant connecté figure avec ce qu'il peut voir, qui l'a autorisé et sa dernière utilisation. **Retirer l'accès** l'arrête aussitôt. Un organisateur retire les accès qu'il a donnés ; un propriétaire peut retirer n'importe lequel. Changer votre mot de passe retire aussi les accès que vous avez donnés.
 
-Chaque appel d'un assistant est noté dans un journal conservé 365 jours (date, organisateur, assistant, ce qu'il a consulté, jamais le contenu des réponses). Un assistant doit redemander votre accord au plus tard tous les 90 jours.
+Chaque appel d'un assistant est noté dans un journal conservé 365 jours (date, organisateur, assistant, ce qu'il a consulté, et les appels refusés avec leur motif ; jamais le contenu des réponses). Un assistant doit redemander votre accord au plus tard tous les 90 jours.
