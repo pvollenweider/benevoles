@@ -246,6 +246,19 @@ describe("MCP endpoint", () => {
     expect(r).toMatchObject({ applied: false, problems: [{ index: null, message: "Événement introuvable dans votre organisation." }] })
     expect(fake.state.logs.at(-1)).toMatchObject({ tool: "propose_event_changes", outcome: "ok" })
   })
+  it("a proposed new event needs the same right (lot 5b): without it, 403 asking for propose:changes", async () => {
+    const t = await tokens(["read:events", "draft:messages"])
+    const res = await mcp(t.access_token, call("propose_new_event", { operations: [{ op: "create_event", title: "Fête", startDate: "2099-07-03", endDate: "2099-07-04" }] }))
+    expect(res.status).toBe(403)
+    expect(res.headers.get("www-authenticate")).toContain("propose:changes")
+    expect(fake.state.logs.at(-1)).toMatchObject({ tool: "propose_new_event", outcome: "insufficient_scope" })
+  })
+  it("with the right, a new event without create_event first gives problems and nothing is stored (lot 5b)", async () => {
+    const t = await tokens(["read:events", "propose:changes"])
+    const r = await result(await mcp(t.access_token, call("propose_new_event", { operations: [{ op: "create_shift", roleName: "Bar", label: "Soir", date: "2099-07-03", startTime: "18:00", endTime: "23:00", capacity: 4 }] })))
+    expect(r).toMatchObject({ applied: false, problems: [{ index: 0, message: "La première opération crée l'événement : create_event." }] })
+    expect(fake.state.logs.at(-1)).toMatchObject({ tool: "propose_new_event", outcome: "ok" })
+  })
   it("refuses an unknown tool, and inherited names, with a refusal line each and nothing reserved (audit E3)", async () => {
     const t = await tokens()
     for (const name of ["delete_everything", "constructor", "toString", "__proto__"]) {

@@ -14,6 +14,11 @@ import ArchivedEventsToggle from "@/components/admin/ArchivedEventsToggle"
 import UnarchiveButton from "@/components/admin/UnarchiveButton"
 import { archivableEvents, ARCHIVE_GROUP_AFTER_DAYS } from "@/lib/attention"
 import { orgTimeZone } from "@/lib/time-zone"
+import ProposalRejectedNotice from "@/components/admin/ProposalRejectedNotice"
+import { proposalExpiry, proposalMoment, proposalSummary } from "@/lib/mcp-change-review"
+import type { ProposalPreview } from "@/lib/mcp-change-proposals"
+
+const proposalLinkClass = "font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 
 export const dynamic = "force-dynamic"
 
@@ -72,11 +77,11 @@ function EventRow({ event }: { event: EventRowData }) {
   )
 }
 
-export default async function AdminEventsPage({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
+export default async function AdminEventsPage({ searchParams }: { searchParams: Promise<{ deleted?: string; proposition?: string }> }) {
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { db, organizationId } = ctx
-  const { deleted } = await searchParams
+  const { deleted, proposition } = await searchParams
 
   const onboarding = await loadOnboarding(db, organizationId)
   const org = await db.organization.findFirst({ where: { id: organizationId }, select: { timeZone: true } })
@@ -100,6 +105,12 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
   const current = enriched.filter((e) => e.publicStatus !== "archived")
   const archived = enriched.filter((e) => e.publicStatus === "archived")
   const toArchive = archivableEvents(enriched, new Date(), orgTimeZone(org))
+  // New events an assistant proposed (#1742, lot 5b), waiting for the organiser's review.
+  const pendingNew = await db.mcpChangeProposal.findMany({ where: { eventId: null, expiresAt: { gt: new Date() } }, orderBy: { createdAt: "desc" }, select: { id: true, clientName: true, preview: true, createdAt: true, expiresAt: true } })
+  const proposals = pendingNew.map((p) => ({
+    id: p.id, clientName: p.clientName, summary: proposalSummary(p.preview as ProposalPreview),
+    moment: proposalMoment(p.createdAt, orgTimeZone(org)), expires: proposalExpiry(p.expiresAt, orgTimeZone(org)),
+  }))
 
   return (
     <AnnounceProvider>
@@ -118,7 +129,30 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
         </Link>
       </div>
 
+      {proposition === "rejetee" && <ProposalRejectedNotice message="Événement proposé rejeté. Aucun événement n'a été créé." />}
+
       {onboarding && <OnboardingChecklist steps={onboarding} viewerRole={ctx.session.user?.role} />}
+
+      {proposals.length > 0 && (
+        <section aria-labelledby="events-proposals" className="space-y-2">
+          <h2 id="events-proposals" className="text-base font-semibold text-gray-900">Événements proposés par un assistant</h2>
+          <p className="text-sm text-gray-800">Aucun n&apos;est encore créé : relisez chaque proposition. Appliquée, elle crée l&apos;événement en brouillon.</p>
+          <ul role="list" className="bg-white border border-gray-200 rounded-xl divide-y divide-gray-100">
+            {proposals.map((p) => (
+              <li key={p.id} className="px-4 py-3 text-sm space-y-1">
+                <p className="text-gray-900 break-words">{p.summary}</p>
+                <p className="text-gray-900">Proposé par {p.clientName}, le {p.moment}</p>
+                <p className="text-gray-700">Supprimée le {p.expires} si elle n&apos;est pas appliquée.</p>
+                <p>
+                  <Link href={`/admin/events/proposed/${p.id}`} className={proposalLinkClass}>
+                    Relire l&apos;événement proposé<span className="sr-only"> : {p.summary} Proposé par {p.clientName} le {p.moment}</span>
+                  </Link>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {enriched.length === 0 ? (
         <div className="text-center py-20 px-4">
@@ -140,6 +174,8 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
         </div>
       ) : (
         <div className="space-y-6">
+          {/* Its own heading, so the list does not read as part of the proposals above it. */}
+          {proposals.length > 0 && <h2 className="sr-only">Vos événements</h2>}
           {toArchive.length > 0 && (
             <div role="group" aria-label="Événements terminés à archiver" className="bg-white border border-gray-200 rounded-xl p-4 flex items-start justify-between gap-3 flex-wrap">
               <div className="min-w-0">

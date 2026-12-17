@@ -16,13 +16,28 @@ export type ReviewSectorLine = { kind: "created"; name: string } | { kind: "rena
 export type ReviewCreatedShift = { roleName: string; day: string; hours: string; label: string; capacity: number; minimum: string; sector: string; options: string[] }
 export type ReviewEditedShift = { shiftId: string; heading: string; changes: { field: string; from: string; to: string }[]; people: number; reschedules: boolean }
 
-export type ProposalReview = { sectors: ReviewSectorLine[]; created: ReviewCreatedShift[]; edited: ReviewEditedShift[]; rescheduledPeople: number }
+/** A new event (lot 5b): its fields as the organiser reads them, texts the assistant wrote shown as written. */
+export type ReviewNewEvent = { title: string; days: string; fields: { field: string; value: string }[] }
+
+export type ProposalReview = { event: ReviewNewEvent | null; sectors: ReviewSectorLine[]; created: ReviewCreatedShift[]; edited: ReviewEditedShift[]; rescheduledPeople: number }
 
 const longDay = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
 const dayOf = (d: Date) => d.toISOString().slice(0, 10)
 const hours = (start: string, end: string) => `${start}–${end}${end <= start ? " (jusqu'au lendemain)" : ""}`
 const SCHEDULE = new Set(["date", "startTime", "endTime"])
 const yesNo = (b: boolean) => (b ? "oui" : "non")
+const localMoment = (v: string) => `${longDay(v.slice(0, 10))} à ${v.slice(11, 16)}`
+
+/** « samedi 4 juillet » or « du samedi 4 au dimanche 5 juillet » as two long days. */
+function eventDays(start: string, end: string): string {
+  return start === end ? longDay(start) : `du ${longDay(start)} au ${longDay(end)}`
+}
+
+function cancelDeadline(days: number | null | undefined, hours: number | null | undefined): string | null {
+  if (!days && !hours) return null
+  const parts = [days ? `${days} jour${days > 1 ? "s" : ""}` : null, hours ? `${hours} heure${hours > 1 ? "s" : ""}` : null].filter(Boolean)
+  return `jusqu'à ${parts.join(" et ")} avant le créneau`
+}
 
 const FIELD_LABEL: Record<string, string> = {
   label: "Libellé", date: "Jour", startTime: "Début", endTime: "Fin", capacity: "Places", minVolunteers: "Minimum",
@@ -41,10 +56,21 @@ export function proposalReview(operations: ProposalOperation[], shifts: ReviewSh
   const byId = new Map(shifts.map((s) => [s.id, s]))
   const sectorName = new Map(sectors.map((s) => [s.id, s.name]))
   const refName = new Map<string, string>()
-  const review: ProposalReview = { sectors: [], created: [], edited: [], rescheduledPeople: 0 }
+  const review: ProposalReview = { event: null, sectors: [], created: [], edited: [], rescheduledPeople: 0 }
 
   for (const o of operations) {
-    if (o.op === "create_sector") {
+    if (o.op === "create_event") {
+      const fields: { field: string; value: string }[] = []
+      if (o.location) fields.push({ field: "Lieu", value: o.location })
+      if (o.description) fields.push({ field: "Description", value: o.description })
+      if (o.publicInstructions) fields.push({ field: "Informations pratiques", value: o.publicInstructions })
+      if (o.registrationOpensAt) fields.push({ field: "Ouverture des inscriptions", value: localMoment(o.registrationOpensAt) })
+      if (o.registrationClosesAt) fields.push({ field: "Fermeture des inscriptions", value: localMoment(o.registrationClosesAt) })
+      if (o.requirePhone) fields.push({ field: "Téléphone obligatoire", value: "oui" })
+      const deadline = cancelDeadline(o.cancelDeadlineDays, o.cancelDeadlineHours)
+      if (deadline) fields.push({ field: "Annulation par le bénévole", value: deadline })
+      review.event = { title: o.title.trim(), days: eventDays(o.startDate, o.endDate), fields }
+    } else if (o.op === "create_sector") {
       refName.set(o.ref, o.name.trim())
       review.sectors.push({ kind: "created", name: o.name.trim() })
     } else if (o.op === "rename_sector") {
@@ -84,22 +110,26 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
 /** One line for the overview card: « 3 créneaux ajoutés, 2 modifiés, 1 secteur créé ». */
 export function proposalSummary(p: ProposalPreview): string {
   const parts = [
+    p.eventCreated ? `nouvel événement « ${p.eventCreated.title} »` : null,
     p.shiftsCreated ? plural(p.shiftsCreated, "créneau ajouté", "créneaux ajoutés") : null,
     p.shiftsEdited ? (p.shiftsCreated ? plural(p.shiftsEdited, "modifié", "modifiés") : plural(p.shiftsEdited, "créneau modifié", "créneaux modifiés")) : null,
     p.sectorsCreated ? plural(p.sectorsCreated, "secteur créé", "secteurs créés") : null,
     p.sectorsRenamed ? plural(p.sectorsRenamed, "secteur renommé", "secteurs renommés") : null,
   ].filter((x): x is string => x !== null)
-  return parts.length ? `${parts.join(", ")}.` : "Aucun changement."
+  if (!parts.length) return "Aucun changement."
+  const text = parts.join(", ")
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`
 }
 
 /** After applying: « Changements appliqués : 3 créneaux ajoutés, 2 modifiés. 3 emails envoyés. » */
-export function appliedSentence(r: { created: number; edited: number; sectors: number; notified: number }): string {
+export function appliedSentence(r: { eventCreated?: boolean; created: number; edited: number; sectors: number; notified: number }): string {
   const parts = [
     r.created ? plural(r.created, "créneau ajouté", "créneaux ajoutés") : null,
     r.edited ? plural(r.edited, "créneau modifié", "créneaux modifiés") : null,
-    r.sectors ? plural(r.sectors, "secteur créé ou renommé", "secteurs créés ou renommés") : null,
+    r.sectors ? (r.eventCreated ? plural(r.sectors, "secteur créé", "secteurs créés") : plural(r.sectors, "secteur créé ou renommé", "secteurs créés ou renommés")) : null,
   ].filter((x): x is string => x !== null)
   const mails = r.notified ? ` ${plural(r.notified, "email part", "emails partent")} vers les personnes dont l'horaire change.` : ""
+  if (r.eventCreated) return `Événement créé en brouillon${parts.length ? ` : ${parts.join(", ")}` : ""}. Il n'est pas publié : relisez-le, puis publiez-le quand il est prêt.`
   return `Changements appliqués : ${parts.join(", ") || "rien à changer"}.${mails}`
 }
 

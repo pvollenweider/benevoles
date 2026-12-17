@@ -46,6 +46,36 @@ describe("sentences", () => {
   })
 })
 
+describe("a new event (lot 5b)", () => {
+  it("shows the event's fields as written, its days and the options set, then its shifts", () => {
+    const review = proposalReview([
+      { op: "create_event", title: " Fête du village ", startDate: "2027-07-03", endDate: "2027-07-04", location: "Place", description: "Deux jours **de fête**", registrationOpensAt: "2027-06-15T18:00", requirePhone: true, cancelDeadlineDays: 2, cancelDeadlineHours: null },
+      { op: "create_sector", ref: "bar", name: "Bar" },
+      { op: "create_shift", roleName: "Bar", label: "Soir", date: "2027-07-03", startTime: "18:00", endTime: "23:00", capacity: 4, sectorRef: "bar" },
+    ], [], [], {})
+    expect(review.event).toEqual({
+      title: "Fête du village",
+      days: "du samedi 3 juillet au dimanche 4 juillet",
+      fields: [
+        { field: "Lieu", value: "Place" },
+        { field: "Description", value: "Deux jours **de fête**" },
+        { field: "Ouverture des inscriptions", value: "mardi 15 juin à 18:00" },
+        { field: "Téléphone obligatoire", value: "oui" },
+        { field: "Annulation par le bénévole", value: "jusqu'à 2 jours avant le créneau" },
+      ],
+    })
+    expect(review.created).toHaveLength(1)
+    expect(review.created[0].sector).toBe("Bar")
+    expect(proposalReview([{ op: "create_event", title: "Kermesse", startDate: "2027-07-03", endDate: "2027-07-03", cancelDeadlineDays: undefined, cancelDeadlineHours: undefined }], [], [], {}).event).toEqual({ title: "Kermesse", days: "samedi 3 juillet", fields: [] })
+  })
+
+  it("names the new event in the summary and says it is a draft once applied", () => {
+    expect(proposalSummary({ eventCreated: { title: "Kermesse", startDate: "2027-07-03", endDate: "2027-07-03" }, sectorsCreated: 0, sectorsRenamed: 0, shiftsCreated: 2, shiftsEdited: 0, rescheduledWithPeople: [] })).toBe("Nouvel événement « Kermesse », 2 créneaux ajoutés.")
+    expect(appliedSentence({ eventCreated: true, created: 2, edited: 0, sectors: 1, notified: 0 })).toBe("Événement créé en brouillon : 2 créneaux ajoutés, 1 secteur créé. Il n'est pas publié : relisez-le, puis publiez-le quand il est prêt.")
+    expect(appliedSentence({ eventCreated: true, created: 0, edited: 0, sectors: 0, notified: 0 })).toBe("Événement créé en brouillon. Il n'est pas publié : relisez-le, puis publiez-le quand il est prêt.")
+  })
+})
+
 describe("dates", () => {
   it("writes the month out, in the organisation's zone", () => {
     expect(proposalMoment(new Date("2026-12-16T14:44:00Z"), "Europe/Zurich")).toBe("16 décembre à 15:44")

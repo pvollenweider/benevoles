@@ -20,6 +20,7 @@ const m = vi.hoisted(() => ({
   enqueue: vi.fn(async (p: unknown[]) => p.map((_, i) => `out-${i}`)),
   deliver: vi.fn(),
   log: vi.fn(async () => "log"),
+  createEvent: vi.fn(async () => ({ ok: true, event: { id: "ev-new", slug: "fete", title: "Fête" } })),
 }))
 
 vi.mock("@/lib/mcp-change-proposals", async (orig) => ({ ...(await orig<typeof import("@/lib/mcp-change-proposals")>()), checkProposal: m.check }))
@@ -29,6 +30,7 @@ vi.mock("@/lib/shift-create", async (orig) => ({ ...(await orig<typeof import("@
 vi.mock("@/lib/shift-update", () => ({ SHIFT_BEFORE_UPDATE_INCLUDE: {}, shiftUpdateProblem: m.updateProblem, updateShiftInTx: m.updateShift }))
 vi.mock("@/lib/notifications/outbox", () => ({ enqueueNotifications: m.enqueue, deliverAfterResponse: m.deliver }))
 vi.mock("@/lib/event-log", () => ({ logEvent: m.log }))
+vi.mock("@/lib/event-create", () => ({ createEventRecord: m.createEvent }))
 
 import { applyProposal, PROPOSAL_GONE, PROPOSAL_MOVED, ProposalApplyError, rejectProposal } from "@/lib/mcp-change-apply"
 
@@ -43,6 +45,7 @@ function fakeDb(row: Record<string, unknown> | null = { id: "p-1", operations: O
   const tx = {
     mcpChangeProposal: { findFirst: vi.fn(async () => row), deleteMany: vi.fn(async () => ({ count: row ? deleted : 0 })) },
     shift: { findFirst: vi.fn(async () => ({ id: "sh-1", eventId: "ev-1" })) },
+    organization: { findUnique: vi.fn(async () => ({ timeZone: "Europe/Zurich" })) },
   }
   return { tx, db: { $transaction: vi.fn(async (fn: (t: unknown) => unknown) => fn(tx)), mcpChangeProposal: tx.mcpChangeProposal } }
 }
@@ -58,7 +61,8 @@ describe("applyProposal", () => {
   it("consumes the reviewed revision, locks the event then the edited shifts, applies in order, enqueues in the transaction, logs and delivers after", async () => {
     const { db, tx } = fakeDb()
     const result = await applyProposal(db, INPUT)
-    expect(result).toEqual({ created: 1, edited: 1, sectors: 1, notified: 1 })
+    expect(result).toEqual({ eventId: "ev-1", eventCreated: false, created: 1, edited: 1, sectors: 1, notified: 1 })
+    expect(m.createEvent).not.toHaveBeenCalled()
     const where = { id: "p-1", organizationId: "org-a", eventId: "ev-1", revision: 2, digest: "a".repeat(64), expiresAt: { gt: INPUT.now } }
     expect(tx.mcpChangeProposal.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where }))
     expect(tx.mcpChangeProposal.deleteMany).toHaveBeenCalledWith({ where })
@@ -107,7 +111,59 @@ describe("applyProposal", () => {
   })
 })
 
+describe("applyProposal, a new event (lot 5b)", () => {
+  const NEW_OPS = [
+    { op: "create_event", title: " Fête du village ", startDate: "2027-07-03", endDate: "2027-07-04", location: "Place", registrationOpensAt: "2027-06-15T18:00", cancelDeadlineDays: 2 },
+    { op: "create_sector", ref: "bar", name: "Bar" },
+    { op: "create_shift", roleName: "Bar", label: "Soir", date: "2027-07-03", startTime: "18:00", endTime: "23:00", capacity: 4, sectorRef: "bar" },
+  ]
+  const NEW_BASELINE = { shifts: {}, sectors: {}, postes: {}, sectorsAdopted: false, newEvent: { sectorsEnabled: true } }
+  const NEW_INPUT = { ...INPUT, eventId: null }
+
+  it("consumes the proposal with no event, creates the event as a draft first, then its sectors and shifts in it, logged on the new event", async () => {
+    m.check.mockResolvedValueOnce({ ok: true, operations: NEW_OPS, baseline: NEW_BASELINE, preview: {} })
+    const { db, tx } = fakeDb({ id: "p-1", operations: NEW_OPS, baseline: NEW_BASELINE, clientName: "Claude" })
+    const result = await applyProposal(db, NEW_INPUT)
+    expect(result).toEqual({ eventId: "ev-new", eventCreated: true, created: 1, edited: 0, sectors: 1, notified: 0 })
+    expect(tx.mcpChangeProposal.deleteMany).toHaveBeenCalledWith({ where: expect.objectContaining({ id: "p-1", organizationId: "org-a", eventId: null }) })
+    // Nothing exists yet to lock.
+    expect(m.lockEvent).not.toHaveBeenCalled()
+    expect(m.check).toHaveBeenCalledWith(tx, "org-a", null, NEW_OPS, NEW_INPUT.now)
+    // Title trimmed; the sign-up opening converted from Zurich local time (summer, UTC+2).
+    expect(m.createEvent).toHaveBeenCalledWith(tx, "org-a", expect.objectContaining({ title: "Fête du village", startDate: "2027-07-03", endDate: "2027-07-04", location: "Place", cancelDeadlineDays: 2, registrationOpensAt: new Date("2027-06-15T16:00:00Z"), registrationClosesAt: null }))
+    expect((m.createEvent.mock.calls[0] as unknown as [unknown, unknown, Record<string, unknown>])[2]).not.toHaveProperty("op")
+    expect(m.createSector).toHaveBeenCalledWith(tx, "org-a", "ev-new", "Bar")
+    expect(m.createShift).toHaveBeenCalledWith(tx, "org-a", expect.objectContaining({ eventId: "ev-new", sectorId: "sec-new" }))
+    const logged = m.log.mock.calls.map((c) => (c as unknown as [{ action: string; eventId: string }])[0])
+    expect(logged.map((l) => l.action)).toEqual(["sector.created", "shift.created", "proposal.applied"])
+    expect(logged.every((l) => l.eventId === "ev-new")).toBe(true)
+  })
+
+  it("rolls back when the event cannot be created (a reserved title): nothing else is written", async () => {
+    m.check.mockResolvedValueOnce({ ok: true, operations: NEW_OPS, baseline: NEW_BASELINE, preview: {} })
+    m.createEvent.mockResolvedValueOnce({ ok: false, error: "Ce titre donne une adresse réservée." } as never)
+    const { db } = fakeDb({ id: "p-1", operations: NEW_OPS, baseline: NEW_BASELINE, clientName: "Claude" })
+    await expect(applyProposal(db, NEW_INPUT)).rejects.toMatchObject({ status: 409, message: "Ce titre donne une adresse réservée." })
+    expect(m.createSector).not.toHaveBeenCalled()
+    expect(m.log).not.toHaveBeenCalled()
+  })
+
+  it("refuses when the organisation's default for sectors changed since the review", async () => {
+    m.check.mockResolvedValueOnce({ ok: true, operations: NEW_OPS, baseline: { ...NEW_BASELINE, newEvent: { sectorsEnabled: false } }, preview: {} })
+    const { db } = fakeDb({ id: "p-1", operations: NEW_OPS, baseline: NEW_BASELINE, clientName: "Claude" })
+    await expect(applyProposal(db, NEW_INPUT)).rejects.toMatchObject({ status: 409, message: PROPOSAL_MOVED })
+    expect(m.createEvent).not.toHaveBeenCalled()
+  })
+})
+
 describe("rejectProposal", () => {
+  it("deletes a proposed new event within the organisation, with no journal to write", async () => {
+    const { db } = fakeDb()
+    expect(await rejectProposal(db, { organizationId: "org-a", eventId: null, proposalId: "p-1", actor: INPUT.actor })).toBe(true)
+    expect(db.mcpChangeProposal.deleteMany).toHaveBeenCalledWith({ where: { id: "p-1", eventId: null, organizationId: "org-a" } })
+    expect(m.log).not.toHaveBeenCalled()
+  })
+
   it("deletes within the organisation and event, logs it, and says when it is gone", async () => {
     const { db } = fakeDb()
     expect(await rejectProposal(db, { organizationId: "org-a", eventId: "ev-1", proposalId: "p-1", actor: INPUT.actor })).toBe(true)

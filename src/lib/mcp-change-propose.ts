@@ -19,7 +19,8 @@ import { checkProposal, operationsDigest, type ProposalPreview, type ProposalPro
 export const MCP_PROPOSAL_TTL_DAYS = RETENTION_DAYS.mcpChangeProposal
 
 export type ProposeAuth = { grantId: string; organizationId: string; adminUserId: string; clientId: string }
-export type ProposeInput = { eventId: string; operations: unknown; proposalId?: string }
+/** `eventId` null: a new event, created by the proposal's `create_event` (lot 5b). */
+export type ProposeInput = { eventId: string | null; operations: unknown; proposalId?: string }
 export type ProposeResult =
   | { applied: false; problems: ProposalProblem[] }
   | { applied: false; proposalId: string; revision: number; expiresAt: Date; preview: ProposalPreview }
@@ -69,6 +70,7 @@ export async function proposeEventChanges(auth: ProposeAuth, input: ProposeInput
   })
   if (!created) throw new McpToolError(`Déjà ${MCP_LIMITS.proposalsPendingPerOrganisation} propositions attendent une relecture dans votre organisation : l'organisateur doit d'abord en appliquer ou en rejeter.`)
 
-  await logEvent({ eventId: input.eventId, actor: { type: "admin", id: auth.adminUserId }, action: "proposal.prepared", entityType: "McpChangeProposal", entityId: created.id })
+  // A new event has no journal yet: the access log of the connector keeps the call.
+  if (input.eventId !== null) await logEvent({ eventId: input.eventId, actor: { type: "admin", id: auth.adminUserId }, action: "proposal.prepared", entityType: "McpChangeProposal", entityId: created.id })
   return { applied: false, proposalId: created.id, revision: created.revision, expiresAt, preview }
 }

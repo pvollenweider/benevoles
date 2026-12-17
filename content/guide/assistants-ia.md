@@ -39,7 +39,7 @@ Un brouillon envoyé ou programmé disparaît de la liste. **Supprimer** l'écar
 
 Demandez par exemple « passe la buvette de samedi entre 17 h et 21 h à 5 personnes » ou « ajoute un créneau courses vendredi de 14 h à 16 h ». L'assistant prépare une proposition : secteurs à créer ou renommer, créneaux à ajouter, créneaux à modifier (libellé, jour, horaires, places, minimum, liste d'attente, validation, consignes). Vous pouvez la faire corriger dans la conversation autant de fois qu'il faut. Rien ne change dans l'événement.
 
-Il faut lui avoir permis **Proposer des changements de créneaux et de secteurs, que vous relisez et appliquez vous-même** au moment de l'autoriser ; ce droit n'est jamais donné par défaut.
+Il faut lui avoir permis **Proposer des événements et des changements de créneaux et de secteurs, que vous relisez et appliquez vous-même** au moment de l'autoriser ; ce droit n'est jamais donné par défaut.
 
 1. Ouvrez l'événement. La rubrique **Changements proposés par un assistant** liste les propositions en attente, avec le nom de l'assistant, la date et un résumé.
 2. Cliquez **Relire les changements**. La page montre chaque changement tel que l'application l'a calculé : les créneaux ajoutés dans un tableau, et pour chaque créneau modifié sa valeur actuelle et la nouvelle. Si l'horaire d'un créneau qui a des inscrits change, le nombre de personnes concernées est indiqué.
@@ -47,6 +47,16 @@ Il faut lui avoir permis **Proposer des changements de créneaux et de secteurs,
 4. Cliquez **Appliquer les changements**. Tout est appliqué d'un coup, ou rien : si l'événement a changé depuis la proposition (un créneau modifié entre-temps, des inscrits en plus), rien n'est appliqué et la page le dit. Demandez alors à l'assistant de refaire sa proposition.
 
 **Rejeter** supprime la proposition sans rien changer. Une proposition non appliquée est supprimée après 30 jours. L'assistant ne peut pas annuler un créneau ni réduire les places sous le nombre de personnes déjà inscrites. Un événement terminé ou anonymisé ne reçoit plus de propositions. Chaque changement appliqué apparaît dans le journal de l'événement à votre nom, avec la mention de l'assistant.
+
+## Faire proposer un nouvel événement par l'assistant
+
+Demandez par exemple « prépare la fête du village les 3 et 4 juillet, avec un bar le soir et le rangement le dimanche matin ». L'assistant prépare un événement complet : titre, dates, lieu, description, informations pratiques, ouverture et fermeture des inscriptions, téléphone obligatoire, délai d'annulation, puis ses secteurs et ses créneaux. Vous pouvez la faire corriger dans la conversation autant de fois qu'il faut. Aucun événement n'est créé avant que vous l'appliquiez. Le même droit que pour les changements de créneaux est nécessaire.
+
+1. Ouvrez **Événements**. La rubrique **Événements proposés par un assistant** liste les propositions en attente, avec le nom de l'assistant, la date et un résumé.
+2. Cliquez **Relire l'événement proposé**. La page montre l'événement tel qu'il sera créé, puis ses secteurs et ses créneaux. Les textes viennent de l'assistant : relisez-les.
+3. Cliquez **Créer l'événement en brouillon**. L'événement, ses secteurs et ses créneaux sont créés d'un coup, ou rien. L'événement reste en brouillon : personne ne le voit avant que vous le publiiez. Ouvrez-le pour le relire et compléter ce qui manque.
+
+**Rejeter** supprime la proposition, aucun événement n'est créé. Une proposition dont les dates sont passées ne peut plus être appliquée. Les secteurs ne sont proposés que si votre organisation les active pour les nouveaux événements.
 
 ## Ce que l'assistant lit part chez son fournisseur
 
