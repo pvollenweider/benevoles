@@ -182,7 +182,8 @@ export default function DraftBoard({ eventId, board, day, view: initialView, sco
     try {
       data = await apiFetch<{ error?: string; code?: string; problems?: DraftProblem[]; published?: number; people?: number }>(
         `/api/admin/events/${eventId}/drafts/publish`,
-        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ selection: summary.selection, idempotencyKey: publishKey.current }) }
+        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ selection: summary.selection, idempotencyKey: publishKey.current }) },
+        { fallback: "La publication n'a pas abouti. Rien n'a été publié." }
       )
     } catch (err) {
       if (err instanceof ApiError && err.details && typeof err.details === "object" && "problems" in err.details && Array.isArray((err.details as { problems?: unknown }).problems)) {
@@ -665,10 +666,11 @@ function DraftDialog({ eventId, target, live, canLock, onClose }: { eventId: str
     }
     try {
       const url = `/api/admin/events/${eventId}/drafts/${draft.id}`
+      const fallback = "L'action n'a pas abouti."
       if (kind === "review") {
-        await apiFetch(url, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ revision, ackKey: acked ? draft.ackKey : null }) })
+        await apiFetch(url, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ revision, ackKey: acked ? draft.ackKey : null }) }, { fallback })
       } else {
-        await apiFetch(`${url}?revision=${revision}`, { method: "DELETE" })
+        await apiFetch(`${url}?revision=${revision}`, { method: "DELETE" }, { fallback })
       }
     } catch (err) {
       fail(err instanceof ApiError ? err.message : NETWORK_ERROR)
@@ -686,7 +688,8 @@ function DraftDialog({ eventId, target, live, canLock, onClose }: { eventId: str
     try {
       const data = await apiFetch<{ draft?: { locked?: boolean; revision?: number } }>(
         `/api/admin/events/${eventId}/drafts/${draft.id}/lock`,
-        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ revision, locked: !locked }) }
+        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ revision, locked: !locked }) },
+        { fallback: "L'action n'a pas abouti." }
       )
       setBusy(null)
       setLocked(!!data?.draft?.locked)

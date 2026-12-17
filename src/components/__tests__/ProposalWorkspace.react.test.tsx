@@ -1,3 +1,4 @@
+import { NETWORK_ERROR } from "@/lib/use-submit"
 /**
  * @vitest-environment jsdom
  */
@@ -504,5 +505,53 @@ describe("an alternative that found nothing different (coordinator review 2026-1
     expect(screen.getByText(/^Aucune autre répartition trouvée avec ces données et ces réglages\. Vos brouillons n'ont pas changé\.$/)).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Utiliser ce résultat partiel" })).toBeNull()
     expect(screen.getByRole("button", { name: "Proposer une autre répartition" })).toBeInTheDocument()
+  })
+})
+
+describe("apiFetch review regressions (#1705)", () => {
+  it("keeps the fallback message when an error response has no error field", async () => {
+    fetchMock.mockResolvedValueOnce(ok({}, 500))
+    view(data({ people: [{ ...data().people[0], targetMinutes: 360, targetRevision: 1 }, data().people[1]] }))
+    fireEvent.click(screen.getByRole("button", { name: "Générer une proposition" }))
+    await waitFor(() => expect(status()).toHaveTextContent("La proposition n'a pas pu être lancée."))
+  })
+
+  it("keeps the current result and announces success when re-reading after a write fails", async () => {
+    const partial = { ...baseRun, status: "finished", stopReason: "budget", outcome: "partial", report: { ...report, outcome: "partial" }, configuration: { scope: { shiftIds: ["s1"], volunteerIds: ["v1"] } } }
+    fetchMock
+      .mockResolvedValueOnce(ok({ written: 1 }, 200))
+      .mockRejectedValueOnce(new TypeError("network down"))
+    view(data({ run: partial as never }))
+    fireEvent.click(screen.getByRole("button", { name: "Utiliser ce résultat partiel" }))
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Écrire dans les brouillons" }))
+    await waitFor(() => expect(status()).toHaveTextContent("1 affectation écrite en brouillon."))
+    expect(screen.getByRole("heading", { name: "Charge par personne" })).toBeInTheDocument()
+  })
+
+  it("clears the busy state and shows a message when a launch answer has no runId", async () => {
+    fetchMock.mockResolvedValueOnce(ok({}, 202))
+    view(data({ people: [{ ...data().people[0], targetMinutes: 360, targetRevision: 1 }, data().people[1]] }))
+    const button = screen.getByRole("button", { name: "Générer une proposition" })
+    fireEvent.click(button)
+    await waitFor(() => expect(status()).toHaveTextContent("La proposition n'a pas pu être lancée."))
+    expect(button).not.toBeDisabled()
+  })
+
+  it("shows NETWORK_ERROR on a failed fetch during launch and keeps the same idempotencyKey on retry", async () => {
+    let uuids = 0
+    vi.stubGlobal("crypto", { randomUUID: () => `uuid-${++uuids}` })
+    fetchMock
+      .mockRejectedValueOnce(new TypeError("network down"))
+      .mockResolvedValueOnce(ok({ runId: "run-1", replay: false, notice: null }, 202))
+      .mockResolvedValue(ok({ run: { ...baseRun, status: "queued" } }))
+    view(data({ people: [{ ...data().people[0], targetMinutes: 360, targetRevision: 1 }, data().people[1]] }))
+    const button = screen.getByRole("button", { name: "Générer une proposition" })
+    fireEvent.click(button)
+    await waitFor(() => expect(status()).toHaveTextContent(NETWORK_ERROR))
+    fireEvent.click(button)
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Proposition en cours" })).toHaveFocus())
+    const firstBody = JSON.parse(fetchMock.mock.calls[0][1].body)
+    const secondBody = JSON.parse(fetchMock.mock.calls[1][1].body)
+    expect(secondBody.idempotencyKey).toBe(firstBody.idempotencyKey)
   })
 })
