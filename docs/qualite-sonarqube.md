@@ -62,7 +62,9 @@ Après `make sonar-reset`, la première connexion et la création du jeton sont 
 Un résultat SonarQube est un signal à vérifier, pas une consigne :
 
 - un vrai défaut (bug, fuite de ressource, faille) se corrige dans une PR à part, avec son test de régression ;
-- un faux positif se marque comme tel dans SonarQube (« Faux positif » ou « Accepté », avec la raison), plutôt que de tordre le code pour faire taire la règle.
+- un faux positif se marque comme tel dans SonarQube (« Faux positif » ou « Accepté », avec la raison), plutôt que de tordre le code pour faire taire la règle. Ces marques vivent dans la base du conteneur : `make sonar-reset` les efface.
+
+Les faux positifs vérifiés qui reviennent à chaque analyse sont écartés dans `sonar-project.properties` (`sonar.issue.ignore.multicriteria`), toujours par règle et par chemin, jamais une règle entière, avec la raison en commentaire. C'est versionné et ça survit à un reset. Aujourd'hui : la liste de blocage des IP privées (`src/lib/push-endpoint.ts`), le PATH et `/tmp` dans les scripts et les outils vidéo, le fichier de disponibilité du conteneur, les mots de passe des comptes fictifs des vidéos, le http et le hachage de cache des outils vidéo.
 
 Faux positifs attendus dans ce projet :
 
