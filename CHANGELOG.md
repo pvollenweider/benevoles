@@ -11,6 +11,8 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ## [Unreleased]
 
+## [2.11.0] — 2026-12-17
+
 ### En bref
 
 - **Assistants IA (bêta)** : autorisez un assistant comme Claude à lire votre organisation, à préparer des messages et à proposer des changements de planning que vous relisez et appliquez vous-même.

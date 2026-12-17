@@ -3,6 +3,7 @@ title: benevol.app passe en 2.11 : un assistant IA qui prépare, vous qui décid
 date: 2026-12-17
 summary: Un assistant IA qui prépare messages et changements, le planning de la semaine en un tableau, une inscription mieux lue à l'écran.
 image: /doc-img/admin-tasks-week.png
+version: 2.11.0
 ---
 
 La 2.11 ouvre en bêta une porte que plusieurs associations nous demandaient : travailler sur son planning avec un assistant IA. Elle soigne aussi le planning de la semaine, l'inscription avec un lecteur d'écran, et une vingtaine de détails, dont une partie corrigée par des contributeurs extérieurs au projet.
@@ -47,11 +48,11 @@ Envie de participer ? [Le guide de contribution](https://github.com/pvollenweide
 
 ## Pour les installations auto-hébergées
 
-Les migrations ajoutent des tables et des colonnes sans rien retirer, par le Job habituel ou au démarrage. Les assistants IA restent fermés après la mise à jour : la marche à suivre pour les ouvrir est dans les [Nouveautés](/nouveautes).
+Les migrations ajoutent des tables et des colonnes sans rien retirer, par le Job habituel ou au démarrage. Les assistants IA restent fermés après la mise à jour : la marche à suivre pour les ouvrir est dans les [Nouveautés](/nouveautes#2.11.0).
 
 ## Et maintenant ?
 
-Essayez l'assistant sur un événement à venir, et dites-nous ce qu'il vous fait gagner, ou perdre : [contact@benevol.app](mailto:contact@benevol.app). Tout le détail est dans les [Nouveautés](/nouveautes).
+Essayez l'assistant sur un événement à venir, et dites-nous ce qu'il vous fait gagner, ou perdre : [contact@benevol.app](mailto:contact@benevol.app). Tout le détail est dans les [Nouveautés](/nouveautes#2.11.0).
 
 benevol.app vous rend service ? [Un avis de quelques minutes sur Capterra](https://reviews.capterra.com/products/new/e8375e2e-c922-446e-b311-504ef3570801?lang=fr) aide d'autres associations à le trouver. Et si vous voulez soutenir le projet, [vous pouvez nous offrir un café](https://buymeacoffee.com/benevol.app). L'hébergement, lui, est gratuit aujourd'hui.
 
