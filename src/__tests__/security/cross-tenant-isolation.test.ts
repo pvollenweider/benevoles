@@ -1354,7 +1354,11 @@ describe("Shifts — cross-tenant isolation", () => {
     const findFirst = vi.fn().mockResolvedValue(null)
     const deleteMany = vi.fn()
     const tx = { mcpChangeProposal: { findFirst, deleteMany }, $queryRaw: vi.fn(), event: { create: vi.fn() }, shift: { create: vi.fn() } }
-    const db = { ...mockScopedDb(), $transaction: vi.fn(async (fn: (t: unknown) => unknown) => fn(tx)) }
+    // The base client runs this transaction (the org-scoped one cannot see the event it creates):
+    // the organisation comes from the session, never from the request.
+    const scoped = vi.fn()
+    const db = { ...mockScopedDb(), $transaction: scoped }
+    const base = vi.spyOn(prismaMock, "$transaction").mockImplementationOnce(async (fn: (t: unknown) => unknown) => fn(tx))
     requireOrgSessionMock.mockResolvedValue({ db, organizationId: ORG_A, session: SESSION_A })
     const res = await POST(makeRequest("/api/admin/assistant-proposals/pr-b/apply", "POST", { revision: 1, digest: "a".repeat(64), notify: false }), { params: Promise.resolve({ proposalId: "pr-b" }) })
     expect(res.status).toBe(409)
@@ -1362,6 +1366,8 @@ describe("Shifts — cross-tenant isolation", () => {
     expect(deleteMany).not.toHaveBeenCalled()
     expect(tx.event.create).not.toHaveBeenCalled()
     expect(tx.shift.create).not.toHaveBeenCalled()
+    expect(base).toHaveBeenCalledTimes(1)
+    expect(scoped).not.toHaveBeenCalled()
   })
 
   it("DELETE /api/admin/assistant-proposals/[proposalId] rejects nothing of org B and answers 409 (#1742 lot 5b)", async () => {

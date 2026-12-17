@@ -4,6 +4,8 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { requireOrgSession } from "@/lib/auth-guard"
+// eslint-disable-next-line no-restricted-imports -- creating a new event with its shifts in one transaction: the org-scoped client checks the event outside it (see POST below)
+import { prisma } from "@/lib/prisma"
 import { adminActor } from "@/lib/event-log"
 import { applyProposal, ProposalApplyError } from "@/lib/mcp-change-apply"
 import { scheduleEditRefusalBody, ScheduleEditRefusalError } from "@/lib/workload-guard"
@@ -29,7 +31,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ proposa
   if (!parsed.success) return NextResponse.json({ error: "Données invalides." }, { status: 400 })
 
   try {
-    const result = await applyProposal(guard.db, { organizationId: guard.organizationId, eventId: null, proposalId, ...parsed.data, notify: false, actor: adminActor(guard.session) })
+    // The base client, not guard.db: the org-scoped client checks a new shift's event outside the
+    // transaction (src/lib/prisma-org.ts, assertEventsOwned), where the event created a moment before
+    // in the same transaction does not exist yet, so every new event with shifts failed (staging
+    // trial, 17 December 2026). Still one organisation: the proposal is read by organizationId, the
+    // event is created with it, and a new-event proposal may only create rows of that new event
+    // (checkNewEvent refuses any existing shift, sector or question).
+    const result = await applyProposal(prisma, { organizationId: guard.organizationId, eventId: null, proposalId, ...parsed.data, notify: false, actor: adminActor(guard.session) })
     return NextResponse.json(result)
   } catch (e) {
     if (e instanceof ProposalApplyError) return NextResponse.json({ error: e.message, details: e.details }, { status: e.status })
