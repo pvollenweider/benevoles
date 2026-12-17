@@ -73,8 +73,12 @@ export function encryptToken(token: string, key: Buffer, keyId?: string): string
   return keyId ? ["v2", keyId, ...body].join(":") : ["v1", ...body].join(":")
 }
 
+// Only the full 16-byte tag that encryptToken writes is accepted. Node 26 already refuses other
+// lengths by default; stating it here keeps that guarantee if the runtime default changes.
+const GCM_TAG_LENGTH = 16
+
 function decryptBody(iv: string, tag: string, ciphertext: string, key: Buffer): string {
-  const decipher = createDecipheriv("aes-256-gcm", key, Buffer.from(iv, "base64"))
+  const decipher = createDecipheriv("aes-256-gcm", key, Buffer.from(iv, "base64"), { authTagLength: GCM_TAG_LENGTH })
   decipher.setAuthTag(Buffer.from(tag, "base64"))
   return Buffer.concat([decipher.update(Buffer.from(ciphertext, "base64")), decipher.final()]).toString("utf8")
 }
