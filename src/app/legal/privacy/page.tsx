@@ -26,7 +26,7 @@ export default function PrivacyPage() {
     <>
       <JsonLd data={publicPageJsonLd("/legal/privacy", apexBaseUrl(), [], loadDocLastmod())} />
       <h1>Politique de confidentialité</h1>
-      <p className="text-gray-500 dark:text-gray-400 text-sm">Dernière mise à jour : 15 décembre 2026</p>
+      <p className="text-gray-500 dark:text-gray-400 text-sm">Dernière mise à jour : 17 décembre 2026</p>
 
       <p>
         La présente politique décrit comment <strong>benevol.app</strong>, éditée par{" "}
@@ -316,8 +316,11 @@ export default function PrivacyPage() {
         bénévoles seulement si un propriétaire de l&apos;Organisation l&apos;a permis. Ces données sont transmises au
         fournisseur de l&apos;assistant, que l&apos;Organisation choisit et dont elle répond : il n&apos;est pas un
         sous-traitant du Service. L&apos;accès est désactivé par défaut et peut être retiré à tout moment
-        dans les paramètres de l&apos;Organisation. Chaque appel est noté dans un journal, conservé 365
-        jours, sans le contenu des réponses.
+        dans les paramètres de l&apos;Organisation. Avec les droits correspondants, l&apos;assistant peut aussi
+        préparer des brouillons de messages et proposer des changements d&apos;événement : ils sont gardés au plus
+        {RETENTION_DAYS.mcpChangeProposal} jours, et rien n&apos;est envoyé ni modifié tant qu&apos;un organisateur ne les a
+        pas relus et validés lui-même. Chaque appel est noté dans un journal, conservé {RETENTION_DAYS.mcpAccessLog} jours,
+        sans le contenu des réponses.
       </p>
 
       <h2>5. Sécurité</h2>

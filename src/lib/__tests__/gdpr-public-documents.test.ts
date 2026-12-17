@@ -30,10 +30,18 @@ describe("public GDPR documents", () => {
     expect(md).not.toMatch(/[·—]/)
   })
 
-  it.each([[AGREEMENT, "15 décembre 2026"], [LIST, "15 décembre 2026"]])("%s carries its version date and the contact address", (file, date) => {
+  it.each([[AGREEMENT, "17 décembre 2026"], [LIST, "15 décembre 2026"]])("%s carries its version date and the contact address", (file, date) => {
     const md = read(file)
     expect(md).toContain(`Version du ${date}.`)
     expect(md).toContain("contact@benevol.app")
+  })
+
+  // Assistants IA: what they write (drafts, proposals) is described, never as read-only.
+  it("the agreement says AI assistants also prepare drafts and proposals that an organiser validates", () => {
+    const md = read(AGREEMENT)
+    expect(md).not.toMatch(/en lecture seule et dans la limite des droits/)
+    expect(md).toContain("préparer des projets de messages et proposer des changements d'événement")
+    expect(md).toContain("rien n'est envoyé ni modifié tant qu'un organisateur ne l'a pas relu et validé lui-même")
   })
 
   // « Qui est inscrit » (#1068): the agreement describes the disclosure between volunteers.

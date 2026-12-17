@@ -62,7 +62,7 @@ export const RETENTION_DAYS = {
   mcpAccessLog: 365,
   /** A message draft an MCP assistant prepared (#1742, lot 4), not sent: subject, text, audience. */
   mcpMessageDraft: 30,
-  /** Event changes an MCP assistant proposed (#1742, lot 5), not applied: operations on shifts and sectors. */
+  /** Event changes an MCP assistant proposed (#1742, lot 5), not applied: a new event, shifts, sectors, sign-up questions. */
   mcpChangeProposal: 30,
   /** Self-service sign-up request (#810): name, contact name and address typed on /inscription. */
   signupRequest: 7,
@@ -169,7 +169,7 @@ export const RETENTION: readonly RetentionEntry[] = [
   },
   {
     data: "Accès donnés à un assistant IA par un organisateur : l'assistant (son identifiant et son nom déclaré), les droits accordés, l'organisateur, la date de l'autorisation et de la dernière utilisation ; codes et jetons d'accès, sous forme d'empreinte seulement",
-    purpose: "Permettre à l'assistant autorisé de lire les données de l'organisation au nom de l'organisateur, et lui retirer cet accès",
+    purpose: "Permettre à l'assistant autorisé de lire les données de l'organisation au nom de l'organisateur, d'y préparer des brouillons et des propositions dans la limite des droits accordés, et lui retirer cet accès",
     duration: "tant que l'accès n'est pas retiré ; un code expire après 60 secondes, un jeton d'accès après 30 minutes, un jeton de renouvellement après 30 jours, et l'autorisation doit être redonnée au plus tard après 90 jours",
     trigger: "autorisation donnée par un organisateur",
     mechanism: "retrait par l'organisateur ou un propriétaire, désactivation des assistants IA par un propriétaire (tous les accès de l'organisation), effacement de l'organisateur ou de l'organisation ; codes et jetons échus supprimés par le nettoyage quotidien (cron cleanup)",
@@ -186,7 +186,7 @@ export const RETENTION: readonly RetentionEntry[] = [
     public: true,
   },
   {
-    data: "Changements d'événement proposés par un assistant IA : secteurs et créneaux à créer ou modifier (libellés, horaires, places, consignes), état de départ des créneaux concernés, événement, nom de l'assistant et date",
+    data: "Changements d'événement proposés par un assistant IA : nouvel événement (titre, dates, lieu, description, consignes), secteurs et créneaux à créer ou modifier (libellés, horaires, places, consignes), questions d'inscription à ajouter, état de départ des créneaux et des questions concernés, événement, nom de l'assistant et date",
     purpose: "Laisser l'organisateur relire les changements que l'assistant propose et les appliquer ou les rejeter lui-même",
     duration: `jusqu'à leur application ou leur rejet par l'organisateur, au plus ${d.mcpChangeProposal} jours`,
     trigger: "demande de l'organisateur à son assistant IA",
