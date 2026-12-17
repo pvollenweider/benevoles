@@ -15,10 +15,13 @@ import { appliedSentence, type ProposalReview } from "@/lib/mcp-change-review"
  * the server, then « Appliquer les changements » (all or nothing, with the revision and digest the
  * organiser read) or « Rejeter ». Labels and instructions come from the assistant: plain text.
  * `blocked` is set when the event changed since the proposal: it can no longer be applied.
+ * With `eventId` null (lot 5b) the proposal creates a new event: its fields come first, and applying
+ * creates it as a draft, then links to it.
  */
 
 type Props = {
-  eventId: string
+  /** null: a new event the proposal creates (lot 5b). */
+  eventId: string | null
   proposalId: string
   revision: number
   digest: string
@@ -40,25 +43,31 @@ export default function AssistantProposalReview({ eventId, proposalId, revision,
   const [status, setStatus] = useState("")
   const [failure, setFailure] = useState<Failure | null>(null)
   const [applied, setApplied] = useState<string | null>(null)
+  const [createdId, setCreatedId] = useState<string | null>(null)
   const [confirm, setConfirm] = useState(false)
   const [rejectError, setRejectError] = useState<string | null>(null)
   const keepRef = useRef<HTMLButtonElement>(null)
   const failureRef = useRef<HTMLDivElement>(null)
   const appliedRef = useRef<HTMLDivElement>(null)
-  const base = `/admin/events/${eventId}`
-  const api = `/api/admin/events/${eventId}/assistant-proposals/${proposalId}`
+  const isNew = eventId === null
+  const base = isNew ? "/admin/events" : `/admin/events/${eventId}`
+  const api = isNew ? `/api/admin/assistant-proposals/${proposalId}` : `/api/admin/events/${eventId}/assistant-proposals/${proposalId}`
+  const backLabel = isNew ? "Retour aux événements" : "Retour à l'événement"
 
   async function apply() {
     if (busy) return
     setBusy(true)
     setFailure(null)
-    announce(setStatus, "Application en cours…")
+    announce(setStatus, isNew ? "Création en cours…" : "Application en cours…")
     const res = await fetch(`${api}/apply`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ revision, digest, notify }) }).catch(() => null)
     const data = res ? await res.json().catch(() => ({})) : {}
     setBusy(false)
     announce(setStatus, "")
     if (res?.ok) {
-      flushSync(() => setApplied(appliedSentence(data)))
+      flushSync(() => {
+        setApplied(appliedSentence(data))
+        if (typeof data?.eventId === "string") setCreatedId(data.eventId)
+      })
       appliedRef.current?.focus()
       return
     }
@@ -67,7 +76,7 @@ export default function AssistantProposalReview({ eventId, proposalId, revision,
     // A refused workload can be fixed elsewhere and tried again; a gone or outdated proposal cannot.
     const final = res?.status === 409 && data?.code !== "workload"
     flushSync(() => setFailure({
-      message: typeof data?.error === "string" ? data.error : "Les changements n'ont pas pu être appliqués. Réessayez.",
+      message: typeof data?.error === "string" ? data.error : isNew ? "L'événement n'a pas pu être créé. Réessayez." : "Les changements n'ont pas pu être appliqués. Réessayez.",
       details,
       final: Boolean(res) && final,
     }))
@@ -90,20 +99,46 @@ export default function AssistantProposalReview({ eventId, proposalId, revision,
   }
 
   const disabled = busy || undefined
-  const h2 = applied ? `Changements appliqués, proposés par ${clientName}` : `Changements proposés par ${clientName}`
+  const h2 = isNew
+    ? (applied ? `Événement créé, proposé par ${clientName}` : `Événement proposé par ${clientName}`)
+    : (applied ? `Changements appliqués, proposés par ${clientName}` : `Changements proposés par ${clientName}`)
+  const eventHref = isNew ? (createdId ? `/admin/events/${createdId}` : null) : base
 
   return (
     <div className="space-y-6">
-      <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">Changements proposés</h1>
-      <p className="text-sm"><Link href={base} className={linkClass}>Retour à l&apos;événement</Link></p>
+      <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{isNew ? "Nouvel événement proposé" : "Changements proposés"}</h1>
+      <p className="text-sm"><Link href={base} className={linkClass}>{backLabel}</Link></p>
       <section aria-labelledby="proposal-heading" className="space-y-2">
         <h2 id="proposal-heading" className="text-base font-semibold text-gray-900">{h2}</h2>
         {applied ? (
-          <p className="text-sm text-gray-800">Ces changements sont appliqués. La liste ci-dessous les garde en mémoire jusqu&apos;à ce que vous quittiez la page.</p>
+          <p className="text-sm text-gray-800">{isNew ? "L'événement est créé en brouillon. Le détail ci-dessous garde la proposition en mémoire jusqu'à ce que vous quittiez la page." : "Ces changements sont appliqués. La liste ci-dessous les garde en mémoire jusqu'à ce que vous quittiez la page."}</p>
+        ) : isNew ? (
+          <p className="text-sm text-gray-800">Proposé le {moment}. Aucun événement n&apos;est encore créé. Un assistant a écrit le titre, les textes, les libellés et les consignes : relisez-les.</p>
         ) : (
           <p className="text-sm text-gray-800">Proposé le {moment}. Rien n&apos;a encore changé. Un assistant a écrit les libellés et les consignes : relisez-les.</p>
         )}
       </section>
+
+      {review.event && (
+        <section aria-labelledby="proposal-event" className="space-y-2">
+          <h3 id="proposal-event" className="text-sm font-semibold text-gray-900">Nouvel événement</h3>
+          <div className="rounded-xl border border-gray-200 bg-white p-4">
+            <p className="font-medium text-gray-900 break-words">{review.event.title}</p>
+            <p className="text-sm text-gray-800">{review.event.days}</p>
+            {review.event.fields.length > 0 && (
+              <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+                {review.event.fields.map((f) => (
+                  <div key={f.field} className="contents">
+                    <dt className="text-gray-700">{f.field}</dt>
+                    <dd className="text-gray-900 break-words whitespace-pre-wrap">{f.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            <p className="mt-2 text-sm text-gray-700">Créé en brouillon : il n&apos;est pas publié tant que vous ne le publiez pas.</p>
+          </div>
+        </section>
+      )}
 
       {review.sectors.length > 0 && (
         <section aria-labelledby="proposal-sectors" className="space-y-2">
@@ -187,11 +222,13 @@ export default function AssistantProposalReview({ eventId, proposalId, revision,
         {applied ? (
           <div ref={appliedRef} tabIndex={-1} className={`rounded-xl border border-green-300 bg-green-50 p-4 text-sm text-green-900 space-y-2 ${focusRing}`}>
             <p>{applied}</p>
-            <p><Link href={`${base}/shifts`} className={linkClass}>Voir les créneaux</Link></p>
+            {isNew
+              ? <p><Link href={eventHref ?? base} className={linkClass}>{eventHref ? "Ouvrir l'événement" : "Voir les événements"}</Link></p>
+              : <p><Link href={`${base}/shifts`} className={linkClass}>Voir les créneaux</Link></p>}
           </div>
         ) : blocked ? (
           <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 space-y-2">
-            <p>Cette proposition ne peut plus être appliquée : l&apos;événement a changé depuis. Demandez à l&apos;assistant de la refaire, ou rejetez-la.</p>
+            <p>{isNew ? "Cette proposition ne peut plus être appliquée. Demandez à l'assistant de la refaire, ou rejetez-la." : "Cette proposition ne peut plus être appliquée : l'événement a changé depuis. Demandez à l'assistant de la refaire, ou rejetez-la."}</p>
             {blocked.length > 0 && <ul role="list" className="list-disc pl-5">{blocked.map((d, i) => <li key={i}>{d}</li>)}</ul>}
           </div>
         ) : null}
@@ -200,7 +237,7 @@ export default function AssistantProposalReview({ eventId, proposalId, revision,
           <div ref={failureRef} tabIndex={-1} role="alert" className={`rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 space-y-2 ${focusRing}`}>
             <p>{failure.final ? `Cette proposition n'est plus valable. ${failure.message}` : failure.message}</p>
             {failure.details.length > 0 && <ul role="list" className="list-disc pl-5">{failure.details.map((d, i) => <li key={i}>{d}</li>)}</ul>}
-            {failure.final && <p><Link href={base} className={linkClass}>Retour à l&apos;événement</Link></p>}
+            {failure.final && <p><Link href={base} className={linkClass}>{backLabel}</Link></p>}
           </div>
         )}
 
@@ -227,7 +264,7 @@ export default function AssistantProposalReview({ eventId, proposalId, revision,
             <div className="flex flex-wrap gap-3">
               {!blocked && (
                 <button type="button" onClick={apply} aria-disabled={disabled} aria-busy={disabled} className={`bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-800 ${focusRing} ${busy ? "opacity-60 cursor-not-allowed" : ""}`}>
-                  {busy ? "Application…" : "Appliquer les changements"}
+                  {busy ? (isNew ? "Création…" : "Application…") : isNew ? "Créer l'événement en brouillon" : "Appliquer les changements"}
                 </button>
               )}
               <button type="button" onClick={() => { if (!busy) { setRejectError(null); setConfirm(true) } }} aria-disabled={disabled} className={`border border-gray-300 bg-white text-gray-900 px-4 py-2 rounded-xl text-sm font-medium hover:bg-gray-50 ${focusRing}`}>
@@ -241,7 +278,7 @@ export default function AssistantProposalReview({ eventId, proposalId, revision,
 
       {confirm && (
         <ModalShell
-          title="Rejeter ces changements ?"
+          title={isNew ? "Rejeter cet événement ?" : "Rejeter ces changements ?"}
           role="alertdialog"
           onClose={() => { if (!busy) setConfirm(false) }}
           initialFocusRef={keepRef}
@@ -250,14 +287,14 @@ export default function AssistantProposalReview({ eventId, proposalId, revision,
           busy={busy}
         >
           <div className="space-y-4" aria-busy={busy}>
-            <p id="proposal-reject-text" className="text-sm text-gray-800">L&apos;événement ne change pas. La proposition de {clientName} est supprimée.</p>
+            <p id="proposal-reject-text" className="text-sm text-gray-800">{isNew ? "Aucun événement n'est créé." : "L'événement ne change pas."} La proposition de {clientName} est supprimée.</p>
             {rejectError && <p id="proposal-reject-error" role="alert" className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700">{rejectError}</p>}
             <div className="flex gap-3 justify-end flex-wrap">
               <button ref={keepRef} type="button" aria-disabled={disabled} onClick={() => { if (!busy) setConfirm(false) }} className={`text-sm text-gray-700 px-3 py-2 rounded hover:text-gray-900 ${focusRing}`}>
                 Garder la proposition
               </button>
               <button type="button" aria-disabled={disabled} onClick={reject} className={`bg-red-700 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-red-800 ${focusRing} ${busy ? "opacity-60 cursor-not-allowed" : ""}`}>
-                {busy ? "Rejet…" : "Rejeter les changements"}
+                {busy ? "Rejet…" : isNew ? "Rejeter l'événement" : "Rejeter les changements"}
               </button>
             </div>
           </div>

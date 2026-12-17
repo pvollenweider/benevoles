@@ -9,7 +9,10 @@ import { createSectorInTx, lockEventSectors, updateSectorInTx } from "@/lib/sect
 import { SECTOR_NAME_TAKEN_ERROR } from "@/lib/sectors"
 import { createdShiftChanges, createShiftRecord, shiftCreateSchema } from "@/lib/shift-create"
 import { SHIFT_BEFORE_UPDATE_INCLUDE, shiftUpdateProblem, updateShiftInTx, type ShiftBeforeUpdate } from "@/lib/shift-update"
-import { checkProposal, sameBaseline, type ProposalOperation } from "@/lib/mcp-change-proposals"
+import { checkProposal, sameBaseline, type NewEventFields, type ProposalOperation } from "@/lib/mcp-change-proposals"
+import { createEventRecord } from "@/lib/event-create"
+import { localInputToUtc } from "@/lib/registration-window"
+import { localDateTimeToUtc, orgTimeZone } from "@/lib/time-zone"
 
 /**
  * Applying event changes an MCP assistant proposed (#1742, lot 5a), by an organiser in the
@@ -23,6 +26,10 @@ import { checkProposal, sameBaseline, type ProposalOperation } from "@/lib/mcp-c
  *   4. the operations go through the same functions as the shift and sector editors, notifications
  *      queued in the same transaction and delivered after the commit.
  * Any refusal throws, which rolls the transaction back: the proposal is not consumed.
+ *
+ * A proposal with no event (lot 5b) creates it first, as a draft, through the same function as the
+ * event form (event-create.ts), then its sectors and shifts; nothing is locked before, there is
+ * nothing yet to lock.
  */
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -39,11 +46,21 @@ export const PROPOSAL_MOVED = "L'événement a changé depuis cette proposition 
 
 type Logged = { action: "sector.created" | "sector.updated" | "shift.created" | "shift.updated" | "event.sectors_adopted"; entityType: "Shift" | "Sector" | "Event"; entityId: string; changes?: LogChanges }
 
-export type ApplyInput = { organizationId: string; eventId: string; proposalId: string; revision: number; digest: string; notify: boolean; actor: LogActor; now?: Date }
+export type ApplyInput = { organizationId: string; eventId: string | null; proposalId: string; revision: number; digest: string; notify: boolean; actor: LogActor; now?: Date }
 
-export async function applyProposal(db: Db, input: ApplyInput): Promise<{ created: number; edited: number; sectors: number; notified: number }> {
+export type ApplyResult = { eventId: string; eventCreated: boolean; created: number; edited: number; sectors: number; notified: number }
+
+/** The new event's fields as the event form stores them: the sign-up window in the organisation's zone. */
+function newEventData(fields: NewEventFields & { op?: string }, timeZone: string) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- `op` is not an event field
+  const { op, registrationOpensAt, registrationClosesAt, ...rest } = fields
+  const toInstant = (v: string | undefined) => (v ? localInputToUtc(v, timeZone, localDateTimeToUtc) : null)
+  return { ...rest, title: rest.title.trim(), registrationOpensAt: toInstant(registrationOpensAt), registrationClosesAt: toInstant(registrationClosesAt) }
+}
+
+export async function applyProposal(db: Db, input: ApplyInput): Promise<ApplyResult> {
   const now = input.now ?? new Date()
-  let outcome: { logs: Logged[]; outboxIds: string[]; created: number; edited: number; sectors: number; notified: number; clientName: string }
+  let outcome: { eventId: string; logs: Logged[]; outboxIds: string[]; created: number; edited: number; sectors: number; notified: number; clientName: string }
   try {
     outcome = await db.$transaction(async (tx: Db) => {
       const where = { id: input.proposalId, organizationId: input.organizationId, eventId: input.eventId, revision: input.revision, digest: input.digest, expiresAt: { gt: now } }
@@ -52,7 +69,7 @@ export async function applyProposal(db: Db, input: ApplyInput): Promise<{ create
       const consumed = await tx.mcpChangeProposal.deleteMany({ where })
       if (consumed.count !== 1) throw new ProposalApplyError(409, PROPOSAL_GONE)
 
-      if (!(await lockEventSectors(tx, input.eventId, input.organizationId))) throw new ProposalApplyError(404, "Événement introuvable")
+      if (input.eventId !== null && !(await lockEventSectors(tx, input.eventId, input.organizationId))) throw new ProposalApplyError(404, "Événement introuvable")
       const operations = row.operations as ProposalOperation[]
       const edited = [...new Set(operations.flatMap((o) => (o.op === "update_shift" ? [o.shiftId] : [])))].sort()
       if (edited.length > 0) await lockShifts(tx, edited)
@@ -61,20 +78,31 @@ export async function applyProposal(db: Db, input: ApplyInput): Promise<{ create
       if (!checked.ok) throw new ProposalApplyError(409, PROPOSAL_MOVED, checked.problems.map((p) => p.message))
       if (!sameBaseline(checked.baseline, row.baseline)) throw new ProposalApplyError(409, PROPOSAL_MOVED)
 
+      let eventId = input.eventId
+      const first = checked.operations[0]
+      if (eventId === null) {
+        if (first.op !== "create_event") throw new ProposalApplyError(409, PROPOSAL_MOVED)
+        const org: { timeZone: string | null } | null = await tx.organization.findUnique({ where: { id: input.organizationId }, select: { timeZone: true } })
+        const made = await createEventRecord(tx, input.organizationId, newEventData(first, orgTimeZone(org)))
+        if (!made.ok) throw new ProposalApplyError(409, made.error)
+        eventId = made.event.id
+      }
+
       const logs: Logged[] = []
       const payloads: NotificationPayload[] = []
       const refs = new Map<string, string>()
       let created = 0, editedCount = 0, sectors = 0
       for (const o of checked.operations) {
+        if (o.op === "create_event") continue
         if (o.op === "create_sector") {
-          const result = await createSectorInTx(tx, input.organizationId, input.eventId, o.name.replace(/\s+/g, " ").trim())
+          const result = await createSectorInTx(tx, input.organizationId, eventId, o.name.replace(/\s+/g, " ").trim())
           if (!result.ok) throw new ProposalApplyError(409, result.error)
           refs.set(o.ref, result.value.sector.id)
           logs.push({ action: "sector.created", entityType: "Sector", entityId: result.value.sector.id, changes: { name: { from: null, to: result.value.sector.name } } })
-          if (result.value.adopted) logs.push({ action: "event.sectors_adopted", entityType: "Event", entityId: input.eventId })
+          if (result.value.adopted) logs.push({ action: "event.sectors_adopted", entityType: "Event", entityId: eventId })
           sectors++
         } else if (o.op === "rename_sector") {
-          const result = await updateSectorInTx(tx, input.organizationId, input.eventId, o.sectorId, { name: o.name.replace(/\s+/g, " ").trim() }, input.actor)
+          const result = await updateSectorInTx(tx, input.organizationId, eventId, o.sectorId, { name: o.name.replace(/\s+/g, " ").trim() }, input.actor)
           if (!result.ok) throw new ProposalApplyError(409, result.error)
           const change = result.value.change
           if (change.kind === "renamed") logs.push({ action: "sector.updated", entityType: "Sector", entityId: o.sectorId, changes: { name: { from: change.from, to: change.to } } })
@@ -83,13 +111,13 @@ export async function applyProposal(db: Db, input: ApplyInput): Promise<{ create
           // eslint-disable-next-line @typescript-eslint/no-unused-vars -- `op` is not a shift field
           const { op, sectorRef, sectorId, ...fields } = o
           const sector = sectorRef ? refs.get(sectorRef) : sectorId
-          const data = shiftCreateSchema.parse({ ...fields, eventId: input.eventId, ...(sector ? { sectorId: sector } : {}) })
+          const data = shiftCreateSchema.parse({ ...fields, eventId, ...(sector ? { sectorId: sector } : {}) })
           const result = await createShiftRecord(tx, input.organizationId, data)
           if (!result.ok) throw new ProposalApplyError(409, result.error)
           logs.push({ action: "shift.created", entityType: "Shift", entityId: result.shift.id, changes: createdShiftChanges(data, result.sectorName) })
           created++
         } else {
-          const before = await tx.shift.findFirst({ where: { id: o.shiftId, eventId: input.eventId }, include: SHIFT_BEFORE_UPDATE_INCLUDE }) as ShiftBeforeUpdate | null
+          const before = await tx.shift.findFirst({ where: { id: o.shiftId, eventId }, include: SHIFT_BEFORE_UPDATE_INCLUDE }) as ShiftBeforeUpdate | null
           if (!before) throw new ProposalApplyError(409, PROPOSAL_MOVED)
           const problem = await shiftUpdateProblem(tx, before, o.set)
           if (problem) throw new ProposalApplyError(409, problem.error)
@@ -100,7 +128,7 @@ export async function applyProposal(db: Db, input: ApplyInput): Promise<{ create
         }
       }
       const outboxIds = await enqueueNotifications(payloads, tx, { organizationId: input.organizationId })
-      return { logs, outboxIds, created, edited: editedCount, sectors, notified: payloads.length, clientName: row.clientName }
+      return { eventId, logs, outboxIds, created, edited: editedCount, sectors, notified: payloads.length, clientName: row.clientName }
     })
   } catch (e) {
     // Two sectors of one name written at once: the database's case-insensitive index refuses one.
@@ -109,20 +137,22 @@ export async function applyProposal(db: Db, input: ApplyInput): Promise<{ create
   }
 
   for (const { action, ...l } of outcome.logs) {
-    await logEvent({ eventId: input.eventId, actor: input.actor, action: action satisfies "sector.created" | "sector.updated" | "shift.created" | "shift.updated" | "event.sectors_adopted", ...l })
+    await logEvent({ eventId: outcome.eventId, actor: input.actor, action: action satisfies "sector.created" | "sector.updated" | "shift.created" | "shift.updated" | "event.sectors_adopted", ...l })
   }
   await logEvent({
-    eventId: input.eventId, actor: input.actor, action: "proposal.applied", entityType: "McpChangeProposal", entityId: input.proposalId,
-    changes: { assistant: { from: null, to: outcome.clientName }, created: { from: null, to: outcome.created }, edited: { from: null, to: outcome.edited }, sectors: { from: null, to: outcome.sectors } },
+    eventId: outcome.eventId, actor: input.actor, action: "proposal.applied", entityType: "McpChangeProposal", entityId: input.proposalId,
+    changes: { assistant: { from: null, to: outcome.clientName }, ...(input.eventId === null ? { event: { from: null, to: "créé" } } : {}), created: { from: null, to: outcome.created }, edited: { from: null, to: outcome.edited }, sectors: { from: null, to: outcome.sectors } },
   })
   deliverAfterResponse(outcome.outboxIds)
-  return { created: outcome.created, edited: outcome.edited, sectors: outcome.sectors, notified: outcome.notified }
+  return { eventId: outcome.eventId, eventCreated: input.eventId === null, created: outcome.created, edited: outcome.edited, sectors: outcome.sectors, notified: outcome.notified }
 }
 
 /** Deletes a proposal without changing anything; false when it is no longer there. */
-export async function rejectProposal(db: Db, input: { organizationId: string; eventId: string; proposalId: string; actor: LogActor }): Promise<boolean> {
+export async function rejectProposal(db: Db, input: { organizationId: string; eventId: string | null; proposalId: string; actor: LogActor }): Promise<boolean> {
   const { count } = await db.mcpChangeProposal.deleteMany({ where: { id: input.proposalId, eventId: input.eventId, organizationId: input.organizationId } })
   if (count !== 1) return false
+  // A new event never created has no journal: nothing to write.
+  if (input.eventId === null) return true
   await logEvent({ eventId: input.eventId, actor: input.actor, action: "proposal.rejected", entityType: "McpChangeProposal", entityId: input.proposalId })
   return true
 }

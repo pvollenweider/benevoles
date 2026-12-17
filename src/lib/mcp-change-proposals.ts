@@ -2,10 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /**
- * Event changes proposed by an MCP assistant (#1742, lot 5a). The assistant never changes an event:
+ * Event changes proposed by an MCP assistant (#1742, lot 5). The assistant never changes an event:
  * it stores a list of operations (sectors, shifts), revised as often as the conversation needs; the
  * organiser reviews them in the application and applies them in one transaction
  * (mcp-change-apply.ts), or rejects them. Design in docs/mcp/cadrage.md, « Lot 5 ».
+ *
+ * Lot 5b: a proposal with no event creates one. Its first operation is `create_event` (the event's
+ * own fields), then sectors and shifts of that new event; the event is created as a draft.
  *
  * `checkProposal` is run twice with the same code: when the assistant proposes (to answer with the
  * problems or a preview, and to store the state the operations start from), and inside the apply
@@ -14,12 +17,17 @@
 
 import { createHash } from "node:crypto"
 import { z } from "zod"
-import { civilDateSchema, isDayInPeriod, SHIFT_OUTSIDE_EVENT_ERROR } from "@/lib/civil-date"
+import { civilDateSchema, DATE_ORDER_ERROR, isDayInPeriod, isOrderedPeriod, SHIFT_OUTSIDE_EVENT_ERROR } from "@/lib/civil-date"
 import { clockSchema, SAME_TIME_ERROR } from "@/lib/shift-time"
 import { shiftCapacitySchema } from "@/lib/shift-capacity-schema"
 import { minVolunteersProblem } from "@/lib/staffing"
 import { cappedText, notBlank } from "@/lib/text-limits-schema"
-import { SHIFT_LABEL_MAX, SHIFT_ROLE_NAME_MAX } from "@/lib/text-limits"
+import { EVENT_LOCATION_MAX, EVENT_TITLE_MAX, MARKDOWN_TEXT_MAX, SHIFT_LABEL_MAX, SHIFT_ROLE_NAME_MAX } from "@/lib/text-limits"
+import { cancelDeadlineSchema } from "@/lib/cancel-deadline-schema"
+import { eventSlugFromTitle } from "@/lib/event-slug"
+import { isValidWindow, localInputToUtc, WINDOW_ORDER_ERROR } from "@/lib/registration-window"
+import { localDateTimeToUtc } from "@/lib/time-zone"
+import { newEventDefaults } from "@/lib/event-create"
 import { SHIFT_INSTRUCTIONS_MAX } from "@/lib/shift-info"
 import { COMMITTED_STATUSES } from "@/lib/registration-capacity"
 import { posteKey } from "@/lib/poste-suggestions"
@@ -49,7 +57,27 @@ const shiftChanges = z.object({
   instructions: instructions.optional(),
 }).strict()
 
+const localDateTime = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "Date et heure locales, au format AAAA-MM-JJTHH:MM.")
+
+/** The fields of a new event an assistant may fill (lot 5b): those of the event form, nothing about publication. */
+export const newEventFields = z.object({
+  title: cappedText(EVENT_TITLE_MAX, "Le titre").refine(notBlank, { message: "Le titre est obligatoire." }),
+  startDate: civilDateSchema,
+  endDate: civilDateSchema,
+  location: cappedText(EVENT_LOCATION_MAX, "Le lieu").optional(),
+  description: cappedText(MARKDOWN_TEXT_MAX, "La description").optional(),
+  publicInstructions: cappedText(MARKDOWN_TEXT_MAX, "Les informations pratiques").optional(),
+  requirePhone: z.boolean().optional(),
+  /** Sign-ups open and close at these local times, in the organisation's zone; absent = from publication, until the end. */
+  registrationOpensAt: localDateTime.optional(),
+  registrationClosesAt: localDateTime.optional(),
+  ...cancelDeadlineSchema,
+}).strict()
+
+export type NewEventFields = z.infer<typeof newEventFields>
+
 export const proposalOperationSchema = z.discriminatedUnion("op", [
+  newEventFields.extend({ op: z.literal("create_event") }).strict(),
   z.object({ op: z.literal("create_sector"), ref, name: z.string() }).strict(),
   z.object({ op: z.literal("rename_sector"), sectorId: id, name: z.string() }).strict(),
   z.object({
@@ -85,9 +113,13 @@ export type ProposalBaseline = {
   sectors: Record<string, { name: string; archived: boolean }>
   postes: Record<string, { sectorId: string | null; exists: boolean }>
   sectorsAdopted: boolean
+  /** A new event (lot 5b): whether its sectors would be on, from the organisation's default. */
+  newEvent?: { sectorsEnabled: boolean }
 }
 
 export type ProposalPreview = {
+  /** A new event (lot 5b): its title and days. */
+  eventCreated?: { title: string; startDate: string; endDate: string }
   sectorsCreated: number
   sectorsRenamed: number
   shiftsCreated: number
@@ -128,12 +160,15 @@ const EDIT_FIELDS = ["label", "date", "startTime", "endTime", "capacity", "minVo
  * client, or the apply transaction). Every identifier is looked up in this event of this
  * organisation; nothing is written.
  */
-export async function checkProposal(db: Db, organizationId: string, eventId: string, rawOperations: unknown, now: Date): Promise<CheckedProposal> {
+export async function checkProposal(db: Db, organizationId: string, eventId: string | null, rawOperations: unknown, now: Date): Promise<CheckedProposal> {
   const parsed = proposalOperationsSchema.safeParse(rawOperations)
   if (!parsed.success) {
     return { ok: false, problems: parsed.error.issues.slice(0, 20).map((i) => ({ index: typeof i.path[0] === "number" ? i.path[0] : null, message: `${i.path.slice(1).join(".") || "opération"} : ${i.message}` })) }
   }
   const operations = parsed.data
+  if (eventId === null) return checkNewEvent(db, organizationId, operations, now)
+  const misplaced = operations.findIndex((o) => o.op === "create_event")
+  if (misplaced >= 0) return { ok: false, problems: [{ index: misplaced, message: "create_event crée un nouvel événement : utilisez propose_new_event, sans eventId." }] }
 
   const event = await db.event.findFirst({
     where: { id: eventId, organizationId },
@@ -156,18 +191,75 @@ export async function checkProposal(db: Db, organizationId: string, eventId: str
     ? await db.shift.findMany({ where: { eventId, status: { not: "cancelled" } }, select: { roleName: true, sectorId: true, status: true, updatedAt: true } })
     : []
 
-  const problems: ProposalProblem[] = []
   const baseline: ProposalBaseline = { shifts: {}, sectors: {}, postes: {}, sectorsAdopted: Boolean(event.sectorsAdoptedAt) }
   const preview: ProposalPreview = { sectorsCreated: 0, sectorsRenamed: 0, shiftsCreated: 0, shiftsEdited: 0, rescheduledWithPeople: [] }
+  const problems = checkOperations(operations, { startDate: event.startDate, endDate: event.endDate, sectors, edited, committed, live, sectorsUsable: Boolean(event.sectorsAdoptedAt) || event.sectorsEnabled }, baseline, preview)
+  if (problems.length > 0) return { ok: false, problems }
+  return { ok: true, operations, baseline, preview }
+}
+
+type CheckContext = {
+  startDate: Date
+  endDate: Date
+  sectors: { id: string; name: string; archivedAt: Date | null }[]
+  edited: Record<string, unknown>[]
+  committed: Map<string, number>
+  live: { roleName: string; sectorId: string | null; status: string; updatedAt: Date }[]
+  sectorsUsable: boolean
+}
+
+/**
+ * A new event (lot 5b): `create_event` first and only once, then sectors and shifts created with
+ * it. Its days, title, sign-up window and the organisation's default for sectors are checked here;
+ * the shifts and sectors by the same rules as for an existing event, against the new event's days.
+ */
+async function checkNewEvent(db: Db, organizationId: string, operations: ProposalOperation[], now: Date): Promise<CheckedProposal> {
+  const first = operations[0]
+  if (first.op !== "create_event") return { ok: false, problems: [{ index: 0, message: "La première opération crée l'événement : create_event." }] }
+  const problems: ProposalProblem[] = []
+  operations.forEach((o, index) => {
+    if (index === 0) return
+    if (o.op === "create_event") problems.push({ index, message: "Un seul create_event par proposition." })
+    else if (o.op === "update_shift" || o.op === "rename_sector") problems.push({ index, message: "Un nouvel événement n'a encore ni créneau ni secteur à modifier : créez-les (create_shift, create_sector)." })
+    else if (o.op === "create_shift" && o.sectorId) problems.push({ index, message: "Un nouvel événement n'a pas encore de secteur : créez-le avec create_sector et nommez-le par sectorRef." })
+  })
+  if (problems.length > 0) return { ok: false, problems }
+
+  const org: { timeZone: string | null } | null = await db.organization.findUnique({ where: { id: organizationId }, select: { timeZone: true } })
+  if (!org) return { ok: false, problems: [{ index: null, message: "Organisation introuvable." }] }
+  const zone = orgTimeZone(org)
+  const fail = (message: string): CheckedProposal => ({ ok: false, problems: [{ index: 0, message }] })
+  if (!isOrderedPeriod(first.startDate, first.endDate)) return fail(DATE_ORDER_ERROR)
+  if (first.endDate < civilToday(now, zone)) return fail("Ces dates sont passées : un nouvel événement se termine aujourd'hui ou plus tard.")
+  const slugged = eventSlugFromTitle(first.title)
+  if ("error" in slugged) return fail(slugged.error)
+  const toInstant = (v: string | undefined) => (v ? localInputToUtc(v, zone, localDateTimeToUtc) : null)
+  if (!isValidWindow(toInstant(first.registrationOpensAt), toInstant(first.registrationClosesAt))) return fail(WINDOW_ORDER_ERROR)
+
+  const { sectorsEnabled } = await newEventDefaults(db, organizationId)
+  const baseline: ProposalBaseline = { shifts: {}, sectors: {}, postes: {}, sectorsAdopted: false, newEvent: { sectorsEnabled } }
+  const preview: ProposalPreview = { eventCreated: { title: first.title.trim(), startDate: first.startDate, endDate: first.endDate }, sectorsCreated: 0, sectorsRenamed: 0, shiftsCreated: 0, shiftsEdited: 0, rescheduledWithPeople: [] }
+  const day = (d: string) => new Date(`${d}T00:00:00Z`)
+  const shiftProblems = checkOperations(operations.slice(1), { startDate: day(first.startDate), endDate: day(first.endDate), sectors: [], edited: [], committed: new Map(), live: [], sectorsUsable: sectorsEnabled }, baseline, preview)
+  // Positions in the whole list, create_event included.
+  if (shiftProblems.length > 0) return { ok: false, problems: shiftProblems.map((p) => ({ ...p, index: p.index === null ? null : p.index + 1 })) }
+  return { ok: true, operations, baseline, preview }
+}
+
+/** The sector and shift operations, checked in order against `ctx`; fills `baseline` and `preview`. */
+function checkOperations(operations: ProposalOperation[], ctx: CheckContext, baseline: ProposalBaseline, preview: ProposalPreview): ProposalProblem[] {
+  const { sectors, edited, committed, live, sectorsUsable } = ctx
+  const event = { startDate: ctx.startDate, endDate: ctx.endDate }
+  const problems: ProposalProblem[] = []
   const byId = new Map(edited.map((s) => [s.id as string, s]))
   const refs = new Set<string>()
   // Names as they will be, to refuse two sectors of one name within the proposal too.
   const names = sectors.map((s) => ({ id: s.id, name: s.name, archivedAt: s.archivedAt, displayOrder: 0 }))
   const seenShifts = new Set<string>()
-  const sectorsUsable = Boolean(event.sectorsAdoptedAt) || event.sectorsEnabled
 
   operations.forEach((o, index) => {
     const fail = (message: string) => problems.push({ index, message })
+    if (o.op === "create_event") return fail("create_event vient en premier, une seule fois.")
     if (o.op === "create_sector" || o.op === "rename_sector") {
       const name = sectorName(o.name)
       if (!name) return fail(`Le nom du secteur est obligatoire, ${SECTOR_NAME_MAX} caractères au plus.`)
@@ -248,9 +340,7 @@ export async function checkProposal(db: Db, organizationId: string, eventId: str
     preview.shiftsEdited++
     if (moves && people > 0) preview.rescheduledWithPeople.push({ shiftId: o.shiftId, label: shift.label as string, date: dayOf(shift.date as Date), people })
   })
-
-  if (problems.length > 0) return { ok: false, problems }
-  return { ok: true, operations, baseline, preview }
+  return problems
 }
 
 /** The same starting state at apply as at review, compared as text with a fixed key order. */

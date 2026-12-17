@@ -115,6 +115,9 @@ export const PERMISSIONS: Record<string, Partial<Record<Method, Level>>> = {
   "events/[id]/assistant-drafts/[draftId]": { DELETE: "organizer" },
   "events/[id]/assistant-proposals/[proposalId]": { DELETE: "organizer" },
   "events/[id]/assistant-proposals/[proposalId]/apply": { POST: "organizer" },
+  // A new event an assistant proposed (#1742, lot 5b): creating an event is organiser level, like POST events.
+  "assistant-proposals/[proposalId]": { DELETE: "organizer" },
+  "assistant-proposals/[proposalId]/apply": { POST: "organizer" },
   "events/[id]/open-shifts": { GET: "organizer", POST: "organizer" },
   "events/[id]/milestones": { GET: "organizer", POST: "organizer" },
   "events/[id]/milestones/[milestoneId]": { PATCH: "organizer", DELETE: "organizer" },
