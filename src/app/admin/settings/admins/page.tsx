@@ -24,6 +24,7 @@ import { canInviteAdmins } from "@/lib/org-approval"
 import OrgBetaForm from "@/components/admin/OrgBetaForm"
 import { canAdoptBeta, readOpenBetaCapabilities } from "@/lib/beta-access"
 import { mcpGloballyEnabled } from "@/lib/mcp-oauth-store"
+import { mcpAssistantsLinkVisible } from "@/lib/mcp-oauth"
 import OrgSectorsDefaultForm from "@/components/admin/OrgSectorsDefaultForm"
 import OrgShiftSwapsDefaultForm from "@/components/admin/OrgShiftSwapsDefaultForm"
 import OrgWorkloadDefaultForm from "@/components/admin/OrgWorkloadDefaultForm"
@@ -84,8 +85,8 @@ export default async function AdminsSettingsPage() {
     optedInByName: betaAuthor?.name ?? null,
   }
   const showBeta = !!org && betaCardVisible(openBeta, beta.optedIn)
-  // AI assistants (#1742, beta « aiAssistants »): the page is linked while the capability is open or already on.
-  const showAssistants = !!org && (org.mcpEnabled || openBeta.includes("aiAssistants")) && await mcpGloballyEnabled()
+  // AI assistants (#1742, beta « aiAssistants »): linked for an organisation that has them on or may adopt them.
+  const showAssistants = !!org && mcpAssistantsLinkVisible(org.mcpEnabled, await canAdoptBeta(organizationId, "aiAssistants"), await mcpGloballyEnabled())
   const zone = org ? orgTimeZone(org) : APP_TIME_ZONE
   // Sectors for new events (#1147): while the organisation can adopt them, or while the default is on.
   const sectorsAvailable = !!org && await canAdoptBeta(organizationId, "sectors")

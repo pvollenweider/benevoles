@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest"
 import {
   consentScopes, keptScopes,
   MCP_DEFAULT_SCOPES, MCP_PERSONAL_SCOPES, MCP_SCOPE_LABELS, authorizationRedirect, effectiveScopes, isRegistrableRedirectUri, mcpResourceUrl, newSecret,
-  mcpSwitchOffer, parseScopes, redirectUriAllowed, requestedScopes, sameResource, verifyPkceS256,
+  mcpAssistantsLinkVisible, mcpSwitchOffer, parseScopes, redirectUriAllowed, requestedScopes, sameResource, verifyPkceS256,
 } from "../mcp-oauth"
 import { McpClientError, clientIdUrl, clientPublisher, isForbiddenAddress, metadataAddressAllowed, ownAddresses, parseClientMetadata, preregisteredClients, resolveMcpClient, clearMcpClientCache } from "../mcp-client-metadata"
 import { checkAuthorizeRequest } from "../mcp-authorize"
@@ -215,6 +215,19 @@ describe("client publisher on the consent screen", () => {
   })
   it("is null for a pre-registered client, whose id is not an address (regression: the page crashed)", () => {
     expect(clientPublisher("claude-code")).toBeNull()
+  })
+})
+
+describe("link to the assistants page in Paramètres", () => {
+  it("is hidden from an organisation outside the beta, even with the capability open", () => {
+    expect(mcpAssistantsLinkVisible(false, false, true)).toBe(false)
+  })
+  it("is shown to an organisation that may adopt the capability, or already has the assistants on", () => {
+    expect(mcpAssistantsLinkVisible(false, true, true)).toBe(true)
+    expect(mcpAssistantsLinkVisible(true, false, true)).toBe(true)
+  })
+  it("is hidden while the platform connector is closed", () => {
+    expect(mcpAssistantsLinkVisible(true, true, false)).toBe(false)
   })
 })
 
