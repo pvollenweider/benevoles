@@ -10,7 +10,7 @@ import type { AuthorizeParams } from "@/lib/mcp-authorize"
  * The two answers of the MCP consent screen (#1742). Sends the request back to the server, which
  * checks everything again, then follows the address it answers (the assistant's return address).
  */
-export default function McpConsentForm({ params, clientName, returnHost }: { params: AuthorizeParams; clientName: string; returnHost: string }) {
+export default function McpConsentForm({ params, kept = [], clientName, returnHost }: { params: AuthorizeParams; kept?: readonly string[]; clientName: string; returnHost: string }) {
   const [busy, setBusy] = useState<"allow" | "deny" | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [leaving, setLeaving] = useState(false)
@@ -21,7 +21,7 @@ export default function McpConsentForm({ params, clientName, returnHost }: { par
     setBusy(decision)
     setError(null)
     try {
-      const res = await fetch("/api/admin/mcp/consent", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ decision, params }) })
+      const res = await fetch("/api/admin/mcp/consent", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ decision, params, kept }) })
       const body = (await res.json().catch(() => null)) as { redirectTo?: string; error?: string } | null
       if (res.ok && body?.redirectTo) {
         // Said before the page unloads, for a screen reader user.

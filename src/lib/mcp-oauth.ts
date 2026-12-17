@@ -62,6 +62,24 @@ export function requestedScopes(scope: string | null | undefined): McpScope[] {
   return parsed.length > 0 ? parsed : [...MCP_DEFAULT_SCOPES]
 }
 
+/**
+ * What a consent grants when this organiser already authorised this assistant (staging trial, 17
+ * December 2026): the requested scopes plus the earlier ones the consent screen showed as kept.
+ * Clients such as Claude Code ask only for the scope of the challenge they met (the 401 asks for
+ * read:events), so replacing the grant's scopes with the request silently dropped every other right
+ * the organiser had given. A kept scope counts only if the screen showed it AND the grant still holds
+ * it, so the result never exceeds what the organiser saw, and a revocation in between keeps nothing.
+ * Canonical order, each once.
+ */
+export function consentScopes(requested: readonly string[], shownKept: readonly string[], stillGranted: readonly string[]): McpScope[] {
+  return MCP_SCOPES.filter((s) => requested.includes(s) || (shownKept.includes(s) && stillGranted.includes(s)))
+}
+
+/** The earlier scopes of this assistant the consent screen shows as kept: granted before, not asked again. */
+export function keptScopes(requested: readonly string[], previouslyGranted: readonly string[]): McpScope[] {
+  return MCP_SCOPES.filter((s) => previouslyGranted.includes(s) && !requested.includes(s))
+}
+
 /** Scopes valid for a call: the token's, cut down to what the grant still allows. */
 export function effectiveScopes(tokenScopes: readonly string[], grantScopes: readonly string[]): McpScope[] {
   return MCP_SCOPES.filter((s) => tokenScopes.includes(s) && grantScopes.includes(s))

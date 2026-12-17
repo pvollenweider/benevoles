@@ -92,7 +92,7 @@ Désactiver les assistants retire tous les accès déjà donnés. Ne plus autori
 3. La page indique quel assistant demande l'accès, qui le publie (ou s'il a été enregistré par l'administrateur du site), pour quelle organisation, et ce qu'il pourra voir. Vérifiez ces informations, puis cliquez **Autoriser** ou **Refuser**.
 4. Vous revenez dans l'assistant, qui peut répondre à vos questions.
 
-La page ne montre que les droits que l'assistant demande. Si l'assistant a besoin d'un droit de plus (préparer des brouillons, proposer des changements, les coordonnées), il vous renvoie sur cette page pour l'accepter. Selon l'assistant, une nouvelle autorisation peut remplacer la précédente : vérifiez alors que les droits dont vous avez encore besoin sont bien dans la liste.
+La page montre les droits que l'assistant demande. Si l'assistant a besoin d'un droit de plus (préparer des brouillons, proposer des changements, les coordonnées), il vous renvoie sur cette page pour l'accepter. Les droits que vous lui aviez déjà donnés restent, marqués « déjà autorisé » dans la liste. Pour lui en retirer un, retirez son accès dans les paramètres, puis autorisez-le de nouveau avec les seuls droits voulus.
 
 ## Retirer un accès
 
