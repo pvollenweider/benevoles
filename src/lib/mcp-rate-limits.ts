@@ -43,6 +43,10 @@ export const MCP_LIMITS = {
   draftsPerGrantPerHour: 10,
   /** Drafts waiting for review per organisation, counted under a lock when one is created. */
   draftsPendingPerOrganisation: 20,
+  /** Proposed event changes or revisions per grant and per hour (lot 5): a write, refuses while the store fails. */
+  proposalsPerGrantPerHour: 10,
+  /** Proposals waiting for review per organisation, counted under a lock when one is created. */
+  proposalsPendingPerOrganisation: 20,
 } as const
 
 const MINUTE = 60_000
@@ -69,6 +73,14 @@ export async function mayDraftMessage(grantId: string): Promise<LimitResult> {
 
 /** The rate-limit route of message drafts, in FAIL_CLOSED_ROUTES. */
 export const MCP_DRAFT_ROUTE = "mcp_draft_grant"
+
+/** Whether this grant may propose or revise event changes once more this hour (fails closed). */
+export async function mayProposeChanges(grantId: string): Promise<LimitResult> {
+  return rateLimit(grantId, MCP_PROPOSAL_ROUTE, MCP_LIMITS.proposalsPerGrantPerHour, 60 * MINUTE)
+}
+
+/** The rate-limit route of proposed changes, in FAIL_CLOSED_ROUTES. */
+export const MCP_PROPOSAL_ROUTE = "mcp_proposal_grant"
 
 /** Whether a refused call of this grant still gets its access log line this minute (MCP_LIMITS.refusalLogPerGrant). */
 export async function mayLogMcpRefusal(grantId: string): Promise<boolean> {

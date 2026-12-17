@@ -11,6 +11,7 @@ type Org = { id: string; name: string; active: boolean; mcpEnabled: boolean; sus
 export function createMcpFakeDb() {
   const state = {
     drafts: [] as (Record<string, unknown> & { id: string; organizationId: string; expiresAt: Date })[],
+    proposals: [] as (Record<string, unknown> & { id: string; organizationId: string; expiresAt: Date })[],
     globalEnabled: true,
     // When the operator last switched the connector on (audit A4): codes and families before it are refused.
     globalSince: new Date(Date.UTC(2026, 0, 1)),
@@ -112,6 +113,14 @@ export function createMcpFakeDb() {
           if ((where.codeHash === undefined || k === where.codeHash) && (where.grantId === undefined || c.grantId === where.grantId) && (where.expiresAt === undefined || c.expiresAt < where.expiresAt.lt)) { state.codes.delete(k); count++ }
         }
         return { count }
+      },
+    },
+    // Event changes of lot 5a (#1742): only the daily prune here.
+    mcpChangeProposal: {
+      deleteMany: async ({ where }: { where: { expiresAt: { lt: Date } } }) => {
+        const before = state.proposals.length
+        state.proposals = state.proposals.filter((d) => !(d.expiresAt < where.expiresAt.lt))
+        return { count: before - state.proposals.length }
       },
     },
     // Message drafts of lot 4 (#1742): the few operations the draft tool uses.

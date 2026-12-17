@@ -334,7 +334,7 @@ export type McpAccessEntry = { organizationId: string; adminUserId: string; clie
  * while any of its refresh tokens can still be presented.
  */
 
-export async function pruneMcpAuthorisations(now = new Date()): Promise<{ codes: number; tokens: number; logs: number; drafts: number }> {
+export async function pruneMcpAuthorisations(now = new Date()): Promise<{ codes: number; tokens: number; logs: number; drafts: number; proposals: number }> {
   const codes = (await prisma.mcpAuthCode.deleteMany({ where: { expiresAt: { lt: now } } })).count
   const accessTokens = (await prisma.mcpToken.deleteMany({ where: { kind: "access", expiresAt: { lt: now } } })).count
   const live = await prisma.mcpToken.findMany({ where: { kind: "refresh", expiresAt: { gte: now } }, select: { family: true }, distinct: ["family"] })
@@ -342,7 +342,9 @@ export async function pruneMcpAuthorisations(now = new Date()): Promise<{ codes:
   const logs = (await prisma.mcpAccessLog.deleteMany({ where: { at: { lt: new Date(now.getTime() - RETENTION_DAYS.mcpAccessLog * 24 * 3600 * 1000) } } })).count
   // Message drafts not sent within RETENTION_DAYS.mcpMessageDraft (their expiresAt, set at creation).
   const drafts = (await prisma.mcpMessageDraft.deleteMany({ where: { expiresAt: { lt: now } } })).count
-  return { codes, tokens: accessTokens + deadFamilies.count, logs, drafts }
+  // Event changes not applied within RETENTION_DAYS.mcpChangeProposal (lot 5a).
+  const proposals = (await prisma.mcpChangeProposal.deleteMany({ where: { expiresAt: { lt: now } } })).count
+  return { codes, tokens: accessTokens + deadFamilies.count, logs, drafts, proposals }
 }
 
 /**

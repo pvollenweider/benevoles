@@ -3,7 +3,7 @@ roles: [admin]
 group: organisation
 order: 60
 meta_title: Assistants IA pour lire votre organisation
-summary: Autoriser un assistant IA comme Claude à lire votre organisation, relire les messages qu'il prépare et lui retirer l'accès.
+summary: Autoriser un assistant IA comme Claude à lire votre organisation, relire ses messages et changements proposés, et lui retirer l'accès.
 related: [equipe-d-organisation, exporter-et-conserver-ses-donnees]
 legacy: []
 aliases: []
@@ -11,7 +11,7 @@ aliases: []
 
 # Assistants IA
 
-Un assistant IA compatible MCP, comme Claude, peut lire les données de votre organisation à votre place : il répond à « où manque-t-il du monde samedi ? » ou « qui est inscrit à la buvette ? » sans que vous ouvriez chaque page. Il agit en votre nom, avec vos droits. Il lit, et peut préparer des brouillons de messages si vous le lui permettez ; il ne peut rien envoyer, rien modifier, rien supprimer, ni changer les paramètres.
+Un assistant IA compatible MCP, comme Claude, peut lire les données de votre organisation à votre place : il répond à « où manque-t-il du monde samedi ? » ou « qui est inscrit à la buvette ? » sans que vous ouvriez chaque page. Il agit en votre nom, avec vos droits. Il lit ; si vous le lui permettez, il prépare des brouillons de messages et propose des changements de créneaux et de secteurs. Il ne peut rien envoyer, rien appliquer, rien supprimer, ni changer les paramètres : c'est vous qui envoyez et appliquez.
 
 ## Ce que l'assistant voit
 
@@ -34,6 +34,19 @@ Il faut lui avoir permis **Préparer des brouillons de messages, que vous relise
 4. Envoyez ou programmez le message comme d'habitude. La liste des personnes est calculée à ce moment, d'après les destinataires que vous avez choisis.
 
 Un brouillon envoyé ou programmé disparaît de la liste. **Supprimer** l'écarte sans rien envoyer. Un brouillon non envoyé est supprimé après 30 jours. Un assistant prépare au plus 10 brouillons par heure, et une organisation garde au plus 20 brouillons en attente.
+
+## Faire proposer des changements de créneaux par l'assistant
+
+Demandez par exemple « passe la buvette de samedi entre 17 h et 21 h à 5 personnes » ou « ajoute un créneau courses vendredi de 14 h à 16 h ». L'assistant prépare une proposition : secteurs à créer ou renommer, créneaux à ajouter, créneaux à modifier (libellé, jour, horaires, places, minimum, liste d'attente, validation, consignes). Vous pouvez la faire corriger dans la conversation autant de fois qu'il faut. Rien ne change dans l'événement.
+
+Il faut lui avoir permis **Proposer des changements de créneaux et de secteurs, que vous relisez et appliquez vous-même** au moment de l'autoriser ; ce droit n'est jamais donné par défaut.
+
+1. Ouvrez l'événement. La rubrique **Changements proposés par un assistant** liste les propositions en attente, avec le nom de l'assistant, la date et un résumé.
+2. Cliquez **Relire les changements**. La page montre chaque changement tel que l'application l'a calculé : les créneaux ajoutés dans un tableau, et pour chaque créneau modifié sa valeur actuelle et la nouvelle. Si l'horaire d'un créneau qui a des inscrits change, le nombre de personnes concernées est indiqué.
+3. Laissez cochée **Prévenir par email les personnes inscrites dont l'horaire change** pour qu'elles reçoivent le message habituel de créneau modifié, ou décochez-la.
+4. Cliquez **Appliquer les changements**. Tout est appliqué d'un coup, ou rien : si l'événement a changé depuis la proposition (un créneau modifié entre-temps, des inscrits en plus), rien n'est appliqué et la page le dit. Demandez alors à l'assistant de refaire sa proposition.
+
+**Rejeter** supprime la proposition sans rien changer. Une proposition non appliquée est supprimée après 30 jours. L'assistant ne peut pas annuler un créneau ni réduire les places sous le nombre de personnes déjà inscrites. Un événement terminé ou anonymisé ne reçoit plus de propositions. Chaque changement appliqué apparaît dans le journal de l'événement à votre nom, avec la mention de l'assistant.
 
 ## Ce que l'assistant lit part chez son fournisseur
 

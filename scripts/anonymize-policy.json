@@ -12,6 +12,7 @@
   "JobRun",
   "McpAccessLog",
   "McpAuthCode",
+  "McpChangeProposal",
   "McpGrant",
   "McpMessageDraft",
   "McpToken",

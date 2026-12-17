@@ -240,6 +240,12 @@ describe("security review fixes (#1742)", () => {
     expect((await store.pruneMcpAuthorisations(now)).drafts).toBe(1)
     expect(fake.state.drafts.map((d) => d.id)).toEqual(["live"])
   })
+  it("deletes the event changes no one applied before they expired, and keeps the others (lot 5a)", async () => {
+    const now = new Date()
+    fake.state.proposals.push({ id: "old", organizationId: "org-a", expiresAt: new Date(now.getTime() - 1000) }, { id: "live", organizationId: "org-a", expiresAt: new Date(now.getTime() + 3600_000) })
+    expect((await store.pruneMcpAuthorisations(now)).proposals).toBe(1)
+    expect(fake.state.proposals.map((d) => d.id)).toEqual(["live"])
+  })
 })
 
 describe("grants and access log", () => {

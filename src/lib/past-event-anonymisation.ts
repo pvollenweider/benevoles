@@ -110,6 +110,8 @@ export async function anonymisePastEvent(
     await tx.draftPublication.deleteMany({ where: { eventId } })
     // Message drafts an assistant prepared (#1742, lot 4): their text may name people.
     await tx.mcpMessageDraft.deleteMany({ where: { eventId } })
+    // Event changes an assistant proposed (#1742, lot 5a): labels and instructions may name people.
+    await tx.mcpChangeProposal.deleteMany({ where: { eventId } })
     // Generated proposals and hour targets (#1172): planning data about named people, done with.
     await tx.proposalRun.deleteMany({ where: { eventId } })
     await tx.eventVolunteerTarget.deleteMany({ where: { eventId } })

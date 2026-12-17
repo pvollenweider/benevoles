@@ -62,6 +62,8 @@ export const RETENTION_DAYS = {
   mcpAccessLog: 365,
   /** A message draft an MCP assistant prepared (#1742, lot 4), not sent: subject, text, audience. */
   mcpMessageDraft: 30,
+  /** Event changes an MCP assistant proposed (#1742, lot 5), not applied: operations on shifts and sectors. */
+  mcpChangeProposal: 30,
   /** Self-service sign-up request (#810): name, contact name and address typed on /inscription. */
   signupRequest: 7,
   /** Operator alert rows in the outbox: title, message, health link, and the recipient's email.
@@ -180,6 +182,15 @@ export const RETENTION: readonly RetentionEntry[] = [
     duration: `jusqu'à son envoi, sa programmation ou sa suppression par l'organisateur, au plus ${d.mcpMessageDraft} jours`,
     trigger: "demande de l'organisateur à son assistant IA",
     mechanism: "supprimé à l'envoi, à la programmation ou par l'organisateur ; nettoyage quotidien (cron cleanup) ; effacé avec l'événement, à son anonymisation ou avec l'organisation",
+    backups: inBackups,
+    public: true,
+  },
+  {
+    data: "Changements d'événement proposés par un assistant IA : secteurs et créneaux à créer ou modifier (libellés, horaires, places, consignes), état de départ des créneaux concernés, événement, nom de l'assistant et date",
+    purpose: "Laisser l'organisateur relire les changements que l'assistant propose et les appliquer ou les rejeter lui-même",
+    duration: `jusqu'à leur application ou leur rejet par l'organisateur, au plus ${d.mcpChangeProposal} jours`,
+    trigger: "demande de l'organisateur à son assistant IA",
+    mechanism: "supprimés à l'application, au rejet ou au remplacement par une version plus récente ; nettoyage quotidien (cron cleanup) ; effacés avec l'événement, à son anonymisation ou avec l'organisation",
     backups: inBackups,
     public: true,
   },
