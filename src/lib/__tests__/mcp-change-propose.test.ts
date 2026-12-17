@@ -14,7 +14,7 @@ const state = vi.hoisted(() => ({ rows: [] as Row[], limitOk: true, check: { ok:
 
 vi.mock("@/lib/rate-limit", async (orig) => ({ ...(await orig<typeof import("@/lib/rate-limit")>()), rateLimit: vi.fn(async () => ({ ok: state.limitOk, retryAfter: 0 })) }))
 vi.mock("@/lib/event-log", () => ({ logEvent: vi.fn(async (e: unknown) => { state.logs.push(e); return "log" }) }))
-vi.mock("@/lib/prisma-org", () => ({ getOrgClient: () => ({}) }))
+vi.mock("@/lib/prisma-org", () => ({ getOrgClient: () => ({ event: { findFirst: async () => ({ title: "Tournoi de foot junior" }) } }) }))
 vi.mock("@/lib/mcp-change-proposals", async (orig) => ({ ...(await orig<typeof import("@/lib/mcp-change-proposals")>()), checkProposal: vi.fn(async () => state.check) }))
 vi.mock("@/lib/prisma", () => {
   const mcpChangeProposal = {
@@ -50,7 +50,7 @@ beforeEach(() => {
 describe("proposeEventChanges", () => {
   it("stores a proposal under the organisation's lock, with its digest and a 30-day expiry, and logs it", async () => {
     const r = await proposeEventChanges(AUTH, { eventId: "ev-1", operations: OPS }, NOW)
-    expect(r).toMatchObject({ applied: false, proposalId: "p1", revision: 1, preview: PREVIEW })
+    expect(r).toMatchObject({ applied: false, proposalId: "p1", revision: 1, eventTitle: "Tournoi de foot junior", preview: PREVIEW })
     expect(state.rows[0]).toMatchObject({ organizationId: "org-a", eventId: "ev-1", grantId: "g1", digest: expect.stringMatching(/^[0-9a-f]{64}$/) })
     expect(state.rows[0].expiresAt.getTime() - NOW.getTime()).toBe(30 * 24 * 3600 * 1000)
     expect(state.locks).toEqual(["mcp_proposal:org-a"])

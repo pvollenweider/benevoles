@@ -259,3 +259,26 @@ describe("archivableEvents time zone", () => {
     expect(archivableEvents([first, second], afterLocalMidnight, "Europe/Zurich").map((e) => e.id)).toEqual(["e-old-1", "e-old-2"]);
   });
 });
+
+describe("work prepared by an AI assistant (#1742)", () => {
+  const work = [
+    { kind: "draft" as const, id: "d1", eventId: "e1", eventTitle: "Tournoi de foot junior", clientName: "Claude" },
+    { kind: "draft" as const, id: "d2", eventId: "e1", eventTitle: "Tournoi de foot junior", clientName: "ChatGPT" },
+    { kind: "changes" as const, id: "p1", eventId: "e1", eventTitle: "Tournoi de foot junior", clientName: "Claude" },
+    { kind: "new_event" as const, id: "p2", eventId: null, eventTitle: "Marché de Noël", clientName: "Claude" },
+  ]
+
+  it("lists drafts per event, each proposal with a direct link, and a proposed event under its proposed name", () => {
+    const items = attentionItems({ now, events: [], offers: [], assistantWork: work })
+    const drafts = items.find((i) => i.id === "assistant-drafts:e1")!
+    expect(drafts).toMatchObject({ eventTitle: "Tournoi de foot junior", action: "Relire les brouillons", href: "/admin/events/e1/message" })
+    expect(drafts.message).toContain("Claude et ChatGPT ont préparé 2 brouillons")
+    expect(items.find((i) => i.id === "assistant-changes:e1")).toMatchObject({ eventTitle: "Tournoi de foot junior", href: "/admin/events/e1/proposals/p1", action: "Relire la proposition" })
+    expect(items.find((i) => i.id === "assistant-event:p2")).toMatchObject({ eventTitle: "Marché de Noël (proposé)", href: "/admin/events/proposed/p2" })
+  })
+
+  it("on the event's own page, keeps its drafts but leaves its proposals to the overview's own block", () => {
+    const own = eventAttentionItems(attentionItems({ now, events: [], offers: [], assistantWork: work }), "e1")
+    expect(ids(own)).toEqual(["assistant-drafts:e1"])
+  })
+})

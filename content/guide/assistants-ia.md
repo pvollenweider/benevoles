@@ -22,6 +22,13 @@ Un assistant IA compatible MCP, comme Claude, peut lire les données de votre or
 
 Une personne dont les données ont été effacées, ou un événement anonymisé, n'apparaît pas par son nom. Un assistant ne voit jamais les données d'une autre organisation.
 
+## Retrouver ce que l'assistant a préparé
+
+Rien de ce que prépare un assistant ne change l'événement ni n'envoie de message avant que vous le validiez dans benevol.app. Pour le retrouver :
+
+- l'assistant vous donne un lien direct vers la page de relecture, avec le nom de l'événement ;
+- le **Tableau de bord**, rubrique **Ce qui demande votre attention**, liste chaque brouillon et chaque proposition en attente, sous le nom de l'événement concerné (un événement proposé porte la mention « proposé »).
+
 ## Préparer un message avec l'assistant
 
 Demandez par exemple à l'assistant « écris aux bénévoles de la buvette de samedi pour leur rappeler de venir un quart d'heure avant ». Il prépare un brouillon : l'objet, le texte et les destinataires (tous les inscrits, un secteur, un poste, un créneau, la liste d'attente ou les invités sans créneau). Rien ne part.
@@ -85,7 +92,7 @@ Désactiver les assistants retire tous les accès déjà donnés. Ne plus autori
 3. La page indique quel assistant demande l'accès, qui le publie (ou s'il a été enregistré par l'administrateur du site), pour quelle organisation, et ce qu'il pourra voir. Vérifiez ces informations, puis cliquez **Autoriser** ou **Refuser**.
 4. Vous revenez dans l'assistant, qui peut répondre à vos questions.
 
-Si l'assistant a besoin d'un droit de plus (les coordonnées, par exemple), il vous renvoie sur cette page pour l'accepter.
+La page ne montre que les droits que l'assistant demande. Si l'assistant a besoin d'un droit de plus (préparer des brouillons, proposer des changements, les coordonnées), il vous renvoie sur cette page pour l'accepter. Selon l'assistant, une nouvelle autorisation peut remplacer la précédente : vérifiez alors que les droits dont vous avez encore besoin sont bien dans la liste.
 
 ## Retirer un accès
 
