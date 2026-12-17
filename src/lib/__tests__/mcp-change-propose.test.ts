@@ -17,7 +17,12 @@ vi.mock("@/lib/event-log", () => ({ logEvent: vi.fn(async (e: unknown) => { stat
 vi.mock("@/lib/prisma-org", () => ({ getOrgClient: () => ({ event: { findFirst: async () => ({ title: "Tournoi de foot junior" }) } }) }))
 vi.mock("@/lib/mcp-change-proposals", async (orig) => ({ ...(await orig<typeof import("@/lib/mcp-change-proposals")>()), checkProposal: vi.fn(async () => state.check) }))
 vi.mock("@/lib/prisma", () => {
+  type Where = { id?: string; organizationId: string; grantId: string; eventId?: string | null; expiresAt: { gt: Date } }
+  const own = (where: Where) => state.rows.filter((r) => (where.id === undefined || r.id === where.id) && r.organizationId === where.organizationId && r.grantId === where.grantId && (where.eventId === undefined || r.eventId === where.eventId) && r.expiresAt > where.expiresAt.gt)
+  const shape = (r: Row) => ({ ...r, createdAt: new Date("2027-05-31T10:00:00Z"), preview: { shiftsEdited: 1 }, event: r.eventId ? { title: "Tournoi de foot junior" } : null })
   const mcpChangeProposal = {
+    findMany: async ({ where }: { where: Where }) => own(where).map(shape),
+    findFirst: async ({ where }: { where: Where }) => { const r = own(where)[0]; return r ? shape(r) : null },
     count: async ({ where }: { where: { organizationId: string; expiresAt: { gt: Date } } }) => state.rows.filter((r) => r.organizationId === where.organizationId && r.expiresAt > where.expiresAt.gt).length,
     create: async ({ data }: { data: Omit<Row, "id" | "revision"> }) => { const r = { ...data, id: `p${state.rows.length + 1}`, revision: 1 }; state.rows.push(r); return { id: r.id, revision: 1 } },
     updateManyAndReturn: async ({ where, data }: { where: Partial<Row> & { expiresAt: { gt: Date } }; data: { digest: string; operations: unknown } }) => {
@@ -30,7 +35,7 @@ vi.mock("@/lib/prisma", () => {
   return { prisma: { mcpChangeProposal, mcpGrant: { findUnique: async () => ({ clientName: "Claude" }) }, $transaction: async (fn: (t: typeof tx) => unknown) => fn(tx) } }
 })
 
-const { proposeEventChanges } = await import("../mcp-change-propose")
+const { proposeEventChanges, listOwnProposals, getOwnProposal } = await import("../mcp-change-propose")
 const { MCP_LIMITS, MCP_PROPOSAL_ROUTE } = await import("../mcp-rate-limits")
 const { FAIL_CLOSED_ROUTES } = await import("../rate-limit")
 
@@ -81,5 +86,30 @@ describe("proposeEventChanges", () => {
     state.limitOk = true
     state.rows = Array.from({ length: MCP_LIMITS.proposalsPendingPerOrganisation }, (_, i) => ({ id: `x${i}`, organizationId: "org-a", eventId: "ev-1", grantId: "g9", expiresAt: new Date(NOW.getTime() + 1000), revision: 1, digest: "", operations: [] }))
     await expect(proposeEventChanges(AUTH, { eventId: "ev-1", operations: OPS }, NOW)).rejects.toThrow("attendent une relecture")
+  })
+})
+
+describe("reading back this assistant's pending proposals (staging trial, 17 December 2026)", () => {
+  it("lists and reads only the grant's own pending proposals, never another grant's, another organisation's or an expired one", async () => {
+    await proposeEventChanges(AUTH, { eventId: "ev-1", operations: OPS }, NOW)
+    await proposeEventChanges({ ...AUTH, grantId: "g2" }, { eventId: "ev-1", operations: OPS }, NOW)
+    await proposeEventChanges({ ...AUTH, organizationId: "org-b" }, { eventId: "ev-1", operations: OPS }, NOW)
+    const [mine, other, otherOrg] = state.rows.map((r) => r.id)
+
+    const listed = await listOwnProposals(AUTH, {}, NOW)
+    expect(listed.map((p) => p.proposalId)).toEqual([mine])
+    expect(listed[0]).toMatchObject({ eventId: "ev-1", eventTitle: "Tournoi de foot junior", revision: 1 })
+
+    expect(await getOwnProposal(AUTH, mine, NOW)).toMatchObject({ proposalId: mine, operations: OPS })
+    await expect(getOwnProposal(AUTH, other, NOW)).rejects.toThrow("Proposition introuvable")
+    await expect(getOwnProposal(AUTH, otherOrg, NOW)).rejects.toThrow("Proposition introuvable")
+    const later = new Date(NOW.getTime() + 31 * 24 * 3600 * 1000)
+    expect(await listOwnProposals(AUTH, {}, later)).toEqual([])
+  })
+
+  it("narrows to one event", async () => {
+    await proposeEventChanges(AUTH, { eventId: "ev-1", operations: OPS }, NOW)
+    expect(await listOwnProposals(AUTH, { eventId: "ev-2" }, NOW)).toEqual([])
+    expect(await listOwnProposals(AUTH, { eventId: "ev-1" }, NOW)).toHaveLength(1)
   })
 })
