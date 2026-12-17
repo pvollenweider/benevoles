@@ -3,7 +3,7 @@
 
 import { leaderRoleNamesOf } from "./leader-scope"
 import type { OrgScopedPrisma } from "./prisma-org"
-import { attentionItems, INVITE_NUDGE_DAYS, type AttentionItem } from "./attention"
+import { attentionItems, INVITE_NUDGE_DAYS, type AssistantWork, type AttentionItem } from "./attention"
 import { orgTimeZone } from "./time-zone"
 import { workloadByPerson, workloadModeOf } from "./workload-view"
 import { selectInvitedWithoutShift } from "./targeted-message"
@@ -24,7 +24,7 @@ function workloadAttention(e: { registrations: { volunteerId: string; status: st
 export async function loadAttention(db: OrgScopedPrisma, organizationId: string, now: Date = new Date(), options: { eventId?: string } = {}): Promise<AttentionItem[]> {
   const { eventId } = options
   const inviteCutoff = new Date(now.getTime() - INVITE_NUDGE_DAYS * 24 * 60 * 60 * 1000)
-  const [events, offers, addressSummary] = await Promise.all([
+  const [events, offers, addressSummary, assistantWork] = await Promise.all([
     db.event.findMany({
       where: { publicStatus: "published", ...(eventId ? { id: eventId } : {}) },
       select: {
@@ -65,6 +65,7 @@ export async function loadAttention(db: OrgScopedPrisma, organizationId: string,
     // the dashboard shows every address still "to verify", however long ago it was flagged.
     // Org-wide, not one event's: left out of an event's own list.
     eventId ? Promise.resolve([]) : loadOrganizationsWithNewAddressesToVerify(daysAgo(now, RETENTION_DAYS.deliveryOutcome), now, organizationId),
+    loadAssistantWork(db, now, eventId),
   ])
 
   return attentionItems({
@@ -84,5 +85,25 @@ export async function loadAttention(db: OrgScopedPrisma, organizationId: string,
     })),
     offers: offers.map((o) => ({ eventId: o.eventId, expiresAt: o.waitingExpiresAt })),
     addressesToVerifyCount: addressSummary[0]?.members.length ?? 0,
+    assistantWork,
   })
+}
+
+/**
+ * What AI assistants prepared and the organiser has not reviewed (#1742): message drafts and
+ * proposals not expired, of any event (draft or published), or of `eventId` only. A proposed new
+ * event is named by the title it proposes.
+ */
+async function loadAssistantWork(db: OrgScopedPrisma, now: Date, eventId?: string): Promise<AssistantWork[]> {
+  const live = { expiresAt: { gt: now } }
+  const [drafts, proposals] = await Promise.all([
+    db.mcpMessageDraft.findMany({ where: { ...live, ...(eventId ? { eventId } : {}) }, orderBy: { createdAt: "asc" }, select: { id: true, eventId: true, clientName: true, event: { select: { title: true } } } }),
+    db.mcpChangeProposal.findMany({ where: { ...live, ...(eventId ? { eventId } : {}) }, orderBy: { createdAt: "asc" }, select: { id: true, eventId: true, clientName: true, preview: true, event: { select: { title: true } } } }),
+  ])
+  return [
+    ...drafts.map((d) => ({ kind: "draft" as const, id: d.id, eventId: d.eventId, eventTitle: d.event.title, clientName: d.clientName })),
+    ...proposals.map((p) => p.eventId
+      ? { kind: "changes" as const, id: p.id, eventId: p.eventId, eventTitle: p.event?.title ?? "Événement", clientName: p.clientName }
+      : { kind: "new_event" as const, id: p.id, eventId: null, eventTitle: (p.preview as { eventCreated?: { title?: string } } | null)?.eventCreated?.title ?? "Nouvel événement", clientName: p.clientName }),
+  ]
 }

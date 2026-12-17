@@ -124,6 +124,14 @@ node -e "const wp=require('web-push'); console.log(JSON.stringify(wp.generateVAP
 
 Le lecteur (`<video crossOrigin="anonymous">`) charge la vidéo et ses sous-titres (`<track>`) depuis `medias.benevol.app`, une autre origine que `www.benevol.app` : ce domaine doit répondre avec `Access-Control-Allow-Origin: https://www.benevol.app` (et les sous-domaines d'organisation si la page y est un jour servie), et les bons `Content-Type` (`video/mp4`, `text/vtt`). `make video-media-serve` envoie les mêmes en-têtes en local. La politique de contenu actuelle (`frame-ancestors`, et `script-src` en observation seulement) ne restreint pas les médias : rien à y ajouter pour ce domaine.
 
+## Assistants IA (optionnel)
+
+Le connecteur des assistants IA (#1742) accepte les clients qui publient un document de métadonnées à leur adresse `client_id`. Pour un client qui n'en publie pas (Claude Code, client de test), l'opérateur peut le déclarer.
+
+| Variable | Requis | Description |
+|----------|--------|-------------|
+| `MCP_PREREGISTERED_CLIENTS` | non | Tableau JSON de `{ "client_id", "client_name", "redirect_uris" }`. `client_id` en minuscules, chiffres et tirets (3 à 64 caractères), jamais une adresse ; une redirection locale (`localhost`, `127.0.0.1`) vaut pour tous les ports. Une liste invalide est ignorée en entier. Sur le service hébergé, Claude Code y est déclaré (`claude-code`, écrit par `.github/workflows/deploy.yml`) ; sur le staging, aussi le client du pentest (`k8s/staging/app.yaml`) |
+
 ## Sentry (optionnel)
 
 | Variable | Description |

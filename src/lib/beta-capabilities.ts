@@ -100,6 +100,14 @@ export const BETA_CAPABILITIES = {
     description: "Proposer une répartition des créneaux en brouillon, selon les disponibilités, les règles de l'événement et l'objectif d'heures de chacun ; rien n'est publié sans vous.",
     shipped: true,
   },
+  // #1742: the owner's switch « Activer les assistants IA » (Paramètres › Assistants IA): an AI
+  // assistant reads the organisation's events, shifts and registrations on an organiser's behalf,
+  // read-only (src/lib/mcp-*.ts). An organisation that already switched it on keeps it.
+  aiAssistants: {
+    label: "Assistants IA",
+    description: "Autoriser un assistant IA, comme Claude, à lire les événements, les créneaux et les inscriptions de l'organisation, sans rien pouvoir modifier.",
+    shipped: true,
+  },
 } as const satisfies BetaRegistry
 
 export type BetaCapabilityId = keyof typeof BETA_CAPABILITIES

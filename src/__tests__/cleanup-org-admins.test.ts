@@ -38,6 +38,8 @@ vi.mock("@/lib/prisma", () => {
   }
 })
 vi.mock("@/lib/env", () => ({ env: { CRON_SECRET: "s", AUTH_SECRET: "a".repeat(32), ADMIN_NOTIFICATION_EMAIL: undefined } }))
+// The AI assistants step (#1742) has its own tests (src/lib/__tests__/mcp-oauth-store.test.ts).
+vi.mock("@/lib/mcp-oauth-store", () => ({ pruneMcpAuthorisations: vi.fn(async () => ({ codes: 0, tokens: 0, logs: 0 })) }))
 vi.mock("@/lib/operator-alerts", () => ({ notifyOperator: vi.fn().mockResolvedValue(undefined) }))
 vi.mock("@/lib/job-runs", () => ({ recordJobRun: (_: string, fn: () => unknown) => fn(), loadJobRuns: vi.fn().mockResolvedValue({}) }))
 vi.mock("@/lib/token-encryption-job", () => ({ encryptLegacyTokens: vi.fn().mockResolvedValue(null) }))

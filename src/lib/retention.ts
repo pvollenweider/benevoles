@@ -58,6 +58,12 @@ export const RETENTION_DAYS = {
   deliveryCounter: 395,
   /** The operator's decisions (#810): space validated, refused, suspended, deleted, block list. */
   operatorLog: 365,
+  /** One line per call of the organiser MCP connector (#1742): who, which assistant, which tool, never the answer. */
+  mcpAccessLog: 365,
+  /** A message draft an MCP assistant prepared (#1742, lot 4), not sent: subject, text, audience. */
+  mcpMessageDraft: 30,
+  /** Event changes an MCP assistant proposed (#1742, lot 5), not applied: a new event, shifts, sectors, sign-up questions. */
+  mcpChangeProposal: 30,
   /** Self-service sign-up request (#810): name, contact name and address typed on /inscription. */
   signupRequest: 7,
   /** Operator alert rows in the outbox: title, message, health link, and the recipient's email.
@@ -158,6 +164,42 @@ export const RETENTION: readonly RetentionEntry[] = [
     duration: `${d.operatorLog} jours après la décision`,
     trigger: "décision de l'opérateur",
     mechanism: "nettoyage quotidien (cron cleanup)",
+    backups: inBackups,
+    public: true,
+  },
+  {
+    data: "Accès donnés à un assistant IA par un organisateur : l'assistant (son identifiant et son nom déclaré), les droits accordés, l'organisateur, la date de l'autorisation et de la dernière utilisation ; codes et jetons d'accès, sous forme d'empreinte seulement",
+    purpose: "Permettre à l'assistant autorisé de lire les données de l'organisation au nom de l'organisateur, d'y préparer des brouillons et des propositions dans la limite des droits accordés, et lui retirer cet accès",
+    duration: "tant que l'accès n'est pas retiré ; un code expire après 60 secondes, un jeton d'accès après 30 minutes, un jeton de renouvellement après 30 jours, et l'autorisation doit être redonnée au plus tard après 90 jours",
+    trigger: "autorisation donnée par un organisateur",
+    mechanism: "retrait par l'organisateur ou un propriétaire, désactivation des assistants IA par un propriétaire (tous les accès de l'organisation), effacement de l'organisateur ou de l'organisation ; codes et jetons échus supprimés par le nettoyage quotidien (cron cleanup)",
+    backups: inBackups,
+    public: true,
+  },
+  {
+    data: "Brouillons de messages préparés par un assistant IA : objet, texte, destinataires choisis (un groupe, jamais une liste de personnes), événement, nom de l'assistant et date",
+    purpose: "Laisser l'organisateur relire, modifier et envoyer lui-même un message que l'assistant a préparé",
+    duration: `jusqu'à son envoi, sa programmation ou sa suppression par l'organisateur, au plus ${d.mcpMessageDraft} jours`,
+    trigger: "demande de l'organisateur à son assistant IA",
+    mechanism: "supprimé à l'envoi, à la programmation ou par l'organisateur ; nettoyage quotidien (cron cleanup) ; effacé avec l'événement, à son anonymisation ou avec l'organisation",
+    backups: inBackups,
+    public: true,
+  },
+  {
+    data: "Changements d'événement proposés par un assistant IA : nouvel événement (titre, dates, lieu, description, consignes), secteurs et créneaux à créer ou modifier (libellés, horaires, places, consignes), questions d'inscription à ajouter, état de départ des créneaux et des questions concernés, événement, nom de l'assistant et date",
+    purpose: "Laisser l'organisateur relire les changements que l'assistant propose et les appliquer ou les rejeter lui-même",
+    duration: `jusqu'à leur application ou leur rejet par l'organisateur, au plus ${d.mcpChangeProposal} jours`,
+    trigger: "demande de l'organisateur à son assistant IA",
+    mechanism: "supprimés à l'application, au rejet ou au remplacement par une version plus récente ; nettoyage quotidien (cron cleanup) ; effacés avec l'événement, à son anonymisation ou avec l'organisation",
+    backups: inBackups,
+    public: true,
+  },
+  {
+    data: "Journal des appels des assistants IA : date, organisation, organisateur, assistant, type d'appel, outil appelé et suite donnée (servi, ou motif du refus) ; jamais le contenu des réponses ni l'adresse IP",
+    purpose: "Pouvoir retracer ce qu'un assistant a consulté, et en répondre",
+    duration: `${d.mcpAccessLog} jours après l'appel`,
+    trigger: "appel d'un assistant IA",
+    mechanism: "nettoyage quotidien (cron cleanup) ; effacé avec l'organisation",
     backups: inBackups,
     public: true,
   },

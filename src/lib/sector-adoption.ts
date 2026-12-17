@@ -57,23 +57,29 @@ async function gateFor(tx: Tx, organizationId: string, needed: boolean): Promise
 export type CreatedSector = { sector: { id: string; name: string; displayOrder: number; archivedAt: Date | null }; adopted: boolean }
 
 /** Saves a new sector, adopting sectors for the event when it is the first one. */
+/**
+ * The sector write inside the caller's transaction (#1742, lot 5: the changes an assistant
+ * proposes are applied in one transaction). A unique violation is left to the caller.
+ */
+export async function createSectorInTx(tx: Tx, organizationId: string, eventId: string, name: string): Promise<SectorResult<CreatedSector>> {
+  const event = await lockEventSectors(tx, eventId, organizationId)
+  if (!event) return { ok: false, status: 404, error: "Non trouvé" }
+  const decision = firstSectorDecision(event, await gateFor(tx, organizationId, !event.sectorsAdoptedAt && event.sectorsEnabled))
+  if (!decision.ok) return decision
+  const existing = await tx.sector.findMany({ where: { eventId }, select: { id: true, name: true, displayOrder: true, archivedAt: true } })
+  if (sectorNameTaken(existing, name)) return { ok: false, status: 409, error: SECTOR_NAME_TAKEN_ERROR }
+  const last = Math.max(-1, ...existing.filter((s: { archivedAt: Date | null }) => !s.archivedAt).map((s: { displayOrder: number }) => s.displayOrder))
+  const sector = await tx.sector.create({
+    data: { eventId, name, displayOrder: last + 1 },
+    select: { id: true, name: true, displayOrder: true, archivedAt: true },
+  })
+  if (decision.adopt) await tx.event.update({ where: { id: eventId }, data: { sectorsAdoptedAt: new Date() } })
+  return { ok: true, value: { sector, adopted: decision.adopt } }
+}
+
 export async function createSector(db: OrgScopedPrisma, organizationId: string, eventId: string, name: string): Promise<SectorResult<CreatedSector>> {
   try {
-    return await db.$transaction(async (tx: Tx): Promise<SectorResult<CreatedSector>> => {
-      const event = await lockEventSectors(tx, eventId, organizationId)
-      if (!event) return { ok: false, status: 404, error: "Non trouvé" }
-      const decision = firstSectorDecision(event, await gateFor(tx, organizationId, !event.sectorsAdoptedAt && event.sectorsEnabled))
-      if (!decision.ok) return decision
-      const existing = await tx.sector.findMany({ where: { eventId }, select: { id: true, name: true, displayOrder: true, archivedAt: true } })
-      if (sectorNameTaken(existing, name)) return { ok: false, status: 409, error: SECTOR_NAME_TAKEN_ERROR }
-      const last = Math.max(-1, ...existing.filter((s: { archivedAt: Date | null }) => !s.archivedAt).map((s: { displayOrder: number }) => s.displayOrder))
-      const sector = await tx.sector.create({
-        data: { eventId, name, displayOrder: last + 1 },
-        select: { id: true, name: true, displayOrder: true, archivedAt: true },
-      })
-      if (decision.adopt) await tx.event.update({ where: { id: eventId }, data: { sectorsAdoptedAt: new Date() } })
-      return { ok: true, value: { sector, adopted: decision.adopt } }
-    })
+    return await db.$transaction((tx: Tx) => createSectorInTx(tx, organizationId, eventId, name))
   } catch (err) {
     // Two sectors of the same name saved at once: the database's case-insensitive index refuses one.
     if (isUniqueViolation(err)) return { ok: false, status: 409, error: SECTOR_NAME_TAKEN_ERROR }
@@ -120,52 +126,58 @@ export type SectorChange =
  * transaction, every shift (cancelled ones too) so the poste keeps one value. Without it, 409 with
  * the number of postes. A restored sector comes back empty, at the end of the order.
  */
+export async function updateSectorInTx(
+  tx: Tx, organizationId: string, eventId: string, sectorId: string,
+  patch: { name?: string; archived?: boolean; detachPostes?: boolean },
+  actor: LogActor = { type: "system" },
+): Promise<UpdateResult> {
+  // The event first, then the sector: the order every sector write takes (no deadlock).
+  const event = await lockEventSectors(tx, eventId, organizationId)
+  if (!event) return { ok: false, status: 404, error: "Non trouvé" }
+  const locked = await lockSector(tx, eventId, sectorId)
+  if (!locked) return { ok: false, status: 404, error: SECTOR_NOT_FOUND_ERROR }
+  const select = { id: true, name: true, displayOrder: true, archivedAt: true }
+
+  if (patch.archived === true && !locked.archivedAt) {
+    const live: { roleName: string }[] = await tx.shift.findMany({ where: { eventId, sectorId, status: { not: "cancelled" } }, select: { roleName: true }, distinct: ["roleName"] })
+    if (live.length > 0 && !patch.detachPostes) {
+      return { ok: false, status: 409, error: `Ce secteur regroupe encore ${live.length} poste${live.length > 1 ? "s" : ""} : confirmez qu'ils passent dans « Autres postes ».`, postes: live.length }
+    }
+    const moved: { id: string }[] = await tx.shift.findMany({ where: { eventId, sectorId }, select: { id: true } })
+    await tx.shift.updateMany({ where: { eventId, sectorId }, data: { sectorId: null } })
+    // Its postes leave the sector (#1175 A07): swaps between two of them no longer hold.
+    await recomputeSwapsIn(tx, { shiftIds: moved.map((s) => s.id) }, actor)
+    const sector = await tx.sector.update({ where: { id: sectorId }, data: { archivedAt: new Date() }, select })
+    return { ok: true, value: { sector, change: { kind: "archived", name: sector.name, postes: live.length } } }
+  }
+
+  const all: { id: string; name: string; displayOrder: number; archivedAt: Date | null }[] = await tx.sector.findMany({ where: { eventId }, select })
+  if (patch.archived === false && locked.archivedAt) {
+    const name = patch.name ?? locked.name
+    if (sectorNameTaken(all, name, sectorId)) return { ok: false, status: 409, error: SECTOR_NAME_TAKEN_ERROR }
+    const last = Math.max(-1, ...all.filter((s) => !s.archivedAt).map((s) => s.displayOrder))
+    const sector = await tx.sector.update({ where: { id: sectorId }, data: { archivedAt: null, name, displayOrder: last + 1 }, select })
+    return { ok: true, value: { sector, change: { kind: "restored", name: sector.name } } }
+  }
+
+  if (patch.name !== undefined && patch.name !== locked.name) {
+    if (locked.archivedAt) return { ok: false, status: 409, error: SECTOR_ARCHIVED_ERROR }
+    if (sectorNameTaken(all, patch.name, sectorId)) return { ok: false, status: 409, error: SECTOR_NAME_TAKEN_ERROR }
+    const sector = await tx.sector.update({ where: { id: sectorId }, data: { name: patch.name }, select })
+    return { ok: true, value: { sector, change: { kind: "renamed", from: locked.name, to: sector.name } } }
+  }
+
+  const sector = all.find((s) => s.id === sectorId)!
+  return { ok: true, value: { sector, change: { kind: "none" } } }
+}
+
 export async function updateSector(
   db: OrgScopedPrisma, organizationId: string, eventId: string, sectorId: string,
   patch: { name?: string; archived?: boolean; detachPostes?: boolean },
   actor: LogActor = { type: "system" },
 ): Promise<UpdateResult> {
   try {
-    return await db.$transaction(async (tx: Tx): Promise<UpdateResult> => {
-      // The event first, then the sector: the order every sector write takes (no deadlock).
-      const event = await lockEventSectors(tx, eventId, organizationId)
-      if (!event) return { ok: false, status: 404, error: "Non trouvé" }
-      const locked = await lockSector(tx, eventId, sectorId)
-      if (!locked) return { ok: false, status: 404, error: SECTOR_NOT_FOUND_ERROR }
-      const select = { id: true, name: true, displayOrder: true, archivedAt: true }
-
-      if (patch.archived === true && !locked.archivedAt) {
-        const live: { roleName: string }[] = await tx.shift.findMany({ where: { eventId, sectorId, status: { not: "cancelled" } }, select: { roleName: true }, distinct: ["roleName"] })
-        if (live.length > 0 && !patch.detachPostes) {
-          return { ok: false, status: 409, error: `Ce secteur regroupe encore ${live.length} poste${live.length > 1 ? "s" : ""} : confirmez qu'ils passent dans « Autres postes ».`, postes: live.length }
-        }
-        const moved: { id: string }[] = await tx.shift.findMany({ where: { eventId, sectorId }, select: { id: true } })
-        await tx.shift.updateMany({ where: { eventId, sectorId }, data: { sectorId: null } })
-        // Its postes leave the sector (#1175 A07): swaps between two of them no longer hold.
-        await recomputeSwapsIn(tx, { shiftIds: moved.map((s) => s.id) }, actor)
-        const sector = await tx.sector.update({ where: { id: sectorId }, data: { archivedAt: new Date() }, select })
-        return { ok: true, value: { sector, change: { kind: "archived", name: sector.name, postes: live.length } } }
-      }
-
-      const all: { id: string; name: string; displayOrder: number; archivedAt: Date | null }[] = await tx.sector.findMany({ where: { eventId }, select })
-      if (patch.archived === false && locked.archivedAt) {
-        const name = patch.name ?? locked.name
-        if (sectorNameTaken(all, name, sectorId)) return { ok: false, status: 409, error: SECTOR_NAME_TAKEN_ERROR }
-        const last = Math.max(-1, ...all.filter((s) => !s.archivedAt).map((s) => s.displayOrder))
-        const sector = await tx.sector.update({ where: { id: sectorId }, data: { archivedAt: null, name, displayOrder: last + 1 }, select })
-        return { ok: true, value: { sector, change: { kind: "restored", name: sector.name } } }
-      }
-
-      if (patch.name !== undefined && patch.name !== locked.name) {
-        if (locked.archivedAt) return { ok: false, status: 409, error: SECTOR_ARCHIVED_ERROR }
-        if (sectorNameTaken(all, patch.name, sectorId)) return { ok: false, status: 409, error: SECTOR_NAME_TAKEN_ERROR }
-        const sector = await tx.sector.update({ where: { id: sectorId }, data: { name: patch.name }, select })
-        return { ok: true, value: { sector, change: { kind: "renamed", from: locked.name, to: sector.name } } }
-      }
-
-      const sector = all.find((s) => s.id === sectorId)!
-      return { ok: true, value: { sector, change: { kind: "none" } } }
-    })
+    return await db.$transaction((tx: Tx) => updateSectorInTx(tx, organizationId, eventId, sectorId, patch, actor))
   } catch (err) {
     if (isUniqueViolation(err)) return { ok: false, status: 409, error: SECTOR_NAME_TAKEN_ERROR }
     throw err

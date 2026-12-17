@@ -74,7 +74,16 @@ export type AttentionInput = {
   addressesToVerifyCount?: number
   /** IANA time zone of the organisation (#1580); defaults to APP_TIME_ZONE. */
   timeZone?: string
+  /** What an AI assistant prepared and the organiser has not reviewed yet (#1742), any event. */
+  assistantWork?: AssistantWork[]
 }
+
+/**
+ * A message draft or a proposal an assistant prepared (#1742), waiting for the organiser: nothing
+ * is sent or changed before they review it in the application. `eventId` null: a new event, whose
+ * proposed title is `eventTitle`.
+ */
+export type AssistantWork = { kind: "draft" | "changes" | "new_event"; id: string; eventId: string | null; eventTitle: string; clientName: string }
 
 export type AttentionItem = {
   id: string
@@ -100,12 +109,60 @@ function startOfDayInZone(d: Date, timeZone: string): number {
 }
 const plural = (n: number, one: string, many: string) => (n > 1 ? many : one)
 
-export function attentionItems({ now, events, offers, addressesToVerifyCount = 0, timeZone = APP_TIME_ZONE }: AttentionInput): AttentionItem[] {
+/** The assistants' names, in a sentence: « Claude », « Claude et ChatGPT ». */
+function clientNames(work: AssistantWork[]): string {
+  const names = [...new Set(work.map((w) => w.clientName))]
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} et ${names[names.length - 1]}` : names[0]
+}
+
+/**
+ * One item per event and kind of work (#1742): the drafts of an event, its proposed changes, each
+ * proposed new event. Always named by the event, so the organiser knows which one it is about.
+ */
+export function assistantAttentionItems(work: AssistantWork[] = []): AttentionItem[] {
+  const items: AttentionItem[] = []
+  const groups = new Map<string, AssistantWork[]>()
+  for (const w of work) {
+    const key = w.kind === "new_event" ? `assistant-event:${w.id}` : `${w.kind === "draft" ? "assistant-drafts" : "assistant-changes"}:${w.eventId}`
+    groups.set(key, [...(groups.get(key) ?? []), w])
+  }
+  for (const [id, list] of groups) {
+    const first = list[0]
+    const by = clientNames(list)
+    const several = new Set(list.map((w) => w.clientName)).size > 1
+    const n = list.length
+    if (first.kind === "draft") {
+      items.push({
+        id, severity: "medium", eventTitle: first.eventTitle,
+        message: `${by} ${several ? "ont" : "a"} préparé ${n} ${plural(n, "brouillon de message", "brouillons de message")}. Rien n'est envoyé avant que vous ${plural(n, "le relisiez et l'envoyiez", "les relisiez et les envoyiez")}.`,
+        action: plural(n, "Relire le brouillon", "Relire les brouillons"), href: `/admin/events/${first.eventId}/message`,
+      })
+    } else if (first.kind === "changes") {
+      items.push({
+        id, severity: "medium", eventTitle: first.eventTitle,
+        message: `${by} ${several ? "proposent" : "propose"} des changements à cet événement. Rien ne change avant que vous ${plural(n, "la relisiez et l'appliquiez", "les relisiez et les appliquiez")}.`,
+        action: plural(n, "Relire la proposition", "Relire les propositions"),
+        href: n === 1 ? `/admin/events/${first.eventId}/proposals/${first.id}` : `/admin/events/${first.eventId}`,
+      })
+    } else {
+      items.push({
+        id, severity: "medium", eventTitle: `${first.eventTitle} (proposé)`,
+        message: `${by} propose de créer cet événement. Il n'existe pas encore : relisez la proposition, puis créez-le en brouillon ou rejetez-la.`,
+        action: "Relire l'événement", href: `/admin/events/proposed/${first.id}`,
+      })
+    }
+  }
+  return items
+}
+
+export function attentionItems({ now, events, offers, addressesToVerifyCount = 0, timeZone = APP_TIME_ZONE, assistantWork = [] }: AttentionInput): AttentionItem[] {
   const today = startOfDayInZone(now, timeZone)
   const items: AttentionItem[] = []
   // Ended for longer than ARCHIVE_GROUP_AFTER_DAYS: lined up here, grouped after the loop.
   const longEnded: AttentionEvent[] = []
   const endedItem = endedItemFor
+
+  items.push(...assistantAttentionItems(assistantWork))
 
   if (addressesToVerifyCount > 0) {
     items.push({
@@ -259,7 +316,8 @@ export function archivableEvents(
 
 /** What the event page's « À traiter » leaves to its other blocks: the coming shifts to complete
  * are « Où manque-t-il du monde ? », and « L'événement commence » is the header's « Jour J ». */
-const COVERED_ON_EVENT_PAGE = new Set(["underfilled", "starting"])
+// « Changements proposés par un assistant » has its own block on the overview (#1742).
+const COVERED_ON_EVENT_PAGE = new Set(["underfilled", "starting", "assistant-changes"])
 
 /** The items of one event, for its overview page: the dashboard's list, without what that page
  * already says elsewhere. */
