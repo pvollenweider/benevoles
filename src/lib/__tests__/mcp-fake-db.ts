@@ -97,9 +97,9 @@ export function createMcpFakeDb() {
         // The real clock, like token families: both are compared with the switch's `since`.
         state.codes.set(data.codeHash, { ...data, createdAt: new Date(), usedAt: null, family: null })
       },
-      updateMany: async ({ where, data }: { where: { codeHash: string; usedAt: null }; data: { usedAt: Date; family: string } }) => {
+      updateMany: async ({ where, data }: { where: { codeHash: string; usedAt?: null }; data: { usedAt?: Date; family: string | null } }) => {
         const c = state.codes.get(where.codeHash)
-        if (!c || c.usedAt) return { count: 0 }
+        if (!c || ("usedAt" in where && c.usedAt)) return { count: 0 }
         Object.assign(c, data)
         return { count: 1 }
       },
@@ -194,6 +194,7 @@ export function createMcpFakeDb() {
       state.locks.push(sql.replace(/\s+/g, " ").trim())
       if (sql.includes('FROM "PlatformSetting"')) { const row = switchRow(); return row ? [row] : [] }
       if (sql.includes('FROM "Organization"')) { const o = lockedOrg(values[0] as string); return o ? [o] : [] }
+      if (sql.includes('FROM "McpAuthCode"')) { const c = state.codes.get(values[0] as string); return c ? [{ family: c.family }] : [] }
       if (sql.includes('FROM "McpGrant"')) {
         const g = [...state.grants.values()].find((x) => x.adminUserId === values[0] && x.clientId === values[1])
         return g ? [{ id: g.id, scopes: [...g.scopes] }] : []

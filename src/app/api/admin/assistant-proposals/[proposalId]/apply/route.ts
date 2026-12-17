@@ -7,6 +7,7 @@ import { requireOrgSession } from "@/lib/auth-guard"
 // eslint-disable-next-line no-restricted-imports -- creating a new event with its shifts in one transaction: the org-scoped client checks the event outside it (see POST below)
 import { prisma } from "@/lib/prisma"
 import { adminActor } from "@/lib/event-log"
+import { touchOrgActivity } from "@/lib/org-activity"
 import { applyProposal, ProposalApplyError } from "@/lib/mcp-change-apply"
 import { scheduleEditRefusalBody, ScheduleEditRefusalError } from "@/lib/workload-guard"
 
@@ -38,6 +39,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ proposa
     // event is created with it, and a new-event proposal may only create rows of that new event
     // (checkNewEvent refuses any existing shift, sector or question).
     const result = await applyProposal(prisma, { organizationId: guard.organizationId, eventId: null, proposalId, ...parsed.data, notify: false, actor: adminActor(guard.session) })
+    // What the org-scoped client does on every write (#811), skipped with the base client.
+    void touchOrgActivity(guard.organizationId)
     return NextResponse.json(result)
   } catch (e) {
     if (e instanceof ProposalApplyError) return NextResponse.json({ error: e.message, details: e.details }, { status: e.status })

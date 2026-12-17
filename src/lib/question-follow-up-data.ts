@@ -41,6 +41,8 @@ export async function normalisePositionsInTx(tx: any, eventId: string): Promise<
   const byId = new Map(active.map((q) => [q.id, q]))
   const order = normalisedOrder(active)
   for (const [position, id] of order.entries()) {
-    if (byId.get(id)!.position !== position) await tx.eventQuestion.update({ where: { id }, data: { position } })
+    // updateMany, filtered in the query: the org-scoped client checks a single-row update with a read
+    // outside the transaction, which cannot see a question created earlier in it (review of 17 December 2026).
+    if (byId.get(id)!.position !== position) await tx.eventQuestion.updateMany({ where: { id, eventId }, data: { position } })
   }
 }

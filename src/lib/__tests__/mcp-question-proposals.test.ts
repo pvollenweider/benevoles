@@ -12,7 +12,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 const m = vi.hoisted(() => ({ defaults: vi.fn() }))
 vi.mock("@/lib/event-create", () => ({ newEventDefaults: m.defaults }))
 
-import { checkProposal } from "@/lib/mcp-change-proposals"
+import { checkProposal, questionBaseline, sameBaseline } from "@/lib/mcp-change-proposals"
 import { proposalReview, proposalSummary } from "@/lib/mcp-change-review"
 
 const NOW = new Date("2027-06-01T10:00:00Z")
@@ -49,7 +49,20 @@ describe("create_question on an existing event", () => {
     expect(r.ok).toBe(true)
     if (!r.ok) return
     expect(r.preview.questionsCreated).toBe(3)
-    expect(r.baseline.questions).toEqual(["q-1"])
+    expect(r.baseline.questions).toEqual([questionBaseline({ id: "q-1", label: "Taille", type: "single", options: ["S", "M"], parentId: null })])
+    expect(r.baseline.questions?.[0]).toMatch(/^q-1:[\w-]{16}$/)
+  })
+
+  it("records what a follow-up depends on: a question reworded, given other choices, another type or parent no longer has the same baseline", () => {
+    const q = { id: "q-1", label: "Avez-vous une voiture ?", type: "single", options: ["Oui", "Non"], parentId: null }
+    const base = questionBaseline(q)
+    expect(questionBaseline({ ...q })).toBe(base)
+    expect(questionBaseline({ ...q, label: "Avez-vous un vélo ?" })).not.toBe(base)
+    expect(questionBaseline({ ...q, options: ["Oui", "Non", "Peut-être"] })).not.toBe(base)
+    expect(questionBaseline({ ...q, options: ["Non", "Oui"] })).not.toBe(base)
+    expect(questionBaseline({ ...q, type: "multiple" })).not.toBe(base)
+    expect(questionBaseline({ ...q, parentId: "q-0" })).not.toBe(base)
+    expect(sameBaseline({ questions: [base] }, { questions: [questionBaseline({ ...q, label: "Avez-vous un vélo ?" })] })).toBe(false)
   })
 
   it("refuses a sixth question, counting those the event has", async () => {

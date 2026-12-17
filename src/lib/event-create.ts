@@ -43,7 +43,9 @@ export async function createEventRecord(db: Db, organizationId: string, data: Ne
   const slugged = eventSlugFromTitle(data.title)
   if ("error" in slugged) return { ok: false, error: slugged.error }
   let slug = slugged.slug
-  const existing = await db.event.findFirst({ where: { slug } })
+  // The slug is unique per organisation; named here too, since a transaction on the base client
+  // (a proposed new event, #1759) is not scoped and would see every organisation's events.
+  const existing = await db.event.findFirst({ where: { slug, organizationId } })
   if (existing) slug = `${slug}-${Date.now()}`
 
   const { org, sectorsEnabled } = await newEventDefaults(db, organizationId)

@@ -68,6 +68,36 @@ describe("authorisation code", () => {
     expect(await exchange(code, verifier)).toMatchObject({ ok: false, error: "invalid_grant" })
   })
 
+  it("a replay arriving between the first exchange's claim and its tokens leaves no usable token (review of 17 December 2026)", async () => {
+    const { code, verifier } = await consent()
+    const codes = fake.db.mcpAuthCode as { updateMany: (a: unknown) => Promise<{ count: number }> }
+    const claim = codes.updateMany
+    let replay: Awaited<ReturnType<typeof exchange>> | undefined
+    codes.updateMany = async (args) => {
+      const r = await claim(args)
+      if (replay === undefined) { codes.updateMany = claim; replay = await exchange(code, verifier) }
+      return r
+    }
+    try {
+      const first = await exchange(code, verifier)
+      expect(replay).toMatchObject({ ok: false, error: "invalid_grant" })
+      expect(first).toMatchObject({ ok: false, error: "invalid_grant" })
+      expect(fake.state.tokens.size).toBe(0)
+    } finally {
+      codes.updateMany = claim
+    }
+  })
+
+  it("a replay after the first exchange deletes the pair it issued", async () => {
+    const { code, verifier } = await consent()
+    const first = await exchange(code, verifier)
+    expect(first.ok).toBe(true)
+    expect(fake.state.tokens.size).toBe(2)
+    expect(await exchange(code, verifier)).toMatchObject({ ok: false, error: "invalid_grant" })
+    expect(fake.state.tokens.size).toBe(0)
+    if (first.ok) expect(await store.verifyMcpAccessToken(first.tokens.access_token, RESOURCE)).toBeNull()
+  })
+
   it("burns the code on a failed attempt: a wrong verifier, then the right one, both fail", async () => {
     const { code, verifier } = await consent()
     expect((await exchange(code, pkce().verifier)).ok).toBe(false)
