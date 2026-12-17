@@ -259,6 +259,35 @@ describe("AddNeedPanel", () => {
     },
   );
 
+  it("confirms the shift on the board after a 200 with an empty body, with a single POST", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] })
+    vi.setSystemTime(new Date("2026-07-04T12:00:00Z"))
+    const freshBoard: Board = {
+      ...emptyBoard,
+      inProgress: [{
+        key: "2026-07-04T14:00",
+        date: shift.date,
+        startTime: shift.startTime,
+        shifts: [{ ...shift, people: [], contactName: null, contactPhone: null }],
+      }],
+    }
+    fetchMock
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => { throw new SyntaxError("Unexpected end of JSON input") },
+      })
+      .mockResolvedValueOnce(json({ board: freshBoard, today: shift.date, refreshedAt: "14h01" }))
+    submitOnBoard()
+
+    expect(await screen.findByText("Le créneau est affiché sur le tableau.")).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Buvette", level: 4 })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Ajouter le créneau" })).not.toBeInTheDocument()
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      "/api/admin/shifts", "/api/admin/events/evt-1/day-of",
+    ])
+  })
+
   it("confirms a matching new shift after a failed read is retried without another POST", async () => {
     vi.useFakeTimers({ toFake: ["Date"] })
     vi.setSystemTime(new Date("2026-07-04T12:00:00Z"))
