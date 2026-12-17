@@ -88,6 +88,7 @@ function hasCreatedShift(data: unknown): boolean {
   return (
     typeof d.id === "string" &&
     typeof d.roleName === "string" &&
+    typeof d.label === "string" &&
     typeof d.startTime === "string" &&
     typeof d.endTime === "string" &&
     typeof d.capacity === "number"
