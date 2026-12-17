@@ -10,6 +10,9 @@
  * Lot 5b: a proposal with no event creates one. Its first operation is `create_event` (the event's
  * own fields), then sectors and shifts of that new event; the event is created as a draft.
  *
+ * Lot 5c: `create_question` adds a sign-up question, with the rules of the question editor
+ * (5 at most, follow-ups one level deep, postes of the event). Existing questions are not edited.
+ *
  * `checkProposal` is run twice with the same code: when the assistant proposes (to answer with the
  * problems or a preview, and to store the state the operations start from), and inside the apply
  * transaction, under the locks, to refuse a proposal whose starting state has moved.
@@ -28,6 +31,11 @@ import { eventSlugFromTitle } from "@/lib/event-slug"
 import { isValidWindow, localInputToUtc, WINDOW_ORDER_ERROR } from "@/lib/registration-window"
 import { localDateTimeToUtc } from "@/lib/time-zone"
 import { newEventDefaults } from "@/lib/event-create"
+import { QUESTION_LIMIT, QUESTION_TYPES } from "@/lib/event-questions"
+import { parsedQuestion, questionRefId } from "@/lib/mcp-question-ops"
+import { followUpProblem } from "@/lib/question-follow-up"
+import { questionRoleProblem } from "@/lib/question-role"
+import { DISPLAY_SCOPES, scopeProblem } from "@/lib/question-scope"
 import { SHIFT_INSTRUCTIONS_MAX } from "@/lib/shift-info"
 import { COMMITTED_STATUSES } from "@/lib/registration-capacity"
 import { posteKey } from "@/lib/poste-suggestions"
@@ -96,11 +104,29 @@ export const proposalOperationSchema = z.discriminatedUnion("op", [
     sectorRef: ref.optional(),
   }).strict(),
   z.object({ op: z.literal("update_shift"), shiftId: id, set: shiftChanges }).strict(),
+  z.object({
+    op: z.literal("create_question"),
+    /** A key for a follow-up created later in the proposal to name this question by (parentRef). */
+    ref: ref.optional(),
+    label: z.string().max(120),
+    type: z.enum(QUESTION_TYPES),
+    options: z.array(z.string().max(60)).max(12).optional(),
+    required: z.boolean().optional(),
+    minValue: z.number().nullable().optional(),
+    maxValue: z.number().nullable().optional(),
+    roleName: z.string().max(100).nullable().optional(),
+    parentId: id.optional(),
+    parentRef: ref.optional(),
+    showIfValues: z.array(z.string().max(60)).max(12).optional(),
+    displayScope: z.enum(DISPLAY_SCOPES).optional(),
+    displayRoleNames: z.array(z.string().max(100)).max(100).optional(),
+  }).strict(),
 ])
 
 export const proposalOperationsSchema = z.array(proposalOperationSchema).min(1, "Aucune opération.").max(MCP_PROPOSAL_MAX_OPERATIONS, `${MCP_PROPOSAL_MAX_OPERATIONS} opérations au plus par proposition : découpez-la.`)
 
 export type ProposalOperation = z.infer<typeof proposalOperationSchema>
+
 export type ShiftChanges = z.infer<typeof shiftChanges>
 
 /**
@@ -113,6 +139,8 @@ export type ProposalBaseline = {
   sectors: Record<string, { name: string; archived: boolean }>
   postes: Record<string, { sectorId: string | null; exists: boolean }>
   sectorsAdopted: boolean
+  /** The event's active questions when the proposal adds some (lot 5c): ids, sorted. */
+  questions?: string[]
   /** A new event (lot 5b): whether its sectors would be on, from the organisation's default. */
   newEvent?: { sectorsEnabled: boolean }
 }
@@ -124,6 +152,8 @@ export type ProposalPreview = {
   sectorsRenamed: number
   shiftsCreated: number
   shiftsEdited: number
+  /** Sign-up questions added (lot 5c); absent in older proposals. */
+  questionsCreated?: number
   /** Edited shifts whose day or hours change while people hold them: they get the « créneau modifié » email if the organiser keeps it. */
   rescheduledWithPeople: { shiftId: string; label: string; date: string; people: number }[]
 }
@@ -187,13 +217,17 @@ export async function checkProposal(db: Db, organizationId: string, eventId: str
     ? await db.registration.groupBy({ by: ["shiftId"], where: { shiftId: { in: shiftIds }, status: { in: [...COMMITTED_STATUSES] } }, _count: { _all: true } })
     : []
   const committed = new Map(committedRows.map((r) => [r.shiftId, r._count._all]))
-  const live: { roleName: string; sectorId: string | null; status: string; updatedAt: Date }[] = operations.some((o) => o.op === "create_shift")
+  const asksQuestions = operations.some((o) => o.op === "create_question")
+  const live: { roleName: string; sectorId: string | null; status: string; updatedAt: Date }[] = operations.some((o) => o.op === "create_shift" || o.op === "create_question")
     ? await db.shift.findMany({ where: { eventId, status: { not: "cancelled" } }, select: { roleName: true, sectorId: true, status: true, updatedAt: true } })
     : []
 
-  const baseline: ProposalBaseline = { shifts: {}, sectors: {}, postes: {}, sectorsAdopted: Boolean(event.sectorsAdoptedAt) }
-  const preview: ProposalPreview = { sectorsCreated: 0, sectorsRenamed: 0, shiftsCreated: 0, shiftsEdited: 0, rescheduledWithPeople: [] }
-  const problems = checkOperations(operations, { startDate: event.startDate, endDate: event.endDate, sectors, edited, committed, live, sectorsUsable: Boolean(event.sectorsAdoptedAt) || event.sectorsEnabled }, baseline, preview)
+  const questions: QuestionCandidate[] = asksQuestions
+    ? await db.eventQuestion.findMany({ where: { eventId, archivedAt: null }, select: { id: true, label: true, type: true, options: true, parentId: true } })
+    : []
+  const baseline: ProposalBaseline = { shifts: {}, sectors: {}, postes: {}, sectorsAdopted: Boolean(event.sectorsAdoptedAt), ...(asksQuestions ? { questions: questions.map((q) => q.id).sort() } : {}) }
+  const preview: ProposalPreview = { sectorsCreated: 0, sectorsRenamed: 0, shiftsCreated: 0, shiftsEdited: 0, ...(asksQuestions ? { questionsCreated: 0 } : {}), rescheduledWithPeople: [] }
+  const problems = checkOperations(operations, { startDate: event.startDate, endDate: event.endDate, sectors, edited, committed, live, questions, sectorsUsable: Boolean(event.sectorsAdoptedAt) || event.sectorsEnabled }, baseline, preview)
   if (problems.length > 0) return { ok: false, problems }
   return { ok: true, operations, baseline, preview }
 }
@@ -205,8 +239,12 @@ type CheckContext = {
   edited: Record<string, unknown>[]
   committed: Map<string, number>
   live: { roleName: string; sectorId: string | null; status: string; updatedAt: Date }[]
+  /** The event's active questions (lot 5c), as the follow-up rules read them. */
+  questions: QuestionCandidate[]
   sectorsUsable: boolean
 }
+
+type QuestionCandidate = { id: string; label: string; type: string; options: string[]; parentId: string | null }
 
 /**
  * A new event (lot 5b): `create_event` first and only once, then sectors and shifts created with
@@ -238,9 +276,11 @@ async function checkNewEvent(db: Db, organizationId: string, operations: Proposa
 
   const { sectorsEnabled } = await newEventDefaults(db, organizationId)
   const baseline: ProposalBaseline = { shifts: {}, sectors: {}, postes: {}, sectorsAdopted: false, newEvent: { sectorsEnabled } }
-  const preview: ProposalPreview = { eventCreated: { title: first.title.trim(), startDate: first.startDate, endDate: first.endDate }, sectorsCreated: 0, sectorsRenamed: 0, shiftsCreated: 0, shiftsEdited: 0, rescheduledWithPeople: [] }
+  const asksQuestions = operations.some((o) => o.op === "create_question")
+  if (asksQuestions) baseline.questions = []
+  const preview: ProposalPreview = { eventCreated: { title: first.title.trim(), startDate: first.startDate, endDate: first.endDate }, sectorsCreated: 0, sectorsRenamed: 0, shiftsCreated: 0, shiftsEdited: 0, ...(asksQuestions ? { questionsCreated: 0 } : {}), rescheduledWithPeople: [] }
   const day = (d: string) => new Date(`${d}T00:00:00Z`)
-  const shiftProblems = checkOperations(operations.slice(1), { startDate: day(first.startDate), endDate: day(first.endDate), sectors: [], edited: [], committed: new Map(), live: [], sectorsUsable: sectorsEnabled }, baseline, preview)
+  const shiftProblems = checkOperations(operations.slice(1), { startDate: day(first.startDate), endDate: day(first.endDate), sectors: [], edited: [], committed: new Map(), live: [], questions: [], sectorsUsable: sectorsEnabled }, baseline, preview)
   // Positions in the whole list, create_event included.
   if (shiftProblems.length > 0) return { ok: false, problems: shiftProblems.map((p) => ({ ...p, index: p.index === null ? null : p.index + 1 })) }
   return { ok: true, operations, baseline, preview }
@@ -256,10 +296,37 @@ function checkOperations(operations: ProposalOperation[], ctx: CheckContext, bas
   // Names as they will be, to refuse two sectors of one name within the proposal too.
   const names = sectors.map((s) => ({ id: s.id, name: s.name, archivedAt: s.archivedAt, displayOrder: 0 }))
   const seenShifts = new Set<string>()
+  // Postes a question may name: the event's, and those the proposal's new shifts create.
+  const roles = [...new Set([...live.map((s) => s.roleName), ...operations.flatMap((o) => (o.op === "create_shift" ? [o.roleName.trim()] : []))])]
+  const candidates: QuestionCandidate[] = [...ctx.questions]
+  const questionRefs = new Set<string>()
 
   operations.forEach((o, index) => {
     const fail = (message: string) => problems.push({ index, message })
     if (o.op === "create_event") return fail("create_event vient en premier, une seule fois.")
+    if (o.op === "create_question") {
+      if (o.parentId && o.parentRef) return fail("Une question existante (parentId) ou créée ici (parentRef), pas les deux.")
+      if (o.ref && questionRefs.has(o.ref)) return fail(`La clé locale « ${o.ref} » est déjà utilisée dans cette proposition.`)
+      if (o.parentRef && !questionRefs.has(o.parentRef)) return fail(`La clé locale « ${o.parentRef} » doit être créée par une opération create_question placée avant.`)
+      const parsed = parsedQuestion(o)
+      if (!parsed.ok) return fail(parsed.message)
+      const q = parsed.question
+      if (candidates.length >= QUESTION_LIMIT) return fail(`${QUESTION_LIMIT} questions au plus par événement${ctx.questions.length ? ` (il en a déjà ${ctx.questions.length})` : ""}.`)
+      const roleProblem = questionRoleProblem(q.roleName, roles)
+      if (roleProblem) return fail(roleProblem)
+      if (!q.parentId && q.displayScope) {
+        const scope = scopeProblem({ displayScope: q.displayScope, displayRoleNames: q.displayRoleNames ?? [] }, roles)
+        if (scope) return fail(scope)
+      }
+      if (q.parentId) {
+        const follow = followUpProblem({ selfId: null, parentId: q.parentId, showIfValues: q.showIfValues ?? [] }, candidates)
+        if (follow) return fail(follow)
+      }
+      candidates.push({ id: o.ref ? questionRefId(o.ref) : `new:${index}`, label: q.label, type: q.type, options: q.options, parentId: q.parentId ?? null })
+      if (o.ref) questionRefs.add(o.ref)
+      preview.questionsCreated = (preview.questionsCreated ?? 0) + 1
+      return
+    }
     if (o.op === "create_sector" || o.op === "rename_sector") {
       const name = sectorName(o.name)
       if (!name) return fail(`Le nom du secteur est obligatoire, ${SECTOR_NAME_MAX} caractères au plus.`)

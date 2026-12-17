@@ -53,7 +53,8 @@ export default async function ProposalReviewPage({ params }: { params: Promise<{
   const blocked = !check.ok ? check.problems.map((p) => p.message) : sameBaseline(check.baseline, proposal.baseline) ? null : []
 
   const editedIds = operations.flatMap((o) => (o.op === "update_shift" ? [o.shiftId] : []))
-  const [shifts, sectors, counts] = await Promise.all([
+  const asksQuestions = operations.some((o) => o.op === "create_question")
+  const [shifts, sectors, counts, questions] = await Promise.all([
     editedIds.length
       ? db.shift.findMany({ where: { id: { in: editedIds }, eventId: id }, include: { sector: { select: { name: true } } } })
       : Promise.resolve([]),
@@ -61,12 +62,14 @@ export default async function ProposalReviewPage({ params }: { params: Promise<{
     editedIds.length
       ? db.registration.groupBy({ by: ["shiftId"], where: { shiftId: { in: editedIds }, status: { in: [...COMMITTED_STATUSES] } }, _count: { _all: true } })
       : Promise.resolve([]),
+    asksQuestions ? db.eventQuestion.findMany({ where: { eventId: id, archivedAt: null }, select: { id: true, label: true } }) : Promise.resolve([]),
   ])
   const review = proposalReview(
     operations,
     shifts.map((s) => ({ ...s, sectorName: s.sector?.name ?? null })),
     sectors,
     Object.fromEntries(counts.map((c) => [c.shiftId, c._count._all])),
+    questions,
   )
 
   return (

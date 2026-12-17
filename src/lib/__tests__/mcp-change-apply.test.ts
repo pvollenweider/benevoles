@@ -46,6 +46,13 @@ function fakeDb(row: Record<string, unknown> | null = { id: "p-1", operations: O
     mcpChangeProposal: { findFirst: vi.fn(async () => row), deleteMany: vi.fn(async () => ({ count: row ? deleted : 0 })) },
     shift: { findFirst: vi.fn(async () => ({ id: "sh-1", eventId: "ev-1" })) },
     organization: { findUnique: vi.fn(async () => ({ timeZone: "Europe/Zurich" })) },
+    eventQuestion: {
+      count: vi.fn(async () => 2),
+      findFirst: vi.fn(async ({ where }: { where: { id: string } }) => (where.id === "q-1" ? { id: "q-1", label: "Votre taille", type: "single", options: ["S", "M"] } : null)),
+      create: vi.fn(async ({ data }: { data: Record<string, unknown> }) => ({ id: `q-new-${data.position}`, label: data.label, type: data.type, options: data.options, roleName: data.roleName ?? null, showIfValues: data.showIfValues, displayScope: data.displayScope ?? "event", displayRoleNames: data.displayRoleNames ?? [] })),
+      findMany: vi.fn(async () => []),
+      update: vi.fn(async () => ({})),
+    },
   }
   return { tx, db: { $transaction: vi.fn(async (fn: (t: unknown) => unknown) => fn(tx)), mcpChangeProposal: tx.mcpChangeProposal } }
 }
@@ -61,7 +68,7 @@ describe("applyProposal", () => {
   it("consumes the reviewed revision, locks the event then the edited shifts, applies in order, enqueues in the transaction, logs and delivers after", async () => {
     const { db, tx } = fakeDb()
     const result = await applyProposal(db, INPUT)
-    expect(result).toEqual({ eventId: "ev-1", eventCreated: false, created: 1, edited: 1, sectors: 1, notified: 1 })
+    expect(result).toEqual({ eventId: "ev-1", eventCreated: false, created: 1, edited: 1, sectors: 1, questions: 0, notified: 1 })
     expect(m.createEvent).not.toHaveBeenCalled()
     const where = { id: "p-1", organizationId: "org-a", eventId: "ev-1", revision: 2, digest: "a".repeat(64), expiresAt: { gt: INPUT.now } }
     expect(tx.mcpChangeProposal.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where }))
@@ -111,6 +118,40 @@ describe("applyProposal", () => {
   })
 })
 
+describe("applyProposal, sign-up questions (lot 5c)", () => {
+  const Q_OPS = [
+    { op: "create_question", ref: "benevole", label: " Déjà bénévole ? ", type: "yesno", required: true },
+    { op: "create_question", label: "Où ?", type: "text", parentRef: "benevole", showIfValues: ["Oui", "Peut-être"] },
+    { op: "create_question", label: "Combien ?", type: "number", parentId: "q-1", showIfValues: ["M"], displayScope: "roles", displayRoleNames: ["Bar"] },
+  ]
+  const Q_BASELINE = { shifts: {}, sectors: {}, postes: {}, sectorsAdopted: true, questions: ["q-1", "q-2"] }
+
+  it("appends the questions after the event's, links follow-ups to their parent (created here or existing), puts them in form order and logs each", async () => {
+    m.check.mockResolvedValueOnce({ ok: true, operations: Q_OPS, baseline: Q_BASELINE, preview: {} })
+    const { db, tx } = fakeDb({ id: "p-1", operations: Q_OPS, baseline: Q_BASELINE, clientName: "Claude" })
+    const result = await applyProposal(db, INPUT)
+    expect(result.questions).toBe(3)
+    const created = tx.eventQuestion.create.mock.calls.map((c) => (c as unknown as [{ data: Record<string, unknown> }])[0].data)
+    expect(created[0]).toMatchObject({ eventId: "ev-1", position: 2, label: "Déjà bénévole ?", type: "yesno", required: true, parentId: null, showIfValues: [] })
+    // The follow-up's values are kept only when they are answers of its parent.
+    expect(created[1]).toMatchObject({ position: 3, parentId: "q-new-2", showIfValues: ["Oui"] })
+    // A follow-up has no scope of its own; its parent is looked up in this event only.
+    expect(created[2]).toMatchObject({ position: 4, parentId: "q-1", showIfValues: ["M"], displayScope: "event", displayRoleNames: [], minValue: 0, maxValue: null })
+    expect(tx.eventQuestion.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "q-1", eventId: "ev-1", archivedAt: null } }))
+    expect(tx.eventQuestion.findMany).toHaveBeenCalled()
+    const logged = m.log.mock.calls.map((c) => (c as unknown as [{ action: string; changes?: Record<string, unknown> }])[0])
+    expect(logged.filter((l) => l.action === "question.created")).toHaveLength(3)
+    expect(logged[1].changes?.condition).toEqual({ from: null, to: "Si « Oui » à « Déjà bénévole ? »" })
+  })
+
+  it("undoes everything when the event's questions changed since the review", async () => {
+    m.check.mockResolvedValueOnce({ ok: true, operations: Q_OPS, baseline: { ...Q_BASELINE, questions: ["q-1", "q-2", "q-3"] }, preview: {} })
+    const { db, tx } = fakeDb({ id: "p-1", operations: Q_OPS, baseline: Q_BASELINE, clientName: "Claude" })
+    await expect(applyProposal(db, INPUT)).rejects.toMatchObject({ status: 409, message: PROPOSAL_MOVED })
+    expect(tx.eventQuestion.create).not.toHaveBeenCalled()
+  })
+})
+
 describe("applyProposal, a new event (lot 5b)", () => {
   const NEW_OPS = [
     { op: "create_event", title: " Fête du village ", startDate: "2027-07-03", endDate: "2027-07-04", location: "Place", registrationOpensAt: "2027-06-15T18:00", cancelDeadlineDays: 2 },
@@ -124,7 +165,7 @@ describe("applyProposal, a new event (lot 5b)", () => {
     m.check.mockResolvedValueOnce({ ok: true, operations: NEW_OPS, baseline: NEW_BASELINE, preview: {} })
     const { db, tx } = fakeDb({ id: "p-1", operations: NEW_OPS, baseline: NEW_BASELINE, clientName: "Claude" })
     const result = await applyProposal(db, NEW_INPUT)
-    expect(result).toEqual({ eventId: "ev-new", eventCreated: true, created: 1, edited: 0, sectors: 1, notified: 0 })
+    expect(result).toEqual({ eventId: "ev-new", eventCreated: true, created: 1, edited: 0, sectors: 1, questions: 0, notified: 0 })
     expect(tx.mcpChangeProposal.deleteMany).toHaveBeenCalledWith({ where: expect.objectContaining({ id: "p-1", organizationId: "org-a", eventId: null }) })
     // Nothing exists yet to lock.
     expect(m.lockEvent).not.toHaveBeenCalled()

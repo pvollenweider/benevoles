@@ -113,9 +113,9 @@ export default function AssistantProposalReview({ eventId, proposalId, revision,
         {applied ? (
           <p className="text-sm text-gray-800">{isNew ? "L'événement est créé en brouillon. Le détail ci-dessous garde la proposition en mémoire jusqu'à ce que vous quittiez la page." : "Ces changements sont appliqués. La liste ci-dessous les garde en mémoire jusqu'à ce que vous quittiez la page."}</p>
         ) : isNew ? (
-          <p className="text-sm text-gray-800">Proposé le {moment}. Aucun événement n&apos;est encore créé. Un assistant a écrit le titre, les textes, les libellés et les consignes : relisez-les.</p>
+          <p className="text-sm text-gray-800">Proposé le {moment}. Aucun événement n&apos;est encore créé. Un assistant a écrit le titre, les textes, les libellés, les consignes et les questions : relisez-les.</p>
         ) : (
-          <p className="text-sm text-gray-800">Proposé le {moment}. Rien n&apos;a encore changé. Un assistant a écrit les libellés et les consignes : relisez-les.</p>
+          <p className="text-sm text-gray-800">Proposé le {moment}. Rien n&apos;a encore changé. Un assistant a écrit les libellés, les consignes et les questions : relisez-les.</p>
         )}
       </section>
 
@@ -211,6 +211,20 @@ export default function AssistantProposalReview({ eventId, proposalId, revision,
                     {e.people > 1 ? `${e.people} personnes inscrites : leur horaire change.` : "1 personne inscrite : son horaire change."}
                   </p>
                 )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {review.questions.length > 0 && (
+        <section aria-labelledby="proposal-questions" className="space-y-2">
+          <h3 id="proposal-questions" className="text-sm font-semibold text-gray-900">Questions d&apos;inscription ajoutées ({review.questions.length})</h3>
+          <ul role="list" className="space-y-2">
+            {review.questions.map((q, i) => (
+              <li key={i} className="rounded-xl border border-gray-200 bg-white p-4 text-sm">
+                <h4 className="font-medium text-gray-900 break-words whitespace-pre-wrap">{q.label}</h4>
+                <p className="mt-1 text-gray-800 break-words">{q.details.join(" ; ")}</p>
               </li>
             ))}
           </ul>
