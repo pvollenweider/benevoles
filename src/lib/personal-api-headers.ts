@@ -35,6 +35,10 @@ export const PERSONAL_API_PREFIXES = [
   "/api/public/org-keep",
   "/api/public/org-reactivation",
   "/api/public/product-updates",
+  // The MCP connectors (#1742): the organiser endpoint answers organisation data, the OAuth
+  // routes tokens. The public documentation endpoint below them gets the same headers: harmless.
+  "/api/mcp",
+  "/api/oauth",
 ] as const
 
 /**

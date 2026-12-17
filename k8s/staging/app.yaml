@@ -1,0 +1,119 @@
+# SPDX-FileCopyrightText: 2026 Philippe Vollenweider
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# The staging app. Image built from a branch by .github/workflows/staging-image.yml
+# (ghcr.io/pvollenweider/benevoles:staging-<commit>), set with
+#   kubectl -n benevoles-staging set image deployment/benevoles-app app=<image>
+# Migrations run at start (one replica). No SMTP: no email leaves staging. No Sentry, no ntfy.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: benevoles-app
+  namespace: benevoles-staging
+  labels:
+    app: benevoles-app
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: benevoles-app
+  template:
+    metadata:
+      labels:
+        app: benevoles-app
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 20
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 16Mi
+        - name: next-cache
+          emptyDir:
+            sizeLimit: 256Mi
+        - name: next-route-cache
+          emptyDir:
+            sizeLimit: 64Mi
+      containers:
+        - name: app
+          image: ghcr.io/pvollenweider/benevoles:staging
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 3000
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: next-cache
+              mountPath: /app/.next/cache
+            - name: next-route-cache
+              mountPath: /app/.next/server/route-cache
+          envFrom:
+            - secretRef:
+                name: staging-secret
+          env:
+            - name: NEXT_PUBLIC_APP_URL
+              value: https://staging.benevol.app
+            - name: AUTH_URL
+              value: https://staging.benevol.app
+            - name: AUTH_TRUST_HOST
+              value: "true"
+            - name: NODE_ENV
+              value: production
+            - name: MIGRATE_ON_START
+              value: "true"
+            - name: SIGNUP
+              value: "off"
+            # Test OAuth clients of the MCP connector (#1742): the pentest client and Claude Code,
+            # both on loopback redirects (any port). Staging only.
+            - name: MCP_PREREGISTERED_CLIENTS
+              value: '[{"client_id":"bv-pentest","client_name":"Client de test (pentest)","redirect_uris":["http://127.0.0.1/callback"]},{"client_id":"claude-code","client_name":"Claude Code","redirect_uris":["http://localhost/callback","http://127.0.0.1/callback"]}]'
+
+            - name: PORT
+              value: "3000"
+            - name: HOSTNAME
+              value: 0.0.0.0
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 768Mi
+          readinessProbe:
+            httpGet:
+              path: /api/health/ready
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 3000
+            initialDelaySeconds: 60
+            periodSeconds: 30
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: benevoles-app
+  namespace: benevoles-staging
+spec:
+  selector:
+    app: benevoles-app
+  ports:
+    - port: 80
+      targetPort: 3000
+  type: ClusterIP

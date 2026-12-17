@@ -10,6 +10,8 @@ import { audienceFromQuery } from "@/lib/targeted-message"
 import TargetedMessageForm from "@/components/admin/TargetedMessageForm"
 import MessageHistory from "@/components/admin/messages/MessageHistory"
 import ScheduledMessages from "@/components/admin/messages/ScheduledMessages"
+import AssistantDrafts from "@/components/admin/messages/AssistantDrafts"
+import { assistantDraftItems, draftAudience } from "@/lib/assistant-drafts-view"
 import SendBatchList from "@/components/admin/messages/SendBatchList"
 import { loadSendBatches } from "@/lib/send-batches-data"
 import { loadMessageHistory, loadScheduledMessages } from "@/lib/message-history-data"
@@ -30,12 +32,13 @@ export const metadata: Metadata = { title: "Messages" }
 const day = (d: Date) => d.toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
 
 /**
- * « Messages »: « Écrire aux bénévoles » (#396), one message to the event, a role, a shift or
+ * « Messages »: the message drafts an assistant prepared (#1742, lot 4), opened in the form with
+ * `?brouillon=<id>`; « Écrire aux bénévoles » (#396), one message to the event, a role, a shift or
  * the waitlist, now or on a chosen date and time (#1019); the automatic reminders (#705) and the
  * manual reminder; the scheduled messages (#1019), every batch of emails (#1101) and the messages
  * sent (#467).
  */
-export default async function MessagePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ shift?: string; role?: string; audience?: string; secteur?: string }> }) {
+export default async function MessagePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ shift?: string; role?: string; audience?: string; secteur?: string; brouillon?: string }> }) {
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { id } = await params
@@ -96,15 +99,27 @@ export default async function MessagePage({ params, searchParams }: { params: Pr
     (initial.kind === "sector" && sectors.some((s) => s.value === initial.sectorId)) ||
     initial.kind === "event" || initial.kind === "waitlist" || initial.kind === "invited_without_shift"
 
+  // Drafts waiting for review, newest first; the one in `?brouillon=` fills the form if it is still there.
+  const drafts = await ctx.db.mcpMessageDraft.findMany({
+    where: { eventId: event.id, expiresAt: { gt: now } },
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+    select: { id: true, clientName: true, subject: true, message: true, audience: true, createdAt: true, expiresAt: true },
+  })
+  const choices = { roles, shifts, sectors }
+  const opened = typeof q.brouillon === "string" ? drafts.find((d) => d.id === q.brouillon) ?? null : null
+  const openedAudience = opened ? draftAudience(opened.audience, choices) : null
+  const draftItems = assistantDraftItems(drafts, choices, timeZone, opened?.id ?? null)
+
   return (
     <div className="space-y-6 max-w-2xl">
       <div>
         <h1 id="page-heading" tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none">Messages</h1>
         <HelpLink route="/admin/events/[id]/message" />
       </div>
+      <AssistantDrafts eventId={event.id} items={draftItems} />
       <section aria-labelledby="message-write" className="space-y-4">
         <div>
-          <h2 id="message-write" className="text-base font-semibold text-gray-900">Écrire aux bénévoles</h2>
+          <h2 id="message-write" tabIndex={-1} className="text-base font-semibold text-gray-900 focus:outline-none">Écrire aux bénévoles</h2>
           <p className="text-sm text-gray-700 mt-1">
             Un email, à qui c&apos;est utile : tous les inscrits, {sectors.length > 0 ? "un secteur, " : ""}un poste, un créneau, la liste d&apos;attente, ou les membres invités qui n&apos;ont pas encore de créneau confirmé (ils reçoivent leur lien d&apos;invitation). Chaque personne le reçoit une fois, avec ses créneaux concernés et le lien vers ses inscriptions.
           </p>
@@ -114,7 +129,8 @@ export default async function MessagePage({ params, searchParams }: { params: Pr
             <Link href="/admin/settings/message-templates" className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">gérer les modèles de messages</Link>.
           </p>
         </div>
-      <TargetedMessageForm eventId={event.id} roles={roles} shifts={shifts} sectors={sectors} initialAudience={valid ? initial : { kind: "event" }} templates={templates} timeZone={timeZone} canSchedule={event.publicStatus !== "archived"} />
+      <TargetedMessageForm eventId={event.id} roles={roles} shifts={shifts} sectors={sectors} initialAudience={openedAudience?.audience ?? (valid ? initial : { kind: "event" })} templates={templates} timeZone={timeZone} canSchedule={event.publicStatus !== "archived"}
+        draft={opened && openedAudience ? { id: opened.id, clientName: opened.clientName, subject: opened.subject, message: opened.message, audienceGone: openedAudience.gone } : undefined} />
       <p className="text-sm text-gray-600">
         Pour renvoyer leur lien d&apos;invitation aux membres invités sans créneau confirmé, utilisez « Relancer les … sans créneau » dans{" "}
         <Link href={`/admin/events/${event.id}/invitations`} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900">les invitations</Link>.

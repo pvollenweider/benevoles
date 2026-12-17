@@ -114,6 +114,16 @@ Pour les événements qui comptent beaucoup de postes ou de bénévoles, plusieu
 
 En savoir plus : [recueillir les disponibilités](../guide/recueillir-les-disponibilites.md), [protection des pauses et de la charge](../guide/suivre-les-inscriptions.md#protection-des-pauses-et-de-la-charge-beta), [échanges de créneaux](../guide/suivre-les-inscriptions.md#echanges-de-creneaux-entre-benevoles-beta), [fonctions bêta](../guide/personnaliser-l-organisation.md#fonctions-beta).
 
+## Un assistant IA à vos côtés, en bêta
+
+Vous utilisez un assistant IA comme Claude ? Vous pouvez l'autoriser à travailler sur votre organisation, droit par droit, et lui retirer l'accès à tout moment dans les **Paramètres**. Un propriétaire active d'abord les assistants, une fois l'organisation dans la bêta.
+
+- **Il lit votre planning** : événements, créneaux et remplissage, où il manque du monde, inscriptions. Les coordonnées et les réponses des bénévoles ne lui sont données que si un propriétaire l'accepte.
+- **Il prépare des messages** que vous retrouvez dans **Messages**, relisez et envoyez vous-même.
+- **Il propose des changements** : créneaux et secteurs à ajouter ou modifier, questions d'inscription, ou un nouvel événement complet. Une page montre l'avant et l'après ; rien ne change avant que vous appliquiez.
+
+En savoir plus : [assistants IA](../guide/assistants-ia.md).
+
 ## Après l'événement
 
 - **Le bilan** compte les bénévoles distincts, nouveaux et de retour, les heures prévues et celles attestées par une présence, les participations terminées avant la fin, le remplissage par poste et les créneaux restés incomplets. Il existe aussi en résumé imprimable.

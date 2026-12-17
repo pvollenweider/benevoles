@@ -250,6 +250,7 @@ describe("FEATURES.md, as /fonctionnalites lays it out", () => {
       "voir-ou-il-manque-du-monde",
       "tenir-le-jour-j",
       "les-grands-evenements-en-beta",
+      "un-assistant-ia-a-vos-cotes-en-beta",
       "apres-l-evenement",
       "vos-membres-et-leurs-donnees",
       "a-l-image-de-votre-association",

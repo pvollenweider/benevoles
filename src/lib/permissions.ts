@@ -112,6 +112,12 @@ export const PERMISSIONS: Record<string, Partial<Record<Method, Level>>> = {
   "events/[id]/messages/[messageId]/resend-failed": { POST: "organizer" },
   "events/[id]/scheduled-messages": { POST: "organizer" },
   "events/[id]/scheduled-messages/[scheduledId]/cancel": { POST: "organizer" },
+  "events/[id]/assistant-drafts/[draftId]": { DELETE: "organizer" },
+  "events/[id]/assistant-proposals/[proposalId]": { DELETE: "organizer" },
+  "events/[id]/assistant-proposals/[proposalId]/apply": { POST: "organizer" },
+  // A new event an assistant proposed (#1742, lot 5b): creating an event is organiser level, like POST events.
+  "assistant-proposals/[proposalId]": { DELETE: "organizer" },
+  "assistant-proposals/[proposalId]/apply": { POST: "organizer" },
   "events/[id]/open-shifts": { GET: "organizer", POST: "organizer" },
   "events/[id]/milestones": { GET: "organizer", POST: "organizer" },
   "events/[id]/milestones/[milestoneId]": { PATCH: "organizer", DELETE: "organizer" },
@@ -204,6 +210,12 @@ export const PERMISSIONS: Record<string, Partial<Record<Method, Level>>> = {
   "registrations/[id]/resend-link": { POST: "organizer" },
   "registrations/[id]/decision": { POST: "organizer" },
   "registrations/[id]/restore": { POST: "organizer" },
+  // AI assistants (MCP connector, #1742): an organiser consents for their own account and may
+  // withdraw their own access; the route itself lets an owner withdraw any (src/app/api/admin/mcp).
+  "mcp/consent": { POST: "organizer" },
+  "mcp/grants/[id]": { DELETE: "organizer" },
+  // The organisation's switch commits the whole organisation: owner only.
+  "mcp/settings": { PATCH: "owner" },
   "settings/activity": { GET: "organizer" },
   "settings/activity/export": { GET: "organizer" },
   "settings/admins": { GET: "organizer", POST: "owner" },

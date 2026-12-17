@@ -18,6 +18,7 @@ import { deliverAfterResponse, enqueueNotifications } from "@/lib/notifications/
 import { assessActiveOrganizations } from "@/lib/org-inactivity-data"
 import { assessInactivity } from "@/lib/org-inactivity"
 import { clearProcedure } from "@/lib/org-inactivity-clear"
+import { revokeMcpAccess } from "@/lib/mcp-oauth-store"
 import {
   BLOCK_REASONS, decideProcedure, deadlineDay, STEP_LABELS, STEP_ORDER,
   type ProcedureDecision, type ProcedureInput, type StepKey, type StepRow,
@@ -331,6 +332,9 @@ async function deactivateForInactivity(organizationId: string, now: Date): Promi
     await cancelPendingOutboxForOrganization(tx, organizationId)
     await clearProcedure(tx, organizationId)
     await tx.organization.update({ where: { id: organizationId }, data: { active: false, inactivityDeactivatedAt: now } })
+    // As an operator deactivation (audit A4): the AI assistants' authorisations are deleted, not
+    // just refused, so a self-service reactivation never revives them without a new consent.
+    await revokeMcpAccess(tx, { organizationId })
     await tx.orgLog.create({
       data: { organizationId, actorType: "system", action: "organization.deactivated_for_inactivity", entityType: "Organization", entityId: organizationId },
     })

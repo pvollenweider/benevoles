@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { eventSlugFromTitle } from "@/lib/event-slug"
 import { NextResponse } from "next/server"
 import { civilDateSchema, DATE_ORDER_ERROR, isOrderedPeriod } from "@/lib/civil-date"
 import { COORDINATE_PAIR_ERROR, isCoordinatePair } from "@/lib/map-link"
@@ -15,9 +14,7 @@ import { showScheduleSchema } from "@/lib/show-schedule-schema"
 import { EVENT_LOCATION_MAX, EVENT_TITLE_MAX, MARKDOWN_TEXT_MAX } from "@/lib/text-limits"
 import { dayContactSchema } from "@/lib/day-contact"
 import { cancelDeadlineSchema } from "@/lib/cancel-deadline-schema"
-import { newEventShiftSwapsEnabled } from "@/lib/shift-swap-data"
-import { newEventWorkload } from "@/lib/workload-policy-data"
-import { newEventSectorsEnabled } from "@/lib/sector-adoption"
+import { createEventRecord } from "@/lib/event-create"
 
 const schema = z.object({
   title: cappedText(EVENT_TITLE_MAX, "Le titre").min(1),
@@ -89,41 +86,10 @@ export async function POST(req: Request) {
   const parsed = schema.safeParse(body)
   if (!parsed.success) return validationError(parsed.error)
 
-  // Always a draft: a new event has no shift yet, and publication is a deliberate later step
-  // (PATCH enforces the rule). Any publicStatus in the body is ignored, listed by default.
-  const data = parsed.data
-  // A title whose slug is one of the site's own addresses (/tarifs, /admin…) is refused (src/lib/event-slug.ts).
-  const slugged = eventSlugFromTitle(data.title)
-  if ("error" in slugged) return NextResponse.json({ error: slugged.error }, { status: 400 })
-  let slug = slugged.slug
-
-  const existing = await db.event.findFirst({ where: { slug } })
-  if (existing) slug = `${slug}-${Date.now()}`
-
-  // « Qui est inscrit » (#1068): what the form sent, else the organisation's default for new events.
-  const org = await db.organization.findUnique({ where: { id: organizationId }, select: { shiftRosterDefault: true, sectorsDefault: true, shiftSwapsDefault: true, workloadPolicyDefault: true, timeZone: true } })
-  // Sectors (#1147): the organisation's default, only while the organisation is available.
-  const sectorsEnabled = await newEventSectorsEnabled(organizationId, org?.sectorsDefault)
-  // Shift swaps (#1174, beta): the organisation's default, only while the capability can be adopted.
-  const shiftSwapsEnabled = await newEventShiftSwapsEnabled(organizationId, org?.shiftSwapsDefault)
-  // Workload protection (#1171, beta): the organisation's values copied, only while it can be adopted.
-  const workload = await newEventWorkload(organizationId, org)
-  const event = await db.event.create({
-    data: {
-      ...data,
-      ...workload,
-      shiftRosterEnabled: data.shiftRosterEnabled ?? org?.shiftRosterDefault ?? true,
-      sectorsEnabled,
-      shiftSwapsEnabled,
-      slug,
-      organizationId,
-      startDate: new Date(data.startDate),
-      endDate: new Date(data.endDate),
-      publicStatus: "draft",
-      isListed: true,
-      showSchedule: data.showSchedule ?? [],
-    },
-  })
+  // Always a draft, listed by default; any publicStatus in the body is ignored (src/lib/event-create.ts).
+  const created = await createEventRecord(db, organizationId, parsed.data)
+  if (!created.ok) return NextResponse.json({ error: created.error }, { status: 400 })
+  const event = created.event
 
   return NextResponse.json(event, { status: 201 })
 }
