@@ -183,6 +183,16 @@ export function oauthError(error: string, description: string, status = 400, hea
  * organisation does not take part, and nothing to switch while the operator has not opened it.
  */
 export type McpSwitchOffer = "switch" | "join_beta" | "unavailable"
+/**
+ * Whether Paramètres links the assistants page: only once the platform connector is open, and for an
+ * organisation that has the assistants on or may adopt the beta capability (it takes part in the beta
+ * and « aiAssistants » is open), like the other beta settings. An organisation outside the beta sees
+ * nothing (maintainer's decision, 17 December 2026); the page itself still explains how to join.
+ */
+export function mcpAssistantsLinkVisible(enabled: boolean, canAdopt: boolean, globallyOpen: boolean): boolean {
+  return globallyOpen && (enabled || canAdopt)
+}
+
 export function mcpSwitchOffer(enabled: boolean, canAdopt: boolean, capabilityOpen: boolean): McpSwitchOffer {
   if (enabled || canAdopt) return "switch"
   return capabilityOpen ? "join_beta" : "unavailable"
