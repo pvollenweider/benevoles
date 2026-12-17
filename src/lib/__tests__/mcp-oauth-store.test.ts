@@ -351,6 +351,7 @@ describe("consent decided under lock", () => {
     expect(fake.state.locks).toEqual([
       expect.stringMatching(/FROM "Organization" WHERE "id" = \? FOR SHARE$/),
       expect.stringMatching(/FROM "PlatformSetting" WHERE "key" = \? FOR SHARE$/),
+      expect.stringMatching(/FROM "McpGrant" WHERE "adminUserId" = \? AND "clientId" = \? FOR UPDATE$/),
     ])
   })
 
@@ -374,5 +375,53 @@ describe("consent decided under lock", () => {
     expect(r).toMatchObject({ ok: true, scopes: ["read:events"] })
     expect([...fake.state.grants.values()][0].scopes).toEqual(["read:events"])
     expect(await store.createAuthorizationCode(input({ scopes: ["read:contacts"] }))).toEqual({ ok: false, reason: "no_scope" })
+  })
+})
+
+// Staging trial, 17 December 2026: Claude Code asks only for the scope of the challenge it met, so a
+// new consent replaced the grant's rights and silently dropped the ones given before.
+describe("consent again for the same assistant", () => {
+  const input = (over: Partial<Parameters<typeof store.createAuthorizationCode>[0]> = {}) => ({ adminUserId: "u-a", organizationId: "org-a", sessionVersion: 3, clientId: CLIENT, clientName: "Claude", scopes: ["read:events"] as ("read:events" | "read:registrations" | "read:answers" | "draft:messages")[], redirectUri: REDIRECT, codeChallenge: pkce().challenge, resource: RESOURCE, ...over })
+  const grantScopes = () => [...fake.state.grants.values()][0].scopes
+
+  it("keeps the earlier rights the screen showed, and the token says so", async () => {
+    expect((await store.createAuthorizationCode(input({ scopes: ["read:events", "read:registrations", "draft:messages"] }))).ok).toBe(true)
+    const r = await store.createAuthorizationCode(input({ scopes: ["read:events"], kept: ["read:registrations", "draft:messages"] }))
+    expect(r).toMatchObject({ ok: true, scopes: ["read:events", "read:registrations", "draft:messages"] })
+    expect(grantScopes()).toEqual(["read:events", "read:registrations", "draft:messages"])
+    expect(fake.state.grants.size).toBe(1)
+  })
+
+  it("replaces the rights when the screen showed none kept (the earlier behaviour, now explicit)", async () => {
+    await store.createAuthorizationCode(input({ scopes: ["read:events", "draft:messages"] }))
+    expect((await store.createAuthorizationCode(input({ scopes: ["read:events"] }))).ok).toBe(true)
+    expect(grantScopes()).toEqual(["read:events"])
+  })
+
+  it("never adds a kept right the grant no longer holds: a revocation in between keeps nothing", async () => {
+    await store.createAuthorizationCode(input({ scopes: ["read:events", "draft:messages"] }))
+    fake.state.grants.clear()
+    const r = await store.createAuthorizationCode(input({ scopes: ["read:events"], kept: ["draft:messages"] }))
+    expect(r).toMatchObject({ ok: true, scopes: ["read:events"] })
+  })
+
+  it("never adds a right the grant holds but the screen did not show", async () => {
+    await store.createAuthorizationCode(input({ scopes: ["read:events", "read:registrations", "draft:messages"] }))
+    const r = await store.createAuthorizationCode(input({ scopes: ["read:events"], kept: ["draft:messages"] }))
+    expect(r).toMatchObject({ ok: true, scopes: ["read:events", "draft:messages"] })
+  })
+
+  it("drops a kept personal-data right when the owner no longer allows it", async () => {
+    await store.createAuthorizationCode(input({ scopes: ["read:events", "read:answers"] }))
+    fake.state.orgs.get("org-a")!.mcpPersonalDataAllowed = false
+    const r = await store.createAuthorizationCode(input({ scopes: ["read:events"], kept: ["read:answers"] }))
+    expect(r).toMatchObject({ ok: true, scopes: ["read:events"] })
+  })
+
+  it("keeps nothing from another organiser's grant for the same assistant", async () => {
+    fake.state.users.set("u-a2", { id: "u-a2", name: "Noé Berset", isActive: true, role: "organizer", organizationId: "org-a", sessionVersion: 0 })
+    await store.createAuthorizationCode(input({ adminUserId: "u-a2", sessionVersion: 0, scopes: ["read:events", "draft:messages"] }))
+    const r = await store.createAuthorizationCode(input({ scopes: ["read:events"], kept: ["draft:messages"] }))
+    expect(r).toMatchObject({ ok: true, scopes: ["read:events"] })
   })
 })

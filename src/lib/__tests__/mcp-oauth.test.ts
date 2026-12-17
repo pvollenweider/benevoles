@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto"
 import { describe, expect, it, vi } from "vitest"
 import {
+  consentScopes, keptScopes,
   MCP_DEFAULT_SCOPES, MCP_PERSONAL_SCOPES, MCP_SCOPE_LABELS, authorizationRedirect, effectiveScopes, isRegistrableRedirectUri, mcpResourceUrl, newSecret,
   mcpSwitchOffer, parseScopes, redirectUriAllowed, requestedScopes, sameResource, verifyPkceS256,
 } from "../mcp-oauth"
@@ -255,6 +256,21 @@ describe("SSRF guard, IPv6 forms that reach IPv4 (security review F3)", () => {
     expect(isForbiddenAddress("::ffff:0:10.0.0.1")).toBe(true)
     expect(isForbiddenAddress("::ffff:0:127.0.0.1")).toBe(true)
     expect(isForbiddenAddress("::ffff:0:8.8.8.8")).toBe(false)
+  })
+})
+
+describe("consent for an assistant already authorised", () => {
+  it("lists as kept the earlier scopes not asked again, in canonical order", () => {
+    expect(keptScopes(["read:events"], ["draft:messages", "read:events", "read:registrations"])).toEqual(["read:registrations", "draft:messages"])
+    expect(keptScopes(["read:events"], [])).toEqual([])
+    expect(keptScopes(["read:events"], ["unknown:scope"])).toEqual([])
+  })
+
+  it("grants the request plus the kept scopes the grant still holds, never more than shown", () => {
+    expect(consentScopes(["read:events"], ["draft:messages"], ["draft:messages", "read:answers"])).toEqual(["read:events", "draft:messages"])
+    expect(consentScopes(["read:events"], ["draft:messages"], [])).toEqual(["read:events"])
+    expect(consentScopes(["read:events"], [], ["draft:messages"])).toEqual(["read:events"])
+    expect(consentScopes(["propose:changes", "read:events"], ["read:events"], ["read:events"])).toEqual(["read:events", "propose:changes"])
   })
 })
 

@@ -6,7 +6,7 @@ import { z } from "zod"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { checkAuthorizeRequest } from "@/lib/mcp-authorize"
 import { mcpEndpoints } from "@/lib/mcp-http"
-import { authorizationRedirect, scopesAllowedByOrganisation } from "@/lib/mcp-oauth"
+import { authorizationRedirect, parseScopes, scopesAllowedByOrganisation } from "@/lib/mcp-oauth"
 import { createAuthorizationCode, mcpGloballyEnabled } from "@/lib/mcp-oauth-store"
 // The consent reads the AdminUser and Organization rows by their own ids (not tenant-scoped models).
 // eslint-disable-next-line no-restricted-imports
@@ -33,6 +33,8 @@ const bodySchema = z.strictObject({
     state: z.string().max(1000).optional(),
     resource: z.string().max(500).optional(),
   }),
+  // The earlier rights the screen showed as kept: never more than these are added to the request.
+  kept: z.array(z.string().max(50)).max(10).optional(),
 })
 
 export async function POST(req: Request) {
@@ -80,6 +82,7 @@ export async function POST(req: Request) {
     clientId: check.client.clientId,
     clientName: check.client.clientName,
     scopes,
+    kept: parseScopes((parsed.data.kept ?? []).join(" ")),
     redirectUri: check.redirectUri,
     codeChallenge: check.codeChallenge,
     resource: check.resource,

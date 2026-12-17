@@ -12,6 +12,7 @@ import {
   MCP_CODE_TTL_SECONDS,
   MCP_FAMILY_MAX_AGE_SECONDS,
   MCP_REFRESH_TTL_SECONDS,
+  consentScopes,
   effectiveScopes,
   newSecret,
   scopesAllowedByOrganisation,
@@ -85,6 +86,8 @@ export type ConsentInput = {
   clientId: string
   clientName: string
   scopes: readonly McpScope[]
+  /** Earlier scopes of this assistant that the consent screen showed as kept (see consentScopes). */
+  kept?: readonly McpScope[]
   redirectUri: string
   codeChallenge: string
   resource: string
@@ -121,11 +124,14 @@ export async function createAuthorizationCode(input: ConsentInput, now = new Dat
     const sw = parseMcpGlobalSwitch(setting?.value)
     if (!org || !sw.open || !org.mcpEnabled || !org.active || org.suspendedAt !== null) return { ok: false, reason: "closed" }
     if (!account || !grantStillValid({ organizationId: input.organizationId, sessionVersion: input.sessionVersion, adminUser: account, organization: org }, true)) return { ok: false, reason: "account" }
+    // The earlier grant, locked: a revocation running now either commits first (nothing is kept) or
+    // waits for this consent and then deletes the grant it wrote.
+    const [existing] = await tx.$queryRaw<{ id: string; scopes: string[] }[]>`
+      SELECT "id", "scopes" FROM "McpGrant" WHERE "adminUserId" = ${input.adminUserId} AND "clientId" = ${input.clientId} FOR UPDATE`
     // Contacts and answers only when the owner allows them, as read under the lock: never recorded in the grant otherwise.
-    const scopes = scopesAllowedByOrganisation(input.scopes, org.mcpPersonalDataAllowed === true)
+    const scopes = scopesAllowedByOrganisation(consentScopes(input.scopes, input.kept ?? [], existing?.scopes ?? []), org.mcpPersonalDataAllowed === true)
     if (scopes.length === 0) return { ok: false, reason: "no_scope" }
 
-    const existing = await tx.mcpGrant.findUnique({ where: { adminUserId_clientId: { adminUserId: input.adminUserId, clientId: input.clientId } }, select: { id: true } })
     if (existing) {
       await tx.mcpToken.deleteMany({ where: { grantId: existing.id } })
       await tx.mcpAuthCode.deleteMany({ where: { grantId: existing.id } })

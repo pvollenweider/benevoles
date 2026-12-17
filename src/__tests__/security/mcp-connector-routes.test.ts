@@ -325,6 +325,13 @@ describe("consent", () => {
     expect(new URL(only.redirectTo).searchParams.get("error")).toBe("invalid_scope")
     expect(fake.state.grants.size).toBe(0)
   })
+  it("keeps the earlier rights the screen sent as kept, and only those (staging trial, 17 December 2026)", async () => {
+    await post({ decision: "allow", params: params({ scope: "read:events read:registrations draft:messages" }) })
+    await post({ decision: "allow", params: params({ scope: "read:events" }), kept: ["draft:messages", "unknown:scope"] })
+    expect([...fake.state.grants.values()][0].scopes).toEqual(["read:events", "draft:messages"])
+    const tooMany = await post({ decision: "allow", params: params(), kept: Array.from({ length: 11 }, () => "read:events") })
+    expect(tooMany.status).toBe(400)
+  })
   it("deny: access_denied, and nothing recorded", async () => {
     const to = new URL((await (await post({ decision: "deny", params: params() })).json()).redirectTo)
     expect(to.searchParams.get("error")).toBe("access_denied")

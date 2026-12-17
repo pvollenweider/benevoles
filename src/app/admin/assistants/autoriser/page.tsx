@@ -10,7 +10,7 @@ import { checkAuthorizeRequest, single, type AuthorizeParams } from "@/lib/mcp-a
 import { clientPublisher } from "@/lib/mcp-client-metadata"
 import { siteName } from "@/lib/site"
 import { mcpEndpoints } from "@/lib/mcp-http"
-import { MCP_SCOPE_LABELS, scopesAllowedByOrganisation } from "@/lib/mcp-oauth"
+import { MCP_SCOPE_LABELS, consentScopes, keptScopes, scopesAllowedByOrganisation } from "@/lib/mcp-oauth"
 import { mcpGloballyEnabled } from "@/lib/mcp-oauth-store"
 import { hasLevel, isFrontDeskRole, isOwnerRole } from "@/lib/permissions"
 // Reads the Organization row of the session (not a tenant-scoped model).
@@ -91,8 +91,12 @@ export default async function AuthorizeAssistantPage({ searchParams }: { searchP
     )
   }
 
-  const scopes = scopesAllowedByOrganisation(check.scopes, org.mcpPersonalDataAllowed)
-  const withheld = check.scopes.length - scopes.length
+  const requested = scopesAllowedByOrganisation(check.scopes, org.mcpPersonalDataAllowed)
+  const withheld = check.scopes.length - requested.length
+  // What this organiser already gave this assistant stays: the client asks only for what it needs now.
+  const earlier = session.user.id ? await prisma.mcpGrant.findUnique({ where: { adminUserId_clientId: { adminUserId: session.user.id, clientId: check.client.clientId } }, select: { scopes: true } }) : null
+  const kept = scopesAllowedByOrganisation(keptScopes(check.scopes, earlier?.scopes ?? []), org.mcpPersonalDataAllowed)
+  const scopes = consentScopes(requested, kept, kept)
   if (scopes.length === 0) {
     return <Problem message="Cet assistant ne demande que l'accès aux coordonnées ou aux réponses des bénévoles, que votre organisation n'autorise pas. Il n'a pas été autorisé." />
   }
@@ -115,8 +119,11 @@ export default async function AuthorizeAssistantPage({ searchParams }: { searchP
         <div>
           <h3 className="text-sm font-semibold text-gray-900">Ce qu&apos;il pourra faire</h3>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-gray-800">
-            {scopes.map((s) => <li key={s}>{MCP_SCOPE_LABELS[s]}</li>)}
+            {scopes.map((s) => <li key={s}>{MCP_SCOPE_LABELS[s]}{kept.includes(s) && <span className="text-gray-600"> (déjà autorisé)</span>}</li>)}
           </ul>
+          {kept.length > 0 && (
+            <p className="mt-2 text-sm text-gray-600">Ce qui est marqué «&nbsp;déjà autorisé&nbsp;» lui a été donné avant : il le garde. Pour le lui enlever, cliquez d&apos;abord «&nbsp;Retirer l&apos;accès&nbsp;» dans les paramètres des assistants IA (lien plus bas), puis autorisez-le de nouveau.</p>
+          )}
           {withheld > 0 && (
             <p className="mt-2 text-sm text-gray-600">Il demandait aussi les coordonnées ou les réponses des bénévoles : votre organisation ne les autorise pas, elles ne lui seront pas données.</p>
           )}
@@ -132,7 +139,7 @@ export default async function AuthorizeAssistantPage({ searchParams }: { searchP
           <Link href="/admin/settings/assistants" className={linkClass}>les paramètres des assistants IA</Link>.
         </p>
 
-        <McpConsentForm params={params} clientName={check.client.clientName} returnHost={returnHost} />
+        <McpConsentForm params={params} kept={kept} clientName={check.client.clientName} returnHost={returnHost} />
       </section>
     </Frame>
   )

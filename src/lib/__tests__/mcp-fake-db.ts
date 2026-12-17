@@ -194,6 +194,10 @@ export function createMcpFakeDb() {
       state.locks.push(sql.replace(/\s+/g, " ").trim())
       if (sql.includes('FROM "PlatformSetting"')) { const row = switchRow(); return row ? [row] : [] }
       if (sql.includes('FROM "Organization"')) { const o = lockedOrg(values[0] as string); return o ? [o] : [] }
+      if (sql.includes('FROM "McpGrant"')) {
+        const g = [...state.grants.values()].find((x) => x.adminUserId === values[0] && x.clientId === values[1])
+        return g ? [{ id: g.id, scopes: [...g.scopes] }] : []
+      }
       return []
     },
   }
