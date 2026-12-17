@@ -77,7 +77,7 @@ Les données lues par l'assistant sont transmises au fournisseur de cet assistan
 
 ## Activer les assistants (propriétaire)
 
-Les assistants IA sont une fonction en bêta : votre organisation doit d'abord rejoindre la bêta dans **Paramètres**, section **Fonctions bêta**. Une organisation qui les a déjà activés les garde, même si elle quitte la bêta.
+Les assistants IA sont une fonction en bêta : votre organisation doit d'abord rejoindre la bêta dans **Paramètres**, section **Fonctions bêta**. Le lien **Assistants IA** n'apparaît dans **Paramètres** qu'ensuite. Une organisation qui les a déjà activés les garde, même si elle quitte la bêta.
 
 1. Ouvrez **Paramètres** › **Assistants IA**.
 2. Cliquez **Activer les assistants IA**.
