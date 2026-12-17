@@ -7,6 +7,9 @@
  * 17 December 2026). Always on the site's own host, where the organiser signs in.
  */
 
+import type { ProposalPreview } from "@/lib/mcp-change-proposals"
+import { proposalSummary } from "@/lib/mcp-change-review"
+
 const root = (base: string) => base.replace(/\/+$/, "")
 
 /** The event's « Message » page, where its drafts wait (« Brouillons préparés par un assistant »). */
@@ -25,4 +28,24 @@ export function reviewNext(what: "draft" | "changes" | "new_event", eventTitle: 
   if (what === "draft") return `Brouillon enregistré pour « ${eventTitle} ». Rien n'a été envoyé. Donnez ce lien à l'organisateur : il y relit le brouillon et l'envoie lui-même. ${url}`
   if (what === "changes") return `Proposition enregistrée pour « ${eventTitle} ». Rien n'a changé dans l'événement. Donnez ce lien à l'organisateur : il y relit la proposition et l'applique ou la rejette lui-même. ${url}`
   return `Proposition enregistrée : nouvel événement « ${eventTitle} ». Aucun événement n'est encore créé. Donnez ce lien à l'organisateur : il y relit la proposition, puis crée l'événement en brouillon ou la rejette. ${url}`
+}
+
+/**
+ * What propose_event_changes and propose_new_event answer once a proposal is stored, with the same
+ * one-line summary as list_proposals and get_proposal (staging trial of 17 December 2026: only the
+ * read-back tools had it, so the assistant described the proposal from its own request).
+ */
+export function proposedReply(base: string, eventId: string | null, r: { proposalId: string; revision: number; expiresAt: Date; preview: ProposalPreview; eventTitle: string }) {
+  const reviewUrl = proposalReviewUrl(base, eventId, r.proposalId)
+  return {
+    applied: false as const,
+    proposalId: r.proposalId,
+    revision: r.revision,
+    expiresAt: r.expiresAt.toISOString(),
+    preview: r.preview,
+    summary: proposalSummary(r.preview),
+    eventTitle: r.eventTitle,
+    reviewUrl,
+    next: reviewNext(eventId === null ? "new_event" : "changes", r.eventTitle, reviewUrl),
+  }
 }
