@@ -22,6 +22,8 @@ import { appliedSentence, type ProposalReview } from "@/lib/mcp-change-review"
 type Props = {
   /** null: a new event the proposal creates (lot 5b). */
   eventId: string | null
+  /** The event's name, or the proposed one for a new event: in the heading, so no one confuses events. */
+  eventTitle: string
   proposalId: string
   revision: number
   digest: string
@@ -37,7 +39,7 @@ const NONE = <><span aria-hidden="true">—</span><span className="sr-only">aucu
 
 type Failure = { message: string; details: string[]; final: boolean }
 
-export default function AssistantProposalReview({ eventId, proposalId, revision, digest, clientName, moment, review, blocked }: Props) {
+export default function AssistantProposalReview({ eventId, eventTitle, proposalId, revision, digest, clientName, moment, review, blocked }: Props) {
   const [notify, setNotify] = useState(true)
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState("")
@@ -106,7 +108,7 @@ export default function AssistantProposalReview({ eventId, proposalId, revision,
 
   return (
     <div className="space-y-6">
-      <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{isNew ? "Nouvel événement proposé" : "Changements proposés"}</h1>
+      <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none break-words">{isNew ? `Nouvel événement proposé : « ${eventTitle} »` : `Changements proposés pour « ${eventTitle} »`}</h1>
       <p className="text-sm"><Link href={base} className={linkClass}>{backLabel}</Link></p>
       <section aria-labelledby="proposal-heading" className="space-y-2">
         <h2 id="proposal-heading" className="text-base font-semibold text-gray-900">{h2}</h2>

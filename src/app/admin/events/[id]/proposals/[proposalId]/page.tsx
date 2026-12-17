@@ -27,7 +27,7 @@ export default async function ProposalReviewPage({ params }: { params: Promise<{
   const { db, organizationId } = ctx
   const { id, proposalId } = await params
 
-  const event = await db.event.findFirst({ where: { id }, select: { id: true, organization: { select: { timeZone: true } } } })
+  const event = await db.event.findFirst({ where: { id }, select: { id: true, title: true, organization: { select: { timeZone: true } } } })
   if (!event) notFound()
   const now = new Date()
   const proposal = await db.mcpChangeProposal.findFirst({
@@ -75,6 +75,7 @@ export default async function ProposalReviewPage({ params }: { params: Promise<{
   return (
     <AssistantProposalReview
       eventId={id}
+      eventTitle={event.title}
       proposalId={proposal.id}
       revision={proposal.revision}
       digest={proposal.digest}

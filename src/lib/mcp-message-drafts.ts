@@ -47,7 +47,7 @@ export function draftInputProblems(input: { audience: unknown; subject: string; 
  * role or sector named by the audience, all within the organisation; then, under a lock per
  * organisation, the number of drafts waiting for review.
  */
-export async function createMcpDraft(auth: McpDraftAuth, input: McpDraftInput, now = new Date()): Promise<{ draftId: string; expiresAt: Date }> {
+export async function createMcpDraft(auth: McpDraftAuth, input: McpDraftInput, now = new Date()): Promise<{ draftId: string; expiresAt: Date; eventTitle: string }> {
   const limit = await mayDraftMessage(auth.grantId)
   if (!limit.ok) throw new McpToolError(`Trop de brouillons préparés (${MCP_LIMITS.draftsPerGrantPerHour} par heure). Réessayez plus tard.`)
 
@@ -56,7 +56,7 @@ export async function createMcpDraft(auth: McpDraftAuth, input: McpDraftInput, n
   const { audience, subject, message } = checked
 
   const db = getOrgClient(auth.organizationId)
-  const event = await db.event.findFirst({ where: { id: input.eventId }, select: { id: true, personalDataAnonymizedAt: true } })
+  const event = await db.event.findFirst({ where: { id: input.eventId }, select: { id: true, title: true, personalDataAnonymizedAt: true } })
   if (!event) throw new McpToolError("Événement introuvable dans votre organisation.")
   if (event.personalDataAnonymizedAt) throw new McpToolError("Cet événement est anonymisé : plus aucun message ne peut y être envoyé.")
   if (audience.kind === "shift" && !(await db.shift.findFirst({ where: { id: audience.shiftId, eventId: event.id }, select: { id: true } }))) {
@@ -84,5 +84,5 @@ export async function createMcpDraft(auth: McpDraftAuth, input: McpDraftInput, n
   if (!draft) throw new McpToolError(`Déjà ${MCP_LIMITS.draftsPendingPerOrganisation} brouillons attendent une relecture dans votre organisation : l'organisateur doit d'abord en envoyer ou en supprimer.`)
 
   await logEvent({ eventId: event.id, actor: { type: "admin", id: auth.adminUserId }, action: "message.draft_prepared", entityType: "McpMessageDraft", entityId: draft.id })
-  return { draftId: draft.id, expiresAt }
+  return { draftId: draft.id, expiresAt, eventTitle: event.title }
 }

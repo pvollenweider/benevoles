@@ -15,6 +15,8 @@ import { MESSAGE_BODY_MAX, MESSAGE_SUBJECT_MAX } from "@/lib/targeted-message"
 import { reportError } from "@/lib/report-error"
 import { prisma } from "@/lib/prisma"
 import { SITE_NAME } from "@/lib/seo-metadata"
+import { apexBaseUrl } from "@/lib/urls"
+import { draftReviewUrl, proposalReviewUrl, reviewNext } from "@/lib/mcp-review-links"
 
 /**
  * The organiser MCP server (#1742). Read tools on the token's organisation, and one tool that stores
@@ -156,7 +158,7 @@ export function buildOrganiserMcpServer(auth: McpAuth, countItems: ItemCounter =
 
   server.registerTool("draft_targeted_message", {
     title: "Préparer un brouillon de message",
-    description: `Prépare un message aux bénévoles d'un événement, que l'organisateur relit, modifie s'il le veut et envoie lui-même depuis la page « Message » de l'événement (rubrique « Brouillons préparés par un assistant »). Rien n'est envoyé par cet outil, et la liste des destinataires est calculée au moment où l'organisateur envoie. audience : {"kind":"event"} (tous les inscrits confirmés), {"kind":"role","roleName":…}, {"kind":"shift","shiftId":…} (voir list_shifts), {"kind":"sector","sectorId":…} (voir get_staffing), {"kind":"waitlist"} ou {"kind":"invited_without_shift"}. Objet sur une ligne, ${MESSAGE_SUBJECT_MAX} caractères au plus ; message en texte brut, ${MESSAGE_BODY_MAX} caractères au plus ; variables de modèle permises, comme {prénom}. Le brouillon expire après 30 jours.`,
+    description: `Prépare un message aux bénévoles d'un événement, que l'organisateur relit, modifie s'il le veut et envoie lui-même depuis la page « Message » de l'événement (rubrique « Brouillons préparés par un assistant »). Rien n'est envoyé par cet outil ; la réponse donne reviewUrl, le lien à transmettre à l'organisateur. La liste des destinataires est calculée au moment où l'organisateur envoie. audience : {"kind":"event"} (tous les inscrits confirmés), {"kind":"role","roleName":…}, {"kind":"shift","shiftId":…} (voir list_shifts), {"kind":"sector","sectorId":…} (voir get_staffing), {"kind":"waitlist"} ou {"kind":"invited_without_shift"}. Objet sur une ligne, ${MESSAGE_SUBJECT_MAX} caractères au plus ; message en texte brut, ${MESSAGE_BODY_MAX} caractères au plus ; variables de modèle permises, comme {prénom}. Le brouillon expire après 30 jours.`,
     inputSchema: {
       eventId,
       audience: z.object({ kind: z.string().max(40), roleName: z.string().max(200).optional(), shiftId: z.string().max(64).optional(), sectorId: z.string().max(100).optional() }).describe("À qui le message s'adresse"),
@@ -169,8 +171,10 @@ export function buildOrganiserMcpServer(auth: McpAuth, countItems: ItemCounter =
     return {
       draftId: draft.draftId,
       sent: false,
+      eventTitle: draft.eventTitle,
+      reviewUrl: draftReviewUrl(apexBaseUrl(), args.eventId),
       expiresAt: draft.expiresAt.toISOString(),
-      next: "Brouillon enregistré. Rien n'a été envoyé : l'organisateur le trouve sur la page « Message » de l'événement, rubrique « Brouillons préparés par un assistant », le relit et l'envoie lui-même.",
+      next: reviewNext("draft", draft.eventTitle, draftReviewUrl(apexBaseUrl(), args.eventId)),
     }
   }))
 
@@ -189,7 +193,7 @@ export function buildOrganiserMcpServer(auth: McpAuth, countItems: ItemCounter =
 - {"op":"create_shift","roleName":"Buvette","label":"Service du soir","date":"AAAA-MM-JJ","startTime":"17:00","endTime":"21:00","capacity":5,"minVolunteers":2,"waitlistEnabled":true,"requiresApproval":false,"instructions":"…","sectorId" ou "sectorRef"} : fin avant le début = créneau de nuit ; un créneau d'un poste existant reste dans le secteur de ce poste (omettez alors le secteur) ;
 - {"op":"update_shift","shiftId":…,"set":{"label","date","startTime","endTime","capacity","minVolunteers" (null pour aucun),"waitlistEnabled","requiresApproval","instructions"}} (voir list_shifts) ;
 - {"op":"create_question","ref":"cle","label":"Taille de t-shirt","type":"text"|"yesno"|"single"|"multiple"|"number","options":["S","M","L"],"required":false,"minValue":0,"maxValue":10,"roleName":"Bar","displayScope":"event"|"roles","displayRoleNames":["Bar"],"parentId" ou "parentRef","showIfValues":["Oui"]} : une question du formulaire d'inscription, 5 au plus par événement ; options pour les choix (2 à 12) ; une question de suivi (parentId d'une question Oui / non ou à choix existante, ou parentRef d'une question créée avant) n'apparaît qu'après les réponses de showIfValues, un seul niveau ; roleName et displayRoleNames : des postes de l'événement ou de cette proposition.
-Pas d'annulation de créneau, pas de modification ni de suppression de question existante. Les places ne descendent jamais sous le nombre de personnes inscrites. Réponse : soit problems (une ligne par opération à corriger), soit proposalId, revision et un aperçu. Pour corriger après une remarque de l'organisateur, renvoyez la liste complète avec proposalId : elle remplace la précédente. Quand l'horaire d'un créneau qui a des inscrits change, l'organisateur choisit à l'application de les prévenir par email. La proposition expire après 30 jours.`,
+Pas d'annulation de créneau, pas de modification ni de suppression de question existante. Les places ne descendent jamais sous le nombre de personnes inscrites. Réponse : soit problems (une ligne par opération à corriger), soit proposalId, revision, un aperçu et reviewUrl, le lien de relecture à transmettre à l'organisateur. Pour corriger après une remarque de l'organisateur, renvoyez la liste complète avec proposalId : elle remplace la précédente. Quand l'horaire d'un créneau qui a des inscrits change, l'organisateur choisit à l'application de les prévenir par email. La proposition expire après 30 jours.`,
     inputSchema: {
       eventId,
       operations: z.array(z.record(z.string(), z.unknown())).max(MCP_PROPOSAL_MAX_OPERATIONS).describe("Opérations, dans l'ordre"),
@@ -205,7 +209,9 @@ Pas d'annulation de créneau, pas de modification ni de suppression de question 
       revision: result.revision,
       expiresAt: result.expiresAt.toISOString(),
       preview: result.preview,
-      next: "Proposition enregistrée. Rien n'a changé dans l'événement : l'organisateur la relit sur l'aperçu de l'événement, rubrique « Changements proposés par un assistant », et l'applique ou la rejette lui-même.",
+      eventTitle: result.eventTitle,
+      reviewUrl: proposalReviewUrl(apexBaseUrl(), args.eventId, result.proposalId),
+      next: reviewNext("changes", result.eventTitle, proposalReviewUrl(apexBaseUrl(), args.eventId, result.proposalId)),
     }
   }))
 
@@ -216,7 +222,7 @@ Pas d'annulation de créneau, pas de modification ni de suppression de question 
 - puis {"op":"create_sector","ref":"cle","name":"Bar"} si l'organisation utilise les secteurs ;
 - puis {"op":"create_shift", …} comme pour propose_event_changes, avec sectorRef pour un secteur créé ici (pas de sectorId : l'événement n'existe pas encore), et une date entre startDate et endDate ;
 - puis {"op":"create_question", …} comme pour propose_event_changes, avec parentRef pour une question de suivi.
-Pas de modification ni d'annulation : l'événement n'a encore rien. Réponse : soit problems (une ligne par opération à corriger), soit proposalId, revision et un aperçu. Pour corriger, renvoyez la liste complète avec proposalId : elle remplace la précédente. La proposition expire après 30 jours.`,
+Pas de modification ni d'annulation : l'événement n'a encore rien. Réponse : soit problems (une ligne par opération à corriger), soit proposalId, revision, un aperçu et reviewUrl, le lien de relecture à transmettre à l'organisateur. Pour corriger, renvoyez la liste complète avec proposalId : elle remplace la précédente. La proposition expire après 30 jours.`,
     inputSchema: {
       operations: z.array(z.record(z.string(), z.unknown())).max(MCP_PROPOSAL_MAX_OPERATIONS).describe("Opérations, dans l'ordre : create_event d'abord"),
       proposalId: z.string().min(1).max(64).optional().describe("Pour réviser une proposition en attente faite par cet assistant"),
@@ -231,7 +237,9 @@ Pas de modification ni d'annulation : l'événement n'a encore rien. Réponse : 
       revision: result.revision,
       expiresAt: result.expiresAt.toISOString(),
       preview: result.preview,
-      next: "Proposition enregistrée. Aucun événement n'est encore créé : l'organisateur la relit dans la liste des événements, rubrique « Événements proposés par un assistant », et l'applique ou la rejette lui-même. Appliquée, elle crée l'événement en brouillon.",
+      eventTitle: result.eventTitle,
+      reviewUrl: proposalReviewUrl(apexBaseUrl(), null, result.proposalId),
+      next: reviewNext("new_event", result.eventTitle, proposalReviewUrl(apexBaseUrl(), null, result.proposalId)),
     }
   }))
 

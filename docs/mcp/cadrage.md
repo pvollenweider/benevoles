@@ -238,6 +238,24 @@ Fait comme conçu, avec ces choix :
 - Écart avec le découpage : seulement la création. Modifier, archiver ou réordonner une question existante, les réponses déjà données et les postes réservés restent dans l'éditeur, faits par l'organisateur : c'est là que ces règles vivent, et un assistant n'y apporte rien qu'une relecture ne demanderait pas autant.
 - L'état de départ garde les identifiants des questions actives : une question ajoutée ou archivée entre-temps annule l'application. Les questions sont ajoutées à la fin, puis les suivis placés après leur parent (`normalisePositionsInTx`). Le journal note chaque `question.created`, comme l'éditeur.
 
+### Essai de bout en bout du 17 décembre 2026 (staging, Claude Code)
+
+Branche `feat/mcp-connector` à `2e9b478` sur le staging (`staging-2e9b478`), client `claude-code` préenregistré, une question par session (`claude -p`, modèle sonnet, outils du connecteur seuls), relecture et application par le mainteneur dans l'application.
+
+Ce qui a marché :
+
+- lecture : événements et 15 outils vus ; un brouillon préparé (lot 4) ;
+- 5a : une proposition sur un événement existant (places, minimum, horaire, nouveau poste), acceptée au premier envoi, appliquée, journal complet (`shift.updated`, `shift.created`, `proposal.applied` au nom de Claude Code) ; une seconde proposition faite en session interactive, appliquée aussi ;
+- 5b + 5c : un nouvel événement avec 5 créneaux et 4 questions (dont une question de suivi et une posée à un seul poste), accepté au premier envoi ;
+- l'assistant signale ce qu'il ajoute de lui-même (description, libellés), relève les demandes qui ne changent rien, n'invente pas de lien ; un droit manquant est compris et expliqué.
+
+Constats :
+
+- **Où valider** (mainteneur) : valider dans l'application reste voulu, c'est le garde-fou ; mais il n'était pas évident de savoir où aller. Corrigé : les outils renvoient `eventTitle` et `reviewUrl`, et le tableau de bord (« Ce qui demande votre attention ») liste ce qui attend, sous le nom de l'événement.
+- **Nom de l'événement** (mainteneur) : à afficher partout pour éviter les confusions. Corrigé : titre des pages de relecture, réponses des outils, tableau de bord.
+- **Droits d'écriture** : la page de consentement ne montre que les droits demandés par le client. Claude Code demande d'abord ce qu'annonce la réponse 401 (`scope="read:events"`), puis un droit d'écriture seulement après un refus `insufficient_scope`. La réponse 403 demande bien l'union des droits du jeton et du droit requis, mais après « Clear authentication » le client repart de la réponse 401 : le jeton obtenu avait `read:events` et `propose:changes`, et avait perdu `read:registrations`, `read:answers` et `draft:messages`. À trancher (mainteneur) : laisser l'organisateur cocher, sur la page de consentement, des droits que l'organisation autorise en plus de ceux demandés, ou annoncer plus de droits dans la réponse 401.
+- **Non testé dans cet essai** : le rejet d'une proposition, le refus d'application après un changement concurrent, la création effective du Marché de Noël (proposition laissée en attente), l'envoi d'un brouillon.
+
 ## Staging et clients préenregistrés
 
 - Staging `https://staging.benevol.app` sur le serveur de production, isolé (`k8s/staging/README.md`) : pour l'essai de bout en bout avec un vrai client et le pentest.

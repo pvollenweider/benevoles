@@ -53,6 +53,7 @@ export default async function NewEventProposalPage({ params }: { params: Promise
   return (
     <AssistantProposalReview
       eventId={null}
+      eventTitle={review.event?.title ?? "Nouvel événement"}
       proposalId={proposal.id}
       revision={proposal.revision}
       digest={proposal.digest}
