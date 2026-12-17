@@ -87,6 +87,7 @@ Les migrations passent par le Job habituel (Kubernetes) ou au démarrage (Docker
 - **Formulaires publics** : le temps de réponse ne dit plus si une adresse existe. <!-- interne -->
 - **Inscription d'une association** : un ancien sous-domaine reste réservé, et un blocage sur une adresse couvre aussi ses variantes avec `+`. <!-- interne -->
 - **Textes construits pour ralentir le service** (#1531) : quatre lectures de texte se font en temps proportionnel à la longueur, ou refusent d'abord un texte trop long.
+- **Dépendances** : `@hono/node-server` 2.1.13 (GHSA-rmxm-3fg6-px4f), que l'application ne charge pas à l'exécution. <!-- interne -->
 - **Chaîne de build et d'exploitation** : CLI Prisma installée depuis un lockfile, `effect` 3.22.5, coffre des jetons limité aux tags complets, webhook cert-manager hors root, et un script d'anonymisation de dump qui classe toutes les colonnes du schéma. <!-- interne -->
 
 ### Contributions
