@@ -29,7 +29,7 @@ export const MCP_SCOPE_LABELS: Record<McpScope, string> = {
   "read:contacts": "Voir le nom, l'email et le téléphone des bénévoles",
   "read:answers": "Voir les réponses aux questions et les commentaires des bénévoles, avec leur nom",
   "draft:messages": "Préparer des brouillons de messages, que vous relisez et envoyez vous-même",
-  "propose:changes": "Proposer des événements et des changements de créneaux et de secteurs, que vous relisez et appliquez vous-même",
+  "propose:changes": "Proposer des événements et des changements de créneaux, de secteurs et de questions, que vous relisez et appliquez vous-même",
 }
 
 /** The scopes that reach volunteers' personal data: usable only while the owner allows it (Organization.mcpPersonalDataAllowed). */

@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { ProposalOperation, ProposalPreview } from "@/lib/mcp-change-proposals"
+import { parsedQuestion, questionRefId } from "@/lib/mcp-question-ops"
+import { conditionText, QUESTION_TYPE_LABEL, type QuestionType } from "@/lib/event-questions"
+import { scopeLogText } from "@/lib/question-scope"
 
 /**
  * What the organiser reads before applying event changes an MCP assistant proposed (#1742,
@@ -19,7 +22,10 @@ export type ReviewEditedShift = { shiftId: string; heading: string; changes: { f
 /** A new event (lot 5b): its fields as the organiser reads them, texts the assistant wrote shown as written. */
 export type ReviewNewEvent = { title: string; days: string; fields: { field: string; value: string }[] }
 
-export type ProposalReview = { event: ReviewNewEvent | null; sectors: ReviewSectorLine[]; created: ReviewCreatedShift[]; edited: ReviewEditedShift[]; rescheduledPeople: number }
+/** A sign-up question added (lot 5c): label and choices as the assistant wrote them. */
+export type ReviewQuestion = { label: string; details: string[] }
+
+export type ProposalReview = { event: ReviewNewEvent | null; sectors: ReviewSectorLine[]; created: ReviewCreatedShift[]; edited: ReviewEditedShift[]; questions: ReviewQuestion[]; rescheduledPeople: number }
 
 const longDay = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
 const dayOf = (d: Date) => d.toISOString().slice(0, 10)
@@ -51,15 +57,31 @@ function shown(field: string, value: unknown): string {
   return String(value)
 }
 
-/** Builds the review. `shifts` are the shifts edited, `sectors` the event's sectors (for names). */
-export function proposalReview(operations: ProposalOperation[], shifts: ReviewShift[], sectors: { id: string; name: string }[], people: Record<string, number>): ProposalReview {
+/**
+ * Builds the review. `shifts` are the shifts edited, `sectors` the event's sectors (for names),
+ * `questions` the event's active questions (for the label of a follow-up's parent).
+ */
+export function proposalReview(operations: ProposalOperation[], shifts: ReviewShift[], sectors: { id: string; name: string }[], people: Record<string, number>, questions: { id: string; label: string }[] = []): ProposalReview {
   const byId = new Map(shifts.map((s) => [s.id, s]))
   const sectorName = new Map(sectors.map((s) => [s.id, s.name]))
   const refName = new Map<string, string>()
-  const review: ProposalReview = { event: null, sectors: [], created: [], edited: [], rescheduledPeople: 0 }
+  const review: ProposalReview = { event: null, sectors: [], created: [], edited: [], questions: [], rescheduledPeople: 0 }
+  const questionLabel = new Map(questions.map((q) => [q.id, q.label]))
 
   for (const o of operations) {
-    if (o.op === "create_event") {
+    if (o.op === "create_question") {
+      const parsed = parsedQuestion(o)
+      if (!parsed.ok) continue
+      const q = parsed.question
+      if (o.ref) questionLabel.set(questionRefId(o.ref), q.label)
+      const details = [QUESTION_TYPE_LABEL[q.type as QuestionType], q.required ? "obligatoire" : "facultative"]
+      if (q.options.length) details.push(`choix : ${q.options.join(", ")}`)
+      if (q.type === "number") details.push(q.maxValue === null ? `nombre à partir de ${q.minValue ?? 0}` : `nombre de ${q.minValue ?? 0} à ${q.maxValue}`)
+      if (q.parentId) details.push(conditionText(q.showIfValues ?? [], questionLabel.get(q.parentId) ?? "une question introuvable").replace(/^Si /, "seulement si "))
+      else if (q.displayScope) details.push(`posée à : ${scopeLogText({ displayScope: q.displayScope, displayRoleNames: q.displayRoleNames ?? [] })}`)
+      if (q.roleName) details.push(`poste : ${q.roleName}`)
+      review.questions.push({ label: q.label, details })
+    } else if (o.op === "create_event") {
       const fields: { field: string; value: string }[] = []
       if (o.location) fields.push({ field: "Lieu", value: o.location })
       if (o.description) fields.push({ field: "Description", value: o.description })
@@ -115,6 +137,7 @@ export function proposalSummary(p: ProposalPreview): string {
     p.shiftsEdited ? (p.shiftsCreated ? plural(p.shiftsEdited, "modifié", "modifiés") : plural(p.shiftsEdited, "créneau modifié", "créneaux modifiés")) : null,
     p.sectorsCreated ? plural(p.sectorsCreated, "secteur créé", "secteurs créés") : null,
     p.sectorsRenamed ? plural(p.sectorsRenamed, "secteur renommé", "secteurs renommés") : null,
+    p.questionsCreated ? plural(p.questionsCreated, "question d'inscription ajoutée", "questions d'inscription ajoutées") : null,
   ].filter((x): x is string => x !== null)
   if (!parts.length) return "Aucun changement."
   const text = parts.join(", ")
@@ -122,11 +145,12 @@ export function proposalSummary(p: ProposalPreview): string {
 }
 
 /** After applying: « Changements appliqués : 3 créneaux ajoutés, 2 modifiés. 3 emails envoyés. » */
-export function appliedSentence(r: { eventCreated?: boolean; created: number; edited: number; sectors: number; notified: number }): string {
+export function appliedSentence(r: { eventCreated?: boolean; created: number; edited: number; sectors: number; questions?: number; notified: number }): string {
   const parts = [
     r.created ? plural(r.created, "créneau ajouté", "créneaux ajoutés") : null,
     r.edited ? plural(r.edited, "créneau modifié", "créneaux modifiés") : null,
     r.sectors ? (r.eventCreated ? plural(r.sectors, "secteur créé", "secteurs créés") : plural(r.sectors, "secteur créé ou renommé", "secteurs créés ou renommés")) : null,
+    r.questions ? plural(r.questions, "question d'inscription ajoutée", "questions d'inscription ajoutées") : null,
   ].filter((x): x is string => x !== null)
   const mails = r.notified ? ` ${plural(r.notified, "email part", "emails partent")} vers les personnes dont l'horaire change.` : ""
   if (r.eventCreated) return `Événement créé en brouillon${parts.length ? ` : ${parts.join(", ")}` : ""}. Il n'est pas publié : relisez-le, puis publiez-le quand il est prêt.`

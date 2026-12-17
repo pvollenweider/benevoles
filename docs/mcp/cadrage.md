@@ -161,7 +161,7 @@ Ce qui change avec le temps (journal des organisateurs) : la plupart des modific
 
 À cadrer avant de coder : un droit par famille (`propose:shifts`, `propose:questions`…), l'écran de confirmation qui montre l'avant et l'après, ce qui se passe pour les inscrits d'un créneau modifié, et un modèle de menace propre (une proposition peut retirer des places ou donner des droits).
 
-## Lot 5 : propositions de modifications (conception du 16 décembre 2026, revue par Codex ; 5a et 5b faits sur la branche)
+## Lot 5 : propositions de modifications (conception du 16 décembre 2026, revue par Codex ; 5a, 5b et 5c faits sur la branche)
 
 Principe : l'assistant construit une proposition et la revoit avec l'organisateur autant de fois qu'il faut dans la conversation. L'organisateur la relit ensuite dans l'application et l'applique d'un clic. Rien ne change dans l'événement avant ce clic, et rien n'est publié : un événement créé ainsi reste en brouillon. Cela respecte « affectation et publication sans validation explicite de l'organisation : pas construit » de `PRODUCT.md`, et sert les capacités 1 et 2 (créer un événement, construire vite postes et créneaux).
 
@@ -230,6 +230,13 @@ Fait comme conçu, avec ces choix :
 - Champs de l'événement : ceux de la liste du découpage, validés par les mêmes règles que le formulaire (titre et adresse réservée, ordre des dates, fenêtre d'inscription en heure locale de l'organisation). Aucun champ de publication ; un événement dont la date de fin est passée est refusé. Les secteurs suivent le réglage de l'organisation pour les nouveaux événements, noté dans l'état de départ et revérifié à l'application.
 - Relecture : rubrique « Événements proposés par un assistant » de la liste des événements, page `/admin/events/proposed/<id>`. « Créer l'événement en brouillon » crée l'événement par la fonction du formulaire (`event-create.ts`), puis ses secteurs et créneaux, dans une transaction. Le journal du nouvel événement garde chaque création et la ligne « proposition appliquée » ; une proposition rejetée ne laisse pas de trace dans un journal d'événement (il n'y en a pas), le journal d'accès du connecteur garde l'appel.
 - Pas de prévenance : personne n'est inscrit à un événement qui n'existe pas encore.
+
+### 5c réalisé (17 décembre 2026)
+
+- Une opération `create_question`, dans `propose_event_changes` comme dans `propose_new_event`. Le droit reste `propose:changes`, libellé « Proposer des événements et des changements de créneaux, de secteurs et de questions, que vous relisez et appliquez vous-même ».
+- Champs et normalisation du schéma de l'éditeur (`event-questions-schema.ts`) ; règles de la route de création : 5 questions actives au plus (celles de l'événement comprises), question de suivi d'une question Oui / non ou à choix sans parent (`parentId` existant ou `parentRef` créée avant dans la proposition), réponses qui l'affichent parmi les choix du parent, poste et postes à qui la poser parmi ceux de l'événement ou des créneaux de la proposition.
+- Écart avec le découpage : seulement la création. Modifier, archiver ou réordonner une question existante, les réponses déjà données et les postes réservés restent dans l'éditeur, faits par l'organisateur : c'est là que ces règles vivent, et un assistant n'y apporte rien qu'une relecture ne demanderait pas autant.
+- L'état de départ garde les identifiants des questions actives : une question ajoutée ou archivée entre-temps annule l'application. Les questions sont ajoutées à la fin, puis les suivis placés après leur parent (`normalisePositionsInTx`). Le journal note chaque `question.created`, comme l'éditeur.
 
 ## Staging et clients préenregistrés
 
