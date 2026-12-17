@@ -26,7 +26,7 @@ Une personne dont les données ont été effacées, ou un événement anonymisé
 
 Rien de ce que prépare un assistant ne change l'événement ni n'envoie de message avant que vous le validiez dans benevol.app. Pour le retrouver :
 
-- l'assistant vous donne un lien direct vers la page de relecture, avec le nom de l'événement ;
+- l'assistant vous donne un lien direct vers la page de relecture, avec le nom de l'événement ; il peut aussi relire ses propositions en attente, même dans une nouvelle conversation, pour redonner le lien ou les corriger à votre demande ;
 - le **Tableau de bord**, rubrique **Ce qui demande votre attention**, liste chaque brouillon et chaque proposition en attente, sous le nom de l'événement concerné (un événement proposé porte la mention « proposé »).
 
 ## Préparer un message avec l'assistant

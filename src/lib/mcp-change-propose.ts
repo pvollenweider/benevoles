@@ -78,3 +78,52 @@ export async function proposeEventChanges(auth: ProposeAuth, input: ProposeInput
   if (input.eventId !== null) await logEvent({ eventId: input.eventId, actor: { type: "admin", id: auth.adminUserId }, action: "proposal.prepared", entityType: "McpChangeProposal", entityId: created.id })
   return { applied: false, proposalId: created.id, revision: created.revision, expiresAt, preview, eventTitle }
 }
+
+/**
+ * This assistant's pending proposals (staging trial of 17 December 2026): a new conversation could
+ * not revise a proposal, since revising sends the whole list again and nothing read it back. Only
+ * the grant's own, not expired: the ones `proposalId` may revise. Never another assistant's, never
+ * another organisation's. `eventId` narrows to one event; a proposed new event has none.
+ */
+export async function listOwnProposals(auth: ProposeAuth, input: { eventId?: string }, now = new Date()) {
+  const rows = await prisma.mcpChangeProposal.findMany({
+    where: { organizationId: auth.organizationId, grantId: auth.grantId, expiresAt: { gt: now }, ...(input.eventId ? { eventId: input.eventId } : {}) },
+    orderBy: { createdAt: "desc" },
+    take: MCP_LIMITS.proposalsPendingPerOrganisation,
+    select: { id: true, eventId: true, revision: true, preview: true, createdAt: true, expiresAt: true, event: { select: { title: true } } },
+  })
+  return rows.map((r) => ({
+    proposalId: r.id,
+    eventId: r.eventId,
+    eventTitle: proposalEventTitle(r),
+    revision: r.revision,
+    preview: r.preview as ProposalPreview,
+    createdAt: r.createdAt,
+    expiresAt: r.expiresAt,
+  }))
+}
+
+/** One pending proposal of this assistant, with its operations as stored: to revise it, send them back changed. */
+export async function getOwnProposal(auth: ProposeAuth, proposalId: string, now = new Date()) {
+  const r = await prisma.mcpChangeProposal.findFirst({
+    where: { id: proposalId, organizationId: auth.organizationId, grantId: auth.grantId, expiresAt: { gt: now } },
+    select: { id: true, eventId: true, revision: true, operations: true, preview: true, createdAt: true, expiresAt: true, event: { select: { title: true } } },
+  })
+  if (!r) throw new McpToolError("Proposition introuvable : elle a peut-être déjà été appliquée, rejetée ou a expiré, ou un autre assistant l'a faite (voir list_proposals).")
+  return {
+    proposalId: r.id,
+    eventId: r.eventId,
+    eventTitle: proposalEventTitle(r),
+    revision: r.revision,
+    operations: r.operations as unknown[],
+    preview: r.preview as ProposalPreview,
+    createdAt: r.createdAt,
+    expiresAt: r.expiresAt,
+  }
+}
+
+/** The event's name, or the one a new-event proposal gives it. */
+function proposalEventTitle(r: { eventId: string | null; preview: unknown; event: { title: string } | null }): string {
+  if (r.event) return r.event.title
+  return (r.preview as ProposalPreview | null)?.eventCreated?.title ?? "Nouvel événement"
+}
