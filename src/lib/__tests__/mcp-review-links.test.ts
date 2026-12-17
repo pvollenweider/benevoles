@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, expect, it } from "vitest"
-import { draftReviewUrl, proposalReviewUrl, reviewNext } from "@/lib/mcp-review-links"
+import { draftReviewUrl, proposalReviewUrl, proposedReply, reviewNext } from "@/lib/mcp-review-links"
 
 /** The review links the MCP tools return (#1742, staging trial of 17 December 2026). */
 describe("review links", () => {
@@ -25,3 +25,23 @@ describe("review links", () => {
     expect(reviewNext("draft", "Kermesse", url)).toContain("Rien n'a été envoyé")
   })
 })
+
+// Staging trial of 17 December 2026: only list_proposals and get_proposal gave a summary.
+describe("reply of a stored proposal", () => {
+  const expiresAt = new Date("2027-01-16T13:00:00Z")
+
+  it("gives the same summary as the read-back tools, the link and the next step, for changes", () => {
+    const r = proposedReply("https://www.benevol.app", "ev-1", { proposalId: "p-1", revision: 2, expiresAt, preview: { shiftsCreated: 1, shiftsEdited: 2 } as never, eventTitle: "Tournoi de foot junior" })
+    expect(r).toMatchObject({ applied: false, proposalId: "p-1", revision: 2, expiresAt: "2027-01-16T13:00:00.000Z", eventTitle: "Tournoi de foot junior", reviewUrl: "https://www.benevol.app/admin/events/ev-1/proposals/p-1" })
+    expect(r.summary).toBe("1 créneau ajouté, 2 modifiés.")
+    expect(r.next).toContain("Proposition enregistrée pour « Tournoi de foot junior »")
+  })
+
+  it("names the proposed event for a new one, with its own review page", () => {
+    const r = proposedReply("https://www.benevol.app", null, { proposalId: "p-2", revision: 1, expiresAt, preview: { eventCreated: { title: "Vide-grenier" }, shiftsCreated: 3, questionsCreated: 1 } as never, eventTitle: "Vide-grenier" })
+    expect(r.summary).toBe("Nouvel événement « Vide-grenier », 3 créneaux ajoutés, 1 question d'inscription ajoutée.")
+    expect(r.reviewUrl).toBe("https://www.benevol.app/admin/events/proposed/p-2")
+    expect(r.next).toContain("nouvel événement « Vide-grenier »")
+  })
+})
+

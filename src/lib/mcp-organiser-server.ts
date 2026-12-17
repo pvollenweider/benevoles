@@ -18,7 +18,7 @@ import { reportError } from "@/lib/report-error"
 import { prisma } from "@/lib/prisma"
 import { SITE_NAME } from "@/lib/seo-metadata"
 import { apexBaseUrl } from "@/lib/urls"
-import { draftReviewUrl, proposalReviewUrl, reviewNext } from "@/lib/mcp-review-links"
+import { draftReviewUrl, proposalReviewUrl, proposedReply, reviewNext } from "@/lib/mcp-review-links"
 
 /**
  * The organiser MCP server (#1742). Read tools on the token's organisation, and one tool that stores
@@ -199,7 +199,7 @@ export function buildOrganiserMcpServer(auth: McpAuth, countItems: ItemCounter =
 - {"op":"create_shift","roleName":"Buvette","label":"Service du soir","date":"AAAA-MM-JJ","startTime":"17:00","endTime":"21:00","capacity":5,"minVolunteers":2,"waitlistEnabled":true,"requiresApproval":false,"instructions":"…","sectorId" ou "sectorRef"} : fin avant le début = créneau de nuit ; un créneau d'un poste existant reste dans le secteur de ce poste (omettez alors le secteur) ;
 - {"op":"update_shift","shiftId":…,"set":{"label","date","startTime","endTime","capacity","minVolunteers" (null pour aucun),"waitlistEnabled","requiresApproval","instructions"}} (voir list_shifts) ;
 - {"op":"create_question","ref":"cle","label":"Taille de t-shirt","type":"text"|"yesno"|"single"|"multiple"|"number","options":["S","M","L"],"required":false,"minValue":0,"maxValue":10,"roleName":"Bar","displayScope":"event"|"roles","displayRoleNames":["Bar"],"parentId" ou "parentRef","showIfValues":["Oui"]} : une question du formulaire d'inscription, 5 au plus par événement ; options pour les choix (2 à 12) ; une question de suivi (parentId d'une question Oui / non ou à choix existante, ou parentRef d'une question créée avant) n'apparaît qu'après les réponses de showIfValues, un seul niveau ; roleName et displayRoleNames : des postes de l'événement ou de cette proposition.
-Pas d'annulation de créneau, pas de modification ni de suppression de question existante. Les places ne descendent jamais sous le nombre de personnes inscrites. Réponse : soit problems (une ligne par opération à corriger), soit proposalId, revision, un aperçu et reviewUrl, le lien de relecture à transmettre à l'organisateur. Pour corriger après une remarque de l'organisateur, renvoyez la liste complète avec proposalId : elle remplace la précédente. Quand l'horaire d'un créneau qui a des inscrits change, l'organisateur choisit à l'application de les prévenir par email. La proposition expire après 30 jours.`,
+Pas d'annulation de créneau, pas de modification ni de suppression de question existante. Les places ne descendent jamais sous le nombre de personnes inscrites. Réponse : soit problems (une ligne par opération à corriger), soit proposalId, revision, un aperçu, summary (le même résumé que list_proposals) et reviewUrl, le lien de relecture à transmettre à l'organisateur. Pour corriger après une remarque de l'organisateur, renvoyez la liste complète avec proposalId : elle remplace la précédente. Quand l'horaire d'un créneau qui a des inscrits change, l'organisateur choisit à l'application de les prévenir par email. La proposition expire après 30 jours.`,
     inputSchema: {
       eventId,
       operations: z.array(z.record(z.string(), z.unknown())).max(MCP_PROPOSAL_MAX_OPERATIONS).describe("Opérations, dans l'ordre"),
@@ -209,16 +209,7 @@ Pas d'annulation de créneau, pas de modification ni de suppression de question 
   }, async (args) => answer(async () => {
     const result = await proposeEventChanges(auth, args)
     if ("problems" in result) return { applied: false, problems: result.problems, next: "Rien n'a été enregistré : corrigez les opérations indiquées (index = position dans la liste, à partir de 0) et renvoyez la liste complète." }
-    return {
-      applied: false,
-      proposalId: result.proposalId,
-      revision: result.revision,
-      expiresAt: result.expiresAt.toISOString(),
-      preview: result.preview,
-      eventTitle: result.eventTitle,
-      reviewUrl: proposalReviewUrl(apexBaseUrl(), args.eventId, result.proposalId),
-      next: reviewNext("changes", result.eventTitle, proposalReviewUrl(apexBaseUrl(), args.eventId, result.proposalId)),
-    }
+    return proposedReply(apexBaseUrl(), args.eventId, result)
   }))
 
   server.registerTool("propose_new_event", {
@@ -228,7 +219,7 @@ Pas d'annulation de créneau, pas de modification ni de suppression de question 
 - puis {"op":"create_sector","ref":"cle","name":"Bar"} si l'organisation utilise les secteurs ;
 - puis {"op":"create_shift", …} comme pour propose_event_changes, avec sectorRef pour un secteur créé ici (pas de sectorId : l'événement n'existe pas encore), et une date entre startDate et endDate ;
 - puis {"op":"create_question", …} comme pour propose_event_changes, avec parentRef pour une question de suivi.
-Pas de modification ni d'annulation : l'événement n'a encore rien. Réponse : soit problems (une ligne par opération à corriger), soit proposalId, revision, un aperçu et reviewUrl, le lien de relecture à transmettre à l'organisateur. Pour corriger, renvoyez la liste complète avec proposalId : elle remplace la précédente. La proposition expire après 30 jours.`,
+Pas de modification ni d'annulation : l'événement n'a encore rien. Réponse : soit problems (une ligne par opération à corriger), soit proposalId, revision, un aperçu, summary (le même résumé que list_proposals) et reviewUrl, le lien de relecture à transmettre à l'organisateur. Pour corriger, renvoyez la liste complète avec proposalId : elle remplace la précédente. La proposition expire après 30 jours.`,
     inputSchema: {
       operations: z.array(z.record(z.string(), z.unknown())).max(MCP_PROPOSAL_MAX_OPERATIONS).describe("Opérations, dans l'ordre : create_event d'abord"),
       proposalId: z.string().min(1).max(64).optional().describe("Pour réviser une proposition en attente faite par cet assistant"),
@@ -237,16 +228,7 @@ Pas de modification ni d'annulation : l'événement n'a encore rien. Réponse : 
   }, async (args) => answer(async () => {
     const result = await proposeEventChanges(auth, { eventId: null, ...args })
     if ("problems" in result) return { applied: false, problems: result.problems, next: "Rien n'a été enregistré : corrigez les opérations indiquées (index = position dans la liste, à partir de 0) et renvoyez la liste complète." }
-    return {
-      applied: false,
-      proposalId: result.proposalId,
-      revision: result.revision,
-      expiresAt: result.expiresAt.toISOString(),
-      preview: result.preview,
-      eventTitle: result.eventTitle,
-      reviewUrl: proposalReviewUrl(apexBaseUrl(), null, result.proposalId),
-      next: reviewNext("new_event", result.eventTitle, proposalReviewUrl(apexBaseUrl(), null, result.proposalId)),
-    }
+    return proposedReply(apexBaseUrl(), null, result)
   }))
 
   server.registerTool("list_proposals", {
