@@ -11,7 +11,7 @@ vi.mock("@/lib/auth-guard", () => ({ requireSuperAdmin: async () => ({ db: {}, s
 
 import { prisma } from "@/lib/prisma"
 import { MCP_GLOBAL_SETTING_KEY, setMcpGlobalSwitch } from "@/lib/mcp-global-switch"
-import { createAuthorizationCode, revokeMcpAccess } from "@/lib/mcp-oauth-store"
+import { createAuthorizationCode, exchangeAuthorizationCode, revokeMcpAccess } from "@/lib/mcp-oauth-store"
 import { PATCH as patchOrganization } from "@/app/api/super-admin/organizations/[id]/route"
 
 const url = process.env.DATABASE_URL
@@ -97,5 +97,21 @@ describe.skipIf(!url)("MCP authorisations follow the organisation's state (audit
     // A second « on » keeps the opening date: it must not kill the tokens issued since.
     const again = await prisma.$transaction((tx) => setMcpGlobalSwitch(tx, true))
     expect(again).toEqual({ state: "already_open", since: on.state === "opened" ? on.since : null })
+  })
+
+  it("an authorisation code replayed after its exchange deletes the pair it issued, under the code's row lock", async () => {
+    const s = await space("replay")
+    const verifier = "v".repeat(43)
+    const challenge = (await import("node:crypto")).createHash("sha256").update(verifier).digest("base64url")
+    const r = await createAuthorizationCode({
+      adminUserId: s.admin.id, organizationId: s.org.id, sessionVersion: s.admin.sessionVersion, clientId: CLIENT, clientName: "Claude",
+      scopes: ["read:events"], redirectUri: "https://claude.ai/api/mcp/auth_callback", codeChallenge: challenge, resource: "https://www.benevol.app/api/mcp",
+    })
+    if (!r.ok) throw new Error(r.reason)
+    const input = { code: r.code, clientId: CLIENT, redirectUri: "https://claude.ai/api/mcp/auth_callback", codeVerifier: verifier, resource: null }
+    expect((await exchangeAuthorizationCode(input, "https://www.benevol.app/api/mcp")).ok).toBe(true)
+    expect(await prisma.mcpToken.count({ where: { grant: { organizationId: s.org.id } } })).toBe(2)
+    expect(await exchangeAuthorizationCode(input, "https://www.benevol.app/api/mcp")).toMatchObject({ ok: false, error: "invalid_grant" })
+    expect(await prisma.mcpToken.count({ where: { grant: { organizationId: s.org.id } } })).toBe(0)
   })
 })

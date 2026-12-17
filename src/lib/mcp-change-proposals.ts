@@ -139,7 +139,11 @@ export type ProposalBaseline = {
   sectors: Record<string, { name: string; archived: boolean }>
   postes: Record<string, { sectorId: string | null; exists: boolean }>
   sectorsAdopted: boolean
-  /** The event's active questions when the proposal adds some (lot 5c): ids, sorted. */
+  /**
+   * The event's active questions when the proposal adds some (lot 5c), sorted: `id:fingerprint`,
+   * so a question reworded or given other choices between review and apply (a follow-up hangs on
+   * its answers) makes the proposal « moved » (security review of 17 December 2026).
+   */
   questions?: string[]
   /** A new event (lot 5b): whether its sectors would be on, from the organisation's default. */
   newEvent?: { sectorsEnabled: boolean }
@@ -225,7 +229,7 @@ export async function checkProposal(db: Db, organizationId: string, eventId: str
   const questions: QuestionCandidate[] = asksQuestions
     ? await db.eventQuestion.findMany({ where: { eventId, archivedAt: null }, select: { id: true, label: true, type: true, options: true, parentId: true } })
     : []
-  const baseline: ProposalBaseline = { shifts: {}, sectors: {}, postes: {}, sectorsAdopted: Boolean(event.sectorsAdoptedAt), ...(asksQuestions ? { questions: questions.map((q) => q.id).sort() } : {}) }
+  const baseline: ProposalBaseline = { shifts: {}, sectors: {}, postes: {}, sectorsAdopted: Boolean(event.sectorsAdoptedAt), ...(asksQuestions ? { questions: questions.map(questionBaseline).sort() } : {}) }
   const preview: ProposalPreview = { sectorsCreated: 0, sectorsRenamed: 0, shiftsCreated: 0, shiftsEdited: 0, ...(asksQuestions ? { questionsCreated: 0 } : {}), rescheduledWithPeople: [] }
   const problems = checkOperations(operations, { startDate: event.startDate, endDate: event.endDate, sectors, edited, committed, live, questions, sectorsUsable: Boolean(event.sectorsAdoptedAt) || event.sectorsEnabled }, baseline, preview)
   if (problems.length > 0) return { ok: false, problems }
@@ -408,6 +412,12 @@ function checkOperations(operations: ProposalOperation[], ctx: CheckContext, bas
     if (moves && people > 0) preview.rescheduledWithPeople.push({ shiftId: o.shiftId, label: shift.label as string, date: dayOf(shift.date as Date), people })
   })
   return problems
+}
+
+/** One active question in the baseline: its id and what a follow-up depends on (wording, type, choices, its own parent). */
+export function questionBaseline(q: { id: string; label: string; type: string; options: string[]; parentId: string | null }): string {
+  const fingerprint = createHash("sha256").update(JSON.stringify([q.label, q.type, q.options, q.parentId])).digest("base64url").slice(0, 16)
+  return `${q.id}:${fingerprint}`
 }
 
 /** The same starting state at apply as at review, compared as text with a fixed key order. */

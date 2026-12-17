@@ -200,8 +200,15 @@ export async function exchangeAuthorizationCode(
   const family = randomUUID()
   const claimed = await prisma.mcpAuthCode.updateMany({ where: { codeHash, usedAt: null }, data: { usedAt: now, family } })
   if (claimed.count !== 1) {
-    const used = await prisma.mcpAuthCode.findUnique({ where: { codeHash }, select: { family: true } })
-    if (used?.family) await prisma.mcpToken.deleteMany({ where: { family: used.family } })
+    // Under the code's row lock, like the issuance below: a replay arriving before the first exchange
+    // issued its pair clears the family, so that exchange issues nothing; one arriving after deletes
+    // the pair (security review of 17 December 2026).
+    await prisma.$transaction(async (tx) => {
+      const used = await lockCodeFamily(tx, codeHash)
+      if (!used) return
+      await tx.mcpToken.deleteMany({ where: { family: used } })
+      await tx.mcpAuthCode.updateMany({ where: { codeHash }, data: { family: null } })
+    })
     return invalidGrant("invalid or used code")
   }
   if (row.expiresAt <= now) return invalidGrant("expired code")
@@ -213,7 +220,19 @@ export async function exchangeAuthorizationCode(
   if (!grantStillValid(row.grant, issuedSinceSwitch(row.createdAt, await mcpGlobalSwitch()))) return invalidGrant("authorisation no longer valid")
   const scopes = scopesAllowedByOrganisation(effectiveScopes(row.scopes, row.grant.scopes), row.grant.organization.mcpPersonalDataAllowed === true)
   if (scopes.length === 0) return { ok: false, error: "invalid_scope", description: "no scope left" }
-  return { ok: true, tokens: await issuePair(prisma, row.grant.id, { id: family, createdAt: now }, scopes, row.resource, now) }
+  const tokens = await prisma.$transaction(async (tx) => {
+    // A replay since the claim cleared the family: the code was intercepted, nothing is issued.
+    if ((await lockCodeFamily(tx, codeHash)) !== family) return null
+    return issuePair(tx, row.grant.id, { id: family, createdAt: now }, scopes, row.resource, now)
+  })
+  if (!tokens) return invalidGrant("invalid or used code")
+  return { ok: true, tokens }
+}
+
+/** Locks a used code's row and gives the family it issued, or null once a replay revoked it. */
+async function lockCodeFamily(tx: Pick<typeof prisma, "$queryRaw">, codeHash: string): Promise<string | null> {
+  const rows = await tx.$queryRaw<{ family: string | null }[]>`SELECT "family" FROM "McpAuthCode" WHERE "codeHash" = ${codeHash} FOR UPDATE`
+  return rows[0]?.family ?? null
 }
 
 /**
