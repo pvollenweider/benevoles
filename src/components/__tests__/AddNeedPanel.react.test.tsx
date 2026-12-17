@@ -203,61 +203,30 @@ describe("AddNeedPanel", () => {
       .mockResolvedValueOnce({
         ok: true,
         status: 200,
-        json: async () => {
-          throw new SyntaxError("Unexpected end of JSON input");
-        },
+        json: async () => { throw new SyntaxError("Unexpected end of JSON input") },
       })
-      .mockResolvedValueOnce(
-        json({ board: emptyBoard, today: shift.date, refreshedAt: "14h01" }),
-      );
-    submitOnBoard();
+      .mockResolvedValueOnce(json({ board: emptyBoard, today: shift.date, refreshedAt: "14h01" }))
+    submitOnBoard()
 
-    expect(
-      await screen.findByText(
-        "Aucun nouveau créneau correspondant ne figure sur le tableau. Vous pouvez réessayer.",
-      ),
-    ).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(fetchMock).toHaveBeenNthCalledWith(
-      2,
-      "/api/admin/events/evt-1/day-of",
-      expect.anything(),
-    );
-    expect(
-      screen.getByRole("button", { name: "Ajouter le créneau" }),
-    ).not.toHaveAttribute("aria-disabled");
-  });
+    expect(await screen.findByText("Aucun nouveau créneau correspondant ne figure sur le tableau. Vous pouvez réessayer.")).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(fetchMock).toHaveBeenNthCalledWith(2, "/api/admin/events/evt-1/day-of", expect.anything())
+    expect(screen.getByRole("button", { name: "Ajouter le créneau" })).not.toHaveAttribute("aria-disabled")
+  })
 
   it.each([
     ["an empty object", {}],
     ["a null body", null],
-  ])(
-    "checks the board when the create response is a 200 with %s",
-    async (_name, body) => {
-      fetchMock
-        .mockResolvedValueOnce(json(body))
-        .mockResolvedValueOnce(
-          json({
-            board: emptyBoard,
-            today: shift.date,
-            refreshedAt: "14h01",
-          }),
-        );
-      submitOnBoard();
+  ])("checks the board when the create response is a 200 with %s", async (_name, body) => {
+    fetchMock
+      .mockResolvedValueOnce(json(body))
+      .mockResolvedValueOnce(json({ board: emptyBoard, today: shift.date, refreshedAt: "14h01" }))
+    submitOnBoard()
 
-      expect(
-        await screen.findByText(
-          "Aucun nouveau créneau correspondant ne figure sur le tableau. Vous pouvez réessayer.",
-        ),
-      ).toBeInTheDocument();
-      expect(fetchMock).toHaveBeenCalledTimes(2);
-      expect(fetchMock).toHaveBeenNthCalledWith(
-        2,
-        "/api/admin/events/evt-1/day-of",
-        expect.anything(),
-      );
-    },
-  );
+    expect(await screen.findByText("Aucun nouveau créneau correspondant ne figure sur le tableau. Vous pouvez réessayer.")).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(fetchMock).toHaveBeenNthCalledWith(2, "/api/admin/events/evt-1/day-of", expect.anything())
+  })
 
   it("confirms the shift on the board after a 200 with an empty body, with a single POST", async () => {
     vi.useFakeTimers({ toFake: ["Date"] })

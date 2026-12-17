@@ -288,8 +288,8 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
         return
       }
       if (!hasCreatedShift(data)) {
-        await verifyNeed({ need, previousBoard: board });
-        return;
+        await verifyNeed({ need, previousBoard: board })
+        return
       }
       const shift: CreatedShift = {
         id: data.id,
