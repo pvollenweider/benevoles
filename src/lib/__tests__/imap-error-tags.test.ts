@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, expect, it } from "vitest"
-import { imapErrorTags } from "../imap-error-tags"
+import { imapErrorTags, isTransientImapFailure } from "../imap-error-tags"
 
 // What imapflow puts on the error of a refused command (NO or BAD): the status, the compiled
 // command with its tag, and the response code of the server when it gives one.
@@ -55,3 +55,14 @@ describe("imapErrorTags", () => {
     expect(imapErrorTags(undefined)).toEqual({})
   })
 })
+
+describe("isTransientImapFailure", () => {
+  it("is true for UNAVAILABLE and a closed connection, false for a refused password or any other error", () => {
+    expect(isTransientImapFailure({ responseStatus: "NO", serverResponseCode: "UNAVAILABLE" })).toBe(true)
+    expect(isTransientImapFailure({ responseStatus: "BYE" })).toBe(true)
+    expect(isTransientImapFailure({ responseStatus: "NO", serverResponseCode: "AUTHENTICATIONFAILED", authenticationFailed: true })).toBe(false)
+    expect(isTransientImapFailure(new Error("Command failed"))).toBe(false)
+    expect(isTransientImapFailure(null)).toBe(false)
+  })
+})
+
