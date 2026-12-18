@@ -289,6 +289,14 @@ spec:
                   name: benevoles-secret
                   key: VIDEO_MEDIA_BASE_URL
                   optional: true
+            # AI assistants (#1742): clients registered by the operator (deploy.yml writes the list,
+            # Claude Code only). Optional: without it, only clients with a metadata document connect.
+            - name: MCP_PREREGISTERED_CLIENTS
+              valueFrom:
+                secretKeyRef:
+                  name: benevoles-secret
+                  key: MCP_PREREGISTERED_CLIENTS
+                  optional: true
             - name: SIGNUP
               valueFrom:
                 secretKeyRef:

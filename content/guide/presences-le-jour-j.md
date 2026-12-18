@@ -49,7 +49,7 @@ Dans un événement organisé par secteurs, le champ **Secteur**, au-dessus de l
 
 ## Depuis les inscriptions
 
-Sans terminal ni badge : dans les [inscriptions](suivre-les-inscriptions.md), sélectionnez les lignes des personnes arrivées et cliquez **Marquer présents**. Un badge **Présent** apparaît sur la ligne, le compteur « N présents sur M inscrits » se met à jour, et l'action est notée dans le journal. **Annuler la présence** retire la marque (sélection de lignes déjà marquées). Seules les inscriptions confirmées peuvent être marquées.
+Sans terminal ni badge : dans les [inscriptions](suivre-les-inscriptions.md), sélectionnez les lignes des personnes arrivées et cliquez **Marquer présents**. Un badge **Présent** apparaît sur la ligne, le compteur « N présents sur M inscrits » se met à jour, et l'action est notée dans le journal. **Annuler la présence** retire la marque (sélection de lignes déjà marquées). Seules les inscriptions confirmées peuvent être marquées. Si une partie de la sélection n'a pas été modifiée (déjà marquée sur un autre téléphone, ou inscription changée de créneau ou retirée entre-temps), le message qui suit l'action en donne le nombre et la raison.
 
 De la même façon, **Marquer absents** note l'absence des personnes sélectionnées qui ne sont pas encore marquées : un badge **Absent** apparaît sur la ligne et le compteur devient « N présents sur M inscrits, K absents ». **Annuler l'absence** retire la note. Une personne marquée présente n'est pas marquée absente par la même action, ni l'inverse : annulez d'abord la marque en place.
 

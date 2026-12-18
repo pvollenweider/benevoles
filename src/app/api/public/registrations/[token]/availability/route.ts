@@ -7,7 +7,7 @@ import { ORG_LIFECYCLE_SELECT, orgLinksOpen } from "@/lib/org-lifecycle"
 import { orgUnavailableResponse } from "@/lib/org-lifecycle-response"
 import { recordTokenMiss, tokenLookupsBlocked, tokenUseAllowed } from "@/lib/token-rate-limit"
 import { registrationToken } from "@/lib/token-vault"
-import { validationError } from "@/lib/api-error"
+import { notFoundResponse, tooManyRequestsResponse, validationError } from "@/lib/api-error"
 import { availabilitySchema } from "@/lib/availability"
 
 /**
@@ -16,7 +16,7 @@ import { availabilitySchema } from "@/lib/availability"
  */
 export async function PATCH(req: Request, { params }: { params: Promise<{ token: string }> }) {
   // Failed lookups count per IP, valid use per link (#609).
-  if (await tokenLookupsBlocked(req)) return NextResponse.json({ error: "Trop de tentatives." }, { status: 429 })
+  if (await tokenLookupsBlocked(req)) return tooManyRequestsResponse()
 
   const parsed = availabilitySchema.safeParse(await req.json().catch(() => ({})))
   if (!parsed.success) return validationError(parsed.error, { useIssueMessage: true })
@@ -28,16 +28,16 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ token:
   })
   if (!registration) {
     await recordTokenMiss(req)
-    return NextResponse.json({ error: "Lien invalide ou inscription annulée." }, { status: 404 })
+    return notFoundResponse("Lien invalide ou inscription annulée.")
   }
   if (!orgLinksOpen(registration.event.organization)) return orgUnavailableResponse()
-  if (!(await tokenUseAllowed(token, "availability"))) return NextResponse.json({ error: "Trop de tentatives." }, { status: 429 })
+  if (!(await tokenUseAllowed(token, "availability"))) return tooManyRequestsResponse()
 
   // Conditional write (#516): a record erased since the lookup above (its links are regenerated,
   // but this request already resolved one) is never written to. Postgres re-checks the condition
   // on the row once the erasure's lock is released, so the two can't interleave.
   const { count } = await prisma.volunteer.updateMany({ where: { id: registration.volunteerId, erasedAt: null }, data: parsed.data })
-  if (count === 0) return NextResponse.json({ error: "Lien invalide ou inscription annulée." }, { status: 404 })
+  if (count === 0) return notFoundResponse("Lien invalide ou inscription annulée.")
   const volunteer = await prisma.volunteer.findUniqueOrThrow({
     where: { id: registration.volunteerId },
     select: { availabilityPeriods: true, availabilityNote: true },

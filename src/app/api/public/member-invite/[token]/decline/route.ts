@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { headers } from "next/headers"
 import { prisma } from "@/lib/prisma"
 import { ORG_LIFECYCLE_SELECT, orgLinksOpen } from "@/lib/org-lifecycle"
@@ -12,7 +13,7 @@ import { linkToken } from "@/lib/token-vault"
 import { logEvent } from "@/lib/event-log"
 
 /** One answer for every refusal: an unknown, revoked or foreign invitation looks the same (#541). */
-const invalid = () => NextResponse.json({ error: "Lien invalide" }, { status: 404 })
+const invalid = () => notFoundResponse("Lien invalide")
 
 /** A handful of confirmations per hour is plenty for one real person; above that, token guessing. */
 const MEMBER_INVITE_DECLINE_PER_HOUR = 10
@@ -30,7 +31,7 @@ export async function POST(
   { params }: { params: Promise<{ token: string }> },
 ) {
   const rl = await rateLimit(getClientIp(req), "member-invite-decline", MEMBER_INVITE_DECLINE_PER_HOUR, 60 * 60 * 1000)
-  if (!rl.ok) return NextResponse.json({ error: "Trop de tentatives." }, { status: 429 })
+  if (!rl.ok) return tooManyRequestsResponse()
 
   const { token } = await params
   const url = new URL(req.url)

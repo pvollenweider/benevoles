@@ -4,6 +4,7 @@
 import { NextResponse } from "next/server"
 import { inviteLink } from "@/lib/invite-link"
 import { requireSuperAdmin } from "@/lib/auth-guard"
+import { notFoundResponse } from "@/lib/api-error"
 import { prisma } from "@/lib/prisma"
 import { sendNotification } from "@/lib/notifications"
 import { generateToken } from "@/lib/utils"
@@ -34,10 +35,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     },
   })
 
-  if (!org) return NextResponse.json({ error: "Organisation introuvable." }, { status: 404 })
+  if (!org) return notFoundResponse("Organisation introuvable.")
 
   const admin = org.admins[0]
-  if (!admin) return NextResponse.json({ error: "Aucun compte en attente d'activation." }, { status: 404 })
+  if (!admin) return notFoundResponse("Aucun compte en attente d'activation.")
 
   // Only the hash is stored (#269), so a resend issues a fresh link (and a fresh 7-day window);
   // the previous link stops working.
@@ -49,7 +50,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     where: { id: admin.id, ...NEVER_ACTIVATED_WHERE },
     data: { setupTokenHash: hashToken(setupToken), setupTokenExpiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) },
   })
-  if (count === 0) return NextResponse.json({ error: "Aucun compte en attente d'activation." }, { status: 404 })
+  if (count === 0) return notFoundResponse("Aucun compte en attente d'activation.")
 
   // Read at request time: Next inlines direct NEXT_PUBLIC_* accesses at build time.
   const inviteUrl = inviteLink(configuredAppUrl(), setupToken)

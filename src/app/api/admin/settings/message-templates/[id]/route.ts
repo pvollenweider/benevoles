@@ -3,7 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { requireOrgSession } from "@/lib/auth-guard"
-import { validationError } from "@/lib/api-error"
+import { notFoundResponse, validationError } from "@/lib/api-error"
 import { adminActor, logOrgEvent } from "@/lib/org-log"
 import { templateSchema } from "@/lib/message-template"
 
@@ -19,7 +19,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   // The scoped client makes a template of another organisation look like a missing one.
   const existing = await db.messageTemplate.findFirst({ where: { id }, select: { id: true } })
-  if (!existing) return NextResponse.json({ error: "Modèle introuvable" }, { status: 404 })
+  if (!existing) return notFoundResponse("Modèle introuvable")
 
   // A client from before the category column (#1414) does not send one: keep the stored category
   // instead of resetting it to « Autres ».
@@ -40,7 +40,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   const { id } = await params
 
   const existing = await db.messageTemplate.findFirst({ where: { id }, select: { id: true } })
-  if (!existing) return NextResponse.json({ error: "Modèle introuvable" }, { status: 404 })
+  if (!existing) return notFoundResponse("Modèle introuvable")
   await db.messageTemplate.delete({ where: { id } })
   await logOrgEvent({ organizationId, actor: adminActor(guard.session), action: "template.deleted", entityType: "MessageTemplate", entityId: id })
   return NextResponse.json({ ok: true })

@@ -36,8 +36,12 @@ describe("one path to SMTP (#810)", () => {
   })
 })
 
-const m = vi.hoisted(() => ({ send: vi.fn(), verdict: vi.fn(), allowance: vi.fn() }))
+const m = vi.hoisted(() => ({ send: vi.fn(), verdict: vi.fn(), allowance: vi.fn(), counter: vi.fn(), limitHit: vi.fn() }))
 vi.mock("@/lib/notifications/channels/email", () => ({ emailChannel: { send: m.send } }))
+// The held and dropped paths count and record the limit hit in the database: mocked, so this unit
+// test never opens a Prisma connection (without a local database it hung until the 5 s timeout).
+vi.mock("@/lib/usage-stats", () => ({ bumpPlatformCounter: m.counter }))
+vi.mock("@/lib/notifications/limit-hits", () => ({ recordLimitHit: m.limitHit }))
 vi.mock("@/lib/notifications/org-send-guard", () => ({ organizationSendingState: async (...a: unknown[]) => ({ refused: await m.verdict(...a), unreviewedAutoApproval: false }) }))
 vi.mock("@/lib/notifications/send-limits", () => ({ takeSendAllowance: m.allowance }))
 
@@ -70,5 +74,6 @@ describe("sendNotification checks before sending (#810)", () => {
     m.allowance.mockResolvedValueOnce({ ok: false, limit: "recipient_per_hour", drop: true })
     expect(await sendNotification(payload)).toMatchObject({ ok: false, blocked: true })
     expect(m.send).not.toHaveBeenCalled()
+    expect(m.counter.mock.calls.map(([name]) => name)).toEqual(["emails_held", "emails_dropped"])
   })
 })

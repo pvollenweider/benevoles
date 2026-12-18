@@ -12,6 +12,7 @@ const m = vi.hoisted(() => ({
   blockFindUnique: vi.fn(),
   blockDelete: vi.fn(),
   cancel: vi.fn(),
+  grantDeleteMany: vi.fn(async () => ({ count: 0 })),
 }))
 vi.mock("@/lib/auth-guard", () => ({ requireSuperAdmin: m.guard }))
 vi.mock("@/lib/notifications/org-send-guard", () => ({ cancelPendingOutboxForOrganization: m.cancel }))
@@ -26,6 +27,7 @@ vi.mock("@/lib/prisma", () => {
     volunteer: { findMany: vi.fn().mockResolvedValue([]), deleteMany: vi.fn() },
     adminUser: { findMany: vi.fn().mockResolvedValue([]), deleteMany: vi.fn(), updateMany: vi.fn() },
     signupBlock: { upsert: m.blockUpsert, findUnique: m.blockFindUnique, delete: m.blockDelete },
+    mcpGrant: { deleteMany: m.grantDeleteMany },
   }
   return { prisma: { ...tx, organization: { ...tx.organization, findUnique: m.orgFindUnique }, $transaction: async (fn: (t: typeof tx) => unknown) => fn(tx) } }
 })
@@ -53,6 +55,8 @@ describe("operator log: organisations", () => {
       expect.objectContaining({ action: "organization.suspended", target: "Fête (fete)", detail: "Envoi de spam", actorId: "sa-1", actorLabel: "Opérateur" }),
       expect.objectContaining({ action: "organization.suspension_lifted", detail: null }),
     ])
+    // Audit A4: the suspension deletes the assistants' authorisations, its lifting brings none back.
+    expect(m.grantDeleteMany.mock.calls).toEqual([[{ where: { organizationId: "org-1" } }]])
   })
 
   it("logs a deactivation and a reactivation, never a rename", async () => {
@@ -64,6 +68,8 @@ describe("operator log: organisations", () => {
     m.orgFindUnique.mockResolvedValueOnce(org)
     await PATCH(json("PATCH", { name: "Fête du village" }), params("org-1"))
     expect(logged().map((d) => d.action)).toEqual(["organization.deactivated", "organization.reactivated"])
+    // Audit A4: only the deactivation deletes the assistants' authorisations.
+    expect(m.grantDeleteMany.mock.calls).toEqual([[{ where: { organizationId: "org-1" } }]])
     // #811: reactivated by the operator, no longer a space deactivated for inactivity, links spent.
     expect(m.orgUpdate.mock.calls[0][0].data).not.toHaveProperty("inactivityDeactivatedAt")
     expect(m.orgUpdate.mock.calls[1][0].data).toMatchObject({ active: true, inactivityDeactivatedAt: null })

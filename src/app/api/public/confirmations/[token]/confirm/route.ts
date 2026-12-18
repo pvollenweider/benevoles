@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { tooManyRequestsResponse } from "@/lib/api-error"
 import { rateLimit, getClientIp } from "@/lib/rate-limit"
 import { orgUnavailableResponse } from "@/lib/org-lifecycle-response"
 import { confirmSignupConfirmation } from "@/lib/signup-confirmation-server"
@@ -14,7 +15,7 @@ import { confirmSignupConfirmation } from "@/lib/signup-confirmation-server"
  */
 export async function POST(req: Request, { params }: { params: Promise<{ token: string }> }) {
   const rl = await rateLimit(getClientIp(req), "signup-email-confirm", 20, 60 * 60 * 1000)
-  if (!rl.ok) return NextResponse.json({ error: "Trop de requêtes. Réessaie dans un moment." }, { status: 429 })
+  if (!rl.ok) return tooManyRequestsResponse("Trop de requêtes. Réessaie dans un moment.")
 
   const { token } = await params
   if (!token) return NextResponse.json({ error: "Lien invalide ou expiré.", code: "invalid" }, { status: 404 })

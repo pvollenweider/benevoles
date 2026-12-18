@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { prisma } from "@/lib/prisma"
 import { ORG_LIFECYCLE_SELECT, orgLinksOpen } from "@/lib/org-lifecycle"
 import { orgUnavailableResponse } from "@/lib/org-lifecycle-response"
@@ -22,7 +23,7 @@ import { orgBaseUrl } from "@/lib/urls"
 // the sector is gone on the next request (B02). Never internal notes nor question answers.
 export async function GET(req: Request, { params }: { params: Promise<{ token: string }> }) {
   const rl = await rateLimit(getClientIp(req), "leader-token-read", 30, 60 * 60 * 1000)
-  if (!rl.ok) return NextResponse.json({ error: "Trop de tentatives." }, { status: 429 })
+  if (!rl.ok) return tooManyRequestsResponse()
 
   const { token } = await params
 
@@ -30,12 +31,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
     where: linkToken.where(token),
     include: { event: { select: { id: true, title: true, slug: true, publicStatus: true, sectorsEnabled: true, sectorsAdoptedAt: true, organization: { select: { ...ORG_LIFECYCLE_SELECT, slug: true } } } } },
   })
-  if (!leader) return NextResponse.json({ error: "Lien introuvable." }, { status: 404 })
+  if (!leader) return notFoundResponse("Lien introuvable.")
   // No roster at all while the organisation is deactivated or suspended.
   if (!orgLinksOpen(leader.event.organization)) return orgUnavailableResponse()
 
   const scope = leaderScopeOf(leader)
-  if (!scope) return NextResponse.json({ error: "Lien introuvable." }, { status: 404 })
+  if (!scope) return notFoundResponse("Lien introuvable.")
 
   let scopeName: string
   let roles: string[]
@@ -45,7 +46,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
   } else {
     // The leader's sector, of this event only.
     const sector = await prisma.sector.findFirst({ where: { id: scope.sectorId, eventId: leader.eventId }, select: { name: true } })
-    if (!sector) return NextResponse.json({ error: "Lien introuvable." }, { status: 404 })
+    if (!sector) return notFoundResponse("Lien introuvable.")
     scopeName = sector.name
     roles = scopeRoleNames(leader, await loadPosteSectors(prisma, leader.eventId))
   }

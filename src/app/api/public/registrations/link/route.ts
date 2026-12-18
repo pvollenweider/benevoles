@@ -11,7 +11,7 @@ import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { ensureOrgLink, type OrgLinkDb } from "@/lib/org-link"
 import { sendOrgLinkNow } from "@/lib/org-link-send"
 import { LINK_REQUEST_RESPONSE } from "@/lib/personal-link"
-import { validationError } from "@/lib/api-error"
+import { tooManyRequestsResponse, validationError } from "@/lib/api-error"
 import { reportError } from "@/lib/report-error"
 import { withResponseFloor } from "@/lib/response-floor"
 
@@ -30,7 +30,7 @@ export async function POST(req: Request) {
 
 async function handle(req: Request): Promise<Response> {
   const rl = await rateLimit(getClientIp(req), "reg-link-request", 5, 60 * 60 * 1000)
-  if (!rl.ok) return NextResponse.json({ error: "Trop de tentatives. Réessaie dans une heure." }, { status: 429 })
+  if (!rl.ok) return tooManyRequestsResponse("Trop de tentatives. Réessaie dans une heure.")
 
   const parsed = schema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) return validationError(parsed.error, { useIssueMessage: true })

@@ -12,6 +12,8 @@
 
 # testing
 /coverage
+# SonarQube local scanner work dir
+/.scannerwork
 /playwright-report
 /test-results
 /blob-report

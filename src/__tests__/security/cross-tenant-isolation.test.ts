@@ -1310,6 +1310,76 @@ describe("Shifts — cross-tenant isolation", () => {
     expect(db.registration.findMany).not.toHaveBeenCalled()
   })
 
+  it("DELETE /api/admin/events/[id]/assistant-drafts/[draftId] deletes nothing of org B and answers 409 (#1742 lot 4)", async () => {
+    const { DELETE } = await import("@/app/api/admin/events/[id]/assistant-drafts/[draftId]/route")
+    // The org-scoped client never matches a row of another organisation.
+    const deleteMany = vi.fn().mockResolvedValue({ count: 0 })
+    const db = { ...mockScopedDb(), mcpMessageDraft: { deleteMany } }
+    requireOrgSessionMock.mockResolvedValue({ db, organizationId: ORG_A, session: SESSION_A })
+    const res = await DELETE(makeRequest("/api/admin/events/evt-b/assistant-drafts/dr-b", "DELETE"), { params: Promise.resolve({ id: "evt-b", draftId: "dr-b" }) })
+    expect(res.status).toBe(409)
+    expect(deleteMany).toHaveBeenCalledWith({ where: { id: "dr-b", eventId: "evt-b" } })
+  })
+
+  it("POST /api/admin/events/[id]/assistant-proposals/[proposalId]/apply applies nothing of org B: 409, no lock, no write (#1742 lot 5)", async () => {
+    const { POST } = await import("@/app/api/admin/events/[id]/assistant-proposals/[proposalId]/apply/route")
+    // The proposal is looked up with organisation A and event B: never found.
+    const findFirst = vi.fn().mockResolvedValue(null)
+    const deleteMany = vi.fn()
+    const queryRaw = vi.fn()
+    const tx = { mcpChangeProposal: { findFirst, deleteMany }, $queryRaw: queryRaw, shift: { update: vi.fn(), create: vi.fn() } }
+    const db = { ...mockScopedDb(), $transaction: vi.fn(async (fn: (t: unknown) => unknown) => fn(tx)) }
+    requireOrgSessionMock.mockResolvedValue({ db, organizationId: ORG_A, session: SESSION_A })
+    const res = await POST(makeRequest("/api/admin/events/evt-b/assistant-proposals/pr-b/apply", "POST", { revision: 1, digest: "a".repeat(64), notify: true }), { params: Promise.resolve({ id: "evt-b", proposalId: "pr-b" }) })
+    expect(res.status).toBe(409)
+    expect(findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ id: "pr-b", organizationId: ORG_A, eventId: "evt-b" }) }))
+    expect(deleteMany).not.toHaveBeenCalled()
+    expect(queryRaw).not.toHaveBeenCalled()
+    expect(tx.shift.update).not.toHaveBeenCalled()
+  })
+
+  it("DELETE /api/admin/events/[id]/assistant-proposals/[proposalId] rejects nothing of org B and answers 409 (#1742 lot 5)", async () => {
+    const { DELETE } = await import("@/app/api/admin/events/[id]/assistant-proposals/[proposalId]/route")
+    const deleteMany = vi.fn().mockResolvedValue({ count: 0 })
+    const db = { ...mockScopedDb(), mcpChangeProposal: { deleteMany } }
+    requireOrgSessionMock.mockResolvedValue({ db, organizationId: ORG_A, session: SESSION_A })
+    const res = await DELETE(makeRequest("/api/admin/events/evt-b/assistant-proposals/pr-b", "DELETE"), { params: Promise.resolve({ id: "evt-b", proposalId: "pr-b" }) })
+    expect(res.status).toBe(409)
+    expect(deleteMany).toHaveBeenCalledWith({ where: { id: "pr-b", eventId: "evt-b", organizationId: ORG_A } })
+  })
+
+  it("POST /api/admin/assistant-proposals/[proposalId]/apply creates nothing from an org-B proposal: 409, no event (#1742 lot 5b)", async () => {
+    const { POST } = await import("@/app/api/admin/assistant-proposals/[proposalId]/apply/route")
+    // The proposal is looked up with organisation A and no event: an org-B proposal is never found.
+    const findFirst = vi.fn().mockResolvedValue(null)
+    const deleteMany = vi.fn()
+    const tx = { mcpChangeProposal: { findFirst, deleteMany }, $queryRaw: vi.fn(), event: { create: vi.fn() }, shift: { create: vi.fn() } }
+    // The base client runs this transaction (the org-scoped one cannot see the event it creates):
+    // the organisation comes from the session, never from the request.
+    const scoped = vi.fn()
+    const db = { ...mockScopedDb(), $transaction: scoped }
+    const base = vi.spyOn(prismaMock, "$transaction").mockImplementationOnce(async (fn: (t: unknown) => unknown) => fn(tx))
+    requireOrgSessionMock.mockResolvedValue({ db, organizationId: ORG_A, session: SESSION_A })
+    const res = await POST(makeRequest("/api/admin/assistant-proposals/pr-b/apply", "POST", { revision: 1, digest: "a".repeat(64), notify: false }), { params: Promise.resolve({ proposalId: "pr-b" }) })
+    expect(res.status).toBe(409)
+    expect(findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ id: "pr-b", organizationId: ORG_A, eventId: null }) }))
+    expect(deleteMany).not.toHaveBeenCalled()
+    expect(tx.event.create).not.toHaveBeenCalled()
+    expect(tx.shift.create).not.toHaveBeenCalled()
+    expect(base).toHaveBeenCalledTimes(1)
+    expect(scoped).not.toHaveBeenCalled()
+  })
+
+  it("DELETE /api/admin/assistant-proposals/[proposalId] rejects nothing of org B and answers 409 (#1742 lot 5b)", async () => {
+    const { DELETE } = await import("@/app/api/admin/assistant-proposals/[proposalId]/route")
+    const deleteMany = vi.fn().mockResolvedValue({ count: 0 })
+    const db = { ...mockScopedDb(), mcpChangeProposal: { deleteMany } }
+    requireOrgSessionMock.mockResolvedValue({ db, organizationId: ORG_A, session: SESSION_A })
+    const res = await DELETE(makeRequest("/api/admin/assistant-proposals/pr-b", "DELETE"), { params: Promise.resolve({ proposalId: "pr-b" }) })
+    expect(res.status).toBe(409)
+    expect(deleteMany).toHaveBeenCalledWith({ where: { id: "pr-b", eventId: null, organizationId: ORG_A } })
+  })
+
   it("POST /api/admin/events/[id]/scheduled-messages/[scheduledId]/cancel returns 404 for an org-B scheduled message (#1019)", async () => {
     const { POST } = await import("@/app/api/admin/events/[id]/scheduled-messages/[scheduledId]/cancel/route")
     const updateMany = vi.fn()
@@ -3402,5 +3472,46 @@ describe("Organisation-wide personal link — cross-tenant isolation (#1429)", (
       { params: Promise.resolve({ token: "tok-b" }) },
     )
     expect(res.status).toBe(404)
+  })
+})
+
+// ── AI assistants (MCP connector, #1742) ─────────────────────────────────────
+
+describe("AI assistants (#1742) — cross-tenant isolation", () => {
+  const mcp = prismaMock as unknown as Record<string, Record<string, ReturnType<typeof vi.fn>>>
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mcp.mcpGrant = { findFirst: vi.fn().mockResolvedValue(null), deleteMany: vi.fn().mockResolvedValue({ count: 0 }), upsert: vi.fn() }
+    mcp.mcpAuthCode = { create: vi.fn() }
+    mcp.platformSetting = { findUnique: vi.fn().mockResolvedValue({ value: { enabled: true } }) }
+    mcp.organization.findUnique.mockResolvedValue({ mcpEnabled: true })
+  })
+
+  it("DELETE /api/admin/mcp/grants/[id] answers 404 for another organisation's grant and deletes nothing", async () => {
+    setupGuard()
+    const { DELETE } = await import("@/app/api/admin/mcp/grants/[id]/route")
+    const res = await DELETE(makeRequest("/api/admin/mcp/grants/grant-b", "DELETE"), { params: Promise.resolve({ id: "grant-b" }) })
+    expect(res.status).toBe(404)
+    expect(mcp.mcpGrant.findFirst.mock.calls[0][0].where).toEqual({ id: "grant-b", organizationId: ORG_A })
+    expect(mcp.mcpGrant.deleteMany).not.toHaveBeenCalled()
+  })
+
+  it("PATCH /api/admin/mcp/settings changes and clears the caller's organisation only", async () => {
+    setupGuard()
+    const { PATCH } = await import("@/app/api/admin/mcp/settings/route")
+    const res = await PATCH(makeRequest("/api/admin/mcp/settings", "PATCH", { enabled: false }))
+    expect(res.status).toBe(200)
+    expect(mcp.organization.update.mock.calls[0][0].where).toEqual({ id: ORG_A })
+    expect(mcp.mcpGrant.deleteMany.mock.calls[0][0].where).toEqual({ organizationId: ORG_A })
+  })
+
+  it("POST /api/admin/mcp/consent refuses an account that belongs to another organisation", async () => {
+    requireOrgSessionMock.mockResolvedValue({ db: mockScopedDb(), organizationId: ORG_A, session: { user: { id: "adm-b", role: "organizer", organizationId: ORG_A } } })
+    mcp.adminUser.findUnique.mockResolvedValueOnce({ id: "adm-b", isActive: true, organizationId: "org-b", sessionVersion: 0 })
+    const { POST } = await import("@/app/api/admin/mcp/consent/route")
+    const res = await POST(makeRequest("/api/admin/mcp/consent", "POST", { decision: "allow", params: { client_id: "https://claude.ai/m" } }))
+    expect(res.status).toBe(403)
+    expect(mcp.mcpGrant.upsert).not.toHaveBeenCalled()
+    expect(mcp.mcpAuthCode.create).not.toHaveBeenCalled()
   })
 })

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { tooManyRequestsResponse } from "@/lib/api-error"
 import { prisma } from "@/lib/prisma"
 import { rateLimit, getClientIp } from "@/lib/rate-limit"
 import { hashToken } from "@/lib/token-hash"
@@ -15,7 +16,7 @@ import { isOrgAccountRole } from "@/lib/permissions"
  */
 export async function POST(req: Request) {
   const rl = await rateLimit(getClientIp(req), "org-reactivation-confirm", 20, 60 * 60 * 1000)
-  if (!rl.ok) return NextResponse.json({ error: "Trop de tentatives. Réessayez dans une heure." }, { status: 429 })
+  if (!rl.ok) return tooManyRequestsResponse("Trop de tentatives. Réessayez dans une heure.")
 
   const { token } = await req.json().catch(() => ({}))
   if (typeof token !== "string" || token.length < 32) return NextResponse.json({ error: INVALID_REACTIVATION_LINK }, { status: 400 })

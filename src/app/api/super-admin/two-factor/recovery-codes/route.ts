@@ -4,6 +4,7 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { requireSuperAdmin } from "@/lib/auth-guard"
+import { tooManyRequestsResponse } from "@/lib/api-error"
 import { prisma } from "@/lib/prisma"
 import { beginSecondFactorAttempt, regenerateRecoveryCodes } from "@/lib/second-factor-server"
 import { SECOND_FACTOR_MESSAGES } from "@/lib/second-factor-copy"
@@ -29,7 +30,7 @@ export async function POST(req: Request) {
   if (!account) return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
 
   const attempt = await beginSecondFactorAttempt(account.id, getClientIp(req))
-  if (!attempt.allowed) return NextResponse.json({ error: SECOND_FACTOR_MESSAGES.tooManyAttempts }, { status: 429 })
+  if (!attempt.allowed) return tooManyRequestsResponse(SECOND_FACTOR_MESSAGES.tooManyAttempts)
 
   const outcome = await regenerateRecoveryCodes(account, parsed.data.code, Date.now())
   if (!outcome.ok) {

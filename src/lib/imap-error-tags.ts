@@ -40,3 +40,14 @@ export function imapErrorTags(error: unknown): Record<string, string> {
   if (e.authenticationFailed === true) tags.imap_auth_failed = "true"
   return tags
 }
+
+/**
+ * A refusal the server itself calls temporary (RFC 5530 « UNAVAILABLE »: the server cannot process
+ * the command now, a password problem is « AUTHENTICATIONFAILED »), or a connection it closed (BYE).
+ * The next scheduled run tries again, so one such failure alone is no incident.
+ */
+export function isTransientImapFailure(error: unknown): boolean {
+  const tags = imapErrorTags(error)
+  return tags.imap_code === "UNAVAILABLE" || tags.imap_status === "BYE"
+}
+

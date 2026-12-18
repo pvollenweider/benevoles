@@ -31,7 +31,7 @@ import { signupAddressLimitKey } from "@/lib/signup-address-limit"
 import { linkTargetInclude } from "@/lib/personal-link-send"
 import { sendNotification } from "@/lib/notifications"
 import { linkToken, registrationToken } from "@/lib/token-vault"
-import { validationError } from "@/lib/api-error"
+import { notFoundResponse, tooManyRequestsResponse, validationError } from "@/lib/api-error"
 import { checkAnswers, consistentAdditions, planAnswerWrites } from "@/lib/event-questions"
 import { askedQuestions } from "@/lib/question-scope"
 import { reservedRoles } from "@/lib/role-reservation"
@@ -125,10 +125,9 @@ const schema = z.object({
 export async function POST(req: Request) {
   const rl = await rateLimit(getClientIp(req), "registrations", 20, 60 * 60 * 1000)
   if (!rl.ok) {
-    return NextResponse.json(
-      { error: "Trop de tentatives. Réessaie dans quelques minutes." },
-      { status: 429, headers: { "Retry-After": String(rl.retryAfter) } },
-    )
+    return tooManyRequestsResponse("Trop de tentatives. Réessaie dans quelques minutes.", {
+      headers: { "Retry-After": String(rl.retryAfter) },
+    })
   }
 
   const body = await req.json().catch(() => null)
@@ -152,7 +151,7 @@ export async function POST(req: Request) {
     where: { id: eventId, publicStatus: "published", organization: { ...PUBLIC_ORG_WHERE, ...(orgSlug ? { slug: orgSlug } : {}) } },
     include: { organization: { select: { slug: true, timeZone: true, volunteerCharter: true, hasOrgInsurance: true, volunteerConventionEnabled: true } } },
   })
-  if (!event) return NextResponse.json({ error: "Événement introuvable" }, { status: 404 })
+  if (!event) return notFoundResponse("Événement introuvable")
   // The organisation may ask for no convention at all (#1468): then an acceptance is neither
   // required nor read, even from a page that still sends one.
   const conventionAsked = isVolunteerConventionAsked(event.organization.volunteerConventionEnabled)
@@ -373,10 +372,9 @@ export async function POST(req: Request) {
     const address = signupAddressLimitKey(eventId, email, getClientIp(req))
     const addressLimit = await rateLimit(address, "signup-email-confirm-address", SIGNUP_ADDRESS_LIMIT.max, SIGNUP_ADDRESS_LIMIT.windowMs)
     if (!addressLimit.ok) {
-      return NextResponse.json(
-        { error: "Trop de demandes pour cette adresse. Réessaie dans une heure." },
-        { status: 429, headers: { "Retry-After": String(addressLimit.retryAfter) } },
-      )
+      return tooManyRequestsResponse("Trop de demandes pour cette adresse. Réessaie dans une heure.", {
+        headers: { "Retry-After": String(addressLimit.retryAfter) },
+      })
     }
   }
 

@@ -3,6 +3,7 @@
 
 import { PUBLIC_ORG_WHERE } from "@/lib/org-approval"
 import { NextResponse } from "next/server"
+import { notFoundResponse } from "@/lib/api-error"
 import { headers } from "next/headers"
 import { prisma } from "@/lib/prisma"
 import { PUBLIC_LIST_WHERE } from "@/lib/event-visibility"
@@ -16,7 +17,7 @@ export async function GET() {
   // The organization the proxy resolved (src/lib/org-subdomain.ts): from the host, or from
   // `?org=` only where that is allowed. Never read from the query here.
   const orgSlug = (await headers()).get("x-org-slug")
-  if (!orgSlug) return NextResponse.json({ error: "Organisation introuvable" }, { status: 404 })
+  if (!orgSlug) return notFoundResponse("Organisation introuvable")
 
   const events = await prisma.event.findMany({
     where: { ...PUBLIC_LIST_WHERE, organization: { slug: orgSlug, ...PUBLIC_ORG_WHERE } },

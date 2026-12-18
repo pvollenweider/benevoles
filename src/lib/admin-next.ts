@@ -28,9 +28,11 @@ function safeSamePath(raw: string | null | undefined, prefixes: readonly string[
   if (!prefixes.some((p) => raw.startsWith(p))) return null
   // Backslashes (read as slashes by browsers), whitespace and control characters.
   if (/[\\\s\x00-\x1f\x7f]/.test(raw)) return null
-  // Encoded slash, backslash or dot, and percent-encoded percent (double encoding).
-  if (/%(2f|5c|2e|25)/i.test(raw)) return null
   const path = raw.split(/[?#]/, 1)[0]
+  // Encoded slash, backslash or dot, and percent-encoded percent (double encoding), in the path:
+  // the query cannot move the page elsewhere, and its values carry encoded addresses (#1742, the
+  // redirect_uri of an assistant's authorisation link).
+  if (/%(2f|5c|2e|25)/i.test(path)) return null
   if (path.split("/").some((segment) => segment === "." || segment === "..")) return null
 
   let url: URL

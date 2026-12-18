@@ -7,9 +7,10 @@ import { logOperator, organizationTarget, type OperatorAction } from "@/lib/oper
 import { requireSuperAdmin } from "@/lib/auth-guard"
 import { prisma } from "@/lib/prisma"
 import { z } from "zod"
-import { validationError } from "@/lib/api-error"
+import { notFoundResponse, validationError } from "@/lib/api-error"
 import { isReservedOrgSlug, RESERVED_SLUG_ERROR } from "@/lib/org-subdomain"
 import { decideSuspension, SUSPENSION_REASON_MAX } from "@/lib/org-suspension"
+import { revokeMcpAccess } from "@/lib/mcp-oauth-store"
 
 const SLUG_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/
 
@@ -47,7 +48,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     },
   })
 
-  if (!org) return NextResponse.json({ error: "Organisation non trouvée" }, { status: 404 })
+  if (!org) return notFoundResponse("Organisation non trouvée")
   return NextResponse.json(org)
 }
 
@@ -65,7 +66,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     where: { id },
     select: { id: true, name: true, slug: true, active: true },
   })
-  if (!org) return NextResponse.json({ error: "Organisation non trouvée" }, { status: 404 })
+  if (!org) return notFoundResponse("Organisation non trouvée")
   if (org.active) {
     return NextResponse.json(
       { error: "Désactivez l'organisation avant de la supprimer." },
@@ -114,7 +115,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   }
 
   const existing = await prisma.organization.findUnique({ where: { id }, select: { id: true, name: true, slug: true, active: true, suspendedAt: true } })
-  if (!existing) return NextResponse.json({ error: "Organisation non trouvée" }, { status: 404 })
+  if (!existing) return notFoundResponse("Organisation non trouvée")
 
   // Activation, deactivation and suspension (#810): decided by src/lib/org-suspension.ts.
   const decision = decideSuspension(existing, parsed.data)
@@ -166,6 +167,9 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     if (!again.ok) return { refused: { status: again.status, error: again.error } } as const
     // Deactivation and suspension (#814, #810): queued emails cancelled with it, never sent later.
     if (decision.cancelQueuedEmails) await cancelPendingOutboxForOrganization(tx, id)
+    // Deactivation and suspension delete the AI assistants' authorisations (audit A4): refused at
+    // each call is not enough, they would work again at the reactivation without a new consent.
+    if (again.update.active === false) await revokeMcpAccess(tx, { organizationId: id })
     if (decision.event) {
       await tx.orgLog.create({
         data: {

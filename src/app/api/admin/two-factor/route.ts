@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { tooManyRequestsResponse } from "@/lib/api-error"
 import { unstable_update } from "@/auth"
 import { requireSecondFactorStep, SIGN_IN_AGAIN_ERROR } from "@/lib/second-factor-guard"
 import { beginSecondFactorAttempt, confirmEnrolment, secondFactorStatus, SecondFactorUnavailableError, verifySecondFactor, type CodeOutcome } from "@/lib/second-factor-server"
@@ -52,7 +53,7 @@ export async function POST(req: Request) {
   if (!status.enrolled && !("code" in parsed.data)) return NextResponse.json({ error: SECOND_FACTOR_MESSAGES.invalidCode }, { status: 400 })
 
   const attempt = await beginSecondFactorAttempt(step.account.id, getClientIp(req))
-  if (!attempt.allowed) return NextResponse.json({ error: SECOND_FACTOR_MESSAGES.tooManyAttempts }, { status: 429 })
+  if (!attempt.allowed) return tooManyRequestsResponse(SECOND_FACTOR_MESSAGES.tooManyAttempts)
 
   let outcome: CodeOutcome
   try {

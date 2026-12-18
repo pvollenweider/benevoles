@@ -122,6 +122,7 @@ Après avoir ajouté, renommé ou retiré une page, mettre à jour la liste ci-d
 - [Journal d'activité de l'organisation](journal-d-activite-de-l-organisation.md) : La liste chronologique de ce qui concerne l'organisation plutôt qu'un événement : membres, comptes organisateurs, emails, paramètres. Pour : organisateurs.
 - [Personnaliser l'organisation](personnaliser-l-organisation.md) : Nom, adresse, logo, titre public, fuseau horaire, « Qui est inscrit » par défaut et taux horaire pour valoriser le bénévolat. Pour : organisateurs.
 - [Convention des bénévoles](convention-des-benevoles.md) : Personnaliser la convention que les bénévoles acceptent avant de s'inscrire, ou choisir de ne pas en demander, et retrouver la preuve d'acceptation. Pour : organisateurs.
+- [Assistants IA](assistants-ia.md) : Autoriser un assistant IA comme Claude à lire votre organisation, relire ses messages et changements proposés, et lui retirer l'accès. Pour : organisateurs.
 
 ### Aide
 

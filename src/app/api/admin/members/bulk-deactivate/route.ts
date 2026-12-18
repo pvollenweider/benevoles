@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { tooManyRequestsResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor } from "@/lib/event-log"
 import { BULK_DEACTIVATE_MAX } from "@/lib/member-bulk-deactivation"
@@ -49,10 +50,9 @@ export async function POST(req: Request) {
   // bigger selection into several requests.
   const rl = await rateLimit(`org:${organizationId}`, "member-bulk-deactivate", 60, 60 * 60 * 1000)
   if (!rl.ok) {
-    return NextResponse.json(
-      { error: "Trop de désactivations groupées cette heure. Réessayez plus tard." },
-      { status: 429, headers: { "Retry-After": String(rl.retryAfter) } },
-    )
+    return tooManyRequestsResponse("Trop de désactivations groupées cette heure. Réessayez plus tard.", {
+      headers: { "Retry-After": String(rl.retryAfter) },
+    })
   }
 
   const result = await runBulkMemberDeactivation(db, organizationId, adminActor(session), ids)

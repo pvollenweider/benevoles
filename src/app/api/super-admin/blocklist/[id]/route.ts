@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { requireSuperAdmin } from "@/lib/auth-guard"
+import { notFoundResponse } from "@/lib/api-error"
 import { prisma } from "@/lib/prisma"
 import { logOperator } from "@/lib/operator-log"
 
@@ -18,6 +19,6 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
     await logOperator(tx, { action: "blocklist.removed", actor: guard.session.user, entityType: "SignupBlock", entityId: id, target: block.label })
     return block
   })
-  if (!removed) return NextResponse.json({ error: "Entrée introuvable." }, { status: 404 })
+  if (!removed) return notFoundResponse("Entrée introuvable.")
   return NextResponse.json({ ok: true })
 }

@@ -151,6 +151,11 @@ describe("loginDestination (#1098)", () => {
     // opened on the login page's own origin, never on that host.
     ["http://0.0.0.0:3000/admin/events/ev1", "/admin/events/ev1"],
     ["https://evil.example/admin/events", "/admin/events"],
+    // An AI assistant's authorisation link: encoded addresses in the query are kept (#1742).
+    [
+      "https://staging.benevol.app/admin/assistants/autoriser?client_id=claude-code&redirect_uri=http%3A%2F%2Flocalhost%3A54321%2Fcallback&resource=https%3A%2F%2Fstaging.benevol.app%2Fapi%2Fmcp&state=a%25b",
+      "/admin/assistants/autoriser?client_id=claude-code&redirect_uri=http%3A%2F%2Flocalhost%3A54321%2Fcallback&resource=https%3A%2F%2Fstaging.benevol.app%2Fapi%2Fmcp&state=a%25b",
+    ],
   ])("goes back to the deep link %s", (raw, expected) => {
     expect(loginDestination(raw)).toBe(expected)
   })
@@ -166,6 +171,8 @@ describe("loginDestination (#1098)", () => {
     ["//evil.example/admin/events"],
     ["/admin/\\evil.example"],
     ["/admin/%2F%2Fevil.example"],
+    ["/admin/%2e%2e/api?x=%2F"],
+    ["/admin/%252e%252e/api?redirect_uri=http%3A%2F%2Fx"],
     ["/admin/../api/admin/events"],
     ["javascript:alert(1)"],
     ["not a url"],

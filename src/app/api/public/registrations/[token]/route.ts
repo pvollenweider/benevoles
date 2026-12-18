@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { blocksWorkload, workloadModeOf, workloadNotices, type WorkloadMode } from "@/lib/workload-view"
 import { orgTimeZone } from "@/lib/time-zone"
 import { prisma } from "@/lib/prisma"
@@ -25,7 +26,7 @@ import { withdrawRegistration } from "@/lib/volunteer-withdraw-server"
 import { selfCancelState } from "@/lib/cancel-deadline"
 import { readWorkloadPerson, withPlaceNames } from "@/lib/workload-guard"
 
-const tooManyAttempts = () => NextResponse.json({ error: "Trop de tentatives." }, { status: 429 })
+const tooManyAttempts = () => tooManyRequestsResponse()
 
 /** The personal page's workload notices (#1171): protected events only, committed missions only. */
 async function personalWorkload(regs: { status: string; shift: { id: string; date: Date; startTime: string; endTime: string; status: string; placeId?: string | null } }[], mode: WorkloadMode, eventId: string, volunteerId: string): Promise<string[]> {
@@ -68,7 +69,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
 
   if (!registration) {
     await recordTokenMiss(req)
-    return NextResponse.json({ error: "Inscription introuvable ou déjà annulée." }, { status: 404 })
+    return notFoundResponse("Inscription introuvable ou déjà annulée.")
   }
   // Nothing of the page while the organisation is deactivated or suspended (src/lib/org-lifecycle.ts).
   if (!orgLinksOpen(registration.event.organization)) return orgUnavailableResponse()
@@ -213,7 +214,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ token
 
   if (!registration || !plan) {
     await recordTokenMiss(req)
-    return NextResponse.json({ error: "Inscription introuvable ou déjà annulée." }, { status: 404 })
+    return notFoundResponse("Inscription introuvable ou déjà annulée.")
   }
   // No withdrawal either: the registrations stay as they are while the organisation is closed.
   if (!orgLinksOpen(registration.event.organization)) return orgUnavailableResponse()
@@ -222,7 +223,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ token
   const timeZone = orgTimeZone(registration.event.organization)
   const outcome = await withdrawRegistration({ registration, message, now: new Date(), timeZone })
   if (outcome.kind === "already_settled") {
-    return NextResponse.json({ error: "Inscription introuvable ou déjà annulée." }, { status: 404 })
+    return notFoundResponse("Inscription introuvable ou déjà annulée.")
   }
   if (outcome.kind === "refused") {
     return NextResponse.json({ error: outcome.error, code: "cancel_closed", reason: outcome.reason }, { status: 409 })

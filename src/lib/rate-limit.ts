@@ -122,6 +122,10 @@ const store: RateLimitStore = process.env.NODE_ENV === "test" ? memoryStore() : 
  * quotas, a valid link's own budget, push, feedback) stay open.
  */
 export const FAIL_CLOSED_ROUTES: ReadonlySet<string> = new Set([
+  // Writes by an MCP assistant (message drafts, #1742 lot 4)
+  "mcp_draft_grant",
+  // Event changes proposed by an MCP assistant (#1742 lot 5)
+  "mcp_proposal_grant",
   // Passwords
   "login-ip", "login-email-ip", "login-account",
   "password-check-account", "password-check-ip",

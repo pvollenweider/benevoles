@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { prisma } from "@/lib/prisma"
 import { lookupOrgLink, rotateOrgLink, type OrgLinkDb } from "@/lib/org-link"
 import { orgLinksOpen } from "@/lib/org-lifecycle"
@@ -32,17 +33,17 @@ const RATE_LIMITED = "Trop de tentatives. Réessaie dans une heure."
  */
 export async function POST(req: Request, { params }: { params: Promise<{ token: string }> }) {
   const rl = await rateLimit(getClientIp(req), "reg-link-resend-ip", 10, 60 * 60 * 1000)
-  if (!rl.ok) return NextResponse.json({ error: RATE_LIMITED }, { status: 429 })
-  if (await tokenLookupsBlocked(req)) return NextResponse.json({ error: RATE_LIMITED }, { status: 429 })
+  if (!rl.ok) return tooManyRequestsResponse(RATE_LIMITED)
+  if (await tokenLookupsBlocked(req)) return tooManyRequestsResponse(RATE_LIMITED)
 
   const { token } = await params
   const target = await lookupOrgLink(prisma as unknown as OrgLinkDb, token)
   if (!target) {
     await recordTokenMiss(req)
-    return NextResponse.json({ error: "Ce lien ne fonctionne plus." }, { status: 404 })
+    return notFoundResponse("Ce lien ne fonctionne plus.")
   }
   if (!orgLinksOpen(target.organization)) return orgUnavailableResponse()
-  if (!(await tokenUseAllowed(token, "renew"))) return NextResponse.json({ error: RATE_LIMITED }, { status: 429 })
+  if (!(await tokenUseAllowed(token, "renew"))) return tooManyRequestsResponse(RATE_LIMITED)
   if (!target.email) {
     return NextResponse.json({ error: "Aucune adresse email n'est enregistrée pour tes inscriptions. Demande un nouveau lien à l'organisation." }, { status: 400 })
   }
@@ -83,7 +84,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
     })
   })
   if (!result) {
-    return NextResponse.json({ error: "Ce lien ne fonctionne plus." }, { status: 404 })
+    return notFoundResponse("Ce lien ne fonctionne plus.")
   }
   deliverAfterResponse(result)
   return NextResponse.json({ ok: true, message: ORG_LINK_RENEWED_RESPONSE })
