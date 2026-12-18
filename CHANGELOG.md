@@ -17,6 +17,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Modifié
 
+- Client HTTP/JSON partagé (`apiFetch`) et migration des trois composants pilotes d'administration (#1705).
 - **Page « Logiciel de planning pour bénévoles »** (#1769) : son titre de recherche et son introduction parlent aussi de gestion des bénévoles, et une question fréquente dit ce que cette gestion couvre et ce qu'elle ne couvre pas.
 
 ### Corrigé
