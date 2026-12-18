@@ -414,7 +414,7 @@ describe("POST /api/public/registrations — shift share link and reserved answe
     expect(res.status).toBe(403)
     const data = await res.json()
     expect(data.reservedAnswerShiftIds).toEqual(["s1"])
-    // This pins the current message for the refactor; exposing the raw id is unwanted behavior tracked separately.
+    // This pins the current message for the refactor; exposing the raw id is unwanted behavior tracked in #1774.
     expect(data.questionErrors[0]).toMatchObject({ questionId: "q-missing", message: expect.stringContaining("q-missing") })
   })
 })
