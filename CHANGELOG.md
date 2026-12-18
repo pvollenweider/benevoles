@@ -13,6 +13,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Tests unitaires** : couverture des branches et cas d'erreur de `POST /api/public/registrations` (`src/__tests__/registrations-post-coverage.test.ts`) (#1703). <!-- interne -->
 - **Guide pratique « Rédiger une charte du bénévole »** (#1770) : à quoi sert une charte, ce qu'on y met, ce qu'elle ne doit pas devenir, l'assurance et les photos, avec des repères sourcés pour la France et la Suisse, et le lien vers la convention des bénévoles de l'application.
 
 ### Modifié
