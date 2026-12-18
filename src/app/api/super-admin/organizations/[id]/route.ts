@@ -10,6 +10,7 @@ import { z } from "zod"
 import { notFoundResponse, validationError } from "@/lib/api-error"
 import { isReservedOrgSlug, RESERVED_SLUG_ERROR } from "@/lib/org-subdomain"
 import { decideSuspension, SUSPENSION_REASON_MAX } from "@/lib/org-suspension"
+import { revokeMcpAccess } from "@/lib/mcp-oauth-store"
 
 const SLUG_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/
 
@@ -166,6 +167,9 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     if (!again.ok) return { refused: { status: again.status, error: again.error } } as const
     // Deactivation and suspension (#814, #810): queued emails cancelled with it, never sent later.
     if (decision.cancelQueuedEmails) await cancelPendingOutboxForOrganization(tx, id)
+    // Deactivation and suspension delete the AI assistants' authorisations (audit A4): refused at
+    // each call is not enough, they would work again at the reactivation without a new consent.
+    if (again.update.active === false) await revokeMcpAccess(tx, { organizationId: id })
     if (decision.event) {
       await tx.orgLog.create({
         data: {

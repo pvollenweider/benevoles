@@ -164,7 +164,7 @@ describe("RegistrationsManager — presence", () => {
       render(<RegistrationsManager eventId="evt-1" timeZone="Europe/Zurich" shifts={[shift]} initialRegistrations={c.rows} />)
       fireEvent.click(screen.getByLabelText(new RegExp(`^Sélectionner l'inscription de ${c.pick}, `)))
       fireEvent.click(screen.getByRole("button", { name: c.button }))
-      await waitFor(() => expect(screen.getAllByRole("status").some((el) => el.textContent?.includes("Rien n'a changé : ces personnes ont déjà été marquées sur un autre appareil."))).toBe(true))
+      await waitFor(() => expect(screen.getAllByRole("status").some((el) => el.textContent?.includes("Rien n'a changé : cette personne a déjà été marquée sur un autre appareil."))).toBe(true))
       expect(screen.getAllByRole("status").some((el) => /\b0 personne/.test(el.textContent ?? ""))).toBe(false)
       cleanup()
     }
@@ -218,10 +218,24 @@ describe("RegistrationsManager — presence", () => {
     await waitFor(() => expect(screen.getAllByRole("status").some((el) => el.textContent?.includes("Départ annulé pour 1 personne."))).toBe(true))
   })
 
+  it("says how many selected people were left unchanged, and why (#1598)", async () => {
+    fetchMock.mockResolvedValue({ ok: true, json: async () => ({ done: 1, changedIds: ["r1"], skipped: 1, results: [
+      { id: "r1", changed: true, state: "present", checkedInAt: "2026-07-04T08:05:00.000Z" },
+      { id: "r2", changed: false, state: null, checkedInAt: null, moved: true },
+    ] }) })
+    render(<RegistrationsManager eventId="evt-1" timeZone="Europe/Zurich" shifts={[shift]} initialRegistrations={[reg("r1"), reg("r2")]} />)
+    fireEvent.click(screen.getByLabelText(/^Sélectionner l'inscription de Alice Martin, /))
+    fireEvent.click(screen.getByLabelText(/^Sélectionner l'inscription de Bob Durand, /))
+    fireEvent.click(screen.getByRole("button", { name: "Marquer présents (2)" }))
+    const sentence = "1 personne marquée présente. 1 autre personne non modifiée : inscription modifiée entre-temps. Rechargez la page pour voir son état actuel."
+    await waitFor(() => expect(screen.getAllByRole("status").some((el) => el.textContent?.includes(sentence))).toBe(true))
+    expect(screen.getAllByRole("status").some((el) => el.textContent?.includes("autre appareil"))).toBe(false)
+  })
+
   it("the same sentence twice in a row is set again (cleared first)", async () => {
     fetchMock.mockResolvedValue({ ok: true, json: async () => ({ done: 0, changedIds: [], skipped: 1, results: [{ id: "r2", changed: false, state: "expected", checkedInAt: null }] }) })
     render(<RegistrationsManager eventId="evt-1" timeZone="Europe/Zurich" shifts={[shift]} initialRegistrations={[reg("r1"), reg("r2")]} />)
-    const sentence = "Rien n'a changé : ces personnes ont déjà été marquées sur un autre appareil."
+    const sentence = "Rien n'a changé : cette personne a déjà été marquée sur un autre appareil."
     const said = () => screen.getAllByRole("status").some((el) => el.textContent?.includes(sentence))
     for (let i = 0; i < 2; i++) {
       fireEvent.click(screen.getByLabelText(/^Sélectionner l'inscription de Bob Durand, /))

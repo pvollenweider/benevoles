@@ -23,6 +23,8 @@ import { configuredAppUrl } from "@/lib/urls"
 import { canInviteAdmins } from "@/lib/org-approval"
 import OrgBetaForm from "@/components/admin/OrgBetaForm"
 import { canAdoptBeta, readOpenBetaCapabilities } from "@/lib/beta-access"
+import { mcpGloballyEnabled } from "@/lib/mcp-oauth-store"
+import { mcpAssistantsLinkVisible } from "@/lib/mcp-oauth"
 import OrgSectorsDefaultForm from "@/components/admin/OrgSectorsDefaultForm"
 import OrgShiftSwapsDefaultForm from "@/components/admin/OrgShiftSwapsDefaultForm"
 import OrgWorkloadDefaultForm from "@/components/admin/OrgWorkloadDefaultForm"
@@ -59,7 +61,7 @@ export default async function AdminsSettingsPage() {
       },
       orderBy: { createdAt: "asc" },
     }),
-    db.organization.findUnique({ where: { id: organizationId }, select: { name: true, slug: true, outboundEmailApprovedAt: true, volunteerCharter: true, hasOrgInsurance: true, volunteerConventionEnabled: true, shiftRosterDefault: true, sectorsDefault: true, shiftSwapsDefault: true, workloadPolicyDefault: true, publicTitle: true, timeZone: true, volunteerHourRateCents: true, volunteerHourRateCurrency: true, volunteerHourRateSetAt: true, betaOptInAt: true, betaOptInById: true, logo: ORG_LOGO_SELECT } }),
+    db.organization.findUnique({ where: { id: organizationId }, select: { name: true, slug: true, outboundEmailApprovedAt: true, volunteerCharter: true, hasOrgInsurance: true, volunteerConventionEnabled: true, shiftRosterDefault: true, sectorsDefault: true, shiftSwapsDefault: true, workloadPolicyDefault: true, publicTitle: true, timeZone: true, volunteerHourRateCents: true, volunteerHourRateCurrency: true, volunteerHourRateSetAt: true, betaOptInAt: true, betaOptInById: true, mcpEnabled: true, logo: ORG_LOGO_SELECT } }),
     db.orgSlugHistory.findMany({
       where: { organizationId },
       orderBy: { createdAt: "desc" },
@@ -83,6 +85,8 @@ export default async function AdminsSettingsPage() {
     optedInByName: betaAuthor?.name ?? null,
   }
   const showBeta = !!org && betaCardVisible(openBeta, beta.optedIn)
+  // AI assistants (#1742, beta « aiAssistants »): linked for an organisation that has them on or may adopt them.
+  const showAssistants = !!org && mcpAssistantsLinkVisible(org.mcpEnabled, await canAdoptBeta(organizationId, "aiAssistants"), await mcpGloballyEnabled())
   const zone = org ? orgTimeZone(org) : APP_TIME_ZONE
   // Sectors for new events (#1147): while the organisation can adopt them, or while the default is on.
   const sectorsAvailable = !!org && await canAdoptBeta(organizationId, "sectors")
@@ -112,6 +116,11 @@ export default async function AdminsSettingsPage() {
           <Link href="/admin/settings/activity" className="text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
             Journal d&apos;activité
           </Link>
+          {showAssistants && (
+            <Link href="/admin/settings/assistants" className="text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+              Assistants IA
+            </Link>
+          )}
         </div>
       </div>
 

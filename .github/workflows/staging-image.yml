@@ -1,0 +1,70 @@
+name: Staging image
+
+# Builds the image of a branch for https://staging.benevol.app (k8s/staging/README.md): on a push to
+# the `staging` branch, or by hand. Never deploys, never touches production: the image is tagged
+# `staging-<commit>` and `staging`, and set on the staging app by hand. Built without the build
+# secrets of production (no Sentry upload, no browser error reporting).
+
+on:
+  push:
+    branches: [staging]
+  workflow_dispatch:
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-image
+  cancel-in-progress: true
+
+jobs:
+  build-push:
+    name: Build & push staging image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Date the doc sources
+        run: node scripts/doc-lastmod.mjs
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Login to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Compute image ref
+        id: image
+        run: |
+          SHA=$(echo "${{ github.sha }}" | cut -c1-7)
+          echo "ref=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:staging-${SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Build & push
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ steps.image.outputs.ref }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:staging
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            GIT_SHA=${{ github.sha }}
+
+      - name: Summary
+        run: echo "Image ${{ steps.image.outputs.ref }}@${{ steps.build.outputs.digest }}" >> "$GITHUB_STEP_SUMMARY"

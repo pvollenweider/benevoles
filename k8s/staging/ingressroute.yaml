@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: 2026 Philippe Vollenweider
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# https://staging.benevol.app to the staging app. Production's Ingress matches *.benevol.app at
+# priority 100; this route names the host exactly at a higher priority, so it wins for this host
+# only. TLS: the wildcard certificate of benevol.app, which Traefik already holds and picks by name.
+# Every answer carries X-Robots-Tag: noindex.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: staging-noindex
+  namespace: benevoles-staging
+spec:
+  headers:
+    customResponseHeaders:
+      X-Robots-Tag: "noindex, nofollow"
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: staging-app
+  namespace: benevoles-staging
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      priority: 1000
+      match: Host(`staging.benevol.app`)
+      middlewares:
+        - name: staging-noindex
+      services:
+        - name: benevoles-app
+          port: 80
+  tls: {}

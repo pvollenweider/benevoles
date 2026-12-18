@@ -37,6 +37,13 @@ describe("token vault (#290)", () => {
     expect(() => decryptToken(enc, randomBytes(32))).toThrow()
   })
 
+  it("rejects a truncated authentication tag (only full 16-byte GCM tags are accepted)", () => {
+    const key = randomBytes(32)
+    const [version, iv, tag, ciphertext] = encryptToken("tok", key).split(":")
+    const short = Buffer.from(tag, "base64").subarray(0, 4).toString("base64")
+    expect(() => decryptToken([version, iv, short, ciphertext].join(":"), key)).toThrow()
+  })
+
   it("refuses to reveal an encrypted token when the key is missing, and an empty row", () => {
     vi.stubEnv("TOKEN_ENCRYPTION_KEY", "")
     expect(() => revealToken({ enc: "v1:a:b:c", legacy: null })).toThrow(/TOKEN_ENCRYPTION_KEY/)

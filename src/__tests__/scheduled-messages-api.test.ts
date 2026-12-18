@@ -32,7 +32,10 @@ describe("POST /api/admin/events/[id]/scheduled-messages", () => {
       registration: { findMany: vi.fn().mockResolvedValue(regs) },
       memberInvite: { findMany: vi.fn().mockResolvedValue([]) },
       scheduledMessage: { create: vi.fn().mockResolvedValue({ id: "sm-1" }) },
+      mcpMessageDraft: { deleteMany: vi.fn().mockResolvedValue({ count: 1 }) },
     }
+    // The draft and the scheduled row in one transaction (lot 4).
+    ;(db as Record<string, unknown>).$transaction = async (fn: (tx: unknown) => unknown) => fn(db)
     requireOrgSessionMock.mockResolvedValue({ db, organizationId: "org-a", session: { user: { id: "adm-1", name: "Léa Admin" } } })
   })
   afterEach(() => { vi.useRealTimers() })
@@ -42,6 +45,15 @@ describe("POST /api/admin/events/[id]/scheduled-messages", () => {
     return POST(post("/api/admin/events/evt-a/scheduled-messages", body), { params: Promise.resolve({ id: "evt-a" }) })
   }
 
+  it("an assistant's draft (lot 4) is consumed when scheduled; a draft already used schedules nothing", async () => {
+    expect((await call({ ...base, draftId: "dr-1" })).status).toBe(201)
+    expect(db.mcpMessageDraft.deleteMany.mock.calls[0][0].where).toMatchObject({ id: "dr-1", eventId: "evt-a", organizationId: "org-a" })
+    db.mcpMessageDraft.deleteMany.mockResolvedValue({ count: 0 })
+    db.scheduledMessage.create.mockClear()
+    const again = await call({ ...base, draftId: "dr-1" })
+    expect(again.status).toBe(409)
+    expect(db.scheduledMessage.create).not.toHaveBeenCalled()
+  })
   it("stores the intent with the instant in the organisation's zone, sends nothing, and logs it", async () => {
     const res = await call(base)
     expect(res.status).toBe(201)

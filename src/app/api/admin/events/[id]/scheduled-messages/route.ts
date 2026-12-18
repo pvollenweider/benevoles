@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { DraftGoneError, DRAFT_GONE, consumeMcpDraft } from "@/lib/message-draft-consume"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { validationError, notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { rateLimit } from "@/lib/rate-limit"
@@ -27,7 +28,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const parsed = scheduleSchema.safeParse(await req.json().catch(() => ({})))
   if (!parsed.success) return validationError(parsed.error, { useIssueMessage: true })
-  const { audience, subject, message, push, date, time } = parsed.data
+  const { audience, subject, message, push, date, time, draftId } = parsed.data
 
   const event = await db.event.findFirst({
     where: { id },
@@ -60,21 +61,31 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { recipients, label, sectorGone } = await buildTargetedMessage(db, event, audience, subject, message)
   if (sectorGone) return NextResponse.json({ error: SECTOR_AUDIENCE_NOT_FOUND }, { status: 400 })
   const scheduledFor = scheduledInstant(date, time, timeZone)
-  const created = await db.scheduledMessage.create({
-    data: {
-      organizationId,
-      eventId: id,
-      authorId: guard.session.user?.id ?? null,
-      authorName: guard.session.user?.name || guard.session.user?.email || "Organisateur",
-      subject,
-      message,
-      audience,
-      audienceLabel: label,
-      push: !!push,
-      scheduledFor,
-    },
-    select: { id: true },
-  })
+  let created: { id: string }
+  try {
+    created = await db.$transaction(async (tx) => {
+      // An assistant's draft (lot 4) is consumed when it is scheduled, or nothing is scheduled.
+      await consumeMcpDraft(tx, organizationId, id, draftId)
+      return tx.scheduledMessage.create({
+        data: {
+          organizationId,
+          eventId: id,
+          authorId: guard.session.user?.id ?? null,
+          authorName: guard.session.user?.name || guard.session.user?.email || "Organisateur",
+          subject,
+          message,
+          audience,
+          audienceLabel: label,
+          push: !!push,
+          scheduledFor,
+        },
+        select: { id: true },
+      })
+    })
+  } catch (error) {
+    if (error instanceof DraftGoneError) return NextResponse.json({ error: DRAFT_GONE }, { status: 409 })
+    throw error
+  }
 
   const when = `${formatScheduledFor(scheduledFor, timeZone, now)} (${timeZone})`
   await logEvent({

@@ -76,7 +76,7 @@ describe("DraftBoard", () => {
   })
 
   it("publishes after a plain confirmation that counts people without email, then focuses a lasting result block", async () => {
-    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ published: 3, people: 2 }) })
+    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ published: 3, people: 2 }), text: async () => (typeof (({ published: 3, people: 2 })) === "string" ? (({ published: 3, people: 2 })) : JSON.stringify(({ published: 3, people: 2 }))) })
     view(board({ summary: { drafts: 3, people: 2, stale: 0, ackMissing: 0, ...EMPTY, withoutEmail: 1, problems: [], selection: [{ id: "d1", revision: 2 }] } }))
     fireEvent.click(screen.getByRole("button", { name: "Publier les affectations" }))
     const dialog = screen.getByRole("dialog", { name: "Publier les affectations ?" })
@@ -95,7 +95,7 @@ describe("DraftBoard", () => {
   })
 
   it("shows a refusal as a focused block listing the problems the summary does not, not a second live region", async () => {
-    fetchMock.mockResolvedValue({ ok: false, status: 409, json: async () => ({ error: "Rien n'a été publié : 1 point à régler.", code: "refused", problems: [{ code: "capacity", shiftId: "s9", message: "Bar : complet." }] }) })
+    fetchMock.mockResolvedValue({ ok: false, status: 409, json: async () => ({ error: "Rien n'a été publié : 1 point à régler.", code: "refused", problems: [{ code: "capacity", shiftId: "s9", message: "Bar : complet." }] }), text: async () => (typeof (({ error: "Rien n'a été publié : 1 point à régler.", code: "refused", problems: [{ code: "capacity", shiftId: "s9", message: "Bar : complet." }] })) === "string" ? (({ error: "Rien n'a été publié : 1 point à régler.", code: "refused", problems: [{ code: "capacity", shiftId: "s9", message: "Bar : complet." }] })) : JSON.stringify(({ error: "Rien n'a été publié : 1 point à régler.", code: "refused", problems: [{ code: "capacity", shiftId: "s9", message: "Bar : complet." }] }))) })
     const before = board({ summary: { drafts: 1, people: 1, stale: 0, ackMissing: 0, ...EMPTY, problems: [], selection: [{ id: "d1", revision: 2 }] } })
     const r = view(before)
     fireEvent.click(screen.getByRole("button", { name: "Publier les affectations" }))
@@ -112,7 +112,7 @@ describe("DraftBoard", () => {
   })
 
   it("adds a draft from a cell's choice of shifts, asking for the acknowledgement first", async () => {
-    fetchMock.mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ person: { firstName: "Nadia", lastName: "Rochat" }, options: [{ shiftId: "s3", name: "Accueil", time: "de 15h à 18h", occupied: 1, capacity: 3, fit: "outside", fitLabel: "Pas disponible à ces heures", fitDetail: "", ackKey: "a1|k3", taken: null, workload: [], drafted: 2 }] }) })
+    fetchMock.mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ person: { firstName: "Nadia", lastName: "Rochat" }, options: [{ shiftId: "s3", name: "Accueil", time: "de 15h à 18h", occupied: 1, capacity: 3, fit: "outside", fitLabel: "Pas disponible à ces heures", fitDetail: "", ackKey: "a1|k3", taken: null, workload: [], drafted: 2 }] }), text: async () => (typeof (({ person: { firstName: "Nadia", lastName: "Rochat" }, options: [{ shiftId: "s3", name: "Accueil", time: "de 15h à 18h", occupied: 1, capacity: 3, fit: "outside", fitLabel: "Pas disponible à ces heures", fitDetail: "", ackKey: "a1|k3", taken: null, workload: [], drafted: 2 }] })) === "string" ? (({ person: { firstName: "Nadia", lastName: "Rochat" }, options: [{ shiftId: "s3", name: "Accueil", time: "de 15h à 18h", occupied: 1, capacity: 3, fit: "outside", fitLabel: "Pas disponible à ces heures", fitDetail: "", ackKey: "a1|k3", taken: null, workload: [], drafted: 2 }] })) : JSON.stringify(({ person: { firstName: "Nadia", lastName: "Rochat" }, options: [{ shiftId: "s3", name: "Accueil", time: "de 15h à 18h", occupied: 1, capacity: 3, fit: "outside", fitLabel: "Pas disponible à ces heures", fitDetail: "", ackKey: "a1|k3", taken: null, workload: [], drafted: 2 }] }))) })
     view()
     fireEvent.click(within(screen.getByRole("table")).getByRole("button", { name: /^Ajouter une affectation pour Nadia Rochat le vendredi 11 juillet/ }))
     const dialog = await screen.findByRole("dialog", { name: "Ajouter une affectation pour Nadia Rochat, vendredi 11 juillet" })
@@ -125,7 +125,7 @@ describe("DraftBoard", () => {
     expect(box).toHaveFocus()
     expect(box).toHaveAttribute("aria-invalid", "true")
     expect(fetchMock).toHaveBeenCalledTimes(1)
-    fetchMock.mockResolvedValueOnce({ ok: true, status: 201, json: async () => ({ draft: { id: "d9", revision: 1 } }) })
+    fetchMock.mockResolvedValueOnce({ ok: true, status: 201, json: async () => ({ draft: { id: "d9", revision: 1 } }), text: async () => (typeof (({ draft: { id: "d9", revision: 1 } })) === "string" ? (({ draft: { id: "d9", revision: 1 } })) : JSON.stringify(({ draft: { id: "d9", revision: 1 } }))) })
     fireEvent.click(box)
     fireEvent.click(add)
     await waitFor(() => expect(document.getElementById("option-added-s3")).toHaveFocus())
@@ -136,7 +136,7 @@ describe("DraftBoard", () => {
   })
 
   it("asks for the acknowledgement before recording a review, and sends its key once ticked", async () => {
-    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ draft: { id: "d1", revision: 3 } }) })
+    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ draft: { id: "d1", revision: 3 } }), text: async () => (typeof (({ draft: { id: "d1", revision: 3 } })) === "string" ? (({ draft: { id: "d1", revision: 3 } })) : JSON.stringify(({ draft: { id: "d1", revision: 3 } }))) })
     view()
     fireEvent.click(within(screen.getByRole("table")).getByRole("button", { name: /vendredi 11 juillet\W+Bar\W+Nuit/ }))
     const dialog = screen.getByRole("dialog")
@@ -154,7 +154,7 @@ describe("DraftBoard", () => {
   })
 
   it("removes a draft after a confirmation and puts focus back on the cell's « Ajouter »", async () => {
-    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ ok: true }) })
+    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ ok: true }), text: async () => (typeof (({ ok: true })) === "string" ? (({ ok: true })) : JSON.stringify(({ ok: true }))) })
     view()
     fireEvent.click(within(screen.getByRole("table")).getByRole("button", { name: /vendredi 11 juillet\W+Bar\W+Nuit/ }))
     const dialog = screen.getByRole("dialog")
@@ -195,7 +195,7 @@ describe("DraftBoard with generated proposals (#1172)", () => {
   const proposalBoard = () => board({ rows: [row({ cells: [{ date: "2031-07-11", availability: "Libre de 9h à 16h", availabilityKind: "ranges", items: [proposed] }] })] })
 
   it("says « Proposé », and the draft dialog locks it, stays open and says so", async () => {
-    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ draft: { id: "d1", revision: 3, locked: true } }) })
+    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ draft: { id: "d1", revision: 3, locked: true } }), text: async () => (typeof (({ draft: { id: "d1", revision: 3, locked: true } })) === "string" ? (({ draft: { id: "d1", revision: 3, locked: true } })) : JSON.stringify(({ draft: { id: "d1", revision: 3, locked: true } }))) })
     render(<DraftBoard eventId="evt" board={proposalBoard()} day="2031-07-11" view="grid" scope="event" basePath="/x" proposals />)
     const table = screen.getByRole("table", { name: /Affectations par personne et par jour/ })
     expect(within(table).getByText("Proposé")).toBeInTheDocument()
@@ -227,7 +227,7 @@ describe("DraftBoard with generated proposals (#1172)", () => {
   })
 
   it("takes the draft's real state after a refused lock, in place (finding 12)", async () => {
-    fetchMock.mockResolvedValue({ ok: false, status: 409, json: async () => ({ error: "Ce brouillon a changé entre-temps." }) })
+    fetchMock.mockResolvedValue({ ok: false, status: 409, json: async () => ({ error: "Ce brouillon a changé entre-temps." }), text: async () => (typeof (({ error: "Ce brouillon a changé entre-temps." })) === "string" ? (({ error: "Ce brouillon a changé entre-temps." })) : JSON.stringify(({ error: "Ce brouillon a changé entre-temps." }))) })
     const r = render(<DraftBoard eventId="evt" board={proposalBoard()} day="2031-07-11" view="grid" scope="event" basePath="/x" proposals />)
     fireEvent.click(within(screen.getByRole("table", { name: /Affectations par personne/ })).getByRole("button", { name: /vendredi 11 juillet\W+Bar\W+Nuit/ }))
     const dialog = screen.getByRole("dialog")
@@ -244,7 +244,7 @@ describe("DraftBoard with generated proposals (#1172)", () => {
     expect(toggle).toHaveFocus()
     expect(within(screen.getByRole("dialog")).getByText("Ce brouillon est verrouillé.")).toBeInTheDocument()
     await waitFor(() => expect(within(screen.getByRole("dialog")).getByRole("status")).toHaveTextContent("Ce brouillon est verrouillé."))
-    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ draft: { id: "d1", revision: 6, locked: false } }) })
+    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ draft: { id: "d1", revision: 6, locked: false } }), text: async () => (typeof (({ draft: { id: "d1", revision: 6, locked: false } })) === "string" ? (({ draft: { id: "d1", revision: 6, locked: false } })) : JSON.stringify(({ draft: { id: "d1", revision: 6, locked: false } }))) })
     fireEvent.click(toggle)
     await waitFor(() => expect(fetchMock).toHaveBeenLastCalledWith("/api/admin/events/evt/drafts/d1/lock", expect.objectContaining({ body: JSON.stringify({ revision: 5, locked: false }) })))
   })
@@ -298,7 +298,7 @@ describe("DraftBoard: states, coverage and reviews (independent review)", () => 
     const table = screen.getByRole("table", { name: /Affectations par personne et par jour/ })
     expect(within(table).getByText("À revoir : actuellement en dehors de ses disponibilités corrigées.")).toBeInTheDocument()
     expect(within(table).getByRole("link", { name: "Voir l'inscription, Nadia Rochat, Bar, vendredi 11 juillet" })).toHaveAttribute("href", "/admin/events/evt/registrations?shift=s1&q=Nadia+Rochat")
-    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ ok: true }) })
+    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ ok: true }), text: async () => (typeof (({ ok: true })) === "string" ? (({ ok: true })) : JSON.stringify(({ ok: true }))) })
     fireEvent.click(within(table).getByRole("button", { name: /^Marquer comme vu\W*: disponibilités de Nadia Rochat$/ }))
     await waitFor(() => expect(document.getElementById("grid-row-v-n")).toHaveFocus())
     expect(fetchMock).toHaveBeenCalledWith("/api/admin/events/evt/availability/v-n/review", expect.objectContaining({ method: "POST", body: JSON.stringify({ revision: 4 }) }))

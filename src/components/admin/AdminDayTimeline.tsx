@@ -9,7 +9,8 @@ import { flushSync } from "react-dom"
 import { dayLabel, spokenTimeRange } from "@/lib/spoken-time"
 import { cancelShiftRecapFor, deleteShiftRecapFor, timelineBarDescription, timelineBarName, timelineBarPlaces, timelineBarTime } from "@/lib/shifts-admin"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
-import { requestJson } from "@/lib/use-submit"
+import { NETWORK_ERROR } from "@/lib/use-submit"
+import { ApiError, apiFetch } from "@/lib/api-client"
 import { getBarClasses } from "@/lib/roles"
 import { shiftStaffingState } from "@/lib/staffing"
 import { toMin, toMinEnd, fromMin, fmt, hourLabel, showSpan, type GanttShow } from "@/lib/gantt-utils"
@@ -183,34 +184,54 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
       const overlay = resizeOverlay[resize.shiftId]
       const orig    = shifts.find(s => s.id === resize.shiftId)
       if (orig && overlay) {
-        const outcome = await requestJson(() => fetch(`/api/admin/shifts/${resize.shiftId}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ startTime: overlay.startTime, endTime: overlay.endTime }),
-        }), "Horaires non enregistrés.")
-        if (outcome.ok) { onUpdated({ ...orig, ...overlay }); showToast("Horaires mis à jour") } else showToast(outcome.error, "error")
+        let ok = false
+        try {
+          await apiFetch(
+            `/api/admin/shifts/${resize.shiftId}`,
+            {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ startTime: overlay.startTime, endTime: overlay.endTime }),
+            },
+            { fallback: "Horaires non enregistrés." },
+          )
+          ok = true
+        } catch (err) {
+          showToast(err instanceof ApiError ? err.message : NETWORK_ERROR, "error")
+        }
+        if (ok) {
+          onUpdated({ ...orig, ...overlay })
+          showToast("Horaires mis à jour")
+        }
       }
       setResizeOverlay({})
       setResize(null)
       return
     }
     if (draft && draft.endMin - draft.startMin >= MIN_DUR) {
-      const outcome = await requestJson<AdminShift & { date: string }>(() => fetch("/api/admin/shifts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          eventId,
-          roleName:  draft.roleName,
-          label:     draft.roleName,
-          date,
-          startTime: fromMin(draft.startMin),
-          endTime:   fromMin(draft.endMin),
-          capacity:  2,
-        }),
-      }), "Créneau non créé.")
-      if (!outcome.ok) showToast(outcome.error, "error")
-      if (outcome.ok) {
-        const data = outcome.data
+      let data: (AdminShift & { date: string }) | undefined
+      try {
+        data = await apiFetch<AdminShift & { date: string }>(
+          "/api/admin/shifts",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              eventId,
+              roleName:  draft.roleName,
+              label:     draft.roleName,
+              date,
+              startTime: fromMin(draft.startMin),
+              endTime:   fromMin(draft.endMin),
+              capacity:  2,
+            }),
+          },
+          { fallback: "Créneau non créé." },
+        )
+      } catch (err) {
+        showToast(err instanceof ApiError ? err.message : NETWORK_ERROR, "error")
+      }
+      if (data) {
         const created: AdminShift = {
           ...data,
           date: (data.date as string).split("T")[0],
@@ -248,13 +269,23 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
     if (!orig) return false
     // The label only when the edit carries one: a status change never renames the shift.
     const patch = { ...data, ...(data.label !== undefined ? { label: data.label.trim() || orig.roleName } : {}) }
-    const outcome = await requestJson(() => fetch(`/api/admin/shifts/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(patch),
-    }), "Modification non enregistrée.")
-    if (outcome.ok) { onUpdated({ ...orig, ...patch }); showToast("Enregistré") } else showToast(outcome.error, "error")
-    return outcome.ok
+    try {
+      await apiFetch(
+        `/api/admin/shifts/${id}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(patch),
+        },
+        { fallback: "Modification non enregistrée." },
+      )
+    } catch (err) {
+      showToast(err instanceof ApiError ? err.message : NETWORK_ERROR, "error")
+      return false
+    }
+    onUpdated({ ...orig, ...patch })
+    showToast("Enregistré")
+    return true
   }
 
   // Deletion asks first (#379): the popover closes, focus goes back to the bar so that the
@@ -283,18 +314,28 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
   async function runCancel(shift: AdminShift) {
     setCancelling(true)
     setCancelError(null)
-    const outcome = await requestJson<{ notified?: number; unpublished?: boolean }>(() => fetch(`/api/admin/shifts/${shift.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status: "cancelled", notifyVolunteers: !cancelSilently }),
-    }), "Annulation impossible.")
+    let data: { notified?: number; unpublished?: boolean } | undefined
+    try {
+      data = await apiFetch<{ notified?: number; unpublished?: boolean }>(
+        `/api/admin/shifts/${shift.id}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: "cancelled", notifyVolunteers: !cancelSilently }),
+        },
+        { fallback: "Annulation impossible." },
+      )
+    } catch (err) {
+      setCancelling(false)
+      setCancelError(err instanceof ApiError ? err.message : NETWORK_ERROR)
+      return
+    }
     setCancelling(false)
-    if (!outcome.ok) { setCancelError(outcome.error); return }
     // The bar leaves the timeline with the cancelled shift: land on a neighbour, else the day.
     const siblings = shifts.filter(s => s.roleName === shift.roleName && s.id !== shift.id && s.status !== "cancelled")
     const next = siblings.find(s => toMin(s.startTime) >= toMin(shift.startTime)) ?? siblings[siblings.length - 1]
     flushSync(() => { setPendingCancel(null); onUpdated({ ...shift, status: "cancelled", registrationCount: 0 }) })
-    const unpublished = outcome.data?.unpublished ? " L'événement est repassé en brouillon." : ""
+    const unpublished = data?.unpublished ? " L'événement est repassé en brouillon." : ""
     showToast(`Créneau annulé${cancelSilently ? ", sans prévenir les inscrits" : ", les inscrits sont prévenus par email"}.${unpublished}`)
     const target = next ? document.getElementById(`shift-bar-${next.id}`) : null
     ;(target ?? containerRef.current)?.focus()
@@ -303,9 +344,14 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
   async function runDelete(shift: AdminShift) {
     setDeleting(true)
     setDeleteError(null)
-    const outcome = await requestJson(() => fetch(`/api/admin/shifts/${shift.id}`, { method: "DELETE" }), "Suppression impossible.")
+    try {
+      await apiFetch(`/api/admin/shifts/${shift.id}`, { method: "DELETE" }, { fallback: "Suppression impossible." })
+    } catch (err) {
+      setDeleting(false)
+      setDeleteError(err instanceof ApiError ? err.message : NETWORK_ERROR)
+      return
+    }
     setDeleting(false)
-    if (!outcome.ok) { setDeleteError(outcome.error); return }
     // The bar that opened the modal disappears with the shift: land on a neighbour, else the day.
     const siblings = shifts.filter(s => s.roleName === shift.roleName && s.id !== shift.id)
     const next = siblings.find(s => toMin(s.startTime) >= toMin(shift.startTime)) ?? siblings[siblings.length - 1]
@@ -317,9 +363,18 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
 
   // Quick edits (#398): a copy right after the shift, and one capacity for the whole role.
   async function handleDuplicate(id: string) {
-    const outcome = await requestJson<AdminShift & { date: string }>(() => fetch(`/api/admin/shifts/${id}/duplicate`, { method: "POST" }), "Duplication impossible.")
-    if (!outcome.ok) { showToast(outcome.error); return }
-    const created = outcome.data
+    let created: (AdminShift & { date: string }) | undefined
+    try {
+      created = await apiFetch<AdminShift & { date: string }>(
+        `/api/admin/shifts/${id}/duplicate`,
+        { method: "POST" },
+        { fallback: "Duplication impossible." },
+      )
+    } catch (err) {
+      showToast(err instanceof ApiError ? err.message : NETWORK_ERROR, "error")
+      return
+    }
+    if (!created) return
     onCreated({ ...created, date: created.date.split("T")[0], registrationCount: 0 })
     showToast("Créneau dupliqué")
   }
@@ -331,12 +386,21 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
   const selectedRef = useRef(selected)
   selectedRef.current = selected
   async function handleApplyToPoste(shiftId: string, roleName: string, scope: ApplyScope, values: ApplyValues): Promise<ApplyResult | false> {
-    const outcome = await requestJson<{ shifts?: number; days?: number; keptHigher?: number }>(() => fetch(`/api/admin/events/${eventId}/roles/${encodeURIComponent(roleName)}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...values, ...(scope === "day" ? { date } : {}) }),
-    }), "Rien n'a été appliqué.")
-    if (!outcome.ok) { showToast(outcome.error, "error"); return false }
+    let outcomeData: { shifts?: number; days?: number; keptHigher?: number } | undefined
+    try {
+      outcomeData = await apiFetch<{ shifts?: number; days?: number; keptHigher?: number }>(
+        `/api/admin/events/${eventId}/roles/${encodeURIComponent(roleName)}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...values, ...(scope === "day" ? { date } : {}) }),
+        },
+        { fallback: "Rien n'a été appliqué." },
+      )
+    } catch (err) {
+      showToast(err instanceof ApiError ? err.message : NETWORK_ERROR, "error")
+      return false
+    }
     const targets = posteApplyTargets(eventShifts, roleName, scope, date)
     for (const s of targets) {
       onUpdated({
@@ -347,7 +411,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
       })
     }
     const counted = posteApplyCount(targets)
-    const result: ApplyResult = { shifts: outcome.data?.shifts ?? counted.shifts, days: outcome.data?.days ?? counted.days, keptHigher: outcome.data?.keptHigher ?? 0 }
+    const result: ApplyResult = { shifts: outcomeData?.shifts ?? counted.shifts, days: outcomeData?.days ?? counted.days, keptHigher: outcomeData?.keptHigher ?? 0 }
     if (selectedRef.current !== shiftId) showToast(applyResultMessage(roleName, scope, result))
     return result
   }

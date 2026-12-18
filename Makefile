@@ -4,7 +4,7 @@
 # Bénévoles — tâches de développement.
 # Usage : `make` (équivalent à `make help`).
 
-.PHONY: help maintenance dev dev-up dev-down dev-logs dev-reset dev-setup db-generate db-migrate db-seed db-studio test lint typecheck install e2e e2e-up e2e-down e2e-setup video-up video-down video-setup video-seed video-server video videos video-publish video-media-serve test-offsite-backup restore-test-offsite
+.PHONY: help sonar-up sonar-down sonar-reset sonar maintenance dev dev-up dev-down dev-logs dev-reset dev-setup db-generate db-migrate db-seed db-studio test lint typecheck install e2e e2e-up e2e-down e2e-setup video-up video-down video-setup video-seed video-server video videos video-publish video-media-serve test-offsite-backup restore-test-offsite
 
 DEFAULT_GOAL := help
 
@@ -222,6 +222,37 @@ test-offsite-backup: ## Test hors ligne (faux rclone/wget) du script du CronJob 
 
 restore-test-offsite: ## Test de restauration réel (montage Swiss Backup ou OFFSITE_BUCKET=…, phrase secrète demandée sur le terminal)
 	@sh scripts/restore-test-offsite.sh
+
+# ── SonarQube local (docs/qualite-sonarqube.md) ──────────────────────────────
+
+SONAR_TOKEN_FILE ?= $(HOME)/.config/benevoles/sonar-token
+SONAR_SCAN_VERSION ?= 5.1.0
+
+sonar-up: ## Démarre SonarQube en local (http://localhost:9000), rien ne sort de la machine
+	docker compose -f docker-compose.sonar.yml up -d
+	@echo "→ Attente de SonarQube (1 à 2 minutes au premier démarrage)…"
+	@# Prêt seulement quand le healthcheck voit « status: UP » ; arrêt net si le conteneur passe « unhealthy ».
+	@until s=$$(docker inspect -f '{{.State.Health.Status}}' benevoles_sonarqube 2>/dev/null); [ "$$s" = healthy ]; do \
+	  if [ "$$s" = unhealthy ]; then echo "SonarQube ne répond pas : docker logs benevoles_sonarqube"; exit 1; fi; \
+	  sleep 3; done
+	@echo "→ Prêt : http://localhost:9000"
+
+sonar-down: ## Stoppe SonarQube (les analyses restent dans le volume)
+	docker compose -f docker-compose.sonar.yml down
+
+sonar-reset: ## ⚠ Supprime SonarQube et ses analyses (volumes)
+	docker compose -f docker-compose.sonar.yml down -v
+
+sonar: ## Analyse le code avec SonarQube local (jeton dans ~/.config/benevoles/sonar-token ou SONAR_TOKEN ; COVERAGE=1 relance d'abord les tests avec couverture)
+	@test -n "$$SONAR_TOKEN" -o -s "$(SONAR_TOKEN_FILE)" || (echo "Jeton manquant : créez-le dans http://localhost:9000 (Mon compte › Sécurité) et enregistrez-le dans $(SONAR_TOKEN_FILE)"; exit 1)
+	$(if $(COVERAGE),npm run test:coverage,)
+	@# Le jeton passe par l'environnement, jamais par la ligne de commande ni par l'écho de make.
+	@# Scanner natif (@sonar/scan) : il télécharge son moteur et son JRE depuis le serveur local.
+	@# Pas de scanner en Docker : son image n'existe qu'en amd64 et, émulée sur un Mac arm64, son
+	@# analyseur JS/TS manque de mémoire.
+	@SONAR_TOKEN="$${SONAR_TOKEN:-$$(cat "$(SONAR_TOKEN_FILE)")}" SONAR_HOST_URL=http://localhost:9000 \
+	  npx --yes @sonar/scan@$(SONAR_SCAN_VERSION)
+	@echo "→ Résultats : http://localhost:9000/dashboard?id=benevoles"
 
 # ── Qualité ──────────────────────────────────────────────────────────────────
 

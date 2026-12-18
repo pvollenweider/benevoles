@@ -6,7 +6,7 @@ summary: Le tableau des inscriptions d'un événement : coordonnées, statut, ac
 related: [presences-le-jour-j, ou-manque-t-il-du-monde, ecrire-aux-benevoles]
 legacy: [admin#suivre-les-inscriptions, admin#ajouter-quelqu-un-a-la-main]
 aliases: []
-updated: 2026-10-27
+updated: 2026-12-16
 ---
 
 # Suivre les inscriptions
@@ -108,8 +108,16 @@ La protection ne couvre que les missions de cet événement : celles d'autres é
 - L'inscription est confirmée directement, même sur un créneau sur validation : pas de demande à traiter.
 - Les conditions du formulaire public ne s'appliquent pas : téléphone obligatoire, âge minimum, accès réservé.
 - Sur un créneau complet ou dont les inscriptions sont fermées, une fenêtre demande de confirmer avant l'ajout, par exemple « Ce créneau est complet : 5 places sur 5 sont prises. Ajouter Emma quand même ? », puis « Il y aura 6 personnes pour 5 places. ». **Ajouter quand même** fait l'ajout ; **Annuler** n'ajoute rien. L'ajout confirmé est noté dans le journal de l'événement, avec l'état du créneau. Si un autre ajout passe entre-temps, la fenêtre revient avec le nouveau compte. Un créneau annulé refuse l'ajout : rouvrez d'abord le créneau. La même confirmation s'applique à **Inscrire maintenant** dans les disponibilités recueillies.
-- Pour une personne déjà inscrite à l'événement (membre choisi, ou même email), le formulaire signale qu'elle a déjà un créneau sur la même plage horaire, et si ce créneau lui donnerait une charge élevée ; l'ajout reste possible. Une seconde inscription de la même personne sur le même créneau est refusée.
+- Pour une personne déjà inscrite à l'événement (membre choisi, ou même email), le formulaire signale qu'elle a déjà un créneau sur la même plage horaire, et si ce créneau lui donnerait une charge élevée ; l'ajout reste possible. Une seconde inscription de la même personne sur le même créneau est refusée, y compris quand la première est en liste d'attente, avec une place proposée ou une demande à traiter.
 - Deux créneaux choisis qui se chevauchent sont signalés sous la ligne concernée ; l'ajout reste possible. Un créneau d'un poste cumulable avec un autre créneau n'est jamais signalé ainsi, ni aucun créneau quand l'événement autorise les chevauchements.
 - Dans la liste, une personne inscrite à deux créneaux aux mêmes heures porte la mention **Chevauche un autre créneau** sur ses deux lignes, que le chevauchement vienne d'un poste cumulable, d'un événement qui les autorise ou d'un réglage désactivé depuis.
 - Si la personne a déjà atteint la limite de créneaux par personne du poste (en comptant les créneaux ajoutés ensemble), l'ajout est refusé avec la raison et le bouton **Ajouter quand même** ; l'ajout au-delà de la limite est noté dans le journal.
 - La personne reçoit un email de confirmation : qui l'a inscrite, ses créneaux, et son lien personnel pour les voir, les modifier ou se désister. L'email part une dizaine de minutes après le dernier ajout pour cette personne : plusieurs créneaux ajoutés à la suite font un seul email, et un créneau retiré entre-temps n'y figure pas. Le formulaire l'annonce sous le bouton avant l'ajout. Aucun email ne part si la personne n'a pas d'adresse, si vous vous inscrivez vous-même, ou si le créneau a déjà commencé (saisie après coup) ; le journal de l'événement note l'envoi ou sa raison. Pour lui renvoyer son lien plus tard, sélectionnez sa ligne puis **Renvoyer le lien**.
+
+Pour donner une place à une personne de la liste d'attente avant celles qui la précèdent (par exemple pour remplacer quelqu'un qui accepte de céder sa place) :
+
+1. La personne quitte d'abord la liste d'attente, depuis sa page **Mes inscriptions** (**Quitter la liste d'attente**) : tant qu'elle y figure, l'ajout à la main sur ce créneau est refusé.
+2. Ajoutez-la à la main sur le créneau, puis **Ajouter quand même** : le créneau compte une personne de plus que ses places.
+3. Sélectionnez la personne qu'elle remplace, puis **Retirer de leur créneau**. Le créneau revient à ses places : aucune place n'est proposée à la liste d'attente.
+
+Retirer quelqu'un ne propose une place à la liste d'attente que si le créneau repasse sous ses places. Dans l'ordre inverse (retirer d'abord, ajouter ensuite), la place libérée est proposée à la première personne de la file, selon les règles de la [liste d'attente](liste-d-attente.md).

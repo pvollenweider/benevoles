@@ -1,6 +1,6 @@
 # Logiciel de planning pour bénévoles
 
-benevol.app est un logiciel de planning pour les bénévoles et le staff d'un événement. Vous découpez la journée en postes et en créneaux, puis vous partagez un lien. Chaque bénévole choisit ses créneaux depuis son téléphone, sans créer de compte ni installer d'application.
+benevol.app est un logiciel de planning et de gestion des bénévoles d'un événement, et de son staff. Vous découpez la journée en postes et en créneaux, puis vous partagez un lien. Chaque bénévole choisit ses créneaux depuis son téléphone, sans créer de compte ni installer d'application.
 
 Il sert aux événements d'associations, de la buvette d'un après-midi au festival sur plusieurs jours, en passant par la fête de village ou la manifestation sportive, et aux équipes mixtes où collaborateurs et bénévoles se relaient. Les horaires d'une équipe entièrement salariée, en revanche, ce n'est pas son rôle. Il est gratuit, hébergé en France, et open source : son code est public et libre de réutilisation.
 
@@ -104,6 +104,10 @@ Oui. benevol.app n'a ni abonnement, ni fonction payante, ni plafond de bénévol
 ### Est-ce adapté à une petite association ?
 
 Oui. Une buvette d'un après-midi peut tenir en deux postes et quelques créneaux, sans rien d'autre à régler. Un modèle d'événement vous donne une base, et la liste des [premiers pas](../guide/premiers-pas.md) vous guide jusqu'au lien partagé, sans formation.
+
+### Logiciel de gestion des bénévoles ou de planning : quelle différence ?
+
+Pour un événement, gérer ses bénévoles revient surtout à savoir qui vient, quand et à quel poste. C'est ce que fait benevol.app : le planning, les inscriptions, les rappels, le suivi du jour J et les heures, avec la liste de vos membres et leurs coordonnées. Il ne gère ni les cotisations, ni les paiements, ni la billetterie, ni le suivi des tâches de chacun.
 
 ### Un logiciel de planning est-il utile à une petite association ?
 

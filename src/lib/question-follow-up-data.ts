@@ -30,3 +30,19 @@ export async function normalisePositions(db: OrgDb, eventId: string, ids?: strin
   if (writes.length === 0) return
   await db.$transaction(writes.map((w) => db.eventQuestion.update({ where: { id: w.id }, data: { position: w.position } })))
 }
+
+/**
+ * The same, inside an interactive transaction (an assistant's proposal applied, #1742 lot 5c):
+ * one update after another, since a transaction cannot open a batch of its own.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function normalisePositionsInTx(tx: any, eventId: string): Promise<void> {
+  const active: { id: string; parentId: string | null; position: number }[] = await tx.eventQuestion.findMany({ where: { eventId, archivedAt: null }, orderBy: [{ position: "asc" }, { createdAt: "asc" }], select: followUpSelect })
+  const byId = new Map(active.map((q) => [q.id, q]))
+  const order = normalisedOrder(active)
+  for (const [position, id] of order.entries()) {
+    // updateMany, filtered in the query: the org-scoped client checks a single-row update with a read
+    // outside the transaction, which cannot see a question created earlier in it (review of 17 December 2026).
+    if (byId.get(id)!.position !== position) await tx.eventQuestion.updateMany({ where: { id, eventId }, data: { position } })
+  }
+}

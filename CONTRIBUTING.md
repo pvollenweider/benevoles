@@ -249,6 +249,7 @@ make test        # lance la suite Vitest
 make typecheck   # vérifie les types TypeScript
 make lint        # ESLint
 make e2e         # tests end-to-end Playwright sur la stack E2E isolée (voir « Workflow »)
+make sonar       # analyse SonarQube locale, facultative (docs/qualite-sonarqube.md)
 ```
 
 Toute nouvelle route API admin doit être accompagnée d'un test d'isolation cross-tenant dans `src/__tests__/security/cross-tenant-isolation.test.ts`. Ces tests vérifient que la route utilise le client Prisma scopé (`db` de `requireOrgSession`) et non le client brut (`prisma`). L'import de `@/lib/prisma` est d'ailleurs refusé par ESLint dans le code admin ; si une route en a réellement besoin (modèle non rattaché à une organisation comme `Organization` ou `AdminUser`, vérification volontairement inter-organisations), désactiver la règle sur la ligne d'import avec la raison en commentaire.
