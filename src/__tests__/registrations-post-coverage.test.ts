@@ -389,7 +389,7 @@ describe("POST /api/public/registrations — request, validation, and early refu
 })
 
 describe("POST /api/public/registrations — shift share link and reserved answer edge cases (#1703)", () => {
-  it("refuses with the window error when a shift share link hits a closed window or not-yet-open window", async () => {
+  it("refuses a shift-share link before the event registration window opens", async () => {
     const { POST } = await import("@/app/api/public/registrations/route")
     m.shiftShareLinkFindFirst.mockResolvedValue({ id: "link-1", shiftId: "s1", acceptsAfterClose: true })
     m.eventFindFirst.mockResolvedValue(EVENT({ registrationOpensAt: new Date("2099-01-01T00:00:00Z") }))
@@ -414,6 +414,7 @@ describe("POST /api/public/registrations — shift share link and reserved answe
     expect(res.status).toBe(403)
     const data = await res.json()
     expect(data.reservedAnswerShiftIds).toEqual(["s1"])
+    // This pins the current message for the refactor; exposing the raw id is unwanted behavior tracked separately.
     expect(data.questionErrors[0]).toMatchObject({ questionId: "q-missing", message: expect.stringContaining("q-missing") })
   })
 })
@@ -743,37 +744,50 @@ describe("POST /api/public/registrations — retries, P2002 recovery, and alread
     expect(m.regUpdateMany).toHaveBeenCalledTimes(3)
   })
 
-  it("recovers from P2002: refuses when owner missing, retries on first collision with email confirmation, and sends notice after retries", async () => {
+  it("refuses a P2002 collision when no owner is found", async () => {
     const { POST } = await import("@/app/api/public/registrations/route")
     const p2002 = Object.assign(new Error("unique"), { code: "P2002" })
-
-    // 1) P2002 with no owner found -> 409 duplicateSignupRefusal
     m.txRegCreate.mockRejectedValueOnce(p2002)
     m.volFindFirst.mockResolvedValueOnce(null).mockResolvedValueOnce(null)
     const noOwnerRes = await POST(makeRequest())
     expect(noOwnerRes.status).toBe(409)
+  })
 
-    // 2) P2002 without proof on attempt 1 with requireEmailConfirmation -> retries and succeeds on attempt 2
+  it("retries after the first P2002 collision when email confirmation is enabled", async () => {
+    const { POST } = await import("@/app/api/public/registrations/route")
+    const p2002 = Object.assign(new Error("unique"), { code: "P2002" })
     m.eventFindFirst.mockResolvedValue(EVENT({ requireEmailConfirmation: true }))
     m.txRegCreate.mockRejectedValueOnce(p2002)
     m.volFindFirst.mockResolvedValueOnce(null).mockResolvedValueOnce({ id: "vol-raced" })
     m.txQueryRaw.mockResolvedValue([{ id: "vol-raced", erasedAt: null, email: "lea@example.org" }])
     const retryRes = await POST(makeRequest())
     expect(retryRes.status).toBe(201)
+  })
 
-    // 3) P2002 exhausting SIGNUP_ATTEMPTS without proof -> sends notice and returns emailConfirmationAnswer
+  it("sends an email-confirmation notice when P2002 retries are exhausted", async () => {
+    const { POST } = await import("@/app/api/public/registrations/route")
+    const p2002 = Object.assign(new Error("unique"), { code: "P2002" })
+    m.eventFindFirst.mockResolvedValue(EVENT({ requireEmailConfirmation: true }))
     m.txRegCreate.mockRejectedValue(p2002)
     m.volFindFirst.mockResolvedValue({ id: "vol-raced" })
+    m.txQueryRaw.mockResolvedValue([{ id: "vol-raced", erasedAt: null, email: "lea@example.org" }])
     const exhaustedConfirmRes = await POST(makeRequest())
     expect(exhaustedConfirmRes.status).toBe(201)
     expect(await exhaustedConfirmRes.json()).toMatchObject({ success: true, emailConfirmation: true, received: true })
     expect(m.sendSignupNotice).toHaveBeenCalledWith({ volunteerId: "vol-raced", eventId: "evt-1", conflict: { kind: "duplicate", shift: null } })
+  })
 
-    // 4) Same exhaustion without requireEmailConfirmation -> sends notice and returns unprovenAnswer
+  it("sends an owner notice when P2002 retries are exhausted without email confirmation", async () => {
+    const { POST } = await import("@/app/api/public/registrations/route")
     m.eventFindFirst.mockResolvedValue(EVENT({ requireEmailConfirmation: false }))
+    const p2002 = Object.assign(new Error("unique"), { code: "P2002" })
+    m.txRegCreate.mockRejectedValue(p2002)
+    m.volFindFirst.mockResolvedValue({ id: "vol-raced" })
+    m.txQueryRaw.mockResolvedValue([{ id: "vol-raced", erasedAt: null, email: "lea@example.org" }])
     const exhaustedPlainRes = await POST(makeRequest())
     expect(exhaustedPlainRes.status).toBe(201)
     expect(await exhaustedPlainRes.json()).toEqual({ success: true, editToken: null, linkSentByEmail: true, received: true })
+    expect(m.sendSignupNotice).toHaveBeenCalledWith({ volunteerId: "vol-raced", eventId: "evt-1", conflict: { kind: "duplicate", shift: null } })
   })
 
   it("verifies inviteToken lookup uses hashToken when proving ownership", async () => {
