@@ -11,6 +11,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ## [Unreleased]
 
+### Ajouté
+
+- **Guide pratique « Rédiger une charte du bénévole »** (#1770) : à quoi sert une charte, ce qu'on y met, ce qu'elle ne doit pas devenir, l'assurance et les photos, avec des repères sourcés pour la France et la Suisse, et le lien vers la convention des bénévoles de l'application.
+
 ### Corrigé
 
 - **Jour J, ajouter un besoin** (#1658) : quand le serveur enregistre le créneau mais que la réponse arrive vide, la page ne plante plus. Elle relit le tableau, comme après une coupure du réseau, puis confirme que le créneau est affiché ou propose de réessayer. Le créneau n'est créé qu'une seule fois.
