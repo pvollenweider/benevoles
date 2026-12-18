@@ -333,6 +333,7 @@ describe("LOGICIEL-PLANNING-BENEVOLES.md, the editorial page on volunteer schedu
       "Comment fonctionne un logiciel de planning pour bénévoles ?",
       "Est-ce vraiment gratuit ?",
       "Est-ce adapté à une petite association ?",
+      "Logiciel de gestion des bénévoles ou de planning : quelle différence ?",
       "Un logiciel de planning est-il utile à une petite association ?",
       "benevol.app est-il simple à utiliser ?",
       "Peut-on planifier les bénévoles d'une buvette ?",
