@@ -111,7 +111,7 @@ export function buildIcs(shifts: IcsShift[], opts: { timeZone: string; now?: Dat
     const { start, end } = shiftInstants(s, opts.timeZone)
     const name = s.label && s.label !== s.roleName ? `${s.roleName} · ${s.label}` : s.roleName
     const description = clip(
-      (feed ? [name, ...(s.details ?? []), FEED_UPDATE_NOTE] : [name, ...(s.details ?? []), DOWNLOAD_UPDATE_NOTE, `Mes inscriptions : ${s.url}`]).join("\n"),
+      (feed ? [name, ...(s.details ?? []), FEED_UPDATE_NOTE] : [name, ...(s.details ?? []), DOWNLOAD_UPDATE_NOTE]).join("\n"),
       DESCRIPTION_MAX,
     )
     lines.push(

@@ -24,6 +24,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Fichier d'agenda téléchargé** : il ne contient plus le lien personnel du bénévole, qui ouvre sa page et ses annulations ; chaque créneau renvoie à la page de l'événement, comme l'abonnement au calendrier. Un fichier importé dans un agenda partagé ou synchronisé ne le montre donc plus à d'autres.
 - **Annulation d'un créneau** : la liste d'attente, une place proposée pas encore acceptée et une inscription en attente de confirmation par email sont annulées avec le créneau ; aucune ne peut plus devenir une place sur un créneau annulé (#1784).
 - **Liste d'attente** : accepter une place proposée depuis la liste d'attente est refusé si ce créneau chevauche une mission déjà prise sur l'événement, comme pour une inscription ; la proposition reste valable jusqu'à son expiration (#1783).
 - **Propositions et brouillons d'affectation** : une inscription en attente de sa confirmation par email compte comme une place prise et un engagement de la personne ; une proposition ne la double plus et la publication d'un brouillon sur ce créneau est refusée proprement au lieu d'échouer (#1782).
