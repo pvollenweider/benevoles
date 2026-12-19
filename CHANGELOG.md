@@ -24,6 +24,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Journaux d'activité** : le journal de l'organisation et le journal d'un événement affichent toujours les entrées du filtre choisi, même après plusieurs changements rapides, et un rechargement en échec est signalé (#1798).
 - **Fusion de membres** : l'aperçu montre toujours les derniers choix faits, même quand deux mises à jour se croisent, et la fusion applique les choix de l'aperçu affiché ; elle attend la fin de la mise à jour de l'aperçu (#1795).
 - **Limites d'envoi** : un email qui échoue temporairement (relais indisponible) ne compte plus dans les plafonds d'envoi ; des nouvelles tentatives ne retiennent plus les vrais emails de l'organisation jusqu'au lendemain (#1794).
 - **Rejets différés** : la lecture de la boîte des rejets commence par les messages les plus récents ; 200 messages laissés dans la boîte de réception (non rapprochés, réponses automatiques) n'empêchent plus de lire les nouveaux avis (#1793).
