@@ -5,10 +5,9 @@ import { flushSync } from "react-dom"
 import { useParams } from "next/navigation"
 import { fmtRange } from "@/lib/gantt-utils"
 import { formatCalendarDay, slugify } from "@/lib/utils"
-import PublicFooter from "@/components/PublicFooter"
+import OrgPageFooter from "@/components/OrgPageFooter"
 import OrgUnavailableNotice from "@/components/public/OrgUnavailableNotice"
 import { isOrgUnavailable, orgUnavailableContact } from "@/lib/org-lifecycle"
-import { orgPageFooterSite } from "@/lib/urls"
 import { spokenStaffingState, staffingStateText, type StaffingState } from "@/lib/staffing"
 import { isTokenShaped, tokenPath } from "@/lib/token-path"
 import { mailtoHref } from "@/lib/email-address"
@@ -235,7 +234,7 @@ export default function SectorLeaderPage() {
           readBefore={data.readBefore}
         />
       </main>
-      <div className="px-4"><PublicFooter site={orgPageFooterSite()} /></div>
+      <div className="px-4"><OrgPageFooter /></div>
       </>
     )
   }
@@ -328,7 +327,7 @@ export default function SectorLeaderPage() {
       </div>
     </main>
     {/* After </main>: a footer inside main loses its contentinfo role. */}
-    <div className="px-4"><PublicFooter site={orgPageFooterSite()} /></div>
+    <div className="px-4"><OrgPageFooter /></div>
     </>
   )
 }

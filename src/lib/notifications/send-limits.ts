@@ -45,12 +45,13 @@ export const PUBLIC_TRIGGERED: readonly NotificationKind[] = ["password_reset", 
 
 /**
  * Public kinds whose per-recipient cap is taken when the request is made, not at delivery: a
- * password reset (src/lib/password-recovery.ts). Each request replaces the account's reset link,
+ * password reset (src/lib/password-recovery.ts) and a space reactivation (#1792,
+ * src/app/api/public/org-reactivation/request/route.ts). Each request replaces the account's link,
  * so a request over the cap must be refused before it does, never by dropping its email
  * afterwards: that would leave the account with a link nobody received. Delivery then skips this
  * window for them (the email was already counted), the other windows still apply.
  */
-export const RECIPIENT_CAP_AT_REQUEST: readonly NotificationKind[] = ["password_reset"]
+export const RECIPIENT_CAP_AT_REQUEST: readonly NotificationKind[] = ["password_reset", "org_reactivation"]
 
 /** The per-recipient window of a public kind, shared by the delivery and the request-time cap. */
 export function recipientWindowKey(email: string, kind: NotificationKind): string {
@@ -188,7 +189,11 @@ export function sendWindows(organizationId: string | null | undefined, kind: Not
  * queue every request of a flood and trickle them out hour after hour, each new reset link
  * invalidating the previous one: the real request would wait behind them.
  */
-export type SendAllowance = { ok: true } | { ok: false; limit: string; retryAfterMs: number; drop?: true }
+/**
+ * `taken`: the windows counted for an allowed email, to give back with `releaseSendAllowance`
+ * when the send fails before anything left (#1794). Absent when nothing was counted.
+ */
+export type SendAllowance = { ok: true; taken?: string[] } | { ok: false; limit: string; retryAfterMs: number; drop?: true }
 
 const LIMIT_SENTENCES: Record<string, string> = {
   recipient_per_hour: "trop de demandes publiques pour une même adresse en une heure",
@@ -319,10 +324,31 @@ export async function takeSendAllowance(
   }
 
   // 2b. Allowed: counted in every window.
+  const taken: string[] = []
   try {
-    for (const w of windows) await store.hit(w.key, w.windowMs)
+    for (const w of windows) {
+      await store.hit(w.key, w.windowMs)
+      taken.push(w.key)
+    }
   } catch (e) {
     reportError("email.limit.store")(e)
   }
-  return { ok: true }
+  return taken.length > 0 ? { ok: true, taken } : { ok: true }
+}
+
+/**
+ * Gives back the windows an allowed email counted (#1794), when its send failed temporarily:
+ * nothing left, and the outbox retries it later. Without it, a relay down for an hour used up the
+ * organisation's daily cap with emails nobody received. A permanent refusal keeps its count: the
+ * relay did answer, and a public form must not get unlimited tries at a rejected address.
+ */
+export async function releaseSendAllowance(taken: string[] | undefined, store: RateLimitStore = defaultStore): Promise<void> {
+  if (!taken || !store.release) return
+  for (const key of taken) {
+    try {
+      await store.release(key)
+    } catch (e) {
+      reportError("email.limit.release")(e)
+    }
+  }
 }
