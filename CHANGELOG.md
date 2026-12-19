@@ -24,6 +24,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Effacer ou supprimer des membres** : l'effacement d'un membre ne parcourt plus tout le journal de la plateforme, seulement celui des événements de l'organisation, et une suppression en masse lit les emails en attente une fois par lot de 100 au lieu d'une fois par personne, ce qui l'empêchait d'aboutir quand beaucoup d'emails attendaient (#1854).
 - **Création d'une organisation par l'opérateur** : l'adresse choisie ne reprend plus celle qu'une autre organisation avait avant de la changer, et un nom sans lettre utilisable donne « association » au lieu d'une adresse vide, comme pour une inscription en libre-service (#1791).
 - **Import de membres** : un CSV enregistré par Excel sur un Windows en français (encodage Windows-1252) garde ses accents, une cellule Excel avec un lien (adresse email devenue lien) ou une formule donne son texte au lieu de « [object Object] », et une colonne sans en-tête ne décale plus les suivantes (#1790).
 - **Arrêt d'une permanence** : les dates sont revérifiées au moment d'arrêter ; une inscription arrivée entre-temps n'est plus supprimée avec sa date (le changement est refusé, à recharger), une date avec une affectation en brouillon est annulée au lieu d'être supprimée, et la liste d'attente d'une date annulée l'est avec elle (#1787).
