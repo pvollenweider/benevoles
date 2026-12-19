@@ -218,7 +218,7 @@ export type RuleShift = {
   status: string
   /** Committed registrations (confirmed, requested, offered…): people counting on this shift. */
   committed: number
-  /** Any registration at all, cancelled ones included: the shift has a history to keep. */
+  /** Any registration at all, cancelled ones included, or a pending assignment draft: the shift has a history to keep. */
   hasHistory: boolean
   /** Minimum of people (#949) set on this date's shift, if any. */
   minVolunteers?: number | null
