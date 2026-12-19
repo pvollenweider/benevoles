@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest"
-import { parseCsv } from "../csv-import"
+import ExcelJS from "exceljs"
+import { cellText, decodeCsv, parseCsv, parseXlsx } from "../csv-import"
 import { membersCsv } from "../data-export"
 import { MEMBER_NAME_MAX, MEMBER_PHONE_MAX, MEMBER_TAG_MAX, MEMBER_TAGS_MAX } from "../text-limits"
 
@@ -266,5 +267,41 @@ describe("parseCsv — line numbers after a whitespace-only line (#1555)", () =>
   ])("counts %s line(s) before a faulty row", (_label, file) => {
     const expected = file.split("\n").indexOf(",Rochat") + 1
     expect(parseCsv(file).errors).toEqual([expect.objectContaining({ line: expected })])
+  })
+})
+
+describe("file encodings and spreadsheet cells (#1790)", () => {
+  it("reads a CSV saved by Excel in Windows-1252, and keeps UTF-8 as it is", () => {
+    const latin = Buffer.from("Prénom;Nom;Email\nAndré;Bégin;andre@example.org\n", "latin1")
+    expect(decodeCsv(latin)).toBe("Prénom;Nom;Email\nAndré;Bégin;andre@example.org\n")
+    expect(parseCsv(latin).rows[0]).toMatchObject({ firstName: "André", lastName: "Bégin", email: "andre@example.org" })
+    const utf8 = Buffer.from("\uFEFFPrénom;Nom\nZoë;Müller\n", "utf8")
+    expect(parseCsv(utf8).rows[0]).toMatchObject({ firstName: "Zoë", lastName: "Müller" })
+  })
+
+  it("gives the text a cell shows, not « [object Object] »", () => {
+    expect(cellText({ text: "lea@example.org", hyperlink: "mailto:lea@example.org" })).toBe("lea@example.org")
+    expect(cellText({ richText: [{ text: "Fa" }, { text: "vre" }] })).toBe("Favre")
+    expect(cellText({ formula: "A1", result: "Rochat" } as ExcelJS.CellValue)).toBe("Rochat")
+    expect(cellText({ error: "#N/A" } as ExcelJS.CellValue)).toBe("")
+    expect(cellText(new Date("1990-05-01T00:00:00Z"))).toBe("1990-05-01")
+    expect(cellText(791234567)).toBe("791234567")
+    expect(cellText(null)).toBe("")
+  })
+
+  it("reads each XLSX column under its own header, an empty header between two others included", async () => {
+    const wb = new ExcelJS.Workbook()
+    const ws = wb.addWorksheet("Membres")
+    ws.getCell("A1").value = "Prénom"
+    ws.getCell("B1").value = "Nom"
+    ws.getCell("D1").value = "Email"
+    ws.getCell("A2").value = "Léa"
+    ws.getCell("B2").value = "Favre"
+    ws.getCell("C2").value = "note"
+    ws.getCell("D2").value = { text: "lea@example.org", hyperlink: "mailto:lea@example.org" }
+    const buffer = Buffer.from(await wb.xlsx.writeBuffer())
+    const preview = await parseXlsx(buffer)
+    expect(preview.errors).toEqual([])
+    expect(preview.rows[0]).toMatchObject({ firstName: "Léa", lastName: "Favre", email: "lea@example.org" })
   })
 })

@@ -24,6 +24,10 @@ import { flushSync } from "react-dom"
 
 export const NETWORK_ERROR = "Impossible d'enregistrer. Vérifiez votre connexion et réessayez."
 export const GENERIC_ERROR = "Une erreur est survenue."
+/** For a request that saves nothing (a deletion, a cancel, a launch, a read): no « enregistrer » (#1805). */
+export const CONNECTION_ERROR = "La connexion a échoué. Vérifiez votre connexion et réessayez."
+/** For a write whose answer was lost: it may have been recorded, so look before trying again. */
+export const MAYBE_DONE_ERROR = "La connexion a été coupée : l'action a peut-être eu lieu. Rechargez la page pour vérifier avant de réessayer."
 
 /** A same-task refill may be coalesced by the browser and stay silent; a little later it is a new change. */
 const ALERT_REFILL_MS = 100
@@ -40,13 +44,13 @@ export async function errorOf(res: Response, fallback = GENERIC_ERROR): Promise<
  * One request outside the hook, same outcome shape: for components that fire several
  * independent requests (timeline drags, per-role actions) and keep their own busy flags.
  */
-export async function requestJson<T = unknown>(request: () => Promise<Response>, fallback = GENERIC_ERROR): Promise<SubmitOutcome<T>> {
+export async function requestJson<T = unknown>(request: () => Promise<Response>, fallback = GENERIC_ERROR, networkError = NETWORK_ERROR): Promise<SubmitOutcome<T>> {
   try {
     const res = await request()
     if (!res.ok) return { ok: false, error: await errorOf(res, fallback), status: res.status }
     return { ok: true, data: (await res.json().catch(() => ({}))) as T, status: res.status }
   } catch {
-    return { ok: false, error: NETWORK_ERROR, status: null }
+    return { ok: false, error: networkError, status: null }
   }
 }
 

@@ -11,7 +11,7 @@ import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/
 import { movePageId, pageMoveBoundaryMessage, pageMoveMessage, PAGE_ORDER_FAILED, type MoveDirection } from "@/lib/page-order"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import FormStatus from "@/components/FormStatus"
-import { requestJson, useSubmit } from "@/lib/use-submit"
+import { CONNECTION_ERROR, requestJson, useSubmit } from "@/lib/use-submit"
 import ModalShell from "./ModalShell"
 import RequiredMark from "@/components/RequiredMark"
 import { outcomeClass } from "@/lib/status-message"
@@ -142,7 +142,7 @@ export default function EventPagesManager({ eventId, initialPages, postes, secto
   async function runDelete(page: EventPageRow) {
     setDeleting(true)
     setDeleteError(null)
-    const result = await requestJson(() => fetch(`/api/admin/events/${eventId}/pages/${page.id}`, { method: "DELETE" }), `Impossible de supprimer la page « ${page.title} ».`)
+    const result = await requestJson(() => fetch(`/api/admin/events/${eventId}/pages/${page.id}`, { method: "DELETE" }), `Impossible de supprimer la page « ${page.title} ».`, CONNECTION_ERROR)
     setDeleting(false)
     if (!result.ok) { setDeleteError(result.error); return }
     // The row's button that opened the dialog disappears with it: park the focus on the outcome.
