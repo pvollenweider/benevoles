@@ -141,6 +141,16 @@ describe("RegistrationsManager — presence", () => {
     expect(screen.getByText("1 présent").closest("p")).toHaveTextContent("1 présent sur 2 inscrits, 1 absent.")
   })
 
+  it("a 200 whose body cannot be read says the action may have been applied, and frees the buttons (#1805)", async () => {
+    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => { throw new SyntaxError("Unexpected token <") } })
+    render(<RegistrationsManager eventId="evt-1" timeZone="Europe/Zurich" shifts={[shift]} initialRegistrations={[reg("r1"), reg("r2")]} />)
+    fireEvent.click(screen.getByLabelText(/^Sélectionner l'inscription de Bob Durand, /))
+    fireEvent.click(screen.getByRole("button", { name: "Marquer absent (1)" }))
+    const alert = await screen.findByRole("alert")
+    expect(alert).toHaveTextContent(/peut-être été appliquée/)
+    expect(screen.getByRole("button", { name: "Marquer absent (1)" })).not.toBeDisabled()
+  })
+
   it("names the action in the error when the request fails", async () => {
     fetchMock.mockRejectedValue(new TypeError("network"))
     render(<RegistrationsManager eventId="evt-1" timeZone="Europe/Zurich" shifts={[shift]} initialRegistrations={[reg("r1"), reg("r2")]} />)

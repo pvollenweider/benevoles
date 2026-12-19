@@ -11,7 +11,7 @@ import { generateToken } from "./utils"
 import { linkToken, registrationToken } from "./token-vault"
 import { collectNotifications, deliverAfterResponse, enqueueNotifications } from "./notifications/outbox"
 import type { Send } from "./notifications/types"
-import { LIVE_STATUSES } from "./registration-capacity"
+import { LIVE_STATUSES, OCCUPYING_STATUSES, isUniqueViolation } from "./registration-capacity"
 import { SECTOR_LEADER_ADMIN_SELECT } from "./admin-row-selects"
 import { lockEventSectors, lockSector } from "./sector-adoption"
 import { SECTOR_NOT_FOUND_ERROR } from "./sectors"
@@ -37,12 +37,20 @@ type CancelTarget = { id: string; eventId: string; shiftId: string; status: stri
  * one after the other (promoteNextInWaitlist is capacity-aware and locks the shift, so
  * sequential calls give one offer per freed spot).
  */
+/**
+ * What « Retirer de leur créneau » removes (#1800): a place, or one waiting for its email
+ * confirmation. A refused request, a waitlist entry or a pending request is not a place: removing
+ * it would send « retiré » to someone who never had the shift. Checked in the write itself, so the
+ * single and the bulk route remove the same rows.
+ */
+export const REMOVABLE_STATUSES = ["active", "unconfirmed"] as const
+
 export async function cancelRegistrations(db: OrgScopedPrisma, actor: LogActor, targets: CancelTarget[]): Promise<string[]> {
   const { done, outboxIds } = await db.$transaction(async (tx) => {
     const done: CancelTarget[] = []
     for (const reg of targets) {
       const { count } = await tx.registration.updateMany({
-        where: { id: reg.id, status: { not: "cancelled" } },
+        where: { id: reg.id, status: { in: [...REMOVABLE_STATUSES] } },
         data: { status: "cancelled" },
       })
       if (count > 0) done.push(reg)
@@ -78,8 +86,9 @@ export async function cancelRegistrations(db: OrgScopedPrisma, actor: LogActor, 
   for (const [shiftId, logIds] of byShift) {
     const shift = await db.shift.findFirst({ where: { id: shiftId }, select: { capacity: true, status: true } })
     if (shift?.status === "full") {
-      const active = await db.registration.count({ where: { shiftId, status: "active" } })
-      if (active < shift.capacity) await db.shift.updateMany({ where: { id: shiftId }, data: { status: "open" } })
+      // Places still held (offered, requested, unconfirmed) keep it full (#1800).
+      const occupied = await db.registration.count({ where: { shiftId, status: { in: [...OCCUPYING_STATUSES] } } })
+      if (occupied < shift.capacity) await db.shift.updateMany({ where: { id: shiftId }, data: { status: "open" } })
     }
     for (const logId of logIds) {
       await promoteNextInWaitlist(shiftId, logId ?? undefined).catch(reportError("waitlist.promote"))
@@ -324,8 +333,14 @@ export async function addSectorLeader(
   // Clear token only in memory (the invite email needs it); the DB keeps hash + encrypted copy.
   const token = generateToken()
   // The leader and their invite email commit together (#352).
-  const result = await db.$transaction(async (tx) => {
+  const write = () => db.$transaction(async (tx) => {
     let sectorName: string | null = null
+    // A poste of this event (#1803), like a question's poste: a typo never names a leader who would
+    // silently get the volunteer list of a poste created later under that name.
+    if (roleName) {
+      const poste = await tx.shift.findFirst({ where: { eventId: ctx.event.id, roleName, status: { not: "cancelled" } }, select: { id: true } })
+      if (!poste) return { refused: { httpStatus: 404 as const, error: "Ce poste n'existe pas dans cet événement." } }
+    }
     if (sectorId) {
       const event = await lockEventSectors(tx, ctx.event.id, ctx.organizationId)
       if (!event) return { refused: { httpStatus: 404 as const, error: "Non trouvé" } }
@@ -355,6 +370,15 @@ export async function addSectorLeader(
     }], tx)
     return { leader, outboxIds, sectorName }
   })
+  let result: Awaited<ReturnType<typeof write>>
+  try {
+    result = await write()
+  } catch (e) {
+    // Two requests at once (#1803): the second hits the unique index, it is the same « exists ».
+    if (!isUniqueViolation(e)) throw e
+    const leader = await db.sectorLeader.findFirst({ where: { eventId: ctx.event.id, ...scopeWhere, email: input.email }, select: SECTOR_LEADER_ADMIN_SELECT })
+    return { status: "exists" as const, leader }
+  }
   if ("refused" in result) return { status: "refused", ...result.refused! }
   const { leader, outboxIds, sectorName } = result
 

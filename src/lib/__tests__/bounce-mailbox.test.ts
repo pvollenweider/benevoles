@@ -33,12 +33,13 @@ function client(over: Partial<BounceImapClient> = {}): BounceImapClient {
 }
 
 describe("uidsToScan", () => {
-  it("sorts, deduplicates and bounds the search answer", () => {
-    expect(uidsToScan([3, 1, 2, 1])).toEqual([1, 2, 3])
+  it("sorts newest first, deduplicates and bounds the search answer", () => {
+    expect(uidsToScan([3, 1, 2, 1])).toEqual([3, 2, 1])
     expect(uidsToScan(false)).toEqual([])
     expect(uidsToScan(undefined)).toEqual([])
-    expect(uidsToScan(Array.from({ length: 250 }, (_, i) => 250 - i))).toEqual(
-      Array.from({ length: MAX_BOUNCES_PER_RUN }, (_, i) => i + 1),
+    // 250 messages, the 200 oldest left in INBOX on purpose: the newest are the ones read (#1793).
+    expect(uidsToScan(Array.from({ length: 250 }, (_, i) => i + 1))).toEqual(
+      Array.from({ length: MAX_BOUNCES_PER_RUN }, (_, i) => 250 - i),
     )
     expect(MAX_BOUNCES_PER_RUN).toBe(200)
   })
@@ -63,8 +64,9 @@ describe("scanBounceMailbox", () => {
     expect(imap.search).toHaveBeenCalledOnce()
     expect(imap.fetchOne).toHaveBeenCalledTimes(3)
     expect(imap.messageMove).toHaveBeenCalledTimes(2)
-    expect(imap.messageMove).toHaveBeenNthCalledWith(1, [1], "Rejets traités", { uid: true })
-    expect(imap.messageMove).toHaveBeenNthCalledWith(2, [2], "Rejets traités", { uid: true })
+    // Newest first (#1793).
+    expect(imap.messageMove).toHaveBeenNthCalledWith(1, [2], "Rejets traités", { uid: true })
+    expect(imap.messageMove).toHaveBeenNthCalledWith(2, [1], "Rejets traités", { uid: true })
     expect(imap.logout).toHaveBeenCalledOnce()
     expect(result).toEqual({
       scanned: 3,

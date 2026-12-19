@@ -120,7 +120,8 @@ describe("PATCH /api/admin/events/[id] — dates", () => {
     datesCheck.mockResolvedValue([])
     const db: Record<string, unknown> = {
       event: { findFirst: vi.fn().mockResolvedValue({ id: "evt-a", title: "F", publicStatus: "draft", startDate: new Date("2026-07-04T00:00:00Z"), endDate: new Date("2026-07-05T00:00:00Z"), publicInstructions: null, remindersEnabled: true, requirePhone: false, organization: { timeZone: null, publicationApprovedAt: new Date("2026-01-01T00:00:00Z") } }), update },
-      shift: { count: vi.fn().mockResolvedValue(1) },
+      // No live shift outside the new dates (#1786).
+      shift: { count: vi.fn().mockResolvedValue(1), findMany: vi.fn().mockResolvedValue([]) },
       adminEventAccess: { updateMany: accessUpdateMany },
     }
     db.$transaction = (fn: (tx: unknown) => unknown) => fn(db)
