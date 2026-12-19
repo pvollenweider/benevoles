@@ -40,6 +40,7 @@ import { ANSWER_CHANGED_ACTION, ANSWER_LOG_FIELD } from "./answer-changes"
 import { endSwapsIn } from "./shift-swap-server"
 import { scrubPeopleFromRuns } from "./proposal-runs-lifecycle"
 import type { Tx } from "./registration-capacity"
+import { emailEqualsInsensitive } from "@/lib/email-lookup"
 
 export class MemberErasureConflictError extends Error {
   constructor(message: string, readonly status: 404 | 409 = 409) {
@@ -79,7 +80,7 @@ async function loadErasureInput(db: Db, id: string, now: Date): Promise<ErasureI
     db.questionAnswer.findMany({ where: { volunteerId: id }, select: { id: true } }),
     db.pushSubscription.findMany({ where: { volunteerId: id }, select: { id: true } }),
     member.email
-      ? db.sectorLeader.findMany({ where: { email: { equals: member.email.trim(), mode: "insensitive" } }, select: { id: true } })
+      ? db.sectorLeader.findMany({ where: { email: emailEqualsInsensitive(member.email) }, select: { id: true } })
       : Promise.resolve([] as { id: string }[]),
     db.duplicateDismissal.findMany({ where: { OR: [{ volunteerIdA: id }, { volunteerIdB: id }] }, select: { id: true } }),
     db.volunteer.findMany({ where: { mergedIntoId: { not: null } }, select: { id: true, mergedIntoId: true } }),
