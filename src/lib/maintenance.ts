@@ -4,6 +4,7 @@
 import fs from "node:fs"
 import { APP_TIME_ZONE } from "@/lib/time-zone"
 import { siteName } from "@/lib/site"
+import { escapeHtml } from "@/lib/html-escape"
 
 /**
  * Maintenance mode (#1533): the platform is frozen for a database restore or a move to another
@@ -110,7 +111,6 @@ export function maintenanceReturnLabel(until: Date, timeZone: string = APP_TIME_
   return `${day} à ${time}`
 }
 
-const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 
 /**
  * The page shown during a freeze: self-contained (no script, no file of the application, which

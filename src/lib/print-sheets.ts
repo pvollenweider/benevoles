@@ -11,6 +11,7 @@ import { effectiveMinimum, placesInWords, shiftStaffingState, staffingStateText 
 import { PRINT_BUTTON_SCRIPT_TAG } from "./inline-scripts"
 import { buildSingleGrid, buildWeeks, rowTimeShown, weekCellMinimumText, weekStartOf, type WeekCell } from "./weekly-grid"
 import { compareCodeUnits } from "./sort-order"
+import { pluralNoun as plural } from "./plural"
 
 /**
  * Printable sheets (#400): paper still matters on site. Seven views of one event, each a plain
@@ -157,7 +158,6 @@ const fmtDayLong = (iso: string) =>
 const fmtRange = (s: string, e: string) => `${s}–${e}`
 const fullName = (v: SheetVolunteer) => personName(v)
 const shiftName = (s: SheetShift) => (s.label && s.label !== s.roleName ? `${s.roleName} · ${s.label}` : s.roleName)
-const plural = (n: number, w: string) => `${n} ${n > 1 ? (w.endsWith("eau") ? `${w}x` : `${w}s`) : w}`
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 /** Identity across shifts: an id when present, else the email, else the name. */

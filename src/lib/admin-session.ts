@@ -8,6 +8,7 @@ import { organizationAllowsSignIn } from "./admin-sign-in"
 import { claimLoginSlot, type LoginSlotStore } from "./login-slot"
 import { sessionHardExpiry } from "./session-lifetime"
 import { reportError } from "./report-error"
+import { normalizeEmail } from "./email-address"
 
 /**
  * Re-reads the admin behind a session token on every server-side auth() call, so a JWT issued
@@ -70,7 +71,6 @@ export const LOGIN_MAX_PER_EMAIL_IP = 10
 export const LOGIN_DELAY_AFTER = 5
 export const LOGIN_DELAY_MAX_MS = 8_000
 
-const normalizeEmail = (email: string) => email.trim().toLowerCase()
 
 /**
  * The wait before checking a password, from the account's recent failures from every address:
