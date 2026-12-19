@@ -24,6 +24,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Liens personnels** : le renvoi du lien, le lien de l'organisation, les notifications push et « Je ne peux pas » comptent leurs liens inconnus dans la même limite par adresse que la page personnelle, et refusent une adresse qui l'a épuisée, comme elle.
 - **Journal d'activité** : un propriétaire qui change les paramètres de l'organisation (nom, adresse, fuseau horaire, charte, réglages par défaut, valorisation) ou supprime une ancienne adresse laisse une entrée, avec l'ancienne et la nouvelle valeur (la charte par sa longueur) ; la création d'un événement, à la main, depuis un modèle, par copie ou par un assistant IA, apparaît dans son journal.
 - **Tâches planifiées sans `CRON_SECRET`** : elles ne s'acceptent plus que sur le serveur de développement et pour un hôte local exact ; un nom qui commence seulement par « localhost » ou un build hors développement refusent.
 - **Vérification du mot de passe actuel** (changement de mot de passe, profil du super admin) : chaque essai est compté avant la vérification et rendu s'il réussit, comme à la connexion ; des essais lancés en parallèle ne dépassent plus la limite de cinq échecs par quart d'heure.

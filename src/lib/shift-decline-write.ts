@@ -21,6 +21,7 @@ import { LIVE_STATUSES, lockShifts } from "./registration-capacity"
 import { orgUnavailableResponse } from "./org-lifecycle-response"
 import { getClientIp, rateLimit } from "./rate-limit"
 import { loadShiftDeclineTarget } from "./shift-decline-read"
+import { recordTokenMiss, tokenLookupsBlocked } from "./token-rate-limit"
 import {
   SHIFT_DECLINE_RATE_LIMIT,
   shiftDeclineUnavailableMessage,
@@ -81,11 +82,18 @@ export async function postShiftDecline(
   // Before any read, like member-invite/[token]/decline (#558).
   const rl = await rateLimit(getClientIp(req), SHIFT_DECLINE_RATE_LIMIT[secret], SHIFT_DECLINE_PER_HOUR, HOUR)
   if (!rl.ok) return tooManyRequestsResponse()
+  // A personal link shares the personal links' failed-lookup budget (src/lib/token-rate-limit.ts);
+  // an invitation keeps its own limit above.
+  const personal = secret === "registration"
+  if (personal && (await tokenLookupsBlocked(req))) return tooManyRequestsResponse()
 
   const orgSlug = (await headers()).get("x-org-slug")
   const lookup = await loadShiftDeclineTarget({ secret, token, shiftId, orgSlug })
   // One answer for every refusal: unknown, revoked or foreign link (#541).
-  if (lookup.kind === "invalid") return notFoundResponse("Lien invalide")
+  if (lookup.kind === "invalid") {
+    if (personal) await recordTokenMiss(req)
+    return notFoundResponse("Lien invalide")
+  }
   if (lookup.kind === "org_unavailable") return orgUnavailableResponse()
 
   const { target } = lookup

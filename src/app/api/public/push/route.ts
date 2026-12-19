@@ -11,6 +11,7 @@ import { z } from "zod"
 import { rateLimit, getClientIp } from "@/lib/rate-limit"
 import { reportError } from "@/lib/report-error"
 import { registrationToken } from "@/lib/token-vault"
+import { recordTokenMiss, tokenLookupsBlocked } from "@/lib/token-rate-limit"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { isAllowedPushEndpoint } from "@/lib/push-endpoint"
 
@@ -28,6 +29,9 @@ const schema = z.object({
 export async function POST(req: Request) {
   const rl = await rateLimit(getClientIp(req), "push-subscribe", 10, 60 * 60 * 1000)
   if (!rl.ok) return tooManyRequestsResponse()
+  // The personal links' shared failed-lookup budget (src/lib/token-rate-limit.ts): a client that
+  // used it up is refused before the lookup, even with a valid link, so the answer is no oracle.
+  if (await tokenLookupsBlocked(req)) return tooManyRequestsResponse("Trop de tentatives. Réessaie dans une heure.")
 
   const body = await req.json().catch(() => null)
   const parsed = schema.safeParse(body)
@@ -45,6 +49,7 @@ export async function POST(req: Request) {
     select: { volunteerId: true, event: { select: { organization: { select: ORG_LIFECYCLE_SELECT } } } },
   })
   if (!registration) {
+    await recordTokenMiss(req)
     return notFoundResponse("Inscription introuvable")
   }
   // No new device while the organisation is closed. Unsubscribing below stays possible: it only
@@ -84,6 +89,7 @@ const unsubscribeSchema = z.object({
 export async function DELETE(req: Request) {
   const rl = await rateLimit(getClientIp(req), "push-unsubscribe", 10, 60 * 60 * 1000)
   if (!rl.ok) return tooManyRequestsResponse()
+  if (await tokenLookupsBlocked(req)) return tooManyRequestsResponse("Trop de tentatives. Réessaie dans une heure.")
 
   const parsed = unsubscribeSchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ error: "Données invalides" }, { status: 400 })
@@ -93,7 +99,10 @@ export async function DELETE(req: Request) {
     where: registrationToken.where(editToken),
     select: { volunteerId: true },
   })
-  if (!registration) return notFoundResponse("Inscription introuvable")
+  if (!registration) {
+    await recordTokenMiss(req)
+    return notFoundResponse("Inscription introuvable")
+  }
 
   await prisma.pushSubscription
     .deleteMany({ where: { endpoint, volunteerId: registration.volunteerId } })
