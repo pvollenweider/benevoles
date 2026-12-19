@@ -26,6 +26,50 @@ updates:
       day: monday
     labels: ["dependencies"]
 
+  # Build inputs outside the root (#1872). The Prisma CLI tree the Dockerfile copies over the
+  # image's node_modules has its own lockfile.
+  - package-ecosystem: npm
+    directory: /docker/prisma-cli
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      prisma-cli:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    labels: ["dependencies"]
+    open-pull-requests-limit: 2
+
+  # Image tags of the Kubernetes manifests: curl of the CronJobs, postgres, rclone, nginx.
+  - package-ecosystem: docker
+    directory: /k8s
+    schedule:
+      interval: weekly
+      day: monday
+    labels: ["dependencies"]
+
+  # The Gandi DNS webhook: its Go module and its image.
+  - package-ecosystem: gomod
+    directory: /k8s/gandi-webhook
+    schedule:
+      interval: weekly
+      day: monday
+    labels: ["dependencies"]
+  - package-ecosystem: docker
+    directory: /k8s/gandi-webhook
+    schedule:
+      interval: weekly
+      day: monday
+    labels: ["dependencies"]
+
+  # Image tags of the Compose files (self-hosting, development, tests).
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    labels: ["dependencies"]
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

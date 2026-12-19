@@ -24,6 +24,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Dépendances suivies** : les dépendances de l'outil de migration embarqué dans l'image sont contrôlées comme celles de l'application, et les mises à jour proposées couvrent aussi les images Kubernetes, Compose et le module du webhook DNS (#1872).
 - **Fusion de membres** : l'aperçu montre toujours les derniers choix faits, même quand deux mises à jour se croisent, et la fusion applique les choix de l'aperçu affiché ; elle attend la fin de la mise à jour de l'aperçu (#1795).
 - **Limites d'envoi** : un email qui échoue temporairement (relais indisponible) ne compte plus dans les plafonds d'envoi ; des nouvelles tentatives ne retiennent plus les vrais emails de l'organisation jusqu'au lendemain (#1794).
 - **Rejets différés** : la lecture de la boîte des rejets commence par les messages les plus récents ; 200 messages laissés dans la boîte de réception (non rapprochés, réponses automatiques) n'empêchent plus de lire les nouveaux avis (#1793).
