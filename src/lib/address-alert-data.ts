@@ -137,44 +137,67 @@ export async function loadAddressAlerts(since: Date, now: Date = new Date()): Pr
 export async function enqueueAddressAlerts(since: Date, now: Date = new Date()): Promise<string[]> {
   const alerts = await loadAddressAlerts(since, now)
   const queued: string[] = []
+  // One organisation failing does not stop the others (#1802); the run still fails afterwards, so
+  // its window is read again next time (the dedupe key keeps the sent ones from repeating).
+  let failure: unknown = null
   for (const alert of alerts) {
-    const org = await prisma.organization.findUnique({ where: { id: alert.organizationId }, select: { notificationSettings: true } })
-    if (!parseNotificationSettings(org?.notificationSettings).addressesToVerifyAdminEmail) continue
-    const recipients = await prisma.adminUser.findMany({
-      where: { organizationId: alert.organizationId, isActive: true, ...ORG_ACCOUNT_ROLE_WHERE },
-      select: { email: true, name: true },
-    })
-    if (recipients.length === 0) continue
-    const dayKey = summaryDayKey(now)
-    const ids = await enqueueNotifications(
-      recipients.map((r) => ({
-        kind: "address_to_verify_alert" as const,
-        recipient: { email: r.email, name: r.name },
-        organizationId: alert.organizationId,
-        // A second guard behind the windows: the same people, the same day, one email.
-        dedupeKey: addressAlertDedupeKey(alert.organizationId, dayKey, r.email, alert.members.map((m) => m.id)),
-        data: {
-          members: alert.members.map(({ name, phone, eventTitle, shiftName, when, refusals }) => ({ name, phone, eventTitle, shiftName, when, refusals })),
-          membersUrl: adminMembersToVerifyUrl(),
-        },
-      })),
-    )
-    queued.push(...ids)
+    try {
+      queued.push(...await enqueueAlertFor(alert, now))
+    } catch (e) {
+      failure ??= e
+    }
   }
+  if (failure) throw failure
   return queued
 }
 
+async function enqueueAlertFor(alert: Awaited<ReturnType<typeof loadAddressAlerts>>[number], now: Date): Promise<string[]> {
+  const org = await prisma.organization.findUnique({ where: { id: alert.organizationId }, select: { notificationSettings: true } })
+  if (!parseNotificationSettings(org?.notificationSettings).addressesToVerifyAdminEmail) return []
+  const recipients = await prisma.adminUser.findMany({
+    where: { organizationId: alert.organizationId, isActive: true, ...ORG_ACCOUNT_ROLE_WHERE },
+    select: { email: true, name: true },
+  })
+  if (recipients.length === 0) return []
+  const dayKey = summaryDayKey(now)
+  return enqueueNotifications(
+    recipients.map((r) => ({
+      kind: "address_to_verify_alert" as const,
+      recipient: { email: r.email, name: r.name },
+      organizationId: alert.organizationId,
+      // A second guard behind the windows: the same people, the same day, one email.
+      dedupeKey: addressAlertDedupeKey(alert.organizationId, dayKey, r.email, alert.members.map((m) => m.id)),
+      data: {
+        members: alert.members.map(({ name, phone, eventTitle, shiftName, when, refusals }) => ({ name, phone, eventTitle, shiftName, when, refusals })),
+        membersUrl: adminMembersToVerifyUrl(),
+      },
+    })),
+  )
+}
+
 /**
- * One run, recorded as its own job: its window starts where the previous run started, so two runs
- * never report the same refusal and a missed run is caught up by the next one.
+ * One run, recorded as its own job: its window starts where the last successful run's window ended,
+ * so two runs never report the same refusal and a missed or failed run is caught up by the next one
+ * (#1802: a failed run used to move the window on, and its refusals were never alerted).
  */
 export async function runAddressAlerts(now: Date = new Date()): Promise<string[]> {
-  const previous = await prisma.jobRun.findUnique({ where: { job: "address-alerts" }, select: { startedAt: true } })
-  const since = alertWindowStart(previous?.startedAt ?? null, now)
+  const previous = await prisma.jobRun.findUnique({ where: { job: "address-alerts" }, select: { startedAt: true, summary: true } })
+  const since = alertWindowStart(previousWindowEnd(previous), now)
   let ids: string[] = []
   await recordJobRun("address-alerts", async () => {
     ids = await enqueueAddressAlerts(since, now)
-    return { queued: ids.length }
+    return { queued: ids.length, windowEnd: now.toISOString() }
   })
   return ids
+}
+
+/**
+ * Where the last successful window ended: kept in that run's summary, which a failed run leaves as
+ * it was. A run recorded before this field existed falls back to its start.
+ */
+export function previousWindowEnd(previous: { startedAt: Date; summary: unknown } | null): Date | null {
+  if (!previous) return null
+  const end = (previous.summary as { windowEnd?: unknown } | null)?.windowEnd
+  if (typeof end === "string" && !Number.isNaN(Date.parse(end))) return new Date(end)
+  return previous.startedAt
 }

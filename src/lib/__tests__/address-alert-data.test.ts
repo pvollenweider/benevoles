@@ -159,4 +159,49 @@ describe("runAddressAlerts", () => {
     // The previous run is read before this one overwrites its start time.
     expect(db.jobRun.mock.invocationCallOrder[0]).toBeLessThan(db.record.mock.invocationCallOrder[0])
   })
+
+  it("starts where the last successful window ended, even after a failed run (#1802)", async () => {
+    // The failed run at 10:00 overwrote startedAt but left the summary of the 09:00 success.
+    db.jobRun.mockResolvedValue({ startedAt: new Date("2026-11-27T10:00:00Z"), summary: { queued: 0, windowEnd: "2026-11-27T09:00:00.000Z" } })
+    await runAddressAlerts(now)
+    expect(db.outcomes.mock.calls[0][0].where.createdAt).toEqual({ gte: new Date("2026-11-27T09:00:00Z") })
+  })
+
+  it("records where its window ended", async () => {
+    db.jobRun.mockResolvedValue(null)
+    let recorded: unknown
+    db.record.mockImplementation(async (_job: string, fn: () => Promise<unknown>) => { recorded = await fn(); return recorded })
+    await runAddressAlerts(now)
+    expect(recorded).toEqual({ queued: 0, windowEnd: now.toISOString() })
+  })
+})
+
+describe("enqueueAddressAlerts with one organisation failing (#1802)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    db.organization.mockResolvedValue({ timeZone: "Europe/Zurich", notificationSettings: null })
+    db.volunteers.mockResolvedValue([yann])
+    db.registrations.mockResolvedValue([
+      { volunteerId: "v1", shift: { date: new Date("2026-11-27T00:00:00Z"), startTime: "14:00", endTime: "16:00", roleName: "Stand de vente", label: null, event: { title: "Marché de Noël" } } },
+    ])
+    const refused = (organizationId: string) => ({ organizationId, volunteerId: "v1", addressHash: hash(yann.email), kind: "reminder_dd", outcome: "rejected_permanent", createdAt: new Date("2026-11-27T09:00:00Z") })
+    db.outcomes.mockImplementation(async (args: OutcomeArgs) => {
+      if (isCandidates(args)) return [{ organizationId: "org-a", volunteerId: "v1" }, { organizationId: "org-b", volunteerId: "v1" }]
+      if (isQuiet(args)) return []
+      return [refused(args.where.organizationId as string)]
+    })
+    db.admins.mockResolvedValue([{ email: "club@example.org", name: "Club" }])
+  })
+
+  it("still queues the other organisations, then fails the run so its window is read again", async () => {
+    db.enqueue.mockRejectedValueOnce(new Error("db down")).mockResolvedValueOnce(["o2"])
+    await expect(enqueueAddressAlerts(since, now)).rejects.toThrow("db down")
+    expect(db.enqueue).toHaveBeenCalledTimes(2)
+  })
+
+  it("previousWindowEnd falls back to the start of a run recorded before the field existed", async () => {
+    const { previousWindowEnd } = await import("../address-alert-data")
+    expect(previousWindowEnd(null)).toBeNull()
+    expect(previousWindowEnd({ startedAt: new Date("2026-11-27T08:00:00Z"), summary: { queued: 1 } })).toEqual(new Date("2026-11-27T08:00:00Z"))
+  })
 })
