@@ -110,9 +110,9 @@ export function buildIcs(shifts: IcsShift[], opts: { timeZone: string; now?: Dat
   for (const s of shifts) {
     const { start, end } = shiftInstants(s, opts.timeZone)
     const name = s.label && s.label !== s.roleName ? `${s.roleName} · ${s.label}` : s.roleName
-    // Only the practical details are clipped (#1801): the fixed lines after them stay whole, a
-    // long text never cuts through the link.
-    const tail = feed ? [FEED_UPDATE_NOTE] : [DOWNLOAD_UPDATE_NOTE, `Mes inscriptions : ${s.url}`]
+    // Only the practical details are clipped (#1801): the fixed lines after them stay whole. No
+    // personal link in a file that gets forwarded and synced (B3).
+    const tail = feed ? [FEED_UPDATE_NOTE] : [DOWNLOAD_UPDATE_NOTE]
     const fixedLength = [name, ...tail].join("\n").length + 1
     const details = (s.details ?? []).join("\n")
     const description = [name, ...(details ? [clip(details, Math.max(1, DESCRIPTION_MAX - fixedLength))] : []), ...tail].join("\n")

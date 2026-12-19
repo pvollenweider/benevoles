@@ -37,14 +37,16 @@ describe("a recurrence longer than its cap is refused, not cut", () => {
 })
 
 describe("the downloaded calendar file", () => {
-  it("clips the practical details, never the link after them", () => {
+  it("clips the practical details, never the note after them, and carries no personal link", () => {
     const shift: IcsShift = {
       registrationId: "reg-1", eventTitle: "Fête", roleName: "Bar", label: "Bar", date: "2026-07-04", startTime: "18:00", endTime: "23:00",
       url: "https://org.benevol.app/my/tok", details: ["x".repeat(2000)],
     }
     const ics = buildIcs([shift], { timeZone: "Europe/Zurich", now: new Date("2026-06-01T00:00:00Z") }).replace(/\r\n /g, "")
     const description = ics.split("\r\n").find((l) => l.startsWith("DESCRIPTION:"))!
-    expect(description.endsWith("Mes inscriptions : https://org.benevol.app/my/tok")).toBe(true)
+    // The fixed note closes the description whole (commas escaped as ICS asks).
+    expect(description.endsWith("Si un horaire change\\, vous recevrez un email : téléchargez à nouveau le fichier.")).toBe(true)
+    expect(description).not.toContain("/my/tok")
     expect(description).toContain("…")
   })
 })
