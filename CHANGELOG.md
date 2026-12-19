@@ -24,6 +24,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Rejets différés** : la lecture de la boîte des rejets commence par les messages les plus récents ; 200 messages laissés dans la boîte de réception (non rapprochés, réponses automatiques) n'empêchent plus de lire les nouveaux avis (#1793).
 - **Adresse email avec un « _ »** : une inscription, un renvoi de lien, une invitation, une fusion ou un effacement de membre ne confondent plus `marie_dupont@…` avec `marie.dupont@…` : la recherche sans tenir compte de la casse compare l'adresse exacte (#1780).
 - **Jour J, ajouter un besoin** (#1658) : quand le serveur enregistre le créneau mais que la réponse arrive vide, la page ne plante plus. Elle relit le tableau, comme après une coupure du réseau, puis confirme que le créneau est affiché ou propose de réessayer. Le créneau n'est créé qu'une seule fois.
 - **Inscription publique** (#1774) : un refus lié à une question archivée ou introuvable n'expose plus son identifiant ; le cas est signalé, et une question utilisée par un poste (même annulé) ne peut pas être supprimée ou rendue invalide. <!-- interne -->
