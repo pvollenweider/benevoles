@@ -7,7 +7,7 @@ responsables de secteur s'authentifient par un jeton dans l'URL, sans compte à 
 | Profil | Authentification | Périmètre |
 |--------|------------------|-----------|
 | Bénévole | aucune ; jeton unique par inscription | Ses propres inscriptions |
-| Responsable de secteur | aucune ; jeton unique par désignation | Lecture seule du roster de son poste (#186) |
+| Responsable de secteur | aucune ; jeton unique par désignation | Lecture seule du roster de son poste ou de son secteur (#186, #1169) |
 | Organisateur (`organizer`) | email + mot de passe | Une organisation, sans l'équipe ni les paramètres sensibles |
 | Propriétaire (`admin`) | email + mot de passe | Tous les droits sur une organisation |
 | Super admin (`super_admin`) | email + mot de passe | Toutes les organisations |
@@ -19,7 +19,7 @@ Le rôle est stocké dans `AdminUser.role` : `admin` (valeur par défaut), `orga
 | Action | Bénévole | Responsable | Organisateur | Propriétaire | Super admin |
 |--------|:--------:|:-----------:|:------------:|:------------:|:-----------:|
 | S'inscrire, gérer ses inscriptions par son lien personnel | oui | oui | — | — | — |
-| Voir le roster de son poste (lecture seule) | — | oui | oui | oui | oui |
+| Voir le roster de son poste ou de son secteur (lecture seule) | — | oui | oui | oui | oui |
 | Événements, postes, créneaux, questions, pages, jalons | — | — | oui | oui | oui |
 | Inscriptions, demandes, présences, liste d'attente | — | — | oui | oui | oui |
 | Membres, invitations, import et export | — | — | oui | oui | oui |
@@ -28,10 +28,14 @@ Le rôle est stocké dans `AdminUser.role` : `admin` (valeur par défaut), `orga
 | Voir l'équipe, relancer un email en échec, email de test | — | — | oui | oui | oui |
 | Inviter, retirer un admin, changer son niveau | — | — | — | oui | oui |
 | Paramètres de l'organisation et des emails | — | — | — | oui | oui |
+| Rejoindre ou quitter la bêta, activer les assistants IA et leur accès aux données personnelles | — | — | — | oui | oui |
+| Donner ou retirer l'accès d'un assistant IA à son propre compte | — | — | oui | oui | — |
+| Retirer l'accès d'un assistant IA donné par un autre admin | — | — | — | oui | oui |
+| Créer, révoquer un accès accueil | — | — | — | oui | oui |
 | Supprimer définitivement un événement archivé | — | — | — | oui | oui |
 | Créer, désactiver, supprimer une organisation ; nouveautés produit | — | — | — | — | oui |
 
-Un responsable de secteur est un bénévole désigné sur un poste : il garde ses droits de bénévole. Le super admin n'a les droits d'un propriétaire que dans l'organisation qu'il a choisie (voir [Super admin](#super-admin)). Colonnes Organisateur et Propriétaire : matrice `PERMISSIONS` de `src/lib/permissions.ts`.
+Un responsable de secteur est un bénévole désigné sur un poste ou un secteur : il garde ses droits de bénévole. Le super admin n'a les droits d'un propriétaire que dans l'organisation qu'il a choisie (voir [Super admin](#super-admin)). Colonnes Organisateur et Propriétaire : matrice `PERMISSIONS` de `src/lib/permissions.ts`.
 
 ## Sessions admin
 
@@ -54,14 +58,18 @@ Le proxy (`src/proxy.ts`, la convention Next.js 16 qui remplace le middleware) n
 
 ## Responsable de secteur
 
-Un admin peut désigner un ou plusieurs bénévoles responsables d'un poste (`Shift.roleName`) sur un
-événement — voir issue [#186](https://github.com/pvollenweider/benevoles/issues/186).
+Un admin peut désigner un ou plusieurs bénévoles responsables d'un poste (`Shift.roleName`) ou, sur un
+événement qui utilise les secteurs, d'un secteur entier (`SectorLeader.sectorId`, #1169) — voir issue
+[#186](https://github.com/pvollenweider/benevoles/issues/186). Une désignation porte l'un des deux exactement
+(contrainte `SectorLeader_scope_check`). Un responsable de secteur couvre les postes qui sont dans son
+secteur au moment de la requête (`src/lib/leader-scope.ts`) : un poste déplacé hors du secteur sort de sa
+page et de ses emails, un secteur archivé ne couvre plus rien.
 
 - Aucun compte : un `SectorLeader.token` unique, envoyé par email, ouvre `/leader/[token]`.
-- Accès strictement lecture seule : liste des bénévoles inscrits ou en liste d'attente sur son poste
+- Accès strictement lecture seule : liste des bénévoles inscrits ou en liste d'attente sur son périmètre
   (nom, email, téléphone, commentaire), groupée par créneau. Pas de validation ni d'annulation d'inscription,
   pas d'édition des créneaux — v1 volontairement minimale, pas de surface de mutation à sécuriser.
-- Reçoit un email à chaque nouvelle inscription sur son poste (`sector_leader_new_signup`).
+- Reçoit un email à chaque nouvelle inscription sur son périmètre (`sector_leader_new_signup`).
 - Le lien n'expire pas : il reste valable tant que la désignation existe (retrait par un admin) et que l'événement n'est pas supprimé, y compris après l'événement.
 
 ## Admin d'organisation
@@ -86,10 +94,24 @@ Routes réservées aux propriétaires (le reste de `PERMISSIONS` est ouvert aux 
 | `settings/organization/logo` | PUT, DELETE |
 | `members/[id]/merge-preview` | POST |
 | `members/[id]/merge` | POST |
+| `events/[id]/front-desk-access` | GET, POST |
+| `events/[id]/front-desk-access/[accessId]` | DELETE |
+| `events/[id]/front-desk-access/[accessId]/resend` | POST |
+| `settings/organization/beta` | PUT |
+| `mcp/settings` | PATCH |
 
 Fusionner deux fiches membre (#600) est irréversible et touche potentiellement tout l'historique de l'organisation : réservé aux propriétaires, comme la suppression définitive d'un événement. Un organisateur voit `members/[id]/merge-preview` et `members/[id]/merge` répondre 403 (`src/__tests__/security/role-permissions.test.ts`) et la page `/admin/members/[id]/merge` affiche un message au lieu du formulaire.
 
 Les doublons possibles (#601, `members/duplicates/dismiss`) ne sont que des suggestions : voir la liste et ignorer une paire restent ouverts aux organisateurs, avec `requireOrgSession()` (niveau organisateur) comme le reste de la page Membres. Seul le lien **Comparer et fusionner** qu'une paire propose redirige vers la fusion elle-même (`members/[id]/merge`), réservée aux propriétaires comme ci-dessus.
+
+### Assistants IA (connecteur MCP)
+
+Le connecteur organisateur (#1742, [architecture.md](architecture.md#connecteur-mcp)) agit avec le compte d'un admin, en lecture et en préparation, jamais en envoi ni en modification directe :
+
+- **Activer pour l'organisation** (`PATCH mcp/settings`, propriétaire) : `enabled` et `personalData` (contacts et réponses des bénévoles). Activer est une adoption de la fonction bêta « Assistants IA » : refusé si l'opérateur ne l'a pas ouverte ou si l'organisation n'a pas rejoint la bêta. Désactiver supprime toutes les autorisations de l'organisation et leurs jetons ; couper les données personnelles retire ces deux droits de tous les jetons.
+- **Consentir** (`POST mcp/consent`, niveau organisateur) : chaque organisateur ou propriétaire autorise un assistant pour son propre compte, dans les limites de ses droits. Le super admin ne peut pas consentir (403), ni un compte accueil. Le consentement exige l'interrupteur de la plateforme et celui de l'organisation.
+- **Retirer** (`DELETE mcp/grants/[id]`, niveau organisateur) : un organisateur retire seulement ses propres autorisations, un propriétaire (ou le super admin dans l'organisation choisie) n'importe laquelle de l'organisation ; une autorisation d'une autre organisation répond comme inconnue.
+- **À chaque appel**, l'autorisation n'est valable que si les deux interrupteurs sont ouverts, l'organisation active et non suspendue, le compte actif, de niveau organisateur, pas super admin, toujours dans la même organisation, et si son mot de passe n'a pas changé depuis le consentement (`grantStillValid`, `src/lib/mcp-oauth-store.ts`).
 
 Tests : `src/lib/__tests__/permissions.test.ts` (chaque route et méthode classée, avec `requireOrgSession("owner")` ou `requireOrgSession()` selon le niveau) et `src/__tests__/security/role-permissions.test.ts` (403 à un organisateur, aucune lecture en base). `accept-invite` est hors matrice (`PUBLIC_ADMIN_ROUTES`).
 
@@ -142,12 +164,13 @@ Tests : `src/__tests__/security/front-desk-routes.test.ts` appelle chaque métho
 
 | Couche | Fichier | Règle |
 |--------|---------|-------|
-| Pages | `src/proxy.ts` | `/admin/*` exige une session, sauf `login`, `accept-invite`, `forgot-password`, `reset-password`. `/super-admin/*` exige le rôle `super_admin`, sinon redirection vers `/admin` |
+| Pages | `src/proxy.ts` | `/admin/*` exige une session, sauf les pages sans session (connexion, activation d'une invitation, mot de passe oublié et sa réinitialisation, réactivation d'un espace, « Conserver mon organisation »). `/super-admin/*` exige le rôle `super_admin`, sinon redirection vers `/admin` |
 | API admin | `requireOrgSession(level)` | 401 sans session ; 403 si le niveau est insuffisant (routes réservées aux propriétaires, voir `PERMISSIONS`), sans organisation ou organisation désactivée ; 409 pour un super admin qui n'a pas choisi d'organisation |
 | API admin, deux routes de présence | `requireFrontDeskOrOrganizer(eventId)` | comme `requireOrgSession()` pour un organisateur ou un propriétaire ; un compte accueil (`front_desk`, #1142) passe seulement avec un droit valide sur cet événement, 403 sinon |
 | API super admin | `requireSuperAdmin()` | 401 sans session, 403 si le rôle n'est pas `super_admin` |
 | API admin et super admin, origine | `src/proxy.ts`, `src/lib/request-origin.ts` | `POST`, `PUT`, `PATCH`, `DELETE` : `403` si l'en-tête `Origin` n'est ni l'origine de la requête ni `NEXT_PUBLIC_APP_URL` ; sans `Origin`, `403` si `Sec-Fetch-Site` n'est pas `same-origin` ou si le `Referer` vient d'ailleurs ; `415` pour un corps qui n'est pas du JSON (sauf import des membres, logo, changement d'organisation du super admin) |
 | API cron | `isCronAuthorized()` (`src/lib/cron-auth.ts`) | `Authorization: Bearer $CRON_SECRET` comparé en temps constant ; sans `CRON_SECRET`, refusé en production, `localhost` accepté en développement |
+| API MCP organisateur | `/api/mcp`, jeton OAuth (`Authorization: Bearer`) | droits relus à chaque appel (`grantStillValid`), scope de chaque outil vérifié avant l'appel (403 sinon) |
 | API publique | jeton dans l'URL ou le corps | pas de session |
 
 ## Journaux d'activité

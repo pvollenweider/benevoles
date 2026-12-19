@@ -13,6 +13,7 @@ L'authentification et l'isolation entre organisations sont décrites dans [roles
 | propriétaire | `requireOrgSession("owner")` : réservé aux propriétaires (rôle stocké `admin`) et au super admin ; 403 pour un organisateur |
 | admin ou accueil | `requireFrontDeskOrOrganizer(eventId)` : comme « admin », ou un compte accueil (`front_desk`, #1142) qui a un droit valide sur cet événement, créé par un propriétaire depuis la page Jour J |
 | super | `requireSuperAdmin()` : rôle `super_admin` |
+| OAuth | jeton d'accès du connecteur MCP (`Authorization: Bearer`), droits relus à chaque appel |
 | cron | `Authorization: Bearer $CRON_SECRET` ; sans `CRON_SECRET`, refusé en production, accepté depuis `localhost` en développement |
 
 ## Limites de requêtes
@@ -44,12 +45,27 @@ Les limites utilisent `rateLimit()` de `src/lib/rate-limit.ts` : fenêtre fixe, 
 | `/api/public/reset-password` | POST | public (jeton) | Définit un nouveau mot de passe (72 octets UTF-8 au plus, règles de `src/lib/password.ts`) ; ferme toutes les sessions ouvertes auparavant (`sessionVersion`). Limitée à 10 requêtes par heure et par IP |
 | `/api/public/product-updates/unsubscribe` | GET, POST | public (jeton signé) | GET : ouvre la page de confirmation sans rien écrire, ou redirige vers `?ok=0` si le jeton est invalide. POST (formulaire de cette page, même origine) : vérifie de nouveau le jeton, désabonne des communications de nouveautés produit (#200) et redirige vers `/product-updates/unsubscribed?ok=1` (ou `?ok=0`) |
 
+Autres routes publiques, par domaine. Toutes à jeton ou à formulaire, sans session ; un jeton inconnu, révoqué ou d'une autre organisation reçoit la même réponse qu'un jeton absent, et chaque famille a sa limite par IP.
+
+| Domaine | Routes (`/api/public/…`) | Rôle |
+|---------|--------------------------|------|
+| Page personnelle de l'organisation (#1429) | `mes-inscriptions/[token]` (DELETE), `mes-inscriptions/[token]/renouveler` (POST), `mes-inscriptions/[token]/calendar.ics` (GET), `registrations/[token]/org-link` (POST) | Toutes les inscriptions d'un bénévole dans l'organisation : annuler l'une d'elles (mêmes règles que la page de l'événement), renouveler le lien (l'ancien cesse de fonctionner dans la même transaction, la réponse ne contient jamais le lien), calendrier, envoi de ce lien depuis une page d'événement (même réponse que l'adresse soit connue ou non) |
+| Inscription, après coup | `confirmations/[token]/confirm` (POST), `registrations/[token]/answers` (PATCH), `registrations/[token]/shift-declines/[shiftId]` (POST) | Confirmer son adresse email (#1253, idempotent, jamais par GET), modifier ses réponses aux questions (#984), « Je ne peux pas » pour un créneau précis (#1303) |
+| Invitation | `member-invite/[token]/decline` (POST), `member-invite/[token]/shift-declines/[shiftId]` (POST) | « Je ne suis pas disponible pour cet événement » (#558) et « Je ne peux pas » pour un créneau, depuis l'invitation ; jamais par GET |
+| Disponibilités datées (#1146) | `availability/[token]` (GET, PUT) | La personne lit et enregistre ses disponibilités date par date |
+| Échanges de créneaux (#1174) | `registrations/[token]/swaps` (GET, POST) | Demandes d'échange du bénévole et réponses possibles ; chaque action liée à la `revision` de la demande |
+| Charge (#1171) | `registrations/[token]/workload-limits` (GET, PUT, DELETE) | Limites personnelles du bénévole, plus strictes que celles de l'événement ; seulement si la protection est active |
+| Organisation en libre-service (#810) | `signup` (POST), `signup/confirm` (POST) | Demande de création d'un espace et confirmation de l'adresse ; même réponse dans tous les cas |
+| Inactivité (#811) | `org-keep` (POST), `org-reactivation/request` (POST), `org-reactivation/confirm` (POST) | « Conserver mon organisation » (lien à usage unique, par un bouton) ; demander puis confirmer la réactivation d'un espace désactivé pour inactivité |
+| Documentation | `doc-index` (GET) | Index de recherche de la documentation, chargé à la première interaction avec le filtre (#1319) |
+
 ## Authentification
 
 | Route | Méthodes | Accès | Rôle |
 |-------|----------|-------|------|
 | `/api/auth/[...nextauth]` | GET, POST | public | Endpoints NextAuth (connexion, session, déconnexion) |
 | `/api/admin/accept-invite` | GET, POST | public (jeton) | `GET` : vérifie le lien d'invitation sans le consommer (404 invalide, 410 expiré ; 30 requêtes par heure et par IP). `POST` : active le compte admin invité et définit son mot de passe |
+| `/api/admin/two-factor` | POST | session en attente du second facteur | Second temps de la connexion du super admin : confirme l'enrôlement ou vérifie un code de l'application ou un code de secours, puis complète la session ([double-authentification.md](double-authentification.md)) |
 
 ## Admin (organisation)
 
@@ -125,6 +141,22 @@ Pour les routes admin et super admin, `src/proxy.ts` refuse un `POST`, `PUT`, `P
 | `/api/admin/settings/activity` | GET | Journal d'activité de l'organisation : membres et comptes admin créés/modifiés/retirés (#194) |
 | `/api/admin/settings/activity/export` | GET | Journal d'activité complet de l'organisation en CSV (#384), du plus ancien au plus récent |
 
+Autres routes admin, par domaine. Mêmes règles d'accès (niveau organisateur sauf mention), même contrôle d'origine, données limitées à l'organisation par le client `db`. Les options d'événement qui changent un fonctionnement (secteurs, disponibilités, échanges) ont leur propre route, sous le verrou de l'événement, et ne passent jamais par l'enregistrement automatique du formulaire de l'événement. Les fonctions en bêta (disponibilités datées, brouillons, propositions, échanges, assistants IA) passent par le registre des fonctions bêta (`src/lib/beta-capabilities.ts`, voir [architecture.md](architecture.md#disponibilités-brouillons-et-propositions)) : une nouvelle adoption est refusée tant que l'opérateur ne l'a pas ouverte et que l'organisation n'a pas rejoint la bêta.
+
+| Domaine | Routes (`/api/admin/…`) | Rôle |
+|---------|-------------------------|------|
+| Secteurs (#1147, #1469) | `events/[id]/sectors` (GET, POST), `sectors/[sectorId]` (PATCH), `sectors/reorder` (POST), `sectors/mode` (PUT), `sectors/public` (PUT) | Créer, renommer, archiver, ordonner les secteurs ; activer l'option (refus de la retirer une fois un secteur enregistré) ; regrouper les créneaux par secteur sur la page d'inscription. Les responsables d'un secteur se désignent par `sector-leaders` avec `sectorId` (#1169) |
+| Lieux et charge (#1171) | `events/[id]/places` (GET, POST), `places/[placeId]` (PATCH), `workload-policy` (GET, PUT), `workload-policy/preview` (POST), `workload-limits` (GET), `workload-limits/[volunteerId]` (PUT, DELETE) | Lieux de l'événement, politique de protection de la charge et son aperçu sur les engagements actuels (rien n'est enregistré), limites personnelles fixées par un organisateur |
+| Disponibilités datées (#1146) | `events/[id]/availability` (GET, POST), `availability/mode` (PUT), `availability/remind` (POST), `availability/fit` (GET), `availability/[volunteerId]` (GET, PUT), `availability/[volunteerId]/review` (POST) | Demander les disponibilités (un lien par personne, par l'outbox), activer l'option et son échéance, relancer, voir l'adéquation d'une personne aux créneaux choisis, corriger une réponse, marquer une réponse relue |
+| Brouillons et propositions (#1146, #1172) | `events/[id]/drafts` (POST), `drafts/[draftId]` (PATCH, DELETE), `drafts/[draftId]/lock` (POST), `drafts/options` (GET), `drafts/publish` (POST), `proposals` (GET, POST), `proposals/[runId]` (GET), `proposals/[runId]/cancel` (POST), `proposals/[runId]/write` (POST), `proposal-targets` (GET, PUT) | Affectations en brouillon et leur publication tout ou rien (clé d'idempotence) ; lancer, suivre, arrêter une proposition calculée et écrire son résultat en brouillons ; objectifs d'heures par personne |
+| Échanges de créneaux (#1174) | `events/[id]/swaps` (GET), `swaps/mode` (PUT), `swaps/[requestId]` (POST) | Options de l'événement (autoriser, valider chaque échange) ; approuver ou refuser un échange, lié à la `revision` affichée |
+| Rappels et messages | `events/[id]/reminder-rules` (GET, PUT), `events/[id]/scheduled-messages` (POST), `scheduled-messages/[scheduledId]/cancel` (POST), `events/[id]/open-shifts` (GET, POST) | Délais de rappel propres à l'événement (#1139) ; message programmé à une date (#1019, les destinataires sont calculés à l'envoi) ; créneaux à compléter envoyés aux membres choisis (#566) |
+| Créneaux | `shifts/recurrence` (POST), `shifts/recurrence/[id]/change` (POST), `shifts/recurrence/[id]/stop` (POST), `events/[id]/shift-links` (POST), `shift-links/[linkId]` (PATCH), `shift-links/[linkId]/qr` (GET) | Permanence récurrente (#866) : création de la règle et de ses créneaux, changement « cette date et les suivantes », arrêt ; lien de partage d'un créneau (#1386) et son QR code |
+| Jour J et exports | `events/[id]/day-of` (GET), `events/[id]/export/week-csv` (GET) | Tableau Jour J relu par la page (contrôle « admin ou accueil », voir `registrations/bulk`) ; planning de la semaine en CSV (#1507), `?secteur=` pour un secteur |
+| Membres | `members/[id]/delete` (POST), `members/[id]/erase` (POST), `members/bulk-delete` (POST), `members/bulk-deactivate` (POST), `members/[id]/merge-preview` (POST, propriétaire), `members/[id]/merge` (POST, propriétaire), `members/duplicates/dismiss` (POST), `members/export-hours` (GET), `members/[id]/certificate` (POST), `registrations/[id]/restore` (POST) | Suppression définitive d'une fiche (#667) et en lot (#1305), effacement des données personnelles (#516), désactivation en lot, fusion de deux fiches (#600), ignorer un doublon possible (#601), export des heures, journalisation d'une attestation (#556), rétablir une inscription annulée |
+| Organisation | `settings/organization/beta` (PUT, propriétaire), `events/[id]/publication-request` (POST) | Rejoindre ou quitter la bêta (#1168) ; dans un espace en attente de validation, demander la publication à l'opérateur (rien n'est publié) |
+| Assistants IA (#1742) | `mcp/settings` (PATCH, propriétaire), `mcp/consent` (POST), `mcp/grants/[id]` (DELETE), `events/[id]/assistant-drafts/[draftId]` (DELETE), `events/[id]/assistant-proposals/[proposalId]` (DELETE), `events/[id]/assistant-proposals/[proposalId]/apply` (POST), `assistant-proposals/[proposalId]` (DELETE), `assistant-proposals/[proposalId]/apply` (POST) | Interrupteurs de l'organisation, consentement et retrait d'un accès (règles dans [roles-et-permissions.md](roles-et-permissions.md#assistants-ia-connecteur-mcp)) ; écarter un brouillon de message ; appliquer ou rejeter une proposition de changement, sur un événement existant ou pour un nouvel événement, en une transaction qui revérifie tout (409 si quelque chose a changé depuis la relecture) |
+
 ## Super admin
 
 | Route | Méthodes | Rôle |
@@ -135,21 +167,44 @@ Pour les routes admin et super admin, `src/proxy.ts` refuse un `POST`, `PUT`, `P
 | `/api/super-admin/organizations/[id]/reviewed` | POST | Marquer comme relu un espace validé automatiquement (`autoApprovalReviewedAt`), journalisé (#1371) ; service hébergé seulement |
 | `/api/super-admin/auto-approval` | GET, PUT, DELETE | Lire, activer ou changer la date de fin (`{ until }`, `AAAA-MM-JJ`, aujourd'hui + 30 au plus) et désactiver la validation automatique des nouveaux espaces (#1371) ; service hébergé seulement |
 | `/api/super-admin/auto-approval/dismiss` | POST | Masquer l'avis de coupure au plafond (#1371), sans changer l'option ; service hébergé seulement |
-| `/api/super-admin/use-org/[id]` | POST | Enregistre l'organisation dans le cookie `sa-org-id` puis redirige (`303`, sur `NEXT_PUBLIC_APP_URL`) vers `next` (champ de formulaire ou paramètre, page `/admin/` seulement) ou `/admin/events`. `GET` ne change rien et ouvre la page de confirmation `/super-admin/use-org/[id]` |
+| `/api/super-admin/use-org/[id]` | GET, POST | Enregistre l'organisation dans le cookie `sa-org-id` puis redirige (`303`, sur `NEXT_PUBLIC_APP_URL`) vers `next` (champ de formulaire ou paramètre, page `/admin/` seulement) ou `/admin/events`. `GET` ne change rien et ouvre la page de confirmation `/super-admin/use-org/[id]` |
 | `/api/super-admin/profile` | PATCH | Changer l'email ou le mot de passe du super admin : `currentPassword` obligatoire, mêmes règles et même limite d'échecs (`429`) que `/api/admin/settings/password` ; un nouveau mot de passe ferme toutes les autres sessions |
 | `/api/super-admin/product-updates` | GET | Historique des envois, nombre d'administrateurs abonnés (#200) |
 | `/api/super-admin/product-updates/send` | POST | Diffuser une communication à tous les administrateurs actifs et abonnés |
 | `/api/super-admin/product-updates/test` | POST | Envoyer un test à soi-même uniquement, non enregistré dans l'historique |
+| `/api/super-admin/organizations/[id]/review` | POST | Valider (`approve` : les deux autorisations, email aux administrateurs) ou refuser (`refuse` : l'espace et ses comptes sont supprimés, rien n'est envoyé) un espace en attente de validation (#810) |
+| `/api/super-admin/organizations/[id]/inactivity` | PUT | Procédure d'inactivité d'une organisation (#811) : reporter de 3, 6 ou 12 mois, annuler le report, ou exclure définitivement ; journalisé |
+| `/api/super-admin/signup-switch` | GET, PUT | Ouvrir ou fermer l'inscription en libre-service des organisations (#810) |
+| `/api/super-admin/blocklist`, `/api/super-admin/blocklist/[id]` | GET, POST ; DELETE | Liste de blocage de l'inscription en libre-service : adresse, domaine ou IP (empreinte, toujours avec une échéance) |
+| `/api/super-admin/beta-capabilities` | GET, PUT | Fonctions ouvertes à l'essai en bêta (#1168) |
+| `/api/super-admin/release-banner` | PATCH | Masquer la bannière « nouvelle version » pour cette version (#612) |
+| `/api/super-admin/two-factor/recovery-codes` | POST | Nouveaux codes de secours, avec un code actuel de l'application ; les anciens cessent de fonctionner, les nouveaux sont renvoyés une seule fois |
+
+L'interrupteur du connecteur MCP pour toute la plateforme n'a pas de route : l'opérateur le pose avec `scripts/mcp-connector-switch.ts`.
+
+## Connecteur MCP et OAuth
+
+| Route | Méthodes | Accès | Rôle |
+|-------|----------|-------|------|
+| `/api/mcp/docs` | GET, POST, DELETE | public | Serveur MCP de la documentation publique (#1742), transport « Streamable HTTP » sans état ; site principal seulement (404 ailleurs) ; ne lit que ce que `/llms-full.txt` publie ; limite par IP et par minute |
+| `/api/mcp` | GET, POST, DELETE | OAuth | Serveur MCP organisateur : un message JSON-RPC par requête ; outil inconnu refusé d'emblée ; un outil dont le scope manque au jeton répond 403 `insufficient_scope` ; une ligne de journal par appel, sinon l'appel est refusé ; limites par IP, par autorisation et par organisation |
+| `/.well-known/oauth-authorization-server` | GET | public | Métadonnées du serveur d'autorisation |
+| `/.well-known/oauth-protected-resource/api/mcp` | GET | public | Métadonnées de la ressource protégée `/api/mcp` |
+| `/api/oauth/token` | POST | public (client OAuth) | Jetons, corps `application/x-www-form-urlencoded` : `authorization_code` (PKCE S256 obligatoire, client public sans secret) et `refresh_token` (à usage unique, un rejeu supprime toute la famille) ; 404 tant que le connecteur est fermé sur la plateforme |
+| `/api/oauth/revoke` | POST | public (client OAuth) | Révocation (RFC 7009) : révoquer un jeton révoque toute sa famille ; toujours 200 pour une requête bien formée |
+
+Le consentement passe par la page `/admin/assistants/autoriser` et la route `/api/admin/mcp/consent`. Conception et modèle de menace : [mcp/cadrage.md](mcp/cadrage.md), [mcp/modele-de-menace.md](mcp/modele-de-menace.md).
 
 ## Cron et supervision
 
 | Route | Méthodes | Accès | Rôle |
 |-------|----------|-------|------|
-| `/api/cron/reminders` | GET, POST | cron | Rappels J-2, J-1, Jour J ; expiration des offres de liste d'attente |
-| `/api/cron/outbox` | POST | cron | Envoi des emails de la file arrivés à échéance, dont les emails groupés (#869, #916) ; toutes les 5 minutes |
+| `/api/cron/reminders` | GET, POST | cron | Rappels J-2, J-1, Jour J ou délais propres à l'événement (#1139) ; rappels d'échéance des jalons ; expiration des offres de liste d'attente |
+| `/api/cron/bounces` | POST | cron | Rejets différés lus en IMAPS (#602), puis alertes d'adresse refusée avant un créneau proche (#1476) ; toutes les 15 minutes ; sans paramètres IMAP, seule l'alerte tourne |
+| `/api/cron/outbox` | POST | cron | Messages programmés arrivés à échéance (#1019), puis envoi des emails de la file, dont les emails groupés (#869, #916) ; toutes les 5 minutes |
 | `/api/cron/cleanup` | GET, POST | cron | Purge RGPD |
 | `/api/cron/release-check` | GET, POST | cron | Vérification d'une nouvelle version publiée sur GitHub (#612) |
-| `/api/cron/heartbeat` | POST | cron | Battement des tâches hors application (#383) : `{ job, ok, error?, summary? }`, `job` parmi `reminders`, `outbox`, `cleanup`, `backup`, `backup-offsite`, `restore-test` ; alimente la page `/super-admin/health` |
+| `/api/cron/heartbeat` | POST | cron | Battement des tâches hors application (#383) : `{ job, ok, error?, summary? }`, `job` parmi les noms de `JOBS` (`src/lib/job-runs.ts`), en pratique `backup`, `backup-offsite` et `restore-test` ; alimente la page `/super-admin/health` |
 | `/api/health` | GET | public | `200 { "ok": true }` si la base répond, sinon `503` |
 | `/api/health/ready` | GET | public | `200` une fois le préchauffage fini et la base joignable, sinon `503` |
 
