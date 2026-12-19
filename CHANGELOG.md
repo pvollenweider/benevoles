@@ -24,6 +24,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Dates** : les emails (invitations, rappels, fusion, modification de créneau) affichent le bon jour quel que soit le fuseau du serveur ; « A répondu non le … » suit le fuseau de l'organisation ; la période d'heures par défaut depuis un 29 février commence le 28 février ; une répétition de plus de 800 jours est refusée au lieu d'être coupée sans le dire ; le fichier calendrier ne coupe plus le lien « Mes inscriptions » (#1801).
 - **Inscriptions (organisateurs)** : retirer une inscription ne touche plus qu'une place réelle (jamais une demande refusée ou une place en liste d'attente, qui recevait un email « retiré ») et un créneau reste complet tant que ses places sont tenues ; un ajout manuel refusé ne laisse plus de fiche membre derrière lui (#1800).
 - **Inscriptions** : la confirmation par email n'échoue plus quand un organisateur a ajouté la personne entre-temps au créneau qu'elle attendait, et « Je ne peux pas » n'est plus enregistré pour un créneau qu'elle vient de prendre (#1799).
 - **Pied de page** : sur la page personnelle, la page des responsables de secteur, les disponibilités et la confirmation d'inscription, les liens du pied de page pointent directement vers l'adresse du site, et une instance auto-hébergée y affiche son nom et sa page d'exploitant (#1796).
