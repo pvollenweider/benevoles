@@ -72,7 +72,8 @@ describe.skipIf(!url)("organiser shift guards on Postgres (AUTHZ-15)", () => {
     expect(await res.json()).toMatchObject({ status: "cancelled", notified: 2, cancelledRegistrations: 2 })
 
     const rows = await prisma.registration.findMany({ where: { shiftId: shift.id }, orderBy: { createdAt: "asc" }, select: { status: true } })
-    expect(rows.map((r) => r.status)).toEqual(["cancelled", "cancelled", "waiting"])
+    // The waitlist place goes too, silently (#1784): it pointed at a cancelled shift.
+    expect(rows.map((r) => r.status)).toEqual(["cancelled", "cancelled", "cancelled"])
     const queued = await outboxFor(regs.map((r) => r.id))
     expect(queued).toHaveLength(2)
     // Sealed at rest when a token key is configured: opened as the sender does.
