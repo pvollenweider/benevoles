@@ -36,45 +36,45 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
   // name so this page can announce the outcome instead.
   const initialDeletedName = (Array.isArray(deleted) ? deleted[0] : deleted)?.slice(0, 200) || undefined
 
-  const [volunteers, allTags, org] = await Promise.all([
+  // Independent reads run together (#1862); the filter's tags come from the rows already loaded
+  // instead of a second read of every member.
+  const [volunteers, org, duplicatesCount] = await Promise.all([
     db.volunteer.findMany({
       orderBy: [{ active: "desc" }, { lastName: "asc" }, { firstName: "asc" }],
     }),
-    db.volunteer.findMany({ select: { tags: true } }).then((rows) => {
-      const set = new Set<string>()
-      for (const r of rows) for (const t of r.tags) set.add(t)
-      return sortTags(set)
-    }),
     db.organization.findUnique({ where: { id: ctx.organizationId }, select: { timeZone: true } }),
+    // « Doublons possibles » (#601): count only, for the header link — the full pairs are loaded by
+    // /admin/members/duplicates itself.
+    countDuplicatePairs(db, ctx.organizationId),
   ])
+  const allTags = sortTags(volunteers.flatMap((v) => v.tags))
   const timeZone = orgTimeZone(org)
   const today = localToday(new Date(), timeZone)
-  // « Inviter à un événement » (#1098): the published events not over yet in the organisation's
-  // zone, soonest first (db is scoped to this organisation).
-  const inviteTargets = await db.event.findMany({
-    where: inviteTargetsWhere(today),
-    select: { id: true, title: true, startDate: true, endDate: true },
-    orderBy: [{ startDate: "asc" }, { title: "asc" }],
-  })
-  const addressStatuses = await loadAddressStatuses(
-    ctx.organizationId,
-    volunteers.map((v) => ({ id: v.id, addressHash: v.email ? addressHash(v.email, env.AUTH_SECRET) : null })),
-  )
-  // « Doublons possibles » (#601): count only, for the header link — the full pairs are loaded by
-  // /admin/members/duplicates itself.
-  const duplicatesCount = await countDuplicatePairs(db, ctx.organizationId)
-  // Whether each member can be permanently deleted (#667), and how many registrations it has
-  // (reused by the bulk deletion's deactivation checkbox, #1307): one extra query for the whole list.
-  // « Heures prévues », « Heures attestées », « Dernière participation »: active registrations on a
-  // shift that was never cancelled (#557, same rule as the certificate, #556), across every event
-  // of the organisation, not one at a time: an admin-only recognition figure, deliberately kept
-  // off the volunteer-facing PDF export. Read a batch of members at a time (#1369): only the
-  // totals are kept, never the organisation's whole history in memory.
-  const hours = await loadMemberListHours(db, volunteers.map((v) => v.id), timeZone, today)
-  const deletionFacts = await loadMemberDeletionFacts(
-    db,
-    volunteers.map((v) => ({ id: v.id, active: v.active, mergedIntoId: v.mergedIntoId })),
-  )
+  const [inviteTargets, addressStatuses, hours, deletionFacts] = await Promise.all([
+    // « Inviter à un événement » (#1098): the published events not over yet in the organisation's
+    // zone, soonest first (db is scoped to this organisation).
+    db.event.findMany({
+      where: inviteTargetsWhere(today),
+      select: { id: true, title: true, startDate: true, endDate: true },
+      orderBy: [{ startDate: "asc" }, { title: "asc" }],
+    }),
+    loadAddressStatuses(
+      ctx.organizationId,
+      volunteers.map((v) => ({ id: v.id, addressHash: v.email ? addressHash(v.email, env.AUTH_SECRET) : null })),
+    ),
+    // « Heures prévues », « Heures attestées », « Dernière participation »: active registrations on a
+    // shift that was never cancelled (#557, same rule as the certificate, #556), across every event
+    // of the organisation, not one at a time: an admin-only recognition figure, deliberately kept
+    // off the volunteer-facing PDF export. Read a batch of members at a time (#1369): only the
+    // totals are kept, never the organisation's whole history in memory.
+    loadMemberListHours(db, volunteers.map((v) => v.id), timeZone, today),
+    // Whether each member can be permanently deleted (#667), and how many registrations it has
+    // (reused by the bulk deletion's deactivation checkbox, #1307): one extra query for the whole list.
+    loadMemberDeletionFacts(
+      db,
+      volunteers.map((v) => ({ id: v.id, active: v.active, mergedIntoId: v.mergedIntoId })),
+    ),
+  ])
 
   // Absorbed or erased records (#1014): what they are, and for an absorbed one the record it went
   // into (end of the merge chain) and the day the daily cleanup deletes it.

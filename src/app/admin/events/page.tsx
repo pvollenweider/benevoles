@@ -83,17 +83,22 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
   const { db, organizationId } = ctx
   const { deleted, proposition } = await searchParams
 
-  const onboarding = await loadOnboarding(db, organizationId)
-  const org = await db.organization.findFirst({ where: { id: organizationId }, select: { timeZone: true } })
-  const events = await db.event.findMany({
-    include: {
-      shifts: {
-        where: { status: { not: "cancelled" } },
-        include: { registrations: { where: { status: "active" } } },
+  // Independent reads run together (#1862). New events an assistant proposed (#1742, lot 5b) wait
+  // for the organiser's review.
+  const [onboarding, org, events, pendingNew] = await Promise.all([
+    loadOnboarding(db, organizationId),
+    db.organization.findFirst({ where: { id: organizationId }, select: { timeZone: true } }),
+    db.event.findMany({
+      include: {
+        shifts: {
+          where: { status: { not: "cancelled" } },
+          include: { registrations: { where: { status: "active" } } },
+        },
       },
-    },
-    orderBy: { startDate: "desc" },
-  })
+      orderBy: { startDate: "desc" },
+    }),
+    db.mcpChangeProposal.findMany({ where: { eventId: null, expiresAt: { gt: new Date() } }, orderBy: { createdAt: "desc" }, select: { id: true, clientName: true, preview: true, createdAt: true, expiresAt: true } }),
+  ])
 
   const enriched = events.map((event) => {
     const totalCapacity = event.shifts.reduce((s, sh) => s + sh.capacity, 0)
@@ -105,8 +110,6 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
   const current = enriched.filter((e) => e.publicStatus !== "archived")
   const archived = enriched.filter((e) => e.publicStatus === "archived")
   const toArchive = archivableEvents(enriched, new Date(), orgTimeZone(org))
-  // New events an assistant proposed (#1742, lot 5b), waiting for the organiser's review.
-  const pendingNew = await db.mcpChangeProposal.findMany({ where: { eventId: null, expiresAt: { gt: new Date() } }, orderBy: { createdAt: "desc" }, select: { id: true, clientName: true, preview: true, createdAt: true, expiresAt: true } })
   const proposals = pendingNew.map((p) => ({
     id: p.id, clientName: p.clientName, summary: proposalSummary(p.preview as ProposalPreview),
     moment: proposalMoment(p.createdAt, orgTimeZone(org)), expires: proposalExpiry(p.expiresAt, orgTimeZone(org)),
