@@ -160,6 +160,7 @@ describe("MemberMergeFlow", () => {
     expect(screen.getByRole("button", { name: "Fusionner les deux fiches" })).toHaveAccessibleDescription(/Attendez la mise à jour/)
     fireEvent.click(screen.getByRole("radio", { name: "Prendre la réponse de la fiche absorbée" }))
     await waitFor(() => expect(screen.getByRole("button", { name: "Fusionner les deux fiches" })).not.toHaveAttribute("aria-disabled"))
+    expect(screen.getByRole("button", { name: "Fusionner les deux fiches" })).not.toHaveAttribute("aria-describedby")
     // The older answer lands now: it changes nothing on screen.
     releaseFirst()
     await new Promise((r) => setTimeout(r, 0))
@@ -171,6 +172,28 @@ describe("MemberMergeFlow", () => {
     await screen.findByRole("heading", { name: "Fusion effectuée" })
     const mergeCall = fetchMock.mock.calls.find(([url, init]) => url.endsWith("/merge") && init?.method === "POST")!
     expect(JSON.parse(mergeCall[1]!.body as string).choices).toEqual(JSON.parse(fetchMock.mock.calls[3][1]!.body as string).choices)
+  })
+
+  it("after a failed preview update, says so and offers to retry instead of waiting forever (#1795)", async () => {
+    let previews = 0
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      if (url.startsWith("/api/admin/members?q=")) return jsonResponse([ABSORB])
+      if (url.endsWith("/merge-preview")) {
+        previews++
+        if (previews === 2) throw new TypeError("network")
+        return jsonResponse({ preview: { ...basePreview, conflicts: [questionConflict] } })
+      }
+      throw new Error(`Unexpected fetch: ${url}`)
+    }))
+    render(<MemberMergeFlow member={KEEP} />)
+    await searchAndPick()
+    await screen.findByRole("heading", { name: /Aperçu de la fusion/ })
+    fireEvent.click(screen.getByRole("radio", { name: "Garder la réponse actuelle" }))
+    const retry = await screen.findByRole("button", { name: "Réessayer l'aperçu" })
+    expect(screen.getByRole("button", { name: "Fusionner les deux fiches" })).toHaveAccessibleDescription(/n'a pas pu être mis à jour/)
+    fireEvent.click(retry)
+    await waitFor(() => expect(screen.getByRole("button", { name: "Fusionner les deux fiches" })).not.toHaveAttribute("aria-disabled"))
+    expect(screen.queryByRole("button", { name: "Réessayer l'aperçu" })).toBeNull()
   })
 
   it("confirms the merge, moves focus to the result heading and announces once", async () => {

@@ -244,8 +244,10 @@ export default function MemberMergeFlow({ member, initialOther }: { member: Memb
   }
 
   const blockingUnresolved = preview?.blocking.length ?? 0
-  // The preview on screen is not yet the one of the current choices (#1795).
+  // The preview on screen is not yet the one of the current choices (#1795): on its way, or its
+  // update failed (then a retry is offered).
   const previewPending = loading || shownChoices !== choices
+  const previewFailed = !loading && shownChoices !== choices
 
   return (
     <div id="member-merge-panel" className="space-y-6 max-w-2xl">
@@ -417,8 +419,17 @@ export default function MemberMergeFlow({ member, initialOther }: { member: Memb
             </button>
             {blockingUnresolved === 0 && previewPending && (
               <p id="merge-preview-pending" className="mt-2 text-sm text-gray-700">
-                Attendez la mise à jour de l&apos;aperçu avant de confirmer.
+                {previewFailed ? "L'aperçu n'a pas pu être mis à jour : réessayez avant de confirmer." : "Attendez la mise à jour de l'aperçu avant de confirmer."}
               </p>
+            )}
+            {previewFailed && other && (
+              <button
+                type="button"
+                onClick={() => void loadPreview(other, choices)}
+                className="mt-2 rounded-lg border border-gray-400 px-3 py-1.5 text-sm font-medium text-gray-900 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+              >
+                Réessayer l&apos;aperçu
+              </button>
             )}
             {blockingUnresolved > 0 && (
               <p id="merge-remaining-conflicts" className="mt-2 text-sm text-red-800">
