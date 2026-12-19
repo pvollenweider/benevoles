@@ -24,6 +24,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Fenêtres de l'administration** : sélectionner du texte dans un champ en relâchant le bouton hors de la fenêtre ne la ferme plus (et ne perd plus la saisie). Une coupure de connexion pendant une suppression, une annulation ou le lancement d'une proposition ne parle plus d'« enregistrer » ; pour l'écriture d'une proposition, le message dit qu'elle a peut-être eu lieu. Une action groupée sur les inscriptions dont la réponse est illisible ne laisse plus la liste bloquée : le message invite à recharger pour vérifier.
 - **Liste d'attente** : accepter une place proposée depuis la liste d'attente est refusé si ce créneau chevauche une mission déjà prise sur l'événement, comme pour une inscription ; la proposition reste valable jusqu'à son expiration (#1783).
 - **Propositions et brouillons d'affectation** : une inscription en attente de sa confirmation par email compte comme une place prise et un engagement de la personne ; une proposition ne la double plus et la publication d'un brouillon sur ce créneau est refusée proprement au lieu d'échouer (#1782).
 - **Adresse email avec un « _ »** : une inscription, un renvoi de lien, une invitation, une fusion ou un effacement de membre ne confondent plus `marie_dupont@…` avec `marie.dupont@…` : la recherche sans tenir compte de la casse compare l'adresse exacte (#1780).

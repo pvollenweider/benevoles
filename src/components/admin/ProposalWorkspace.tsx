@@ -8,7 +8,7 @@ import { flushSync } from "react-dom"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { announce } from "@/lib/announce"
-import { NETWORK_ERROR } from "@/lib/use-submit"
+import { CONNECTION_ERROR, MAYBE_DONE_ERROR } from "@/lib/use-submit"
 import { ApiError, apiFetch } from "@/lib/api-client"
 import { TABLE_SCROLL_HINT } from "@/lib/table-overflow"
 import { dayLabel } from "@/lib/spoken-time"
@@ -317,7 +317,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
       if (!body?.runId) return fail("La proposition n'a pas pu être lancée.")
       await follow(body.runId, body.notice ? `Proposition lancée. ${body.notice}` : "Proposition lancée : calcul en attente.")
     } catch {
-      fail(NETWORK_ERROR)
+      fail(CONNECTION_ERROR)
     }
     function fail(text: string) {
       setLaunching(false)
@@ -391,7 +391,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
     } catch {
       // A network failure keeps the key: trying again returns the same run if it was recorded.
       setLaunching(false)
-      setAlert({ text: NETWORK_ERROR, reload: false })
+      setAlert({ text: CONNECTION_ERROR, reload: false })
     }
   }
 
@@ -416,7 +416,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
         } else setAlert({ text: err instanceof ApiError ? err.message : "L'arrêt n'a pas abouti.", reload: false })
       }
     } catch {
-      setAlert({ text: NETWORK_ERROR, reload: false })
+      setAlert({ text: CONNECTION_ERROR, reload: false })
     }
     setBusy(null)
   }
@@ -450,7 +450,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
       startTransition(() => router.refresh())
     } catch {
       setBusy(null)
-      setConfirmWrite({ error: NETWORK_ERROR })
+      setConfirmWrite({ error: MAYBE_DONE_ERROR })
     }
   }
 

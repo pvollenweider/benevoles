@@ -262,11 +262,19 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
       setBulkError(`${f.title}. ${f.message} ${f.hint}`)
       return null
     }
+    // A 2xx whose body cannot be read (a proxy page, a cut answer, #1805): the action may have been
+    // applied, as after a cut connection. Read before anything changes, so the list never stays busy.
+    const result = await res.json().catch(() => null) as { done: number; failed?: number; skipped?: number; alreadyLeader?: number; cancelledIds?: string[]; changedIds?: string[]; results?: { id: string; changed: boolean; state: AttendanceState | null; checkedInAt: string | null; moved?: boolean; gone?: boolean }[] } | null
+    if (!result || typeof result !== "object") {
+      const f = describeBulkFailure({ network: true }, BULK_LABELS[action])
+      setBulkError(`${f.title}. ${f.message} ${f.hint}`)
+      return null
+    }
     setRetry(null)
     setBulkError(null)
     // The alert (and its button) goes away with the result: park the focus on the summary line.
     afterBulkRef.current?.focus()
-    return res.json() as Promise<{ done: number; failed?: number; skipped?: number; alreadyLeader?: number; cancelledIds?: string[]; changedIds?: string[]; results?: { id: string; changed: boolean; state: AttendanceState | null; checkedInAt: string | null; moved?: boolean; gone?: boolean }[] }>
+    return result
   }
 
   // Lightweight attendance (#399, #1141): mark the selected confirmed people present, absent or

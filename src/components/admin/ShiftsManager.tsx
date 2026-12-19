@@ -9,7 +9,7 @@ import { announce } from "@/lib/announce"
 import { unsavedRoleOrderRecap, type ActionRecap } from "@/lib/action-recap"
 import { roleOrderUnsaved } from "@/lib/role-order"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
-import { requestJson } from "@/lib/use-submit"
+import { CONNECTION_ERROR, requestJson } from "@/lib/use-submit"
 import { flushSync } from "react-dom"
 import { fmtRange } from "@/lib/gantt-utils"
 import { spokenShift, spokenTimeRange } from "@/lib/spoken-time"
@@ -271,7 +271,7 @@ export default function ShiftsManager({
   async function runDeleteShift(id: string) {
     setDeleting(true)
     setDeleteError(null)
-    const outcome = await requestJson<{ unpublished?: boolean }>(() => fetch(`/api/admin/shifts/${id}`, { method: "DELETE" }), "Erreur lors de la suppression.")
+    const outcome = await requestJson<{ unpublished?: boolean }>(() => fetch(`/api/admin/shifts/${id}`, { method: "DELETE" }), "Erreur lors de la suppression.", CONNECTION_ERROR)
     setDeleting(false)
     if (!outcome.ok) { setDeleteError(outcome.error); return }
     flushSync(() => { setPendingDelete(null); handleDeleted(id) })
