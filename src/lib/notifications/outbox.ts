@@ -64,8 +64,15 @@ export type OutboxDb = {
     createMany(args: { data: { payload: Prisma.InputJsonValue; dedupeKey: string; organizationId?: string | null; targetedMessageId?: string | null; sendBatchId?: string | null; inactivityStepId?: string | null }[]; skipDuplicates: boolean }): Promise<{ count: number }>
     findUniqueOrThrow(args: { where: { dedupeKey: string }; select: { id: true } }): Promise<{ id: string }>
     create(args: { data: { payload: Prisma.InputJsonValue; organizationId?: string | null; targetedMessageId?: string | null; sendBatchId?: string | null; inactivityStepId?: string | null }; select: { id: true } }): Promise<{ id: string }>
+    // Every Prisma client has it; a narrow test double may not, and then rows go one by one.
+    createManyAndReturn?(args: { data: OutboxInsert[]; skipDuplicates: boolean; select: { id: true } }): Promise<{ id: string }[]>
   }
 }
+
+type OutboxInsert = { payload: Prisma.InputJsonValue; dedupeKey?: string | null; organizationId?: string | null; targetedMessageId?: string | null; sendBatchId?: string | null; inactivityStepId?: string | null }
+
+/** Rows per INSERT: six columns each, well under Postgres' 65535 bound parameters. */
+const OUTBOX_INSERT_CHUNK = 1000
 
 /** A batch of emails sent at once from an event (#1101): recorded with the emails, see enqueueNotifications. */
 export type SendBatchSpec = { kind: SendBatchKind; eventId: string; actorId: string | null }
@@ -212,6 +219,25 @@ async function enqueueRows(
   // General management emails carry the organisation-wide personal link (#1429, lot B): issued
   // here, in the caller's transaction, once per volunteer even when several are queued together.
   const withOrgLinks = await attachOrgLinks(payloads, db)
+  // A large send (#1836) is one INSERT per thousand rows, not one or two statements per
+  // recipient: a thousand recipients took about five seconds row by row, the whole budget of the
+  // caller's transaction. A row whose dedupe key exists is skipped (ON CONFLICT DO NOTHING) and
+  // not returned, as before.
+  const outbox = db.notificationOutbox as OutboxDb["notificationOutbox"] | undefined
+  const insertMany = outbox?.createManyAndReturn?.bind(outbox)
+  if (insertMany) {
+    const rows: OutboxInsert[] = []
+    for (const { dedupeKey, ...payload } of withOrgLinks) {
+      if (!payload.recipient.email?.trim()) continue
+      const organizationId = payload.organizationId ?? opts.organizationId ?? null
+      rows.push({ payload: sealPayload(payload), ...(dedupeKey ? { dedupeKey } : {}), organizationId, ...link })
+    }
+    for (let i = 0; i < rows.length; i += OUTBOX_INSERT_CHUNK) {
+      const made = await insertMany({ data: rows.slice(i, i + OUTBOX_INSERT_CHUNK), skipDuplicates: true, select: { id: true } })
+      ids.push(...made.map((r) => r.id))
+    }
+    return ids
+  }
   for (const { dedupeKey, ...payload } of withOrgLinks) {
     if (!payload.recipient.email?.trim()) continue
     // Stored in clear on the row (#382): the page filters on it, the payload stays sealed.
