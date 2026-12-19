@@ -6,7 +6,7 @@ import { useEffect, useId, useRef, useState } from "react"
 import FormStatus from "@/components/FormStatus"
 import RequiredMark from "@/components/RequiredMark"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
-import { useSubmit, requestJson } from "@/lib/use-submit"
+import { CONNECTION_ERROR, GENERIC_ERROR, useSubmit, requestJson } from "@/lib/use-submit"
 import type { ActionRecap } from "@/lib/action-recap"
 import type { FrontDeskAccessStatus, FrontDeskAccessView } from "@/lib/front-desk-access"
 import { looksLikeEmail } from "@/lib/email-format"
@@ -153,7 +153,7 @@ export default function FrontDeskAccessPanel({ eventId, initialAccesses }: Props
     setRevokeBusy(true)
     setRevokeError(null)
     const target = revoking
-    const outcome = await requestJson(() => fetch(`/api/admin/events/${encodeURIComponent(eventId)}/front-desk-access/${encodeURIComponent(target.id)}`, { method: "DELETE" }))
+    const outcome = await requestJson(() => fetch(`/api/admin/events/${encodeURIComponent(eventId)}/front-desk-access/${encodeURIComponent(target.id)}`, { method: "DELETE" }), GENERIC_ERROR, CONNECTION_ERROR)
     setRevokeBusy(false)
     if (!outcome.ok) {
       setRevokeError(outcome.error)
