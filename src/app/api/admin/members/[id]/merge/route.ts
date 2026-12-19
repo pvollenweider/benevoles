@@ -13,6 +13,7 @@ import { sendNotification } from "@/lib/notifications"
 import { sendMemberInvite } from "@/lib/notification-helpers"
 import { reportError } from "@/lib/report-error"
 import { personWorkloadReport } from "@/lib/workload-policy-data"
+import { formatCalendarDay } from "@/lib/utils"
 
 /**
  * Executes a member merge (#600): one transaction (src/lib/member-merge-transaction.ts), then —
@@ -121,7 +122,7 @@ async function sendMergedLinks(db: any, keepId: string, moved: { registrationIds
           memberName: keep.firstName,
           organizationName: i.event.organization.name,
           eventTitle: i.event.title,
-          eventDate: i.event.startDate.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }),
+          eventDate: formatCalendarDay(i.event.startDate),
           eventLocation: i.event.location,
           orgSlug: i.event.organization.slug,
           eventSlug: i.event.slug,

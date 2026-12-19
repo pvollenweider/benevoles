@@ -127,6 +127,33 @@ describe("encryptLegacyTokens (#290, #313)", () => {
     expect(decryptValue(rotation.data.orgLinkTokenEnc, keyring())).toBe("org-old")
   })
 
+  it("skips a value it cannot read, counts it, and goes on with the other rows and tables (#1803)", async () => {
+    vi.stubEnv("TOKEN_ENCRYPTION_KEY", b64(newKey))
+    vi.stubEnv("TOKEN_ENCRYPTION_KEY_ID", "k2")
+    vi.stubEnv("TOKEN_ENCRYPTION_PREVIOUS_KEYS", `k1:${b64(oldKey)}`)
+    // Under a key dropped too early: no longer in the keyring.
+    const lost = encryptToken("lost-tok", randomBytes(32), "k0")
+    const fromOldKey = encryptToken("old-tok", oldKey, "k1")
+    m.regFindMany.mockImplementation(rows([], [{ id: "r0", editTokenEnc: lost }, { id: "r1", editTokenEnc: fromOldKey }]))
+    const old = encryptToken("org-old", oldKey, "k1")
+    m.orgLinkFindMany.mockImplementation(async ({ where }: { where: Record<string, unknown> }) =>
+      "orgLinkTokenLegacy" in where ? [] : [{ id: "v2", orgLinkTokenEnc: old }])
+
+    const res = await encryptLegacyTokens()
+    expect(res).toMatchObject({ reencrypted: { registrations: 1, orgLinks: 1 }, unreadable: { registrations: 1 } })
+    expect(m.regUpdateMany.mock.calls.map((c) => c[0].where.id)).toEqual(["r1"])
+  })
+
+  it("stops a table whose batch is only unreadable values, instead of reading it again and again (#1803)", async () => {
+    vi.stubEnv("TOKEN_ENCRYPTION_KEY", b64(newKey))
+    vi.stubEnv("TOKEN_ENCRYPTION_KEY_ID", "k2")
+    const lost = (id: string) => ({ id, editTokenEnc: encryptToken("x", randomBytes(32), "k0") })
+    m.regFindMany.mockImplementation(rows([], [lost("r1"), lost("r2")]))
+    const res = await encryptLegacyTokens({ batchSize: 2 })
+    expect(res).toMatchObject({ unreadable: { registrations: 2 } })
+    expect(m.regFindMany.mock.calls.filter(([q]) => !("editTokenLegacy" in q.where))).toHaveLength(1)
+  })
+
   it("keeps going batch after batch until drained", async () => {
     vi.stubEnv("TOKEN_ENCRYPTION_KEY", b64(newKey))
     let call = 0

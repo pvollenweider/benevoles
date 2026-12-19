@@ -13,6 +13,7 @@ import { randomBytes } from "crypto"
 import { linkToken } from "@/lib/token-vault"
 import { validationError, notFoundResponse } from "@/lib/api-error"
 import { inviteState, inviteStateCounts } from "@/lib/invite-state"
+import { formatCalendarDay } from "@/lib/utils"
 
 const postSchema = z.object({
   volunteerIds: z.array(z.string()).min(1).max(500),
@@ -121,7 +122,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
 
   const now = new Date()
-  const eventDate = event.startDate.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })
+  const eventDate = formatCalendarDay(event.startDate)
   const guardCutoff = sendCutoff(now, RESEND_GUARD_MS)
   const ids = volunteers.map((v) => v.id)
   const byId = new Map(volunteers.map((v) => [v.id, v]))

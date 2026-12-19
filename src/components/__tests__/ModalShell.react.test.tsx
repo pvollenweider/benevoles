@@ -227,3 +227,30 @@ describe("ModalShell busy", () => {
   })
 })
 
+describe("ModalShell backdrop (#1805)", () => {
+  function Open({ onClose }: { onClose: () => void }) {
+    return (
+      <ModalShell title="Nouveau membre" onClose={onClose}>
+        <input aria-label="Nom" />
+      </ModalShell>
+    )
+  }
+  const backdrop = () => screen.getByRole("dialog").parentElement!
+
+  it("closes on a click that starts and ends on the backdrop", () => {
+    const onClose = vi.fn()
+    render(<Open onClose={onClose} />)
+    fireEvent.pointerDown(backdrop())
+    fireEvent.click(backdrop())
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it("stays open when a text selection starts in a field and ends on the backdrop", () => {
+    const onClose = vi.fn()
+    render(<Open onClose={onClose} />)
+    fireEvent.pointerDown(screen.getByLabelText("Nom"))
+    // The browser fires the click on the common ancestor: the backdrop.
+    fireEvent.click(backdrop())
+    expect(onClose).not.toHaveBeenCalled()
+  })
+})

@@ -42,6 +42,18 @@ export function isDayInPeriod(day: string, start?: Date | null, end?: Date | nul
   return day >= start.toISOString().slice(0, 10) && day <= end.toISOString().slice(0, 10)
 }
 
+/**
+ * The refusal of new event dates that would leave live shifts outside the period (#1786), or null.
+ * Every shift falls within its event (SHIFT_OUTSIDE_EVENT_ERROR); shortening the period must not
+ * break that silently, so the organiser moves or cancels those shifts first.
+ */
+export function shiftsOutsidePeriodError(shiftDays: string[], start: string, end: string): string | null {
+  const outside = [...new Set(shiftDays.filter((d) => d < start || d > end))].sort()
+  if (outside.length === 0) return null
+  const days = outside.map((d) => d.split("-").reverse().join(".")).join(", ")
+  return `Des créneaux tombent en dehors des nouvelles dates (${days}) : déplacez-les ou annulez-les d'abord.`
+}
+
 /** A period is in order when it ends on or after its start (civil dates compare as strings). */
 export function isOrderedPeriod(start: string, end: string): boolean {
   return end >= start

@@ -380,7 +380,7 @@ const fitWords: Record<Exclude<AvailabilityFit, "unknown">, string> = {
  * The visible reasons a member is listed, from existing data only: tags, general availability
  * (labelled indicative), registrations on this event, overlaps, reserved roles and invitation.
  */
-export function candidateReasons(c: Candidate, shifts: OpenShift[]): string[] {
+export function candidateReasons(c: Candidate, shifts: OpenShift[], timeZone = "UTC"): string[] {
   const byId = new Map(shifts.map((s) => [s.id, s]))
   const single = shifts.length === 1
   const out: string[] = []
@@ -429,7 +429,7 @@ export function candidateReasons(c: Candidate, shifts: OpenShift[]): string[] {
   for (const d of c.declinedShifts) {
     const s = byId.get(d.shiftId)
     if (!s) continue
-    out.push(single ? shiftDeclineReason(d.declinedAt) : `${shiftDeclineReason(d.declinedAt)} pour ${shiftName(s)}, ${shiftDay(s.date, "short")}`)
+    out.push(single ? shiftDeclineReason(d.declinedAt, timeZone) : `${shiftDeclineReason(d.declinedAt, timeZone)} pour ${shiftName(s)}, ${shiftDay(s.date, "short")}`)
   }
 
   if (c.invite === "declined") out.push("A répondu « pas disponible » à son invitation")
