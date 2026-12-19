@@ -60,6 +60,35 @@ describe("cancelRegistrations", () => {
   })
 })
 
+describe("cancelRegistrations, lock order (#1852)", () => {
+  const t = (id: string) => ({ id, eventId: "e1", shiftId: "s1", status: "active" })
+  const makeDb = (updateMany: ReturnType<typeof vi.fn>, transaction?: ReturnType<typeof vi.fn>) => {
+    const db: Record<string, unknown> = {
+      registration: { updateMany, count: vi.fn().mockResolvedValue(0), findMany: vi.fn().mockResolvedValue([]), findFirst: vi.fn() },
+      shift: { findFirst: vi.fn().mockResolvedValue({ capacity: 5, status: "open" }), updateMany: vi.fn() },
+    }
+    db.$transaction = transaction ?? vi.fn(async (fn: (tx: unknown) => unknown): Promise<unknown> => fn(db))
+    return db
+  }
+
+  it("writes the registrations in id order, whatever order they were selected in", async () => {
+    const updateMany = vi.fn().mockResolvedValue({ count: 1 })
+    await cancelRegistrations(makeDb(updateMany) as unknown as OrgScopedPrisma, actor, [t("r3"), t("r1"), t("r2")])
+    expect(updateMany.mock.calls.map((c) => c[0].where.id)).toEqual(["r1", "r2", "r3"])
+  })
+
+  it("runs the transaction again when it was the victim of a deadlock", async () => {
+    const updateMany = vi.fn().mockResolvedValue({ count: 1 })
+    const deadlock = { code: "P2034" }
+    const transaction = vi.fn()
+    const db = makeDb(updateMany, transaction)
+    transaction.mockRejectedValueOnce(deadlock).mockImplementation(async (fn: (tx: unknown) => unknown) => fn(db))
+    expect(await cancelRegistrations(db as unknown as OrgScopedPrisma, actor, [t("r1")])).toEqual(["r1"])
+    expect(transaction).toHaveBeenCalledTimes(2)
+    expect(m.logEvent).toHaveBeenCalledTimes(1)
+  })
+})
+
 describe("resendManagementLinks", () => {
   it("sends one email per volunteer and skips volunteers without email", async () => {
     const ev = { title: "F", organization: { slug: "a" } }

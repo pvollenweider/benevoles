@@ -24,6 +24,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Opérations simultanées** : trois paires d'actions pouvaient se bloquer mutuellement et faire échouer l'une d'elles. Il s'agit d'une inscription au moment où un organisateur range un poste dans un secteur, d'un retrait d'inscription pendant l'échange de ce créneau, et d'un changement de rôle au moment où la personne invitée active son compte. Elles se suivent désormais. Un retrait d'inscriptions pris dans un tel conflit est rejoué automatiquement au lieu d'afficher une erreur (#1852).
 - **Import de membres** : un CSV enregistré par Excel sur un Windows en français (encodage Windows-1252) garde ses accents, une cellule Excel avec un lien (adresse email devenue lien) ou une formule donne son texte au lieu de « [object Object] », et une colonne sans en-tête ne décale plus les suivantes (#1790).
 - **Arrêt d'une permanence** : les dates sont revérifiées au moment d'arrêter ; une inscription arrivée entre-temps n'est plus supprimée avec sa date (le changement est refusé, à recharger), une date avec une affectation en brouillon est annulée au lieu d'être supprimée, et la liste d'attente d'une date annulée l'est avec elle (#1787).
 - **Dates d'un événement** : raccourcir la période est refusé tant qu'un créneau non annulé tomberait en dehors ; le message donne les jours à déplacer ou annuler d'abord, et le formulaire garde les dates enregistrées (#1786).
