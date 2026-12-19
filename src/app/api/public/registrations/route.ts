@@ -6,6 +6,7 @@ import { ORG_HEADER } from "@/lib/org-subdomain"
 import { NextResponse } from "next/server"
 import { birthDateSchema } from "@/lib/civil-date"
 import { prisma } from "@/lib/prisma"
+import type { Event, EventGroupLink, EventQuestion, Organization, Registration, Shift, ShiftShareLink } from "@/generated/prisma/client"
 import { formatCalendarDay, generateToken } from "@/lib/utils"
 import { deliverAfterResponse, enqueueNotifications } from "@/lib/notifications/outbox"
 import { buildSignupNotifications, type CreatedRegistration } from "@/lib/signup-notifications"
@@ -154,165 +155,42 @@ type SignupAfterCommitInput = {
   ownsEmail: boolean
 }
 
+type SignupPreflightContext = {
+  parsed: { data: z.infer<typeof schema> }
+  event: Event & { organization: Pick<Organization, "slug" | "timeZone" | "volunteerCharter" | "hasOrgInsurance" | "volunteerConventionEnabled"> }
+  conventionAsked: boolean
+  refuse: (refusal: SignupRefusal) => NextResponse
+  shiftShareLink: Pick<ShiftShareLink, "id" | "shiftId" | "acceptsAfterClose"> | null
+  confirmsByEmail: boolean
+  previousConfirmationShiftIds: string[]
+  shifts: (Shift & { registrations: Registration[] })[]
+  roleShifts: Pick<Shift, "roleName" | "reservedTags" | "reservedQuestionId" | "reservedAnswers" | "assignedOnly">[]
+  timeZone: string
+  groupLink: Pick<EventGroupLink, "id" | "name"> | null
+  eventQuestions: Pick<EventQuestion, "id" | "label" | "type" | "options" | "required" | "minValue" | "maxValue" | "parentId" | "showIfValues" | "displayScope" | "displayRoleNames">[]
+}
+
+type SignupPreflightResult = SignupPreflightContext | NextResponse
+
 export async function POST(req: Request) {
-  const rl = await rateLimit(getClientIp(req), "registrations", 20, 60 * 60 * 1000)
-  if (!rl.ok) {
-    return tooManyRequestsResponse("Trop de tentatives. Réessaie dans quelques minutes.", {
-      headers: { "Retry-After": String(rl.retryAfter) },
-    })
-  }
-
-  const body = await req.json().catch(() => null)
-  if (!body || typeof body !== "object") return NextResponse.json({ error: "Données invalides." }, { status: 400 })
-  // Over-long phone or comment (#1047): named, so a volunteer whose older phone came back
-  // pre-filled knows what to shorten.
-  const tooLong = tooLongSignupField(body ?? {})
-  if (tooLong) return NextResponse.json({ error: tooLong.message, field: tooLong.field }, { status: 400 })
-  const parsed = schema.safeParse(body)
-  if (!parsed.success) {
-    return validationError(parsed.error)
-  }
-
-  const { eventId, shiftIds, firstName, lastName, email, phone, birthDate, comment, inviteToken, personalToken } = parsed.data
-
-  // The organisation of the request, as the proxy resolved it (its subdomain, or `?org=` where the
-  // proxy honours it): an event of another organisation answers like an unknown one. Without the
-  // header (apex host, page without `?org=`), the event id alone decides, as before.
-  const orgSlug = req.headers.get(ORG_HEADER)
-  const event = await prisma.event.findFirst({
-    where: { id: eventId, publicStatus: "published", organization: { ...PUBLIC_ORG_WHERE, ...(orgSlug ? { slug: orgSlug } : {}) } },
-    include: { organization: { select: { slug: true, timeZone: true, volunteerCharter: true, hasOrgInsurance: true, volunteerConventionEnabled: true } } },
-  })
-  if (!event) return notFoundResponse("Événement introuvable")
-  // The organisation may ask for no convention at all (#1468): then an acceptance is neither
-  // required nor read, even from a page that still sends one.
-  const conventionAsked = isVolunteerConventionAsked(event.organization.volunteerConventionEnabled)
-  if (conventionAsked && body.charterAccepted !== true) {
-    // A page opened before the checkbox was sent with the form doesn't send it at all: reloading
-    // the page brings the current form. A page loaded while no convention was asked has no box
-    // either; the same message says to reload.
-    return NextResponse.json(
-      { error: "Coche « J'ai lu et j'accepte la convention des bénévoles », puis confirme à nouveau. Si la case n'apparaît pas, recharge la page.", field: "charterAccepted" },
-      { status: 400 },
-    )
-  }
-  const refuse = (r: SignupRefusal) => NextResponse.json(r.body, { status: r.status })
-  const invalidShifts = () => NextResponse.json({ error: INVALID_SHIFTS }, { status: 409 })
-
-  // Share link for one shift (#1386): the sign-up is for exactly that shift and counts for the
-  // link. An unknown, malformed or other event's code is ignored, like a group link's: the sign-up
-  // follows the usual rules. A link that resolves is authoritative on the shift ids.
-  const shareCode = parseShiftShareCode(parsed.data.shiftLinkCode)
-  const shiftShareLink = shareCode
-    ? await prisma.shiftShareLink.findFirst({
-        where: { eventId, code: shareCode },
-        select: { id: true, shiftId: true, acceptsAfterClose: true },
-      })
-    : null
-  if (shiftShareLink && (shiftIds.length !== 1 || shiftIds[0] !== shiftShareLink.shiftId)) return invalidShifts()
-
-  // Confirmation by email (#1253): off by default, including for existing events. Only then can a
-  // previous pending request of this address hold places to free before this sign-up.
-  const confirmsByEmail = event.requireEmailConfirmation === true
-  let previousConfirmationShiftIds = confirmsByEmail ? await pendingSignupConfirmationShiftIds(eventId, email) : []
-
-  // Registration window (#463). A shift share link created with « Accepter une inscription même si
-  // les inscriptions de l'événement sont fermées » (option b) may go on after the close; its own
-  // rule (shift open, not started, free place, event published and opened) is checked below, on
-  // the shift read with its places, and again under the lock for the start.
-  const windowRefusal = registrationWindowRefusal(event)
-  if (windowRefusal && !(shiftShareLink?.acceptsAfterClose)) return refuse(windowRefusal)
-
-  const phoneRefusal = requiredPhoneRefusal(event.requirePhone, phone)
-  if (phoneRefusal) return refuse(phoneRefusal)
-
-  const shifts = await prisma.shift.findMany({
-    where: { id: { in: shiftIds }, eventId, status: { in: ["open"] } },
-    include: { registrations: { where: { status: { in: [...OCCUPYING_STATUSES] } } } },
-  })
-
-  if (shifts.length !== shiftIds.length) return invalidShifts()
-
-  // The settings of the roles asked for, from all their live shifts: a role is assigned by the
-  // organisation only (#1145) or reserved (#470) as soon as one of its shifts is.
-  const roleShifts = await prisma.shift.findMany({
-    where: { eventId, roleName: { in: [...new Set(shifts.map((s) => s.roleName))] }, status: { not: "cancelled" } },
-    select: { roleName: true, reservedTags: true, reservedQuestionId: true, reservedAnswers: true, assignedOnly: true },
-  })
-  // A role assigned by the organisation only (#1145) is never bookable here, invitation or personal
-  // link included: its shifts answer as unknown ones, before any other check, so neither the
-  // message nor a « full » or « past » refusal reveals the role.
-  if (asksAssignedOnly(shifts, assignedOnlyRoles(roleShifts))) return invalidShifts()
-
-  // Early, unlocked check for a friendly error — the authoritative one runs under lock below.
-  // A full shift with a waitlist goes on: its registration is created with status "waiting".
-  const timeZone = orgTimeZone(event.organization)
-  // A shift share link (#1386) has its own rule, the same as the public page's: the shift is open,
-  // has a free place (never a waitlist entry through the link) and has not started; the window
-  // follows `acceptsAfterClose`. The start is checked again under the lock below.
-  if (shiftShareLink) {
-    const booking = shiftShareBooking({
-      event,
-      shift: shifts[0],
-      occupied: shifts[0].registrations.length,
-      acceptsAfterClose: shiftShareLink.acceptsAfterClose,
-      now: new Date(),
-      timeZone,
-    })
-    if (!booking.bookable) {
-      if (booking.reason === "started") return refuse(shiftShareStartedRefusal(shifts[0].label))
-      if (booking.reason === "full") return refuse(fullShift(shifts[0].id, shifts[0].label))
-      if (booking.reason === "not_yet" || booking.reason === "window_closed") return windowRefusal ? refuse(windowRefusal) : invalidShifts()
-      return invalidShifts()
-    }
-  }
-  const pastRefusal = pastShiftRefusal(shifts, new Date(), timeZone)
-  if (pastRefusal) return refuse(pastRefusal)
-
-  // With the confirmation option on, a full shift may be full only because of this very address's
-  // pending request: the transaction replaces it before counting, so the authoritative full check
-  // runs there (planPlacement), not here.
-  if (!confirmsByEmail) {
-    const fullRefusal = fullShiftRefusal(shifts)
-    if (fullRefusal) return refuse(fullRefusal)
-  }
-
-  const selectionRefusal = selectionOverlapRefusal(shifts, event.overlapsAllowed)
-  if (selectionRefusal) return refuse(selectionRefusal)
-
-  // Roles reserved to members with a tag (#470): all the role's shifts count, see reservedRoleRefusal.
-  const reserved = reservedRoles(roleShifts)
-  const roleRefusal = await reservedRoleRefusal({
+  const preflight = await prepareSignupPreflight(req)
+  if (preflight instanceof NextResponse) return preflight
+  const {
+    parsed,
+    event,
+    conventionAsked,
+    refuse,
+    shiftShareLink,
+    confirmsByEmail,
+    previousConfirmationShiftIds: initialPreviousConfirmationShiftIds,
     shifts,
-    reserved,
-    email,
-    loadInvite: async () => inviteToken
-      ? prisma.memberInvite.findFirst({
-          where: { ...linkToken.where(inviteToken), eventId },
-          select: { volunteer: { select: { email: true, tags: true, active: true } } },
-        })
-      : null,
-  })
-  if (roleRefusal) return refuse(roleRefusal)
-
-  // Share link per group (#947): the sign-up counts for the link of this event with that code. An
-  // unknown, malformed or other event's code is ignored, never refused: the sign-up goes through.
-  const groupCode = parseGroupCode(parsed.data.groupCode)
-  const groupLink = groupCode
-    ? await prisma.eventGroupLink.findFirst({ where: { eventId, code: groupCode }, select: { id: true, name: true } })
-    : null
-
-  // Custom questions (#483), checked here whatever the page did; stored with the registration.
-  // Read now, kept only once the asked ones are known (#1140, below): the postes of the shifts
-  // chosen, plus those the volunteer already holds when they come from their personal link.
-  const eventQuestions = await prisma.eventQuestion.findMany({
-    where: { eventId, archivedAt: null },
-    select: { id: true, label: true, type: true, options: true, required: true, minValue: true, maxValue: true, parentId: true, showIfValues: true, displayScope: true, displayRoleNames: true },
-  })
-
-  // Minimum age (#192), authoritative: see minimumAgeRefusal.
-  const ageRefusal = minimumAgeRefusal(shifts, birthDate)
-  if (ageRefusal) return refuse(ageRefusal)
+    roleShifts,
+    timeZone,
+    groupLink,
+    eventQuestions,
+  } = preflight
+  let previousConfirmationShiftIds = initialPreviousConfirmationShiftIds
+  const { eventId, shiftIds, firstName, lastName, email, phone, birthDate, comment, inviteToken, personalToken } = parsed.data
 
   // Volunteer is org-scoped: each (organizationId, email) is a unique roster entry.
   //
@@ -974,6 +852,183 @@ export async function POST(req: Request) {
     timeZone,
     ownsEmail,
   })
+}
+
+/** Step 1 (#1777): validate the request and load its public signup context before any write. */
+async function prepareSignupPreflight(req: Request): Promise<SignupPreflightResult> {
+  const rl = await rateLimit(getClientIp(req), "registrations", 20, 60 * 60 * 1000)
+  if (!rl.ok) {
+    return tooManyRequestsResponse("Trop de tentatives. Réessaie dans quelques minutes.", {
+      headers: { "Retry-After": String(rl.retryAfter) },
+    })
+  }
+
+  const body = await req.json().catch(() => null)
+  if (!body || typeof body !== "object") return NextResponse.json({ error: "Données invalides." }, { status: 400 })
+  // Over-long phone or comment (#1047): named, so a volunteer whose older phone came back
+  // pre-filled knows what to shorten.
+  const tooLong = tooLongSignupField(body ?? {})
+  if (tooLong) return NextResponse.json({ error: tooLong.message, field: tooLong.field }, { status: 400 })
+  const parsed = schema.safeParse(body)
+  if (!parsed.success) {
+    return validationError(parsed.error)
+  }
+
+  const { eventId, shiftIds, email, phone, birthDate, inviteToken } = parsed.data
+
+  // The organisation of the request, as the proxy resolved it (its subdomain, or `?org=` where the
+  // proxy honours it): an event of another organisation answers like an unknown one. Without the
+  // header (apex host, page without `?org=`), the event id alone decides, as before.
+  const orgSlug = req.headers.get(ORG_HEADER)
+  const event = await prisma.event.findFirst({
+    where: { id: eventId, publicStatus: "published", organization: { ...PUBLIC_ORG_WHERE, ...(orgSlug ? { slug: orgSlug } : {}) } },
+    include: { organization: { select: { slug: true, timeZone: true, volunteerCharter: true, hasOrgInsurance: true, volunteerConventionEnabled: true } } },
+  })
+  if (!event) return notFoundResponse("Événement introuvable")
+  // The organisation may ask for no convention at all (#1468): then an acceptance is neither
+  // required nor read, even from a page that still sends one.
+  const conventionAsked = isVolunteerConventionAsked(event.organization.volunteerConventionEnabled)
+  if (conventionAsked && body.charterAccepted !== true) {
+    // A page opened before the checkbox was sent with the form doesn't send it at all: reloading
+    // the page brings the current form. A page loaded while no convention was asked has no box
+    // either; the same message says to reload.
+    return NextResponse.json(
+      { error: "Coche « J'ai lu et j'accepte la convention des bénévoles », puis confirme à nouveau. Si la case n'apparaît pas, recharge la page.", field: "charterAccepted" },
+      { status: 400 },
+    )
+  }
+  const refuse = (r: SignupRefusal) => NextResponse.json(r.body, { status: r.status })
+  const invalidShifts = () => NextResponse.json({ error: INVALID_SHIFTS }, { status: 409 })
+
+  // Share link for one shift (#1386): the sign-up is for exactly that shift and counts for the
+  // link. An unknown, malformed or other event's code is ignored, like a group link's: the sign-up
+  // follows the usual rules. A link that resolves is authoritative on the shift ids.
+  const shareCode = parseShiftShareCode(parsed.data.shiftLinkCode)
+  const shiftShareLink = shareCode
+    ? await prisma.shiftShareLink.findFirst({
+        where: { eventId, code: shareCode },
+        select: { id: true, shiftId: true, acceptsAfterClose: true },
+      })
+    : null
+  if (shiftShareLink && (shiftIds.length !== 1 || shiftIds[0] !== shiftShareLink.shiftId)) return invalidShifts()
+
+  // Confirmation by email (#1253): off by default, including for existing events. Only then can a
+  // previous pending request of this address hold places to free before this sign-up.
+  const confirmsByEmail = event.requireEmailConfirmation === true
+  const previousConfirmationShiftIds = confirmsByEmail ? await pendingSignupConfirmationShiftIds(eventId, email) : []
+
+  // Registration window (#463). A shift share link created with « Accepter une inscription même si
+  // les inscriptions de l'événement sont fermées » (option b) may go on after the close; its own
+  // rule (shift open, not started, free place, event published and opened) is checked below, on
+  // the shift read with its places, and again under the lock for the start.
+  const windowRefusal = registrationWindowRefusal(event)
+  if (windowRefusal && !(shiftShareLink?.acceptsAfterClose)) return refuse(windowRefusal)
+
+  const phoneRefusal = requiredPhoneRefusal(event.requirePhone, phone)
+  if (phoneRefusal) return refuse(phoneRefusal)
+
+  const shifts = await prisma.shift.findMany({
+    where: { id: { in: shiftIds }, eventId, status: { in: ["open"] } },
+    include: { registrations: { where: { status: { in: [...OCCUPYING_STATUSES] } } } },
+  })
+
+  if (shifts.length !== shiftIds.length) return invalidShifts()
+
+  // The settings of the roles asked for, from all their live shifts: a role is assigned by the
+  // organisation only (#1145) or reserved (#470) as soon as one of its shifts is.
+  const roleShifts = await prisma.shift.findMany({
+    where: { eventId, roleName: { in: [...new Set(shifts.map((s) => s.roleName))] }, status: { not: "cancelled" } },
+    select: { roleName: true, reservedTags: true, reservedQuestionId: true, reservedAnswers: true, assignedOnly: true },
+  })
+  // A role assigned by the organisation only (#1145) is never bookable here, invitation or personal
+  // link included: its shifts answer as unknown ones, before any other check, so neither the
+  // message nor a « full » or « past » refusal reveals the role.
+  if (asksAssignedOnly(shifts, assignedOnlyRoles(roleShifts))) return invalidShifts()
+
+  // Early, unlocked check for a friendly error — the authoritative one runs under lock below.
+  // A full shift with a waitlist goes on: its registration is created with status "waiting".
+  const timeZone = orgTimeZone(event.organization)
+  // A shift share link (#1386) has its own rule, the same as the public page's: the shift is open,
+  // has a free place (never a waitlist entry through the link) and has not started; the window
+  // follows `acceptsAfterClose`. The start is checked again under the lock below.
+  if (shiftShareLink) {
+    const booking = shiftShareBooking({
+      event,
+      shift: shifts[0],
+      occupied: shifts[0].registrations.length,
+      acceptsAfterClose: shiftShareLink.acceptsAfterClose,
+      now: new Date(),
+      timeZone,
+    })
+    if (!booking.bookable) {
+      if (booking.reason === "started") return refuse(shiftShareStartedRefusal(shifts[0].label))
+      if (booking.reason === "full") return refuse(fullShift(shifts[0].id, shifts[0].label))
+      if (booking.reason === "not_yet" || booking.reason === "window_closed") return windowRefusal ? refuse(windowRefusal) : invalidShifts()
+      return invalidShifts()
+    }
+  }
+  const pastRefusal = pastShiftRefusal(shifts, new Date(), timeZone)
+  if (pastRefusal) return refuse(pastRefusal)
+
+  // With the confirmation option on, a full shift may be full only because of this very address's
+  // pending request: the transaction replaces it before counting, so the authoritative full check
+  // runs there (planPlacement), not here.
+  if (!confirmsByEmail) {
+    const fullRefusal = fullShiftRefusal(shifts)
+    if (fullRefusal) return refuse(fullRefusal)
+  }
+
+  const selectionRefusal = selectionOverlapRefusal(shifts, event.overlapsAllowed)
+  if (selectionRefusal) return refuse(selectionRefusal)
+
+  // Roles reserved to members with a tag (#470): all the role's shifts count, see reservedRoleRefusal.
+  const reserved = reservedRoles(roleShifts)
+  const roleRefusal = await reservedRoleRefusal({
+    shifts,
+    reserved,
+    email,
+    loadInvite: async () => inviteToken
+      ? prisma.memberInvite.findFirst({
+          where: { ...linkToken.where(inviteToken), eventId },
+          select: { volunteer: { select: { email: true, tags: true, active: true } } },
+        })
+      : null,
+  })
+  if (roleRefusal) return refuse(roleRefusal)
+
+  // Share link per group (#947): the sign-up counts for the link of this event with that code. An
+  // unknown, malformed or other event's code is ignored, never refused: the sign-up goes through.
+  const groupCode = parseGroupCode(parsed.data.groupCode)
+  const groupLink = groupCode
+    ? await prisma.eventGroupLink.findFirst({ where: { eventId, code: groupCode }, select: { id: true, name: true } })
+    : null
+
+  // Custom questions (#483), checked here whatever the page did; stored with the registration.
+  // Read now, kept only once the asked ones are known (#1140, below): the postes of the shifts
+  // chosen, plus those the volunteer already holds when they come from their personal link.
+  const eventQuestions = await prisma.eventQuestion.findMany({
+    where: { eventId, archivedAt: null },
+    select: { id: true, label: true, type: true, options: true, required: true, minValue: true, maxValue: true, parentId: true, showIfValues: true, displayScope: true, displayRoleNames: true },
+  })
+
+  // Minimum age (#192), authoritative: see minimumAgeRefusal.
+  const ageRefusal = minimumAgeRefusal(shifts, birthDate)
+  if (ageRefusal) return refuse(ageRefusal)
+
+  return {
+    parsed,
+    event,
+    conventionAsked,
+    refuse,
+    shiftShareLink,
+    confirmsByEmail,
+    previousConfirmationShiftIds,
+    shifts,
+    roleShifts,
+    timeZone,
+    groupLink,
+    eventQuestions,
+  }
 }
 
 /** Step 5 (#1777): handle the committed outcome, side effects and public response. */
