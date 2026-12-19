@@ -15,7 +15,7 @@ import type { LogActor } from "./event-log"
 import { manualAddNotice, manualAddNoticeLog } from "./manual-add-notice"
 import { queueAddedByOrganizer } from "./notifications/added-by-organizer"
 import type { OrgScopedPrisma } from "./prisma-org"
-import { LIVE_STATUSES, OCCUPYING_STATUSES, lockShifts, type Tx } from "./registration-capacity"
+import { BOOKED_STATUSES, OCCUPYING_STATUSES, lockShifts, type Tx } from "./registration-capacity"
 import { reservedRoles } from "./role-reservation"
 import { reservedAnswerConditions } from "./role-answer"
 import { roleLimits } from "./role-limit"
@@ -135,7 +135,7 @@ export async function createDraft(db: Db, input: CreateDraftInput): Promise<Draf
     if (!shift || !member) return fail(404, NOT_FOUND)
     if (shift.status === "cancelled") return fail(409, "Ce créneau est annulé.")
     if (!member.active || member.erasedAt || member.mergedIntoId || member.organizationId !== found.event.organizationId) return fail(409, "Cette personne n'est plus membre actif de l'organisation.")
-    const live = await tx.registration.findFirst({ where: { shiftId: shift.id, volunteerId: input.volunteerId, status: { in: [...LIVE_STATUSES] } }, select: { id: true } })
+    const live = await tx.registration.findFirst({ where: { shiftId: shift.id, volunteerId: input.volunteerId, status: { in: [...BOOKED_STATUSES] } }, select: { id: true } })
     if (live) return fail(409, "Cette personne est déjà inscrite sur ce créneau.", "already_on_shift")
     const pending = await tx.draftAssignment.findFirst({ where: { eventId: input.eventId, shiftId: shift.id, volunteerId: input.volunteerId, status: "draft" }, select: { id: true } })
     if (pending) return fail(409, "Cette personne a déjà une affectation en brouillon sur ce créneau.", "draft_exists")
@@ -346,7 +346,7 @@ export async function publishDrafts(db: Db, input: PublishInput): Promise<Publis
       const roleRows = await tx.shift.findMany({ where: { eventId, status: { not: "cancelled" }, roleName: { in: [...new Set(shiftRows.map((s) => s.roleName))] } }, select: { roleName: true, reservedTags: true, reservedQuestionId: true, reservedAnswers: true, maxPerVolunteer: true } })
 
       const people = await tx.volunteer.findMany({ where: { id: { in: volunteerIds } }, select: { id: true, firstName: true, lastName: true, email: true, organizationId: true, active: true, erasedAt: true, mergedIntoId: true, birthDate: true, tags: true } })
-      const held = await tx.registration.findMany({ where: { eventId, volunteerId: { in: volunteerIds }, status: { in: [...LIVE_STATUSES] } }, select: { id: true, volunteerId: true, status: true, shift: { select: SHIFT_SELECT } } })
+      const held = await tx.registration.findMany({ where: { eventId, volunteerId: { in: volunteerIds }, status: { in: [...BOOKED_STATUSES] } }, select: { id: true, volunteerId: true, status: true, shift: { select: SHIFT_SELECT } } })
       const answers = await readAnswersForFit(tx, eventId, volunteerIds)
       const answerConditions = reservedAnswerConditions(roleRows)
       const questionAnswers = answerConditions.size > 0

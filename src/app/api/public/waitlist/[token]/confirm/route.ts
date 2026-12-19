@@ -12,7 +12,8 @@ import { logEvent } from "@/lib/event-log"
 import { registrationToken } from "@/lib/token-vault"
 import { deliverAfterResponse, enqueueNotifications } from "@/lib/notifications/outbox"
 import { pickShiftInfo } from "@/lib/shift-info"
-import { lockShifts } from "@/lib/registration-capacity"
+import { COMMITTED_STATUSES, lockShifts } from "@/lib/registration-capacity"
+import { findOverlap, overlapWithExisting } from "@/lib/signup-eligibility"
 import { checkDutyChange, lockVolunteerRows, lockWorkloadShared, readWorkloadGate, workloadRefusalBody, WorkloadRefusalError } from "@/lib/workload-guard"
 import { clearShiftDeclines } from "@/lib/shift-decline-clear"
 import { answerConditionRefusal, answerValuesMatch, reservedAnswerConditions } from "@/lib/role-answer"
@@ -77,12 +78,20 @@ export async function POST(_req: Request, { params }: { params: Promise<{ token:
       // (workload, shift, volunteer); the shift's hours and approval mode are read again under them.
       await lockWorkloadShared(tx, reg.eventId)
       const gate = await readWorkloadGate(tx, reg.eventId)
+      await lockShifts(tx, [reg.shiftId])
+      await lockVolunteerRows(tx, [reg.volunteerId])
+      const shift = await tx.shift.findFirst({ where: { id: reg.shiftId }, select: { id: true, label: true, date: true, startTime: true, endTime: true, mealOnTheGo: true, placeId: true, requiresApproval: true, overlapAllowed: true } })
+      if (!shift) return null
+      next = shift.requiresApproval ? "requested" : "active"
+      // Overlap (#1783), like a sign-up: the place taken must not clash with a mission the person
+      // already holds on this event, read under the same volunteer lock as the sign-up's check.
+      const held = await tx.registration.findMany({
+        where: { volunteerId: reg.volunteerId, eventId: reg.eventId, id: { not: reg.id }, status: { in: [...COMMITTED_STATUSES] }, shift: { status: { not: "cancelled" } } },
+        include: { shift: true },
+      })
+      const clash = findOverlap(held, [shift], new Set(), reg.event.overlapsAllowed)
+      if (clash) throw new WaitlistOverlapError(clash.label)
       if (gate.kind !== "off") {
-        await lockShifts(tx, [reg.shiftId])
-        await lockVolunteerRows(tx, [reg.volunteerId])
-        const shift = await tx.shift.findFirst({ where: { id: reg.shiftId }, select: { id: true, date: true, startTime: true, endTime: true, mealOnTheGo: true, placeId: true, requiresApproval: true } })
-        if (!shift) return null
-        next = shift.requiresApproval ? "requested" : "active"
         const verdict = await checkDutyChange(tx, gate, reg.eventId, reg.volunteerId, { add: [shift] })
         if (!verdict.ok) throw new WorkloadRefusalError(verdict, reg.volunteerId)
       }
@@ -102,7 +111,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ token:
       if (count === 0) return null
       // Accepting the offered place takes the shift: a « Je ne peux pas » answer for it goes (#1303).
       await clearShiftDeclines(tx, reg.volunteerId, [reg.shiftId])
-      const shift = {
+      const shiftWords = {
         label: reg.shift.label,
         roleName: reg.shift.roleName,
         date: formatNumericCalendarDay(reg.shift.date),
@@ -116,7 +125,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ token:
           volunteerId: reg.volunteerId,
           dedupeKey: `waitlist_requested:${reg.id}`,
           recipient: { email: reg.volunteer.email, name: reg.volunteer.firstName },
-          data: { volunteerName: reg.volunteer.firstName, eventTitle: reg.event.title, shifts: [shift], editToken: token, orgSlug: reg.event.organization.slug },
+          data: { volunteerName: reg.volunteer.firstName, eventTitle: reg.event.title, shifts: [shiftWords], editToken: token, orgSlug: reg.event.organization.slug },
         }], tx)
       }
       return enqueueNotifications([{
@@ -129,7 +138,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ token:
           volunteerName: reg.volunteer.firstName,
           eventTitle: reg.event.title,
           eventId: reg.event.id,
-          shifts: [{ ...shift, ...pickShiftInfo(reg.shift, reg.event) }],
+          shifts: [{ ...shiftWords, ...pickShiftInfo(reg.shift, reg.event) }],
           editToken: token,
           orgSlug: reg.event.organization.slug,
           cancelNotice: cancelPolicySentence(reg.event),
@@ -139,6 +148,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ token:
   } catch (e) {
     // Their own offer, from their own link: the details are theirs. The offer stays until it expires
     // or is declined; nothing changed.
+    if (e instanceof WaitlistOverlapError) return NextResponse.json(overlapWithExisting(e.label).body, { status: 409 })
     if (e instanceof WorkloadRefusalError) {
       return NextResponse.json(workloadRefusalBody(e.verdict, "Tu ne peux pas prendre cette place : les pauses et limites de charge de cet événement ne seraient pas respectées."), { status: 409 })
     }
@@ -169,4 +179,11 @@ export async function POST(_req: Request, { params }: { params: Promise<{ token:
   deliverAfterResponse(outboxIds)
 
   return NextResponse.json({ success: true, editToken: token, requested: next === "requested" })
+}
+
+/** The offered place clashes with a mission the person holds (#1783); the offer stays. */
+class WaitlistOverlapError extends Error {
+  constructor(readonly label: string | null) {
+    super("overlap")
+  }
 }
