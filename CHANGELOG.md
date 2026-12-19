@@ -24,6 +24,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Tests** : les tests de l'indication de poste n'attendent plus un délai réel fixe avant de vérifier une absence ; ils avancent une horloge simulée au-delà du délai réel du composant (#1878).
 - **Journaux d'activité** : le journal de l'organisation et le journal d'un événement affichent toujours les entrées du filtre choisi, même après plusieurs changements rapides, et un rechargement en échec est signalé (#1798).
 - **Fusion de membres** : l'aperçu montre toujours les derniers choix faits, même quand deux mises à jour se croisent, et la fusion applique les choix de l'aperçu affiché ; elle attend la fin de la mise à jour de l'aperçu (#1795).
 - **Limites d'envoi** : un email qui échoue temporairement (relais indisponible) ne compte plus dans les plafonds d'envoi ; des nouvelles tentatives ne retiennent plus les vrais emails de l'organisation jusqu'au lendemain (#1794).
