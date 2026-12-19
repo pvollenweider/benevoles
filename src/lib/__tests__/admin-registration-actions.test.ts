@@ -53,10 +53,24 @@ describe("cancelRegistrations", () => {
     const ids = await cancelRegistrations(db, actor, [t("r1"), t("r2"), t("r3")])
 
     expect(ids).toEqual(["r1", "r3"])
-    expect(updateMany).toHaveBeenCalledWith({ where: { id: "r1", status: { not: "cancelled" } }, data: { status: "cancelled" } })
+    // Only a place, or one awaiting its email confirmation, is removed (#1800).
+    expect(updateMany).toHaveBeenCalledWith({ where: { id: "r1", status: { in: ["active", "unconfirmed"] } }, data: { status: "cancelled" } })
     expect(m.logEvent).toHaveBeenCalledTimes(2)
     expect(shiftUpdateMany).toHaveBeenCalledWith({ where: { id: "s1" }, data: { status: "open" } })
     expect(m.promoteNextInWaitlist).toHaveBeenCalledTimes(2)
+  })
+
+  it("keeps a shift full while places are still held, counting offered, requested and unconfirmed (#1800)", async () => {
+    const count = vi.fn().mockResolvedValue(5)
+    const shiftUpdateMany = vi.fn()
+    const db = {
+      registration: { updateMany: vi.fn().mockResolvedValue({ count: 1 }), count, findMany: vi.fn().mockResolvedValue([]), findFirst: vi.fn() },
+      shift: { findFirst: vi.fn().mockResolvedValue({ capacity: 5, status: "full" }), updateMany: shiftUpdateMany },
+      async $transaction(fn: (tx: unknown) => unknown) { return fn(this) },
+    } as unknown as OrgScopedPrisma
+    await cancelRegistrations(db, actor, [{ id: "r1", eventId: "e1", shiftId: "s1", status: "active" }])
+    expect(count).toHaveBeenCalledWith({ where: { shiftId: "s1", status: { in: ["active", "offered", "requested", "unconfirmed"] } } })
+    expect(shiftUpdateMany).not.toHaveBeenCalled()
   })
 })
 

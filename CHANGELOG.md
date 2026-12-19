@@ -24,6 +24,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Inscriptions (organisateurs)** : retirer une inscription ne touche plus qu'une place réelle (jamais une demande refusée ou une place en liste d'attente, qui recevait un email « retiré ») et un créneau reste complet tant que ses places sont tenues ; un ajout manuel refusé ne laisse plus de fiche membre derrière lui (#1800).
 - **Inscriptions** : la confirmation par email n'échoue plus quand un organisateur a ajouté la personne entre-temps au créneau qu'elle attendait, et « Je ne peux pas » n'est plus enregistré pour un créneau qu'elle vient de prendre (#1799).
 - **Pied de page** : sur la page personnelle, la page des responsables de secteur, les disponibilités et la confirmation d'inscription, les liens du pied de page pointent directement vers l'adresse du site, et une instance auto-hébergée y affiche son nom et sa page d'exploitant (#1796).
 - **Journaux d'activité** : le journal de l'organisation et le journal d'un événement affichent toujours les entrées du filtre choisi, même après plusieurs changements rapides, et un rechargement en échec est signalé (#1798).
