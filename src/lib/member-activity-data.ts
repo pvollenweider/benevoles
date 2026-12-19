@@ -3,6 +3,7 @@
 
 import type { OrgScopedPrisma } from "./prisma-org"
 import type { ActivitySources } from "./member-activity"
+import { emailEqualsInsensitive } from "@/lib/email-lookup"
 
 /**
  * The sources of a member's chronology (#488), all through the organisation-scoped client, so a
@@ -27,7 +28,7 @@ export async function loadMemberActivity(db: OrgScopedPrisma, volunteerId: strin
     }),
     db.registration.findMany({ where: { volunteerId }, select: { createdAt: true, updatedAt: true, status: true, checkedInAt: true, attendanceStatus: true, attendanceAt: true, shift: { select: { roleName: true, label: true, date: true } }, event } }),
     member.email
-      ? db.sectorLeader.findMany({ where: { email: { equals: member.email, mode: "insensitive" } }, select: { createdAt: true, roleName: true, sector: { select: { name: true } }, event } })
+      ? db.sectorLeader.findMany({ where: { email: emailEqualsInsensitive(member.email) }, select: { createdAt: true, roleName: true, sector: { select: { name: true } }, event } })
       : Promise.resolve([]),
     db.orgLog.findMany({ where: { entityType: "Member", entityId: { in: volunteerIds } }, select: { createdAt: true, action: true } }),
   ])

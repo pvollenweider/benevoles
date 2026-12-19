@@ -4,6 +4,7 @@
 import type { Prisma } from "@/generated/prisma/client"
 import { invitationReleaseCutoff, isExpiredInvitation, isReleasableInvitation, type AdminEmailHolder } from "@/lib/admin-invitation"
 import { ORG_ACCOUNT_ROLE_WHERE } from "@/lib/permissions"
+import { emailEqualsInsensitive } from "@/lib/email-lookup"
 
 /**
  * Database side of the expired-invitation rule (#1053, src/lib/admin-invitation.ts): finding the
@@ -22,7 +23,7 @@ export type AdminEmailHolderRow = AdminEmailHolder & { id: string }
  */
 export async function findAdminEmailHolder(db: AdminUserDb, email: string, now: Date = new Date()): Promise<AdminEmailHolderRow | null> {
   const row = await db.adminUser.findFirst({
-    where: { email: { equals: email.trim(), mode: "insensitive" } },
+    where: { email: emailEqualsInsensitive(email) },
     select: { id: true, organizationId: true, isActive: true, role: true, setupTokenHash: true, setupTokenExpiresAt: true },
   })
   if (!row) return null
