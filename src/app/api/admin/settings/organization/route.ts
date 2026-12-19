@@ -8,6 +8,7 @@ import { requireOrgSession } from "@/lib/auth-guard"
 // eslint-disable-next-line no-restricted-imports
 import { prisma } from "@/lib/prisma"
 import { isValidTimeZone } from "@/lib/time-zone"
+import { isUniqueViolation } from "@/lib/registration-capacity"
 import { orgBaseUrl } from "@/lib/urls"
 import { isReservedOrgSlug, RESERVED_SLUG_ERROR } from "@/lib/org-subdomain"
 import { parseHourRateInput } from "@/lib/volunteer-hour-value"
@@ -204,7 +205,13 @@ export async function PATCH(req: Request) {
       data: updates,
       select: { name: true, slug: true, volunteerCharter: true, hasOrgInsurance: true, shiftRosterDefault: true, sectorsDefault: true, shiftSwapsDefault: true, publicTitle: true, timeZone: true, volunteerHourRateCents: true, volunteerHourRateCurrency: true, volunteerHourRateSetAt: true },
     })
+  }).catch((e: unknown) => {
+    // Another organisation took the slug between the checks above and this write (#1858): the
+    // unique index refuses it, answered like the check would have been rather than a 500.
+    if (updates.slug && isUniqueViolation(e)) return null
+    throw e
   })
+  if (!org) return NextResponse.json({ error: "Ce slug est déjà utilisé par une autre organisation." }, { status: 409 })
 
   const adminUrl = oldSlug ? `${orgBaseUrl(org.slug)}/admin/settings/admins` : null
   return NextResponse.json({ name: org.name, slug: org.slug, publicTitle: org.publicTitle, timeZone: org.timeZone, shiftRosterDefault: org.shiftRosterDefault, sectorsDefault: org.sectorsDefault, shiftSwapsDefault: org.shiftSwapsDefault,

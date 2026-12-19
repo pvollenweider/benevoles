@@ -2169,8 +2169,11 @@ describe("Event actions — cross-tenant isolation (#1049)", () => {
   it("POST /api/admin/events/[id]/reorder-roles scopes every shift update to the org-A event", async () => {
     const { POST } = await import("@/app/api/admin/events/[id]/reorder-roles/route")
     const updateMany = vi.fn().mockResolvedValue({ count: 1 })
-    setupGuard({ event: { findFirst: vi.fn().mockResolvedValue({ id: "evt-a" }) }, shift: { updateMany } })
+    const findMany = vi.fn().mockResolvedValue([{ roleName: "Bar" }, { roleName: "Accueil" }])
+    const db = setupGuard({ event: { findFirst: vi.fn().mockResolvedValue({ id: "evt-a" }) }, shift: { updateMany, findMany } })
+    Object.assign(db, { $transaction: vi.fn(async (ops: Promise<unknown>[]) => Promise.all(ops)) })
     const res = await POST(makeRequest("/api/admin/events/evt-a/reorder-roles", "POST", { roleOrder: ["Bar", "Accueil"] }), params("evt-a"))
+    expect(findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { eventId: "evt-a" } }))
     expect(res.status).toBe(200)
     expect(updateMany).toHaveBeenCalledTimes(2)
     for (const [arg] of updateMany.mock.calls) {
@@ -3136,7 +3139,10 @@ describe("Pages, questions, roles, log — cross-tenant isolation", () => {
     expect((await POST(makeRequest("/api/admin/events/evt-b/pages/reorder", "POST", { pageIds: ["pg-b"] }), params("evt-b"))).status).toBe(404)
     expect(db.eventPage.updateMany).not.toHaveBeenCalled()
     db.event.findFirst.mockResolvedValue({ id: "evt-a" })
+    db.eventPage.findMany.mockResolvedValue([{ id: "pg-a" }, { id: "pg-b" }])
+    db.$transaction.mockImplementation(async (ops: Promise<unknown>[]) => Promise.all(ops))
     expect((await POST(makeRequest("/api/admin/events/evt-a/pages/reorder", "POST", { pageIds: ["pg-a", "pg-b"] }), params("evt-a"))).status).toBe(200)
+    expect(db.eventPage.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { eventId: "evt-a" } }))
     expect(db.eventPage.updateMany.mock.calls.map((c) => c[0].where)).toEqual([{ id: "pg-a", eventId: "evt-a" }, { id: "pg-b", eventId: "evt-a" }])
   })
 
