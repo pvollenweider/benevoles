@@ -24,6 +24,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Vérification du mot de passe actuel** (changement de mot de passe, profil du super admin) : chaque essai est compté avant la vérification et rendu s'il réussit, comme à la connexion ; des essais lancés en parallèle ne dépassent plus la limite de cinq échecs par quart d'heure.
 - **Fichier d'agenda téléchargé** : il ne contient plus le lien personnel du bénévole, qui ouvre sa page et ses annulations ; chaque créneau renvoie à la page de l'événement, comme l'abonnement au calendrier. Un fichier importé dans un agenda partagé ou synchronisé ne le montre donc plus à d'autres.
 - **Journal de l'opérateur** : chaque entrée du super admin dans l'administration d'une organisation y est inscrite, avant l'ouverture ; elle n'y laissait aucune trace.
 - **Enregistrement automatique d'un événement** : une modification faite pendant un enregistrement en cours part une fois celui-ci terminé, au lieu d'un second envoi en parallèle qui pouvait arriver avant le premier et laisser l'ancienne version enregistrée. Une modification de poste refusée (nom déjà pris, condition de question invalide) ne laisse plus ses autres réglages appliqués ; le secteur et le repas sur le pouce s'envoient seuls, comme le font déjà les écrans.
