@@ -81,7 +81,7 @@ export async function postShiftDecline(
     return NextResponse.json({
       success: false,
       state: target.state.kind,
-      message: shiftDeclineUnavailableMessage(target.state),
+      message: shiftDeclineUnavailableMessage(target.state, target.timeZone),
     })
   }
 

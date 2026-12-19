@@ -13,6 +13,8 @@ import { toMin, toMinEnd } from "./gantt-utils"
 
 /** Upper bound of shifts created by one rule, so a typo can't create thousands of shifts. */
 export const RECURRENCE_MAX_SHIFTS = 500
+/** The longest period a rule covers, in days (#1801): about two years. */
+export const RECURRENCE_MAX_DAYS = 800
 
 /** ISO weekday: 1 = Monday … 7 = Sunday. */
 export type Weekday = 1 | 2 | 3 | 4 | 5 | 6 | 7
@@ -138,8 +140,8 @@ export function recurrenceDays(input: Pick<RecurrenceInput, "from" | "until" | "
     if (!holidays.has(year)) holidays.set(year, publicHolidays(input.holidays, year))
     return holidays.get(year)!.get(date)
   }
-  // A two-year cap on the loop itself: the shift bound stops creation far earlier anyway.
-  for (let date = input.from, n = 0; date <= input.until && n < 800; date = addDays(date, 1), n++) {
+  // A cap on the loop itself; recurrenceIssue refuses a longer period, so nothing is cut silently (#1801).
+  for (let date = input.from, n = 0; date <= input.until && n < RECURRENCE_MAX_DAYS; date = addDays(date, 1), n++) {
     if (!wanted.has(weekdayOf(date))) continue
     if (input.everyWeeks === 2 && Math.floor(daysBetween(firstMonday, date) / 7) % 2 === 1) continue
     const holiday = holidayOf(date)
@@ -175,6 +177,9 @@ export function recurrenceIssue(input: RecurrenceInput, eventPeriod?: { start: s
   if (input.until < input.from) return { message: "La date de fin est avant la date de début.", field: "until" }
   if (eventPeriod && (input.from < eventPeriod.start || input.until > eventPeriod.end))
     return { message: "Les dates doivent rester dans la période de l'événement.", field: input.from < eventPeriod.start ? "from" : "until" }
+  // Longer than the loop's cap: the dates after it would be left out without a word (#1801).
+  if (daysBetween(input.from, input.until) >= RECURRENCE_MAX_DAYS)
+    return { message: `La période dépasse ${RECURRENCE_MAX_DAYS} jours : raccourcissez-la ou créez une deuxième répétition.`, field: "until" }
   if (input.weekdays.length === 0) return { message: "Choisissez au moins un jour de la semaine.", field: "weekdays" }
   if (input.closures.some((d) => !DATE_RE.test(d))) return { message: "Une date de fermeture n'est pas valide.", field: "closures" }
   const series = seriesProblem({ date: input.from, startTime: input.startTime, endTime: input.endTime, slotMinutes: input.slotMinutes, breakMinutes: input.breakMinutes })
