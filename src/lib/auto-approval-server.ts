@@ -33,6 +33,7 @@ import {
   type AutoApprovalValue,
   type AutoApprovalView,
 } from "@/lib/auto-approval"
+import { trimEndChars } from "./trim-chars"
 
 /**
  * Server side of « Validation automatique des nouveaux espaces » (#1371): the setting row, the
@@ -49,7 +50,7 @@ function jsonValue(value: AutoApprovalValue): Prisma.InputJsonValue {
 }
 
 function appUrl(): string {
-  return (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").trim().replace(/\/+$/, "")
+  return trimEndChars((process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").trim(), "/")
 }
 
 /** The stored value and its strict-validator verdict, or the empty default. */

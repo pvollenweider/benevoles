@@ -17,8 +17,8 @@ import RequiredMark from "@/components/RequiredMark"
 import { addressCorrected } from "@/lib/member-address-change"
 import { memberEditBody } from "@/lib/member-edit-body"
 import { EMAIL_REMOVAL_ERROR, EMAIL_REMOVAL_REFUSED, emailRemovalRefused } from "@/lib/member-email-removal"
+import { looksLikeEmail } from "@/lib/email-format"
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 type FieldKey = "firstName" | "lastName" | "email"
 
@@ -27,7 +27,7 @@ function memberProblem(v: { firstName: string; lastName: string; email: string; 
   if (!v.firstName.trim()) return { field: "firstName", message: "Indiquez le prénom." }
   if (!v.lastName.trim()) return { field: "lastName", message: "Indiquez le nom." }
   if (emailRemovalRefused(v.savedEmail, v.email)) return { field: "email", message: EMAIL_REMOVAL_ERROR }
-  if (v.email.trim() && !EMAIL.test(v.email.trim())) return { field: "email", message: "Indiquez une adresse email complète, ou laissez le champ vide." }
+  if (v.email.trim() && !looksLikeEmail(v.email.trim())) return { field: "email", message: "Indiquez une adresse email complète, ou laissez le champ vide." }
   return null
 }
 
@@ -85,7 +85,7 @@ export function EditMemberModal({ member, onClose, onSaved, fallbackFocusOnClose
           label="Email" type="email" value={email} onChange={setEmail} inputRef={emailRef} invalid={isInvalid("email")} errorId={errorId} autoComplete="off"
           liveHint
           hint={emailRemovalRefused(member.email, email) ? EMAIL_REMOVAL_REFUSED
-            : EMAIL.test(email.trim()) && addressCorrected(member.email, email) ? LINKS_RENEWED_HINT : undefined}
+            : looksLikeEmail(email.trim()) && addressCorrected(member.email, email) ? LINKS_RENEWED_HINT : undefined}
         />
         <Field label="Téléphone" type="tel" value={phone} onChange={setPhone} autoComplete="off" />
         <Field label="Étiquettes (séparées par des virgules)" value={tags} onChange={setTags} placeholder="bénévole, bar" hint={TAGS_HINT} />

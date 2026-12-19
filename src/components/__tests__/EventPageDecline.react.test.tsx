@@ -74,7 +74,7 @@ describe("DeclineInvite on the public event page (#558)", () => {
     search = new URLSearchParams({ token: "tok-1", decline: "1" })
     stubFetch()
     render(<EventPageClient orgSlug="org" eventSlug="fete" />)
-    await screen.findByRole("alertdialog", { name: "Confirmer que tu n'es pas disponible ?" })
+    expect(await screen.findByRole("alertdialog", { name: "Confirmer que tu n'es pas disponible ?" })).toBeInTheDocument()
   })
 
   it("a failed confirmation says so and keeps the dialog open", async () => {

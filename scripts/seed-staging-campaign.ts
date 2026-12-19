@@ -201,4 +201,9 @@ async function main() {
   console.log(`✓ Staging campaign ready: events ${NOEL_ID} and ${FOOT_ID} (${await prisma.registration.count({ where: { eventId: { in: [NOEL_ID, FOOT_ID] } } })} registrations)`)
 }
 
-main().finally(() => prisma.$disconnect())
+main()
+  .catch((e) => {
+    console.error(e)
+    process.exitCode = 1
+  })
+  .finally(() => prisma.$disconnect())

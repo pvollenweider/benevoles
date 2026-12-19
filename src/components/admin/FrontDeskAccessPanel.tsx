@@ -9,6 +9,7 @@ import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import { useSubmit, requestJson } from "@/lib/use-submit"
 import type { ActionRecap } from "@/lib/action-recap"
 import type { FrontDeskAccessStatus, FrontDeskAccessView } from "@/lib/front-desk-access"
+import { looksLikeEmail } from "@/lib/email-format"
 
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 const fieldClass = `w-full min-h-11 border border-gray-500 rounded-xl px-3 py-2 text-sm ${focusRing}`
@@ -92,7 +93,7 @@ export default function FrontDeskAccessPanel({ eventId, initialAccesses }: Props
       fail("Indiquez le nom de la personne (2 caractères au moins).", "name", nameRef.current)
       return
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    if (!looksLikeEmail(email.trim())) {
       setStatus("")
       fail("Indiquez une adresse email complète.", "email", emailRef.current)
       return

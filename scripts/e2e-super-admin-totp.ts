@@ -62,4 +62,9 @@ async function main() {
   process.stdout.write(`${totp(base32Decode(secret), Date.now())}\n`)
 }
 
-main().finally(() => prisma.$disconnect())
+main()
+  .catch((e) => {
+    console.error(e)
+    process.exitCode = 1
+  })
+  .finally(() => prisma.$disconnect())

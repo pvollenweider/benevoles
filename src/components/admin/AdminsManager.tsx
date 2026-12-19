@@ -10,6 +10,7 @@ import FormStatus from "@/components/FormStatus"
 import { ORGANIZER_ROLE, OWNER_ROLE, ROLE_LABEL, type OrgRole } from "@/lib/permissions"
 import DocMoreLink from "@/components/DocMoreLink"
 import { SECTION_DOC_LINKS, docHref } from "@/lib/help-links"
+import { looksLikeEmail } from "@/lib/email-format"
 
 const ROLE_HELP: Record<OrgRole, string> = {
   admin: "Tous les droits, dont la gestion de l'équipe d'organisation et les paramètres de l'organisation.",
@@ -61,7 +62,7 @@ export default function AdminsManager({
   async function handleInvite(e: React.FormEvent) {
     e.preventDefault()
     if (form.name.trim().length < 2) { fail("Indiquez le nom de la personne (2 caractères au moins).", "name", nameRef.current); return }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) { fail("Indiquez une adresse email complète.", "email", emailRef.current); return }
+    if (!looksLikeEmail(form.email.trim())) { fail("Indiquez une adresse email complète.", "email", emailRef.current); return }
     const outcome = await submit<{ accepted: true }>(() => fetch("/api/admin/settings/admins", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

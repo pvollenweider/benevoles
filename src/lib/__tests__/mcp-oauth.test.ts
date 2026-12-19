@@ -123,7 +123,7 @@ describe("client metadata documents", () => {
     for (const bad of ["http://claude.ai/m", "https://claude.ai/", "https://claude.ai:8443/m", "https://u:p@claude.ai/m", "https://127.0.0.1/m", "https://[::1]/m", "not a url"]) expect(() => clientIdUrl(bad), bad).toThrow(McpClientError)
   })
   it("checks the document names itself and has acceptable redirect URIs", () => {
-    const ok = parseClientMetadata(ID, { client_id: ID, client_name: "Claude‮", redirect_uris: ["https://claude.ai/api/mcp/auth_callback"], token_endpoint_auth_method: "none" })
+    const ok = parseClientMetadata(ID, { client_id: ID, client_name: "Claude\u202e", redirect_uris: ["https://claude.ai/api/mcp/auth_callback"], token_endpoint_auth_method: "none" })
     expect(ok.clientName).toBe("Claude")
     expect(() => parseClientMetadata(ID, { client_id: "https://other.example/m", redirect_uris: ["https://claude.ai/cb"] })).toThrow(McpClientError)
     expect(() => parseClientMetadata(ID, { client_id: ID, redirect_uris: ["http://evil.example/cb"] })).toThrow(McpClientError)

@@ -148,8 +148,8 @@ export function originalMessageIdFromHeaders(raw: Buffer | string): string | nul
   const headerPart = text.split(/\n\s*\n/)[0] ?? ""
   const unfolded = headerPart.replace(/\n[ \t]+/g, " ")
   for (const line of unfolded.split("\n")) {
-    const match = /^message-id\s*:\s*(.+)$/i.exec(line)
-    if (!match) continue
+    const match = /^message-id\s*:(.*)$/i.exec(line)
+    if (!match || match[1] === "") continue
     return firstAngleBracketed(match[1], true) ?? (match[1].trim() || null)
   }
   return null

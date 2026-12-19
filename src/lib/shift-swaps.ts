@@ -7,6 +7,7 @@ import { memberMayTake } from "./role-reservation"
 import { shiftsClash } from "./shift-overlap"
 import { shiftsTooYoungFor } from "./utils"
 import { answerValuesMatch, type ReservedAnswerCondition } from "./role-answer"
+import { compareCodeUnits } from "./sort-order"
 
 /**
  * Shift swaps between volunteers (#1174, beta capability « shiftSwaps »): Pierre and Jean each hold
@@ -231,9 +232,9 @@ export function materialTerms(shift: SwapShift): string {
     shift.latitude ?? null,
     shift.longitude ?? null,
     shift.minAge ?? null,
-    [...(shift.reservedTags ?? [])].map((t) => t.trim().toLocaleLowerCase("fr")).filter(Boolean).sort(),
+    [...(shift.reservedTags ?? [])].map((t) => t.trim().toLocaleLowerCase("fr")).filter(Boolean).sort(compareCodeUnits),
     shift.reservedQuestionId ?? null,
-    [...(shift.reservedAnswers ?? [])].map((a) => a.trim()).filter(Boolean).sort(),
+    [...(shift.reservedAnswers ?? [])].map((a) => a.trim()).filter(Boolean).sort(compareCodeUnits),
     !!shift.assignedOnly,
   ])
 }

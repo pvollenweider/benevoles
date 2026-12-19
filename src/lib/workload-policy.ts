@@ -45,6 +45,7 @@ import { toMin, toMinEnd } from "./gantt-utils"
 import { isValidTimeZone, localDateTimeToUtc } from "./time-zone"
 import { mergeIntervals } from "./interval-union"
 import { isoDay as dayKey } from "./iso-day"
+import { compareCodeUnits } from "./sort-order"
 
 /**
  * The version written when every delivered section is answered. Older versions stay readable:
@@ -341,7 +342,7 @@ function checkMeal(value: unknown, serviceDayStart: unknown, problems: PolicyPro
     problems.push({ field: "mealDays", message: `${MEAL_DAYS_LABEL} : cochez au moins un jour.` }); ok = false
   }
   if (!ok) return undefined
-  const rule = { apply: true as const, minutes: v.minutes as number, windows: (windows as MealWindow[]).map((w) => ({ start: w.start, end: w.end })), days: days === "all" ? "all" as const : [...(days as string[])].sort() }
+  const rule = { apply: true as const, minutes: v.minutes as number, windows: (windows as MealWindow[]).map((w) => ({ start: w.start, end: w.end })), days: days === "all" ? "all" as const : [...(days as string[])].sort(compareCodeUnits) }
   return rule
 }
 
@@ -913,7 +914,7 @@ function mealWindowsTouched(duties: Duty[], policy: ActivePolicy & { meal: Extra
     for (let day = serviceDayOf(d.start, policy), i = 0; day <= last && i < 400; day = addDays(day, 1), i++) days.add(day)
   }
   const out: MealWindowCheck[] = []
-  for (const day of [...days].sort()) {
+  for (const day of [...days].sort(compareCodeUnits)) {
     for (const { start, end } of mealWindowsOf(day, policy).sort((x, y) => x.start - y.start)) {
       const touching = duties.filter((d) => d.start < end && d.end > start)
       if (touching.length === 0) continue
@@ -938,7 +939,7 @@ function offDayFindings(byDay: Map<string, { minutes: number; ids: Set<string> }
   const { minOffDays: n, windowDays: p } = policy.offDay
   const worked = new Set([...byDay].filter(([, e]) => e.minutes > 0).map(([d]) => d))
   if (worked.size === 0) return []
-  const days = [...worked].sort()
+  const days = [...worked].sort(compareCodeUnits)
   const first = days[0] < policy.horizon.firstDay ? days[0] : policy.horizon.firstDay
   const last = days[days.length - 1] > policy.horizon.lastDay ? days[days.length - 1] : policy.horizon.lastDay
   const span = daysBetween(first, last) + 1

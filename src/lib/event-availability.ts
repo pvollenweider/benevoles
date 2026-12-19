@@ -6,6 +6,7 @@ import { civilDateSchema } from "./civil-date"
 import { CLOCK_RE } from "./shift-time"
 import { dayLabel } from "./spoken-time"
 import { fmtHour } from "./registrations-list"
+import { compareCodeUnits } from "./sort-order"
 
 /**
  * Dated availability for one event (#1146, lot A): each person asked says, date by date, when they
@@ -248,7 +249,7 @@ export function answerSignature(a: StoredAnswer): string {
   const iso = (d: Date | string) => new Date(d).toISOString()
   return [...a.days]
     .sort((x, y) => x.date.localeCompare(y.date))
-    .map((d) => `${d.date}=${[...d.ranges].map((r) => `${iso(r.startsAt)}/${iso(r.endsAt)}`).sort().join(",")}`)
+    .map((d) => `${d.date}=${[...d.ranges].map((r) => `${iso(r.startsAt)}/${iso(r.endsAt)}`).sort(compareCodeUnits).join(",")}`)
     .join(";")
 }
 

@@ -3,6 +3,7 @@
 
 import { openPayload } from "./notifications/outbox"
 import { INVITE_EMAIL_KEY_PREFIX, OUTSTANDING_OUTBOX_STATUSES, invitesWithEmailOutstanding } from "./invitation-sending"
+import { compareCodeUnits } from "./sort-order"
 
 type OutboxReader = {
   notificationOutbox: {
@@ -36,7 +37,7 @@ type Locker = { $executeRaw(query: TemplateStringsArray, ...values: unknown[]): 
  * other in opposite orders. Prefixes come from sameEmailKeyPrefix's formats.
  */
 export async function lockSameEmails(tx: Locker, prefixes: string[]): Promise<void> {
-  const keys = [...new Set(prefixes)].sort()
+  const keys = [...new Set(prefixes)].sort(compareCodeUnits)
   if (keys.length === 0) return
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(k)) FROM unnest(${keys}::text[]) AS k ORDER BY k`
 }

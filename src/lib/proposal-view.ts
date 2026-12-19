@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { ProposalConfig } from "./proposal-config"
+import { compareCodeUnits } from "./sort-order"
 
 /**
  * The page « Proposition d'affectations » (#1172): what the organiser fills in, turned into a run's
@@ -35,7 +36,7 @@ export type ProposalForm = {
 /** The open shifts of the chosen dates and postes, by id. */
 export function scopeShiftIds(shifts: readonly PageShift[], dates: readonly string[], postes: readonly string[]): string[] {
   const d = new Set(dates), p = new Set(postes)
-  return shifts.filter((s) => s.open && d.has(s.date) && p.has(s.roleName)).map((s) => s.id).sort()
+  return shifts.filter((s) => s.open && d.has(s.date) && p.has(s.roleName)).map((s) => s.id).sort(compareCodeUnits)
 }
 
 /**
@@ -143,13 +144,13 @@ export function formToConfig(form: ProposalForm, shifts: readonly PageShift[], n
     g.roles.push(c.roleName)
     groups.set(normalise(name), g)
   }
-  const categories = [...groups.values()].map((g, i) => ({ key: `c${i + 1}`, name: g.name, shiftIds: g.roles.flatMap((r) => (byPoste.get(r) ?? []).map((s) => s.id)).sort() })).filter((k) => k.shiftIds.length > 0)
-  const nightShiftIds = form.posteChoices.filter((c) => c.night).flatMap((c) => (byPoste.get(c.roleName) ?? []).map((s) => s.id)).sort()
+  const categories = [...groups.values()].map((g, i) => ({ key: `c${i + 1}`, name: g.name, shiftIds: g.roles.flatMap((r) => (byPoste.get(r) ?? []).map((s) => s.id)).sort(compareCodeUnits) })).filter((k) => k.shiftIds.length > 0)
+  const nightShiftIds = form.posteChoices.filter((c) => c.night).flatMap((c) => (byPoste.get(c.roleName) ?? []).map((s) => s.id)).sort(compareCodeUnits)
   const reserve = form.posteChoices.filter((c) => c.reserve > 0).flatMap((c) => (byPoste.get(c.roleName) ?? []).filter((s) => inScope.has(s.id)).map((s) => ({ shiftId: s.id, count: Math.min(c.reserve, s.capacity) })))
     .filter((r) => r.count > 0).sort((a, b) => (a.shiftId < b.shiftId ? -1 : 1))
   const preferences = people.filter((p) => p.prefer || p.avoid).map((p) => ({ volunteerId: p.volunteerId, prefer: p.prefer ? [p.prefer] : [], avoid: p.avoid ? [p.avoid] : [] }))
   const config: ProposalConfig = {
-    scope: { shiftIds, volunteerIds: people.map((p) => p.volunteerId).sort() },
+    scope: { shiftIds, volunteerIds: people.map((p) => p.volunteerId).sort(compareCodeUnits) },
     reserve, nightShiftIds, categories,
     rotation: { maxConsecutiveDays, maxNightAddOns },
     // No seed: the server gives a first proposal its fixed one (src/lib/proposal-config.ts).

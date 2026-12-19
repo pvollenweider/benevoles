@@ -129,7 +129,7 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
   useEffect(() => {
     if (!audienceKey) return
     let cancelled = false
-    fetch(`/api/admin/events/${eventId}/message`, {
+    void fetch(`/api/admin/events/${eventId}/message`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ audience: JSON.parse(audienceKey), subject: "-", message: "-", dryRun: true }),
@@ -392,7 +392,7 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
   }
 
   return (
-    <form noValidate onSubmit={(e) => { e.preventDefault(); preview() }} className="bg-white rounded-2xl border border-gray-200 p-5 space-y-5">
+    <form noValidate onSubmit={(e) => { e.preventDefault(); void preview() }} className="bg-white rounded-2xl border border-gray-200 p-5 space-y-5">
       {draft && (
         <div ref={draftNoticeRef} tabIndex={-1} className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-gray-900 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
           <p>

@@ -4,6 +4,7 @@
 import { orgSlugFromHost } from "./org-subdomain"
 import { apexHref, apexLinkBase } from "./apex-links"
 import { SITE_NAME } from "@/lib/seo-metadata"
+import { trimEndChars } from "./trim-chars"
 
 /** The <title> of the 404 page (src/app/not-found.tsx, NotFoundTitle). */
 export const NOT_FOUND_TITLE = `Page introuvable | ${SITE_NAME}`
@@ -41,7 +42,7 @@ const ORGANIZER_SPACE: NotFoundLink = { href: "/admin/login", label: "Espace org
  */
 export function notFoundLinks(org: NotFoundOrg | null, host: string, apexUrl: string): NotFoundLinks {
   if (!org) {
-    const base = orgSlugFromHost(host) !== null ? apexUrl.replace(/\/+$/, "") : ""
+    const base = orgSlugFromHost(host) !== null ? trimEndChars(apexUrl, "/") : ""
     const onSite = (link: NotFoundLink): NotFoundLink => ({ ...link, href: `${base}${link.href}` })
     return {
       primary: { href: `${base}/`, label: "Retour à l'accueil" },

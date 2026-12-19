@@ -37,4 +37,9 @@ async function main() {
   console.log("✓ MCP open on staging; organisation « autre-asso » ready")
 }
 
-main().finally(() => prisma.$disconnect())
+main()
+  .catch((e) => {
+    console.error(e)
+    process.exitCode = 1
+  })
+  .finally(() => prisma.$disconnect())

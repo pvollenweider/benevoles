@@ -23,6 +23,7 @@ import { orgTimeZone } from "./time-zone"
 import { registrationToken } from "./token-vault"
 import { generateToken } from "./utils"
 import { checkDutyChange, lockVolunteerRows, lockWorkloadShared, readWorkloadGate, workloadRefusalBody } from "./workload-guard"
+import { compareCodeUnits } from "./sort-order"
 
 /**
  * Draft assignments (#1146, lot C), server only: writing drafts and publishing them. The rules are
@@ -316,8 +317,8 @@ export async function publishDrafts(db: Db, input: PublishInput): Promise<Publis
       const changed = () => new PublicationRollback({ ok: false, status: 409, error: DRAFTS_CHANGED_TEXT, code: "drafts_changed" })
       const before = await tx.draftAssignment.findMany({ where: { id: { in: ids }, eventId }, select: { id: true, shiftId: true, volunteerId: true } })
       if (before.length !== ids.length) throw changed()
-      const shiftIds = [...new Set(before.map((d) => d.shiftId))].sort()
-      const volunteerIds = [...new Set(before.map((d) => d.volunteerId))].sort()
+      const shiftIds = [...new Set(before.map((d) => d.shiftId))].sort(compareCodeUnits)
+      const volunteerIds = [...new Set(before.map((d) => d.volunteerId))].sort(compareCodeUnits)
       await lockShifts(tx, shiftIds)
       await lockVolunteerRows(tx, volunteerIds)
       await tx.$queryRaw`SELECT id FROM "DraftAssignment" WHERE id = ANY(${ids}::text[]) ORDER BY id FOR UPDATE`

@@ -5,6 +5,8 @@ import type { Metadata, MetadataRoute } from "next"
 import { videoMediaUrls, type Video, type VideoMediaUrls } from "@/lib/video-catalog"
 import { META_TITLE_MAX } from "@/lib/meta-length"
 import { siteName } from "@/lib/site"
+import { compareCodeUnits } from "./sort-order"
+import { trimEndChars } from "./trim-chars"
 
 /**
  * Search engines, AI crawlers and link previews for the video library (/videos, /videos/<ID>):
@@ -56,7 +58,7 @@ export const VIDEO_PAGE_SOURCES = {
  */
 export function lastModifiedDay(sources: readonly string[], modifiedAt: (source: string) => Date | null): string | null {
   const days = sources.map(modifiedAt).filter((d): d is Date => d !== null).map((d) => d.toISOString().slice(0, 10))
-  return days.sort().at(-1) ?? null
+  return days.sort(compareCodeUnits).at(-1) ?? null
 }
 
 // Both AAAA-MM-JJ, so the later one is the greater string.
@@ -65,7 +67,7 @@ function laterDay(day: string, other: string | null | undefined): string {
 }
 
 function trimBase(base: string): string {
-  return base.trim().replace(/\/+$/, "")
+  return trimEndChars(base.trim(), "/")
 }
 
 export function videoLibraryUrl(siteBase: string): string {
@@ -309,7 +311,7 @@ function videoSitemapPages(videos: Video[], ctx: VideoSeoContext): VideoSitemapP
   const base = trimBase(ctx.siteBase)
   const listed = indexableVideos(videos, ctx.mediaBaseUrl)
   if (listed.length === 0) return []
-  const latest = listed.map((v) => v.updatedAt).sort().at(-1)!
+  const latest = listed.map((v) => v.updatedAt).sort(compareCodeUnits).at(-1)!
   const pages = ctx.pagesModifiedAt
   return [
     { url: videoLibraryUrl(base), lastmod: laterDay(latest, pages?.library), video: null },

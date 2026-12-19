@@ -9,8 +9,9 @@
 
 import type { ProposalPreview } from "@/lib/mcp-change-proposals"
 import { proposalSummary } from "@/lib/mcp-change-review"
+import { trimEndChars } from "./trim-chars"
 
-const root = (base: string) => base.replace(/\/+$/, "")
+const root = (base: string) => trimEndChars(base, "/")
 
 /** The event's « Message » page, where its drafts wait (« Brouillons préparés par un assistant »). */
 export function draftReviewUrl(base: string, eventId: string): string {

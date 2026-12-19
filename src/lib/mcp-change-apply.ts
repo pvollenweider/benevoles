@@ -18,6 +18,7 @@ import { SCOPE_EVENT, scopeLogText } from "@/lib/question-scope"
 import { createEventRecord } from "@/lib/event-create"
 import { localInputToUtc } from "@/lib/registration-window"
 import { localDateTimeToUtc, orgTimeZone } from "@/lib/time-zone"
+import { compareCodeUnits } from "./sort-order"
 
 /**
  * Applying event changes an MCP assistant proposed (#1742, lot 5a), by an organiser in the
@@ -76,7 +77,7 @@ export async function applyProposal(db: Db, input: ApplyInput): Promise<ApplyRes
 
       if (input.eventId !== null && !(await lockEventSectors(tx, input.eventId, input.organizationId))) throw new ProposalApplyError(404, "Événement introuvable")
       const operations = row.operations as ProposalOperation[]
-      const edited = [...new Set(operations.flatMap((o) => (o.op === "update_shift" ? [o.shiftId] : [])))].sort()
+      const edited = [...new Set(operations.flatMap((o) => (o.op === "update_shift" ? [o.shiftId] : [])))].sort(compareCodeUnits)
       if (edited.length > 0) await lockShifts(tx, edited)
 
       const checked = await checkProposal(tx, input.organizationId, input.eventId, operations, now)

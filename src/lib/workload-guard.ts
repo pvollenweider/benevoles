@@ -7,6 +7,7 @@ import {
   type ActivePolicy, type DutyShift, type WorkloadFinding, type WorkloadPerson,
 } from "./workload-policy"
 import { parsePersonalLimits } from "./workload-personal"
+import { compareCodeUnits } from "./sort-order"
 
 /**
  * Enforcement of the workload protection (#1171), server only: what every assignment path calls
@@ -207,7 +208,7 @@ export async function checkScheduleEdit(tx: Tx, eventId: string, moved: DutyShif
     select: { volunteerId: true, volunteer: { select: { firstName: true, lastName: true } } },
   })
   const people = new Map(regs.map((r) => [r.volunteerId, `${r.volunteer.firstName} ${r.volunteer.lastName}`.trim()]))
-  const ids = [...people.keys()].sort()
+  const ids = [...people.keys()].sort(compareCodeUnits)
   await lockVolunteerRows(tx, ids)
   const refusals: ScheduleEditRefusal[] = []
   for (const volunteerId of ids) {

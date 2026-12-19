@@ -60,10 +60,11 @@ function embeddedIpv4(ipv6: string): string | null {
 
 function expandIpv6(ip: string): number[] | null {
   let text = ip.toLowerCase().split("%", 1)[0]
-  const dotted = /(\d+\.\d+\.\d+\.\d+)$/.exec(text)
-  if (dotted) {
-    const parts = dotted[1].split(".").map(Number)
-    text = text.slice(0, -dotted[1].length) + `${((parts[0] << 8) | parts[1]).toString(16)}:${((parts[2] << 8) | parts[3]).toString(16)}`
+  // An embedded IPv4 (::ffff:1.2.3.4) is the last group, after the last colon.
+  const last = text.slice(text.lastIndexOf(":") + 1)
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(last)) {
+    const parts = last.split(".").map(Number)
+    text = text.slice(0, -last.length) + `${((parts[0] << 8) | parts[1]).toString(16)}:${((parts[2] << 8) | parts[3]).toString(16)}`
   }
   const [head, tail] = text.split("::")
   const h = head ? head.split(":") : []
@@ -148,7 +149,7 @@ export function parseClientMetadata(clientId: string, doc: unknown): McpClient {
   if (method !== undefined && method !== "none") throw new McpClientError("only public clients (token_endpoint_auth_method none) are accepted")
   const rawName = typeof d.client_name === "string" ? d.client_name : ""
   // Shown on the consent screen: printable text only, short.
-  const clientName = rawName.replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/g, "").trim().slice(0, 80) || (URL.canParse(clientId) ? new URL(clientId).hostname : clientId)
+  const clientName = rawName.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, "").trim().slice(0, 80) || (URL.canParse(clientId) ? new URL(clientId).hostname : clientId)
   return { clientId, clientName, redirectUris: uris as string[] }
 }
 

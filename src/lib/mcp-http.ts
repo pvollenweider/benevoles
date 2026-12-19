@@ -4,6 +4,7 @@
 import { MCP_DEFAULT_SCOPES, MCP_SCOPES, mcpResourceUrl } from "@/lib/mcp-oauth"
 import { siteName } from "@/lib/site"
 import { apexBaseUrl, isKnownHost } from "@/lib/urls"
+import { trimEndChars } from "./trim-chars"
 
 /**
  * Addresses and HTTP answers shared by the organiser MCP connector's routes (#1742, lot 2):
@@ -17,7 +18,7 @@ export function servesMcp(req: Request): boolean {
 }
 
 export function mcpEndpoints(base = apexBaseUrl()) {
-  const root = base.replace(/\/+$/, "")
+  const root = trimEndChars(base, "/")
   return {
     issuer: root,
     resource: mcpResourceUrl(root),

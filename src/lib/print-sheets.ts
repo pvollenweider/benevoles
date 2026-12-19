@@ -10,6 +10,7 @@ import { conditionLine, scopeLine, confirmedLine, MULTIPLE_NOTE, numberNote, row
 import { effectiveMinimum, placesInWords, shiftStaffingState, staffingStateText } from "./staffing"
 import { PRINT_BUTTON_SCRIPT_TAG } from "./inline-scripts"
 import { buildSingleGrid, buildWeeks, rowTimeShown, weekCellMinimumText, weekStartOf, type WeekCell } from "./weekly-grid"
+import { compareCodeUnits } from "./sort-order"
 
 /**
  * Printable sheets (#400): paper still matters on site. Seven views of one event, each a plain
@@ -242,7 +243,7 @@ export function mergeTouchingShiftsWithVolunteers(shifts: SheetShift[]): MergedS
 
 /** The event's days that have at least one shift, chronological, with short and spoken headers. */
 export function phoneDays(shifts: SheetShift[]): { date: string; label: string; full: string }[] {
-  return [...new Set(shifts.map((s) => s.date))].sort().map((date) => ({ date, label: fmtDayShort(date), full: fmtDayLong(date) }))
+  return [...new Set(shifts.map((s) => s.date))].sort(compareCodeUnits).map((date) => ({ date, label: fmtDayShort(date), full: fmtDayLong(date) }))
 }
 
 /**

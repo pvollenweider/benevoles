@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Audience } from "@/lib/video-catalog"
+import { compareCodeUnits } from "./sort-order"
 
 /**
  * « Cette vidéo vous a-t-elle été utile ? » (#646): pure helpers shared by the detail page's
@@ -182,7 +183,7 @@ export function summarizeFeedback(
       if (revision !== video.revision) out.push(row(video.id, video.title, revision, false))
     }
   }
-  const orphans = [...new Set(rows.map((r) => r.videoId))].filter((id) => !catalogued.has(id)).sort()
+  const orphans = [...new Set(rows.map((r) => r.videoId))].filter((id) => !catalogued.has(id)).sort(compareCodeUnits)
   for (const id of orphans) {
     for (const revision of revisionsOf(id)) out.push(row(id, null, revision, false))
   }

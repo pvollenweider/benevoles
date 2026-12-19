@@ -3,6 +3,7 @@
 
 import { z } from "zod"
 import { DEFAULT_PROPOSAL_BUDGET, MAX_PROPOSAL_PEOPLE, MAX_PROPOSAL_SHIFTS, type ProposalInput } from "./proposal-input"
+import { compareCodeUnits } from "./sort-order"
 
 /**
  * The assignment proposal (#1172): what the organiser chooses for one run, its checks, its
@@ -85,10 +86,10 @@ export function configProblem(c: ProposalConfig): string | null {
 
 /** Every shift id the configuration names (to check they all belong to the event). */
 export function configShiftIds(c: ProposalConfig): string[] {
-  return [...new Set([...c.scope.shiftIds, ...c.reserve.map((r) => r.shiftId), ...c.nightShiftIds, ...c.categories.flatMap((k) => k.shiftIds)])].sort()
+  return [...new Set([...c.scope.shiftIds, ...c.reserve.map((r) => r.shiftId), ...c.nightShiftIds, ...c.categories.flatMap((k) => k.shiftIds)])].sort(compareCodeUnits)
 }
 
-const sortIds = (list: readonly string[]) => [...list].sort()
+const sortIds = (list: readonly string[]) => [...list].sort(compareCodeUnits)
 
 /** The configuration in canonical order: two requests that mean the same thing give the same string. */
 export function canonicalConfig(c: ProposalConfig): string {
@@ -133,7 +134,7 @@ function sortKeys(value: unknown): unknown {
   if (value instanceof Date) return value.toISOString()
   if (Array.isArray(value)) return value.map(sortKeys)
   if (value && typeof value === "object") {
-    return Object.fromEntries(Object.keys(value as Record<string, unknown>).sort().map((k) => [k, sortKeys((value as Record<string, unknown>)[k])]))
+    return Object.fromEntries(Object.keys(value as Record<string, unknown>).sort(compareCodeUnits).map((k) => [k, sortKeys((value as Record<string, unknown>)[k])]))
   }
   return value
 }

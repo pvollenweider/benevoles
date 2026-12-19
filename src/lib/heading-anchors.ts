@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { MAIN_CONTENT_ID } from "@/components/admin/SkipLink"
+import { trimChars } from "@/lib/trim-chars"
 
 /**
  * Stable anchors for the headings of the public content pages (#568): the slug of the heading's
@@ -15,20 +16,20 @@ function stripTags(text: string): string {
   let current = text
   do {
     previous = current
-    current = current.replace(/<[^>]*>/g, "")
+    current = current.replace(/<[^<>]*>/g, "")
   } while (current !== previous)
   return current.replace(/[<>]/g, "")
 }
 
 export function slugifyHeading(text: string): string {
-  return stripTags(text)
+  const dashed = stripTags(text)
     .replace(/&[a-z]+;|&#\d+;/gi, " ")
     .replace(/œ/g, "oe").replace(/Œ/g, "oe").replace(/æ/g, "ae").replace(/Æ/g, "ae")
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
+  return trimChars(dashed, "-")
 }
 
 /**

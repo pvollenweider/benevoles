@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { isApexOnlyPath } from "@/lib/apex-redirect"
+import { trimEndChars } from "./trim-chars"
 
 /**
  * Links from an organisation's pages (its host, <slug>.benevol.app) to the site's own pages. An
@@ -47,10 +48,10 @@ export function belongsOnApex(path: string): boolean {
  */
 export function apexHref(path: string, base: string | null | undefined): string {
   if (!base || !path.startsWith("/") || path.startsWith("//") || !belongsOnApex(path)) return path
-  return `${base.replace(/\/+$/, "")}${path}`
+  return `${trimEndChars(base, "/")}${path}`
 }
 
 /** The site's home page from an organisation's page: on the site's address, else `/` (localhost: the apex home, no `?org=`). */
 export function apexHomeHref(base: string | null | undefined): string {
-  return base ? `${base.replace(/\/+$/, "")}/` : "/"
+  return base ? `${trimEndChars(base, "/")}/` : "/"
 }

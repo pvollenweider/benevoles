@@ -6,8 +6,10 @@
  * so every (re)issue produces a new link and the previous one stops working: whoever issues a
  * link must show the new one, never a stale copy.
  */
+import { trimEndChars } from "./trim-chars"
+
 export function inviteLink(appUrl: string | undefined, token: string): string {
-  const base = (appUrl && appUrl.trim() ? appUrl.trim() : "http://localhost:3000").replace(/\/+$/, "")
+  const base = trimEndChars((appUrl && appUrl.trim() ? appUrl.trim() : "http://localhost:3000"), "/")
   return `${base}/admin/accept-invite?token=${encodeURIComponent(token)}`
 }
 

@@ -56,9 +56,8 @@ export function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
     const value = () => {
-      const next = argv[++i]
-      if (next === undefined) throw new Error(`${arg} attend une valeur`)
-      return next
+      if (i + 1 >= argv.length) throw new Error(`${arg} attend une valeur`)
+      return argv[++i]
     }
     if (arg === "--on") options.mode = options.mode === "off" ? "both" : "on"
     else if (arg === "--off") options.mode = options.mode === "on" ? "both" : "off"

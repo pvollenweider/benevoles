@@ -7,6 +7,7 @@ import { useState, useId } from "react"
 import FormStatus from "@/components/FormStatus"
 import { useSubmit } from "@/lib/use-submit"
 import ModalShell from "../ModalShell"
+import { looksLikeEmail } from "@/lib/email-format"
 
 // ── "Rendre responsable" modal ───────────────────────────────────────────────
 export default function MakeLeaderModal({
@@ -31,7 +32,7 @@ export default function MakeLeaderModal({
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { fail("Indiquez une adresse email complète.", "email", document.getElementById(emailId)); return }
+    if (!looksLikeEmail(email.trim())) { fail("Indiquez une adresse email complète.", "email", document.getElementById(emailId)); return }
     const outcome = await run(() => fetch(`/api/admin/events/${eventId}/sector-leaders`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

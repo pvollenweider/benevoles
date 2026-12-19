@@ -8,6 +8,7 @@ import Link from "next/link"
 import { useSubmit } from "@/lib/use-submit"
 import { REACTIVATION_LINK_HOURS } from "@/lib/org-reactivation"
 import FormStatus from "@/components/FormStatus"
+import { looksLikeEmail } from "@/lib/email-format"
 
 const inputClass = "w-full border border-gray-500 rounded-xl px-3 py-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 
@@ -28,7 +29,7 @@ export default function ReactivatePage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    if (!looksLikeEmail(email.trim())) {
       fail("Indiquez votre adresse email complète.", "email", emailRef.current)
       return
     }

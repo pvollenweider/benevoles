@@ -9,6 +9,7 @@ import { normalizeTime } from "@/lib/shifts-admin"
 import { isValidClock } from "@/lib/shift-time"
 import { describeWeekdays, timeRange, type Weekday } from "@/lib/shift-recurrence"
 import type { AdminRecurrence, RawShift } from "./shifts/types"
+import { compareCodeUnits } from "@/lib/sort-order"
 
 const fmtDay = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" })
@@ -54,7 +55,7 @@ function RecurrenceItem({ rule, shifts, today, onShiftsChanged, onShiftsStopped,
   const ruleShifts = shifts.filter((s) => s.recurrenceId === rule.id && s.status !== "cancelled")
   const upcoming = ruleShifts.filter((s) => s.date >= today)
   const days = new Set(upcoming.map((s) => s.date)).size
-  const firstUpcoming = upcoming.map((s) => s.date).sort()[0]
+  const firstUpcoming = upcoming.map((s) => s.date).sort(compareCodeUnits)[0]
   const defaultFrom = firstUpcoming ?? (today > rule.fromDate ? today : rule.fromDate)
   const oneShiftPerDay = rule.slotMinutes === toMinEnd(rule.endTime, rule.startTime) - toMin(rule.startTime)
 

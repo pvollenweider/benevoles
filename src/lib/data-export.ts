@@ -7,6 +7,7 @@
  * event. Pure: the routes read through the org-scoped client and call these.
  */
 import { csvAmount, hoursValuation, type VolunteerHourRate } from "./volunteer-hour-value"
+import { trimChars } from "./trim-chars"
 
 /**
  * A text cell that a spreadsheet would read as a formula (#567): it starts with = + - @, possibly
@@ -258,6 +259,6 @@ export function eventArchive(i: ArchiveInput) {
 
 /** File name safe for every OS: « fete-d-ete-2026-07-04-archive.json ». */
 export function exportFileName(base: string, date: Date, ext: string): string {
-  const slug = base.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "export"
+  const slug = trimChars(base.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-"), "-").slice(0, 60) || "export"
   return `${slug}-${date.toISOString().slice(0, 10)}.${ext}`
 }

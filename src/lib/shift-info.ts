@@ -25,6 +25,7 @@ export const EMERGENCY_NOTE = "En cas d'urgence, appelle les numéros d'urgence 
 
 import { coordinatesOf, MAP_LINK_LABEL, osmLink } from "@/lib/map-link"
 import { READ_BEFORE_LABEL } from "@/lib/event-page-postes"
+import { trimEndChars } from "@/lib/trim-chars"
 
 /** An information page to read before the shift (#1324): title and absolute URL only. */
 export type ReadBeforePage = { title: string; url: string }
@@ -157,7 +158,7 @@ export function shiftInfoText(info: ShiftInfo): string[] {
   // A place already ending with . ! or ? keeps its own punctuation instead of getting « .. ».
   return [
     ...shiftInfoLines(info).map((l) => l.href
-      ? `${l.label} : ${l.text.replace(/[.!?…]+$/, "")}${/[!?…]$/.test(l.text) ? l.text.slice(-1) : "."} ${MAP_LINK_LABEL} : ${l.href}`
+      ? `${l.label} : ${trimEndChars(l.text, ".!?…")}${/[!?…]$/.test(l.text) ? l.text.slice(-1) : "."} ${MAP_LINK_LABEL} : ${l.href}`
       : `${l.label} : ${l.text}`),
     ...readBeforePages(info).map((p) => `${READ_BEFORE_LABEL} : ${p.title} : ${p.url}`),
   ]

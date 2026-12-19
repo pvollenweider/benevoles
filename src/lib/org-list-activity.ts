@@ -13,6 +13,8 @@
  * time zone.
  */
 
+import { compareCodeUnits } from "./sort-order"
+
 /** An event's days, as "YYYY-MM-DD". */
 export type EventSpan = { startDate: string; endDate: string }
 
@@ -26,9 +28,9 @@ export type EventActivity =
 export function eventActivity(events: readonly EventSpan[], today: string): EventActivity {
   if (events.length === 0) return { kind: "none" }
   if (events.some((e) => e.startDate <= today && today <= e.endDate)) return { kind: "ongoing" }
-  const upcoming = events.filter((e) => e.startDate > today).map((e) => e.startDate).sort()
+  const upcoming = events.filter((e) => e.startDate > today).map((e) => e.startDate).sort(compareCodeUnits)
   if (upcoming.length > 0) return { kind: "upcoming", startDate: upcoming[0] }
-  return { kind: "past", endDate: events.map((e) => e.endDate).sort().at(-1)! }
+  return { kind: "past", endDate: events.map((e) => e.endDate).sort(compareCodeUnits).at(-1)! }
 }
 
 const DAY_MS = 86_400_000

@@ -12,6 +12,8 @@
  */
 
 /** Said after a link that opens in a new tab, masked visually (DESIGN.md, « Pied de page public »). */
+import { trimEndChars } from "./trim-chars"
+
 export const NEW_TAB_HINT = "(ouvre dans un nouvel onglet)"
 
 /** URL parameter of the embeddable variant: `/<event>?embed=1`. */
@@ -153,7 +155,7 @@ function escapeAttribute(value: string): string {
 /** An element id for the snippet's iframe: letters, digits and hyphens of the event slug. */
 export function embedFrameId(eventSlug: string, groupCode?: string | null): string {
   const base = `benevol-${eventSlug}${groupCode ? `-${groupCode}` : ""}`.toLowerCase().replace(/[^a-z0-9-]+/g, "-")
-  return base.replace(/-+$/, "")
+  return trimEndChars(base, "-")
 }
 
 /**

@@ -158,7 +158,7 @@ export function staleScreenshots(changed: Set<string>, sourcesByShot: Record<str
   const stale: StaleScreenshot[] = []
   for (const [name, sources] of Object.entries(sourcesByShot)) {
     if (changed.has(`public/doc-img/${name}.png`)) continue
-    const changedSources = [...sources].filter((path) => changed.has(path)).sort()
+    const changedSources = [...sources].filter((path) => changed.has(path)).sort((a, b) => (a < b ? -1 : 1)) // distinct paths (a Set): never equal
     if (changedSources.length > 0) stale.push({ name, changedSources })
   }
   return stale.sort((a, b) => a.name.localeCompare(b.name))

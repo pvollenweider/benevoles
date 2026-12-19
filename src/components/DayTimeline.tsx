@@ -222,7 +222,7 @@ export default function DayTimeline({
         const state           = view.look
         // A held bar does nothing: no hover darkening suggesting otherwise.
         const barCls          = isRegistered
-          ? getBarClasses(shift.roleName, "default", shift.colorKey).replace(/\s*hover:\S+/g, "")
+          ? getBarClasses(shift.roleName, "default", shift.colorKey).split(/\s+/).filter((c) => !c.startsWith("hover:")).join(" ")
           : getBarClasses(shift.roleName, state, shift.colorKey)
         const clickable       = view.clickable
         const fullNoWaitlist  = !isRegistered && isFull && !isWaitlistable

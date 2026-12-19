@@ -3,6 +3,7 @@
 
 import type { VideoManifest, VideoRender, ViewerContent } from "@/lib/video-catalog-schema"
 import { freshness, type Freshness, type FreshnessDates } from "@/lib/freshness"
+import { trimEndChars } from "./trim-chars"
 
 export type { VideoCatalogEntry, VideoManifest, VideoRender, ViewerContent } from "@/lib/video-catalog-schema"
 
@@ -271,7 +272,7 @@ export type VideoMediaUrls = {
  */
 export function videoMediaUrls(slug: string, baseUrl: string | undefined | null, render?: Pick<VideoRender, "poster"> | null): VideoMediaUrls | null {
   if (!baseUrl || !baseUrl.trim()) return null
-  const base = baseUrl.trim().replace(/\/+$/, "")
+  const base = trimEndChars(baseUrl.trim(), "/")
   return {
     video: `${base}/${slug}/${slug}.mp4`,
     captions: `${base}/${slug}/${slug}.vtt`,

@@ -13,6 +13,7 @@ import { renderVariables } from "./message-template"
 import type { LibraryTemplate } from "./message-template-library"
 import { renderTargetedMessage } from "./notifications/templates/reminders"
 import { BASE_URL } from "./notifications/templates/shared"
+import { trimEndChars } from "./trim-chars"
 
 export const PREVIEW_VOLUNTEER_NAME = "Léa Martin"
 export const PREVIEW_FIRST_NAME = "Léa"
@@ -58,7 +59,7 @@ export function renderLibraryPreview(template: LibraryTemplate, organizationName
   const invited = template.audience === "invited_without_shift"
   // The sample link is built on the organisation's real host (the page hands it down from the
   // server), so the preview never shows a localhost link in production.
-  const base = (previewBaseUrl || BASE_URL).replace(/\/+$/, "")
+  const base = trimEndChars((previewBaseUrl || BASE_URL), "/")
   const email = renderTargetedMessage({
     kind: "targeted_message",
     recipient: { name: PREVIEW_VOLUNTEER_NAME },

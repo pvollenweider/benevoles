@@ -4,6 +4,7 @@
 import { csvDocument } from "./data-export"
 import { normalizeName } from "./gantt-utils"
 import { effectiveMinimum } from "./staffing"
+import { compareCodeUnits } from "./sort-order"
 
 /**
  * The week at a glance (#1507): one grid per calendar week (its days with a shift only), the days as
@@ -145,7 +146,7 @@ export function buildSingleGrid<S extends WeekGridShift>(shifts: S[]): Week<S>[]
 
 /** One grid from the shifts of a period: its days, then per poste its rows and their cells. */
 function gridOf<S extends WeekGridShift>(weekShifts: S[], roles: string[], start: string, end: string): Week<S> {
-  const days = [...new Set(weekShifts.map((s) => s.date))].sort()
+  const days = [...new Set(weekShifts.map((s) => s.date))].sort(compareCodeUnits)
   const groups = roles
     .filter((role) => weekShifts.some((s) => s.roleName === role))
     .map((role) => {

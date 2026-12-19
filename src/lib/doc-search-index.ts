@@ -16,6 +16,7 @@
 import type { Options, Query, SearchOptions } from "minisearch"
 import { createHeadingSlugger } from "@/lib/heading-anchors"
 import type { DocUnit } from "@/lib/doc-units"
+import { compareCodeUnits } from "./sort-order"
 
 // ---------------------------------------------------------------------------------------------
 // Normalisation, tokenisation and terms
@@ -415,7 +416,7 @@ function bodyPlainText(markdown: string): string {
  * these instead of the full text: the body is searchable without the index carrying every sentence.
  */
 export function docUnitWords(markdown: string): string[] {
-  return [...new Set(searchWordsOf(normalizeForSearch(bodyPlainText(markdown))))].filter((word) => !isSearchStopWord(word)).sort()
+  return [...new Set(searchWordsOf(normalizeForSearch(bodyPlainText(markdown))))].filter((word) => !isSearchStopWord(word)).sort(compareCodeUnits)
 }
 
 /** One document of the index, as MiniSearch sees it. `slug` is both the id and a searchable field. */

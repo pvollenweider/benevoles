@@ -12,6 +12,7 @@ import { withMarkdownAlternate } from "@/lib/markdown-paths"
 import { SITE_NAME, absoluteUrl, seoMetadata } from "@/lib/seo-metadata"
 import { parseCalendarDate } from "@/lib/freshness"
 import { META_DESCRIPTION_MAX, META_DESCRIPTION_MIN, auditedLength } from "@/lib/meta-length"
+import { trimEndChars } from "./trim-chars"
 
 /**
  * The blog (#944): the product newsletters, archived at /blog, one Markdown file per post in the
@@ -241,7 +242,7 @@ export function escapeXml(text: string): string {
 
 /** Site-relative links and images of a post's HTML made absolute, so the post reads well in a feed reader. */
 export function absoluteLinks(html: string, base: string): string {
-  const root = base.replace(/\/+$/, "")
+  const root = trimEndChars(base, "/")
   return html.replace(/(href|src)="\/(?!\/)/g, `$1="${root}/`)
 }
 
@@ -257,7 +258,7 @@ export type BlogFeed = {
  * title, its page, its date (the day it was sent, at midnight UTC), its summary and its content.
  */
 export function blogAtomFeed({ base, siteName, posts }: BlogFeed): string {
-  const root = base.replace(/\/+$/, "")
+  const root = trimEndChars(base, "/")
   const sorted = sortBlogPosts(posts) as (BlogPost & { html: string })[]
   const stamp = (date: string) => `${date}T00:00:00Z`
   const updated = sorted[0] ? stamp(sorted[0].date) : "1970-01-01T00:00:00Z"

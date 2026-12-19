@@ -10,6 +10,8 @@
  * Pure: no Prisma, no env. The loader (address-alert-data.ts) passes rows in.
  */
 
+import { compareCodeUnits } from "./sort-order"
+
 /** A shift counts as « soon » when it starts within this many hours: wide enough for the bounce of
  * the reminder sent two days before to give the organisers a day's notice. */
 export const ADDRESS_ALERT_WINDOW_HOURS = 72
@@ -81,7 +83,7 @@ export function alertWhenText(shift: { startsAt: Date; startTime: string; endTim
 
 /** One email per organisation, recipient and day for the same set of people. */
 export function addressAlertDedupeKey(organizationId: string, dayKey: string, recipientEmail: string, memberIds: string[]): string {
-  return `address_to_verify_alert:${organizationId}:${dayKey}:${recipientEmail}:${[...memberIds].sort().join(",")}`
+  return `address_to_verify_alert:${organizationId}:${dayKey}:${recipientEmail}:${[...memberIds].sort(compareCodeUnits).join(",")}`
 }
 
 export type AddressAlertMember = {

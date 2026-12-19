@@ -10,6 +10,8 @@
  */
 
 /** What the deferred chunk (src/lib/sentry-client-init.ts) provides. */
+import { trimChars } from "./trim-chars"
+
 export type SentryClientModule = {
   initSentryClient: () => void
   maybeStartReplay: (href: string) => void
@@ -121,7 +123,7 @@ export function createSentryLoader({ load, win, idleTimeoutMs = 4000 }: SentryLo
 export function browserSentryAllowedOn(hostname: string, allowedHosts: string | undefined): boolean {
   const domains = (allowedHosts ?? "")
     .split(",")
-    .map((d) => d.trim().toLowerCase().replace(/^\.+|\.+$/g, ""))
+    .map((d) => trimChars(d.trim().toLowerCase(), "."))
     .filter(Boolean)
   if (domains.length === 0) return true
   const host = hostname.toLowerCase().replace(/\.$/, "")

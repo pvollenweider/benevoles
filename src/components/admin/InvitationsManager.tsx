@@ -14,6 +14,7 @@ import { announce } from "@/lib/announce"
 import { useRouter } from "next/navigation"
 import ModalShell from "./ModalShell"
 import Link from "next/link"
+import { looksLikeEmail } from "@/lib/email-format"
 
 type Member = {
   id: string
@@ -106,7 +107,7 @@ export default function InvitationsManager({ eventId, members, allTags, invites 
 
   async function sendTestEmail() {
     if (testState === "sending") return
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(testEmail.trim())) {
+    if (!looksLikeEmail(testEmail.trim())) {
       // Committed before the focus moves, so the field already carries its description.
       flushSync(() => { setTestFieldError("Indiquez une adresse email complète."); setTestError(null); setTestState("error") })
       document.getElementById(`${testId}-email`)?.focus()

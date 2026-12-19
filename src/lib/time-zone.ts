@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { compareCodeUnits } from "./sort-order"
+
 /**
  * Time zone of the events (#308). Shift dates and times are local wall-clock values (a
  * `Shift.date` at midnight UTC for the calendar day + a "HH:MM" `startTime`), while servers run
@@ -54,7 +56,7 @@ export function orgTimeZone(org?: { timeZone?: string | null } | null): string {
 /** Zones offered in the settings: every IANA zone this runtime knows, plus `current` if it's missing. */
 export function timeZoneChoices(current?: string | null): string[] {
   const all = Intl.supportedValuesOf("timeZone")
-  return current && !all.includes(current) ? [...all, current].sort() : all
+  return current && !all.includes(current) ? [...all, current].sort(compareCodeUnits) : all
 }
 
 /** Offset (ms) of `timeZone` from UTC at `instant`: local wall time minus UTC. */

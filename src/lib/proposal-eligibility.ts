@@ -10,6 +10,7 @@ import { answerValuesMatch } from "./role-answer"
 import { shiftsClash } from "./shift-overlap"
 import { shiftsTooYoungFor } from "./utils"
 import { dutyInterval, evaluateWorkload, minorsApply, serviceDayOf, type ActivePolicy, type DutyShift, type WorkloadPerson, type WorkloadRule } from "./workload-policy"
+import { compareCodeUnits } from "./sort-order"
 
 /**
  * The assignment proposal (#1172): the model the search works on, and the static eligibility of
@@ -225,7 +226,7 @@ export function startModel(input: ProposalInput): Model {
   const memo = new Map<string, ScheduleProblem | null>()
   const scheduleProblem = (personId: string, generated: readonly string[]): ScheduleProblem | null => {
     if (generated.length === 0) return null
-    const sorted = [...generated].sort()
+    const sorted = [...generated].sort(compareCodeUnits)
     const key = `${personId}|${sorted.join(",")}`
     if (memo.has(key)) return memo.get(key)!
     const p = allPeople.get(personId)!

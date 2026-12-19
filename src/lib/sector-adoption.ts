@@ -11,7 +11,7 @@ import { newShiftSectorDecision, posteSectorConflictError, posteSectorOf } from 
 import { eventPostes, posteKey } from "@/lib/poste-suggestions"
 import { ROLE_SETTINGS_SELECT, roleSettingsOf, type RoleSettings } from "@/lib/role-settings"
 import { recomputeSwapsIn } from "@/lib/shift-swap-server"
-import type { LogActor } from "@/lib/event-log"
+import { SYSTEM_ACTOR, type LogActor } from "@/lib/event-log"
 
 /**
  * Writes of the sectors (#1147), server only. Every change of the event's sector mode goes through
@@ -129,7 +129,7 @@ export type SectorChange =
 export async function updateSectorInTx(
   tx: Tx, organizationId: string, eventId: string, sectorId: string,
   patch: { name?: string; archived?: boolean; detachPostes?: boolean },
-  actor: LogActor = { type: "system" },
+  actor: LogActor = SYSTEM_ACTOR,
 ): Promise<UpdateResult> {
   // The event first, then the sector: the order every sector write takes (no deadlock).
   const event = await lockEventSectors(tx, eventId, organizationId)
@@ -174,7 +174,7 @@ export async function updateSectorInTx(
 export async function updateSector(
   db: OrgScopedPrisma, organizationId: string, eventId: string, sectorId: string,
   patch: { name?: string; archived?: boolean; detachPostes?: boolean },
-  actor: LogActor = { type: "system" },
+  actor: LogActor = SYSTEM_ACTOR,
 ): Promise<UpdateResult> {
   try {
     return await db.$transaction((tx: Tx) => updateSectorInTx(tx, organizationId, eventId, sectorId, patch, actor))
@@ -201,14 +201,16 @@ export async function reorderSectors(db: OrgScopedPrisma, organizationId: string
  * « Autres postes » with null. The sector is locked and checked first: never an archived sector or
  * another event's. Only for an event that adopted sectors.
  */
-export async function assignPosteSector(tx: Tx, organizationId: string, eventId: string, roleName: string, sectorId: string | null, actor: LogActor = { type: "system" }): Promise<SectorResult<{ name: string | null }>> {
+export async function assignPosteSector(tx: Tx, organizationId: string, eventId: string, roleName: string, sectorId: string | null, actor: LogActor = SYSTEM_ACTOR): Promise<SectorResult<{ name: string | null }>> {
   const target = await lockPosteDestination(tx, organizationId, eventId, sectorId)
-  if (!target.ok) return target
-  const moved: { id: string; sectorId: string | null }[] = await tx.shift.findMany({ where: { eventId, roleName }, select: { id: true, sectorId: true } })
-  await tx.shift.updateMany({ where: { eventId, roleName }, data: { sectorId } })
-  // A poste moved to another sector (#1175 A07): its swap requests are checked again.
-  const changed = moved.filter((s) => s.sectorId !== sectorId).map((s) => s.id)
-  if (changed.length > 0) await recomputeSwapsIn(tx, { shiftIds: changed }, actor)
+  if (target.ok) {
+    const moved: { id: string; sectorId: string | null }[] = await tx.shift.findMany({ where: { eventId, roleName }, select: { id: true, sectorId: true } })
+    await tx.shift.updateMany({ where: { eventId, roleName }, data: { sectorId } })
+    // A poste moved to another sector (#1175 A07): its swap requests are checked again.
+    const changed = moved.filter((s) => s.sectorId !== sectorId).map((s) => s.id)
+    if (changed.length > 0) await recomputeSwapsIn(tx, { shiftIds: changed }, actor)
+  }
+  // The destination check's own result: refused as is, or the sector's name once moved.
   return target
 }
 

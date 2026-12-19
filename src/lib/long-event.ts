@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { isoDay } from "./iso-day"
+import { compareCodeUnits } from "./sort-order"
 
 /**
  * Long-running events (#866): a season of weekly permanences holds dozens of dates. Their public
@@ -31,7 +32,7 @@ export type MonthGroup = { key: string; label: string; days: string[] }
 /** Days grouped by calendar month, in order: « septembre 2026 ». */
 export function groupDaysByMonth(days: string[]): MonthGroup[] {
   const groups: MonthGroup[] = []
-  for (const day of [...days].sort()) {
+  for (const day of [...days].sort(compareCodeUnits)) {
     const key = day.slice(0, 7)
     let group = groups[groups.length - 1]
     if (!group || group.key !== key) {
