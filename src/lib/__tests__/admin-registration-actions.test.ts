@@ -95,10 +95,29 @@ describe("addSectorLeader", () => {
 
   it("creates, logs, tags and emails a new leader", async () => {
     const leader = { id: "l2", roleName: "Bar", name: "A", email: "a@x.com", token: "tok" }
-    const db = { sectorLeader: { findFirst: vi.fn().mockResolvedValue(null), create: vi.fn().mockResolvedValue(leader) }, async $transaction(fn: (tx: unknown) => unknown) { return fn(this) }, } as unknown as OrgScopedPrisma
+    const db = { sectorLeader: { findFirst: vi.fn().mockResolvedValue(null), create: vi.fn().mockResolvedValue(leader) }, shift: { findFirst: vi.fn().mockResolvedValue({ id: "shift-1" }) }, async $transaction(fn: (tx: unknown) => unknown) { return fn(this) }, } as unknown as OrgScopedPrisma
     expect((await addSectorLeader(db, ctx, { roleName: "Bar", name: "A", email: "a@x.com" })).status).toBe("created")
     expect(m.logEvent).toHaveBeenCalledWith(expect.objectContaining({ action: "sectorleader.added" }))
     expect(m.tagVolunteerAsResponsable).toHaveBeenCalledWith("org-a", "a@x.com")
     expect(m.sendNotification).toHaveBeenCalledWith(expect.objectContaining({ kind: "sector_leader_invite" }))
+  })
+
+  it("refuses a poste the event does not have, and creates nothing (#1802)", async () => {
+    const create = vi.fn()
+    const shiftFindFirst = vi.fn().mockResolvedValue(null)
+    const db = { sectorLeader: { findFirst: vi.fn().mockResolvedValue(null), create }, shift: { findFirst: shiftFindFirst }, async $transaction(fn: (tx: unknown) => unknown) { return fn(this) } } as unknown as OrgScopedPrisma
+    const res = await addSectorLeader(db, ctx, { roleName: "Barr", name: "A", email: "a@x.com" })
+    expect(res).toMatchObject({ status: "refused", httpStatus: 404 })
+    expect(shiftFindFirst.mock.calls[0][0].where).toMatchObject({ roleName: "Barr", status: { not: "cancelled" } })
+    expect(create).not.toHaveBeenCalled()
+    expect(m.sendNotification).not.toHaveBeenCalled()
+  })
+
+  it("answers « exists » when a parallel request created the same leader first (#1802)", async () => {
+    const existing = { id: "l1" }
+    const findFirst = vi.fn().mockResolvedValueOnce(null).mockResolvedValueOnce(existing)
+    const create = vi.fn().mockRejectedValue(Object.assign(new Error("Unique constraint failed"), { code: "P2002" }))
+    const db = { sectorLeader: { findFirst, create }, shift: { findFirst: vi.fn().mockResolvedValue({ id: "s1" }) }, async $transaction(fn: (tx: unknown) => unknown) { return fn(this) } } as unknown as OrgScopedPrisma
+    expect(await addSectorLeader(db, ctx, { roleName: "Bar", name: "A", email: "a@x.com" })).toEqual({ status: "exists", leader: existing })
   })
 })
