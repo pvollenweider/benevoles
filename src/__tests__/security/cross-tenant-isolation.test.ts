@@ -24,7 +24,6 @@ vi.mock("@/lib/workload-guard", async (importOriginal) => ({
 // Swap requests (#1174) ended by the hooks: tested on Postgres (src/__integration__/shift-swaps.int.test.ts).
 vi.mock("@/lib/shift-swap-server", async (orig) => ({ ...(await orig<typeof import("@/lib/shift-swap-server")>()), endSwapsIn: vi.fn(), endSwapsAfter: vi.fn(), decideSwap: vi.fn() }))
 // The capability is shipped by the lot with the pages: the routes are exercised as if it were.
-vi.mock("@/lib/shift-swap-gate", () => ({ swapsShipped: () => true }))
 
 // ── Shared mocks ──────────────────────────────────────────────────────────────
 

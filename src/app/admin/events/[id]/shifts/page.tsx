@@ -10,7 +10,6 @@ import { orgTimeZone } from "@/lib/time-zone"
 import { localDay } from "@/lib/day-of"
 import { sectorsManaged } from "@/lib/sectors"
 import { canAdoptBeta } from "@/lib/beta-access"
-import { workloadProtectionShipped } from "@/lib/workload-shipped"
 
 export const dynamic = "force-dynamic"
 export const metadata: Metadata = { title: "Créneaux" }
@@ -53,7 +52,7 @@ export default async function ShiftsPage({ params, searchParams }: { params: Pro
   const shiftCount = event.shifts.filter((s) => s.status !== "cancelled").length
   // « Repas sur le pouce possible » (#1171, lot 2): offered where the workload protection can be
   // used (as its card is), so pages of other organisations do not change.
-  const mealOnTheGoShown = event.workloadProtectionEnabled || (workloadProtectionShipped() && await canAdoptBeta(event.organizationId, "workloadProtection"))
+  const mealOnTheGoShown = event.workloadProtectionEnabled || await canAdoptBeta(event.organizationId, "workloadProtection")
 
   return (
     <div className="space-y-6">

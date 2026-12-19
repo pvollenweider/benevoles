@@ -1,9 +1,8 @@
 import { describe, it, expect, vi } from "vitest"
 
 vi.mock("@/lib/prisma", () => ({ prisma: {} }))
-const gate = vi.hoisted(() => ({ adopt: true, shipped: true }))
+const gate = vi.hoisted(() => ({ adopt: true }))
 vi.mock("@/lib/beta-access", () => ({ canAdoptBeta: async () => gate.adopt }))
-vi.mock("@/lib/workload-shipped", () => ({ workloadProtectionShipped: () => gate.shipped }))
 
 import { eventDatesRefusalBody, newEventWorkload, parseWorkloadDefault, policySummary } from "../workload-policy-data"
 import { buildPolicy } from "../workload-policy"
@@ -28,19 +27,17 @@ describe("parseWorkloadDefault", () => {
 
 describe("newEventWorkload", () => {
   it("copies the values and snapshots the organisation's zone", async () => {
-    gate.adopt = true; gate.shipped = true
+    gate.adopt = true
     expect(await newEventWorkload("org", { workloadPolicyDefault: { enabled: true, values: VALUES }, timeZone: "Europe/Paris" }))
       .toEqual({ workloadProtectionEnabled: true, workloadPolicy: buildPolicy(VALUES, "Europe/Paris") })
     expect(await newEventWorkload("org", { workloadPolicyDefault: { enabled: false, values: VALUES }, timeZone: "Europe/Paris" }))
       .toEqual({ workloadProtectionEnabled: false, workloadPolicy: buildPolicy(VALUES, "Europe/Paris") })
   })
 
-  it("gives nothing without a default, before the capability ships, or outside the beta", async () => {
-    gate.adopt = true; gate.shipped = true
+  it("gives nothing without a default, or outside the beta", async () => {
+    gate.adopt = true
     expect(await newEventWorkload("org", { workloadPolicyDefault: null })).toEqual({ workloadProtectionEnabled: false })
-    gate.shipped = false
-    expect(await newEventWorkload("org", { workloadPolicyDefault: { enabled: true, values: VALUES } })).toEqual({ workloadProtectionEnabled: false })
-    gate.shipped = true; gate.adopt = false
+    gate.adopt = false
     expect(await newEventWorkload("org", { workloadPolicyDefault: { enabled: true, values: VALUES } })).toEqual({ workloadProtectionEnabled: false })
   })
 })
@@ -56,7 +53,7 @@ describe("policySummary", () => {
 
 describe("newEventWorkload with a lot-2 default", () => {
   it("copies the days-off answer as a version-2 policy, a default saved before as version 1", async () => {
-    gate.adopt = true; gate.shipped = true
+    gate.adopt = true
     const answered = { ...VALUES, offDay: { apply: true as const, minOffDays: 1, windowDays: 6 } }
     expect((await newEventWorkload("org", { workloadPolicyDefault: { enabled: true, values: answered }, timeZone: "Europe/Paris" })).workloadPolicy).toMatchObject({ version: 2, offDay: answered.offDay })
     expect((await newEventWorkload("org", { workloadPolicyDefault: { enabled: true, values: VALUES }, timeZone: "Europe/Paris" })).workloadPolicy).toMatchObject({ version: 1 })

@@ -7,12 +7,10 @@ import { describe, it, expect, vi, beforeEach } from "vitest"
 const m = vi.hoisted(() => ({
   guard: vi.fn(),
   canAdopt: vi.fn(),
-  shipped: vi.fn(),
   rateLimit: vi.fn(),
 }))
 vi.mock("@/lib/auth-guard", () => ({ requireOrgSession: m.guard }))
 vi.mock("@/lib/beta-access", () => ({ canAdoptBeta: m.canAdopt }))
-vi.mock("@/lib/workload-shipped", () => ({ workloadProtectionShipped: m.shipped }))
 vi.mock("@/lib/rate-limit", () => ({ rateLimit: m.rateLimit }))
 vi.mock("@/lib/event-log", () => ({ logEvent: vi.fn(), adminActor: () => ({ type: "admin", id: "adm-1" }) }))
 
@@ -33,7 +31,6 @@ function withDb(event: object | null) {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  m.shipped.mockReturnValue(true)
   m.canAdopt.mockResolvedValue(false)
   m.rateLimit.mockResolvedValue({ ok: true, remaining: 10, retryAfter: 0 })
 })
@@ -90,14 +87,6 @@ describe("places and the workload preview follow the workload protection's beta 
     expect(m.canAdopt).toHaveBeenCalledWith("org-a", "workloadProtection")
     expect(db.eventPlace.create).not.toHaveBeenCalled()
     expect(db.eventPlace.update).not.toHaveBeenCalled()
-  })
-
-  it("refuses them while the capability is not shipped, whatever the organisation", async () => {
-    m.shipped.mockReturnValue(false)
-    m.canAdopt.mockResolvedValue(true)
-    withDb({ id: "evt-a", workloadProtectionEnabled: false })
-    const { POST } = await import("@/app/api/admin/events/[id]/places/route")
-    expect((await POST(json({ name: "Halle des fêtes" }), params())).status).toBe(403)
   })
 
   it("keeps them for an event that already has protection on, and for an organisation that may adopt it", async () => {
