@@ -12,6 +12,7 @@ import type { ReservedAnswerCondition } from "./role-answer"
 import type { DutyShift, WorkloadPerson } from "./workload-policy"
 import { isoDay as day } from "./iso-day"
 import { compareCodeUnits } from "./sort-order"
+import { BOOKED_STATUSES, COMMITTED_STATUSES } from "./registration-capacity"
 
 /**
  * The review screen of draft assignments (#1146, lot C), « Affectations en brouillon »: one row per
@@ -333,8 +334,8 @@ export function draftOptions(input: {
   draftsOn?: ReadonlyMap<string, number>
 }): DraftOption[] {
   const { person } = input
-  const live = person.held.filter((h) => ["active", "waiting", "offered", "requested"].includes(h.status))
-  const committed = live.filter((h) => (h.status === "active" || h.status === "requested") && h.shift.status !== "cancelled")
+  const live = person.held.filter((h) => (BOOKED_STATUSES as readonly string[]).includes(h.status))
+  const committed = live.filter((h) => (COMMITTED_STATUSES as readonly string[]).includes(h.status) && h.shift.status !== "cancelled")
   const mine = input.drafts.filter((d) => d.volunteerId === person.id)
   const byId = new Map(input.shifts.map((s) => [s.id, s]))
   const draftDuty = mine.flatMap((d) => (byId.get(d.shiftId) ? [duty(byId.get(d.shiftId)!)] : []))

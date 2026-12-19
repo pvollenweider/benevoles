@@ -108,10 +108,16 @@ describe("judgeDraftBatch", () => {
 
   it("refuses a person already on the shift, whatever their live status", () => {
     const a = shift("s1", "10:00", "14:00")
-    for (const status of ["active", "waiting", "offered", "requested"]) {
+    for (const status of ["active", "waiting", "offered", "requested", "unconfirmed"]) {
       const held = person("v-nadia", "Nadia", "Rochat", { held: [{ id: "r1", status, shift: a }] })
       expect(codes(input([draft("d1", a, held)], [a], [held]))).toEqual(["already_on_shift"])
     }
+  })
+
+  it("counts a reservation waiting for its email confirmation as a mission held (#1253)", () => {
+    const a = shift("s1", "10:00", "14:00")
+    const held = person("v-nadia", "Nadia", "Rochat", { held: [{ id: "r1", status: "unconfirmed", shift: shift("s9", "12:00", "13:00") }] })
+    expect(codes(input([draft("d1", a, held)], [a], [held]))).toEqual(["overlap"])
   })
 
   it("refuses a person who is no longer an active member of the organisation", () => {

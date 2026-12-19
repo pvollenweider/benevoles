@@ -126,6 +126,14 @@ describe.skipIf(!url)("draft assignments and publication on Postgres (#1146, lot
       expect(await createDraft(db(), { eventId: e.id, shiftId: s.id, volunteerId: gone.id, actorId: null })).toMatchObject({ ok: false, status: 409 })
     })
 
+    it("refuse a person whose sign-up on the shift waits for its email confirmation (#1253)", async () => {
+      const e = await event()
+      const s = await shift(e.id, "10:00", "14:00")
+      const lea = await member("Léa", "Favre")
+      await prisma.registration.create({ data: { eventId: e.id, shiftId: s.id, volunteerId: lea.id, status: "unconfirmed", ...registrationToken.data(generateToken()) } })
+      expect(await createDraft(db(), { eventId: e.id, shiftId: s.id, volunteerId: lea.id, actorId: null })).toMatchObject({ ok: false, status: 409, code: "already_on_shift" })
+    })
+
     it("are refused on an event without dated availability, and on another organisation's rows", async () => {
       const plain = await event({ availabilityEnabled: false, availabilityAdoptedAt: null })
       const s = await shift(plain.id, "10:00", "14:00")
