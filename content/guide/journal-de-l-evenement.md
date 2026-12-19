@@ -14,7 +14,7 @@ aliases: []
 
 **Événements**, puis l'événement, puis le bouton **⋯** (**Autres actions**) en haut de ses pages, et **Journal**
 
-L'historique complet de ce qui s'est passé sur un événement : créneaux créés/modifiés, inscriptions, annulations, pages ajoutées, responsables désignés, jalons… Trois modes :
+L'historique complet de ce qui s'est passé sur un événement : sa création (par qui, depuis un modèle ou une copie), créneaux créés/modifiés, inscriptions, annulations, pages ajoutées, responsables désignés, jalons… Trois modes :
 
 ![Page « Journal » d'un événement : les filtres par type d'élément, auteur, action et période, les onglets « Explorer », « Rejouer » et « Récit », puis la liste datée des entrées — publication de l'événement, créations et modifications de créneaux, invitation envoyée, inscription de Camille Rochat, ajout manuel, annulation, présence marquée et modification de l'événement — avec « Voir le récit » sur chacune](/doc-img/admin-event-log.png)
 

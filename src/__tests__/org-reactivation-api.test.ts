@@ -83,6 +83,7 @@ describe("POST /api/public/org-reactivation/request (#811)", () => {
 
   it("stores the hash and emails the link, without an organisation so the send guard lets it go", async () => {
     m.findUnique.mockResolvedValueOnce({ id: "a1", name: "A", email: "a@x.org", isActive: true, role: "admin", organization: deactivated })
+    m.queryRaw.mockResolvedValue([{ count: 1 }]) // both per-recipient windows have room (#1792)
     const { POST } = await import("@/app/api/public/org-reactivation/request/route")
     expect(await (await POST(json("http://localhost/x", { email: "A@x.org" }))).json()).toEqual({ ok: true })
 
@@ -94,6 +95,25 @@ describe("POST /api/public/org-reactivation/request (#811)", () => {
     const hours = (stored.orgReactivationExpiresAt.getTime() - Date.now()) / 3_600_000
     expect(hours).toBeGreaterThan(23.9)
     expect(hours).toBeLessThanOrEqual(24)
+  })
+
+  it("over the address's cap, keeps the link already sent and queues nothing (#1792)", async () => {
+    m.findUnique.mockResolvedValueOnce({ id: "a1", name: "A", email: "a@x.org", isActive: true, role: "admin", organization: deactivated })
+    // This source's share has room, the address's own window is full.
+    m.queryRaw.mockResolvedValueOnce([{ count: 1 }]).mockResolvedValueOnce([])
+    const { POST } = await import("@/app/api/public/org-reactivation/request/route")
+    expect(await (await POST(json("http://localhost/x", { email: "a@x.org" }))).json()).toEqual({ ok: true })
+    expect(m.adminUpdate).not.toHaveBeenCalled()
+    expect(m.queued).toEqual([])
+  })
+
+  it("over this source's share, leaves the address's budget untouched (#1792)", async () => {
+    m.findUnique.mockResolvedValueOnce({ id: "a1", name: "A", email: "a@x.org", isActive: true, role: "admin", organization: deactivated })
+    m.queryRaw.mockResolvedValueOnce([])
+    const { POST } = await import("@/app/api/public/org-reactivation/request/route")
+    expect(await (await POST(json("http://localhost/x", { email: "a@x.org" }))).json()).toEqual({ ok: true })
+    expect(m.queryRaw).toHaveBeenCalledTimes(1)
+    expect(m.adminUpdate).not.toHaveBeenCalled()
   })
 })
 

@@ -2,7 +2,8 @@ import type { Metadata } from "next"
 import { connection } from "next/server"
 import "./globals.css"
 import { CLEAN_PATH_SCRIPT } from "@/lib/clean-path"
-import { apexBaseUrl } from "@/lib/urls"
+import { apexBaseUrl, orgPageFooterSite } from "@/lib/urls"
+import { FooterSiteProvider } from "@/components/OrgPageFooter"
 import { siteName } from "@/lib/site"
 
 // Every page's absolute URLs (metadataBase, canonical, Open Graph, structured data) come from
@@ -29,7 +30,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Before the router starts: `//events` would crash it (#474). See src/lib/clean-path.ts. */}
         <script dangerouslySetInnerHTML={{ __html: CLEAN_PATH_SCRIPT }} />
       </head>
-      <body className="min-h-full flex flex-col bg-gray-50 text-gray-900">{children}</body>
+      <body className="min-h-full flex flex-col bg-gray-50 text-gray-900">
+        {/* The footer site for the client pages (#1796): the browser cannot read the server's environment. */}
+        <FooterSiteProvider site={orgPageFooterSite()}>{children}</FooterSiteProvider>
+      </body>
     </html>
   )
 }
