@@ -24,6 +24,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Renvoyer le lien** (une inscription ou une sélection) : les emails passent par la file d'envoi comme les autres envois de l'administration ; ils apparaissent dans « Emails envoyés », attendent leur tour au lieu d'être perdus quand un plafond d'envoi est atteint, une grande sélection ne bloque plus la page, et un double clic n'envoie pas deux fois (#1844).
 - **Dates d'un événement** : raccourcir la période est refusé tant qu'un créneau non annulé tomberait en dehors ; le message donne les jours à déplacer ou annuler d'abord, et le formulaire garde les dates enregistrées (#1786).
 - **Confirmation d'inscription par email** : un téléphone laissé vide dans le formulaire n'efface plus celui que l'organisation connaissait déjà ; un numéro saisi le remplace toujours (#1785).
 - **Fenêtres de l'administration** : sélectionner du texte dans un champ en relâchant le bouton hors de la fenêtre ne la ferme plus (et ne perd plus la saisie). Une coupure de connexion pendant une suppression, une annulation ou le lancement d'une proposition ne parle plus d'« enregistrer » ; pour l'écriture d'une proposition, le message dit qu'elle a peut-être eu lieu. Une action groupée sur les inscriptions dont la réponse est illisible ne laisse plus la liste bloquée : le message invite à recharger pour vérifier.
