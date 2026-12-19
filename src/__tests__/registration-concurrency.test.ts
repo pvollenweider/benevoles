@@ -27,6 +27,8 @@ const m = vi.hoisted(() => ({
   regCreate: vi.fn(),
   eventLogFindFirst: vi.fn(),
   transaction: vi.fn(),
+  // The shift read again under its lock by the waitlist confirm (#1783).
+  txShiftFindFirst: vi.fn(),
 }))
 // The read under the shift lock (AUTHZ-05), to change a shift between the early read and the lock.
 const lockedRef = vi.hoisted(() => ({ current: null as null | { override: (id: string, change: Record<string, unknown>) => void; reset: () => void } }))
@@ -47,7 +49,7 @@ vi.mock("@/lib/prisma", async () => {
   const tx = {
     $queryRaw: vi.fn().mockResolvedValue([{ id: "locked" }]), // the member lock (#285): the row it locked
     registration,
-    shift: { findUnique: m.shiftFindUnique, findMany: locked.tx(vi.fn().mockResolvedValue([])) },
+    shift: { findUnique: m.shiftFindUnique, findFirst: m.txShiftFindFirst, findMany: locked.tx(vi.fn().mockResolvedValue([])) },
     volunteer: { createMany: vi.fn().mockResolvedValue({ count: 1 }), findFirstOrThrow: vi.fn().mockResolvedValue({ id: "vol-1" }) },
     charterVersion: { upsert: vi.fn() },
     rosterConsent: { findUnique: vi.fn().mockResolvedValue(null), upsert: vi.fn() },
@@ -264,6 +266,8 @@ describe("conditional transitions", () => {
       event: { title: "F", organization: { ...OPEN_ORG, slug: "a" } },
     })
     m.regUpdateMany.mockResolvedValue({ count: 0 })
+    m.regFindMany.mockResolvedValue([])
+    m.txShiftFindFirst.mockResolvedValue({ id: "s1", label: "Bar", date: new Date(), startTime: "10:00", endTime: "12:00", requiresApproval: false, overlapAllowed: false })
     enqueueAndDeliver.mockClear()
     const { POST } = await import("@/app/api/public/waitlist/[token]/confirm/route")
     const res = await POST(new Request("http://localhost/x", { method: "POST", headers: ip() }), { params: Promise.resolve({ token: "tok" }) })
@@ -283,6 +287,8 @@ describe("conditional transitions", () => {
       event: { title: "F", organizationId: "org-a", organization: { ...OPEN_ORG, slug: "a" } },
     })
     m.regUpdateMany.mockResolvedValue({ count: 1 })
+    m.regFindMany.mockResolvedValue([])
+    m.txShiftFindFirst.mockResolvedValue({ id: "s1", label: "Navette", date: new Date(), startTime: "10:00", endTime: "12:00", requiresApproval: true, overlapAllowed: false })
     m.eventLogFindFirst.mockResolvedValue(null)
     enqueueNotifications.mockClear()
     const { POST } = await import("@/app/api/public/waitlist/[token]/confirm/route")
