@@ -13,6 +13,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Tests de cloisonnement** : un test d'intégration sur une vraie base vérifie que les identifiants d'une autre organisation ou d'un autre événement envoyés aux invitations, aux créneaux à pourvoir, à l'aperçu d'email, à la création d'un créneau (lieu, secteur) et aux questions de suivi ne sont jamais écrits ni affichés.
 - **Tests unitaires** : couverture des branches et cas d'erreur de `POST /api/public/registrations` (`src/__tests__/registrations-post-coverage.test.ts`) (#1703). <!-- interne -->
 - **Guide pratique « Rédiger une charte du bénévole »** (#1770) : à quoi sert une charte, ce qu'on y met, ce qu'elle ne doit pas devenir, l'assurance et les photos, avec des repères sourcés pour la France et la Suisse, et le lien vers la convention des bénévoles de l'application.
 
