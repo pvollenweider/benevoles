@@ -19,6 +19,7 @@ import { logEvent, type LogActor } from "@/lib/event-log"
 import { formatCalendarDay } from "@/lib/utils"
 import { collectNotifications, deliverAfterResponse, enqueueNotifications } from "@/lib/notifications/outbox"
 import { endSwapsIn } from "./shift-swap-server"
+import { BOOKED_STATUSES } from "./registration-capacity"
 
 export type CancellableShift = {
   id: string
@@ -68,10 +69,26 @@ export async function cancelShift(shift: CancellableShift, actor: LogActor, opti
 
   // The cancellation and its notifications commit together (#352): no cancelled registration
   // whose volunteer is never told.
-  const { outboxIds, unpublished } = await prisma.$transaction(async (tx) => {
+  const { outboxIds, unpublished, silent } = await prisma.$transaction(async (tx) => {
+    // Updating the shift row first waits for a sign-up or a waitlist acceptance holding its lock
+    // (lockShifts), and makes the next ones see it cancelled.
     await tx.shift.update({ where: { id: shift.id }, data: { status: "cancelled" } })
     for (const reg of shift.registrations) {
       await tx.registration.update({ where: { id: reg.id }, data: { status: "cancelled" } })
+    }
+    // Every other registration still alive on the shift ends with it (#1784): the waitlist, an
+    // offer not yet accepted, a reservation waiting for its email confirmation, and a place
+    // taken since the caller read the list. Nobody among them is emailed: no mission was
+    // confirmed to them (a place taken in that race is the rare exception, left untold).
+    const silent = await tx.registration.findMany({
+      where: { shiftId: shift.id, status: { in: [...BOOKED_STATUSES] }, id: { notIn: shift.registrations.map((r) => r.id) } },
+      select: { id: true, status: true },
+    })
+    if (silent.length > 0) {
+      await tx.registration.updateMany({
+        where: { id: { in: silent.map((r) => r.id) } },
+        data: { status: "cancelled", waitingPosition: null, waitingOfferedAt: null, waitingExpiresAt: null },
+      })
     }
     // Swap requests on this shift end with it (#1174 E09), in the same commit.
     await endSwapsIn(tx, { shiftIds: [shift.id] }, "shift_cancelled", actor)
@@ -85,7 +102,7 @@ export async function cancelShift(shift: CancellableShift, actor: LogActor, opti
       unpublished = count > 0
     }
     const outboxIds = await enqueueNotifications(outbox.payloads, tx, { organizationId: shift.event.organizationId })
-    return { outboxIds, unpublished }
+    return { outboxIds, unpublished, silent }
   })
 
   const cancelLogId = await logEvent({
@@ -109,6 +126,17 @@ export async function cancelShift(shift: CancellableShift, actor: LogActor, opti
       entityId: reg.id,
       // The status it had (Codex, AUTHZ-15): « Rétablir » gives a request back as a request.
       changes: { status: { from: reg.status ?? "active", to: "cancelled" }, shiftId: { from: shift.id, to: shift.id } },
+      causedByLogId: cancelLogId ?? undefined,
+    })
+  }
+  for (const reg of silent) {
+    await logEvent({
+      eventId: shift.event.id,
+      actor,
+      action: "registration.cancelled",
+      entityType: "Registration",
+      entityId: reg.id,
+      changes: { status: { from: reg.status, to: "cancelled" }, shiftId: { from: shift.id, to: shift.id } },
       causedByLogId: cancelLogId ?? undefined,
     })
   }
