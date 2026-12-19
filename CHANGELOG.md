@@ -24,6 +24,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Nettoyage nocturne** : une étape en échec (par exemple la suppression d'une grande organisation) n'arrête plus toutes les suivantes ; elle est signalée, nommée dans le résumé du passage, et le passage apparaît en échec sur la page santé (#1832).
 - **Fenêtres de l'administration** : sélectionner du texte dans un champ en relâchant le bouton hors de la fenêtre ne la ferme plus (et ne perd plus la saisie). Une coupure de connexion pendant une suppression, une annulation ou le lancement d'une proposition ne parle plus d'« enregistrer » ; pour l'écriture d'une proposition, le message dit qu'elle a peut-être eu lieu. Une action groupée sur les inscriptions dont la réponse est illisible ne laisse plus la liste bloquée : le message invite à recharger pour vérifier.
 - **Tâches de nuit et alertes** : une valeur chiffrée illisible (clé retirée trop tôt) n'arrête plus le rechiffrement des liens et des secrets ; elle est comptée et signalée, le reste continue. Une exécution des alertes d'adresse refusée qui échoue ne fait plus perdre les refus de sa fenêtre : la suivante reprend là où la dernière réussie s'est arrêtée, et une organisation en erreur n'empêche plus les autres d'être prévenues.
 - **Notifications du navigateur** : une personne en liste d'attente, avec une place proposée ou une demande en attente peut activer les notifications depuis sa page personnelle, qui lui montre le bouton ; ce n'était possible qu'avec une place.
