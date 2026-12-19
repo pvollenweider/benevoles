@@ -34,7 +34,8 @@ const makeDb = (src: typeof source = source, cancelled: { roleName: string; stat
   },
   shiftRecurrence: { create: vi.fn() },
   shift: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue(cancelled) },
-  $transaction: vi.fn(),
+  // One transaction builds the event (#1848): its callback runs on this same mock.
+  $transaction: vi.fn(async function (this: unknown, fn: (tx: unknown) => unknown) { return fn(this) }),
 })
 const post = (body: unknown) => new Request("http://localhost/api/admin/events/evt-1/duplicate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
 const params = { params: Promise.resolve({ id: "evt-1" }) }
@@ -124,5 +125,15 @@ describe("POST /api/admin/events/[id]/duplicate: malformed body", () => {
     const { POST } = await import("@/app/api/admin/events/[id]/duplicate/route")
     const res = await POST(new Request("http://localhost/api/admin/events/evt-1/duplicate", { method: "POST", headers: { "Content-Type": "application/json" } }), params)
     expect(res.status).toBe(201)
+  })
+
+  it("builds the copy in one transaction, with room for a long season (#1848)", async () => {
+    const db = makeDb()
+    guard.mockResolvedValue({ db, organizationId: "org-a", session: {} })
+    const { POST } = await import("@/app/api/admin/events/[id]/duplicate/route")
+    expect((await POST(post({}), params)).status).toBe(201)
+    expect(db.$transaction).toHaveBeenCalledOnce()
+    expect(db.$transaction).toHaveBeenCalledWith(expect.any(Function), { timeout: 30_000, maxWait: 10_000 })
+    expect(db.event.create).toHaveBeenCalledOnce()
   })
 })

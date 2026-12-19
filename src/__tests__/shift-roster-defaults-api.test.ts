@@ -28,7 +28,8 @@ function makeDb(orgDefault: boolean, source?: Record<string, unknown>) {
     },
     shiftRecurrence: { create: vi.fn() },
     shift: { createMany: vi.fn() },
-    $transaction: vi.fn(),
+    // One transaction builds the event (#1848): its callback runs on this same mock.
+    $transaction: vi.fn(async function (this: unknown, fn: (tx: unknown) => unknown) { return fn(this) }),
   }
 }
 const created = (db: ReturnType<typeof makeDb>) => db.event.create.mock.calls[0][0].data as { shiftRosterEnabled?: boolean }

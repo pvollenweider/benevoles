@@ -24,6 +24,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Dupliquer un événement** et **créer depuis un modèle** : l'événement, ses créneaux et ses permanences récurrentes sont créés d'un seul tenant ; une erreur en cours de route ne laisse plus un brouillon à moitié construit. Les contrôles d'appartenance à l'organisation se font dans la transaction de l'opération, ce qui supprime le contournement mis en place pour appliquer une proposition d'assistant et une seconde connexion par écriture dans une transaction (#1848).
 - **Arrêt d'une permanence** : les dates sont revérifiées au moment d'arrêter ; une inscription arrivée entre-temps n'est plus supprimée avec sa date (le changement est refusé, à recharger), une date avec une affectation en brouillon est annulée au lieu d'être supprimée, et la liste d'attente d'une date annulée l'est avec elle (#1787).
 - **Dates d'un événement** : raccourcir la période est refusé tant qu'un créneau non annulé tomberait en dehors ; le message donne les jours à déplacer ou annuler d'abord, et le formulaire garde les dates enregistrées (#1786).
 - **Confirmation d'inscription par email** : un téléphone laissé vide dans le formulaire n'efface plus celui que l'organisation connaissait déjà ; un numéro saisi le remplace toujours (#1785).
