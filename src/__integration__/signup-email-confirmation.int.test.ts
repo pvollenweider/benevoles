@@ -63,10 +63,10 @@ describe.skipIf(!url)("signup confirmation by email on Postgres (#1253)", () => 
     return prisma.volunteer.create({ data: { organizationId: orgId, firstName: "Léa", lastName: "M", email } })
   }
 
-  async function pending(eventId: string, shiftId: string, volunteerId: string, email: string, token: string, expiresAt: Date) {
+  async function pending(eventId: string, shiftId: string, volunteerId: string, email: string, token: string, expiresAt: Date, phone: string | null = null) {
     const confirmation = await prisma.signupConfirmation.create({
       data: {
-        eventId, volunteerId, email, firstName: "Léa", lastName: "M", tokenHash: hashToken(token), expiresAt,
+        eventId, volunteerId, email, firstName: "Léa", lastName: "M", phone, tokenHash: hashToken(token), expiresAt,
         charterAcceptedHash: "hash", charterAcceptedAt: new Date(), waitlistShiftIds: [],
       },
     })
@@ -106,6 +106,39 @@ describe.skipIf(!url)("signup confirmation by email on Postgres (#1253)", () => 
       expect(row.resultActive).toBe(1)
       expect(reg.signupConfirmationId).toBe(confirmation.id)
     }
+  })
+
+  it("skips a waitlist shift the organiser added the person to meanwhile, instead of failing (#1799)", async () => {
+    const e = await event()
+    const held = await shift(e.id)
+    const full = await shift(e.id, { capacity: 1, waitlistEnabled: true })
+    const v = await volunteer(`${tag}-added@example.org`)
+    const token = "added-token"
+    const { confirmation, registration } = await pending(e.id, held.id, v.id, v.email!, token, new Date(Date.now() + 60_000))
+    await prisma.signupConfirmation.update({ where: { id: confirmation.id }, data: { waitlistShiftIds: [full.id] } })
+    // The organiser adds the person to the full shift before the click.
+    await prisma.registration.create({ data: { eventId: e.id, shiftId: full.id, volunteerId: v.id, status: "active", ...registrationToken.data(generateToken()) } })
+
+    await confirmSignupConfirmation(token, new Date())
+
+    expect((await prisma.registration.findUniqueOrThrow({ where: { id: registration.id } })).status).toBe("active")
+    const onFull = await prisma.registration.findMany({ where: { shiftId: full.id, volunteerId: v.id } })
+    expect(onFull.map((r) => r.status)).toEqual(["active"])
+    expect((await prisma.signupConfirmation.findUniqueOrThrow({ where: { id: confirmation.id } })).confirmedAt).not.toBeNull()
+  })
+
+  it("keeps a known member's phone when the confirmed form left it empty, and saves one given (#1785)", async () => {
+    const e = await event()
+    const s = await shift(e.id, { capacity: 5 })
+    const kept = await prisma.volunteer.create({ data: { organizationId: orgId, firstName: "Léa", lastName: "M", email: `${tag}-kept@example.org`, phone: "079 555 12 34" } })
+    await pending(e.id, s.id, kept.id, kept.email!, "phone-empty", new Date(Date.now() + 60_000), "  ")
+    expect(await confirmSignupConfirmation("phone-empty", new Date())).toMatchObject({ ok: true })
+    expect((await prisma.volunteer.findUniqueOrThrow({ where: { id: kept.id } })).phone).toBe("079 555 12 34")
+
+    const changed = await prisma.volunteer.create({ data: { organizationId: orgId, firstName: "Léa", lastName: "M", email: `${tag}-changed@example.org`, phone: "079 555 12 34" } })
+    await pending(e.id, s.id, changed.id, changed.email!, "phone-given", new Date(Date.now() + 60_000), " 078 444 99 00 ")
+    expect(await confirmSignupConfirmation("phone-given", new Date())).toMatchObject({ ok: true })
+    expect((await prisma.volunteer.findUniqueOrThrow({ where: { id: changed.id } })).phone).toBe("078 444 99 00")
   })
 
   it("a late link never takes back a place offered to the next person", async () => {

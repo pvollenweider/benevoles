@@ -148,9 +148,19 @@ describe("DELETE /api/admin/registrations/[id] — admin removal is never limite
     vi.setSystemTime(new Date("2026-06-06T09:00:00Z"))
     const owned = { id: "r1", eventId: "e1", shiftId: "s1", status: "active" }
     requireOrgSessionMock.mockResolvedValue({ db: { registration: { findFirst: vi.fn().mockResolvedValue(owned) } }, organizationId: "org-a", session: {} })
+    cancelRegistrations.mockResolvedValueOnce(["r1"])
     const { DELETE } = await import("@/app/api/admin/registrations/[id]/route")
     const res = await DELETE(new Request("http://localhost/api/admin/registrations/r1", { method: "DELETE" }), { params: Promise.resolve({ id: "r1" }) })
     expect(res.status).toBe(200)
     expect(cancelRegistrations).toHaveBeenCalledWith(expect.anything(), expect.anything(), [owned])
+  })
+
+  it("refuses to remove a registration that holds no place, like the bulk « Retirer » (#1800)", async () => {
+    const owned = { id: "r2", eventId: "e1", shiftId: "s1", status: "refused" }
+    requireOrgSessionMock.mockResolvedValue({ db: { registration: { findFirst: vi.fn().mockResolvedValue(owned) } }, organizationId: "org-a", session: {} })
+    cancelRegistrations.mockResolvedValueOnce([])
+    const { DELETE } = await import("@/app/api/admin/registrations/[id]/route")
+    const res = await DELETE(new Request("http://localhost/api/admin/registrations/r2", { method: "DELETE" }), { params: Promise.resolve({ id: "r2" }) })
+    expect(res.status).toBe(409)
   })
 })
