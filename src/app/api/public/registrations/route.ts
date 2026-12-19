@@ -197,7 +197,8 @@ export async function POST(req: Request) {
 
   const shifts = await prisma.shift.findMany({
     where: { id: { in: shiftIds }, eventId, status: { in: ["open"] } },
-    include: { registrations: { where: { status: { in: [...OCCUPYING_STATUSES] } } } },
+    // Counted only (#1840): the ids, never the rows with their comments, phones and tokens.
+    include: { registrations: { where: { status: { in: [...OCCUPYING_STATUSES] } }, select: { id: true } } },
   })
 
   if (shifts.length !== shiftIds.length) return invalidShifts()
