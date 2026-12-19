@@ -24,6 +24,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Recherche de membres** : l'ajout manuel et la fusion affichent les 50 premiers résultats d'une recherche au lieu de toute la liste correspondante ; la liste des événements de l'API admin compte les inscriptions au lieu de les charger (#1860).
 - **Réactiver mon espace** : au-delà du nombre d'envois autorisés par heure pour une adresse, une nouvelle demande ne remplace plus le lien déjà reçu (qui reste valable) par un lien jamais envoyé ; une même source ne peut plus épuiser seule ce nombre, comme pour le mot de passe oublié (#1792).
 - **Création d'une organisation par l'opérateur** : l'adresse choisie ne reprend plus celle qu'une autre organisation avait avant de la changer, et un nom sans lettre utilisable donne « association » au lieu d'une adresse vide, comme pour une inscription en libre-service (#1791).
 - **Import de membres** : un CSV enregistré par Excel sur un Windows en français (encodage Windows-1252) garde ses accents, une cellule Excel avec un lien (adresse email devenue lien) ou une formule donne son texte au lieu de « [object Object] », et une colonne sans en-tête ne décale plus les suivantes (#1790).
