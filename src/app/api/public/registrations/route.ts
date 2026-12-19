@@ -122,6 +122,38 @@ const schema = z.object({
   rosterNoticeVersion: z.string().max(40).optional(),
 })
 
+type SignupOutcome = {
+  registrations: Awaited<ReturnType<typeof prisma.registration.create>>[]
+  volunteerId: string
+  createdNow: boolean
+  matchErased: boolean
+  outboxIds: string[]
+  /** Saved from the personal link's form (#1013); null without one. */
+  updates: { contact: ContactChange[]; answers: AnswerChange[] } | null
+  /** The shift roster choice this sign-up changed (#1068), to log; null if none. */
+  rosterChange?: RosterChange | null
+  /** Refused because of the address's own registrations, without proof of it (AUTHZ-01). */
+  notRecorded?: boolean
+  /** A pending request waiting for the address's confirmation (#1253). */
+  emailConfirmation?: { expiresAt: Date; held: number; waiting: number }
+  /** Places freed by replacing this address's previous pending request (#1253). */
+  releasedShiftIds?: string[]
+}
+
+type SignupAfterCommitInput = {
+  outcome: SignupOutcome
+  event: { id: string; title: string; organizationId: string; confirmationMessage: string | null }
+  eventId: string
+  organizationId: string
+  firstName: string
+  lastName: string
+  inviteToken: string | undefined
+  groupLink: { name: string } | null
+  tokens: Map<string, string>
+  timeZone: string
+  ownsEmail: boolean
+}
+
 export async function POST(req: Request) {
   const rl = await rateLimit(getClientIp(req), "registrations", 20, 60 * 60 * 1000)
   if (!rl.ok) {
@@ -487,19 +519,7 @@ export async function POST(req: Request) {
     groupedConfirmation,
   })
 
-  let outcome!: {
-    registrations: Awaited<ReturnType<typeof prisma.registration.create>>[]; volunteerId: string; createdNow: boolean; matchErased: boolean; outboxIds: string[]
-    /** Saved from the personal link's form (#1013); null without one. */
-    updates: { contact: ContactChange[]; answers: AnswerChange[] } | null
-    /** The shift roster choice this sign-up changed (#1068), to log; null if none. */
-    rosterChange?: RosterChange | null
-    /** Refused because of the address's own registrations, without proof of it (AUTHZ-01). */
-    notRecorded?: boolean
-    /** A pending request waiting for the address's confirmation (#1253). */
-    emailConfirmation?: { expiresAt: Date; held: number; waiting: number }
-    /** Places freed by replacing this address's previous pending request (#1253). */
-    releasedShiftIds?: string[]
-  }
+  let outcome!: SignupOutcome
   let matchId = existing?.id ?? null
   // Where the last attempt placed each selected shift, for an answer given outside the transaction.
   let lastPlacements: { status: string; startsAt: Date }[] | null = null
@@ -941,6 +961,35 @@ export async function POST(req: Request) {
     }
   }
 
+  return signupAfterCommit({
+    outcome,
+    event,
+    eventId,
+    organizationId,
+    firstName,
+    lastName,
+    inviteToken,
+    groupLink,
+    tokens,
+    timeZone,
+    ownsEmail,
+  })
+}
+
+/** Step 5 (#1777): handle the committed outcome, side effects and public response. */
+async function signupAfterCommit({
+  outcome,
+  event,
+  eventId,
+  organizationId,
+  firstName,
+  lastName,
+  inviteToken,
+  groupLink,
+  tokens,
+  timeZone,
+  ownsEmail,
+}: SignupAfterCommitInput): Promise<NextResponse> {
   const { registrations, volunteerId, matchErased, outboxIds, updates, rosterChange } = outcome
   // Replacing a pending request frees its places (#1253): offer each to the waitlist, exactly like
   // a cancellation. Capacity is checked under the shift's lock, so a shift taken again by this very
