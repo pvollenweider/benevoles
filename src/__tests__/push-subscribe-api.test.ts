@@ -75,13 +75,14 @@ describe("POST /api/public/push", () => {
     expect(upsert).not.toHaveBeenCalled()
   })
 
-  it("404s for an unknown or non-active editToken", async () => {
+  it("404s for an unknown or no longer live editToken", async () => {
     findFirst.mockResolvedValue(null)
     const { POST } = await import("@/app/api/public/push/route")
     const res = await POST(post({ editToken: "nope", ...sub }))
     expect(res.status).toBe(404)
     expect(findFirst).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { editTokenHash: hashToken("nope"), status: "active" } }),
+      // Every live link opens the personal page and its button (#1802), not only a place.
+      expect.objectContaining({ where: { editTokenHash: hashToken("nope"), status: { in: ["active", "waiting", "offered", "requested"] } } }),
     )
     expect(upsert).not.toHaveBeenCalled()
   })
