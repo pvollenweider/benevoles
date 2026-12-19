@@ -83,6 +83,7 @@ import { contactChanges, type ContactChange, type SignupUpdates } from "@/lib/si
 import { judgeDutyChange, lockWorkloadShared, readWorkloadGate, readWorkloadPerson, reproducibleFrom, withPlaceNames, workloadRefusalBody, WorkloadRefusalError } from "@/lib/workload-guard"
 import { clearShiftDeclines } from "@/lib/shift-decline-clear"
 import { WORKLOAD_PRIVATE_REFUSAL, type DutyShift, type WorkloadFinding, type WorkloadPerson } from "@/lib/workload-policy"
+import { emailEqualsInsensitive } from "@/lib/email-lookup"
 
 const schema = z.object({
   eventId: z.string().max(SIGNUP_ID_MAX),
@@ -294,7 +295,7 @@ export async function POST(req: Request) {
   // Case-insensitive: addresses stored before normalization (#310) may still have capitals
   // (case-only duplicates left for manual review); `email` itself is already normalized.
   const existing = await prisma.volunteer.findFirst({
-    where: { email: { equals: email, mode: "insensitive" }, organizationId },
+    where: { email: emailEqualsInsensitive(email), organizationId },
     select: { id: true },
   })
   let ownsEmail = false
@@ -921,7 +922,7 @@ export async function POST(req: Request) {
       if (isUniqueViolation(e)) {
         // Our transaction rolled back; the duplicate belongs to a volunteer that exists
         // independently of it (created before, or by a concurrent sign-up).
-        const owner = await prisma.volunteer.findFirst({ where: { email: { equals: email, mode: "insensitive" }, organizationId }, select: { id: true } })
+        const owner = await prisma.volunteer.findFirst({ where: { email: emailEqualsInsensitive(email), organizationId }, select: { id: true } })
         const step = uniqueViolationStep({ ownerFound: owner != null, ownsEmail, attempt })
         if (!owner || step === "refuse") return refuse(duplicateSignupRefusal())
         if (step === "already_registered") return alreadyRegistered(owner.id, eventId)

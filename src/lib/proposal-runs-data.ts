@@ -7,7 +7,7 @@ import { readAnswersForFit, readAvailabilityGate } from "./availability-assist-d
 import { DEFAULT_PROPOSAL_SEED, inputParts, type InputPart, type ProposalConfig } from "./proposal-config"
 import { DEFAULT_PROPOSAL_BUDGET, PROPOSAL_INPUT_VERSION, type ProposalInput, type ProposalPerson, type ProposalShift } from "./proposal-input"
 import type { OrgScopedPrisma } from "./prisma-org"
-import { COMMITTED_STATUSES, LIVE_STATUSES, OCCUPYING_STATUSES, type Tx } from "./registration-capacity"
+import { BOOKED_STATUSES, COMMITTED_STATUSES, OCCUPYING_STATUSES, type Tx } from "./registration-capacity"
 import { roleLimits } from "./role-limit"
 import { reservedRoles } from "./role-reservation"
 import { reservedAnswerConditions } from "./role-answer"
@@ -94,7 +94,7 @@ export async function buildProposalSnapshot(db: Db, eventId: string, config: Pro
   const ids = people.map((p) => p.id)
 
   const [regs, drafts, answers, limits, targets, questionAnswers] = await Promise.all([
-    db.registration.findMany({ where: { eventId, status: { in: [...LIVE_STATUSES] } }, select: { volunteerId: true, shiftId: true, status: true }, orderBy: { id: "asc" } }),
+    db.registration.findMany({ where: { eventId, status: { in: [...BOOKED_STATUSES] } }, select: { volunteerId: true, shiftId: true, status: true }, orderBy: { id: "asc" } }),
     db.draftAssignment.findMany({ where: { eventId, status: "draft" }, select: { id: true, revision: true, shiftId: true, volunteerId: true, source: true, locked: true }, orderBy: { id: "asc" } }),
     readAnswersForFit(db as never, eventId, ids),
     db.eventVolunteerLimit.findMany({ where: { eventId, volunteerId: { in: ids } }, select: { volunteerId: true, values: true } }),
