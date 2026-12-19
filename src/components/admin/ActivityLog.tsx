@@ -126,6 +126,7 @@ export default function ActivityLog() {
       // with the old cursor, and a failed load never leaves the old list under the new filter.
       setEntries([])
       setNextCursor(null)
+      setLoadingMore(false)
       setLoading(true)
       setError(null)
       setLoadMoreError(null)
@@ -144,9 +145,8 @@ export default function ActivityLog() {
         })
         .catch(() => {
           if (seq !== listSeq.current) return
+          // The list is empty now, so the alert below renders and speaks: no second announcement.
           setError("Impossible de charger le journal d'activité.")
-          setAnnouncement("")
-          requestAnimationFrame(() => { setAnnouncement("Impossible de charger le journal d'activité.") })
         })
         .finally(() => { if (seq === listSeq.current) setLoading(false) })
     })
@@ -172,7 +172,7 @@ export default function ActivityLog() {
       setAnnouncement("")
       requestAnimationFrame(() => { setAnnouncement("Impossible de charger la suite du journal.") })
     } finally {
-      setLoadingMore(false)
+      if (seq === listSeq.current) setLoadingMore(false)
     }
   }
 

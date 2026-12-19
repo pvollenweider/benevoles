@@ -63,9 +63,12 @@ export default function EventLogExplorer({ eventId, initialSince = "" }: { event
   const fetchEntries = useCallback(async (cursor?: string) => {
     const seq = cursor ? listSeq.current : ++listSeq.current
     const stale = () => seq !== listSeq.current
-    // A new filter's list drops the previous cursor: « Charger plus » never sends the new filter
-    // with the old one.
-    if (!cursor) setNextCursor(null)
+    // A new filter's list drops the previous list and cursor: « Chargement… » shows, and
+    // « Charger plus » never sends the new filter with the old cursor.
+    if (!cursor) {
+      setNextCursor(null)
+      setEntries([])
+    }
     setLoading(true)
     setError(null)
     const params = logQueryParams({ entityType, actorType, action, since, until }, cursor)
