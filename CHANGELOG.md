@@ -24,6 +24,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Pages vidéo et variantes Markdown** : le catalogue des vidéos et les textes servis aux assistants (`.md`, `llms-full.txt`) sont lus une fois au démarrage au lieu d'être relus depuis le disque à chaque page vue, environ trois fois par page vidéo (#1850).
 - **Arrêt d'une permanence** : les dates sont revérifiées au moment d'arrêter ; une inscription arrivée entre-temps n'est plus supprimée avec sa date (le changement est refusé, à recharger), une date avec une affectation en brouillon est annulée au lieu d'être supprimée, et la liste d'attente d'une date annulée l'est avec elle (#1787).
 - **Dates d'un événement** : raccourcir la période est refusé tant qu'un créneau non annulé tomberait en dehors ; le message donne les jours à déplacer ou annuler d'abord, et le formulaire garde les dates enregistrées (#1786).
 - **Confirmation d'inscription par email** : un téléphone laissé vide dans le formulaire n'efface plus celui que l'organisation connaissait déjà ; un numéro saisi le remplace toujours (#1785).
