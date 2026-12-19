@@ -24,6 +24,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Annulation d'un créneau** : la liste d'attente, une place proposée pas encore acceptée et une inscription en attente de confirmation par email sont annulées avec le créneau ; aucune ne peut plus devenir une place sur un créneau annulé (#1784).
 - **Jour J, ajouter un besoin** (#1658) : quand le serveur enregistre le créneau mais que la réponse arrive vide, la page ne plante plus. Elle relit le tableau, comme après une coupure du réseau, puis confirme que le créneau est affiché ou propose de réessayer. Le créneau n'est créé qu'une seule fois.
 - **Inscription publique** (#1774) : un refus lié à une question archivée ou introuvable n'expose plus son identifiant ; le cas est signalé, et une question utilisée par un poste (même annulé) ne peut pas être supprimée ou rendue invalide. <!-- interne -->
 
