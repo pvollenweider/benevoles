@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { prisma } from "./prisma"
+import { reportError } from "./report-error"
 import { decryptValue, encryptValue, keyring, needsReencryption } from "./token-vault"
 
 /**
@@ -106,6 +107,10 @@ export async function encryptLegacyTokens(opts: { batchSize?: number; maxBatches
 
   const encrypted = { registrations: 0, sectorLeaders: 0, memberInvites: 0, availabilityRequests: 0, orgLinks: 0 }
   const reencrypted = { registrations: 0, sectorLeaders: 0, memberInvites: 0, availabilityRequests: 0, orgLinks: 0, adminTotpSecrets: 0, adminTotpPending: 0 }
+  // Values that cannot be read (#1803): under a key no longer configured, or corrupt. Counted and
+  // skipped, never fatal: one of them used to stop every table after it, every night, and the key
+  // rotation never finished.
+  const unreadable = { registrations: 0, sectorLeaders: 0, memberInvites: 0, availabilityRequests: 0, orgLinks: 0, adminTotpSecrets: 0, adminTotpPending: 0 }
 
   for (const t of tables) {
     for (let i = 0; t.legacy && i < maxBatches; i++) {
@@ -116,12 +121,28 @@ export async function encryptLegacyTokens(opts: { batchSize?: number; maxBatches
     }
     for (let i = 0; i < maxBatches; i++) {
       const rows = (await t.encrypted(batchSize, prefix)).filter((r) => r.value && needsReencryption(r.value, ring))
+      let progress = 0
       for (const r of rows) {
-        reencrypted[t.name] += await t.update(r.id, { enc: r.value! }, encryptValue(decryptValue(r.value!, ring), ring)!)
+        let clear: string
+        try {
+          clear = decryptValue(r.value!, ring)
+        } catch {
+          unreadable[t.name]++
+          continue
+        }
+        const done = await t.update(r.id, { enc: r.value! }, encryptValue(clear, ring)!)
+        reencrypted[t.name] += done
+        progress += done
       }
-      if (rows.length < batchSize) break
+      // A batch of unreadable rows only comes back the same: stop this table, not the job.
+      if (rows.length < batchSize || progress === 0) break
     }
   }
 
-  return { enabled: true as const, keyId: ring.current.id, encrypted, reencrypted }
+  const stuck = Object.entries(unreadable).filter(([, n]) => n > 0)
+  if (stuck.length > 0) {
+    // Counts and table names only: never a value.
+    reportError("token.encryption.unreadable")(new Error(`Unreadable encrypted values: ${stuck.map(([name, n]) => `${name}=${n}`).join(", ")}`))
+  }
+  return { enabled: true as const, keyId: ring.current.id, encrypted, reencrypted, unreadable }
 }

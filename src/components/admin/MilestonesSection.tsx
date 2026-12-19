@@ -11,7 +11,7 @@ import { focusFirstAvailable, type FocusCandidate } from "@/lib/focus-return"
 import { dueDateInputValue, isMilestoneOverdue, milestoneChanges, MILESTONE_TITLE_MAX, ownerOptionLabel, ownerOptions, replaceMilestone, sortMilestones, validateMilestoneInput, type OwnerOption } from "@/lib/milestones"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import FormStatus from "@/components/FormStatus"
-import { requestJson, useSubmit } from "@/lib/use-submit"
+import { CONNECTION_ERROR, requestJson, useSubmit } from "@/lib/use-submit"
 import { outcomeClass } from "@/lib/status-message"
 
 export type MilestoneRow = {
@@ -274,7 +274,7 @@ export default function MilestonesSection({
   async function runRemove(milestone: MilestoneRow) {
     setRemoving(true)
     setRemoveError(null)
-    const outcome = await requestJson(() => fetch(`/api/admin/events/${eventId}/milestones/${milestone.id}`, { method: "DELETE" }), `Impossible de supprimer le jalon « ${milestone.title} ».`)
+    const outcome = await requestJson(() => fetch(`/api/admin/events/${eventId}/milestones/${milestone.id}`, { method: "DELETE" }), `Impossible de supprimer le jalon « ${milestone.title} ».`, CONNECTION_ERROR)
     setRemoving(false)
     if (!outcome.ok) { setRemoveError(outcome.error); return }
     // The row's button that opened the dialog disappears with it: park the focus on the outcome.

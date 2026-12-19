@@ -11,6 +11,7 @@ import { z } from "zod"
 import { rateLimit, getClientIp } from "@/lib/rate-limit"
 import { reportError } from "@/lib/report-error"
 import { registrationToken } from "@/lib/token-vault"
+import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { isAllowedPushEndpoint } from "@/lib/push-endpoint"
 
 const schema = z.object({
@@ -36,10 +37,11 @@ export async function POST(req: Request) {
 
   const { editToken, endpoint, auth, p256dh } = parsed.data
 
-  // Same rule as GET /api/public/registrations/[token]: only an active registration's token
-  // opens the volunteer's page, so only that token can subscribe.
+  // Same rule as GET /api/public/registrations/[token] (#1803): every live registration's link
+  // opens the volunteer's page (#374: waiting, offered and requested too), and the page offers the
+  // button, so each can subscribe. Reminders still go to places only.
   const registration = await prisma.registration.findFirst({
-    where: { ...registrationToken.where(editToken), status: "active" },
+    where: { ...registrationToken.where(editToken), status: { in: [...LIVE_STATUSES] } },
     select: { volunteerId: true, event: { select: { organization: { select: ORG_LIFECYCLE_SELECT } } } },
   })
   if (!registration) {
@@ -56,7 +58,7 @@ export async function POST(req: Request) {
   const attached = await prisma.$transaction(async (tx) => {
     const rows = await tx.$queryRaw<{ erasedAt: Date | null }[]>`SELECT "erasedAt" FROM "Volunteer" WHERE id = ${volunteerId} FOR UPDATE`
     if (rows.length === 0 || rows[0].erasedAt) return false
-    const stillValid = await tx.registration.findFirst({ where: { ...registrationToken.where(editToken), status: "active", volunteerId }, select: { id: true } })
+    const stillValid = await tx.registration.findFirst({ where: { ...registrationToken.where(editToken), status: { in: [...LIVE_STATUSES] }, volunteerId }, select: { id: true } })
     if (!stillValid) return false
     await tx.pushSubscription.upsert({
       where: { endpoint_volunteerId: { endpoint, volunteerId } },

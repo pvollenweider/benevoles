@@ -45,12 +45,13 @@ export const PUBLIC_TRIGGERED: readonly NotificationKind[] = ["password_reset", 
 
 /**
  * Public kinds whose per-recipient cap is taken when the request is made, not at delivery: a
- * password reset (src/lib/password-recovery.ts). Each request replaces the account's reset link,
+ * password reset (src/lib/password-recovery.ts) and a space reactivation (#1792,
+ * src/app/api/public/org-reactivation/request/route.ts). Each request replaces the account's link,
  * so a request over the cap must be refused before it does, never by dropping its email
  * afterwards: that would leave the account with a link nobody received. Delivery then skips this
  * window for them (the email was already counted), the other windows still apply.
  */
-export const RECIPIENT_CAP_AT_REQUEST: readonly NotificationKind[] = ["password_reset"]
+export const RECIPIENT_CAP_AT_REQUEST: readonly NotificationKind[] = ["password_reset", "org_reactivation"]
 
 /** The per-recipient window of a public kind, shared by the delivery and the request-time cap. */
 export function recipientWindowKey(email: string, kind: NotificationKind): string {
