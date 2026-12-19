@@ -24,6 +24,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Inscriptions (organisateurs)** : retirer une inscription ne touche plus qu'une place réelle (jamais une demande refusée ou une place en liste d'attente, qui recevait un email « retiré ») et un créneau reste complet tant que ses places sont tenues ; un ajout manuel refusé ne laisse plus de fiche membre derrière lui (#1800).
 - **Propositions et brouillons d'affectation** : une inscription en attente de sa confirmation par email compte comme une place prise et un engagement de la personne ; une proposition ne la double plus et la publication d'un brouillon sur ce créneau est refusée proprement au lieu d'échouer (#1782).
 - **Adresse email avec un « _ »** : une inscription, un renvoi de lien, une invitation, une fusion ou un effacement de membre ne confondent plus `marie_dupont@…` avec `marie.dupont@…` : la recherche sans tenir compte de la casse compare l'adresse exacte (#1780).
 - **Jour J, ajouter un besoin** (#1658) : quand le serveur enregistre le créneau mais que la réponse arrive vide, la page ne plante plus. Elle relit le tableau, comme après une coupure du réseau, puis confirme que le créneau est affiché ou propose de réessayer. Le créneau n'est créé qu'une seule fois.
