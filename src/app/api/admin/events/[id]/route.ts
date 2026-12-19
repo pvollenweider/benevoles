@@ -5,7 +5,7 @@ import { canPublish, PUBLICATION_PENDING_ERROR } from "@/lib/org-approval"
 import { NextResponse } from "next/server"
 import { localDateTimeToUtc, orgTimeZone } from "@/lib/time-zone"
 import { isValidWindow, localInputToUtc, WINDOW_ORDER_ERROR } from "@/lib/registration-window"
-import { civilDateSchema, DATE_ORDER_ERROR, isOrderedPeriod } from "@/lib/civil-date"
+import { civilDateSchema, DATE_ORDER_ERROR, isOrderedPeriod, shiftsOutsidePeriodError } from "@/lib/civil-date"
 import { COORDINATE_PAIR_ERROR, isCoordinatePair } from "@/lib/map-link"
 import { ACCENT_KEYS } from "@/lib/event-accent"
 import { SHIFT_VIEW_SETTINGS } from "@/lib/shift-view"
@@ -27,6 +27,9 @@ import { cancelDeadlineSchema } from "@/lib/cancel-deadline-schema"
 import { eventDatesRefusalBody, eventDatesWorkloadCheck, type PersonFindings } from "@/lib/workload-policy-data"
 
 /** Raised inside the date change's transaction to roll it back (#1171, days-off rule). */
+/** New dates that leave live shifts outside the period (#1786); the message names the days. */
+class EventDatesOutsideError extends Error {}
+
 class EventDatesRefusal extends Error {
   constructor(readonly people: PersonFindings[]) { super("Workload protection refuses the new dates") }
 }
@@ -141,6 +144,9 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     const datesChange = (data.startDate && data.startDate !== owned.startDate.toISOString().slice(0, 10)) || (data.endDate && data.endDate !== owned.endDate.toISOString().slice(0, 10))
     const event = datesChange
       ? await db.$transaction(async (tx) => {
+        const live = await tx.shift.findMany({ where: { eventId: id, status: { not: "cancelled" } }, select: { date: true } })
+        const outside = shiftsOutsidePeriodError(live.map((s) => s.date.toISOString().slice(0, 10)), nextStart, nextEnd)
+        if (outside) throw new EventDatesOutsideError(outside)
         const refused = await eventDatesWorkloadCheck(tx, id, { startDate: nextStart, endDate: nextEnd })
         if (refused.length > 0) throw new EventDatesRefusal(refused)
         const updated = await tx.event.update({ where: { id }, data: updateData })
@@ -188,6 +194,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
     return NextResponse.json(event)
   } catch (err) {
+    if (err instanceof EventDatesOutsideError) return NextResponse.json({ error: err.message, code: "shifts_outside_dates" }, { status: 409 })
     if (err instanceof EventDatesRefusal) return NextResponse.json(eventDatesRefusalBody(err.people), { status: 409 })
     // Not in the response: details can name tables or constraints. The log line keeps a code and the
     // scrubbed message only, never the raw error with the event's fields (src/lib/report-error.ts).
