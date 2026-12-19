@@ -14,7 +14,7 @@ import { cachedSocialCard } from "@/lib/social-card-cache"
 // it can't shadow an organisation's event, and a route handler rather than the opengraph-image
 // convention gives each card a stable URL, the same in og:image and twitter:image. The cards only
 // show text from the sources shipped in the image (content/guide/, src/lib/doc-pages.ts); every other
-// path is a 404. Drawn at run time and kept per path (src/lib/social-card-cache.ts, #1802), so the
+// path is a 404. Drawn at run time and kept per path (src/lib/social-card-cache.ts, #1803), so the
 // instance's SITE_NAME shows: rendered at build, it was always the project's name.
 export const dynamic = "force-dynamic"
 

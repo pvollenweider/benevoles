@@ -96,7 +96,7 @@ describe("sector leader routes return the allow-list only (#1009)", () => {
     m.db = {
       event: { findFirst: vi.fn(async () => ({ id: "evt-1", title: "Festival", organization: { slug: "org-a" } })) },
       sectorLeader: { findMany: answers(() => [leaderRow()]), findFirst: vi.fn(async () => null), create: answers(leaderRow), delete: vi.fn() },
-      // The poste exists (#1802).
+      // The poste exists (#1803).
       shift: { findFirst: vi.fn(async () => ({ id: "shift-1" })) },
       $transaction: async (fn: (tx: unknown) => unknown) => fn(m.db),
     }

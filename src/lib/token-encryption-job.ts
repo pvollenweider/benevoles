@@ -107,7 +107,7 @@ export async function encryptLegacyTokens(opts: { batchSize?: number; maxBatches
 
   const encrypted = { registrations: 0, sectorLeaders: 0, memberInvites: 0, availabilityRequests: 0, orgLinks: 0 }
   const reencrypted = { registrations: 0, sectorLeaders: 0, memberInvites: 0, availabilityRequests: 0, orgLinks: 0, adminTotpSecrets: 0, adminTotpPending: 0 }
-  // Values that cannot be read (#1802): under a key no longer configured, or corrupt. Counted and
+  // Values that cannot be read (#1803): under a key no longer configured, or corrupt. Counted and
   // skipped, never fatal: one of them used to stop every table after it, every night, and the key
   // rotation never finished.
   const unreadable = { registrations: 0, sectorLeaders: 0, memberInvites: 0, availabilityRequests: 0, orgLinks: 0, adminTotpSecrets: 0, adminTotpPending: 0 }

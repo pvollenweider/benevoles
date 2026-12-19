@@ -160,7 +160,7 @@ describe("runAddressAlerts", () => {
     expect(db.jobRun.mock.invocationCallOrder[0]).toBeLessThan(db.record.mock.invocationCallOrder[0])
   })
 
-  it("starts where the last successful window ended, even after a failed run (#1802)", async () => {
+  it("starts where the last successful window ended, even after a failed run (#1803)", async () => {
     // The failed run at 10:00 overwrote startedAt but left the summary of the 09:00 success.
     db.jobRun.mockResolvedValue({ startedAt: new Date("2026-11-27T10:00:00Z"), summary: { queued: 0, windowEnd: "2026-11-27T09:00:00.000Z" } })
     await runAddressAlerts(now)
@@ -176,7 +176,7 @@ describe("runAddressAlerts", () => {
   })
 })
 
-describe("enqueueAddressAlerts with one organisation failing (#1802)", () => {
+describe("enqueueAddressAlerts with one organisation failing (#1803)", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     db.organization.mockResolvedValue({ timeZone: "Europe/Zurich", notificationSettings: null })

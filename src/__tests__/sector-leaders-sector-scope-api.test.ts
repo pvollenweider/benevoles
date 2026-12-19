@@ -18,7 +18,7 @@ const queryRaw = vi.hoisted(() => vi.fn())
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     sectorLeader: { findFirst, create },
-    // The poste exists (#1802).
+    // The poste exists (#1803).
     shift: { findFirst: vi.fn().mockResolvedValue({ id: "shift-1" }) },
     eventLog: { create: vi.fn().mockResolvedValue({ id: "log" }) },
     volunteer: { findFirst: vi.fn().mockResolvedValue(null), update: vi.fn() },

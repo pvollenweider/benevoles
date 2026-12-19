@@ -37,7 +37,7 @@ export async function POST(req: Request) {
 
   const { editToken, endpoint, auth, p256dh } = parsed.data
 
-  // Same rule as GET /api/public/registrations/[token] (#1802): every live registration's link
+  // Same rule as GET /api/public/registrations/[token] (#1803): every live registration's link
   // opens the volunteer's page (#374: waiting, offered and requested too), and the page offers the
   // button, so each can subscribe. Reminders still go to places only.
   const registration = await prisma.registration.findFirst({

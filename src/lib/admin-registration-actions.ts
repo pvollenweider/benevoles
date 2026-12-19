@@ -326,7 +326,7 @@ export async function addSectorLeader(
   // The leader and their invite email commit together (#352).
   const write = () => db.$transaction(async (tx) => {
     let sectorName: string | null = null
-    // A poste of this event (#1802), like a question's poste: a typo never names a leader who would
+    // A poste of this event (#1803), like a question's poste: a typo never names a leader who would
     // silently get the volunteer list of a poste created later under that name.
     if (roleName) {
       const poste = await tx.shift.findFirst({ where: { eventId: ctx.event.id, roleName, status: { not: "cancelled" } }, select: { id: true } })
@@ -365,7 +365,7 @@ export async function addSectorLeader(
   try {
     result = await write()
   } catch (e) {
-    // Two requests at once (#1802): the second hits the unique index, it is the same « exists ».
+    // Two requests at once (#1803): the second hits the unique index, it is the same « exists ».
     if (!isUniqueViolation(e)) throw e
     const leader = await db.sectorLeader.findFirst({ where: { eventId: ctx.event.id, ...scopeWhere, email: input.email }, select: SECTOR_LEADER_ADMIN_SELECT })
     return { status: "exists" as const, leader }

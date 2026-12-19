@@ -5,7 +5,7 @@ const png = (byte: number) => new Response(new Uint8Array([byte]))
 
 beforeEach(() => clearSocialCardCache())
 
-describe("cachedSocialCard (#1802)", () => {
+describe("cachedSocialCard (#1803)", () => {
   it("draws a card once per path and serves the same bytes after", async () => {
     const draw = vi.fn(() => png(1))
     const first = await cachedSocialCard("/doc/admin", draw)

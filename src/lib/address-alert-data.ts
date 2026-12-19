@@ -137,7 +137,7 @@ export async function loadAddressAlerts(since: Date, now: Date = new Date()): Pr
 export async function enqueueAddressAlerts(since: Date, now: Date = new Date()): Promise<string[]> {
   const alerts = await loadAddressAlerts(since, now)
   const queued: string[] = []
-  // One organisation failing does not stop the others (#1802); the run still fails afterwards, so
+  // One organisation failing does not stop the others (#1803); the run still fails afterwards, so
   // its window is read again next time (the dedupe key keeps the sent ones from repeating).
   let failure: unknown = null
   for (const alert of alerts) {
@@ -178,7 +178,7 @@ async function enqueueAlertFor(alert: Awaited<ReturnType<typeof loadAddressAlert
 /**
  * One run, recorded as its own job: its window starts where the last successful run's window ended,
  * so two runs never report the same refusal and a missed or failed run is caught up by the next one
- * (#1802: a failed run used to move the window on, and its refusals were never alerted).
+ * (#1803: a failed run used to move the window on, and its refusals were never alerted).
  */
 export async function runAddressAlerts(now: Date = new Date()): Promise<string[]> {
   const previous = await prisma.jobRun.findUnique({ where: { job: "address-alerts" }, select: { startedAt: true, summary: true } })

@@ -127,7 +127,7 @@ describe("encryptLegacyTokens (#290, #313)", () => {
     expect(decryptValue(rotation.data.orgLinkTokenEnc, keyring())).toBe("org-old")
   })
 
-  it("skips a value it cannot read, counts it, and goes on with the other rows and tables (#1802)", async () => {
+  it("skips a value it cannot read, counts it, and goes on with the other rows and tables (#1803)", async () => {
     vi.stubEnv("TOKEN_ENCRYPTION_KEY", b64(newKey))
     vi.stubEnv("TOKEN_ENCRYPTION_KEY_ID", "k2")
     vi.stubEnv("TOKEN_ENCRYPTION_PREVIOUS_KEYS", `k1:${b64(oldKey)}`)
@@ -144,7 +144,7 @@ describe("encryptLegacyTokens (#290, #313)", () => {
     expect(m.regUpdateMany.mock.calls.map((c) => c[0].where.id)).toEqual(["r1"])
   })
 
-  it("stops a table whose batch is only unreadable values, instead of reading it again and again (#1802)", async () => {
+  it("stops a table whose batch is only unreadable values, instead of reading it again and again (#1803)", async () => {
     vi.stubEnv("TOKEN_ENCRYPTION_KEY", b64(newKey))
     vi.stubEnv("TOKEN_ENCRYPTION_KEY_ID", "k2")
     const lost = (id: string) => ({ id, editTokenEnc: encryptToken("x", randomBytes(32), "k0") })

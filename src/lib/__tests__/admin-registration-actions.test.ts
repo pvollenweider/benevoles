@@ -102,7 +102,7 @@ describe("addSectorLeader", () => {
     expect(m.sendNotification).toHaveBeenCalledWith(expect.objectContaining({ kind: "sector_leader_invite" }))
   })
 
-  it("refuses a poste the event does not have, and creates nothing (#1802)", async () => {
+  it("refuses a poste the event does not have, and creates nothing (#1803)", async () => {
     const create = vi.fn()
     const shiftFindFirst = vi.fn().mockResolvedValue(null)
     const db = { sectorLeader: { findFirst: vi.fn().mockResolvedValue(null), create }, shift: { findFirst: shiftFindFirst }, async $transaction(fn: (tx: unknown) => unknown) { return fn(this) } } as unknown as OrgScopedPrisma
@@ -113,7 +113,7 @@ describe("addSectorLeader", () => {
     expect(m.sendNotification).not.toHaveBeenCalled()
   })
 
-  it("answers « exists » when a parallel request created the same leader first (#1802)", async () => {
+  it("answers « exists » when a parallel request created the same leader first (#1803)", async () => {
     const existing = { id: "l1" }
     const findFirst = vi.fn().mockResolvedValueOnce(null).mockResolvedValueOnce(existing)
     const create = vi.fn().mockRejectedValue(Object.assign(new Error("Unique constraint failed"), { code: "P2002" }))
