@@ -9,7 +9,8 @@ const requireSuperAdminMock = vi.hoisted(() => vi.fn())
 vi.mock("@/lib/auth-guard", () => ({ requireSuperAdmin: requireSuperAdminMock }))
 
 const findUnique = vi.hoisted(() => vi.fn())
-vi.mock("@/lib/prisma", () => ({ prisma: { organization: { findUnique } } }))
+const operatorLogCreate = vi.hoisted(() => vi.fn())
+vi.mock("@/lib/prisma", () => ({ prisma: { organization: { findUnique }, operatorLog: { create: operatorLogCreate } } }))
 
 const setCookie = vi.hoisted(() => vi.fn())
 vi.mock("next/headers", () => ({ cookies: async () => ({ set: setCookie }) }))
@@ -31,10 +32,23 @@ describe("POST /api/super-admin/use-org/[id]", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://www.benevol.app")
-    requireSuperAdminMock.mockResolvedValue({ session: { user: { role: "super_admin" } } })
-    findUnique.mockResolvedValue({ id: "org-1" })
+    requireSuperAdminMock.mockResolvedValue({ session: { user: { role: "super_admin", id: "sa-1", name: "Opératrice" } } })
+    findUnique.mockResolvedValue({ id: "org-1", name: "Fête du village", slug: "fete-du-village" })
+    operatorLogCreate.mockResolvedValue({})
   })
   afterEach(() => vi.unstubAllEnvs())
+
+  it("records each entry in the operator's journal, before the cookie is set", async () => {
+    await post()
+    expect(operatorLogCreate).toHaveBeenCalledWith({ data: expect.objectContaining({ action: "organization.entered", actorId: "sa-1", entityType: "Organization", entityId: "org-1", target: expect.stringContaining("Fête du village") }) })
+    expect(operatorLogCreate.mock.invocationCallOrder[0]).toBeLessThan(setCookie.mock.invocationCallOrder[0])
+  })
+
+  it("does not switch when the journal cannot be written", async () => {
+    operatorLogCreate.mockRejectedValue(new Error("db down"))
+    await expect(post()).rejects.toThrow("db down")
+    expect(setCookie).not.toHaveBeenCalled()
+  })
 
   it("sets a Lax, httpOnly sa-org-id cookie", async () => {
     await post()

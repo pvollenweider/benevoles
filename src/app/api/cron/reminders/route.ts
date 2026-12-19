@@ -25,6 +25,7 @@ import { sendMilestoneOwnerReminders } from "@/lib/milestone-reminders"
 import { expireSwapRequests } from "@/lib/shift-swap-server"
 import { queueCustomRuleReminders } from "@/lib/reminder-rules-server"
 import { claimReminderGroup, releaseReminderGroup } from "@/lib/reminder-claims"
+import { formatCalendarDay } from "@/lib/utils"
 
 export const dynamic = "force-dynamic"
 
@@ -113,7 +114,7 @@ async function run(req: Request) {
       const shifts = group.registrations.map((r) => ({
         label: r.shift.label,
         roleName: r.shift.roleName,
-        date: r.shift.date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }),
+        date: formatCalendarDay(r.shift.date),
         startTime: r.shift.startTime,
         endTime: r.shift.endTime,
         // The event's day-of contact (#560) when the shift has none, and the role's sector leaders
