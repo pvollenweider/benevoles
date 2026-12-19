@@ -11,6 +11,7 @@ import { memberMayTake } from "./role-reservation"
 import { answerValuesMatch, type ReservedAnswerCondition } from "./role-answer"
 import { shiftsClash } from "./shift-overlap"
 import { materialTerms, type SwapShift } from "./shift-swaps"
+import { BOOKED_STATUSES, COMMITTED_STATUSES } from "./registration-capacity"
 import { spokenShift } from "./spoken-time"
 import { shiftsTooYoungFor } from "./utils"
 import { isoDay as day } from "./iso-day"
@@ -223,8 +224,10 @@ export type BatchInput = {
   overlapsAllowed?: boolean
 }
 
-const LIVE = new Set(["active", "waiting", "offered", "requested"])
-const COMMITTED = new Set(["active", "requested"])
+// The organisation's view (#1253): a reservation waiting for its email confirmation already holds
+// the place and commits the person, like the capacity rules count it.
+const LIVE = new Set<string>(BOOKED_STATUSES)
+const COMMITTED = new Set<string>(COMMITTED_STATUSES)
 
 const nameOf = (p: Pick<BatchPerson, "firstName" | "lastName">) => `${p.firstName} ${p.lastName}`.trim()
 /** « Bar, Soir, samedi… » → itself; « le créneau… » → « Le créneau… ». */
