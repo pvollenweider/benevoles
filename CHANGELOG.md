@@ -24,6 +24,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Outils de développement** : les tests d'intégration et les scripts de données de démonstration refusent une base qui n'est pas sur la machine (sauf `DISPOSABLE_DATABASE=1`), et la CI échoue si les tests d'intégration n'ont pas de base au lieu de les sauter tous (#1874).
 - **Fusion de membres** : l'aperçu montre toujours les derniers choix faits, même quand deux mises à jour se croisent, et la fusion applique les choix de l'aperçu affiché ; elle attend la fin de la mise à jour de l'aperçu (#1795).
 - **Limites d'envoi** : un email qui échoue temporairement (relais indisponible) ne compte plus dans les plafonds d'envoi ; des nouvelles tentatives ne retiennent plus les vrais emails de l'organisation jusqu'au lendemain (#1794).
 - **Rejets différés** : la lecture de la boîte des rejets commence par les messages les plus récents ; 200 messages laissés dans la boîte de réception (non rapprochés, réponses automatiques) n'empêchent plus de lire les nouveaux avis (#1793).
