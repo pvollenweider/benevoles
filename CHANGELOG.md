@@ -24,6 +24,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Inscriptions** : la confirmation par email n'échoue plus quand un organisateur a ajouté la personne entre-temps au créneau qu'elle attendait, et « Je ne peux pas » n'est plus enregistré pour un créneau qu'elle vient de prendre (#1799).
 - **Propositions et brouillons d'affectation** : une inscription en attente de sa confirmation par email compte comme une place prise et un engagement de la personne ; une proposition ne la double plus et la publication d'un brouillon sur ce créneau est refusée proprement au lieu d'échouer (#1782).
 - **Adresse email avec un « _ »** : une inscription, un renvoi de lien, une invitation, une fusion ou un effacement de membre ne confondent plus `marie_dupont@…` avec `marie.dupont@…` : la recherche sans tenir compte de la casse compare l'adresse exacte (#1780).
 - **Jour J, ajouter un besoin** (#1658) : quand le serveur enregistre le créneau mais que la réponse arrive vide, la page ne plante plus. Elle relit le tableau, comme après une coupure du réseau, puis confirme que le créneau est affiché ou propose de réessayer. Le créneau n'est créé qu'une seule fois.
