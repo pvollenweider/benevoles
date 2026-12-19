@@ -182,7 +182,7 @@ Avec `.env.development.example`, le super admin est `admin@local` / `admin`.
 
 - `npm run screenshots` (`scripts/screenshots.mjs`) : `BASE_URL` (défaut `http://localhost:3200`), `DEMO_ORG` (défaut `default`), `ORG_ADMIN_EMAIL` / `ORG_ADMIN_PASSWORD` (connexion admin), `ONLY` (liste de captures séparées par des virgules), `PUBLIC_ONLY` (pages publiques seules).
 - Playwright : `E2E_PORT` (défaut `3100`), `PLAYWRIGHT_BASE_URL` (défaut `http://localhost:$E2E_PORT`), `MAILPIT_URL` (lecture des emails capturés, défaut `http://localhost:8026`), `CI` (une relance en cas d'échec, rapport GitHub, pas de réutilisation d'un serveur existant), `DIGEST_DELAY_SECONDS=0` pour que les emails groupés partent sans attendre (voir plus haut).
-- `npm run test:integration` : `DATABASE_URL` d'un PostgreSQL jetable. Les tests d'intégration et les scripts de données de démonstration (`scripts/seed-demo*.ts`, `scripts/e2e-seed-release-check.ts`) refusent une base qui n'est pas sur la machine (`localhost`, `127.0.0.1`, `::1`, `host.docker.internal`, une redirection de port compte) ; `DISPOSABLE_DATABASE=1` les autorise sur une autre base jetable. En CI, une `DATABASE_URL` absente fait échouer les tests d'intégration au lieu de les sauter.
+- `npm run test:integration` : `DATABASE_URL` d'un PostgreSQL jetable. Les tests d'intégration et les scripts de données de démonstration (`scripts/seed-demo*.ts`, `scripts/e2e-seed-release-check.ts`) refusent une base qui n'est pas sur la machine (`localhost`, `127.0.0.1`, `::1`, `host.docker.internal`, une redirection de port compte) ; `DISPOSABLE_DATABASE` à `1` les autorise sur une autre base jetable. En CI, une `DATABASE_URL` absente fait échouer les tests d'intégration au lieu de les sauter.
 
 ## Secrets Kubernetes
 
