@@ -9,10 +9,9 @@ import { randomBytes } from "crypto"
 import { z } from "zod"
 import { hashToken } from "@/lib/token-hash"
 import { validationError } from "@/lib/api-error"
-import { isReservedOrgSlug } from "@/lib/org-subdomain"
 import { configuredAppUrl } from "@/lib/urls"
 import { initialReplyToEmail } from "@/lib/org-reply-to"
-import { slugify } from "@/lib/signup"
+import { uniqueOrgSlug } from "@/lib/org-slug-server"
 
 const createOrgSchema = z.object({
   name: z.string().min(1).max(100),
@@ -62,14 +61,10 @@ export async function POST(req: Request) {
   }
   const { name, adminEmail, adminName } = parsed.data
 
-  // Build a unique slug
-  const baseSlug = slugify(name)
-  let slug = baseSlug
-  let suffix = 1
-  // A name like « Medias » must not take a reserved subdomain: suffixed like a taken slug.
-  while (isReservedOrgSlug(slug) || (await db.organization.findUnique({ where: { slug } }))) {
-    slug = `${baseSlug}-${suffix++}`
-  }
+  // The same free subdomain as a self-service sign-up (#1791): never a reserved one, never one
+  // another organisation used to have (its old links and QR codes), « association » when the name
+  // gives none.
+  const slug = await uniqueOrgSlug(name, db)
 
   // Check admin email is not already taken
   const existingAdmin = await db.adminUser.findUnique({ where: { email: adminEmail } })

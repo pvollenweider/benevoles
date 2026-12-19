@@ -14,6 +14,8 @@ const volunteerUpdate = vi.hoisted(() => vi.fn())
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     sectorLeader: { findMany, findFirst, create },
+    // The poste exists (#1803).
+    shift: { findFirst: vi.fn().mockResolvedValue({ id: "shift-1" }) },
     eventLog: { create: logCreate },
     volunteer: { findFirst: volunteerFindFirst, update: volunteerUpdate },
     async $transaction(fn: (tx: unknown) => unknown) { return fn(this) },
