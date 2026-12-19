@@ -4,7 +4,7 @@ vi.mock("@/lib/shift-swap-server", () => ({ endSwapsIn: vi.fn(), endSwapsAfter: 
 
 const tx = vi.hoisted(() => ({
   shift: { update: vi.fn(), count: vi.fn() },
-  registration: { update: vi.fn() },
+  registration: { update: vi.fn(), findMany: vi.fn().mockResolvedValue([]), updateMany: vi.fn() },
   event: { updateMany: vi.fn() },
 }))
 vi.mock("@/lib/prisma", () => ({ prisma: { $transaction: (fn: (t: unknown) => unknown) => fn(tx) } }))
