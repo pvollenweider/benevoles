@@ -345,6 +345,25 @@ describe("EventForm: dates refused by the days-off rule (#1171, lot 2)", () => {
   })
 })
 
+describe("EventForm: dates refused because shifts would fall outside them (#1786)", () => {
+  afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); announceMock.mockClear() })
+
+  it("goes back to the saved dates and says which days, without the workload link nor touching the status", async () => {
+    vi.useFakeTimers()
+    const refusal = { error: "Des créneaux tombent en dehors des nouvelles dates (08.07.2031) : déplacez-les ou annulez-les d'abord.", code: "shifts_outside_dates" }
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 409, json: async () => refusal }))
+    render(<EventForm initialData={{ ...initialData, startDate: "2031-07-03", endDate: "2031-07-08" }} />)
+
+    const end = screen.getByLabelText(/Date fin/)
+    fireEvent.change(end, { target: { value: "2031-07-07" } })
+    await debounce()
+    expect(end).toHaveValue("2031-07-08")
+    expect(end).toHaveAccessibleDescription(/en dehors des nouvelles dates \(08\.07\.2031\)/)
+    expect(screen.queryByRole("link", { name: "Voir la protection des pauses et de la charge" })).toBeNull()
+    expect(screen.queryByText(/Le statut a été remis/)).toBeNull()
+  })
+})
+
 // « Créneaux qui se chevauchent » (#1467): a state line, one button, a confirmation before turning
 // it on, an amber note while on, and no dialog to turn it off.
 describe("EventForm — overlapping shifts control (#1467)", () => {
