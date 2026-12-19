@@ -352,13 +352,15 @@ export async function confirmSignupConfirmation(token: string, now: Date = new D
       }
 
       // The person's profile is theirs now (the email link proved the address). Only what the form
-      // carried: name, phone and birth date.
+      // carried: name, phone and birth date. A phone left empty is no answer (#1785): the form,
+      // sent without proof of the address, never showed the stored one, so it is kept.
+      const phone = current.phone?.trim()
       await tx.volunteer.update({
         where: { id: current.volunteerId },
         data: {
           firstName: current.firstName,
           lastName: current.lastName,
-          phone: current.phone,
+          ...(phone ? { phone } : {}),
           ...(current.birthDate ? { birthDate: current.birthDate } : {}),
         },
       })
