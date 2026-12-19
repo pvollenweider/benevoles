@@ -69,6 +69,9 @@ const prismaMock = {
     create: vi.fn().mockResolvedValue({ id: "reg-new" }),
     count: vi.fn().mockResolvedValue(0),
     findFirst: vi.fn().mockResolvedValue(null),
+    // Cancelling a shift also cancels its waitlist and held places silently (#1784).
+    findMany: vi.fn().mockResolvedValue([]),
+    updateMany: vi.fn().mockResolvedValue({ count: 0 }),
     findUniqueOrThrow: vi.fn().mockResolvedValue({
       id: "reg-b",
       editToken: "tok-b",
