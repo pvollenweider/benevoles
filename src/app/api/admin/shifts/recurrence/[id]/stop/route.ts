@@ -7,11 +7,11 @@ import { civilDateSchema } from "@/lib/civil-date"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { notFoundResponse, validationError } from "@/lib/api-error"
-import { NOTIFIED_COMMITTED_STATUSES } from "@/lib/registration-capacity"
+import { BOOKED_STATUSES, NOTIFIED_COMMITTED_STATUSES, lockShifts } from "@/lib/registration-capacity"
 import { cancelShift } from "@/lib/shift-cancel"
 import { addDays } from "@/lib/shift-series"
 import { planStop } from "@/lib/shift-recurrence"
-import { loadRuleShifts } from "@/lib/shift-recurrence-data"
+import { loadRuleShifts, RULE_SHIFT_ORDER, RULE_SHIFT_SELECT, toRuleShifts } from "@/lib/shift-recurrence-data"
 
 const schema = z.object({
   from: civilDateSchema,
@@ -50,19 +50,44 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
 
   const ruleEnds = from <= rule.fromDate.toISOString().slice(0, 10)
-  const unpublished = await db.$transaction(async (tx) => {
-    await tx.shift.deleteMany({ where: { id: { in: plan.remove } } })
-    await tx.shift.updateMany({ where: { id: { in: plan.cancelQuiet } }, data: { status: "cancelled" } })
-    if (ruleEnds) await tx.shiftRecurrence.delete({ where: { id } })
-    else await tx.shiftRecurrence.update({ where: { id }, data: { untilDate: new Date(addDays(from, -1)) } })
-    // As for a cancelled shift: a published event never stays open on no shift at all. Dates
-    // with people are cancelled below (cancelShift does the same check for the last one).
-    if (plan.withPeople.length > 0) return false
-    const remaining = await tx.shift.count({ where: { eventId: rule.eventId, status: { not: "cancelled" } } })
-    if (remaining > 0) return false
-    const { count } = await tx.event.updateMany({ where: { id: rule.eventId, publicStatus: "published" }, data: { publicStatus: "draft" } })
-    return count > 0
-  })
+  const confirmed = new Set(plan.withPeople.map((s) => s.id))
+  let outcome: { applied: ReturnType<typeof planStop>; silent: { id: string; status: string; shiftId: string }[]; unpublished: boolean }
+  try {
+    outcome = await db.$transaction(async (tx) => {
+      // The plan again, under the shifts' lock (#1787): a sign-up or a draft made since the reading
+      // above is seen, so an empty date is never deleted with someone on it. A date that got people
+      // the organiser did not confirm stops the whole change.
+      await lockShifts(tx, shifts.map((s) => s.id))
+      const applied = planStop(toRuleShifts(await tx.shift.findMany({ where: { recurrenceId: id }, select: RULE_SHIFT_SELECT, orderBy: RULE_SHIFT_ORDER })), from)
+      if (applied.withPeople.some((s) => !confirmed.has(s.id))) throw new RuleChangedError()
+      await tx.shift.deleteMany({ where: { id: { in: applied.remove } } })
+      await tx.shift.updateMany({ where: { id: { in: applied.cancelQuiet } }, data: { status: "cancelled" } })
+      // The waitlist and a pending offer of a date cancelled quietly end with it, like a cancelled
+      // shift (#1784): no mission was confirmed to them, so nobody is emailed.
+      const silent = applied.cancelQuiet.length > 0
+        ? await tx.registration.findMany({ where: { shiftId: { in: applied.cancelQuiet }, status: { in: [...BOOKED_STATUSES] } }, select: { id: true, status: true, shiftId: true } })
+        : []
+      if (silent.length > 0) {
+        await tx.registration.updateMany({
+          where: { id: { in: silent.map((r) => r.id) } },
+          data: { status: "cancelled", waitingPosition: null, waitingOfferedAt: null, waitingExpiresAt: null },
+        })
+      }
+      if (ruleEnds) await tx.shiftRecurrence.delete({ where: { id } })
+      else await tx.shiftRecurrence.update({ where: { id }, data: { untilDate: new Date(addDays(from, -1)) } })
+      // As for a cancelled shift: a published event never stays open on no shift at all. Dates
+      // with people are cancelled below (cancelShift does the same check for the last one).
+      if (applied.withPeople.length > 0) return { applied, silent, unpublished: false }
+      const remaining = await tx.shift.count({ where: { eventId: rule.eventId, status: { not: "cancelled" } } })
+      if (remaining > 0) return { applied, silent, unpublished: false }
+      const { count } = await tx.event.updateMany({ where: { id: rule.eventId, publicStatus: "published" }, data: { publicStatus: "draft" } })
+      return { applied, silent, unpublished: count > 0 }
+    })
+  } catch (e) {
+    if (e instanceof RuleChangedError) return NextResponse.json({ error: RULE_CHANGED_ERROR, code: "rule_changed" }, { status: 409 })
+    throw e
+  }
+  const { applied: done, silent, unpublished } = outcome
 
   const actor = adminActor(guard.session)
   const stopLogId = await logEvent({
@@ -73,8 +98,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     entityId: id,
     changes: {
       from: { from: null, to: from },
-      removed: { from: null, to: plan.remove.length },
-      cancelled: { from: null, to: plan.cancelQuiet.length + plan.withPeople.length },
+      removed: { from: null, to: done.remove.length },
+      cancelled: { from: null, to: done.cancelQuiet.length + done.withPeople.length },
     },
   })
   if (unpublished) {
@@ -84,8 +109,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     })
   }
 
+  for (const reg of silent) {
+    await logEvent({
+      eventId: rule.eventId, actor, action: "registration.cancelled", entityType: "Registration", entityId: reg.id,
+      changes: { status: { from: reg.status, to: "cancelled" }, shiftId: { from: reg.shiftId, to: reg.shiftId } },
+      causedByLogId: stopLogId ?? undefined,
+    })
+  }
+
   let notified = 0
-  for (const s of plan.withPeople) {
+  for (const s of done.withPeople) {
     const shift = await db.shift.findFirst({
       where: { id: s.id },
       include: {
@@ -98,9 +131,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
 
   return NextResponse.json({
-    removed: plan.remove,
-    cancelled: [...plan.cancelQuiet, ...plan.withPeople.map((s) => s.id)],
+    removed: done.remove,
+    cancelled: [...done.cancelQuiet, ...done.withPeople.map((s) => s.id)],
     ruleDeleted: ruleEnds,
     notified,
   })
 }
+
+const RULE_CHANGED_ERROR = "Des inscriptions sont arrivées sur cette permanence entre-temps : rechargez la page et recommencez."
+
+/** The rule's dates got people since the organiser's confirmation (#1787): nothing is changed. */
+class RuleChangedError extends Error {}

@@ -68,6 +68,14 @@ describe("VideoPlayer — fallback on error (#644 accessibility review)", () => 
     expect(fallback).toHaveFocus()
   })
 
+  it("swaps to the fallback when the file is missing: the error fires on the <source>, and React hands it to the <video>'s onError (#1805, checked)", async () => {
+    render(<VideoPlayer title="Titre" mediaUrls={mediaUrls} />)
+    fireEvent.error(document.querySelector("video source")!)
+    await settle()
+    expect(document.querySelector("video")).toBeNull()
+    expect(screen.getByRole("status", { hidden: true })).toHaveTextContent("Vidéo bientôt disponible.")
+  })
+
   it("on error, never steals focus when focus was elsewhere on the page", async () => {
     render(
       <div>
