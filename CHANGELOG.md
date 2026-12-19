@@ -24,6 +24,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Dates d'un événement** : raccourcir la période est refusé tant qu'un créneau non annulé tomberait en dehors ; le message donne les jours à déplacer ou annuler d'abord, et le formulaire garde les dates enregistrées (#1786).
 - **Confirmation d'inscription par email** : un téléphone laissé vide dans le formulaire n'efface plus celui que l'organisation connaissait déjà ; un numéro saisi le remplace toujours (#1785).
 - **Fenêtres de l'administration** : sélectionner du texte dans un champ en relâchant le bouton hors de la fenêtre ne la ferme plus (et ne perd plus la saisie). Une coupure de connexion pendant une suppression, une annulation ou le lancement d'une proposition ne parle plus d'« enregistrer » ; pour l'écriture d'une proposition, le message dit qu'elle a peut-être eu lieu. Une action groupée sur les inscriptions dont la réponse est illisible ne laisse plus la liste bloquée : le message invite à recharger pour vérifier.
 - **Tâches de nuit et alertes** : une valeur chiffrée illisible (clé retirée trop tôt) n'arrête plus le rechiffrement des liens et des secrets ; elle est comptée et signalée, le reste continue. Une exécution des alertes d'adresse refusée qui échoue ne fait plus perdre les refus de sa fenêtre : la suivante reprend là où la dernière réussie s'est arrêtée, et une organisation en erreur n'empêche plus les autres d'être prévenues.
