@@ -16,7 +16,7 @@ import { logEvent, SYSTEM_ACTOR } from "@/lib/event-log"
 import { reportError } from "@/lib/report-error"
 import { deliverAfterResponse, enqueueNotifications } from "@/lib/notifications/outbox"
 import { buildSignupNotifications, type CreatedRegistration, type SignupShift } from "@/lib/signup-notifications"
-import { OCCUPYING_STATUSES, lockShifts } from "@/lib/registration-capacity"
+import { BOOKED_STATUSES, OCCUPYING_STATUSES, lockShifts } from "@/lib/registration-capacity"
 import { lockVolunteerRows, lockWorkloadShared, readWorkloadGate, checkDutyChange } from "@/lib/workload-guard"
 import { planPlacement } from "@/lib/registration-capacity"
 import { orgTimeZone } from "@/lib/time-zone"
@@ -267,6 +267,11 @@ export async function confirmSignupConfirmation(token: string, now: Date = new D
       for (const shiftId of current.waitlistShiftIds) {
         const shift = shiftById.get(shiftId)
         if (!shift || shift.status === "cancelled") continue
+        // Already on this shift (#1799): an organiser added the person between the request and the
+        // click. A second row would break the one-live-registration index and roll the whole
+        // confirmation back, at every retry.
+        const already = await tx.registration.findFirst({ where: { shiftId, volunteerId: current.volunteerId, status: { in: [...BOOKED_STATUSES] } }, select: { id: true } })
+        if (already) continue
         const occupied = await tx.registration.count({ where: { shiftId, status: { in: [...OCCUPYING_STATUSES] } } })
         const maxPos = await tx.registration.aggregate({
           where: { shiftId, status: { in: ["waiting", "offered"] } },
@@ -352,13 +357,15 @@ export async function confirmSignupConfirmation(token: string, now: Date = new D
       }
 
       // The person's profile is theirs now (the email link proved the address). Only what the form
-      // carried: name, phone and birth date.
+      // carried: name, phone and birth date. A phone left empty is no answer (#1785): the form,
+      // sent without proof of the address, never showed the stored one, so it is kept.
+      const phone = current.phone?.trim()
       await tx.volunteer.update({
         where: { id: current.volunteerId },
         data: {
           firstName: current.firstName,
           lastName: current.lastName,
-          phone: current.phone,
+          ...(phone ? { phone } : {}),
           ...(current.birthDate ? { birthDate: current.birthDate } : {}),
         },
       })
