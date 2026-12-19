@@ -18,6 +18,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Modifié
 
+- **Code** : la liste des statuts d'une inscription encore en cours est lue à un seul endroit au lieu d'être recopiée dans six fichiers (#1890).
 - Client HTTP/JSON partagé (`apiFetch`) et migration des trois composants pilotes d'administration (#1705).
 - **Analyse SonarQube locale sans faux positif** : les tris passent une fonction de comparaison explicite (`src/lib/sort-order.ts`), les jours de la semaine d'une récurrence se trient comme des nombres ; les expressions régulières qui lisent une saisie ou une donnée extérieure (adresses email, fins d'URL et de slug, en-têtes de rebond, coordonnées) sont réécrites en temps linéaire (`src/lib/trim-chars.ts`, `src/lib/email-format.ts`) ; les promesses non suivies sont marquées et les scripts sortent en erreur proprement. Les faux positifs vérifiés sont écartés par règle et par fichier dans `sonar-project.properties`, avec leur raison, listés dans `docs/qualite-sonarqube.md`. <!-- interne -->
 - **Page « Logiciel de planning pour bénévoles »** (#1769) : son titre de recherche et son introduction parlent aussi de gestion des bénévoles, et une question fréquente dit ce que cette gestion couvre et ce qu'elle ne couvre pas.

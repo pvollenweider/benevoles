@@ -19,6 +19,7 @@
 
 import type { ActionRecap } from "./action-recap"
 import { normalizeEmail } from "./email-address"
+import { LIVE_STATUSES } from "./registration-capacity"
 
 export const ERASED_FIRST_NAME = "Bénévole"
 export const ERASED_LAST_NAME = "effacé"
@@ -131,7 +132,7 @@ export interface ErasurePlan {
   }
 }
 
-const LIVE = new Set(["active", "waiting", "offered", "requested"])
+const LIVE = new Set<string>(LIVE_STATUSES)
 
 export class MemberErasureRefusedError extends Error {
   constructor(readonly eligibility: Extract<MemberErasureEligibility, { eligible: false }>) {

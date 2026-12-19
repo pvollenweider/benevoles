@@ -15,6 +15,7 @@
  */
 
 import { spokenTimeRange } from "./spoken-time"
+import { LIVE_STATUSES } from "./registration-capacity"
 
 export type DateLike = Date | string
 
@@ -49,7 +50,7 @@ export type ShiftDeclineState =
   | { kind: "registered"; status: string }
   | { kind: "declined"; declinedAt: Date }
 
-const LIVE_STATUSES = new Set(["active", "waiting", "offered", "requested"])
+const LIVE = new Set<string>(LIVE_STATUSES)
 
 /** The answer's date on this shift, or null. */
 export function declinedAtFor(declines: readonly ShiftDeclineRef[], volunteerId: string, shiftId: string): Date | null {
@@ -86,7 +87,7 @@ export function shiftDeclineState(input: {
 }): ShiftDeclineState {
   const { shift } = input
   if (shift.status === "cancelled") return { kind: "cancelled" }
-  const mine = input.registrations.find((r) => r.shiftId === shift.id && LIVE_STATUSES.has(r.status))
+  const mine = input.registrations.find((r) => r.shiftId === shift.id && LIVE.has(r.status))
   if (mine) return { kind: "registered", status: mine.status }
   if (input.declinedAt) return { kind: "declined", declinedAt: input.declinedAt }
   if (input.startsAt.getTime() <= input.now.getTime()) return { kind: "past" }
