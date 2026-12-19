@@ -401,14 +401,38 @@ export async function POST(req: Request) {
   }
   const answerProblems = answerConditionProblems(shifts, answerConditions, effectiveAnswers)
   if (answerProblems.length > 0) {
-    const labels = new Map(eventQuestions.map((q) => [q.id, q.label]))
-    const messages = answerProblems.map((p) => answerConditionRefusal(labels.get(p.condition.questionId) ?? p.condition.questionId, p.condition.answers))
+    const activeQuestionIds = new Set(eventQuestions.map((q) => q.id))
+    const inactiveQuestionIds = [...new Set(answerProblems
+      .map((p) => p.condition.questionId)
+      .filter((questionId) => !activeQuestionIds.has(questionId)))]
+    if (inactiveQuestionIds.length > 0) {
+      reportError("registration.reserved_question_inactive")(
+        new Error("A shift references an inactive reserved-answer question"),
+      )
+    }
+    const inactiveQuestions = inactiveQuestionIds.length > 0
+      ? await prisma.eventQuestion.findMany({
+          where: { eventId, id: { in: inactiveQuestionIds } },
+          select: { id: true, label: true },
+        })
+      : []
+    const labels = new Map([
+      ...eventQuestions.map((q) => [q.id, q.label] as const),
+      ...inactiveQuestions.map((q) => [q.id, q.label] as const),
+    ])
+    const messageForProblem = (p: typeof answerProblems[number]) => {
+      const label = labels.get(p.condition.questionId)
+      return label?.trim()
+        ? answerConditionRefusal(label, p.condition.answers)
+        : "Ce poste est réservé selon la réponse à une question qui n’est plus disponible."
+    }
+    const messages = answerProblems.map(messageForProblem)
     return refuse({
       status: 403,
       body: {
         error: messages.join(" "),
         reservedAnswerShiftIds: answerProblems.map((p) => p.shiftId),
-        questionErrors: answerProblems.map((p) => ({ questionId: p.condition.questionId, message: answerConditionRefusal(labels.get(p.condition.questionId) ?? p.condition.questionId, p.condition.answers) })),
+        questionErrors: answerProblems.map((p) => ({ questionId: p.condition.questionId, message: messageForProblem(p) })),
       },
     })
   }

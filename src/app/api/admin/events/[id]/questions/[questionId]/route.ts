@@ -98,12 +98,13 @@ export async function PATCH(req: Request, { params }: Params) {
 
   // A poste reserved by this question's answer (#962) keeps it a choice question asked to every
   // volunteer, with every accepted answer still among its choices. Refused with the poste's name.
-  // Only an edit that can change the condition reads the postes; a label or an unrelated field doesn't.
+  // Cancelled postes remain dependencies: they can be reopened later. Only an edit that can change
+  // the condition reads them; a label or an unrelated field doesn't.
   const touchesCondition = data.type !== undefined || data.options !== undefined || data.parentId !== undefined
     || data.displayScope !== undefined || data.displayRoleNames !== undefined
   if (touchesCondition) {
     const dependents = answerConditionDependents(await guard.db.shift.findMany({
-      where: { eventId: id, reservedQuestionId: questionId, status: { not: "cancelled" } },
+      where: { eventId: id, reservedQuestionId: questionId },
       select: { roleName: true, reservedQuestionId: true, reservedAnswers: true },
     }), questionId)
     if (dependents.length > 0) {
@@ -156,9 +157,10 @@ export async function DELETE(_req: Request, { params }: Params) {
   if (!existing) return notFoundResponse("Question introuvable")
 
   // A poste reserved by this question's answer (#962): deleting or archiving it would silently open
-  // the poste. Refused with the poste's name until its condition is removed.
+  // the poste. Cancelled postes count too because they can be reopened. Refused with the poste's
+  // name until its condition is removed.
   const dependents = answerConditionDependents(await guard.db.shift.findMany({
-    where: { eventId: id, reservedQuestionId: questionId, status: { not: "cancelled" } },
+    where: { eventId: id, reservedQuestionId: questionId },
     select: { roleName: true, reservedQuestionId: true, reservedAnswers: true },
   }), questionId)
   const deletionProblem = questionAnswerConditionDeletionProblem(dependents)

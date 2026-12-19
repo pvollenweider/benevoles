@@ -70,6 +70,22 @@ describe("questions admin API", () => {
     expect(dependent.eventQuestion.delete).not.toHaveBeenCalled()
   })
 
+  it("keeps cancelled postes as dependencies when editing or deleting their reserved question (#1774)", async () => {
+    const dependent = db()
+    dependent.shift.findMany.mockResolvedValue([{ roleName: "Navette", reservedQuestionId: "q1", reservedAnswers: ["S"], status: "cancelled" }])
+    guard.mockResolvedValue({ db: dependent, session: {} })
+    const { PATCH, DELETE } = await import("@/app/api/admin/events/[id]/questions/[questionId]/route")
+
+    expect((await PATCH(json("PATCH", { label: "Taille", type: "text" }), params)).status).toBe(409)
+    expect((await DELETE(json("DELETE"), params)).status).toBe(409)
+    expect(dependent.shift.findMany).toHaveBeenCalledWith({
+      where: { eventId: "evt-1", reservedQuestionId: "q1" },
+      select: { roleName: true, reservedQuestionId: true, reservedAnswers: true },
+    })
+    expect(dependent.eventQuestion.update).not.toHaveBeenCalled()
+    expect(dependent.eventQuestion.delete).not.toHaveBeenCalled()
+  })
+
   it("archives an answered question instead of deleting it, deletes an unanswered one", async () => {
     const answered = db({ findFirst: vi.fn().mockResolvedValue({ ...q, answers: [{ values: ["S"] }] }) })
     guard.mockResolvedValue({ db: answered, session: {} })

@@ -407,15 +407,51 @@ describe("POST /api/public/registrations — shift share link and reserved answe
     expect((await res.json()).error).toContain("déjà commencé")
   })
 
-  it("falls back to questionId when a reserved-answer question is not found in active eventQuestions", async () => {
+})
+
+describe("POST /api/public/registrations — inactive reserved questions (#1774)", () => {
+  it("uses an archived question's label in the refusal and reports the inactive condition", async () => {
     const { POST } = await import("@/app/api/public/registrations/route")
+    const logged = vi.fn()
+    m.reportError.mockReturnValue(logged)
+    m.questionFindMany
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ id: "q-archived", label: "Permis de conduire ?" }])
+    setupShifts([SHIFT({ reservedQuestionId: "q-archived", reservedAnswers: ["Oui"] })])
+
+    const res = await POST(makeRequest())
+    expect(res.status).toBe(403)
+    const data = await res.json()
+    expect(data.error).toContain("Permis de conduire ?")
+    expect(data.questionErrors[0].message).toContain("Permis de conduire ?")
+    expect(data.error).not.toContain("q-archived")
+    expect(m.questionFindMany).toHaveBeenLastCalledWith({
+      where: { eventId: "evt-1", id: { in: ["q-archived"] } },
+      select: { id: true, label: true },
+    })
+    expect(m.reportError).toHaveBeenCalledWith("registration.reserved_question_inactive")
+    expect(logged).toHaveBeenCalledWith(expect.any(Error))
+  })
+
+  it("uses a generic message and reports when the reserved question no longer exists", async () => {
+    const { POST } = await import("@/app/api/public/registrations/route")
+    const logged = vi.fn()
+    m.reportError.mockReturnValue(logged)
     setupShifts([SHIFT({ reservedQuestionId: "q-missing", reservedAnswers: ["Oui"] })])
+
     const res = await POST(makeRequest())
     expect(res.status).toBe(403)
     const data = await res.json()
     expect(data.reservedAnswerShiftIds).toEqual(["s1"])
-    // This pins the current message for the refactor; exposing the raw id is unwanted behavior tracked in #1774.
-    expect(data.questionErrors[0]).toMatchObject({ questionId: "q-missing", message: expect.stringContaining("q-missing") })
+    expect(data.error).toContain("question qui n’est plus disponible")
+    expect(data.questionErrors[0]).toMatchObject({
+      questionId: "q-missing",
+      message: expect.stringContaining("question qui n’est plus disponible"),
+    })
+    expect(data.error).not.toContain("q-missing")
+    expect(data.questionErrors[0].message).not.toContain("q-missing")
+    expect(m.reportError).toHaveBeenCalledWith("registration.reserved_question_inactive")
+    expect(logged).toHaveBeenCalledWith(expect.any(Error))
   })
 })
 
