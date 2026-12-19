@@ -24,6 +24,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Tâches planifiées sans `CRON_SECRET`** : elles ne s'acceptent plus que sur le serveur de développement et pour un hôte local exact ; un nom qui commence seulement par « localhost » ou un build hors développement refusent.
 - **Tâches de nuit et alertes** : une valeur chiffrée illisible (clé retirée trop tôt) n'arrête plus le rechiffrement des liens et des secrets ; elle est comptée et signalée, le reste continue. Une exécution des alertes d'adresse refusée qui échoue ne fait plus perdre les refus de sa fenêtre : la suivante reprend là où la dernière réussie s'est arrêtée, et une organisation en erreur n'empêche plus les autres d'être prévenues.
 - **Notifications du navigateur** : une personne en liste d'attente, avec une place proposée ou une demande en attente peut activer les notifications depuis sa page personnelle, qui lui montre le bouton ; ce n'était possible qu'avec une place.
 - **Responsables de poste** : nommer un responsable pour un poste que l'événement n'a pas est refusé, au lieu de lui envoyer un lien qui ouvrirait plus tard la liste d'un poste créé sous ce nom ; deux ajouts simultanés de la même personne ne donnent plus d'erreur.
