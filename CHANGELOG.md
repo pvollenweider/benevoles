@@ -24,6 +24,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Tâches planifiées (Kubernetes)** : un appel à l'application qui ne répond jamais se termine au bout d'un délai, au lieu de bloquer toutes les exécutions suivantes (emails, rappels, rebonds, nettoyage) (#1866).
 - **Limites d'envoi** : un email qui échoue temporairement (relais indisponible) ne compte plus dans les plafonds d'envoi ; des nouvelles tentatives ne retiennent plus les vrais emails de l'organisation jusqu'au lendemain (#1794).
 - **Rejets différés** : la lecture de la boîte des rejets commence par les messages les plus récents ; 200 messages laissés dans la boîte de réception (non rapprochés, réponses automatiques) n'empêchent plus de lire les nouveaux avis (#1793).
 - **Réactiver mon espace** : au-delà du nombre d'envois autorisés par heure pour une adresse, une nouvelle demande ne remplace plus le lien déjà reçu (qui reste valable) par un lien jamais envoyé ; une même source ne peut plus épuiser seule ce nombre, comme pour le mot de passe oublié (#1792).
