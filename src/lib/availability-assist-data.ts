@@ -8,7 +8,7 @@ import {
   type AckGiven, type AckMissing, type AckVia, type AnswerForFit, type CandidateRow, type FitState, type HeldMission,
 } from "./availability-assist"
 import type { LogActor } from "./event-log"
-import { COMMITTED_STATUSES, LIVE_STATUSES } from "./registration-capacity"
+import { BOOKED_STATUSES, COMMITTED_STATUSES, OCCUPYING_STATUSES } from "./registration-capacity"
 import { orgTimeZone } from "./time-zone"
 import { WORKLOAD_EVENT_SELECT, workloadGateOf } from "./workload-guard"
 import { parsePersonalLimits } from "./workload-personal"
@@ -207,7 +207,7 @@ export async function loadShiftAssist(db: Db, eventId: string, shiftId: string |
   if (!event || !gate.inUse) return null
   const shiftRows: { id: string; roleName: string; label: string; date: Date; startTime: string; endTime: string; capacity: number; mealOnTheGo: boolean; placeId: string | null; place: { name: string } | null; registrations: { status: string }[] }[] = await db.shift.findMany({
     where: { eventId, status: { not: "cancelled" } },
-    select: { id: true, roleName: true, label: true, date: true, startTime: true, endTime: true, capacity: true, mealOnTheGo: true, placeId: true, place: { select: { name: true } }, registrations: { where: { status: { in: ["active", "offered", "requested"] } }, select: { status: true } } },
+    select: { id: true, roleName: true, label: true, date: true, startTime: true, endTime: true, capacity: true, mealOnTheGo: true, placeId: true, place: { select: { name: true } }, registrations: { where: { status: { in: [...OCCUPYING_STATUSES] } }, select: { status: true } } },
     orderBy: [{ date: "asc" }, { startTime: "asc" }, { roleName: "asc" }],
   })
   const shifts: AssistShiftOption[] = shiftRows.map((s) => ({ id: s.id, name: shiftName(s), date: day(s.date), startTime: s.startTime, endTime: s.endTime, capacity: s.capacity, occupied: s.registrations.length }))
@@ -217,7 +217,7 @@ export async function loadShiftAssist(db: Db, eventId: string, shiftId: string |
   if (!chosenRow) return base
 
   const regs: { volunteerId: string; status: string; shift: { id: string; roleName: string; label: string; date: Date; startTime: string; endTime: string; mealOnTheGo: boolean; placeId: string | null; place: { name: string } | null } }[] = await db.registration.findMany({
-    where: { eventId, status: { in: [...LIVE_STATUSES] }, shift: { status: { not: "cancelled" } } },
+    where: { eventId, status: { in: [...BOOKED_STATUSES] }, shift: { status: { not: "cancelled" } } },
     select: { volunteerId: true, status: true, shift: { select: { id: true, roleName: true, label: true, date: true, startTime: true, endTime: true, mealOnTheGo: true, placeId: true, place: { select: { name: true } } } } },
   })
   const onShift = new Set(regs.filter((r) => r.shift.id === chosenRow.id).map((r) => r.volunteerId))

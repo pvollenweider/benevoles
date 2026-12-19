@@ -25,6 +25,8 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 ### Corrigé
 
 - **Import de membres** : un CSV enregistré par Excel sur un Windows en français (encodage Windows-1252) garde ses accents, une cellule Excel avec un lien (adresse email devenue lien) ou une formule donne son texte au lieu de « [object Object] », et une colonne sans en-tête ne décale plus les suivantes (#1790).
+- **Liste d'attente** : accepter une place proposée depuis la liste d'attente est refusé si ce créneau chevauche une mission déjà prise sur l'événement, comme pour une inscription ; la proposition reste valable jusqu'à son expiration (#1783).
+- **Propositions et brouillons d'affectation** : une inscription en attente de sa confirmation par email compte comme une place prise et un engagement de la personne ; une proposition ne la double plus et la publication d'un brouillon sur ce créneau est refusée proprement au lieu d'échouer (#1782).
 - **Adresse email avec un « _ »** : une inscription, un renvoi de lien, une invitation, une fusion ou un effacement de membre ne confondent plus `marie_dupont@…` avec `marie.dupont@…` : la recherche sans tenir compte de la casse compare l'adresse exacte (#1780).
 - **Jour J, ajouter un besoin** (#1658) : quand le serveur enregistre le créneau mais que la réponse arrive vide, la page ne plante plus. Elle relit le tableau, comme après une coupure du réseau, puis confirme que le créneau est affiché ou propose de réessayer. Le créneau n'est créé qu'une seule fois.
 - **Inscription publique** (#1774) : un refus lié à une question archivée ou introuvable n'expose plus son identifiant ; le cas est signalé, et une question utilisée par un poste (même annulé) ne peut pas être supprimée ou rendue invalide. <!-- interne -->
