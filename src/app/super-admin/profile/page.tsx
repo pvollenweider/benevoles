@@ -1,4 +1,4 @@
-import { auth } from "@/auth"
+import { requestSession } from "@/lib/request-session"
 import { redirect } from "next/navigation"
 import ProfileForm from "./ProfileForm"
 import SecondFactorCard from "./SecondFactorCard"
@@ -7,7 +7,7 @@ import { frenchLongDate } from "@/lib/second-factor-display"
 import { appTimeZone } from "@/lib/time-zone"
 
 export default async function SuperAdminProfilePage() {
-  const session = await auth()
+  const session = await requestSession()
   if (!session || session.user?.role !== "super_admin" || !session.user.id) redirect("/admin/login")
   const status = await secondFactorStatus(session.user.id)
 
