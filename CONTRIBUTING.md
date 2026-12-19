@@ -151,27 +151,37 @@ src/
     [eventSlug]/            # Page publique d'un événement (organisation lue dans le sous-domaine, ?org= en dev)
       [pageSlug]/           # Pages personnalisées de l'événement
       success/              # Confirmation d'inscription
-    my/[token]/             # Page personnelle du bénévole
+    my/[token]/             # Page personnelle du bénévole pour un événement
+    mes-inscriptions/[token]/   # Page personnelle du bénévole pour toute l'organisation
+    disponibilites/[token]/ # Disponibilités datées d'un événement
+    confirmation/[token]/   # Confirmation de l'adresse email d'une inscription
     leader/[token]/         # Page du responsable de secteur
     waitlist/[token]/       # Confirmation d'une place de liste d'attente
+    inscription/            # Inscription d'une organisation en libre-service
     doc/ fonctionnalites/ accessibilite/   # Pages publiques rendues depuis les .md (src/lib/doc-pages.ts)
     legal/                  # Confidentialité, conditions d'utilisation
     product-updates/        # Désabonnement des nouveautés produit
     admin/                  # Interface admin (protégée, scopée par org)
       dashboard/ events/ members/ search/ account/
-      settings/             # admins (équipe, nom, slug, fuseau, convention), notifications, message-templates, activity
-    super-admin/            # organizations, product-updates, health, profile (rôle super_admin)
+      settings/             # admins (équipe, nom, slug, fuseau, convention), notifications, message-templates, activity, assistants
+      assistants/autoriser/ # Consentement du connecteur MCP
+      front-desk/           # Accès accueil limité à un événement
+      two-factor/           # Second facteur du super admin
+      keep/ reactivate/     # Procédure d'inactivité (sans session)
+    super-admin/            # organizations, product-updates, health, profile, stats, journal, blocklist, inactivity, beta, video-feedback, use-org (rôle super_admin)
+    .well-known/            # Métadonnées OAuth du connecteur MCP
     api/
       public/ admin/ super-admin/
+      mcp/ oauth/           # Connecteur MCP (documentation publique et organisateur) et ses jetons OAuth
       cron/                 # reminders, outbox (emails en attente), bounces (rebonds différés), cleanup (purge RGPD), release-check, heartbeat (sauvegardes)
       health/               # Sonde Kubernetes
-  components/               # admin/, super-admin/, public/, __tests__/ (*.react.test.tsx, jsdom)
+  components/               # admin/, super-admin/, public/, workload/, second-factor/, videos/, __tests__/ (*.react.test.tsx, jsdom)
   lib/                      # Logique métier pure et testée (__tests__/), notifications/
     prisma-org.ts           # Client Prisma scopé par organisation (getOrgClient)
     auth-guard.ts           # requireOrgSession(level), requireSuperAdmin, getOrgContext
     permissions.ts          # Matrice PERMISSIONS (Organisateur / Propriétaire)
     env.ts                  # Validation des variables d'environnement
-  proxy.ts                  # Auth /admin et /super-admin, en-tête x-org-slug (convention Proxy de Next 16)
+  proxy.ts                  # Auth /admin et /super-admin, en-tête x-org-slug, redirections vers www, variante .md (convention Proxy de Next 16)
   __tests__/                # Tests de routes ; security/ : isolation cross-tenant
   __integration__/          # Tests contre un vrai Postgres (*.int.test.ts)
   generated/prisma/         # Client Prisma (généré, ne pas éditer)
