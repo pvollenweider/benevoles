@@ -24,6 +24,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **File d'envoi des emails** : un message à plus de 100 personnes part en entier tout de suite au lieu de 100 emails puis 100 toutes les cinq minutes ; le passage de cinq minutes vide la file (jusqu'à quatre minutes) au lieu d'un seul lot de 100, ce qui évitait aussi une fausse alerte « file bloquée » au-delà de 2400 emails en attente ; une livraison bloquée puis reprise par une autre n'écrase plus un email déjà marqué envoyé, ce qui pouvait l'envoyer une fois de plus (#1846).
 - **Dates d'un événement** : raccourcir la période est refusé tant qu'un créneau non annulé tomberait en dehors ; le message donne les jours à déplacer ou annuler d'abord, et le formulaire garde les dates enregistrées (#1786).
 - **Confirmation d'inscription par email** : un téléphone laissé vide dans le formulaire n'efface plus celui que l'organisation connaissait déjà ; un numéro saisi le remplace toujours (#1785).
 - **Fenêtres de l'administration** : sélectionner du texte dans un champ en relâchant le bouton hors de la fenêtre ne la ferme plus (et ne perd plus la saisie). Une coupure de connexion pendant une suppression, une annulation ou le lancement d'une proposition ne parle plus d'« enregistrer » ; pour l'écriture d'une proposition, le message dit qu'elle a peut-être eu lieu. Une action groupée sur les inscriptions dont la réponse est illisible ne laisse plus la liste bloquée : le message invite à recharger pour vérifier.
