@@ -72,6 +72,7 @@ export default function ModalShell({
 }: Props) {
   const titleId = useId()
   const dialogRef = useRef<HTMLDivElement>(null)
+  const pressStartedOnBackdrop = useRef(false)
   const onCloseRef = useRef(onClose)
   const busyRef = useRef(busy)
   const fallbackFocusOnCloseRef = useRef(fallbackFocusOnClose)
@@ -167,7 +168,14 @@ export default function ModalShell({
       // The whole window, or in the embedded sign-up (#948) the part of the frame the visitor sees
       // (CSS variables set by EmbedFrame; absent everywhere else, so top 0 and full height).
       className="fixed inset-x-0 top-[var(--embed-view-top,0px)] h-[var(--embed-view-height,100%)] bg-black/40 flex items-center justify-center z-50 p-4"
-      onClick={closeOnBackdrop ? requestClose : undefined}
+      // Closes only on a click that started and ended on the backdrop (#1805): a text selection
+      // started in a field and released outside the panel no longer closes the dialog.
+      onPointerDown={(e) => { pressStartedOnBackdrop.current = e.target === e.currentTarget }}
+      onClick={closeOnBackdrop ? (e) => {
+        const fromBackdrop = pressStartedOnBackdrop.current && e.target === e.currentTarget
+        pressStartedOnBackdrop.current = false
+        if (fromBackdrop) requestClose()
+      } : undefined}
     >
       <div
         ref={dialogRef}

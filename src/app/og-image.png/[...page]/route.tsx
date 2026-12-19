@@ -4,22 +4,19 @@
 import { ImageResponse } from "next/og"
 import { loadDocUnits } from "@/lib/doc-units"
 import { SOCIAL_IMAGE } from "@/lib/seo-metadata"
-import { socialCardFor, socialCardPaths, socialCardTitleSize } from "@/lib/social-card"
+import { socialCardFor, socialCardTitleSize } from "@/lib/social-card"
 import { SITE_NAME } from "@/lib/seo-metadata"
+import { cachedSocialCard } from "@/lib/social-card-cache"
 
 // The social card of each public page of the apex site (src/lib/seo-metadata.ts `socialImagePath`):
 // /og-image.png/doc/admin for /doc/admin, /og-image.png/doc/<unit> for a documentation unit. Under
 // /og-image.png rather than a folder of its own: a path ending in .png is never an event slug, so
 // it can't shadow an organisation's event, and a route handler rather than the opengraph-image
 // convention gives each card a stable URL, the same in og:image and twitter:image. The cards only
-// show text from the sources shipped in the image (content/guide/, src/lib/doc-pages.ts): rendered once
-// at build, every other path is a 404.
-export const dynamic = "force-static"
-export const dynamicParams = false
-
-export function generateStaticParams(): { page: string[] }[] {
-  return socialCardPaths(loadDocUnits()).map((path) => ({ page: path.split("/").filter(Boolean) }))
-}
+// show text from the sources shipped in the image (content/guide/, src/lib/doc-pages.ts); every other
+// path is a 404. Drawn at run time and kept per path (src/lib/social-card-cache.ts, #1803), so the
+// instance's SITE_NAME shows: rendered at build, it was always the project's name.
+export const dynamic = "force-dynamic"
 
 // The colours of the platform's card (src/app/og-image.png/route.tsx) and icon (src/app/icon.svg).
 const NAVY = "#1e3a8a"
@@ -27,9 +24,10 @@ const SOFT = "#bfdbfe"
 
 export async function GET(_request: Request, { params }: { params: Promise<{ page: string[] }> }) {
   const { page } = await params
-  const card = socialCardFor(`/${page.join("/")}`, loadDocUnits())
+  const path = `/${page.join("/")}`
+  const card = socialCardFor(path, loadDocUnits())
   if (!card) return new Response("Not found", { status: 404 })
-  return new ImageResponse(
+  return cachedSocialCard(path, () => new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: NAVY, padding: "64px 80px", color: "#ffffff" }}>
         <div style={{ display: "flex", alignItems: "center", fontSize: 34 }}>
@@ -49,5 +47,5 @@ export async function GET(_request: Request, { params }: { params: Promise<{ pag
       </div>
     ),
     { width: SOCIAL_IMAGE.width, height: SOCIAL_IMAGE.height },
-  )
+  ))
 }
