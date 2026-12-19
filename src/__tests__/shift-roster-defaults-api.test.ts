@@ -10,11 +10,12 @@ import { describe, it, expect, vi, beforeEach } from "vitest"
 const guard = vi.hoisted(() => vi.fn())
 vi.mock("@/lib/auth-guard", () => ({ requireOrgSession: guard }))
 vi.mock("@/lib/admin-registration-actions", () => ({ addSectorLeader: vi.fn() }))
-vi.mock("@/lib/event-log", () => ({ adminActor: () => ({ type: "admin", id: "adm" }) }))
+const logEvent = vi.hoisted(() => vi.fn())
+vi.mock("@/lib/event-log", () => ({ adminActor: () => ({ type: "admin", id: "adm" }), logEvent }))
 const orgUpdate = vi.hoisted(() => vi.fn())
 const eventUpdateMany = vi.hoisted(() => vi.fn())
 vi.mock("@/lib/prisma", () => ({
-  prisma: { $transaction: (fn: (tx: unknown) => unknown) => fn({ organization: { update: orgUpdate }, event: { updateMany: eventUpdateMany } }) },
+  prisma: { $transaction: (fn: (tx: unknown) => unknown) => fn({ organization: { findUnique: async () => null, update: orgUpdate }, event: { updateMany: eventUpdateMany } }) },
 }))
 
 const post = (url: string, body: unknown) => new Request(`http://localhost${url}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
@@ -59,6 +60,27 @@ describe("new events and the organisation's default", () => {
       expect((await POST(post("/api/admin/events/from-template", { templateId: "buvette", startDate: "2031-08-01" }))).status).toBe(201)
       expect(created(db).shiftRosterEnabled).toBe(orgDefault)
     }
+  })
+
+  it("logs who created the event, on each of the three ways to create one", async () => {
+    const created = (source: Record<string, unknown>) => expect.objectContaining({ eventId: "evt-new", actor: { type: "admin", id: "adm" }, action: "event.created", entityType: "Event", entityId: "evt-new", changes: expect.objectContaining({ title: { from: null, to: expect.any(String) }, ...source }) })
+    guard.mockResolvedValue({ db: makeDb(true), organizationId: "org-a", session: {} })
+    await (await import("@/app/api/admin/events/route")).POST(post("/api/admin/events", { title: "Fête", startDate: "2031-06-06", endDate: "2031-06-06" }))
+    expect(logEvent).toHaveBeenLastCalledWith(created({}))
+    guard.mockResolvedValue({ db: makeDb(true), organizationId: "org-a", session: {} })
+    await (await import("@/app/api/admin/events/from-template/route")).POST(post("/api/admin/events/from-template", { templateId: "buvette", startDate: "2031-08-01" }))
+    expect(logEvent).toHaveBeenLastCalledWith(created({ template: { from: null, to: "buvette" } }))
+    const source = {
+      id: "evt-1", title: "Fête", description: null, location: null, latitude: null, longitude: null,
+      startDate: new Date("2031-07-04T00:00:00Z"), endDate: new Date("2031-07-04T00:00:00Z"),
+      publicInstructions: null, confirmationMessage: null, reminderMessage: null, remindersEnabled: true, requirePhone: false,
+      accentColorKey: null, dayContactName: null, dayContactPhone: null, cancelDeadlineDays: null, cancelDeadlineHours: null, showSchedule: [],
+      shiftRosterEnabled: true, shifts: [], pages: [], sectorLeaders: [], shiftRecurrences: [], questions: [],
+      organization: { slug: "club", shiftRosterDefault: true },
+    }
+    guard.mockResolvedValue({ db: makeDb(true, source), organizationId: "org-a", session: {} })
+    await (await import("@/app/api/admin/events/[id]/duplicate/route")).POST(post("/api/admin/events/evt-1/duplicate", {}), { params: Promise.resolve({ id: "evt-1" }) })
+    expect(logEvent).toHaveBeenLastCalledWith(created({ duplicatedFrom: { from: null, to: "evt-1" } }))
   })
 
   it("duplicate: the source's value with the settings, the organisation's default without them", async () => {

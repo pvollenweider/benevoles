@@ -6,12 +6,11 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { useParams } from "next/navigation"
-import PublicFooter from "@/components/PublicFooter"
+import OrgPageFooter from "@/components/OrgPageFooter"
 import OrgUnavailableNotice from "@/components/public/OrgUnavailableNotice"
 import AvailabilityEditor, { type SaveOutcome } from "@/components/AvailabilityEditor"
 import { announce } from "@/lib/announce"
 import { isOrgUnavailable, orgUnavailableContact } from "@/lib/org-lifecycle"
-import { orgPageFooterSite } from "@/lib/urls"
 import { isTokenShaped, tokenPath } from "@/lib/token-path"
 import { dayLabel } from "@/lib/spoken-time"
 import { dayAnswerText, datesCountText, nbspQuotes } from "@/lib/availability-editor"
@@ -203,7 +202,7 @@ export default function MyAvailabilityPage() {
             )}
           </div>
         </main>
-        <div className="px-4"><PublicFooter site={orgPageFooterSite()} /></div>
+        <div className="px-4"><OrgPageFooter /></div>
       </>
     )
   }
@@ -260,7 +259,7 @@ export default function MyAvailabilityPage() {
           </section>
         </div>
       </main>
-      <div className="px-4"><PublicFooter site={orgPageFooterSite()} /></div>
+      <div className="px-4"><OrgPageFooter /></div>
     </>
   )
 }

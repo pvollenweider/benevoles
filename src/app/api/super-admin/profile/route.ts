@@ -8,7 +8,7 @@ import bcrypt from "bcryptjs"
 import { z } from "zod"
 import { passwordSchema } from "@/lib/password"
 import { RESET_LINK_REVOKED } from "@/lib/password-reset-revocation"
-import { PASSWORD_CHECK_BLOCKED, passwordCheckAllowed, recordPasswordCheckFailure } from "@/lib/admin-session"
+import { PASSWORD_CHECK_BLOCKED, beginPasswordCheck } from "@/lib/admin-session"
 import { getClientIp } from "@/lib/rate-limit"
 import { notFoundResponse, tooManyRequestsResponse, validationError } from "@/lib/api-error"
 
@@ -35,16 +35,18 @@ export async function PATCH(req: Request) {
   const user = await prisma.adminUser.findUnique({ where: { id: session.user.id } })
   if (!user) return notFoundResponse("Utilisateur introuvable.")
 
-  // Failed checks are limited per account and IP (#358), before bcrypt runs.
+  // Failed checks are limited per account and IP (#358), counted before bcrypt runs.
   const ip = getClientIp(req)
-  if (!(await passwordCheckAllowed(ip, user.id))) {
+  const check = await beginPasswordCheck(ip, user.id)
+  if (!check.allowed) {
     return tooManyRequestsResponse(PASSWORD_CHECK_BLOCKED)
   }
   const valid = await bcrypt.compare(currentPassword, user.passwordHash)
   if (!valid) {
-    await recordPasswordCheckFailure(ip, user.id)
+    // The failure stays counted.
     return NextResponse.json({ error: "Mot de passe actuel incorrect." }, { status: 400 })
   }
+  await check.succeeded()
 
   if (email && email !== user.email) {
     const conflict = await prisma.adminUser.findUnique({ where: { email } })
