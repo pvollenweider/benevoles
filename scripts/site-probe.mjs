@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /**
- * Probes a running site the way past production regressions would have shown (#1866):
+ * Probes a running site the way past production regressions would have shown (#1867):
  * known pages answer 200, an unknown address answers 404 rather than a 500 (#941, #1413), and the
  * Markdown variant of a public page is served (#1452). Used after each deploy (deploy.yml) and on
  * the production image a pull request builds (ci.yml), so the same list guards both.

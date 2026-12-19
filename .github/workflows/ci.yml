@@ -136,7 +136,7 @@ jobs:
           # « Re-run all jobs » builds again and replaces it.
           overwrite: true
 
-  # The production image itself (#1866): the Dockerfile, the standalone server, the copied content
+  # The production image itself (#1867): the Dockerfile, the standalone server, the copied content
   # files, the prisma CLI overlay and the entrypoint, run read-only like in Kubernetes. The E2E
   # jobs run `next start` on Ubuntu, which none of that goes through: #910, #941, #1413 and #1452
   # all passed them and broke only once deployed.

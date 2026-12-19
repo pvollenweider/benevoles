@@ -10,7 +10,7 @@ const healthy = (url: string): Answer =>
   url.includes("/zz-sonde-") ? html(404) : url.endsWith(".md") ? { status: 200, contentType: "text/markdown; charset=utf-8" } : html(200)
 const sleep = vi.fn(async () => {})
 
-describe("site probe (#1866)", () => {
+describe("site probe (#1867)", () => {
   it("asks for an unknown address and for the Markdown variant, not only pages that exist", () => {
     const paths = siteExpectations("n1").map((e: { path: string; status: number }) => `${e.status} ${e.path}`)
     expect(paths).toContain("404 /zz-sonde-n1")

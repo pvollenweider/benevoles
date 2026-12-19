@@ -419,7 +419,7 @@ jobs:
 
       # The public addresses, through Traefik, after the new pod took the traffic: they cross the
       # NetworkPolicy like every visitor. A few retries for a slow first answer. The app's list
-      # (scripts/site-probe.mjs, #1866) also asks for an unknown address, which must answer 404 and
+      # (scripts/site-probe.mjs, #1867) also asks for an unknown address, which must answer 404 and
       # not 500 (#941, #1413), and for a Markdown variant (#1452): known pages alone missed both.
       - name: Check the site through the NetworkPolicy
         run: |
