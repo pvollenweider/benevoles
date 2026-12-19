@@ -6,7 +6,7 @@ import { describe, it, expect, vi } from "vitest"
 vi.mock("@/lib/prisma", () => ({ prisma: {} }))
 vi.mock("@/lib/env", () => ({ env: {}, releaseCheckEnabled: () => false }))
 
-import { uniqueOrgSlug } from "@/lib/signup-server"
+import { uniqueOrgSlug } from "@/lib/org-slug-server"
 
 // A slug an organisation gave up stays reserved to it (settings route: « Ce slug est réservé. »).
 // A new sign-up must not be handed it: the old public links and QR codes would reach a stranger.
