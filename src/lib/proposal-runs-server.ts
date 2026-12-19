@@ -20,6 +20,7 @@ import { prisma } from "./prisma"
 import { getOrgClient, type OrgScopedPrisma } from "./prisma-org"
 import { lockShifts, type Tx } from "./registration-capacity"
 import { lockVolunteerRows, lockWorkloadShared } from "./workload-guard"
+import { compareCodeUnits } from "./sort-order"
 
 /**
  * Generated assignment proposals (#1172), server only: launching a run, computing it after the
@@ -457,8 +458,8 @@ async function lockForWrite(tx: Tx, eventId: string, assignments: readonly Propo
   const replaced = replacement.length > 0
     ? await tx.draftAssignment.findMany({ where: { eventId, id: { in: replacement.map((r) => r.id) } }, select: { id: true, shiftId: true, volunteerId: true } })
     : []
-  await lockShifts(tx, [...new Set([...assignments.map((a) => a.shiftId), ...replaced.map((d) => d.shiftId)])].sort())
-  await lockVolunteerRows(tx, [...new Set([...assignments.map((a) => a.volunteerId), ...replaced.map((d) => d.volunteerId)])].sort())
+  await lockShifts(tx, [...new Set([...assignments.map((a) => a.shiftId), ...replaced.map((d) => d.shiftId)])].sort(compareCodeUnits))
+  await lockVolunteerRows(tx, [...new Set([...assignments.map((a) => a.volunteerId), ...replaced.map((d) => d.volunteerId)])].sort(compareCodeUnits))
   if (replaced.length > 0) await tx.$queryRaw`SELECT id FROM "DraftAssignment" WHERE id = ANY(${replaced.map((d) => d.id)}::text[]) ORDER BY id FOR UPDATE`
   return true
 }

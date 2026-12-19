@@ -12,6 +12,7 @@ import { leaderDesignatedAnnouncement, leaderRemovedAnnouncement } from "@/lib/r
 import { outcomeClass } from "@/lib/status-message"
 import { MANAGE_SECTORS_POSTES_LABEL, NO_SECTOR_LABEL } from "@/lib/sectors"
 import { leaderSectorGroups } from "@/lib/leader-groups"
+import { looksLikeEmail } from "@/lib/email-format"
 
 export type SectorLeaderRow = {
   id: string
@@ -144,7 +145,7 @@ export default function SectorLeadersManager({
     if (sectorMode && !sectorId) { fail("Choisissez le secteur.", "sector", sectorSelectRef.current); return }
     if (!sectorMode && !roleName.trim()) { fail("Indiquez le poste.", "role", roleInputRef.current); return }
     if (!name.trim()) { fail("Indiquez le nom.", "name", document.getElementById(nameId)); return }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { fail("Indiquez une adresse email complète.", "email", document.getElementById(emailId)); return }
+    if (!looksLikeEmail(email.trim())) { fail("Indiquez une adresse email complète.", "email", document.getElementById(emailId)); return }
     const outcome = await submit<SectorLeaderRow>(() => fetch(`/api/admin/events/${eventId}/sector-leaders`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

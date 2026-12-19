@@ -15,6 +15,7 @@ import { blockApplies, signupKeys } from "@/lib/signup-blocklist"
 import { isReleasableInvitation } from "@/lib/admin-invitation"
 import { findAdminEmailHolder, releaseExpiredInvitation } from "@/lib/admin-invitation-server"
 import { initialReplyToEmail } from "@/lib/org-reply-to"
+import { trimEndChars } from "./trim-chars"
 
 /**
  * Database side of the self-service sign-up (#810, part 4b); the rules are in src/lib/signup.ts.
@@ -25,7 +26,7 @@ const HOUR = 60 * 60 * 1000
 const ACCOUNT_LINK_DAYS = 7
 
 function appUrl(): string {
-  return (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").trim().replace(/\/+$/, "")
+  return trimEndChars((process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").trim(), "/")
 }
 
 /** A free subdomain for the name: suffixed like a taken one when reserved (« medias » …). */

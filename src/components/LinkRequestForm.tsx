@@ -5,6 +5,7 @@
 
 import { useId, useRef, useState } from "react"
 import { INVALID_LINK_STEPS, LINK_REQUEST_SUBMIT, LOST_LINK_INTRO, type LinkRequestVariant } from "@/lib/personal-link"
+import { looksLikeEmail } from "@/lib/email-format"
 
 /**
  * When a personal link doesn't work (#376): why it can happen, and a form to get a new one by
@@ -29,7 +30,7 @@ export default function LinkRequestForm({ variant = "invalid", scrollClass = "" 
   // The length first: the route accepts 200 characters, and the pattern gets slow on a very long
   // text built for it (#1531).
   const address = email.trim()
-  const valid = address.length <= EMAIL_MAX && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)
+  const valid = address.length <= EMAIL_MAX && looksLikeEmail(address)
   const showError = touched && !valid
   const errorText = email.trim().length === 0 ? "Indique l'adresse email utilisée pour t'inscrire." : "Indique une adresse email complète."
 

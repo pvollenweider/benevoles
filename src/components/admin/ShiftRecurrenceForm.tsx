@@ -22,6 +22,7 @@ import {
 } from "@/lib/shift-recurrence"
 import type { AdminShift } from "./AdminDayTimeline"
 import type { AdminRecurrence } from "./shifts/types"
+import { compareCodeUnits, compareNumbers } from "@/lib/sort-order"
 
 /** « Toute la plage » = one shift per day covering the whole time range. */
 const WHOLE_RANGE = 0
@@ -127,7 +128,7 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
   const days = preview ? [...new Set(preview.shifts.map((s) => s.day))] : []
 
   function toggleWeekday(w: Weekday) {
-    setWeekdays((prev) => prev.includes(w) ? prev.filter((x) => x !== w) : [...prev, w].sort())
+    setWeekdays((prev) => prev.includes(w) ? prev.filter((x) => x !== w) : [...prev, w].sort(compareNumbers))
   }
 
   function addClosure() {
@@ -135,7 +136,7 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
     if (closures.includes(closureDraft)) {
       setClosureNote(`La fermeture du ${fmtDay(closureDraft)} est déjà dans la liste.`)
     } else {
-      setClosures((prev) => [...prev, closureDraft].sort())
+      setClosures((prev) => [...prev, closureDraft].sort(compareCodeUnits))
       setClosureNote(`Fermeture du ${fmtDay(closureDraft)} ajoutée.`)
     }
     setClosureDraft("")

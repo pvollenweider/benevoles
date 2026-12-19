@@ -29,8 +29,10 @@ async function main() {
     let status = "generation-failed"
     if (await run("videos/tools/generate-tts.ts", [id]) === 0) {
       status = "audit-required"
-      if (await run("videos/tools/audit-narration.ts", [id]) === 0) status = "source-audited"
-      else if (await run("videos/tools/align-narration-windows.ts", [id, "--apply", "--wide"]) === 0 && await run("videos/tools/audit-narration.ts", [id]) === 0) status = "source-audited"
+      // Audited as is, or audited again once the windows are realigned.
+      const audited = await run("videos/tools/audit-narration.ts", [id]) === 0
+        || (await run("videos/tools/align-narration-windows.ts", [id, "--apply", "--wide"]) === 0 && await run("videos/tools/audit-narration.ts", [id]) === 0)
+      if (audited) status = "source-audited"
     }
     results.push({ id, status })
     await save()

@@ -12,6 +12,7 @@ import { localizeInstanceText } from "@/lib/site"
 import { blogPostPath, type BlogPost } from "@/lib/blog"
 import { formatReleaseDate, releaseMarkdown, repositoryLinks, type ChangelogRelease } from "@/lib/changelog"
 import type { Ressource } from "@/lib/ressources"
+import { trimEndChars } from "./trim-chars"
 
 /**
  * /llms.txt and /llms-full.txt (llmstxt.org): the apex site summed up for AI assistants, in plain
@@ -175,7 +176,7 @@ export function markdownPageText(section: LlmsSection, base: string): string {
  * `.md` variant).
  */
 export function portableMarkdown(markdown: string, base: string, pagePath: string): string {
-  const root = base.replace(/\/+$/, "")
+  const root = trimEndChars(base, "/")
   return linkSourcesToRoutes(localizeInstanceText(markdown).replace(/^[ \t]*<!--[\s\S]*?-->[ \t]*\n?/gm, ""))
     .replace(/\]\(#([^)\s]*)\)/g, (_match, id: string) => `](${pagePath}#${id})`)
     .replace(/\]\(\/(?!\/)/g, `](${root}/`)

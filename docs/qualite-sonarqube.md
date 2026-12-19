@@ -64,7 +64,20 @@ Un résultat SonarQube est un signal à vérifier, pas une consigne :
 - un vrai défaut (bug, fuite de ressource, faille) se corrige dans une PR à part, avec son test de régression ;
 - un faux positif se marque comme tel dans SonarQube (« Faux positif » ou « Accepté », avec la raison), plutôt que de tordre le code pour faire taire la règle. Ces marques vivent dans la base du conteneur : `make sonar-reset` les efface.
 
-Les faux positifs vérifiés qui reviennent à chaque analyse sont écartés dans `sonar-project.properties` (`sonar.issue.ignore.multicriteria`), toujours par règle et par chemin, jamais une règle entière, avec la raison en commentaire. C'est versionné et ça survit à un reset. Aujourd'hui : la liste de blocage des IP privées (`src/lib/push-endpoint.ts`), le PATH et `/tmp` dans les scripts et les outils vidéo, le fichier de disponibilité du conteneur, les mots de passe des comptes fictifs des vidéos, le http et le hachage de cache des outils vidéo.
+Les faux positifs vérifiés qui reviennent à chaque analyse sont écartés dans `sonar-project.properties` (`sonar.issue.ignore.multicriteria`), toujours par règle et par chemin, jamais une règle entière, avec la raison en commentaire. Dans `src`, l'exclusion vise un fichier précis, pour qu'un vrai cas de la même règle dans un autre fichier reste signalé. C'est versionné et ça survit à un reset. Une analyse complète de `main` ne doit rien signaler : un nouveau résultat est soit un défaut à corriger, soit un faux positif à vérifier puis à écarter ici avec sa raison.
+
+Ce qui est écarté, et pourquoi :
+
+| Règle | Où | Raison |
+|---|---|---|
+| IP codées en dur (S1313) | `src/lib/push-endpoint.ts`, `src/lib/mcp-client-metadata.ts` | Listes de blocage des plages privées (protection SSRF). |
+| PATH non maîtrisé (S4036), `/tmp` (S5443) | `scripts/`, `videos/tools/`, `src/lib/readiness.ts` | Outils lancés par l'équipe sur ses postes ; fichier de disponibilité du conteneur, sans donnée. |
+| Mots de passe en clair (S2068, S6698) | `videos/`, `scripts/e2e-slot.mjs`, `scripts/anonymize-dump.py` | Comptes fictifs des vidéos, base e2e jetable, valeur factice d'une copie anonymisée. |
+| http (S5332), hachage faible (S4790) | `videos/` | SMTP local contrôlé ; clé de cache, pas de sécurité. |
+| Tri sans comparaison (S2871) | `scripts/`, `videos/` | Noms de fichiers et identifiants triés pour un ordre stable. Dans `src`, chaque tri passe une fonction explicite (`src/lib/sort-order.ts`). |
+| Regex à retour arrière (S8786) | `scripts/`, `videos/` ; 8 modules de `src/lib` qui lisent des contenus du dépôt ; 3 dont l'entrée est bornée avant le motif | Jamais une saisie de l'utilisateur. Les motifs qui lisent une saisie ou une donnée extérieure ont été réécrits (`src/lib/trim-chars.ts`, `src/lib/email-format.ts`). |
+| Accessibilité (S6845, S6848, S6852, S6853, S9379) | Fichiers listés un par un | Motifs accessibles que l'analyseur ne reconnaît pas : zone de tableau défilante atteignable au clavier, menus à Échap délégué, glisser doublé d'une commande au clavier, combobox à `aria-activedescendant`, onglets à tabindex mobile, focus sur le premier champ d'un éditeur que la personne vient d'ouvrir. Revue faite champ par champ ; DESIGN.md, section « Focus », décrit ces conventions. |
+| Divers | Un fichier chacun | Compteur de boucle d'un analyseur Markdown (S2310) ; `postMessage` de la hauteur d'une page intégrée vers un site d'origine inconnue (S2819) ; `@slot` de Tailwind CSS 4 (S8776) ; relance d'un échec de nettoyage dans un outil vidéo (S1143). |
 
 Faux positifs attendus dans ce projet :
 

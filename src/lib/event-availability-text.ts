@@ -4,6 +4,7 @@
 import { formatMoment, localInputToUtc } from "./registration-window"
 import { localDateTimeToUtc } from "./time-zone"
 import { ANSWER_STATE_LABELS, type AnswerState } from "./event-availability"
+import { compareCodeUnits } from "./sort-order"
 
 /**
  * Words of the dated availability (#1146, lot A, owner decisions of 2026-10-29): the organisers'
@@ -176,7 +177,7 @@ export const REVIEW_MERGE = "merge"
 export const REVIEW_PUBLISHED = "published"
 
 export function reviewReasons(stored: string | null | undefined): string[] {
-  return [...new Set((stored ?? "").split(",").map((s) => s.trim()).filter(Boolean))].sort()
+  return [...new Set((stored ?? "").split(",").map((s) => s.trim()).filter(Boolean))].sort(compareCodeUnits)
 }
 
 /** The stored value with one more reason (never losing a merge's). */

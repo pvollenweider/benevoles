@@ -3,6 +3,7 @@
 
 import { z } from "zod"
 import { signupSourceFields } from "@/lib/signup-source"
+import { trimChars } from "@/lib/trim-chars"
 
 /**
  * Self-service sign-up (#810, part 4b). Pure rules, shared by the form, the API routes and tests.
@@ -91,13 +92,13 @@ export function confirmable(req: { expiresAt: Date; confirmedAt: Date | null } |
 
 /** An organisation's subdomain from its name: lowercase ASCII, dashes, 60 characters at most, never starting or ending with a dash. */
 export function slugify(name: string): string {
-  return name
+  const dashed = name
     .toLowerCase()
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .slice(0, 60)
-    .replace(/^-+|-+$/g, "")
+  return trimChars(dashed, "-")
 }
 
 /** The operator alert of a new space: its name and the start of its description, one line each. */

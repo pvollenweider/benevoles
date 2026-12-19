@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto"
+import { trimEndChars } from "./trim-chars"
 
 /**
  * The pure rules of the organiser MCP connector's authorisation (#1742, lot 2): scopes, PKCE,
@@ -161,7 +162,7 @@ export function authorizationRedirect(redirectUri: string, params: Record<string
 
 /** The organiser connector's resource identifier (RFC 8707): the MCP endpoint on the apex host. */
 export function mcpResourceUrl(apexBase: string): string {
-  return `${apexBase.replace(/\/+$/, "")}/api/mcp`
+  return `${trimEndChars(apexBase, "/")}/api/mcp`
 }
 
 /** Two resource identifiers are the same, fragment and one trailing slash aside. */

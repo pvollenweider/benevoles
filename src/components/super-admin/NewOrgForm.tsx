@@ -9,6 +9,7 @@ import { announce } from "@/lib/announce"
 import FormStatus from "@/components/FormStatus"
 import { requestJson, useSubmit } from "@/lib/use-submit"
 import { useRouter } from "next/navigation"
+import { looksLikeEmail } from "@/lib/email-format"
 
 export default function NewOrgForm() {
   const router = useRouter()
@@ -39,7 +40,7 @@ export default function NewOrgForm() {
     e.preventDefault()
     if (name.trim().length < 2) { fail("Indiquez le nom de l'organisation (2 caractères au moins).", "name", document.getElementById(`${id}-name`)); return }
     if (!adminName.trim()) { fail("Indiquez le nom de l'organisateur.", "adminName", document.getElementById(`${id}-adminName`)); return }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEmail.trim())) { fail("Indiquez une adresse email complète.", "adminEmail", document.getElementById(`${id}-adminEmail`)); return }
+    if (!looksLikeEmail(adminEmail.trim())) { fail("Indiquez une adresse email complète.", "adminEmail", document.getElementById(`${id}-adminEmail`)); return }
     const outcome = await run<{ org: { id: string; name: string }; inviteUrl: string }>(() => fetch("/api/super-admin/organizations", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { anotherSeed } from "./proposal-config"
+import { compareCodeUnits } from "./sort-order"
 
 /**
  * « Proposer une autre répartition » (#1172, coordinator review and Codex 2026-10-31): seed after
@@ -12,7 +13,7 @@ import { anotherSeed } from "./proposal-config"
 
 /** Assignments as a canonical set, to compare two results. */
 export function assignmentSet(list: readonly { shiftId: string; volunteerId: string }[] | null | undefined): string {
-  return (list ?? []).map((a) => `${a.shiftId}|${a.volunteerId}`).sort().join(",")
+  return (list ?? []).map((a) => `${a.shiftId}|${a.volunteerId}`).sort(compareCodeUnits).join(",")
 }
 
 export type AttemptResult<T> = { execution: "finished" | "interrupted"; assignments: readonly { shiftId: string; volunteerId: string }[]; value: T }

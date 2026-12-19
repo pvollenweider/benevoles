@@ -11,6 +11,7 @@ import { judgeDutyChange, workloadRefusalBody, type WorkloadGate } from "./workl
 import type { ReservedAnswerCondition } from "./role-answer"
 import type { DutyShift, WorkloadPerson } from "./workload-policy"
 import { isoDay as day } from "./iso-day"
+import { compareCodeUnits } from "./sort-order"
 
 /**
  * The review screen of draft assignments (#1146, lot C), « Affectations en brouillon »: one row per
@@ -186,7 +187,7 @@ export function buildBoard(input: BoardInput): Board {
   const dateSet = new Set(availability.dates)
   for (const p of input.people) for (const h of p.held) dateSet.add(day(h.shift.date))
   for (const d of pending) { const s = input.shifts.get(d.shiftId); if (s) dateSet.add(day(s.date)) }
-  const dates = [...dateSet].sort()
+  const dates = [...dateSet].sort(compareCodeUnits)
 
   const summaryProblems: BoardSummary["problems"] = verdict.problems.map((p) => {
     const s = p.shiftId ? input.shifts.get(p.shiftId) : undefined

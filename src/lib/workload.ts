@@ -59,7 +59,7 @@ export function workloadWarnings(shifts: WorkloadShift[], timeZone: string, limi
     if (block.length === 0) return
     const minutes = Math.round((blockEnd - block[0].start) / MIN)
     if (minutes > limits.continuousMinutes) {
-      const last = block.reduce((a, b) => (b.end > a.end ? b : a))
+      const last = block.reduce((a, b) => (b.end > a.end ? b : a), block[0])
       warnings.push({ kind: "continuous", day: block[0].day, minutes, startTime: block[0].startTime, endTime: last.endTime, shiftIds: block.map((b) => b.id) })
     }
   }

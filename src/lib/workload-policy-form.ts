@@ -12,6 +12,7 @@ import {
   checkPolicyValues, EXISTING_WARNING_SUGGESTIONS, horizonDays, WRITE_SECTIONS, WORKLOAD_BENCHMARKS, WORKLOAD_LIMIT_FIELDS,
   MEAL_WINDOWS_MAX, PERSONAL_FIELDS, STRICTER_FIELDS, type EventHorizon, type MealRule, type MinorsRule, type PersonalField, type PersonalLimits, type StricterField, type TravelRule, type PolicyProblem, type WorkloadBenchmark, type WorkloadField, type WorkloadLimitsV1, type WorkloadPolicyValues,
 } from "./workload-policy"
+import { compareCodeUnits } from "./sort-order"
 
 type LimitField = keyof WorkloadLimitsV1
 
@@ -211,7 +212,7 @@ export function policyValuesFromForm(form: PolicyFormState): Record<string, unkn
       apply: true,
       minutes: wholeNumber(m.minutes),
       windows: m.windows.map((w) => ({ start: w.start.trim(), end: w.end.trim() })),
-      days: m.days === "all" ? "all" : [...m.dates].sort(),
+      days: m.days === "all" ? "all" : [...m.dates].sort(compareCodeUnits),
     }
   }
   return out

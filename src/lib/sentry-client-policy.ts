@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { scrubUrl } from "@/lib/sentry-scrub"
+import { trimEndChars } from "./trim-chars"
 
 /**
  * What the browser Sentry SDK records besides errors (#773). Pure: imported by
@@ -50,7 +51,7 @@ const PUBLIC_ADMIN_PAGES = new Set([
 ])
 
 function normalizedPath(pathname: string): string {
-  return pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname
+  return pathname.length > 1 ? trimEndChars(pathname, "/") : pathname
 }
 
 /** Whether an address carries an access token (or an email address), raw or percent-encoded. */

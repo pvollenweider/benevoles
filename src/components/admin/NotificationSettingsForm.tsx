@@ -5,6 +5,7 @@
 
 import { useId, useRef, useState } from "react"
 import { REMINDER_LABELS, type NotificationSettings, type ReminderKey } from "@/lib/notification-settings"
+import { looksLikeEmail } from "@/lib/email-format"
 
 type Props = { initialSettings: NotificationSettings; initialReplyTo: string | null; adminEmail: string | null }
 type Message = { kind: "ok" | "error"; text: string } | null
@@ -25,7 +26,7 @@ export default function NotificationSettingsForm({ initialSettings, initialReply
   const [fieldError, setFieldError] = useState<string | null>(null)
   const replyToRef = useRef<HTMLInputElement>(null)
 
-  const replyToValid = replyTo.trim() === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(replyTo.trim())
+  const replyToValid = replyTo.trim() === "" || looksLikeEmail(replyTo.trim())
 
   async function save(e: React.FormEvent) {
     e.preventDefault()

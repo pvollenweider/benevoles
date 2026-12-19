@@ -10,6 +10,7 @@
  */
 
 import { currentStage, type StageId } from "./event-lifecycle"
+import { trimEndChars } from "./trim-chars"
 
 export type EventTabId = "overview" | "day-of" | "shifts" | "registrations" | "communication" | "share" | "documents" | "settings"
 
@@ -65,7 +66,7 @@ export const eventHref = (eventId: string, path: string) => (path ? `${eventBase
  */
 export function eventSubPath(pathname: string, eventId: string): string | null {
   const base = eventBase(eventId)
-  const clean = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname
+  const clean = pathname.length > 1 ? trimEndChars(pathname, "/") : pathname
   if (clean === base) return ""
   if (!clean.startsWith(`${base}/`)) return null
   return clean.slice(base.length + 1)

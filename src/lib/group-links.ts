@@ -13,6 +13,8 @@
  * is left, the page shows the whole event with a short notice instead.
  */
 
+import { trimChars, trimEndChars } from "./trim-chars"
+
 /** URL parameter of a group link: `/<event>?groupe=<code>`. */
 export const GROUP_PARAM = "groupe"
 export const GROUP_LINK_NAME_MAX = 60
@@ -189,14 +191,12 @@ export function missingRoles(roleNames: string[], liveRoleNames: string[]): stri
 
 /** A file name for the QR code: `fete-du-village-amicale-des-pompiers-qr`. */
 export function groupQrFileStem(eventSlug: string, name: string): string {
-  const slug = name
+  const dashed = name
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 40)
-    .replace(/-+$/g, "")
+  const slug = trimEndChars(trimChars(dashed, "-").slice(0, 40), "-")
   return slug ? `${eventSlug}-${slug}-qr` : `${eventSlug}-qr`
 }
 

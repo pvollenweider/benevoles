@@ -64,7 +64,7 @@ export function parseCgroupMemoryMax(raw: string | null | undefined): { bytes: n
 /** usage_usec from a cgroup v2 cpu.stat file ("usage_usec 123456"), or null. */
 export function parseCpuUsageUsec(raw: string | null | undefined): number | null {
   if (raw == null) return null
-  const match = /^\s*usage_usec\s+(\d+)\s*$/m.exec(raw)
+  const match = /^[ \t]*usage_usec[ \t]+(\d+)[ \t]*$/m.exec(raw)
   if (!match) return null
   const value = Number(match[1])
   return Number.isFinite(value) && value >= 0 ? value : null

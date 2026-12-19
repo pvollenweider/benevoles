@@ -14,6 +14,7 @@ import { materialTerms, type SwapShift } from "./shift-swaps"
 import { spokenShift } from "./spoken-time"
 import { shiftsTooYoungFor } from "./utils"
 import { isoDay as day } from "./iso-day"
+import { compareCodeUnits } from "./sort-order"
 
 /**
  * Draft assignments and their publication (#1146, lot C; Codex design of 2026-10-30): the rules,
@@ -142,10 +143,10 @@ export function availabilityStamp(answer: StampAnswer | null, reach?: { interval
   // The day before reaches the shift only by a range past midnight, and by being answered or not
   // (declared or unknown minutes): its daytime ranges are left out, so changing them changes nothing.
   const prior = byDate.get(before)
-  const words = [`${before}=${prior ? prior.ranges.filter((r) => r.endTime <= r.startTime).map((r) => `${r.startTime}-${r.endTime}`).sort().join(",") || "-" : "?"}`]
+  const words = [`${before}=${prior ? prior.ranges.filter((r) => r.endTime <= r.startTime).map((r) => `${r.startTime}-${r.endTime}`).sort(compareCodeUnits).join(",") || "-" : "?"}`]
   for (const date of own) {
     const d = byDate.get(date)
-    words.push(d ? `${date}=${d.ranges.map((r) => `${r.startTime}-${r.endTime}`).sort().join(",") || "none"}` : `${date}=?`)
+    words.push(d ? `${date}=${d.ranges.map((r) => `${r.startTime}-${r.endTime}`).sort(compareCodeUnits).join(",") || "none"}` : `${date}=?`)
   }
   return `${STAMP_VERSION}:${answer.requestId}:${words.join(";")}`
 }
@@ -378,5 +379,5 @@ export const PUBLICATION_KEY_REUSED_TEXT = "Cette publication a déjà été fai
 
 /** The canonical form of a selection, hashed by the server to tell a retry from another request. */
 export function selectionCanonical(drafts: readonly { id: string; revision: number }[]): string {
-  return [...drafts].map((d) => `${d.id}:${d.revision}`).sort().join(",")
+  return [...drafts].map((d) => `${d.id}:${d.revision}`).sort(compareCodeUnits).join(",")
 }

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { dayKey } from "./leader-scope"
+import { compareCodeUnits } from "./sort-order"
 
 /**
  * The sector leader's roster (#1169), pure: grouped by poste then by shift, the days it covers,
@@ -16,7 +17,7 @@ type Reg = {
 
 /** The days with a sign-up or a shift below its minimum, in order (« YYYY-MM-DD »). */
 export function leaderRosterDays(registrations: Reg[], staffing: { date: string }[]): string[] {
-  return [...new Set([...registrations.map((r) => dayKey(r.shift.date)), ...staffing.map((s) => dayKey(s.date))])].sort()
+  return [...new Set([...registrations.map((r) => dayKey(r.shift.date)), ...staffing.map((s) => dayKey(s.date))])].sort(compareCodeUnits)
 }
 
 /**

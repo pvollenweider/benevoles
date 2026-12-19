@@ -80,7 +80,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
     if (!fitQuery) return
     let current = true
     const qs = new URLSearchParams([["volunteerId", addForm.volunteerId], ...chosenKey.split(",").map((id) => ["shiftId", id] as [string, string])])
-    fetch(`/api/admin/events/${eventId}/availability/fit?${qs}`)
+    void fetch(`/api/admin/events/${eventId}/availability/fit?${qs}`)
       .then((res) => (res.ok ? res.json() : null))
       .catch(() => null)
       .then((data: { inUse: boolean; fits: PersonFit[] } | null) => {

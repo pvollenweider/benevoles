@@ -8,6 +8,7 @@ import { canPublish, PUBLICATION_REQUESTED_MESSAGE } from "@/lib/org-approval"
 import { rateLimit } from "@/lib/rate-limit"
 import { reportError } from "@/lib/report-error"
 import { plainLabel } from "@/lib/signup"
+import { trimEndChars } from "@/lib/trim-chars"
 
 /**
  * « Demander la publication » (#810): in a space awaiting validation, the publish button asks the
@@ -28,7 +29,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
 
   const allowed = await rateLimit(ctx.organizationId, "publication-request", 1, 24 * 60 * 60 * 1000)
   if (allowed.ok) {
-    const base = (process.env.NEXT_PUBLIC_APP_URL ?? "").trim().replace(/\/+$/, "")
+    const base = trimEndChars((process.env.NEXT_PUBLIC_APP_URL ?? "").trim(), "/")
     void import("@/lib/operator-alerts")
       .then((m) => m.notifyOperator({
         key: `publication-request:${ctx.organizationId}:${new Date().toISOString().slice(0, 10)}`,

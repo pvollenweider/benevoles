@@ -15,6 +15,7 @@ import { orgTimeZone } from "./time-zone"
 import { WORKLOAD_EVENT_SELECT, workloadGateOf } from "./workload-guard"
 import { parsePersonalLimits } from "./workload-personal"
 import { isoDay as day } from "./iso-day"
+import { compareCodeUnits } from "./sort-order"
 
 /**
  * The assignment proposal (#1172), server only: the frozen input of a run, read from the rows of an
@@ -46,7 +47,7 @@ const sha = (s: string) => createHash("sha256").update(s).digest("hex")
 export function hashInput(input: ProposalInput): { hashes: Record<InputPart, string>; inputHash: string } {
   const parts = inputParts(input)
   const hashes = Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, sha(v)])) as Record<InputPart, string>
-  return { hashes, inputHash: sha(Object.keys(hashes).sort().map((k) => `${k}:${hashes[k as InputPart]}`).join("|")) }
+  return { hashes, inputHash: sha(Object.keys(hashes).sort(compareCodeUnits).map((k) => `${k}:${hashes[k as InputPart]}`).join("|")) }
 }
 
 const SHIFT_SELECT = {
@@ -164,15 +165,15 @@ export async function buildProposalSnapshot(db: Db, eventId: string, config: Pro
     people: people.map((p): ProposalPerson => ({
       id: p.id,
       birthDate: p.birthDate ? day(p.birthDate) : null,
-      tags: [...p.tags].sort(),
+      tags: [...p.tags].sort(compareCodeUnits),
       answers: answersOf.get(p.id) ?? {},
       answer: sortedAnswer(answers.get(p.id) ?? null),
-      fixedShiftIds: [...(fixedOf.get(p.id) ?? [])].sort(),
-      liveShiftIds: [...(liveOf.get(p.id) ?? [])].sort(),
+      fixedShiftIds: [...(fixedOf.get(p.id) ?? [])].sort(compareCodeUnits),
+      liveShiftIds: [...(liveOf.get(p.id) ?? [])].sort(compareCodeUnits),
       personal: personalOf.get(p.id) ?? null,
       targetMinutes: targetOf.get(p.id)!,
-      prefer: [...(prefsOf.get(p.id)?.prefer ?? [])].sort(),
-      avoid: [...(prefsOf.get(p.id)?.avoid ?? [])].sort(),
+      prefer: [...(prefsOf.get(p.id)?.prefer ?? [])].sort(compareCodeUnits),
+      avoid: [...(prefsOf.get(p.id)?.avoid ?? [])].sort(compareCodeUnits),
       inScope: true,
     })),
   }

@@ -22,6 +22,7 @@
  */
 
 import { fold } from "./text-fold"
+import { compareCodeUnits } from "./sort-order"
 
 // ── Name normalization ──────────────────────────────────────────────────────────
 
@@ -306,7 +307,7 @@ export function findDuplicatePairs(members: DuplicateMemberInput[], stats?: Dupl
   const pairs: DuplicatePair[] = []
   for (const [key, signalSet] of pairSignals) {
     const [memberIdA, memberIdB] = key.split("\u0000")
-    const signals = [...signalSet].sort() as SignalKind[]
+    const signals = [...signalSet].sort(compareCodeUnits) as SignalKind[]
     pairs.push({ memberIdA, memberIdB, signals, score: pairScore(signals), reasons: reasonsFor(signals) })
   }
   return pairs.sort((x, y) => y.score - x.score || x.memberIdA.localeCompare(y.memberIdA))
@@ -316,7 +317,7 @@ export function findDuplicatePairs(members: DuplicateMemberInput[], stats?: Dupl
 
 /** A stable id for "this combination of signal kinds" — sorted, joined, never a personal value. */
 export function signalsFingerprint(signals: SignalKind[]): string {
-  return [...signals].sort().join("+")
+  return [...signals].sort(compareCodeUnits).join("+")
 }
 
 export interface DismissalRecord {

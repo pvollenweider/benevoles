@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { trimEndChars } from "./trim-chars"
+
 /**
  * French typography for rendered text (#1341): the space after « and before », and before
  * : ; ! ?, becomes a non-breaking space, so a quotation mark or a colon never starts a line on
@@ -14,7 +16,9 @@ export const NBSP = "\u00a0"
 
 /** French quotes keep their words on the same line: « x » with non-breaking spaces inside. */
 export function nbspQuotes(text: string): string {
-  return text.replace(/« +/g, `«${NBSP}`).replace(/ +»/g, `${NBSP}»`)
+  // Split on » rather than / +»/g, which retries from every space of a long run.
+  const parts = text.replace(/« +/g, `«${NBSP}`).split("»")
+  return parts.map((p, i) => (i < parts.length - 1 && p.endsWith(" ") ? trimEndChars(p, " ") + NBSP : p)).join("»")
 }
 
 export function frenchSpacing(text: string): string {

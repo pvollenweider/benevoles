@@ -4,6 +4,7 @@
 import type { Metadata, Viewport } from "next"
 
 import { siteName } from "@/lib/site"
+import { trimEndChars } from "./trim-chars"
 
 /**
  * The metadata of a public page of the apex site (features, documentation, legal pages): one
@@ -28,7 +29,7 @@ export function pageTitle(title: string): string {
   return `${title} | ${SITE_NAME}`
 }
 
-const rootOf = (base: string) => base.replace(/\/+$/, "")
+const rootOf = (base: string) => trimEndChars(base, "/")
 
 /** Absolute URL of a page on the apex host: `/` stays `https://www.benevol.app/`. */
 export function absoluteUrl(base: string, pagePath: string): string {

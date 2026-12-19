@@ -12,6 +12,7 @@ import { useHydrated } from "@/lib/use-hydrated"
 import { hydrationNoticeId } from "@/lib/hydration-notice"
 import { DESCRIPTION_LONG_MESSAGE, DESCRIPTION_SHORT_MESSAGE, SIGNUP_ACCEPTED_MESSAGE, SIGNUP_DESCRIPTION_MAX, SIGNUP_DESCRIPTION_MIN } from "@/lib/signup"
 import { cleanSourceDetail, SIGNUP_SOURCE_DETAIL_MAX, SIGNUP_SOURCES, SOURCE_DETAIL_LONG_MESSAGE } from "@/lib/signup-source"
+import { looksLikeEmail } from "@/lib/email-format"
 
 const inputClass = "w-full rounded-xl border border-gray-500 bg-white px-3 py-3 text-base text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400 dark:border-gray-400 dark:bg-gray-800 dark:text-gray-100"
 const labelClass = "block text-sm font-medium text-gray-900 dark:text-gray-100 mb-1"
@@ -62,7 +63,7 @@ export default function SignupForm({ open, closedMessage = "Les inscriptions son
     if (description < SIGNUP_DESCRIPTION_MIN) return { field: "description", message: DESCRIPTION_SHORT_MESSAGE }
     if (description > SIGNUP_DESCRIPTION_MAX) return { field: "description", message: DESCRIPTION_LONG_MESSAGE }
     if (values.contactName.trim().length < 2) return { field: "contactName", message: "Indiquez votre nom (2 caractères au moins)." }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) return { field: "email", message: "Indiquez une adresse email valide, par exemple nom@exemple.org." }
+    if (!looksLikeEmail(values.email.trim())) return { field: "email", message: "Indiquez une adresse email valide, par exemple nom@exemple.org." }
     if (values.source === "other" && cleanSourceDetail(values.sourceDetail).length > SIGNUP_SOURCE_DETAIL_MAX) return { field: "sourceDetail", message: SOURCE_DETAIL_LONG_MESSAGE }
     return null
   }

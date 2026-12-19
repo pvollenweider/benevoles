@@ -11,6 +11,7 @@ import { answerValuesMatch } from "./role-answer"
 import { shiftsClash } from "./shift-overlap"
 import { shiftsTooYoungFor } from "./utils"
 import { evaluateWorkload, minorsApply } from "./workload-policy"
+import { compareCodeUnits } from "./sort-order"
 
 /**
  * The assignment proposal (#1172): what can honestly be said about its result. Pure.
@@ -53,7 +54,7 @@ export function certificates(model: Model): Certificate[] {
       return i.start <= at && i.end > at && !o.overlapAllowed
     })
     if (group.length < 2) continue
-    const ids = group.map((g) => g.id).sort()
+    const ids = group.map((g) => g.id).sort(compareCodeUnits)
     const key = ids.join(",")
     if (seen.has(key)) continue
     seen.add(key)

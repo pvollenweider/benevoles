@@ -9,6 +9,8 @@
  */
 
 /** The browser SDK's `tunnel` option and the route that answers it. */
+import { trimChars } from "./trim-chars"
+
 export const SENTRY_TUNNEL_PATH = "/monitoring"
 
 /** Far above a real envelope (an error with its breadcrumbs, a compressed replay segment). */
@@ -25,7 +27,7 @@ function parseDsn(value: unknown): Dsn | null {
     return null
   }
   if (url.protocol !== "https:" || !url.username || url.password || url.port) return null
-  const projectId = url.pathname.replace(/^\/+|\/+$/g, "")
+  const projectId = trimChars(url.pathname, "/")
   if (!/^\d+$/.test(projectId)) return null
   return { host: url.hostname.toLowerCase(), projectId, publicKey: url.username }
 }

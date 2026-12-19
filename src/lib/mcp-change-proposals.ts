@@ -42,6 +42,7 @@ import { posteKey } from "@/lib/poste-suggestions"
 import { posteSectorOf } from "@/lib/poste-sector"
 import { sectorName, sectorNameTaken, SECTOR_NAME_MAX } from "@/lib/sectors"
 import { orgTimeZone } from "@/lib/time-zone"
+import { compareCodeUnits } from "./sort-order"
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any
@@ -180,7 +181,7 @@ export function stableStringify(value: unknown): string {
   if (value === null || typeof value !== "object") return JSON.stringify(value ?? null)
   if (Array.isArray(value)) return `[${value.map(stableStringify).join(",")}]`
   const obj = value as Record<string, unknown>
-  return `{${Object.keys(obj).filter((k) => obj[k] !== undefined).sort().map((k) => `${JSON.stringify(k)}:${stableStringify(obj[k])}`).join(",")}}`
+  return `{${Object.keys(obj).filter((k) => obj[k] !== undefined).sort(compareCodeUnits).map((k) => `${JSON.stringify(k)}:${stableStringify(obj[k])}`).join(",")}}`
 }
 
 export function operationsDigest(operations: ProposalOperation[]): string {
@@ -229,7 +230,7 @@ export async function checkProposal(db: Db, organizationId: string, eventId: str
   const questions: QuestionCandidate[] = asksQuestions
     ? await db.eventQuestion.findMany({ where: { eventId, archivedAt: null }, select: { id: true, label: true, type: true, options: true, parentId: true } })
     : []
-  const baseline: ProposalBaseline = { shifts: {}, sectors: {}, postes: {}, sectorsAdopted: Boolean(event.sectorsAdoptedAt), ...(asksQuestions ? { questions: questions.map(questionBaseline).sort() } : {}) }
+  const baseline: ProposalBaseline = { shifts: {}, sectors: {}, postes: {}, sectorsAdopted: Boolean(event.sectorsAdoptedAt), ...(asksQuestions ? { questions: questions.map(questionBaseline).sort(compareCodeUnits) } : {}) }
   const preview: ProposalPreview = { sectorsCreated: 0, sectorsRenamed: 0, shiftsCreated: 0, shiftsEdited: 0, ...(asksQuestions ? { questionsCreated: 0 } : {}), rescheduledWithPeople: [] }
   const problems = checkOperations(operations, { startDate: event.startDate, endDate: event.endDate, sectors, edited, committed, live, questions, sectorsUsable: Boolean(event.sectorsAdoptedAt) || event.sectorsEnabled }, baseline, preview)
   if (problems.length > 0) return { ok: false, problems }

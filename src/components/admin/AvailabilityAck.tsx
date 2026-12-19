@@ -61,7 +61,7 @@ export function useAvailabilityAck(eventId: string, people: AckPerson[], enabled
   useEffect(() => {
     if (!query) return
     let current = true
-    Promise.all(people.map((p) =>
+    void Promise.all(people.map((p) =>
       fetch(`/api/admin/events/${eventId}/availability/fit?${new URLSearchParams({ volunteerId: p.volunteerId, shiftId: p.shiftId })}`)
         .then((res) => (res.ok ? res.json() : null))
         .catch(() => null)

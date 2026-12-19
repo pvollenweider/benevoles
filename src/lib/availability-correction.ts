@@ -4,6 +4,7 @@
 import { shiftFit, shiftInterval, type AnswerForFit } from "./availability-assist"
 import { shiftEndsAt } from "./cancel-deadline"
 import { answersOpen } from "./event-availability-text"
+import { compareCodeUnits } from "./sort-order"
 
 /**
  * Availability changed after a publication (#1146, lot C; owner decisions of 2026-10-30). Pure.
@@ -52,7 +53,7 @@ export function answersEditable(p: { deadline: Date | string | null; published: 
 
 type DayLike = { date: string; ranges: readonly { startTime: string; endTime: string }[] }
 
-const canonical = (d: DayLike | undefined) => (d ? d.ranges.map((r) => `${r.startTime}-${r.endTime}`).sort().join(",") || "none" : "unknown")
+const canonical = (d: DayLike | undefined) => (d ? d.ranges.map((r) => `${r.startTime}-${r.endTime}`).sort(compareCodeUnits).join(",") || "none" : "unknown")
 
 /** Whether the dates sent change what was stored (an identical save is not a change). */
 export function answerChanged(before: readonly DayLike[], sent: readonly DayLike[]): boolean {

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { isOwnerRole } from "./permissions"
+import { looksLikeEmail } from "./email-format"
 
 /**
  * Reply-to address of a new organization (#1067): its first administrator's email, so volunteers'
@@ -11,7 +12,7 @@ import { isOwnerRole } from "./permissions"
  */
 export function initialReplyToEmail(adminEmail: string | null | undefined): string | null {
   const email = adminEmail?.trim().toLowerCase() ?? ""
-  if (!email || email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null
+  if (!email || email.length > 200 || !looksLikeEmail(email)) return null
   return email
 }
 

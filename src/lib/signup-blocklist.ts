@@ -18,6 +18,7 @@ import { createHmac } from "node:crypto"
 
 import { canonicalIp } from "./ip-address"
 import { IP_DEFAULT_DAYS, IP_MAX_DAYS, REASON_MAX, REASON_MIN, type BlockKind } from "./signup-blocklist-limits"
+import { looksLikeEmail } from "./email-format"
 
 export { IP_DEFAULT_DAYS, IP_MAX_DAYS, REASON_MAX, REASON_MIN, type BlockKind }
 
@@ -55,7 +56,6 @@ export function ipLabel(ip: string): string {
   return `IP …${t.slice(-4)}`
 }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const DOMAIN = /^(?=.{3,253}$)([a-z0-9-]+\.)+[a-z]{2,}$/
 const IPV4 = /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/
 const IPV6 = /^[0-9a-f:]{2,39}$/i
@@ -75,7 +75,7 @@ export function validateBlock(input: BlockInput, secret: string, now: Date = new
   if (reason.length < REASON_MIN || reason.length > REASON_MAX) return { ok: false, error: `Indiquez la raison du blocage (${REASON_MIN} à ${REASON_MAX} caractères).`, field: "reason" }
 
   if (kind === "email") {
-    if (!EMAIL.test(raw)) return { ok: false, error: "Indiquez une adresse email complète, par exemple nom@exemple.org.", field: "value" }
+    if (!looksLikeEmail(raw)) return { ok: false, error: "Indiquez une adresse email complète, par exemple nom@exemple.org.", field: "value" }
     return { ok: true, block: { kind, value: raw, label: raw, reason, expiresAt: null } }
   }
   if (kind === "domain") {

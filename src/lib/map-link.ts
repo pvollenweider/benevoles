@@ -64,8 +64,8 @@ export function parseCoordinates(input: string | null | undefined): Coordinates 
     }
   }
   // Plain pair: "46.18, 6.12", "46.18; 6.12", "46.18 6.12" (a decimal comma pair needs another separator).
-  const pair = text.match(/^(-?\d{1,3}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)$/)
-    ?? text.match(/^(-?\d{1,3},\d+)\s*[;\s]\s*(-?\d{1,3},\d+)$/)
+  const pair = text.match(/^(-?\d{1,3}(?:\.\d+)?)(?:\s*[,;]\s*|\s+)(-?\d{1,3}(?:\.\d+)?)$/)
+    ?? text.match(/^(-?\d{1,3},\d+)(?:\s*;\s*|\s+)(-?\d{1,3},\d+)$/)
   if (pair) {
     const lat = toNum(pair[1])
     const lon = toNum(pair[2])

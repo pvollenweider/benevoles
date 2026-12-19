@@ -18,6 +18,7 @@ import { SECTOR_NOT_FOUND_ERROR } from "./sectors"
 import { leaderInviteScope } from "./leader-scope"
 import { endSwapsIn } from "./shift-swap-server"
 import { ATTENDANCE_TRANSITIONS, attendanceStateOf, type AttendanceState, type AttendanceTransition } from "./attendance-state"
+import { compareCodeUnits } from "./sort-order"
 
 /**
  * Admin actions on registrations, shared by the single-row routes and the bulk route (#292), so
@@ -128,7 +129,7 @@ async function queueRemovalEmails(tx: CancelTx, ids: string[], send: Send): Prom
     })
     await send({
       kind: "registration_removed",
-      dedupeKey: `registration_removed:${group.map((r) => r.id).sort()[0]}`,
+      dedupeKey: `registration_removed:${group.map((r) => r.id).sort(compareCodeUnits)[0]}`,
       recipient: { email: volunteer.email, name },
       volunteerId,
       organizationId: event.organizationId,

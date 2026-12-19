@@ -19,6 +19,7 @@ import type { OrgState } from "@/lib/org-suspension"
 import { enqueueNotifications } from "@/lib/notifications/outbox"
 import { logOperator, organizationTarget, type OperatorLogSource } from "@/lib/operator-log"
 import { ORG_ACCOUNT_ROLE_WHERE } from "@/lib/permissions"
+import { trimEndChars } from "./trim-chars"
 
 /** Who validates: the operator from the super admin space, or the automatic validation. */
 export type ApprovalActor =
@@ -139,7 +140,7 @@ export async function approveOrganization(
     where: { organizationId, ...ORG_ACCOUNT_ROLE_WHERE },
     select: { email: true, name: true },
   })
-  const base = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/+$/, "")
+  const base = trimEndChars((process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"), "/")
   const outboxIds = await enqueueNotifications(admins.map((a) => ({
     kind: "space_approved" as const,
     organizationId,

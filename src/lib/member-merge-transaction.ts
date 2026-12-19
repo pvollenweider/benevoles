@@ -37,6 +37,7 @@ import { mergeAvailability } from "./event-availability-data"
 import { mergeDraftAssignments } from "./draft-assignments-lifecycle"
 import { mergeProposalData } from "./proposal-runs-lifecycle"
 import type { Tx } from "./registration-capacity"
+import { compareCodeUnits } from "./sort-order"
 
 export class MergeConflictError extends Error {
   constructor(message: string, readonly status: 404 | 409 = 409) {
@@ -141,7 +142,7 @@ export async function runMemberMerge(
   return db.$transaction(async (tx) => {
     // Lock both rows in a fixed order (ascending id) so two concurrent merges touching the same
     // pair never deadlock.
-    const [a, b] = [keepId, absorbId].sort()
+    const [a, b] = [keepId, absorbId].sort(compareCodeUnits)
     await tx.$queryRaw`SELECT id FROM "Volunteer" WHERE id = ANY(${[a, b]}::text[]) ORDER BY id FOR UPDATE`
 
     const loaded = await loadMergeInput(tx as unknown as OrgScopedPrisma, keepId, absorbId)

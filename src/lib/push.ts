@@ -59,7 +59,7 @@ function ensureConfigured() {
   if (!publicKey || !privateKey) return
 
   const mailtoEmail = email.includes("<")
-    ? `mailto:${email.match(/<(.+)>/)?.[1] ?? `admin@${siteDomain()}`}`
+    ? `mailto:${email.match(/<([^<>]+)>/)?.[1] ?? `admin@${siteDomain()}`}`
     : email.startsWith("mailto:")
     ? email
     : `mailto:${email}`

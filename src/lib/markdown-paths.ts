@@ -3,6 +3,7 @@
 
 import type { Metadata } from "next"
 import { absoluteUrl } from "@/lib/seo-metadata"
+import { trimEndChars } from "./trim-chars"
 
 /**
  * The address of a page's Markdown variant (llmstxt.org): the HTML page's path followed by `.md`,
@@ -18,7 +19,7 @@ import { absoluteUrl } from "@/lib/seo-metadata"
 export function cleanSitePath(pathname: string): string | null {
   const path = pathname.split(/[?#]/, 1)[0]
   if (!path.startsWith("/")) return null
-  const withoutTrailing = path.replace(/\/+$/, "")
+  const withoutTrailing = trimEndChars(path, "/")
   if (withoutTrailing === "") return "/"
   if (withoutTrailing.slice(1).split("/").some((segment) => segment === "" || segment === "." || segment === "..")) return null
   return withoutTrailing

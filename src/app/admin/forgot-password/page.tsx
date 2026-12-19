@@ -8,6 +8,7 @@ import Link from "next/link"
 import { useSubmit } from "@/lib/use-submit"
 import FormStatus from "@/components/FormStatus"
 import { FORGOT_PASSWORD_DONE } from "@/lib/forgot-password-copy"
+import { looksLikeEmail } from "@/lib/email-format"
 
 const inputClass = "w-full border border-gray-500 rounded-xl px-3 py-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 
@@ -24,7 +25,7 @@ export default function ForgotPasswordPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    if (!looksLikeEmail(email.trim())) {
       fail("Indiquez votre adresse email complète.", "email", emailRef.current)
       return
     }

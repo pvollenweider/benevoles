@@ -11,6 +11,7 @@ import { leadersForCopy } from "./leader-postes"
 import { buildPolicy, parseWorkloadPolicy, policyValues, type WorkloadPolicy } from "./workload-policy"
 import { cleanPageRoleNames } from "./event-page-postes"
 import type { ShiftViewSetting } from "./shift-view"
+import { compareCodeUnits } from "./sort-order"
 
 /**
  * Event duplication with explicit choices (#378, on top of #356). The organizer picks a title,
@@ -445,8 +446,8 @@ export function duplicatedRecurrences(source: DuplicableEvent, offsetDays: numbe
   for (const rule of source.recurrences ?? []) {
     const template = source.shifts.find((s) => s.recurrenceId === rule.id)
     if (!template) continue
-    const from = [shiftIsoDate(rule.fromDate.toISOString().slice(0, 10), offsetDays), eventStart].sort()[1]
-    const until = [shiftIsoDate(rule.untilDate.toISOString().slice(0, 10), offsetDays), eventEnd].sort()[0]
+    const from = [shiftIsoDate(rule.fromDate.toISOString().slice(0, 10), offsetDays), eventStart].sort(compareCodeUnits)[1]
+    const until = [shiftIsoDate(rule.untilDate.toISOString().slice(0, 10), offsetDays), eventEnd].sort(compareCodeUnits)[0]
     const input: RecurrenceInput = {
       from, until, weekdays: rule.weekdays as Weekday[], everyWeeks: rule.everyWeeks === 2 ? 2 : 1,
       startTime: rule.startTime, endTime: rule.endTime, slotMinutes: rule.slotMinutes, breakMinutes: rule.breakMinutes,

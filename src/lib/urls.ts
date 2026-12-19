@@ -3,6 +3,7 @@
 
 import { apexLinkBase } from "@/lib/apex-links"
 import { siteName } from "@/lib/site"
+import { trimEndChars } from "./trim-chars"
 
 /**
  * NEXT_PUBLIC_APP_URL as the running server sees it, read on every call. Never a module constant
@@ -18,7 +19,7 @@ function runtimeEnv(name: string): string | undefined {
 }
 
 function appUrl(): string {
-  return (runtimeEnv("NEXT_PUBLIC_APP_URL") || "http://localhost:3000").replace(/\/+$/, "")
+  return trimEndChars((runtimeEnv("NEXT_PUBLIC_APP_URL") || "http://localhost:3000"), "/")
 }
 
 /** NEXT_PUBLIC_APP_URL when the running server has one, else undefined (no localhost default). */

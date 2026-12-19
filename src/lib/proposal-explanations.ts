@@ -7,6 +7,7 @@ import { certificates, outcomeOf, type Certificate, type ProposalOutcome } from 
 import type { SolveOutcome } from "./proposal-solver"
 import { fmtDuration } from "./signup-recap"
 import type { WorkloadRule } from "./workload-policy"
+import { compareCodeUnits } from "./sort-order"
 
 /** A duration that never breaks between the number and its unit (« 12 h »). */
 const dur = (minutes: number) => fmtDuration(minutes).replace(/ /g, " ")
@@ -98,7 +99,7 @@ export function buildReport(model: Model, result: Pick<SolveOutcome, "assignment
   const assignments: AssignmentReason[] = []
   const prevDay = (day: string) => new Date(Date.parse(`${day}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10)
   for (const s of model.open) {
-    const people = [...onShift.get(s.id)!].sort()
+    const people = [...onShift.get(s.id)!].sort(compareCodeUnits)
     people.forEach((volunteerId, i) => {
       const p = model.personById.get(volunteerId)!
       const all = [...p.fixedShiftIds, ...genOf.get(volunteerId)!]

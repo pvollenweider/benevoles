@@ -5,6 +5,7 @@ import type { Metadata, MetadataRoute } from "next"
 import { cleanSitePath, markdownPathFor, withMarkdownAlternate } from "@/lib/markdown-paths"
 import { SITE_NAME, seoMetadata } from "@/lib/seo-metadata"
 import { HOSTED_SERVICE_URL, isHostedService } from "@/lib/site"
+import { trimEndChars } from "./trim-chars"
 
 export { SITE_NAME }
 
@@ -614,7 +615,7 @@ export function apexSitemap(
   posts: readonly { slug: string; date: string }[] = [],
   guides: readonly { slug: string; updated: string }[] = [],
 ): MetadataRoute.Sitemap {
-  const root = base.replace(/\/+$/, "")
+  const root = trimEndChars(base, "/")
   const day = (date: string) => new Date(`${date}T00:00:00Z`)
   const entry = (pagePath: string, source: string | null, priority: number) => {
     // The blog's index changes with its newest post (#944), the day it was sent.

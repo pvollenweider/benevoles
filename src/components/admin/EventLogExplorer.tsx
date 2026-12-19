@@ -87,7 +87,7 @@ export default function EventLogExplorer({ eventId, initialSince = "" }: { event
   useEffect(() => {
     // Deferred a tick: fetchEntries's first act is setLoading(true), and calling that
     // synchronously as the very first thing an effect does forces a same-commit re-render.
-    queueMicrotask(() => { fetchEntries() })
+    queueMicrotask(() => { void fetchEntries() })
   }, [fetchEntries])
 
   // Without this, switching tabs from a button inside the panel that just got `hidden` sends
@@ -115,7 +115,7 @@ export default function EventLogExplorer({ eventId, initialSince = "" }: { event
       if (!res.ok) throw new Error("Erreur")
       const data = await res.json()
       setAnnouncement(baselineAnnouncement(data.created))
-      if (data.created > 0) fetchEntries()
+      if (data.created > 0) void fetchEntries()
       setBaselineDone(true)
       try {
         localStorage.setItem(`eventlog-baseline-done:${eventId}`, "1")

@@ -32,6 +32,7 @@ import { runInactivityProcedure, type ProcedureCounts } from "@/lib/org-inactivi
 import { purgeDueFrontDeskAccounts } from "@/lib/front-desk-purge"
 import { FRONT_DESK_ROLE } from "@/lib/permissions"
 import { pruneMcpAuthorisations } from "@/lib/mcp-oauth-store"
+import { trimEndChars } from "@/lib/trim-chars"
 
 export const dynamic = "force-dynamic"
 
@@ -260,7 +261,7 @@ async function run(req: Request) {
   const pending = await prisma.organization.findMany({ where: PENDING_ORG_WHERE, select: { createdAt: true } })
   const summary = pendingSummary(pending.map((o) => o.createdAt), now)
   if (summary) {
-    const base = (process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/\/+$/, "")
+    const base = trimEndChars((process.env.NEXT_PUBLIC_APP_URL ?? ""), "/")
     await notifyOperator({ key: `pending-summary:${now.toISOString().slice(0, 10)}`, title: `${siteName()} : espaces en attente`, message: summary, priority: 3, url: base ? `${base}/super-admin/organizations` : undefined })
       .catch(reportError("cleanup.pending_summary"))
   }
@@ -269,7 +270,7 @@ async function run(req: Request) {
   // UTC). A job that never ran stays silent: a Docker Compose instance has no backup CronJob.
   let backupAlertsCount = 0
   try {
-    const base = (process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/\/+$/, "")
+    const base = trimEndChars((process.env.NEXT_PUBLIC_APP_URL ?? ""), "/")
     const alerts = backupAlerts(await loadJobRuns(), now, `${base}/super-admin/health`)
     backupAlertsCount = alerts.length
     for (const alert of alerts) await notifyOperator(alert)
