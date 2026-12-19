@@ -146,8 +146,21 @@ export function csvDelimiter(text: string): "," | ";" {
   return semicolons > commas ? ";" : ","
 }
 
+/**
+ * The file's text (#1790): UTF-8 when it is valid UTF-8 (a BOM included), otherwise Windows-1252,
+ * the encoding Excel uses for « CSV (séparateur : point-virgule) » on a French Windows. Read as
+ * UTF-8, such a file turned every « é » into « � » without any error.
+ */
+export function decodeCsv(content: Buffer): string {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(content)
+  } catch {
+    return new TextDecoder("windows-1252").decode(content)
+  }
+}
+
 export function parseCsv(content: string | Buffer): ImportPreview {
-  const text = typeof content === "string" ? content : content.toString("utf8")
+  const text = typeof content === "string" ? content : decodeCsv(content)
   // CRLF becomes LF before parsing: the parser counts a CRLF inside a quoted cell as two lines, which
   // would shift every later line number. The line break kept in such a cell is only whitespace to us.
   const records = parse(text.replace(/\r\n/g, "\n"), {
@@ -187,27 +200,42 @@ export async function parseXlsx(buffer: Buffer): Promise<ImportPreview> {
   const ws = wb.worksheets[0]
   if (!ws) return { rows: [], errors: [], detectedColumns: {} }
 
-  const headers: string[] = []
-  ws.getRow(1).eachCell({ includeEmpty: false }, (cell) => {
-    headers.push(String(cell.value ?? ""))
+  // Each header with its own column number (#1790): an empty header cell between two others is
+  // skipped without shifting the columns after it.
+  const headers: { name: string; col: number }[] = []
+  ws.getRow(1).eachCell({ includeEmpty: false }, (cell, col) => {
+    const name = cellText(cell.value).trim()
+    if (name) headers.push({ name, col })
   })
   if (headers.length === 0) return { rows: [], errors: [], detectedColumns: {} }
 
-  const detected = detectColumns(headers)
+  const detected = detectColumns(headers.map((h) => h.name))
   const rows: ParsedMemberRow[] = []
   const errors: ImportError[] = []
 
   ws.eachRow({ includeEmpty: false }, (row, rowNumber) => {
     if (rowNumber === 1) return // skip header
     const data: Record<string, string> = {}
-    headers.forEach((h, i) => {
-      const cell = row.getCell(i + 1)
-      data[h] = cell.value == null ? "" : String(cell.value)
-    })
+    for (const h of headers) data[h.name] = cellText(row.getCell(h.col).value)
     const result = rowToMember(data, detected, rowNumber)
     if (result.ok) rows.push(result.member)
     else errors.push(result.error)
   })
 
   return { rows, errors, detectedColumns: detected }
+}
+
+/**
+ * The text a spreadsheet cell shows (#1790). ExcelJS gives an object for a link, rich text, a
+ * formula or an error, which String() turned into « [object Object] »: an email typed in Excel
+ * becomes a mailto link, so its address was lost.
+ */
+export function cellText(value: ExcelJS.CellValue | undefined): string {
+  if (value == null) return ""
+  if (value instanceof Date) return value.toISOString().slice(0, 10)
+  if (typeof value !== "object") return String(value)
+  if ("richText" in value) return value.richText.map((r) => r.text).join("")
+  if ("text" in value) return typeof value.text === "string" ? value.text : cellText(value.text)
+  if ("result" in value) return cellText(value.result as ExcelJS.CellValue)
+  return ""
 }
