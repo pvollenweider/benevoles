@@ -24,6 +24,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Tâches de nuit et alertes** : une valeur chiffrée illisible (clé retirée trop tôt) n'arrête plus le rechiffrement des liens et des secrets ; elle est comptée et signalée, le reste continue. Une exécution des alertes d'adresse refusée qui échoue ne fait plus perdre les refus de sa fenêtre : la suivante reprend là où la dernière réussie s'est arrêtée, et une organisation en erreur n'empêche plus les autres d'être prévenues.
+- **Notifications du navigateur** : une personne en liste d'attente, avec une place proposée ou une demande en attente peut activer les notifications depuis sa page personnelle, qui lui montre le bouton ; ce n'était possible qu'avec une place.
+- **Responsables de poste** : nommer un responsable pour un poste que l'événement n'a pas est refusé, au lieu de lui envoyer un lien qui ouvrirait plus tard la liste d'un poste créé sous ce nom ; deux ajouts simultanés de la même personne ne donnent plus d'erreur.
+- **Images de partage** : elles portent le nom de l'instance (`SITE_NAME`) ; elles étaient dessinées une fois à la construction de l'image Docker, avec le nom du projet.
 - **Liste d'attente** : accepter une place proposée depuis la liste d'attente est refusé si ce créneau chevauche une mission déjà prise sur l'événement, comme pour une inscription ; la proposition reste valable jusqu'à son expiration (#1783).
 - **Propositions et brouillons d'affectation** : une inscription en attente de sa confirmation par email compte comme une place prise et un engagement de la personne ; une proposition ne la double plus et la publication d'un brouillon sur ce créneau est refusée proprement au lieu d'échouer (#1782).
 - **Adresse email avec un « _ »** : une inscription, un renvoi de lien, une invitation, une fusion ou un effacement de membre ne confondent plus `marie_dupont@…` avec `marie.dupont@…` : la recherche sans tenir compte de la casse compare l'adresse exacte (#1780).
