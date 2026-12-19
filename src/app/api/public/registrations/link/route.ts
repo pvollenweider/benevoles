@@ -14,6 +14,7 @@ import { LINK_REQUEST_RESPONSE } from "@/lib/personal-link"
 import { tooManyRequestsResponse, validationError } from "@/lib/api-error"
 import { reportError } from "@/lib/report-error"
 import { withResponseFloor } from "@/lib/response-floor"
+import { emailEqualsInsensitive } from "@/lib/email-lookup"
 
 const schema = z.object({ email: z.string().trim().toLowerCase().email().max(200) })
 
@@ -45,7 +46,7 @@ async function handle(req: Request): Promise<Response> {
     where: {
       status: { in: [...LIVE_STATUSES] },
       // Never for a deactivated or suspended organisation: its links open nothing (src/lib/org-lifecycle.ts).
-      volunteer: { email: { equals: parsed.data.email, mode: "insensitive" }, organization: { slug: orgSlug, ...LINKS_OPEN_WHERE } },
+      volunteer: { email: emailEqualsInsensitive(parsed.data.email), organization: { slug: orgSlug, ...LINKS_OPEN_WHERE } },
       event: { endDate: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) } },
     },
     select: {
