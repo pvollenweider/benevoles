@@ -59,6 +59,29 @@ describe("EventForm autosave status (#616)", () => {
     expect(screen.getByText("Modifications enregistrées à", { exact: false })).toBeInTheDocument()
   })
 
+  it("never sends a second PATCH while one is running: the change waits and goes once the first ends (#1821)", async () => {
+    vi.useFakeTimers()
+    let release: (() => void) | null = null
+    const fetchMock = vi.fn()
+      .mockImplementationOnce(() => new Promise((resolve) => { release = () => resolve({ ok: true, json: async () => ({ publicStatus: "draft" }) }) }))
+      .mockResolvedValue({ ok: true, json: async () => ({ publicStatus: "draft" }) })
+    vi.stubGlobal("fetch", fetchMock)
+    renderForm()
+
+    editTitle("Festival 2026")
+    await debounce()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+
+    // Typed while the first save is still on its way.
+    editTitle("Festival 2026, encore")
+    await debounce()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+
+    await act(async () => { release!(); await vi.advanceTimersByTimeAsync(0) })
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).title).toBe("Festival 2026, encore")
+  })
+
   it("does not re-announce a later, successful save, only the visible time updates", async () => {
     vi.useFakeTimers()
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ publicStatus: "draft" }) })
