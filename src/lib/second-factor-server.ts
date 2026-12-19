@@ -13,6 +13,7 @@ import { reportError } from "./report-error"
 import { configuredAppUrl } from "./urls"
 import { siteName } from "./site"
 import { passwordRecentEnough, requiresSecondFactor } from "./second-factor-session"
+import { emailEqualsInsensitive } from "@/lib/email-lookup"
 
 /**
  * The super admin's second factor on the server (pentest F6): enrolment, code checks, recovery
@@ -275,7 +276,7 @@ export type ResetOutcome = { ok: true; email: string } | { ok: false; reason: "n
  */
 export async function resetSecondFactor(email: string, nowMs: number, db: typeof prisma = prisma): Promise<ResetOutcome> {
   const outcome = await db.$transaction(async (tx) => {
-    const admin = await tx.adminUser.findFirst({ where: { email: { equals: email.trim(), mode: "insensitive" } }, select: { id: true, email: true, role: true } })
+    const admin = await tx.adminUser.findFirst({ where: { email: emailEqualsInsensitive(email) }, select: { id: true, email: true, role: true } })
     if (!admin) return { ok: false as const, reason: "not_found" as const }
     if (admin.role !== "super_admin") return { ok: false as const, reason: "not_super_admin" as const }
     await tx.adminUser.update({

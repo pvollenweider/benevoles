@@ -38,6 +38,7 @@ import { mergeDraftAssignments } from "./draft-assignments-lifecycle"
 import { mergeProposalData } from "./proposal-runs-lifecycle"
 import type { Tx } from "./registration-capacity"
 import { compareCodeUnits } from "./sort-order"
+import { emailEqualsInsensitive } from "@/lib/email-lookup"
 
 export class MergeConflictError extends Error {
   constructor(message: string, readonly status: 404 | 409 = 409) {
@@ -97,7 +98,7 @@ export async function loadMergeInput(db: OrgScopedPrisma, keepId: string, absorb
     db.pushSubscription.findMany({ where: { volunteerId: absorbId }, select: { id: true, endpoint: true } }),
     db.deliveryOutcome.findMany({ where: { volunteerId: absorbId }, select: { id: true, addressHash: true } }),
     absorb.email
-      ? db.sectorLeader.findMany({ where: { email: { equals: absorb.email, mode: "insensitive" } }, select: { id: true, eventId: true, roleName: true, email: true } })
+      ? db.sectorLeader.findMany({ where: { email: emailEqualsInsensitive(absorb.email) }, select: { id: true, eventId: true, roleName: true, email: true } })
       : Promise.resolve([]),
   ])
 
