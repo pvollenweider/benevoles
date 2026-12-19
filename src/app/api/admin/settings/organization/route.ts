@@ -20,13 +20,15 @@ import { workloadProtectionShipped } from "@/lib/workload-shipped"
 import { checkPolicyValues, WRITE_SECTIONS } from "@/lib/workload-policy"
 import { Prisma } from "@/generated/prisma/client"
 import { MARKDOWN_TEXT_MAX, tooLongMessage } from "@/lib/text-limits"
+import { adminActor, logOrgEvent } from "@/lib/org-log"
+import { LOGGED_ORGANIZATION_SETTINGS, organizationSettingsChanges } from "@/lib/org-settings-log"
 
 const SLUG_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/
 
 export async function PATCH(req: Request) {
   const guard = await requireOrgSession("owner")
   if (guard instanceof NextResponse) return guard
-  const { organizationId } = guard
+  const { organizationId, session } = guard
 
   const body = await req.json().catch(() => null)
   // Anything but a JSON object (`null`, a number, a list, a body that does not parse) holds no change.
@@ -192,19 +194,29 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: "Aucune modification." }, { status: 400 })
   }
 
-  const org = await prisma.$transaction(async (tx) => {
+  const { org, before } = await prisma.$transaction(async (tx) => {
+    const before = await tx.organization.findUnique({ where: { id: organizationId }, select: LOGGED_ORGANIZATION_SETTINGS })
     if (oldSlug && updates.slug) {
       // If the org previously used the new slug as an alias, remove it first
       await tx.orgSlugHistory.deleteMany({ where: { slug: updates.slug, organizationId } })
       // Archive the current slug
       await tx.orgSlugHistory.create({ data: { slug: oldSlug, organizationId } })
     }
-    return tx.organization.update({
+    const org = await tx.organization.update({
       where: { id: organizationId },
       data: updates,
-      select: { name: true, slug: true, volunteerCharter: true, hasOrgInsurance: true, shiftRosterDefault: true, sectorsDefault: true, shiftSwapsDefault: true, publicTitle: true, timeZone: true, volunteerHourRateCents: true, volunteerHourRateCurrency: true, volunteerHourRateSetAt: true },
+      select: { ...LOGGED_ORGANIZATION_SETTINGS, volunteerHourRateSetAt: true },
     })
+    return { org, before }
   })
+
+  // Who changed what (S-1): with several owners, the slug, the time zone or the charter must not
+  // change without a trace. Only the fields this save touched are compared.
+  const sent = Object.fromEntries(Object.keys(updates).filter((k) => k in LOGGED_ORGANIZATION_SETTINGS).map((k) => [k, org[k as keyof typeof LOGGED_ORGANIZATION_SETTINGS]]))
+  const changes = organizationSettingsChanges(before ?? {}, sent)
+  if (changes) {
+    await logOrgEvent({ organizationId, actor: adminActor(session), action: "organization.settings_updated", entityType: "Organization", entityId: organizationId, changes })
+  }
 
   const adminUrl = oldSlug ? `${orgBaseUrl(org.slug)}/admin/settings/admins` : null
   return NextResponse.json({ name: org.name, slug: org.slug, publicTitle: org.publicTitle, timeZone: org.timeZone, shiftRosterDefault: org.shiftRosterDefault, sectorsDefault: org.sectorsDefault, shiftSwapsDefault: org.shiftSwapsDefault,

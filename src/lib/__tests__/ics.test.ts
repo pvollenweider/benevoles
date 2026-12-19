@@ -88,12 +88,13 @@ describe("buildIcs", () => {
     expect(flat.match(/^STATUS:CONFIRMED$/gm)).toHaveLength(2)
   })
 
-  it("keeps the one-off file as it was: METHOD:PUBLISH, fetch-time DTSTAMP, personal link, download advice", () => {
+  it("keeps the one-off file as it was: METHOD:PUBLISH, fetch-time DTSTAMP, download advice, and no « Mes inscriptions » line", () => {
     const flat = unfold(buildIcs([shift({ lastModified: new Date("2026-05-02T08:00:00Z") })], { timeZone: TZ, now }))
     expect(flat).toContain("METHOD:PUBLISH")
     expect(flat).toContain("DTSTAMP:20260601T100000Z")
     expect(flat).toContain("téléchargez à nouveau le fichier")
-    expect(flat).toContain("Mes inscriptions : https://org.benevol.app/my/tok")
+    // The link to the person's page stays out of a file that ends up in shared calendars.
+    expect(flat).not.toContain("Mes inscriptions")
     expect(flat).not.toContain("REFRESH-INTERVAL")
   })
 })
