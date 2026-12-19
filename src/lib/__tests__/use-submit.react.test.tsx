@@ -5,7 +5,7 @@ import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
 import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react"
 import { useRef, useState } from "react"
-import { errorOf, GENERIC_ERROR, NETWORK_ERROR, useSubmit } from "../use-submit"
+import { CONNECTION_ERROR, errorOf, GENERIC_ERROR, NETWORK_ERROR, requestJson, useSubmit } from "../use-submit"
 import FormStatus from "@/components/FormStatus"
 
 const FIELD_MESSAGE = "Indiquez le nom (2 caractères au moins)."
@@ -260,5 +260,17 @@ describe("useSubmit", () => {
       expect(vi.getTimerCount()).toBe(0)
       expect(() => act(() => { vi.advanceTimersByTime(200) })).not.toThrow()
     })
+  })
+})
+
+describe("requestJson network message (#1805)", () => {
+  it("says « enregistrer » by default, for a save", async () => {
+    expect(await requestJson(() => Promise.reject(new TypeError("Failed to fetch")))).toEqual({ ok: false, error: NETWORK_ERROR, status: null })
+  })
+
+  it("takes the caller's message for a request that saves nothing (a deletion, a cancel)", async () => {
+    const outcome = await requestJson(() => Promise.reject(new TypeError("Failed to fetch")), "Impossible de supprimer.", CONNECTION_ERROR)
+    expect(outcome).toEqual({ ok: false, error: CONNECTION_ERROR, status: null })
+    expect(CONNECTION_ERROR).not.toMatch(/enregistrer/i)
   })
 })

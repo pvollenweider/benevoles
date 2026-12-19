@@ -3,13 +3,15 @@
 
 import { ImageResponse } from "next/og"
 import { SITE_NAME } from "@/lib/seo-metadata"
+import { cachedSocialCard } from "@/lib/social-card-cache"
 
 // The platform's social card (Open Graph and Twitter): the apex home's (src/lib/landing-seo.ts),
 // and the default of a published event's link preview (src/lib/event-share.ts, #564), always by
 // its absolute URL on the apex host. A route handler rather than the opengraph-image file
 // convention: that one would apply to every page below the root, a draft event's included.
 // The path ends in .png, which no event slug can contain, so it never shadows an event.
-export const dynamic = "force-static"
+// Drawn at run time and kept (src/lib/social-card-cache.ts), so the instance's SITE_NAME shows.
+export const dynamic = "force-dynamic"
 
 const BARS = [
   { left: 0, width: 300, color: "#ffffff" },
@@ -19,7 +21,7 @@ const BARS = [
 ]
 
 export function GET() {
-  return new ImageResponse(
+  return cachedSocialCard("/", () => new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", background: "#1e3a8a", padding: "72px 80px", color: "#ffffff" }}>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 640 }}>
@@ -49,5 +51,5 @@ export function GET() {
       </div>
     ),
     { width: 1200, height: 630 },
-  )
+  ))
 }
