@@ -24,6 +24,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Pied de page** : sur la page personnelle, la page des responsables de secteur, les disponibilités et la confirmation d'inscription, les liens du pied de page pointent directement vers l'adresse du site, et une instance auto-hébergée y affiche son nom et sa page d'exploitant (#1796).
 - **Journaux d'activité** : le journal de l'organisation et le journal d'un événement affichent toujours les entrées du filtre choisi, même après plusieurs changements rapides, et un rechargement en échec est signalé (#1798).
 - **Fusion de membres** : l'aperçu montre toujours les derniers choix faits, même quand deux mises à jour se croisent, et la fusion applique les choix de l'aperçu affiché ; elle attend la fin de la mise à jour de l'aperçu (#1795).
 - **Limites d'envoi** : un email qui échoue temporairement (relais indisponible) ne compte plus dans les plafonds d'envoi ; des nouvelles tentatives ne retiennent plus les vrais emails de l'organisation jusqu'au lendemain (#1794).
