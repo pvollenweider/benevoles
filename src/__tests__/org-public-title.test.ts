@@ -7,7 +7,7 @@ const update = vi.hoisted(() => vi.fn())
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     $transaction: async (fn: (tx: unknown) => unknown) =>
-      fn({ organization: { update }, orgSlugHistory: { deleteMany: vi.fn(), create: vi.fn() } }),
+      fn({ organization: { findUnique: async () => null, update }, orgSlugHistory: { deleteMany: vi.fn(), create: vi.fn() } }),
     organization: { findUnique: vi.fn(), findFirst: vi.fn() },
     orgSlugHistory: { findFirst: vi.fn() },
   },

@@ -59,6 +59,8 @@ export const ACTION_LABEL: Record<string, string> = {
   "organization.notifications_updated": "a modifié les paramètres des emails",
   // #1077: says whose address became the reply-to without writing it in the log.
   "organization.reply_to_defaulted": "a activé son compte : son adresse email est devenue l'adresse de réponse de l'organisation",
+  "organization.settings_updated": "a modifié les paramètres de l'organisation",
+  "organization.slug_alias_deleted": "a supprimé une ancienne adresse de l'organisation : les liens qui l'utilisaient ne mènent plus nulle part",
   "organization.logo_updated": "a changé le logo de l'organisation",
   "organization.logo_removed": "a retiré le logo de l'organisation",
   // #1168: joining or leaving the beta; neither changes an event.
