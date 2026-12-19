@@ -624,6 +624,7 @@ Le même cron propose les places libres oubliées (`reconcileWaitlists`, `src/li
 - Liste chronologique filtrable des changements sur les membres et les comptes organisateurs (#194) : création, modification, désactivation d'un membre ; invitation, retrait d'un compte admin
 - Indépendant du journal par événement (`EventLog`) : les membres et comptes organisateurs sont au niveau de l'organisation, pas d'un événement
 - Le contenu d'un membre (nom, email, téléphone, notes) n'apparaît jamais dans le journal, seuls les noms de champs modifiés
+- Paramètres de l'organisation changés par un propriétaire (`organization.settings_updated`, `src/lib/org-settings-log.ts`) : une entrée par enregistrement, chaque champ modifié avec l'ancienne et la nouvelle valeur, la charte par sa seule longueur ; ancienne adresse supprimée (`organization.slug_alias_deleted`). La création d'un événement (formulaire, modèle, copie, assistant IA) s'écrit `event.created` dans le journal de l'événement
 
 ---
 
