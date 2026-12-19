@@ -94,6 +94,12 @@ export default function MemberMergeFlow({ member, initialOther }: { member: Memb
   const [choices, setChoices] = useState<Choices>(emptyChoices())
   const [preview, setPreview] = useState<Preview | null>(null)
   const [loading, setLoading] = useState(false)
+  // The choices the preview on screen was computed for (#1795): the merge sends these, never
+  // choices changed since whose preview has not come back yet.
+  const [shownChoices, setShownChoices] = useState<Choices | null>(null)
+  // Order guard (#1795): only the last preview asked for is applied; an older answer arriving late
+  // is dropped.
+  const previewSeq = useRef(0)
   const [error, setError] = useState<string | null>(null)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -130,9 +136,10 @@ export default function MemberMergeFlow({ member, initialOther }: { member: Memb
   }
 
   async function pick(candidate: MemberLite) {
+    const start = emptyChoices()
     setOther(candidate)
-    setChoices(emptyChoices())
-    await loadPreview(candidate, emptyChoices(), { initial: true })
+    setChoices(start)
+    await loadPreview(candidate, start, { initial: true })
   }
 
   // `?with=<otherId>` (#601, from a « Doublons possibles » pair): the server page already
@@ -152,6 +159,8 @@ export default function MemberMergeFlow({ member, initialOther }: { member: Memb
   }, [initialOther?.id])
 
   async function loadPreview(otherMember: MemberLite, c: Choices, opts: { initial?: boolean } = {}) {
+    const seq = ++previewSeq.current
+    const stale = () => seq !== previewSeq.current
     setLoading(true)
     setError(null)
     announce(setAnnouncement, "Mise à jour de l'aperçu…")
@@ -162,14 +171,17 @@ export default function MemberMergeFlow({ member, initialOther }: { member: Memb
         body: JSON.stringify({ otherId: otherMember.id, choices: c }),
       })
       const body = await res.json()
+      if (stale()) return
       if (!res.ok) {
         const message = body.error ?? "Aperçu impossible."
         setError(message)
         setPreview(null)
+        setShownChoices(null)
         announce(setAnnouncement, message)
         return
       }
       setPreview(body.preview)
+      setShownChoices(c)
       setStep("preview")
       if (opts.initial) {
         announce(setAnnouncement, `Aperçu de la fusion avec ${otherMember.firstName} ${otherMember.lastName}.`)
@@ -178,10 +190,11 @@ export default function MemberMergeFlow({ member, initialOther }: { member: Memb
         announce(setAnnouncement, "Aperçu mis à jour.")
       }
     } catch {
+      if (stale()) return
       setError("Connexion interrompue. Réessayez.")
       announce(setAnnouncement, "Connexion interrompue. Réessayez.")
     } finally {
-      setLoading(false)
+      if (!stale()) setLoading(false)
     }
   }
 
@@ -191,14 +204,14 @@ export default function MemberMergeFlow({ member, initialOther }: { member: Memb
   }
 
   async function confirmMerge() {
-    if (!other || busy) return
+    if (!other || busy || !shownChoices || previewPending) return
     setBusy(true)
     setError(null)
     try {
       const res = await fetch(`/api/admin/members/${member.id}/merge`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ otherId: other.id, choices }),
+        body: JSON.stringify({ otherId: other.id, choices: shownChoices }),
       })
       // A server error page is not JSON: read it as a server error, never as a cut connection.
       const body = await res.json().catch(() => null)
@@ -226,11 +239,13 @@ export default function MemberMergeFlow({ member, initialOther }: { member: Memb
   }
 
   function openConfirm() {
-    if (blockingUnresolved > 0) return
+    if (blockingUnresolved > 0 || previewPending) return
     setConfirmOpen(true)
   }
 
   const blockingUnresolved = preview?.blocking.length ?? 0
+  // The preview on screen is not yet the one of the current choices (#1795).
+  const previewPending = loading || shownChoices !== choices
 
   return (
     <div id="member-merge-panel" className="space-y-6 max-w-2xl">
@@ -394,12 +409,17 @@ export default function MemberMergeFlow({ member, initialOther }: { member: Memb
             <button
               type="button"
               onClick={openConfirm}
-              aria-disabled={blockingUnresolved > 0 || undefined}
-              aria-describedby={blockingUnresolved > 0 ? "merge-remaining-conflicts" : undefined}
+              aria-disabled={blockingUnresolved > 0 || previewPending || undefined}
+              aria-describedby={blockingUnresolved > 0 ? "merge-remaining-conflicts" : previewPending ? "merge-preview-pending" : undefined}
               className="mt-3 rounded-lg bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 aria-disabled:opacity-50 aria-disabled:cursor-not-allowed"
             >
               Fusionner les deux fiches
             </button>
+            {blockingUnresolved === 0 && previewPending && (
+              <p id="merge-preview-pending" className="mt-2 text-sm text-gray-700">
+                Attendez la mise à jour de l&apos;aperçu avant de confirmer.
+              </p>
+            )}
             {blockingUnresolved > 0 && (
               <p id="merge-remaining-conflicts" className="mt-2 text-sm text-red-800">
                 {blockingUnresolved} choix restant{blockingUnresolved > 1 ? "s" : ""} avant de confirmer.
