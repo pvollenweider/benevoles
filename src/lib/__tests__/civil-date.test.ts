@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { birthDateSchema, civilDateSchema, isCivilDate, isDayInPeriod, isOrderedPeriod, isPlausibleBirthDate } from "../civil-date"
+import { birthDateSchema, civilDateSchema, isCivilDate, isDayInPeriod, isOrderedPeriod, isPlausibleBirthDate, shiftsOutsidePeriodError } from "../civil-date"
 
 // Calendar dates as the API accepts them (audit: invalid birth dates bypassed the minimum age).
 describe("civil dates", () => {
@@ -46,5 +46,17 @@ describe("isDayInPeriod", () => {
     expect(isDayInPeriod("2026-07-03", start, end)).toBe(false)
     expect(isDayInPeriod("2026-07-06", start, end)).toBe(false)
     expect(isDayInPeriod("2026-07-06", null, end)).toBe(true)
+  })
+})
+
+describe("shiftsOutsidePeriodError (#1786)", () => {
+  it("accepts a period that still holds every shift, bounds included", () => {
+    expect(shiftsOutsidePeriodError(["2031-07-03", "2031-07-08"], "2031-07-03", "2031-07-08")).toBeNull()
+    expect(shiftsOutsidePeriodError([], "2031-07-05", "2031-07-05")).toBeNull()
+  })
+
+  it("names each day left outside once, in order, as the organiser reads dates", () => {
+    expect(shiftsOutsidePeriodError(["2031-07-08", "2031-07-02", "2031-07-08", "2031-07-05"], "2031-07-03", "2031-07-07"))
+      .toBe("Des créneaux tombent en dehors des nouvelles dates (02.07.2031, 08.07.2031) : déplacez-les ou annulez-les d'abord.")
   })
 })

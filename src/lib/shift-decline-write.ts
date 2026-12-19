@@ -17,6 +17,7 @@ import { headers } from "next/headers"
 import { notFoundResponse, tooManyRequestsResponse } from "./api-error"
 import { prisma } from "./prisma"
 import { logEvent } from "./event-log"
+import { LIVE_STATUSES, lockShifts } from "./registration-capacity"
 import { orgUnavailableResponse } from "./org-lifecycle-response"
 import { getClientIp, rateLimit } from "./rate-limit"
 import { loadShiftDeclineTarget } from "./shift-decline-read"
@@ -33,13 +34,29 @@ const HOUR = 60 * 60 * 1000
 /**
  * Writes the answer once. `createManyAndReturn` with `skipDuplicates` is the idempotency: a double
  * submit returns no new row, so nothing is written and the journal entry is not repeated.
+ *
+ * Under the shift's lock (#1799), like every write that takes a place and clears the declines
+ * (sign-up, waitlist confirm, manual add, restore): a sign-up committing between the page's read and
+ * this write would otherwise clear the declines first and then see this one land, leaving the
+ * person registered and listed as « ne peut pas ». A live registration found here refuses it.
  */
-export async function recordShiftDecline(input: { eventId: string; shiftId: string; volunteerId: string }): Promise<{ created: boolean }> {
-  const rows = await prisma.shiftDecline.createManyAndReturn({
-    data: [{ shiftId: input.shiftId, volunteerId: input.volunteerId }],
-    skipDuplicates: true,
-    select: { id: true },
+export async function recordShiftDecline(input: { eventId: string; shiftId: string; volunteerId: string }): Promise<{ created: boolean; registered?: string }> {
+  const outcome = await prisma.$transaction(async (tx) => {
+    await lockShifts(tx, [input.shiftId])
+    const mine = await tx.registration.findFirst({
+      where: { shiftId: input.shiftId, volunteerId: input.volunteerId, status: { in: [...LIVE_STATUSES] } },
+      select: { status: true },
+    })
+    if (mine) return { registered: mine.status, rows: [] as { id: string }[] }
+    const rows = await tx.shiftDecline.createManyAndReturn({
+      data: [{ shiftId: input.shiftId, volunteerId: input.volunteerId }],
+      skipDuplicates: true,
+      select: { id: true },
+    })
+    return { registered: undefined, rows }
   })
+  if (outcome.registered) return { created: false, registered: outcome.registered }
+  const rows = outcome.rows
   if (rows.length === 0) return { created: false }
 
   await logEvent({
@@ -90,5 +107,10 @@ export async function postShiftDecline(
     shiftId: target.shiftId,
     volunteerId: target.volunteerId,
   })
+  // Took the shift meanwhile (#1799): the same answer as a page read after the sign-up.
+  if (result.registered) {
+    const state = { kind: "registered" as const, status: result.registered }
+    return NextResponse.json({ success: false, state: state.kind, message: shiftDeclineUnavailableMessage(state) })
+  }
   return NextResponse.json({ success: true, already: !result.created })
 }
