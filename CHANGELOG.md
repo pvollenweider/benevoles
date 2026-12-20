@@ -31,6 +31,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Nouveautés aux organisateurs** : un double clic ou un second onglet n'envoie plus deux fois la même communication ; un envoi identique dans les 10 minutes est refusé avec un message, et les emails partent par groupes de cinq (#1894).
 - **Tests** : les tests de l'indication de poste n'attendent plus un délai réel fixe avant de vérifier une absence ; ils avancent une horloge simulée au-delà du délai réel du composant (#1878).
 - **Dépendances** : une bibliothèque d'envoi d'emails inutilisée retirée de l'image, et chaque version imposée d'une dépendance indirecte a sa raison écrite dans le guide du mainteneur (#1876).
 - **Outils de développement** : les tests d'intégration et les scripts de données de démonstration refusent une base qui n'est pas sur la machine (sauf `DISPOSABLE_DATABASE=1`), et la CI échoue si les tests d'intégration n'ont pas de base au lieu de les sauter tous (#1874).
