@@ -8,14 +8,29 @@ vi.mock("@/lib/auth-guard", () => ({ requireSuperAdmin: requireSuperAdminMock })
 
 const adminUserFindMany = vi.hoisted(() => vi.fn())
 const sendCreate = vi.hoisted(() => vi.fn())
+const sendUpdate = vi.hoisted(() => vi.fn())
+const sendFindFirst = vi.hoisted(() => vi.fn())
+const executeRaw = vi.hoisted(() => vi.fn())
 const sendNotificationMock = vi.hoisted(() => vi.fn())
 vi.mock("@/lib/notifications", () => ({ sendNotification: sendNotificationMock }))
 
 function setupGuard(recipients: { id: string; email: string; name: string }[]) {
   requireSuperAdminMock.mockResolvedValue({
     session: { user: { id: "super-1" } },
-    db: { adminUser: { findMany: adminUserFindMany.mockResolvedValue(recipients) }, productUpdateSend: { create: sendCreate } },
+    db: dbOf(recipients),
   })
+}
+
+/** The claim (#1894) runs in a transaction: the row first, its success count once the sends are done. */
+function dbOf(recipients: { id: string; email: string; name: string }[]) {
+  sendCreate.mockResolvedValue({ id: "send-1" })
+  sendUpdate.mockImplementation(async ({ data }: { data: { successCount: number } }) => ({ id: "send-1", ...sendCreate.mock.calls.at(-1)?.[0].data, ...data }))
+  const productUpdateSend = { create: sendCreate, update: sendUpdate, findFirst: sendFindFirst }
+  return {
+    adminUser: { findMany: adminUserFindMany.mockResolvedValue(recipients) },
+    productUpdateSend,
+    $transaction: async (fn: (tx: unknown) => unknown) => fn({ $executeRaw: executeRaw, productUpdateSend }),
+  }
 }
 
 function post(body: unknown) {
@@ -30,6 +45,7 @@ describe("POST /api/super-admin/product-updates/send", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     sendNotificationMock.mockResolvedValue({ ok: true })
+    sendFindFirst.mockResolvedValue(null)
   })
 
   it("rejects a missing subject or content", async () => {
@@ -45,7 +61,6 @@ describe("POST /api/super-admin/product-updates/send", () => {
       { id: "adm-1", email: "a@x.com", name: "Alice" },
       { id: "adm-2", email: "b@x.com", name: "Bob" },
     ])
-    sendCreate.mockResolvedValue({ id: "send-1", subject: "Hello", content: "Body", recipientCount: 2, successCount: 2 })
 
     const { POST } = await import("@/app/api/super-admin/product-updates/send/route")
     const res = await POST(post({ subject: "Hello", content: "Body" }))
@@ -63,13 +78,14 @@ describe("POST /api/super-admin/product-updates/send", () => {
       }),
     )
     expect(sendCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ subject: "Hello", content: "Body", recipientCount: 2, successCount: 2, sentByAdminId: "super-1" }) }),
+      expect.objectContaining({ data: expect.objectContaining({ subject: "Hello", content: "Body", recipientCount: 2, successCount: 0, sentByAdminId: "super-1" }) }),
     )
+    expect(sendUpdate).toHaveBeenCalledWith({ where: { id: "send-1" }, data: { successCount: 2 } })
+    expect(await res.json()).toMatchObject({ id: "send-1", recipientCount: 2, successCount: 2 })
   })
 
   it("includes a per-admin unsubscribe link unique to each recipient", async () => {
     setupGuard([{ id: "adm-1", email: "a@x.com", name: "Alice" }])
-    sendCreate.mockResolvedValue({ id: "send-1", subject: "Hi", content: "Body", recipientCount: 1, successCount: 1 })
 
     const { POST } = await import("@/app/api/super-admin/product-updates/send/route")
     await POST(post({ subject: "Hi", content: "Body" }))
@@ -87,14 +103,60 @@ describe("POST /api/super-admin/product-updates/send", () => {
     sendNotificationMock
       .mockResolvedValueOnce({ ok: true })
       .mockResolvedValueOnce({ ok: false, reason: "smtp down" })
-    sendCreate.mockResolvedValue({ id: "send-1", subject: "Hi", content: "Body", recipientCount: 2, successCount: 1 })
 
     const { POST } = await import("@/app/api/super-admin/product-updates/send/route")
     const res = await POST(post({ subject: "Hi", content: "Body" }))
     expect(res.status).toBe(201)
-    expect(sendCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ recipientCount: 2, successCount: 1 }) }),
-    )
+    expect(sendUpdate).toHaveBeenCalledWith({ where: { id: "send-1" }, data: { successCount: 1 } })
+  })
+})
+
+describe("POST /api/super-admin/product-updates/send, sent once (#1894)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    sendNotificationMock.mockResolvedValue({ ok: true })
+    sendFindFirst.mockResolvedValue(null)
+  })
+
+  it("claims the send under a lock before any email, and refuses the same one sent within 10 minutes", async () => {
+    setupGuard([{ id: "adm-1", email: "lea.favre@example.org", name: "Léa Favre" }])
+    const { POST } = await import("@/app/api/super-admin/product-updates/send/route")
+    expect((await POST(post({ subject: "Nouveautés", content: "Texte" }))).status).toBe(201)
+    expect(executeRaw).toHaveBeenCalledOnce()
+    expect(sendFindFirst).toHaveBeenCalledWith(expect.objectContaining({
+      where: expect.objectContaining({ subject: "Nouveautés", content: "Texte", createdAt: { gte: expect.any(Date) } }),
+    }))
+    const since = (sendFindFirst.mock.calls[0][0] as { where: { createdAt: { gte: Date } } }).where.createdAt.gte
+    expect(Date.now() - since.getTime()).toBeGreaterThanOrEqual(10 * 60_000 - 1000)
+    expect(sendCreate.mock.invocationCallOrder[0]).toBeLessThan(sendNotificationMock.mock.invocationCallOrder[0])
+
+    // The double click: the first send's row is found.
+    vi.clearAllMocks()
+    sendFindFirst.mockResolvedValue({ id: "send-1" })
+    const again = await POST(post({ subject: "Nouveautés", content: "Texte" }))
+    expect(again.status).toBe(409)
+    expect((await again.json()).error).toMatch(/il y a moins de 10 minutes/)
+    expect(sendNotificationMock).not.toHaveBeenCalled()
+    expect(sendCreate).not.toHaveBeenCalled()
+  })
+
+  it("sends five at a time, never every recipient at once", async () => {
+    const recipients = Array.from({ length: 12 }, (_, i) => ({ id: `adm-${i}`, email: `admin${i}@example.org`, name: `Admin ${i}` }))
+    setupGuard(recipients)
+    let inFlight = 0
+    let peak = 0
+    sendNotificationMock.mockImplementation(async () => {
+      inFlight++
+      peak = Math.max(peak, inFlight)
+      await new Promise((r) => setTimeout(r, 1))
+      inFlight--
+      return { ok: true }
+    })
+    const { POST } = await import("@/app/api/super-admin/product-updates/send/route")
+    expect((await POST(post({ subject: "Nouveautés", content: "Texte" }))).status).toBe(201)
+    expect(sendNotificationMock).toHaveBeenCalledTimes(12)
+    expect(peak).toBe(5)
+    expect(sendUpdate).toHaveBeenCalledWith({ where: { id: "send-1" }, data: { successCount: 12 } })
   })
 })
 
@@ -103,9 +165,9 @@ describe("POST /api/super-admin/product-updates/send and a front-desk account", 
   it("sends to the owner and the organiser, never to a front-desk account", async () => {
     vi.clearAllMocks()
     sendNotificationMock.mockResolvedValue({ ok: true })
+    sendFindFirst.mockResolvedValue(null)
     setupGuard([])
     adminUserFindMany.mockImplementation(async ({ where }: { where: unknown }) => adminsMatching(where, teamOf("org-fete")))
-    sendCreate.mockResolvedValue({ id: "send-2", subject: "Hello", content: "Body", recipientCount: 2, successCount: 2 })
     const { POST } = await import("@/app/api/super-admin/product-updates/send/route")
     expect((await POST(post({ subject: "Hello", content: "Body" }))).status).toBe(201)
     const recipients = sendNotificationMock.mock.calls.map(([payload]) => payload.recipient.email)

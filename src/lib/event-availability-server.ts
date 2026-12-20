@@ -3,7 +3,6 @@
 
 import { prisma } from "./prisma"
 import { canAdoptBeta } from "./beta-access"
-import { availabilityShipped } from "./event-availability-gate"
 import { availabilityDates, answerState, type AnswerState } from "./event-availability"
 import { publishedMissionWindow, readAvailability, type StoredDay } from "./event-availability-data"
 import { answersEditable, reviewReasons, REVIEW_PUBLISHED } from "./availability-correction"
@@ -103,7 +102,7 @@ export async function setAvailabilityOption(db: OrgScopedPrisma, organizationId:
     if (!event) return { ok: false as const, status: 404 as const, error: "Non trouvé" }
     const timeZone = event.availabilityTimeZone ?? orgTimeZone({ timeZone: event.timeZone })
     const enabled = wanted.enabled ?? event.availabilityEnabled
-    if (enabled && !event.availabilityEnabled && !event.availabilityAdoptedAt && !(availabilityShipped() && (await canAdoptBeta(organizationId, "availability", tx)))) {
+    if (enabled && !event.availabilityEnabled && !event.availabilityAdoptedAt && !(await canAdoptBeta(organizationId, "availability", tx))) {
       return { ok: false as const, status: 403 as const, error: AVAILABILITY_NOT_ADOPTABLE }
     }
     let deadline = event.availabilityDeadline
@@ -142,7 +141,7 @@ export async function loadAvailabilityOption(db: OrgScopedPrisma, organizationId
   const event = await db.event.findFirst({ where: { id: eventId }, select: { availabilityEnabled: true, availabilityAdoptedAt: true, availabilityTimeZone: true, availabilityDeadline: true, organization: { select: { timeZone: true } } } })
   if (!event) return null
   const inUse = event.availabilityEnabled || !!event.availabilityAdoptedAt
-  if (!inUse && !(availabilityShipped() && (await canAdoptBeta(organizationId, "availability")))) return null
+  if (!inUse && !(await canAdoptBeta(organizationId, "availability"))) return null
   return optionState(event, event.availabilityTimeZone ?? orgTimeZone(event.organization), now)
 }
 

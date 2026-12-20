@@ -7,6 +7,7 @@
  */
 
 import { orgBaseUrl } from "@/lib/urls"
+import { escapeHtml } from "@/lib/html-escape"
 import { orgPersonalPagePath } from "@/lib/org-link-paths"
 import { ORG_EMAIL_SCOPE_SENTENCE } from "@/lib/org-personal-page"
 import { onSiteContact, readBeforePages, shiftInfoLines, telHref, type ShiftInfo, type ShiftInfoLine } from "../../shift-info"
@@ -101,13 +102,7 @@ export function adminMembersToVerifyUrl(): string {
   return `${BASE_URL}/admin/members?verify=1`
 }
 
-export function escapeHtml(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-}
+export { escapeHtml }
 
 /** The value of one line: the contact's number as a tappable `tel:` link (#560), the place with its map link. */
 function lineHtml(l: ShiftInfoLine, info: ShiftInfo): string {

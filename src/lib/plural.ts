@@ -9,3 +9,8 @@ export function pluralSuffix(count: number): string {
 export function plural(n: number, one: string, many: string): string {
   return `${n} ${n > 1 ? many : one}`
 }
+
+/** « 1 créneau », « 3 créneaux », « 2 places »: the count with a regular noun, « -eau » taking an « x ». */
+export function pluralNoun(n: number, word: string): string {
+  return `${n} ${n > 1 ? (word.endsWith("eau") ? `${word}x` : `${word}s`) : word}`
+}

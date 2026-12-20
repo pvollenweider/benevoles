@@ -13,7 +13,6 @@ import { canAdoptBeta } from "@/lib/beta-access"
 import { newEventShiftSwapsEnabled } from "@/lib/shift-swap-data"
 import { newEventSectorsEnabled } from "@/lib/sector-adoption"
 import { newEventWorkload } from "@/lib/workload-policy-data"
-import { workloadProtectionShipped } from "@/lib/workload-shipped"
 import { orgTimeZone } from "@/lib/time-zone"
 import { shiftViewSetting } from "@/lib/shift-view"
 import { EVENT_BUILD_TRANSACTION } from "@/lib/event-build-transaction"
@@ -81,7 +80,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   // Workload protection (#1171): with the settings, the source's values (a new adoption, the zone
   // snapshotted again); else the organisation's values for a new event.
   const [workloadGate, newEventWorkloadValue] = await Promise.all([
-    workloadProtectionShipped() && source.workloadPolicy != null ? canAdoptBeta(organizationId, "workloadProtection") : false,
+    source.workloadPolicy != null ? canAdoptBeta(organizationId, "workloadProtection") : false,
     newEventWorkload(organizationId, source.organization),
   ])
   const workload = duplicatedWorkload(source, (parsed.data.copy?.settings ?? DEFAULT_COPY.settings), { gate: workloadGate, newEvent: newEventWorkloadValue, timeZone: orgTimeZone(source.organization) })

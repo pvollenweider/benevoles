@@ -4,6 +4,7 @@
 import { parseVideoReference, resolveVideoReference, videoMediaUrls, type Audience, type Video, type VideoMediaUrls } from "@/lib/video-catalog"
 import { videoFrame, type VideoFrame } from "@/lib/video-frame"
 import { FROM_DOC_FRAGMENT } from "@/lib/video-feedback"
+import { escapeHtml } from "@/lib/html-escape"
 
 /**
  * Videos referenced from the documentation by their stable id (#645). A source (GUIDE_ADMIN.md,
@@ -80,9 +81,6 @@ export function docVideoLink(id: string, catalog: Video[], hasRender: (video: Vi
   return { href: `/videos/${video.id}${DOC_VIDEO_FROM}`, label: `Voir la vidéo\u00a0: ${video.title} (${docVideoDuration(video.durationMs)})` }
 }
 
-function escapeHtml(text: string): string {
-  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;")
-}
 
 /** Marks the paragraph so the content frame (ContentShell) can draw it as a card. */
 export const DOC_VIDEO_ATTRIBUTE = "data-doc-video"

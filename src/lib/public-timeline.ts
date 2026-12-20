@@ -4,6 +4,7 @@
 import { fmt, crossesMidnight } from "@/lib/gantt-utils"
 import { RESERVED_LABEL } from "@/lib/role-reservation"
 import { answerConditionMention } from "@/lib/role-answer"
+import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { ROLE_LIMIT_REACHED_SHORT, roleLimitReachedText } from "@/lib/role-limit"
 
 /** One shift as the public timeline (DayTimeline) draws it. */
@@ -30,9 +31,9 @@ export type TimelineShift = {
 }
 
 /** What the visitor already holds on a shift (#534): their registration's live status. */
-export type HeldKind = "active" | "requested" | "waiting" | "offered"
+export type HeldKind = (typeof LIVE_STATUSES)[number]
 
-const HELD_KINDS: readonly string[] = ["active", "requested", "waiting", "offered"] satisfies HeldKind[]
+const HELD_KINDS: readonly string[] = LIVE_STATUSES
 
 /** Shift id → held kind, from the session's registrations. Other statuses are not held. */
 export function heldKinds(registrations: { shiftId: string; status: string }[]): Map<string, HeldKind> {

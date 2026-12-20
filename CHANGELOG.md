@@ -19,12 +19,20 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Modifié
 
+- **Code** : l'échappement HTML, les pluriels et la normalisation des adresses email sont définis une seule fois au lieu d'être recopiés (#1892).
+- **Code** : la liste des statuts d'une inscription encore en cours est lue à un seul endroit au lieu d'être recopiée dans six fichiers (#1890).
+- **Tests** : les rappels personnalisés, la lecture d'un lien de refus de créneau et la couche HTTP du connecteur MCP ont leurs tests unitaires (#1886).
+- **Code** : une règle d'accès inactive et contradictoire est retirée de la configuration de connexion ; toutes les règles d'accès aux pages d'administration restent au même endroit (#1884).
+- **API d'administration** : l'ancienne modification d'une inscription en place (`PATCH /api/admin/registrations/[id]`), appelée par aucun écran et sans email au bénévole, est retirée ; l'annulation, « Rétablir » et la décision sur une demande restent les seuls chemins (#1882).
+- **Code** : les trois garde-fous de livraison des fonctions bêta (charge de travail, disponibilités datées, échanges de créneaux) sont retirés ; toutes sont livrées, et l'adoption reste contrôlée par la bêta elle-même (#1880).
 - Client HTTP/JSON partagé (`apiFetch`) et migration des trois composants pilotes d'administration (#1705).
 - **Analyse SonarQube locale sans faux positif** : les tris passent une fonction de comparaison explicite (`src/lib/sort-order.ts`), les jours de la semaine d'une récurrence se trient comme des nombres ; les expressions régulières qui lisent une saisie ou une donnée extérieure (adresses email, fins d'URL et de slug, en-têtes de rebond, coordonnées) sont réécrites en temps linéaire (`src/lib/trim-chars.ts`, `src/lib/email-format.ts`) ; les promesses non suivies sont marquées et les scripts sortent en erreur proprement. Les faux positifs vérifiés sont écartés par règle et par fichier dans `sonar-project.properties`, avec leur raison, listés dans `docs/qualite-sonarqube.md`. <!-- interne -->
 - **Page « Logiciel de planning pour bénévoles »** (#1769) : son titre de recherche et son introduction parlent aussi de gestion des bénévoles, et une question fréquente dit ce que cette gestion couvre et ce qu'elle ne couvre pas.
 
 ### Corrigé
 
+- **Nouveautés aux organisateurs** : un double clic ou un second onglet n'envoie plus deux fois la même communication ; un envoi identique dans les 10 minutes est refusé avec un message, et les emails partent par groupes de cinq (#1894).
+- **Tests** : les tests de l'indication de poste n'attendent plus un délai réel fixe avant de vérifier une absence ; ils avancent une horloge simulée au-delà du délai réel du composant (#1878).
 - **Dépendances** : une bibliothèque d'envoi d'emails inutilisée retirée de l'image, et chaque version imposée d'une dépendance indirecte a sa raison écrite dans le guide du mainteneur (#1876).
 - **Outils de développement** : les tests d'intégration et les scripts de données de démonstration refusent une base qui n'est pas sur la machine (sauf `DISPOSABLE_DATABASE=1`), et la CI échoue si les tests d'intégration n'ont pas de base au lieu de les sauter tous (#1874).
 - **Dépendances suivies** : les dépendances de l'outil de migration embarqué dans l'image sont contrôlées comme celles de l'application, et les mises à jour proposées couvrent aussi les images Kubernetes, Compose et le module du webhook DNS (#1872).

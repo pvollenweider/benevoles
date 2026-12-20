@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest"
 /**
  * Shift swaps from a personal link (#1174): /api/public/registrations/[token]/swaps. The link's
  * holder is the actor; a request of another event and a registration of someone else answer as
- * unknown; nothing works before the capability is shipped; publications and offers are capped per
+ * unknown; an erased or merged record sees nothing; publications and offers are capped per
  * person; every action is a POST bound to the request's revision (the commands themselves are
  * tested on Postgres, src/__integration__/shift-swaps.int.test.ts).
  */
@@ -22,8 +22,6 @@ vi.mock("@/lib/token-rate-limit", () => ({
 }))
 vi.mock("@/lib/rate-limit", () => ({ rateLimit: vi.fn(async () => ({ ok: limits.proposal, retryAfter: 60 })) }))
 
-const shipped = vi.hoisted(() => ({ value: true }))
-vi.mock("@/lib/shift-swap-gate", () => ({ swapsShipped: () => shipped.value }))
 vi.mock("@/lib/shift-swap-data", () => ({
   loadVolunteerSwapView: vi.fn(async () => ({ enabled: true, publishable: [{ registrationId: "reg-1", deadline: "2030-07-04T08:00:00.000Z" }], mine: [], offers: [] })),
 }))
@@ -49,7 +47,6 @@ const get = () => GET(new Request("http://localhost/api/public/registrations/tok
 beforeEach(() => {
   vi.clearAllMocks()
   Object.assign(limits, { blocked: false, use: true, proposal: true })
-  shipped.value = true
   prismaMock.registration.findFirst.mockImplementation(async (args: { where: Record<string, unknown> }) => {
     // The link's lookup, then « is this registration mine, on my event ».
     if ("editTokenHash" in args.where || "OR" in args.where) return HOLDER
@@ -72,8 +69,10 @@ describe("GET /api/public/registrations/[token]/swaps (#1174)", () => {
     expect(limits.miss).toHaveBeenCalled()
   })
 
-  it("shows nothing before the capability is shipped, or to an erased record", async () => {
-    shipped.value = false
+  it("shows nothing to an erased or merged record", async () => {
+    prismaMock.registration.findFirst.mockResolvedValueOnce({ ...HOLDER, volunteer: { erasedAt: new Date(), mergedIntoId: null } })
+    expect(await (await get()).json()).toEqual({ enabled: false, scope: "poste", publishable: [], mine: [], offers: [], ownShifts: {} })
+    prismaMock.registration.findFirst.mockResolvedValueOnce({ ...HOLDER, volunteer: { erasedAt: null, mergedIntoId: "vol-2" } })
     expect(await (await get()).json()).toEqual({ enabled: false, scope: "poste", publishable: [], mine: [], offers: [], ownShifts: {} })
   })
 
@@ -132,12 +131,9 @@ describe("POST /api/public/registrations/[token]/swaps (#1174)", () => {
     expect((await post({ action: "withdraw", requestId: "swap-1" })).status).toBe(200)
   })
 
-  it("is limited per link, and does nothing before the capability is shipped", async () => {
+  it("is limited per link", async () => {
     limits.use = false
     expect((await post({ action: "withdraw", requestId: "swap-1" })).status).toBe(429)
-    limits.use = true
-    shipped.value = false
-    expect((await post({ action: "withdraw", requestId: "swap-1" })).status).toBe(403)
     expect(commands.withdrawSwapRequest).not.toHaveBeenCalled()
   })
 })
