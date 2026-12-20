@@ -226,6 +226,7 @@ export const ACTION_VERB: Record<string, (actor: string) => string> = {
   "registration.confirmation_expired": () => "une demande en attente de confirmation par email a expiré",
   "registration.accepted": (a) => `${a} a accepté la demande d'inscription`,
   "registration.refused": (a) => `${a} a refusé la demande d'inscription`,
+  "event.created": (a) => `${a} a créé l'événement`,
   "event.published": (a) => `${a} a publié l'événement`,
   "event.unpublished": () => "l'événement est repassé en brouillon, son dernier créneau ayant été annulé",
   "event.archived": (a) => `${a} a archivé l'événement`,

@@ -28,6 +28,7 @@ import { checkDutyChange, lockWorkloadShared, readWorkloadGate, type WorkloadVer
 import { AvailabilityAckError, checkAvailabilityAcksFor, logAvailabilityAcks, readAvailabilityGate } from "./availability-assist-data"
 import { FIT_LABELS, type AckGiven, type AckMissing } from "./availability-assist"
 import { ORG_ACCOUNT_ROLE_WHERE } from "./permissions"
+import { isRetryableConflict, retryOnConflict } from "./db-conflict"
 
 /** The swap code of a workload refusal (#1171): the first rule broken, never whose plan. */
 function workloadSwapCode(v: Exclude<WorkloadVerdict, { ok: true }>): SwapRefusalCode {
@@ -113,28 +114,21 @@ const stateError = (status: string): SwapResult => ({ ok: false, httpStatus: 409
 
 // ── Transaction, locks and reads ────────────────────────────────────────────
 
-/** A deadlock or a serialization failure, as Prisma 7's pg adapter reports it (P2010 / P2034, 40P01 / 40001). */
-export function isRetryableConflict(e: unknown): boolean {
-  const err = e as { code?: unknown; meta?: { driverAdapterError?: { cause?: { originalCode?: unknown; kind?: unknown } } } } | null
-  if (!err || typeof err !== "object") return false
-  if (err.code === "P2034") return true
-  const cause = err.meta?.driverAdapterError?.cause
-  return cause?.originalCode === "40P01" || cause?.originalCode === "40001" || cause?.kind === "TransactionWriteConflict"
-}
+/** Kept here for the callers and tests that import it from this module. */
+export { isRetryableConflict }
 
 /** Runs `fn` in one transaction, again (at most three times in all) after a deadlock or serialization failure. */
 export async function runSwapTransaction<R>(db: SwapDb, fn: (tx: Tx) => Promise<R>): Promise<R> {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      return await db.$transaction(fn, { timeout: 15_000 })
-    } catch (e) {
-      if (attempt < 3 && isRetryableConflict(e)) continue
-      throw e
-    }
-  }
+  return retryOnConflict(() => db.$transaction(fn, { timeout: 15_000 }))
 }
 
 const isUniqueViolation = (e: unknown) => (e as { code?: unknown } | null)?.code === "P2002"
+
+async function lockRegistrations(tx: Tx, ids: string[]): Promise<void> {
+  const unique = [...new Set(ids)]
+  if (unique.length === 0) return
+  await tx.$queryRaw`SELECT id FROM "Registration" WHERE id = ANY(${unique}::text[]) ORDER BY id FOR UPDATE`
+}
 
 async function lockVolunteers(tx: Tx, ids: string[]): Promise<void> {
   const unique = [...new Set(ids)]
@@ -532,17 +526,21 @@ export async function offerSwap(db: SwapDbLike, input: { requestId: string; regi
 
 /** Locks what a step on an existing request needs, in the lock order, and reads it again. */
 async function lockForStep(tx: Tx, requestId: string, organizationId?: string) {
-  const pre = await tx.shiftSwapRequest.findFirst({ where: { id: requestId }, select: { eventId: true, shiftId: true, counterShiftId: true, volunteerId: true, counterVolunteerId: true } })
+  const pre = await tx.shiftSwapRequest.findFirst({ where: { id: requestId }, select: { eventId: true, shiftId: true, counterShiftId: true, volunteerId: true, counterVolunteerId: true, registrationId: true, counterRegistrationId: true } })
   if (!pre) return null
   // The event's workload lock first (#1171): a step may apply the swap.
   await lockWorkloadShared(tx, pre.eventId)
   await lockShifts(tx, [pre.shiftId, ...(pre.counterShiftId ? [pre.counterShiftId] : [])])
   await lockVolunteers(tx, [pre.volunteerId, ...(pre.counterVolunteerId ? [pre.counterVolunteerId] : [])])
+  // The registrations before the request (#1852), as a cancellation does (its registrations, then
+  // the requests it ends): taken the other way round, the two crossed and one was killed.
+  await lockRegistrations(tx, [pre.registrationId, ...(pre.counterRegistrationId ? [pre.counterRegistrationId] : [])])
   const req = await lockRequest(tx, requestId, organizationId)
   if (!req) return null
-  // The counterpart changed between the read and the lock (a new offer): its shift and person are
-  // not locked. The caller's revision no longer matches anyway; answer with the current state.
-  const stale = req.counterShiftId !== pre.counterShiftId || req.counterVolunteerId !== pre.counterVolunteerId
+  // The counterpart changed between the read and the lock (a new offer): its shift, person and
+  // registration are not locked. The caller's revision no longer matches anyway; answer with the
+  // current state.
+  const stale = req.counterShiftId !== pre.counterShiftId || req.counterVolunteerId !== pre.counterVolunteerId || req.counterRegistrationId !== pre.counterRegistrationId
   const event = await loadEvent(tx, req.eventId)
   if (!event) return null
   return { req, event, stale }

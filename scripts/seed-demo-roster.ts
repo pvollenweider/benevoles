@@ -22,6 +22,7 @@
 
 import { PrismaClient } from "../src/generated/prisma/client"
 import { pgAdapter } from "../src/lib/prisma-adapter"
+import { assertDisposableDatabase } from "../src/lib/disposable-database"
 import { registrationToken } from "../src/lib/token-vault"
 import { ROSTER_NOTICE_VERSION } from "../src/lib/shift-roster"
 
@@ -31,6 +32,8 @@ export const DEMO_ROSTER_ADMIN_EMAIL = "marche.admin@example.org"
 export const DEMO_ROSTER_EVENT_SLUG = "marche-de-noel"
 export const DEMO_ROSTER_TOKEN = "demo-roster-lea-0001"
 
+// Wipes demo data first: never on a database that is not disposable (#1874).
+assertDisposableDatabase("scripts/seed-demo-roster.ts")
 const prisma = new PrismaClient({ adapter: pgAdapter(process.env.DATABASE_URL!) })
 
 const DAY = 86_400_000

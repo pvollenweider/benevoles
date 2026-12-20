@@ -20,6 +20,7 @@
 
 import { PrismaClient } from "../src/generated/prisma/client"
 import { pgAdapter } from "../src/lib/prisma-adapter"
+import { assertDisposableDatabase } from "../src/lib/disposable-database"
 import { encryptValue, linkToken, registrationToken } from "../src/lib/token-vault"
 import { resolveDay, type DayAnswerInput } from "../src/lib/event-availability"
 
@@ -35,6 +36,8 @@ export const DEMO_TOKENS = {
   leader: "demo-leader-buvette-0001",
 } as const
 
+// Wipes demo data first: never on a database that is not disposable (#1874).
+assertDisposableDatabase("scripts/seed-demo.ts")
 const prisma = new PrismaClient({ adapter: pgAdapter(process.env.DATABASE_URL!) })
 
 const DAY = 86_400_000

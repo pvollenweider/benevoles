@@ -64,8 +64,15 @@ export type OutboxDb = {
     createMany(args: { data: { payload: Prisma.InputJsonValue; dedupeKey: string; organizationId?: string | null; targetedMessageId?: string | null; sendBatchId?: string | null; inactivityStepId?: string | null }[]; skipDuplicates: boolean }): Promise<{ count: number }>
     findUniqueOrThrow(args: { where: { dedupeKey: string }; select: { id: true } }): Promise<{ id: string }>
     create(args: { data: { payload: Prisma.InputJsonValue; organizationId?: string | null; targetedMessageId?: string | null; sendBatchId?: string | null; inactivityStepId?: string | null }; select: { id: true } }): Promise<{ id: string }>
+    // Every Prisma client has it; a narrow test double may not, and then rows go one by one.
+    createManyAndReturn?(args: { data: OutboxInsert[]; skipDuplicates: boolean; select: { id: true } }): Promise<{ id: string }[]>
   }
 }
+
+type OutboxInsert = { payload: Prisma.InputJsonValue; dedupeKey?: string | null; organizationId?: string | null; targetedMessageId?: string | null; sendBatchId?: string | null; inactivityStepId?: string | null }
+
+/** Rows per INSERT: six columns each, well under Postgres' 65535 bound parameters. */
+const OUTBOX_INSERT_CHUNK = 1000
 
 /** A batch of emails sent at once from an event (#1101): recorded with the emails, see enqueueNotifications. */
 export type SendBatchSpec = { kind: SendBatchKind; eventId: string; actorId: string | null }
@@ -212,6 +219,25 @@ async function enqueueRows(
   // General management emails carry the organisation-wide personal link (#1429, lot B): issued
   // here, in the caller's transaction, once per volunteer even when several are queued together.
   const withOrgLinks = await attachOrgLinks(payloads, db)
+  // A large send (#1836) is one INSERT per thousand rows, not one or two statements per
+  // recipient: a thousand recipients took about five seconds row by row, the whole budget of the
+  // caller's transaction. A row whose dedupe key exists is skipped (ON CONFLICT DO NOTHING) and
+  // not returned, as before.
+  const outbox = db.notificationOutbox as OutboxDb["notificationOutbox"] | undefined
+  const insertMany = outbox?.createManyAndReturn?.bind(outbox)
+  if (insertMany) {
+    const rows: OutboxInsert[] = []
+    for (const { dedupeKey, ...payload } of withOrgLinks) {
+      if (!payload.recipient.email?.trim()) continue
+      const organizationId = payload.organizationId ?? opts.organizationId ?? null
+      rows.push({ payload: sealPayload(payload), ...(dedupeKey ? { dedupeKey } : {}), organizationId, ...link })
+    }
+    for (let i = 0; i < rows.length; i += OUTBOX_INSERT_CHUNK) {
+      const made = await insertMany({ data: rows.slice(i, i + OUTBOX_INSERT_CHUNK), skipDuplicates: true, select: { id: true } })
+      ids.push(...made.map((r) => r.id))
+    }
+    return ids
+  }
   for (const { dedupeKey, ...payload } of withOrgLinks) {
     if (!payload.recipient.email?.trim()) continue
     // Stored in clear on the row (#382): the page filters on it, the payload stays sealed.
@@ -298,14 +324,38 @@ export async function completeCustomReminderDelivery(
   outboxId: string,
   occurrenceId: string,
   sentAt: Date,
+  // The delivery's own claim (#1846): a row another worker reclaimed meanwhile is left to it.
+  claimMarker?: Date,
 ): Promise<void> {
   await prisma.$transaction([
-    prisma.notificationOutbox.update({ where: { id: outboxId }, data: { status: "sent", sentAt, lastError: null, deliveryNotBefore: null } }),
+    prisma.notificationOutbox.updateMany({ where: { id: outboxId, ...(claimMarker ? { status: "sending", claimedAt: claimMarker } : {}) }, data: { status: "sent", sentAt, lastError: null, deliveryNotBefore: null } }),
     prisma.reminderOccurrence.updateMany({
       where: { id: occurrenceId, status: "queued" },
       data: { status: "sent", sentAt, lastError: null },
     }),
   ])
+}
+
+/** Rows a cron batch takes at once. */
+export const OUTBOX_BATCH = 100
+
+/**
+ * The cron's delivery (#1846): batch after batch until no due row is left or `budgetMs` is spent,
+ * instead of one batch of OUTBOX_BATCH per run. A queue of 2000 emails used to take about
+ * 100 minutes at one batch every five, and passed the « stuck » alert's two hours near 2400.
+ * Each batch only takes due rows, and a row tried is no longer due (sent, cancelled, or pending
+ * for a later attempt), so the loop ends.
+ */
+export async function deliverOutboxWithin(budgetMs: number, clock: () => number = Date.now): Promise<{ sent: number; retried: number; failed: number; cancelled: number; held: number; batches: number }> {
+  const started = clock()
+  const total = { sent: 0, retried: 0, failed: 0, cancelled: 0, held: 0, batches: 0 }
+  for (;;) {
+    const r = await deliverOutbox({ limit: OUTBOX_BATCH })
+    total.batches++
+    total.sent += r.sent; total.retried += r.retried; total.failed += r.failed; total.cancelled += r.cancelled; total.held += r.held
+    const handled = r.sent + r.retried + r.failed + r.cancelled + r.held
+    if (handled < OUTBOX_BATCH || clock() - started >= budgetMs) return total
+  }
 }
 
 /**
@@ -328,17 +378,26 @@ export async function deliverOutbox(opts: { ids?: string[]; limit?: number; now?
       ],
     },
     orderBy: { createdAt: "asc" },
-    take: opts.limit ?? 100,
+    // The rows of a send just queued all go (#1846), not the first hundred of them.
+    take: opts.ids ? Math.max(opts.ids.length, 1) : (opts.limit ?? OUTBOX_BATCH),
     select: { id: true, status: true, claimedAt: true },
   })
 
   const result = { sent: 0, retried: 0, failed: 0, cancelled: 0, held: 0 }
   for (const row of due) {
+    // Claimed at the moment of the claim (#1846), not when the run started: a row taken late in a
+    // long run must not already look abandoned to the next run. A given `now` (tests, simulation)
+    // stays the marker.
+    const claimAt = opts.now ? now : new Date()
     const { count } = await prisma.notificationOutbox.updateMany({
       where: { id: row.id, status: row.status, claimedAt: row.claimedAt },
-      data: { status: "sending", claimedAt: now },
+      data: { status: "sending", claimedAt: claimAt },
     })
     if (count === 0) continue // claimed by another delivery meanwhile
+    // Every final write is fenced by this claim (#1846): when a stalled delivery was picked up
+    // again after STALE_CLAIM_MS, the row is the newer worker's, and this one never overwrites it
+    // (a « sent » turned back to pending would send it once more).
+    const claimFence = { id: row.id, status: "sending", claimedAt: claimAt }
 
     const claimed = await prisma.notificationOutbox.findUniqueOrThrow({ where: { id: row.id } })
     // A grouped « added by an organizer » email (#916), or a grouped confirmation of shifts added
@@ -402,7 +461,7 @@ export async function deliverOutbox(opts: { ids?: string[]; limit?: number; now?
 
     if (customReminderCancelled) {
       await prisma.$transaction([
-        prisma.notificationOutbox.update({ where: { id: row.id }, data: { status: "cancelled", lastError: customReminderCancelled, claimedAt: null, deliveryNotBefore: null } }),
+        prisma.notificationOutbox.updateMany({ where: claimFence, data: { status: "cancelled", lastError: customReminderCancelled, claimedAt: null, deliveryNotBefore: null } }),
         // Never reopen a sent occurrence: only pending/queued rows are cancelled here.
         prisma.reminderOccurrence.updateMany({
           where: { id: customReminderOccurrenceId ?? "", status: { in: ["pending", "queued"] } },
@@ -418,8 +477,8 @@ export async function deliverOutbox(opts: { ids?: string[]; limit?: number; now?
       // hold constraint already on the row still wins when it is later than the new due instant.
       const deferredUntil = customReminderDeferredUntil
       await prisma.$transaction([
-        prisma.notificationOutbox.update({
-          where: { id: row.id },
+        prisma.notificationOutbox.updateMany({
+          where: claimFence,
           data: {
             status: "pending",
             claimedAt: null,
@@ -436,19 +495,19 @@ export async function deliverOutbox(opts: { ids?: string[]; limit?: number; now?
     }
 
     if (recipientRefused) {
-      await prisma.notificationOutbox.update({ where: { id: row.id }, data: { status: "cancelled", lastError: recipientRefused, claimedAt: null, deliveryNotBefore: null } })
+      await prisma.notificationOutbox.updateMany({ where: claimFence, data: { status: "cancelled", lastError: recipientRefused, claimedAt: null, deliveryNotBefore: null } })
       result.cancelled++
       continue
     }
 
     if (inactivityStopped) {
-      await prisma.notificationOutbox.update({ where: { id: row.id }, data: { status: "cancelled", lastError: inactivityStopped, claimedAt: null, deliveryNotBefore: null } })
+      await prisma.notificationOutbox.updateMany({ where: claimFence, data: { status: "cancelled", lastError: inactivityStopped, claimedAt: null, deliveryNotBefore: null } })
       result.cancelled++
       continue
     }
 
     if (nothingLeft) {
-      await prisma.notificationOutbox.update({ where: { id: row.id }, data: { status: "cancelled", lastError: "Plus aucune inscription à annoncer.", claimedAt: null, deliveryNotBefore: null } })
+      await prisma.notificationOutbox.updateMany({ where: claimFence, data: { status: "cancelled", lastError: "Plus aucune inscription à annoncer.", claimedAt: null, deliveryNotBefore: null } })
       result.cancelled++
       continue
     }
@@ -459,7 +518,7 @@ export async function deliverOutbox(opts: { ids?: string[]; limit?: number; now?
       // and the deadline are written in ONE statement (#1139): the rescheduler must never see a
       // pending row without its hold. The hold is later than the due instant (the row was due).
       const heldUntil = new Date(now.getTime() + (outcome.retryAfterMs ?? 60_000))
-      const hold = await holdForLimit(row.id, now, now, heldUntil)
+      const hold = await holdForLimit(row.id, claimAt, now, heldUntil)
       // Our claim was reclaimed meanwhile (a stalled delivery, pick up after the claim timeout):
       // the row belongs to the newer worker, which writes its own hold. Never overwrite its
       // markers or deadline, and never count the same row and hour twice.
@@ -474,7 +533,7 @@ export async function deliverOutbox(opts: { ids?: string[]; limit?: number; now?
     if (!outcome.ok && outcome.blocked) {
       // Deactivated or deleted organisation (#814), or a public-triggered email over its
       // per-recipient cap (#810): cancelled for good, never retried, never sent later.
-      await prisma.notificationOutbox.update({ where: { id: row.id }, data: { status: "cancelled", lastError: outcome.reason, claimedAt: null, deliveryNotBefore: null } })
+      await prisma.notificationOutbox.updateMany({ where: claimFence, data: { status: "cancelled", lastError: outcome.reason, claimedAt: null, deliveryNotBefore: null } })
       result.cancelled++
       continue
     }
@@ -486,15 +545,15 @@ export async function deliverOutbox(opts: { ids?: string[]; limit?: number; now?
         // the sent row itself is purged the next night, the confirmation stays.
         const stepId = claimed.inactivityStepId
         await prisma.$transaction([
-          prisma.notificationOutbox.update({ where: { id: row.id }, data: { status: "sent", sentAt, lastError: null, deliveryNotBefore: null } }),
+          prisma.notificationOutbox.updateMany({ where: claimFence, data: { status: "sent", sentAt, lastError: null, deliveryNotBefore: null } }),
           prisma.orgInactivityStep.updateMany({ where: { id: stepId, confirmedAt: null }, data: { confirmedAt: sentAt } }),
         ])
       } else if (customReminderOccurrenceId) {
         // The email and its occurrence commit together: a crash cannot leave the occurrence
         // unsent while the outbox row says sent (delivery stays at-least-once either way).
-        await completeCustomReminderDelivery(row.id, customReminderOccurrenceId, sentAt)
+        await completeCustomReminderDelivery(row.id, customReminderOccurrenceId, sentAt, claimAt)
       } else {
-        await prisma.notificationOutbox.update({ where: { id: row.id }, data: { status: "sent", sentAt, lastError: null, deliveryNotBefore: null } })
+        await prisma.notificationOutbox.updateMany({ where: claimFence, data: { status: "sent", sentAt, lastError: null, deliveryNotBefore: null } })
       }
       if (customReminderOccurrenceId && payloadForPush) {
         // Push is best effort, only after the email was accepted: a suspended organisation never
@@ -524,14 +583,14 @@ export async function deliverOutbox(opts: { ids?: string[]; limit?: number; now?
       // A custom reminder (#1139) that gives up moves its occurrence to "failed" in the same
       // transaction: a final failure is not a cancellation the hourly run may recompute.
       await prisma.$transaction([
-        prisma.notificationOutbox.update({ where: { id: row.id }, data: failure }),
+        prisma.notificationOutbox.updateMany({ where: claimFence, data: failure }),
         prisma.reminderOccurrence.updateMany({
           where: { id: customReminderOccurrenceId, status: "queued" },
           data: { status: "failed", lastError: outcome.reason.slice(0, 500) },
         }),
       ])
     } else {
-      await prisma.notificationOutbox.update({ where: { id: row.id }, data: failure })
+      await prisma.notificationOutbox.updateMany({ where: claimFence, data: failure })
     }
     if (giveUp) {
       result.failed++
