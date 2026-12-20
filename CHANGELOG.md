@@ -25,6 +25,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Dépendances suivies** : les dépendances de l'outil de migration embarqué dans l'image sont contrôlées comme celles de l'application, et les mises à jour proposées couvrent aussi les images Kubernetes, Compose et le module du webhook DNS (#1872).
 - **Disponibilité** : une panne de la base de données ne redémarre plus tous les serveurs de l'application ; ils restent en place et reprennent le trafic dès que la base répond (#1870).
 - **Contrôles avant mise en ligne** : chaque proposition de changement construit et lance l'image de production, et la vérification après déploiement demande aussi une adresse inconnue (404 attendu) et la version Markdown d'une page (#1867).
 - **Tâches planifiées (Kubernetes)** : un appel à l'application qui ne répond jamais se termine au bout d'un délai, au lieu de bloquer toutes les exécutions suivantes (emails, rappels, rebonds, nettoyage) (#1866).

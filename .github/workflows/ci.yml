@@ -52,6 +52,11 @@ jobs:
         # Fails on any high or critical advisory but the dated exceptions of src/lib/audit-exceptions.ts.
         run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-prod-audit.mjs
 
+      - name: The image's Prisma CLI tree has no high or critical advisory
+        # Copied over node_modules of the production image from its own lockfile (#1872), which the
+        # root audit never reads. Same rule and exceptions.
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-prod-audit.mjs --dir docker/prisma-cli
+
       - name: Generate Prisma client
         run: npx prisma generate
         env:
