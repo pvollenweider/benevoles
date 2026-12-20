@@ -166,7 +166,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
   // them, so that the next autosave of another field is not refused again.
   const savedDatesRef = useRef({ startDate: initialData?.startDate ?? "", endDate: initialData?.endDate ?? "" })
   // That refusal, kept until the dates are typed again (a later save of another field keeps it).
-  const [datesError, setDatesError] = useState<{ message: string; lines: string[] } | null>(null)
+  const [datesError, setDatesError] = useState<{ message: string; lines: string[]; workload: boolean } | null>(null)
   // Going back to the saved dates changes the form but is not an edit: that change is not autosaved
   // (it would say « Enregistré » right after « Dates non enregistrées »).
   const skipNextAutosaveRef = useRef(false)
@@ -184,20 +184,40 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
     saveRef.current = save
   })
 
+  // One save at a time (#1821): a change made while a save is running asks for one more save,
+  // sent when the running one ends with what is on screen then. Two PATCHes never race, so an
+  // older body can never be stored last nor set the saved dates and time.
+  const savingRef = useRef(false)
+  const saveAgainRef = useRef(false)
   async function saveNow() {
+    if (savingRef.current) { saveAgainRef.current = true; return }
+    savingRef.current = true
+    try {
+      await saveOnce()
+    } finally {
+      savingRef.current = false
+    }
+    if (saveAgainRef.current) {
+      saveAgainRef.current = false
+      await saveNow()
+    }
+  }
+
+  async function saveOnce() {
     if (!initialData?.id) return
     const previousKind = saveRef.current.kind
+    const sent = formRef.current
     setSave({ kind: "saving" })
     try {
       const res = await fetch(`/api/admin/events/${initialData.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...eventBody(formRef.current), showSchedule: showsRef.current }),
+        body: JSON.stringify({ ...eventBody(sent), showSchedule: showsRef.current }),
       })
       const data = await res.json().catch(() => ({}))
       if (res.ok) {
         if (data?.publicStatus) savedStatusRef.current = data.publicStatus
-        savedDatesRef.current = { startDate: formRef.current.startDate, endDate: formRef.current.endDate }
+        savedDatesRef.current = { startDate: sent.startDate, endDate: sent.endDate }
         setError(null)
         setSaveError(null)
         setSave({ kind: "saved", at: formatSavedAt(new Date()) })
@@ -209,16 +229,20 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
       }
       // A refused publication (no shift yet) is a rule, not a glitch: say it and go back to
       // the last status the server confirmed.
-      if (res.status === 409 && data?.code === "workload") {
+      // New dates refused (workload rule #1171, or shifts left outside the period #1786): back to the saved dates.
+      if (res.status === 409 && (data?.code === "workload" || data?.code === "shifts_outside_dates")) {
         const saved = savedDatesRef.current
         skipNextAutosaveRef.current = true
+        // Also in the ref: a save waiting behind this one sends the restored dates, not the refused ones.
+        formRef.current = { ...formRef.current, startDate: saved.startDate, endDate: saved.endDate }
         setForm((f) => ({ ...f, startDate: saved.startDate, endDate: saved.endDate }))
-        setDatesError({ message: typeof data.error === "string" ? data.error : "Dates non enregistrées.", lines: Array.isArray(data.workload) ? data.workload.filter((l: unknown): l is string => typeof l === "string") : [] })
+        setDatesError({ message: typeof data.error === "string" ? data.error : "Dates non enregistrées.", lines: Array.isArray(data.workload) ? data.workload.filter((l: unknown): l is string => typeof l === "string") : [], workload: data.code === "workload" })
         setSave({ kind: "idle" })
         return
       }
       if (res.status === 409) {
         const previous = savedStatusRef.current
+        formRef.current = { ...formRef.current, publicStatus: previous }
         setForm((f) => ({ ...f, publicStatus: previous }))
         setError(`${typeof data?.error === "string" ? data.error : "Modification refusée."} Le statut a été remis sur « ${previous === "archived" ? "Archivé" : previous === "published" ? "Publié" : "Brouillon"} ».`)
         setSave({ kind: "idle" })
@@ -421,11 +445,13 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
                   {datesError.lines.map((l) => <li key={l}>{l}</li>)}
                 </ul>
               )}
-              <p>
-                <a href="#protection-charge" className="font-medium text-red-800 underline underline-offset-2 hover:text-red-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                  Voir la protection des pauses et de la charge
-                </a>
-              </p>
+              {datesError.workload && (
+                <p>
+                  <a href="#protection-charge" className="font-medium text-red-800 underline underline-offset-2 hover:text-red-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                    Voir la protection des pauses et de la charge
+                  </a>
+                </p>
+              )}
             </div>
           )}
         </div>

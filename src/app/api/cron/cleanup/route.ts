@@ -33,6 +33,7 @@ import { purgeDueFrontDeskAccounts } from "@/lib/front-desk-purge"
 import { FRONT_DESK_ROLE } from "@/lib/permissions"
 import { pruneMcpAuthorisations } from "@/lib/mcp-oauth-store"
 import { trimEndChars } from "@/lib/trim-chars"
+import { createStepRunner } from "@/lib/cleanup-steps"
 
 export const dynamic = "force-dynamic"
 
@@ -54,6 +55,12 @@ function isAuthorized(req: Request): boolean {
   return isCronAuthorized(req, env.CRON_SECRET)
 }
 
+const NONE = { count: 0 }
+const NO_ORGS = { deletedOrgs: NONE, deletedOrgAdmins: NONE }
+// Deleting an organisation cascades to its events, shifts and registrations: a large one can take
+// longer than the default 5 seconds of an interactive transaction (#1832).
+const ORG_DELETION_TX = { timeout: 120_000, maxWait: 10_000 }
+
 export async function GET(req: Request) { return run(req) }
 export async function POST(req: Request) { return run(req) }
 
@@ -63,6 +70,8 @@ async function run(req: Request) {
   }
 
   const summary = await recordJobRun("cleanup", async () => {
+  // Each step runs on its own (#1832): one that fails is reported and listed, the others still run.
+  const { step, failedSteps } = createStepRunner(reportError)
 
   const now = new Date()
   // 30-day retention cutoff. We use updatedAt as a proxy for deactivation
@@ -80,39 +89,39 @@ async function run(req: Request) {
   // AdminUser.organizationId is only SET NULL: the organization's admins are deleted with it here,
   // as the super admin's deletion does. Otherwise an active admin outlived the organization (step 3
   // only removes inactive ones), with its email and password hash kept indefinitely.
-  const { deletedOrgs, deletedOrgAdmins } = await prisma.$transaction((tx) => deleteExpiredDeactivatedOrgs(tx, orgCutoff))
+  const { deletedOrgs, deletedOrgAdmins } = await step("organizations", () => prisma.$transaction((tx) => deleteExpiredDeactivatedOrgs(tx, orgCutoff), ORG_DELETION_TX), NO_ORGS)
 
   // --- 1b. Sign-up spaces never activated (#810): the owner never chose a password. Deleted with
   // their inactive account (step 3 would remove the account alone and leave the space pending).
-  const { deletedOrgs: deletedAbandonedSpaces } = await prisma.$transaction((tx) => deleteAbandonedSignupSpaces(tx, adminCutoff))
+  const { deletedOrgs: deletedAbandonedSpaces } = await step("abandoned_signup_spaces", () => prisma.$transaction((tx) => deleteAbandonedSignupSpaces(tx, adminCutoff), ORG_DELETION_TX), NO_ORGS)
 
   // --- 2. Orphan volunteers ---
   // Registrations were cascade-deleted with their organization's events above.
   // Only delete volunteers with no org link and no remaining registrations —
   // org-scoped volunteers (organizationId set) are roster members and must be kept.
-  const deletedVolunteers = await prisma.volunteer.deleteMany({
+  const deletedVolunteers = await step("orphan_volunteers", () => prisma.volunteer.deleteMany({
     where: { organizationId: null, registrations: { none: {} } },
-  })
+  }), NONE)
 
   // --- 2b. Merged member tombstones (#600): the absorbed record of a merge, past its retention
   // window. Deleting it cascade-deletes whatever DeliveryOutcome rows the merge deliberately left
   // behind (the ones that didn't match the kept member's address hash).
-  const deletedMergedTombstones = await prisma.volunteer.deleteMany({
+  const deletedMergedTombstones = await step("merged_tombstones", () => prisma.volunteer.deleteMany({
     where: { mergedIntoId: { not: null }, mergedAt: { lt: mergedTombstoneCutoff } },
-  })
+  }), NONE)
 
   // --- 3. Admin invitations never accepted (isActive stays false until then), and org accounts
   // left without an organization by a cleanup that predates step 1 deleting them.
   // A front-desk account is left to step 3b even when it never activated: its own rule is 90 days
   // after the end of its last access, not 30 days after its last modification.
-  const deletedAdmins = await prisma.adminUser.deleteMany({
+  const deletedAdmins = await step("admin_accounts", () => prisma.adminUser.deleteMany({
     where: {
       OR: [
         { isActive: false, updatedAt: { lt: adminCutoff }, role: { not: FRONT_DESK_ROLE } },
         { organizationId: null, role: { not: "super_admin" } },
       ],
     },
-  })
+  }), NONE)
 
   // --- 3b. Front-desk accounts whose accesses are all over (#1142): deleted 90 days after the
   // latest end among them, their grants cascading away. One account's failure is reported and
@@ -135,13 +144,13 @@ async function run(req: Request) {
   // invite indistinguishable from an already-used one (generic 404 instead of
   // the specific expiry message). The row (and its token) is still removed
   // after 30 days of inactivity by step 3 above.
-  const clearedResetTokens = await prisma.adminUser.updateMany({
+  const clearedResetTokens = await step("password_reset_tokens", () => prisma.adminUser.updateMany({
     where: {
       passwordResetExpiresAt: { lt: now },
       passwordResetTokenHash: { not: null },
     },
     data: { passwordResetTokenHash: null, passwordResetExpiresAt: null },
-  })
+  }), NONE)
 
   // --- 5. Notification outbox (#293) ---
   // Rows hold recipient + template data (PII): delete them once sent, and failed ones after
@@ -178,8 +187,8 @@ async function run(req: Request) {
   // Read and delete by batches, each batch counted before it goes: a row that turned « sent »
   // between the read and the delete is counted here, never deleted uncounted. Deleting by id
   // (the very ids read) keeps that true.
-  await purgeOutbox(outboxToDelete, mainPurge)
-  await purgeOutbox(operatorAlertsToDelete, alertsPurge)
+  await step("outbox", () => purgeOutbox(outboxToDelete, mainPurge), undefined)
+  await step("outbox_operator_alerts", () => purgeOutbox(operatorAlertsToDelete, alertsPurge), undefined)
   const deletedOutbox = {
     count: mainPurge.deleted,
     operatorAlerts: alertsPurge.deleted,
@@ -196,69 +205,71 @@ async function run(req: Request) {
   }
 
   // Targeted messages are kept 12 months (#467): their content may hold personal information.
-  const deletedMessages = await prisma.targetedMessage.deleteMany({
+  const deletedMessages = await step("targeted_messages", () => prisma.targetedMessage.deleteMany({
     where: { createdAt: { lt: daysAgo(now, RETENTION_DAYS.targetedMessage) } },
-  })
+  }), NONE)
   // Scheduled messages (#1019) that went, were cancelled or skipped: kept as long, then deleted.
-  const deletedScheduled = await prisma.scheduledMessage.deleteMany({
+  const deletedScheduled = await step("scheduled_messages", () => prisma.scheduledMessage.deleteMany({
     where: { status: { in: ["sent", "cancelled", "skipped"] }, scheduledFor: { lt: daysAgo(now, RETENTION_DAYS.targetedMessage) } },
-  })
+  }), NONE)
 
   // Batches of emails (#1101): no recipient and no content, kept 3 years, with their log entry.
-  const expiredBatches = await prisma.sendBatch.findMany({ where: { createdAt: { lt: daysAgo(now, RETENTION_DAYS.sendBatch) } }, select: { id: true } })
-  const deletedBatches = await prisma.$transaction(async (tx) => {
-    const ids = expiredBatches.map((b) => b.id)
-    if (ids.length === 0) return { count: 0 }
-    await tx.orgLog.deleteMany({ where: { entityType: "SendBatch", entityId: { in: ids } } })
-    return tx.sendBatch.deleteMany({ where: { id: { in: ids } } })
-  })
+  const deletedBatches = await step("send_batches", async () => {
+    const expiredBatches = await prisma.sendBatch.findMany({ where: { createdAt: { lt: daysAgo(now, RETENTION_DAYS.sendBatch) } }, select: { id: true } })
+    return prisma.$transaction(async (tx) => {
+      const ids = expiredBatches.map((b) => b.id)
+      if (ids.length === 0) return { count: 0 }
+      await tx.orgLog.deleteMany({ where: { entityType: "SendBatch", entityId: { in: ids } } })
+      return tx.sendBatch.deleteMany({ where: { id: { in: ids } } })
+    })
+  }, NONE)
 
   // Aggregated delivery counts (#1269), kept 13 months so a season can be compared with the
   // previous one; deleted with their organisation (cascade).
-  const deletedDeliveryCounters = await prisma.notificationDeliveryCount.deleteMany({
+  const deletedDeliveryCounters = await step("delivery_counters", () => prisma.notificationDeliveryCount.deleteMany({
     where: { day: { lt: daysAgo(now, RETENTION_DAYS.deliveryCounter) } },
-  })
+  }), NONE)
 
   // --- 6. Expired rate limit windows (#322) ---
-  const deletedRateLimits = await prisma.rateLimit.deleteMany({ where: { resetAt: { lt: now } } })
+  const deletedRateLimits = await step("rate_limits", () => prisma.rateLimit.deleteMany({ where: { resetAt: { lt: now } } }), NONE)
 
   // --- 6a. Revoked session ids past the sessions' absolute lifetime (src/lib/session-lifetime.ts):
   // such a session is refused anyway, the row no longer serves. ---
-  const deletedRevokedSessions = await prisma.revokedSession.deleteMany({ where: { expiresAt: { lt: now } } })
+  const deletedRevokedSessions = await step("revoked_sessions", () => prisma.revokedSession.deleteMany({ where: { expiresAt: { lt: now } } }), NONE)
 
   // --- 6b. Delivery outcomes older than their retention window (#598) ---
-  const deletedDeliveryOutcomes = await prisma.deliveryOutcome.deleteMany({
+  const deletedDeliveryOutcomes = await step("delivery_outcomes", () => prisma.deliveryOutcome.deleteMany({
     where: { createdAt: { lt: deliveryOutcomeCutoff } },
-  })
+  }), NONE)
 
   // --- 6b bis. Sending limits reached (#1100), past their retention window ---
-  const deletedLimitHits = await prisma.emailLimitHit.deleteMany({ where: { lastAt: { lt: daysAgo(now, RETENTION_DAYS.emailLimitHit) } } })
+  const deletedLimitHits = await step("email_limit_hits", () => prisma.emailLimitHit.deleteMany({ where: { lastAt: { lt: daysAgo(now, RETENTION_DAYS.emailLimitHit) } } }), NONE)
 
   // --- 6c. Anonymous video feedback (#646): answers older than their retention window ---
   // `answeredOn` is a day; a row is kept until the whole retention window has passed.
-  const deletedVideoFeedback = await prisma.videoFeedback.deleteMany({
+  const deletedVideoFeedback = await step("video_feedback", () => prisma.videoFeedback.deleteMany({
     where: { answeredOn: { lt: daysAgo(now, RETENTION_DAYS.videoFeedback) } },
-  })
+  }), NONE)
 
   // --- 6d. Self-service sign-up requests (#810): confirmed or not, gone after their window ---
-  const deletedSignupRequests = await prisma.signupRequest.deleteMany({
+  const deletedSignupRequests = await step("signup_requests", () => prisma.signupRequest.deleteMany({
     where: { createdAt: { lt: daysAgo(now, RETENTION_DAYS.signupRequest) } },
-  })
+  }), NONE)
 
   // --- 6d ter. The operator's log (#810), past its retention window.
-  const deletedOperatorLogs = await prisma.operatorLog.deleteMany({ where: { createdAt: { lt: daysAgo(now, RETENTION_DAYS.operatorLog) } } })
+  const deletedOperatorLogs = await step("operator_logs", () => prisma.operatorLog.deleteMany({ where: { createdAt: { lt: daysAgo(now, RETENTION_DAYS.operatorLog) } } }), NONE)
 
   // --- 6d quater. AI assistants (#1742): expired codes and tokens, access log lines past their
   // window, and message drafts not sent within RETENTION_DAYS.mcpMessageDraft,
   // event changes not applied within RETENTION_DAYS.mcpChangeProposal.
-  const mcpPruned = await pruneMcpAuthorisations(now)
+  const mcpPruned = await step("mcp_authorisations", () => pruneMcpAuthorisations(now), { codes: 0, tokens: 0, logs: 0, drafts: 0, proposals: 0 })
 
   // --- 6d bis. Expired entries of the sign-up block list (#810, part 5): IP entries always expire.
-  const deletedSignupBlocks = await prisma.signupBlock.deleteMany({ where: { expiresAt: { lt: now } } })
+  const deletedSignupBlocks = await step("signup_blocks", () => prisma.signupBlock.deleteMany({ where: { expiresAt: { lt: now } } }), NONE)
 
   // --- 6e. Daily summary of the spaces awaiting validation (#810): one operator alert a day, not one
   // per request; the alert's key carries the date, so a second run the same day sends nothing.
-  const pending = await prisma.organization.findMany({ where: PENDING_ORG_WHERE, select: { createdAt: true } })
+  const pending = await step("pending_summary", () => prisma.organization.findMany({ where: PENDING_ORG_WHERE, select: { createdAt: true } }), [])
   const summary = pendingSummary(pending.map((o) => o.createdAt), now)
   if (summary) {
     const base = trimEndChars((process.env.NEXT_PUBLIC_APP_URL ?? ""), "/")
@@ -291,13 +302,14 @@ async function run(req: Request) {
   // permanently since the previous run; idempotent through the outbox's own dedupeKey (one
   // summary per organization per admin per day), never through a separate "already sent" table.
   const summarySince = new Date(now.getTime() - SUMMARY_WINDOW_HOURS * 60 * 60 * 1000)
-  const addressSummaries = await loadOrganizationsWithNewAddressesToVerify(summarySince, now)
+  const addressSummaries = await step("address_summaries", () => loadOrganizationsWithNewAddressesToVerify(summarySince, now), [])
   let addressSummariesSent = 0
-  for (const summary of addressSummaries) {
+  // One organisation's failure never stops the others' summaries.
+  for (const summary of addressSummaries) await step("address_summaries", async () => {
     const org = await prisma.organization.findUnique({ where: { id: summary.organizationId }, select: { notificationSettings: true } })
-    if (!parseNotificationSettings(org?.notificationSettings).addressesToVerifyAdminEmail) continue
+    if (!parseNotificationSettings(org?.notificationSettings).addressesToVerifyAdminEmail) return
     const recipients = await loadSummaryRecipients(summary.organizationId)
-    if (recipients.length === 0) continue
+    if (recipients.length === 0) return
     const dayKey = summaryDayKey(now)
     const ids = await enqueueNotifications(
       recipients.map((r) => ({
@@ -314,7 +326,7 @@ async function run(req: Request) {
     )
     addressSummariesSent += ids.length
     deliverAfterResponse(ids)
-  }
+  }, undefined)
 
   // --- 8 bis. Periodic check of inactive organisations (#811). `report`: who it would write to;
   // `on`: the three emails, then the deactivation of a space nobody answered for (no erasure).
@@ -376,6 +388,7 @@ async function run(req: Request) {
   // built from them).
   return {
     runAt: now.toISOString(),
+    failedSteps,
     observed: { inactivity, pastEvents, pastEventsSummary: pastEvents ? pastEventSummary(pastEvents, pastEventRetentionMode()) : null },
     pastEventRetention: { mode: pastEventRetentionMode(), ...pastEventsDone },
     inactivityCheck: { mode: inactivityRun, ...(inactivityDone ?? {}) },
