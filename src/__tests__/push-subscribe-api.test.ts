@@ -20,6 +20,7 @@ vi.mock("@/lib/prisma", () => {
 vi.mock("@/lib/env", () => ({ env: {} }))
 vi.mock("@/lib/rate-limit", () => ({
   rateLimit: () => ({ ok: true, remaining: 1, retryAfter: 0 }),
+  isRateLimited: async () => false,
   getClientIp: () => "127.0.0.1",
 }))
 

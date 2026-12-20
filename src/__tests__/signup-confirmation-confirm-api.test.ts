@@ -99,6 +99,8 @@ describe("confirmation by email: the button, never the link (#1253)", () => {
       shift: { findMany: vi.fn(async () => [shift]) },
       registration: {
         updateMany: m.regUpdate,
+        // Not already on the waitlist shift (#1799).
+        findFirst: vi.fn(async () => null),
         count: vi.fn(async () => 0),
         aggregate: vi.fn(async () => ({ _max: { waitingPosition: null } })),
         create: m.create,

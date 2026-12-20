@@ -7,6 +7,7 @@ import { civilDateSchema } from "@/lib/civil-date"
 import { z } from "zod"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { validationError } from "@/lib/api-error"
+import { adminActor, logEvent } from "@/lib/event-log"
 import { findTemplate, templateToEvent } from "@/lib/event-templates"
 import { defaultHolidayCalendar } from "@/lib/shift-recurrence"
 import { orgTimeZone } from "@/lib/time-zone"
@@ -24,7 +25,7 @@ const schema = z.object({
 export async function POST(req: Request) {
   const guard = await requireOrgSession()
   if (guard instanceof NextResponse) return guard
-  const { db, organizationId } = guard
+  const { db, organizationId, session } = guard
 
   const parsed = schema.safeParse(await req.json().catch(() => ({})))
   if (!parsed.success) return validationError(parsed.error, { useIssueMessage: true })
@@ -84,5 +85,6 @@ export async function POST(req: Request) {
     recurringCount += shifts.length
   }
 
+  await logEvent({ eventId: event.id, actor: adminActor(session), action: "event.created", entityType: "Event", entityId: event.id, changes: { title: { from: null, to: draft.title }, template: { from: null, to: template.id } } })
   return NextResponse.json({ id: event.id, shiftCount: draft.shifts.length + recurringCount }, { status: 201 })
 }

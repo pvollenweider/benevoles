@@ -27,7 +27,7 @@ type FooterColumn = { id: string; title: string; links: readonly FooterLink[] }
  * par ». Passed down rather than read here: the event page renders this footer from a client
  * component, where the server's environment is not readable (`orgPageFooterSite`, src/lib/urls.ts).
  */
-export type FooterSite = { apexBase: string | null; name: string }
+export type FooterSite = { apexBase: string | null; name: string; hosted?: boolean }
 
 /** On an organisation's host, the site's own pages are linked on the site's address (no redirect hop, #933). */
 function onApex(links: readonly FooterLink[], apexBase: string | null): FooterLink[] {
@@ -100,7 +100,7 @@ export function footerSiteColumns(name: string = siteName(), support: string | n
  * An organisation's pages: what its volunteers (and its organisers) need, then legal. Every one of
  * these is a page of the site, linked on its address (`apexBase`) from the organisation's host.
  */
-function footerEventColumns(apexBase: string | null = null): readonly FooterColumn[] {
+function footerEventColumns(apexBase: string | null = null, hosted: boolean = isHostedService()): readonly FooterColumn[] {
   const help: FooterColumn = {
     id: "help",
     title: "Aide",
@@ -109,12 +109,12 @@ function footerEventColumns(apexBase: string | null = null): readonly FooterColu
       { href: "/admin/login", label: "Espace organisateur" },
     ],
   }
-  return [help, legalColumn()].map((col) => ({ ...col, links: onApex(col.links, apexBase) }))
+  return [help, legalColumn(hosted)].map((col) => ({ ...col, links: onApex(col.links, apexBase) }))
 }
 
 /** The embedded sign-up (#948): legal links only, each in a new tab, the flow stays in the frame. */
-function footerEmbedLinks(apexBase: string | null = null): readonly FooterLink[] {
-  return onApex(legalColumn().links, apexBase).map((l) => ({ ...l, newTab: true }))
+function footerEmbedLinks(apexBase: string | null = null, hosted: boolean = isHostedService()): readonly FooterLink[] {
+  return onApex(legalColumn(hosted).links, apexBase).map((l) => ({ ...l, newTab: true }))
 }
 
 function FooterAnchor({ link }: { link: FooterLink }) {
@@ -160,8 +160,9 @@ function FooterAnchor({ link }: { link: FooterLink }) {
  */
 export default function PublicFooter({ variant = "event", site }: { variant?: "site" | "event" | "embed"; site?: FooterSite }) {
   const apexBase = site?.apexBase ?? null
-  if (variant === "embed") return <EmbedFooter apexBase={apexBase} name={site?.name ?? siteName()} />
-  const columns = variant === "site" ? footerSiteColumns() : footerEventColumns(apexBase)
+  const hosted = site?.hosted ?? isHostedService()
+  if (variant === "embed") return <EmbedFooter apexBase={apexBase} name={site?.name ?? siteName()} hosted={hosted} />
+  const columns = variant === "site" ? footerSiteColumns() : footerEventColumns(apexBase, hosted)
   const width = variant === "site" ? "w-full" : "max-w-xl"
   return (
     <footer className={`${width} mx-auto mt-12 pt-8 pb-8 border-t border-gray-200 dark:border-gray-800 text-sm text-gray-600 dark:text-gray-300`}>
@@ -198,9 +199,9 @@ export default function PublicFooter({ variant = "event", site }: { variant?: "s
  * site around the frame stays where it is). Still one `<footer>` and one `<nav>` « Liens utiles », after the
  * `</main>`.
  */
-function EmbedFooter({ apexBase, name }: { apexBase: string | null; name: string }) {
+function EmbedFooter({ apexBase, name, hosted }: { apexBase: string | null; name: string; hosted: boolean }) {
   const links: readonly FooterLink[] = [
-    ...footerEmbedLinks(apexBase),
+    ...footerEmbedLinks(apexBase, hosted),
     { href: apexHomeHref(apexBase), label: `Propulsé par ${name}`, newTab: true },
     // The source offer stays on the page itself (AGPL-3.0 §13): a volunteer may only ever see the frame.
     { href: REPOSITORY_URL, label: "Code source", external: true, github: true },

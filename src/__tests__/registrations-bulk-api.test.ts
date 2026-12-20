@@ -16,6 +16,7 @@ const actions = vi.hoisted(() => ({
   addSectorLeader: vi.fn(),
   resendManagementLinks: vi.fn(),
   setAttendance: vi.fn(),
+  REMOVABLE_STATUSES: ["active", "unconfirmed"] as const,
 }))
 vi.mock("@/lib/admin-registration-actions", () => actions)
 vi.mock("@/lib/event-log", () => ({ adminActor: () => ({ type: "admin", id: "admin-1" }) }))

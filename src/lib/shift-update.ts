@@ -28,6 +28,7 @@ import { endSwapsIn } from "@/lib/shift-swap-server"
 import { shiftMateriallyChanged } from "@/lib/shift-swaps"
 import { checkScheduleEdit, ScheduleEditRefusalError } from "@/lib/workload-guard"
 import type { WriteProblem } from "@/lib/shift-create"
+import { formatCalendarDay } from "./utils"
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any
@@ -105,7 +106,7 @@ export async function shiftUpdateProblem(db: Db, before: ShiftBeforeUpdate, patc
 }
 
 function fmtDate(d: Date) {
-  return d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })
+  return formatCalendarDay(d)
 }
 
 export const SHIFT_LOGGED_FIELDS = ["roleName", "label", "date", "startTime", "endTime", "capacity", "minVolunteers", "status", "waitlistEnabled", "requiresApproval", "minAge", "mealOnTheGo", "placeId"] as const
