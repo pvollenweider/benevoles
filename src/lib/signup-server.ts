@@ -6,11 +6,11 @@ import bcrypt from "bcryptjs"
 import { prisma } from "@/lib/prisma"
 import { hashToken } from "@/lib/token-hash"
 import { inviteLink } from "@/lib/invite-link"
-import { isReservedOrgSlug } from "@/lib/org-subdomain"
+import { uniqueOrgSlug } from "@/lib/org-slug-server"
 import { reportError } from "@/lib/report-error"
 import { deliverAfterResponse, enqueueNotifications } from "@/lib/notifications/outbox"
 import { normalizeSignupSource } from "@/lib/signup-source"
-import { confirmable, signupAlertMessage, slugify, SIGNUP_LINK_HOURS, type SignupInput } from "@/lib/signup"
+import { confirmable, signupAlertMessage, SIGNUP_LINK_HOURS, type SignupInput } from "@/lib/signup"
 import { blockApplies, signupKeys } from "@/lib/signup-blocklist"
 import { isReleasableInvitation } from "@/lib/admin-invitation"
 import { findAdminEmailHolder, releaseExpiredInvitation } from "@/lib/admin-invitation-server"
@@ -27,23 +27,6 @@ const ACCOUNT_LINK_DAYS = 7
 
 function appUrl(): string {
   return trimEndChars((process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").trim(), "/")
-}
-
-/** A free subdomain for the name: suffixed like a taken one when reserved (« medias » …). */
-export async function uniqueOrgSlug(name: string, db: Pick<typeof prisma, "organization" | "orgSlugHistory"> = prisma): Promise<string> {
-  const base = slugify(name) || "association"
-  let slug = base
-  let suffix = 1
-  // A slug an organisation used to have stays reserved to it (the settings route refuses it too):
-  // handing it to a new sign-up would send the old public links and QR codes to a stranger.
-  while (
-    isReservedOrgSlug(slug)
-    || (await db.organization.findUnique({ where: { slug }, select: { id: true } }))
-    || (await db.orgSlugHistory.findFirst({ where: { slug }, select: { id: true } }))
-  ) {
-    slug = `${base}-${suffix++}`
-  }
-  return slug
 }
 
 /**

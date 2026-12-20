@@ -37,7 +37,7 @@ vi.mock("@/lib/prisma", async () => {
         charterVersion: { upsert: vi.fn() },
         rosterConsent: { findUnique: vi.fn().mockResolvedValue(null), upsert: vi.fn() },
         shiftDecline: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
-        registration: { findFirst: m.txRegFindFirst, findMany: vi.fn().mockResolvedValue([]), count: vi.fn().mockResolvedValue(0), aggregate: vi.fn().mockResolvedValue({ _max: { waitingPosition: null } }), create: m.txCreate },
+        registration: { findFirst: m.txRegFindFirst, findMany: vi.fn().mockResolvedValue([]), count: vi.fn().mockResolvedValue(0), groupBy(this: unknown, a: unknown) { return import("./helpers/signup-batch-queries").then((h) => h.groupByViaCount(this, a)) }, createManyAndReturn(this: unknown, a: unknown) { return import("./helpers/signup-batch-queries").then((h) => h.createManyViaCreate(this, a)) }, aggregate: vi.fn().mockResolvedValue({ _max: { waitingPosition: null } }), create: m.txCreate },
         questionAnswer: { upsert: vi.fn(), createMany: vi.fn(), deleteMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
         eventQuestion: { findMany: vi.fn().mockResolvedValue([permit]) },
       })),

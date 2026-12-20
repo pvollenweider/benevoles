@@ -1,5 +1,5 @@
 import { redirect, notFound } from "next/navigation"
-import { auth } from "@/auth"
+import { requestSession } from "@/lib/request-session"
 import { prisma } from "@/lib/prisma"
 import OrgDetail from "@/components/super-admin/OrgDetail"
 import { loadOrganizationCumulative } from "@/lib/usage-stats"
@@ -20,7 +20,7 @@ import { FRONT_DESK_ROLE, ORG_ACCOUNT_ROLE_WHERE } from "@/lib/permissions"
 export const dynamic = "force-dynamic"
 
 export default async function OrgDetailPage({ params }: { params: Promise<{ slug: string }> }) {
-  const session = await auth()
+  const session = await requestSession()
   if (!session?.user) redirect("/admin/login")
   if (session.user.role !== "super_admin") redirect("/admin/login")
 

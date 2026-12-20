@@ -16,6 +16,7 @@ const actions = vi.hoisted(() => ({
   addSectorLeader: vi.fn(),
   resendManagementLinks: vi.fn(),
   setAttendance: vi.fn(),
+  REMOVABLE_STATUSES: ["active", "unconfirmed"] as const,
 }))
 vi.mock("@/lib/admin-registration-actions", () => actions)
 vi.mock("@/lib/event-log", () => ({ adminActor: () => ({ type: "admin", id: "admin-1" }) }))
@@ -212,7 +213,8 @@ describe("POST /api/admin/events/[id]/registrations/bulk", () => {
     actions.resendManagementLinks.mockResolvedValue({ sent: 1, failed: 0, skipped: 0 })
     const { POST } = await import("@/app/api/admin/events/[id]/registrations/bulk/route")
     const res = await POST(post({ action: "resend_link", registrationIds: ["r1", "r2"] }), params)
-    expect(actions.resendManagementLinks.mock.calls[0][0]).toHaveLength(1)
+    // The organisation's client first (#1844), then the active rows only.
+    expect(actions.resendManagementLinks.mock.calls[0][1]).toHaveLength(1)
     expect(await res.json()).toEqual({ done: 1, failed: 0, skipped: 1 })
   })
 })

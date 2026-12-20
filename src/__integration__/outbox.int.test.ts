@@ -45,6 +45,32 @@ describe.skipIf(!url)("outbox on Postgres (#319)", () => {
     expect(rows.every((r) => r.status === "sent" && r.sentAt)).toBe(true)
   })
 
+  // #1846: a delivery stalled past STALE_CLAIM_MS is picked up by a newer one, which sends the
+  // email and marks it sent. When the stalled one finally fails, its write must not turn that
+  // « sent » back into pending (a third copy on the next run).
+  it("a stalled delivery whose row was taken over leaves the newer worker's result alone", async () => {
+    const [id] = await enqueueNotifications([payload(200)])
+    ids.push(id)
+    const stalledNow = new Date()
+    sent.mockImplementationOnce(async () => {
+      // Meanwhile: the newer worker reclaimed the row (its own marker) and sent it.
+      await prisma.notificationOutbox.update({ where: { id }, data: { status: "sent", sentAt: new Date(), claimedAt: new Date(stalledNow.getTime() + 16 * 60_000) } })
+      return { ok: false, reason: "smtp timeout" }
+    })
+    await deliverOutbox({ ids: [id], now: stalledNow })
+    const row = await prisma.notificationOutbox.findUniqueOrThrow({ where: { id } })
+    expect(row.status).toBe("sent")
+    expect(row.attempts).toBe(0)
+    expect(row.lastError).toBeNull()
+  })
+
+  it("delivers every row of a send larger than one batch at once", async () => {
+    const rowIds = await enqueueNotifications(Array.from({ length: 130 }, (_, i) => payload(1000 + i)))
+    ids.push(...rowIds)
+    sent.mockResolvedValue({ ok: true })
+    expect(await deliverOutbox({ ids: rowIds })).toMatchObject({ sent: 130 })
+  })
+
   it("a failure is stored for retry with the computed date, then sent once due", async () => {
     const [id] = await enqueueNotifications([payload(100)])
     ids.push(id)

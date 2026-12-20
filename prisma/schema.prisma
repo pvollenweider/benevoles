@@ -1091,6 +1091,7 @@ model Shift {
   draftAssignments DraftAssignment[]
   declines         ShiftDecline[]
 
+  @@index([eventId])
   @@index([recurrenceId])
   @@index([sectorId])
   @@index([placeId])
@@ -1275,6 +1276,8 @@ model Registration {
   // history, and a volunteer may cancel then register again. Backstops the route-level check,
   // which alone can't stop a double submit racing itself.
   @@unique([shiftId, volunteerId], map: "Registration_shift_volunteer_live_key", where: raw("status IN ('active', 'waiting', 'offered', 'requested', 'unconfirmed')"))
+  @@index([eventId])
+  @@index([volunteerId])
   @@index([status, reminderJ2Sent])
   @@index([status, reminderJ1Sent])
   @@index([status, reminderDdSent])
@@ -1536,6 +1539,7 @@ model DeliveryOutcome {
 
   volunteer Volunteer? @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
 
+  @@index([createdAt])
   @@index([organizationId, createdAt])
   @@index([volunteerId, createdAt])
   @@index([addressHash, createdAt])
