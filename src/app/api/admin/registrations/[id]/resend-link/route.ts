@@ -4,9 +4,8 @@
 import { NextResponse } from "next/server"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { notFoundResponse } from "@/lib/api-error"
-import { sendNotification } from "@/lib/notifications"
+import { resendManagementLinks } from "@/lib/admin-registration-actions"
 import { registrationToken } from "@/lib/token-vault"
-import { LIVE_STATUSES } from "@/lib/registration-capacity"
 
 // Lets an admin resend a volunteer their own personal management link (/my/[token]) — e.g. when
 // they accidentally deleted the confirmation email that carried it. Any of a volunteer's active
@@ -29,8 +28,8 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const registration = await db.registration.findUniqueOrThrow({
     where: { id },
     include: {
-      volunteer: { select: { firstName: true, lastName: true, email: true } },
-      event: { select: { title: true, organizationId: true, organization: { select: { slug: true } } } },
+      volunteer: { select: { id: true, firstName: true, lastName: true, email: true } },
+      event: { select: { id: true, title: true, organizationId: true, organization: { select: { slug: true } } } },
     },
   })
 
@@ -38,20 +37,14 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     return NextResponse.json({ error: "Aucun email enregistré pour ce bénévole." }, { status: 400 })
   }
 
-  const result = await sendNotification({
-    kind: "registration_link_resend",
-    recipient: { email: registration.volunteer.email, name: `${registration.volunteer.firstName} ${registration.volunteer.lastName}` },
+  // Through the outbox (#1844), like the bulk action: an email held by a sending limit waits
+  // instead of failing, and shows in « Emails envoyés ».
+  await resendManagementLinks(db, [{
+    editToken: registrationToken.reveal(registration),
+    volunteer: registration.volunteer,
+    event: registration.event,
     organizationId: registration.event.organizationId,
-    data: {
-      volunteerName: `${registration.volunteer.firstName} ${registration.volunteer.lastName}`,
-      eventTitle: registration.event.title,
-      orgSlug: registration.event.organization.slug,
-      editToken: registrationToken.reveal(registration),
-    },
-  })
-
-  if (!result.ok) return NextResponse.json({ error: "Échec de l'envoi de l'email." }, { status: 502 })
-  await db.registration.updateMany({ where: { volunteerId: registration.volunteerId, eventId: registration.eventId, status: { in: [...LIVE_STATUSES] } }, data: { linkEmailedAt: new Date() } })
+  }])
 
   return NextResponse.json({ success: true })
 }

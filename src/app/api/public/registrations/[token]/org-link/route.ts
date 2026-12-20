@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma"
 import { ORG_LIFECYCLE_SELECT, orgLinksOpen } from "@/lib/org-lifecycle"
 import { orgUnavailableResponse } from "@/lib/org-lifecycle-response"
 import { registrationToken } from "@/lib/token-vault"
+import { recordTokenMiss, tokenLookupsBlocked } from "@/lib/token-rate-limit"
 import { ensureOrgLink, type OrgLinkDb } from "@/lib/org-link"
 import { sendOrgLinkNow } from "@/lib/org-link-send"
 import { getClientIp, rateLimit } from "@/lib/rate-limit"
@@ -23,6 +24,9 @@ import { reportError } from "@/lib/report-error"
 export async function POST(req: Request, { params }: { params: Promise<{ token: string }> }) {
   const rl = await rateLimit(getClientIp(req), "reg-link-resend-ip", 10, 60 * 60 * 1000)
   if (!rl.ok) return tooManyRequestsResponse("Trop de tentatives. Réessaie dans une heure.")
+  // The personal links' shared failed-lookup budget (src/lib/token-rate-limit.ts): a client that
+  // used it up is refused before the lookup, even with a valid link, so the answer is no oracle.
+  if (await tokenLookupsBlocked(req)) return tooManyRequestsResponse("Trop de tentatives. Réessaie dans une heure.")
 
   const { token } = await params
   const reg = await prisma.registration.findFirst({
@@ -38,7 +42,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
       },
     },
   })
-  if (!reg) return notFoundResponse("Inscription introuvable ou déjà annulée.")
+  if (!reg) {
+    await recordTokenMiss(req)
+    return notFoundResponse("Inscription introuvable ou déjà annulée.")
+  }
   if (!orgLinksOpen(reg.event.organization)) return orgUnavailableResponse()
 
   try {

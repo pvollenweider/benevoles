@@ -3,7 +3,7 @@
 
 import { redirect } from "next/navigation"
 import Link from "next/link"
-import { auth } from "@/auth"
+import { requestSession } from "@/lib/request-session"
 import ChangePasswordForm from "@/components/admin/ChangePasswordForm"
 import HelpLink from "@/components/admin/HelpLink"
 import { hasLevel, isFrontDeskRole } from "@/lib/permissions"
@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic"
 // "Mon compte" block at the bottom of the organization settings). Super admins have their own
 // profile page, which also lets them change their email.
 export default async function AccountPage() {
-  const session = await auth()
+  const session = await requestSession()
   if (!session) redirect("/admin/login")
   if (session.user?.role === "super_admin") redirect("/super-admin/profile")
   // Front desk (#1142): its landing page is the only admin page it opens. Any other role that is

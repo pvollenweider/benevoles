@@ -25,6 +25,7 @@ vi.mock("../report-error", () => ({ reportError: () => () => {} }))
 
 import { cancelRegistrations, resendManagementLinks, addSectorLeader } from "../admin-registration-actions"
 import type { OrgScopedPrisma } from "../prisma-org"
+import { LIVE_STATUSES } from "../registration-capacity"
 
 const actor = { type: "admin" as const, id: "admin-1" }
 
@@ -53,32 +54,77 @@ describe("cancelRegistrations", () => {
     const ids = await cancelRegistrations(db, actor, [t("r1"), t("r2"), t("r3")])
 
     expect(ids).toEqual(["r1", "r3"])
-    expect(updateMany).toHaveBeenCalledWith({ where: { id: "r1", status: { not: "cancelled" } }, data: { status: "cancelled" } })
+    // Only a place, or one awaiting its email confirmation, is removed (#1800).
+    expect(updateMany).toHaveBeenCalledWith({ where: { id: "r1", status: { in: ["active", "unconfirmed"] } }, data: { status: "cancelled" } })
     expect(m.logEvent).toHaveBeenCalledTimes(2)
     expect(shiftUpdateMany).toHaveBeenCalledWith({ where: { id: "s1" }, data: { status: "open" } })
     expect(m.promoteNextInWaitlist).toHaveBeenCalledTimes(2)
   })
+
+  it("keeps a shift full while places are still held, counting offered, requested and unconfirmed (#1800)", async () => {
+    const count = vi.fn().mockResolvedValue(5)
+    const shiftUpdateMany = vi.fn()
+    const db = {
+      registration: { updateMany: vi.fn().mockResolvedValue({ count: 1 }), count, findMany: vi.fn().mockResolvedValue([]), findFirst: vi.fn() },
+      shift: { findFirst: vi.fn().mockResolvedValue({ capacity: 5, status: "full" }), updateMany: shiftUpdateMany },
+      async $transaction(fn: (tx: unknown) => unknown) { return fn(this) },
+    } as unknown as OrgScopedPrisma
+    await cancelRegistrations(db, actor, [{ id: "r1", eventId: "e1", shiftId: "s1", status: "active" }])
+    expect(count).toHaveBeenCalledWith({ where: { shiftId: "s1", status: { in: ["active", "offered", "requested", "unconfirmed"] } } })
+    expect(shiftUpdateMany).not.toHaveBeenCalled()
+  })
 })
 
-describe("resendManagementLinks", () => {
-  it("sends one email per volunteer and skips volunteers without email", async () => {
-    const ev = { title: "F", organization: { slug: "a" } }
-    const v = (id: string, email: string | null) => ({ id, firstName: "A", lastName: "B", email })
-    const res = await resendManagementLinks([
-      { editToken: "t1", volunteer: v("v1", "a@x.com"), event: ev },
-      { editToken: "t2", volunteer: v("v1", "a@x.com"), event: ev },
-      { editToken: "t3", volunteer: v("v2", null), event: ev },
-    ])
-    expect(m.sendNotification).toHaveBeenCalledTimes(1)
-    expect(res).toEqual({ sent: 1, failed: 0, skipped: 1 })
+describe("resendManagementLinks (#1844)", () => {
+  const ev = { id: "e1", title: "F", organization: { slug: "a" } }
+  const v = (id: string, email: string | null) => ({ id, firstName: "A", lastName: "B", email })
+  const dbWith = () => {
+    const updateMany = vi.fn().mockResolvedValue({ count: 1 })
+    const $transaction = vi.fn(async (fn: (tx: unknown) => unknown) => fn({ registration: { updateMany } }))
+    return { db: { $transaction } as unknown as OrgScopedPrisma, updateMany, $transaction }
+  }
+
+  it("queues one email per volunteer through the outbox, skips volunteers without email, stamps the link date", async () => {
+    const { db, updateMany, $transaction } = dbWith()
+    const now = new Date("2026-12-19T10:04:00Z")
+    const res = await resendManagementLinks(db, [
+      { editToken: "t1", volunteer: v("v1", "a@x.com"), event: ev, organizationId: "org-a" },
+      { editToken: "t2", volunteer: v("v1", "a@x.com"), event: ev, organizationId: "org-a" },
+      { editToken: "t3", volunteer: v("v2", null), event: ev, organizationId: "org-a" },
+      { editToken: "t4", volunteer: v("v3", " "), event: ev, organizationId: "org-a" },
+      { editToken: "t5", volunteer: v("v4", "d@x.com"), event: ev, organizationId: "org-a" },
+    ], now)
+    expect(res).toEqual({ sent: 2, failed: 0, skipped: 2 })
+    // Queued and stamped in one transaction, the stamp in one statement for the event.
+    expect($transaction).toHaveBeenCalledTimes(1)
+    expect(m.sendNotification).toHaveBeenCalledTimes(2)
+    expect(m.sendNotification.mock.calls[0][0]).toMatchObject({
+      kind: "registration_link_resend",
+      volunteerId: "v1",
+      organizationId: "org-a",
+      recipient: { email: "a@x.com" },
+      data: { editToken: "t1" },
+      dedupeKey: `registration_link_resend:admin:e1:v1:${Math.floor(now.getTime() / 600_000)}`,
+    })
+    expect(updateMany).toHaveBeenCalledTimes(1)
+    expect(updateMany).toHaveBeenCalledWith({ where: { eventId: "e1", volunteerId: { in: ["v1", "v4"] }, status: { in: [...LIVE_STATUSES] } }, data: { linkEmailedAt: now } })
   })
 
-  it("counts failures", async () => {
-    m.sendNotification.mockResolvedValue({ ok: false })
-    const res = await resendManagementLinks([
-      { editToken: "t1", volunteer: { id: "v1", firstName: "A", lastName: "B", email: "a@x.com" }, event: { title: "F", organization: { slug: "a" } } },
-    ])
-    expect(res).toEqual({ sent: 0, failed: 1, skipped: 0 })
+  it("a second click in the same ten minutes uses the same dedupe key; a later one a new key", async () => {
+    const { db } = dbWith()
+    const t = [{ editToken: "t1", volunteer: v("v1", "a@x.com"), event: ev, organizationId: "org-a" }]
+    await resendManagementLinks(db, t, new Date("2026-12-19T10:01:00Z"))
+    await resendManagementLinks(db, t, new Date("2026-12-19T10:09:00Z"))
+    await resendManagementLinks(db, t, new Date("2026-12-19T10:11:00Z"))
+    const keys = m.sendNotification.mock.calls.map((c) => (c[0] as { dedupeKey: string }).dedupeKey)
+    expect(keys[0]).toBe(keys[1])
+    expect(keys[2]).not.toBe(keys[0])
+  })
+
+  it("queues nothing and opens no transaction when nobody has an address", async () => {
+    const { db, $transaction } = dbWith()
+    expect(await resendManagementLinks(db, [{ editToken: "t", volunteer: v("v2", null), event: ev, organizationId: "org-a" }])).toEqual({ sent: 0, failed: 0, skipped: 1 })
+    expect($transaction).not.toHaveBeenCalled()
   })
 })
 

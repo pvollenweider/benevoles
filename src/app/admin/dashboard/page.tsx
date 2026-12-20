@@ -9,6 +9,7 @@ import HelpLink from "@/components/admin/HelpLink"
 import AnnounceProvider from "@/components/admin/AnnounceProvider"
 import Link from "next/link"
 import { pluralSuffix } from "@/lib/plural";
+import { loadDashboardStats } from "@/lib/dashboard-stats"
 
 export const dynamic = "force-dynamic"
 
@@ -20,49 +21,10 @@ export default async function DashboardPage() {
 
   const now = new Date()
 
-  const [events, volunteers, volunteersResult] = await Promise.all([
-    db.event.findMany({
-      include: {
-        shifts: {
-          where: { status: { not: "cancelled" } },
-          include: { registrations: { where: { status: "active" } } },
-        },
-      },
-      orderBy: { startDate: "desc" },
-    }),
-    db.volunteer.findMany({ select: { id: true, email: true, active: true } }),
-    db.registration.findMany({
-      where: { status: "active" },
-      select: { volunteerId: true },
-      distinct: ["volunteerId"],
-    }),
-  ])
-
-  const totalEvents = events.length
-  const publishedEvents = events.filter((e) => e.publicStatus === "published").length
-  const upcomingEvents = events.filter(
-    (e) => e.publicStatus === "published" && e.endDate >= now
-  ).length
-
-  const totalCapacity = events.reduce(
-    (sum, e) => sum + e.shifts.reduce((s, sh) => s + sh.capacity, 0),
-    0
-  )
-  const totalRegistered = events.reduce(
-    (sum, e) => sum + e.shifts.reduce((s, sh) => s + sh.registrations.length, 0),
-    0
-  )
-  const fillRate = totalCapacity > 0 ? Math.round((totalRegistered / totalCapacity) * 100) : 0
-
-  const totalMembers = volunteers.length
-  const membersWithEmail = volunteers.filter((v) => v.email).length
-  const membersWithoutEmail = totalMembers - membersWithEmail
-  const totalVolunteers = volunteersResult.length
-
-  // Events with at least 1 shift, capped at 10 for display (already sorted desc by startDate)
-  const eventsWithShifts = events
-    .filter((e) => e.shifts.length > 0)
-    .slice(0, 10)
+  const {
+    totalEvents, publishedEvents, upcomingEvents, totalCapacity, totalRegistered, fillRate,
+    totalMembers, membersWithEmail, membersWithoutEmail, totalVolunteers, recentEvents: eventsWithShifts,
+  } = await loadDashboardStats(db, now)
 
   return (
     <div className="space-y-8">
