@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation"
-import { auth } from "@/auth"
+import { requestSession } from "@/lib/request-session"
 import { prisma } from "@/lib/prisma"
 import OrgsManager from "@/components/super-admin/OrgsManager"
 import { orgTimeZone } from "@/lib/time-zone"
@@ -16,7 +16,7 @@ import { AUTO_APPROVAL_REVIEW_FILTER } from "@/lib/auto-approval"
 export const dynamic = "force-dynamic"
 
 export default async function SuperAdminOrgsPage({ searchParams }: { searchParams: Promise<{ tri?: string | string[]; filtre?: string | string[] }> }) {
-  const session = await auth()
+  const session = await requestSession()
   if (!session?.user) redirect("/admin/login")
   if (session.user.role !== "super_admin") redirect("/admin/login")
 

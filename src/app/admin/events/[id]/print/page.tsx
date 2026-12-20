@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { loadReturningVolunteerIds } from "@/lib/returning-volunteers"
 import { leaderRoleNamesOf } from "@/lib/leader-scope"
 import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
@@ -10,7 +11,6 @@ import { SHEET_VIEWS } from "@/lib/print-sheets"
 import { reprintOptions } from "@/lib/print-badges"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { eventSummary, type EventSummaryRegistration } from "@/lib/event-summary"
-import { returningVolunteerIds } from "@/lib/volunteer-hours"
 import { fmtDuration } from "@/lib/signup-recap"
 import { orgTimeZone } from "@/lib/time-zone"
 import { formatMoney, hourRateLabel, hourRateOf, hoursValuation } from "@/lib/volunteer-hour-value"
@@ -97,17 +97,8 @@ export default async function ReportsPage({ params, searchParams }: { params: Pr
         event: { id: event.id, title: event.title },
       })),
   )
-  // Every other event's counted registrations, org-wide, for the first-time/returning split — a
-  // volunteer is "returning" for this event when at least one of those starts earlier (#557).
-  const otherRegistrations = await ctx.db.registration.findMany({
-    where: { status: "active", shift: { status: { not: "cancelled" } }, eventId: { not: event.id } },
-    select: { volunteerId: true, eventId: true, event: { select: { startDate: true } } },
-  })
-  const returning = returningVolunteerIds(
-    otherRegistrations.map((r) => ({ volunteerId: r.volunteerId, eventId: r.eventId, eventStart: r.event.startDate })),
-    event.id,
-    event.startDate,
-  )
+  // The first-time/returning split (#557), read for this event's volunteers only.
+  const returning = await loadReturningVolunteerIds(ctx.db, event, summaryRegistrations.map((r) => r.volunteerId))
   const summary = eventSummary(summaryRegistrations, returning, staffingShifts, leaderRoleNamesOf(event.sectorLeaders, event.shifts, event.sectors), timeZone)
   // Provisional until the event is over (#557): the organizer can still look, but shifts, check-ins
   // and registrations may still change until then.

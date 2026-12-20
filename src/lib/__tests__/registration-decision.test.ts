@@ -193,11 +193,13 @@ describe("decideRequest on an event collecting availability", () => {
   it("locks the shift and the member (AUTHZ-15, grouped confirmation) and reads no answer on an event that never used the option", async () => {
     const d = db(pending())
     expect(await decideRequest(d.db as never, actor, "reg-1", { decision: "accept" })).toEqual({ ok: true, status: "active" })
-    expect(d.queryRaw).toHaveBeenCalledTimes(2)
-    expect(String(d.queryRaw.mock.calls[0][0].join("?"))).toContain('FROM "Shift"')
+    // The event's key lock first (#1852), then the shift.
+    expect(d.queryRaw).toHaveBeenCalledTimes(3)
+    expect(String(d.queryRaw.mock.calls[0][0].join("?"))).toContain('FOR KEY SHARE')
+    expect(String(d.queryRaw.mock.calls[1][0].join("?"))).toContain('FROM "Shift"')
     // The member lock is the one the volunteer's own sign-ups take (lockSignupVolunteer): two
     // accepts of the same person find the same pending confirmation.
-    expect(String(d.queryRaw.mock.calls[1][0].join("?"))).toContain('FROM "Volunteer"')
+    expect(String(d.queryRaw.mock.calls[2][0].join("?"))).toContain('FROM "Volunteer"')
     expect(d.availability.availabilityRequest.findFirst).not.toHaveBeenCalled()
   })
 

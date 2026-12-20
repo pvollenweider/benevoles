@@ -31,7 +31,7 @@ vi.mock("../prisma", () => ({
 const touch = vi.hoisted(() => vi.fn())
 vi.mock("../org-activity", () => ({ touchOrgActivity: touch }))
 
-import { getOrgClient, TenantAccessError } from "../prisma-org"
+import { getOrgClient, scopeTransaction, TenantAccessError } from "../prisma-org"
 
 type Args = Record<string, unknown>
 type Hook = (input: { model: string; operation: string; args: Args; query: (a: unknown) => unknown }) => Promise<unknown>
@@ -374,5 +374,59 @@ describe("getOrgClient and the organisation's activity", () => {
     m.eventCount.mockResolvedValue(0)
     await expect(run("org-a", "Shift", "create", { data: { eventId: "evt-b" } }).promise).rejects.toBeInstanceOf(TenantAccessError)
     expect(touch).not.toHaveBeenCalled()
+  })
+})
+
+describe("in an interactive transaction (#1848)", () => {
+  it("runs on the base client and checks ownership with the transaction, not the base client", async () => {
+    const txEventCount = vi.fn().mockResolvedValue(1)
+    const txShiftCreate = vi.fn().mockResolvedValue({ id: "s1" })
+    const tx = { event: { count: txEventCount }, shift: { create: txShiftCreate } }
+    const base = await import("../prisma")
+    const baseTransaction = vi.fn(async (fn: (t: unknown) => unknown, options?: unknown) => (void options, fn(tx)))
+    ;(base.prisma as unknown as { $transaction: unknown }).$transaction = baseTransaction
+    const db = getOrgClient("org-A") as unknown as { $transaction: (fn: (t: typeof tx) => unknown, o?: unknown) => Promise<unknown> }
+
+    await db.$transaction((t) => t.shift.create({ data: { eventId: "evt-new" } }), { timeout: 30_000 })
+
+    expect(baseTransaction).toHaveBeenCalledWith(expect.any(Function), { timeout: 30_000 })
+    expect(txEventCount).toHaveBeenCalledWith({ where: { id: { in: ["evt-new"] }, organizationId: "org-A" } })
+    expect(m.eventCount).not.toHaveBeenCalled()
+    expect(txShiftCreate).toHaveBeenCalledWith({ data: { eventId: "evt-new" } })
+  })
+
+  it("refuses another organisation's event inside the transaction, writing nothing", async () => {
+    const tx = { event: { count: vi.fn().mockResolvedValue(0) }, shift: { create: vi.fn() } }
+    const scoped = scopeTransaction("org-A", tx)
+    await expect(scoped.shift.create({ data: { eventId: "evt-b" } })).rejects.toBeInstanceOf(TenantAccessError)
+    expect(tx.shift.create).not.toHaveBeenCalled()
+  })
+
+  it("reads a unique row's owner with the transaction, and treats a foreign row as missing", async () => {
+    const findUnique = vi.fn()
+      .mockResolvedValueOnce({ event: { organizationId: "org-B" } }) // the owner check
+    const tx = { shift: { findUnique } }
+    const scoped = scopeTransaction("org-A", tx)
+    expect(await scoped.shift.findUnique({ where: { id: "s-b" } })).toBeNull()
+    expect(findUnique).toHaveBeenCalledTimes(1)
+    expect(m.shiftFindUnique).not.toHaveBeenCalled()
+  })
+
+  it("forces the organisation on a direct model and adds the filter to a multi-row operation", async () => {
+    const tx = { event: { create: vi.fn().mockResolvedValue({}), findMany: vi.fn().mockResolvedValue([]) } }
+    const scoped = scopeTransaction("org-A", tx)
+    await scoped.event.create({ data: { organizationId: "org-B", title: "T" } })
+    expect(tx.event.create).toHaveBeenCalledWith({ data: { organizationId: "org-A", title: "T" } })
+    await scoped.event.findMany({ where: { title: "T" } })
+    expect(tx.event.findMany).toHaveBeenCalledWith({ where: { AND: [{ title: "T" }, { organizationId: "org-A" }] } })
+  })
+
+  it("leaves raw queries and models outside the tenant lists to the transaction", async () => {
+    const queryRaw = vi.fn().mockResolvedValue([])
+    const tx = { $queryRaw: queryRaw, organization: { findUnique: vi.fn().mockResolvedValue({ id: "org-A" }) } }
+    const scoped = scopeTransaction("org-A", tx)
+    await scoped.$queryRaw()
+    expect(queryRaw).toHaveBeenCalledOnce()
+    expect(scoped.organization).toBe(tx.organization)
   })
 })

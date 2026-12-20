@@ -10,10 +10,9 @@ import { offerDeadline, WAITLIST_STEPS, waitlistLabel } from "@/lib/waitlist-cop
 import { fmtRange } from "@/lib/gantt-utils"
 import { useParams } from "next/navigation"
 import Link from "next/link"
-import PublicFooter from "@/components/PublicFooter"
+import OrgPageFooter from "@/components/OrgPageFooter"
 import OrgUnavailableNotice from "@/components/public/OrgUnavailableNotice"
 import { isOrgUnavailable, orgUnavailableContact } from "@/lib/org-lifecycle"
-import { orgPageFooterSite } from "@/lib/urls"
 import PushSubscribeButton from "@/components/PushSubscribeButton"
 import ShiftInfoList from "@/components/ShiftInfoList"
 import AvailabilityForm from "@/components/AvailabilityForm"
@@ -617,7 +616,7 @@ export default function MyRegistrationPage() {
       </div>
     </main>
     {/* After </main>: a footer inside main loses its contentinfo role. */}
-    <div className="px-4"><PublicFooter site={orgPageFooterSite()} /></div>
+    <div className="px-4"><OrgPageFooter /></div>
     </>
   )
 }
