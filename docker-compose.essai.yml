@@ -21,7 +21,7 @@ name: benevoles-essai
 
 services:
   keys:
-    image: alpine:3.20
+    image: alpine:3.25
     # Une fois : trois valeurs aléatoires, lisibles par l'utilisateur de l'application (uid 1001).
     # Le mot de passe commence par « Essai- » et finit par « -7 » pour respecter les règles des
     # mots de passe (majuscule, minuscule, chiffre, caractère spécial) quel que soit le tirage.
@@ -108,7 +108,7 @@ services:
 
   # Dernier message de `up` : où aller et avec quel compte, une fois l'application prête.
   ready:
-    image: alpine:3.20
+    image: alpine:3.25
     command:
       - sh
       - -c
