@@ -1357,11 +1357,11 @@ describe("Shifts — cross-tenant isolation", () => {
     const findFirst = vi.fn().mockResolvedValue(null)
     const deleteMany = vi.fn()
     const tx = { mcpChangeProposal: { findFirst, deleteMany }, $queryRaw: vi.fn(), event: { create: vi.fn() }, shift: { create: vi.fn() } }
-    // The base client runs this transaction (the org-scoped one cannot see the event it creates):
-    // the organisation comes from the session, never from the request.
-    const scoped = vi.fn()
+    // The organisation's client runs this transaction (#1848): its checks see the event it creates.
+    // The organisation comes from the session, never from the request.
+    const scoped = vi.fn(async (fn: (t: unknown) => unknown) => fn(tx))
     const db = { ...mockScopedDb(), $transaction: scoped }
-    const base = vi.spyOn(prismaMock, "$transaction").mockImplementationOnce(async (fn: (t: unknown) => unknown) => fn(tx))
+    const base = vi.spyOn(prismaMock, "$transaction")
     requireOrgSessionMock.mockResolvedValue({ db, organizationId: ORG_A, session: SESSION_A })
     const res = await POST(makeRequest("/api/admin/assistant-proposals/pr-b/apply", "POST", { revision: 1, digest: "a".repeat(64), notify: false }), { params: Promise.resolve({ proposalId: "pr-b" }) })
     expect(res.status).toBe(409)
@@ -1369,8 +1369,9 @@ describe("Shifts — cross-tenant isolation", () => {
     expect(deleteMany).not.toHaveBeenCalled()
     expect(tx.event.create).not.toHaveBeenCalled()
     expect(tx.shift.create).not.toHaveBeenCalled()
-    expect(base).toHaveBeenCalledTimes(1)
-    expect(scoped).not.toHaveBeenCalled()
+    expect(scoped).toHaveBeenCalledTimes(1)
+    expect(base).not.toHaveBeenCalled()
+    base.mockRestore()
   })
 
   it("DELETE /api/admin/assistant-proposals/[proposalId] rejects nothing of org B and answers 409 (#1742 lot 5b)", async () => {
@@ -2211,13 +2212,17 @@ describe("Event actions — cross-tenant isolation (#1049)", () => {
   it("POST /api/admin/events/from-template creates the draft in the session org, through the scoped db only", async () => {
     const { POST } = await import("@/app/api/admin/events/from-template/route")
     const create = vi.fn().mockResolvedValue({ id: "evt-new", organization: { timeZone: null } })
+    // The event is built in one transaction of the scoped client (#1848): its callback gets that client.
     const db = setupGuard({ event: { create } })
+    const transaction = vi.fn((fn: (tx: unknown) => unknown) => fn(db))
+    Object.assign(db, { $transaction: transaction })
     // An org-B id in the body has nowhere to go: the event's organization comes from the session.
     const res = await POST(makeRequest("/api/admin/events/from-template", "POST", { templateId: "buvette", title: "Buvette", startDate: "2026-11-28", organizationId: "org-b" }))
     expect(res.status).toBe(201)
     expect(db.event.findFirst).toHaveBeenCalled() // slug collision checked within the org
     expect(create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ organizationId: ORG_A }) }))
     expect(prismaMock.event.findFirst).not.toHaveBeenCalled()
+    expect(transaction).toHaveBeenCalledOnce()
   })
 })
 

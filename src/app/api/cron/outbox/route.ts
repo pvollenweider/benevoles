@@ -5,7 +5,7 @@ import { after, NextResponse } from "next/server"
 import { recordJobRun } from "@/lib/job-runs"
 import { env } from "@/lib/env"
 import { isCronAuthorized } from "@/lib/cron-auth"
-import { deliverOutbox } from "@/lib/notifications/outbox"
+import { deliverOutboxWithin } from "@/lib/notifications/outbox"
 import { dispatchScheduledMessages } from "@/lib/scheduled-message-dispatch"
 import { runAutoApproval } from "@/lib/auto-approval-server"
 import { reportError } from "@/lib/report-error"
@@ -28,6 +28,9 @@ function isAuthorized(req: Request): boolean {
  * « espace activé » emails,
  * delivered by the same run. It never stops the delivery: a failure is reported and the run goes on.
  */
+/** A run every five minutes: the delivery stops after four, the next run takes over. */
+const OUTBOX_RUN_BUDGET_MS = 4 * 60 * 1000
+
 export async function POST(req: Request) {
   if (!isAuthorized(req)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   const scheduled = await dispatchScheduledMessages(new Date(), { deferPush: (job) => after(job) }).catch((e) => {
@@ -39,7 +42,8 @@ export async function POST(req: Request) {
       reportError("auto_approval.cron")(e)
       return null
     })
-    const delivered = await deliverOutbox()
+    // Until the queue is empty or four minutes are spent (#1846): the next run starts in five.
+    const delivered = await deliverOutboxWithin(OUTBOX_RUN_BUDGET_MS)
     // The job summary carries the step's counts only (numbers, no space), never its identifiers.
     return { ...delivered, autoApproval }
   })

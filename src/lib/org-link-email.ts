@@ -22,7 +22,7 @@
  * in one transaction instead (`readLegacyReminderRecipient`).
  */
 
-import { ensureOrgLinkForEmail, ensureOrgLinkForRecipient, type OrgLinkEmailDb, type OrgLinkRecipientDb } from "./org-link"
+import { ensureOrgLinkForEmail, ensureOrgLinkForRecipient, ORG_LINK_TOKEN_SELECT, orgLinkTokenOf, type OrgLinkEmailDb, type OrgLinkRecipientDb, type OrgLinkRow } from "./org-link"
 import { memberAddressChanged } from "./outbox-address-changed-reason"
 import type { NotificationPayload } from "./notifications/types"
 
@@ -66,6 +66,45 @@ function hasOrgLinkDelegate(db: unknown): db is OrgLinkEmailDb {
   return !!volunteer && typeof volunteer.findFirst === "function" && typeof volunteer.updateMany === "function"
 }
 
+type VolunteerTokenReader = {
+  volunteer: { findMany(args: { where: { organizationId: string; id: { in: string[] } }; select: typeof ORG_LINK_TOKEN_SELECT & { id: true } }): Promise<(OrgLinkRow & { id: string })[]> }
+}
+
+/**
+ * The links volunteers already hold, read in one query per organisation (#1836): a large send
+ * then checks each recipient without a statement of its own. Only a group whose organisation name
+ * is known is answered here; the others, and every volunteer without a usable token, go through
+ * `ensureOrgLinkForEmail` one by one, which issues the missing ones.
+ */
+async function existingOrgLinks(
+  db: unknown,
+  groups: Map<string, { volunteerId: string; organizationId: string; organizationName?: string }>,
+): Promise<Map<string, { token: string; organizationName: string }>> {
+  const links = new Map<string, { token: string; organizationName: string }>()
+  const findMany = (db as Partial<VolunteerTokenReader> | null)?.volunteer?.findMany
+  if (typeof findMany !== "function") return links
+  const byOrg = new Map<string, Map<string, string>>()
+  for (const [key, group] of groups) {
+    if (!group.organizationName?.trim()) continue
+    const forOrg = byOrg.get(group.organizationId) ?? new Map<string, string>()
+    forOrg.set(group.volunteerId, key)
+    byOrg.set(group.organizationId, forOrg)
+  }
+  for (const [organizationId, keysById] of byOrg) {
+    const rows = await (db as VolunteerTokenReader).volunteer.findMany({
+      where: { organizationId, id: { in: [...keysById.keys()] } },
+      select: { id: true, ...ORG_LINK_TOKEN_SELECT },
+    })
+    for (const row of rows) {
+      const token = orgLinkTokenOf(row)
+      const key = keysById.get(row.id)
+      const name = key ? groups.get(key)?.organizationName : undefined
+      if (token && key && name) links.set(key, { token, organizationName: name })
+    }
+  }
+  return links
+}
+
 /**
  * Adds `orgToken` (and the organisation's name, if the payload doesn't carry it yet) to the
  * general emails of `payloads`, issuing one link per volunteer even when several emails are in
@@ -86,8 +125,9 @@ export async function attachOrgLinks(payloads: NotificationPayload[], db: unknow
     if (!group) groups.set(key, { volunteerId: payload.volunteerId!, organizationId: payload.organizationId!, organizationName: name })
     else if (!group.organizationName && name) group.organizationName = name
   }
-  const links = new Map<string, { token: string; organizationName: string }>()
+  const links = await existingOrgLinks(db, groups)
   for (const [key, group] of groups) {
+    if (links.has(key)) continue
     const link = await ensureOrgLinkForEmail(db, group.volunteerId, group.organizationId, new Date(), group.organizationName)
     if (link) links.set(key, { token: link.token, organizationName: link.organizationName })
   }
