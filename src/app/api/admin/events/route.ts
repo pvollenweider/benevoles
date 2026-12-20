@@ -15,6 +15,7 @@ import { EVENT_LOCATION_MAX, EVENT_TITLE_MAX, MARKDOWN_TEXT_MAX } from "@/lib/te
 import { dayContactSchema } from "@/lib/day-contact"
 import { cancelDeadlineSchema } from "@/lib/cancel-deadline-schema"
 import { createEventRecord } from "@/lib/event-create"
+import { adminActor, logEvent } from "@/lib/event-log"
 
 const schema = z.object({
   title: cappedText(EVENT_TITLE_MAX, "Le titre").min(1),
@@ -47,18 +48,18 @@ export async function GET() {
   if (guard instanceof NextResponse) return guard
   const { db } = guard
 
+  // Counts only (#1860): every active registration row of every event was loaded to be counted.
   const events = await db.event.findMany({
-    include: {
-      shifts: {
-        include: { registrations: { where: { status: "active" } } },
-      },
+    select: {
+      id: true, slug: true, title: true, location: true, startDate: true, endDate: true, publicStatus: true,
+      shifts: { select: { capacity: true, _count: { select: { registrations: { where: { status: "active" } } } } } },
     },
     orderBy: { startDate: "desc" },
   })
 
   const result = events.map((e) => {
     const totalCapacity = e.shifts.reduce((s, sh) => s + sh.capacity, 0)
-    const totalRegistered = e.shifts.reduce((s, sh) => s + sh.registrations.length, 0)
+    const totalRegistered = e.shifts.reduce((s, sh) => s + sh._count.registrations, 0)
     return {
       id: e.id,
       slug: e.slug,
@@ -90,6 +91,7 @@ export async function POST(req: Request) {
   const created = await createEventRecord(db, organizationId, parsed.data)
   if (!created.ok) return NextResponse.json({ error: created.error }, { status: 400 })
   const event = created.event
+  await logEvent({ eventId: event.id, actor: adminActor(guard.session), action: "event.created", entityType: "Event", entityId: event.id, changes: { title: { from: null, to: event.title } } })
 
   return NextResponse.json(event, { status: 201 })
 }

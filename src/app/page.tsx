@@ -100,7 +100,7 @@ export default async function HomePage() {
       organization: { select: { slug: true, name: true } },
       shifts: {
         where: { status: { not: "cancelled" } },
-        include: { registrations: { where: { status: "active" } } },
+        include: { registrations: { where: { status: "active" }, select: { id: true } } },
       },
     },
     orderBy: { startDate: "asc" },

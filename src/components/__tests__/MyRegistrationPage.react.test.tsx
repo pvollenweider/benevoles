@@ -28,7 +28,7 @@ function pageData(registrations: unknown[], extra: Record<string, unknown> = {})
     registrations,
     orgHomeUrl: "https://org.example",
     eventUrl: "https://org.example/fete",
-    confirmationMessage: null,
+    confirmationHtml: null,
   }
 }
 

@@ -10,7 +10,7 @@ vi.mock("@/lib/auth-guard", () => ({ requireOrgSession: requireOrgSessionMock })
 
 const update = vi.hoisted(() => vi.fn())
 vi.mock("@/lib/prisma", () => ({
-  prisma: { $transaction: (fn: (tx: unknown) => unknown) => fn({ organization: { update } }) },
+  prisma: { $transaction: (fn: (tx: unknown) => unknown) => fn({ organization: { findUnique: async () => null, update } }) },
 }))
 
 const patch = (body: unknown) =>

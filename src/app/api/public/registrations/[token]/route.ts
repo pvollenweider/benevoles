@@ -25,6 +25,7 @@ import { withdrawRequestSchema } from "@/lib/volunteer-withdraw-schema"
 import { withdrawRegistration } from "@/lib/volunteer-withdraw-server"
 import { selfCancelState } from "@/lib/cancel-deadline"
 import { readWorkloadPerson, withPlaceNames } from "@/lib/workload-guard"
+import { confirmationHtml } from "@/lib/confirmation-html"
 
 const tooManyAttempts = () => tooManyRequestsResponse()
 
@@ -126,7 +127,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
       publicInstructions: event.publicInstructions,
       pages: event.publicStatus === "published" ? event.pages.map((p) => ({ title: p.title, url: `${eventUrl}/${p.slug}` })) : [],
     },
-    confirmationMessage: registration.event.confirmationMessage ?? null,
+    // Rendered here, sanitised, with the volunteer's variables (#1864): the pages only show it.
+    confirmationHtml: confirmationHtml(registration.event.confirmationMessage, registration.volunteer.firstName, allRegistrations[0]?.shift),
     answers: myAnswerRows(questions),
     keptAnswers: keptAnswerRows(outOfScope),
     // Whether the answers can still change from this page (#984): the withdrawals' lock (#946).

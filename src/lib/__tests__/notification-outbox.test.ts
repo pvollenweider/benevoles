@@ -6,6 +6,8 @@ const m = vi.hoisted(() => ({
   updateMany: vi.fn(),
   findUniqueOrThrow: vi.fn(),
   update: vi.fn(),
+  // The final write of a delivery, fenced by its claim (#1846).
+  finish: vi.fn(),
   create: vi.fn(),
   createMany: vi.fn(),
   findUniqueOrThrowByKey: vi.fn(),
@@ -30,7 +32,7 @@ vi.mock("../prisma", () => ({
     sectorLeader: { findUnique: m.leaderFindUnique },
     adminUser: { findUnique: m.adminFindUnique },
     notificationOutbox: {
-      findMany: m.findMany, updateMany: m.updateMany, update: m.update, create: m.create,
+      findMany: m.findMany, updateMany: (args: { where?: { status?: string }; data?: { status?: string } }) => (args.where?.status === "sending" && args.data?.status !== "sending" ? m.finish(args) : m.updateMany(args)), update: m.update, create: m.create,
       createMany: m.createMany, count: m.count, findFirst: m.findFirst,
       // By id during delivery, by dedupeKey when enqueuing.
       findUniqueOrThrow: (args: { where: { id?: string; dedupeKey?: string } }) =>
@@ -45,7 +47,7 @@ vi.mock("../env", () => ({ env: {} })) // notification-helpers, for the invitati
 vi.mock("next/server", () => ({ after: m.after }))
 vi.mock("../report-error", () => ({ reportError: (ctx: string) => (e: unknown) => m.reported(ctx, e) }))
 
-import { backoffMs, collectNotifications, isRecipientDataFailure, deliverAfterResponse, deliverOutbox, enqueueNotifications, MAX_ATTEMPTS, openPayload, outboxHealth, outboxMessageId, sealPayload } from "../notifications/outbox"
+import { backoffMs, collectNotifications, isRecipientDataFailure, deliverAfterResponse, deliverOutbox, deliverOutboxWithin, enqueueNotifications, MAX_ATTEMPTS, openPayload, outboxHealth, outboxMessageId, sealPayload } from "../notifications/outbox"
 import { hourStart } from "../notifications/limit-hits"
 
 const payload = { kind: "registration_confirmation" as const, recipient: { email: "a@x.com" }, data: {} }
@@ -54,6 +56,7 @@ const now = new Date("2030-01-01T12:00:00Z")
 beforeEach(() => {
   for (const fn of Object.values(m)) fn.mockReset()
   m.updateMany.mockResolvedValue({ count: 1 })
+  m.finish.mockReset().mockResolvedValue({ count: 1 })
   m.findMany.mockResolvedValue([{ id: "n1", status: "pending", claimedAt: null }])
   m.findUniqueOrThrow.mockResolvedValue({ id: "n1", attempts: 0, payload })
   m.queryRaw.mockResolvedValue([{ countedThisHour: true }])
@@ -146,7 +149,7 @@ describe("deliverOutbox", () => {
       where: { id: "n1", status: "pending", claimedAt: null },
       data: { status: "sending", claimedAt: now },
     })
-    expect(m.update).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: "sent" }) }))
+    expect(m.finish).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: "sent" }) }))
   })
 
   it("skips a row another delivery claimed first (never sends twice)", async () => {
@@ -158,8 +161,8 @@ describe("deliverOutbox", () => {
   it("schedules a retry with backoff on failure", async () => {
     m.sendNotification.mockResolvedValue({ ok: false, reason: "smtp down" })
     expect(await deliverOutbox({ now })).toEqual({ sent: 0, retried: 1, failed: 0, cancelled: 0, held: 0 })
-    expect(m.update).toHaveBeenCalledWith({
-      where: { id: "n1" },
+    expect(m.finish).toHaveBeenCalledWith({
+      where: { id: "n1", status: "sending", claimedAt: now },
       data: expect.objectContaining({
         status: "pending", attempts: 1, lastError: "smtp down", claimedAt: null,
         nextAttemptAt: new Date(now.getTime() + backoffMs(1)),
@@ -172,8 +175,8 @@ describe("deliverOutbox", () => {
   it("stops retrying at once on a permanent rejection, even on the first attempt", async () => {
     m.sendNotification.mockResolvedValue({ ok: false, reason: "smtp:rejected_permanent:mailbox_unknown:550:5.1.1", permanent: true })
     expect(await deliverOutbox({ now })).toEqual({ sent: 0, retried: 0, failed: 1, cancelled: 0, held: 0 })
-    expect(m.update).toHaveBeenCalledWith({
-      where: { id: "n1" },
+    expect(m.finish).toHaveBeenCalledWith({
+      where: { id: "n1", status: "sending", claimedAt: now },
       data: expect.objectContaining({ status: "failed", attempts: 1, lastError: "smtp:rejected_permanent:mailbox_unknown:550:5.1.1" }),
     })
   })
@@ -184,8 +187,8 @@ describe("deliverOutbox", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
     m.sendNotification.mockResolvedValue({ ok: false, reason: "smtp:rejected_permanent:domain_not_found:550:5.1.2", permanent: true, recipientRejected: true })
     expect(await deliverOutbox({ now })).toEqual({ sent: 0, retried: 0, failed: 1, cancelled: 0, held: 0 })
-    expect(m.update).toHaveBeenCalledWith({
-      where: { id: "n1" },
+    expect(m.finish).toHaveBeenCalledWith({
+      where: { id: "n1", status: "sending", claimedAt: now },
       data: expect.objectContaining({ status: "failed", attempts: 1, lastError: "smtp:rejected_permanent:domain_not_found:550:5.1.2" }),
     })
     expect(m.reported).not.toHaveBeenCalled()
@@ -253,7 +256,7 @@ describe("deliverOutbox", () => {
     m.findUniqueOrThrow.mockResolvedValue({ id: "n1", attempts: MAX_ATTEMPTS - 1, payload })
     m.sendNotification.mockResolvedValue({ ok: false, reason: "smtp down" })
     expect(await deliverOutbox({ now })).toEqual({ sent: 0, retried: 0, failed: 1, cancelled: 0, held: 0 })
-    expect(m.update).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: "failed" }) }))
+    expect(m.finish).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: "failed" }) }))
     expect(m.reported).toHaveBeenCalledWith("outbox.gave_up.registration_confirmation", expect.any(Error))
   })
 
@@ -333,20 +336,20 @@ describe("member invitation through the outbox (#1105)", () => {
   it("cancels a queued invitation or manual reminder whose member's address changed meanwhile, never sends it", async () => {
     for (const kind of ["member_invite", "manual_reminder"] as const) {
       m.sendNotification.mockReset()
-      m.update.mockReset()
+      m.finish.mockReset()
       m.findUniqueOrThrow.mockResolvedValue({ id: "n1", attempts: 0, organizationId: "org-a", payload: { kind, volunteerId: "vol-1", recipient: { email: "typo@x.ch" }, data: {} } })
       m.volunteerFindUnique.mockResolvedValue({ email: "right@x.ch" })
       const res = await deliverOutbox({ now })
       expect(res).toMatchObject({ cancelled: 1, sent: 0 })
       expect(m.sendNotification).not.toHaveBeenCalled()
-      expect(m.update).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: "cancelled", lastError: "member_address_changed" }) }))
+      expect(m.finish).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: "cancelled", lastError: "member_address_changed" }) }))
     }
   })
 
   it("checks every email to a member, not only invitations and reminders", async () => {
     for (const kind of ["targeted_message", "registration_link_resend", "registration_confirmation", "waitlist_offered", "shift_modified"] as const) {
       m.sendNotification.mockReset().mockResolvedValue({ ok: true })
-      m.update.mockReset()
+      m.finish.mockReset()
       m.findUniqueOrThrow.mockResolvedValue({ id: "n1", attempts: 0, payload: { kind, volunteerId: "vol-1", recipient: { email: "a@x.ch" }, data: { editToken: "t" } } })
       m.volunteerFindUnique.mockResolvedValue({ email: "a@x.ch" })
       expect(await deliverOutbox({ now })).toMatchObject({ sent: 1 })
@@ -362,7 +365,7 @@ describe("member invitation through the outbox (#1105)", () => {
     const res = await deliverOutbox({ now })
     expect(res).toMatchObject({ held: 1, failed: 0 })
     expect(m.queryRaw).toHaveBeenCalledOnce()
-    expect(m.update).not.toHaveBeenCalled()
+    expect(m.finish).not.toHaveBeenCalled()
   })
 
   it("writes a sending-limit hold, its markers and its deadline in one fenced statement (#1139)", async () => {
@@ -372,7 +375,7 @@ describe("member invitation through the outbox (#1105)", () => {
     m.sendNotification.mockResolvedValue({ ok: false, reason: "limit:org_per_minute", held: true, retryAfterMs: 30_000 })
     expect(await deliverOutbox({ now })).toMatchObject({ held: 1 })
     // The rescheduler can never see a pending row without its hold: one statement carries them all.
-    expect(m.update).not.toHaveBeenCalled()
+    expect(m.finish).not.toHaveBeenCalled()
     expect(m.queryRaw).toHaveBeenCalledOnce()
     const [strings, ...values] = m.queryRaw.mock.calls[0] as [TemplateStringsArray, ...unknown[]]
     const sql = strings.join("?")
@@ -408,13 +411,68 @@ describe("member invitation through the outbox (#1105)", () => {
   })
 })
 
+describe("a delivery's writes are fenced by its own claim (#1846)", () => {
+  it("a worker whose claim was taken over leaves the row to the newer one", async () => {
+    m.sendNotification.mockResolvedValue({ ok: false, reason: "smtp down" })
+    m.finish.mockResolvedValue({ count: 0 })
+    await deliverOutbox({ now })
+    // The failure is written only where the row is still « sending » under this claim.
+    expect(m.finish).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "n1", status: "sending", claimedAt: now }, data: expect.objectContaining({ status: "pending" }) }))
+    expect(m.update).not.toHaveBeenCalled()
+  })
+
+  it("without a given time, each row is claimed when it is claimed, not when the run started", async () => {
+    vi.useFakeTimers()
+    try {
+      vi.setSystemTime(new Date("2026-12-19T10:00:00Z"))
+      m.findMany.mockResolvedValue([{ id: "n1", status: "pending", claimedAt: null }, { id: "n2", status: "pending", claimedAt: null }])
+      m.sendNotification.mockImplementation(async () => { vi.setSystemTime(new Date(Date.now() + 14 * 60_000)); return { ok: true } })
+      await deliverOutbox()
+      const claims = m.updateMany.mock.calls.map((c) => (c[0] as { data: { claimedAt: Date } }).data.claimedAt.toISOString())
+      expect(claims).toEqual(["2026-12-19T10:00:00.000Z", "2026-12-19T10:14:00.000Z"])
+      // Each final write names the claim it made.
+      const fences = m.finish.mock.calls.map((c) => (c[0] as { where: { claimedAt: Date } }).where.claimedAt.toISOString())
+      expect(fences).toEqual(claims)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it("takes every row of a send just queued, not the first hundred", async () => {
+    const ids = Array.from({ length: 250 }, (_, i) => `n${i}`)
+    m.findMany.mockResolvedValue([])
+    await deliverOutbox({ ids, now })
+    expect(m.findMany.mock.calls[0][0]).toMatchObject({ take: 250 })
+    await deliverOutbox({ now })
+    expect(m.findMany.mock.calls[1][0]).toMatchObject({ take: 100 })
+  })
+})
+
+describe("deliverOutboxWithin (#1846)", () => {
+  it("delivers batch after batch until a batch is not full", async () => {
+    const batch = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `n${i}`, status: "pending", claimedAt: null }))
+    m.findMany.mockResolvedValueOnce(batch(100)).mockResolvedValueOnce(batch(100)).mockResolvedValueOnce(batch(30))
+    m.sendNotification.mockResolvedValue({ ok: true })
+    expect(await deliverOutboxWithin(60_000)).toMatchObject({ sent: 230, batches: 3 })
+  })
+
+  it("stops once the time budget is spent, the next run takes over", async () => {
+    const batch = Array.from({ length: 100 }, (_, i) => ({ id: `n${i}`, status: "pending", claimedAt: null }))
+    m.findMany.mockResolvedValue(batch)
+    m.sendNotification.mockResolvedValue({ ok: true })
+    let t = 0
+    const clock = () => (t += 30_000)
+    expect(await deliverOutboxWithin(60_000, clock)).toMatchObject({ batches: 2, sent: 200 })
+  })
+})
+
 describe("recipient checked right before the send: links revoked since the email was queued", () => {
   const deliver = async (payload: Record<string, unknown>) => {
     m.sendNotification.mockReset().mockResolvedValue({ ok: true })
-    m.update.mockReset()
+    m.finish.mockReset()
     m.findUniqueOrThrow.mockResolvedValue({ id: "n1", attempts: 0, organizationId: "org-a", payload })
     const res = await deliverOutbox({ now })
-    const lastError = m.update.mock.calls.at(-1)?.[0]?.data?.lastError
+    const lastError = m.finish.mock.calls.at(-1)?.[0]?.data?.lastError
     return { ...res, lastError }
   }
 

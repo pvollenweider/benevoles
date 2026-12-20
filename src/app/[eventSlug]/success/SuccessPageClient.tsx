@@ -6,11 +6,7 @@ import { readOutcome, requestNotice, waitlistNotice, UNPROVEN_RETRY_TEXT, UNPROV
 import { confirmationDeadlineLabel, confirmationRequestNotice } from "@/lib/signup-confirmation"
 import Link from "next/link"
 import { Suspense, useEffect, useRef, useState } from "react"
-import PublicFooter from "@/components/PublicFooter"
-import { orgPageFooterSite } from "@/lib/urls"
-import { renderMarkdownWithVariables } from "@/lib/markdown"
-import { confirmationVariables } from "@/lib/message-variables"
-import { dayLabel } from "@/lib/spoken-time"
+import OrgPageFooter from "@/components/OrgPageFooter"
 import PushSubscribeButton from "@/components/PushSubscribeButton"
 import EmbedFrame from "@/components/public/EmbedFrame"
 import { readUpdatedParams, updatedNotice } from "@/lib/signup-updates"
@@ -23,7 +19,8 @@ import { tokenOrNull, tokenPath } from "@/lib/token-path"
 type RegistrationData = {
   volunteer: { firstName: string; email: string }
   registrations: { shift: { label: string; date?: string; startTime?: string } }[]
-  confirmationMessage: string | null
+  /** Sanitised by the server (#1864). */
+  confirmationHtml: string | null
 }
 
 function SuccessContent() {
@@ -82,16 +79,7 @@ function SuccessContent() {
       .finally(() => setFetching(false))
   }, [token])
 
-  const confirmationHtml: string | null = (() => {
-    if (!regData?.confirmationMessage) return null
-    const first = regData.registrations[0]?.shift
-    const vars = confirmationVariables(regData.volunteer.firstName, first && {
-      label: first.label,
-      day: first.date ? dayLabel(first.date.slice(0, 10)).toLocaleLowerCase("fr") : undefined,
-      startTime: first.startTime,
-    })
-    return renderMarkdownWithVariables(regData.confirmationMessage, vars)
-  })()
+  const confirmationHtml = regData?.confirmationHtml ?? null
 
   // Without a link of its own (a public sign-up without proof of the address, AUTHZ-01): one
   // neutral page, whatever happened; the emails say what was recorded.
@@ -223,7 +211,7 @@ function SuccessContent() {
       </div>
     </main>
     {/* After </main>: a footer inside main loses its contentinfo role. */}
-    <div className="px-4"><PublicFooter variant={embed ? "embed" : "event"} site={orgPageFooterSite()} /></div>
+    <div className="px-4"><OrgPageFooter variant={embed ? "embed" : "event"} /></div>
     </>
   )
   return embed ? <EmbedFrame>{content}</EmbedFrame> : content
