@@ -12,9 +12,13 @@ web
 
 **Bénévoles** (public) — profils très variés, dont des seniors. Contexte : téléphone, souvent en déplacement ou sur place. Tâche unique : choisir un créneau, s'inscrire, gérer son inscription. Ils arrivent par un lien (email, page de l'organisation ou QR code) et ne créent pas de compte. L'expérience doit fonctionner sans effort.
 
-**Responsables de secteur** — bénévoles désignés pour un poste, sans compte. Un lien personnel leur montre les inscrits de leur poste, pour les coordonner sur place.
+**Responsables de secteur** — bénévoles désignés pour un poste ou un secteur entier, sans compte. Un lien personnel leur montre les inscrits de leur périmètre, pour les coordonner sur place.
 
-**Super admin** — l'opérateur de la plateforme : organisations, nouveautés produit envoyées aux admins, santé du service.
+**Accueil** — une personne qui tient l'accueil le jour J, invitée par un propriétaire pour un seul événement. Son compte ne voit que le tableau Jour J de cet événement et y note les présences, jusqu'à la fin de l'événement.
+
+**Assistant IA** — un organisateur peut autoriser un assistant IA (par exemple Claude) à agir avec son compte par le connecteur MCP, si l'organisation l'a activé. L'assistant lit les événements et les inscriptions, prépare des brouillons de message et propose des changements ; il n'envoie et ne modifie rien : l'organisateur relit et décide dans l'application.
+
+**Super admin** — l'opérateur de la plateforme : organisations, validation des nouveaux espaces, liste de blocage, procédure d'inactivité, fonctions en bêta, nouveautés produit envoyées aux admins, statistiques, santé du service.
 
 ## Product Purpose
 
