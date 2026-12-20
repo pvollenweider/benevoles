@@ -62,6 +62,12 @@ async function run(req: Request) {
 
   const now = new Date()
   const totals: Record<string, { eligible: number; groups: number; sent: number; failed: number }> = {}
+  // Parts of the run that failed (#1834): reported and listed, the parts after them still run.
+  const failedSteps: string[] = []
+  const failedStep = (name: string) => (e: unknown) => {
+    if (!failedSteps.includes(name)) failedSteps.push(name)
+    reportError(`reminders.${name}`)(e)
+  }
 
   // Events with their own reminder rules (#1139) never enter the legacy windows below: their
   // unique occurrence is claimed and queued here, then delivered by the outbox at the end of the
@@ -71,7 +77,7 @@ async function run(req: Request) {
     return null
   })
 
-  for (const win of WINDOWS) {
+  for (const win of WINDOWS) try {
     const lower = new Date(now.getTime() + win.minHours * 3600 * 1000)
     const upper = new Date(now.getTime() + win.maxHours * 3600 * 1000)
 
@@ -166,9 +172,15 @@ async function run(req: Request) {
           },
         })
       })().catch(async (e) => {
-        await releaseReminderGroup(ids, win.field)
-        throw e
+        // One group that throws is given back and counted as failed; the others go on (#1834).
+        await releaseReminderGroup(ids, win.field).catch(reportError("reminders.release"))
+        reportError("reminders.group")(e)
+        return undefined
       })
+      if (result === undefined) {
+        failed++
+        continue
+      }
       if (result === null) {
         // An address that changed after selection: the claim goes back for the next run.
         await releaseReminderGroup(ids, win.field)
@@ -197,6 +209,8 @@ async function run(req: Request) {
     }
 
     totals[win.kind] = { eligible: eligibleShifts, groups: triggered.length, sent, failed }
+  } catch (e) {
+    failedStep(`window_${win.kind}`)(e)
   }
 
   // Expire offered waitlist spots and promote next in line
@@ -206,16 +220,24 @@ async function run(req: Request) {
       waitingExpiresAt: { lt: now },
     },
     select: { id: true, shiftId: true },
+  }).catch((e) => {
+    failedStep("expired_offers")(e)
+    return []
   })
 
   for (const reg of expiredOffers) {
-    // Conditional (#264): the volunteer may have confirmed between the read above and now.
-    const { count } = await prisma.registration.updateMany({
-      where: { id: reg.id, status: "offered", waitingExpiresAt: { lt: now } },
-      data: { status: "cancelled" },
-    })
-    if (count === 0) continue
-    await promoteNextInWaitlist(reg.shiftId).catch(reportError("waitlist.promote"))
+    try {
+      // Conditional (#264): the volunteer may have confirmed between the read above and now.
+      const { count } = await prisma.registration.updateMany({
+        where: { id: reg.id, status: "offered", waitingExpiresAt: { lt: now } },
+        data: { status: "cancelled" },
+      })
+      if (count === 0) continue
+      await promoteNextInWaitlist(reg.shiftId).catch(reportError("waitlist.promote"))
+    } catch (e) {
+      // One offer that can't be expired never keeps the others waiting.
+      failedStep("expired_offers")(e)
+    }
   }
 
   // Provisional places of public sign-ups whose email confirmation deadline passed (#1253):
@@ -263,6 +285,7 @@ async function run(req: Request) {
 
   return {
     runAt: now.toISOString(),
+    failedSteps,
     totals,
     custom,
     expiredOffers: expiredOffers.length,
