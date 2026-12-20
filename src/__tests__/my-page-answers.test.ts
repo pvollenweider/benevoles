@@ -64,6 +64,20 @@ async function body(url = "http://localhost/api/public/registrations/tok") {
 describe("GET /api/public/registrations/[token] — the volunteer's answers (#984)", () => {
   beforeEach(() => { vi.clearAllMocks(); stub() })
 
+  it("sends the confirmation message rendered and sanitised, never its Markdown source (#1864)", async () => {
+    const stubbed = await findFirst()
+    findFirst.mockResolvedValue({ ...stubbed, event: { ...stubbed.event, confirmationMessage: "Merci **{prénom}** <script>x()</script>" } })
+    const b = await body()
+    expect(b.confirmationHtml).toContain("<strong")
+    expect(b.confirmationHtml).toContain("A")
+    expect(b.confirmationHtml).not.toContain("<script")
+    expect(b).not.toHaveProperty("confirmationMessage")
+  })
+
+  it("sends no confirmation when the event has none (#1864)", async () => {
+    expect((await body()).confirmationHtml).toBeNull()
+  })
+
   it("sends the link volunteer's own answers, in form order, without the archived questions", async () => {
     expect((await body()).answers.map(({ id, label, answer }: { id: string; label: string; answer: string | null }) => ({ id, label, answer }))).toEqual([
       { id: "q1", label: "Repas du soir ?", answer: null },

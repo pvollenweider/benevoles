@@ -19,14 +19,8 @@ import { REPOSITORY_URL, type FaqItem } from "@/lib/structured-data"
 import { createRenderCache } from "@/lib/render-cache"
 import { localizeInstanceText } from "@/lib/site"
 
-// The catalogue doesn't change while the server runs (it's in the image), so production reads it
-// once; in development it's read again on each render, so editing videos/catalog.json shows up.
-let cachedCatalog: Video[] | null = null
-function videoCatalog(): Video[] {
-  if (process.env.NODE_ENV !== "production") return loadVideoCatalog()
-  cachedCatalog ??= loadVideoCatalog()
-  return cachedCatalog
-}
+// Read once in production, again on each render in development (src/lib/video-catalog-load.ts).
+const videoCatalog = (): Video[] => loadVideoCatalog()
 
 /** The homepage phone's video (#765), or null when it can't play here. */
 export function loadHomeSignupVideo(mediaBaseUrl?: string | null): HomeSignupVideo | null {

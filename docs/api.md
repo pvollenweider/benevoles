@@ -152,5 +152,6 @@ Pour les routes admin et super admin, `src/proxy.ts` refuse un `POST`, `PUT`, `P
 | `/api/cron/heartbeat` | POST | cron | Battement des tâches hors application (#383) : `{ job, ok, error?, summary? }`, `job` parmi `reminders`, `outbox`, `cleanup`, `backup`, `backup-offsite`, `restore-test` ; alimente la page `/super-admin/health` |
 | `/api/health` | GET | public | `200 { "ok": true }` si la base répond, sinon `503` |
 | `/api/health/ready` | GET | public | `200` une fois le préchauffage fini et la base joignable, sinon `503` |
+| `/api/health/live` | GET | public | `200 { "ok": true }` dès que le serveur répond, sans lire la base |
 
-La sonde de vie Kubernetes (`k8s/deployment.yaml`) interroge `/api/health`, la sonde de disponibilité `/api/health/ready`.
+La sonde de vie Kubernetes (`k8s/deployment.yaml`) interroge `/api/health/live`, qui ne lit pas la base : une panne de la base ne redémarre pas les pods. La sonde de disponibilité `/api/health/ready` porte le contrôle de la base et retire le pod du service tant qu'elle ne répond pas.

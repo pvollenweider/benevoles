@@ -16,6 +16,7 @@
 
 import { PrismaClient } from "../src/generated/prisma/client"
 import { pgAdapter } from "../src/lib/prisma-adapter"
+import { assertDisposableDatabase } from "../src/lib/disposable-database"
 import { registrationToken } from "../src/lib/token-vault"
 import { findTemplate, templateToEvent } from "../src/lib/event-templates"
 import { addDays } from "../src/lib/shift-series"
@@ -24,6 +25,8 @@ export const DEMO_PERMANENCES_ORG_SLUG = "epicerie-de-la-gare"
 /** Its organizer, signed in on the screenshots of this organization (same password as ORG_ADMIN_EMAIL). */
 export const DEMO_PERMANENCES_ADMIN_EMAIL = "epicerie.admin@example.org"
 
+// Wipes demo data first: never on a database that is not disposable (#1874).
+assertDisposableDatabase("scripts/seed-demo-permanences.ts")
 const prisma = new PrismaClient({ adapter: pgAdapter(process.env.DATABASE_URL!) })
 
 const today = new Date().toISOString().slice(0, 10)
