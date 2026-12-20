@@ -13,9 +13,6 @@ import Link from "next/link"
 import OrgPageFooter from "@/components/OrgPageFooter"
 import OrgUnavailableNotice from "@/components/public/OrgUnavailableNotice"
 import { isOrgUnavailable, orgUnavailableContact } from "@/lib/org-lifecycle"
-import { renderMarkdownWithVariables } from "@/lib/markdown"
-import { confirmationVariables } from "@/lib/message-variables"
-import { dayLabel } from "@/lib/spoken-time"
 import PushSubscribeButton from "@/components/PushSubscribeButton"
 import ShiftInfoList from "@/components/ShiftInfoList"
 import AvailabilityForm from "@/components/AvailabilityForm"
@@ -87,7 +84,8 @@ type PageData = {
   calendarFeed?: CalendarFeedUrls | null
   linkEmailedAt?: string | null
   contactEmail?: string | null
-  confirmationMessage: string | null
+  /** Sanitised by the server (#1864). */
+  confirmationHtml: string | null
   /** « Mes réponses » (#984): the event's questions with this volunteer's answers, in form order. */
   answers?: MyAnswerRow[]
   /** Answers kept for questions of postes no longer held (#1140), read-only. */
@@ -591,12 +589,8 @@ export default function MyRegistrationPage() {
           </section>
         )}
 
-        {data.confirmationMessage && data.confirmationMessage.trim() && (() => {
-          const html = renderMarkdownWithVariables(data.confirmationMessage, confirmationVariables(data.volunteer.firstName, data.registrations[0] && {
-            label: data.registrations[0].shift.label,
-            day: dayLabel(data.registrations[0].shift.date.slice(0, 10)).toLocaleLowerCase("fr"),
-            startTime: data.registrations[0].shift.startTime,
-          }))
+        {data.confirmationHtml && (() => {
+          const html = data.confirmationHtml
           return (
             <div>
               <h2 className="text-xs font-semibold text-gray-600 mb-2">Informations pratiques</h2>

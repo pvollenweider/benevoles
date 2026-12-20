@@ -25,6 +25,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Page de confirmation et page personnelle** : le message de confirmation de l'événement est mis en forme par le serveur ; les deux pages chargent moins de code sur téléphone (#1864).
 - **Pages Membres, Inscriptions et Événements** : leurs lectures indépendantes partent ensemble au lieu de l'une après l'autre, et la page Membres ne lit plus deux fois toute la liste (#1862).
 - **Recherche de membres** : l'ajout manuel et la fusion affichent les 50 premiers résultats d'une recherche au lieu de toute la liste correspondante ; la liste des événements de l'API admin compte les inscriptions au lieu de les charger (#1860).
 - **Ordre des pages et des postes** : l'ordre est enregistré en une fois ou pas du tout ; une liste devenue périmée (page ou poste ajouté entre-temps) demande de recharger la page au lieu de laisser l'élément manquant à son ancienne place. Changer l'adresse d'une organisation au moment où une autre la prend répond « déjà utilisé » au lieu d'une erreur (#1858).
