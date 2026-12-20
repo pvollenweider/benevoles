@@ -154,6 +154,67 @@ describe("POST /api/cron/reminders", () => {
     expect(dates.map((d) => d!.gte.toISOString().slice(0, 10))).toContain("2026-01-08")
   })
 
+  it("goes on with the other groups when one group's email throws, and still retries the outbox (#1834)", async () => {
+    const other = { ...baseReg(), id: "reg-2", volunteerId: "vol-2", volunteer: { email: "w@x.ch", firstName: "Wil" } }
+    registrationFindMany.mockImplementation(async ({ where }: { where: { status: string } }) =>
+      where.status === "active" ? [baseReg(), other] : [],
+    )
+    volunteerFindFirst.mockImplementation(async (args: { select: Record<string, unknown>; where?: { id?: string } }) => {
+      if ("organization" in args.select) return { organization: { name: "Org" } }
+      const tokenRow = { orgLinkTokenHash: "current-hash", orgLinkTokenEnc: null, orgLinkTokenLegacy: "current-token", orgLinkIssuedAt: null }
+      if ("email" in args.select) return { email: args.where?.id === "vol-2" ? "w@x.ch" : "v@x.ch", ...tokenRow }
+      return tokenRow
+    })
+    sendNotificationMock.mockImplementation(async ({ volunteerId }: { volunteerId: string }) => {
+      if (volunteerId === "vol-1") throw new Error("template exploded")
+      return { ok: true }
+    })
+    const { POST } = await import("@/app/api/cron/reminders/route")
+    const { deliverOutbox } = await import("@/lib/notifications/outbox")
+    const res = await POST(post())
+    expect(res.status).toBe(200)
+    const data = await res.json()
+    expect(data.totals.reminder_dd).toEqual({ eligible: 2, groups: 2, sent: 1, failed: 1 })
+    expect(sendNotificationMock).toHaveBeenCalledTimes(2)
+    // The group that threw is given back for the next run.
+    expect(calls()).toContainEqual({ where: { id: { in: ["reg-1"] } }, data: { reminderDdSent: null } })
+    expect(calls()).not.toContainEqual({ where: { id: { in: ["reg-2"] } }, data: { reminderDdSent: null } })
+    expect(deliverOutbox).toHaveBeenCalled()
+    expect(data.failedSteps).toEqual([])
+  })
+
+  it("goes on when the expiry of waiting-list offers fails, and lists it (#1834)", async () => {
+    sendNotificationMock.mockResolvedValue({ ok: true })
+    registrationFindMany.mockImplementation(async ({ where }: { where: { status: string } }) => {
+      if (where.status === "offered") throw new Error("connection reset")
+      return where.status === "active" ? [baseReg()] : []
+    })
+    const { POST } = await import("@/app/api/cron/reminders/route")
+    const { deliverOutbox } = await import("@/lib/notifications/outbox")
+    const { reconcileWaitlists } = await import("@/lib/waitlist")
+    const res = await POST(post())
+    expect(res.status).toBe(200)
+    const data = await res.json()
+    expect(data.failedSteps).toEqual(["expired_offers"])
+    expect(data.expiredOffers).toBe(0)
+    expect(reconcileWaitlists).toHaveBeenCalled()
+    expect(deliverOutbox).toHaveBeenCalled()
+  })
+
+  it("goes on with the next windows when one window's query fails, and lists it (#1834)", async () => {
+    sendNotificationMock.mockResolvedValue({ ok: true })
+    let windows = 0
+    registrationFindMany.mockImplementation(async ({ where }: { where: { status: string } }) => {
+      if (where.status !== "active") return []
+      if (windows++ === 0) throw new Error("statement timeout")
+      return [baseReg()]
+    })
+    const { POST } = await import("@/app/api/cron/reminders/route")
+    const data = await (await POST(post())).json()
+    expect(data.failedSteps).toEqual(["window_reminder_j2"])
+    expect(data.totals.reminder_dd).toEqual({ eligible: 1, groups: 1, sent: 1, failed: 0 })
+  })
+
   it("counts a refused send as failed and does not mark the reminder sent", async () => {
     sendNotificationMock.mockResolvedValue({ ok: false, reason: "smtp down" })
     const { POST } = await import("@/app/api/cron/reminders/route")
@@ -232,10 +293,12 @@ describe("POST /api/cron/reminders", () => {
     expect(registrationUpdateMany).toHaveBeenCalledTimes(3)
   })
 
-  it("gives the group back when the send throws, and lets the error through", async () => {
+  it("gives the group back when the send throws, counts it failed, and the run goes on (#1834)", async () => {
     sendNotificationMock.mockRejectedValue(new Error("boom"))
     const { POST } = await import("@/app/api/cron/reminders/route")
-    await expect(POST(post())).rejects.toThrow("boom")
+    const res = await POST(post())
+    expect(res.status).toBe(200)
+    expect((await res.json()).totals.reminder_dd).toEqual({ eligible: 1, groups: 1, sent: 0, failed: 1 })
     expect(calls().at(-1)).toEqual({ where: { id: { in: ["reg-1"] } }, data: { reminderDdSent: null } })
   })
 
@@ -245,7 +308,7 @@ describe("POST /api/cron/reminders", () => {
       where.status === "active" ? [{ ...baseReg(), volunteer: null }] : [],
     )
     const { POST } = await import("@/app/api/cron/reminders/route")
-    await expect(POST(post())).rejects.toThrow()
+    expect((await POST(post())).status).toBe(200)
     expect(sendNotificationMock).not.toHaveBeenCalled()
     expect(calls().at(-1)).toEqual({ where: { id: { in: ["reg-1"] } }, data: { reminderDdSent: null } })
   })

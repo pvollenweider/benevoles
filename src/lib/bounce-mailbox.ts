@@ -88,10 +88,16 @@ function defaultClient(config: BounceMailboxConfig): BounceImapClient {
   }) as unknown as BounceImapClient
 }
 
-/** Sort an IMAP search answer into a bounded, unique, oldest-first list of UIDs. */
+/**
+ * Sort an IMAP search answer into a bounded, unique, newest-first list of UIDs (#1793). The
+ * messages left in INBOX on purpose (uncorrelated, auto-replies, read receipts: the owner reads
+ * them) are seen again at every run; read oldest-first, 200 of them filled every run and no newer
+ * bounce was ever read again. Newest-first, a new bounce is always read; a DSN that stays because
+ * its move failed is retried while it is among the 200 newest.
+ */
 export function uidsToScan(found: number[] | false | undefined, limit = MAX_BOUNCES_PER_RUN): number[] {
   if (!Array.isArray(found)) return []
-  return [...new Set(found)].sort((a, b) => a - b).slice(0, limit)
+  return [...new Set(found)].sort((a, b) => b - a).slice(0, limit)
 }
 
 /**
