@@ -354,22 +354,32 @@ export type McpAccessEntry = { organizationId: string; adminUserId: string; clie
 
 /**
  * Deletes what the connector no longer needs (daily cleanup): codes past their expiry, access tokens
- * past theirs, refresh-token families whose every token has expired, and access log lines older than
- * RETENTION_DAYS.mcpAccessLog (src/lib/retention.ts). A family is pruned as a whole only, so its replay detection holds
- * while any of its refresh tokens can still be presented.
+ * past theirs, used refresh tokens past theirs, refresh-token families whose every token has
+ * expired, and access log lines older than RETENTION_DAYS.mcpAccessLog (src/lib/retention.ts). An
+ * unused refresh token goes only with its whole family, and a used one only once it has expired
+ * (it can then only be refused as expired), so replay detection holds while any of the family's
+ * refresh tokens can still be presented.
  */
 
 export async function pruneMcpAuthorisations(now = new Date()): Promise<{ codes: number; tokens: number; logs: number; drafts: number; proposals: number }> {
   const codes = (await prisma.mcpAuthCode.deleteMany({ where: { expiresAt: { lt: now } } })).count
   const accessTokens = (await prisma.mcpToken.deleteMany({ where: { kind: "access", expiresAt: { lt: now } } })).count
-  const live = await prisma.mcpToken.findMany({ where: { kind: "refresh", expiresAt: { gte: now } }, select: { family: true }, distinct: ["family"] })
-  const deadFamilies = await prisma.mcpToken.deleteMany({ where: { kind: "refresh", expiresAt: { lt: now }, family: { notIn: live.map((f) => f.family) } } })
+  // A refresh token already used and past its own expiry (#1856): presented again it would only be
+  // refused as expired, so it no longer guards anything, while the family keeps refreshing (one row
+  // per refresh, about 4 300 over a family's 90 days at one refresh every 30 minutes).
+  const usedExpired = (await prisma.mcpToken.deleteMany({ where: { kind: "refresh", usedAt: { not: null }, expiresAt: { lt: now } } })).count
+  // A family none of whose refresh tokens is alive any more, in one statement: no list of the live
+  // families read into memory and sent back as parameters, which grew with the active connectors.
+  const deadFamilies = await prisma.$executeRaw`
+    DELETE FROM "McpToken" t
+    WHERE t.kind = 'refresh' AND t."expiresAt" < ${now}
+      AND NOT EXISTS (SELECT 1 FROM "McpToken" l WHERE l.family = t.family AND l.kind = 'refresh' AND l."expiresAt" >= ${now})`
   const logs = (await prisma.mcpAccessLog.deleteMany({ where: { at: { lt: new Date(now.getTime() - RETENTION_DAYS.mcpAccessLog * 24 * 3600 * 1000) } } })).count
   // Message drafts not sent within RETENTION_DAYS.mcpMessageDraft (their expiresAt, set at creation).
   const drafts = (await prisma.mcpMessageDraft.deleteMany({ where: { expiresAt: { lt: now } } })).count
   // Event changes not applied within RETENTION_DAYS.mcpChangeProposal (lot 5a).
   const proposals = (await prisma.mcpChangeProposal.deleteMany({ where: { expiresAt: { lt: now } } })).count
-  return { codes, tokens: accessTokens + deadFamilies.count, logs, drafts, proposals }
+  return { codes, tokens: accessTokens + usedExpired + deadFamilies, logs, drafts, proposals }
 }
 
 /**

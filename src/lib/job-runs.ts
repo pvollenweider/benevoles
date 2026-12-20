@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { failedStepsOf } from "./cleanup-steps"
 import { prisma } from "./prisma"
 
 /**
@@ -38,7 +39,10 @@ export async function recordJobRun<T>(job: JobName, fn: () => Promise<T>): Promi
   })
   try {
     const result = await fn()
-    await prisma.jobRun.update({ where: { job }, data: { finishedAt: new Date(), ok: true, error: null, summary: summaryOf(result) } })
+    // A job that isolates its steps (#1832) reports the ones that failed: the run is recorded as
+    // failed, with its summary, though the other steps went through.
+    const failed = failedStepsOf(result)
+    await prisma.jobRun.update({ where: { job }, data: { finishedAt: new Date(), ok: failed.length === 0, error: failed.length === 0 ? null : `Étapes en échec : ${failed.join(", ")}`.slice(0, 500), summary: summaryOf(result) } })
     return result
   } catch (e) {
     await prisma.jobRun.update({ where: { job }, data: { finishedAt: new Date(), ok: false, error: String(e instanceof Error ? e.message : e).slice(0, 500) } })

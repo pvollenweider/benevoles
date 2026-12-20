@@ -29,7 +29,6 @@ import OrgSectorsDefaultForm from "@/components/admin/OrgSectorsDefaultForm"
 import OrgShiftSwapsDefaultForm from "@/components/admin/OrgShiftSwapsDefaultForm"
 import OrgWorkloadDefaultForm from "@/components/admin/OrgWorkloadDefaultForm"
 import { parseWorkloadDefault } from "@/lib/workload-policy-data"
-import { workloadProtectionShipped } from "@/lib/workload-shipped"
 import { BETA_CAPABILITIES, betaCardVisible, betaReadOnlyValue, type BetaParticipation } from "@/lib/beta-capabilities"
 import { contactEmail } from "@/lib/site"
 import { ORG_ACCOUNT_ROLE_WHERE } from "@/lib/permissions"
@@ -95,7 +94,7 @@ export default async function AdminsSettingsPage() {
   const showSwapsDefault = !!org && await canAdoptBeta(organizationId, "shiftSwaps")
   // Breaks and workload protection for new events (#1171, beta): while it can be adopted, or while a default is stored.
   const workloadDefault = parseWorkloadDefault(org?.workloadPolicyDefault)
-  const showWorkloadDefault = !!org && ((workloadProtectionShipped() && await canAdoptBeta(organizationId, "workloadProtection")) || workloadDefault !== null)
+  const showWorkloadDefault = !!org && (await canAdoptBeta(organizationId, "workloadProtection") || workloadDefault !== null)
 
   return (
     <div className="space-y-5">

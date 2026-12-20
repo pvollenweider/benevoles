@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { requireOrgSession } from "@/lib/auth-guard"
+import { adminActor, logOrgEvent } from "@/lib/org-log"
 
 export async function GET() {
   const guard = await requireOrgSession()
@@ -24,16 +25,19 @@ export async function GET() {
 export async function DELETE(req: Request) {
   const guard = await requireOrgSession("owner")
   if (guard instanceof NextResponse) return guard
-  const { db, organizationId } = guard
+  const { db, organizationId, session } = guard
 
   const body = await req.json().catch(() => ({}))
   if (typeof body.slug !== "string" || !body.slug.trim()) {
     return NextResponse.json({ error: "Slug manquant." }, { status: 400 })
   }
 
-  await db.orgSlugHistory.deleteMany({
-    where: { slug: body.slug.trim(), organizationId },
-  })
+  const slug = body.slug.trim()
+  const removed = await db.orgSlugHistory.deleteMany({ where: { slug, organizationId } })
+  // Links that still used this old address stop working: who removed it is kept.
+  if (removed.count > 0) {
+    await logOrgEvent({ organizationId, actor: adminActor(session), action: "organization.slug_alias_deleted", entityType: "Organization", entityId: organizationId, changes: { slug: { from: slug, to: null } } })
+  }
 
   return NextResponse.json({ ok: true })
 }

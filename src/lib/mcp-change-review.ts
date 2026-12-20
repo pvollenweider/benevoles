@@ -5,6 +5,7 @@ import type { ProposalOperation, ProposalPreview } from "@/lib/mcp-change-propos
 import { parsedQuestion, questionRefId } from "@/lib/mcp-question-ops"
 import { conditionText, QUESTION_TYPE_LABEL, type QuestionType } from "@/lib/event-questions"
 import { scopeLogText } from "@/lib/question-scope"
+import { plural } from "./plural"
 
 /**
  * What the organiser reads before applying event changes an MCP assistant proposed (#1742,
@@ -127,7 +128,6 @@ export function proposalReview(operations: ProposalOperation[], shifts: ReviewSh
   return review
 }
 
-const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`
 
 /** One line for the overview card: « 3 créneaux ajoutés, 2 modifiés, 1 secteur créé ». */
 export function proposalSummary(p: ProposalPreview): string {

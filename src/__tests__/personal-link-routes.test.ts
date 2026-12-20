@@ -17,7 +17,7 @@ const m = vi.hoisted(() => ({
   sendOrgLinkNow: vi.fn().mockResolvedValue("sent"),
 }))
 vi.mock("@/lib/prisma", () => ({ prisma: { registration: { findFirst: m.findFirst, findMany: m.findMany, updateMany: m.updateMany } } }))
-vi.mock("@/lib/rate-limit", () => ({ rateLimit: m.rateLimit, getClientIp: () => "1.2.3.4" }))
+vi.mock("@/lib/rate-limit", () => ({ rateLimit: m.rateLimit, isRateLimited: async () => false, getClientIp: () => "1.2.3.4" }))
 vi.mock("@/lib/notifications/outbox", () => ({ enqueueNotifications: m.enqueue, deliverAfterResponse: m.deliver }))
 vi.mock("@/lib/token-vault", () => ({ registrationToken: { where: (t: string) => ({ editTokenHash: `h:${t}` }), reveal: () => "tok-clear" } }))
 vi.mock("next/headers", () => ({ headers: m.headers }))

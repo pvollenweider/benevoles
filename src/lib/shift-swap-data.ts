@@ -5,7 +5,6 @@ import type { Prisma } from "@/generated/prisma/client"
 import { prisma } from "./prisma"
 import type { OrgScopedPrisma } from "./prisma-org"
 import { canAdoptBeta } from "./beta-access"
-import { swapsShipped } from "./shift-swap-gate"
 import { LIVE_STATUSES } from "./registration-capacity"
 import { assignedOnlyRoles } from "./role-assignment"
 import { reservedRoles } from "./role-reservation"
@@ -61,7 +60,7 @@ export async function setShiftSwapsOption(db: OrgScopedPrisma, organizationId: s
     if (!event) return { ok: false as const, status: 404 as const, error: "Non trouvé" }
     const enabled = wanted.enabled ?? event.shiftSwapsEnabled
     const approval = wanted.approval ?? event.shiftSwapsApproval
-    if (enabled && !event.shiftSwapsEnabled && !(swapsShipped() && (await canAdoptBeta(organizationId, "shiftSwaps", tx)))) {
+    if (enabled && !event.shiftSwapsEnabled && !(await canAdoptBeta(organizationId, "shiftSwaps", tx))) {
       return { ok: false as const, status: 403 as const, error: SWAPS_NOT_ADOPTABLE }
     }
     // Live requests would be cancelled and their people emailed: only once the organiser saw how
@@ -105,7 +104,6 @@ export async function loadVolunteerSwapView(eventId: string, volunteerId: string
     where: { id: eventId },
     select: { shiftSwapsEnabled: true, shiftSwapsApproval: true, overlapsAllowed: true, sectorsAdoptedAt: true, cancelDeadlineDays: true, cancelDeadlineHours: true, organization: { select: { timeZone: true } } },
   })
-  if (!swapsShipped()) return { enabled: false, scope: "poste", publishable: [], mine: [], offers: [], ownShifts: {} }
   const [requests, eventShifts] = await Promise.all([
     prisma.shiftSwapRequest.findMany({
       where: { eventId, OR: [{ status: { in: [...SWAP_LIVE_STATUSES] } }, { volunteerId }, { counterVolunteerId: volunteerId }] },

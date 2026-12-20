@@ -3,7 +3,7 @@
 
 import { redirect } from "next/navigation"
 import Link from "next/link"
-import { auth } from "@/auth"
+import { requestSession } from "@/lib/request-session"
 import McpConsentForm from "@/components/admin/McpConsentForm"
 import { FRONT_DESK_HOME } from "@/lib/front-desk-pages"
 import { checkAuthorizeRequest, single, type AuthorizeParams } from "@/lib/mcp-authorize"
@@ -51,7 +51,7 @@ function Problem({ message, settingsLink = false }: { message: string; settingsL
  * which organisation, and what it would be allowed to do, then allows or refuses.
  */
 export default async function AuthorizeAssistantPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const session = await auth()
+  const session = await requestSession()
   if (!session?.user) redirect("/admin/login")
   if (isFrontDeskRole(session.user.role)) redirect(FRONT_DESK_HOME)
   if (session.user.role === "super_admin" || !hasLevel(session.user.role, "organizer") || !session.user.organizationId) {

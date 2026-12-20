@@ -4,6 +4,7 @@
 import fs from "node:fs"
 import { APP_TIME_ZONE } from "@/lib/time-zone"
 import { siteName } from "@/lib/site"
+import { escapeHtml } from "@/lib/html-escape"
 
 /**
  * Maintenance mode (#1533): the platform is frozen for a database restore or a move to another
@@ -86,7 +87,7 @@ export function resetMaintenanceCache(): void {
  * would take it out of the service, and visitors would get the ingress's bare error instead of
  * the maintenance page. During a freeze the proxy answers them itself.
  */
-export const HEALTH_PATHS = ["/api/health", "/api/health/ready"]
+export const HEALTH_PATHS = ["/api/health", "/api/health/ready", "/api/health/live"]
 
 /** `Retry-After` when no return time is given, and its bounds when one is. */
 export const RETRY_AFTER_DEFAULT_S = 600
@@ -110,7 +111,6 @@ export function maintenanceReturnLabel(until: Date, timeZone: string = APP_TIME_
   return `${day} à ${time}`
 }
 
-const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 
 /**
  * The page shown during a freeze: self-contained (no script, no file of the application, which

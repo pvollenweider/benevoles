@@ -24,6 +24,7 @@
 
 import { shiftsClash } from "./shift-overlap"
 import { attendanceStateOf } from "./attendance-state"
+import { LIVE_STATUSES } from "./registration-capacity"
 
 export type FieldChoice = "keep" | "absorb"
 
@@ -222,7 +223,7 @@ export type MergeConflict =
   | { kind: "same_question"; questionId: string; eventId: string; blocking: boolean }
   | { kind: "same_event_invite"; eventId: string; blocking: boolean; resolvedBy: "used_first" | "choice" | null }
 
-const LIVE_REGISTRATION_STATUSES = new Set(["active", "waiting", "offered", "requested"])
+const LIVE_REGISTRATION_STATUSES = new Set<string>(LIVE_STATUSES)
 
 /**
  * Rank of a live registration for "who wins a same-shift conflict": attendance beats everything.

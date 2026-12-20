@@ -8,6 +8,7 @@ import { organizationAllowsSignIn } from "./admin-sign-in"
 import { claimLoginSlot, type LoginSlotStore } from "./login-slot"
 import { sessionHardExpiry } from "./session-lifetime"
 import { reportError } from "./report-error"
+import { normalizeEmail } from "./email-address"
 
 /**
  * Re-reads the admin behind a session token on every server-side auth() call, so a JWT issued
@@ -70,7 +71,6 @@ export const LOGIN_MAX_PER_EMAIL_IP = 10
 export const LOGIN_DELAY_AFTER = 5
 export const LOGIN_DELAY_MAX_MS = 8_000
 
-const normalizeEmail = (email: string) => email.trim().toLowerCase()
 
 /**
  * The wait before checking a password, from the account's recent failures from every address:
@@ -152,22 +152,29 @@ const PASSWORD_CHECK_MAX_PER_IP = 20
 /**
  * Budget for the "current password" check of a signed-in admin (change password, super-admin
  * profile, #358): without it a stolen session could guess the current password indefinitely, at
- * the cost of one bcrypt comparison per request. Same approach as login: only failures count,
- * per account and per IP, checked before bcrypt runs.
+ * the cost of one bcrypt comparison per request. Same approach as login (#1048): per account and
+ * per IP, every check is counted before bcrypt runs and given back once it succeeds, so only
+ * failures stay counted and parallel guesses can't all pass a check made before any is recorded.
+ * A blocked check is refused before bcrypt and not counted.
  */
-export async function passwordCheckAllowed(ip: string, adminId: string): Promise<boolean> {
-  const [byAccount, byIp] = await Promise.all([
-    isRateLimited(adminId, "password-check-account", PASSWORD_CHECK_MAX_PER_ACCOUNT),
-    isRateLimited(ip, "password-check-ip", PASSWORD_CHECK_MAX_PER_IP),
-  ])
-  return !byAccount && !byIp
-}
+export type PasswordCheck = { allowed: boolean; succeeded: () => Promise<void> }
 
-export async function recordPasswordCheckFailure(ip: string, adminId: string): Promise<void> {
-  await Promise.all([
-    rateLimit(adminId, "password-check-account", PASSWORD_CHECK_MAX_PER_ACCOUNT, PASSWORD_CHECK_WINDOW_MS),
-    rateLimit(ip, "password-check-ip", PASSWORD_CHECK_MAX_PER_IP, PASSWORD_CHECK_WINDOW_MS),
+export async function beginPasswordCheck(ip: string, adminId: string, using?: RateLimitStore): Promise<PasswordCheck> {
+  const blocked: PasswordCheck = { allowed: false, succeeded: async () => {} }
+  const [accountFull, ipFull] = await Promise.all([
+    isRateLimited(adminId, "password-check-account", PASSWORD_CHECK_MAX_PER_ACCOUNT, using),
+    isRateLimited(ip, "password-check-ip", PASSWORD_CHECK_MAX_PER_IP, using),
   ])
+  if (accountFull || ipFull) return blocked
+  const keys = [`password-check-account:${adminId}`, `password-check-ip:${ip}`]
+  const [byAccount, byIp] = await Promise.all(keys.map((key) => reserveHit(key, PASSWORD_CHECK_WINDOW_MS, using)))
+  const giveBack = async () => { await Promise.all(keys.map((key) => releaseHit(key, using))) }
+  if ((byAccount && byAccount.count > PASSWORD_CHECK_MAX_PER_ACCOUNT) || (byIp && byIp.count > PASSWORD_CHECK_MAX_PER_IP)) {
+    // Lost a race with parallel checks: refused, and the reservation given back.
+    await giveBack()
+    return blocked
+  }
+  return { allowed: true, succeeded: giveBack }
 }
 
 export const PASSWORD_CHECK_BLOCKED = "Trop de tentatives avec un mot de passe incorrect. Réessayez dans un quart d'heure."

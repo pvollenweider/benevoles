@@ -7,7 +7,7 @@ import { ORG_LIFECYCLE_SELECT, ORG_UNAVAILABLE_ERROR, ORG_UNAVAILABLE_STATUS, or
 import { rateLimit, getClientIp } from "@/lib/rate-limit"
 import { registrationToken } from "@/lib/token-vault"
 import { orgTimeZone } from "@/lib/time-zone"
-import { orgBaseUrl } from "@/lib/urls"
+import { eventPublicUrl, orgBaseUrl } from "@/lib/urls"
 import { buildIcs } from "@/lib/ics"
 import { icsShiftsFor } from "@/lib/calendar-feed"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
@@ -33,7 +33,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
 
   const registration = await prisma.registration.findFirst({
     where: { ...registrationToken.where(token), status: { in: [...LIVE_STATUSES] } },
-    include: { event: { select: { id: true, title: true, location: true, latitude: true, longitude: true, updatedAt: true, organization: { select: { slug: true, timeZone: true, updatedAt: true, ...ORG_LIFECYCLE_SELECT } } } } },
+    include: { event: { select: { id: true, slug: true, publicStatus: true, title: true, location: true, latitude: true, longitude: true, updatedAt: true, organization: { select: { slug: true, timeZone: true, updatedAt: true, ...ORG_LIFECYCLE_SELECT } } } } },
   })
   if (!registration) return errorPage("Inscription introuvable ou déjà annulée.", 404)
   if (!orgLinksOpen(registration.event.organization)) return errorPage(ORG_UNAVAILABLE_ERROR, ORG_UNAVAILABLE_STATUS)
@@ -47,7 +47,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
 
   const event = registration.event
   const base = orgBaseUrl(event.organization.slug)
-  const url = `${base}/my/${token}`
+  // What each entry links to, as in the calendar feed: the event's page while published, else the
+  // organisation's. Never the personal link: a downloaded file ends up in shared and synced
+  // calendars, and that link opens the person's page and their cancellations.
+  const url = event.publicStatus === "published" ? eventPublicUrl(event.organization.slug, event.slug) : base
   const ics = buildIcs(icsShiftsFor(regs, event, { url, orgUpdatedAt: event.organization.updatedAt }), {
     timeZone: orgTimeZone(event.organization),
     host: new URL(base).hostname,

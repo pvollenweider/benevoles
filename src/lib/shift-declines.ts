@@ -15,6 +15,7 @@
  */
 
 import { spokenTimeRange } from "./spoken-time"
+import { LIVE_STATUSES } from "./registration-capacity"
 
 export type DateLike = Date | string
 
@@ -49,7 +50,7 @@ export type ShiftDeclineState =
   | { kind: "registered"; status: string }
   | { kind: "declined"; declinedAt: Date }
 
-const LIVE_STATUSES = new Set(["active", "waiting", "offered", "requested"])
+const LIVE = new Set<string>(LIVE_STATUSES)
 
 /** The answer's date on this shift, or null. */
 export function declinedAtFor(declines: readonly ShiftDeclineRef[], volunteerId: string, shiftId: string): Date | null {
@@ -86,7 +87,7 @@ export function shiftDeclineState(input: {
 }): ShiftDeclineState {
   const { shift } = input
   if (shift.status === "cancelled") return { kind: "cancelled" }
-  const mine = input.registrations.find((r) => r.shiftId === shift.id && LIVE_STATUSES.has(r.status))
+  const mine = input.registrations.find((r) => r.shiftId === shift.id && LIVE.has(r.status))
   if (mine) return { kind: "registered", status: mine.status }
   if (input.declinedAt) return { kind: "declined", declinedAt: input.declinedAt }
   if (input.startsAt.getTime() <= input.now.getTime()) return { kind: "past" }
@@ -94,14 +95,22 @@ export function shiftDeclineState(input: {
   return { kind: "open" }
 }
 
-/** « A répondu non le 4 juillet 2026 », the reason the search list shows for that shift. */
-export function shiftDeclineReason(declinedAt: DateLike): string {
+/**
+ * The day of an answer: a real instant, read in the organisation's zone (#1801), so an answer given
+ * at 00:30 in Zurich is not dated the day before.
+ */
+function answerDay(declinedAt: DateLike, timeZone: string): string {
   const d = declinedAt instanceof Date ? declinedAt : new Date(declinedAt)
-  return `A répondu non le ${d.toLocaleDateString("fr-FR", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })}`
+  return d.toLocaleDateString("fr-FR", { timeZone, day: "numeric", month: "long", year: "numeric" })
+}
+
+/** « A répondu non le 4 juillet 2026 », the reason the search list shows for that shift. */
+export function shiftDeclineReason(declinedAt: DateLike, timeZone = "UTC"): string {
+  return `A répondu non le ${answerDay(declinedAt, timeZone)}`
 }
 
 /** The sentence of a page or POST answer that cannot record anything, or null for an open shift. */
-export function shiftDeclineUnavailableMessage(state: ShiftDeclineState | { kind: "deleted" }): string | null {
+export function shiftDeclineUnavailableMessage(state: ShiftDeclineState | { kind: "deleted" }, timeZone = "UTC"): string | null {
   switch (state.kind) {
     case "open": return null
     case "deleted": return "Ce créneau n'existe plus."
@@ -109,7 +118,7 @@ export function shiftDeclineUnavailableMessage(state: ShiftDeclineState | { kind
     case "full": return "Ce créneau est complet."
     case "past": return "Ce créneau est passé."
     case "registered": return "Tu as déjà une inscription sur ce créneau."
-    case "declined": return `Tu as déjà indiqué le ${state.declinedAt.toLocaleDateString("fr-FR", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })} ne pas pouvoir prendre ce créneau.`
+    case "declined": return `Tu as déjà indiqué le ${answerDay(state.declinedAt, timeZone)} ne pas pouvoir prendre ce créneau.`
   }
 }
 

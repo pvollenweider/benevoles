@@ -7,6 +7,8 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/__integration__/**/*.int.test.ts"],
+    // Refuses a database that is not disposable, and a CI run without one (#1874).
+    setupFiles: ["src/__integration__/setup-disposable-database.ts"],
     fileParallelism: false,
     testTimeout: 30_000,
     hookTimeout: 60_000,

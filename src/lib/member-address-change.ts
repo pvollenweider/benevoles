@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { LIVE_STATUSES } from "./registration-capacity"
+
 /**
  * What an organiser's correction of a member's email address does to the member's links (pure
  * rules; the transaction is src/lib/member-address-revocation.ts).
@@ -30,7 +32,7 @@ export type RenewedInvite = { id: string; eventId: string; usedAt: Date | null; 
 /** Same horizon as « J'ai perdu mon lien » (src/app/api/public/registrations/link/route.ts). */
 export const UPCOMING_GRACE_MS = 24 * 60 * 60 * 1000
 
-const LIVE = new Set(["active", "waiting", "offered", "requested"])
+const LIVE = new Set<string>(LIVE_STATUSES)
 
 /**
  * Which new links go to the new address: one personal link per upcoming event where the member

@@ -16,13 +16,13 @@ import { Meter, ShiftLine, StaffingStateSuffix, staffingLinkClass } from "@/comp
 import SectorFilter from "@/components/admin/SectorFilter"
 import { loadSectorFilter } from "@/lib/sector-filter-data"
 import { SHIFT_WORDS, sectorFilterAnnouncement, sectorFilterValue, withSectorFilter } from "@/lib/sector-filter"
+import { pluralNoun as plural } from "@/lib/plural"
 
 export const dynamic = "force-dynamic"
 export const metadata: Metadata = { title: "Où manque-t-il du monde ?" }
 
 const linkClass = staffingLinkClass
 
-const plural = (n: number, w: string) => `${n} ${n > 1 ? (w.endsWith("eau") ? `${w}x` : `${w}s`) : w}`
 
 /** « 2/5 » on screen, « 2 sur 5 » for screen readers. */
 function Ratio({ active, capacity }: { active: number; capacity: number }) {
