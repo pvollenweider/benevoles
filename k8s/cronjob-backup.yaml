@@ -187,7 +187,7 @@ spec:
             # container as the other CronJobs: curl_user (uid 100, gid 101), read-only root
             # filesystem, the response body goes to an emptyDir /tmp.
             - name: heartbeat
-              image: curlimages/curl:8.7.1
+              image: curlimages/curl:8.24.0
               securityContext:
                 runAsNonRoot: true
                 runAsUser: 100

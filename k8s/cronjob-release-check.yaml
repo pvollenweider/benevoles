@@ -44,7 +44,7 @@ spec:
                 sizeLimit: 16Mi
           containers:
             - name: release-check
-              image: curlimages/curl:8.7.1
+              image: curlimages/curl:8.24.0
               securityContext:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true
