@@ -14,6 +14,12 @@ import { hashToken } from "./token-hash"
  * An IP that used up its misses is refused even with a valid link: otherwise a blocked client
  * could still tell a valid token (200) from an invalid one (429), and the block would not slow a
  * scan at all.
+ *
+ * Every route that looks a personal link up shares the "personal" budget: the page and its API,
+ * the link and organisation-link resends, push subscriptions and the shift decline through a
+ * personal link. One exception: the one-off calendar file (#961 review), which an old file link
+ * fetched again must never let eat the page's budget. Other secrets (sector leaders,
+ * invitations, waiting-list offers, sign-up confirmations) keep their own per-route limits.
  */
 
 const HOUR = 60 * 60 * 1000

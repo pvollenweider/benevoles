@@ -7,7 +7,7 @@ const record = vi.hoisted(() => vi.fn())
 vi.mock("../limit-hits", () => ({ recordLimitHit: record }))
 vi.mock("../channels/email", () => ({ emailChannel: { send } }))
 vi.mock("@/lib/usage-stats", () => ({ bumpPlatformCounter: bump }))
-vi.mock("../send-limits", () => ({ takeSendAllowance: allowance }))
+vi.mock("../send-limits", () => ({ takeSendAllowance: allowance, releaseSendAllowance: vi.fn() }))
 const state = vi.hoisted(() => vi.fn())
 vi.mock("../org-send-guard", () => ({ organizationSendingState: state }))
 

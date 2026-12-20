@@ -26,6 +26,9 @@ const volunteerSchema = z.object({
   availabilityNote: availabilitySchema.shape.availabilityNote.optional(),
 })
 
+/** Most matches a member search returns (#1860). */
+const MEMBER_SEARCH_LIMIT = 50
+
 export async function GET(req: Request) {
   const guard = await requireOrgSession()
   if (guard instanceof NextResponse) return guard
@@ -50,6 +53,9 @@ export async function GET(req: Request) {
     },
     orderBy: [{ active: "desc" }, { lastName: "asc" }, { firstName: "asc" }],
     select: VOLUNTEER_ADMIN_SELECT,
+    // A search answers its first matches only (#1860): a one-letter query of the manual-add or
+    // merge search returned most of a large roster.
+    ...(search ? { take: MEMBER_SEARCH_LIMIT } : {}),
   })
 
   return NextResponse.json(volunteers)

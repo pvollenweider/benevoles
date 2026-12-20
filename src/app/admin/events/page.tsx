@@ -92,7 +92,7 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
       include: {
         shifts: {
           where: { status: { not: "cancelled" } },
-          include: { registrations: { where: { status: "active" } } },
+          include: { registrations: { where: { status: "active" }, select: { id: true } } },
         },
       },
       orderBy: { startDate: "desc" },
