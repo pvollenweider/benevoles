@@ -25,6 +25,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Renvoyer le lien** (une inscription ou une sélection) : les emails passent par la file d'envoi comme les autres envois de l'administration ; ils apparaissent dans « Emails envoyés », attendent leur tour au lieu d'être perdus quand un plafond d'envoi est atteint, une grande sélection ne bloque plus la page, et un double clic n'envoie pas deux fois (#1844).
 - **Pages d'administration** : la session et l'état de l'organisation ne sont plus revérifiés en base plusieurs fois pour afficher une même page (une fois par affichage au lieu de quatre ou plus sur une page d'événement) (#1842).
 - **Pages qui comptent les inscriptions** : la page publique d'un événement, la page d'accueil de l'organisation, la liste des événements, le tableau de bord et la page des rapports ne lisent plus des inscriptions entières pour les compter ; le tableau de bord additionne en base et ne lit que les dix événements affichés, la page des rapports ne lit que les bénévoles de l'événement (#1840).
 - **Inscription à beaucoup de créneaux** : une inscription publique à des centaines de créneaux compte les places en deux requêtes et crée les inscriptions d'un coup, au lieu de requêtes par créneau pendant que ceux-ci sont verrouillés ; 500 créneaux passent d'environ 3,1 s à 1,8 s (base locale), et la limite de durée de l'inscription est explicite (#1838).
