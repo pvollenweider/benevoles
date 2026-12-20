@@ -11,7 +11,7 @@
 
 import { emailChannel } from "./channels/email"
 import { organizationSendingState } from "./org-send-guard"
-import { takeSendAllowance } from "./send-limits"
+import { releaseSendAllowance, takeSendAllowance } from "./send-limits"
 import { recordLimitHit } from "./limit-hits"
 import { bumpPlatformCounter } from "@/lib/usage-stats"
 import type { NotificationKind, NotificationPayload } from "./types"
@@ -49,7 +49,10 @@ export async function sendNotification(
     if (!payload.outboxId) await recordLimitHit({ organizationId: payload.organizationId, limit: allowance.limit, kind: payload.kind, outcome: "refused" })
     return { ok: false, reason: `limit:${allowance.limit}`, held: true, retryAfterMs: allowance.retryAfterMs, limit: allowance.limit }
   }
-  return emailChannel.send(payload)
+  const sent = await emailChannel.send(payload)
+  // A temporary failure sent nothing (#1794): the windows it counted are given back.
+  if (!sent.ok && !sent.permanent) await releaseSendAllowance(allowance.taken)
+  return sent
 }
 
 export type { NotificationKind, NotificationPayload }

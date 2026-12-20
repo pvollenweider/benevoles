@@ -30,5 +30,18 @@ describe("isCronAuthorized (#1048)", () => {
     expect(isCronAuthorized(req({ host: "localhost:3000" }), undefined, "development")).toBe(true)
     expect(isCronAuthorized(req({ host: "127.0.0.1:3000" }), undefined, "development")).toBe(true)
     expect(isCronAuthorized(req({ host: "www.example.org" }), undefined, "development")).toBe(false)
+    expect(isCronAuthorized(req({ host: "[::1]:3000" }), undefined, "development")).toBe(true)
+  })
+
+  it("never takes a name that only starts like localhost for a loopback host", () => {
+    for (const host of ["localhost.example.org", "localhost.example.org:3000", "127.0.0.1.example.org", "localhost:3000.example.org", "localhostx"]) {
+      expect(isCronAuthorized(req({ host }), undefined, "development"), host).toBe(false)
+    }
+  })
+
+  it("refuses without a secret outside the development server, whatever the Host header says", () => {
+    for (const nodeEnv of ["test", "staging", undefined]) {
+      expect(isCronAuthorized(req({ host: "localhost:3000" }), undefined, nodeEnv), String(nodeEnv)).toBe(false)
+    }
   })
 })

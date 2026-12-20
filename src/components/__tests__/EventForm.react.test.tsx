@@ -59,6 +59,29 @@ describe("EventForm autosave status (#616)", () => {
     expect(screen.getByText("Modifications enregistrées à", { exact: false })).toBeInTheDocument()
   })
 
+  it("never sends a second PATCH while one is running: the change waits and goes once the first ends (#1821)", async () => {
+    vi.useFakeTimers()
+    let release: (() => void) | null = null
+    const fetchMock = vi.fn()
+      .mockImplementationOnce(() => new Promise((resolve) => { release = () => resolve({ ok: true, json: async () => ({ publicStatus: "draft" }) }) }))
+      .mockResolvedValue({ ok: true, json: async () => ({ publicStatus: "draft" }) })
+    vi.stubGlobal("fetch", fetchMock)
+    renderForm()
+
+    editTitle("Festival 2026")
+    await debounce()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+
+    // Typed while the first save is still on its way.
+    editTitle("Festival 2026, encore")
+    await debounce()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+
+    await act(async () => { release!(); await vi.advanceTimersByTimeAsync(0) })
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).title).toBe("Festival 2026, encore")
+  })
+
   it("does not re-announce a later, successful save, only the visible time updates", async () => {
     vi.useFakeTimers()
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ publicStatus: "draft" }) })
@@ -319,6 +342,25 @@ describe("EventForm: dates refused by the days-off rule (#1171, lot 2)", () => {
     expect(screen.getAllByRole("alert").some((el) => el.textContent?.includes("Dates non enregistrées"))).toBe(true)
     fireEvent.change(end, { target: { value: "2031-07-07" } })
     expect(screen.getAllByRole("alert").some((el) => el.textContent?.includes("Dates non enregistrées"))).toBe(false)
+  })
+})
+
+describe("EventForm: dates refused because shifts would fall outside them (#1786)", () => {
+  afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); announceMock.mockClear() })
+
+  it("goes back to the saved dates and says which days, without the workload link nor touching the status", async () => {
+    vi.useFakeTimers()
+    const refusal = { error: "Des créneaux tombent en dehors des nouvelles dates (08.07.2031) : déplacez-les ou annulez-les d'abord.", code: "shifts_outside_dates" }
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 409, json: async () => refusal }))
+    render(<EventForm initialData={{ ...initialData, startDate: "2031-07-03", endDate: "2031-07-08" }} />)
+
+    const end = screen.getByLabelText(/Date fin/)
+    fireEvent.change(end, { target: { value: "2031-07-07" } })
+    await debounce()
+    expect(end).toHaveValue("2031-07-08")
+    expect(end).toHaveAccessibleDescription(/en dehors des nouvelles dates \(08\.07\.2031\)/)
+    expect(screen.queryByRole("link", { name: "Voir la protection des pauses et de la charge" })).toBeNull()
+    expect(screen.queryByText(/Le statut a été remis/)).toBeNull()
   })
 })
 
