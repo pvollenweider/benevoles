@@ -18,6 +18,7 @@ import { leaderInviteScope } from "./leader-scope"
 import { endSwapsIn } from "./shift-swap-server"
 import { ATTENDANCE_TRANSITIONS, attendanceStateOf, type AttendanceState, type AttendanceTransition } from "./attendance-state"
 import { compareCodeUnits } from "./sort-order"
+import { retryOnConflict } from "./db-conflict"
 
 /**
  * Admin actions on registrations, shared by the single-row routes and the bulk route (#292), so
@@ -45,9 +46,13 @@ type CancelTarget = { id: string; eventId: string; shiftId: string; status: stri
 export const REMOVABLE_STATUSES = ["active", "unconfirmed"] as const
 
 export async function cancelRegistrations(db: OrgScopedPrisma, actor: LogActor, targets: CancelTarget[]): Promise<string[]> {
-  const { done, outboxIds } = await db.$transaction(async (tx) => {
+  // In id order (#1852), like every other path that locks several registrations (a swap locks its
+  // two by id): two orders over the same rows can deadlock. A transaction killed as the deadlock's
+  // victim is rolled back whole and run again.
+  const ordered = [...targets].sort((a, b) => compareCodeUnits(a.id, b.id))
+  const { done, outboxIds } = await retryOnConflict(() => db.$transaction(async (tx) => {
     const done: CancelTarget[] = []
-    for (const reg of targets) {
+    for (const reg of ordered) {
       const { count } = await tx.registration.updateMany({
         where: { id: reg.id, status: { in: [...REMOVABLE_STATUSES] } },
         data: { status: "cancelled" },
@@ -61,7 +66,7 @@ export async function cancelRegistrations(db: OrgScopedPrisma, actor: LogActor, 
     // tells nobody, the volunteer has not confirmed anything.
     await queueRemovalEmails(tx, done.filter((r) => r.status !== "unconfirmed").map((r) => r.id), outbox.send)
     return { done, outboxIds: await enqueueNotifications(outbox.payloads, tx) }
-  })
+  }))
 
   const cancelled: { reg: CancelTarget; logId: string | null }[] = []
   for (const reg of done) {
