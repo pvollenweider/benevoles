@@ -194,6 +194,26 @@ describe("k8s pod hardening (#1050)", () => {
     }
   })
 
+  it("every CronJob that calls the app ends: curl has --max-time, the Job a deadline before its next run (#1866)", () => {
+    // Seconds between two runs, from each manifest's schedule.
+    const interval = (schedule: string) => {
+      const [minute, hour] = schedule.split(" ")
+      if (minute.startsWith("*/")) return Number(minute.slice(2)) * 60
+      if (hour === "*") return 3600
+      return 24 * 3600
+    }
+    for (const job of ["reminders", "outbox", "bounces", "cleanup", "release-check"]) {
+      const m = read(`k8s/cronjob-${job}.yaml`)
+      const maxTime = Number(m.match(/curl -s --max-time (\d+) /)?.[1])
+      const deadline = Number(m.match(/^\s+activeDeadlineSeconds: (\d+)$/m)?.[1])
+      const schedule = m.match(/schedule: "([^"]+)"/)![1]
+      expect(maxTime, job).toBeGreaterThan(0)
+      expect(deadline, job).toBeGreaterThanOrEqual(maxTime)
+      expect(deadline, job).toBeLessThan(interval(schedule))
+      expect(m, job).toContain("concurrencyPolicy: Forbid")
+    }
+  })
+
   it("no manifest hands a whole secret to a container", () => {
     for (const file of [...POD_MANIFESTS, "k8s/postgres.yaml", "k8s/media.yaml"]) {
       expect(read(file), file).not.toMatch(/envFrom:/)

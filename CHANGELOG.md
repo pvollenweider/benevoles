@@ -25,6 +25,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Tâches planifiées (Kubernetes)** : un appel à l'application qui ne répond jamais se termine au bout d'un délai, au lieu de bloquer toutes les exécutions suivantes (emails, rappels, rebonds, nettoyage) (#1866).
 - **Page de confirmation et page personnelle** : le message de confirmation de l'événement est mis en forme par le serveur ; les deux pages chargent moins de code sur téléphone (#1864).
 - **Pages Membres, Inscriptions et Événements** : leurs lectures indépendantes partent ensemble au lieu de l'une après l'autre, et la page Membres ne lit plus deux fois toute la liste (#1862).
 - **Recherche de membres** : l'ajout manuel et la fusion affichent les 50 premiers résultats d'une recherche au lieu de toute la liste correspondante ; la liste des événements de l'API admin compte les inscriptions au lieu de les charger (#1860).
