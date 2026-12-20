@@ -1541,16 +1541,9 @@ describe("Shifts — cross-tenant isolation", () => {
 describe("Registrations — cross-tenant isolation", () => {
   beforeEach(() => vi.clearAllMocks())
 
-  it("PATCH /api/admin/registrations/[id] returns 404 for org-B registration", async () => {
-    const { PATCH } = await import("@/app/api/admin/registrations/[id]/route")
-    setupGuard()
-
-    const res = await PATCH(
-      makeRequest("/api/admin/registrations/reg-b", "PATCH", { status: "cancelled" }),
-      params("reg-b"),
-    )
-    expect(res.status).toBe(404)
-    expect(prismaMock.registration.update).not.toHaveBeenCalled()
+  it("/api/admin/registrations/[id] answers DELETE only: the in-place PATCH is gone (#1882)", async () => {
+    const route = await import("@/app/api/admin/registrations/[id]/route")
+    expect(Object.keys(route).filter((k) => /^[A-Z]+$/.test(k))).toEqual(["DELETE"])
   })
 
   it("DELETE /api/admin/registrations/[id] returns 404 for org-B registration", async () => {

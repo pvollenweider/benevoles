@@ -19,6 +19,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Modifié
 
+- **API d'administration** : l'ancienne modification d'une inscription en place (`PATCH /api/admin/registrations/[id]`), appelée par aucun écran et sans email au bénévole, est retirée ; l'annulation, « Rétablir » et la décision sur une demande restent les seuls chemins (#1882).
 - **Code** : les trois garde-fous de livraison des fonctions bêta (charge de travail, disponibilités datées, échanges de créneaux) sont retirés ; toutes sont livrées, et l'adoption reste contrôlée par la bêta elle-même (#1880).
 - Client HTTP/JSON partagé (`apiFetch`) et migration des trois composants pilotes d'administration (#1705).
 - **Analyse SonarQube locale sans faux positif** : les tris passent une fonction de comparaison explicite (`src/lib/sort-order.ts`), les jours de la semaine d'une récurrence se trient comme des nombres ; les expressions régulières qui lisent une saisie ou une donnée extérieure (adresses email, fins d'URL et de slug, en-têtes de rebond, coordonnées) sont réécrites en temps linéaire (`src/lib/trim-chars.ts`, `src/lib/email-format.ts`) ; les promesses non suivies sont marquées et les scripts sortent en erreur proprement. Les faux positifs vérifiés sont écartés par règle et par fichier dans `sonar-project.properties`, avec leur raison, listés dans `docs/qualite-sonarqube.md`. <!-- interne -->
