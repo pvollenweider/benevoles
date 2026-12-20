@@ -15,6 +15,7 @@ import { EVENT_LOCATION_MAX, EVENT_TITLE_MAX, MARKDOWN_TEXT_MAX } from "@/lib/te
 import { dayContactSchema } from "@/lib/day-contact"
 import { cancelDeadlineSchema } from "@/lib/cancel-deadline-schema"
 import { createEventRecord } from "@/lib/event-create"
+import { adminActor, logEvent } from "@/lib/event-log"
 
 const schema = z.object({
   title: cappedText(EVENT_TITLE_MAX, "Le titre").min(1),
@@ -90,6 +91,7 @@ export async function POST(req: Request) {
   const created = await createEventRecord(db, organizationId, parsed.data)
   if (!created.ok) return NextResponse.json({ error: created.error }, { status: 400 })
   const event = created.event
+  await logEvent({ eventId: event.id, actor: adminActor(guard.session), action: "event.created", entityType: "Event", entityId: event.id, changes: { title: { from: null, to: event.title } } })
 
   return NextResponse.json(event, { status: 201 })
 }

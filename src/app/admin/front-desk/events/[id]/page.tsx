@@ -4,7 +4,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { redirect } from "next/navigation"
-import { auth } from "@/auth"
+import { requestSession } from "@/lib/request-session"
 import { ADMIN_HOME } from "@/lib/admin-next"
 import { isFrontDeskRole } from "@/lib/permissions"
 import { formatFrontDeskDay, loadFrontDeskGrant } from "@/lib/front-desk-access"
@@ -25,7 +25,7 @@ const noIndex: Metadata["robots"] = { index: false, follow: false }
  * without a live one the person is sent back to their landing page, which says the access is over.
  */
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const session = await auth()
+  const session = await requestSession()
   if (!session?.user || !isFrontDeskRole(session.user.role) || !session.user.id || !session.user.organizationId) {
     return { title: "Jour J", robots: noIndex }
   }
@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 export default async function FrontDeskDayOfPage({ params }: { params: Promise<{ id: string }> }) {
-  const session = await auth()
+  const session = await requestSession()
   if (!session?.user) redirect("/admin/login")
   if (!isFrontDeskRole(session.user.role)) redirect(ADMIN_HOME)
   const { id } = await params

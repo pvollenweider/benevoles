@@ -4,7 +4,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { redirect } from "next/navigation"
-import { auth } from "@/auth"
+import { requestSession } from "@/lib/request-session"
 import { loadDeactivatedForInactivity, loadExemptOrganizations, loadInactivityReport, SOON_DAYS } from "@/lib/org-inactivity-data"
 import { erasureDate, erasureDue, inactivityMode, INACTIVITY_MONTHS, procedureText } from "@/lib/org-inactivity"
 import { decideProcedure, FINAL_NOTICE_DAYS, MIN_DEACTIVATION_DAYS, REMINDER_GAP_DAYS } from "@/lib/org-inactivity-steps"
@@ -23,7 +23,7 @@ const dayIn = (timeZone: string) => (d: Date) => d.toLocaleDateString("fr-FR", {
  * Nothing is sent, deactivated or deleted (`ORG_INACTIVITY=report`).
  */
 export default async function InactivityPage() {
-  const session = await auth()
+  const session = await requestSession()
   if (!session?.user) redirect("/admin/login")
   if (session.user.role !== "super_admin") redirect("/admin/login")
 

@@ -3,7 +3,7 @@
 
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
-import { auth } from "@/auth"
+import { requestSession } from "@/lib/request-session"
 import { secondFactorPage } from "@/lib/second-factor-server"
 import { afterSecondFactor } from "@/lib/second-factor-session"
 import { formatTotpSecret } from "@/lib/totp"
@@ -21,7 +21,7 @@ type Props = { searchParams: Promise<{ callbackUrl?: string | string[] }> }
 export const metadata: Metadata = { title: "Double authentification" }
 
 export default async function TwoFactorPage({ searchParams }: Props) {
-  const session = await auth()
+  const session = await requestSession()
   if (!session?.user?.id) redirect("/admin/login")
   const raw = (await searchParams).callbackUrl
   const destination = afterSecondFactor(typeof raw === "string" ? raw : null)

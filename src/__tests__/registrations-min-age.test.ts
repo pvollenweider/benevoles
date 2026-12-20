@@ -17,7 +17,7 @@ vi.mock("@/lib/prisma", async () => {
     event: { findFirst: eventFindFirst },
     shift: { findMany: locked.top(shiftFindMany) },
     volunteer: { findFirst: vi.fn(), create: vi.fn().mockResolvedValue({ id: "vol-1" }), update: vi.fn() },
-    registration: { findMany: vi.fn().mockResolvedValue([]), aggregate: vi.fn(), create: vi.fn() },
+    registration: { findMany: vi.fn().mockResolvedValue([]), groupBy(this: unknown, a: unknown) { return import("./helpers/signup-batch-queries").then((h) => h.groupByViaCount(this, a)) }, createManyAndReturn(this: unknown, a: unknown) { return import("./helpers/signup-batch-queries").then((h) => h.createManyViaCreate(this, a)) }, aggregate: vi.fn(), create: vi.fn() },
     // Interactive transaction: runs the callback against a minimal tx client.
     $transaction: vi.fn(async (fn: (tx: unknown) => unknown) => fn({
       $queryRaw: vi.fn().mockResolvedValue([{ id: "locked" }]), // the member lock (#285): the row it locked
@@ -29,7 +29,7 @@ vi.mock("@/lib/prisma", async () => {
       registration: { findFirst: vi.fn().mockResolvedValue(null),
         findMany: vi.fn().mockResolvedValue([]),
         count: vi.fn().mockResolvedValue(0),
-        aggregate: vi.fn().mockResolvedValue({ _max: { waitingPosition: null } }),
+        groupBy(this: unknown, a: unknown) { return import("./helpers/signup-batch-queries").then((h) => h.groupByViaCount(this, a)) }, createManyAndReturn(this: unknown, a: unknown) { return import("./helpers/signup-batch-queries").then((h) => h.createManyViaCreate(this, a)) }, aggregate: vi.fn().mockResolvedValue({ _max: { waitingPosition: null } }),
         create: vi.fn().mockResolvedValue({ id: "reg-1", shiftId: "shift-1", status: "active", editToken: "tok", waitingPosition: null }),
       },
     })),
