@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation"
-import { auth } from "@/auth"
+import { requestSession } from "@/lib/request-session"
 import { prisma } from "@/lib/prisma"
 import ProductUpdatesManager from "@/components/super-admin/ProductUpdatesManager"
 import { changelogReleases } from "@/lib/public-content"
@@ -12,7 +12,7 @@ import { PRODUCT_UPDATE_RECIPIENT_WHERE } from "@/lib/product-update-recipients"
 export const dynamic = "force-dynamic"
 
 export default async function ProductUpdatesPage() {
-  const session = await auth()
+  const session = await requestSession()
   if (!session?.user) redirect("/admin/login")
   if (session.user.role !== "super_admin") redirect("/admin/login")
 

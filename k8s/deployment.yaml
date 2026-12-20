@@ -347,9 +347,11 @@ spec:
             timeoutSeconds: 3
             failureThreshold: 3
           # Independent of the warm-up: a slow one never gets the pod restarted.
+          # The process only, never the database (#1870): a database outage would otherwise
+          # restart every pod, which cannot fix it. Readiness carries the database check.
           livenessProbe:
             httpGet:
-              path: /api/health
+              path: /api/health/live
               port: 3000
             initialDelaySeconds: 30
             periodSeconds: 30

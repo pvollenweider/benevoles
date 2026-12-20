@@ -23,6 +23,14 @@ describe("job runs", () => {
     expect(m.update).toHaveBeenLastCalledWith(expect.objectContaining({ data: expect.objectContaining({ ok: true, summary: undefined }) }))
   })
 
+  it("records a run whose isolated steps failed as failed, with its summary (#1832)", async () => {
+    const out = await recordJobRun("cleanup", async () => ({ failedSteps: ["organizations", "outbox"], deleted: 1 }))
+    expect(out).toEqual({ failedSteps: ["organizations", "outbox"], deleted: 1 })
+    expect(m.update).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ ok: false, error: "Étapes en échec : organizations, outbox", summary: { failedSteps: ["organizations", "outbox"], deleted: 1 } }) }))
+    await recordJobRun("cleanup", async () => ({ failedSteps: [] }))
+    expect(m.update).toHaveBeenLastCalledWith(expect.objectContaining({ data: expect.objectContaining({ ok: true, error: null }) }))
+  })
+
   it("heartbeat upserts one row with start and end together; names are checked", async () => {
     await heartbeat("backup", true, { size: 12 })
     const call = m.upsert.mock.calls[0][0]

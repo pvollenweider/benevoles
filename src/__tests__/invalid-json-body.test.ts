@@ -67,7 +67,6 @@ const HANDLERS: [string, string][] = [
   ["admin/shifts/recurrence/[id]/change", "POST"],
   ["admin/shifts/recurrence/[id]/stop", "POST"],
   ["admin/registrations", "POST"],
-  ["admin/registrations/[id]", "PATCH"],
   ["admin/accept-invite", "POST"],
   ["super-admin/organizations", "POST"],
   ["super-admin/organizations/[id]", "PATCH"],

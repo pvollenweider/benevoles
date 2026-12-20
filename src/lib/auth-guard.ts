@@ -6,7 +6,8 @@ import { NextResponse } from "next/server"
 import type { Session } from "next-auth"
 import { cookies, headers } from "next/headers"
 import { redirect } from "next/navigation"
-import { auth } from "@/auth"
+import { requestSession } from "@/lib/request-session"
+import { cache } from "react"
 import { getOrgClient } from "./prisma-org"
 import { prisma } from "./prisma"
 import { adminEventIdFromPath, orgSwitchUrl, REQUEST_PATH_HEADER } from "./admin-next"
@@ -57,10 +58,11 @@ export async function superAdminEventOrgSwitch(pickedOrgId: string | null): Prom
   return orgSwitchUrl(event.organizationId, path)
 }
 
-async function isOrgActive(organizationId: string): Promise<boolean> {
+// Once per server render (#1842), like the session: the layouts and the page ask the same thing.
+const isOrgActive = cache(async (organizationId: string): Promise<boolean> => {
   const org = await prisma.organization.findUnique({ where: { id: organizationId }, select: { active: true } })
   return org?.active ?? false
-}
+})
 
 
 /**
@@ -101,7 +103,7 @@ async function orgSessionOf(session: Session, level: Level) {
  * Never a front-desk account (#1142): it has no level.
  */
 export async function requireOrgSession(level: Level = "organizer") {
-  const session = await auth()
+  const session = await requestSession()
   if (!session?.user) return unauthorized()
   return orgSessionOf(session, level)
 }
@@ -119,7 +121,7 @@ export async function requireOrgSession(level: Level = "organizer") {
  * keeps the attendance actions only), and must read the event `eventId`, never another one.
  */
 export async function requireFrontDeskOrOrganizer(eventId: string) {
-  const session = await auth()
+  const session = await requestSession()
   if (!session?.user) return unauthorized()
   if (!isFrontDeskRole(session.user.role)) {
     const guard = await orgSessionOf(session, "organizer")
@@ -146,7 +148,7 @@ export async function requireFrontDeskOrOrganizer(eventId: string) {
 
 /** The platform's super admin only: every organisation role, front desk (#1142) included, gets a 403. */
 export async function requireSuperAdmin() {
-  const session = await auth()
+  const session = await requestSession()
   if (!session?.user) return unauthorized()
   if (session.secondFactor?.pending) return secondFactorRequired()
   if (session.user.role !== "super_admin") return forbidden()
@@ -160,7 +162,7 @@ export async function requireSuperAdmin() {
  * sent to its own landing page, so no admin page renders for it, whichever one was asked.
  */
 export async function getOrgContext() {
-  const session = await auth()
+  const session = await requestSession()
   if (!session?.user) return null
   if (session.secondFactor?.pending) {
     const path = (await headers()).get(REQUEST_PATH_HEADER)

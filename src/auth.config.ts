@@ -13,18 +13,11 @@ export const authConfig: NextAuthConfig = {
   // (src/lib/session-lifetime.ts).
   session: { strategy: "jwt", maxAge: SESSION_IDLE_SECONDS },
   cookies: sessionCookieOverride(),
+  // No `authorized` callback (#1884). The proxy passes its own handler to auth(), so next-auth
+  // ignores a true or false from it, and a Response from it would be sent without the proxy's
+  // handle() (canonical host, security headers). Every access rule (sign-in, second factor,
+  // front desk #1142, super admin) is in handle(), src/proxy.ts, and again in the server guards.
   callbacks: {
-    authorized({ auth, request: { nextUrl } }) {
-      const isLoggedIn = !!auth?.user
-      const isAdminPath = nextUrl.pathname.startsWith("/admin")
-      const isLoginPage = nextUrl.pathname === "/admin/login"
-
-      if (isAdminPath && !isLoginPage && !isLoggedIn) return false
-      // No role rule here: a Response returned by this callback is sent by the next-auth wrapper
-      // without running the proxy's handle() (canonical host, security headers). The front-desk
-      // redirect (#1142) is in handle() itself, src/proxy.ts, and in the server-side guards.
-      return true
-    },
     jwt({ token, user }) {
       if (user) {
         const u = user as { role?: string; organizationId?: string | null; sessionVersion?: number }
