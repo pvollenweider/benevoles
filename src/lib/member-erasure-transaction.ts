@@ -181,7 +181,10 @@ export async function runMemberErasure(
     // question: the answer goes, the question and the fact that it changed stay. Records merged
     // into this one (tombstones) wrote under their own id.
     const authors = [id, ...del.tombstoneIds]
-    await tx.$executeRaw`UPDATE "EventLog" SET changes = changes - ${ANSWER_LOG_FIELD}::text WHERE action = ${ANSWER_CHANGED_ACTION} AND "actorType" = 'volunteer' AND "actorId" = ANY(${authors}::text[])`
+    // Within the organisation's events (#1854): the (eventId, createdAt) index bounds the update to
+    // them, instead of a scan of the whole platform's log under the member's lock. A member only
+    // ever acted on their own organisation's events.
+    await tx.$executeRaw`UPDATE "EventLog" SET changes = changes - ${ANSWER_LOG_FIELD}::text WHERE "eventId" IN (SELECT id FROM "Event" WHERE "organizationId" = ${organizationId}) AND action = ${ANSWER_CHANGED_ACTION} AND "actorType" = 'volunteer' AND "actorId" = ANY(${authors}::text[])`
     if (del.inviteIds.length) await tx.memberInvite.deleteMany({ where: { id: { in: del.inviteIds } } })
     // « Je ne peux pas » answers for one shift (#1303): the person's own, on this record and on the
     // tombstones merged into it (the member row is kept, so the cascade never runs here).

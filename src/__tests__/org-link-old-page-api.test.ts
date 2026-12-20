@@ -12,7 +12,7 @@ const m = vi.hoisted(() => ({
 vi.mock("@/lib/prisma", () => ({ prisma: { registration: { findFirst: m.registrationFindFirst } } }))
 vi.mock("@/lib/org-link", () => ({ ensureOrgLink: m.ensureOrgLink }))
 vi.mock("@/lib/org-link-send", () => ({ sendOrgLinkNow: m.send }))
-vi.mock("@/lib/rate-limit", () => ({ rateLimit: m.rateLimit, getClientIp: () => "1.2.3.4" }))
+vi.mock("@/lib/rate-limit", () => ({ rateLimit: m.rateLimit, isRateLimited: async () => false, getClientIp: () => "1.2.3.4" }))
 vi.mock("@/lib/token-vault", () => ({ registrationToken: { where: (t: string) => ({ editTokenHash: `h:${t}` }) } }))
 
 const reg = {

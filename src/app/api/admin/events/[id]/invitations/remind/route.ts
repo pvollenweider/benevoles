@@ -11,6 +11,7 @@ import { linkToken } from "@/lib/token-vault"
 import { validationError, notFoundResponse } from "@/lib/api-error"
 import { REMIND_COOLDOWN_MS, SEND_TRANSACTION_OPTIONS, emailedWithin, inviteEmailDedupeKey, sendCutoff } from "@/lib/invitation-sending"
 import { lockSameEmails, outstandingInviteEmails } from "@/lib/invitation-outbox"
+import { formatCalendarDay } from "@/lib/utils"
 
 const schema = z.object({
   message: z.string().max(500).optional(),
@@ -79,7 +80,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     candidates.push(invite)
   }
 
-  const eventDate = event.startDate.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })
+  const eventDate = formatCalendarDay(event.startDate)
   const cutoff = sendCutoff(now, REMIND_COOLDOWN_MS)
   const { outboxIds, claimed } = candidates.length === 0
     ? { outboxIds: [] as string[], claimed: 0 }
