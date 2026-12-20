@@ -25,6 +25,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Pages qui comptent les inscriptions** : la page publique d'un événement, la page d'accueil de l'organisation, la liste des événements, le tableau de bord et la page des rapports ne lisent plus des inscriptions entières pour les compter ; le tableau de bord additionne en base et ne lit que les dix événements affichés, la page des rapports ne lit que les bénévoles de l'événement (#1840).
 - **Inscription à beaucoup de créneaux** : une inscription publique à des centaines de créneaux compte les places en deux requêtes et crée les inscriptions d'un coup, au lieu de requêtes par créneau pendant que ceux-ci sont verrouillés ; 500 créneaux passent d'environ 3,1 s à 1,8 s (base locale), et la limite de durée de l'inscription est explicite (#1838).
 - **Gros envois de messages** : un message ciblé ou programmé à plusieurs centaines de bénévoles ne dépasse plus le délai de l'envoi ; les emails sont mis en file en quelques requêtes et les liens « Mes inscriptions » déjà émis sont lus d'un coup (1000 destinataires : environ 0,2 s au lieu de 2,8 s, mesuré sur une base locale) (#1836).
 - **Rappels horaires** : un rappel dont l'envoi échoue, une fenêtre de rappel ou l'expiration des places proposées en échec n'arrêtent plus le reste du passage (autres rappels, liste d'attente, échanges, relance des emails) ; l'échec est signalé et nommé dans le résumé (#1834).
