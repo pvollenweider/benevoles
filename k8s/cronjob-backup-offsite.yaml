@@ -34,7 +34,7 @@
 # --immutable : un fichier déjà envoyé n'est jamais réécrit. Qui détient le compte de déploiement
 # peut encore modifier un dump sur backup-pvc (un Job de benevoles le monte) ; sans cette option,
 # "copy --checksum" remplacerait la bonne copie hors site par le fichier modifié du même nom.
-# Mesuré avec rclone 1.68 (backend local) : le fichier modifié est refusé, la copie hors site
+# Mesuré avec rclone 1.68 puis 1.76 (backend local) : le fichier modifié est refusé, la copie hors site
 # garde son contenu, les nouveaux fichiers de la même exécution sont quand même envoyés, et
 # rclone sort en erreur (code 6). Le job s'arrête alors avant la purge et sans signal de vie : la
 # page de santé et l'alerte nocturne le signalent, chaque nuit tant que le fichier modifié reste
