@@ -64,3 +64,26 @@ Pour plusieurs piles E2E à la fois (un dossier de travail par branche, ou un se
 - La pile N a ses propres ports (serveur 3100+10N, Postgres 5433+10N, SMTP 1026+10N, Mailpit 8026+10N, calculés par `scripts/e2e-slot.mjs`), son projet Docker (`benevoles-e2e-N`), ses containers et son fichier `.env.e2e.N`. `make E2E_SLOT=2 e2e-down` n'arrête que celle-là.
 - Sans `E2E_SLOT`, c'est la pile historique (slot 0), celle de la CI.
 - Avant de lancer Playwright, `make e2e` vérifie (`scripts/e2e-port-guard.mjs`) que le port n'est pas tenu par un serveur lancé depuis un autre dossier : Playwright le réutiliserait et testerait un autre code sur d'autres données. Dans ce cas, il attend (un contrôle toutes les 30 s, 5 minutes au plus) sans l'arrêter, puis échoue en nommant le processus.
+
+## Dépendances forcées (`overrides`)
+
+Les entrées `overrides` de `package.json` imposent une version corrigée d'une dépendance transitive quand le paquet qui l'utilise ne l'a pas encore adoptée. Chacune a sa ligne ici : `src/lib/__tests__/package-overrides.test.ts` échoue sinon (#1876). Une entrée se retire quand `npm ls <paquet>` montre que les paquets parents demandent d'eux-mêmes une version corrigée, puis `npm audit` le confirme.
+
+| Entrée | Raison | Depuis |
+|---|---|---|
+| `effect` | GHSA-7589-6fvf-x4pw (via Prisma) | #1447, 2026-11-20 |
+| `tmp` | Traversée de chemin par le préfixe ou le suffixe | 2026-06-10 |
+| `source-map-js` | Version corrigée, alertes Dependabot | #731, 2026-10-06 |
+| `postcss-selector-parser` | Version corrigée, alertes Dependabot | #731, 2026-10-06 |
+| `mysql2` | Version vulnérable tirée par une dépendance (non utilisée par l'application) | 2026-09-14 |
+| `deepmerge-ts` | Version vulnérable tirée par une dépendance | 2026-09-14 |
+| `@hono/node-server` | Contournement de `serveStatic` | 2026-05-13 |
+| `valibot` | Version vulnérable tirée par une dépendance | 2026-09-14 |
+| `uuid` | Version vulnérable tirée par exceljs (qui demande `uuid ^8`) | 2026-09-14 |
+| `brace-expansion@^1`, `brace-expansion@^2`, `brace-expansion@^5` | Version corrigée sur chaque ligne majeure | #509, 2026-09-30 |
+| `fast-uri` | Confusion d'hôte, traversée de chemin | 2026-05-13, #509 |
+| `basic-ftp` | GHSA-5pm8-86m8-9m6r (dépendance de Lighthouse CI) | #1347, 2026-11-14 |
+| `@sentry/bundler-plugins` › `glob` | GHSA-3g3m-2fjr-6pw4 | #1248, 2026-11-01 |
+| `readdir-glob` › `minimatch` | GHSA-g3hv-75wg-m249 | #1248, 2026-11-01 |
+| `@typescript-eslint/typescript-estree` › `minimatch` | GHSA-g3hv-75wg-m249 | #1248, 2026-11-01 |
+| `unzipper` | GHSA-2756-j7rr-9464 (voir aussi `next.config.ts`) | #1731, 2026-12-14 |

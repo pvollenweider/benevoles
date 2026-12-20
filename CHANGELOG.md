@@ -25,6 +25,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Dépendances** : une bibliothèque d'envoi d'emails inutilisée retirée de l'image, et chaque version imposée d'une dépendance indirecte a sa raison écrite dans le guide du mainteneur (#1876).
 - **Outils de développement** : les tests d'intégration et les scripts de données de démonstration refusent une base qui n'est pas sur la machine (sauf `DISPOSABLE_DATABASE=1`), et la CI échoue si les tests d'intégration n'ont pas de base au lieu de les sauter tous (#1874).
 - **Dépendances suivies** : les dépendances de l'outil de migration embarqué dans l'image sont contrôlées comme celles de l'application, et les mises à jour proposées couvrent aussi les images Kubernetes, Compose et le module du webhook DNS (#1872).
 - **Disponibilité** : une panne de la base de données ne redémarre plus tous les serveurs de l'application ; ils restent en place et reprennent le trafic dès que la base répond (#1870).
