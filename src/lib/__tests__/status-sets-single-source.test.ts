@@ -25,7 +25,7 @@ describe("registration status sets have one source (#1890)", () => {
     const copies: string[] = []
     for (const f of files(ROOT)) {
       if (f.endsWith("registration-capacity.ts")) continue
-      for (const m of readFileSync(f, "utf-8").matchAll(/\[((?:\s*"[a-z_]+"\s*,?)+)\]/g)) {
+      for (const m of readFileSync(f, "utf-8").matchAll(/\[\s*("[a-z_]+"(?:\s*,\s*"[a-z_]+")*)\s*,?\s*\]/g)) {
         const items = [...m[1].matchAll(/"([a-z_]+)"/g)].map((x) => x[1])
         if (items.length === live.size && items.every((s) => live.has(s))) copies.push(relative(ROOT, f))
       }
