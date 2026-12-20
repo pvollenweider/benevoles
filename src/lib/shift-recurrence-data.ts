@@ -15,20 +15,36 @@ export async function loadRuleShifts(db: ReturnType<typeof getOrgClient>, ruleId
     include: { event: { select: { id: true, title: true, slug: true, organizationId: true, publicStatus: true, organization: { select: { slug: true } } } } },
   })
   if (!rule) return null
-  const rows = await db.shift.findMany({
-    where: { recurrenceId: ruleId },
-    select: { id: true, date: true, startTime: true, status: true, minVolunteers: true, registrations: { select: { status: true } } },
-    orderBy: [{ date: "asc" }, { startTime: "asc" }],
-  })
+  const rows = await db.shift.findMany({ where: { recurrenceId: ruleId }, select: RULE_SHIFT_SELECT, orderBy: RULE_SHIFT_ORDER })
+  return { rule, shifts: toRuleShifts(rows) }
+}
+
+/** What the change and stop plans read of a rule's shifts; read again under their lock by the stop. */
+export const RULE_SHIFT_SELECT = {
+  id: true, date: true, startTime: true, status: true, minVolunteers: true,
+  registrations: { select: { status: true } },
+  draftAssignments: { where: { status: "draft" }, select: { id: true } },
+} as const
+export const RULE_SHIFT_ORDER = [{ date: "asc" as const }, { startTime: "asc" as const }]
+
+type RuleShiftRow = {
+  id: string; date: Date; startTime: string; status: string; minVolunteers: number | null
+  registrations: { status: string }[]; draftAssignments: { id: string }[]
+}
+
+/**
+ * A rule's shift rows as the plans see them. A pending assignment draft (#1146) is history too
+ * (#1787): a date that has one is cancelled, never deleted with it.
+ */
+export function toRuleShifts(rows: RuleShiftRow[]): RuleShift[] {
   const committed = new Set<string>(COMMITTED_STATUSES)
-  const shifts: RuleShift[] = rows.map((s) => ({
+  return rows.map((s) => ({
     id: s.id,
     date: s.date.toISOString().slice(0, 10),
     startTime: s.startTime,
     status: s.status,
     committed: s.registrations.filter((r) => committed.has(r.status)).length,
-    hasHistory: s.registrations.length > 0,
+    hasHistory: s.registrations.length > 0 || s.draftAssignments.length > 0,
     minVolunteers: s.minVolunteers,
   }))
-  return { rule, shifts }
 }

@@ -50,7 +50,7 @@ export class ProposalApplyError extends Error {
 export const PROPOSAL_GONE = "Cette proposition a déjà été appliquée, rejetée, révisée par l'assistant ou a expiré. Rechargez la page."
 export const PROPOSAL_MOVED = "L'événement a changé depuis cette proposition : rien n'a été appliqué. Demandez à l'assistant de la refaire à partir de l'état actuel."
 
-type Logged = { action: "sector.created" | "sector.updated" | "shift.created" | "shift.updated" | "event.sectors_adopted" | "question.created"; entityType: "Shift" | "Sector" | "Event" | "EventQuestion"; entityId: string; changes?: LogChanges }
+type Logged = { action: "event.created" | "sector.created" | "sector.updated" | "shift.created" | "shift.updated" | "event.sectors_adopted" | "question.created"; entityType: "Shift" | "Sector" | "Event" | "EventQuestion"; entityId: string; changes?: LogChanges }
 
 export type ApplyInput = { organizationId: string; eventId: string | null; proposalId: string; revision: number; digest: string; notify: boolean; actor: LogActor; now?: Date }
 
@@ -86,15 +86,16 @@ export async function applyProposal(db: Db, input: ApplyInput): Promise<ApplyRes
 
       let eventId = input.eventId
       const first = checked.operations[0]
+      const logs: Logged[] = []
       if (eventId === null) {
         if (first.op !== "create_event") throw new ProposalApplyError(409, PROPOSAL_MOVED)
         const org: { timeZone: string | null } | null = await tx.organization.findUnique({ where: { id: input.organizationId }, select: { timeZone: true } })
         const made = await createEventRecord(tx, input.organizationId, newEventData(first, orgTimeZone(org)))
         if (!made.ok) throw new ProposalApplyError(409, made.error)
         eventId = made.event.id
+        logs.push({ action: "event.created", entityType: "Event", entityId: eventId, changes: { title: { from: null, to: made.event.title } } })
       }
 
-      const logs: Logged[] = []
       const payloads: NotificationPayload[] = []
       const refs = new Map<string, string>()
       let created = 0, editedCount = 0, sectors = 0, questions = 0
@@ -179,7 +180,7 @@ export async function applyProposal(db: Db, input: ApplyInput): Promise<ApplyRes
   }
 
   for (const { action, ...l } of outcome.logs) {
-    await logEvent({ eventId: outcome.eventId, actor: input.actor, action: action satisfies "sector.created" | "sector.updated" | "shift.created" | "shift.updated" | "event.sectors_adopted" | "question.created", ...l })
+    await logEvent({ eventId: outcome.eventId, actor: input.actor, action: action satisfies "event.created" | "sector.created" | "sector.updated" | "shift.created" | "shift.updated" | "event.sectors_adopted" | "question.created", ...l })
   }
   await logEvent({
     eventId: outcome.eventId, actor: input.actor, action: "proposal.applied", entityType: "McpChangeProposal", entityId: input.proposalId,

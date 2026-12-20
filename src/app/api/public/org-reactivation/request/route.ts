@@ -11,6 +11,10 @@ import { deliverAfterResponse, enqueueNotifications } from "@/lib/notifications/
 import { canSelfReactivate, REACTIVATION_LINK_HOURS } from "@/lib/org-reactivation"
 import { isOrgAccountRole } from "@/lib/permissions"
 import { withResponseFloor } from "@/lib/response-floor"
+import { takeRecipientBudget } from "@/lib/password-recovery"
+import { alertRefusedAtRequest, recipientSourceWindowKey, recipientWindowKey, sendLimits } from "@/lib/notifications/send-limits"
+import { recordLimitHit } from "@/lib/notifications/limit-hits"
+import { bumpPlatformCounter } from "@/lib/usage-stats"
 
 /**
  * « Réactiver mon espace » (#811), step 1: an address. When it belongs to an active administrator
@@ -23,7 +27,8 @@ export async function POST(req: Request) {
 }
 
 async function handle(req: Request): Promise<Response> {
-  const rl = await rateLimit(getClientIp(req), "org-reactivation", 5, 60 * 60 * 1000)
+  const source = getClientIp(req)
+  const rl = await rateLimit(source, "org-reactivation", 5, 60 * 60 * 1000)
   if (!rl.ok) return NextResponse.json({ ok: true })
 
   const { email } = await req.json().catch(() => ({}))
@@ -50,7 +55,12 @@ async function handle(req: Request): Promise<Response> {
 
   // The token and the email carrying it commit together. The email has no organisation: every
   // email of a deactivated organisation is refused at send time (#814), and this one must go.
-  const outboxIds = await prisma.$transaction(async (tx) => {
+  // The per-recipient cap is taken here, before the link is replaced (#1792, as SEC-002 for the
+  // password): over it, the link already received keeps working and no email is queued. This
+  // source's share first, so one network cannot use the whole budget of a known address.
+  const outcome = await prisma.$transaction(async (tx) => {
+    if (!(await takeRecipientBudget(tx, recipientSourceWindowKey(admin.email, source, "org_reactivation"), sendLimits().recipientPerSourcePerHour))) return "over_source_cap" as const
+    if (!(await takeRecipientBudget(tx, recipientWindowKey(admin.email, "org_reactivation"), sendLimits().recipientPerHour))) return "over_cap" as const
     await tx.adminUser.update({
       where: { id: admin.id },
       data: { orgReactivationTokenHash: hashToken(secret), orgReactivationExpiresAt: expiresAt },
@@ -62,7 +72,13 @@ async function handle(req: Request): Promise<Response> {
       data: { adminName: admin.name, organizationName: admin.organization!.name, reactivateUrl, hours: REACTIVATION_LINK_HOURS },
     }], tx)
   })
-  deliverAfterResponse(outboxIds)
+  if (Array.isArray(outcome)) deliverAfterResponse(outcome)
+  if (outcome === "over_cap") {
+    // Counted like an email dropped at delivery: the operator's limit page and alert.
+    await bumpPlatformCounter("emails_dropped")
+    await recordLimitHit({ organizationId: null, limit: "recipient_per_hour", kind: "org_reactivation", outcome: "refused" })
+    await alertRefusedAtRequest(null, "org_reactivation", admin.email)
+  }
 
   return NextResponse.json({ ok: true })
 }
