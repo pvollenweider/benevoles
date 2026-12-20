@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 // Workload protection (#1171) runs on Postgres (src/__integration__/workload-policy.int.test.ts): off here.
+const logOrgEvent = vi.hoisted(() => vi.fn(async () => "orglog-1"))
+vi.mock("@/lib/org-log", () => ({ logOrgEvent }))
 vi.mock("@/lib/workload-guard", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/workload-guard")>()),
   lockWorkloadShared: vi.fn(), lockVolunteerRows: vi.fn(), readWorkloadGate: vi.fn(async () => ({ kind: "off" })),
@@ -10,6 +12,7 @@ vi.mock("@/lib/workload-guard", async (importOriginal) => ({
 // server links the registration to that member, email or not, and never creates a new one. The
 // volunteer is then told by email (#916), except without email, for oneself or a past shift.
 const m = vi.hoisted(() => ({
+  inTransaction: false,
   volunteerFindFirst: vi.fn(),
   volunteerCreate: vi.fn(),
   registrationCreate: vi.fn(),
@@ -46,7 +49,10 @@ vi.mock("@/lib/auth-guard", () => ({
       shiftDecline: { deleteMany: vi.fn(async () => ({ count: 0 })) },
       $queryRaw: vi.fn(),
       adminUser: { findFirst: m.adminFindFirst },
-      $transaction: async (fn: (tx: unknown) => unknown) => fn(db),
+      $transaction: async (fn: (tx: unknown) => unknown) => {
+        m.inTransaction = true
+        try { return await fn(db) } finally { m.inTransaction = false }
+      },
     }
     return { organizationId: "org-a", session: { user: { id: "adm-1", email: m.sessionEmail, role: "admin", organizationId: "org-a" } }, db }
   }),
@@ -135,11 +141,19 @@ describe("POST /api/admin/registrations with a chosen member (#914)", () => {
   })
 
   it("creates a new person from the typed names, trimmed", async () => {
-    m.volunteerCreate.mockResolvedValue({ id: "mem-new", firstName: "Chloé", lastName: "Roy", email: null })
+    let createdInTransaction = false
+    m.volunteerCreate.mockImplementation(async () => {
+      createdInTransaction = m.inTransaction
+      return { id: "mem-new", firstName: "Chloé", lastName: "Roy", email: null }
+    })
     const { POST } = await import("@/app/api/admin/registrations/route")
     const res = await POST(post({ volunteerId: "", firstName: " Chloé ", lastName: "Roy" }))
     expect(res.status).toBe(201)
     expect(m.volunteerCreate.mock.calls[0][0].data).toMatchObject({ firstName: "Chloé", lastName: "Roy", organizationId: "org-a" })
+    // Inside the transaction, after the shifts are locked: a refusal there leaves no member (#1800).
+    expect(createdInTransaction).toBe(true)
+    // Logged like a member added from the members page (#1800).
+    expect(logOrgEvent).toHaveBeenCalledWith(expect.objectContaining({ action: "member.created", entityType: "Member", entityId: "mem-new" }))
   })
 })
 

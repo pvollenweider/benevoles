@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useState, useEffect, useCallback, useId } from "react"
+import { useState, useEffect, useCallback, useId, useRef } from "react"
 import { SEND_BATCHES_ANCHOR, type ActivityBatch } from "@/lib/send-batches"
 
 const LINK = "font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
@@ -59,6 +59,8 @@ export const ACTION_LABEL: Record<string, string> = {
   "organization.notifications_updated": "a modifié les paramètres des emails",
   // #1077: says whose address became the reply-to without writing it in the log.
   "organization.reply_to_defaulted": "a activé son compte : son adresse email est devenue l'adresse de réponse de l'organisation",
+  "organization.settings_updated": "a modifié les paramètres de l'organisation",
+  "organization.slug_alias_deleted": "a supprimé une ancienne adresse de l'organisation : les liens qui l'utilisaient ne mènent plus nulle part",
   "organization.logo_updated": "a changé le logo de l'organisation",
   "organization.logo_removed": "a retiré le logo de l'organisation",
   // #1168: joining or leaving the beta; neither changes an event.
@@ -104,6 +106,9 @@ export default function ActivityLog() {
   const [announcement, setAnnouncement] = useState("")
 
   const filterId = useId()
+  // Order guard (#1798): a filter change starts a new list; an answer for an older filter, or a
+  // « Charger plus » sent before the change, arriving late, is dropped.
+  const listSeq = useRef(0)
 
   const fetchPage = useCallback(async (cursor?: string) => {
     const params = new URLSearchParams()
@@ -117,12 +122,19 @@ export default function ActivityLog() {
   useEffect(() => {
     // Deferred a tick: calling setState synchronously as the very first thing an effect does
     // forces a same-commit re-render — see the identical pattern in EventLogExplorer.tsx.
+    const seq = ++listSeq.current
     queueMicrotask(() => {
+      // The previous filter's list and cursor go: « Charger plus » never sends the new filter
+      // with the old cursor, and a failed load never leaves the old list under the new filter.
+      setEntries([])
+      setNextCursor(null)
+      setLoadingMore(false)
       setLoading(true)
       setError(null)
       setLoadMoreError(null)
       fetchPage()
         .then((d) => {
+          if (seq !== listSeq.current) return
           setEntries(d.entries)
           setNextCursor(d.nextCursor)
           // Cleared first: two consecutive identical announcements otherwise leave the live
@@ -134,20 +146,22 @@ export default function ActivityLog() {
           })
         })
         .catch(() => {
+          if (seq !== listSeq.current) return
+          // The list is empty now, so the alert below renders and speaks: no second announcement.
           setError("Impossible de charger le journal d'activité.")
-          setAnnouncement("")
-          requestAnimationFrame(() => { setAnnouncement("Impossible de charger le journal d'activité.") })
         })
-        .finally(() => setLoading(false))
+        .finally(() => { if (seq === listSeq.current) setLoading(false) })
     })
   }, [fetchPage])
 
   async function loadMore() {
     if (!nextCursor) return
+    const seq = listSeq.current
     setLoadingMore(true)
     setLoadMoreError(null)
     try {
       const d = await fetchPage(nextCursor)
+      if (seq !== listSeq.current) return
       setEntries((prev) => [...prev, ...d.entries])
       setNextCursor(d.nextCursor)
       setAnnouncement("")
@@ -155,11 +169,12 @@ export default function ActivityLog() {
         setAnnouncement(`${d.entries.length} entrée${d.entries.length > 1 ? "s" : ""} supplémentaire${d.entries.length > 1 ? "s" : ""} chargée${d.entries.length > 1 ? "s" : ""}.`)
       })
     } catch {
+      if (seq !== listSeq.current) return
       setLoadMoreError("Impossible de charger la suite du journal.")
       setAnnouncement("")
       requestAnimationFrame(() => { setAnnouncement("Impossible de charger la suite du journal.") })
     } finally {
-      setLoadingMore(false)
+      if (seq === listSeq.current) setLoadingMore(false)
     }
   }
 

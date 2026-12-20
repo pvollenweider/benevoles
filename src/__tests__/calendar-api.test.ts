@@ -48,6 +48,22 @@ describe("GET /api/public/registrations/[token]/calendar", () => {
     expect(body.split("BEGIN:VEVENT")).toHaveLength(3)
   })
 
+  it("never puts the personal link in the file: entries link to the event's page, else the organisation's", async () => {
+    const unfold = (t: string) => t.replace(/\r\n[ \t]/g, "")
+    m.findFirst.mockResolvedValue({ volunteerId: "v1", eventId: "e1", event: { ...event, slug: "fete", publicStatus: "published" } })
+    m.findMany.mockResolvedValue([reg("r1")])
+    const { GET } = await import("@/app/api/public/registrations/[token]/calendar/route")
+    const published = unfold(await (await GET(get(), params)).text())
+    expect(published).not.toContain("/my/")
+    expect(published).not.toContain("tok")
+    expect(published).toMatch(/URL:https?:\/\/[^\s]*fete/)
+
+    m.findFirst.mockResolvedValue({ volunteerId: "v1", eventId: "e1", event: { ...event, slug: "fete", publicStatus: "draft" } })
+    const draft = unfold(await (await GET(get(), params)).text())
+    expect(draft).not.toContain("/my/")
+    expect(draft).not.toMatch(/URL:[^\s]*fete/)
+  })
+
   it("restricts to one registration with ?registration=, still within this volunteer", async () => {
     m.findFirst.mockResolvedValue({ volunteerId: "v1", eventId: "e1", event })
     m.findMany.mockResolvedValue([reg("r2")])

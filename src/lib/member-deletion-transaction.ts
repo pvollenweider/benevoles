@@ -32,7 +32,7 @@ import {
   type BulkDeletionResult,
 } from "./member-bulk-deletion"
 import { deactivateMemberRecord } from "./member-deactivation-transaction"
-import { cancelOutboxForDeletedMember } from "./outbox-deletion-cancel"
+import { cancelOutboxForDeletedMember, openPendingOutbox, type OpenedPendingOutbox } from "./outbox-deletion-cancel"
 import type { LogActor } from "./event-log"
 
 /** The org-scoped client's transaction, and the delegates the shared write needs. */
@@ -73,10 +73,12 @@ export async function deleteMemberRecord(
   organizationId: string,
   actor: LogActor,
   member: { id: string; email: string | null },
+  // A bulk deletion's pending rows, opened once for its whole batch (#1854).
+  pending?: OpenedPendingOutbox,
 ): Promise<number> {
   // NotificationOutbox has no FK to Volunteer (only the sealed payload knows the recipient), so
   // cascading delete can't reach it — cancel what's still pending for this member first.
-  const cancelledOutboxIds = await cancelOutboxForDeletedMember(tx, organizationId, { volunteerId: member.id, email: member.email })
+  const cancelledOutboxIds = await cancelOutboxForDeletedMember(tx, organizationId, { volunteerId: member.id, email: member.email }, pending)
 
   await tx.volunteer.delete({ where: { id: member.id } })
 
@@ -168,8 +170,10 @@ export async function runBulkMemberDeletion(
       const countById = new Map(counts.map((row) => [row.volunteerId, row._count._all]))
 
       const partition = partitionMembersForBulkDeletion(batch, members, countById)
+      // The organisation's pending emails, read and decrypted once for the batch (#1854).
+      const pending = partition.deletable.length > 0 ? await openPendingOutbox(tx, organizationId) : []
       for (const member of partition.deletable) {
-        await deleteMemberRecord(tx, organizationId, actor, member)
+        await deleteMemberRecord(tx, organizationId, actor, member, pending)
       }
 
       const deactivated: string[] = []
