@@ -25,6 +25,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Disponibilité** : une panne de la base de données ne redémarre plus tous les serveurs de l'application ; ils restent en place et reprennent le trafic dès que la base répond (#1870).
 - **Contrôles avant mise en ligne** : chaque proposition de changement construit et lance l'image de production, et la vérification après déploiement demande aussi une adresse inconnue (404 attendu) et la version Markdown d'une page (#1867).
 - **Tâches planifiées (Kubernetes)** : un appel à l'application qui ne répond jamais se termine au bout d'un délai, au lieu de bloquer toutes les exécutions suivantes (emails, rappels, rebonds, nettoyage) (#1866).
 - **Page de confirmation et page personnelle** : le message de confirmation de l'événement est mis en forme par le serveur ; les deux pages chargent moins de code sur téléphone (#1864).
