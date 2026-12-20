@@ -19,6 +19,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Modifié
 
+- **Code** : l'échappement HTML, les pluriels et la normalisation des adresses email sont définis une seule fois au lieu d'être recopiés (#1892).
 - **Code** : la liste des statuts d'une inscription encore en cours est lue à un seul endroit au lieu d'être recopiée dans six fichiers (#1890).
 - **Tests** : les rappels personnalisés, la lecture d'un lien de refus de créneau et la couche HTTP du connecteur MCP ont leurs tests unitaires (#1886).
 - **Code** : une règle d'accès inactive et contradictoire est retirée de la configuration de connexion ; toutes les règles d'accès aux pages d'administration restent au même endroit (#1884).
