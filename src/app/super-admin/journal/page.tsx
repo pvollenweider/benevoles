@@ -3,7 +3,7 @@
 
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
-import { auth } from "@/auth"
+import { requestSession } from "@/lib/request-session"
 import { prisma } from "@/lib/prisma"
 import { RETENTION_DAYS } from "@/lib/retention"
 import { operatorActionLabel } from "@/lib/operator-log"
@@ -20,7 +20,7 @@ const SHOWN = 200
  * and the sign-up block list. Read only; an entry outlives its space (src/lib/operator-log.ts).
  */
 export default async function OperatorJournalPage() {
-  const session = await auth()
+  const session = await requestSession()
   if (!session?.user) redirect("/admin/login")
   if (session.user.role !== "super_admin") redirect("/admin/login")
 

@@ -49,6 +49,7 @@ export const PERSONAL_API_PREFIXES = [
 export const NOT_PERSONAL_API_ROUTES = [
   "/api/health",
   "/api/health/ready",
+  "/api/health/live",
   "/api/public/events",
   "/api/public/[eventSlug]",
   "/api/public/organizations/[id]/logo",

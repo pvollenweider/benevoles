@@ -13,8 +13,10 @@ import { compareCodeUnits } from "./sort-order"
  * Enforcement of the workload protection (#1171), server only: what every assignment path calls
  * inside its own transaction. The rules are in src/lib/workload-policy.ts.
  *
- * Locks (Codex, PR 1), in the global order: the event's workload lock first, then the shifts
- * (`lockShifts`, ORDER BY id), then the volunteers (ORDER BY id), then the rows written.
+ * Locks (Codex, PR 1), in the global order: the event's workload lock first, then the event row
+ * (KEY SHARE, taken by `lockShifts` itself since #1852; FOR SHARE or FOR UPDATE where a path needs
+ * more), then the shifts (`lockShifts`, ORDER BY id), then the volunteers (ORDER BY id), then the
+ * registrations (ORDER BY id), then the swap requests, then the rows written.
  * - Every transaction that creates or moves a commitment takes the SHARED advisory lock of the
  *   event as its very first statement (`lockWorkloadShared`), then reads the policy: even when
  *   protection looks off, so that a policy write cannot slip between the read and the commit.

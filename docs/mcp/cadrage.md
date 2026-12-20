@@ -95,7 +95,7 @@ Serveur MCP dans l'application Next.js, sur une route dédiée, appelant les fon
   - un nouveau consentement efface les codes et jetons de l'accès existant (sinon une famille volée revivait après un changement de mot de passe) ;
   - un outil absent de `TOOL_SCOPES` est refusé (« Unknown tool ») et un test vérifie que chaque outil enregistré y figure ;
   - une requête MCP ne contient qu'un message JSON-RPC (pas de lot) : un appel, un contrôle de droit, une ligne de journal ;
-  - nettoyage quotidien des codes et jetons échus et du journal (`pruneMcpAuthorisations`, règles dans `src/lib/retention.ts`) ;
+  - nettoyage quotidien des codes et jetons échus et du journal (`pruneMcpAuthorisations`, règles dans `src/lib/retention.ts`) : un jeton de renouvellement déjà utilisé part une fois échu, une famille entière quand plus aucun de ses jetons de renouvellement n'est valable, en une requête ;
   - corps des requêtes lus avec une limite en octets ;
   - rotation du jeton de renouvellement et émission de la nouvelle paire dans une même transaction ;
   - une erreur d'autorisation s'affiche chez nous, avec un lien de retour, au lieu d'une redirection automatique ;

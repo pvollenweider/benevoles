@@ -56,7 +56,19 @@ export default function EventLogExplorer({ eventId, initialSince = "" }: { event
   const replayPanelRef = useRef<HTMLDivElement>(null)
   const storyPanelRef = useRef<HTMLDivElement>(null)
 
+  // Order guard (#1798): each list asked for (a filter change, or « Charger plus ») gets a number;
+  // a filter change makes the pages of the previous filter stale, and their late answers are dropped.
+  const listSeq = useRef(0)
+
   const fetchEntries = useCallback(async (cursor?: string) => {
+    const seq = cursor ? listSeq.current : ++listSeq.current
+    const stale = () => seq !== listSeq.current
+    // A new filter's list drops the previous list and cursor: « Chargement… » shows, and
+    // « Charger plus » never sends the new filter with the old cursor.
+    if (!cursor) {
+      setNextCursor(null)
+      setEntries([])
+    }
     setLoading(true)
     setError(null)
     const params = logQueryParams({ entityType, actorType, action, since, until }, cursor)
@@ -65,6 +77,7 @@ export default function EventLogExplorer({ eventId, initialSince = "" }: { event
       const res = await fetch(`/api/admin/events/${eventId}/log?${params}`)
       if (!res.ok) throw new Error("Erreur de chargement")
       const data = await res.json()
+      if (stale()) return
       setEntries((prev) => (cursor ? [...prev, ...data.entries] : data.entries))
       setShiftLabels((prev) => (cursor ? { ...prev, ...data.shiftLabels } : data.shiftLabels))
       setNextCursor(data.nextCursor)
@@ -76,11 +89,12 @@ export default function EventLogExplorer({ eventId, initialSince = "" }: { event
         setAnnouncement(loadedAnnouncement(data.entries.length, Boolean(cursor)))
       })
     } catch {
+      if (stale()) return
       setError("Impossible de charger le journal. Réessayez.")
       setAnnouncement("")
       requestAnimationFrame(() => { setAnnouncement("Impossible de charger le journal. Réessayez.") })
     } finally {
-      setLoading(false)
+      if (!stale()) setLoading(false)
     }
   }, [eventId, entityType, actorType, action, since, until])
 
