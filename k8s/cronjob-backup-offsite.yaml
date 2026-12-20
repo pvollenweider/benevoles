@@ -91,7 +91,7 @@ spec:
                 secretName: rclone-config
           containers:
             - name: offsite-sync
-              image: rclone/rclone:1.68
+              image: rclone/rclone:1.76
               securityContext:
                 allowPrivilegeEscalation: false
                 capabilities:
