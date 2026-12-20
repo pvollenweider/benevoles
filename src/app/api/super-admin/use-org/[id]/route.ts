@@ -9,6 +9,7 @@ import { cookies } from "next/headers"
 import { canonicalRedirect, orgSwitchUrl, safeAdminNext } from "@/lib/admin-next"
 import { configuredAppUrl } from "@/lib/urls"
 import { superAdminOrgCookie } from "@/lib/super-admin-org-cookie"
+import { logOperator, organizationTarget } from "@/lib/operator-log"
 
 /**
  * Picks the organization a super admin works in (superAdminOrgCookie), then opens `next` when it is a
@@ -24,8 +25,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (guard instanceof NextResponse) return guard
 
   const { id } = await params
-  const org = await prisma.organization.findUnique({ where: { id }, select: { id: true } })
+  const org = await prisma.organization.findUnique({ where: { id }, select: { id: true, name: true, slug: true } })
   if (!org) return notFoundResponse("Organisation non trouvée")
+
+  // Working in an organisation gives the operator its members' data: each entry leaves a trace in
+  // the operator's journal, which outlives the organisation. Written before the cookie is set, so
+  // no entry is possible without its line.
+  await logOperator(prisma, { action: "organization.entered", actor: guard.session.user, entityType: "Organization", entityId: id, target: organizationTarget(org) })
 
   const cookieStore = await cookies()
   const cookie = superAdminOrgCookie()

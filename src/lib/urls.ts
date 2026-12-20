@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { apexLinkBase } from "@/lib/apex-links"
-import { siteName } from "@/lib/site"
+import { isHostedService, siteName } from "@/lib/site"
 import { trimEndChars } from "./trim-chars"
 
 /**
@@ -36,8 +36,8 @@ export function orgPageApexBase(): string | null {
 }
 
 /** What an organisation's footer (PublicFooter, `event` and `embed`) needs from the server. */
-export function orgPageFooterSite(): { apexBase: string | null; name: string } {
-  return { apexBase: orgPageApexBase(), name: siteName() }
+export function orgPageFooterSite(): { apexBase: string | null; name: string; hosted: boolean } {
+  return { apexBase: orgPageApexBase(), name: siteName(), hosted: isHostedService() }
 }
 
 /** The apex (marketing and documentation) base URL, e.g. https://www.benevol.app. */

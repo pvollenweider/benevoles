@@ -158,9 +158,10 @@ describe("POST /api/admin/registrations on an event collecting availability (#11
     const { POST } = await import("@/app/api/admin/registrations/route")
     expect((await POST(post())).status).toBe(201)
     expect(m.requestRead).not.toHaveBeenCalled()
-    // Only the shifts, for the full or closed check (AUTHZ-15).
-    expect(m.queryRaw).toHaveBeenCalledTimes(1)
-    expect(String(m.queryRaw.mock.calls[0][0].join("?"))).toContain('FROM "Shift"')
+    // Only the shifts, for the full or closed check (AUTHZ-15), after their event's key lock (#1852).
+    expect(m.queryRaw).toHaveBeenCalledTimes(2)
+    expect(String(m.queryRaw.mock.calls[0][0].join("?"))).toContain('FOR KEY SHARE')
+    expect(String(m.queryRaw.mock.calls[1][0].join("?"))).toContain('FROM "Shift"')
   })
 })
 

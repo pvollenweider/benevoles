@@ -57,6 +57,11 @@ export const NOTIFIED_COMMITTED_STATUSES = ["active", "requested"] as const
  */
 export async function lockShifts(tx: Pick<Tx, "$queryRaw">, shiftIds: string[]): Promise<void> {
   if (shiftIds.length === 0) return
+  // The events first (#1852), as every other path takes them: a registration's foreign key takes
+  // this same KEY SHARE lock on its event, and taking it after the shifts crossed the sector
+  // changes, which lock the event FOR UPDATE and then write its shifts. KEY SHARE never waits for
+  // an ordinary update of the event (title, dates), only for one that locks it FOR UPDATE.
+  await tx.$queryRaw`SELECT e.id FROM "Event" e WHERE e.id IN (SELECT "eventId" FROM "Shift" WHERE id = ANY(${shiftIds}::text[])) ORDER BY e.id FOR KEY SHARE`
   await tx.$queryRaw`SELECT id FROM "Shift" WHERE id = ANY(${shiftIds}::text[]) ORDER BY id FOR UPDATE`
 }
 

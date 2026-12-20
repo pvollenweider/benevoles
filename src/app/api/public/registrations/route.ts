@@ -13,6 +13,7 @@ import { groupsConfirmation, queueAddedShiftsConfirmation } from "@/lib/notifica
 import { cancelPolicySentence } from "@/lib/cancel-deadline"
 import { rateLimit, getClientIp } from "@/lib/rate-limit"
 import { logEvent } from "@/lib/event-log"
+import { placementCounts, type PlacementCountsDb } from "@/lib/signup-placement-counts"
 import { reportError } from "@/lib/report-error"
 import {
   BOOKED_STATUSES,
@@ -123,6 +124,14 @@ const schema = z.object({
   rosterNoticeVersion: z.string().max(40).optional(),
 })
 
+/**
+ * The sign-up transaction (#1838). A waiting sign-up gives up on the locks after
+ * SIGNUP_LOCK_TIMEOUT_MS; this bounds the work itself. A selection of hundreds of shifts (a season
+ * of recurring ones) took about 1.8 s for 500 on a local database, so the default 5 seconds left a
+ * thousand-shift selection to fail after doing all its work.
+ */
+const SIGNUP_TRANSACTION = { timeout: 15_000 } as const
+
 export async function POST(req: Request) {
   const rl = await rateLimit(getClientIp(req), "registrations", 20, 60 * 60 * 1000)
   if (!rl.ok) {
@@ -197,7 +206,8 @@ export async function POST(req: Request) {
 
   const shifts = await prisma.shift.findMany({
     where: { id: { in: shiftIds }, eventId, status: { in: ["open"] } },
-    include: { registrations: { where: { status: { in: [...OCCUPYING_STATUSES] } } } },
+    // Counted only (#1840): the ids, never the rows with their comments, phones and tokens.
+    include: { registrations: { where: { status: { in: [...OCCUPYING_STATUSES] } }, select: { id: true } } },
   })
 
   if (shifts.length !== shiftIds.length) return invalidShifts()
@@ -625,21 +635,17 @@ export async function POST(req: Request) {
         // Places first, for every shift (a full one is refused whatever the address), then created
         // only when nothing stands in the way.
         const placements: { shift: (typeof current)[number]; placement: Exclude<ReturnType<typeof planPlacement>, { status: "full" }> }[] = []
+        // Two queries for the whole selection, not two per shift (#1838): the shifts stay locked
+        // while they run, and a large selection must not hold them for seconds.
+        const { occupiedByShift, maxWaitingByShift } = await placementCounts(tx as unknown as PlacementCountsDb, current.map((s) => s.id), notPending)
         for (const shift of current) {
-          const occupied = await tx.registration.count({
-            where: { shiftId: shift.id, status: { in: [...OCCUPYING_STATUSES] }, ...notPending },
-          })
-          const maxPos = await tx.registration.aggregate({
-            where: { shiftId: shift.id, status: { in: ["waiting", "offered"] } },
-            _max: { waitingPosition: true },
-          })
           const placement = planPlacement({
             capacity: shift.capacity,
-            occupied,
+            occupied: occupiedByShift.get(shift.id) ?? 0,
             // Through a shift share link (#1386), no waitlist entry: a full shift is refused, the
             // same « complet » answer as a full shift without a waitlist.
             waitlistEnabled: shiftShareLink ? false : shift.waitlistEnabled,
-            maxWaitingPosition: maxPos._max.waitingPosition,
+            maxWaitingPosition: maxWaitingByShift.get(shift.id) ?? null,
             requiresApproval: shift.requiresApproval,
           })
           if (placement.status === "full") throw new ShiftFullError(shift.id, shift.label)
@@ -788,31 +794,27 @@ export async function POST(req: Request) {
             releasedShiftIds: replacedPending.shiftIds,
           }
         }
-        const created = []
-        for (const { shift, placement } of placements) {
-          created.push(
-            await tx.registration.create({
-              data: {
-                linkEmailedAt: new Date(), // the confirmation email carries the link (#376)
-                eventId,
-                shiftId: shift.id,
-                volunteerId,
-                source: "public_form",
-                comment,
-                phone: phone?.trim() || null,
-                ...registrationToken.data(tokens.get(shift.id)!),
-                status: placement.status,
-                waitingPosition: placement.status === "waiting" ? placement.waitingPosition : null,
-                // Proof of acceptance (#569): same hash and instant for every registration this
-                // sign-up creates.
-                charterAcceptedHash: charterHash,
-                charterAcceptedAt,
-                groupLinkId: groupLink?.id ?? null,
-                shiftShareLinkId: shiftShareLink?.id ?? null,
-              },
-            })
-          )
-        }
+        // One INSERT for the whole selection (#1838), rows returned in the order given.
+        const created = await tx.registration.createManyAndReturn({
+          data: placements.map(({ shift, placement }) => ({
+            linkEmailedAt: new Date(), // the confirmation email carries the link (#376)
+            eventId,
+            shiftId: shift.id,
+            volunteerId,
+            source: "public_form",
+            comment,
+            phone: phone?.trim() || null,
+            ...registrationToken.data(tokens.get(shift.id)!),
+            status: placement.status,
+            waitingPosition: placement.status === "waiting" ? placement.waitingPosition : null,
+            // Proof of acceptance (#569): same hash and instant for every registration this
+            // sign-up creates.
+            charterAcceptedHash: charterHash,
+            charterAcceptedAt,
+            groupLinkId: groupLink?.id ?? null,
+            shiftShareLinkId: shiftShareLink?.id ?? null,
+          })),
+        })
         // Taking a shift removes a « Je ne peux pas » answer for it (#1303), in the same commit.
         await clearShiftDeclines(tx, volunteerId, created.map((r) => r.shiftId))
         // Shifts added to an event where the volunteer already holds a place or a request (#1191):
@@ -896,7 +898,7 @@ export async function POST(req: Request) {
           await tx.questionAnswer.deleteMany({ where: { volunteerId, questionId: { in: writes.clear } } })
         }
         return { registrations: created, volunteerId, createdNow, matchErased, outboxIds, updates: null, rosterChange, releasedShiftIds: replacedPending.shiftIds }
-      })
+      }, SIGNUP_TRANSACTION)
       break
     } catch (e) {
       // The member found before the transaction lost the submitted address meanwhile
