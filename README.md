@@ -265,25 +265,35 @@ src/
 ├── app/
 │   ├── page.tsx                          # Accueil : page du produit (domaine principal), événements publiés (sous-domaine d'org)
 │   ├── [eventSlug]/                      # Page publique d'un événement (org = sous-domaine) ; [pageSlug]/, success/
-│   ├── my/[token]/                       # Lien personnel du bénévole
+│   ├── my/[token]/                       # Lien personnel du bénévole pour un événement
+│   ├── mes-inscriptions/[token]/         # Lien personnel du bénévole pour toute l'organisation
+│   ├── disponibilites/[token]/           # Disponibilités datées d'un événement
+│   ├── confirmation/[token]/             # Confirmation de l'adresse email d'une inscription
 │   ├── leader/[token]/                   # Lien personnel d'un responsable de secteur
 │   ├── waitlist/[token]/confirm/         # Confirmation d'une place de liste d'attente
+│   ├── inscription/                      # Inscription d'une organisation en libre-service
 │   ├── doc/, fonctionnalites/, accessibilite/   # Pages de contenu rendues depuis les .md (src/lib/doc-pages.ts)
 │   ├── legal/                            # Politique de confidentialité, conditions d'utilisation
 │   ├── product-updates/unsubscribed/     # Désabonnement des nouveautés produit
 │   ├── admin/                            # Administration d'une organisation
 │   │   ├── dashboard/, events/, members/, search/, account/
-│   │   ├── settings/                     # admins/ (équipe, nom, slug, convention, fuseau), notifications/, message-templates/, activity/
-│   │   └── login, forgot-password, reset-password, accept-invite/
-│   ├── super-admin/                      # organizations/, health/ (santé du service), product-updates/, profile/
+│   │   ├── settings/                     # admins/ (équipe, nom, slug, convention, fuseau), notifications/, message-templates/, activity/, assistants/
+│   │   ├── assistants/autoriser/         # Consentement du connecteur MCP
+│   │   ├── front-desk/                   # Accès accueil limité à un événement
+│   │   ├── two-factor/                   # Second facteur du super admin
+│   │   └── login, forgot-password, reset-password, accept-invite/, keep/, reactivate/
+│   ├── super-admin/                      # organizations/, health/ (santé du service), product-updates/, profile/, stats/, journal/, blocklist/, inactivity/, beta/, video-feedback/, use-org/
+│   ├── .well-known/                      # Métadonnées OAuth du connecteur MCP
 │   └── api/
 │       ├── admin/                        # API protégée par org
 │       ├── super-admin/                  # API super admin
 │       ├── public/                       # API publique (inscriptions, liens personnels, push…)
 │       ├── cron/                         # reminders, outbox, bounces, cleanup, release-check, heartbeat
 │       ├── health/                       # Sonde Kubernetes (SELECT 1)
+│       ├── mcp/                          # Connecteur MCP : documentation publique (docs/) et organisateur
+│       ├── oauth/                        # Jetons et révocation OAuth du connecteur MCP
 │       └── auth/                         # NextAuth
-├── components/                           # admin/, public/, super-admin/, DayTimeline.tsx (timeline publique)
+├── components/                           # admin/, public/, super-admin/, workload/, second-factor/, videos/, DayTimeline.tsx (timeline publique)
 ├── lib/
 │   ├── auth-guard.ts, permissions.ts     # Gardes d'accès et rôles
 │   ├── prisma-org.ts                     # Client Prisma scopé par organisation (getOrgClient)
@@ -292,7 +302,7 @@ src/
 │   ├── env.ts, production-guards.ts      # Validation des variables au démarrage
 │   ├── retention.ts                      # Durées de conservation (source unique)
 │   └── …                                 # Règles métier (waitlist, gantt-utils, push, rate-limit…)
-├── proxy.ts                              # Sous-domaine → en-tête x-org-slug, premier filtre d'auth
+├── proxy.ts                              # Sous-domaine → en-tête x-org-slug, redirections vers www, variante .md, premier filtre d'auth
 ├── __tests__/                            # Tests de routes ; security/ : isolation cross-tenant
 └── __integration__/                      # Tests sur un vrai PostgreSQL (npm run test:integration)
 prisma/                                   # schema.prisma, migrations/, seed.ts
