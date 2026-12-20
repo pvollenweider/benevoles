@@ -9,8 +9,8 @@ import { isOwnerRole, lastOwnerProblem, ORG_ACCOUNT_ROLE_WHERE, ORG_TEAM_ROLE_WH
  * Changes to an organisation's team that can take away an owner (#469): a level change and a
  * removal. The organisation keeps at least one active owner, and two owners acting at the same
  * moment (each demoting or removing the other) must not both pass that check: each change locks
- * the organisation's row first, then reads the target and counts the owners, then writes, all in
- * one transaction. The second change waits for the first to commit and counts what it left.
+ * the target's row and the organisation's row first, then reads the target and counts the owners,
+ * then writes, all in one transaction. The second change waits for the first to commit and counts what it left.
  */
 
 export type TeamChangeRefusal = { ok: false; status: 400 | 404; error: string }
@@ -25,7 +25,14 @@ export const LAST_ACTIVE_ADMIN = "Impossible de retirer le dernier organisateur 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Tx = any
 
-async function lockOrganization(tx: Tx, organizationId: string): Promise<void> {
+/**
+ * The target account's row, then the organisation's (#1852): the order an activation and a
+ * refusal take them (src/lib/account-activation-server.ts, org-refusal-server.ts). Locking the
+ * organisation first crossed an invitee accepting at the moment their role changed. Two owners
+ * acting on each other each lock their own target, then wait for the organisation in turn.
+ */
+async function lockTargetThenOrganization(tx: Tx, organizationId: string, adminId: string): Promise<void> {
+  await tx.$queryRaw`SELECT 1 FROM "AdminUser" WHERE "id" = ${adminId} AND "organizationId" = ${organizationId} FOR UPDATE`
   await tx.$queryRaw`SELECT 1 FROM "Organization" WHERE "id" = ${organizationId} FOR UPDATE`
 }
 
@@ -38,7 +45,7 @@ export async function changeAdminRole(
   role: OrgRole,
 ): Promise<RoleChangeResult> {
   return prisma.$transaction(async (tx: Tx): Promise<RoleChangeResult> => {
-    await lockOrganization(tx, organizationId)
+    await lockTargetThenOrganization(tx, organizationId, id)
     // An owner or organiser of the team only: a front-desk account (#1142) or an attached super
     // admin account is never changed from here (it reads as an unknown account).
     const target = await tx.adminUser.findFirst({ where: { id, organizationId, ...ORG_TEAM_ROLE_WHERE }, select: { id: true, role: true, isActive: true } })
@@ -57,7 +64,7 @@ export async function removeOrgAdmin(
   actorEmail: string | null | undefined,
 ): Promise<RemovalResult> {
   return prisma.$transaction(async (tx: Tx): Promise<RemovalResult> => {
-    await lockOrganization(tx, organizationId)
+    await lockTargetThenOrganization(tx, organizationId, id)
     // Same: the team's removal never deletes a front-desk account (#1142) or a super admin account.
     const target = await tx.adminUser.findFirst({ where: { id, organizationId, ...ORG_TEAM_ROLE_WHERE }, select: { id: true, email: true, role: true, isActive: true } })
     if (!target) return { ok: false, status: 404, error: ADMIN_NOT_FOUND }

@@ -27,7 +27,7 @@ export const publicEventInclude = {
     // Every spot taken counts, a pending request or a waitlist offer included (#484): the page
     // agrees with the placement the server will make.
     // The place's name (#1171, lot 2): read by the recap's travel check, said in its messages.
-    include: { registrations: { where: { status: { in: [...OCCUPYING_STATUSES] } } }, place: { select: { name: true } } },
+    include: { registrations: { where: { status: { in: [...OCCUPYING_STATUSES] } }, select: { id: true } }, place: { select: { name: true } } },
     orderBy: [{ date: "asc" }, { displayOrder: "asc" }, { startTime: "asc" }],
   },
   // Sectors (#1469): read only to group the shifts when the event chose it (`publicSectorsOf`).

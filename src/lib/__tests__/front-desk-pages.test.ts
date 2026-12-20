@@ -70,23 +70,13 @@ describe("frontDeskRedirect", () => {
   })
 })
 
-// The edge-safe `authorized` callback (src/auth.config.ts) has no role rule: a Response returned
-// there is sent by the next-auth wrapper without the proxy's handle(), so it would skip the
-// canonical-host redirects and the security headers. The front-desk redirect is in handle() only.
-describe("authConfig.callbacks.authorized has no front-desk rule", () => {
-  const authorized = authConfig.callbacks!.authorized!
-  const run = (role: string | undefined, pathname: string) =>
-    authorized({ auth: role === undefined ? null : ({ user: { role } } as never), request: { nextUrl: new URL(`https://fete.example.org${pathname}`) } as never })
-
-  it("never answers with a Response, whatever the role and the page", async () => {
-    for (const role of ["front_desk", "admin", "organizer", "super_admin"]) {
-      for (const page of ["/admin/dashboard", "/admin/events/evt-1/day-of", "/admin/front-desk", "/admin/login", "/super-admin/organizations", "/"]) {
-        expect(await run(role, page), `${role} ${page}`).toBe(true)
-      }
-    }
-    expect(await run(undefined, "/admin/dashboard")).toBe(false)
-    expect(await run(undefined, "/admin/login")).toBe(true)
-    expect(await run(undefined, "/")).toBe(true)
+// src/auth.config.ts has no `authorized` callback (#1884): the proxy passes its own handler to
+// auth(), so next-auth ignores a boolean from it, and a Response from it would be sent without the
+// proxy's handle(), skipping the canonical-host redirects and the security headers. Every access
+// rule, the front-desk redirect included, is in handle().
+describe("authConfig has no authorized callback", () => {
+  it("leaves every access decision to the proxy's handle()", () => {
+    expect(authConfig.callbacks?.authorized).toBeUndefined()
   })
 
   it("its source does not mention the role or build a redirect", () => {

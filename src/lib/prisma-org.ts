@@ -63,19 +63,24 @@ const isEventOwned = (m: string): m is EventOwnedModel => (EVENT_OWNED as readon
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyArgs = Record<string, any>
+/**
+ * The client the ownership checks read with: the base client, or the caller's transaction
+ * (#1848), so a check sees the rows the transaction wrote and uses its connection.
+ */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const delegate = (model: ScopedModel): any => (prisma as any)[model]
+type CheckClient = any
+const delegate = (checks: CheckClient, model: ScopedModel) => checks[model]
 
 function orgFilter(model: ScopedModel, organizationId: string): AnyArgs {
   return isDirect(model) ? { organizationId } : { event: { organizationId } }
 }
 
-async function ownerOf(model: ScopedModel, where: AnyArgs): Promise<string | null | undefined> {
+async function ownerOf(checks: CheckClient, model: ScopedModel, where: AnyArgs): Promise<string | null | undefined> {
   if (isDirect(model)) {
-    const row = await delegate(model).findUnique({ where, select: { organizationId: true } })
+    const row = await delegate(checks, model).findUnique({ where, select: { organizationId: true } })
     return row ? row.organizationId : undefined
   }
-  const row = await delegate(model).findUnique({ where, select: { event: { select: { organizationId: true } } } })
+  const row = await delegate(checks, model).findUnique({ where, select: { event: { select: { organizationId: true } } } })
   return row ? row.event.organizationId : undefined
 }
 
@@ -83,10 +88,10 @@ function eventIdOf(data: AnyArgs): string | undefined {
   return data.eventId ?? data.event?.connect?.id
 }
 
-async function assertEventsOwned(eventIds: (string | undefined)[], organizationId: string, model: string, operation: string) {
+async function assertEventsOwned(checks: CheckClient, eventIds: (string | undefined)[], organizationId: string, model: string, operation: string) {
   const ids = [...new Set(eventIds)]
   if (ids.some((id) => !id)) throw new TenantAccessError(model, operation)
-  const count = await prisma.event.count({ where: { id: { in: ids as string[] }, organizationId } })
+  const count = await checks.event.count({ where: { id: { in: ids as string[] }, organizationId } })
   if (count !== ids.length) throw new TenantAccessError(model, operation)
 }
 
@@ -95,11 +100,11 @@ async function assertEventsOwned(eventIds: (string | undefined)[], organizationI
  * event and an admin account besides: a grant of this organisation on another one's event, or
  * for another one's account, must not be creatable through this client.
  */
-async function assertGrantTargetsOwned(rows: AnyArgs[], organizationId: string, model: string, operation: string) {
-  await assertEventsOwned(rows.map(eventIdOf), organizationId, model, operation)
+async function assertGrantTargetsOwned(checks: CheckClient, rows: AnyArgs[], organizationId: string, model: string, operation: string) {
+  await assertEventsOwned(checks, rows.map(eventIdOf), organizationId, model, operation)
   const adminIds = [...new Set(rows.map((d): string | undefined => d.adminUserId ?? d.adminUser?.connect?.id))]
   if (adminIds.some((id) => !id)) throw new TenantAccessError(model, operation)
-  const count = await prisma.adminUser.count({ where: { id: { in: adminIds as string[] }, organizationId } })
+  const count = await checks.adminUser.count({ where: { id: { in: adminIds as string[] }, organizationId } })
   if (count !== adminIds.length) throw new TenantAccessError(model, operation)
 }
 
@@ -122,71 +127,130 @@ function assertGrantDataImmutable(data: unknown, model: string, operation: strin
   }
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Query = (a: any) => Promise<unknown>
+
+/**
+ * One operation of a tenant model, constrained to the organisation (see the header). `checks` is
+ * the client the ownership reads go through: the base client outside a transaction, the
+ * transaction itself inside one (#1848).
+ */
+async function scopedOperation(organizationId: string, checks: CheckClient, m: ScopedModel, operation: string, args: unknown, query: Query) {
+  const model = m.charAt(0).toUpperCase() + m.slice(1)
+  if (!isDirect(m) && !isEventOwned(m)) return query(args)
+  const a = (args ?? {}) as AnyArgs
+
+  if (m === "adminEventAccess") {
+    if (operation === "update" || operation === "updateMany" || operation === "updateManyAndReturn") assertGrantDataImmutable(a.data, model, operation)
+    // The update side of an upsert, checked whether or not the row exists yet.
+    if (operation === "upsert") assertGrantDataImmutable(a.update, model, operation)
+  }
+
+  if (MULTI_ROW_OPS.includes(operation)) {
+    a.where = a.where ? { AND: [a.where, orgFilter(m, organizationId)] } : orgFilter(m, organizationId)
+    return query(a)
+  }
+
+  if (UNIQUE_OPS.includes(operation)) {
+    const owner = await ownerOf(checks, m, a.where)
+    if (owner === organizationId) return query(a)
+    if (owner === undefined && operation === "upsert") {
+      // Row doesn't exist yet: the upsert will create it — same rules as create.
+      if (m === "adminEventAccess") await assertGrantTargetsOwned(checks, [a.create ?? {}], organizationId, model, operation)
+      if (isDirect(m)) a.create = { ...a.create, organizationId }
+      else await assertEventsOwned(checks, [eventIdOf(a.create)], organizationId, model, operation)
+      return query(a)
+    }
+    if (operation === "findUnique") return null
+    throw new TenantAccessError(model, operation)
+  }
+
+  if (CREATE_OPS.includes(operation)) {
+    const rows: AnyArgs[] = Array.isArray(a.data) ? a.data : [a.data]
+    if (m === "adminEventAccess") await assertGrantTargetsOwned(checks, rows, organizationId, model, operation)
+    if (isDirect(m)) {
+      const forced = rows.map((d) => ({ ...d, organizationId }))
+      a.data = Array.isArray(a.data) ? forced : forced[0]
+    } else {
+      await assertEventsOwned(checks, rows.map(eventIdOf), organizationId, model, operation)
+    }
+    return query(a)
+  }
+
+  // Any other operation on a tenant model is refused rather than silently unscoped.
+  throw new TenantAccessError(model, operation)
+}
+
+/** The operation, then the organisation's activity (#811) for its own meaningful writes. */
+async function scopedWithActivity(organizationId: string, checks: CheckClient, m: ScopedModel, operation: string, args: unknown, query: Query) {
+  if (isMeaningfulWrite(m, operation) || (m === ("organization" as string) && operation === "update")) {
+    const result = await scopedOperation(organizationId, checks, m, operation, args, query)
+    void touchOrgActivity(organizationId)
+    return result
+  }
+  return scopedOperation(organizationId, checks, m, operation, args, query)
+}
+
+const lowerModel = (model: string) => model.charAt(0).toLowerCase() + model.slice(1)
+
+/**
+ * A transaction client of the base client, constrained like the scoped client (#1848). A Prisma
+ * transaction client cannot be extended (no `$extends`), so each model's operations are wrapped
+ * here and go through the same `scopedOperation`, with the transaction as the checks client: a
+ * check sees the rows written earlier in the same transaction, and needs no second connection
+ * from the pool while the transaction holds one. Anything else (raw queries, models outside the
+ * tenant lists) is the transaction's own.
+ */
+export function scopeTransaction<T extends object>(organizationId: string, tx: T): T {
+  const models = new Map<string, unknown>()
+  return new Proxy(tx, {
+    get(target, prop, receiver) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const value = Reflect.get(target, prop, receiver) as any
+      if (typeof prop !== "string" || prop.startsWith("$") || !value || typeof value !== "object") {
+        return typeof value === "function" ? value.bind(target) : value
+      }
+      const m = lowerModel(prop) as ScopedModel
+      if (!isDirect(m) && !isEventOwned(m)) return value
+      if (!models.has(prop)) {
+        models.set(prop, new Proxy(value, {
+          get(delegateTarget, op, delegateReceiver) {
+            const fn = Reflect.get(delegateTarget, op, delegateReceiver)
+            if (typeof op !== "string" || typeof fn !== "function") return fn
+            return (args: unknown) => scopedWithActivity(organizationId, tx, m, op, args, (a) => fn.call(delegateTarget, a))
+          },
+        }))
+      }
+      return models.get(prop)
+    },
+  })
+}
+
 export function getOrgClient(organizationId: string) {
-  return prisma.$extends({
+  const client = prisma.$extends({
     name: "org-scoped",
     query: {
       $allModels: {
         async $allOperations({ model, operation, args, query }) {
-          const m = (model.charAt(0).toLowerCase() + model.slice(1)) as ScopedModel
-          // Meaningful activity of the organisation (#811): its own writes, after they succeed.
-          if (isMeaningfulWrite(m, operation) || (m === ("organization" as string) && operation === "update")) {
-            const result = await scoped(m, operation, args, query)
-            void touchOrgActivity(organizationId)
-            return result
-          }
-          return scoped(m, operation, args, query)
+          return scopedWithActivity(organizationId, prisma, lowerModel(model) as ScopedModel, operation, args, query)
         },
       },
     },
   })
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  async function scoped(m: ScopedModel, operation: string, args: unknown, query: (a: any) => Promise<unknown>) {
-    const model = m.charAt(0).toUpperCase() + m.slice(1)
-    if (!isDirect(m) && !isEventOwned(m)) return query(args)
-    const a = (args ?? {}) as AnyArgs
-
-    if (m === "adminEventAccess") {
-      if (operation === "update" || operation === "updateMany" || operation === "updateManyAndReturn") assertGrantDataImmutable(a.data, model, operation)
-      // The update side of an upsert, checked whether or not the row exists yet.
-      if (operation === "upsert") assertGrantDataImmutable(a.update, model, operation)
-    }
-
-    if (MULTI_ROW_OPS.includes(operation)) {
-      a.where = a.where ? { AND: [a.where, orgFilter(m, organizationId)] } : orgFilter(m, organizationId)
-      return query(a)
-    }
-
-    if (UNIQUE_OPS.includes(operation)) {
-      const owner = await ownerOf(m, a.where)
-      if (owner === organizationId) return query(a)
-      if (owner === undefined && operation === "upsert") {
-        // Row doesn't exist yet: the upsert will create it — same rules as create.
-        if (m === "adminEventAccess") await assertGrantTargetsOwned([a.create ?? {}], organizationId, model, operation)
-        if (isDirect(m)) a.create = { ...a.create, organizationId }
-        else await assertEventsOwned([eventIdOf(a.create)], organizationId, model, operation)
-        return query(a)
-      }
-      if (operation === "findUnique") return null
-      throw new TenantAccessError(model, operation)
-    }
-
-    if (CREATE_OPS.includes(operation)) {
-      const rows: AnyArgs[] = Array.isArray(a.data) ? a.data : [a.data]
-      if (m === "adminEventAccess") await assertGrantTargetsOwned(rows, organizationId, model, operation)
-      if (isDirect(m)) {
-        const forced = rows.map((d) => ({ ...d, organizationId }))
-        a.data = Array.isArray(a.data) ? forced : forced[0]
-      } else {
-        await assertEventsOwned(rows.map(eventIdOf), organizationId, model, operation)
-      }
-      return query(a)
-    }
-
-    // Any other operation on a tenant model is refused rather than silently unscoped.
-    throw new TenantAccessError(model, operation)
-  }
+  // An interactive transaction (#1848) runs on the base client, its operations wrapped by
+  // scopeTransaction: the ownership checks then run in the transaction. The array form keeps the
+  // scoped client's own queries, already built and checked one by one.
+  return new Proxy(client, {
+    get(target, prop, receiver) {
+      if (prop !== "$transaction") return Reflect.get(target, prop, receiver)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      return (arg: unknown, options?: any) => typeof arg === "function"
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        ? prisma.$transaction((tx) => (arg as (t: any) => Promise<unknown>)(scopeTransaction(organizationId, tx)), options)
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        : (target.$transaction as any)(arg, options)
+    },
+  })
 }
 
 export type OrgScopedPrisma = ReturnType<typeof getOrgClient>

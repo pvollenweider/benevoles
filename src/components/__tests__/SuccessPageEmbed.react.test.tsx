@@ -22,7 +22,7 @@ import { UNPROVEN_HEADING, UNPROVEN_TEXT } from "@/lib/signup-outcome"
 const registration = {
   volunteer: { firstName: "Aline", email: "aline@example.org" },
   registrations: [{ shift: { label: "Bar", date: "2030-06-01T00:00:00.000Z", startTime: "10:00" } }],
-  confirmationMessage: null,
+  confirmationHtml: null,
 }
 
 describe("success page — embedded (#948)", () => {

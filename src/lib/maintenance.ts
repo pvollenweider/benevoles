@@ -87,7 +87,7 @@ export function resetMaintenanceCache(): void {
  * would take it out of the service, and visitors would get the ingress's bare error instead of
  * the maintenance page. During a freeze the proxy answers them itself.
  */
-export const HEALTH_PATHS = ["/api/health", "/api/health/ready"]
+export const HEALTH_PATHS = ["/api/health", "/api/health/ready", "/api/health/live"]
 
 /** `Retry-After` when no return time is given, and its bounds when one is. */
 export const RETRY_AFTER_DEFAULT_S = 600

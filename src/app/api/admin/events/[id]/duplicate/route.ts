@@ -6,16 +6,16 @@ import { NextResponse } from "next/server"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { DEFAULT_COPY, duplicatedWorkload, duplicateOptionsSchema, duplicatePlan } from "@/lib/event-duplicate"
 import { addSectorLeader } from "@/lib/admin-registration-actions"
-import { adminActor } from "@/lib/event-log"
+import { adminActor, logEvent } from "@/lib/event-log"
 import { validationError, notFoundResponse } from "@/lib/api-error"
 import { deletedPosteNames } from "@/lib/leader-postes"
 import { canAdoptBeta } from "@/lib/beta-access"
 import { newEventShiftSwapsEnabled } from "@/lib/shift-swap-data"
 import { newEventSectorsEnabled } from "@/lib/sector-adoption"
 import { newEventWorkload } from "@/lib/workload-policy-data"
-import { workloadProtectionShipped } from "@/lib/workload-shipped"
 import { orgTimeZone } from "@/lib/time-zone"
 import { shiftViewSetting } from "@/lib/shift-view"
+import { EVENT_BUILD_TRANSACTION } from "@/lib/event-build-transaction"
 
 /**
  * Duplicates an event as a draft (#378): title, new start date (every date moves by the same
@@ -80,7 +80,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   // Workload protection (#1171): with the settings, the source's values (a new adoption, the zone
   // snapshotted again); else the organisation's values for a new event.
   const [workloadGate, newEventWorkloadValue] = await Promise.all([
-    workloadProtectionShipped() && source.workloadPolicy != null ? canAdoptBeta(organizationId, "workloadProtection") : false,
+    source.workloadPolicy != null ? canAdoptBeta(organizationId, "workloadProtection") : false,
     newEventWorkload(organizationId, source.organization),
   ])
   const workload = duplicatedWorkload(source, (parsed.data.copy?.settings ?? DEFAULT_COPY.settings), { gate: workloadGate, newEvent: newEventWorkloadValue, timeZone: orgTimeZone(source.organization) })
@@ -95,33 +95,36 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   // Shifts point to the copies of sectors and places by the plan's ids: written once those exist.
   const withSectors = plan.sectors.length > 0 || plan.places.length > 0
-  const newEvent = await db.event.create({
-    data: {
-      slug,
-      organizationId,
-      ...plan.event,
-      ...workload,
-      publicStatus: "draft",
-      // The unlisted choice is a deliberate decision per event, never copied.
-      isListed: true,
-      // With sectors (#1147), the shifts are written once the sectors exist (below): they point
-      // to them by the ids of the plan, and a nested write does not promise that order.
-      ...(withSectors ? { sectors: { create: plan.sectors }, places: { create: plan.places } } : { shifts: { create: plan.shifts } }),
-      pages: { create: plan.pages },
-      // One insert: a follow-up (#1016) points to its parent's copy, whose id the plan gave.
-      questions: { createMany: { data: plan.questions } },
-    },
-  })
+  // The event, its shifts and its recurring permanences in one transaction (#1848): all or
+  // nothing, never a half-built draft. The leaders follow once it is committed: each gets an email.
+  const newEvent = await db.$transaction(async (tx) => {
+    const newEvent = await tx.event.create({
+      data: {
+        slug,
+        organizationId,
+        ...plan.event,
+        ...workload,
+        publicStatus: "draft",
+        // The unlisted choice is a deliberate decision per event, never copied.
+        isListed: true,
+        // With sectors (#1147), the shifts are written once the sectors exist (below): they point
+        // to them by the ids of the plan, and a nested write does not promise that order.
+        ...(withSectors ? { sectors: { create: plan.sectors }, places: { create: plan.places } } : { shifts: { create: plan.shifts } }),
+        pages: { create: plan.pages },
+        // One insert: a follow-up (#1016) points to its parent's copy, whose id the plan gave.
+        questions: { createMany: { data: plan.questions } },
+      },
+    })
 
-  if (withSectors && plan.shifts.length > 0) await db.shift.createMany({ data: plan.shifts.map((s) => ({ ...s, eventId: newEvent.id })) })
+    if (withSectors && plan.shifts.length > 0) await tx.shift.createMany({ data: plan.shifts.map((s) => ({ ...s, eventId: newEvent.id })) })
 
-  // Recurring permanences (#866): the rule, then its regenerated shifts linked to it.
-  for (const { rule, shifts } of plan.recurrences) {
-    await db.$transaction(async (tx) => {
+    // Recurring permanences (#866): the rule, then its regenerated shifts linked to it.
+    for (const { rule, shifts } of plan.recurrences) {
       const created = await tx.shiftRecurrence.create({ data: { ...rule, eventId: newEvent.id } })
       await tx.shift.createMany({ data: shifts.map((s) => ({ ...s, eventId: newEvent.id, recurrenceId: created.id })) })
-    })
-  }
+    }
+    return newEvent
+  }, EVENT_BUILD_TRANSACTION)
 
   // Each leader gets a fresh link and their invite email, exactly as when added by hand.
   for (const leader of plan.leaders) {
@@ -132,5 +135,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     )
   }
 
+  await logEvent({ eventId: newEvent.id, actor: adminActor(session), action: "event.created", entityType: "Event", entityId: newEvent.id, changes: { title: { from: null, to: newEvent.title }, duplicatedFrom: { from: null, to: source.id } } })
   return NextResponse.json(newEvent, { status: 201 })
 }

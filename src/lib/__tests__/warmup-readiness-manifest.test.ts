@@ -21,7 +21,7 @@ function probe(name: string): Record<string, string> {
 describe("warm-up before readiness", () => {
   it("readiness waits for the warm-up, liveness does not", () => {
     expect(probe("readinessProbe").path).toBe("/api/health/ready")
-    expect(probe("livenessProbe").path).toBe("/api/health")
+    expect(probe("livenessProbe").path).toBe("/api/health/live")
   })
 
   it("the rolling update keeps the old pod until the new one is ready", () => {
