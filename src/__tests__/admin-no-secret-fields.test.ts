@@ -166,18 +166,6 @@ describe("registration routes never return the personal link's token (#1009)", (
     expectNoSecretFields(many)
   })
 
-  it("PATCH /api/admin/registrations/[id]: the updated registration", async () => {
-    m.db = {
-      registration: { findFirst: vi.fn(async () => ({ id: "r1", status: "active", comment: null })), update: answers(registrationRow), count: vi.fn(async () => 1) },
-      shift: { update: vi.fn() },
-    }
-    const { PATCH } = await import("@/app/api/admin/registrations/[id]/route")
-    const res = await PATCH(json("/api/admin/registrations/r1", "PATCH", { comment: "ok" }), params({ id: "r1" }))
-    expect(res.status).toBe(200)
-    const body = await res.json()
-    expect(body.shift.id).toBe("s1")
-    expectNoSecretFields(body)
-  })
 })
 
 describe("main admin lists carry no secret fields (#1009)", () => {

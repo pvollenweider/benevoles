@@ -6,7 +6,6 @@ import { COMMITTED_STATUSES } from "./registration-capacity"
 import { orgTimeZone } from "./time-zone"
 import { committedDuty, lockWorkloadExclusive, readWorkloadPerson, workloadGateOf, type WorkloadEventRow } from "./workload-guard"
 import { parsePersonalLimits } from "./workload-personal"
-import { workloadProtectionShipped } from "./workload-shipped"
 import {
   activePolicy, buildPolicy, checkPolicyValues, eventHorizon, evaluateWorkload, EXISTING_WARNING_SUGGESTIONS, newFindings, offDayApplies, parseWorkloadPolicy,
   policyChangeNeedsScan, policyValues, serviceDayExamples, WRITE_SECTIONS, workloadFindingMessage, WORKLOAD_BENCHMARKS, WORKLOAD_LIMIT_FIELDS,
@@ -98,7 +97,7 @@ export async function loadWorkloadPolicyState(db: Db, organizationId: string, ev
   if (!event) return null
   const parsed = parseWorkloadPolicy(event.workloadPolicy)
   const gate = workloadGateOf(event)
-  const adoptable = event.workloadProtectionEnabled || (workloadProtectionShipped() && (await canAdoptBeta(organizationId, "workloadProtection")))
+  const adoptable = event.workloadProtectionEnabled || (await canAdoptBeta(organizationId, "workloadProtection"))
   const findings = gate.kind === "on" ? await scanEventWorkload(db, eventId, gate.policy) : []
   return {
     enabled: event.workloadProtectionEnabled,
@@ -160,7 +159,7 @@ function snapshotZone(event: { workloadProtectionEnabled: boolean; workloadPolic
  * as the pages that show them (event settings, shifts page), enforced by their routes too.
  */
 export async function workloadProtectionOffered(organizationId: string, event: { workloadProtectionEnabled: boolean }): Promise<boolean> {
-  return event.workloadProtectionEnabled || (workloadProtectionShipped() && (await canAdoptBeta(organizationId, "workloadProtection")))
+  return event.workloadProtectionEnabled || (await canAdoptBeta(organizationId, "workloadProtection"))
 }
 
 export const WORKLOAD_NOT_OFFERED = "La protection des pauses et de la charge n'est pas proposée pour cette organisation."
@@ -211,7 +210,7 @@ export async function setWorkloadPolicy(db: Db, organizationId: string, eventId:
     if (outside) return { ok: false, status: 400, error: outside.message, problems: [outside] }
     // A new adoption (BE06): only while the capability is shipped and the beta gate allows it; an
     // event that has protection keeps it, and its values can still change, after an opt-out.
-    if (!event.workloadProtectionEnabled && !(workloadProtectionShipped() && (await canAdoptBeta(organizationId, "workloadProtection", tx)))) {
+    if (!event.workloadProtectionEnabled && !(await canAdoptBeta(organizationId, "workloadProtection", tx))) {
       return { ok: false, status: 403, error: WORKLOAD_NOT_ADOPTABLE }
     }
     const next = buildPolicy(checked.values, snapshotZone(event))
@@ -257,7 +256,7 @@ export function parseWorkloadDefault(value: unknown): WorkloadDefault | null {
  */
 export async function newEventWorkload(organizationId: string, org: { workloadPolicyDefault?: unknown; timeZone?: string | null } | null | undefined): Promise<{ workloadProtectionEnabled: boolean; workloadPolicy?: WorkloadPolicy }> {
   const def = parseWorkloadDefault(org?.workloadPolicyDefault)
-  if (!def || !workloadProtectionShipped() || !(await canAdoptBeta(organizationId, "workloadProtection"))) return { workloadProtectionEnabled: false }
+  if (!def || !(await canAdoptBeta(organizationId, "workloadProtection"))) return { workloadProtectionEnabled: false }
   return { workloadProtectionEnabled: def.enabled, workloadPolicy: buildPolicy(def.values, orgTimeZone(org)) }
 }
 

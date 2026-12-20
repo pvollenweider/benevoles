@@ -206,7 +206,7 @@ export const PERMISSIONS: Record<string, Partial<Record<Method, Level>>> = {
   "members/import": { POST: "organizer" },
   "members/import/preview": { POST: "organizer" },
   "registrations": { POST: "organizer" },
-  "registrations/[id]": { PATCH: "organizer", DELETE: "organizer" },
+  "registrations/[id]": { DELETE: "organizer" },
   "registrations/[id]/resend-link": { POST: "organizer" },
   "registrations/[id]/decision": { POST: "organizer" },
   "registrations/[id]/restore": { POST: "organizer" },

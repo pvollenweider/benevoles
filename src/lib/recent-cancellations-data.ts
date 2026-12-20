@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { OrgScopedPrisma } from "./prisma-org"
-import { OCCUPYING_STATUSES } from "./registration-capacity"
+import { LIVE_STATUSES, OCCUPYING_STATUSES } from "./registration-capacity"
 import { recentCancellations, type RecentCancellation } from "./registration-restore"
 import { spokenShift } from "./spoken-time"
 import { localDateTimeToUtc } from "./time-zone"
@@ -38,7 +38,7 @@ export async function loadRecentCancellations(db: OrgScopedPrisma, eventId: stri
       select: { entityId: true, actorType: true, changes: true, createdAt: true },
     }),
     db.registration.findMany({
-      where: { shiftId: { in: shiftIds }, status: { in: ["active", "waiting", "offered", "requested"] } },
+      where: { shiftId: { in: shiftIds }, status: { in: [...LIVE_STATUSES] } },
       select: { shiftId: true, volunteerId: true, status: true },
     }),
   ])

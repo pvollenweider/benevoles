@@ -15,7 +15,6 @@ vi.mock("@/lib/notifications", () => ({ sendNotification: vi.fn().mockResolvedVa
 const guard = vi.hoisted(() => ({ value: null as unknown }))
 vi.mock("@/lib/auth-guard", () => ({ requireOrgSession: async () => guard.value }))
 // Served as it will be once the capability ships; the beta gate itself is tested elsewhere.
-vi.mock("@/lib/workload-shipped", () => ({ workloadProtectionShipped: () => true }))
 vi.mock("@/lib/beta-access", async (orig) => ({ ...(await orig<typeof import("@/lib/beta-access")>()), canAdoptBeta: async () => true }))
 
 import { prisma } from "@/lib/prisma"

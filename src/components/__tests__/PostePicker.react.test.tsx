@@ -3,12 +3,13 @@
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react"
+import { render, screen, fireEvent, cleanup, waitFor, act } from "@testing-library/react"
 
 import ShiftEditor from "../admin/shifts/ShiftEditor"
 import ShiftSeriesForm from "../admin/ShiftSeriesForm"
 import ShiftRecurrenceForm from "../admin/ShiftRecurrenceForm"
 import type { RawShift } from "../admin/shifts/types"
+import { POSTE_HINT_DELAY_MS } from "../admin/shifts/PosteHint"
 
 // #1018: the poste field of the shift forms suggests the event's postes (every day) first, then
 // the examples; typing an existing poste says its settings apply and sends its stored spelling.
@@ -34,6 +35,12 @@ const raw = { normalizer: (s: string) => s }
 const visibleHint = (input: HTMLElement) => document.getElementById(input.getAttribute("aria-describedby") ?? "")
 const liveRegion = () => document.querySelector('[aria-live="polite"]')
 
+/** Runs the live region's settle delay on fake time: an absence asserted after it proves something
+ * whatever the delay is, and costs no real wait (#1878). */
+function pastSettleDelay() {
+  act(() => { vi.advanceTimersByTime(POSTE_HINT_DELAY_MS + 1) })
+}
+
 function options(input: HTMLElement): string[] {
   const list = document.getElementById(input.getAttribute("list") ?? "")
   return [...(list?.querySelectorAll("option") ?? [])].map((o) => o.getAttribute("value") ?? "")
@@ -47,6 +54,7 @@ describe("poste picker of the shift forms (#1018)", () => {
   afterEach(() => {
     cleanup()
     vi.unstubAllGlobals()
+    vi.useRealTimers()
   })
 
   const editor = (props: Partial<React.ComponentProps<typeof ShiftEditor>> = {}) => {
@@ -81,11 +89,17 @@ describe("poste picker of the shift forms (#1018)", () => {
     expect(liveRegion()?.textContent).toBe("")
   })
 
-  it("gives no hint for a new poste", async () => {
+  it("gives no hint for a new poste, even once typing settles", () => {
+    vi.useFakeTimers()
     const { input } = editor()
     fireEvent.change(input, { target: { value: "Parking" } })
-    await new Promise((r) => setTimeout(r, 600))
+    pastSettleDelay()
     expect(screen.queryByText(/Les paramètres du poste/)).not.toBeInTheDocument()
+    expect(liveRegion()?.textContent).toBe("")
+    // The same delay does say an existing poste: the absence above is not a too-short wait.
+    fireEvent.change(input, { target: { value: "accueil" } })
+    pastSettleDelay()
+    expect(liveRegion()?.textContent).toBe(HINT)
   })
 
   it("sends the existing poste's spelling, so the shift joins it", async () => {
@@ -98,10 +112,12 @@ describe("poste picker of the shift forms (#1018)", () => {
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ roleName: "Accueil", label: "Accueil" })
   })
 
-  it("gives no hint when editing a shift without changing its poste", async () => {
+  it("gives no hint when editing a shift without changing its poste", () => {
+    vi.useFakeTimers()
     editor({ editingId: "s9", initial: { roleName: "Accueil", date: "2026-07-04", startTime: "08:00", endTime: "09:00" } })
-    await new Promise((r) => setTimeout(r, 600))
+    pastSettleDelay()
     expect(screen.queryByText(/Les paramètres du poste/)).not.toBeInTheDocument()
+    expect(liveRegion()?.textContent).toBe("")
   })
 
   it("does the same in the series form", async () => {

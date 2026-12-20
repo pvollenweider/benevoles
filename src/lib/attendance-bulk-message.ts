@@ -1,13 +1,13 @@
 import type { AttendanceTransition } from "./attendance-state"
+import { pluralSuffix } from "./plural"
 
 /** One row of the bulk answer, as far as the sentence needs it. */
 export type BulkAttendanceRow = { changed: boolean; moved?: boolean; gone?: boolean }
 
-const plural = (n: number) => (n > 1 ? "s" : "")
 
 /** What was done to the rows that changed, by transition. */
 function doneSentence(transition: AttendanceTransition, n: number): string {
-  const s = plural(n)
+  const s = pluralSuffix(n)
   switch (transition) {
     case "check_in": return `${n} personne${s} marquée${s} présente${s}.`
     case "undo_check_in": return `Présence annulée pour ${n} personne${s}.`
@@ -31,7 +31,7 @@ export function bulkAttendanceMessage(transition: AttendanceTransition, requeste
   const changed = rows.filter((r) => r.changed).length
   const unchanged = Math.max(0, requested - changed)
   const elsewhere = rows.some((r) => !r.changed && (r.moved || r.gone))
-  const s = plural(unchanged)
+  const s = pluralSuffix(unchanged)
 
   if (changed === 0) {
     if (!elsewhere) {

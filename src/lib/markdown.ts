@@ -26,14 +26,8 @@
 import { normalizeVariables, splitVariables } from "./message-variables"
 import { marked, Renderer, type Tokens } from "marked"
 import DOMPurify from "isomorphic-dompurify"
+import { escapeHtml } from "./html-escape"
 
-function escapeHtml(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-}
 
 const HEADING_SIZES: Record<number, string> = {
   1: "1.5em", 2: "1.3em", 3: "1.15em", 4: "1em", 5: "0.9em", 6: "0.85em",

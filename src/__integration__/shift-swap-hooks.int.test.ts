@@ -14,7 +14,6 @@ vi.mock("@/lib/notifications", () => ({ sendNotification: vi.fn().mockResolvedVa
 const guard = vi.hoisted(() => ({ value: null as unknown }))
 vi.mock("@/lib/auth-guard", () => ({ requireOrgSession: async () => guard.value }))
 // The personal page's view is served once the capability ships; read here as it will be.
-vi.mock("@/lib/shift-swap-gate", () => ({ swapsShipped: () => true }))
 
 import { prisma } from "@/lib/prisma"
 import { getOrgClient } from "@/lib/prisma-org"

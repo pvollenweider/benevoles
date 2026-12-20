@@ -14,10 +14,8 @@ import { isReservedOrgSlug, RESERVED_SLUG_ERROR } from "@/lib/org-subdomain"
 import { parseHourRateInput } from "@/lib/volunteer-hour-value"
 import { canAdoptBeta } from "@/lib/beta-access"
 import { SWAPS_NOT_ADOPTABLE } from "@/lib/shift-swap-data"
-import { swapsShipped } from "@/lib/shift-swap-gate"
 import { SECTORS_CLOSED_ERROR } from "@/lib/sectors"
 import { WORKLOAD_NOT_ADOPTABLE } from "@/lib/workload-policy-data"
-import { workloadProtectionShipped } from "@/lib/workload-shipped"
 import { checkPolicyValues, WRITE_SECTIONS } from "@/lib/workload-policy"
 import { Prisma } from "@/generated/prisma/client"
 import { MARKDOWN_TEXT_MAX, tooLongMessage } from "@/lib/text-limits"
@@ -117,7 +115,7 @@ export async function PATCH(req: Request) {
   // Shift swaps for the next new events (#1174, beta): on needs the capability open for the
   // organisation (and shipped); off is always possible. No existing event changes.
   if (typeof body.shiftSwapsDefault === "boolean") {
-    if (body.shiftSwapsDefault && !(swapsShipped() && (await canAdoptBeta(organizationId, "shiftSwaps")))) {
+    if (body.shiftSwapsDefault && !(await canAdoptBeta(organizationId, "shiftSwaps"))) {
       return NextResponse.json({ error: SWAPS_NOT_ADOPTABLE }, { status: 403 })
     }
     updates.shiftSwapsDefault = body.shiftSwapsDefault
@@ -131,7 +129,7 @@ export async function PATCH(req: Request) {
     if (value === null) {
       updates.workloadPolicyDefault = Prisma.DbNull
     } else {
-      if (!(workloadProtectionShipped() && (await canAdoptBeta(organizationId, "workloadProtection")))) {
+      if (!(await canAdoptBeta(organizationId, "workloadProtection"))) {
         return NextResponse.json({ error: WORKLOAD_NOT_ADOPTABLE }, { status: 403 })
       }
       const checked = checkPolicyValues(value?.values, WRITE_SECTIONS)

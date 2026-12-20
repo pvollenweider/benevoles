@@ -24,7 +24,6 @@ vi.mock("@/lib/workload-guard", async (importOriginal) => ({
 // Swap requests (#1174) ended by the hooks: tested on Postgres (src/__integration__/shift-swaps.int.test.ts).
 vi.mock("@/lib/shift-swap-server", async (orig) => ({ ...(await orig<typeof import("@/lib/shift-swap-server")>()), endSwapsIn: vi.fn(), endSwapsAfter: vi.fn(), decideSwap: vi.fn() }))
 // The capability is shipped by the lot with the pages: the routes are exercised as if it were.
-vi.mock("@/lib/shift-swap-gate", () => ({ swapsShipped: () => true }))
 
 // ── Shared mocks ──────────────────────────────────────────────────────────────
 
@@ -1542,16 +1541,9 @@ describe("Shifts — cross-tenant isolation", () => {
 describe("Registrations — cross-tenant isolation", () => {
   beforeEach(() => vi.clearAllMocks())
 
-  it("PATCH /api/admin/registrations/[id] returns 404 for org-B registration", async () => {
-    const { PATCH } = await import("@/app/api/admin/registrations/[id]/route")
-    setupGuard()
-
-    const res = await PATCH(
-      makeRequest("/api/admin/registrations/reg-b", "PATCH", { status: "cancelled" }),
-      params("reg-b"),
-    )
-    expect(res.status).toBe(404)
-    expect(prismaMock.registration.update).not.toHaveBeenCalled()
+  it("/api/admin/registrations/[id] answers DELETE only: the in-place PATCH is gone (#1882)", async () => {
+    const route = await import("@/app/api/admin/registrations/[id]/route")
+    expect(Object.keys(route).filter((k) => /^[A-Z]+$/.test(k))).toEqual(["DELETE"])
   })
 
   it("DELETE /api/admin/registrations/[id] returns 404 for org-B registration", async () => {
