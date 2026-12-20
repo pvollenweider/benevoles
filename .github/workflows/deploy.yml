@@ -418,12 +418,14 @@ jobs:
             -n benevoles --timeout=300s
 
       # The public addresses, through Traefik, after the new pod took the traffic: they cross the
-      # NetworkPolicy like every visitor. A few retries for a slow first answer.
+      # NetworkPolicy like every visitor. A few retries for a slow first answer. The app's list
+      # (scripts/site-probe.mjs, #1867) also asks for an unknown address, which must answer 404 and
+      # not 500 (#941, #1413), and for a Markdown variant (#1452): known pages alone missed both.
       - name: Check the site through the NetworkPolicy
         run: |
+          node scripts/site-probe.mjs https://www.benevol.app --attempts 6 --delay-ms 10000
           fail=0
-          for url in https://www.benevol.app/api/health/ready https://www.benevol.app/ \
-            https://www.benevol.app/admin/login https://medias.benevol.app/healthz; do
+          for url in https://medias.benevol.app/healthz; do
             code=000
             for i in 1 2 3 4 5 6; do
               code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$url" || true)

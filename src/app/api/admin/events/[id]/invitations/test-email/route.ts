@@ -8,6 +8,7 @@ import { sendMemberInvite } from "@/lib/notification-helpers"
 import { rateLimit } from "@/lib/rate-limit"
 import { INVITE_TEST_LIMIT, INVITE_TEST_RATE_ERROR, INVITE_TEST_WINDOW_MS, inviteTestFailure } from "@/lib/invite-test-email"
 import { z } from "zod"
+import { formatCalendarDay } from "@/lib/utils"
 
 const schema = z.object({
   email: z.string().email(),
@@ -43,7 +44,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     memberName: "Prénom Nom",
     organizationName: event.organization.name,
     eventTitle: event.title,
-    eventDate: event.startDate.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }),
+    eventDate: formatCalendarDay(event.startDate),
     eventLocation: event.location,
     orgSlug: event.organization.slug,
     eventSlug: event.slug,

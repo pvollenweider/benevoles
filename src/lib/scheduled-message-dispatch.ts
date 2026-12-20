@@ -4,6 +4,7 @@
 import { prisma } from "./prisma"
 import { getOrgClient } from "./prisma-org"
 import { enqueueBatch } from "./notifications/outbox"
+import { BULK_SEND_TRANSACTION } from "./notifications/bulk-send-transaction"
 import { buildTargetedMessage } from "./targeted-message-build"
 import { audienceSchema, messagePushPayload } from "./targeted-message"
 import { renderVariables, sendProblems } from "./message-template"
@@ -138,7 +139,7 @@ async function dispatchOne(id: string, now: Date, deferPush?: DispatchOptions["d
     )
     await tx.scheduledMessage.update({ where: { id }, data: { targetedMessageId: history.id } })
     return history.id
-  })
+  }, BULK_SEND_TRANSACTION)
 
   // The push only complements the email (#468), as for an immediate send.
   if (sm.push && pushDevices > 0) {
