@@ -30,6 +30,17 @@ export async function llmsSources(full = false): Promise<LlmsSources | null> {
  * serves each page's Markdown variant (src/lib/markdown-request.ts).
  */
 export function loadLlmsSources(full = false): LlmsSources {
+  // About 25 files and the CHANGELOG, in the image (#1850): read once per variant in production,
+  // not on every `.md` request the proxy answers. Read again each time in development.
+  if (process.env.NODE_ENV !== "production") return readLlmsSources(full)
+  const kept = cachedSources.get(full) ?? readLlmsSources(full)
+  cachedSources.set(full, kept)
+  return kept
+}
+
+const cachedSources = new Map<boolean, LlmsSources>()
+
+function readLlmsSources(full: boolean): LlmsSources {
   const read = (file: string) => fs.readFileSync(path.join(/*turbopackIgnore: true*/ process.cwd(), file), "utf-8")
   // /llms.txt needs the presentation only; /llms-full.txt loads every page's text.
   const pages: LlmsPageSource[] = full

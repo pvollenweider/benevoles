@@ -109,7 +109,7 @@ vi.mock("@/lib/prisma", async () => {
       findFirst: m.txRegFindFirst,
       findMany: m.txRegFindMany,
       count: m.txRegCount,
-      aggregate: m.txRegAggregate,
+      groupBy(this: unknown, a: unknown) { return import("./helpers/signup-batch-queries").then((h) => h.groupByViaCount(this, a)) }, createManyAndReturn(this: unknown, a: unknown) { return import("./helpers/signup-batch-queries").then((h) => h.createManyViaCreate(this, a)) }, aggregate: m.txRegAggregate,
       create: m.txRegCreate,
       updateMany: m.txRegUpdateMany,
     },

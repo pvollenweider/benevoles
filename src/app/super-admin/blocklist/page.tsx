@@ -3,7 +3,7 @@
 
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
-import { auth } from "@/auth"
+import { requestSession } from "@/lib/request-session"
 import { prisma } from "@/lib/prisma"
 import BlocklistManager from "@/components/super-admin/BlocklistManager"
 import SignupSwitch from "@/components/super-admin/SignupSwitch"
@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: "Inscriptions et blocage" }
 
 /** The self-service sign-up's controls (#810): the « Inscriptions fermées » switch and the block list. */
 export default async function BlocklistPage() {
-  const session = await auth()
+  const session = await requestSession()
   if (!session?.user) redirect("/admin/login")
   if (session.user.role !== "super_admin") redirect("/admin/login")
   const signupState = await readSignupSwitch()
