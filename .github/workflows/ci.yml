@@ -136,6 +136,75 @@ jobs:
           # « Re-run all jobs » builds again and replaces it.
           overwrite: true
 
+  # The production image itself (#1867): the Dockerfile, the standalone server, the copied content
+  # files, the prisma CLI overlay and the entrypoint, run read-only like in Kubernetes. The E2E
+  # jobs run `next start` on Ubuntu, which none of that goes through: #910, #941, #1413 and #1452
+  # all passed them and broke only once deployed.
+  image:
+    name: Production image (Docker, standalone)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      # Pull the mirrored Postgres image from GHCR.
+      packages: read
+    services:
+      postgres:
+        image: ghcr.io/pvollenweider/benevoles-ci/postgres:16-alpine
+        credentials:
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+        env:
+          POSTGRES_DB: benevoles_image
+          POSTGRES_USER: benevoles
+          POSTGRES_PASSWORD: benevoles
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U benevoles"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # The build job's throwaway, CI-only values.
+      AUTH_SECRET: ci-e2e-only-secret-not-used-anywhere-else-0000
+      TOKEN_ENCRYPTION_KEY: Y2ktZTJlLW9ubHktdG9rZW4ta2V5LTMyLWJ5dGVzISE=
+      DATABASE_URL: postgresql://benevoles:benevoles@localhost:5432/benevoles_image
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      AUTH_URL: http://localhost:3000
+      AUTH_TRUST_HOST: "true"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build the image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: false
+          load: true
+          tags: benevoles:ci
+          # Reads the layers main's deploys cached; writes none, so pull requests never evict them.
+          cache-from: type=gha
+      - name: Start it read-only, migrations included
+        # Same writable paths as k8s/deployment.yaml (emptyDir there, tmpfs here); the entrypoint
+        # waits for Postgres and applies the migrations with the image's own prisma CLI. The values
+        # come from the job's env (-e NAME passes them through).
+        run: |
+          docker run -d --name app --network host --read-only \
+            --tmpfs /tmp:mode=1777 \
+            --tmpfs /app/.next/cache:mode=1777 \
+            --tmpfs /app/.next/server/route-cache:mode=1777 \
+            -e DATABASE_URL -e AUTH_SECRET -e TOKEN_ENCRYPTION_KEY \
+            -e NEXT_PUBLIC_APP_URL -e AUTH_URL -e AUTH_TRUST_HOST \
+            benevoles:ci
+      - name: Probe it
+        # The deploy's list (scripts/site-probe.mjs): known pages, an unknown address (404, not
+        # 500) and a Markdown variant. Up to two minutes for the migrations and the first start.
+        run: node scripts/site-probe.mjs http://localhost:3000 --attempts 40 --delay-ms 3000
+      - name: Server log
+        if: always()
+        run: docker logs app 2>&1 | tail -200
+
   e2e:
     # Two shards of the suite, each with its own Postgres, Mailpit and seed (files split by
     # Playwright, --shard): the suite stays sequential inside a shard.

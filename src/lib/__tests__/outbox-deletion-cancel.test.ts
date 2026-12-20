@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, it, expect, vi } from "vitest"
-import { cancelOutboxForDeletedMember, MEMBER_DELETED_CANCEL_REASON, type OutboxDeletionCancelDb } from "../outbox-deletion-cancel"
+import { cancelOutboxForDeletedMember, MEMBER_DELETED_CANCEL_REASON, openPendingOutbox, type OutboxDeletionCancelDb } from "../outbox-deletion-cancel"
 
 vi.mock("@/lib/env", () => ({ env: { AUTH_SECRET: "a".repeat(32) } }))
 
@@ -49,5 +49,29 @@ describe("cancelOutboxForDeletedMember (#667)", () => {
     const ids = await cancelOutboxForDeletedMember(db, "org-1", { volunteerId: "vol-deleted", email: null })
     expect(ids).toEqual([])
     expect(updateMany).not.toHaveBeenCalled()
+  })
+})
+
+describe("a batch's pending emails, opened once (#1854)", () => {
+  it("reads and opens them once, then matches each member against that list, never reading again", async () => {
+    const { db, updateMany } = mockDb([
+      { id: "row-a", payload: { kind: "reminder_j2", volunteerId: "vol-a", recipient: {} } },
+      { id: "row-b", payload: { kind: "reminder_j2", volunteerId: "vol-b", recipient: {} } },
+      { id: "row-c", payload: { kind: "reminder_j2", volunteerId: "vol-c", recipient: {} } },
+    ])
+    const pending = await openPendingOutbox(db, "org-1")
+    expect(pending.map((r) => r.id)).toEqual(["row-a", "row-b", "row-c"])
+
+    expect(await cancelOutboxForDeletedMember(db, "org-1", { volunteerId: "vol-a", email: null }, pending)).toEqual(["row-a"])
+    expect(await cancelOutboxForDeletedMember(db, "org-1", { volunteerId: "vol-b", email: null }, pending)).toEqual(["row-b"])
+    expect(db.notificationOutbox.findMany).toHaveBeenCalledOnce()
+    expect(updateMany).toHaveBeenCalledTimes(2)
+    // A cancelled row leaves the list: the batch's next member never counts it again.
+    expect(pending.map((r) => r.id)).toEqual(["row-c"])
+  })
+
+  it("leaves out a row sealed with a key rotated away", async () => {
+    const { db } = mockDb([{ id: "row-x", payload: { enc: "not-valid-ciphertext" } }])
+    expect(await openPendingOutbox(db, "org-1")).toEqual([])
   })
 })

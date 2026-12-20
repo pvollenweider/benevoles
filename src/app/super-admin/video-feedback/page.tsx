@@ -3,7 +3,7 @@
 
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
-import { auth } from "@/auth"
+import { requestSession } from "@/lib/request-session"
 import { prisma } from "@/lib/prisma"
 import { RETENTION_DAYS } from "@/lib/retention"
 import { loadVideoCatalog } from "@/lib/video-catalog-load"
@@ -22,7 +22,7 @@ export const metadata: Metadata = { title: "Avis sur les vidéos" }
  * stays visible while it has answers, never merged into the new one.
  */
 export default async function VideoFeedbackPage({ searchParams }: { searchParams: Promise<{ tri?: string | string[] }> }) {
-  const session = await auth()
+  const session = await requestSession()
   if (!session?.user) redirect("/admin/login")
   if (session.user.role !== "super_admin") redirect("/admin/login")
 

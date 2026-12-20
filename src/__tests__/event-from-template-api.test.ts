@@ -16,7 +16,9 @@ describe("POST /api/admin/events/from-template", () => {
     vi.clearAllMocks()
     create.mockResolvedValue({ id: "evt-new" })
     findFirst.mockResolvedValue(null)
-    requireOrgSessionMock.mockResolvedValue({ db: { organization: { findUnique: vi.fn().mockResolvedValue({ shiftRosterDefault: true }) }, event: { create, findFirst } }, organizationId: "org-a", session: {} })
+    // One transaction builds the event (#1848): its callback runs on this same mock.
+    const db = { organization: { findUnique: vi.fn().mockResolvedValue({ shiftRosterDefault: true }) }, event: { create, findFirst }, $transaction: (fn: (tx: unknown) => unknown) => fn(db) }
+    requireOrgSessionMock.mockResolvedValue({ db, organizationId: "org-a", session: {} })
   })
 
   it("creates the draft and its shifts in one nested create", async () => {
@@ -31,6 +33,16 @@ describe("POST /api/admin/events/from-template", () => {
     expect(data.shifts.create).toHaveLength(10)
     expect(data.shifts.create[1]).toMatchObject({ roleName: "Bar", label: "Bar", startTime: "10:00", endTime: "13:00", capacity: 3, status: "open", displayOrder: 100 })
     expect(data.shifts.create[1].date.toISOString()).toBe("2026-08-01T00:00:00.000Z")
+  })
+
+  it("creates the event inside one transaction (#1848)", async () => {
+    const tx = vi.fn((fn: (t: unknown) => unknown, options?: unknown) => (void options, fn(db)))
+    const db = { organization: { findUnique: vi.fn().mockResolvedValue({ shiftRosterDefault: true }) }, event: { create, findFirst }, $transaction: tx }
+    requireOrgSessionMock.mockResolvedValue({ db, organizationId: "org-a", session: {} })
+    const { POST } = await import("@/app/api/admin/events/from-template/route")
+    expect((await POST(post({ templateId: "buvette", title: "Buvette", startDate: "2026-08-01" }))).status).toBe(201)
+    expect(tx).toHaveBeenCalledOnce()
+    expect(tx.mock.calls[0][1]).toEqual({ timeout: 30_000, maxWait: 10_000 })
   })
 
   it("suffixes the slug when it's taken and defaults the title to the template's", async () => {
