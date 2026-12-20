@@ -93,7 +93,7 @@ spec:
       containers:
         - name: nginx
           # The stable branch, which gets the security fixes (1.27 no longer does).
-          image: nginx:1.30-alpine
+          image: nginx:1.31-alpine
           ports:
             - containerPort: 8080
           # The nginx master starts as root and runs its workers as the nginx user (CHOWN, SETUID,
