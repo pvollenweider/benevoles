@@ -25,6 +25,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Nettoyage nocturne** : une étape en échec (par exemple la suppression d'une grande organisation) n'arrête plus toutes les suivantes ; elle est signalée, nommée dans le résumé du passage, et le passage apparaît en échec sur la page santé (#1832).
 - **Performances** : index sur les créneaux et les inscriptions d'un événement, sur les inscriptions d'un membre et sur la date des résultats d'envoi ; les listes, les suppressions en cascade et la purge nocturne ne parcourent plus des tables entières (#1830).
 - **Liens personnels** : le renvoi du lien, le lien de l'organisation, les notifications push et « Je ne peux pas » comptent leurs liens inconnus dans la même limite par adresse que la page personnelle, et refusent une adresse qui l'a épuisée, comme elle.
 - **Journal d'activité** : un propriétaire qui change les paramètres de l'organisation (nom, adresse, fuseau horaire, charte, réglages par défaut, valorisation) ou supprime une ancienne adresse laisse une entrée, avec l'ancienne et la nouvelle valeur (la charte par sa longueur) ; la création d'un événement, à la main, depuis un modèle, par copie ou par un assistant IA, apparaît dans son journal.
