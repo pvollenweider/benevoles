@@ -7,7 +7,8 @@ const guard = vi.hoisted(() => vi.fn())
 vi.mock("@/lib/auth-guard", () => ({ requireOrgSession: guard }))
 const addSectorLeader = vi.hoisted(() => vi.fn())
 vi.mock("@/lib/admin-registration-actions", () => ({ addSectorLeader }))
-vi.mock("@/lib/event-log", () => ({ adminActor: () => ({ type: "admin", id: "adm" }) }))
+const logEventMock = vi.hoisted(() => vi.fn())
+vi.mock("@/lib/event-log", () => ({ adminActor: () => ({ type: "admin", id: "adm" }), logEvent: logEventMock }))
 
 const shift = {
   roleName: "Cuisine", label: "Cuisine", description: null, date: new Date("2026-07-04T00:00:00Z"), startTime: "18:00", endTime: "22:00",

@@ -6,7 +6,7 @@ import { NextResponse } from "next/server"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { DEFAULT_COPY, duplicatedWorkload, duplicateOptionsSchema, duplicatePlan } from "@/lib/event-duplicate"
 import { addSectorLeader } from "@/lib/admin-registration-actions"
-import { adminActor } from "@/lib/event-log"
+import { adminActor, logEvent } from "@/lib/event-log"
 import { validationError, notFoundResponse } from "@/lib/api-error"
 import { deletedPosteNames } from "@/lib/leader-postes"
 import { canAdoptBeta } from "@/lib/beta-access"
@@ -132,5 +132,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     )
   }
 
+  await logEvent({ eventId: newEvent.id, actor: adminActor(session), action: "event.created", entityType: "Event", entityId: newEvent.id, changes: { title: { from: null, to: newEvent.title }, duplicatedFrom: { from: null, to: source.id } } })
   return NextResponse.json(newEvent, { status: 201 })
 }

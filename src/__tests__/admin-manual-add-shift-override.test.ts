@@ -3,6 +3,8 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest"
 // Workload protection (#1171) runs on Postgres (src/__integration__/workload-policy.int.test.ts): off here.
+const logOrgEvent = vi.hoisted(() => vi.fn(async () => "orglog-1"))
+vi.mock("@/lib/org-log", () => ({ logOrgEvent }))
 vi.mock("@/lib/workload-guard", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/workload-guard")>()),
   lockWorkloadShared: vi.fn(), lockVolunteerRows: vi.fn(), readWorkloadGate: vi.fn(async () => ({ kind: "off" })),
