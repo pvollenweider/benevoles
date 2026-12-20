@@ -19,6 +19,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Modifié
 
+- **Tests** : les rappels personnalisés, la lecture d'un lien de refus de créneau et la couche HTTP du connecteur MCP ont leurs tests unitaires (#1886).
 - **Code** : une règle d'accès inactive et contradictoire est retirée de la configuration de connexion ; toutes les règles d'accès aux pages d'administration restent au même endroit (#1884).
 - **API d'administration** : l'ancienne modification d'une inscription en place (`PATCH /api/admin/registrations/[id]`), appelée par aucun écran et sans email au bénévole, est retirée ; l'annulation, « Rétablir » et la décision sur une demande restent les seuls chemins (#1882).
 - **Code** : les trois garde-fous de livraison des fonctions bêta (charge de travail, disponibilités datées, échanges de créneaux) sont retirés ; toutes sont livrées, et l'adoption reste contrôlée par la bêta elle-même (#1880).
