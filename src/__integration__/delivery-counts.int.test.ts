@@ -62,6 +62,8 @@ describe.skipIf(!url)("outbox delivery counts and job summaries (#1269)", () => 
     if (orgId) {
       await prisma.notificationOutbox.deleteMany({ where: { organizationId: orgId } })
       await prisma.notificationDeliveryCount.deleteMany({ where: { OR: [{ organizationId: orgId }, { organizationId: null }] } })
+      // Platform-wide on purpose: this file counts the platform's own emails, so it only runs on a
+      // disposable database (setup-disposable-database.ts, #1874).
       await prisma.notificationOutbox.deleteMany({ where: { organizationId: null } })
       await prisma.event.deleteMany({ where: { organizationId: orgId } })
       await prisma.organization.deleteMany({ where: { id: orgId } })

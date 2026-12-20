@@ -3,10 +3,13 @@
 
 import type { PrismaClient, Shift, Volunteer } from "../src/generated/prisma/client"
 import { registrationToken } from "../src/lib/token-vault"
+import { assertDisposableDatabase } from "../src/lib/disposable-database"
 import { surnameOf } from "../videos/lib/fixture-names"
 
 /** Dedicated fixture; every check-in shown in the lesson starts unset. */
 export async function seedVideoAttendance(db: PrismaClient) {
+  // Deletes the attendance fixture first: never on a database that is not disposable (#1874).
+  assertDisposableDatabase("scripts/seed-video-attendance.ts")
   const slug = "atelier-pointage"
   await db.event.deleteMany({ where: { organizationId: "default", slug } })
   const date = new Date("2026-10-10T00:00:00Z")

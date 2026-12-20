@@ -102,7 +102,7 @@ describe("admin levels", () => {
     expect(m.update).not.toHaveBeenCalled()
   })
 
-  it("locks the organisation before reading the target and counting the owners", async () => {
+  it("locks the target's account, then the organisation, before reading and counting (#1852)", async () => {
     withDb({ id: "adm-2", role: "admin", isActive: true }, 2)
     const order: string[] = []
     m.queryRaw.mockImplementation(async (sql: TemplateStringsArray) => { order.push(sql.join("?").includes("FOR UPDATE") ? "lock" : "sql"); return [] })
@@ -111,10 +111,14 @@ describe("admin levels", () => {
     m.update.mockImplementation(async () => { order.push("update"); return {} })
     const { PATCH } = await import("@/app/api/admin/settings/admins/[id]/route")
     expect((await PATCH(json("PATCH", { role: "organizer" }), params)).status).toBe(200)
-    expect(order).toEqual(["lock", "target", "count", "update"])
-    const lockSql = (m.queryRaw.mock.calls[0][0] as TemplateStringsArray).join("?")
-    expect(lockSql).toMatch(/FROM "Organization" WHERE "id" = \? FOR UPDATE/)
-    expect(m.queryRaw.mock.calls[0][1]).toBe("org-a")
+    expect(order).toEqual(["lock", "lock", "target", "count", "update"])
+    // The account first, the order an activation takes them (account, then organisation).
+    const accountSql = (m.queryRaw.mock.calls[0][0] as TemplateStringsArray).join("?")
+    expect(accountSql).toMatch(/FROM "AdminUser" WHERE "id" = \? AND "organizationId" = \? FOR UPDATE/)
+    expect(m.queryRaw.mock.calls[0].slice(1)).toEqual(["adm-2", "org-a"])
+    const orgSql = (m.queryRaw.mock.calls[1][0] as TemplateStringsArray).join("?")
+    expect(orgSql).toMatch(/FROM "Organization" WHERE "id" = \? FOR UPDATE/)
+    expect(m.queryRaw.mock.calls[1][1]).toBe("org-a")
   })
 
   it("scopes the target and the owner count to the caller's organisation", async () => {

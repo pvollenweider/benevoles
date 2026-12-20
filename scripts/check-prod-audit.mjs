@@ -7,7 +7,9 @@
 // any advisory rated high or critical. The only advisories let through are the dated exceptions of
 // src/lib/audit-exceptions.ts (one advisory, one package, a reason, an end date); past its date an
 // exception fails the check again.
-//   node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-prod-audit.mjs
+//   node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-prod-audit.mjs [--dir <folder>]
+// `--dir docker/prisma-cli` audits the Prisma CLI tree the Dockerfile copies over the image's
+// node_modules (#1872): it has its own lockfile, which the root audit never reads.
 import { spawnSync } from "node:child_process"
 import { AUDIT_EXCEPTIONS, auditExceptionProblems, auditVerdict } from "../src/lib/audit-exceptions.ts"
 
@@ -18,7 +20,13 @@ if (listProblems.length > 0) {
 }
 
 // npm exits 1 when it finds anything: the report is on its standard output either way.
-const run = spawnSync("npm", ["audit", "--omit=dev", "--json"], { encoding: "utf-8", maxBuffer: 64 * 1024 * 1024 })
+const dirFlag = process.argv.indexOf("--dir")
+const cwd = dirFlag >= 0 ? process.argv[dirFlag + 1] : undefined
+if (dirFlag >= 0 && !cwd) {
+  console.error("✖ --dir needs a folder")
+  process.exit(1)
+}
+const run = spawnSync("npm", ["audit", "--omit=dev", "--json"], { cwd, encoding: "utf-8", maxBuffer: 64 * 1024 * 1024 })
 let report
 try {
   report = JSON.parse(run.stdout)
@@ -51,4 +59,4 @@ if (blocking.length + expired.length > 0) {
   console.error("the decision to accept it for a while is recorded in src/lib/audit-exceptions.ts, with a reason and an end date.")
   process.exit(1)
 }
-console.log(`✓ production dependencies: no high or critical advisory${excused.length > 0 ? ` besides ${excused.length} dated exception(s)` : ""}`)
+console.log(`✓ production dependencies${cwd ? ` of ${cwd}` : ""}: no high or critical advisory${excused.length > 0 ? ` besides ${excused.length} dated exception(s)` : ""}`)

@@ -33,6 +33,17 @@ function readJson(file: string): unknown {
  * (#779).
  */
 export function loadVideoCatalog(root: string = videosRoot): Video[] {
+  // The catalogue is in the image and doesn't change while the server runs (#1850): production
+  // reads it once, instead of about three times per video page (proxy, metadata, page). In
+  // development it is read again each time, so an edit shows up; a test's own root is never kept.
+  if (root !== videosRoot || process.env.NODE_ENV !== "production") return readVideoCatalog(root)
+  cachedCatalog ??= readVideoCatalog(root)
+  return cachedCatalog
+}
+
+let cachedCatalog: Video[] | null = null
+
+function readVideoCatalog(root: string): Video[] {
   const catalog = catalogSchema.parse(readJson(path.join(root, "catalog.json")))
   // Measured renders (videos/tools/posters.ts): optional file, shipped in the image like catalog.json.
   const rendersFile = path.join(root, "renders.json")

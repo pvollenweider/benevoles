@@ -4,7 +4,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { redirect } from "next/navigation"
-import { auth } from "@/auth"
+import { requestSession } from "@/lib/request-session"
 import { ADMIN_HOME } from "@/lib/admin-next"
 import { isFrontDeskRole } from "@/lib/permissions"
 import { formatFrontDeskDay, loadFrontDeskAccesses, type FrontDeskEventLink } from "@/lib/front-desk-access"
@@ -31,7 +31,7 @@ function datesOf(access: FrontDeskEventLink): string {
  * organisation they cannot open, and lets them sign out.
  */
 export default async function FrontDeskPage() {
-  const session = await auth()
+  const session = await requestSession()
   if (!session?.user) redirect("/admin/login")
   // Anyone else has the admin itself (or the second-factor step it leads to).
   if (!isFrontDeskRole(session.user.role)) redirect(ADMIN_HOME)

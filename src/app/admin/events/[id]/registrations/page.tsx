@@ -21,7 +21,6 @@ import { loadRecentCancellations } from "@/lib/recent-cancellations-data"
 import SectorFilter from "@/components/admin/SectorFilter"
 import ShiftSwapsPanel from "@/components/admin/registrations/ShiftSwapsPanel"
 import { loadOrganiserSwaps } from "@/lib/shift-swap-data"
-import { swapsShipped } from "@/lib/shift-swap-gate"
 import { loadSectorFilter } from "@/lib/sector-filter-data"
 import { REGISTRATION_WORDS, sectorFilterAnnouncement, sectorFilterValue, withSectorFilter } from "@/lib/sector-filter"
 
@@ -72,16 +71,20 @@ export default async function RegistrationsPage({
   const workloadMode = workloadModeOf(event, orgTimeZone(event.organization))
   // Place names (#1171, lot 2), for the travel findings of the rows and of the add form.
   // Personal workload limits (#1171, lot 2), for the rows' findings (organisers only).
-  const personalLimits = Object.fromEntries((await db.eventVolunteerLimit.findMany({ where: { eventId: event.id }, select: { volunteerId: true, values: true } }))
+  // Shift swaps (#1174, beta): shown once the event allows them, or while it has some to show.
+  // These reads are independent and run together (#1862).
+  const [limitRows, placeRows, swaps, cancellations] = await Promise.all([
+    db.eventVolunteerLimit.findMany({ where: { eventId: event.id }, select: { volunteerId: true, values: true } }),
+    db.eventPlace.findMany({ where: { eventId: event.id }, select: { id: true, name: true } }),
+    loadOrganiserSwaps(db, id),
+    loadRecentCancellations(db, id, orgTimeZone(event.organization), new Date(), sector.shiftWhere),
+  ])
+  const personalLimits = Object.fromEntries(limitRows
     .flatMap((l) => { const p = parsePersonalLimits(l.values); return p ? [[l.volunteerId, p]] : [] }))
-  const placeNames = new Map((await db.eventPlace.findMany({ where: { eventId: event.id }, select: { id: true, name: true } })).map((p) => [p.id, p.name]))
+  const placeNames = new Map(placeRows.map((p) => [p.id, p.name]))
   // The text a volunteer signing up now would accept (#569), to tell it apart from an older one.
   const currentCharterHash = hashCharterText(resolveCharterText(event.organization.volunteerCharter, event.organization.hasOrgInsurance))
-
-  // Shift swaps (#1174, beta): shown once the event allows them, or while it has some to show.
-  const swaps = swapsShipped() ? await loadOrganiserSwaps(db, id) : null
   const showSwaps = !!swaps && (swaps.shiftSwapsEnabled || swaps.requests.length > 0)
-  const cancellations = await loadRecentCancellations(db, id, orgTimeZone(event.organization), new Date(), sector.shiftWhere)
   // `?shift=` of a shift outside the sector is ignored: the list then opens on the whole sector.
   const initialShiftFilter = shiftParam && event.shifts.some((s) => s.id === shiftParam) ? shiftParam : undefined
   const sectorValue = sectorFilterValue(sector.filter)

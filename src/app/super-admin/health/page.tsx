@@ -3,7 +3,7 @@
 
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
-import { auth } from "@/auth"
+import { requestSession } from "@/lib/request-session"
 import { loadHealth } from "@/lib/health-data"
 import { healthHeadline, LEVEL_LABELS, worstLevel, type HealthItem, type HealthLevel } from "@/lib/health-view"
 import { APP_TIME_ZONE } from "@/lib/time-zone"
@@ -20,7 +20,7 @@ const LEVEL_STYLE: Record<HealthLevel, string> = {
 
 /** Super-admin health page (#383): database, outbox, scheduled jobs, backups, migrations, configuration. */
 export default async function HealthPage() {
-  const session = await auth()
+  const session = await requestSession()
   if (!session?.user) redirect("/admin/login")
   if (session.user.role !== "super_admin") redirect("/admin/login")
 

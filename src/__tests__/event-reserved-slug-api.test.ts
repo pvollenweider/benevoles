@@ -17,7 +17,9 @@ describe("event creation with a reserved slug", () => {
     vi.clearAllMocks()
     create.mockResolvedValue({ id: "evt-new" })
     findFirst.mockResolvedValue(null)
-    requireOrgSessionMock.mockResolvedValue({ db: { organization: { findUnique: vi.fn().mockResolvedValue({ shiftRosterDefault: true }) }, event: { create, findFirst } }, organizationId: "org-a", session: {} })
+    // One transaction builds the event (#1848): its callback runs on this same mock.
+    const db = { organization: { findUnique: vi.fn().mockResolvedValue({ shiftRosterDefault: true }) }, event: { create, findFirst }, $transaction: (fn: (tx: unknown) => unknown) => fn(db) }
+    requireOrgSessionMock.mockResolvedValue({ db, organizationId: "org-a", session: {} })
   })
 
   it("POST /api/admin/events refuses « Tarifs » with a French message, and creates nothing", async () => {

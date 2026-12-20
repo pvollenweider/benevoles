@@ -20,8 +20,10 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   const owned = await db.registration.findFirst({ where: { id }, select: { id: true, eventId: true, shiftId: true, status: true } })
   if (!owned) return notFoundResponse()
 
-  // Same path as the bulk "Retirer de leur créneau" (#292).
-  await cancelRegistrations(db, adminActor(guard.session), [owned])
+  // Same path as the bulk "Retirer de leur créneau" (#292), the same statuses (#1800): nothing else
+  // is a place to remove.
+  const removed = await cancelRegistrations(db, adminActor(guard.session), [owned])
+  if (removed.length === 0) return NextResponse.json({ error: "Cette inscription n'occupe pas de place : rien à retirer." }, { status: 409 })
 
   return NextResponse.json({ success: true })
 }
