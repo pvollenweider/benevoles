@@ -21,7 +21,6 @@ import { loadRecentCancellations } from "@/lib/recent-cancellations-data"
 import SectorFilter from "@/components/admin/SectorFilter"
 import ShiftSwapsPanel from "@/components/admin/registrations/ShiftSwapsPanel"
 import { loadOrganiserSwaps } from "@/lib/shift-swap-data"
-import { swapsShipped } from "@/lib/shift-swap-gate"
 import { loadSectorFilter } from "@/lib/sector-filter-data"
 import { REGISTRATION_WORDS, sectorFilterAnnouncement, sectorFilterValue, withSectorFilter } from "@/lib/sector-filter"
 
@@ -77,7 +76,7 @@ export default async function RegistrationsPage({
   const [limitRows, placeRows, swaps, cancellations] = await Promise.all([
     db.eventVolunteerLimit.findMany({ where: { eventId: event.id }, select: { volunteerId: true, values: true } }),
     db.eventPlace.findMany({ where: { eventId: event.id }, select: { id: true, name: true } }),
-    swapsShipped() ? loadOrganiserSwaps(db, id) : Promise.resolve(null),
+    loadOrganiserSwaps(db, id),
     loadRecentCancellations(db, id, orgTimeZone(event.organization), new Date(), sector.shiftWhere),
   ])
   const personalLimits = Object.fromEntries(limitRows

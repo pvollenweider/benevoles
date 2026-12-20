@@ -11,9 +11,8 @@ import { rateLimit } from "@/lib/rate-limit"
 import { registrationToken } from "@/lib/token-vault"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { loadVolunteerSwapView } from "@/lib/shift-swap-data"
-import { swapsShipped } from "@/lib/shift-swap-gate"
 import {
-  confirmSwap, declineSwapOffer, offerSwap, publishSwapRequest, withdrawSwapOffer, withdrawSwapRequest, SWAP_NOT_FOUND, SWAP_UNAVAILABLE, type SwapResult,
+  confirmSwap, declineSwapOffer, offerSwap, publishSwapRequest, withdrawSwapOffer, withdrawSwapRequest, SWAP_NOT_FOUND, type SwapResult,
 } from "@/lib/shift-swap-server"
 
 /**
@@ -26,7 +25,7 @@ import {
  *
  * Same lookup and rate limits as the personal page (per IP for unknown links, per link for use),
  * plus a per-person cap on publications and offers against bulk or repeated requests. Private,
- * never cached. Nothing at all until the capability is shipped (`swapsShipped`).
+ * never cached.
  */
 
 const NO_STORE = { "Cache-Control": "private, no-store" }
@@ -65,7 +64,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
   }
   if (!orgLinksOpen(h.event.organization)) return orgUnavailableResponse()
   if (!(await tokenUseAllowed(token, "swaps"))) return tooManyAttempts()
-  if (!swapsShipped() || h.volunteer.erasedAt || h.volunteer.mergedIntoId) return json({ enabled: false, scope: "poste", publishable: [], mine: [], offers: [], ownShifts: {} })
+  if (h.volunteer.erasedAt || h.volunteer.mergedIntoId) return json({ enabled: false, scope: "poste", publishable: [], mine: [], offers: [], ownShifts: {} })
   return json(await loadVolunteerSwapView(h.eventId, h.volunteerId))
 }
 
@@ -83,7 +82,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
   }
   if (!orgLinksOpen(h.event.organization)) return orgUnavailableResponse()
   if (!(await tokenUseAllowed(token, "swap"))) return tooManyAttempts()
-  if (!swapsShipped()) return json({ error: SWAP_UNAVAILABLE, code: "unavailable" }, 403)
   const body = parsed.data
   const volunteerId = h.volunteerId
 
