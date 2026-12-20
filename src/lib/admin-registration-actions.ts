@@ -3,7 +3,6 @@
 
 import type { OrgScopedPrisma } from "./prisma-org"
 import { logEvent, type LogActor } from "./event-log"
-import { sendNotification } from "./notifications"
 import { promoteNextInWaitlist } from "./waitlist"
 import { tagVolunteerAsResponsable } from "./sector-leaders"
 import { reportError } from "./report-error"
@@ -11,7 +10,7 @@ import { generateToken } from "./utils"
 import { linkToken, registrationToken } from "./token-vault"
 import { collectNotifications, deliverAfterResponse, enqueueNotifications } from "./notifications/outbox"
 import type { Send } from "./notifications/types"
-import { LIVE_STATUSES, isUniqueViolation } from "./registration-capacity"
+import { LIVE_STATUSES, OCCUPYING_STATUSES, isUniqueViolation } from "./registration-capacity"
 import { SECTOR_LEADER_ADMIN_SELECT } from "./admin-row-selects"
 import { lockEventSectors, lockSector } from "./sector-adoption"
 import { SECTOR_NOT_FOUND_ERROR } from "./sectors"
@@ -37,12 +36,20 @@ type CancelTarget = { id: string; eventId: string; shiftId: string; status: stri
  * one after the other (promoteNextInWaitlist is capacity-aware and locks the shift, so
  * sequential calls give one offer per freed spot).
  */
+/**
+ * What « Retirer de leur créneau » removes (#1800): a place, or one waiting for its email
+ * confirmation. A refused request, a waitlist entry or a pending request is not a place: removing
+ * it would send « retiré » to someone who never had the shift. Checked in the write itself, so the
+ * single and the bulk route remove the same rows.
+ */
+export const REMOVABLE_STATUSES = ["active", "unconfirmed"] as const
+
 export async function cancelRegistrations(db: OrgScopedPrisma, actor: LogActor, targets: CancelTarget[]): Promise<string[]> {
   const { done, outboxIds } = await db.$transaction(async (tx) => {
     const done: CancelTarget[] = []
     for (const reg of targets) {
       const { count } = await tx.registration.updateMany({
-        where: { id: reg.id, status: { not: "cancelled" } },
+        where: { id: reg.id, status: { in: [...REMOVABLE_STATUSES] } },
         data: { status: "cancelled" },
       })
       if (count > 0) done.push(reg)
@@ -78,8 +85,9 @@ export async function cancelRegistrations(db: OrgScopedPrisma, actor: LogActor, 
   for (const [shiftId, logIds] of byShift) {
     const shift = await db.shift.findFirst({ where: { id: shiftId }, select: { capacity: true, status: true } })
     if (shift?.status === "full") {
-      const active = await db.registration.count({ where: { shiftId, status: "active" } })
-      if (active < shift.capacity) await db.shift.updateMany({ where: { id: shiftId }, data: { status: "open" } })
+      // Places still held (offered, requested, unconfirmed) keep it full (#1800).
+      const occupied = await db.registration.count({ where: { shiftId, status: { in: [...OCCUPYING_STATUSES] } } })
+      if (occupied < shift.capacity) await db.shift.updateMany({ where: { id: shiftId }, data: { status: "open" } })
     }
     for (const logId of logIds) {
       await promoteNextInWaitlist(shiftId, logId ?? undefined).catch(reportError("waitlist.promote"))
@@ -392,37 +400,54 @@ export async function addSectorLeader(
 type ResendTarget = {
   editToken: string
   volunteer: { id: string; firstName: string; lastName: string; email: string | null }
-  event: { title: string; organization: { slug: string } }
-  organizationId?: string
+  event: { id: string; title: string; organization: { slug: string } }
+  organizationId: string
 }
 
+/** One email per volunteer and event within this span: a second click queues nothing more. */
+export const ADMIN_LINK_RESEND_WINDOW_MS = 10 * 60 * 1000
+
 /**
- * Emails a volunteer their personal management link (/my/<token>). Any of their active
- * registrations for the event opens the full list, so one email per volunteer is enough even
- * when several of their rows are selected.
+ * Emails volunteers their personal management link (/my/<token>) from the admin, one or in bulk
+ * (#1844). Any of their live registrations for the event opens the full list, so one email per
+ * volunteer is enough even when several of their rows are selected.
+ *
+ * Through the outbox like every other admin send: queued with the « link emailed » date in one
+ * transaction, then delivered after the response. An email over a sending limit waits instead of
+ * being lost, every email shows in « Emails envoyés », and a request of 500 rows no longer waits
+ * for 500 SMTP round-trips. A double click within ADMIN_LINK_RESEND_WINDOW_MS queues nothing more.
  */
-export async function resendManagementLinks(targets: ResendTarget[]): Promise<{ sent: number; failed: number; skipped: number }> {
-  const onePerVolunteer = new Map<string, ResendTarget>()
+export async function resendManagementLinks(db: OrgScopedPrisma, targets: ResendTarget[], now = new Date()): Promise<{ sent: number; failed: number; skipped: number }> {
+  const onePerVolunteer = new Map<string, ResendTarget & { volunteer: { email: string } }>()
   let skipped = 0
   for (const t of targets) {
-    if (!t.volunteer.email) { skipped++; continue }
-    if (!onePerVolunteer.has(t.volunteer.id)) onePerVolunteer.set(t.volunteer.id, t)
+    const email = t.volunteer.email?.trim()
+    if (!email) { skipped++; continue }
+    const key = `${t.event.id}\u0000${t.volunteer.id}`
+    if (!onePerVolunteer.has(key)) onePerVolunteer.set(key, { ...t, volunteer: { ...t.volunteer, email } })
   }
-  let sent = 0
-  let failed = 0
-  for (const t of onePerVolunteer.values()) {
-    const name = `${t.volunteer.firstName} ${t.volunteer.lastName}`
-    const result = await sendNotification({
-      kind: "registration_link_resend",
-      recipient: { email: t.volunteer.email, name },
-      volunteerId: t.volunteer.id,
-      organizationId: t.organizationId,
-      data: { volunteerName: name, eventTitle: t.event.title, orgSlug: t.event.organization.slug, editToken: t.editToken },
-    }).catch((e) => {
-      reportError("notification.registration_link_resend")(e)
-      return { ok: false }
-    })
-    if (result.ok) sent++; else failed++
-  }
-  return { sent, failed, skipped }
+  if (onePerVolunteer.size === 0) return { sent: 0, failed: 0, skipped }
+  const span = Math.floor(now.getTime() / ADMIN_LINK_RESEND_WINDOW_MS)
+  const targetsToSend = [...onePerVolunteer.values()]
+  const ids = await db.$transaction(async (tx) => {
+    const queued = await enqueueNotifications(targetsToSend.map((t) => {
+      const name = `${t.volunteer.firstName} ${t.volunteer.lastName}`
+      return {
+        kind: "registration_link_resend" as const,
+        recipient: { email: t.volunteer.email, name },
+        volunteerId: t.volunteer.id,
+        organizationId: t.organizationId,
+        data: { volunteerName: name, eventTitle: t.event.title, orgSlug: t.event.organization.slug, editToken: t.editToken },
+        dedupeKey: `registration_link_resend:admin:${t.event.id}:${t.volunteer.id}:${span}`,
+      }
+    }), tx, { organizationId: targetsToSend[0].organizationId })
+    const volunteersByEvent = new Map<string, string[]>()
+    for (const t of targetsToSend) volunteersByEvent.set(t.event.id, [...(volunteersByEvent.get(t.event.id) ?? []), t.volunteer.id])
+    for (const [eventId, volunteerIds] of volunteersByEvent) {
+      await tx.registration.updateMany({ where: { eventId, volunteerId: { in: volunteerIds }, status: { in: [...LIVE_STATUSES] } }, data: { linkEmailedAt: now } })
+    }
+    return queued
+  })
+  deliverAfterResponse(ids)
+  return { sent: onePerVolunteer.size, failed: 0, skipped }
 }

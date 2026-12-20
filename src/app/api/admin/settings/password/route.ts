@@ -4,7 +4,7 @@
 import { NextResponse } from "next/server"
 import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
-import { PASSWORD_CHECK_BLOCKED, passwordCheckAllowed, recordPasswordCheckFailure } from "@/lib/admin-session"
+import { PASSWORD_CHECK_BLOCKED, beginPasswordCheck } from "@/lib/admin-session"
 import { getClientIp } from "@/lib/rate-limit"
 // AdminUser (the signed-in admin's own row, by session id) isn't a tenant-scoped model.
 // eslint-disable-next-line no-restricted-imports
@@ -45,16 +45,18 @@ export async function POST(req: Request) {
   })
   if (!admin) return notFoundResponse("Compte introuvable.")
 
-  // Failed checks are limited per account and IP (#358), before bcrypt runs.
+  // Failed checks are limited per account and IP (#358), counted before bcrypt runs.
   const ip = getClientIp(req)
-  if (!(await passwordCheckAllowed(ip, adminId))) {
+  const check = await beginPasswordCheck(ip, adminId)
+  if (!check.allowed) {
     return tooManyRequestsResponse(PASSWORD_CHECK_BLOCKED)
   }
   const valid = await bcrypt.compare(currentPassword, admin.passwordHash)
   if (!valid) {
-    await recordPasswordCheckFailure(ip, adminId)
+    // The failure stays counted.
     return NextResponse.json({ error: "Le mot de passe actuel est incorrect." }, { status: 400 })
   }
+  await check.succeeded()
 
   const passwordHash = await bcrypt.hash(newPassword, 12)
   await prisma.adminUser.update({

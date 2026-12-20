@@ -176,7 +176,7 @@ describe("applyProposal, a new event (lot 5b)", () => {
     expect(m.createSector).toHaveBeenCalledWith(tx, "org-a", "ev-new", "Bar")
     expect(m.createShift).toHaveBeenCalledWith(tx, "org-a", expect.objectContaining({ eventId: "ev-new", sectorId: "sec-new" }))
     const logged = m.log.mock.calls.map((c) => (c as unknown as [{ action: string; eventId: string }])[0])
-    expect(logged.map((l) => l.action)).toEqual(["sector.created", "shift.created", "proposal.applied"])
+    expect(logged.map((l) => l.action)).toEqual(["event.created", "sector.created", "shift.created", "proposal.applied"])
     expect(logged.every((l) => l.eventId === "ev-new")).toBe(true)
   })
 

@@ -60,6 +60,32 @@ beforeEach(() => {
   m.orgLogDeleteMany.mockResolvedValue({ count: 0 })
 })
 
+describe("nightly cleanup: each step on its own (#1832)", () => {
+  it("goes on after a failing step, and lists it in the summary", async () => {
+    // The organisations step fails (a timeout on a large organisation), so does a later one.
+    m.orgFindMany.mockRejectedValue(new Error("Transaction already closed: timeout"))
+    limitHitDeleteMany.mockRejectedValue(new Error("connection reset"))
+    videoFeedbackDeleteMany.mockResolvedValue({ count: 4 })
+
+    const res = await run()
+    expect(res.status).toBe(200)
+    const body = await res.json()
+    // The steps after each failure still ran.
+    expect(videoFeedbackDeleteMany).toHaveBeenCalled()
+    expect(m.batchFindMany).toHaveBeenCalled()
+    expect(body.deleted.videoFeedback).toBe(4)
+    expect(body.deleted.organizations).toBe(0)
+    expect(body.deleted.limitHits).toBe(0)
+    expect(body.failedSteps).toEqual(expect.arrayContaining(["organizations", "abandoned_signup_spaces", "email_limit_hits"]))
+  })
+
+  it("lists no failed step on a clean run", async () => {
+    m.orgFindMany.mockResolvedValue([])
+    const body = await (await run()).json()
+    expect(body.failedSteps).toEqual([])
+  })
+})
+
 describe("nightly cleanup of deactivated organizations", () => {
   it("deletes the organization's admins, active ones included, with it", async () => {
     // The deactivated organisations to delete; the pending-spaces summary (#810) finds none.
