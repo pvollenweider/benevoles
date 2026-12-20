@@ -6,7 +6,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest"
 const m = vi.hoisted(() => ({ deliver: vi.fn(), record: vi.fn(), summary: vi.fn(), dispatch: vi.fn(), after: vi.fn(), auto: vi.fn(), reported: [] as string[] }))
 vi.mock("next/server", async (orig) => ({ ...(await orig<typeof import("next/server")>()), after: m.after }))
 vi.mock("@/lib/env", () => ({ env: { CRON_SECRET: "s3cret" } }))
-vi.mock("@/lib/notifications/outbox", () => ({ deliverOutbox: m.deliver }))
+// The run delivers until the queue is empty or four minutes are spent (#1846).
+vi.mock("@/lib/notifications/outbox", () => ({ deliverOutboxWithin: m.deliver }))
 // Scheduled messages (#1019) are turned into queued emails first, in the same run.
 vi.mock("@/lib/scheduled-message-dispatch", () => ({ dispatchScheduledMessages: m.dispatch }))
 vi.mock("@/lib/auto-approval-server", () => ({ runAutoApproval: m.auto }))

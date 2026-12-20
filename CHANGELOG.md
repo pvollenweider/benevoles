@@ -25,6 +25,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **File d'envoi des emails** : un message à plus de 100 personnes part en entier tout de suite au lieu de 100 emails puis 100 toutes les cinq minutes ; le passage de cinq minutes vide la file (jusqu'à quatre minutes) au lieu d'un seul lot de 100, ce qui évitait aussi une fausse alerte « file bloquée » au-delà de 2400 emails en attente ; une livraison bloquée puis reprise par une autre n'écrase plus un email déjà marqué envoyé, ce qui pouvait l'envoyer une fois de plus (#1846).
 - **Renvoyer le lien** (une inscription ou une sélection) : les emails passent par la file d'envoi comme les autres envois de l'administration ; ils apparaissent dans « Emails envoyés », attendent leur tour au lieu d'être perdus quand un plafond d'envoi est atteint, une grande sélection ne bloque plus la page, et un double clic n'envoie pas deux fois (#1844).
 - **Pages d'administration** : la session et l'état de l'organisation ne sont plus revérifiés en base plusieurs fois pour afficher une même page (une fois par affichage au lieu de quatre ou plus sur une page d'événement) (#1842).
 - **Pages qui comptent les inscriptions** : la page publique d'un événement, la page d'accueil de l'organisation, la liste des événements, le tableau de bord et la page des rapports ne lisent plus des inscriptions entières pour les compter ; le tableau de bord additionne en base et ne lit que les dix événements affichés, la page des rapports ne lit que les bénévoles de l'événement (#1840).
