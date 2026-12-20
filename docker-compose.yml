@@ -99,7 +99,7 @@ services:
   # calls and UTC times as the Kubernetes CronJobs: scripts/compose-cron.sh. It reaches the app on
   # the Compose network, never through the reverse proxy.
   cron:
-    image: curlimages/curl:8.7.1
+    image: curlimages/curl:8.24.0
     restart: unless-stopped
     entrypoint: ["sh", "/compose-cron.sh"]
     environment:
