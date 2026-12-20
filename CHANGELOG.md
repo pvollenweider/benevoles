@@ -25,6 +25,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Contrôles avant mise en ligne** : chaque proposition de changement construit et lance l'image de production, et la vérification après déploiement demande aussi une adresse inconnue (404 attendu) et la version Markdown d'une page (#1867).
 - **Tâches planifiées (Kubernetes)** : un appel à l'application qui ne répond jamais se termine au bout d'un délai, au lieu de bloquer toutes les exécutions suivantes (emails, rappels, rebonds, nettoyage) (#1866).
 - **Page de confirmation et page personnelle** : le message de confirmation de l'événement est mis en forme par le serveur ; les deux pages chargent moins de code sur téléphone (#1864).
 - **Pages Membres, Inscriptions et Événements** : leurs lectures indépendantes partent ensemble au lieu de l'une après l'autre, et la page Membres ne lit plus deux fois toute la liste (#1862).
