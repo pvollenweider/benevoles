@@ -5,10 +5,9 @@
 
 import { Fragment, useLayoutEffect, useState } from "react"
 import Link from "next/link"
-import PublicFooter from "@/components/PublicFooter"
+import OrgPageFooter from "@/components/OrgPageFooter"
 import CalendarSubscribeCard from "@/components/public/CalendarSubscribeCard"
 import { calendarCard, ORG_CALENDAR_CARD_DESCRIPTION, ORG_CALENDAR_RENEWED_NOTICE } from "@/lib/calendar-card-copy"
-import { orgPageFooterSite } from "@/lib/urls"
 import { fmtRange } from "@/lib/gantt-utils"
 import { dayLabelWithYear, spokenTimeRange } from "@/lib/spoken-time"
 import { withdrawCopy, withdrawDoneMessage, withdrawFailureMessage } from "@/lib/volunteer-withdraw"
@@ -302,7 +301,7 @@ export default function OrgPersonalPage({ token, data }: Props) {
           </p>
         </div>
       </main>
-      <div className="px-4"><PublicFooter site={orgPageFooterSite()} /></div>
+      <div className="px-4"><OrgPageFooter /></div>
     </>
   )
 }

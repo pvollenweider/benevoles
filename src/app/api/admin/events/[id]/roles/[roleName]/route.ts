@@ -121,6 +121,13 @@ const updateSchema = z.object({
   .refine((d) => (d.reservedQuestionId === undefined) === (d.reservedAnswers === undefined), { message: "La question et ses réponses vont ensemble." })
   // A day only narrows the places, minimum and label: the poste's own settings are event-wide.
   .refine((d) => d.date === undefined || (d.name === undefined && d.colorKey === undefined && d.maxPerVolunteer === undefined && d.reservedTags === undefined && d.reservedQuestionId === undefined && d.reservedAnswers === undefined && d.overlapAllowed === undefined && d.assignedOnly === undefined && d.sectorId === undefined && d.mealOnTheGo === undefined), { message: "Un jour ne vaut que pour les places, le minimum et le libellé." })
+  // The meal and the sector are written under their own check (the workload of the people holding
+  // the shifts, the sector's row lock), so each is sent alone (#1821): a refusal of one never leaves
+  // another setting of the same request applied. The screens send them alone.
+  .refine((d) => {
+    const settings = [d.name, d.colorKey, d.capacity, d.minVolunteers, d.label, d.maxPerVolunteer, d.reservedTags, d.reservedQuestionId, d.overlapAllowed, d.assignedOnly, d.sectorId, d.mealOnTheGo].filter((v) => v !== undefined).length
+    return (d.sectorId === undefined && d.mealOnTheGo === undefined) || settings === 1
+  }, { message: "Le secteur et le repas sur le pouce s'enregistrent seuls, une modification à la fois." })
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string; roleName: string }> }) {
   const guard = await requireOrgSession()
@@ -170,6 +177,26 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     : { updates: [], problem: null }
   if (minPlan.problem) return NextResponse.json({ error: minPlan.problem }, { status: 400 })
 
+  // Every other refusal before any write (#1821): a request refused for its name or its question
+  // condition used to leave its earlier sections applied.
+  if (newName !== undefined && newName !== decodedRole) {
+    const clash = await db.shift.findFirst({ where: { eventId: id, roleName: newName, event: { organizationId } } })
+    if (clash) {
+      return NextResponse.json({ error: `Le poste « ${newName} » existe déjà — fusionner deux postes par renommage n'est pas pris en charge.` }, { status: 409 })
+    }
+  }
+  // A choice question asked to every volunteer (#962), with at least one of its choices accepted.
+  const questions = reservedQuestionId !== undefined
+    ? await db.eventQuestion.findMany({
+      where: { eventId: id, archivedAt: null },
+      select: { id: true, label: true, type: true, options: true, parentId: true, displayScope: true },
+    })
+    : []
+  if (reservedQuestionId !== undefined) {
+    const problem = answerConditionSettingProblem({ questionId: reservedQuestionId, answers: reservedAnswers ?? [] }, questions)
+    if (problem) return NextResponse.json({ error: problem }, { status: 400 })
+  }
+
   const actor = adminActor(guard.session)
 
   if (mealOnTheGo !== undefined) {
@@ -218,11 +245,6 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   }
 
   if (newName !== undefined && newName !== decodedRole) {
-    const clash = await db.shift.findFirst({ where: { eventId: id, roleName: newName, event: { organizationId } } })
-    if (clash) {
-      return NextResponse.json({ error: `Le poste « ${newName} » existe déjà — fusionner deux postes par renommage n'est pas pris en charge.` }, { status: 409 })
-    }
-
     // Everything matched to the poste by its name moves in one transaction: its shifts, the share
     // links that show it (#947), the questions attached to it (#984, part 3) or asked to it (#1140) and its sector
     // leaders (#1001), so its leaders keep their list, its withdrawals and its answer changes.
@@ -297,14 +319,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   }
 
   if (reservedQuestionId !== undefined) {
-    // A choice question asked to every volunteer (#962), with at least one of its choices accepted.
-    // Checked before any write so a refused condition changes nothing.
-    const questions = await db.eventQuestion.findMany({
-      where: { eventId: id, archivedAt: null },
-      select: { id: true, label: true, type: true, options: true, parentId: true, displayScope: true },
-    })
-    const problem = answerConditionSettingProblem({ questionId: reservedQuestionId, answers: reservedAnswers ?? [] }, questions)
-    if (problem) return NextResponse.json({ error: problem }, { status: 400 })
+    // The condition was checked before any write, above.
     const answers = reservedQuestionId ? reservedAnswers ?? [] : []
     const changed = shifts.filter((sh) => (sh.reservedQuestionId ?? null) !== reservedQuestionId || (sh.reservedAnswers ?? []).join("|") !== answers.join("|"))
     // Every shift of the role, cancelled ones too, so it keeps one value (#962).

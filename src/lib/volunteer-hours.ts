@@ -133,9 +133,11 @@ export function localToday(now: Date, timeZone: string): string {
 /** Last 12 months ending today, in the organisation's time zone, as local "YYYY-MM-DD" bounds. */
 export function defaultPeriod(now: Date, timeZone: string): Period {
   const to = localToday(now, timeZone)
-  const fromDate = new Date(`${to}T00:00:00Z`)
-  fromDate.setUTCFullYear(fromDate.getUTCFullYear() - 1)
-  return { from: fromDate.toISOString().slice(0, 10), to }
+  // The same day a year before, on the text (#1801): from 29 February, Date's year change rolled
+  // over to 1 March and the period lost a day; it starts on 28 February instead.
+  const [y, m, d] = to.split("-")
+  const from = `${Number(y) - 1}-${m}-${m === "02" && d === "29" ? "28" : d}`
+  return { from, to }
 }
 
 /**

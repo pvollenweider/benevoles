@@ -9,6 +9,7 @@ import type { NotificationPayload } from "@/lib/notifications/types"
 import { lockSameEmails } from "@/lib/invitation-outbox"
 import { OUTSTANDING_OUTBOX_STATUSES, RESEND_GUARD_MS, SEND_TRANSACTION_OPTIONS, manualReminderDedupeKey, manualReminderKeyPrefix, sendCutoff } from "@/lib/invitation-sending"
 import { registrationToken } from "@/lib/token-vault"
+import { formatCalendarDay } from "@/lib/utils"
 
 /**
  * POST /api/admin/events/[id]/send-reminder
@@ -101,7 +102,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
           customMessage: event.reminderMessage ?? "",
           shifts: bundle.shifts.map((s) => ({
             label: s.label,
-            date: s.date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }),
+            date: formatCalendarDay(s.date),
             startTime: s.startTime,
             endTime: s.endTime,
             roleName: s.roleName,

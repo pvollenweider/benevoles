@@ -5,7 +5,7 @@ import { NextResponse } from "next/server"
 import { requireFrontDeskOrOrganizer } from "@/lib/auth-guard"
 import { isFrontDeskBulkAction } from "@/lib/permissions"
 import { adminActor } from "@/lib/event-log"
-import { addSectorLeader, cancelRegistrations, resendManagementLinks, setAttendance } from "@/lib/admin-registration-actions"
+import { addSectorLeader, cancelRegistrations, REMOVABLE_STATUSES, resendManagementLinks, setAttendance } from "@/lib/admin-registration-actions"
 import { z } from "zod"
 import { registrationToken } from "@/lib/token-vault"
 import { validationError, notFoundResponse } from "@/lib/api-error"
@@ -73,7 +73,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   switch (parsed.data.action) {
     case "cancel": {
-      const cancelledIds = await cancelRegistrations(db, actor, regs.filter((r) => r.status === "active" || r.status === "unconfirmed"))
+      const cancelledIds = await cancelRegistrations(db, actor, regs.filter((r) => (REMOVABLE_STATUSES as readonly string[]).includes(r.status)))
       return NextResponse.json({ done: cancelledIds.length, cancelledIds, skipped: ids.length - cancelledIds.length })
     }
     case "make_leader": {
@@ -113,7 +113,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     }
     case "resend_link": {
       const active = regs.filter((r) => r.status === "active")
-      const result = await resendManagementLinks(active.map((r) => ({ editToken: registrationToken.reveal(r), volunteer: r.volunteer, event, organizationId })))
+      const result = await resendManagementLinks(db, active.map((r) => ({ editToken: registrationToken.reveal(r), volunteer: r.volunteer, event, organizationId })))
       return NextResponse.json({ done: result.sent, failed: result.failed, skipped: result.skipped + (regs.length - active.length) })
     }
   }

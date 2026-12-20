@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { isUniqueViolation } from "@/lib/registration-capacity"
 import { cancelPendingOutboxForOrganization } from "@/lib/notifications/org-send-guard"
 import { NextResponse } from "next/server"
 import { logOperator, organizationTarget, type OperatorAction } from "@/lib/operator-log"
@@ -209,6 +210,11 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       select: { id: true, name: true, slug: true, active: true, suspendedAt: true, suspensionReason: true, updatedAt: true },
     })
     return { org, refused: null } as const
+  }).catch((e: unknown) => {
+    // Another organisation took the slug between the checks above and this write (#1858): the
+    // unique index refuses it, answered like the check would have been rather than a 500.
+    if (updates.slug && isUniqueViolation(e)) return { org: null, refused: { error: "Ce slug est déjà utilisé.", status: 409 } } as const
+    throw e
   })
 
   if (result.refused) return NextResponse.json({ error: result.refused.error }, { status: result.refused.status })

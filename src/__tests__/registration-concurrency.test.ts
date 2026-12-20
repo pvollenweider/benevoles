@@ -43,7 +43,7 @@ vi.mock("@/lib/prisma", async () => {
     updateMany: m.regUpdateMany,
     update: m.regUpdate,
     count: m.regCount,
-    aggregate: m.regAggregate,
+    groupBy(this: unknown, a: unknown) { return import("./helpers/signup-batch-queries").then((h) => h.groupByViaCount(this, a)) }, createManyAndReturn(this: unknown, a: unknown) { return import("./helpers/signup-batch-queries").then((h) => h.createManyViaCreate(this, a)) }, aggregate: m.regAggregate,
     create: m.regCreate,
   }
   const tx = {
@@ -110,6 +110,8 @@ describe("POST /api/public/registrations under contention", () => {
     expect(res.status).toBe(409)
     expect((await res.json()).fullShiftId).toBe("shift-1")
     expect(m.regCreate).not.toHaveBeenCalled()
+    // A selection of hundreds of shifts fits: not held to Prisma's default 5 s (#1838).
+    expect(m.transaction.mock.calls.at(-1)?.[1]).toEqual({ timeout: 15_000 })
   })
 
   // AUTHZ-05: capacity, status and hours are read again under the lock, not taken from before it.
