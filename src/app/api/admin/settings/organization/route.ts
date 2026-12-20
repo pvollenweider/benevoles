@@ -8,6 +8,7 @@ import { requireOrgSession } from "@/lib/auth-guard"
 // eslint-disable-next-line no-restricted-imports
 import { prisma } from "@/lib/prisma"
 import { isValidTimeZone } from "@/lib/time-zone"
+import { isUniqueViolation } from "@/lib/registration-capacity"
 import { orgBaseUrl } from "@/lib/urls"
 import { isReservedOrgSlug, RESERVED_SLUG_ERROR } from "@/lib/org-subdomain"
 import { parseHourRateInput } from "@/lib/volunteer-hour-value"
@@ -194,7 +195,7 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: "Aucune modification." }, { status: 400 })
   }
 
-  const { org, before } = await prisma.$transaction(async (tx) => {
+  const saved = await prisma.$transaction(async (tx) => {
     const before = await tx.organization.findUnique({ where: { id: organizationId }, select: LOGGED_ORGANIZATION_SETTINGS })
     if (oldSlug && updates.slug) {
       // If the org previously used the new slug as an alias, remove it first
@@ -208,7 +209,14 @@ export async function PATCH(req: Request) {
       select: { ...LOGGED_ORGANIZATION_SETTINGS, volunteerHourRateSetAt: true },
     })
     return { org, before }
+  }).catch((e: unknown) => {
+    // Another organisation took the slug between the checks above and this write (#1858): the
+    // unique index refuses it, answered like the check would have been rather than a 500.
+    if (updates.slug && isUniqueViolation(e)) return null
+    throw e
   })
+  if (!saved) return NextResponse.json({ error: "Ce slug est déjà utilisé par une autre organisation." }, { status: 409 })
+  const { org, before } = saved
 
   // Who changed what (S-1): with several owners, the slug, the time zone or the charter must not
   // change without a trace. Only the fields this save touched are compared.

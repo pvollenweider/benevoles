@@ -25,6 +25,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Ordre des pages et des postes** : l'ordre est enregistré en une fois ou pas du tout ; une liste devenue périmée (page ou poste ajouté entre-temps) demande de recharger la page au lieu de laisser l'élément manquant à son ancienne place. Changer l'adresse d'une organisation au moment où une autre la prend répond « déjà utilisé » au lieu d'une erreur (#1858).
 - **Connecteur pour assistants IA** : le nettoyage quotidien supprime les jetons de renouvellement déjà utilisés une fois échus, au lieu de les garder toute la vie de l'accès (jusqu'à environ 4 300 par accès), et repère les accès échus en une seule requête (#1856).
 - **Effacer ou supprimer des membres** : l'effacement d'un membre ne parcourt plus tout le journal de la plateforme, seulement celui des événements de l'organisation, et une suppression en masse lit les emails en attente une fois par lot de 100 au lieu d'une fois par personne, ce qui l'empêchait d'aboutir quand beaucoup d'emails attendaient (#1854).
 - **Opérations simultanées** : trois paires d'actions pouvaient se bloquer mutuellement et faire échouer l'une d'elles. Il s'agit d'une inscription au moment où un organisateur range un poste dans un secteur, d'un retrait d'inscription pendant l'échange de ce créneau, et d'un changement de rôle au moment où la personne invitée active son compte. Elles se suivent désormais. Un retrait d'inscriptions pris dans un tel conflit est rejoué automatiquement au lieu d'afficher une erreur (#1852).
