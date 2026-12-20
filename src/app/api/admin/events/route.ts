@@ -48,18 +48,18 @@ export async function GET() {
   if (guard instanceof NextResponse) return guard
   const { db } = guard
 
+  // Counts only (#1860): every active registration row of every event was loaded to be counted.
   const events = await db.event.findMany({
-    include: {
-      shifts: {
-        include: { registrations: { where: { status: "active" } } },
-      },
+    select: {
+      id: true, slug: true, title: true, location: true, startDate: true, endDate: true, publicStatus: true,
+      shifts: { select: { capacity: true, _count: { select: { registrations: { where: { status: "active" } } } } } },
     },
     orderBy: { startDate: "desc" },
   })
 
   const result = events.map((e) => {
     const totalCapacity = e.shifts.reduce((s, sh) => s + sh.capacity, 0)
-    const totalRegistered = e.shifts.reduce((s, sh) => s + sh.registrations.length, 0)
+    const totalRegistered = e.shifts.reduce((s, sh) => s + sh._count.registrations, 0)
     return {
       id: e.id,
       slug: e.slug,

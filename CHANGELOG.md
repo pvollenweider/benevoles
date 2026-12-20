@@ -25,6 +25,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Recherche de membres** : l'ajout manuel et la fusion affichent les 50 premiers résultats d'une recherche au lieu de toute la liste correspondante ; la liste des événements de l'API admin compte les inscriptions au lieu de les charger (#1860).
 - **Ordre des pages et des postes** : l'ordre est enregistré en une fois ou pas du tout ; une liste devenue périmée (page ou poste ajouté entre-temps) demande de recharger la page au lieu de laisser l'élément manquant à son ancienne place. Changer l'adresse d'une organisation au moment où une autre la prend répond « déjà utilisé » au lieu d'une erreur (#1858).
 - **Connecteur pour assistants IA** : le nettoyage quotidien supprime les jetons de renouvellement déjà utilisés une fois échus, au lieu de les garder toute la vie de l'accès (jusqu'à environ 4 300 par accès), et repère les accès échus en une seule requête (#1856).
 - **Effacer ou supprimer des membres** : l'effacement d'un membre ne parcourt plus tout le journal de la plateforme, seulement celui des événements de l'organisation, et une suppression en masse lit les emails en attente une fois par lot de 100 au lieu d'une fois par personne, ce qui l'empêchait d'aboutir quand beaucoup d'emails attendaient (#1854).
