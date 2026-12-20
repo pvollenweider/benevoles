@@ -4,7 +4,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
-import { auth } from "@/auth"
+import { requestSession } from "@/lib/request-session"
 import { prisma } from "@/lib/prisma"
 import { resolveSuperAdminOrg } from "@/lib/auth-guard"
 import { orgSwitchAction, safeAdminNext } from "@/lib/admin-next"
@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "Changer d'organisation", robots: { i
  * address must not switch it): it names the organization, and its button posts the switch.
  */
 export default async function UseOrgPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ next?: string | string[] }> }) {
-  const session = await auth()
+  const session = await requestSession()
   if (session?.user?.role !== "super_admin") redirect("/admin/login")
 
   const { id } = await params
