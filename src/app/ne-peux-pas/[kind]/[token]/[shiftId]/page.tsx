@@ -86,7 +86,7 @@ export default async function ShiftDeclinePage({ params }: { params: ParamsPromi
 
   const { target } = lookup
   const shift = target.shift
-  const declinedOn = target.declinedAt?.toLocaleDateString("fr-FR", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
+  const declinedOn = target.declinedAt?.toLocaleDateString("fr-FR", { timeZone: target.timeZone, day: "numeric", month: "long", year: "numeric" })
 
   return (
     <Card>

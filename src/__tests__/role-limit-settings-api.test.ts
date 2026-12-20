@@ -116,3 +116,33 @@ describe("PATCH /api/admin/events/[id]/roles/[roleName] — maxPerVolunteer", ()
     expect(((await res.json()) as { error: string }).error).toBe(expectedMessage)
   })
 })
+
+describe("PATCH /api/admin/events/[id]/roles/[roleName] — a refused request changes nothing (#1821)", () => {
+  it("refuses a name clash before writing the other settings of the request", async () => {
+    const { PATCH } = await import("@/app/api/admin/events/[id]/roles/[roleName]/route")
+    updateMany.mockClear()
+    const findFirst = vi.fn().mockResolvedValue({ id: "bar-1" })
+    Object.assign(db.shift, { findFirst })
+    const res = await PATCH(patch({ name: "Bar", colorKey: "blue", maxPerVolunteer: 2 }), params)
+    expect(res.status).toBe(409)
+    expect(updateMany).not.toHaveBeenCalled()
+    delete (db.shift as { findFirst?: unknown }).findFirst
+  })
+
+  it("refuses a question condition before writing the other settings of the request", async () => {
+    const { PATCH } = await import("@/app/api/admin/events/[id]/roles/[roleName]/route")
+    updateMany.mockClear()
+    db.eventQuestion.findMany.mockResolvedValue([])
+    const res = await PATCH(patch({ maxPerVolunteer: 2, reservedQuestionId: "q-gone", reservedAnswers: ["oui"] }), params)
+    expect(res.status).toBe(400)
+    expect(updateMany).not.toHaveBeenCalled()
+  })
+
+  it("takes the sector and the meal alone, never mixed with another setting", async () => {
+    const { PATCH } = await import("@/app/api/admin/events/[id]/roles/[roleName]/route")
+    updateMany.mockClear()
+    expect((await PATCH(patch({ sectorId: "s2", name: "Bar" }), params)).status).toBe(400)
+    expect((await PATCH(patch({ mealOnTheGo: true, colorKey: "blue" }), params)).status).toBe(400)
+    expect(updateMany).not.toHaveBeenCalled()
+  })
+})

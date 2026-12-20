@@ -3,7 +3,7 @@
 
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
-import { auth } from "@/auth"
+import { requestSession } from "@/lib/request-session"
 import { prisma } from "@/lib/prisma"
 import BetaCapabilitiesForm from "@/components/super-admin/BetaCapabilitiesForm"
 import { readOpenBetaCapabilities } from "@/lib/beta-access"
@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Fonctions bêta" }
 
 /** Beta access (#1168), operator level: what is open for trial, and which organisations take part. */
 export default async function BetaPage() {
-  const session = await auth()
+  const session = await requestSession()
   if (!session?.user) redirect("/admin/login")
   if (session.user.role !== "super_admin") redirect("/admin/login")
   const [open, orgs] = await Promise.all([

@@ -1,4 +1,4 @@
-import { auth } from "@/auth"
+import { requestSession } from "@/lib/request-session"
 // Reads the Organization row (name for the header), not a tenant-scoped model.
 // eslint-disable-next-line no-restricted-imports
 import { prisma } from "@/lib/prisma"
@@ -13,7 +13,7 @@ import { isFrontDeskRole } from "@/lib/permissions"
 import { frontDeskRedirect } from "@/lib/front-desk-pages"
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const session = await auth()
+  const session = await requestSession()
 
   // Signed out, or a super admin still to give the second factor (pentest F6): no navigation, the
   // page is the login or the two-factor step (the proxy sends every other admin page there).
