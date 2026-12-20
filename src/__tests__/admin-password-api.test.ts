@@ -87,6 +87,16 @@ describe("POST /api/admin/settings/password", () => {
     expect((await POST(post({ currentPassword: "guess", newPassword: "Nouveau-mot2passe" }, ip))).status).toBe(429)
   })
 
+  it("lets only 5 parallel wrong guesses on one account reach bcrypt: each is counted before it runs", async () => {
+    asAdmin(`parallel-${Math.random()}`)
+    compare.mockClear()
+    compare.mockResolvedValue(false)
+    const { POST } = await import("@/app/api/admin/settings/password/route")
+    const answers = await Promise.all(Array.from({ length: 12 }, (_, i) => POST(post({ currentPassword: `guess-${i}`, newPassword: "Nouveau-mot2passe" }, `203.0.113.${i}`))))
+    expect(compare).toHaveBeenCalledTimes(5)
+    expect(answers.filter((r) => r.status === 429)).toHaveLength(7)
+  })
+
   it("doesn't count successful checks", async () => {
     compare.mockResolvedValue(true)
     const { POST } = await import("@/app/api/admin/settings/password/route")

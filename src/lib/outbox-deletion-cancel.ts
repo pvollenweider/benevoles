@@ -25,24 +25,41 @@ export { MEMBER_DELETED_CANCEL_REASON }
 export type DeletedMemberIdentity = AbsorbedMemberIdentity
 export type OutboxDeletionCancelDb = OutboxMergeCancelDb
 
+/** The organisation's pending outbox rows, opened once (#1854); a row sealed with a key rotated away is left out. */
+export type OpenedPendingOutbox = { id: string; payload: NotificationPayload }[]
+
+/**
+ * Reads and opens the organisation's pending outbox rows once, for a batch of deletions (#1854):
+ * a bulk deletion of 100 members used to read and decrypt them 100 times in one transaction.
+ */
+export async function openPendingOutbox(db: OutboxDeletionCancelDb, organizationId: string): Promise<OpenedPendingOutbox> {
+  const rows = await db.notificationOutbox.findMany({ where: { organizationId, status: "pending" }, select: { id: true, payload: true } })
+  const opened: OpenedPendingOutbox = []
+  for (const row of rows) {
+    try {
+      opened.push({ id: row.id, payload: openPayload(row.payload) })
+    } catch {
+      // key rotated away since this row was sealed: never touched here, the cron's own retry path handles it
+    }
+  }
+  return opened
+}
+
 /**
  * Cancels pending outbox rows addressed to the member about to be deleted, returns their ids.
- * Safe to call more than once (a row already cancelled is no longer "pending").
+ * Safe to call more than once (a row already cancelled is no longer "pending"). `pending` is the
+ * batch's rows opened once by openPendingOutbox; read here when not given.
  */
-export async function cancelOutboxForDeletedMember(db: OutboxDeletionCancelDb, organizationId: string, member: DeletedMemberIdentity): Promise<string[]> {
-  const candidates = await db.notificationOutbox.findMany({ where: { organizationId, status: "pending" }, select: { id: true, payload: true } })
-  const toCancel: string[] = []
-  for (const row of candidates) {
-    let payload: NotificationPayload
-    try {
-      payload = openPayload(row.payload)
-    } catch {
-      continue // key rotated away since this row was sealed: never touched here, the cron's own retry path handles it
-    }
-    if (matchesAbsorbedRecipient(payload, member)) toCancel.push(row.id)
-  }
+export async function cancelOutboxForDeletedMember(db: OutboxDeletionCancelDb, organizationId: string, member: DeletedMemberIdentity, pending?: OpenedPendingOutbox): Promise<string[]> {
+  const candidates = pending ?? await openPendingOutbox(db, organizationId)
+  const toCancel = candidates.filter((row) => matchesAbsorbedRecipient(row.payload, member)).map((row) => row.id)
   if (toCancel.length > 0) {
     await db.notificationOutbox.updateMany({ where: { id: { in: toCancel } }, data: { status: "cancelled", lastError: MEMBER_DELETED_CANCEL_REASON, deliveryNotBefore: null } })
+    // No longer pending: the batch's next member never sees these rows again.
+    if (pending) {
+      const gone = new Set(toCancel)
+      for (let i = pending.length - 1; i >= 0; i--) if (gone.has(pending[i].id)) pending.splice(i, 1)
+    }
   }
   return toCancel
 }

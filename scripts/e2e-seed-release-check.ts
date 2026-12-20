@@ -14,7 +14,10 @@
 
 import { PrismaClient } from "../src/generated/prisma/client"
 import { pgAdapter } from "../src/lib/prisma-adapter"
+import { assertDisposableDatabase } from "../src/lib/disposable-database"
 
+// Wipes demo data first: never on a database that is not disposable (#1874).
+assertDisposableDatabase("scripts/e2e-seed-release-check.ts")
 const prisma = new PrismaClient({ adapter: pgAdapter(process.env.DATABASE_URL!) })
 
 async function main() {

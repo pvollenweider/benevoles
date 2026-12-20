@@ -9,6 +9,7 @@ import { REGISTRATION_ADMIN_SELECT, VOLUNTEER_ADMIN_SELECT } from "@/lib/admin-r
 import { generateToken } from "@/lib/utils"
 import { z } from "zod"
 import { adminActor, logEvent } from "@/lib/event-log"
+import { logOrgEvent } from "@/lib/org-log"
 import { isUniqueViolation } from "@/lib/registration-capacity"
 import { registrationToken } from "@/lib/token-vault"
 import { notFoundResponse, validationError } from "@/lib/api-error"
@@ -36,6 +37,8 @@ function manualAddWorkloadBody(e: WorkloadRefusalError, name: string, shiftCount
 
 /** The person was erased or merged between the first read and the lock: nothing is created. */
 class TombstoneRefusal extends Error {}
+/** A member with this email was created meanwhile (#1800): the organiser picks them instead. */
+class MemberEmailTaken extends Error {}
 
 const schema = z.object({
   eventId: z.string().max(SIGNUP_ID_MAX),
@@ -104,7 +107,7 @@ export async function POST(req: Request) {
   // The confirmation's subject (AUTHZ-15): stable between the refusal and the retry, even for a new
   // person whose member record does not exist yet.
   const overrideSubject = volunteerId || (usedEmail ? `email:${usedEmail}` : `new:${(firstName ?? "").trim().toLowerCase()} ${(lastName ?? "").trim().toLowerCase()}`)
-  let volunteer = volunteerId
+  const volunteer = volunteerId
     ? await db.volunteer.findFirst({ where: { id: volunteerId, organizationId } })
     : usedEmail
       ? await db.volunteer.findFirst({ where: { email: usedEmail, organizationId } })
@@ -158,17 +161,16 @@ export async function POST(req: Request) {
     throw e
   }
 
-  if (!volunteer) {
-    volunteer = await db.volunteer.create({
-      data: { firstName: firstName!.trim(), lastName: lastName!.trim(), email: usedEmail, phone: phone || null, organizationId, ...(birthDateValue ? { birthDate: birthDateValue } : {}) },
-    })
-  }
+  // A new person is created inside the transaction below (#1800), once the shifts are locked and
+  // judged: a refusal there leaves no member behind, and a retry never makes a second one.
+  const person = volunteer ?? { firstName: firstName!.trim(), lastName: lastName!.trim(), email: usedEmail }
+  let createdMemberId: string | null = null
 
   // The volunteer is always told (#916), except in the three cases manualAddNotice skips; decided
   // per shift, so a shift already over among several is recorded without being announced.
   const now = new Date()
   const notices = new Map(shifts.map((s) => [s.id, manualAddNotice({
-    email: volunteer.email,
+    email: person.email,
     organizerEmail: guard.session.user?.email,
     shiftStart: localDateTimeToUtc(s.date, s.startTime, orgTimeZone(s.event.organization)),
     now,
@@ -181,7 +183,6 @@ export async function POST(req: Request) {
   // The confirmations used (AUTHZ-15), per shift, for the event log.
   let overrides = new Map<string, ShiftOverrideNeed>()
   try {
-    const added = volunteer
     registrations = await db.$transaction(async (tx) => {
       // Workload protection (#1171): its shared lock first, then the person's row, then their
       // whole resulting schedule. Every shift added counts, all or nothing.
@@ -193,6 +194,10 @@ export async function POST(req: Request) {
       const availability = await readAvailabilityGate(tx, eventId)
       // The shifts are always locked (AUTHZ-15): their status and spots taken are judged below.
       await lockShifts(tx, ids)
+      const added = volunteer ?? await tx.volunteer.create({
+        data: { firstName: person.firstName, lastName: person.lastName, email: usedEmail, phone: phone || null, organizationId, ...(birthDateValue ? { birthDate: birthDateValue } : {}) },
+      }).catch((e: unknown) => { throw isUniqueViolation(e) ? new MemberEmailTaken() : e })
+      createdMemberId = volunteer ? null : added.id
       // The person's row is always locked: an erasure or a merge committed meanwhile is seen here.
       await lockVolunteerRows(tx, [added.id])
       const current = await tx.volunteer.findFirst({ where: { id: added.id }, select: { erasedAt: true, mergedIntoId: true } })
@@ -264,13 +269,14 @@ export async function POST(req: Request) {
     })
   } catch (e) {
     if (e instanceof TombstoneRefusal) return NextResponse.json({ error: e.message }, { status: 409 })
+    if (e instanceof MemberEmailTaken) return NextResponse.json({ error: "Un membre avec cet email vient d'être créé : cherchez-le dans la liste et ajoutez-le." }, { status: 409 })
     if (e instanceof ShiftCancelledError) return NextResponse.json({ error: cancelledShiftMessage(e.label), code: "shift_cancelled" }, { status: 409 })
     if (e instanceof ShiftOverrideError) return NextResponse.json(e.body(), { status: 409 })
     if (e instanceof AvailabilityAckError) {
-      return NextResponse.json(availabilityAckBody(e, `${volunteer.firstName} ${volunteer.lastName}`), { status: 409 })
+      return NextResponse.json(availabilityAckBody(e, `${person.firstName} ${person.lastName}`), { status: 409 })
     }
     if (e instanceof WorkloadRefusalError) {
-      return NextResponse.json(manualAddWorkloadBody(e, `${volunteer.firstName} ${volunteer.lastName}`, shifts.length), { status: 409 })
+      return NextResponse.json(manualAddWorkloadBody(e, `${person.firstName} ${person.lastName}`, shifts.length), { status: 409 })
     }
     if (isUniqueViolation(e)) {
       const message = shifts.length > 1
@@ -279,6 +285,11 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: message }, { status: 409 })
     }
     throw e
+  }
+
+  // Like a member added from the members page (#1800).
+  if (createdMemberId) {
+    await logOrgEvent({ organizationId, actor: adminActor(guard.session), action: "member.created", entityType: "Member", entityId: createdMemberId })
   }
 
   for (const { registration, shiftId: addedShiftId } of registrations) {

@@ -6,8 +6,10 @@ import { BULK_DELETE_BATCH_SIZE } from "../member-bulk-deletion"
 import type { OrgScopedPrisma } from "../prisma-org"
 
 const cancelOutbox = vi.fn()
+const openPending = vi.fn()
 vi.mock("../outbox-deletion-cancel", () => ({
   cancelOutboxForDeletedMember: (...args: unknown[]) => cancelOutbox(...args),
+  openPendingOutbox: (...args: unknown[]) => openPending(...args),
 }))
 
 import { runBulkMemberDeletion } from "../member-deletion-transaction"
@@ -46,6 +48,8 @@ describe("runBulkMemberDeletion (#1305)", () => {
   beforeEach(() => {
     cancelOutbox.mockReset()
     cancelOutbox.mockResolvedValue([])
+    openPending.mockReset()
+    openPending.mockResolvedValue([])
   })
 
   it("deletes eligible records and reports each skipped one with its reason, logging one entry per deletion", async () => {
@@ -72,10 +76,34 @@ describe("runBulkMemberDeletion (#1305)", () => {
     })
     expect(volunteerDelete).toHaveBeenCalledTimes(1)
     expect(volunteerDelete).toHaveBeenCalledWith({ where: { id: "active" } })
-    expect(cancelOutbox).toHaveBeenCalledWith(expect.anything(), ORG, { volunteerId: "active", email: "anne@x.ch" })
+    // The batch's pending emails are opened once and handed to each deletion (#1854).
+    expect(openPending).toHaveBeenCalledOnce()
+    expect(cancelOutbox).toHaveBeenCalledWith(expect.anything(), ORG, { volunteerId: "active", email: "anne@x.ch" }, [])
     expect(orgLogCreate).toHaveBeenCalledWith(expect.objectContaining({
       data: expect.objectContaining({ organizationId: ORG, action: "member.deleted", entityType: "Member", entityId: "active" }),
     }))
+  })
+
+  it("opens the batch's pending emails once for all its members, and not at all when nobody is deleted (#1854)", async () => {
+    const pending = [{ id: "o1", payload: {} }]
+    openPending.mockResolvedValue(pending)
+    const { tx } = transaction({
+      members: [
+        { id: "a", firstName: "Anne", lastName: "Favre", email: "anne@x.ch", active: true, mergedIntoId: null },
+        { id: "b", firstName: "Luc", lastName: "Meier", email: "luc@x.ch", active: true, mergedIntoId: null },
+      ],
+      counts: [],
+    })
+    const { db } = dbWith(tx)
+    await runBulkMemberDeletion(db, ORG, ACTOR, ["a", "b"])
+    expect(openPending).toHaveBeenCalledOnce()
+    expect(cancelOutbox).toHaveBeenCalledTimes(2)
+    expect(cancelOutbox.mock.calls.every((c) => c[3] === pending)).toBe(true)
+
+    openPending.mockClear()
+    const kept = transaction({ members: [{ id: "c", firstName: "Iva", lastName: "Rossi", email: null, active: true, mergedIntoId: null }], counts: [{ volunteerId: "c", _count: { _all: 1 } }] })
+    await runBulkMemberDeletion(dbWith(kept.tx).db, ORG, ACTOR, ["c"])
+    expect(openPending).not.toHaveBeenCalled()
   })
 
   it("with deactivateKept, deactivates the kept active records in the same transaction, and logs it (#1307)", async () => {

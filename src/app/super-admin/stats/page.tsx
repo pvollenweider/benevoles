@@ -5,7 +5,7 @@ import type { Metadata } from "next"
 import type { ReactNode } from "react"
 import Link from "next/link"
 import { redirect } from "next/navigation"
-import { auth } from "@/auth"
+import { requestSession } from "@/lib/request-session"
 import { formatCount, type UsageRow } from "@/lib/usage-counters"
 import { loadPlatformUsage, loadSignupFacts, loadSignupSources } from "@/lib/usage-stats"
 import { signupSourceRows } from "@/lib/signup-source"
@@ -46,7 +46,7 @@ const SECTIONS = [
  * The chart carries its own period/event detail, then a single merged list of the 10 next events.
  */
 export default async function StatsPage() {
-  const session = await auth()
+  const session = await requestSession()
   if (!session?.user) redirect("/admin/login")
   if (session.user.role !== "super_admin") redirect("/admin/login")
 

@@ -86,4 +86,18 @@ describe("repository configuration guard", () => {
     expect(install, "Install dependencies is missing from the check job").toBeGreaterThanOrEqual(0)
     expect(audit, "the audit step must come after Install dependencies").toBeGreaterThan(install)
   })
+
+  it("audits the image's Prisma CLI tree too, and Dependabot follows every build input (#1872)", () => {
+    const ci = read(".github/workflows/ci.yml")
+    const checkJob = ci.match(/^  check:\n([\s\S]*?)(?=^  [a-z][a-z0-9-]*:\s*$)/m)?.[1] ?? ""
+    // The Dockerfile copies this tree over the image's node_modules from its own lockfile.
+    expect(read("Dockerfile")).toContain("COPY docker/prisma-cli/package.json docker/prisma-cli/package-lock.json")
+    expect(checkJob).toContain("scripts/check-prod-audit.mjs --dir docker/prisma-cli")
+    expect(read("scripts/check-prod-audit.mjs")).toMatch(/spawnSync\("npm", \["audit", "--omit=dev", "--json"\], \{ cwd,/)
+    const dependabot = read(".github/dependabot.yml")
+    const entries = [...dependabot.matchAll(/- package-ecosystem: ([\w-]+)\n\s+directory: (\S+)/g)].map((m) => `${m[1]} ${m[2]}`)
+    for (const entry of ["npm /", "npm /docker/prisma-cli", "docker /", "docker /k8s", "gomod /k8s/gandi-webhook", "docker /k8s/gandi-webhook", "docker-compose /", "github-actions /"]) {
+      expect(entries, entry).toContain(entry)
+    }
+  })
 })

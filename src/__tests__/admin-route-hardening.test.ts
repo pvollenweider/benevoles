@@ -7,12 +7,10 @@ import { describe, it, expect, vi, beforeEach } from "vitest"
 const m = vi.hoisted(() => ({
   guard: vi.fn(),
   canAdopt: vi.fn(),
-  shipped: vi.fn(),
   rateLimit: vi.fn(),
 }))
 vi.mock("@/lib/auth-guard", () => ({ requireOrgSession: m.guard }))
 vi.mock("@/lib/beta-access", () => ({ canAdoptBeta: m.canAdopt }))
-vi.mock("@/lib/workload-shipped", () => ({ workloadProtectionShipped: m.shipped }))
 vi.mock("@/lib/rate-limit", () => ({ rateLimit: m.rateLimit }))
 vi.mock("@/lib/event-log", () => ({ logEvent: vi.fn(), adminActor: () => ({ type: "admin", id: "adm-1" }) }))
 
@@ -26,6 +24,7 @@ function withDb(event: object | null) {
     shift: { updateMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
     eventPlace: { findMany: vi.fn().mockResolvedValue([]), create: vi.fn(async ({ data }: { data: object }) => ({ id: "pl-1", archivedAt: null, ...data })), update: vi.fn() },
     registration: { findMany: vi.fn().mockResolvedValue([]) },
+    $transaction: vi.fn(async (ops: Promise<unknown>[]) => Promise.all(ops)),
   }
   m.guard.mockResolvedValue({ db, organizationId: "org-a", session: { user: { id: "adm-1" } } })
   return db
@@ -33,7 +32,6 @@ function withDb(event: object | null) {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  m.shipped.mockReturnValue(true)
   m.canAdopt.mockResolvedValue(false)
   m.rateLimit.mockResolvedValue({ ok: true, remaining: 10, retryAfter: 0 })
 })
@@ -72,9 +70,20 @@ describe("reorder routes take a bounded list of ids only", () => {
 
   it("reorder-roles still orders the postes of a valid list, 100 apart", async () => {
     const db = withDb({ id: "evt-a" })
+    db.shift.findMany.mockResolvedValue([{ roleName: "Accueil" }, { roleName: "Bar" }])
     const { POST } = await import("@/app/api/admin/events/[id]/reorder-roles/route")
     expect((await POST(json({ roleOrder: ["Bar", "Accueil"] }), params())).status).toBe(200)
     expect(db.shift.updateMany.mock.calls.map((c) => [c[0].where.roleName, c[0].data.displayOrder])).toEqual([["Bar", 0], ["Accueil", 100]])
+    expect(db.$transaction).toHaveBeenCalledOnce()
+  })
+
+  it("reorder-roles answers 409 and writes nothing when a poste is missing from the list (#1858)", async () => {
+    const db = withDb({ id: "evt-a" })
+    db.shift.findMany.mockResolvedValue([{ roleName: "Accueil" }, { roleName: "Bar" }, { roleName: "Caisse" }])
+    const { POST } = await import("@/app/api/admin/events/[id]/reorder-roles/route")
+    expect((await POST(json({ roleOrder: ["Bar", "Accueil"] }), params())).status).toBe(409)
+    expect(db.shift.updateMany).not.toHaveBeenCalled()
+    expect(db.$transaction).not.toHaveBeenCalled()
   })
 })
 
@@ -90,14 +99,6 @@ describe("places and the workload preview follow the workload protection's beta 
     expect(m.canAdopt).toHaveBeenCalledWith("org-a", "workloadProtection")
     expect(db.eventPlace.create).not.toHaveBeenCalled()
     expect(db.eventPlace.update).not.toHaveBeenCalled()
-  })
-
-  it("refuses them while the capability is not shipped, whatever the organisation", async () => {
-    m.shipped.mockReturnValue(false)
-    m.canAdopt.mockResolvedValue(true)
-    withDb({ id: "evt-a", workloadProtectionEnabled: false })
-    const { POST } = await import("@/app/api/admin/events/[id]/places/route")
-    expect((await POST(json({ name: "Halle des fêtes" }), params())).status).toBe(403)
   })
 
   it("keeps them for an event that already has protection on, and for an organisation that may adopt it", async () => {

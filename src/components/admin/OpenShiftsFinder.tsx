@@ -298,7 +298,7 @@ export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members
                 {listed.map((c) => {
                   const cb = `${id}-m-${c.member.id}`
                   const overlap = c.fits.some((f) => f.status === "overlap")
-                  const reasons = candidateReasons(c, chosenShifts)
+                  const reasons = candidateReasons(c, chosenShifts, timeZone)
                   return (
                     <li key={c.member.id} className={`flex items-start gap-3 px-4 py-3 ${c.selectable ? "" : "bg-gray-50"}`}>
                       <input

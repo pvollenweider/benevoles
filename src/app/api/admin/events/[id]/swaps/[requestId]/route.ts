@@ -5,8 +5,7 @@ import { NextResponse } from "next/server"
 import { z } from "zod"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
-import { swapsShipped } from "@/lib/shift-swap-gate"
-import { decideSwap, SWAP_NOT_FOUND, SWAP_UNAVAILABLE } from "@/lib/shift-swap-server"
+import { decideSwap, SWAP_NOT_FOUND } from "@/lib/shift-swap-server"
 
 /**
  * An organiser approves or refuses a shift swap waiting for validation (#1174), bound to the
@@ -29,7 +28,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!parsed.success) return NextResponse.json({ error: "Indiquez s'il faut valider ou refuser l'échange." }, { status: 400 })
   const request = await db.shiftSwapRequest.findFirst({ where: { id: requestId, eventId: id }, select: { id: true } })
   if (!request) return notFoundResponse(SWAP_NOT_FOUND)
-  if (!swapsShipped()) return NextResponse.json({ error: SWAP_UNAVAILABLE, code: "unavailable" }, { status: 403 })
   const result = await decideSwap(db, { organizationId, requestId, adminId: session.user?.id ?? "", approve: parsed.data.approve, revision: parsed.data.revision, availabilityAck: parsed.data.availabilityAck })
   if (!result.ok) return NextResponse.json({ error: result.error, status: result.status, code: result.code, ...(result.outside ? { outside: result.outside } : {}) }, { status: result.httpStatus })
   return NextResponse.json(result)

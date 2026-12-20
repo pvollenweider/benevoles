@@ -41,6 +41,9 @@ const post = (body: unknown) =>
 const params = { params: Promise.resolve({ id: "evt-a" }) }
 const base = { subject: "Info de dernière minute", message: "Venez 10 min avant." }
 
+// The options each send transaction was opened with (#1836).
+const txOptions: unknown[] = []
+
 describe("POST /api/admin/events/[id]/message", () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -51,7 +54,7 @@ describe("POST /api/admin/events/[id]/message", () => {
       shift: { findFirst: vi.fn().mockResolvedValue({ id: "bar1" }) },
       registration: { findMany: vi.fn().mockResolvedValue(regs) },
       // History row and emails in one transaction (#467).
-      $transaction: async (fn: (tx: unknown) => unknown) => fn({ targetedMessage: { create: historyCreate }, mcpMessageDraft: { deleteMany: draftDelete } }),
+      $transaction: async (fn: (tx: unknown) => unknown, options?: unknown) => { txOptions.push(options); return fn({ targetedMessage: { create: historyCreate }, mcpMessageDraft: { deleteMany: draftDelete } }) },
     }
     historyCreate.mockResolvedValue({ id: "msg-1" })
     draftDelete.mockResolvedValue({ count: 1 })
@@ -107,6 +110,8 @@ describe("POST /api/admin/events/[id]/message", () => {
     expect(payloads[0].dedupeKey).toMatch(/^message:.+:alice$/)
     expect(deliverAfterResponse).toHaveBeenCalledWith(["row-1", "row-2"])
     expect(logEvent.mock.calls[0][0]).toMatchObject({ action: "message.sent", entityType: "Event", changes: { recipients: { to: 1 } } })
+    // A large audience fits: the send transaction is not held to Prisma's default 5 s (#1836).
+    expect(txOptions.at(-1)).toEqual({ timeout: 60_000, maxWait: 10_000 })
     // Exactly one history row (#467), with the author, the text, the audience and the count, and
     // the emails linked to it.
     expect(historyCreate).toHaveBeenCalledOnce()

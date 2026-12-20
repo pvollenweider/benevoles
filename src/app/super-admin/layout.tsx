@@ -1,7 +1,7 @@
 import { cookies } from "next/headers"
 import Link from "next/link"
 import { PENDING_ORG_WHERE } from "@/lib/org-review"
-import { auth } from "@/auth"
+import { requestSession } from "@/lib/request-session"
 import { prisma } from "@/lib/prisma"
 import { superAdminOrgCookie } from "@/lib/super-admin-org-cookie"
 import AdminNav from "@/components/admin/AdminNav"
@@ -10,7 +10,7 @@ import ReleaseBanner from "@/components/super-admin/ReleaseBanner"
 import pkg from "../../../package.json"
 
 export default async function SuperAdminLayout({ children }: { children: React.ReactNode }) {
-  const session = await auth()
+  const session = await requestSession()
 
   // Signed out, or a super admin still to give the second factor (pentest F6): no navigation, the
   // page is the login or the two-factor step (the proxy sends every other admin page there).

@@ -19,6 +19,8 @@ const m = vi.hoisted(() => ({
   eventLogCreate: vi.fn(),
   resolveOrg: vi.fn(),
   orgHeader: { value: null as string | null },
+  // The registration read under the shift's lock (#1799): none unless a test says so.
+  txFindRegistration: vi.fn(async () => null as { status: string } | null),
 }))
 
 vi.mock("@/lib/prisma", () => ({
@@ -28,6 +30,11 @@ vi.mock("@/lib/prisma", () => ({
     shift: { findUnique: m.findShift },
     shiftDecline: { findUnique: m.findDecline, createManyAndReturn: m.create },
     eventLog: { create: m.eventLogCreate },
+    $transaction: async (fn: (tx: unknown) => unknown) => fn({
+      $queryRaw: async () => [],
+      registration: { findFirst: m.txFindRegistration },
+      shiftDecline: { createManyAndReturn: m.create },
+    }),
   },
 }))
 vi.mock("next/headers", () => ({
@@ -134,6 +141,14 @@ describe("POST shift-declines — the two existing secrets (#1303)", () => {
     expect(await second.json()).toEqual({ success: true, already: true })
     expect(m.create).toHaveBeenCalledTimes(2)
     expect(m.eventLogCreate).toHaveBeenCalledOnce()
+  })
+
+  it("refuses the answer when the person took the shift after the page was read (#1799)", async () => {
+    m.txFindRegistration.mockResolvedValueOnce({ status: "active" })
+    const res = await callInvite()
+    expect(await res.json()).toEqual({ success: false, state: "registered", message: "Tu as déjà une inscription sur ce créneau." })
+    expect(m.create).not.toHaveBeenCalled()
+    expect(m.eventLogCreate).not.toHaveBeenCalled()
   })
 
   it("returns the same 404 for an unknown, inactive, revoked or foreign link", async () => {

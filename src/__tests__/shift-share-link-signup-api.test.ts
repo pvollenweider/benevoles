@@ -46,7 +46,7 @@ vi.mock("@/lib/prisma", async () => {
           findFirst: vi.fn().mockResolvedValue(null),
           findMany: m.txRegFindMany,
           count: vi.fn().mockResolvedValue(0),
-          aggregate: vi.fn().mockResolvedValue({ _max: { waitingPosition: null } }),
+          groupBy(this: unknown, a: unknown) { return import("./helpers/signup-batch-queries").then((h) => h.groupByViaCount(this, a)) }, createManyAndReturn(this: unknown, a: unknown) { return import("./helpers/signup-batch-queries").then((h) => h.createManyViaCreate(this, a)) }, aggregate: vi.fn().mockResolvedValue({ _max: { waitingPosition: null } }),
           create: m.txCreate,
         },
       })),
