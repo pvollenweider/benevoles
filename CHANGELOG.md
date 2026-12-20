@@ -25,6 +25,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Gros envois de messages** : un message ciblé ou programmé à plusieurs centaines de bénévoles ne dépasse plus le délai de l'envoi ; les emails sont mis en file en quelques requêtes et les liens « Mes inscriptions » déjà émis sont lus d'un coup (1000 destinataires : environ 0,2 s au lieu de 2,8 s, mesuré sur une base locale) (#1836).
 - **Rappels horaires** : un rappel dont l'envoi échoue, une fenêtre de rappel ou l'expiration des places proposées en échec n'arrêtent plus le reste du passage (autres rappels, liste d'attente, échanges, relance des emails) ; l'échec est signalé et nommé dans le résumé (#1834).
 - **Nettoyage nocturne** : une étape en échec (par exemple la suppression d'une grande organisation) n'arrête plus toutes les suivantes ; elle est signalée, nommée dans le résumé du passage, et le passage apparaît en échec sur la page santé (#1832).
 - **Performances** : index sur les créneaux et les inscriptions d'un événement, sur les inscriptions d'un membre et sur la date des résultats d'envoi ; les listes, les suppressions en cascade et la purge nocturne ne parcourent plus des tables entières (#1830).

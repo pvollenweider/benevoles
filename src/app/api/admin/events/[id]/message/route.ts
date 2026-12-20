@@ -7,6 +7,7 @@ import { validationError, notFoundResponse, tooManyRequestsResponse } from "@/li
 import { rateLimit } from "@/lib/rate-limit"
 import { render } from "@/lib/notifications/templates"
 import { deliverAfterResponse, enqueueBatch } from "@/lib/notifications/outbox"
+import { BULK_SEND_TRANSACTION } from "@/lib/notifications/bulk-send-transaction"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { messagePushPayload, messageSchema, MESSAGE_RATE_LIMIT } from "@/lib/targeted-message"
 import { buildTargetedMessage, sectorAudienceAvailable, SECTOR_AUDIENCE_NOT_FOUND } from "@/lib/targeted-message-build"
@@ -117,7 +118,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       historyId = history.id
       // Its « envoi groupé » (#1101) too: the history row keeps the text, the batch the delivery.
       return enqueueBatch(recipients.map((r) => payloadFor(r, batchId)), tx, { organizationId, targetedMessageId: history.id, batch: { kind: "targeted_message", eventId: id, actorId: guard.session.user?.id ?? null } })
-    })
+    }, BULK_SEND_TRANSACTION)
   } catch (error) {
     if (error instanceof DraftGoneError) return NextResponse.json({ error: DRAFT_GONE }, { status: 409 })
     throw error
