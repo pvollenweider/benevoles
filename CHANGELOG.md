@@ -25,6 +25,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Outils de développement** : les tests d'intégration et les scripts de données de démonstration refusent une base qui n'est pas sur la machine (sauf `DISPOSABLE_DATABASE=1`), et la CI échoue si les tests d'intégration n'ont pas de base au lieu de les sauter tous (#1874).
 - **Dépendances suivies** : les dépendances de l'outil de migration embarqué dans l'image sont contrôlées comme celles de l'application, et les mises à jour proposées couvrent aussi les images Kubernetes, Compose et le module du webhook DNS (#1872).
 - **Disponibilité** : une panne de la base de données ne redémarre plus tous les serveurs de l'application ; ils restent en place et reprennent le trafic dès que la base répond (#1870).
 - **Contrôles avant mise en ligne** : chaque proposition de changement construit et lance l'image de production, et la vérification après déploiement demande aussi une adresse inconnue (404 attendu) et la version Markdown d'une page (#1867).
