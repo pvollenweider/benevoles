@@ -19,6 +19,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Modifié
 
+- **Dépendances** : undici 8.14.1 pour la lecture des métadonnées des clients du connecteur MCP ; le filtrage des adresses à la connexion et le refus des redirections ont été revérifiés (#1909). <!-- interne -->
 - **Code** : l'échappement HTML, les pluriels et la normalisation des adresses email sont définis une seule fois au lieu d'être recopiés (#1892).
 - **Code** : la liste des statuts d'une inscription encore en cours est lue à un seul endroit au lieu d'être recopiée dans six fichiers (#1890).
 - **Tests** : les rappels personnalisés, la lecture d'un lien de refus de créneau et la couche HTTP du connecteur MCP ont leurs tests unitaires (#1886).
