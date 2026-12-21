@@ -86,7 +86,7 @@ export default function AdminSeriesSection({ eventId, initial }: { eventId: stri
   return (
     <section aria-labelledby={HEADING_ID} className="rounded-xl border border-gray-200 bg-white p-4 space-y-3">
       <div>
-        <h2 id={HEADING_ID} tabIndex={-1} className="text-base font-semibold text-gray-900 focus:outline-none">Séries</h2>
+        <h2 id={HEADING_ID} tabIndex={-1} className="text-base font-semibold text-gray-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">Séries</h2>
         <p className="text-sm text-gray-700">Les personnes inscrites à toutes les dates d&apos;un créneau qui revient. Leurs nouvelles dates s&apos;ajoutent toutes seules.</p>
       </div>
       <p role="status" className={statusText ? "rounded-lg bg-green-50 px-3 py-2 text-sm text-green-900" : "sr-only"}>{statusText}</p>
@@ -163,7 +163,11 @@ export default function AdminSeriesSection({ eventId, initial }: { eventId: stri
                               commit: (until) => adminCommitText(o, until),
                               preview: adminPreviewText,
                               confirm: adminSeriesActionLabel(o.pattern),
-                              later: "Les dates suivantes s'ajouteront quand elles ouvrent ; la personne reçoit un email pour chaque ajout.",
+                              later: "Les dates suivantes s'ajouteront quand elles ouvrent ; un email dit à la personne lesquelles.",
+                              saveFailed: "La série n'a pas pu être enregistrée. Réessayez.",
+                              offline: NETWORK_ERROR,
+                              previewFailed: "Les dates n'ont pas pu être calculées. Réessayez en rouvrant ce panneau.",
+                              endRange: (a, b) => `Choisissez une date entre le ${a} et le ${b}.`,
                             }}
                             onClose={() => closeTo(offerTriggerId(o.registrationId))}
                             onCreated={(made) => created(o, made)}
@@ -227,7 +231,7 @@ function StopPanel({ eventId, item, onCancel, onStopped }: {
       onKeyDown={(e) => { if (e.key === "Escape" && !sending) { e.preventDefault(); onCancel() } }}
       className="mt-2 rounded-lg border border-red-200 bg-red-50 p-3 space-y-3 text-sm text-gray-900"
     >
-      <h3 id={`${id}-title`} ref={titleRef} tabIndex={-1} className="font-semibold focus:outline-none">Arrêter la série de {item.person} ?</h3>
+      <h3 id={`${id}-title`} ref={titleRef} tabIndex={-1} className="font-semibold rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">Arrêter la série de {item.person} ?</h3>
       <p id={`${id}-text`}>{adminStopText(item, removeAhead)}</p>
       {item.removable > 0 && (
         <label className="flex items-start gap-2">

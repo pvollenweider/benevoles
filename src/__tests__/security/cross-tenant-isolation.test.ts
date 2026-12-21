@@ -3567,6 +3567,6 @@ describe("Series of an event — cross-tenant isolation (#1921)", () => {
     const extraA = series(null)
     Object.assign(dbA, extraA)
     expect((await POST(makeRequest("/api/admin/events/evt-a/series/ser-b/stop", "POST", { removeAhead: true }), stopParams("evt-a", "ser-b"))).status).toBe(404)
-    expect(extraA.registrationSeries.findFirst).toHaveBeenCalledWith({ where: { id: "ser-b", eventId: "evt-a" }, select: { id: true } })
+    expect(extraA.registrationSeries.findFirst).toHaveBeenCalledWith({ where: { id: "ser-b", eventId: "evt-a" }, select: { id: true, status: true } })
   })
 })

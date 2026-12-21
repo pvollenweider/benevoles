@@ -87,7 +87,22 @@ describe.skipIf(!url)("series started and stopped by the organiser (#1921)", () 
     expect(stopped).toEqual({ kind: "stopped", removed: 3, kept: 0 })
     expect(await prisma.registration.count({ where: { volunteerId: nathalie.id, status: "active" } })).toBe(0)
     expect((await prisma.registrationSeries.findUniqueOrThrow({ where: { id: made.seriesId } })).status).toBe("stopped")
-    expect(await adminStopSeries(db, actor, { eventId: event.id, seriesId: made.seriesId, removeAhead: true, timeZone: TZ, now: NOW })).toEqual({ kind: "not_found" })
+    // A second stop without removal finds nothing; one with removal (an earlier removal failed) redoes it.
+    expect(await adminStopSeries(db, actor, { eventId: event.id, seriesId: made.seriesId, removeAhead: false, timeZone: TZ, now: NOW })).toEqual({ kind: "not_found" })
+    expect(await adminStopSeries(db, actor, { eventId: event.id, seriesId: made.seriesId, removeAhead: true, timeZone: TZ, now: NOW })).toEqual({ kind: "stopped", removed: 0, kept: 0 })
+  })
+
+  it("stopped with its dates kept, a date added but not told yet is still told", async () => {
+    const { event, origin } = await setup()
+    const db = getOrgClient(orgId)
+    const made = await adminCreateSeries(db, { eventId: event.id, registrationId: origin.id, untilDay: null, preview: false, timeZone: TZ, now: NOW })
+    if (made.kind !== "created") throw new Error(made.kind)
+    // A pass added a date whose recap had not left when the organiser stopped.
+    const pending = await prisma.registrationSeriesDate.findFirstOrThrow({ where: { seriesId: made.seriesId, registrationId: { not: origin.id } }, orderBy: { day: "desc" } })
+    await prisma.registrationSeriesDate.update({ where: { id: pending.id }, data: { notifiedAt: null } })
+    expect(await adminStopSeries(db, actor, { eventId: event.id, seriesId: made.seriesId, removeAhead: false, timeZone: TZ, now: NOW })).toEqual({ kind: "stopped", removed: 0, kept: 4 })
+    expect((await prisma.registrationSeriesDate.findUniqueOrThrow({ where: { id: pending.id } })).notifiedAt).not.toBeNull()
+    expect(await prisma.notificationOutbox.count({ where: { dedupeKey: { startsWith: `series_recap:${made.seriesId}:` } } })).toBe(2)
   })
 
   it("never reaches another organisation's event, registration or series", async () => {

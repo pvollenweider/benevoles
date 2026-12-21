@@ -107,7 +107,11 @@ export default async function RegistrationsPage({
   const seriesRhythmById = new Map((seriesView?.series ?? []).map((s) => [s.id, seriesRhythm(s.pattern)]))
   // The list keeps its rows in client state: remounted when the page's rows changed (a series
   // started or stopped from the section above), never otherwise, so its filters stay.
-  const rowsKey = createHash("sha1").update(event.registrations.map((r) => `${r.id}:${r.status}:${r.seriesId ?? ""}`).join("|")).digest("hex").slice(0, 12)
+  const rowsKey = createHash("sha1")
+    .update(event.registrations.map((r) => `${r.id}:${r.status}:${r.seriesId ?? ""}`).join("|"))
+    // A series stopped with its dates kept changes no row: its badges go with it.
+    .update(`#${[...seriesRhythmById.keys()].sort().join("|")}`)
+    .digest("hex").slice(0, 12)
 
   return (
     <div className="space-y-6">

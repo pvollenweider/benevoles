@@ -209,19 +209,22 @@ export async function adminStopSeries(db: OrgScopedPrisma, actor: LogActor, inpu
   eventId: string; seriesId: string; removeAhead: boolean; timeZone: string; now: Date
 }): Promise<AdminStopResult> {
   const { eventId, seriesId, now } = input
-  const owned = await db.registrationSeries.findFirst({ where: { id: seriesId, eventId }, select: { id: true } })
+  const owned = await db.registrationSeries.findFirst({ where: { id: seriesId, eventId }, select: { id: true, status: true } })
   if (!owned) return { kind: "not_found" }
-  const stopped = await prisma.$transaction(async (tx) => {
+  // Already stopped: only a removal left undone by an earlier stop (it failed after the stop
+  // committed) is done again; a plain second stop finds nothing to do.
+  if (owned.status !== "active" && !input.removeAhead) return { kind: "not_found" }
+  await prisma.$transaction(async (tx) => {
     // The lock every production pass takes last: no date is produced after this commit.
     const [row] = await tx.$queryRaw<{ id: string }[]>`
       SELECT id FROM "RegistrationSeries" WHERE id = ${seriesId} AND "eventId" = ${eventId} AND status = 'active' FOR UPDATE`
-    if (!row) return false
+    if (!row) return
     await tx.registrationSeries.update({ where: { id: seriesId }, data: { status: "stopped", stoppedAt: now } })
-    // Dates logged but not told yet: the series is over, no recap about them.
-    await tx.registrationSeriesDate.updateMany({ where: { seriesId, notifiedAt: null }, data: { notifiedAt: now } })
-    return true
+    // Dates logged but not told yet: removed now, their removal email says it; no recap about them.
+    if (input.removeAhead) await tx.registrationSeriesDate.updateMany({ where: { seriesId, notifiedAt: null }, data: { notifiedAt: now } })
   })
-  if (!stopped) return { kind: "not_found" }
+  // Kept: dates a pass added but did not tell yet are the person's; their recap leaves now.
+  if (!input.removeAhead) await sendSeriesRecap(seriesId, now)
 
   const ahead = (await db.registration.findMany({
     where: { seriesId, eventId, status: { in: [...LIVE_STATUSES] } },

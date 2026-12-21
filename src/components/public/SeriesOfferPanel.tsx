@@ -31,6 +31,11 @@ export type SeriesPanelTexts = {
   preview: (c: PreviewCounts) => string
   confirm: string
   later: string
+  saveFailed?: string
+  offline?: string
+  previewFailed?: string
+  /** « Choisissez une date entre le … et le … » */
+  endRange?: (from: string, to: string) => string
 }
 
 export default function SeriesOfferPanel({ token, offer, endpoint, texts, arrival = false, focusOnMount = true, onClose, onCreated }: {
@@ -103,7 +108,7 @@ export default function SeriesOfferPanel({ token, offer, endpoint, texts, arriva
   async function submit() {
     if (sending || !previewCurrent) return
     setSending(true)
-    let message = "La série n'a pas pu être enregistrée. Réessaie."
+    let message = texts?.saveFailed ?? "La série n'a pas pu être enregistrée. Réessaie."
     try {
       const res = await fetch(url, {
         method: "POST",
@@ -117,7 +122,7 @@ export default function SeriesOfferPanel({ token, offer, endpoint, texts, arriva
       }
       if (typeof body?.error === "string") message = body.error
     } catch {
-      message = "Connexion impossible. Vérifie ta connexion et réessaie."
+      message = texts?.offline ?? "Connexion impossible. Vérifie ta connexion et réessaie."
     }
     setSending(false)
     // Focus stays on the button; the alert says why, once.
@@ -148,7 +153,7 @@ export default function SeriesOfferPanel({ token, offer, endpoint, texts, arriva
       }}
       className="mt-3 scroll-mt-6 rounded-lg border border-blue-200 bg-blue-50 p-3 space-y-3 text-sm text-gray-900"
     >
-      <h3 id={`${id}-title`} ref={headingRef} tabIndex={-1} className="font-semibold focus:outline-none">{label}</h3>
+      <h3 id={`${id}-title`} ref={headingRef} tabIndex={-1} className="font-semibold rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{label}</h3>
       {arrival && <p>{seriesArrivalIntro(offer.firstDay)}</p>}
       <p>{texts ? texts.commit(until) : seriesCommitText(offer.pattern, offer, until)}</p>
 
@@ -156,7 +161,7 @@ export default function SeriesOfferPanel({ token, offer, endpoint, texts, arriva
         {endInvalid
           ? null
           : previewFailed
-            ? <p>Les dates n&apos;ont pas pu être calculées. Tu peux réessayer en rouvrant ce panneau.</p>
+            ? <p>{texts?.previewFailed ?? "Les dates n'ont pas pu être calculées. Tu peux réessayer en rouvrant ce panneau."}</p>
             : previewCurrent ? <p>{(texts?.preview ?? seriesPreviewText)(preview!)}</p> : <p>Calcul des dates…</p>}
       </div>
       <p className="text-xs text-gray-700">{texts?.later ?? SERIES_LATER_TEXT}</p>
@@ -186,7 +191,7 @@ export default function SeriesOfferPanel({ token, offer, endpoint, texts, arriva
           <p id={`${id}-until-hint`} className="text-xs text-gray-700">Entre le {seriesUntil(offer.firstDay)} et le {seriesUntil(offer.ruleUntil)}.</p>
           {/* Always mounted, so the message is voiced when it appears while typing. */}
           <p id={`${id}-until-error`} role="alert" className={endInvalid ? "text-xs text-red-800" : "sr-only"}>
-            {endInvalid ? `Choisis une date entre le ${seriesUntil(offer.firstDay)} et le ${seriesUntil(offer.ruleUntil)}.` : ""}
+            {endInvalid ? (texts?.endRange ?? ((a: string, b: string) => `Choisis une date entre le ${a} et le ${b}.`))(seriesUntil(offer.firstDay), seriesUntil(offer.ruleUntil)) : ""}
           </p>
           <button
             type="button"
