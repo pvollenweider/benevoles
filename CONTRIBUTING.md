@@ -68,6 +68,7 @@ Les PRs doivent passer la CI avant d'être fusionnées. Contrôles de `ci.yml` e
 | Draft content | Aucune source publique encore en brouillon | `node scripts/check-no-draft-content.mjs` |
 | Type-check, lint & tests | `tsc --noEmit` | `make typecheck` |
 | | ESLint | `make lint` |
+| | Aucun fichier ni dépendance inutilisé, aucune dépendance ou commande non déclarée (knip, `knip.json`) | `make knip` |
 | | Vitest et seuils de couverture | `npm run test:coverage` |
 | | Dépendances de production sans avis `high` ou `critical`, hors exceptions datées de `src/lib/audit-exceptions.ts` | `node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-prod-audit.mjs` |
 | | `SECURITY.md` suit la version de `package.json` | `node scripts/check-security-md.mjs` |
@@ -258,6 +259,7 @@ La CI des PR lance les tests avec la couverture (`npm run test:coverage`) et éc
 make test        # lance la suite Vitest
 make typecheck   # vérifie les types TypeScript
 make lint        # ESLint
+make knip        # fichiers et dépendances inutilisés (knip.json)
 make e2e         # tests end-to-end Playwright sur la stack E2E isolée (voir « Workflow »)
 make sonar       # analyse SonarQube locale, facultative (docs/qualite-sonarqube.md)
 ```

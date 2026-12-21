@@ -1,0 +1,19 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "scripts/**/*.{ts,mjs,cjs}",
+    "videos/tools/**/*.{ts,mjs}",
+    "public/sw.js",
+    "lighthouserc.cjs"
+  ],
+  "ignore": [
+    "prototype/**",
+    "videos/evidence/**"
+  ],
+  "ignoreBinaries": [
+    "kubectl"
+  ],
+  "ignoreDependencies": [
+    "@oai/artifact-tool"
+  ]
+}
