@@ -197,6 +197,9 @@ export async function runMemberErasure(
     // cancelled rows (the link is set to null), then scrubbed below like the others.
     await tx.registration.updateMany({ where: { volunteerId: { in: authors }, status: "unconfirmed" }, data: { status: "cancelled", signupConfirmationId: null } })
     await tx.signupConfirmation.deleteMany({ where: { volunteerId: { in: authors } } })
+    // Series of dates (#1921): the person's own intention, gone with their data; the registrations
+    // already produced stay as ordinary rows (seriesId set to null) and are scrubbed like the others.
+    await tx.registrationSeries.deleteMany({ where: { volunteerId: { in: authors } } })
     // Custom reminder send state (#1139): ids and timing only, deleted with the person's data.
     await tx.reminderOccurrence.deleteMany({ where: { volunteerId: { in: authors } } })
     // Personal workload limits (#1171, lot 2): the person's own settings, gone with their data.

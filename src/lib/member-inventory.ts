@@ -41,6 +41,12 @@ export const VOLUNTEER_RELATIONS: Record<string, VolunteerRelation> = {
     erasure: "delete",
     why: "a public sign-up waiting for its email confirmation (#1253): name, address, phone, token hash. A merge is not that person's confirmation, so the absorbed record's pending requests go; erased with the person's data",
   },
+  RegistrationSeries: {
+    merge: "reassign",
+    deletion: "cascade",
+    erasure: "delete",
+    why: "a sign-up to every date of a slot (#1921): the person's intention. A merge keeps it for the kept record (same person); erased with the person's data, its produced registrations stay as ordinary rows",
+  },
   MemberInvite: {
     merge: "reassign",
     deletion: "cascade",
@@ -207,6 +213,8 @@ export const REGISTRATION_FIELDS_ON_ERASURE: Record<string, "clear" | "keep" | "
   // The pending confirmation (#1253) is deleted on erasure; its provisional rows stay, scrubbed,
   // and the foreign key is set to null.
   signupConfirmationId: "keep",
+  // The series it belongs to (#1921): deleted on erasure, the foreign key is set to null.
+  seriesId: "keep",
   createdAt: "keep",
   updatedAt: "keep",
 }

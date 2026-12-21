@@ -247,6 +247,9 @@ export async function runMemberMerge(
     // rows stay for history) and the pending request goes; a later click on the old link does nothing.
     await tx.registration.updateMany({ where: { volunteerId: absorbId, status: "unconfirmed" }, data: { status: "cancelled", signupConfirmationId: null } })
     await tx.signupConfirmation.deleteMany({ where: { volunteerId: absorbId } })
+    // Series of dates (#1921): the same person, so the kept record follows them from now on. A
+    // date the kept record already holds is linked, not taken twice (registration-series-server.ts).
+    await tx.registrationSeries.updateMany({ where: { volunteerId: absorbId }, data: { volunteerId: keepId } })
     // Custom reminder send state (#1139): folded into the kept record's keys, not dropped. A sent
     // occurrence wins over any other for the same key, a terminal failed one wins over the
     // recomputable states, and a queued conflict keeps one row and cancels the superseded outbox
