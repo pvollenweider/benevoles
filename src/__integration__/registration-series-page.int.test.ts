@@ -89,7 +89,7 @@ describe.skipIf(!url)("series from the personal page (#1921)", () => {
     const { token, first, claire } = await setup()
     const preview = await call(token, { registrationId: first.id, preview: true })
     expect(preview.status).toBe(200)
-    expect((await preview.json()).preview).toEqual({ total: 5, free: 4, waiting: 0, full: 0, mine: 1 })
+    expect((await preview.json()).preview).toEqual({ laterFrom: null, total: 5, free: 4, waiting: 0, full: 0, mine: 1 })
     expect(await prisma.registrationSeries.count({ where: { volunteerId: claire.id } })).toBe(0)
 
     const res = await call(token, { registrationId: first.id })

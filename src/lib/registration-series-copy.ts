@@ -76,7 +76,19 @@ export function seriesDateState(d: { outcome: SeriesDateOutcome | string; reason
   return "Plus dans tes créneaux"
 }
 
-export type PreviewCounts = { total: number; free: number; waiting: number; full: number; mine: number }
+export type PreviewCounts = {
+  total: number; free: number; waiting: number; full: number; mine: number
+  /** The first date beyond the rolling window (#1922), "YYYY-MM-DD": counted in none of the above. */
+  laterFrom?: string | null
+}
+
+/** Dates not open yet (#1922): when they start, never how they will turn out. */
+export function seriesLaterText(laterFrom: string | null | undefined): string | null {
+  return laterFrom ? `Les dates à partir du ${formatDayKey(laterFrom)} ne sont pas encore ouvertes : elles seront traitées à leur ouverture.` : null
+}
+
+const formatDayKey = (day: string) =>
+  new Date(`${day}T12:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
@@ -85,14 +97,15 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
  * when it has dates; the dates opening later are said apart (seriesLaterText).
  */
 export function seriesPreviewText(c: PreviewCounts): string {
-  if (c.total === 0) return "Aucune date ouverte pour l'instant."
+  const later = seriesLaterText(c.laterFrom)
+  if (c.total === 0) return ["Aucune date ouverte pour l'instant.", later].filter(Boolean).join(" ")
   const parts = [
     c.free > 0 ? `${c.free} avec une place libre` : null,
     c.waiting > 0 ? `${c.waiting} en liste d'attente` : null,
     c.full > 0 ? `${c.full} ${c.full === 1 ? "complète" : "complètes"}` : null,
     c.mine > 0 ? `${c.mine} déjà dans tes créneaux` : null,
   ].filter(Boolean)
-  return `${plural(c.total, "date", "dates")} : ${parts.join(", ")}.`
+  return [`${plural(c.total, "date", "dates")} : ${parts.join(", ")}.`, later].filter(Boolean).join(" ")
 }
 
 export const SERIES_LATER_TEXT = "Les dates suivantes seront ajoutées quand elles ouvrent, et un email te dira lesquelles."

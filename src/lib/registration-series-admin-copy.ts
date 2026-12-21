@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { seriesRhythm, seriesUntil, type PreviewCounts, type SeriesPattern } from "@/lib/registration-series-copy"
+import { seriesRhythm, seriesUntil, type PreviewCounts, type SeriesPattern, seriesLaterText } from "@/lib/registration-series-copy"
 
 /**
  * The words of the « Séries » section of the registrations page (#1921), for the organiser: the
@@ -44,14 +44,15 @@ export function adminCommitText(o: Slot, until: string): string {
 
 /** The preview, in the third person. */
 export function adminPreviewText(c: PreviewCounts): string {
-  if (c.total === 0) return "Aucune date ouverte pour l'instant."
+  const later = seriesLaterText(c.laterFrom)
+  if (c.total === 0) return ["Aucune date ouverte pour l'instant.", later].filter(Boolean).join(" ")
   const parts = [
     c.free > 0 ? `${c.free} avec une place libre` : null,
     c.waiting > 0 ? `${c.waiting} en liste d'attente` : null,
     c.full > 0 ? `${c.full} ${c.full === 1 ? "complète" : "complètes"}` : null,
     c.mine > 0 ? `${c.mine} où la personne est déjà inscrite` : null,
   ].filter(Boolean)
-  return `${plural(c.total, "date", "dates")} : ${parts.join(", ")}.`
+  return [`${plural(c.total, "date", "dates")} : ${parts.join(", ")}.`, later].filter(Boolean).join(" ")
 }
 
 /** Said once the series is in place. */

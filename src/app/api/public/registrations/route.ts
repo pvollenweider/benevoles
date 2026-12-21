@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { notOpenYetMessage, shiftOpensOn } from "@/lib/registration-window"
 import { PUBLIC_ORG_WHERE } from "@/lib/org-approval"
 import { ORG_HEADER } from "@/lib/org-subdomain"
 import { NextResponse } from "next/server"
@@ -888,6 +889,7 @@ async function prepareSignupPreflight(req: Request): Promise<SignupPreflightResu
     if (!booking.bookable) {
       if (booking.reason === "started") return refuse(shiftShareStartedRefusal(shifts[0].label))
       if (booking.reason === "full") return refuse(fullShift(shifts[0].id, shifts[0].label))
+      if (booking.reason === "beyond_window") return refuse({ status: 409, body: { error: notOpenYetMessage(shifts[0].label, shiftOpensOn(shifts[0].date, event.openWeeksAhead!)) } })
       if (booking.reason === "not_yet" || booking.reason === "window_closed") return windowRefusal ? refuse(windowRefusal) : invalidShifts()
       return invalidShifts()
     }

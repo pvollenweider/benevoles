@@ -4,7 +4,8 @@
 import { canPublish, PUBLICATION_PENDING_ERROR } from "@/lib/org-approval"
 import { NextResponse } from "next/server"
 import { localDateTimeToUtc, orgTimeZone } from "@/lib/time-zone"
-import { isValidWindow, localInputToUtc, WINDOW_ORDER_ERROR } from "@/lib/registration-window"
+import { isValidWindow, localInputToUtc, OPEN_WEEKS_MAX, OPEN_WEEKS_MIN, WINDOW_ORDER_ERROR } from "@/lib/registration-window"
+import { lockWorkloadExclusive } from "@/lib/workload-guard"
 import { civilDateSchema, DATE_ORDER_ERROR, isOrderedPeriod, shiftsOutsidePeriodError } from "@/lib/civil-date"
 import { COORDINATE_PAIR_ERROR, isCoordinatePair } from "@/lib/map-link"
 import { ACCENT_KEYS } from "@/lib/event-accent"
@@ -49,6 +50,8 @@ const schema = z.object({
   registrationsOpen: z.boolean().optional(),
   registrationOpensAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/).nullable().optional().or(z.literal("")),
   registrationClosesAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/).nullable().optional().or(z.literal("")),
+  /** Rolling window (#1922): shifts open this many weeks ahead; null opens them all. Logged. */
+  openWeeksAhead: z.number().int().min(OPEN_WEEKS_MIN).max(OPEN_WEEKS_MAX).nullable().optional(),
   showSchedule: showScheduleSchema.optional(),
   reminderMessage: z.string().max(2000).optional().nullable(),
   remindersEnabled: z.boolean().optional(),
@@ -106,7 +109,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   const owned = await db.event.findFirst({
     where: { id },
-    select: { id: true, title: true, publicStatus: true, isListed: true, startDate: true, endDate: true, publicInstructions: true, remindersEnabled: true, requirePhone: true, requireEmailConfirmation: true, shiftRosterEnabled: true, publicShiftView: true, overlapsAllowed: true, cancelDeadlineDays: true, cancelDeadlineHours: true, registrationsOpen: true, registrationOpensAt: true, registrationClosesAt: true, organization: { select: { timeZone: true, publicationApprovedAt: true } } },
+    select: { id: true, title: true, publicStatus: true, isListed: true, startDate: true, endDate: true, publicInstructions: true, remindersEnabled: true, requirePhone: true, requireEmailConfirmation: true, shiftRosterEnabled: true, publicShiftView: true, overlapsAllowed: true, cancelDeadlineDays: true, cancelDeadlineHours: true, registrationsOpen: true, registrationOpensAt: true, registrationClosesAt: true, openWeeksAhead: true, organization: { select: { timeZone: true, publicationApprovedAt: true } } },
   })
   if (!owned) return notFoundResponse()
 
@@ -157,7 +160,16 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         }
         return updated
       })
-      : await db.event.update({ where: { id }, data: updateData })
+      : data.openWeeksAhead !== undefined
+        // The window (#1922), sent at all, is written under the workload's exclusive lock: a
+        // sign-up running now judged the old one and commits first, the next one reads the new
+        // one. Whether it changes is not judged on the value read before: a concurrent edit may
+        // have changed it since.
+        ? await db.$transaction(async (tx) => {
+          await lockWorkloadExclusive(tx, id)
+          return tx.event.update({ where: { id }, data: updateData })
+        })
+        : await db.event.update({ where: { id }, data: updateData })
 
     const { organization: _ownedOrg, ...ownedFields } = owned
     void _ownedOrg
@@ -179,6 +191,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       "registrationsOpen",
       "registrationOpensAt",
       "registrationClosesAt",
+      "openWeeksAhead",
     ])
     if (eventChanges) {
       const statusChangedTo = eventChanges.publicStatus?.to

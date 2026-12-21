@@ -18,7 +18,7 @@
  */
 
 import { parseGroupCode } from "./group-links"
-import { registrationState, type RegistrationWindow } from "./registration-window"
+import { registrationState, shiftOpenForSignup, type RegistrationWindow } from "./registration-window"
 import { shiftStartsAt } from "./cancel-deadline"
 
 /** URL parameter of a shift share link: `/<event>?partage=<code>`. */
@@ -52,6 +52,8 @@ export type ShiftShareRefusalReason =
   | "not_yet"
   /** Registrations are closed (date passed or turned off), without `acceptsAfterClose`. */
   | "window_closed"
+  /** The shift is beyond the rolling window (#1922): the checkbox never opens it early either. */
+  | "beyond_window"
 
 export type ShiftShareBooking =
   | { bookable: true }
@@ -85,6 +87,7 @@ export function shiftShareBooking(input: {
   // which would answer "closed" when the switch is off and hide a future opening date.
   const opensAt = instant(input.event.registrationOpensAt)
   if (opensAt && input.now.getTime() < opensAt.getTime()) return { bookable: false, reason: "not_yet" }
+  if (!shiftOpenForSignup(input.shift.date, input.now, input.event.openWeeksAhead, input.timeZone)) return { bookable: false, reason: "beyond_window" }
   const state = registrationState(input.event, input.now)
   if (state.open) return { bookable: true }
   if (input.acceptsAfterClose && (state.reason === "closed" || state.reason === "ended")) return { bookable: true }
