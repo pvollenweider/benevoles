@@ -203,6 +203,7 @@ export const PERMISSIONS: Record<string, Partial<Record<Method, Level>>> = {
   "members/duplicates/dismiss": { POST: "organizer" },
   "members/export": { GET: "organizer" },
   "members/export-hours": { GET: "organizer" },
+  "members/export-report": { GET: "organizer" },
   "members/import": { POST: "organizer" },
   "members/import/preview": { POST: "organizer" },
   "registrations": { POST: "organizer" },

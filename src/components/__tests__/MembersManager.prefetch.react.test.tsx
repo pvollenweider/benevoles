@@ -36,7 +36,7 @@ describe("MembersManager: the row links do not prefetch", () => {
       />,
     )
     const rowLinks = Array.from(container.querySelectorAll<HTMLAnchorElement>('a[href^="/admin/members/"]'))
-      .filter((a) => /^\/admin\/members\/[^/]+$/.test(a.getAttribute("href") ?? "") && a.getAttribute("href") !== "/admin/members/duplicates")
+      .filter((a) => /^\/admin\/members\/[^/]+$/.test(a.getAttribute("href") ?? "") && !["/admin/members/duplicates", "/admin/members/report"].includes(a.getAttribute("href") ?? ""))
     expect(rowLinks).toHaveLength(3)
     for (const a of rowLinks) expect(a.getAttribute("data-prefetch"), a.getAttribute("href") ?? "").toBe("false")
   })
