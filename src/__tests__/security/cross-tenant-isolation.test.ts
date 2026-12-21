@@ -1489,6 +1489,15 @@ describe("Shifts — cross-tenant isolation", () => {
     expect(prismaMock.volunteer.findFirst).not.toHaveBeenCalled()
   })
 
+  it("GET /api/admin/members/export-report reads registrations through the scoped client only (#1939)", async () => {
+    const { GET } = await import("@/app/api/admin/members/export-report/route")
+    const db = setupGuard({ registration: { findMany: vi.fn().mockResolvedValue([]) } })
+    const res = await GET(makeRequest("/api/admin/members/export-report?from=2026-01-01&to=2026-12-31"))
+    expect(res.status).toBe(200)
+    expect(db.registration.findMany).toHaveBeenCalledOnce()
+    expect(prismaMock.registration.findMany).not.toHaveBeenCalled()
+  })
+
   it("POST /api/admin/shifts/[id]/duplicate returns 404 for org-B shift, creating nothing", async () => {
     const { POST } = await import("@/app/api/admin/shifts/[id]/duplicate/route")
     const db = setupGuard() // shift.findFirst → null
