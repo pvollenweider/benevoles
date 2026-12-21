@@ -40,6 +40,8 @@ const everyRow = async ({ where }: UpdateManyArgs) => ({ count: typeof where.id 
 const calls = () => registrationUpdateMany.mock.calls.map((c) => c[0] as UpdateManyArgs)
 const registrationUpdateMany = vi.hoisted(() => vi.fn())
 const registrationFindMany = vi.hoisted(() => vi.fn())
+const registrationCount = vi.hoisted(() => vi.fn(async () => 0))
+const eventFindUnique = vi.hoisted(() => vi.fn(async () => ({ seriesReminderDefault: "none" })))
 const volunteerFindFirst = vi.hoisted(() => vi.fn())
 const volunteerUpdateMany = vi.hoisted(() => vi.fn())
 vi.mock("@/lib/prisma", () => {
@@ -47,7 +49,9 @@ vi.mock("@/lib/prisma", () => {
     registration: {
       findMany: registrationFindMany,
       updateMany: registrationUpdateMany,
+      count: registrationCount,
     },
+    event: { findUnique: eventFindUnique },
     // The organisation-wide link of the reminder (#1429, lot B): an existing token, no issue.
     volunteer: {
       findFirst: volunteerFindFirst,
@@ -174,7 +178,7 @@ describe("POST /api/cron/reminders", () => {
     const res = await POST(post())
     expect(res.status).toBe(200)
     const data = await res.json()
-    expect(data.totals.reminder_dd).toEqual({ eligible: 2, groups: 2, sent: 1, failed: 1 })
+    expect(data.totals.reminder_dd).toEqual({ eligible: 2, groups: 2, sent: 1, failed: 1, quiet: 0 })
     expect(sendNotificationMock).toHaveBeenCalledTimes(2)
     // The group that threw is given back for the next run.
     expect(calls()).toContainEqual({ where: { id: { in: ["reg-1"] } }, data: { reminderDdSent: null } })
@@ -212,7 +216,7 @@ describe("POST /api/cron/reminders", () => {
     const { POST } = await import("@/app/api/cron/reminders/route")
     const data = await (await POST(post())).json()
     expect(data.failedSteps).toEqual(["window_reminder_j2"])
-    expect(data.totals.reminder_dd).toEqual({ eligible: 1, groups: 1, sent: 1, failed: 0 })
+    expect(data.totals.reminder_dd).toEqual({ eligible: 1, groups: 1, sent: 1, failed: 0, quiet: 0 })
   })
 
   it("counts a refused send as failed and does not mark the reminder sent", async () => {
@@ -220,7 +224,7 @@ describe("POST /api/cron/reminders", () => {
     const { POST } = await import("@/app/api/cron/reminders/route")
     const res = await POST(post())
     const data = await res.json()
-    expect(data.totals.reminder_dd).toEqual({ eligible: 1, groups: 1, sent: 0, failed: 1 })
+    expect(data.totals.reminder_dd).toEqual({ eligible: 1, groups: 1, sent: 0, failed: 1, quiet: 0 })
     // Claimed, then given back: the field ends empty and the next run retries.
     expect(calls()).toEqual([
       { where: { id: "reg-1", reminderDdSent: null }, data: { reminderDdSent: expect.any(Date) } },
@@ -242,7 +246,7 @@ describe("POST /api/cron/reminders", () => {
     const res = await POST(post())
     const data = await res.json()
     expect(sendNotificationMock).not.toHaveBeenCalled()
-    expect(data.totals.reminder_dd).toEqual({ eligible: 1, groups: 1, sent: 0, failed: 0 })
+    expect(data.totals.reminder_dd).toEqual({ eligible: 1, groups: 1, sent: 0, failed: 0, quiet: 0 })
     // Claimed, then given back: a later run writes to the current address.
     expect(calls().at(-1)).toEqual({ where: { id: { in: ["reg-1"] } }, data: { reminderDdSent: null } })
   })
@@ -268,7 +272,7 @@ describe("POST /api/cron/reminders", () => {
     const res = await POST(post())
     const data = await res.json()
     expect(sendNotificationMock).not.toHaveBeenCalled()
-    expect(data.totals.reminder_dd).toEqual({ eligible: 1, groups: 1, sent: 0, failed: 0 })
+    expect(data.totals.reminder_dd).toEqual({ eligible: 1, groups: 1, sent: 0, failed: 0, quiet: 0 })
     // Nothing was marked by this call, so nothing is given back.
     expect(registrationUpdateMany).toHaveBeenCalledTimes(1)
   })
@@ -298,7 +302,7 @@ describe("POST /api/cron/reminders", () => {
     const { POST } = await import("@/app/api/cron/reminders/route")
     const res = await POST(post())
     expect(res.status).toBe(200)
-    expect((await res.json()).totals.reminder_dd).toEqual({ eligible: 1, groups: 1, sent: 0, failed: 1 })
+    expect((await res.json()).totals.reminder_dd).toEqual({ eligible: 1, groups: 1, sent: 0, failed: 1, quiet: 0 })
     expect(calls().at(-1)).toEqual({ where: { id: { in: ["reg-1"] } }, data: { reminderDdSent: null } })
   })
 
@@ -318,8 +322,68 @@ describe("POST /api/cron/reminders", () => {
     const { POST } = await import("@/app/api/cron/reminders/route")
     const res = await POST(post())
     const data = await res.json()
-    expect(data.totals.reminder_dd).toEqual({ eligible: 1, groups: 1, sent: 1, failed: 0 })
+    expect(data.totals.reminder_dd).toEqual({ eligible: 1, groups: 1, sent: 1, failed: 0, quiet: 0 })
     expect(calls()).toEqual([{ where: { id: "reg-1", reminderDdSent: null }, data: { reminderDdSent: expect.any(Date) } }])
+  })
+
+  it("sends no per-date reminder for a day held only through a quiet series, and leaves it unmarked (#1933)", async () => {
+    sendNotificationMock.mockResolvedValue({ ok: true })
+    registrationFindMany.mockImplementation(async ({ where }: { where: { status?: string; id?: { in: string[] } } }) =>
+      where.status === "active" ? [{ ...baseReg(), seriesId: "s1", series: { reminderMode: null }, event: { ...event(), seriesReminderDefault: "none" } }]
+        : where.id?.in ? [{ series: { reminderMode: null } }] : [],
+    )
+    const { POST } = await import("@/app/api/cron/reminders/route")
+    const data = await (await POST(post())).json()
+    expect(data.totals.reminder_dd).toEqual({ eligible: 0, groups: 0, sent: 0, failed: 0, quiet: 1 })
+    expect(sendNotificationMock).not.toHaveBeenCalled()
+    // Not marked: a person who asks for a reminder meanwhile is read again next hour.
+    expect(calls()).toEqual([])
+  })
+
+  it("keeps the reminder of a series date when a one-off place that day was already reminded (#1933)", async () => {
+    sendNotificationMock.mockResolvedValue({ ok: true })
+    registrationCount.mockResolvedValueOnce(1).mockResolvedValueOnce(1)
+    registrationFindMany.mockImplementation(async ({ where }: { where: { status?: string; id?: { in: string[] } } }) =>
+      where.status === "active" ? [{ ...baseReg(), seriesId: "s1", series: { reminderMode: null }, event: { ...event(), seriesReminderDefault: "none" } }]
+        : where.id?.in ? [{ series: { reminderMode: null } }] : [],
+    )
+    const { POST } = await import("@/app/api/cron/reminders/route")
+    const data = await (await POST(post())).json()
+    expect(data.totals.reminder_dd).toEqual({ eligible: 1, groups: 1, sent: 1, failed: 0, quiet: 0 })
+  })
+
+  it("follows a choice saved between the read and the claim: the group is given back (#1933)", async () => {
+    sendNotificationMock.mockResolvedValue({ ok: true })
+    let reads = 0
+    registrationFindMany.mockImplementation(async ({ where }: { where: { status?: string; id?: { in: string[] } } }) => {
+      if (where.status === "active") return [{ ...baseReg(), seriesId: "s1", series: { reminderMode: "eve" }, event: { ...event(), seriesReminderDefault: "none" } }]
+      if (!where.id?.in) return []
+      // Before the claim the date reads as a one-off; after it, its series says « none ».
+      return [{ series: ++reads === 1 ? null : { reminderMode: "none" } }]
+    })
+    const { POST } = await import("@/app/api/cron/reminders/route")
+    const data = await (await POST(post())).json()
+    expect(data.totals.reminder_dd).toEqual({ eligible: 0, groups: 0, sent: 0, failed: 0, quiet: 1 })
+    expect(sendNotificationMock).not.toHaveBeenCalled()
+    // Claimed, then given back unmarked.
+    expect(calls().at(-1)).toEqual({ where: { id: { in: ["reg-1"] } }, data: { reminderDdSent: null } })
+  })
+
+  it("keeps the day's reminder when a one-off registration sits next to a series date (#1933)", async () => {
+    sendNotificationMock.mockResolvedValue({ ok: true })
+    const quietEvent = { ...event(), seriesReminderDefault: "none" }
+    registrationFindMany.mockImplementation(async ({ where }: { where: { status?: string; id?: { in: string[] } } }) =>
+      where.status === "active"
+        ? [
+            { ...baseReg(), id: "reg-1", seriesId: "s1", series: { reminderMode: "none" }, event: quietEvent },
+            { ...baseReg(), id: "reg-2", seriesId: null, series: null, shift: shift({ startTime: "03:30", label: "Bar" }), event: quietEvent },
+          ]
+        : where.id?.in ? [{ series: { reminderMode: "none" } }, { series: null }] : [],
+    )
+    const { POST } = await import("@/app/api/cron/reminders/route")
+    const data = await (await POST(post())).json()
+    expect(data.totals.reminder_dd).toEqual({ eligible: 2, groups: 1, sent: 1, failed: 0, quiet: 0 })
+    expect(sendNotificationMock).toHaveBeenCalledTimes(1)
   })
 
   it("sends one email for several shifts of the same volunteer, event and day, and marks all of them", async () => {
@@ -334,7 +398,7 @@ describe("POST /api/cron/reminders", () => {
     const { POST } = await import("@/app/api/cron/reminders/route")
     const res = await POST(post())
     const data = await res.json()
-    expect(data.totals.reminder_dd).toEqual({ eligible: 2, groups: 1, sent: 1, failed: 0 })
+    expect(data.totals.reminder_dd).toEqual({ eligible: 2, groups: 1, sent: 1, failed: 0, quiet: 0 })
     expect(sendNotificationMock).toHaveBeenCalledTimes(1)
     const payload = sendNotificationMock.mock.calls[0][0]
     // Sorted by start: "Bar" (02:30) before "Accueil" (03:00).
@@ -374,6 +438,6 @@ describe("POST /api/cron/reminders", () => {
     const res = await POST(post())
     const data = await res.json()
     expect(sendNotificationMock).not.toHaveBeenCalled()
-    expect(data.totals.reminder_dd).toEqual({ eligible: 0, groups: 0, sent: 0, failed: 0 })
+    expect(data.totals.reminder_dd).toEqual({ eligible: 0, groups: 0, sent: 0, failed: 0, quiet: 0 })
   })
 })

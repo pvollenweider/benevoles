@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { effectiveSeriesReminderMode, type SeriesReminderChoice } from "@/lib/series-reminders"
 import { prisma } from "@/lib/prisma"
 import { LIVE_STATUSES, isUniqueViolation } from "@/lib/registration-capacity"
 import { placementCounts, type PlacementCountsDb } from "@/lib/signup-placement-counts"
@@ -127,6 +128,18 @@ export type StopSeriesResult = { kind: "not_found" } | { kind: "stopped"; cancel
  * (#946 deadlines, waitlist promotion, the organisation told). The stop commits first, under the
  * series lock the production takes too: no date is produced after it. A date past its deadline stays.
  */
+/**
+ * The person's reminder choice for one of their live series (#1933). Saved explicitly, so a later
+ * change of the event's default no longer moves it. False when the series is not theirs or stopped.
+ */
+export async function setSeriesReminder(who: Who, seriesId: string, mode: SeriesReminderChoice): Promise<boolean> {
+  const { count } = await prisma.registrationSeries.updateMany({
+    where: { id: seriesId, volunteerId: who.volunteerId, eventId: who.eventId, status: "active" },
+    data: { reminderMode: mode },
+  })
+  return count > 0
+}
+
 export async function stopSeries(who: Who, seriesId: string, timeZone: string, now: Date): Promise<StopSeriesResult> {
   const stopped = await prisma.$transaction(async (tx) => {
     const [row] = await tx.$queryRaw<{ id: string }[]>`
@@ -173,7 +186,8 @@ export async function pageSeries(who: Who, event: CancelDeadlineSetting & Parame
   const rows = await prisma.registrationSeries.findMany({
     where: { volunteerId: who.volunteerId, eventId: who.eventId, status: "active", recurrence: { eventId: who.eventId } },
     select: {
-      id: true, recurrenceId: true, startTime: true, untilDay: true,
+      id: true, recurrenceId: true, startTime: true, untilDay: true, reminderMode: true,
+      event: { select: { seriesReminderDefault: true } },
       recurrence: { select: { ...RULE_SELECT, roleName: true, endTime: true } },
       dates: {
         orderBy: { day: "asc" },
@@ -196,6 +210,8 @@ export async function pageSeries(who: Who, event: CancelDeadlineSetting & Parame
       startTime: r.startTime,
       endTime,
       untilDay: dayKey(r.untilDay ?? rule.untilDate),
+      // A monthly digest is not offered yet: shown as what it does today, no reminder per date.
+      reminder: effectiveSeriesReminderMode(r.reminderMode, r.event.seriesReminderDefault) === "eve" ? "eve" : "none",
       dates: r.dates.map((d) => {
         const reg = d.registration
         const when = { date: d.day, startTime: r.startTime, endTime }

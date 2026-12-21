@@ -163,6 +163,8 @@ export type PageSeries = {
   endTime: string
   untilDay: string
   dates: PageSeriesDate[]
+  /** Reminders before its dates (#1933): the person's choice, else the event's default. */
+  reminder: "none" | "eve"
 }
 export type SeriesOffer = {
   registrationId: string
@@ -235,4 +237,33 @@ export function readSignupSeriesOutcome(raw: string | null): SignupSeriesOutcome
   if (raw === "pending" || raw === "link") return raw
   if (raw && /^\d{1,4}$/.test(raw)) return Number(raw)
   return null
+}
+
+/**
+ * What the person gets before each date of a series (#1933), said in the recap email and on the
+ * page: by default nothing, since the dates are on the page and can go into a calendar.
+ */
+export function seriesReminderLine(reminder: "none" | "eve"): string {
+  return reminder === "eve"
+    ? "Tu reçois un rappel par email la veille de chaque date. Tu peux le couper sur ta page."
+    : "Pas de rappel avant chaque date : elles sont sur ta page, et tu peux les ajouter à ton agenda. Si tu préfères un rappel la veille, demande-le sur ta page."
+}
+
+/** The reminder switch of a series card (#1933): its label, its state in words, what it does. */
+export const SERIES_REMINDER_SWITCH_LABEL = "Rappel la veille de chaque date"
+export const SERIES_REMINDER_FAILURE = "Le choix n'a pas pu être enregistré. Réessaie."
+
+export function seriesReminderState(reminder: "none" | "eve"): string {
+  return reminder === "eve" ? "Activé" : "Désactivé"
+}
+
+export function seriesReminderHelp(reminder: "none" | "eve"): string {
+  return reminder === "eve"
+    ? "Tu reçois un email la veille de chaque date."
+    : "Pas de rappel avant chaque date : elles sont sur cette page, et tu peux les ajouter à ton agenda."
+}
+
+/** Said once the choice is saved, with the slot: several series can share the page. */
+export function seriesReminderDone(reminder: "none" | "eve", slot: { roleName: string; startTime: string; endTime: string }): string {
+  return `${reminder === "eve" ? "Rappel la veille activé" : "Rappel la veille désactivé"}${seriesSlotHint(slot)}.`
 }

@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react"
+import { render, screen, fireEvent, waitFor, cleanup, within } from "@testing-library/react"
 import SeriesOfferPanel from "@/components/public/SeriesOfferPanel"
 import MySeriesCard from "@/components/public/MySeriesCard"
 import SignupSeriesOption from "@/components/public/SignupSeriesOption"
@@ -71,7 +71,7 @@ const date = (day: string, status: string | null, extra: Partial<PageSeriesDate>
   ...extra,
 })
 const series: PageSeries = {
-  id: "s1", pattern, roleName: "Caisse", startTime: "17:00", endTime: "20:00", untilDay: "2031-05-06",
+  id: "s1", pattern, roleName: "Caisse", startTime: "17:00", endTime: "20:00", untilDay: "2031-05-06", reminder: "none",
   dates: [date("2031-02-25", "active", { past: true }), date("2031-03-04", "active"), date("2031-03-11", "active"), date("2031-03-18", "waiting"), date("2031-03-25", null)],
 }
 
@@ -87,6 +87,30 @@ function renderCard(over: Partial<Parameters<typeof MySeriesCard>[0]> = {}) {
 }
 
 describe("MySeriesCard", () => {
+  it("turns the eve reminder on once saved and says it, with the slot (#1933)", async () => {
+    const fetchMock = vi.fn(async (..._args: unknown[]) => json({ mode: "eve" }))
+    vi.stubGlobal("fetch", fetchMock)
+    renderCard()
+    const sw = screen.getByRole("switch", { name: /^Rappel la veille de chaque date ?\(Caisse, 17:00–20:00\)$/ })
+    expect(sw).toHaveAttribute("aria-checked", "false")
+    expect(sw).toHaveAccessibleDescription(/agenda/)
+    fireEvent.click(sw)
+    await waitFor(() => expect(sw).toHaveAttribute("aria-checked", "true"))
+    expect(fetchMock.mock.calls[0][0]).toBe(`/api/public/registrations/${TOKEN}/series/s1/reminder`)
+    expect(JSON.parse(String((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body))).toEqual({ mode: "eve" })
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Rappel la veille activé (Caisse, 17:00–20:00)."))
+  })
+
+  it("keeps the old state and says why when the choice is not saved (#1933)", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => json({ error: "boom" }, 500)))
+    renderCard()
+    const sw = screen.getByRole("switch")
+    fireEvent.click(sw)
+    await waitFor(() => expect(screen.getByText("Le choix n'a pas pu être enregistré. Réessaie.")).toBeInTheDocument())
+    expect(sw).toHaveAttribute("aria-checked", "false")
+    expect(sw).toHaveAccessibleDescription(/Réessaie/)
+  })
+
   it("titles the series, sums up the dates ahead and lists each with its controls", () => {
     renderCard()
     expect(screen.getByRole("heading", { name: "Chaque mardi · Caisse" })).toBeInTheDocument()
@@ -115,7 +139,7 @@ describe("MySeriesCard", () => {
     vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("offline") }))
     const props = renderCard({ stopOpen: true })
     fireEvent.click(screen.getByRole("button", { name: "Arrêter et annuler mes prochaines dates" }))
-    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Connexion impossible"))
+    await waitFor(() => expect(within(screen.getByRole("alertdialog")).getByRole("alert")).toHaveTextContent("Connexion impossible"))
     expect(props.onStopped).not.toHaveBeenCalled()
   })
 })

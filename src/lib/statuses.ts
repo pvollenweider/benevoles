@@ -65,6 +65,9 @@ export const ORG_LOG_ACTOR_TYPES = ["admin", "system"] as const
 export const REMINDER_OCCURRENCE_STATUSES = ["pending", "queued", "sent", "cancelled", "failed"] as const
 
 /** Table.column → allowed values, as enforced by the CHECK constraints. */
+/** Reminders of series dates (#1933), src/lib/series-reminders.ts. */
+export const SERIES_REMINDER_MODES = ["none", "eve", "monthly"] as const
+
 export const CHECKED_COLUMNS = {
   "Registration.status": REGISTRATION_STATUSES,
   "Registration.source": REGISTRATION_SOURCES,
@@ -84,4 +87,5 @@ export const CHECKED_COLUMNS = {
   "ProposalRun.outcome": PROPOSAL_OUTCOMES,
   "EventReminderRule.unit": REMINDER_RULE_UNITS,
   "ReminderOccurrence.status": REMINDER_OCCURRENCE_STATUSES,
+  "Event.seriesReminderDefault": SERIES_REMINDER_MODES,
 } as const
