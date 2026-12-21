@@ -51,6 +51,8 @@ Chaque date est une inscription comme les autres : une date complète te met en 
 
 Tes dates sont alors réunies dans une seule carte, **Chaque mardi · Caisse** par exemple, avec l'horaire, la dernière date, la prochaine et un résumé (« 8 places confirmées · 1 en liste d'attente »). **Les dates à venir** déplie la liste, chaque date avec son état et son bouton : tu annules une seule date comme n'importe quel créneau, la série continue. Les dates passées sont regroupées à part.
 
+Une série ne t'envoie pas de rappel avant chaque date : tu sais quand tu viens, tes dates sont sur cette page, et tu peux les ajouter à ton agenda (voir [Ajouter mes créneaux à mon calendrier](#ajouter-mes-creneaux-a-mon-calendrier)). Si tu préfères un email la veille de chaque date, active **Rappel la veille de chaque date** dans la carte ; l'interrupteur dit **Activé** ou **Désactivé**, et tu peux changer d'avis à tout moment. Les emails qui annoncent un changement (un créneau annulé ou déplacé) arrivent toujours. Selon l'événement, l'organisation peut avoir choisi le rappel de la veille par défaut : la carte le montre.
+
 **Ne plus venir chaque mardi** arrête la série : plus aucune date n'est ajoutée, et tes prochaines dates sont annulées, listes d'attente comprises. La confirmation dit combien de dates seront annulées ; une date dont le délai d'annulation est passé reste dans tes créneaux, avec les personnes à prévenir.
 
 ## Pauses et charge
