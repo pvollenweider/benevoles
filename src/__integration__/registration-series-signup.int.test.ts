@@ -9,6 +9,7 @@ import { POST as publicSignup } from "@/app/api/public/registrations/route"
 import { hashToken } from "@/lib/token-hash"
 import { confirmSignupConfirmation, expireSignupConfirmations } from "@/lib/signup-confirmation-server"
 import { registrationToken } from "@/lib/token-vault"
+import { openPayload } from "@/lib/notifications/outbox"
 import { generateToken } from "@/lib/utils"
 import { moveSeriesWithRule } from "@/lib/registration-series-rule"
 import { publicEventInclude, toPublicEvent } from "@/lib/public-event"
@@ -157,7 +158,7 @@ describe.skipIf(!url)("series asked at the public sign-up (#1921)", () => {
     expect(await prisma.registrationSeries.count({ where: { eventId: event.id } })).toBe(0)
     const reg = await prisma.registration.findFirstOrThrow({ where: { eventId: event.id, shiftId: shifts[0].id } })
     const [ask] = await prisma.notificationOutbox.findMany({ where: { organizationId: orgId, dedupeKey: `series_confirm:${reg.id}` } })
-    const items = (ask?.payload as { data: { items: { registrationId: string; editToken: string; until: string }[] } }).data.items
+    const items = (openPayload(ask?.payload).data as { items: { registrationId: string; editToken: string; until: string }[] }).items
     expect(items).toHaveLength(1)
     expect(items[0]).toMatchObject({ registrationId: reg.id, until: "2031-12-31" })
     // The link is the registration's own personal link.
