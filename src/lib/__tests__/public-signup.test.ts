@@ -9,6 +9,7 @@ import {
   conflictingShiftIds,
   hasAvailableShift,
   isShiftSelectable,
+  splitSessionSelection,
   prefillContact,
   shiftsByDay,
   toMyRegistrations,
@@ -303,5 +304,21 @@ describe("fieldLabelName", () => {
     expect(fieldLabelName("Prénom *")).toBe("Prénom")
     expect(fieldLabelName("Téléphone  (facultatif, mais super utile)")).toBe("Téléphone")
     expect(fieldLabelName("  Régime   alimentaire (facultatif) ")).toBe("Régime alimentaire")
+  })
+})
+
+describe("splitSessionSelection (#1596)", () => {
+  const shifts = [{ id: "a" }, { id: "b" }, { id: "c" }]
+
+  it("keeps the held shifts out of the added ones, even though the session put them in the selection", () => {
+    expect(splitSessionSelection(shifts, new Set(["a", "b"]), new Set(["a"]))).toEqual({ added: [{ id: "b" }], held: [{ id: "a" }] })
+  })
+
+  it("lists a held shift as held whether or not it is selected", () => {
+    expect(splitSessionSelection(shifts, new Set(["b"]), new Set(["a", "c"])).held).toEqual([{ id: "a" }, { id: "c" }])
+  })
+
+  it("adds every selected shift when nothing is held", () => {
+    expect(splitSessionSelection(shifts, new Set(["c", "a"]), new Set())).toEqual({ added: [{ id: "a" }, { id: "c" }], held: [] })
   })
 })

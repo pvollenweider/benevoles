@@ -102,6 +102,18 @@ export function isShiftSelectable(shift: SignupShift | undefined, myShiftIds: Se
   return !myShiftIds.has(shift.id)
 }
 
+/**
+ * A volunteer in session (#1596) has their held shifts in the selection, where they can never be
+ * removed: split it into the shifts being added, which the recap lists as new choices, and the
+ * shifts already held, which only feed its workload and overlap notices.
+ */
+export function splitSessionSelection<S extends { id: string }>(shifts: S[], selected: ReadonlySet<string>, held: ReadonlySet<string>): { added: S[]; held: S[] } {
+  return {
+    added: shifts.filter((s) => selected.has(s.id) && !held.has(s.id)),
+    held: shifts.filter((s) => held.has(s.id)),
+  }
+}
+
 /** Shifts that clash with something already selected or registered, so they can't be picked too (#986: a cumulable role never clashes). */
 export function conflictingShiftIds<S extends SignupShift>(shifts: S[], selected: Set<string>, myShiftIds: Set<string>, eventOverlapsAllowed = false): Set<string> {
   if (eventOverlapsAllowed) return new Set()

@@ -3,19 +3,20 @@
 
 import ShiftInfoList from "@/components/ShiftInfoList"
 import { REQUEST_SHORT, WAITLIST_SHORT } from "@/lib/waitlist-copy"
-import { ALLOWED_OVERLAP_ADVICE, allowedOverlapFact, allowedOverlapNotices, gapAfter, gapLabel, hasOverlap, personalDataLines, recapShifts, totalLabel, type RecapHeldShift, type RecapShiftInput } from "@/lib/signup-recap"
+import { ALLOWED_OVERLAP_ADVICE, allowedOverlapFact, allowedOverlapNotices, gapAfter, gapLabel, hasOverlap, personalDataLines, recapHeading, recapShifts, totalLabel, type RecapHeldShift, type RecapShiftInput } from "@/lib/signup-recap"
 import type { ShiftInfo } from "@/lib/shift-info"
 import type { WorkloadShift } from "@/lib/workload"
 import { blocksWorkload, recapWorkloadNotices, workloadNeedsBirthDate, type WorkloadMode } from "@/lib/workload-view"
 
 type Props = {
+  /** The shifts being added; never those already held (#1596). */
   shifts: (RecapShiftInput & ShiftInfo)[]
   requirePhone: boolean
   phoneGiven: boolean
   commentGiven: boolean
   /** Labels of the custom questions answered (#483), listed in « Transmis à l'organisation ». */
   answeredQuestions?: string[]
-  /** Shifts this volunteer already holds on the event, counted in the workload warnings (#465) and the overlap warning (#1467). */
+  /** Shifts this volunteer already holds on the event, never listed (#1596), counted in the workload warnings (#465) and the overlap warning (#1467). */
   heldShifts?: (WorkloadShift & Partial<RecapHeldShift>)[]
   timeZone: string
   /** How the event judges workload (#465 warnings, or its #1171 protection); warnings by default. */
@@ -35,6 +36,7 @@ type Props = {
  */
 export default function SignupRecap({ shifts, requirePhone, phoneGiven, commentGiven, answeredQuestions = [], heldShifts = [], timeZone, workload: mode = { kind: "warnings", timeZone }, birthDate, variant, eventOverlapsAllowed = false }: Props) {
   const rows = recapShifts(shifts)
+  const heading = recapHeading(heldShifts.length > 0)
   // Waitlist entries may never become shifts: only firm places count (#465).
   const workload = recapWorkloadNotices(shifts.filter((sh) => !rows.find((r) => r.id === sh.id)?.waitlist), heldShifts, mode, birthDate ? { birthDate } : null)
   const blocks = blocksWorkload(mode)
@@ -53,9 +55,9 @@ export default function SignupRecap({ shifts, requirePhone, phoneGiven, commentG
     <div className={dense ? "" : "space-y-3"}>
       {/* h2 in the sidebar (under the page h1), h3 in the card (under « Tes informations »). */}
       {dense ? (
-        <h2 className="px-4 pt-3 pb-1 text-xs font-semibold text-gray-600">Tes créneaux <span className="font-normal">· {totalLabel(rows)}</span></h2>
+        <h2 className="px-4 pt-3 pb-1 text-xs font-semibold text-gray-600">{heading} <span className="font-normal">· {totalLabel(rows)}</span></h2>
       ) : (
-        <h3 className="text-xs font-semibold text-gray-600">Tes créneaux <span className="font-normal">· {totalLabel(rows)}</span></h3>
+        <h3 className="text-xs font-semibold text-gray-600">{heading} <span className="font-normal">· {totalLabel(rows)}</span></h3>
       )}
       {overlap && (
         <p className={`${dense ? "mx-4 mb-2" : ""} rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-800`}>
