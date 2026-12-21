@@ -15,6 +15,7 @@ import { previewSeries, seriesOrigin, seriesUntilDay } from "@/lib/registration-
 import { cancelRegistrations, REMOVABLE_STATUSES } from "@/lib/admin-registration-actions"
 import type { LogActor } from "@/lib/event-log"
 import type { PreviewCounts, SeriesPattern } from "@/lib/registration-series-copy"
+import { personLabels } from "@/lib/registration-series-admin-copy"
 
 /**
  * The series of an event for its organisers (#1921): who holds a usual slot, who could, and the two
@@ -57,7 +58,7 @@ export type AdminSeriesOffer = {
 
 export type AdminSeriesView = { closed: boolean; series: AdminSeriesItem[]; offers: AdminSeriesOffer[]; offersCapped: boolean }
 
-const name = (v: { firstName: string; lastName: string }) => `${v.firstName} ${v.lastName}`.trim()
+
 
 /** The event's time zone, or null when the event is not this organisation's. */
 export async function adminEventTimeZone(db: OrgScopedPrisma, eventId: string): Promise<string | null> {
@@ -77,12 +78,25 @@ export async function adminSeriesView(db: OrgScopedPrisma, eventId: string, time
     where: { eventId, status: "active", recurrence: { eventId } },
     select: {
       id: true, recurrenceId: true, startTime: true, untilDay: true, volunteerId: true,
-      volunteer: { select: { firstName: true, lastName: true } },
+      volunteer: { select: { firstName: true, lastName: true, email: true } },
       recurrence: { select: RULE },
       registrations: { where: { status: { in: [...LIVE_STATUSES] } }, select: { status: true, shift: { select: { date: true, startTime: true, endTime: true } } } },
     },
     orderBy: [{ volunteer: { lastName: "asc" } }, { volunteer: { firstName: "asc" } }, { createdAt: "asc" }],
   })
+  const closed = !registrationState(event, now).open
+  // The dates people hold of a repeated slot: the offers, read only while sign-ups are open.
+  const held = closed ? [] : await db.registration.findMany({
+    where: { eventId, status: { in: [...LIVE_STATUSES] }, shift: { recurrence: { eventId } }, volunteer: { erasedAt: null } },
+    select: {
+      id: true, volunteerId: true,
+      volunteer: { select: { firstName: true, lastName: true, email: true } },
+      shift: { select: { date: true, startTime: true, endTime: true, roleName: true, recurrence: { select: RULE } } },
+    },
+    orderBy: [{ shift: { date: "asc" } }, { shift: { startTime: "asc" } }],
+  })
+  // One label per person over both lists: the same person reads the same everywhere.
+  const names = personLabels([...rows, ...held])
   const series: AdminSeriesItem[] = []
   for (const r of rows) {
     const rule = r.recurrence
@@ -90,7 +104,7 @@ export async function adminSeriesView(db: OrgScopedPrisma, eventId: string, time
     const ahead = r.registrations.filter((g) => shiftStartsAt(g.shift, timeZone).getTime() > now.getTime())
     series.push({
       id: r.id,
-      person: name(r.volunteer),
+      person: names.get(r.volunteerId)!,
       pattern: { weekdays: rule.weekdays, everyWeeks: rule.everyWeeks, monthWeeks: rule.monthWeeks },
       roleName: rule.roleName,
       startTime: r.startTime,
@@ -101,20 +115,10 @@ export async function adminSeriesView(db: OrgScopedPrisma, eventId: string, time
     })
   }
 
-  const closed = !registrationState(event, now).open
   const offers: AdminSeriesOffer[] = []
   let offersCapped = false
   if (!closed) {
     const followed = new Set(rows.map((r) => `${r.volunteerId}|${r.recurrenceId}|${r.startTime}`))
-    const held = await db.registration.findMany({
-      where: { eventId, status: { in: [...LIVE_STATUSES] }, shift: { recurrence: { eventId } }, volunteer: { erasedAt: null } },
-      select: {
-        id: true, volunteerId: true,
-        volunteer: { select: { firstName: true, lastName: true } },
-        shift: { select: { date: true, startTime: true, endTime: true, roleName: true, recurrence: { select: RULE } } },
-      },
-      orderBy: [{ shift: { date: "asc" } }, { shift: { startTime: "asc" } }],
-    })
     for (const r of held) {
       const rule = r.shift.recurrence!
       const key = `${r.volunteerId}|${rule.id}|${r.shift.startTime}`
@@ -126,7 +130,7 @@ export async function adminSeriesView(db: OrgScopedPrisma, eventId: string, time
       if (offers.length >= ADMIN_SERIES_OFFERS_MAX) { offersCapped = true; continue }
       offers.push({
         registrationId: r.id,
-        person: name(r.volunteer),
+        person: names.get(r.volunteerId)!,
         pattern: { weekdays: rule.weekdays, everyWeeks: rule.everyWeeks, monthWeeks: rule.monthWeeks },
         roleName: r.shift.roleName,
         startTime: r.shift.startTime,
