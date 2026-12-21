@@ -137,6 +137,8 @@ describe("no personal token in the proxy access log", () => {
       "revision", "volunteerId", "date",
       // the proposal run shown (#1172, `?run=`), behind the admin login: an id, no secret
       "run",
+      // the registration whose series panel the email opens (#1921, `/my/<token>?serie=`): an id, no secret
+      "serie",
       // the filtered organisations list (#1371, `?filtre=auto-a-relire`), behind the super admin login
       "filtre",
       // the database connection string's startup options (prisma-adapter.ts, #1172), never a request URL

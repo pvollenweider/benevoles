@@ -38,6 +38,7 @@ import { CANCEL_CONTACTS_INTRO, cancelClosedText, cancelContacts, cancelUntilTex
 import { isTokenShaped, requireTokenPath, tokenPath } from "@/lib/token-path"
 import MySeriesCard, { seriesStopTriggerId, seriesTitleId } from "@/components/public/MySeriesCard"
 import SeriesOfferPanel, { seriesPanelId } from "@/components/public/SeriesOfferPanel"
+import { SERIES_ARRIVAL_PARAM, seriesArrival, seriesArrivalNote } from "@/lib/series-arrival"
 import { seriesActionLabel, seriesCreatedMessage, seriesDay, seriesSlotHint, seriesStoppedMessage, type PageSeries, type SeriesOffer } from "@/lib/registration-series-copy"
 
 type ShiftRef = {
@@ -176,6 +177,39 @@ export default function MyRegistrationPage() {
     focusRequest.after?.()
   }, [focusRequest])
 
+  // The series offer panel open under a card (#1921), see below.
+  const [offerOpenFor, setOfferOpenFor] = useState<string | null>(null)
+
+  // From the email « Confirme : venir chaque mardi » (#1921): `?serie=` opens that slot's panel
+  // once, on the first data, then leaves the address (a reload or Back does not reopen it). Focus
+  // goes to the panel only if the person is not already doing something on the page.
+  const [arrivalFor, setArrivalFor] = useState<string | null>(null)
+  const [arrivalFocus, setArrivalFocus] = useState(true)
+  const [arrivalNote, setArrivalNote] = useState<string | null>(null)
+  const arrivalApplied = useRef(false)
+  // Called with the first data the page loads (not on the reloads after an action).
+  function applyArrival(data: PageData) {
+    if (arrivalApplied.current) return
+    arrivalApplied.current = true
+    const url = new URL(window.location.href)
+    const asked = url.searchParams.get(SERIES_ARRIVAL_PARAM)
+    if (!asked) return
+    url.searchParams.delete(SERIES_ARRIVAL_PARAM)
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash)
+    const arrival = seriesArrival(asked, data)
+    const focused = arrival.kind === "open" && isFocusDropped(document.activeElement)
+    if (arrival.kind === "open") {
+      setPendingCancel(null)
+      setArrivalFocus(focused)
+      setArrivalFor(arrival.registrationId)
+      setOfferOpenFor(arrival.registrationId)
+    }
+    const note = seriesArrivalNote(arrival, focused)
+    if (note) {
+      setArrivalNote(note)
+      announce(setStatusText, note)
+    }
+  }
   useEffect(() => {
     const url = tokenPath("/api/public/registrations", token)
     if (!url) return
@@ -188,6 +222,7 @@ export default function MyRegistrationPage() {
           setError(d.error)
         } else {
           setData(d)
+          applyArrival(d)
           // The optional roster (#1068) only for a link that opened the page, and never holding
           // the page up: an unknown or cancelled link is looked up once, as before.
           reloadRoster(token)
@@ -237,21 +272,26 @@ export default function MyRegistrationPage() {
 
   // Series of dates (#1921): the offer panel open under a card (one at a time, never with that
   // card's cancel confirmation), the unfolded parts of each series card, the open stop confirmation.
-  const [offerOpenFor, setOfferOpenFor] = useState<string | null>(null)
   const [seriesOpen, setSeriesOpen] = useState<Record<string, { ahead: boolean; past: boolean }>>({})
   const [stopOpenFor, setStopOpenFor] = useState<string | null>(null)
   const offerTriggerId = (registrationId: string) => `series-offer-trigger-${registrationId}`
 
   function openOffer(regId: string) {
     setPendingCancel(null)
+    setArrivalFor(null)
     setOfferOpenFor(regId)
   }
+
   function closeOffer(regId: string) {
     setOfferOpenFor(null)
+    setArrivalFor(null)
+    setArrivalNote(null)
     setFocusRequest({ candidates: [byId(offerTriggerId(regId)), byId(LIST_TITLE_ID)], regionId: cardId(regId) })
   }
   function seriesCreated(regId: string, created: { seriesId: string; produced: { registered: number; waiting: number; requested: number; refused: number } }) {
     setOfferOpenFor(null)
+    setArrivalFor(null)
+    setArrivalNote(null)
     reloadPage(() => {
       setSeriesOpen((s) => ({ ...s, [created.seriesId]: { ahead: false, past: false } }))
       setFocusRequest({
@@ -553,6 +593,9 @@ export default function MyRegistrationPage() {
           <p className="text-sm text-gray-700">Comment fonctionne cette page : <DocMoreLink href={docHref(SECTION_DOC_LINKS.benevole.personalPage)} about="ta page « Mes inscriptions »" /></p>
         </div>
 
+        {/* Voiced by the status region above; shown here for everyone else (#1921). */}
+        {arrivalNote && <p className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-gray-900">{arrivalNote}</p>}
+
         {next && (
           <MissionBriefCard shift={next.shift} event={data.event} eventTitle={data.event.title} contactEmail={data.contactEmail ?? null} />
         )}
@@ -665,7 +708,14 @@ export default function MyRegistrationPage() {
                 {controls.panels}
 
                 {offer && offerOpen && (
-                  <SeriesOfferPanel token={token} offer={offer} onClose={() => closeOffer(reg.id)} onCreated={(created) => seriesCreated(reg.id, created)} />
+                  <SeriesOfferPanel
+                    token={token}
+                    offer={offer}
+                    arrival={arrivalFor === reg.id}
+                    focusOnMount={arrivalFor === reg.id ? arrivalFocus : true}
+                    onClose={() => closeOffer(reg.id)}
+                    onCreated={(created) => seriesCreated(reg.id, created)}
+                  />
                 )}
               </div>
             )

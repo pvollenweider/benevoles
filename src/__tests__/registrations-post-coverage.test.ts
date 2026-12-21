@@ -77,6 +77,7 @@ vi.mock("@/lib/workload-guard", async (importOriginal) => ({
 // The series asked with a request (#1921) have their own tests (registration-series-signup.int.test.ts).
 vi.mock("@/lib/registration-series-signup", () => ({
   SIGNUP_SERIES_MAX: 10,
+  seriesConfirmPayload: vi.fn(async () => null),
   seriesSlots: vi.fn(async () => []),
   createPendingSeries: vi.fn(async () => 0),
   createSeriesAtSignup: vi.fn(async () => 0),

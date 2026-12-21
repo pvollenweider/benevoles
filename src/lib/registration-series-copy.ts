@@ -193,8 +193,9 @@ export function seriesRecapState(d: { outcome: string; reason: string | null }):
 }
 
 /** The public form's option (#1921): « Toutes les dates jusqu'au 23 février 2027, … ». */
-export function signupSeriesHint(until: Date | string, now: Date = new Date()): string {
-  return `Toutes les dates jusqu'au ${seriesUntil(until, now)}, une inscription pour chaque date. Tu pourras arrêter quand tu veux depuis ta page.`
+export function signupSeriesHint(until: Date | string, opts: { confirmByEmail?: boolean; now?: Date } = {}): string {
+  const confirm = opts.confirmByEmail ? " Tu la confirmeras depuis un email séparé." : ""
+  return `Toutes les dates jusqu'au ${seriesUntil(until, opts.now ?? new Date())}, une inscription pour chaque date.${confirm} Tu pourras arrêter quand tu veux depuis ta page.`
 }
 
 /** The legend when the form offers several series at once. */
@@ -209,7 +210,7 @@ export type SignupSeriesOutcome = number | "pending" | "link"
 export function signupSeriesNotice(o: SignupSeriesOutcome | null): string | null {
   if (o === null) return null
   if (o === "pending") return "Une fois ton inscription confirmée par email, tes prochaines dates de la série seront ajoutées."
-  if (o === "link") return "Ta série n'est pas encore activée. Pour venir à chaque date, ouvre le lien de l'email que tu vas recevoir : tu pourras l'activer depuis ta page."
+  if (o === "link") return "Ta série n'est pas encore en place : tu vas recevoir un second email pour la confirmer. Sans cela, seule la date choisie ici est retenue."
   if (o === 0) return "Série en place : les prochaines dates seront ajoutées quand elles ouvrent."
   return `Série en place : ${o === 1 ? "1 autre date ajoutée" : `${o} autres dates ajoutées`}, à retrouver sur ta page.`
 }
