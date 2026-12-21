@@ -20,6 +20,9 @@ type StreamedSpan = Parameters<NonNullable<InitOptions["beforeSendSpan"]>>[0]
  * kept out of the proxy's access log (k8s/ingressroute-tokens.yaml).
  */
 
+// The organisers' calendar (#1938): /mes-inscriptions/equipe/<token>/calendar.ics, the token is the
+// second segment. Applied before TOKEN_PATH, which would only blank « equipe ».
+const TEAM_FEED_TOKEN_PATH = /(\/mes-inscriptions\/equipe\/)[^/?#\s"']+/g
 const TOKEN_PATH = /(\/(?:my|mes-inscriptions|waitlist|member-invite|registrations|confirmations|confirmation|leader|disponibilites|availability)\/)[^/?#\s"']+/g
 // « Je ne peux pas » for one shift (#1303): /ne-peux-pas/<invitation|inscription>/<token>/<shiftId>,
 // the token is the second segment.
@@ -43,7 +46,7 @@ export const SCRUB_MAX_LENGTH = 8192
 export function scrubUrl(value: string): string {
   const cut = value.length > SCRUB_MAX_LENGTH
   const kept = cut ? value.slice(0, SCRUB_MAX_LENGTH) : value
-  const scrubbed = kept.replace(TOKEN_PATH, "$1[token]").replace(DECLINE_TOKEN_PATH, "$1[token]").replace(TOKEN_QUERY, "$1[token]").replace(EMAIL_RE, "$1[email]")
+  const scrubbed = kept.replace(TEAM_FEED_TOKEN_PATH, "$1[token]").replace(TOKEN_PATH, "$1[token]").replace(DECLINE_TOKEN_PATH, "$1[token]").replace(TOKEN_QUERY, "$1[token]").replace(EMAIL_RE, "$1[email]")
   return cut ? `${scrubbed.replace(CUT_EMAIL_AT_END, "$1[email]")}…` : scrubbed
 }
 

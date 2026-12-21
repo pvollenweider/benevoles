@@ -73,7 +73,7 @@ export function icsFold(line: string): string {
   return out.join("\r\n ")
 }
 
-const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "")
+export const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "")
 const hhmm = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`
 
 /** Start and end instants of a shift in the organisation's zone; an end past midnight is the next day. */

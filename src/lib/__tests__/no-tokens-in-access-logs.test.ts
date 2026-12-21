@@ -41,6 +41,7 @@ const TOKEN_URLS = [
   `/api/public/mes-inscriptions/${FAKE}`,
   `/api/public/mes-inscriptions/${FAKE}/renouveler`,
   `/api/public/mes-inscriptions/${FAKE}/calendar.ics`,
+  `/api/public/mes-inscriptions/equipe/${FAKE}/calendar.ics`,
   `/waitlist/${FAKE}/confirm`,
   `/leader/${FAKE}`,
   `/api/public/registrations/${FAKE}`,

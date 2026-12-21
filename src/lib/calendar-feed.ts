@@ -223,3 +223,52 @@ export function icsShiftsForOrg<E extends EventRow>(
       })[0],
   )
 }
+
+/**
+ * The organisers' calendar subscription (#1938): every event of the organisation, for one owner or
+ * organiser account. Same pattern again, bound to the account, its organisation and a random value
+ * stored on the account (`AdminUser.calendarFeedNonce`):
+ *
+ *   <adminUserId>-1<s><h>
+ *     s  HMAC(key, "team-id" + adminUserId), checked before any database read;
+ *     h  HMAC(key, "team-link" + adminUserId + organizationId + nonce).
+ *
+ * « Nouvelle adresse » draws a new nonce and « Arrêter » clears it: both revoke the address. So do
+ * removing the account from the team (the row goes), moving it to another organisation (the
+ * organisation is in the proof) and rotating AUTH_SECRET. The route also checks, on every fetch,
+ * that the account is active and still has an organiser level. A distinct MAC namespace keeps
+ * these tokens apart from the volunteers' ones.
+ */
+const teamIdProof = (key: Buffer, adminUserId: string) => mac(key, "team-id", adminUserId).slice(0, S_LEN)
+const teamLinkProof = (key: Buffer, adminUserId: string, organizationId: string, nonce: string) =>
+  mac(key, "team-link", adminUserId, organizationId, nonce).slice(0, H_LEN)
+
+/** The organisers' calendar token of an account. */
+export function teamCalendarFeedToken(adminUserId: string, organizationId: string, nonce: string, key: Buffer): string {
+  return `${adminUserId}-${VERSION}${teamIdProof(key, adminUserId)}${teamLinkProof(key, adminUserId, organizationId, nonce)}`
+}
+
+export type ParsedTeamFeedToken = { adminUserId: string; linkProof: string }
+
+/** The account an organisers' calendar token names, when the app made it; null for anything else. */
+export function parseTeamCalendarFeedToken(raw: string, key: Buffer): ParsedTeamFeedToken | null {
+  const token = raw.endsWith(".ics") ? raw.slice(0, -4) : raw
+  const m = TOKEN_RE.exec(token)
+  if (!m) return null
+  const [, adminUserId, s, h] = m
+  if (!safeEqual(s, teamIdProof(key, adminUserId))) return null
+  return { adminUserId, linkProof: h }
+}
+
+/** Whether a parsed token still matches the account's organisation and current nonce. */
+export function teamCalendarFeedLinkValid(parsed: ParsedTeamFeedToken, organizationId: string | null, nonce: string | null, key: Buffer): boolean {
+  return !!organizationId && !!nonce && safeEqual(parsed.linkProof, teamLinkProof(key, parsed.adminUserId, organizationId, nonce))
+}
+
+/** Under the organisation-link family: kept out of the access log and of error reports. */
+export const teamCalendarFeedPath = (token: string) => `/api/public/mes-inscriptions/equipe/${token}/calendar.ics`
+
+export function teamCalendarFeedUrls(baseUrl: string, token: string): { https: string; webcal: string } {
+  const https = `${baseUrl.replace(/\/$/, "")}${teamCalendarFeedPath(token)}`
+  return { https, webcal: https.replace(/^https?:/, "webcal:") }
+}

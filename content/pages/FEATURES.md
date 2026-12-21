@@ -79,6 +79,7 @@ En savoir plus : [les rappels](../guide/rappels.md), [écrire aux bénévoles](.
 - **Partager un seul créneau** qui manque de monde : un lien public l'affiche seul, avec ses places libres, à coller dans le groupe de discussion ou sur la page de l'association. Une option permet même d'accepter une inscription après la fermeture des inscriptions de l'événement, tant que ce créneau n'a pas commencé et qu'il reste une place, et vous voyez combien d'inscriptions le lien a apportées.
 - **Un désistement, un remplaçant** : l'email qui vous prévient propose **Trouver un remplaçant** pour le créneau resté vide, et plusieurs désistements du même événement à quelques minutes d'intervalle arrivent dans un seul email. Un désistement moins de 24 heures avant le début vous parvient tout de suite, marqué « dernière minute ». Une annulation faite par erreur se rétablit depuis les inscriptions.
 - **Un tableau de bord**, la page d'arrivée après la connexion, qui commence par ce qui presse : créneaux des prochains jours pas encore complets, demandes à valider, jalons en retard avec la personne qui s'en occupe, prévenue par email trois jours avant l'échéance.
+- **L'agenda de l'organisation** dans votre Google Agenda, Apple Calendrier ou Outlook : chaque événement une fois par jour, avec les places prises, mis à jour tout seul et sans aucune donnée des bénévoles.
 - **Une recherche globale** (Ctrl + K, ou Cmd + K sur Mac) pour retrouver un bénévole, une inscription, un événement ou un créneau.
 
 <!-- video: STAFFING_GAPS -->
