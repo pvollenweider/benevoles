@@ -40,7 +40,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: postgres
-          image: postgres:16-alpine
+          image: postgres:19-alpine
           ports:
             - containerPort: 5432
           # The image's entrypoint starts as root, makes sure the data directory belongs to the
