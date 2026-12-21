@@ -14,6 +14,8 @@ vi.mock("@/lib/env", () => ({ env: { CRON_SECRET: "s3cret" } }))
 vi.mock("@/lib/job-runs", () => ({ recordJobRun: async (_job: string, fn: () => Promise<unknown>) => fn() }))
 vi.mock("@sentry/nextjs", () => ({ captureMessage: vi.fn(), captureException: vi.fn() }))
 vi.mock("@/lib/report-error", () => ({ reportError: () => () => {} }))
+// The monthly digest (#1933) is a step of its own, tested in src/__integration__/series-digest.int.test.ts.
+vi.mock("@/lib/series-digest-job", () => ({ runSeriesDigests: vi.fn().mockResolvedValue(null) }))
 vi.mock("@/lib/push", () => ({ sendPushToVolunteer: vi.fn().mockResolvedValue(undefined) }))
 vi.mock("@/lib/waitlist", () => ({
   promoteNextInWaitlist: vi.fn().mockResolvedValue(undefined),

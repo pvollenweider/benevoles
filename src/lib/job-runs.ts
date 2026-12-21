@@ -21,6 +21,8 @@ export const JOBS = {
   "address-alerts": { label: "Alertes d'adresse refusée", maxAgeHours: 1 },
   // Series of dates (#1921): a step of the hourly reminders cron, recorded on its own.
   series: { label: "Séries de dates", maxAgeHours: 2 },
+  // Monthly digest of the series (#1933): the step after the series in the same cron.
+  "series-digest": { label: "Récapitulatif mensuel des séries", maxAgeHours: 2 },
   cleanup: { label: "Nettoyage nocturne", maxAgeHours: 26 },
   backup: { label: "Sauvegarde chiffrée", maxAgeHours: 26 },
   "backup-offsite": { label: "Copie hors site", maxAgeHours: 26 },

@@ -27,10 +27,12 @@ import { queueCustomRuleReminders } from "@/lib/reminder-rules-server"
 import { claimReminderGroup, releaseReminderGroup } from "@/lib/reminder-claims"
 import { formatCalendarDay } from "@/lib/utils"
 import { runSeriesPasses } from "@/lib/registration-series-job"
+import { runSeriesDigests } from "@/lib/series-digest-job"
 import { dayReminderPolicy, legacyReminderKept } from "@/lib/series-reminders"
 
 /** The series step stops taking series after four minutes; the rest come first next hour. */
 const SERIES_RUN_BUDGET_MS = 4 * 60 * 1000
+const DIGEST_RUN_BUDGET_MS = 2 * 60 * 1000
 
 export const dynamic = "force-dynamic"
 
@@ -349,5 +351,10 @@ async function run(req: Request) {
     reportError("registration_series.cron")(e)
     return null
   })
-  return NextResponse.json({ ...summary, series })
+  // Monthly digest of the series (#1933): after the passes, so it lists the dates they just added.
+  const seriesDigest = await recordJobRun("series-digest", () => runSeriesDigests({ budgetMs: DIGEST_RUN_BUDGET_MS })).catch((e) => {
+    reportError("series_digest.cron")(e)
+    return null
+  })
+  return NextResponse.json({ ...summary, series, seriesDigest })
 }

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { Prisma } from "@/generated/prisma/client"
 import { effectiveSeriesReminderMode } from "@/lib/series-reminders"
 import { prisma } from "@/lib/prisma"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
@@ -9,12 +10,14 @@ import { enqueueNotifications } from "@/lib/notifications/outbox"
 import { registrationToken } from "@/lib/token-vault"
 import { reportError } from "@/lib/report-error"
 import { SERIES_LEASE_MS } from "@/lib/registration-series-lease"
+import { routineRecapNeeded } from "@/lib/series-digest"
 
 /**
  * Scheduled production of the series (#1921), a step of the hourly cron. Each run takes the
  * active series least recently passed (a lease keeps two runs, or a run and a slow one, off the
  * same series; a crashed run frees it when the lease ends), adds the dates opened since, then
- * sends one recap email for what was added or could not be. The recap covers every date logged
+ * sends one recap email for the dates that could not get a place (refused, waiting list): a date
+ * given a place is predictable and goes without email (#1933). The recap covers every date logged
  * and not yet told, whichever pass logged it, so a crash between the dates and the email only
  * delays the email: the next run sends it.
  */
@@ -58,12 +61,31 @@ async function release(seriesId: string): Promise<void> {
 }
 
 /**
+ * The token of the person's page for this event, for an email's button: the personal page opens
+ * on any of her live links for the event, one already emailed first. Null without one, or when it
+ * cannot be read (reported; the email then goes without the button).
+ */
+export async function personalPageToken(tx: Prisma.TransactionClient, eventId: string, volunteerId: string, errorTag: string): Promise<string | null> {
+  const reg = await tx.registration.findFirst({
+    where: { eventId, volunteerId, status: { in: [...LIVE_STATUSES] } },
+    orderBy: [{ linkEmailedAt: { sort: "desc", nulls: "last" } }, { createdAt: "asc" }],
+    select: registrationToken.select,
+  })
+  try {
+    return reg ? registrationToken.reveal(reg) : null
+  } catch (e) {
+    reportError(errorTag)(e)
+    return null
+  }
+}
+
+/**
  * Queues one recap of the dates logged and not told yet, and marks them told, in one transaction
  * under the series row's lock: one email per group of dates, never two. The dedupe key is the
  * group's first date row, so a retried transaction cannot queue it twice. A member without an
  * address gets nothing (email is the only channel), the dates are marked all the same.
  */
-export async function sendSeriesRecap(seriesId: string, now: Date): Promise<boolean> {
+export async function sendSeriesRecap(seriesId: string, now: Date, opts: { routine?: boolean } = {}): Promise<boolean> {
   return prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT 1 FROM "RegistrationSeries" WHERE "id" = ${seriesId} FOR UPDATE`
     const rows = await tx.registrationSeriesDate.findMany({
@@ -73,6 +95,13 @@ export async function sendSeriesRecap(seriesId: string, now: Date): Promise<bool
       take: RECAP_MAX_DATES,
     })
     if (rows.length === 0) return false
+    // A scheduled pass tells only what needs the person's attention (#1933); the dates it gave a
+    // place to are marked told all the same, never sent later.
+    const told = opts.routine ? rows.filter((r) => routineRecapNeeded(r.outcome)) : rows
+    if (told.length === 0) {
+      await tx.registrationSeriesDate.updateMany({ where: { id: { in: rows.map((r) => r.id) } }, data: { notifiedAt: now } })
+      return false
+    }
     const series = await tx.registrationSeries.findUnique({
       where: { id: seriesId },
       select: {
@@ -84,23 +113,12 @@ export async function sendSeriesRecap(seriesId: string, now: Date): Promise<bool
     })
     let queued = false
     if (series?.recurrence && series.volunteer.email) {
-      // The personal page opens on any of the person's links for this event: one already emailed first.
-      const reg = await tx.registration.findFirst({
-        where: { eventId: series.eventId, volunteerId: series.volunteerId, status: { in: [...LIVE_STATUSES] } },
-        orderBy: [{ linkEmailedAt: { sort: "desc", nulls: "last" } }, { createdAt: "asc" }],
-        select: registrationToken.select,
-      })
-      let editToken: string | null = null
-      try {
-        editToken = reg ? registrationToken.reveal(reg) : null
-      } catch (e) {
-        reportError("registration_series.recap_token")(e)
-      }
+      const editToken = await personalPageToken(tx, series.eventId, series.volunteerId, "registration_series.recap_token")
       const rule = series.recurrence
       const ids = await enqueueNotifications([{
         kind: "series_recap",
         recipient: { email: series.volunteer.email, name: `${series.volunteer.firstName} ${series.volunteer.lastName}` },
-        dedupeKey: `series_recap:${seriesId}:${rows[0].id}`,
+        dedupeKey: `series_recap:${seriesId}:${told[0].id}`,
         organizationId: series.event.organizationId,
         volunteerId: series.volunteerId,
         data: {
@@ -112,7 +130,7 @@ export async function sendSeriesRecap(seriesId: string, now: Date): Promise<bool
           endTime: rule.endTime,
           orgSlug: series.event.organization.slug,
           editToken,
-          dates: rows.map((r) => ({ day: r.day.toISOString().slice(0, 10), outcome: r.outcome, reason: r.reason })),
+          dates: told.map((r) => ({ day: r.day.toISOString().slice(0, 10), outcome: r.outcome, reason: r.reason })),
           reminder: effectiveSeriesReminderMode(series.reminderMode, series.event.seriesReminderDefault) === "eve" ? "eve" : "none",
         },
       }], tx, { organizationId: series.event.organizationId })
@@ -147,7 +165,7 @@ export async function runSeriesPasses(opts: { now?: () => Date; budgetMs: number
         else summary.produced++
       }
       if (result.stopped === "member_gone") summary.stopped++
-      if (await sendSeriesRecap(id, now)) summary.recaps++
+      if (await sendSeriesRecap(id, now, { routine: true })) summary.recaps++
       await release(id)
     } catch (e) {
       // Reported, the others go on; the run is recorded as failed. The lease holds this one until it ends.

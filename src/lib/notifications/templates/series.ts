@@ -6,6 +6,7 @@ import { clockTime } from "../../gantt-utils"
 import { escapeHtml } from "@/lib/html-escape"
 import { seriesActionLabel, seriesDay, seriesReminderLine, seriesRhythm, seriesRecapState, seriesSlotHint, seriesStopLabel, seriesTitle, seriesUntil, type SeriesPattern } from "../../registration-series-copy"
 import { btn, myPageUrl, wrap, type RenderedEmail } from "./shared"
+import { digestMonthName, digestStateText, type DigestLine, type DigestSection } from "../../series-digest"
 
 /**
  * Recap of one scheduled pass of a series (#1921): the dates it added or could not add, oldest
@@ -126,6 +127,50 @@ export function renderSeriesConfirm(p: NotificationPayload): RenderedEmail {
     <p style="color:#555">${escapeHtml(note)}</p>
     <p style="color:#555">${escapeHtml(ignore)}</p>
   `, `${intro} Confirme depuis ta page.`)
+
+  return { subject, html, text }
+}
+
+/**
+ * The monthly digest of a person's series for one event (#1933): « Tes créneaux de janvier ».
+ * One block per series, its dates in order: held ones with their state, then the ones still to
+ * open, which are said to be added later, never presented as places.
+ */
+export function renderSeriesDigest(p: NotificationPayload): RenderedEmail {
+  const d = p.data as {
+    volunteerName: string; eventTitle: string; month: string; sections: DigestSection[]; orgSlug?: string; editToken?: string | null
+  }
+  const firstName = String(d.volunteerName ?? "").split(" ")[0]
+  const monthName = digestMonthName(d.month)
+  const sections = d.sections ?? []
+  const count = sections.reduce((n, s) => n + s.lines.length, 0)
+  const subject = `Tes créneaux de ${monthName} — ${d.eventTitle}`
+  const url = d.editToken ? myPageUrl(d.orgSlug, d.editToken) : null
+  const intro = `Voici tes dates de ${monthName} pour ${d.eventTitle} (${count} ${count === 1 ? "date" : "dates"}).`
+  const line = (l: DigestLine) => `${seriesDay(l.day)}${l.hours ? ` (${l.hours})` : ""} : ${digestStateText(l.state)}`
+  const after = "Tu reçois ce récapitulatif chaque mois au lieu d'un rappel avant chaque date. Si une date change ou est annulée, tu reçois un email à part. Tu peux changer ce choix sur ta page."
+
+  const text = [
+    `Bonjour ${firstName},`,
+    ``,
+    intro,
+    ``,
+    ...sections.flatMap((s) => [`${s.title} (${s.hours}) :`, ...s.lines.map((l) => `- ${line(l)}`), ``]),
+    ...(url ? [`Voir mes dates :`, url, ``] : []),
+    after,
+  ].join("\n")
+
+  const html = wrap(`
+    <h2 style="margin:0 0 0.5em">Bonjour ${escapeHtml(firstName)},</h2>
+    <p style="color:#333">${escapeHtml(intro)}</p>
+    ${sections.map((s) => `
+    <p style="color:#333;margin:1.25em 0 0.25em"><strong>${escapeHtml(s.title)}</strong> (${escapeHtml(s.hours)})</p>
+    <ul style="color:#333;padding-left:1.25em;margin-top:0.25em">
+      ${s.lines.map((l) => `<li style="margin:0.4em 0">${escapeHtml(line(l))}</li>`).join("")}
+    </ul>`).join("")}
+    ${url ? `<p style="margin-top:1.25em">${btn(url, "Voir mes dates")}</p>` : ""}
+    <p style="color:#555;margin-top:1.25em">${escapeHtml(after)}</p>
+  `, `${intro}`)
 
   return { subject, html, text }
 }

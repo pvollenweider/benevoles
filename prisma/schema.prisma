@@ -2308,6 +2308,9 @@ model RegistrationSeries {
   signupConfirmationId String?
   // Reminders for its dates (#1933): null = the event's default, else "none", "eve" or "monthly".
   reminderMode        String?
+  // Monthly digest (#1933): the last month "YYYY-MM" whose digest went out for this person and
+  // event; set on all of them together, see src/lib/series-digest-job.ts.
+  digestMonth         String?
   // "public_form" or "admin_manual", as a registration.
   source              String    @default("public_form")
   // Proof of acceptance given once at sign-up (#569), copied onto each date it produces.

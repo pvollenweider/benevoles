@@ -541,6 +541,7 @@
    "leaseUntil": "keep",
    "signupConfirmationId": "keep",
    "reminderMode": "keep",
+   "digestMonth": "keep",
    "source": "keep",
    "charterAcceptedHash": "keep",
    "charterAcceptedAt": "keep",

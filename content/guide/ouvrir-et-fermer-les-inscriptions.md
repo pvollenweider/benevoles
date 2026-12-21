@@ -32,7 +32,7 @@ Ce qui ne change pas pour vous : le planning, la liste des inscriptions, les exp
 
 - personne ne peut s'inscrire à un créneau qui n'est pas encore ouvert, même par un lien de partage du créneau ;
 - **Chercher des bénévoles** ne propose que les créneaux ouverts, et dit combien sont laissés de côté ;
-- un bénévole inscrit à toutes les dates d'une permanence (« Venir chaque mardi ») garde sa série : ses prochaines dates sont ajoutées au fur et à mesure qu'elles ouvrent, avec un email qui les liste.
+- un bénévole inscrit à toutes les dates d'une permanence (« Venir chaque mardi ») garde sa série : ses prochaines dates sont ajoutées au fur et à mesure qu'elles ouvrent. Un email ne part que pour une date sans place ou en liste d'attente.
 
 Les inscriptions déjà prises au-delà de la fenêtre (avant que vous la régliez, ou ajoutées à la main) restent valables, listes d'attente comprises.
 

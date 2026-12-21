@@ -117,17 +117,34 @@ describe.skipIf(!url)("scheduled series passes on Postgres (#1921)", () => {
     expect((await claimSeries(after, 10_000)).filter((id) => mine.has(id)).sort()).toEqual([...mine].sort())
   })
 
-  it("runs a whole pass: produces, tells, releases the lease", async () => {
+  it("runs a whole pass: produces, releases the lease, and emails no date given a place (#1933)", async () => {
     const { shift, series } = await setup(["2031-03-04"])
     await materializeSeries(series.id, { now: NOW, silent: true })
     await shift("2031-03-11")
     await prisma.registrationSeries.update({ where: { id: series.id }, data: { lastPassAt: new Date("2000-01-01"), leaseUntil: null } })
     const summary = await runSeriesPasses({ now: () => NOW, budgetMs: 60_000, limit: 10_000 })
     expect(summary.taken).toBeGreaterThanOrEqual(1)
-    expect(await recaps(series.id)).toHaveLength(1)
+    // The new Tuesday got a place: predictable, no email; marked told so it never leaves later.
+    expect(await recaps(series.id)).toHaveLength(0)
+    expect(await prisma.registrationSeriesDate.count({ where: { seriesId: series.id, notifiedAt: null } })).toBe(0)
     const row = await prisma.registrationSeries.findUniqueOrThrow({ where: { id: series.id } })
     expect(row.leaseUntil).toBeNull()
     expect(row.lastPassAt?.toISOString()).toBe(NOW.toISOString())
+  })
+
+  it("emails a scheduled pass's refused date, and only that one (#1933)", async () => {
+    const { event, shift, series } = await setup(["2031-03-04"], { capacity: 1 })
+    await materializeSeries(series.id, { now: NOW, silent: true })
+    await shift("2031-03-11")
+    const full = await shift("2031-03-18")
+    const other = await prisma.volunteer.create({ data: { organizationId: orgId, firstName: "Karim", lastName: `Benali ${++n}`, email: `${tag}-k${n}@example.org` } })
+    await prisma.registration.create({ data: { eventId: event.id, shiftId: full.id, volunteerId: other.id, status: "active", source: "public_form", ...registrationToken.data(generateToken()) } })
+    await prisma.registrationSeries.update({ where: { id: series.id }, data: { lastPassAt: new Date("2000-01-01"), leaseUntil: null } })
+    await runSeriesPasses({ now: () => NOW, budgetMs: 60_000, limit: 10_000 })
+    const rows = await recaps(series.id)
+    expect(rows).toHaveLength(1)
+    expect(openPayload(rows[0].payload).data.dates).toEqual([{ day: "2031-03-18", outcome: "refused", reason: "full" }])
+    expect(await prisma.registrationSeriesDate.count({ where: { seriesId: series.id, notifiedAt: null } })).toBe(0)
   })
 
   it("skips a series while its creation pass holds it, and records a failed series as a failed run", async () => {

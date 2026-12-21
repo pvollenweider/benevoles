@@ -580,6 +580,37 @@ const cases: [string, NotificationPayload][] = [
       ],
     },
   }],
+  // #1933: monthly digest, two series, a held date in each state and a date still to open.
+  ["series_digest", {
+    kind: "series_digest",
+    recipient,
+    data: {
+      volunteerName: "Nathalie Girard",
+      eventTitle: tricky,
+      month: "2027-01",
+      orgSlug: "rhone",
+      editToken: "tok-nathalie-0001",
+      sections: [
+        { title: "Chaque jeudi · Caisse", hours: "17:00–20:00", lines: [
+          { day: "2027-01-07", state: "place" },
+          { day: "2027-01-14", state: "waiting" },
+          { day: "2027-01-21", state: "request" },
+          { day: "2027-01-28", state: "expected", hours: "18:00–21:00" },
+        ] },
+        { title: "Le 1er samedi du mois · Réception", hours: "09:00–12:00", lines: [{ day: "2027-01-02", state: "place" }] },
+      ],
+    },
+  }],
+  ["series_digest (one date, no link)", {
+    kind: "series_digest",
+    recipient,
+    data: {
+      volunteerName: "Lukas Meier",
+      eventTitle: "Épicerie",
+      month: "2027-02",
+      sections: [{ title: "Chaque mardi · Caisse", hours: "17:00–20:00", lines: [{ day: "2027-02-02", state: "place" }] }],
+    },
+  }],
   ["availability_changed", {
     kind: "availability_changed",
     recipient: { email: "org-admin@example.org", name: "Camille" },
@@ -967,6 +998,7 @@ describe("render — snapshot of every notification kind", () => {
       availability_changed: true,
       series_recap: true,
       series_confirm: true,
+    series_digest: true,
     }
     const covered = new Set(cases.map(([, p]) => p.kind))
     expect([...covered].sort()).toEqual(Object.keys(all).sort())

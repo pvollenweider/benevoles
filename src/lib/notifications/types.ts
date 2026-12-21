@@ -64,6 +64,7 @@ export type NotificationKind =
   | "availability_changed"
   | "series_recap"
   | "series_confirm"
+  | "series_digest"
 
 /** Delivery attempts before the outbox gives up (5 min, 10, 20, 40, 80 between them). */
 export const MAX_ATTEMPTS = 6
