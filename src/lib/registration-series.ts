@@ -44,7 +44,8 @@ export type SeriesCandidateShift = { id: string; date: Date; startTime: string; 
  */
 export function seriesCandidates<S extends SeriesCandidateShift>(input: {
   shifts: S[]
-  startTime: string
+  /** The slot's start; null for a rule with one shift a day, whose dates are its days (#1921). */
+  startTime: string | null
   fromDay: Date
   untilDay: Date | null
   loggedDays: Iterable<string>
@@ -60,7 +61,7 @@ export function seriesCandidates<S extends SeriesCandidateShift>(input: {
     .sort((a, b) => a.date.getTime() - b.date.getTime())
     .filter((s) => {
       const day = dayKey(s.date)
-      if (s.status !== "open" || s.startTime !== input.startTime) return false
+      if (s.status !== "open" || (input.startTime !== null && s.startTime !== input.startTime)) return false
       if (day < from || (until && day > until)) return false
       if (logged.has(day) || seen.has(day)) return false
       if (input.startsAt(s).getTime() <= input.now.getTime()) return false

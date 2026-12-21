@@ -11,6 +11,7 @@ import { BOOKED_STATUSES, NOTIFIED_COMMITTED_STATUSES, lockShifts } from "@/lib/
 import { cancelShift } from "@/lib/shift-cancel"
 import { addDays } from "@/lib/shift-series"
 import { planStop } from "@/lib/shift-recurrence"
+import { stopSeriesWithRule } from "@/lib/registration-series-rule"
 import { loadRuleShifts, RULE_SHIFT_ORDER, RULE_SHIFT_SELECT, toRuleShifts } from "@/lib/shift-recurrence-data"
 
 const schema = z.object({
@@ -51,7 +52,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const ruleEnds = from <= rule.fromDate.toISOString().slice(0, 10)
   const confirmed = new Set(plan.withPeople.map((s) => s.id))
-  let outcome: { applied: ReturnType<typeof planStop>; silent: { id: string; status: string; shiftId: string }[]; unpublished: boolean }
+  let outcome: { applied: ReturnType<typeof planStop>; silent: { id: string; status: string; shiftId: string }[]; unpublished: boolean; seriesStopped: number }
   try {
     outcome = await db.$transaction(async (tx) => {
       // The plan again, under the shifts' lock (#1787): a sign-up or a draft made since the reading
@@ -73,21 +74,24 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
           data: { status: "cancelled", waitingPosition: null, waitingOfferedAt: null, waitingExpiresAt: null },
         })
       }
+      // The series following this permanence (#1921) stop with it, under the same shifts' lock as
+      // their production, before the rule goes (its deletion would only unlink them).
+      const seriesStopped = await stopSeriesWithRule(tx, { ruleId: id, from, ruleEnds, now: new Date() })
       if (ruleEnds) await tx.shiftRecurrence.delete({ where: { id } })
       else await tx.shiftRecurrence.update({ where: { id }, data: { untilDate: new Date(addDays(from, -1)) } })
       // As for a cancelled shift: a published event never stays open on no shift at all. Dates
       // with people are cancelled below (cancelShift does the same check for the last one).
-      if (applied.withPeople.length > 0) return { applied, silent, unpublished: false }
+      if (applied.withPeople.length > 0) return { applied, silent, unpublished: false, seriesStopped }
       const remaining = await tx.shift.count({ where: { eventId: rule.eventId, status: { not: "cancelled" } } })
-      if (remaining > 0) return { applied, silent, unpublished: false }
+      if (remaining > 0) return { applied, silent, unpublished: false, seriesStopped }
       const { count } = await tx.event.updateMany({ where: { id: rule.eventId, publicStatus: "published" }, data: { publicStatus: "draft" } })
-      return { applied, silent, unpublished: count > 0 }
+      return { applied, silent, unpublished: count > 0, seriesStopped }
     })
   } catch (e) {
     if (e instanceof RuleChangedError) return NextResponse.json({ error: RULE_CHANGED_ERROR, code: "rule_changed" }, { status: 409 })
     throw e
   }
-  const { applied: done, silent, unpublished } = outcome
+  const { applied: done, silent, unpublished, seriesStopped } = outcome
 
   const actor = adminActor(guard.session)
   const stopLogId = await logEvent({
@@ -100,6 +104,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       from: { from: null, to: from },
       removed: { from: null, to: done.remove.length },
       cancelled: { from: null, to: done.cancelQuiet.length + done.withPeople.length },
+      ...(seriesStopped > 0 ? { seriesStopped: { from: null, to: seriesStopped } } : {}),
     },
   })
   if (unpublished) {

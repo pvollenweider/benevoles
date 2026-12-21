@@ -49,3 +49,16 @@ describe("outcomeOfStatus", () => {
     expect(outcomeOfStatus("unconfirmed")).toBe("requested")
   })
 })
+
+describe("seriesCandidates with one shift a day (#1921)", () => {
+  it("takes the rule's day whatever its start, when the slot is not named", async () => {
+    const { seriesCandidates } = await import("../registration-series")
+    const shift = (day: string, startTime: string) => ({ id: day, date: new Date(`${day}T00:00:00Z`), startTime, status: "open" })
+    const out = seriesCandidates({
+      shifts: [shift("2031-03-04", "09:00"), shift("2031-03-11", "10:00")],
+      startTime: null, fromDay: new Date("2031-03-01"), untilDay: null, loggedDays: [],
+      startsAt: (s) => s.date, now: new Date("2031-03-01T00:00:00Z"),
+    })
+    expect(out.map((s) => s.id)).toEqual(["2031-03-04", "2031-03-11"])
+  })
+})

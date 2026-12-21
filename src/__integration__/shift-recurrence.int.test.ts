@@ -99,4 +99,55 @@ describe.skipIf(!url)("recurring permanences on Postgres (#866)", () => {
     expect(await prisma.draftAssignment.count({ where: { shiftId: drafted.id } })).toBe(1)
     expect(await prisma.registration.findUniqueOrThrow({ where: { id: waiting.id }, select: { status: true, waitingPosition: true } })).toEqual({ status: "cancelled", waitingPosition: null })
   })
+
+  it("ends the series following a stopped permanence, and moves them with its new hours (#1921)", async () => {
+    const org = await prisma.organization.create({ data: { name: `E ${tag}`, slug: `${tag}-e` } })
+    ids.push(org.id)
+    const event = await prisma.event.create({ data: { organizationId: org.id, slug: "saison", title: "Saison", startDate: new Date("2026-09-01"), endDate: new Date("2026-12-31") } })
+    const db = getOrgClient(org.id)
+    guard.value = { db, organizationId: org.id, session: { user: { id: "admin-1", email: `${tag}-admin@example.org` } } }
+    const rule = await db.shiftRecurrence.create({
+      data: { eventId: event.id, roleName: "Caisse", label: "Caisse", weekdays: [6], startTime: "09:00", endTime: "12:00", slotMinutes: 180, capacity: 2, fromDate: new Date("2026-09-05"), untilDate: new Date("2026-10-31") },
+    })
+    for (const d of ["2026-09-05", "2026-09-12", "2026-09-19", "2026-09-26"]) {
+      await db.shift.create({ data: { eventId: event.id, roleName: "Caisse", label: "Caisse", capacity: 2, date: new Date(d), startTime: "09:00", endTime: "12:00", recurrenceId: rule.id } })
+    }
+    const person = (n: string) => prisma.volunteer.create({ data: { organizationId: org.id, firstName: n, lastName: "Rochat", email: `${tag}-${n}@example.org` } })
+    const series = async (volunteerId: string, fromDay: string, untilDay?: string) => prisma.registrationSeries.create({
+      data: { eventId: event.id, recurrenceId: rule.id, volunteerId, startTime: "09:00", fromDay: new Date(fromDay), untilDay: untilDay ? new Date(untilDay) : null },
+    })
+    const nadia = await person("Nadia")
+    const early = await series(nadia.id, "2026-09-05")
+    const late = await series((await person("Karim")).id, "2026-09-26")
+    const post = (path: string, body: unknown) => new Request(`http://localhost/${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
+
+    // New hours from the 12th: the live series follow the new start.
+    const { POST: changeRule } = await import("@/app/api/admin/shifts/recurrence/[id]/change/route")
+    const changed = await changeRule(post("change", { from: "2026-09-12", startTime: "10:00", endTime: "13:00" }), { params: Promise.resolve({ id: rule.id }) })
+    expect(changed.status).toBe(200)
+    const read = (id: string) => prisma.registrationSeries.findUniqueOrThrow({ where: { id }, select: { status: true, startTime: true, untilDay: true } })
+    expect((await read(early.id)).startTime).toBe("10:00")
+    // Back to 09:00 while Nadia also follows 09:00 from a date left at the old start: the change
+    // goes through, her 10:00 series stays as it is rather than breaking the one-live-series rule.
+    const again = await series(nadia.id, "2026-09-05")
+    const back = await changeRule(post("change", { from: "2026-09-12", startTime: "09:00", endTime: "12:00" }), { params: Promise.resolve({ id: rule.id }) })
+    expect(back.status).toBe(200)
+    expect((await read(early.id)).startTime).toBe("10:00")
+    expect((await read(again.id)).startTime).toBe("09:00")
+
+    // Stopped from the 19th: the series begun before keeps its dates and ends the day before; the
+    // one starting after never starts.
+    const stopped = await stopRule(post("stop", { from: "2026-09-19" }), { params: Promise.resolve({ id: rule.id }) })
+    expect(stopped.status).toBe(200)
+    // An open end too: « until the permanence ends » is now the day before the stop.
+    expect(await read(early.id)).toMatchObject({ status: "active", untilDay: new Date("2026-09-18") })
+    expect(await read(again.id)).toMatchObject({ status: "active", untilDay: new Date("2026-09-18") })
+    expect((await read(late.id)).status).toBe("stopped")
+
+    // Stopped from its first day: the rule goes, every series with it.
+    const ended = await stopRule(post("stop", { from: "2026-09-05" }), { params: Promise.resolve({ id: rule.id }) })
+    expect(ended.status).toBe(200)
+    expect(await ended.json()).toMatchObject({ ruleDeleted: true })
+    expect((await read(early.id)).status).toBe("stopped")
+  })
 })

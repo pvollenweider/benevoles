@@ -47,6 +47,7 @@ function setup(rows: ReturnType<typeof row>[], lockedRows?: ReturnType<typeof ro
     },
     registration: { findMany: vi.fn().mockResolvedValue([]), updateMany: vi.fn() },
     shiftRecurrence: { update: vi.fn(), delete: vi.fn() },
+    registrationSeries: { updateMany: vi.fn().mockResolvedValue({ count: 0 }) },
     event: { updateMany: vi.fn().mockResolvedValue({ count: 0 }) },
   }
   const db = {
@@ -55,7 +56,7 @@ function setup(rows: ReturnType<typeof row>[], lockedRows?: ReturnType<typeof ro
       findMany: vi.fn().mockImplementation(async (args: { where: { recurrenceId?: string } }) => args.where.recurrenceId ? rows : rows.map((r) => ({ ...r }))),
       findFirst: vi.fn().mockImplementation(async ({ where }: { where: { id: string } }) => ({ ...rows.find((r) => r.id === where.id), label: "Accueil", event: rule.event, registrations: [] })),
     },
-    $transaction: vi.fn(async (fn: (t: unknown) => unknown) => fn({ ...tx, $queryRaw: queryRaw })),
+    $transaction: vi.fn(async (fn: (t: unknown) => unknown) => fn({ ...tx, $queryRaw: queryRaw, $executeRaw: vi.fn().mockResolvedValue(0) })),
   }
   requireOrgSessionMock.mockResolvedValue({ db, organizationId: "org-a", session: {} })
   return db

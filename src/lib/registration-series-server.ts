@@ -19,6 +19,7 @@ import {
   AssignedOnlyError, DuplicateError, OverlapError, SignupRefusalError, SignupWorkloadError,
   judgeSignupWorkload, lockSignupShifts, planSignupPlacements, type SignupTx,
 } from "@/lib/signup-transaction"
+import { toMin, toMinEnd } from "@/lib/gantt-utils"
 import { dayKey, outcomeOfStatus, seriesCandidates, type SeriesDateOutcome, type SeriesRefusalReason } from "@/lib/registration-series"
 
 /**
@@ -92,7 +93,7 @@ export async function materializeSeries(seriesId: string, opts: { now?: Date; si
           registrationClosesAt: true, overlapsAllowed: true, organization: { select: { timeZone: true } },
         },
       },
-      recurrence: { select: { id: true, eventId: true } },
+      recurrence: { select: { id: true, eventId: true, startTime: true, endTime: true, slotMinutes: true } },
       dates: { select: { day: true } },
     },
   })
@@ -103,13 +104,17 @@ export async function materializeSeries(seriesId: string, opts: { now?: Date; si
   if (!registrationState(event, now).open) return { dates: [], stopped: "closed" }
   const timeZone = orgTimeZone(event.organization)
 
+  const rule = series.recurrence
+  const singleSlot = toMinEnd(rule.endTime, rule.startTime) - toMin(rule.startTime) <= rule.slotMinutes
   const shifts = await prisma.shift.findMany({
-    where: { eventId: series.eventId, recurrenceId: series.recurrenceId, startTime: series.startTime, status: "open" },
+    // A rule with one shift a day: its day is the date, whatever the hours (a change of hours from
+    // a date leaves the earlier dates at the old start). Several slots a day: the series' slot.
+    where: { eventId: series.eventId, recurrenceId: series.recurrenceId, ...(singleSlot ? {} : { startTime: series.startTime }), status: "open" },
     select: { id: true, date: true, startTime: true, endTime: true, status: true, label: true, roleName: true, minAge: true },
   })
   const candidates = seriesCandidates({
     shifts,
-    startTime: series.startTime,
+    startTime: singleSlot ? null : series.startTime,
     fromDay: series.fromDay,
     untilDay: series.untilDay,
     loggedDays: series.dates.map((d) => dayKey(d.day)),
@@ -191,9 +196,12 @@ async function produceDate(tx: SignupTx, input: {
   // The series, locked last (a merge locks the records, then moves the series: same order): its
   // status and owner read under the lock decide, and a day already logged by a concurrent pass is
   // seen here.
-  const [row] = await tx.$queryRaw<{ status: string; volunteerId: string }[]>`SELECT status, "volunteerId" FROM "RegistrationSeries" WHERE id = ${series.id} FOR UPDATE`
+  const [row] = await tx.$queryRaw<{ status: string; volunteerId: string; fromDay: Date; untilDay: Date | null }[]>`SELECT status, "volunteerId", "fromDay", "untilDay" FROM "RegistrationSeries" WHERE id = ${series.id} FOR UPDATE`
   if (row?.status !== "active") throw new StopPass("not_active")
   if (row.volunteerId !== member.id) throw new StopPass("busy")
+  // The period again, under the lock: a permanence stopped since the candidates were read moved
+  // the series' end before this date (src/lib/registration-series-rule.ts); nothing is written.
+  if (day < dayKey(row.fromDay) || (row.untilDay && day > dayKey(row.untilDay))) return null
   const logged = await tx.registrationSeriesDate.findUnique({ where: { seriesId_day: { seriesId: series.id, day: shift.date } }, select: { id: true } })
   if (logged) return null
 
