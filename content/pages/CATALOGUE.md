@@ -203,6 +203,7 @@ La page personnelle du bénévole, les rappels et les messages de l'organisation
 |---|---|---|---|---|---|
 | Ajouter au calendrier | Fichier à importer dans son agenda. | Bénévole | Disponible | Documents | [fiche](../guide/ma-page-personnelle.md#ajouter-mes-creneaux-a-mon-calendrier) |
 | Abonnement au calendrier | L'agenda suit tout seul les créneaux confirmés de l'organisation, changements et annulations compris. | Bénévole | Disponible | Documents | [fiche](../guide/ma-page-personnelle.md#ajouter-mes-creneaux-a-mon-calendrier) |
+| Agenda de l'organisation | Tous les événements de l'organisation dans l'agenda d'un organisateur, avec les places prises, mis à jour tout seul. | Organisateur | Disponible | Documents | [fiche](../guide/se-connecter.md#agenda-de-l-organisation) |
 | Notifications sur le téléphone | Rappels et messages aussi en notification, une fois la page ajoutée à l'écran d'accueil sur iPhone. | Bénévole | Disponible | Communication | [fiche](../guide/rappels.md#recevoir-les-rappels-sur-ton-telephone) |
 | Page installable | « Mes inscriptions » s'installe comme une application, sans store. | Bénévole | Disponible | Communication | [fiche](../guide/rappels.md#installer-ta-page-sur-android-ou-sur-un-ordinateur) |
 

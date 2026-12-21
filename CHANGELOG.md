@@ -13,6 +13,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Agenda de l'organisation** (#1938) : dans **Mon compte**, chaque organisateur crée l'adresse d'un agenda où apparaissent tous les événements de l'organisation, une fois par jour avec les places prises, mis à jour tout seul dans Google Agenda, Apple Calendrier ou Outlook ; sans aucune donnée des bénévoles, avec **Nouvelle adresse** et **Arrêter l'agenda** pour la révoquer.
 - **Contrôle des fichiers et dépendances inutilisés** : la CI lance knip et échoue sur un fichier que plus rien n'importe, une dépendance que rien n'utilise ou une dépendance utilisée mais non déclarée ; `csv-stringify` et `axe-core` (inutilisés) sont retirés, `jszip` est déclaré (#1888, étape 1). <!-- interne -->
 - **Tests de cloisonnement** : un test d'intégration sur une vraie base vérifie que les identifiants d'une autre organisation ou d'un autre événement envoyés aux invitations, aux créneaux à pourvoir, à l'aperçu d'email, à la création d'un créneau (lieu, secteur) et aux questions de suivi ne sont jamais écrits ni affichés.
 - **Tests unitaires** : couverture des branches et cas d'erreur de `POST /api/public/registrations` (`src/__tests__/registrations-post-coverage.test.ts`) (#1703). <!-- interne -->

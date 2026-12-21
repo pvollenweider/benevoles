@@ -8,6 +8,8 @@ import ChangePasswordForm from "@/components/admin/ChangePasswordForm"
 import HelpLink from "@/components/admin/HelpLink"
 import { hasLevel, isFrontDeskRole } from "@/lib/permissions"
 import { FRONT_DESK_HOME } from "@/lib/front-desk-pages"
+import TeamCalendarCard from "@/components/admin/TeamCalendarCard"
+import { teamCalendarAddress } from "@/lib/team-calendar-server"
 
 export const dynamic = "force-dynamic"
 
@@ -22,6 +24,8 @@ export default async function AccountPage() {
   // no admin level has no account page either.
   if (isFrontDeskRole(session.user?.role)) redirect(FRONT_DESK_HOME)
   if (!hasLevel(session.user?.role, "organizer")) redirect("/admin/login")
+  const { id, organizationId } = session.user ?? {}
+  const calendarAddress = id && organizationId ? await teamCalendarAddress(id, organizationId) : null
 
   return (
     <div className="space-y-5 max-w-xl">
@@ -41,6 +45,9 @@ export default async function AccountPage() {
         </p>
         <ChangePasswordForm email={session.user?.email ?? ""} />
       </section>
+
+      {/* The organisers' calendar of every event (#1938): an account of the organisation only. */}
+      {id && organizationId && <TeamCalendarCard initialAddress={calendarAddress} />}
     </div>
   )
 }
