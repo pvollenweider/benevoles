@@ -100,4 +100,17 @@ describe("repository configuration guard", () => {
       expect(entries, entry).toContain(entry)
     }
   })
+
+  // #1888 step 1: CI fails on unused files and dependencies. Losing the step, or narrowing the
+  // checked issue types, would let dead files and unused packages pile up again without a sound.
+  it("runs knip in CI on files and dependencies (#1888)", () => {
+    const pkg = JSON.parse(read("package.json")) as { scripts: Record<string, string>; devDependencies: Record<string, string> }
+    expect(pkg.devDependencies.knip).toMatch(/^\d+\.\d+\.\d+$/)
+    const included = pkg.scripts.knip.match(/--include (\S+)/)?.[1].split(",") ?? []
+    expect(included).toEqual(expect.arrayContaining(["files", "dependencies", "unlisted", "binaries", "unresolved"]))
+    expect(read(".github/workflows/ci.yml")).toMatch(/^\s+run: npm run knip$/m)
+    const config = JSON.parse(read("knip.json")) as { entry: string[] }
+    // Command-line scripts and video tools are entry points: without them knip reports them as unused.
+    expect(config.entry).toEqual(expect.arrayContaining(["scripts/**/*.{ts,mjs,cjs}", "videos/tools/**/*.{ts,mjs}"]))
+  })
 })

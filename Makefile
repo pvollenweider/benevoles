@@ -4,7 +4,7 @@
 # Bénévoles — tâches de développement.
 # Usage : `make` (équivalent à `make help`).
 
-.PHONY: help sonar-up sonar-down sonar-reset sonar maintenance dev dev-up dev-down dev-logs dev-reset dev-setup db-generate db-migrate db-seed db-studio test lint typecheck install e2e e2e-up e2e-down e2e-setup video-up video-down video-setup video-seed video-server video videos video-publish video-media-serve test-offsite-backup restore-test-offsite
+.PHONY: help sonar-up sonar-down sonar-reset sonar maintenance dev dev-up dev-down dev-logs dev-reset dev-setup db-generate db-migrate db-seed db-studio test lint knip typecheck install e2e e2e-up e2e-down e2e-setup video-up video-down video-setup video-seed video-server video videos video-publish video-media-serve test-offsite-backup restore-test-offsite
 
 DEFAULT_GOAL := help
 
@@ -261,6 +261,9 @@ test: ## Lance la suite de tests (vitest)
 
 lint: ## Lint le code
 	npm run lint
+
+knip: ## Fichiers et dépendances inutilisés, dépendances non déclarées (knip.json)
+	npm run knip
 
 typecheck: ## Vérifie les types TypeScript (régénère d'abord le client Prisma : un client obsolète donne de faux échecs)
 	npm run typecheck
