@@ -47,6 +47,7 @@ export const ADMIN_HELP_LINKS = {
   "/admin/members/[id]/certificate": { unit: "gerer-les-membres", heading: "Attestation de bénévolat" },
   "/admin/members/[id]/merge": { unit: "doublons-et-fusion", heading: "Fusionner deux fiches en double" },
   "/admin/members/duplicates": { unit: "doublons-et-fusion", heading: "Doublons possibles" },
+  "/admin/members/report": { unit: "gerer-les-membres", heading: "Bilan de l'activité bénévole" },
   // The front-desk account (#1142) has these two pages and no other; its page is written for it.
   "/admin/front-desk": { unit: "pointer-les-presences-a-l-accueil" },
   "/admin/front-desk/events/[id]": { unit: "pointer-les-presences-a-l-accueil" },

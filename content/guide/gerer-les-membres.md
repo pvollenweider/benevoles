@@ -16,7 +16,7 @@ aliases: []
 
 Le répertoire des membres est le pool de bénévoles connus de votre organisation.
 
-![Répertoire des membres : export, import et ajout, recherche et filtre par étiquette, puis pour chaque membre ses coordonnées, ses étiquettes, ses heures prévues et attestées et les liens Activité, Modifier et Désactiver](/doc-img/admin-members.png)
+![Répertoire des membres : export, import et ajout, le bandeau des heures par bénévole et le lien vers le bilan de l'activité bénévole, recherche et filtre par étiquette, puis pour chaque membre ses coordonnées, ses étiquettes, ses heures prévues et attestées et les liens Activité, Modifier et Désactiver](/doc-img/admin-members.png)
 
 - **Placer un membre sur un ou plusieurs créneaux** se fait depuis la page Inscriptions de l'événement, sans retaper ses coordonnées : voir [suivre les inscriptions](suivre-les-inscriptions.md#ajouter-quelqu-un-a-la-main).
 - **Ajouter** un membre : prénom, nom, email, téléphone, **Étiquettes** (séparées par des virgules ; elles donnent accès aux [postes réservés](gerer-les-postes.md)), notes internes, et ses **disponibilités** en général (matin, après-midi, soir, plus une remarque comme « pas le dimanche »), facultatives. Le bénévole peut les renseigner lui-même depuis sa page **Mes inscriptions**. Elles s'affichent dans la liste des membres et sous chaque nom dans les inscriptions, et quand vous ajoutez quelqu'un à la main dès que son email correspond à une personne déjà inscrite à l'événement. C'est une information pour vous : rien n'est filtré ni attribué automatiquement.
@@ -41,6 +41,14 @@ Le bandeau **Heures par bénévole, pour une période (CSV)**, au-dessus de la l
 Si votre organisation a fixé un taux horaire (voir [Valorisation du bénévolat](personnaliser-l-organisation.md#valorisation-du-benevolat)), le fichier a quatre colonnes de plus : la valeur estimée des heures prévues, celle des heures attestées, le taux horaire et la devise. La ligne de total additionne les montants des membres. Sans taux, le fichier ne change pas.
 
 ![Page « Activité de Camille Rochat » : un résumé en une phrase, puis la chronologie datée, du plus récent au plus ancien, de ses inscriptions, de sa place en liste d'attente et de son invitation, chacune reliée à l'événement](/doc-img/admin-member-activity.png)
+
+## Bilan de l'activité bénévole
+
+Sous ce bandeau, le lien **Bilan de l'activité bénévole** ouvre le bilan de votre organisation sur une période, présenté par événement : de quoi préparer un rapport d'activité ou un dossier pour vos financeurs. Choisissez la période (**Du**, **Au**, puis **Afficher le bilan**) ou une année complète. Le bilan s'ouvre sur une phrase de synthèse (nombre d'événements, de bénévoles différents, heures prévues et attestées), puis un tableau avec une ligne par événement ayant au moins un créneau confirmé sur la période : lieu, dates des créneaux, nombre de bénévoles, de créneaux et de participations, heures prévues, heures attestées, et la ligne de total.
+
+Le total des bénévoles compte chaque personne une seule fois, même si elle a participé à plusieurs événements. Les règles de comptage sont celles de l'export des heures : seules les inscriptions actives sur un créneau jamais annulé comptent, une participation terminée avant la fin est comptée sans heures attestées, et le temps de deux créneaux tenus en même temps n'est compté qu'une fois. Avec un taux horaire (voir [Valorisation du bénévolat](personnaliser-l-organisation.md#valorisation-du-benevolat)), le bilan donne aussi la valeur estimée des heures attestées.
+
+**Imprimer** produit un document en format paysage, avec le logo et le nom de l'organisation. **Télécharger le bilan (CSV)** donne les mêmes chiffres dans un fichier qui s'ouvre dans un tableur, avec, s'il y a un taux, la valeur estimée des heures prévues et attestées.
 
 ## Attestation de bénévolat
 

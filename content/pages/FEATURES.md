@@ -79,6 +79,7 @@ En savoir plus : [les rappels](../guide/rappels.md), [écrire aux bénévoles](.
 - **Partager un seul créneau** qui manque de monde : un lien public l'affiche seul, avec ses places libres, à coller dans le groupe de discussion ou sur la page de l'association. Une option permet même d'accepter une inscription après la fermeture des inscriptions de l'événement, tant que ce créneau n'a pas commencé et qu'il reste une place, et vous voyez combien d'inscriptions le lien a apportées.
 - **Un désistement, un remplaçant** : l'email qui vous prévient propose **Trouver un remplaçant** pour le créneau resté vide, et plusieurs désistements du même événement à quelques minutes d'intervalle arrivent dans un seul email. Un désistement moins de 24 heures avant le début vous parvient tout de suite, marqué « dernière minute ». Une annulation faite par erreur se rétablit depuis les inscriptions.
 - **Un tableau de bord**, la page d'arrivée après la connexion, qui commence par ce qui presse : créneaux des prochains jours pas encore complets, demandes à valider, jalons en retard avec la personne qui s'en occupe, prévenue par email trois jours avant l'échéance.
+- **L'agenda de l'organisation** dans votre Google Agenda, Apple Calendrier ou Outlook : chaque événement une fois par jour, avec les places prises, mis à jour tout seul et sans aucune donnée des bénévoles.
 - **Une recherche globale** (Ctrl + K, ou Cmd + K sur Mac) pour retrouver un bénévole, une inscription, un événement ou un créneau.
 
 <!-- video: STAFFING_GAPS -->
@@ -129,7 +130,8 @@ En savoir plus : [assistants IA](../guide/assistants-ia.md).
 - **Le bilan** compte les bénévoles distincts, nouveaux et de retour, les heures prévues et celles attestées par une présence, les participations terminées avant la fin, le remplissage par poste et les créneaux restés incomplets. Il existe aussi en résumé imprimable.
 - **Une attestation de bénévolat** imprimable pour un membre et une période, avec ses événements, ses postes et ses heures ; deux créneaux tenus en même temps n'y comptent qu'une fois, et une participation terminée avant la fin est comptée à part, sans heures inventées.
 - **Les heures par bénévole** sur une période, dans un fichier CSV, pour le rapport annuel.
-- **La valeur du travail bénévole**, si vous le souhaitez : avec le taux horaire choisi par votre association, le bilan et le fichier des heures donnent une estimation en francs ou en euros, utile pour un dossier de subvention ou les comptes annuels.
+- **Le bilan de l'année, événement par événement** : une ligne par action avec ses bénévoles, ses créneaux et ses heures, puis le total de la période, à imprimer ou à télécharger pour votre rapport d'activité.
+- **La valeur du travail bénévole**, si vous le souhaitez : avec le taux horaire choisi par votre association, le bilan, le bilan de l'année et le fichier des heures donnent une estimation en francs ou en euros, utile pour un dossier de subvention ou les comptes annuels.
 - **Tout est noté** : le journal d'activité de chaque événement retrace qui a fait quoi, et quand.
 
 <!-- video: EVENT_REPORTS -->

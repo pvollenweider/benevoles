@@ -206,6 +206,7 @@ La page personnelle du bénévole, les rappels et les messages de l'organisation
 |---|---|---|---|---|---|
 | Ajouter au calendrier | Fichier à importer dans son agenda. | Bénévole | Disponible | Documents | [fiche](../guide/ma-page-personnelle.md#ajouter-mes-creneaux-a-mon-calendrier) |
 | Abonnement au calendrier | L'agenda suit tout seul les créneaux confirmés de l'organisation, changements et annulations compris. | Bénévole | Disponible | Documents | [fiche](../guide/ma-page-personnelle.md#ajouter-mes-creneaux-a-mon-calendrier) |
+| Agenda de l'organisation | Tous les événements de l'organisation dans l'agenda d'un organisateur, avec les places prises, mis à jour tout seul. | Organisateur | Disponible | Documents | [fiche](../guide/se-connecter.md#agenda-de-l-organisation) |
 | Notifications sur le téléphone | Rappels et messages aussi en notification, une fois la page ajoutée à l'écran d'accueil sur iPhone. | Bénévole | Disponible | Communication | [fiche](../guide/rappels.md#recevoir-les-rappels-sur-ton-telephone) |
 | Page installable | « Mes inscriptions » s'installe comme une application, sans store. | Bénévole | Disponible | Communication | [fiche](../guide/rappels.md#installer-ta-page-sur-android-ou-sur-un-ordinateur) |
 
@@ -330,6 +331,7 @@ Pointage, responsables, documents de terrain, puis bilans et archivage.
 | Résumé de l'événement | Bénévoles distincts, nouveaux et de retour, heures prévues et attestées, remplissage par poste. | Organisateur | Disponible | Documents | [fiche](../guide/rapports-badges-et-resume.md#resume-de-l-evenement) |
 | Attestation de bénévolat | Document imprimable pour un membre et une période ; deux créneaux simultanés comptés une fois. | Organisateur | Disponible | Documents | [fiche](../guide/gerer-les-membres.md#attestation-de-benevolat) |
 | Heures par bénévole | Export CSV sur une période, pour le rapport annuel. | Organisateur | Disponible | Documents | [fiche](../guide/gerer-les-membres.md#heures-par-benevole-pour-une-periode-csv) |
+| Bilan de l'activité bénévole | Une ligne par événement sur une période et le total, imprimable et en CSV, pour le rapport d'activité. | Organisateur | Disponible | Documents | [fiche](../guide/gerer-les-membres.md#bilan-de-l-activite-benevole) |
 | Valeur du travail bénévole | Estimation en CHF ou EUR au taux horaire choisi, dans le résumé et l'export des heures. | Organisateur | Option | Documents | [fiche](../guide/personnaliser-l-organisation.md#valorisation-du-benevolat) |
 | Journal de l'événement | Qui a fait quoi et quand : explorer, rejouer un état passé ou lire le récit d'une action. | Organisateur | Disponible | Suivi | [fiche](../guide/journal-de-l-evenement.md) |
 | Archive complète | L'événement entier en JSON, sans jetons. | Organisateur | Disponible | Documents | [fiche](../guide/exporter-et-conserver-ses-donnees.md) |

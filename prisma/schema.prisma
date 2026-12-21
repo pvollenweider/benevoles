@@ -1838,6 +1838,10 @@ model AdminUser {
   totpPendingSecretEnc          String?
   totpEnabledAt                 DateTime?
   totpLastUsedStep              Int?
+  // Organisation calendar subscription (#1938, src/lib/calendar-feed.ts): random value the account's
+  // feed address is derived from (HMAC with the AUTH_SECRET key, so a database copy alone cannot
+  // make an address). Null = no address; a new value revokes the previous one.
+  calendarFeedNonce             String?
   createdAt                     DateTime  @default(now())
   updatedAt                     DateTime  @updatedAt
 

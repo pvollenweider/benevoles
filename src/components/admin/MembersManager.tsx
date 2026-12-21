@@ -679,6 +679,14 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
         </form>
       </details>
 
+      {/* The organisation report per event (#1939): the same hours, one line per event, for funders. */}
+      <p className="bg-white border border-gray-200 rounded-xl p-3 text-sm text-gray-700">
+        <Link href="/admin/members/report" className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+          Bilan de l&apos;activité bénévole
+        </Link>
+        {" "}: une ligne par événement sur une période, avec le total, à imprimer ou à télécharger pour vos rapports d&apos;activité.
+      </p>
+
       <div className="bg-white border border-gray-200 rounded-xl p-3 flex flex-wrap items-center gap-3">
         <input
           type="search"

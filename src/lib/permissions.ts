@@ -202,7 +202,9 @@ export const PERMISSIONS: Record<string, Partial<Record<Method, Level>>> = {
   // the merge link they point to stays owner-only (members/[id]/merge above).
   "members/duplicates/dismiss": { POST: "organizer" },
   "members/export": { GET: "organizer" },
+  "account/calendar-feed": { POST: "organizer" },
   "members/export-hours": { GET: "organizer" },
+  "members/export-report": { GET: "organizer" },
   "members/import": { POST: "organizer" },
   "members/import/preview": { POST: "organizer" },
   "registrations": { POST: "organizer" },

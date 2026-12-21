@@ -1483,6 +1483,17 @@ describe("Shifts — cross-tenant isolation", () => {
     expect(prismaMock.volunteer.findFirst).not.toHaveBeenCalled()
   })
 
+  it("POST /api/admin/account/calendar-feed writes only the session's own account in its own organisation (#1938)", async () => {
+    const { POST } = await import("@/app/api/admin/account/calendar-feed/route")
+    const db = mockScopedDb()
+    requireOrgSessionMock.mockResolvedValue({ db, organizationId: ORG_A, session: { user: { ...SESSION_A.user, id: "adm-a" } } })
+    const updateMany = vi.fn().mockResolvedValue({ count: 0 })
+    Object.assign(prismaMock.adminUser, { updateMany })
+    const res = await POST(makeRequest("/api/admin/account/calendar-feed", "POST", { action: "stop", adminUserId: "adm-b", organizationId: "org-b" }))
+    expect(res.status).toBe(404)
+    expect(updateMany).toHaveBeenCalledWith({ where: { id: "adm-a", organizationId: ORG_A }, data: { calendarFeedNonce: null } })
+  })
+
   it("GET /api/admin/members/export-hours reads members through the scoped client only (#557)", async () => {
     const { GET } = await import("@/app/api/admin/members/export-hours/route")
     const db = setupGuard({ volunteer: { findMany: vi.fn().mockResolvedValue([]) } })
@@ -1490,6 +1501,15 @@ describe("Shifts — cross-tenant isolation", () => {
     expect(res.status).toBe(200)
     expect(db.volunteer.findMany).toHaveBeenCalledOnce()
     expect(prismaMock.volunteer.findFirst).not.toHaveBeenCalled()
+  })
+
+  it("GET /api/admin/members/export-report reads registrations through the scoped client only (#1939)", async () => {
+    const { GET } = await import("@/app/api/admin/members/export-report/route")
+    const db = setupGuard({ registration: { findMany: vi.fn().mockResolvedValue([]) } })
+    const res = await GET(makeRequest("/api/admin/members/export-report?from=2026-01-01&to=2026-12-31"))
+    expect(res.status).toBe(200)
+    expect(db.registration.findMany).toHaveBeenCalledOnce()
+    expect(prismaMock.registration.findMany).not.toHaveBeenCalled()
   })
 
   it("POST /api/admin/shifts/[id]/duplicate returns 404 for org-B shift, creating nothing", async () => {

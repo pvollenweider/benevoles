@@ -625,6 +625,7 @@
    "totpPendingSecretEnc": "null",
    "totpEnabledAt": "null",
    "totpLastUsedStep": "keep",
+   "calendarFeedNonce": "null",
    "createdAt": "keep",
    "updatedAt": "keep"
   },
