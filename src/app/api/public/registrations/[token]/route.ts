@@ -184,6 +184,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
         id: r.shift.id,
         label: r.shift.label,
         roleName: r.shift.roleName,
+        // The repeated slot it belongs to (#1921): the email's link finds its series offer by it.
+        recurrenceId: r.shift.recurrenceId,
         date: r.shift.date,
         startTime: r.shift.startTime,
         endTime: r.shift.endTime,

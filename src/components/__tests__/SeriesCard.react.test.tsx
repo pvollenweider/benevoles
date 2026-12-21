@@ -14,7 +14,7 @@ import type { PageSeries, PageSeriesDate, SeriesOffer } from "@/lib/registration
 
 const TOKEN = "tok-claire-0001"
 const pattern = { weekdays: [2], everyWeeks: 1, monthWeeks: [] }
-const offer: SeriesOffer = { registrationId: "r1", pattern, roleName: "Caisse", startTime: "17:00", endTime: "20:00", firstDay: "2031-03-04", ruleUntil: "2031-05-06" }
+const offer: SeriesOffer = { registrationId: "r1", ruleId: "rule1", pattern, roleName: "Caisse", startTime: "17:00", endTime: "20:00", firstDay: "2031-03-04", ruleUntil: "2031-05-06" }
 const json = (body: unknown, status = 200) => ({ ok: status >= 200 && status < 300, status, json: async () => body })
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers() })

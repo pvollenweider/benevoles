@@ -45,6 +45,8 @@ type ShiftRef = {
   label: string
   date: string
   startTime: string
+  /** The repeated slot's rule (#1921), to find the series offer the email's link asks for. */
+  recurrenceId?: string | null
   endTime: string
   locationDetails?: string | null
   contactName?: string | null

@@ -11,8 +11,8 @@ import { seriesDay } from "@/lib/registration-series-copy"
 
 export const SERIES_ARRIVAL_PARAM = "serie"
 
-type Reg = { id: string; seriesId?: string | null; shift: { startTime: string; endTime: string } }
-type Offer = { registrationId: string; startTime: string; endTime: string }
+type Reg = { id: string; seriesId?: string | null; shift: { startTime: string; recurrenceId?: string | null } }
+type Offer = { registrationId: string; ruleId: string; startTime: string }
 
 export type SeriesArrival =
   | { kind: "open"; registrationId: string }
@@ -26,8 +26,9 @@ export function seriesArrival(asked: string, data: { registrations: Reg[]; serie
   const reg = data.registrations.find((r) => r.id === asked)
   if (reg?.seriesId && (data.series ?? []).some((s) => s.id === reg.seriesId)) return { kind: "in_place" }
   // The offer sits on the slot's next date the person holds: an earlier one, held before this sign-up.
-  if (reg) {
-    const same = offers.find((o) => o.startTime === reg.shift.startTime && o.endTime === reg.shift.endTime)
+  // Same rule and slot only: two roles at the same hours stay apart.
+  if (reg?.shift.recurrenceId) {
+    const same = offers.find((o) => o.ruleId === reg.shift.recurrenceId && o.startTime === reg.shift.startTime)
     if (same) return { kind: "open", registrationId: same.registrationId }
   }
   return { kind: "gone" }

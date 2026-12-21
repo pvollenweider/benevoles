@@ -4,8 +4,8 @@
 import { describe, expect, it } from "vitest"
 import { seriesArrival, seriesArrivalNote } from "@/lib/series-arrival"
 
-const reg = (id: string, startTime = "17:00", seriesId: string | null = null) => ({ id, seriesId, shift: { startTime, endTime: "20:00" } })
-const offer = (registrationId: string, startTime = "17:00") => ({ registrationId, startTime, endTime: "20:00" })
+const reg = (id: string, startTime = "17:00", seriesId: string | null = null, recurrenceId = "rule-caisse") => ({ id, seriesId, shift: { startTime, recurrenceId } })
+const offer = (registrationId: string, startTime = "17:00", ruleId = "rule-caisse") => ({ registrationId, ruleId, startTime })
 
 describe("arriving from « Confirme : venir chaque mardi » (#1921)", () => {
   it("opens the offer of the registration the series was asked from", () => {
@@ -15,6 +15,11 @@ describe("arriving from « Confirme : venir chaque mardi » (#1921)", () => {
   it("opens the slot's offer on an earlier date the person already held", () => {
     const data = { registrations: [reg("r0"), reg("r1")], seriesOffers: [offer("r0")] }
     expect(seriesArrival("r1", data)).toEqual({ kind: "open", registrationId: "r0" })
+  })
+
+  it("never opens the offer of another role at the same hours", () => {
+    const data = { registrations: [reg("r1", "17:00", null, "rule-caisse"), reg("r0", "17:00", null, "rule-accueil")], seriesOffers: [offer("r0", "17:00", "rule-accueil")] }
+    expect(seriesArrival("r1", data)).toEqual({ kind: "gone" })
   })
 
   it("never opens another slot's offer", () => {

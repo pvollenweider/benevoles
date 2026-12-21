@@ -153,6 +153,8 @@ export type PageSeries = {
 }
 export type SeriesOffer = {
   registrationId: string
+  /** The rule followed: with startTime, the slot the offer is for. */
+  ruleId: string
   pattern: SeriesPattern
   roleName: string
   startTime: string

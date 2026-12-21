@@ -227,6 +227,7 @@ export async function pageSeries(who: Who, event: CancelDeadlineSetting & Parame
       followed.add(key)
       offers.push({
         registrationId: r.id,
+        ruleId: rule.id,
         pattern: { weekdays: rule.weekdays, everyWeeks: rule.everyWeeks, monthWeeks: rule.monthWeeks },
         roleName: r.shift.roleName,
         startTime: r.shift.startTime,
