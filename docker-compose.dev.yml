@@ -15,7 +15,7 @@ name: benevoles-dev
 
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:19-alpine
     container_name: benevoles_postgres_dev
     restart: unless-stopped
     environment:

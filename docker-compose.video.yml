@@ -4,7 +4,7 @@ name: benevoles-video
 
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:19-alpine
     container_name: benevoles_postgres_video
     environment:
       POSTGRES_DB: benevoles_video

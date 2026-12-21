@@ -22,7 +22,7 @@ name: benevoles-e2e${E2E_SUFFIX:-}
 
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:19-alpine
     container_name: benevoles_postgres_e2e${E2E_SUFFIX:-}
     environment:
       POSTGRES_DB: benevoles_e2e
