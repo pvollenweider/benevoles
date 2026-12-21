@@ -10,7 +10,7 @@ import { withdrawRegistration } from "@/lib/volunteer-withdraw-server"
 import { planVolunteerWithdraw } from "@/lib/volunteer-withdraw"
 import { materializeSeries, type MaterializeResult } from "@/lib/registration-series-server"
 import { dayKey, seriesCandidates } from "@/lib/registration-series"
-import type { PreviewCounts, SeriesPattern } from "@/lib/registration-series-copy"
+import type { PageSeries, PreviewCounts, SeriesOffer } from "@/lib/registration-series-copy"
 
 /**
  * The series of dates on the personal page « Mes inscriptions » (#1921): what the page shows and
@@ -148,32 +148,6 @@ export async function stopSeries(who: Who, seriesId: string, timeZone: string, n
     else if (out.kind === "refused") kept.push(dayKey(registration.shift.date))
   }
   return { kind: "stopped", cancelled, kept }
-}
-
-export type PageSeriesDate = {
-  day: string
-  outcome: string
-  reason: string | null
-  registration: { id: string; status: string; waitingPosition: number | null; volunteerIsMine: boolean; selfCancel: { allowed: boolean; deadline?: Date | null; reason?: string } } | null
-  past: boolean
-}
-export type PageSeries = {
-  id: string
-  pattern: SeriesPattern
-  roleName: string
-  startTime: string
-  endTime: string
-  untilDay: string
-  dates: PageSeriesDate[]
-}
-export type SeriesOffer = {
-  registrationId: string
-  pattern: SeriesPattern
-  roleName: string
-  startTime: string
-  endTime: string
-  firstDay: string
-  ruleUntil: string
 }
 
 /**

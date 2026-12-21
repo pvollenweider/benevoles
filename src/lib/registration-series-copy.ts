@@ -133,3 +133,53 @@ export function seriesStopText(input: { cancellable: number; waitlisted: number;
   }
   return lines.join(" ")
 }
+
+/** What the personal page receives for each live series (src/lib/registration-series-page.ts). */
+export type PageSeriesDate = {
+  day: string
+  outcome: string
+  reason: string | null
+  registration: { id: string; status: string; waitingPosition: number | null; volunteerIsMine: boolean; selfCancel: { allowed: boolean; deadline?: Date | string | null; reason?: string } } | null
+  past: boolean
+}
+export type PageSeries = {
+  id: string
+  pattern: SeriesPattern
+  roleName: string
+  startTime: string
+  endTime: string
+  untilDay: string
+  dates: PageSeriesDate[]
+}
+export type SeriesOffer = {
+  registrationId: string
+  pattern: SeriesPattern
+  roleName: string
+  startTime: string
+  endTime: string
+  firstDay: string
+  ruleUntil: string
+}
+
+/** Said once the series is recorded: « C'est noté : 9 dates ajoutées, 2 en liste d'attente. » */
+export function seriesCreatedMessage(p: { registered: number; waiting: number; requested: number; refused: number }): string {
+  const parts = [
+    `${plural(p.registered, "date ajoutée", "dates ajoutées")}`,
+    p.requested > 0 ? `${p.requested} sur validation` : null,
+    p.waiting > 0 ? `${p.waiting} en liste d'attente` : null,
+    p.refused > 0 ? `${p.refused} sans place` : null,
+  ].filter(Boolean)
+  return `C'est noté : ${parts.join(", ")}.`
+}
+
+/** Said once the series is stopped: « Série arrêtée : 8 dates annulées. » */
+export function seriesStoppedMessage(r: { cancelled: number; kept: string[] }): string {
+  const cancelled = r.cancelled > 0 ? ` : ${plural(r.cancelled, "date annulée", "dates annulées")}` : ""
+  const kept = r.kept.length > 0 ? ` ${plural(r.kept.length, "date reste", "dates restent")} dans tes créneaux.` : ""
+  return `Série arrêtée${cancelled}.${kept}`
+}
+
+/** The confirm button of the offer: « M'inscrire chaque mardi ». */
+export function seriesConfirmLabel(p: SeriesPattern): string {
+  return `M'inscrire ${seriesRhythm(p)}`
+}

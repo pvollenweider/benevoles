@@ -70,3 +70,13 @@ describe("seriesSummary and seriesStopText", () => {
       .toBe("Plus aucune date ne sera ajoutée, et 8 prochaines dates seront annulées. Tu quittes la liste d'attente pour 2 dates. Reste mardi 4 mars : trop tard pour annuler en ligne, préviens l'organisation.")
   })
 })
+
+describe("seriesCreatedMessage and seriesStoppedMessage", () => {
+  it("says what was recorded and what was stopped", async () => {
+    const { seriesCreatedMessage, seriesStoppedMessage } = await import("../registration-series-copy")
+    expect(seriesCreatedMessage({ registered: 9, waiting: 2, requested: 0, refused: 1 })).toBe("C'est noté : 9 dates ajoutées, 2 en liste d'attente, 1 sans place.")
+    expect(seriesCreatedMessage({ registered: 1, waiting: 0, requested: 0, refused: 0 })).toBe("C'est noté : 1 date ajoutée.")
+    expect(seriesStoppedMessage({ cancelled: 8, kept: [] })).toBe("Série arrêtée : 8 dates annulées.")
+    expect(seriesStoppedMessage({ cancelled: 0, kept: ["2031-03-04"] })).toBe("Série arrêtée. 1 date reste dans tes créneaux.")
+  })
+})
