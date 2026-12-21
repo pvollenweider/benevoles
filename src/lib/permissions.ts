@@ -204,6 +204,7 @@ export const PERMISSIONS: Record<string, Partial<Record<Method, Level>>> = {
   "members/export": { GET: "organizer" },
   "account/calendar-feed": { POST: "organizer" },
   "members/export-hours": { GET: "organizer" },
+  "members/export-report": { GET: "organizer" },
   "members/import": { POST: "organizer" },
   "members/import/preview": { POST: "organizer" },
   "registrations": { POST: "organizer" },
