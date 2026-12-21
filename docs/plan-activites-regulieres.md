@@ -106,7 +106,7 @@ Nouveau modèle `VolunteerAbsence` : `eventId`, `volunteerId`, `fromDay`, `until
 | 4 | Rappels adaptés (#1933) | paramètres des rappels, « Mes inscriptions » |
 | 5 | Absence et passation (#1923) | « Mes inscriptions », fiche de la personne côté organisation |
 
-Avancement de 2b : modèle et production (2b-1), « Mes inscriptions » (2b-2), passage horaire et email récapitulatif (2b-3) faits. La production tourne comme étape « series » du cron horaire des rappels plutôt que comme CronJob à part : aucune tâche de plus à installer pour les auto-hébergeurs, un suivi à part sur la page de santé, son propre budget de temps. Restent : inscription en série depuis la page publique (série « pending » jusqu'à l'adresse prouvée), vue et inscription côté organisation, effets d'une règle modifiée ou arrêtée.
+Avancement de 2b : modèle et production (2b-1), « Mes inscriptions » (2b-2), passage horaire et email récapitulatif (2b-3) faits. La production tourne comme étape « series » du cron horaire des rappels plutôt que comme CronJob à part : aucune tâche de plus à installer pour les auto-hébergeurs, un suivi à part sur la page de santé, son propre budget de temps. Effets d'une règle modifiée ou arrêtée faits (2b-4, `src/lib/registration-series-rule.ts`). Restent : inscription en série depuis la page publique (série « pending » jusqu'à l'adresse prouvée), vue et inscription côté organisation.
 
 Les tests d'intégration (Postgres jetable) couvrent la concurrence de `materializeSeries` avec l'inscription publique et l'arrêt d'une règle, les reprises, l'isolation entre organisations, les échanges, les modifications et arrêts de règle, et les deux chemins de rappel.
 

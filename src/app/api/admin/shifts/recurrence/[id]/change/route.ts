@@ -14,6 +14,7 @@ import { collectNotifications, deliverAfterResponse, enqueueNotifications } from
 import { planChange } from "@/lib/shift-recurrence"
 import { toMin, toMinEnd } from "@/lib/gantt-utils"
 import { loadRuleShifts } from "@/lib/shift-recurrence-data"
+import { moveSeriesWithRule } from "@/lib/registration-series-rule"
 import { endSwapsIn } from "@/lib/shift-swap-server"
 import { checkScheduleEdit, scheduleEditRefusalBody, ScheduleEditRefusalError } from "@/lib/workload-guard"
 
@@ -87,6 +88,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       if (timeChanged) await endSwapsIn(tx, { shiftIds: plan.update }, "shift_changed", adminActor(guard.session))
       // The rule shows the permanence as it now runs.
       await tx.shiftRecurrence.update({ where: { id }, data: ruleData })
+      // Series following it (#1921) find their dates by start time: they move with it.
+      if (change.startTime) await moveSeriesWithRule(tx, { ruleId: id, oldStart: rule.startTime, newStart: change.startTime })
 
       const outbox = collectNotifications()
       if (timeChanged && notifyVolunteers !== false) {

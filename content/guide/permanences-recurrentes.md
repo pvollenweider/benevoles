@@ -57,6 +57,8 @@ Les permanences de l'événement sont listées sous **Permanences récurrentes**
 - **Modifier à partir d'une date** : les **Places par créneau**, et les horaires pour une permanence d'un seul créneau par jour, changent sur toutes les dates à partir du jour choisi. Les dates précédentes et les créneaux annulés ne bougent pas. Les bénévoles inscrits reçoivent un email si l'horaire change. Un nombre de personnes plus petit que les inscrits d'une date est refusé, et ces dates sont listées.
 - **Arrêter à partir d'une date** : les dates sans inscrit sont supprimées. Si des dates ont déjà des inscrits, elles sont d'abord listées avec leur nombre d'inscrits, et rien ne change ; elles ne sont annulées, avec un email à chaque personne, que si vous confirmez. Arrêter à partir de la première date retire la permanence de la liste.
 
+Les bénévoles inscrits à toutes les dates (« Venir chaque mardi ») suivent ces changements : avec de nouveaux horaires, leurs prochaines dates sont prises au nouvel horaire ; quand la permanence s'arrête, leur série s'arrête à la même date, et une série qui n'avait pas encore commencé s'arrête tout de suite.
+
 Pour changer une seule date, modifiez ou supprimez son créneau comme n'importe quel autre.
 
 ## Ce que voient les bénévoles
