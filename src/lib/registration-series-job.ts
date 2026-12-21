@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { effectiveSeriesReminderMode } from "@/lib/series-reminders"
 import { prisma } from "@/lib/prisma"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { materializeSeries } from "@/lib/registration-series-server"
@@ -75,9 +76,9 @@ export async function sendSeriesRecap(seriesId: string, now: Date): Promise<bool
     const series = await tx.registrationSeries.findUnique({
       where: { id: seriesId },
       select: {
-        eventId: true, volunteerId: true, startTime: true,
+        eventId: true, volunteerId: true, startTime: true, reminderMode: true,
         volunteer: { select: { firstName: true, lastName: true, email: true } },
-        event: { select: { title: true, organizationId: true, organization: { select: { slug: true } } } },
+        event: { select: { title: true, organizationId: true, seriesReminderDefault: true, organization: { select: { slug: true } } } },
         recurrence: { select: { weekdays: true, everyWeeks: true, monthWeeks: true, roleName: true, endTime: true } },
       },
     })
@@ -112,6 +113,7 @@ export async function sendSeriesRecap(seriesId: string, now: Date): Promise<bool
           orgSlug: series.event.organization.slug,
           editToken,
           dates: rows.map((r) => ({ day: r.day.toISOString().slice(0, 10), outcome: r.outcome, reason: r.reason })),
+          reminder: effectiveSeriesReminderMode(series.reminderMode, series.event.seriesReminderDefault) === "eve" ? "eve" : "none",
         },
       }], tx, { organizationId: series.event.organizationId })
       queued = ids.length > 0

@@ -4,7 +4,7 @@
 import type { NotificationPayload } from "../types"
 import { clockTime } from "../../gantt-utils"
 import { escapeHtml } from "@/lib/html-escape"
-import { seriesActionLabel, seriesDay, seriesRhythm, seriesRecapState, seriesSlotHint, seriesStopLabel, seriesTitle, seriesUntil, type SeriesPattern } from "../../registration-series-copy"
+import { seriesActionLabel, seriesDay, seriesReminderLine, seriesRhythm, seriesRecapState, seriesSlotHint, seriesStopLabel, seriesTitle, seriesUntil, type SeriesPattern } from "../../registration-series-copy"
 import { btn, myPageUrl, wrap, type RenderedEmail } from "./shared"
 
 /**
@@ -17,6 +17,8 @@ export function renderSeriesRecap(p: NotificationPayload): RenderedEmail {
   const d = p.data as {
     volunteerName: string; eventTitle: string; pattern: SeriesPattern; roleName: string; startTime: string; endTime: string
     dates: RecapDate[]; orgSlug?: string; editToken?: string | null
+    /** #1933; absent in a payload queued before it. */
+    reminder?: "none" | "eve"
   }
   const firstName = String(d.volunteerName ?? "").split(" ")[0]
   const title = seriesTitle(d.pattern, d.roleName)
@@ -27,6 +29,7 @@ export function renderSeriesRecap(p: NotificationPayload): RenderedEmail {
   const url = d.editToken ? myPageUrl(d.orgSlug, d.editToken) : null
   const line = (x: RecapDate) => `${seriesDay(x.day)} : ${seriesRecapState(x)}`
   const stop = `Pour ne plus venir, « ${seriesStopLabel(d.pattern)} » sur ta page.`
+  const reminder = d.reminder ? seriesReminderLine(d.reminder) : null
 
   const text = [
     `Bonjour ${firstName},`,
@@ -36,6 +39,7 @@ export function renderSeriesRecap(p: NotificationPayload): RenderedEmail {
     ...dates.map((x) => `- ${line(x)}`),
     ``,
     ...(url ? [`Voir mes dates :`, url, ``] : []),
+    ...(reminder ? [reminder, ``] : []),
     stop,
   ].join("\n")
 
@@ -46,6 +50,7 @@ export function renderSeriesRecap(p: NotificationPayload): RenderedEmail {
       ${dates.map((x) => `<li style="margin:0.4em 0">${escapeHtml(line(x))}</li>`).join("")}
     </ul>
     ${url ? `<p style="margin-top:1.25em">${btn(url, "Voir mes dates")}</p>` : ""}
+    ${reminder ? `<p style="color:#555;margin-top:1.25em">${escapeHtml(reminder)}</p>` : ""}
     <p style="color:#555;margin-top:1.25em">${escapeHtml(stop)}</p>
   `, `${title} : ${n} ${n === 1 ? "nouvelle date" : "nouvelles dates"}.`)
 

@@ -218,6 +218,9 @@ model Event {
   /// Rolling opening window (#1922): a shift opens to sign-ups this many weeks before its day,
   /// counted in the organisation's days; null opens every shift (1 to 52, checked in the database).
   openWeeksAhead            Int?
+  // Reminders of dates produced by a series (#1933): "none" (default), "eve" or "monthly". A person's
+  // own choice (RegistrationSeries.reminderMode) wins; src/lib/series-reminders.ts decides.
+  seriesReminderDefault     String    @default("none")
   // Coordinates of the place (#191): typed once, shown as a map link; default for the shifts.
   latitude                  Float?
   longitude                 Float?

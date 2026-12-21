@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { SERIES_REMINDER_CHOICES } from "@/lib/series-reminders"
 import { canPublish, PUBLICATION_PENDING_ERROR } from "@/lib/org-approval"
 import { NextResponse } from "next/server"
 import { localDateTimeToUtc, orgTimeZone } from "@/lib/time-zone"
@@ -52,6 +53,8 @@ const schema = z.object({
   registrationClosesAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/).nullable().optional().or(z.literal("")),
   /** Rolling window (#1922): shifts open this many weeks ahead; null opens them all. Logged. */
   openWeeksAhead: z.number().int().min(OPEN_WEEKS_MIN).max(OPEN_WEEKS_MAX).nullable().optional(),
+  // Reminders of series dates (#1933): the event default, a person's own choice wins.
+  seriesReminderDefault: z.enum(SERIES_REMINDER_CHOICES).optional(),
   showSchedule: showScheduleSchema.optional(),
   reminderMessage: z.string().max(2000).optional().nullable(),
   remindersEnabled: z.boolean().optional(),
@@ -109,7 +112,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   const owned = await db.event.findFirst({
     where: { id },
-    select: { id: true, title: true, publicStatus: true, isListed: true, startDate: true, endDate: true, publicInstructions: true, remindersEnabled: true, requirePhone: true, requireEmailConfirmation: true, shiftRosterEnabled: true, publicShiftView: true, overlapsAllowed: true, cancelDeadlineDays: true, cancelDeadlineHours: true, registrationsOpen: true, registrationOpensAt: true, registrationClosesAt: true, openWeeksAhead: true, organization: { select: { timeZone: true, publicationApprovedAt: true } } },
+    select: { id: true, title: true, publicStatus: true, isListed: true, startDate: true, endDate: true, publicInstructions: true, remindersEnabled: true, requirePhone: true, requireEmailConfirmation: true, shiftRosterEnabled: true, publicShiftView: true, overlapsAllowed: true, cancelDeadlineDays: true, cancelDeadlineHours: true, registrationsOpen: true, registrationOpensAt: true, registrationClosesAt: true, openWeeksAhead: true, seriesReminderDefault: true, organization: { select: { timeZone: true, publicationApprovedAt: true } } },
   })
   if (!owned) return notFoundResponse()
 
@@ -192,6 +195,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       "registrationOpensAt",
       "registrationClosesAt",
       "openWeeksAhead",
+      "seriesReminderDefault",
     ])
     if (eventChanges) {
       const statusChangedTo = eventChanges.publicStatus?.to

@@ -34,10 +34,12 @@ import {
 } from "./reminder-rules"
 import { enqueueNotifications } from "./notifications/outbox"
 import { reportError } from "./report-error"
+import { SERIES_QUIET_REASON, dayReminderPolicy, seriesRuleFilter } from "./series-reminders"
 import {
   buildCustomReminderPayload,
   customReminderEventSelect,
   customReminderRegistrationInclude,
+  activeRuleSelect,
   type CustomReminderGroup,
 } from "./reminder-occurrence-delivery"
 
@@ -137,6 +139,8 @@ export const customReminderGroupingSelect = {
   createdAt: true,
   shift: { select: { date: true, startTime: true } },
   signupConfirmation: { select: { confirmedAt: true } },
+  // A day held only through series follows their reminder choice (#1933).
+  series: { select: { reminderMode: true } },
 } satisfies Prisma.RegistrationSelect
 
 type CustomReminderGroupingRegistration = Prisma.RegistrationGetPayload<{ select: typeof customReminderGroupingSelect }>
@@ -401,7 +405,7 @@ export async function queueCustomRuleReminders(now: Date): Promise<CustomReminde
           })
         }
       }, REMINDER_RULES_TRANSACTION)
-      const triggers = triggeredCustomReminders(groups, validation.rules, now, occurrences)
+      const triggers = triggeredCustomReminders(groups, validation.rules, now, occurrences, seriesRuleFilter(event.seriesReminderDefault, validation.rules))
       run.eligible += triggers.length
 
       for (const trigger of triggers) {
@@ -477,6 +481,14 @@ export async function queueCustomRuleReminders(now: Date): Promise<CustomReminde
             ).find((g) => g.localDay === trigger.group.localDay) as CustomReminderGroup | undefined
             if (!group) return cancel("Plus aucune inscription confirmée ce jour-là.")
             if (group.earliestStart.getTime() <= now.getTime()) return cancel("Le créneau a commencé.")
+            // Read again under the lock (#1933): a choice saved since the trigger list wins.
+            const policy = dayReminderPolicy(group.registrations, freshEvent.seriesReminderDefault)
+            if (policy !== "all") {
+              const activeRules = policy === "eve"
+                ? await tx.eventReminderRule.findMany({ where: { eventId: freshEvent.id, archivedAt: null, enabled: true }, select: activeRuleSelect })
+                : []
+              if (!seriesRuleFilter(freshEvent.seriesReminderDefault, activeRules)(group, freshRule)) return cancel(SERIES_QUIET_REASON)
+            }
             const hours = reminderRuleHours(freshRule)
             if (hours === null) return cancel("Délai de rappel invalide.")
             const dueAt = reminderRuleDueAt(group.earliestStart, hours)

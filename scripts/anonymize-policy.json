@@ -121,6 +121,7 @@
    "registrationOpensAt": "keep",
    "registrationClosesAt": "keep",
    "openWeeksAhead": "keep",
+   "seriesReminderDefault": "keep",
    "latitude": "keep",
    "longitude": "keep",
    "dayContactName": "fullname",

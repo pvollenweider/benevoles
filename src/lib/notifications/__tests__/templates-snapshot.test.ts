@@ -537,6 +537,7 @@ const cases: [string, NotificationPayload][] = [
         { day: "2026-07-14", outcome: "registered", reason: null },
         { day: "2026-07-28", outcome: "refused", reason: "full" },
       ],
+      reminder: "none",
     },
   }],
   ["series_recap (one date, monthly)", {
@@ -552,6 +553,7 @@ const cases: [string, NotificationPayload][] = [
       orgSlug: "rhone",
       editToken: "tok-julie-0001",
       dates: [{ day: "2026-08-01", outcome: "requested", reason: null }],
+      reminder: "eve",
     },
   }],
   // #1921: « Venir chaque mardi » ticked without proof of the address, one slot then two.

@@ -25,6 +25,10 @@ import { registrationToken } from "./token-vault"
 import { hasEarlierDeadline, reminderCancelNotice, selfCancelDeadline } from "./cancel-deadline"
 import type { NotificationPayload } from "./notifications/types"
 import { formatCalendarDay } from "./utils"
+import { SERIES_QUIET_REASON, dayReminderPolicy, seriesRuleFilter } from "./series-reminders"
+
+/** The rules that can stand for « the day before » (#1933). */
+export const activeRuleSelect = { id: true, unit: true, value: true, enabled: true, archivedAt: true } as const
 
 export const CUSTOM_REMINDER_KIND = "reminder_rule" as const
 
@@ -41,6 +45,8 @@ export const customReminderEventSelect = {
   dayContactPhone: true,
   cancelDeadlineDays: true,
   cancelDeadlineHours: true,
+  // Reminders of series dates (#1933).
+  seriesReminderDefault: true,
   organization: { select: { name: true, slug: true, timeZone: true } },
   sectorLeaders: { select: { roleName: true, name: true } },
 } satisfies Prisma.EventSelect
@@ -53,6 +59,8 @@ export const customReminderRegistrationInclude = {
   // The email confirmation (#1253) that made the place active: its `confirmedAt` is the real
   // activation instant, `Registration.createdAt` stays the request time (see reminderPlaceActiveAt).
   signupConfirmation: { select: { confirmedAt: true } },
+  // The series a date belongs to, and its reminder choice (#1933).
+  series: { select: { reminderMode: true } },
 } satisfies Prisma.RegistrationInclude
 
 export type CustomReminderRegistration = Prisma.RegistrationGetPayload<{
@@ -192,6 +200,14 @@ export async function resolveCustomRuleReminder(payload: NotificationPayload, no
   if (!group) return { kind: "cancel", reason: "Plus aucune inscription confirmée ce jour-là." }
   if (group.earliestStart.getTime() <= now.getTime()) {
     return { kind: "cancel", reason: "Le créneau a commencé." }
+  }
+  // The choice may have changed since the reminder was queued (#1933): read it once more.
+  const policy = dayReminderPolicy(group.registrations, event.seriesReminderDefault)
+  if (policy !== "all") {
+    const activeRules = policy === "eve"
+      ? await prisma.eventReminderRule.findMany({ where: { eventId: event.id, archivedAt: null, enabled: true }, select: activeRuleSelect })
+      : []
+    if (!seriesRuleFilter(event.seriesReminderDefault, activeRules)(group, rule)) return { kind: "cancel", reason: SERIES_QUIET_REASON }
   }
   const hours = reminderRuleHours(rule)
   if (hours === null) return { kind: "cancel", reason: "Délai de rappel invalide." }
