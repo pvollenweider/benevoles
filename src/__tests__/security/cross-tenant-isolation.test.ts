@@ -3524,3 +3524,49 @@ describe("AI assistants (#1742) — cross-tenant isolation", () => {
     expect(mcp.mcpAuthCode.create).not.toHaveBeenCalled()
   })
 })
+
+describe("Series of an event — cross-tenant isolation (#1921)", () => {
+  beforeEach(() => vi.clearAllMocks())
+  const stopParams = (id: string, seriesId: string) => ({ params: Promise.resolve({ id, seriesId }) })
+  const series = (found: unknown) => ({ registrationSeries: { findMany: vi.fn().mockResolvedValue([]), findFirst: vi.fn().mockResolvedValue(found) } })
+
+  it("GET /api/admin/events/[id]/series returns 404 for an org-B event and reads no series", async () => {
+    const { GET } = await import("@/app/api/admin/events/[id]/series/route")
+    const db = setupGuard()
+    const extra = series(null)
+    Object.assign(db, extra)
+    expect((await GET(makeRequest("/api/admin/events/evt-b/series"), params("evt-b"))).status).toBe(404)
+    expect(extra.registrationSeries.findMany).not.toHaveBeenCalled()
+  })
+
+  it("POST /api/admin/events/[id]/series returns 404 for an org-B event and creates nothing", async () => {
+    const { POST } = await import("@/app/api/admin/events/[id]/series/route")
+    const db = setupGuard()
+    const res = await POST(makeRequest("/api/admin/events/evt-b/series", "POST", { registrationId: "reg-b" }), params("evt-b"))
+    expect(res.status).toBe(404)
+    expect(db.registration.findFirst).not.toHaveBeenCalled()
+  })
+
+  it("POST /api/admin/events/[id]/series returns 404 for an org-B registration on an org-A event", async () => {
+    const { POST } = await import("@/app/api/admin/events/[id]/series/route")
+    const db = setupGuard({ event: { findFirst: vi.fn().mockResolvedValue({ organization: { timeZone: "Europe/Zurich" } }) } })
+    const res = await POST(makeRequest("/api/admin/events/evt-a/series", "POST", { registrationId: "reg-b" }), params("evt-a"))
+    expect(res.status).toBe(404)
+    expect(db.registration.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ id: "reg-b", eventId: "evt-a" }) }))
+  })
+
+  it("POST /api/admin/events/[id]/series/[seriesId]/stop returns 404 for an org-B event, and for a series not of the event", async () => {
+    const { POST } = await import("@/app/api/admin/events/[id]/series/[seriesId]/stop/route")
+    const dbB = setupGuard()
+    const extraB = series(null)
+    Object.assign(dbB, extraB)
+    expect((await POST(makeRequest("/api/admin/events/evt-b/series/ser-b/stop", "POST", { removeAhead: true }), stopParams("evt-b", "ser-b"))).status).toBe(404)
+    expect(extraB.registrationSeries.findFirst).not.toHaveBeenCalled()
+
+    const dbA = setupGuard({ event: { findFirst: vi.fn().mockResolvedValue({ organization: { timeZone: "Europe/Zurich" } }) } })
+    const extraA = series(null)
+    Object.assign(dbA, extraA)
+    expect((await POST(makeRequest("/api/admin/events/evt-a/series/ser-b/stop", "POST", { removeAhead: true }), stopParams("evt-a", "ser-b"))).status).toBe(404)
+    expect(extraA.registrationSeries.findFirst).toHaveBeenCalledWith({ where: { id: "ser-b", eventId: "evt-a" }, select: { id: true } })
+  })
+})
