@@ -33,7 +33,11 @@ import { compareCodeUnits } from "./sort-order"
  *   a missing one is never read as 0.
  */
 
-type Db = OrgScopedPrisma | Tx
+// The org-scoped client is passed as a transaction client: the same queries, and a union of both
+// types makes TypeScript give up on the larger schema (excessive stack depth, #1921).
+type Db = Tx
+/** The org-scoped client, read by the snapshot as a transaction client (see Db). */
+export const snapshotDb = (db: OrgScopedPrisma): Tx => db as unknown as Tx
 
 export type Replacement = { id: string; revision: number }[]
 

@@ -450,6 +450,7 @@
    "groupLinkId": "keep",
    "shiftShareLinkId": "keep",
    "signupConfirmationId": "keep",
+   "seriesId": "keep",
    "createdAt": "keep",
    "updatedAt": "keep"
   },
@@ -523,6 +524,33 @@
    "shiftId": "keep",
    "volunteerId": "keep",
    "declinedAt": "keep"
+  },
+  "RegistrationSeries": {
+   "id": "keep",
+   "eventId": "keep",
+   "volunteerId": "keep",
+   "recurrenceId": "keep",
+   "startTime": "keep",
+   "fromDay": "keep",
+   "untilDay": "keep",
+   "status": "keep",
+   "stoppedAt": "keep",
+   "reminderMode": "keep",
+   "source": "keep",
+   "charterAcceptedHash": "keep",
+   "charterAcceptedAt": "keep",
+   "createdAt": "keep",
+   "updatedAt": "keep"
+  },
+  "RegistrationSeriesDate": {
+   "id": "keep",
+   "seriesId": "keep",
+   "day": "keep",
+   "outcome": "keep",
+   "reason": "keep",
+   "registrationId": "keep",
+   "notifiedAt": "keep",
+   "createdAt": "keep"
   },
   "MessageTemplate": {
    "id": "keep",

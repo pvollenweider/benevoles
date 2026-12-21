@@ -280,6 +280,7 @@ model Event {
   shifts               Shift[]
   shiftRecurrences     ShiftRecurrence[]
   registrations        Registration[]
+  registrationSeries   RegistrationSeries[]
   memberInvites        MemberInvite[]
   logs                 EventLog[]
   pages                EventPage[]
@@ -1127,8 +1128,9 @@ model ShiftRecurrence {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  event  Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  event  Event                @relation(fields: [eventId], references: [id], onDelete: Cascade)
   shifts Shift[]
+  series RegistrationSeries[]
 
   @@index([eventId])
 }
@@ -1180,6 +1182,7 @@ model Volunteer {
 
   organization           Organization?          @relation(fields: [organizationId], references: [id], onDelete: SetNull)
   registrations          Registration[]
+  registrationSeries     RegistrationSeries[]
   reminderOccurrences    ReminderOccurrence[]
   signupConfirmations    SignupConfirmation[]
   invites                MemberInvite[]
@@ -1263,17 +1266,22 @@ model Registration {
   // Provisional reservation awaiting confirmation by email (#1253). Null for any other
   // registration; set on the places held while the volunteer proves the address.
   signupConfirmationId String?
+  // The series this date belongs to (#1921), null for a registration taken on its own. A date
+  // produced by the series, or a registration the person already held that the series linked.
+  seriesId             String?
   createdAt            DateTime  @default(now())
   updatedAt            DateTime  @updatedAt
 
-  event              Event               @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  shift              Shift               @relation(fields: [shiftId], references: [id], onDelete: Cascade)
-  volunteer          Volunteer           @relation(fields: [volunteerId], references: [id])
-  groupLink          EventGroupLink?     @relation(fields: [groupLinkId], references: [id], onDelete: SetNull)
-  shiftShareLink     ShiftShareLink?     @relation(fields: [shiftShareLinkId], references: [id], onDelete: SetNull)
-  signupConfirmation SignupConfirmation? @relation(fields: [signupConfirmationId], references: [id], onDelete: SetNull)
-  swapRequests       ShiftSwapRequest[]  @relation("SwapRequester")
-  swapCounterOffers  ShiftSwapRequest[]  @relation("SwapCounterpart")
+  event              Event                    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  shift              Shift                    @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  volunteer          Volunteer                @relation(fields: [volunteerId], references: [id])
+  groupLink          EventGroupLink?          @relation(fields: [groupLinkId], references: [id], onDelete: SetNull)
+  shiftShareLink     ShiftShareLink?          @relation(fields: [shiftShareLinkId], references: [id], onDelete: SetNull)
+  signupConfirmation SignupConfirmation?      @relation(fields: [signupConfirmationId], references: [id], onDelete: SetNull)
+  series             RegistrationSeries?      @relation(fields: [seriesId], references: [id], onDelete: SetNull)
+  seriesDates        RegistrationSeriesDate[]
+  swapRequests       ShiftSwapRequest[]       @relation("SwapRequester")
+  swapCounterOffers  ShiftSwapRequest[]       @relation("SwapCounterpart")
 
   // One live registration per volunteer and shift (#264). Partial: cancelled rows are kept for
   // history, and a volunteer may cancel then register again. Backstops the route-level check,
@@ -1289,6 +1297,7 @@ model Registration {
   @@index([groupLinkId])
   @@index([shiftShareLinkId])
   @@index([signupConfirmationId])
+  @@index([seriesId])
 }
 
 // A public sign-up waiting for its email address to be proven (#1253), when the event asks for it
@@ -2258,4 +2267,69 @@ model McpChangeProposal {
   @@index([organizationId, expiresAt])
   @@index([eventId])
   @@index([expiresAt])
+}
+
+// A person's sign-up to every date of a recurring slot (#1921): an intention, which produces
+// ordinary registrations, one per date, through the public sign-up checks
+// (src/lib/registration-series-server.ts). Plan: docs/plan-activites-regulieres.md.
+model RegistrationSeries {
+  id                  String    @id @default(cuid())
+  eventId             String
+  volunteerId         String
+  // The rule followed; null once the rule is deleted (the series is stopped before).
+  recurrenceId        String?
+  // The slot of the day followed: a rule cuts its range into slots (slotMinutes).
+  startTime           String
+  // Calendar days "YYYY-MM-DD" stored as dates at UTC midnight, like Shift.date. untilDay null:
+  // until the end of the rule.
+  fromDay             DateTime
+  untilDay            DateTime?
+  // "pending" (address not proven yet, nothing produced), "active" or "stopped".
+  status              String    @default("active")
+  stoppedAt           DateTime?
+  // Reminders for its dates (#1933): null = the event's default, else "none", "eve" or "monthly".
+  reminderMode        String?
+  // "public_form" or "admin_manual", as a registration.
+  source              String    @default("public_form")
+  // Proof of acceptance given once at sign-up (#569), copied onto each date it produces.
+  charterAcceptedHash String?
+  charterAcceptedAt   DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  event         Event                    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  volunteer     Volunteer                @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+  recurrence    ShiftRecurrence?         @relation(fields: [recurrenceId], references: [id], onDelete: SetNull)
+  dates         RegistrationSeriesDate[]
+  registrations Registration[]
+
+  @@index([eventId])
+  @@index([volunteerId])
+  @@index([recurrenceId])
+  @@index([status])
+}
+
+// What the series did for one day (#1921): its stable identity, so a date is produced once and a
+// cancelled one never comes back. `outcome` is the result when it was produced ("registered",
+// "waiting", "requested", "refused"); what happened later (cancelled, swapped) is read on the
+// linked registration.
+model RegistrationSeriesDate {
+  id             String    @id @default(cuid())
+  seriesId       String
+  day            DateTime
+  outcome        String
+  // For a refusal: "full", "overlap", "role_limit", "workload", "minimum_age", "reserved",
+  // "closed".
+  reason         String?
+  registrationId String?
+  // When the person was told about this date (one recap per pass); null until then.
+  notifiedAt     DateTime?
+  createdAt      DateTime  @default(now())
+
+  series       RegistrationSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  registration Registration?      @relation(fields: [registrationId], references: [id], onDelete: SetNull)
+
+  @@unique([seriesId, day])
+  @@index([registrationId])
+  @@index([seriesId, notifiedAt])
 }
