@@ -1583,3 +1583,7 @@ Le bouton et le titre du formulaire s'appellent « Répéter un créneau » (au 
 ## À refilmer : PRESENTATION_PERMANENCES (#1921, 2026-12-21)
 
 Sur « Mes inscriptions », la prochaine date d'une permanence porte désormais le bouton « Venir chaque mardi », et des dates prises en série sont réunies dans une carte « Chaque mardi · … ». Le plan de la page personnelle de la vidéo ne les montre pas ; la narration reste vraie. À refilmer depuis `main` une fois la branche d'intégration `feat/regular-activities` fusionnée, en montrant au passage l'inscription en série.
+
+## À vérifier : EVENT_VISIBILITY_REGISTRATION_WINDOW (#1922, 2026-12-21)
+
+La section « Inscriptions » du formulaire d'édition a une case de plus sous les dates programmées, « Ouvrir les créneaux au fil des semaines » (décochée par défaut, sans champ visible tant qu'elle l'est). Narration et sélecteurs inchangés ; le plan de la section montre une ligne de moins que le produit. À refilmer depuis `main` une fois `feat/regular-activities` fusionnée si le plan cadre toute la section.
