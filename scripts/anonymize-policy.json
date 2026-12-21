@@ -386,6 +386,7 @@
    "label": "keep",
    "weekdays": "keep",
    "everyWeeks": "keep",
+   "monthWeeks": "keep",
    "startTime": "keep",
    "endTime": "keep",
    "slotMinutes": "keep",

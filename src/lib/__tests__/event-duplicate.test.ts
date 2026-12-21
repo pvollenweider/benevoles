@@ -217,6 +217,14 @@ describe("duplicatePlan with recurring permanences", () => {
     expect(shifts[0]).toMatchObject({ roleName: "Accueil", locationDetails: "Cantine", status: "open", capacity: 2 })
   })
 
+  it("keeps a monthly pattern (#1920): the 1st Wednesday of each month, a year later", () => {
+    const monthly = { ...season, recurrences: season.recurrences!.map((r) => ({ ...r, monthWeeks: [1], untilDate: new Date("2026-11-30T00:00:00Z") })) }
+    const [{ rule, shifts }] = duplicatePlan(monthly, { startDate: "2027-09-01" }).recurrences
+    expect(rule).toMatchObject({ weekdays: [3], everyWeeks: 1, monthWeeks: [1] })
+    // 1st Wednesdays of Sept., Oct. and Nov. 2027; the copy's rule starts on 2 September 2027.
+    expect(shifts.map((s) => s.date.toISOString().slice(0, 10))).toEqual(["2027-10-06", "2027-11-03"])
+  })
+
   it("keeps a cumulable role cumulable (#986), on copied and regenerated shifts", () => {
     const cumulable = { ...season, shifts: season.shifts.map((s) => ({ ...s, overlapAllowed: s.roleName === "Accueil" })) }
     const plan = duplicatePlan(cumulable, { startDate: "2027-09-01" })

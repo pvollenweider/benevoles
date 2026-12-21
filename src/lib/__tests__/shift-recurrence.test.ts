@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
 import {
-  defaultHolidayCalendar, describeWeekdays, easterSunday, generateRecurrence, planChange, planStop, publicHolidays, recurrenceDays,
+  defaultHolidayCalendar, describeWeekdays, easterSunday, generateRecurrence, isAtMonthWeek, planChange, planStop, publicHolidays, recurrenceDays,
   recurrenceIssue, recurrenceProblem, RECURRENCE_MAX_SHIFTS, timeRange, weekdayOf, type RecurrenceInput, type RuleShift,
 } from "../shift-recurrence"
 
@@ -138,5 +138,77 @@ describe("stopping and changing a permanence from a date (#866)", () => {
     const rule = { startTime: "14:00", endTime: "17:00", slotMinutes: 180 }
     expect(planChange(rule, shifts, "2026-09-09", {}).problem).toBe("Rien à modifier.")
     expect(planChange(rule, shifts, "2026-10-01", { capacity: 2 }).problem).toMatch(/Aucune date/)
+  })
+})
+
+describe("monthly pattern (#1920)", () => {
+  const base = { holidays: "none" as const, closures: [] as string[], everyWeeks: 1 as const }
+
+  it("keeps the 2nd Saturday of each month", () => {
+    const { days } = recurrenceDays({ ...base, from: "2027-01-01", until: "2027-04-30", weekdays: [6], monthWeeks: [2] })
+    expect(days).toEqual(["2027-01-09", "2027-02-13", "2027-03-13", "2027-04-10"])
+  })
+
+  it("keeps the last Wednesday, also in a month with five of them", () => {
+    // March 2027 has five Wednesdays (3, 10, 17, 24, 31); February has four.
+    const { days } = recurrenceDays({ ...base, from: "2027-02-01", until: "2027-03-31", weekdays: [3], monthWeeks: [-1] })
+    expect(days).toEqual(["2027-02-24", "2027-03-31"])
+  })
+
+  it("tells the 4th from the last when a month has five occurrences", () => {
+    const { days } = recurrenceDays({ ...base, from: "2027-03-01", until: "2027-03-31", weekdays: [3], monthWeeks: [4] })
+    expect(days).toEqual(["2027-03-24"])
+  })
+
+  it("combines positions: 1st and 3rd Saturday", () => {
+    const { days } = recurrenceDays({ ...base, from: "2027-05-01", until: "2027-05-31", weekdays: [6], monthWeeks: [1, 3] })
+    expect(days).toEqual(["2027-05-01", "2027-05-15"])
+  })
+
+  it("combines weekdays: 1st Tuesday and 1st Thursday", () => {
+    const { days } = recurrenceDays({ ...base, from: "2027-06-01", until: "2027-06-30", weekdays: [2, 4], monthWeeks: [1] })
+    expect(days).toEqual(["2027-06-01", "2027-06-03"])
+  })
+
+  it("ignores every other week in the monthly pattern", () => {
+    const monthly = recurrenceDays({ ...base, from: "2027-01-01", until: "2027-03-31", weekdays: [6], monthWeeks: [2] })
+    const withTwo = recurrenceDays({ ...base, everyWeeks: 2, from: "2027-01-01", until: "2027-03-31", weekdays: [6], monthWeeks: [2] })
+    expect(withTwo.days).toEqual(monthly.days)
+  })
+
+  it("leaves a public holiday out with its reason", () => {
+    // The 1st Monday of April 2026 is Easter Monday (Easter Sunday is 5 April 2026).
+    const { days, skipped } = recurrenceDays({ ...base, holidays: "FR", from: "2026-04-01", until: "2026-05-31", weekdays: [1], monthWeeks: [1] })
+    expect(days).toEqual(["2026-05-04"])
+    expect(skipped).toEqual([{ date: "2026-04-06", reason: "jour férié (Lundi de Pâques)" }])
+  })
+
+  it("keeps the weekly pattern when monthWeeks is empty", () => {
+    const weekly = recurrenceDays({ ...base, from: "2027-01-01", until: "2027-01-31", weekdays: [6] })
+    const empty = recurrenceDays({ ...base, from: "2027-01-01", until: "2027-01-31", weekdays: [6], monthWeeks: [] })
+    expect(empty.days).toEqual(weekly.days)
+    expect(weekly.days).toHaveLength(5)
+  })
+
+  it("isAtMonthWeek reads the position from the day of the month", () => {
+    expect(isAtMonthWeek("2027-01-07", [1])).toBe(true)
+    expect(isAtMonthWeek("2027-01-08", [2])).toBe(true)
+    expect(isAtMonthWeek("2027-01-25", [-1])).toBe(true)
+    expect(isAtMonthWeek("2027-01-24", [-1])).toBe(false)
+    expect(isAtMonthWeek("2028-02-29", [-1])).toBe(true)
+  })
+
+  it("describes the monthly rule in words", () => {
+    expect(describeWeekdays([6], 1, [2])).toBe("le 2e samedi du mois")
+    expect(describeWeekdays([3], 1, [-1])).toBe("le dernier mercredi du mois")
+    expect(describeWeekdays([6], 1, [3, 1])).toBe("le 1er et le 3e samedi du mois")
+    expect(describeWeekdays([6], 1, [-1, 2, 1])).toBe("le 1er, le 2e et le dernier samedi du mois")
+    expect(describeWeekdays([2, 4], 1, [1])).toBe("le 1er mardi et jeudi du mois")
+    expect(describeWeekdays([6], 2, [])).toBe("un samedi sur deux")
+  })
+
+  it("refuses an unknown position", () => {
+    const issue = recurrenceIssue({ ...base, from: "2027-01-01", until: "2027-03-31", weekdays: [6], monthWeeks: [5 as never], startTime: "09:00", endTime: "12:00", slotMinutes: 180 })
+    expect(issue?.field).toBe("monthWeeks")
   })
 })

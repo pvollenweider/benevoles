@@ -419,7 +419,7 @@ export default function ShiftsManager({
             aria-controls={showRecurrence ? recurrencePanelId : undefined}
             className="border border-blue-600 text-blue-700 px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            Répéter chaque semaine
+            Répéter un créneau
           </button>
           <button
             ref={addBtnRef}

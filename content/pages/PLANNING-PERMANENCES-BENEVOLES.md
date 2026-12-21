@@ -25,7 +25,7 @@ En savoir plus : [les permanences récurrentes](../guide/permanences-recurrentes
 
 ## Décrire la permanence une fois
 
-Dans la page des créneaux, le bouton **Répéter chaque semaine** vous demande le poste, les jours, le rythme (chaque semaine ou une semaine sur deux), la plage horaire et le nombre de personnes. La plage peut former un seul créneau, ou se découper en créneaux d'une à quatre heures qui se suivent.
+Dans la page des créneaux, le bouton **Répéter un créneau** vous demande le poste, les jours, le rythme (chaque semaine, une semaine sur deux, ou certains jours du mois comme le 1er et le 3e samedi), la plage horaire et le nombre de personnes. La plage peut former un seul créneau, ou se découper en créneaux d'une à quatre heures qui se suivent.
 
 Avant la création, un aperçu donne le nombre de dates, les premières d'entre elles, et chaque date exclue avec sa raison. Une fois créés, ce sont des créneaux ordinaires : l'équipe s'y inscrit comme aux autres, et les rappels partent avant chacun.
 

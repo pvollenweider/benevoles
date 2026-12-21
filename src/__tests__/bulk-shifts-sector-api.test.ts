@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 
 // Sector first, then poste (#1147), for the bulk forms: « Créer une série » (POST
-// /api/admin/shifts/series) and « Répéter chaque semaine » (POST /api/admin/shifts/recurrence)
+// /api/admin/shifts/series) and « Répéter un créneau » (POST /api/admin/shifts/recurrence)
 // accept the form's `sectorId` with the same checks as one shift (newShiftsSector): the event and
 // sector row locks, an active sector of this event which adopted sectors, an existing poste keeping
 // its sector (409 for another), and every shift written in the same transaction. A permanence

@@ -1110,6 +1110,9 @@ model ShiftRecurrence {
   weekdays     Int[]
   // 1 = every week, 2 = every other week (from the week of fromDate).
   everyWeeks   Int      @default(1)
+  // Monthly pattern (#1920): positions of the weekdays in the month, 1 to 4 and -1 for the last.
+  // Empty: the weekly pattern above. Not empty: everyWeeks is ignored (src/lib/shift-recurrence.ts).
+  monthWeeks   Int[]    @default([])
   startTime    String
   endTime      String
   slotMinutes  Int
