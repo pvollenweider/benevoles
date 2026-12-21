@@ -23,6 +23,8 @@ const prismaMock = vi.hoisted(() => ({
   eventQuestion: { findMany: async () => [] },
 }))
 vi.mock("@/lib/prisma", () => ({ prisma: prismaMock }))
+// The series of dates (#1921) are read by their own module, tested apart.
+vi.mock("@/lib/registration-series-page", () => ({ pageSeries: vi.fn().mockResolvedValue({ series: [], offers: [] }) }))
 vi.mock("@/lib/urls", () => ({ orgBaseUrl: (slug: string) => `https://${slug}.example`, eventPublicUrl: (org: string, slug: string) => `https://${org}.example/${slug}` }))
 vi.mock("@/lib/waitlist", () => ({ promoteNextInWaitlist: vi.fn() }))
 vi.mock("@/lib/report-error", () => ({ reportError: () => () => {} }))

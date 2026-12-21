@@ -1,0 +1,72 @@
+// SPDX-FileCopyrightText: 2026 Philippe Vollenweider
+// SPDX-License-Identifier: AGPL-3.0-only
+import { describe, it, expect } from "vitest"
+import {
+  seriesActionLabel, seriesDateState, seriesPreviewText, seriesSlotHint, seriesStopLabel, seriesStopText, seriesSummary, seriesTitle, seriesUntil, seriesCommitText,
+} from "../registration-series-copy"
+
+// The words of a series of dates on « Mes inscriptions » (#1921).
+
+const tuesdays = { weekdays: [2], everyWeeks: 1, monthWeeks: [] }
+const firstSaturday = { weekdays: [6], everyWeeks: 1, monthWeeks: [1] }
+
+describe("series actions and title", () => {
+  it("says the rhythm of the rule in the action, the stop and the title", () => {
+    expect(seriesActionLabel(tuesdays)).toBe("Venir chaque mardi")
+    expect(seriesStopLabel(tuesdays)).toBe("Ne plus venir chaque mardi")
+    expect(seriesActionLabel({ ...tuesdays, everyWeeks: 2 })).toBe("Venir un mardi sur deux")
+    expect(seriesActionLabel(firstSaturday)).toBe("Venir le 1er samedi du mois")
+    expect(seriesTitle(tuesdays, "Caisse")).toBe("Chaque mardi · Caisse")
+  })
+
+  it("tells two offers of the same day apart for a screen reader", () => {
+    expect(seriesSlotHint({ roleName: "Bar", startTime: "18:00", endTime: "22:00" })).toBe(" (Bar, 18:00–22:00)")
+  })
+
+  it("says what the confirmation does, with the year only when it is another one", () => {
+    const now = new Date("2031-03-01T10:00:00Z")
+    expect(seriesUntil("2031-06-30", now)).toBe("30 juin")
+    expect(seriesUntil("2032-01-31", now)).toBe("31 janvier 2032")
+    expect(seriesCommitText(tuesdays, { startTime: "17:00", endTime: "20:00", roleName: "Caisse" }, "2031-06-30").startsWith("On t'inscrit chaque mardi de 17:00 à 20:00 (Caisse), jusqu'au 30 juin")).toBe(true)
+  })
+})
+
+describe("seriesPreviewText", () => {
+  it("names only the parts that have dates", () => {
+    expect(seriesPreviewText({ total: 12, free: 9, waiting: 2, full: 1, mine: 0 })).toBe("12 dates : 9 avec une place libre, 2 en liste d'attente, 1 complète.")
+    expect(seriesPreviewText({ total: 3, free: 0, waiting: 0, full: 0, mine: 3 })).toBe("3 dates : 3 déjà dans tes créneaux.")
+    expect(seriesPreviewText({ total: 1, free: 1, waiting: 0, full: 0, mine: 0 })).toBe("1 date : 1 avec une place libre.")
+  })
+  it("says when no date is open yet", () => {
+    expect(seriesPreviewText({ total: 0, free: 0, waiting: 0, full: 0, mine: 0 })).toBe("Aucune date ouverte pour l'instant.")
+  })
+})
+
+describe("seriesDateState", () => {
+  const reg = (status: string, waitingPosition: number | null = null, volunteerIsMine = true) => ({ status, waitingPosition, volunteerIsMine })
+  it("reads the registration as it is now", () => {
+    expect(seriesDateState({ outcome: "registered", reason: null, registration: reg("active") })).toBe("Place confirmée")
+    expect(seriesDateState({ outcome: "registered", reason: null, registration: reg("cancelled") })).toBe("Annulée")
+    expect(seriesDateState({ outcome: "waiting", reason: null, registration: reg("waiting", 2) })).toBe("Liste d'attente · position 2")
+    expect(seriesDateState({ outcome: "waiting", reason: null, registration: reg("active") })).toBe("Place confirmée")
+    expect(seriesDateState({ outcome: "requested", reason: null, registration: reg("requested") })).toBe("Demande envoyée · en attente de réponse")
+  })
+  it("says why a date has no place, and a date swapped away", () => {
+    expect(seriesDateState({ outcome: "refused", reason: "full", registration: null })).toBe("Pas de place : complet")
+    expect(seriesDateState({ outcome: "refused", reason: "unknown", registration: null })).toBe("Pas de place : inscription impossible")
+    expect(seriesDateState({ outcome: "registered", reason: null, registration: reg("active", null, false) })).toBe("Plus dans tes créneaux")
+  })
+})
+
+describe("seriesSummary and seriesStopText", () => {
+  it("summarises the card in words", () => {
+    expect(seriesSummary([{ kind: "place" }, { kind: "place" }, { kind: "waiting" }, { kind: "refused" }])).toBe("2 places confirmées · 1 en liste d'attente · 1 sans place")
+    expect(seriesSummary([{ kind: "place" }])).toBe("1 place confirmée")
+  })
+  it("says what stopping cancels and what stays, singular and plural", () => {
+    expect(seriesStopText({ cancellable: 0, waitlisted: 0, kept: [] })).toBe("Plus aucune date de la série ne sera ajoutée.")
+    expect(seriesStopText({ cancellable: 1, waitlisted: 0, kept: [] })).toBe("Plus aucune date ne sera ajoutée, et 1 prochaine date sera annulée.")
+    expect(seriesStopText({ cancellable: 8, waitlisted: 2, kept: ["mardi 4 mars"] }))
+      .toBe("Plus aucune date ne sera ajoutée, et 8 prochaines dates seront annulées. Tu quittes la liste d'attente pour 2 dates. Reste mardi 4 mars : trop tard pour annuler en ligne, préviens l'organisation.")
+  })
+})
