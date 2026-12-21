@@ -27,6 +27,7 @@ import {
   conflictingShiftIds as computeConflictingShiftIds,
   hasAvailableShift as anyShiftAvailable,
   isShiftSelectable,
+  splitSessionSelection,
   noAvailableShiftText,
   overlappingTakenLabel,
   prefillContact,
@@ -454,18 +455,19 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     return new Map([...limits].filter(([role, max]) => taken.filter((s) => s.roleName === role).length >= max))
   }, [event, myShiftIds, selectedShifts])
 
-  // Shifts already held and not re-selected, for the workload warnings of the recap (#465).
-  const heldShifts = useMemo(
-    () => (event?.shifts ?? []).filter((s) => myShiftIds.has(s.id) && !selectedShifts.has(s.id)),
-    [event, myShiftIds, selectedShifts],
+  // In session the held shifts sit in the selection (#1596): the recap lists only the added ones,
+  // the held ones feed its workload (#465) and overlap (#1467) notices.
+  const { added: addedShifts, held: heldShifts } = useMemo(
+    () => splitSessionSelection(event?.shifts ?? [], selectedShifts, myShiftIds),
+    [event, selectedShifts, myShiftIds],
   )
 
   // The protection's limits (#1171) the selection would break: read with the confirm button.
   const workloadBlocked = useMemo(() => {
     if (!event?.workload || !blocksWorkload(event.workload)) return false
-    const chosen = event.shifts.filter((shift) => selectedShifts.has(shift.id) && !isWaitlistShift(shift))
+    const chosen = addedShifts.filter((shift) => !isWaitlistShift(shift))
     return recapWorkloadNotices(chosen, heldShifts, event.workload).length > 0
-  }, [event, selectedShifts, heldShifts])
+  }, [event, addedShifts, heldShifts])
 
   // Shifts among the current selection that require a minimum age (#192) — drives whether the
   // form asks for a date of birth.
@@ -520,9 +522,8 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   // confirm button references that one element, never both recaps.
   const allowedOverlapShown = useMemo(() => {
     if (!event?.overlapsAllowed) return false
-    const rows = recapShifts((event.shifts ?? []).filter((s) => selectedShifts.has(s.id)))
-    return allowedOverlapNotices(rows, heldShifts).length > 0
-  }, [event, selectedShifts, heldShifts])
+    return allowedOverlapNotices(recapShifts(addedShifts), heldShifts).length > 0
+  }, [event, addedShifts, heldShifts])
 
   useEffect(() => {
     if (serverRendered) return
@@ -1535,7 +1536,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
             <div className="hidden lg:block lg:col-start-2 lg:row-start-1">
               <div className="sticky top-6 bg-white rounded-2xl border border-gray-200 overflow-hidden">
                 <SignupRecap
-                  shifts={event.shifts.filter((s) => selectedShifts.has(s.id))}
+                  shifts={addedShifts}
                   requirePhone={event.requirePhone}
                   phoneGiven={form.phone.trim().length > 0}
                   commentGiven={form.comment.trim().length > 0}
@@ -1564,7 +1565,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
               {/* Mobile: the recap inside the form card (#373); the desktop sidebar shows the same. */}
               <div className="lg:hidden bg-gray-50 rounded-xl p-3 mb-5">
                 <SignupRecap
-                  shifts={event.shifts.filter((s) => selectedShifts.has(s.id))}
+                  shifts={addedShifts}
                   requirePhone={event.requirePhone}
                   phoneGiven={form.phone.trim().length > 0}
                   commentGiven={form.comment.trim().length > 0}

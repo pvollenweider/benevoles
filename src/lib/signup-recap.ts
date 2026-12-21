@@ -218,6 +218,11 @@ export function personalDataLines(opts: { requirePhone: boolean; phoneGiven: boo
 }
 
 /** « 2 créneaux, 5 h au total »: time on two shifts at once (a cumulable role, #986) counts once. */
+/** The recap's heading (#1596): when the volunteer already holds shifts, it lists only the ones being added and says so. */
+export function recapHeading(holdsShifts: boolean): string {
+  return holdsShifts ? "Créneaux que tu ajoutes" : "Tes créneaux"
+}
+
 export function totalLabel(sorted: RecapShift[]): string {
   const minutes = unionLength(sorted.map((s) => ({ start: s.startAbs, end: s.endAbs })))
   return `${sorted.length} créneau${sorted.length > 1 ? "x" : ""}, ${fmtDuration(minutes)} au total`

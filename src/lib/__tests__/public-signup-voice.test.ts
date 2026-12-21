@@ -90,7 +90,12 @@ describe("public sign-up copy uses « tu », without inclusive writing", () => {
   it("the recap and the event page headings", () => {
     const recap = readFileSync(join(process.cwd(), "src/components/public/SignupRecap.tsx"), "utf8")
     expect(recap).not.toMatch(VOUS)
-    expect(recap).toContain("Tes créneaux")
+    expect(recap).toContain("recapHeading(")
+    // The heading's words live in the lib (#1596): « Tes créneaux », or the added ones in session.
+    const recapLib = readFileSync(join(process.cwd(), "src/lib/signup-recap.ts"), "utf8")
+    expect(recapLib).not.toMatch(VOUS)
+    expect(recapLib).toContain("Tes créneaux")
+    expect(recapLib).toContain("Créneaux que tu ajoutes")
     const page = readFileSync(join(process.cwd(), "src/app/[eventSlug]/EventPageClient.tsx"), "utf8")
     expect(page).toContain("Tes informations")
     expect(page).toContain("Session ouverte au nom de ")

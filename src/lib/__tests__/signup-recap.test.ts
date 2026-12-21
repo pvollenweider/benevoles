@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { ALLOWED_OVERLAP_ADVICE, allowedOverlapFact, allowedOverlapNotices, fmtDuration, gapAfter, gapLabel, hasOverlap, personalDataLines, recapShifts, totalLabel, type RecapShiftInput } from "../signup-recap"
+import { ALLOWED_OVERLAP_ADVICE, allowedOverlapFact, allowedOverlapNotices, fmtDuration, gapAfter, gapLabel, hasOverlap, personalDataLines, recapHeading, recapShifts, totalLabel, type RecapShiftInput } from "../signup-recap"
 
 const s = (id: string, over: Partial<RecapShiftInput>): RecapShiftInput => ({
   id, roleName: "Bar", label: "Bar", date: "2026-07-04", startTime: "10:00", endTime: "12:00", status: "open", waitlistEnabled: false, minAge: null, ...over,
@@ -104,5 +104,15 @@ describe("signup recap, an event that allows overlaps (#1467)", () => {
     const rows = recapShifts([at("a", "10:00", "12:00")])
     expect(allowedOverlapNotices(rows, [{ roleName: "Accueil", label: "Accueil", date: "2026-07-04", startTime: "11:00", endTime: "13:00" }]))
       .toEqual([{ kind: "held", minutes: 60, label: "Accueil" }])
+  })
+})
+
+describe("recapHeading (#1596)", () => {
+  it("says the list holds only the added shifts when the volunteer already has some", () => {
+    expect(recapHeading(true)).toBe("Créneaux que tu ajoutes")
+  })
+
+  it("keeps « Tes créneaux » for a first sign-up", () => {
+    expect(recapHeading(false)).toBe("Tes créneaux")
   })
 })
