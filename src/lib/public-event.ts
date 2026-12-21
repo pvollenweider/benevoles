@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { publicSeriesOffers } from "./public-series-offer"
 import type { Prisma } from "@/generated/prisma/client"
 import { orgTimeZone } from "@/lib/time-zone"
 import { coordinatesOf } from "@/lib/map-link"
@@ -27,7 +28,12 @@ export const publicEventInclude = {
     // Every spot taken counts, a pending request or a waitlist offer included (#484): the page
     // agrees with the placement the server will make.
     // The place's name (#1171, lot 2): read by the recap's travel check, said in its messages.
-    include: { registrations: { where: { status: { in: [...OCCUPYING_STATUSES] } }, select: { id: true } }, place: { select: { name: true } } },
+    include: {
+      registrations: { where: { status: { in: [...OCCUPYING_STATUSES] } }, select: { id: true } },
+      place: { select: { name: true } },
+      // Its rule's pattern (#1921), for « Venir chaque mardi » on the form: `publicSeriesOffers`.
+      recurrence: { select: { weekdays: true, everyWeeks: true, monthWeeks: true, startTime: true, endTime: true, slotMinutes: true, untilDate: true } },
+    },
     orderBy: [{ date: "asc" }, { displayOrder: "asc" }, { startTime: "asc" }],
   },
   // Sectors (#1469): read only to group the shifts when the event chose it (`publicSectorsOf`).
@@ -95,7 +101,12 @@ export function toPublicEvent(event: PublicEventRow, now: Date = new Date()) {
   const questionById = new Map((event.questions ?? []).map((q) => [q.id, q]))
   // Sectors (#1469): only when the event groups its shifts by sector on the sign-up page.
   const publicSectors = publicSectorsOf(event)
-  const shifts = publicShifts(event.shifts).map((shift) => {
+  // « Venir chaque mardi » (#1921): offered on a shift of a rule with an open date after it.
+  // Over the public shifts only: a later date assigned by the organisation only (#1145) is neither
+  // offered nor revealed.
+  const visibleShifts = publicShifts(event.shifts)
+  const seriesOffers = publicSeriesOffers(visibleShifts, (s) => shiftHasEnded(s as (typeof event.shifts)[number], now, timeZone))
+  const shifts = visibleShifts.map((shift) => {
     // Meeting point (#191): the shift's whole pair, else the event's, never half of each.
     const point = coordinatesOf(shift) ?? eventPoint
     return {
@@ -130,6 +141,7 @@ export function toPublicEvent(event: PublicEventRow, now: Date = new Date()) {
     placeId: shift.placeId,
     placeName: shift.place?.name ?? null,
     colorKey: shift.colorKey,
+    series: seriesOffers.get(shift.id) ?? null,
     maxPerVolunteer: shift.maxPerVolunteer,
     // Role cumulable with another shift (#986): the page does not mark its overlaps as conflicts.
     overlapAllowed: shift.overlapAllowed,

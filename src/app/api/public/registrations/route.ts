@@ -71,6 +71,7 @@ import { orgBaseUrl } from "@/lib/urls"
 import { hashToken } from "@/lib/token-hash"
 import { confirmationDeadlineLabel, emailConfirmationAnswer, noticeConfirmationSummary, pendingConfirmationSummary } from "@/lib/signup-confirmation"
 import { SIGNUP_ATTEMPTS, uniqueViolationStep } from "@/lib/signup-retry"
+import { createPendingSeries, createSeriesAtSignup, seriesSlots, SIGNUP_SERIES_MAX } from "@/lib/registration-series-signup"
 import { findPendingSignupConfirmation, newSignupConfirmationToken, pendingSignupConfirmationShiftIds, replacePendingSignupConfirmation } from "@/lib/signup-confirmation-server"
 import { recordTokenMiss, tokenLookupsBlocked } from "@/lib/token-rate-limit"
 import { contactPhone } from "@/lib/contact-phone"
@@ -123,6 +124,11 @@ const schema = z.object({
   rosterNameVisible: z.boolean().optional(),
   /** The version of the roster box's text the form showed (#1068); absent from older pages = V1. */
   rosterNoticeVersion: z.string().max(40).optional(),
+  /**
+   * « Venir chaque mardi » ticked for these selected shifts (#1921): the server reads their rule and
+   * slot itself, and only keeps the ones also in shiftIds.
+   */
+  seriesShiftIds: z.array(z.string().max(SIGNUP_ID_MAX)).max(SIGNUP_SERIES_MAX).optional(),
 })
 
 /**
@@ -163,6 +169,8 @@ type SignupAfterCommitInput = {
   tokens: Map<string, string>
   timeZone: string
   ownsEmail: boolean
+  /** The selected shifts « Venir chaque mardi » was ticked for (#1921). */
+  seriesShiftIds: string[]
 }
 
 type SignupPreflightContext = {
@@ -201,6 +209,7 @@ export async function POST(req: Request) {
   } = preflight
   let previousConfirmationShiftIds = initialPreviousConfirmationShiftIds
   const { eventId, shiftIds, firstName, lastName, email, phone, birthDate, comment, inviteToken, personalToken } = parsed.data
+  const seriesShiftIds = (parsed.data.seriesShiftIds ?? []).filter((id) => shiftIds.includes(id))
 
   // Volunteer is org-scoped: each (organizationId, email) is a unique roster entry.
   //
@@ -551,6 +560,12 @@ export async function POST(req: Request) {
               })
             )
           }
+          // « Venir chaque mardi » (#1921): kept with the request, nothing produced until the click.
+          await createPendingSeries(tx, {
+            eventId, volunteerId, signupConfirmationId: confirmation.id,
+            slots: await seriesSlots(tx, eventId, seriesShiftIds),
+            charterAcceptedHash: charterHash, charterAcceptedAt,
+          })
           const confirmUrl = `${orgBaseUrl(event.organization.slug)}/confirmation/${encodeURIComponent(token)}`
           const expiresAtLabel = confirmationDeadlineLabel(expiresAt, timeZone) ?? expiresAt.toLocaleString("fr-FR")
           const outboxIds = await enqueueNotifications([{
@@ -750,6 +765,7 @@ export async function POST(req: Request) {
     tokens,
     timeZone,
     ownsEmail,
+    seriesShiftIds,
   })
 }
 
@@ -944,6 +960,7 @@ async function signupAfterCommit({
   tokens,
   timeZone,
   ownsEmail,
+  seriesShiftIds,
 }: SignupAfterCommitInput): Promise<NextResponse> {
   const { registrations, volunteerId, matchErased, outboxIds, updates, rosterChange } = outcome
   // Replacing a pending request frees its places (#1253): offer each to the waitlist, exactly like
@@ -1045,6 +1062,12 @@ async function signupAfterCommit({
   // waitlist, request, or not recorded at all); the emails say which.
   if (!ownsEmail) return unprovenAnswer()
 
+  // « Venir chaque mardi » with the address proven (#1921): the series starts from the
+  // registration just made; its other dates show on the confirmation and the personal page.
+  const seriesDates = seriesShiftIds.length > 0
+    ? await createSeriesAtSignup({ eventId, volunteerId, registrations, shiftIds: seriesShiftIds })
+    : 0
+
   return NextResponse.json({
     success: true,
     // Only with proof of ownership (member invite, personal link).
@@ -1057,6 +1080,7 @@ async function signupAfterCommit({
     // Requests waiting for the organizer's decision (#484), not places.
     requestedShifts: requestedRegs.length,
     activeShifts: activeRegs.length,
+    ...(seriesShiftIds.length > 0 ? { seriesDates } : {}),
     // What the sign-up from the personal link saved (#1013), said by the confirmation.
     ...(updates ? { updated: { contact: updates.contact.map((c) => c.field), answers: updates.answers.length } satisfies SignupUpdates } : {}),
   }, { status: 201 })

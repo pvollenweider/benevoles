@@ -1347,6 +1347,8 @@ model SignupConfirmation {
   event         Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
   volunteer     Volunteer      @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
   registrations Registration[]
+  // Series asked with this request (#1921), pending until the address is confirmed.
+  series        RegistrationSeries[]
 
   @@unique([eventId, email], map: "SignupConfirmation_pending_key", where: raw("confirmedAt IS NULL AND cancelledAt IS NULL"))
   @@index([eventId, email])
@@ -2291,6 +2293,9 @@ model RegistrationSeries {
   // none waits behind the others), and until when a pass holds it (a crashed pass frees it then).
   lastPassAt          DateTime?
   leaseUntil          DateTime?
+  // A series asked on the public form before the address was proven (#1921): pending until this
+  // request is confirmed, stopped if it expires or is replaced.
+  signupConfirmationId String?
   // Reminders for its dates (#1933): null = the event's default, else "none", "eve" or "monthly".
   reminderMode        String?
   // "public_form" or "admin_manual", as a registration.
@@ -2304,11 +2309,16 @@ model RegistrationSeries {
   event         Event                    @relation(fields: [eventId], references: [id], onDelete: Cascade)
   volunteer     Volunteer                @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
   recurrence    ShiftRecurrence?         @relation(fields: [recurrenceId], references: [id], onDelete: SetNull)
+  signupConfirmation SignupConfirmation? @relation(fields: [signupConfirmationId], references: [id], onDelete: SetNull)
   dates         RegistrationSeriesDate[]
   registrations Registration[]
 
   // One live series per person, rule and slot: a double click or two tabs make one, not two.
-  @@unique([volunteerId, recurrenceId, startTime], map: "RegistrationSeries_live_key", where: raw("status IN ('pending', 'active')"))
+  // One active series per person, rule and slot. Pending ones are left out (#1921): an unproven
+  // request, maybe made by someone else, must never block what the person does from their link;
+  // a pending one meeting an active one at the confirmation is stopped instead.
+  @@unique([volunteerId, recurrenceId, startTime], map: "RegistrationSeries_live_key", where: raw("status = 'active'"))
+  @@index([signupConfirmationId])
   @@index([eventId])
   @@index([volunteerId])
   @@index([recurrenceId])

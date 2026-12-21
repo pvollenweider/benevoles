@@ -26,6 +26,7 @@ import { applySignupRosterChoice } from "@/lib/roster-consent-write"
 import { isKnownMinor, signupNoticeVersion } from "@/lib/shift-roster"
 import { clearShiftDeclines } from "@/lib/shift-decline-clear"
 import { answerConditionProblems, reservedAnswerConditions } from "@/lib/role-answer"
+import { activatePendingSeries, produceConfirmedSeries, stopPendingSeries } from "@/lib/registration-series-signup"
 
 /** A random 32-byte link token, stored only as its SHA-256 hash. */
 export function newSignupConfirmationToken(): string {
@@ -183,7 +184,7 @@ export async function confirmSignupConfirmation(token: string, now: Date = new D
   if (decision !== "pending") return { ok: false, reason: decision === "gone" ? "gone" : decision }
 
   const lockIds = [...new Set([...row.registrations.map((r) => r.shiftId), ...row.waitlistShiftIds])]
-  let outcome: { result: ConfirmSignupResult; outboxIds: string[]; logs: { registrationId: string; from: string; to: string }[] }
+  let outcome: { result: ConfirmSignupResult; outboxIds: string[]; logs: { registrationId: string; from: string; to: string }[]; seriesIds?: string[] }
   try {
     outcome = await prisma.$transaction(async (tx) => {
       await lockWorkloadShared(tx, row.eventId)
@@ -423,7 +424,14 @@ export async function confirmSignupConfirmation(token: string, now: Date = new D
         })
         outboxIds = await enqueueNotifications(payloads, tx, { organizationId: current.event.organizationId })
       }
-      return { result: { ok: true as const, already: false, counts }, outboxIds, logs }
+      // « Venir chaque mardi » asked with the request (#1921): the address is proven now, so its
+      // series become active with the click. Their dates are produced after the commit (they read
+      // what this transaction saved) and told by their own recap email. A series made from the
+      // personal link meanwhile stands, and this one is stopped. The rare insert of that one
+      // between the check and the update fails this click with a unique violation, rolled back as
+      // a whole: the next click goes through.
+      const seriesIds = await activatePendingSeries(tx, current.id, now)
+      return { result: { ok: true as const, already: false, counts }, outboxIds, logs, seriesIds }
     })
   } catch (e) {
     reportError("signup_confirmation.confirm")(e)
@@ -442,6 +450,7 @@ export async function confirmSignupConfirmation(token: string, now: Date = new D
       })
     }
     deliverAfterResponse(outcome.outboxIds)
+    if (outcome.seriesIds?.length) await produceConfirmedSeries(outcome.seriesIds, row.id, now)
   }
   return outcome.result
 }
@@ -474,6 +483,8 @@ export async function expireSignupConfirmations(now: Date = new Date(), limit = 
         data: { cancelledAt: now, cancelReason: "expired" },
       })
       if (claimed.count === 0) return null
+      // « Venir chaque mardi » asked with it (#1921) ends with it.
+      await stopPendingSeries(tx, [id], now)
       const ids = row.registrations.map((r) => r.id)
       if (ids.length > 0) {
         await tx.registration.updateMany({ where: { id: { in: ids }, status: "unconfirmed" }, data: { status: "cancelled" } })
@@ -540,6 +551,8 @@ export async function replacePendingSignupConfirmation(
     data: { cancelledAt: input.now, cancelReason: input.reason },
   })
   if (updated.count === 0) return { shiftIds: [], confirmationId: null }
+  // Its « Venir chaque mardi » too (#1921): a later click on the old link activates nothing.
+  await stopPendingSeries(tx, [previous.id], input.now)
   const ids = previous.registrations.map((r) => r.id)
   if (ids.length > 0) await tx.registration.updateMany({ where: { id: { in: ids }, status: "unconfirmed" }, data: { status: "cancelled" } })
   return { shiftIds: previous.registrations.map((r) => r.shiftId), confirmationId: previous.id }
