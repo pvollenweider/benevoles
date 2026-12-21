@@ -89,6 +89,7 @@ describe("admin pages pass no secret field to client components (#1009)", () => 
       event: { findFirst: answers(() => ({
         id: "evt-1", title: "Festival", startDate: new Date("2030-07-04"), endDate: new Date("2030-07-05"), organization: { timeZone: "Europe/Zurich", volunteerCharter: null, hasOrgInsurance: false },
         shifts: [shift], registrations: [registration], sectorLeaders: [], groupLinks: [], questions: [],
+        _count: { shiftRecurrences: 0 },
       })) },
     }, { get: (t, k) => (k in t ? (t as Record<string, unknown>)[k as string] : empty) })
     const { default: Page } = await import("@/app/admin/events/[id]/registrations/page")

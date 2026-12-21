@@ -23,6 +23,8 @@ export type Registration = {
   // True when this volunteer is already the (or a) sector leader of this shift's own role —
   // computed server-side from SectorLeader (role + email), see registrations/page.tsx.
   isLeader: boolean
+  /** The rhythm of the live series this date belongs to (#1921), « chaque mardi »; null otherwise. */
+  series?: string | null
   /** Lightweight check-in (#399): when the organizer marked this person present. */
   checkedInAt?: string | null
   /** "absent" when an organizer recorded that the person did not come (#1141); null otherwise. */

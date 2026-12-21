@@ -67,6 +67,14 @@ Un événement qui dure quatre semaines ou plus (une saison) n'affiche plus les 
 
 Un bénévole inscrit à une date d'une permanence peut, depuis sa page personnelle, s'inscrire à toutes ses dates d'un coup (« Venir chaque mardi ») et arrêter quand il veut ; chaque date reste une inscription ordinaire, que vous voyez et gérez comme les autres. Voir [Venir chaque semaine](ma-page-personnelle.md#venir-chaque-semaine) dans le guide bénévole.
 
+## Séries des bénévoles
+
+Dès qu'un événement a une permanence, la page **Inscriptions** affiche une section **Séries** au-dessus de la liste : chaque personne inscrite à toutes les dates d'un créneau, avec le jour, le poste, l'horaire, la dernière date et le nombre de dates à venir. Dans la liste des inscriptions, ses dates portent l'étiquette **Série**.
+
+**Arrêter la série** ouvre une confirmation sous la ligne : plus aucune date ne sera ajoutée. Par défaut, les dates à venir restent dans les créneaux de la personne ; cochez **Retirer aussi ses dates à venir** pour les retirer, et la personne reçoit l'email habituel de retrait, avec la place proposée à la liste d'attente. Une inscription en liste d'attente ou en demande reste dans tous les cas : retirez-la depuis la liste si besoin.
+
+Pour inscrire vous-même quelqu'un à toutes les dates, par exemple un bénévole fidèle qui vous l'a demandé par téléphone, ajoutez-le d'abord à une date du créneau (voir [Ajouter quelqu'un à la main](suivre-les-inscriptions.md#ajouter-quelqu-un-a-la-main)). **Inscrire quelqu'un à toutes les dates** liste alors les personnes inscrites à une date d'une permanence qui revient ; **Inscrire chaque mardi** (selon le jour) ouvre le même aperçu que celui des bénévoles : combien de dates ont une place libre, combien mettraient la personne en liste d'attente. Les dates passent par les règles habituelles (places, chevauchements, limite par poste), sans validation à faire même sur un créneau sur validation. La personne reçoit un email qui liste ses dates, puis un email à chaque fois que de nouvelles dates s'ajoutent. Aucune acceptation de la charte n'est enregistrée à sa place. Quand les inscriptions de l'événement sont fermées, aucune série ne peut être lancée, et les dates d'une série en cours s'ajoutent à leur réouverture.
+
 ## Dupliquer une saison
 
 En dupliquant l'événement avec ses créneaux, chaque permanence est recréée pour la nouvelle période sur les mêmes jours de la semaine, avec les jours fériés de la nouvelle année. Les fermetures, propres à une année, ne sont pas reprises : ajoutez celles de la nouvelle saison.

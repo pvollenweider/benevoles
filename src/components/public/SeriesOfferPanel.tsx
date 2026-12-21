@@ -24,9 +24,26 @@ export type SeriesCreated = { seriesId: string; produced: { registered: number; 
 
 export const seriesPanelId = (registrationId: string) => `series-offer-${registrationId}`
 
-export default function SeriesOfferPanel({ token, offer, arrival = false, focusOnMount = true, onClose, onCreated }: {
+/** The organiser's variant (#1921): its own route and words, the same panel. */
+export type SeriesPanelTexts = {
+  title: string
+  commit: (until: string) => string
+  preview: (c: PreviewCounts) => string
+  confirm: string
+  later: string
+  saveFailed?: string
+  offline?: string
+  previewFailed?: string
+  /** « Choisissez une date entre le … et le … » */
+  endRange?: (from: string, to: string) => string
+}
+
+export default function SeriesOfferPanel({ token, offer, endpoint, texts, arrival = false, focusOnMount = true, onClose, onCreated }: {
   token: string
-  offer: SeriesOffer
+  offer: Pick<SeriesOffer, "registrationId" | "pattern" | "roleName" | "startTime" | "endTime" | "firstDay" | "ruleUntil">
+  /** Where the preview and the confirmation go; the personal link's route by default. */
+  endpoint?: string
+  texts?: SeriesPanelTexts
   /** Opened by the link of the email « Confirme : venir … » (#1921): says why, and is scrolled to. */
   arrival?: boolean
   /** False when the page opened it while the person was already doing something else. */
@@ -35,6 +52,7 @@ export default function SeriesOfferPanel({ token, offer, arrival = false, focusO
   onCreated: (created: SeriesCreated) => void
 }) {
   const id = seriesPanelId(offer.registrationId)
+  const url = endpoint ?? requireTokenPath("/api/public/registrations", token, "/series")
   const headingRef = useRef<HTMLHeadingElement>(null)
   const [customEnd, setCustomEnd] = useState(false)
   const [untilDay, setUntilDay] = useState("")
@@ -70,7 +88,7 @@ export default function SeriesOfferPanel({ token, offer, arrival = false, focusO
     if (endInvalid) return
     const timer = setTimeout(() => {
       setPreviewFailed(false)
-      fetch(requireTokenPath("/api/public/registrations", token, "/series"), {
+      fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ registrationId: offer.registrationId, untilDay: effectiveEnd, preview: true }),
@@ -84,15 +102,15 @@ export default function SeriesOfferPanel({ token, offer, arrival = false, focusO
         .catch(() => { if (n === seq.current) setPreviewFailed(true) })
     }, effectiveEnd ? 400 : 0)
     return () => clearTimeout(timer)
-  }, [token, offer.registrationId, effectiveEnd, endInvalid])
+  }, [url, offer.registrationId, effectiveEnd, endInvalid])
   const previewCurrent = preview !== null && previewFor === effectiveEnd && !endInvalid && !previewFailed
 
   async function submit() {
     if (sending || !previewCurrent) return
     setSending(true)
-    let message = "La série n'a pas pu être enregistrée. Réessaie."
+    let message = texts?.saveFailed ?? "La série n'a pas pu être enregistrée. Réessaie."
     try {
-      const res = await fetch(requireTokenPath("/api/public/registrations", token, "/series"), {
+      const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ registrationId: offer.registrationId, untilDay: effectiveEnd }),
@@ -104,7 +122,7 @@ export default function SeriesOfferPanel({ token, offer, arrival = false, focusO
       }
       if (typeof body?.error === "string") message = body.error
     } catch {
-      message = "Connexion impossible. Vérifie ta connexion et réessaie."
+      message = texts?.offline ?? "Connexion impossible. Vérifie ta connexion et réessaie."
     }
     setSending(false)
     // Focus stays on the button; the alert says why, once.
@@ -123,7 +141,7 @@ export default function SeriesOfferPanel({ token, offer, arrival = false, focusO
     requestAnimationFrame(() => endInputRef.current?.focus())
   }
 
-  const label = seriesActionLabel(offer.pattern)
+  const label = texts?.title ?? seriesActionLabel(offer.pattern)
   const until = effectiveEnd ?? offer.ruleUntil
   return (
     <section
@@ -135,18 +153,18 @@ export default function SeriesOfferPanel({ token, offer, arrival = false, focusO
       }}
       className="mt-3 scroll-mt-6 rounded-lg border border-blue-200 bg-blue-50 p-3 space-y-3 text-sm text-gray-900"
     >
-      <h3 id={`${id}-title`} ref={headingRef} tabIndex={-1} className="font-semibold focus:outline-none">{label}</h3>
+      <h3 id={`${id}-title`} ref={headingRef} tabIndex={-1} className="font-semibold rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{label}</h3>
       {arrival && <p>{seriesArrivalIntro(offer.firstDay)}</p>}
-      <p>{seriesCommitText(offer.pattern, offer, until)}</p>
+      <p>{texts ? texts.commit(until) : seriesCommitText(offer.pattern, offer, until)}</p>
 
       <div role="status" className="text-gray-800">
         {endInvalid
           ? null
           : previewFailed
-            ? <p>Les dates n&apos;ont pas pu être calculées. Tu peux réessayer en rouvrant ce panneau.</p>
-            : previewCurrent ? <p>{seriesPreviewText(preview!)}</p> : <p>Calcul des dates…</p>}
+            ? <p>{texts?.previewFailed ?? "Les dates n'ont pas pu être calculées. Tu peux réessayer en rouvrant ce panneau."}</p>
+            : previewCurrent ? <p>{(texts?.preview ?? seriesPreviewText)(preview!)}</p> : <p>Calcul des dates…</p>}
       </div>
-      <p className="text-xs text-gray-700">{SERIES_LATER_TEXT}</p>
+      <p className="text-xs text-gray-700">{texts?.later ?? SERIES_LATER_TEXT}</p>
 
       {!customEnd ? (
         <p className="text-xs text-gray-700">
@@ -173,7 +191,7 @@ export default function SeriesOfferPanel({ token, offer, arrival = false, focusO
           <p id={`${id}-until-hint`} className="text-xs text-gray-700">Entre le {seriesUntil(offer.firstDay)} et le {seriesUntil(offer.ruleUntil)}.</p>
           {/* Always mounted, so the message is voiced when it appears while typing. */}
           <p id={`${id}-until-error`} role="alert" className={endInvalid ? "text-xs text-red-800" : "sr-only"}>
-            {endInvalid ? `Choisis une date entre le ${seriesUntil(offer.firstDay)} et le ${seriesUntil(offer.ruleUntil)}.` : ""}
+            {endInvalid ? (texts?.endRange ?? ((a: string, b: string) => `Choisis une date entre le ${a} et le ${b}.`))(seriesUntil(offer.firstDay), seriesUntil(offer.ruleUntil)) : ""}
           </p>
           <button
             type="button"
@@ -193,7 +211,7 @@ export default function SeriesOfferPanel({ token, offer, arrival = false, focusO
           aria-busy={sending || undefined}
           className={`min-h-11 sm:min-h-8 rounded-lg bg-blue-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-blue-700 aria-disabled:opacity-50 ${focusRing}`}
         >
-          {seriesConfirmLabel(offer.pattern)}
+          {texts?.confirm ?? seriesConfirmLabel(offer.pattern)}
         </button>
         <button
           type="button"

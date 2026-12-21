@@ -239,6 +239,9 @@ export const PERMISSIONS: Record<string, Partial<Record<Method, Level>>> = {
   "shifts/recurrence": { POST: "organizer" },
   "shifts/recurrence/[id]/change": { POST: "organizer" },
   "shifts/recurrence/[id]/stop": { POST: "organizer" },
+  // Volunteers' series (#1921): seen, started and stopped by the organizers, like any registration.
+  "events/[id]/series": { GET: "organizer", POST: "organizer" },
+  "events/[id]/series/[seriesId]/stop": { POST: "organizer" },
 }
 
 /**

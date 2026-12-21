@@ -65,6 +65,11 @@ export default function RegistrationRow({ reg, timeZone, selected, onToggleSelec
               Responsable<span className="sr-only"> du poste {reg.shift.roleName}</span>
             </span>
           )}
+          {reg.series && (
+            <span className="inline-flex items-center rounded-full bg-blue-50 px-1.5 py-0.5 text-xs font-semibold text-blue-800">
+              Série<span className="sr-only"> : inscription d&apos;une série {reg.series}</span>
+            </span>
+          )}
           {attendance === "present" && reg.checkedInAt && (
             <span className="inline-flex items-center rounded-full bg-green-50 px-1.5 py-0.5 text-xs font-semibold text-green-800">
               <span aria-hidden="true">✓ </span>Présent

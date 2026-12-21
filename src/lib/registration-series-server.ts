@@ -256,7 +256,10 @@ async function produceDate(tx: SignupTx, input: {
     return write({ outcome: "refused", reason })
   }
 
-  const [{ placement }] = planned.placements
+  const [{ placement: planned0 }] = planned.placements
+  // A series the organiser started (#1921) never waits for their own approval (#484), as a
+  // registration they add by hand: a free spot is a place. Places are counted the same either way.
+  const placement = planned0.status === "requested" && series.source === "admin_manual" ? { status: "active" as const } : planned0
   const created = await tx.registration.create({
     data: {
       eventId,
