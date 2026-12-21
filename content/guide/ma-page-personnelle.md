@@ -43,6 +43,16 @@ Un créneau en liste d'attente ou sur validation n'y figure pas tant qu'il n'est
 
 Tes créneaux sont ensuite listés sous **Tous mes créneaux** ; celui de l'encadré y renvoie par un lien. Chacun montre ses **infos pratiques** : lieu de rendez-vous (et **Voir sur la carte**), consigne, et la personne de contact avec son téléphone (pour le créneau repris dans **Avant ta mission**, elles sont dans l'encadré). Si l'organisation a rattaché une page à ton poste, le lien « À lire avant ton créneau : … » apparaît sous les infos de chaque créneau de ce poste, un lien par page ; il n'apparaît que pour une place confirmée, pas en liste d'attente ni pour une demande en attente de validation.
 
+## Venir chaque semaine
+
+Si ton créneau revient chaque semaine (ou un jour précis du mois, par exemple le 1er samedi), la page te propose de le garder : sous la prochaine date de ce créneau, le bouton **Venir chaque mardi** (selon le jour) ouvre un encadré. Il dit ce que tu acceptes (le jour, l'horaire, le poste, la dernière date) et ce que donnent les dates déjà ouvertes : combien ont une place libre, combien te mettraient en liste d'attente, combien sont complètes. Par défaut, la série va jusqu'à la dernière date du créneau ; **Choisir une autre date de fin** permet de t'arrêter plus tôt. **M'inscrire chaque mardi** t'inscrit à toutes ces dates d'un coup, **Pas maintenant** referme l'encadré sans rien changer.
+
+Chaque date est une inscription comme les autres : une date complète te met en liste d'attente si le créneau en a une, une date sur validation part en demande, et une date qui n'a plus de place est sautée. Les dates que l'organisation ouvre plus tard sont ajoutées à mesure ; si l'une n'a pas de place, tu reçois un email.
+
+Tes dates sont alors réunies dans une seule carte, **Chaque mardi · Caisse** par exemple, avec l'horaire, la dernière date, la prochaine et un résumé (« 8 places confirmées · 1 en liste d'attente »). **Les dates à venir** déplie la liste, chaque date avec son état et son bouton : tu annules une seule date comme n'importe quel créneau, la série continue. Les dates passées sont regroupées à part.
+
+**Ne plus venir chaque mardi** arrête la série : plus aucune date n'est ajoutée, et tes prochaines dates sont annulées, listes d'attente comprises. La confirmation dit combien de dates seront annulées ; une date dont le délai d'annulation est passé reste dans tes créneaux, avec les personnes à prévenir.
+
 ## Pauses et charge
 
 Si l'événement protège les pauses et la charge et que ton programme ne respecte plus ses limites (par exemple après une annulation qui laisse une longue attente entre deux missions), l'encadré **Pauses et charge** le dit en toutes lettres. Tant que c'est le cas, tu ne peux pas ajouter de créneau qui aggrave la situation ; tu peux retirer un créneau, ou écrire à l'organisation pour trouver un autre arrangement.

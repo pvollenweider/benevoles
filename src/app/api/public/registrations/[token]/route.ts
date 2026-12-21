@@ -26,6 +26,7 @@ import { withdrawRegistration } from "@/lib/volunteer-withdraw-server"
 import { selfCancelState } from "@/lib/cancel-deadline"
 import { readWorkloadPerson, withPlaceNames } from "@/lib/workload-guard"
 import { confirmationHtml } from "@/lib/confirmation-html"
+import { pageSeries } from "@/lib/registration-series-page"
 
 const tooManyAttempts = () => tooManyRequestsResponse()
 
@@ -114,7 +115,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
     event.publicStatus === "published"
       ? pagesForPostes(event.pages, [roleName]).map((p) => ({ title: p.title, url: `${eventUrl}/${p.slug}` }))
       : []
+  // Series of dates (#1921): the person's live series, each date as it is now, and the repeated
+  // slots they could follow. Their own data, behind their link.
+  const { series, offers: seriesOffers } = await pageSeries({ volunteerId: registration.volunteerId, eventId: registration.eventId }, event, timeZone, now)
   return NextResponse.json({
+    series,
+    seriesOffers,
     // What the « Avant ta mission » block falls back on (#560). The information pages only
     // open once the event is published: no link to a page that would answer 404.
     event: {
@@ -164,6 +170,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
       id: r.id,
       editToken: registrationToken.reveal(r),
       status: r.status,
+      // The series this date belongs to (#1921): shown in the series card, not twice.
+      seriesId: r.seriesId,
       waitingPosition: r.waitingPosition,
       waitingExpiresAt: r.waitingExpiresAt,
       // Whether the volunteer can still cancel it by themself (#946), as of this answer: the

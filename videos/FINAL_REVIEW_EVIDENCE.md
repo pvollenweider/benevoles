@@ -1579,3 +1579,7 @@ Une mise à jour par import ne remplace plus le téléphone ni les étiquettes d
 ## À refilmer : SHIFT_RECURRENCE (#1920, 2026-12-21)
 
 Le bouton et le titre du formulaire s'appellent « Répéter un créneau » (au lieu de « Répéter chaque semaine » et « Répéter un créneau chaque semaine »), et le rythme propose un troisième choix, « Certains jours du mois », qui ouvre le groupe « Dans le mois ». Narration (scène `describe`) et sélecteurs de capture (`videos/tools/record.ts`) mis à jour dans la branche `feat/regular-activities` ; le rendu publié montre encore l'ancien libellé et deux rythmes. À régénérer depuis `main` une fois la branche fusionnée, puis `revision` et `updatedAt` dans `videos/catalog.json`.
+
+## À refilmer : PRESENTATION_PERMANENCES (#1921, 2026-12-21)
+
+Sur « Mes inscriptions », la prochaine date d'une permanence porte désormais le bouton « Venir chaque mardi », et des dates prises en série sont réunies dans une carte « Chaque mardi · … ». Le plan de la page personnelle de la vidéo ne les montre pas ; la narration reste vraie. À refilmer depuis `main` une fois la branche d'intégration `feat/regular-activities` fusionnée, en montrant au passage l'inscription en série.

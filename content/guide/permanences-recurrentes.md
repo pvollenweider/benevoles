@@ -63,6 +63,8 @@ Pour changer une seule date, modifiez ou supprimez son créneau comme n'importe 
 
 Un événement qui dure quatre semaines ou plus (une saison) n'affiche plus les jours passés, et personne ne peut s'inscrire à une date déjà passée. À partir de huit dates, la page les présente mois par mois, et le premier mois avec des dates à venir s'affiche d'abord. Chaque mois indique son nombre de dates : un bouton par mois sur un ordinateur, une liste des mois entre deux flèches sur un téléphone.
 
+Un bénévole inscrit à une date d'une permanence peut, depuis sa page personnelle, s'inscrire à toutes ses dates d'un coup (« Venir chaque mardi ») et arrêter quand il veut ; chaque date reste une inscription ordinaire, que vous voyez et gérez comme les autres. Voir [Venir chaque semaine](ma-page-personnelle.md#venir-chaque-semaine) dans le guide bénévole.
+
 ## Dupliquer une saison
 
 En dupliquant l'événement avec ses créneaux, chaque permanence est recréée pour la nouvelle période sur les mêmes jours de la semaine, avec les jours fériés de la nouvelle année. Les fermetures, propres à une année, ne sont pas reprises : ajoutez celles de la nouvelle saison.

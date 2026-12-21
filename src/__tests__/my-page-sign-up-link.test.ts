@@ -10,6 +10,8 @@ const OPEN_ORG = { active: true, suspendedAt: null }
 const findFirst = vi.hoisted(() => vi.fn())
 const findMany = vi.hoisted(() => vi.fn())
 vi.mock("@/lib/prisma", () => ({ prisma: { registration: { findFirst, findMany }, eventQuestion: { findMany: async () => [] } } }))
+// The series of dates (#1921) are read by their own module, tested apart.
+vi.mock("@/lib/registration-series-page", () => ({ pageSeries: vi.fn().mockResolvedValue({ series: [], offers: [] }) }))
 vi.mock("@/lib/urls", () => ({
   orgBaseUrl: () => "http://localhost:3000",
   eventPublicUrl: (org: string, slug: string) => `http://localhost:3000/${slug}?org=${org}`,

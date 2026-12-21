@@ -2303,6 +2303,8 @@ model RegistrationSeries {
   dates         RegistrationSeriesDate[]
   registrations Registration[]
 
+  // One live series per person, rule and slot: a double click or two tabs make one, not two.
+  @@unique([volunteerId, recurrenceId, startTime], map: "RegistrationSeries_live_key", where: raw("status IN ('pending', 'active')"))
   @@index([eventId])
   @@index([volunteerId])
   @@index([recurrenceId])
