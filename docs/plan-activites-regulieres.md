@@ -1,0 +1,111 @@
+# Plan technique : activités régulières
+
+Plan d'ensemble de l'epic #1916, pour que les tickets s'emboîtent au lieu de s'empiler. Le cadre produit est dans [`types-d-activite.md`](types-d-activite.md). Ce document fixe les choix de modèle et l'ordre des lots ; chaque lot reste une PR relue et testée.
+
+## Branche d'intégration
+
+Le travail se fait sur la branche `feat/regular-activities`, sans passer par `main` lot par lot (choix du propriétaire, 2026-12-21) :
+
+- une PR en brouillon `feat/regular-activities` → `main` reste ouverte : la CI ne tourne que sur les PR vers `main`, elle tourne donc à chaque poussée sur la branche ;
+- chaque lot part de la branche d'intégration et y revient après revue, tests et CI ;
+- `main` est fusionné dans la branche régulièrement (jamais de force push) ;
+- les migrations restent additives et sûres pour les pods en service, comme si chaque lot partait seul en production ;
+- la fusion finale vers `main` a lieu quand les lots « NOW » sont prêts, avec le CHANGELOG, les guides, le catalogue et les vidéos à jour.
+
+## Principe directeur : une inscription reste une inscription
+
+Toutes les fonctions existantes (places, liste d'attente, validation, échanges, protection de la charge, pointage, attestation, exports, rappels, isolation entre organisations) raisonnent sur une `Registration` par créneau. Les nouveautés ne créent **pas** un deuxième type d'inscription : elles ajoutent une **intention** (« je viens tous les mardis ») qui produit des inscriptions ordinaires, une par date, par le même chemin que l'inscription publique.
+
+Conséquence : une date d'une série peut être annulée, échangée, pointée ou exportée comme aujourd'hui, sans code nouveau dans ces fonctions.
+
+## Modèle
+
+### 1. Motif mensuel de la récurrence (#1920)
+
+`ShiftRecurrence` gagne `monthWeeks Int[] @default([])` : positions dans le mois, `1` à `4`, et `-1` pour « le dernier ».
+
+- Tableau vide : motif hebdomadaire actuel (`weekdays` × `everyWeeks`), aucun changement pour les règles existantes.
+- Tableau non vide : motif mensuel, `weekdays` × `monthWeeks` ; `everyWeeks` est ignoré et vaut 1.
+- `recurrenceDays` (`src/lib/shift-recurrence.ts`) reste la seule fonction qui décide des dates ; `describeWeekdays` dit la règle en mots (« le 1er et le 3e samedi du mois »).
+- Un « 5e » n'existe pas : seul « dernier » couvre les mois à cinq occurrences.
+
+### 2. La série d'une personne (#1921)
+
+Nouveau modèle `RegistrationSeries` :
+
+| Champ | Rôle |
+|---|---|
+| `eventId`, `volunteerId`, `recurrenceId` | la personne et la règle suivie |
+| `startTime` | le créneau du jour suivi : une règle découpe sa plage en créneaux (`slotMinutes`), la série en suit un |
+| `fromDay`, `untilDay` | période voulue (`untilDay` nul : jusqu'à la fin de la règle) |
+| `status` | `active` ou `stopped` (avec `stoppedAt`) |
+| `reminderMode` | nul = valeur par défaut de l'événement, sinon `none`, `eve` ou `monthly` (#1933) |
+| `source` | `public_form` ou `admin_manual`, comme une inscription |
+
+Et un journal des dates, `RegistrationSeriesDate`, **unique sur `(seriesId, day)`** : `outcome` (`registered`, `waiting`, `requested`, `refused`, `cancelled`, `absent`), `reason` pour un refus (complet, conflit, règle de poste), `registrationId` quand une inscription existe. C'est l'identité stable d'une date de série : l'index unique partiel des inscriptions n'empêche que deux inscriptions *vivantes* sur le même créneau, il ne dit pas qu'une date annulée ne doit pas revenir. `Registration` gagne aussi `seriesId String?`, pour les listes et les rappels.
+
+- **Le consentement et la preuve d'identité** sont donnés une fois, à l'inscription à la série, par le formulaire public (convention, questions, confirmation de l'email). Les dates produites ensuite s'appuient sur ce consentement : la tâche planifiée ne crée ni jeton ni preuve, elle rattache les dates à la personne déjà connue.
+- **Production des dates** par une fonction serveur unique, `materializeSeries`, qui appelle **le cœur transactionnel de l'inscription publique** (verrous dans l'ordre existant charge → créneau → personne, places, liste d'attente et son rang, validation, âge, accès réservé, chevauchement, limite par poste, protection de la charge), relu sous verrou. Ce cœur doit d'abord être extrait de la route (lot 2a), ce qui rejoint l'étape 4 de #1777.
+- **Une date à la fois.** Contrairement à une sélection publique, où un créneau complet sans liste d'attente refuse toute la sélection, une série traite chaque date séparément et écrit son issue dans `RegistrationSeriesDate`. Un refus n'est jamais contourné : il est montré à la personne sur « Mes inscriptions », et un seul email récapitule les refus d'un passage, pas un par date.
+- **Idempotence.** `materializeSeries` ne traite que les jours sans ligne `RegistrationSeriesDate` ; deux passages concurrents se heurtent à l'index unique et le second s'arrête. Une date annulée garde sa ligne `cancelled` et n'est jamais recréée. Si la personne a déjà une inscription vivante sur ce créneau (prise à la main), la ligne la référence sans en créer une autre.
+- **Quand.** À l'inscription à la série pour les dates déjà ouvertes, puis chaque jour par la tâche planifiée pour les dates qui entrent dans la fenêtre glissante (#1922). Une règle ne génère pas de nouveaux créneaux d'elle-même : la tâche ne produit que des dates dont le créneau existe.
+- **Règle modifiée ou arrêtée.** « Modifier à partir de cette date » (horaires) change les créneaux existants : les inscriptions suivent leur créneau, et la même transaction met à jour `startTime` des séries concernées. « Arrêter à partir de cette date » arrête les séries sur la même date, sous le même verrou que la production, pour qu'aucune date ne réapparaisse ; une règle supprimée arrête ses séries avant.
+- **Annulation et échange.** Annuler une date passe par le chemin existant et marque la ligne `cancelled`. Un échange d'une date de série déplace l'inscription vers l'autre personne et sort cette date de la série (ligne `cancelled`, raison « échangée »).
+- **Organisation.** L'événement, la règle, le créneau et la personne appartiennent à la même organisation et au même événement : vérifié explicitement sur chaque chemin (formulaire public, lien personnel, tâche planifiée, routes d'administration), les clés étrangères seules ne le garantissent pas.
+- **Affichage.** Sur « Mes inscriptions », la série est une ligne qui se déplie, avec l'issue de chaque date ; côté organisation, la liste des inscriptions montre « série » sur les dates concernées et la règle liste ses séries.
+
+### 3. Fenêtre glissante (#1922)
+
+`Event.openWeeksAhead Int?` : nul = tout est ouvert (comportement actuel).
+
+- Une fonction pure `shiftOpenForSignup(shiftDay, now, openWeeksAhead, timeZone)` s'ajoute à `registrationState` (`src/lib/registration-window.ts`), lue par la page publique, l'API d'inscription et la liste d'attente, comme la fenêtre d'inscription d'aujourd'hui.
+- Les créneaux au-delà existent pour l'organisation (planning, exports), pas pour le public.
+- Une série couvre aussi les dates pas encore ouvertes : elles sont produites quand elles entrent dans la fenêtre. C'est ce qui rend la fenêtre acceptable pour les habitués.
+
+### 4. Absence et passation (#1923)
+
+Nouveau modèle `VolunteerAbsence` : `eventId`, `volunteerId`, `fromDay`, `untilDay`, `createdBy` (la personne ou un organisateur), `createdAt`. Pas de motif enregistré : la vie privée de la personne ne regarde pas l'outil.
+
+- Déclarer une absence annule en une fois les inscriptions de la période (chemin d'annulation existant, un seul email) ; `materializeSeries` saute les jours couverts.
+- Les places libérées suivent les règles existantes : liste d'attente, puis appel au remplacement (#1927) quand il existera.
+- **Passation d'une série** : une proposition à une personne nommée, qui accepte depuis son propre lien ; à l'acceptation, une nouvelle série commence pour elle (production normale, mêmes règles) et l'ancienne s'arrête à la même date. Personne n'est inscrit sans son accord. Ce n'est pas un échange au sens de `shift-swaps` (deux inscriptions confirmées qui s'échangent) : c'est un flux propre, qui en reprend seulement le principe de consentement.
+
+### 5. Rappels adaptés (#1933)
+
+`Event.seriesReminderDefault String @default("none")` (`none`, `eve`, `monthly`) et `RegistrationSeries.reminderMode` pour le choix de la personne.
+
+- Une fonction pure décide, pour une personne et un jour, des rappels dus : un jour dont **toutes** les inscriptions appartiennent à des séries en mode `none` n'en a aucun ; en mode `eve`, seul le rappel de la veille est gardé (la règle la plus proche de 24 h avant parmi les règles actives ; sans règle de ce type, le rappel de la veille du chemin historique).
+- Elle s'applique aux **deux chemins** : les règles de rappel de l'événement (`ReminderOccurrence`, une par personne, jour et règle) et le chemin historique des colonnes `reminderJ2Sent`, `reminderJ1Sent`, `reminderDdSent` des inscriptions. Elle est relue à l'envoi d'une occurrence déjà en file, pour suivre un changement de choix ; un rappel déjà parti ne se rattrape pas.
+- Une inscription ponctuelle le même jour garde ses rappels : le jour n'est alors pas « tout en série ».
+- Les messages de changement (créneau déplacé, annulé, fermeture) ne passent pas par les rappels et partent toujours.
+- Le récapitulatif mensuel (`monthly`) est une tâche à part, livrée après le reste du lot.
+
+## Compatibilité avec les tickets suivants
+
+| Ticket | Point d'accroche prévu |
+|---|---|
+| #1918 type d'activité | Un type ne fera que remplir des valeurs par défaut existantes : `openWeeksAhead`, `seriesReminderDefault`, l'offre d'inscription en série. Aucune logique ne lit le type directement. |
+| #1919 mot pour les personnes | Les nouveaux textes sont regroupés par écran et n'ajoutent pas de « bénévole » là où une tournure neutre suffit (« tu », « les personnes inscrites »). |
+| #1924 alerte sous le minimum | Lit `minVolunteers` des créneaux ; les dates libérées par une absence y entrent naturellement. |
+| #1925 qualification | Une règle de poste lue par le chemin transactionnel d'inscription, donc aussi par `materializeSeries`. |
+| #1926 astreinte | Un poste marqué ; une série d'astreinte est une série ordinaire. |
+| #1927 remplacement en cascade | Se branche sur les places libérées (annulation, absence), comme la liste d'attente. |
+| #1928 passation entre équipes | Notes rattachées à `(eventId, roleName, jour)` : indépendantes des séries, visibles depuis « Mes inscriptions ». |
+| #1929 place salariée | Un marqueur sur l'inscription ; une série peut le porter et le transmettre à ses dates. |
+| #1930 quota | Compte des inscriptions, séries comprises, sans cas particulier. |
+
+## Lots et ordre
+
+| Lot | Contenu | Écrans |
+|---|---|---|
+| 0 | Ces deux notes (#1917) | aucun |
+| 1 | Motif mensuel (#1920) | formulaire de récurrence, liste des récurrences |
+| 2a | Cœur transactionnel de l'inscription extrait de la route, sans changement de comportement (étape 4 de #1777, à coordonner avec la personne qui porte #1777) | aucun |
+| 2b | Série : modèles, `materializeSeries` et sa tâche quotidienne, inscription publique en série, « Mes inscriptions », vue organisation (#1921) | page d'inscription, « Mes inscriptions », inscriptions côté organisation |
+| 3 | Fenêtre glissante et production quotidienne (#1922) | paramètres de l'événement, page d'inscription |
+| 4 | Rappels adaptés (#1933) | paramètres des rappels, « Mes inscriptions » |
+| 5 | Absence et passation (#1923) | « Mes inscriptions », fiche de la personne côté organisation |
+
+Les tests d'intégration (Postgres jetable) couvrent la concurrence de `materializeSeries` avec l'inscription publique et l'arrêt d'une règle, les reprises, l'isolation entre organisations, les échanges, les modifications et arrêts de règle, et les deux chemins de rappel.
+
+Chaque lot qui touche un écran passe par `/impeccable` (`shape` avant d'écrire, `critique` sur l'écran rendu) et par la revue d'accessibilité, met à jour son guide, sa ligne de `CATALOGUE.md`, ses captures et les vidéos touchées, et ajoute ses tests Vitest (fonctions pures dans `src/lib/`), son test d'isolation entre organisations pour toute nouvelle route d'administration, et l'E2E du parcours visible.

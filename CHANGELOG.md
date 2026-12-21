@@ -13,6 +13,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Activités régulières : cadre et plan** (#1916, #1917) : `docs/types-d-activite.md` dit ce qui est commun et ce qui change entre un festival, une opération saisonnière, une épicerie participative et un tour de garde ; `docs/plan-activites-regulieres.md` fixe le modèle commun (série d'inscriptions, motif mensuel, fenêtre glissante, absence, rappels adaptés) et l'ordre des lots. <!-- interne -->
 - **Contrôle des fichiers et dépendances inutilisés** : la CI lance knip et échoue sur un fichier que plus rien n'importe, une dépendance que rien n'utilise ou une dépendance utilisée mais non déclarée ; `csv-stringify` et `axe-core` (inutilisés) sont retirés, `jszip` est déclaré (#1888, étape 1). <!-- interne -->
 - **Tests de cloisonnement** : un test d'intégration sur une vraie base vérifie que les identifiants d'une autre organisation ou d'un autre événement envoyés aux invitations, aux créneaux à pourvoir, à l'aperçu d'email, à la création d'un créneau (lieu, secteur) et aux questions de suivi ne sont jamais écrits ni affichés.
 - **Tests unitaires** : couverture des branches et cas d'erreur de `POST /api/public/registrations` (`src/__tests__/registrations-post-coverage.test.ts`) (#1703). <!-- interne -->
