@@ -102,6 +102,7 @@ export const NOT_ADMIN_EMAIL_KINDS: ReadonlySet<NotificationKind> = new Set<Noti
   "reminder_j2",
   "reminder_rule",
   "sector_leader_answers_changed",
+  "series_recap",
   "sector_leader_invite",
   "sector_leader_new_signup",
   "sector_leader_withdrawal",

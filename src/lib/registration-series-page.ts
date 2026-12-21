@@ -9,6 +9,7 @@ import { selfCancelState, shiftStartsAt, type CancelDeadlineSetting } from "@/li
 import { withdrawRegistration } from "@/lib/volunteer-withdraw-server"
 import { planVolunteerWithdraw } from "@/lib/volunteer-withdraw"
 import { materializeSeries, type MaterializeResult } from "@/lib/registration-series-server"
+import { SERIES_LEASE_MS } from "@/lib/registration-series-lease"
 import { dayKey, seriesCandidates } from "@/lib/registration-series"
 import type { PageSeries, PreviewCounts, SeriesOffer } from "@/lib/registration-series-copy"
 
@@ -96,6 +97,10 @@ export async function createSeries(who: Who, origin: SeriesOrigin, untilDay: Dat
         eventId: who.eventId, volunteerId: who.volunteerId, recurrenceId: origin.rule.id, startTime: origin.shift.startTime,
         fromDay: origin.shift.date, untilDay, status: "active", source: "public_form",
         charterAcceptedHash: origin.reg.charterAcceptedHash, charterAcceptedAt: origin.reg.charterAcceptedAt,
+        // Leased until the creation pass below is done: the hourly pass would otherwise produce
+        // its dates as new ones and email them. If this request dies, the lease ends and the
+        // hourly pass takes over, emailing what it adds (the page never reported it).
+        lastPassAt: now, leaseUntil: new Date(now.getTime() + SERIES_LEASE_MS),
       },
       select: { id: true },
     }))
@@ -104,8 +109,8 @@ export async function createSeries(who: Who, origin: SeriesOrigin, untilDay: Dat
     if (isUniqueViolation(e)) return { kind: "exists" }
     throw e
   }
-  const result = await materializeSeries(seriesId, { now })
-  await prisma.registrationSeriesDate.updateMany({ where: { seriesId, notifiedAt: null }, data: { notifiedAt: now } })
+  const result = await materializeSeries(seriesId, { now, silent: true })
+  await prisma.registrationSeries.updateMany({ where: { id: seriesId }, data: { leaseUntil: null } })
   return { kind: "created", seriesId, result }
 }
 
@@ -124,6 +129,9 @@ export async function stopSeries(who: Who, seriesId: string, timeZone: string, n
       FOR UPDATE`
     if (!row) return false
     await tx.registrationSeries.update({ where: { id: seriesId }, data: { status: "stopped", stoppedAt: now } })
+    // Dates a pass logged but never told: the person just stopped and sees them on the page, an
+    // email about them now would only confuse. The hourly pass takes active series only.
+    await tx.registrationSeriesDate.updateMany({ where: { seriesId, notifiedAt: null }, data: { notifiedAt: now } })
     return true
   })
   if (!stopped) return { kind: "not_found" }

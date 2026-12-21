@@ -519,6 +519,41 @@ const cases: [string, NotificationPayload][] = [
     data: { firstName: "Julie", organizationName: "Comité", eventTitle: "Festival", datesLabel: "le samedi 4 juillet", deadlineLabel: null, orgSlug: "rhone", token: "avail-tok", reminder: true },
   }],
   // A person with a published mission corrected their availability (#1146, lot C): one, then several.
+  // #1921: the scheduled pass of a series added dates, one of them without a place.
+  ["series_recap", {
+    kind: "series_recap",
+    recipient,
+    data: {
+      volunteerName: "Julie Martin",
+      eventTitle: tricky,
+      pattern: { weekdays: [2], everyWeeks: 1, monthWeeks: [] },
+      roleName: "Caisse",
+      startTime: "17:00",
+      endTime: "20:00",
+      orgSlug: "rhone",
+      editToken: "tok-julie-0001",
+      dates: [
+        { day: "2026-07-21", outcome: "waiting", reason: null },
+        { day: "2026-07-14", outcome: "registered", reason: null },
+        { day: "2026-07-28", outcome: "refused", reason: "full" },
+      ],
+    },
+  }],
+  ["series_recap (one date, monthly)", {
+    kind: "series_recap",
+    recipient,
+    data: {
+      volunteerName: "Julie Martin",
+      eventTitle: "Repair café",
+      pattern: { weekdays: [6], everyWeeks: 1, monthWeeks: [1] },
+      roleName: "Accueil",
+      startTime: "09:00",
+      endTime: "12:00",
+      orgSlug: "rhone",
+      editToken: "tok-julie-0001",
+      dates: [{ day: "2026-08-01", outcome: "requested", reason: null }],
+    },
+  }],
   ["availability_changed", {
     kind: "availability_changed",
     recipient: { email: "org-admin@example.org", name: "Camille" },
@@ -904,6 +939,7 @@ describe("render — snapshot of every notification kind", () => {
       shift_swap_approval_needed: true,
       availability_request: true,
       availability_changed: true,
+      series_recap: true,
     }
     const covered = new Set(cases.map(([, p]) => p.kind))
     expect([...covered].sort()).toEqual(Object.keys(all).sort())

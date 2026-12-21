@@ -95,7 +95,7 @@ export function seriesPreviewText(c: PreviewCounts): string {
   return `${plural(c.total, "date", "dates")} : ${parts.join(", ")}.`
 }
 
-export const SERIES_LATER_TEXT = "Les dates suivantes seront ajoutées quand elles ouvrent. Si l'une n'a pas de place, tu reçois un email."
+export const SERIES_LATER_TEXT = "Les dates suivantes seront ajoutées quand elles ouvrent, et un email te dira lesquelles."
 
 /** What the confirmation will do: « On t'inscrit chaque mardi de 17:00 à 20:00 (Caisse), jusqu'au 30 juin. » */
 export function seriesCommitText(p: SeriesPattern, slot: { startTime: string; endTime: string; roleName: string }, until: Date | string): string {
@@ -182,4 +182,12 @@ export function seriesStoppedMessage(r: { cancelled: number; kept: string[] }): 
 /** The confirm button of the offer: « M'inscrire chaque mardi ». */
 export function seriesConfirmLabel(p: SeriesPattern): string {
   return `M'inscrire ${seriesRhythm(p)}`
+}
+
+/** One date of the recap email: « place confirmée », « pas de place : complet ». */
+export function seriesRecapState(d: { outcome: string; reason: string | null }): string {
+  if (d.outcome === "refused") return `pas de place : ${seriesRefusalText(d.reason)}`
+  if (d.outcome === "waiting") return "en liste d'attente"
+  if (d.outcome === "requested") return "demande envoyée, en attente de réponse"
+  return "place confirmée"
 }
