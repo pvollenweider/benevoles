@@ -54,11 +54,11 @@ describe.skipIf(!url)("series from the personal page (#1921)", () => {
     return d
   }
 
-  async function setup(opts: { capacity?: number; cancelDeadlineDays?: number } = {}) {
+  async function setup(opts: { capacity?: number; cancelDeadlineDays?: number; cancelDeadlineHours?: number } = {}) {
     const event = await prisma.event.create({
       data: {
         organizationId: orgId, slug: `${tag}-e${++n}`, title: "Épicerie", publicStatus: "published",
-        startDate: tuesday(0), endDate: tuesday(10), cancelDeadlineDays: opts.cancelDeadlineDays ?? null,
+        startDate: tuesday(0), endDate: tuesday(10), cancelDeadlineDays: opts.cancelDeadlineDays ?? null, cancelDeadlineHours: opts.cancelDeadlineHours ?? null,
       },
     })
     const rule = await prisma.shiftRecurrence.create({
@@ -133,8 +133,10 @@ describe.skipIf(!url)("series from the personal page (#1921)", () => {
   })
 
   it("stops the series and cancels the dates ahead, leaving the one past its deadline", async () => {
-    // A deadline of 8 days: next Tuesday's place (at most 7 days away) can no longer be cancelled online.
-    const { token, first, claire } = await setup({ cancelDeadlineDays: 8 })
+    // A deadline one day past next Tuesday's start, counted from now: that place can no longer be
+    // cancelled online, the one a week later still can, whatever the day and hour the test runs.
+    const startsIn = (Date.UTC(tuesday(0).getUTCFullYear(), tuesday(0).getUTCMonth(), tuesday(0).getUTCDate(), 16) - Date.now()) / 3_600_000
+    const { token, first, claire } = await setup({ cancelDeadlineHours: Math.ceil(startsIn) + 24 })
     const created = await (await call(token, { registrationId: first.id })).json()
     const res = await stopPost(new Request("http://localhost/x", { method: "POST" }), { params: Promise.resolve({ token, id: created.seriesId }) })
     expect(res.status).toBe(200)
