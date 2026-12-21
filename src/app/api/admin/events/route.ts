@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { OPEN_WEEKS_MAX, OPEN_WEEKS_MIN } from "@/lib/registration-window"
 import { NextResponse } from "next/server"
 import { civilDateSchema, DATE_ORDER_ERROR, isOrderedPeriod } from "@/lib/civil-date"
 import { COORDINATE_PAIR_ERROR, isCoordinatePair } from "@/lib/map-link"
@@ -35,6 +36,8 @@ const schema = z.object({
   publicShiftView: z.enum(SHIFT_VIEW_SETTINGS).optional(),
   /** Overlapping shifts allowed for the whole event (#1467): a strict boolean. */
   overlapsAllowed: z.boolean().optional(),
+  /** Rolling window (#1922): weeks ahead, 1 to 52, or null; no sign-up exists yet, so no lock. */
+  openWeeksAhead: z.number().int().min(OPEN_WEEKS_MIN).max(OPEN_WEEKS_MAX).nullable().optional(),
   latitude: z.number().min(-90).max(90).nullable().optional(),
   longitude: z.number().min(-180).max(180).nullable().optional(),
   /** Day-of contact (#560), for registered volunteers only. */

@@ -59,11 +59,19 @@ describe("PATCH /api/admin/events/[id] — openWeeksAhead (#1922)", () => {
     expect(vi.mocked(logEvent).mock.calls[0][0]).toMatchObject({ changes: { openWeeksAhead: { from: null, to: 6 } } })
   })
 
-  it("takes no lock when the window does not change", async () => {
+  it("locks whenever the window is sent, even equal to the value read before (a concurrent edit may have changed it)", async () => {
     const { PATCH } = await import("@/app/api/admin/events/[id]/route")
     const db = makeUpdateDb()
     guard.mockResolvedValue({ db, organizationId: "org-a", session: {} })
-    expect((await PATCH(patch("/api/admin/events/evt-1", { openWeeksAhead: null, title: "Épicerie du quartier" }), { params: Promise.resolve({ id: "evt-1" }) })).status).toBe(200)
+    expect((await PATCH(patch("/api/admin/events/evt-1", { openWeeksAhead: null }), { params: Promise.resolve({ id: "evt-1" }) })).status).toBe(200)
+    expect(db.tx.$executeRaw).toHaveBeenCalled()
+  })
+
+  it("takes no lock when the window is not sent", async () => {
+    const { PATCH } = await import("@/app/api/admin/events/[id]/route")
+    const db = makeUpdateDb()
+    guard.mockResolvedValue({ db, organizationId: "org-a", session: {} })
+    expect((await PATCH(patch("/api/admin/events/evt-1", { title: "Épicerie du quartier" }), { params: Promise.resolve({ id: "evt-1" }) })).status).toBe(200)
     expect(db.$transaction).not.toHaveBeenCalled()
   })
 
@@ -76,5 +84,22 @@ describe("PATCH /api/admin/events/[id] — openWeeksAhead (#1922)", () => {
       expect(res.status, String(value)).toBe(400)
       expect(db.event.findFirst).not.toHaveBeenCalled()
     }
+  })
+})
+
+describe("POST /api/admin/events — openWeeksAhead (#1922)", () => {
+  it("keeps a window sent at creation, and refuses one out of range", async () => {
+    const { POST } = await import("@/app/api/admin/events/route")
+    const create = vi.fn(async ({ data }: { data: Record<string, unknown> }) => ({ id: "evt-new", organization: { timeZone: null }, ...data }))
+    const db = {
+      organization: { findUnique: vi.fn().mockResolvedValue({ shiftRosterDefault: true, sectorsDefault: false, shiftSwapsDefault: false, workloadPolicyDefault: null, timeZone: null }) },
+      event: { findFirst: vi.fn().mockResolvedValue(null), create },
+      shiftRecurrence: { create: vi.fn() }, shift: { createMany: vi.fn() }, $transaction: vi.fn(),
+    }
+    guard.mockResolvedValue({ db, organizationId: "org-a", session: {} })
+    const post = (body: unknown) => new Request("http://localhost/api/admin/events", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+    expect((await POST(post({ title: "Épicerie", startDate: "2031-01-01", endDate: "2031-12-31", openWeeksAhead: 8 }))).status).toBe(201)
+    expect(create.mock.calls[0][0].data).toMatchObject({ openWeeksAhead: 8 })
+    expect((await POST(post({ title: "Épicerie", startDate: "2031-01-01", endDate: "2031-12-31", openWeeksAhead: 60 }))).status).toBe(400)
   })
 })

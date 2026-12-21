@@ -160,9 +160,11 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         }
         return updated
       })
-      : data.openWeeksAhead !== undefined && data.openWeeksAhead !== owned.openWeeksAhead
-        // A new window (#1922) is written under the workload's exclusive lock: a sign-up running
-        // now judged the old one and commits first, the next one reads the new one.
+      : data.openWeeksAhead !== undefined
+        // The window (#1922), sent at all, is written under the workload's exclusive lock: a
+        // sign-up running now judged the old one and commits first, the next one reads the new
+        // one. Whether it changes is not judged on the value read before: a concurrent edit may
+        // have changed it since.
         ? await db.$transaction(async (tx) => {
           await lockWorkloadExclusive(tx, id)
           return tx.event.update({ where: { id }, data: updateData })

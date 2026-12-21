@@ -8,6 +8,8 @@ import { headers } from "next/headers"
 import { prisma } from "@/lib/prisma"
 import { PUBLIC_LIST_WHERE } from "@/lib/event-visibility"
 import { publicShifts } from "@/lib/role-assignment"
+import { openHorizonDay } from "@/lib/registration-window"
+import { orgTimeZone } from "@/lib/time-zone"
 
 /**
  * Public list of an organization's events: published and listed ones only (#414), scoped to the
@@ -22,6 +24,7 @@ export async function GET() {
   const events = await prisma.event.findMany({
     where: { ...PUBLIC_LIST_WHERE, organization: { slug: orgSlug, ...PUBLIC_ORG_WHERE } },
     include: {
+      organization: { select: { timeZone: true } },
       shifts: {
         where: { status: { in: ["open", "full"] } },
         include: { registrations: { where: { status: "active" } } },
@@ -30,9 +33,12 @@ export async function GET() {
     orderBy: { startDate: "asc" },
   })
 
+  const now = new Date()
   const result = events.map((event) => {
     // Roles assigned by the organisation only (#1145) are not counted: no total reveals them.
-    const shifts = publicShifts(event.shifts)
+    // Nor the shifts beyond the rolling window (#1922): no total counts dates nobody can see yet.
+    const horizon = openHorizonDay(now, event.openWeeksAhead, orgTimeZone(event.organization))
+    const shifts = publicShifts(event.shifts).filter((s) => horizon === null || s.date.toISOString().slice(0, 10) <= horizon)
     const totalCapacity = shifts.reduce((s, sh) => s + sh.capacity, 0)
     const totalRegistered = shifts.reduce((s, sh) => s + sh.registrations.length, 0)
     return {
