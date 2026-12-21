@@ -537,6 +537,7 @@
    "stoppedAt": "keep",
    "lastPassAt": "keep",
    "leaseUntil": "keep",
+   "signupConfirmationId": "keep",
    "reminderMode": "keep",
    "source": "keep",
    "charterAcceptedHash": "keep",

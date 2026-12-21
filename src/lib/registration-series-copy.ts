@@ -191,3 +191,32 @@ export function seriesRecapState(d: { outcome: string; reason: string | null }):
   if (d.outcome === "requested") return "demande envoyée, en attente de réponse"
   return "place confirmée"
 }
+
+/** The public form's option (#1921): « Toutes les dates jusqu'au 23 février 2027, … ». */
+export function signupSeriesHint(until: Date | string, now: Date = new Date()): string {
+  return `Toutes les dates jusqu'au ${seriesUntil(until, now)}, une inscription pour chaque date. Tu pourras arrêter quand tu veux depuis ta page.`
+}
+
+/** The legend when the form offers several series at once. */
+export const SIGNUP_SERIES_LEGEND = "Revenir régulièrement ?"
+
+/**
+ * What the confirmation page adds when « Venir chaque mardi » was ticked (#1921): the dates
+ * added (address proven), the wait for the email's link, or how to turn it on from the link.
+ */
+export type SignupSeriesOutcome = number | "pending" | "link"
+
+export function signupSeriesNotice(o: SignupSeriesOutcome | null): string | null {
+  if (o === null) return null
+  if (o === "pending") return "Une fois ton inscription confirmée par email, tes prochaines dates de la série seront ajoutées."
+  if (o === "link") return "Ta série n'est pas encore activée. Pour venir à chaque date, ouvre le lien de l'email que tu vas recevoir : tu pourras l'activer depuis ta page."
+  if (o === 0) return "Série en place : les prochaines dates seront ajoutées quand elles ouvrent."
+  return `Série en place : ${o === 1 ? "1 autre date ajoutée" : `${o} autres dates ajoutées`}, à retrouver sur ta page.`
+}
+
+/** Read back from the confirmation page's address: never more than what the form could set. */
+export function readSignupSeriesOutcome(raw: string | null): SignupSeriesOutcome | null {
+  if (raw === "pending" || raw === "link") return raw
+  if (raw && /^\d{1,4}$/.test(raw)) return Number(raw)
+  return null
+}

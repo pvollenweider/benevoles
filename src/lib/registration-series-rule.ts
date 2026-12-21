@@ -47,13 +47,14 @@ export async function moveSeriesWithRule(tx: Tx, input: { ruleId: string; oldSta
   // A person already following the new start (a series begun on a date moved earlier) keeps that
   // one; the old one is left as it is rather than breaking the one-live-series rule and, with it,
   // the organiser's change. With one shift a day, both find the same dates, and a date already
-  // held is linked, never taken twice (registration-series-server.ts).
+  // held is linked, never taken twice (registration-series-server.ts). Only an active series counts
+  // (#1921): a pending one never blocks, and gives way to the active one when it is confirmed.
   return tx.$executeRaw`
     UPDATE "RegistrationSeries" AS s SET "startTime" = ${input.newStart}, "updatedAt" = now()
     WHERE s."recurrenceId" = ${input.ruleId} AND s."status" IN ('pending', 'active') AND s."startTime" = ${input.oldStart}
       AND NOT EXISTS (
         SELECT 1 FROM "RegistrationSeries" AS o
         WHERE o."volunteerId" = s."volunteerId" AND o."recurrenceId" = s."recurrenceId"
-          AND o."startTime" = ${input.newStart} AND o."status" IN ('pending', 'active')
+          AND o."startTime" = ${input.newStart} AND o."status" = 'active'
       )`
 }
