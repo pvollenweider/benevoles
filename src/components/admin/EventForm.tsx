@@ -56,6 +56,8 @@ type EventFormData = {
   registrationClosesAt: string
   /** Rolling window (#1922): the box and the weeks as typed; saved as openWeeksAhead. */
   openWeeks: OpenWeeksForm
+  /** Reminders of series dates (#1933): the event's default, a person's own choice wins. */
+  seriesReminderDefault: "none" | "eve"
   /** Coordinates of the place (#191), or null. */
   latitude: number | null
   longitude: number | null
@@ -73,6 +75,8 @@ type Props = {
   createdHref?: string
   /** Organisation time zone, for the registration schedule (#463). */
   timeZone?: string
+  /** The event has repeated shifts (rules), so people can sign up to a series (#1933). */
+  hasRepeatedShifts?: boolean
 }
 
 const defaultData: EventFormData = {
@@ -102,6 +106,7 @@ const defaultData: EventFormData = {
   dayContactPhone: "",
   cancelDeadline: { mode: "start", days: "", hours: "" },
   openWeeks: openWeeksFormFrom(null),
+  seriesReminderDefault: "none",
 }
 
 /**
@@ -128,7 +133,7 @@ const OVERLAPS_ALLOW_RECAP: ActionRecap = {
   lines: [],
 }
 
-export default function EventForm({ initialData, createdHref, timeZone = "Europe/Zurich" }: Props) {
+export default function EventForm({ initialData, createdHref, timeZone = "Europe/Zurich", hasRepeatedShifts = false }: Props) {
   const router = useRouter()
   const isEdit = !!initialData?.id
 
@@ -767,6 +772,29 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
                 Les bénévoles reçoivent les rappels J-2, J-1 et du jour avant leurs créneaux. Les rappels désactivés dans « Paramètres des emails » ne partent pas.
               </p>
             </div>
+          </div>
+        )}
+
+        {isEdit && hasRepeatedShifts && (
+          <div>
+            <label htmlFor="event-series-reminders" className="block text-sm font-medium text-gray-700 mb-1">Rappels des dates d&apos;une série</label>
+            {/* Kept in place while the reminders are off, so the setting stays found (#1933). */}
+            <select
+              id="event-series-reminders"
+              aria-describedby="event-series-reminders-hint"
+              disabled={!form.remindersEnabled}
+              value={form.seriesReminderDefault}
+              onChange={(e) => set("seriesReminderDefault", e.target.value === "eve" ? "eve" : "none")}
+              className={`${inputCls} disabled:bg-gray-100 disabled:text-gray-600`}
+            >
+              <option value="none">Aucun rappel par date</option>
+              <option value="eve">Un rappel la veille</option>
+            </select>
+            <p id="event-series-reminders-hint" className="text-xs text-gray-600 mt-1">
+              {form.remindersEnabled
+                ? "Pour les personnes inscrites à une série (venir chaque mardi, par exemple). Chacune peut changer ce choix sur sa page. Une inscription ponctuelle garde les rappels habituels."
+                : "Sans effet tant que les rappels automatiques sont coupés pour cet événement."}
+            </p>
           </div>
         )}
 

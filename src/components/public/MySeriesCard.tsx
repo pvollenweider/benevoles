@@ -1,11 +1,14 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
+import Switch from "@/components/public/Switch"
+import { announce } from "@/lib/announce"
 import { fmtRange } from "@/lib/gantt-utils"
 import { requireTokenPath } from "@/lib/token-path"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { CANCEL_CONTACTS_INTRO, type CancelContact } from "@/lib/cancel-deadline"
 import {
+  SERIES_REMINDER_FAILURE, SERIES_REMINDER_SWITCH_LABEL, seriesReminderDone, seriesReminderHelp, seriesReminderState,
   seriesDateState, seriesDay, seriesSlotHint, seriesStopLabel, seriesStopText, seriesSummary, seriesTitle, seriesUntil,
   type PageSeries, type PageSeriesDate,
 } from "@/lib/registration-series-copy"
@@ -61,6 +64,11 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
 }) {
   const [stopping, setStopping] = useState(false)
   const [stopError, setStopError] = useState("")
+  // Reminders before the dates (#1933): saved first, then shown; the old state stays on a failure.
+  const [reminder, setReminder] = useState(series.reminder)
+  const [reminderBusy, setReminderBusy] = useState(false)
+  const [reminderStatus, setReminderStatus] = useState("")
+  const [reminderError, setReminderError] = useState("")
   const titleId = seriesTitleId(series.id)
   const ahead = series.dates.filter((d) => !d.past)
   const past = series.dates.filter((d) => d.past)
@@ -95,6 +103,36 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
       setStopping(false)
     }
   }
+
+  async function changeReminder() {
+    if (reminderBusy) return
+    const next = reminder === "eve" ? "none" : "eve"
+    setReminderBusy(true)
+    setReminderStatus("")
+    setReminderError("")
+    let error: string | null = null
+    try {
+      const res = await fetch(requireTokenPath("/api/public/registrations", token, `/series/${encodeURIComponent(series.id)}/reminder`), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: next }),
+      })
+      const body = await res.json().catch(() => null)
+      if (!res.ok) error = typeof body?.error === "string" && res.status !== 500 ? body.error : SERIES_REMINDER_FAILURE
+    } catch {
+      error = SERIES_REMINDER_FAILURE
+    }
+    setReminderBusy(false)
+    if (error) {
+      announce(setReminderError, error)
+      return
+    }
+    setReminder(next)
+    announce(setReminderStatus, seriesReminderDone(next, series))
+  }
+
+  const reminderHintId = `series-reminder-hint-${series.id}`
+  const reminderErrorId = `series-reminder-error-${series.id}`
 
   const dateRow = (d: PageSeriesDate) => {
     const reg = d.registration
@@ -138,6 +176,28 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
           <ul className="mt-1 divide-y divide-gray-200 border-t border-gray-200 pt-2">{past.map(dateRow)}</ul>
         </details>
       )}
+
+      <div className="border-t border-gray-200 pt-3 space-y-1">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <Switch
+            checked={reminder === "eve"}
+            onToggle={changeReminder}
+            describedBy={reminderError ? `${reminderHintId} ${reminderErrorId}` : reminderHintId}
+            busy={reminderBusy}
+            data-series-reminder-switch
+          >
+            {SERIES_REMINDER_SWITCH_LABEL}<span className="sr-only">{seriesSlotHint(series)}</span>
+          </Switch>
+          {/* The state in words for sight; aria-checked already says it to a screen reader. */}
+          <p aria-hidden="true" className={`text-sm font-medium ${reminder === "eve" ? "text-blue-700" : "text-gray-700"}`}>{seriesReminderState(reminder)}</p>
+          {/* Visible only: the result is said once by the status line below. */}
+          {reminderBusy && <span className="text-sm text-gray-700">Enregistrement…</span>}
+        </div>
+        <p id={reminderHintId} className="text-xs text-gray-600">{seriesReminderHelp(reminder)}</p>
+        {/* Always mounted, so that the next text is voiced (announce). */}
+        <p id={reminderErrorId} role="alert" className={reminderError ? "text-xs text-red-700" : "sr-only"}>{reminderError}</p>
+        <p role="status" className="sr-only">{reminderStatus}</p>
+      </div>
 
       <div className="border-t border-gray-200 pt-3">
         <button
