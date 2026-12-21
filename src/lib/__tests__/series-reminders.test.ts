@@ -63,6 +63,9 @@ describe("series reminders (#1933)", () => {
     expect(eveRuleId([{ id: "a", hours: 2 }, { id: "b", hours: 48 }, { id: "c", hours: 20 }])).toBe("c")
     expect(eveRuleId([{ id: "late", hours: 22 }, { id: "early", hours: 26 }])).toBe("early")
     expect(eveRuleId([{ id: "only", hours: 3 }])).toBe("only")
+    // No rule reads as the eve: the closest still reminds the person who asked.
+    expect(eveRuleId([{ id: "h2", hours: 2 }, { id: "d2", hours: 48 }])).toBe("h2")
+    expect(eveRuleId([{ id: "h40", hours: 40 }, { id: "h30", hours: 30 }])).toBe("h30")
     expect(eveRuleId([{ id: "bad", hours: null }])).toBeNull()
     expect(eveRuleId([])).toBeNull()
   })

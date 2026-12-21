@@ -65,12 +65,22 @@ export function legacyReminderKept(policy: DayReminderPolicy, key: ReminderKey):
 
 type RuleHours = { id: string; hours: number | null }
 
+/** The delays that read as « the day before »: from the morning before to the evening before. */
+export const EVE_RULE_HOURS = { min: 12, max: 36 } as const
+
 /**
  * The event rule that stands for « the day before »: the active rule closest to 24 hours before the
  * first shift, the earlier one on a tie (26 h rather than 22 h: the evening before, not the morning
- * of). Null without any usable rule.
+ * of). A rule between 12 and 36 hours comes first; without one, the closest rule all the same, so a
+ * person who asked to be reminded still is (an event whose only delay is 2 h sends that one). Null
+ * without any usable rule.
  */
 export function eveRuleId(rules: readonly RuleHours[]): string | null {
+  const near = rules.filter((r) => r.hours !== null && r.hours >= EVE_RULE_HOURS.min && r.hours <= EVE_RULE_HOURS.max)
+  return closestTo24(near.length > 0 ? near : rules)
+}
+
+function closestTo24(rules: readonly RuleHours[]): string | null {
   let best: { id: string; gap: number; hours: number } | null = null
   for (const rule of rules) {
     if (rule.hours === null) continue

@@ -50,6 +50,29 @@ const WINDOWS: Window[] = [
   { kind: "reminder_dd", key: "dd", field: "reminderDdSent", ...REMINDER_WINDOW_HOURS.dd },
 ]
 
+/**
+ * Whether a legacy window stays silent for a day holding series dates (#1933), from the rows as they
+ * are now: the series' choices, the event's default, and any one-off place of that day, including
+ * one whose reminder already left (it is not in the group, but the day is not « all series »).
+ */
+async function seriesDayQuiet(
+  group: { volunteerId: string; eventId: string; localDay: string; registrations: { id: string }[] },
+  key: "j2" | "j1" | "dd",
+): Promise<boolean> {
+  const [fresh, event] = await Promise.all([
+    prisma.registration.findMany({ where: { id: { in: group.registrations.map((r) => r.id) } }, select: { series: { select: { reminderMode: true } } } }),
+    prisma.event.findUnique({ where: { id: group.eventId }, select: { seriesReminderDefault: true } }),
+  ])
+  if (legacyReminderKept(dayReminderPolicy(fresh, event?.seriesReminderDefault), key)) return false
+  const oneOff = await prisma.registration.count({
+    where: {
+      eventId: group.eventId, volunteerId: group.volunteerId, status: "active", seriesId: null,
+      shift: { status: { not: "cancelled" }, date: new Date(`${group.localDay}T00:00:00.000Z`) },
+    },
+  })
+  return oneOff === 0
+}
+
 export async function GET(req: Request) {
   return run(req)
 }
@@ -116,16 +139,21 @@ async function run(req: Request) {
       reminderEnabled(parseNotificationSettings(r.event.organization.notificationSettings), win.kind),
     )
 
-    const due = remindersDue(eligible as (typeof eligible[number] & GroupableRegistration)[], (r) => orgTimeZone(r.event.organization), lower, upper)
-    // A day held only through series gets no per-date reminder, or only the one of the day before
-    // (#1933, src/lib/series-reminders.ts). Such a group is not marked: it is read again while its
-    // window lasts, so a person who asks for the eve meanwhile still gets it.
-    const triggered = due.filter((g) => legacyReminderKept(dayReminderPolicy(g.registrations, g.registrations[0].event.seriesReminderDefault), win.key))
+    const triggered = remindersDue(eligible as (typeof eligible[number] & GroupableRegistration)[], (r) => orgTimeZone(r.event.organization), lower, upper)
+    let quiet = 0
 
     let eligibleShifts = 0
     let sent = 0
     let failed = 0
     for (const group of triggered) {
+      // A day held only through series gets no per-date reminder, or only the one of the day before
+      // (#1933, src/lib/series-reminders.ts). Read before the claim, and again after it so a choice
+      // saved meanwhile wins. Such a group is not marked: it is read again while its window lasts.
+      const inSeries = group.registrations.some((r) => r.seriesId)
+      if (inSeries && (await seriesDayQuiet(group, win.key))) {
+        quiet++
+        continue
+      }
       eligibleShifts += group.registrations.length
       const [first] = group.registrations
       const shifts = group.registrations.map((r) => ({
@@ -142,6 +170,12 @@ async function run(req: Request) {
       // A group another call holds is neither sent nor failed here (src/lib/reminder-claims.ts).
       const ids = group.registrations.map((r) => r.id)
       if (!(await claimReminderGroup(ids, win.field, now))) continue
+      if (inSeries && (await seriesDayQuiet(group, win.key).catch(() => false))) {
+        await releaseReminderGroup(ids, win.field)
+        eligibleShifts -= group.registrations.length
+        quiet++
+        continue
+      }
       // Anything that throws from here, building the email or sending it, gives the group back.
       const result = await (async () => {
         // The reminder's main button is the organisation-wide link (#1429, lot B). The rows were
@@ -219,7 +253,7 @@ async function run(req: Request) {
       }
     }
 
-    totals[win.kind] = { eligible: eligibleShifts, groups: triggered.length, sent, failed, quiet: due.length - triggered.length }
+    totals[win.kind] = { eligible: eligibleShifts, groups: triggered.length - quiet, sent, failed, quiet }
   } catch (e) {
     failedStep(`window_${win.kind}`)(e)
   }
