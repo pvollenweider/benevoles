@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation"
+import { openWeeksFormFrom } from "@/lib/open-weeks-form"
 import { utcToLocalInput } from "@/lib/registration-window"
 import { orgTimeZone } from "@/lib/time-zone"
 import { cancelDeadlineFormFrom } from "@/lib/cancel-deadline"
@@ -77,6 +78,7 @@ export default async function EditEventPage({ params, searchParams }: { params: 
     registrationsOpen: event.registrationsOpen,
     registrationOpensAt: utcToLocalInput(event.registrationOpensAt, timeZone),
     registrationClosesAt: utcToLocalInput(event.registrationClosesAt, timeZone),
+    openWeeks: openWeeksFormFrom(event.openWeeksAhead),
     accentColorKey: event.accentColorKey,
     publicShiftView: shiftViewSetting(event.publicShiftView),
     overlapsAllowed: event.overlapsAllowed,

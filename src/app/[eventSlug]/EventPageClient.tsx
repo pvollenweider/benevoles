@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { rollingWindowLine } from "@/lib/open-weeks-form"
 import { hasShortShift, shiftDetailsById } from "@/lib/shift-details"
 import type { PublicSector } from "@/lib/sectors"
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo } from "react"
@@ -160,6 +161,8 @@ export type EventData = {
   registrationsOpen: boolean
   registrationOpensAt: string | null
   registrationClosesAt: string | null
+  /** Rolling window (#1922): how far ahead shifts open, the first date held back; null without one. */
+  rollingWindow?: { weeks: number; hiddenFrom: string | null } | null
   timeZone: string
   /** Workload (#465 warnings, or the #1171 protection limits); absent from an older payload = warnings. */
   workload?: WorkloadMode
@@ -667,6 +670,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   const shiftShareBookable = shiftShare.kind === "bookable"
   const windowState = registrationState({ ...event, publicStatus: "published" })
   const accepting = windowState.open || shiftShareBookable
+  const windowLine = shiftShareBookable ? null : rollingWindowLine(event.rollingWindow)
   const windowClosedText = shiftShareBookable ? null : closedMessage(windowState, event.timeZone)
   const windowUntilText = shiftShareBookable ? null : openUntilMessage(windowState, event.timeZone)
   // A group link (#947) shows its roles only; the visitor's held and selected shifts always stay.
@@ -1139,6 +1143,8 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
           <p id="registration-window-msg" className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-950">{windowClosedText}</p>
         )}
         {windowUntilText && <p className="text-sm text-gray-700">{windowUntilText}</p>}
+        {/* Rolling window (#1922): said only while signing up is possible and dates are held back. */}
+        {accepting && windowLine && <p id="shifts-window-msg" className="text-sm text-gray-700">{windowLine}</p>}
         {/* A page that never started (#1343): shifts cannot be chosen. Not in the organiser's
             preview, not when nothing can be chosen anyway. */}
         {!preview && accepting && <HydrationNotice kind="event" id="page-not-started" />}

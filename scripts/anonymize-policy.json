@@ -120,6 +120,7 @@
    "registrationsOpen": "keep",
    "registrationOpensAt": "keep",
    "registrationClosesAt": "keep",
+   "openWeeksAhead": "keep",
    "latitude": "keep",
    "longitude": "keep",
    "dayContactName": "fullname",

@@ -132,7 +132,8 @@ export async function lockSignupShifts<S extends { id: string }>(tx: SignupTx, i
   if (pastNow) throw new SignupRefusalError(pastNow)
   // The rolling window (#1922), read after the workload's shared lock: the event route changes it
   // under the exclusive one, so a window shortened meanwhile is the one judged here.
-  const { openWeeksAhead } = await tx.event.findUniqueOrThrow({ where: { id: eventId }, select: { openWeeksAhead: true } })
+  const windowRows = await tx.$queryRaw<{ openWeeksAhead: number | null }[]>`SELECT "openWeeksAhead" FROM "Event" WHERE id = ${eventId}`
+  const openWeeksAhead = windowRows?.[0]?.openWeeksAhead ?? null
   const notYet = openWeeksAhead == null ? undefined : current.find((s) => !shiftOpenForSignup(s.date, now, openWeeksAhead, timeZone))
   if (notYet) throw new SignupRefusalError({ status: 409, body: { error: notOpenYetMessage(notYet.label, shiftOpensOn(notYet.date, openWeeksAhead!)) } })
   return { workloadGate, current }
