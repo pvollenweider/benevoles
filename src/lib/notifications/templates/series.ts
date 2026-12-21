@@ -4,7 +4,7 @@
 import type { NotificationPayload } from "../types"
 import { clockTime } from "../../gantt-utils"
 import { escapeHtml } from "@/lib/html-escape"
-import { seriesDay, seriesRecapState, seriesStopLabel, seriesTitle, type SeriesPattern } from "../../registration-series-copy"
+import { seriesActionLabel, seriesDay, seriesRhythm, seriesRecapState, seriesSlotHint, seriesStopLabel, seriesTitle, seriesUntil, type SeriesPattern } from "../../registration-series-copy"
 import { btn, myPageUrl, wrap, type RenderedEmail } from "./shared"
 
 /**
@@ -48,6 +48,79 @@ export function renderSeriesRecap(p: NotificationPayload): RenderedEmail {
     ${url ? `<p style="margin-top:1.25em">${btn(url, "Voir mes dates")}</p>` : ""}
     <p style="color:#555;margin-top:1.25em">${escapeHtml(stop)}</p>
   `, `${title} : ${n} ${n === 1 ? "nouvelle date" : "nouvelles dates"}.`)
+
+  return { subject, html, text }
+}
+
+/** Where the email's button lands: the personal page, the series panel of that registration open. */
+export function seriesConfirmUrl(orgSlug: string | undefined, editToken: string, registrationId: string): string {
+  return `${myPageUrl(orgSlug, editToken)}?serie=${encodeURIComponent(registrationId)}`
+}
+
+// An email may be read long after it is sent: its end day always carries the year.
+const EPOCH = new Date(0)
+
+type ConfirmItem = {
+  registrationId: string; editToken: string; pattern: SeriesPattern
+  roleName: string; startTime: string; endTime: string; until: string
+}
+
+/**
+ * « Venir chaque mardi » ticked on the form without proof of the address (#1921): nothing is
+ * stored; this asks the owner of the address to confirm from their page. One button per ticked
+ * slot, its text unique (the slot in it), the address under it for clients that drop the styling.
+ */
+export function renderSeriesConfirm(p: NotificationPayload): RenderedEmail {
+  const d = p.data as { volunteerName: string; eventTitle: string; orgSlug?: string; items: ConfirmItem[] }
+  const firstName = String(d.volunteerName ?? "").split(" ")[0]
+  const items = d.items ?? []
+  const several = items.length > 1
+  const first = items[0]
+  const action = first ? seriesActionLabel(first.pattern).toLowerCase() : "venir régulièrement"
+  const subject = `Confirme : ${several ? "venir régulièrement" : action} — ${d.eventTitle}`
+  const slot = (x: ConfirmItem) => {
+    const rhythm = seriesRhythm(x.pattern)
+    return `${rhythm[0].toUpperCase()}${rhythm.slice(1)} de ${x.startTime} à ${x.endTime} (${x.roleName}), jusqu'au ${seriesUntil(x.until, EPOCH)}.`
+  }
+  const label = (x: ConfirmItem) => `Confirmer : ${seriesActionLabel(x.pattern).toLowerCase()}${several ? seriesSlotHint(x) : ""}`
+  const intro = several
+    ? `En t'inscrivant pour ${d.eventTitle}, tu as demandé à revenir régulièrement.`
+    : `En t'inscrivant pour ${d.eventTitle}, tu as demandé à ${first ? seriesActionLabel(first.pattern).toLowerCase() : "revenir régulièrement"}.`
+  const note = several
+    ? "Pour l'instant, seules les dates choisies sur le formulaire sont retenues. Chaque bouton ouvre ta page : vérifie les dates, puis confirme."
+    : "Pour l'instant, seule la date choisie sur le formulaire est retenue. Le bouton ouvre ta page : vérifie les dates, puis confirme."
+  const ignore = "Ce n'est pas toi, ou tu as changé d'avis ? Ignore cet email : rien d'autre ne sera réservé."
+
+  const text = [
+    `Bonjour ${firstName},`,
+    ``,
+    intro,
+    ``,
+    ...items.flatMap((x) => [
+      slot(x),
+      `${label(x)} :`,
+      seriesConfirmUrl(d.orgSlug, x.editToken, x.registrationId),
+      ``,
+    ]),
+    note,
+    ``,
+    ignore,
+  ].join("\n")
+
+  const html = wrap(`
+    <h2 style="margin:0 0 0.5em">Bonjour ${escapeHtml(firstName)},</h2>
+    <p style="color:#333">${escapeHtml(intro)}</p>
+    ${items.map((x) => {
+      const url = seriesConfirmUrl(d.orgSlug, x.editToken, x.registrationId)
+      return `<div style="margin:1.25em 0">
+      <p style="color:#333;margin:0 0 0.75em">${escapeHtml(slot(x))}</p>
+      <p style="margin:0">${btn(url, escapeHtml(label(x)))}</p>
+      <p style="color:#555;font-size:12px;margin:0.5em 0 0;word-break:break-all"><a href="${escapeHtml(url)}" style="color:#1d4ed8;text-decoration:underline">${escapeHtml(url)}</a></p>
+    </div>`
+    }).join("")}
+    <p style="color:#555">${escapeHtml(note)}</p>
+    <p style="color:#555">${escapeHtml(ignore)}</p>
+  `, `${intro} Confirme depuis ta page.`)
 
   return { subject, html, text }
 }

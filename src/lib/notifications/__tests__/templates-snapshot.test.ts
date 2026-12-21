@@ -554,6 +554,30 @@ const cases: [string, NotificationPayload][] = [
       dates: [{ day: "2026-08-01", outcome: "requested", reason: null }],
     },
   }],
+  // #1921: « Venir chaque mardi » ticked without proof of the address, one slot then two.
+  ["series_confirm", {
+    kind: "series_confirm",
+    recipient,
+    data: {
+      volunteerName: "Lukas Meier",
+      eventTitle: tricky,
+      orgSlug: "rhone",
+      items: [{ registrationId: "reg-1", editToken: "tok-lukas-0001", pattern: { weekdays: [2], everyWeeks: 1, monthWeeks: [] }, roleName: "Caisse", startTime: "17:00", endTime: "20:00", until: "2027-06-29" }],
+    },
+  }],
+  ["series_confirm (two slots)", {
+    kind: "series_confirm",
+    recipient,
+    data: {
+      volunteerName: "Lukas Meier",
+      eventTitle: "Épicerie",
+      orgSlug: "rhone",
+      items: [
+        { registrationId: "reg-1", editToken: "tok-lukas-0001", pattern: { weekdays: [2], everyWeeks: 1, monthWeeks: [] }, roleName: "Caisse", startTime: "17:00", endTime: "20:00", until: "2027-06-29" },
+        { registrationId: "reg-2", editToken: "tok-lukas-0002", pattern: { weekdays: [6], everyWeeks: 1, monthWeeks: [1] }, roleName: "Réception", startTime: "09:00", endTime: "12:00", until: "2027-06-26" },
+      ],
+    },
+  }],
   ["availability_changed", {
     kind: "availability_changed",
     recipient: { email: "org-admin@example.org", name: "Camille" },
@@ -940,6 +964,7 @@ describe("render — snapshot of every notification kind", () => {
       availability_request: true,
       availability_changed: true,
       series_recap: true,
+      series_confirm: true,
     }
     const covered = new Set(cases.map(([, p]) => p.kind))
     expect([...covered].sort()).toEqual(Object.keys(all).sort())

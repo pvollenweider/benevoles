@@ -471,10 +471,12 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     [event, selectedShifts, myShiftIds],
   )
   // One box per rule and slot among the added shifts; a key no longer offered is never sent.
-  // Offered only where the sign-up can keep it (#1921): an address to confirm by email, or one
-  // proven by the personal link or a member invite. Otherwise the server could store nothing.
-  const seriesHonoured = !previewEventId && (event?.requireEmailConfirmation === true || !!sessionToken || !!inviteToken)
-  const seriesChoices = useMemo(() => (seriesHonoured ? signupSeriesChoices(addedShifts) : []), [seriesHonoured, addedShifts])
+  // Offered to everyone but the preview (#1921). With an address to confirm by email, or one proven
+  // by the personal link or a member invite, the sign-up keeps it; otherwise a separate email asks
+  // to confirm it, and the box says so.
+  const seriesOffered = !previewEventId
+  const seriesNeedsEmail = !(event?.requireEmailConfirmation === true || !!sessionToken || !!inviteToken)
+  const seriesChoices = useMemo(() => (seriesOffered ? signupSeriesChoices(addedShifts) : []), [seriesOffered, addedShifts])
   const seriesShiftIds = seriesChoices.filter((c) => seriesChecked.has(c.key)).map((c) => c.shiftId)
 
   // The protection's limits (#1171) the selection would break: read with the confirm button.
@@ -1773,6 +1775,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                     required consent, so it never reads as one of the required boxes. */}
                 <SignupSeriesOption
                   choices={seriesChoices}
+                  confirmByEmail={seriesNeedsEmail}
                   checked={seriesChecked}
                   onChange={(key, on) => setSeriesChecked((prev) => { const next = new Set(prev); if (on) next.add(key); else next.delete(key); return next })}
                 />

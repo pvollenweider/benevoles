@@ -6,6 +6,7 @@ import "@testing-library/jest-dom/vitest"
 import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react"
 import SeriesOfferPanel from "@/components/public/SeriesOfferPanel"
 import MySeriesCard from "@/components/public/MySeriesCard"
+import SignupSeriesOption from "@/components/public/SignupSeriesOption"
 import type { PageSeries, PageSeriesDate, SeriesOffer } from "@/lib/registration-series-copy"
 
 // Series of dates on « Mes inscriptions » (#1921): the offer panel previews before it signs up,
@@ -13,7 +14,7 @@ import type { PageSeries, PageSeriesDate, SeriesOffer } from "@/lib/registration
 
 const TOKEN = "tok-claire-0001"
 const pattern = { weekdays: [2], everyWeeks: 1, monthWeeks: [] }
-const offer: SeriesOffer = { registrationId: "r1", pattern, roleName: "Caisse", startTime: "17:00", endTime: "20:00", firstDay: "2031-03-04", ruleUntil: "2031-05-06" }
+const offer: SeriesOffer = { registrationId: "r1", ruleId: "rule1", pattern, roleName: "Caisse", startTime: "17:00", endTime: "20:00", firstDay: "2031-03-04", ruleUntil: "2031-05-06" }
 const json = (body: unknown, status = 200) => ({ ok: status >= 200 && status < 300, status, json: async () => body })
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers() })
@@ -134,5 +135,40 @@ describe("series fixes after review", () => {
   it("does not promise to cancel a date held outside this series", () => {
     renderCard({ stopOpen: true, seriesOf: (id) => (id === "r-2031-03-11" ? null : "s1") })
     expect(screen.getByRole("alertdialog")).toHaveTextContent("1 prochaine date sera annulée")
+  })
+})
+
+describe("series asked without proof of the address (#1921)", () => {
+  const preview = () => vi.stubGlobal("fetch", vi.fn(async () => json({ preview: { total: 3, free: 2, waiting: 0, full: 0, mine: 1 } })))
+
+  it("opened from the email: says why, takes focus and scrolls to itself once", async () => {
+    preview()
+    const scroll = vi.fn()
+    Element.prototype.scrollIntoView = scroll
+    render(<SeriesOfferPanel token={TOKEN} offer={offer} arrival onClose={() => undefined} onCreated={() => undefined} />)
+    expect(screen.getByRole("heading", { name: "Venir chaque mardi" })).toHaveFocus()
+    expect(screen.getByText(/^Tu l'as demandé en t'inscrivant pour le mardi 4 mars/)).toBeInTheDocument()
+    expect(scroll).toHaveBeenCalledTimes(1)
+    await screen.findByText(/^3 dates :/)
+  })
+
+  it("never takes focus from someone already acting on the page", async () => {
+    preview()
+    render(<><button>ailleurs</button><SeriesOfferPanel token={TOKEN} offer={offer} arrival focusOnMount={false} onClose={() => undefined} onCreated={() => undefined} /></>)
+    expect(screen.getByRole("heading", { name: "Venir chaque mardi" })).not.toHaveFocus()
+    await screen.findByText(/^3 dates :/)
+  })
+
+  it("opened from its trigger: no intro line", async () => {
+    preview()
+    render(<SeriesOfferPanel token={TOKEN} offer={offer} onClose={() => undefined} onCreated={() => undefined} />)
+    expect(screen.queryByText(/^Tu l'as demandé en t'inscrivant/)).toBeNull()
+    await screen.findByText(/^3 dates :/)
+  })
+
+  it("the form's box says the series waits for a separate email", () => {
+    const choice = { key: "rule1", shiftId: "s1", offer: { key: "rule1", weekdays: [2], everyWeeks: 1, monthWeeks: [], until: "2031-05-06" }, slot: { roleName: "Caisse", startTime: "17:00", endTime: "20:00" } }
+    render(<SignupSeriesOption choices={[choice]} confirmByEmail checked={new Set()} onChange={() => undefined} />)
+    expect(screen.getByRole("checkbox", { name: /Venir chaque mardi/ })).toHaveAccessibleDescription(/Tu la confirmeras depuis un email séparé/)
   })
 })

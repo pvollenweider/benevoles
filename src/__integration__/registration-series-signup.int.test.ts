@@ -148,13 +148,30 @@ describe.skipIf(!url)("series asked at the public sign-up (#1921)", () => {
     expect(rows.filter((r) => r.id !== mine.id).map((r) => r.status)).toEqual(["stopped"])
   })
 
-  it("stores no series without proof and without confirmation by email", async () => {
+  it("stores no series without proof and without confirmation by email, and emails a link to confirm it", async () => {
     const { event, shifts } = await setup()
     await prisma.event.update({ where: { id: event.id }, data: { requireEmailConfirmation: false } })
     const res = await signup(event.id, [shifts[0].id], `${tag}-e@example.org`, [shifts[0].id])
     expect(res.status).toBe(201)
     expect((await res.json()).editToken).toBeNull()
     expect(await prisma.registrationSeries.count({ where: { eventId: event.id } })).toBe(0)
+    const reg = await prisma.registration.findFirstOrThrow({ where: { eventId: event.id, shiftId: shifts[0].id } })
+    const [ask] = await prisma.notificationOutbox.findMany({ where: { organizationId: orgId, dedupeKey: `series_confirm:${reg.id}` } })
+    const items = (ask?.payload as { data: { items: { registrationId: string; editToken: string; until: string }[] } }).data.items
+    expect(items).toHaveLength(1)
+    expect(items[0]).toMatchObject({ registrationId: reg.id, until: "2031-12-31" })
+    // The link is the registration's own personal link.
+    expect((await prisma.registration.findFirst({ where: registrationToken.where(items[0].editToken), select: { id: true } }))?.id).toBe(reg.id)
+  })
+
+  it("asks nothing for the rule's last date, nor when the box was not ticked", async () => {
+    const { event, rule, shifts } = await setup()
+    await prisma.event.update({ where: { id: event.id }, data: { requireEmailConfirmation: false } })
+    await prisma.shiftRecurrence.update({ where: { id: rule.id }, data: { untilDate: shifts[2].date } })
+    expect((await signup(event.id, [shifts[2].id], `${tag}-g@example.org`, [shifts[2].id])).status).toBe(201)
+    expect((await signup(event.id, [shifts[0].id], `${tag}-h@example.org`, [])).status).toBe(201)
+    const regs = await prisma.registration.findMany({ where: { eventId: event.id }, select: { id: true } })
+    expect(await prisma.notificationOutbox.count({ where: { dedupeKey: { in: regs.map((r) => `series_confirm:${r.id}`) } } })).toBe(0)
   })
 
   it("a pending series at the new start never keeps an active one from moving there", async () => {

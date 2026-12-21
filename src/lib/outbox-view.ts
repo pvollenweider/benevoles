@@ -176,6 +176,7 @@ export const KIND_LABELS: Record<NotificationKind, string> = {
   availability_request: "Demande de disponibilités à un membre",
   availability_changed: "Disponibilités corrigées après la publication des affectations",
   series_recap: "Nouvelles dates d'une série « Venir chaque … »",
+  series_confirm: "Confirmation d'une série « Venir chaque … » demandée sans preuve de l'adresse",
 }
 
 export function kindLabel(kind: string): string {

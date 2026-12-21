@@ -71,7 +71,7 @@ import { orgBaseUrl } from "@/lib/urls"
 import { hashToken } from "@/lib/token-hash"
 import { confirmationDeadlineLabel, emailConfirmationAnswer, noticeConfirmationSummary, pendingConfirmationSummary } from "@/lib/signup-confirmation"
 import { SIGNUP_ATTEMPTS, uniqueViolationStep } from "@/lib/signup-retry"
-import { createPendingSeries, createSeriesAtSignup, seriesSlots, SIGNUP_SERIES_MAX } from "@/lib/registration-series-signup"
+import { createPendingSeries, createSeriesAtSignup, seriesConfirmPayload, seriesSlots, SIGNUP_SERIES_MAX } from "@/lib/registration-series-signup"
 import { findPendingSignupConfirmation, newSignupConfirmationToken, pendingSignupConfirmationShiftIds, replacePendingSignupConfirmation } from "@/lib/signup-confirmation-server"
 import { recordTokenMiss, tokenLookupsBlocked } from "@/lib/token-rate-limit"
 import { contactPhone } from "@/lib/contact-phone"
@@ -649,6 +649,15 @@ export async function POST(req: Request) {
             now: new Date(),
           })
           if (dueId) outboxIds.push(dueId)
+        }
+        // « Venir chaque mardi » without proof of the address (#1921): nothing stored; an email asks
+        // the owner of the address to confirm it from their page, with the sign-up's other emails.
+        if (!proven && seriesShiftIds.length > 0) {
+          const ask = await seriesConfirmPayload(tx, {
+            eventId, eventTitle: event.title, orgSlug: event.organization.slug, organizationId: event.organizationId,
+            volunteer: { id: volunteerId, email, firstName, lastName }, registrations: created, shiftIds: seriesShiftIds, tokens,
+          })
+          if (ask) outboxIds.push(...await enqueueNotifications([ask], tx, { organizationId: event.organizationId }))
         }
         // Shift roster (#1068): the box counts only when the event offers it, and makes the name
         // visible only with proof of the address (the personal link, a member invite); otherwise

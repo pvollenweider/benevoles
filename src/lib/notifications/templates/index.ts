@@ -23,7 +23,7 @@ import { renderSectorLeaderWithdrawalDigest, renderWithdrawalAdminDigest } from 
 import { renderAnswersChanged, renderSectorLeaderAnswersChanged } from "./answers-changed"
 import { renderAvailabilityRequest } from "./availability"
 import { renderAvailabilityChanged } from "./availability-changed"
-import { renderSeriesRecap } from "./series"
+import { renderSeriesConfirm, renderSeriesRecap } from "./series"
 import { renderShiftSwapApplied, renderShiftSwapApprovalNeeded, renderShiftSwapEnded, renderShiftSwapOffered } from "./shift-swaps"
 
 export type { RenderedEmail } from "./shared"
@@ -75,6 +75,8 @@ function renderKind(payload: NotificationPayload): RenderedEmail {
       return renderWaitlistConfirmation(payload)
     case "series_recap":
       return renderSeriesRecap(payload)
+    case "series_confirm":
+      return renderSeriesConfirm(payload)
     case "waitlist_offered":
       return renderWaitlistOffered(payload)
     case "sector_leader_invite":

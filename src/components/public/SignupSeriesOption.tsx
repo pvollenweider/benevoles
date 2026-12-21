@@ -12,8 +12,10 @@ import type { SignupSeriesChoice } from "@/lib/public-series-offer"
  * box's name (two rules on the same day stay apart), the end date and how to stop in its
  * description, always visible. Never invalid, so no error wiring.
  */
-export default function SignupSeriesOption({ choices, checked, onChange }: {
+export default function SignupSeriesOption({ choices, confirmByEmail = false, checked, onChange }: {
   choices: SignupSeriesChoice[]
+  /** The address is not proven: the series waits for a click in a separate email, said in the description. */
+  confirmByEmail?: boolean
   checked: Set<string>
   onChange: (key: string, on: boolean) => void
 }) {
@@ -36,7 +38,7 @@ export default function SignupSeriesOption({ choices, checked, onChange }: {
             <span className="text-gray-600">{seriesSlotHint(c.slot)}</span>
           </span>
         </label>
-        <p id={`${id}-hint`} className="pl-7 mt-1 text-xs text-gray-600">{signupSeriesHint(c.offer.until)}</p>
+        <p id={`${id}-hint`} className="pl-7 mt-1 text-xs text-gray-600">{signupSeriesHint(c.offer.until, { confirmByEmail })}</p>
       </div>
     )
   })

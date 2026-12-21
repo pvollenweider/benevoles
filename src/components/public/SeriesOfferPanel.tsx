@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { announce } from "@/lib/announce"
 import { requireTokenPath } from "@/lib/token-path"
+import { seriesArrivalIntro } from "@/lib/series-arrival"
 import {
   SERIES_LATER_TEXT, seriesActionLabel, seriesCommitText, seriesConfirmLabel, seriesPreviewText, seriesUntil,
   type PreviewCounts, type SeriesOffer,
@@ -23,9 +24,13 @@ export type SeriesCreated = { seriesId: string; produced: { registered: number; 
 
 export const seriesPanelId = (registrationId: string) => `series-offer-${registrationId}`
 
-export default function SeriesOfferPanel({ token, offer, onClose, onCreated }: {
+export default function SeriesOfferPanel({ token, offer, arrival = false, focusOnMount = true, onClose, onCreated }: {
   token: string
   offer: SeriesOffer
+  /** Opened by the link of the email « Confirme : venir … » (#1921): says why, and is scrolled to. */
+  arrival?: boolean
+  /** False when the page opened it while the person was already doing something else. */
+  focusOnMount?: boolean
   onClose: () => void
   onCreated: (created: SeriesCreated) => void
 }) {
@@ -39,7 +44,17 @@ export default function SeriesOfferPanel({ token, offer, onClose, onCreated }: {
   const [alertText, setAlertText] = useState("")
   const endInputRef = useRef<HTMLInputElement>(null)
 
-  useLayoutEffect(() => { headingRef.current?.focus() }, [])
+  useLayoutEffect(() => {
+    const heading = headingRef.current
+    if (!heading || !focusOnMount) return
+    if (!arrival) { heading.focus(); return }
+    // From the email: focus without the browser's own jump, then one scroll to the panel's top.
+    heading.focus({ preventScroll: true })
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    document.getElementById(id)?.scrollIntoView?.({ block: "start", behavior: reduce ? "auto" : "smooth" })
+    // Mount only: a later change of these props never moves focus again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   // A day typed by hand is only valid inside the rule: checked here for the message, again by the server.
   const endInvalid = customEnd && untilDay !== "" && (untilDay < offer.firstDay || untilDay > offer.ruleUntil)
@@ -118,9 +133,10 @@ export default function SeriesOfferPanel({ token, offer, onClose, onCreated }: {
         // Escape in the date field belongs to its picker, not to the panel.
         if (e.key === "Escape" && !sending && !(e.target instanceof HTMLInputElement)) { e.preventDefault(); onClose() }
       }}
-      className="mt-3 rounded-lg border border-blue-200 bg-blue-50 p-3 space-y-3 text-sm text-gray-900"
+      className="mt-3 scroll-mt-6 rounded-lg border border-blue-200 bg-blue-50 p-3 space-y-3 text-sm text-gray-900"
     >
       <h3 id={`${id}-title`} ref={headingRef} tabIndex={-1} className="font-semibold focus:outline-none">{label}</h3>
+      {arrival && <p>{seriesArrivalIntro(offer.firstDay)}</p>}
       <p>{seriesCommitText(offer.pattern, offer, until)}</p>
 
       <div role="status" className="text-gray-800">
