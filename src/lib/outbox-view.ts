@@ -175,6 +175,7 @@ export const KIND_LABELS: Record<NotificationKind, string> = {
   shift_swap_approval_needed: "Échange de créneaux à valider, aux organisateurs",
   availability_request: "Demande de disponibilités à un membre",
   availability_changed: "Disponibilités corrigées après la publication des affectations",
+  series_recap: "Nouvelles dates d'une série « Venir chaque … »",
 }
 
 export function kindLabel(kind: string): string {

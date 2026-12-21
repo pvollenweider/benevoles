@@ -26,6 +26,10 @@ import { expireSwapRequests } from "@/lib/shift-swap-server"
 import { queueCustomRuleReminders } from "@/lib/reminder-rules-server"
 import { claimReminderGroup, releaseReminderGroup } from "@/lib/reminder-claims"
 import { formatCalendarDay } from "@/lib/utils"
+import { runSeriesPasses } from "@/lib/registration-series-job"
+
+/** The series step stops taking series after four minutes; the rest come first next hour. */
+const SERIES_RUN_BUDGET_MS = 4 * 60 * 1000
 
 export const dynamic = "force-dynamic"
 
@@ -297,5 +301,12 @@ async function run(req: Request) {
     outboxStatus,
   }
   })
-  return NextResponse.json(summary)
+  // Series of dates (#1921): the dates opened since the last pass, and one recap email each. A step
+  // of its own, recorded apart (health page), after the reminders, within its own time budget; a
+  // failure never takes the reminders' result with it. Its recap emails leave with the next outbox run.
+  const series = await recordJobRun("series", () => runSeriesPasses({ budgetMs: SERIES_RUN_BUDGET_MS })).catch((e) => {
+    reportError("registration_series.cron")(e)
+    return null
+  })
+  return NextResponse.json({ ...summary, series })
 }

@@ -535,6 +535,8 @@
    "untilDay": "keep",
    "status": "keep",
    "stoppedAt": "keep",
+   "lastPassAt": "keep",
+   "leaseUntil": "keep",
    "reminderMode": "keep",
    "source": "keep",
    "charterAcceptedHash": "keep",

@@ -76,8 +76,11 @@ class StopPass extends Error {
  * each day is produced once. Returns what this pass wrote; telling the person is the caller's job
  * (RegistrationSeriesDate.notifiedAt), so one recap covers a whole pass.
  */
-export async function materializeSeries(seriesId: string, opts: { now?: Date } = {}): Promise<MaterializeResult> {
+export async function materializeSeries(seriesId: string, opts: { now?: Date; silent?: boolean } = {}): Promise<MaterializeResult> {
   const now = opts.now ?? new Date()
+  // The creation pass is told on the page: its dates are logged as already notified, in the same
+  // commit as each date, so a crash in between never turns them into a recap email (#1921).
+  const notifiedAt = opts.silent ? now : null
   const series = await prisma.registrationSeries.findUnique({
     where: { id: seriesId },
     select: {
@@ -117,7 +120,7 @@ export async function materializeSeries(seriesId: string, opts: { now?: Date } =
   const dates: SeriesDateResult[] = []
   for (const shift of candidates) {
     try {
-      const result = await prisma.$transaction((tx) => produceDate(tx, { series, event, shift, timeZone }), SERIES_DATE_TRANSACTION)
+      const result = await prisma.$transaction((tx) => produceDate(tx, { series, event, shift, timeZone, notifiedAt }), SERIES_DATE_TRANSACTION)
       if (result) dates.push(result)
     } catch (e) {
       if (e instanceof StopPass) {
@@ -160,6 +163,7 @@ async function produceDate(tx: SignupTx, input: {
   event: { id: string; organizationId: string; overlapsAllowed: boolean }
   shift: { id: string; date: Date; startTime: string; endTime: string; label: string; roleName: string; minAge: number | null }
   timeZone: string
+  notifiedAt: Date | null
 }): Promise<SeriesDateResult | null> {
   const { series, event, shift, timeZone } = input
   const eventId = series.eventId
@@ -195,7 +199,7 @@ async function produceDate(tx: SignupTx, input: {
 
   const write = async (result: Omit<SeriesDateResult, "day" | "shiftId">): Promise<SeriesDateResult> => {
     await tx.registrationSeriesDate.create({
-      data: { seriesId: series.id, day: shift.date, outcome: result.outcome, reason: result.reason ?? null, registrationId: result.registrationId ?? null },
+      data: { seriesId: series.id, day: shift.date, outcome: result.outcome, reason: result.reason ?? null, registrationId: result.registrationId ?? null, notifiedAt: input.notifiedAt },
     })
     return { day, shiftId: shift.id, ...result }
   }

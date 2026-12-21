@@ -19,6 +19,8 @@ export const JOBS = {
   // Alert to the organisers when someone expected soon has a refused address (#1476): run at the
   // end of the bounce cron; its start time is where the next run's window begins.
   "address-alerts": { label: "Alertes d'adresse refusée", maxAgeHours: 1 },
+  // Series of dates (#1921): a step of the hourly reminders cron, recorded on its own.
+  series: { label: "Séries de dates", maxAgeHours: 2 },
   cleanup: { label: "Nettoyage nocturne", maxAgeHours: 26 },
   backup: { label: "Sauvegarde chiffrée", maxAgeHours: 26 },
   "backup-offsite": { label: "Copie hors site", maxAgeHours: 26 },

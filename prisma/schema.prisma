@@ -2287,6 +2287,10 @@ model RegistrationSeries {
   // "pending" (address not proven yet, nothing produced), "active" or "stopped".
   status              String    @default("active")
   stoppedAt           DateTime?
+  // Scheduled production (#1921): when the hourly pass last took this series (oldest first, so
+  // none waits behind the others), and until when a pass holds it (a crashed pass frees it then).
+  lastPassAt          DateTime?
+  leaseUntil          DateTime?
   // Reminders for its dates (#1933): null = the event's default, else "none", "eve" or "monthly".
   reminderMode        String?
   // "public_form" or "admin_manual", as a registration.
@@ -2309,6 +2313,7 @@ model RegistrationSeries {
   @@index([volunteerId])
   @@index([recurrenceId])
   @@index([status])
+  @@index([status, lastPassAt])
 }
 
 // What the series did for one day (#1921): its stable identity, so a date is produced once and a
