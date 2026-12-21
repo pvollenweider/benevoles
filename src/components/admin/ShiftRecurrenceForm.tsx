@@ -17,8 +17,8 @@ import { normalizeTime } from "@/lib/shifts-admin"
 import { isValidClock } from "@/lib/shift-time"
 import { fmtDuration } from "@/lib/signup-recap"
 import {
-  describeWeekdays, generateRecurrence, HOLIDAY_CALENDARS, recurrenceIssue, WEEKDAYS,
-  type HolidayCalendar, type RecurrenceInput, type Weekday,
+  describeWeekdays, generateRecurrence, HOLIDAY_CALENDARS, MONTH_WEEKS, recurrenceIssue, WEEKDAYS,
+  type HolidayCalendar, type MonthWeek, type RecurrenceInput, type Weekday,
 } from "@/lib/shift-recurrence"
 import type { AdminShift } from "./AdminDayTimeline"
 import type { AdminRecurrence } from "./shifts/types"
@@ -32,20 +32,29 @@ const PREVIEW_DATES = 8
 /** The live summary waits this long after the last change, so it isn't re-read at each keystroke. */
 const LIVE_SUMMARY_DELAY_MS = 500
 
-type Field = "roleName" | "from" | "until" | "weekdays" | "startTime" | "endTime" | "capacity"
-const REQUIRED: readonly Field[] = ["roleName", "from", "until", "weekdays", "startTime", "endTime", "capacity"]
+type Field = "roleName" | "from" | "until" | "weekdays" | "monthWeeks" | "startTime" | "endTime" | "capacity"
+const REQUIRED: readonly Field[] = ["roleName", "from", "until", "weekdays", "monthWeeks", "startTime", "endTime", "capacity"]
 const FIELD_ERRORS: Record<Field, string> = {
   roleName: "Indiquez le poste.",
   from: "Choisissez la date de début.",
   until: "Choisissez la date de fin.",
   weekdays: "Choisissez au moins un jour de la semaine.",
+  monthWeeks: "Choisissez au moins une semaine du mois : 1er, 2e, 3e, 4e ou dernier.",
   startTime: "Indiquez l'heure de début au format HH:MM (par exemple 14:00).",
   endTime: "Indiquez l'heure de fin au format HH:MM (par exemple 18:00).",
   capacity: "Indiquez au moins une personne par créneau.",
 }
 const FIELD_NOUNS: Record<Field, string> = {
-  roleName: "le poste", from: "la date de début", until: "la date de fin", weekdays: "les jours", startTime: "l'heure de début", endTime: "l'heure de fin", capacity: "le nombre de personnes",
+  roleName: "le poste", from: "la date de début", until: "la date de fin", weekdays: "les jours", monthWeeks: "les semaines du mois", startTime: "l'heure de début", endTime: "l'heure de fin", capacity: "le nombre de personnes",
 }
+
+/** The three rhythms of a rule (#1920): every week, every other week, some weeks of the month. */
+type Rhythm = "weekly" | "biweekly" | "monthly"
+const RHYTHMS: { value: Rhythm; label: string }[] = [
+  { value: "weekly", label: "Chaque semaine" },
+  { value: "biweekly", label: "Une semaine sur deux" },
+  { value: "monthly", label: "Certains jours du mois" },
+]
 
 /** Long weekday, never « ven. »: an abbreviation is read letter by letter by screen readers. */
 const fmtDay = (iso: string) =>
@@ -66,7 +75,7 @@ type Props = {
 }
 
 /**
- * « Répéter chaque semaine » (#866): a permanence described once (days of the week, hours, period)
+ * « Répéter un créneau » (#866, #1920): a permanence described once (days, rhythm, hours, period)
  * gives every date, public holidays and closures left out, previewed before creation. Same
  * generator as the API (src/lib/shift-recurrence.ts).
  */
@@ -89,7 +98,12 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
   const [from, setFrom] = useState(eventStart)
   const [until, setUntil] = useState(eventEnd)
   const [weekdays, setWeekdays] = useState<Weekday[]>([])
-  const [everyWeeks, setEveryWeeks] = useState<1 | 2>(1)
+  const [rhythm, setRhythm] = useState<Rhythm>("weekly")
+  // Kept when the rhythm goes back to weekly, so a misclick does not lose it; sent only when monthly.
+  const [monthWeeksChoice, setMonthWeeksChoice] = useState<MonthWeek[]>([])
+  const monthly = rhythm === "monthly"
+  const everyWeeks: 1 | 2 = rhythm === "biweekly" ? 2 : 1
+  const monthWeeks: MonthWeek[] = monthly ? monthWeeksChoice : []
   const [startTime, setStartTime] = useState("")
   const [endTime, setEndTime] = useState("")
   const [slotChoice, setSlotChoice] = useState(WHOLE_RANGE)
@@ -113,6 +127,7 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
     from: !from,
     until: !until,
     weekdays: weekdays.length === 0,
+    monthWeeks: monthly && monthWeeksChoice.length === 0,
     startTime: !isValidClock(startTime),
     endTime: !isValidClock(endTime),
     capacity: !(Number(capacity) >= 1),
@@ -121,7 +136,7 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
   const complete = missingFields.length === 0
   const rangeMinutes = complete && startTime !== endTime ? toMinEnd(endTime, startTime) - toMin(startTime) : 0
   const slotMinutes = slotChoice === WHOLE_RANGE ? rangeMinutes : slotChoice
-  const input: RecurrenceInput = { from, until, weekdays, everyWeeks, startTime, endTime, slotMinutes, breakMinutes: 0, holidays, closures }
+  const input: RecurrenceInput = { from, until, weekdays, everyWeeks, monthWeeks, startTime, endTime, slotMinutes, breakMinutes: 0, holidays, closures }
   const issue = complete ? recurrenceIssue(input, { start: eventStart, end: eventEnd }) : null
   const problem = issue?.message ?? null
   const preview = complete && !problem ? generateRecurrence(input) : null
@@ -129,6 +144,12 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
 
   function toggleWeekday(w: Weekday) {
     setWeekdays((prev) => prev.includes(w) ? prev.filter((x) => x !== w) : [...prev, w].sort(compareNumbers))
+  }
+
+  function toggleMonthWeek(m: MonthWeek) {
+    // Kept in calendar order, « dernier » last, as the preview says them.
+    const order = MONTH_WEEKS.map((x) => x.value)
+    setMonthWeeksChoice((prev) => prev.includes(m) ? prev.filter((x) => x !== m) : [...prev, m].sort((a, b) => order.indexOf(a) - order.indexOf(b)))
   }
 
   function addClosure() {
@@ -169,13 +190,14 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
     if (!complete) {
       flushSync(() => setAttempted(true))
       const first = missingFields[0]
-      document.getElementById(first === "weekdays" ? `${id}-wd-1` : fieldId(first))?.focus()
+      document.getElementById(first === "weekdays" ? `${id}-wd-1` : first === "monthWeeks" ? `${id}-mw-1` : fieldId(first))?.focus()
       return
     }
     if (issue || !preview) {
       // Not silent (#866 review): the message is an alert, and focus goes to the field to fix.
       flushSync(() => setAttempted(true))
       const target = issue?.field === "weekdays" ? `${id}-wd-1`
+        : issue?.field === "monthWeeks" ? `${id}-mw-1`
         : issue?.field === "closures" ? `${id}-closure`
         : issue?.field ? fieldId(issue.field)
         : summaryId
@@ -189,7 +211,7 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        eventId, roleName: sentRole, label: label.trim() || undefined, from, until, weekdays, everyWeeks,
+        eventId, roleName: sentRole, label: label.trim() || undefined, from, until, weekdays, everyWeeks, monthWeeks,
         startTime, endTime, slotMinutes, breakMinutes: 0, capacity: Number(capacity), holidays, closures,
         waitlistEnabled, requiresApproval, displayOrder: resolveNewShiftDisplayOrder(existingShifts, sentRole, 0),
         ...(sector.send ? { sectorId: sector.sectorId } : {}),
@@ -222,7 +244,7 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
 
   const summary = !complete
     ? "Renseignez le poste, la période, les jours et les heures pour voir les dates."
-    : problem ?? `Aperçu : ${describeWeekdays(weekdays, everyWeeks)} de ${startTime} à ${endTime}, ${days.length} date${days.length > 1 ? "s" : ""}, ${shiftCount} créneau${shiftCount > 1 ? "x" : ""}${slotChoice !== WHOLE_RANGE ? ` de ${fmtDuration(slotChoice)}` : ""}, ${people} personne${people > 1 ? "s" : ""} par créneau${skippedCount > 0 ? `, ${skippedCount} date${skippedCount > 1 ? "s" : ""} exclue${skippedCount > 1 ? "s" : ""}` : ""}${inSector}.`
+    : problem ?? `Aperçu : ${describeWeekdays(weekdays, everyWeeks, monthWeeks)} de ${startTime} à ${endTime}, ${days.length} date${days.length > 1 ? "s" : ""}, ${shiftCount} créneau${shiftCount > 1 ? "x" : ""}${slotChoice !== WHOLE_RANGE ? ` de ${fmtDuration(slotChoice)}` : ""}, ${people} personne${people > 1 ? "s" : ""} par créneau${skippedCount > 0 ? `, ${skippedCount} date${skippedCount > 1 ? "s" : ""} exclue${skippedCount > 1 ? "s" : ""}` : ""}${inSector}.`
 
   // The visible summary follows each keystroke; the announced one waits for a pause.
   useEffect(() => {
@@ -234,10 +256,10 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
     <section id={panelId} aria-labelledby={`${id}-title`} className="bg-white rounded-2xl border border-blue-200 p-5 space-y-4">
       <div>
         <h2 id={`${id}-title`} ref={headingRef} tabIndex={-1} className="font-semibold text-gray-800 focus:outline-none">
-          Répéter un créneau chaque semaine
+          Répéter un créneau
         </h2>
         <p className="text-xs text-gray-600 mt-0.5">
-          Pour une permanence qui revient (mercredi après-midi, samedi matin…) : décrivez-la une fois, toutes les dates de la période sont créées, jours fériés et fermetures exclus. Chaque date reste modifiable ensuite.
+          Pour une permanence qui revient (chaque mercredi après-midi, le 2e samedi du mois…) : décrivez-la une fois, toutes les dates de la période sont créées, jours fériés et fermetures exclus. Chaque date reste modifiable ensuite.
           <span aria-hidden="true">{" "}Les champs marqués d&apos;un astérisque (*) sont obligatoires.</span>
         </p>
       </div>
@@ -299,15 +321,31 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
 
       <fieldset>
         <legend className="block text-xs font-medium text-gray-600 mb-1">Rythme</legend>
-        <div className="flex flex-wrap gap-4">
-          {([1, 2] as const).map((n) => (
-            <label key={n} htmlFor={`${id}-every-${n}`} className="inline-flex items-center gap-2 min-h-11 text-sm text-gray-800">
-              <input id={`${id}-every-${n}`} type="radio" name={`${id}-every`} checked={everyWeeks === n} onChange={() => setEveryWeeks(n)} className="h-4 w-4 border-gray-500 text-blue-600 focus:ring-2 focus:ring-blue-500" />
-              {n === 1 ? "Chaque semaine" : "Une semaine sur deux"}
+        <div className="flex flex-wrap gap-x-4">
+          {RHYTHMS.map((r) => (
+            <label key={r.value} htmlFor={`${id}-rhythm-${r.value}`} className="inline-flex items-center gap-2 min-h-11 text-sm text-gray-800">
+              <input id={`${id}-rhythm-${r.value}`} type="radio" name={`${id}-rhythm`} checked={rhythm === r.value} onChange={() => setRhythm(r.value)} className="h-4 w-4 border-gray-500 text-blue-600 focus:ring-2 focus:ring-blue-500" />
+              {r.label}
             </label>
           ))}
         </div>
       </fieldset>
+
+      {monthly && (
+        <fieldset aria-describedby={[`${id}-mw-hint`, ...(invalid("monthWeeks") ? [errorIdOf("monthWeeks")] : [])].join(" ")}>
+          <legend className={labelClass("monthWeeks")}>Dans le mois <span aria-hidden="true">*</span><span className="sr-only"> (au moins un choix)</span></legend>
+          <div className="flex flex-wrap gap-2">
+            {MONTH_WEEKS.map((m) => (
+              <label key={m.value} htmlFor={`${id}-mw-${m.value === -1 ? "last" : m.value}`} className="inline-flex items-center gap-2 min-h-11 px-3 rounded-xl border border-gray-300 text-sm text-gray-800 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50 cursor-pointer">
+                <input id={`${id}-mw-${m.value === -1 ? "last" : m.value}`} type="checkbox" checked={monthWeeksChoice.includes(m.value)} aria-invalid={invalid("monthWeeks") || undefined} aria-describedby={invalid("monthWeeks") ? errorIdOf("monthWeeks") : undefined} onChange={() => toggleMonthWeek(m.value)} className="h-4 w-4 rounded border-gray-500 text-blue-600 focus:ring-2 focus:ring-blue-500" />
+                {m.label}{" "}<span className="sr-only">du mois</span>
+              </label>
+            ))}
+          </div>
+          <p id={`${id}-mw-hint`} className="text-[11px] text-gray-600 mt-1">Dernier : le dernier du mois, qu&apos;il y en ait 4 ou 5.</p>
+          {fieldMessage("monthWeeks")}
+        </fieldset>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>

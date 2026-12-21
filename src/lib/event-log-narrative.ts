@@ -60,6 +60,8 @@ const FIELD_LABELS: Record<string, string> = {
   status: "statut",
   date: "date",
   startTime: "heure de début",
+  // A recurring permanence's rhythm in words (#1920).
+  rhythm: "rythme",
   endTime: "heure de fin",
   roleName: "poste",
   label: "libellé",

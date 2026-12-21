@@ -9,7 +9,7 @@ Une activité qui revient chaque semaine (épicerie participative, accueil, dist
 ## Démonstration
 
 1. Ouvrir la page des créneaux de l'événement « Épicerie de la Gare — permanences » (13 semaines à partir du lundi qui suit la prise, `scripts/seed-video-recurrence.ts`), qui a déjà la permanence « Réception des livraisons » (chaque mercredi).
-2. Ouvrir « Répéter chaque semaine ».
+2. Ouvrir « Répéter un créneau ».
 3. Poste « Caisse et accueil », mardi et jeudi, « Chaque semaine », 17:00 à 19:30, un créneau sur toute la plage, 2 personnes.
 4. Garder les jours fériés suisses proposés, ajouter la fermeture du mardi de la troisième semaine.
 5. Lire l'aperçu : résumé, dates créées, dates exclues avec leur raison.
@@ -48,8 +48,8 @@ Relecture sur main `89a884c8d58c22dda6800481e1238bdc4e219dff`, PR #1026–#1034.
 
 Narration finale de référence (génération intégrale si modifiée, même voix, sans balises de pause) :
 
-- `welcome` : Une épicerie, un accueil ou une distribution reviennent chaque semaine, toute la saison. Plutôt que de créer chaque date, décrivez la permanence une fois : toutes ses dates sont créées, jours fériés et fermetures exclus. L’événement porte la saison : ici, treize semaines. Ouvrons Répéter chaque semaine.
-- `describe` : Pour le poste, écrivons Caisse et accueil. Le texte sous le champ rappelle que les paramètres du poste s’appliquent aux nouveaux créneaux. Cochez les jours, le mardi et le jeudi, et gardez le rythme Chaque semaine ; une semaine sur deux convient par exemple à un repair café. La plage va de dix-sept heures à dix-neuf heures trente, en un seul créneau, avec deux personnes par créneau.
+- `welcome` : Une épicerie, un accueil ou une distribution reviennent chaque semaine, toute la saison. Plutôt que de créer chaque date, décrivez la permanence une fois : toutes ses dates sont créées, jours fériés et fermetures exclus. L’événement porte la saison : ici, treize semaines. Ouvrons Répéter un créneau.
+- `describe` : Pour le poste, écrivons Caisse et accueil. Le texte sous le champ rappelle que les paramètres du poste s’appliquent aux nouveaux créneaux. Cochez les jours, le mardi et le jeudi, et gardez le rythme Chaque semaine ; Certains jours du mois convient par exemple à un repair café, le deuxième samedi du mois. La plage va de dix-sept heures à dix-neuf heures trente, en un seul créneau, avec deux personnes par créneau.
 - `exclusions` : Les jours fériés suisses sont proposés d’après le fuseau horaire de l’organisation. Ajoutons une fermeture : un mardi où le local reste fermé. L’aperçu donne le nombre de dates et de créneaux, les premières dates, puis chaque date exclue avec sa raison : jour férié ou fermeture.
 - `create` : Créons les créneaux. La permanence rejoint la liste Permanences récurrentes, avec son rythme, sa période et le nombre de dates à venir. Chaque date est un créneau ordinaire : les bénévoles s’y inscrivent et reçoivent leurs rappels comme d’habitude.
 - `change` : Finalement, la caisse a besoin de trois personnes. Modifier à partir d’une date change le nombre de personnes sur toutes les dates suivantes, sans toucher aux dates passées. Si l’horaire change, les bénévoles inscrits sont prévenus par email.

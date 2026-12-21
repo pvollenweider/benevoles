@@ -1575,3 +1575,7 @@ Une mise à jour par import ne remplace plus le téléphone ni les étiquettes d
 ## « Ajouter un besoin » : choix du jour (#1599)
 
 **LAST_MINUTE_CHANGES** refilmée, READY et publiée en révision 8 : le formulaire montre le choix « Aujourd'hui » / « Demain », et le besoin est ajouté sans refus. Une première voix générée répétait un passage ; elle a été écartée et remplacée par une prise complète. [Revue](evidence/last-minute-changes-refilm-1588-1599/review.md).
+
+## À refilmer : SHIFT_RECURRENCE (#1920, 2026-12-21)
+
+Le bouton et le titre du formulaire s'appellent « Répéter un créneau » (au lieu de « Répéter chaque semaine » et « Répéter un créneau chaque semaine »), et le rythme propose un troisième choix, « Certains jours du mois », qui ouvre le groupe « Dans le mois ». Narration (scène `describe`) et sélecteurs de capture (`videos/tools/record.ts`) mis à jour dans la branche `feat/regular-activities` ; le rendu publié montre encore l'ancien libellé et deux rythmes. À régénérer depuis `main` une fois la branche fusionnée, puis `revision` et `updatedAt` dans `videos/catalog.json`.

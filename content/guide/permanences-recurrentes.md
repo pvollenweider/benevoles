@@ -2,7 +2,7 @@
 roles: [admin]
 group: preparer
 order: 45
-summary: Une permanence qui revient chaque semaine se décrit une fois ; toutes ses dates sont créées, jours fériés et fermetures exclus.
+summary: Une permanence qui revient chaque semaine ou certains jours du mois se décrit une fois ; toutes ses dates sont créées, jours fériés et fermetures exclus.
 related: [creer-une-serie-de-creneaux, configurer-les-creneaux, dupliquer-un-evenement]
 added: 2026-10-10
 legacy: []
@@ -13,7 +13,7 @@ aliases: []
 
 <!-- video: SHIFT_RECURRENCE -->
 
-Pour une activité qui revient toute l'année (l'accueil du mercredi après-midi, la distribution du samedi matin, la caisse d'une épicerie participative), cliquez sur **Répéter chaque semaine** dans la page des créneaux : vous décrivez la permanence une fois, et toutes ses dates sont créées.
+Pour une activité qui revient toute l'année (l'accueil du mercredi après-midi, la distribution du samedi matin, la caisse d'une épicerie participative, un repair café le 2e samedi du mois), cliquez sur **Répéter un créneau** dans la page des créneaux : vous décrivez la permanence une fois, et toutes ses dates sont créées.
 
 L'événement porte la période : pour une saison de septembre à juin, donnez à l'événement ces dates de début et de fin, puis ajoutez-y vos permanences.
 
@@ -28,14 +28,15 @@ Quatre modèles d'activité régulière créent un événement d'un an déjà re
 | Permanence d'accueil | Accueil le lundi, le mercredi et le vendredi de 14 h à 17 h |
 | Repair café | Accueil et réparation un samedi sur deux, l'après-midi |
 
-Les jours fériés suivent le pays de l'organisation (France ou Suisse, selon son fuseau horaire). Pour une saison plus longue, prolongez l'événement, puis ajoutez une permanence avec **Répéter chaque semaine** à partir de la date suivante.
+Les jours fériés suivent le pays de l'organisation (France ou Suisse, selon son fuseau horaire). Pour une saison plus longue, prolongez l'événement, puis ajoutez une permanence avec **Répéter un créneau** à partir de la date suivante.
 
 | Champ | Description |
 |-------|-------------|
 | Poste, libellé | Comme pour un créneau seul (voir [Configurer les créneaux](configurer-les-creneaux.md)). Si l'événement range ses postes par secteurs, un champ **Secteur** vient avant (voir [Organiser les postes par secteurs](gerer-les-postes.md#organiser-les-postes-par-secteurs)) |
 | Du, au | La période de la permanence, à l'intérieur de celle de l'événement |
 | Jours | Un ou plusieurs jours de la semaine |
-| Rythme | Chaque semaine, ou une semaine sur deux (à partir de la semaine de la date de début) |
+| Rythme | **Chaque semaine**, **Une semaine sur deux** (à partir de la semaine de la date de début), ou **Certains jours du mois** |
+| Dans le mois | Avec **Certains jours du mois** : le 1er, le 2e, le 3e, le 4e ou le dernier de ces jours dans le mois, un ou plusieurs (par exemple le 1er et le 3e samedi). **Dernier** désigne le dernier du mois, qu'il y en ait quatre ou cinq |
 | Début, fin, découpage | La plage horaire de chaque jour : un seul créneau sur toute la plage, ou des créneaux d'une heure à quatre heures qui se suivent |
 | **Places par créneau**, **Activer la liste d'attente**, **Sur validation** | Appliqués à chaque créneau |
 | Jours fériés exclus | France (jours fériés nationaux) ou Suisse (jours fériés communs à la plupart des cantons) ; ceux d'un seul canton ou d'une seule région s'ajoutent comme fermetures |
@@ -43,13 +44,13 @@ Les jours fériés suivent le pays de l'organisation (France ou Suisse, selon so
 
 L'aperçu donne le nombre de dates et de créneaux, les premières dates, et chaque date exclue avec sa raison (jour férié ou fermeture). Une permanence compte au plus 500 créneaux : pour plus, raccourcissez la période ou espacez les créneaux.
 
-![Formulaire « Répéter un créneau chaque semaine » rempli : poste Accueil, du 19 octobre 2026 au 17 janvier 2027, chaque vendredi de 14:00 à 17:00 en un seul créneau, 2 personnes, jours fériés de Suisse exclus et une fermeture le vendredi 30 octobre 2026 ; l'aperçu annonce 10 dates et 3 dates exclues (la fermeture, Noël et Nouvel an), au-dessus du bouton « Créer 10 créneaux »](/doc-img/admin-recurrence-form.png)
+![Formulaire « Répéter un créneau » rempli : poste Accueil, du 19 octobre 2026 au 17 janvier 2027, chaque vendredi de 14:00 à 17:00 en un seul créneau, 2 personnes, jours fériés de Suisse exclus et une fermeture le vendredi 30 octobre 2026 ; l'aperçu annonce 10 dates et 3 dates exclues (la fermeture, Noël et Nouvel an), au-dessus du bouton « Créer 10 créneaux »](/doc-img/admin-recurrence-form.png)
 
 Une fois créés, ce sont des créneaux ordinaires : l'équipe s'y inscrit comme aux autres, les rappels partent avant chacun, et chaque date se modifie ou se supprime séparément.
 
 ## Modifier ou arrêter une permanence
 
-Les permanences de l'événement sont listées sous **Permanences récurrentes**, avec leur rythme, leur période et le nombre de dates à venir.
+Les permanences de l'événement sont listées sous **Permanences récurrentes**, avec leur rythme (« chaque mardi et jeudi », « le dernier mercredi du mois »), leur période et le nombre de dates à venir.
 
 ![Liste « Permanences récurrentes » de la saison d'une épicerie, toutes du 19 octobre 2026 au 17 janvier 2027 : Caisse et accueil le mardi et le jeudi, Caisse et accueil le samedi, Mise en rayon le samedi et Réception des livraisons le mercredi, chacune avec ses horaires, son nombre de dates à venir et les boutons « Modifier à partir d'une date » et « Arrêter à partir d'une date »](/doc-img/admin-recurrences.png)
 

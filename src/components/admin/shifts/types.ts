@@ -31,6 +31,8 @@ export type AdminRecurrence = {
   label: string
   weekdays: number[]
   everyWeeks: number
+  /** Monthly pattern (#1920): empty for the weekly one. */
+  monthWeeks: number[]
   startTime: string
   endTime: string
   slotMinutes: number

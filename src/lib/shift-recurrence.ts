@@ -39,6 +39,20 @@ export const HOLIDAY_CALENDARS: { value: HolidayCalendar; label: string }[] = [
   { value: "CH", label: "Suisse (jours fériés communs à la plupart des cantons)" },
 ]
 
+/**
+ * Position of a weekday in its month (#1920): 1 to 4 for the 1st to 4th, -1 for the last. A « 5th »
+ * is not offered: it exists in some months only, and « last » covers those.
+ */
+export type MonthWeek = 1 | 2 | 3 | 4 | -1
+export const MONTH_WEEKS: { value: MonthWeek; label: string }[] = [
+  { value: 1, label: "1er" },
+  { value: 2, label: "2e" },
+  { value: 3, label: "3e" },
+  { value: 4, label: "4e" },
+  { value: -1, label: "dernier" },
+]
+const MONTH_WEEK_VALUES = new Set<number>(MONTH_WEEKS.map((m) => m.value))
+
 export type RecurrenceInput = {
   /** First and last day of the rule, "YYYY-MM-DD", both included. */
   from: string
@@ -46,6 +60,11 @@ export type RecurrenceInput = {
   weekdays: Weekday[]
   /** 1 = every week, 2 = every other week (counted from the week of `from`). */
   everyWeeks: 1 | 2
+  /**
+   * Monthly pattern (#1920): the positions of the weekdays in the month. Empty or absent: the weekly
+   * pattern above. Not empty: only those positions are kept and `everyWeeks` is ignored.
+   */
+  monthWeeks?: MonthWeek[]
   /** Daily time range and slot length, as for a series (#393). */
   startTime: string
   endTime: string
@@ -126,14 +145,26 @@ export function publicHolidays(calendar: HolidayCalendar, year: number): Map<str
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 
+/** Whether a "YYYY-MM-DD" date is at one of the positions of its weekday in its month. */
+export function isAtMonthWeek(date: string, positions: readonly MonthWeek[]): boolean {
+  const day = Number(date.slice(8, 10))
+  const year = Number(date.slice(0, 4))
+  const month = Number(date.slice(5, 7))
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate()
+  const nth = Math.floor((day - 1) / 7) + 1
+  const last = day + 7 > daysInMonth
+  return positions.some((p) => (p === -1 ? last : p === nth))
+}
+
 /** The days of the rule, in order, and the ones left out with their reason. */
-export function recurrenceDays(input: Pick<RecurrenceInput, "from" | "until" | "weekdays" | "everyWeeks" | "holidays" | "closures">): { days: string[]; skipped: SkippedDate[] } {
+export function recurrenceDays(input: Pick<RecurrenceInput, "from" | "until" | "weekdays" | "everyWeeks" | "monthWeeks" | "holidays" | "closures">): { days: string[]; skipped: SkippedDate[] } {
   const days: string[] = []
   const skipped: SkippedDate[] = []
   if (!DATE_RE.test(input.from) || !DATE_RE.test(input.until) || input.until < input.from) return { days, skipped }
   const wanted = new Set(input.weekdays)
   const closures = new Set(input.closures)
   const firstMonday = mondayOf(input.from)
+  const monthly = (input.monthWeeks?.length ?? 0) > 0
   const holidays = new Map<number, Map<string, string>>()
   const holidayOf = (date: string) => {
     const year = Number(date.slice(0, 4))
@@ -143,7 +174,9 @@ export function recurrenceDays(input: Pick<RecurrenceInput, "from" | "until" | "
   // A cap on the loop itself; recurrenceIssue refuses a longer period, so nothing is cut silently (#1801).
   for (let date = input.from, n = 0; date <= input.until && n < RECURRENCE_MAX_DAYS; date = addDays(date, 1), n++) {
     if (!wanted.has(weekdayOf(date))) continue
-    if (input.everyWeeks === 2 && Math.floor(daysBetween(firstMonday, date) / 7) % 2 === 1) continue
+    if (monthly) {
+      if (!isAtMonthWeek(date, input.monthWeeks!)) continue
+    } else if (input.everyWeeks === 2 && Math.floor(daysBetween(firstMonday, date) / 7) % 2 === 1) continue
     const holiday = holidayOf(date)
     if (holiday) { skipped.push({ date, reason: `jour férié (${holiday})` }); continue }
     if (closures.has(date)) { skipped.push({ date, reason: "fermeture" }); continue }
@@ -166,7 +199,7 @@ export function generateRecurrence(input: RecurrenceInput): { shifts: Recurrence
 
 /** Why the rule can't be generated, or null. Mirrors the API's validation for the form. */
 /** The field a problem is about, so the form can focus it; null: the rule as a whole (the summary). */
-export type RecurrenceField = "from" | "until" | "weekdays" | "startTime" | "closures"
+export type RecurrenceField = "from" | "until" | "weekdays" | "monthWeeks" | "startTime" | "closures"
 
 export type RecurrenceIssue = { message: string; field: RecurrenceField | null }
 
@@ -181,6 +214,7 @@ export function recurrenceIssue(input: RecurrenceInput, eventPeriod?: { start: s
   if (daysBetween(input.from, input.until) >= RECURRENCE_MAX_DAYS)
     return { message: `La période dépasse ${RECURRENCE_MAX_DAYS} jours : raccourcissez-la ou créez une deuxième répétition.`, field: "until" }
   if (input.weekdays.length === 0) return { message: "Choisissez au moins un jour de la semaine.", field: "weekdays" }
+  if (input.monthWeeks?.some((m) => !MONTH_WEEK_VALUES.has(m))) return { message: "Choisissez la place du jour dans le mois : 1er, 2e, 3e, 4e ou dernier.", field: "monthWeeks" }
   if (input.closures.some((d) => !DATE_RE.test(d))) return { message: "Une date de fermeture n'est pas valide.", field: "closures" }
   const series = seriesProblem({ date: input.from, startTime: input.startTime, endTime: input.endTime, slotMinutes: input.slotMinutes, breakMinutes: input.breakMinutes })
   if (series) return { message: series, field: "startTime" }
@@ -200,11 +234,23 @@ export function timeRange(startTime: string, endTime: string): string {
 }
 
 /** « chaque mercredi », « un samedi sur deux », « chaque mardi et jeudi » for the preview. */
-export function describeWeekdays(weekdays: Weekday[], everyWeeks: 1 | 2): string {
+export function describeWeekdays(weekdays: Weekday[], everyWeeks: 1 | 2, monthWeeks?: readonly MonthWeek[]): string {
   const names = WEEKDAYS.filter((w) => weekdays.includes(w.value)).map((w) => w.label)
   if (names.length === 0) return ""
-  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} et ${names[names.length - 1]}`
+  const list = joinFr(names)
+  if (monthWeeks && monthWeeks.length > 0) return `le ${describeMonthWeeks(monthWeeks)} ${list} du mois`
   return everyWeeks === 2 ? `un ${list} sur deux` : `chaque ${list}`
+}
+
+/** « a », « a et b », « a, b et c ». */
+function joinFr(items: string[]): string {
+  return items.length === 1 ? items[0] : `${items.slice(0, -1).join(", ")} et ${items[items.length - 1]}`
+}
+
+/** « 1er », « 1er et 3e », « 2e et dernier »: positions in calendar order, « dernier » last. */
+export function describeMonthWeeks(monthWeeks: readonly MonthWeek[]): string {
+  const ordered = MONTH_WEEKS.filter((m) => monthWeeks.includes(m.value)).map((m) => m.label)
+  return ordered.length === 1 ? ordered[0] : `${ordered.slice(0, -1).join(", le ")} et le ${ordered[ordered.length - 1]}`
 }
 
 /** Suggested holiday calendar from the organisation's time zone. */

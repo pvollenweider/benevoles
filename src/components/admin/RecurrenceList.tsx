@@ -7,7 +7,7 @@ import { useId, useRef, useState } from "react"
 import { toMin, toMinEnd } from "@/lib/gantt-utils"
 import { normalizeTime } from "@/lib/shifts-admin"
 import { isValidClock } from "@/lib/shift-time"
-import { describeWeekdays, timeRange, type Weekday } from "@/lib/shift-recurrence"
+import { describeWeekdays, timeRange, type MonthWeek, type Weekday } from "@/lib/shift-recurrence"
 import type { AdminRecurrence, RawShift } from "./shifts/types"
 import { compareCodeUnits } from "@/lib/sort-order"
 
@@ -68,7 +68,7 @@ function RecurrenceItem({ rule, shifts, today, onShiftsChanged, onShiftsStopped,
     <li className="py-3 space-y-2">
       <p className="text-sm text-gray-900">
         <span className="font-medium">{rule.label}</span>
-        {" : "}{describeWeekdays(rule.weekdays as Weekday[], rule.everyWeeks === 2 ? 2 : 1)}, {timeRange(rule.startTime, rule.endTime)}, du {fmtDay(rule.fromDate)} au {fmtDay(rule.untilDate)}.
+        {" : "}{describeWeekdays(rule.weekdays as Weekday[], rule.everyWeeks === 2 ? 2 : 1, (rule.monthWeeks ?? []) as MonthWeek[])}, {timeRange(rule.startTime, rule.endTime)}, du {fmtDay(rule.fromDate)} au {fmtDay(rule.untilDate)}.
         {" "}<span className="text-gray-700">{days === 0 ? "Plus aucune date à venir." : `${days} date${days > 1 ? "s" : ""} à venir.`}</span>
       </p>
       <div className="flex flex-wrap gap-2">
