@@ -35,7 +35,10 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 export function reportPeriod(from: string | null | undefined, to: string | null | undefined, now: Date, timeZone: string): Period | "invalid" {
   if (!from && !to) return defaultPeriod(now, timeZone)
   if (!ISO_DATE.test(from ?? "") || !ISO_DATE.test(to ?? "")) return "invalid"
-  const real = (d: string) => new Date(`${d}T00:00:00Z`).toISOString().slice(0, 10) === d
+  const real = (d: string) => {
+    const t = new Date(`${d}T00:00:00Z`)
+    return !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === d
+  }
   if (!real(from!) || !real(to!) || from! > to!) return "invalid"
   return { from: from!, to: to! }
 }

@@ -57,6 +57,8 @@ export default async function OrganisationReportPage({ searchParams }: { searchP
           <Link href="/admin/members" className={LINK}><span aria-hidden="true">← </span>Retour aux membres</Link>
           <HelpLink route="/admin/members/report" />
         </div>
+        {/* Without a report (invalid period) the article and its h1 are not rendered: the page keeps its title. */}
+        {invalid && <h1 className="text-2xl font-bold text-gray-900">Bilan de l&apos;activité bénévole</h1>}
         <section aria-labelledby="report-period" className="bg-white border border-gray-200 rounded-xl p-4 space-y-3">
           <h2 id="report-period" className="text-base font-semibold text-gray-900">Période du bilan</h2>
           <form method="get" className="flex flex-wrap items-end gap-3">
