@@ -9,7 +9,7 @@ import { RoleLimitError } from "@/lib/role-limit"
 import { minimumAgeRefusal } from "@/lib/signup-eligibility"
 import { memberMayTake, reservedRoles } from "@/lib/role-reservation"
 import { answerConditionProblems, reservedAnswerConditions } from "@/lib/role-answer"
-import { registrationState } from "@/lib/registration-window"
+import { openHorizonDay, registrationState } from "@/lib/registration-window"
 import { orgTimeZone } from "@/lib/time-zone"
 import { shiftStartsAt } from "@/lib/cancel-deadline"
 import { clearShiftDeclines } from "@/lib/shift-decline-clear"
@@ -90,7 +90,7 @@ export async function materializeSeries(seriesId: string, opts: { now?: Date; si
       event: {
         select: {
           id: true, organizationId: true, publicStatus: true, registrationsOpen: true, registrationOpensAt: true,
-          registrationClosesAt: true, overlapsAllowed: true, organization: { select: { timeZone: true } },
+          registrationClosesAt: true, overlapsAllowed: true, openWeeksAhead: true, organization: { select: { timeZone: true } },
         },
       },
       recurrence: { select: { id: true, eventId: true, startTime: true, endTime: true, slotMinutes: true } },
@@ -112,6 +112,9 @@ export async function materializeSeries(seriesId: string, opts: { now?: Date; si
     where: { eventId: series.eventId, recurrenceId: series.recurrenceId, ...(singleSlot ? {} : { startTime: series.startTime }), status: "open" },
     select: { id: true, date: true, startTime: true, endTime: true, status: true, label: true, roleName: true, minAge: true },
   })
+  // The rolling window (#1922): dates beyond it are left unlogged, produced by a later pass once
+  // they open; the lock step refuses them anyway if the window shrank since this read.
+  const horizon = openHorizonDay(now, event.openWeeksAhead, timeZone)
   const candidates = seriesCandidates({
     shifts,
     startTime: singleSlot ? null : series.startTime,
@@ -120,7 +123,7 @@ export async function materializeSeries(seriesId: string, opts: { now?: Date; si
     loggedDays: series.dates.map((d) => dayKey(d.day)),
     startsAt: (s) => shiftStartsAt(s, timeZone),
     now,
-  })
+  }).filter((s) => horizon === null || dayKey(s.date) <= horizon)
 
   const dates: SeriesDateResult[] = []
   for (const shift of candidates) {

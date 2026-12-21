@@ -10,6 +10,7 @@ import { assignedOnlyRoles, asksAssignedOnly } from "@/lib/role-assignment"
 import { overlapConflict, type SignupConflict } from "@/lib/signup-conflict"
 import { shiftShareStartedRefusal } from "@/lib/shift-share-links"
 import { shiftStartsAt } from "@/lib/cancel-deadline"
+import { notOpenYetMessage, shiftOpenForSignup, shiftOpensOn } from "@/lib/registration-window"
 import { judgeDutyChange, lockWorkloadShared, readWorkloadGate, readWorkloadPerson, withPlaceNames, WorkloadRefusalError } from "@/lib/workload-guard"
 import type { DutyShift, WorkloadPerson } from "@/lib/workload-policy"
 
@@ -96,7 +97,7 @@ export type CurrentShift<S extends { id: string }> = NonNullable<Awaited<ReturnT
  * First step under the transaction: the workload protection's shared lock and its policy (#1171),
  * a bounded wait for the locks (AUTHZ-04), the shifts locked (and the extra ones, a pending request's
  * places), then read again (AUTHZ-05). Refuses a shift no longer open, a share link's shift already
- * started (#1386) and a shift already over.
+ * started (#1386), a shift already over and a shift beyond the rolling window (#1922).
  */
 export async function lockSignupShifts<S extends { id: string }>(tx: SignupTx, input: {
   eventId: string
@@ -126,8 +127,14 @@ export async function lockSignupShifts<S extends { id: string }>(tx: SignupTx, i
       throw new SignupRefusalError(shiftShareStartedRefusal(linkShift.label))
     }
   }
-  const pastNow = pastShiftRefusal(current, new Date(), timeZone)
+  const now = new Date()
+  const pastNow = pastShiftRefusal(current, now, timeZone)
   if (pastNow) throw new SignupRefusalError(pastNow)
+  // The rolling window (#1922), read after the workload's shared lock: the event route changes it
+  // under the exclusive one, so a window shortened meanwhile is the one judged here.
+  const { openWeeksAhead } = await tx.event.findUniqueOrThrow({ where: { id: eventId }, select: { openWeeksAhead: true } })
+  const notYet = openWeeksAhead == null ? undefined : current.find((s) => !shiftOpenForSignup(s.date, now, openWeeksAhead, timeZone))
+  if (notYet) throw new SignupRefusalError({ status: 409, body: { error: notOpenYetMessage(notYet.label, shiftOpensOn(notYet.date, openWeeksAhead!)) } })
   return { workloadGate, current }
 }
 

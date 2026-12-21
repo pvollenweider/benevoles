@@ -7,6 +7,8 @@ import { reservedRoles } from "./role-reservation"
 import { reservedAnswerConditions } from "./role-answer"
 import { assignedOnlyRoles } from "./role-assignment"
 import { spokenStaffingState, staffingStateText, staffingSummary } from "./staffing"
+import { openHorizonDay } from "./registration-window"
+import { orgTimeZone } from "./time-zone"
 import type { EventShiftRef, InviteRef, LiveRegistration, OpenShift, PoolMember } from "./open-shifts"
 
 /**
@@ -19,7 +21,7 @@ export async function loadOpenShiftsContext(db: OrgScopedPrisma, eventId: string
     where: { id: eventId },
     select: {
       id: true, title: true, slug: true, organizationId: true,
-      publicStatus: true, registrationsOpen: true, registrationOpensAt: true, registrationClosesAt: true, overlapsAllowed: true,
+      publicStatus: true, registrationsOpen: true, registrationOpensAt: true, registrationClosesAt: true, overlapsAllowed: true, openWeeksAhead: true,
       organization: { select: { name: true, slug: true, timeZone: true } },
       shifts: {
         where: { status: { not: "cancelled" } },
@@ -74,9 +76,13 @@ export async function loadOpenShiftsContext(db: OrgScopedPrisma, eventId: string
   // them; counted, so the page says where they went.
   const assignedOnly = assignedOnlyRoles(event.shifts)
   const assignedOnlyLeftOut = summary.underfilled.filter((s) => assignedOnly.has(s.roleName)).length
+  // The rolling window (#1922): a shift not open yet is not proposed, nobody could take it.
+  const horizon = openHorizonDay(new Date(), event.openWeeksAhead, orgTimeZone(event.organization))
+  const beyondWindow = (s: { date: string }) => horizon !== null && s.date > horizon
+  const beyondWindowLeftOut = summary.underfilled.filter((s) => !assignedOnly.has(s.roleName) && beyondWindow(s)).length
   // Underfilled shifts in time order: the order the email and the picker read best in.
   const openShifts: OpenShift[] = summary.underfilled
-    .filter((s) => !assignedOnly.has(s.roleName))
+    .filter((s) => !assignedOnly.has(s.roleName) && !beyondWindow(s))
     .map((s) => ({ id: s.id, roleName: s.roleName, label: s.label, date: s.date, startTime: s.startTime, endTime: s.endTime, placesLeft: s.missing, reservedTags: reserved.get(s.roleName) ?? [], answerCondition: answerConditions.get(s.roleName) ?? null, minAge: minAgeOf.get(s.id) ?? null, overlapAllowed: overlapAllowedOf.get(s.id) ?? false,
       // The state against the minimum (#949), for the organizer's list only: never in the email.
       staffingState: staffingStateText(s, s.state ?? "open"), spokenStaffingState: spokenStaffingState(s, s.state ?? "open") }))
@@ -95,5 +101,5 @@ export async function loadOpenShiftsContext(db: OrgScopedPrisma, eventId: string
   const declineRefs = declines.map((d) => ({ volunteerId: d.volunteerId, shiftId: d.shiftId, declinedAt: d.declinedAt }))
   const tags = [...new Set(volunteers.flatMap((v) => v.tags))].sort((a, b) => a.localeCompare(b, "fr"))
 
-  return { event, eventShifts, openShifts, assignedOnlyLeftOut, members, registrations, invites: inviteRefs, declines: declineRefs, tags, emails: new Map(volunteers.map((v) => [v.id, v.email])) }
+  return { event, eventShifts, openShifts, assignedOnlyLeftOut, beyondWindow: beyondWindowLeftOut > 0 ? { count: beyondWindowLeftOut, weeks: event.openWeeksAhead!, horizon: horizon! } : null, members, registrations, invites: inviteRefs, declines: declineRefs, tags, emails: new Map(volunteers.map((v) => [v.id, v.email])) }
 }

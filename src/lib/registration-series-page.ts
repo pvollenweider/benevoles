@@ -4,7 +4,7 @@
 import { prisma } from "@/lib/prisma"
 import { LIVE_STATUSES, isUniqueViolation } from "@/lib/registration-capacity"
 import { placementCounts, type PlacementCountsDb } from "@/lib/signup-placement-counts"
-import { registrationState } from "@/lib/registration-window"
+import { openHorizonDay, registrationState } from "@/lib/registration-window"
 import { selfCancelState, shiftStartsAt, type CancelDeadlineSetting } from "@/lib/cancel-deadline"
 import { withdrawRegistration } from "@/lib/volunteer-withdraw-server"
 import { planVolunteerWithdraw } from "@/lib/volunteer-withdraw"
@@ -63,14 +63,20 @@ export function seriesUntilDay(raw: string | null | undefined, origin: SeriesOri
 
 /** What the dates already open hold for this person, before confirming. Writes nothing. */
 export async function previewSeries(who: Who, origin: SeriesOrigin, untilDay: Date | null, timeZone: string, now: Date): Promise<PreviewCounts> {
-  const candidates = await candidatesFrom(origin, untilDay, timeZone, now)
+  const all = await candidatesFrom(origin, untilDay, timeZone, now)
+  // The rolling window (#1922): only the open dates are counted; the later ones are announced by
+  // their first day, since nothing says yet how they will turn out.
+  const event = await prisma.event.findUnique({ where: { id: origin.rule.eventId }, select: { openWeeksAhead: true } })
+  const horizon = openHorizonDay(now, event?.openWeeksAhead, timeZone)
+  const candidates = horizon === null ? all : all.filter((s) => dayKey(s.date) <= horizon)
+  const laterFrom = horizon === null ? null : all.map((s) => dayKey(s.date)).filter((d) => d > horizon).sort()[0] ?? null
   const ids = candidates.map((s) => s.id)
   const mine = new Set((await prisma.registration.findMany({
     where: { volunteerId: who.volunteerId, shiftId: { in: ids }, status: { in: [...LIVE_STATUSES] } },
     select: { shiftId: true },
   })).map((r) => r.shiftId))
   const { occupiedByShift } = await placementCounts(prisma as unknown as PlacementCountsDb, ids, {})
-  const counts: PreviewCounts = { total: candidates.length, free: 0, waiting: 0, full: 0, mine: 0 }
+  const counts: PreviewCounts = { total: candidates.length, free: 0, waiting: 0, full: 0, mine: 0, laterFrom }
   for (const s of candidates) {
     if (mine.has(s.id)) counts.mine++
     else if ((occupiedByShift.get(s.id) ?? 0) < s.capacity) counts.free++

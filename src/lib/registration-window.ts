@@ -13,6 +13,8 @@ export type RegistrationWindow = {
   registrationsOpen?: boolean
   registrationOpensAt?: Date | string | null
   registrationClosesAt?: Date | string | null
+  /** Rolling window (#1922): read per shift by shiftOpenForSignup, never by registrationState. */
+  openWeeksAhead?: number | null
 }
 
 export type RegistrationState =
@@ -96,4 +98,53 @@ export function utcToLocalInput(d: Date | string | null | undefined, timeZone: s
   if (!date) return ""
   const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(date).map((p) => [p.type, p.value]))
   return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`
+}
+
+// ── Rolling opening window (#1922) ─────────────────────────────────────────────────────────────
+
+export const OPEN_WEEKS_MIN = 1
+export const OPEN_WEEKS_MAX = 52
+
+/** "YYYY-MM-DD" moved by whole calendar days (UTC arithmetic on a day key: no time zone, no DST). */
+export function addDays(day: string, days: number): string {
+  const d = new Date(`${day}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + days)
+  return d.toISOString().slice(0, 10)
+}
+
+/**
+ * The last day open to sign-ups: today in the organisation's zone plus N weeks, inclusive. Null
+ * when the event opens every shift. A shift's day is its stored date read as a UTC day key.
+ */
+/** Today as "YYYY-MM-DD" in the zone (kept here: this module runs in the public page's bundle). */
+function todayIn(now: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now)
+}
+
+export function openHorizonDay(now: Date, openWeeksAhead: number | null | undefined, timeZone: string): string | null {
+  if (openWeeksAhead == null) return null
+  return addDays(todayIn(now, timeZone), openWeeksAhead * 7)
+}
+
+const dayOf = (d: Date | string) => (typeof d === "string" ? d.slice(0, 10) : d.toISOString().slice(0, 10))
+
+/** Whether a shift's day is inside the window (always, without one). */
+export function shiftOpenForSignup(shiftDay: Date | string, now: Date, openWeeksAhead: number | null | undefined, timeZone: string): boolean {
+  const horizon = openHorizonDay(now, openWeeksAhead, timeZone)
+  return horizon === null || dayOf(shiftDay) <= horizon
+}
+
+/** The day a shift beyond the window opens: N weeks before it. */
+export function shiftOpensOn(shiftDay: Date | string, openWeeksAhead: number): string {
+  return addDays(dayOf(shiftDay), -openWeeksAhead * 7)
+}
+
+/** « samedi 6 juin » from a day key, as the public page writes days. */
+export function formatDay(day: string): string {
+  return new Date(`${day}T12:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
+}
+
+/** The refusal of a sign-up to a shift not open yet: when it opens, never that it exists for nobody. */
+export function notOpenYetMessage(label: string, opensOn: string): string {
+  return `Le créneau "${label}" n'est pas encore ouvert aux inscriptions : il ouvre le ${formatDay(opensOn)}. Recharge la page.`
 }
