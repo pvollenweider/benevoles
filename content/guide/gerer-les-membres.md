@@ -16,7 +16,7 @@ aliases: []
 
 Le répertoire des membres est le pool de bénévoles connus de votre organisation.
 
-![Répertoire des membres : export, import et ajout, recherche et filtre par étiquette, puis pour chaque membre ses coordonnées, ses étiquettes, ses heures prévues et attestées et les liens Activité, Modifier et Désactiver](/doc-img/admin-members.png)
+![Répertoire des membres : export, import et ajout, le bandeau des heures par bénévole et le lien vers le bilan de l'activité bénévole, recherche et filtre par étiquette, puis pour chaque membre ses coordonnées, ses étiquettes, ses heures prévues et attestées et les liens Activité, Modifier et Désactiver](/doc-img/admin-members.png)
 
 - **Placer un membre sur un ou plusieurs créneaux** se fait depuis la page Inscriptions de l'événement, sans retaper ses coordonnées : voir [suivre les inscriptions](suivre-les-inscriptions.md#ajouter-quelqu-un-a-la-main).
 - **Ajouter** un membre : prénom, nom, email, téléphone, **Étiquettes** (séparées par des virgules ; elles donnent accès aux [postes réservés](gerer-les-postes.md)), notes internes, et ses **disponibilités** en général (matin, après-midi, soir, plus une remarque comme « pas le dimanche »), facultatives. Le bénévole peut les renseigner lui-même depuis sa page **Mes inscriptions**. Elles s'affichent dans la liste des membres et sous chaque nom dans les inscriptions, et quand vous ajoutez quelqu'un à la main dès que son email correspond à une personne déjà inscrite à l'événement. C'est une information pour vous : rien n'est filtré ni attribué automatiquement.
