@@ -139,8 +139,9 @@ describe("/fonctionnalites/toutes", () => {
     expect(loaded.rows.length).toBeGreaterThan(250)
     expect(loaded.rows.every((r) => r.href.startsWith("/") || r.external)).toBe(true)
     expect(loaded.sections.every((s) => loaded.rows.some((r) => r.section === s.id))).toBe(true)
-    // The owner's example: « absence » is in no row, the reception guide has it.
-    const result = filterCatalogue(loaded, { ...EMPTY_CATALOGUE_FILTER, query: "absence" })
+    // A word in no row that the reception guide has (the owner's first example, « absence », is
+    // now a row of its own: long absences, #1923).
+    const result = filterCatalogue(loaded, { ...EMPTY_CATALOGUE_FILTER, query: "toucher" })
     expect(result.fromGuides).toBe(true)
     expect(result.rows.map((r) => r.name)).toContain("Pointage à l'accueil sur téléphone")
   })

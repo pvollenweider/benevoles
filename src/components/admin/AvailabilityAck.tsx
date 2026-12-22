@@ -32,6 +32,8 @@ export type AckPerson = { volunteerId: string; shiftId: string; firstName: strin
 /** A 409 « availability » refusal's item, as the routes send it. */
 export type AckRefusalItem = { volunteerId?: string; shiftId: string; key: string; state: FitState; label: string; detail: string }
 
+const lowerFirst = (t: string) => `${t.charAt(0).toLowerCase()}${t.slice(1)}`
+
 const rowOf = (p: { volunteerId?: string; shiftId: string }) => `${p.volunteerId ?? ""}|${p.shiftId}`
 
 const ACTION: Record<AckVerb, string> = { Accepter: "accepter la demande", Rétablir: "rétablir l'inscription", Valider: "valider l'échange" }
@@ -139,8 +141,10 @@ export function useAvailabilityAck(eventId: string, people: AckPerson[], enabled
  * ids unique per dialog. With two people (a swap) each line names the person and « le créneau
  * reçu ».
  */
-export function AvailabilityAckFields({ prefix, people, verb, state }: {
+export function AvailabilityAckFields({ prefix, people, verb, state, onlyNeeded = false }: {
   prefix: string
+  /** An event without dated availability (#1923): only a box to tick is shown (an absence), nothing else. */
+  onlyNeeded?: boolean
   people: AckPerson[]
   verb: AckVerb
   state: ReturnType<typeof useAvailabilityAck>
@@ -157,14 +161,21 @@ export function AvailabilityAckFields({ prefix, people, verb, state }: {
         const errorId = `${prefix}-ack-error-${n}`
         const error = state.errors[row]
         const who = many ? ` par ${p.fullName} pour le créneau reçu` : ""
+        if (onlyNeeded && !fit?.ackKey) return null
         if (!fit) {
           // A failed read shows that it was not checked; the server checks again anyway.
-          return <p key={row} id={fitId} className="text-sm text-gray-700">{state.loading ? `Vérification des disponibilités${many ? ` ${de(p.fullName)}` : ""}…` : `Disponibilités${many ? ` ${de(p.fullName)}` : ""} non vérifiées : elles le sont à la confirmation.`}</p>
+          return <p key={row} id={fitId} className="text-sm text-gray-700">{state.loading ? `Vérification des disponibilités et absences${many ? ` ${de(p.fullName)}` : ""}…` : `Disponibilités et absences${many ? ` ${de(p.fullName)}` : ""} non vérifiées : elles le sont à la confirmation.`}</p>
         }
         const key = fit.ackKey
+        const absent = fit.state === "absent"
         return (
           <div key={row}>
-            <p id={fitId} className="text-sm text-gray-700">Disponibilités indiquées{who} : <span className="font-medium text-gray-900">{fit.label}.</span>{fit.detail ? ` ${fit.detail}` : ""}</p>
+            {absent ? (
+              // A declared absence (#1923): its days, once; the name first when two people are listed.
+              <p id={fitId} className="text-sm text-gray-700">{many ? `${p.fullName} : ` : ""}<span className="font-medium text-gray-900">{many ? lowerFirst(fit.detail) : fit.detail}</span></p>
+            ) : (
+              <p id={fitId} className="text-sm text-gray-700">Disponibilités indiquées{who} : <span className="font-medium text-gray-900">{fit.label}.</span>{fit.detail ? ` ${fit.detail}` : ""}</p>
+            )}
             {key && (
               <>
                 <label className="mt-1 flex min-h-11 items-start gap-2 py-1 text-sm text-gray-900 cursor-pointer">
@@ -178,11 +189,13 @@ export function AvailabilityAckFields({ prefix, people, verb, state }: {
                     aria-describedby={[error && errorId, fitId].filter(Boolean).join(" ")}
                     className="mt-0.5 h-6 w-6 shrink-0 accent-blue-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                   />
-                  <span>{ackLabel(many ? p.fullName : p.firstName, verb)}</span>
+                  <span>{ackLabel(many ? p.fullName : p.firstName, verb, fit.state)}</span>
                 </label>
                 {error && (
                   <p id={errorId} className="text-sm text-red-700">
-                    {error === "changed" ? `Les disponibilités ${de(p.fullName)} ont changé entre-temps. ` : ""}Cochez cette case pour {ACTION[verb]} malgré ses disponibilités : rien n&apos;a encore été fait.
+                    {absent
+                      ? <>{error === "changed" ? `L'absence ${de(p.fullName)} a changé entre-temps. ` : ""}Cochez cette case pour {ACTION[verb]} malgré l&apos;absence déclarée : rien n&apos;a encore été fait.</>
+                      : <>{error === "changed" ? `Les disponibilités ${de(p.fullName)} ont changé entre-temps. ` : ""}Cochez cette case pour {ACTION[verb]} malgré ses disponibilités : rien n&apos;a encore été fait.</>}
                   </p>
                 )}
               </>

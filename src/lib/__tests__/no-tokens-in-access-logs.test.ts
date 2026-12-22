@@ -54,6 +54,9 @@ const TOKEN_URLS = [
   `/api/public/availability/${FAKE}`,
   `/ne-peux-pas/invitation/${FAKE}/shift-1`,
   `/confirmation/${FAKE}`,
+  // Series handover link (#1923, lot 5d), mailed to the person named by the holder.
+  `/passation/${FAKE}`,
+  `/api/public/passation/${FAKE}/accept`,
   `/api/public/confirmations/${FAKE}/confirm`,
   `/ne-peux-pas/inscription/${FAKE}/shift-1`,
   // The route as the app router names it (its first segment is the kind of link, not a secret).
@@ -128,6 +131,16 @@ describe("no personal token in the proxy access log", () => {
     expect(rules[0]).toBe(rules[1])
   })
 
+  it("keeps the self-hosting Caddy matcher in step with the manifest (docs/auto-hebergement.md)", () => {
+    const manifest = readFileSync("k8s/ingressroute-tokens.yaml", "utf8")
+    const prefixes = new Set([...manifest.matchAll(/PathPrefix\(`([^`]+)`\)/g)].map((m) => m[1]))
+    const line = readFileSync("docs/auto-hebergement.md", "utf8").split("\n").find((l) => l.trim().startsWith("@liens path "))
+    expect(line).toBeDefined()
+    const matcher = new Set(line!.trim().split(/\s+/).slice(2))
+    const missing = [...prefixes].filter((p) => !matcher.has(`${p}*`))
+    expect(missing).toEqual([])
+  })
+
   it("routes every query-string secret the app builds through the unlogged router", () => {
     // Every `?<key>=${…}` written in src (links in emails, redirects): its key must be exempt, or be
     // listed here as carrying no secret and no personal data.
@@ -138,6 +151,8 @@ describe("no personal token in the proxy access log", () => {
       "revision", "volunteerId", "date",
       // the proposal run shown (#1172, `?run=`), behind the admin login: an id, no secret
       "run",
+      // the registration whose series panel the email opens (#1921, `/my/<token>?serie=`): an id, no secret
+      "serie",
       // the filtered organisations list (#1371, `?filtre=auto-a-relire`), behind the super admin login
       "filtre",
       // the database connection string's startup options (prisma-adapter.ts, #1172), never a request URL
@@ -151,7 +166,11 @@ describe("no personal token in the proxy access log", () => {
       // the release shown on the public /nouveautes page (`?version=2.9.0`): a published version number
       "version",
       // an assistant's message draft opened in the form (#1742 lot 4, `?brouillon=`), behind the admin login: an id, no secret
-      "brouillon"])
+      "brouillon",
+      // what became of « Venir chaque mardi » on the result page (#1921): a count or a state, no secret
+      "series",
+      // the handover proposal withdrawn (#1923, lot 5d, `?handover=`), on an unlogged token route: an id, no secret
+      "handover"])
     const files = execFileSync("git", ["ls-files", "src"], { encoding: "utf8" }).split("\n").filter((f) => /\.(ts|tsx)$/.test(f) && !f.includes("__tests__") && !f.includes("__integration__"))
     const keys = new Set<string>()
     for (const f of files) {

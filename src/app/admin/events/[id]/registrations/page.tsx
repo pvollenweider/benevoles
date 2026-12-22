@@ -20,9 +20,17 @@ import RecentCancellations from "@/components/admin/registrations/RecentCancella
 import { loadRecentCancellations } from "@/lib/recent-cancellations-data"
 import SectorFilter from "@/components/admin/SectorFilter"
 import ShiftSwapsPanel from "@/components/admin/registrations/ShiftSwapsPanel"
+import SeriesHandoversPanel from "@/components/admin/registrations/SeriesHandoversPanel"
+import { loadOrganiserHandovers } from "@/lib/series-handover-admin"
+import { localDay } from "@/lib/day-of"
 import { loadOrganiserSwaps } from "@/lib/shift-swap-data"
 import { loadSectorFilter } from "@/lib/sector-filter-data"
+import { createHash } from "node:crypto"
+import AdminSeriesSection from "@/components/admin/registrations/AdminSeriesSection"
+import { adminSeriesView } from "@/lib/registration-series-admin"
+import { seriesRhythm } from "@/lib/registration-series-copy"
 import { REGISTRATION_WORDS, sectorFilterAnnouncement, sectorFilterValue, withSectorFilter } from "@/lib/sector-filter"
+import { compareCodeUnits } from "@/lib/sort-order"
 
 export const dynamic = "force-dynamic"
 export const metadata: Metadata = { title: "Inscriptions" }
@@ -73,11 +81,14 @@ export default async function RegistrationsPage({
   // Personal workload limits (#1171, lot 2), for the rows' findings (organisers only).
   // Shift swaps (#1174, beta): shown once the event allows them, or while it has some to show.
   // These reads are independent and run together (#1862).
-  const [limitRows, placeRows, swaps, cancellations] = await Promise.all([
+  // Series handovers (#1923, beta): shown while the event has some; the approval email links here.
+  const now = new Date()
+  const [limitRows, placeRows, swaps, cancellations, handovers] = await Promise.all([
     db.eventVolunteerLimit.findMany({ where: { eventId: event.id }, select: { volunteerId: true, values: true } }),
     db.eventPlace.findMany({ where: { eventId: event.id }, select: { id: true, name: true } }),
     loadOrganiserSwaps(db, id),
-    loadRecentCancellations(db, id, orgTimeZone(event.organization), new Date(), sector.shiftWhere),
+    loadRecentCancellations(db, id, orgTimeZone(event.organization), now, sector.shiftWhere),
+    loadOrganiserHandovers(db, id, now),
   ])
   const personalLimits = Object.fromEntries(limitRows
     .flatMap((l) => { const p = parsePersonalLimits(l.values); return p ? [[l.volunteerId, p]] : [] }))
@@ -98,6 +109,16 @@ export default async function RegistrationsPage({
   // Flags a row as "Responsable" of its own shift's role, so the registrations list can show
   // who's already a sector leader without a second round trip from the client.
   const leaderKeys = leaderKeySet(event.sectorLeaders)
+  // Series (#1921): the section, and the rhythm of each row's live series for its badge.
+  const seriesView = await adminSeriesView(db, id, orgTimeZone(event.organization), new Date())
+  const seriesRhythmById = new Map((seriesView?.series ?? []).map((s) => [s.id, seriesRhythm(s.pattern)]))
+  // The list keeps its rows in client state: remounted when the page's rows changed (a series
+  // started or stopped from the section above), never otherwise, so its filters stay.
+  const rowsKey = createHash("sha1")
+    .update(event.registrations.map((r) => `${r.id}:${r.status}:${r.seriesId ?? ""}`).join("|"))
+    // A series stopped with its dates kept changes no row: its badges go with it.
+    .update(`#${[...seriesRhythmById.keys()].sort(compareCodeUnits).join("|")}`)
+    .digest("hex").slice(0, 12)
 
   return (
     <div className="space-y-6">
@@ -140,9 +161,11 @@ export default async function RegistrationsPage({
         </p>
       )}
 
+      {seriesView && <AdminSeriesSection eventId={id} initial={seriesView} />}
+
       {/* Keyed by the sector: its client state (filters, selection) restarts from the sector's rows. */}
       <RegistrationsManager
-        key={sectorValue}
+        key={`${sectorValue}|${rowsKey}`}
         eventId={id}
         timeZone={orgTimeZone(event.organization)}
         workloadMode={workloadMode}
@@ -178,6 +201,7 @@ export default async function RegistrationsPage({
             : null,
           volunteer: r.volunteer,
           isLeader: isSectorLeader(leaderKeys, r.shift.roleName, r.volunteer.email),
+          series: (r.seriesId && seriesRhythmById.get(r.seriesId)) || null,
           shift: {
             id: r.shift.id,
             roleName: r.shift.roleName,
@@ -212,6 +236,8 @@ export default async function RegistrationsPage({
       />
 
       {showSwaps && <ShiftSwapsPanel eventId={id} requests={swaps!.requests} timeZone={orgTimeZone(event.organization)} availability={event.availabilityEnabled || !!event.availabilityAdoptedAt} />}
+
+      {handovers && handovers.length > 0 && <SeriesHandoversPanel eventId={id} handovers={handovers} today={localDay(now, orgTimeZone(event.organization))} />}
 
       <RecentCancellations rows={cancellations} eventId={id} availability={event.availabilityEnabled || !!event.availabilityAdoptedAt} />
     </div>

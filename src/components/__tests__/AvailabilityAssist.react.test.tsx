@@ -278,9 +278,28 @@ describe("ManualAddForm with dated availability", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("")
   })
 
-  it("reads nothing for an event without the option", () => {
+  it("reads only declared absences for an event without the option, and shows nothing when none (#1923)", async () => {
+    fetchMock.mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ inUse: false, fits: [] }) })
     render(<Harness availability={false} />)
-    expect(fetchMock).not.toHaveBeenCalled()
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
+    expect(String(fetchMock.mock.calls[0][0])).toContain("/availability/fit?")
+    expect(screen.queryByText(/Disponibilités indiquées|Vérification/)).not.toBeInTheDocument()
+    expect(screen.queryByRole("checkbox", { name: /quand même/ })).not.toBeInTheDocument()
+  })
+
+  it("asks for a declared absence to be acknowledged on any event, said by its days (#1923)", async () => {
+    const ABSENT = "b1|mem-1|s1|2030-07-11|abs-1|2030-07-10|2030-07-12"
+    fetchMock.mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ inUse: true, fits: [{ shiftId: "s1", state: "absent", label: "Absence déclarée ce jour-là", detail: "Absence déclarée du mercredi 10 juillet au vendredi 12 juillet", ackKey: ABSENT }] }) })
+    render(<Harness availability={false} />)
+    // A wider wait: the accessible-name query is slow when the whole suite runs in parallel.
+    const box = await screen.findByRole("checkbox", { name: /^Ajouter quand même\W+je sais que Nadia a déclaré une absence ce jour-là/ }, { timeout: 5000 })
+    expect(box).toHaveAccessibleDescription(/Absence déclarée du mercredi 10 juillet au vendredi 12 juillet/)
+    // Never called an availability, on screen or in the announcement, whenever it lands.
     expect(screen.queryByText(/Disponibilités indiquées/)).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.getByText(/Absence déclarée ce jour-là\s:\s.*Une confirmation est demandée\./)).toBeInTheDocument(), { timeout: 5000 })
+    expect(screen.queryByText(/Disponibilités indiquées/)).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "Ajouter" }))
+    expect(box).toHaveFocus()
+    expect(box).toHaveAccessibleDescription(/malgré l'absence déclarée/)
   })
 })

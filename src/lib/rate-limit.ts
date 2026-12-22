@@ -138,7 +138,7 @@ export const FAIL_CLOSED_ROUTES: ReadonlySet<string> = new Set([
   // limit counts per event, address and connection (src/lib/signup-limits.ts, key in signup-address-limit.ts).
   "signup-email-confirm", "signup-email-confirm-address",
   // Link tokens: failed lookups, and the pages that look a token up
-  "reg-token-miss", "reg-feed-miss", "avail-token-miss", "member-invite-roster-miss",
+  "reg-token-miss", "reg-feed-miss", "avail-token-miss", "handover-token-miss", "member-invite-roster-miss",
   "leader-token-read", "member-invite-read", "member-invite-decline", "waitlist-confirm", "org-keep",
   // « Je ne peux pas » for one shift (#1303): two routes, each guarding a link secret.
   "shift-decline-invitation", "shift-decline-registration",

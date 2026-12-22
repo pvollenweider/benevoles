@@ -22,6 +22,8 @@ vi.mock("@/lib/prisma", async () => {
   const locked = (await import("./helpers/locked-shifts")).lockedShiftReads()
   return ({
   prisma: {
+    // A sign-up on an absence day is recalled in its emails (#1923).
+    volunteerAbsence: { findMany: vi.fn(async () => []) },
       charterVersion: { upsert: vi.fn() },
     eventQuestion: { findMany: vi.fn().mockResolvedValue([]) }, // no custom question (#483)
     event: { findFirst: m.eventFindFirst },
@@ -37,6 +39,7 @@ vi.mock("@/lib/prisma", async () => {
       memberInvite: { findFirst: m.inviteFindFirst },
       charterVersion: { upsert: vi.fn() },
       rosterConsent: { findUnique: vi.fn().mockResolvedValue(null), upsert: vi.fn() },
+      volunteerAbsence: { findMany: vi.fn(async () => []), count: vi.fn(async () => 0) }, 
       shiftDecline: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
       registration: { findFirst: vi.fn().mockResolvedValue(null),
         findMany: vi.fn(async (args: { where: { shift?: unknown } }) => (args.where.shift ? m.txRegFindMany(args) : [])),

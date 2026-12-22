@@ -39,7 +39,7 @@ export default function RecentCancellations({ rows, eventId = "", availability =
   const announceTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(() => () => { if (announceTimer.current) clearTimeout(announceTimer.current) }, [])
   const people = target ? [{ volunteerId: target.volunteerId, shiftId: target.shiftId, firstName: target.volunteerName, fullName: target.volunteerName }] : []
-  const ack = useAvailabilityAck(eventId, people, availability && !!target, "Rétablir")
+  const ack = useAvailabilityAck(eventId, people, !!target, "Rétablir")
 
   function open(row: RecentCancellation) {
     setStatus("")
@@ -136,7 +136,7 @@ export default function RecentCancellations({ rows, eventId = "", availability =
           onConfirm={() => void restore()}
           onCancel={() => setTarget(null)}
         >
-          {availability && <AvailabilityAckFields prefix={`restore-${target.id}`} people={people} verb="Rétablir" state={ack} />}
+          <AvailabilityAckFields onlyNeeded={!availability} prefix={`restore-${target.id}`} people={people} verb="Rétablir" state={ack} />
           <div className="mt-4 flex items-start gap-2">
             <input
               id={checkboxId}

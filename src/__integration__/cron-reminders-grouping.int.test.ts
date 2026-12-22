@@ -90,7 +90,7 @@ describe.skipIf(!url)("cron reminders grouping on Postgres (#672)", () => {
     const res = await POST(post())
     const data = await res.json()
 
-    expect(data.totals.reminder_dd).toEqual({ eligible: 2, groups: 1, sent: 1, failed: 0 })
+    expect(data.totals.reminder_dd).toEqual({ eligible: 2, groups: 1, sent: 1, failed: 0, quiet: 0 })
     expect(sendNotificationMock).toHaveBeenCalledTimes(1)
     const sentShifts = sendNotificationMock.mock.calls[0][0].data.shifts
     expect(sentShifts).toHaveLength(2)
@@ -104,7 +104,7 @@ describe.skipIf(!url)("cron reminders grouping on Postgres (#672)", () => {
     const res2 = await POST(post())
     const data2 = await res2.json()
     expect(sendNotificationMock).not.toHaveBeenCalled()
-    expect(data2.totals.reminder_dd).toEqual({ eligible: 0, groups: 0, sent: 0, failed: 0 })
+    expect(data2.totals.reminder_dd).toEqual({ eligible: 0, groups: 0, sent: 0, failed: 0, quiet: 0 })
   })
 
   it("does not load the registrations of past shifts that never got the reminder", async () => {
@@ -121,7 +121,7 @@ describe.skipIf(!url)("cron reminders grouping on Postgres (#672)", () => {
       const { POST } = await import("@/app/api/cron/reminders/route")
       const data = await (await POST(post())).json()
 
-      expect(data.totals.reminder_dd).toEqual({ eligible: 1, groups: 1, sent: 1, failed: 0 })
+      expect(data.totals.reminder_dd).toEqual({ eligible: 1, groups: 1, sent: 1, failed: 0, quiet: 0 })
       // The old registration is in no candidate list the job read.
       const loaded = (await Promise.all(findMany.mock.results.map((r) => r.value as Promise<{ id: string }[]>))).flat().map((r) => r.id)
       expect(loaded).toContain(due.id)
@@ -159,12 +159,12 @@ describe.skipIf(!url)("cron reminders grouping on Postgres (#672)", () => {
     sendNotificationMock.mockResolvedValue({ ok: false, reason: "smtp down" })
     const { POST } = await import("@/app/api/cron/reminders/route")
     const failed = await (await POST(post())).json()
-    expect(failed.totals.reminder_dd).toEqual({ eligible: 1, groups: 1, sent: 0, failed: 1 })
+    expect(failed.totals.reminder_dd).toEqual({ eligible: 1, groups: 1, sent: 0, failed: 1, quiet: 0 })
     expect((await prisma.registration.findUniqueOrThrow({ where: { id: reg.id } })).reminderDdSent).toBeNull()
 
     sendNotificationMock.mockResolvedValue({ ok: true })
     const retried = await (await POST(post())).json()
-    expect(retried.totals.reminder_dd).toEqual({ eligible: 1, groups: 1, sent: 1, failed: 0 })
+    expect(retried.totals.reminder_dd).toEqual({ eligible: 1, groups: 1, sent: 1, failed: 0, quiet: 0 })
     expect((await prisma.registration.findUniqueOrThrow({ where: { id: reg.id } })).reminderDdSent).not.toBeNull()
   })
 
@@ -176,7 +176,7 @@ describe.skipIf(!url)("cron reminders grouping on Postgres (#672)", () => {
     const res = await POST(post())
     const data = await res.json()
 
-    expect(data.totals.reminder_dd).toEqual({ eligible: 1, groups: 1, sent: 1, failed: 0 })
+    expect(data.totals.reminder_dd).toEqual({ eligible: 1, groups: 1, sent: 1, failed: 0, quiet: 0 })
     const marked = await prisma.registration.findUniqueOrThrow({ where: { id: active.id } })
     expect(marked.reminderDdSent).not.toBeNull()
   })
@@ -192,7 +192,7 @@ describe.skipIf(!url)("cron reminders grouping on Postgres (#672)", () => {
     const { reg: lateReg } = await makeShiftAndRegistration("10:30")
     const res = await POST(post())
     const data = await res.json()
-    expect(data.totals.reminder_dd).toEqual({ eligible: 1, groups: 1, sent: 1, failed: 0 })
+    expect(data.totals.reminder_dd).toEqual({ eligible: 1, groups: 1, sent: 1, failed: 0, quiet: 0 })
     expect((await prisma.registration.findUniqueOrThrow({ where: { id: lateReg.id } })).reminderDdSent).not.toBeNull()
   })
 
@@ -208,7 +208,7 @@ describe.skipIf(!url)("cron reminders grouping on Postgres (#672)", () => {
       const res = await POST(post())
       const data = await res.json()
 
-      expect(data.totals.reminder_dd).toEqual({ eligible: 1, groups: 1, sent: 1, failed: 0 })
+      expect(data.totals.reminder_dd).toEqual({ eligible: 1, groups: 1, sent: 1, failed: 0, quiet: 0 })
       expect(sendNotificationMock).toHaveBeenCalledTimes(1)
       expect(await prisma.reminderOccurrence.count({ where: { eventId } })).toBe(0)
     } finally {

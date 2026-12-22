@@ -243,9 +243,10 @@ sonar-down: ## Stoppe SonarQube (les analyses restent dans le volume)
 sonar-reset: ## ⚠ Supprime SonarQube et ses analyses (volumes)
 	docker compose -f docker-compose.sonar.yml down -v
 
-sonar: ## Analyse le code avec SonarQube local (jeton dans ~/.config/benevoles/sonar-token ou SONAR_TOKEN ; COVERAGE=1 relance d'abord les tests avec couverture)
+sonar: ## Analyse le code avec SonarQube local (jeton dans ~/.config/benevoles/sonar-token ou SONAR_TOKEN ; COVERAGE=1 relance d'abord les tests avec couverture ; INT_COVERAGE=1 aussi les tests d'intégration, base jetable requise)
 	@test -n "$$SONAR_TOKEN" -o -s "$(SONAR_TOKEN_FILE)" || (echo "Jeton manquant : créez-le dans http://localhost:9000 (Mon compte › Sécurité) et enregistrez-le dans $(SONAR_TOKEN_FILE)"; exit 1)
 	$(if $(COVERAGE),npm run test:coverage,)
+	$(if $(INT_COVERAGE),npm run test:integration:coverage,)
 	@# Le jeton passe par l'environnement, jamais par la ligne de commande ni par l'écho de make.
 	@# Scanner natif (@sonar/scan) : il télécharge son moteur et son JRE depuis le serveur local.
 	@# Pas de scanner en Docker : son image n'existe qu'en amd64 et, émulée sur un Mac arm64, son

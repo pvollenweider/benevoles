@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { notOpenYetMessage, shiftOpensOn } from "@/lib/registration-window"
 import { PUBLIC_ORG_WHERE } from "@/lib/org-approval"
 import { ORG_HEADER } from "@/lib/org-subdomain"
 import { NextResponse } from "next/server"
@@ -14,7 +15,6 @@ import { groupsConfirmation, queueAddedShiftsConfirmation } from "@/lib/notifica
 import { cancelPolicySentence } from "@/lib/cancel-deadline"
 import { rateLimit, getClientIp } from "@/lib/rate-limit"
 import { logEvent } from "@/lib/event-log"
-import { placementCounts, type PlacementCountsDb } from "@/lib/signup-placement-counts"
 import { reportError } from "@/lib/report-error"
 import {
   BOOKED_STATUSES,
@@ -24,8 +24,6 @@ import {
   ShiftFullError,
   isSignupContention,
   isUniqueViolation,
-  lockShifts,
-  planPlacement,
 } from "@/lib/registration-capacity"
 import { z } from "zod"
 import { SIGNUP_ADDRESS_LIMIT, SIGNUP_COMMENT_MAX, SIGNUP_ID_MAX, SIGNUP_PHONE_MAX, SIGNUP_SHIFTS_MAX, tooLongSignupField } from "@/lib/signup-limits"
@@ -42,7 +40,6 @@ import { assignedOnlyRoles, asksAssignedOnly } from "@/lib/role-assignment"
 import {
   answersRefusal,
   existingOverlapRefusal,
-  findOverlap,
   fullShift,
   fullShiftRefusal,
   minimumAgeRefusal,
@@ -57,7 +54,7 @@ import {
   busySignupRefusal,
   type SignupRefusal,
 } from "@/lib/signup-eligibility"
-import { RoleLimitError, roleLimitBreaches, roleLimitMessage, roleLimits } from "@/lib/role-limit"
+import { RoleLimitError, roleLimitMessage } from "@/lib/role-limit"
 import { isVolunteerConventionAsked, resolveCharterText } from "@/lib/volunteer-charter"
 import { hashCharterText } from "@/lib/charter-hash"
 import { lockSignupVolunteer, SignupMatchMovedError } from "@/lib/signup-volunteer"
@@ -67,7 +64,7 @@ import { applySignupRosterChoice, logRosterChange, type RosterChange } from "@/l
 import { parseGroupCode } from "@/lib/group-links"
 import { parseShiftShareCode, shiftShareBooking, shiftShareStartedRefusal } from "@/lib/shift-share-links"
 import { sendSignupNotice, signupNotice } from "@/lib/signup-notice"
-import { overlapConflict, type SignupConflict } from "@/lib/signup-conflict"
+import type { SignupConflict } from "@/lib/signup-conflict"
 import { orgTimeZone } from "@/lib/time-zone"
 import { shiftStartsAt } from "@/lib/cancel-deadline"
 import { promoteNextInWaitlist } from "@/lib/waitlist"
@@ -75,6 +72,7 @@ import { orgBaseUrl } from "@/lib/urls"
 import { hashToken } from "@/lib/token-hash"
 import { confirmationDeadlineLabel, emailConfirmationAnswer, noticeConfirmationSummary, pendingConfirmationSummary } from "@/lib/signup-confirmation"
 import { SIGNUP_ATTEMPTS, uniqueViolationStep } from "@/lib/signup-retry"
+import { createPendingSeries, createSeriesAtSignup, seriesConfirmPayload, seriesSlots, SIGNUP_SERIES_MAX } from "@/lib/registration-series-signup"
 import { findPendingSignupConfirmation, newSignupConfirmationToken, pendingSignupConfirmationShiftIds, replacePendingSignupConfirmation } from "@/lib/signup-confirmation-server"
 import { recordTokenMiss, tokenLookupsBlocked } from "@/lib/token-rate-limit"
 import { contactPhone } from "@/lib/contact-phone"
@@ -82,9 +80,13 @@ import { myAnswersQuery, storedAnswers } from "@/lib/my-answers"
 import { answerChanges, answersEditState, type AnswerChange } from "@/lib/answer-changes"
 import { recordAnswerChanges, writeAnswerChanges } from "@/lib/answer-change-save"
 import { contactChanges, type ContactChange, type SignupUpdates } from "@/lib/signup-updates"
-import { judgeDutyChange, lockWorkloadShared, readWorkloadGate, readWorkloadPerson, reproducibleFrom, withPlaceNames, workloadRefusalBody, WorkloadRefusalError } from "@/lib/workload-guard"
+import { reproducibleFrom, workloadRefusalBody } from "@/lib/workload-guard"
+import {
+  AssignedOnlyError, DuplicateError, OverlapError, SignupRefusalError, SignupWorkloadError, StaleProofError,
+  judgeSignupWorkload, lockSignupShifts, planSignupPlacements,
+} from "@/lib/signup-transaction"
 import { clearShiftDeclines } from "@/lib/shift-decline-clear"
-import { WORKLOAD_PRIVATE_REFUSAL, type DutyShift, type WorkloadFinding, type WorkloadPerson } from "@/lib/workload-policy"
+import { WORKLOAD_PRIVATE_REFUSAL, type WorkloadFinding } from "@/lib/workload-policy"
 import { emailEqualsInsensitive } from "@/lib/email-lookup"
 
 const schema = z.object({
@@ -123,6 +125,11 @@ const schema = z.object({
   rosterNameVisible: z.boolean().optional(),
   /** The version of the roster box's text the form showed (#1068); absent from older pages = V1. */
   rosterNoticeVersion: z.string().max(40).optional(),
+  /**
+   * « Venir chaque mardi » ticked for these selected shifts (#1921): the server reads their rule and
+   * slot itself, and only keeps the ones also in shiftIds.
+   */
+  seriesShiftIds: z.array(z.string().max(SIGNUP_ID_MAX)).max(SIGNUP_SERIES_MAX).optional(),
 })
 
 /**
@@ -163,6 +170,8 @@ type SignupAfterCommitInput = {
   tokens: Map<string, string>
   timeZone: string
   ownsEmail: boolean
+  /** The selected shifts « Venir chaque mardi » was ticked for (#1921). */
+  seriesShiftIds: string[]
 }
 
 type SignupPreflightContext = {
@@ -201,6 +210,7 @@ export async function POST(req: Request) {
   } = preflight
   let previousConfirmationShiftIds = initialPreviousConfirmationShiftIds
   const { eventId, shiftIds, firstName, lastName, email, phone, birthDate, comment, inviteToken, personalToken } = parsed.data
+  const seriesShiftIds = (parsed.data.seriesShiftIds ?? []).filter((id) => shiftIds.includes(id))
 
   // Volunteer is org-scoped: each (organizationId, email) is a unique roster entry.
   //
@@ -414,27 +424,11 @@ export async function POST(req: Request) {
   for (let attempt = 1; ; attempt++) {
     try {
       outcome = await prisma.$transaction(async (tx) => {
-        // Workload protection (#1171): its shared lock first, then the policy as it is now.
-        await lockWorkloadShared(tx, eventId)
-        const workloadGate = await readWorkloadGate(tx, eventId)
-        // Contention (AUTHZ-04): a sign-up that can't get the locks soon gives up with a clean
-        // « réessaie » answer (busy), long before the transaction's own timeout.
-        await tx.$queryRaw`SELECT set_config('lock_timeout', ${`${SIGNUP_LOCK_TIMEOUT_MS}ms`}, true)`
-        await lockShifts(tx, [...new Set([...shiftIds, ...previousConfirmationShiftIds])])
-        // The shifts as they are now, under their lock (AUTHZ-05): status, capacity, hours and
-        // options read before it may have changed meanwhile (a shift closed, cancelled, shortened).
-        const current = await currentShifts(tx, eventId, shifts)
-        if (!current) throw new AssignedOnlyError()
-        // A shift share link (#1386) stops at the shift's start, not only at its end: checked again
-        // under the lock, on the shift as it is now.
-        if (shiftShareLink) {
-          const linkShift = current.find((s) => s.id === shiftShareLink.shiftId)
-          if (linkShift && shiftStartsAt(linkShift, timeZone).getTime() <= Date.now()) {
-            throw new SignupRefusalError(shiftShareStartedRefusal(linkShift.label))
-          }
-        }
-        const pastNow = pastShiftRefusal(current, new Date(), timeZone)
-        if (pastNow) throw new SignupRefusalError(pastNow)
+        // Locks in the usual order (workload, shifts, then the member below), the shifts read
+        // again under their lock, refusals of what is no longer open (src/lib/signup-transaction.ts).
+        const { workloadGate, current } = await lockSignupShifts(tx, {
+          eventId, shifts, lockIds: [...shiftIds, ...previousConfirmationShiftIds], shiftShareLink, timeZone,
+        })
 
         // A new volunteer is created in the same transaction as their registrations (#309): if the
         // registration fails (shift full, overlap, duplicate), no member record is left behind.
@@ -479,105 +473,18 @@ export async function POST(req: Request) {
         const pending = confirmsByEmail ? await findPendingSignupConfirmation(tx, { eventId, email }) : null
         const pendingIds = pending?.registrations.map((r) => r.id) ?? []
         const notPending = pendingIds.length > 0 ? { id: { notIn: pendingIds } } : {}
-        let conflict: SignupConflict | null = null
-        const held = await tx.registration.findFirst({
-          where: { volunteerId, shiftId: { in: shiftIds }, status: { in: [...BOOKED_STATUSES] }, ...notPending },
-          select: { shift: { select: { label: true } } },
+        // Already on a shift, overlap, limit per poste, places (src/lib/signup-transaction.ts).
+        const planned = await planSignupPlacements(tx, {
+          eventId, volunteerId, shiftIds, current, proven, notPending, hiddenRoles, overlapsAllowed: event.overlapsAllowed, viaShiftShareLink: shiftShareLink != null,
         })
-        if (held) {
-          if (proven) throw new DuplicateError(volunteerId)
-          conflict = { kind: "duplicate", shift: held.shift.label }
-        }
-        const liveNow = await tx.registration.findMany({
-          where: { volunteerId, eventId, status: { in: [...COMMITTED_STATUSES] }, ...notPending },
-          include: { shift: true },
-        })
-        // The event's roles assigned by the organisation only (#1145), read again under the shift
-        // lock: a role made assigned-only while this sign-up ran is refused here, and an overlap with
-        // one of its shifts is not named. The role route writes every shift of the role, the locked
-        // ones included, so its change either committed before this read or waits for this sign-up,
-        // which then came first, like the registrations kept when the option is set.
-        const hiddenNow = assignedOnlyRoles(await tx.shift.findMany({
-          where: { eventId, status: { not: "cancelled" }, assignedOnly: true },
-          select: { roleName: true, assignedOnly: true },
-        }))
-        if (asksAssignedOnly(current, hiddenNow)) throw new AssignedOnlyError()
-        const clashNow = findOverlap(liveNow, current, new Set([...hiddenRoles, ...hiddenNow]), event.overlapsAllowed)
-        if (clashNow) {
-          if (proven) throw new OverlapError(clashNow.label)
-          // To the owner, by email: their own shift is named, assigned by the organisation or not.
-          conflict ??= overlapConflict(liveNow, current, event.overlapsAllowed)
-        }
-
-        // Shifts per volunteer for a role (#466), under the same volunteer lock, so two concurrent
-        // sign-ups of one person can't both pass. Every live registration counts, waitlist included.
-        const limits = roleLimits(await tx.shift.findMany({
-          where: { eventId, roleName: { in: [...new Set(current.map((s) => s.roleName))] }, maxPerVolunteer: { not: null } },
-          select: { roleName: true, maxPerVolunteer: true },
-        }))
-        if (limits.size > 0) {
-          // The selection alone over the limit: the same answer for any address.
-          const [own] = roleLimitBreaches(current, [], limits)
-          if (own) throw new RoleLimitError(own)
-          const heldOfRoles = await tx.registration.findMany({
-            where: { volunteerId, eventId, status: { in: [...BOOKED_STATUSES] }, shift: { roleName: { in: [...limits.keys()] } }, ...notPending },
-            select: { shift: { select: { roleName: true } } },
-          })
-          const [breach] = roleLimitBreaches(current, heldOfRoles.map((h) => h.shift), limits)
-          if (breach) {
-            if (proven) throw new RoleLimitError(breach)
-            conflict ??= { kind: "role_limit", roleName: breach.roleName, max: breach.max }
-          }
-        }
-        // Places first, for every shift (a full one is refused whatever the address), then created
-        // only when nothing stands in the way.
-        const placements: { shift: (typeof current)[number]; placement: Exclude<ReturnType<typeof planPlacement>, { status: "full" }> }[] = []
-        // Two queries for the whole selection, not two per shift (#1838): the shifts stay locked
-        // while they run, and a large selection must not hold them for seconds.
-        const { occupiedByShift, maxWaitingByShift } = await placementCounts(tx as unknown as PlacementCountsDb, current.map((s) => s.id), notPending)
-        for (const shift of current) {
-          const placement = planPlacement({
-            capacity: shift.capacity,
-            occupied: occupiedByShift.get(shift.id) ?? 0,
-            // Through a shift share link (#1386), no waitlist entry: a full shift is refused, the
-            // same « complet » answer as a full shift without a waitlist.
-            waitlistEnabled: shiftShareLink ? false : shift.waitlistEnabled,
-            maxWaitingPosition: maxWaitingByShift.get(shift.id) ?? null,
-            requiresApproval: shift.requiresApproval,
-          })
-          if (placement.status === "full") throw new ShiftFullError(shift.id, shift.label)
-          placements.push({ shift, placement })
-        }
+        const { placements, liveNow } = planned
+        let conflict: SignupConflict | null = planned.conflict
         const placed = placements.map((p) => ({ status: p.placement.status, startsAt: shiftStartsAt(p.shift, timeZone) }))
         lastPlacements = placed
         const confirmationSummary = (now: Date) => pendingConfirmationSummary(placed, now)
-        // Workload protection (#1171): without proof of the address, the selection alone is judged
-        // first, with only the birth date typed now, as for a new address; a refusal it gives is
-        // the public, detailed one. What the address's own schedule or limits add is a conflict.
-        const committedNow = placements.filter((p) => p.placement.status === "active" || p.placement.status === "requested").map((p) => p.shift)
-        const added: DutyShift[] = workloadGate.kind !== "off" && committedNow.length > 0 ? await withPlaceNames(tx, committedNow) : []
-        if (!proven && added.length > 0) {
-          const typed: WorkloadPerson = { birthDate: birthDateValue ?? null }
-          const own = judgeDutyChange(workloadGate, [], { add: added }, typed)
-          if (!own.ok) throw new SignupWorkloadError(own, volunteerId, added, false, typed, true)
-        }
-        // Workload protection (#1171), on the whole resulting schedule, under the volunteer lock:
-        // the places and requests this sign-up would create (a waitlist entry is no mission yet)
-        // next to those already held. Judged before anything is written, conflict or not.
-        if (added.length > 0) {
-          const before: DutyShift[] = await withPlaceNames(tx, liveNow.filter((r) => r.shift.status !== "cancelled").map((r) => r.shift))
-          // The stored birth date wins; without one, the date typed now (#1171, lot 2: minors). The
-          // person's own limits come from their record.
-          const stored = await readWorkloadPerson(tx, eventId, volunteerId)
-          const person = { ...stored, birthDate: stored.birthDate ?? birthDateValue ?? null }
-          const verdict = judgeDutyChange(workloadGate, before, { add: added }, person)
-          if (!verdict.ok) {
-            // Without proof, the selection alone passed above: what fails comes from the address's
-            // own schedule or record (AUTHZ-01), told to its owner only.
-            if (!proven) conflict ??= { kind: "workload" }
-            else throw new SignupWorkloadError(verdict, volunteerId, added, !createdNow, person, !stored.birthDate)
-          }
-        }
+        // Workload protection (#1171), judged before anything is written, conflict or not.
+        const workloadConflict = await judgeSignupWorkload(tx, { eventId, volunteerId, workloadGate, placements, liveNow, proven, createdNow, birthDateValue })
+        conflict ??= workloadConflict
         // Not recorded (AUTHZ-01): nothing written for the sign-up; the notice to the owner is
         // queued in this very transaction, which commits like a recorded one would.
         if (conflict) {
@@ -654,6 +561,12 @@ export async function POST(req: Request) {
               })
             )
           }
+          // « Venir chaque mardi » (#1921): kept with the request, nothing produced until the click.
+          await createPendingSeries(tx, {
+            eventId, volunteerId, signupConfirmationId: confirmation.id,
+            slots: await seriesSlots(tx, eventId, seriesShiftIds),
+            charterAcceptedHash: charterHash, charterAcceptedAt,
+          })
           const confirmUrl = `${orgBaseUrl(event.organization.slug)}/confirmation/${encodeURIComponent(token)}`
           const expiresAtLabel = confirmationDeadlineLabel(expiresAt, timeZone) ?? expiresAt.toLocaleString("fr-FR")
           const outboxIds = await enqueueNotifications([{
@@ -737,6 +650,15 @@ export async function POST(req: Request) {
             now: new Date(),
           })
           if (dueId) outboxIds.push(dueId)
+        }
+        // « Venir chaque mardi » without proof of the address (#1921): nothing stored; an email asks
+        // the owner of the address to confirm it from their page, with the sign-up's other emails.
+        if (!proven && seriesShiftIds.length > 0) {
+          const ask = await seriesConfirmPayload(tx, {
+            eventId, eventTitle: event.title, orgSlug: event.organization.slug, organizationId: event.organizationId,
+            volunteer: { id: volunteerId, email, firstName, lastName }, registrations: created, shiftIds: seriesShiftIds, tokens,
+          })
+          if (ask) outboxIds.push(...await enqueueNotifications([ask], tx, { organizationId: event.organizationId }))
         }
         // Shift roster (#1068): the box counts only when the event offers it, and makes the name
         // visible only with proof of the address (the personal link, a member invite); otherwise
@@ -853,6 +775,7 @@ export async function POST(req: Request) {
     tokens,
     timeZone,
     ownsEmail,
+    seriesShiftIds,
   })
 }
 
@@ -966,6 +889,7 @@ async function prepareSignupPreflight(req: Request): Promise<SignupPreflightResu
     if (!booking.bookable) {
       if (booking.reason === "started") return refuse(shiftShareStartedRefusal(shifts[0].label))
       if (booking.reason === "full") return refuse(fullShift(shifts[0].id, shifts[0].label))
+      if (booking.reason === "beyond_window") return refuse({ status: 409, body: { error: notOpenYetMessage(shifts[0].label, shiftOpensOn(shifts[0].date, event.openWeeksAhead!)) } })
       if (booking.reason === "not_yet" || booking.reason === "window_closed") return windowRefusal ? refuse(windowRefusal) : invalidShifts()
       return invalidShifts()
     }
@@ -1047,6 +971,7 @@ async function signupAfterCommit({
   tokens,
   timeZone,
   ownsEmail,
+  seriesShiftIds,
 }: SignupAfterCommitInput): Promise<NextResponse> {
   const { registrations, volunteerId, matchErased, outboxIds, updates, rosterChange } = outcome
   // Replacing a pending request frees its places (#1253): offer each to the waitlist, exactly like
@@ -1148,6 +1073,12 @@ async function signupAfterCommit({
   // waitlist, request, or not recorded at all); the emails say which.
   if (!ownsEmail) return unprovenAnswer()
 
+  // « Venir chaque mardi » with the address proven (#1921): the series starts from the
+  // registration just made; its other dates show on the confirmation and the personal page.
+  const seriesDates = seriesShiftIds.length > 0
+    ? await createSeriesAtSignup({ eventId, volunteerId, registrations, shiftIds: seriesShiftIds })
+    : 0
+
   return NextResponse.json({
     success: true,
     // Only with proof of ownership (member invite, personal link).
@@ -1160,6 +1091,7 @@ async function signupAfterCommit({
     // Requests waiting for the organizer's decision (#484), not places.
     requestedShifts: requestedRegs.length,
     activeShifts: activeRegs.length,
+    ...(seriesShiftIds.length > 0 ? { seriesDates } : {}),
     // What the sign-up from the personal link saved (#1013), said by the confirmation.
     ...(updates ? { updated: { contact: updates.contact.map((c) => c.field), answers: updates.answers.length } satisfies SignupUpdates } : {}),
   }, { status: 201 })
@@ -1236,16 +1168,6 @@ async function savePersonalChanges(tx: PersonalTx, input: {
   return { contact, answers }
 }
 
-/** The proof of the address read before the transaction no longer holds under the member lock. */
-class StaleProofError extends Error {
-  constructor() {
-    super("Proof of address changed before the member lock")
-  }
-}
-
-/** How long a sign-up waits for its locks before answering « réessaie » (AUTHZ-04). */
-const SIGNUP_LOCK_TIMEOUT_MS = 3000
-
 /**
  * A sign-up without proof of the address (AUTHZ-01, #285): the same answer whether it was recorded
  * (place, waitlist, request) or refused because of the address's own registrations. The emails say
@@ -1255,59 +1177,8 @@ function unprovenAnswer() {
   return NextResponse.json({ success: true, editToken: null, linkSentByEmail: true, received: true }, { status: 201 })
 }
 
-/**
- * The submitted shifts read again under their lock (AUTHZ-05): status, capacity, options and hours
- * as they are now, on top of what was read before. Null when one is no longer open on this event.
- */
-async function currentShifts<S extends { id: string }>(tx: PersonalTx, eventId: string, shifts: S[]) {
-  const rows = await tx.shift.findMany({
-    where: { id: { in: shifts.map((s) => s.id) }, eventId },
-    select: { id: true, status: true, capacity: true, waitlistEnabled: true, requiresApproval: true, date: true, startTime: true, endTime: true, label: true, roleName: true, minAge: true, overlapAllowed: true, mealOnTheGo: true, placeId: true },
-  })
-  const byId = new Map(rows.map((r) => [r.id, r]))
-  if (shifts.some((s) => byId.get(s.id)?.status !== "open")) return null
-  return shifts.map((s) => ({ ...s, ...byId.get(s.id)! }))
-}
-
-/** A refusal decided under the lock, answered as it is. */
-class SignupRefusalError extends Error {
-  constructor(readonly refusal: SignupRefusal) {
-    super(refusal.body.error)
-  }
-}
-
-/** Already on one of the shifts, with proof of the address: the precise answer (#285, #1047). */
-class DuplicateError extends Error {
-  constructor(readonly volunteerId: string) {
-    super("Already registered on one of the shifts")
-  }
-}
-
-/** A role made assigned-only by the organisation (#1145) while the sign-up ran, seen under the lock. */
-class AssignedOnlyError extends Error {
-  constructor() {
-    super("Shift of a role assigned by the organisation only")
-  }
-}
-
 /** Unknown, closed or not public (#1145): one answer for all, which reveals no role. */
 const INVALID_SHIFTS = "Un ou plusieurs créneaux sont invalides ou fermés. Recharge la page."
-
-/**
- * A sign-up the workload protection refuses (#1171). Detailed only when the findings say nothing
- * about the address's other registrations (Codex, PR 1): with proof of the address, or when every
- * finding comes from the shifts submitted alone. Times and durations only, never a shift's label.
- */
-class SignupWorkloadError extends WorkloadRefusalError {
-  constructor(
-    verdict: ConstructorParameters<typeof WorkloadRefusalError>[0], volunteerId: string, readonly submitted: DutyShift[], readonly proven: boolean,
-    readonly person: WorkloadPerson | null = null,
-    /** The minor status came from the date typed in this submission, not from the stored record. */
-    readonly typedBirthDate = false,
-  ) {
-    super(verdict, volunteerId)
-  }
-}
 
 const SIGNUP_WORKLOAD_LEAD = "Inscription impossible : les pauses et limites de charge de cet événement ne seraient pas respectées."
 
@@ -1320,12 +1191,6 @@ function signupWorkloadBody(e: SignupWorkloadError) {
     return { error: WORKLOAD_PRIVATE_REFUSAL, code: "workload" as const, workload: [] as string[] }
   }
   return workloadRefusalBody(v, SIGNUP_WORKLOAD_LEAD)
-}
-
-class OverlapError extends Error {
-  constructor(readonly label: string | null) {
-    super(`Overlaps ${label}`)
-  }
 }
 
 /**

@@ -11,7 +11,7 @@ import { adminActor, logEvent } from "@/lib/event-log"
 import { notFoundResponse, validationError } from "@/lib/api-error"
 import { cappedText } from "@/lib/text-limits-schema"
 import { SHIFT_LABEL_MAX, SHIFT_LOCATION_DETAILS_MAX, SHIFT_ROLE_NAME_MAX } from "@/lib/text-limits"
-import { generateRecurrence, recurrenceProblem, type RecurrenceInput } from "@/lib/shift-recurrence"
+import { describeWeekdays, generateRecurrence, recurrenceProblem, type MonthWeek, type RecurrenceInput } from "@/lib/shift-recurrence"
 import { SHIFT_CONTACT_NAME_MAX, SHIFT_CONTACT_PHONE_MAX, SHIFT_INSTRUCTIONS_MAX } from "@/lib/shift-info"
 import { liveRoleShifts, ROLE_SETTINGS_SELECT, roleSettingsOf, type RoleSettings } from "@/lib/role-settings"
 import { newShiftsSector } from "@/lib/sector-adoption"
@@ -25,6 +25,8 @@ const schema = z.object({
   until: civilDateSchema,
   weekdays: z.array(z.number().int().min(1).max(7)).min(1).max(7),
   everyWeeks: z.union([z.literal(1), z.literal(2)]),
+  // Monthly pattern (#1920): absent or empty for the weekly one.
+  monthWeeks: z.array(z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(-1)])).max(5).default([]),
   startTime: clockSchema,
   endTime: clockSchema,
   slotMinutes: z.number().int(),
@@ -61,13 +63,16 @@ export async function POST(req: Request) {
 
   const parsed = schema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) return validationError(parsed.error, { useIssueMessage: true })
-  const { eventId, roleName, label, from, until, weekdays, everyWeeks, startTime, endTime, slotMinutes, breakMinutes = 0, capacity, holidays, closures, sectorId, ...info } = parsed.data
+  const { eventId, roleName, label, from, until, weekdays, everyWeeks: everyWeeksAsked, monthWeeks: monthWeeksAsked, startTime, endTime, slotMinutes, breakMinutes = 0, capacity, holidays, closures, sectorId, ...info } = parsed.data
+  // The monthly pattern ignores every other week: stored as 1 so the rule reads back unambiguously.
+  const monthWeeks = [...new Set(monthWeeksAsked)].sort(compareNumbers) as MonthWeek[]
+  const everyWeeks = monthWeeks.length > 0 ? 1 : everyWeeksAsked
 
   const owned = await db.event.findFirst({ where: { id: eventId }, select: { id: true, startDate: true, endDate: true } })
   if (!owned) return notFoundResponse("Événement introuvable")
 
   const input: RecurrenceInput = {
-    from, until, weekdays: [...new Set(weekdays)].sort(compareNumbers) as RecurrenceInput["weekdays"], everyWeeks,
+    from, until, weekdays: [...new Set(weekdays)].sort(compareNumbers) as RecurrenceInput["weekdays"], everyWeeks, monthWeeks,
     startTime, endTime, slotMinutes, breakMinutes, holidays, closures: [...new Set(closures)].sort(compareCodeUnits),
   }
   const problem = recurrenceProblem(input, { start: day(owned.startDate), end: day(owned.endDate) })
@@ -91,7 +96,7 @@ export async function POST(req: Request) {
     }
     const rule = await tx.shiftRecurrence.create({
       data: {
-        eventId, roleName, label: shiftLabel, weekdays: input.weekdays, everyWeeks, startTime, endTime, slotMinutes, breakMinutes,
+        eventId, roleName, label: shiftLabel, weekdays: input.weekdays, everyWeeks, monthWeeks, startTime, endTime, slotMinutes, breakMinutes,
         capacity, fromDate: new Date(from), untilDate: new Date(until), holidays, closures: input.closures,
       },
     })
@@ -126,6 +131,8 @@ export async function POST(req: Request) {
       roleName: { from: null, to: roleName },
       from: { from: null, to: from },
       until: { from: null, to: until },
+      // The rhythm in words (#1920): « chaque mardi », « le 2e samedi du mois ».
+      rhythm: { from: null, to: describeWeekdays(input.weekdays, everyWeeks, monthWeeks) },
       startTime: { from: null, to: startTime },
       endTime: { from: null, to: endTime },
       shiftCount: { from: null, to: count },

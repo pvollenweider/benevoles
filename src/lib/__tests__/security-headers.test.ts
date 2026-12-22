@@ -92,16 +92,14 @@ describe("APP_TOP_LEVEL_SEGMENTS", () => {
 })
 
 describe("ORG_PERSONAL_PAGE_HEADER_RULES (#1429)", () => {
-  it("never caches the organisation personal page, never indexes it and sends no Referer", () => {
-    expect(ORG_PERSONAL_PAGE_HEADER_RULES).toEqual([{
-      source: "/mes-inscriptions/:path*",
-      headers: [
-        { key: "Cache-Control", value: "private, no-store" },
-        { key: "Pragma", value: "no-cache" },
-        { key: "Referrer-Policy", value: "no-referrer" },
-        { key: "X-Robots-Tag", value: "noindex" },
-      ],
-    }])
+  it("never caches the organisation personal page nor a handover's page, never indexes them and sends no Referer", () => {
+    const headers = [
+      { key: "Cache-Control", value: "private, no-store" },
+      { key: "Pragma", value: "no-cache" },
+      { key: "Referrer-Policy", value: "no-referrer" },
+      { key: "X-Robots-Tag", value: "noindex" },
+    ]
+    expect(ORG_PERSONAL_PAGE_HEADER_RULES).toEqual([{ source: "/mes-inscriptions/:path*", headers }, { source: "/passation/:path*", headers }])
   })
 })
 

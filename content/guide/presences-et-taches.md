@@ -28,7 +28,7 @@ Vous gardez deux sortes de postes dans le même événement :
 
 1. Dans les informations de l'événement, cochez **Montrer aux bénévoles qui est inscrit** (voir [Créer un événement](creer-un-evenement.md)).
 2. Créez un poste par tâche, avec le nombre de places voulu : une tâche complète n'accepte plus d'inscription.
-3. Donnez à chaque tâche un créneau par semaine. Un créneau a toujours une date et des heures : un créneau court le lundi, avec un libellé comme « Semaine du 14 décembre », se lit bien. Pour toute une saison, **Répéter chaque semaine** crée ces créneaux d'un coup (voir [Permanences récurrentes](permanences-recurrentes.md)).
+3. Donnez à chaque tâche un créneau par semaine. Un créneau a toujours une date et des heures : un créneau court le lundi, avec un libellé comme « Semaine du 14 décembre », se lit bien. Pour toute une saison, **Répéter un créneau** crée ces créneaux d'un coup (voir [Permanences récurrentes](permanences-recurrentes.md)).
 4. Dans **Gérer les postes**, ouvrez « Cumul : non » sur chaque poste de tâche et cochez **Poste cumulable avec un autre créneau** (voir [Gérer les postes](gerer-les-postes.md)). Sans cela, l'inscription est refusée dès qu'une tâche et une présence tombent aux mêmes heures. Laissez vos postes de présence en « Cumul : non » : personne ne tient alors deux présences à la fois.
 
 ![Panneau « Gérer les postes » de l'épicerie : « Caisse et accueil » en « Cumul : non », puis les trois tâches « Commandes fournisseurs », « Inventaire du frigo » et « Affiches et lettre d'info » en « Cumul : oui », chacune avec ses boutons « Limite », « Accès : tous », « Renommer » et « Supprimer »](/doc-img/admin-tasks-roles.png)

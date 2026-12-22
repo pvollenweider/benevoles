@@ -88,9 +88,9 @@ test("the complete list opens from « Sur cette page », in the site frame, and 
   expect(await main.getByRole("row").count()).toBeLessThan(all)
   await page.getByRole("button", { name: "Retirer le filtre Bêta" }).click()
   await expect(page.getByLabel("Statut")).toBeFocused()
-  // A word no row has, found in the guide the rows point at.
-  await page.getByLabel("Chercher un mot").fill("absence")
-  await expect(main.getByText(/dont la fiche contient « absence »/).first()).toBeVisible()
+  // A word no row has, found in the guide the rows point at (« absence » now names rows, #1923).
+  await page.getByLabel("Chercher un mot").fill("vacances")
+  await expect(main.getByText(/dont la fiche contient « vacances »/).first()).toBeVisible()
   await page.getByLabel("Chercher un mot").fill("zzzz")
   await expect(main.getByText("Aucune fonctionnalité ne correspond à ces critères.")).toBeVisible()
   await main.getByRole("button", { name: "Tout afficher" }).last().click()

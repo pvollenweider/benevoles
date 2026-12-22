@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { publicSeriesOffers } from "./public-series-offer"
+import { openHorizonDay } from "./registration-window"
 import type { Prisma } from "@/generated/prisma/client"
 import { orgTimeZone } from "@/lib/time-zone"
 import { coordinatesOf } from "@/lib/map-link"
@@ -13,6 +15,7 @@ import { shiftHasEnded } from "@/lib/shift-ended"
 import { reservedAnswerConditions } from "@/lib/role-answer"
 import { shiftViewSetting } from "@/lib/shift-view"
 import { publicSectorsOf } from "@/lib/sectors"
+import { compareCodeUnits } from "@/lib/sort-order"
 
 /**
  * What volunteers see of an event on its public page. Shared by the public API and the admin
@@ -27,7 +30,12 @@ export const publicEventInclude = {
     // Every spot taken counts, a pending request or a waitlist offer included (#484): the page
     // agrees with the placement the server will make.
     // The place's name (#1171, lot 2): read by the recap's travel check, said in its messages.
-    include: { registrations: { where: { status: { in: [...OCCUPYING_STATUSES] } }, select: { id: true } }, place: { select: { name: true } } },
+    include: {
+      registrations: { where: { status: { in: [...OCCUPYING_STATUSES] } }, select: { id: true } },
+      place: { select: { name: true } },
+      // Its rule's pattern (#1921), for « Venir chaque mardi » on the form: `publicSeriesOffers`.
+      recurrence: { select: { weekdays: true, everyWeeks: true, monthWeeks: true, startTime: true, endTime: true, slotMinutes: true, untilDate: true } },
+    },
     orderBy: [{ date: "asc" }, { displayOrder: "asc" }, { startTime: "asc" }],
   },
   // Sectors (#1469): read only to group the shifts when the event chose it (`publicSectorsOf`).
@@ -85,6 +93,19 @@ export function publicQuestions<Q extends { id: string; parentId?: string | null
   return questions.filter((q) => !dropped.has(q.id)).map((q) => kept.get(q.id) ?? q)
 }
 
+const dayOf = (d: Date) => d.toISOString().slice(0, 10)
+
+/**
+ * The rolling window of the public shifts (#1922): its last open day, and the first date of a
+ * shift still to come beyond it (open, public), which the page announces. Null without a window.
+ */
+export function rollingWindowOf(shifts: { date: Date; status: string }[], weeks: number | null, now: Date, timeZone: string) {
+  const horizon = openHorizonDay(now, weeks, timeZone)
+  if (horizon === null || weeks === null) return null
+  const hidden = shifts.filter((s) => s.status === "open" && dayOf(s.date) > horizon).map((s) => dayOf(s.date)).sort(compareCodeUnits)
+  return { weeks, horizon, hiddenFrom: hidden[0] ?? null }
+}
+
 export function toPublicEvent(event: PublicEventRow, now: Date = new Date()) {
   const timeZone = orgTimeZone(event.organization)
   const eventPoint = coordinatesOf(event)
@@ -95,7 +116,15 @@ export function toPublicEvent(event: PublicEventRow, now: Date = new Date()) {
   const questionById = new Map((event.questions ?? []).map((q) => [q.id, q]))
   // Sectors (#1469): only when the event groups its shifts by sector on the sign-up page.
   const publicSectors = publicSectorsOf(event)
-  const shifts = publicShifts(event.shifts).map((shift) => {
+  // « Venir chaque mardi » (#1921): offered on a shift of a rule with an open date after it.
+  // Over the public shifts only: a later date assigned by the organisation only (#1145) is neither
+  // offered nor revealed.
+  const visibleShifts = publicShifts(event.shifts)
+  const seriesOffers = publicSeriesOffers(visibleShifts, (s) => shiftHasEnded(s as (typeof event.shifts)[number], now, timeZone))
+  // The rolling window (#1922): a shift beyond it is not sent at all (page, API, embed, preview);
+  // the offers above were read over every date, so a series still covers them.
+  const window = rollingWindowOf(visibleShifts, event.openWeeksAhead, now, timeZone)
+  const shifts = visibleShifts.filter((s) => window === null || dayOf(s.date) <= window.horizon).map((shift) => {
     // Meeting point (#191): the shift's whole pair, else the event's, never half of each.
     const point = coordinatesOf(shift) ?? eventPoint
     return {
@@ -130,6 +159,7 @@ export function toPublicEvent(event: PublicEventRow, now: Date = new Date()) {
     placeId: shift.placeId,
     placeName: shift.place?.name ?? null,
     colorKey: shift.colorKey,
+    series: seriesOffers.get(shift.id) ?? null,
     maxPerVolunteer: shift.maxPerVolunteer,
     // Role cumulable with another shift (#986): the page does not mark its overlaps as conflicts.
     overlapAllowed: shift.overlapAllowed,
@@ -168,6 +198,8 @@ export function toPublicEvent(event: PublicEventRow, now: Date = new Date()) {
     registrationsOpen: event.registrationsOpen,
     registrationOpensAt: event.registrationOpensAt,
     registrationClosesAt: event.registrationClosesAt,
+    // Rolling window (#1922): how far ahead shifts open, and the first date kept back, if any.
+    rollingWindow: window && { weeks: window.weeks, hiddenFrom: window.hiddenFrom },
     timeZone: orgTimeZone(event.organization),
     // Workload (#465, #1171): the #465 warnings, or the event's protection limits, which the sign-up
     // recap applies to the shifts chosen (and to those held, from the personal link). The limits are

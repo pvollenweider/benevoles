@@ -23,6 +23,9 @@ import { renderSectorLeaderWithdrawalDigest, renderWithdrawalAdminDigest } from 
 import { renderAnswersChanged, renderSectorLeaderAnswersChanged } from "./answers-changed"
 import { renderAvailabilityRequest } from "./availability"
 import { renderAvailabilityChanged } from "./availability-changed"
+import { renderSeriesHandoverApprovalNeeded, renderSeriesHandoverDone, renderSeriesHandoverEnded, renderSeriesHandoverOffer, renderSeriesHandoverPending } from "./series-handover"
+import { renderAbsenceRecorded } from "./absence"
+import { renderSeriesConfirm, renderSeriesDigest, renderSeriesRecap } from "./series"
 import { renderShiftSwapApplied, renderShiftSwapApprovalNeeded, renderShiftSwapEnded, renderShiftSwapOffered } from "./shift-swaps"
 
 export type { RenderedEmail } from "./shared"
@@ -72,6 +75,24 @@ function renderKind(payload: NotificationPayload): RenderedEmail {
       return renderPasswordReset(payload)
     case "waitlist_confirmation":
       return renderWaitlistConfirmation(payload)
+    case "absence_recorded":
+      return renderAbsenceRecorded(payload)
+    case "series_handover_offer":
+      return renderSeriesHandoverOffer(payload)
+    case "series_handover_done":
+      return renderSeriesHandoverDone(payload)
+    case "series_handover_pending":
+      return renderSeriesHandoverPending(payload)
+    case "series_handover_ended":
+      return renderSeriesHandoverEnded(payload)
+    case "series_handover_approval_needed":
+      return renderSeriesHandoverApprovalNeeded(payload)
+    case "series_recap":
+      return renderSeriesRecap(payload)
+    case "series_confirm":
+      return renderSeriesConfirm(payload)
+    case "series_digest":
+      return renderSeriesDigest(payload)
     case "waitlist_offered":
       return renderWaitlistOffered(payload)
     case "sector_leader_invite":

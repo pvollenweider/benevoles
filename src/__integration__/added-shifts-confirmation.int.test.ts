@@ -51,6 +51,7 @@ describe.skipIf(!url)("grouped confirmation of shifts added one by one (#1191)",
       await prisma.registration.deleteMany({ where: { eventId } })
       await prisma.shift.deleteMany({ where: { eventId } })
       await prisma.event.deleteMany({ where: { id: eventId } })
+      await prisma.volunteerAbsence.deleteMany({ where: { organizationId: orgId } })
       await prisma.volunteer.deleteMany({ where: { organizationId: orgId } })
       await prisma.charterVersion.deleteMany({ where: { organizationId: orgId } })
       await prisma.organization.deleteMany({ where: { id: orgId } })
@@ -90,6 +91,9 @@ describe.skipIf(!url)("grouped confirmation of shifts added one by one (#1191)",
     const caisse = await prisma.registration.findFirstOrThrow({ where: { eventId, shiftId: shiftIds[2] } })
     await prisma.registration.update({ where: { id: caisse.id }, data: { status: "cancelled" } })
 
+    // An absence declared meanwhile over the day of the places left (#1923): read at delivery.
+    await prisma.volunteerAbsence.create({ data: { organizationId: orgId, volunteerId: grouped.payload.volunteerId!, fromDay: new Date("2031-06-02"), untilDay: new Date("2031-06-02"), createdByType: "volunteer" } })
+
     const later = new Date(grouped.row.nextAttemptAt.getTime() + 1000)
     expect(await deliverOutbox({ ids: [grouped.row.id], now: new Date(grouped.row.nextAttemptAt.getTime() - 60_000) })).toMatchObject({ sent: 0 })
     expect(await deliverOutbox({ ids: [grouped.row.id], now: later })).toMatchObject({ sent: 1 })
@@ -104,6 +108,7 @@ describe.skipIf(!url)("grouped confirmation of shifts added one by one (#1191)",
     expect(rendered.subject).toBe("Inscription confirmée — Fête 🎉")
     expect(rendered.text).toContain("Bar")
     expect(rendered.text).not.toContain("Caisse")
+    expect(rendered.text).toMatch(/Attention\u00a0: Le lundi 2 juin 2031 tombe pendant ton absence du lundi 2 juin 2031\./)
   })
 
   it("sends nothing when every added place was withdrawn before the email left", async () => {

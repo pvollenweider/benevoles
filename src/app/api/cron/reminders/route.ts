@@ -23,9 +23,17 @@ import { reminderCandidateDates, remindersDue, type GroupableRegistration } from
 import { REMINDER_WINDOW_HOURS } from "@/lib/automatic-reminders"
 import { sendMilestoneOwnerReminders } from "@/lib/milestone-reminders"
 import { expireSwapRequests } from "@/lib/shift-swap-server"
+import { expireHandovers } from "@/lib/series-handover-server"
 import { queueCustomRuleReminders } from "@/lib/reminder-rules-server"
 import { claimReminderGroup, releaseReminderGroup } from "@/lib/reminder-claims"
 import { formatCalendarDay } from "@/lib/utils"
+import { runSeriesPasses } from "@/lib/registration-series-job"
+import { runSeriesDigests } from "@/lib/series-digest-job"
+import { dayReminderPolicy, legacyReminderKept } from "@/lib/series-reminders"
+
+/** The series step stops taking series after four minutes; the rest come first next hour. */
+const SERIES_RUN_BUDGET_MS = 4 * 60 * 1000
+const DIGEST_RUN_BUDGET_MS = 2 * 60 * 1000
 
 export const dynamic = "force-dynamic"
 
@@ -36,14 +44,37 @@ function isAuthorized(req: Request): boolean {
   return isCronAuthorized(req, env.CRON_SECRET)
 }
 
-type Window = { kind: "reminder_j2" | "reminder_j1" | "reminder_dd"; field: "reminderJ2Sent" | "reminderJ1Sent" | "reminderDdSent"; minHours: number; maxHours: number }
+type Window = { kind: "reminder_j2" | "reminder_j1" | "reminder_dd"; key: "j2" | "j1" | "dd"; field: "reminderJ2Sent" | "reminderJ1Sent" | "reminderDdSent"; minHours: number; maxHours: number }
 
 // The hours are shared with the reminders box of the admin event page (#705).
 const WINDOWS: Window[] = [
-  { kind: "reminder_j2", field: "reminderJ2Sent", ...REMINDER_WINDOW_HOURS.j2 },
-  { kind: "reminder_j1", field: "reminderJ1Sent", ...REMINDER_WINDOW_HOURS.j1 },
-  { kind: "reminder_dd", field: "reminderDdSent", ...REMINDER_WINDOW_HOURS.dd },
+  { kind: "reminder_j2", key: "j2", field: "reminderJ2Sent", ...REMINDER_WINDOW_HOURS.j2 },
+  { kind: "reminder_j1", key: "j1", field: "reminderJ1Sent", ...REMINDER_WINDOW_HOURS.j1 },
+  { kind: "reminder_dd", key: "dd", field: "reminderDdSent", ...REMINDER_WINDOW_HOURS.dd },
 ]
+
+/**
+ * Whether a legacy window stays silent for a day holding series dates (#1933), from the rows as they
+ * are now: the series' choices, the event's default, and any one-off place of that day, including
+ * one whose reminder already left (it is not in the group, but the day is not « all series »).
+ */
+async function seriesDayQuiet(
+  group: { volunteerId: string; eventId: string; localDay: string; registrations: { id: string }[] },
+  key: "j2" | "j1" | "dd",
+): Promise<boolean> {
+  const [fresh, event] = await Promise.all([
+    prisma.registration.findMany({ where: { id: { in: group.registrations.map((r) => r.id) } }, select: { series: { select: { reminderMode: true } } } }),
+    prisma.event.findUnique({ where: { id: group.eventId }, select: { seriesReminderDefault: true } }),
+  ])
+  if (legacyReminderKept(dayReminderPolicy(fresh, event?.seriesReminderDefault), key)) return false
+  const oneOff = await prisma.registration.count({
+    where: {
+      eventId: group.eventId, volunteerId: group.volunteerId, status: "active", seriesId: null,
+      shift: { status: { not: "cancelled" }, date: new Date(`${group.localDay}T00:00:00.000Z`) },
+    },
+  })
+  return oneOff === 0
+}
 
 export async function GET(req: Request) {
   return run(req)
@@ -61,7 +92,7 @@ async function run(req: Request) {
   const summary = await recordJobRun("reminders", async () => {
 
   const now = new Date()
-  const totals: Record<string, { eligible: number; groups: number; sent: number; failed: number }> = {}
+  const totals: Record<string, { eligible: number; groups: number; sent: number; failed: number; quiet: number }> = {}
   // Parts of the run that failed (#1834): reported and listed, the parts after them still run.
   const failedSteps: string[] = []
   const failedStep = (name: string) => (e: unknown) => {
@@ -100,6 +131,8 @@ async function run(req: Request) {
       include: {
         volunteer: true,
         shift: true,
+        // Dates of a series follow its reminder choice (#1933).
+        series: { select: { reminderMode: true } },
         event: { include: { organization: { select: { name: true, slug: true, timeZone: true, notificationSettings: true } }, sectorLeaders: { select: { roleName: true, name: true } } } },
       },
     })
@@ -110,11 +143,20 @@ async function run(req: Request) {
     )
 
     const triggered = remindersDue(eligible as (typeof eligible[number] & GroupableRegistration)[], (r) => orgTimeZone(r.event.organization), lower, upper)
+    let quiet = 0
 
     let eligibleShifts = 0
     let sent = 0
     let failed = 0
     for (const group of triggered) {
+      // A day held only through series gets no per-date reminder, or only the one of the day before
+      // (#1933, src/lib/series-reminders.ts). Read before the claim, and again after it so a choice
+      // saved meanwhile wins. Such a group is not marked: it is read again while its window lasts.
+      const inSeries = group.registrations.some((r) => r.seriesId)
+      if (inSeries && (await seriesDayQuiet(group, win.key))) {
+        quiet++
+        continue
+      }
       eligibleShifts += group.registrations.length
       const [first] = group.registrations
       const shifts = group.registrations.map((r) => ({
@@ -131,6 +173,12 @@ async function run(req: Request) {
       // A group another call holds is neither sent nor failed here (src/lib/reminder-claims.ts).
       const ids = group.registrations.map((r) => r.id)
       if (!(await claimReminderGroup(ids, win.field, now))) continue
+      if (inSeries && (await seriesDayQuiet(group, win.key).catch(() => false))) {
+        await releaseReminderGroup(ids, win.field)
+        eligibleShifts -= group.registrations.length
+        quiet++
+        continue
+      }
       // Anything that throws from here, building the email or sending it, gives the group back.
       const result = await (async () => {
         // The reminder's main button is the organisation-wide link (#1429, lot B). The rows were
@@ -208,7 +256,7 @@ async function run(req: Request) {
       }
     }
 
-    totals[win.kind] = { eligible: eligibleShifts, groups: triggered.length, sent, failed }
+    totals[win.kind] = { eligible: eligibleShifts, groups: triggered.length - quiet, sent, failed, quiet }
   } catch (e) {
     failedStep(`window_${win.kind}`)(e)
   }
@@ -262,6 +310,12 @@ async function run(req: Request) {
     return null
   })
 
+  // Series handovers nobody answered within seven days (#1923, lot 5d).
+  const expiredHandovers = await expireHandovers(now).catch((e) => {
+    reportError("series_handover.expire")(e)
+    return null
+  })
+
   // Milestone owners whose due day approaches (#985): queued here, delivered just below.
   const milestoneOwners = await sendMilestoneOwnerReminders(now).catch((e) => {
     reportError("milestones.owner_reminders")(e)
@@ -292,10 +346,23 @@ async function run(req: Request) {
     expiredConfirmations,
     waitlist,
     expiredSwaps,
+    expiredHandovers,
     milestoneOwners,
     outbox,
     outboxStatus,
   }
   })
-  return NextResponse.json(summary)
+  // Series of dates (#1921): the dates opened since the last pass, and one recap email each. A step
+  // of its own, recorded apart (health page), after the reminders, within its own time budget; a
+  // failure never takes the reminders' result with it. Its recap emails leave with the next outbox run.
+  const series = await recordJobRun("series", () => runSeriesPasses({ budgetMs: SERIES_RUN_BUDGET_MS })).catch((e) => {
+    reportError("registration_series.cron")(e)
+    return null
+  })
+  // Monthly digest of the series (#1933): after the passes, so it lists the dates they just added.
+  const seriesDigest = await recordJobRun("series-digest", () => runSeriesDigests({ budgetMs: DIGEST_RUN_BUDGET_MS })).catch((e) => {
+    reportError("series_digest.cron")(e)
+    return null
+  })
+  return NextResponse.json({ ...summary, series, seriesDigest })
 }

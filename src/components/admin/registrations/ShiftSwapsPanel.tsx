@@ -66,7 +66,7 @@ export default function ShiftSwapsPanel({ eventId, requests, timeZone, availabil
     ]
     : [])
   const people = target?.approve ? swapPeople(target.swap) : []
-  const ack = useAvailabilityAck(eventId, people, availability && !!target?.approve && people.length > 0, "Valider")
+  const ack = useAvailabilityAck(eventId, people, !!target?.approve && people.length > 0, "Valider")
 
   const toApprove = requests.filter((r) => r.status === "approval")
   const underway = requests.filter((r) => r.status === "open" || r.status === "offered")
@@ -198,7 +198,7 @@ export default function ShiftSwapsPanel({ eventId, requests, timeZone, availabil
           onConfirm={() => void decide()}
           onCancel={() => setTarget(null)}
         >
-          {target.approve && availability && people.length > 0 && <AvailabilityAckFields prefix={`swap-${target.swap.requestId}`} people={people} verb="Valider" state={ack} />}
+          {target.approve && people.length > 0 && <AvailabilityAckFields onlyNeeded={!availability} prefix={`swap-${target.swap.requestId}`} people={people} verb="Valider" state={ack} />}
         </ConfirmActionModal>
       )}
     </section>

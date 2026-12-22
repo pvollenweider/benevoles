@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { rollingWindowLine } from "@/lib/open-weeks-form"
 import { hasShortShift, shiftDetailsById } from "@/lib/shift-details"
 import type { PublicSector } from "@/lib/sectors"
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo } from "react"
@@ -95,6 +96,9 @@ import RequiredMark from "@/components/RequiredMark"
 import { startingAnswers, type MyAnswerRow } from "@/lib/my-answers"
 import { SESSION_EMAIL_HINT, sessionFormNote, type SignupUpdates } from "@/lib/signup-updates"
 import { continueLabel } from "@/lib/continue-label"
+import { signupSeriesChoices, type PublicSeriesOffer } from "@/lib/public-series-offer"
+import type { SignupSeriesOutcome } from "@/lib/registration-series-copy"
+import SignupSeriesOption from "@/components/public/SignupSeriesOption"
 
 
 type Shift = {
@@ -124,6 +128,8 @@ type Shift = {
   reserved?: boolean
   /** Reserved to an answer (#962): a readable mention, checked at validation. */
   reservedAnswer?: { questionId: string; questionLabel: string; answers: string[] } | null
+  /** « Venir chaque mardi » (#1921): offered when the shift's rule has an open date after it. */
+  series?: PublicSeriesOffer | null
   /** Its role may overlap another shift (#986): never shown as a conflict. */
   overlapAllowed?: boolean
   /** Its sector (#1469), only when the event groups its shifts by sector; else null or absent. */
@@ -155,6 +161,8 @@ export type EventData = {
   registrationsOpen: boolean
   registrationOpensAt: string | null
   registrationClosesAt: string | null
+  /** Rolling window (#1922): how far ahead shifts open, the first date held back; null without one. */
+  rollingWindow?: { weeks: number; hiddenFrom: string | null } | null
   timeZone: string
   /** Workload (#465 warnings, or the #1171 protection limits); absent from an older payload = warnings. */
   workload?: WorkloadMode
@@ -163,6 +171,8 @@ export type EventData = {
   publicShiftView?: ShiftViewSetting
   /** The event allows overlapping shifts (#1467): warn, never refuse. */
   overlapsAllowed?: boolean
+  /** Public sign-ups wait for the address's confirmation by email (#1253). */
+  requireEmailConfirmation?: boolean
   showSchedule: Show[]
   volunteerCharter: string | null
   /** With volunteerCharter, picks the exact text the sign-up route hashes (#569). */
@@ -369,6 +379,8 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   const [charterAccepted, setCharterAccepted] = useState(false)
   // The shift roster's optional box (#1068): unticked by default, never required.
   const [rosterNameVisible, setRosterNameVisible] = useState(false)
+  // « Venir chaque mardi » (#1921): the rule and slot keys ticked, unticked by default.
+  const [seriesChecked, setSeriesChecked] = useState<Set<string>>(new Set())
   // « Voir qui est inscrit » (#1068): off on load (on with `?inscrits=1`, a display preference
   // only), its data by shift once loaded, its messages (status and alert, mounted from the start).
   const [rosterOn, setRosterOn] = useState(searchParams.get(ROSTER_QUERY_PARAM) === "1")
@@ -461,6 +473,14 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     () => splitSessionSelection(event?.shifts ?? [], selectedShifts, myShiftIds),
     [event, selectedShifts, myShiftIds],
   )
+  // One box per rule and slot among the added shifts; a key no longer offered is never sent.
+  // Offered to everyone but the preview (#1921). With an address to confirm by email, or one proven
+  // by the personal link or a member invite, the sign-up keeps it; otherwise a separate email asks
+  // to confirm it, and the box says so.
+  const seriesOffered = !previewEventId
+  const seriesNeedsEmail = !(event?.requireEmailConfirmation === true || !!sessionToken || !!inviteToken)
+  const seriesChoices = useMemo(() => (seriesOffered ? signupSeriesChoices(addedShifts) : []), [seriesOffered, addedShifts])
+  const seriesShiftIds = seriesChoices.filter((c) => seriesChecked.has(c.key)).map((c) => c.shiftId)
 
   // The protection's limits (#1171) the selection would break: read with the confirm button.
   const workloadBlocked = useMemo(() => {
@@ -650,6 +670,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   const shiftShareBookable = shiftShare.kind === "bookable"
   const windowState = registrationState({ ...event, publicStatus: "published" })
   const accepting = windowState.open || shiftShareBookable
+  const windowLine = shiftShareBookable ? null : rollingWindowLine(event.rollingWindow)
   const windowClosedText = shiftShareBookable ? null : closedMessage(windowState, event.timeZone)
   const windowUntilText = shiftShareBookable ? null : openUntilMessage(windowState, event.timeZone)
   // A group link (#947) shows its roles only; the visitor's held and selected shifts always stay.
@@ -820,6 +841,8 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
           rosterNameVisible: rosterBox === "box" && rosterNameVisible,
           // The text the box showed (#1068): its audience is the one stored with the choice.
           rosterNoticeVersion: ROSTER_NOTICE_VERSION,
+          // « Venir chaque mardi » (#1921): the first selected date of each rule ticked.
+          ...(seriesShiftIds.length > 0 ? { seriesShiftIds } : {}),
           // Only the questions asked (#1140): the server would ignore the others anyway.
           answers: Object.fromEntries(Object.entries(answers).filter(([id]) => formQuestions.some((q) => q.id === id))),
           inviteToken: inviteToken ?? undefined,
@@ -887,7 +910,12 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     // submitter owns it: the management link then only goes out by email (#285).
     saveRememberedContact(form)
     if (data.editToken) writeStored(storageKey, data.editToken)
-    router.push(successPath(eventSlug, { ...data, updated: (data as unknown as { updated?: SignupUpdates }).updated }, searchParams, embed))
+    // « Venir chaque mardi » (#1921): with the link, the dates added; waiting for the email's
+    // link; or to turn on from the personal page (the server stored nothing without proof).
+    const series: SignupSeriesOutcome | null = seriesShiftIds.length === 0 ? null
+      : data.editToken ? Number((data as { seriesDates?: number }).seriesDates ?? 0)
+      : data.emailConfirmation ? "pending" : "link"
+    router.push(successPath(eventSlug, { ...data, series, updated: (data as unknown as { updated?: SignupUpdates }).updated }, searchParams, embed))
   }
 
   function quitSession() {
@@ -1115,6 +1143,8 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
           <p id="registration-window-msg" className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-950">{windowClosedText}</p>
         )}
         {windowUntilText && <p className="text-sm text-gray-700">{windowUntilText}</p>}
+        {/* Rolling window (#1922): said only while signing up is possible and dates are held back. */}
+        {accepting && windowLine && <p id="shifts-window-msg" className="text-sm text-gray-700">{windowLine}</p>}
         {/* A page that never started (#1343): shifts cannot be chosen. Not in the organiser's
             preview, not when nothing can be chosen anyway. */}
         {!preview && accepting && <HydrationNotice kind="event" id="page-not-started" />}
@@ -1746,6 +1776,15 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                     </span>
                   </div>
                 )}
+
+                {/* « Venir chaque mardi » (#1921): optional, after the charter and before the
+                    required consent, so it never reads as one of the required boxes. */}
+                <SignupSeriesOption
+                  choices={seriesChoices}
+                  confirmByEmail={seriesNeedsEmail}
+                  checked={seriesChecked}
+                  onChange={(key, on) => setSeriesChecked((prev) => { const next = new Set(prev); if (on) next.add(key); else next.delete(key); return next })}
+                />
 
                 <label className="flex items-start gap-3 cursor-pointer">
                   <input

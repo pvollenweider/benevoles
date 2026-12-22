@@ -16,6 +16,10 @@ import { notifySectorLeadersOfSignup } from "./sector-leaders"
 import { pickShiftInfo, type ShiftInfo } from "./shift-info"
 import { cancelPolicySentence, type CancelDeadlineSetting } from "./cancel-deadline"
 import { formatNumericCalendarDay, formatCalendarDay } from "./utils"
+import { prisma } from "./prisma"
+import { absenceRanges } from "./volunteer-absence-db"
+import { absenceDayKey } from "./volunteer-absence"
+import { signupAbsenceHits, signupAbsenceNotice, type SignupAbsenceStatus } from "./volunteer-absence-copy"
 
 export type SignupShift = ShiftInfo & {
   id: string
@@ -79,6 +83,12 @@ export async function buildSignupNotifications(
       ...pickShiftInfo(s, event),
     }))
   const activeShiftData = shiftData(activeRegs)
+  // A sign-up on days the person said they would be away (#1923) stands; each email recalls it,
+  // in the words of what was recorded (a place, a request, the waiting list).
+  const firstDay = shifts.reduce<Date | null>((min, s) => (!min || s.date < min ? s.date : min), null)
+  const away = firstDay ? await absenceRanges(prisma, volunteerId, firstDay) : []
+  const absenceNotice = (status: SignupAbsenceStatus, regs: CreatedRegistration[]) => away.length === 0 ? null
+    : signupAbsenceNotice(status, signupAbsenceHits(shifts.filter((s) => regs.some((r) => r.shiftId === s.id)).map((s) => absenceDayKey(s.date)), away))
   const outbox = collectNotifications()
   if (activeRegs.length > 0 && !input.groupedConfirmation) {
     await sendConfirmationEmail({
@@ -91,6 +101,7 @@ export async function buildSignupNotifications(
       orgSlug: event.organization.slug,
       confirmationMessage: event.confirmationMessage ?? undefined,
       cancelNotice: cancelPolicySentence(event),
+      absenceNotice: absenceNotice("active", activeRegs),
       volunteerId,
       organizationId: event.organizationId,
     }, outbox.send)
@@ -108,6 +119,7 @@ export async function buildSignupNotifications(
         shifts: shiftData(requestedRegs).map(({ label, date, startTime, endTime }) => ({ label, date, startTime, endTime })),
         editToken,
         orgSlug: event.organization.slug,
+        ...(absenceNotice("requested", requestedRegs) ? { absenceNotice: absenceNotice("requested", requestedRegs) } : {}),
       },
     })
   }
@@ -153,6 +165,7 @@ export async function buildSignupNotifications(
         shiftEnd: shift.endTime,
         waitingPosition: wr.waitingPosition ?? 1,
         orgSlug: event.organization.slug,
+        ...(absenceNotice("waiting", [wr]) ? { absenceNotice: absenceNotice("waiting", [wr]) } : {}),
       },
     })
   }

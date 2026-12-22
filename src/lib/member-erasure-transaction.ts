@@ -197,10 +197,20 @@ export async function runMemberErasure(
     // cancelled rows (the link is set to null), then scrubbed below like the others.
     await tx.registration.updateMany({ where: { volunteerId: { in: authors }, status: "unconfirmed" }, data: { status: "cancelled", signupConfirmationId: null } })
     await tx.signupConfirmation.deleteMany({ where: { volunteerId: { in: authors } } })
+    // Series of dates (#1921): the person's own intention, gone with their data; the registrations
+    // already produced stay as ordinary rows (seriesId set to null) and are scrubbed like the others.
+    await tx.registrationSeries.deleteMany({ where: { volunteerId: { in: authors } } })
+    // Handovers of a series (#1923, lot 5d): the person's own proposals went with their series
+    // (cascade); those they received, or that were addressed to their address, go too.
+    await tx.seriesHandover.deleteMany({
+      where: { OR: [{ recipientId: { in: authors } }, ...(member.email ? [{ recipientEmail: emailEqualsInsensitive(member.email) }] : [])] },
+    })
     // Custom reminder send state (#1139): ids and timing only, deleted with the person's data.
     await tx.reminderOccurrence.deleteMany({ where: { volunteerId: { in: authors } } })
     // Personal workload limits (#1171, lot 2): the person's own settings, gone with their data.
     await tx.eventVolunteerLimit.deleteMany({ where: { volunteerId: { in: authors } } })
+    // Declared absences (#1923): dates the person gave about themselves, gone with their data.
+    await tx.volunteerAbsence.deleteMany({ where: { volunteerId: { in: authors } } })
     // Dated availability (#1146): the person's own answers, with their days and ranges (cascade).
     await tx.availabilityRequest.deleteMany({ where: { volunteerId: { in: authors } } })
     // Draft assignments (#1146, lot C): the organisation's plans for the person, pending or archived.

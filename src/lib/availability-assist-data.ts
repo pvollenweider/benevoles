@@ -8,6 +8,8 @@ import {
   type AckGiven, type AckMissing, type AckVia, type AnswerForFit, type CandidateRow, type FitState, type HeldMission,
 } from "./availability-assist"
 import type { LogActor } from "./event-log"
+import { absenceAckChanges, absenceAckKey, absenceDetail, absenceOn, judgeAbsenceAcks, type AbsenceAckGiven, type AbsenceForAck } from "./availability-assist"
+import { isoDay } from "./iso-day"
 import { BOOKED_STATUSES, COMMITTED_STATUSES, OCCUPYING_STATUSES } from "./registration-capacity"
 import { orgTimeZone } from "./time-zone"
 import { WORKLOAD_EVENT_SELECT, workloadGateOf } from "./workload-guard"
@@ -80,8 +82,8 @@ export class AvailabilityAckError extends Error {
  * AvailabilityAckError, every missing acknowledgement listed, when one is missing: the caller's
  * transaction rolls back as a whole. Returns the acknowledgements accepted, with their evidence.
  */
-export async function checkAvailabilityAcksFor(tx: Db, gate: AvailabilityGate, eventId: string, items: readonly { volunteerId: string; shiftIds: readonly string[] }[], acks: readonly string[]): Promise<AckGiven[]> {
-  if (!gate.inUse || items.length === 0) return []
+export async function checkAvailabilityAcksFor(tx: Db, gate: AvailabilityGate, eventId: string, items: readonly { volunteerId: string; shiftIds: readonly string[] }[], acks: readonly string[]): Promise<AnyAckGiven[]> {
+  if (items.length === 0) return []
   const shiftIds = [...new Set(items.flatMap((i) => i.shiftIds))]
   const shifts: { id: string; roleName: string; label: string; date: Date; startTime: string; endTime: string }[] = await tx.shift.findMany({
     where: { id: { in: shiftIds }, eventId },
@@ -89,10 +91,18 @@ export async function checkAvailabilityAcksFor(tx: Db, gate: AvailabilityGate, e
   })
   const named = new Map(shifts.map((s) => [s.id, { ...s, name: shiftName(s) }]))
   const missing: AckMissing[] = []
-  const acknowledged: AckGiven[] = []
+  const acknowledged: AnyAckGiven[] = []
+  // Declared absences (#1923), on every event: read under the caller's locks, judged first.
+  const absences = await readAbsencesForAck(tx, items.map((i) => i.volunteerId), shifts.map((s) => s.date))
   for (const item of items) {
+    const absent = judgeAbsenceAcks({ volunteerId: item.volunteerId, shifts: item.shiftIds.flatMap((id) => named.get(id) ?? []), absences: absences.get(item.volunteerId) ?? [], acks })
+    missing.push(...absent.missing)
+    acknowledged.push(...absent.acknowledged)
+    if (!gate.inUse) continue
+    // One box per shift: a shift in an absence asks for the absence's, never a second one.
+    const absentShifts = new Set([...absent.missing, ...absent.acknowledged].map((a) => a.shiftId))
     const answer = await readAnswerForFit(tx, eventId, item.volunteerId)
-    const verdict = judgeAvailabilityAcks({ eventId, volunteerId: item.volunteerId, shifts: item.shiftIds.flatMap((id) => named.get(id) ?? []), answer, eventDates: gate.dates, timeZone: gate.timeZone, acks })
+    const verdict = judgeAvailabilityAcks({ eventId, volunteerId: item.volunteerId, shifts: item.shiftIds.filter((id) => !absentShifts.has(id)).flatMap((id) => named.get(id) ?? []), answer, eventDates: gate.dates, timeZone: gate.timeZone, acks })
     missing.push(...verdict.missing)
     acknowledged.push(...verdict.acknowledged)
   }
@@ -101,7 +111,7 @@ export async function checkAvailabilityAcksFor(tx: Db, gate: AvailabilityGate, e
 }
 
 /** One person's addition: checkAvailabilityAcksFor with a single item. */
-export function checkAvailabilityAcks(tx: Db, gate: AvailabilityGate, eventId: string, volunteerId: string, shiftIds: string[], acks: readonly string[]): Promise<AckGiven[]> {
+export function checkAvailabilityAcks(tx: Db, gate: AvailabilityGate, eventId: string, volunteerId: string, shiftIds: string[], acks: readonly string[]): Promise<AnyAckGiven[]> {
   return checkAvailabilityAcksFor(tx, gate, eventId, [{ volunteerId, shiftIds }], acks)
 }
 
@@ -110,10 +120,21 @@ export function checkAvailabilityAcks(tx: Db, gate: AvailabilityGate, eventId: s
  * with the registration change they document: one per registration, versioned evidence derived by
  * the server (availabilityAckChanges). `registrationOf` maps a person and shift to the registration.
  */
-export async function logAvailabilityAcks(tx: Db, p: { eventId: string; actor: LogActor; via: AckVia; acks: readonly AckGiven[]; registrationOf: (a: AckGiven) => string | undefined; causedByLogId?: string }): Promise<void> {
+export async function logAvailabilityAcks(tx: Db, p: { eventId: string; actor: LogActor; via: AckVia; acks: readonly AnyAckGiven[]; registrationOf: (a: AnyAckGiven) => string | undefined; causedByLogId?: string }): Promise<void> {
   for (const a of p.acks) {
     const registrationId = p.registrationOf(a)
     if (!registrationId) continue
+    if ("kind" in a) {
+      // Placed during a declared absence (#1923), knowingly: its own entry, the absence's days only.
+      await tx.eventLog.create({
+        data: {
+          eventId: p.eventId, actorType: p.actor.type, actorId: ("id" in p.actor ? p.actor.id : undefined) ?? null,
+          action: "registration.absence_acknowledged", entityType: "Registration", entityId: registrationId,
+          changes: absenceAckChanges(a, p.via), causedByLogId: p.causedByLogId ?? null,
+        },
+      })
+      continue
+    }
     await tx.eventLog.create({
       data: {
         eventId: p.eventId,
@@ -143,8 +164,30 @@ const ACK_WORDS: Record<AckVia, { confirm: string; nothing: string }> = {
 export function availabilityAckBody(e: AvailabilityAckError, name: string, via: AckVia = "manual_add") {
   const n = e.missing.length
   const words = ACK_WORDS[via]
-  const error = `${name} a indiqué ne pas être disponible pendant ${n > 1 ? `${n} de ces créneaux` : "une partie de ce créneau"} : cochez la confirmation pour ${words.confirm}. ${words.nothing}`
+  const absentOnly = e.missing.every((m) => m.state === "absent")
+  const lead = absentOnly
+    ? `${name} a déclaré une absence ${n > 1 ? `pendant ${n} de ces créneaux` : "le jour de ce créneau"}`
+    : `${name} a indiqué ne pas être disponible pendant ${n > 1 ? `${n} de ces créneaux` : "une partie de ce créneau"}`
+  const error = `${lead} : cochez la confirmation pour ${words.confirm}. ${words.nothing}`
   return { error, code: "availability" as const, outside: e.missing.map((m) => ({ ...m, label: FIT_LABELS[m.state] })) }
+}
+
+/** An accepted acknowledgement: outside declared availability, or during a declared absence. */
+export type AnyAckGiven = AckGiven | AbsenceAckGiven
+
+/** The people's absences covering any of these days (#1923), by person. */
+export async function readAbsencesForAck(tx: Db, volunteerIds: readonly string[], days: readonly Date[]): Promise<Map<string, AbsenceForAck[]>> {
+  const times = days.filter((d): d is Date => d instanceof Date).map((d) => d.getTime())
+  if (volunteerIds.length === 0 || times.length === 0) return new Map()
+  const first = new Date(Math.min(...times))
+  const last = new Date(Math.max(...times))
+  const rows: { id: string; volunteerId: string; fromDay: Date; untilDay: Date }[] = await tx.volunteerAbsence.findMany({
+    where: { volunteerId: { in: [...new Set(volunteerIds)] }, fromDay: { lte: last }, untilDay: { gte: first } },
+    select: { id: true, volunteerId: true, fromDay: true, untilDay: true },
+  })
+  const out = new Map<string, AbsenceForAck[]>()
+  for (const r of rows) out.set(r.volunteerId, [...(out.get(r.volunteerId) ?? []), { id: r.id, fromDay: isoDay(r.fromDay), untilDay: isoDay(r.untilDay) }])
+  return out
 }
 
 // ── The manual add form ───────────────────────────────────────────────────────────────────────
@@ -163,19 +206,27 @@ export async function loadPersonFits(db: Db, eventId: string, volunteerId: strin
   ])
   if (!event || !volunteer) return null
   const gate = gateOf(event)
-  if (!gate.inUse) return { inUse: false, fits: [] }
   const [shifts, answer] = await Promise.all([
     db.shift.findMany({ where: { id: { in: shiftIds }, eventId }, select: { id: true, date: true, startTime: true, endTime: true } }) as Promise<{ id: string; date: Date; startTime: string; endTime: string }[]>,
-    readAnswerForFit(db, eventId, volunteerId),
+    gate.inUse ? readAnswerForFit(db, eventId, volunteerId) : Promise.resolve(null),
   ])
-  const fits = shifts.map((s) => {
+  // A declared absence (#1923) comes first, on every event: it needs its own acknowledgement.
+  const absences = (await readAbsencesForAck(db, [volunteerId], shifts.map((s) => s.date))).get(volunteerId) ?? []
+  const absentFits: PersonFit[] = shifts.flatMap((s) => {
+    const day = isoDay(s.date)
+    const absence = absenceOn(day, absences)
+    return absence ? [{ shiftId: s.id, state: "absent" as const, label: FIT_LABELS.absent, detail: absenceDetail(absence), ackKey: absenceAckKey({ volunteerId, shiftId: s.id, day, absence }) }] : []
+  })
+  if (!gate.inUse) return { inUse: absentFits.length > 0, fits: shiftIds.flatMap((id) => absentFits.filter((f) => f.shiftId === id)) }
+  const fits = shifts.filter((s) => !absentFits.some((f) => f.shiftId === s.id)).map((s) => {
     const interval = shiftInterval(s, gate.timeZone)
     const fit = shiftFit(interval, answer, gate.dates, gate.timeZone)
     const ackKey = fit.needsAck && answer ? availabilityAckKey({ eventId, volunteerId, shiftId: s.id, interval, requestId: answer.requestId, revision: answer.revision, timeZone: gate.timeZone }) : null
     return { shiftId: s.id, state: fit.state, label: FIT_LABELS[fit.state], detail: fitDetail(fit), ackKey }
   })
   // In the order asked.
-  return { inUse: true, fits: shiftIds.flatMap((id) => fits.filter((f) => f.shiftId === id)) }
+  const all = [...absentFits, ...fits]
+  return { inUse: true, fits: shiftIds.flatMap((id) => all.filter((f) => f.shiftId === id)) }
 }
 
 // ── The per-shift page ────────────────────────────────────────────────────────────────────────
@@ -237,6 +288,7 @@ export async function loadShiftAssist(db: Db, eventId: string, shiftId: string |
   const limits: { volunteerId: string; values: unknown }[] = await db.eventVolunteerLimit.findMany({ where: { eventId }, select: { volunteerId: true, values: true } })
   const limitOf = new Map(limits.map((l) => [l.volunteerId, parsePersonalLimits(l.values)]))
   const answerOf = new Map(answers.map((a) => [a.volunteerId, a]))
+  const absencesOf = await readAbsencesForAck(db, people.map((p) => p.id), [chosenRow.date])
   const heldOf = new Map<string, HeldMission[]>()
   for (const r of committed) {
     const s = r.shift
@@ -269,6 +321,7 @@ export async function loadShiftAssist(db: Db, eventId: string, shiftId: string |
       reviewReason: a?.reviewReason ?? null,
       sameNameHint: hints.get(p.id) ?? null,
       draftOnShift: draftOnShift.has(p.id),
+      absences: absencesOf.get(p.id) ?? [],
     })
   })
   const shift = shifts.find((s) => s.id === chosenRow.id)!

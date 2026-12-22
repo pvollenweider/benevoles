@@ -8,7 +8,7 @@ import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/re
 import ShiftSeriesForm from "../admin/ShiftSeriesForm"
 import ShiftRecurrenceForm from "../admin/ShiftRecurrenceForm"
 
-// Sector first (#1147) in « Créer une série » and « Répéter chaque semaine »: the same « Secteur »
+// Sector first (#1147) in « Créer une série » and « Répéter un créneau »: the same « Secteur »
 // select as the shift editor, before « Poste », with the same follow and mismatch rules.
 
 const fetchMock = vi.fn()
@@ -31,7 +31,7 @@ const forms = [
     reply: [],
   },
   {
-    name: "Répéter chaque semaine",
+    name: "Répéter un créneau",
     render: (props: { sectors?: typeof sectors | null } = {}) =>
       render(<ShiftRecurrenceForm eventId="evt-1" eventStart="2026-07-01" eventEnd="2026-07-31" defaultHolidays="none" existingShifts={existingShifts} onCreated={vi.fn()} onClose={vi.fn()} sectors={sectors} {...props} />),
     fill: () => {

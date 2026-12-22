@@ -26,6 +26,8 @@ vi.mock("@/lib/prisma", async () => {
   const locked = (await import("./helpers/locked-shifts")).lockedShiftReads()
   return ({
   prisma: {
+    // A sign-up on an absence day is recalled in its emails (#1923).
+    volunteerAbsence: { findMany: vi.fn(async () => []) },
       charterVersion: { upsert: vi.fn() },
     eventQuestion: { findMany: vi.fn().mockResolvedValue([]) },
     event: { findFirst: m.eventFindFirst, findMany: m.eventFindMany },
@@ -213,6 +215,16 @@ describe("public payloads leave the role out", () => {
     const { GET } = await import("@/app/api/public/events/route")
     const [ev] = await (await GET()).json()
     expect(ev).toMatchObject({ totalCapacity: 3, totalRegistered: 0, spotsLeft: 3 })
+  })
+
+  it("GET /api/public/events: totals leave out the shifts beyond the rolling window (#1922)", async () => {
+    const soon = new Date(); soon.setUTCDate(soon.getUTCDate() + 3)
+    const later = new Date(); later.setUTCDate(later.getUTCDate() + 60)
+    const day = (d: Date) => new Date(`${d.toISOString().slice(0, 10)}T00:00:00Z`)
+    m.eventFindMany.mockResolvedValue([{ ...eventRow([shiftRow({ date: day(soon) }), shiftRow({ id: "s-later", date: day(later), capacity: 9 })]), openWeeksAhead: 2 }])
+    const { GET } = await import("@/app/api/public/events/route")
+    const [ev] = await (await GET()).json()
+    expect(ev).toMatchObject({ totalCapacity: 3, spotsLeft: 3 })
   })
 
   it("GET /api/public/member-invite/[token]: an invitation never opens the role, even a reserved one", async () => {

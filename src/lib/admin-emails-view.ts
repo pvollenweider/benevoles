@@ -71,6 +71,7 @@ export const ADMIN_EMAIL_KINDS: ReadonlySet<NotificationKind> = new Set<Notifica
   "product_update",
   "registration_cancelled",
   "shift_swap_approval_needed",
+  "series_handover_approval_needed",
   "signup_account_link",
   "signup_confirmation",
   "space_approved",
@@ -81,6 +82,11 @@ export const ADMIN_EMAIL_KINDS: ReadonlySet<NotificationKind> = new Set<Notifica
  * operator. Listed explicitly so a new kind must be classified here or in ADMIN_EMAIL_KINDS.
  */
 export const NOT_ADMIN_EMAIL_KINDS: ReadonlySet<NotificationKind> = new Set<NotificationKind>([
+  "absence_recorded",
+  "series_handover_offer",
+  "series_handover_done",
+  "series_handover_pending",
+  "series_handover_ended",
   "availability_request",
   "manual_reminder",
   "member_invite",
@@ -102,6 +108,9 @@ export const NOT_ADMIN_EMAIL_KINDS: ReadonlySet<NotificationKind> = new Set<Noti
   "reminder_j2",
   "reminder_rule",
   "sector_leader_answers_changed",
+  "series_confirm",
+  "series_digest",
+  "series_recap",
   "sector_leader_invite",
   "sector_leader_new_signup",
   "sector_leader_withdrawal",

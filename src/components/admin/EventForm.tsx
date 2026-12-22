@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { openWeeksError, openWeeksFormFrom, openWeeksHint, openWeeksPayload, type OpenWeeksForm } from "@/lib/open-weeks-form"
 import { useEffect, useRef, useState } from "react"
 import { ACCENT_KEYS, eventAccent } from "@/lib/event-accent"
 import CoordinatesField from "@/components/admin/CoordinatesField"
@@ -21,6 +22,7 @@ import RequiredMark from "@/components/RequiredMark"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import type { ActionRecap } from "@/lib/action-recap"
 import { SHIFT_VIEW_SETTINGS, type ShiftViewSetting } from "@/lib/shift-view"
+import { SERIES_REMINDER_CHOICES, type SeriesReminderChoice } from "@/lib/series-reminders"
 
 type Show = { name: string; date: string; startTime: string; endTime: string }
 
@@ -53,6 +55,10 @@ type EventFormData = {
   registrationsOpen: boolean
   registrationOpensAt: string
   registrationClosesAt: string
+  /** Rolling window (#1922): the box and the weeks as typed; saved as openWeeksAhead. */
+  openWeeks: OpenWeeksForm
+  /** Reminders of series dates (#1933): the event's default, a person's own choice wins. */
+  seriesReminderDefault: SeriesReminderChoice
   /** Coordinates of the place (#191), or null. */
   latitude: number | null
   longitude: number | null
@@ -70,6 +76,8 @@ type Props = {
   createdHref?: string
   /** Organisation time zone, for the registration schedule (#463). */
   timeZone?: string
+  /** The event has repeated shifts (rules), so people can sign up to a series (#1933). */
+  hasRepeatedShifts?: boolean
 }
 
 const defaultData: EventFormData = {
@@ -98,6 +106,8 @@ const defaultData: EventFormData = {
   dayContactName: "",
   dayContactPhone: "",
   cancelDeadline: { mode: "start", days: "", hours: "" },
+  openWeeks: openWeeksFormFrom(null),
+  seriesReminderDefault: "none",
 }
 
 /**
@@ -105,8 +115,10 @@ const defaultData: EventFormData = {
  * (the rest still saves; the errors are shown under the fields).
  */
 function eventBody(form: EventFormData) {
-  const { cancelDeadline, ...rest } = form
-  return { ...rest, ...(cancelDeadlinePayload(cancelDeadline) ?? {}) }
+  const { cancelDeadline, openWeeks, ...rest } = form
+  // A number of weeks typed wrong is left out: the rest still saves, the field says what's wrong.
+  const weeks = openWeeksPayload(openWeeks)
+  return { ...rest, ...(cancelDeadlinePayload(cancelDeadline) ?? {}), ...(weeks === undefined ? {} : { openWeeksAhead: weeks }) }
 }
 
 const emptyShow: Show = { name: "", date: "", startTime: "", endTime: "" }
@@ -122,13 +134,14 @@ const OVERLAPS_ALLOW_RECAP: ActionRecap = {
   lines: [],
 }
 
-export default function EventForm({ initialData, createdHref, timeZone = "Europe/Zurich" }: Props) {
+export default function EventForm({ initialData, createdHref, timeZone = "Europe/Zurich", hasRepeatedShifts = false }: Props) {
   const router = useRouter()
   const isEdit = !!initialData?.id
 
   const [form, setForm]       = useState<EventFormData>({ ...defaultData, ...initialData })
   const windowOrderBad = localWindowOrderInvalid(form.registrationOpensAt, form.registrationClosesAt)
   const cancelErrors = cancelDeadlineFormErrors(form.cancelDeadline)
+  const openWeeksErr = openWeeksError(form.openWeeks)
   const [shows, setShows]     = useState<Show[]>(initialData?.showSchedule ?? [])
   const [newShow, setNewShow] = useState<Show>(emptyShow)
   const [addingShow, setAddingShow] = useState(false)
@@ -763,6 +776,30 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
           </div>
         )}
 
+        {isEdit && hasRepeatedShifts && (
+          <div>
+            <label htmlFor="event-series-reminders" className="block text-sm font-medium text-gray-700 mb-1">Rappels des dates d&apos;une série</label>
+            {/* Kept in place while the reminders are off, so the setting stays found (#1933). */}
+            <select
+              id="event-series-reminders"
+              aria-describedby="event-series-reminders-hint"
+              disabled={!form.remindersEnabled}
+              value={form.seriesReminderDefault}
+              onChange={(e) => set("seriesReminderDefault", SERIES_REMINDER_CHOICES.find((c) => c === e.target.value) ?? "none")}
+              className={`${inputCls} disabled:bg-gray-100 disabled:text-gray-600`}
+            >
+              <option value="none">Aucun rappel par date</option>
+              <option value="eve">Un rappel la veille de chaque date</option>
+              <option value="monthly">Un récapitulatif chaque mois</option>
+            </select>
+            <p id="event-series-reminders-hint" className="text-xs text-gray-600 mt-1">
+              {form.remindersEnabled
+                ? "Pour les personnes inscrites à une série (venir chaque mardi, par exemple) : aucun email avant chaque date, un rappel la veille de chaque date, ou un seul email vers le 25 avec les dates du mois suivant. Chacune peut changer ce choix sur sa page. Une inscription ponctuelle garde les rappels habituels."
+                : "Sans effet tant que les rappels automatiques sont coupés pour cet événement."}
+            </p>
+          </div>
+        )}
+
         {isEdit ? (
           <fieldset>
             <legend className="text-sm font-medium text-gray-700 mb-2">Visibilité</legend>
@@ -822,6 +859,45 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
               </div>
             </div>
             <p id="event-registrations-zone" className="text-xs text-gray-600 mt-1">Heures du fuseau de l&apos;organisation ({timeZone}). La case « Inscriptions ouvertes » doit être cochée pour qu&apos;une ouverture programmée prenne effet.</p>
+
+            {/* Rolling window (#1922): the box, then its number right after it, mounted only while ticked. */}
+            <div id="event-open-weeks" className="mt-4 flex items-start gap-2">
+              <input
+                id="event-open-weeks-on"
+                type="checkbox"
+                aria-describedby="event-open-weeks-hint"
+                checked={form.openWeeks.on}
+                onChange={(e) => setForm((f) => ({ ...f, openWeeks: { ...f.openWeeks, on: e.target.checked } }))}
+                className="mt-1 h-4 w-4 rounded border-gray-500 text-blue-600 focus:ring-2 focus:ring-blue-500"
+              />
+              <div>
+                <label htmlFor="event-open-weeks-on" className="text-sm font-medium text-gray-700">Ouvrir les créneaux au fil des semaines</label>
+                <p id="event-open-weeks-hint" className="text-xs text-gray-600">
+                  Pour une activité longue (une saison, une année) : la page d&apos;inscription ne montre que les créneaux des prochaines semaines, et la suite s&apos;ouvre chaque jour. Vous voyez toujours tous les créneaux.
+                </p>
+              </div>
+            </div>
+            {form.openWeeks.on && (
+              <div className="mt-2 ml-6 max-w-xs">
+                <label htmlFor="event-open-weeks-count" className="block text-sm font-medium text-gray-700 mb-1">Semaines à l&apos;avance</label>
+                <input
+                  id="event-open-weeks-count"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  autoComplete="off"
+                  aria-required="true"
+                  value={form.openWeeks.weeks}
+                  onChange={(e) => setForm((f) => ({ ...f, openWeeks: { ...f.openWeeks, weeks: e.target.value } }))}
+                  aria-invalid={openWeeksErr ? true : undefined}
+                  aria-describedby={["event-open-weeks-today", openWeeksErr && "event-open-weeks-error"].filter(Boolean).join(" ")}
+                  className={`${inputCls}${openWeeksErr ? " !border-red-600" : ""}`}
+                />
+                <p id="event-open-weeks-today" className="text-xs text-gray-700 mt-1">{openWeeksHint(form.openWeeks, new Date(), timeZone) ?? ""}</p>
+                {/* Always mounted: an error that appears while typing is voiced (polite). */}
+                <div aria-live="polite">{openWeeksErr && <p id="event-open-weeks-error" className="text-xs text-red-700 mt-1">{openWeeksErr}</p>}</div>
+              </div>
+            )}
           </fieldset>
         )}
 

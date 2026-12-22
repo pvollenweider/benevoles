@@ -130,14 +130,15 @@ async function loadRegistrationActivity(now: Date): Promise<{ counts: ActivityCo
       (COUNT(*) FILTER (WHERE "createdAt" >= ${sinceWeek}))::int AS "last7d",
       (COUNT(*) FILTER (WHERE "createdAt" >= ${sinceTwoWeeks} AND "createdAt" < ${sinceWeek}))::int AS "previous7d"
     FROM "Registration"
-    WHERE "createdAt" >= ${sinceTwoWeeks}
+    WHERE "createdAt" >= ${sinceTwoWeeks} AND "createdAt" <= ${now}
   `
 
   const hours = await prisma.$queryRaw<{ hour: string; count: number }[]>`
     SELECT to_char(date_trunc('hour', ("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE ${APP_TIME_ZONE}), 'YYYY-MM-DD HH24') AS hour,
            COUNT(*)::int AS count
     FROM "Registration"
-    WHERE "createdAt" >= ${sinceWeek}
+    -- Up to now: a window that ends, so a date passed as « now » (or a clock ahead) reads only its week.
+    WHERE "createdAt" >= ${sinceWeek} AND "createdAt" <= ${now}
     GROUP BY 1
     ORDER BY 2 DESC, 1 ASC
   `

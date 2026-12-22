@@ -42,6 +42,9 @@ const base: OrgPageData = {
   contactEmail: "contact@example.ch",
   scopeSentence: "Ce lien donne accès à toutes tes inscriptions auprès de Asso et permet de les modifier. Ne le partage pas.",
   calendarFeed: null,
+  absences: [],
+  hasSeries: true,
+  today: "2031-04-01",
 }
 
 const json = (body: unknown, status = 200) => ({ ok: status >= 200 && status < 300, status, json: async () => body })
@@ -187,10 +190,13 @@ describe("OrgPersonalPage", () => {
     const message = "Ton lien a été renouvelé : un email avec le nouveau lien vient de partir. L'ancien lien ne fonctionne plus."
     stubFetch((url, init) => init?.method === "POST" ? json({ ok: true, message }) : json({}))
     render(<OrgPersonalPage token="tok" data={base} />)
+    expect(screen.getByRole("link", { name: "Indiquer une absence" })).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "Renouveler mon lien" }))
     await waitFor(() => expect(screen.getAllByText(message).length).toBeGreaterThan(0))
     expect(screen.queryByRole("button", { name: /Annuler le créneau/ })).not.toBeInTheDocument()
     expect(screen.queryByText(/new-token/)).not.toBeInTheDocument()
+    // The way to the absences goes too: the section has no action left (#1923).
+    expect(screen.queryByRole("link", { name: "Indiquer une absence" })).not.toBeInTheDocument()
   })
 
   it("shows one organisation calendar card, subscribed to the organisation feed and with the duplicate warning", () => {

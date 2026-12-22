@@ -29,6 +29,14 @@ describe("static eligibility", () => {
     expect(m.exclusions.get("s1")!.get("other")!.code).toBe("availability_unknown")
   })
 
+  it("never proposes a day the person declared absent, whatever their answer (#1923)", () => {
+    const s = tShift("s1", D, "09:00", "12:00")
+    const other = tShift("s2", DATES[1], "09:00", "12:00")
+    const m = buildModel(tInput([s, other], [tPerson("away", { absentDays: [D] })]))
+    expect(m.exclusions.get("s1")!.get("away")!.code).toBe("absent")
+    expect(m.candidates.get("s2")).toEqual(["away"])
+  })
+
   it("excludes the person already on the shift, too young, without the tag or at the poste's limit", () => {
     const s = tShift("s1", D, "09:00", "12:00", { roleName: "Chauffeur", minAge: 18, reservedTags: ["Permis"], maxPerVolunteer: 1 })
     const held = tShift("h1", DATES[1], "09:00", "12:00", { roleName: "Chauffeur", inScope: false })

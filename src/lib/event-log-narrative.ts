@@ -40,6 +40,19 @@ export function ackEvidenceText(v: unknown): string | null {
   return `pas disponible ${fmtDuration(e.outsideMinutes)} sur ${fmtDuration(e.totalMinutes)}${how}`
 }
 
+/**
+ * The evidence of an absence acknowledgement (#1923, absenceAckChanges): « absence du 2031-03-03
+ * au 2031-03-06 (ajout à la main) », dates only, never a reason (none is asked).
+ */
+export function absenceAckEvidenceText(v: unknown): string | null {
+  if (!v || typeof v !== "object") return null
+  const e = v as { via?: unknown; fromDay?: unknown; untilDay?: unknown }
+  if (typeof e.fromDay !== "string" || typeof e.untilDay !== "string") return null
+  const how = typeof e.via === "string" && ACK_VIA_WORDS[e.via] ? ` (${ACK_VIA_WORDS[e.via]})` : ""
+  const days = e.fromDay === e.untilDay ? `le ${dateFmt.format(new Date(`${e.fromDay}T12:00:00Z`))}` : `du ${dateFmt.format(new Date(`${e.fromDay}T12:00:00Z`))} au ${dateFmt.format(new Date(`${e.untilDay}T12:00:00Z`))}`
+  return `absence déclarée ${days}${how}`
+}
+
 function fmtValue(v: unknown): string {
   if (v === null || v === undefined) return "—"
   if (typeof v === "boolean") return v ? "oui" : "non"
@@ -60,6 +73,8 @@ const FIELD_LABELS: Record<string, string> = {
   status: "statut",
   date: "date",
   startTime: "heure de début",
+  // A recurring permanence's rhythm in words (#1920).
+  rhythm: "rythme",
   endTime: "heure de fin",
   roleName: "poste",
   label: "libellé",
@@ -140,6 +155,8 @@ const FIELD_LABELS: Record<string, string> = {
   // Added by an organiser outside the person's declared availability, knowingly (#1146, lot B).
   outsideAvailability: "ajout confirmé hors des disponibilités indiquées",
   availabilityAck: "hors des disponibilités indiquées",
+  // Placed knowingly during the person's declared absence (#1923).
+  absenceAck: "pendant une absence déclarée",
   // Added knowingly to a full or closed shift (AUTHZ-15): the state confirmed, after the addition.
   shiftOverride: "ajout confirmé sur un créneau complet ou fermé",
   // A shift cancelled with people registered (AUTHZ-15): whether they were emailed.
@@ -176,6 +193,7 @@ export function describeChanges(changes: EventLogEntry["changes"], shiftLabels?:
         : field === "checkedInAt" && v === "set" ? "enregistrée"
         : field === "attendance" && typeof v === "string" && v in ATTENDANCE_LABELS ? ATTENDANCE_LABELS[v as AttendanceState].toLowerCase()
         : field === "availabilityAck" && v !== null && v !== undefined ? ackEvidenceText(v) ?? "confirmé"
+        : field === "absenceAck" && v !== null && v !== undefined ? absenceAckEvidenceText(v) ?? "confirmé"
         : logValueLabel(field, v, entityType) ?? fmtValue(v)
       return `${label} : ${fmt(from)} → ${fmt(to)}`
     })
@@ -298,6 +316,8 @@ export const ACTION_VERB: Record<string, (actor: string) => string> = {
   "registration.swapped": () => "l'inscription a changé de créneau par un échange entre bénévoles",
   // Dated availability (#1146, lot B): an organiser's acknowledgement, committed with the assignment.
   "registration.availability_acknowledged": (a) => `${a} a confirmé l'affectation malgré les disponibilités indiquées`,
+  // Declared absence (#1923): an organiser placed the person knowingly on a day they said they are away.
+  "registration.absence_acknowledged": (a) => `${a} a confirmé l'affectation malgré une absence déclarée`,
   // Dated availability (#1146): that someone answered or was asked, never the ranges.
   "availability.requested": (a) => `${a} a demandé ses disponibilités à un membre`,
   "availability.answered": (a) => `${a} a indiqué ses disponibilités`,
@@ -324,7 +344,7 @@ const SHIFT_AWARE_ACTIONS = new Set([
   "registration.marked_left_early", "registration.departure_undone",
   "registration.requested", "registration.accepted", "registration.refused", "registration.swapped",
   "registration.confirmation_requested", "registration.confirmed_by_email",
-  "registration.availability_acknowledged",
+  "registration.availability_acknowledged", "registration.absence_acknowledged",
   "shiftdecline.declined",
 ])
 

@@ -70,6 +70,13 @@ export function resetLink(appUrl: string | undefined, token: string): string {
   return `${(appUrl ?? "http://localhost:3000").replace(/\/$/, "")}/admin/reset-password?token=${token}`
 }
 
+/**
+ * Requests for one address queue on its row lock (FOR UPDATE), each holding a connection: a burst
+ * of them waits longer than Prisma's 2 s default for a connection, and a request that gives up
+ * would answer 500 instead of the route's uniform answer. Each transaction stays short.
+ */
+const RECOVERY_TX = { maxWait: 10_000, timeout: 10_000 }
+
 /** One recovery request for an account read by the route, from `source` (see the module comment). */
 export async function requestPasswordRecovery(account: RecoveryAccount, source: string, now: Date = new Date()): Promise<RecoveryOutcome> {
   const token = randomBytes(32).toString("hex")
@@ -96,5 +103,5 @@ export async function requestPasswordRecovery(account: RecoveryAccount, source: 
       data: { adminName: account.name, resetUrl },
     }], tx)
     return { status: "queued" as const, outboxIds }
-  })
+  }, RECOVERY_TX)
 }

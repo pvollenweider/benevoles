@@ -28,6 +28,7 @@
     "pretest:coverage": "node scripts/check-node-version.mjs",
     "test:coverage": "vitest run --coverage",
     "test:integration": "vitest run --config vitest.integration.config.mts",
+    "test:integration:coverage": "vitest run --config vitest.integration.config.mts --coverage.enabled --coverage.provider=v8 --coverage.reporter=lcov --coverage.reportsDirectory=coverage-int --coverage.include=src/lib/** --coverage.include=src/app/** --coverage.include=src/components/** --coverage.reportOnFailure",
     "pretest:e2e": "node scripts/check-node-version.mjs",
     "test:e2e": "playwright test",
     "screenshots": "node scripts/screenshots.mjs",

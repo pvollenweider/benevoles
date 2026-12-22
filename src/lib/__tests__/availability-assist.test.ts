@@ -285,3 +285,17 @@ describe("independent review: groups and the acknowledgement's words", () => {
     expect(groupCandidates([], "spread")).toEqual([])
   })
 })
+
+import { addFormAckAnnouncement } from "../availability-assist"
+describe("addFormAckAnnouncement (#1923)", () => {
+  it("never calls a declared absence an availability", () => {
+    expect(addFormAckAnnouncement([{ shiftName: "Bar, Soir", label: "Absence déclarée ce jour-là", absent: true }]).replace(/\u00a0/g, " "))
+      .toBe("Absence déclarée ce jour-là : Bar, Soir. Une confirmation est demandée.")
+  })
+  it("keeps availabilities first, then absences, in one sentence each", () => {
+    expect(addFormAckAnnouncement([
+      { shiftName: "Bar, Soir", label: "Pas disponible à ces heures", absent: false },
+      { shiftName: "Caisse, Matin", label: "Absence déclarée ce jour-là", absent: true },
+    ]).replace(/\u00a0/g, " ")).toBe("Disponibilités indiquées : Bar, Soir, pas disponible à ces heures. Absence déclarée ce jour-là : Caisse, Matin. Une confirmation est demandée.")
+  })
+})

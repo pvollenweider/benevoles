@@ -125,7 +125,7 @@ describe("store failures: open by default, closed for secrets and anonymous sign
   })
 
   it("names every limit that guards a password, a recovery, a sign-up or a link lookup", () => {
-    for (const route of ["login-ip", "login-email-ip", "login-account", "password-check-account", "password-check-ip", "accept-invite-ip", "accept-invite-token", "accept-invite-check", "forgot-password", "reset-password", "org-reactivation", "org-reactivation-confirm", "signup", "signup-confirm", "registrations", "reg-token-miss", "reg-feed-miss", "avail-token-miss", "member-invite-roster-miss", "leader-token-read", "member-invite-read", "member-invite-decline", "waitlist-confirm", "org-keep", "reg-calendar", "reg-link-request", "reg-link-resend-ip"]) {
+    for (const route of ["login-ip", "login-email-ip", "login-account", "password-check-account", "password-check-ip", "accept-invite-ip", "accept-invite-token", "accept-invite-check", "forgot-password", "reset-password", "org-reactivation", "org-reactivation-confirm", "signup", "signup-confirm", "registrations", "reg-token-miss", "reg-feed-miss", "avail-token-miss", "handover-token-miss", "member-invite-roster-miss", "leader-token-read", "member-invite-read", "member-invite-decline", "waitlist-confirm", "org-keep", "reg-calendar", "reg-link-request", "reg-link-resend-ip"]) {
       expect(FAIL_CLOSED_ROUTES.has(route), route).toBe(true)
     }
   })

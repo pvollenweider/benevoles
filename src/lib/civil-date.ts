@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { z } from "zod"
+import { compareCodeUnits } from "@/lib/sort-order"
 
 /**
  * Calendar dates ("YYYY-MM-DD") as the API accepts them. The forms send this format; the API is
@@ -48,7 +49,7 @@ export function isDayInPeriod(day: string, start?: Date | null, end?: Date | nul
  * break that silently, so the organiser moves or cancels those shifts first.
  */
 export function shiftsOutsidePeriodError(shiftDays: string[], start: string, end: string): string | null {
-  const outside = [...new Set(shiftDays.filter((d) => d < start || d > end))].sort()
+  const outside = [...new Set(shiftDays.filter((d) => d < start || d > end))].sort(compareCodeUnits)
   if (outside.length === 0) return null
   const days = outside.map((d) => d.split("-").reverse().join(".")).join(", ")
   return `Des créneaux tombent en dehors des nouvelles dates (${days}) : déplacez-les ou annulez-les d'abord.`

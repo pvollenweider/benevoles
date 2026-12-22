@@ -3,7 +3,7 @@
 
 import { createHash } from "node:crypto"
 import { usesAvailability, type AnswerForFit } from "./availability-assist"
-import { readAnswersForFit, readAvailabilityGate } from "./availability-assist-data"
+import { readAbsencesForAck, readAnswersForFit, readAvailabilityGate } from "./availability-assist-data"
 import { DEFAULT_PROPOSAL_SEED, inputParts, type InputPart, type ProposalConfig } from "./proposal-config"
 import { DEFAULT_PROPOSAL_BUDGET, PROPOSAL_INPUT_VERSION, type ProposalInput, type ProposalPerson, type ProposalShift } from "./proposal-input"
 import type { OrgScopedPrisma } from "./prisma-org"
@@ -33,7 +33,11 @@ import { compareCodeUnits } from "./sort-order"
  *   a missing one is never read as 0.
  */
 
-type Db = OrgScopedPrisma | Tx
+// The org-scoped client is passed as a transaction client: the same queries, and a union of both
+// types makes TypeScript give up on the larger schema (excessive stack depth, #1921).
+type Db = Tx
+/** The org-scoped client, read by the snapshot as a transaction client (see Db). */
+export const snapshotDb = (db: OrgScopedPrisma): Tx => db as unknown as Tx
 
 export type Replacement = { id: string; revision: number }[]
 
@@ -104,6 +108,10 @@ export async function buildProposalSnapshot(db: Db, eventId: string, config: Pro
       ? db.questionAnswer.findMany({ where: { eventId, volunteerId: { in: ids } }, select: { volunteerId: true, questionId: true, values: true } })
       : Promise.resolve([]),
   ])
+  // Declared absences (#1923) over the event's shift days: those days are never proposed.
+  const absences = await readAbsencesForAck(db as never, ids, shiftRows.map((s) => s.date))
+  const shiftDays = [...new Set(shiftRows.map((s) => day(s.date)))].sort(compareCodeUnits)
+  const absentDaysOf = (id: string) => shiftDays.filter((d) => (absences.get(id) ?? []).some((a) => a.fromDay <= d && d <= a.untilDay))
   const targetOf = new Map(targets.map((t) => [t.volunteerId, t.targetMinutes]))
   const missing = ids.filter((id) => !targetOf.has(id)).length
   if (missing > 0) return { ok: false, status: 409, error: `Fixez un objectif d'heures pour chaque personne choisie (0 pour aucun objectif) : ${missing} n'en ${missing > 1 ? "ont" : "a"} pas.`, code: "targets_missing" }
@@ -168,6 +176,7 @@ export async function buildProposalSnapshot(db: Db, eventId: string, config: Pro
       tags: [...p.tags].sort(compareCodeUnits),
       answers: answersOf.get(p.id) ?? {},
       answer: sortedAnswer(answers.get(p.id) ?? null),
+      ...(absentDaysOf(p.id).length > 0 ? { absentDays: absentDaysOf(p.id) } : {}),
       fixedShiftIds: [...(fixedOf.get(p.id) ?? [])].sort(compareCodeUnits),
       liveShiftIds: [...(liveOf.get(p.id) ?? [])].sort(compareCodeUnits),
       personal: personalOf.get(p.id) ?? null,

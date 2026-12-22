@@ -39,6 +39,7 @@ const reg = {
 function makeDb(over: { lockedVolunteer?: { erasedAt: Date | null; mergedIntoId: string | null }; orgLinkTokenHash?: string; reg?: unknown; from?: string; status?: string; occupied?: number; shiftStatus?: string; updateError?: unknown; availability?: ReturnType<typeof availabilityTx> } = {}) {
   const availability = over.availability ?? availabilityTx({ inUse: false })
   const tx = {
+    volunteerAbsence: { findMany: vi.fn(async () => []), count: vi.fn(async () => 0) }, 
     event: availability.event,
     availabilityRequest: availability.availabilityRequest,
     eventLog: availability.eventLog,

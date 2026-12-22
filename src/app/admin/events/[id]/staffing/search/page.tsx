@@ -6,7 +6,7 @@ import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
 import { getOrgContext } from "@/lib/auth-guard"
 import { loadOpenShiftsContext } from "@/lib/open-shifts-data"
-import { acceptsRegistrations } from "@/lib/registration-window"
+import { acceptsRegistrations, formatDay } from "@/lib/registration-window"
 import OpenShiftsFinder from "@/components/admin/OpenShiftsFinder"
 import HelpLink from "@/components/admin/HelpLink"
 import { localDay } from "@/lib/day-of"
@@ -46,6 +46,16 @@ export default async function OpenShiftsSearchPage({ params, searchParams }: { p
     </p>
   )
 
+  // Shifts beyond the rolling window (#1922), left out: nobody could take them yet.
+  const windowNote = data.beyondWindow && (
+    <p role="note" className="text-sm text-gray-700">
+      {data.beyondWindow.count > 1
+        ? `${data.beyondWindow.count} créneaux après le ${formatDay(data.beyondWindow.horizon)} ne sont pas proposés ici : `
+        : `1 créneau après le ${formatDay(data.beyondWindow.horizon)} n'est pas proposé ici : `}
+      les créneaux ouvrent aux inscriptions {data.beyondWindow.weeks} semaine{data.beyondWindow.weeks > 1 ? "s" : ""} à l&apos;avance.
+    </p>
+  )
+
   return (
     <div className="space-y-6 max-w-3xl">
       <div>
@@ -57,10 +67,11 @@ export default async function OpenShiftsSearchPage({ params, searchParams }: { p
       </div>
 
       {data.openShifts.length === 0 ? (
-        leftOut > 0 ? (
+        leftOut > 0 || data.beyondWindow ? (
           <>
             <p className="text-sm text-gray-700">Aucun créneau à proposer ici.</p>
             {assignedOnlyNote}
+            {windowNote}
           </>
         ) : (
           <p className="text-sm text-gray-700">Aucun créneau à compléter pour l&apos;instant : tous les créneaux ouverts sont complets.</p>
@@ -68,6 +79,7 @@ export default async function OpenShiftsSearchPage({ params, searchParams }: { p
       ) : (
         <>
           {assignedOnlyNote}
+          {windowNote}
           {!acceptsRegistrations(event) && (
             <p role="note" className="text-sm text-amber-900 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2 forced-colors:border-[CanvasText]">
               Les inscriptions ne sont pas ouvertes pour cet événement : vous pouvez préparer votre choix, mais l&apos;envoi sera refusé tant qu&apos;elles ne le sont pas.{" "}
@@ -82,6 +94,7 @@ export default async function OpenShiftsSearchPage({ params, searchParams }: { p
             registrations={data.registrations}
             invites={data.invites}
             declines={data.declines}
+            absences={data.absences}
             tags={data.tags}
             initialShiftIds={initialShiftIds}
             today={localDay(new Date(), timeZone)}

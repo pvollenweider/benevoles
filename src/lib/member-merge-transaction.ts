@@ -247,6 +247,31 @@ export async function runMemberMerge(
     // rows stay for history) and the pending request goes; a later click on the old link does nothing.
     await tx.registration.updateMany({ where: { volunteerId: absorbId, status: "unconfirmed" }, data: { status: "cancelled", signupConfirmationId: null } })
     await tx.signupConfirmation.deleteMany({ where: { volunteerId: absorbId } })
+    // Series of dates (#1921): the same person, so the kept record follows them from now on. A
+    // date the kept record already holds is linked, not taken twice (registration-series-server.ts).
+    await tx.registrationSeries.updateMany({ where: { volunteerId: absorbId }, data: { volunteerId: keepId } })
+    // Declared absences (#1923): the same person, so they still apply to the kept record.
+    await tx.volunteerAbsence.updateMany({ where: { volunteerId: absorbId }, data: { volunteerId: keepId } })
+    // Handovers of a series (#1923, lot 5d): a live one between the two records would hand the
+    // series to its own holder, so it ends; the others follow the kept record on both sides.
+    // A live one addressed to either record's address ends too: one to the absorbed address would
+    // create a second record at acceptance, one between the two records would hand the series to
+    // its own holder. The addresses are those read before the tombstone update cleared them.
+    const mergedAddresses = [loaded.absorb.email, loaded.keep.email].filter((e): e is string => !!e)
+    await tx.seriesHandover.updateMany({
+      where: {
+        status: { in: ["open", "approval"] },
+        OR: [
+          { volunteerId: absorbId, recipientId: keepId },
+          { volunteerId: keepId, recipientId: absorbId },
+          ...(loaded.absorb.email ? [{ recipientEmail: emailEqualsInsensitive(loaded.absorb.email) }] : []),
+          ...mergedAddresses.map((email) => ({ volunteerId: { in: [absorbId, keepId] }, recipientEmail: emailEqualsInsensitive(email) })),
+        ],
+      },
+      data: { status: "impossible", endedAt: new Date(), endReason: "member_gone" },
+    })
+    await tx.seriesHandover.updateMany({ where: { volunteerId: absorbId }, data: { volunteerId: keepId } })
+    await tx.seriesHandover.updateMany({ where: { recipientId: absorbId }, data: { recipientId: keepId } })
     // Custom reminder send state (#1139): folded into the kept record's keys, not dropped. A sent
     // occurrence wins over any other for the same key, a terminal failed one wins over the
     // recomputable states, and a queued conflict keeps one row and cancels the superseded outbox

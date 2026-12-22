@@ -12,7 +12,7 @@ import type { AdminRecurrence, RawShift } from "../admin/shifts/types"
 
 const fetchMock = vi.fn()
 const rule: AdminRecurrence = {
-  id: "r1", roleName: "Accueil", label: "Accueil", weekdays: [3], everyWeeks: 1, startTime: "14:00", endTime: "17:00", slotMinutes: 180, capacity: 2,
+  id: "r1", roleName: "Accueil", label: "Accueil", weekdays: [3], everyWeeks: 1, monthWeeks: [], startTime: "14:00", endTime: "17:00", slotMinutes: 180, capacity: 2,
   fromDate: "2026-09-02", untilDate: "2026-09-30",
 }
 const shift = (id: string, date: string) => ({ id, date, startTime: "14:00", endTime: "17:00", roleName: "Accueil", label: "Accueil", capacity: 2, status: "open", displayOrder: 0, registrationCount: 0, recurrenceId: "r1" }) as unknown as RawShift

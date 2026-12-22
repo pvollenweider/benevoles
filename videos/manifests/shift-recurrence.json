@@ -6,7 +6,7 @@
   "viewer": {
     "summary": "Dans cette vidéo, vous créez une permanence qui revient chaque semaine sur toute une saison, puis vous la modifiez et en arrêtez une autre à partir d’une date.",
     "steps": [
-      "Dans la page des créneaux, cliquez sur « Répéter chaque semaine ».",
+      "Dans la page des créneaux, cliquez sur « Répéter un créneau ».",
       "Indiquez le poste, les jours, le rythme, la plage horaire et le nombre de personnes par créneau.",
       "Vérifiez les jours fériés exclus, ajoutez vos fermetures, puis lisez l’aperçu : nombre de dates et de créneaux, premières dates, dates exclues avec leur raison.",
       "Créez les créneaux : la permanence apparaît sous « Permanences récurrentes ».",
@@ -33,12 +33,12 @@
   "segments": [
     {
       "id": "welcome",
-      "transcript": "Une épicerie, un accueil ou une distribution reviennent chaque semaine, toute la saison. Plutôt que de créer chaque date, décrivez la permanence une fois : toutes ses dates sont créées, jours fériés et fermetures exclus. L’événement porte la saison : ici, treize semaines. Ouvrons Répéter chaque semaine.",
+      "transcript": "Une épicerie, un accueil ou une distribution reviennent chaque semaine, toute la saison. Plutôt que de créer chaque date, décrivez la permanence une fois : toutes ses dates sont créées, jours fériés et fermetures exclus. L’événement porte la saison : ici, treize semaines. Ouvrons Répéter un créneau.",
       "fallbackDurationMs": 24000
     },
     {
       "id": "describe",
-      "transcript": "Pour le poste, écrivons Caisse et accueil. Le texte sous le champ rappelle que les paramètres du poste s’appliquent aux nouveaux créneaux. Cochez les jours, le mardi et le jeudi, et gardez le rythme Chaque semaine ; une semaine sur deux convient par exemple à un repair café. La plage va de dix-sept heures à dix-neuf heures trente, en un seul créneau, avec deux personnes par créneau.",
+      "transcript": "Pour le poste, écrivons Caisse et accueil. Le texte sous le champ rappelle que les paramètres du poste s’appliquent aux nouveaux créneaux. Cochez les jours, le mardi et le jeudi, et gardez le rythme Chaque semaine ; Certains jours du mois convient par exemple à un repair café, le deuxième samedi du mois. La plage va de dix-sept heures à dix-neuf heures trente, en un seul créneau, avec deux personnes par créneau.",
       "fallbackDurationMs": 26000
     },
     {

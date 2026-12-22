@@ -53,7 +53,7 @@ function db(reg: ReturnType<typeof request> | null, updated = 1, availability: R
       ? [{ id: "sh-1", roleName: "Chauffeur", label: "Chauffeur navette", date: new Date("2026-07-04T00:00:00Z"), startTime: "08:00", endTime: "12:00", status: state.status ?? "open", capacity: state.capacity ?? 5 }]
       : availability.shiftRows.findMany(args)),
   }
-  const tx = { registration: { updateMany, count }, event: availability.event, shift, availabilityRequest: availability.availabilityRequest, eventLog: availability.eventLog, shiftDecline: availability.shiftDecline, $queryRaw: queryRaw }
+  const tx = { volunteerAbsence: { findMany: vi.fn(async () => []), count: vi.fn(async () => 0) }, registration: { updateMany, count }, event: availability.event, shift, availabilityRequest: availability.availabilityRequest, eventLog: availability.eventLog, shiftDecline: availability.shiftDecline, $queryRaw: queryRaw }
   return {
     updateMany,
     queryRaw,

@@ -387,6 +387,8 @@ export function triggeredCustomReminders<T extends ReminderRuleRegistration>(
   rules: readonly ReminderRuleInput[],
   now: Date,
   occurrences: readonly ReminderOccurrenceKey[] = [],
+  /** A rule that does not apply to a group (#1933: a day held only through series). */
+  ruleApplies: (group: ReminderGroup<T>, rule: ReminderRuleInput) => boolean = () => true,
 ): CustomReminderTrigger<T>[] {
   const handled = new Set(occurrences.filter((o) => reminderOccurrenceHandled(o.status)).map(occurrenceKey))
   const triggers: CustomReminderTrigger<T>[] = []
@@ -395,6 +397,7 @@ export function triggeredCustomReminders<T extends ReminderRuleRegistration>(
       if (rule.archivedAt || !rule.enabled) continue
       const candidate = { eventId: group.eventId, volunteerId: group.volunteerId, localDay: group.localDay, ruleId: rule.id }
       if (handled.has(occurrenceKey(candidate))) continue
+      if (!ruleApplies(group, rule)) continue
       const evaluation = reminderRuleStatus(group, rule, now)
       if (evaluation.status !== "due" || !evaluation.dueAt || evaluation.hours === null) continue
       triggers.push({
@@ -525,6 +528,8 @@ export type ReminderPreviewInput<T extends ReminderRuleRegistration> = {
   eventPublished?: boolean
   /** Suspension/deactivation decided elsewhere (`organizationSendingVerdict`); null when clear. */
   organizationBlockedReason?: string | null
+  /** Same filter as the cron's (#1933): a day held only through series may get no reminder. */
+  ruleApplies?: (group: ReminderGroup<T>, rule: ReminderRuleInput) => boolean
 }
 
 /**
@@ -557,6 +562,7 @@ export function nextEventReminderPreview<T extends ReminderRuleRegistration>(
       // so disabling then re-enabling a rule shows the reminder the cron will queue again; a
       // queued one stays visible as the current send.
       if (occurrence && reminderOccurrenceTerminal(occurrence.status)) continue
+      if (input.ruleApplies && !input.ruleApplies(group, rule)) continue
       const evaluation = reminderRuleStatus(group, rule, input.now)
       if (evaluation.status !== "due" && evaluation.status !== "not-yet") continue
       if (!evaluation.dueAt) continue

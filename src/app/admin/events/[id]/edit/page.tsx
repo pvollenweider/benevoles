@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation"
+import { openWeeksFormFrom } from "@/lib/open-weeks-form"
 import { utcToLocalInput } from "@/lib/registration-window"
 import { orgTimeZone } from "@/lib/time-zone"
 import { cancelDeadlineFormFrom } from "@/lib/cancel-deadline"
@@ -20,6 +21,7 @@ import EventAvailabilityOption from "@/components/admin/EventAvailabilityOption"
 import { loadAvailabilityOption } from "@/lib/event-availability-server"
 import { loadWorkloadPolicyState } from "@/lib/workload-policy-data"
 import { canAdoptBeta } from "@/lib/beta-access"
+import { parseSeriesReminderMode } from "@/lib/series-reminders"
 import { sectorsAdopted, sectorsOptionOffered } from "@/lib/sectors"
 
 export const dynamic = "force-dynamic"
@@ -33,7 +35,7 @@ export default async function EditEventPage({ params, searchParams }: { params: 
   const { id } = await params
   const { wizard } = await searchParams
 
-  const event = await db.event.findFirst({ where: { id }, include: { organization: { select: { timeZone: true } } } })
+  const event = await db.event.findFirst({ where: { id }, include: { organization: { select: { timeZone: true } }, _count: { select: { shiftRecurrences: true } } } })
   if (!event) notFound()
   const timeZone = orgTimeZone(event.organization)
   // Sectors (#1147): offered while the organisation can adopt them, or once the event has them.
@@ -77,6 +79,8 @@ export default async function EditEventPage({ params, searchParams }: { params: 
     registrationsOpen: event.registrationsOpen,
     registrationOpensAt: utcToLocalInput(event.registrationOpensAt, timeZone),
     registrationClosesAt: utcToLocalInput(event.registrationClosesAt, timeZone),
+    openWeeks: openWeeksFormFrom(event.openWeeksAhead),
+    seriesReminderDefault: parseSeriesReminderMode(event.seriesReminderDefault) ?? "none",
     accentColorKey: event.accentColorKey,
     publicShiftView: shiftViewSetting(event.publicShiftView),
     overlapsAllowed: event.overlapsAllowed,
@@ -105,7 +109,7 @@ export default async function EditEventPage({ params, searchParams }: { params: 
           </Link>
         )}
       </div>
-      <EventForm initialData={initialData} timeZone={timeZone} />
+      <EventForm initialData={initialData} timeZone={timeZone} hasRepeatedShifts={(event._count?.shiftRecurrences ?? 0) > 0} />
       {swapsOffered && <EventShiftSwapsOption eventId={event.id} initialEnabled={event.shiftSwapsEnabled} initialApproval={event.shiftSwapsApproval} />}
       {workload?.adoptable && (
         <EventWorkloadPolicyCard

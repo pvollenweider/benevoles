@@ -43,6 +43,18 @@ Un créneau en liste d'attente ou sur validation n'y figure pas tant qu'il n'est
 
 Tes créneaux sont ensuite listés sous **Tous mes créneaux** ; celui de l'encadré y renvoie par un lien. Chacun montre ses **infos pratiques** : lieu de rendez-vous (et **Voir sur la carte**), consigne, et la personne de contact avec son téléphone (pour le créneau repris dans **Avant ta mission**, elles sont dans l'encadré). Si l'organisation a rattaché une page à ton poste, le lien « À lire avant ton créneau : … » apparaît sous les infos de chaque créneau de ce poste, un lien par page ; il n'apparaît que pour une place confirmée, pas en liste d'attente ni pour une demande en attente de validation.
 
+## Venir chaque semaine
+
+Tu peux le choisir dès le formulaire d'inscription (voir [S'inscrire](s-inscrire.md)), ou plus tard ici. Si tu l'as coché sur le formulaire et que l'email **Confirme : venir chaque mardi** t'a amené ici, l'encadré est déjà ouvert sous ta date et rappelle pourquoi : il ne reste qu'à confirmer. Si ton créneau revient chaque semaine (ou un jour précis du mois, par exemple le 1er samedi), la page te propose de le garder : sous la prochaine date de ce créneau, le bouton **Venir chaque mardi** (selon le jour) ouvre un encadré. Il dit ce que tu acceptes (le jour, l'horaire, le poste, la dernière date) et ce que donnent les dates déjà ouvertes : combien ont une place libre, combien te mettraient en liste d'attente, combien sont complètes. Par défaut, la série va jusqu'à la dernière date du créneau ; **Choisir une autre date de fin** permet de t'arrêter plus tôt. **M'inscrire chaque mardi** t'inscrit à toutes ces dates d'un coup, **Pas maintenant** referme l'encadré sans rien changer.
+
+Chaque date est une inscription comme les autres : une date complète te met en liste d'attente si le créneau en a une, une date sur validation part en demande, et une date qui n'a plus de place est sautée. Les dates que l'organisation ouvre plus tard sont ajoutées dans l'heure, sans email quand tu y as une place : elles apparaissent sur cette page et dans ton agenda si tu l'as relié. Un email te prévient seulement quand une date n'a plus de place, et pourquoi, ou te met en liste d'attente.
+
+Tes dates sont alors réunies dans une seule carte, **Chaque mardi · Caisse** par exemple, avec l'horaire, la dernière date, la prochaine et un résumé (« 8 places confirmées · 1 en liste d'attente »). **Les dates à venir** déplie la liste, chaque date avec son état et son bouton : tu annules une seule date comme n'importe quel créneau, la série continue. Les dates passées sont regroupées à part.
+
+Une série ne t'envoie pas de rappel avant chaque date : tu sais quand tu viens, tes dates sont sur cette page, et tu peux les ajouter à ton agenda (voir [Ajouter mes créneaux à mon calendrier](#ajouter-mes-creneaux-a-mon-calendrier)). Sous **Rappels avant tes dates**, la carte propose trois choix : **Pas de rappel**, **La veille de chaque date** (un email la veille) ou **Un récapitulatif chaque mois** (vers le 25, un seul email avec tes dates du mois suivant : celles où tu as une place, en liste d'attente ou en attente de validation, puis celles qui ne sont pas encore ouvertes, sans place garantie). Ton choix est enregistré dès que tu le changes, et tu peux changer d'avis à tout moment. Les emails qui annoncent un changement (un créneau annulé ou déplacé) arrivent toujours. Selon l'événement, l'organisation peut avoir choisi un autre réglage par défaut : la carte montre celui qui s'applique. Si l'organisation a coupé les rappels automatiques de l'événement, la carte le dit : ton choix est gardé et s'appliquera s'ils sont réactivés.
+
+**Ne plus venir chaque mardi** arrête la série : plus aucune date n'est ajoutée, et tes prochaines dates sont annulées, listes d'attente comprises. La confirmation dit combien de dates seront annulées ; une date dont le délai d'annulation est passé reste dans tes créneaux, avec les personnes à prévenir.
+
 ## Pauses et charge
 
 Si l'événement protège les pauses et la charge et que ton programme ne respecte plus ses limites (par exemple après une annulation qui laisse une longue attente entre deux missions), l'encadré **Pauses et charge** le dit en toutes lettres. Tant que c'est le cas, tu ne peux pas ajouter de créneau qui aggrave la situation ; tu peux retirer un créneau, ou écrire à l'organisation pour trouver un autre arrangement.
@@ -107,6 +119,28 @@ Tu peux annuler toi-même jusqu'au début du créneau, jamais après. L'organisa
 Le délai ne vaut que pour une place confirmée : tu peux quitter une liste d'attente, refuser une place proposée ou retirer une demande jusqu'au début du créneau. Si ta page était ouverte depuis un moment et que le délai est passé entre-temps, l'annulation est refusée avec un message, rien n'est annulé, et le créneau affiche les personnes à prévenir.
 
 Quand tu annules ton dernier créneau, la page affiche « Toutes tes inscriptions ont été annulées » : pour participer à nouveau, **S'inscrire à d'autres créneaux** te ramène sur la page d'inscription, tant que l'événement accepte des inscriptions.
+
+## Indiquer une absence (bêta)
+
+Tu pars quelques semaines (voyage, opération, nouveau travail) ? Sur ta page **pour toutes tes inscriptions auprès de l'organisation**, la section **Tes absences** libère toutes tes dates de la période en une fois, au lieu de les annuler une à une.
+
+1. **Indiquer une absence**, puis choisis le premier et le dernier jour (jours compris, un an au plus). Aucun motif n'est demandé. La durée s'affiche sous les deux dates ; au-delà de deux mois, un rappel t'invite à vérifier l'année. Depuis la liste de tes créneaux, le lien **Indiquer une absence** mène directement à cette section.
+2. **Voir ce qui sera annulé** liste les créneaux de la période, de tous les événements de l'organisation, avec leur date, leur heure, l'événement et le poste. Ceux dont le délai d'annulation est passé sont listés à part : ils restent, préviens l'organisation pour ceux-là.
+3. **Confirmer l'absence** annule les autres, exactement comme si tu les annulais un par un : la place est proposée à la liste d'attente, l'organisation est prévenue, et tu reçois l'email qui confirme les annulations (un par événement).
+
+Pendant l'absence, tes inscriptions à toutes les dates d'un créneau n'ajoutent pas de date ; elles reprennent seules après. Tu peux quand même t'inscrire toi-même à un créneau pendant cette période si tes plans changent. L'email de l'inscription, et la page qui la confirme si tu passes par ton lien, te rappellent que la date tombe pendant ton absence ; l'absence ne change pas : raccourcis-la si tu reviens plus tôt. L'organisation, elle, ne t'y inscrit qu'en confirmant qu'elle sait que tu es absent ce jour-là, et l'email te le signale ; la liste d'attente ne te propose pas de place ces jours-là. Deux absences ne peuvent pas se chevaucher : change plutôt les dates de celle qui existe.
+
+**Changer les dates** déplace une absence ; une fois commencée, seule sa fin peut changer. **Supprimer l'absence** retire une absence à venir, **Terminer l'absence** arrête dès aujourd'hui une absence en cours. Dans les deux cas, les créneaux déjà annulés ne reviennent pas (leur place a pu être prise) : réinscris-toi si tu veux les reprendre.
+
+## Passer ta série à quelqu'un d'autre (bêta)
+
+Ta série couvre toutes les dates d'un créneau, tu ne peux plus venir, et quelqu'un peut te remplacer ? Plutôt que d'annuler, passe-lui la série : la place ne se libère jamais entre les deux.
+
+1. Sur la carte de ta série, **Passer la série à quelqu'un d'autre**, puis l'adresse email de la personne et **Envoyer la proposition**. Elle reçoit un email avec un lien pour accepter. Tant qu'elle n'a pas accepté, les dates restent à toi ; sans réponse, la proposition expire au bout de 7 jours. **Retirer la proposition** l'annule.
+2. La personne ouvre le lien, sans compte. La page dit qui propose quel créneau et liste les dates qui passeraient. Si l'organisation demande des informations pour ce créneau (nom, téléphone, date de naissance pour un poste avec un âge minimum, ses questions, sa convention), la page les demande d'abord.
+3. **Voir ce qui se passera** vérifie tout pour de vrai : les places, les règles du poste, ses autres créneaux, ses absences. Si une règle l'empêche, la page dit laquelle. Sinon, **Accepter** fait la passation : toutes les dates confirmées passent à la personne, ta série s'arrête, et les dates que l'organisation ouvrira ensuite s'ajoutent à la sienne. Elle reçoit par email son lien personnel, et tu reçois un email qui le confirme. Elle peut aussi **Refuser la proposition** : tu reçois alors un email.
+
+Une date dont le délai d'annulation est passé reste à toi, et une date où tu es en liste d'attente ou en attente de validation ne passe pas : la page de la personne le dit. Si l'événement fait valider les échanges par l'organisation, la passation attend sa décision, deux semaines au plus ; d'ici là, rien ne change, et chacun reçoit un email quand elle a décidé ou si le délai passe. Une date qui dépasse son délai d'annulation pendant l'attente reste à toi, et les nouvelles dates de la série passent avec les autres.
 
 ## Échanger un créneau
 

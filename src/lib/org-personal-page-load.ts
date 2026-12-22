@@ -23,6 +23,7 @@ import { LIVE_STATUSES } from "./registration-capacity"
 import { guardTokenLookup, pageClient } from "./token-page-guard"
 import { tokenUseAllowed } from "./token-rate-limit"
 import { registrationToken } from "./token-vault"
+import { currentAbsences } from "./volunteer-absence-db"
 import { calendarFeedKeyFromEnv, orgCalendarFeedToken, orgCalendarFeedUrls } from "./calendar-feed"
 
 export type OrgPageLoaded =
@@ -86,6 +87,8 @@ export const loadOrgPage = cache(async (token: string): Promise<OrgPageLoaded> =
     orgHomeUrl: baseUrl,
     contactEmail: orgCancelContactEmail(target.organization.replyToEmail, process.env.EMAIL_REPLY_TO),
     calendarFeed,
+    absences: await currentAbsences({ volunteerId: target.id, organizationId: target.organizationId }, timeZone, new Date()),
+    hasSeries: (await prisma.registrationSeries.count({ where: { volunteerId: target.id, status: { in: ["active", "pending"] }, event: { organizationId: target.organizationId } } })) > 0,
   })
 
   return { state: "ok", data }

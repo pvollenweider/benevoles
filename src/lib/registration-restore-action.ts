@@ -105,7 +105,8 @@ export async function restoreRegistration(db: OrgScopedPrisma, actor: LogActor, 
       // not available for need the organiser's acknowledgement (a request too: it holds a spot
       // again; its acceptance checks again), on the answer read under the person's lock.
       const availability = await readAvailabilityGate(tx, reg.eventId)
-      if (workloadGate.kind !== "off" || availability.inUse) await lockVolunteerRows(tx, [reg.volunteerId])
+      // Always: a declared absence (#1923) is read under the person's lock, on every event.
+      await lockVolunteerRows(tx, [reg.volunteerId])
       if (workloadGate.kind !== "off") {
         const verdict = await checkDutyChange(tx, workloadGate, reg.eventId, reg.volunteerId, { add: [reg.shift] }, { exceptRegistrationIds: [id] })
         if (!verdict.ok) throw new WorkloadRefusalError(verdict, reg.volunteerId)
@@ -113,7 +114,8 @@ export async function restoreRegistration(db: OrgScopedPrisma, actor: LogActor, 
       // A full or closed shift needs the organiser's confirmation (AUTHZ-15), after the workload protection
       // (a hard refusal comes first), on the state read under the lock; the registration being restored is cancelled, so it never counts itself.
       const override = (await checkShiftOverrides(tx, "restore", [reg.shiftId], () => id, options.shiftOverride ?? [], { exceptRegistrationIds: [id] })).get(reg.shiftId)
-      const acknowledged = availability.inUse ? await checkAvailabilityAcks(tx, availability, reg.eventId, reg.volunteerId, [reg.shiftId], options.availabilityAck ?? []) : []
+      // Declared absences (#1923) on every event; availability where the event uses it.
+      const acknowledged = await checkAvailabilityAcks(tx, availability, reg.eventId, reg.volunteerId, [reg.shiftId], options.availabilityAck ?? [])
 
       const { count } = await tx.registration.updateMany({ where: { id, status: "cancelled" }, data: { status: plan.status } })
       if (count === 0) return { ok: false as const, error: "Cette inscription n'est pas annulée." }

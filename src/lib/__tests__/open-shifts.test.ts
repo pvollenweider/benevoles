@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
 import {
-  availabilityFit, candidateReasons, exclusionSentence, findCandidates, openShiftLine, openShiftsHistory, overlapMinutes,
+  availabilityFit, candidateReasons, checkAllSelectable, exclusionSentence, findCandidates, openShiftLine, openShiftsHistory, overlapMinutes,
   selectedRecipients, shiftPeriods, type EventShiftRef, type OpenShift, type PoolMember,
 } from "../open-shifts"
 import { shiftsOverlap } from "../utils"
@@ -109,6 +109,38 @@ describe("findCandidates", () => {
     expect(candidateReasons(ana, [open(bar)]).some((r) => r.startsWith("A répondu non le 20 juin 2026"))).toBe(true)
     // The event-level exclusion keeps its own counter: a per-shift answer excludes nobody.
     expect(excluded.declined).toBe(1)
+  })
+
+  it("lists a member absent on every chosen shift, with the dates, but offers nothing (#1923)", () => {
+    const { excluded: baseline } = findCandidates({ ...base, shifts: [open(bar)] })
+    const absences = [{ volunteerId: "ana", fromDay: "2026-07-04", untilDay: "2026-07-04" }]
+    const { candidates, excluded } = findCandidates({ ...base, shifts: [open(bar)], absences })
+    const ana = candidates.find((c) => c.member.id === "ana")!
+    // Listed with the reason, never offered the date, left out of « Tout cocher ».
+    expect(ana.selectable).toBe(false)
+    expect(ana.offer).toEqual([])
+    expect(ana.fits.map((f) => f.status)).toEqual(["absent"])
+    expect(ana.absences).toEqual([{ fromDay: "2026-07-04", untilDay: "2026-07-04", shiftIds: ["bar"] }])
+    expect(candidateReasons(ana, [open(bar)])).toContain("Absent le samedi 4 juillet : ce créneau ne lui sera pas proposé")
+    expect(checkAllSelectable(new Set(), candidates).has("ana")).toBe(false)
+    expect(excluded.reserved + excluded.alreadyOnShifts + excluded.tooYoung).toBe(baseline.reserved + baseline.alreadyOnShifts + baseline.tooYoung)
+  })
+
+  it("leaves the absence days out of the offer and keeps the other shifts (#1923)", () => {
+    const absences = [
+      { volunteerId: "ana", fromDay: "2026-07-05", untilDay: "2026-07-20" },
+      { volunteerId: "ana", fromDay: "2026-08-01", untilDay: "2026-08-10" },
+    ]
+    const { candidates } = findCandidates({ ...base, shifts: [open(bar), open(acc)], absences })
+    const ana = candidates.find((c) => c.member.id === "ana")!
+    expect(ana.absences).toEqual([{ fromDay: "2026-07-05", untilDay: "2026-07-20", shiftIds: ["acc"] }])
+    // Still selectable for the other date, which alone goes into the email.
+    expect(ana.selectable).toBe(true)
+    expect(ana.offer).toEqual(["bar"])
+    expect(checkAllSelectable(new Set(), candidates).has("ana")).toBe(true)
+    expect(candidateReasons(ana, [open(bar), open(acc)])).toContain("Absent du dimanche 5 juillet au lundi 20 juillet : 1 des créneaux choisis ne lui sera pas proposé")
+    const others = candidates.filter((c) => c.member.id !== "ana")
+    expect(others.every((c) => c.absences.length === 0)).toBe(true)
   })
 
   it("shows no per-shift reason when the answered shift is not among the selected ones", () => {

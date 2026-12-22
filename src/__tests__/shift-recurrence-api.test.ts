@@ -60,4 +60,24 @@ describe("POST /api/admin/shifts/recurrence (#866)", () => {
     }
     expect(transaction).not.toHaveBeenCalled()
   })
+
+  it("stores a monthly pattern and generates only those dates (#1920)", async () => {
+    const { POST } = await import("@/app/api/admin/shifts/recurrence/route")
+    const res = await POST(post({ ...valid, from: "2027-01-01", until: "2027-03-31", weekdays: [6], everyWeeks: 2, monthWeeks: [3, 1, 1], holidays: "none", closures: [] }))
+    expect(res.status).toBe(201)
+    // Positions sorted and deduplicated; every other week is meaningless with a monthly pattern.
+    expect(ruleCreate.mock.calls[0][0].data).toMatchObject({ weekdays: [6], everyWeeks: 1, monthWeeks: [1, 3] })
+    const rows = createMany.mock.calls[0][0].data as { date: Date }[]
+    expect(rows.map((r) => r.date.toISOString().slice(0, 10))).toEqual(["2027-01-02", "2027-01-16", "2027-02-06", "2027-02-20", "2027-03-06", "2027-03-20"])
+    expect(logEvent.mock.calls[0][0].changes.rhythm).toEqual({ from: null, to: "le 1er et le 3e samedi du mois" })
+  })
+
+  it("keeps the weekly pattern when no position is sent, and refuses an unknown one", async () => {
+    const { POST } = await import("@/app/api/admin/shifts/recurrence/route")
+    expect((await POST(post(valid))).status).toBe(201)
+    expect(ruleCreate.mock.calls[0][0].data).toMatchObject({ monthWeeks: [] })
+    for (const monthWeeks of [[5], [0], ["1"]]) {
+      expect((await POST(post({ ...valid, monthWeeks }))).status).toBe(400)
+    }
+  })
 })
