@@ -15,6 +15,7 @@ import { materializeSeries } from "@/lib/registration-series-server"
 import { endAbsence, saveAbsence, currentAbsences, previewAbsence } from "@/lib/volunteer-absence-server"
 import { registrationToken } from "@/lib/token-vault"
 import { generateToken } from "@/lib/utils"
+import { openPayload } from "@/lib/notifications/outbox"
 
 const url = process.env.DATABASE_URL
 const tag = `int-absence-${Date.now()}`
@@ -187,12 +188,13 @@ describe.skipIf(!url)("long absences on Postgres (#1923)", () => {
     expect(confirmations).toBe(0)
     const mails = await prisma.notificationOutbox.findMany({ where: { organizationId: orgId, dedupeKey: { startsWith: `absence_recorded:${marie.id}:` } }, select: { payload: true } })
     expect(mails).toHaveLength(1)
-    expect((mails[0].payload as { data: Record<string, unknown> }).data).toMatchObject({
+    // Opened as the queue does: CI stores payloads encrypted (TOKEN_ENCRYPTION_KEY).
+    expect(openPayload(mails[0].payload).data).toMatchObject({
       fromDay: "2031-03-02", untilDay: "2031-03-31", changed: false,
       cancelled: [{ day: "2031-03-11", eventTitle: "Épicerie" }],
       kept: [{ day: "2031-03-05", eventTitle: "Distribution" }],
     })
-    expect(typeof (mails[0].payload as { data: { orgToken?: unknown } }).data.orgToken).toBe("string")
+    expect(typeof (openPayload(mails[0].payload).data as { orgToken?: unknown }).orgToken).toBe("string")
 
     // Chronology facts: recorded by the organiser, then ended by the person.
     const absenceId = out.kind === "saved" ? out.absence.id : ""

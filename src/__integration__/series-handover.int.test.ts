@@ -21,6 +21,7 @@ import { runMemberMerge } from "@/lib/member-merge-transaction"
 import { getOrgClient } from "@/lib/prisma-org"
 import { loadOrganiserHandovers } from "@/lib/series-handover-admin"
 import { generateToken } from "@/lib/utils"
+import { openPayload } from "@/lib/notifications/outbox"
 
 const url = process.env.DATABASE_URL
 const tag = `int-handover-${Date.now()}`
@@ -342,7 +343,8 @@ describe.skipIf(!url)("handover of a series on Postgres (#1923, lot 5d)", () => 
     expect(logs[0].changes).toEqual({ event: { from: null, to: s.event.id }, dates: { from: null, to: 3 } })
     // Their own page travels only in the email to their address: one of their new registrations.
     const done = await prisma.notificationOutbox.findFirstOrThrow({ where: { dedupeKey: `series_handover_done:${id}:recipient` }, select: { payload: true } })
-    const editToken = (done.payload as { data: { editToken: string } }).data.editToken
+    // Opened as the queue does: CI stores payloads encrypted (TOKEN_ENCRYPTION_KEY).
+    const editToken = (openPayload(done.payload).data as { editToken: string }).editToken
     const mine = await prisma.registration.findFirstOrThrow({ where: registrationToken.where(editToken), select: { volunteerId: true, seriesId: true } })
     expect(mine).toEqual({ volunteerId: sofia.id, seriesId: out.newSeriesId })
   })
