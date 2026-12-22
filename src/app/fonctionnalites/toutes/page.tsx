@@ -10,6 +10,7 @@ import { SITE_CONTAINER_CLASS } from "@/components/public/site-container"
 import { publicPageMetadata } from "@/lib/doc-pages"
 import { loadDocLastmod } from "@/lib/doc-lastmod-load"
 import { loadCatalogueView } from "@/lib/feature-catalogue-load"
+import { NEW_FEATURE_DAYS } from "@/lib/feature-catalogue-view"
 import { catalogueLead } from "@/lib/feature-catalogue-view"
 import { publicPageJsonLd } from "@/lib/structured-data"
 import { apexBaseUrl } from "@/lib/urls"
@@ -43,7 +44,8 @@ export default function Page() {
         <p className="mt-3 max-w-[65ch] text-base leading-relaxed text-gray-700 dark:text-gray-300">
           <strong className="font-semibold text-gray-900 dark:text-gray-100">Disponible</strong>&nbsp;: actif dès l&apos;ouverture de l&apos;espace.{" "}
           <strong className="font-semibold text-gray-900 dark:text-gray-100">Option</strong>&nbsp;: sans effet tant que vous ne l&apos;avez pas réglé, pour un créneau, un poste, un événement ou l&apos;organisation.{" "}
-          <strong className="font-semibold text-gray-900 dark:text-gray-100">Bêta</strong>&nbsp;: à l&apos;essai, ouvert par un propriétaire dans les paramètres. Pour une présentation par besoins, voir{" "}
+          <strong className="font-semibold text-gray-900 dark:text-gray-100">Bêta</strong>&nbsp;: à l&apos;essai, ouvert par un propriétaire dans les paramètres.{" "}
+          <strong className="font-semibold text-gray-900 dark:text-gray-100">Nouveau</strong>&nbsp;: mis en ligne il y a moins de {NEW_FEATURE_DAYS}&nbsp;jours. Pour une présentation par besoins, voir{" "}
           <Link href="/fonctionnalites" className="rounded text-blue-700 underline underline-offset-2 hover:decoration-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-blue-300 dark:focus-visible:outline-blue-400">
             Fonctionnalités
           </Link>

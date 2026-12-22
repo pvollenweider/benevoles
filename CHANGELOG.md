@@ -11,12 +11,9 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ## [Unreleased]
 
-### Modifié
-
-- **Activités régulières sans mention « bêta »** (#1916) : la fenêtre d'ouverture glissante, les séries, les absences, les passations et les rappels des séries sont ouverts à toutes les organisations depuis leur mise en ligne ; la mention « bêta » quitte le catalogue des fonctionnalités, les titres des guides et la section « Passations de séries » de la page Inscriptions. « Bêta » reste réservé aux fonctions qu'une organisation active elle-même dans Paramètres.
-- **Lien d'aide de l'absence d'un membre** (#1923) : le lien « En savoir plus » de la section « Absences » d'une fiche membre ouvre maintenant la section du guide au lieu du haut de la page (ancre corrigée, test de régression sur les deux liens d'aide des absences).
-
 ### Ajouté
+
+- **« Nouveau » dans la liste de toutes les fonctionnalités** : une colonne « Depuis » dans `content/pages/CATALOGUE.md` donne le jour où chaque fonctionnalité a été mise en ligne (vide pour celles d'avant la liste) ; la page `/fonctionnalites/toutes` signale « Nouveau » à côté du nom pendant 90 jours, puis plus rien, sans retouche. Une case « Nouveautés seulement » (avec leur nombre) s'ajoute aux filtres, avec son étiquette à retirer comme les autres.
 
 - **Une absence déclarée bloque les placements côté organisation** (#1923, bêta) : ajouter un membre, accepter sa demande, rétablir son inscription ou valider un échange sur un jour d'absence demande de cocher « … quand même : je sais qu'il a déclaré une absence ce jour-là », sur tout événement ; la confirmation entre dans le journal et l'email d'inscription signale la date. La liste d'attente passe à la personne suivante, les propositions d'affectation laissent la personne de côté, une affectation en brouillon sur un jour d'absence ne se publie pas, l'aide au créneau la range sous « Absence déclarée ce jour-là » et une passation de série vers elle est refusée.
 - **Absences, revue des écrans** (#1923, bêta, pas encore publiée) : l'aperçu nomme la période comme « Nouvelle absence » ou « Nouvelles dates », et dit avant de confirmer ce qui ne reviendra pas ; « Dates de l'absence » regroupe les deux champs ; champs à 16 px et bordure rouge gardée au focus en cas d'erreur, côté organisation aussi ; préfixe « Erreur : » et une seule annonce de l'erreur côté bénévole ; contour visible sur le résultat ; aperçu vide expliqué côté organisation ; « le membre est de nouveau disponible dès aujourd'hui » au lieu de « elle a pris fin hier ».
@@ -59,6 +56,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Modifié
 
+- **Activités régulières sans mention « bêta »** (#1916) : la fenêtre d'ouverture glissante, les séries, les absences, les passations et les rappels des séries sont ouverts à toutes les organisations depuis leur mise en ligne ; la mention « bêta » quitte le catalogue des fonctionnalités, les titres des guides et la section « Passations de séries » de la page Inscriptions. « Bêta » reste réservé aux fonctions qu'une organisation active elle-même dans Paramètres.
 - **Trois tests instables corrigés à la source** : le pic d'activité de la page d'exploitation ne compte plus les inscriptions postérieures au moment demandé ; une rafale de demandes de mot de passe oublié pour une même adresse attend son tour au lieu de répondre en erreur ; après l'ajout d'un modèle de message depuis la bibliothèque, le focus va sur « Déjà dans mes modèles » même sur une machine lente.
 - **Couverture de tests dans SonarQube** (#1916) : l'analyse locale reçoit aussi la couverture des tests d'intégration (`make sonar COVERAGE=1 INT_COVERAGE=1`, script `test:integration:coverage`), sans laquelle le code qui lit la base paraissait non testé. Nouveaux tests : section « Séries » de la page des inscriptions, routes publiques des absences et des passations. Côté organisation, l'ajout d'une personne absente ce jour-là annonce « Absence déclarée ce jour-là » et plus « Disponibilités indiquées ».
 - **Analyse SonarQube de l'épopée des activités régulières** (#1916) : les tris de dates passent une fonction de comparaison explicite, l'adresse de l'application perd sa barre finale sans expression régulière, et deux motifs accessibles que l'analyseur ne reconnaît pas (zone de tableau défilante du rapport d'activité, Échap délégué sur la confirmation de refus d'une passation) sont écartés fichier par fichier, avec la raison. Aucun changement visible.
@@ -83,6 +81,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Lien d'aide de l'absence d'un membre** (#1923) : le lien « En savoir plus » de la section « Absences » d'une fiche membre ouvre maintenant la section du guide au lieu du haut de la page (ancre corrigée, test de régression sur les deux liens d'aide des absences).
 - **Les adresses que seuls les robots demandent ne chargent plus la base** : `/.env`, `/.git/…`, `/wp-admin/…`, un fichier `.php` ou de configuration reçoivent un 404 nu, sans page ni lecture de l'organisation. Plus de 6 000 par jour arrivaient jusqu'à la page 404 du site, et une rafale avait épuisé les connexions à la base le 21 décembre.
 - **Récapitulatif d'inscription d'un bénévole déjà inscrit** : quand il ajoute des créneaux, le récapitulatif ne reprend plus ceux qu'il a déjà, présentés à tort comme « Place disponible » ou « Liste d'attente » ; il s'intitule « Créneaux que tu ajoutes », et les créneaux déjà pris restent comptés pour les chevauchements et la charge de la journée (#1596).
 - **Nouveautés aux organisateurs** : un double clic ou un second onglet n'envoie plus deux fois la même communication ; un envoi identique dans les 10 minutes est refusé avec un message, et les emails partent par groupes de cinq (#1894).
