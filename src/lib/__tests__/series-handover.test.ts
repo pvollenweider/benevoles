@@ -33,10 +33,14 @@ describe("splitHandoverDates (#1923, lot 5d)", () => {
 })
 
 describe("handover terms, expiry and approval", () => {
-  it("hashes the same days the same way, whatever their order, and differently once one goes", () => {
-    expect(handoverTermsHash("s1", ["2031-03-11", "2031-03-04"])).toBe(handoverTermsHash("s1", ["2031-03-04", "2031-03-11"]))
-    expect(handoverTermsHash("s1", ["2031-03-04"])).not.toBe(handoverTermsHash("s1", ["2031-03-04", "2031-03-11"]))
-    expect(handoverTermsHash("s1", ["2031-03-04"])).not.toBe(handoverTermsHash("s2", ["2031-03-04"]))
+  it("hashes the same dates the same way, whatever their order, and differently once one goes or changes", () => {
+    const d = (day: string, over: Record<string, string> = {}) => ({ id: `r-${day}`, shiftId: `s-${day}`, day, startTime: "18:00", endTime: "22:00", ...over })
+    expect(handoverTermsHash("s1", [d("2031-03-11"), d("2031-03-04")])).toBe(handoverTermsHash("s1", [d("2031-03-04"), d("2031-03-11")]))
+    expect(handoverTermsHash("s1", [d("2031-03-04")])).not.toBe(handoverTermsHash("s1", [d("2031-03-04"), d("2031-03-11")]))
+    expect(handoverTermsHash("s1", [d("2031-03-04")])).not.toBe(handoverTermsHash("s2", [d("2031-03-04")]))
+    // Same day, other hours or another shift: the person reads again.
+    expect(handoverTermsHash("s1", [d("2031-03-04")])).not.toBe(handoverTermsHash("s1", [d("2031-03-04", { startTime: "19:00" })]))
+    expect(handoverTermsHash("s1", [d("2031-03-04")])).not.toBe(handoverTermsHash("s1", [d("2031-03-04", { shiftId: "other" })]))
   })
 
   it("expires after seven days", () => {

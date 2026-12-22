@@ -287,6 +287,16 @@ describe.skipIf(!url)("handover of a series on Postgres (#1923, lot 5d)", () => 
     expect(await prisma.registration.count({ where: { seriesId: s.series.id, status: "active" } })).toBe(2)
   })
 
+  it("refuses a decision when an agreed date got other hours the same day", async () => {
+    const s = await setup({ approval: true })
+    const sofia = await member(orgId, "Sofia", "Rossi")
+    const { token, id } = await propose(s, sofia.email!)
+    await accept(token)
+    await prisma.shift.update({ where: { id: s.regs[1].shiftId }, data: { startTime: "19:00" } })
+    expect(await decideHandover({ organizationId: orgId, eventId: s.event.id, handoverId: id, approve: true, adminId: "adm-1", now: NOW })).toMatchObject({ kind: "refused", reason: "closed" })
+    expect(await prisma.registration.count({ where: { seriesId: s.series.id, status: "active" } })).toBe(3)
+  })
+
   it("ends an approval no organiser decided on within two weeks, and tells both people", async () => {
     const s = await setup({ approval: true })
     const sofia = await member(orgId, "Sofia", "Rossi")

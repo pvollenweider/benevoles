@@ -304,14 +304,16 @@ async function runHandover(h: Loaded, mode: Mode, now: Date): Promise<Outcome> {
         kept: split.kept.map((r) => dayKey(r.shift.date)),
         dropped: split.dropped.map((r) => dayKey(r.shift.date)),
       }
-      const termsHash = handoverTermsHash(seriesId, days.transfer)
+      const termsHash = handoverTermsHash(seriesId, split.transfer.map(acceptedDateOf))
       if (split.transfer.length === 0) return { kind: "refused", reason: "nothing_ahead", days }
       if (mode.kind === "accept" && mode.termsHash !== termsHash) return { kind: "new_terms", days, termsHash }
-      if (mode.kind === "decide" && h.termsHash !== termsHash) {
-        // A weekly series moves while an organiser takes their time: only that is allowed.
+      if (mode.kind === "decide") {
+        // What was agreed, date by date, always decides when stored: a weekly series moves while
+        // an organiser takes their time, and only that is allowed. Without it, the strict hash.
         const accepted = readAcceptedTerms(h.acceptedTerms)
         const current = { transfer: split.transfer.map(acceptedDateOf), keptIds: split.kept.map((r) => r.id) }
-        if (!accepted || !decisionKeepsTerms(accepted, current, localDay(now, timeZone))) throw new Rollback({ kind: "refused", reason: "closed", days })
+        const keeps = accepted ? decisionKeepsTerms(accepted, current, localDay(now, timeZone)) : h.termsHash === termsHash
+        if (!keeps) throw new Rollback({ kind: "refused", reason: "closed", days })
       }
 
       // Locks, the sign-up's order: workload and shifts, then people, then the series.

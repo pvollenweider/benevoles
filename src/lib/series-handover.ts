@@ -69,12 +69,14 @@ export function splitHandoverDates<R extends HandoverRegistration>(regs: R[], se
 const dayOf = (d: Date | string) => (typeof d === "string" ? d : d.toISOString()).slice(0, 10)
 
 /**
- * What the person agrees to: the series and the days that pass to them. A change between the
- * preview they read and their acceptance (a date gone past its deadline, a shift cancelled) gives
- * another hash, and the acceptance asks them to read again.
+ * What the person agrees to: the series and each date that passes to them, with its place and its
+ * hours. A change between the preview they read and their acceptance (a date gone past its
+ * deadline, a shift cancelled, moved or given other hours) gives another hash, and the acceptance
+ * asks them to read again.
  */
-export function handoverTermsHash(seriesId: string, days: string[]): string {
-  return hashToken(`handover:${seriesId}:${[...days].sort().join(",")}`)
+export function handoverTermsHash(seriesId: string, dates: AcceptedDate[]): string {
+  const items = dates.map((d) => `${d.day}|${d.id}|${d.shiftId}|${d.startTime}|${d.endTime}`).sort()
+  return hashToken(`handover:${seriesId}:${items.join(",")}`)
 }
 
 /** How long an accepted handover waits for an organiser before it ends (Codex, 2026-12-22). */
