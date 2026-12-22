@@ -7,6 +7,7 @@ import { Fragment, useLayoutEffect, useState } from "react"
 import Link from "next/link"
 import OrgPageFooter from "@/components/OrgPageFooter"
 import CalendarSubscribeCard from "@/components/public/CalendarSubscribeCard"
+import AbsenceSection from "@/components/public/AbsenceSection"
 import { calendarCard, ORG_CALENDAR_CARD_DESCRIPTION, ORG_CALENDAR_RENEWED_NOTICE } from "@/lib/calendar-card-copy"
 import { fmtRange } from "@/lib/gantt-utils"
 import { dayLabelWithYear, spokenTimeRange } from "@/lib/spoken-time"
@@ -50,6 +51,11 @@ function timeLabel(reg: OrgPageRegistration): string {
 
 function spokenTime(reg: OrgPageRegistration): string {
   return spokenTimeRange(reg.shift.startTime, reg.shift.endTime)
+}
+
+/** One line of the absence preview (#1923): date, time in words, event, poste, state. */
+function absenceLine(reg: OrgPageRegistration): string {
+  return `${dateLabel(reg.shift.date)}, ${spokenTime(reg)}, ${reg.event.title}, ${roleOf(reg)}, ${reg.statusLabel.toLowerCase()}`
 }
 
 /**
@@ -278,6 +284,23 @@ export default function OrgPersonalPage({ token, data }: Props) {
               </ul>
             </section>
           )}
+
+          <AbsenceSection
+            token={token}
+            today={data.today}
+            initialAbsences={data.absences}
+            registrations={registrations}
+            describe={absenceLine}
+            renewed={renewed}
+            contactEmail={data.contactEmail}
+            onCancelled={(ids) => {
+              if (ids.length === 0) return
+              const gone = new Set(ids)
+              setRemovedNotice(null)
+              setPendingId(null)
+              setRegistrations((rows) => rows.filter((r) => !gone.has(r.id)))
+            }}
+          />
 
           <section aria-labelledby="org-renew-title" className="bg-white rounded-xl border border-gray-200 p-4 space-y-2">
             <h2 id="org-renew-title" className="text-sm font-semibold text-gray-900">Ton lien personnel</h2>

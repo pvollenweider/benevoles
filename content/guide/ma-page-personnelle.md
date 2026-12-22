@@ -120,6 +120,18 @@ Le délai ne vaut que pour une place confirmée : tu peux quitter une liste d'at
 
 Quand tu annules ton dernier créneau, la page affiche « Toutes tes inscriptions ont été annulées » : pour participer à nouveau, **S'inscrire à d'autres créneaux** te ramène sur la page d'inscription, tant que l'événement accepte des inscriptions.
 
+## Indiquer une absence (bêta)
+
+Tu pars quelques semaines (voyage, opération, nouveau travail) ? Sur ta page **pour toutes tes inscriptions auprès de l'organisation**, la section **Tes absences** libère toutes tes dates de la période en une fois, au lieu de les annuler une à une.
+
+1. **Indiquer une absence**, puis choisis le premier et le dernier jour (jours compris, un an au plus). Aucun motif n'est demandé.
+2. **Voir ce qui sera annulé** liste les créneaux de la période, de tous les événements de l'organisation, avec leur date, leur heure, l'événement et le poste. Ceux dont le délai d'annulation est passé sont listés à part : ils restent, préviens l'organisation pour ceux-là.
+3. **Confirmer l'absence** annule les autres, exactement comme si tu les annulais un par un : la place est proposée à la liste d'attente, l'organisation est prévenue, et tu reçois l'email qui confirme les annulations (un par événement).
+
+Pendant l'absence, tes inscriptions à toutes les dates d'un créneau n'ajoutent pas de date ; elles reprennent seules après. Tu peux quand même t'inscrire toi-même à un créneau pendant cette période si tes plans changent. Deux absences ne peuvent pas se chevaucher : change plutôt les dates de celle qui existe.
+
+**Changer les dates** déplace une absence ; une fois commencée, seule sa fin peut changer. **Supprimer l'absence** retire une absence à venir, **Terminer l'absence** arrête dès aujourd'hui une absence en cours. Dans les deux cas, les créneaux déjà annulés ne reviennent pas (leur place a pu être prise) : réinscris-toi si tu veux les reprendre.
+
 ## Échanger un créneau
 
 Quand l'organisation l'autorise pour l'événement, ta page a une partie **Échanger un créneau**. Tu peux y échanger une place confirmée avec une personne inscrite sur un autre créneau du même poste (ou, selon l'organisation de l'événement, d'un autre poste où tu peux aller : le nom du poste est toujours indiqué), sans perdre ta place ni demander à l'organisation de tout refaire. Rien ne change tant que l'échange n'est pas effectué.

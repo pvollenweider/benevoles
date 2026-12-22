@@ -42,6 +42,8 @@ const base: OrgPageData = {
   contactEmail: "contact@example.ch",
   scopeSentence: "Ce lien donne accès à toutes tes inscriptions auprès de Asso et permet de les modifier. Ne le partage pas.",
   calendarFeed: null,
+  absences: [],
+  today: "2031-04-01",
 }
 
 const json = (body: unknown, status = 200) => ({ ok: status >= 200 && status < 300, status, json: async () => body })

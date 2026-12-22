@@ -6,9 +6,10 @@ import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { shiftStartsAt } from "@/lib/cancel-deadline"
 import { planVolunteerWithdraw } from "@/lib/volunteer-withdraw"
 import { withdrawRegistration } from "@/lib/volunteer-withdraw-server"
+export { currentAbsences } from "@/lib/volunteer-absence-db"
 import {
   absenceDayDate, absenceDayKey, absencesOverlap, checkAbsenceRange, todayInZone,
-  type AbsenceRange, type AbsenceRangeError,
+  type AbsenceRange, type AbsenceRangeError, type AbsenceView,
 } from "@/lib/volunteer-absence"
 
 /**
@@ -24,31 +25,21 @@ import {
  * cancellation that follows the commit.
  */
 
+export type { AbsenceView }
+
 export type AbsenceOwner = { volunteerId: string; organizationId: string }
 
-export type AbsenceView = AbsenceRange & { id: string; createdByType: string }
-
-export type KeptDate = { day: string; eventTitle: string }
+export type KeptDate = { registrationId: string; day: string; eventTitle: string }
 
 export type AbsenceWriteResult =
   | { kind: "invalid"; error: AbsenceRangeError | "overlap" }
   | { kind: "not_found" }
-  | { kind: "saved"; absence: AbsenceView; cancelled: number; kept: KeptDate[] }
+  | { kind: "saved"; absence: AbsenceView; cancelled: number; cancelledIds: string[]; kept: KeptDate[] }
 
 const VIEW_SELECT = { id: true, fromDay: true, untilDay: true, createdByType: true } as const
 
 function view(row: { id: string; fromDay: Date; untilDay: Date; createdByType: string }): AbsenceView {
   return { id: row.id, fromDay: absenceDayKey(row.fromDay), untilDay: absenceDayKey(row.untilDay), createdByType: row.createdByType }
-}
-
-/** The person's absences not over yet, soonest first. */
-export async function currentAbsences(owner: AbsenceOwner, timeZone: string, now: Date): Promise<AbsenceView[]> {
-  const rows = await prisma.volunteerAbsence.findMany({
-    where: { ...owner, untilDay: { gte: absenceDayDate(todayInZone(now, timeZone)) } },
-    select: VIEW_SELECT,
-    orderBy: { fromDay: "asc" },
-  })
-  return rows.map(view)
 }
 
 type Actor = { type: "volunteer" } | { type: "admin"; id: string }
@@ -107,8 +98,8 @@ export async function saveAbsence(input: {
   })
   if (written.kind !== "saved") return written
 
-  const { cancelled, kept } = await cancelDuring(owner, written.absence, timeZone, now)
-  return { ...written, cancelled, kept }
+  const { cancelledIds, kept } = await cancelDuring(owner, written.absence, timeZone, now)
+  return { ...written, cancelled: cancelledIds.length, cancelledIds, kept }
 }
 
 /** Rounds of cancellation: a second one catches a place that changed status under the first. */
@@ -121,8 +112,8 @@ const CANCEL_ROUNDS = 3
  * waiting entry offered a place between the read and its cancellation is found « settled » by the
  * conditional update: the next round reads it again, as an offer, and cancels it.
  */
-async function cancelDuring(owner: AbsenceOwner, range: AbsenceRange, timeZone: string, now: Date): Promise<{ cancelled: number; kept: KeptDate[] }> {
-  let cancelled = 0
+async function cancelDuring(owner: AbsenceOwner, range: AbsenceRange, timeZone: string, now: Date): Promise<{ cancelledIds: string[]; kept: KeptDate[] }> {
+  const cancelledIds: string[] = []
   const kept = new Map<string, KeptDate>()
   // Started dates and dates past their deadline: not read again by the next round.
   const done = new Set<string>()
@@ -151,16 +142,16 @@ async function cancelDuring(owner: AbsenceOwner, range: AbsenceRange, timeZone: 
       }
       if (!planVolunteerWithdraw(registration.status)) continue
       const out = await withdrawRegistration({ registration, message: null, now, timeZone })
-      if (out.kind === "withdrawn") cancelled++
+      if (out.kind === "withdrawn") cancelledIds.push(registration.id)
       else if (out.kind === "refused") {
         done.add(registration.id)
-        kept.set(registration.id, { day: absenceDayKey(registration.shift.date), eventTitle: registration.event.title })
+        kept.set(registration.id, { registrationId: registration.id, day: absenceDayKey(registration.shift.date), eventTitle: registration.event.title })
       }
       else settledElsewhere = true
     }
     if (!settledElsewhere) break
   }
-  return { cancelled, kept: [...kept.values()] }
+  return { cancelledIds, kept: [...kept.values()] }
 }
 
 /**

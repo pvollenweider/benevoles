@@ -14,6 +14,9 @@ export const ABSENCE_MAX_DAYS = 366
 
 export type AbsenceRange = { fromDay: string; untilDay: string }
 
+/** An absence as the pages show it; `createdByType` is "volunteer" or "admin". */
+export type AbsenceView = AbsenceRange & { id: string; createdByType: string }
+
 export type AbsenceRangeError = "invalid" | "past" | "order" | "too_long"
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/

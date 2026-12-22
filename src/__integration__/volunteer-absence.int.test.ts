@@ -87,7 +87,7 @@ describe.skipIf(!url)("long absences on Postgres (#1923)", () => {
     const soon = await register(strict.id, (await shift(strict.id, "2031-03-05")).id, marie.id)
     const later = await register(strict.id, (await shift(strict.id, "2031-03-26")).id, marie.id)
     const out = await saveAbsence({ owner: { volunteerId: marie.id, organizationId: orgId }, raw: { fromDay: "2031-03-02", untilDay: "2031-03-31" }, actor: { type: "volunteer" }, timeZone: TZ, now: NOW })
-    expect(out).toMatchObject({ kind: "saved", cancelled: 1, kept: [{ day: "2031-03-05", eventTitle: "Distribution" }] })
+    expect(out).toMatchObject({ kind: "saved", cancelled: 1, kept: [{ registrationId: soon.id, day: "2031-03-05", eventTitle: "Distribution" }], cancelledIds: [later.id] })
     expect(await statusOf(soon.id)).toBe("active")
     expect(await statusOf(later.id)).toBe("cancelled")
   })

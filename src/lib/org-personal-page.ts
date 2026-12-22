@@ -18,6 +18,7 @@
 import { selfCancelState, shiftStartsAt, type CancelDeadlineSetting, type SelfCancelReason } from "./cancel-deadline"
 import { LIVE_STATUSES } from "./registration-capacity"
 import type { CalendarFeedUrls } from "./calendar-card-copy"
+import { todayInZone, type AbsenceView } from "./volunteer-absence"
 
 export const ORG_SCOPE_SENTENCE = (organizationName: string) =>
   `Ce lien donne accès à toutes tes inscriptions auprès de ${organizationName} et permet de les modifier. Ne le partage pas.`
@@ -129,6 +130,10 @@ export type OrgPageData = {
    * never the organisation link, plus the one-off file. Null when no feed can be issued.
    */
   calendarFeed: OrgCalendarFeed | null
+  /** The person's absences not over yet (#1923), soonest first. */
+  absences: AbsenceView[]
+  /** Today in the organisation's zone, "YYYY-MM-DD": the earliest day an absence may start. */
+  today: string
 }
 
 /** The two subscription forms and the one-off file of the organisation-wide card. */
@@ -143,6 +148,7 @@ export type OrgPageBuildInput = {
   orgHomeUrl: string
   contactEmail?: string | null
   calendarFeed?: OrgCalendarFeed | null
+  absences?: AbsenceView[]
 }
 
 const LIVE = new Set<string>(LIVE_STATUSES)
@@ -213,5 +219,7 @@ export function buildOrgPageData(input: OrgPageBuildInput): OrgPageData {
     contactEmail: input.contactEmail ?? null,
     scopeSentence: ORG_SCOPE_SENTENCE(input.organization.name),
     calendarFeed: input.calendarFeed ?? null,
+    absences: input.absences ?? [],
+    today: todayInZone(input.now, input.timeZone),
   }
 }
