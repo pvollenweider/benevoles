@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { isProbePath, probeAnswer } from "@/lib/probe-paths"
 import NextAuth from "next-auth"
 import { authConfig } from "./auth.config"
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server"
@@ -211,6 +212,12 @@ export default function proxy(req: NextRequest, event: NextFetchEvent) {
   if (maintenance) {
     const answer = maintenanceAnswer({ pathname: req.nextUrl.pathname, method: req.method }, maintenance, Date.now())
     return new NextResponse(answer.body || null, { status: answer.status, headers: answer.headers })
+  }
+  // --- Scanners' paths (`/.env`, `/.git/…`, `/wp-admin/…`, `/x.php`): a bare 404 before any page,
+  // session or database read (src/lib/probe-paths.ts). A burst of them drained the pool once. ---
+  if (isProbePath(req.nextUrl.pathname)) {
+    const probe = probeAnswer(req.method)
+    return new NextResponse(probe.body || null, { status: probe.status, headers: probe.headers })
   }
   if (isAuthEndpoint(req.nextUrl.pathname)) return handle(Object.assign(req, { auth: null }))
   return withSession(req, event)
