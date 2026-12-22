@@ -126,7 +126,7 @@ function sceneSlot(state: Maintenance, now: number, timeZone: string): string {
  * The picture of the page, in the spirit of the 404 one (NotFoundPage): a shift card of the
  * schedule « En travaux », in front of a site tape, that a roller repaints in the action blue.
  * Purely decorative (the text says everything), hidden from assistive technologies, inline only
- * (the page may load no file). The roller passes three times then stops (2.2.2), not at all with
+ * (the page may load no file). The roller passes three times in under 5 s then stops (2.2.2), not at all with
  * reduced motion; in forced colours the tape and the paint go, the card keeps its borders.
  */
 function maintenanceScene(slot: string): string {
@@ -183,15 +183,15 @@ dt{color:#4b5563}dd{margin:0;color:#111827}
 .drum{fill:#2563eb;stroke:#1d4ed8;stroke-width:2}.handle{fill:none;stroke:#4b5563;stroke-width:3;stroke-linejoin:round}.grip{fill:#111827}
 .tape{position:absolute;left:-15%;right:-15%;top:8.5rem;height:2.25rem;transform:rotate(-7deg);background:repeating-linear-gradient(-45deg,#facc15 0 16px,#111827 16px 32px);border-block:3px solid #111827}
 @media (prefers-reduced-motion:no-preference){
-.coat{animation:coat 2.4s ease-in-out 3 alternate both}
-.roller{animation:roll 2.4s ease-in-out 3 alternate both}
+.coat{animation:coat 1.6s ease-in-out 3 alternate both}
+.roller{animation:roll 1.6s ease-in-out 3 alternate both}
 @keyframes coat{from{transform:scaleX(.04)}to{transform:scaleX(1)}}
 @keyframes roll{from{left:-.5rem}to{left:calc(100% - 3.5rem)}}
 }
 @media (prefers-color-scheme:dark){
 body{background:#111827;color:#f9fafb}p{color:#d1d5db}.status{color:#93c5fd}
 .card{background:#1f2937;border-color:#374151}.name,dd{color:#f9fafb}dt{color:#d1d5db}
-.paint{border-top-color:#4b5563}.coat,.drum{fill:#60a5fa;background:#60a5fa}.handle{stroke:#d1d5db}.grip{fill:#f9fafb}
+.paint{border-top-color:#4b5563}.coat{background:#60a5fa}.drum{fill:#60a5fa}.handle{stroke:#d1d5db}.grip{fill:#f9fafb}
 }
 @media (forced-colors:active){
 .card,.badge{border:1px solid CanvasText}.tape,.paint{display:none}

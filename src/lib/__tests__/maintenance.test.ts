@@ -164,6 +164,11 @@ describe("the maintenance page", () => {
     // Three passes then still (WCAG 2.2.2), none with reduced motion, no paint in forced colours.
     expect(html).toMatch(/@media \(prefers-reduced-motion:no-preference\)\{\n\.coat\{animation:coat [^}]* 3 alternate both\}/)
     expect(html).not.toMatch(/infinite/)
+    // Under 5 s in all: three alternating passes end painted.
+    for (const [, seconds, passes] of html.matchAll(/animation:\w+ ([\d.]+)s [^}]*? (\d+) alternate/g)) {
+      expect(Number(seconds) * Number(passes)).toBeLessThanOrEqual(5)
+    }
+    expect([...html.matchAll(/animation:\w+ [\d.]+s/g)]).toHaveLength(2)
     expect(html).toMatch(/@media \(forced-colors:active\)\{[^}]*\}\.tape,\.paint\{display:none\}/)
     // The card's slot gives the return time when it is known and ahead.
     const until = new Date("2026-12-14T06:30:00Z")
