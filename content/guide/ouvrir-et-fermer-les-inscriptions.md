@@ -22,7 +22,7 @@ Les heures sont celles du fuseau de l'organisation. Quand la case **Inscriptions
 
 Une copie d'événement ou un événement créé depuis un modèle démarre avec les inscriptions fermées. Ouvrez-les quand le planning est prêt.
 
-## Ouvrir les créneaux au fil des semaines (bêta)
+## Ouvrir les créneaux au fil des semaines
 
 Pour une activité longue (une épicerie sur l'année, un tour de nettoyage, une saison de permanences), cochez **Ouvrir les créneaux au fil des semaines** dans la même section, puis indiquez le nombre de **semaines à l'avance**, entre 1 et 52 (6 par défaut). Le formulaire dit jusqu'à quel jour les créneaux sont ouverts aujourd'hui.
 

@@ -14,7 +14,7 @@ import {
 } from "@/lib/series-handover-admin-copy"
 
 /**
- * « Passations de séries » (#1923, lot 5d-4, beta), on the registrations page, after the swaps:
+ * « Passations de séries » (#1923, lot 5d-4), on the registrations page, after the swaps:
  * the handovers an organiser must decide (who, which slot, the dates that would pass as they are
  * now, those the holder keeps because the decision waited, the last day to decide), with
  * « Valider la passation » or « Refuser » behind a confirmation; then those waiting for the
@@ -81,7 +81,7 @@ export default function SeriesHandoversPanel({ eventId, handovers, today }: {
   return (
     <section id="passations" aria-labelledby="passations-heading" className="space-y-3 scroll-mt-4" data-handovers-panel="1">
       <h2 id="passations-heading" ref={headingRef} tabIndex={-1} className="text-lg font-semibold text-gray-900 focus:outline-hidden">
-        Passations de séries <span className="ml-1 rounded-md bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-700"><span className="sr-only">(</span>bêta<span className="sr-only">)</span></span>
+        Passations de séries
       </h2>
       <p className="text-sm text-gray-700">Un bénévole qui vient à toutes les dates d&apos;un créneau peut passer sa série à quelqu&apos;un d&apos;autre. Quand l&apos;événement fait valider les échanges, ou qu&apos;une date est sur validation, la passation acceptée attend ici votre accord, deux semaines au plus&nbsp;: rien ne change avant.</p>
       <p role="status" className={status ? "text-sm font-medium text-green-800" : "sr-only"}>{status}</p>

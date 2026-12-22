@@ -38,7 +38,7 @@ describe("success page — sign-up during an absence (#1923)", () => {
     expect(text.closest("p")).toHaveTextContent(/^Attention\s:\sLe mardi 3 juin 2031/)
     // The prefix opens the first paragraph only.
     expect(screen.getByText("Si tu reviens plus tôt, change les dates.")).not.toHaveTextContent(/Attention/)
-    expect(screen.getByRole("link", { name: /En savoir plus sur les absences/ })).toHaveAttribute("href", "/doc/ma-page-personnelle#indiquer-une-absence-beta")
+    expect(screen.getByRole("link", { name: /En savoir plus sur les absences/ })).toHaveAttribute("href", "/doc/ma-page-personnelle#indiquer-une-absence")
     expect(screen.getByRole("status")).toHaveAttribute("aria-atomic", "false")
     expect(screen.getByRole("heading", { level: 1 })).toHaveFocus()
   })

@@ -14,7 +14,7 @@ export const MEMBER_ABSENCE_TITLE = "Absences"
 export const MEMBER_ABSENCE_INTRO =
   "Libère en une fois les inscriptions du membre sur une période, dans tous les événements, après un aperçu. Aucun motif n'est demandé."
 /** The guide's section, after the intro (critique F11). */
-export const MEMBER_ABSENCE_DOC_LINK = "/doc/gerer-les-membres#enregistrer-labsence-dun-membre-beta"
+export const MEMBER_ABSENCE_DOC_LINK = "/doc/gerer-les-membres#enregistrer-l-absence-d-un-membre"
 export const MEMBER_ABSENCE_EMPTY = "Aucune absence en cours ou à venir."
 export const MEMBER_ABSENCE_OPEN = "Enregistrer une absence"
 export const MEMBER_ABSENCE_OPEN_ANOTHER = "Enregistrer une autre absence"

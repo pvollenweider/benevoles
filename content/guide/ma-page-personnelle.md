@@ -120,7 +120,7 @@ Le délai ne vaut que pour une place confirmée : tu peux quitter une liste d'at
 
 Quand tu annules ton dernier créneau, la page affiche « Toutes tes inscriptions ont été annulées » : pour participer à nouveau, **S'inscrire à d'autres créneaux** te ramène sur la page d'inscription, tant que l'événement accepte des inscriptions.
 
-## Indiquer une absence (bêta)
+## Indiquer une absence
 
 Tu pars quelques semaines (voyage, opération, nouveau travail) ? Sur ta page **pour toutes tes inscriptions auprès de l'organisation**, la section **Tes absences** libère toutes tes dates de la période en une fois, au lieu de les annuler une à une.
 
@@ -132,7 +132,7 @@ Pendant l'absence, tes inscriptions à toutes les dates d'un créneau n'ajoutent
 
 **Changer les dates** déplace une absence ; une fois commencée, seule sa fin peut changer. **Supprimer l'absence** retire une absence à venir, **Terminer l'absence** arrête dès aujourd'hui une absence en cours. Dans les deux cas, les créneaux déjà annulés ne reviennent pas (leur place a pu être prise) : réinscris-toi si tu veux les reprendre.
 
-## Passer ta série à quelqu'un d'autre (bêta)
+## Passer ta série à quelqu'un d'autre
 
 Ta série couvre toutes les dates d'un créneau, tu ne peux plus venir, et quelqu'un peut te remplacer ? Plutôt que d'annuler, passe-lui la série : la place ne se libère jamais entre les deux.
 

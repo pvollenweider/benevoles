@@ -77,9 +77,9 @@ Pour inscrire vous-même quelqu'un à toutes les dates, par exemple un bénévol
 
 Les dates d'une série ne reçoivent pas de rappel automatique par défaut ; la personne peut demander celui de la veille ou un récapitulatif chaque mois, et vous pouvez en faire le choix par défaut de l'événement (voir [Rappels des dates d'une série](rappels.md#rappels-des-dates-d-une-serie)).
 
-## Passations de séries (bêta)
+## Passations de séries
 
-Un bénévole inscrit à toutes les dates d'un créneau peut passer sa série à quelqu'un d'autre depuis sa page : la personne accepte depuis le lien reçu par email, et toutes les dates confirmées passent à elle sans que la place se libère entre les deux (voir [Passer ta série à quelqu'un d'autre](ma-page-personnelle.md#passer-ta-serie-a-quelqu-un-d-autre-beta)).
+Un bénévole inscrit à toutes les dates d'un créneau peut passer sa série à quelqu'un d'autre depuis sa page : la personne accepte depuis le lien reçu par email, et toutes les dates confirmées passent à elle sans que la place se libère entre les deux (voir [Passer ta série à quelqu'un d'autre](ma-page-personnelle.md#passer-ta-serie-a-quelqu-un-d-autre)).
 
 Si l'événement fait valider les échanges (**Valider chaque échange**), ou si une des dates est sur validation, la passation acceptée attend votre accord. Vous recevez un email, et la section **Passations de séries** de la page **Inscriptions** la montre sous **À valider** : qui passe sa série à qui, le poste et l'horaire, les dates qui passeraient au moment où vous décidez, et la date limite. **Valider la passation** vérifie à nouveau toutes les règles d'inscription puis la fait ; **Refuser** la termine. Les deux personnes sont prévenues par email dans les deux cas. Rien ne change avant votre décision.
 
