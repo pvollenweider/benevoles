@@ -102,7 +102,7 @@ Page d'acceptation (5d-3), décisions de Codex du 2026-12-22 :
 
 Écarts de 5d-3a avec ces décisions : l'avis aux organisateurs d'une passation à valider est un quatrième type d'email (`series_handover_approval_needed`), parce qu'un type est soit pour les organisateurs, soit pour les bénévoles (`admin-emails-view.ts`), comme pour les échanges ; une passation faite n'écrit pas aux organisateurs (elle entre dans l'activité des deux membres et dans le journal de l'événement). Les réponses déjà données aux questions ne sont ni montrées ni remplacées : le lien a pu être transféré. La page ne reçoit jamais le lien personnel (revue de sécurité du 2026-12-22) : pour un membre existant, il ouvrirait sa propre page à quiconque détient le lien de passation ; la page dit de regarder l'email `series_handover_done`, seul à le porter.
 
-Découpage : 5d-1 modèle et service (proposition, aperçu, acceptation, refus, retrait, expiration), testés sans écran ; 5d-2 écran du titulaire et emails ; 5d-3 page d'acceptation de la personne (3a serveur et emails, 3b page) ; 5d-4 validation par l'organisateur.
+Découpage : 5d-1 modèle et service (proposition, aperçu, acceptation, refus, retrait, expiration), testés sans écran ; 5d-2 écran du titulaire et emails ; 5d-3 page d'acceptation de la personne (3a serveur et emails, 3b page) ; 5d-4 validation par l'organisateur. État au 2026-12-22 : 5d-1 à 5d-3 faits ; reste 5d-4. D'ici là, une passation sur un événement qui fait valider les échanges reste « en attente » sans écran pour décider : ne pas fusionner l'épopée avant 5d-4.
 
 ### 5. Rappels adaptés (#1933)
 
