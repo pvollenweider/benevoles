@@ -11,6 +11,11 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ## [Unreleased]
 
+### Modifié
+
+- **Activités régulières sans mention « bêta »** (#1916) : la fenêtre d'ouverture glissante, les séries, les absences, les passations et les rappels des séries sont ouverts à toutes les organisations depuis leur mise en ligne ; la mention « bêta » quitte le catalogue des fonctionnalités, les titres des guides et la section « Passations de séries » de la page Inscriptions. « Bêta » reste réservé aux fonctions qu'une organisation active elle-même dans Paramètres.
+- **Lien d'aide de l'absence d'un membre** (#1923) : le lien « En savoir plus » de la section « Absences » d'une fiche membre ouvre maintenant la section du guide au lieu du haut de la page (ancre corrigée, test de régression sur les deux liens d'aide des absences).
+
 ### Ajouté
 
 - **Une absence déclarée bloque les placements côté organisation** (#1923, bêta) : ajouter un membre, accepter sa demande, rétablir son inscription ou valider un échange sur un jour d'absence demande de cocher « … quand même : je sais qu'il a déclaré une absence ce jour-là », sur tout événement ; la confirmation entre dans le journal et l'email d'inscription signale la date. La liste d'attente passe à la personne suivante, les propositions d'affectation laissent la personne de côté, une affectation en brouillon sur un jour d'absence ne se publie pas, l'aide au créneau la range sous « Absence déclarée ce jour-là » et une passation de série vers elle est refusée.

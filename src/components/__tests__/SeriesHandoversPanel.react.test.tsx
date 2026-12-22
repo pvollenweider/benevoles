@@ -31,7 +31,7 @@ describe("SeriesHandoversPanel", () => {
       { ...base, id: "ho2", status: "open", recipientName: null, recipientEmail: "lea@example.org" },
       { ...base, id: "ho3", status: "expired", endReason: "approval_expired" },
     ]} />)
-    expect(screen.getByRole("heading", { level: 2, name: "Passations de séries (bêta)" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { level: 2, name: "Passations de séries" })).toBeInTheDocument()
     expect(screen.getByText(/^Attention.+le mardi 3 mars reste à Thomas Weber/)).toBeInTheDocument()
     expect(screen.getByRole("button", { name: /^Valider la passation, Thomas Weber à Sofia Rossi, Bar, le mardi/ })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: /^Refuser, Thomas Weber à Sofia Rossi/ })).toBeInTheDocument()
