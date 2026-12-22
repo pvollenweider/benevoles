@@ -68,7 +68,7 @@ describe("accepting a request outside declared availability", () => {
     expect(actions).toEqual([{ decision: "accept", availabilityAck: ["key-1"] }])
   })
 
-  it("asks nothing for a person free then, and reads nothing for a refusal or an event without the option", async () => {
+  it("asks nothing for a person free then, reads nothing for a refusal, and only absences without the option (#1923)", async () => {
     const { fetchMock, actions } = server({ v1: freeFit("s1") }, () => json({ status: "active" }))
     const { unmount } = render(<RequestDecisionModal eventId="evt-1" reg={reg} kind="accept" waitlist={false} availability onCancel={() => {}} onDecided={() => {}} />)
     await screen.findByText(paragraph("Disponibilités indiquées : Disponible sur tout le créneau."))
@@ -77,9 +77,13 @@ describe("accepting a request outside declared availability", () => {
     await waitFor(() => expect(actions).toEqual([{ decision: "accept" }]))
     unmount()
     fetchMock.mockClear()
-    render(<RequestDecisionModal eventId="evt-1" reg={reg} kind="accept" waitlist={false} onCancel={() => {}} onDecided={() => {}} />)
     render(<RequestDecisionModal eventId="evt-1" reg={reg} kind="refuse" waitlist={false} availability onCancel={() => {}} onDecided={() => {}} />)
     expect(fetchMock).not.toHaveBeenCalled()
+    // Without dated availability, the fit is still read for a declared absence; nothing shown when none.
+    render(<RequestDecisionModal eventId="evt-1" reg={reg} kind="accept" waitlist={false} onCancel={() => {}} onDecided={() => {}} />)
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
+    expect(String(fetchMock.mock.calls[0][0])).toContain("/availability/fit?")
+    expect(screen.queryByText(/non vérifiées|Vérification/)).toBeNull()
   })
 })
 
@@ -123,7 +127,7 @@ describe("a fit that could not be read", () => {
       return json({ error: "Refus", code: "availability", outside: [{ volunteerId: "v1", shiftId: "s1", key: "key-1", state: "outside", label: "Pas disponible à ces heures", detail: "" }] }, 409)
     }))
     render(<RequestDecisionModal eventId="evt-1" reg={reg} kind="accept" waitlist={false} availability onCancel={() => {}} onDecided={() => {}} />)
-    await screen.findByText("Disponibilités non vérifiées : elles le sont à la confirmation.")
+    await screen.findByText("Disponibilités et absences non vérifiées : elles le sont à la confirmation.")
     fireEvent.submit(screen.getByRole("dialog").querySelector("form")!)
     const box = await screen.findByRole("checkbox", { name: /^Accepter quand même/ })
     await waitFor(() => expect(box).toHaveFocus())

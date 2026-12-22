@@ -37,6 +37,7 @@ vi.mock("@/lib/prisma", async () => {
       memberInvite: { findFirst: m.inviteFindFirst },
       charterVersion: { upsert: vi.fn() },
       rosterConsent: { findUnique: vi.fn().mockResolvedValue(null), upsert: vi.fn() },
+      volunteerAbsence: { findMany: vi.fn(async () => []), count: vi.fn(async () => 0) }, 
       shiftDecline: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
       registration: { findFirst: vi.fn().mockResolvedValue(null),
         findMany: vi.fn(async (args: { where: { shift?: unknown } }) => (args.where.shift ? m.txRegFindMany(args) : [])),

@@ -26,7 +26,8 @@ import { deadlineMoment, selfCancelDeadline } from "./cancel-deadline"
 import { rosterDisplayName } from "./shift-roster-text"
 import { checkDutyChange, lockWorkloadShared, readWorkloadGate, type WorkloadVerdict } from "./workload-guard"
 import { AvailabilityAckError, checkAvailabilityAcksFor, logAvailabilityAcks, readAvailabilityGate } from "./availability-assist-data"
-import { FIT_LABELS, type AckGiven, type AckMissing } from "./availability-assist"
+import { FIT_LABELS, type AckMissing } from "./availability-assist"
+import type { AnyAckGiven } from "./availability-assist-data"
 import { ORG_ACCOUNT_ROLE_WHERE } from "./permissions"
 import { isRetryableConflict, retryOnConflict } from "./db-conflict"
 
@@ -559,7 +560,7 @@ export const SWAP_REGISTRATION_RESETS = {
 } as const
 
 /** The swap itself, inside the step's transaction once every rule passed (E14, E15). */
-async function applySwap(tx: Tx, req: LockedRequest, event: LoadedEvent, mine: LoadedRegistration, theirs: LoadedRegistration, actor: LogActor, now: Date, extra: { decidedById?: string; acks?: AckGiven[] } = {}): Promise<string[]> {
+async function applySwap(tx: Tx, req: LockedRequest, event: LoadedEvent, mine: LoadedRegistration, theirs: LoadedRegistration, actor: LogActor, now: Date, extra: { decidedById?: string; acks?: AnyAckGiven[] } = {}): Promise<string[]> {
   const resets = SWAP_REGISTRATION_RESETS
   const moved = [
     await tx.registration.updateMany({ where: { id: mine.id, volunteerId: mine.volunteerId, shiftId: mine.shiftId, status: "active" }, data: { shiftId: theirs.shiftId, ...resets } }),
@@ -698,12 +699,11 @@ async function decideSwapIn(db: SwapDbLike, input: { organizationId: string; req
     // included): each person's received shift, on their answer read under the locks of
     // lockForStep. A missing acknowledgement throws, before any write.
     const availability = await readAvailabilityGate(tx, event.id)
-    const acks = availability.inUse
-      ? await checkAvailabilityAcksFor(tx, availability, event.id, [
-        { volunteerId: mine!.volunteerId, shiftIds: [theirs!.shiftId] },
-        { volunteerId: theirs!.volunteerId, shiftIds: [mine!.shiftId] },
-      ], input.availabilityAck ?? [])
-      : []
+    // Declared absences (#1923) are judged on every event, availability only where it is used.
+    const acks = await checkAvailabilityAcksFor(tx, availability, event.id, [
+      { volunteerId: mine!.volunteerId, shiftIds: [theirs!.shiftId] },
+      { volunteerId: theirs!.volunteerId, shiftIds: [mine!.shiftId] },
+    ], input.availabilityAck ?? [])
     outboxIds = await applySwap(tx, req, event, mine!, theirs!, actor, now, { decidedById: input.adminId, acks })
     return { ok: true, requestId: req.id, status: "applied" }
   })

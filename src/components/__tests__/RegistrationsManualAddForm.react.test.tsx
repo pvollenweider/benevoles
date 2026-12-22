@@ -27,7 +27,11 @@ describe("ManualAddForm", () => {
   const fetchMock = vi.fn()
   beforeEach(() => {
     fetchMock.mockReset()
-    vi.stubGlobal("fetch", fetchMock)
+    vi.stubGlobal("fetch", (url: unknown, init?: RequestInit) =>
+  // The absence and availability read of the acknowledgement (#1923): nothing to tick here.
+  String(url).includes("/availability/fit")
+    ? Promise.resolve(new Response(JSON.stringify({ inUse: false, fits: [] }), { status: 200, headers: { "Content-Type": "application/json" } }))
+    : fetchMock(url as string, init))
   })
   afterEach(() => {
     cleanup()
@@ -266,7 +270,11 @@ describe("RegistrationsManager — manual add while a submission is running", ()
   const fetchMock = vi.fn()
   beforeEach(() => {
     fetchMock.mockReset()
-    vi.stubGlobal("fetch", fetchMock)
+    vi.stubGlobal("fetch", (url: unknown, init?: RequestInit) =>
+  // The absence and availability read of the acknowledgement (#1923): nothing to tick here.
+  String(url).includes("/availability/fit")
+    ? Promise.resolve(new Response(JSON.stringify({ inUse: false, fits: [] }), { status: 200, headers: { "Content-Type": "application/json" } }))
+    : fetchMock(url as string, init))
   })
   afterEach(() => {
     cleanup()
@@ -302,7 +310,11 @@ describe("RegistrationsManager — focus and announcement around the manual add"
   const fetchMock = vi.fn()
   beforeEach(() => {
     fetchMock.mockReset()
-    vi.stubGlobal("fetch", fetchMock)
+    vi.stubGlobal("fetch", (url: unknown, init?: RequestInit) =>
+  // The absence and availability read of the acknowledgement (#1923): nothing to tick here.
+  String(url).includes("/availability/fit")
+    ? Promise.resolve(new Response(JSON.stringify({ inUse: false, fits: [] }), { status: 200, headers: { "Content-Type": "application/json" } }))
+    : fetchMock(url as string, init))
   })
   afterEach(() => {
     cleanup()
@@ -384,7 +396,11 @@ describe("ManualAddForm — workload protection", () => {
   // A full or closed shift (AUTHZ-15): the server's refusal opens a confirmation dialog.
   describe("on a full or closed shift", () => {
     const fetchMock = vi.fn()
-    beforeEach(() => { fetchMock.mockReset(); vi.stubGlobal("fetch", fetchMock) })
+    beforeEach(() => { fetchMock.mockReset(); vi.stubGlobal("fetch", (url: unknown, init?: RequestInit) =>
+  // The absence and availability read of the acknowledgement (#1923): nothing to tick here.
+  String(url).includes("/availability/fit")
+    ? Promise.resolve(new Response(JSON.stringify({ inUse: false, fits: [] }), { status: 200, headers: { "Content-Type": "application/json" } }))
+    : fetchMock(url as string, init)) })
     afterEach(() => { cleanup(); vi.unstubAllGlobals() })
     const need = { shiftId: "s1", key: "o1|manual_add|new:chloé roy|s1|open|3|3", closed: false, full: true, markedFull: false, occupied: 3, capacity: 3, roleName: "Bar", label: "Bar", date: "2026-07-04", startTime: "10:00", endTime: "12:00" }
     const created = { ok: true, status: 201, json: async () => ({ registrations: [{ id: "r9", status: "active", source: "admin_manual", comment: null, createdAt: "2026-06-01T00:00:00.000Z", volunteer: { id: "v9", firstName: "Chloé", lastName: "Roy", email: null, phone: null }, shift: { ...shift, date: "2026-07-04T00:00:00.000Z" } }] }) }

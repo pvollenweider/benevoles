@@ -46,6 +46,7 @@ vi.mock("@/lib/auth-guard", () => ({
         findFirst: vi.fn(async ({ where }: { where: { id?: string } }) => (where.id === "mem-1" ? { id: "mem-1", firstName: "Emma", lastName: "Rochat", email: null } : null)),
         create: m.volunteerCreate,
       },
+      volunteerAbsence: { findMany: vi.fn(async () => []), count: vi.fn(async () => 0) }, 
       shiftDecline: { deleteMany: vi.fn(async () => ({ count: 0 })) },
       registration: {
         findMany: vi.fn(async () => []),

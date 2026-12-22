@@ -54,6 +54,7 @@ vi.mock("@/lib/prisma", async () => {
     charterVersion: { upsert: vi.fn() },
     rosterConsent: { findUnique: vi.fn().mockResolvedValue(null), upsert: vi.fn() },
     shiftDecline: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
+    volunteerAbsence: { findMany: vi.fn(async () => []), count: vi.fn(async () => 0) }, 
   }
   m.transaction.mockImplementation(async (fn: (t: typeof tx) => unknown) => fn(tx))
   return {

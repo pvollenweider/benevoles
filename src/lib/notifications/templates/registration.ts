@@ -380,12 +380,19 @@ export function renderRegistrationAddedByOrganizer(p: NotificationPayload): Rend
     /** The organizer's name, or null when unknown (a platform operator acting for the org). */
     organizerName: string | null
     /** Every shift added and still held, read when the email leaves (added-by-organizer.ts). */
-    shifts: { roleName: string; label?: string | null; date: string; startTime: string; endTime: string }[]
+    shifts: { roleName: string; label?: string | null; date: string; startTime: string; endTime: string; duringAbsence?: boolean }[]
     editToken: string
     orgToken?: string
   }
   const firstName = d.volunteerName.split(" ")[0]
-  const lines = d.shifts.map((s) => spokenShift(s))
+  // A date during the person's declared absence (#1923): marked, and said once below the list.
+  const lines = d.shifts.map((s) => `${spokenShift(s)}${s.duringAbsence ? " (pendant ton absence déclarée)" : ""}`)
+  const duringAbsence = d.shifts.some((s) => s.duringAbsence)
+  const absenceNote = duringAbsence
+    ? d.shifts.length > 1
+      ? "L'organisation sait que tu as déclaré une absence aux dates marquées. Si tu ne peux pas venir, annule ces créneaux ou réponds à cet email."
+      : "L'organisation sait que tu as déclaré une absence ce jour-là. Si tu ne peux pas venir, annule ce créneau ou réponds à cet email."
+    : null
   const several = lines.length > 1
   const who = d.organizerName ? `${d.organizerName}, de ${d.organizationName},` : `L'organisation ${d.organizationName}`
   const what = `${who} t'a inscrit·e à ${d.eventTitle}${several ? `, sur ${lines.length} créneaux` : ""} :`
@@ -405,6 +412,7 @@ export function renderRegistrationAddedByOrganizer(p: NotificationPayload): Rend
     ``,
     what,
     ...lines.map((l) => `- ${l}`),
+    ...(absenceNote ? [``, absenceNote] : []),
     ``,
     org ? "Ta page « Mes inscriptions » :" : "Ton lien personnel pour gérer tes inscriptions :",
     linkUrl,
@@ -416,7 +424,8 @@ export function renderRegistrationAddedByOrganizer(p: NotificationPayload): Rend
   const html = wrap(`
     <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(firstName)},</h2>
     <p style="color:#555">${escapeHtml(what)}</p>
-    <ul style="color:#333;padding-left:1.25em;margin:0.5em 0 1em">${lines.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>
+    <ul style="color:#333;padding-left:1.25em;margin:0.5em 0 1em">${lines.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>${absenceNote ? `
+    <p style="color:#333">${escapeHtml(absenceNote)}</p>` : ""}
     <p style="margin-top:1.5em">${btn(linkUrl, org ? ORG_LINK_BUTTON_LABEL : "Gérer mes inscriptions")}</p>${org ? orgLinkScopeHtml(org) : ""}
     <p style="color:#666;font-size:0.85em;margin-top:2em">${escapeHtml(unwanted)}</p>
   `, several ? `Inscrit·e sur ${lines.length} créneaux : ${d.eventTitle}.` : `Inscrit·e : ${lines[0] ?? d.eventTitle}.`)

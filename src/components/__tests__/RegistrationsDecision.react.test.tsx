@@ -19,7 +19,11 @@ describe("RequestDecisionModal", () => {
   const fetchMock = vi.fn()
   beforeEach(() => {
     fetchMock.mockReset()
-    vi.stubGlobal("fetch", fetchMock)
+    vi.stubGlobal("fetch", (url: unknown, init?: RequestInit) =>
+  // The absence and availability read of the acknowledgement (#1923): nothing to tick here.
+  String(url).includes("/availability/fit")
+    ? Promise.resolve(new Response(JSON.stringify({ inUse: false, fits: [] }), { status: 200, headers: { "Content-Type": "application/json" } }))
+    : fetchMock(url as string, init))
   })
   afterEach(() => {
     cleanup()

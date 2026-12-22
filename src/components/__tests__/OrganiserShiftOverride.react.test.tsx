@@ -32,7 +32,11 @@ describe("accepting a request on a closed shift", () => {
       bodies.push(JSON.parse(String(init?.body ?? "{}")))
       return bodies.length === 1 ? json({ code: "shift_override", error: "x", shifts: [need] }, 409) : json({ status: "active" })
     })
-    vi.stubGlobal("fetch", fetchMock)
+    vi.stubGlobal("fetch", (url: unknown, init?: RequestInit) =>
+  // The absence and availability read of the acknowledgement (#1923): nothing to tick here.
+  String(url).includes("/availability/fit")
+    ? Promise.resolve(new Response(JSON.stringify({ inUse: false, fits: [] }), { status: 200, headers: { "Content-Type": "application/json" } }))
+    : fetchMock(url as string, init))
     const onDecided = vi.fn()
     render(<RequestDecisionModal eventId="evt-1" reg={reg} kind="accept" waitlist={false} onCancel={() => {}} onDecided={onDecided} />)
     fireEvent.click(screen.getByRole("button", { name: "Accepter" }))

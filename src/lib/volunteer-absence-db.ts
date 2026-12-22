@@ -23,3 +23,17 @@ export async function currentAbsences(owner: { volunteerId: string; organization
   })
   return rows.map((r) => ({ id: r.id, fromDay: absenceDayKey(r.fromDay), untilDay: absenceDayKey(r.untilDay), createdByType: r.createdByType }))
 }
+
+/**
+ * Who among these people declared an absence covering this calendar day (a Shift.date), with the
+ * range: the paths that place someone on a shift skip them (#1923). An organiser may force a
+ * manual placement; nothing automatic does.
+ */
+export async function absentOn(db: Pick<typeof prisma, "volunteerAbsence">, volunteerIds: readonly string[], day: Date): Promise<Map<string, AbsenceRange>> {
+  if (volunteerIds.length === 0) return new Map()
+  const rows = await db.volunteerAbsence.findMany({
+    where: { volunteerId: { in: [...volunteerIds] }, fromDay: { lte: day }, untilDay: { gte: day } },
+    select: { volunteerId: true, fromDay: true, untilDay: true },
+  })
+  return new Map(rows.map((r) => [r.volunteerId, { fromDay: absenceDayKey(r.fromDay), untilDay: absenceDayKey(r.untilDay) }]))
+}

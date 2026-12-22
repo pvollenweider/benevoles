@@ -79,6 +79,8 @@ Découpage : 5a modèle et service (`src/lib/volunteer-absence*.ts`), 5b écran 
 
 Côté organisation (5c), décisions de Codex du 2026-12-22 : l'organisateur passe par le même chemin que la personne (délais compris, aperçu de ce qui part et de ce qui reste), en son nom dans les journaux ; la personne reçoit un seul email `absence_recorded` à la place des confirmations par événement, même si rien n'est annulé ; organisateurs et propriétaires seulement (une absence touche tous les événements, au-delà d'un responsable de secteur) ; chacun peut modifier ou terminer l'absence de l'autre ; chaque écriture est un fait de la chronologie du membre (`OrgLog`, dates et auteur, jamais de motif ; `actorType` accepte désormais `volunteer`). Section « Absences » sur la page du membre ; un repère daté dans « Chercher des bénévoles » ensuite, les autres repères plus tard.
 
+Absence côté organisation, décision du propriétaire du 2026-12-22 puis avis de Codex : une absence bloque par défaut. Les cinq gestes de l'organisateur (ajout, acceptation, rétablissement, échange, publication) demandent un accusé propre à l'absence, sur tout événement ; rien d'automatique ne passe outre (liste d'attente, propositions, passation). Écart assumé avec l'avis de Codex : une affectation en brouillon sur un jour d'absence ne se publie pas, même confirmée (un brouillon ne porte qu'une clé d'accusé) ; l'organisateur passe par l'ajout manuel. Le rappel de l'absence quand la personne s'inscrit elle-même reste à faire.
+
 Passation (5d), décisions de Codex du 2026-12-22 :
 
 - **Désigner la personne** : le titulaire saisit l'adresse email de la personne. Aucun annuaire n'est montré ; la réponse affichée est la même que l'adresse soit connue ou non ; aucune fiche n'est créée depuis cette saisie : la personne prouve l'adresse en ouvrant son lien et complète son inscription si besoin. Pas de tableau d'offres, pas de passation réservée à l'organisateur.
@@ -91,7 +93,14 @@ Passation (5d), décisions de Codex du 2026-12-22 :
 
 Écart assumé avec l'avis de Codex : la proposition expire après 7 jours, pas avant le premier délai d'annulation ; la passation prend effet à la première date encore avant son délai, celles qui l'ont dépassé restent au titulaire (comme à l'arrêt d'une série ou pour une absence). Une proposition ne meurt donc pas parce qu'une semaine passe.
 
-Découpage : 5d-1 modèle et service (proposition, aperçu, acceptation, refus, retrait, expiration), testés sans écran ; 5d-2 écran du titulaire et emails ; 5d-3 page d'acceptation de la personne ; 5d-4 validation par l'organisateur.
+Page d'acceptation (5d-3), décisions de Codex du 2026-12-22 :
+
+- **Lien personnel** : après une passation faite, la page offre « Voir mes inscriptions » et un email `series_handover_done` porte le même lien. En attente de validation, aucun lien n'est promis ; le même email part quand l'organisateur applique.
+- **Profil** : pour une adresse sans fiche, prénom et nom, téléphone si l'événement l'exige, date de naissance si un poste transféré a un âge minimum, et les questions requises de l'événement, avec les validations de l'inscription publique et la charte en vigueur. Une condition non remplie rend la passation impossible ; les questions ne contournent jamais une restriction par étiquette.
+- **Emails** : trois types. `series_handover_done` (personne, titulaire, organisation), `series_handover_pending` (personne et titulaire ; les organisateurs par leurs notifications), `series_handover_ended` (refus de l'organisation, expiration, retrait, impossibilité, refus par la personne : à qui n'a pas fait le geste). Une entrée au journal d'activité accompagne la passation faite.
+- **Page** : l'ouverture du lien montre l'offre sans essai verrouillé (les scanners d'emails n'ont aucun effet) ; l'aperçu vient d'un bouton, l'accord d'un POST, un aperçu changé redemande l'accord. Limites par adresse IP et par lien, `noindex`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store`, aucune ressource tierce.
+
+Découpage : 5d-1 modèle et service (proposition, aperçu, acceptation, refus, retrait, expiration), testés sans écran ; 5d-2 écran du titulaire et emails ; 5d-3 page d'acceptation de la personne (3a serveur et emails, 3b page) ; 5d-4 validation par l'organisateur.
 
 ### 5. Rappels adaptés (#1933)
 

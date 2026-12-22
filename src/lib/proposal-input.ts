@@ -71,6 +71,11 @@ export type ProposalPerson = {
   answers?: Record<string, string[]>
   /** The person's dated availability on the event, or null when never asked or never answered. */
   answer: AnswerForFit | null
+  /**
+   * Days ("YYYY-MM-DD") of the event the person declared absent (#1923), sorted; left out when none,
+   * so that runs computed before absences existed keep their input hash.
+   */
+  absentDays?: string[]
   /** Shifts the person holds that the proposal never moves: committed registrations and preserved drafts. */
   fixedShiftIds: string[]
   /** Every shift with a live registration (any live status) or a preserved draft: never proposed again, counted by poste limits. */

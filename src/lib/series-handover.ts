@@ -33,7 +33,7 @@ export const HANDOVER_MS = HANDOVER_DAYS * 24 * 60 * 60 * 1000
 /** Why a handover cannot happen now, for the person: one code, the first rule broken. */
 export type HandoverRefusal =
   | "nothing_ahead" | "full" | "overlap" | "role_limit" | "workload" | "minimum_age" | "reserved"
-  | "closed" | "assigned_only" | "already_on_shift" | "already_series" | "member_gone"
+  | "closed" | "assigned_only" | "already_on_shift" | "already_series" | "member_gone" | "absent"
 
 /** Why a proposal ended, besides a successful handover. */
 export type HandoverEndReason = "withdrawn" | "refused" | "expired" | "series_stopped" | "member_gone" | "declined_by_organisation"
@@ -101,6 +101,7 @@ export const HANDOVER_REFUSAL_TEXT: Record<HandoverRefusal, string> = {
   already_on_shift: "Tu es déjà inscrit à une de ces dates.",
   already_series: "Tu es déjà inscrit à toutes les dates de ce créneau.",
   member_gone: "Cette proposition n'est plus possible.",
+  absent: "Tu as déclaré une absence à l'une de ces dates. Raccourcis-la depuis ta page personnelle si tu peux finalement venir.",
 }
 
 /** Refusals of a proposal, for the holder (tu). Never about whether the address is a member's. */

@@ -31,6 +31,8 @@ const FIT_BADGE: Record<FitState, string> = {
   partial: "bg-[#f3e8ff] text-[#6b21a8]",
   unknown: "bg-[#fef3c7] text-[#92400e]",
   outside: "bg-[#f3f4f6] text-[#374151]",
+  // A declared absence (#1923): the grey of « Absent » in the open-shifts search, said in words.
+  absent: "bg-[#f3f4f6] text-[#374151]",
 }
 
 /** « Nadia Rochat », or « Nadia Rochat (nadia.rochat@example.org) » when another listed person has the same name. */
@@ -368,11 +370,11 @@ function CandidateCard({ row, busy, anyBusy, draftsHref, acked, ackError, error,
                   aria-describedby={[ackError && `assist-ack-error-${id}`, detail && `assist-detail-${id}`].filter(Boolean).join(" ") || undefined}
                   className="mt-0.5 h-6 w-6 shrink-0 accent-blue-600"
                 />
-                <span>{ackLabel(row.firstName)}{row.sameNameHint && <span className="sr-only">{` (${row.sameNameHint})`}</span>}</span>
+                <span>{ackLabel(row.firstName, "Ajouter", row.fit.state)}{row.sameNameHint && <span className="sr-only">{` (${row.sameNameHint})`}</span>}</span>
               </label>
               {ackError && (
                 <p id={`assist-ack-error-${id}`} className="text-sm text-red-700">
-                  {ackError === "changed" ? "Ses disponibilités ou les horaires ont changé entre-temps : relisez-les, puis cochez de nouveau. " : ""}Cochez cette case pour ajouter {name} malgré ses disponibilités : rien n&apos;a encore été fait.
+                  {row.fit.state === "absent" ? <>{ackError === "changed" ? "Son absence a changé entre-temps : relisez-la, puis cochez de nouveau. " : ""}Cochez cette case pour ajouter {name} malgré l&apos;absence déclarée : rien n&apos;a encore été fait.</> : <>{ackError === "changed" ? "Ses disponibilités ou les horaires ont changé entre-temps : relisez-les, puis cochez de nouveau. " : ""}Cochez cette case pour ajouter {name} malgré ses disponibilités : rien n&apos;a encore été fait.</>}
                 </p>
               )}
             </div>

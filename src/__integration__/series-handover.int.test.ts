@@ -233,6 +233,15 @@ describe.skipIf(!url)("handover of a series on Postgres (#1923, lot 5d)", () => 
     expect(await previewHandover({ token, now: NOW })).toEqual({ kind: "gone" })
   })
 
+  it("refuses a person who declared an absence on a date to take over (#1923), and the series stays", async () => {
+    const s = await setup()
+    const sofia = await member(orgId, "Sofia", "Rossi")
+    await prisma.volunteerAbsence.create({ data: { organizationId: orgId, volunteerId: sofia.id, fromDay: new Date(TUESDAYS[1]), untilDay: new Date(TUESDAYS[1]) } })
+    const { token } = await propose(s, sofia.email!)
+    expect(await previewHandover({ token, now: NOW })).toMatchObject({ kind: "refused", reason: "absent" })
+    expect(await prisma.registration.count({ where: { seriesId: s.series.id, status: "active" } })).toBe(TUESDAYS.length)
+  })
+
   it("refuses the holder's own address, a bad address and a series of someone else", async () => {
     const s = await setup()
     const base = { volunteerId: s.holder.id, eventId: s.event.id, seriesId: s.series.id, now: NOW }

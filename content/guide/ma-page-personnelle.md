@@ -128,7 +128,7 @@ Tu pars quelques semaines (voyage, opération, nouveau travail) ? Sur ta page **
 2. **Voir ce qui sera annulé** liste les créneaux de la période, de tous les événements de l'organisation, avec leur date, leur heure, l'événement et le poste. Ceux dont le délai d'annulation est passé sont listés à part : ils restent, préviens l'organisation pour ceux-là.
 3. **Confirmer l'absence** annule les autres, exactement comme si tu les annulais un par un : la place est proposée à la liste d'attente, l'organisation est prévenue, et tu reçois l'email qui confirme les annulations (un par événement).
 
-Pendant l'absence, tes inscriptions à toutes les dates d'un créneau n'ajoutent pas de date ; elles reprennent seules après. Tu peux quand même t'inscrire toi-même à un créneau pendant cette période si tes plans changent. Deux absences ne peuvent pas se chevaucher : change plutôt les dates de celle qui existe.
+Pendant l'absence, tes inscriptions à toutes les dates d'un créneau n'ajoutent pas de date ; elles reprennent seules après. Tu peux quand même t'inscrire toi-même à un créneau pendant cette période si tes plans changent. L'organisation, elle, ne t'y inscrit qu'en confirmant qu'elle sait que tu es absent ce jour-là, et l'email te le signale ; la liste d'attente ne te propose pas de place ces jours-là. Deux absences ne peuvent pas se chevaucher : change plutôt les dates de celle qui existe.
 
 **Changer les dates** déplace une absence ; une fois commencée, seule sa fin peut changer. **Supprimer l'absence** retire une absence à venir, **Terminer l'absence** arrête dès aujourd'hui une absence en cours. Dans les deux cas, les créneaux déjà annulés ne reviennent pas (leur place a pu être prise) : réinscris-toi si tu veux les reprendre.
 

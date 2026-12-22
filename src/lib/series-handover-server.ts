@@ -269,6 +269,11 @@ async function runHandover(h: Loaded, mode: Mode, now: Date): Promise<Outcome> {
         select: { id: true },
       })
       if (theirs) throw new Rollback({ kind: "refused", reason: "already_series", days })
+      // A declared absence on a date to take over (#1923): no handover; nothing overrides it here.
+      const absences = await tx.volunteerAbsence.findMany({ where: { volunteerId: recipientId, untilDay: { gte: new Date(Math.min(...current.map((s) => s.date.getTime()))) } }, select: { fromDay: true, untilDay: true } })
+      if (current.some((s) => absences.some((a) => a.fromDay.getTime() <= s.date.getTime() && s.date.getTime() <= a.untilDay.getTime()))) {
+        throw new Rollback({ kind: "refused", reason: "absent", days })
+      }
 
       // The trial: everything below is undone unless the handover is applied now.
       await tx.$executeRaw`SAVEPOINT handover_trial`
