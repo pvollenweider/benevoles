@@ -23,6 +23,7 @@ import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import type { ActionRecap } from "@/lib/action-recap"
 import { SHIFT_VIEW_SETTINGS, type ShiftViewSetting } from "@/lib/shift-view"
 import { SERIES_REMINDER_CHOICES, type SeriesReminderChoice } from "@/lib/series-reminders"
+import { seriesDefaultHint } from "@/lib/registration-series-copy"
 
 type Show = { name: string; date: string; startTime: string; endTime: string }
 
@@ -78,6 +79,8 @@ type Props = {
   timeZone?: string
   /** The event has repeated shifts (rules), so people can sign up to a series (#1933). */
   hasRepeatedShifts?: boolean
+  /** « La veille » would send nothing for this event (#1933): said under the series default. */
+  seriesEveUnavailable?: boolean
 }
 
 const defaultData: EventFormData = {
@@ -134,7 +137,7 @@ const OVERLAPS_ALLOW_RECAP: ActionRecap = {
   lines: [],
 }
 
-export default function EventForm({ initialData, createdHref, timeZone = "Europe/Zurich", hasRepeatedShifts = false }: Props) {
+export default function EventForm({ initialData, createdHref, timeZone = "Europe/Zurich", hasRepeatedShifts = false, seriesEveUnavailable = false }: Props) {
   const router = useRouter()
   const isEdit = !!initialData?.id
 
@@ -794,7 +797,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
             </select>
             <p id="event-series-reminders-hint" className="text-xs text-gray-600 mt-1">
               {form.remindersEnabled
-                ? "Pour les personnes inscrites à une série (venir chaque mardi, par exemple) : aucun email avant chaque date, un rappel la veille de chaque date, ou un seul email vers le 25 avec les dates du mois suivant. Chacune peut changer ce choix sur sa page. Une inscription ponctuelle garde les rappels habituels."
+                ? seriesDefaultHint(form.seriesReminderDefault, seriesEveUnavailable)
                 : "Sans effet tant que les rappels automatiques sont coupés pour cet événement."}
             </p>
           </div>

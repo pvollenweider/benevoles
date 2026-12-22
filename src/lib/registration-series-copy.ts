@@ -167,6 +167,8 @@ export type PageSeries = {
   reminder: "none" | "eve" | "monthly"
   /** The organisation switched the event's automatic reminders off: the choice waits. */
   remindersOff: boolean
+  /** « La veille » would send nothing for this event (series-reminders.ts, eveReminderUnavailable). */
+  eveUnavailable: boolean
   /** A live handover proposal (#1923, lot 5d): to whom, and until when (the last day it works). */
   handover?: { id: string; recipientEmail: string; status: "open" | "approval"; expiresDay: string } | null
 }
@@ -249,7 +251,8 @@ type ReminderMode = "none" | "eve" | "monthly"
  * What the person gets before each date of a series (#1933), said in the recap email: by default
  * nothing, since the dates are on the page and can go into a calendar.
  */
-export function seriesReminderLine(reminder: ReminderMode): string {
+export function seriesReminderLine(reminder: ReminderMode, eveUnavailable = false): string {
+  if (reminder === "eve" && eveUnavailable) return "Tu as choisi un rappel la veille, mais cet événement n'en envoie pas : tes dates sont sur ta page, et tu peux les ajouter à ton agenda."
   if (reminder === "eve") return "Tu reçois un rappel par email la veille de chaque date. Tu peux changer ce choix sur ta page."
   if (reminder === "monthly") return "Vers le 25 de chaque mois, tu reçois un email avec tes dates du mois suivant, sans rappel avant chaque date. Tu peux changer ce choix sur ta page."
   return "Pas de rappel avant chaque date : elles sont sur ta page, et tu peux les ajouter à ton agenda. Si tu préfères un rappel la veille ou un récapitulatif chaque mois, choisis-le sur ta page."
@@ -262,11 +265,25 @@ export const SERIES_REMINDER_OPTIONS: readonly { value: ReminderMode; label: str
   { value: "eve", label: "La veille de chaque date" },
   { value: "monthly", label: "Un récapitulatif chaque mois", detail: "vers le 25, un email avec tes dates du mois suivant" },
 ]
+/** Under the organiser's default for the series of an event (#1933). */
+export function seriesDefaultHint(choice: ReminderMode, eveUnavailable: boolean): string {
+  const base = "Pour les personnes inscrites à une série (venir chaque mardi, par exemple) : aucun email avant chaque date, un rappel la veille de chaque date, ou un seul email vers le 25 avec les dates du mois suivant. Chacune peut changer ce choix sur sa page. Une inscription ponctuelle garde les rappels habituels."
+  if (choice !== "eve" || !eveUnavailable) return base
+  return `${base} Attention : cet événement n'envoie aucun rappel la veille (aucun rappel prévu entre 12 et 36 heures avant le créneau) ; avec ce choix, aucun email ne part avant les dates.`
+}
+
+/** Next to « La veille de chaque date » when the event sends no reminder the day before. */
+export const SERIES_EVE_UNAVAILABLE_DETAIL = "cet événement n'en envoie pas"
+
+/** In the first recap of a series: where to put the dates in a calendar. */
+export const SERIES_CALENDAR_HINT = "Pour retrouver tes dates dans ton agenda (téléphone, Google, Outlook), ouvre ta page : la carte « Mon calendrier » te guide."
+
 export const SERIES_REMINDER_FAILURE = "Le choix n'a pas pu être enregistré. Réessaie."
 
 /** Under the group: what the current choice does, and that it is saved as soon as it changes. */
-export function seriesReminderHelp(reminder: ReminderMode, remindersOff = false): string {
+export function seriesReminderHelp(reminder: ReminderMode, remindersOff = false, eveUnavailable = false): string {
   if (remindersOff) return "L'organisation a coupé les rappels automatiques de cet événement. Ton choix est enregistré et s'appliquera s'ils sont réactivés."
+  if (reminder === "eve" && eveUnavailable) return "Cet événement n'envoie pas de rappel la veille : aucun email ne partira avant tes dates. Ton choix est enregistré et servira si l'organisation ajoute ce rappel."
   const effect = reminder === "eve"
     ? "Tu reçois un email la veille de chaque date."
     : reminder === "monthly"
@@ -276,8 +293,8 @@ export function seriesReminderHelp(reminder: ReminderMode, remindersOff = false)
 }
 
 /** Said once the choice is saved, with the slot: several series can share the page. */
-export function seriesReminderDone(reminder: ReminderMode, slot: { roleName: string; startTime: string; endTime: string }, remindersOff = false): string {
-  const what = remindersOff
+export function seriesReminderDone(reminder: ReminderMode, slot: { roleName: string; startTime: string; endTime: string }, remindersOff = false, eveUnavailable = false): string {
+  const what = remindersOff || (reminder === "eve" && eveUnavailable)
     ? "Choix enregistré"
     : reminder === "eve" ? "Rappel la veille activé" : reminder === "monthly" ? "Récapitulatif mensuel activé" : "Rappels avant tes dates coupés"
   return `${what}${seriesSlotHint(slot)}.`

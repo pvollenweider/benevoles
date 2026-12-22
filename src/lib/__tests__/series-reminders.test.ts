@@ -6,11 +6,12 @@ import {
   customRuleKept,
   dayReminderPolicy,
   effectiveSeriesReminderMode,
+  eveReminderUnavailable,
   eveRuleId,
   legacyReminderKept,
   parseSeriesReminderMode,
 } from "../series-reminders"
-import { SERIES_REMINDER_OPTIONS, seriesReminderDone, seriesReminderHelp, seriesReminderLine } from "../registration-series-copy"
+import { SERIES_CALENDAR_HINT, SERIES_REMINDER_OPTIONS, seriesDefaultHint, seriesReminderDone, seriesReminderHelp, seriesReminderLine } from "../registration-series-copy"
 
 const oneOff = { series: null }
 const series = (reminderMode: string | null) => ({ series: { reminderMode } })
@@ -98,5 +99,66 @@ describe("series reminder copy (#1933)", () => {
     expect(seriesReminderLine("none")).toMatch(/^Pas de rappel avant chaque date/)
     expect(seriesReminderLine("eve")).toMatch(/la veille/)
     expect(seriesReminderLine("monthly")).toMatch(/Vers le 25/)
+  })
+})
+
+describe("eveReminderUnavailable (#1933)", () => {
+  const rule = (id: string, unit: "hours" | "days", value: number, extra: { enabled?: boolean; archivedAt?: Date | null } = {}) => ({ id, unit, value, ...extra })
+
+  it("without rules of its own, follows the organisation's J-1 switch", () => {
+    expect(eveReminderUnavailable([], true)).toBe(false)
+    expect(eveReminderUnavailable([], false)).toBe(true)
+  })
+
+  it("only archived rules count as none: the organisation's switch decides", () => {
+    expect(eveReminderUnavailable([rule("a", "hours", 2, { archivedAt: new Date() })], false)).toBe(true)
+    expect(eveReminderUnavailable([rule("a", "hours", 2, { archivedAt: new Date() })], true)).toBe(false)
+  })
+
+  it("with rules of its own, needs an active one from 12 to 36 hours", () => {
+    expect(eveReminderUnavailable([rule("a", "days", 1)], false)).toBe(false)
+    expect(eveReminderUnavailable([rule("a", "hours", 12)], false)).toBe(false)
+    expect(eveReminderUnavailable([rule("a", "hours", 36)], false)).toBe(false)
+    expect(eveReminderUnavailable([rule("a", "hours", 2), rule("b", "days", 7)], true)).toBe(true)
+  })
+
+  it("a disabled eve rule does not count", () => {
+    expect(eveReminderUnavailable([rule("a", "days", 1, { enabled: false }), rule("b", "hours", 2)], true)).toBe(true)
+  })
+})
+
+describe("texts when « la veille » sends nothing (#1933)", () => {
+  const slot = { roleName: "Accueil", startTime: "14:00", endTime: "17:00" }
+
+  it("the email line does not promise an email", () => {
+    const line = seriesReminderLine("eve", true)
+    expect(line).toMatch(/cet événement n'en envoie pas/)
+    expect(line).not.toMatch(/Tu reçois/)
+    expect(seriesReminderLine("none", true)).toBe(seriesReminderLine("none"))
+  })
+
+  it("the page help says no email will go, and keeps the choice", () => {
+    expect(seriesReminderHelp("eve", false, true)).toMatch(/aucun email ne partira/)
+    expect(seriesReminderHelp("monthly", false, true)).toBe(seriesReminderHelp("monthly"))
+    // Reminders cut for the whole event: that message wins.
+    expect(seriesReminderHelp("eve", true, true)).toBe(seriesReminderHelp("eve", true))
+  })
+
+  it("the saved status does not say « activé »", () => {
+    expect(seriesReminderDone("eve", slot, false, true)).toMatch(/^Choix enregistré/)
+    expect(seriesReminderDone("eve", slot)).toMatch(/^Rappel la veille activé/)
+  })
+
+  it("the calendar hint points to the page's calendar card", () => {
+    expect(SERIES_CALENDAR_HINT).toMatch(/« Mon calendrier »/)
+  })
+})
+
+describe("seriesDefaultHint (#1933)", () => {
+  it("warns the organiser only for « la veille » on an event that sends none", () => {
+    expect(seriesDefaultHint("eve", true)).toMatch(/Attention : cet événement n'envoie aucun rappel la veille/)
+    expect(seriesDefaultHint("eve", false)).not.toMatch(/Attention/)
+    expect(seriesDefaultHint("none", true)).not.toMatch(/Attention/)
+    expect(seriesDefaultHint("monthly", true)).toBe(seriesDefaultHint("monthly", false))
   })
 })

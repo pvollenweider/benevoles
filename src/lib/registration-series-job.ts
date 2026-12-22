@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Prisma } from "@/generated/prisma/client"
-import { effectiveSeriesReminderMode } from "@/lib/series-reminders"
+import { effectiveSeriesReminderMode, eveReminderUnavailable } from "@/lib/series-reminders"
+import { parseNotificationSettings } from "@/lib/notification-settings"
 import { prisma } from "@/lib/prisma"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { materializeSeries } from "@/lib/registration-series-server"
@@ -85,7 +86,7 @@ export async function personalPageToken(tx: Prisma.TransactionClient, eventId: s
  * group's first date row, so a retried transaction cannot queue it twice. A member without an
  * address gets nothing (email is the only channel), the dates are marked all the same.
  */
-export async function sendSeriesRecap(seriesId: string, now: Date, opts: { routine?: boolean } = {}): Promise<boolean> {
+export async function sendSeriesRecap(seriesId: string, now: Date, opts: { routine?: boolean; first?: boolean } = {}): Promise<boolean> {
   return prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT 1 FROM "RegistrationSeries" WHERE "id" = ${seriesId} FOR UPDATE`
     const rows = await tx.registrationSeriesDate.findMany({
@@ -107,7 +108,13 @@ export async function sendSeriesRecap(seriesId: string, now: Date, opts: { routi
       select: {
         eventId: true, volunteerId: true, startTime: true, reminderMode: true,
         volunteer: { select: { firstName: true, lastName: true, email: true } },
-        event: { select: { title: true, organizationId: true, seriesReminderDefault: true, remindersEnabled: true, organization: { select: { slug: true } } } },
+        event: {
+          select: {
+            title: true, organizationId: true, seriesReminderDefault: true, remindersEnabled: true,
+            organization: { select: { slug: true, notificationSettings: true } },
+            reminderRules: { select: { id: true, unit: true, value: true, enabled: true, archivedAt: true } },
+          },
+        },
         recurrence: { select: { weekdays: true, everyWeeks: true, monthWeeks: true, roleName: true, endTime: true } },
       },
     })
@@ -133,6 +140,10 @@ export async function sendSeriesRecap(seriesId: string, now: Date, opts: { routi
           dates: told.map((r) => ({ day: r.day.toISOString().slice(0, 10), outcome: r.outcome, reason: r.reason })),
           // Automatic reminders off for the event: the email promises nothing about them.
           reminder: series.event.remindersEnabled ? effectiveSeriesReminderMode(series.reminderMode, series.event.seriesReminderDefault) : undefined,
+          // « La veille » that this event would not send is said as such (#1933).
+          eveUnavailable: eveReminderUnavailable(series.event.reminderRules, parseNotificationSettings(series.event.organization.notificationSettings).reminders.j1),
+          // Sent as the series starts (form or organiser): where to put the dates in a calendar.
+          calendarHint: opts.first === true,
         },
       }], tx, { organizationId: series.event.organizationId })
       queued = ids.length > 0

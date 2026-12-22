@@ -15,7 +15,7 @@
  */
 
 import type { ReminderKey } from "./notification-settings"
-import { reminderRuleHours } from "./reminder-rules"
+import { eventUsesCustomReminderRules, reminderRuleHours } from "./reminder-rules"
 import { SERIES_REMINDER_MODES } from "./statuses"
 
 /** « none »: no reminder per date; « eve »: the one of the day before; « monthly »: a digest around the 25th. */
@@ -103,11 +103,24 @@ type RuleLike = { id: string; unit: string; value: number; enabled?: boolean; ar
  * `rules` is every rule of the event; only the active ones can stand for the eve.
  */
 export function seriesRuleFilter(eventDefault: string | null | undefined, rules: readonly RuleLike[]) {
-  const active = rules
-    .filter((r) => !r.archivedAt && r.enabled !== false)
-    .map((r) => ({ id: r.id, hours: reminderRuleHours(r) }))
+  const active = activeRuleHours(rules)
   return (group: { registrations: readonly SeriesLinkedRegistration[] }, rule: { id: string }): boolean =>
     customRuleKept(dayReminderPolicy(group.registrations, eventDefault), rule.id, active)
+}
+
+function activeRuleHours(rules: readonly RuleLike[]): RuleHours[] {
+  return rules.filter((r) => !r.archivedAt && r.enabled !== false).map((r) => ({ id: r.id, hours: reminderRuleHours(r) }))
+}
+
+/**
+ * Whether « la veille » would send nothing for this event: its own rules have no active one from
+ * 12 to 36 hours before, or, without rules of its own, the organisation turned the J-1 reminder
+ * off. Where the person chooses it, the page and the emails then say so instead of promising an
+ * email (#1933). The event switch (`remindersEnabled`) is told apart by the callers.
+ */
+export function eveReminderUnavailable(rules: readonly RuleLike[], organisationJ1: boolean): boolean {
+  if (!eventUsesCustomReminderRules(rules)) return !organisationJ1
+  return eveRuleId(activeRuleHours(rules)) === null
 }
 
 /** Why an occurrence is dropped, in the admin's email history. */

@@ -556,6 +556,29 @@ const cases: [string, NotificationPayload][] = [
       reminder: "eve",
     },
   }],
+  // #1933: the recap sent as a series starts carries the calendar hint; « la veille » chosen on an
+  // event that sends no reminder the day before is said as such.
+  ["series_recap (first, eve unavailable)", {
+    kind: "series_recap",
+    recipient,
+    data: {
+      volunteerName: "Julie Martin",
+      eventTitle: "Épicerie solidaire",
+      pattern: { weekdays: [4], everyWeeks: 1, monthWeeks: [] },
+      roleName: "Caisse",
+      startTime: "14:00",
+      endTime: "17:00",
+      orgSlug: "rhone",
+      editToken: "tok-julie-0001",
+      dates: [
+        { day: "2026-09-10", outcome: "registered", reason: null },
+        { day: "2026-09-17", outcome: "registered", reason: null },
+      ],
+      reminder: "eve",
+      eveUnavailable: true,
+      calendarHint: true,
+    },
+  }],
   // #1923, lot 5c: an absence the organisation recorded, with dates gone and one kept; then a
   // change of dates that cancelled nothing, without the organisation-wide link.
   ["absence_recorded", {

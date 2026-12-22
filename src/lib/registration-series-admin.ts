@@ -191,7 +191,7 @@ export async function adminCreateSeries(db: OrgScopedPrisma, input: {
   const result = await materializeSeries(seriesId, { now })
   // The date it starts from is the person's already, and was told when it was made: not again.
   await prisma.registrationSeriesDate.updateMany({ where: { seriesId, registrationId: reg.id, notifiedAt: null }, data: { notifiedAt: now } })
-  await sendSeriesRecap(seriesId, now)
+  await sendSeriesRecap(seriesId, now, { first: true })
   await prisma.registrationSeries.updateMany({ where: { id: seriesId }, data: { leaseUntil: null } })
   const produced = { registered: 0, waiting: 0, requested: 0, refused: 0 }
   for (const d of result.dates) if (d.registrationId !== reg.id) produced[d.outcome]++
