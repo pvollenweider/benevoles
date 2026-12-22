@@ -288,6 +288,7 @@ model Event {
   shiftRecurrences     ShiftRecurrence[]
   registrations        Registration[]
   registrationSeries   RegistrationSeries[]
+  seriesHandovers      SeriesHandover[]
   memberInvites        MemberInvite[]
   logs                 EventLog[]
   pages                EventPage[]
@@ -1191,6 +1192,8 @@ model Volunteer {
   registrations          Registration[]
   registrationSeries     RegistrationSeries[]
   absences               VolunteerAbsence[]
+  handoversGiven         SeriesHandover[]         @relation("HandoverHolder")
+  handoversTaken         SeriesHandover[]         @relation("HandoverRecipient")
   reminderOccurrences    ReminderOccurrence[]
   signupConfirmations    SignupConfirmation[]
   invites                MemberInvite[]
@@ -2327,6 +2330,7 @@ model RegistrationSeries {
   signupConfirmation SignupConfirmation? @relation(fields: [signupConfirmationId], references: [id], onDelete: SetNull)
   dates         RegistrationSeriesDate[]
   registrations Registration[]
+  handovers     SeriesHandover[]
 
   // One live series per person, rule and slot: a double click or two tabs make one, not two.
   // One active series per person, rule and slot. Pending ones are left out (#1921): an unproven
@@ -2388,4 +2392,53 @@ model VolunteerAbsence {
 
   @@index([volunteerId, untilDay])
   @@index([organizationId, untilDay])
+}
+
+// The handover of a series to another person (#1923, lot 5d, src/lib/series-handover*.ts): the
+// holder names the person by address; the person accepts from the link emailed to them. At
+// acceptance, in one locked transaction, the holder's confirmed dates still ahead become the
+// person's (new registrations on the same shifts, the holder's cancelled without any waitlist
+// promotion), a new series starts for them and the old one stops. Every date passes or none.
+// The typed address never creates a member: the person proves it by opening the link.
+model SeriesHandover {
+  id                  String    @id @default(cuid())
+  eventId             String
+  seriesId            String
+  volunteerId         String
+  // Lower-cased and trimmed, as typed by the holder. Never shown back to them as a member match.
+  recipientEmail      String
+  // Set at the person's acceptance: the member found or created for the proven address.
+  recipientId         String?
+  tokenHash           String    @unique
+  // "open" | "approval" (accepted, an organiser must decide) | "applied" | "withdrawn" (by the
+  // holder) | "refused" (by the person, or by an organiser) | "expired" | "impossible".
+  status              String    @default("open")
+  expiresAt           DateTime
+  // What the person agreed to: the days transferred, hashed (src/lib/series-handover.ts,
+  // handoverTermsHash). A change between the preview and the acceptance asks again.
+  termsHash           String?
+  acceptedAt          DateTime?
+  charterAcceptedHash String?
+  charterAcceptedAt   DateTime?
+  decidedById         String?
+  decidedAt           DateTime?
+  appliedAt           DateTime?
+  // The series started for the person at the application.
+  newSeriesId         String?
+  endedAt             DateTime?
+  endReason           String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  event     Event              @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  series    RegistrationSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  holder    Volunteer          @relation("HandoverHolder", fields: [volunteerId], references: [id], onDelete: Cascade)
+  recipient Volunteer?         @relation("HandoverRecipient", fields: [recipientId], references: [id], onDelete: SetNull)
+
+  // One live proposal per series: a double submit makes one.
+  @@unique([seriesId], map: "SeriesHandover_series_live_key", where: raw("status IN ('open', 'approval')"))
+  @@index([eventId, status])
+  @@index([volunteerId])
+  @@index([recipientId])
+  @@index([status, expiresAt])
 }

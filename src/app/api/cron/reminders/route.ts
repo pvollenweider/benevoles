@@ -23,6 +23,7 @@ import { reminderCandidateDates, remindersDue, type GroupableRegistration } from
 import { REMINDER_WINDOW_HOURS } from "@/lib/automatic-reminders"
 import { sendMilestoneOwnerReminders } from "@/lib/milestone-reminders"
 import { expireSwapRequests } from "@/lib/shift-swap-server"
+import { expireHandovers } from "@/lib/series-handover-server"
 import { queueCustomRuleReminders } from "@/lib/reminder-rules-server"
 import { claimReminderGroup, releaseReminderGroup } from "@/lib/reminder-claims"
 import { formatCalendarDay } from "@/lib/utils"
@@ -309,6 +310,12 @@ async function run(req: Request) {
     return null
   })
 
+  // Series handovers nobody answered within seven days (#1923, lot 5d).
+  const expiredHandovers = await expireHandovers(now).catch((e) => {
+    reportError("series_handover.expire")(e)
+    return null
+  })
+
   // Milestone owners whose due day approaches (#985): queued here, delivered just below.
   const milestoneOwners = await sendMilestoneOwnerReminders(now).catch((e) => {
     reportError("milestones.owner_reminders")(e)
@@ -339,6 +346,7 @@ async function run(req: Request) {
     expiredConfirmations,
     waitlist,
     expiredSwaps,
+    expiredHandovers,
     milestoneOwners,
     outbox,
     outboxStatus,

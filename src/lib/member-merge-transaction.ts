@@ -252,6 +252,14 @@ export async function runMemberMerge(
     await tx.registrationSeries.updateMany({ where: { volunteerId: absorbId }, data: { volunteerId: keepId } })
     // Declared absences (#1923): the same person, so they still apply to the kept record.
     await tx.volunteerAbsence.updateMany({ where: { volunteerId: absorbId }, data: { volunteerId: keepId } })
+    // Handovers of a series (#1923, lot 5d): a live one between the two records would hand the
+    // series to its own holder, so it ends; the others follow the kept record on both sides.
+    await tx.seriesHandover.updateMany({
+      where: { status: { in: ["open", "approval"] }, OR: [{ volunteerId: absorbId, recipientId: keepId }, { volunteerId: keepId, recipientId: absorbId }] },
+      data: { status: "impossible", endedAt: new Date(), endReason: "member_gone" },
+    })
+    await tx.seriesHandover.updateMany({ where: { volunteerId: absorbId }, data: { volunteerId: keepId } })
+    await tx.seriesHandover.updateMany({ where: { recipientId: absorbId }, data: { recipientId: keepId } })
     // Custom reminder send state (#1139): folded into the kept record's keys, not dropped. A sent
     // occurrence wins over any other for the same key, a terminal failed one wins over the
     // recomputable states, and a queued conflict keeps one row and cancels the superseded outbox

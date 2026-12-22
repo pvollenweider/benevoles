@@ -65,6 +65,12 @@ export const VOLUNTEER_RELATIONS: Record<string, VolunteerRelation> = {
     erasure: "delete",
     why: "free answers given by the person",
   },
+  SeriesHandover: {
+    merge: "reassign",
+    deletion: "cascade",
+    erasure: "delete",
+    why: "a handover of a series (#1923, lot 5d), on either side: on a merge both sides follow the kept record and a live one between the two records ends; erased with the person's data, with the proposals addressed to their address",
+  },
   VolunteerAbsence: {
     merge: "reassign",
     deletion: "cascade",

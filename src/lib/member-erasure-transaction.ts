@@ -200,6 +200,11 @@ export async function runMemberErasure(
     // Series of dates (#1921): the person's own intention, gone with their data; the registrations
     // already produced stay as ordinary rows (seriesId set to null) and are scrubbed like the others.
     await tx.registrationSeries.deleteMany({ where: { volunteerId: { in: authors } } })
+    // Handovers of a series (#1923, lot 5d): the person's own proposals went with their series
+    // (cascade); those they received, or that were addressed to their address, go too.
+    await tx.seriesHandover.deleteMany({
+      where: { OR: [{ recipientId: { in: authors } }, ...(member.email ? [{ recipientEmail: emailEqualsInsensitive(member.email) }] : [])] },
+    })
     // Custom reminder send state (#1139): ids and timing only, deleted with the person's data.
     await tx.reminderOccurrence.deleteMany({ where: { volunteerId: { in: authors } } })
     // Personal workload limits (#1171, lot 2): the person's own settings, gone with their data.

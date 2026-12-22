@@ -79,6 +79,20 @@ Découpage : 5a modèle et service (`src/lib/volunteer-absence*.ts`), 5b écran 
 
 Côté organisation (5c), décisions de Codex du 2026-12-22 : l'organisateur passe par le même chemin que la personne (délais compris, aperçu de ce qui part et de ce qui reste), en son nom dans les journaux ; la personne reçoit un seul email `absence_recorded` à la place des confirmations par événement, même si rien n'est annulé ; organisateurs et propriétaires seulement (une absence touche tous les événements, au-delà d'un responsable de secteur) ; chacun peut modifier ou terminer l'absence de l'autre ; chaque écriture est un fait de la chronologie du membre (`OrgLog`, dates et auteur, jamais de motif ; `actorType` accepte désormais `volunteer`). Section « Absences » sur la page du membre ; un repère daté dans « Chercher des bénévoles » ensuite, les autres repères plus tard.
 
+Passation (5d), décisions de Codex du 2026-12-22 :
+
+- **Désigner la personne** : le titulaire saisit l'adresse email de la personne. Aucun annuaire n'est montré ; la réponse affichée est la même que l'adresse soit connue ou non ; aucune fiche n'est créée depuis cette saisie : la personne prouve l'adresse en ouvrant son lien et complète son inscription si besoin. Pas de tableau d'offres, pas de passation réservée à l'organisateur.
+- **Places** : à l'acceptation, les dates confirmées à venir de la série passent à la personne dans une seule transaction verrouillée, sans passer par la liste d'attente. Chaque règle est revérifiée pour elle (chevauchement, limite par poste, âge, poste réservé, charge) et les délais d'annulation s'appliquent. Si une seule date confirmée ne peut pas passer, il n'y a pas de passation : les raisons sont dites, la série reste au titulaire. Un aperçu daté précède l'accord ; s'il a changé, une nouvelle confirmation est demandée. Les dates en liste d'attente ou en demande ne passent pas : elles sont annulées par le chemin ordinaire, et la nouvelle série les redemande normalement.
+- **Lien personnel** : une inscription porte le lien du titulaire. Elle n'est donc pas réattribuée : dans la même transaction, l'inscription du titulaire est annulée sans promotion de la liste d'attente et celle de la personne est créée sur le même créneau ; le nombre de places ne bouge pas.
+- **Charte** : la personne accepte elle-même la version en vigueur ; sa preuve est la sienne, jamais celle du titulaire.
+- **Vie de la proposition** : une seule proposition vivante par série ; elle expire après 7 jours, ou avant le premier délai d'annulation d'une date transférée s'il vient plus tôt. Le titulaire la retire, la personne la refuse ; tant qu'elle n'aboutit pas, la série continue. Les deux personnes sont prévenues de l'issue, l'organisation d'une passation faite.
+- **Validation** : un organisateur valide si l'événement le demande pour les échanges (`shiftSwapsApproval`, dont le libellé couvrira aussi les passations) ou si une date transférée est « sur validation » ; tout est revérifié au moment d'appliquer. Un refus ou une expiration laisse la série intacte.
+- **Absence** : pas de lien automatique pour la bêta.
+
+Écart assumé avec l'avis de Codex : la proposition expire après 7 jours, pas avant le premier délai d'annulation ; la passation prend effet à la première date encore avant son délai, celles qui l'ont dépassé restent au titulaire (comme à l'arrêt d'une série ou pour une absence). Une proposition ne meurt donc pas parce qu'une semaine passe.
+
+Découpage : 5d-1 modèle et service (proposition, aperçu, acceptation, refus, retrait, expiration), testés sans écran ; 5d-2 écran du titulaire et emails ; 5d-3 page d'acceptation de la personne ; 5d-4 validation par l'organisateur.
+
 ### 5. Rappels adaptés (#1933)
 
 `Event.seriesReminderDefault String @default("none")` (`none`, `eve`, `monthly`) et `RegistrationSeries.reminderMode` pour le choix de la personne.

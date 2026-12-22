@@ -788,6 +788,7 @@ describe("Members — cross-tenant isolation", () => {
       eventVolunteerLimit: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
       // Declared absences (#1923): the person's own.
       volunteerAbsence: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
+      seriesHandover: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
       // Dated availability (#1146): the person's own answers.
       availabilityRequest: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }), count: vi.fn().mockResolvedValue(0) },
       // Draft assignments (#1146, lot C): the organisation's plans for the person.
