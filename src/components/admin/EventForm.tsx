@@ -23,7 +23,7 @@ import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import type { ActionRecap } from "@/lib/action-recap"
 import { SHIFT_VIEW_SETTINGS, type ShiftViewSetting } from "@/lib/shift-view"
 import { SERIES_REMINDER_CHOICES, type SeriesReminderChoice } from "@/lib/series-reminders"
-import { SERIES_DEFAULT_EVE_WARNING, SERIES_DEFAULT_HINT } from "@/lib/registration-series-copy"
+import { SERIES_DEFAULT_HINT, seriesDefaultEveWarning } from "@/lib/registration-series-copy"
 
 type Show = { name: string; date: string; startTime: string; endTime: string }
 
@@ -79,8 +79,8 @@ type Props = {
   timeZone?: string
   /** The event has repeated shifts (rules), so people can sign up to a series (#1933). */
   hasRepeatedShifts?: boolean
-  /** « La veille » would send nothing for this event (#1933): said under the series default. */
-  seriesEveUnavailable?: boolean
+  /** Why « la veille » would send nothing for this event (#1933), said under the series default; null when it goes out. */
+  seriesEveGap?: "rules" | "organisation" | null
 }
 
 const defaultData: EventFormData = {
@@ -137,13 +137,13 @@ const OVERLAPS_ALLOW_RECAP: ActionRecap = {
   lines: [],
 }
 
-export default function EventForm({ initialData, createdHref, timeZone = "Europe/Zurich", hasRepeatedShifts = false, seriesEveUnavailable = false }: Props) {
+export default function EventForm({ initialData, createdHref, timeZone = "Europe/Zurich", hasRepeatedShifts = false, seriesEveGap = null }: Props) {
   const router = useRouter()
   const isEdit = !!initialData?.id
 
   const [form, setForm]       = useState<EventFormData>({ ...defaultData, ...initialData })
   // « La veille » chosen on an event that sends no reminder the day before (#1933).
-  const seriesEveWarning = seriesEveUnavailable && form.seriesReminderDefault === "eve"
+  const seriesEveWarning = seriesEveGap && form.seriesReminderDefault === "eve" ? seriesDefaultEveWarning(seriesEveGap) : null
   const windowOrderBad = localWindowOrderInvalid(form.registrationOpensAt, form.registrationClosesAt)
   const cancelErrors = cancelDeadlineFormErrors(form.cancelDeadline)
   const openWeeksErr = openWeeksError(form.openWeeks)
@@ -805,9 +805,9 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
             {/* Its own paragraph, in the description too; the status line voices it when the choice
                 changes on the select, which a screen reader would not re-read (#1933). */}
             {form.remindersEnabled && seriesEveWarning && (
-              <p id="event-series-reminders-warning" className="text-xs text-gray-700 mt-1"><strong>Attention :</strong> {SERIES_DEFAULT_EVE_WARNING}</p>
+              <p id="event-series-reminders-warning" className="text-xs text-gray-700 mt-1"><strong>Attention :</strong> {seriesEveWarning}</p>
             )}
-            <p role="status" className="sr-only">{form.remindersEnabled && seriesEveWarning ? `Attention : ${SERIES_DEFAULT_EVE_WARNING}` : ""}</p>
+            <p role="status" className="sr-only">{form.remindersEnabled && seriesEveWarning ? `Attention : ${seriesEveWarning}` : ""}</p>
           </div>
         )}
 

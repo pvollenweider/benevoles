@@ -119,8 +119,13 @@ function activeRuleHours(rules: readonly RuleLike[]): RuleHours[] {
  * email (#1933). The event switch (`remindersEnabled`) is told apart by the callers.
  */
 export function eveReminderUnavailable(rules: readonly RuleLike[], organisationJ1: boolean): boolean {
-  if (!eventUsesCustomReminderRules(rules)) return !organisationJ1
-  return eveRuleId(activeRuleHours(rules)) === null
+  return eveReminderGap(rules, organisationJ1) !== null
+}
+
+/** Why « la veille » sends nothing, so the organiser is told what to change; null when it goes out. */
+export function eveReminderGap(rules: readonly RuleLike[], organisationJ1: boolean): "rules" | "organisation" | null {
+  if (!eventUsesCustomReminderRules(rules)) return organisationJ1 ? null : "organisation"
+  return eveRuleId(activeRuleHours(rules)) === null ? "rules" : null
 }
 
 /** Why an occurrence is dropped, in the admin's email history. */

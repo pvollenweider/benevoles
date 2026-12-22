@@ -21,7 +21,7 @@ import EventAvailabilityOption from "@/components/admin/EventAvailabilityOption"
 import { loadAvailabilityOption } from "@/lib/event-availability-server"
 import { loadWorkloadPolicyState } from "@/lib/workload-policy-data"
 import { canAdoptBeta } from "@/lib/beta-access"
-import { eveReminderUnavailable, parseSeriesReminderMode } from "@/lib/series-reminders"
+import { eveReminderGap, parseSeriesReminderMode } from "@/lib/series-reminders"
 import { parseNotificationSettings } from "@/lib/notification-settings"
 import { sectorsAdopted, sectorsOptionOffered } from "@/lib/sectors"
 
@@ -116,7 +116,7 @@ export default async function EditEventPage({ params, searchParams }: { params: 
         )}
       </div>
       <EventForm initialData={initialData} timeZone={timeZone} hasRepeatedShifts={(event._count?.shiftRecurrences ?? 0) > 0}
-        seriesEveUnavailable={eveReminderUnavailable(event.reminderRules, parseNotificationSettings(event.organization.notificationSettings).reminders.j1)} />
+        seriesEveGap={eveReminderGap(event.reminderRules, parseNotificationSettings(event.organization.notificationSettings).reminders.j1)} />
       {swapsOffered && <EventShiftSwapsOption eventId={event.id} initialEnabled={event.shiftSwapsEnabled} initialApproval={event.shiftSwapsApproval} />}
       {workload?.adoptable && (
         <EventWorkloadPolicyCard

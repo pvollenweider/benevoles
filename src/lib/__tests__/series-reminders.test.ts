@@ -6,12 +6,13 @@ import {
   customRuleKept,
   dayReminderPolicy,
   effectiveSeriesReminderMode,
+  eveReminderGap,
   eveReminderUnavailable,
   eveRuleId,
   legacyReminderKept,
   parseSeriesReminderMode,
 } from "../series-reminders"
-import { SERIES_CALENDAR_HINT, SERIES_DEFAULT_EVE_WARNING, SERIES_DEFAULT_HINT, SERIES_REMINDER_OPTIONS, seriesReminderDone, seriesReminderHelp, seriesReminderLine } from "../registration-series-copy"
+import { SERIES_CALENDAR_HINT, SERIES_DEFAULT_HINT, seriesDefaultEveWarning, SERIES_REMINDER_OPTIONS, seriesReminderDone, seriesReminderHelp, seriesReminderLine } from "../registration-series-copy"
 
 const oneOff = { series: null }
 const series = (reminderMode: string | null) => ({ series: { reminderMode } })
@@ -132,20 +133,20 @@ describe("texts when « la veille » sends nothing (#1933)", () => {
 
   it("the email line does not promise an email", () => {
     const line = seriesReminderLine("eve", true)
-    expect(line).toMatch(/cet événement n'en envoie pas/)
+    expect(line).toMatch(/cet événement n'en envoie pas\. Pour ne pas oublier tes dates/)
     expect(line).not.toMatch(/Tu reçois/)
     expect(seriesReminderLine("none", true)).toBe(seriesReminderLine("none"))
   })
 
   it("the page help says no email will go, and keeps the choice", () => {
-    expect(seriesReminderHelp("eve", false, true)).toMatch(/aucun email ne partira/)
+    expect(seriesReminderHelp("eve", false, true)).toMatch(/tu ne recevras donc pas ce rappel/)
     expect(seriesReminderHelp("monthly", false, true)).toBe(seriesReminderHelp("monthly"))
     // Reminders cut for the whole event: that message wins.
     expect(seriesReminderHelp("eve", true, true)).toBe(seriesReminderHelp("eve", true))
   })
 
   it("the saved status does not say « activé »", () => {
-    expect(seriesReminderDone("eve", slot, false, true)).toMatch(/^Choix enregistré, aucun email ne partira la veille/)
+    expect(seriesReminderDone("eve", slot, false, true)).toBe("Choix enregistré (Accueil, 14:00–17:00). Cet événement n'envoie pas de rappel la veille.")
     expect(seriesReminderDone("eve", slot)).toMatch(/^Rappel la veille activé/)
   })
 
@@ -156,7 +157,18 @@ describe("texts when « la veille » sends nothing (#1933)", () => {
 
 describe("organiser texts for the series default (#1933)", () => {
   it("the warning says no email goes, apart from the hint", () => {
-    expect(SERIES_DEFAULT_EVE_WARNING).toMatch(/aucun email ne part avant les dates/)
+    expect(seriesDefaultEveWarning("rules")).toMatch(/aucun rappel ne sera envoyé avec ce choix/)
+    expect(seriesDefaultEveWarning("rules")).toMatch(/onglet Messages, section Rappels/)
+    expect(seriesDefaultEveWarning("organisation")).toMatch(/réactivez le rappel J-1 dans Paramètres, puis Emails/)
     expect(SERIES_DEFAULT_HINT).not.toMatch(/Attention/)
+  })
+})
+
+describe("eveReminderGap (#1933)", () => {
+  it("names what to change", () => {
+    expect(eveReminderGap([], false)).toBe("organisation")
+    expect(eveReminderGap([], true)).toBeNull()
+    expect(eveReminderGap([{ id: "a", unit: "hours", value: 2 }], true)).toBe("rules")
+    expect(eveReminderGap([{ id: "a", unit: "days", value: 1 }], false)).toBeNull()
   })
 })
