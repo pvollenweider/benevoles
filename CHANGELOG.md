@@ -22,6 +22,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Modifié
 
+- **Page de maintenance** : pendant un gel, la page « Maintenance en cours » prend le ton de la page introuvable, avec le titre « On repeint les créneaux. » et une carte de créneau « En travaux » qu'un rouleau repeint ; l'heure de retour, le message et le texte factuel restent les mêmes, toujours sans aucun fichier chargé.
 - **Dépendances** : mise à jour groupée de 11 dépendances npm (#1910). <!-- interne -->
 - **Dépendances** : `mysql2`, tirée par Prisma et inutilisée par l'application, passe en 3.27 pour l'avis GHSA-f763-mv98-7rv9. <!-- interne -->
 - **Dépendances** : undici 8.14.1 pour la lecture des métadonnées des clients du connecteur MCP ; le filtrage des adresses à la connexion et le refus des redirections ont été revérifiés (#1909). <!-- interne -->

@@ -7,7 +7,7 @@ import path from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import {
   currentMaintenance, DEFAULT_MAINTENANCE_FILE, HEALTH_PATHS, MAINTENANCE_API_ERROR, MAINTENANCE_CACHE_MS, MAINTENANCE_MESSAGE_MAX,
-  MAINTENANCE_TEXT, MAINTENANCE_TITLE, maintenanceAnswer, maintenanceFilePath, maintenancePage, maintenanceReturnLabel, parseMaintenance,
+  MAINTENANCE_HEADING, MAINTENANCE_TEXT, MAINTENANCE_TITLE, maintenanceAnswer, maintenanceFilePath, maintenancePage, maintenanceReturnLabel, parseMaintenance,
   readMaintenance, resetMaintenanceCache, RETRY_AFTER_DEFAULT_S, retryAfterSeconds, type Maintenance,
 } from "../maintenance"
 
@@ -150,11 +150,24 @@ describe("the maintenance page", () => {
     const html = maintenancePage(ON, NOW, "benevol.app")
     expect(html).toMatch(/^<!doctype html>\n<html lang="fr">/)
     expect(html).toContain(`<title>${MAINTENANCE_TITLE} · benevol.app</title>`)
-    expect(html).toContain(`<h1>${MAINTENANCE_TITLE}</h1>`)
+    // The status in words first, then the playful heading, then the facts.
+    expect(html).toContain(`<p class="status">${MAINTENANCE_TITLE}</p>\n<h1>${MAINTENANCE_HEADING}</h1>\n<p>${MAINTENANCE_TEXT}</p>`)
     expect(html).toContain(MAINTENANCE_TEXT)
     expect(html).toContain("Réessayez dans quelques minutes.")
     expect(html).toContain('<meta name="robots" content="noindex">')
     expect(html).not.toMatch(/<script|<link|<img|src=|href=/)
+  })
+
+  it("draws a decorative scene, hidden from assistive technologies, whose motion stops", () => {
+    const html = maintenancePage(ON, NOW, "benevol.app")
+    expect(html).toMatch(/<div class="scene" aria-hidden="true">[\s\S]*En travaux[\s\S]*Quelques minutes/)
+    // Three passes then still (WCAG 2.2.2), none with reduced motion, no paint in forced colours.
+    expect(html).toMatch(/@media \(prefers-reduced-motion:no-preference\)\{\n\.coat\{animation:coat [^}]* 3 alternate both\}/)
+    expect(html).not.toMatch(/infinite/)
+    expect(html).toMatch(/@media \(forced-colors:active\)\{[^}]*\}\.tape,\.paint\{display:none\}/)
+    // The card's slot gives the return time when it is known and ahead.
+    const until = new Date("2026-12-14T06:30:00Z")
+    expect(maintenancePage({ message: null, until }, NOW, "benevol.app", "Europe/Zurich")).toContain("<dd>Jusqu'à 07:30</dd>")
   })
 
   it("gives the return time in the instance's time zone when it is still ahead", () => {
