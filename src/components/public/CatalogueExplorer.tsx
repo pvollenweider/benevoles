@@ -22,6 +22,8 @@ const STATUS_CLASS: Record<CatalogueStatus, string> = {
   Option: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
   Bêta: "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-200",
 }
+// « Nouveau » has its own pair, apart from the status pairs it sits next to (DESIGN.md).
+const NEW_CLASS = "bg-fuchsia-100 text-fuchsia-800 dark:bg-fuchsia-950 dark:text-fuchsia-200"
 
 const FACETS: readonly { key: CatalogueFacet; label: string; all: string }[] = [
   { key: "type", label: "Type de fonction", all: "Tous les types" },
@@ -47,6 +49,7 @@ function Rows({ rows, query, fromGuides, labelledBy }: { rows: readonly Catalogu
             <tr key={row.name} className="align-top max-lg:grid max-lg:grid-cols-[1fr_auto] max-lg:gap-x-3 max-lg:gap-y-1 max-lg:px-4 max-lg:py-3">
               <th scope="row" className="font-semibold lg:w-[26%] lg:px-4 lg:py-3">
                 <a href={row.href} className={`lg:scroll-mt-60 ${link}`}>{row.name}</a>
+                {row.isNew && <span className={`ml-2 inline-block whitespace-nowrap rounded-full px-2 py-0.5 align-middle text-xs font-medium forced-colors:border forced-colors:border-[CanvasText] ${NEW_CLASS}`}><span className="sr-only">, </span>Nouveau</span>}
               </th>
               <td className="text-gray-800 dark:text-gray-200 max-lg:col-span-2 max-lg:row-start-2 lg:px-4 lg:py-3">
                 {row.description}
@@ -82,11 +85,12 @@ export default function CatalogueExplorer({ view }: { view: CatalogueView }) {
   const queryRef = useRef<HTMLInputElement>(null)
   const result = useMemo(() => filterCatalogue(view, filter, withGuides), [view, filter, withGuides])
   const query = filter.query.trim()
-  const filtered = !!query || FACETS.some((f) => filter[f.key])
+  const filtered = !!query || filter.onlyNew || FACETS.some((f) => filter[f.key])
+  const hasNew = useMemo(() => view.rows.some((r) => r.isNew), [view])
   const values = useMemo(() => Object.fromEntries(FACETS.map((f) => [f.key, [...new Set(view.rows.map((r) => r[f.key] as string))].sort((a, b) => a.localeCompare(b, "fr"))])) as Record<CatalogueFacet, string[]>, [view])
   const sections = view.sections.map((s) => ({ ...s, rows: result.rows.filter((r) => r.section === s.id) })).filter((s) => s.rows.length > 0)
   const inGuide = (row: CatalogueViewRow) => !!query && !matchesRow(row, normalizeSearch(query))
-  const sentence = `${featureCount(result.rows.length)}${filtered ? ` sur ${view.rows.length}` : ""}${result.fromGuides ? ` dont la fiche contient « ${query} »` : ""}`
+  const sentence = `${featureCount(result.rows.length)}${filtered ? ` sur ${view.rows.length}` : ""}${filter.onlyNew ? ", nouveautés seulement" : ""}${result.fromGuides ? ` dont la fiche contient « ${query} »` : ""}`
   const [announced, setAnnounced] = useState("")
   useEffect(() => {
     const timer = setTimeout(() => setAnnounced(filtered ? sentence : ""), 700)
@@ -149,6 +153,14 @@ export default function CatalogueExplorer({ view }: { view: CatalogueView }) {
                 <svg aria-hidden="true" viewBox="0 0 12 12" className="h-3 w-3 fill-none stroke-current stroke-2"><path d="M2 2l8 8M10 2l-8 8" strokeLinecap="round" /></svg>
               </button>
             ))}
+            {hasNew && (
+              // Shown whenever the catalogue has new rows, even at 0 with the other filters: never
+              // removed under the focus, and always there to undo. Its tick is its removable label.
+              <label htmlFor={`${uid}-new`} className="inline-flex min-h-8 cursor-pointer items-center gap-2 text-sm">
+                <input id={`${uid}-new`} type="checkbox" checked={filter.onlyNew} onChange={(e) => set({ onlyNew: e.target.checked })} className={`h-4 w-4 rounded border-gray-500 accent-blue-700 dark:accent-blue-400 ${focusRing}`} />
+                Nouveautés seulement ({result.newCount})
+              </label>
+            )}
             {result.moreInGuides > 0 && (
               <button type="button" onClick={() => { setWithGuides(true); queryRef.current?.focus() }} className={`min-h-8 text-sm ${link}`}>
                 Voir aussi les {result.moreInGuides} dont la fiche contient «&nbsp;{query}&nbsp;»

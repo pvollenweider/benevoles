@@ -5,7 +5,7 @@ import { describe, it, expect } from "vitest"
 import fs from "fs"
 import path from "path"
 import { parseCatalogue } from "../feature-catalogue"
-import { EMPTY_CATALOGUE_FILTER, buildCatalogueView, catalogueHref, catalogueLead, featureCount, filterCatalogue, guideSectionText, normalizeSearch, searchWords } from "../feature-catalogue-view"
+import { EMPTY_CATALOGUE_FILTER, NEW_FEATURE_DAYS, buildCatalogueView, isNewFeature, catalogueHref, catalogueLead, featureCount, filterCatalogue, guideSectionText, normalizeSearch, searchWords } from "../feature-catalogue-view"
 import { CATALOGUE_SOURCE, loadCatalogueView } from "../feature-catalogue-load"
 import { PUBLIC_PAGES } from "../doc-pages"
 
@@ -23,7 +23,7 @@ const SOURCE = [
   "| Sauvegarde | Chaque nuit. | Super admin | Option | Exploitation | [fiche](../../docs/maintenance.md) |",
 ].join("\n")
 const GUIDE = ["# Jour J", "", "Marquer les absences et les présences.", "", "## Badges", "", "Imprimer les badges, avec les absences de la veille.", "", "### Format", "", "A6.", "", "## Autre", "", "Rien."].join("\n")
-const view = buildCatalogueView(parseCatalogue(SOURCE), REPO, (slug) => (slug === "jour-j" ? GUIDE : null))
+const view = buildCatalogueView(parseCatalogue(SOURCE), REPO, (slug) => (slug === "jour-j" ? GUIDE : null), "2026-12-22")
 const names = (filter: Partial<typeof EMPTY_CATALOGUE_FILTER>, withGuides = false) => filterCatalogue(view, { ...EMPTY_CATALOGUE_FILTER, ...filter }, withGuides).rows.map((r) => r.name)
 
 describe("catalogueHref", () => {
@@ -144,5 +144,44 @@ describe("/fonctionnalites/toutes", () => {
     const result = filterCatalogue(loaded, { ...EMPTY_CATALOGUE_FILTER, query: "toucher" })
     expect(result.fromGuides).toBe(true)
     expect(result.rows.map((r) => r.name)).toContain("Pointage à l'accueil sur téléphone")
+  })
+})
+
+describe("« Nouveau » (« Depuis » column)", () => {
+  const DATED = [
+    "## Préparer", "", "Mettre en place.", "",
+    "| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche | Depuis |", "|---|---|---|---|---|---|---|",
+    "| Absences | Une période. | Bénévole | Disponible | Inscription | [fiche](/fonctionnalites) | 2026-12-22 |",
+    "| Séries | Toutes les dates. | Bénévole | Disponible | Inscription | [fiche](/fonctionnalites) | 2026-09-23 |",
+    "| Badges | Un badge. | Organisateur | Disponible | Documents | [fiche](/fonctionnalites) | |",
+    "| Rappels | Avant le créneau. | Bénévole | Option | Communication | [fiche](/fonctionnalites) | 2027-01-05 |",
+  ].join("\n")
+  const dated = buildCatalogueView(parseCatalogue(DATED), REPO, () => null, "2026-12-22")
+  const run = (filter: Partial<typeof EMPTY_CATALOGUE_FILTER>) => filterCatalogue(dated, { ...EMPTY_CATALOGUE_FILTER, ...filter })
+
+  it("is new from its day for NEW_FEATURE_DAYS days, never before it or without a date", () => {
+    expect(NEW_FEATURE_DAYS).toBe(90)
+    expect(isNewFeature("2026-12-22", "2026-12-22")).toBe(true)
+    expect(isNewFeature("2026-09-24", "2026-12-22")).toBe(true) // 89 days
+    expect(isNewFeature("2026-09-23", "2026-12-22")).toBe(false) // 90 days
+    expect(isNewFeature("2027-01-05", "2026-12-22")).toBe(false) // not live yet
+    expect(isNewFeature(null, "2026-12-22")).toBe(false)
+    expect(dated.rows.filter((r) => r.isNew).map((r) => r.name)).toEqual(["Absences"])
+  })
+
+  it("« Nouveautés seulement » keeps the new rows, combines with the other filters, and counts them", () => {
+    expect(run({}).newCount).toBe(1)
+    expect(run({ onlyNew: true }).rows.map((r) => r.name)).toEqual(["Absences"])
+    expect(run({ onlyNew: true, role: "Organisateur" }).rows).toEqual([])
+    expect(run({ role: "Organisateur" }).newCount).toBe(0)
+    expect(run({ query: "période" }).newCount).toBe(1)
+    // The other facets' counts follow the new-only filter, like any filter.
+    expect(run({ onlyNew: true }).counts.role).toEqual({ Bénévole: 1 })
+  })
+
+  it("the real catalogue's dates are valid, and the page decides with the day it is rendered", () => {
+    const before = loadCatalogueView(new Date("2026-12-23T12:00:00Z"))
+    expect(before.rows.filter((r) => r.isNew).length).toBeGreaterThan(0)
+    expect(loadCatalogueView(new Date("2030-01-01T12:00:00Z")).rows.some((r) => r.isNew)).toBe(false)
   })
 })

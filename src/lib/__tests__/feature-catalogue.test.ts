@@ -48,7 +48,7 @@ describe("parseCatalogue", () => {
     const problems = (row: string) => parseCatalogue(head + row).problems
     expect(problems("| A | b | Visiteur | Disponible | Suivi | [fiche](/x) |")[0]).toContain("« Pour qui » inconnu")
     expect(problems("| A | b | Bénévole | Prévu | Suivi | [fiche](/x) |")[0]).toContain("statut inconnu")
-    expect(problems("| A | b | Bénévole | Disponible | [fiche](/x) |")[0]).toContain("6 colonnes")
+    expect(problems("| A | b | Bénévole | Disponible | [fiche](/x) |")[0]).toContain("7 colonnes attendues (6 sans « Depuis »), 5 trouvées")
     expect(problems("| A | b | Bénévole | Disponible | Divers | [fiche](/x) |")[0]).toContain("type inconnu")
     expect(problems("| A | b | Bénévole | Disponible | Suivi | https://example.org |")[0]).toContain("fiche illisible")
     expect(problems("| A | b | Bénévole | Disponible | Suivi | [fiche](/x) |\n| A | c | Bénévole | Disponible | Suivi | [fiche](/y) |")[0]).toContain("déjà à la ligne")
@@ -131,3 +131,21 @@ const PART_OF_ROW: Readonly<Record<string, string>> = {
   "presences-et-taches#essayer-sans-deranger-votre-equipe": "Présences et tâches",
   "recueillir-les-disponibilites#quand-les-disponibilites-changent-apres-la-publication": "Corriger les disponibilités d'un membre",
 }
+
+describe("« Depuis » column", () => {
+  const table = (since: string) => ["## Préparer", "", "| Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche | Depuis |", "|---|---|---|---|---|---|---|", `| Absences | Une période. | Bénévole | Disponible | Inscription | [fiche](/fonctionnalites) | ${since} |`].join("\n")
+
+  it("reads the day a feature went live, or none when the cell is empty", () => {
+    expect(parseCatalogue(table("2026-12-22")).rows[0].since).toBe("2026-12-22")
+    expect(parseCatalogue(table("")).rows[0].since).toBeNull()
+    expect(parseCatalogue(table("")).problems).toEqual([])
+  })
+
+  it("refuses anything that is not a real day", () => {
+    for (const bad of ["2026-02-30", "22.12.2026", "décembre"]) {
+      const c = parseCatalogue(table(bad))
+      expect(c.problems).toEqual([expect.stringContaining("« Depuis »")])
+      expect(c.rows[0].since).toBeNull()
+    }
+  })
+})
