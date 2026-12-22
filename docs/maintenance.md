@@ -75,7 +75,7 @@ Les entrées `overrides` de `package.json` imposent une version corrigée d'une 
 | `tmp` | Traversée de chemin par le préfixe ou le suffixe | 2026-06-10 |
 | `source-map-js` | Version corrigée, alertes Dependabot | #731, 2026-10-06 |
 | `postcss-selector-parser` | Version corrigée, alertes Dependabot | #731, 2026-10-06 |
-| `mysql2` | Version vulnérable tirée par une dépendance (non utilisée par l'application) | 2026-09-14 |
+| `mysql2` | Version vulnérable tirée par Prisma, dans `package.json` et `docker/prisma-cli` (non utilisée par l'application) ; 3.25.0 au moins pour GHSA-f763-mv98-7rv9 | 2026-09-14, relevée le 2026-12-22 |
 | `deepmerge-ts` | Version vulnérable tirée par une dépendance | 2026-09-14 |
 | `@hono/node-server` | Contournement de `serveStatic` | 2026-05-13 |
 | `valibot` | Version vulnérable tirée par une dépendance | 2026-09-14 |

@@ -23,6 +23,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 ### Modifié
 
 - **Dépendances** : mise à jour groupée de 11 dépendances npm (#1910). <!-- interne -->
+- **Dépendances** : `mysql2`, tirée par Prisma et inutilisée par l'application, passe en 3.27 pour l'avis GHSA-f763-mv98-7rv9. <!-- interne -->
 - **Dépendances** : undici 8.14.1 pour la lecture des métadonnées des clients du connecteur MCP ; le filtrage des adresses à la connexion et le refus des redirections ont été revérifiés (#1909). <!-- interne -->
 - **Images de service** : curl 8.24.0 (tâches planifiées), rclone 1.76 (copie hors site, refus d'écraser un fichier déjà envoyé revérifié), nginx 1.31 (médias) et alpine 3.25 (environnement d'essai). <!-- interne -->
 - **Webhook DNS des certificats** : cert-manager 1.22, bibliothèques Kubernetes 0.38, Go 1.27 et alpine 3.25 ; l'image de production reste épinglée jusqu'à sa mise à jour manuelle. <!-- interne -->
