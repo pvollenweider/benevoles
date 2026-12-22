@@ -23,7 +23,7 @@ import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import type { ActionRecap } from "@/lib/action-recap"
 import { SHIFT_VIEW_SETTINGS, type ShiftViewSetting } from "@/lib/shift-view"
 import { SERIES_REMINDER_CHOICES, type SeriesReminderChoice } from "@/lib/series-reminders"
-import { seriesDefaultHint } from "@/lib/registration-series-copy"
+import { SERIES_DEFAULT_EVE_WARNING, SERIES_DEFAULT_HINT } from "@/lib/registration-series-copy"
 
 type Show = { name: string; date: string; startTime: string; endTime: string }
 
@@ -142,6 +142,8 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
   const isEdit = !!initialData?.id
 
   const [form, setForm]       = useState<EventFormData>({ ...defaultData, ...initialData })
+  // « La veille » chosen on an event that sends no reminder the day before (#1933).
+  const seriesEveWarning = seriesEveUnavailable && form.seriesReminderDefault === "eve"
   const windowOrderBad = localWindowOrderInvalid(form.registrationOpensAt, form.registrationClosesAt)
   const cancelErrors = cancelDeadlineFormErrors(form.cancelDeadline)
   const openWeeksErr = openWeeksError(form.openWeeks)
@@ -785,7 +787,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
             {/* Kept in place while the reminders are off, so the setting stays found (#1933). */}
             <select
               id="event-series-reminders"
-              aria-describedby="event-series-reminders-hint"
+              aria-describedby={seriesEveWarning && form.remindersEnabled ? "event-series-reminders-hint event-series-reminders-warning" : "event-series-reminders-hint"}
               disabled={!form.remindersEnabled}
               value={form.seriesReminderDefault}
               onChange={(e) => set("seriesReminderDefault", SERIES_REMINDER_CHOICES.find((c) => c === e.target.value) ?? "none")}
@@ -797,9 +799,15 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
             </select>
             <p id="event-series-reminders-hint" className="text-xs text-gray-600 mt-1">
               {form.remindersEnabled
-                ? seriesDefaultHint(form.seriesReminderDefault, seriesEveUnavailable)
+                ? SERIES_DEFAULT_HINT
                 : "Sans effet tant que les rappels automatiques sont coupés pour cet événement."}
             </p>
+            {/* Its own paragraph, in the description too; the status line voices it when the choice
+                changes on the select, which a screen reader would not re-read (#1933). */}
+            {form.remindersEnabled && seriesEveWarning && (
+              <p id="event-series-reminders-warning" className="text-xs text-gray-700 mt-1"><strong>Attention :</strong> {SERIES_DEFAULT_EVE_WARNING}</p>
+            )}
+            <p role="status" className="sr-only">{form.remindersEnabled && seriesEveWarning ? `Attention : ${SERIES_DEFAULT_EVE_WARNING}` : ""}</p>
           </div>
         )}
 

@@ -11,7 +11,7 @@ import {
   legacyReminderKept,
   parseSeriesReminderMode,
 } from "../series-reminders"
-import { SERIES_CALENDAR_HINT, SERIES_REMINDER_OPTIONS, seriesDefaultHint, seriesReminderDone, seriesReminderHelp, seriesReminderLine } from "../registration-series-copy"
+import { SERIES_CALENDAR_HINT, SERIES_DEFAULT_EVE_WARNING, SERIES_DEFAULT_HINT, SERIES_REMINDER_OPTIONS, seriesReminderDone, seriesReminderHelp, seriesReminderLine } from "../registration-series-copy"
 
 const oneOff = { series: null }
 const series = (reminderMode: string | null) => ({ series: { reminderMode } })
@@ -145,7 +145,7 @@ describe("texts when « la veille » sends nothing (#1933)", () => {
   })
 
   it("the saved status does not say « activé »", () => {
-    expect(seriesReminderDone("eve", slot, false, true)).toMatch(/^Choix enregistré/)
+    expect(seriesReminderDone("eve", slot, false, true)).toMatch(/^Choix enregistré, aucun email ne partira la veille/)
     expect(seriesReminderDone("eve", slot)).toMatch(/^Rappel la veille activé/)
   })
 
@@ -154,11 +154,9 @@ describe("texts when « la veille » sends nothing (#1933)", () => {
   })
 })
 
-describe("seriesDefaultHint (#1933)", () => {
-  it("warns the organiser only for « la veille » on an event that sends none", () => {
-    expect(seriesDefaultHint("eve", true)).toMatch(/Attention : cet événement n'envoie aucun rappel la veille/)
-    expect(seriesDefaultHint("eve", false)).not.toMatch(/Attention/)
-    expect(seriesDefaultHint("none", true)).not.toMatch(/Attention/)
-    expect(seriesDefaultHint("monthly", true)).toBe(seriesDefaultHint("monthly", false))
+describe("organiser texts for the series default (#1933)", () => {
+  it("the warning says no email goes, apart from the hint", () => {
+    expect(SERIES_DEFAULT_EVE_WARNING).toMatch(/aucun email ne part avant les dates/)
+    expect(SERIES_DEFAULT_HINT).not.toMatch(/Attention/)
   })
 })

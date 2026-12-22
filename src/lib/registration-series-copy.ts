@@ -266,11 +266,10 @@ export const SERIES_REMINDER_OPTIONS: readonly { value: ReminderMode; label: str
   { value: "monthly", label: "Un récapitulatif chaque mois", detail: "vers le 25, un email avec tes dates du mois suivant" },
 ]
 /** Under the organiser's default for the series of an event (#1933). */
-export function seriesDefaultHint(choice: ReminderMode, eveUnavailable: boolean): string {
-  const base = "Pour les personnes inscrites à une série (venir chaque mardi, par exemple) : aucun email avant chaque date, un rappel la veille de chaque date, ou un seul email vers le 25 avec les dates du mois suivant. Chacune peut changer ce choix sur sa page. Une inscription ponctuelle garde les rappels habituels."
-  if (choice !== "eve" || !eveUnavailable) return base
-  return `${base} Attention : cet événement n'envoie aucun rappel la veille (aucun rappel prévu entre 12 et 36 heures avant le créneau) ; avec ce choix, aucun email ne part avant les dates.`
-}
+export const SERIES_DEFAULT_HINT = "Pour les personnes inscrites à une série (venir chaque mardi, par exemple) : aucun email avant chaque date, un rappel la veille de chaque date, ou un seul email vers le 25 avec les dates du mois suivant. Chacune peut changer ce choix sur sa page. Une inscription ponctuelle garde les rappels habituels."
+
+/** Under it, its own paragraph, when « la veille » is chosen on an event that sends none (after « Attention : »). */
+export const SERIES_DEFAULT_EVE_WARNING = "cet événement n'envoie aucun rappel la veille (aucun rappel prévu entre 12 et 36 heures avant le créneau). Avec ce choix, aucun email ne part avant les dates."
 
 /** Next to « La veille de chaque date » when the event sends no reminder the day before. */
 export const SERIES_EVE_UNAVAILABLE_DETAIL = "cet événement n'en envoie pas"
@@ -294,8 +293,10 @@ export function seriesReminderHelp(reminder: ReminderMode, remindersOff = false,
 
 /** Said once the choice is saved, with the slot: several series can share the page. */
 export function seriesReminderDone(reminder: ReminderMode, slot: { roleName: string; startTime: string; endTime: string }, remindersOff = false, eveUnavailable = false): string {
-  const what = remindersOff || (reminder === "eve" && eveUnavailable)
+  const what = remindersOff
     ? "Choix enregistré"
+    : reminder === "eve" && eveUnavailable
+      ? "Choix enregistré, aucun email ne partira la veille"
     : reminder === "eve" ? "Rappel la veille activé" : reminder === "monthly" ? "Récapitulatif mensuel activé" : "Rappels avant tes dates coupés"
   return `${what}${seriesSlotHint(slot)}.`
 }
