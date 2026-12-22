@@ -104,6 +104,8 @@ Page d'acceptation (5d-3), décisions de Codex du 2026-12-22 :
 
 Découpage : 5d-1 modèle et service (proposition, aperçu, acceptation, refus, retrait, expiration), testés sans écran ; 5d-2 écran du titulaire et emails ; 5d-3 page d'acceptation de la personne (3a serveur et emails, 3b page) ; 5d-4 validation par l'organisateur. État au 2026-12-22 : 5d-1 à 5d-3 faits ; reste 5d-4. D'ici là, une passation sur un événement qui fait valider les échanges reste « en attente » sans écran pour décider : ne pas fusionner l'épopée avant 5d-4.
 
+Validation par l'organisateur (5d-4), avis de Codex du 2026-12-22 (option B) : à l'acceptation qui attend un organisateur, chaque date convenue est gardée telle quelle (`SeriesHandover.acceptedTerms`). Une décision tardive s'applique si la série n'a bougé que comme une série hebdomadaire bouge : une date convenue passée au-delà de son délai d'annulation (elle reste au titulaire) ou arrivée, et des dates nouvelles toutes postérieures aux dates convenues (l'acceptation annonce que la série continue). Tout autre changement (date annulée, créneau déplacé ou d'autres heures, place confirmée dans la plage convenue) rend la passation impossible. Une passation en attente expire après 14 jours (`approval_expired`), les deux personnes sont prévenues ; le titulaire peut proposer à nouveau. Écart : pas de rappel aux organisateurs avant l'expiration pour la bêta.
+
 ### 5. Rappels adaptés (#1933)
 
 `Event.seriesReminderDefault String @default("none")` (`none`, `eve`, `monthly`) et `RegistrationSeries.reminderMode` pour le choix de la personne.

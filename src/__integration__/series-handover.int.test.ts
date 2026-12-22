@@ -262,6 +262,45 @@ describe.skipIf(!url)("handover of a series on Postgres (#1923, lot 5d)", () => 
     expect(await prisma.registration.count({ where: { seriesId: s.series.id, status: "active" } })).toBe(3)
   })
 
+  it("applies a late decision when the series only moved as a weekly series does (Codex option B)", async () => {
+    // Deadline of 2 days: on 1 March every date can pass; by 3 March the 4 March one is the holder's.
+    const s = await setup({ approval: true, deadlineDays: 2 })
+    const sofia = await member(orgId, "Sofia", "Rossi")
+    const { token, id } = await propose(s, sofia.email!)
+    expect(await accept(token)).toMatchObject({ kind: "approval", days: { transfer: TUESDAYS } })
+    // Meanwhile the window opened 25 March and the holder's series took it.
+    const shift = await prisma.shift.create({ data: { eventId: s.event.id, recurrenceId: s.rule.id, roleName: "Bar", label: "Bar", date: new Date("2031-03-25"), startTime: "18:00", endTime: "22:00", capacity: 1 } })
+    await prisma.registration.create({ data: { eventId: s.event.id, shiftId: shift.id, volunteerId: s.holder.id, status: "active", seriesId: s.series.id, source: "public_form", ...registrationToken.data(generateToken()) } })
+    const later = new Date("2031-03-03T08:00:00Z")
+    const out = await decideHandover({ organizationId: orgId, eventId: s.event.id, handoverId: id, approve: true, adminId: "adm-1", now: later })
+    expect(out).toMatchObject({ kind: "applied", days: { transfer: ["2031-03-11", "2031-03-18", "2031-03-25"], kept: ["2031-03-04"] } })
+  })
+
+  it("asks again rather than applying when an agreed date was cancelled meanwhile", async () => {
+    const s = await setup({ approval: true })
+    const sofia = await member(orgId, "Sofia", "Rossi")
+    const { token, id } = await propose(s, sofia.email!)
+    await accept(token)
+    await prisma.registration.update({ where: { id: s.regs[1].id }, data: { status: "cancelled" } })
+    expect(await decideHandover({ organizationId: orgId, eventId: s.event.id, handoverId: id, approve: true, adminId: "adm-1", now: NOW })).toMatchObject({ kind: "refused", reason: "closed" })
+    expect(await prisma.seriesHandover.findUniqueOrThrow({ where: { id } })).toMatchObject({ status: "impossible" })
+    expect(await prisma.registration.count({ where: { seriesId: s.series.id, status: "active" } })).toBe(2)
+  })
+
+  it("ends an approval no organiser decided on within two weeks, and tells both people", async () => {
+    const s = await setup({ approval: true })
+    const sofia = await member(orgId, "Sofia", "Rossi")
+    const { token, id } = await propose(s, sofia.email!)
+    await accept(token)
+    // Other tests' proposals may expire too: this one is read by its own status.
+    await expireHandovers(new Date(NOW.getTime() + 13 * 24 * 3600_000))
+    expect((await prisma.seriesHandover.findUniqueOrThrow({ where: { id } })).status).toBe("approval")
+    await expireHandovers(new Date(NOW.getTime() + 15 * 24 * 3600_000))
+    expect(await prisma.seriesHandover.findUniqueOrThrow({ where: { id } })).toMatchObject({ status: "expired", endReason: "approval_expired" })
+    expect((await mails(id)).filter((m) => m.startsWith("series_handover_ended"))).toEqual(["series_handover_ended:holder", "series_handover_ended:recipient"])
+    expect(await prisma.registration.count({ where: { seriesId: s.series.id, status: "active" } })).toBe(3)
+  })
+
   it("writes one entry on each member's activity, and the person's email carries their own page", async () => {
     const s = await setup()
     const sofia = await member(orgId, "Sofia", "Rossi")

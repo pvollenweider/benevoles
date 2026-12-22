@@ -2417,6 +2417,10 @@ model SeriesHandover {
   // What the person agreed to: the days transferred, hashed (src/lib/series-handover.ts,
   // handoverTermsHash). A change between the preview and the acceptance asks again.
   termsHash           String?
+  // When the acceptance waits for an organiser: each agreed date as it was (registration, shift,
+  // day, hours). A late decision applies only if the series moved as a weekly series does
+  // (decisionKeepsTerms); null: the strict hash applies.
+  acceptedTerms       Json?
   acceptedAt          DateTime?
   charterAcceptedHash String?
   charterAcceptedAt   DateTime?

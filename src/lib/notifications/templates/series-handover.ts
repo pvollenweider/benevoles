@@ -102,7 +102,7 @@ export type SeriesHandoverDoneData = HandoverOutcomeBase & {
   kept: string[]
 }
 export type SeriesHandoverPendingData = HandoverOutcomeBase
-export type HandoverEndOutcome = "withdrawn" | "refused" | "expired" | "declined" | "impossible"
+export type HandoverEndOutcome = "withdrawn" | "refused" | "expired" | "approval_expired" | "declined" | "impossible"
 export type SeriesHandoverEndedData = HandoverOutcomeBase & { outcome: HandoverEndOutcome; reason: string | null }
 export type SeriesHandoverApprovalData = {
   eventId: string
@@ -201,6 +201,7 @@ const ENDED_FOR_HOLDER: Record<HandoverEndOutcome, (who: string) => string> = {
   withdrawn: () => "Tu as retiré ta proposition.",
   refused: (who) => `${who} a refusé de reprendre ton créneau.`,
   expired: (who) => `${who} n'a pas répondu à temps : la proposition a expiré.`,
+  approval_expired: () => "L'organisation n'a pas décidé à temps : la passation n'a pas eu lieu.",
   declined: () => "L'organisation n'a pas validé la passation.",
   impossible: () => "La passation n'a pas pu se faire.",
 }
@@ -208,6 +209,7 @@ const ENDED_FOR_RECIPIENT: Record<HandoverEndOutcome, (holder: string) => string
   withdrawn: (holder) => `${holder} a retiré sa proposition : le lien reçu ne fonctionne plus.`,
   refused: () => "Tu as refusé la proposition.",
   expired: () => "La proposition a expiré.",
+  approval_expired: () => "L'organisation n'a pas décidé à temps : la passation n'a pas eu lieu.",
   declined: () => "L'organisation n'a pas validé la passation.",
   impossible: () => "La passation n'a pas pu se faire.",
 }

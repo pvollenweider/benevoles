@@ -55,8 +55,8 @@ import { isVolunteerConventionAsked, resolveCharterText } from "@/lib/volunteer-
 import { hashCharterText } from "@/lib/charter-hash"
 import { asksNothing, handoverNeeds, readHandoverProfile, type HandoverGiven, type HandoverNeeds, type HandoverProfileError, type HandoverProfileInput } from "@/lib/series-handover-profile"
 import {
-  HANDOVER_LIVE_STATUSES, HANDOVER_PROPOSALS_PER_DAY, handoverExpiry, handoverNeedsApproval, handoverTermsHash, splitHandoverDates,
-  type HandoverRefusal,
+  HANDOVER_APPROVAL_MS, HANDOVER_LIVE_STATUSES, HANDOVER_PROPOSALS_PER_DAY, acceptedDateOf, decisionKeepsTerms, handoverExpiry,
+  handoverNeedsApproval, handoverTermsHash, readAcceptedTerms, splitHandoverDates, type HandoverRefusal,
 } from "@/lib/series-handover"
 
 type Tx = Prisma.TransactionClient
@@ -149,16 +149,28 @@ export async function refuseHandover(input: { token: string; now: Date }): Promi
   return count > 0
 }
 
-/** Proposals nobody answered in time (the hourly job). An accepted one waiting for an organiser stays. */
+/**
+ * Proposals nobody answered in time, and accepted ones no organiser decided on within two weeks
+ * (the hourly job). The first tells the holder; the second both people, who both waited.
+ */
 export async function expireHandovers(now: Date): Promise<number> {
-  const due = await prisma.seriesHandover.findMany({ where: { status: "open", expiresAt: { lte: now } }, select: { id: true } })
+  const due = await prisma.seriesHandover.findMany({ where: { status: { in: ["open", "approval"] }, expiresAt: { lte: now } }, select: { id: true, status: true } })
   let count = 0
-  for (const { id } of due) {
-    // One by one: a proposal accepted meanwhile is not expired, and gets no email.
-    const done = await prisma.seriesHandover.updateMany({ where: { id, status: "open", expiresAt: { lte: now } }, data: { status: "expired", endedAt: now, endReason: "expired" } })
+  for (const { id, status } of due) {
+    // One by one, on the status read: one accepted or decided meanwhile is not expired, and gets no email.
+    const done = await prisma.seriesHandover.updateMany({
+      where: { id, status, expiresAt: { lte: now } },
+      data: { status: "expired", endedAt: now, endReason: status === "approval" ? "approval_expired" : "expired" },
+    })
     if (done.count === 0) continue
     count++
-    await queueHandoverOutcome({ handoverId: id, notice: { kind: "ended", outcome: "expired", to: ["holder"] }, now })
+    await queueHandoverOutcome({
+      handoverId: id,
+      notice: status === "approval"
+        ? { kind: "ended", outcome: "approval_expired", to: ["recipient", "holder"] }
+        : { kind: "ended", outcome: "expired", to: ["holder"] },
+      now,
+    })
   }
   return count
 }
@@ -207,7 +219,7 @@ function refusalOf(e: unknown): HandoverRefusal | null {
 
 type Loaded = {
   id: string; eventId: string; seriesId: string; volunteerId: string; recipientEmail: string; recipientId: string | null
-  status: string; expiresAt: Date; termsHash: string | null; charterAcceptedHash: string | null; charterAcceptedAt: Date | null
+  status: string; expiresAt: Date; termsHash: string | null; acceptedTerms?: unknown; charterAcceptedHash: string | null; charterAcceptedAt: Date | null
   event: {
     id: string; organizationId: string; overlapsAllowed: boolean; shiftSwapsApproval: boolean; publicStatus: string; cancelDeadlineDays: number | null; cancelDeadlineHours: number | null; requirePhone: boolean
     organization: { timeZone: string | null; active: boolean; suspendedAt: Date | null; volunteerConventionEnabled: boolean; volunteerCharter: string | null; hasOrgInsurance: boolean }
@@ -295,7 +307,12 @@ async function runHandover(h: Loaded, mode: Mode, now: Date): Promise<Outcome> {
       const termsHash = handoverTermsHash(seriesId, days.transfer)
       if (split.transfer.length === 0) return { kind: "refused", reason: "nothing_ahead", days }
       if (mode.kind === "accept" && mode.termsHash !== termsHash) return { kind: "new_terms", days, termsHash }
-      if (mode.kind === "decide" && h.termsHash !== termsHash) throw new Rollback({ kind: "refused", reason: "closed", days })
+      if (mode.kind === "decide" && h.termsHash !== termsHash) {
+        // A weekly series moves while an organiser takes their time: only that is allowed.
+        const accepted = readAcceptedTerms(h.acceptedTerms)
+        const current = { transfer: split.transfer.map(acceptedDateOf), keptIds: split.kept.map((r) => r.id) }
+        if (!accepted || !decisionKeepsTerms(accepted, current, localDay(now, timeZone))) throw new Rollback({ kind: "refused", reason: "closed", days })
+      }
 
       // Locks, the sign-up's order: workload and shifts, then people, then the series.
       const shifts = split.transfer.map((r) => ({ id: r.shift.id }))
@@ -414,6 +431,9 @@ async function runHandover(h: Loaded, mode: Mode, now: Date): Promise<Outcome> {
           where: { id: h.id },
           data: {
             status: "approval", recipientId, acceptedAt: now, termsHash,
+            acceptedTerms: { transfer: split.transfer.map(acceptedDateOf) },
+            // An organiser has two weeks; then it ends, and the holder may propose again.
+            expiresAt: new Date(now.getTime() + HANDOVER_APPROVAL_MS),
             charterAcceptedHash: mode.kind === "accept" ? mode.charter?.hash ?? null : null,
             charterAcceptedAt: mode.kind === "accept" ? mode.charter?.at ?? null : null,
           },
@@ -587,7 +607,7 @@ async function loadByToken(token: string): Promise<Loaded | null> {
 
 const LOADED_SELECT = {
   id: true, eventId: true, seriesId: true, volunteerId: true, recipientEmail: true, recipientId: true,
-  status: true, expiresAt: true, termsHash: true, charterAcceptedHash: true, charterAcceptedAt: true,
+  status: true, expiresAt: true, termsHash: true, acceptedTerms: true, charterAcceptedHash: true, charterAcceptedAt: true,
   event: { select: EVENT_SELECT },
 } as const
 

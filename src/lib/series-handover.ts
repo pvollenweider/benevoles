@@ -36,7 +36,7 @@ export type HandoverRefusal =
   | "closed" | "assigned_only" | "already_on_shift" | "already_series" | "member_gone" | "absent"
 
 /** Why a proposal ended, besides a successful handover. */
-export type HandoverEndReason = "withdrawn" | "refused" | "expired" | "series_stopped" | "member_gone" | "declined_by_organisation"
+export type HandoverEndReason = "withdrawn" | "refused" | "expired" | "approval_expired" | "series_stopped" | "member_gone" | "declined_by_organisation"
 
 export type HandoverRegistration = { id: string; status: string; shift: ShiftWhen & { id: string } }
 
@@ -75,6 +75,56 @@ const dayOf = (d: Date | string) => (typeof d === "string" ? d : d.toISOString()
  */
 export function handoverTermsHash(seriesId: string, days: string[]): string {
   return hashToken(`handover:${seriesId}:${[...days].sort().join(",")}`)
+}
+
+/** How long an accepted handover waits for an organiser before it ends (Codex, 2026-12-22). */
+export const HANDOVER_APPROVAL_DAYS = 14
+export const HANDOVER_APPROVAL_MS = HANDOVER_APPROVAL_DAYS * 24 * 60 * 60 * 1000
+
+/** One date the person agreed to take, as it was: its place and its hours. */
+export type AcceptedDate = { id: string; shiftId: string; day: string; startTime: string; endTime: string }
+/** What was agreed when the acceptance waits for an organiser. */
+export type AcceptedTerms = { transfer: AcceptedDate[] }
+
+export function acceptedDateOf(r: HandoverRegistration): AcceptedDate {
+  return { id: r.id, shiftId: r.shift.id, day: dayOf(r.shift.date), startTime: r.shift.startTime, endTime: r.shift.endTime ?? "" }
+}
+
+/** Reads the stored snapshot; null when absent or not of this shape (the strict check then applies). */
+export function readAcceptedTerms(raw: unknown): AcceptedTerms | null {
+  if (!raw || typeof raw !== "object" || !Array.isArray((raw as AcceptedTerms).transfer)) return null
+  const ok = (d: unknown): d is AcceptedDate => !!d && typeof d === "object"
+    && ["id", "shiftId", "day", "startTime", "endTime"].every((k) => typeof (d as Record<string, unknown>)[k] === "string")
+  const transfer = (raw as AcceptedTerms).transfer
+  return transfer.every(ok) ? { transfer } : null
+}
+
+/**
+ * Whether an organiser's decision still matches what the person agreed to (Codex, 2026-12-22,
+ * option B). A weekly series moves while it waits, and only that is allowed: an agreed date that
+ * went past its cancellation deadline (it stays with the holder) or whose day has come, and new
+ * dates later than every agreed one (the series growing, which the acceptance page announces).
+ * Anything else (a date cancelled, a slot moved or changed, a place confirmed inside the agreed
+ * range) needs the person's agreement again.
+ */
+export function decisionKeepsTerms(
+  accepted: AcceptedTerms,
+  current: { transfer: AcceptedDate[]; keptIds: string[] },
+  today: string,
+): boolean {
+  const now = new Map(current.transfer.map((d) => [d.id, d]))
+  const kept = new Set(current.keptIds)
+  for (const a of accepted.transfer) {
+    const c = now.get(a.id)
+    if (c) {
+      if (c.shiftId !== a.shiftId || c.day !== a.day || c.startTime !== a.startTime || c.endTime !== a.endTime) return false
+    } else if (!kept.has(a.id) && a.day > today) {
+      return false
+    }
+  }
+  const agreed = new Set(accepted.transfer.map((a) => a.id))
+  const last = accepted.transfer.reduce((m, a) => (a.day > m ? a.day : m), "")
+  return current.transfer.every((c) => agreed.has(c.id) || c.day > last)
 }
 
 /** When a new proposal expires. */
