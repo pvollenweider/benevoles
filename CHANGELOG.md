@@ -43,6 +43,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Les adresses que seuls les robots demandent ne chargent plus la base** : `/.env`, `/.git/…`, `/wp-admin/…`, un fichier `.php` ou de configuration reçoivent un 404 nu, sans page ni lecture de l'organisation. Plus de 6 000 par jour arrivaient jusqu'à la page 404 du site, et une rafale avait épuisé les connexions à la base le 21 décembre.
 - **Récapitulatif d'inscription d'un bénévole déjà inscrit** : quand il ajoute des créneaux, le récapitulatif ne reprend plus ceux qu'il a déjà, présentés à tort comme « Place disponible » ou « Liste d'attente » ; il s'intitule « Créneaux que tu ajoutes », et les créneaux déjà pris restent comptés pour les chevauchements et la charge de la journée (#1596).
 - **Nouveautés aux organisateurs** : un double clic ou un second onglet n'envoie plus deux fois la même communication ; un envoi identique dans les 10 minutes est refusé avec un message, et les emails partent par groupes de cinq (#1894).
 - **Tests** : les tests de l'indication de poste n'attendent plus un délai réel fixe avant de vérifier une absence ; ils avancent une horloge simulée au-delà du délai réel du composant (#1878).
