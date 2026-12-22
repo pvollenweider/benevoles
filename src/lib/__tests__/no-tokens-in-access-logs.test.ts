@@ -54,6 +54,9 @@ const TOKEN_URLS = [
   `/api/public/availability/${FAKE}`,
   `/ne-peux-pas/invitation/${FAKE}/shift-1`,
   `/confirmation/${FAKE}`,
+  // Series handover link (#1923, lot 5d), mailed to the person named by the holder.
+  `/passation/${FAKE}`,
+  `/api/public/passation/${FAKE}/accept`,
   `/api/public/confirmations/${FAKE}/confirm`,
   `/ne-peux-pas/inscription/${FAKE}/shift-1`,
   // The route as the app router names it (its first segment is the kind of link, not a secret).
@@ -155,7 +158,9 @@ describe("no personal token in the proxy access log", () => {
       // an assistant's message draft opened in the form (#1742 lot 4, `?brouillon=`), behind the admin login: an id, no secret
       "brouillon",
       // what became of « Venir chaque mardi » on the result page (#1921): a count or a state, no secret
-      "series"])
+      "series",
+      // the handover proposal withdrawn (#1923, lot 5d, `?handover=`), on an unlogged token route: an id, no secret
+      "handover"])
     const files = execFileSync("git", ["ls-files", "src"], { encoding: "utf8" }).split("\n").filter((f) => /\.(ts|tsx)$/.test(f) && !f.includes("__tests__") && !f.includes("__integration__"))
     const keys = new Set<string>()
     for (const f of files) {

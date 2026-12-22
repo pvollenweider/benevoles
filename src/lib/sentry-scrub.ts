@@ -23,7 +23,7 @@ type StreamedSpan = Parameters<NonNullable<InitOptions["beforeSendSpan"]>>[0]
 // The organisers' calendar (#1938): /mes-inscriptions/equipe/<token>/calendar.ics, the token is the
 // second segment. Applied before TOKEN_PATH, which would only blank « equipe ».
 const TEAM_FEED_TOKEN_PATH = /(\/mes-inscriptions\/equipe\/)[^/?#\s"']+/g
-const TOKEN_PATH = /(\/(?:my|mes-inscriptions|waitlist|member-invite|registrations|confirmations|confirmation|leader|disponibilites|availability)\/)[^/?#\s"']+/g
+const TOKEN_PATH = /(\/(?:my|mes-inscriptions|waitlist|member-invite|registrations|confirmations|confirmation|leader|disponibilites|availability|passation)\/)[^/?#\s"']+/g
 // « Je ne peux pas » for one shift (#1303): /ne-peux-pas/<invitation|inscription>/<token>/<shiftId>,
 // the token is the second segment.
 const DECLINE_TOKEN_PATH = /(\/ne-peux-pas\/[^/?#\s"']+\/)[^/?#\s"']+/g
