@@ -77,6 +77,16 @@ Pour inscrire vous-même quelqu'un à toutes les dates, par exemple un bénévol
 
 Les dates d'une série ne reçoivent pas de rappel automatique par défaut ; la personne peut demander celui de la veille ou un récapitulatif chaque mois, et vous pouvez en faire le choix par défaut de l'événement (voir [Rappels des dates d'une série](rappels.md#rappels-des-dates-d-une-serie)).
 
+## Passations de séries (bêta)
+
+Un bénévole inscrit à toutes les dates d'un créneau peut passer sa série à quelqu'un d'autre depuis sa page : la personne accepte depuis le lien reçu par email, et toutes les dates confirmées passent à elle sans que la place se libère entre les deux (voir [Passer ta série à quelqu'un d'autre](ma-page-personnelle.md#passer-ta-serie-a-quelqu-un-d-autre-beta)).
+
+Si l'événement fait valider les échanges (**Valider chaque échange**), ou si une des dates est sur validation, la passation acceptée attend votre accord. Vous recevez un email, et la section **Passations de séries** de la page **Inscriptions** la montre sous **À valider** : qui passe sa série à qui, le poste et l'horaire, les dates qui passeraient au moment où vous décidez, et la date limite. **Valider la passation** vérifie à nouveau toutes les règles d'inscription puis la fait ; **Refuser** la termine. Les deux personnes sont prévenues par email dans les deux cas. Rien ne change avant votre décision.
+
+Vous avez deux semaines pour décider ; ensuite la passation n'a pas lieu et les deux personnes sont prévenues. Une date qui dépasse son délai d'annulation pendant l'attente reste au titulaire, et la section le signale ; les dates que la série gagne entre-temps passent avec les autres. Si une date convenue est annulée ou change d'horaire pendant l'attente, la validation n'aboutit pas : la personne doit accepter à nouveau une nouvelle proposition.
+
+Sous **En attente de réponse**, les propositions que la personne n'a pas encore acceptées ; **Terminées récemment** liste les autres, avec leur issue.
+
 ## Dupliquer une saison
 
 En dupliquant l'événement avec ses créneaux, chaque permanence est recréée pour la nouvelle période sur les mêmes jours de la semaine, avec les jours fériés de la nouvelle année. Les fermetures, propres à une année, ne sont pas reprises : ajoutez celles de la nouvelle saison.

@@ -311,6 +311,9 @@ describe.skipIf(!url)("handover of a series on Postgres (#1923, lot 5d)", () => 
       transfer: ["2031-03-11", "2031-03-18"], keptDuringWait: ["2031-03-04"], lastDay: "2031-03-15",
     })])
     expect(await loadOrganiserHandovers(getOrgClient(otherOrgId), s.event.id, later)).toBeNull()
+    // Once applied, it moves to the ended ones.
+    await decideHandover({ organizationId: orgId, eventId: s.event.id, handoverId: id, approve: true, adminId: "adm-1", now: later })
+    expect(await loadOrganiserHandovers(getOrgClient(orgId), s.event.id, later)).toEqual([expect.objectContaining({ id, status: "applied", endedDay: "2031-03-03" })])
   })
 
   it("ends an approval no organiser decided on within two weeks, and tells both people", async () => {

@@ -44,8 +44,10 @@ export async function loadOrganiserHandovers(db: OrgScopedPrisma, eventId: strin
   })
   if (!event) return null
   const timeZone = orgTimeZone(event.organization)
+  const since = new Date(now.getTime() - ENDED_DAYS * 86_400_000)
   const rows = await db.seriesHandover.findMany({
-    where: { eventId, OR: [{ status: { in: ["open", "approval"] } }, { endedAt: { gte: new Date(now.getTime() - ENDED_DAYS * 86_400_000) } }] },
+    // An applied handover carries appliedAt, the others endedAt.
+    where: { eventId, OR: [{ status: { in: ["open", "approval"] } }, { endedAt: { gte: since } }, { appliedAt: { gte: since } }] },
     select: {
       id: true, status: true, seriesId: true, volunteerId: true, recipientEmail: true, expiresAt: true, acceptedTerms: true,
       endReason: true, endedAt: true, appliedAt: true, createdAt: true,
@@ -92,7 +94,7 @@ export async function loadOrganiserHandovers(db: OrgScopedPrisma, eventId: strin
       keptDuringWait,
       lastDay: localDay(new Date(r.expiresAt.getTime() - 1), timeZone),
       endReason: r.endReason,
-      endedDay: r.endedAt ? localDay(r.endedAt, timeZone) : null,
+      endedDay: (r.endedAt ?? r.appliedAt) ? localDay((r.endedAt ?? r.appliedAt)!, timeZone) : null,
     }
   })
   const order = (s: string) => (s === "approval" ? 0 : s === "open" ? 1 : 2)
