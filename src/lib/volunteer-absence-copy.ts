@@ -122,8 +122,8 @@ export function signupAbsenceHits(days: readonly string[], ranges: readonly Abse
     .filter((h) => h.days.length > 0)
 }
 
-// Where the absences are: the organisation-wide page, reached from the emails' button.
-const ABSENCE_PLACE = "sur ta page «\u00a0Mes inscriptions\u00a0» (le bouton de tes emails)"
+// Where the absences are, named as the guide names it: the emails' button differs by email.
+const ABSENCE_PLACE = "dans la section «\u00a0Tes absences\u00a0» de ta page pour toutes tes inscriptions auprès de l'organisation"
 
 const listFr = (parts: string[]) => (parts.length <= 1 ? parts.join("") : `${parts.slice(0, -1).join(", ")} et ${parts[parts.length - 1]}`)
 

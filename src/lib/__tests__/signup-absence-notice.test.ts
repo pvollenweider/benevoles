@@ -26,7 +26,7 @@ describe("signupAbsenceNotice (#1923)", () => {
   it("says which day falls in which absence, and what to do, for a place or a request", () => {
     const text = flat(signupAbsenceNotice("active", [{ ...away, days: ["2031-03-04"] }]))
     expect(text).toMatch(/^Le mardi 4 mars 2031 tombe pendant ton absence du lundi 3 mars 2031 au jeudi 20 mars 2031\. /)
-    expect(text).toMatch(/Si tu ne peux pas venir, retire-toi ou préviens l'organisation\. Si tu reviens plus tôt, change les dates de ton absence sur ta page « Mes inscriptions » \(le bouton de tes emails\)\.$/)
+    expect(text).toMatch(/Si tu ne peux pas venir, retire-toi ou préviens l'organisation\. Si tu reviens plus tôt, change les dates de ton absence dans la section « Tes absences » de ta page pour toutes tes inscriptions auprès de l'organisation\.$/)
     expect(signupAbsenceNotice("requested", [{ ...away, days: ["2031-03-04"] }])).toBe(signupAbsenceNotice("active", [{ ...away, days: ["2031-03-04"] }]))
   })
 
