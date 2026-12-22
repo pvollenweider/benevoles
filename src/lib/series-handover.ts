@@ -23,6 +23,9 @@ export type HandoverStatus = (typeof SERIES_HANDOVER_STATUSES)[number]
 /** A proposal waiting for the person, or for an organiser after the person accepted. */
 export const HANDOVER_LIVE_STATUSES = ["open", "approval"] as const satisfies readonly HandoverStatus[]
 
+/** Proposals one holder may make in 24 hours, withdrawn ones included: each emails a typed address. */
+export const HANDOVER_PROPOSALS_PER_DAY = 5
+
 /** How long the person has to answer. */
 export const HANDOVER_DAYS = 7
 export const HANDOVER_MS = HANDOVER_DAYS * 24 * 60 * 60 * 1000
@@ -99,3 +102,12 @@ export const HANDOVER_REFUSAL_TEXT: Record<HandoverRefusal, string> = {
   already_series: "Tu es déjà inscrit à toutes les dates de ce créneau.",
   member_gone: "Cette proposition n'est plus possible.",
 }
+
+/** Refusals of a proposal, for the holder (tu). Never about whether the address is a member's. */
+export const HANDOVER_PROPOSE_ERRORS = {
+  invalid_email: "Cette adresse email n'est pas valide.",
+  own_address: "C'est ta propre adresse : indique celle de la personne qui reprend le créneau.",
+  exists: "Une proposition est déjà en cours pour cette série. Retire-la d'abord pour en faire une autre.",
+  nothing_ahead: "Il ne reste aucune date confirmée à passer dans cette série.",
+  too_many: "Tu as déjà fait plusieurs propositions aujourd'hui. Réessaie demain.",
+} as const

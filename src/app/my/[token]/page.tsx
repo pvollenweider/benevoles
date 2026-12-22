@@ -641,6 +641,7 @@ export default function MyRegistrationPage() {
                 setStopOpenFor(null)
                 setFocusRequest({ candidates: [byId(seriesStopTriggerId(s.id)), byId(LIST_TITLE_ID)], regionId: `series-stop-panel-${s.id}` })
               }}
+              onStopClose={() => setStopOpenFor(null)}
               onStopped={(result) => seriesStopped(s.id, result)}
             />
           ))}

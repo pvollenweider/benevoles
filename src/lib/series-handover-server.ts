@@ -48,7 +48,7 @@ import {
 } from "@/lib/signup-transaction"
 import { dayKey } from "@/lib/registration-series"
 import {
-  HANDOVER_LIVE_STATUSES, handoverExpiry, handoverNeedsApproval, handoverTermsHash, splitHandoverDates,
+  HANDOVER_LIVE_STATUSES, HANDOVER_PROPOSALS_PER_DAY, handoverExpiry, handoverNeedsApproval, handoverTermsHash, splitHandoverDates,
   type HandoverRefusal,
 } from "@/lib/series-handover"
 
@@ -79,6 +79,7 @@ export type ProposeResult =
   | { kind: "own_address" }
   | { kind: "exists" }
   | { kind: "nothing_ahead" }
+  | { kind: "too_many" }
   | { kind: "proposed"; id: string; token: string; expiresAt: Date; recipientEmail: string; days: string[] }
 
 /**
@@ -99,13 +100,17 @@ export async function proposeHandover(input: { volunteerId: string; eventId: str
   const regs = await prisma.registration.findMany({ where: { seriesId, volunteerId, status: { in: [...LIVE_STATUSES] } }, select: REG_SELECT })
   const split = splitHandoverDates(regs, series.event, orgTimeZone(series.event.organization), now)
   if (split.transfer.length === 0) return { kind: "nothing_ahead" }
+  // A propose-withdraw loop must not turn the link into a mailer: a cap per holder, every outcome counted.
+  const recent = await prisma.seriesHandover.count({ where: { volunteerId, createdAt: { gt: new Date(now.getTime() - 24 * 60 * 60 * 1000) } } })
+  if (recent >= HANDOVER_PROPOSALS_PER_DAY) return { kind: "too_many" }
 
   const token = generateToken()
   const expiresAt = handoverExpiry(now)
   let id: string
   try {
     ({ id } = await prisma.seriesHandover.create({
-      data: { eventId, seriesId, volunteerId, recipientEmail: email, tokenHash: hashToken(token), expiresAt },
+      // createdAt from the same clock as the daily cap above.
+      data: { eventId, seriesId, volunteerId, recipientEmail: email, tokenHash: hashToken(token), expiresAt, createdAt: now },
       select: { id: true },
     }))
   } catch (e) {

@@ -167,6 +167,8 @@ export type PageSeries = {
   reminder: "none" | "eve" | "monthly"
   /** The organisation switched the event's automatic reminders off: the choice waits. */
   remindersOff: boolean
+  /** A live handover proposal (#1923, lot 5d): to whom, and until when (the last day it works). */
+  handover?: { id: string; recipientEmail: string; status: "open" | "approval"; expiresDay: string } | null
 }
 export type SeriesOffer = {
   registrationId: string

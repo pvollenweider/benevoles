@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState, type ReactNode } from "react"
+import SeriesHandoverBlock from "./SeriesHandoverBlock"
 import { announce } from "@/lib/announce"
 import { fmtRange } from "@/lib/gantt-utils"
 import { requireTokenPath } from "@/lib/token-path"
@@ -44,7 +45,7 @@ const LIVE = new Set<string>(LIVE_STATUSES)
 const REMINDER_SETTLE_MS = 500
 const liveMine = (d: PageSeriesDate) => !!d.registration?.volunteerIsMine && LIVE.has(d.registration.status)
 
-export default function MySeriesCard({ token, series, open, onToggle, rowId, controlsFor, contactsFor, seriesOf, stopOpen, onStopOpen, onStopKeep, onStopped }: {
+export default function MySeriesCard({ token, series, open, onToggle, rowId, controlsFor, contactsFor, seriesOf, stopOpen, onStopOpen, onStopKeep, onStopClose = () => {}, onStopped }: {
   token: string
   series: PageSeries
   /** Whether the dates are unfolded: held by the page, so a refresh keeps it. */
@@ -61,6 +62,8 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
   stopOpen: boolean
   onStopOpen: () => void
   onStopKeep: () => void
+  /** Closes the stop panel without moving the focus: the handover form opened (#1923, lot 5d). */
+  onStopClose?: () => void
   onStopped: (result: StopResult) => void
 }) {
   const [stopping, setStopping] = useState(false)
@@ -263,6 +266,8 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
         <p id={reminderErrorId} role="alert" className={reminderError ? "text-xs text-red-700" : "sr-only"}>{reminderError}</p>
         <p role="status" className="sr-only">{reminderStatus}</p>
       </div>
+
+      <SeriesHandoverBlock token={token} series={series} slotHint={seriesSlotHint(series)} otherOpen={stopOpen} onOpen={onStopClose} />
 
       <div className="border-t border-gray-200 pt-3">
         <button

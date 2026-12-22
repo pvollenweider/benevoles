@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { localDay } from "@/lib/day-of"
 import { effectiveSeriesReminderMode, type SeriesReminderChoice } from "@/lib/series-reminders"
 import { prisma } from "@/lib/prisma"
 import { LIVE_STATUSES, isUniqueViolation } from "@/lib/registration-capacity"
@@ -188,6 +189,7 @@ export async function pageSeries(who: Who, event: CancelDeadlineSetting & Parame
     select: {
       id: true, recurrenceId: true, startTime: true, untilDay: true, reminderMode: true,
       event: { select: { seriesReminderDefault: true, remindersEnabled: true } },
+      handovers: { where: { status: { in: ["open", "approval"] } }, select: { id: true, recipientEmail: true, status: true, expiresAt: true }, take: 1 },
       recurrence: { select: { ...RULE_SELECT, roleName: true, endTime: true } },
       dates: {
         orderBy: { day: "asc" },
@@ -212,6 +214,13 @@ export async function pageSeries(who: Who, event: CancelDeadlineSetting & Parame
       untilDay: dayKey(r.untilDay ?? rule.untilDate),
       reminder: effectiveSeriesReminderMode(r.reminderMode, r.event.seriesReminderDefault),
       remindersOff: !r.event.remindersEnabled,
+      handover: r.handovers[0]
+        ? {
+            id: r.handovers[0].id, recipientEmail: r.handovers[0].recipientEmail, status: r.handovers[0].status === "approval" ? "approval" : "open",
+            // The last instant is exclusive: the day it still works is the day before an exact midnight.
+            expiresDay: localDay(new Date(r.handovers[0].expiresAt.getTime() - 1), timeZone),
+          }
+        : null,
       dates: r.dates.map((d) => {
         const reg = d.registration
         const when = { date: d.day, startTime: r.startTime, endTime }

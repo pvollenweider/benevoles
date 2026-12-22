@@ -240,5 +240,12 @@ describe.skipIf(!url)("handover of a series on Postgres (#1923, lot 5d)", () => 
     expect(await proposeHandover({ ...base, email: "pas une adresse" })).toEqual({ kind: "invalid_email" })
     const stranger = await member(otherOrgId)
     expect(await proposeHandover({ ...base, volunteerId: stranger.id, email: "a@example.org" })).toEqual({ kind: "not_found" })
+    // Five a day per holder, withdrawn ones included: no mailer out of a propose-withdraw loop.
+    for (let i = 0; i < 5; i++) {
+      const out = await proposeHandover({ ...base, email: `loop-${i}@example.org` })
+      if (out.kind !== "proposed") throw new Error(out.kind)
+      await withdrawHandover({ volunteerId: s.holder.id, eventId: s.event.id, handoverId: out.id, now: NOW })
+    }
+    expect(await proposeHandover({ ...base, email: "sixth@example.org" })).toEqual({ kind: "too_many" })
   })
 })

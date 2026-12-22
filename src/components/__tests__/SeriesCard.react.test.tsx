@@ -19,6 +19,9 @@ const json = (body: unknown, status = 200) => ({ ok: status >= 200 && status < 3
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers() })
 
+// The reminder's status line: the first of the card, before the handover block's (#1923, lot 5d).
+const reminderStatus = () => screen.getAllByRole("status")[0]
+
 describe("SeriesOfferPanel", () => {
   it("takes focus, shows the preview, and signs up on confirm", async () => {
     const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
@@ -99,7 +102,7 @@ describe("MySeriesCard", () => {
     expect(within(group).getByRole("radio", { name: /^Un récapitulatif chaque mois ?\(vers le 25/ })).toBeInTheDocument()
     fireEvent.click(within(group).getByRole("radio", { name: "La veille de chaque date" }))
     expect(within(group).getByRole("radio", { name: "La veille de chaque date" })).toBeChecked()
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Rappel la veille activé (Caisse, 17:00–20:00)."))
+    await waitFor(() => expect(reminderStatus()).toHaveTextContent("Rappel la veille activé (Caisse, 17:00–20:00)."))
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(fetchMock.mock.calls[0][0]).toBe(`/api/public/registrations/${TOKEN}/series/s1/reminder`)
     expect(JSON.parse(String((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body))).toEqual({ mode: "eve" })
@@ -113,7 +116,7 @@ describe("MySeriesCard", () => {
     const group = screen.getByRole("group", { name: /^Rappels avant tes dates/ })
     fireEvent.click(within(group).getByRole("radio", { name: "La veille de chaque date" }))
     fireEvent.click(within(group).getByRole("radio", { name: /^Un récapitulatif chaque mois/ }))
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Récapitulatif mensuel activé (Caisse, 17:00–20:00)."))
+    await waitFor(() => expect(reminderStatus()).toHaveTextContent("Récapitulatif mensuel activé (Caisse, 17:00–20:00)."))
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(JSON.parse(String((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body))).toEqual({ mode: "monthly" })
   })
@@ -146,7 +149,7 @@ describe("MySeriesCard", () => {
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
     fireEvent.click(within(group).getByRole("radio", { name: /^Un récapitulatif chaque mois/ }))
     release()
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Récapitulatif mensuel activé (Caisse, 17:00–20:00)."))
+    await waitFor(() => expect(reminderStatus()).toHaveTextContent("Récapitulatif mensuel activé (Caisse, 17:00–20:00)."))
     expect(JSON.parse(String((fetchMock.mock.calls[1] as unknown as [string, RequestInit])[1].body))).toEqual({ mode: "monthly" })
     expect(within(group).getByRole("radio", { name: /^Un récapitulatif chaque mois/ })).toBeChecked()
   })
@@ -170,7 +173,7 @@ describe("MySeriesCard", () => {
     const group = screen.getByRole("group", { name: /^Rappels avant tes dates/ })
     expect(group).toHaveAccessibleDescription(/coupé les rappels automatiques.*s'appliquera/)
     fireEvent.click(within(group).getByRole("radio", { name: /^Un récapitulatif chaque mois/ }))
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Choix enregistré (Caisse, 17:00–20:00)."))
+    await waitFor(() => expect(reminderStatus()).toHaveTextContent("Choix enregistré (Caisse, 17:00–20:00)."))
   })
 
   it("titles the series, sums up the dates ahead and lists each with its controls", () => {
