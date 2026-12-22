@@ -1587,3 +1587,17 @@ Sur « Mes inscriptions », la prochaine date d'une permanence porte désormais 
 ## À vérifier : EVENT_VISIBILITY_REGISTRATION_WINDOW (#1922, 2026-12-21)
 
 La section « Inscriptions » du formulaire d'édition a une case de plus sous les dates programmées, « Ouvrir les créneaux au fil des semaines » (décochée par défaut, sans champ visible tant qu'elle l'est). Narration et sélecteurs inchangés ; le plan de la section montre une ligne de moins que le produit. À refilmer depuis `main` une fois `feat/regular-activities` fusionnée si le plan cadre toute la section.
+
+## Écart connu : section « Absences » sur la page d'activité d'un membre (#1923, lot 5c)
+
+La page « Activité de … » d'un membre montre maintenant, entre les liens
+d'action et la chronologie, une section **Absences** (« Aucune absence en cours
+ou à venir. », bouton **Enregistrer une absence**). Les vidéos qui passent par
+cette page la montrent encore sans cette section : `last-minute-changes`,
+`organization-activity-log`, `attendance-check-in`, `members-duplicates-merge`
+et `members-management`. Elles ne sont pas régénérées dans ce changement : la
+fonction vit sur la branche d'intégration de l'épopée #1916 et une capture se
+fait depuis `origin/main` ; à reprendre avec les autres tournages de l'épopée
+après sa fusion. Sélecteurs inchangés (titres « Activité de … ») : la prochaine
+capture ne casse pas. Narrations et blocs `viewer` exacts, ils ne parlent pas de
+la zone entre les liens et la chronologie.

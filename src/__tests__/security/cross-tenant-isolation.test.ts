@@ -3631,7 +3631,7 @@ describe("Long absences, organisation side — cross-tenant isolation (#1923, lo
   it("POST /api/admin/members/[id]/absences records for an org-A member within the session's organisation, as the organiser", async () => {
     const route = await import("@/app/api/admin/members/[id]/absences/route")
     const svc = await import("@/lib/volunteer-absence-server")
-    vi.mocked(svc.saveAbsence).mockResolvedValue({ kind: "saved", absence: { id: "abs-1", fromDay: "2031-03-10", untilDay: "2031-03-20", createdByType: "admin" }, cancelled: 0, cancelledIds: [], kept: [] })
+    vi.mocked(svc.saveAbsence).mockResolvedValue({ kind: "saved", absence: { id: "abs-1", fromDay: "2031-03-10", untilDay: "2031-03-20", createdByType: "admin" }, cancelled: 0, cancelledIds: [], kept: [], cancelledLines: [], keptLines: [], emailQueued: false })
     scopedDb("mem-a")
     const res = await route.POST(makeRequest("/api/admin/members/mem-a/absences", "POST", { fromDay: "2031-03-10", untilDay: "2031-03-20" }), memberParams("mem-a"))
     expect(res.status).toBe(200)

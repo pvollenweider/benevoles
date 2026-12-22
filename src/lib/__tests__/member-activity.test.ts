@@ -104,7 +104,7 @@ describe("absence facts (#1923)", () => {
     ] })
     expect(facts.map((f) => [f.kind, f.text])).toEqual([
       ["absence", "Absence modifiée : désormais le lun. 10 mars 2031 (par l'organisation)"],
-      ["absence", "Absence indiquée du lun. 10 mars 2031 au mar. 15 avril 2031 (par la personne)"],
+      ["absence", "Absence indiquée du lun. 10 mars 2031 au mar. 15 avril 2031 (par le membre)"],
     ])
   })
 
@@ -112,7 +112,7 @@ describe("absence facts (#1923)", () => {
     expect(absenceFact({ action: "member.absence_ended", actorType: "admin", changes: span("2031-02-20", "2031-02-28", ["2031-02-20", "2031-03-20"]) }))
       .toBe("Absence terminée, dernier jour le ven. 28 février 2031 (par l'organisation)")
     expect(absenceFact({ action: "member.absence_deleted", actorType: "volunteer", changes: span(null, null, ["2031-03-10", "2031-04-15"]) }))
-      .toBe("Absence supprimée avant son début (prévue du lun. 10 mars 2031 au mar. 15 avril 2031) (par la personne)")
+      .toBe("Absence supprimée avant son début (prévue du lun. 10 mars 2031 au mar. 15 avril 2031) (par le membre)")
   })
 
   it("leaves out other actions and rows whose dates cannot be read", () => {

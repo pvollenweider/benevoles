@@ -47,7 +47,13 @@ export type AbsenceDateLine = AbsenceEmailDate & { registrationId: string; statu
 export type AbsenceWriteResult =
   | { kind: "invalid"; error: AbsenceRangeError | "overlap" }
   | { kind: "not_found" }
-  | { kind: "saved"; absence: AbsenceView; cancelled: number; cancelledIds: string[]; kept: KeptDate[] }
+  | {
+    kind: "saved"; absence: AbsenceView; cancelled: number; cancelledIds: string[]; kept: KeptDate[]
+    /** The detail of both, for the organiser's result (lot 5c). */
+    cancelledLines: AbsenceDateLine[]; keptLines: AbsenceDateLine[]
+    /** Recorded by an organiser: whether the email to the person was queued (none without an address). */
+    emailQueued: boolean
+  }
 
 const VIEW_SELECT = { id: true, fromDay: true, untilDay: true, createdByType: true } as const
 
@@ -133,8 +139,11 @@ export async function saveAbsence(input: {
   if (written.kind !== "saved") return written
 
   const done = await cancelDuring(owner, written.absence, actor, timeZone, now)
-  if (actor.type === "admin") await tellRecorded(owner, written.absence, written.changed, done, now)
-  return { kind: "saved", absence: written.absence, cancelled: done.cancelledIds.length, cancelledIds: done.cancelledIds, kept: done.kept }
+  const emailQueued = actor.type === "admin" ? await tellRecorded(owner, written.absence, written.changed, done, now) : false
+  return {
+    kind: "saved", absence: written.absence, cancelled: done.cancelledIds.length, cancelledIds: done.cancelledIds, kept: done.kept,
+    cancelledLines: done.cancelledLines, keptLines: done.keptLines, emailQueued,
+  }
 }
 
 /**
@@ -142,13 +151,13 @@ export async function saveAbsence(input: {
  * and those that stay, in place of the per-event withdrawal confirmations. Best-effort: the
  * absence and its cancellations are done whatever happens here.
  */
-async function tellRecorded(owner: AbsenceOwner, range: AbsenceRange, changed: boolean, done: Cancelled, now: Date) {
+async function tellRecorded(owner: AbsenceOwner, range: AbsenceRange, changed: boolean, done: Cancelled, now: Date): Promise<boolean> {
   try {
     const member = await prisma.volunteer.findFirst({
       where: { id: owner.volunteerId, organizationId: owner.organizationId },
       select: { firstName: true, lastName: true, email: true, organization: { select: { name: true, slug: true } } },
     })
-    if (!member?.email || !member.organization) return
+    if (!member?.email || !member.organization) return false
     const link = await ensureOrgLinkForEmail(prisma as unknown as OrgLinkEmailDb, owner.volunteerId, owner.organizationId, now, member.organization.name)
     const strip = ({ day, eventTitle, roleName, startTime, endTime }: AbsenceDateLine): AbsenceEmailDate => ({ day, eventTitle, roleName, startTime, endTime })
     const ids = await enqueueNotifications([{
@@ -169,9 +178,12 @@ async function tellRecorded(owner: AbsenceOwner, range: AbsenceRange, changed: b
         orgToken: link?.token ?? null,
       },
     }], prisma, { organizationId: owner.organizationId })
-    deliverAfterResponse(ids)
+    // Queued is what the organiser is told; the delivery itself is the outbox's, retried there.
+    try { deliverAfterResponse(ids) } catch (e) { reportError("absence.recorded_email.deliver")(e) }
+    return ids.length > 0
   } catch (e) {
     reportError("absence.recorded_email")(e)
+    return false
   }
 }
 

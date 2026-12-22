@@ -173,7 +173,7 @@ describe.skipIf(!url)("long absences on Postgres (#1923)", () => {
     expect(await statusOf(goes.id)).toBe("active")
 
     const out = await saveAbsence({ owner, raw, actor: { type: "admin", id: "admin-int-1" }, timeZone: TZ, now: NOW })
-    expect(out).toMatchObject({ kind: "saved", cancelled: 1, cancelledIds: [goes.id], absence: { createdByType: "admin" } })
+    expect(out).toMatchObject({ kind: "saved", cancelled: 1, cancelledIds: [goes.id], absence: { createdByType: "admin" }, emailQueued: true, keptLines: [{ registrationId: stays.id }] })
     expect(await statusOf(goes.id)).toBe("cancelled")
     expect(await statusOf(stays.id)).toBe("active")
     const row = await prisma.volunteerAbsence.findFirstOrThrow({ where: owner, select: { createdById: true } })

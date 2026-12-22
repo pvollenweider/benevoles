@@ -74,5 +74,5 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   })
   if (out.kind === "not_found") return notFoundResponse("Absence introuvable.")
   if (out.kind === "invalid") return NextResponse.json({ error: ADMIN_ABSENCE_RANGE_ERRORS[out.error], code: out.error }, { status: 422 })
-  return NextResponse.json({ absence: out.absence, cancelled: out.cancelled, kept: out.kept })
+  return NextResponse.json({ absence: out.absence, cancelled: out.cancelledLines, kept: out.keptLines, emailQueued: out.emailQueued })
 }

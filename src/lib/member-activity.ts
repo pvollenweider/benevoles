@@ -63,11 +63,12 @@ const absenceSpan = (from: string | null, until: string | null) => from && until
 export function absenceFact(o: { action: string; actorType?: string; changes?: unknown }): string | null {
   if (!o.action.startsWith("member.absence_")) return null
   const c = (o.changes ?? {}) as { fromDay?: { from?: unknown; to?: unknown }; untilDay?: { from?: unknown; to?: unknown } }
-  const by = o.actorType === "admin" ? " (par l'organisation)" : o.actorType === "volunteer" ? " (par la personne)" : ""
+  const by = o.actorType === "admin" ? " (par l'organisation)" : o.actorType === "volunteer" ? " (par le membre)" : ""
   const after = absenceSpan(absenceDay(c.fromDay?.to), absenceDay(c.untilDay?.to))
   const before = absenceSpan(absenceDay(c.fromDay?.from), absenceDay(c.untilDay?.from))
   switch (o.action) {
-    case "member.absence_recorded": return after ? `Absence indiquée ${after}${by}` : null
+    // « Enregistrée » by the organisation, « indiquée » by the member, as on the absence itself.
+    case "member.absence_recorded": return after ? `Absence ${o.actorType === "admin" ? "enregistrée" : "indiquée"} ${after}${by}` : null
     case "member.absence_changed": return after ? `Absence modifiée : désormais ${after}${by}` : null
     case "member.absence_ended": {
       const last = absenceDay(c.untilDay?.to)

@@ -20,6 +20,9 @@ import { loadMemberRecordState } from "@/lib/member-record-state-data"
 import { activityTitle, formatRecordDay, mergedPageSentence, recordSubject } from "@/lib/member-record-state"
 import MergedSentenceView from "@/components/admin/members/MergedSentenceView"
 import HelpLink from "@/components/admin/HelpLink"
+import MemberAbsences from "@/components/admin/members/MemberAbsences"
+import { currentAbsences } from "@/lib/volunteer-absence-db"
+import { todayInZone } from "@/lib/volunteer-absence"
 
 export const dynamic = "force-dynamic"
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -67,6 +70,9 @@ export default async function MemberActivityPage({ params }: { params: Promise<{
     : erasurePreview?.eligible
       ? { kind: "eligible", counts: erasurePreview.counts }
       : { kind: "refused", reason: erasurePreview && !erasurePreview.eligible ? erasurePreview.reason : "Non trouvé." }
+  // Long absences (#1923, lot 5c): none for an erased or absorbed record, which has no future.
+  const now = new Date()
+  const absences = !erased && !merged ? await currentAbsences({ volunteerId: member.id, organizationId: ctx.organizationId }, timeZone, now) : []
 
   return (
     <div className="space-y-6 max-w-2xl">
@@ -130,6 +136,9 @@ export default async function MemberActivityPage({ params }: { params: Promise<{
           <MemberEraseAction memberId={member.id} memberName={`${member.firstName} ${member.lastName}`} erasure={erasure} timeZone={timeZone} />
         </div>}
       </div>
+      {!erased && !merged && (
+        <MemberAbsences memberId={member.id} memberName={`${member.firstName} ${member.lastName}`} today={todayInZone(now, timeZone)} initialAbsences={absences} />
+      )}
       <h2 id="chronologie" className="sr-only">Chronologie</h2>
       {facts.length === 0 ? (
         <p className="text-sm text-gray-700">Aucune activité enregistrée pour ce membre.</p>
