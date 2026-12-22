@@ -16,8 +16,8 @@ describe("series handover page words", () => {
   })
 
   it("asks before refusing with the holder's first name only", () => {
-    expect(refuseQuestion("Thomas Weber")).toBe("Refuser la proposition ? Thomas recevra un email pour le savoir.")
-    expect(refuseQuestion("  ")).toBe("Refuser la proposition ? La personne recevra un email pour le savoir.")
+    expect(refuseQuestion("Thomas Weber")).toBe("Refuser la proposition\u00a0? Thomas recevra un email pour le savoir.")
+    expect(refuseQuestion("  ")).toBe("Refuser la proposition\u00a0? La personne recevra un email pour le savoir.")
   })
 
   it("says what stays with the holder and what does not pass, or nothing", () => {

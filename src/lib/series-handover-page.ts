@@ -16,7 +16,7 @@ export type HandoverPageState = "loading" | "offer" | "waiting" | "applied" | "r
 export const HANDOVER_PAGE_TITLES: Record<Exclude<HandoverPageState, "offer">, string> = {
   loading: "Proposition de reprise",
   waiting: "Passation en attente de validation",
-  applied: "C'est fait : le créneau est à toi",
+  applied: "C'est fait\u00a0: le créneau est à toi",
   refused_by_you: "Proposition refusée",
   gone: "Cette proposition n'est plus valable",
   too_many: "Trop de tentatives",
@@ -30,11 +30,11 @@ export function offerTitle(holderName: string): string {
 export const HANDOVER_PAGE_TEXT = {
   loading: "Chargement de la proposition…",
   waiting: "Tu as accepté la proposition. L'organisation doit encore valider la passation ; d'ici là, rien ne change. Tu recevras un email dès qu'elle aura décidé.",
-  applied: "Toutes les dates du créneau sont à toi. Ton lien personnel, pour voir et gérer tes inscriptions, est dans l'email envoyé à ton adresse. Pas d'email ? Regarde dans les indésirables.",
+  applied: "Toutes les dates du créneau sont à toi. Ton lien personnel, pour voir et gérer tes inscriptions, est dans l'email envoyé à ton adresse. Pas d'email\u00a0? Regarde dans les indésirables.",
   refusedByYou: "Personne n'est inscrit à ta place, et la personne qui t'a fait la proposition en est informée par email.",
   gone: "Elle a peut-être été retirée, refusée, déjà acceptée, ou le délai pour répondre est passé. Si tu attendais ce créneau, réponds à l'email que tu as reçu ou écris à la personne qui te l'a proposé.",
   tooMany: "Ce lien a été ouvert trop de fois en peu de temps. Attends quelques minutes, puis réessaie.",
-  offline: "La page n'a pas pu être chargée : vérifie ta connexion à internet, puis réessaie. Ton lien reste valable.",
+  offline: "La page n'a pas pu être chargée\u00a0: vérifie ta connexion à internet, puis réessaie. Ton lien reste valable.",
   retry: "Réessayer",
   retrying: "Nouvelle tentative…",
   retryFailed: "Toujours impossible de charger la proposition. Réessaie dans quelques minutes.",
@@ -48,12 +48,12 @@ export const HANDOVER_PAGE_TEXT = {
   accepting: "Acceptation en cours…",
   edit: "Modifier mes réponses",
   errorsHeading: "À corriger",
-  newTerms: "Les dates ont changé : relis-les avant d'accepter.",
+  newTerms: "Les dates ont changé\u00a0: relis-les avant d'accepter.",
   refuse: "Refuser la proposition",
   refuseCancel: "Annuler",
   refuseConfirm: "Oui, refuser",
   refusing: "Refus en cours…",
-  requestFailed: "La demande n'a pas abouti : vérifie ta connexion à internet, puis réessaie. Tes réponses sont gardées.",
+  requestFailed: "La demande n'a pas abouti\u00a0: vérifie ta connexion à internet, puis réessaie. Tes réponses sont gardées.",
   requestTooMany: "Trop de tentatives en peu de temps. Attends quelques minutes, puis réessaie. Tes réponses sont gardées.",
   home: "Aller à l'accueil",
 } as const
@@ -61,7 +61,7 @@ export const HANDOVER_PAGE_TEXT = {
 /** « Refuser la proposition ? Thomas recevra un email pour le savoir. »: first name only, no gendered word. */
 export function refuseQuestion(holderName: string): string {
   const first = holderName.trim().split(/\s+/)[0] || "La personne"
-  return `Refuser la proposition ? ${first} recevra un email pour le savoir.`
+  return `Refuser la proposition\u00a0? ${first} recevra un email pour le savoir.`
 }
 
 /** « Bar, de 18:00 à 22:00 », the slot that passes. */
@@ -87,23 +87,23 @@ export function keptSentence(days: string[], holderName: string, today: string):
   if (days.length === 0) return null
   const list = days.map((d) => absenceDay(d, today)).join(", ")
   return days.length === 1
-    ? `Le ${list} reste à ${holderName} : trop proche pour être annulé.`
-    : `Ces dates restent à ${holderName}, trop proches pour être annulées : ${list}.`
+    ? `Le ${list} reste à ${holderName}\u00a0: trop proche pour être annulé.`
+    : `Ces dates restent à ${holderName}, trop proches pour être annulées\u00a0: ${list}.`
 }
 
 export function droppedSentence(days: string[], today: string): string | null {
   if (days.length === 0) return null
   const list = days.map((d) => absenceDay(d, today)).join(", ")
   return days.length === 1
-    ? `Le ${list} ne passe pas : ce n'est pas une place confirmée (liste d'attente ou demande en cours).`
-    : `Ces dates ne passent pas, ce ne sont pas des places confirmées (liste d'attente ou demande en cours) : ${list}.`
+    ? `Le ${list} ne passe pas\u00a0: ce n'est pas une place confirmée (liste d'attente ou demande en cours).`
+    : `Ces dates ne passent pas, ce ne sont pas des places confirmées (liste d'attente ou demande en cours)\u00a0: ${list}.`
 }
 
 /** What accepting would do, read before « Accepter ». */
 export function previewSentences(p: { count: number; holderName: string; needsApproval: boolean }): string[] {
   const dates = p.count === 1 ? "La date passe" : `Les ${p.count} dates passent`
   const first = p.holderName.trim().split(/\s+/)[0] || p.holderName
-  const out = [`${dates} à toi, et l'inscription de ${first} à toutes les dates s'arrête. Les dates suivantes du créneau s'ajouteront à ton inscription, comme pour toute inscription à toutes les dates.`]
+  const out = [`${dates} à toi, et l'inscription de ${first} à toutes les dates s'arrête. Les dates suivantes du créneau s'ajouteront à ton inscription.`]
   out.push(p.needsApproval
     ? "L'organisation devra valider la passation avant qu'elle se fasse ; d'ici là, rien ne change."
     : "La passation se fait dès que tu acceptes.")

@@ -47,7 +47,7 @@ type Result =
 const BTN = "min-h-11 rounded-xl px-4 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 aria-disabled:cursor-wait"
 const PRIMARY = `${BTN} bg-blue-600 text-white hover:bg-blue-700`
 const SECONDARY = `${BTN} border border-gray-300 bg-white text-gray-900 hover:bg-gray-50`
-const INPUT = "mt-1 block w-full rounded-lg border border-gray-400 px-3 py-2 text-base text-gray-900 aria-[invalid=true]:border-red-600"
+const INPUT = "mt-1 block w-full rounded-lg border border-gray-500 px-3 py-2 text-base text-gray-900 aria-[invalid=true]:border-red-600"
 const LABEL = "block text-sm font-medium text-gray-900"
 const SCROLL = "scroll-mt-6 scroll-mb-24"
 
@@ -254,7 +254,7 @@ export default function HandoverPage() {
     enter(res!.data!.kind === "refused_by_you" ? "refused_by_you" : "gone")
   }
 
-  const h1 = "text-xl font-bold text-gray-900 outline-none break-words"
+  const h1 = "text-xl font-bold text-gray-900 outline-hidden break-words"
   const shell = (children: React.ReactNode) => (
     <>
       <main className="flex-1 bg-gray-50 px-4 py-8">
@@ -307,7 +307,7 @@ export default function HandoverPage() {
         <label htmlFor={id} className={LABEL}>{label}</label>
         {hint && <p id={`${id}-hint`} className="text-xs text-gray-700 mt-0.5">{hint}</p>}
         <input id={id} {...input} required aria-invalid={!!message} aria-describedby={describedBy} className={INPUT} />
-        {message && <p id={`${id}-error`} className="text-xs text-red-700 mt-1"><span className="font-medium">Erreur :</span> {message}</p>}
+        {message && <p id={`${id}-error`} className="text-xs text-red-700 mt-1"><span className="font-medium">Erreur :</span> {message}</p>}
       </div>
     )
   }
@@ -339,7 +339,7 @@ export default function HandoverPage() {
             <ul role="list" className="space-y-1 text-sm text-gray-900" data-handover-days="1">
               {shownDays.map(({ day, mark }) => (
                 <li key={day} className={mark === "removed" ? "text-gray-600 line-through" : undefined}>
-                  {dayLine(day, now)}, {slotLine(offer).split(", ")[1]}
+                  {dayLine(day, now)}
                   {mark && <span className="no-underline ml-1 font-medium text-gray-900">({DATE_MARK_TEXT[mark]})</span>}
                 </li>
               ))}
@@ -352,7 +352,7 @@ export default function HandoverPage() {
             <h2 id="ho-answer" className="text-base font-semibold text-gray-900">{asks ? T.formHeading : "Ta réponse"}</h2>
             {asks && (
               <form noValidate onSubmit={(e) => { e.preventDefault(); void preview() }} className="space-y-4">
-                <p className="text-sm text-gray-700">{T.formIntro} Tous les champs sont obligatoires, sauf ceux marqués « facultatif ».</p>
+                <p className="text-sm text-gray-700">{T.formIntro} Tous les champs sont obligatoires, sauf ceux marqués « facultatif ».</p>
                 <div ref={firstFieldRef} className="space-y-4">
                   {needs.name && (
                     <>
@@ -364,7 +364,7 @@ export default function HandoverPage() {
                   {needs.birthDate && field(
                     FIELD_ID.birthDate, "Date de naissance",
                     { type: "date", autoComplete: "bday", value: profile.birthDate, onChange: (e) => edit({ birthDate: e.target.value }) },
-                    needs.birthDate.map((b) => `Âge minimum : ${b.minAge} ans pour ${b.roleName}.`).join(" "),
+                    needs.birthDate.map((b) => `Âge minimum\u00a0: ${b.minAge} ans pour ${b.roleName}.`).join(" "),
                   )}
                   {needs.questions.length > 0 && (
                     <div className="space-y-4">
@@ -398,7 +398,7 @@ export default function HandoverPage() {
                         </span>
                       </div>
                       {errorOf(FIELD_ID.convention) && (
-                        <p id={`${FIELD_ID.convention}-error`} className="text-xs text-red-700 mt-1"><span className="font-medium">Erreur :</span> {errorOf(FIELD_ID.convention)}</p>
+                        <p id={`${FIELD_ID.convention}-error`} className="text-xs text-red-700 mt-1"><span className="font-medium">Erreur :</span> {errorOf(FIELD_ID.convention)}</p>
                       )}
                     </div>
                   )}
