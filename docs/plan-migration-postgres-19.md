@@ -87,7 +87,7 @@ La préprod (`k8s/staging`) n'est pas équivalente : identifiants différents, m
 
 ### 4. Fenêtre de production
 
-Hors 00:30-02:00 UTC, pour éviter sauvegarde et copie hors site.
+Le matin vers 7 h (heure de Zurich), après la sauvegarde (01:00 UTC) et sa copie hors site (01:30 UTC) : la nuit est plus calme, mais 7 h suffit pour une coupure de quelques minutes (décision du 2026-12-22). Relevé du 22 décembre (journal de Traefik, hors sondes et fichiers statiques) : quelques écritures humaines par heure, des pics de robots à 01 h et 07 h. Avant de fixer la date, relire le trafic de 06 h à 09 h sur quelques jours ouvrables et éviter un matin de permanence chargée (marché, distribution du samedi).
 
 1. **Geler les déploiements :** `gh workflow disable deploy.yml`, et aucune fusion sur `main` jusqu'à l'étape 9.
 2. **Geler les écritures :** `make maintenance KUBE_CONTEXT=default ON=1 APPLY=1 MESSAGE=... UNTIL=...`. Attendre que les tâches qu'il liste soient finies.
