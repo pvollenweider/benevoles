@@ -132,6 +132,16 @@ Pendant l'absence, tes inscriptions à toutes les dates d'un créneau n'ajoutent
 
 **Changer les dates** déplace une absence ; une fois commencée, seule sa fin peut changer. **Supprimer l'absence** retire une absence à venir, **Terminer l'absence** arrête dès aujourd'hui une absence en cours. Dans les deux cas, les créneaux déjà annulés ne reviennent pas (leur place a pu être prise) : réinscris-toi si tu veux les reprendre.
 
+## Passer ta série à quelqu'un d'autre (bêta)
+
+Ta série couvre toutes les dates d'un créneau, tu ne peux plus venir, et quelqu'un peut te remplacer ? Plutôt que d'annuler, passe-lui la série : la place ne se libère jamais entre les deux.
+
+1. Sur la carte de ta série, **Passer la série à quelqu'un d'autre**, puis l'adresse email de la personne et **Envoyer la proposition**. Elle reçoit un email avec un lien pour accepter. Tant qu'elle n'a pas accepté, les dates restent à toi ; sans réponse, la proposition expire au bout de 7 jours. **Retirer la proposition** l'annule.
+2. La personne ouvre le lien, sans compte. La page dit qui propose quel créneau et liste les dates qui passeraient. Si l'organisation demande des informations pour ce créneau (nom, téléphone, date de naissance pour un poste avec un âge minimum, ses questions, sa convention), la page les demande d'abord.
+3. **Voir ce qui se passera** vérifie tout pour de vrai : les places, les règles du poste, ses autres créneaux, ses absences. Si une règle l'empêche, la page dit laquelle. Sinon, **Accepter** fait la passation : toutes les dates confirmées passent à la personne, ta série s'arrête, et les dates que l'organisation ouvrira ensuite s'ajoutent à la sienne. Elle reçoit par email son lien personnel, et tu reçois un email qui le confirme. Elle peut aussi **Refuser la proposition** : tu reçois alors un email.
+
+Une date dont le délai d'annulation est passé reste à toi, et une date où tu es en liste d'attente ou en attente de validation ne passe pas : la page de la personne le dit. Si l'événement fait valider les échanges par l'organisation, la passation attend sa décision ; d'ici là, rien ne change, et chacun reçoit un email quand elle a décidé.
+
 ## Échanger un créneau
 
 Quand l'organisation l'autorise pour l'événement, ta page a une partie **Échanger un créneau**. Tu peux y échanger une place confirmée avec une personne inscrite sur un autre créneau du même poste (ou, selon l'organisation de l'événement, d'un autre poste où tu peux aller : le nom du poste est toujours indiqué), sans perdre ta place ni demander à l'organisation de tout refaire. Rien ne change tant que l'échange n'est pas effectué.

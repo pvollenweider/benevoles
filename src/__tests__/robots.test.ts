@@ -33,7 +33,7 @@ describe("robots (production domain: benevol.app)", () => {
     withHost("benevol.app")
     const robots = (await import("../app/robots")).default
     const result = await robots()
-    const disallow = ["/admin", "/api/", "/my/", "/mes-inscriptions/", "/waitlist/", "/leader/", "/disponibilites/", "/ne-peux-pas/", "/confirmation/"]
+    const disallow = ["/admin", "/api/", "/my/", "/mes-inscriptions/", "/waitlist/", "/leader/", "/disponibilites/", "/ne-peux-pas/", "/confirmation/", "/passation/"]
     const rules = result.rules as { userAgent: string | string[]; allow: string[]; disallow: string[] }[]
     // The organisations' logos live under /api/ and are opened by a longer rule of their own.
     const allow = ["/", "/api/public/organizations/*/logo"]
@@ -52,7 +52,7 @@ describe("robots (production domain: benevol.app)", () => {
     const robots = (await import("../app/robots")).default
     const result = await robots()
     // Unchanged on an organisation's host: one group, its own sitemap.
-    expect(result.rules).toEqual({ userAgent: "*", allow: ["/", "/api/public/organizations/*/logo"], disallow: ["/admin", "/api/", "/my/", "/mes-inscriptions/", "/waitlist/", "/leader/", "/disponibilites/", "/ne-peux-pas/", "/confirmation/"] })
+    expect(result.rules).toEqual({ userAgent: "*", allow: ["/", "/api/public/organizations/*/logo"], disallow: ["/admin", "/api/", "/my/", "/mes-inscriptions/", "/waitlist/", "/leader/", "/disponibilites/", "/ne-peux-pas/", "/confirmation/", "/passation/"] })
     expect(result.sitemap).toBe("https://lausanne-rocks.benevol.app/sitemap.xml")
   })
 })

@@ -170,4 +170,27 @@ describe("HandoverPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Réessayer" }))
     expect(await screen.findByText("Toujours impossible de charger la proposition. Réessaie dans quelques minutes.")).toBeInTheDocument()
   })
+
+  it("keeps the outcome and the focus on « Accepter » when accepting fails", async () => {
+    server(offer(), [{ body: preview() }, { body: { error: "x" }, status: 500 }])
+    render(<HandoverPage />)
+    fireEvent.click(await screen.findByRole("button", { name: "Voir ce qui se passera" }))
+    const accept = await screen.findByRole("button", { name: "Accepter" })
+    accept.focus()
+    fireEvent.click(accept)
+    expect(await screen.findByText(/La demande n'a pas abouti/)).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Accepter" })).toHaveFocus()
+    expect(screen.getByRole("group", { name: "Ce qui se passera" })).toBeInTheDocument()
+  })
+
+  it("says a failed refusal inside the refusal, and an empty list of errors in words", async () => {
+    server(offer(), [{ body: { error: "x" }, status: 500 }, { body: { kind: "needs_profile", needs: offer().needs, errors: [] } }])
+    render(<HandoverPage />)
+    fireEvent.click(await screen.findByRole("button", { name: "Refuser la proposition" }))
+    fireEvent.click(screen.getByRole("button", { name: "Oui, refuser" }))
+    const group = screen.getByRole("group", { name: /^Refuser la proposition/ })
+    await waitFor(() => expect(group).toHaveTextContent(/La demande n'a pas abouti/))
+    fireEvent.click(screen.getByRole("button", { name: "Voir ce qui se passera" }))
+    await waitFor(() => expect(screen.getAllByRole("alert")[0]).toHaveTextContent(/La demande n'a pas abouti/))
+  })
 })

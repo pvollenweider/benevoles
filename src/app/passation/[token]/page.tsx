@@ -42,7 +42,6 @@ type Result =
   | { kind: "preview"; days: Days; termsHash: string; needsApproval: boolean; changedFrom?: string[] }
   | { kind: "refused"; reason: HandoverRefusal }
   | { kind: "errors"; errors: HandoverProfileError[] }
-  | { kind: "failed"; text: string }
 
 const BTN = "min-h-11 rounded-xl px-4 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 aria-disabled:cursor-wait"
 const PRIMARY = `${BTN} bg-blue-600 text-white hover:bg-blue-700`
@@ -86,6 +85,8 @@ export default function HandoverPage() {
   const [needs, setNeeds] = useState<HandoverNeeds | null>(null)
   const [profile, setProfile] = useState<Profile>({ firstName: "", lastName: "", phone: "", birthDate: "", answers: {}, conventionAccepted: false })
   const [result, setResult] = useState<Result | null>(null)
+  /** A request that did not go through: said where the person acted, the outcome shown is kept. */
+  const [failure, setFailure] = useState<{ text: string; at: "answer" | "refuse" } | null>(null)
   const [busy, setBusy] = useState<null | "preview" | "accept" | "refuse" | "retry">(null)
   const [refuseOpen, setRefuseOpen] = useState(false)
   const [showCharter, setShowCharter] = useState(false)
@@ -147,7 +148,8 @@ export default function HandoverPage() {
   /** Any change to what is typed drops a shown outcome: « Accepter » never acts on other answers. */
   function edit(patch: Partial<Profile>) {
     setProfile((p) => ({ ...p, ...patch }))
-    if (result && result.kind !== "failed") setResult(null)
+    if (result) setResult(null)
+    setFailure(null)
   }
 
   function profileBody() {
@@ -177,11 +179,12 @@ export default function HandoverPage() {
   }
 
   /** What every POST answer can mean apart from its own outcome. */
-  function common(res: Awaited<ReturnType<typeof post>>): boolean {
-    if (!res) { show({ kind: "failed", text: T.requestFailed }); return true }
-    if (res.status === 429) { show({ kind: "failed", text: T.requestTooMany }); return true }
+  function common(res: Awaited<ReturnType<typeof post>>, at: "answer" | "refuse" = "answer"): boolean {
+    // Focus stays on the button pressed (still in the page); the alert says what happened.
+    if (!res) { setFailure({ text: T.requestFailed, at }); return true }
+    if (res.status === 429) { setFailure({ text: T.requestTooMany, at }); return true }
     if (res.status === 404 || res.data?.kind === "gone") { enter("gone"); return true }
-    if (!res.data || res.status >= 400) { show({ kind: "failed", text: T.requestFailed }); return true }
+    if (!res.data || res.status >= 400) { setFailure({ text: T.requestFailed, at }); return true }
     return false
   }
 
@@ -204,6 +207,8 @@ export default function HandoverPage() {
       case "needs_profile": {
         const errors = (data.errors as HandoverProfileError[]) ?? []
         setNeeds(data.needs as HandoverNeeds)
+        // Nothing to point at (the questions changed meanwhile): say so rather than nothing.
+        if (errors.length === 0) { setResult(null); setFailure({ text: T.requestFailed, at: "answer" }); return }
         show({ kind: "errors", errors })
         return
       }
@@ -216,6 +221,7 @@ export default function HandoverPage() {
   async function preview() {
     if (busy) return
     setBusy("preview")
+    setFailure(null)
     const res = await post({ action: "preview", profile: profileBody() })
     setBusy(null)
     if (common(res)) return
@@ -225,6 +231,7 @@ export default function HandoverPage() {
   async function accept() {
     if (busy || result?.kind !== "preview") return
     setBusy("accept")
+    setFailure(null)
     const res = await post({ action: "accept", termsHash: result.termsHash, profile: profileBody() })
     setBusy(null)
     if (common(res)) return
@@ -248,9 +255,10 @@ export default function HandoverPage() {
   async function refuse() {
     if (busy) return
     setBusy("refuse")
+    setFailure(null)
     const res = await post({ action: "refuse" })
     setBusy(null)
-    if (common(res)) return
+    if (common(res, "refuse")) return
     enter(res!.data!.kind === "refused_by_you" ? "refused_by_you" : "gone")
   }
 
@@ -418,10 +426,10 @@ export default function HandoverPage() {
             <div data-handover-result={result?.kind ?? "none"}>
               <div role="alert">
                 {result?.kind === "refused" && <p className="text-sm text-red-800 font-medium">{refusalText(result.reason)}</p>}
-                {result?.kind === "failed" && <p className="text-sm text-red-800 font-medium">{result.text}</p>}
+                {failure?.at === "answer" && <p className="text-sm text-red-800 font-medium">{failure.text}</p>}
               </div>
               {result?.kind === "errors" && result.errors.length > 0 && (
-                <div ref={resultRef} tabIndex={-1} aria-labelledby="ho-errors" className={`rounded-xl border border-red-300 bg-red-50 p-4 outline-none ${SCROLL}`}>
+                <div ref={resultRef} tabIndex={-1} role="group" aria-labelledby="ho-errors" className={`rounded-xl border border-red-300 bg-red-50 p-4 outline-hidden ${SCROLL}`}>
                   <h3 id="ho-errors" className="text-sm font-semibold text-red-900">{T.errorsHeading}</h3>
                   <ul role="list" className="mt-2 space-y-1 text-sm">
                     {result.errors.map((e) => {
@@ -441,9 +449,10 @@ export default function HandoverPage() {
                 <div
                   ref={resultRef}
                   tabIndex={-1}
+                  role="group"
                   aria-labelledby="ho-preview"
                   aria-describedby={result.changedFrom ? "ho-preview-changed" : undefined}
-                  className={`rounded-xl border border-blue-200 bg-blue-50 p-4 space-y-3 outline-none ${SCROLL}`}
+                  className={`rounded-xl border border-blue-200 bg-blue-50 p-4 space-y-3 outline-hidden ${SCROLL}`}
                   data-handover-preview="1"
                 >
                   <h3 id="ho-preview" className="text-sm font-semibold text-gray-900">{T.previewHeading}</h3>
@@ -462,21 +471,22 @@ export default function HandoverPage() {
             </div>
           </section>
 
-          <section aria-label={T.refuse} className="pt-2" onKeyDown={(e) => { if (e.key === "Escape" && refuseOpen) cancelRefuse() }}>
+          <div className="pt-2" onKeyDown={(e) => { if (e.key === "Escape" && refuseOpen) cancelRefuse() }}>
             {!refuseOpen ? (
               <button ref={refuseButtonRef} type="button" onClick={openRefuse} className={SECONDARY}>{T.refuse}</button>
             ) : (
               <div role="group" aria-labelledby="ho-refuse-q" className="bg-white border border-gray-200 rounded-2xl p-4 space-y-3">
-                <p id="ho-refuse-q" ref={refuseQuestionRef} tabIndex={-1} className="text-sm font-medium text-gray-900 outline-none">{refuseQuestion(offer.holderName)}</p>
+                <p id="ho-refuse-q" ref={refuseQuestionRef} tabIndex={-1} className="text-sm font-medium text-gray-900 outline-hidden">{refuseQuestion(offer.holderName)}</p>
                 <div className="flex flex-wrap gap-3">
                   <button type="button" onClick={cancelRefuse} className={SECONDARY}>{T.refuseCancel}</button>
                   <button type="button" onClick={() => void refuse()} aria-disabled={busy === "refuse" || undefined} className={`${BTN} bg-red-700 text-white hover:bg-red-800`}>
                     {busy === "refuse" ? T.refusing : T.refuseConfirm}
                   </button>
                 </div>
+                <div role="alert">{failure?.at === "refuse" && <p className="text-sm text-red-800 font-medium">{failure.text}</p>}</div>
               </div>
             )}
-          </section>
+          </div>
         </>,
       )}
       {showCharter && offer.convention && (
