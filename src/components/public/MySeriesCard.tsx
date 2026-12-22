@@ -1,14 +1,13 @@
 "use client"
 
-import { useState, type ReactNode } from "react"
-import Switch from "@/components/public/Switch"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { announce } from "@/lib/announce"
 import { fmtRange } from "@/lib/gantt-utils"
 import { requireTokenPath } from "@/lib/token-path"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { CANCEL_CONTACTS_INTRO, type CancelContact } from "@/lib/cancel-deadline"
 import {
-  SERIES_REMINDER_FAILURE, SERIES_REMINDER_SWITCH_LABEL, seriesReminderDone, seriesReminderHelp, seriesReminderState,
+  SERIES_REMINDER_FAILURE, SERIES_REMINDER_LEGEND, SERIES_REMINDER_OPTIONS, seriesReminderDone, seriesReminderHelp,
   seriesDateState, seriesDay, seriesSlotHint, seriesStopLabel, seriesStopText, seriesSummary, seriesTitle, seriesUntil,
   type PageSeries, type PageSeriesDate,
 } from "@/lib/registration-series-copy"
@@ -41,6 +40,8 @@ function kindOf(d: PageSeriesDate): Kind | null {
 }
 
 const LIVE = new Set<string>(LIVE_STATUSES)
+/** The pause after the last change of the reminder choice before it is saved. */
+const REMINDER_SETTLE_MS = 500
 const liveMine = (d: PageSeriesDate) => !!d.registration?.volunteerIsMine && LIVE.has(d.registration.status)
 
 export default function MySeriesCard({ token, series, open, onToggle, rowId, controlsFor, contactsFor, seriesOf, stopOpen, onStopOpen, onStopKeep, onStopped }: {
@@ -64,9 +65,31 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
 }) {
   const [stopping, setStopping] = useState(false)
   const [stopError, setStopError] = useState("")
-  // Reminders before the dates (#1933): saved first, then shown; the old state stays on a failure.
+  // Reminders before the dates (#1933): the option shown is the one chosen; it is saved half a second
+  // after the last change (arrow keys walk through the options), one request at a time, and the
+  // last saved choice comes back on a failure.
   const [reminder, setReminder] = useState(series.reminder)
   const [reminderBusy, setReminderBusy] = useState(false)
+  const savedReminder = useRef(series.reminder)
+  const wantedReminder = useRef(series.reminder)
+  const reminderTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const reminderInFlight = useRef<PageSeries["reminder"] | null>(null)
+  // Leaving the page (or the card going away) before the pause ends still saves the last choice:
+  // a request that outlives the page, without any state to update.
+  const reminderPath = requireTokenPath("/api/public/registrations", token, `/series/${encodeURIComponent(series.id)}/reminder`)
+  useEffect(() => {
+    const flush = () => {
+      // Pending: a choice still in its pause, or one other than the request on its way (two requests
+      // then race; the later one usually lands last, a gap accepted for a page being left).
+      if (reminderTimer.current) clearTimeout(reminderTimer.current)
+      reminderTimer.current = null
+      const against = reminderInFlight.current ?? savedReminder.current
+      if (wantedReminder.current === against) return
+      void fetch(reminderPath, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: wantedReminder.current }) }).catch(() => {})
+    }
+    window.addEventListener("pagehide", flush)
+    return () => { window.removeEventListener("pagehide", flush); flush() }
+  }, [reminderPath])
   const [reminderStatus, setReminderStatus] = useState("")
   const [reminderError, setReminderError] = useState("")
   const titleId = seriesTitleId(series.id)
@@ -104,31 +127,60 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
     }
   }
 
-  async function changeReminder() {
-    if (reminderBusy) return
-    const next = reminder === "eve" ? "none" : "eve"
-    setReminderBusy(true)
+  function chooseReminder(mode: PageSeries["reminder"]) {
+    setReminder(mode)
     setReminderStatus("")
     setReminderError("")
+    wantedReminder.current = mode
+    if (reminderTimer.current) clearTimeout(reminderTimer.current)
+    reminderTimer.current = setTimeout(() => void saveReminder(), REMINDER_SETTLE_MS)
+  }
+
+  async function saveReminder() {
+    reminderTimer.current = null
+    if (reminderInFlight.current !== null) return
+    const mode = wantedReminder.current
+    // Back on the choice already saved (after a change, or a failed one): nothing to send.
+    if (mode === savedReminder.current) {
+      setReminderBusy(false)
+      return
+    }
+    reminderInFlight.current = mode
+    setReminderBusy(true)
     let error: string | null = null
     try {
-      const res = await fetch(requireTokenPath("/api/public/registrations", token, `/series/${encodeURIComponent(series.id)}/reminder`), {
+      const res = await fetch(reminderPath, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode: next }),
+        body: JSON.stringify({ mode }),
       })
       const body = await res.json().catch(() => null)
       if (!res.ok) error = typeof body?.error === "string" && res.status !== 500 ? body.error : SERIES_REMINDER_FAILURE
     } catch {
       error = SERIES_REMINDER_FAILURE
     }
-    setReminderBusy(false)
+    reminderInFlight.current = null
+    // Changed again while this one was failing: the newer choice still goes out, and only its
+    // result is said.
+    if (error && wantedReminder.current !== mode) {
+      if (!reminderTimer.current) void saveReminder()
+      return
+    }
     if (error) {
+      wantedReminder.current = savedReminder.current
+      setReminder(savedReminder.current)
+      setReminderBusy(false)
       announce(setReminderError, error)
       return
     }
-    setReminder(next)
-    announce(setReminderStatus, seriesReminderDone(next, series))
+    savedReminder.current = mode
+    // Changed again while this one was on its way: send the newer choice, say only the last.
+    if (wantedReminder.current !== mode) {
+      if (!reminderTimer.current) void saveReminder()
+      return
+    }
+    setReminderBusy(false)
+    announce(setReminderStatus, seriesReminderDone(mode, series, series.remindersOff))
   }
 
   const reminderHintId = `series-reminder-hint-${series.id}`
@@ -178,22 +230,35 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
       )}
 
       <div className="border-t border-gray-200 pt-3 space-y-1">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <Switch
-            checked={reminder === "eve"}
-            onToggle={changeReminder}
-            describedBy={reminderError ? `${reminderHintId} ${reminderErrorId}` : reminderHintId}
-            busy={reminderBusy}
-            data-series-reminder-switch
-          >
-            {SERIES_REMINDER_SWITCH_LABEL}<span className="sr-only">{seriesSlotHint(series)}</span>
-          </Switch>
-          {/* The state in words for sight; aria-checked already says it to a screen reader. */}
-          <p aria-hidden="true" className={`text-sm font-medium ${reminder === "eve" ? "text-blue-700" : "text-gray-700"}`}>{seriesReminderState(reminder)}</p>
-          {/* Visible only: the result is said once by the status line below. */}
-          {reminderBusy && <span className="text-sm text-gray-700">Enregistrement…</span>}
-        </div>
-        <p id={reminderHintId} className="text-xs text-gray-600">{seriesReminderHelp(reminder)}</p>
+        <fieldset
+          aria-describedby={reminderError ? `${reminderHintId} ${reminderErrorId}` : reminderHintId}
+          data-series-reminder-choice
+        >
+          <legend className="text-sm font-medium text-gray-900">
+            {SERIES_REMINDER_LEGEND}<span className="sr-only">{seriesSlotHint(series)}</span>
+            {/* Visible only: the result is said once by the status line below. */}
+            {reminderBusy && <span aria-hidden="true" className="ml-2 font-normal text-gray-700">Enregistrement…</span>}
+          </legend>
+          <div className="mt-1 flex flex-col">
+            {SERIES_REMINDER_OPTIONS.map((o) => (
+              <label key={o.value} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-1 text-sm text-gray-800 hover:bg-gray-50">
+                <input
+                  type="radio"
+                  name={`series-reminder-${series.id}`}
+                  value={o.value}
+                  checked={reminder === o.value}
+                  onChange={() => chooseReminder(o.value)}
+                  className="h-5 w-5 shrink-0 accent-blue-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                />
+                <span className="min-w-0 break-words">
+                  {o.label}
+                  {o.detail && <span className="text-gray-700"> ({o.detail})</span>}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <p id={reminderHintId} className="text-xs text-gray-600">{seriesReminderHelp(reminder, series.remindersOff)}</p>
         {/* Always mounted, so that the next text is voiced (announce). */}
         <p id={reminderErrorId} role="alert" className={reminderError ? "text-xs text-red-700" : "sr-only"}>{reminderError}</p>
         <p role="status" className="sr-only">{reminderStatus}</p>

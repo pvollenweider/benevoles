@@ -120,6 +120,20 @@ describe.skipIf(!url)("monthly digest of the series on Postgres (#1933)", () => 
     expect(keys.has(`${notChosen.event.id}:${notChosen.person.id}`)).toBe(false)
   })
 
+  it("skips an event whose automatic reminders are off, without marking its series, until they come back", async () => {
+    const s = await setup(["2031-03-04"])
+    await prisma.event.update({ where: { id: s.event.id }, data: { remindersEnabled: false } })
+    const due = await dueDigestGroups(NOW, 10_000)
+    expect(due.some((g) => g.eventId === s.event.id)).toBe(false)
+    // Switched off between the scan and the send: nothing queued, nothing marked.
+    expect(await sendSeriesDigest(groupOf(s), NOW)).toBe("done")
+    expect(await digests(s.event.id)).toHaveLength(0)
+    expect((await prisma.registrationSeries.findUniqueOrThrow({ where: { id: s.series.id } })).digestMonth).toBeNull()
+    await prisma.event.update({ where: { id: s.event.id }, data: { remindersEnabled: true } })
+    expect((await dueDigestGroups(NOW, 10_000)).some((g) => g.eventId === s.event.id)).toBe(true)
+    expect(await sendSeriesDigest(groupOf(s), NOW)).toBe("sent")
+  })
+
   it("sends nothing for a month without dates, or to a member without address, and marks both", async () => {
     const empty = await setup(["2031-02-25", "2031-04-01"])
     expect(await sendSeriesDigest(groupOf(empty), NOW)).toBe("empty")

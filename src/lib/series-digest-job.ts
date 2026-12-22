@@ -59,7 +59,9 @@ export async function dueDigestGroups(now: Date, limit = DIGEST_GROUPS_PER_RUN):
   const rows = await prisma.registrationSeries.findMany({
     where: {
       status: "active",
-      AND: [MONTHLY, { OR: [{ digestMonth: null }, { digestMonth: { not: month } }] }, { event: { organization: { OR: zones } } }],
+      // An event whose automatic reminders are off sends no digest either; its series stay unmarked,
+      // so turning reminders back on in the window still brings it.
+      AND: [MONTHLY, { OR: [{ digestMonth: null }, { digestMonth: { not: month } }] }, { event: { remindersEnabled: true, organization: { OR: zones } } }],
     },
     select: { eventId: true, volunteerId: true },
     orderBy: [{ digestMonth: { sort: "asc", nulls: "first" } }, { id: "asc" }],
@@ -97,7 +99,7 @@ export async function sendSeriesDigest(group: Group, now: Date): Promise<"sent" 
         volunteer: { select: { firstName: true, lastName: true, email: true } },
         event: {
           select: {
-            title: true, organizationId: true, seriesReminderDefault: true, publicStatus: true, registrationsOpen: true,
+            title: true, organizationId: true, seriesReminderDefault: true, remindersEnabled: true, publicStatus: true, registrationsOpen: true,
             registrationOpensAt: true, registrationClosesAt: true, organization: { select: { slug: true, timeZone: true } },
           },
         },
@@ -112,7 +114,8 @@ export async function sendSeriesDigest(group: Group, now: Date): Promise<"sent" 
     // The monthly series not told for this month yet; a series in another mode is never marked,
     // so switching it to monthly later in the window still brings its digest.
     const pending = series.filter((s) => s.recurrence && s.digestMonth !== group.month && effectiveSeriesReminderMode(s.reminderMode, s.event.seriesReminderDefault) === "monthly")
-    if (pending.length === 0) return "done"
+    // Reminders switched off since the scan: nothing sent, nothing marked.
+    if (pending.length === 0 || !pending[0].event.remindersEnabled) return "done"
     await tx.registrationSeries.updateMany({ where: { id: { in: pending.map((s) => s.id) } }, data: { digestMonth: group.month } })
     const person = pending[0].volunteer
     const event = pending[0].event

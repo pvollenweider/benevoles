@@ -21,6 +21,7 @@ import EventAvailabilityOption from "@/components/admin/EventAvailabilityOption"
 import { loadAvailabilityOption } from "@/lib/event-availability-server"
 import { loadWorkloadPolicyState } from "@/lib/workload-policy-data"
 import { canAdoptBeta } from "@/lib/beta-access"
+import { parseSeriesReminderMode } from "@/lib/series-reminders"
 import { sectorsAdopted, sectorsOptionOffered } from "@/lib/sectors"
 
 export const dynamic = "force-dynamic"
@@ -79,7 +80,7 @@ export default async function EditEventPage({ params, searchParams }: { params: 
     registrationOpensAt: utcToLocalInput(event.registrationOpensAt, timeZone),
     registrationClosesAt: utcToLocalInput(event.registrationClosesAt, timeZone),
     openWeeks: openWeeksFormFrom(event.openWeeksAhead),
-    seriesReminderDefault: (event.seriesReminderDefault === "eve" ? "eve" : "none") as "none" | "eve",
+    seriesReminderDefault: parseSeriesReminderMode(event.seriesReminderDefault) ?? "none",
     accentColorKey: event.accentColorKey,
     publicShiftView: shiftViewSetting(event.publicShiftView),
     overlapsAllowed: event.overlapsAllowed,

@@ -217,7 +217,7 @@ La page personnelle du bénévole, les rappels et les messages de l'organisation
 | Email de confirmation | Récapitulatif des créneaux et lien personnel. | Bénévole | Disponible | Communication | [fiche](../guide/s-inscrire.md#confirmation) |
 | Rappels automatiques | Deux jours avant, la veille et le jour même, ou jusqu'à trois délais propres à l'événement. | Bénévole | Disponible | Communication | [fiche](../guide/rappels.md#rappels-automatiques) |
 | Rappels regroupés | Plusieurs créneaux le même jour : un seul rappel. | Bénévole | Disponible | Communication | [fiche](../guide/rappels.md#un-benevole-inscrit-sur-plusieurs-creneaux-le-meme-jour-recoit-il-beaucoup-de-rappels) |
-| Rappels discrets pour une série | Les dates d'une série ne reçoivent pas de rappel par défaut ; la personne peut demander celui de la veille, l'organisation en fixer le choix par défaut. | Bénévole | Bêta | Communication | [fiche](../guide/rappels.md#rappels-des-dates-d-une-serie) |
+| Rappels discrets pour une série | Les dates d'une série ne reçoivent pas de rappel par défaut ; la personne peut demander celui de la veille ou un récapitulatif chaque mois de ses dates à venir, l'organisation en fixer le choix par défaut. | Bénévole | Bêta | Communication | [fiche](../guide/rappels.md#rappels-des-dates-d-une-serie) |
 | Délais de rappel par événement | Jusqu'à trois délais en heures ou en jours. | Organisateur | Option | Paramètres | [fiche](../guide/rappels.md#donner-des-delais-propres-a-un-evenement) |
 | Modification d'un créneau | Les inscrits sont prévenus si l'horaire change ou si le créneau est annulé. | Bénévole | Disponible | Communication | [fiche](../guide/rappels.md#notifications-de-modification) |
 

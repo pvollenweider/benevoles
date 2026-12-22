@@ -187,7 +187,7 @@ export async function pageSeries(who: Who, event: CancelDeadlineSetting & Parame
     where: { volunteerId: who.volunteerId, eventId: who.eventId, status: "active", recurrence: { eventId: who.eventId } },
     select: {
       id: true, recurrenceId: true, startTime: true, untilDay: true, reminderMode: true,
-      event: { select: { seriesReminderDefault: true } },
+      event: { select: { seriesReminderDefault: true, remindersEnabled: true } },
       recurrence: { select: { ...RULE_SELECT, roleName: true, endTime: true } },
       dates: {
         orderBy: { day: "asc" },
@@ -210,8 +210,8 @@ export async function pageSeries(who: Who, event: CancelDeadlineSetting & Parame
       startTime: r.startTime,
       endTime,
       untilDay: dayKey(r.untilDay ?? rule.untilDate),
-      // A monthly digest is not offered yet: shown as what it does today, no reminder per date.
-      reminder: effectiveSeriesReminderMode(r.reminderMode, r.event.seriesReminderDefault) === "eve" ? "eve" : "none",
+      reminder: effectiveSeriesReminderMode(r.reminderMode, r.event.seriesReminderDefault),
+      remindersOff: !r.event.remindersEnabled,
       dates: r.dates.map((d) => {
         const reg = d.registration
         const when = { date: d.day, startTime: r.startTime, endTime }

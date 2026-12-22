@@ -18,13 +18,13 @@ import type { ReminderKey } from "./notification-settings"
 import { reminderRuleHours } from "./reminder-rules"
 import { SERIES_REMINDER_MODES } from "./statuses"
 
-/** « none »: no reminder per date; « eve »: the one of the day before; « monthly »: a digest (to come). */
+/** « none »: no reminder per date; « eve »: the one of the day before; « monthly »: a digest around the 25th. */
 export type SeriesReminderMode = (typeof SERIES_REMINDER_MODES)[number]
 
 const MODES: readonly SeriesReminderMode[] = SERIES_REMINDER_MODES
 
-/** The modes a person or an organiser can choose today; « monthly » waits for its digest. */
-export const SERIES_REMINDER_CHOICES = ["none", "eve"] as const
+/** The modes a person or an organiser can choose. */
+export const SERIES_REMINDER_CHOICES = ["none", "eve", "monthly"] as const
 export type SeriesReminderChoice = (typeof SERIES_REMINDER_CHOICES)[number]
 
 /** An event's default when nothing was chosen: quiet. */

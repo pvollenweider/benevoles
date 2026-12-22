@@ -10,7 +10,7 @@ import {
   legacyReminderKept,
   parseSeriesReminderMode,
 } from "../series-reminders"
-import { seriesReminderDone, seriesReminderHelp, seriesReminderLine, seriesReminderState } from "../registration-series-copy"
+import { SERIES_REMINDER_OPTIONS, seriesReminderDone, seriesReminderHelp, seriesReminderLine } from "../registration-series-copy"
 
 const oneOff = { series: null }
 const series = (reminderMode: string | null) => ({ series: { reminderMode } })
@@ -81,15 +81,22 @@ describe("series reminders (#1933)", () => {
 
 describe("series reminder copy (#1933)", () => {
   const slot = { roleName: "Caisse", startTime: "17:00", endTime: "20:00" }
-  it("says the state, what it does, and names the slot once saved", () => {
-    expect(seriesReminderState("eve")).toBe("Activé")
-    expect(seriesReminderState("none")).toBe("Désactivé")
-    expect(seriesReminderHelp("none")).toMatch(/agenda/)
+  it("offers the three choices, says what each does, and names the slot once saved", () => {
+    expect(SERIES_REMINDER_OPTIONS.map((o) => o.value)).toEqual(["none", "eve", "monthly"])
+    expect(seriesReminderHelp("none")).toMatch(/agenda.*enregistré dès que tu le changes/)
+    expect(seriesReminderHelp("eve")).toMatch(/la veille de chaque date/)
+    expect(seriesReminderHelp("monthly")).toMatch(/Un seul email par mois/)
     expect(seriesReminderDone("eve", slot)).toBe("Rappel la veille activé (Caisse, 17:00–20:00).")
-    expect(seriesReminderDone("none", slot)).toBe("Rappel la veille désactivé (Caisse, 17:00–20:00).")
+    expect(seriesReminderDone("monthly", slot)).toBe("Récapitulatif mensuel activé (Caisse, 17:00–20:00).")
+    expect(seriesReminderDone("none", slot)).toBe("Rappels avant tes dates coupés (Caisse, 17:00–20:00).")
+  })
+  it("with the event's reminders off, the choice is kept without promising an email", () => {
+    expect(seriesReminderHelp("eve", true)).toMatch(/coupé les rappels automatiques.*s'appliquera/)
+    expect(seriesReminderDone("monthly", slot, true)).toBe("Choix enregistré (Caisse, 17:00–20:00).")
   })
   it("the recap email tells the default and where to change it", () => {
     expect(seriesReminderLine("none")).toMatch(/^Pas de rappel avant chaque date/)
     expect(seriesReminderLine("eve")).toMatch(/la veille/)
+    expect(seriesReminderLine("monthly")).toMatch(/Vers le 25/)
   })
 })

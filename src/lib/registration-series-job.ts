@@ -107,7 +107,7 @@ export async function sendSeriesRecap(seriesId: string, now: Date, opts: { routi
       select: {
         eventId: true, volunteerId: true, startTime: true, reminderMode: true,
         volunteer: { select: { firstName: true, lastName: true, email: true } },
-        event: { select: { title: true, organizationId: true, seriesReminderDefault: true, organization: { select: { slug: true } } } },
+        event: { select: { title: true, organizationId: true, seriesReminderDefault: true, remindersEnabled: true, organization: { select: { slug: true } } } },
         recurrence: { select: { weekdays: true, everyWeeks: true, monthWeeks: true, roleName: true, endTime: true } },
       },
     })
@@ -131,7 +131,8 @@ export async function sendSeriesRecap(seriesId: string, now: Date, opts: { routi
           orgSlug: series.event.organization.slug,
           editToken,
           dates: told.map((r) => ({ day: r.day.toISOString().slice(0, 10), outcome: r.outcome, reason: r.reason })),
-          reminder: effectiveSeriesReminderMode(series.reminderMode, series.event.seriesReminderDefault) === "eve" ? "eve" : "none",
+          // Automatic reminders off for the event: the email promises nothing about them.
+          reminder: series.event.remindersEnabled ? effectiveSeriesReminderMode(series.reminderMode, series.event.seriesReminderDefault) : undefined,
         },
       }], tx, { organizationId: series.event.organizationId })
       queued = ids.length > 0

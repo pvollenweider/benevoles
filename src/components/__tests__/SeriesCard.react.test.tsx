@@ -71,7 +71,7 @@ const date = (day: string, status: string | null, extra: Partial<PageSeriesDate>
   ...extra,
 })
 const series: PageSeries = {
-  id: "s1", pattern, roleName: "Caisse", startTime: "17:00", endTime: "20:00", untilDay: "2031-05-06", reminder: "none",
+  id: "s1", pattern, roleName: "Caisse", startTime: "17:00", endTime: "20:00", untilDay: "2031-05-06", reminder: "none", remindersOff: false,
   dates: [date("2031-02-25", "active", { past: true }), date("2031-03-04", "active"), date("2031-03-11", "active"), date("2031-03-18", "waiting"), date("2031-03-25", null)],
 }
 
@@ -87,28 +87,90 @@ function renderCard(over: Partial<Parameters<typeof MySeriesCard>[0]> = {}) {
 }
 
 describe("MySeriesCard", () => {
-  it("turns the eve reminder on once saved and says it, with the slot (#1933)", async () => {
+  it("offers three reminder choices in a named group and saves the one chosen, with the slot (#1933)", async () => {
     const fetchMock = vi.fn(async (..._args: unknown[]) => json({ mode: "eve" }))
     vi.stubGlobal("fetch", fetchMock)
     renderCard()
-    const sw = screen.getByRole("switch", { name: /^Rappel la veille de chaque date ?\(Caisse, 17:00–20:00\)$/ })
-    expect(sw).toHaveAttribute("aria-checked", "false")
-    expect(sw).toHaveAccessibleDescription(/agenda/)
-    fireEvent.click(sw)
-    await waitFor(() => expect(sw).toHaveAttribute("aria-checked", "true"))
+    const group = screen.getByRole("group", { name: /^Rappels avant tes dates ?\(Caisse, 17:00–20:00\)/ })
+    expect(group).toHaveAccessibleDescription(/agenda.*enregistré dès que tu le changes/)
+    const radios = within(group).getAllByRole("radio")
+    expect(radios.map((r) => r.getAttribute("value"))).toEqual(["none", "eve", "monthly"])
+    expect(within(group).getByRole("radio", { name: "Pas de rappel" })).toBeChecked()
+    expect(within(group).getByRole("radio", { name: /^Un récapitulatif chaque mois ?\(vers le 25/ })).toBeInTheDocument()
+    fireEvent.click(within(group).getByRole("radio", { name: "La veille de chaque date" }))
+    expect(within(group).getByRole("radio", { name: "La veille de chaque date" })).toBeChecked()
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Rappel la veille activé (Caisse, 17:00–20:00)."))
+    expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(fetchMock.mock.calls[0][0]).toBe(`/api/public/registrations/${TOKEN}/series/s1/reminder`)
     expect(JSON.parse(String((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body))).toEqual({ mode: "eve" })
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Rappel la veille activé (Caisse, 17:00–20:00)."))
+    expect(group).toHaveAccessibleDescription(/la veille de chaque date/)
   })
 
-  it("keeps the old state and says why when the choice is not saved (#1933)", async () => {
+  it("walking through the options saves only the last one (#1933)", async () => {
+    const fetchMock = vi.fn(async (..._args: unknown[]) => json({ mode: "monthly" }))
+    vi.stubGlobal("fetch", fetchMock)
+    renderCard()
+    const group = screen.getByRole("group", { name: /^Rappels avant tes dates/ })
+    fireEvent.click(within(group).getByRole("radio", { name: "La veille de chaque date" }))
+    fireEvent.click(within(group).getByRole("radio", { name: /^Un récapitulatif chaque mois/ }))
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Récapitulatif mensuel activé (Caisse, 17:00–20:00)."))
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(JSON.parse(String((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body))).toEqual({ mode: "monthly" })
+  })
+
+  it("goes back to the saved choice and says why when it is not saved (#1933)", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => json({ error: "boom" }, 500)))
     renderCard()
-    const sw = screen.getByRole("switch")
-    fireEvent.click(sw)
+    const group = screen.getByRole("group", { name: /^Rappels avant tes dates/ })
+    fireEvent.click(within(group).getByRole("radio", { name: "La veille de chaque date" }))
     await waitFor(() => expect(screen.getByText("Le choix n'a pas pu être enregistré. Réessaie.")).toBeInTheDocument())
-    expect(sw).toHaveAttribute("aria-checked", "false")
-    expect(sw).toHaveAccessibleDescription(/Réessaie/)
+    expect(within(group).getByRole("radio", { name: "Pas de rappel" })).toBeChecked()
+    expect(group).toHaveAccessibleDescription(/Réessaie/)
+  })
+
+  it("a newer choice made while a save fails is still saved (#1933)", async () => {
+    let first = true
+    let release: () => void = () => {}
+    const fetchMock = vi.fn(async (..._args: unknown[]) => {
+      if (first) {
+        first = false
+        await new Promise<void>((r) => { release = r })
+        return json({ error: "boom" }, 500)
+      }
+      return json({ mode: "monthly" })
+    })
+    vi.stubGlobal("fetch", fetchMock)
+    renderCard()
+    const group = screen.getByRole("group", { name: /^Rappels avant tes dates/ })
+    fireEvent.click(within(group).getByRole("radio", { name: "La veille de chaque date" }))
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
+    fireEvent.click(within(group).getByRole("radio", { name: /^Un récapitulatif chaque mois/ }))
+    release()
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Récapitulatif mensuel activé (Caisse, 17:00–20:00)."))
+    expect(JSON.parse(String((fetchMock.mock.calls[1] as unknown as [string, RequestInit])[1].body))).toEqual({ mode: "monthly" })
+    expect(within(group).getByRole("radio", { name: /^Un récapitulatif chaque mois/ })).toBeChecked()
+  })
+
+  it("leaving before the pause ends still saves the choice (#1933)", () => {
+    const fetchMock = vi.fn(async (..._args: unknown[]) => json({ mode: "eve" }))
+    vi.stubGlobal("fetch", fetchMock)
+    renderCard()
+    fireEvent.click(screen.getByRole("radio", { name: "La veille de chaque date" }))
+    expect(fetchMock).not.toHaveBeenCalled()
+    cleanup()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    const init = (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1]
+    expect(init.keepalive).toBe(true)
+    expect(JSON.parse(String(init.body))).toEqual({ mode: "eve" })
+  })
+
+  it("with the event's reminders off, keeps the choice and says it waits (#1933)", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => json({ mode: "monthly" })))
+    renderCard({ series: { ...series, remindersOff: true } })
+    const group = screen.getByRole("group", { name: /^Rappels avant tes dates/ })
+    expect(group).toHaveAccessibleDescription(/coupé les rappels automatiques.*s'appliquera/)
+    fireEvent.click(within(group).getByRole("radio", { name: /^Un récapitulatif chaque mois/ }))
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Choix enregistré (Caisse, 17:00–20:00)."))
   })
 
   it("titles the series, sums up the dates ahead and lists each with its controls", () => {

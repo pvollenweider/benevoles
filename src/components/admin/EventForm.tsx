@@ -22,6 +22,7 @@ import RequiredMark from "@/components/RequiredMark"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import type { ActionRecap } from "@/lib/action-recap"
 import { SHIFT_VIEW_SETTINGS, type ShiftViewSetting } from "@/lib/shift-view"
+import { SERIES_REMINDER_CHOICES, type SeriesReminderChoice } from "@/lib/series-reminders"
 
 type Show = { name: string; date: string; startTime: string; endTime: string }
 
@@ -57,7 +58,7 @@ type EventFormData = {
   /** Rolling window (#1922): the box and the weeks as typed; saved as openWeeksAhead. */
   openWeeks: OpenWeeksForm
   /** Reminders of series dates (#1933): the event's default, a person's own choice wins. */
-  seriesReminderDefault: "none" | "eve"
+  seriesReminderDefault: SeriesReminderChoice
   /** Coordinates of the place (#191), or null. */
   latitude: number | null
   longitude: number | null
@@ -784,15 +785,16 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
               aria-describedby="event-series-reminders-hint"
               disabled={!form.remindersEnabled}
               value={form.seriesReminderDefault}
-              onChange={(e) => set("seriesReminderDefault", e.target.value === "eve" ? "eve" : "none")}
+              onChange={(e) => set("seriesReminderDefault", SERIES_REMINDER_CHOICES.find((c) => c === e.target.value) ?? "none")}
               className={`${inputCls} disabled:bg-gray-100 disabled:text-gray-600`}
             >
               <option value="none">Aucun rappel par date</option>
-              <option value="eve">Un rappel la veille</option>
+              <option value="eve">Un rappel la veille de chaque date</option>
+              <option value="monthly">Un récapitulatif chaque mois</option>
             </select>
             <p id="event-series-reminders-hint" className="text-xs text-gray-600 mt-1">
               {form.remindersEnabled
-                ? "Pour les personnes inscrites à une série (venir chaque mardi, par exemple). Chacune peut changer ce choix sur sa page. Une inscription ponctuelle garde les rappels habituels."
+                ? "Pour les personnes inscrites à une série (venir chaque mardi, par exemple) : aucun email avant chaque date, un rappel la veille de chaque date, ou un seul email vers le 25 avec les dates du mois suivant. Chacune peut changer ce choix sur sa page. Une inscription ponctuelle garde les rappels habituels."
                 : "Sans effet tant que les rappels automatiques sont coupés pour cet événement."}
             </p>
           </div>

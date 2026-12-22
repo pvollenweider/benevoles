@@ -75,7 +75,7 @@ Dès qu'un événement a une permanence, la page **Inscriptions** affiche une se
 
 Pour inscrire vous-même quelqu'un à toutes les dates, par exemple un bénévole fidèle qui vous l'a demandé par téléphone, ajoutez-le d'abord à une date du créneau (voir [Ajouter quelqu'un à la main](suivre-les-inscriptions.md#ajouter-quelqu-un-a-la-main)). **Inscrire quelqu'un à toutes les dates** liste alors les personnes inscrites à une date d'une permanence qui revient ; **Inscrire chaque mardi** (selon le jour) ouvre le même aperçu que celui des bénévoles : combien de dates ont une place libre, combien mettraient la personne en liste d'attente. Les dates passent par les règles habituelles (places, chevauchements, limite par poste), sans validation à faire même sur un créneau sur validation. La personne reçoit un email qui liste ses dates. Les dates ajoutées ensuite ne lui envoient un email que si elles n'ont plus de place ou la mettent en liste d'attente. Aucune acceptation de la charte n'est enregistrée à sa place. Quand les inscriptions de l'événement sont fermées, aucune série ne peut être lancée, et les dates d'une série en cours s'ajoutent à leur réouverture.
 
-Les dates d'une série ne reçoivent pas de rappel automatique par défaut ; la personne peut demander celui de la veille, et vous pouvez en faire le choix par défaut de l'événement (voir [Rappels des dates d'une série](rappels.md#rappels-des-dates-d-une-serie)).
+Les dates d'une série ne reçoivent pas de rappel automatique par défaut ; la personne peut demander celui de la veille ou un récapitulatif chaque mois, et vous pouvez en faire le choix par défaut de l'événement (voir [Rappels des dates d'une série](rappels.md#rappels-des-dates-d-une-serie)).
 
 ## Dupliquer une saison
 

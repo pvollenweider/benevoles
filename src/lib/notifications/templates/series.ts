@@ -19,7 +19,7 @@ export function renderSeriesRecap(p: NotificationPayload): RenderedEmail {
     volunteerName: string; eventTitle: string; pattern: SeriesPattern; roleName: string; startTime: string; endTime: string
     dates: RecapDate[]; orgSlug?: string; editToken?: string | null
     /** #1933; absent in a payload queued before it. */
-    reminder?: "none" | "eve"
+    reminder?: "none" | "eve" | "monthly"
   }
   const firstName = String(d.volunteerName ?? "").split(" ")[0]
   const title = seriesTitle(d.pattern, d.roleName)
