@@ -71,6 +71,7 @@ describe("POST /api/admin/events/[id]/open-shifts (#566)", () => {
       memberInvite: { findMany: vi.fn().mockResolvedValue([{ volunteerId: "ana", declinedAt: null }, { volunteerId: "dec", declinedAt: new Date() }]) },
       shiftDecline: { findMany: vi.fn().mockResolvedValue([{ volunteerId: "dec", shiftId: "bar", declinedAt: new Date("2026-06-20T10:00:00Z") }]) },
       questionAnswer: { findMany: vi.fn().mockResolvedValue([]) },
+      volunteerAbsence: { findMany: vi.fn().mockResolvedValue([]) },
       registration: { findMany: vi.fn().mockResolvedValue([{ volunteerId: "reg" }]) },
       $transaction: async (fn: (tx: unknown) => unknown) => fn({
         memberInvite: { createManyAndReturn, findMany: txInviteFindMany },
@@ -105,6 +106,16 @@ describe("POST /api/admin/events/[id]/open-shifts (#566)", () => {
     expect(createManyAndReturn).not.toHaveBeenCalled()
     expect(enqueueNotifications).not.toHaveBeenCalled()
     expect(rateLimit).not.toHaveBeenCalled()
+  })
+
+  it("never writes to a member absent on the chosen shift's day, even when the request selects them (#1923)", async () => {
+    ;(db.volunteerAbsence as { findMany: ReturnType<typeof vi.fn> }).findMany.mockResolvedValue([{ volunteerId: "ana", fromDay: new Date("2026-07-01T00:00:00Z"), untilDay: new Date("2026-07-10T00:00:00Z") }])
+    const { POST } = await import("@/app/api/admin/events/[id]/open-shifts/route")
+    const res = await POST(post({ shiftIds: ["bar"], volunteerIds: ["ana", "bob"] }), params)
+    expect(res.status).toBe(200)
+    expect(await res.json()).toMatchObject({ sent: 1, skipped: 1 })
+    const payloads = enqueueNotifications.mock.calls[0][0]
+    expect(payloads.map((p: { volunteerId: string }) => p.volunteerId)).toEqual(["bob"])
   })
 
   it("sends one email per selected person with their link, creates missing invitations, records the history", async () => {

@@ -13,6 +13,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Absences dans « Chercher des bénévoles »** (#1923, lot 5c, bêta) : un membre absent est affiché avec la mention « Absent » et ses dates ; les créneaux de son absence ne lui sont jamais proposés par email, et s'il est absent pour tous les créneaux choisis, il n'est pas cochable ni pris par « Tout cocher ». Vérifié de nouveau au moment de l'envoi.
 - **Absences d'un membre, sur sa page d'activité** (#1923, lot 5c, bêta) : section « Absences » ; l'organisateur enregistre une absence, voit ce qui sera annulé et ce qui reste avant de confirmer, change les dates, supprime ou termine une absence ; le résultat dit si un email est parti au membre. Captures de la page du membre régénérées.
 - **Absences longues, côté organisation, serveur** (#1923, lot 5c, bêta) : un organisateur peut enregistrer, modifier ou terminer l'absence d'un membre (aperçu de ce qui sera annulé, mêmes délais que pour la personne) ; la personne reçoit un seul email qui dit pourquoi et liste ce qui part et ce qui reste ; chaque absence, de l'un ou de l'autre, entre dans la chronologie du membre et le journal de l'organisation. <!-- interne -->
 - **Absences longues sur la page « Mes inscriptions »** (#1923, lot 5b, bêta) : section « Tes absences » ; le bénévole indique ses dates, voit ce qui sera annulé (et ce qui reste, délai passé), confirme ; il peut changer les dates, supprimer une absence à venir ou terminer une absence en cours.

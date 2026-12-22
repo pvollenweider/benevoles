@@ -9,7 +9,8 @@ import { assignedOnlyRoles } from "./role-assignment"
 import { spokenStaffingState, staffingStateText, staffingSummary } from "./staffing"
 import { openHorizonDay } from "./registration-window"
 import { orgTimeZone } from "./time-zone"
-import type { EventShiftRef, InviteRef, LiveRegistration, OpenShift, PoolMember } from "./open-shifts"
+import { absenceDayDate, absenceDayKey, todayInZone } from "./volunteer-absence"
+import type { AbsenceRef, EventShiftRef, InviteRef, LiveRegistration, OpenShift, PoolMember } from "./open-shifts"
 
 /**
  * What « Chercher des bénévoles » (#566) reads, for the page and the send alike: the event, its
@@ -35,7 +36,7 @@ export async function loadOpenShiftsContext(db: OrgScopedPrisma, eventId: string
   })
   if (!event) return null
 
-  const [volunteers, invites, declines, answers] = await Promise.all([
+  const [volunteers, invites, declines, answers, absences] = await Promise.all([
     // Merged records (#600) are tombstones, not members.
     db.volunteer.findMany({
       where: { mergedIntoId: null },
@@ -52,6 +53,11 @@ export async function loadOpenShiftsContext(db: OrgScopedPrisma, eventId: string
     event.shifts.some((s) => s.reservedQuestionId)
       ? db.questionAnswer.findMany({ where: { eventId }, select: { volunteerId: true, questionId: true, values: true } })
       : Promise.resolve([]),
+    // Long absences not over yet (#1923): shown next to the member, who stays listed.
+    db.volunteerAbsence.findMany({
+      where: { untilDay: { gte: absenceDayDate(todayInZone(new Date(), orgTimeZone(event.organization))) } },
+      select: { volunteerId: true, fromDay: true, untilDay: true },
+    }),
   ])
 
   const eventShifts: EventShiftRef[] = event.shifts.map((s) => ({
@@ -99,7 +105,8 @@ export async function loadOpenShiftsContext(db: OrgScopedPrisma, eventId: string
   const registrations: LiveRegistration[] = event.shifts.flatMap((s) => s.registrations.map((r) => ({ volunteerId: r.volunteerId, shiftId: s.id, status: r.status })))
   const inviteRefs: InviteRef[] = invites.map((i) => ({ volunteerId: i.volunteerId, declined: !!i.declinedAt }))
   const declineRefs = declines.map((d) => ({ volunteerId: d.volunteerId, shiftId: d.shiftId, declinedAt: d.declinedAt }))
+  const absenceRefs: AbsenceRef[] = absences.map((a) => ({ volunteerId: a.volunteerId, fromDay: absenceDayKey(a.fromDay), untilDay: absenceDayKey(a.untilDay) }))
   const tags = [...new Set(volunteers.flatMap((v) => v.tags))].sort((a, b) => a.localeCompare(b, "fr"))
 
-  return { event, eventShifts, openShifts, assignedOnlyLeftOut, beyondWindow: beyondWindowLeftOut > 0 ? { count: beyondWindowLeftOut, weeks: event.openWeeksAhead!, horizon: horizon! } : null, members, registrations, invites: inviteRefs, declines: declineRefs, tags, emails: new Map(volunteers.map((v) => [v.id, v.email])) }
+  return { event, eventShifts, openShifts, assignedOnlyLeftOut, beyondWindow: beyondWindowLeftOut > 0 ? { count: beyondWindowLeftOut, weeks: event.openWeeksAhead!, horizon: horizon! } : null, members, registrations, invites: inviteRefs, declines: declineRefs, absences: absenceRefs, tags, emails: new Map(volunteers.map((v) => [v.id, v.email])) }
 }

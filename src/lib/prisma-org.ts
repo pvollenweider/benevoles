@@ -36,7 +36,7 @@ import { touchOrgActivity } from "./org-activity"
  */
 
 /** Models carrying organizationId themselves. */
-const DIRECT = ["event", "volunteer", "orgLog", "orgSlugHistory", "targetedMessage", "scheduledMessage", "mcpMessageDraft", "mcpChangeProposal", "sendBatch", "messageTemplate", "duplicateDismissal", "organizationLogo", "erasureRecord", "adminEventAccess"] as const
+const DIRECT = ["event", "volunteer", "orgLog", "orgSlugHistory", "targetedMessage", "scheduledMessage", "mcpMessageDraft", "mcpChangeProposal", "sendBatch", "messageTemplate", "duplicateDismissal", "organizationLogo", "erasureRecord", "adminEventAccess", "volunteerAbsence"] as const
 /** Models owned through their event (eventId → Event.organizationId). */
 const EVENT_OWNED = ["shift", "shiftRecurrence", "registration", "memberInvite", "eventPage", "sectorLeader", "eventMilestone", "eventLog", "eventQuestion", "questionAnswer", "eventGroupLink", "shiftShareLink", "rosterConsent", "sector", "shiftSwapRequest", "eventPlace", "eventVolunteerLimit", "availabilityRequest", "availabilityDay", "availabilityRange", "draftAssignment", "draftPublication", "proposalRun", "eventVolunteerTarget", "eventReminderRule", "reminderOccurrence", "registrationSeries"] as const
 

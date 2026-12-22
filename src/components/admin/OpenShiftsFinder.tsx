@@ -10,10 +10,12 @@ import ModalShell from "./ModalShell"
 import {
   candidateReasons, checkAllSelectable, exclusionSentence, findCandidates, placesLeftLabel, registeredOnLocalDay, shiftDay, shiftHours, shiftName,
   OPEN_SHIFTS_MAX_RECIPIENTS, OPEN_SHIFTS_NOTE_MAX,
-  type EventShiftRef, type InviteRef, type LiveRegistration, type OpenShift, type PoolMember,
+  type AbsenceRef, type EventShiftRef, type InviteRef, type LiveRegistration, type OpenShift, type PoolMember,
 } from "@/lib/open-shifts"
 import { reservedForText } from "@/lib/role-reservation"
 import type { ShiftDeclineRef } from "@/lib/shift-declines"
+
+const NO_ABSENCES: AbsenceRef[] = []
 import { fold } from "@/lib/text-fold"
 
 type Props = {
@@ -25,6 +27,8 @@ type Props = {
   registrations: LiveRegistration[]
   invites: InviteRef[]
   declines: ShiftDeclineRef[]
+  /** Members' absences not over yet (#1923); optional for the per-shift panel's older payloads. */
+  absences?: AbsenceRef[]
   tags: string[]
   initialShiftIds: string[]
   /** "YYYY-MM-DD" in the organisation's zone, for « Inscrits aujourd'hui » (#1304). */
@@ -52,7 +56,7 @@ const people = (n: number) => `${n} personne${n > 1 ? "s" : ""}`
  * The shifts to propose, the members with the reasons they're listed, a manual selection, a
  * preview, then one email per person (#566). Nothing is ever ticked by the page itself.
  */
-export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members, registrations, invites, declines, tags, initialShiftIds, today, timeZone, registeredTodayDefault = false, pushDefaultOn = false, lockedShift = false, eventOverlapsAllowed = false, onSent }: Props) {
+export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members, registrations, invites, declines, absences = NO_ABSENCES, tags, initialShiftIds, today, timeZone, registeredTodayDefault = false, pushDefaultOn = false, lockedShift = false, eventOverlapsAllowed = false, onSent }: Props) {
   const router = useRouter()
   const id = useId()
   const [shiftIds, setShiftIds] = useState<Set<string>>(() => new Set(initialShiftIds))
@@ -87,12 +91,12 @@ export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members
   // Every member that could be written to for these shifts, whatever the tag shown: a person ticked
   // under one tag stays ticked when the filter changes.
   const all = useMemo(
-    () => findCandidates({ shifts: chosenShifts, eventShifts, members, registrations, invites, declines, includeDeclined, eventOverlapsAllowed }),
-    [chosenShifts, eventShifts, members, registrations, invites, declines, includeDeclined, eventOverlapsAllowed],
+    () => findCandidates({ shifts: chosenShifts, eventShifts, members, registrations, invites, declines, absences, includeDeclined, eventOverlapsAllowed }),
+    [chosenShifts, eventShifts, members, registrations, invites, declines, absences, includeDeclined, eventOverlapsAllowed],
   )
   const view = useMemo(
-    () => (tag || registeredToday ? findCandidates({ shifts: chosenShifts, eventShifts, members: viewMembers, registrations, invites, declines, includeDeclined, tag, eventOverlapsAllowed }) : all),
-    [all, tag, registeredToday, viewMembers, chosenShifts, eventShifts, registrations, invites, declines, includeDeclined, eventOverlapsAllowed],
+    () => (tag || registeredToday ? findCandidates({ shifts: chosenShifts, eventShifts, members: viewMembers, registrations, invites, declines, absences, includeDeclined, tag, eventOverlapsAllowed }) : all),
+    [all, tag, registeredToday, viewMembers, chosenShifts, eventShifts, registrations, invites, declines, absences, includeDeclined, eventOverlapsAllowed],
   )
   const q = fold(search.trim())
   const listed = q ? view.candidates.filter((c) => fold(`${c.member.firstName} ${c.member.lastName}`).includes(q)) : view.candidates
@@ -316,6 +320,9 @@ export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members
                           <label htmlFor={cb} className="font-medium text-gray-900">{c.member.firstName} {c.member.lastName}</label>
                           {overlap && (
                             <span className="rounded-full bg-amber-50 border border-amber-300 px-2 py-0.5 text-xs font-medium text-amber-900">Chevauchement</span>
+                          )}
+                          {c.absences.length > 0 && (
+                            <span className="rounded-full bg-gray-100 border border-gray-400 px-2 py-0.5 text-xs font-medium text-gray-900 forced-colors:border-[CanvasText]">Absent</span>
                           )}
                         </div>
                         <ul role="list" id={`${cb}-reasons`} className="mt-1 space-y-0.5 text-gray-700">

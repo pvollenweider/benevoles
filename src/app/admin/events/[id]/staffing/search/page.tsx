@@ -94,6 +94,7 @@ export default async function OpenShiftsSearchPage({ params, searchParams }: { p
             registrations={data.registrations}
             invites={data.invites}
             declines={data.declines}
+            absences={data.absences}
             tags={data.tags}
             initialShiftIds={initialShiftIds}
             today={localDay(new Date(), timeZone)}

@@ -47,6 +47,8 @@ type Context = {
   registrations: { volunteerId: string; shiftId: string; status: string }[]
   invites: { volunteerId: string; declined: boolean }[]
   declines: { volunteerId: string; shiftId: string; declinedAt: string }[]
+  /** #1923; absent from an older payload. */
+  absences?: { volunteerId: string; fromDay: string; untilDay: string }[]
   tags: string[]
 }
 
@@ -564,6 +566,7 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
               registrations={context.registrations}
               invites={context.invites}
               declines={context.declines}
+              absences={context.absences}
               tags={context.tags}
               initialShiftIds={[context.shift.id]}
               today={choices[0]?.date ?? day}
