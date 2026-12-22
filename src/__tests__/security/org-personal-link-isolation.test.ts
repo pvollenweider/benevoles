@@ -25,6 +25,7 @@ vi.mock("@/lib/prisma", () => ({
     volunteer: { findFirst: m.volunteerFindFirst, findUnique: m.volunteerFindUnique },
     registration: { findFirst: m.registrationFindFirst, findMany: m.registrationFindMany },
     volunteerAbsence: { findMany: async () => [] },
+    registrationSeries: { count: async () => 0 },
   },
 }))
 vi.mock("@/lib/token-page-guard", () => ({

@@ -132,6 +132,8 @@ export type OrgPageData = {
   calendarFeed: OrgCalendarFeed | null
   /** The person's absences not over yet (#1923), soonest first. */
   absences: AbsenceView[]
+  /** Whether they have regular sign-ups (a live series): the absence texts mention them only then. */
+  hasSeries: boolean
   /** Today in the organisation's zone, "YYYY-MM-DD": the earliest day an absence may start. */
   today: string
 }
@@ -149,6 +151,7 @@ export type OrgPageBuildInput = {
   contactEmail?: string | null
   calendarFeed?: OrgCalendarFeed | null
   absences?: AbsenceView[]
+  hasSeries?: boolean
 }
 
 const LIVE = new Set<string>(LIVE_STATUSES)
@@ -220,6 +223,7 @@ export function buildOrgPageData(input: OrgPageBuildInput): OrgPageData {
     scopeSentence: ORG_SCOPE_SENTENCE(input.organization.name),
     calendarFeed: input.calendarFeed ?? null,
     absences: input.absences ?? [],
+    hasSeries: input.hasSeries ?? false,
     today: todayInZone(input.now, input.timeZone),
   }
 }

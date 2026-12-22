@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { absenceDay } from "@/lib/volunteer-absence-copy"
+import { absenceDay, absenceLineText, type AbsenceLine } from "@/lib/volunteer-absence-copy"
 import type { AbsenceRange } from "@/lib/volunteer-absence"
 
 /**
@@ -12,7 +12,9 @@ import type { AbsenceRange } from "@/lib/volunteer-absence"
 
 export const MEMBER_ABSENCE_TITLE = "Absences"
 export const MEMBER_ABSENCE_INTRO =
-  "Une absence annule, après un aperçu, les inscriptions du membre sur ces dates dans tous les événements. Celles dont le délai d'annulation est passé restent. Un email le prévient s'il a une adresse. Aucun motif n'est demandé."
+  "Libère en une fois les inscriptions du membre sur une période, dans tous les événements, après un aperçu. Aucun motif n'est demandé."
+/** The guide's section, after the intro (critique F11). */
+export const MEMBER_ABSENCE_DOC_LINK = "/doc/gerer-les-membres#enregistrer-labsence-dun-membre-beta"
 export const MEMBER_ABSENCE_EMPTY = "Aucune absence en cours ou à venir."
 export const MEMBER_ABSENCE_OPEN = "Enregistrer une absence"
 export const MEMBER_ABSENCE_OPEN_ANOTHER = "Enregistrer une autre absence"
@@ -41,11 +43,34 @@ export function hourLabel(time: string): string {
 
 export type MemberAbsenceLine = { day: string; eventTitle: string; roleName: string; startTime: string; endTime: string; status?: string }
 
-/** « jeudi 12 mars, 17h–20h, Épicerie, Caisse, confirmé ». */
+/**
+ * One registration of the preview in parts, as the volunteer's (critique F3, F8): « Jeudi 12 mars »,
+ * then « de 17h à 20h », the event, the poste, and the state only when it is not a confirmed place.
+ */
+export function memberAbsenceLineParts(line: MemberAbsenceLine, today: string): AbsenceLine {
+  const day = absenceDay(line.day, today)
+  return {
+    date: `${day.charAt(0).toUpperCase()}${day.slice(1)}`,
+    details: [`de ${hourLabel(line.startTime)} à ${hourLabel(line.endTime)}`, line.eventTitle, line.roleName],
+    status: line.status && line.status !== "active" ? STATUS[line.status] : null,
+  }
+}
+
+/** « Jeudi 12 mars, de 17h à 20h, Épicerie, Caisse ». */
 export function memberAbsenceLine(line: MemberAbsenceLine, today: string): string {
-  const status = line.status ? STATUS[line.status] : undefined
-  return [absenceDay(line.day, today), `${hourLabel(line.startTime)}–${hourLabel(line.endTime)}`, line.eventTitle, line.roleName, status]
-    .filter(Boolean).join(", ")
+  return absenceLineText(memberAbsenceLineParts(line, today))
+}
+
+/** What the absence does besides the cancellations, said first in the preview (Codex). */
+export function memberAbsenceEffects(hasSeries: boolean): string {
+  return hasSeries
+    ? "Pendant ces jours, ses inscriptions régulières n'ajoutent pas de date, aucune place en liste d'attente ne lui est proposée, et l'inscrire demande de confirmer que vous savez qu'il est absent."
+    : "Pendant ces jours, aucune place en liste d'attente ne lui est proposée, et l'inscrire demande de confirmer que vous savez qu'il est absent."
+}
+
+/** Whether the member hears of it (critique F13), said before confirming. */
+export function memberAbsenceEmailLine(memberName: string, hasEmail: boolean): string {
+  return hasEmail ? `${memberName} reçoit un email qui le lui dit.` : "Ce membre n'a pas d'adresse email\u00a0: prévenez-le vous-même."
 }
 
 export function memberAbsenceOrigin(createdByType: string): string {
@@ -53,7 +78,7 @@ export function memberAbsenceOrigin(createdByType: string): string {
 }
 
 export function memberAbsencePreviewTitle(n: number): string {
-  return n === 0 ? "Rien à annuler sur ces dates" : `Ce qui sera annulé (${n})`
+  return n === 0 ? "Rien à annuler sur ces dates" : `Inscriptions qui seront annulées (${n})`
 }
 
 const span = (range: AbsenceRange, today: string) => range.fromDay === range.untilDay

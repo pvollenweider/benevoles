@@ -37,7 +37,7 @@ describe("absencePreview", () => {
     const plan = absencePreview(regs, { fromDay: "2031-03-04", untilDay: "2031-03-11" })
     expect(plan.cancel.map((r) => r.id)).toEqual(["b", "d"])
     expect(plan.keep.map((r) => r.id)).toEqual(["c"])
-    expect(absencePreviewTitle(2)).toBe("Ce qui sera annulé (2)")
+    expect(absencePreviewTitle(2)).toBe("Inscriptions qui seront annulées (2)")
     expect(absencePreviewTitle(0)).toBe("Rien à annuler sur ces dates")
   })
 })
@@ -65,5 +65,38 @@ describe("absencePreviewRange and absenceConfirmWarning", () => {
     expect(absenceConfirmWarning(0)).toBeNull()
     expect(absenceConfirmWarning(1)).toMatch(/^Cette date sera annulée et l'organisation prévenue\. Sa place .+ elle ne revient pas/)
     expect(absenceConfirmWarning(3)).toMatch(/^Ces 3 dates seront annulées/)
+  })
+})
+
+// Second design pass (#1923): the summary under the dates, the effects first, the series only when there are some.
+import { absenceEffects, absenceIntro, absenceLengthSummary, absenceEndDetail as endDetail } from "../volunteer-absence-copy"
+describe("absence summary, effects and series wording", () => {
+  it("sums up the length in words, the year only when it is not this one, and warns past two months", () => {
+    expect(absenceLengthSummary({ fromDay: "2031-03-10", untilDay: "2031-03-31" }, "2031-01-01", "tu")).toEqual({ text: "22 jours, du lundi 10 mars au lundi 31 mars.", warning: null })
+    expect(absenceLengthSummary({ fromDay: "2031-03-10", untilDay: "2031-03-10" }, "2031-01-01", "tu")?.text).toBe("1 jour, le lundi 10 mars.")
+    const long = absenceLengthSummary({ fromDay: "2031-03-10", untilDay: "2032-03-01" }, "2031-01-01", "tu")
+    expect(long?.text).toBe("358 jours, du lundi 10 mars au lundi 1 mars 2032.")
+    expect(long?.warning?.replace(/\u00a0/g, " ")).toBe("Plus de deux mois : vérifie l'année.")
+    expect(absenceLengthSummary({ fromDay: "2031-03-10", untilDay: "2031-06-10" }, "2031-01-01", "vous")?.warning).toMatch(/vérifiez l'année\.$/)
+  })
+  it("says nothing while the dates are incomplete or in the wrong order", () => {
+    expect(absenceLengthSummary({ fromDay: "2031-03-10", untilDay: "" }, "2031-01-01", "tu")).toBeNull()
+    expect(absenceLengthSummary({ fromDay: "2031-03-10", untilDay: "2031-03-01" }, "2031-01-01", "tu")).toBeNull()
+  })
+  it("mentions regular sign-ups only to someone who has some", () => {
+    expect(absenceIntro(false)).not.toMatch(/régulières/)
+    expect(absenceIntro(true)).toMatch(/inscriptions régulières/)
+    expect(absenceEffects(false)).toBe("Pendant ces jours, aucune place en liste d'attente ne t'est proposée.")
+    expect(absenceEffects(true)).toMatch(/inscriptions régulières n'ajoutent pas de date/)
+    expect(endDetail(true, false)).toBe("Elle se termine dès aujourd'hui. Les dates déjà annulées ne reviennent pas.")
+  })
+})
+
+import { absenceSavingStatus } from "../volunteer-absence-copy"
+describe("absenceSavingStatus", () => {
+  it("says how many registrations are being cancelled while saving", () => {
+    expect(absenceSavingStatus(3).replace(/\u00a0/g, " ")).toBe("Enregistrement de l'absence : 3 inscriptions à annuler…")
+    expect(absenceSavingStatus(1).replace(/\u00a0/g, " ")).toBe("Enregistrement de l'absence : 1 inscription à annuler…")
+    expect(absenceSavingStatus(0)).toBe("Enregistrement de l'absence…")
   })
 })

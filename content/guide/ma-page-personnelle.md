@@ -124,7 +124,7 @@ Quand tu annules ton dernier créneau, la page affiche « Toutes tes inscription
 
 Tu pars quelques semaines (voyage, opération, nouveau travail) ? Sur ta page **pour toutes tes inscriptions auprès de l'organisation**, la section **Tes absences** libère toutes tes dates de la période en une fois, au lieu de les annuler une à une.
 
-1. **Indiquer une absence**, puis choisis le premier et le dernier jour (jours compris, un an au plus). Aucun motif n'est demandé.
+1. **Indiquer une absence**, puis choisis le premier et le dernier jour (jours compris, un an au plus). Aucun motif n'est demandé. La durée s'affiche sous les deux dates ; au-delà de deux mois, un rappel t'invite à vérifier l'année. Depuis la liste de tes créneaux, le lien **Indiquer une absence** mène directement à cette section.
 2. **Voir ce qui sera annulé** liste les créneaux de la période, de tous les événements de l'organisation, avec leur date, leur heure, l'événement et le poste. Ceux dont le délai d'annulation est passé sont listés à part : ils restent, préviens l'organisation pour ceux-là.
 3. **Confirmer l'absence** annule les autres, exactement comme si tu les annulais un par un : la place est proposée à la liste d'attente, l'organisation est prévenue, et tu reçois l'email qui confirme les annulations (un par événement).
 

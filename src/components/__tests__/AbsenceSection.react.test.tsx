@@ -39,6 +39,7 @@ const base: OrgPageData = {
   scopeSentence: "Ce lien donne accès à toutes tes inscriptions auprès de Épicerie solidaire et permet de les modifier. Ne le partage pas.",
   calendarFeed: null,
   absences: [],
+  hasSeries: true,
   today: "2031-03-01",
 }
 
@@ -103,11 +104,16 @@ describe("AbsenceSection on the organisation page", () => {
     openForm()
     setDates("2031-03-10", "2031-04-15")
     fireEvent.click(screen.getByRole("button", { name: "Voir ce qui sera annulé" }))
-    const title = screen.getByRole("heading", { level: 3, name: "Ce qui sera annulé (1)" })
+    const title = screen.getByRole("heading", { level: 3, name: "Inscriptions qui seront annulées (1)" })
     await waitFor(() => expect(title).toHaveFocus())
-    expect(within(section()).getByText(/Mardi 11 mars 2031, de 17h à 20h, Épicerie, Caisse, confirmé/)).toBeInTheDocument()
+    // The date on its line, then the rest; a confirmed place says no state (critique F3).
+    const items = within(screen.getByRole("list", { name: "Inscriptions qui seront annulées (1)" })).getAllByRole("listitem")
+    expect(items).toHaveLength(1)
+    expect(within(items[0]).getByText("Mardi 11 mars 2031")).toHaveClass("font-semibold")
+    expect(items[0]).toHaveTextContent(/de 17h à 20h.*Épicerie.*Caisse/)
+    expect(items[0]).not.toHaveTextContent(/confirmé/)
     expect(within(section()).getByRole("heading", { level: 4, name: "Restent : délai d'annulation passé" })).toBeInTheDocument()
-    expect(within(section()).getByText(/Vendredi 14 mars 2031, de 17h à 20h, Bar du vendredi/)).toBeInTheDocument()
+    expect(within(section()).getByText("Vendredi 14 mars 2031")).toBeInTheDocument()
     expect(within(section()).queryByText(/Mardi 4 mars|22 avril/)).toBeNull()
   })
 
@@ -183,5 +189,23 @@ describe("AbsenceSection on the organisation page", () => {
     expect(screen.getByLabelText("Du")).toHaveAttribute("readonly")
     expect(screen.getByText("L'absence a commencé : seule la fin peut changer.")).toBeInTheDocument()
     await waitFor(() => expect(screen.getByLabelText("Au")).toHaveFocus())
+  })
+
+  // Second design pass: a way in from the list, and the length said once the dates settle.
+  it("leads from the list to the absences heading, without opening the form", () => {
+    render(<OrgPersonalPage token="tok" data={base} />)
+    fireEvent.click(screen.getByRole("link", { name: "Indiquer une absence" }))
+    expect(screen.getByRole("heading", { level: 2, name: "Tes absences" })).toHaveFocus()
+    expect(screen.queryByLabelText("Du")).toBeNull()
+  })
+
+  it("sums up the dates in a status line once they settle, with a warning past two months", async () => {
+    render(<OrgPersonalPage token="tok" data={base} />)
+    openForm()
+    setDates("2031-03-10", "2031-03-31")
+    const status = within(section()).getByRole("status")
+    await waitFor(() => expect(status).toHaveTextContent("22 jours, du lundi 10 mars au lundi 31 mars."), { timeout: 2000 })
+    setDates("2031-03-10", "2032-03-01")
+    await waitFor(() => expect(status).toHaveTextContent(/Plus de deux mois\s:\svérifie l'année\./), { timeout: 2000 })
   })
 })

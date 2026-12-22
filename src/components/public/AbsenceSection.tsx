@@ -3,14 +3,16 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useLayoutEffect, useState } from "react"
+import { useEffect, useLayoutEffect, useState } from "react"
+import AbsenceLineItem from "@/components/AbsenceLineItem"
+import DocMoreLink from "@/components/DocMoreLink"
 import { focusFirstAvailable, type FocusCandidate } from "@/lib/focus-return"
 import {
   ABSENCE_RANGE_ERRORS, absenceLastDay, absencesOverlap, checkAbsenceRange,
   type AbsenceRange, type AbsenceView,
 } from "@/lib/volunteer-absence"
-import { absenceConfirmWarning, absencePreviewRange,
-  ABSENCE_BACK_BUTTON, ABSENCE_CLOSE_BUTTON, ABSENCE_CONFIRM_BUTTON, ABSENCE_HINT, ABSENCE_INTRO,
+import { ABSENCE_DOC_LINK, absenceEffects, absenceIntro, absenceSavingStatus, absenceLengthSummary, absenceLineText, type AbsenceLine, absenceConfirmWarning, absencePreviewRange,
+  ABSENCE_BACK_BUTTON, ABSENCE_CLOSE_BUTTON, ABSENCE_CONFIRM_BUTTON, ABSENCE_HINT, 
   ABSENCE_KEEP_CONTACT, ABSENCE_KEEP_TITLE, ABSENCE_OPEN_ANOTHER_BUTTON, ABSENCE_OPEN_BUTTON, ABSENCE_PREVIEW_BUTTON,
   ABSENCE_PREVIEW_EMPTY, ABSENCE_SECTION_TITLE, absenceEndButton, absenceEndDetail,
   absenceEndedMessage, absenceEndQuestion, absencePreview, absencePreviewTitle, absenceRangeLabel,
@@ -24,8 +26,10 @@ type Props<R extends Registration> = {
   today: string
   initialAbsences: AbsenceView[]
   registrations: readonly R[]
-  /** One line for a registration in the preview: date, time, event, poste, state. */
-  describe: (reg: R) => string
+  /** A registration in the preview: date, then time, event, poste, and the state when not a place. */
+  line: (reg: R) => AbsenceLine
+  /** Whether the person has regular sign-ups (a series): only then are they mentioned. */
+  hasSeries?: boolean
   renewed: boolean
   contactEmail: string | null
   /** The registrations the server cancelled: removed from the page's list. */
@@ -69,7 +73,7 @@ const field = "input mt-1 min-h-11 !text-base aria-[invalid=true]:!border-red-70
  * the result, or the field that has an error; never a live region on top, which would say it twice.
  */
 export default function AbsenceSection<R extends Registration>({
-  token, today, initialAbsences, registrations, describe, renewed, contactEmail, onCancelled,
+  token, today, initialAbsences, registrations, line, hasSeries = false, renewed, contactEmail, onCancelled,
 }: Props<R>) {
   const [absences, setAbsences] = useState(initialAbsences)
   const [step, setStep] = useState<Step>({ kind: "closed" })
@@ -80,6 +84,7 @@ export default function AbsenceSection<R extends Registration>({
   const [result, setResult] = useState<{ text: string; kept: string[]; error?: boolean } | null>(null)
   const [ending, setEnding] = useState<string | null>(null)
   const [focusRequest, setFocusRequest] = useState<FocusCandidate[] | null>(null)
+  const [summary, setSummary] = useState<{ text: string; warning: string | null } | null>(null)
 
   useLayoutEffect(() => {
     if (!focusRequest) return
@@ -91,6 +96,11 @@ export default function AbsenceSection<R extends Registration>({
   const editing = step.kind !== "closed" && step.absenceId ? absences.find((a) => a.id === step.absenceId) ?? null : null
   const startedEdit = !!editing && absenceStarted(editing, today)
   const fromValue = startedEdit && editing ? editing.fromDay : from
+  // Settles before it is said: a native date field changes with every digit typed.
+  useEffect(() => {
+    const id = setTimeout(() => setSummary(step.kind === "form" ? absenceLengthSummary({ fromDay: fromValue, untilDay: until }, today, "tu") : null), 700)
+    return () => clearTimeout(id)
+  }, [fromValue, until, today, step.kind])
   const disabled = renewed
 
   function open(absence: AbsenceView | null) {
@@ -180,7 +190,7 @@ export default function AbsenceSection<R extends Registration>({
     const saved = answer.absence
     const cancelledIds = answer.cancelledIds ?? []
     const keptIds = new Set((answer.kept ?? []).map((k) => k.registrationId))
-    const kept = registrations.filter((r) => keptIds.has(r.id)).map(describe)
+    const kept = registrations.filter((r) => keptIds.has(r.id)).map((r) => absenceLineText(line(r)))
     const text = absenceSavedMessage(saved, today, cancelledIds.length, keptIds.size, !!step.absenceId)
     setAbsences((rows) => [...rows.filter((a) => a.id !== saved.id), saved].sort((a, b) => a.fromDay.localeCompare(b.fromDay)))
     setStep({ kind: "closed" })
@@ -294,7 +304,7 @@ export default function AbsenceSection<R extends Registration>({
                     className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 space-y-2"
                   >
                     <p id={`org-absence-confirm-title-${absence.id}`} className="text-sm font-medium text-red-800">{absenceEndQuestion(started)}</p>
-                    <p id={`org-absence-confirm-desc-${absence.id}`} className="text-sm text-red-800">{absenceEndDetail(started)}</p>
+                    <p id={`org-absence-confirm-desc-${absence.id}`} className="text-sm text-red-800">{absenceEndDetail(started, hasSeries)}</p>
                     <div className="flex gap-2 pt-1">
                       <button
                         type="button"
@@ -319,7 +329,8 @@ export default function AbsenceSection<R extends Registration>({
 
       {step.kind === "closed" && (
         <>
-          {absences.length === 0 && <p className="text-sm text-gray-700 mt-2 max-w-prose">{ABSENCE_INTRO}</p>}
+          {absences.length === 0 && <p className="text-sm text-gray-700 mt-2 max-w-prose">{absenceIntro(hasSeries)}</p>}
+          <p className="text-sm mt-1"><DocMoreLink href={ABSENCE_DOC_LINK} about="les absences" /></p>
           {!disabled && (
             <button id={OPEN_ID} type="button" onClick={() => open(null)} aria-disabled={busy || undefined} className={`mt-3 ${secondaryButton}`}>
               {absences.length === 0 ? ABSENCE_OPEN_BUTTON : ABSENCE_OPEN_ANOTHER_BUTTON}
@@ -370,6 +381,10 @@ export default function AbsenceSection<R extends Registration>({
               {errors.until && <p id={`${UNTIL_ID}-error`} className="text-sm text-red-800 mt-1">Erreur : {errors.until}</p>}
             </div>
           </fieldset>
+          {/* The length and the range in words, said once the dates settle (critique F6). */}
+          <p role="status" className="text-sm text-gray-800 empty:hidden">
+            {summary && <>{summary.text}{summary.warning && <> <span className="block font-semibold text-gray-900">{summary.warning}</span></>}</>}
+          </p>
           {/* No live region: the focus goes to « Du », whose description reads this (said once). */}
           <p id="org-absence-form-error" className="text-sm text-red-800 empty:hidden">{errors.form ? `Erreur : ${errors.form}` : ""}</p>
           <div className="flex flex-wrap gap-2">
@@ -382,10 +397,11 @@ export default function AbsenceSection<R extends Registration>({
       {step.kind === "preview" && plan && (
         <div className="mt-3 space-y-3">
           <p id={`${PREVIEW_TITLE_ID}-range`} className="text-sm font-semibold text-gray-900">{absencePreviewRange(step.range, today, step.absenceId !== null)}</p>
-          <h3 id={PREVIEW_TITLE_ID} tabIndex={-1} aria-describedby={`${PREVIEW_TITLE_ID}-range`} className="text-base font-semibold text-gray-900 focus:outline-none">{absencePreviewTitle(plan.cancel.length)}</h3>
+          <p id={`${PREVIEW_TITLE_ID}-effects`} className="text-sm text-gray-800">{absenceEffects(hasSeries)}</p>
+          <h3 id={PREVIEW_TITLE_ID} tabIndex={-1} aria-describedby={`${PREVIEW_TITLE_ID}-range ${PREVIEW_TITLE_ID}-effects`} className="text-base font-semibold text-gray-900 focus:outline-none">{absencePreviewTitle(plan.cancel.length)}</h3>
           {plan.cancel.length > 0 ? (
-            <ul role="list" className="list-disc pl-5 space-y-1 text-sm text-gray-900">
-              {plan.cancel.map((reg) => <li key={reg.id}>{describe(reg)}</li>)}
+            <ul role="list" aria-labelledby={PREVIEW_TITLE_ID} className="list-disc pl-5 space-y-2 text-sm">
+              {plan.cancel.map((reg) => <AbsenceLineItem key={reg.id} line={line(reg)} />)}
             </ul>
           ) : (
             <p className="text-sm text-gray-700">{ABSENCE_PREVIEW_EMPTY}</p>
@@ -393,19 +409,20 @@ export default function AbsenceSection<R extends Registration>({
           {plan.keep.length > 0 && (
             <div>
               <h4 className="text-sm font-semibold text-gray-900">{ABSENCE_KEEP_TITLE}</h4>
-              <ul role="list" className="mt-1 list-disc pl-5 space-y-1 text-sm text-gray-900">
-                {plan.keep.map((reg) => <li key={reg.id}>{describe(reg)}</li>)}
+              <ul role="list" className="mt-1 list-disc pl-5 space-y-2 text-sm">
+                {plan.keep.map((reg) => <AbsenceLineItem key={reg.id} line={line(reg)} />)}
               </ul>
               <p className="text-sm text-gray-700 mt-1">{ABSENCE_KEEP_CONTACT}</p>
             </div>
           )}
-          {absenceConfirmWarning(plan.cancel.length) && <p className="text-sm text-gray-800">{absenceConfirmWarning(plan.cancel.length)}</p>}
+          {absenceConfirmWarning(plan.cancel.length) && <p id={`${PREVIEW_TITLE_ID}-warning`} className="text-sm text-gray-800">{absenceConfirmWarning(plan.cancel.length)}</p>}
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={confirm} aria-disabled={busy || undefined} aria-busy={busy || undefined} className={primaryButton}>
+            <button type="button" onClick={confirm} aria-describedby={plan.cancel.length > 0 ? `${PREVIEW_TITLE_ID}-warning` : undefined} aria-disabled={busy || undefined} aria-busy={busy || undefined} className={primaryButton}>
               {busy ? "Enregistrement…" : ABSENCE_CONFIRM_BUTTON}
             </button>
             <button type="button" onClick={back} aria-disabled={busy || undefined} className={quietButton}>{ABSENCE_BACK_BUTTON}</button>
           </div>
+          <p role="status" className="text-sm text-gray-700 empty:hidden">{busy ? absenceSavingStatus(plan.cancel.length) : ""}</p>
         </div>
       )}
     </section>

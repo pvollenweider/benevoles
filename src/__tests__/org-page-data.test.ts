@@ -13,7 +13,7 @@ vi.mock("react", async (importOriginal) => {
   const identity = <T,>(fn: T) => fn
   return { ...actual, cache: identity, default: { ...actual, cache: identity } }
 })
-vi.mock("@/lib/prisma", () => ({ prisma: { registration: { findMany: m.registrationFindMany }, volunteerAbsence: { findMany: async () => [] } } }))
+vi.mock("@/lib/prisma", () => ({ prisma: { registration: { findMany: m.registrationFindMany }, volunteerAbsence: { findMany: async () => [] }, registrationSeries: { count: async () => 0 } } }))
 vi.mock("@/lib/token-page-guard", () => ({
   guardTokenLookup: m.guardTokenLookup,
   pageClient: async () => ({ headers: new Headers() }),

@@ -8,6 +8,7 @@ import Link from "next/link"
 import OrgPageFooter from "@/components/OrgPageFooter"
 import CalendarSubscribeCard from "@/components/public/CalendarSubscribeCard"
 import AbsenceSection from "@/components/public/AbsenceSection"
+import type { AbsenceLine } from "@/lib/volunteer-absence-copy"
 import { calendarCard, ORG_CALENDAR_CARD_DESCRIPTION, ORG_CALENDAR_RENEWED_NOTICE } from "@/lib/calendar-card-copy"
 import { fmtRange } from "@/lib/gantt-utils"
 import { dayLabelWithYear, spokenTimeRange } from "@/lib/spoken-time"
@@ -53,9 +54,9 @@ function spokenTime(reg: OrgPageRegistration): string {
   return spokenTimeRange(reg.shift.startTime, reg.shift.endTime)
 }
 
-/** One line of the absence preview (#1923): date, time in words, event, poste, state. */
-function absenceLine(reg: OrgPageRegistration): string {
-  return `${dateLabel(reg.shift.date)}, ${spokenTime(reg)}, ${reg.event.title}, ${roleOf(reg)}, ${reg.statusLabel.toLowerCase()}`
+/** One line of the absence preview (#1923): date, time in words, event, poste, and the state when it is not a place. */
+function absenceLine(reg: OrgPageRegistration): AbsenceLine {
+  return { date: dateLabel(reg.shift.date), details: [spokenTime(reg), reg.event.title, roleOf(reg)], status: reg.status === "active" ? null : reg.statusLabel.toLowerCase() }
 }
 
 /**
@@ -259,6 +260,23 @@ export default function OrgPersonalPage({ token, data }: Props) {
           ) : (
             <section aria-labelledby="org-list-title" className="bg-white rounded-xl border border-gray-200 p-4">
               <h2 id="org-list-title" tabIndex={-1} className="text-lg font-bold text-gray-900 focus:outline-none">Tous tes créneaux à venir</h2>
+              {/* A way to the absences, which replace many « Annuler » at once (critique F5): a link
+                  that moves the focus to their heading, never one that opens the form. */}
+              {!renewed && <p className="text-sm text-gray-700 mt-1">
+                Tu pars quelque temps ?{" "}
+                <a
+                  href="#org-absence"
+                  onClick={(e) => {
+                    const title = document.getElementById("org-absence-title")
+                    if (!title) return
+                    e.preventDefault()
+                    title.focus()
+                  }}
+                  className="inline-block py-0.5 font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                >
+                  Indiquer une absence
+                </a>
+              </p>}
               <ul role="list" className="mt-3 space-y-3">
                 {all.map((reg, index) => (
                   <Fragment key={reg.id}>
@@ -290,7 +308,8 @@ export default function OrgPersonalPage({ token, data }: Props) {
             today={data.today}
             initialAbsences={data.absences}
             registrations={registrations}
-            describe={absenceLine}
+            line={absenceLine}
+            hasSeries={data.hasSeries}
             renewed={renewed}
             contactEmail={data.contactEmail}
             onCancelled={(ids) => {

@@ -11,16 +11,16 @@ describe("member absence copy (#1923, lot 5c)", () => {
     expect(hourLabel("17:00")).toBe("17h")
     expect(hourLabel("16:30")).toBe("16h30")
     expect(memberAbsenceLine({ day: "2031-03-11", eventTitle: "Épicerie", roleName: "Caisse", startTime: "17:00", endTime: "20:00", status: "requested" }, today))
-      .toBe("mardi 11 mars, 17h–20h, Épicerie, Caisse, demande en attente")
+      .toBe("Mardi 11 mars, de 17h à 20h, Épicerie, Caisse, demande en attente")
     expect(memberAbsenceLine({ day: "2032-01-06", eventTitle: "Bar", roleName: "Bar", startTime: "19:00", endTime: "23:30" }, today))
-      .toBe("mardi 6 janvier 2032, 19h–23h30, Bar, Bar")
+      .toBe("Mardi 6 janvier 2032, de 19h à 23h30, Bar, Bar")
   })
 
   it("says who wrote the absence and what the preview finds", () => {
     expect(memberAbsenceOrigin("admin")).toBe("Enregistrée par l'organisation")
     expect(memberAbsenceOrigin("volunteer")).toBe("Indiquée par le membre")
     expect(memberAbsencePreviewTitle(0)).toBe("Rien à annuler sur ces dates")
-    expect(memberAbsencePreviewTitle(3)).toBe("Ce qui sera annulé (3)")
+    expect(memberAbsencePreviewTitle(3)).toBe("Inscriptions qui seront annulées (3)")
     expect(memberAbsenceEndQuestion(true, "Lukas Meier")).toBe("Terminer aujourd'hui l'absence de Lukas Meier ?")
   })
 
@@ -40,5 +40,21 @@ describe("memberAbsenceConfirmWarning", () => {
     expect(memberAbsenceConfirmWarning(0)).toBeNull()
     expect(memberAbsenceConfirmWarning(1)?.replace(/\u00a0/g, " ")).toBe("Cette inscription sera annulée : sa place pourra être reprise, elle ne revient pas si vous supprimez l'absence ensuite.")
     expect(memberAbsenceConfirmWarning(4)).toMatch(/^Ces 4 inscriptions seront annulées/)
+  })
+})
+
+import { memberAbsenceEffects, memberAbsenceEmailLine, memberAbsenceLineParts } from "../member-absence-copy"
+describe("member absence preview, second design pass (#1923)", () => {
+  it("says whether the member hears of it", () => {
+    expect(memberAbsenceEmailLine("Lukas Meier", true)).toBe("Lukas Meier reçoit un email qui le lui dit.")
+    expect(memberAbsenceEmailLine("Lukas Meier", false).replace(/\u00a0/g, " ")).toBe("Ce membre n'a pas d'adresse email : prévenez-le vous-même.")
+  })
+  it("leads with the effects, the series only when there are some", () => {
+    expect(memberAbsenceEffects(false)).not.toMatch(/régulières/)
+    expect(memberAbsenceEffects(true)).toMatch(/^Pendant ces jours, ses inscriptions régulières/)
+  })
+  it("splits a line: date first, no state for a confirmed place", () => {
+    expect(memberAbsenceLineParts({ day: "2031-03-11", eventTitle: "Épicerie", roleName: "Caisse", startTime: "17:00", endTime: "20:00", status: "active" }, "2031-01-01"))
+      .toEqual({ date: "Mardi 11 mars", details: ["de 17h à 20h", "Épicerie", "Caisse"], status: null })
   })
 })

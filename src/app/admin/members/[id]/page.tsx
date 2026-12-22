@@ -73,6 +73,8 @@ export default async function MemberActivityPage({ params }: { params: Promise<{
   // Long absences (#1923, lot 5c): none for an erased or absorbed record, which has no future.
   const now = new Date()
   const absences = !erased && !merged ? await currentAbsences({ volunteerId: member.id, organizationId: ctx.organizationId }, timeZone, now) : []
+  // Regular sign-ups are mentioned in the absence texts only for a member who has some (#1923).
+  const hasSeries = !erased && !merged && (await ctx.db.registrationSeries.count({ where: { volunteerId: member.id, status: { in: ["active", "pending"] } } })) > 0
 
   return (
     <div className="space-y-6 max-w-2xl">
@@ -137,7 +139,7 @@ export default async function MemberActivityPage({ params }: { params: Promise<{
         </div>}
       </div>
       {!erased && !merged && (
-        <MemberAbsences memberId={member.id} memberName={`${member.firstName} ${member.lastName}`} today={todayInZone(now, timeZone)} initialAbsences={absences} />
+        <MemberAbsences memberId={member.id} memberName={`${member.firstName} ${member.lastName}`} today={todayInZone(now, timeZone)} initialAbsences={absences} hasEmail={!!member.email} hasSeries={hasSeries} />
       )}
       <h2 id="chronologie" className="sr-only">Chronologie</h2>
       {facts.length === 0 ? (

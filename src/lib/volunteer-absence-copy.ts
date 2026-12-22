@@ -3,7 +3,7 @@
 
 import { dayLabel } from "@/lib/spoken-time"
 import { plural } from "@/lib/plural"
-import type { AbsenceRange } from "@/lib/volunteer-absence"
+import { absenceLengthDays, type AbsenceRange } from "@/lib/volunteer-absence"
 
 /**
  * The words of the « Tes absences » section of the organisation-wide personal page (#1923), and
@@ -12,7 +12,10 @@ import type { AbsenceRange } from "@/lib/volunteer-absence"
  */
 
 export const ABSENCE_SECTION_TITLE = "Tes absences"
-export const ABSENCE_INTRO = "Tu pars quelque temps ? Indique tes dates : tes inscriptions de cette période sont annulées en une fois, et tes inscriptions régulières n'ajoutent pas de date tant que dure l'absence."
+/** The section's intro; the regular sign-ups only for someone who has some (critique F7). */
+export function absenceIntro(hasSeries: boolean): string {
+  return `Tu pars quelque temps ? Indique tes dates : tes inscriptions de cette période sont annulées en une fois${hasSeries ? ", et tes inscriptions régulières n'ajoutent pas de date tant que dure l'absence" : ""}.`
+}
 export const ABSENCE_OPEN_BUTTON = "Indiquer une absence"
 export const ABSENCE_OPEN_ANOTHER_BUTTON = "Indiquer une autre absence"
 export const ABSENCE_HINT = "Jours compris. Aucun motif à donner."
@@ -60,9 +63,9 @@ export function absenceEndQuestion(started: boolean): string {
 }
 
 /** What ending or deleting does, said before it is done. */
-export function absenceEndDetail(started: boolean): string {
+export function absenceEndDetail(started: boolean, hasSeries = true): string {
   const first = started ? "Elle se termine dès aujourd'hui." : "Elle est retirée."
-  return `${first} Les dates déjà annulées ne reviennent pas ; tes inscriptions régulières peuvent de nouveau ajouter des dates sur cette période.`
+  return `${first} Les dates déjà annulées ne reviennent pas${hasSeries ? " ; tes inscriptions régulières peuvent de nouveau ajouter des dates sur cette période" : ""}.`
 }
 
 /**
@@ -98,7 +101,7 @@ export function absencePreview<R extends PreviewRegistration>(registrations: rea
 }
 
 export function absencePreviewTitle(count: number): string {
-  return count === 0 ? "Rien à annuler sur ces dates" : `Ce qui sera annulé (${count})`
+  return count === 0 ? "Rien à annuler sur ces dates" : `Inscriptions qui seront annulées (${count})`
 }
 
 export const ABSENCE_PREVIEW_EMPTY = "Aucune inscription sur ces dates. L'absence est quand même notée : tes inscriptions régulières n'ajouteront pas de date pendant cette période."
@@ -123,6 +126,47 @@ export function absenceSavedMessage(range: AbsenceRange, today: string, cancelle
 export const ABSENCE_DOC_LINK = "/doc/ma-page-personnelle#indiquer-une-absence-beta"
 /** Before the reminder, so it does not rest on the colour of its box (WCAG 1.4.1). */
 export const SIGNUP_ABSENCE_PREFIX = "Attention\u00a0: "
+
+/**
+ * One registration of an absence preview, in parts (critique F3): the date on its own line, then
+ * the hours, event and poste, and the state only when it is not a confirmed place.
+ */
+export type AbsenceLine = { date: string; details: string[]; status?: string | null }
+
+/** The same in one sentence, for a list the page says in words (the dates that stay). */
+export function absenceLineText(line: AbsenceLine): string {
+  return [line.date, ...line.details, line.status].filter(Boolean).join(", ")
+}
+
+/**
+ * What an absence does besides the cancellations, said first in the preview (Codex, 2026-12-22):
+ * no series date, no waiting-list offer; never « no reminder », a deliberate sign-up keeps its own.
+ */
+export function absenceEffects(hasSeries: boolean): string {
+  return hasSeries
+    ? "Pendant ces jours, tes inscriptions régulières n'ajoutent pas de date et aucune place en liste d'attente ne t'est proposée."
+    : "Pendant ces jours, aucune place en liste d'attente ne t'est proposée."
+}
+
+/** Said while the confirmation is saved (critique F10): cancelling many dates takes a moment. */
+export function absenceSavingStatus(count: number): string {
+  return count > 0 ? `Enregistrement de l'absence : ${plural(count, "inscription", "inscriptions")} à annuler…`.replace(" : ", "\u00a0: ") : "Enregistrement de l'absence…"
+}
+
+/** Over two months, the year is worth a look (critique F6): a warning, never a refusal. */
+export const ABSENCE_LONG_DAYS = 60
+
+/**
+ * The live summary under the two dates (critique F6): the length and the range in words, and a
+ * warning past two months. Null while the range is not complete and in order.
+ */
+export function absenceLengthSummary(range: { fromDay: string; untilDay: string }, today: string, you: "tu" | "vous"): { text: string; warning: string | null } | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(range.fromDay) || !/^\d{4}-\d{2}-\d{2}$/.test(range.untilDay) || range.untilDay < range.fromDay) return null
+  const days = absenceLengthDays(range)
+  const words = absenceRangeLabel(range, today)
+  const text = `${plural(days, "jour", "jours")}, ${words.charAt(0).toLowerCase()}${words.slice(1)}.`
+  return { text, warning: days > ABSENCE_LONG_DAYS ? `Plus de deux mois\u00a0: ${you === "tu" ? "vérifie" : "vérifiez"} l'année.` : null }
+}
 
 /** The days of a sign-up that fall in one of the person's absences (#1923), by absence. */
 export type SignupAbsenceHit = AbsenceRange & { days: string[] }
