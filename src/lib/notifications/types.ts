@@ -65,6 +65,7 @@ export type NotificationKind =
   | "series_recap"
   | "series_confirm"
   | "series_digest"
+  | "absence_recorded"
 
 /** Delivery attempts before the outbox gives up (5 min, 10, 20, 40, 80 between them). */
 export const MAX_ATTEMPTS = 6

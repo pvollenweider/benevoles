@@ -81,6 +81,7 @@ export const ADMIN_EMAIL_KINDS: ReadonlySet<NotificationKind> = new Set<Notifica
  * operator. Listed explicitly so a new kind must be classified here or in ADMIN_EMAIL_KINDS.
  */
 export const NOT_ADMIN_EMAIL_KINDS: ReadonlySet<NotificationKind> = new Set<NotificationKind>([
+  "absence_recorded",
   "availability_request",
   "manual_reminder",
   "member_invite",

@@ -12,7 +12,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest"
 
 import { prisma } from "@/lib/prisma"
 import { materializeSeries } from "@/lib/registration-series-server"
-import { endAbsence, saveAbsence, currentAbsences } from "@/lib/volunteer-absence-server"
+import { endAbsence, saveAbsence, currentAbsences, previewAbsence } from "@/lib/volunteer-absence-server"
 import { registrationToken } from "@/lib/token-vault"
 import { generateToken } from "@/lib/utils"
 
@@ -36,6 +36,7 @@ describe.skipIf(!url)("long absences on Postgres (#1923)", () => {
   afterAll(async () => {
     for (const id of [orgId, otherOrgId]) {
       await prisma.notificationOutbox.deleteMany({ where: { organizationId: id } })
+      await prisma.orgLog.deleteMany({ where: { organizationId: id } })
       await prisma.event.deleteMany({ where: { organizationId: id } })
       await prisma.volunteer.deleteMany({ where: { organizationId: id } })
       await prisma.organization.deleteMany({ where: { id } })
@@ -149,5 +150,62 @@ describe.skipIf(!url)("long absences on Postgres (#1923)", () => {
     const row = await prisma.volunteerAbsence.findUniqueOrThrow({ where: { id: saved.absence.id } })
     expect(row.untilDay.toISOString().slice(0, 10)).toBe("2031-03-09")
     expect(await currentAbsences(owner, TZ, later)).toEqual([])
+  })
+
+  // Lot 5c: the organisation records the absence for the person.
+  it("previews then records for the person: same rules, logged as the organiser's, one email instead of the per-event ones", async () => {
+    const marie = await member(orgId)
+    const owner = { volunteerId: marie.id, organizationId: orgId }
+    const grocery = await event(orgId, "Épicerie")
+    const strict = await event(orgId, "Distribution", 7)
+    const goes = await register(grocery.id, (await shift(grocery.id, "2031-03-11")).id, marie.id)
+    const stays = await register(strict.id, (await shift(strict.id, "2031-03-05")).id, marie.id)
+    const raw = { fromDay: "2031-03-02", untilDay: "2031-03-31" }
+
+    const preview = await previewAbsence({ owner, raw, timeZone: TZ, now: NOW })
+    expect(preview).toMatchObject({
+      kind: "preview", range: raw,
+      cancel: [{ registrationId: goes.id, day: "2031-03-11", eventTitle: "Épicerie", roleName: "Caisse", startTime: "17:00", endTime: "20:00" }],
+      keep: [{ registrationId: stays.id, day: "2031-03-05", eventTitle: "Distribution" }],
+    })
+    // The preview writes nothing.
+    expect(await currentAbsences(owner, TZ, NOW)).toEqual([])
+    expect(await statusOf(goes.id)).toBe("active")
+
+    const out = await saveAbsence({ owner, raw, actor: { type: "admin", id: "admin-int-1" }, timeZone: TZ, now: NOW })
+    expect(out).toMatchObject({ kind: "saved", cancelled: 1, cancelledIds: [goes.id], absence: { createdByType: "admin" } })
+    expect(await statusOf(goes.id)).toBe("cancelled")
+    expect(await statusOf(stays.id)).toBe("active")
+    const row = await prisma.volunteerAbsence.findFirstOrThrow({ where: owner, select: { createdById: true } })
+    expect(row.createdById).toBe("admin-int-1")
+
+    // The withdrawal is the organiser's in the event log; no per-event confirmation to the person,
+    // one absence email listing what went and what stays.
+    const log = await prisma.eventLog.findFirstOrThrow({ where: { entityId: goes.id, action: "registration.cancelled" }, select: { actorType: true, actorId: true } })
+    expect(log).toEqual({ actorType: "admin", actorId: "admin-int-1" })
+    const confirmations = await prisma.notificationOutbox.count({ where: { organizationId: orgId, dedupeKey: { startsWith: "registration_withdrawn:", contains: marie.id } } })
+    expect(confirmations).toBe(0)
+    const mails = await prisma.notificationOutbox.findMany({ where: { organizationId: orgId, dedupeKey: { startsWith: `absence_recorded:${marie.id}:` } }, select: { payload: true } })
+    expect(mails).toHaveLength(1)
+    expect((mails[0].payload as { data: Record<string, unknown> }).data).toMatchObject({
+      fromDay: "2031-03-02", untilDay: "2031-03-31", changed: false,
+      cancelled: [{ day: "2031-03-11", eventTitle: "Épicerie" }],
+      kept: [{ day: "2031-03-05", eventTitle: "Distribution" }],
+    })
+    expect(typeof (mails[0].payload as { data: { orgToken?: unknown } }).data.orgToken).toBe("string")
+
+    // Chronology facts: recorded by the organiser, then ended by the person.
+    const absenceId = out.kind === "saved" ? out.absence.id : ""
+    expect(await endAbsence(owner, absenceId, TZ, NOW)).toBe(true)
+    const facts = await prisma.orgLog.findMany({ where: { organizationId: orgId, entityId: marie.id }, orderBy: { createdAt: "asc" }, select: { action: true, actorType: true, actorId: true, changes: true } })
+    expect(facts).toEqual([
+      { action: "member.absence_recorded", actorType: "admin", actorId: "admin-int-1", changes: { fromDay: { from: null, to: "2031-03-02" }, untilDay: { from: null, to: "2031-03-31" } } },
+      { action: "member.absence_deleted", actorType: "volunteer", actorId: marie.id, changes: { fromDay: { from: "2031-03-02", to: null }, untilDay: { from: "2031-03-31", to: null } } },
+    ])
+  })
+
+  it("previews nothing for a member of another organisation", async () => {
+    const stranger = await member(otherOrgId)
+    expect(await previewAbsence({ owner: { volunteerId: stranger.id, organizationId: orgId }, raw: { fromDay: "2031-03-10", untilDay: "2031-03-20" }, timeZone: TZ, now: NOW })).toEqual({ kind: "not_found" })
   })
 })

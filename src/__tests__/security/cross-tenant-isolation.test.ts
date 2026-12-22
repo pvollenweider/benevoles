@@ -3592,3 +3592,62 @@ describe("Series of an event — cross-tenant isolation (#1921)", () => {
     expect(extraA.registrationSeries.findFirst).toHaveBeenCalledWith({ where: { id: "ser-b", eventId: "evt-a" }, select: { id: true, status: true } })
   })
 })
+
+vi.mock("@/lib/volunteer-absence-server", () => ({
+  currentAbsences: vi.fn().mockResolvedValue([]),
+  previewAbsence: vi.fn(),
+  saveAbsence: vi.fn(),
+  endAbsence: vi.fn().mockResolvedValue(false),
+}))
+
+describe("Long absences, organisation side — cross-tenant isolation (#1923, lot 5c)", () => {
+  beforeEach(() => vi.clearAllMocks())
+  const memberParams = (id: string) => ({ params: Promise.resolve({ id }) })
+  const ADMIN_A = { user: { ...SESSION_A.user, id: "admin-a" } }
+  /** The org-scoped client: it never sees a member of org B. */
+  function scopedDb(visible: string | null) {
+    const db = {
+      organization: { findUnique: vi.fn().mockResolvedValue({ timeZone: "Europe/Zurich" }) },
+      volunteer: { findFirst: vi.fn(async ({ where }: { where: { id: string } }) => (where.id === visible ? { id: visible } : null)) },
+    }
+    requireOrgSessionMock.mockResolvedValue({ db, organizationId: ORG_A, session: ADMIN_A })
+    return db
+  }
+
+  it("GET and POST /api/admin/members/[id]/absences return 404 for an org-B member, reading and writing nothing", async () => {
+    const route = await import("@/app/api/admin/members/[id]/absences/route")
+    const svc = await import("@/lib/volunteer-absence-server")
+    const db = scopedDb(null)
+    expect((await route.GET(makeRequest("/api/admin/members/mem-b/absences"), memberParams("mem-b"))).status).toBe(404)
+    const body = { fromDay: "2031-03-10", untilDay: "2031-03-20" }
+    expect((await route.POST(makeRequest("/api/admin/members/mem-b/absences", "POST", { ...body, preview: true }), memberParams("mem-b"))).status).toBe(404)
+    expect((await route.POST(makeRequest("/api/admin/members/mem-b/absences", "POST", body), memberParams("mem-b"))).status).toBe(404)
+    expect(db.volunteer.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ id: "mem-b" }) }))
+    expect(svc.currentAbsences).not.toHaveBeenCalled()
+    expect(svc.previewAbsence).not.toHaveBeenCalled()
+    expect(svc.saveAbsence).not.toHaveBeenCalled()
+  })
+
+  it("POST /api/admin/members/[id]/absences records for an org-A member within the session's organisation, as the organiser", async () => {
+    const route = await import("@/app/api/admin/members/[id]/absences/route")
+    const svc = await import("@/lib/volunteer-absence-server")
+    vi.mocked(svc.saveAbsence).mockResolvedValue({ kind: "saved", absence: { id: "abs-1", fromDay: "2031-03-10", untilDay: "2031-03-20", createdByType: "admin" }, cancelled: 0, cancelledIds: [], kept: [] })
+    scopedDb("mem-a")
+    const res = await route.POST(makeRequest("/api/admin/members/mem-a/absences", "POST", { fromDay: "2031-03-10", untilDay: "2031-03-20" }), memberParams("mem-a"))
+    expect(res.status).toBe(200)
+    expect(svc.saveAbsence).toHaveBeenCalledWith(expect.objectContaining({
+      owner: { volunteerId: "mem-a", organizationId: ORG_A },
+      actor: { type: "admin", id: "admin-a" },
+    }))
+  })
+
+  it("DELETE /api/admin/members/[id]/absences/[absenceId] ends only within the session's organisation", async () => {
+    const { DELETE } = await import("@/app/api/admin/members/[id]/absences/[absenceId]/route")
+    const svc = await import("@/lib/volunteer-absence-server")
+    scopedDb(null)
+    const res = await DELETE(makeRequest("/api/admin/members/mem-b/absences/abs-b", "DELETE"), { params: Promise.resolve({ id: "mem-b", absenceId: "abs-b" }) })
+    expect(res.status).toBe(404)
+    // The service reads the absence with (member, organisation): org A's id, never org B's.
+    expect(svc.endAbsence).toHaveBeenCalledWith({ volunteerId: "mem-b", organizationId: ORG_A }, "abs-b", "Europe/Zurich", expect.any(Date), { type: "admin", id: "admin-a" })
+  })
+})

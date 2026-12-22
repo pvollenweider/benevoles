@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { activitySummary, memberTimeline, type ActivitySources } from "../member-activity"
+import { absenceFact, activitySummary, memberTimeline, type ActivitySources } from "../member-activity"
 
 // Member activity (#488): facts only, newest first.
 const ev = { id: "e1", title: "Fête 2026" }
@@ -87,5 +87,36 @@ describe("memberTimeline — decline (#558)", () => {
 describe("activitySummary", () => {
   it("counts events with a confirmed registration and check-ins, no score", () => {
     expect(activitySummary(sources)).toBe("1 événement avec une inscription confirmée, 1 présence pointée.")
+  })
+})
+
+describe("absence facts (#1923)", () => {
+  const at = new Date("2031-03-01T10:00:00Z")
+  const base = { invites: [], shiftDeclines: [], registrations: [], leaders: [] }
+  const span = (from: string | null, until: string | null, before: [string | null, string | null] = [null, null]) => ({
+    fromDay: { from: before[0], to: from }, untilDay: { from: before[1], to: until },
+  })
+
+  it("says the dates and who wrote them, never a reason", () => {
+    const facts = memberTimeline({ ...base, orgLog: [
+      { createdAt: at, action: "member.absence_recorded", actorType: "volunteer", changes: span("2031-03-10", "2031-04-15") },
+      { createdAt: new Date(at.getTime() + 1000), action: "member.absence_changed", actorType: "admin", changes: span("2031-03-10", "2031-03-10", ["2031-03-10", "2031-04-15"]) },
+    ] })
+    expect(facts.map((f) => [f.kind, f.text])).toEqual([
+      ["absence", "Absence modifiée : désormais le lun. 10 mars 2031 (par l'organisation)"],
+      ["absence", "Absence indiquée du lun. 10 mars 2031 au mar. 15 avril 2031 (par la personne)"],
+    ])
+  })
+
+  it("tells an ended absence from a deleted one", () => {
+    expect(absenceFact({ action: "member.absence_ended", actorType: "admin", changes: span("2031-02-20", "2031-02-28", ["2031-02-20", "2031-03-20"]) }))
+      .toBe("Absence terminée, dernier jour le ven. 28 février 2031 (par l'organisation)")
+    expect(absenceFact({ action: "member.absence_deleted", actorType: "volunteer", changes: span(null, null, ["2031-03-10", "2031-04-15"]) }))
+      .toBe("Absence supprimée avant son début (prévue du lun. 10 mars 2031 au mar. 15 avril 2031) (par la personne)")
+  })
+
+  it("leaves out other actions and rows whose dates cannot be read", () => {
+    expect(absenceFact({ action: "member.updated" })).toBeNull()
+    expect(absenceFact({ action: "member.absence_recorded", actorType: "admin", changes: { fromDay: { to: "nope" } } })).toBeNull()
   })
 })

@@ -30,7 +30,7 @@ export async function loadMemberActivity(db: OrgScopedPrisma, volunteerId: strin
     member.email
       ? db.sectorLeader.findMany({ where: { email: emailEqualsInsensitive(member.email) }, select: { createdAt: true, roleName: true, sector: { select: { name: true } }, event } })
       : Promise.resolve([]),
-    db.orgLog.findMany({ where: { entityType: "Member", entityId: { in: volunteerIds } }, select: { createdAt: true, action: true } }),
+    db.orgLog.findMany({ where: { entityType: "Member", entityId: { in: volunteerIds } }, select: { createdAt: true, action: true, actorType: true, changes: true } }),
   ])
   return {
     member,

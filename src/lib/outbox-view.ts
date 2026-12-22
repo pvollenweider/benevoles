@@ -178,6 +178,7 @@ export const KIND_LABELS: Record<NotificationKind, string> = {
   series_recap: "Nouvelles dates d'une série « Venir chaque … »",
   series_confirm: "Confirmation d'une série « Venir chaque … » demandée sans preuve de l'adresse",
   series_digest: "Récapitulatif mensuel des dates d'une série",
+  absence_recorded: "Absence enregistrée par l'organisation pour un bénévole",
 }
 
 export function kindLabel(kind: string): string {

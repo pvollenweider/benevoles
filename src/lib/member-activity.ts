@@ -13,7 +13,7 @@ import { plural } from "./plural"
 
 export type ActivityFact = {
   at: Date
-  kind: "invited" | "invite_used" | "invite_declined" | "shift_declined" | "registered" | "waitlisted" | "cancelled" | "present" | "absent" | "left_early" | "leader" | "profile"
+  kind: "invited" | "invite_used" | "invite_declined" | "shift_declined" | "registered" | "waitlisted" | "cancelled" | "present" | "absent" | "left_early" | "leader" | "profile" | "absence"
   text: string
   eventId?: string
   eventTitle?: string
@@ -36,7 +36,8 @@ export type ActivitySources = {
   }[]
   /** A poste (`roleName`) or, since #1169, a sector. */
   leaders: { createdAt: Date; roleName: string | null; sector?: { name: string } | null; event: { id: string; title: string } }[]
-  orgLog: { createdAt: Date; action: string }[]
+  /** `actorType` and `changes` read for the absence facts (#1923); optional for the others. */
+  orgLog: { createdAt: Date; action: string; actorType?: string; changes?: unknown }[]
 }
 
 const day = (d: Date) => d.toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "short", day: "numeric", month: "long" })
@@ -48,6 +49,33 @@ const PROFILE_ACTIONS: Record<string, string> = {
   "member.deactivated": "Fiche désactivée",
   "member.links_renewed": "Adresse corrigée : liens personnels renouvelés",
   "member.imported": "Importé",
+}
+
+const absenceDay = (key: unknown) => typeof key === "string" && /^\d{4}-\d{2}-\d{2}$/.test(key)
+  ? new Date(`${key}T00:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "short", day: "numeric", month: "long", year: "numeric" })
+  : null
+const absenceSpan = (from: string | null, until: string | null) => from && until ? (from === until ? `le ${from}` : `du ${from} au ${until}`) : null
+
+/**
+ * An absence written to the org log (#1923): its dates and who wrote it, never a reason (there is
+ * none). Null for any other action, or a row whose dates cannot be read.
+ */
+export function absenceFact(o: { action: string; actorType?: string; changes?: unknown }): string | null {
+  if (!o.action.startsWith("member.absence_")) return null
+  const c = (o.changes ?? {}) as { fromDay?: { from?: unknown; to?: unknown }; untilDay?: { from?: unknown; to?: unknown } }
+  const by = o.actorType === "admin" ? " (par l'organisation)" : o.actorType === "volunteer" ? " (par la personne)" : ""
+  const after = absenceSpan(absenceDay(c.fromDay?.to), absenceDay(c.untilDay?.to))
+  const before = absenceSpan(absenceDay(c.fromDay?.from), absenceDay(c.untilDay?.from))
+  switch (o.action) {
+    case "member.absence_recorded": return after ? `Absence indiquée ${after}${by}` : null
+    case "member.absence_changed": return after ? `Absence modifiée : désormais ${after}${by}` : null
+    case "member.absence_ended": {
+      const last = absenceDay(c.untilDay?.to)
+      return last ? `Absence terminée, dernier jour le ${last}${by}` : null
+    }
+    case "member.absence_deleted": return before ? `Absence supprimée avant son début (prévue ${before})${by}` : null
+    default: return null
+  }
 }
 
 /** The member's facts, newest first. */
@@ -80,6 +108,8 @@ export function memberTimeline(s: ActivitySources): ActivityFact[] {
   for (const o of s.orgLog) {
     const text = PROFILE_ACTIONS[o.action]
     if (text) facts.push({ at: o.createdAt, kind: "profile", text })
+    const absence = absenceFact(o)
+    if (absence) facts.push({ at: o.createdAt, kind: "absence", text: absence })
   }
   return facts.sort((a, b) => b.at.getTime() - a.at.getTime())
 }

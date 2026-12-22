@@ -922,7 +922,7 @@ model OrgInactivityStep {
 model OrgLog {
   id             String   @id @default(cuid())
   organizationId String
-  actorType      String // "admin" | "system"
+  actorType      String // "admin" | "system" | "volunteer" (a member from their own link, #1923)
   actorId        String? // AdminUser.id; null for system actions
   action         String // dot-namespaced, e.g. "member.created", "adminuser.removed"
   entityType     String // "Member" | "AdminUser"

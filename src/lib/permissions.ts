@@ -194,6 +194,9 @@ export const PERMISSIONS: Record<string, Partial<Record<Method, Level>>> = {
   // Erasure of personal data (#516): owners and organizers (owner decision), like deletion above:
   // answering a person's erasure request is part of managing the members.
   "members/[id]/erase": { POST: "organizer" },
+  // #1923, lot 5c: an absence reaches every event of the organisation.
+  "members/[id]/absences": { GET: "organizer", POST: "organizer" },
+  "members/[id]/absences/[absenceId]": { DELETE: "organizer" },
   // Merge (#600) is irreversible and touches every event: owner only. Organizers can see
   // duplicates (#599, the members list) but not merge them.
   "members/[id]/merge-preview": { POST: "owner" },

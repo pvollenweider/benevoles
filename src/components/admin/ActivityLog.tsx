@@ -35,6 +35,12 @@ export const ACTION_LABEL: Record<string, string> = {
   "template.deleted": "a supprimé un modèle de message",
   "member.updated": "a modifié un membre",
   "member.deactivated": "a désactivé un membre",
+  // #1923: an absence of a member, by an organiser or by the member from their link. Dates only,
+  // on the member's page; never a reason, there is none.
+  "member.absence_recorded": "a indiqué une absence",
+  "member.absence_changed": "a modifié les dates d'une absence",
+  "member.absence_ended": "a terminé une absence en cours",
+  "member.absence_deleted": "a supprimé une absence à venir",
   "member.links_renewed": "a corrigé l'adresse d'un membre\u00a0: ses liens personnels ont été renouvelés",
   // #516: says that an erasure happened, never whose (the entry points to the organisation).
   "member.erased": "a effacé les données personnelles d'un membre",

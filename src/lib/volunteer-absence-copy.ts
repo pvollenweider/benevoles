@@ -28,6 +28,11 @@ export function absenceDay(day: string, today: string): string {
   return day.slice(0, 4) === today.slice(0, 4) ? lower : `${lower} ${day.slice(0, 4)}`
 }
 
+/** A day with its year, for an email that may be read long after it is sent. */
+export function absenceDayWithYear(day: string): string {
+  return absenceDay(day, "")
+}
+
 /** « Du mardi 3 mars au mardi 15 avril », « Le mardi 3 mars », « En cours, jusqu'au mardi 15 avril ». */
 export function absenceRangeLabel(range: AbsenceRange, today: string): string {
   if (range.fromDay < today) return `En cours, jusqu'au ${absenceDay(range.untilDay, today)}`

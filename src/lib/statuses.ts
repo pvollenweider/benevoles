@@ -58,7 +58,7 @@ export const PROPOSAL_OUTCOMES = ["complete", "incomplete", "proven_impossible"]
 export type ProposalOutcomeValue = (typeof PROPOSAL_OUTCOMES)[number]
 
 export const EVENT_LOG_ACTOR_TYPES = ["admin", "volunteer", "system"] as const
-export const ORG_LOG_ACTOR_TYPES = ["admin", "system"] as const
+export const ORG_LOG_ACTOR_TYPES = ["admin", "system", "volunteer"] as const
 
 // Custom per-event reminders (#1139): "hours" | "days", and the durable occurrence state.
 // "failed" is a final delivery failure; the hourly run never reopens it automatically.

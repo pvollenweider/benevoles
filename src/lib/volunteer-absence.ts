@@ -83,3 +83,12 @@ export const ABSENCE_RANGE_ERRORS: Record<AbsenceRangeError | "overlap", string>
   too_long: "Une absence dure au plus un an.",
   overlap: "Une absence couvre déjà une partie de ces dates : modifie-la plutôt.",
 }
+
+/** The same refusals for an organiser, who is addressed formally (the admin pages). */
+export const ADMIN_ABSENCE_RANGE_ERRORS: Record<AbsenceRangeError | "overlap", string> = {
+  invalid: "Indiquez une date de début et une date de fin.",
+  past: "La date de début ne peut pas être passée.",
+  order: "La date de fin doit être le même jour que la date de début ou après.",
+  too_long: "Une absence dure au plus un an.",
+  overlap: "Une absence de ce membre couvre déjà une partie de ces dates : modifiez-la plutôt.",
+}

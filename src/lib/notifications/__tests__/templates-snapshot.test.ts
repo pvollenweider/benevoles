@@ -556,6 +556,39 @@ const cases: [string, NotificationPayload][] = [
       reminder: "eve",
     },
   }],
+  // #1923, lot 5c: an absence the organisation recorded, with dates gone and one kept; then a
+  // change of dates that cancelled nothing, without the organisation-wide link.
+  ["absence_recorded", {
+    kind: "absence_recorded",
+    recipient,
+    data: {
+      volunteerName: "Julie Martin",
+      organizationName: tricky,
+      fromDay: "2026-07-13",
+      untilDay: "2026-08-23",
+      changed: false,
+      cancelled: [
+        { day: "2026-07-28", eventTitle: "Épicerie du mardi", roleName: "Caisse", startTime: "17:00", endTime: "20:00" },
+        { day: "2026-07-14", eventTitle: "Épicerie du mardi", roleName: "Caisse", startTime: "17:00", endTime: "20:00" },
+      ],
+      kept: [{ day: "2026-07-17", eventTitle: "Bar du vendredi", roleName: "Bar", startTime: "19:00", endTime: "23:00" }],
+      orgSlug: "rhone",
+      orgToken: "org-tok-julie",
+    },
+  }],
+  ["absence_recorded (changed, nothing cancelled)", {
+    kind: "absence_recorded",
+    recipient,
+    data: {
+      volunteerName: "Julie Martin",
+      organizationName: "Épicerie solidaire",
+      fromDay: "2026-07-13",
+      untilDay: "2026-07-13",
+      changed: true,
+      cancelled: [],
+      kept: [],
+    },
+  }],
   // #1921: « Venir chaque mardi » ticked without proof of the address, one slot then two.
   ["series_confirm", {
     kind: "series_confirm",
@@ -998,6 +1031,7 @@ describe("render — snapshot of every notification kind", () => {
       availability_changed: true,
       series_recap: true,
       series_confirm: true,
+      absence_recorded: true,
     series_digest: true,
     }
     const covered = new Set(cases.map(([, p]) => p.kind))

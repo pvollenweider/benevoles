@@ -4,8 +4,14 @@
 import { prisma } from "@/lib/prisma"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { shiftStartsAt } from "@/lib/cancel-deadline"
+import type { Prisma } from "@/generated/prisma/client"
 import { planVolunteerWithdraw } from "@/lib/volunteer-withdraw"
 import { withdrawRegistration } from "@/lib/volunteer-withdraw-server"
+import { selfCancelState } from "@/lib/cancel-deadline"
+import { enqueueNotifications, deliverAfterResponse } from "@/lib/notifications/outbox"
+import { ensureOrgLinkForEmail, type OrgLinkEmailDb } from "@/lib/org-link"
+import { reportError } from "@/lib/report-error"
+import type { AbsenceEmailDate } from "@/lib/notifications/templates/absence"
 export { currentAbsences } from "@/lib/volunteer-absence-db"
 import {
   absenceDayDate, absenceDayKey, absencesOverlap, checkAbsenceRange, todayInZone,
@@ -16,13 +22,17 @@ import {
  * Long absences (#1923), server side. An absence covers the whole organisation: declaring it
  * cancels the person's live registrations on its days, of every event, each through the usual
  * self-cancellation (deadlines, waitlist promotion, the organisers told, the person's own grouped
- * confirmation). The automatic paths skip its days from then on: series production
- * (registration-series-server.ts) and waitlist offers (waitlist.ts). A sign-up the person or an
- * organiser makes on purpose on such a day stays possible: they decide.
+ * confirmation). Series production (registration-series-server.ts) skips its days from then on.
+ * A sign-up the person or an organiser makes on purpose on such a day stays possible, and so does
+ * a waitlist offer: they decide.
  *
- * Every write locks the member row first, as series production and waitlist offers do: an absence
- * committed is seen by any later pass, and a date produced or offered before it is found by the
- * cancellation that follows the commit.
+ * An organiser may record or change the absence for the person (lot 5c): the same rules on their
+ * behalf, logged as theirs, and one email to the person in place of the per-event confirmations.
+ * Every write, by either, is a fact of the member's chronology (OrgLog, dates only, no reason).
+ *
+ * Every write locks the member row first, as series production does: an absence committed is seen
+ * by any later pass, and a date produced before it is found by the cancellation that follows the
+ * commit.
  */
 
 export type { AbsenceView }
@@ -30,6 +40,9 @@ export type { AbsenceView }
 export type AbsenceOwner = { volunteerId: string; organizationId: string }
 
 export type KeptDate = { registrationId: string; day: string; eventTitle: string }
+
+/** A registration of the period, for the organiser's preview and for the email. */
+export type AbsenceDateLine = AbsenceEmailDate & { registrationId: string; status: string }
 
 export type AbsenceWriteResult =
   | { kind: "invalid"; error: AbsenceRangeError | "overlap" }
@@ -42,7 +55,26 @@ function view(row: { id: string; fromDay: Date; untilDay: Date; createdByType: s
   return { id: row.id, fromDay: absenceDayKey(row.fromDay), untilDay: absenceDayKey(row.untilDay), createdByType: row.createdByType }
 }
 
-type Actor = { type: "volunteer" } | { type: "admin"; id: string }
+export type AbsenceActor = { type: "volunteer" } | { type: "admin"; id: string }
+type Actor = AbsenceActor
+
+/**
+ * The chronology fact of a write (OrgLog, in the write's own transaction), without its action: each
+ * call site writes its action as a literal, so the log labels stay checked (#704).
+ */
+function absenceLogRow(owner: AbsenceOwner, actor: Actor, before: AbsenceRange | null, after: AbsenceRange | null) {
+  return {
+    organizationId: owner.organizationId,
+    actorType: actor.type,
+    actorId: actor.type === "admin" ? actor.id : owner.volunteerId,
+    entityType: "Member",
+    entityId: owner.volunteerId,
+    changes: {
+      fromDay: { from: before?.fromDay ?? null, to: after?.fromDay ?? null },
+      untilDay: { from: before?.untilDay ?? null, to: after?.untilDay ?? null },
+    },
+  } satisfies Omit<Prisma.OrgLogUncheckedCreateInput, "action">
+}
 
 /**
  * Declares an absence, or changes one (`absenceId`). A started absence keeps its first day: only
@@ -94,12 +126,116 @@ export async function saveAbsence(input: {
         data: { ...owner, ...data, createdByType: actor.type, createdById: actor.type === "admin" ? actor.id : null },
         select: VIEW_SELECT,
       })
-    return { kind: "saved", absence: view(row) } as const
+    const before = existing ? { fromDay: absenceDayKey(existing.fromDay), untilDay: absenceDayKey(existing.untilDay) } : null
+    await tx.orgLog.create({ data: { ...absenceLogRow(owner, actor, before, range), action: existing ? "member.absence_changed" : "member.absence_recorded" } })
+    return { kind: "saved", absence: view(row), changed: !!existing } as const
   })
   if (written.kind !== "saved") return written
 
-  const { cancelledIds, kept } = await cancelDuring(owner, written.absence, timeZone, now)
-  return { ...written, cancelled: cancelledIds.length, cancelledIds, kept }
+  const done = await cancelDuring(owner, written.absence, actor, timeZone, now)
+  if (actor.type === "admin") await tellRecorded(owner, written.absence, written.changed, done, now)
+  return { kind: "saved", absence: written.absence, cancelled: done.cancelledIds.length, cancelledIds: done.cancelledIds, kept: done.kept }
+}
+
+/**
+ * The organiser recorded the absence: one email to the person (#1923, lot 5c), the dates that went
+ * and those that stay, in place of the per-event withdrawal confirmations. Best-effort: the
+ * absence and its cancellations are done whatever happens here.
+ */
+async function tellRecorded(owner: AbsenceOwner, range: AbsenceRange, changed: boolean, done: Cancelled, now: Date) {
+  try {
+    const member = await prisma.volunteer.findFirst({
+      where: { id: owner.volunteerId, organizationId: owner.organizationId },
+      select: { firstName: true, lastName: true, email: true, organization: { select: { name: true, slug: true } } },
+    })
+    if (!member?.email || !member.organization) return
+    const link = await ensureOrgLinkForEmail(prisma as unknown as OrgLinkEmailDb, owner.volunteerId, owner.organizationId, now, member.organization.name)
+    const strip = ({ day, eventTitle, roleName, startTime, endTime }: AbsenceDateLine): AbsenceEmailDate => ({ day, eventTitle, roleName, startTime, endTime })
+    const ids = await enqueueNotifications([{
+      kind: "absence_recorded",
+      recipient: { email: member.email, name: `${member.firstName} ${member.lastName}` },
+      dedupeKey: `absence_recorded:${owner.volunteerId}:${range.fromDay}:${range.untilDay}:${now.getTime()}`,
+      organizationId: owner.organizationId,
+      volunteerId: owner.volunteerId,
+      data: {
+        volunteerName: `${member.firstName} ${member.lastName}`,
+        organizationName: member.organization.name,
+        fromDay: range.fromDay,
+        untilDay: range.untilDay,
+        changed,
+        cancelled: done.cancelledLines.map(strip),
+        kept: done.keptLines.map(strip),
+        orgSlug: member.organization.slug,
+        orgToken: link?.token ?? null,
+      },
+    }], prisma, { organizationId: owner.organizationId })
+    deliverAfterResponse(ids)
+  } catch (e) {
+    reportError("absence.recorded_email")(e)
+  }
+}
+
+type Cancelled = { cancelledIds: string[]; kept: KeptDate[]; cancelledLines: AbsenceDateLine[]; keptLines: AbsenceDateLine[] }
+
+const lineOf = (r: { id: string; status: string; shift: { date: Date; roleName: string; startTime: string; endTime: string }; event: { title: string } }): AbsenceDateLine => ({
+  registrationId: r.id, status: r.status, day: absenceDayKey(r.shift.date), eventTitle: r.event.title,
+  roleName: r.shift.roleName, startTime: r.shift.startTime, endTime: r.shift.endTime,
+})
+
+/**
+ * What declaring `raw` would do, without writing (the organiser's preview, lot 5c): the live
+ * registrations of the period not started yet, split by the same deadline rule as the
+ * cancellation itself. The volunteer's page computes the same split from its own cards.
+ */
+export async function previewAbsence(input: {
+  owner: AbsenceOwner
+  raw: { fromDay?: unknown; untilDay?: unknown }
+  absenceId?: string
+  timeZone: string
+  now: Date
+}): Promise<{ kind: "invalid"; error: AbsenceRangeError | "overlap" } | { kind: "not_found" } | { kind: "preview"; range: AbsenceRange; cancel: AbsenceDateLine[]; keep: AbsenceDateLine[] }> {
+  const { owner, timeZone, now } = input
+  const today = todayInZone(now, timeZone)
+  const member = await prisma.volunteer.findFirst({ where: { id: owner.volunteerId, organizationId: owner.organizationId, erasedAt: null, mergedIntoId: null }, select: { id: true } })
+  if (!member) return { kind: "not_found" }
+  const existing = input.absenceId
+    ? await prisma.volunteerAbsence.findFirst({ where: { id: input.absenceId, ...owner, untilDay: { gte: absenceDayDate(today) } }, select: VIEW_SELECT })
+    : null
+  if (input.absenceId && !existing) return { kind: "not_found" }
+  const started = existing && absenceDayKey(existing.fromDay) < today
+  const checked = checkAbsenceRange(started ? { fromDay: today, untilDay: input.raw.untilDay } : input.raw, today)
+  if (typeof checked === "string") return { kind: "invalid", error: checked }
+  const range = started ? { fromDay: absenceDayKey(existing.fromDay), untilDay: checked.untilDay } : checked
+  const others = await prisma.volunteerAbsence.findMany({
+    where: { ...owner, untilDay: { gte: absenceDayDate(today) }, ...(existing ? { id: { not: existing.id } } : {}) },
+    select: { fromDay: true, untilDay: true },
+  })
+  if (others.some((o) => absencesOverlap(range, { fromDay: absenceDayKey(o.fromDay), untilDay: absenceDayKey(o.untilDay) }))) {
+    return { kind: "invalid", error: "overlap" }
+  }
+  const regs = await prisma.registration.findMany({
+    where: {
+      volunteerId: owner.volunteerId,
+      status: { in: [...LIVE_STATUSES] },
+      event: { organizationId: owner.organizationId },
+      shift: { date: { gte: absenceDayDate(range.fromDay), lte: absenceDayDate(range.untilDay) } },
+    },
+    select: {
+      id: true, status: true,
+      shift: { select: { date: true, roleName: true, startTime: true, endTime: true } },
+      event: { select: { title: true, cancelDeadlineDays: true, cancelDeadlineHours: true } },
+    },
+    orderBy: [{ shift: { date: "asc" } }, { shift: { startTime: "asc" } }],
+  })
+  const cancel: AbsenceDateLine[] = []
+  const keep: AbsenceDateLine[] = []
+  for (const r of regs) {
+    if (shiftStartsAt(r.shift, timeZone).getTime() <= now.getTime()) continue
+    if (!planVolunteerWithdraw(r.status)) continue
+    const state = selfCancelState({ status: r.status, shift: r.shift, setting: r.event, timeZone, now })
+    ;(state.allowed ? cancel : keep).push(lineOf(r))
+  }
+  return { kind: "preview", range, cancel, keep }
 }
 
 /** Rounds of cancellation: a second one catches a place that changed status under the first. */
@@ -112,9 +248,11 @@ const CANCEL_ROUNDS = 3
  * waiting entry offered a place between the read and its cancellation is found « settled » by the
  * conditional update: the next round reads it again, as an offer, and cancels it.
  */
-async function cancelDuring(owner: AbsenceOwner, range: AbsenceRange, timeZone: string, now: Date): Promise<{ cancelledIds: string[]; kept: KeptDate[] }> {
+async function cancelDuring(owner: AbsenceOwner, range: AbsenceRange, actor: Actor, timeZone: string, now: Date): Promise<Cancelled> {
   const cancelledIds: string[] = []
+  const cancelledLines: AbsenceDateLine[] = []
   const kept = new Map<string, KeptDate>()
+  const keptLines = new Map<string, AbsenceDateLine>()
   // Started dates and dates past their deadline: not read again by the next round.
   const done = new Set<string>()
   for (let round = 0; round < CANCEL_ROUNDS; round++) {
@@ -141,17 +279,24 @@ async function cancelDuring(owner: AbsenceOwner, range: AbsenceRange, timeZone: 
         continue
       }
       if (!planVolunteerWithdraw(registration.status)) continue
-      const out = await withdrawRegistration({ registration, message: null, now, timeZone })
-      if (out.kind === "withdrawn") cancelledIds.push(registration.id)
-      else if (out.kind === "refused") {
+      const out = await withdrawRegistration({
+        registration, message: null, now, timeZone,
+        // An organiser acts on the person's behalf: logged as theirs, the person told by one email.
+        ...(actor.type === "admin" ? { actor, confirmToVolunteer: false } : {}),
+      })
+      if (out.kind === "withdrawn") {
+        cancelledIds.push(registration.id)
+        cancelledLines.push(lineOf(registration))
+      } else if (out.kind === "refused") {
         done.add(registration.id)
         kept.set(registration.id, { registrationId: registration.id, day: absenceDayKey(registration.shift.date), eventTitle: registration.event.title })
+        keptLines.set(registration.id, lineOf(registration))
       }
       else settledElsewhere = true
     }
     if (!settledElsewhere) break
   }
-  return { cancelledIds, kept: [...kept.values()] }
+  return { cancelledIds, kept: [...kept.values()], cancelledLines, keptLines: [...keptLines.values()] }
 }
 
 /**
@@ -159,17 +304,20 @@ async function cancelDuring(owner: AbsenceOwner, range: AbsenceRange, timeZone: 
  * stay true). Dates cancelled when it was declared do not come back: their places may be someone
  * else's now. Series dates never produced during it are produced again by the next pass.
  */
-export async function endAbsence(owner: AbsenceOwner, absenceId: string, timeZone: string, now: Date): Promise<boolean> {
+export async function endAbsence(owner: AbsenceOwner, absenceId: string, timeZone: string, now: Date, actor: Actor = { type: "volunteer" }): Promise<boolean> {
   const today = todayInZone(now, timeZone)
   return prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM "Volunteer" WHERE id = ${owner.volunteerId} FOR UPDATE`
     const row = await tx.volunteerAbsence.findFirst({ where: { id: absenceId, ...owner }, select: VIEW_SELECT })
     if (!row || absenceDayKey(row.untilDay) < today) return false
-    if (absenceDayKey(row.fromDay) >= today) {
+    const before = { fromDay: absenceDayKey(row.fromDay), untilDay: absenceDayKey(row.untilDay) }
+    if (before.fromDay >= today) {
       await tx.volunteerAbsence.delete({ where: { id: row.id } })
+      await tx.orgLog.create({ data: { ...absenceLogRow(owner, actor, before, null), action: "member.absence_deleted" } })
     } else {
       const yesterday = new Date(absenceDayDate(today).getTime() - 86_400_000)
       await tx.volunteerAbsence.update({ where: { id: row.id }, data: { untilDay: yesterday } })
+      await tx.orgLog.create({ data: { ...absenceLogRow(owner, actor, before, { fromDay: before.fromDay, untilDay: absenceDayKey(yesterday) }), action: "member.absence_ended" } })
     }
     return true
   })

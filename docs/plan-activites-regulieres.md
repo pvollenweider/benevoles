@@ -77,6 +77,8 @@ Modèle `VolunteerAbsence` : `organizationId`, `volunteerId`, `fromDay`, `untilD
 
 Découpage : 5a modèle et service (`src/lib/volunteer-absence*.ts`), 5b écran de la personne, 5c côté organisation (voir et enregistrer une absence), 5d passation.
 
+Côté organisation (5c), décisions de Codex du 2026-12-22 : l'organisateur passe par le même chemin que la personne (délais compris, aperçu de ce qui part et de ce qui reste), en son nom dans les journaux ; la personne reçoit un seul email `absence_recorded` à la place des confirmations par événement, même si rien n'est annulé ; organisateurs et propriétaires seulement (une absence touche tous les événements, au-delà d'un responsable de secteur) ; chacun peut modifier ou terminer l'absence de l'autre ; chaque écriture est un fait de la chronologie du membre (`OrgLog`, dates et auteur, jamais de motif ; `actorType` accepte désormais `volunteer`). Section « Absences » sur la page du membre ; un repère daté dans « Chercher des bénévoles » ensuite, les autres repères plus tard.
+
 ### 5. Rappels adaptés (#1933)
 
 `Event.seriesReminderDefault String @default("none")` (`none`, `eve`, `monthly`) et `RegistrationSeries.reminderMode` pour le choix de la personne.
