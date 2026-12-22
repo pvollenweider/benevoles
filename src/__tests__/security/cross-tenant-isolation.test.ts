@@ -23,6 +23,7 @@ vi.mock("@/lib/workload-guard", async (importOriginal) => ({
 }))
 // Swap requests (#1174) ended by the hooks: tested on Postgres (src/__integration__/shift-swaps.int.test.ts).
 vi.mock("@/lib/shift-swap-server", async (orig) => ({ ...(await orig<typeof import("@/lib/shift-swap-server")>()), endSwapsIn: vi.fn(), endSwapsAfter: vi.fn(), decideSwap: vi.fn() }))
+vi.mock("@/lib/series-handover-server", async (orig) => ({ ...(await orig<typeof import("@/lib/series-handover-server")>()), decideHandover: vi.fn() }))
 // The capability is shipped by the lot with the pages: the routes are exercised as if it were.
 
 // ── Shared mocks ──────────────────────────────────────────────────────────────
@@ -2659,6 +2660,44 @@ describe("Sector-targeted messages — cross-tenant isolation (#1170)", () => {
     expect(res.status).toBe(404)
     expect(create).not.toHaveBeenCalled()
     expect(db.shift.findMany).not.toHaveBeenCalled()
+  })
+})
+
+describe("Series handovers — cross-tenant isolation (#1923)", () => {
+  beforeEach(() => vi.clearAllMocks())
+  const hoParams = (id: string, handoverId: string) => ({ params: Promise.resolve({ id, handoverId }) })
+
+  it("POST /api/admin/events/[id]/handovers/[handoverId] returns 404 for an org-B handover and decides nothing", async () => {
+    const { POST } = await import("@/app/api/admin/events/[id]/handovers/[handoverId]/route")
+    const { decideHandover } = await import("@/lib/series-handover-server")
+    const db = setupGuard()
+    const extra = { seriesHandover: { findFirst: vi.fn().mockResolvedValue(null) } }
+    Object.assign(db, extra)
+    const res = await POST(makeRequest("/api/admin/events/evt-b/handovers/ho-b", "POST", { approve: true }), hoParams("evt-b", "ho-b"))
+    expect(res.status).toBe(404)
+    expect(extra.seriesHandover.findFirst).toHaveBeenCalledWith({ where: { id: "ho-b", eventId: "evt-b" }, select: { id: true } })
+    expect(decideHandover).not.toHaveBeenCalled()
+  })
+
+  it("POST /api/admin/events/[id]/handovers/[handoverId] decides with the caller's organisation only", async () => {
+    const { POST } = await import("@/app/api/admin/events/[id]/handovers/[handoverId]/route")
+    const { decideHandover } = await import("@/lib/series-handover-server")
+    vi.mocked(decideHandover).mockResolvedValue({ kind: "declined" })
+    const db = setupGuard()
+    Object.assign(db, { seriesHandover: { findFirst: vi.fn().mockResolvedValue({ id: "ho-a" }) } })
+    const res = await POST(makeRequest("/api/admin/events/evt-a/handovers/ho-a", "POST", { approve: false }), hoParams("evt-a", "ho-a"))
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ kind: "declined" })
+    expect(decideHandover).toHaveBeenCalledWith(expect.objectContaining({ organizationId: ORG_A, eventId: "evt-a", handoverId: "ho-a", approve: false }))
+  })
+
+  it("POST /api/admin/events/[id]/handovers/[handoverId] refuses a body that is not a decision", async () => {
+    const { POST } = await import("@/app/api/admin/events/[id]/handovers/[handoverId]/route")
+    const { decideHandover } = await import("@/lib/series-handover-server")
+    setupGuard()
+    const res = await POST(makeRequest("/api/admin/events/evt-a/handovers/ho-a", "POST", { approve: "yes" }), hoParams("evt-a", "ho-a"))
+    expect(res.status).toBe(400)
+    expect(decideHandover).not.toHaveBeenCalled()
   })
 })
 

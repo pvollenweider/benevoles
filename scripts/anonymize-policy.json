@@ -181,6 +181,7 @@
    "status": "keep",
    "expiresAt": "keep",
    "termsHash": "keep",
+   "acceptedTerms": "keep",
    "acceptedAt": "keep",
    "charterAcceptedHash": "keep",
    "charterAcceptedAt": "keep",

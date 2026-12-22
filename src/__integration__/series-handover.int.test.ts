@@ -19,6 +19,7 @@ import { registrationToken } from "@/lib/token-vault"
 import { runMemberErasure } from "@/lib/member-erasure-transaction"
 import { runMemberMerge } from "@/lib/member-merge-transaction"
 import { getOrgClient } from "@/lib/prisma-org"
+import { loadOrganiserHandovers } from "@/lib/series-handover-admin"
 import { generateToken } from "@/lib/utils"
 
 const url = process.env.DATABASE_URL
@@ -295,6 +296,21 @@ describe.skipIf(!url)("handover of a series on Postgres (#1923, lot 5d)", () => 
     await prisma.shift.update({ where: { id: s.regs[1].shiftId }, data: { startTime: "19:00" } })
     expect(await decideHandover({ organizationId: orgId, eventId: s.event.id, handoverId: id, approve: true, adminId: "adm-1", now: NOW })).toMatchObject({ kind: "refused", reason: "closed" })
     expect(await prisma.registration.count({ where: { seriesId: s.series.id, status: "active" } })).toBe(3)
+  })
+
+  it("lists the event's handovers for its organisers, what a decision would pass now, and nothing to another organisation", async () => {
+    const s = await setup({ approval: true, deadlineDays: 2 })
+    const sofia = await member(orgId, "Sofia", "Rossi")
+    const { token, id } = await propose(s, sofia.email!)
+    await accept(token)
+    const later = new Date("2031-03-03T08:00:00Z")
+    const list = await loadOrganiserHandovers(getOrgClient(orgId), s.event.id, later)
+    expect(list).toEqual([expect.objectContaining({
+      id, status: "approval", holderName: `${s.holder.firstName} ${s.holder.lastName}`, recipientName: `${sofia.firstName} ${sofia.lastName}`,
+      roleName: "Bar", startTime: "18:00", endTime: "22:00",
+      transfer: ["2031-03-11", "2031-03-18"], keptDuringWait: ["2031-03-04"], lastDay: "2031-03-15",
+    })])
+    expect(await loadOrganiserHandovers(getOrgClient(otherOrgId), s.event.id, later)).toBeNull()
   })
 
   it("ends an approval no organiser decided on within two weeks, and tells both people", async () => {

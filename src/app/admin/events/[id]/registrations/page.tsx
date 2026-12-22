@@ -20,6 +20,9 @@ import RecentCancellations from "@/components/admin/registrations/RecentCancella
 import { loadRecentCancellations } from "@/lib/recent-cancellations-data"
 import SectorFilter from "@/components/admin/SectorFilter"
 import ShiftSwapsPanel from "@/components/admin/registrations/ShiftSwapsPanel"
+import SeriesHandoversPanel from "@/components/admin/registrations/SeriesHandoversPanel"
+import { loadOrganiserHandovers } from "@/lib/series-handover-admin"
+import { localDay } from "@/lib/day-of"
 import { loadOrganiserSwaps } from "@/lib/shift-swap-data"
 import { loadSectorFilter } from "@/lib/sector-filter-data"
 import { createHash } from "node:crypto"
@@ -77,11 +80,14 @@ export default async function RegistrationsPage({
   // Personal workload limits (#1171, lot 2), for the rows' findings (organisers only).
   // Shift swaps (#1174, beta): shown once the event allows them, or while it has some to show.
   // These reads are independent and run together (#1862).
-  const [limitRows, placeRows, swaps, cancellations] = await Promise.all([
+  // Series handovers (#1923, beta): shown while the event has some; the approval email links here.
+  const now = new Date()
+  const [limitRows, placeRows, swaps, cancellations, handovers] = await Promise.all([
     db.eventVolunteerLimit.findMany({ where: { eventId: event.id }, select: { volunteerId: true, values: true } }),
     db.eventPlace.findMany({ where: { eventId: event.id }, select: { id: true, name: true } }),
     loadOrganiserSwaps(db, id),
-    loadRecentCancellations(db, id, orgTimeZone(event.organization), new Date(), sector.shiftWhere),
+    loadRecentCancellations(db, id, orgTimeZone(event.organization), now, sector.shiftWhere),
+    loadOrganiserHandovers(db, id, now),
   ])
   const personalLimits = Object.fromEntries(limitRows
     .flatMap((l) => { const p = parsePersonalLimits(l.values); return p ? [[l.volunteerId, p]] : [] }))
@@ -229,6 +235,8 @@ export default async function RegistrationsPage({
       />
 
       {showSwaps && <ShiftSwapsPanel eventId={id} requests={swaps!.requests} timeZone={orgTimeZone(event.organization)} availability={event.availabilityEnabled || !!event.availabilityAdoptedAt} />}
+
+      {handovers && handovers.length > 0 && <SeriesHandoversPanel eventId={id} handovers={handovers} today={localDay(now, orgTimeZone(event.organization))} />}
 
       <RecentCancellations rows={cancellations} eventId={id} availability={event.availabilityEnabled || !!event.availabilityAdoptedAt} />
     </div>

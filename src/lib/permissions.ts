@@ -152,6 +152,8 @@ export const PERMISSIONS: Record<string, Partial<Record<Method, Level>>> = {
   "events/[id]/swaps": { GET: "organizer" },
   "events/[id]/swaps/[requestId]": { POST: "organizer" },
   "events/[id]/swaps/mode": { PUT: "organizer" },
+  // Series handovers (#1923, beta): an organiser validates or refuses one waiting for them.
+  "events/[id]/handovers/[handoverId]": { POST: "organizer" },
   // Breaks and workload protection (#1171, beta): the event's policy and its preview, like the swaps option.
   "events/[id]/workload-policy": { GET: "organizer", PUT: "organizer" },
   "events/[id]/workload-policy/preview": { POST: "organizer" },
