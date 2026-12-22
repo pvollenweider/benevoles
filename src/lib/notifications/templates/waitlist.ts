@@ -9,6 +9,7 @@ import type { NotificationPayload } from "../types"
 import { WAITLIST_STEPS } from "../../waitlist-copy"
 import { clockTime } from "../../gantt-utils"
 import { escapeHtml, btn, wrap, type RenderedEmail } from "./shared"
+import { absenceNoticeHtml, ABSENCE_NOTICE_PREFIX } from "./registration"
 
 // ── Liste d'attente : confirmation ───────────────────────────────────────────
 
@@ -23,6 +24,8 @@ export function renderWaitlistConfirmation(p: NotificationPayload): RenderedEmai
     waitingPosition: number
     orgSlug?: string
     eventSlug?: string
+    /** The shift falls during the person's absence (#1923): no place is offered meanwhile. */
+    absenceNotice?: string
   }
   const firstName = d.volunteerName.split(" ")[0]
   const subject = `Liste d'attente — ${d.eventTitle}`
@@ -32,6 +35,7 @@ export function renderWaitlistConfirmation(p: NotificationPayload): RenderedEmai
     `Tu es sur la liste d'attente pour le créneau "${d.shiftLabel}" (${d.shiftDate} · ${clockTime(d.shiftStart)}–${clockTime(d.shiftEnd)}).`,
     `Position : ${d.waitingPosition}`,
     ``,
+    ...(d.absenceNotice ? [`${ABSENCE_NOTICE_PREFIX}${d.absenceNotice}`, ``] : []),
     `Comment ça marche :`,
     ...WAITLIST_STEPS.map((s, i) => `${i + 1}. ${s}`),
   ].join("\n")
@@ -43,7 +47,8 @@ export function renderWaitlistConfirmation(p: NotificationPayload): RenderedEmai
       <div>📅 ${escapeHtml(d.shiftDate)}</div>
       <div>🕐 ${escapeHtml(clockTime(d.shiftStart))}–${escapeHtml(clockTime(d.shiftEnd))}</div>
       <div>Position : <strong>#${d.waitingPosition}</strong></div>
-    </div>
+    </div>${d.absenceNotice ? `
+    ${absenceNoticeHtml(d.absenceNotice)}` : ""}
     <h3 style="margin:1.25em 0 0.25em;font-size:1em">Comment ça marche</h3>
     <ol style="color:#555;margin:0;padding-left:1.25em;line-height:1.6">${WAITLIST_STEPS.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}</ol>
   `, `Tu es en position #${d.waitingPosition} — on te prévient dès qu'une place se libère.`)

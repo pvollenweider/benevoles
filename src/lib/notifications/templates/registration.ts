@@ -28,8 +28,14 @@ function spokenDay(date: string): string {
 
 // ── Inscription confirmée ────────────────────────────────────────────────────
 
+/** The reminder of a sign-up during an absence (#1923): text first, the colour only adds to it. */
+export const ABSENCE_NOTICE_PREFIX = "Attention\u00a0: "
+export function absenceNoticeHtml(notice: string): string {
+  return `<p style="background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:12px 14px;margin-top:1em;color:#78350f;font-size:0.9em"><strong>${ABSENCE_NOTICE_PREFIX}</strong>${escapeHtml(notice)}</p>`
+}
+
 export function renderConfirmation(p: NotificationPayload): RenderedEmail {
-  const { volunteerName, eventTitle, shifts, editToken, orgSlug, confirmationMessage, cancelNotice, orgToken, organizationName } = p.data as {
+  const { volunteerName, eventTitle, shifts, editToken, orgSlug, confirmationMessage, cancelNotice, orgToken, organizationName, absenceNotice } = p.data as {
     volunteerName: string
     eventTitle: string
     shifts: ({ label: string; date: string; startTime: string; endTime: string } & ShiftInfo)[]
@@ -41,6 +47,8 @@ export function renderConfirmation(p: NotificationPayload): RenderedEmail {
     /** The organisation-wide link (#1429, lot B), issued when the email is queued. */
     orgToken?: string
     organizationName?: string
+    /** Some dates fall during the person's absence (#1923). */
+    absenceNotice?: string
   }
   const org = orgLinkInEmail({ orgToken, orgSlug, organizationName })
   const editUrl = org?.url ?? myPageUrl(orgSlug, editToken)
@@ -67,6 +75,7 @@ export function renderConfirmation(p: NotificationPayload): RenderedEmail {
     `Tes créneaux :`,
     ...shiftsWithPages.flatMap((s) => [`  • ${s.label} · ${s.date} · ${clockTime(s.startTime)}–${clockTime(s.endTime)}`, ...shiftInfoText(s).map((l) => `      ${l}`)]),
     ``,
+    ...(absenceNotice ? [`${ABSENCE_NOTICE_PREFIX}${absenceNotice}`, ``] : []),
     ...(message ? [message, ``] : []),
     `Un empêchement ? Tu peux gérer tes inscriptions ici :`,
     editUrl,
@@ -90,7 +99,8 @@ export function renderConfirmation(p: NotificationPayload): RenderedEmail {
           <span style="color:#666;font-size:0.9em"> · ${escapeHtml(s.date)} · ${escapeHtml(clockTime(s.startTime))}–${escapeHtml(clockTime(s.endTime))}</span>
           ${shiftInfoHtml(s)}
         </div>`).join("")}
-    </div>
+    </div>${absenceNotice ? `
+    ${absenceNoticeHtml(absenceNotice)}` : ""}
     ${messageHtml ? `<div style="background:#eff6ff;border-radius:8px;padding:14px 16px;margin-top:1em;font-size:0.9em;color:#1e40af;">${messageHtml}</div>` : ""}
     <p style="margin-top:1.5em">${btn(editUrl, org ? ORG_LINK_BUTTON_LABEL : "Gérer mes inscriptions")}</p>${org ? orgLinkScopeHtml(org) : ""}${cancelNotice ? `
     <p style="color:#555;font-size:0.9em">${escapeHtml(cancelNotice)}</p>` : ""}
@@ -110,6 +120,7 @@ export function renderRegistrationRequested(p: NotificationPayload): RenderedEma
     shifts: { label: string; date: string; startTime: string; endTime: string }[]
     editToken: string
     orgSlug?: string
+    absenceNotice?: string
   }
   const editUrl = myPageUrl(d.orgSlug, d.editToken)
   const firstName = d.volunteerName.split(" ")[0]
@@ -123,6 +134,7 @@ export function renderRegistrationRequested(p: NotificationPayload): RenderedEma
     ``,
     ...d.shifts.map((s) => `  • ${s.label} · ${s.date} · ${clockTime(s.startTime)}–${clockTime(s.endTime)}`),
     ``,
+    ...(d.absenceNotice ? [`${ABSENCE_NOTICE_PREFIX}${d.absenceNotice}`, ``] : []),
     `La place t'est réservée le temps que l'organisation réponde. Tu recevras un email avec sa réponse.`,
     ``,
     `Pour suivre ou annuler ta demande :`,
@@ -138,7 +150,8 @@ export function renderRegistrationRequested(p: NotificationPayload): RenderedEma
           <strong style="color:#111">${escapeHtml(s.label)}</strong>
           <span style="color:#666;font-size:0.9em"> · ${escapeHtml(s.date)} · ${escapeHtml(clockTime(s.startTime))}–${escapeHtml(clockTime(s.endTime))}</span>
         </div>`).join("")}
-    </div>
+    </div>${d.absenceNotice ? `
+    ${absenceNoticeHtml(d.absenceNotice)}` : ""}
     <p style="color:#555;margin-top:1em">La place t'est réservée le temps que l'organisation réponde. Tu recevras un email avec sa réponse.</p>
     <p style="margin-top:1.5em">${btn(editUrl, "Suivre ma demande")}</p>
   `, `Demande reçue : l'organisation va te répondre.`)

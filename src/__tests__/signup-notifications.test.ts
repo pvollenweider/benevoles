@@ -9,11 +9,14 @@ const m = vi.hoisted(() => ({
   orgFindUnique: vi.fn(),
   adminFindMany: vi.fn(),
   leaderFindMany: vi.fn(),
+  absenceFindMany: vi.fn(),
 }))
 vi.mock("@/lib/env", () => ({ env: m.env }))
 vi.mock("@/lib/notifications", () => ({ sendNotification: vi.fn() }))
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    // A sign-up on an absence day is recalled in its emails (#1923).
+    volunteerAbsence: { findMany: m.absenceFindMany },
     organization: { findUnique: m.orgFindUnique },
     adminUser: { findMany: m.adminFindMany },
     sectorLeader: { findMany: m.leaderFindMany },
@@ -67,9 +70,32 @@ beforeEach(() => {
   m.orgFindUnique.mockReset().mockResolvedValue({ notificationSettings: null })
   m.adminFindMany.mockReset().mockResolvedValue([{ email: "admin@example.org", name: "Admin Org" }])
   m.leaderFindMany.mockReset().mockResolvedValue([])
+  m.absenceFindMany.mockReset().mockResolvedValue([])
 })
 
 describe("buildSignupNotifications", () => {
+  // #1923: the sign-up stands; each email recalls the absence, in the words of what was recorded.
+  it("recalls an absence covering the dates, for a place, a request and the waiting list, and only for those dates", async () => {
+    m.absenceFindMany.mockResolvedValue([{ fromDay: new Date("2026-07-10T00:00:00Z"), untilDay: new Date("2026-07-20T00:00:00Z") }])
+    const shifts = [shift("s1", "Bar"), shift("s2", "Caisse"), shift("s3", "Cuisine"), shift("s4", "Bar", { date: new Date("2026-07-25T00:00:00Z") })]
+    const out = await buildSignupNotifications(input({
+      shifts,
+      registrations: [reg("r1", "s1", "active"), reg("r2", "s2", "requested"), reg("r3", "s3", "waiting", 1), reg("r4", "s4", "active")],
+    }))
+    expect(m.absenceFindMany).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ volunteerId: "vol-1" }) }))
+    const notice = (kind: string) => (out.find((p) => p.kind === kind)!.data as { absenceNotice?: string }).absenceNotice?.replace(/\u00a0/g, " ")
+    expect(notice("registration_confirmation")).toMatch(/^Le mardi 14 juillet 2026 tombe pendant ton absence du vendredi 10 juillet 2026 au lundi 20 juillet 2026\. Si tu ne peux pas venir/)
+    expect(notice("registration_requested")).toMatch(/^Le mardi 14 juillet 2026 tombe/)
+    expect(notice("waitlist_confirmation")).toMatch(/aucune place ne te sera proposée sur ce créneau/)
+    expect(notice("registration_confirmation")).not.toMatch(/25 juillet/)
+  })
+
+  it("adds nothing when no date falls during an absence", async () => {
+    m.absenceFindMany.mockResolvedValue([{ fromDay: new Date("2026-08-01T00:00:00Z"), untilDay: new Date("2026-08-10T00:00:00Z") }])
+    const out = await buildSignupNotifications(input())
+    expect(out.find((p) => p.kind === "registration_confirmation")!.data).not.toHaveProperty("absenceNotice")
+  })
+
   // #1191: shifts added where the volunteer already holds a place: confirmed by the grouped email.
   it("leaves the confirmation out when it is grouped, and keeps everything else", async () => {
     const out = await buildSignupNotifications(input({ groupedConfirmation: true }))

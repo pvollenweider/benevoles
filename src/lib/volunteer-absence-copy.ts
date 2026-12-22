@@ -101,3 +101,66 @@ export function absenceSavedMessage(range: AbsenceRange, today: string, cancelle
   const stay = kept > 0 ? ` ${plural(kept, "date reste", "dates restent")} : délai d'annulation passé, préviens l'organisation.` : ""
   return `${head}${done}${stay}`
 }
+
+/** The guide's section on absences, for a page that cannot link to the organisation page itself. */
+export const ABSENCE_DOC_LINK = "/doc/ma-page-personnelle#indiquer-une-absence-beta"
+/** Before the reminder, so it does not rest on the colour of its box (WCAG 1.4.1). */
+export const SIGNUP_ABSENCE_PREFIX = "Attention\u00a0: "
+
+/** The days of a sign-up that fall in one of the person's absences (#1923), by absence. */
+export type SignupAbsenceHit = AbsenceRange & { days: string[] }
+
+/** What the reminder is about: a place, a request waiting for the organisation, a waiting list. */
+export type SignupAbsenceStatus = "active" | "requested" | "waiting"
+
+/** The sign-up's days (« YYYY-MM-DD ») that fall in these absences, grouped by absence, in order. */
+export function signupAbsenceHits(days: readonly string[], ranges: readonly AbsenceRange[]): SignupAbsenceHit[] {
+  const sorted = [...new Set(days)].sort()
+  return [...ranges]
+    .sort((a, b) => a.fromDay.localeCompare(b.fromDay))
+    .map((r) => ({ ...r, days: sorted.filter((d) => r.fromDay <= d && d <= r.untilDay) }))
+    .filter((h) => h.days.length > 0)
+}
+
+// Where the absences are: the organisation-wide page, reached from the emails' button.
+const ABSENCE_PLACE = "sur ta page «\u00a0Mes inscriptions\u00a0» (le bouton de tes emails)"
+
+const listFr = (parts: string[]) => (parts.length <= 1 ? parts.join("") : `${parts.slice(0, -1).join(", ")} et ${parts[parts.length - 1]}`)
+
+/** « du mardi 3 mars 2031 au vendredi 20 mars 2031 », « du mardi 3 mars 2031 » for one day. */
+function absenceSpan(r: AbsenceRange): string {
+  return r.fromDay === r.untilDay
+    ? `du ${absenceDayWithYear(r.fromDay)}`
+    : `du ${absenceDayWithYear(r.fromDay)} au ${absenceDayWithYear(r.untilDay)}`
+}
+
+function absenceFacts(hits: readonly SignupAbsenceHit[], waiting: boolean): string {
+  return hits.map((h) => {
+    const days = listFr(h.days.map((d) => `le ${absenceDayWithYear(d)}`))
+    const what = `${days.charAt(0).toUpperCase()}${days.slice(1)}${waiting ? " (liste d'attente)" : ""}`
+    return `${what} ${h.days.length > 1 ? "tombent" : "tombe"} pendant ton absence ${absenceSpan(h)}.`
+  }).join(" ")
+}
+
+/**
+ * The reminder of a sign-up made on days the person said they would be away (#1923), one
+ * paragraph per situation: the places and requests, the waiting list (no place is offered during
+ * an absence, src/lib/waitlist.ts), then what to do if they come back earlier. The sign-up stands
+ * (the person decides); nothing changes the absence. Empty when no day is concerned.
+ */
+export function signupAbsenceParagraphs(groups: { held: readonly SignupAbsenceHit[]; waiting: readonly SignupAbsenceHit[] }): string[] {
+  const out: string[] = []
+  if (groups.held.length > 0) out.push(`${absenceFacts(groups.held, false)} Si tu ne peux pas venir, retire-toi ou préviens l'organisation.`)
+  if (groups.waiting.length > 0) {
+    const many = groups.waiting.reduce((n, h) => n + h.days.length, 0) > 1
+    out.push(`${absenceFacts(groups.waiting, true)} Tant que ton absence dure, aucune place ne te sera proposée sur ${many ? "ces créneaux" : "ce créneau"}.`)
+  }
+  if (out.length > 0) out.push(`Si tu reviens plus tôt, change les dates de ton absence ${ABSENCE_PLACE}.`)
+  return out
+}
+
+/** The same in one paragraph, for an email about one kind of sign-up. Null when no day is concerned. */
+export function signupAbsenceNotice(status: SignupAbsenceStatus, hits: readonly SignupAbsenceHit[]): string | null {
+  const parts = signupAbsenceParagraphs(status === "waiting" ? { held: [], waiting: hits } : { held: hits, waiting: [] })
+  return parts.length > 0 ? parts.join(" ") : null
+}

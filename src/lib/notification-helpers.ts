@@ -30,6 +30,8 @@ type RegistrationEmailData = {
   confirmationMessage?: string
   /** The event's self-cancellation deadline in one sentence (#946), when it sets an earlier one. */
   cancelNotice?: string | null
+  /** A sign-up during the person's absence (#1923): the reminder, in one paragraph. */
+  absenceNotice?: string | null
   /** For the SMTP delivery outcome (#598); nullable, same as the payload field. */
   volunteerId?: string | null
   organizationId?: string | null
@@ -50,6 +52,7 @@ export async function sendConfirmationEmail(data: RegistrationEmailData, send: S
       orgSlug: data.orgSlug,
       confirmationMessage: data.confirmationMessage,
       ...(data.cancelNotice ? { cancelNotice: data.cancelNotice } : {}),
+      ...(data.absenceNotice ? { absenceNotice: data.absenceNotice } : {}),
     },
   })
 }

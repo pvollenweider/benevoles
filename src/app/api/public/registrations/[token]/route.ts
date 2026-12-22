@@ -26,6 +26,9 @@ import { withdrawRegistration } from "@/lib/volunteer-withdraw-server"
 import { selfCancelState } from "@/lib/cancel-deadline"
 import { readWorkloadPerson, withPlaceNames } from "@/lib/workload-guard"
 import { confirmationHtml } from "@/lib/confirmation-html"
+import { absenceRanges } from "@/lib/volunteer-absence-db"
+import { absenceDayDate, absenceDayKey, todayInZone } from "@/lib/volunteer-absence"
+import { signupAbsenceHits, signupAbsenceParagraphs } from "@/lib/volunteer-absence-copy"
 import { pageSeries } from "@/lib/registration-series-page"
 
 const tooManyAttempts = () => tooManyRequestsResponse()
@@ -36,6 +39,16 @@ async function personalWorkload(regs: { status: string; shift: { id: string; dat
   const held = regs.filter((r) => (r.status === "active" || r.status === "requested") && r.shift.status !== "cancelled").map((r) => r.shift)
   // The places' names for the travel messages, the person's birth date and own limits (#1171, lot 2).
   return workloadNotices(await withPlaceNames(prisma, held), mode, await readWorkloadPerson(prisma, eventId, volunteerId)).map((n) => n.text)
+}
+
+async function personalAbsenceNotice(regs: { status: string; shift: { date: Date } }[], volunteerId: string, today: string): Promise<string[] | null> {
+  const ahead = regs.filter((r) => absenceDayKey(r.shift.date) >= today)
+  if (ahead.length === 0) return null
+  const away = await absenceRanges(prisma, volunteerId, absenceDayDate(today))
+  if (away.length === 0) return null
+  const days = (waiting: boolean) => ahead.filter((r) => (r.status === "waiting") === waiting).map((r) => absenceDayKey(r.shift.date))
+  const parts = signupAbsenceParagraphs({ held: signupAbsenceHits(days(false), away), waiting: signupAbsenceHits(days(true), away) })
+  return parts.length > 0 ? parts : null
 }
 
 export async function GET(req: Request, { params }: { params: Promise<{ token: string }> }) {
@@ -119,6 +132,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
   // slots they could follow. Their own data, behind their link.
   const { series, offers: seriesOffers } = await pageSeries({ volunteerId: registration.volunteerId, eventId: registration.eventId }, event, timeZone, now)
   return NextResponse.json({
+    // Dates of theirs on this event, from today, that fall during an absence they declared (#1923):
+    // the confirmation recalls it. Their own data, behind their link.
+    absenceNotice: await personalAbsenceNotice(allRegistrations, registration.volunteerId, todayInZone(now, timeZone)),
     series,
     seriesOffers,
     // What the « Avant ta mission » block falls back on (#560). The information pages only

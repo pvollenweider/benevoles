@@ -23,6 +23,8 @@ vi.mock("@/lib/prisma", async () => {
   const locked = (await import("./helpers/locked-shifts")).lockedShiftReads()
   return ({
   prisma: {
+    // A sign-up on an absence day is recalled in its emails (#1923).
+    volunteerAbsence: { findMany: vi.fn(async () => []) },
       charterVersion: { upsert: m.charterUpsert },
     eventQuestion: { findMany: vi.fn().mockResolvedValue([]) },
     event: { findFirst: m.eventFindFirst },

@@ -12,6 +12,8 @@ const findMany = vi.hoisted(() => vi.fn())
 vi.mock("@/lib/prisma", () => ({ prisma: { registration: { findFirst, findMany }, eventQuestion: { findMany: async () => [] } } }))
 // The series of dates (#1921) are read by their own module, tested apart.
 vi.mock("@/lib/registration-series-page", () => ({ pageSeries: vi.fn().mockResolvedValue({ series: [], offers: [] }) }))
+// The absences (#1923) are read by their own module, tested apart.
+vi.mock("@/lib/volunteer-absence-db", async (orig) => ({ ...(await orig<object>()), absenceRanges: vi.fn().mockResolvedValue([]) }))
 vi.mock("@/lib/urls", () => ({ orgBaseUrl: (slug: string) => `https://${slug}.example`, eventPublicUrl: (org: string, slug: string) => `https://${org}.example/${slug}` }))
 vi.mock("@/lib/waitlist", () => ({ promoteNextInWaitlist: vi.fn() }))
 vi.mock("@/lib/event-log", () => ({ logEvent: vi.fn() }))

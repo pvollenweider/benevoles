@@ -62,6 +62,8 @@ vi.mock("@/lib/prisma", async () => {
   }
   return {
     prisma: {
+      // A sign-up on an absence day is recalled in its emails (#1923).
+      volunteerAbsence: { findMany: vi.fn(async () => []) },
       charterVersion: { upsert: vi.fn() },
       eventQuestion: { findMany: questionRead },
       event: {

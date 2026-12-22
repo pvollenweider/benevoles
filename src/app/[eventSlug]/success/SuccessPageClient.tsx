@@ -16,12 +16,15 @@ import { showsPersonalLinkEmailNote, successBackLink, successHeading } from "@/l
 import DocMoreLink from "@/components/DocMoreLink"
 import { tokenOrNull, tokenPath } from "@/lib/token-path"
 import { readSignupSeriesOutcome, signupSeriesNotice } from "@/lib/registration-series-copy"
+import { ABSENCE_DOC_LINK, SIGNUP_ABSENCE_PREFIX } from "@/lib/volunteer-absence-copy"
 
 type RegistrationData = {
   volunteer: { firstName: string; email: string }
   registrations: { shift: { label: string; date?: string; startTime?: string } }[]
   /** Sanitised by the server (#1864). */
   confirmationHtml: string | null
+  /** Dates of theirs during an absence they declared (#1923); only behind their link. */
+  absenceNotice?: string[] | null
 }
 
 function SuccessContent() {
@@ -117,6 +120,9 @@ function SuccessContent() {
         <div
           role="status"
           aria-live="polite"
+          // Only what is added is read (the absence reminder arrives after the details load): the
+          // heading has focus and is said already.
+          aria-atomic="false"
           className="max-w-md w-full bg-white rounded-2xl border border-gray-200 p-8 text-center"
         >
           {card ?? (
@@ -131,6 +137,14 @@ function SuccessContent() {
           )}
           {updatedLine && <p className="text-sm text-gray-700 mb-4">{updatedLine}</p>}
           {seriesLine && <p className="text-sm text-gray-700 mb-4">{seriesLine}</p>}
+          {regData?.absenceNotice && regData.absenceNotice.length > 0 && (
+            <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900 text-left mb-4 space-y-2">
+              {regData.absenceNotice.map((text, i) => (
+                <p key={i}>{i === 0 && <strong>{SIGNUP_ABSENCE_PREFIX}</strong>}{text}</p>
+              ))}
+              <p><DocMoreLink href={ABSENCE_DOC_LINK} about="les absences" /></p>
+            </div>
+          )}
 
           {isWaitlist ? (
             <div className="bg-amber-50 border border-amber-100 rounded-xl p-4 text-sm text-amber-900 text-left mb-6">
