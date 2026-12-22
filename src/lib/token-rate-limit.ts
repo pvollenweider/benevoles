@@ -39,7 +39,7 @@ export type TokenUse = keyof typeof TOKEN_USE_LIMITS
  * page, nor the other way round. The same limit applies to both.
  */
 export type TokenFamily = "personal" | "calendar" | "availability" | "handover"
-const MISS_ROUTES: Record<TokenFamily, string> = { personal: "reg-token-miss", calendar: "reg-feed-miss", availability: "avail-token-miss", handover: "handover-token-miss" }
+export const MISS_ROUTES: Record<TokenFamily, string> = { personal: "reg-token-miss", calendar: "reg-feed-miss", availability: "avail-token-miss", handover: "handover-token-miss" }
 
 /** Seconds to tell a blocked client to wait (Retry-After). */
 export const TOKEN_MISS_RETRY_AFTER = HOUR / 1000
