@@ -70,14 +70,13 @@ export const EVE_RULE_HOURS = { min: 12, max: 36 } as const
 
 /**
  * The event rule that stands for « the day before »: the active rule closest to 24 hours before the
- * first shift, the earlier one on a tie (26 h rather than 22 h: the evening before, not the morning
- * of). A rule between 12 and 36 hours comes first; without one, the closest rule all the same, so a
- * person who asked to be reminded still is (an event whose only delay is 2 h sends that one). Null
- * without any usable rule.
+ * first shift, between 12 and 36 hours, the earlier one on a tie (26 h rather than 22 h: the evening
+ * before, not the morning of). Null when no rule falls in that range: an event whose only delay is
+ * 2 h sends nothing to a person who asked for the day before, rather than a reminder she did not
+ * choose (decision 2026-12-22).
  */
 export function eveRuleId(rules: readonly RuleHours[]): string | null {
-  const near = rules.filter((r) => r.hours !== null && r.hours >= EVE_RULE_HOURS.min && r.hours <= EVE_RULE_HOURS.max)
-  return closestTo24(near.length > 0 ? near : rules)
+  return closestTo24(rules.filter((r) => r.hours !== null && r.hours >= EVE_RULE_HOURS.min && r.hours <= EVE_RULE_HOURS.max))
 }
 
 function closestTo24(rules: readonly RuleHours[]): string | null {
