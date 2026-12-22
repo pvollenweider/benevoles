@@ -87,7 +87,11 @@ La préprod (`k8s/staging`) n'est pas équivalente : identifiants différents, m
 
 ### 4. Fenêtre de production
 
-Le matin vers 7 h (heure de Zurich), après la sauvegarde (01:00 UTC) et sa copie hors site (01:30 UTC) : la nuit est plus calme, mais 7 h suffit pour une coupure de quelques minutes (décision du 2026-12-22). Relevé du 22 décembre (journal de Traefik, hors sondes et fichiers statiques) : quelques écritures humaines par heure, des pics de robots à 01 h et 07 h. Avant de fixer la date, relire le trafic de 06 h à 09 h sur quelques jours ouvrables et éviter un matin de permanence chargée (marché, distribution du samedi).
+À 7 h pile (heure de Zurich), un mardi, mercredi ou jeudi après le 26 décembre, en visant la fin avant 7 h 30 (décision du 2026-12-22). La sauvegarde (01:00 UTC) et sa copie hors site (01:30 UTC) sont alors terminées.
+
+- **Écritures dans les archives de Traefik de 2026** (hors tâches planifiées et Sentry, heures UTC, été et hiver mêlés) : 06 UTC (7 h en hiver) 1052, soit 2 % du total ; la moitié de la moyenne horaire, le quart du pic de 15 UTC (4417). Le trafic double à 07 UTC (1861) puis monte encore à 08 UTC (2893) ; 05 UTC (716) n'est guère plus calme. Les pages des bénévoles et les inscriptions publiques n'y figurent pas (routes à jeton non journalisées).
+- **Créneaux en base** (quatre semaines lues le 22 décembre) : 2 créneaux à 04 h, 119 à 07 h (surtout un planning de nettoyage, 4 inscrits en tout), 64 à 08 h (37 inscrits), le reste à 09 h ou plus tard ; un peu plus de créneaux matinaux le week-end. Les opérations de Noël ponctuelles s'arrêtent le 26 décembre.
+- Une personne qui écrit pendant la coupure reçoit la page de maintenance avec l'heure de retour ; ce qu'elle était en train de saisir est perdu si elle ne le refait pas.
 
 1. **Geler les déploiements :** `gh workflow disable deploy.yml`, et aucune fusion sur `main` jusqu'à l'étape 9.
 2. **Geler les écritures :** `make maintenance KUBE_CONTEXT=default ON=1 APPLY=1 MESSAGE=... UNTIL=...`. Attendre que les tâches qu'il liste soient finies.
