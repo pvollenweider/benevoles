@@ -131,6 +131,16 @@ describe("no personal token in the proxy access log", () => {
     expect(rules[0]).toBe(rules[1])
   })
 
+  it("keeps the self-hosting Caddy matcher in step with the manifest (docs/auto-hebergement.md)", () => {
+    const manifest = readFileSync("k8s/ingressroute-tokens.yaml", "utf8")
+    const prefixes = new Set([...manifest.matchAll(/PathPrefix\(`([^`]+)`\)/g)].map((m) => m[1]))
+    const line = readFileSync("docs/auto-hebergement.md", "utf8").split("\n").find((l) => l.trim().startsWith("@liens path "))
+    expect(line).toBeDefined()
+    const matcher = new Set(line!.trim().split(/\s+/).slice(2))
+    const missing = [...prefixes].filter((p) => !matcher.has(`${p}*`))
+    expect(missing).toEqual([])
+  })
+
   it("routes every query-string secret the app builds through the unlogged router", () => {
     // Every `?<key>=${…}` written in src (links in emails, redirects): its key must be exempt, or be
     // listed here as carrying no secret and no personal data.
