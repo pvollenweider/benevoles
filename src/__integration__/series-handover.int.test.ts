@@ -99,7 +99,7 @@ describe.skipIf(!url)("handover of a series on Postgres (#1923, lot 5d)", () => 
     return out
   }
   // The convention is asked by default: ticked here, as the page does.
-  const accept = async (token: string, typed?: { firstName: string; lastName: string }) => {
+  const accept = async (token: string, typed?: { firstName: string; lastName: string; phone?: string }) => {
     const profile = { ...typed, conventionAccepted: true }
     const preview = await previewHandover({ token, profile, now: NOW })
     if (preview.kind !== "preview") return preview
@@ -139,12 +139,13 @@ describe.skipIf(!url)("handover of a series on Postgres (#1923, lot 5d)", () => 
     expect(await prisma.volunteer.count({ where: { organizationId: orgId, email: address } })).toBe(0)
     expect(await prisma.registration.count({ where: { seriesId: s.series.id, status: "active" } })).toBe(3)
 
-    const out = await accept(token, { firstName: "Léa", lastName: "Morand" })
+    // A phone typed though none is asked, and far too long: never written.
+    const out = await accept(token, { firstName: "Léa", lastName: "Morand", phone: "0".repeat(500) })
     expect(out.kind).toBe("applied")
-    // The link to their own page: one of their new registrations.
     if (out.kind !== "applied") throw new Error("not applied")
-    const mine = await prisma.registration.findFirstOrThrow({ where: registrationToken.where(out.personalToken), select: { volunteer: { select: { email: true } }, seriesId: true } })
-    expect(mine).toEqual({ volunteer: { email: address }, seriesId: out.newSeriesId })
+    // The page never gets a personal token: the link may have been forwarded.
+    expect(out).not.toHaveProperty("personalToken")
+    expect(await prisma.volunteer.findFirstOrThrow({ where: { organizationId: orgId, email: address }, select: { phone: true } })).toEqual({ phone: null })
     expect(await prisma.volunteer.findFirstOrThrow({ where: { organizationId: orgId, email: address } })).toMatchObject({ firstName: "Léa", lastName: "Morand" })
   })
 
@@ -267,11 +268,15 @@ describe.skipIf(!url)("handover of a series on Postgres (#1923, lot 5d)", () => 
     const { token, id } = await propose(s, sofia.email!)
     const out = await accept(token)
     if (out.kind !== "applied") throw new Error("not applied")
+    expect(out).not.toHaveProperty("personalToken")
     const logs = await prisma.orgLog.findMany({ where: { organizationId: orgId, action: { startsWith: "member.series_handover" }, entityId: { in: [s.holder.id, sofia.id] } }, select: { action: true, entityId: true, actorId: true, changes: true } })
     expect(logs.map((l) => [l.action, l.entityId]).sort()).toEqual([["member.series_handover_given", s.holder.id], ["member.series_handover_received", sofia.id]].sort())
     expect(logs[0].changes).toEqual({ event: { from: null, to: s.event.id }, dates: { from: null, to: 3 } })
+    // Their own page travels only in the email to their address: one of their new registrations.
     const done = await prisma.notificationOutbox.findFirstOrThrow({ where: { dedupeKey: `series_handover_done:${id}:recipient` }, select: { payload: true } })
-    expect((done.payload as { data: { editToken: string } }).data.editToken).toBe(out.personalToken)
+    const editToken = (done.payload as { data: { editToken: string } }).data.editToken
+    const mine = await prisma.registration.findFirstOrThrow({ where: registrationToken.where(editToken), select: { volunteerId: true, seriesId: true } })
+    expect(mine).toEqual({ volunteerId: sofia.id, seriesId: out.newSeriesId })
   })
 
   it("shows the offer when the link is opened, writing nothing, then says what became of it", async () => {

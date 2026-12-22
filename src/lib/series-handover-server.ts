@@ -263,12 +263,15 @@ async function runHandover(h: Loaded, mode: Mode, now: Date): Promise<Outcome> {
       })
   const profile = mode.kind === "decide" ? null : mode.profile
   // What to ask, judged before any lock on the dates as loaded; judged again under the lock below.
+  // A record created under the lock takes only what this check validated.
+  let validated: HandoverGiven | null = null
   if (mode.kind !== "decide") {
     const regs = await prisma.registration.findMany({ where: { seriesId, volunteerId: h.volunteerId, status: { in: [...LIVE_STATUSES] } }, select: REG_SELECT })
     const transfer = splitHandoverDates(regs, h.event, timeZone, now).transfer
     if (transfer.length > 0) {
       const judged = judgeProfile(await profileNeeds(prisma, h, known, transfer.map((r) => r.shift)), profile)
       if (!judged.ok) return judged.outcome
+      validated = judged.given
     }
   }
 
@@ -310,14 +313,14 @@ async function runHandover(h: Loaded, mode: Mode, now: Date): Promise<Outcome> {
       if (holderLock.length === 0) return { kind: "refused", reason: "member_gone", days }
       let recipientId: string
       let createdNow: boolean
-      const typed = (v: unknown) => (typeof v === "string" ? v.trim() : "")
       try {
         ;({ volunteerId: recipientId, createdNow } = await lockSignupVolunteer(tx, {
           existingId: known?.id ?? null,
           organizationId: h.event.organizationId,
           email: h.recipientEmail,
-          // Checked before the lock (judgeProfile) and again just below, on the record as created.
-          create: { firstName: typed(profile?.firstName), lastName: typed(profile?.lastName), phone: typed(profile?.phone) || null },
+          // Only the name validated before the lock; empty when none was asked (a record found then),
+          // which the check just below refuses. The phone is written after that check.
+          create: { firstName: validated?.firstName ?? "", lastName: validated?.lastName ?? "" },
         }))
       } catch (e) {
         if (e instanceof SignupMatchMovedError) return { kind: "refused", reason: "member_gone", days }
@@ -599,7 +602,19 @@ export async function previewHandover(input: { token: string; profile?: Handover
   return out as PreviewResult
 }
 
-export type AcceptResult = Exclude<Outcome, { kind: "preview" }>
+/**
+ * What the page is told. Never the person's personal token: the link may have been forwarded, and
+ * for an existing member that token opens their own page. It travels only in the email to the
+ * address (series_handover_done).
+ */
+type Public<O> = O extends { kind: "applied" } ? Omit<O, "personalToken"> : O
+const publicOutcome = <O extends Outcome>(out: O): Public<O> => {
+  if (out.kind !== "applied") return out as Public<O>
+  const { personalToken: _secret, ...rest } = out as Extract<Outcome, { kind: "applied" }>
+  return rest as Public<O>
+}
+
+export type AcceptResult = Public<Exclude<Outcome, { kind: "preview" }>>
 
 /**
  * The convention the person ticked (#569): the organisation's text as it is now, hashed and kept
@@ -632,10 +647,10 @@ export async function acceptHandover(input: {
   const out = await retryOnConflict(() => runHandover(h, { kind: "accept", profile: input.profile ?? null, termsHash: input.termsHash, charter }, input.now))
   if (out.kind === "applied") await afterApplied(h, out, input.now)
   else if (out.kind === "approval") await queueHandoverOutcome({ handoverId: h.id, notice: { kind: "pending", days: out.days.transfer }, now: input.now })
-  return out as AcceptResult
+  return publicOutcome(out as Exclude<Outcome, { kind: "preview" }>)
 }
 
-export type DecideResult = { kind: "not_found" } | { kind: "declined" } | Exclude<Outcome, { kind: "preview" } | { kind: "needs_profile" }>
+export type DecideResult = { kind: "not_found" } | { kind: "declined" } | Public<Exclude<Outcome, { kind: "preview" } | { kind: "needs_profile" }>>
 
 /**
  * An organiser decides on an accepted handover. Every rule runs again: an approval never overrides
@@ -662,5 +677,5 @@ export async function decideHandover(input: { organizationId: string; eventId: s
     })
     if (count > 0) await queueHandoverOutcome({ handoverId: h.id, notice: { kind: "ended", outcome: "impossible", to: ["recipient", "holder"] }, now: input.now })
   }
-  return out as DecideResult
+  return publicOutcome(out as Exclude<Outcome, { kind: "preview" } | { kind: "needs_profile" }>) as DecideResult
 }
