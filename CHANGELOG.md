@@ -148,6 +148,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Jour J, ajouter un besoin** (#1658) : quand le serveur enregistre le créneau mais que la réponse arrive vide, la page ne plante plus. Elle relit le tableau, comme après une coupure du réseau, puis confirme que le créneau est affiché ou propose de réessayer. Le créneau n'est créé qu'une seule fois.
 - **Inscription publique** (#1774) : un refus lié à une question archivée ou introuvable n'expose plus son identifiant ; le cas est signalé, et une question utilisée par un poste (même annulé) ne peut pas être supprimée ou rendue invalide. <!-- interne -->
 
+### Sécurité
+
+- **Avis `domutils` (GHSA-42h4-gpjh-8xhf) accepté jusqu'au 21 janvier 2027** : la version corrigée ne peut pas encore être installée (les dernières versions de `mailparser` et `html-to-text` exigent `domutils` 3), et la fonction en cause n'est appelée nulle part dans l'application. L'exception est datée dans `src/lib/audit-exceptions.ts` et la vérification de la CI la rejouera à son échéance.
+
 ## [2.11.0] — 2026-12-17
 
 ### En bref
