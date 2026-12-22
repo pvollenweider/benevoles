@@ -112,7 +112,7 @@ Hors 00:30-02:00 UTC, pour éviter sauvegarde et copie hors site.
     - supprimer le déploiement et `postgres-pvc` après 90 jours (rétention hors site), en gardant jusque-là la sauvegarde chiffrée prise à l'étape 4.
 
 **Retour arrière avant la réouverture (étapes 3 à 7) :**
-- remettre le sélecteur sur `pg-major: "16"` et l'image de sauvegarde en `postgres:16` ;
+- remettre le sélecteur sur `pg-major: "16"` (la sauvegarde en `postgres:19` lit aussi un serveur 16) ;
 - rouvrir, puis réactiver le workflow sans fusionner la PR de bascule ;
 - aucune donnée n'est perdue : rien n'a été écrit pendant le gel.
 
