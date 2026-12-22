@@ -779,6 +779,8 @@ function OptionsDialog({ eventId, target, onClose }: { eventId: string; target: 
   const { row, date } = target
   const who = personName(row)
   const [items, setItems] = useState<OptionState[] | null>(null)
+  // A declared absence that day (#1923): drafts could not be published, so none is offered.
+  const [absence, setAbsence] = useState<string | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [status, setStatus] = useState("")
   const [busy, setBusy] = useState<string | null>(null)
@@ -787,12 +789,15 @@ function OptionsDialog({ eventId, target, onClose }: { eventId: string; target: 
   useEffect(() => {
     let live = true
     announce(setStatus, "Chargement…")
-    apiFetch<{ options?: DraftOption[] }>(`/api/admin/events/${eventId}/drafts/options?volunteerId=${encodeURIComponent(row.volunteerId)}&date=${date}`, { cache: "no-store" }, { fallback: "Les créneaux n'ont pas pu être lus." })
+    apiFetch<{ options?: DraftOption[]; absence?: string | null }>(`/api/admin/events/${eventId}/drafts/options?volunteerId=${encodeURIComponent(row.volunteerId)}&date=${date}`, { cache: "no-store" }, { fallback: "Les créneaux n'ont pas pu être lus." })
       .then((data) => {
         if (!live) return
         const options = (data?.options ?? []) as DraftOption[]
+        const away = data?.absence ? data.absence.replace(/[.\s]+$/, "") : null
+        setAbsence(away)
         setItems(options.map((option) => ({ option, added: false, acked: false, ackError: false, error: null })))
-        announce(setStatus, options.length === 0 ? `Aucun créneau le ${day}.` : `${plural(options.length, "créneau", "créneaux")} le ${day}.`)
+        const count = options.length === 0 ? `Aucun créneau le ${day}.` : `${plural(options.length, "créneau", "créneaux")} le ${day}.`
+        announce(setStatus, away ? `${away}. ${count}` : count)
       })
       .catch((err) => { if (live) { setLoadError(err instanceof ApiError ? err.message : NETWORK_ERROR); setStatus("") } })
     return () => { live = false }
@@ -828,7 +833,13 @@ function OptionsDialog({ eventId, target, onClose }: { eventId: string; target: 
       <div className="space-y-3 text-sm text-gray-800">
         <p role="status" className={status ? "text-sm text-gray-800" : "sr-only"}>{status}</p>
         <div role="alert">{loadError && <p className="text-red-700">{loadError}</p>}</div>
-        {items && items.length > 0 && <p className="text-xs text-gray-700">Un brouillon ne prend une place qu&apos;à la publication : les places prises et les brouillons déjà prévus sont comptés à part.</p>}
+        {absence && (
+          <div role="group" aria-label="Absence déclarée" className="flex items-start gap-1.5 text-xs text-amber-950 bg-amber-50 border border-amber-300 rounded-lg px-2 py-1.5">
+            <WarningIcon />
+            <p>{absence}. Une affectation ce jour-là ne pourra pas être publiée. Si vous savez que {who} sera là, ajoutez cette personne à la main depuis l&apos;onglet Inscriptions : la confirmation vous sera demandée.</p>
+          </div>
+        )}
+        {items && items.length > 0 && !absence && <p className="text-xs text-gray-700">Un brouillon ne prend une place qu&apos;à la publication : les places prises et les brouillons déjà prévus sont comptés à part.</p>}
         {items && (
           <ul role="list" className="space-y-3">
             {items.map((it) => {
@@ -856,6 +867,7 @@ function OptionsDialog({ eventId, target, onClose }: { eventId: string; target: 
                   )}
                   {o.taken === "registered" ? <p className="text-xs text-gray-700">Déjà inscrit·e sur ce créneau.</p>
                     : o.taken === "draft" ? <p className="text-xs text-gray-700">Brouillon déjà prévu sur ce créneau.</p>
+                      : absence ? null
                       : it.added ? <p id={`option-added-${o.shiftId}`} tabIndex={-1} className={`text-xs font-medium text-[#15803d] rounded ${focusRing}`}>Brouillon ajouté<span className="sr-only"> : {spokenName(o.name)}, {o.time}</span>.</p>
                         : (
                           <>

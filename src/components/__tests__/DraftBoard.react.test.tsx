@@ -135,6 +135,21 @@ describe("DraftBoard", () => {
     expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ shiftId: "s3", volunteerId: "v-n", ackKey: "a1|k3" })
   })
 
+  // #1923: a declared absence that day; a draft could not be published, so none is offered.
+  it("says a declared absence that day first, and offers no draft", async () => {
+    const body = { person: { firstName: "Nadia", lastName: "Rochat" }, absence: "Absence déclarée du lundi 7 juillet au dimanche 13 juillet", options: [{ shiftId: "s3", name: "Accueil", time: "de 15h à 18h", occupied: 1, capacity: 3, fit: "fits", fitLabel: null, fitDetail: "", ackKey: null, taken: null, workload: [], drafted: 0 }] }
+    fetchMock.mockResolvedValueOnce({ ok: true, status: 200, json: async () => body, text: async () => JSON.stringify(body) })
+    view()
+    fireEvent.click(within(screen.getByRole("table")).getByRole("button", { name: /^Ajouter une affectation pour Nadia Rochat le vendredi 11 juillet/ }))
+    const dialog = await screen.findByRole("dialog", { name: "Ajouter une affectation pour Nadia Rochat, vendredi 11 juillet" })
+    await within(dialog).findByRole("heading", { level: 3, name: "Accueil, de 15h à 18h" })
+    await waitFor(() => expect(within(dialog).getByRole("status")).toHaveTextContent("Absence déclarée du lundi 7 juillet au dimanche 13 juillet. 1 créneau le vendredi 11 juillet."))
+    const group = within(dialog).getByRole("group", { name: "Absence déclarée" })
+    expect(group).toHaveTextContent(/ne pourra pas être publiée\. Si vous savez que Nadia Rochat sera là, ajoutez cette personne à la main depuis l'onglet Inscriptions/)
+    expect(within(dialog).queryByRole("button", { name: /^Ajouter en brouillon/ })).not.toBeInTheDocument()
+    expect(within(dialog).queryByText(/Un brouillon ne prend une place/)).not.toBeInTheDocument()
+  })
+
   it("asks for the acknowledgement before recording a review, and sends its key once ticked", async () => {
     fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ draft: { id: "d1", revision: 3 } }), text: async () => (typeof (({ draft: { id: "d1", revision: 3 } })) === "string" ? (({ draft: { id: "d1", revision: 3 } })) : JSON.stringify(({ draft: { id: "d1", revision: 3 } }))) })
     view()

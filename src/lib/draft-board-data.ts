@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { sameNameHints } from "./availability-assist"
-import { readAnswersForFit, readAvailabilityGate } from "./availability-assist-data"
-import { buildBoard, draftOptions, type Board, type BoardDraft, type BoardPerson, type BoardShift, type DraftOption } from "./draft-board"
+import { readAbsencesForAck, readAnswersForFit, readAvailabilityGate } from "./availability-assist-data"
+import { buildBoard, draftOptions, draftOptionsAbsence, type Board, type BoardDraft, type BoardPerson, type BoardShift, type DraftOption } from "./draft-board"
 import type { OrgScopedPrisma } from "./prisma-org"
 import { LIVE_STATUSES, OCCUPYING_STATUSES } from "./registration-capacity"
 import { reservedRoles } from "./role-reservation"
@@ -62,7 +62,7 @@ async function loadContext(db: Db, eventId: string, scope: "event" | "all", only
     select: { id: true, firstName: true, lastName: true, email: true, organizationId: true, active: true, erasedAt: true, mergedIntoId: true, birthDate: true, tags: true },
   })
   const ids = people.map((p) => p.id)
-  const [answers, requests, limitsRows, questionAnswers] = await Promise.all([
+  const [answers, requests, limitsRows, questionAnswers, absences] = await Promise.all([
     readAnswersForFit(db, eventId, ids),
     db.availabilityRequest.findMany({ where: { eventId, volunteerId: { in: ids } }, select: { volunteerId: true, reviewReason: true } }),
     db.eventVolunteerLimit.findMany({ where: { eventId, volunteerId: { in: ids } }, select: { volunteerId: true, values: true } }),
@@ -70,6 +70,8 @@ async function loadContext(db: Db, eventId: string, scope: "event" | "all", only
     [...shifts.values()].some((s) => s.reservedQuestionId)
       ? db.questionAnswer.findMany({ where: { eventId, volunteerId: { in: ids } }, select: { volunteerId: true, questionId: true, values: true } })
       : Promise.resolve([]),
+    // Declared absences (#1923): the board shows them on the drafts publication would refuse.
+    readAbsencesForAck(db, ids, shiftRows.map((s) => s.date)),
   ])
   const answersOf = new Map<string, Record<string, string[]>>()
   for (const a of questionAnswers) answersOf.set(a.volunteerId, { ...(answersOf.get(a.volunteerId) ?? {}), [a.questionId]: a.values })
@@ -81,6 +83,7 @@ async function loadContext(db: Db, eventId: string, scope: "event" | "all", only
   const boardPeople: BoardPerson[] = people.map((p) => ({
     ...p, held: heldOf.get(p.id) ?? [], answer: answers.get(p.id) ?? null, answers: answersOf.get(p.id) ?? {},
     sameNameHint: hints.get(p.id) ?? null, reviewReason: reviewOf.get(p.id) ?? null, personal: personalOf.get(p.id) ?? null,
+    absences: absences.get(p.id) ?? [],
   }))
   const roleRows = [...shifts.values()].filter((s) => s.status !== "cancelled")
   return {
@@ -104,7 +107,7 @@ export async function loadDraftBoard(db: Db, eventId: string, scope: "event" | "
 }
 
 /** The shifts of one date for one person, for the cell's « Ajouter une affectation ». */
-export async function loadDraftOptions(db: Db, eventId: string, volunteerId: string, date: string): Promise<{ person: { firstName: string; lastName: string }; options: DraftOption[] } | null> {
+export async function loadDraftOptions(db: Db, eventId: string, volunteerId: string, date: string): Promise<{ person: { firstName: string; lastName: string }; options: DraftOption[]; absence: string | null } | null> {
   const ctx = await loadContext(db, eventId, "event", volunteerId)
   if (!ctx) return null
   const person = ctx.people.find((p) => p.id === volunteerId)
@@ -113,5 +116,5 @@ export async function loadDraftOptions(db: Db, eventId: string, volunteerId: str
   const counted = await db.draftAssignment.groupBy({ by: ["shiftId"], where: { eventId, status: "draft" }, _count: { _all: true } })
   const draftsOn = new Map(counted.map((c) => [c.shiftId, c._count._all]))
   const options = draftOptions({ eventId, date, person, drafts: ctx.drafts, shifts: [...ctx.shifts.values()], availability: ctx.availability, gate: ctx.gate, draftsOn })
-  return { person: { firstName: person.firstName, lastName: person.lastName }, options }
+  return { person: { firstName: person.firstName, lastName: person.lastName }, options, absence: draftOptionsAbsence(person, date) }
 }
