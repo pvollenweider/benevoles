@@ -23,7 +23,7 @@ import { renderSectorLeaderWithdrawalDigest, renderWithdrawalAdminDigest } from 
 import { renderAnswersChanged, renderSectorLeaderAnswersChanged } from "./answers-changed"
 import { renderAvailabilityRequest } from "./availability"
 import { renderAvailabilityChanged } from "./availability-changed"
-import { renderSeriesHandoverOffer } from "./series-handover"
+import { renderSeriesHandoverApprovalNeeded, renderSeriesHandoverDone, renderSeriesHandoverEnded, renderSeriesHandoverOffer, renderSeriesHandoverPending } from "./series-handover"
 import { renderAbsenceRecorded } from "./absence"
 import { renderSeriesConfirm, renderSeriesDigest, renderSeriesRecap } from "./series"
 import { renderShiftSwapApplied, renderShiftSwapApprovalNeeded, renderShiftSwapEnded, renderShiftSwapOffered } from "./shift-swaps"
@@ -79,6 +79,14 @@ function renderKind(payload: NotificationPayload): RenderedEmail {
       return renderAbsenceRecorded(payload)
     case "series_handover_offer":
       return renderSeriesHandoverOffer(payload)
+    case "series_handover_done":
+      return renderSeriesHandoverDone(payload)
+    case "series_handover_pending":
+      return renderSeriesHandoverPending(payload)
+    case "series_handover_ended":
+      return renderSeriesHandoverEnded(payload)
+    case "series_handover_approval_needed":
+      return renderSeriesHandoverApprovalNeeded(payload)
     case "series_recap":
       return renderSeriesRecap(payload)
     case "series_confirm":

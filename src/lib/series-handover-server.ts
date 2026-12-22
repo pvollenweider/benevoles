@@ -37,6 +37,8 @@ import { orgTimeZone } from "@/lib/time-zone"
 import { orgLinksOpen } from "@/lib/org-lifecycle"
 import { clearShiftDeclines } from "@/lib/shift-decline-clear"
 import { logEvent, type LogActor } from "@/lib/event-log"
+import { logOrgEvent } from "@/lib/org-log"
+import { queueHandoverOutcome } from "@/lib/series-handover-mail"
 import { reportError } from "@/lib/report-error"
 import { retryOnConflict } from "@/lib/db-conflict"
 import { endSwapsIn } from "@/lib/shift-swap-server"
@@ -47,6 +49,11 @@ import {
   judgeSignupWorkload, lockSignupShifts, planSignupPlacements,
 } from "@/lib/signup-transaction"
 import { dayKey } from "@/lib/registration-series"
+import { localDay } from "@/lib/day-of"
+import { askedQuestions } from "@/lib/question-scope"
+import { isVolunteerConventionAsked, resolveCharterText } from "@/lib/volunteer-charter"
+import { hashCharterText } from "@/lib/charter-hash"
+import { asksNothing, handoverNeeds, readHandoverProfile, type HandoverGiven, type HandoverNeeds, type HandoverProfileError, type HandoverProfileInput } from "@/lib/series-handover-profile"
 import {
   HANDOVER_LIVE_STATUSES, HANDOVER_PROPOSALS_PER_DAY, handoverExpiry, handoverNeedsApproval, handoverTermsHash, splitHandoverDates,
   type HandoverRefusal,
@@ -58,8 +65,8 @@ const isUniqueViolation = (e: unknown) => (e as { code?: unknown })?.code === "P
 
 const EVENT_SELECT = {
   id: true, organizationId: true, overlapsAllowed: true, shiftSwapsApproval: true, publicStatus: true,
-  cancelDeadlineDays: true, cancelDeadlineHours: true,
-  organization: { select: { timeZone: true, active: true, suspendedAt: true } },
+  cancelDeadlineDays: true, cancelDeadlineHours: true, requirePhone: true,
+  organization: { select: { timeZone: true, active: true, suspendedAt: true, volunteerConventionEnabled: true, volunteerCharter: true, hasOrgInsurance: true } },
 } as const
 
 /** A suspended or closed organisation, or an archived event: no handover step at all. */
@@ -68,7 +75,7 @@ const handoversClosed = (event: { publicStatus: string; organization: { active: 
 
 const REG_SELECT = {
   id: true, status: true, shiftId: true,
-  shift: { select: { id: true, date: true, startTime: true, endTime: true, label: true, roleName: true } },
+  shift: { select: { id: true, date: true, startTime: true, endTime: true, label: true, roleName: true, minAge: true } },
 } as const
 
 // ── Proposal, withdrawal, refusal ──────────────────────────────────────────
@@ -126,46 +133,59 @@ export async function withdrawHandover(input: { volunteerId: string; eventId: st
     where: { id: input.handoverId, volunteerId: input.volunteerId, eventId: input.eventId, status: { in: [...HANDOVER_LIVE_STATUSES] } },
     data: { status: "withdrawn", endedAt: input.now, endReason: "withdrawn" },
   })
+  if (count > 0) await queueHandoverOutcome({ handoverId: input.handoverId, notice: { kind: "ended", outcome: "withdrawn", to: ["recipient"] }, now: input.now })
   return count > 0
 }
 
 /** The person declines from their link. */
 export async function refuseHandover(input: { token: string; now: Date }): Promise<boolean> {
+  const h = await prisma.seriesHandover.findUnique({ where: { tokenHash: hashToken(input.token) }, select: { id: true } })
+  if (!h) return false
   const { count } = await prisma.seriesHandover.updateMany({
-    where: { tokenHash: hashToken(input.token), status: "open", expiresAt: { gt: input.now } },
+    where: { id: h.id, status: "open", expiresAt: { gt: input.now } },
     data: { status: "refused", endedAt: input.now, endReason: "refused" },
   })
+  if (count > 0) await queueHandoverOutcome({ handoverId: h.id, notice: { kind: "ended", outcome: "refused", to: ["holder"] }, now: input.now })
   return count > 0
 }
 
 /** Proposals nobody answered in time (the hourly job). An accepted one waiting for an organiser stays. */
 export async function expireHandovers(now: Date): Promise<number> {
-  const { count } = await prisma.seriesHandover.updateMany({
-    where: { status: "open", expiresAt: { lte: now } },
-    data: { status: "expired", endedAt: now, endReason: "expired" },
-  })
+  const due = await prisma.seriesHandover.findMany({ where: { status: "open", expiresAt: { lte: now } }, select: { id: true } })
+  let count = 0
+  for (const { id } of due) {
+    // One by one: a proposal accepted meanwhile is not expired, and gets no email.
+    const done = await prisma.seriesHandover.updateMany({ where: { id, status: "open", expiresAt: { lte: now } }, data: { status: "expired", endedAt: now, endReason: "expired" } })
+    if (done.count === 0) continue
+    count++
+    await queueHandoverOutcome({ handoverId: id, notice: { kind: "ended", outcome: "expired", to: ["holder"] }, now })
+  }
   return count
 }
 
 // ── The transfer, judged under lock ────────────────────────────────────────
 
-export type HandoverProfile = { firstName: string; lastName: string; birthDate?: Date | null }
+/** What the person typed on the page (src/lib/series-handover-profile.ts), checked here. */
+export type HandoverProfile = HandoverProfileInput
 
 export type HandoverDays = { transfer: string[]; kept: string[]; dropped: string[] }
 
 type Mode =
   | { kind: "preview"; profile: HandoverProfile | null }
   | { kind: "accept"; profile: HandoverProfile | null; termsHash: string; charter: { hash: string; at: Date } | null }
+
   | { kind: "decide"; adminId: string }
 
 type Outcome =
   | { kind: "gone"; seriesStopped?: boolean }
-  | { kind: "needs_profile" }
+  /** Something to give first, or what was given is wrong (`errors`, empty when nothing was sent). */
+  | { kind: "needs_profile"; needs: HandoverNeeds; errors: HandoverProfileError[] }
   | { kind: "new_terms"; days: HandoverDays; termsHash: string }
   | { kind: "refused"; reason: HandoverRefusal; days: HandoverDays }
   | { kind: "preview"; days: HandoverDays; termsHash: string; needsApproval: boolean }
   | { kind: "approval"; days: HandoverDays }
-  | { kind: "applied"; days: HandoverDays; newSeriesId: string; recipientId: string; dropped: string[] }
+  /** `personalToken`: the clear token of one of the person's new registrations, for their personal page. */
+  | { kind: "applied"; days: HandoverDays; newSeriesId: string; recipientId: string; dropped: string[]; personalToken: string }
 
 /** Thrown to roll the trial back while keeping its result. */
 class Rollback extends Error {
@@ -188,7 +208,44 @@ function refusalOf(e: unknown): HandoverRefusal | null {
 type Loaded = {
   id: string; eventId: string; seriesId: string; volunteerId: string; recipientEmail: string; recipientId: string | null
   status: string; expiresAt: Date; termsHash: string | null; charterAcceptedHash: string | null; charterAcceptedAt: Date | null
-  event: { id: string; organizationId: string; overlapsAllowed: boolean; shiftSwapsApproval: boolean; publicStatus: string; cancelDeadlineDays: number | null; cancelDeadlineHours: number | null; organization: { timeZone: string | null; active: boolean; suspendedAt: Date | null } }
+  event: {
+    id: string; organizationId: string; overlapsAllowed: boolean; shiftSwapsApproval: boolean; publicStatus: string; cancelDeadlineDays: number | null; cancelDeadlineHours: number | null; requirePhone: boolean
+    organization: { timeZone: string | null; active: boolean; suspendedAt: Date | null; volunteerConventionEnabled: boolean; volunteerCharter: string | null; hasOrgInsurance: boolean }
+  }
+}
+
+type DbRead = Pick<Tx, "eventQuestion" | "questionAnswer">
+
+/**
+ * What the person must give, for the postes that pass and their record as it is (null: no record,
+ * or one created by this very handover). `stored`: their answers to the asked questions.
+ */
+async function profileNeeds(db: DbRead, h: Loaded, record: { id: string; phone: string | null; birthDate: Date | null } | null, shifts: { roleName: string; minAge: number | null }[]) {
+  const eventQuestions = await db.eventQuestion.findMany({
+    where: { eventId: h.eventId, archivedAt: null },
+    select: { id: true, label: true, type: true, options: true, required: true, minValue: true, maxValue: true, parentId: true, showIfValues: true, displayScope: true, displayRoleNames: true },
+    orderBy: [{ position: "asc" }, { createdAt: "asc" }],
+  })
+  const asked = askedQuestions(eventQuestions, shifts.map((s) => s.roleName))
+  const rows = record && asked.length > 0
+    ? await db.questionAnswer.findMany({ where: { volunteerId: record.id, questionId: { in: asked.map((q) => q.id) } }, select: { questionId: true, values: true } })
+    : []
+  const stored = new Map(rows.filter((r) => r.values.length > 0).map((r) => [r.questionId, r.values]))
+  const needs = handoverNeeds({
+    record, requirePhone: h.event.requirePhone, roles: shifts, asked, answered: new Set(stored.keys()),
+    conventionAsked: isVolunteerConventionAsked(h.event.organization.volunteerConventionEnabled),
+  })
+  return { needs, asked, stored }
+}
+
+/** The profile checked: what to write, or the outcome that asks for it again. */
+function judgeProfile(ctx: Awaited<ReturnType<typeof profileNeeds>>, input: HandoverProfile | null): { ok: true; given: HandoverGiven } | { ok: false; outcome: Outcome } {
+  if (!input) {
+    if (asksNothing(ctx.needs)) return { ok: true, given: { firstName: null, lastName: null, phone: null, birthDate: null, answers: new Map() } }
+    return { ok: false, outcome: { kind: "needs_profile", needs: ctx.needs, errors: [] } }
+  }
+  const read = readHandoverProfile(ctx.needs, ctx.asked, ctx.stored, input)
+  return read.ok ? { ok: true, given: read.given } : { ok: false, outcome: { kind: "needs_profile", needs: ctx.needs, errors: read.errors } }
 }
 
 async function runHandover(h: Loaded, mode: Mode, now: Date): Promise<Outcome> {
@@ -199,13 +256,21 @@ async function runHandover(h: Loaded, mode: Mode, now: Date): Promise<Outcome> {
   if (h.status !== (mode.kind === "decide" ? "approval" : "open") || (mode.kind !== "decide" && h.expiresAt.getTime() <= now.getTime())) return { kind: "gone" }
   // The person's record found before the transaction, as the sign-up does; read again under lock.
   const known = h.recipientId
-    ? { id: h.recipientId }
+    ? await prisma.volunteer.findUnique({ where: { id: h.recipientId }, select: { id: true, phone: true, birthDate: true } })
     : await prisma.volunteer.findFirst({
         where: { organizationId: h.event.organizationId, email: { equals: h.recipientEmail, mode: "insensitive" }, erasedAt: null, mergedIntoId: null },
-        select: { id: true },
+        select: { id: true, phone: true, birthDate: true },
       })
   const profile = mode.kind === "decide" ? null : mode.profile
-  if (!known && !profile) return { kind: "needs_profile" }
+  // What to ask, judged before any lock on the dates as loaded; judged again under the lock below.
+  if (mode.kind !== "decide") {
+    const regs = await prisma.registration.findMany({ where: { seriesId, volunteerId: h.volunteerId, status: { in: [...LIVE_STATUSES] } }, select: REG_SELECT })
+    const transfer = splitHandoverDates(regs, h.event, timeZone, now).transfer
+    if (transfer.length > 0) {
+      const judged = judgeProfile(await profileNeeds(prisma, h, known, transfer.map((r) => r.shift)), profile)
+      if (!judged.ok) return judged.outcome
+    }
+  }
 
   try {
     return await prisma.$transaction(async (tx) => {
@@ -244,21 +309,40 @@ async function runHandover(h: Loaded, mode: Mode, now: Date): Promise<Outcome> {
       const holderLock = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM "Volunteer" WHERE id = ${h.volunteerId} AND "erasedAt" IS NULL AND "mergedIntoId" IS NULL FOR UPDATE`
       if (holderLock.length === 0) return { kind: "refused", reason: "member_gone", days }
       let recipientId: string
+      let createdNow: boolean
+      const typed = (v: unknown) => (typeof v === "string" ? v.trim() : "")
       try {
-        ;({ volunteerId: recipientId } = await lockSignupVolunteer(tx, {
+        ;({ volunteerId: recipientId, createdNow } = await lockSignupVolunteer(tx, {
           existingId: known?.id ?? null,
           organizationId: h.event.organizationId,
           email: h.recipientEmail,
-          create: { firstName: profile?.firstName ?? "", lastName: profile?.lastName ?? "", birthDate: profile?.birthDate ?? null },
+          // Checked before the lock (judgeProfile) and again just below, on the record as created.
+          create: { firstName: typed(profile?.firstName), lastName: typed(profile?.lastName), phone: typed(profile?.phone) || null },
         }))
       } catch (e) {
         if (e instanceof SignupMatchMovedError) return { kind: "refused", reason: "member_gone", days }
         throw e
       }
       if (recipientId === h.volunteerId) return { kind: "refused", reason: "member_gone", days }
-      const [member] = await tx.$queryRaw<{ active: boolean; tags: string[]; birthDate: Date | null; mergedIntoId: string | null }[]>`
-        SELECT active, tags, "birthDate", "mergedIntoId" FROM "Volunteer" WHERE id = ${recipientId}`
+      const [member] = await tx.$queryRaw<{ active: boolean; tags: string[]; birthDate: Date | null; phone: string | null; mergedIntoId: string | null }[]>`
+        SELECT active, tags, "birthDate", phone, "mergedIntoId" FROM "Volunteer" WHERE id = ${recipientId}`
       if (!member || member.mergedIntoId) return { kind: "refused", reason: "member_gone", days }
+      // The profile, judged on the record as locked (a record created here counts as none), then
+      // written before the trial: kept when the handover waits for an organiser, gone with a preview.
+      if (mode.kind !== "decide") {
+        const judged = judgeProfile(await profileNeeds(tx, h, createdNow ? null : { id: recipientId, phone: member.phone, birthDate: member.birthDate }, current), profile)
+        if (!judged.ok) throw new Rollback(judged.outcome)
+        const g = judged.given
+        const update = {
+          ...(g.phone && !member.phone?.trim() ? { phone: g.phone } : {}),
+          ...(g.birthDate && !member.birthDate ? { birthDate: new Date(g.birthDate) } : {}),
+        }
+        if (Object.keys(update).length > 0) await tx.volunteer.update({ where: { id: recipientId }, data: update })
+        if (g.birthDate && !member.birthDate) member.birthDate = new Date(g.birthDate)
+        if (g.answers.size > 0) {
+          await tx.questionAnswer.createMany({ data: [...g.answers].map(([questionId, values]) => ({ questionId, eventId, volunteerId: recipientId, values })), skipDuplicates: true })
+        }
+      }
 
       const [series] = await tx.$queryRaw<{ status: string; volunteerId: string; recurrenceId: string | null; startTime: string; untilDay: Date | null; reminderMode: string | null }[]>`
         SELECT status, "volunteerId", "recurrenceId", "startTime", "untilDay", "reminderMode" FROM "RegistrationSeries" WHERE id = ${seriesId} FOR UPDATE`
@@ -339,6 +423,7 @@ async function runHandover(h: Loaded, mode: Mode, now: Date): Promise<Outcome> {
         ? { hash: mode.charter?.hash ?? null, at: mode.charter?.at ?? null }
         : { hash: h.charterAcceptedHash, at: h.charterAcceptedAt }
       const firstDay = split.transfer[0].shift.date
+      let personalToken = ""
       const newSeries = await tx.registrationSeries.create({
         data: {
           eventId, volunteerId: recipientId, recurrenceId: series.recurrenceId, startTime: series.startTime,
@@ -348,10 +433,12 @@ async function runHandover(h: Loaded, mode: Mode, now: Date): Promise<Outcome> {
         select: { id: true },
       })
       for (const r of split.transfer) {
+        const token = generateToken()
+        if (!personalToken) personalToken = token
         const created = await tx.registration.create({
           data: {
             eventId, shiftId: r.shiftId, volunteerId: recipientId, source: "public_form", status: "active",
-            ...registrationToken.data(generateToken()),
+            ...registrationToken.data(token),
             charterAcceptedHash: charter.hash, charterAcceptedAt: charter.at, seriesId: newSeries.id, linkEmailedAt: null,
           },
           select: { id: true },
@@ -371,7 +458,7 @@ async function runHandover(h: Loaded, mode: Mode, now: Date): Promise<Outcome> {
           ...(mode.kind === "decide" ? { decidedById: mode.adminId, decidedAt: now } : {}),
         },
       })
-      return { kind: "applied", days, newSeriesId: newSeries.id, recipientId, dropped: split.dropped.map((r) => r.id) }
+      return { kind: "applied", days, newSeriesId: newSeries.id, recipientId, dropped: split.dropped.map((r) => r.id), personalToken }
     }, { timeout: 20_000 })
   } catch (e) {
     if (!(e instanceof Rollback)) throw e
@@ -385,6 +472,11 @@ async function runHandover(h: Loaded, mode: Mode, now: Date): Promise<Outcome> {
 
 /** After an applied handover: the logs, and the holder's waitlist entries and requests withdrawn the ordinary way. */
 async function afterApplied(h: Loaded, out: Extract<Outcome, { kind: "applied" }>, now: Date): Promise<void> {
+  // The activity log of both members (#488): who gave, who took, how many dates; no address.
+  const facts = { event: { from: null, to: h.eventId }, dates: { from: null, to: out.days.transfer.length } }
+  await logOrgEvent({ organizationId: h.event.organizationId, actor: { type: "volunteer", id: out.recipientId }, action: "member.series_handover_given", entityType: "Member", entityId: h.volunteerId, changes: facts })
+  await logOrgEvent({ organizationId: h.event.organizationId, actor: { type: "volunteer", id: out.recipientId }, action: "member.series_handover_received", entityType: "Member", entityId: out.recipientId, changes: facts })
+  await queueHandoverOutcome({ handoverId: h.id, notice: { kind: "done", days: out.days.transfer, kept: out.days.kept, recipientToken: out.personalToken }, now })
   const created = await prisma.registration.findMany({ where: { seriesId: out.newSeriesId }, select: { id: true, shiftId: true } })
   for (const r of created) {
     await logEvent({
@@ -405,6 +497,84 @@ async function afterApplied(h: Loaded, out: Extract<Outcome, { kind: "applied" }
     })
     if (!registration) continue
     await withdrawRegistration({ registration, message: null, now, timeZone, confirmToVolunteer: false }).catch(reportError("series_handover.withdraw"))
+  }
+}
+
+// ── The offer as the link shows it ──────────────────────────────────────────
+
+export type HandoverOffer =
+  | { kind: "gone" }
+  /** Accepted; an organiser decides. Nothing more to do on this link. */
+  | { kind: "waiting" }
+  /** Done: the person's own page is in the email that followed; this link reveals no token. */
+  | { kind: "applied" }
+  | {
+      kind: "offer"
+      holderName: string
+      eventTitle: string
+      organizationName: string
+      roleName: string
+      startTime: string
+      endTime: string
+      /** As loaded, without any lock or trial: the preview judges them. */
+      days: HandoverDays
+      /** "YYYY-MM-DD", the last day the link works (organisation's calendar). */
+      expiresDay: string
+      needs: HandoverNeeds
+      /** The convention's text when one is asked. */
+      convention: string | null
+      /** The event asks an organiser to approve every handover; a date « sur validation » may too. */
+      approval: boolean
+    }
+
+/**
+ * What the link shows when opened (#1923, lot 5d-3). A read: no lock, no trial, nothing written,
+ * so an email scanner opening the link changes nothing. The preview and the acceptance, both by
+ * POST, judge for real.
+ */
+export async function loadHandoverOffer(input: { token: string; now: Date }): Promise<HandoverOffer> {
+  const h = await prisma.seriesHandover.findUnique({
+    where: { tokenHash: hashToken(input.token) },
+    select: {
+      ...LOADED_SELECT,
+      holder: { select: { firstName: true, lastName: true } },
+      event: { select: { ...EVENT_SELECT, title: true, organization: { select: { ...EVENT_SELECT.organization.select, name: true } } } },
+    },
+  })
+  if (!h || handoversClosed(h.event)) return { kind: "gone" }
+  if (h.status === "approval") return { kind: "waiting" }
+  if (h.status === "applied") return { kind: "applied" }
+  if (h.status !== "open" || h.expiresAt.getTime() <= input.now.getTime()) return { kind: "gone" }
+  const timeZone = orgTimeZone(h.event.organization)
+  const regs = await prisma.registration.findMany({ where: { seriesId: h.seriesId, volunteerId: h.volunteerId, status: { in: [...LIVE_STATUSES] } }, select: REG_SELECT })
+  const split = splitHandoverDates(regs, h.event, timeZone, input.now)
+  if (split.transfer.length === 0) return { kind: "gone" }
+  const known = h.recipientId
+    ? await prisma.volunteer.findUnique({ where: { id: h.recipientId }, select: { id: true, phone: true, birthDate: true } })
+    : await prisma.volunteer.findFirst({
+        where: { organizationId: h.event.organizationId, email: { equals: h.recipientEmail, mode: "insensitive" }, erasedAt: null, mergedIntoId: null },
+        select: { id: true, phone: true, birthDate: true },
+      })
+  const { needs } = await profileNeeds(prisma, h, known, split.transfer.map((r) => r.shift))
+  const first = split.transfer[0].shift
+  const org = h.event.organization
+  return {
+    kind: "offer",
+    holderName: `${h.holder.firstName} ${h.holder.lastName}`.trim(),
+    eventTitle: h.event.title,
+    organizationName: org.name,
+    roleName: first.roleName,
+    startTime: first.startTime,
+    endTime: first.endTime,
+    days: {
+      transfer: split.transfer.map((r) => dayKey(r.shift.date)),
+      kept: split.kept.map((r) => dayKey(r.shift.date)),
+      dropped: split.dropped.map((r) => dayKey(r.shift.date)),
+    },
+    expiresDay: localDay(new Date(h.expiresAt.getTime() - 1), timeZone),
+    needs,
+    convention: needs.convention ? resolveCharterText(org.volunteerCharter, org.hasOrgInsurance) : null,
+    approval: h.event.shiftSwapsApproval,
   }
 }
 
@@ -432,16 +602,36 @@ export async function previewHandover(input: { token: string; profile?: Handover
 export type AcceptResult = Exclude<Outcome, { kind: "preview" }>
 
 /**
+ * The convention the person ticked (#569): the organisation's text as it is now, hashed and kept
+ * once per text, as the sign-up does. Null when none is asked or the box was not ticked (the
+ * profile check under lock then asks for it).
+ */
+async function conventionProof(h: Loaded, profile: HandoverProfile | null, now: Date): Promise<{ hash: string; at: Date } | null> {
+  const org = h.event.organization
+  if (!isVolunteerConventionAsked(org.volunteerConventionEnabled) || profile?.conventionAccepted !== true) return null
+  const text = resolveCharterText(org.volunteerCharter, org.hasOrgInsurance)
+  const hash = hashCharterText(text)
+  try {
+    await prisma.charterVersion.upsert({ where: { organizationId_hash: { organizationId: h.event.organizationId, hash } }, create: { organizationId: h.event.organizationId, hash, text }, update: {} })
+  } catch (e) {
+    if (!isUniqueViolation(e)) throw e
+  }
+  return { hash, at: now }
+}
+
+/**
  * The person accepts the terms they read (`termsHash`). Applied at once, or held for an
  * organiser when the event asks for an approval or a date is « sur validation ».
  */
 export async function acceptHandover(input: {
-  token: string; termsHash: string; profile?: HandoverProfile | null; charter: { hash: string; at: Date } | null; now: Date
+  token: string; termsHash: string; profile?: HandoverProfile | null; now: Date
 }): Promise<AcceptResult> {
   const h = await loadByToken(input.token)
   if (!h) return { kind: "gone" }
-  const out = await retryOnConflict(() => runHandover(h, { kind: "accept", profile: input.profile ?? null, termsHash: input.termsHash, charter: input.charter }, input.now))
+  const charter = await conventionProof(h, input.profile ?? null, input.now)
+  const out = await retryOnConflict(() => runHandover(h, { kind: "accept", profile: input.profile ?? null, termsHash: input.termsHash, charter }, input.now))
   if (out.kind === "applied") await afterApplied(h, out, input.now)
+  else if (out.kind === "approval") await queueHandoverOutcome({ handoverId: h.id, notice: { kind: "pending", days: out.days.transfer }, now: input.now })
   return out as AcceptResult
 }
 
@@ -459,15 +649,18 @@ export async function decideHandover(input: { organizationId: string; eventId: s
       where: { id: h.id, status: "approval" },
       data: { status: "refused", endedAt: input.now, endReason: "declined_by_organisation", decidedById: input.adminId, decidedAt: input.now },
     })
-    return count > 0 ? { kind: "declined" } : { kind: "gone" }
+    if (count === 0) return { kind: "gone" }
+    await queueHandoverOutcome({ handoverId: h.id, notice: { kind: "ended", outcome: "declined", to: ["recipient", "holder"] }, now: input.now })
+    return { kind: "declined" }
   }
   const out = await retryOnConflict(() => runHandover(h, { kind: "decide", adminId: input.adminId }, input.now))
   if (out.kind === "applied") await afterApplied(h, out, input.now)
   else if (out.kind === "refused") {
-    await prisma.seriesHandover.updateMany({
+    const { count } = await prisma.seriesHandover.updateMany({
       where: { id: h.id, status: "approval" },
       data: { status: "impossible", endedAt: input.now, endReason: out.reason, decidedById: input.adminId, decidedAt: input.now },
     })
+    if (count > 0) await queueHandoverOutcome({ handoverId: h.id, notice: { kind: "ended", outcome: "impossible", to: ["recipient", "holder"] }, now: input.now })
   }
   return out as DecideResult
 }

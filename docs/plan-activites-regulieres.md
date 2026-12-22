@@ -100,6 +100,8 @@ Page d'acceptation (5d-3), décisions de Codex du 2026-12-22 :
 - **Emails** : trois types. `series_handover_done` (personne, titulaire, organisation), `series_handover_pending` (personne et titulaire ; les organisateurs par leurs notifications), `series_handover_ended` (refus de l'organisation, expiration, retrait, impossibilité, refus par la personne : à qui n'a pas fait le geste). Une entrée au journal d'activité accompagne la passation faite.
 - **Page** : l'ouverture du lien montre l'offre sans essai verrouillé (les scanners d'emails n'ont aucun effet) ; l'aperçu vient d'un bouton, l'accord d'un POST, un aperçu changé redemande l'accord. Limites par adresse IP et par lien, `noindex`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store`, aucune ressource tierce.
 
+Écarts de 5d-3a avec ces décisions : l'avis aux organisateurs d'une passation à valider est un quatrième type d'email (`series_handover_approval_needed`), parce qu'un type est soit pour les organisateurs, soit pour les bénévoles (`admin-emails-view.ts`), comme pour les échanges ; une passation faite n'écrit pas aux organisateurs (elle entre dans l'activité des deux membres et dans le journal de l'événement). Les réponses déjà données aux questions ne sont ni montrées ni remplacées : le lien a pu être transféré.
+
 Découpage : 5d-1 modèle et service (proposition, aperçu, acceptation, refus, retrait, expiration), testés sans écran ; 5d-2 écran du titulaire et emails ; 5d-3 page d'acceptation de la personne (3a serveur et emails, 3b page) ; 5d-4 validation par l'organisateur.
 
 ### 5. Rappels adaptés (#1933)

@@ -67,6 +67,10 @@ export type NotificationKind =
   | "series_digest"
   | "absence_recorded"
   | "series_handover_offer"
+  | "series_handover_done"
+  | "series_handover_pending"
+  | "series_handover_ended"
+  | "series_handover_approval_needed"
 
 /** Delivery attempts before the outbox gives up (5 min, 10, 20, 40, 80 between them). */
 export const MAX_ATTEMPTS = 6

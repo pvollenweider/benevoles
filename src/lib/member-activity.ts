@@ -13,7 +13,7 @@ import { plural } from "./plural"
 
 export type ActivityFact = {
   at: Date
-  kind: "invited" | "invite_used" | "invite_declined" | "shift_declined" | "registered" | "waitlisted" | "cancelled" | "present" | "absent" | "left_early" | "leader" | "profile" | "absence"
+  kind: "invited" | "invite_used" | "invite_declined" | "shift_declined" | "registered" | "waitlisted" | "cancelled" | "present" | "absent" | "left_early" | "leader" | "profile" | "absence" | "handover"
   text: string
   eventId?: string
   eventTitle?: string
@@ -79,6 +79,18 @@ export function absenceFact(o: { action: string; actorType?: string; changes?: u
   }
 }
 
+/**
+ * A series handed over (#1923, lot 5d): given or received, with the number of dates. Null for any
+ * other action.
+ */
+export function handoverFact(o: { action: string; changes?: unknown }): string | null {
+  const dates = ((o.changes ?? {}) as { dates?: { to?: unknown } }).dates?.to
+  const n = typeof dates === "number" && dates > 0 ? ` (${plural(dates, "date", "dates")})` : ""
+  if (o.action === "member.series_handover_given") return `A passé son inscription à toutes les dates d'un créneau à une autre personne${n}`
+  if (o.action === "member.series_handover_received") return `A repris l'inscription à toutes les dates d'un créneau${n}`
+  return null
+}
+
 /** The member's facts, newest first. */
 export function memberTimeline(s: ActivitySources): ActivityFact[] {
   const facts: ActivityFact[] = []
@@ -111,6 +123,8 @@ export function memberTimeline(s: ActivitySources): ActivityFact[] {
     if (text) facts.push({ at: o.createdAt, kind: "profile", text })
     const absence = absenceFact(o)
     if (absence) facts.push({ at: o.createdAt, kind: "absence", text: absence })
+    const handover = handoverFact(o)
+    if (handover) facts.push({ at: o.createdAt, kind: "handover", text: handover })
   }
   return facts.sort((a, b) => b.at.getTime() - a.at.getTime())
 }

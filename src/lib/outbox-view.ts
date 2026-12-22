@@ -180,6 +180,10 @@ export const KIND_LABELS: Record<NotificationKind, string> = {
   series_digest: "Récapitulatif mensuel des dates d'une série",
   absence_recorded: "Absence enregistrée par l'organisation pour un bénévole",
   series_handover_offer: "Proposition de reprendre un créneau, à la personne nommée",
+  series_handover_done: "Passation d'un créneau faite, à la personne et au bénévole qui le cède",
+  series_handover_pending: "Passation d'un créneau en attente de validation",
+  series_handover_ended: "Passation d'un créneau annulée, refusée ou expirée",
+  series_handover_approval_needed: "Passation d'un créneau à valider, aux organisateurs",
 }
 
 export function kindLabel(kind: string): string {

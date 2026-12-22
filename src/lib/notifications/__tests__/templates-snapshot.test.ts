@@ -592,6 +592,35 @@ const cases: [string, NotificationPayload][] = [
       url: "https://app.example/passation/tok-handover",
     },
   }],
+  // #1923, lot 5d-3: the outcomes of a handover.
+  ["series_handover_done (recipient, with their page)", {
+    kind: "series_handover_done", recipient,
+    data: { audience: "recipient", holderName: "Thomas Weber", recipientName: "Sofia Rossi", eventTitle: tricky, organizationName: "Bar associatif", roleName: "Bar", startTime: "18:00", endTime: "22:00", orgSlug: "bar-asso", days: ["2026-07-14", "2026-07-07"], kept: [], editToken: "tok-new" },
+  }],
+  ["series_handover_done (holder, a date kept)", {
+    kind: "series_handover_done", recipient,
+    data: { audience: "holder", holderName: "Thomas Weber", recipientName: "Sofia Rossi", eventTitle: tricky, organizationName: "Bar associatif", roleName: "Bar", startTime: "18:00", endTime: "22:00", orgSlug: "bar-asso", days: ["2026-07-14"], kept: ["2026-07-07"], editToken: "tok-holder" },
+  }],
+  ["series_handover_pending (recipient, unknown name)", {
+    kind: "series_handover_pending", recipient,
+    data: { audience: "recipient", holderName: "Thomas Weber", recipientName: "", eventTitle: tricky, organizationName: "Bar associatif", roleName: "Bar", startTime: "18:00", endTime: "22:00", orgSlug: "bar-asso", days: ["2026-07-14"] },
+  }],
+  ["series_handover_pending (holder)", {
+    kind: "series_handover_pending", recipient,
+    data: { audience: "holder", holderName: "Thomas Weber", recipientName: "Sofia Rossi", eventTitle: tricky, organizationName: "Bar associatif", roleName: "Bar", startTime: "18:00", endTime: "22:00", orgSlug: "bar-asso", days: ["2026-07-14", "2026-07-21"], editToken: "tok-holder" },
+  }],
+  ["series_handover_ended (holder, expired, no name)", {
+    kind: "series_handover_ended", recipient,
+    data: { audience: "holder", holderName: "Thomas Weber", recipientName: "", eventTitle: tricky, organizationName: "Bar associatif", roleName: "Bar", startTime: "18:00", endTime: "22:00", orgSlug: "bar-asso", days: ["2026-07-14"], outcome: "expired", reason: null, editToken: "tok-holder" },
+  }],
+  ["series_handover_ended (recipient, withdrawn)", {
+    kind: "series_handover_ended", recipient,
+    data: { audience: "recipient", holderName: "Thomas Weber", recipientName: "Sofia Rossi", eventTitle: tricky, organizationName: "Bar associatif", roleName: "Bar", startTime: "18:00", endTime: "22:00", orgSlug: "bar-asso", days: ["2026-07-14"], outcome: "withdrawn", reason: null },
+  }],
+  ["series_handover_approval_needed", {
+    kind: "series_handover_approval_needed", recipient,
+    data: { eventId: "evt-1", eventTitle: tricky, holderName: "Thomas Weber", recipientName: "Sofia Rossi", roleName: "Bar", startTime: "18:00", endTime: "22:00", days: ["2026-07-14", "2026-07-21"] },
+  }],
   ["absence_recorded (changed, nothing cancelled)", {
     kind: "absence_recorded",
     recipient,
@@ -1049,6 +1078,10 @@ describe("render — snapshot of every notification kind", () => {
       series_confirm: true,
       absence_recorded: true,
       series_handover_offer: true,
+      series_handover_done: true,
+      series_handover_pending: true,
+      series_handover_ended: true,
+      series_handover_approval_needed: true,
     series_digest: true,
     }
     const covered = new Set(cases.map(([, p]) => p.kind))
