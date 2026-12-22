@@ -15,6 +15,7 @@ import { shiftHasEnded } from "@/lib/shift-ended"
 import { reservedAnswerConditions } from "@/lib/role-answer"
 import { shiftViewSetting } from "@/lib/shift-view"
 import { publicSectorsOf } from "@/lib/sectors"
+import { compareCodeUnits } from "@/lib/sort-order"
 
 /**
  * What volunteers see of an event on its public page. Shared by the public API and the admin
@@ -101,7 +102,7 @@ const dayOf = (d: Date) => d.toISOString().slice(0, 10)
 export function rollingWindowOf(shifts: { date: Date; status: string }[], weeks: number | null, now: Date, timeZone: string) {
   const horizon = openHorizonDay(now, weeks, timeZone)
   if (horizon === null || weeks === null) return null
-  const hidden = shifts.filter((s) => s.status === "open" && dayOf(s.date) > horizon).map((s) => dayOf(s.date)).sort()
+  const hidden = shifts.filter((s) => s.status === "open" && dayOf(s.date) > horizon).map((s) => dayOf(s.date)).sort(compareCodeUnits)
   return { weeks, horizon, hiddenFrom: hidden[0] ?? null }
 }
 

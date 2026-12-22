@@ -15,8 +15,9 @@ import type {
 import type { NotificationPayload } from "@/lib/notifications/types"
 import { registrationToken } from "@/lib/token-vault"
 import { ORG_ACCOUNT_ROLE_WHERE } from "@/lib/permissions"
+import { trimEndChars } from "@/lib/trim-chars"
 
-const appUrl = () => (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").trim().replace(/\/+$/, "")
+const appUrl = () => trimEndChars((process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").trim(), "/")
 
 /** The link the person opens to read and accept a proposal (#1923, lot 5d). */
 export function handoverUrl(token: string): string {

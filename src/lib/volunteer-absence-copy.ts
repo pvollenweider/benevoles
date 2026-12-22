@@ -4,6 +4,7 @@
 import { dayLabel } from "@/lib/spoken-time"
 import { plural } from "@/lib/plural"
 import { absenceLengthDays, type AbsenceRange } from "@/lib/volunteer-absence"
+import { compareCodeUnits } from "@/lib/sort-order"
 
 /**
  * The words of the « Tes absences » section of the organisation-wide personal page (#1923), and
@@ -176,7 +177,7 @@ export type SignupAbsenceStatus = "active" | "requested" | "waiting"
 
 /** The sign-up's days (« YYYY-MM-DD ») that fall in these absences, grouped by absence, in order. */
 export function signupAbsenceHits(days: readonly string[], ranges: readonly AbsenceRange[]): SignupAbsenceHit[] {
-  const sorted = [...new Set(days)].sort()
+  const sorted = [...new Set(days)].sort(compareCodeUnits)
   return [...ranges]
     .sort((a, b) => a.fromDay.localeCompare(b.fromDay))
     .map((r) => ({ ...r, days: sorted.filter((d) => r.fromDay <= d && d <= r.untilDay) }))

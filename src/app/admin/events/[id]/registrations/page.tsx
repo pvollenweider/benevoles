@@ -30,6 +30,7 @@ import AdminSeriesSection from "@/components/admin/registrations/AdminSeriesSect
 import { adminSeriesView } from "@/lib/registration-series-admin"
 import { seriesRhythm } from "@/lib/registration-series-copy"
 import { REGISTRATION_WORDS, sectorFilterAnnouncement, sectorFilterValue, withSectorFilter } from "@/lib/sector-filter"
+import { compareCodeUnits } from "@/lib/sort-order"
 
 export const dynamic = "force-dynamic"
 export const metadata: Metadata = { title: "Inscriptions" }
@@ -116,7 +117,7 @@ export default async function RegistrationsPage({
   const rowsKey = createHash("sha1")
     .update(event.registrations.map((r) => `${r.id}:${r.status}:${r.seriesId ?? ""}`).join("|"))
     // A series stopped with its dates kept changes no row: its badges go with it.
-    .update(`#${[...seriesRhythmById.keys()].sort().join("|")}`)
+    .update(`#${[...seriesRhythmById.keys()].sort(compareCodeUnits).join("|")}`)
     .digest("hex").slice(0, 12)
 
   return (

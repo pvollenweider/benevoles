@@ -16,6 +16,7 @@
 import { csvDocument } from "./data-export"
 import { csvAmount, hoursValuation, type VolunteerHourRate } from "./volunteer-hour-value"
 import { personMinutes, splitMinutes, type HourEntry } from "./volunteer-hours"
+import { compareCodeUnits } from "@/lib/sort-order"
 
 export type ReportEvent = {
   id: string
@@ -68,7 +69,7 @@ export function organisationReport(entries: HourEntry[], events: readonly Report
   for (const [eventId, list] of byEvent) {
     const event = meta.get(eventId)
     if (!event) continue
-    const days = list.map((e) => e.localDate).sort()
+    const days = list.map((e) => e.localDate).sort(compareCodeUnits)
     lines.push({
       event,
       volunteers: new Set(list.map((e) => e.volunteerId ?? "")).size,

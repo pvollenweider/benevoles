@@ -9,6 +9,7 @@
 import { clockTime } from "@/lib/gantt-utils"
 import { absenceDay } from "@/lib/volunteer-absence-copy"
 import { HANDOVER_REFUSAL_TEXT, type HandoverRefusal } from "@/lib/series-handover"
+import { compareCodeUnits } from "@/lib/sort-order"
 
 export type HandoverPageState = "loading" | "offer" | "waiting" | "applied" | "refused_by_you" | "gone" | "too_many" | "offline"
 
@@ -118,7 +119,7 @@ export function refusalText(reason: HandoverRefusal): string {
 export function datesWithChanges(before: string[], after: string[]): { day: string; mark: "new" | "removed" | null }[] {
   const was = new Set(before)
   const is = new Set(after)
-  const all = [...new Set([...before, ...after])].sort()
+  const all = [...new Set([...before, ...after])].sort(compareCodeUnits)
   return all.map((day) => ({ day, mark: !was.has(day) ? "new" : !is.has(day) ? "removed" : null }))
 }
 

@@ -54,6 +54,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Modifié
 
+- **Analyse SonarQube de l'épopée des activités régulières** (#1916) : les tris de dates passent une fonction de comparaison explicite, l'adresse de l'application perd sa barre finale sans expression régulière, et deux motifs accessibles que l'analyseur ne reconnaît pas (zone de tableau défilante du rapport d'activité, Échap délégué sur la confirmation de refus d'une passation) sont écartés fichier par fichier, avec la raison. Aucun changement visible.
 - **Dépendances** : mise à jour groupée de 11 dépendances npm (#1910). <!-- interne -->
 - **Dépendances** : `mysql2`, tirée par Prisma et inutilisée par l'application, passe en 3.27 pour l'avis GHSA-f763-mv98-7rv9. <!-- interne -->
 - **Dépendances** : undici 8.14.1 pour la lecture des métadonnées des clients du connecteur MCP ; le filtrage des adresses à la connexion et le refus des redirections ont été revérifiés (#1909). <!-- interne -->

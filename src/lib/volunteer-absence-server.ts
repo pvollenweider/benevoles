@@ -316,7 +316,8 @@ async function cancelDuring(owner: AbsenceOwner, range: AbsenceRange, actor: Act
  * stay true). Dates cancelled when it was declared do not come back: their places may be someone
  * else's now. Series dates never produced during it are produced again by the next pass.
  */
-export async function endAbsence(owner: AbsenceOwner, absenceId: string, timeZone: string, now: Date, actor: Actor = { type: "volunteer" }): Promise<boolean> {
+export async function endAbsence(owner: AbsenceOwner, absenceId: string, timeZone: string, now: Date, actor?: Actor): Promise<boolean> {
+  const by: Actor = actor ?? { type: "volunteer" }
   const today = todayInZone(now, timeZone)
   return prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM "Volunteer" WHERE id = ${owner.volunteerId} FOR UPDATE`
@@ -325,11 +326,11 @@ export async function endAbsence(owner: AbsenceOwner, absenceId: string, timeZon
     const before = { fromDay: absenceDayKey(row.fromDay), untilDay: absenceDayKey(row.untilDay) }
     if (before.fromDay >= today) {
       await tx.volunteerAbsence.delete({ where: { id: row.id } })
-      await tx.orgLog.create({ data: { ...absenceLogRow(owner, actor, before, null), action: "member.absence_deleted" } })
+      await tx.orgLog.create({ data: { ...absenceLogRow(owner, by, before, null), action: "member.absence_deleted" } })
     } else {
       const yesterday = new Date(absenceDayDate(today).getTime() - 86_400_000)
       await tx.volunteerAbsence.update({ where: { id: row.id }, data: { untilDay: yesterday } })
-      await tx.orgLog.create({ data: { ...absenceLogRow(owner, actor, before, { fromDay: before.fromDay, untilDay: absenceDayKey(yesterday) }), action: "member.absence_ended" } })
+      await tx.orgLog.create({ data: { ...absenceLogRow(owner, by, before, { fromDay: before.fromDay, untilDay: absenceDayKey(yesterday) }), action: "member.absence_ended" } })
     }
     return true
   })

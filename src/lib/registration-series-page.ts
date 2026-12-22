@@ -14,6 +14,7 @@ import { materializeSeries, type MaterializeResult } from "@/lib/registration-se
 import { SERIES_LEASE_MS } from "@/lib/registration-series-lease"
 import { dayKey, seriesCandidates } from "@/lib/registration-series"
 import type { PageSeries, PreviewCounts, SeriesOffer } from "@/lib/registration-series-copy"
+import { compareCodeUnits } from "@/lib/sort-order"
 
 /**
  * The series of dates on the personal page « Mes inscriptions » (#1921): what the page shows and
@@ -71,7 +72,7 @@ export async function previewSeries(who: Who, origin: SeriesOrigin, untilDay: Da
   const event = await prisma.event.findUnique({ where: { id: origin.rule.eventId }, select: { openWeeksAhead: true } })
   const horizon = openHorizonDay(now, event?.openWeeksAhead, timeZone)
   const candidates = horizon === null ? all : all.filter((s) => dayKey(s.date) <= horizon)
-  const laterFrom = horizon === null ? null : all.map((s) => dayKey(s.date)).filter((d) => d > horizon).sort()[0] ?? null
+  const laterFrom = horizon === null ? null : all.map((s) => dayKey(s.date)).filter((d) => d > horizon).sort(compareCodeUnits)[0] ?? null
   const ids = candidates.map((s) => s.id)
   const mine = new Set((await prisma.registration.findMany({
     where: { volunteerId: who.volunteerId, shiftId: { in: ids }, status: { in: [...LIVE_STATUSES] } },

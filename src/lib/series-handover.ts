@@ -17,6 +17,7 @@
 import { selfCancelState, type CancelDeadlineSetting, type ShiftWhen } from "./cancel-deadline"
 import { hashToken } from "./token-hash"
 import { SERIES_HANDOVER_STATUSES } from "./statuses"
+import { compareCodeUnits } from "@/lib/sort-order"
 
 export type HandoverStatus = (typeof SERIES_HANDOVER_STATUSES)[number]
 
@@ -75,7 +76,7 @@ const dayOf = (d: Date | string) => (typeof d === "string" ? d : d.toISOString()
  * asks them to read again.
  */
 export function handoverTermsHash(seriesId: string, dates: AcceptedDate[]): string {
-  const items = dates.map((d) => `${d.day}|${d.id}|${d.shiftId}|${d.startTime}|${d.endTime}`).sort()
+  const items = dates.map((d) => `${d.day}|${d.id}|${d.shiftId}|${d.startTime}|${d.endTime}`).sort(compareCodeUnits)
   return hashToken(`handover:${seriesId}:${items.join(",")}`)
 }
 

@@ -6,6 +6,7 @@ import { clockTime } from "../../gantt-utils"
 import { escapeHtml } from "@/lib/html-escape"
 import { absenceDayWithYear } from "../../volunteer-absence-copy"
 import { BASE_URL, ORG_LINK_BUTTON_LABEL, btn, myPageUrl, wrap, type RenderedEmail } from "./shared"
+import { compareCodeUnits } from "@/lib/sort-order"
 
 export type SeriesHandoverOfferData = {
   holderName: string
@@ -31,7 +32,7 @@ const LISTED = 8
  */
 export function renderSeriesHandoverOffer(p: NotificationPayload): RenderedEmail {
   const d = p.data as SeriesHandoverOfferData
-  const days = [...(d.days ?? [])].sort()
+  const days = [...(d.days ?? [])].sort(compareCodeUnits)
   const hours = `${clockTime(d.startTime)}–${clockTime(d.endTime)}`
   const subject = `${d.holderName} te propose de reprendre son créneau : ${d.eventTitle}`
   const lead = `${d.holderName} est inscrit à toutes les dates du créneau ${d.roleName} (${hours}) de ${d.eventTitle}, chez ${d.organizationName}, et te propose de le reprendre.`
@@ -119,7 +120,7 @@ const hoursOf = (d: { startTime: string; endTime: string }) => `${clockTime(d.st
 const slot = (d: { roleName: string; startTime: string; endTime: string }) => `${d.roleName} (${hoursOf(d)})`
 
 function dayList(days: string[]): { title: (n: number) => string; items: string[] } {
-  const sorted = [...days].sort()
+  const sorted = [...days].sort(compareCodeUnits)
   const items = sorted.slice(0, LISTED).map((day) => absenceDayWithYear(day))
   if (sorted.length > LISTED) items.push(`et ${sorted.length - LISTED} autre${sorted.length - LISTED > 1 ? "s" : ""}`)
   return { title: (n) => (n === 1 ? "La date :" : `Les ${n} dates :`), items }
