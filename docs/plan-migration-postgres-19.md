@@ -1,0 +1,141 @@
+# Plan : passer PostgreSQL de 16 à 19
+
+État : plan, rien n'est appliqué. Déclencheur : les PR Dependabot #1936 (Compose) et #1937 (`k8s/postgres.yaml`), qui ne changent que l'étiquette de l'image. Elles ne doivent pas être fusionnées. Plan relu par Codex le 2026-12-22 ; ses 11 remarques sont intégrées.
+
+## Pourquoi on ne change pas seulement l'image
+
+- **Version majeure :** un serveur PostgreSQL ne démarre pas sur le répertoire de données d'une autre version majeure (`database files are incompatible with server`). En production, le pod `postgres` ne repartirait pas.
+- **Organisation de l'image :** depuis la 18, l'image officielle déclare le volume `/var/lib/postgresql`, et son `PGDATA` par défaut est `/var/lib/postgresql/<version>/docker`. `k8s/postgres.yaml` fixe `PGDATA` sous le montage, alors que les fichiers Compose montent `/var/lib/postgresql/data` sans fixer `PGDATA`. Avec la 19, la base des installations Compose finirait hors du volume.
+- **Sauvegarde :** `pg_dump` refuse de sauvegarder un serveur plus récent que lui. L'image de `k8s/cronjob-backup.yaml` (`postgres:16`) doit changer au moment de la bascule.
+- **Déploiement :** `deploy.yml` réapplique `k8s/postgres.yaml` à chaque push sur `main`. Un déploiement pendant la fenêtre défait la bascule ; un manifeste fusionné trop tôt la lance sans préparation.
+- **Auto-hébergement :** les installations Compose ont aussi un volume en 16 (`docker-compose.yml`, `docker-compose.essai.yml`). Un `docker compose pull` sur un fichier passé en 19 casse l'instance.
+
+## Faits et points à vérifier
+
+Faits :
+- PostgreSQL 19.0 est sortie le 19 novembre 2026. La première version corrective (19.1) sort en général en février.
+- **Production :**
+  - un seul nœud k3s, volume `local-path` de 5 Gio, stratégie `Recreate` ;
+  - sauvegarde `pg_dump` chiffrée chaque nuit à 01:00 UTC, gardée 30 jours sur place ;
+  - copie hors site à 01:30 UTC, gardée 90 jours.
+- **Rôles :** `benevoles_owner` et `benevoles_app` reçoivent des droits fins, décrits dans `docs/deploiement.md`, « Rôles PostgreSQL ». Le dump les nomme sans les contenir.
+- **Réseau :** la NetworkPolicy `postgres-from-clients` n'admet que les pods `benevoles-app`, `benevoles-migrate` et `postgres-backup`. Un pod client temporaire ne peut pas joindre la base.
+- **Gel :** `make maintenance` suspend les CronJobs de `benevoles` et `benevoles-offsite`, met l'application en maintenance et liste les tâches encore en cours.
+
+À vérifier avant de commencer :
+- [ ] Prisma 7 face à PostgreSQL 19 : aucune page Prisma ne cite encore la 19 ; la CI en 19 (étape 1) tranche.
+- [ ] Taille de la base, puis durée du dump et de la restauration. C'est une lecture en production, à demander avant.
+- [ ] Extensions installées (`\dx`) et leur présence dans l'image 19.
+- [ ] Notes de version 17, 18 et 19, sections « Migration » : changements qui touchent nos requêtes brutes ou nos réglages.
+
+## Méthode retenue
+
+Un **second serveur** PostgreSQL 19, à côté du 16, sur un nouveau volume. La bascule se fait par le sélecteur du Service `postgres`.
+
+- **Accès sans toucher au réseau :**
+  - les deux pods portent `app: postgres`, la NetworkPolicy les couvre déjà ;
+  - un label `pg-major: "16"` ou `"19"` les distingue, et le Service choisit par ce label ;
+  - le dump et la restauration passent par `kubectl exec` dans les pods eux-mêmes, par leur socket local. Il n'y a ni pod client ni règle réseau temporaire.
+- **Comparaison en direct :** le serveur 16 reste joignable pendant la restauration, donc on compare les nombres de lignes sur les deux serveurs.
+- **Retour arrière :** remettre le sélecteur sur `pg-major: "16"`. Le volume et le serveur 16 n'ont pas bougé.
+- **Pas de `pg_upgrade` :** il demande les binaires 16 et 19 dans le même conteneur, ce que l'image alpine n'a pas. Le dump est notre format de sauvegarde, déjà testé en restauration.
+- **Le dump :** il est pris avec le `pg_dump` du serveur 16 (format `-Fc`) et restauré avec le `pg_restore` 19. Une version plus récente lit les dumps des plus anciennes ; l'inverse n'est pas garanti.
+
+**Rôles :**
+- L'image 19 crée au premier démarrage `POSTGRES_USER` et la base `benevoles`.
+- Tirer de `pg_dumpall --globals-only` (pris sur le 16) les seules lignes `CREATE ROLE` et `ALTER ROLE` de `benevoles_owner` et `benevoles_app`. Elles gardent leurs empreintes de mot de passe, sans qu'un secret soit lu ni copié.
+- Ne pas rejouer la ligne du superutilisateur, qui existe déjà.
+- Reprendre aussi les droits sur la base (`CONNECT`, et rien de plus que sur le 16) et sur le schéma `public`, en relisant leur état sur le 16 avec `\l+` et `\dn+`.
+
+Version cible : 19, avec une fenêtre après la sortie de 19.1 (février 2027), sauf faille qui presse. Passer par la 18 n'apporte rien : même méthode, et une migration de plus ensuite.
+
+## Étapes
+
+### 1. CI et outils, sans toucher à la production
+
+- Miroir CI : ajouter `postgres:19-alpine` dans `.github/workflows/mirror-ci-images.yml`, puis passer en 19 les services Postgres de `ci.yml`. Tous les tests, unitaires, d'intégration et E2E, doivent passer.
+- `scripts/restore-test-offsite.sh` : version du serveur de test en paramètre (16 par défaut jusqu'à la bascule). On teste les deux, la restauration dans la version en service et dans la suivante.
+- Écrire un script, `scripts/pg-major-upgrade.sh`, qui fait les étapes 4.3 à 4.6 :
+  - il s'arrête à la première erreur : `set -eu`, `pg_restore --exit-on-error --single-transaction`, `psql -v ON_ERROR_STOP=1` ;
+  - il affiche ce qu'il ferait tant que `APPLY=1` n'est pas donné ;
+  - il ne lit ni n'affiche aucun secret.
+- Préparer, sans la fusionner, la PR de bascule :
+  - `k8s/postgres.yaml` porte les deux déploiements, `postgres` (16, label `pg-major: "16"`) et `postgres-19` (sur `postgres19-pvc`, `PGDATA` explicite sous le montage), avec le sélecteur du Service à choisir ;
+  - `k8s/cronjob-backup.yaml` passe en `postgres:19`.
+
+### 2. Répétition sur une copie de la production
+
+- Charger la dernière sauvegarde hors site dans un PostgreSQL 16 jetable, avec les rôles créés d'après la procédure de l'opérateur.
+- Dérouler le script de l'étape 1 de ce 16 vers un 19 jetable.
+- Vérifications sur le 19 :
+  - `prisma migrate deploy` en `benevoles_owner` n'a rien à appliquer et peut modifier le schéma ;
+  - `benevoles_app` lit et écrit les lignes, lit `_prisma_migrations` mais ne peut pas y écrire, et ne peut ni créer ni supprimer de table ;
+  - les droits par défaut sont présents (`\ddp`) ;
+  - les nombres de lignes sont égaux table par table.
+- Lancer l'application sur le 19 et parcourir les écrans principaux.
+- Chronométrer : la durée donne la coupure à annoncer.
+
+La préprod (`k8s/staging`) n'est pas équivalente : identifiants différents, migrations au démarrage, ni Job de migration ni sauvegarde. Elle sert seulement à tester les manifestes (deux déploiements, sélecteur, `PGDATA` qui survit à la recréation du pod).
+
+### 3. Avant la fenêtre
+
+- Annoncer la coupure aux administrateurs : sa durée mesurée, avec une marge.
+- Vérifier la sauvegarde de la nuit et sa copie hors site.
+- Noter l'état `suspend` de chaque CronJob : `make maintenance` les suspend et les reprend, mais un CronJob déjà suspendu doit le rester.
+
+### 4. Fenêtre de production
+
+Hors 00:30-02:00 UTC, pour éviter sauvegarde et copie hors site.
+
+1. **Geler les déploiements :** `gh workflow disable deploy.yml`, et aucune fusion sur `main` jusqu'à l'étape 9.
+2. **Geler les écritures :** `make maintenance KUBE_CONTEXT=default ON=1 APPLY=1 MESSAGE=... UNTIL=...`. Attendre que les tâches qu'il liste soient finies.
+3. **Créer le serveur 19 :** `kubectl apply` de la PR de bascule, avec le sélecteur du Service encore sur `pg-major: "16"`. `postgres-19` démarre, vide, à côté.
+4. **Prendre le dump sur le 16 :** dans son pod, `pg_dumpall --globals-only` et `pg_dump -Fc benevoles`. Puis :
+   - compter les lignes de chaque table ;
+   - copier le dump hors du pod et le chiffrer comme une sauvegarde ;
+   - vérifier qu'il se déchiffre, puis le copier dans le pod 19.
+5. **Restaurer dans le 19 :** créer les deux rôles, reprendre les droits sur la base et le schéma, `pg_restore --exit-on-error --single-transaction`, puis `ANALYZE`.
+6. **Contrôler :**
+   - nombres de lignes égaux, table par table ;
+   - droits contrôlés comme à l'étape 2 ;
+   - en cas d'écart, arrêter là : le 16 est toujours en service et rien n'a basculé.
+7. **Basculer :** sélecteur du Service sur `pg-major: "19"`, puis lancer le Job de migration (`k8s/job-migrate.yaml`), qui ne doit rien appliquer. Le CronJob de sauvegarde est déjà en `postgres:19` depuis l'étape 3.
+8. **Rouvrir :** `make maintenance KUBE_CONTEXT=default OFF=1 APPLY=1`. Puis vérifier en production :
+   - `/api/health`, une page d'organisation, une connexion admin, une URL inconnue (404) ;
+   - `/super-admin/health` ;
+   - une inscription de test sur une organisation de test.
+9. **Clore :**
+   - fusionner la PR de bascule telle qu'appliquée, puis `gh workflow enable deploy.yml` ;
+   - surveiller la sauvegarde de la nuit et sa copie hors site, y compris le signal de vie envoyé à l'application.
+10. **Plus tard :**
+    - arrêter le déploiement 16 (0 réplique) après une semaine sans incident ;
+    - supprimer le déploiement et `postgres-pvc` après 90 jours (rétention hors site), en gardant jusque-là la sauvegarde chiffrée prise à l'étape 4.
+
+**Retour arrière avant la réouverture (étapes 3 à 7) :**
+- remettre le sélecteur sur `pg-major: "16"` et l'image de sauvegarde en `postgres:16` ;
+- rouvrir, puis réactiver le workflow sans fusionner la PR de bascule ;
+- aucune donnée n'est perdue : rien n'a été écrit pendant le gel.
+
+**Après la réouverture :** le 16 ne reçoit plus d'écritures. Un retour au 16 perdrait ce qui a été saisi depuis : on corrige en 19, sans revenir en arrière. Le point de décision est donc l'étape 6.
+
+### 5. Auto-hébergement
+
+À traiter après la production, dans une version annoncée comme demandant une intervention :
+
+- **Fichiers Compose :**
+  - `docker-compose.yml` et `docker-compose.essai.yml` passent en 19, avec un nouveau volume nommé (`postgres19_data`) et un `PGDATA` explicite sous un montage testé pour survivre à la recréation du conteneur ;
+  - l'ancien volume n'est plus monté, mais il n'est jamais supprimé par la procédure.
+- **Fichiers de développement et d'E2E :** volumes jetables, à passer en 19 en même temps que la CI, avec une note pour recréer le volume de développement.
+- **Procédure dans `docs/auto-hebergement.md` :**
+  - avant de récupérer le nouveau fichier : sauvegarde, arrêt de `app` et `cron`, dump depuis le 16 ;
+  - avec le nouveau fichier : démarrage du seul service `postgres` sur le nouveau volume, restauration (erreurs fatales), contrôle des nombres de lignes, démarrage du reste ;
+  - retour arrière : reprendre l'ancien fichier Compose, qui remonte l'ancien volume intact.
+- **Ordre de publication :**
+  - publier la procédure et la note de version avant que le fichier Compose de la release ne change ;
+  - la note de version en tête de la release dit que la mise à jour demande cette procédure, sans quoi la base ne démarre pas.
+- **Mentions de « PostgreSQL 16 » :** les mettre à jour dans `docs/auto-hebergement.md` et `docs/deploiement.md`.
+
+## Dependabot
+
+- Les mises à jour majeures de l'image `postgres` sont ignorées dans `.github/dependabot.yml`, pour `/k8s` et pour les fichiers Compose. Les versions correctives passent toujours.
+- #1936 et #1937 sont fermées avec un lien vers ce plan.
