@@ -10,8 +10,8 @@ import {
   ADMIN_ABSENCE_RANGE_ERRORS, absenceLastDay, absencesOverlap, checkAbsenceRange,
   type AbsenceRange, type AbsenceView,
 } from "@/lib/volunteer-absence"
-import { absenceRangeLabel, absenceStarted } from "@/lib/volunteer-absence-copy"
-import {
+import { absencePreviewRange, absenceRangeLabel, absenceStarted } from "@/lib/volunteer-absence-copy"
+import { memberAbsenceConfirmWarning, MEMBER_ABSENCE_PREVIEW_EMPTY,
   MEMBER_ABSENCE_BACK, MEMBER_ABSENCE_CLOSE, MEMBER_ABSENCE_CONFIRM, MEMBER_ABSENCE_EMPTY, MEMBER_ABSENCE_END_DETAIL,
   MEMBER_ABSENCE_HINT, MEMBER_ABSENCE_INTRO, MEMBER_ABSENCE_KEEP_NOTE, MEMBER_ABSENCE_KEEP_TITLE, MEMBER_ABSENCE_LOADING,
   MEMBER_ABSENCE_OPEN, MEMBER_ABSENCE_OPEN_ANOTHER, MEMBER_ABSENCE_PREVIEW, MEMBER_ABSENCE_STARTED, MEMBER_ABSENCE_TITLE,
@@ -54,6 +54,10 @@ const primaryButton = `inline-flex items-center justify-center min-h-10 text-sm 
 const secondaryButton = `inline-flex items-center justify-center min-h-10 text-sm font-medium text-blue-700 border border-blue-600 rounded-lg px-3 py-1.5 hover:bg-blue-50 aria-disabled:opacity-60 ${focusRing}`
 const quietButton = `inline-flex items-center justify-center min-h-10 text-sm font-medium text-gray-800 border border-gray-300 rounded-lg px-3 py-1.5 hover:bg-gray-50 aria-disabled:opacity-60 ${focusRing}`
 const dangerFocus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+
+// 16px in the fields: iOS zooms into any smaller field on focus; a field in error keeps its red
+// border while focused (the focus rule would make it blue).
+const FIELD = "input mt-1 min-h-11 !text-base aria-[invalid=true]:!border-red-700"
 
 /**
  * « Absences » on the member page (#1923, lot 5c): the organiser records, changes or ends a member's
@@ -261,7 +265,7 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
     router.refresh()
   }
 
-  const describedBy = (error: string | undefined, id: string) =>
+    const describedBy = (error: string | undefined, id: string) =>
     [HINT_ID, id === FROM_ID && startedEdit ? STARTED_ID : null, error ? `${id}-error` : null, errors.form ? FORM_ERROR_ID : null].filter(Boolean).join(" ")
 
   return (
@@ -352,7 +356,8 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
       {step.kind === "form" && (
         <form noValidate onSubmit={(e) => void preview(e)} className="mt-3 space-y-3">
           <p id={HINT_ID} className="text-sm text-gray-700">{MEMBER_ABSENCE_HINT}</p>
-          <div className="grid gap-3 sm:grid-cols-2 max-w-md">
+          <fieldset className="grid gap-3 sm:grid-cols-2 max-w-md">
+            <legend className="sr-only">Dates de l&apos;absence</legend>
             <div>
               <label htmlFor={FROM_ID} className="block text-sm font-medium text-gray-900">Du</label>
               <input
@@ -367,7 +372,7 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
                 onChange={(e) => setFrom(e.target.value)}
                 aria-invalid={errors.from ? true : undefined}
                 aria-describedby={describedBy(errors.from, FROM_ID)}
-                className={`input mt-1 ${startedEdit ? "bg-gray-100" : ""}`}
+                className={`${FIELD} ${startedEdit ? "bg-gray-100" : ""}`}
               />
               {startedEdit && <p id={STARTED_ID} className="text-xs text-gray-700 mt-1">{MEMBER_ABSENCE_STARTED}</p>}
               {errors.from && <p id={`${FROM_ID}-error`} className="text-sm text-red-800 mt-1">Erreur : {errors.from}</p>}
@@ -385,11 +390,11 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
                 onChange={(e) => setUntil(e.target.value)}
                 aria-invalid={errors.until ? true : undefined}
                 aria-describedby={describedBy(errors.until, UNTIL_ID)}
-                className="input mt-1"
+                className={FIELD}
               />
               {errors.until && <p id={`${UNTIL_ID}-error`} className="text-sm text-red-800 mt-1">Erreur : {errors.until}</p>}
             </div>
-          </div>
+          </fieldset>
           <p id={FORM_ERROR_ID} role="alert" className="text-sm text-red-800 empty:hidden">{errors.form ? `Erreur : ${errors.form}` : ""}</p>
           <div className="flex flex-wrap items-center gap-2">
             <button type="submit" aria-disabled={busy || undefined} className={primaryButton}>{MEMBER_ABSENCE_PREVIEW}</button>
@@ -403,13 +408,14 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
 
       {step.kind === "preview" && (
         <div className="mt-3 space-y-3">
-          <p id={`${PREVIEW_TITLE_ID}-range`} className="text-sm text-gray-700">{absenceRangeLabel(step.range, today)}</p>
+          <p id={`${PREVIEW_TITLE_ID}-range`} className="text-sm font-semibold text-gray-900">{absencePreviewRange(step.range, today, step.absenceId !== null)}</p>
           <h3 id={PREVIEW_TITLE_ID} tabIndex={-1} aria-describedby={`${PREVIEW_TITLE_ID}-range`} className="text-sm font-semibold text-gray-900 focus:outline-none">{memberAbsencePreviewTitle(step.cancel.length)}</h3>
           {step.cancel.length > 0 && (
             <ul role="list" className="list-disc pl-5 space-y-1 text-sm text-gray-900">
               {step.cancel.map((l) => <li key={l.registrationId}>{memberAbsenceLine(l, today)}</li>)}
             </ul>
           )}
+          {step.cancel.length === 0 && <p className="text-sm text-gray-700">{MEMBER_ABSENCE_PREVIEW_EMPTY}</p>}
           {step.keep.length > 0 && (
             <div>
               <h4 className="text-sm font-semibold text-gray-900">{MEMBER_ABSENCE_KEEP_TITLE} ({step.keep.length})</h4>
@@ -419,6 +425,7 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
               <p className="text-sm text-gray-700 mt-1">{MEMBER_ABSENCE_KEEP_NOTE}</p>
             </div>
           )}
+          {memberAbsenceConfirmWarning(step.cancel.length) && <p className="text-sm text-gray-800">{memberAbsenceConfirmWarning(step.cancel.length)}</p>}
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => void confirm()} aria-disabled={busy || undefined} className={primaryButton}>
               {busy ? "Enregistrement…" : MEMBER_ABSENCE_CONFIRM}

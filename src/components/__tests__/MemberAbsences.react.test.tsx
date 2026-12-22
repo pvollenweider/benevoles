@@ -146,7 +146,7 @@ describe("MemberAbsences", () => {
     expect(document.getElementById("member-absence-result")).toHaveClass("bg-red-50")
     fireEvent.click(end())
     fireEvent.click(within(within(section()).getByRole("group")).getByRole("button", { name: "Terminer l'absence" }))
-    await waitFor(() => expect(document.getElementById("member-absence-result")).toHaveTextContent("Absence terminée : elle a pris fin hier."))
+    await waitFor(() => expect(document.getElementById("member-absence-result")).toHaveTextContent("Absence terminée : le membre est de nouveau disponible dès aujourd'hui."))
     expect(fetchMock).toHaveBeenLastCalledWith("/api/admin/members/vol-1/absences/a1", { method: "DELETE" })
     expect(within(section()).queryByText(/En cours/)).not.toBeInTheDocument()
     expect(refresh).toHaveBeenCalledTimes(1)

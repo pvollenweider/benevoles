@@ -51,3 +51,19 @@ describe("absenceSavedMessage", () => {
     expect(absenceSavedMessage({ fromDay: "2031-03-10", untilDay: "2031-03-10" }, today, 1, 0, false)).toMatch(/^Absence notée le lundi 10 mars\./)
   })
 })
+
+// Design review of the absence screens (#1923): the previewed range is the subject; what goes is
+// said before confirming.
+import { absenceConfirmWarning, absencePreviewRange } from "../volunteer-absence-copy"
+describe("absencePreviewRange and absenceConfirmWarning", () => {
+  it("names a new absence or new dates", () => {
+    const range = { fromDay: "2031-03-10", untilDay: "2031-03-31" }
+    expect(absencePreviewRange(range, "2031-01-01", false).replace(/\u00a0/g, " ")).toBe("Nouvelle absence : du lundi 10 mars au lundi 31 mars")
+    expect(absencePreviewRange(range, "2031-01-01", true)).toMatch(/^Nouvelles dates\u00a0: du lundi 10 mars/)
+  })
+  it("says what goes and who is told, nothing when nothing goes", () => {
+    expect(absenceConfirmWarning(0)).toBeNull()
+    expect(absenceConfirmWarning(1)).toMatch(/^Cette date sera annulée et l'organisation prévenue\. Sa place .+ elle ne revient pas/)
+    expect(absenceConfirmWarning(3)).toMatch(/^Ces 3 dates seront annulées/)
+  })
+})

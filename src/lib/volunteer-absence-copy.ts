@@ -65,6 +65,23 @@ export function absenceEndDetail(started: boolean): string {
   return `${first} Les dates déjà annulées ne reviennent pas ; tes inscriptions régulières peuvent de nouveau ajouter des dates sur cette période.`
 }
 
+/**
+ * The range a preview is about, named as the subject (critique F1): an absence already saved may
+ * be on screen too, and this one must read as the new or the changed one.
+ */
+export function absencePreviewRange(range: AbsenceRange, today: string, changing: boolean): string {
+  const label = absenceRangeLabel(range, today)
+  return `${changing ? "Nouvelles dates" : "Nouvelle absence"}\u00a0: ${label.charAt(0).toLowerCase()}${label.slice(1)}`
+}
+
+/** Before « Confirmer l'absence » when dates go (critique F2): what cannot be undone, and who is told. */
+export function absenceConfirmWarning(count: number): string | null {
+  if (count === 0) return null
+  return count === 1
+    ? "Cette date sera annulée et l'organisation prévenue. Sa place pourra être reprise\u00a0: elle ne revient pas si tu supprimes l'absence ensuite."
+    : `Ces ${count} dates seront annulées et l'organisation prévenue. Leur place pourra être reprise\u00a0: elles ne reviennent pas si tu supprimes l'absence ensuite.`
+}
+
 export function absenceEndedMessage(started: boolean): string {
   return started ? "Absence terminée." : "Absence supprimée."
 }

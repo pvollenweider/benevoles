@@ -32,3 +32,13 @@ describe("member absence copy (#1923, lot 5c)", () => {
     expect(memberAbsenceSaved(range, today, 1, 2, false, true)).toBe("Absence enregistrée du lundi 10 mars au lundi 31 mars. 1 inscription annulée. 2 restent, leur délai d'annulation est passé :")
   })
 })
+
+// Design review of the absence screens (#1923): what cannot be undone, said before confirming.
+import { memberAbsenceConfirmWarning } from "../member-absence-copy"
+describe("memberAbsenceConfirmWarning", () => {
+  it("names the count and that the places can be taken, nothing when nothing goes", () => {
+    expect(memberAbsenceConfirmWarning(0)).toBeNull()
+    expect(memberAbsenceConfirmWarning(1)?.replace(/\u00a0/g, " ")).toBe("Cette inscription sera annulée : sa place pourra être reprise, elle ne revient pas si vous supprimez l'absence ensuite.")
+    expect(memberAbsenceConfirmWarning(4)).toMatch(/^Ces 4 inscriptions seront annulées/)
+  })
+})

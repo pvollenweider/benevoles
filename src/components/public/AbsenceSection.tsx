@@ -9,7 +9,7 @@ import {
   ABSENCE_RANGE_ERRORS, absenceLastDay, absencesOverlap, checkAbsenceRange,
   type AbsenceRange, type AbsenceView,
 } from "@/lib/volunteer-absence"
-import {
+import { absenceConfirmWarning, absencePreviewRange,
   ABSENCE_BACK_BUTTON, ABSENCE_CLOSE_BUTTON, ABSENCE_CONFIRM_BUTTON, ABSENCE_HINT, ABSENCE_INTRO,
   ABSENCE_KEEP_CONTACT, ABSENCE_KEEP_TITLE, ABSENCE_OPEN_ANOTHER_BUTTON, ABSENCE_OPEN_BUTTON, ABSENCE_PREVIEW_BUTTON,
   ABSENCE_PREVIEW_EMPTY, ABSENCE_SECTION_TITLE, absenceEndButton, absenceEndDetail,
@@ -58,7 +58,8 @@ const secondaryButton = `inline-flex items-center justify-center min-h-11 text-s
 const primaryButton = `inline-flex items-center justify-center min-h-11 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-lg px-4 py-1.5 hover:bg-blue-700 aria-disabled:opacity-50 ${focusRing}`
 const quietButton = `inline-flex items-center justify-center min-h-11 text-sm font-medium text-gray-800 border border-gray-300 rounded-lg px-3 py-1.5 hover:bg-gray-50 aria-disabled:opacity-50 ${focusRing}`
 // 16px in the fields: iOS zooms into any smaller field on focus.
-const field = "input mt-1 min-h-11 !text-base"
+// A field in error keeps its red border while focused (the focus rule would make it blue).
+const field = "input mt-1 min-h-11 !text-base aria-[invalid=true]:!border-red-700"
 
 /**
  * « Tes absences » on the organisation-wide personal page (#1923): declare dates away, see exactly
@@ -240,7 +241,7 @@ export default function AbsenceSection<R extends Registration>({
       <h2 id={SECTION_TITLE_ID} tabIndex={-1} className="text-lg font-bold text-gray-900 focus:outline-none">{ABSENCE_SECTION_TITLE}</h2>
 
       {result && (
-        <div id={RESULT_ID} tabIndex={-1} className={`mt-3 rounded-lg border p-3 text-sm focus:outline-none ${result.error ? "border-red-200 bg-red-50 text-red-900" : "border-green-200 bg-green-50 text-green-900"}`}>
+        <div id={RESULT_ID} tabIndex={-1} className={`mt-3 rounded-lg border p-3 text-sm focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-blue-600 forced-colors:border-[CanvasText] ${result.error ? "border-red-200 bg-red-50 text-red-900" : "border-green-200 bg-green-50 text-green-900"}`}>
           <p>{result.error ? `Erreur : ${result.text}` : result.text}</p>
           {result.kept.length > 0 && (
             <>
@@ -293,7 +294,7 @@ export default function AbsenceSection<R extends Registration>({
                     className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 space-y-2"
                   >
                     <p id={`org-absence-confirm-title-${absence.id}`} className="text-sm font-medium text-red-800">{absenceEndQuestion(started)}</p>
-                    <p id={`org-absence-confirm-desc-${absence.id}`} className="text-xs text-red-800">{absenceEndDetail(started)}</p>
+                    <p id={`org-absence-confirm-desc-${absence.id}`} className="text-sm text-red-800">{absenceEndDetail(started)}</p>
                     <div className="flex gap-2 pt-1">
                       <button
                         type="button"
@@ -330,7 +331,8 @@ export default function AbsenceSection<R extends Registration>({
       {step.kind === "form" && (
         <form noValidate onSubmit={preview} className="mt-3 space-y-3">
           <p id={HINT_ID} className="text-sm text-gray-700">{ABSENCE_HINT}</p>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <fieldset className="grid gap-3 sm:grid-cols-2">
+            <legend className="sr-only">Dates de l&apos;absence</legend>
             <div>
               <label htmlFor={FROM_ID} className="block text-sm font-medium text-gray-900">Du</label>
               <input
@@ -348,7 +350,7 @@ export default function AbsenceSection<R extends Registration>({
                 className={`${field} ${startedEdit ? "bg-gray-100" : ""}`}
               />
               {startedEdit && <p id={STARTED_ID} className="text-xs text-gray-700 mt-1">L&apos;absence a commencé : seule la fin peut changer.</p>}
-              {errors.from && <p id={`${FROM_ID}-error`} className="text-sm text-red-800 mt-1">{errors.from}</p>}
+              {errors.from && <p id={`${FROM_ID}-error`} className="text-sm text-red-800 mt-1">Erreur : {errors.from}</p>}
             </div>
             <div>
               <label htmlFor={UNTIL_ID} className="block text-sm font-medium text-gray-900">Au</label>
@@ -365,10 +367,11 @@ export default function AbsenceSection<R extends Registration>({
                 aria-describedby={describedBy(errors.until, UNTIL_ID)}
                 className={field}
               />
-              {errors.until && <p id={`${UNTIL_ID}-error`} className="text-sm text-red-800 mt-1">{errors.until}</p>}
+              {errors.until && <p id={`${UNTIL_ID}-error`} className="text-sm text-red-800 mt-1">Erreur : {errors.until}</p>}
             </div>
-          </div>
-          <p id="org-absence-form-error" role="alert" className="text-sm text-red-800 empty:hidden">{errors.form ?? ""}</p>
+          </fieldset>
+          {/* No live region: the focus goes to « Du », whose description reads this (said once). */}
+          <p id="org-absence-form-error" className="text-sm text-red-800 empty:hidden">{errors.form ? `Erreur : ${errors.form}` : ""}</p>
           <div className="flex flex-wrap gap-2">
             <button type="submit" className={primaryButton}>{ABSENCE_PREVIEW_BUTTON}</button>
             <button type="button" onClick={close} className={quietButton}>{ABSENCE_CLOSE_BUTTON}</button>
@@ -378,8 +381,8 @@ export default function AbsenceSection<R extends Registration>({
 
       {step.kind === "preview" && plan && (
         <div className="mt-3 space-y-3">
-          <p className="text-sm text-gray-700">{absenceRangeLabel(step.range, today)}</p>
-          <h3 id={PREVIEW_TITLE_ID} tabIndex={-1} className="text-base font-semibold text-gray-900 focus:outline-none">{absencePreviewTitle(plan.cancel.length)}</h3>
+          <p id={`${PREVIEW_TITLE_ID}-range`} className="text-sm font-semibold text-gray-900">{absencePreviewRange(step.range, today, step.absenceId !== null)}</p>
+          <h3 id={PREVIEW_TITLE_ID} tabIndex={-1} aria-describedby={`${PREVIEW_TITLE_ID}-range`} className="text-base font-semibold text-gray-900 focus:outline-none">{absencePreviewTitle(plan.cancel.length)}</h3>
           {plan.cancel.length > 0 ? (
             <ul role="list" className="list-disc pl-5 space-y-1 text-sm text-gray-900">
               {plan.cancel.map((reg) => <li key={reg.id}>{describe(reg)}</li>)}
@@ -396,6 +399,7 @@ export default function AbsenceSection<R extends Registration>({
               <p className="text-sm text-gray-700 mt-1">{ABSENCE_KEEP_CONTACT}</p>
             </div>
           )}
+          {absenceConfirmWarning(plan.cancel.length) && <p className="text-sm text-gray-800">{absenceConfirmWarning(plan.cancel.length)}</p>}
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={confirm} aria-disabled={busy || undefined} aria-busy={busy || undefined} className={primaryButton}>
               {busy ? "Enregistrement…" : ABSENCE_CONFIRM_BUTTON}

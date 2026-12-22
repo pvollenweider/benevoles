@@ -84,6 +84,17 @@ export function memberAbsenceEndQuestion(started: boolean, memberName: string): 
 
 export const MEMBER_ABSENCE_END_DETAIL = "Les inscriptions déjà annulées ne reviennent pas : leur place a pu être prise."
 
+/** Before « Confirmer l'absence » when dates go: what cannot be undone. Null when nothing goes. */
+export function memberAbsenceConfirmWarning(count: number): string | null {
+  if (count === 0) return null
+  return count === 1
+    ? "Cette inscription sera annulée\u00a0: sa place pourra être reprise, elle ne revient pas si vous supprimez l'absence ensuite."
+    : `Ces ${count} inscriptions seront annulées\u00a0: leur place pourra être reprise, elles ne reviennent pas si vous supprimez l'absence ensuite.`
+}
+
+/** The preview with nothing to cancel: the absence is still recorded. */
+export const MEMBER_ABSENCE_PREVIEW_EMPTY = "L'absence sera quand même enregistrée."
+
 export function memberAbsenceEnded(started: boolean): string {
-  return started ? "Absence terminée : elle a pris fin hier." : "Absence supprimée."
+  return started ? "Absence terminée : le membre est de nouveau disponible dès aujourd'hui." : "Absence supprimée."
 }
