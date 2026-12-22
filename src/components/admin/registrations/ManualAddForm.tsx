@@ -14,7 +14,7 @@ import type { AddFormValues, Registration } from "./types"
 import { spokenShiftName } from "@/lib/spoken-time"
 import { manualAddNotice, manualAddNoticeSentence } from "@/lib/manual-add-notice"
 import { localDateTimeToUtc } from "@/lib/time-zone"
-import { ackLabel } from "@/lib/availability-assist"
+import { ackLabel, addFormAckAnnouncement } from "@/lib/availability-assist"
 import type { PersonFit } from "@/lib/availability-assist-data"
 import ConfirmActionModal from "../ConfirmActionModal"
 import { shiftOverrideOf, shiftOverrideWords, type ShiftOverrideBody } from "@/lib/shift-override"
@@ -89,7 +89,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
         if (!current) return
         setFetched({ query: fitQuery, fits: Object.fromEntries((data?.fits ?? []).map((f) => [f.shiftId, f])) })
         const outside = (data?.fits ?? []).filter((f) => f.ackKey)
-        if (outside.length > 0) say(`Disponibilités indiquées : ${outside.map((f) => `${spokenShiftName(shifts.find((s) => s.id === f.shiftId) ?? { roleName: "créneau" })}, ${f.label.toLowerCase()}`).join(" ; ")}. Une confirmation est demandée.`)
+        if (outside.length > 0) say(addFormAckAnnouncement(outside.map((f) => ({ shiftName: spokenShiftName(shifts.find((s) => s.id === f.shiftId) ?? { roleName: "créneau" }), label: f.label, absent: f.state === "absent" }))))
       })
     return () => { current = false }
     // The request depends on the person and the shifts only (`say` and `shifts` are read when it answers).

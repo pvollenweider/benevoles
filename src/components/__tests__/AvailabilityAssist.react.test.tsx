@@ -294,6 +294,9 @@ describe("ManualAddForm with dated availability", () => {
     // A wider wait: the accessible-name query is slow when the whole suite runs in parallel.
     const box = await screen.findByRole("checkbox", { name: /^Ajouter quand même\W+je sais que Nadia a déclaré une absence ce jour-là/ }, { timeout: 5000 })
     expect(box).toHaveAccessibleDescription(/Absence déclarée du mercredi 10 juillet au vendredi 12 juillet/)
+    // Never called an availability, on screen or in the announcement, whenever it lands.
+    expect(screen.queryByText(/Disponibilités indiquées/)).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.getByText(/Absence déclarée ce jour-là\s:\s.*Une confirmation est demandée\./)).toBeInTheDocument(), { timeout: 5000 })
     expect(screen.queryByText(/Disponibilités indiquées/)).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "Ajouter" }))
     expect(box).toHaveFocus()

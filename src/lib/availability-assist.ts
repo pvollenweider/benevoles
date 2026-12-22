@@ -552,3 +552,17 @@ export function sameNameHints(people: readonly { id: string; firstName: string; 
   }
   return hints
 }
+
+/**
+ * What the add form says once the fit is read, when a confirmation is needed: availabilities under
+ * « Disponibilités indiquées », a declared absence (#1923) named as such, never as an availability.
+ */
+export function addFormAckAnnouncement(items: readonly { shiftName: string; label: string; absent: boolean }[]): string {
+  const fit = items.filter((i) => !i.absent).map((i) => `${i.shiftName}, ${i.label.toLowerCase()}`)
+  const away = items.filter((i) => i.absent).map((i) => i.shiftName)
+  const parts = [
+    ...(fit.length > 0 ? [`Disponibilités indiquées\u00a0: ${fit.join("\u00a0; ")}`] : []),
+    ...(away.length > 0 ? [`Absence déclarée ce jour-là\u00a0: ${away.join("\u00a0; ")}`] : []),
+  ]
+  return `${parts.join(". ")}. Une confirmation est demandée.`
+}

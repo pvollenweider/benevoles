@@ -44,6 +44,14 @@ Le scanner est le paquet npm officiel `@sonar/scan`, lancé par `npx` dans une v
 
 Sa configuration est dans `sonar-project.properties` : code analysé dans `src`, `scripts`, `videos/lib` et `videos/tools` ; tests, code Prisma généré et fichiers publics exclus ; 4 Go de mémoire pour l'analyseur JavaScript et TypeScript.
 
+Le code qui lit la base (modules `*-server.ts`, `*-data.ts`, routes) n'est couvert que par les tests d'intégration. Pour l'ajouter, sur une base jetable (`DATABASE_URL`, voir `src/__integration__/setup-disposable-database.ts`) :
+
+```bash
+make sonar COVERAGE=1 INT_COVERAGE=1
+```
+
+`coverage-int/lcov.info` est envoyé avec `coverage/lcov.info` ; sans lui, seule la couverture des tests unitaires compte, et la couverture du nouveau code paraît bien plus basse qu'elle n'est. Un test d'intégration qui compte sur toute la base (`operator-activity-busiest-hour`) échoue sur une base où d'autres données traînent : partir d'une base vide.
+
 Avec `COVERAGE=1`, un test en échec arrête la commande avant l'analyse. Pour analyser quand même avec la couverture obtenue : `npx vitest run --coverage --coverage.reportOnFailure`, puis `make sonar`.
 
 Résultats : `http://localhost:9000/dashboard?id=benevoles`.

@@ -12,6 +12,7 @@
 
 # testing
 /coverage
+/coverage-int
 # SonarQube local scanner work dir
 /.scannerwork
 /playwright-report

@@ -54,6 +54,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Modifié
 
+- **Couverture de tests dans SonarQube** (#1916) : l'analyse locale reçoit aussi la couverture des tests d'intégration (`make sonar COVERAGE=1 INT_COVERAGE=1`, script `test:integration:coverage`), sans laquelle le code qui lit la base paraissait non testé. Nouveaux tests : section « Séries » de la page des inscriptions, routes publiques des absences et des passations. Côté organisation, l'ajout d'une personne absente ce jour-là annonce « Absence déclarée ce jour-là » et plus « Disponibilités indiquées ».
 - **Analyse SonarQube de l'épopée des activités régulières** (#1916) : les tris de dates passent une fonction de comparaison explicite, l'adresse de l'application perd sa barre finale sans expression régulière, et deux motifs accessibles que l'analyseur ne reconnaît pas (zone de tableau défilante du rapport d'activité, Échap délégué sur la confirmation de refus d'une passation) sont écartés fichier par fichier, avec la raison. Aucun changement visible.
 - **Dépendances** : mise à jour groupée de 11 dépendances npm (#1910). <!-- interne -->
 - **Dépendances** : `mysql2`, tirée par Prisma et inutilisée par l'application, passe en 3.27 pour l'avis GHSA-f763-mv98-7rv9. <!-- interne -->
