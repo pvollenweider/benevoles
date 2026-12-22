@@ -47,7 +47,9 @@ Un **second serveur** PostgreSQL 19, à côté du 16, sur un nouveau volume. La 
 - Ne pas rejouer la ligne du superutilisateur, qui existe déjà.
 - Reprendre aussi les droits sur la base (`CONNECT`, et rien de plus que sur le 16) et sur le schéma `public`, en relisant leur état sur le 16 avec `\l+` et `\dn+`.
 
-Version cible : 19, avec une fenêtre après la sortie de 19.1 (février 2027), sauf faille qui presse. Passer par la 18 n'apporte rien : même méthode, et une migration de plus ensuite.
+Version cible : la dernière 19.x disponible au moment de la bascule, sans attendre 19.1 (décision du 2026-12-22). Nos usages sont ordinaires (requêtes Prisma, quelques requêtes brutes, aucune extension récente), la base est petite, et la répétition sur une copie, la comparaison table par table et le retour arrière par le sélecteur couvrent le risque d'une première version. Passer par la 18 n'apporte rien : même méthode, une migration de plus ensuite.
+
+Version de benevol.app : la bascule des installations Compose demande une intervention, ce qui fait de la release qui la contient une version majeure (3.0.0, rubrique « Mise à jour depuis 2.x » comme pour la 2.0.0). Elle sort avec l'epic des activités régulières (#1916).
 
 ## Étapes
 
