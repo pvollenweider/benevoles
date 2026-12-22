@@ -32,7 +32,7 @@ export function handoverSlot(h: H): string {
   return [h.roleName, weekday ? `le ${weekday}` : "", hours].filter(Boolean).join(", ")
 }
 
-const dates = (n: number) => (n === 1 ? "1 date" : `${n} dates`)
+const dates = (n: number) => (n <= 1 ? `${n} date` : `${n} dates`)
 
 export function handoverDatesText(h: H, today: string): string {
   if (h.transfer.length === 0) return `Plus aucune date ne passerait à ${recipientShort(h)}\u00a0: la validation n'aboutira pas.`
@@ -69,6 +69,7 @@ export function handoverButtonSuffix(h: H): string {
 export function decisionLead(h: H, approve: boolean): string {
   const who = recipientShort(h)
   const n = dates(h.transfer.length)
+  if (approve && h.transfer.length === 0) return `Plus aucune date ne passerait à ${who}\u00a0: la validation n'aboutira pas.`
   return approve
     ? `${h.holderName} passe ses ${n} à ${who}. Toutes les règles d'inscription sont vérifiées à nouveau, puis la passation se fait.`
     : `${h.holderName} garde ses ${n}, ${who} ne les reprend pas.`
@@ -91,6 +92,7 @@ const REFUSAL_FOR_ORGANISERS: Record<HandoverRefusal, (who: string) => string> =
   absent: (who) => `${who} a déclaré une absence à l'une de ces dates`,
 }
 
+/** `session`: signed out meanwhile (401, 403); `error`: the server failed (5xx). */
 export type DecisionAnswer = { kind: string; reason?: string }
 
 /** What a decision did, said after it: `ok` false goes to the alert, never as a success. */
@@ -104,6 +106,7 @@ export function decisionMessage(h: H, answer: DecisionAnswer | null): { ok: bool
       const why = REFUSAL_FOR_ORGANISERS[answer.reason as HandoverRefusal]?.(who) ?? "une règle d'inscription l'empêche"
       return { ok: false, text: `La passation n'a pas pu se faire\u00a0: ${why}. Les deux personnes sont prévenues par email.` }
     }
+    case "session": return { ok: false, text: "Votre session a expiré\u00a0: reconnectez-vous, puis réessayez. Rien n'a été fait." }
     case "gone": case "not_found": return { ok: false, text: "Cette passation a déjà été traitée, ou elle a pris fin." }
     default: return { ok: false, text: "La passation n'a pas pu être traitée. Réessayez." }
   }

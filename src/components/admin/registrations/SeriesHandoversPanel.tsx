@@ -48,6 +48,7 @@ export default function SeriesHandoversPanel({ eventId, handovers, today }: {
     if (!target || busy) return
     setBusy(true)
     setError(null)
+    // null: the request never reached the server (connection); otherwise what it answered.
     let answer: { kind: string; reason?: string } | null = null
     let httpOk = false
     try {
@@ -57,12 +58,15 @@ export default function SeriesHandoversPanel({ eventId, handovers, today }: {
         body: JSON.stringify({ approve: target.approve }),
       })
       httpOk = res.ok || res.status === 404
-      answer = res.status === 404 ? { kind: "not_found" } : await res.json().catch(() => null)
+      answer = res.status === 404 ? { kind: "not_found" }
+        : res.status === 401 || res.status === 403 ? { kind: "session" }
+        : res.ok ? (await res.json().catch(() => null)) ?? { kind: "error" }
+        : { kind: "error" }
     } catch {
       answer = null
     }
     setBusy(false)
-    const message = decisionMessage(target.h, httpOk ? answer : null)
+    const message = decisionMessage(target.h, answer)
     // The request did not go through: the dialog stays open with its error, nothing changed.
     if (!httpOk) { setError(message.text); return }
     flushSync(() => setTarget(null))
@@ -80,7 +84,7 @@ export default function SeriesHandoversPanel({ eventId, handovers, today }: {
         Passations de séries <span className="ml-1 rounded-md bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-700"><span className="sr-only">(</span>bêta<span className="sr-only">)</span></span>
       </h2>
       <p className="text-sm text-gray-700">Un bénévole qui vient à toutes les dates d&apos;un créneau peut passer sa série à quelqu&apos;un d&apos;autre. Quand l&apos;événement fait valider les échanges, ou qu&apos;une date est sur validation, la passation acceptée attend ici votre accord, deux semaines au plus&nbsp;: rien ne change avant.</p>
-      <p role="status" className="text-sm font-medium text-green-800">{status}</p>
+      <p role="status" className={status ? "text-sm font-medium text-green-800" : "sr-only"}>{status}</p>
       <p role="alert" className={conflict ? "text-sm font-medium text-red-800" : "sr-only"}>{conflict}</p>
 
       <h3 className="text-sm font-semibold text-gray-900">À valider</h3>
@@ -151,9 +155,10 @@ export default function SeriesHandoversPanel({ eventId, handovers, today }: {
             lines: [
               handoverSlot(target.h) + ".",
               ...(target.approve ? [handoverDatesText(target.h, today)] : []),
-              ...(target.approve && handoverKeptText(target.h, today) ? [handoverKeptText(target.h, today)!] : []),
               "Les deux personnes sont prévenues par email.",
             ],
+            // The one line that changes the outcome: a warning, read when the dialog opens.
+            ...(target.approve && handoverKeptText(target.h, today) ? { warning: handoverKeptText(target.h, today)! } : {}),
             confirmLabel: target.approve ? "Valider la passation" : "Refuser la passation",
             danger: !target.approve,
           }}

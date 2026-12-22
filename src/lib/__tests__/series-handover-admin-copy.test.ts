@@ -36,6 +36,7 @@ describe("series handover, organisers' words", () => {
   it("puts the people and the count in the dialog's lead", () => {
     expect(decisionLead(h, true)).toMatch(/^Thomas Weber passe ses 3 dates à Sofia Rossi\. Toutes les règles/)
     expect(decisionLead(h, false)).toBe("Thomas Weber garde ses 3 dates, Sofia Rossi ne les reprend pas.")
+    expect(flat(decisionLead({ ...h, transfer: [] }, true))).toBe("Plus aucune date ne passerait à Sofia Rossi : la validation n'aboutira pas.")
   })
 
   it("says each outcome, a refusal by the rules or an earlier decision never as a success", () => {

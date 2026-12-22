@@ -71,4 +71,15 @@ describe("SeriesHandoversPanel", () => {
     expect(screen.getByRole("alertdialog")).toBeInTheDocument()
     expect(refresh).not.toHaveBeenCalled()
   })
+
+  it("reads the dates kept by the holder when the dialog opens, and tells an expired session apart", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => res({ error: "x" }, 401)))
+    render(<SeriesHandoversPanel eventId="e1" today="2099-03-01" handovers={[base]} />)
+    fireEvent.click(screen.getByRole("button", { name: /^Valider la passation, / }))
+    const dialog = await screen.findByRole("dialog")
+    expect(dialog).toHaveAccessibleDescription(/le mardi 3 mars reste à Thomas Weber/)
+    fireEvent.click(screen.getByRole("button", { name: "Valider la passation" }))
+    expect(await screen.findByText(/Votre session a expiré/)).toBeInTheDocument()
+    expect(screen.getByRole("dialog")).toBeInTheDocument()
+  })
 })
