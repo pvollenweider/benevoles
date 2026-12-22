@@ -11,6 +11,11 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ## [Unreleased]
 
+### Modifié
+
+- **Activités régulières sans mention « bêta »** (#1916) : la fenêtre d'ouverture glissante, les séries, les absences, les passations et les rappels des séries sont ouverts à toutes les organisations depuis leur mise en ligne ; la mention « bêta » quitte le catalogue des fonctionnalités, les titres des guides et la section « Passations de séries » de la page Inscriptions. « Bêta » reste réservé aux fonctions qu'une organisation active elle-même dans Paramètres.
+- **Lien d'aide de l'absence d'un membre** (#1923) : le lien « En savoir plus » de la section « Absences » d'une fiche membre ouvre maintenant la section du guide au lieu du haut de la page (ancre corrigée, test de régression sur les deux liens d'aide des absences).
+
 ### Ajouté
 
 - **« Nouveau » dans la liste de toutes les fonctionnalités** : une colonne « Depuis » dans `content/pages/CATALOGUE.md` donne le jour où chaque fonctionnalité a été mise en ligne (vide pour celles d'avant la liste) ; la page `/fonctionnalites/toutes` signale « Nouveau » à côté du nom pendant 90 jours, puis plus rien, sans retouche. Une case « Nouveautés seulement » (avec leur nombre) s'ajoute aux filtres, avec son étiquette à retirer comme les autres.

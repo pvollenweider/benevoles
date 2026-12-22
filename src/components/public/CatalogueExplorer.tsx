@@ -157,7 +157,7 @@ export default function CatalogueExplorer({ view }: { view: CatalogueView }) {
               // Shown whenever the catalogue has new rows, even at 0 with the other filters: never
               // removed under the focus, and always there to undo. Its tick is its removable label.
               <label htmlFor={`${uid}-new`} className="inline-flex min-h-8 cursor-pointer items-center gap-2 text-sm">
-                <input id={`${uid}-new`} type="checkbox" checked={filter.onlyNew} onChange={(e) => set({ onlyNew: e.target.checked })} className={`h-4 w-4 rounded border-gray-500 accent-blue-700 ${focusRing}`} />
+                <input id={`${uid}-new`} type="checkbox" checked={filter.onlyNew} onChange={(e) => set({ onlyNew: e.target.checked })} className={`h-4 w-4 rounded border-gray-500 accent-blue-700 dark:accent-blue-400 ${focusRing}`} />
                 Nouveautés seulement ({result.newCount})
               </label>
             )}
