@@ -254,8 +254,20 @@ export async function runMemberMerge(
     await tx.volunteerAbsence.updateMany({ where: { volunteerId: absorbId }, data: { volunteerId: keepId } })
     // Handovers of a series (#1923, lot 5d): a live one between the two records would hand the
     // series to its own holder, so it ends; the others follow the kept record on both sides.
+    // A live one addressed to either record's address ends too: one to the absorbed address would
+    // create a second record at acceptance, one between the two records would hand the series to
+    // its own holder. The addresses are those read before the tombstone update cleared them.
+    const mergedAddresses = [loaded.absorb.email, loaded.keep.email].filter((e): e is string => !!e)
     await tx.seriesHandover.updateMany({
-      where: { status: { in: ["open", "approval"] }, OR: [{ volunteerId: absorbId, recipientId: keepId }, { volunteerId: keepId, recipientId: absorbId }] },
+      where: {
+        status: { in: ["open", "approval"] },
+        OR: [
+          { volunteerId: absorbId, recipientId: keepId },
+          { volunteerId: keepId, recipientId: absorbId },
+          ...(loaded.absorb.email ? [{ recipientEmail: emailEqualsInsensitive(loaded.absorb.email) }] : []),
+          ...mergedAddresses.map((email) => ({ volunteerId: { in: [absorbId, keepId] }, recipientEmail: emailEqualsInsensitive(email) })),
+        ],
+      },
       data: { status: "impossible", endedAt: new Date(), endReason: "member_gone" },
     })
     await tx.seriesHandover.updateMany({ where: { volunteerId: absorbId }, data: { volunteerId: keepId } })

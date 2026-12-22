@@ -4299,6 +4299,71 @@ exports[`render — snapshot of every notification kind > series_digest 1`] = `
 }
 `;
 
+exports[`render — snapshot of every notification kind > series_handover_offer 1`] = `
+{
+  "html": [
+    "<!DOCTYPE html>",
+    "<html lang="fr">",
+    "<head>",
+    "<meta charset="UTF-8">",
+    "<meta name="viewport" content="width=device-width,initial-scale=1">",
+    "<meta http-equiv="X-UA-Compatible" content="IE=edge">",
+    "</head>",
+    "<body style="margin:0;padding:0;background:#f3f4f6;font-family:-apple-system,system-ui,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">",
+    "<div style="display:none;font-size:1px;color:#f5f5f5;max-height:0;overflow:hidden;opacity:0;">Thomas Weber est inscrit à toutes les dates du créneau Bar (18:00–22:00) de Fête &lt;Rhône&gt; &amp; &quot;Lac&quot;, chez Bar associatif, et te propose de le reprendre.&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>",
+    "<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f4f6;">",
+    "<tr><td align="center" style="padding:32px 16px 24px;">",
+    "<!-- align="center" above only centers this table CELL on the page; text-align is inherited CSS,",
+    "     so without an explicit override here every unstyled heading/paragraph inside would inherit",
+    "     "center" too instead of reading left-aligned like normal body text. -->",
+    "<div style="max-width:560px;text-align:left;background:#ffffff;border-radius:14px;padding:36px 36px 24px;color:#111111;line-height:1.6;box-shadow:0 1px 4px rgba(0,0,0,0.07);">",
+    "",
+    "    <h2 style="margin:0 0 0.5em">Bonjour,</h2>",
+    "    <p style="color:#333">Thomas Weber est inscrit à toutes les dates du créneau Bar (18:00–22:00) de Fête &lt;Rhône&gt; &amp; &quot;Lac&quot;, chez Bar associatif, et te propose de le reprendre.</p>",
+    "    <p style="color:#555">Les 10 dates confirmées qui passeraient à toi :</p>",
+    "    <ul style="color:#333;padding-left:1.25em"><li style="margin:0.4em 0">mardi 7 juillet 2026</li><li style="margin:0.4em 0">mardi 14 juillet 2026</li><li style="margin:0.4em 0">mardi 21 juillet 2026</li><li style="margin:0.4em 0">mardi 28 juillet 2026</li><li style="margin:0.4em 0">mardi 4 août 2026</li><li style="margin:0.4em 0">mardi 11 août 2026</li><li style="margin:0.4em 0">mardi 18 août 2026</li><li style="margin:0.4em 0">mardi 25 août 2026</li><li style="margin:0.4em 0">et 2 autres</li></ul>",
+    "    <p style="color:#333">Ouvre la proposition pour voir les détails et accepter. Rien ne change tant que tu n'as pas accepté ; les dates suivantes s'ajouteront ensuite comme pour toute inscription à toutes les dates.</p>",
+    "    <p style="margin-top:1.5em"><a href="https://app.example/passation/tok-handover" style="background:#2563eb;color:#fff;padding:11px 22px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:600;font-size:14px">Voir la proposition</a></p>",
+    "    <p style="color:#555">Le lien fonctionne jusqu'au vendredi 3 juillet 2026.</p>",
+    "    <p style="color:#555;margin-top:1.25em">Tu ne veux pas, ou tu ne connais pas cette personne ? Ignore cet email, ou refuse depuis le lien : personne ne sera inscrit à ta place.</p>",
+    "  ",
+    "<div style="margin-top:32px;padding-top:16px;border-top:1px solid #f0f0f0;font-size:12px;color:#666;text-align:center;">",
+    "  <a href="https://benevol.app" style="color:#666;text-decoration:none;">benevol.app</a>",
+    "</div>",
+    "</div>",
+    "</td></tr>",
+    "</table>",
+    "</body>",
+    "</html>",
+  ],
+  "subject": "Thomas Weber te propose de reprendre son créneau : Fête <Rhône> & "Lac"",
+  "text": [
+    "Bonjour,",
+    "",
+    "Thomas Weber est inscrit à toutes les dates du créneau Bar (18:00–22:00) de Fête <Rhône> & "Lac", chez Bar associatif, et te propose de le reprendre.",
+    "",
+    "Les 10 dates confirmées qui passeraient à toi :",
+    "- mardi 7 juillet 2026",
+    "- mardi 14 juillet 2026",
+    "- mardi 21 juillet 2026",
+    "- mardi 28 juillet 2026",
+    "- mardi 4 août 2026",
+    "- mardi 11 août 2026",
+    "- mardi 18 août 2026",
+    "- mardi 25 août 2026",
+    "- et 2 autres",
+    "",
+    "Ouvre la proposition pour voir les détails et accepter. Rien ne change tant que tu n'as pas accepté ; les dates suivantes s'ajouteront ensuite comme pour toute inscription à toutes les dates.",
+    "",
+    "Voir la proposition :",
+    "https://app.example/passation/tok-handover",
+    "Le lien fonctionne jusqu'au vendredi 3 juillet 2026.",
+    "",
+    "Tu ne veux pas, ou tu ne connais pas cette personne ? Ignore cet email, ou refuse depuis le lien : personne ne sera inscrit à ta place.",
+  ],
+}
+`;
+
 exports[`render — snapshot of every notification kind > series_recap (one date, monthly) 1`] = `
 {
   "html": [

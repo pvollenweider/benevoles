@@ -14,6 +14,7 @@ import { prisma } from "@/lib/prisma"
 import { acceptHandover, decideHandover, expireHandovers, previewHandover, proposeHandover, refuseHandover, withdrawHandover } from "@/lib/series-handover-server"
 import { registrationToken } from "@/lib/token-vault"
 import { runMemberErasure } from "@/lib/member-erasure-transaction"
+import { runMemberMerge } from "@/lib/member-merge-transaction"
 import { getOrgClient } from "@/lib/prisma-org"
 import { generateToken } from "@/lib/utils"
 
@@ -209,6 +210,27 @@ describe.skipIf(!url)("handover of a series on Postgres (#1923, lot 5d)", () => 
     expect(await prisma.seriesHandover.findUnique({ where: { id } })).toBeNull()
     // The holder's series is untouched.
     expect(await prisma.registration.count({ where: { seriesId: s.series.id, status: "active" } })).toBe(3)
+  })
+
+  it("stops every step once the organisation is suspended or the event archived", async () => {
+    const s = await setup()
+    const sofia = await member(orgId, "Sofia", "Rossi")
+    const { token } = await propose(s, sofia.email!)
+    await prisma.event.update({ where: { id: s.event.id }, data: { publicStatus: "archived" } })
+    expect(await previewHandover({ token, now: NOW })).toEqual({ kind: "gone" })
+    expect(await acceptHandover({ token, termsHash: "x", charter: null, now: NOW })).toEqual({ kind: "gone" })
+    expect((await proposeHandover({ volunteerId: s.holder.id, eventId: s.event.id, seriesId: s.series.id, email: "z@example.org", now: NOW })).kind).toBe("not_found")
+    expect(await prisma.registration.count({ where: { seriesId: s.series.id, status: "active" } })).toBe(3)
+  })
+
+  it("ends a live proposal addressed to a record merged into another, rather than create a second record", async () => {
+    const s = await setup()
+    const sofia = await member(orgId, "Sofia", "Rossi")
+    const duplicate = await member(orgId, "Sofia", "Rossi")
+    const { id, token } = await propose(s, duplicate.email!)
+    await runMemberMerge(getOrgClient(orgId), orgId, { type: "admin", id: "adm-1" }, sofia.id, duplicate.id, {})
+    expect((await prisma.seriesHandover.findUniqueOrThrow({ where: { id } })).status).toBe("impossible")
+    expect(await previewHandover({ token, now: NOW })).toEqual({ kind: "gone" })
   })
 
   it("refuses the holder's own address, a bad address and a series of someone else", async () => {

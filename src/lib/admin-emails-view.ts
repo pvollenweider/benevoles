@@ -82,6 +82,7 @@ export const ADMIN_EMAIL_KINDS: ReadonlySet<NotificationKind> = new Set<Notifica
  */
 export const NOT_ADMIN_EMAIL_KINDS: ReadonlySet<NotificationKind> = new Set<NotificationKind>([
   "absence_recorded",
+  "series_handover_offer",
   "availability_request",
   "manual_reminder",
   "member_invite",

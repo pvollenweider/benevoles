@@ -576,6 +576,22 @@ const cases: [string, NotificationPayload][] = [
       orgToken: "org-tok-julie",
     },
   }],
+  // #1923, lot 5d: a volunteer names someone to take over their series.
+  ["series_handover_offer", {
+    kind: "series_handover_offer",
+    recipient,
+    data: {
+      holderName: "Thomas Weber",
+      eventTitle: tricky,
+      organizationName: "Bar associatif",
+      roleName: "Bar",
+      startTime: "18:00",
+      endTime: "22:00",
+      days: ["2026-07-21", "2026-07-07", "2026-07-14", "2026-07-28", "2026-08-04", "2026-08-11", "2026-08-18", "2026-08-25", "2026-09-01", "2026-09-08"],
+      expiresDay: "2026-07-03",
+      url: "https://app.example/passation/tok-handover",
+    },
+  }],
   ["absence_recorded (changed, nothing cancelled)", {
     kind: "absence_recorded",
     recipient,
@@ -1032,6 +1048,7 @@ describe("render — snapshot of every notification kind", () => {
       series_recap: true,
       series_confirm: true,
       absence_recorded: true,
+      series_handover_offer: true,
     series_digest: true,
     }
     const covered = new Set(cases.map(([, p]) => p.kind))

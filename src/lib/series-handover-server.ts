@@ -34,6 +34,7 @@ import { minimumAgeRefusal } from "@/lib/signup-eligibility"
 import { memberMayTake, reservedRoles } from "@/lib/role-reservation"
 import { answerConditionProblems, reservedAnswerConditions } from "@/lib/role-answer"
 import { orgTimeZone } from "@/lib/time-zone"
+import { orgLinksOpen } from "@/lib/org-lifecycle"
 import { clearShiftDeclines } from "@/lib/shift-decline-clear"
 import { logEvent, type LogActor } from "@/lib/event-log"
 import { reportError } from "@/lib/report-error"
@@ -56,10 +57,14 @@ type Tx = Prisma.TransactionClient
 const isUniqueViolation = (e: unknown) => (e as { code?: unknown })?.code === "P2002"
 
 const EVENT_SELECT = {
-  id: true, organizationId: true, overlapsAllowed: true, shiftSwapsApproval: true,
+  id: true, organizationId: true, overlapsAllowed: true, shiftSwapsApproval: true, publicStatus: true,
   cancelDeadlineDays: true, cancelDeadlineHours: true,
-  organization: { select: { timeZone: true } },
+  organization: { select: { timeZone: true, active: true, suspendedAt: true } },
 } as const
+
+/** A suspended or closed organisation, or an archived event: no handover step at all. */
+const handoversClosed = (event: { publicStatus: string; organization: { active: boolean; suspendedAt: Date | null } }) =>
+  !orgLinksOpen(event.organization) || event.publicStatus === "archived"
 
 const REG_SELECT = {
   id: true, status: true, shiftId: true,
@@ -89,7 +94,7 @@ export async function proposeHandover(input: { volunteerId: string; eventId: str
     where: { id: seriesId, volunteerId, eventId, status: "active" },
     select: { id: true, volunteer: { select: { email: true } }, event: { select: EVENT_SELECT } },
   })
-  if (!series) return { kind: "not_found" }
+  if (!series || handoversClosed(series.event)) return { kind: "not_found" }
   if (series.volunteer.email && normalizeEmail(series.volunteer.email) === email) return { kind: "own_address" }
   const regs = await prisma.registration.findMany({ where: { seriesId, volunteerId, status: { in: [...LIVE_STATUSES] } }, select: REG_SELECT })
   const split = splitHandoverDates(regs, series.event, orgTimeZone(series.event.organization), now)
@@ -178,12 +183,15 @@ function refusalOf(e: unknown): HandoverRefusal | null {
 type Loaded = {
   id: string; eventId: string; seriesId: string; volunteerId: string; recipientEmail: string; recipientId: string | null
   status: string; expiresAt: Date; termsHash: string | null; charterAcceptedHash: string | null; charterAcceptedAt: Date | null
-  event: { id: string; organizationId: string; overlapsAllowed: boolean; shiftSwapsApproval: boolean; cancelDeadlineDays: number | null; cancelDeadlineHours: number | null; organization: { timeZone: string | null } }
+  event: { id: string; organizationId: string; overlapsAllowed: boolean; shiftSwapsApproval: boolean; publicStatus: string; cancelDeadlineDays: number | null; cancelDeadlineHours: number | null; organization: { timeZone: string | null; active: boolean; suspendedAt: Date | null } }
 }
 
 async function runHandover(h: Loaded, mode: Mode, now: Date): Promise<Outcome> {
   const { eventId, seriesId } = h
   const timeZone = orgTimeZone(h.event.organization)
+  // Already over as loaded: said at once, before asking a newcomer for their name. Read again
+  // under the lock below, which decides.
+  if (h.status !== (mode.kind === "decide" ? "approval" : "open") || (mode.kind !== "decide" && h.expiresAt.getTime() <= now.getTime())) return { kind: "gone" }
   // The person's record found before the transaction, as the sign-up does; read again under lock.
   const known = h.recipientId
     ? { id: h.recipientId }
@@ -199,6 +207,10 @@ async function runHandover(h: Loaded, mode: Mode, now: Date): Promise<Outcome> {
       const [row] = await tx.$queryRaw<{ status: string; expiresAt: Date }[]>`SELECT status, "expiresAt" FROM "SeriesHandover" WHERE id = ${h.id} FOR UPDATE`
       const wanted = mode.kind === "decide" ? "approval" : "open"
       if (!row || row.status !== wanted || (mode.kind !== "decide" && row.expiresAt.getTime() <= now.getTime())) return { kind: "gone" }
+      // The organisation and the event as they are now: a suspension or an archiving committed
+      // after the proposal was loaded stops every step.
+      const state = await tx.event.findUnique({ where: { id: eventId }, select: { publicStatus: true, organization: { select: { active: true, suspendedAt: true } } } })
+      if (!state || handoversClosed(state)) return { kind: "gone" }
 
       const regs = await tx.registration.findMany({ where: { seriesId, volunteerId: h.volunteerId, status: { in: [...LIVE_STATUSES] } }, select: REG_SELECT })
       const split = splitHandoverDates(regs, h.event, timeZone, now)
@@ -402,6 +414,7 @@ export type PreviewResult = Exclude<Outcome, { kind: "approval" } | { kind: "app
 export async function previewHandover(input: { token: string; profile?: HandoverProfile | null; now: Date }): Promise<PreviewResult> {
   const h = await loadByToken(input.token)
   if (!h) return { kind: "gone" }
+  if (handoversClosed(h.event)) return { kind: "gone" }
   const out = await retryOnConflict(() => runHandover(h, { kind: "preview", profile: input.profile ?? null }, input.now))
   return out as PreviewResult
 }
