@@ -170,6 +170,17 @@
    "createdAt": "keep",
    "updatedAt": "keep"
   },
+  "VolunteerAbsence": {
+   "id": "keep",
+   "organizationId": "keep",
+   "volunteerId": "keep",
+   "fromDay": "keep",
+   "untilDay": "keep",
+   "createdByType": "keep",
+   "createdById": "keep",
+   "createdAt": "keep",
+   "updatedAt": "keep"
+  },
   "EventVolunteerLimit": {
    "id": "keep",
    "eventId": "keep",

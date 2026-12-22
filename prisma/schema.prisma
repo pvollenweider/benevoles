@@ -126,6 +126,7 @@ model Organization {
 
   events              Event[]
   volunteers          Volunteer[]
+  volunteerAbsences   VolunteerAbsence[]
   admins              AdminUser[]
   keepLinks           OrgKeepLink[]
   inactivitySteps     OrgInactivityStep[]
@@ -1189,6 +1190,7 @@ model Volunteer {
   organization           Organization?          @relation(fields: [organizationId], references: [id], onDelete: SetNull)
   registrations          Registration[]
   registrationSeries     RegistrationSeries[]
+  absences               VolunteerAbsence[]
   reminderOccurrences    ReminderOccurrence[]
   signupConfirmations    SignupConfirmation[]
   invites                MemberInvite[]
@@ -2362,4 +2364,28 @@ model RegistrationSeriesDate {
   @@unique([seriesId, day])
   @@index([registrationId])
   @@index([seriesId, notifiedAt])
+}
+
+// A long absence (#1923): calendar days, both included, when the person is away from the whole
+// organisation. Declaring it cancels their live registrations on those days (self-cancellation
+// rules, deadlines kept) and the automatic paths skip it: series production and waitlist offers.
+// No reason is stored: the person's private life is none of the tool's business. Deleted with
+// the person's data and some time after it ends (src/lib/retention.ts).
+model VolunteerAbsence {
+  id             String   @id @default(cuid())
+  organizationId String
+  volunteerId    String
+  fromDay        DateTime
+  untilDay       DateTime
+  // "volunteer" (from their own link) or "admin"; createdById the AdminUser then, a plain string.
+  createdByType  String   @default("volunteer")
+  createdById    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  volunteer    Volunteer    @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+
+  @@index([volunteerId, untilDay])
+  @@index([organizationId, untilDay])
 }

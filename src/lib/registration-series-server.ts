@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { absenceRanges } from "@/lib/volunteer-absence-db"
+import { dayInAbsences } from "@/lib/volunteer-absence"
 import { prisma } from "@/lib/prisma"
 import { generateToken } from "@/lib/utils"
 import { registrationToken } from "@/lib/token-vault"
@@ -124,9 +126,12 @@ export async function materializeSeries(seriesId: string, opts: { now?: Date; si
     startsAt: (s) => shiftStartsAt(s, timeZone),
     now,
   }).filter((s) => horizon === null || dayKey(s.date) <= horizon)
+  // Days of a declared absence (#1923) are not even tried; produceDate checks again under the lock.
+  const away = await absenceRanges(prisma, series.volunteerId, series.fromDay)
+  const toProduce = away.length > 0 ? candidates.filter((s) => !dayInAbsences(dayKey(s.date), away)) : candidates
 
   const dates: SeriesDateResult[] = []
-  for (const shift of candidates) {
+  for (const shift of toProduce) {
     try {
       const result = await prisma.$transaction((tx) => produceDate(tx, { series, event, shift, timeZone, notifiedAt }), SERIES_DATE_TRANSACTION)
       if (result) dates.push(result)
@@ -224,6 +229,10 @@ async function produceDate(tx: SignupTx, input: {
     if (!held.seriesId) await tx.registration.update({ where: { id: held.id }, data: { seriesId: series.id } })
     return write({ outcome: outcomeOfStatus(held.status), registrationId: held.id })
   }
+
+  // A declared absence (#1923), read under the member's lock that its declaration takes too: the
+  // day is skipped, not logged, so it is produced again if the absence is shortened or ended.
+  if (dayInAbsences(day, await absenceRanges(tx, member.id, shift.date))) return null
 
   // The rules of the poste as they are now, for this member: a tag removed or an answer changed
   // since the series was created refuses the date (#470, #962).

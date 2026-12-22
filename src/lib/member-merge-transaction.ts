@@ -250,6 +250,8 @@ export async function runMemberMerge(
     // Series of dates (#1921): the same person, so the kept record follows them from now on. A
     // date the kept record already holds is linked, not taken twice (registration-series-server.ts).
     await tx.registrationSeries.updateMany({ where: { volunteerId: absorbId }, data: { volunteerId: keepId } })
+    // Declared absences (#1923): the same person, so they still apply to the kept record.
+    await tx.volunteerAbsence.updateMany({ where: { volunteerId: absorbId }, data: { volunteerId: keepId } })
     // Custom reminder send state (#1139): folded into the kept record's keys, not dropped. A sent
     // occurrence wins over any other for the same key, a terminal failed one wins over the
     // recomputable states, and a queued conflict keeps one row and cancels the superseded outbox

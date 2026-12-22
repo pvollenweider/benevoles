@@ -64,11 +64,18 @@ Et un journal des dates, `RegistrationSeriesDate`, **unique sur `(seriesId, day)
 
 ### 4. Absence et passation (#1923)
 
-Nouveau modèle `VolunteerAbsence` : `eventId`, `volunteerId`, `fromDay`, `untilDay`, `createdBy` (la personne ou un organisateur), `createdAt`. Pas de motif enregistré : la vie privée de la personne ne regarde pas l'outil.
+Modèle `VolunteerAbsence` : `organizationId`, `volunteerId`, `fromDay`, `untilDay` (jours de calendrier du fuseau de l'organisation, inclus), `createdByType` (`volunteer` ou `admin`) et `createdById`. Pas de motif enregistré : la vie privée de la personne ne regarde pas l'outil. Décisions tranchées par Codex le 2026-12-22 :
 
-- Déclarer une absence annule en une fois les inscriptions de la période (chemin d'annulation existant, un seul email) ; `materializeSeries` saute les jours couverts.
+- **Portée : l'organisation**, pas un événement. Une personne absente six semaines l'est partout ; elle déclare son absence depuis sa page « Mes inscriptions » de l'organisation.
+- **Déclarer annule toutes ses inscriptions vivantes de la période**, de tous les événements de l'organisation (dates ponctuelles et de série, demandes, liste d'attente, offres), chacune par le chemin d'annulation existant : délais (#946), promotion de la liste d'attente, organisateurs prévenus, confirmation regroupée à la personne (un email par événement, qui reste l'alerte « ce n'était pas toi ? »). Une date dont le délai est passé reste et est signalée, comme à l'arrêt d'une série.
+- **Les chemins automatiques sautent ses jours** : la production des séries ne les produit pas et ne les journalise pas, ils reviennent si l'absence est raccourcie ou supprimée. Une inscription que la personne ou un organisateur fait exprès un jour d'absence reste possible : écart assumé avec l'avis de Codex, qui voulait la bloquer ; la personne décide de ses disponibilités.
+- **Bornes** : début aujourd'hui au plus tôt, fin le même jour ou après, un an au plus, pas de chevauchement entre deux absences de la personne. Une absence commencée garde son premier jour ; la terminer la fait finir la veille, en supprimer une à venir l'efface. Les dates déjà annulées ne reviennent jamais : leur place peut être à quelqu'un d'autre.
+- **Concurrence** : toute écriture verrouille d'abord la fiche du bénévole, comme la production d'une date ; l'annulation relit les inscriptions après le commit, en plusieurs tours pour une attente devenue offre entre la lecture et l'annulation.
+- Fusion de fiches : les absences suivent la fiche gardée ; effacement : supprimées avec les données de la personne.
 - Les places libérées suivent les règles existantes : liste d'attente, puis appel au remplacement (#1927) quand il existera.
 - **Passation d'une série** : une proposition à une personne nommée, qui accepte depuis son propre lien ; à l'acceptation, une nouvelle série commence pour elle (production normale, mêmes règles) et l'ancienne s'arrête à la même date. Personne n'est inscrit sans son accord. Ce n'est pas un échange au sens de `shift-swaps` (deux inscriptions confirmées qui s'échangent) : c'est un flux propre, qui en reprend seulement le principe de consentement.
+
+Découpage : 5a modèle et service (`src/lib/volunteer-absence*.ts`), 5b écran de la personne, 5c côté organisation (voir et enregistrer une absence), 5d passation.
 
 ### 5. Rappels adaptés (#1933)
 

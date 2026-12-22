@@ -124,11 +124,6 @@ export async function createSeries(who: Who, origin: SeriesOrigin, untilDay: Dat
 export type StopSeriesResult = { kind: "not_found" } | { kind: "stopped"; cancelled: number; kept: string[] }
 
 /**
- * Stops the series and cancels its dates still ahead, each through the usual self-cancellation
- * (#946 deadlines, waitlist promotion, the organisation told). The stop commits first, under the
- * series lock the production takes too: no date is produced after it. A date past its deadline stays.
- */
-/**
  * The person's reminder choice for one of their live series (#1933). Saved explicitly, so a later
  * change of the event's default no longer moves it. False when the series is not theirs or stopped.
  */
@@ -140,6 +135,11 @@ export async function setSeriesReminder(who: Who, seriesId: string, mode: Series
   return count > 0
 }
 
+/**
+ * Stops the series and cancels its dates still ahead, each through the usual self-cancellation
+ * (#946 deadlines, waitlist promotion, the organisation told). The stop commits first, under the
+ * series lock the production takes too: no date is produced after it. A date past its deadline stays.
+ */
 export async function stopSeries(who: Who, seriesId: string, timeZone: string, now: Date): Promise<StopSeriesResult> {
   const stopped = await prisma.$transaction(async (tx) => {
     const [row] = await tx.$queryRaw<{ id: string }[]>`

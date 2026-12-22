@@ -65,6 +65,12 @@ export const VOLUNTEER_RELATIONS: Record<string, VolunteerRelation> = {
     erasure: "delete",
     why: "free answers given by the person",
   },
+  VolunteerAbsence: {
+    merge: "reassign",
+    deletion: "cascade",
+    erasure: "delete",
+    why: "the person's declared absence from the organisation (#1923): dates only, no reason; moved to the kept record (same person), erased with the person's data",
+  },
   EventVolunteerLimit: {
     merge: "reassign",
     deletion: "cascade",
