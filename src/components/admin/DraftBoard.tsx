@@ -862,7 +862,7 @@ function OptionsDialog({ eventId, target, onClose }: { eventId: string; target: 
                     <div id={workloadId} className="text-xs text-amber-950 bg-amber-50 border border-amber-300 rounded-lg px-2 py-1">
                       <p className="font-medium">Une fois publié avec ses autres brouillons, ce programme ne respecterait plus les limites :</p>
                       <ul role="list">{o.workload.map((w) => <li key={w}>{w}</li>)}</ul>
-                      <p>Le brouillon reste possible ; la publication sera refusée tant que ce point demeure.</p>
+                      {!absence && <p>Le brouillon reste possible ; la publication sera refusée tant que ce point demeure.</p>}
                     </div>
                   )}
                   {o.taken === "registered" ? <p className="text-xs text-gray-700">Déjà inscrit·e sur ce créneau.</p>

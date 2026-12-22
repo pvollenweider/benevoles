@@ -148,6 +148,8 @@ describe("DraftBoard", () => {
     expect(group).toHaveTextContent(/ne pourra pas être publiée\. Si vous savez que Nadia Rochat sera là, ajoutez cette personne à la main depuis l'onglet Inscriptions/)
     expect(within(dialog).queryByRole("button", { name: /^Ajouter en brouillon/ })).not.toBeInTheDocument()
     expect(within(dialog).queryByText(/Un brouillon ne prend une place/)).not.toBeInTheDocument()
+    // No button in the list: focus stays inside the dialog.
+    expect(dialog).toContainElement(document.activeElement as HTMLElement)
   })
 
   it("asks for the acknowledgement before recording a review, and sends its key once ticked", async () => {
