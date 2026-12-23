@@ -86,6 +86,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Absences dans le tableau des affectations** (#1923) : le tableau lit maintenant les absences déclarées. Un brouillon sur un jour d'absence y est signalé tout de suite, comme la publication le refuse, au lieu de l'être seulement au moment de publier ; « Ajouter une affectation » ouvert sur un jour d'absence l'annonce en tête (dates, jamais de motif), ne propose aucun brouillon et dit comment ajouter la personne à la main.
 - **Lien d'aide de l'absence d'un membre** (#1923) : le lien « En savoir plus » de la section « Absences » d'une fiche membre ouvre maintenant la section du guide au lieu du haut de la page (ancre corrigée, test de régression sur les deux liens d'aide des absences).
 - **Les adresses que seuls les robots demandent ne chargent plus la base** : `/.env`, `/.git/…`, `/wp-admin/…`, un fichier `.php` ou de configuration reçoivent un 404 nu, sans page ni lecture de l'organisation. Plus de 6 000 par jour arrivaient jusqu'à la page 404 du site, et une rafale avait épuisé les connexions à la base le 21 décembre.
 - **Récapitulatif d'inscription d'un bénévole déjà inscrit** : quand il ajoute des créneaux, le récapitulatif ne reprend plus ceux qu'il a déjà, présentés à tort comme « Place disponible » ou « Liste d'attente » ; il s'intitule « Créneaux que tu ajoutes », et les créneaux déjà pris restent comptés pour les chevauchements et la charge de la journée (#1596).
