@@ -1,0 +1,127 @@
+WEBVTT
+
+00:00:00.050 --> 00:00:04.492
+Une épicerie, un accueil ou une
+distribution reviennent chaque semaine,
+
+00:00:04.492 --> 00:00:10.266
+toute la saison. Plutôt que de créer
+chaque date, décrivez la permanence une
+
+00:00:10.266 --> 00:00:16.040
+fois : toutes ses dates sont créées, jours
+fériés et fermetures exclus. L’événement
+
+00:00:16.040 --> 00:00:20.926
+porte la saison : ici, treize semaines.
+Ouvrons Répéter un créneau.
+
+00:00:21.380 --> 00:00:26.426
+Pour le poste, écrivons Caisse et accueil.
+Le texte sous le champ rappelle que les
+
+00:00:26.426 --> 00:00:30.127
+paramètres du poste s’appliquent aux
+nouveaux créneaux. Cochez les jours, le
+
+00:00:30.127 --> 00:00:35.174
+mardi et le jeudi, et gardez le rythme
+Chaque semaine ; Certains jours du mois
+
+00:00:35.174 --> 00:00:40.557
+convient par exemple à un repair café, le
+deuxième samedi du mois. La plage va de
+
+00:00:40.557 --> 00:00:44.930
+17 h à 19 h 30, en un seul créneau, avec
+deux personnes
+
+00:00:44.930 --> 00:00:45.603
+par créneau.
+
+00:00:46.064 --> 00:00:49.943
+Les jours fériés suisses sont proposés
+d’après le fuseau horaire de
+
+00:00:49.943 --> 00:00:54.528
+l’organisation. Ajoutons une fermeture :
+un mardi où le local reste fermé. L’aperçu
+
+00:00:54.528 --> 00:00:59.466
+donne le nombre de dates et de créneaux,
+les premières dates, puis chaque date
+
+00:00:59.466 --> 00:01:02.640
+exclue avec sa raison : jour férié ou
+fermeture.
+
+00:01:03.095 --> 00:01:07.643
+Créons les créneaux. La permanence rejoint
+la liste Permanences récurrentes, avec son
+
+00:01:07.643 --> 00:01:13.328
+rythme, sa période et le nombre de dates à
+venir. Chaque date est un créneau
+
+00:01:13.328 --> 00:01:17.497
+ordinaire : les bénévoles s’y inscrivent
+et reçoivent leurs rappels comme
+
+00:01:17.497 --> 00:01:17.876
+d’habitude.
+
+00:01:18.330 --> 00:01:22.786
+Finalement, la caisse a besoin de trois
+personnes. Modifier à partir d’une date
+
+00:01:22.786 --> 00:01:27.242
+change le nombre de personnes sur toutes
+les dates suivantes, sans toucher aux
+
+00:01:27.242 --> 00:01:31.012
+dates passées. Si l’horaire change, les
+bénévoles inscrits sont prévenus par
+
+00:01:31.012 --> 00:01:31.355
+email.
+
+00:01:31.808 --> 00:01:35.824
+La réception des livraisons s’arrête à
+partir de la cinquième semaine. Les dates
+
+00:01:35.824 --> 00:01:40.148
+sans inscrit sont supprimées. Ici, deux
+dates ont déjà des inscrits : elles sont
+
+00:01:40.148 --> 00:01:44.473
+d’abord listées, et rien ne change tant
+que vous ne confirmez pas. Confirmons :
+
+00:01:44.473 --> 00:01:48.180
+ces deux créneaux sont annulés et chaque
+personne est prévenue par email.
+
+00:01:48.634 --> 00:01:53.107
+Côté bénévoles, une saison de quatre
+semaines ou plus n’affiche plus les jours
+
+00:01:53.107 --> 00:01:58.269
+passés. À partir de huit dates, le
+planning se lit mois par mois : chaque
+
+00:01:58.269 --> 00:02:01.022
+bouton de mois indique son nombre de
+dates.
+
+00:02:01.477 --> 00:02:06.769
+Une permanence se décrit une fois, se
+modifie ou s’arrête d’un seul geste, et
+
+00:02:06.769 --> 00:02:10.928
+chaque date reste modifiable seule. Pour
+la saison suivante, dupliquez l’événement
+
+00:02:10.928 --> 00:02:15.464
+: les permanences sont recréées sur les
+mêmes jours de la semaine.
+

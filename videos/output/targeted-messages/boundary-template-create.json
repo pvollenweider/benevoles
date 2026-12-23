@@ -1,0 +1,12 @@
+{
+  "anchor": "Pour écrire votre propre texte, fermez la bibliothèque et cliquez sur",
+  "windowStart": 74.92999999999999,
+  "result": {
+    "found": true,
+    "startSeconds": 15.24,
+    "wordsHeard": "Pour écrire votre propre texte fermez la bibliothèque et cliquez sur"
+  },
+  "onset": 90.16999999999999,
+  "proposedCut": 89.93006249999999,
+  "note": "Proposal only; recut then independently audit before capture"
+}

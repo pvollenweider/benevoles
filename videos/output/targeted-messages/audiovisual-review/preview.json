@@ -1,42 +1,42 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-16T11:58:35.358Z",
-  "videoSha256": "f1cccbb5d152e31b841f71455562141317f529c7406e5fbed4a80cc545500a16",
+  "reviewedAt": "2026-12-23T13:21:45.390Z",
+  "videoSha256": "b2299c0e48199c7a86abc5be8fa37c665db4cd1ed6a62515f69631b00d5f2ffe",
   "promptSha256": "e8051ce532a11cff2da59049558b85e16a1cca3c350adcf76c84539ea4cba748",
-  "clipSha256": "30a55d675cdfc3b42e554ba60612bf0866f12679a01b90bd1632be45d979ef3e",
+  "clipSha256": "50ddb16cd5a2c85c4fe7cf9c8ea1a06872f67c562c348f40ec448cad6ed2d0a3",
   "scene": "preview",
   "review": {
-    "heardOpening": "Quand l'envoyer permet de choisir Maintenant",
+    "heardOpening": "Quand l'envoyer permet de choisir",
     "checkpoints": [
       {
         "spokenSeconds": 0.5,
-        "spoken": "Quand l'envoyer permet de choisir Maintenant ou de programmer le message.",
+        "spoken": "Quand l'envoyer permet de choisir : Maintenant, ou de programmer le message.",
         "visibleSeconds": 0.5,
-        "visible": "La section 'Quand l'envoyer ?' est affichée avec les options 'Maintenant' sélectionnée et 'Programmer l'envoi'.",
+        "visible": "Section « Quand l'envoyer ? » affichant les boutons radio « Maintenant » sélectionné et « Programmer l'envoi ».",
         "sync": "aligned",
         "severity": "none"
       },
       {
         "spokenSeconds": 6,
         "spoken": "Ouvrons maintenant l'aperçu.",
-        "visibleSeconds": 6.5,
-        "visible": "Clic sur le bouton bleu 'Voir l'aperçu et envoyer' et ouverture de la fenêtre modale 'Aperçu de l'email'.",
+        "visibleSeconds": 6.8,
+        "visible": "Ouverture de la fenêtre modale « Aperçu de l'email ».",
         "sync": "aligned",
         "severity": "none"
       },
       {
         "spokenSeconds": 8,
         "spoken": "C'est l'email préparé pour le premier destinataire : son prénom, le nom de l'événement, le poste et le bon horaire sont déjà dans le texte.",
-        "visibleSeconds": 8.5,
-        "visible": "L'aperçu montre le message personnalisé pour Théo avec la mention de la Fête du village de Montvert et du créneau buvette.",
+        "visibleSeconds": 8,
+        "visible": "Aperçu de l'email adressé à Théo avec l'événement « Fêtes de Montvert », le poste « Buvette » et le créneau horaire détaillé.",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 22,
-        "spoken": "retournez au message, corrigez-la et ouvrez de nouveau l'aperçu avant de poursuivre.",
-        "visibleSeconds": 22.2,
-        "visible": "Fermeture de l'aperçu, retour au formulaire et modification du texte dans le champ Message.",
+        "spokenSeconds": 20.3,
+        "spoken": "retournez au message, corrigez-la",
+        "visibleSeconds": 20.8,
+        "visible": "Clic sur « Retour au message » qui ferme la modale, puis ajout du texte « Prends aussi une gourde ! » dans le champ Message.",
         "sync": "aligned",
         "severity": "none"
       }
@@ -45,7 +45,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix masculine claire, posée et parfaitement synchronisée avec la démonstration visuelle."
+      "observation": "Voix masculine calme, posée, bien articulée et parfaitement synchronisée avec les manipulations à l'écran."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

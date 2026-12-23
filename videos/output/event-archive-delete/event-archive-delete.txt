@@ -4,7 +4,7 @@ Fermer les inscriptions, archiver et supprimer répondent à trois besoins diff�
 
 Pour cette démonstration, nous travaillons sur une copie jetable de l’ancienne édition. Dans la vraie vie, vérifiez d’abord les inscriptions, les invitations, le journal et les rapports. Si des bénévoles doivent être prévenus, annulez les créneaux avant l’archivage.
 
-Le bouton Archiver demande une confirmation claire. Après validation, la page publique disparaît, mais l’équipe garde accès au planning, aux inscriptions, aux rapports et au journal. On peut donc conserver l’historique sans laisser croire que l’événement accepte encore du monde.
+Le bouton Archiver demande une confirmation claire. Après validation, la page d’inscription disparaît, mais l’équipe garde accès au planning, aux inscriptions, aux rapports et au journal. On peut donc conserver l’historique sans laisser croire que l’événement accepte encore du monde.
 
 La suppression définitive n’apparaît qu’après archivage et seulement pour un propriétaire de l’organisation. Le récapitulatif indique précisément combien de créneaux, d’inscriptions et d’invitations vont disparaître. Les membres du pool, eux, sont conservés.
 

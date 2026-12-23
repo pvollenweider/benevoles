@@ -1,0 +1,12 @@
+{
+  "anchor": "Un modèle contenant créneau ne convient pas à toute l'équipe :",
+  "windowStart": 163.605,
+  "result": {
+    "found": true,
+    "startSeconds": 18.88,
+    "wordsHeard": "Un modèle contenant créneau ne convient pas à toute l'équipe"
+  },
+  "onset": 182.48499999999999,
+  "proposedCut": 182.4885,
+  "note": "Proposal only; recut then independently audit before capture"
+}

@@ -1,50 +1,58 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-16T11:57:31.325Z",
-  "videoSha256": "f1cccbb5d152e31b841f71455562141317f529c7406e5fbed4a80cc545500a16",
+  "reviewedAt": "2026-12-23T13:20:22.756Z",
+  "videoSha256": "b2299c0e48199c7a86abc5be8fa37c665db4cd1ed6a62515f69631b00d5f2ffe",
   "promptSha256": "ffe5c6c5c000d92ba26d09a18a7d6d99fa6e694a867bf94c255a025d2c0a5cc6",
-  "clipSha256": "eb6f381fe9051f978e3f3c25f1561305725c81116d7c01a062745d41aad89326",
+  "clipSha256": "c129adae8668cf8aa7bbd48e44b5b5c2c79203062c3f38de52e6c4cef1e4ff43",
   "scene": "audiences",
   "review": {
-    "heardOpening": "Commencez par le public. Tous les bénévoles inscrits",
+    "heardOpening": "Commencez par le public. Tous les bénévoles",
     "checkpoints": [
       {
-        "spokenSeconds": 2.2,
+        "spokenSeconds": 2.5,
         "spoken": "Tous les bénévoles inscrits vise les inscriptions confirmées.",
         "visibleSeconds": 2,
-        "visible": "Option « Tous les bénévoles inscrits » cochée avec le compteur « 22 personnes recevront ce message ».",
+        "visible": "L'option « Tous les bénévoles inscrits » est cochée avec la mention « 22 personnes recevront ce message ».",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 6,
+        "spokenSeconds": 6.8,
         "spoken": "Pour un poste, choisissez par exemple la buvette",
-        "visibleSeconds": 6.5,
-        "visible": "Sélection de l'option « Les bénévoles d'un poste » avec le menu déroulant affichant « Buvette ».",
+        "visibleSeconds": 6.8,
+        "visible": "Sélection du bouton radio « Les bénévoles d'un poste » et affichage du poste « Buvette ».",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 8.5,
+        "spokenSeconds": 9.5,
         "spoken": "pour un créneau, précisez aussi la date et l'horaire.",
-        "visibleSeconds": 8.8,
-        "visible": "Sélection de l'option « Les bénévoles d'un créneau » avec le créneau Buvette du 24 oct. 10:00-14:00.",
+        "visibleSeconds": 9.8,
+        "visible": "Sélection de « Les bénévoles d'un créneau » avec choix du créneau date et horaire.",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 11.5,
+        "spokenSeconds": 13,
         "spoken": "La liste d'attente vise les personnes qui attendent une place",
-        "visibleSeconds": 11.8,
-        "visible": "Sélection de « Les personnes en liste d'attente » et compteur à 3 personnes.",
+        "visibleSeconds": 12.3,
+        "visible": "Sélection du bouton radio « Les personnes en liste d'attente ».",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 17,
-        "spoken": "les invités sans créneau confirmé permettent de reprendre contact",
-        "visibleSeconds": 17,
-        "visible": "Sélection de « Les invités sans créneau confirmé » et affichage du compteur correspondant.",
+        "spokenSeconds": 19.2,
+        "spoken": "Enfin, les invités sans créneau confirmé",
+        "visibleSeconds": 19,
+        "visible": "Sélection de l'option « Les invités sans créneau confirmé ».",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 25.5,
+        "spoken": "Regardez le compteur après chaque choix.",
+        "visibleSeconds": 25.5,
+        "visible": "Le compteur affichant le nombre de destinataires reste bien visible sous les options.",
         "sync": "aligned",
         "severity": "none"
       }
@@ -53,7 +61,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix de synthèse claire, posée et parfaitement synchronisée avec la manipulation des filtres de destinataires."
+      "observation": "Voix claire, posée et bien articulée, parfaitement synchronisée avec les interactions à l'écran."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

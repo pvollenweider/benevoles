@@ -1,0 +1,12 @@
+{
+  "anchor": "Quand l'envoyer permet de choisir Maintenant ou de programmer le message.",
+  "windowStart": 186.76399999999998,
+  "result": {
+    "found": true,
+    "startSeconds": 20,
+    "wordsHeard": "Quand l'envoyer permet de choisir"
+  },
+  "onset": 206.76399999999998,
+  "proposedCut": 206.488625,
+  "note": "Proposal only; recut then independently audit before capture"
+}

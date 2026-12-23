@@ -1,42 +1,42 @@
 {
   "model": "gemini-3.8-flash-tts",
   "voice": "Puck",
-  "generatedAt": "2026-10-12T01:24:40.336Z",
+  "generatedAt": "2026-12-23T12:52:50.860Z",
   "segments": {
     "welcome": {
       "file": "audio/welcome.wav",
-      "durationMs": 14810,
-      "generationSha256": "52e81a3ff44326c5d4db90ffbeb7b4683f5f95c613dc27f52565af6e169848af"
+      "durationMs": 15665,
+      "generationSha256": "00446107de356fad03fa3410b6bb9d5d5bfeb31f61517c9f3906728f21489a6c"
     },
     "prepare": {
       "file": "audio/prepare.wav",
-      "durationMs": 13528,
-      "generationSha256": "52e81a3ff44326c5d4db90ffbeb7b4683f5f95c613dc27f52565af6e169848af"
+      "durationMs": 14950,
+      "generationSha256": "00446107de356fad03fa3410b6bb9d5d5bfeb31f61517c9f3906728f21489a6c"
     },
     "archive": {
       "file": "audio/archive.wav",
-      "durationMs": 14506,
-      "generationSha256": "52e81a3ff44326c5d4db90ffbeb7b4683f5f95c613dc27f52565af6e169848af"
+      "durationMs": 14356,
+      "generationSha256": "00446107de356fad03fa3410b6bb9d5d5bfeb31f61517c9f3906728f21489a6c"
     },
     "delete-open": {
       "file": "audio/delete-open.wav",
-      "durationMs": 13894,
-      "generationSha256": "52e81a3ff44326c5d4db90ffbeb7b4683f5f95c613dc27f52565af6e169848af"
+      "durationMs": 14721,
+      "generationSha256": "00446107de356fad03fa3410b6bb9d5d5bfeb31f61517c9f3906728f21489a6c"
     },
     "backup": {
       "file": "audio/backup.wav",
-      "durationMs": 13388,
-      "generationSha256": "52e81a3ff44326c5d4db90ffbeb7b4683f5f95c613dc27f52565af6e169848af"
+      "durationMs": 14211,
+      "generationSha256": "00446107de356fad03fa3410b6bb9d5d5bfeb31f61517c9f3906728f21489a6c"
     },
     "confirm": {
       "file": "audio/confirm.wav",
-      "durationMs": 13968,
-      "generationSha256": "52e81a3ff44326c5d4db90ffbeb7b4683f5f95c613dc27f52565af6e169848af"
+      "durationMs": 14221,
+      "generationSha256": "00446107de356fad03fa3410b6bb9d5d5bfeb31f61517c9f3906728f21489a6c"
     },
     "result": {
       "file": "audio/result.wav",
-      "durationMs": 12066,
-      "generationSha256": "52e81a3ff44326c5d4db90ffbeb7b4683f5f95c613dc27f52565af6e169848af"
+      "durationMs": 12605,
+      "generationSha256": "00446107de356fad03fa3410b6bb9d5d5bfeb31f61517c9f3906728f21489a6c"
     }
   }
 }

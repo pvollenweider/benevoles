@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T12:01:31.596Z",
+  "videoSha256": "ad3b666a0ecb38391d5e5361a0b0c117d4ee4a416002c0274435ec6e702a6908",
+  "promptSha256": "1148385608d8009e78a5c399498bbe99e4ee444be9154d6622b916091d8dc0b5",
+  "clipSha256": "e1922dfee5c8a4d4825d4cfff258e3957f2df96693fa934b1cc664fedc4e699a",
+  "scene": "stop",
+  "review": {
+    "heardOpening": "La réception des livraisons s'arrête",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.5,
+        "spoken": "La réception des livraisons s'arrête à partir de la cinquième semaine",
+        "visibleSeconds": 1.8,
+        "visible": "La date du 27/01/2027 est renseignée dans le champ d'arrêt de la permanence",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 6,
+        "spoken": "deux dates ont déjà des inscrits : elles sont d'abord listées",
+        "visibleSeconds": 3.8,
+        "visible": "L'encart affiche les 2 dates concernées avec les inscrits et le bouton d'annulation dédié",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 11.8,
+        "spoken": "Confirmons : ces deux créneaux sont annulés",
+        "visibleSeconds": 11.8,
+        "visible": "Clic sur le bouton rouge confirmant l'annulation des créneaux et fermeture de la modale",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix claire, posée et parfaitement intelligible."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

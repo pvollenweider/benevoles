@@ -1,6 +1,6 @@
 Gérer la visibilité et la période d’inscription
 
-La visibilité de l’événement et l’ouverture des inscriptions sont deux réglages différents. Les séparer permet de montrer une page d’information avant les inscriptions, de partager un événement seulement aux personnes concernées, puis de le ranger proprement après sa fin.
+La visibilité de l’événement et l’ouverture des inscriptions sont deux paramètres différents. Les séparer permet de montrer une page d’information avant les inscriptions, de partager un événement seulement aux personnes concernées, puis de le ranger proprement après sa fin.
 
 Brouillon signifie invisible au public. Publié rend la page accessible. Archivé conserve les données et les rapports dans l’administration mais ferme le cycle de vie. Un événement ne peut passer à Publié que s’il possède au moins un créneau actif.
 
@@ -12,4 +12,4 @@ Côté bénévole, la page explique clairement que les inscriptions ne sont pas 
 
 Après l’événement, Archivé retire la page du parcours courant et garde l’historique, les inscriptions et les exports disponibles dans l’administration. Fermer les inscriptions suffit pour une pause temporaire ; archiver signifie que l’événement est terminé.
 
-Choisis donc chaque état selon l’intention : brouillon pendant la préparation, publié répertorié pour recruter largement, publié non répertorié pour un partage par lien, fenêtre programmée pour maîtriser le calendrier, puis archive pour conserver sans encombrer.
+Choisissez donc chaque état selon l’intention : brouillon pendant la préparation, publié répertorié pour recruter largement, publié non répertorié pour un partage par lien, fenêtre programmée pour maîtriser le calendrier, puis archive pour conserver sans encombrer.

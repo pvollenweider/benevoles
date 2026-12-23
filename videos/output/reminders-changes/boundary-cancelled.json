@@ -1,0 +1,12 @@
+{
+  "anchor": "Pour annuler un créneau entier, lisez bien le récapitulatif avant de",
+  "windowStart": 259.828,
+  "result": {
+    "found": true,
+    "startSeconds": 14.84,
+    "wordsHeard": "Pour annuler un créneau entier lisez bien le récapitulatif avant de"
+  },
+  "onset": 274.66799999999995,
+  "proposedCut": 274.8282295,
+  "note": "Proposal only; recut then independently audit before capture"
+}

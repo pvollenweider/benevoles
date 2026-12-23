@@ -1,0 +1,12 @@
+{
+  "anchor": "Avant d’aller plus loin, ouvrez l’export PDF. Il contient le planning,",
+  "windowStart": 44.693,
+  "result": {
+    "found": true,
+    "startSeconds": 15.4,
+    "wordsHeard": "Avant"
+  },
+  "onset": 60.092999999999996,
+  "proposedCut": 59.6928125,
+  "note": "Proposal only; recut then independently audit before capture"
+}

@@ -1,57 +1,57 @@
 {
   "model": "gemini-3.8-flash-tts",
   "voice": "Kore",
-  "generatedAt": "2026-11-16T19:32:24.227Z",
+  "generatedAt": "2026-12-23T12:47:04.776Z",
   "segments": {
     "welcome": {
       "file": "audio/welcome.wav",
-      "durationMs": 21430,
-      "generationSha256": "06551f353f331f5f2b5d56ced47500c90332f25d53aa1d70f13b1dbbae01e32b"
+      "durationMs": 22525,
+      "generationSha256": "903e8b41d136a2708ec6b45bbda30bbeb7ad60a13e6445d24de2af0bd7241a19"
     },
     "manual-message": {
       "file": "audio/manual-message.wav",
-      "durationMs": 31237,
-      "generationSha256": "06551f353f331f5f2b5d56ced47500c90332f25d53aa1d70f13b1dbbae01e32b"
+      "durationMs": 30520,
+      "generationSha256": "903e8b41d136a2708ec6b45bbda30bbeb7ad60a13e6445d24de2af0bd7241a19"
     },
     "manual-send": {
       "file": "audio/manual-send.wav",
-      "durationMs": 25524,
-      "generationSha256": "06551f353f331f5f2b5d56ced47500c90332f25d53aa1d70f13b1dbbae01e32b"
+      "durationMs": 35570,
+      "generationSha256": "903e8b41d136a2708ec6b45bbda30bbeb7ad60a13e6445d24de2af0bd7241a19"
     },
     "organization": {
       "file": "audio/organization.wav",
-      "durationMs": 25249,
-      "generationSha256": "06551f353f331f5f2b5d56ced47500c90332f25d53aa1d70f13b1dbbae01e32b"
+      "durationMs": 26384,
+      "generationSha256": "903e8b41d136a2708ec6b45bbda30bbeb7ad60a13e6445d24de2af0bd7241a19"
     },
     "event-switch": {
       "file": "audio/event-switch.wav",
-      "durationMs": 25370,
-      "generationSha256": "06551f353f331f5f2b5d56ced47500c90332f25d53aa1d70f13b1dbbae01e32b"
+      "durationMs": 27589,
+      "generationSha256": "903e8b41d136a2708ec6b45bbda30bbeb7ad60a13e6445d24de2af0bd7241a19"
     },
     "event-delays": {
       "file": "audio/event-delays.wav",
-      "durationMs": 33698,
-      "generationSha256": "06551f353f331f5f2b5d56ced47500c90332f25d53aa1d70f13b1dbbae01e32b"
+      "durationMs": 36321,
+      "generationSha256": "903e8b41d136a2708ec6b45bbda30bbeb7ad60a13e6445d24de2af0bd7241a19"
     },
     "timing": {
       "file": "audio/timing.wav",
-      "durationMs": 24138,
-      "generationSha256": "06551f353f331f5f2b5d56ced47500c90332f25d53aa1d70f13b1dbbae01e32b"
+      "durationMs": 38950,
+      "generationSha256": "903e8b41d136a2708ec6b45bbda30bbeb7ad60a13e6445d24de2af0bd7241a19"
     },
     "exclusions": {
       "file": "audio/exclusions.wav",
-      "durationMs": 24453,
-      "generationSha256": "06551f353f331f5f2b5d56ced47500c90332f25d53aa1d70f13b1dbbae01e32b"
+      "durationMs": 25432,
+      "generationSha256": "903e8b41d136a2708ec6b45bbda30bbeb7ad60a13e6445d24de2af0bd7241a19"
     },
     "changed": {
       "file": "audio/changed.wav",
-      "durationMs": 27583,
-      "generationSha256": "06551f353f331f5f2b5d56ced47500c90332f25d53aa1d70f13b1dbbae01e32b"
+      "durationMs": 31538,
+      "generationSha256": "903e8b41d136a2708ec6b45bbda30bbeb7ad60a13e6445d24de2af0bd7241a19"
     },
     "cancelled": {
       "file": "audio/cancelled.wav",
-      "durationMs": 28638,
-      "generationSha256": "06551f353f331f5f2b5d56ced47500c90332f25d53aa1d70f13b1dbbae01e32b"
+      "durationMs": 35342,
+      "generationSha256": "903e8b41d136a2708ec6b45bbda30bbeb7ad60a13e6445d24de2af0bd7241a19"
     }
   }
 }

@@ -1,0 +1,60 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T12:00:49.843Z",
+  "videoSha256": "ad3b666a0ecb38391d5e5361a0b0c117d4ee4a416002c0274435ec6e702a6908",
+  "promptSha256": "6a3f378ee1eddccd022543ac84cf1e1e63aa2ea65c50713ede93964325088d70",
+  "clipSha256": "6a0491fd1b58e5b9cc7bd2ec5dff896294a950b37c7310d23759dadfc68782e5",
+  "scene": "describe",
+  "review": {
+    "heardOpening": "Pour le poste, écrivons Caisse et accueil.",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0,
+        "spoken": "Pour le poste, écrivons Caisse et accueil.",
+        "visibleSeconds": 1.2,
+        "visible": "Saisie de « Caisse et accueil » dans le champ Poste.",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 7.5,
+        "spoken": "Cochez les jours, le mardi et le jeudi,",
+        "visibleSeconds": 8.7,
+        "visible": "Cochage successif des cases mardi et jeudi.",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 10.8,
+        "spoken": "et gardez le rythme Chaque semaine",
+        "visibleSeconds": 11.2,
+        "visible": "L'option « Chaque semaine » reste sélectionnée sous Rythme.",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 17.8,
+        "spoken": "La plage va de dix-sept heures à dix-neuf heures trente,",
+        "visibleSeconds": 19,
+        "visible": "Saisie de 17:00 dans Début puis de 19:30 dans Fin.",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 21.2,
+        "spoken": "en un seul créneau, avec deux personnes par créneau.",
+        "visibleSeconds": 21.5,
+        "visible": "Affichage de « Un créneau sur toute la plage » et du champ Places par créneau fixé à 2.",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix posée, claire et parfaitement synchronisée avec la démonstration à l'écran."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

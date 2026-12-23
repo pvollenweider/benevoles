@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T16:09:15.650Z",
+  "videoSha256": "86181dc2d42575e6194235aa5ef358bdf913791524b29e846324425780fa749a",
+  "promptSha256": "03252f534d5b3ea7af12f4877a4d6138185d63fa2312bdb451a7a4187cc2c89d",
+  "clipSha256": "465a20e6983a0588c447d3fff94dc326495a7abdab5d6eb7f98964b4956de684",
+  "scene": "choose",
+  "review": {
+    "heardOpening": "Léa veut aider à l'épicerie",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.5,
+        "spoken": "Léa veut aider à l'épicerie le deuxième jeudi du mois.",
+        "visibleSeconds": 0.5,
+        "visible": "Page des permanences de l'épicerie avec les dates de janvier affichées (samedi 2 janvier et jeudi 14 janvier).",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 3.8,
+        "spoken": "elle choisit la première date, en janvier.",
+        "visibleSeconds": 4.5,
+        "visible": "Sélection du créneau « jeudi 14 janvier - 17h-19h30 » (deuxième date de la liste, correspondant au deuxième jeudi).",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 5.7,
+        "spoken": "Puis elle continue.",
+        "visibleSeconds": 6.2,
+        "visible": "Clic sur le bouton « Continuer » et chargement de la page « Tes informations ».",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix féminine claire, naturelle et bien articulée, parfaitement synchronisée avec les actions à l'écran."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

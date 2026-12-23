@@ -1,0 +1,12 @@
+{
+  "anchor": "Le nombre affiché compte les personnes à qui un email peut",
+  "windowStart": 36.637,
+  "result": {
+    "found": true,
+    "startSeconds": 15.12,
+    "wordsHeard": "Le"
+  },
+  "onset": 51.757,
+  "proposedCut": 51.637083000000004,
+  "note": "Proposal only; recut then independently audit before capture"
+}

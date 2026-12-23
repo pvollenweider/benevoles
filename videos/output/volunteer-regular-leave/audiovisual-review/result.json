@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T16:12:08.106Z",
+  "videoSha256": "c7c65416b1d1bc8e891c03c9a34c72f49a19f3cf4bc57a1198d4d0537d4c8d59",
+  "promptSha256": "23a0eb4b5113e426ee6448683dfdcf448f3c2a4af8b37216e5217cf988956551",
+  "clipSha256": "e7a193176e8406720c02d53dff46d6844c7080d425d8135c0a5fbee30e0ce301",
+  "scene": "result",
+  "review": {
+    "heardOpening": "L'organisation est prévenue",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0,
+        "spoken": "L'organisation est prévenue",
+        "visibleSeconds": 0,
+        "visible": "Encadré 'Tes absences' indiquant que l'organisation est prévenue et que 3 dates sont annulées",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 1.6,
+        "spoken": "ces places peuvent être reprises",
+        "visibleSeconds": 1.6,
+        "visible": "Détails de la période d'absence affichés (du 1er avril au 30 juin 2027)",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 3.4,
+        "spoken": "Léa garde ses dates de janvier, de février et de mars",
+        "visibleSeconds": 3.8,
+        "visible": "Défilement vers la section 'Tous tes créneaux à venir' avec les réservations de janvier, février et mars 2027",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix claire, posée et parfaitement synchronisée avec le défilement de l'écran."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

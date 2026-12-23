@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T12:21:44.526Z",
+  "videoSha256": "a97fab80824a3bd17e4e9c7421bc5edb4f84c179107083f0a5145695a05de3f9",
+  "promptSha256": "c9b3718733e916e1458e14bb75c7e4e28970d78e356ea6e5a5ad585623d1a047",
+  "clipSha256": "3fa0cca18dc733537077249fb61dd285377436f3d1b748f706523c46b4086293",
+  "scene": "import",
+  "review": {
+    "heardOpening": "Si c'est la première fois que vous utilisez l'application",
+    "checkpoints": [
+      {
+        "spokenSeconds": 3,
+        "spoken": "l'import permet de constituer rapidement votre liste de membres depuis un CSV ou un fichier Excel",
+        "visibleSeconds": 1,
+        "visible": "Ouverture de la fenêtre modale « Importer des membres » avec un fichier CSV sélectionné",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 8,
+        "spoken": "L'application analyse les colonnes, les étiquettes et les doublons",
+        "visibleSeconds": 8.5,
+        "visible": "Affichage du résultat d'analyse avec le récapitulatif des colonnes détectées et des doublons",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 11.5,
+        "spoken": "puis montre exactement ce qui sera créé avant confirmation",
+        "visibleSeconds": 9,
+        "visible": "Tableau prévisualisant les membres à créer avant clic sur le bouton de confirmation",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix féminine calme, claire et bien rythmée, accompagnée d'un fond musical discret."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T16:09:05.377Z",
+  "videoSha256": "86181dc2d42575e6194235aa5ef358bdf913791524b29e846324425780fa749a",
+  "promptSha256": "6012d4e362f6870771ecebe4e03a3deb6b6d00aaaf8c15fe4016fa17130261ae",
+  "clipSha256": "033c67ec7c997ce21e8c8fa431e36bc8101f31341b99602fe17bc7f46f74179a",
+  "scene": "hook",
+  "review": {
+    "heardOpening": "Tu aimerais tenir la même permanence chaque mois",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.5,
+        "spoken": "Tu aimerais tenir la même permanence chaque mois",
+        "visibleSeconds": 0,
+        "visible": "Cartouche titre affichant 'Tenir la même permanence chaque mois'",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 2.2,
+        "spoken": "sans te réinscrire à chaque fois",
+        "visibleSeconds": 1,
+        "visible": "Sous-titre 'Une inscription pour toutes les dates' sur l'écran d'introduction",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 4.1,
+        "spoken": "Une seule inscription suffit",
+        "visibleSeconds": 3.2,
+        "visible": "Transition vers la liste des créneaux de permanences de l'épicerie",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix claire, posée et bien articulée, avec une musique de fond discrète."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

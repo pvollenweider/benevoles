@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T12:10:40.251Z",
+  "videoSha256": "b92536363bbd97d2dd4456f222b61c2b09180b28f91aa11a14a2c160ccf6299d",
+  "promptSha256": "d7ed9834434ea2eb4b9756fd0597221ff73046b10da4b73a42920841a146eeb0",
+  "clipSha256": "f53db42ce58cf660dfec6ddf6f6be3d032db390e66833089d7d7970aadbbe014",
+  "scene": "r-story",
+  "review": {
+    "heardOpening": "Au Repair Café de Montvert",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.1,
+        "spoken": "Au Repair Café de Montvert",
+        "visibleSeconds": 0,
+        "visible": "Titre « Repair Café de Montvert » affiché dans la barre de navigation en haut à gauche",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 5.4,
+        "spoken": "Nicolas refaisait le planning",
+        "visibleSeconds": 0,
+        "visible": "Identifiant de l'utilisateur « Nicolas Peeters » visible en haut à droite",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 7.2,
+        "spoken": "Plus maintenant.",
+        "visibleSeconds": 7.2,
+        "visible": "Page « Événements » affichant la liste des étapes de démarrage",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix de récit calme et bien articulée, conclue par la seconde voix plus dynamique pour l'accroche."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

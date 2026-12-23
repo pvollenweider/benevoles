@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T12:21:13.593Z",
+  "videoSha256": "a97fab80824a3bd17e4e9c7421bc5edb4f84c179107083f0a5145695a05de3f9",
+  "promptSha256": "903a54b88de7fa7afd82fa350ae201e5b9f6bd9d2e0548f76e2b05ddbfe7f588",
+  "clipSha256": "abd06653efce7fbe4f6548446d8f39850e54be5ee77b5b40e9d64c571ebafc9c",
+  "scene": "preview-result",
+  "review": {
+    "heardOpening": "L'aperçu montre aussi le message affiché",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.5,
+        "spoken": "L'aperçu montre aussi le message affiché après l'inscription",
+        "visibleSeconds": 0.5,
+        "visible": "Section 'Aperçu de la confirmation' affichant la ligne 'Message affiché après l'inscription'",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 3.4,
+        "spoken": "et l'email automatique qui serait envoyé, avec son objet, son contenu et son lien personnel",
+        "visibleSeconds": 3.4,
+        "visible": "L'objet et le modèle de prévisualisation de l'email de confirmation sont affichés",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 8.7,
+        "spoken": "Rien n'est réellement enregistré ni expédié pendant ce test.",
+        "visibleSeconds": 8.8,
+        "visible": "L'affichage bascule sur l'étape 'Vérifier avant publication'",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix claire, posée et parfaitement intelligible."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

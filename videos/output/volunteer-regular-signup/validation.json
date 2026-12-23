@@ -1,0 +1,71 @@
+{
+  "id": "VOLUNTEER_REGULAR_SIGNUP",
+  "slug": "volunteer-regular-signup",
+  "validatedAt": "2026-12-23T16:07:20.001Z",
+  "continuousNarration": true,
+  "sentenceRevision": false,
+  "narrationContentChecked": true,
+  "voice": "Kore",
+  "captureMs": 81280,
+  "scenes": [
+    {
+      "id": "hook",
+      "visualMs": 5844,
+      "audioMs": 5842,
+      "driftMs": 2
+    },
+    {
+      "id": "choose",
+      "visualMs": 7798,
+      "audioMs": 7798,
+      "driftMs": 0
+    },
+    {
+      "id": "option",
+      "visualMs": 11626,
+      "audioMs": 11551,
+      "driftMs": 75
+    },
+    {
+      "id": "email",
+      "visualMs": 8816,
+      "audioMs": 8816,
+      "driftMs": 0
+    },
+    {
+      "id": "panel",
+      "visualMs": 11992,
+      "audioMs": 11991,
+      "driftMs": 1
+    },
+    {
+      "id": "dates",
+      "visualMs": 10031,
+      "audioMs": 10029,
+      "driftMs": 2
+    },
+    {
+      "id": "reminders",
+      "visualMs": 10892,
+      "audioMs": 10891,
+      "driftMs": 1
+    },
+    {
+      "id": "outro",
+      "visualMs": 6213,
+      "audioMs": 6211,
+      "driftMs": 2
+    }
+  ],
+  "anchorsChecked": 11,
+  "music": {
+    "voicedWindows": 72,
+    "musicOnlyWindows": 0,
+    "smallestGapLu": 14.5,
+    "largestGapLu": 18.4,
+    "quietestMusicOnlyLufs": null,
+    "loudestMusicOnlyLufs": null,
+    "medianVoiceLufs": -16.7
+  },
+  "issues": []
+}

@@ -1,34 +1,42 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-16T11:23:34.836Z",
-  "videoSha256": "86c151c6935a101a5001b46c068475ced7f2edc6fe4924e5a34ef8f6502cd8b0",
+  "reviewedAt": "2026-12-23T13:46:22.316Z",
+  "videoSha256": "e535b093ddd830b4f095fd8a7213f7c27b9f1372d88ad63f81f46ee6c48f0638",
   "promptSha256": "e00985a8b590da6e92e9901c82716311f48b215aba0fe9e4c15b090d950d624e",
-  "clipSha256": "88b438cc7c7ccdf727c79e3058f6a7f75e24f6e4d63479b29f21d29093d7346a",
+  "clipSha256": "989b1eb90b9b75ff022abdd2ecb66ecebed2449614384333a56bcbd874b204e3",
   "scene": "result",
   "review": {
-    "heardOpening": "Nous avons maintenant",
+    "heardOpening": "Nous avons maintenant une feuille",
     "checkpoints": [
       {
         "spokenSeconds": 1.2,
-        "spoken": "une feuille adaptée à l'accueil, une autre pour un poste, un planning personnel",
+        "spoken": "une feuille adaptée à l'accueil, une autre pour un poste",
         "visibleSeconds": 1,
-        "visible": "Section 'À afficher ou à remettre aux bénévoles' avec Planning par jour, Planning par poste et Planning individuel",
+        "visible": "Section 'À afficher ou à remettre aux bénévoles' visible avec Planning par jour et Planning par poste",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 6.8,
-        "spoken": "et une liste de contacts réservée à l'organisation",
-        "visibleSeconds": 6.2,
-        "visible": "Défilement affichant la section 'Pour les organisateurs seulement' avec le lien 'Liste avec téléphones'",
+        "spokenSeconds": 5.5,
+        "spoken": "un planning personnel et une liste de contacts réservée à l'organisation",
+        "visibleSeconds": 5.8,
+        "visible": "Défilement vers la section 'Pour les organisateurs seulement' affichant notamment 'Liste avec téléphones'",
         "sync": "aligned",
         "severity": "none"
       },
       {
         "spokenSeconds": 13.5,
         "spoken": "Si le planning change, générez une nouvelle version et remplacez les anciennes copies",
-        "visibleSeconds": 13.5,
-        "visible": "Page Documents visible avec les différents exports disponibles pendant les conseils d'organisation",
+        "visibleSeconds": 14,
+        "visible": "Écran stable présentant les différents exports et listes disponibles",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 23.5,
+        "spoken": "Le bon document, remis à la bonne personne",
+        "visibleSeconds": 24,
+        "visible": "Conclusion sur l'écran fixe des documents et badges",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +45,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix fluide, chaleureuse et parfaitement intelligible tout au long de la conclusion."
+      "observation": "Voix claire, posée, bien articulée et parfaitement synchronisée avec la présentation récapitulative des documents."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

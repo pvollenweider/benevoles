@@ -1,0 +1,12 @@
+{
+  "anchor": "Avant de confirmer, elle voit ce qui sera annulé : ses",
+  "windowStart": 12.350999999999999,
+  "result": {
+    "found": true,
+    "startSeconds": 15.1,
+    "wordsHeard": "Avant de confirmer, elle voit ce qui sera annulé : ses"
+  },
+  "onset": 27.451,
+  "proposedCut": 27.351416999999998,
+  "note": "Proposal only; recut then independently audit before capture"
+}

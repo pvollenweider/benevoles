@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T16:12:36.518Z",
+  "videoSha256": "c7c65416b1d1bc8e891c03c9a34c72f49a19f3cf4bc57a1198d4d0537d4c8d59",
+  "promptSha256": "64d4f03e514ca772e79e48485d7f0609ca2ae0778108081bb12055900817e725",
+  "clipSha256": "89ef00abdb14648345b838f12471a4f7e7c4d29f223d02d1d9afe4dc57203a5b",
+  "scene": "accept",
+  "review": {
+    "heardOpening": "Elle indique son nom",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0,
+        "spoken": "Elle indique son nom",
+        "visibleSeconds": 0.5,
+        "visible": "Le prénom Sarah et le nom Smith sont renseignés dans les champs",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 1.2,
+        "spoken": "puis regarde ce qui se passera",
+        "visibleSeconds": 1,
+        "visible": "Le bouton « Voir ce qui se passera » est activé et la section explicative s'affiche en dessous",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 3.4,
+        "spoken": "elle accepte",
+        "visibleSeconds": 3.1,
+        "visible": "Clic sur le bouton « Accepter » puis affichage de l'écran de confirmation « C'est fait : le créneau est à toi »",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix claire, posée et bien synchronisée avec les actions affichées à l'écran."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

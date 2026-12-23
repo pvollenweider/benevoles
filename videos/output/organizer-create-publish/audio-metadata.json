@@ -1,76 +1,76 @@
 {
   "model": "gemini-3.8-flash-tts",
   "voice": "Kore",
-  "generatedAt": "2026-11-16T22:15:34.404Z",
+  "generatedAt": "2026-12-23T11:53:24.302Z",
   "segments": {
     "overview": {
       "file": "audio/overview.wav",
-      "durationMs": 12389,
+      "durationMs": 11584,
       "generationSha256": "9b5885690afe99b3160d2c6dbe8236eaf0e9e70fd92823c24ad411279e88482a"
     },
     "basics": {
       "file": "audio/basics.wav",
-      "durationMs": 11185,
+      "durationMs": 9845,
       "generationSha256": "9b5885690afe99b3160d2c6dbe8236eaf0e9e70fd92823c24ad411279e88482a"
     },
     "series": {
       "file": "audio/series.wav",
-      "durationMs": 14572,
+      "durationMs": 14056,
       "generationSha256": "9b5885690afe99b3160d2c6dbe8236eaf0e9e70fd92823c24ad411279e88482a"
     },
     "delivery": {
       "file": "audio/delivery.wav",
-      "durationMs": 12013,
+      "durationMs": 11808,
       "generationSha256": "9b5885690afe99b3160d2c6dbe8236eaf0e9e70fd92823c24ad411279e88482a"
     },
     "cash": {
       "file": "audio/cash.wav",
-      "durationMs": 10616,
+      "durationMs": 9950,
       "generationSha256": "9b5885690afe99b3160d2c6dbe8236eaf0e9e70fd92823c24ad411279e88482a"
     },
     "registration": {
       "file": "audio/registration.wav",
-      "durationMs": 11661,
+      "durationMs": 11005,
       "generationSha256": "9b5885690afe99b3160d2c6dbe8236eaf0e9e70fd92823c24ad411279e88482a"
     },
     "review": {
       "file": "audio/review.wav",
-      "durationMs": 9570,
+      "durationMs": 9112,
       "generationSha256": "9b5885690afe99b3160d2c6dbe8236eaf0e9e70fd92823c24ad411279e88482a"
     },
     "preview": {
       "file": "audio/preview.wav",
-      "durationMs": 14993,
+      "durationMs": 14724,
       "generationSha256": "9b5885690afe99b3160d2c6dbe8236eaf0e9e70fd92823c24ad411279e88482a"
     },
     "preview-result": {
       "file": "audio/preview-result.wav",
-      "durationMs": 12436,
+      "durationMs": 12378,
       "generationSha256": "9b5885690afe99b3160d2c6dbe8236eaf0e9e70fd92823c24ad411279e88482a"
     },
     "publish": {
       "file": "audio/publish.wav",
-      "durationMs": 9923,
+      "durationMs": 8792,
       "generationSha256": "9b5885690afe99b3160d2c6dbe8236eaf0e9e70fd92823c24ad411279e88482a"
     },
     "qr": {
       "file": "audio/qr.wav",
-      "durationMs": 11425,
+      "durationMs": 10772,
       "generationSha256": "9b5885690afe99b3160d2c6dbe8236eaf0e9e70fd92823c24ad411279e88482a"
     },
     "import": {
       "file": "audio/import.wav",
-      "durationMs": 15058,
+      "durationMs": 15053,
       "generationSha256": "9b5885690afe99b3160d2c6dbe8236eaf0e9e70fd92823c24ad411279e88482a"
     },
     "invite": {
       "file": "audio/invite.wav",
-      "durationMs": 14784,
+      "durationMs": 13989,
       "generationSha256": "9b5885690afe99b3160d2c6dbe8236eaf0e9e70fd92823c24ad411279e88482a"
     },
     "public": {
       "file": "audio/public.wav",
-      "durationMs": 11335,
+      "durationMs": 10982,
       "generationSha256": "9b5885690afe99b3160d2c6dbe8236eaf0e9e70fd92823c24ad411279e88482a"
     }
   }

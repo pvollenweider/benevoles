@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T12:20:26.380Z",
+  "videoSha256": "a97fab80824a3bd17e4e9c7421bc5edb4f84c179107083f0a5145695a05de3f9",
+  "promptSha256": "93ad545a199134e1772391baaede3999c7a292153db3470353f8872be07306ac",
+  "clipSha256": "3fd2e170dc43081ec8fa783df8721aaf59caafe684d6a5048e88f1145b1ac138",
+  "scene": "cash",
+  "review": {
+    "heardOpening": "Pour un poste sensible comme la caisse",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0,
+        "spoken": "Pour un poste sensible comme la Caisse",
+        "visibleSeconds": 2,
+        "visible": "Le formulaire de création d'un créneau affiche le poste 'Caisse'",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 2.2,
+        "spoken": "activez l'inscription sur validation",
+        "visibleSeconds": 3,
+        "visible": "La case à cocher 'Sur validation' est cochée puis le bouton 'Ajouter' est cliqué",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 6,
+        "spoken": "l'organisateur accepte ou refuse la demande avant de la confirmer",
+        "visibleSeconds": 4,
+        "visible": "Retour à la vue d'ensemble des créneaux où la ligne Caisse apparaît",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix off fluide, claire et conforme au texte."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

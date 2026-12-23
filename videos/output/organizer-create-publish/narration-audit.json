@@ -1,14 +1,14 @@
 {
   "model": "gemini-3.8-flash",
   "promptVersion": 2,
-  "auditedAt": "2026-11-16T22:18:42.291Z",
-  "revalidatedAt": "2026-11-16T22:18:42.292Z",
+  "auditedAt": "2026-12-23T12:13:29.224Z",
+  "revalidatedAt": "2026-12-23T12:13:29.226Z",
   "source": "generated narration WAV",
   "note": "Independent multilingual ASR evidence, reused only for identical audio/text and audit instructions; not a full audiovisual or voice-quality validation",
   "segments": [
     {
       "id": "overview",
-      "audioSha256": "9d96b1c068dd7e5f8b243d9e892fb49f85b2b08e62d630e0833b39a9cb6a548e",
+      "audioSha256": "a3633fb827828bf0b5dc067581b5c971a3f4e6519e46423f9a57bc62d7321bc8",
       "recognized": "Voici comment préparer et partager un planning bénévole. Pour démarrer, vous pouvez choisir un modèle déjà prêt avec ses postes et ses horaires, ou partir d'une page blanche. Ici, on va tout créer depuis le début.",
       "expected": "Voici comment préparer et partager un planning bénévole. Pour démarrer, vous pouvez choisir un modèle déjà prêt, avec ses postes et ses horaires, ou partir d’une page blanche. Ici, on va tout créer depuis le début.",
       "wordErrorRate": 0,
@@ -18,7 +18,7 @@
     },
     {
       "id": "basics",
-      "audioSha256": "1d3975e09d64628c9dde71ead2315fd9d38f88614896247016463d57a8957e09",
+      "audioSha256": "dd9f85765f5735a92cd424a83fae41bbe6900ac0d790ce5b9ccbcebe2eea8579",
       "recognized": "Donnez-lui un nom clair, ajoutez une courte description, le lieu et les dates. L'événement reste en brouillon. Rien n'est visible tant que vous n'avez pas terminé votre planning.",
       "expected": "Donnez-lui un nom clair, ajoutez une courte description, le lieu et les dates. L’événement reste en brouillon : rien n’est visible tant que vous n’avez pas terminé votre planning.",
       "wordErrorRate": 0,
@@ -28,8 +28,8 @@
     },
     {
       "id": "series",
-      "audioSha256": "93785b311c5fffd150d305f155b087ed566ca9c9b65253c8e5f4341a3c640a4e",
-      "recognized": "Les postes et leurs créneaux peuvent être ajoutés un par un, manuellement. Quand les horaires se répètent, la création en série va plus vite. Pour l'accueil, indiquez la plage horaire, la durée et le nombre de places, et les créneaux sont préparés automatiquement.",
+      "audioSha256": "b19916b4f2aab9dabe1fa1e8a83d02e5352404a6f7943365f6812befb4fad6b8",
+      "recognized": "Les postes et leurs créneaux peuvent être ajoutés un par un, manuellement. Quand les horaires se répètent, la création en série va plus vite. Pour l'accueil, indiquez la plage horaire, la durée et le nombre de places et les créneaux sont préparés automatiquement.",
       "expected": "Les postes et leurs créneaux peuvent être ajoutés un par un, manuellement. Quand les horaires se répètent, la création en série va plus vite : pour l’accueil, indiquez la plage horaire, la durée et le nombre de places, et les créneaux sont préparés automatiquement.",
       "wordErrorRate": 0,
       "needsReview": false,
@@ -38,17 +38,17 @@
     },
     {
       "id": "delivery",
-      "audioSha256": "1f490ec84f6eee88509a838cb4e78c8fef923c7c4fc5df7d1ca140b9ac6e1e6d",
-      "recognized": "Ajoutez ensuite manuellement un poste livraison. Il faut avoir au moins dix-huit ans et posséder un permis B valide. Ces conditions sont visibles par les bénévoles avec la consigne précisant que le véhicule est fourni.",
+      "audioSha256": "5d68ba0b445c0644a90e6a981f6caf26c8b0e68e1c7d08d69312d93d8634e3b5",
+      "recognized": "Ajouter ensuite manuellement un poste livraison. Il faut avoir au moins dix-huit ans et posséder un permis B valide. Ces conditions sont visibles par les bénévoles avec la consigne précisant que le véhicule est fourni.",
       "expected": "Ajoutez ensuite manuellement un poste Livraison. Il faut avoir au moins dix-huit ans et posséder un permis B valide. Ces conditions sont visibles par les bénévoles, avec la consigne précisant que le véhicule est fourni.",
-      "wordErrorRate": 0,
+      "wordErrorRate": 0.027777777777777776,
       "needsReview": false,
       "unexpectedInstructions": [],
       "edgeIssues": []
     },
     {
       "id": "cash",
-      "audioSha256": "42b3b379ad835589e986da5f5e4ee9bc32d6eb4bff9bfaf9b78766d002bb9811",
+      "audioSha256": "78a4ba5b8ea367a4b566619e3176e50a68b2522f0e7c0618af936e2f1b54606c",
       "recognized": "Pour un poste sensible comme la caisse, activez l'inscription sur validation. Chaque personne peut proposer son aide, mais l'organisateur accepte ou refuse la demande avant de la confirmer.",
       "expected": "Pour un poste sensible comme la Caisse, activez l’inscription sur validation. Chaque personne peut proposer son aide, mais l’organisateur accepte ou refuse la demande avant de la confirmer.",
       "wordErrorRate": 0,
@@ -58,7 +58,7 @@
     },
     {
       "id": "registration",
-      "audioSha256": "0e1bfff38feb55931668152202c5d45280cdaa201069cde8c53ac02fa3535d55",
+      "audioSha256": "de098bc2a7c7469492ff4f660c24ecd5344c608a95ffc341d0f9d4d6fb86ce1b",
       "recognized": "Vous pouvez aussi décider quand les inscriptions commenceront et quand elles se termineront dans le fuseau horaire de votre organisation. Si vous ne programmez pas de date d'ouverture, elles seront disponibles dès la publication.",
       "expected": "Vous pouvez aussi décider quand les inscriptions commenceront et quand elles se termineront, dans le fuseau horaire de votre organisation. Si vous ne programmez pas de date d’ouverture, elles seront disponibles dès la publication.",
       "wordErrorRate": 0,
@@ -68,7 +68,7 @@
     },
     {
       "id": "review",
-      "audioSha256": "dd6711a26be95d151da351ce21f21df5e3a421b5e50792354e2e698e41805a1e",
+      "audioSha256": "0e1eb06861b8428b06e518b83e6cf82a2274ecd3149f21aa568f08d3e2418152",
       "recognized": "L'écran de vérification résume maintenant les trois postes, les quatre créneaux et toutes les places. Vous pouvez encore revenir corriger un horaire, un effectif ou une consigne.",
       "expected": "L’écran de vérification résume maintenant les trois postes, les quatre créneaux et toutes les places. Vous pouvez encore revenir corriger un horaire, un effectif ou une consigne.",
       "wordErrorRate": 0,
@@ -78,7 +78,7 @@
     },
     {
       "id": "preview",
-      "audioSha256": "91a56790591f32abd78259ed5acd0744c376bae2df9982a97703860a31c1bad7",
+      "audioSha256": "824b2c04b7ce1f8139b97db6532f5ebae8393ed3ec663e4a081cfafc7dfcdcf1",
       "recognized": "Avant de publier, ouvrez l'aperçu bénévole et simulez une vraie inscription. Choisissez un créneau, renseignez les coordonnées du bénévole et confirmez ses choix. Vous pouvez ainsi vérifier tout le parcours qu'il verra sans créer de véritable inscription.",
       "expected": "Avant de publier, ouvrez l’aperçu bénévole et simulez une vraie inscription. Choisissez un créneau, renseignez les coordonnées du bénévole et confirmez ses choix. Vous pouvez ainsi vérifier tout le parcours qu’il verra, sans créer de véritable inscription.",
       "wordErrorRate": 0,
@@ -88,8 +88,8 @@
     },
     {
       "id": "preview-result",
-      "audioSha256": "03862134e133bfbb5a59daca02b2537d70f7443709cfee8dd761b6baacd6d7c6",
-      "recognized": "L'aperçu montre aussi le message affiché après l'inscription et l'e-mail automatique qui serait envoyé avec son objet, son contenu et son lien personnel. Rien n'est réellement enregistré ni expédié pendant ce test.",
+      "audioSha256": "69d305bd2ccd6609b6afe74bdd4f1623c4fb00f8c4abac27ee144be454cebd9f",
+      "recognized": "L'aperçu montre aussi le message affiché après l'inscription et l'e-mail automatique qui serait envoyé avec son objet, son contenu et son lien personnel. Rien n'est réellement enregistré, ni expédié pendant ce test.",
       "expected": "L’aperçu montre aussi le message affiché après l’inscription et l’email automatique qui serait envoyé, avec son objet, son contenu et son lien personnel. Rien n’est réellement enregistré ni expédié pendant ce test.",
       "wordErrorRate": 0,
       "needsReview": false,
@@ -98,8 +98,8 @@
     },
     {
       "id": "publish",
-      "audioSha256": "de276d6127c9b6c23284387cf6729494a620dba0fd6a9e771f8751a4013319cd",
-      "recognized": "Quand tout est prêt, publiez le planning. La page d'inscription devient accessible, mais aucun message n'est envoyé automatiquement. Vous gardez la main sur sa diffusion.",
+      "audioSha256": "c2dfa79143748e59dd38532662482f8dcb3340dbe8d4642f1dec4a38c3b10379",
+      "recognized": "Quand tout est prêt, publiez le planning. La page d'inscription devient accessible mais aucun message n'est envoyé automatiquement. Vous gardez la main sur sa diffusion.",
       "expected": "Quand tout est prêt, publiez le planning. La page d’inscription devient accessible, mais aucun message n’est envoyé automatiquement : vous gardez la main sur sa diffusion.",
       "wordErrorRate": 0,
       "needsReview": false,
@@ -108,8 +108,8 @@
     },
     {
       "id": "qr",
-      "audioSha256": "4ec33e884eae817936bad5f8ec7bff5ffb50730f2a3cfa67888a3a92d0f01ebe",
-      "recognized": "pour une affiche, un comptoir ou les réseaux sociaux, ouvrez le QR code. Vous pouvez le télécharger en PNG ou en SVG ou imprimer directement cette fiche prête à être scannée.",
+      "audioSha256": "20b17d1a41c7a8d3274a3beab09ee2c6b54bd8e8bf38ef37bc18e4c4ce2e60ac",
+      "recognized": "Pour une affiche, un comptoir ou les réseaux sociaux, ouvrez le QR code. Vous pouvez le télécharger en PNG ou en SVG ou imprimer directement cette fiche prête à être scannée.",
       "expected": "Pour une affiche, un comptoir ou les réseaux sociaux, ouvrez le QR code. Vous pouvez le télécharger en PNG ou en SVG, ou imprimer directement cette fiche prête à être scannée.",
       "wordErrorRate": 0,
       "needsReview": false,
@@ -118,7 +118,7 @@
     },
     {
       "id": "import",
-      "audioSha256": "c7bff1d06fb647788fe1fd279fba90a50a79707fb01adf7e7a73e39552f7560b",
+      "audioSha256": "52bfa56faa3033ec548334eaf23b94470501b298b420193a27b046140a0b19d4",
       "recognized": "Si c'est la première fois que vous utilisez l'application, l'import permet de constituer rapidement votre liste de membres depuis un CSV ou un fichier Excel. L'application analyse les colonnes, les étiquettes et les doublons, puis montre exactement ce qui sera créé avant confirmation.",
       "expected": "Si c’est la première fois que vous utilisez l’application, l’import permet de constituer rapidement votre liste de membres depuis un CSV ou un fichier Excel. L’application analyse les colonnes, les étiquettes et les doublons, puis montre exactement ce qui sera créé avant confirmation.",
       "wordErrorRate": 0,
@@ -128,7 +128,7 @@
     },
     {
       "id": "invite",
-      "audioSha256": "db97118782f69bdb3ce1159c3d8d3424ac08adf446b7f4d5739a28c05f747f51",
+      "audioSha256": "7be5090401ee056e766b6fdd860897cd3752ea2b7a387962714a5dedd38113f7",
       "recognized": "Retournez ensuite dans les invitations de l'événement, filtrez les membres par étiquette et sélectionnez les personnes concernées. Vous pouvez envoyer les invitations par lot ou inviter une seule personne individuellement si vous le souhaitez, avec un petit mot personnalisé.",
       "expected": "Retournez ensuite dans les invitations de l’événement. Filtrez les membres par étiquette et sélectionnez les personnes concernées. Vous pouvez envoyer les invitations par lot, ou inviter une seule personne individuellement si vous le souhaitez, avec un petit mot personnalisé.",
       "wordErrorRate": 0,
@@ -138,10 +138,10 @@
     },
     {
       "id": "public",
-      "audioSha256": "5fdd583a2a79be46a3b94b2028c1b502cac5c184c102781694f7a09cb01fe2b4",
-      "recognized": "Et voilà le résultat côté bénévoles, plusieurs postes bien expliqués, les contraintes importantes et les demandes soumises à validation. Le planning est prêt à circuler par lien, QR code ou invitation.",
+      "audioSha256": "a03b726238b56c344793f932d60a401e58ec07eb3863a0511552844336aa7092",
+      "recognized": "Et voilà le résultat côté bénévole. Plusieurs postes bien expliqués, les contraintes importantes et les demandes soumises à validation. Le planning est prêt à circuler par lien, QR code ou invitation.",
       "expected": "Et voilà le résultat côté bénévoles : plusieurs postes bien expliqués, les contraintes importantes et les demandes soumises à validation. Le planning est prêt à circuler par lien, QR code ou invitation !",
-      "wordErrorRate": 0,
+      "wordErrorRate": 0.03225806451612903,
       "needsReview": false,
       "unexpectedInstructions": [],
       "edgeIssues": []

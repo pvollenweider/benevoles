@@ -1,0 +1,12 @@
+{
+  "anchor": "Une permanence se décrit une fois, se modifie ou s’arrête d’un",
+  "windowStart": 105.648,
+  "result": {
+    "found": true,
+    "startSeconds": 12.7,
+    "wordsHeard": "Une"
+  },
+  "onset": 118.348,
+  "proposedCut": 118.2425205,
+  "note": "Proposal only; recut then independently audit before capture"
+}

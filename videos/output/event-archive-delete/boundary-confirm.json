@@ -1,0 +1,12 @@
+{
+  "anchor": "La confirmation renforcée demande de saisir le titre de l’événement. Tant",
+  "windowStart": 58.903999999999996,
+  "result": {
+    "found": true,
+    "startSeconds": 15.6,
+    "wordsHeard": "La confirmation renforcée demande de saisir le titre de l'événement. Tant"
+  },
+  "onset": 74.50399999999999,
+  "proposedCut": 73.9041665,
+  "note": "Proposal only; recut then independently audit before capture"
+}

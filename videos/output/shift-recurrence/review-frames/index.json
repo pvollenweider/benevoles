@@ -1,0 +1,298 @@
+{
+  "video": "shift-recurrence",
+  "source": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/shift-recurrence.mp4",
+  "sourceSha256": "ad3b666a0ecb38391d5e5361a0b0c117d4ee4a416002c0274435ec6e702a6908",
+  "capturePurpose": "narration-timed",
+  "extractedAt": "2026-12-23T12:02:33.181Z",
+  "note": "Six actual MP4 frames per scene, including chapter start, midpoint and end; not a full audiovisual verification",
+  "frames": [
+    {
+      "scene": "welcome",
+      "fraction": 0.028739761459979883,
+      "seconds": 0.65,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/welcome-3.png"
+    },
+    {
+      "scene": "welcome",
+      "fraction": 0.25,
+      "seconds": 5.26925,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/welcome-25.png"
+    },
+    {
+      "scene": "welcome",
+      "fraction": 0.45,
+      "seconds": 9.44465,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/welcome-45.png"
+    },
+    {
+      "scene": "welcome",
+      "fraction": 0.6,
+      "seconds": 12.576199999999998,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/welcome-60.png"
+    },
+    {
+      "scene": "welcome",
+      "fraction": 0.85,
+      "seconds": 17.795450000000002,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/welcome-85.png"
+    },
+    {
+      "scene": "welcome",
+      "fraction": 0.9856301192700101,
+      "seconds": 20.627,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/welcome-end.png"
+    },
+    {
+      "scene": "describe",
+      "fraction": 0.02476780185758514,
+      "seconds": 21.98,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/describe-2.png"
+    },
+    {
+      "scene": "describe",
+      "fraction": 0.25,
+      "seconds": 27.43625,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/describe-25.png"
+    },
+    {
+      "scene": "describe",
+      "fraction": 0.45,
+      "seconds": 32.28125,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/describe-45.png"
+    },
+    {
+      "scene": "describe",
+      "fraction": 0.6,
+      "seconds": 35.915,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/describe-60.png"
+    },
+    {
+      "scene": "describe",
+      "fraction": 0.85,
+      "seconds": 41.97125,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/describe-85.png"
+    },
+    {
+      "scene": "describe",
+      "fraction": 0.9876160990712074,
+      "seconds": 45.305,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/describe-end.png"
+    },
+    {
+      "scene": "exclusions",
+      "fraction": 0.03619472763467455,
+      "seconds": 46.664,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/exclusions-4.png"
+    },
+    {
+      "scene": "exclusions",
+      "fraction": 0.25,
+      "seconds": 50.20825,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/exclusions-25.png"
+    },
+    {
+      "scene": "exclusions",
+      "fraction": 0.45,
+      "seconds": 53.52365,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/exclusions-45.png"
+    },
+    {
+      "scene": "exclusions",
+      "fraction": 0.6,
+      "seconds": 56.0102,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/exclusions-60.png"
+    },
+    {
+      "scene": "exclusions",
+      "fraction": 0.85,
+      "seconds": 60.15445,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/exclusions-85.png"
+    },
+    {
+      "scene": "exclusions",
+      "fraction": 0.9819026361826627,
+      "seconds": 62.341,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/exclusions-end.png"
+    },
+    {
+      "scene": "create",
+      "fraction": 0.04058990664321472,
+      "seconds": 63.695,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/create-4.png"
+    },
+    {
+      "scene": "create",
+      "fraction": 0.25,
+      "seconds": 66.7905,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/create-25.png"
+    },
+    {
+      "scene": "create",
+      "fraction": 0.45,
+      "seconds": 69.7469,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/create-45.png"
+    },
+    {
+      "scene": "create",
+      "fraction": 0.6,
+      "seconds": 71.96419999999999,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/create-60.png"
+    },
+    {
+      "scene": "create",
+      "fraction": 0.85,
+      "seconds": 75.6597,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/create-85.png"
+    },
+    {
+      "scene": "create",
+      "fraction": 0.9797050466783926,
+      "seconds": 77.577,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/create-end.png"
+    },
+    {
+      "scene": "change",
+      "fraction": 0.046065259117082535,
+      "seconds": 78.93,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/change-5.png"
+    },
+    {
+      "scene": "change",
+      "fraction": 0.25,
+      "seconds": 81.58625,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/change-25.png"
+    },
+    {
+      "scene": "change",
+      "fraction": 0.45,
+      "seconds": 84.19125,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/change-45.png"
+    },
+    {
+      "scene": "change",
+      "fraction": 0.6,
+      "seconds": 86.145,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/change-60.png"
+    },
+    {
+      "scene": "change",
+      "fraction": 0.85,
+      "seconds": 89.40125,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/change-85.png"
+    },
+    {
+      "scene": "change",
+      "fraction": 0.9769673704414588,
+      "seconds": 91.055,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/change-end.png"
+    },
+    {
+      "scene": "stop",
+      "fraction": 0.03664569718438893,
+      "seconds": 92.408,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/stop-4.png"
+    },
+    {
+      "scene": "stop",
+      "fraction": 0.25,
+      "seconds": 95.90125,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/stop-25.png"
+    },
+    {
+      "scene": "stop",
+      "fraction": 0.45,
+      "seconds": 99.17585000000001,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/stop-45.png"
+    },
+    {
+      "scene": "stop",
+      "fraction": 0.6,
+      "seconds": 101.6318,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/stop-60.png"
+    },
+    {
+      "scene": "stop",
+      "fraction": 0.85,
+      "seconds": 105.72505,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/stop-85.png"
+    },
+    {
+      "scene": "stop",
+      "fraction": 0.9816771514078055,
+      "seconds": 107.881,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/stop-end.png"
+    },
+    {
+      "scene": "volunteer",
+      "fraction": 0.048426150121065374,
+      "seconds": 109.234,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/volunteer-5.png"
+    },
+    {
+      "scene": "volunteer",
+      "fraction": 0.25,
+      "seconds": 111.7315,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/volunteer-25.png"
+    },
+    {
+      "scene": "volunteer",
+      "fraction": 0.45,
+      "seconds": 114.2095,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/volunteer-45.png"
+    },
+    {
+      "scene": "volunteer",
+      "fraction": 0.6,
+      "seconds": 116.068,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/volunteer-60.png"
+    },
+    {
+      "scene": "volunteer",
+      "fraction": 0.85,
+      "seconds": 119.1655,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/volunteer-85.png"
+    },
+    {
+      "scene": "volunteer",
+      "fraction": 0.9757869249394673,
+      "seconds": 120.724,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/volunteer-end.png"
+    },
+    {
+      "scene": "result",
+      "fraction": 0.04289084280506112,
+      "seconds": 122.077,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/result-4.png"
+    },
+    {
+      "scene": "result",
+      "fraction": 0.25,
+      "seconds": 124.97425,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/result-25.png"
+    },
+    {
+      "scene": "result",
+      "fraction": 0.45,
+      "seconds": 127.77205000000001,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/result-45.png"
+    },
+    {
+      "scene": "result",
+      "fraction": 0.6,
+      "seconds": 129.8704,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/result-60.png"
+    },
+    {
+      "scene": "result",
+      "fraction": 0.85,
+      "seconds": 133.36765,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/result-85.png"
+    },
+    {
+      "scene": "result",
+      "fraction": 0.9785545785974694,
+      "seconds": 135.166,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/shift-recurrence/review-frames/result-end.png"
+    }
+  ]
+}

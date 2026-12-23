@@ -1,0 +1,52 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T16:11:49.047Z",
+  "videoSha256": "c7c65416b1d1bc8e891c03c9a34c72f49a19f3cf4bc57a1198d4d0537d4c8d59",
+  "promptSha256": "75f0cdfabe59f719db95fdef41c9a16e9b0b58ecdd6f4aba236448c4170c8432",
+  "clipSha256": "b07d25dfa489e16781999ee98bdca416126f20b65f0c20365450fce92cf52ffe",
+  "scene": "range",
+  "review": {
+    "heardOpening": "Elle choisit Indiquer une absence",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.2,
+        "spoken": "Elle choisit Indiquer une absence",
+        "visibleSeconds": 0.6,
+        "visible": "Clic sur le bouton Indiquer une absence et ouverture du formulaire",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 2,
+        "spoken": "Elle met le premier avril",
+        "visibleSeconds": 3.8,
+        "visible": "La date 01/04/2027 est saisie dans le champ Du",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 4.2,
+        "spoken": "puis le trente juin",
+        "visibleSeconds": 4.6,
+        "visible": "La date 30/06/2027 est renseignée dans le champ Au",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 6.7,
+        "spoken": "Aucun motif n’est demandé",
+        "visibleSeconds": 6.7,
+        "visible": "Le formulaire affiche bien l'indication Aucun motif à donner sans champ de justification",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix de synthèse naturelle, fluide et bien calée sur les actions à l'écran."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

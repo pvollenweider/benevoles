@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T16:09:43.088Z",
+  "videoSha256": "86181dc2d42575e6194235aa5ef358bdf913791524b29e846324425780fa749a",
+  "promptSha256": "a210fbb98e26bd8638e1522d8cfd0836c5921435adac1cff445b8399fb9f52ec",
+  "clipSha256": "3ba338dd0a400e1ea2ba8cd0800a9c3be68b982ae6790aa635f59ee6e7e6e91c",
+  "scene": "panel",
+  "review": {
+    "heardOpening": "Sa page rappelle le jour, l’horaire, le poste et la dernière date.",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.8,
+        "spoken": "Sa page rappelle le jour, l’horaire, le poste et la dernière date.",
+        "visibleSeconds": 1,
+        "visible": "Le texte récapitulatif affiche le 2e jeudi du mois, 17:00 à 19:30, Caisse et accueil, jusqu'au 30 juin 2027",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 5.4,
+        "spoken": "Elle voit aussi combien de dates ont une place libre.",
+        "visibleSeconds": 5.4,
+        "visible": "Affichage de « 6 dates : 5 avec une place libre, 1 déjà dans tes créneaux »",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 9,
+        "spoken": "Il ne reste qu’un geste : M’inscrire le deuxième jeudi du mois.",
+        "visibleSeconds": 9.4,
+        "visible": "Clic sur le bouton bleu « M'inscrire le 2e jeudi du mois » qui valide l'inscription",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix claire, posée et bien synchronisée avec les éléments affichés à l'écran."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

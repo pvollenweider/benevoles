@@ -1,0 +1,110 @@
+{
+  "model": "gemini-3.8-flash",
+  "promptVersion": 2,
+  "auditedAt": "2026-12-23T15:57:18.409Z",
+  "revalidatedAt": "2026-12-23T15:57:18.412Z",
+  "source": "generated narration WAV",
+  "note": "Independent multilingual ASR evidence, reused only for identical audio/text and audit instructions; not a full audiovisual or voice-quality validation",
+  "segments": [
+    {
+      "id": "hook",
+      "audioSha256": "eeb7952bcf559a22eec95d52199c5a6e1e3a9344fb50260656bfcf574446552b",
+      "recognized": "Tu tiens une permanence régulière mais tu ne pourras plus venir ? Préviens l'équipe en une fois, sans annuler tes dates une par une.",
+      "expected": "Tu tiens une permanence régulière, mais tu ne pourras plus venir ? Préviens l’équipe en une fois, sans annuler tes dates une par une.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "situation",
+      "audioSha256": "7a68c3ecb2d8cc7d5f07c244a5a7985eb3b8a6c6083a735f6170d9f33d887ef3",
+      "recognized": "Léa vient à l'épicerie le deuxième jeudi du mois. À partir d'avril, elle ne pourra plus. Elle ouvre la page de toutes ses inscriptions avec son lien personnel, elle descend jusqu'à Tes absences.",
+      "expected": "Léa vient à l’épicerie le deuxième jeudi du mois. À partir d’avril, elle ne pourra plus. Elle ouvre la page de toutes ses inscriptions, avec son lien personnel. Elle descend jusqu’à Tes absences.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "range",
+      "audioSha256": "08b813baee40d9ec4b5e5cd1a2c9e8c6dd1bed4ed083e598e7dee62d1dbeaf4e",
+      "recognized": "Elle choisit indiquer une absence, elle met le premier avril, puis le trente juin, la fin de la saison. Aucun motif n'est demandé.",
+      "expected": "Elle choisit Indiquer une absence. Elle met le premier avril, puis le trente juin, la fin de la saison. Aucun motif n’est demandé.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "preview",
+      "audioSha256": "2615faaef9d232d0846dc6adc611d920ba47d07b10c42a9b23f428b2a88d73f6",
+      "recognized": "Avant de confirmer, elle voit ce qui sera annulé : ses dates d'avril, de mai et de juin. C'est bien cela. Elle confirme l'absence.",
+      "expected": "Avant de confirmer, elle voit ce qui sera annulé : ses dates d’avril, de mai et de juin. C’est bien cela. Elle confirme l’absence.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "result",
+      "audioSha256": "171b92529009574a4e80767c79b70d66f41bf47efe1866b8ee2167790cd642a7",
+      "recognized": "L'organisation est prévenue et ses places peuvent être reprises. Léa garde ses dates de janvier, de février et de mars.",
+      "expected": "L’organisation est prévenue, et ces places peuvent être reprises. Léa garde ses dates de janvier, de février et de mars.",
+      "wordErrorRate": 0.047619047619047616,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "relay",
+      "audioSha256": "e359510b9e3ec753d9d29bc4e10669b3292775bafb2e3f4f0130a8a8c20305ef",
+      "recognized": "Nicolas, lui, doit arrêter dès maintenant et Sarah veut bien le remplacer. Sur la carte de sa permanence, il choisit passer la série à quelqu'un d'autre. Il écrit l'adresse de Sarah et envoie la proposition. Tant qu'elle n'a pas accepté, les dates restent à lui.",
+      "expected": "Nicolas, lui, doit arrêter dès maintenant, et Sarah veut bien le remplacer. Sur la carte de sa permanence, il choisit Passer la série à quelqu’un d’autre. Il écrit l’adresse de Sarah et envoie la proposition. Tant qu’elle n’a pas accepté, les dates restent à lui.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "offer",
+      "audioSha256": "1c7179e8f418db46e0f642c8d13531e838de2158e268859f6b018eae74f17134",
+      "recognized": "Sarah reçoit un e-mail. Elle ouvre la proposition sans créer de compte. Elle voit toutes les dates qui passeraient, elle",
+      "expected": "Sarah reçoit un email. Elle ouvre la proposition, sans créer de compte. Elle voit toutes les dates qui passeraient à elle.",
+      "wordErrorRate": 0.047619047619047616,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "accept",
+      "audioSha256": "278eb40a5b5db8a7a558bf52ec1334174500bcdd436941bbc04a436bf61c736f",
+      "recognized": "Elle indique son nom, puis regarde ce qui se passera. Tout lui convient, elle accepte.",
+      "expected": "Elle indique son nom, puis regarde ce qui se passera. Tout lui convient : elle accepte.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "done",
+      "audioSha256": "263a416210ae95aa97e9d3f997fae2b0d674621ada048450697646a9b7e7d82a",
+      "recognized": "C'est fait. Toutes les dates sont à Sarah. Les places n'ont jamais été libérées entre les deux.",
+      "expected": "C’est fait, toutes les dates sont à Sarah. Les places n’ont jamais été libérées entre les deux.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "outro",
+      "audioSha256": "247b1c17f5b3fe8480506592176625ce1ae39498d88ed1fc838d225031c633db",
+      "recognized": "Retiens la différence. Une absence libère tes dates, une passation les confie à quelqu'un. Merci de prévenir l'équipe.",
+      "expected": "Retiens la différence : une absence libère tes dates, une passation les confie à quelqu’un. Merci de prévenir l’équipe !",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    }
+  ]
+}

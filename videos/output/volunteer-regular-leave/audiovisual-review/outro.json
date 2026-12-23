@@ -1,0 +1,46 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T16:12:51.435Z",
+  "videoSha256": "c7c65416b1d1bc8e891c03c9a34c72f49a19f3cf4bc57a1198d4d0537d4c8d59",
+  "promptSha256": "5cd574cfa947b496d2fa28b894940955fcba7d7220e17c183957d830e73fb674",
+  "clipSha256": "9bc9b41809ba18eb41bfaaeabe2dde25dceae24a8843f7ec98dec6a698296d62",
+  "scene": "outro",
+  "review": {
+    "heardOpening": "Retiens la différence",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.5,
+        "spoken": "Retiens la différence",
+        "visibleSeconds": 0.5,
+        "visible": "Bandeau affiché au centre : 'Absence ou passation - Libérer ses dates, ou les confier'",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 2.1,
+        "spoken": "une absence libère tes dates",
+        "visibleSeconds": 2.1,
+        "visible": "Sous-titre du bandeau 'Libérer ses dates' visible",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 3.8,
+        "spoken": "une passation les confie à quelqu’un",
+        "visibleSeconds": 3.8,
+        "visible": "Sous-titre du bandeau 'ou les confier' visible avant disparition de l'encart",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [
+      "La phrase finale 'Merci de prévenir l'équipe' est tronquée à 00:06 en fin d'extrait ('Merci de pré...')"
+    ],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix claire, posée et dynamique, mais coupée brutalement à la dernière seconde."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

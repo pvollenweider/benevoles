@@ -1,0 +1,12 @@
+{
+  "anchor": "Les trois cases que nous venons de voir concernent toute l'organisation.",
+  "windowStart": 99.998,
+  "result": {
+    "found": true,
+    "startSeconds": 15.1,
+    "wordsHeard": "Les trois cases que nous venons de voir concernent toute l'organisation"
+  },
+  "onset": 115.098,
+  "proposedCut": 114.9984375,
+  "note": "Proposal only; recut then independently audit before capture"
+}

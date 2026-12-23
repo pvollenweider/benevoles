@@ -28,13 +28,14 @@ export async function recordReportDocuments(options: { page: Page; base: string;
   await scene("complete", async at => {
     await at(0.12) /* mid-sentence */; await open("Export complet", "pdf")
     await at("Lisons une journée, puis retrouvons"); await page.getByText("Buvette", { exact: true }).first().scrollIntoViewIfNeeded()
-    // The complete report renders first and last names in separate cells.
-    await at(0.54) /* mid-sentence: « puis retrouvons Léa » */
+    // The complete report renders first and last names in separate cells. Léa's row needs time to
+    // be read, before and after her name is pointed at.
+    await page.waitForTimeout(700)
     const leaName = page.getByText("Léa", { exact: true }).last()
-    await leaName.scrollIntoViewIfNeeded(); await tap(page, leaName)
+    await leaName.evaluate(element => element.scrollIntoView({ block: "center" })); await tap(page, leaName)
     await at("Les effectifs indiquent où il manque du monde")
-    await page.waitForTimeout(1_200)
-    await page.getByRole("heading", { name: "Récap par poste", exact: true }).scrollIntoViewIfNeeded()
+    await page.waitForTimeout(900)
+    await page.getByRole("heading", { name: "Récap par poste", exact: true }).evaluate(heading => heading.scrollIntoView({ block: "start" }))
   })
   // Opening the real popup and navigating can exceed the first spoken sentence.
   // Prepare Saturday in the transition so both days are visible in spoken order.
@@ -55,7 +56,10 @@ export async function recordReportDocuments(options: { page: Page; base: string;
   await scene("role", async at => {
     await at("La buvette a sa propre")
     await page.getByRole("heading", { name: "Buvette", exact: true }).evaluate(heading => heading.scrollIntoView({ block: "start" }))
-    await at("Remettre cette feuille à un"); await page.getByRole("heading", { name: "Loge", exact: true }).scrollIntoViewIfNeeded()
+    await at("Regardons aussi les autres postes")
+    await page.getByRole("heading", { name: "Loge", exact: true }).evaluate(heading => heading.scrollIntoView({ block: "start" }))
+    await at("Remettre cette feuille à un")
+    await page.getByRole("heading", { name: "Buvette", exact: true }).evaluate(heading => heading.scrollIntoView({ block: "start" }))
   })
   // The narration starts with Léa's name: prepare the actual document before that cue,
   // keeping its real opening click visible in the short transition between chapters.

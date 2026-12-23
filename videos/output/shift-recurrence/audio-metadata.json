@@ -1,0 +1,47 @@
+{
+  "model": "gemini-3.8-flash-tts",
+  "voice": "Puck",
+  "generatedAt": "2026-12-23T11:35:48.519Z",
+  "segments": {
+    "welcome": {
+      "file": "audio/welcome.wav",
+      "durationMs": 20876,
+      "generationSha256": "19ef0aa1349d53d712061b6ee60f7068c0d7670556ce245e3da2d37f6bf8f9fe"
+    },
+    "describe": {
+      "file": "audio/describe.wav",
+      "durationMs": 24223,
+      "generationSha256": "19ef0aa1349d53d712061b6ee60f7068c0d7670556ce245e3da2d37f6bf8f9fe"
+    },
+    "exclusions": {
+      "file": "audio/exclusions.wav",
+      "durationMs": 16576,
+      "generationSha256": "19ef0aa1349d53d712061b6ee60f7068c0d7670556ce245e3da2d37f6bf8f9fe"
+    },
+    "create": {
+      "file": "audio/create.wav",
+      "durationMs": 14781,
+      "generationSha256": "19ef0aa1349d53d712061b6ee60f7068c0d7670556ce245e3da2d37f6bf8f9fe"
+    },
+    "change": {
+      "file": "audio/change.wav",
+      "durationMs": 13025,
+      "generationSha256": "19ef0aa1349d53d712061b6ee60f7068c0d7670556ce245e3da2d37f6bf8f9fe"
+    },
+    "stop": {
+      "file": "audio/stop.wav",
+      "durationMs": 16372,
+      "generationSha256": "19ef0aa1349d53d712061b6ee60f7068c0d7670556ce245e3da2d37f6bf8f9fe"
+    },
+    "volunteer": {
+      "file": "audio/volunteer.wav",
+      "durationMs": 12388,
+      "generationSha256": "19ef0aa1349d53d712061b6ee60f7068c0d7670556ce245e3da2d37f6bf8f9fe"
+    },
+    "result": {
+      "file": "audio/result.wav",
+      "durationMs": 13987,
+      "generationSha256": "19ef0aa1349d53d712061b6ee60f7068c0d7670556ce245e3da2d37f6bf8f9fe"
+    }
+  }
+}

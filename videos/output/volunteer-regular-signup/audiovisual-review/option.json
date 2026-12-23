@@ -1,0 +1,52 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T16:09:25.062Z",
+  "videoSha256": "86181dc2d42575e6194235aa5ef358bdf913791524b29e846324425780fa749a",
+  "promptSha256": "bab467692415c7581fe24138d20be2b77cba032c2e4fb5465b07b8976c935a1f",
+  "clipSha256": "54fa9647fe04e9b68d6c233534f2f2973b6ae0810387a3160a7d3f11e1de657f",
+  "scene": "option",
+  "review": {
+    "heardOpening": "Elle indique son nom et son adresse email",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.8,
+        "spoken": "Elle indique son nom et son adresse email.",
+        "visibleSeconds": 0.8,
+        "visible": "Les champs Prénom, Nom et Email sont renseignés",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 3,
+        "spoken": "Ensuite, elle coche Venir le deuxième jeudi du mois.",
+        "visibleSeconds": 4,
+        "visible": "La case « Venir le 2e jeudi du mois » est cochée",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 6.2,
+        "spoken": "Cette case vaut pour toutes les dates suivantes, jusqu’à fin juin.",
+        "visibleSeconds": 6.2,
+        "visible": "Mention sous la case : « Toutes les dates jusqu'au 30 juin 2027... »",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 9.5,
+        "spoken": "Elle confirme son inscription.",
+        "visibleSeconds": 10.8,
+        "visible": "Clic sur le bouton « Confirmer mon inscription » qui passe à « Envoi en cours... »",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix féminine claire, posée et bien articulée, accompagnée d'un léger fond musical harmonieux."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

@@ -1,0 +1,12 @@
+{
+  "anchor": "Pour l’instant, seule la date de janvier est retenue. Léa reçoit",
+  "windowStart": 13.634,
+  "result": {
+    "found": true,
+    "startSeconds": 12,
+    "wordsHeard": "Pour l’instant, seule la date de janvier est retenue. Léa reçoit"
+  },
+  "onset": 25.634,
+  "proposedCut": 25.191208000000003,
+  "note": "Proposal only; recut then independently audit before capture"
+}

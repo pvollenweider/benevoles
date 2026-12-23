@@ -1,0 +1,47 @@
+{
+  "checkedAt": "2026-12-23T13:13:06.991Z",
+  "scenario": "targeted-messages",
+  "eventName": "Fête du village de Montvert",
+  "recipient": "camille.rochat@example.org",
+  "deletedMessages": [
+    {
+      "ID": "6aSCQhUteT1EGghZR6Utm3",
+      "MessageID": "outbox-cmy05dbvl00378ca5aq8npesp@localhost",
+      "Read": false,
+      "From": {
+        "Name": "Bénévoles vidéo",
+        "Address": "notifications@benevol.app"
+      },
+      "To": [
+        {
+          "Name": "",
+          "Address": "colette.owner@example.org"
+        }
+      ],
+      "Cc": null,
+      "Bcc": null,
+      "ReplyTo": [],
+      "Subject": "Jalon à faire dans 3 jours : Envoyer le planning aux responsables",
+      "Created": "2026-12-23T13:07:09.612Z",
+      "Username": "",
+      "Tags": [],
+      "Size": 3786,
+      "Attachments": 0,
+      "Snippet": "Jalon « Envoyer le planning aux responsables » : échéance dans 3 jours. Bonjour Colette Favre, Vous vous occupez du jalon « Envoyer le planning aux responsables » de Fête du village de Montvert..."
+    }
+  ],
+  "preservedMessageIds": [
+    "7jYOoBpQBUEYl6tRkbyWJF",
+    "6ibk9p0jBUlGqLTOEAxQU5",
+    "06HiFgQ1cXj2ttHnlLN6Tz",
+    "6DBt4YXHc6vVR1Ardo6LMo",
+    "1i7MUQ0FNx0hv4ydasFVZH",
+    "3kviSM9AdY1ZAjthEoqTXD",
+    "1cB8YddRjETYrJRil1UNgd",
+    "7lUArRa0xCAi9Y4yxnmyhc",
+    "1OQHabZeaGSdS36xGtX8Ag",
+    "4HTPqxGmvjkW2hLIWaauiQ"
+  ],
+  "deletedPendingIds": [],
+  "remainingPreviousPending": 0
+}

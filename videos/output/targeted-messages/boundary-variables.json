@@ -1,0 +1,12 @@
+{
+  "anchor": "Les mots entre accolades sont remplacés pour chaque destinataire. Prénom donne",
+  "windowStart": 113.043,
+  "result": {
+    "found": true,
+    "startSeconds": 18.1,
+    "wordsHeard": "Les mots entre accolades sont remplacés pour chaque destinataire. Prénom donne"
+  },
+  "onset": 131.143,
+  "proposedCut": 130.6065205,
+  "note": "Proposal only; recut then independently audit before capture"
+}

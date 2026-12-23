@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T12:36:08.611Z",
+  "videoSha256": "d8790d6c10ff485d848a2d024fe9ea0f85d5c73186dc3ca3b16cb38371b18c15",
+  "promptSha256": "2dae0afb738e098f5d11167214fd1c88242cec6d926f8ba7fb90056a91476927",
+  "clipSha256": "a1ae4f9500808d044e66a3e90d8e76cf866d4f140255537ee053a21ce6a4384c",
+  "scene": "public-result",
+  "review": {
+    "heardOpening": "Côté bénévole, la page explique clairement",
+    "checkpoints": [
+      {
+        "spokenSeconds": 1.2,
+        "spoken": "les inscriptions ne sont pas encore ouvertes et affiche la date prévue",
+        "visibleSeconds": 1,
+        "visible": "Bandeau jaune/orange visible indiquant « Les inscriptions ouvrent le vendredi 25 décembre à 9h »",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 6.3,
+        "spoken": "Les informations de l’événement restent consultables",
+        "visibleSeconds": 6.3,
+        "visible": "Encadré à droite avec les détails de l'événement (Fêtes de Montvert, dates et lieu)",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 10.5,
+        "spoken": "le même lien présente automatiquement le planning",
+        "visibleSeconds": 10.5,
+        "visible": "Écran stable montrant la structure du planning et les créneaux déjà visibles en consultation",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix masculine naturelle, claire et posée, parfaitement synchronisée avec la présentation de l'interface."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

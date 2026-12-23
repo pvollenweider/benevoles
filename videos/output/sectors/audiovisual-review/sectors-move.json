@@ -1,34 +1,34 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-11-16T21:33:05.301Z",
-  "videoSha256": "86a4bcb42c4580809057d00a4eeb12006123685b94cf05d3d83fc764791365a7",
+  "reviewedAt": "2026-12-23T13:52:33.101Z",
+  "videoSha256": "2508cf1d55be408680bf97727e7121463d5d832e8a783969b1069fe951a97942",
   "promptSha256": "c7cccfcfb72c8bc9abca858ab6a1c717d363242fc4d7bf9f3c20b65982f789b8",
-  "clipSha256": "8bc6d21c3e40c8b02b25c55343f8ffebe8f6a5c2f2a2e78a8b2d079a390f7011",
+  "clipSha256": "8a840de87a964fb97ade76e677621dbdf35b28b1efc747982afb9665faf24306",
   "scene": "sectors-move",
   "review": {
     "heardOpening": "Les postes qui existaient avant le premier secteur",
     "checkpoints": [
       {
-        "spokenSeconds": 6.6,
-        "spoken": "Pour Parking Nord, choisissons Parking, puis Déplacer.",
+        "spokenSeconds": 4.5,
+        "spoken": "Rangeons-les avec Déplacer. Pour Parking Nord, choisissons Parking, puis Déplacer.",
         "visibleSeconds": 6.8,
-        "visible": "Clic sur Déplacer pour Parking Nord, sélection du secteur Parking et validation du déplacement",
+        "visible": "Clic sur Déplacer pour Parking Nord, sélection du secteur Parking puis validation du déplacement sous Parking",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 13.5,
+        "spokenSeconds": 13.2,
         "spoken": "Faisons de même pour Parking Mairie.",
-        "visibleSeconds": 13,
-        "visible": "Ouverture du menu Déplacer pour Parking Mairie et intégration dans le secteur Parking",
+        "visibleSeconds": 12.6,
+        "visible": "Clic sur Déplacer pour Parking Mairie, sélection de Parking et validation, le poste rejoint le secteur Parking",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 15.5,
+        "spokenSeconds": 15.8,
         "spoken": "Le bar de la Grande Scène et l'accueil du Chapiteau restent dans Autres postes.",
         "visibleSeconds": 15.5,
-        "visible": "La section Autres postes n'affiche plus que Bar Grande Scène et Accueil Chapiteau",
+        "visible": "Affichage de la liste Autres postes contenant uniquement Bar Grande Scène et Accueil Chapiteau",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +37,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix claire, posée et bien articulée, parfaitement synchronisée avec les manipulations à l'écran."
+      "observation": "Voix de synthèse claire, posée et naturelle, parfaitement synchronisée avec les interactions à l'écran."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

@@ -1,0 +1,111 @@
+{
+  "model": "gemini-3.8-flash",
+  "promptVersion": 2,
+  "auditedAt": "2026-12-23T16:14:02.430Z",
+  "revalidatedAt": "2026-12-23T16:14:02.431Z",
+  "source": "actual final MP4 audio",
+  "videoSha256": "c7c65416b1d1bc8e891c03c9a34c72f49a19f3cf4bc57a1198d4d0537d4c8d59",
+  "note": "Independent multilingual ASR evidence, reused only for identical audio/text and audit instructions; not a full audiovisual or voice-quality validation",
+  "segments": [
+    {
+      "id": "hook",
+      "audioSha256": "bd252698a4af0f365072b29659c762997b6b1dd0fe41d3c9bb2ef3982ede6426",
+      "recognized": "Tu tiens une permanence régulière, mais tu ne pourras plus venir ? Préviens l'équipe en une fois, sans annuler tes dates une par une.",
+      "expected": "Tu tiens une permanence régulière, mais tu ne pourras plus venir ? Préviens l’équipe en une fois, sans annuler tes dates une par une.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "situation",
+      "audioSha256": "9a19af234fedbda2e8d3d843222e5f2ecff7dabadbddc916b3d746957f732d92",
+      "recognized": "Léa vient à l'épicerie le deuxième jeudi du mois. À partir d'avril, elle ne pourra plus. Elle ouvre la page de toutes ses inscriptions avec son lien personnel. Elle descend jusqu'à Tes absences.",
+      "expected": "Léa vient à l’épicerie le deuxième jeudi du mois. À partir d’avril, elle ne pourra plus. Elle ouvre la page de toutes ses inscriptions, avec son lien personnel. Elle descend jusqu’à Tes absences.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "range",
+      "audioSha256": "59ef41026ca98c2a7060ab4966a5497fc647956df2ed78f1468fac9cf5756259",
+      "recognized": "Elle choisit indiquer une absence, elle met le premier avril puis le trente juin, la fin de la saison. Aucun motif n'est demandé.",
+      "expected": "Elle choisit Indiquer une absence. Elle met le premier avril, puis le trente juin, la fin de la saison. Aucun motif n’est demandé.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "preview",
+      "audioSha256": "d7f374c583f7035c8080934e13d7a6bae8b21424303dfaded15da9ea97ad00b0",
+      "recognized": "Avant de confirmer, elle voit ce qui sera annulé : ses dates d'avril, de mai et de juin. C'est bien cela. Elle confirme l'absence.",
+      "expected": "Avant de confirmer, elle voit ce qui sera annulé : ses dates d’avril, de mai et de juin. C’est bien cela. Elle confirme l’absence.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "result",
+      "audioSha256": "b05e03cf38d2aa495b3054cafbe552a57f6730c45520186c2fbc6cba5c82d583",
+      "recognized": "L'organisation est prévenue et ses places peuvent être reprises. Léa garde ses dates de janvier, de février et de mars.",
+      "expected": "L’organisation est prévenue, et ces places peuvent être reprises. Léa garde ses dates de janvier, de février et de mars.",
+      "wordErrorRate": 0.047619047619047616,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "relay",
+      "audioSha256": "d875adf4633aa10d9b470ed9d0fa3224b6314a57d677c401c914701668b4bb49",
+      "recognized": "Nicolas, lui, doit arrêter dès maintenant et Sarah veut bien le remplacer. Sur la carte de sa permanence, il choisit passer la série à quelqu'un d'autre. Il écrit l'adresse de Sarah et envoie la proposition. Tant qu'elle n'a pas accepté, les dates restent à lui.",
+      "expected": "Nicolas, lui, doit arrêter dès maintenant, et Sarah veut bien le remplacer. Sur la carte de sa permanence, il choisit Passer la série à quelqu’un d’autre. Il écrit l’adresse de Sarah et envoie la proposition. Tant qu’elle n’a pas accepté, les dates restent à lui.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "offer",
+      "audioSha256": "bc7671faed1798f50f81f4f2baeed33ddbbcd0c7571508535625b764ee3cc39c",
+      "recognized": "Sarah reçoit un e-mail. Elle ouvre la proposition sans créer de compte. Elle voit toutes les dates qui passeraient à elle",
+      "expected": "Sarah reçoit un email. Elle ouvre la proposition, sans créer de compte. Elle voit toutes les dates qui passeraient à elle.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "accept",
+      "audioSha256": "822874b877b2cb5d67e43e52eb3531e3a4c37db089a61c6502fc5d87487dc5fa",
+      "recognized": "Elle indique son nom, puis regarde ce qui se passera. Tout lui convient, elle accepte.",
+      "expected": "Elle indique son nom, puis regarde ce qui se passera. Tout lui convient : elle accepte.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "done",
+      "audioSha256": "0083bfe1e01034001308a99f31dc55a5304ff889a560f23d2db126c9c6f6641f",
+      "recognized": "C'est fait. Toutes les dates sont à Sarah. Les places n'ont jamais été libérées entre les deux.",
+      "expected": "C’est fait, toutes les dates sont à Sarah. Les places n’ont jamais été libérées entre les deux.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "outro",
+      "audioSha256": "5fe4025b8f88c15400d70947a89c7eb144105aa19638e194aae642a99edbc0ec",
+      "recognized": "Retiens la différence. Une absence, libère tes dates. Une passation, les confie à quelqu'un. Merci de prévenir l'équipe.",
+      "expected": "Retiens la différence : une absence libère tes dates, une passation les confie à quelqu’un. Merci de prévenir l’équipe !",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    }
+  ]
+}

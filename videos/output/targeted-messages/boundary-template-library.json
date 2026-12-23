@@ -1,0 +1,12 @@
+{
+  "anchor": "Pour partir d'un texte prêt à l'emploi, ouvrez les modèles de",
+  "windowStart": 59.992999999999995,
+  "result": {
+    "found": true,
+    "startSeconds": 15.24,
+    "wordsHeard": "Pour"
+  },
+  "onset": 75.23299999999999,
+  "proposedCut": 74.99293750000001,
+  "note": "Proposal only; recut then independently audit before capture"
+}

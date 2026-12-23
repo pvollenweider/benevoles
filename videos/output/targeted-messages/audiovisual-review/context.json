@@ -1,34 +1,34 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-16T11:58:24.448Z",
-  "videoSha256": "f1cccbb5d152e31b841f71455562141317f529c7406e5fbed4a80cc545500a16",
+  "reviewedAt": "2026-12-23T13:21:28.497Z",
+  "videoSha256": "b2299c0e48199c7a86abc5be8fa37c665db4cd1ed6a62515f69631b00d5f2ffe",
   "promptSha256": "41a9d7f68d35eea1b4b99147ef12a1791d58721a8028b59f3c752df09d48e6b0",
-  "clipSha256": "303c299239d5037b4a98fbc3bda52bf7984535f520a39db0a1e55442b5ec636f",
+  "clipSha256": "34e0fdb0c8752c5b01e2cadccc3ed4d00bb2ccf51487380b53d26dcc2ba44057",
   "scene": "context",
   "review": {
-    "heardOpening": "Un modèle contenant créneau ne convient pas",
+    "heardOpening": "Un modèle contenant créneau",
     "checkpoints": [
       {
-        "spokenSeconds": 5.4,
-        "spoken": "Si nous choisissons ce public",
+        "spokenSeconds": 5.7,
+        "spoken": "Si nous choisissons ce public, l'erreur explique pourquoi le texte n'est pas prêt à partir",
         "visibleSeconds": 6,
-        "visible": "Sélection de l'option 'Tous les bénévoles inscrits' affichant les messages d'erreur en rouge",
+        "visible": "Sélection de l'option « Tous les bénévoles inscrits » et affichage des messages d'erreur en rouge autour de l'objet et du message",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 7.3,
-        "spoken": "l'erreur explique pourquoi le texte n'est pas prêt à partir",
-        "visibleSeconds": 7.3,
-        "visible": "Affichage de la notice d'erreur rouge indiquant la restriction d'usage des variables de créneau et poste",
+        "spokenSeconds": 10.7,
+        "spoken": "Revenons à un seul créneau",
+        "visibleSeconds": 10.9,
+        "visible": "Sélection du bouton radio « Les bénévoles d'un créneau » et disparition des erreurs",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 9.8,
-        "spoken": "Revenons à un seul créneau.",
-        "visibleSeconds": 10.3,
-        "visible": "Sélection à nouveau du bouton radio 'Les bénévoles d'un créneau'",
+        "spokenSeconds": 14.5,
+        "spoken": "garder seulement prénom et événement",
+        "visibleSeconds": 14.5,
+        "visible": "Plan stable sur le formulaire d'envoi de message illustrant le texte et les balises",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +37,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix claire, posée et bien synchronisée avec les actions affichées."
+      "observation": "Voix masculine claire, posée et bien articulée, parfaitement synchronisée avec les actions visibles."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

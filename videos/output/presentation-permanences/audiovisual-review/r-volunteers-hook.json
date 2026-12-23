@@ -1,0 +1,28 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T12:11:05.381Z",
+  "videoSha256": "b92536363bbd97d2dd4456f222b61c2b09180b28f91aa11a14a2c160ccf6299d",
+  "promptSha256": "f0799317cf2dff72d2a5b62a32be46a25e80c5df7e7ebf6b10ba18585c7469bb",
+  "clipSha256": "741d6bf50ef7a3b72af5676ab269609faff8e1ca0fd70306c5870be0e1bc1f12",
+  "scene": "r-volunteers-hook",
+  "review": {
+    "heardOpening": "Et les bénévoles",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0,
+        "spoken": "Et les bénévoles, ils s'y retrouvent ?",
+        "visibleSeconds": 0,
+        "visible": "Encart noir au centre avec le texte « Et les bénévoles ? Un lien, un bouton par mois », qui disparaît ensuite pour laisser place à la page de configuration",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix d'accroche vive, claire et bien articulée, parfaitement synchronisée avec l'animation textuelle."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

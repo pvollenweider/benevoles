@@ -1,0 +1,57 @@
+{
+  "model": "gemini-3.8-flash-tts",
+  "voice": "Kore",
+  "generatedAt": "2026-12-23T15:55:30.707Z",
+  "segments": {
+    "hook": {
+      "file": "audio/hook.wav",
+      "durationMs": 7337,
+      "generationSha256": "c013eb38480a98ed72d28974028c53577527a4f9cfe55b87aee43b721f52df39"
+    },
+    "situation": {
+      "file": "audio/situation.wav",
+      "durationMs": 11321,
+      "generationSha256": "c013eb38480a98ed72d28974028c53577527a4f9cfe55b87aee43b721f52df39"
+    },
+    "range": {
+      "file": "audio/range.wav",
+      "durationMs": 8693,
+      "generationSha256": "c013eb38480a98ed72d28974028c53577527a4f9cfe55b87aee43b721f52df39"
+    },
+    "preview": {
+      "file": "audio/preview.wav",
+      "durationMs": 7730,
+      "generationSha256": "c013eb38480a98ed72d28974028c53577527a4f9cfe55b87aee43b721f52df39"
+    },
+    "result": {
+      "file": "audio/result.wav",
+      "durationMs": 7207,
+      "generationSha256": "c013eb38480a98ed72d28974028c53577527a4f9cfe55b87aee43b721f52df39"
+    },
+    "relay": {
+      "file": "audio/relay.wav",
+      "durationMs": 14895,
+      "generationSha256": "c013eb38480a98ed72d28974028c53577527a4f9cfe55b87aee43b721f52df39"
+    },
+    "offer": {
+      "file": "audio/offer.wav",
+      "durationMs": 6693,
+      "generationSha256": "c013eb38480a98ed72d28974028c53577527a4f9cfe55b87aee43b721f52df39"
+    },
+    "accept": {
+      "file": "audio/accept.wav",
+      "durationMs": 4890,
+      "generationSha256": "c013eb38480a98ed72d28974028c53577527a4f9cfe55b87aee43b721f52df39"
+    },
+    "done": {
+      "file": "audio/done.wav",
+      "durationMs": 5097,
+      "generationSha256": "c013eb38480a98ed72d28974028c53577527a4f9cfe55b87aee43b721f52df39"
+    },
+    "outro": {
+      "file": "audio/outro.wav",
+      "durationMs": 7446,
+      "generationSha256": "c013eb38480a98ed72d28974028c53577527a4f9cfe55b87aee43b721f52df39"
+    }
+  }
+}

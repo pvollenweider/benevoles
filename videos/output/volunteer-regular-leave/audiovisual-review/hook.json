@@ -1,0 +1,36 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T16:11:27.376Z",
+  "videoSha256": "c7c65416b1d1bc8e891c03c9a34c72f49a19f3cf4bc57a1198d4d0537d4c8d59",
+  "promptSha256": "3ae56fb2d3a164800991bf25ea9dc887bcf73874b81468babe18b32a92145314",
+  "clipSha256": "9c8192242534fd10911806f04e91f9e37c8e5a13c513f5ca169e67441763a922",
+  "scene": "hook",
+  "review": {
+    "heardOpening": "Tu tiens une permanence régulière",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0,
+        "spoken": "Tu tiens une permanence régulière, mais tu ne pourras plus venir ?",
+        "visibleSeconds": 0,
+        "visible": "Titre superposé « Ne plus pouvoir tenir sa permanence - Une absence, ou une passation »",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 3.4,
+        "spoken": "Préviens l’équipe en une fois, sans annuler tes dates une par une.",
+        "visibleSeconds": 3,
+        "visible": "Affichage de la page « Toutes mes inscriptions » montrant le prochain créneau et les options de calendrier",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix off féminine naturelle, chaleureuse et fluide, bien synchronisée avec l'animation d'introduction."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

@@ -1,34 +1,34 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-12T01:23:59.222Z",
-  "videoSha256": "22900478a697f7eeecdb4aa42ddeb22c69c41fd4b487755fa372fe7a8f3f0c1a",
+  "reviewedAt": "2026-12-23T12:28:46.044Z",
+  "videoSha256": "03f39a553762c8035da370843393877328acc5faae065354ab158f3d83141d5e",
   "promptSha256": "92cde6278979a00a50e7e7e694b630f93d52ef83d2bdef5a143b8e474cce9ffd",
-  "clipSha256": "432928989e9a5ac51fb4a664aa677b478353285203f76758aa9e23cea17575a3",
+  "clipSha256": "9712e0bf2f08e94f730e662d994a3ca4eae07d98df3f9362cc9658c752a8f90b",
   "scene": "welcome",
   "review": {
     "heardOpening": "Dupliquer évite de reconstruire chaque année un événement",
     "checkpoints": [
       {
-        "spokenSeconds": 0.5,
-        "spoken": "Dupliquer évite de reconstruire chaque année un événement",
+        "spokenSeconds": 0,
+        "spoken": "Dupliquer évite de reconstruire chaque année un événement qui garde la même organisation.",
         "visibleSeconds": 0,
-        "visible": "Encart titre : 'Dupliquer l'événement de l'année précédente'",
+        "visible": "Titre 'Dupliquer l'événement de l'année précédente' affiché sur le tableau de bord de l'événement 'Fête du village de Montvert'.",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 4.7,
-        "spoken": "La copie reste un nouveau brouillon",
-        "visibleSeconds": 4.5,
-        "visible": "Affichage en plein écran du formulaire 'Dupliquer l'événement'",
+        "spokenSeconds": 4.8,
+        "spoken": "La copie reste un nouveau brouillon :",
+        "visibleSeconds": 5.5,
+        "visible": "Clic sur le menu d'actions '...' puis affichage de la page 'Dupliquer l'événement'.",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 6.7,
-        "spoken": "on gagne la structure sans mélanger les bénévoles",
-        "visibleSeconds": 6.7,
-        "visible": "Formulaire affichant les options 'Ce qui est copié' (créneaux, messages, etc.)",
+        "spokenSeconds": 6.8,
+        "spoken": "on gagne la structure sans mélanger les bénévoles ni l'historique de deux éditions.",
+        "visibleSeconds": 6.8,
+        "visible": "Formulaire de duplication affiché avec les options de structure cochées ('Les créneaux', 'Les messages et paramètres').",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +37,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix féminine claire, posée et parfaitement synchronisée avec la présentation."
+      "observation": "Voix off posée, claire et bien articulée, synchronisée avec l'affichage à l'écran."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

@@ -20,7 +20,7 @@ const batch40Public = ["LAST_MINUTE_CHANGES", "SHIFT_ELIGIBILITY_RULES", "MEMBER
 const attendancePublic = reference === "ATTENDANCE_CHECK_IN"
 const frontDeskPublic = reference === "FRONT_DESK_ACCESS"
 const batch41Public = process.env.VIDEO_PUBLIC_CAPTURE === "1"
-const publicOperator = batch41Public || frontDeskPublic || attendancePublic || batch40Public || ["BETA_ACCESS", "SECTORS", "SHIFT_SWAPS", "SECTOR_LEADERS", "PRIVACY_PERSONAL_LINKS", "WORKLOAD_PROTECTION", "ASSIGNMENT_PROPOSALS", "ASSIGNMENT_PUBLICATION", "VOLUNTEER_EVENT_AVAILABILITY", "EVENT_SIGNUP_PAGE_SETTINGS", "EVENT_VISIBILITY_REGISTRATION_WINDOW", "RECURRING_PRESENTATION"].includes(reference) || reference === "SHIFT_ROSTER_VISIBILITY" || (reference === "PLATFORM_INTERNAL_ADMINISTRATION" && process.env.VIDEO_OPERATOR_PUBLIC === "1") || (reference === "ORG_TEAM_PERMISSIONS" && process.env.VIDEO_PUBLIC_CAPTURE === "1")
+const publicOperator = batch41Public || frontDeskPublic || attendancePublic || batch40Public || ["BETA_ACCESS", "SECTORS", "SHIFT_SWAPS", "SECTOR_LEADERS", "PRIVACY_PERSONAL_LINKS", "WORKLOAD_PROTECTION", "ASSIGNMENT_PROPOSALS", "ASSIGNMENT_PUBLICATION", "VOLUNTEER_EVENT_AVAILABILITY", "EVENT_SIGNUP_PAGE_SETTINGS", "EVENT_VISIBILITY_REGISTRATION_WINDOW", "RECURRING_PRESENTATION", "VOLUNTEER_REGULAR_SIGNUP", "VOLUNTEER_REGULAR_LEAVE"].includes(reference) || reference === "SHIFT_ROSTER_VISIBILITY" || (reference === "PLATFORM_INTERNAL_ADMINISTRATION" && process.env.VIDEO_OPERATOR_PUBLIC === "1") || (reference === "ORG_TEAM_PERMISSIONS" && process.env.VIDEO_PUBLIC_CAPTURE === "1")
 const baseUrl = frontDeskPublic ? "https://formation-accueil.benevol.app" : attendancePublic ? "https://formation-jour-j.benevol.app" : batch41Public ? `https://${process.env.VIDEO_ORG ?? "default"}.benevol.app` : batch40Public ? `https://${reference === "LAST_MINUTE_CHANGES" ? "formation-imprevus" : "default"}.benevol.app` : publicOperator ? "https://www.benevol.app" : localBaseUrl
 const host = new URL(localBaseUrl).hostname
 if (host !== "localhost" && host !== "127.0.0.1" && host !== "::1") {
@@ -235,14 +235,13 @@ async function main() {
 
   // Native date controls also depend on Chromium's UI/process locale, not just
   // the context's Accept-Language. Keep French narration separate from this.
-  const batch22French = ["volunteer-org-registrations", "front-desk-access", "shift-roster-visibility", "beta-access", "sectors", "shift-swaps", "workload-protection", "assignment-proposals", "assignment-publication", "volunteer-event-availability", "volunteer-personal-registrations", "volunteer-calendar", "privacy-personal-links", "volunteer-discover-event", "volunteer-register-mobile", "volunteer-choose-shifts", "volunteer-form-recap", "volunteer-confirmation-errors", "volunteer-session-availability", "accessibility-keyboard-display", "org-email-settings", "org-public-identity", "org-team-permissions", "org-timezone-charter", "organization-activity-log", "email-delivery-failures", "data-exports-archives", "global-search", "platform-internal-administration", "members-management", "members-import", "members-invitations", "members-duplicates-merge", "members-reminders", "volunteer-hours-certificate", "volunteer-badges", "registrations-management", "registrations-place-member", "organizer-monitor-followup", "staffing-gaps", "sector-leaders", "attendance-check-in", "last-minute-changes", "message-templates", "targeted-messages", "reminders-changes", "shift-create-edit-detail", "shift-create-series", "shift-eligibility-rules", "shift-night-dst", "shift-timeline-quick-actions", "shift-waitlist-offer", "shifts-roles-views", "shift-recurrence", "shift-approval", "event-duplicate", "event-archive-delete", "event-milestones", "event-program-pages-qr", "event-questions", "event-reports", "event-visibility-registration-window", "event-activity-log", "admin-navigation", "admin-features-tour", "masterclass-03-first-steps", "event-create-blank", "event-create-template", "organizer-create-publish", "event-review-publish"].includes(slug)
-  const questionsFrenchLauncher = (batch22French || ["event-questions", "volunteer-hours-certificate", "admin-navigation", "volunteer-confirmation-errors", "members-import", "data-exports-archives"].includes(slug)) && process.platform === "darwin"
-  const chromium1255French = ["volunteer-calendar", "assignment-proposals", "last-minute-changes"].includes(slug)
-  const frenchChromiumRevision = chromium1255French ? "1255" : batch22French || slug === "members-import" ? "1254" : "1243"
+  const batch22French = ["volunteer-regular-signup", "volunteer-regular-leave", "volunteer-org-registrations", "front-desk-access", "shift-roster-visibility", "beta-access", "sectors", "shift-swaps", "workload-protection", "assignment-proposals", "assignment-publication", "volunteer-event-availability", "volunteer-personal-registrations", "volunteer-calendar", "privacy-personal-links", "volunteer-discover-event", "volunteer-register-mobile", "volunteer-choose-shifts", "volunteer-form-recap", "volunteer-confirmation-errors", "volunteer-session-availability", "accessibility-keyboard-display", "org-email-settings", "org-public-identity", "org-team-permissions", "org-timezone-charter", "organization-activity-log", "email-delivery-failures", "data-exports-archives", "global-search", "platform-internal-administration", "members-management", "members-import", "members-invitations", "members-duplicates-merge", "members-reminders", "volunteer-hours-certificate", "volunteer-badges", "registrations-management", "registrations-place-member", "organizer-monitor-followup", "staffing-gaps", "sector-leaders", "attendance-check-in", "last-minute-changes", "message-templates", "targeted-messages", "reminders-changes", "shift-create-edit-detail", "shift-create-series", "shift-eligibility-rules", "shift-night-dst", "shift-timeline-quick-actions", "shift-waitlist-offer", "shifts-roles-views", "shift-recurrence", "shift-approval", "event-duplicate", "event-archive-delete", "event-milestones", "event-program-pages-qr", "event-questions", "event-reports", "event-visibility-registration-window", "event-activity-log", "admin-navigation", "admin-features-tour", "masterclass-03-first-steps", "event-create-blank", "event-create-template", "organizer-create-publish", "event-review-publish"].includes(slug)
+  const questionsFrenchLauncher = (batch22French || ["presentation-permanences", "event-questions", "volunteer-hours-certificate", "admin-navigation", "volunteer-confirmation-errors", "members-import", "data-exports-archives"].includes(slug)) && process.platform === "darwin"
+  const frenchChromiumRevision = "1259"
   if (questionsFrenchLauncher && chromium.executablePath() !== `/Users/pol/Library/Caches/ms-playwright/chromium-${frenchChromiumRevision}/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`) throw new Error("Questions French launcher must be reverified against the current Playwright Chromium binary")
   const browser = await launchVideoBrowser(chromium, {
     headless: true,
-    ...(questionsFrenchLauncher ? { executablePath: path.resolve(chromium1255French ? "videos/tools/chromium-fr-volunteer-calendar.sh" : batch22French || slug === "members-import" ? "videos/tools/chromium-fr-members-import.sh" : "videos/tools/chromium-fr-questions.sh") } : {}),
+    ...(questionsFrenchLauncher ? { executablePath: path.resolve("videos/tools/chromium-fr-recurrence.sh") } : {}),
     args: ["--lang=fr-FR"],
     env: { ...process.env, LANG: (batch22French || ["members-import", "privacy-personal-links"].includes(slug)) ? "fr_CH.UTF-8" : "fr_FR.UTF-8", LC_ALL: (batch22French || ["members-import", "privacy-personal-links"].includes(slug)) ? "fr_CH.UTF-8" : "fr_FR.UTF-8" },
   }, localBaseUrl)
@@ -331,7 +330,7 @@ async function main() {
     try {
       await action(at)
     } catch (error) {
-      if (["volunteer-calendar", "privacy-personal-links", "volunteer-confirmation-errors", "event-program-pages-qr", "org-email-settings", "front-desk-access", "beta-access", "sectors", "shift-swaps", "workload-protection", "assignment-proposals", "assignment-publication", "volunteer-event-availability", "members-management", "members-import", "members-invitations", "members-duplicates-merge", "members-reminders", "volunteer-hours-certificate", "volunteer-badges", "registrations-management", "registrations-place-member", "organizer-monitor-followup", "staffing-gaps", "sector-leaders", "attendance-check-in", "last-minute-changes", "message-templates", "targeted-messages", "reminders-changes", "shift-create-edit-detail", "shift-create-series", "shift-eligibility-rules", "shift-night-dst", "shift-timeline-quick-actions", "shift-waitlist-offer", "shifts-roles-views", "shift-recurrence", "shift-approval"].includes(slug)) {
+      if (["volunteer-regular-signup", "volunteer-regular-leave", "volunteer-calendar", "privacy-personal-links", "volunteer-confirmation-errors", "event-program-pages-qr", "org-email-settings", "front-desk-access", "beta-access", "sectors", "shift-swaps", "workload-protection", "assignment-proposals", "assignment-publication", "volunteer-event-availability", "members-management", "members-import", "members-invitations", "members-duplicates-merge", "members-reminders", "volunteer-hours-certificate", "volunteer-badges", "registrations-management", "registrations-place-member", "organizer-monitor-followup", "staffing-gaps", "sector-leaders", "attendance-check-in", "last-minute-changes", "message-templates", "targeted-messages", "reminders-changes", "shift-create-edit-detail", "shift-create-series", "shift-eligibility-rules", "shift-night-dst", "shift-timeline-quick-actions", "shift-waitlist-offer", "shifts-roles-views", "shift-recurrence", "shift-approval"].includes(slug)) {
         await mkdir(path.join(dir, "review"), { recursive: true })
         await page.screenshot({ path: path.join(dir, "review", "rehearsal-failure.png") }).catch(() => {})
         await writeFile(path.join(dir, "review", "rehearsal-failure.json"), JSON.stringify({ scene: id, url: page.url(), elapsedMs: Math.round(performance.now() - startedAt), error: String(error), purpose: rehearsal ? "rehearsal" : "narration-timed" }, null, 2))
@@ -380,7 +379,7 @@ async function main() {
       await settle(page)
       const heading = page.getByRole("heading", { level: 1, name: "Fête du village de Montvert" })
       if (!(await heading.isVisible())) throw new Error("Demo event not found; run scripts/seed-demo.ts on the local database first")
-    } else if (slug !== "volunteer-form-recap" && slug !== "volunteer-confirmation-errors") {
+    } else if (slug !== "volunteer-form-recap" && slug !== "volunteer-confirmation-errors" && !slug.startsWith("volunteer-regular-")) {
       await page.goto(`${baseUrl}/admin/login`)
       await page.getByLabel("Email").fill(slug === "platform-internal-administration" ? "video.operator.platform@example.org" : slug === "privacy-personal-links" ? "video.privacy.a.owner@example.org" : slug === "last-minute-changes" ? "video.last-minute.owner@example.org" : slug === "organization-activity-log" ? "video.org-activity.owner@example.org" : slug === "data-exports-archives" ? "video.exports.owner@example.org" : betaSlugs.includes(slug) ? (await import("../lib/record-beta-features")).BETA_OWNER_EMAIL : slug === "workload-protection" ? (await import("../lib/record-workload-protection")).WORKLOAD_OWNER_EMAIL : slug === "assignment-proposals" ? (await import("../lib/record-assignment-proposals")).PROPOSALS_OWNER_EMAIL : slug === "assignment-publication" ? (await import("../lib/record-assignment-publication")).PUBLICATION_OWNER_EMAIL : slug === "volunteer-event-availability" ? (await import("../lib/record-volunteer-event-availability")).VOLUNTEER_AVAILABILITY_OWNER_EMAIL : slug === "event-signup-page-settings" ? (await import("../lib/record-signup-page-settings")).SIGNUP_SETTINGS_OWNER_EMAIL : slug === "presentation-permanences" ? (await import("../lib/record-recurring-presentation")).REPAIR_OWNER_EMAIL : videoAdminEmail())
       await page.getByLabel("Mot de passe").fill(process.env.ORG_ADMIN_PASSWORD ?? "e2e-org-admin-password")
@@ -558,6 +557,10 @@ async function main() {
 
     if (slug === "volunteer-org-registrations") {
       await (await import("../lib/record-org-registrations")).recordOrgRegistrations({ page, mailbox: mailpitBase, scene, tap })
+    } else if (slug === "volunteer-regular-signup" || slug === "volunteer-regular-leave") {
+      const regular = await import("../lib/record-regular-volunteer")
+      const tools = { page, title: manifest.title, mailbox: mailpitBase, scene, tap, fill: fillVisibly }
+      await (slug === "volunteer-regular-signup" ? regular.recordRegularSignup(tools) : regular.recordRegularLeave(tools))
     } else if (slug === "shift-roster-visibility") {
       await (await import("../lib/record-shift-roster")).recordShiftRoster({ page, base: baseUrl, dir, scene, tap, settle, fill: fillVisibly })
     } else if (betaSlugs.includes(slug)) {
@@ -2969,6 +2972,7 @@ async function main() {
         })
         await scene("maintain", async at => {
           await page.goto(templatesUrl); await settle(page)
+          await at("Ouvrez Modifier")
           await tap(page, page.getByRole("button", { name: `Modifier le modèle « ${modelName} »`, exact: true }))
           await writeField(page.getByLabel(/^Nom du modèle(?: \*)?$/), modelName + " — équipe")
           await tap(page, page.getByRole("button", { name: "Enregistrer", exact: true }))
@@ -4827,10 +4831,15 @@ async function main() {
       await scene("statuses", async (at) => {
         const status = page.getByLabel("Statut")
         await status.scrollIntoViewIfNeeded()
+        // The open native menu is never part of the capture: each status is chosen while it is
+        // described, and its field shows it.
         await at("Brouillon signifie invisible au public")
-        await tap(page, status)
+        await saveVisibility(() => status.selectOption("draft"))
+        await at("Publié rend la page accessible")
+        await saveVisibility(() => status.selectOption("published"))
+        await at("Archivé conserve les données")
+        await saveVisibility(() => status.selectOption("archived"))
         await at("Un événement ne peut passer à Publié")
-        await page.keyboard.press("Escape")
         await saveVisibility(() => status.selectOption("published"))
         await page.getByText(/Un événement ne peut être publié qu'avec au moins un créneau/).scrollIntoViewIfNeeded()
       })
@@ -4881,9 +4890,6 @@ async function main() {
         const status = page.getByLabel("Statut")
         await status.scrollIntoViewIfNeeded()
         await at("Après l’événement")
-        await tap(page, status)
-        await at("Fermer les inscriptions suffit")
-        await page.keyboard.press("Escape")
         await saveVisibility(() => status.selectOption("archived"))
         await at(0.70)
         await page.goto(`${baseUrl}/admin/events`); await settle(page)
@@ -4891,7 +4897,9 @@ async function main() {
 
       await scene("result", async (at) => {
         await page.getByRole("heading", { name: "Événements" }).waitFor()
-        await at(0.44)
+        // Archived events are folded away (#1634).
+        await at(0.80)
+        await tap(page, page.getByRole("button", { name: /Événements archivés/ }))
         await page.getByRole("link", { name: "Fête du village de Montvert" }).first().scrollIntoViewIfNeeded()
       })
     } else if (slug === "event-review-publish") {
@@ -5471,7 +5479,7 @@ async function main() {
         await page.getByRole("textbox", { name: "Prénom", exact: true }).fill("Alex")
         await page.getByRole("textbox", { name: "Nom", exact: true }).fill("Martin")
         await page.getByRole("textbox", { name: "Email", exact: true }).fill("alex.martin@example.org")
-        const charter = page.locator("label").filter({ hasText: "J'ai lu et j'accepte" }).getByRole("checkbox")
+        const charter = page.getByRole("checkbox", { name: /convention des bénévoles/ })
         await tap(page, charter)
         const privacy = page.getByRole("checkbox", { name: /^J'accepte que l'association qui organise cet événement/ })
         await tap(page, privacy)
@@ -5529,7 +5537,7 @@ async function main() {
         await at("L’application analyse les colonnes")
         await tap(page, page.getByRole("button", { name: "Analyser le fichier" }))
         await page.getByText("Analyse du fichier, rien n'est encore enregistré.").waitFor()
-        await at(0.96) /* mid-sentence: let the complete analysis explanation finish before confirmation */
+        await at(0.86) /* mid-sentence: « avant confirmation », with time to import and show the list */
         await tap(page, page.getByRole("button", { name: "Importer 12 membres" }))
         await page.getByText(/Import terminé :/).waitFor()
         await tap(page, page.getByRole("button").filter({ hasText: /^Fermer$/ }))

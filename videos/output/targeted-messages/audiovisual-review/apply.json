@@ -1,42 +1,42 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-16T11:58:13.918Z",
-  "videoSha256": "f1cccbb5d152e31b841f71455562141317f529c7406e5fbed4a80cc545500a16",
+  "reviewedAt": "2026-12-23T13:21:14.083Z",
+  "videoSha256": "b2299c0e48199c7a86abc5be8fa37c665db4cd1ed6a62515f69631b00d5f2ffe",
   "promptSha256": "f0bf28942702ed3bb7d2de52c8f7f6e91f1144fec4bedf584c13bf9320123a87",
-  "clipSha256": "9952b7245c9e00e6985784a81e3c3ec9149781ef10b0cb8d4826b337c9587d56",
+  "clipSha256": "ffe11d34107f17dfad7267830cfb19fa8c7eb7c877a4fa6b2264c971d3ff6484",
   "scene": "apply",
   "review": {
     "heardOpening": "De retour dans le message, voici une première version",
     "checkpoints": [
       {
-        "spokenSeconds": 1.5,
+        "spokenSeconds": 2.2,
         "spoken": "voici une première version écrite à la main",
-        "visibleSeconds": 2,
-        "visible": "Saisie du texte dans les champs Objet et Message",
+        "visibleSeconds": 2.5,
+        "visible": "Saisie manuelle du texte dans les champs Objet et Message",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 6.5,
+        "spokenSeconds": 8.1,
         "spoken": "il faut cliquer sur Utiliser ce modèle",
-        "visibleSeconds": 8.5,
-        "visible": "Sélection du modèle dans la liste puis clic sur le bouton Utiliser ce modèle",
+        "visibleSeconds": 9.5,
+        "visible": "Clic sur le bouton Utiliser ce modèle et remplacement de l'objet et du texte",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 13,
+        "spokenSeconds": 15.6,
         "spoken": "Rétablir le texte précédent récupère votre version",
-        "visibleSeconds": 13.5,
-        "visible": "Clic sur Rétablir le texte précédent et réapparition de la version saisie manuellement",
+        "visibleSeconds": 15.2,
+        "visible": "Clic sur Rétablir le texte précédent et restauration du message écrit à la main",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 17.5,
+        "spokenSeconds": 20.2,
         "spoken": "puis choisissons un créneau",
-        "visibleSeconds": 18,
-        "visible": "Sélection des bénévoles d'un créneau puis choix du créneau Buvette",
+        "visibleSeconds": 20,
+        "visible": "Sélection de l'option Les bénévoles d'un créneau et choix de la plage horaire",
         "sync": "aligned",
         "severity": "none"
       }
@@ -45,7 +45,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix masculine claire, naturelle, bien rythmée et parfaitement intelligible."
+      "observation": "Voix claire, posée et bien articulée, parfaitement synchronisée avec les manipulations à l'écran."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

@@ -1,0 +1,298 @@
+{
+  "video": "volunteer-regular-signup",
+  "source": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/volunteer-regular-signup.mp4",
+  "sourceSha256": "86181dc2d42575e6194235aa5ef358bdf913791524b29e846324425780fa749a",
+  "capturePurpose": "narration-timed",
+  "extractedAt": "2026-12-23T16:11:18.718Z",
+  "note": "Six actual MP4 frames per scene, including chapter start, midpoint and end; not a full audiovisual verification",
+  "frames": [
+    {
+      "scene": "hook",
+      "fraction": 0.1,
+      "seconds": 0.8084,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/hook-10.png"
+    },
+    {
+      "scene": "hook",
+      "fraction": 0.25,
+      "seconds": 1.685,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/hook-25.png"
+    },
+    {
+      "scene": "hook",
+      "fraction": 0.45,
+      "seconds": 2.8538,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/hook-45.png"
+    },
+    {
+      "scene": "hook",
+      "fraction": 0.6,
+      "seconds": 3.7304,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/hook-60.png"
+    },
+    {
+      "scene": "hook",
+      "fraction": 0.85,
+      "seconds": 5.1914,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/hook-85.png"
+    },
+    {
+      "scene": "hook",
+      "fraction": 0.95,
+      "seconds": 5.7758,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/hook-end.png"
+    },
+    {
+      "scene": "choose",
+      "fraction": 0.07694280584765324,
+      "seconds": 7.12,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/choose-8.png"
+    },
+    {
+      "scene": "choose",
+      "fraction": 0.25,
+      "seconds": 8.4695,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/choose-25.png"
+    },
+    {
+      "scene": "choose",
+      "fraction": 0.45,
+      "seconds": 10.0291,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/choose-45.png"
+    },
+    {
+      "scene": "choose",
+      "fraction": 0.6,
+      "seconds": 11.198799999999999,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/choose-60.png"
+    },
+    {
+      "scene": "choose",
+      "fraction": 0.85,
+      "seconds": 13.148299999999999,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/choose-85.png"
+    },
+    {
+      "scene": "choose",
+      "fraction": 0.9615285970761733,
+      "seconds": 14.018,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/choose-end.png"
+    },
+    {
+      "scene": "option",
+      "fraction": 0.05160846378806124,
+      "seconds": 15.37,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/option-5.png"
+    },
+    {
+      "scene": "option",
+      "fraction": 0.25,
+      "seconds": 17.6765,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/option-25.png"
+    },
+    {
+      "scene": "option",
+      "fraction": 0.45,
+      "seconds": 20.0017,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/option-45.png"
+    },
+    {
+      "scene": "option",
+      "fraction": 0.6,
+      "seconds": 21.7456,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/option-60.png"
+    },
+    {
+      "scene": "option",
+      "fraction": 0.85,
+      "seconds": 24.652099999999997,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/option-85.png"
+    },
+    {
+      "scene": "option",
+      "fraction": 0.9741957681059694,
+      "seconds": 26.096,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/option-end.png"
+    },
+    {
+      "scene": "email",
+      "fraction": 0.06805807622504537,
+      "seconds": 27.449,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/email-7.png"
+    },
+    {
+      "scene": "email",
+      "fraction": 0.25,
+      "seconds": 29.053,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/email-25.png"
+    },
+    {
+      "scene": "email",
+      "fraction": 0.45,
+      "seconds": 30.816200000000002,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/email-45.png"
+    },
+    {
+      "scene": "email",
+      "fraction": 0.6,
+      "seconds": 32.1386,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/email-60.png"
+    },
+    {
+      "scene": "email",
+      "fraction": 0.85,
+      "seconds": 34.3426,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/email-85.png"
+    },
+    {
+      "scene": "email",
+      "fraction": 0.9659709618874773,
+      "seconds": 35.365,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/email-end.png"
+    },
+    {
+      "scene": "panel",
+      "fraction": 0.05003335557038025,
+      "seconds": 36.716,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/panel-5.png"
+    },
+    {
+      "scene": "panel",
+      "fraction": 0.25,
+      "seconds": 39.114,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/panel-25.png"
+    },
+    {
+      "scene": "panel",
+      "fraction": 0.45,
+      "seconds": 41.5124,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/panel-45.png"
+    },
+    {
+      "scene": "panel",
+      "fraction": 0.6,
+      "seconds": 43.3112,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/panel-60.png"
+    },
+    {
+      "scene": "panel",
+      "fraction": 0.85,
+      "seconds": 46.3092,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/panel-85.png"
+    },
+    {
+      "scene": "panel",
+      "fraction": 0.9749833222148099,
+      "seconds": 47.808,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/panel-end.png"
+    },
+    {
+      "scene": "dates",
+      "fraction": 0.059814574818064,
+      "seconds": 49.16,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/dates-6.png"
+    },
+    {
+      "scene": "dates",
+      "fraction": 0.25,
+      "seconds": 51.06775,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/dates-25.png"
+    },
+    {
+      "scene": "dates",
+      "fraction": 0.45,
+      "seconds": 53.073949999999996,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/dates-45.png"
+    },
+    {
+      "scene": "dates",
+      "fraction": 0.6,
+      "seconds": 54.5786,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/dates-60.png"
+    },
+    {
+      "scene": "dates",
+      "fraction": 0.85,
+      "seconds": 57.086349999999996,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/dates-85.png"
+    },
+    {
+      "scene": "dates",
+      "fraction": 0.970092712590968,
+      "seconds": 58.291,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/dates-end.png"
+    },
+    {
+      "scene": "reminders",
+      "fraction": 0.055086301872934264,
+      "seconds": 59.643,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/reminders-6.png"
+    },
+    {
+      "scene": "reminders",
+      "fraction": 0.25,
+      "seconds": 61.766,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/reminders-25.png"
+    },
+    {
+      "scene": "reminders",
+      "fraction": 0.45,
+      "seconds": 63.9444,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/reminders-45.png"
+    },
+    {
+      "scene": "reminders",
+      "fraction": 0.6,
+      "seconds": 65.5782,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/reminders-60.png"
+    },
+    {
+      "scene": "reminders",
+      "fraction": 0.85,
+      "seconds": 68.3012,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/reminders-85.png"
+    },
+    {
+      "scene": "reminders",
+      "fraction": 0.9724568490635329,
+      "seconds": 69.635,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/reminders-end.png"
+    },
+    {
+      "scene": "outro",
+      "fraction": 0.09657170449058426,
+      "seconds": 70.986,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/outro-10.png"
+    },
+    {
+      "scene": "outro",
+      "fraction": 0.25,
+      "seconds": 71.93925,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/outro-25.png"
+    },
+    {
+      "scene": "outro",
+      "fraction": 0.45,
+      "seconds": 73.18185000000001,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/outro-45.png"
+    },
+    {
+      "scene": "outro",
+      "fraction": 0.6,
+      "seconds": 74.1138,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/outro-60.png"
+    },
+    {
+      "scene": "outro",
+      "fraction": 0.85,
+      "seconds": 75.66705,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/outro-85.png"
+    },
+    {
+      "scene": "outro",
+      "fraction": 0.9517141477547079,
+      "seconds": 76.299,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-signup/review-frames/outro-end.png"
+    }
+  ]
+}

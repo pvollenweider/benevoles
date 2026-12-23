@@ -1,0 +1,370 @@
+{
+  "video": "volunteer-regular-leave",
+  "source": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/volunteer-regular-leave.mp4",
+  "sourceSha256": "c7c65416b1d1bc8e891c03c9a34c72f49a19f3cf4bc57a1198d4d0537d4c8d59",
+  "capturePurpose": "narration-timed",
+  "extractedAt": "2026-12-23T16:14:11.340Z",
+  "note": "Six actual MP4 frames per scene, including chapter start, midpoint and end; not a full audiovisual verification",
+  "frames": [
+    {
+      "scene": "hook",
+      "fraction": 0.08175500749420903,
+      "seconds": 0.749,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/hook-8.png"
+    },
+    {
+      "scene": "hook",
+      "fraction": 0.25,
+      "seconds": 1.98375,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/hook-25.png"
+    },
+    {
+      "scene": "hook",
+      "fraction": 0.45,
+      "seconds": 3.45155,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/hook-45.png"
+    },
+    {
+      "scene": "hook",
+      "fraction": 0.6,
+      "seconds": 4.5524,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/hook-60.png"
+    },
+    {
+      "scene": "hook",
+      "fraction": 0.85,
+      "seconds": 6.387149999999999,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/hook-85.png"
+    },
+    {
+      "scene": "hook",
+      "fraction": 0.9591224962528955,
+      "seconds": 7.188,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/hook-end.png"
+    },
+    {
+      "scene": "situation",
+      "fraction": 0.05298949041773381,
+      "seconds": 8.539,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/situation-5.png"
+    },
+    {
+      "scene": "situation",
+      "fraction": 0.25,
+      "seconds": 10.76975,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/situation-25.png"
+    },
+    {
+      "scene": "situation",
+      "fraction": 0.45,
+      "seconds": 13.03435,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/situation-45.png"
+    },
+    {
+      "scene": "situation",
+      "fraction": 0.6,
+      "seconds": 14.7328,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/situation-60.png"
+    },
+    {
+      "scene": "situation",
+      "fraction": 0.85,
+      "seconds": 17.56355,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/situation-85.png"
+    },
+    {
+      "scene": "situation",
+      "fraction": 0.9735052547911331,
+      "seconds": 18.962,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/situation-end.png"
+    },
+    {
+      "scene": "range",
+      "fraction": 0.06900517538815411,
+      "seconds": 20.315,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/range-7.png"
+    },
+    {
+      "scene": "range",
+      "fraction": 0.25,
+      "seconds": 21.88875,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/range-25.png"
+    },
+    {
+      "scene": "range",
+      "fraction": 0.45,
+      "seconds": 23.62775,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/range-45.png"
+    },
+    {
+      "scene": "range",
+      "fraction": 0.6,
+      "seconds": 24.932,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/range-60.png"
+    },
+    {
+      "scene": "range",
+      "fraction": 0.85,
+      "seconds": 27.10575,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/range-85.png"
+    },
+    {
+      "scene": "range",
+      "fraction": 0.9654974123059229,
+      "seconds": 28.11,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/range-end.png"
+    },
+    {
+      "scene": "preview",
+      "fraction": 0.07760962359332557,
+      "seconds": 29.464,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/preview-8.png"
+    },
+    {
+      "scene": "preview",
+      "fraction": 0.25,
+      "seconds": 30.79675,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/preview-25.png"
+    },
+    {
+      "scene": "preview",
+      "fraction": 0.45,
+      "seconds": 32.34295,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/preview-45.png"
+    },
+    {
+      "scene": "preview",
+      "fraction": 0.6,
+      "seconds": 33.5026,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/preview-60.png"
+    },
+    {
+      "scene": "preview",
+      "fraction": 0.85,
+      "seconds": 35.43535,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/preview-85.png"
+    },
+    {
+      "scene": "preview",
+      "fraction": 0.9611951882033372,
+      "seconds": 36.295,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/preview-end.png"
+    },
+    {
+      "scene": "result",
+      "fraction": 0.08324084350721421,
+      "seconds": 37.648,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/result-8.png"
+    },
+    {
+      "scene": "result",
+      "fraction": 0.25,
+      "seconds": 38.85,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/result-25.png"
+    },
+    {
+      "scene": "result",
+      "fraction": 0.45,
+      "seconds": 40.291599999999995,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/result-45.png"
+    },
+    {
+      "scene": "result",
+      "fraction": 0.6,
+      "seconds": 41.372800000000005,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/result-60.png"
+    },
+    {
+      "scene": "result",
+      "fraction": 0.85,
+      "seconds": 43.174800000000005,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/result-85.png"
+    },
+    {
+      "scene": "result",
+      "fraction": 0.9583795782463929,
+      "seconds": 43.956,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/result-end.png"
+    },
+    {
+      "scene": "relay",
+      "fraction": 0.040279269602577876,
+      "seconds": 45.307,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/relay-4.png"
+    },
+    {
+      "scene": "relay",
+      "fraction": 0.25,
+      "seconds": 48.431,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/relay-25.png"
+    },
+    {
+      "scene": "relay",
+      "fraction": 0.45,
+      "seconds": 51.410199999999996,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/relay-45.png"
+    },
+    {
+      "scene": "relay",
+      "fraction": 0.6,
+      "seconds": 53.6446,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/relay-60.png"
+    },
+    {
+      "scene": "relay",
+      "fraction": 0.85,
+      "seconds": 57.3686,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/relay-85.png"
+    },
+    {
+      "scene": "relay",
+      "fraction": 0.9798603651987111,
+      "seconds": 59.303,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/relay-end.png"
+    },
+    {
+      "scene": "offer",
+      "fraction": 0.08961911874533234,
+      "seconds": 60.654,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/offer-9.png"
+    },
+    {
+      "scene": "offer",
+      "fraction": 0.25,
+      "seconds": 61.72775,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/offer-25.png"
+    },
+    {
+      "scene": "offer",
+      "fraction": 0.45,
+      "seconds": 63.06675,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/offer-45.png"
+    },
+    {
+      "scene": "offer",
+      "fraction": 0.6,
+      "seconds": 64.071,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/offer-60.png"
+    },
+    {
+      "scene": "offer",
+      "fraction": 0.85,
+      "seconds": 65.74475,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/offer-85.png"
+    },
+    {
+      "scene": "offer",
+      "fraction": 0.9551904406273338,
+      "seconds": 66.449,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/offer-end.png"
+    },
+    {
+      "scene": "accept",
+      "fraction": 0.1,
+      "seconds": 67.6892,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/accept-10.png"
+    },
+    {
+      "scene": "accept",
+      "fraction": 0.25,
+      "seconds": 68.423,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/accept-25.png"
+    },
+    {
+      "scene": "accept",
+      "fraction": 0.45,
+      "seconds": 69.4014,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/accept-45.png"
+    },
+    {
+      "scene": "accept",
+      "fraction": 0.6,
+      "seconds": 70.1352,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/accept-60.png"
+    },
+    {
+      "scene": "accept",
+      "fraction": 0.85,
+      "seconds": 71.3582,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/accept-85.png"
+    },
+    {
+      "scene": "accept",
+      "fraction": 0.95,
+      "seconds": 71.8474,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/accept-end.png"
+    },
+    {
+      "scene": "done",
+      "fraction": 0.1,
+      "seconds": 73.0528,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/done-10.png"
+    },
+    {
+      "scene": "done",
+      "fraction": 0.25,
+      "seconds": 73.8175,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/done-25.png"
+    },
+    {
+      "scene": "done",
+      "fraction": 0.45,
+      "seconds": 74.8371,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/done-45.png"
+    },
+    {
+      "scene": "done",
+      "fraction": 0.6,
+      "seconds": 75.6018,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/done-60.png"
+    },
+    {
+      "scene": "done",
+      "fraction": 0.85,
+      "seconds": 76.8763,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/done-85.png"
+    },
+    {
+      "scene": "done",
+      "fraction": 0.95,
+      "seconds": 77.3861,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/done-end.png"
+    },
+    {
+      "scene": "outro",
+      "fraction": 0.08056935678796831,
+      "seconds": 78.695,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/outro-8.png"
+    },
+    {
+      "scene": "outro",
+      "fraction": 0.25,
+      "seconds": 79.95675,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/outro-25.png"
+    },
+    {
+      "scene": "outro",
+      "fraction": 0.45,
+      "seconds": 81.44614999999999,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/outro-45.png"
+    },
+    {
+      "scene": "outro",
+      "fraction": 0.6,
+      "seconds": 82.5632,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/outro-60.png"
+    },
+    {
+      "scene": "outro",
+      "fraction": 0.85,
+      "seconds": 84.42495,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/outro-85.png"
+    },
+    {
+      "scene": "outro",
+      "fraction": 0.9597153216060158,
+      "seconds": 85.242,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/volunteer-regular-leave/review-frames/outro-end.png"
+    }
+  ]
+}

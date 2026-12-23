@@ -1,0 +1,12 @@
+{
+  "anchor": "Toutes ses dates tiennent maintenant dans une seule carte. Léa ouvre",
+  "windowStart": 30.999000000000002,
+  "result": {
+    "found": true,
+    "startSeconds": 15.34,
+    "wordsHeard": "Toutes ses dates tiennent maintenant dans une seule carte. Léa ouvre"
+  },
+  "onset": 46.339,
+  "proposedCut": 45.9987705,
+  "note": "Proposal only; recut then independently audit before capture"
+}

@@ -1,0 +1,13 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T11:38:39.316Z",
+  "masterSha256": "9f739c248f2d895fa0f70592547473dba1a99158bf5565be8b474563f5e623bd",
+  "prompt": "Écoute uniquement cet enregistrement vocal entier sans musique ni images. Combien de personnes parlent réellement ? L'identité vocale reste-t-elle constante du début à la fin, y compris la conclusion ? Distingue les changements de locutrice des variations naturelles d'intonation, de sourire ou de rythme. Rends seulement JSON {speakers:number,consistentVoice:boolean,changes:[{seconds:number,observation:string}],evidence:string}. Les secondes partent du début du fichier. Aucun texte attendu n'est fourni.",
+  "result": {
+    "speakers": 1,
+    "consistentVoice": true,
+    "changes": [],
+    "evidence": "L'enregistrement est lu intégralement par un seul et même narrateur masculin. Le timbre, l'intonation posée et le registre pédagogique restent parfaitement stables tout au long de la présentation."
+  },
+  "note": "Automated whole-master audio observation; not film validation"
+}

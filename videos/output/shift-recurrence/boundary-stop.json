@@ -1,0 +1,12 @@
+{
+  "anchor": "La réception des livraisons s’arrête à partir de la cinquième semaine.",
+  "windowStart": 74.482,
+  "result": {
+    "found": true,
+    "startSeconds": 14.88,
+    "wordsHeard": "La"
+  },
+  "onset": 89.362,
+  "proposedCut": 89.48204150000001,
+  "note": "Proposal only; recut then independently audit before capture"
+}

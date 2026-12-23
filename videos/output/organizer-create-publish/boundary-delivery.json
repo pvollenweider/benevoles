@@ -1,12 +1,12 @@
 {
   "anchor": "Ajoutez ensuite manuellement un poste Livraison. Il faut avoir au moins",
-  "windowStart": 8.146,
+  "windowStart": 23.482999999999997,
   "result": {
     "found": true,
-    "startSeconds": 30,
-    "wordsHeard": "Ajoutez ensuite manuellement un poste Livraison. Il faut avoir au moins"
+    "startSeconds": 11.86,
+    "wordsHeard": "Ajoutez"
   },
-  "onset": 38.146,
-  "proposedCut": 38.1456455,
+  "onset": 35.342999999999996,
+  "proposedCut": 35.484896,
   "note": "Proposal only; recut then independently audit before capture"
 }

@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T12:10:57.564Z",
+  "videoSha256": "b92536363bbd97d2dd4456f222b61c2b09180b28f91aa11a14a2c160ccf6299d",
+  "promptSha256": "2e033d4499ffaa39d64da948b0056edd8986cf89547b341f17df5c696e5d42ba",
+  "clipSha256": "e10a533dd95eae200fe0f58fceb36af50c885d8295f9c979cafe4a936c4d3f74",
+  "scene": "r-season",
+  "review": {
+    "heardOpening": "Il part du modèle Repair café",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0,
+        "spoken": "Il part du modèle Repair café",
+        "visibleSeconds": 1.5,
+        "visible": "Sélection de l'option « Repair café » parmi les modèles d'événements",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 2.5,
+        "spoken": "La saison se crée d'un coup, déjà remplie de permanences",
+        "visibleSeconds": 3.8,
+        "visible": "Clic sur « Créer le brouillon » et affichage de l'écran récapitulatif avec les créneaux créés",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 5.4,
+        "spoken": "et les jours fériés sont sautés tout seuls",
+        "visibleSeconds": 5.8,
+        "visible": "Affichage et défilement de l'onglet Paramètres de l'événement",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix de récit claire, posée, fluide et bien articulée."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

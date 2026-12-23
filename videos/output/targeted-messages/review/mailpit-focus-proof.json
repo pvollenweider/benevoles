@@ -1,0 +1,18 @@
+{
+  "sourceSha256": "d4fd5cc964670da6cd0cf514838a32a6d779965ce21639f7283f957da15c6c18",
+  "frames": [
+    {
+      "startMs": 306320,
+      "endMs": 331520
+    }
+  ],
+  "holds": [],
+  "sampling": "Actual toolbar RGB every frame at 25 fps",
+  "crop": {
+    "x": 320,
+    "y": 264,
+    "width": 960,
+    "height": 536
+  },
+  "note": "Actual message body cropped below Mailpit headers: its fixed English date and unrelated inbox excluded. No email text or product state changed; raw capture retained. No still holds."
+}

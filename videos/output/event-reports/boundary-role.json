@@ -1,12 +1,12 @@
 {
   "anchor": "Si vous coordonnez un poste, choisissez le planning par poste. La",
-  "windowStart": 43.665000000000006,
+  "windowStart": 61.55200000000001,
   "result": {
     "found": true,
-    "startSeconds": 30.4,
-    "wordsHeard": "Si vous coordonnez un poste, choisissez le planning par poste. La"
+    "startSeconds": 15.1,
+    "wordsHeard": "Si"
   },
-  "onset": 74.065,
-  "proposedCut": 73.66539549999999,
+  "onset": 76.652,
+  "proposedCut": 76.5520835,
   "note": "Proposal only; recut then independently audit before capture"
 }

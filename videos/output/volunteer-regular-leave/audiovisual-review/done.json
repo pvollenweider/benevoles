@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T16:12:44.374Z",
+  "videoSha256": "c7c65416b1d1bc8e891c03c9a34c72f49a19f3cf4bc57a1198d4d0537d4c8d59",
+  "promptSha256": "b076973954248ce062ab11e4bca72fc15c6104a386da55bd6d20b84eb57f116c",
+  "clipSha256": "f62351c62eade59dcc327985ad3a40a72f24c837aa5753367b35541bf0b8154c",
+  "scene": "done",
+  "review": {
+    "heardOpening": "C'est fait",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0,
+        "spoken": "C'est fait",
+        "visibleSeconds": 0,
+        "visible": "Message de confirmation affiché : « C'est fait : le créneau est à toi »",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 1,
+        "spoken": "toutes les dates sont à Sarah",
+        "visibleSeconds": 0,
+        "visible": "Texte explicatif à l'écran : « Toutes les dates du créneau sont à toi »",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 2.5,
+        "spoken": "Les places n'ont jamais été libérées entre les deux",
+        "visibleSeconds": 2.5,
+        "visible": "Écran fixe de confirmation d'attribution complète du créneau",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix fluide, claire et posée, parfaitement audible."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

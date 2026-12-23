@@ -1,0 +1,12 @@
+{
+  "anchor": "L’événement disparaît de la liste après validation. Utilisez donc l’archivage comme",
+  "windowStart": 73.125,
+  "result": {
+    "found": true,
+    "startSeconds": 15,
+    "wordsHeard": "L’événement disparaît de la liste après validation. Utilisez donc l’archivage comme"
+  },
+  "onset": 88.125,
+  "proposedCut": 88.1251875,
+  "note": "Proposal only; recut then independently audit before capture"
+}

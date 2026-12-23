@@ -1,34 +1,34 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-12T01:24:28.627Z",
-  "videoSha256": "22900478a697f7eeecdb4aa42ddeb22c69c41fd4b487755fa372fe7a8f3f0c1a",
+  "reviewedAt": "2026-12-23T12:30:08.323Z",
+  "videoSha256": "03f39a553762c8035da370843393877328acc5faae065354ab158f3d83141d5e",
   "promptSha256": "6df5fc768516867ed7e31a4024d16d626502ced2b89085a36f9d8db78523a2d9",
-  "clipSha256": "cb69140b69ef92a7ed13f1bc764dee0541f8433fc595a40b7613df98fe241400",
+  "clipSha256": "3bdb58be2def9de470c1868ffd9f275487b5b6da7f161ef24add3e54f31073b7",
   "scene": "result",
   "review": {
-    "heardOpening": "Avant toute publication, relisez les horaires",
+    "heardOpening": "Avant toute publication relisez les horaires",
     "checkpoints": [
       {
-        "spokenSeconds": 1.4,
+        "spokenSeconds": 1.2,
         "spoken": "relisez les horaires",
-        "visibleSeconds": 1.4,
-        "visible": "Planning frise des créneaux avec les plages horaires visibles pour le dimanche 28 et lundi 29 novembre",
+        "visibleSeconds": 1.2,
+        "visible": "Planning graphique des créneaux affiché avec les plages horaires sur la journée",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 3.2,
+        "spokenSeconds": 4.1,
         "spoken": "adaptez les capacités et les consignes",
-        "visibleSeconds": 3.2,
-        "visible": "Écran stable de la frise des créneaux sans ouverture de panneau de modification des capacités",
+        "visibleSeconds": 4.1,
+        "visible": "Affichage des blocs de créneaux avec décompte des places libres et occupées",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 5.4,
-        "spoken": "puis testez le parcours bénévole",
-        "visibleSeconds": 5.4,
-        "visible": "Écran stable de récapitulatif sans bascule vers l'interface bénévole (conseil général de conclusion)",
+        "spokenSeconds": 9.3,
+        "spoken": "La duplication accélère la préparation",
+        "visibleSeconds": 9.3,
+        "visible": "Écran de l'événement dupliqué 2027 avec ses créneaux et le bouton Publier",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +37,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix off posée, claire et dynamique, parfaitement intelligible."
+      "observation": "Voix claire, posée et bien articulée, avec une musique de fond discrète et équilibrée."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

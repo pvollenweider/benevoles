@@ -1,0 +1,12 @@
+{
+  "anchor": "Choisissez donc chaque état selon l’intention : brouillon pendant la préparation,",
+  "windowStart": 87.726,
+  "result": {
+    "found": true,
+    "startSeconds": 9.9,
+    "wordsHeard": "Choisissez donc chaque état selon l’intention : brouillon pendant la préparation"
+  },
+  "onset": 97.626,
+  "proposedCut": 97.281458,
+  "note": "Proposal only; recut then independently audit before capture"
+}

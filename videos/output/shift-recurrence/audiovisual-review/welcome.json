@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T12:00:36.234Z",
+  "videoSha256": "ad3b666a0ecb38391d5e5361a0b0c117d4ee4a416002c0274435ec6e702a6908",
+  "promptSha256": "124019b6767999c6b4e62cbd00b3fd2f35cceca5ac07a162baaf0f9b05500c71",
+  "clipSha256": "94c3a41136004aa6a7f74dabaac15d1f86afaf4172a06f181922c7658a8bca26",
+  "scene": "welcome",
+  "review": {
+    "heardOpening": "Une épicerie, un accueil ou une distribution",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0,
+        "spoken": "Une épicerie, un accueil ou une distribution reviennent chaque semaine",
+        "visibleSeconds": 0,
+        "visible": "Page « Épicerie de la Gare — permanences » avec encart d'introduction « Créer des permanences récurrentes »",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 14.8,
+        "spoken": "L’événement porte la saison : ici, treize semaines.",
+        "visibleSeconds": 14.8,
+        "visible": "Dates de l'événement affichées (28 décembre 2026 au 28 mars 2027) et mention « 13 dates à venir »",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 18.2,
+        "spoken": "Ouvrons Répéter un créneau.",
+        "visibleSeconds": 18.9,
+        "visible": "Clic sur le bouton « Répéter un créneau » et ouverture du formulaire correspondant",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix masculine claire, posée, dynamique et bien articulée, sans bruits parasites."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

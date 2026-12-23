@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T12:20:44.786Z",
+  "videoSha256": "a97fab80824a3bd17e4e9c7421bc5edb4f84c179107083f0a5145695a05de3f9",
+  "promptSha256": "6b0a0832ee31f3cd1d4f806b73ea4a232884ed7ce4ed21788788e55d76afae13",
+  "clipSha256": "1f347d8b3594ad00b02cbbe5ff471c03bd0c6369a03be2195401573ab1667adb",
+  "scene": "review",
+  "review": {
+    "heardOpening": "L'écran de vérification résume maintenant",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.5,
+        "spoken": "L'écran de vérification résume maintenant les trois postes",
+        "visibleSeconds": 0.5,
+        "visible": "Page intitulée « Vérifier avant publication » avec la mention « 4 créneaux, 3 postes, 8 places »",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 2.5,
+        "spoken": "les quatre créneaux et toutes les places",
+        "visibleSeconds": 2.5,
+        "visible": "Ligne récapitulative affichant 4 créneaux, 3 postes, 8 places",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 5.2,
+        "spoken": "Vous pouvez encore revenir corriger un horaire, un effectif ou une consigne",
+        "visibleSeconds": 5.2,
+        "visible": "Liens « Modifier » et « Ajouter » affichés en regard de chaque section du récapitulatif",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix off féminine fluide et chaleureuse, diction claire sans coupure ni bruit parasite."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

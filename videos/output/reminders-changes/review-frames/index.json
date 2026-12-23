@@ -1,0 +1,370 @@
+{
+  "video": "reminders-changes",
+  "source": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/reminders-changes.mp4",
+  "sourceSha256": "fa46ebb350bc2e343204ee64cec5fe5030208b9665d52765908979ed2540180d",
+  "capturePurpose": "narration-timed",
+  "extractedAt": "2026-12-23T13:13:05.289Z",
+  "note": "Six actual MP4 frames per scene, including chapter start, midpoint and end; not a full audiovisual verification",
+  "frames": [
+    {
+      "scene": "welcome",
+      "fraction": 0.026634705020641896,
+      "seconds": 0.841,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/welcome-3.png"
+    },
+    {
+      "scene": "welcome",
+      "fraction": 0.25,
+      "seconds": 5.87275,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/welcome-25.png"
+    },
+    {
+      "scene": "welcome",
+      "fraction": 0.45,
+      "seconds": 10.37815,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/welcome-45.png"
+    },
+    {
+      "scene": "welcome",
+      "fraction": 0.6,
+      "seconds": 13.7572,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/welcome-60.png"
+    },
+    {
+      "scene": "welcome",
+      "fraction": 0.85,
+      "seconds": 19.38895,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/welcome-85.png"
+    },
+    {
+      "scene": "welcome",
+      "fraction": 0.986682647489679,
+      "seconds": 22.468,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/welcome-end.png"
+    },
+    {
+      "scene": "manual-message",
+      "fraction": 0.01965795164143896,
+      "seconds": 25.629,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/manual-message-2.png"
+    },
+    {
+      "scene": "manual-message",
+      "fraction": 0.25,
+      "seconds": 32.6595,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/manual-message-25.png"
+    },
+    {
+      "scene": "manual-message",
+      "fraction": 0.45,
+      "seconds": 38.7639,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/manual-message-45.png"
+    },
+    {
+      "scene": "manual-message",
+      "fraction": 0.6,
+      "seconds": 43.3422,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/manual-message-60.png"
+    },
+    {
+      "scene": "manual-message",
+      "fraction": 0.85,
+      "seconds": 50.972699999999996,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/manual-message-85.png"
+    },
+    {
+      "scene": "manual-message",
+      "fraction": 0.9901710241792805,
+      "seconds": 55.251,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/manual-message-end.png"
+    },
+    {
+      "scene": "manual-send",
+      "fraction": 0.01686814731515322,
+      "seconds": 58.412,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/manual-send-2.png"
+    },
+    {
+      "scene": "manual-send",
+      "fraction": 0.25,
+      "seconds": 66.7045,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/manual-send-25.png"
+    },
+    {
+      "scene": "manual-send",
+      "fraction": 0.45,
+      "seconds": 73.8185,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/manual-send-45.png"
+    },
+    {
+      "scene": "manual-send",
+      "fraction": 0.6,
+      "seconds": 79.154,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/manual-send-60.png"
+    },
+    {
+      "scene": "manual-send",
+      "fraction": 0.85,
+      "seconds": 88.0465,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/manual-send-85.png"
+    },
+    {
+      "scene": "manual-send",
+      "fraction": 0.9915659263424234,
+      "seconds": 93.082,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/manual-send-end.png"
+    },
+    {
+      "scene": "organization",
+      "fraction": 0.02274105518496058,
+      "seconds": 96.244,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/organization-2.png"
+    },
+    {
+      "scene": "organization",
+      "fraction": 0.25,
+      "seconds": 102.24,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/organization-25.png"
+    },
+    {
+      "scene": "organization",
+      "fraction": 0.45,
+      "seconds": 107.5168,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/organization-45.png"
+    },
+    {
+      "scene": "organization",
+      "fraction": 0.6,
+      "seconds": 111.47439999999999,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/organization-60.png"
+    },
+    {
+      "scene": "organization",
+      "fraction": 0.85,
+      "seconds": 118.07039999999999,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/organization-85.png"
+    },
+    {
+      "scene": "organization",
+      "fraction": 0.9886294724075197,
+      "seconds": 121.728,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/organization-end.png"
+    },
+    {
+      "scene": "event-switch",
+      "fraction": 0.02174622159399804,
+      "seconds": 124.888,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/event-switch-2.png"
+    },
+    {
+      "scene": "event-switch",
+      "fraction": 0.25,
+      "seconds": 131.18575,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/event-switch-25.png"
+    },
+    {
+      "scene": "event-switch",
+      "fraction": 0.45,
+      "seconds": 136.70395000000002,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/event-switch-45.png"
+    },
+    {
+      "scene": "event-switch",
+      "fraction": 0.6,
+      "seconds": 140.8426,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/event-switch-60.png"
+    },
+    {
+      "scene": "event-switch",
+      "fraction": 0.85,
+      "seconds": 147.74035,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/event-switch-85.png"
+    },
+    {
+      "scene": "event-switch",
+      "fraction": 0.989126889203001,
+      "seconds": 151.579,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/event-switch-end.png"
+    },
+    {
+      "scene": "event-delays",
+      "fraction": 0.016517549896765314,
+      "seconds": 154.738,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/event-delays-2.png"
+    },
+    {
+      "scene": "event-delays",
+      "fraction": 0.25,
+      "seconds": 163.21925,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/event-delays-25.png"
+    },
+    {
+      "scene": "event-delays",
+      "fraction": 0.45,
+      "seconds": 170.48425,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/event-delays-45.png"
+    },
+    {
+      "scene": "event-delays",
+      "fraction": 0.6,
+      "seconds": 175.933,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/event-delays-60.png"
+    },
+    {
+      "scene": "event-delays",
+      "fraction": 0.85,
+      "seconds": 185.01425,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/event-delays-85.png"
+    },
+    {
+      "scene": "event-delays",
+      "fraction": 0.9917412250516173,
+      "seconds": 190.163,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/event-delays-end.png"
+    },
+    {
+      "scene": "timing",
+      "fraction": 0.015403969089368695,
+      "seconds": 193.333,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/timing-2.png"
+    },
+    {
+      "scene": "timing",
+      "fraction": 0.25,
+      "seconds": 202.47075,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/timing-25.png"
+    },
+    {
+      "scene": "timing",
+      "fraction": 0.45,
+      "seconds": 210.26095,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/timing-45.png"
+    },
+    {
+      "scene": "timing",
+      "fraction": 0.6,
+      "seconds": 216.1036,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/timing-60.png"
+    },
+    {
+      "scene": "timing",
+      "fraction": 0.85,
+      "seconds": 225.84135,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/timing-85.png"
+    },
+    {
+      "scene": "timing",
+      "fraction": 0.9922980154553157,
+      "seconds": 231.384,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/timing-end.png"
+    },
+    {
+      "scene": "exclusions",
+      "fraction": 0.02359139700389258,
+      "seconds": 234.545,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/exclusions-2.png"
+    },
+    {
+      "scene": "exclusions",
+      "fraction": 0.25,
+      "seconds": 240.30325,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/exclusions-25.png"
+    },
+    {
+      "scene": "exclusions",
+      "fraction": 0.45,
+      "seconds": 245.38985,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/exclusions-45.png"
+    },
+    {
+      "scene": "exclusions",
+      "fraction": 0.6,
+      "seconds": 249.20479999999998,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/exclusions-60.png"
+    },
+    {
+      "scene": "exclusions",
+      "fraction": 0.85,
+      "seconds": 255.56304999999998,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/exclusions-85.png"
+    },
+    {
+      "scene": "exclusions",
+      "fraction": 0.9882043014980537,
+      "seconds": 259.078,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/exclusions-end.png"
+    },
+    {
+      "scene": "changed",
+      "fraction": 0.019023462270133164,
+      "seconds": 262.242,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/changed-2.png"
+    },
+    {
+      "scene": "changed",
+      "fraction": 0.25,
+      "seconds": 269.527,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/changed-25.png"
+    },
+    {
+      "scene": "changed",
+      "fraction": 0.45,
+      "seconds": 275.835,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/changed-45.png"
+    },
+    {
+      "scene": "changed",
+      "fraction": 0.6,
+      "seconds": 280.566,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/changed-60.png"
+    },
+    {
+      "scene": "changed",
+      "fraction": 0.85,
+      "seconds": 288.451,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/changed-85.png"
+    },
+    {
+      "scene": "changed",
+      "fraction": 0.9904882688649335,
+      "seconds": 292.882,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/changed-end.png"
+    },
+    {
+      "scene": "cancelled",
+      "fraction": 0.016976007243096423,
+      "seconds": 296.045,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/cancelled-2.png"
+    },
+    {
+      "scene": "cancelled",
+      "fraction": 0.25,
+      "seconds": 304.281,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/cancelled-25.png"
+    },
+    {
+      "scene": "cancelled",
+      "fraction": 0.45,
+      "seconds": 311.3498,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/cancelled-45.png"
+    },
+    {
+      "scene": "cancelled",
+      "fraction": 0.6,
+      "seconds": 316.6514,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/cancelled-60.png"
+    },
+    {
+      "scene": "cancelled",
+      "fraction": 0.85,
+      "seconds": 325.48740000000004,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/cancelled-85.png"
+    },
+    {
+      "scene": "cancelled",
+      "fraction": 0.9915119963784518,
+      "seconds": 330.489,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/reminders-changes/review-frames/cancelled-end.png"
+    }
+  ]
+}

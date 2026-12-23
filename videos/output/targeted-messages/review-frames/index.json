@@ -1,442 +1,478 @@
 {
   "video": "targeted-messages",
-  "source": "/private/tmp/codex-video/videos/output/targeted-messages/targeted-messages.mp4",
-  "sourceSha256": "f1cccbb5d152e31b841f71455562141317f529c7406e5fbed4a80cc545500a16",
+  "source": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/targeted-messages.mp4",
+  "sourceSha256": "b2299c0e48199c7a86abc5be8fa37c665db4cd1ed6a62515f69631b00d5f2ffe",
   "capturePurpose": "narration-timed",
-  "extractedAt": "2026-10-16T11:57:01.856Z",
+  "extractedAt": "2026-12-23T13:24:06.010Z",
   "note": "Six actual MP4 frames per scene, including chapter start, midpoint and end; not a full audiovisual verification",
   "frames": [
     {
       "scene": "welcome",
-      "fraction": 0.027848688790902763,
-      "seconds": 0.82,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/welcome-3.png"
+      "fraction": 0.025137207256273827,
+      "seconds": 0.857,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/welcome-3.png"
     },
     {
       "scene": "welcome",
       "fraction": 0.25,
-      "seconds": 5.60625,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/welcome-25.png"
+      "seconds": 6.22425,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/welcome-25.png"
     },
     {
       "scene": "welcome",
       "fraction": 0.45,
-      "seconds": 9.91525,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/welcome-45.png"
+      "seconds": 10.998050000000001,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/welcome-45.png"
     },
     {
       "scene": "welcome",
       "fraction": 0.6,
-      "seconds": 13.147,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/welcome-60.png"
+      "seconds": 14.5784,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/welcome-60.png"
     },
     {
       "scene": "welcome",
       "fraction": 0.85,
-      "seconds": 18.53325,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/welcome-85.png"
+      "seconds": 20.54565,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/welcome-85.png"
     },
     {
       "scene": "welcome",
-      "fraction": 0.9860756556045486,
-      "seconds": 21.465,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/welcome-end.png"
+      "fraction": 0.9874313963718631,
+      "seconds": 23.826,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/welcome-end.png"
     },
     {
       "scene": "audiences",
-      "fraction": 0.02347050539821624,
-      "seconds": 24.623,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/audiences-2.png"
+      "fraction": 0.021605271686291457,
+      "seconds": 26.986,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/audiences-2.png"
     },
     {
       "scene": "audiences",
       "fraction": 0.25,
-      "seconds": 30.414,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/audiences-25.png"
+      "seconds": 33.32875,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/audiences-25.png"
     },
     {
       "scene": "audiences",
       "fraction": 0.45,
-      "seconds": 35.5268,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/audiences-45.png"
+      "seconds": 38.882949999999994,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/audiences-45.png"
     },
     {
       "scene": "audiences",
       "fraction": 0.6,
-      "seconds": 39.3614,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/audiences-60.png"
+      "seconds": 43.0486,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/audiences-60.png"
     },
     {
       "scene": "audiences",
       "fraction": 0.85,
-      "seconds": 45.752399999999994,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/audiences-85.png"
+      "seconds": 49.99135,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/audiences-85.png"
     },
     {
       "scene": "audiences",
-      "fraction": 0.9882647473008919,
-      "seconds": 49.287,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/audiences-end.png"
+      "fraction": 0.9891973641568542,
+      "seconds": 53.857,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/audiences-end.png"
     },
     {
       "scene": "count",
-      "fraction": 0.02630655910206945,
-      "seconds": 52.45,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/count-3.png"
+      "fraction": 0.025687130747495505,
+      "seconds": 57.021,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/count-3.png"
     },
     {
       "scene": "count",
       "fraction": 0.25,
-      "seconds": 57.552,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/count-25.png"
+      "seconds": 62.2605,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/count-25.png"
     },
     {
       "scene": "count",
       "fraction": 0.45,
-      "seconds": 62.1136,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/count-45.png"
+      "seconds": 66.9321,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/count-45.png"
     },
     {
       "scene": "count",
       "fraction": 0.6,
-      "seconds": 65.5348,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/count-60.png"
+      "seconds": 70.4358,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/count-60.png"
     },
     {
       "scene": "count",
       "fraction": 0.85,
-      "seconds": 71.2368,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/count-85.png"
+      "seconds": 76.2753,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/count-85.png"
     },
     {
       "scene": "count",
-      "fraction": 0.9868467204489653,
-      "seconds": 74.358,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/count-end.png"
+      "fraction": 0.9871564346262522,
+      "seconds": 79.479,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/count-end.png"
+    },
+    {
+      "scene": "template-library",
+      "fraction": 0.040163330878907555,
+      "seconds": 82.644,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/template-library-4.png"
+    },
+    {
+      "scene": "template-library",
+      "fraction": 0.25,
+      "seconds": 85.77875,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/template-library-25.png"
+    },
+    {
+      "scene": "template-library",
+      "fraction": 0.45,
+      "seconds": 88.76655000000001,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/template-library-45.png"
+    },
+    {
+      "scene": "template-library",
+      "fraction": 0.6,
+      "seconds": 91.00739999999999,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/template-library-60.png"
+    },
+    {
+      "scene": "template-library",
+      "fraction": 0.85,
+      "seconds": 94.74215,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/template-library-85.png"
+    },
+    {
+      "scene": "template-library",
+      "fraction": 0.9799183345605462,
+      "seconds": 96.683,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/template-library-end.png"
     },
     {
       "scene": "template-create",
-      "fraction": 0.01571338780641106,
-      "seconds": 77.521,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/template-create-2.png"
+      "fraction": 0.01475035032082012,
+      "seconds": 99.846,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/template-create-1.png"
     },
     {
       "scene": "template-create",
       "fraction": 0.25,
-      "seconds": 86.467,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/template-create-25.png"
+      "seconds": 109.41525,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/template-create-25.png"
     },
     {
       "scene": "template-create",
       "fraction": 0.45,
-      "seconds": 94.1038,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/template-create-45.png"
+      "seconds": 117.55064999999999,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/template-create-45.png"
     },
     {
       "scene": "template-create",
       "fraction": 0.6,
-      "seconds": 99.83139999999999,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/template-create-60.png"
+      "seconds": 123.6522,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/template-create-60.png"
     },
     {
       "scene": "template-create",
       "fraction": 0.85,
-      "seconds": 109.3774,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/template-create-85.png"
+      "seconds": 133.82145,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/template-create-85.png"
     },
     {
       "scene": "template-create",
-      "fraction": 0.9921433060967945,
-      "seconds": 114.805,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/template-create-end.png"
+      "fraction": 0.9926248248395899,
+      "seconds": 139.623,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/template-create-end.png"
     },
     {
       "scene": "variables",
-      "fraction": 0.023781212841854936,
-      "seconds": 117.973,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/variables-2.png"
+      "fraction": 0.021769892239033417,
+      "seconds": 142.789,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/variables-2.png"
     },
     {
       "scene": "variables",
       "fraction": 0.25,
-      "seconds": 123.6805,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/variables-25.png"
+      "seconds": 149.07925,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/variables-25.png"
     },
     {
       "scene": "variables",
       "fraction": 0.45,
-      "seconds": 128.7265,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/variables-45.png"
+      "seconds": 154.59145,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/variables-45.png"
     },
     {
       "scene": "variables",
       "fraction": 0.6,
-      "seconds": 132.511,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/variables-60.png"
+      "seconds": 158.72560000000001,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/variables-60.png"
     },
     {
       "scene": "variables",
       "fraction": 0.85,
-      "seconds": 138.8185,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/variables-85.png"
+      "seconds": 165.61585,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/variables-85.png"
     },
     {
       "scene": "variables",
-      "fraction": 0.9881093935790726,
-      "seconds": 142.303,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/variables-end.png"
+      "fraction": 0.9891150538804833,
+      "seconds": 169.45,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/variables-end.png"
     },
     {
       "scene": "apply",
-      "fraction": 0.027563395810363836,
-      "seconds": 145.463,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/apply-3.png"
+      "fraction": 0.0246669955599408,
+      "seconds": 172.614,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/apply-2.png"
     },
     {
       "scene": "apply",
       "fraction": 0.25,
-      "seconds": 150.305,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/apply-25.png"
+      "seconds": 178.095,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/apply-25.png"
     },
     {
       "scene": "apply",
       "fraction": 0.45,
-      "seconds": 154.6586,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/apply-45.png"
+      "seconds": 182.9598,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/apply-45.png"
     },
     {
       "scene": "apply",
       "fraction": 0.6,
-      "seconds": 157.9238,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/apply-60.png"
+      "seconds": 186.6084,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/apply-60.png"
     },
     {
       "scene": "apply",
       "fraction": 0.85,
-      "seconds": 163.36579999999998,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/apply-85.png"
+      "seconds": 192.6894,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/apply-85.png"
     },
     {
       "scene": "apply",
-      "fraction": 0.9862183020948181,
-      "seconds": 166.331,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/apply-end.png"
+      "fraction": 0.9876665022200296,
+      "seconds": 196.038,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/apply-end.png"
     },
     {
       "scene": "context",
-      "fraction": 0.027095375722543353,
-      "seconds": 169.493,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/context-3.png"
+      "fraction": 0.0249989583767343,
+      "seconds": 199.208,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/context-2.png"
     },
     {
       "scene": "context",
       "fraction": 0.25,
-      "seconds": 174.429,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/context-25.png"
+      "seconds": 204.60825,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/context-25.png"
     },
     {
       "scene": "context",
       "fraction": 0.45,
-      "seconds": 178.8578,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/context-45.png"
+      "seconds": 209.40845000000002,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/context-45.png"
     },
     {
       "scene": "context",
       "fraction": 0.6,
-      "seconds": 182.1794,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/context-60.png"
+      "seconds": 213.0086,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/context-60.png"
     },
     {
       "scene": "context",
       "fraction": 0.85,
-      "seconds": 187.7154,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/context-85.png"
+      "seconds": 219.00885,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/context-85.png"
     },
     {
       "scene": "context",
-      "fraction": 0.9864523121387283,
-      "seconds": 190.737,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/context-end.png"
+      "fraction": 0.9875005208116329,
+      "seconds": 222.309,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/context-end.png"
     },
     {
       "scene": "preview",
-      "fraction": 0.0218842324105482,
-      "seconds": 193.899,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/preview-2.png"
+      "fraction": 0.0226928895612708,
+      "seconds": 225.468,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/preview-2.png"
     },
     {
       "scene": "preview",
       "fraction": 0.25,
-      "seconds": 200.15325,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/preview-25.png"
+      "seconds": 231.478,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/preview-25.png"
     },
     {
       "scene": "preview",
       "fraction": 0.45,
-      "seconds": 205.63665,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/preview-45.png"
+      "seconds": 236.766,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/preview-45.png"
     },
     {
       "scene": "preview",
       "fraction": 0.6,
-      "seconds": 209.7492,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/preview-60.png"
+      "seconds": 240.732,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/preview-60.png"
     },
     {
       "scene": "preview",
       "fraction": 0.85,
-      "seconds": 216.60345,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/preview-85.png"
+      "seconds": 247.342,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/preview-85.png"
     },
     {
       "scene": "preview",
-      "fraction": 0.9890578837947259,
-      "seconds": 220.416,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/preview-end.png"
+      "fraction": 0.9886535552193646,
+      "seconds": 251.008,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/preview-end.png"
     },
     {
       "scene": "push",
-      "fraction": 0.023685457129322594,
-      "seconds": 223.574,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/push-2.png"
+      "fraction": 0.02652871733651678,
+      "seconds": 254.174,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/push-3.png"
     },
     {
       "scene": "push",
       "fraction": 0.25,
-      "seconds": 229.307,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/push-25.png"
+      "seconds": 259.22825,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/push-25.png"
     },
     {
       "scene": "push",
       "fraction": 0.45,
-      "seconds": 234.3734,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/push-45.png"
+      "seconds": 263.75165000000004,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/push-45.png"
     },
     {
       "scene": "push",
       "fraction": 0.6,
-      "seconds": 238.1732,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/push-60.png"
+      "seconds": 267.1442,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/push-60.png"
     },
     {
       "scene": "push",
       "fraction": 0.85,
-      "seconds": 244.5062,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/push-85.png"
+      "seconds": 272.79845,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/push-85.png"
     },
     {
       "scene": "push",
-      "fraction": 0.9881572714353387,
-      "seconds": 248.006,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/push-end.png"
+      "fraction": 0.9867356413317416,
+      "seconds": 275.891,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/push-end.png"
     },
     {
       "scene": "confirm",
-      "fraction": 0.024904532624937737,
-      "seconds": 251.167,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/confirm-2.png"
+      "fraction": 0.027137042062415198,
+      "seconds": 279.062,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/confirm-3.png"
     },
     {
       "scene": "confirm",
       "fraction": 0.25,
-      "seconds": 256.59,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/confirm-25.png"
+      "seconds": 283.9895,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/confirm-25.png"
     },
     {
       "scene": "confirm",
       "fraction": 0.45,
-      "seconds": 261.4084,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/confirm-45.png"
+      "seconds": 288.4115,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/confirm-45.png"
     },
     {
       "scene": "confirm",
       "fraction": 0.6,
-      "seconds": 265.0222,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/confirm-60.png"
+      "seconds": 291.728,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/confirm-60.png"
     },
     {
       "scene": "confirm",
       "fraction": 0.85,
-      "seconds": 271.0452,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/confirm-85.png"
+      "seconds": 297.2555,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/confirm-85.png"
     },
     {
       "scene": "confirm",
-      "fraction": 0.9875477336875311,
-      "seconds": 274.359,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/confirm-end.png"
+      "fraction": 0.9864314789687924,
+      "seconds": 300.272,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/confirm-end.png"
     },
     {
       "scene": "result",
-      "fraction": 0.020908108861553473,
-      "seconds": 277.525,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/result-2.png"
+      "fraction": 0.013694565539908247,
+      "seconds": 303.436,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/result-1.png"
     },
     {
       "scene": "result",
       "fraction": 0.25,
-      "seconds": 284.09925,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/result-25.png"
+      "seconds": 313.78925,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/result-25.png"
     },
     {
       "scene": "result",
       "fraction": 0.45,
-      "seconds": 289.83865000000003,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/result-45.png"
+      "seconds": 322.55185,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/result-45.png"
     },
     {
       "scene": "result",
       "fraction": 0.6,
-      "seconds": 294.14320000000004,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/result-60.png"
+      "seconds": 329.12379999999996,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/result-60.png"
     },
     {
       "scene": "result",
       "fraction": 0.85,
-      "seconds": 301.31745,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/result-85.png"
+      "seconds": 340.07705,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/result-85.png"
     },
     {
       "scene": "result",
-      "fraction": 0.9895459455692233,
-      "seconds": 305.322,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/result-end.png"
+      "fraction": 0.9931527172300458,
+      "seconds": 346.349,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/result-end.png"
     },
     {
       "scene": "maintain",
-      "fraction": 0.021213406873143825,
-      "seconds": 308.483,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/maintain-2.png"
+      "fraction": 0.02041858090862685,
+      "seconds": 349.509,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/maintain-2.png"
     },
     {
       "scene": "maintain",
       "fraction": 0.25,
-      "seconds": 314.954,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/maintain-25.png"
+      "seconds": 356.25525,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/maintain-25.png"
     },
     {
       "scene": "maintain",
       "fraction": 0.45,
-      "seconds": 320.6108,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/maintain-45.png"
+      "seconds": 362.13225,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/maintain-45.png"
     },
     {
       "scene": "maintain",
       "fraction": 0.6,
-      "seconds": 324.8534,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/maintain-60.png"
+      "seconds": 366.54,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/maintain-60.png"
     },
     {
       "scene": "maintain",
       "fraction": 0.85,
-      "seconds": 331.92440000000005,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/maintain-85.png"
+      "seconds": 373.88625,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/maintain-85.png"
     },
     {
       "scene": "maintain",
-      "fraction": 0.9893932965634281,
-      "seconds": 335.867,
-      "file": "/private/tmp/codex-video/videos/output/targeted-messages/review-frames/maintain-end.png"
+      "fraction": 0.9897907095456866,
+      "seconds": 377.994,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/targeted-messages/review-frames/maintain-end.png"
     }
   ]
 }

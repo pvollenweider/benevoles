@@ -1,62 +1,65 @@
 {
   "id": "EVENT_VISIBILITY_REGISTRATION_WINDOW",
   "slug": "event-visibility-registration-window",
-  "validatedAt": "2026-10-11T11:05:21.884Z",
+  "validatedAt": "2026-12-23T12:35:20.008Z",
   "continuousNarration": true,
+  "sentenceRevision": false,
   "narrationContentChecked": true,
   "voice": "Puck",
-  "captureMs": 143960,
+  "captureMs": 125000,
   "scenes": [
     {
       "id": "welcome",
-      "visualMs": 16959,
-      "audioMs": 16958,
-      "driftMs": 1
+      "visualMs": 15898,
+      "audioMs": 15898,
+      "driftMs": 0
     },
     {
       "id": "statuses",
-      "visualMs": 17759,
-      "audioMs": 17757,
+      "visualMs": 17156,
+      "audioMs": 17154,
       "driftMs": 2
     },
     {
       "id": "unlisted",
-      "visualMs": 21327,
-      "audioMs": 21325,
-      "driftMs": 2
+      "visualMs": 18082,
+      "audioMs": 18081,
+      "driftMs": 1
     },
     {
       "id": "window",
-      "visualMs": 18525,
-      "audioMs": 18524,
+      "visualMs": 16995,
+      "audioMs": 16994,
       "driftMs": 1
     },
     {
       "id": "public-result",
-      "visualMs": 16104,
-      "audioMs": 16102,
-      "driftMs": 2
-    },
-    {
-      "id": "archive",
-      "visualMs": 15371,
-      "audioMs": 15368,
+      "visualMs": 15148,
+      "audioMs": 15145,
       "driftMs": 3
     },
     {
-      "id": "result",
-      "visualMs": 20287,
-      "audioMs": 20287,
+      "id": "archive",
+      "visualMs": 14009,
+      "audioMs": 14009,
       "driftMs": 0
+    },
+    {
+      "id": "result",
+      "visualMs": 19731,
+      "audioMs": 19729,
+      "driftMs": 2
     }
   ],
-  "anchorsChecked": 5,
+  "anchorsChecked": 6,
   "music": {
-    "voicedWindows": 124,
-    "musicOnlyWindows": 6,
-    "smallestGapLu": 13.8,
-    "largestGapLu": 19.9,
-    "quietestMusicOnlyLufs": -30.7
+    "voicedWindows": 113,
+    "musicOnlyWindows": 0,
+    "smallestGapLu": 14.2,
+    "largestGapLu": 19.1,
+    "quietestMusicOnlyLufs": null,
+    "loudestMusicOnlyLufs": null,
+    "medianVoiceLufs": -16.7
   },
   "issues": []
 }

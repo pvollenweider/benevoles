@@ -1,0 +1,12 @@
+{
+  "anchor": "Elle indique son nom, puis regarde ce qui se passera. Tout",
+  "windowStart": 48.878,
+  "result": {
+    "found": true,
+    "startSeconds": 15.1,
+    "wordsHeard": "Elle indique son nom, puis regarde ce qui se passera. Tout"
+  },
+  "onset": 63.978,
+  "proposedCut": 63.877729,
+  "note": "Proposal only; recut then independently audit before capture"
+}

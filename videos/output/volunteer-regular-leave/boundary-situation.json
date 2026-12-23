@@ -1,0 +1,12 @@
+{
+  "anchor": "Léa vient à l’épicerie le deuxième jeudi du mois. À partir",
+  "windowStart": 0,
+  "result": {
+    "found": true,
+    "startSeconds": 7.3,
+    "wordsHeard": "Léa vient à l’épicerie le deuxième jeudi du mois. À partir"
+  },
+  "onset": 7.3,
+  "proposedCut": 7.3373124999999995,
+  "note": "Proposal only; recut then independently audit before capture"
+}

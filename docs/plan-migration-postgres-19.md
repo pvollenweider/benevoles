@@ -1,6 +1,6 @@
 # Plan : passer PostgreSQL de 16 à 19
 
-État : plan, rien n'est appliqué. Déclencheur : les PR Dependabot #1936 (Compose) et #1937 (`k8s/postgres.yaml`), qui ne changent que l'étiquette de l'image. Elles ne doivent pas être fusionnées. Plan relu par Codex le 2026-12-22 ; ses 11 remarques sont intégrées.
+État : **la production est en PostgreSQL 19 depuis le 2026-12-23** (étapes 1 à 4, #1956). Restent la suppression du serveur 16 après 90 jours (étape 4.10) et l'auto-hébergement (étape 5). Déclencheur : les PR Dependabot #1936 (Compose) et #1937 (`k8s/postgres.yaml`), qui ne changent que l'étiquette de l'image. Elles ne doivent pas être fusionnées. Plan relu par Codex le 2026-12-22 ; ses 11 remarques sont intégrées.
 
 ## Pourquoi on ne change pas seulement l'image
 
@@ -117,6 +117,8 @@ La préprod (`k8s/staging`) n'est pas équivalente : identifiants différents, m
 ### 4. Fenêtre de production
 
 **Date retenue le 2026-12-23 par le propriétaire : le soir même vers 22 h 45 (heure de Zurich).** Vérifié en base : le dernier créneau avec des bénévoles finit à 22 h 30, le suivant commence le lendemain à 8 h. La page d'état l'annonce. Coupure visée : 5 minutes ; annoncée : 30.
+
+**Résultat :** fenêtre avancée par le propriétaire, site en maintenance de 22 h 06 à 22 h 10. Copie et contrôle en 36 s (tables identiques, droits égaux), bascule et redémarrage de l'application en 13 s, aucune migration à appliquer.
 
 Décision précédente, le 2026-12-22 : à 7 h pile, un mardi, mercredi ou jeudi après le 26 décembre, en visant la fin avant 7 h 30. La sauvegarde (01:00 UTC) et sa copie hors site (01:30 UTC) sont alors terminées.
 

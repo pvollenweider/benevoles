@@ -1,12 +1,12 @@
 {
   "anchor": "Nous avons maintenant une feuille adaptée à l'accueil, une autre pour",
-  "windowStart": 216.218,
+  "windowStart": 241.464,
   "result": {
     "found": true,
-    "startSeconds": 30.22,
-    "wordsHeard": "Nous"
+    "startSeconds": 11.77,
+    "wordsHeard": "Nous avons maintenant une feuille adaptée à l'accueil, une autre pour"
   },
-  "onset": 246.438,
-  "proposedCut": 246.2175,
+  "onset": 253.234,
+  "proposedCut": 252.9590205,
   "note": "Proposal only; recut then independently audit before capture"
 }
