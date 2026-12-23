@@ -13,6 +13,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Modifié
 
+- **Consignes des agents réorganisées** : `CLAUDE.md` est découpé en sections (tests, CHANGELOG, guides, release, vidéos), les règles les plus appliquées en tête, la procédure vidéo en étapes numérotées. Aucune règle ne change. <!-- interne -->
 - **Activités régulières sans mention « bêta »** (#1916) : la fenêtre d'ouverture glissante, les séries, les absences, les passations et les rappels des séries sont ouverts à toutes les organisations depuis leur mise en ligne ; la mention « bêta » quitte le catalogue des fonctionnalités, les titres des guides et la section « Passations de séries » de la page Inscriptions. « Bêta » reste réservé aux fonctions qu'une organisation active elle-même dans Paramètres.
 - **Lien d'aide de l'absence d'un membre** (#1923) : le lien « En savoir plus » de la section « Absences » d'une fiche membre ouvre maintenant la section du guide au lieu du haut de la page (ancre corrigée, test de régression sur les deux liens d'aide des absences).
 

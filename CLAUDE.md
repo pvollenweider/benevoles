@@ -1,15 +1,35 @@
 @AGENTS.md
 
-## Conventions du projet
+## Tests (toute PR)
 
-- **`CHANGELOG.md`** : chaque PR ajoute son entrée dans `[Unreleased]` au moment où elle est faite, y compris une vidéo créée ou régénérée, un ajustement ou une correction d'une fonctionnalité pas encore publiée : on garde la trace de chaque étape, sans réécrire les entrées des PR précédentes. Le nettoyage (fusionner les étapes d'une même fonctionnalité, retirer les corrections de ce qu'aucune version publiée n'a eu, ne garder que les changements réels depuis la dernière version) se fait uniquement au moment de la release, selon la checklist « Publier une nouvelle version » de `docs/maintenance.md`. Cette tenue au fil de l'eau évite les trous comme celui de la 1.11.1 (tag et release GitHub existants, mais aucune section CHANGELOG) et le retard de plusieurs versions sur `SECURITY.md`.
-- **`content/guide/GUIDE_ADMIN.md` / `content/guide/*.md`** : décrivent uniquement l'état actuel du produit, jamais de langage « depuis la version X, c'est comme ça ». `content/guide/GUIDE_ADMIN.md` est la source de `/doc/admin` ; chaque `content/guide/<page>.md` celle de `/doc/<page>`. Les guides bénévole et administrateur sont découpés en pages de `content/guide/`, une par tâche (`/doc/benevole` et `/doc/admin` en sont les index ; `content/guide/GUIDE_BENEVOLE.md` et `content/guide/GUIDE_ADMIN.md` n'en portent plus que l'introduction).
-- **Release** : suivre la checklist « Publier une nouvelle version » dans `docs/maintenance.md` (CHANGELOG, package.json/package-lock.json, SECURITY.md, docs/fonctionnalites.md, guides, tag + release GitHub).
-- **`SECURITY.md`** : sa table de versions supportées est vérifiée en CI (`scripts/check-security-md.mjs`) — la mettre à jour dans le même commit que tout bump de `package.json`.
-- **Tests unitaires** : toute nouvelle fonctionnalité ou correction de bug doit avoir son test Vitest — au minimum un test de régression pour un bug, plusieurs cas pour une fonctionnalité. Extraire la logique testable dans une fonction pure d'un module `src/lib/*.ts` plutôt que de la laisser inline dans une route ou un composant quand elle mérite un test (voir `gantt-utils.ts`, `pdf-export-gantt.ts`, `sector-leaders.ts` pour le pattern). S'ajoute à la règle déjà en place : toute nouvelle route API admin doit avoir un test d'isolation cross-tenant (`src/__tests__/security/cross-tenant-isolation.test.ts`).
-- **Vidéos** : les rendus (`videos/output/**/*.mp4`, `.wav`, `.webm`) ne vont jamais dans Git ; les sources et les petits fichiers (manifestes, scripts, JSON, VTT, TXT, images de preuve citées dans `videos/evidence/`) y vont. Après avoir créé ou régénéré une vidéo (`make video ID=…`), la publier sur `medias.benevol.app` : `make video-publish KUBE_CONTEXT=default ID=…` pour l'aperçu, puis la même commande avec `APPLY=1` (contexte de production : `default`, namespace `benevoles`). La commande compare les empreintes et n'efface jamais rien sur le serveur. Toute narration créée ou régénérée suit `docs/vocabulaire.md`.
-- **Vidéos impactées par un changement** : toute modification de la doc (`content/guide/GUIDE_ADMIN.md`, `content/guide/*.md`, `content/pages/FEATURES.md`) ou de l'interface (libellé, nom de page, parcours, écran) vérifie dans le même travail si des vidéos sont touchées. Chercher le libellé ou la page dans `videos/manifests/*.json` (narration et bloc `viewer`), `videos/scripts/*.md`, les sélecteurs de capture (`videos/tools/record.ts`, `videos/lib/record-*.ts`) et les scénarios `scripts/seed-video-*.ts`. Pour chaque vidéo touchée :
-  - mettre à jour le script, la narration du manifeste et le bloc `viewer`, et les sélecteurs de capture dans la même PR que le changement (sinon la prochaine capture échoue) ;
-  - si l'image ou la narration ne correspond plus au produit, régénérer la vidéo : capture depuis un checkout à jour de `origin/main` (jamais un checkout en retard), navigateur en français et fuseau `Europe/Zurich`, rien de technique à l'écran, base remise à zéro ; puis `make video ID=…` et `npm run video:validate` ;
-  - incrémenter `revision` et mettre à jour `updatedAt` dans `videos/catalog.json`, ajouter une entrée au CHANGELOG, commiter les sources, puis publier les médias comme ci-dessus ;
-  - si la régénération n'est pas possible dans le même travail (voix, capture longue), le dire explicitement et noter la vidéo et l'écart dans `videos/FINAL_REVIEW_EVIDENCE.md` ou dans l'issue #644, plutôt que de laisser une vidéo périmée en silence.
+- Toute fonctionnalité ou correction a son test Vitest : un test de régression pour un bug, plusieurs cas pour une fonctionnalité.
+- La logique testable va dans une fonction pure d'un module `src/lib/*.ts`, pas en ligne dans une route ou un composant (modèles : `gantt-utils.ts`, `pdf-export-gantt.ts`, `sector-leaders.ts`).
+- Toute nouvelle route API admin a son test d'isolation entre organisations dans `src/__tests__/security/cross-tenant-isolation.test.ts`.
+
+## CHANGELOG (toute PR)
+
+- Chaque PR ajoute son entrée dans `[Unreleased]` au moment où elle est faite, y compris pour une vidéo créée ou régénérée, ou un ajustement d'une fonctionnalité pas encore publiée. On ne réécrit pas les entrées des PR précédentes.
+- Le nettoyage (fusionner les étapes d'une même fonctionnalité, ne garder que les changements depuis la dernière version) se fait seulement à la release.
+- Pourquoi : la 1.11.1 a eu un tag sans section CHANGELOG, et `SECURITY.md` a pris plusieurs versions de retard.
+
+## Guides
+
+- `content/guide/*.md` décrivent uniquement l'état actuel du produit, jamais « depuis la version X ».
+- Un fichier par tâche : `content/guide/<page>.md` est la source de `/doc/<page>`. `/doc/benevole` et `/doc/admin` sont les index ; `GUIDE_BENEVOLE.md` et `GUIDE_ADMIN.md` n'en portent que l'introduction.
+
+## Release et sécurité
+
+- Suivre la checklist « Publier une nouvelle version » de `docs/maintenance.md` (CHANGELOG, package.json et package-lock.json, SECURITY.md, docs/fonctionnalites.md, guides, tag et release GitHub).
+- La table des versions de `SECURITY.md` est vérifiée en CI (`scripts/check-security-md.mjs`) : la mettre à jour dans le même commit que tout changement de version de `package.json`.
+
+## Vidéos
+
+**Fichiers.** Les rendus (`videos/output/**/*.mp4`, `.wav`, `.webm`) ne vont jamais dans Git. Les sources et petits fichiers (manifestes, scripts, JSON, VTT, TXT, preuves citées dans `videos/evidence/`) y vont. Toute narration suit `docs/vocabulaire.md`.
+
+**Vidéos touchées par un changement.** Toute modification de la doc (`content/guide/*.md`, `content/pages/FEATURES.md`) ou de l'interface (libellé, nom de page, parcours, écran) cherche, dans le même travail, le libellé ou la page dans `videos/manifests/*.json` (narration et bloc `viewer`), `videos/scripts/*.md`, `videos/tools/record.ts`, `videos/lib/record-*.ts` et `scripts/seed-video-*.ts`. Pour chaque vidéo touchée :
+
+1. Mettre à jour dans la même PR le script, la narration et le bloc `viewer` du manifeste, et les sélecteurs de capture (sinon la prochaine capture échoue).
+2. Si l'image ou la narration ne correspond plus au produit, régénérer : capture depuis un checkout à jour de `origin/main`, navigateur en français, fuseau `Europe/Zurich`, rien de technique à l'écran, base remise à zéro ; puis `make video ID=…` et `npm run video:validate`.
+3. Incrémenter `revision` et mettre à jour `updatedAt` dans `videos/catalog.json`, ajouter une entrée au CHANGELOG, commiter les sources.
+4. Publier sur `medias.benevol.app` : `make video-publish KUBE_CONTEXT=default ID=…` pour l'aperçu, puis la même commande avec `APPLY=1`. La commande compare les empreintes et n'efface rien sur le serveur.
+5. Si la régénération n'est pas possible dans le même travail (voix, capture longue), le dire et noter la vidéo et l'écart dans `videos/FINAL_REVIEW_EVIDENCE.md` ou l'issue #644.
