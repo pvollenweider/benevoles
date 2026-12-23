@@ -836,7 +836,7 @@ function OptionsDialog({ eventId, target, onClose }: { eventId: string; target: 
         {absence && (
           <div role="group" aria-label="Absence déclarée" className="flex items-start gap-1.5 text-xs text-amber-950 bg-amber-50 border border-amber-300 rounded-lg px-2 py-1.5">
             <WarningIcon />
-            <p>{absence}. Une affectation ce jour-là ne pourra pas être publiée. Si vous savez que {who} sera là, ajoutez cette personne à la main depuis l&apos;onglet Inscriptions : la confirmation vous sera demandée.</p>
+            <p>{absence}. Une affectation ce jour-là ne pourra pas être publiée. Si vous savez que {who} sera là, ajoutez cette personne à la main depuis l&apos;onglet Inscriptions : la confirmation vous sera demandée.</p>
           </div>
         )}
         {items && items.length > 0 && !absence && <p className="text-xs text-gray-700">Un brouillon ne prend une place qu&apos;à la publication : les places prises et les brouillons déjà prévus sont comptés à part.</p>}
