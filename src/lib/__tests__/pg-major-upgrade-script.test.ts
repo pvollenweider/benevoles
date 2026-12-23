@@ -27,6 +27,7 @@ case "$query" in
   *server_version_num*) case "$*" in *pg19*) echo 190000 ;; *) echo 160016 ;; esac ;;
   *) echo 1 ;;
 esac
+[ -n "$SILENT" ] || echo "pg-major-upgrade: done"
 `
     for (const name of ["docker", "kubectl"]) {
       writeFileSync(path.join(dir, name), fake)
@@ -73,6 +74,16 @@ esac
     expect(result.status).toBe(1)
     expect(result.stderr).toContain("n'est pas vide")
     expect(log()).not.toMatch(/pg_dump|pg_restore/)
+  })
+
+  // kubectl can exit 0 without having passed its input on: only the marker proves the command ran.
+  it("stops when a remote command does not confirm its end", () => {
+    const result = run({ FROM: "docker:pg16", TO: "docker:pg19", APPLY: "1", SILENT: "1" })
+    expect(result.status).toBe(1)
+    expect(log()).not.toMatch(/pg_dump|pg_restore/)
+    // Nothing but the marker's own helper, the digest, the copy out and the cleanup talks to a server.
+    const text = readFileSync(script, "utf8")
+    expect(text.match(/^\s*(?:&& )?in_server .*$/gm)?.map((l) => l.trim().split(" ").slice(2, 4).join(" "))).toEqual(["sh -c", "rm -f", "sha256sum \"$REMOTE_DUMP\"", "cat \"$REMOTE_DUMP\""])
   })
 
   it("restores all or nothing, and never shows the statements that carry password hashes", () => {
