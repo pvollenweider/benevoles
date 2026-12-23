@@ -85,11 +85,26 @@ Version de benevol.app : la bascule des installations Compose demande une interv
 - droits des deux rôles conformes, nouvelle table lisible par `benevoles_app` ;
 - Job de migration de l'image en production : rien à appliquer ;
 - application lancée sur le 19 : accueil, santé, connexion admin, documentation et 25 pages d'événements en 200, adresse inconnue en 404, aucune erreur de base ;
-- la copie elle-même est donc courte. La coupure tient surtout au gel, au démarrage du 19 et au redémarrage de l'application : prévoir une dizaine de minutes, annoncer 30. Cette durée est une estimation, à confirmer en préprod.
+- la copie elle-même est donc courte. La coupure tient surtout au gel, au démarrage du 19 et au redémarrage de l'application : prévoir une dizaine de minutes, annoncer 30. Cette durée est une estimation.
 
 Non couvert : la restauration depuis la sauvegarde hors site (`make restore-test-offsite`, à faire avant la fenêtre) et les écrans d'administration avec un compte connecté.
 
 La préprod (`k8s/staging`) n'est pas équivalente : identifiants différents, migrations au démarrage, ni Job de migration ni sauvegarde. Elle sert seulement à tester les manifestes (deux déploiements, sélecteur, `PGDATA` qui survit à la recréation du pod).
+
+**Essai de la bascule en préprod, 2026-12-23** (données fictives, 16.13 vers 19.0, avec les commandes de l'étape 4) :
+
+| Étape | Durée |
+|---|---|
+| Démarrage du serveur 19 | 21 s |
+| Copie et contrôle par `kubectl` (petite base) | 19 s |
+| Arrêt du 16, Service sur le 19, redémarrage de l'application | 27 s |
+| Retour arrière complet | 32 s |
+
+- **Connexions restées sur le 16 : confirmé.** Avec le seul changement de sélecteur, l'application continuait de travailler sur le 16, et le site répondait 200.
+- **`deploy/postgres` ambigu : confirmé.** Pendant la cohabitation, il a répondu une fois depuis le 16, une fois depuis le 19.
+- **`kubectl` et les entrées vides :** une commande distante qui n'affiche rien peut perdre son entrée sans erreur (client 1.27, serveur 1.34). Le script est corrigé ; ne pas faire la copie à la main.
+- Les données survivent à la recréation du pod 19.
+- Non essayés : `make maintenance`, le Job de migration dans le cluster et la sauvegarde de nuit en 19, que la préprod n'a pas.
 
 ### 3. Avant la fenêtre
 
