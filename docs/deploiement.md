@@ -120,7 +120,7 @@ Manifestes dans `k8s/`, namespace `benevoles` ; la copie hors site des sauvegard
 | `namespace.yaml` | Namespace `benevoles` | non | Objet de cluster, appliqué à la main ; niveau Pod Security `baseline` imposé (`pod-security.kubernetes.io/enforce`), voir « Accès du workflow aux secrets et au cluster » ci-dessous |
 | `rbac-ci-deployer.yaml` | ServiceAccount `ci-deployer`, Secret `ci-deployer-token`, Role et RoleBinding `ci-deployer` | non | Compte de déploiement du workflow, limité au namespace `benevoles` ; appliqué à la main, voir « Accès du workflow aux secrets et au cluster » ci-dessous |
 | `secret.yaml` | Secret `benevoles-secret` | non | Modèle incomplet ; le secret réel est régénéré par le workflow (voir [configuration.md](configuration.md#secrets-kubernetes)) |
-| `postgres.yaml` | PVC `postgres-pvc` (5 Gi), Deployment et Service `postgres` | oui | PostgreSQL 16 |
+| `postgres.yaml` | PVC `postgres19-pvc` (5 Gi), Deployment `postgres-19`, Service `postgres` ; l'ancien Deployment `postgres` (16, arrêté) et son PVC `postgres-pvc` | oui | PostgreSQL 19. Le Service choisit le serveur par le label `pg-major` ; l'ancien garde ses données 90 jours (voir [plan-migration-postgres-19.md](plan-migration-postgres-19.md)) |
 | `job-migrate.yaml` | Job `benevoles-migrate` | oui, avant l'application | `prisma migrate deploy` avec l'image déployée, sous le rôle `benevoles_owner` (voir « Rôles PostgreSQL » ci-dessous) ; `backoffLimit: 0`, 300 s au plus |
 | `deployment.yaml` | Deployment `benevoles-app` | oui, en dernier | 1 réplica, mise à jour progressive sans indisponibilité, clés de `benevoles-secret` données une à une (voir [configuration.md](configuration.md#secrets-kubernetes)), limites 500m CPU et 512 Mi, sonde de disponibilité sur `/api/health/ready` (après le préchauffage), sonde de vie sur `/api/health` |
 | `networkpolicy.yaml` | NetworkPolicies `default-deny-ingress`, `app-from-traefik`, `media-from-traefik`, `acme-solver-from-traefik`, `postgres-from-clients`, et pour les sorties `postgres-no-egress`, `media-no-egress`, `migrate-egress`, `cron-egress`, `backup-egress`, `app-egress` | oui, avant la migration ; retirées si le déploiement échoue ensuite | Entrées refusées par défaut dans le namespace, sorties limitées pour chaque pod, voir « Isolation réseau » ci-dessous |
@@ -194,7 +194,7 @@ La base de production a trois rôles. Le workflow ne crée ni ne modifie aucun r
 
 | Rôle | Utilisé par | Peut | Ne peut pas |
 |------|-------------|------|-------------|
-| `POSTGRES_USER` (superutilisateur, créé par l'image `postgres:16-alpine` au premier démarrage) | pod PostgreSQL, sauvegarde (`pg_dump`), interventions à la main | tout | |
+| `POSTGRES_USER` (superutilisateur, créé par l'image `postgres:19-alpine` au premier démarrage) | pod PostgreSQL, sauvegarde (`pg_dump`), interventions à la main | tout | |
 | `benevoles_owner` | Job de migration (`MIGRATE_DATABASE_URL`) | posséder et modifier toutes les tables, séquences, fonctions et types du schéma `public`, y créer des objets | créer une base, un schéma, un rôle ou une extension ; exécuter un programme ou lire un fichier du serveur |
 | `benevoles_app` | application (`DATABASE_URL`), et donc les CronJobs qui l'appellent en HTTP | lire, ajouter, modifier et supprimer des lignes de toutes les tables ; lire `_prisma_migrations` | écrire dans `_prisma_migrations` ; créer, modifier, vider (`TRUNCATE`) ou supprimer une table ; tout ce que `benevoles_owner` ne peut pas |
 
@@ -311,7 +311,7 @@ kubectl -n benevoles create secret docker-registry ghcr-secret \
 
 # 2. PostgreSQL, puis attendre qu'il soit prêt
 kubectl apply -f k8s/postgres.yaml
-kubectl -n benevoles rollout status deploy/postgres
+kubectl -n benevoles rollout status deploy/postgres-19
 
 # 3. Migrations avec la nouvelle image, et attendre leur réussite
 kubectl -n benevoles delete job benevoles-migrate --ignore-not-found --wait=true
@@ -720,7 +720,7 @@ Ne la lancer qu'après avoir listé les lignes concernées avec le `SELECT` fina
 
 Le chiffrement est fait par GnuPG (`gpg --symmetric`, AES-256, avec son contrôle d'intégrité) : un fichier modifié après coup ne se déchiffre plus, `gpg` s'arrête sur une erreur. La phrase secrète est lue sur l'entrée standard de `gpg` ; elle n'est jamais un argument de commande et n'apparaît pas dans la liste des processus. Le format est celui que lit tout GnuPG 2.2 ou plus récent (macOS avec Homebrew, Debian, Ubuntu).
 
-Le job a deux conteneurs. Le premier (`backup`, image `postgres:16`, qui fournit `pg_dump` et `gpg` : rien n'est installé à l'exécution) écrit chaque étape dans un fichier, vérifie que le dump dépasse 1 Ko, re-déchiffre le fichier produit avant de le garder et supprime les fichiers de plus de 30 jours ; toute anomalie fait échouer le job, et un fichier qui ne passe pas la vérification est supprimé. Le second (`heartbeat`, image `curl`) n'est lancé que si le premier a réussi et envoie le signal de vie. Journaux d'un job : `kubectl -n benevoles logs job/<nom> -c backup` pour la sauvegarde, `kubectl -n benevoles logs job/<nom>` pour le signal de vie.
+Le job a deux conteneurs. Le premier (`backup`, image `postgres:19`, qui fournit `pg_dump` et `gpg` : rien n'est installé à l'exécution) écrit chaque étape dans un fichier, vérifie que le dump dépasse 1 Ko, re-déchiffre le fichier produit avant de le garder et supprime les fichiers de plus de 30 jours ; toute anomalie fait échouer le job, et un fichier qui ne passe pas la vérification est supprimé. Le second (`heartbeat`, image `curl`) n'est lancé que si le premier a réussi et envoie le signal de vie. Journaux d'un job : `kubectl -n benevoles logs job/<nom> -c backup` pour la sauvegarde, `kubectl -n benevoles logs job/<nom>` pour le signal de vie.
 
 Déchiffrement (commandes données en en-tête du manifeste) ; `gpg` demande la phrase secrète :
 
@@ -853,7 +853,7 @@ kubectl create secret generic rclone-config -n benevoles-offsite \
 
 **`DRY_RUN`** (variable d'environnement du CronJob, `"false"` par défaut) : à `"true"`, `rclone copy` et `rclone delete` reçoivent `--dry-run` (rien n'est envoyé ni supprimé, seul l'inventaire est réel), et le job ne signale pas de réussite à la page santé. Utile pour un test manuel du nouveau remote avant de lui faire confiance (`kubectl -n benevoles-offsite create job --from=cronjob/backup-offsite ... ` avec la variable modifiée dans le Job généré).
 
-**Restauration / test.** `scripts/restore-test-offsite.sh` prend le dump chiffré le plus récent, dans l'un ou l'autre format (`.sql.gz.gpg`, lu avec `gpg`, à installer sur le poste : GnuPG 2.2 ou plus récent ; ou l'ancien `.sql.gz.enc`, lu avec `openssl`), le déchiffre avec `BACKUP_PASSPHRASE`, vérifie le gzip et l'en-tête `pg_dump`, puis, par défaut, le recharge dans un conteneur PostgreSQL 16 jetable (sans port publié, supprimé à la fin) et compare les comptages : organisations, événements, bénévoles, inscriptions et migrations terminées. La sauvegarde est donc réellement restaurable, pas seulement bien formée. Le script ne modifie jamais la copie hors site : montage local en lecture seule, ou `rclone lsl`/`lsf`/`copy` depuis le remote uniquement.
+**Restauration / test.** `scripts/restore-test-offsite.sh` prend le dump chiffré le plus récent, dans l'un ou l'autre format (`.sql.gz.gpg`, lu avec `gpg`, à installer sur le poste : GnuPG 2.2 ou plus récent ; ou l'ancien `.sql.gz.enc`, lu avec `openssl`), le déchiffre avec `BACKUP_PASSPHRASE`, vérifie le gzip et l'en-tête `pg_dump`, puis, par défaut, le recharge dans un conteneur PostgreSQL 19 jetable (sans port publié, supprimé à la fin) et compare les comptages : organisations, événements, bénévoles, inscriptions et migrations terminées. La sauvegarde est donc réellement restaurable, pas seulement bien formée. Le script ne modifie jamais la copie hors site : montage local en lecture seule, ou `rclone lsl`/`lsf`/`copy` depuis le remote uniquement.
 
 Source du dump, au choix :
 
@@ -993,7 +993,7 @@ Ce que rien n'automatise encore (voir « Limites actuelles ») et qu'il faut don
 
 - [ ] les derniers CronJobs de sauvegarde ont réussi : `kubectl -n benevoles get jobs` (dump) et `kubectl -n benevoles-offsite get jobs` (copie hors site) ;
 - [ ] le dernier fichier sur `backup-pvc` et sur Swiss Backup a une taille plausible (pas 0 octet) ;
-- [ ] **test de restauration** : `make restore-test-offsite` (ou `sh scripts/restore-test-offsite.sh`) prend le dernier dump — montage local Swiss Backup ou `OFFSITE_BUCKET=…` —, le déchiffre et le recharge dans un PostgreSQL 16 jetable, puis compare les comptages (organisations, événements, bénévoles, inscriptions, migrations terminées). Sans Docker, `RESTORE_MODE=header` vérifie seulement l'en-tête. La phrase secrète reste dans le gestionnaire de mots de passe hors du serveur : sans elle, les copies hors site sont indéchiffrables si le cluster est perdu.
+- [ ] **test de restauration** : `make restore-test-offsite` (ou `sh scripts/restore-test-offsite.sh`) prend le dernier dump — montage local Swiss Backup ou `OFFSITE_BUCKET=…` —, le déchiffre et le recharge dans un PostgreSQL 19 jetable, puis compare les comptages (organisations, événements, bénévoles, inscriptions, migrations terminées). Sans Docker, `RESTORE_MODE=header` vérifie seulement l'en-tête. La phrase secrète reste dans le gestionnaire de mots de passe hors du serveur : sans elle, les copies hors site sont indéchiffrables si le cluster est perdu.
   Puis le signaler à la page de santé (avertissement après 45 jours sans test, erreur après 90), depuis le cluster et sans manipuler `CRON_SECRET` sur le poste : reprendre la commande `kubectl exec` affichée par le script, qui remplit le nom du dump et le mode utilisés :
 
   ```bash

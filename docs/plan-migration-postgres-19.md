@@ -23,10 +23,10 @@ Faits :
 - **Gel :** `make maintenance` suspend les CronJobs de `benevoles` et `benevoles-offsite`, met l'application en maintenance et liste les tâches encore en cours.
 
 À vérifier avant de commencer :
-- [ ] Prisma 7 face à PostgreSQL 19 : aucune page Prisma ne cite encore la 19 ; la CI en 19 (étape 1) tranche.
-- [ ] Taille de la base, puis durée du dump et de la restauration. C'est une lecture en production, à demander avant.
-- [ ] Extensions installées (`\dx`) et leur présence dans l'image 19.
-- [ ] Notes de version 17, 18 et 19, sections « Migration » : changements qui touchent nos requêtes brutes ou nos réglages.
+- [x] Prisma 7 face à PostgreSQL 19 : aucune page Prisma ne cite encore la 19, mais les tests d'intégration, E2E et Lighthouse passent en 19 (#1954).
+- [x] Taille de la base et durée de la copie : mesurées le 2026-12-23, voir l'étape 2.
+- [x] Extensions installées : `unaccent` seulement, présente dans l'image 19 et vérifiée après restauration.
+- [x] Notes de version 17, 18 et 19, sections « Migration », relues le 2026-12-23 face à nos requêtes brutes : rien à changer. Le seul point proche de nous est le code d'une suppression refusée par une clé `RESTRICT` (23001 au lieu de 23503 depuis la 18) ; l'adaptateur Prisma 7.10 traduit les deux, et l'application n'en teste aucun.
 
 ## Méthode retenue
 
@@ -37,8 +37,9 @@ Un **second serveur** PostgreSQL 19, à côté du 16, sur un nouveau volume. La 
   - un label `pg-major: "16"` ou `"19"` les distingue, et le Service choisit par ce label ;
   - le dump et la restauration passent par `kubectl exec` dans les pods eux-mêmes, par leur socket local. Il n'y a ni pod client ni règle réseau temporaire.
 - **Comparaison en direct :** le serveur 16 reste joignable pendant la restauration, donc on compare les nombres de lignes sur les deux serveurs.
-- **Retour arrière :** remettre le sélecteur sur `pg-major: "16"`. Le volume et le serveur 16 n'ont pas bougé.
-- **Toujours nommer le pod :** tant que les deux serveurs existent, `kubectl exec deploy/postgres` peut atteindre l'un ou l'autre, parce que le sélecteur de ce déploiement est `app: postgres`, que les deux pods portent. Prendre le nom avec `kubectl get pods -l app=postgres -L pg-major`. Cela vaut pour la fenêtre et pour la semaine qui suit, y compris les lectures à la main et les `port-forward`.
+- **Retour arrière :** redémarrer le 16 et remettre le sélecteur sur `pg-major: "16"`. Son volume n'a pas bougé.
+- **Arrêt du 16 à la bascule :** changer le sélecteur ne coupe pas les connexions déjà ouvertes. L'application pourrait continuer d'écrire dans le 16 après la réouverture, sans aucune erreur. Le 16 passe donc à 0 réplique dans la même commande que le sélecteur, puis l'application est redémarrée.
+- **Toujours nommer le pod :** tant que les deux serveurs existent, `kubectl exec deploy/postgres` peut atteindre l'un ou l'autre, parce que le sélecteur de ce déploiement est `app: postgres`, que les deux pods portent. Prendre le nom avec `kubectl get pods -l app=postgres -L pg-major`. Une fois le 16 arrêté, la base en service est `deploy/postgres-19`.
 - **Pas de `pg_upgrade` :** il demande les binaires 16 et 19 dans le même conteneur, ce que l'image alpine n'a pas. Le dump est notre format de sauvegarde, déjà testé en restauration.
 - **Le dump :** il est pris avec le `pg_dump` du serveur 16 (format `-Fc`) et restauré avec le `pg_restore` 19. Une version plus récente lit les dumps des plus anciennes ; l'inverse n'est pas garanti.
 
@@ -63,7 +64,7 @@ Version de benevol.app : la bascule des installations Compose demande une interv
   - il affiche ce qu'il ferait tant que `APPLY=1` n'est pas donné ;
   - il ne lit ni n'affiche aucun secret.
 - Préparer, sans la fusionner, la PR de bascule :
-  - `k8s/postgres.yaml` porte les deux déploiements, `postgres` (16, label `pg-major: "16"`) et `postgres-19` (sur `postgres19-pvc`, `PGDATA` explicite sous le montage), avec le sélecteur du Service à choisir ;
+  - `k8s/postgres.yaml` porte les deux déploiements, `postgres` (16, label `pg-major: "16"`) et `postgres-19` (sur `postgres19-pvc`, `PGDATA` explicite sous le montage), dans leur état final : 16 à 0 réplique, sélecteur du Service sur `pg-major: "19"` ;
   - `k8s/cronjob-backup.yaml` passe en `postgres:19`.
 
 ### 2. Répétition sur une copie de la production
@@ -78,7 +79,34 @@ Version de benevol.app : la bascule des installations Compose demande une interv
 - Lancer l'application sur le 19 et parcourir les écrans principaux.
 - Chronométrer : la durée donne la coupure à annoncer.
 
+**Résultat du 2026-12-23**, sur une copie lue directement en production (au lieu de la sauvegarde hors site), dans des conteneurs sans réseau, base en mémoire, tout supprimé ensuite :
+
+- `scripts/pg-major-upgrade.sh` : 74 tables identiques, structure, propriétaires et droits égaux ; 9 secondes, 15 avec un demi-processeur comme en production ;
+- droits des deux rôles conformes, nouvelle table lisible par `benevoles_app` ;
+- Job de migration de l'image en production : rien à appliquer ;
+- application lancée sur le 19 : accueil, santé, connexion admin, documentation et 25 pages d'événements en 200, adresse inconnue en 404, aucune erreur de base ;
+- la copie elle-même est donc courte. La coupure tient surtout au gel, au démarrage du 19 et au redémarrage de l'application : prévoir une dizaine de minutes, annoncer 30. Cette durée est une estimation.
+
+**Sauvegarde hors site, le même jour :** le dump de la nuit se recharge en 16 et en 19 avec `scripts/restore-test-offsite.sh`, avec les mêmes nombres de lignes et aucune erreur autre que les rôles absents.
+
+Non couvert : les écrans d'administration avec un compte connecté, sur cette copie (la CI les teste en 19 avec des données de démonstration).
+
 La préprod (`k8s/staging`) n'est pas équivalente : identifiants différents, migrations au démarrage, ni Job de migration ni sauvegarde. Elle sert seulement à tester les manifestes (deux déploiements, sélecteur, `PGDATA` qui survit à la recréation du pod).
+
+**Essai de la bascule en préprod, 2026-12-23** (données fictives, 16.13 vers 19.0, avec les commandes de l'étape 4) :
+
+| Étape | Durée |
+|---|---|
+| Démarrage du serveur 19 | 21 s |
+| Copie et contrôle par `kubectl` (petite base) | 19 s |
+| Arrêt du 16, Service sur le 19, redémarrage de l'application | 27 s |
+| Retour arrière complet | 32 s |
+
+- **Connexions restées sur le 16 : confirmé.** Avec le seul changement de sélecteur, l'application continuait de travailler sur le 16, et le site répondait 200.
+- **`deploy/postgres` ambigu : confirmé.** Pendant la cohabitation, il a répondu une fois depuis le 16, une fois depuis le 19.
+- **`kubectl` et les entrées vides :** une commande distante qui n'affiche rien peut perdre son entrée sans erreur (client 1.27, serveur 1.34). Le script est corrigé ; ne pas faire la copie à la main.
+- Les données survivent à la recréation du pod 19.
+- Non essayés : `make maintenance`, le Job de migration dans le cluster et la sauvegarde de nuit en 19, que la préprod n'a pas.
 
 ### 3. Avant la fenêtre
 
@@ -88,15 +116,20 @@ La préprod (`k8s/staging`) n'est pas équivalente : identifiants différents, m
 
 ### 4. Fenêtre de production
 
-À 7 h pile (heure de Zurich), un mardi, mercredi ou jeudi après le 26 décembre, en visant la fin avant 7 h 30 (décision du 2026-12-22). La sauvegarde (01:00 UTC) et sa copie hors site (01:30 UTC) sont alors terminées.
+**Date retenue le 2026-12-23 par le propriétaire : le soir même vers 22 h 45 (heure de Zurich).** Vérifié en base : le dernier créneau avec des bénévoles finit à 22 h 30, le suivant commence le lendemain à 8 h. La page d'état l'annonce. Coupure visée : 5 minutes ; annoncée : 30.
+
+Décision précédente, le 2026-12-22 : à 7 h pile, un mardi, mercredi ou jeudi après le 26 décembre, en visant la fin avant 7 h 30. La sauvegarde (01:00 UTC) et sa copie hors site (01:30 UTC) sont alors terminées.
 
 - **Écritures dans les archives de Traefik de 2026** (hors tâches planifiées et Sentry, heures UTC, été et hiver mêlés) : 06 UTC (7 h en hiver) 1052, soit 2 % du total ; la moitié de la moyenne horaire, le quart du pic de 15 UTC (4417). Le trafic double à 07 UTC (1861) puis monte encore à 08 UTC (2893) ; 05 UTC (716) n'est guère plus calme. Les pages des bénévoles et les inscriptions publiques n'y figurent pas (routes à jeton non journalisées).
 - **Créneaux en base** (quatre semaines lues le 22 décembre) : 2 créneaux à 04 h, 119 à 07 h (surtout un planning de nettoyage, 4 inscrits en tout), 64 à 08 h (37 inscrits), le reste à 09 h ou plus tard ; un peu plus de créneaux matinaux le week-end. Les opérations de Noël ponctuelles s'arrêtent le 26 décembre.
 - Une personne qui écrit pendant la coupure reçoit la page de maintenance avec l'heure de retour ; ce qu'elle était en train de saisir est perdu si elle ne le refait pas.
 
 1. **Geler les déploiements :** `gh workflow disable deploy.yml`, et aucune fusion sur `main` jusqu'à l'étape 9.
-2. **Geler les écritures :** `make maintenance KUBE_CONTEXT=default ON=1 APPLY=1 MESSAGE=... UNTIL=...`. Attendre que les tâches qu'il liste soient finies.
-3. **Créer le serveur 19 :** `kubectl apply` de la PR de bascule, avec le sélecteur du Service encore sur `pg-major: "16"`. `postgres-19` démarre, vide, à côté.
+2. **Créer le serveur 19, avant la coupure**, depuis un checkout de la PR de bascule. D'abord réserver le Service au 16, sinon il enverrait aussi des connexions vers le nouveau serveur, encore vide :
+   - `kubectl -n benevoles label pod <pod 16> pg-major=16` (ne redémarre rien) ;
+   - `kubectl -n benevoles patch service postgres -p '{"spec":{"selector":{"app":"postgres","pg-major":"16"}}}'` ;
+   - `kubectl apply -f k8s/postgres.yaml -l pg-major=19` : crée seulement `postgres19-pvc` et `postgres-19`.
+3. **Geler les écritures (début de la coupure) :** `make maintenance KUBE_CONTEXT=default ON=1 APPLY=1 MESSAGE=... UNTIL=...`. Attendre que les tâches qu'il liste soient finies.
 4. **Prendre le dump sur le 16 :** dans son pod, `pg_dumpall --globals-only` et `pg_dump -Fc benevoles`. Puis :
    - compter les lignes de chaque table ;
    - copier le dump hors du pod et le chiffrer comme une sauvegarde ;
@@ -106,7 +139,12 @@ La préprod (`k8s/staging`) n'est pas équivalente : identifiants différents, m
    - nombres de lignes égaux, table par table ;
    - droits contrôlés comme à l'étape 2 ;
    - en cas d'écart, arrêter là : le 16 est toujours en service et rien n'a basculé.
-7. **Basculer :** sélecteur du Service sur `pg-major: "19"`, puis lancer le Job de migration (`k8s/job-migrate.yaml`), qui ne doit rien appliquer. Le CronJob de sauvegarde est déjà en `postgres:19` depuis l'étape 3.
+7. **Basculer :**
+   - `kubectl apply -f k8s/postgres.yaml` : arrête le 16 et dirige le Service vers le 19 ;
+   - vérifier que l'ancien pod a disparu : `kubectl -n benevoles get pods -l app=postgres -L pg-major` ;
+   - `kubectl -n benevoles rollout restart deployment/benevoles-app`, puis attendre la fin du remplacement ;
+   - pendant ce redémarrage, lancer le Job de migration (`k8s/job-migrate.yaml`), qui ne doit rien appliquer ;
+   - `kubectl apply -f k8s/cronjob-backup.yaml` : la sauvegarde passe en `postgres:19`, et reste suspendue jusqu'à la réouverture.
 8. **Rouvrir :** `make maintenance KUBE_CONTEXT=default OFF=1 APPLY=1`. Puis vérifier en production :
    - `/api/health`, une page d'organisation, une connexion admin, une URL inconnue (404) ;
    - `/super-admin/health` ;
@@ -115,12 +153,11 @@ La préprod (`k8s/staging`) n'est pas équivalente : identifiants différents, m
    - fusionner la PR de bascule telle qu'appliquée, puis `gh workflow enable deploy.yml` ;
    - surveiller la sauvegarde de la nuit et sa copie hors site, y compris le signal de vie envoyé à l'application.
 10. **Plus tard :**
-    - arrêter le déploiement 16 (0 réplique) après une semaine sans incident ;
     - supprimer le déploiement et `postgres-pvc` après 90 jours (rétention hors site), en gardant jusque-là la sauvegarde chiffrée prise à l'étape 4.
 
 **Retour arrière avant la réouverture (étapes 3 à 7) :**
-- remettre le sélecteur sur `pg-major: "16"` (la sauvegarde en `postgres:19` lit aussi un serveur 16) ;
-- rouvrir, puis réactiver le workflow sans fusionner la PR de bascule ;
+- `kubectl -n benevoles scale deployment/postgres --replicas=1` si le 16 est déjà arrêté, puis remettre le sélecteur sur `pg-major: "16"` et redémarrer l'application (la sauvegarde en `postgres:19` lit aussi un serveur 16) ;
+- rouvrir avec le `scripts/maintenance.mjs` de `main` (celui de la PR de bascule attend `postgres-19`), puis réactiver le workflow sans fusionner la PR de bascule ;
 - aucune donnée n'est perdue : rien n'a été écrit pendant le gel.
 
 **Après la réouverture :** le 16 ne reçoit plus d'écritures. Un retour au 16 perdrait ce qui a été saisi depuis : on corrige en 19, sans revenir en arrière. Le point de décision est donc l'étape 6.

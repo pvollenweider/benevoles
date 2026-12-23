@@ -55,7 +55,7 @@ spec:
           #
           # The dump container is hardened but still root (#1050): the files already on
           # backup-pvc belong to root and it must keep rotating them. As root it needs no
-          # capability for that. Nothing is installed at run time: postgres:16 (Debian) ships
+          # capability for that. Nothing is installed at run time: postgres:19 (Debian) ships
           # pg_dump and gpg. It has no HTTP client and no CA certificates, hence the separate
           # curl container for the heartbeat.
           automountServiceAccountToken: false
@@ -71,7 +71,7 @@ spec:
                 sizeLimit: 16Mi
           initContainers:
             - name: backup
-              image: postgres:16
+              image: postgres:19
               securityContext:
                 allowPrivilegeEscalation: false
                 capabilities:

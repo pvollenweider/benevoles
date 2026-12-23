@@ -334,7 +334,7 @@ jobs:
 
       - name: Wait for PostgreSQL
         run: |
-          kubectl rollout status deployment/postgres \
+          kubectl rollout status deployment/postgres-19 \
             -n benevoles --timeout=120s
 
       # Before the migration on purpose (#1050): the migration Job and the new app pod then open

@@ -8,7 +8,7 @@
 # BACKUP_PASSPHRASE and checks the gzip/pg_dump envelope. Both dump formats are read: the current
 # benevoles_*.sql.gz.gpg (GnuPG, needs gpg 2.2 or later on this machine) and the former
 # benevoles_*.sql.gz.enc (openssl), still present off site. By default it also loads the dump into
-# a disposable PostgreSQL 16 container (no published port) and compares the row counts, so the
+# a disposable PostgreSQL 19 container (no published port) and compares the row counts, so the
 # backup is actually known to restore — not merely known to start with the pg_dump banner.
 #
 # Usage:
@@ -25,7 +25,7 @@
 #   RESTORE_MODE=header ./scripts/restore-test-offsite.sh
 #
 # If BACKUP_PASSPHRASE is not set, it is read from the terminal with echo disabled; it is never
-# passed on a command line. RESTORE_PG_IMAGE overrides the PostgreSQL image (default postgres:16,
+# passed on a command line. RESTORE_PG_IMAGE overrides the PostgreSQL image (default postgres:19,
 # the production version).
 #
 # On success, prints the heartbeat command from docs/deploiement.md ("Checklist opérationnelle") to
@@ -38,7 +38,7 @@ set -e
 
 RCLONE_CONFIG="${RCLONE_CONFIG:-$HOME/.config/rclone/rclone.conf}"
 RESTORE_MODE="${RESTORE_MODE:-full}"
-RESTORE_PG_IMAGE="${RESTORE_PG_IMAGE:-postgres:16}"
+RESTORE_PG_IMAGE="${RESTORE_PG_IMAGE:-postgres:19}"
 DEFAULT_SWISSBACKUP_DIR="$HOME/SwissBackup/benevol-backups/benevol-backups"
 
 WORK=""

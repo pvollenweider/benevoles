@@ -76,20 +76,45 @@ describe("k8s pod hardening (#1050)", () => {
   // Root entrypoints kept as such (postgres drops to uid 70 with su-exec, nginx runs its workers as
   // nginx, video-publish writes with tar as root): only the capabilities they use, nothing else.
   it.each([
-    ["k8s/postgres.yaml", "[CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]"],
-    ["k8s/media.yaml", "[CHOWN, DAC_OVERRIDE, FOWNER, FSETID, SETGID, SETUID]"],
-  ])("%s: no service account token, RuntimeDefault seccomp, no escalation, only the capabilities it needs", (file, caps) => {
+    // Two servers: 19, and 16 stopped with its data.
+    ["k8s/postgres.yaml", "[CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]", 2],
+    ["k8s/media.yaml", "[CHOWN, DAC_OVERRIDE, FOWNER, FSETID, SETGID, SETUID]", 1],
+  ])("%s: no service account token, RuntimeDefault seccomp, no escalation, only the capabilities it needs", (file, caps, servers) => {
     const m = read(file)
-    expect(count(m, /^\s+image: /gm)).toBe(1)
-    expect(m).toMatch(/^\s+automountServiceAccountToken: false$/m)
-    expect(m).toMatch(/seccompProfile:\n\s+type: RuntimeDefault\n/)
-    expect(m).toContain("allowPrivilegeEscalation: false")
-    expect(m).toContain(`capabilities:\n              drop: [ALL]\n              add: ${caps}\n`)
+    expect(count(m, /^\s+image: /gm)).toBe(servers)
+    expect(count(m, /^\s+automountServiceAccountToken: false$/gm)).toBe(servers)
+    expect(count(m, /seccompProfile:\n\s+type: RuntimeDefault\n/g)).toBe(servers)
+    expect(count(m, /allowPrivilegeEscalation: false/g)).toBe(servers)
+    expect(m.split(`capabilities:\n              drop: [ALL]\n              add: ${caps}\n`)).toHaveLength(servers + 1)
     expect(m).not.toMatch(/^\s+(runAsUser|fsGroup):/m) // the data volumes keep their current owners
   })
 
   it("postgres is replaced, never run twice on the same data directory", () => {
-    expect(read("k8s/postgres.yaml")).toMatch(/strategy:\n\s+type: Recreate\n/)
+    // Once per server: 19 and the stopped 16.
+    expect(read("k8s/postgres.yaml").match(/strategy:\n\s+type: Recreate\n/g)).toHaveLength(2)
+  })
+
+  // docs/plan-migration-postgres-19.md: both servers carry app: postgres (the NetworkPolicy lets
+  // that label through), so only pg-major tells the live database from the old one.
+  it("sends the application to PostgreSQL 19 only, and keeps 16 stopped with its data", () => {
+    const docs = read("k8s/postgres.yaml").split(/^---$/m)
+    const find = (kind: string, name: string) => docs.find((d) => d.includes(`kind: ${kind}\n`) && d.includes(`  name: ${name}\n`)) ?? ""
+    expect(find("Service", "postgres")).toMatch(/selector:\n\s+app: postgres\n\s+pg-major: "19"\n/)
+    const live = find("Deployment", "postgres-19")
+    expect(live).toMatch(/replicas: 1\n/)
+    expect(live).toContain("image: postgres:19-alpine")
+    expect(live).toContain("claimName: postgres19-pvc")
+    // The data directory is under the mount: outside it, the database would vanish with the pod.
+    expect(live).toMatch(/value: \/var\/lib\/postgresql\/19\/docker\n/)
+    expect(live).toMatch(/mountPath: \/var\/lib\/postgresql\n/)
+    const old = find("Deployment", "postgres")
+    expect(old).toMatch(/replicas: 0\n/)
+    expect(old).toContain("image: postgres:16-alpine")
+    expect(old).toContain("claimName: postgres-pvc")
+    expect(find("PersistentVolumeClaim", "postgres-pvc")).not.toBe("")
+    // The deploy waits for the server in service, and the maintenance script checks that one.
+    expect(read(".github/workflows/deploy.yml")).toContain("rollout status deployment/postgres-19 ")
+    expect(read("scripts/maintenance.mjs")).toContain('DATABASE_DEPLOYMENT = "postgres-19"')
   })
 
   it.each(POD_MANIFESTS)("%s: runAsNonRoot comes with a numeric user (the images only name theirs)", (file) => {
@@ -326,7 +351,7 @@ describe("nightly backup: image, encryption and passphrase handling", () => {
 
   it("splits the job in a dump init container and a heartbeat container", () => {
     expect(cut).toBeGreaterThan(-1)
-    expect(dump).toMatch(/- name: backup\n\s+image: postgres:16\n/)
+    expect(dump).toMatch(/- name: backup\n\s+image: postgres:19\n/)
     expect(heartbeat).toMatch(/- name: heartbeat\n\s+image: curlimages\/curl:[\d.]+\n/)
     expect(script.length).toBeGreaterThan(500)
     expect(script).toMatch(/^# >>> BACKUP_SCRIPT_START.*\n\s+set -e\n/)
