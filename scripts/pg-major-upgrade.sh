@@ -17,7 +17,11 @@
 # Usage (prints what it would do; APPLY=1 does it):
 #   FROM=docker:<container> TO=docker:<container> scripts/pg-major-upgrade.sh
 #   KUBE_CONTEXT=default KEEP_DIR=<folder> \
-#     FROM=kube:deploy/postgres TO=kube:deploy/postgres-19 scripts/pg-major-upgrade.sh
+#     FROM=kube:pod/<16> TO=kube:pod/<19> scripts/pg-major-upgrade.sh
+#
+# In the cluster, name the pods (kubectl get pods -l app=postgres -L pg-major), never a Deployment:
+# both servers carry « app: postgres », which is the whole selector of the Deployment « postgres »,
+# so `kubectl exec deploy/postgres` can land on either of them.
 #
 # KEEP_DIR (mandatory with kube:) receives the dump encrypted like a nightly backup. The passphrase
 # comes from BACKUP_PASSPHRASE, or is asked on the terminal; it is never an argument.
@@ -50,11 +54,11 @@ step() {
 for server in "$FROM" "$TO"; do
   case "$server" in
     docker:?*) ;;
-    kube:?*)
+    kube:pod/?*)
       [ -n "${KUBE_CONTEXT:-}" ] || fail "KUBE_CONTEXT est obligatoire avec kube:."
       [ -n "$KEEP_DIR" ] || fail "KEEP_DIR est obligatoire avec kube: (copie chiffrée du dump)."
       ;;
-    *) fail "FROM et TO doivent valoir docker:<conteneur> ou kube:<objet> (reçu : « ${server} »)." ;;
+    *) fail "FROM et TO doivent valoir docker:<conteneur> ou kube:pod/<nom> (reçu : « ${server} »)." ;;
   esac
 done
 [ "$FROM" != "$TO" ] || fail "FROM et TO désignent le même serveur."

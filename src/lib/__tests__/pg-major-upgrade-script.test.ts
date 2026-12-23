@@ -49,9 +49,11 @@ esac
   it.each([
     ["a missing server", { FROM: "docker:pg16" }, "FROM et TO doivent valoir"],
     ["a server without its kind", { FROM: "pg16", TO: "docker:pg19" }, "FROM et TO doivent valoir"],
+    // Both servers match the Deployment's selector: exec could land on the wrong one.
+    ["a Deployment instead of a pod", { FROM: "kube:deploy/postgres", TO: "kube:pod/postgres-19-x", KUBE_CONTEXT: "default", KEEP_DIR: "/tmp" }, "FROM et TO doivent valoir"],
     ["the same server twice", { FROM: "docker:pg16", TO: "docker:pg16" }, "le même serveur"],
-    ["a cluster without a context", { FROM: "kube:deploy/postgres", TO: "kube:deploy/postgres-19" }, "KUBE_CONTEXT est obligatoire"],
-    ["a cluster without a kept copy", { FROM: "kube:deploy/postgres", TO: "kube:deploy/postgres-19", KUBE_CONTEXT: "default" }, "KEEP_DIR est obligatoire"],
+    ["a cluster without a context", { FROM: "kube:pod/postgres-x", TO: "kube:pod/postgres-19-x" }, "KUBE_CONTEXT est obligatoire"],
+    ["a cluster without a kept copy", { FROM: "kube:pod/postgres-x", TO: "kube:pod/postgres-19-x", KUBE_CONTEXT: "default" }, "KEEP_DIR est obligatoire"],
   ])("refuses %s before any call", (_, env, message) => {
     const result = run({ ...env, APPLY: "1" })
     expect(result.status).toBe(1)
