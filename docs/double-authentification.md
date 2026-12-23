@@ -36,7 +36,7 @@ Risque connu de cette mise en place : tant que le second facteur n'est pas activ
 
 Pour un téléphone perdu sans code de secours. Il faut un accès à la base de données, qui donne déjà tous les droits sur la plateforme : réservé à l'opérateur.
 
-Le script, depuis un checkout du dépôt, avec un accès local à la base (par exemple `kubectl -n benevoles port-forward deploy/postgres 5432:5432` dans un autre terminal, ou l'accès ponctuel décrit dans [Déploiement](deploiement.md#accès-ponctuel-à-la-base)) :
+Le script, depuis un checkout du dépôt, avec un accès local à la base (par exemple `kubectl -n benevoles port-forward deploy/postgres-19 5432:5432` dans un autre terminal, ou l'accès ponctuel décrit dans [Déploiement](deploiement.md#accès-ponctuel-à-la-base)) :
 
 ```bash
 # Vérifier d'abord, sans rien changer :

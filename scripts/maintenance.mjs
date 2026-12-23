@@ -32,7 +32,7 @@ export const CONFIGMAP = "benevoles-maintenance"
 /** The key of the ConfigMap, and so the name of the file in the pod. */
 export const FLAG_KEY = "maintenance"
 export const APP_DEPLOYMENT = "benevoles-app"
-export const DATABASE_DEPLOYMENT = "postgres"
+export const DATABASE_DEPLOYMENT = "postgres-19"
 /** Marks a job suspended by a freeze, so that reopening resumes exactly those. */
 export const SUSPENDED_ANNOTATION = "benevol.app/suspended-by-maintenance"
 export const MESSAGE_MAX = 300

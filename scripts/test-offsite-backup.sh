@@ -434,7 +434,7 @@ grep -q '^rclone copy swissbackup:my-bucket/benevol-backups/benevoles_2026-09-01
 grep -q 'delete' "$FAKE_RCLONE_LOG" && fail "restore-test-offsite.sh must never call rclone delete (read-only on the remote)"
 grep -q '^docker run -d --name ' "$FAKE_DOCKER_LOG" || fail "restore-test-offsite.sh should start a disposable PostgreSQL container"
 grep -q -- ' -p ' "$FAKE_DOCKER_LOG" && fail "the restore container must not publish a port"
-grep -q 'postgres:16' "$FAKE_DOCKER_LOG" || fail "the default PostgreSQL image should be postgres:16"
+grep -q 'postgres:19' "$FAKE_DOCKER_LOG" || fail "the default PostgreSQL image should be postgres:19"
 assert_container_removed
 assert_no_passphrase_in_traces
 assert_no_decrypted_left
