@@ -114,7 +114,7 @@ export async function produceConfirmedSeries(ids: string[], signupConfirmationId
         where: { seriesId: id, notifiedAt: null, registration: { signupConfirmationId } },
         data: { notifiedAt: now },
       })
-      await sendSeriesRecap(id, now)
+      await sendSeriesRecap(id, now, { first: true })
       await prisma.registrationSeries.updateMany({ where: { id }, data: { leaseUntil: null } })
     } catch (e) {
       reportError("registration_series.confirmed")(e)

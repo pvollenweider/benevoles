@@ -112,7 +112,7 @@ Validation par l'organisateur (5d-4), avis de Codex du 2026-12-22 (option B) : �
 
 `Event.seriesReminderDefault String @default("none")` (`none`, `eve`, `monthly`) et `RegistrationSeries.reminderMode` pour le choix de la personne.
 
-- Une fonction pure décide, pour une personne et un jour, des rappels dus : un jour dont **toutes** les inscriptions appartiennent à des séries en mode `none` n'en a aucun ; en mode `eve`, seul le rappel de la veille est gardé (la règle la plus proche de 24 h avant parmi les règles actives ; sans règle de ce type, le rappel de la veille du chemin historique).
+- Une fonction pure décide, pour une personne et un jour, des rappels dus : un jour dont **toutes** les inscriptions appartiennent à des séries en mode `none` n'en a aucun ; en mode `eve`, seul le rappel de la veille est gardé (sur le chemin historique, le rappel J-1 ; avec des règles propres à l'événement, la règle active la plus proche de 24 h entre 12 et 36 h avant, et sans règle dans cet intervalle rien ne part : la carte de série et l'email récapitulatif le disent alors).
 - Elle s'applique aux **deux chemins** : les règles de rappel de l'événement (`ReminderOccurrence`, une par personne, jour et règle) et le chemin historique des colonnes `reminderJ2Sent`, `reminderJ1Sent`, `reminderDdSent` des inscriptions. Elle est relue à l'envoi d'une occurrence déjà en file, pour suivre un changement de choix ; un rappel déjà parti ne se rattrape pas.
 - Une inscription ponctuelle le même jour garde ses rappels : le jour n'est alors pas « tout en série ».
 - Les messages de changement (créneau déplacé, annulé, fermeture) ne passent pas par les rappels et partent toujours.

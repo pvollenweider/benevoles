@@ -74,7 +74,7 @@ const date = (day: string, status: string | null, extra: Partial<PageSeriesDate>
   ...extra,
 })
 const series: PageSeries = {
-  id: "s1", pattern, roleName: "Caisse", startTime: "17:00", endTime: "20:00", untilDay: "2031-05-06", reminder: "none", remindersOff: false,
+  id: "s1", pattern, roleName: "Caisse", startTime: "17:00", endTime: "20:00", untilDay: "2031-05-06", reminder: "none", remindersOff: false, eveUnavailable: false,
   dates: [date("2031-02-25", "active", { past: true }), date("2031-03-04", "active"), date("2031-03-11", "active"), date("2031-03-18", "waiting"), date("2031-03-25", null)],
 }
 

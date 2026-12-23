@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, it, expect } from "vitest"
-import { availabilityWords, buildBoard, cellAnchor, currentAckKey, draftOptions, type BoardDraft, type BoardInput, type BoardPerson, type BoardShift } from "../draft-board"
+import { availabilityWords, buildBoard, cellAnchor, currentAckKey, draftOptions, draftOptionsAbsence, type BoardDraft, type BoardInput, type BoardPerson, type BoardShift } from "../draft-board"
 import { availabilityStamp, draftShiftTerms } from "../draft-assignments"
 import type { AnswerForFit } from "../availability-assist"
 import { buildPolicy } from "../workload-policy"
@@ -63,6 +63,14 @@ describe("buildBoard", () => {
     expect(cell.items[1].time).toBe("de 22h à 2h, jusqu'au lendemain")
     expect(board.summary).toMatchObject({ drafts: 1, people: 1, stale: 0, ackMissing: 0, problems: [] })
     expect(board.summary.selection).toEqual([{ id: "d1", revision: 1 }])
+  })
+
+  // #1923: once the board reads the absences, a draft on an absence day shows what publication would refuse.
+  it("marks a draft on a declared absence day", () => {
+    const away = person("v-n", "Nadia", "Rochat", { answer: answer("09:00", "15:00"), absences: [{ id: "ab1", fromDay: "2031-07-10", untilDay: "2031-07-12" }] })
+    const board = buildBoard(input([away], [bar], [draft("d1", bar, away)]))
+    expect(board.summary.problems.map((p) => p.code)).toEqual(["absent"])
+    expect(board.summary.problems[0].message).toMatch(/a déclaré une absence du jeudi 10 juillet au samedi 12 juillet/)
   })
 
   it("counts the confirmations still to give, and drafts to review", () => {
@@ -128,5 +136,17 @@ describe("draftOptions", () => {
     const options = draftOptions({ eventId: EVENT, date: "2031-07-11", person: nadia, drafts: [draft("d1", bar, nadia)], shifts: [bar, night], availability: AV, gate: { kind: "incomplete" } })
     expect(options[0].taken).toBe("draft")
     expect(options[1].workload.length).toBe(1)
+  })
+})
+
+describe("draftOptionsAbsence (#1923)", () => {
+  const absences = [{ id: "ab1", fromDay: "2031-07-10", untilDay: "2031-07-12" }]
+  it("says the absence covering the day, never a reason", () => {
+    expect(draftOptionsAbsence({ absences }, "2031-07-11")).toBe("Absence déclarée du jeudi 10 juillet au samedi 12 juillet")
+    expect(draftOptionsAbsence({ absences: [{ id: "ab2", fromDay: "2031-07-11", untilDay: "2031-07-11" }] }, "2031-07-11")).toBe("Absence déclarée le vendredi 11 juillet")
+  })
+  it("is null outside the absence, or without one", () => {
+    expect(draftOptionsAbsence({ absences }, "2031-07-13")).toBeNull()
+    expect(draftOptionsAbsence({}, "2031-07-11")).toBeNull()
   })
 })

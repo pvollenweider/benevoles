@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { availabilityAckKey, FIT_LABELS, fitDetail, shiftFit, shiftInterval, type AnswerForFit, type FitState } from "./availability-assist"
+import { absenceDetail, absenceOn, availabilityAckKey, FIT_LABELS, fitDetail, shiftFit, shiftInterval, type AnswerForFit, type FitState } from "./availability-assist"
 import { reviewReasonTexts, reviewReasons, REVIEW_PUBLISHED } from "./availability-correction"
 import { blockingMarker, currentStampFor, draftReviewState, draftShiftTerms, judgeDraftBatch, type BatchPerson, type BatchShift, type DraftProblem } from "./draft-assignments"
 import { unionLength } from "./interval-union"
@@ -322,6 +322,15 @@ export type DraftOption = {
 }
 
 /** The shifts of one date the person could get a draft on, in time order. Pure. */
+/**
+ * The person's declared absence covering the day of « Ajouter une affectation » (#1923), as said
+ * (dates, never a reason); null when none. A draft that day could never be published.
+ */
+export function draftOptionsAbsence(person: Pick<BoardPerson, "absences">, date: string): string | null {
+  const absence = absenceOn(date, person.absences ?? [])
+  return absence ? absenceDetail(absence) : null
+}
+
 export function draftOptions(input: {
   eventId: string
   date: string

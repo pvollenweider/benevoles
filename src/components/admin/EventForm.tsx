@@ -23,6 +23,7 @@ import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import type { ActionRecap } from "@/lib/action-recap"
 import { SHIFT_VIEW_SETTINGS, type ShiftViewSetting } from "@/lib/shift-view"
 import { SERIES_REMINDER_CHOICES, type SeriesReminderChoice } from "@/lib/series-reminders"
+import { SERIES_DEFAULT_HINT, seriesDefaultEveWarning } from "@/lib/registration-series-copy"
 
 type Show = { name: string; date: string; startTime: string; endTime: string }
 
@@ -78,6 +79,8 @@ type Props = {
   timeZone?: string
   /** The event has repeated shifts (rules), so people can sign up to a series (#1933). */
   hasRepeatedShifts?: boolean
+  /** Why « la veille » would send nothing for this event (#1933), said under the series default; null when it goes out. */
+  seriesEveGap?: "rules" | "organisation" | null
 }
 
 const defaultData: EventFormData = {
@@ -134,11 +137,13 @@ const OVERLAPS_ALLOW_RECAP: ActionRecap = {
   lines: [],
 }
 
-export default function EventForm({ initialData, createdHref, timeZone = "Europe/Zurich", hasRepeatedShifts = false }: Props) {
+export default function EventForm({ initialData, createdHref, timeZone = "Europe/Zurich", hasRepeatedShifts = false, seriesEveGap = null }: Props) {
   const router = useRouter()
   const isEdit = !!initialData?.id
 
   const [form, setForm]       = useState<EventFormData>({ ...defaultData, ...initialData })
+  // « La veille » chosen on an event that sends no reminder the day before (#1933).
+  const seriesEveWarning = seriesEveGap && form.seriesReminderDefault === "eve" ? seriesDefaultEveWarning(seriesEveGap) : null
   const windowOrderBad = localWindowOrderInvalid(form.registrationOpensAt, form.registrationClosesAt)
   const cancelErrors = cancelDeadlineFormErrors(form.cancelDeadline)
   const openWeeksErr = openWeeksError(form.openWeeks)
@@ -782,7 +787,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
             {/* Kept in place while the reminders are off, so the setting stays found (#1933). */}
             <select
               id="event-series-reminders"
-              aria-describedby="event-series-reminders-hint"
+              aria-describedby={seriesEveWarning && form.remindersEnabled ? "event-series-reminders-hint event-series-reminders-warning" : "event-series-reminders-hint"}
               disabled={!form.remindersEnabled}
               value={form.seriesReminderDefault}
               onChange={(e) => set("seriesReminderDefault", SERIES_REMINDER_CHOICES.find((c) => c === e.target.value) ?? "none")}
@@ -794,9 +799,15 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
             </select>
             <p id="event-series-reminders-hint" className="text-xs text-gray-600 mt-1">
               {form.remindersEnabled
-                ? "Pour les personnes inscrites à une série (venir chaque mardi, par exemple) : aucun email avant chaque date, un rappel la veille de chaque date, ou un seul email vers le 25 avec les dates du mois suivant. Chacune peut changer ce choix sur sa page. Une inscription ponctuelle garde les rappels habituels."
+                ? SERIES_DEFAULT_HINT
                 : "Sans effet tant que les rappels automatiques sont coupés pour cet événement."}
             </p>
+            {/* Its own paragraph, in the description too; the status line voices it when the choice
+                changes on the select, which a screen reader would not re-read (#1933). */}
+            {form.remindersEnabled && seriesEveWarning && (
+              <p id="event-series-reminders-warning" className="text-xs text-gray-700 mt-1"><strong>Attention :</strong> {seriesEveWarning}</p>
+            )}
+            <p role="status" className="sr-only">{form.remindersEnabled && seriesEveWarning ? `Attention : ${seriesEveWarning}` : ""}</p>
           </div>
         )}
 

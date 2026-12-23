@@ -15,7 +15,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 - **Consignes des agents réorganisées** : `CLAUDE.md` est découpé en sections (tests, CHANGELOG, guides, release, vidéos), les règles les plus appliquées en tête, la procédure vidéo en étapes numérotées. Aucune règle ne change. <!-- interne -->
 - **Activités régulières sans mention « bêta »** (#1916) : la fenêtre d'ouverture glissante, les séries, les absences, les passations et les rappels des séries sont ouverts à toutes les organisations depuis leur mise en ligne ; la mention « bêta » quitte le catalogue des fonctionnalités, les titres des guides et la section « Passations de séries » de la page Inscriptions. « Bêta » reste réservé aux fonctions qu'une organisation active elle-même dans Paramètres.
-- **Lien d'aide de l'absence d'un membre** (#1923) : le lien « En savoir plus » de la section « Absences » d'une fiche membre ouvre maintenant la section du guide au lieu du haut de la page (ancre corrigée, test de régression sur les deux liens d'aide des absences).
+- **Rappel « la veille » d'une série qui ne partirait pas** (#1933) : quand l'événement n'envoie aucun rappel la veille (aucun délai propre entre 12 et 36 heures avant, ou rappel J-1 coupé pour l'organisation), la carte de série le dit à côté du choix, le message d'aide et l'email des nouvelles dates n'annoncent plus un email, et la fiche de l'événement avertit l'organisation sous le réglage par défaut. Le premier email d'une série, envoyé quand elle commence (formulaire public ou ajout par l'organisation), indique comment ajouter ses dates à son agenda. Le plan `docs/plan-activites-regulieres.md` ne contredit plus la décision du 22 décembre (rien ne part sans délai entre 12 et 36 heures).
 
 ### Ajouté
 
@@ -87,6 +87,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Absences dans le tableau des affectations** (#1923) : le tableau lit maintenant les absences déclarées. Un brouillon sur un jour d'absence y est signalé tout de suite, comme la publication le refuse, au lieu de l'être seulement au moment de publier ; « Ajouter une affectation » ouvert sur un jour d'absence l'annonce en tête (dates, jamais de motif), ne propose aucun brouillon et dit comment ajouter la personne à la main.
 - **Lien d'aide de l'absence d'un membre** (#1923) : le lien « En savoir plus » de la section « Absences » d'une fiche membre ouvre maintenant la section du guide au lieu du haut de la page (ancre corrigée, test de régression sur les deux liens d'aide des absences).
 - **Les adresses que seuls les robots demandent ne chargent plus la base** : `/.env`, `/.git/…`, `/wp-admin/…`, un fichier `.php` ou de configuration reçoivent un 404 nu, sans page ni lecture de l'organisation. Plus de 6 000 par jour arrivaient jusqu'à la page 404 du site, et une rafale avait épuisé les connexions à la base le 21 décembre.
 - **Récapitulatif d'inscription d'un bénévole déjà inscrit** : quand il ajoute des créneaux, le récapitulatif ne reprend plus ceux qu'il a déjà, présentés à tort comme « Place disponible » ou « Liste d'attente » ; il s'intitule « Créneaux que tu ajoutes », et les créneaux déjà pris restent comptés pour les chevauchements et la charge de la journée (#1596).

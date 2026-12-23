@@ -198,4 +198,25 @@ describe.skipIf(!url)("draft board, publication and correction after it (#1146, 
       guard.value = { db: getOrgClient(orgId), organizationId: orgId, session: { user: { id: "adm-owner", email: `${tag}-owner@example.org` } } }
     }
   })
+
+  // #1923: a declared absence that day is said by the cell's choice of shifts, and a draft already
+  // there shows what publication would refuse, before anyone tries to publish.
+  it("says a declared absence in the choice of shifts and on the board", async () => {
+    const absence = await prisma.volunteerAbsence.create({ data: { organizationId: orgId, volunteerId: luca, fromDay: new Date("2099-07-11T00:00:00Z"), untilDay: new Date("2099-07-12T00:00:00Z") } })
+    try {
+      const opts = await call(options, "GET", request(`/api/admin/events/${eventId}/drafts/options?volunteerId=${luca}&date=2099-07-11`, "GET"), { id: eventId })
+      expect(opts.status).toBe(200)
+      expect(opts.body.absence).toBe("Absence déclarée du samedi 11 juillet au dimanche 12 juillet")
+      const other = await call(options, "GET", request(`/api/admin/events/${eventId}/drafts/options?volunteerId=${luca}&date=2099-07-10`, "GET"), { id: eventId })
+      expect(other.body.absence).toBeNull()
+
+      const created = await call(drafts, "POST", request(`/api/admin/events/${eventId}/drafts`, "POST", { shiftId: bar, volunteerId: luca }), { id: eventId })
+      expect(created.status).toBe(201)
+      const board = await loadDraftBoard(getOrgClient(orgId), eventId, "event")
+      expect(board!.summary.problems.some((p) => p.code === "absent" && p.volunteerId === luca)).toBe(true)
+      await prisma.draftAssignment.delete({ where: { id: created.body.draft.id } })
+    } finally {
+      await prisma.volunteerAbsence.delete({ where: { id: absence.id } })
+    }
+  })
 })
