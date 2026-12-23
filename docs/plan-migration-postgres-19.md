@@ -23,9 +23,9 @@ Faits :
 - **Gel :** `make maintenance` suspend les CronJobs de `benevoles` et `benevoles-offsite`, met l'application en maintenance et liste les tâches encore en cours.
 
 À vérifier avant de commencer :
-- [ ] Prisma 7 face à PostgreSQL 19 : aucune page Prisma ne cite encore la 19 ; la CI en 19 (étape 1) tranche.
-- [ ] Taille de la base, puis durée du dump et de la restauration. C'est une lecture en production, à demander avant.
-- [ ] Extensions installées (`\dx`) et leur présence dans l'image 19.
+- [x] Prisma 7 face à PostgreSQL 19 : aucune page Prisma ne cite encore la 19, mais les tests d'intégration, E2E et Lighthouse passent en 19 (#1954).
+- [x] Taille de la base et durée de la copie : mesurées le 2026-12-23, voir l'étape 2.
+- [x] Extensions installées : `unaccent` seulement, présente dans l'image 19 et vérifiée après restauration.
 - [ ] Notes de version 17, 18 et 19, sections « Migration » : changements qui touchent nos requêtes brutes ou nos réglages.
 
 ## Méthode retenue
@@ -78,6 +78,16 @@ Version de benevol.app : la bascule des installations Compose demande une interv
   - les nombres de lignes sont égaux table par table.
 - Lancer l'application sur le 19 et parcourir les écrans principaux.
 - Chronométrer : la durée donne la coupure à annoncer.
+
+**Résultat du 2026-12-23**, sur une copie lue directement en production (au lieu de la sauvegarde hors site), dans des conteneurs sans réseau, base en mémoire, tout supprimé ensuite :
+
+- `scripts/pg-major-upgrade.sh` : 74 tables identiques, structure, propriétaires et droits égaux ; 9 secondes, 15 avec un demi-processeur comme en production ;
+- droits des deux rôles conformes, nouvelle table lisible par `benevoles_app` ;
+- Job de migration de l'image en production : rien à appliquer ;
+- application lancée sur le 19 : accueil, santé, connexion admin, documentation et 25 pages d'événements en 200, adresse inconnue en 404, aucune erreur de base ;
+- la copie elle-même est donc courte. La coupure tient surtout au gel, au démarrage du 19 et au redémarrage de l'application : prévoir une dizaine de minutes, annoncer 30. Cette durée est une estimation, à confirmer en préprod.
+
+Non couvert : la restauration depuis la sauvegarde hors site (`make restore-test-offsite`, à faire avant la fenêtre) et les écrans d'administration avec un compte connecté.
 
 La préprod (`k8s/staging`) n'est pas équivalente : identifiants différents, migrations au démarrage, ni Job de migration ni sauvegarde. Elle sert seulement à tester les manifestes (deux déploiements, sélecteur, `PGDATA` qui survit à la recréation du pod).
 
