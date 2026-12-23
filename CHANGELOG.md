@@ -14,7 +14,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 ### Modifié
 
 - **Activités régulières sans mention « bêta »** (#1916) : la fenêtre d'ouverture glissante, les séries, les absences, les passations et les rappels des séries sont ouverts à toutes les organisations depuis leur mise en ligne ; la mention « bêta » quitte le catalogue des fonctionnalités, les titres des guides et la section « Passations de séries » de la page Inscriptions. « Bêta » reste réservé aux fonctions qu'une organisation active elle-même dans Paramètres.
-- **Lien d'aide de l'absence d'un membre** (#1923) : le lien « En savoir plus » de la section « Absences » d'une fiche membre ouvre maintenant la section du guide au lieu du haut de la page (ancre corrigée, test de régression sur les deux liens d'aide des absences).
+- **Rappel « la veille » d'une série qui ne partirait pas** (#1933) : quand l'événement n'envoie aucun rappel la veille (aucun délai propre entre 12 et 36 heures avant, ou rappel J-1 coupé pour l'organisation), la carte de série le dit à côté du choix, le message d'aide et l'email des nouvelles dates n'annoncent plus un email, et la fiche de l'événement avertit l'organisation sous le réglage par défaut. Le premier email d'une série, envoyé quand elle commence (formulaire public ou ajout par l'organisation), indique comment ajouter ses dates à son agenda. Le plan `docs/plan-activites-regulieres.md` ne contredit plus la décision du 22 décembre (rien ne part sans délai entre 12 et 36 heures).
 
 ### Ajouté
 

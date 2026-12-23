@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { localDay } from "@/lib/day-of"
-import { effectiveSeriesReminderMode, type SeriesReminderChoice } from "@/lib/series-reminders"
+import { effectiveSeriesReminderMode, eveReminderUnavailable, type SeriesReminderChoice } from "@/lib/series-reminders"
 import { prisma } from "@/lib/prisma"
 import { LIVE_STATUSES, isUniqueViolation } from "@/lib/registration-capacity"
 import { placementCounts, type PlacementCountsDb } from "@/lib/signup-placement-counts"
@@ -15,6 +15,7 @@ import { SERIES_LEASE_MS } from "@/lib/registration-series-lease"
 import { dayKey, seriesCandidates } from "@/lib/registration-series"
 import type { PageSeries, PreviewCounts, SeriesOffer } from "@/lib/registration-series-copy"
 import { compareCodeUnits } from "@/lib/sort-order"
+import { parseNotificationSettings } from "@/lib/notification-settings"
 
 /**
  * The series of dates on the personal page « Mes inscriptions » (#1921): what the page shows and
@@ -189,7 +190,14 @@ export async function pageSeries(who: Who, event: CancelDeadlineSetting & Parame
     where: { volunteerId: who.volunteerId, eventId: who.eventId, status: "active", recurrence: { eventId: who.eventId } },
     select: {
       id: true, recurrenceId: true, startTime: true, untilDay: true, reminderMode: true,
-      event: { select: { seriesReminderDefault: true, remindersEnabled: true } },
+      event: {
+        select: {
+          seriesReminderDefault: true, remindersEnabled: true,
+          // Whether « la veille » would send anything (#1933): the event's own rules, or the organisation's J-1.
+          reminderRules: { select: { id: true, unit: true, value: true, enabled: true, archivedAt: true } },
+          organization: { select: { notificationSettings: true } },
+        },
+      },
       handovers: { where: { status: { in: ["open", "approval"] } }, select: { id: true, recipientEmail: true, status: true, expiresAt: true }, take: 1 },
       recurrence: { select: { ...RULE_SELECT, roleName: true, endTime: true } },
       dates: {
@@ -215,6 +223,7 @@ export async function pageSeries(who: Who, event: CancelDeadlineSetting & Parame
       untilDay: dayKey(r.untilDay ?? rule.untilDate),
       reminder: effectiveSeriesReminderMode(r.reminderMode, r.event.seriesReminderDefault),
       remindersOff: !r.event.remindersEnabled,
+      eveUnavailable: eveReminderUnavailable(r.event.reminderRules, parseNotificationSettings(r.event.organization.notificationSettings).reminders.j1),
       handover: r.handovers[0]
         ? {
             id: r.handovers[0].id, recipientEmail: r.handovers[0].recipientEmail, status: r.handovers[0].status === "approval" ? "approval" : "open",

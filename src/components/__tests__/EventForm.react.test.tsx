@@ -432,3 +432,26 @@ describe("EventForm — overlapping shifts control (#1467)", () => {
     }
   })
 })
+
+// #1933: « la veille » chosen as the series default on an event that sends no reminder the day before.
+describe("EventForm — series default without an eve reminder", () => {
+  afterEach(() => cleanup())
+
+  it("warns in its own paragraph, described and voiced, only for « la veille »", () => {
+    render(<EventForm initialData={{ ...initialData, remindersEnabled: true }} hasRepeatedShifts seriesEveGap="rules" />)
+    const select = screen.getByLabelText("Rappels des dates d'une série")
+    expect(document.getElementById("event-series-reminders-warning")).toBeNull()
+    fireEvent.change(select, { target: { value: "eve" } })
+    const warning = document.getElementById("event-series-reminders-warning")
+    expect(warning).toHaveTextContent(/^Attention : pour les inscriptions à une série, aucun rappel ne sera envoyé/)
+    expect(select.getAttribute("aria-describedby")).toContain("event-series-reminders-warning")
+    expect(screen.getAllByRole("status").some((s) => /^Attention : /.test(s.textContent ?? ""))).toBe(true)
+    fireEvent.change(select, { target: { value: "none" } })
+    expect(document.getElementById("event-series-reminders-warning")).toBeNull()
+  })
+
+  it("says nothing when the event does send it", () => {
+    render(<EventForm initialData={{ ...initialData, remindersEnabled: true, seriesReminderDefault: "eve" }} hasRepeatedShifts />)
+    expect(document.getElementById("event-series-reminders-warning")).toBeNull()
+  })
+})

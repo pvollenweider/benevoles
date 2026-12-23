@@ -8,7 +8,7 @@ import { requireTokenPath } from "@/lib/token-path"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { CANCEL_CONTACTS_INTRO, type CancelContact } from "@/lib/cancel-deadline"
 import {
-  SERIES_REMINDER_FAILURE, SERIES_REMINDER_LEGEND, SERIES_REMINDER_OPTIONS, seriesReminderDone, seriesReminderHelp,
+  SERIES_REMINDER_FAILURE, SERIES_REMINDER_LEGEND, SERIES_REMINDER_OPTIONS, SERIES_EVE_UNAVAILABLE_DETAIL, seriesReminderDone, seriesReminderHelp,
   seriesDateState, seriesDay, seriesSlotHint, seriesStopLabel, seriesStopText, seriesSummary, seriesTitle, seriesUntil,
   type PageSeries, type PageSeriesDate,
 } from "@/lib/registration-series-copy"
@@ -183,7 +183,7 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
       return
     }
     setReminderBusy(false)
-    announce(setReminderStatus, seriesReminderDone(mode, series, series.remindersOff))
+    announce(setReminderStatus, seriesReminderDone(mode, series, series.remindersOff, series.eveUnavailable))
   }
 
   const reminderHintId = `series-reminder-hint-${series.id}`
@@ -243,7 +243,7 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
             {reminderBusy && <span aria-hidden="true" className="ml-2 font-normal text-gray-700">Enregistrement…</span>}
           </legend>
           <div className="mt-1 flex flex-col">
-            {SERIES_REMINDER_OPTIONS.map((o) => (
+            {SERIES_REMINDER_OPTIONS.map((o) => ({ ...o, detail: o.value === "eve" && series.eveUnavailable && !series.remindersOff ? SERIES_EVE_UNAVAILABLE_DETAIL : o.detail })).map((o) => (
               <label key={o.value} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-1 text-sm text-gray-800 hover:bg-gray-50">
                 <input
                   type="radio"
@@ -261,7 +261,7 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
             ))}
           </div>
         </fieldset>
-        <p id={reminderHintId} className="text-xs text-gray-600">{seriesReminderHelp(reminder, series.remindersOff)}</p>
+        <p id={reminderHintId} className="text-xs text-gray-600">{seriesReminderHelp(reminder, series.remindersOff, series.eveUnavailable)}</p>
         {/* Always mounted, so that the next text is voiced (announce). */}
         <p id={reminderErrorId} role="alert" className={reminderError ? "text-xs text-red-700" : "sr-only"}>{reminderError}</p>
         <p role="status" className="sr-only">{reminderStatus}</p>

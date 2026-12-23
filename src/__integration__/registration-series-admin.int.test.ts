@@ -70,7 +70,11 @@ describe.skipIf(!url)("series started and stopped by the organiser (#1921)", () 
     expect(series.source).toBe("admin_manual")
     const recaps = await prisma.notificationOutbox.findMany({ where: { organizationId: orgId, dedupeKey: { startsWith: `series_recap:${series.id}:` } } })
     expect(recaps).toHaveLength(1)
-    expect((openPayload(recaps[0].payload).data as { dates: unknown[] }).dates).toHaveLength(3)
+    const recapData = openPayload(recaps[0].payload).data as { dates: unknown[]; calendarHint?: boolean; eveUnavailable?: boolean }
+    expect(recapData.dates).toHaveLength(3)
+    // #1933: the recap sent as the series starts says where to put the dates in a calendar.
+    expect(recapData.calendarHint).toBe(true)
+    expect(recapData.eveUnavailable).toBe(false)
     const after = await adminSeriesView(db, event.id, TZ, NOW)
     expect(after?.offers).toEqual([])
     expect(after?.series).toMatchObject([{ person: "Nathalie Rochat", ahead: 4, removable: 4 }])

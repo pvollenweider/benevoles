@@ -85,6 +85,8 @@ describe.skipIf(!url)("scheduled series passes on Postgres (#1921)", () => {
     expect(payload.kind).toBe("series_recap")
     expect(payload.data.dates).toEqual([{ day: "2031-03-18", outcome: "registered", reason: null }])
     expect(payload.data.editToken).toBe(token)
+    // A scheduled pass does not repeat the calendar hint (#1933).
+    expect(payload.data.calendarHint).toBe(false)
     const dates = await prisma.registrationSeriesDate.findMany({ where: { seriesId: series.id } })
     expect(dates.every((d) => d.notifiedAt !== null)).toBe(true)
   })

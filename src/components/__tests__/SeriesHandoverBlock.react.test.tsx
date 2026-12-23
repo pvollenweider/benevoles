@@ -18,7 +18,7 @@ afterEach(() => {
 const json = (body: unknown, status = 200) => Promise.resolve(new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }))
 const series = (handover: PageSeries["handover"] = null): PageSeries => ({
   id: "ser-1", pattern: { weekdays: [2], everyWeeks: 1, monthWeeks: [] }, roleName: "Bar", startTime: "18:00", endTime: "22:00",
-  untilDay: "2031-12-30", dates: [], reminder: "eve", remindersOff: false, handover,
+  untilDay: "2031-12-30", dates: [], reminder: "eve", remindersOff: false, eveUnavailable: false, handover,
 })
 const TOKEN = "tok-abcdefghijklmnopqrstuvwxyz012345"
 
