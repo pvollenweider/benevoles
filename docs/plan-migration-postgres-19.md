@@ -116,18 +116,20 @@ La préprod (`k8s/staging`) n'est pas équivalente : identifiants différents, m
 
 ### 4. Fenêtre de production
 
-À 7 h pile (heure de Zurich), un mardi, mercredi ou jeudi après le 26 décembre, en visant la fin avant 7 h 30 (décision du 2026-12-22). La sauvegarde (01:00 UTC) et sa copie hors site (01:30 UTC) sont alors terminées.
+**Date retenue le 2026-12-23 par le propriétaire : le soir même vers 22 h 45 (heure de Zurich).** Vérifié en base : le dernier créneau avec des bénévoles finit à 22 h 30, le suivant commence le lendemain à 8 h. La page d'état l'annonce. Coupure visée : 5 minutes ; annoncée : 30.
+
+Décision précédente, le 2026-12-22 : à 7 h pile, un mardi, mercredi ou jeudi après le 26 décembre, en visant la fin avant 7 h 30. La sauvegarde (01:00 UTC) et sa copie hors site (01:30 UTC) sont alors terminées.
 
 - **Écritures dans les archives de Traefik de 2026** (hors tâches planifiées et Sentry, heures UTC, été et hiver mêlés) : 06 UTC (7 h en hiver) 1052, soit 2 % du total ; la moitié de la moyenne horaire, le quart du pic de 15 UTC (4417). Le trafic double à 07 UTC (1861) puis monte encore à 08 UTC (2893) ; 05 UTC (716) n'est guère plus calme. Les pages des bénévoles et les inscriptions publiques n'y figurent pas (routes à jeton non journalisées).
 - **Créneaux en base** (quatre semaines lues le 22 décembre) : 2 créneaux à 04 h, 119 à 07 h (surtout un planning de nettoyage, 4 inscrits en tout), 64 à 08 h (37 inscrits), le reste à 09 h ou plus tard ; un peu plus de créneaux matinaux le week-end. Les opérations de Noël ponctuelles s'arrêtent le 26 décembre.
 - Une personne qui écrit pendant la coupure reçoit la page de maintenance avec l'heure de retour ; ce qu'elle était en train de saisir est perdu si elle ne le refait pas.
 
 1. **Geler les déploiements :** `gh workflow disable deploy.yml`, et aucune fusion sur `main` jusqu'à l'étape 9.
-2. **Geler les écritures :** `make maintenance KUBE_CONTEXT=default ON=1 APPLY=1 MESSAGE=... UNTIL=...`. Attendre que les tâches qu'il liste soient finies.
-3. **Créer le serveur 19**, depuis un checkout de la PR de bascule. D'abord réserver le Service au 16, sinon il enverrait aussi des connexions vers le nouveau serveur, encore vide :
+2. **Créer le serveur 19, avant la coupure**, depuis un checkout de la PR de bascule. D'abord réserver le Service au 16, sinon il enverrait aussi des connexions vers le nouveau serveur, encore vide :
    - `kubectl -n benevoles label pod <pod 16> pg-major=16` (ne redémarre rien) ;
    - `kubectl -n benevoles patch service postgres -p '{"spec":{"selector":{"app":"postgres","pg-major":"16"}}}'` ;
    - `kubectl apply -f k8s/postgres.yaml -l pg-major=19` : crée seulement `postgres19-pvc` et `postgres-19`.
+3. **Geler les écritures (début de la coupure) :** `make maintenance KUBE_CONTEXT=default ON=1 APPLY=1 MESSAGE=... UNTIL=...`. Attendre que les tâches qu'il liste soient finies.
 4. **Prendre le dump sur le 16 :** dans son pod, `pg_dumpall --globals-only` et `pg_dump -Fc benevoles`. Puis :
    - compter les lignes de chaque table ;
    - copier le dump hors du pod et le chiffrer comme une sauvegarde ;
@@ -141,7 +143,7 @@ La préprod (`k8s/staging`) n'est pas équivalente : identifiants différents, m
    - `kubectl apply -f k8s/postgres.yaml` : arrête le 16 et dirige le Service vers le 19 ;
    - vérifier que l'ancien pod a disparu : `kubectl -n benevoles get pods -l app=postgres -L pg-major` ;
    - `kubectl -n benevoles rollout restart deployment/benevoles-app`, puis attendre la fin du remplacement ;
-   - lancer le Job de migration (`k8s/job-migrate.yaml`), qui ne doit rien appliquer ;
+   - pendant ce redémarrage, lancer le Job de migration (`k8s/job-migrate.yaml`), qui ne doit rien appliquer ;
    - `kubectl apply -f k8s/cronjob-backup.yaml` : la sauvegarde passe en `postgres:19`, et reste suspendue jusqu'à la réouverture.
 8. **Rouvrir :** `make maintenance KUBE_CONTEXT=default OFF=1 APPLY=1`. Puis vérifier en production :
    - `/api/health`, une page d'organisation, une connexion admin, une URL inconnue (404) ;
