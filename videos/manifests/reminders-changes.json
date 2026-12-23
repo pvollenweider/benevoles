@@ -71,7 +71,7 @@
     },
     {
       "id": "cancelled",
-      "transcript": "Pour annuler un créneau entier, lisez bien le récapitulatif avant de confirmer. Ce n'est pas simplement retirer une personne de son horaire. Dans notre exemple, une inscription confirmée et une demande sont annulées, et leurs personnes sont prévenues. Ouvrons le message du créneau confirmé. Le bénévole peut vérifier quel créneau est annulé. Ouvrons le message de la demande. Il précise que la place n’est plus réservée. Revenons au planning. Rappeler, modifier, annuler : ce sont trois situations différentes. Et pour une consigne urgente, gardez aussi un contact direct avec votre équipe : envoyé ne veut pas dire lu.",
+      "transcript": "Pour annuler un créneau entier, lisez bien le récapitulatif avant de confirmer. Ce n'est pas simplement retirer une personne de son horaire. Dans notre exemple, une inscription confirmée et une demande sont annulées, et leurs personnes sont prévenues. Ouvrons le message du créneau confirmé. Le bénévole peut vérifier quel créneau est annulé. Ouvrons le message de la demande. Il annonce aussi l’annulation du créneau. Revenons au planning. Rappeler, modifier, annuler : ce sont trois situations différentes. Et pour une consigne urgente, gardez aussi un contact direct avec votre équipe : envoyé ne veut pas dire lu.",
       "fallbackDurationMs": 48000
     }
   ],

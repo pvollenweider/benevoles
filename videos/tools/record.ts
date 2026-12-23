@@ -237,13 +237,11 @@ async function main() {
   // the context's Accept-Language. Keep French narration separate from this.
   const batch22French = ["volunteer-org-registrations", "front-desk-access", "shift-roster-visibility", "beta-access", "sectors", "shift-swaps", "workload-protection", "assignment-proposals", "assignment-publication", "volunteer-event-availability", "volunteer-personal-registrations", "volunteer-calendar", "privacy-personal-links", "volunteer-discover-event", "volunteer-register-mobile", "volunteer-choose-shifts", "volunteer-form-recap", "volunteer-confirmation-errors", "volunteer-session-availability", "accessibility-keyboard-display", "org-email-settings", "org-public-identity", "org-team-permissions", "org-timezone-charter", "organization-activity-log", "email-delivery-failures", "data-exports-archives", "global-search", "platform-internal-administration", "members-management", "members-import", "members-invitations", "members-duplicates-merge", "members-reminders", "volunteer-hours-certificate", "volunteer-badges", "registrations-management", "registrations-place-member", "organizer-monitor-followup", "staffing-gaps", "sector-leaders", "attendance-check-in", "last-minute-changes", "message-templates", "targeted-messages", "reminders-changes", "shift-create-edit-detail", "shift-create-series", "shift-eligibility-rules", "shift-night-dst", "shift-timeline-quick-actions", "shift-waitlist-offer", "shifts-roles-views", "shift-recurrence", "shift-approval", "event-duplicate", "event-archive-delete", "event-milestones", "event-program-pages-qr", "event-questions", "event-reports", "event-visibility-registration-window", "event-activity-log", "admin-navigation", "admin-features-tour", "masterclass-03-first-steps", "event-create-blank", "event-create-template", "organizer-create-publish", "event-review-publish"].includes(slug)
   const questionsFrenchLauncher = (batch22French || ["presentation-permanences", "event-questions", "volunteer-hours-certificate", "admin-navigation", "volunteer-confirmation-errors", "members-import", "data-exports-archives"].includes(slug)) && process.platform === "darwin"
-  const chromium1255French = ["volunteer-calendar", "assignment-proposals", "last-minute-changes"].includes(slug)
-  const chromium1259French = ["shift-recurrence", "organizer-create-publish", "presentation-permanences", "event-duplicate", "event-visibility-registration-window"].includes(slug)
-  const frenchChromiumRevision = chromium1259French ? "1259" : chromium1255French ? "1255" : batch22French || slug === "members-import" ? "1254" : "1243"
+  const frenchChromiumRevision = "1259"
   if (questionsFrenchLauncher && chromium.executablePath() !== `/Users/pol/Library/Caches/ms-playwright/chromium-${frenchChromiumRevision}/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`) throw new Error("Questions French launcher must be reverified against the current Playwright Chromium binary")
   const browser = await launchVideoBrowser(chromium, {
     headless: true,
-    ...(questionsFrenchLauncher ? { executablePath: path.resolve(chromium1259French ? "videos/tools/chromium-fr-recurrence.sh" : chromium1255French ? "videos/tools/chromium-fr-volunteer-calendar.sh" : batch22French || slug === "members-import" ? "videos/tools/chromium-fr-members-import.sh" : "videos/tools/chromium-fr-questions.sh") } : {}),
+    ...(questionsFrenchLauncher ? { executablePath: path.resolve("videos/tools/chromium-fr-recurrence.sh") } : {}),
     args: ["--lang=fr-FR"],
     env: { ...process.env, LANG: (batch22French || ["members-import", "privacy-personal-links"].includes(slug)) ? "fr_CH.UTF-8" : "fr_FR.UTF-8", LC_ALL: (batch22French || ["members-import", "privacy-personal-links"].includes(slug)) ? "fr_CH.UTF-8" : "fr_FR.UTF-8" },
   }, localBaseUrl)
@@ -2970,6 +2968,7 @@ async function main() {
         })
         await scene("maintain", async at => {
           await page.goto(templatesUrl); await settle(page)
+          await at("Ouvrez Modifier")
           await tap(page, page.getByRole("button", { name: `Modifier le modèle « ${modelName} »`, exact: true }))
           await writeField(page.getByLabel(/^Nom du modèle(?: \*)?$/), modelName + " — équipe")
           await tap(page, page.getByRole("button", { name: "Enregistrer", exact: true }))
