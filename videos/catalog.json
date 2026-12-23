@@ -1874,7 +1874,7 @@
         "inscription",
         "rappels"
       ],
-      "published": false,
+      "published": true,
       "seedScenario": "volunteer-regular-signup",
       "themes": [
         "parcours-benevole"
@@ -1898,7 +1898,7 @@
         "passation",
         "remplacement"
       ],
-      "published": false,
+      "published": true,
       "seedScenario": "volunteer-regular-leave",
       "themes": [
         "parcours-benevole"

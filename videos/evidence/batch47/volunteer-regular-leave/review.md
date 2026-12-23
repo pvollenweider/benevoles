@@ -1,6 +1,6 @@
-# VOLUNTEER_REGULAR_LEAVE — READY, not published
+# VOLUNTEER_REGULAR_LEAVE — READY, uploaded
 
-Product build: `fdbc0758d` (origin/main). Fresh seed for the take. Narrated and reviewed on 2026-12-23. Waiting for the owner's go before publication.
+Product build: `fdbc0758d` (origin/main). Fresh seed for the take. Narrated and reviewed on 2026-12-23. Uploaded on 2026-12-23 with the owner's go; the online files match the local ones. Listed on the site once the pull request is merged.
 
 - First take rejected: the closing card left before the last sentence.
 - Final take: 1 audiovisual flag in 10 scenes, « Merci de prévenir l'équipe » reported as cut. Not confirmed: the voice decays to -42 dB at the end of the recording, the ASR of the recording and of the MP4 both give the whole sentence, and audio and picture last 86.0 s.

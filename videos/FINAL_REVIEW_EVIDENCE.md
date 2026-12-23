@@ -1610,4 +1610,4 @@ Restent à refilmer : SHIFT_ELIGIBILITY_RULES, VOLUNTEER_FORM_RECAP, PRIVACY_PER
 
 ## Lot 47 — deux vidéos bénévoles sur les permanences, 23 décembre 2026
 
-READY, publication en attente de l'accord du propriétaire : **VOLUNTEER_REGULAR_SIGNUP** (révision 1), s'inscrire à toutes les dates d'une permanence, et **VOLUNTEER_REGULAR_LEAVE** (révision 1), absence à partir d'avril ou passation. Elles couvrent côté bénévole la section « Absences » (#1923) et la carte de série de « Mes inscriptions ». [État du lot et revues](evidence/batch47/STATUS.md).
+READY, envoyées sur medias.benevol.app, visibles sur le site à la fusion : **VOLUNTEER_REGULAR_SIGNUP** (révision 1), s'inscrire à toutes les dates d'une permanence, et **VOLUNTEER_REGULAR_LEAVE** (révision 1), absence à partir d'avril ou passation. Elles couvrent côté bénévole la section « Absences » (#1923) et la carte de série de « Mes inscriptions ». [État du lot et revues](evidence/batch47/STATUS.md).

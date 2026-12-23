@@ -1,6 +1,6 @@
-# VOLUNTEER_REGULAR_SIGNUP — READY, not published
+# VOLUNTEER_REGULAR_SIGNUP — READY, uploaded
 
-Product build: `fdbc0758d` (origin/main). Fresh seed for the take. Narrated and reviewed on 2026-12-23. Waiting for the owner's go before publication.
+Product build: `fdbc0758d` (origin/main). Fresh seed for the take. Narrated and reviewed on 2026-12-23. Uploaded on 2026-12-23 with the owner's go; the online files match the local ones. Listed on the site once the pull request is merged.
 
 - First take rejected: « M'inscrire le 2e jeudi du mois » was pressed before the voice had named it.
 - Final take: 0 audiovisual flag in 8 scenes; ASR of the MP4 0-3.4 %. Frames show the box of the form, the received email, the panel, six dates with February cancelled, the monthly digest chosen.
