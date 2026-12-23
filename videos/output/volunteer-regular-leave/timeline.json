@@ -1,0 +1,210 @@
+{
+  "slug": "volunteer-regular-leave",
+  "capturePurpose": "narration-timed",
+  "recordedAt": "2026-12-23T16:08:48.743Z",
+  "video": "capture.webm",
+  "product": {
+    "commit": "fdbc0758d37a2b5df2e5559db81881eee9ef6fa9",
+    "sourceTree": "24e7bfb9f72ced4b9ec3f25115273a8d8045a051",
+    "productSourceSha256": "dca93dfbca2414421aa2c8eb92b324acca901dd89120adf66a044413ca896304",
+    "buildId": "eBwGZ4nbYuHzLujMFQ5Ul",
+    "snapshot": "/tmp/benevoles-video-production.codexb46",
+    "builtAt": "2026-12-23T11:33:17.674Z"
+  },
+  "captureEnvironment": {
+    "locale": "fr-CH",
+    "timeZone": "Europe/Zurich",
+    "organization": "epicerie-montvert",
+    "scenario": "VOLUNTEER_REGULAR_LEAVE",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "mobile": true
+  },
+  "inputAudioVersion": 1,
+  "inputEvents": [
+    {
+      "kind": "click",
+      "atMs": 17716
+    },
+    {
+      "kind": "click",
+      "atMs": 20188
+    },
+    {
+      "kind": "click",
+      "atMs": 22889
+    },
+    {
+      "kind": "click",
+      "atMs": 29355
+    },
+    {
+      "kind": "click",
+      "atMs": 35821
+    },
+    {
+      "kind": "click",
+      "atMs": 49454
+    },
+    {
+      "kind": "click",
+      "atMs": 54137
+    },
+    {
+      "kind": "click",
+      "atMs": 55004
+    },
+    {
+      "kind": "click",
+      "atMs": 67704
+    },
+    {
+      "kind": "click",
+      "atMs": 68553
+    },
+    {
+      "kind": "click",
+      "atMs": 70753
+    }
+  ],
+  "cues": [
+    {
+      "id": "hook",
+      "startMs": 149,
+      "endMs": 7488
+    },
+    {
+      "id": "situation",
+      "startMs": 7939,
+      "endMs": 19262
+    },
+    {
+      "id": "range",
+      "startMs": 19715,
+      "endMs": 28410
+    },
+    {
+      "id": "preview",
+      "startMs": 28864,
+      "endMs": 36595
+    },
+    {
+      "id": "result",
+      "startMs": 37048,
+      "endMs": 44256
+    },
+    {
+      "id": "relay",
+      "startMs": 44707,
+      "endMs": 59603
+    },
+    {
+      "id": "offer",
+      "startMs": 60054,
+      "endMs": 66749
+    },
+    {
+      "id": "accept",
+      "startMs": 67200,
+      "endMs": 72092
+    },
+    {
+      "id": "done",
+      "startMs": 72543,
+      "endMs": 77641
+    },
+    {
+      "id": "outro",
+      "startMs": 78095,
+      "endMs": 85542
+    }
+  ],
+  "anchors": [
+    {
+      "segmentId": "situation",
+      "phrase": "À partir d’avril",
+      "startMs": 3372,
+      "endMs": 5211,
+      "cueMs": 11314
+    },
+    {
+      "segmentId": "situation",
+      "phrase": "Elle descend jusqu’à",
+      "startMs": 9277,
+      "endMs": 11067,
+      "cueMs": 17217
+    },
+    {
+      "segmentId": "range",
+      "phrase": "Elle met le premier avril",
+      "startMs": 2682,
+      "endMs": 6702,
+      "cueMs": 22398
+    },
+    {
+      "segmentId": "range",
+      "phrase": "Aucun motif",
+      "startMs": 7283,
+      "endMs": 8395,
+      "cueMs": 27002
+    },
+    {
+      "segmentId": "preview",
+      "phrase": "Elle confirme l’absence",
+      "startMs": 6461,
+      "endMs": 7266,
+      "cueMs": 35325
+    },
+    {
+      "segmentId": "result",
+      "phrase": "Léa garde ses dates",
+      "startMs": 3785,
+      "endMs": 6799,
+      "cueMs": 40833
+    },
+    {
+      "segmentId": "relay",
+      "phrase": "Sur la carte de sa permanence",
+      "startMs": 4248,
+      "endMs": 8342,
+      "cueMs": 48956
+    },
+    {
+      "segmentId": "relay",
+      "phrase": "Il écrit l’adresse",
+      "startMs": 8913,
+      "endMs": 11701,
+      "cueMs": 53620
+    },
+    {
+      "segmentId": "relay",
+      "phrase": "Tant qu’elle n’a pas accepté",
+      "startMs": 12046,
+      "endMs": 14416,
+      "cueMs": 56753
+    },
+    {
+      "segmentId": "offer",
+      "phrase": "Elle ouvre la proposition",
+      "startMs": 2172,
+      "endMs": 4289,
+      "cueMs": 62227
+    },
+    {
+      "segmentId": "offer",
+      "phrase": "Elle voit toutes les dates",
+      "startMs": 4936,
+      "endMs": 6407,
+      "cueMs": 64991
+    },
+    {
+      "segmentId": "accept",
+      "phrase": "Tout lui convient",
+      "startMs": 3080,
+      "endMs": 3667,
+      "cueMs": 70281
+    }
+  ]
+}

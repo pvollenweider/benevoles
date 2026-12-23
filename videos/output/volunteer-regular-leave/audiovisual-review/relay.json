@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T16:12:17.713Z",
+  "videoSha256": "c7c65416b1d1bc8e891c03c9a34c72f49a19f3cf4bc57a1198d4d0537d4c8d59",
+  "promptSha256": "a4ab2f596a84fdcfb353375115cb6fe49f63c5a5f4259a04e3611d7bd5738c30",
+  "clipSha256": "a2e4ece4936a042211a92590d6226b9306aae247d9306dc2b7c449bd99d050c5",
+  "scene": "relay",
+  "review": {
+    "heardOpening": "Nicolas, lui, doit arrêter dès maintenant",
+    "checkpoints": [
+      {
+        "spokenSeconds": 6,
+        "spoken": "il choisit Passer la série à quelqu’un d’autre",
+        "visibleSeconds": 4.5,
+        "visible": "Clic sur le bouton « Passer la série à quelqu’un d’autre » et ouverture du formulaire",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 10,
+        "spoken": "et envoie la proposition",
+        "visibleSeconds": 9.9,
+        "visible": "Clic sur le bouton « Envoyer la proposition »",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 12,
+        "spoken": "Tant qu’elle n’a pas accepté, les dates restent à lui",
+        "visibleSeconds": 10.8,
+        "visible": "Affichage de la confirmation « Proposition envoyée » avec la mention « D'ici là, les dates restent à toi »",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix claire, posée et bien synchronisée avec les actions affichées à l'écran."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

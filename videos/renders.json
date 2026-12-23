@@ -419,6 +419,18 @@
     "height": 844,
     "poster": true
   },
+  "volunteer-regular-leave": {
+    "durationMs": 86000,
+    "width": 390,
+    "height": 844,
+    "poster": true
+  },
+  "volunteer-regular-signup": {
+    "durationMs": 81280,
+    "width": 390,
+    "height": 844,
+    "poster": true
+  },
   "volunteer-session-availability": {
     "durationMs": 184200,
     "width": 1280,

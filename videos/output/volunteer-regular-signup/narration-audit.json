@@ -1,0 +1,90 @@
+{
+  "model": "gemini-3.8-flash",
+  "promptVersion": 2,
+  "auditedAt": "2026-12-23T15:55:25.285Z",
+  "revalidatedAt": "2026-12-23T15:55:25.286Z",
+  "source": "generated narration WAV",
+  "note": "Independent multilingual ASR evidence, reused only for identical audio/text and audit instructions; not a full audiovisual or voice-quality validation",
+  "segments": [
+    {
+      "id": "hook",
+      "audioSha256": "3ac06f122b00a2d2cc2a24c283d71a3140c4bb60c2be799d410df33c34308ae4",
+      "recognized": "Tu aimerais tenir la même permanence chaque mois sans te réinscrire à chaque fois ? Une seule inscription suffit.",
+      "expected": "Tu aimerais tenir la même permanence chaque mois, sans te réinscrire à chaque fois ? Une seule inscription suffit.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "choose",
+      "audioSha256": "ae35d8b8c6e574f15db57bca34fb8bb3f751c9fc0d8002bbea812d86ccfab6df",
+      "recognized": "Léa veut aider à l'épicerie le deuxième jeudi du mois. Sur la page d'inscription, elle choisit la première date, en janvier, puis elle continue.",
+      "expected": "Léa veut aider à l’épicerie le deuxième jeudi du mois. Sur la page d’inscription, elle choisit la première date, en janvier. Puis elle continue.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "option",
+      "audioSha256": "5b323404688a7b515338d908a83192a3489a417a1ac4057a562e1871a97e3d0b",
+      "recognized": "Elle indique son nom et son adresse e-mail. Ensuite, elle coche : « venir le deuxième jeudi du mois ». Cette case vaut pour toutes les dates suivantes jusqu'à fin juin. Elle confirme son inscription.",
+      "expected": "Elle indique son nom et son adresse email. Ensuite, elle coche Venir le deuxième jeudi du mois. Cette case vaut pour toutes les dates suivantes, jusqu’à fin juin. Elle confirme son inscription.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "email",
+      "audioSha256": "380db792a2bdd7d7e0b544a238aacf151aa572d5457781e7b6bf7b2cfdda46f3",
+      "recognized": "Pour l'instant, seule la date de janvier est retenue. Léa reçoit un e-mail qui lui demande de confirmer les autres. Elle touche le bouton Confirmer,",
+      "expected": "Pour l’instant, seule la date de janvier est retenue. Léa reçoit un email qui lui demande de confirmer les autres. Elle touche le bouton Confirmer.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "panel",
+      "audioSha256": "50e0d42e36ffd4e5553c68de04aff24b617028fd0c6587742a9b59f52be7bb9b",
+      "recognized": "Sa page rappelle le jour, l'horaire, le poste et la dernière date. Elle voit aussi combien de dates ont une place libre. Il ne reste qu'un geste, m'inscrire le deuxième jeudi du mois.",
+      "expected": "Sa page rappelle le jour, l’horaire, le poste et la dernière date. Elle voit aussi combien de dates ont une place libre. Il ne reste qu’un geste : M’inscrire le deuxième jeudi du mois.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "dates",
+      "audioSha256": "5a94a301f401502957fd4f122a72a04d8588a3a18e0893a0e1d7f015455f986c",
+      "recognized": "Toutes ces dates tiennent maintenant dans une seule carte. Léa ouvre la liste. En février, elle sera en vacances. Elle annule seulement cette date. Les autres ne changent pas.",
+      "expected": "Toutes ses dates tiennent maintenant dans une seule carte. Léa ouvre la liste. En février, elle sera en vacances : elle annule seulement cette date. Les autres ne changent pas.",
+      "wordErrorRate": 0.034482758620689655,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "reminders",
+      "audioSha256": "491d6b2e611b1a10f8cf8e18fb203d3130e7afc8be215732ff732e55679bec54",
+      "recognized": "Pour les rappels, c'est elle qui choisit. Elle peut n'en recevoir aucun, en recevoir un la veille ou préférer un récapitulatif chaque mois. Son choix est enregistré tout de suite.",
+      "expected": "Pour les rappels, c’est elle qui choisit. Elle peut n’en recevoir aucun, en recevoir un la veille, ou préférer un récapitulatif chaque mois. Son choix est enregistré tout de suite.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "outro",
+      "audioSha256": "4187c7883d238451f51eec729fbb7a8663b4ffd1d420010bf61e120b559548ae",
+      "recognized": "Et si un jour elle veut tout arrêter, le bouton est en bas de la carte. Merci, et bonne permanence.",
+      "expected": "Et si un jour elle veut tout arrêter, le bouton est en bas de la carte. Merci, et bonne permanence !",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    }
+  ]
+}

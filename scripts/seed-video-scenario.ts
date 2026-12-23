@@ -88,6 +88,10 @@ async function main() {
     console.log("✓ Organisation registrations: two upcoming events for Léa Rochat")
     return
   }
+  if (scenario === "volunteer-regular-signup" || scenario === "volunteer-regular-leave") {
+    const { seedVideoRegularVolunteer } = await import("./seed-video-regular-volunteer")
+    return seedVideoRegularVolunteer(prisma, scenario === "volunteer-regular-leave" ? "leave" : "signup")
+  }
   if (scenario === "privacy-personal-links") {
     const { seedVideoPrivacy } = await import("./seed-video-privacy")
     return seedVideoPrivacy(prisma)

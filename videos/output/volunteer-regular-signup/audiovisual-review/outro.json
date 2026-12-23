@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T16:10:12.170Z",
+  "videoSha256": "86181dc2d42575e6194235aa5ef358bdf913791524b29e846324425780fa749a",
+  "promptSha256": "d6e15e5f6dac2e4f73393a445808dd2d2610bc249d3a017b11513a452989162a",
+  "clipSha256": "ca3f22025975ff8bce7cc6543dd953c690684f40b42b33a27eb605dbc0450a9d",
+  "scene": "outro",
+  "review": {
+    "heardOpening": "Et si un jour elle veut tout arrêter",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.7,
+        "spoken": "Et si un jour elle veut tout arrêter",
+        "visibleSeconds": 0,
+        "visible": "Affichage de la carte d'inscription avec l'option « Ne plus venir le 2e jeudi du mois »",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 2.2,
+        "spoken": "le bouton est en bas de la carte",
+        "visibleSeconds": 2,
+        "visible": "Le bouton « Ne plus venir le 2e jeudi du mois » est bien positionné en bas de la première carte",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 4,
+        "spoken": "Merci, et bonne permanence !",
+        "visibleSeconds": 4,
+        "visible": "Écran stable de fin de consultation",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix claire, enjouée et fluide sur fond musical discret."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

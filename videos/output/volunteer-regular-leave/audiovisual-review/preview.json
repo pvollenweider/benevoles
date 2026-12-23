@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T16:11:59.454Z",
+  "videoSha256": "c7c65416b1d1bc8e891c03c9a34c72f49a19f3cf4bc57a1198d4d0537d4c8d59",
+  "promptSha256": "054b3b1c6ba7dcc0c13da9e13ecc72d6284298272eceaccc92ae820493209129",
+  "clipSha256": "b471c096cac7a0d5d0f15d04c42e8523ff4eb29e300904afe40f6fa813bd4330",
+  "scene": "preview",
+  "review": {
+    "heardOpening": "Avant de confirmer",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.8,
+        "spoken": "elle voit ce qui sera annulé : ses dates d’avril, de mai et de juin",
+        "visibleSeconds": 1,
+        "visible": "Affichage de la liste 'Inscriptions qui seront annulées (3)' avec les dates d'avril, mai et juin 2027",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 5.4,
+        "spoken": "Elle confirme l'absence",
+        "visibleSeconds": 5.6,
+        "visible": "Clic sur le bouton bleu 'Confirmer l'absence'",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 6.3,
+        "spoken": "l'absence",
+        "visibleSeconds": 6.5,
+        "visible": "L'écran affiche la validation 'Absence notée du jeudi 1 avril 2027 au mercredi 30 juin 2027'",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix féminine claire, posée et parfaitement synchronisée avec la navigation à l'écran."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

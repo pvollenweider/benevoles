@@ -1,0 +1,12 @@
+{
+  "anchor": "Sa page rappelle le jour, l’horaire, le poste et la dernière",
+  "windowStart": 27.201,
+  "result": {
+    "found": true,
+    "startSeconds": 7.08,
+    "wordsHeard": "Sa page rappelle le jour"
+  },
+  "onset": 34.281,
+  "proposedCut": 34.007562500000006,
+  "note": "Proposal only; recut then independently audit before capture"
+}

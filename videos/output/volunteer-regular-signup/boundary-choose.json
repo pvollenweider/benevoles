@@ -1,0 +1,12 @@
+{
+  "anchor": "Léa veut aider à l’épicerie le deuxième jeudi du mois. Sur",
+  "windowStart": 0,
+  "result": {
+    "found": true,
+    "startSeconds": 5.8,
+    "wordsHeard": "Léa"
+  },
+  "onset": 5.8,
+  "proposedCut": 5.84225,
+  "note": "Proposal only; recut then independently audit before capture"
+}

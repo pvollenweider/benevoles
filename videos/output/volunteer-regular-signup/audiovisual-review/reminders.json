@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T16:10:03.074Z",
+  "videoSha256": "86181dc2d42575e6194235aa5ef358bdf913791524b29e846324425780fa749a",
+  "promptSha256": "1c7182878ce24ac301e00d79bb9c694c1290e8bccb9c234224e6f41f34a269bf",
+  "clipSha256": "38cc6f660ab7f352b6dea5da9c48cad5a3afb8a23fc572a109ba6bfaebfd2067",
+  "scene": "reminders",
+  "review": {
+    "heardOpening": "Pour les rappels, c'est elle qui choisit",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.5,
+        "spoken": "Pour les rappels, c’est elle qui choisit",
+        "visibleSeconds": 0,
+        "visible": "Section 'Rappels avant tes dates' visible à l'écran avec trois choix sous forme de boutons radio",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 2.5,
+        "spoken": "Elle peut n’en recevoir aucun",
+        "visibleSeconds": 0,
+        "visible": "L'option 'Pas de rappel' est cochée par défaut",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 6.2,
+        "spoken": "ou préférer un récapitulatif chaque mois",
+        "visibleSeconds": 6.5,
+        "visible": "Sélection du bouton radio 'Un récapitulatif chaque mois' et mise à jour immédiate du texte explicatif sous les options",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix féminine calme, claire et bien articulée, parfaitement synchronisée avec l'interaction à l'écran."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

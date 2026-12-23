@@ -1,0 +1,12 @@
+{
+  "anchor": "Elle indique son nom et son adresse email. Ensuite, elle coche",
+  "windowStart": 4.902000000000001,
+  "result": {
+    "found": true,
+    "startSeconds": 8.86,
+    "wordsHeard": "Elle indique son nom et son adresse email. Ensuite, elle coche"
+  },
+  "onset": 13.762,
+  "proposedCut": 13.6401665,
+  "note": "Proposal only; recut then independently audit before capture"
+}

@@ -1,0 +1,12 @@
+{
+  "anchor": "C’est fait, toutes les dates sont à Sarah. Les places n’ont",
+  "windowStart": 53.768,
+  "result": {
+    "found": true,
+    "startSeconds": 14.9,
+    "wordsHeard": "C’est fait, toutes les dates sont à Sarah. Les places n’ont"
+  },
+  "onset": 68.668,
+  "proposedCut": 68.767583,
+  "note": "Proposal only; recut then independently audit before capture"
+}

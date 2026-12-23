@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T16:12:28.651Z",
+  "videoSha256": "c7c65416b1d1bc8e891c03c9a34c72f49a19f3cf4bc57a1198d4d0537d4c8d59",
+  "promptSha256": "fc6a0cc273ca49c29d657f79fce947c42ad1859bff8475fe4ea1c1ee2f79889f",
+  "clipSha256": "1e68fd69ea7c83baae8f92b726ae2c78cd2a95d42f3d77c3de39fda0c5b0e46f",
+  "scene": "offer",
+  "review": {
+    "heardOpening": "Sarah reçoit un email",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0,
+        "spoken": "Sarah reçoit un email.",
+        "visibleSeconds": 0,
+        "visible": "Affichage du contenu de l'email reçu contenant la proposition de créneaux",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 1.8,
+        "spoken": "Elle ouvre la proposition, sans créer de compte.",
+        "visibleSeconds": 2,
+        "visible": "Clic sur le bouton 'Voir la proposition' menant directement au formulaire de réponse sans connexion requise",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 4.2,
+        "spoken": "Elle voit toutes les dates qui passeraient à elle.",
+        "visibleSeconds": 4,
+        "visible": "Affichage de la liste sous 'Les 6 dates qui passeraient à toi'",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix féminine claire, naturelle et parfaitement synchronisée avec les actions à l'écran."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

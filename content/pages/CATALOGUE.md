@@ -183,7 +183,7 @@ La page personnelle du bénévole, les rappels et les messages de l'organisation
 | Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche | Depuis |
 |---|---|---|---|---|---|---|
 | Page « Mes inscriptions » | Tous ses créneaux à venir, leur état, les infos pratiques et les actions possibles. | Bénévole | Disponible | Inscription | [fiche](../guide/ma-page-personnelle.md) | |
-| Venir chaque semaine | Depuis le formulaire d'inscription ou sa page, s'inscrire à toutes les dates d'une permanence d'un coup, voir ses dates dans une seule carte, en annuler une, ou arrêter. | Bénévole | Bêta | Inscription | [fiche](../guide/ma-page-personnelle.md#venir-chaque-semaine) | 2026-12-22 |
+| Venir chaque semaine | Depuis le formulaire d'inscription ou sa page, s'inscrire à toutes les dates d'une permanence d'un coup, voir ses dates dans une seule carte, en annuler une, ou arrêter. | Bénévole | Disponible | Inscription | [fiche](../guide/ma-page-personnelle.md#venir-chaque-semaine) | 2026-12-22 |
 | Tous mes créneaux | La liste de ses créneaux, chacun avec son lieu de rendez-vous, sa consigne et sa personne de contact. | Bénévole | Disponible | Inscription | [fiche](../guide/ma-page-personnelle.md#tous-mes-creneaux) | |
 | « Avant ta mission » | En tête de page, le prochain créneau avec lieu, contact, consignes et pages à lire. | Bénévole | Disponible | Inscription | [fiche](../guide/ma-page-personnelle.md#avant-ta-mission) | |
 | Responsable nommé | « Responsable du poste : … » sur la page personnelle, dans les rappels et le planning imprimé. | Bénévole | Option | Inscription | [fiche](../guide/ma-page-personnelle.md#avant-ta-mission) | |

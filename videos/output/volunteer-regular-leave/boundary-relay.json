@@ -1,0 +1,12 @@
+{
+  "anchor": "Nicolas, lui, doit arrêter dès maintenant, et Sarah veut bien le",
+  "windowStart": 27.289,
+  "result": {
+    "found": true,
+    "startSeconds": 15.1,
+    "wordsHeard": "Nicolas, lui, doit arrêter dès maintenant, et Sarah veut bien le"
+  },
+  "onset": 42.389,
+  "proposedCut": 42.288875000000004,
+  "note": "Proposal only; recut then independently audit before capture"
+}
