@@ -68,6 +68,8 @@ export type LiveRegistration = { volunteerId: string; shiftId: string; status: s
 
 /** The member's invitation to this event (one per member and event), if any. */
 export type InviteRef = { volunteerId: string; declined: boolean }
+/** A member's long absence (#1923): calendar days of the organisation, both included. */
+export type AbsenceRef = { volunteerId: string; fromDay: string; untilDay: string }
 
 // ── Time ────────────────────────────────────────────────────────────────────
 
@@ -166,8 +168,10 @@ export type ShiftFit = {
    * role (#986); sign-up would refuse it.
    * reserved: its role is reserved to tags the member doesn't carry. too_young: their known birth
    * date is under the shift's minimum age on its day (#869); sign-up would refuse it.
+   * absent: its day falls in an absence the member or the organisation recorded (#1923); never
+   * offered by email, the organiser may still sign them up by hand.
    */
-  status: "offer" | "registered" | "overlap" | "reserved" | "too_young"
+  status: "offer" | "registered" | "overlap" | "reserved" | "too_young" | "absent"
   overlap?: { shift: EventShiftRef; minutes: number; status: string }
   availability: AvailabilityFit
 }
@@ -184,6 +188,11 @@ export type Candidate = {
   /** Their « Je ne peux pas » answers among the selected shifts, with the date. */
   declinedShifts: { shiftId: string; declinedAt: Date }[]
   invite: "none" | "pending" | "declined"
+  /**
+   * Their absences (#1923) covering at least one selected shift, each with those shifts. The
+   * person stays listed and can be ticked: the organiser decides, as for a « Je ne peux pas ».
+   */
+  absences: { fromDay: string; untilDay: string; shiftIds: string[] }[]
   /**
    * The link the email carries. invitation: their existing invitation link. new_invitation: an
    * invitation is created (MemberInvite, one per member and event). event: the event page, plus
@@ -217,6 +226,8 @@ export function findCandidates(input: {
   invites: InviteRef[]
   /** The event's per-shift « Je ne peux pas » answers (#1303). Optional: older callers read none. */
   declines?: ShiftDeclineRef[]
+  /** The members' absences not over yet (#1923). Optional: the server's recount reads none. */
+  absences?: AbsenceRef[]
   /** Only members carrying this tag (case-insensitive); empty: everyone. */
   tag?: string
   includeDeclined?: boolean
@@ -229,6 +240,8 @@ export function findCandidates(input: {
   for (const r of input.registrations) regsOf.set(r.volunteerId, [...(regsOf.get(r.volunteerId) ?? []), r])
   const inviteOf = new Map(input.invites.map((i) => [i.volunteerId, i]))
   const tag = input.tag?.trim() ? tagKey(input.tag) : null
+  const absencesOf = new Map<string, AbsenceRef[]>()
+  for (const a of input.absences ?? []) absencesOf.set(a.volunteerId, [...(absencesOf.get(a.volunteerId) ?? []), a])
 
   const candidates: Candidate[] = []
   for (const member of input.members) {
@@ -239,6 +252,7 @@ export function findCandidates(input: {
     if (invite?.declined && !input.includeDeclined) { excluded.declined++; continue }
 
     const regs = regsOf.get(member.id) ?? []
+    const memberAbsences = absencesOf.get(member.id) ?? []
     const fits: ShiftFit[] = input.shifts.map((shift) => {
       const availability = availabilityFit(member, shift)
       if (regs.some((r) => r.shiftId === shift.id)) return { shiftId: shift.id, status: "registered", availability }
@@ -247,6 +261,7 @@ export function findCandidates(input: {
       if (member.birthDate && shiftsTooYoungFor(member.birthDate, [{ minAge: shift.minAge ?? null, date: shift.date }]).length > 0) {
         return { shiftId: shift.id, status: "too_young", availability }
       }
+      if (memberAbsences.some((a) => shift.date >= a.fromDay && shift.date <= a.untilDay)) return { shiftId: shift.id, status: "absent", availability }
       let overlap: ShiftFit["overlap"]
       for (const r of regs) {
         const other = eventShifts.get(r.shiftId)
@@ -260,7 +275,7 @@ export function findCandidates(input: {
     })
 
     const offer = fits.filter((f) => f.status === "offer").map((f) => f.shiftId)
-    if (offer.length === 0 && !fits.some((f) => f.status === "overlap")) {
+    if (offer.length === 0 && !fits.some((f) => f.status === "overlap" || f.status === "absent")) {
       if (fits.some((f) => f.status === "registered")) excluded.alreadyOnShifts++
       else if (fits.some((f) => f.status === "too_young")) excluded.tooYoung++
       else excluded.reserved++
@@ -284,6 +299,10 @@ export function findCandidates(input: {
       registeredShifts,
       declinedShifts: declinedShiftsOf(input.declines ?? [], member.id, input.shifts.map((s) => s.id)),
       invite: invite ? (invite.declined ? "declined" : "pending") : "none",
+      absences: memberAbsences
+        .map((a) => ({ fromDay: a.fromDay, untilDay: a.untilDay, shiftIds: input.shifts.filter((s) => s.date >= a.fromDay && s.date <= a.untilDay).map((s) => s.id) }))
+        .filter((a) => a.shiftIds.length > 0)
+        .sort((a, b) => a.fromDay.localeCompare(b.fromDay)),
       // A reserved role is only bookable through an invitation (#470): they get one then.
       link: invite ? "invitation" : registeredShifts.length > 0 && !offersReserved ? "event" : "new_invitation",
     })
@@ -430,6 +449,14 @@ export function candidateReasons(c: Candidate, shifts: OpenShift[], timeZone = "
     const s = byId.get(d.shiftId)
     if (!s) continue
     out.push(single ? shiftDeclineReason(d.declinedAt, timeZone) : `${shiftDeclineReason(d.declinedAt, timeZone)} pour ${shiftName(s)}, ${shiftDay(s.date, "short")}`)
+  }
+
+  // #1923: an absence the member or the organisation recorded, with its dates. Listed all the same.
+  for (const a of c.absences) {
+    const span = a.fromDay === a.untilDay ? `le ${shiftDay(a.fromDay)}` : `du ${shiftDay(a.fromDay)} au ${shiftDay(a.untilDay)}`
+    out.push(single
+      ? `Absent ${span} : ce créneau ne lui sera pas proposé`
+      : `Absent ${span} : ${a.shiftIds.length === 1 ? "1 des créneaux choisis ne lui sera pas proposé" : `${a.shiftIds.length} des créneaux choisis ne lui seront pas proposés`}`)
   }
 
   if (c.invite === "declined") out.push("A répondu « pas disponible » à son invitation")

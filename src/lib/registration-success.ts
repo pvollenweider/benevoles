@@ -14,6 +14,7 @@ import { setUpdatedParams, type SignupUpdates } from "./signup-updates"
 import { outcomeHeading, readOutcome, UNPROVEN_HEADING } from "./signup-outcome"
 import { confirmationRequestNotice } from "./signup-confirmation"
 import { tokenOrNull } from "./token-path"
+import type { SignupSeriesOutcome } from "./registration-series-copy"
 
 export interface SignupResult {
   editToken?: string | null
@@ -30,6 +31,8 @@ export interface SignupResult {
   confirmationWaiting?: number | string | null
   confirmationExpiresAt?: string | null
   confirmationTimeZone?: string | null
+  /** « Venir chaque mardi » ticked (#1921): what became of it, said by the confirmation. */
+  series?: SignupSeriesOutcome | null
 }
 
 export function successPath(eventSlug: string, result: SignupResult, current: URLSearchParams, embed: boolean): string {
@@ -54,6 +57,7 @@ export function successPath(eventSlug: string, result: SignupResult, current: UR
     if (result.confirmationExpiresAt) params.set("expires", result.confirmationExpiresAt)
     if (result.confirmationTimeZone) params.set("tz", result.confirmationTimeZone)
   }
+  if (result.series !== undefined && result.series !== null) params.set("series", String(result.series))
   // Embedded (#948): the frame keeps its group link, organisation and `embed=1` on the confirmation.
   if (embed) embedFlowParams(current).forEach((value, key) => params.set(key, value))
   const query = params.toString()

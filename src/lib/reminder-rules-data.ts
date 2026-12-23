@@ -40,6 +40,7 @@ import {
   type CustomReminderEventWithRules,
 } from "./reminder-rules-server"
 import { organizationSendingVerdict } from "./notifications/org-send-guard"
+import { seriesRuleFilter } from "./series-reminders"
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any
@@ -93,6 +94,7 @@ async function buildState(
     eventRemindersEnabled: event.remindersEnabled,
     eventPublished: event.publicStatus === "published",
     organizationBlockedReason,
+    ruleApplies: seriesRuleFilter(event.seriesReminderDefault, rules),
   })
   return {
     mode: eventUsesCustomReminderRules(rules) ? "custom" : "default",

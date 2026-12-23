@@ -215,7 +215,8 @@ export async function POST(req: Request) {
       // A cancelled shift is refused; a full or closed one needs the organiser's confirmation,
       // judged on the state read under the lock (AUTHZ-15).
       overrides = await checkShiftOverrides(tx, "manual_add", ids, () => overrideSubject, shiftOverride ?? [])
-      const acknowledged = availability.inUse ? await checkAvailabilityAcks(tx, availability, eventId, added.id, ids, availabilityAck ?? []) : []
+      // Declared absences (#1923) on every event; availability where the event uses it.
+      const acknowledged = await checkAvailabilityAcks(tx, availability, eventId, added.id, ids, availabilityAck ?? [])
       const created = []
       const registrationOfShift = new Map<string, string>()
       for (const shift of shifts) {

@@ -126,6 +126,7 @@ model Organization {
 
   events              Event[]
   volunteers          Volunteer[]
+  volunteerAbsences   VolunteerAbsence[]
   admins              AdminUser[]
   keepLinks           OrgKeepLink[]
   inactivitySteps     OrgInactivityStep[]
@@ -215,6 +216,12 @@ model Event {
   registrationsOpen         Boolean   @default(true)
   registrationOpensAt       DateTime?
   registrationClosesAt      DateTime?
+  /// Rolling opening window (#1922): a shift opens to sign-ups this many weeks before its day,
+  /// counted in the organisation's days; null opens every shift (1 to 52, checked in the database).
+  openWeeksAhead            Int?
+  // Reminders of dates produced by a series (#1933): "none" (default), "eve" or "monthly". A person's
+  // own choice (RegistrationSeries.reminderMode) wins; src/lib/series-reminders.ts decides.
+  seriesReminderDefault     String    @default("none")
   // Coordinates of the place (#191): typed once, shown as a map link; default for the shifts.
   latitude                  Float?
   longitude                 Float?
@@ -280,6 +287,8 @@ model Event {
   shifts               Shift[]
   shiftRecurrences     ShiftRecurrence[]
   registrations        Registration[]
+  registrationSeries   RegistrationSeries[]
+  seriesHandovers      SeriesHandover[]
   memberInvites        MemberInvite[]
   logs                 EventLog[]
   pages                EventPage[]
@@ -914,7 +923,7 @@ model OrgInactivityStep {
 model OrgLog {
   id             String   @id @default(cuid())
   organizationId String
-  actorType      String // "admin" | "system"
+  actorType      String // "admin" | "system" | "volunteer" (a member from their own link, #1923)
   actorId        String? // AdminUser.id; null for system actions
   action         String // dot-namespaced, e.g. "member.created", "adminuser.removed"
   entityType     String // "Member" | "AdminUser"
@@ -1110,6 +1119,9 @@ model ShiftRecurrence {
   weekdays     Int[]
   // 1 = every week, 2 = every other week (from the week of fromDate).
   everyWeeks   Int      @default(1)
+  // Monthly pattern (#1920): positions of the weekdays in the month, 1 to 4 and -1 for the last.
+  // Empty: the weekly pattern above. Not empty: everyWeeks is ignored (src/lib/shift-recurrence.ts).
+  monthWeeks   Int[]    @default([])
   startTime    String
   endTime      String
   slotMinutes  Int
@@ -1124,8 +1136,9 @@ model ShiftRecurrence {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  event  Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  event  Event                @relation(fields: [eventId], references: [id], onDelete: Cascade)
   shifts Shift[]
+  series RegistrationSeries[]
 
   @@index([eventId])
 }
@@ -1177,6 +1190,10 @@ model Volunteer {
 
   organization           Organization?          @relation(fields: [organizationId], references: [id], onDelete: SetNull)
   registrations          Registration[]
+  registrationSeries     RegistrationSeries[]
+  absences               VolunteerAbsence[]
+  handoversGiven         SeriesHandover[]         @relation("HandoverHolder")
+  handoversTaken         SeriesHandover[]         @relation("HandoverRecipient")
   reminderOccurrences    ReminderOccurrence[]
   signupConfirmations    SignupConfirmation[]
   invites                MemberInvite[]
@@ -1260,17 +1277,22 @@ model Registration {
   // Provisional reservation awaiting confirmation by email (#1253). Null for any other
   // registration; set on the places held while the volunteer proves the address.
   signupConfirmationId String?
+  // The series this date belongs to (#1921), null for a registration taken on its own. A date
+  // produced by the series, or a registration the person already held that the series linked.
+  seriesId             String?
   createdAt            DateTime  @default(now())
   updatedAt            DateTime  @updatedAt
 
-  event              Event               @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  shift              Shift               @relation(fields: [shiftId], references: [id], onDelete: Cascade)
-  volunteer          Volunteer           @relation(fields: [volunteerId], references: [id])
-  groupLink          EventGroupLink?     @relation(fields: [groupLinkId], references: [id], onDelete: SetNull)
-  shiftShareLink     ShiftShareLink?     @relation(fields: [shiftShareLinkId], references: [id], onDelete: SetNull)
-  signupConfirmation SignupConfirmation? @relation(fields: [signupConfirmationId], references: [id], onDelete: SetNull)
-  swapRequests       ShiftSwapRequest[]  @relation("SwapRequester")
-  swapCounterOffers  ShiftSwapRequest[]  @relation("SwapCounterpart")
+  event              Event                    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  shift              Shift                    @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  volunteer          Volunteer                @relation(fields: [volunteerId], references: [id])
+  groupLink          EventGroupLink?          @relation(fields: [groupLinkId], references: [id], onDelete: SetNull)
+  shiftShareLink     ShiftShareLink?          @relation(fields: [shiftShareLinkId], references: [id], onDelete: SetNull)
+  signupConfirmation SignupConfirmation?      @relation(fields: [signupConfirmationId], references: [id], onDelete: SetNull)
+  series             RegistrationSeries?      @relation(fields: [seriesId], references: [id], onDelete: SetNull)
+  seriesDates        RegistrationSeriesDate[]
+  swapRequests       ShiftSwapRequest[]       @relation("SwapRequester")
+  swapCounterOffers  ShiftSwapRequest[]       @relation("SwapCounterpart")
 
   // One live registration per volunteer and shift (#264). Partial: cancelled rows are kept for
   // history, and a volunteer may cancel then register again. Backstops the route-level check,
@@ -1286,6 +1308,7 @@ model Registration {
   @@index([groupLinkId])
   @@index([shiftShareLinkId])
   @@index([signupConfirmationId])
+  @@index([seriesId])
 }
 
 // A public sign-up waiting for its email address to be proven (#1253), when the event asks for it
@@ -1335,6 +1358,8 @@ model SignupConfirmation {
   event         Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
   volunteer     Volunteer      @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
   registrations Registration[]
+  // Series asked with this request (#1921), pending until the address is confirmed.
+  series        RegistrationSeries[]
 
   @@unique([eventId, email], map: "SignupConfirmation_pending_key", where: raw("confirmedAt IS NULL AND cancelledAt IS NULL"))
   @@index([eventId, email])
@@ -2259,4 +2284,165 @@ model McpChangeProposal {
   @@index([organizationId, expiresAt])
   @@index([eventId])
   @@index([expiresAt])
+}
+
+// A person's sign-up to every date of a recurring slot (#1921): an intention, which produces
+// ordinary registrations, one per date, through the public sign-up checks
+// (src/lib/registration-series-server.ts). Plan: docs/plan-activites-regulieres.md.
+model RegistrationSeries {
+  id                  String    @id @default(cuid())
+  eventId             String
+  volunteerId         String
+  // The rule followed; null once the rule is deleted (the series is stopped before).
+  recurrenceId        String?
+  // The slot of the day followed: a rule cuts its range into slots (slotMinutes).
+  startTime           String
+  // Calendar days "YYYY-MM-DD" stored as dates at UTC midnight, like Shift.date. untilDay null:
+  // until the end of the rule.
+  fromDay             DateTime
+  untilDay            DateTime?
+  // "pending" (address not proven yet, nothing produced), "active" or "stopped".
+  status              String    @default("active")
+  stoppedAt           DateTime?
+  // Scheduled production (#1921): when the hourly pass last took this series (oldest first, so
+  // none waits behind the others), and until when a pass holds it (a crashed pass frees it then).
+  lastPassAt          DateTime?
+  leaseUntil          DateTime?
+  // A series asked on the public form before the address was proven (#1921): pending until this
+  // request is confirmed, stopped if it expires or is replaced.
+  signupConfirmationId String?
+  // Reminders for its dates (#1933): null = the event's default, else "none", "eve" or "monthly".
+  reminderMode        String?
+  // Monthly digest (#1933): the last month "YYYY-MM" whose digest went out for this person and
+  // event; set on all of them together, see src/lib/series-digest-job.ts.
+  digestMonth         String?
+  // "public_form" or "admin_manual", as a registration.
+  source              String    @default("public_form")
+  // Proof of acceptance given once at sign-up (#569), copied onto each date it produces.
+  charterAcceptedHash String?
+  charterAcceptedAt   DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  event         Event                    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  volunteer     Volunteer                @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+  recurrence    ShiftRecurrence?         @relation(fields: [recurrenceId], references: [id], onDelete: SetNull)
+  signupConfirmation SignupConfirmation? @relation(fields: [signupConfirmationId], references: [id], onDelete: SetNull)
+  dates         RegistrationSeriesDate[]
+  registrations Registration[]
+  handovers     SeriesHandover[]
+
+  // One live series per person, rule and slot: a double click or two tabs make one, not two.
+  // One active series per person, rule and slot. Pending ones are left out (#1921): an unproven
+  // request, maybe made by someone else, must never block what the person does from their link;
+  // a pending one meeting an active one at the confirmation is stopped instead.
+  @@unique([volunteerId, recurrenceId, startTime], map: "RegistrationSeries_live_key", where: raw("status = 'active'"))
+  @@index([signupConfirmationId])
+  @@index([eventId])
+  @@index([volunteerId])
+  @@index([recurrenceId])
+  @@index([status])
+  @@index([status, lastPassAt])
+}
+
+// What the series did for one day (#1921): its stable identity, so a date is produced once and a
+// cancelled one never comes back. `outcome` is the result when it was produced ("registered",
+// "waiting", "requested", "refused"); what happened later (cancelled, swapped) is read on the
+// linked registration.
+model RegistrationSeriesDate {
+  id             String    @id @default(cuid())
+  seriesId       String
+  day            DateTime
+  outcome        String
+  // For a refusal: "full", "overlap", "role_limit", "workload", "minimum_age", "reserved",
+  // "closed".
+  reason         String?
+  registrationId String?
+  // When the person was told about this date (one recap per pass); null until then.
+  notifiedAt     DateTime?
+  createdAt      DateTime  @default(now())
+
+  series       RegistrationSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  registration Registration?      @relation(fields: [registrationId], references: [id], onDelete: SetNull)
+
+  @@unique([seriesId, day])
+  @@index([registrationId])
+  @@index([seriesId, notifiedAt])
+}
+
+// A long absence (#1923): calendar days, both included, when the person is away from the whole
+// organisation. Declaring it cancels their live registrations on those days (self-cancellation
+// rules, deadlines kept) and the automatic paths skip it: series production and waitlist offers.
+// No reason is stored: the person's private life is none of the tool's business. Deleted with
+// the person's data and some time after it ends (src/lib/retention.ts).
+model VolunteerAbsence {
+  id             String   @id @default(cuid())
+  organizationId String
+  volunteerId    String
+  fromDay        DateTime
+  untilDay       DateTime
+  // "volunteer" (from their own link) or "admin"; createdById the AdminUser then, a plain string.
+  createdByType  String   @default("volunteer")
+  createdById    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  volunteer    Volunteer    @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+
+  @@index([volunteerId, untilDay])
+  @@index([organizationId, untilDay])
+}
+
+// The handover of a series to another person (#1923, lot 5d, src/lib/series-handover*.ts): the
+// holder names the person by address; the person accepts from the link emailed to them. At
+// acceptance, in one locked transaction, the holder's confirmed dates still ahead become the
+// person's (new registrations on the same shifts, the holder's cancelled without any waitlist
+// promotion), a new series starts for them and the old one stops. Every date passes or none.
+// The typed address never creates a member: the person proves it by opening the link.
+model SeriesHandover {
+  id                  String    @id @default(cuid())
+  eventId             String
+  seriesId            String
+  volunteerId         String
+  // Lower-cased and trimmed, as typed by the holder. Never shown back to them as a member match.
+  recipientEmail      String
+  // Set at the person's acceptance: the member found or created for the proven address.
+  recipientId         String?
+  tokenHash           String    @unique
+  // "open" | "approval" (accepted, an organiser must decide) | "applied" | "withdrawn" (by the
+  // holder) | "refused" (by the person, or by an organiser) | "expired" | "impossible".
+  status              String    @default("open")
+  expiresAt           DateTime
+  // What the person agreed to: the days transferred, hashed (src/lib/series-handover.ts,
+  // handoverTermsHash). A change between the preview and the acceptance asks again.
+  termsHash           String?
+  // When the acceptance waits for an organiser: each agreed date as it was (registration, shift,
+  // day, hours). A late decision applies only if the series moved as a weekly series does
+  // (decisionKeepsTerms); null: the strict hash applies.
+  acceptedTerms       Json?
+  acceptedAt          DateTime?
+  charterAcceptedHash String?
+  charterAcceptedAt   DateTime?
+  decidedById         String?
+  decidedAt           DateTime?
+  appliedAt           DateTime?
+  // The series started for the person at the application.
+  newSeriesId         String?
+  endedAt             DateTime?
+  endReason           String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  event     Event              @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  series    RegistrationSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  holder    Volunteer          @relation("HandoverHolder", fields: [volunteerId], references: [id], onDelete: Cascade)
+  recipient Volunteer?         @relation("HandoverRecipient", fields: [recipientId], references: [id], onDelete: SetNull)
+
+  // One live proposal per series: a double submit makes one.
+  @@unique([seriesId], map: "SeriesHandover_series_live_key", where: raw("status IN ('open', 'approval')"))
+  @@index([eventId, status])
+  @@index([volunteerId])
+  @@index([recipientId])
+  @@index([status, expiresAt])
 }

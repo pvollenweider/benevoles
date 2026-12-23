@@ -97,6 +97,12 @@ describe("getOrgClient", () => {
       }
     })
 
+    it("a member's long absences (#1923) are read within the organisation only", async () => {
+      const { promise, query } = run("org-A", "VolunteerAbsence", "findMany", { where: { untilDay: { gte: new Date("2031-03-01T00:00:00Z") } } })
+      await promise
+      expect(query).toHaveBeenCalledWith({ where: { AND: [{ untilDay: { gte: new Date("2031-03-01T00:00:00Z") } }, { organizationId: "org-A" }] } })
+    })
+
     it("updateMany/deleteMany are scoped too", async () => {
       const { promise, query } = run("org-A", "Shift", "updateMany", { where: { eventId: "e1" }, data: { displayOrder: 1 } }, { count: 0 })
       await promise

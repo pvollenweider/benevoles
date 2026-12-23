@@ -85,6 +85,15 @@ describe("judgeDraftBatch", () => {
     expect(verdict.usable.get("v-nadia")?.map((u) => u.draftId)).toEqual(["d1", "d2"])
   })
 
+  it("never publishes a draft on a day the person declared absent, and says how to place them anyway (#1923)", () => {
+    const a = shift("s1", "10:00", "14:00")
+    const away = person("v-away", "Lukas", "Meier", { absences: [{ id: "abs-1", fromDay: "2031-07-10", untilDay: "2031-07-12" }] })
+    const verdict = judgeDraftBatch(input([draft("d1", a, away), draft("d2", a, luca)], [a], [away, luca]))
+    expect(verdict.problems.map((p) => p.code)).toEqual(["absent"])
+    expect(verdict.problems[0].message).toMatch(/^Lukas Meier a déclaré une absence du jeudi 10 juillet au samedi 12 juillet\u00a0: retirez l'affectation .+, ou ajoutez la personne à la main en le confirmant\.$/)
+    expect(verdict.usable.get("v-away")).toEqual([])
+  })
+
   it("counts the whole batch against the capacity, with places already held", () => {
     const a = shift("s1", "10:00", "14:00", { capacity: 2, occupied: 1 })
     const problems = judgeDraftBatch(input([draft("d1", a, nadia), draft("d2", a, luca)], [a], [nadia, luca])).problems

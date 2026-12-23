@@ -156,7 +156,7 @@ exemple.org, *.exemple.org {
 	}
 
 	# Liens personnels et recherches : jamais dans le journal d'accès.
-	@liens path /my/* /mes-inscriptions/* /waitlist/* /leader/* /disponibilites/* /ne-peux-pas/* /confirmation/* /api/public/registrations/* /api/public/mes-inscriptions/* /api/public/member-invite/* /api/public/leader/* /api/public/waitlist/* /api/public/availability/* /api/public/confirmations/* /admin/search /api/admin/search
+	@liens path /my/* /mes-inscriptions/* /waitlist/* /leader/* /disponibilites/* /ne-peux-pas/* /confirmation/* /passation/* /api/public/registrations/* /api/public/mes-inscriptions/* /api/public/member-invite/* /api/public/leader/* /api/public/waitlist/* /api/public/availability/* /api/public/confirmations/* /api/public/passation/* /admin/search /api/admin/search
 	@requetes expression `{query.token} != "" || {query.t} != "" || {query.q} != "" || {query.deleted} != "" || {query.tag} != "" || {query.next} != "" || {query.callbackUrl} != ""`
 	log_skip @liens
 	log_skip @requetes

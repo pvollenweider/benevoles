@@ -14,7 +14,7 @@ import { buildReport, type ProposalReport } from "./proposal-explanations"
 import { PROPOSAL_DEADLINE_MS, type ProposalInput } from "./proposal-input"
 import { preflight } from "./proposal-preflight"
 import { validateAssignments } from "./proposal-proofs"
-import { buildProposalSnapshot, type Replacement } from "./proposal-runs-data"
+import { buildProposalSnapshot, snapshotDb, type Replacement } from "./proposal-runs-data"
 import { ProposalSearch, runProposalSearch, type ProposalAssignment, type SolveOutcome } from "./proposal-solver"
 import { prisma } from "./prisma"
 import { getOrgClient, type OrgScopedPrisma } from "./prisma-org"
@@ -177,7 +177,7 @@ export async function launchProposal(db: Db, input: { eventId: string; actorId: 
   if (problem) return { ok: false, status: 400, error: problem, code: "invalid" }
   await expireRuns(db, input.eventId)
 
-  const snap = await buildProposalSnapshot(db, input.eventId, config, "compute", now)
+  const snap = await buildProposalSnapshot(snapshotDb(db), input.eventId, config, "compute", now)
   if (!snap.ok) return { ok: false, status: snap.status, error: snap.error, code: snap.code }
   const check = preflight(snap.input)
   if (!check.ok) return { ok: false, status: 409, error: check.message, code: check.code, counts: check.counts }
@@ -640,7 +640,7 @@ export async function readRun(db: Db, eventId: string, runId: string): Promise<R
     // A written run is compared with the input as written, its own drafts being the ones a new run would replace.
     const replacement: Replacement = run.writtenAt ? (written?.created ?? []).map((c) => ({ id: c.draftId, revision: 1 })) : (run.replacement as Replacement)
     const baseline = (run.writtenAt ? run.baselineHashes : run.hashes) as Record<InputPart, string> | null
-    const snap = await buildProposalSnapshot(db, eventId, run.configuration as ProposalConfig, replacement, new Date(), { ownDrafts: !!run.writtenAt })
+    const snap = await buildProposalSnapshot(snapshotDb(db), eventId, run.configuration as ProposalConfig, replacement, new Date(), { ownDrafts: !!run.writtenAt })
     if (run.inputHash === SCRUBBED_HASH || !baseline) stale = ["people"]
     else stale = snap.ok ? changedParts(baseline, snap.hashes) : ["shifts"]
   }

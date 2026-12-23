@@ -14,7 +14,7 @@ export const CATALOGUE_SOURCE = "content/pages/CATALOGUE.md"
 const read = (file: string) => fs.readFileSync(path.join(/*turbopackIgnore: true*/ process.cwd(), file), "utf-8")
 
 /** The catalogue as the page shows it, with the words of the guide sections its search also reads. */
-export function loadCatalogueView(): CatalogueView {
+export function loadCatalogueView(now: Date = new Date()): CatalogueView {
   return buildCatalogueView(parseCatalogue(read(CATALOGUE_SOURCE)), REPOSITORY_URL, (slug) => {
     if (!DOC_SLUG_RE.test(slug)) return null
     try {
@@ -22,5 +22,5 @@ export function loadCatalogueView(): CatalogueView {
     } catch {
       return null
     }
-  })
+  }, now.toISOString().slice(0, 10))
 }

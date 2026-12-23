@@ -14,7 +14,7 @@ import type { AddFormValues, Registration } from "./types"
 import { spokenShiftName } from "@/lib/spoken-time"
 import { manualAddNotice, manualAddNoticeSentence } from "@/lib/manual-add-notice"
 import { localDateTimeToUtc } from "@/lib/time-zone"
-import { ackLabel } from "@/lib/availability-assist"
+import { ackLabel, addFormAckAnnouncement } from "@/lib/availability-assist"
 import type { PersonFit } from "@/lib/availability-assist-data"
 import ConfirmActionModal from "../ConfirmActionModal"
 import { shiftOverrideOf, shiftOverrideWords, type ShiftOverrideBody } from "@/lib/shift-override"
@@ -64,7 +64,8 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
   // The fits of the current choice only: a result for another person or other shifts is ignored
   // (derived, never cleared by an effect). `served`: fits the server sent with a refusal.
   const chosenKey = chosenIds.join(",")
-  const fitQuery = availability && addForm.volunteerId && chosenKey ? `${addForm.volunteerId}|${chosenKey}` : ""
+  // On every event (#1923): a declared absence asks for its box even without dated availability.
+  const fitQuery = addForm.volunteerId && chosenKey ? `${addForm.volunteerId}|${chosenKey}` : ""
   const [fetched, setFetched] = useState<{ query: string; fits: Record<string, PersonFit> } | null>(null)
   const [served, setServed] = useState<{ form: string; fits: Record<string, PersonFit> } | null>(null)
   const fits: Record<string, PersonFit> = {
@@ -88,7 +89,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
         if (!current) return
         setFetched({ query: fitQuery, fits: Object.fromEntries((data?.fits ?? []).map((f) => [f.shiftId, f])) })
         const outside = (data?.fits ?? []).filter((f) => f.ackKey)
-        if (outside.length > 0) say(`Disponibilités indiquées : ${outside.map((f) => `${spokenShiftName(shifts.find((s) => s.id === f.shiftId) ?? { roleName: "créneau" })}, ${f.label.toLowerCase()}`).join(" ; ")}. Une confirmation est demandée.`)
+        if (outside.length > 0) say(addFormAckAnnouncement(outside.map((f) => ({ shiftName: spokenShiftName(shifts.find((s) => s.id === f.shiftId) ?? { roleName: "créneau" }), label: f.label, absent: f.state === "absent" }))))
       })
     return () => { current = false }
     // The request depends on the person and the shifts only (`say` and `shifts` are read when it answers).
@@ -107,7 +108,10 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
     const key = fit.ackKey
     return (
       <div className="mt-1">
-        <p id={fitIdOf(n)} className="text-xs text-gray-700">Disponibilités indiquées : {fit.label}.{fit.detail ? ` ${fit.detail}` : ""}</p>
+        {fit.state === "absent"
+          // A declared absence (#1923): its days, said once.
+          ? <p id={fitIdOf(n)} className="text-xs text-gray-700"><span className="font-medium text-gray-900">{fit.detail}</span></p>
+          : <p id={fitIdOf(n)} className="text-xs text-gray-700">Disponibilités indiquées : {fit.label}.{fit.detail ? ` ${fit.detail}` : ""}</p>}
         {key && (
           <>
             <label className="flex min-h-11 items-start gap-2 py-1 text-sm text-gray-900 cursor-pointer">
@@ -121,9 +125,9 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
                 aria-describedby={[ackErrors.has(key) && `add-ack-error-${n}`, fitIdOf(n)].filter(Boolean).join(" ")}
                 className="mt-0.5 h-6 w-6 shrink-0 accent-blue-600"
               />
-              <span>{ackLabel(addForm.firstName || "cette personne")}<span className="sr-only">{` (créneau ${n})`}</span></span>
+              <span>{ackLabel(addForm.firstName || "cette personne", "Ajouter", fit.state)}<span className="sr-only">{` (créneau ${n})`}</span></span>
             </label>
-            {ackErrors.has(key) && <p id={`add-ack-error-${n}`} className="text-xs text-red-700">{changedKeys.has(key) ? "Les disponibilités ont changé entre-temps : relisez-les, puis cochez de nouveau. " : ""}Cochez cette case pour ajouter cette personne sur ce créneau malgré ses disponibilités : rien n&apos;a encore été ajouté.</p>}
+            {ackErrors.has(key) && <p id={`add-ack-error-${n}`} className="text-xs text-red-700">{fit.state === "absent" ? <>{changedKeys.has(key) ? "L'absence a changé entre-temps : relisez-la, puis cochez de nouveau. " : ""}Cochez cette case pour ajouter cette personne sur ce créneau malgré l&apos;absence déclarée : rien n&apos;a encore été ajouté.</> : <>{changedKeys.has(key) ? "Les disponibilités ont changé entre-temps : relisez-les, puis cochez de nouveau. " : ""}Cochez cette case pour ajouter cette personne sur ce créneau malgré ses disponibilités : rien n&apos;a encore été ajouté.</>}</p>}
           </>
         )}
       </div>

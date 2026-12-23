@@ -10,6 +10,9 @@ import { openPayload, sealPayload } from "./outbox"
 import { digestDelayMs } from "./digest-items"
 import type { NotificationPayload } from "./types"
 import { formatNumericCalendarDay } from "../utils"
+import { absenceRanges } from "@/lib/volunteer-absence-db"
+import { absenceDayKey } from "@/lib/volunteer-absence"
+import { signupAbsenceHits, signupAbsenceNotice } from "@/lib/volunteer-absence-copy"
 
 /**
  * The confirmation of shifts a volunteer adds to an event where they already hold a place or a
@@ -142,6 +145,9 @@ export async function resolveAddedShiftsConfirmation(payload: NotificationPayloa
   })
   if (regs.length === 0 || !payload.volunteerId) return null
   const sorted = [...regs].sort((a, b) => a.shift.date.getTime() - b.shift.date.getTime() || a.shift.startTime.localeCompare(b.shift.startTime))
+  // The places still held at delivery that fall during an absence (#1923), as the email lists them.
+  const away = await absenceRanges(prisma, payload.volunteerId, sorted[0].shift.date)
+  const absenceNotice = signupAbsenceNotice("active", signupAbsenceHits(sorted.map((r) => absenceDayKey(r.shift.date)), away))
   return {
     ...payload,
     data: {
@@ -153,6 +159,7 @@ export async function resolveAddedShiftsConfirmation(payload: NotificationPayloa
       ...(d.organizationName ? { organizationName: d.organizationName } : {}),
       confirmationMessage: d.confirmationMessage,
       ...(d.cancelNotice ? { cancelNotice: d.cancelNotice } : {}),
+      ...(absenceNotice ? { absenceNotice } : {}),
       shifts: sorted.map((r) => ({
         label: r.shift.label,
         roleName: r.shift.roleName,

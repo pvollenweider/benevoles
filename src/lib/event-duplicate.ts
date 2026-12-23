@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { z } from "zod"
-import { generateRecurrence, recurrenceProblem, type HolidayCalendar, type RecurrenceInput, type Weekday } from "./shift-recurrence"
+import { generateRecurrence, recurrenceProblem, type HolidayCalendar, type MonthWeek, type RecurrenceInput, type Weekday } from "./shift-recurrence"
 import { civilDateSchema } from "./civil-date"
 import { duplicatedQuestionRole } from "./question-role"
 import { duplicatedParent } from "./question-follow-up"
@@ -85,6 +85,8 @@ export type DuplicableRecurrence = {
   label: string
   weekdays: number[]
   everyWeeks: number
+  /** Monthly pattern (#1920); absent on rows read before the column. */
+  monthWeeks?: number[]
   startTime: string
   endTime: string
   slotMinutes: number
@@ -110,6 +112,8 @@ export type DuplicableEvent = {
   requirePhone: boolean
   /** Confirmation by email of public sign-ups (#1253): copied with the settings only. */
   requireEmailConfirmation?: boolean
+  openWeeksAhead?: number | null
+  seriesReminderDefault?: string
   /** Shift roster between volunteers (#1068): the setting is copied with the settings, never anyone's choice. */
   shiftRosterEnabled?: boolean
   /** The organisation's default for new events (#1068): the copy's value when the settings are not copied. */
@@ -316,6 +320,9 @@ export function duplicatePlan(source: DuplicableEvent, options: DuplicateOptions
       remindersEnabled: copy.settings ? source.remindersEnabled : true,
       requirePhone: copy.settings ? source.requirePhone : false,
       requireEmailConfirmation: copy.settings ? source.requireEmailConfirmation ?? false : false,
+      // The rolling window (#1922) is a setting of the activity, carried with the others.
+      openWeeksAhead: copy.settings ? source.openWeeksAhead ?? null : null,
+      ...(copy.settings && source.seriesReminderDefault ? { seriesReminderDefault: source.seriesReminderDefault } : {}),
       shiftRosterEnabled: copy.settings ? source.shiftRosterEnabled ?? false : source.organizationRosterDefault ?? false,
       accentColorKey: copy.settings ? source.accentColorKey : null,
       publicShiftView: copy.settings ? source.publicShiftView ?? "auto" : "auto",
@@ -450,13 +457,14 @@ export function duplicatedRecurrences(source: DuplicableEvent, offsetDays: numbe
     const until = [shiftIsoDate(rule.untilDate.toISOString().slice(0, 10), offsetDays), eventEnd].sort(compareCodeUnits)[0]
     const input: RecurrenceInput = {
       from, until, weekdays: rule.weekdays as Weekday[], everyWeeks: rule.everyWeeks === 2 ? 2 : 1,
+      monthWeeks: (rule.monthWeeks ?? []) as MonthWeek[],
       startTime: rule.startTime, endTime: rule.endTime, slotMinutes: rule.slotMinutes, breakMinutes: rule.breakMinutes,
       holidays: (["none", "FR", "CH"].includes(rule.holidays) ? rule.holidays : "none") as HolidayCalendar, closures: [],
     }
     if (recurrenceProblem(input, { start: eventStart, end: eventEnd })) continue
     out.push({
       rule: {
-        roleName: rule.roleName, label: rule.label, weekdays: rule.weekdays, everyWeeks: rule.everyWeeks, startTime: rule.startTime, endTime: rule.endTime,
+        roleName: rule.roleName, label: rule.label, weekdays: rule.weekdays, everyWeeks: rule.everyWeeks, monthWeeks: rule.monthWeeks ?? [], startTime: rule.startTime, endTime: rule.endTime,
         slotMinutes: rule.slotMinutes, breakMinutes: rule.breakMinutes, capacity: rule.capacity, holidays: rule.holidays,
         fromDate: new Date(from), untilDate: new Date(until), closures: [],
       },

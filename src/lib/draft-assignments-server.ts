@@ -4,7 +4,7 @@
 import { clearShiftDeclines } from "./shift-decline-clear"
 import { createHash, randomUUID } from "node:crypto"
 import { availabilityAckKey, shiftFit, shiftInterval, usesAvailability, type AnswerForFit } from "./availability-assist"
-import { logAvailabilityAcks, readAnswerForFit, readAnswersForFit, readAvailabilityGate } from "./availability-assist-data"
+import { logAvailabilityAcks, readAbsencesForAck, readAnswerForFit, readAnswersForFit, readAvailabilityGate } from "./availability-assist-data"
 import { shiftStartsAt } from "./cancel-deadline"
 import {
   draftAvailabilityStamp, draftShiftTerms, judgeDraftBatch, publicationRefusalText, selectionCanonical,
@@ -348,6 +348,7 @@ export async function publishDrafts(db: Db, input: PublishInput): Promise<Publis
       const people = await tx.volunteer.findMany({ where: { id: { in: volunteerIds } }, select: { id: true, firstName: true, lastName: true, email: true, organizationId: true, active: true, erasedAt: true, mergedIntoId: true, birthDate: true, tags: true } })
       const held = await tx.registration.findMany({ where: { eventId, volunteerId: { in: volunteerIds }, status: { in: [...BOOKED_STATUSES] } }, select: { id: true, volunteerId: true, status: true, shift: { select: SHIFT_SELECT } } })
       const answers = await readAnswersForFit(tx, eventId, volunteerIds)
+      const absences = await readAbsencesForAck(tx, volunteerIds, shiftRows.map((s) => s.date))
       const answerConditions = reservedAnswerConditions(roleRows)
       const questionAnswers = answerConditions.size > 0
         ? await tx.questionAnswer.findMany({ where: { eventId, volunteerId: { in: volunteerIds } }, select: { volunteerId: true, questionId: true, values: true } })
@@ -356,7 +357,7 @@ export async function publishDrafts(db: Db, input: PublishInput): Promise<Publis
       for (const a of questionAnswers) answersOf.set(a.volunteerId, { ...(answersOf.get(a.volunteerId) ?? {}), [a.questionId]: a.values })
       const heldOf = new Map<string, BatchHeld[]>()
       for (const h of held as unknown as { id: string; volunteerId: string; status: string; shift: ShiftRow }[]) heldOf.set(h.volunteerId, [...(heldOf.get(h.volunteerId) ?? []), { id: h.id, status: h.status, shift: { ...h.shift, occupied: 0 } }])
-      const personMap = new Map<string, BatchPerson>(people.map((p) => [p.id, { ...p, held: heldOf.get(p.id) ?? [], answer: answers.get(p.id) ?? null, answers: answersOf.get(p.id) ?? {} }]))
+      const personMap = new Map<string, BatchPerson>(people.map((p) => [p.id, { ...p, held: heldOf.get(p.id) ?? [], answer: answers.get(p.id) ?? null, answers: answersOf.get(p.id) ?? {}, absences: absences.get(p.id) ?? [] }]))
 
       const verdict = judgeDraftBatch({
         eventId, organizationId: event.organizationId, timeZone, availability: { timeZone: availability.timeZone, dates: availability.dates }, now,

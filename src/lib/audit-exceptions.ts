@@ -28,7 +28,22 @@ export type AuditException = {
 /** An exception lasts a month at most; it can be renewed by a new decision, with a new date. */
 export const MAX_EXCEPTION_DAYS = 31
 
-export const AUDIT_EXCEPTIONS: readonly AuditException[] = []
+export const AUDIT_EXCEPTIONS: readonly AuditException[] = [
+  {
+    id: "GHSA-42h4-gpjh-8xhf",
+    package: "domutils",
+    reason: "Fixed in domutils 4.1.0, which cannot be installed: htmlparser2 10, pinned by mailparser 3.15.8 and html-to-text 10.0.1 (their latest), requires domutils 3. htmlparser2 only re-exports domutils (getFeed, DomUtils), neither caller uses them, and nothing in the tree calls removeSubsets.",
+    added: "2026-12-22",
+    until: "2027-01-21",
+  },
+  {
+    id: "GHSA-67qx-9g9r-35qr",
+    package: "domutils",
+    reason: "Same blocked fix (domutils 4.1.0, see above). getFeed is reached only through htmlparser2's parseFeed re-export; mailparser, html-to-text and our code never parse RSS or Atom feeds.",
+    added: "2026-12-23",
+    until: "2027-01-21",
+  },
+]
 
 const BLOCKING_SEVERITIES = new Set(["high", "critical"])
 

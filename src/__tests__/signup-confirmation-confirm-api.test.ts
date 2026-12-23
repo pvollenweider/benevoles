@@ -35,6 +35,17 @@ const m = vi.hoisted(() => ({
   current: null as ReturnType<typeof row> | null,
 }))
 
+// The series asked with a request (#1921) have their own tests (registration-series-signup.int.test.ts).
+vi.mock("@/lib/registration-series-signup", () => ({
+  SIGNUP_SERIES_MAX: 10,
+  seriesConfirmPayload: vi.fn(async () => null),
+  seriesSlots: vi.fn(async () => []),
+  createPendingSeries: vi.fn(async () => 0),
+  createSeriesAtSignup: vi.fn(async () => 0),
+  activatePendingSeries: vi.fn(async () => []),
+  stopPendingSeries: vi.fn(async () => 0),
+  produceConfirmedSeries: vi.fn(async () => {}),
+}))
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     signupConfirmation: { findUnique: m.top, findMany: m.due },

@@ -152,6 +152,8 @@ export const PERMISSIONS: Record<string, Partial<Record<Method, Level>>> = {
   "events/[id]/swaps": { GET: "organizer" },
   "events/[id]/swaps/[requestId]": { POST: "organizer" },
   "events/[id]/swaps/mode": { PUT: "organizer" },
+  // Series handovers (#1923, beta): an organiser validates or refuses one waiting for them.
+  "events/[id]/handovers/[handoverId]": { POST: "organizer" },
   // Breaks and workload protection (#1171, beta): the event's policy and its preview, like the swaps option.
   "events/[id]/workload-policy": { GET: "organizer", PUT: "organizer" },
   "events/[id]/workload-policy/preview": { POST: "organizer" },
@@ -194,6 +196,9 @@ export const PERMISSIONS: Record<string, Partial<Record<Method, Level>>> = {
   // Erasure of personal data (#516): owners and organizers (owner decision), like deletion above:
   // answering a person's erasure request is part of managing the members.
   "members/[id]/erase": { POST: "organizer" },
+  // #1923, lot 5c: an absence reaches every event of the organisation.
+  "members/[id]/absences": { GET: "organizer", POST: "organizer" },
+  "members/[id]/absences/[absenceId]": { DELETE: "organizer" },
   // Merge (#600) is irreversible and touches every event: owner only. Organizers can see
   // duplicates (#599, the members list) but not merge them.
   "members/[id]/merge-preview": { POST: "owner" },
@@ -241,6 +246,9 @@ export const PERMISSIONS: Record<string, Partial<Record<Method, Level>>> = {
   "shifts/recurrence": { POST: "organizer" },
   "shifts/recurrence/[id]/change": { POST: "organizer" },
   "shifts/recurrence/[id]/stop": { POST: "organizer" },
+  // Volunteers' series (#1921): seen, started and stopped by the organizers, like any registration.
+  "events/[id]/series": { GET: "organizer", POST: "organizer" },
+  "events/[id]/series/[seriesId]/stop": { POST: "organizer" },
 }
 
 /**

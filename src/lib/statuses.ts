@@ -58,13 +58,18 @@ export const PROPOSAL_OUTCOMES = ["complete", "incomplete", "proven_impossible"]
 export type ProposalOutcomeValue = (typeof PROPOSAL_OUTCOMES)[number]
 
 export const EVENT_LOG_ACTOR_TYPES = ["admin", "volunteer", "system"] as const
-export const ORG_LOG_ACTOR_TYPES = ["admin", "system"] as const
+export const ORG_LOG_ACTOR_TYPES = ["admin", "system", "volunteer"] as const
 
 // Custom per-event reminders (#1139): "hours" | "days", and the durable occurrence state.
 // "failed" is a final delivery failure; the hourly run never reopens it automatically.
 export const REMINDER_OCCURRENCE_STATUSES = ["pending", "queued", "sent", "cancelled", "failed"] as const
 
 /** Table.column → allowed values, as enforced by the CHECK constraints. */
+/** Reminders of series dates (#1933), src/lib/series-reminders.ts. */
+export const SERIES_REMINDER_MODES = ["none", "eve", "monthly"] as const
+/** Handover of a series (#1923, lot 5d), src/lib/series-handover.ts. */
+export const SERIES_HANDOVER_STATUSES = ["open", "approval", "applied", "withdrawn", "refused", "expired", "impossible"] as const
+
 export const CHECKED_COLUMNS = {
   "Registration.status": REGISTRATION_STATUSES,
   "Registration.source": REGISTRATION_SOURCES,
@@ -84,4 +89,6 @@ export const CHECKED_COLUMNS = {
   "ProposalRun.outcome": PROPOSAL_OUTCOMES,
   "EventReminderRule.unit": REMINDER_RULE_UNITS,
   "ReminderOccurrence.status": REMINDER_OCCURRENCE_STATUSES,
+  "Event.seriesReminderDefault": SERIES_REMINDER_MODES,
+  "SeriesHandover.status": SERIES_HANDOVER_STATUSES,
 } as const

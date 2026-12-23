@@ -519,6 +519,199 @@ const cases: [string, NotificationPayload][] = [
     data: { firstName: "Julie", organizationName: "Comité", eventTitle: "Festival", datesLabel: "le samedi 4 juillet", deadlineLabel: null, orgSlug: "rhone", token: "avail-tok", reminder: true },
   }],
   // A person with a published mission corrected their availability (#1146, lot C): one, then several.
+  // #1921: the scheduled pass of a series added dates, one of them without a place.
+  ["series_recap", {
+    kind: "series_recap",
+    recipient,
+    data: {
+      volunteerName: "Julie Martin",
+      eventTitle: tricky,
+      pattern: { weekdays: [2], everyWeeks: 1, monthWeeks: [] },
+      roleName: "Caisse",
+      startTime: "17:00",
+      endTime: "20:00",
+      orgSlug: "rhone",
+      editToken: "tok-julie-0001",
+      dates: [
+        { day: "2026-07-21", outcome: "waiting", reason: null },
+        { day: "2026-07-14", outcome: "registered", reason: null },
+        { day: "2026-07-28", outcome: "refused", reason: "full" },
+      ],
+      reminder: "none",
+    },
+  }],
+  ["series_recap (one date, monthly)", {
+    kind: "series_recap",
+    recipient,
+    data: {
+      volunteerName: "Julie Martin",
+      eventTitle: "Repair café",
+      pattern: { weekdays: [6], everyWeeks: 1, monthWeeks: [1] },
+      roleName: "Accueil",
+      startTime: "09:00",
+      endTime: "12:00",
+      orgSlug: "rhone",
+      editToken: "tok-julie-0001",
+      dates: [{ day: "2026-08-01", outcome: "requested", reason: null }],
+      reminder: "eve",
+    },
+  }],
+  // #1933: the recap sent as a series starts carries the calendar hint; « la veille » chosen on an
+  // event that sends no reminder the day before is said as such.
+  ["series_recap (first, eve unavailable)", {
+    kind: "series_recap",
+    recipient,
+    data: {
+      volunteerName: "Julie Martin",
+      eventTitle: "Épicerie solidaire",
+      pattern: { weekdays: [4], everyWeeks: 1, monthWeeks: [] },
+      roleName: "Caisse",
+      startTime: "14:00",
+      endTime: "17:00",
+      orgSlug: "rhone",
+      editToken: "tok-julie-0001",
+      dates: [
+        { day: "2026-09-10", outcome: "registered", reason: null },
+        { day: "2026-09-17", outcome: "registered", reason: null },
+      ],
+      reminder: "eve",
+      eveUnavailable: true,
+      calendarHint: true,
+    },
+  }],
+  // #1923, lot 5c: an absence the organisation recorded, with dates gone and one kept; then a
+  // change of dates that cancelled nothing, without the organisation-wide link.
+  ["absence_recorded", {
+    kind: "absence_recorded",
+    recipient,
+    data: {
+      volunteerName: "Julie Martin",
+      organizationName: tricky,
+      fromDay: "2026-07-13",
+      untilDay: "2026-08-23",
+      changed: false,
+      cancelled: [
+        { day: "2026-07-28", eventTitle: "Épicerie du mardi", roleName: "Caisse", startTime: "17:00", endTime: "20:00" },
+        { day: "2026-07-14", eventTitle: "Épicerie du mardi", roleName: "Caisse", startTime: "17:00", endTime: "20:00" },
+      ],
+      kept: [{ day: "2026-07-17", eventTitle: "Bar du vendredi", roleName: "Bar", startTime: "19:00", endTime: "23:00" }],
+      orgSlug: "rhone",
+      orgToken: "org-tok-julie",
+    },
+  }],
+  // #1923, lot 5d: a volunteer names someone to take over their series.
+  ["series_handover_offer", {
+    kind: "series_handover_offer",
+    recipient,
+    data: {
+      holderName: "Thomas Weber",
+      eventTitle: tricky,
+      organizationName: "Bar associatif",
+      roleName: "Bar",
+      startTime: "18:00",
+      endTime: "22:00",
+      days: ["2026-07-21", "2026-07-07", "2026-07-14", "2026-07-28", "2026-08-04", "2026-08-11", "2026-08-18", "2026-08-25", "2026-09-01", "2026-09-08"],
+      expiresDay: "2026-07-03",
+      url: "https://app.example/passation/tok-handover",
+    },
+  }],
+  // #1923, lot 5d-3: the outcomes of a handover.
+  ["series_handover_done (recipient, with their page)", {
+    kind: "series_handover_done", recipient,
+    data: { audience: "recipient", holderName: "Thomas Weber", recipientName: "Sofia Rossi", eventTitle: tricky, organizationName: "Bar associatif", roleName: "Bar", startTime: "18:00", endTime: "22:00", orgSlug: "bar-asso", days: ["2026-07-14", "2026-07-07"], kept: [], editToken: "tok-new" },
+  }],
+  ["series_handover_done (holder, a date kept)", {
+    kind: "series_handover_done", recipient,
+    data: { audience: "holder", holderName: "Thomas Weber", recipientName: "Sofia Rossi", eventTitle: tricky, organizationName: "Bar associatif", roleName: "Bar", startTime: "18:00", endTime: "22:00", orgSlug: "bar-asso", days: ["2026-07-14"], kept: ["2026-07-07"], editToken: "tok-holder" },
+  }],
+  ["series_handover_pending (recipient, unknown name)", {
+    kind: "series_handover_pending", recipient,
+    data: { audience: "recipient", holderName: "Thomas Weber", recipientName: "", eventTitle: tricky, organizationName: "Bar associatif", roleName: "Bar", startTime: "18:00", endTime: "22:00", orgSlug: "bar-asso", days: ["2026-07-14"] },
+  }],
+  ["series_handover_pending (holder)", {
+    kind: "series_handover_pending", recipient,
+    data: { audience: "holder", holderName: "Thomas Weber", recipientName: "Sofia Rossi", eventTitle: tricky, organizationName: "Bar associatif", roleName: "Bar", startTime: "18:00", endTime: "22:00", orgSlug: "bar-asso", days: ["2026-07-14", "2026-07-21"], editToken: "tok-holder" },
+  }],
+  ["series_handover_ended (holder, expired, no name)", {
+    kind: "series_handover_ended", recipient,
+    data: { audience: "holder", holderName: "Thomas Weber", recipientName: "", eventTitle: tricky, organizationName: "Bar associatif", roleName: "Bar", startTime: "18:00", endTime: "22:00", orgSlug: "bar-asso", days: ["2026-07-14"], outcome: "expired", reason: null, editToken: "tok-holder" },
+  }],
+  ["series_handover_ended (recipient, withdrawn)", {
+    kind: "series_handover_ended", recipient,
+    data: { audience: "recipient", holderName: "Thomas Weber", recipientName: "Sofia Rossi", eventTitle: tricky, organizationName: "Bar associatif", roleName: "Bar", startTime: "18:00", endTime: "22:00", orgSlug: "bar-asso", days: ["2026-07-14"], outcome: "withdrawn", reason: null },
+  }],
+  ["series_handover_approval_needed", {
+    kind: "series_handover_approval_needed", recipient,
+    data: { eventId: "evt-1", eventTitle: tricky, holderName: "Thomas Weber", recipientName: "Sofia Rossi", roleName: "Bar", startTime: "18:00", endTime: "22:00", days: ["2026-07-14", "2026-07-21"] },
+  }],
+  ["absence_recorded (changed, nothing cancelled)", {
+    kind: "absence_recorded",
+    recipient,
+    data: {
+      volunteerName: "Julie Martin",
+      organizationName: "Épicerie solidaire",
+      fromDay: "2026-07-13",
+      untilDay: "2026-07-13",
+      changed: true,
+      cancelled: [],
+      kept: [],
+    },
+  }],
+  // #1921: « Venir chaque mardi » ticked without proof of the address, one slot then two.
+  ["series_confirm", {
+    kind: "series_confirm",
+    recipient,
+    data: {
+      volunteerName: "Lukas Meier",
+      eventTitle: tricky,
+      orgSlug: "rhone",
+      items: [{ registrationId: "reg-1", editToken: "tok-lukas-0001", pattern: { weekdays: [2], everyWeeks: 1, monthWeeks: [] }, roleName: "Caisse", startTime: "17:00", endTime: "20:00", until: "2027-06-29" }],
+    },
+  }],
+  ["series_confirm (two slots)", {
+    kind: "series_confirm",
+    recipient,
+    data: {
+      volunteerName: "Lukas Meier",
+      eventTitle: "Épicerie",
+      orgSlug: "rhone",
+      items: [
+        { registrationId: "reg-1", editToken: "tok-lukas-0001", pattern: { weekdays: [2], everyWeeks: 1, monthWeeks: [] }, roleName: "Caisse", startTime: "17:00", endTime: "20:00", until: "2027-06-29" },
+        { registrationId: "reg-2", editToken: "tok-lukas-0002", pattern: { weekdays: [6], everyWeeks: 1, monthWeeks: [1] }, roleName: "Réception", startTime: "09:00", endTime: "12:00", until: "2027-06-26" },
+      ],
+    },
+  }],
+  // #1933: monthly digest, two series, a held date in each state and a date still to open.
+  ["series_digest", {
+    kind: "series_digest",
+    recipient,
+    data: {
+      volunteerName: "Nathalie Girard",
+      eventTitle: tricky,
+      month: "2027-01",
+      orgSlug: "rhone",
+      editToken: "tok-nathalie-0001",
+      sections: [
+        { title: "Chaque jeudi · Caisse", hours: "17:00–20:00", lines: [
+          { day: "2027-01-07", state: "place" },
+          { day: "2027-01-14", state: "waiting" },
+          { day: "2027-01-21", state: "request" },
+          { day: "2027-01-28", state: "expected", hours: "18:00–21:00" },
+        ] },
+        { title: "Le 1er samedi du mois · Réception", hours: "09:00–12:00", lines: [{ day: "2027-01-02", state: "place" }] },
+      ],
+    },
+  }],
+  ["series_digest (one date, no link)", {
+    kind: "series_digest",
+    recipient,
+    data: {
+      volunteerName: "Lukas Meier",
+      eventTitle: "Épicerie",
+      month: "2027-02",
+      sections: [{ title: "Chaque mardi · Caisse", hours: "17:00–20:00", lines: [{ day: "2027-02-02", state: "place" }] }],
+    },
+  }],
   ["availability_changed", {
     kind: "availability_changed",
     recipient: { email: "org-admin@example.org", name: "Camille" },
@@ -904,6 +1097,15 @@ describe("render — snapshot of every notification kind", () => {
       shift_swap_approval_needed: true,
       availability_request: true,
       availability_changed: true,
+      series_recap: true,
+      series_confirm: true,
+      absence_recorded: true,
+      series_handover_offer: true,
+      series_handover_done: true,
+      series_handover_pending: true,
+      series_handover_ended: true,
+      series_handover_approval_needed: true,
+    series_digest: true,
     }
     const covered = new Set(cases.map(([, p]) => p.kind))
     expect([...covered].sort()).toEqual(Object.keys(all).sort())

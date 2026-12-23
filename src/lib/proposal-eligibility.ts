@@ -30,6 +30,7 @@ const MIN = 60_000
 
 export type ExclusionCode =
   | "no_answer"
+  | "absent"
   | "availability_unknown"
   | "availability_partial"
   | "availability_outside"
@@ -202,6 +203,8 @@ export function startModel(input: ProposalInput): Model {
   }
 
   function staticExclusion(s: ProposalShift, p: ProposalPerson, fitInterval: { start: number; end: number }): Exclusion | null {
+    // A declared absence (#1923) first: nothing automatic places an absent person.
+    if (p.absentDays?.includes(s.date)) return { code: "absent" }
     if (!p.answer) return { code: "no_answer" }
     const fit = shiftFit(fitInterval, p.answer, input.availability.dates, input.availability.timeZone)
     if (fit.state !== "full") return { code: fit.state === "partial" ? "availability_partial" : fit.state === "outside" ? "availability_outside" : "availability_unknown" }

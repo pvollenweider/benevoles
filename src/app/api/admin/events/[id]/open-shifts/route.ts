@@ -89,7 +89,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const todayIds = registeredToday ? registeredOnLocalDay(ctx.registrations, ctx.eventShifts, today, timeZone) : null
   const members = todayIds ? ctx.members.filter((m) => todayIds.has(m.id)) : ctx.members
   const { candidates } = findCandidates({
-    shifts, eventShifts: ctx.eventShifts, members, registrations: ctx.registrations, invites: ctx.invites, declines: ctx.declines, includeDeclined,
+    shifts, eventShifts: ctx.eventShifts, members, registrations: ctx.registrations, invites: ctx.invites, declines: ctx.declines, absences: ctx.absences, includeDeclined,
     eventOverlapsAllowed: event.overlapsAllowed,
   })
   const recipients = selectedRecipients(candidates, volunteerIds)
@@ -295,6 +295,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     registrations: ctx.registrations,
     invites: ctx.invites,
     declines: ctx.declines,
+    absences: ctx.absences,
     tags: ctx.tags,
   }, { headers: { "Cache-Control": "no-store" } })
 }

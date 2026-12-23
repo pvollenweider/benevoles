@@ -36,11 +36,17 @@ import { APP_TIME_ZONE } from "@/lib/time-zone"
 import { SIGN_UP_MORE_LABEL, bottomLink, emptyPageLink } from "@/lib/personal-page-links"
 import { CANCEL_CONTACTS_INTRO, cancelClosedText, cancelContacts, cancelUntilText, type SelfCancelReason } from "@/lib/cancel-deadline"
 import { isTokenShaped, requireTokenPath, tokenPath } from "@/lib/token-path"
+import MySeriesCard, { seriesStopTriggerId, seriesTitleId } from "@/components/public/MySeriesCard"
+import SeriesOfferPanel, { seriesPanelId } from "@/components/public/SeriesOfferPanel"
+import { SERIES_ARRIVAL_PARAM, seriesArrival, seriesArrivalNote } from "@/lib/series-arrival"
+import { seriesActionLabel, seriesCreatedMessage, seriesDay, seriesSlotHint, seriesStoppedMessage, type PageSeries, type SeriesOffer } from "@/lib/registration-series-copy"
 
 type ShiftRef = {
   label: string
   date: string
   startTime: string
+  /** The repeated slot's rule (#1921), to find the series offer the email's link asks for. */
+  recurrenceId?: string | null
   endTime: string
   locationDetails?: string | null
   contactName?: string | null
@@ -66,6 +72,8 @@ type RegistrationItem = {
    * loaded: until the shift starts, or the event's earlier deadline for a confirmed place.
    */
   selfCancel?: { allowed: boolean; deadline?: string | null; reason?: SelfCancelReason; /** The server's refusal (409), shown in place of the reason. */ refused?: string }
+  /** The series this date belongs to (#1921): shown in the series card, not as a card of its own. */
+  seriesId?: string | null
   shift: ShiftRef
 }
 
@@ -94,6 +102,9 @@ type PageData = {
   answersEdit?: AnswersEditState
   /** Workload protection (#1171): the event's limits this programme no longer respects. */
   workload?: string[]
+  /** Series of dates (#1921): the live ones, and the repeated slots the person could follow. */
+  series?: PageSeries[]
+  seriesOffers?: SeriesOffer[]
 }
 
 const LIST_TITLE_ID = "my-registrations-title"
@@ -168,6 +179,39 @@ export default function MyRegistrationPage() {
     focusRequest.after?.()
   }, [focusRequest])
 
+  // The series offer panel open under a card (#1921), see below.
+  const [offerOpenFor, setOfferOpenFor] = useState<string | null>(null)
+
+  // From the email « Confirme : venir chaque mardi » (#1921): `?serie=` opens that slot's panel
+  // once, on the first data, then leaves the address (a reload or Back does not reopen it). Focus
+  // goes to the panel only if the person is not already doing something on the page.
+  const [arrivalFor, setArrivalFor] = useState<string | null>(null)
+  const [arrivalFocus, setArrivalFocus] = useState(true)
+  const [arrivalNote, setArrivalNote] = useState<string | null>(null)
+  const arrivalApplied = useRef(false)
+  // Called with the first data the page loads (not on the reloads after an action).
+  function applyArrival(data: PageData) {
+    if (arrivalApplied.current) return
+    arrivalApplied.current = true
+    const url = new URL(window.location.href)
+    const asked = url.searchParams.get(SERIES_ARRIVAL_PARAM)
+    if (!asked) return
+    url.searchParams.delete(SERIES_ARRIVAL_PARAM)
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash)
+    const arrival = seriesArrival(asked, data)
+    const focused = arrival.kind === "open" && isFocusDropped(document.activeElement)
+    if (arrival.kind === "open") {
+      setPendingCancel(null)
+      setArrivalFocus(focused)
+      setArrivalFor(arrival.registrationId)
+      setOfferOpenFor(arrival.registrationId)
+    }
+    const note = seriesArrivalNote(arrival, focused)
+    if (note) {
+      setArrivalNote(note)
+      announce(setStatusText, note)
+    }
+  }
   useEffect(() => {
     const url = tokenPath("/api/public/registrations", token)
     if (!url) return
@@ -180,6 +224,7 @@ export default function MyRegistrationPage() {
           setError(d.error)
         } else {
           setData(d)
+          applyArrival(d)
           // The optional roster (#1068) only for a link that opened the page, and never holding
           // the page up: an unknown or cancelled link is looked up once, as before.
           reloadRoster(token)
@@ -200,16 +245,74 @@ export default function MyRegistrationPage() {
   // swap card says what was done), with the roster that depends on them. Only the latest lands.
   const pageSeq = useRef(0)
   const [swapsKey, setSwapsKey] = useState(0)
-  function reloadPage() {
+  /**
+   * `after` runs once the new data is in, to move focus and say what changed (#1921). The action
+   * it follows already succeeded: a superseded reload hands it to the next one, a failed one still
+   * runs it (on the data the page has).
+   */
+  const afterReload = useRef<(() => void)[]>([])
+  function reloadPage(after?: () => void) {
     const url = tokenPath("/api/public/registrations", token)
-    if (!url) return
+    if (!url) { after?.(); return }
+    if (after) afterReload.current.push(after)
     const n = ++pageSeq.current
+    const flush = () => {
+      const pending = afterReload.current
+      afterReload.current = []
+      for (const fn of pending) fn()
+    }
     void fetch(url).then((r) => r.json()).then((d) => {
-      if (n !== pageSeq.current || d?.error || isOrgUnavailable(d)) return
-      setPendingCancel(null)
+      if (n !== pageSeq.current) return
+      if (d?.error || isOrgUnavailable(d)) { flush(); return }
+      // A confirmation open on a registration still there stays open.
+      setPendingCancel((p) => (p && (d.registrations ?? []).some((r: RegistrationItem) => r.editToken === p.editToken) ? p : null))
       setData(d)
       reloadRoster(rosterToken)
-    }).catch(() => undefined)
+      flush()
+    }).catch(() => { if (n === pageSeq.current) flush() })
+  }
+
+  // Series of dates (#1921): the offer panel open under a card (one at a time, never with that
+  // card's cancel confirmation), the unfolded parts of each series card, the open stop confirmation.
+  const [seriesOpen, setSeriesOpen] = useState<Record<string, { ahead: boolean; past: boolean }>>({})
+  const [stopOpenFor, setStopOpenFor] = useState<string | null>(null)
+  const offerTriggerId = (registrationId: string) => `series-offer-trigger-${registrationId}`
+
+  function openOffer(regId: string) {
+    setPendingCancel(null)
+    setArrivalFor(null)
+    setOfferOpenFor(regId)
+  }
+
+  function closeOffer(regId: string) {
+    setOfferOpenFor(null)
+    setArrivalFor(null)
+    setArrivalNote(null)
+    setFocusRequest({ candidates: [byId(offerTriggerId(regId)), byId(LIST_TITLE_ID)], regionId: cardId(regId) })
+  }
+  function seriesCreated(regId: string, created: { seriesId: string; produced: { registered: number; waiting: number; requested: number; refused: number } }) {
+    setOfferOpenFor(null)
+    setArrivalFor(null)
+    setArrivalNote(null)
+    reloadPage(() => {
+      setSeriesOpen((s) => ({ ...s, [created.seriesId]: { ahead: false, past: false } }))
+      setFocusRequest({
+        candidates: [byId(seriesTitleId(created.seriesId)), byId(LIST_TITLE_ID)],
+        regionId: cardId(regId),
+        after: () => announce(setStatusText, seriesCreatedMessage(created.produced)),
+      })
+    })
+  }
+  function seriesStopped(seriesId: string, result: { cancelled: number; kept: string[] }) {
+    setSwapsKey((k) => k + 1)
+    setStopOpenFor(null)
+    reloadPage(() => {
+      setFocusRequest({
+        candidates: [byId(LIST_TITLE_ID)],
+        regionId: `series-card-${seriesId}`,
+        after: () => announce(setStatusText, seriesStoppedMessage(result)),
+      })
+    })
   }
 
   function setWithdrawError(regId: string, text: string | null) {
@@ -226,6 +329,7 @@ export default function MyRegistrationPage() {
     if (cancelling) return
     setWithdrawError(reg.id, null)
     setWithdrawMessage("")
+    setOfferOpenFor(null)
     setPendingCancel({ editToken: reg.editToken })
     setFocusRequest({
       candidates: [byId(`cancel-keep-${reg.id}`), byId(triggerId(reg.editToken))],
@@ -297,6 +401,8 @@ export default function MyRegistrationPage() {
     }
 
     setData((d) => d ? { ...d, registrations: d.registrations.filter((r) => r.editToken !== reg.editToken) } : d)
+    // A date of a series (#1921): its card shows the date cancelled once the page reads again.
+    if (reg.seriesId) reloadPage()
     // The swap card reads again (#1174): the withdrawn place can no longer be published or swapped.
     setSwapsKey((k) => k + 1)
     // The roster needs a confirmed place (#1068): reloaded once one is withdrawn, through a link
@@ -312,12 +418,119 @@ export default function MyRegistrationPage() {
       candidates: [
         next && byId(triggerId(next)),
         prev && byId(triggerId(prev)),
+        reg.seriesId ? byId(seriesTitleId(reg.seriesId)) : null,
         byId(LIST_TITLE_ID),
         byId(EMPTY_TITLE_ID),
       ].filter((c): c is () => HTMLElement | null => !!c),
       regionId: cardId(reg.id),
     })
     announce(setStatusText, withdrawDoneMessage(reg.status, reg.shift))
+  }
+
+  /**
+   * The withdrawal controls of one registration (#946, #559): its trigger, and the parts shown under
+   * it (too late to cancel online, the error, the confirmation). Shared by the registration cards
+   * and the dates of a series card (#1921), so a date of a series is cancelled the same way.
+   */
+  function withdrawControls(reg: RegistrationItem, opts: { day?: string } = {}) {
+    const isPending = pendingCancel?.editToken === reg.editToken
+    // In a series card every date has the same label: the day names the one cancelled (#1921).
+    const copy = withdrawCopy(reg.status, opts.day ? `${reg.shift.label} du ${opts.day}` : reg.shift.label)
+    const busy = cancelling === reg.editToken
+    const withdrawError = withdrawErrors[reg.id]
+    const closed = reg.selfCancel?.allowed === false
+    const contacts = closed && reg.selfCancel?.reason !== "ended" ? cancelContacts(reg.shift, data!.contactEmail) : []
+    // Stays mounted while its confirmation is open, and focusable during the request
+    // (aria-disabled): focus comes back here when the confirmation closes. Gone once the
+    // volunteer can't cancel online any more (#946): the contacts below instead.
+    const trigger = closed ? null : (
+    <button
+      id={triggerId(reg.editToken)}
+      type="button"
+      onClick={() => openConfirm(reg)}
+      aria-label={copy.ariaLabel}
+      aria-describedby={reg.selfCancel?.deadline ? `cancel-until-${reg.id}` : undefined}
+      aria-expanded={isPending}
+      aria-controls={isPending ? `cancel-${reg.id}` : undefined}
+      aria-disabled={busy || undefined}
+      className="text-xs text-red-700 border border-red-300 rounded-lg px-3 py-1.5 text-left sm:shrink-0 transition-colors hover:text-red-800 hover:bg-red-50 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+    >
+      {copy.button}
+    </button>
+    )
+    const panels = (
+      <>
+    {/* Past the deadline or the start (#946): why, and whom to tell instead. A focus
+        target after a refused withdrawal, never a control. */}
+    {closed && (
+      <div id={closedId(reg.id)} role="group" aria-labelledby={`${closedId(reg.id)}-title`} tabIndex={-1} className="mt-3 rounded-lg border border-gray-200 bg-gray-50 p-3 text-xs text-gray-800 focus:outline-none">
+        <p id={`${closedId(reg.id)}-title`} className="font-medium">{reg.selfCancel?.refused ?? cancelClosedText(reg.selfCancel?.reason ?? "deadline")}</p>
+        {contacts.length > 0 && (
+          <>
+            <p className="mt-1">{CANCEL_CONTACTS_INTRO}</p>
+            <ul className="mt-1 space-y-0.5">
+              {contacts.map((c) => (
+                <li key={c.label}>
+                  {c.label} :{" "}
+                  {c.href
+                    ? <a href={c.href} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{c.text}</a>
+                    : <span className="font-medium">{c.text}</span>}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+    )}
+
+    {/* Always mounted, so that its text is voiced when it arrives. Not referenced by the
+        trigger's aria-describedby: it would be read a second time with the trigger. */}
+    <p id={`withdraw-error-${reg.id}`} role="alert" className={withdrawError ? "mt-2 text-xs text-red-800" : "sr-only"}>
+      {withdrawError ?? ""}
+    </p>
+
+    {isPending && (
+      <div
+        id={`cancel-${reg.id}`}
+        role="alertdialog"
+        aria-labelledby={`cancel-title-${reg.id}`}
+        aria-describedby={`cancel-desc-${reg.id}`}
+        onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); keep(reg) } }}
+        className="mt-3 bg-red-50 border border-red-200 rounded-lg p-3 space-y-2"
+      >
+        <p id={`cancel-title-${reg.id}`} className="text-sm font-medium text-red-800">{copy.confirmTitle}</p>
+        <p id={`cancel-desc-${reg.id}`} className="text-xs text-red-800">
+          {copy.confirmBefore}<strong>{opts.day ? `${reg.shift.label}, ${opts.day}` : reg.shift.label}</strong>{copy.confirmAfter}{opts.day ? " Seule cette date est annulée : la série continue." : ""}
+        </p>
+        <WithdrawMessageField id={`cancel-message-${reg.id}`} value={withdrawMessage} onChange={setWithdrawMessage} disabled={busy} />
+        <div className="flex gap-2 pt-1">
+          <button
+            type="button"
+            onClick={() => withdraw(reg)}
+            aria-disabled={busy || undefined}
+            aria-busy={busy || undefined}
+            className="flex-1 bg-red-700 text-white rounded-lg py-1.5 text-xs font-medium hover:bg-red-800 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+          >
+            {copy.confirmButton}
+          </button>
+          <button
+            id={`cancel-keep-${reg.id}`}
+            type="button"
+            onClick={() => keep(reg)}
+            aria-disabled={busy || undefined}
+            className="flex-1 border border-gray-200 text-gray-700 rounded-lg py-1.5 text-xs font-medium hover:bg-gray-50 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+          >
+            Non, garder
+          </button>
+        </div>
+        {/* Visible only: opacity alone must not carry the busy state (DESIGN.md), and the
+            result is announced once by the page status, so this is not a live region. */}
+        {busy && <p className="text-xs text-red-800">Envoi en cours…</p>}
+      </div>
+    )}
+      </>
+    )
+    return { closed, trigger, panels }
   }
 
   if (loading) return <div role="status" className="flex items-center justify-center min-h-screen text-gray-500">Chargement…</div>
@@ -351,7 +564,7 @@ export default function MyRegistrationPage() {
   const links = { signUpUrl: data.signUpUrl, eventPageUrl: data.eventPageUrl, orgHomeUrl: data.orgHomeUrl }
   const back = bottomLink(links)
 
-  if (data.registrations.length === 0) {
+  if (data.registrations.length === 0 && !(data.series ?? []).length) {
     const empty = emptyPageLink(links)
     return (
       <>
@@ -382,6 +595,9 @@ export default function MyRegistrationPage() {
           <p className="text-sm text-gray-700">Comment fonctionne cette page : <DocMoreLink href={docHref(SECTION_DOC_LINKS.benevole.personalPage)} about="ta page « Mes inscriptions »" /></p>
         </div>
 
+        {/* Voiced by the status region above; shown here for everyone else (#1921). */}
+        {arrivalNote && <p className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-gray-900">{arrivalNote}</p>}
+
         {next && (
           <MissionBriefCard shift={next.shift} event={data.event} eventTitle={data.event.title} contactEmail={data.contactEmail ?? null} />
         )}
@@ -398,17 +614,47 @@ export default function MyRegistrationPage() {
         <section aria-labelledby="shifts-title" className="space-y-3">
           <h2 id="shifts-title" className="text-sm font-semibold text-gray-900">Tous mes créneaux</h2>
           <p className="text-sm text-gray-700">Annuler ou changer un créneau : <DocMoreLink href={docHref(SECTION_DOC_LINKS.benevole.cancelShift)} about="l'annulation d'un créneau" /></p>
-          {data.registrations.map((reg) => {
+          {/* Series of dates (#1921): one card each, in place of their dates' cards. */}
+          {(data.series ?? []).map((s) => (
+            <MySeriesCard
+              key={s.id}
+              token={token}
+              series={s}
+              open={seriesOpen[s.id] ?? { ahead: false, past: false }}
+              onToggle={(part, isOpen) => setSeriesOpen((o) => ({ ...o, [s.id]: { ...(o[s.id] ?? { ahead: false, past: false }), [part]: isOpen } }))}
+              rowId={cardId}
+              controlsFor={(regId) => {
+                const reg = data.registrations.find((r) => r.id === regId)
+                return reg ? withdrawControls(reg, { day: seriesDay(reg.shift.date) }) : null
+              }}
+              contactsFor={(regId) => {
+                const reg = data.registrations.find((r) => r.id === regId)
+                return reg ? cancelContacts(reg.shift, data.contactEmail) : []
+              }}
+              stopOpen={stopOpenFor === s.id}
+              seriesOf={(regId) => data.registrations.find((r) => r.id === regId)?.seriesId ?? null}
+              onStopOpen={() => {
+                setStopOpenFor(s.id)
+                setFocusRequest({ candidates: [byId(`series-stop-keep-${s.id}`), byId(seriesStopTriggerId(s.id))], regionId: seriesStopTriggerId(s.id) })
+              }}
+              onStopKeep={() => {
+                setStopOpenFor(null)
+                setFocusRequest({ candidates: [byId(seriesStopTriggerId(s.id)), byId(LIST_TITLE_ID)], regionId: `series-stop-panel-${s.id}` })
+              }}
+              onStopClose={() => setStopOpenFor(null)}
+              onStopped={(result) => seriesStopped(s.id, result)}
+            />
+          ))}
+          {data.registrations.filter((reg) => !reg.seriesId || !(data.series ?? []).some((s) => s.id === reg.seriesId)).map((reg) => {
             // Shift dates are calendar days at midnight UTC: read them in UTC, whatever the visitor's zone.
             const date = new Date(reg.shift.date).toLocaleDateString("fr-FR", {
               timeZone: "UTC", weekday: "long", day: "numeric", month: "long",
             })
-            const isPending = pendingCancel?.editToken === reg.editToken
-            const copy = withdrawCopy(reg.status, reg.shift.label)
-            const busy = cancelling === reg.editToken
-            const withdrawError = withdrawErrors[reg.id]
-            const closed = reg.selfCancel?.allowed === false
-            const contacts = closed && reg.selfCancel?.reason !== "ended" ? cancelContacts(reg.shift, data.contactEmail) : []
+            const controls = withdrawControls(reg)
+            const closed = controls.closed
+            // The next date of a repeated slot (#1921): offered as a series, once per slot.
+            const offer = (data.seriesOffers ?? []).find((o) => o.registrationId === reg.id)
+            const offerOpen = offerOpenFor === reg.id
             return (
               <div key={reg.id} id={cardId(reg.id)} className="bg-white rounded-xl border border-gray-200 p-4">
                 {/* Stacked below sm: at 320 px a button beside the text would crush it. */}
@@ -446,92 +692,33 @@ export default function MyRegistrationPage() {
                         Ajouter à mon calendrier <span aria-hidden="true">(.ics)</span><span className="sr-only"> : {reg.shift.label}, {date} (fichier .ics)</span>
                       </a>
                     )}
-                  </div>
-                  {/* Stays mounted while its confirmation is open, and focusable during the request
-                      (aria-disabled): focus comes back here when the confirmation closes. Gone once
-                      the volunteer can't cancel online any more (#946): the contacts below instead. */}
-                  {!closed && <button
-                    id={triggerId(reg.editToken)}
-                    type="button"
-                    onClick={() => openConfirm(reg)}
-                    aria-label={copy.ariaLabel}
-                    aria-describedby={reg.selfCancel?.deadline ? `cancel-until-${reg.id}` : undefined}
-                    aria-expanded={isPending}
-                    aria-controls={isPending ? `cancel-${reg.id}` : undefined}
-                    aria-disabled={busy || undefined}
-                    className="text-xs text-red-700 border border-red-300 rounded-lg px-3 py-1.5 text-left sm:shrink-0 transition-colors hover:text-red-800 hover:bg-red-50 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
-                  >
-                    {copy.button}
-                  </button>}
-                </div>
-
-                {/* Past the deadline or the start (#946): why, and whom to tell instead. A focus
-                    target after a refused withdrawal, never a control. */}
-                {closed && (
-                  <div id={closedId(reg.id)} role="group" aria-labelledby={`${closedId(reg.id)}-title`} tabIndex={-1} className="mt-3 rounded-lg border border-gray-200 bg-gray-50 p-3 text-xs text-gray-800 focus:outline-none">
-                    <p id={`${closedId(reg.id)}-title`} className="font-medium">{reg.selfCancel?.refused ?? cancelClosedText(reg.selfCancel?.reason ?? "deadline")}</p>
-                    {contacts.length > 0 && (
-                      <>
-                        <p className="mt-1">{CANCEL_CONTACTS_INTRO}</p>
-                        <ul className="mt-1 space-y-0.5">
-                          {contacts.map((c) => (
-                            <li key={c.label}>
-                              {c.label} :{" "}
-                              {c.href
-                                ? <a href={c.href} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{c.text}</a>
-                                : <span className="font-medium">{c.text}</span>}
-                            </li>
-                          ))}
-                        </ul>
-                      </>
+                    {offer && (
+                      <button
+                        id={offerTriggerId(reg.id)}
+                        type="button"
+                        onClick={() => (offerOpen ? closeOffer(reg.id) : openOffer(reg.id))}
+                        aria-expanded={offerOpen}
+                        aria-controls={offerOpen ? seriesPanelId(reg.id) : undefined}
+                        className="mt-2 block text-xs font-medium text-blue-700 border border-blue-300 rounded-lg px-3 py-1.5 text-left transition-colors hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                      >
+                        {seriesActionLabel(offer.pattern)}<span className="sr-only">{seriesSlotHint(offer)}</span>
+                      </button>
                     )}
                   </div>
-                )}
+                  {controls.trigger}
+                </div>
 
-                {/* Always mounted, so that its text is voiced when it arrives. Not referenced by the
-                    trigger's aria-describedby: it would be read a second time with the trigger. */}
-                <p id={`withdraw-error-${reg.id}`} role="alert" className={withdrawError ? "mt-2 text-xs text-red-800" : "sr-only"}>
-                  {withdrawError ?? ""}
-                </p>
+                {controls.panels}
 
-                {isPending && (
-                  <div
-                    id={`cancel-${reg.id}`}
-                    role="alertdialog"
-                    aria-labelledby={`cancel-title-${reg.id}`}
-                    aria-describedby={`cancel-desc-${reg.id}`}
-                    onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); keep(reg) } }}
-                    className="mt-3 bg-red-50 border border-red-200 rounded-lg p-3 space-y-2"
-                  >
-                    <p id={`cancel-title-${reg.id}`} className="text-sm font-medium text-red-800">{copy.confirmTitle}</p>
-                    <p id={`cancel-desc-${reg.id}`} className="text-xs text-red-800">
-                      {copy.confirmBefore}<strong>{reg.shift.label}</strong>{copy.confirmAfter}
-                    </p>
-                    <WithdrawMessageField id={`cancel-message-${reg.id}`} value={withdrawMessage} onChange={setWithdrawMessage} disabled={busy} />
-                    <div className="flex gap-2 pt-1">
-                      <button
-                        type="button"
-                        onClick={() => withdraw(reg)}
-                        aria-disabled={busy || undefined}
-                        aria-busy={busy || undefined}
-                        className="flex-1 bg-red-700 text-white rounded-lg py-1.5 text-xs font-medium hover:bg-red-800 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
-                      >
-                        {copy.confirmButton}
-                      </button>
-                      <button
-                        id={`cancel-keep-${reg.id}`}
-                        type="button"
-                        onClick={() => keep(reg)}
-                        aria-disabled={busy || undefined}
-                        className="flex-1 border border-gray-200 text-gray-700 rounded-lg py-1.5 text-xs font-medium hover:bg-gray-50 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-                      >
-                        Non, garder
-                      </button>
-                    </div>
-                    {/* Visible only: opacity alone must not carry the busy state (DESIGN.md), and the
-                        result is announced once by the page status, so this is not a live region. */}
-                    {busy && <p className="text-xs text-red-800">Envoi en cours…</p>}
-                  </div>
+                {offer && offerOpen && (
+                  <SeriesOfferPanel
+                    token={token}
+                    offer={offer}
+                    arrival={arrivalFor === reg.id}
+                    focusOnMount={arrivalFor === reg.id ? arrivalFocus : true}
+                    onClose={() => closeOffer(reg.id)}
+                    onCreated={(created) => seriesCreated(reg.id, created)}
+                  />
                 )}
               </div>
             )

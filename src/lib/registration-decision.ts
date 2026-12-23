@@ -105,7 +105,8 @@ export async function decideRequest(db: OrgScopedPrisma, actor: LogActor, id: st
         // A cancelled shift refuses; a full or closed one needs the confirmation. The request's own
         // spot is left out: only the places held by others count.
         override = (await checkShiftOverrides(tx, "accept", [reg.shiftId], () => id, input.shiftOverride ?? [], { exceptRegistrationIds: [id] })).get(reg.shiftId)
-        if (availability.inUse) acknowledged = await checkAvailabilityAcks(tx, availability, reg.eventId, reg.volunteerId, [reg.shiftId], input.availabilityAck ?? [])
+        // Declared absences (#1923) on every event; availability where the event uses it.
+        acknowledged = await checkAvailabilityAcks(tx, availability, reg.eventId, reg.volunteerId, [reg.shiftId], input.availabilityAck ?? [])
       }
       const { count } = await tx.registration.updateMany({ where: { id, status: "requested" }, data: { status } })
       if (count === 0) return null

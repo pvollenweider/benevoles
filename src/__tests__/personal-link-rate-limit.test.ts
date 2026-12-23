@@ -14,6 +14,7 @@ const volunteerUpdate = vi.hoisted(() => vi.fn())
 vi.mock("@/lib/prisma", () => ({
   prisma: { registration: { findFirst, findMany, updateMany, count }, eventQuestion: { findMany: async () => [] }, volunteer: { updateMany: vi.fn().mockResolvedValue({ count: 1 }), findUniqueOrThrow: volunteerUpdate } },
 }))
+vi.mock("@/lib/registration-series-page", () => ({ pageSeries: vi.fn().mockResolvedValue({ series: [], offers: [] }) }))
 vi.mock("@/lib/waitlist", () => ({ promoteNextInWaitlist: vi.fn().mockResolvedValue(true) }))
 vi.mock("@/lib/event-log", () => ({ logEvent: vi.fn().mockResolvedValue("log-1") }))
 vi.mock("@/lib/report-error", () => ({ reportError: () => () => {} }))

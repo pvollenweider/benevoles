@@ -65,7 +65,7 @@ Ce qu'un outil voisin ne peut pas affirmer honnêtement, tout à la fois :
 - **Pendant les inscriptions** : les bénévoles choisissent sur téléphone ; l'organisateur surveille les créneaux qui manquent de monde, relance, gère la liste d'attente ; confirmations et rappels partent par email.
 - **Le jour J**, sur place, souvent sur téléphone et sous pression : page du jour, feuilles de présence et planning imprimés, pointage des arrivées, changements de dernière minute ; les responsables de secteur ouvrent leur lien personnel.
 - **Après** : bilan, heures et attestation de bénévolat, exports, puis duplication pour l'édition suivante.
-- **Activités régulières** (permanences, épiceries, distributions) : une saison de créneaux qui reviennent chaque semaine, consultée mois par mois.
+- **Activités régulières** (permanences, épiceries, distributions) : une saison de créneaux qui reviennent chaque semaine, consultée mois par mois. Ce qui les distingue d'un événement (mots, horizon, engagement) est décrit dans [`docs/types-d-activite.md`](docs/types-d-activite.md).
 
 ## Brand Personality
 

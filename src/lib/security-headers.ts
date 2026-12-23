@@ -43,6 +43,17 @@ export const ORG_PERSONAL_PAGE_HEADER_RULES = [
       { key: "X-Robots-Tag", value: "noindex" },
     ],
   },
+  // The page where a person accepts a series handed over (#1923, lot 5d): its address carries the
+  // proposal's secret, as a personal page does.
+  {
+    source: "/passation/:path*",
+    headers: [
+      { key: "Cache-Control", value: "private, no-store" },
+      { key: "Pragma", value: "no-cache" },
+      { key: "Referrer-Policy", value: "no-referrer" },
+      { key: "X-Robots-Tag", value: "noindex" },
+    ],
+  },
 ] as const
 
 /**
@@ -181,6 +192,7 @@ export const APP_TOP_LEVEL_SEGMENTS: readonly string[] = [
   "tableur-ou-outil-dedie",
   "manifeste",
   "mes-inscriptions",
+  "passation",
   "citer",
   "continuite-du-service",
   "se-former",

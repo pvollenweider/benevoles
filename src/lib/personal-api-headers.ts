@@ -24,6 +24,7 @@ export const PERSONAL_API_PREFIXES = [
   "/api/public/leader",
   "/api/public/member-invite",
   "/api/public/availability",
+  "/api/public/passation",
   "/api/public/waitlist",
   // The email confirmation of a public sign-up (#1253): a token sent by email.
   "/api/public/confirmations",

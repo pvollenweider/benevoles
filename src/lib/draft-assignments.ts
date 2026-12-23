@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { judgeAvailabilityAcks, shiftInterval, type AckGiven, type AnswerForFit } from "./availability-assist"
+import { absenceDetail, absenceOn, judgeAvailabilityAcks, shiftInterval, type AbsenceForAck, type AckGiven, type AnswerForFit } from "./availability-assist"
 import { nextDate } from "./event-availability"
 import type { Interval } from "./interval-union"
 import { localParts } from "./workload-policy"
@@ -61,6 +61,7 @@ export type DraftProblemCode =
   | "birthdate_missing"
   | "role_limit"
   | "ack_missing"
+  | "absent"
   | "workload"
 
 export type DraftProblem = {
@@ -93,6 +94,7 @@ export const PROBLEM_MARKERS: Record<DraftProblemCode, string> = {
   birthdate_missing: "date de naissance inconnue",
   role_limit: "limite du poste",
   ack_missing: "confirmation à donner",
+  absent: "absence déclarée",
   workload: "pauses et charge",
 }
 
@@ -199,6 +201,8 @@ export type BatchPerson = {
   answer: AnswerForFit | null
   /** Their stored answers on the event, by question id (#962). */
   answers?: Record<string, string[]>
+  /** Their declared absences covering the batch's days (#1923). */
+  absences?: AbsenceForAck[]
 }
 
 export type BatchDraft = { id: string; shiftId: string; volunteerId: string; shiftTerms: string; availabilityStamp: string; ackKey: string | null }
@@ -299,6 +303,14 @@ export function judgeDraftBatch(input: BatchInput): BatchVerdict {
       }
       if (review.availabilityChanged) {
         problems.push({ ...at, code: "availability_changed", message: `${who} : ses disponibilités ont changé depuis le brouillon. Revoyez cette affectation.`, short: `Ses disponibilités ont changé depuis le brouillon. Revoyez cette affectation.` })
+        continue
+      }
+      // A declared absence (#1923): never published from a draft. The organiser who knows better
+      // adds the person by hand, where the absence is acknowledged explicitly.
+      const absence = absenceOn(day(shift.date), person.absences ?? [])
+      if (absence) {
+        const what = `${absenceDetail(absence).replace("Absence déclarée", "a déclaré une absence")}`
+        problems.push({ ...at, code: "absent", message: `${who} ${what} : retirez l'affectation ${shiftWords(shift)}, ou ajoutez la personne à la main en le confirmant.`, short: capFirst(`${what.replace(/^a déclaré/, "A déclaré")} : retirez l'affectation ${shiftWords(shift)}, ou ajoutez la personne à la main en le confirmant.`) })
         continue
       }
       if (live.some((h) => h.shift.id === shift.id)) {

@@ -14,7 +14,7 @@
 
 import { prisma } from "./prisma"
 import { promoteNextInWaitlist } from "./waitlist"
-import { logEvent } from "./event-log"
+import { logEvent, type LogActor } from "./event-log"
 import { reportError } from "./report-error"
 import { OCCUPYING_STATUSES } from "./registration-capacity"
 import { planVolunteerWithdraw } from "./volunteer-withdraw"
@@ -58,8 +58,19 @@ export async function withdrawRegistration(input: {
   message: string | null
   now: Date
   timeZone: string
+  /**
+   * Who withdraws, for the logs: the volunteer (default), or an organiser recording the person's
+   * absence (#1923), who goes through the same rules on their behalf.
+   */
+  actor?: LogActor
+  /**
+   * The grouped confirmation to the volunteer (#1190). Off when the caller tells the person
+   * itself, in one email that says why (an absence recorded by the organisation).
+   */
+  confirmToVolunteer?: boolean
 }): Promise<VolunteerWithdrawOutcome> {
   const { registration, message, now, timeZone } = input
+  const actor: LogActor = input.actor ?? { type: "volunteer", id: registration.volunteerId }
   const plan = planVolunteerWithdraw(registration.status)
   if (!plan) return { kind: "already_settled" }
 
@@ -80,11 +91,11 @@ export async function withdrawRegistration(input: {
   if (count === 0) return { kind: "already_settled" }
 
   // A swap request built on this place can no longer happen (#1174): ended, the other person told.
-  await endSwapsAfter(prisma, { registrationIds: [registration.id] }, "registration_gone", { type: "volunteer", id: registration.volunteerId }, now)
+  await endSwapsAfter(prisma, { registrationIds: [registration.id] }, "registration_gone", actor, now)
 
   const cancelLogId = await logEvent({
     eventId: registration.eventId,
-    actor: { type: "volunteer", id: registration.volunteerId },
+    actor,
     action: "registration.cancelled",
     entityType: "Registration",
     entityId: registration.id,
@@ -130,7 +141,7 @@ export async function withdrawRegistration(input: {
   // Says back to the volunteer what was just done from their link (#809): if the link is in
   // someone else's hands, they learn it and can tell the organisation. Grouped (#1190): several
   // withdrawals of the event in a row make one email listing them. Best-effort too.
-  if (registration.volunteer.email) {
+  if (registration.volunteer.email && input.confirmToVolunteer !== false) {
     try {
       const outboxIds = await queueWithdrawalConfirmation({
         registrationId: registration.id,

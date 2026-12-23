@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { absentOn } from "@/lib/volunteer-absence-db"
 import { prisma } from "./prisma"
 import { acceptsRegistrations } from "./registration-window"
 import { orgBaseUrl } from "./urls"
@@ -62,7 +63,12 @@ export async function promoteNextInWaitlist(shiftId: string, causedByLogId?: str
       select: { roleName: true, reservedQuestionId: true, reservedAnswers: true },
     })) ?? []).get(shift.roleName)
     let candidate: { id: string } | null = null
-    if (!condition && gate.kind === "off") {
+    // Someone absent that day (#1923) stays waiting, keeps their rank for other days, and the
+    // spot goes to the next person: nobody decides here, so the absence is never overridden.
+    const anyAbsent = await tx.volunteerAbsence.count({
+      where: { fromDay: { lte: shift.date }, untilDay: { gte: shift.date }, volunteer: { registrations: { some: { shiftId, status: "waiting" } } } },
+    })
+    if (!condition && gate.kind === "off" && anyAbsent === 0) {
       // No condition and no workload protection: the first waiting person, one read, as before.
       candidate = await tx.registration.findFirst({
         where: { shiftId, status: "waiting" },
@@ -82,7 +88,9 @@ export async function promoteNextInWaitlist(shiftId: string, causedByLogId?: str
             select: { volunteerId: true, values: true },
           })).map((a) => [a.volunteerId, a.values]))
         : new Map<string, string[]>()
+      const absent = anyAbsent > 0 ? await absentOn(tx, waiting.map((w) => w.volunteerId), shift.date) : new Map()
       for (const w of waiting) {
+        if (absent.has(w.volunteerId)) continue
         if (condition && !answerValuesMatch(condition, conditionAnswers.get(w.volunteerId))) continue
         if (gate.kind === "off") { candidate = w; break }
         const before = await committedDuty(tx, shift.eventId, w.volunteerId)

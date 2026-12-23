@@ -32,6 +32,8 @@ export interface OrgLogFilters {
 const GENERIC_LABEL: Record<string, string> = {
   admin: "Admin (compte supprimé)",
   system: "Système",
+  // A member acting from their own link (an absence, #1923).
+  volunteer: "Un membre",
 }
 
 const ENTITY_TYPE_LABEL: Record<string, string> = {

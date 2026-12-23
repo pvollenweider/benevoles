@@ -28,8 +28,14 @@ function spokenDay(date: string): string {
 
 // ── Inscription confirmée ────────────────────────────────────────────────────
 
+/** The reminder of a sign-up during an absence (#1923): text first, the colour only adds to it. */
+export const ABSENCE_NOTICE_PREFIX = "Attention\u00a0: "
+export function absenceNoticeHtml(notice: string): string {
+  return `<p style="background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:12px 14px;margin-top:1em;color:#78350f;font-size:0.9em"><strong>${ABSENCE_NOTICE_PREFIX}</strong>${escapeHtml(notice)}</p>`
+}
+
 export function renderConfirmation(p: NotificationPayload): RenderedEmail {
-  const { volunteerName, eventTitle, shifts, editToken, orgSlug, confirmationMessage, cancelNotice, orgToken, organizationName } = p.data as {
+  const { volunteerName, eventTitle, shifts, editToken, orgSlug, confirmationMessage, cancelNotice, orgToken, organizationName, absenceNotice } = p.data as {
     volunteerName: string
     eventTitle: string
     shifts: ({ label: string; date: string; startTime: string; endTime: string } & ShiftInfo)[]
@@ -41,6 +47,8 @@ export function renderConfirmation(p: NotificationPayload): RenderedEmail {
     /** The organisation-wide link (#1429, lot B), issued when the email is queued. */
     orgToken?: string
     organizationName?: string
+    /** Some dates fall during the person's absence (#1923). */
+    absenceNotice?: string
   }
   const org = orgLinkInEmail({ orgToken, orgSlug, organizationName })
   const editUrl = org?.url ?? myPageUrl(orgSlug, editToken)
@@ -67,6 +75,7 @@ export function renderConfirmation(p: NotificationPayload): RenderedEmail {
     `Tes créneaux :`,
     ...shiftsWithPages.flatMap((s) => [`  • ${s.label} · ${s.date} · ${clockTime(s.startTime)}–${clockTime(s.endTime)}`, ...shiftInfoText(s).map((l) => `      ${l}`)]),
     ``,
+    ...(absenceNotice ? [`${ABSENCE_NOTICE_PREFIX}${absenceNotice}`, ``] : []),
     ...(message ? [message, ``] : []),
     `Un empêchement ? Tu peux gérer tes inscriptions ici :`,
     editUrl,
@@ -90,7 +99,8 @@ export function renderConfirmation(p: NotificationPayload): RenderedEmail {
           <span style="color:#666;font-size:0.9em"> · ${escapeHtml(s.date)} · ${escapeHtml(clockTime(s.startTime))}–${escapeHtml(clockTime(s.endTime))}</span>
           ${shiftInfoHtml(s)}
         </div>`).join("")}
-    </div>
+    </div>${absenceNotice ? `
+    ${absenceNoticeHtml(absenceNotice)}` : ""}
     ${messageHtml ? `<div style="background:#eff6ff;border-radius:8px;padding:14px 16px;margin-top:1em;font-size:0.9em;color:#1e40af;">${messageHtml}</div>` : ""}
     <p style="margin-top:1.5em">${btn(editUrl, org ? ORG_LINK_BUTTON_LABEL : "Gérer mes inscriptions")}</p>${org ? orgLinkScopeHtml(org) : ""}${cancelNotice ? `
     <p style="color:#555;font-size:0.9em">${escapeHtml(cancelNotice)}</p>` : ""}
@@ -110,6 +120,7 @@ export function renderRegistrationRequested(p: NotificationPayload): RenderedEma
     shifts: { label: string; date: string; startTime: string; endTime: string }[]
     editToken: string
     orgSlug?: string
+    absenceNotice?: string
   }
   const editUrl = myPageUrl(d.orgSlug, d.editToken)
   const firstName = d.volunteerName.split(" ")[0]
@@ -123,6 +134,7 @@ export function renderRegistrationRequested(p: NotificationPayload): RenderedEma
     ``,
     ...d.shifts.map((s) => `  • ${s.label} · ${s.date} · ${clockTime(s.startTime)}–${clockTime(s.endTime)}`),
     ``,
+    ...(d.absenceNotice ? [`${ABSENCE_NOTICE_PREFIX}${d.absenceNotice}`, ``] : []),
     `La place t'est réservée le temps que l'organisation réponde. Tu recevras un email avec sa réponse.`,
     ``,
     `Pour suivre ou annuler ta demande :`,
@@ -138,7 +150,8 @@ export function renderRegistrationRequested(p: NotificationPayload): RenderedEma
           <strong style="color:#111">${escapeHtml(s.label)}</strong>
           <span style="color:#666;font-size:0.9em"> · ${escapeHtml(s.date)} · ${escapeHtml(clockTime(s.startTime))}–${escapeHtml(clockTime(s.endTime))}</span>
         </div>`).join("")}
-    </div>
+    </div>${d.absenceNotice ? `
+    ${absenceNoticeHtml(d.absenceNotice)}` : ""}
     <p style="color:#555;margin-top:1em">La place t'est réservée le temps que l'organisation réponde. Tu recevras un email avec sa réponse.</p>
     <p style="margin-top:1.5em">${btn(editUrl, "Suivre ma demande")}</p>
   `, `Demande reçue : l'organisation va te répondre.`)
@@ -380,12 +393,19 @@ export function renderRegistrationAddedByOrganizer(p: NotificationPayload): Rend
     /** The organizer's name, or null when unknown (a platform operator acting for the org). */
     organizerName: string | null
     /** Every shift added and still held, read when the email leaves (added-by-organizer.ts). */
-    shifts: { roleName: string; label?: string | null; date: string; startTime: string; endTime: string }[]
+    shifts: { roleName: string; label?: string | null; date: string; startTime: string; endTime: string; duringAbsence?: boolean }[]
     editToken: string
     orgToken?: string
   }
   const firstName = d.volunteerName.split(" ")[0]
-  const lines = d.shifts.map((s) => spokenShift(s))
+  // A date during the person's declared absence (#1923): marked, and said once below the list.
+  const lines = d.shifts.map((s) => `${spokenShift(s)}${s.duringAbsence ? " (pendant ton absence déclarée)" : ""}`)
+  const duringAbsence = d.shifts.some((s) => s.duringAbsence)
+  const absenceNote = duringAbsence
+    ? d.shifts.length > 1
+      ? "L'organisation sait que tu as déclaré une absence aux dates marquées. Si tu ne peux pas venir, annule ces créneaux ou réponds à cet email."
+      : "L'organisation sait que tu as déclaré une absence ce jour-là. Si tu ne peux pas venir, annule ce créneau ou réponds à cet email."
+    : null
   const several = lines.length > 1
   const who = d.organizerName ? `${d.organizerName}, de ${d.organizationName},` : `L'organisation ${d.organizationName}`
   const what = `${who} t'a inscrit·e à ${d.eventTitle}${several ? `, sur ${lines.length} créneaux` : ""} :`
@@ -405,6 +425,7 @@ export function renderRegistrationAddedByOrganizer(p: NotificationPayload): Rend
     ``,
     what,
     ...lines.map((l) => `- ${l}`),
+    ...(absenceNote ? [``, absenceNote] : []),
     ``,
     org ? "Ta page « Mes inscriptions » :" : "Ton lien personnel pour gérer tes inscriptions :",
     linkUrl,
@@ -416,7 +437,8 @@ export function renderRegistrationAddedByOrganizer(p: NotificationPayload): Rend
   const html = wrap(`
     <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(firstName)},</h2>
     <p style="color:#555">${escapeHtml(what)}</p>
-    <ul style="color:#333;padding-left:1.25em;margin:0.5em 0 1em">${lines.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>
+    <ul style="color:#333;padding-left:1.25em;margin:0.5em 0 1em">${lines.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>${absenceNote ? `
+    <p style="color:#333">${escapeHtml(absenceNote)}</p>` : ""}
     <p style="margin-top:1.5em">${btn(linkUrl, org ? ORG_LINK_BUTTON_LABEL : "Gérer mes inscriptions")}</p>${org ? orgLinkScopeHtml(org) : ""}
     <p style="color:#666;font-size:0.85em;margin-top:2em">${escapeHtml(unwanted)}</p>
   `, several ? `Inscrit·e sur ${lines.length} créneaux : ${d.eventTitle}.` : `Inscrit·e : ${lines[0] ?? d.eventTitle}.`)

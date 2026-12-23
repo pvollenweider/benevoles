@@ -120,6 +120,8 @@ describe("loadOperatorActivity", () => {
     const [strings, ...values] = db.queryRaw.mock.calls[1] as [TemplateStringsArray, ...unknown[]]
     const sql = strings.join("?")
     expect(sql).toContain(`("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE ?`)
+    // The window ends at « now »: rows after it never count (the integration test reads 2020).
+    expect(sql).toMatch(/"createdAt" >= \? AND "createdAt" <= \?/)
     expect(values[0]).toBe(APP_TIME_ZONE)
     expect(sql).not.toMatch(/"createdAt" AT TIME ZONE \?/)
   })

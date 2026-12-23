@@ -33,7 +33,7 @@ export default function RequestDecisionModal({ eventId, reg, kind, waitlist, onC
   const [decisionBusy, setDecisionBusy] = useState(false)
   const [decisionError, setDecisionError] = useState<string | null>(null)
   const people = [{ volunteerId: reg.volunteer.id, shiftId: reg.shift.id, firstName: reg.volunteer.firstName, fullName: personName(reg) }]
-  const ack = useAvailabilityAck(eventId, people, availability && kind === "accept", "Accepter")
+  const ack = useAvailabilityAck(eventId, people, kind === "accept", "Accepter")
   // A full or closed shift (AUTHZ-15): the server says so; the dialog then warns, and the next
   // confirm sends the confirmation's key.
   const [override, setOverride] = useState<ShiftOverrideBody["shifts"] | null>(null)
@@ -94,7 +94,7 @@ export default function RequestDecisionModal({ eventId, reg, kind, waitlist, onC
       onCancel={onCancel}
       lateWarning={overrideWarning}
     >
-      {kind === "accept" && availability && <AvailabilityAckFields prefix={`decision-${reg.id}`} people={people} verb="Accepter" state={ack} />}
+      {kind === "accept" && <AvailabilityAckFields onlyNeeded={!availability} prefix={`decision-${reg.id}`} people={people} verb="Accepter" state={ack} />}
       {kind === "refuse" && reg.volunteer.email && (
         <div className="mt-4">
           <label htmlFor="refusal-note" className="block text-sm text-gray-800 mb-1">Message à la personne (facultatif)</label>

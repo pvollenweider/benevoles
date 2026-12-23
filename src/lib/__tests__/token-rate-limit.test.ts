@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { memoryStore } from "../rate-limit"
-import { recordTokenMiss, tokenLookupsBlocked, tokenUseAllowed, TOKEN_MISS_LIMIT, TOKEN_USE_LIMITS } from "../token-rate-limit"
+import { MISS_ROUTES, recordTokenMiss, tokenLookupsBlocked, tokenUseAllowed, TOKEN_MISS_LIMIT, TOKEN_USE_LIMITS } from "../token-rate-limit"
+import { FAIL_CLOSED_ROUTES } from "../rate-limit"
 
 const req = (ip: string) => new Request("http://localhost/api/public/registrations/x", { headers: { "x-forwarded-for": ip } })
 
@@ -53,6 +54,10 @@ describe("personal-link rate limits (#609)", () => {
     expect(TOKEN_MISS_LIMIT).toBe(20)
     // Existing families keep their agreed thresholds; the organisation page's renewal has its own
     // key (`renew`), added for #1429 rather than tightening or reusing an existing one.
-    expect(TOKEN_USE_LIMITS).toEqual({ read: 60, withdraw: 30, renew: 5, availability: 30, answers: 30, roster: 60, calendar: 60, swaps: 60, swap: 30, limits: 30, availabilityLink: 60, availabilityAnswer: 30 })
+    expect(TOKEN_USE_LIMITS).toEqual({ read: 60, withdraw: 30, renew: 5, availability: 30, answers: 30, roster: 60, calendar: 60, swaps: 60, swap: 30, limits: 30, availabilityLink: 60, availabilityAnswer: 30, series: 30, absence: 20, handover: 5, handoverOffer: 60, handoverAction: 20 })
+  })
+
+  it("counts every family's failed lookups fail-closed: a broken store never opens link guessing", () => {
+    for (const route of Object.values(MISS_ROUTES)) expect(FAIL_CLOSED_ROUTES.has(route), route).toBe(true)
   })
 })

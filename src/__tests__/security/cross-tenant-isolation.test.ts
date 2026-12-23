@@ -23,6 +23,7 @@ vi.mock("@/lib/workload-guard", async (importOriginal) => ({
 }))
 // Swap requests (#1174) ended by the hooks: tested on Postgres (src/__integration__/shift-swaps.int.test.ts).
 vi.mock("@/lib/shift-swap-server", async (orig) => ({ ...(await orig<typeof import("@/lib/shift-swap-server")>()), endSwapsIn: vi.fn(), endSwapsAfter: vi.fn(), decideSwap: vi.fn() }))
+vi.mock("@/lib/series-handover-server", async (orig) => ({ ...(await orig<typeof import("@/lib/series-handover-server")>()), decideHandover: vi.fn() }))
 // The capability is shipped by the lot with the pages: the routes are exercised as if it were.
 
 // ── Shared mocks ──────────────────────────────────────────────────────────────
@@ -764,6 +765,7 @@ describe("Members — cross-tenant isolation", () => {
       rosterConsentDeleteMany: vi.fn().mockResolvedValue({ count: 0 }),
       shiftDeclineDeleteMany: vi.fn().mockResolvedValue({ count: 0 }),
       signupConfirmationDeleteMany: vi.fn().mockResolvedValue({ count: 0 }),
+      registrationSeriesDeleteMany: vi.fn().mockResolvedValue({ count: 0 }),
       reminderOccurrenceDeleteMany: vi.fn().mockResolvedValue({ count: 0 }),
     }
     const none = () => vi.fn().mockResolvedValue([])
@@ -781,9 +783,13 @@ describe("Members — cross-tenant isolation", () => {
       // « Je ne peux pas » answers (#1303): the person's own, and the tombstones merged into it.
       shiftDecline: { findMany: none(), deleteMany: writes.shiftDeclineDeleteMany, count: vi.fn().mockResolvedValue(0) },
       signupConfirmation: { deleteMany: writes.signupConfirmationDeleteMany },
+      registrationSeries: { deleteMany: writes.registrationSeriesDeleteMany },
       // Custom reminder send state (#1139): the person's own.
       reminderOccurrence: { deleteMany: writes.reminderOccurrenceDeleteMany },
       eventVolunteerLimit: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
+      // Declared absences (#1923): the person's own.
+      volunteerAbsence: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
+      seriesHandover: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
       // Dated availability (#1146): the person's own answers.
       availabilityRequest: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }), count: vi.fn().mockResolvedValue(0) },
       // Draft assignments (#1146, lot C): the organisation's plans for the person.
@@ -829,6 +835,7 @@ describe("Members — cross-tenant isolation", () => {
     expect(writes.rosterConsentDeleteMany).toHaveBeenCalledWith({ where: { volunteerId: { in: ["mem-a"] } } })
     expect(writes.shiftDeclineDeleteMany).toHaveBeenCalledWith({ where: { volunteerId: { in: ["mem-a"] } } })
     expect(writes.signupConfirmationDeleteMany).toHaveBeenCalledWith({ where: { volunteerId: { in: ["mem-a"] } } })
+    expect(writes.registrationSeriesDeleteMany).toHaveBeenCalledWith({ where: { volunteerId: { in: ["mem-a"] } } })
     expect(writes.reminderOccurrenceDeleteMany).toHaveBeenCalledWith({ where: { volunteerId: { in: ["mem-a"] } } })
     // Only this member's logged answers are removed (#984): their id is the one bound.
     const scrub = tx.$executeRaw.mock.calls[0]
@@ -2656,6 +2663,44 @@ describe("Sector-targeted messages — cross-tenant isolation (#1170)", () => {
   })
 })
 
+describe("Series handovers — cross-tenant isolation (#1923)", () => {
+  beforeEach(() => vi.clearAllMocks())
+  const hoParams = (id: string, handoverId: string) => ({ params: Promise.resolve({ id, handoverId }) })
+
+  it("POST /api/admin/events/[id]/handovers/[handoverId] returns 404 for an org-B handover and decides nothing", async () => {
+    const { POST } = await import("@/app/api/admin/events/[id]/handovers/[handoverId]/route")
+    const { decideHandover } = await import("@/lib/series-handover-server")
+    const db = setupGuard()
+    const extra = { seriesHandover: { findFirst: vi.fn().mockResolvedValue(null) } }
+    Object.assign(db, extra)
+    const res = await POST(makeRequest("/api/admin/events/evt-b/handovers/ho-b", "POST", { approve: true }), hoParams("evt-b", "ho-b"))
+    expect(res.status).toBe(404)
+    expect(extra.seriesHandover.findFirst).toHaveBeenCalledWith({ where: { id: "ho-b", eventId: "evt-b" }, select: { id: true } })
+    expect(decideHandover).not.toHaveBeenCalled()
+  })
+
+  it("POST /api/admin/events/[id]/handovers/[handoverId] decides with the caller's organisation only", async () => {
+    const { POST } = await import("@/app/api/admin/events/[id]/handovers/[handoverId]/route")
+    const { decideHandover } = await import("@/lib/series-handover-server")
+    vi.mocked(decideHandover).mockResolvedValue({ kind: "declined" })
+    const db = setupGuard()
+    Object.assign(db, { seriesHandover: { findFirst: vi.fn().mockResolvedValue({ id: "ho-a" }) } })
+    const res = await POST(makeRequest("/api/admin/events/evt-a/handovers/ho-a", "POST", { approve: false }), hoParams("evt-a", "ho-a"))
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ kind: "declined" })
+    expect(decideHandover).toHaveBeenCalledWith(expect.objectContaining({ organizationId: ORG_A, eventId: "evt-a", handoverId: "ho-a", approve: false }))
+  })
+
+  it("POST /api/admin/events/[id]/handovers/[handoverId] refuses a body that is not a decision", async () => {
+    const { POST } = await import("@/app/api/admin/events/[id]/handovers/[handoverId]/route")
+    const { decideHandover } = await import("@/lib/series-handover-server")
+    setupGuard()
+    const res = await POST(makeRequest("/api/admin/events/evt-a/handovers/ho-a", "POST", { approve: "yes" }), hoParams("evt-a", "ho-a"))
+    expect(res.status).toBe(400)
+    expect(decideHandover).not.toHaveBeenCalled()
+  })
+})
+
 describe("Shift swaps — cross-tenant isolation (#1174)", () => {
   beforeEach(() => vi.clearAllMocks())
   const swapParams = (id: string, requestId: string) => ({ params: Promise.resolve({ id, requestId }) })
@@ -3539,5 +3584,110 @@ describe("AI assistants (#1742) — cross-tenant isolation", () => {
     expect(res.status).toBe(403)
     expect(mcp.mcpGrant.upsert).not.toHaveBeenCalled()
     expect(mcp.mcpAuthCode.create).not.toHaveBeenCalled()
+  })
+})
+
+describe("Series of an event — cross-tenant isolation (#1921)", () => {
+  beforeEach(() => vi.clearAllMocks())
+  const stopParams = (id: string, seriesId: string) => ({ params: Promise.resolve({ id, seriesId }) })
+  const series = (found: unknown) => ({ registrationSeries: { findMany: vi.fn().mockResolvedValue([]), findFirst: vi.fn().mockResolvedValue(found) } })
+
+  it("GET /api/admin/events/[id]/series returns 404 for an org-B event and reads no series", async () => {
+    const { GET } = await import("@/app/api/admin/events/[id]/series/route")
+    const db = setupGuard()
+    const extra = series(null)
+    Object.assign(db, extra)
+    expect((await GET(makeRequest("/api/admin/events/evt-b/series"), params("evt-b"))).status).toBe(404)
+    expect(extra.registrationSeries.findMany).not.toHaveBeenCalled()
+  })
+
+  it("POST /api/admin/events/[id]/series returns 404 for an org-B event and creates nothing", async () => {
+    const { POST } = await import("@/app/api/admin/events/[id]/series/route")
+    const db = setupGuard()
+    const res = await POST(makeRequest("/api/admin/events/evt-b/series", "POST", { registrationId: "reg-b" }), params("evt-b"))
+    expect(res.status).toBe(404)
+    expect(db.registration.findFirst).not.toHaveBeenCalled()
+  })
+
+  it("POST /api/admin/events/[id]/series returns 404 for an org-B registration on an org-A event", async () => {
+    const { POST } = await import("@/app/api/admin/events/[id]/series/route")
+    const db = setupGuard({ event: { findFirst: vi.fn().mockResolvedValue({ organization: { timeZone: "Europe/Zurich" } }) } })
+    const res = await POST(makeRequest("/api/admin/events/evt-a/series", "POST", { registrationId: "reg-b" }), params("evt-a"))
+    expect(res.status).toBe(404)
+    expect(db.registration.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ id: "reg-b", eventId: "evt-a" }) }))
+  })
+
+  it("POST /api/admin/events/[id]/series/[seriesId]/stop returns 404 for an org-B event, and for a series not of the event", async () => {
+    const { POST } = await import("@/app/api/admin/events/[id]/series/[seriesId]/stop/route")
+    const dbB = setupGuard()
+    const extraB = series(null)
+    Object.assign(dbB, extraB)
+    expect((await POST(makeRequest("/api/admin/events/evt-b/series/ser-b/stop", "POST", { removeAhead: true }), stopParams("evt-b", "ser-b"))).status).toBe(404)
+    expect(extraB.registrationSeries.findFirst).not.toHaveBeenCalled()
+
+    const dbA = setupGuard({ event: { findFirst: vi.fn().mockResolvedValue({ organization: { timeZone: "Europe/Zurich" } }) } })
+    const extraA = series(null)
+    Object.assign(dbA, extraA)
+    expect((await POST(makeRequest("/api/admin/events/evt-a/series/ser-b/stop", "POST", { removeAhead: true }), stopParams("evt-a", "ser-b"))).status).toBe(404)
+    expect(extraA.registrationSeries.findFirst).toHaveBeenCalledWith({ where: { id: "ser-b", eventId: "evt-a" }, select: { id: true, status: true } })
+  })
+})
+
+vi.mock("@/lib/volunteer-absence-server", () => ({
+  currentAbsences: vi.fn().mockResolvedValue([]),
+  previewAbsence: vi.fn(),
+  saveAbsence: vi.fn(),
+  endAbsence: vi.fn().mockResolvedValue(false),
+}))
+
+describe("Long absences, organisation side — cross-tenant isolation (#1923, lot 5c)", () => {
+  beforeEach(() => vi.clearAllMocks())
+  const memberParams = (id: string) => ({ params: Promise.resolve({ id }) })
+  const ADMIN_A = { user: { ...SESSION_A.user, id: "admin-a" } }
+  /** The org-scoped client: it never sees a member of org B. */
+  function scopedDb(visible: string | null) {
+    const db = {
+      organization: { findUnique: vi.fn().mockResolvedValue({ timeZone: "Europe/Zurich" }) },
+      volunteer: { findFirst: vi.fn(async ({ where }: { where: { id: string } }) => (where.id === visible ? { id: visible } : null)) },
+    }
+    requireOrgSessionMock.mockResolvedValue({ db, organizationId: ORG_A, session: ADMIN_A })
+    return db
+  }
+
+  it("GET and POST /api/admin/members/[id]/absences return 404 for an org-B member, reading and writing nothing", async () => {
+    const route = await import("@/app/api/admin/members/[id]/absences/route")
+    const svc = await import("@/lib/volunteer-absence-server")
+    const db = scopedDb(null)
+    expect((await route.GET(makeRequest("/api/admin/members/mem-b/absences"), memberParams("mem-b"))).status).toBe(404)
+    const body = { fromDay: "2031-03-10", untilDay: "2031-03-20" }
+    expect((await route.POST(makeRequest("/api/admin/members/mem-b/absences", "POST", { ...body, preview: true }), memberParams("mem-b"))).status).toBe(404)
+    expect((await route.POST(makeRequest("/api/admin/members/mem-b/absences", "POST", body), memberParams("mem-b"))).status).toBe(404)
+    expect(db.volunteer.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ id: "mem-b" }) }))
+    expect(svc.currentAbsences).not.toHaveBeenCalled()
+    expect(svc.previewAbsence).not.toHaveBeenCalled()
+    expect(svc.saveAbsence).not.toHaveBeenCalled()
+  })
+
+  it("POST /api/admin/members/[id]/absences records for an org-A member within the session's organisation, as the organiser", async () => {
+    const route = await import("@/app/api/admin/members/[id]/absences/route")
+    const svc = await import("@/lib/volunteer-absence-server")
+    vi.mocked(svc.saveAbsence).mockResolvedValue({ kind: "saved", absence: { id: "abs-1", fromDay: "2031-03-10", untilDay: "2031-03-20", createdByType: "admin" }, cancelled: 0, cancelledIds: [], kept: [], cancelledLines: [], keptLines: [], emailQueued: false })
+    scopedDb("mem-a")
+    const res = await route.POST(makeRequest("/api/admin/members/mem-a/absences", "POST", { fromDay: "2031-03-10", untilDay: "2031-03-20" }), memberParams("mem-a"))
+    expect(res.status).toBe(200)
+    expect(svc.saveAbsence).toHaveBeenCalledWith(expect.objectContaining({
+      owner: { volunteerId: "mem-a", organizationId: ORG_A },
+      actor: { type: "admin", id: "admin-a" },
+    }))
+  })
+
+  it("DELETE /api/admin/members/[id]/absences/[absenceId] ends only within the session's organisation", async () => {
+    const { DELETE } = await import("@/app/api/admin/members/[id]/absences/[absenceId]/route")
+    const svc = await import("@/lib/volunteer-absence-server")
+    scopedDb(null)
+    const res = await DELETE(makeRequest("/api/admin/members/mem-b/absences/abs-b", "DELETE"), { params: Promise.resolve({ id: "mem-b", absenceId: "abs-b" }) })
+    expect(res.status).toBe(404)
+    // The service reads the absence with (member, organisation): org A's id, never org B's.
+    expect(svc.endAbsence).toHaveBeenCalledWith({ volunteerId: "mem-b", organizationId: ORG_A }, "abs-b", "Europe/Zurich", expect.any(Date), { type: "admin", id: "admin-a" })
   })
 })

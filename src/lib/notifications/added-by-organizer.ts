@@ -98,15 +98,21 @@ export async function resolveAddedByOrganizer(payload: NotificationPayload): Pro
   const d = payload.data as AddedByOrganizerData
   const regs = await prisma.registration.findMany({
     where: { id: { in: d.registrationIds }, status: { in: [...LIVE_STATUSES] } },
-    select: { ...registrationToken.select, shift: { select: { roleName: true, label: true, date: true, startTime: true, endTime: true } } },
+    select: { ...registrationToken.select, volunteerId: true, shift: { select: { roleName: true, label: true, date: true, startTime: true, endTime: true } } },
   })
   if (regs.length === 0) return null
   const sorted = [...regs].sort((a, b) => a.shift.date.getTime() - b.shift.date.getTime() || a.shift.startTime.localeCompare(b.shift.startTime))
+  // Placed knowingly during a declared absence (#1923): said in the email, by date only.
+  const absences = await prisma.volunteerAbsence.findMany({
+    where: { volunteerId: sorted[0].volunteerId, fromDay: { lte: sorted[sorted.length - 1].shift.date }, untilDay: { gte: sorted[0].shift.date } },
+    select: { fromDay: true, untilDay: true },
+  })
+  const inAbsence = (d: Date) => absences.some((a) => a.fromDay.getTime() <= d.getTime() && d.getTime() <= a.untilDay.getTime())
   return {
     ...payload,
     data: {
       ...d,
-      shifts: sorted.map((r) => ({ ...r.shift, date: r.shift.date.toISOString().slice(0, 10) })),
+      shifts: sorted.map((r) => ({ ...r.shift, date: r.shift.date.toISOString().slice(0, 10), ...(inAbsence(r.shift.date) ? { duringAbsence: true } : {}) })),
       editToken: registrationToken.reveal(sorted[0]),
     },
   }

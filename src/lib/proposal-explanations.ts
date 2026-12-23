@@ -193,6 +193,7 @@ export function stateSentence(r: Pick<ProposalReport, "outcome" | "execution" | 
 
 const EXCLUSION_WORDS: Record<ExclusionCode, [string, string]> = {
   no_answer: ["n'a pas donné ses disponibilités", "n'ont pas donné leurs disponibilités"],
+  absent: ["a déclaré une absence ce jour-là", "ont déclaré une absence ce jour-là"],
   availability_unknown: ["n'a pas répondu pour ces heures", "n'ont pas répondu pour ces heures"],
   availability_partial: ["n'est disponible que sur une partie du créneau", "ne sont disponibles que sur une partie du créneau"],
   availability_outside: ["n'est pas disponible à ces heures", "ne sont pas disponibles à ces heures"],

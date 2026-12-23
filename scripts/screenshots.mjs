@@ -702,14 +702,14 @@ async function run() {
   const season = ONLY && !["admin-recurrence-form", "admin-recurrences", "admin-print-week", "admin-print-week-names"].some((n) => ONLY.has(n)) ? null : await signIn(browser, { ...epicerie, title: "Saison d'automne" })
   if (season) {
     const shifts = `${BASE}/admin/events/${season.eventId}/shifts`
-    // « Répéter chaque semaine », filled: a Friday afternoon reception, Swiss holidays excluded
+    // « Répéter un créneau », filled: a Friday afternoon reception, Swiss holidays excluded
     // (Christmas and New Year's Day of the 2026–2027 season fall on a Friday), and the second
     // Friday closed (the season starts on a Monday).
     await shot("admin-recurrence-form", async () => {
       await season.page.goto(shifts)
       await settle(season.page)
-      await season.page.getByRole("button", { name: "Répéter chaque semaine" }).click()
-      const form = season.page.getByRole("region", { name: "Répéter un créneau chaque semaine" })
+      await season.page.getByRole("button", { name: "Répéter un créneau" }).click()
+      const form = season.page.getByRole("region", { name: "Répéter un créneau" })
       await form.getByRole("combobox", { name: "Poste" }).fill("Accueil")
       await form.getByRole("checkbox", { name: "vendredi" }).check()
       await form.getByRole("textbox", { name: "Début" }).fill("14:00")

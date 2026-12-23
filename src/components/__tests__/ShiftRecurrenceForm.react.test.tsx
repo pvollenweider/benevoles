@@ -7,7 +7,7 @@ import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/re
 
 import ShiftRecurrenceForm from "../admin/ShiftRecurrenceForm"
 
-// « Répéter un créneau chaque semaine » (#866): the preview shows the dates the API will create.
+// « Répéter un créneau » (#866): the preview shows the dates the API will create.
 
 const fetchMock = vi.fn()
 
@@ -37,7 +37,7 @@ describe("ShiftRecurrenceForm", () => {
 
   it("focuses its heading and previews the dates, holidays left out with their reason", () => {
     setup()
-    expect(screen.getByRole("heading", { name: "Répéter un créneau chaque semaine" })).toHaveFocus()
+    expect(screen.getByRole("heading", { name: "Répéter un créneau" })).toHaveFocus()
     expect(screen.getByText(/Renseignez le poste/)).toBeInTheDocument()
     fill()
     expect(screen.getByText(/Aperçu : chaque vendredi de 14:00 à 17:00, 3 dates, 3 créneaux, 2 personnes par créneau, 1 date exclue\./)).toBeInTheDocument()
@@ -121,5 +121,45 @@ describe("ShiftRecurrenceForm", () => {
     fireEvent.click(screen.getByRole("button", { name: "Créer les créneaux" }))
     expect(screen.getByRole("checkbox", { name: "mardi" })).toHaveAccessibleDescription("Choisissez au moins un jour de la semaine.")
     expect(screen.getByRole("checkbox", { name: "mardi" })).toHaveAttribute("aria-invalid", "true")
+  })
+
+  describe("monthly rhythm (#1920)", () => {
+    it("asks for a week of the month, then previews and posts only those dates", async () => {
+      const { onCreated } = setup()
+      fill()
+      expect(screen.queryByRole("group", { name: /Dans le mois/ })).not.toBeInTheDocument()
+      fireEvent.click(screen.getByRole("radio", { name: "Certains jours du mois" }))
+      const group = screen.getByRole("group", { name: /Dans le mois/ })
+      expect(group).toHaveAccessibleDescription(/Dernier : le dernier du mois/)
+      // None chosen yet: focus goes to the first week, with its error.
+      fireEvent.click(screen.getByRole("button", { name: "Créer les créneaux" }))
+      expect(screen.getByRole("checkbox", { name: "1er du mois" })).toHaveFocus()
+      expect(screen.getByText(/Choisissez au moins une semaine du mois/)).toBeInTheDocument()
+      expect(fetchMock).not.toHaveBeenCalled()
+      fireEvent.click(screen.getByRole("checkbox", { name: "3e du mois" }))
+      fireEvent.click(screen.getByRole("checkbox", { name: "1er du mois" }))
+      // Fridays of December 2026: the 4th (1st) and the 18th (3rd).
+      expect(screen.getByText(/Aperçu : le 1er et le 3e vendredi du mois de 14:00 à 17:00, 2 dates, 2 créneaux/)).toBeInTheDocument()
+      fetchMock.mockResolvedValue(new Response(JSON.stringify({ recurrenceId: "r1", rule: { id: "r1" }, shifts: [] }), { status: 201 }))
+      fireEvent.click(screen.getByRole("button", { name: "Créer 2 créneaux" }))
+      await waitFor(() => expect(onCreated).toHaveBeenCalled())
+      expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ weekdays: [5], everyWeeks: 1, monthWeeks: [1, 3] })
+    })
+
+    it("keeps the choice when going back to weekly, without sending it", async () => {
+      setup()
+      fill()
+      fireEvent.click(screen.getByRole("radio", { name: "Certains jours du mois" }))
+      fireEvent.click(screen.getByRole("checkbox", { name: "dernier du mois" }))
+      fireEvent.click(screen.getByRole("radio", { name: "Une semaine sur deux" }))
+      expect(screen.queryByRole("group", { name: /Dans le mois/ })).not.toBeInTheDocument()
+      expect(screen.getByText(/Aperçu : un vendredi sur deux/)).toBeInTheDocument()
+      fetchMock.mockResolvedValue(new Response(JSON.stringify({ recurrenceId: "r1", rule: { id: "r1" }, shifts: [] }), { status: 201 }))
+      fireEvent.click(screen.getByRole("button", { name: /^Créer \d+ créneau/ }))
+      await waitFor(() => expect(fetchMock).toHaveBeenCalled())
+      expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ everyWeeks: 2, monthWeeks: [] })
+      fireEvent.click(screen.getByRole("radio", { name: "Certains jours du mois" }))
+      expect(screen.getByRole("checkbox", { name: "dernier du mois" })).toBeChecked()
+    })
   })
 })

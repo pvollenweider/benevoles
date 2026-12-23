@@ -4,10 +4,13 @@
 /**
  * Reader for `content/pages/CATALOGUE.md`, the one-row-per-feature table: sections (`##`) by
  * moment of the event, optional themes (`###`), and under each a table whose columns are
- * « Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche ». The Markdown file is the only
+ * « Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche | Depuis ». « Depuis » is the day a
+ * feature went live (AAAA-MM-JJ), empty for the rows the catalogue started with. The Markdown file is the only
  * source: it reads on GitHub as it is, and anything that shows the catalogue parses it here.
  * Pure, no file access: the caller gives the text.
  */
+
+import { isCivilDate } from "@/lib/civil-date"
 
 export const CATALOGUE_ROLES = ["Organisateur", "Bénévole", "Accueil et responsables", "Super admin", "Tout le monde"] as const
 export const CATALOGUE_STATUSES = ["Disponible", "Option", "Bêta"] as const
@@ -30,6 +33,8 @@ export type CatalogueRow = {
   status: CatalogueStatus
   type: CatalogueType
   link: CatalogueLink
+  /** « AAAA-MM-JJ », the day the feature went live; null for the rows the catalogue started with. */
+  since: string | null
   section: string
   theme: string | null
   /** 1-based line in the source, for error messages. */
@@ -89,8 +94,10 @@ export function parseCatalogue(markdown: string): Catalogue {
     }
     const c = cells(raw)
     if (c[0] === "Fonctionnalité" || /^:?-+:?$/.test(c[0])) return
-    if (c.length !== 6) { problems.push(`ligne ${line} : 6 colonnes attendues, ${c.length} trouvées`); return }
-    const [name, description, role, status, type, fiche] = c
+    if (c.length !== 6 && c.length !== 7) { problems.push(`ligne ${line} : 7 colonnes attendues (6 sans « Depuis »), ${c.length} trouvées`); return }
+    const [name, description, role, status, type, fiche, sinceCell = ""] = c
+    const since = sinceCell || null
+    if (since && !isCivilDate(since)) problems.push(`ligne ${line} : « Depuis » n'est pas une date AAAA-MM-JJ (${since})`)
     const target = /^\[[^\]]+\]\(([^)]+)\)$/.exec(fiche)?.[1]
     const link = target ? parseCatalogueLink(target) : null
     if (!name || !description) problems.push(`ligne ${line} : nom ou description vide`)
@@ -99,7 +106,7 @@ export function parseCatalogue(markdown: string): Catalogue {
     if (!(CATALOGUE_TYPES as readonly string[]).includes(type)) problems.push(`ligne ${line} : type inconnu (${type})`)
     if (!link) { problems.push(`ligne ${line} : fiche illisible (${fiche})`); return }
     if (!theme) { theme = { title: null, rows: [] }; section.themes.push(theme) }
-    const row: CatalogueRow = { name, description, role: role as CatalogueRole, status: status as CatalogueStatus, type: type as CatalogueType, link, section: section.title, theme: theme.title, line }
+    const row: CatalogueRow = { name, description, role: role as CatalogueRole, status: status as CatalogueStatus, type: type as CatalogueType, link, since: since && isCivilDate(since) ? since : null, section: section.title, theme: theme.title, line }
     theme.rows.push(row)
     rows.push(row)
   })

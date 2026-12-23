@@ -291,7 +291,15 @@ describe.skipIf(!url)("outbox delivery counts and job summaries (#1269)", () => 
     expect(res.status).toBe(200)
     const body = await res.json()
     const job = await prisma.jobRun.findUniqueOrThrow({ where: { job: "reminders" } })
-    expect(job.summary).toEqual(body)
+    // The series steps (#1921, #1933) answer in the same response, each recorded as its own job.
+    const { series, seriesDigest, ...remindersBody } = body
+    expect(job.summary).toEqual(remindersBody)
+    const seriesJob = await prisma.jobRun.findUniqueOrThrow({ where: { job: "series" } })
+    expect(seriesJob.ok).toBe(true)
+    expect(seriesJob.summary).toEqual(series)
+    const digestJob = await prisma.jobRun.findUniqueOrThrow({ where: { job: "series-digest" } })
+    expect(digestJob.ok).toBe(true)
+    expect(digestJob.summary).toEqual(seriesDigest)
     expect(job.summary).toMatchObject({ totals: expect.any(Object), expiredOffers: 0, outboxStatus: expect.any(Object) })
     expect(JSON.stringify(job.summary)).not.toMatch(/[\w.+-]+@[\w-]+\.[a-z]{2,}/i)
   })

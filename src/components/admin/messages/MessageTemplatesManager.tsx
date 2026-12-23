@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useId, useRef, useState } from "react"
+import { useId, useLayoutEffect, useRef, useState } from "react"
 import FormStatus from "@/components/FormStatus"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import ModalShell from "@/components/admin/ModalShell"
@@ -45,6 +45,13 @@ export default function MessageTemplatesManager({ initialTemplates, organization
   const [libraryOpen, setLibraryOpen] = useState(false)
   const [previewId, setPreviewId] = useState<string | null>(null)
   const [adding, setAdding] = useState<string | null>(null)
+  // The element to focus once React has committed the render that shows it (the added notice):
+  // a requestAnimationFrame could run before that render on a slow machine, and focus fell to <body>.
+  // A new object per request, so the same target asked twice still moves focus.
+  const [focusAfterRender, setFocusAfterRender] = useState<{ target: string } | null>(null)
+  useLayoutEffect(() => {
+    if (focusAfterRender) document.getElementById(focusAfterRender.target)?.focus()
+  }, [focusAfterRender])
   const id = useId()
   const list = useSubmit()
   const editor = useSubmit()
@@ -137,7 +144,7 @@ export default function MessageTemplatesManager({ initialTemplates, organization
     setTemplates((prev) => [...prev, outcome.data].sort((a, b) => a.name.localeCompare(b.name, "fr")))
     // No status message: the focused « Déjà dans mes modèles : « … » » notice confirms the add, and a
     // second announcement would talk over it. The « Ajouter » button is replaced by the added notice: focus must not fall back to <body>.
-    requestAnimationFrame(() => document.getElementById(`${id}-library-added-${entry.id}`)?.focus())
+    setFocusAfterRender({ target: `${id}-library-added-${entry.id}` })
   }
 
   const full = templates.length >= TEMPLATE_LIMIT

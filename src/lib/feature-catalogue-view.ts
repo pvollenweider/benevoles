@@ -25,6 +25,8 @@ export type CatalogueViewRow = {
   external: boolean
   /** Key of the guide text the search also reads (CatalogueView.guideWords), if any. */
   guide: string | null
+  /** Went live less than NEW_FEATURE_DAYS ago (its « Depuis » day). */
+  isNew: boolean
 }
 export type CatalogueViewSection = { id: string; title: string; intro: string }
 export type CatalogueView = {
@@ -33,8 +35,18 @@ export type CatalogueView = {
   /** For each guide target, the words of the section a row points at (searchWords). */
   guideWords: Record<string, string>
 }
-export type CatalogueFilter = { query: string; type: string; role: string; status: string }
-export const EMPTY_CATALOGUE_FILTER: CatalogueFilter = { query: "", type: "", role: "", status: "" }
+export type CatalogueFilter = { query: string; type: string; role: string; status: string; onlyNew: boolean }
+export const EMPTY_CATALOGUE_FILTER: CatalogueFilter = { query: "", type: "", role: "", status: "", onlyNew: false }
+
+/** How long a feature is shown as « Nouveau » after its « Depuis » day. */
+export const NEW_FEATURE_DAYS = 90
+
+/** `since` (AAAA-MM-JJ) is less than NEW_FEATURE_DAYS before `today` (AAAA-MM-JJ), and not after it. */
+export function isNewFeature(since: string | null, today: string): boolean {
+  if (!since) return false
+  const days = (Date.parse(`${today}T00:00:00Z`) - Date.parse(`${since}T00:00:00Z`)) / 86_400_000
+  return days >= 0 && days < NEW_FEATURE_DAYS
+}
 export type CatalogueFacet = "type" | "role" | "status"
 
 /** Where a row's « Fiche » leads on the site. */
@@ -91,8 +103,11 @@ export function guideSectionText(markdown: string, anchor: string | null, citedA
   return lines.join("\n")
 }
 
-/** The catalogue as the page shows it; `guide(slug)` gives a guide page's Markdown (null when missing). */
-export function buildCatalogueView(catalogue: Catalogue, repositoryUrl: string, guide: (slug: string) => string | null): CatalogueView {
+/**
+ * The catalogue as the page shows it; `guide(slug)` gives a guide page's Markdown (null when
+ * missing), `today` (AAAA-MM-JJ) decides which rows are still new.
+ */
+export function buildCatalogueView(catalogue: Catalogue, repositoryUrl: string, guide: (slug: string) => string | null, today: string): CatalogueView {
   const cited = new Map<string, string[]>()
   for (const { link } of catalogue.rows) {
     if (link.kind === "guide" && link.anchor) cited.set(link.slug, [...(cited.get(link.slug) ?? []), link.anchor])
@@ -108,12 +123,13 @@ export function buildCatalogueView(catalogue: Catalogue, repositoryUrl: string, 
         guideWords[key] = markdown ? searchWords(guideSectionText(markdown, row.link.anchor, cited.get(row.link.slug))) : ""
       }
     }
-    return { name: row.name, description: row.description, role: row.role, status: row.status, type: row.type, section: sectionId.get(row.section)!, theme: row.theme, ...catalogueHref(row.link, repositoryUrl), guide: key }
+    return { name: row.name, description: row.description, role: row.role, status: row.status, type: row.type, section: sectionId.get(row.section)!, theme: row.theme, ...catalogueHref(row.link, repositoryUrl), guide: key, isNew: isNewFeature(row.since, today) }
   })
   return { sections: catalogue.sections.map((s) => ({ id: sectionId.get(s.title)!, title: s.title, intro: s.intro })), rows, guideWords }
 }
 
-const facetsMatch = (row: CatalogueViewRow, filter: CatalogueFilter, skip?: CatalogueFacet) =>
+const facetsMatch = (row: CatalogueViewRow, filter: CatalogueFilter, skip?: CatalogueFacet | "onlyNew") =>
+  (skip === "onlyNew" || !filter.onlyNew || row.isNew) &&
   (["type", "role", "status"] as const).every((facet) => facet === skip || !filter[facet] || row[facet] === filter[facet])
 
 /** The query is in the row's name or description. */
@@ -137,6 +153,8 @@ export type CatalogueResult = {
   moreInGuides: number
   /** Rows per value of each facet, the other filters and the query applied. */
   counts: Record<CatalogueFacet, Record<string, number>>
+  /** New rows, the other filters and the query applied (what « Nouveautés seulement » would show). */
+  newCount: number
 }
 
 /**
@@ -159,11 +177,13 @@ export function filterCatalogue(view: CatalogueView, filter: CatalogueFilter, wi
       if (facetsMatch(row, filter, facet) && keep(row)) counts[facet][row[facet]] = (counts[facet][row[facet]] ?? 0) + 1
     }
   }
+  const newCount = view.rows.filter((row) => row.isNew && facetsMatch(row, filter, "onlyNew") && keep(row)).length
   return {
     rows: inFacets.filter(keep),
     fromGuides: useGuides && directRows.length === 0 && guideRows.length > 0,
     moreInGuides: useGuides ? 0 : guideRows.length,
     counts,
+    newCount,
   }
 }
 
