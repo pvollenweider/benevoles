@@ -57,6 +57,19 @@ Le minimum va de 1 au nombre de places. Pour baisser les places sous le minimum,
 
 Le minimum apparaît sur le planning des créneaux (avec un cadre en pointillés autour d'un créneau sous son minimum), dans [Où manque-t-il du monde ?](ou-manque-t-il-du-monde.md), dans **Chercher des bénévoles**, sur le tableau de bord, sur la page des responsables de secteur, dans le résumé de l'événement et dans les plannings imprimés par jour et par poste. La page d'inscription n'en dit rien : les bénévoles voient seulement les places libres. Il se règle dans le formulaire du créneau, dans [Créer une série de créneaux](creer-une-serie-de-creneaux.md) et depuis le planning (voir [Modifier vite depuis le planning](modifier-vite-depuis-le-planning.md), où **Appliquer au poste** l'applique avec les places, pour ce jour ou tout l'événement). Il est copié quand on duplique le créneau ou l'événement.
 
+## Être alerté sous le minimum
+
+Pour savoir à temps qu'un créneau ne pourra pas tourner, ouvrez l'onglet **Paramètres** de l'événement, page **Informations**, et choisissez un délai sous **Alerte sous le minimum** : la veille, 2 jours avant ou 3 jours avant. Sans choix de votre part, aucune alerte ne part.
+
+Les administrateurs de l'organisation reçoivent alors un seul email qui liste les créneaux encore sous leur minimum, avec le nombre d'inscriptions confirmées et les demandes à traiter. Il mène à [Où manque-t-il du monde ?](ou-manque-t-il-du-monde.md), pour chercher des bénévoles. Les bénévoles ne reçoivent rien.
+
+- L'alerte ne concerne que les créneaux ouverts **qui ont un minimum**, dans un événement publié.
+- Seules les **inscriptions confirmées** comptent : une demande à traiter ne suffit pas à assurer le créneau.
+- Chaque créneau est signalé **une fois**. S'il atteint son minimum puis repasse dessous avant de commencer, il est signalé à nouveau.
+- Les emails partent entre 7 h et 21 h. La nuit, seul un créneau qui commence dans les 12 heures est signalé.
+
+Une copie de l'événement garde ce réglage si vous reprenez ses paramètres.
+
 Un créneau est créé ouvert ; son état (inscriptions ouvertes, fermées, complet, créneau annulé) se change ensuite depuis le planning (voir [Modifier vite depuis le planning](modifier-vite-depuis-le-planning.md)).
 
 Pour couvrir une plage horaire avec des créneaux qui se suivent, voir [Créer une série de créneaux](creer-une-serie-de-creneaux.md) ; pour une permanence qui revient chaque semaine, voir [Permanences récurrentes](permanences-recurrentes.md). Pour renommer, réordonner ou colorer les postes, voir [Gérer les postes](gerer-les-postes.md).

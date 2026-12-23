@@ -19,6 +19,7 @@ import { renderWaitlistConfirmation, renderWaitlistOffered } from "./waitlist"
 import { renderSectorLeaderInvite, renderSectorLeaderNewSignup } from "./sector-leaders"
 import { renderOpenShifts } from "./open-shifts"
 import { renderAdminNotification, renderPasswordReset, renderAdminWelcome, renderProductUpdate, renderReleaseAvailable, renderAddressesToVerifySummary, renderAddressToVerifyAlert, renderPastEventNotice, renderOperatorAlert, renderSignupConfirmation, renderSignupAccountLink, renderSpaceApproved, renderOrgReactivation, renderOrgInactivityNotice, renderOrgInactivityDeactivated, renderMilestoneOwnerReminder } from "./administration"
+import { renderMinimumAlert } from "./minimum-alert"
 import { renderSectorLeaderWithdrawalDigest, renderWithdrawalAdminDigest } from "./withdrawal-digest"
 import { renderAnswersChanged, renderSectorLeaderAnswersChanged } from "./answers-changed"
 import { renderAvailabilityRequest } from "./availability"
@@ -149,6 +150,8 @@ function renderKind(payload: NotificationPayload): RenderedEmail {
       return renderOpenShifts(payload)
     case "milestone_owner_reminder":
       return renderMilestoneOwnerReminder(payload)
+    case "minimum_alert":
+      return renderMinimumAlert(payload)
     case "answers_changed":
       return renderAnswersChanged(payload)
     case "sector_leader_answers_changed":

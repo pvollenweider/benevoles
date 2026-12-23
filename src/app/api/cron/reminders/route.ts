@@ -22,6 +22,7 @@ import { orgTimeZone } from "@/lib/time-zone"
 import { reminderCandidateDates, remindersDue, type GroupableRegistration } from "@/lib/reminder-groups"
 import { REMINDER_WINDOW_HOURS } from "@/lib/automatic-reminders"
 import { sendMilestoneOwnerReminders } from "@/lib/milestone-reminders"
+import { sendMinimumAlerts } from "@/lib/minimum-alert-job"
 import { expireSwapRequests } from "@/lib/shift-swap-server"
 import { expireHandovers } from "@/lib/series-handover-server"
 import { queueCustomRuleReminders } from "@/lib/reminder-rules-server"
@@ -322,6 +323,13 @@ async function run(req: Request) {
     return null
   })
 
+  // Shifts still below their minimum a few days before (#1924), to the organisers who asked for it:
+  // after the expired offers and the promotions above, so the counts are current.
+  const minimumAlerts = await sendMinimumAlerts(now).catch((e) => {
+    failedStep("minimum_alerts")(e)
+    return null
+  })
+
   // Retry notifications whose immediate delivery failed (outbox, #293).
   const outbox = await deliverOutbox().catch((e) => {
     reportError("outbox.cron_deliver")(e)
@@ -348,6 +356,7 @@ async function run(req: Request) {
     expiredSwaps,
     expiredHandovers,
     milestoneOwners,
+    minimumAlerts,
     outbox,
     outboxStatus,
   }
