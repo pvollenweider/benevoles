@@ -26,7 +26,7 @@ Faits :
 - [x] Prisma 7 face à PostgreSQL 19 : aucune page Prisma ne cite encore la 19, mais les tests d'intégration, E2E et Lighthouse passent en 19 (#1954).
 - [x] Taille de la base et durée de la copie : mesurées le 2026-12-23, voir l'étape 2.
 - [x] Extensions installées : `unaccent` seulement, présente dans l'image 19 et vérifiée après restauration.
-- [ ] Notes de version 17, 18 et 19, sections « Migration » : changements qui touchent nos requêtes brutes ou nos réglages.
+- [x] Notes de version 17, 18 et 19, sections « Migration », relues le 2026-12-23 face à nos requêtes brutes : rien à changer. Le seul point proche de nous est le code d'une suppression refusée par une clé `RESTRICT` (23001 au lieu de 23503 depuis la 18) ; l'adaptateur Prisma 7.10 traduit les deux, et l'application n'en teste aucun.
 
 ## Méthode retenue
 
@@ -87,7 +87,9 @@ Version de benevol.app : la bascule des installations Compose demande une interv
 - application lancée sur le 19 : accueil, santé, connexion admin, documentation et 25 pages d'événements en 200, adresse inconnue en 404, aucune erreur de base ;
 - la copie elle-même est donc courte. La coupure tient surtout au gel, au démarrage du 19 et au redémarrage de l'application : prévoir une dizaine de minutes, annoncer 30. Cette durée est une estimation.
 
-Non couvert : la restauration depuis la sauvegarde hors site (`make restore-test-offsite`, à faire avant la fenêtre) et les écrans d'administration avec un compte connecté.
+**Sauvegarde hors site, le même jour :** le dump de la nuit se recharge en 16 et en 19 avec `scripts/restore-test-offsite.sh`, avec les mêmes nombres de lignes et aucune erreur autre que les rôles absents.
+
+Non couvert : les écrans d'administration avec un compte connecté, sur cette copie (la CI les teste en 19 avec des données de démonstration).
 
 La préprod (`k8s/staging`) n'est pas équivalente : identifiants différents, migrations au démarrage, ni Job de migration ni sauvegarde. Elle sert seulement à tester les manifestes (deux déploiements, sélecteur, `PGDATA` qui survit à la recréation du pod).
 
