@@ -8,6 +8,7 @@ import { z } from "zod"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { validationError } from "@/lib/api-error"
 import { adminActor, logEvent } from "@/lib/event-log"
+import { OPEN_WEEKS_MAX, OPEN_WEEKS_MIN } from "@/lib/registration-window"
 import { findTemplate, templateToEvent } from "@/lib/event-templates"
 import { defaultHolidayCalendar } from "@/lib/shift-recurrence"
 import { orgTimeZone } from "@/lib/time-zone"
@@ -20,6 +21,8 @@ const schema = z.object({
   templateId: z.string().min(1),
   title: z.string().max(200).optional().default(""),
   startDate: civilDateSchema,
+  /** Rolling window (#1922) proposed for a regular activity (#1918): weeks ahead, or null. */
+  openWeeksAhead: z.number().int().min(OPEN_WEEKS_MIN).max(OPEN_WEEKS_MAX).nullable().optional(),
 })
 
 /** POST /api/admin/events/from-template (#395): a draft event with the template's shifts. */
@@ -67,6 +70,7 @@ export async function POST(req: Request) {
         isListed: true,
         // Registrations start closed (#463): opening them is a decision, like publishing.
         registrationsOpen: false,
+        openWeeksAhead: parsed.data.openWeeksAhead ?? null,
         shifts: {
           create: draft.shifts.map((s) => ({ ...s, date: new Date(s.date), status: "open" })),
         },

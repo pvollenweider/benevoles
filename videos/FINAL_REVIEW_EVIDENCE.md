@@ -1611,3 +1611,7 @@ Restent à refilmer : SHIFT_ELIGIBILITY_RULES, VOLUNTEER_FORM_RECAP, PRIVACY_PER
 ## Lot 47 — deux vidéos bénévoles sur les permanences, 23 décembre 2026
 
 READY, envoyées sur medias.benevol.app, visibles sur le site à la fusion : **VOLUNTEER_REGULAR_SIGNUP** (révision 1), s'inscrire à toutes les dates d'une permanence, et **VOLUNTEER_REGULAR_LEAVE** (révision 1), absence à partir d'avril ou passation. Elles couvrent côté bénévole la section « Absences » (#1923) et la carte de série de « Mes inscriptions ». [État du lot et revues](evidence/batch47/STATUS.md).
+
+## Écart connu : « Que préparez-vous ? » à la création (#1918, 24 décembre 2026)
+
+La page « Nouvel événement » commence par deux cartes, « Événement ponctuel » (choisie d'avance) et « Activité régulière », et ne liste que les modèles du choix. À refilmer une fois l'écran en ligne : **EVENT_CREATE_PUBLISH_OVERVIEW** (sélecteurs inchangés, l'image a deux cartes de moins que le produit) et **RECURRING_PRESENTATION** (sélecteurs mis à jour : « Activité régulière », puis la fenêtre glissante décochée pour montrer toute l'année, avant le modèle Repair café). SHIFT_ROSTER_VISIBILITY passe par cette page plus bas dans le formulaire : plan inchangé. Narrations exactes.
