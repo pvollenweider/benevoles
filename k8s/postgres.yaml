@@ -1,6 +1,108 @@
 # SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 # SPDX-License-Identifier: AGPL-3.0-only
 
+# Two servers since the move to PostgreSQL 19 (docs/plan-migration-postgres-19.md):
+# - postgres-19 is in service: the Service selects its label pg-major: "19";
+# - postgres (16) is stopped, its volume kept for 90 days. Never start it again once the application
+#   has written to 19, except to read it: `kubectl exec deploy/postgres-19` is the live database.
+# During the switch, `kubectl apply -f k8s/postgres.yaml -l pg-major=19` creates only the second one.
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres19-pvc
+  namespace: benevoles
+  labels:
+    pg-major: "19"
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 5Gi
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres-19
+  namespace: benevoles
+  labels:
+    pg-major: "19"
+spec:
+  replicas: 1
+  # Never two PostgreSQL servers on the same data directory: the old pod stops before the new one
+  # starts (a rolling update would start the new one first, on the same local-path volume).
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: postgres
+      pg-major: "19"
+  template:
+    metadata:
+      labels:
+        app: postgres
+        pg-major: "19"
+    spec:
+      # PostgreSQL never calls the Kubernetes API (#1050).
+      automountServiceAccountToken: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postgres
+          image: postgres:19-alpine
+          ports:
+            - containerPort: 5432
+          # The image's entrypoint starts as root, makes sure the data directory belongs to the
+          # postgres user (uid 70), then drops to it with su-exec: it keeps only the capabilities
+          # it needs for that, and the server itself runs as uid 70 (#1050). The data volume keeps
+          # its current ownership: no runAsUser, no fsGroup.
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+              add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+          env:
+            - name: POSTGRES_DB
+              value: benevoles
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: benevoles-secret
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: benevoles-secret
+                  key: POSTGRES_PASSWORD
+            - name: PGDATA
+              # Since 18, the image keeps one folder per major version under /var/lib/postgresql.
+              value: /var/lib/postgresql/19/docker
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          readinessProbe:
+            exec:
+              # `-U $(POSTGRES_USER)` was not resolved by the probe: Postgres logged
+              # `FATAL: role "root" does not exist` every 5 s. Use a shell instead.
+              command: [sh, -c, 'pg_isready -U "$POSTGRES_USER" -d benevoles']
+            initialDelaySeconds: 5
+            periodSeconds: 5
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: postgres19-pvc
+
+---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -20,7 +122,8 @@ metadata:
   name: postgres
   namespace: benevoles
 spec:
-  replicas: 1
+  # Stopped: 19 is in service. The selector stays as it was, it cannot be changed.
+  replicas: 0
   # Never two PostgreSQL servers on the same data directory: the old pod stops before the new one
   # starts (a rolling update would start the new one first, on the same local-path volume).
   strategy:
@@ -32,6 +135,7 @@ spec:
     metadata:
       labels:
         app: postgres
+        pg-major: "16"
     spec:
       # PostgreSQL never calls the Kubernetes API (#1050).
       automountServiceAccountToken: false
@@ -98,6 +202,7 @@ metadata:
 spec:
   selector:
     app: postgres
+    pg-major: "19"
   ports:
     - port: 5432
       targetPort: 5432
