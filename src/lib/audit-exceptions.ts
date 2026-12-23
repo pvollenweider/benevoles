@@ -36,6 +36,13 @@ export const AUDIT_EXCEPTIONS: readonly AuditException[] = [
     added: "2026-12-22",
     until: "2027-01-21",
   },
+  {
+    id: "GHSA-67qx-9g9r-35qr",
+    package: "domutils",
+    reason: "Same blocked fix (domutils 4.1.0, see above). getFeed is reached only through htmlparser2's parseFeed re-export; mailparser, html-to-text and our code never parse RSS or Atom feeds.",
+    added: "2026-12-23",
+    until: "2027-01-21",
+  },
 ]
 
 const BLOCKING_SEVERITIES = new Set(["high", "critical"])
