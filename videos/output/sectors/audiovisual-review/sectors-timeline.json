@@ -1,42 +1,42 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-11-16T21:33:10.827Z",
-  "videoSha256": "86a4bcb42c4580809057d00a4eeb12006123685b94cf05d3d83fc764791365a7",
+  "reviewedAt": "2026-12-23T13:52:43.102Z",
+  "videoSha256": "2508cf1d55be408680bf97727e7121463d5d832e8a783969b1069fe951a97942",
   "promptSha256": "6fcb54458dfb4d7beada167a99d0ca8f16a81abe03db3c585b88d63ee78be5ce",
-  "clipSha256": "a643c2990fc254a8bc7876d96404fd4e906344f2ed20d1862c1d15df998ef21e",
+  "clipSha256": "e2ee6028bf0c1f80e8c107071a5a8aaf9ebac05a02a9516e05775ed5b21022cc",
   "scene": "sectors-timeline",
   "review": {
     "heardOpening": "Revenons à la frise.",
     "checkpoints": [
       {
-        "spokenSeconds": 0,
-        "spoken": "Revenons à la frise.",
-        "visibleSeconds": 0.8,
-        "visible": "Affichage de la vue Créneaux sous forme de frise chronologique.",
-        "sync": "aligned",
-        "severity": "none"
-      },
-      {
-        "spokenSeconds": 2.2,
+        "spokenSeconds": 2,
         "spoken": "Chaque secteur y a sa ligne d'en-tête, avec son nom et son nombre de postes.",
-        "visibleSeconds": 2.2,
-        "visible": "Lignes d'en-tête visibles avec les intitulés de secteur et le nombre de postes associés.",
+        "visibleSeconds": 2,
+        "visible": "Lignes d'en-tête des secteurs affichées (ex. « Parking · 2 postes »).",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 5.4,
-        "spoken": "Un clic sur cette ligne replie ses postes, un autre les déplie.",
-        "visibleSeconds": 5.8,
-        "visible": "Clic sur l'en-tête Parking repliant les postes, puis second clic les dépliant à nouveau.",
+        "spokenSeconds": 5.8,
+        "spoken": "Un clic sur cette ligne replie ses postes,",
+        "visibleSeconds": 6.8,
+        "visible": "Clic sur la ligne du secteur Parking qui replie les postes associés.",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 9.1,
+        "spokenSeconds": 8,
+        "spoken": "un autre les déplie.",
+        "visibleSeconds": 8.7,
+        "visible": "Second clic sur la ligne Parking qui déplie à nouveau les postes.",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 10,
         "spoken": "Les postes sans secteur sont regroupés à la fin, sous Autres postes.",
-        "visibleSeconds": 9.2,
-        "visible": "Défilement vers le bas affichant le groupe Autres postes.",
+        "visibleSeconds": 10,
+        "visible": "Défilement vers le bas laissant apparaître la section « Autres postes · 1 poste ».",
         "sync": "aligned",
         "severity": "none"
       }
@@ -45,7 +45,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix claire, fluide et parfaitement synchronisée avec les actions à l'écran."
+      "observation": "Voix claire, posée et bien articulée, synchronisation fluide avec les interactions à l'écran."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

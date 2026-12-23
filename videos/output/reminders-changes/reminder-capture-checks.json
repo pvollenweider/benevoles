@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-16T20:13:38.569Z",
+  "checkedAt": "2026-12-23T13:09:26.623Z",
   "audiovisualValidation": false,
   "pushReceptionVerified": false,
   "perEventToggleAvailableInForm": true,
@@ -9,9 +9,9 @@
     "cancelledWithoutEmail": true,
     "twoShiftsInOneEmail": true,
     "mailIds": [
-      "17PVg25d3Ks3M65CIFmfYg",
-      "4D6lcgRm9IP6LLXqgOIJ9a",
-      "4Q4g95YqPa7RMuoaTg0uki"
+      "7lUArRa0xCAi9Y4yxnmyhc",
+      "1OQHabZeaGSdS36xGtX8Ag",
+      "4HTPqxGmvjkW2hLIWaauiQ"
     ]
   },
   "organizationSavedOffThenOn": true,
@@ -23,31 +23,35 @@
   },
   "automaticReminders": {
     "mailIds": [
-      "1wBKLCtvuUVNQLToRRwzQn",
-      "3ylYakiRJWBzm9dvBM6ACb",
-      "0nXCGGiWHnjZZAjUr0rrxA"
+      "1i7MUQ0FNx0hv4ydasFVZH",
+      "3kviSM9AdY1ZAjthEoqTXD",
+      "1cB8YddRjETYrJRil1UNgd"
     ],
     "noDuplicate": true,
     "first": {
-      "runAt": "2026-11-16T20:11:47.672Z",
+      "runAt": "2026-12-23T13:07:09.286Z",
+      "failedSteps": [],
       "totals": {
         "reminder_j2": {
           "eligible": 1,
           "groups": 1,
           "sent": 1,
-          "failed": 0
+          "failed": 0,
+          "quiet": 0
         },
         "reminder_j1": {
           "eligible": 1,
           "groups": 1,
           "sent": 1,
-          "failed": 0
+          "failed": 0,
+          "quiet": 0
         },
         "reminder_dd": {
           "eligible": 1,
           "groups": 1,
           "sent": 1,
-          "failed": 0
+          "failed": 0,
+          "quiet": 0
         }
       },
       "custom": {
@@ -71,6 +75,7 @@
         "offered": 1
       },
       "expiredSwaps": 0,
+      "expiredHandovers": 0,
       "milestoneOwners": {
         "eligible": 1,
         "enqueued": 1
@@ -90,28 +95,50 @@
         "staleClaims": 0,
         "healthy": true,
         "stuck": false
+      },
+      "series": {
+        "taken": 0,
+        "produced": 0,
+        "refused": 0,
+        "recaps": 0,
+        "stopped": 0,
+        "failed": 0,
+        "outOfTime": false,
+        "failedSteps": []
+      },
+      "seriesDigest": {
+        "groups": 0,
+        "sent": 0,
+        "empty": 0,
+        "failed": 0,
+        "outOfTime": false,
+        "failedSteps": []
       }
     },
     "second": {
-      "runAt": "2026-11-16T20:11:48.015Z",
+      "runAt": "2026-12-23T13:07:09.644Z",
+      "failedSteps": [],
       "totals": {
         "reminder_j2": {
           "eligible": 0,
           "groups": 0,
           "sent": 0,
-          "failed": 0
+          "failed": 0,
+          "quiet": 0
         },
         "reminder_j1": {
           "eligible": 0,
           "groups": 0,
           "sent": 0,
-          "failed": 0
+          "failed": 0,
+          "quiet": 0
         },
         "reminder_dd": {
           "eligible": 0,
           "groups": 0,
           "sent": 0,
-          "failed": 0
+          "failed": 0,
+          "quiet": 0
         }
       },
       "custom": {
@@ -135,6 +162,7 @@
         "offered": 0
       },
       "expiredSwaps": 0,
+      "expiredHandovers": 0,
       "milestoneOwners": {
         "eligible": 0,
         "enqueued": 0
@@ -154,6 +182,24 @@
         "staleClaims": 0,
         "healthy": true,
         "stuck": false
+      },
+      "series": {
+        "taken": 0,
+        "produced": 0,
+        "refused": 0,
+        "recaps": 0,
+        "stopped": 0,
+        "failed": 0,
+        "outOfTime": false,
+        "failedSteps": []
+      },
+      "seriesDigest": {
+        "groups": 0,
+        "sent": 0,
+        "empty": 0,
+        "failed": 0,
+        "outOfTime": false,
+        "failedSteps": []
       }
     }
   },
@@ -161,14 +207,14 @@
   "changed": {
     "notified": 1,
     "pendingRequestExcluded": true,
-    "mailId": "6cD8UNDzIdkQMlMvXFtcnY"
+    "mailId": "06HiFgQ1cXj2ttHnlLN6Tz"
   },
   "cancelled": {
     "registrations": 2,
     "includesPendingRequest": true,
     "mailIds": [
-      "0aEwIXMMX0TnWWnxQ07pL4",
-      "6TzettqpUJTskDR7Yi2u4D"
+      "7jYOoBpQBUEYl6tRkbyWJF",
+      "6ibk9p0jBUlGqLTOEAxQU5"
     ]
   }
 }

@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T12:35:49.632Z",
+  "videoSha256": "d8790d6c10ff485d848a2d024fe9ea0f85d5c73186dc3ca3b16cb38371b18c15",
+  "promptSha256": "32d4a53b4a86a2cdd9157c07d579e669786ebcec00d342a0840fa83986eaa121",
+  "clipSha256": "e50d5f304840b94d0a9057554dd48c12dea0963932e3da6e64147413459b0a15",
+  "scene": "unlisted",
+  "review": {
+    "heardOpening": "L'option Afficher cet événement",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.8,
+        "spoken": "Afficher cet événement sur la page publique de l'organisation",
+        "visibleSeconds": 0.5,
+        "visible": "La case à cocher 'Afficher cet événement sur la page publique de l'organisation' est affichée et cochée sous la section Visibilité",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 5.4,
+        "spoken": "Décochée sur un événement publié",
+        "visibleSeconds": 5.7,
+        "visible": "Le curseur décoche la case 'Afficher cet événement sur la page publique de l'organisation'",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 13.5,
+        "spoken": "Ce n'est donc pas une protection par mot de passe",
+        "visibleSeconds": 14,
+        "visible": "Écran stable sur le formulaire avec la case désormais décochée et le texte d'aide explicatif visible",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix claire, posée, bien synchronisée avec l'action de décocher la case."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

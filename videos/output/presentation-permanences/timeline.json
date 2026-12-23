@@ -1,0 +1,205 @@
+{
+  "slug": "presentation-permanences",
+  "capturePurpose": "narration-timed",
+  "recordedAt": "2026-12-23T12:10:09.271Z",
+  "video": "capture.webm",
+  "product": {
+    "commit": "fdbc0758d37a2b5df2e5559db81881eee9ef6fa9",
+    "sourceTree": "24e7bfb9f72ced4b9ec3f25115273a8d8045a051",
+    "productSourceSha256": "dca93dfbca2414421aa2c8eb92b324acca901dd89120adf66a044413ca896304",
+    "buildId": "eBwGZ4nbYuHzLujMFQ5Ul",
+    "snapshot": "/tmp/benevoles-video-production.codexb46",
+    "builtAt": "2026-12-23T11:33:17.674Z"
+  },
+  "captureEnvironment": {
+    "locale": "fr-FR",
+    "timeZone": "Europe/Zurich",
+    "organization": "default",
+    "scenario": "RECURRING_PRESENTATION",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "mobile": false
+  },
+  "inputAudioVersion": 1,
+  "inputEvents": [
+    {
+      "kind": "click",
+      "atMs": 18935
+    },
+    {
+      "kind": "key",
+      "atMs": 19250
+    },
+    {
+      "kind": "click",
+      "atMs": 19784
+    },
+    {
+      "kind": "click",
+      "atMs": 20701
+    },
+    {
+      "kind": "click",
+      "atMs": 22736
+    },
+    {
+      "kind": "click",
+      "atMs": 24768
+    },
+    {
+      "kind": "click",
+      "atMs": 34035
+    },
+    {
+      "kind": "click",
+      "atMs": 34884
+    },
+    {
+      "kind": "click",
+      "atMs": 35684
+    },
+    {
+      "kind": "click",
+      "atMs": 36517
+    },
+    {
+      "kind": "click",
+      "atMs": 37317
+    },
+    {
+      "kind": "click",
+      "atMs": 37684
+    },
+    {
+      "kind": "click",
+      "atMs": 37717
+    },
+    {
+      "kind": "click",
+      "atMs": 38667
+    },
+    {
+      "kind": "click",
+      "atMs": 53434
+    }
+  ],
+  "cues": [
+    {
+      "id": "r-hook",
+      "startMs": 1150,
+      "endMs": 4880
+    },
+    {
+      "id": "r-story",
+      "startMs": 5340,
+      "endMs": 14421
+    },
+    {
+      "id": "r-season-hook",
+      "startMs": 14873,
+      "endMs": 16648
+    },
+    {
+      "id": "r-season",
+      "startMs": 17100,
+      "endMs": 25365
+    },
+    {
+      "id": "r-volunteers-hook",
+      "startMs": 25817,
+      "endMs": 28024
+    },
+    {
+      "id": "r-signup",
+      "startMs": 28477,
+      "endMs": 37749
+    },
+    {
+      "id": "r-mypage",
+      "startMs": 38203,
+      "endMs": 46235
+    },
+    {
+      "id": "r-year-hook",
+      "startMs": 46687,
+      "endMs": 48067
+    },
+    {
+      "id": "r-year",
+      "startMs": 48520,
+      "endMs": 54522
+    },
+    {
+      "id": "r-cta",
+      "startMs": 54974,
+      "endMs": 66200
+    }
+  ],
+  "anchors": [
+    {
+      "segmentId": "r-season",
+      "phrase": "Il part du modèle Repair café",
+      "startMs": 184,
+      "endMs": 1632,
+      "cueMs": 17286
+    },
+    {
+      "segmentId": "r-season",
+      "phrase": "La saison se crée d'un coup",
+      "startMs": 2038,
+      "endMs": 7220,
+      "cueMs": 20216
+    },
+    {
+      "segmentId": "r-signup",
+      "phrase": "Ils ouvrent le lien",
+      "startMs": 413,
+      "endMs": 1337,
+      "cueMs": 28892
+    },
+    {
+      "segmentId": "r-signup",
+      "phrase": "Sarah prend trois samedis d'un coup",
+      "startMs": 5010,
+      "endMs": 8127,
+      "cueMs": 33489
+    },
+    {
+      "segmentId": "r-mypage",
+      "phrase": "Sur sa page Mes inscriptions",
+      "startMs": 335,
+      "endMs": 5367,
+      "cueMs": 39042
+    },
+    {
+      "segmentId": "r-mypage",
+      "phrase": "Un rappel part avant chaque permanence",
+      "startMs": 5861,
+      "endMs": 7663,
+      "cueMs": 44065
+    },
+    {
+      "segmentId": "r-year",
+      "phrase": "Nicolas voit tout de suite les samedis qui manquent de monde",
+      "startMs": 122,
+      "endMs": 2759,
+      "cueMs": 48644
+    },
+    {
+      "segmentId": "r-year",
+      "phrase": "Et il exporte les heures de chacun",
+      "startMs": 3203,
+      "endMs": 6000,
+      "cueMs": 51725
+    },
+    {
+      "segmentId": "r-cta",
+      "phrase": "demandez votre espace sur benevol.app",
+      "startMs": 8307,
+      "endMs": 10614,
+      "cueMs": 63283
+    }
+  ]
+}

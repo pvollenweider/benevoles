@@ -1,0 +1,52 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T12:21:57.220Z",
+  "videoSha256": "a97fab80824a3bd17e4e9c7421bc5edb4f84c179107083f0a5145695a05de3f9",
+  "promptSha256": "780c2ed66dfc7d5c690327b9b90b2d70e3f911c6ee14bf0c258d7e8696145bcb",
+  "clipSha256": "b7cd9fbf399563c7285f4a62ea9e445ae5eb4d172734c99d3a29a177e1361907",
+  "scene": "invite",
+  "review": {
+    "heardOpening": "Retournez ensuite dans les invitations",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.6,
+        "spoken": "Retournez ensuite dans les invitations de l’événement",
+        "visibleSeconds": 0,
+        "visible": "L'onglet Invitations de l'événement est affiché, puis la modale d'invitation s'ouvre",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 2.3,
+        "spoken": "Filtrez les membres par étiquette",
+        "visibleSeconds": 2.8,
+        "visible": "Le filtre par étiquette est appliqué sur 'caisse'",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 4.5,
+        "spoken": "et sélectionnez les personnes concernées",
+        "visibleSeconds": 3.8,
+        "visible": "La case à cocher pour Sophie Roch est sélectionnée",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 11.2,
+        "spoken": "avec un petit mot personnalisé",
+        "visibleSeconds": 6.5,
+        "visible": "Un message personnalisé d'accompagnement est saisi dans le champ dédié avant l'envoi",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix claire, posée et bien articulée, synchronisée avec les actions à l'écran."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

@@ -1,0 +1,339 @@
+{
+  "slug": "shift-recurrence",
+  "capturePurpose": "narration-timed",
+  "recordedAt": "2026-12-23T12:00:05.285Z",
+  "video": "capture.webm",
+  "product": {
+    "commit": "fdbc0758d37a2b5df2e5559db81881eee9ef6fa9",
+    "sourceTree": "24e7bfb9f72ced4b9ec3f25115273a8d8045a051",
+    "productSourceSha256": "dca93dfbca2414421aa2c8eb92b324acca901dd89120adf66a044413ca896304",
+    "buildId": "eBwGZ4nbYuHzLujMFQ5Ul",
+    "snapshot": "/tmp/benevoles-video-production.codexb46",
+    "builtAt": "2026-12-23T11:33:17.674Z"
+  },
+  "captureEnvironment": {
+    "locale": "fr-CH",
+    "timeZone": "Europe/Zurich",
+    "organization": "default",
+    "scenario": "SHIFT_RECURRENCE",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "mobile": false
+  },
+  "inputAudioVersion": 1,
+  "inputEvents": [
+    {
+      "kind": "click",
+      "atMs": 19391
+    },
+    {
+      "kind": "click",
+      "atMs": 21909
+    },
+    {
+      "kind": "key",
+      "atMs": 22225
+    },
+    {
+      "kind": "key",
+      "atMs": 22324
+    },
+    {
+      "kind": "key",
+      "atMs": 22422
+    },
+    {
+      "kind": "key",
+      "atMs": 22521
+    },
+    {
+      "kind": "key",
+      "atMs": 22621
+    },
+    {
+      "kind": "key",
+      "atMs": 22720
+    },
+    {
+      "kind": "key",
+      "atMs": 22820
+    },
+    {
+      "kind": "key",
+      "atMs": 22920
+    },
+    {
+      "kind": "key",
+      "atMs": 23019
+    },
+    {
+      "kind": "key",
+      "atMs": 23119
+    },
+    {
+      "kind": "key",
+      "atMs": 23218
+    },
+    {
+      "kind": "key",
+      "atMs": 23317
+    },
+    {
+      "kind": "key",
+      "atMs": 23417
+    },
+    {
+      "kind": "key",
+      "atMs": 23516
+    },
+    {
+      "kind": "key",
+      "atMs": 23615
+    },
+    {
+      "kind": "key",
+      "atMs": 23713
+    },
+    {
+      "kind": "key",
+      "atMs": 23812
+    },
+    {
+      "kind": "click",
+      "atMs": 30890
+    },
+    {
+      "kind": "click",
+      "atMs": 31690
+    },
+    {
+      "kind": "click",
+      "atMs": 39956
+    },
+    {
+      "kind": "key",
+      "atMs": 40266
+    },
+    {
+      "kind": "key",
+      "atMs": 40363
+    },
+    {
+      "kind": "key",
+      "atMs": 40460
+    },
+    {
+      "kind": "key",
+      "atMs": 40558
+    },
+    {
+      "kind": "key",
+      "atMs": 40657
+    },
+    {
+      "kind": "click",
+      "atMs": 41456
+    },
+    {
+      "kind": "key",
+      "atMs": 41765
+    },
+    {
+      "kind": "key",
+      "atMs": 41862
+    },
+    {
+      "kind": "key",
+      "atMs": 41961
+    },
+    {
+      "kind": "key",
+      "atMs": 42060
+    },
+    {
+      "kind": "key",
+      "atMs": 42159
+    },
+    {
+      "kind": "click",
+      "atMs": 53122
+    },
+    {
+      "kind": "click",
+      "atMs": 54522
+    },
+    {
+      "kind": "click",
+      "atMs": 63922
+    },
+    {
+      "kind": "click",
+      "atMs": 82155
+    },
+    {
+      "kind": "click",
+      "atMs": 83003
+    },
+    {
+      "kind": "click",
+      "atMs": 85595
+    },
+    {
+      "kind": "click",
+      "atMs": 92271
+    },
+    {
+      "kind": "click",
+      "atMs": 93104
+    },
+    {
+      "kind": "click",
+      "atMs": 96089
+    },
+    {
+      "kind": "click",
+      "atMs": 104405
+    },
+    {
+      "kind": "click",
+      "atMs": 114919
+    }
+  ],
+  "cues": [
+    {
+      "id": "welcome",
+      "startMs": 50,
+      "endMs": 20927
+    },
+    {
+      "id": "describe",
+      "startMs": 21380,
+      "endMs": 45605
+    },
+    {
+      "id": "exclusions",
+      "startMs": 46064,
+      "endMs": 62641
+    },
+    {
+      "id": "create",
+      "startMs": 63095,
+      "endMs": 77877
+    },
+    {
+      "id": "change",
+      "startMs": 78330,
+      "endMs": 91355
+    },
+    {
+      "id": "stop",
+      "startMs": 91808,
+      "endMs": 108181
+    },
+    {
+      "id": "volunteer",
+      "startMs": 108634,
+      "endMs": 121024
+    },
+    {
+      "id": "result",
+      "startMs": 121477,
+      "endMs": 135466
+    }
+  ],
+  "anchors": [
+    {
+      "segmentId": "welcome",
+      "phrase": "Ouvrons Répéter un créneau",
+      "startMs": 18816,
+      "endMs": 20455,
+      "cueMs": 18869
+    },
+    {
+      "segmentId": "describe",
+      "phrase": "Le texte sous le champ rappelle",
+      "startMs": 3352,
+      "endMs": 8754,
+      "cueMs": 24732
+    },
+    {
+      "segmentId": "describe",
+      "phrase": "Cochez les jours",
+      "startMs": 9037,
+      "endMs": 12765,
+      "cueMs": 30420
+    },
+    {
+      "segmentId": "describe",
+      "phrase": "La plage va",
+      "startMs": 18059,
+      "endMs": 23803,
+      "cueMs": 39440
+    },
+    {
+      "segmentId": "exclusions",
+      "phrase": "Ajoutons une fermeture",
+      "startMs": 6528,
+      "endMs": 6987,
+      "cueMs": 52594
+    },
+    {
+      "segmentId": "exclusions",
+      "phrase": "L’aperçu donne",
+      "startMs": 9254,
+      "endMs": 14466,
+      "cueMs": 55321
+    },
+    {
+      "segmentId": "create",
+      "phrase": "Créons les créneaux",
+      "startMs": 344,
+      "endMs": 995,
+      "cueMs": 63441
+    },
+    {
+      "segmentId": "create",
+      "phrase": "Chaque date est un créneau ordinaire",
+      "startMs": 9025,
+      "endMs": 10697,
+      "cueMs": 72121
+    },
+    {
+      "segmentId": "change",
+      "phrase": "Modifier à partir d’une date",
+      "startMs": 3330,
+      "endMs": 8946,
+      "cueMs": 81662
+    },
+    {
+      "segmentId": "stop",
+      "phrase": "Les dates sans inscrit",
+      "startMs": 3804,
+      "endMs": 5388,
+      "cueMs": 95615
+    },
+    {
+      "segmentId": "stop",
+      "phrase": "Confirmons",
+      "startMs": 12107,
+      "endMs": 12618,
+      "cueMs": 103916
+    },
+    {
+      "segmentId": "volunteer",
+      "phrase": "À partir de huit dates",
+      "startMs": 5801,
+      "endMs": 8714,
+      "cueMs": 114435
+    },
+    {
+      "segmentId": "result",
+      "phrase": "Pour la saison suivante",
+      "startMs": 8267,
+      "endMs": 10490,
+      "cueMs": 129745
+    }
+  ]
+}

@@ -1,18 +1,18 @@
 {
   "slug": "event-duplicate",
   "capturePurpose": "narration-timed",
-  "recordedAt": "2026-10-12T01:23:04.711Z",
+  "recordedAt": "2026-12-23T12:28:27.451Z",
   "video": "capture.webm",
   "product": {
-    "commit": "8c549d5b118899a156ada40a04284518ee18d913",
-    "sourceTree": "0c38af8f6775cdda55e03aeb8780f851137c0e2a",
-    "productSourceSha256": "1cfce1dbb86ff84904eaa07746c363bd97502c03b65a6b84b0af7882199e62ca",
-    "buildId": "RnrUED_grQJ_YgINLz6Tf",
-    "snapshot": "/tmp/benevoles-video-production.batch9",
-    "builtAt": "2026-10-12T00:53:50.007Z"
+    "commit": "fdbc0758d37a2b5df2e5559db81881eee9ef6fa9",
+    "sourceTree": "24e7bfb9f72ced4b9ec3f25115273a8d8045a051",
+    "productSourceSha256": "dca93dfbca2414421aa2c8eb92b324acca901dd89120adf66a044413ca896304",
+    "buildId": "eBwGZ4nbYuHzLujMFQ5Ul",
+    "snapshot": "/tmp/benevoles-video-production.codexb46",
+    "builtAt": "2026-12-23T11:33:17.674Z"
   },
   "captureEnvironment": {
-    "locale": "fr-FR",
+    "locale": "fr-CH",
     "timeZone": "Europe/Zurich",
     "organization": "default",
     "scenario": "EVENT_DUPLICATE",
@@ -26,152 +26,167 @@
   "inputEvents": [
     {
       "kind": "click",
-      "atMs": 13745
+      "atMs": 6507
     },
     {
       "kind": "click",
-      "atMs": 14860
+      "atMs": 7313
     },
     {
       "kind": "click",
-      "atMs": 52508
+      "atMs": 14190
     },
     {
       "kind": "click",
-      "atMs": 73675
+      "atMs": 15307
+    },
+    {
+      "kind": "click",
+      "atMs": 52121
+    },
+    {
+      "kind": "click",
+      "atMs": 72171
     }
   ],
   "cues": [
     {
       "id": "welcome",
-      "startMs": 1092,
-      "endMs": 12417
+      "startMs": 1235,
+      "endMs": 12768
     },
     {
       "id": "identity",
-      "startMs": 12869,
-      "endMs": 25852
+      "startMs": 13221,
+      "endMs": 25994
     },
     {
       "id": "choices",
-      "startMs": 26304,
-      "endMs": 43519
+      "startMs": 26447,
+      "endMs": 43129
     },
     {
       "id": "leaders",
-      "startMs": 43972,
-      "endMs": 58147
+      "startMs": 43581,
+      "endMs": 57837
     },
     {
       "id": "summary",
-      "startMs": 58601,
-      "endMs": 72440
+      "startMs": 58291,
+      "endMs": 70888
     },
     {
       "id": "create",
-      "startMs": 72890,
-      "endMs": 88957
+      "startMs": 71340,
+      "endMs": 88042
     },
     {
       "id": "copied-details",
-      "startMs": 89410,
-      "endMs": 107310
+      "startMs": 88495,
+      "endMs": 104930
     },
     {
       "id": "leader-emails",
-      "startMs": 107762,
-      "endMs": 126688
+      "startMs": 105385,
+      "endMs": 125164
     },
     {
       "id": "result",
-      "startMs": 127143,
-      "endMs": 140655
+      "startMs": 125618,
+      "endMs": 140477
     }
   ],
   "anchors": [
     {
+      "segmentId": "welcome",
+      "phrase": "La copie reste un nouveau brouillon",
+      "startMs": 4773,
+      "endMs": 6763,
+      "cueMs": 6009
+    },
+    {
       "segmentId": "identity",
       "phrase": "Commencez par donner le titre",
-      "startMs": 359,
-      "endMs": 4222,
-      "cueMs": 13230
+      "startMs": 451,
+      "endMs": 3632,
+      "cueMs": 13674
     },
     {
       "segmentId": "identity",
       "phrase": "Le résumé indique immédiatement de",
-      "startMs": 9222,
-      "endMs": 12602,
-      "cueMs": 22092
+      "startMs": 8191,
+      "endMs": 12310,
+      "cueMs": 21415
     },
     {
       "segmentId": "choices",
-      "phrase": "Les réglages reprennent les messages",
-      "startMs": 9698,
-      "endMs": 13926,
-      "cueMs": 36004
+      "phrase": "Les paramètres reprennent les messages",
+      "startMs": 9423,
+      "endMs": 13594,
+      "cueMs": 35877
     },
     {
       "segmentId": "choices",
       "phrase": "Les pages personnalisées peuvent aussi",
-      "startMs": 14314,
-      "endMs": 16866,
-      "cueMs": 40618
+      "startMs": 14282,
+      "endMs": 16320,
+      "cueMs": 40728
     },
     {
       "segmentId": "leaders",
       "phrase": "Activez cette option seulement après",
-      "startMs": 8070,
-      "endMs": 13726,
-      "cueMs": 52045
+      "startMs": 8046,
+      "endMs": 13897,
+      "cueMs": 51629
     },
     {
       "segmentId": "summary",
       "phrase": "les inscriptions et les jalons.",
-      "startMs": 7357,
-      "endMs": 8365,
-      "cueMs": 65958
+      "startMs": 6329,
+      "endMs": 7831,
+      "cueMs": 64621
     },
     {
       "segmentId": "create",
       "phrase": "Créons la copie",
-      "startMs": 315,
-      "endMs": 1419,
-      "cueMs": 73207
+      "startMs": 343,
+      "endMs": 1139,
+      "cueMs": 71685
     },
     {
       "segmentId": "create",
       "phrase": "Elle s’ouvre dans l’administration",
-      "startMs": 1950,
-      "endMs": 4976,
-      "cueMs": 74843
+      "startMs": 1994,
+      "endMs": 5877,
+      "cueMs": 73335
     },
     {
       "segmentId": "create",
-      "phrase": "Vérifions ses réglages",
-      "startMs": 5568,
-      "endMs": 6758,
-      "cueMs": 78460
+      "phrase": "Vérifions ses paramètres",
+      "startMs": 6674,
+      "endMs": 7862,
+      "cueMs": 78015
     },
     {
       "segmentId": "copied-details",
       "phrase": "ouvrons leur liste dans cette nouvelle édition",
-      "startMs": 14705,
-      "endMs": 17601,
-      "cueMs": 104116
+      "startMs": 13335,
+      "endMs": 16219,
+      "cueMs": 101831
     },
     {
       "segmentId": "leader-emails",
       "phrase": "Ouvrons le message réellement arrivé",
-      "startMs": 4941,
-      "endMs": 7824,
-      "cueMs": 112705
+      "startMs": 5095,
+      "endMs": 8760,
+      "cueMs": 110481
     },
     {
       "segmentId": "result",
       "phrase": "La duplication accélère la préparation",
-      "startMs": 7542,
-      "endMs": 13196,
-      "cueMs": 134687
+      "startMs": 8794,
+      "endMs": 14856,
+      "cueMs": 134412
     }
   ]
 }

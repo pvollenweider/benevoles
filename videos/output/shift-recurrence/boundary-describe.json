@@ -1,0 +1,12 @@
+{
+  "anchor": "Pour le poste, écrivons Caisse et accueil. Le texte sous le",
+  "windowStart": 3.2940000000000005,
+  "result": {
+    "found": true,
+    "startSeconds": 17.67,
+    "wordsHeard": "Pour le poste écrivons caisse et accueil. Le texte sous le"
+  },
+  "onset": 20.964000000000002,
+  "proposedCut": 20.875708500000002,
+  "note": "Proposal only; recut then independently audit before capture"
+}

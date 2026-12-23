@@ -1,34 +1,42 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-11-16T21:33:39.613Z",
-  "videoSha256": "86a4bcb42c4580809057d00a4eeb12006123685b94cf05d3d83fc764791365a7",
+  "reviewedAt": "2026-12-23T13:53:30.989Z",
+  "videoSha256": "2508cf1d55be408680bf97727e7121463d5d832e8a783969b1069fe951a97942",
   "promptSha256": "2d9178611c5e6d56f41f3a1a5befcf812003cce108e1327d4ca429cbbd873b3a",
-  "clipSha256": "502978d8baa32ac759c4b728107708dd6767165983837359c1b64ee49b2c9219",
+  "clipSha256": "47c0e01bfe96f55b6c6b1578a58c68193075df11c71a1ca2248bce4d849deac3",
   "scene": "sectors-result",
   "review": {
-    "heardOpening": "Votre événement est maintenant",
+    "heardOpening": "Votre événement est maintenant organisé par secteurs.",
     "checkpoints": [
       {
         "spokenSeconds": 0.5,
-        "spoken": "Votre événement est maintenant organisé par secteurs",
-        "visibleSeconds": 0.5,
-        "visible": "Affichage des créneaux organisés par secteurs (Parking, Backline Scène)",
+        "spoken": "Votre événement est maintenant organisé par secteurs.",
+        "visibleSeconds": 2.5,
+        "visible": "Affichage de la page Créneaux où les postes sont regroupés par secteurs (Parking, Backline Scène).",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 3,
+        "spokenSeconds": 3.3,
         "spoken": "Créez d'abord les secteurs, ajoutez-y les postes",
-        "visibleSeconds": 3,
-        "visible": "Écran stable montrant la structure par secteurs et l'option 'Gérer les secteurs et postes'",
+        "visibleSeconds": 3.5,
+        "visible": "Écran récapitulatif des créneaux organisés par secteurs et postes.",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 11.5,
-        "spoken": "voyez la vidéo sur les responsables de secteur",
-        "visibleSeconds": 11.5,
-        "visible": "Écran stable de fin de vidéo renvoyant vers un autre tutoriel",
+        "spokenSeconds": 8,
+        "spoken": "suivez chaque secteur avec son filtre.",
+        "visibleSeconds": 8,
+        "visible": "Boutons 'Filtre' et 'Gérer les secteurs et postes' présents au-dessus du planning.",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 10.5,
+        "spoken": "voyez la vidéo sur les responsables de secteur.",
+        "visibleSeconds": 11,
+        "visible": "Écran de conclusion stable sur la vue d'ensemble des créneaux.",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +45,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix masculine claire, posée et professionnelle avec une légère musique d'ambiance en fond."
+      "observation": "Voix de synthèse masculine claire, posée et parfaitement audible, débit régulier."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

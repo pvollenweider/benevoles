@@ -1,6 +1,6 @@
-# SECTORS — READY, not published
+# SECTORS — READY, published
 
-Product build: `fdbc0758d` (origin/main). Fresh seed. New voice in one pass, recut on silences. Reviewed on 2026-12-23. NOT published: publication follows the database switch.
+Product build: `fdbc0758d` (origin/main). Fresh seed. New voice in one pass, recut on silences. Reviewed on 2026-12-23. Published on 2026-12-23; the online files match the local ones.
 
 - First voice rejected: « dans Créneaux » heard as « d'un créneau » twice. Whole Puck voice regenerated.
 - One audiovisual flag in 11 scenes: the address bar is outside the frame, as in every video. The sentence is true.

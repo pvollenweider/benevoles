@@ -1,0 +1,21 @@
+{
+  "model": "gemini-3.8-flash",
+  "promptVersion": 2,
+  "auditedAt": "2026-12-23T11:49:48.609Z",
+  "revalidatedAt": "2026-12-23T11:49:48.610Z",
+  "source": "actual final MP4 audio",
+  "videoSha256": "69941fdc6a1b010b470a6188df1ec19961594e3af14e5fece436c279f08bf91e",
+  "note": "Independent multilingual ASR evidence, reused only for identical audio/text and audit instructions; not a full audiovisual or voice-quality validation",
+  "segments": [
+    {
+      "id": "r-year",
+      "audioSha256": "388901aa0a0f166ccb0f920df5d7f473451e06440e1a887f79899e5796f0e16e",
+      "recognized": "Nicolas voit tout de suite les samedis qui manque de monde et il exporte les heures de chacun pour le rapport annuel.",
+      "expected": "Nicolas voit tout de suite les samedis qui manquent de monde. Et il exporte les heures de chacun pour le rapport annuel.",
+      "wordErrorRate": 0.045454545454545456,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    }
+  ]
+}

@@ -1,6 +1,6 @@
-# SHIFT_RECURRENCE — READY, not published
+# SHIFT_RECURRENCE — READY, published
 
-Product build: `fdbc0758d` (origin/main). Fresh seed for the take. Narrated and reviewed on 2026-12-23. NOT published: publication follows the database switch.
+Product build: `fdbc0758d` (origin/main). Fresh seed for the take. Narrated and reviewed on 2026-12-23. Published on 2026-12-23; the online files match the local ones.
 
 - First take rejected: the « Épicerie » template now covers a year while the narration says thirteen weeks. The fixture sets the season back to 13 weeks (`SEASON_DAYS`).
 - Final take: 0 audiovisual flag in 8 scenes; ASR of the MP4 0-5 %. Frames show « Répéter un créneau », the three rhythms, day-first dates, and the season from 28.12.2026 to 28.03.2027.

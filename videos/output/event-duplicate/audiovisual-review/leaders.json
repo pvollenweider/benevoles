@@ -1,34 +1,34 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-12T01:24:07.193Z",
-  "videoSha256": "22900478a697f7eeecdb4aa42ddeb22c69c41fd4b487755fa372fe7a8f3f0c1a",
+  "reviewedAt": "2026-12-23T12:29:17.266Z",
+  "videoSha256": "03f39a553762c8035da370843393877328acc5faae065354ab158f3d83141d5e",
   "promptSha256": "a646367072c8cd4d178e02b53d1ea24b699b415f1fa8111af8bfbd18a53b15e2",
-  "clipSha256": "ea0138ea8c065206c3b80cf0260e40080c3060383dc456c9697a00fbe5b7ebca",
+  "clipSha256": "a587b25a31a00edee3b096de3bae3307e8d8260f3082cbcc5829701a139ee692",
   "scene": "leaders",
   "review": {
     "heardOpening": "Les responsables de secteur sont volontairement décochés",
     "checkpoints": [
       {
-        "spokenSeconds": 0.6,
+        "spokenSeconds": 0.5,
         "spoken": "Les responsables de secteur sont volontairement décochés au départ",
-        "visibleSeconds": 0,
-        "visible": "La case à cocher 'Les responsables de secteur' est visible et décochée",
+        "visibleSeconds": 0.5,
+        "visible": "La case « Les responsables de secteur » est visible et décochée dans la liste des éléments à copier",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 4.5,
-        "spoken": "car les reprendre déclenche immédiatement un email avec un nouveau lien personnel",
-        "visibleSeconds": 0,
-        "visible": "Sous l'option, la mention indique '2 responsables : chacun reçoit tout de suite un email avec son lien pour la copie'",
+        "spokenSeconds": 3.4,
+        "spoken": "car les reprendre déclenche immédiatement un email avec un nouveau lien personnel.",
+        "visibleSeconds": 3.4,
+        "visible": "Mention sous la case : « 2 responsables : chacun reçoit tout de suite un email avec son lien pour la copie. »",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 8.5,
-        "spoken": "Activez cette option seulement après avoir vérifié",
-        "visibleSeconds": 11.2,
-        "visible": "Le curseur coche la case 'Les responsables de secteur'",
+        "spokenSeconds": 7.8,
+        "spoken": "Activez cette option seulement après avoir vérifié que ces personnes gardent leur responsabilité",
+        "visibleSeconds": 7.5,
+        "visible": "Mise en évidence par un repère circulaire sur la case à cocher des responsables de secteur",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +37,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix claire, posée et bien synchronisée avec l'action à l'écran."
+      "observation": "Voix off posée, claire et parfaitement audible, sans bruit parasite."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

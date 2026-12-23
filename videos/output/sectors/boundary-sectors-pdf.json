@@ -1,12 +1,12 @@
 {
   "anchor": "Le planning imprimé suit le même ordre. Dans Documents, ouvrons l'export",
-  "windowStart": 81.297,
+  "windowStart": 98.35,
   "result": {
     "found": true,
-    "startSeconds": 30.28,
-    "wordsHeard": "Le"
+    "startSeconds": 14.9,
+    "wordsHeard": "Le planning imprimé suit le même ordre. Dans documents, ouvrons l'export"
   },
-  "onset": 111.577,
-  "proposedCut": 111.29675,
+  "onset": 113.25,
+  "proposedCut": 113.349646,
   "note": "Proposal only; recut then independently audit before capture"
 }

@@ -1,43 +1,45 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-11-16T20:14:54.398Z",
-  "videoSha256": "03c35f8c1df5ae58d1b180b280352fed257ff898864da5b3efd135294d83686a",
+  "reviewedAt": "2026-12-23T13:10:51.007Z",
+  "videoSha256": "fa46ebb350bc2e343204ee64cec5fe5030208b9665d52765908979ed2540180d",
   "promptSha256": "308954e0b025867466f44d3868217b7c77cdcd1dc5f04a787906f7d0952348d2",
-  "clipSha256": "5080e1c8a1114369847760c6834f5f3443aa61a690baa0f474b4707231f8ba12",
+  "clipSha256": "99522e3f04c9e001344e7096b55acc7fe118ed376f6e8de7cf31192a08417d02",
   "scene": "event-switch",
   "review": {
     "heardOpening": "Les trois cases que nous venons de voir",
     "checkpoints": [
       {
-        "spokenSeconds": 8.8,
-        "spoken": "Décochons Rappels automatiques et attendons l'enregistrement",
-        "visibleSeconds": 10.2,
-        "visible": "La case « Rappels automatiques » est décochée",
-        "sync": "aligned",
-        "severity": "none"
+        "spokenSeconds": 10.4,
+        "spoken": "Décochons Rappels automatiques et attendons l'enregistrement.",
+        "visibleSeconds": 10.4,
+        "visible": "La case « Rappels automatiques » reste cochée, aucune interaction n'a lieu à l'écran",
+        "sync": "missing",
+        "severity": "major"
       },
       {
-        "spokenSeconds": 13,
-        "spoken": "Réactivons-les pour poursuivre notre exemple",
-        "visibleSeconds": 13.2,
-        "visible": "La case « Rappels automatiques » est recochée",
-        "sync": "aligned",
-        "severity": "none"
+        "spokenSeconds": 14.8,
+        "spoken": "Réactivons-les pour poursuivre notre exemple.",
+        "visibleSeconds": 15,
+        "visible": "Aucune action de réactivation visible puisque la case n'avait pas été décochée",
+        "sync": "missing",
+        "severity": "minor"
       },
       {
-        "spokenSeconds": 18.2,
-        "spoken": "Regardons maintenant notre événement en brouillon",
-        "visibleSeconds": 18,
-        "visible": "Affichage de l'aperçu de l'événement « Atelier en brouillon » avec le bouton Publier",
+        "spokenSeconds": 20.2,
+        "spoken": "Regardons maintenant notre événement en brouillon.",
+        "visibleSeconds": 20.2,
+        "visible": "Affichage de la page de l'événement « Atelier en brouillon » avec le bouton Publier",
         "sync": "aligned",
         "severity": "none"
       }
     ],
-    "issues": [],
+    "issues": [
+      "Entre 00:10 et 00:17, l'action annoncée de décocher puis réactiver la case « Rappels automatiques » n'est pas réalisée à l'écran."
+    ],
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix claire, posée et bien articulée, parfaitement synchronisée avec les actions."
+      "observation": "Voix off posée, claire et fluide."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

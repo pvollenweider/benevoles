@@ -1,0 +1,12 @@
+{
+  "anchor": "Finalement, la caisse a besoin de trois personnes. Modifier à partir",
+  "windowStart": 55.331,
+  "result": {
+    "found": true,
+    "startSeconds": 21.04,
+    "wordsHeard": "Finalement"
+  },
+  "onset": 76.37100000000001,
+  "proposedCut": 76.4567295,
+  "note": "Proposal only; recut then independently audit before capture"
+}

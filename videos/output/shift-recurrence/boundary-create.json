@@ -1,0 +1,12 @@
+{
+  "anchor": "Créons les créneaux. La permanence rejoint la liste Permanences récurrentes, avec",
+  "windowStart": 48.175,
+  "result": {
+    "found": true,
+    "startSeconds": 13.4,
+    "wordsHeard": "Créons les créneaux. La permanence rejoint la liste Permanences récurrentes, avec"
+  },
+  "onset": 61.574999999999996,
+  "proposedCut": 61.675229,
+  "note": "Proposal only; recut then independently audit before capture"
+}

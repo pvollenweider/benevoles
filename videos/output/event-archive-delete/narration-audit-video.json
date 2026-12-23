@@ -1,15 +1,15 @@
 {
   "model": "gemini-3.8-flash",
   "promptVersion": 2,
-  "auditedAt": "2026-10-12T01:27:42.630Z",
-  "revalidatedAt": "2026-10-12T01:27:42.632Z",
+  "auditedAt": "2026-12-23T13:28:01.287Z",
+  "revalidatedAt": "2026-12-23T13:28:01.288Z",
   "source": "actual final MP4 audio",
-  "videoSha256": "2d9a500e8a823bb33e2bf33e6d39aafe9dd78888fe625dddc65be145edb74320",
+  "videoSha256": "82f19aa57107b827a45f465304a1448488aa6cedb95b2a4fc6391cbd6dd0211c",
   "note": "Independent multilingual ASR evidence, reused only for identical audio/text and audit instructions; not a full audiovisual or voice-quality validation",
   "segments": [
     {
       "id": "welcome",
-      "audioSha256": "165c5882f1dd59edd2d424e1febe9097d7ebac0a490ec6866edd20fed7a54b79",
+      "audioSha256": "68d90b6f2786ae8cd70c62b667f793975777e2d32179425ecfc30d8fafc627bf",
       "recognized": "Fermer les inscriptions, archiver et supprimer répondent à trois besoins différents. Fermer bloque seulement les nouvelles inscriptions. Archiver retire l'événement du public tout en gardant ses données consultables. Supprimer efface définitivement l'édition.",
       "expected": "Fermer les inscriptions, archiver et supprimer répondent à trois besoins différents. Fermer bloque seulement les nouvelles inscriptions. Archiver retire l’événement du public tout en gardant ses données consultables. Supprimer efface définitivement l’édition.",
       "wordErrorRate": 0,
@@ -19,7 +19,7 @@
     },
     {
       "id": "prepare",
-      "audioSha256": "0e237ae1c06c1bc11526a3e136af1e55bd9577c3b7103e2e9863bd3b24e37732",
+      "audioSha256": "8346e4db6ad975e888459fe39cf6c4a7062aa4391489d789f5a2e19c8f4c9fa1",
       "recognized": "Pour cette démonstration, nous travaillons sur une copie jetable de l'ancienne édition. Dans la vraie vie, vérifiez d'abord les inscriptions, les invitations, le journal et les rapports. Si des bénévoles doivent être prévenus, annulez les créneaux avant l'archivage.",
       "expected": "Pour cette démonstration, nous travaillons sur une copie jetable de l’ancienne édition. Dans la vraie vie, vérifiez d’abord les inscriptions, les invitations, le journal et les rapports. Si des bénévoles doivent être prévenus, annulez les créneaux avant l’archivage.",
       "wordErrorRate": 0,
@@ -29,9 +29,9 @@
     },
     {
       "id": "archive",
-      "audioSha256": "a9330a69e63ed1b76d93c1a0d9a09cb2a8e41d1703259f1f701ed0e37ee67445",
-      "recognized": "Le bouton archiver demande une confirmation claire. Après validation, la page publique disparaît mais l'équipe garde accès au planning, aux inscriptions, aux rapports et au journal. On peut donc conserver l'historique sans laisser croire que l'événement accepte encore du monde.",
-      "expected": "Le bouton Archiver demande une confirmation claire. Après validation, la page publique disparaît, mais l’équipe garde accès au planning, aux inscriptions, aux rapports et au journal. On peut donc conserver l’historique sans laisser croire que l’événement accepte encore du monde.",
+      "audioSha256": "8edc9faf556717f16b8cd4bfee959840d8ea72bc6e70ff10a62b02231f7d42b5",
+      "recognized": "Le bouton Archiver demande une confirmation claire. Après validation, la page d'inscription disparaît. Mais l'équipe garde accès au planning, aux inscriptions, aux rapports et au journal. On peut donc conserver l'historique sans laisser croire que l'événement accepte encore du monde.",
+      "expected": "Le bouton Archiver demande une confirmation claire. Après validation, la page d’inscription disparaît, mais l’équipe garde accès au planning, aux inscriptions, aux rapports et au journal. On peut donc conserver l’historique sans laisser croire que l’événement accepte encore du monde.",
       "wordErrorRate": 0,
       "needsReview": false,
       "unexpectedInstructions": [],
@@ -39,8 +39,8 @@
     },
     {
       "id": "delete-open",
-      "audioSha256": "40902e677278552effa8d1defc0a6406192f381ad01533ddcf1fb5f40735e5a1",
-      "recognized": "La suppression définitive n'apparaît qu'après archivage et seulement pour un propriétaire de l'organisation. Le récapitulatif indique précisément combien de créneaux, d'inscriptions et d'invitations vont disparaître. Les membres du pool, eux, sont conservés.",
+      "audioSha256": "e7f3fc17dd211031e429e3d80352289d1364c5b5d5bf5b022b8785da235aeda1",
+      "recognized": "La suppression définitive n'apparaît qu'après archivage, et seulement pour un propriétaire de l'organisation. Le récapitulatif indique précisément combien de créneaux, d'inscriptions et d'invitations vont disparaître. Les membres du pool, eux, sont conservés.",
       "expected": "La suppression définitive n’apparaît qu’après archivage et seulement pour un propriétaire de l’organisation. Le récapitulatif indique précisément combien de créneaux, d’inscriptions et d’invitations vont disparaître. Les membres du pool, eux, sont conservés.",
       "wordErrorRate": 0,
       "needsReview": false,
@@ -49,7 +49,7 @@
     },
     {
       "id": "backup",
-      "audioSha256": "5fe58e9c8f0ac5bf208f55b3d069b8ef2fb17b6d2c656d7bb1ad50310b83ae80",
+      "audioSha256": "526f40c05af23157a1a2883bf33eea547364f33660025ee491b4641ac8e2dec8",
       "recognized": "Avant d'aller plus loin, ouvrez l'export PDF. Il contient le planning, le récapitulatif par poste et la liste des bénévoles. Enregistrez-le si l'association doit garder une archive opérationnelle ou répondre plus tard à une question sur cette édition.",
       "expected": "Avant d’aller plus loin, ouvrez l’export PDF. Il contient le planning, le récapitulatif par poste et la liste des bénévoles. Enregistrez-le si l’association doit garder une archive opérationnelle ou répondre plus tard à une question sur cette édition.",
       "wordErrorRate": 0,
@@ -59,7 +59,7 @@
     },
     {
       "id": "confirm",
-      "audioSha256": "56ee725c1c3aa70797e53a20d56e85709e988c65345ded551ff26b195b8f27f4",
+      "audioSha256": "1a06e80fac9ec2a2120a1e49f4745a5fdd5720c5259d9bd39b40b5d7b4b2cbbd",
       "recognized": "La confirmation renforcée demande de saisir le titre de l'événement. Tant qu'il ne correspond pas, le bouton reste indisponible. Une fois la suppression lancée, les liens personnels cessent de fonctionner et les données rattachées ne sont pas récupérables depuis l'application.",
       "expected": "La confirmation renforcée demande de saisir le titre de l’événement. Tant qu’il ne correspond pas, le bouton reste indisponible. Une fois la suppression lancée, les liens personnels cessent de fonctionner et les données rattachées ne sont pas récupérables depuis l’application.",
       "wordErrorRate": 0,
@@ -69,7 +69,7 @@
     },
     {
       "id": "result",
-      "audioSha256": "2ed0a41d688c5a0b8de3f1b0379e04beca08f2e78fcd2474a192945426c6d8eb",
+      "audioSha256": "ff94b36fdf6321f219afc42676100ee6488992389d176972a0e02c80c6e76bb4",
       "recognized": "L'événement disparaît de la liste après validation. Utilisez donc l'archivage comme état normal de fin de vie et réservez la suppression aux éditions de test, aux erreurs de création ou au cas où la conservation n'a plus de raison d'être.",
       "expected": "L’événement disparaît de la liste après validation. Utilisez donc l’archivage comme état normal de fin de vie, et réservez la suppression aux éditions de test, aux erreurs de création ou aux cas où la conservation n’a plus de raison d’être.",
       "wordErrorRate": 0.022727272727272728,

@@ -1,0 +1,12 @@
+{
+  "anchor": "Le bouton Archiver demande une confirmation claire. Après validation, la page",
+  "windowStart": 14.745999999999999,
+  "result": {
+    "found": true,
+    "startSeconds": 15.72,
+    "wordsHeard": "Le bouton archiver demande une confirmation claire"
+  },
+  "onset": 30.466,
+  "proposedCut": 30.61575,
+  "note": "Proposal only; recut then independently audit before capture"
+}

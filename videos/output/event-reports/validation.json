@@ -1,83 +1,83 @@
 {
   "id": "EVENT_REPORTS",
   "slug": "event-reports",
-  "validatedAt": "2026-10-16T11:53:13.087Z",
+  "validatedAt": "2026-12-23T13:44:27.884Z",
   "continuousNarration": true,
   "sentenceRevision": false,
   "narrationContentChecked": true,
   "voice": "Kore",
-  "captureMs": 336120,
+  "captureMs": 333760,
   "scenes": [
     {
       "id": "welcome",
-      "visualMs": 27543,
-      "audioMs": 27543,
-      "driftMs": 0
+      "visualMs": 23886,
+      "audioMs": 23885,
+      "driftMs": 1
     },
     {
       "id": "complete",
-      "visualMs": 27793,
-      "audioMs": 27790,
-      "driftMs": 3
+      "visualMs": 26820,
+      "audioMs": 26818,
+      "driftMs": 2
     },
     {
       "id": "day",
-      "visualMs": 26331,
-      "audioMs": 26329,
-      "driftMs": 2
+      "visualMs": 25853,
+      "audioMs": 25849,
+      "driftMs": 4
     },
     {
       "id": "role",
-      "visualMs": 25606,
-      "audioMs": 25604,
-      "driftMs": 2
-    },
-    {
-      "id": "individual",
-      "visualMs": 31964,
-      "audioMs": 31964,
+      "visualMs": 24266,
+      "audioMs": 24266,
       "driftMs": 0
     },
     {
+      "id": "individual",
+      "visualMs": 35340,
+      "audioMs": 35339,
+      "driftMs": 1
+    },
+    {
       "id": "attendance",
-      "visualMs": 29435,
-      "audioMs": 29433,
+      "visualMs": 26340,
+      "audioMs": 26338,
       "driftMs": 2
     },
     {
       "id": "contacts",
-      "visualMs": 28472,
-      "audioMs": 28472,
-      "driftMs": 0
+      "visualMs": 26543,
+      "audioMs": 26539,
+      "driftMs": 4
     },
     {
       "id": "answers",
-      "visualMs": 32455,
-      "audioMs": 32454,
-      "driftMs": 1
+      "visualMs": 33203,
+      "audioMs": 33201,
+      "driftMs": 2
     },
     {
       "id": "print",
-      "visualMs": 30358,
-      "audioMs": 30352,
-      "driftMs": 6
+      "visualMs": 30727,
+      "audioMs": 30725,
+      "driftMs": 2
     },
     {
       "id": "result",
-      "visualMs": 28862,
-      "audioMs": 28859,
-      "driftMs": 3
+      "visualMs": 28969,
+      "audioMs": 28961,
+      "driftMs": 8
     }
   ],
-  "anchorsChecked": 20,
+  "anchorsChecked": 21,
   "music": {
-    "voicedWindows": 281,
-    "musicOnlyWindows": 20,
-    "smallestGapLu": 14.8,
-    "largestGapLu": 19.3,
-    "quietestMusicOnlyLufs": -34,
-    "loudestMusicOnlyLufs": -32.3,
-    "medianVoiceLufs": -16.2
+    "voicedWindows": 277,
+    "musicOnlyWindows": 26,
+    "smallestGapLu": 14.5,
+    "largestGapLu": 19.2,
+    "quietestMusicOnlyLufs": -34.4,
+    "loudestMusicOnlyLufs": -32.5,
+    "medianVoiceLufs": -16.3
   },
   "issues": []
 }

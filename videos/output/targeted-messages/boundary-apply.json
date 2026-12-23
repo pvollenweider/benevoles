@@ -1,0 +1,12 @@
+{
+  "anchor": "De retour dans le message, voici une première version écrite à",
+  "windowStart": 137.529,
+  "result": {
+    "found": true,
+    "startSeconds": 20.9,
+    "wordsHeard": "De retour dans le message, voici une première version écrite à"
+  },
+  "onset": 158.429,
+  "proposedCut": 158.166875,
+  "note": "Proposal only; recut then independently audit before capture"
+}

@@ -1,0 +1,10 @@
+{
+  "auditedAt": "2026-12-23T11:50:07.387Z",
+  "model": "gemini-3.8-flash",
+  "videoSha256": "69941fdc6a1b010b470a6188df1ec19961594e3af14e5fece436c279f08bf91e",
+  "audioSha256": "8b22bd732bf87056f684584947285278d2b1293b9e3429813cde001f9cbce49f",
+  "recognized": "Votre association n'a pas un grand jour par an, elle ouvre chaque samedi. Au Repair Café de Montvers, l'accueil et les réparateurs se relaient un samedi sur deux, toute l'année. Nicolas refaisait le planning chaque mois. Plus maintenant. Une fois pour toute la saison. Il part du modèle Repair Café, la saison se crée d'un coup, déjà remplie de permanences, et les jours fériés sont sautés tout seul. Et les bénévoles, ils s'y retrouvent ? Ils ouvrent le lien, un bouton par mois, les dates les unes sous les autres. Sarah prend trois samedis d'un coup, en une seule inscription. Sur sa page Mes inscriptions, elle retrouve toutes ses dates, et son agenda se met à jour tout seul. Un rappel part avant chaque permanence. Et en fin d'année ? Nicolas voit tout de suite les samedis qui manquent de monde, et il exporte les heures de chacun pour le rapport annuel. Un repair café ? Une épicerie ? Un café associatif ? Décrivez votre permanence une fois. Essayez Benevole.app. Demandez votre espace sur benevole.app.",
+  "registerTokens": [],
+  "subtitleRegisterTokens": [],
+  "note": "Unconstrained entire final soundtrack; register matches require context review, music vocals must be compared with narration-only audio"
+}

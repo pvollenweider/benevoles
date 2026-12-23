@@ -1,34 +1,42 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-11-16T20:15:10.329Z",
-  "videoSha256": "03c35f8c1df5ae58d1b180b280352fed257ff898864da5b3efd135294d83686a",
-  "promptSha256": "cee914f28c8a8c07a1fc45917be19dff396e4684b69236431a590a97d30c9341",
-  "clipSha256": "fa67c933b79c4c06dc21154f3d8f3e314130c426cfe54c261dc68d80ee4ea0d6",
+  "reviewedAt": "2026-12-23T13:11:19.214Z",
+  "videoSha256": "fa46ebb350bc2e343204ee64cec5fe5030208b9665d52765908979ed2540180d",
+  "promptSha256": "563646844c7f6368629d04449a42360aa45c4578989301e61d126e2fd6efb08d",
+  "clipSha256": "ad105d92fd416eb2c714ded306e54a7a9bd588c867c9c63b7769106f7d40d1bf",
   "scene": "timing",
   "review": {
     "heardOpening": "Les rappels partent autour de deux jours avant",
     "checkpoints": [
       {
-        "spokenSeconds": 1.2,
-        "spoken": "Les rappels partent autour de deux jours avant, autour de la veille, puis entre deux et quatre heures avant le début du créneau.",
-        "visibleSeconds": 0.5,
-        "visible": "Page des paramètres des emails avec les options Rappel J-2, Rappel J-1 et Rappel du jour cochées",
-        "sync": "aligned",
-        "severity": "none"
-      },
-      {
-        "spokenSeconds": 14.1,
-        "spoken": "Voici les trois emails réellement reçus pour nos trois échéances",
+        "spokenSeconds": 14.8,
+        "spoken": "Voici le rappel reçu deux jours avant.",
         "visibleSeconds": 14.5,
-        "visible": "Affichage des emails reçus (Aline à J-2, Nicolas à J-1 et Léa le jour même)",
+        "visible": "Affichage de l'email de rappel J-2 pour Aline avec le poste, l'horaire et le lieu de rendez-vous.",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 18.2,
-        "spoken": "chacun retrouve son horaire local, le point de rendez-vous et les informations utiles à son poste.",
-        "visibleSeconds": 18,
-        "visible": "Email affichant l'horaire, la mission, le lieu (Stand d'information), le contact et la consigne à savoir",
+        "spokenSeconds": 22.4,
+        "spoken": "Voici le rappel reçu la veille. Il confirme le lieu et l’heure de début.",
+        "visibleSeconds": 22.3,
+        "visible": "Affichage de l'email de rappel pour Nicolas avec la mention « C'est demain ! », l'heure et le lieu.",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 27.8,
+        "spoken": "Voici le rappel du jour même.",
+        "visibleSeconds": 27.5,
+        "visible": "Affichage de l'email de rappel pour Léa avec « C'est aujourd'hui » et l'horaire.",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 31,
+        "spoken": "le bouton Mes inscriptions ouvre la page commune à toute l’organisation.",
+        "visibleSeconds": 30,
+        "visible": "Bouton bleu « Mes inscriptions » visible au centre de l'email avec la mention de confidentialité en dessous.",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +45,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix claire, posée et bien synchronisée avec le défilement des emails reçus."
+      "observation": "Voix off féminine claire, posée et bien synchronisée avec les changements d'écrans."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

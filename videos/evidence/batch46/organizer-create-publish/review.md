@@ -1,6 +1,6 @@
-# EVENT_CREATE_PUBLISH_OVERVIEW — READY, not published
+# EVENT_CREATE_PUBLISH_OVERVIEW — READY, published
 
-Product build: `fdbc0758d` (origin/main). Fresh seed for the take. Narrated and reviewed on 2026-12-23. NOT published: publication follows the database switch.
+Product build: `fdbc0758d` (origin/main). Fresh seed for the take. Narrated and reviewed on 2026-12-23. Published on 2026-12-23; the online files match the local ones.
 
 - Narration text unchanged, new Kore voice in one pass, recut on silences. First take stopped: the import scene overran by 1,024 ms; its confirmation is cued earlier.
 - Final take: ASR 0-5 %. One audiovisual flag in 14 scenes, disproved: in `preview`, « Choisissez un créneau » starts at 5.1 s and the click is at 5.6 s.

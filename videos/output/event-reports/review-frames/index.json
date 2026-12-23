@@ -1,370 +1,370 @@
 {
   "video": "event-reports",
-  "source": "/private/tmp/codex-video/videos/output/event-reports/event-reports.mp4",
-  "sourceSha256": "86c151c6935a101a5001b46c068475ced7f2edc6fe4924e5a34ef8f6502cd8b0",
+  "source": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/event-reports.mp4",
+  "sourceSha256": "e535b093ddd830b4f095fd8a7213f7c27b9f1372d88ad63f81f46ee6c48f0638",
   "capturePurpose": "narration-timed",
-  "extractedAt": "2026-10-16T11:21:32.446Z",
+  "extractedAt": "2026-12-23T13:47:22.734Z",
   "note": "Six actual MP4 frames per scene, including chapter start, midpoint and end; not a full audiovisual verification",
   "frames": [
     {
       "scene": "welcome",
-      "fraction": 0.021784119376974186,
-      "seconds": 2.039,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/welcome-2.png"
+      "fraction": 0.025119316754584276,
+      "seconds": 1.995,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/welcome-3.png"
     },
     {
       "scene": "welcome",
       "fraction": 0.25,
-      "seconds": 8.32475,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/welcome-25.png"
+      "seconds": 7.3665,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/welcome-25.png"
     },
     {
       "scene": "welcome",
       "fraction": 0.45,
-      "seconds": 13.833350000000001,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/welcome-45.png"
+      "seconds": 12.1437,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/welcome-45.png"
     },
     {
       "scene": "welcome",
       "fraction": 0.6,
-      "seconds": 17.9648,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/welcome-60.png"
+      "seconds": 15.726600000000001,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/welcome-60.png"
     },
     {
       "scene": "welcome",
       "fraction": 0.85,
-      "seconds": 24.85055,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/welcome-85.png"
+      "seconds": 21.6981,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/welcome-85.png"
     },
     {
       "scene": "welcome",
-      "fraction": 0.989107940311513,
-      "seconds": 28.682,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/welcome-end.png"
+      "fraction": 0.9874403416227079,
+      "seconds": 24.981,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/welcome-end.png"
     },
     {
       "scene": "complete",
-      "fraction": 0.02158816968301371,
-      "seconds": 31.841,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/complete-2.png"
+      "fraction": 0.02237136465324385,
+      "seconds": 28.14,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/complete-2.png"
     },
     {
       "scene": "complete",
       "fraction": 0.25,
-      "seconds": 38.18925,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/complete-25.png"
+      "seconds": 34.245,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/complete-25.png"
     },
     {
       "scene": "complete",
       "fraction": 0.45,
-      "seconds": 43.74785,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/complete-45.png"
+      "seconds": 39.609,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/complete-45.png"
     },
     {
       "scene": "complete",
       "fraction": 0.6,
-      "seconds": 47.9168,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/complete-60.png"
+      "seconds": 43.632,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/complete-60.png"
     },
     {
       "scene": "complete",
       "fraction": 0.85,
-      "seconds": 54.865050000000004,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/complete-85.png"
+      "seconds": 50.337,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/complete-85.png"
     },
     {
       "scene": "complete",
-      "fraction": 0.9892059151584931,
-      "seconds": 58.734,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/complete-end.png"
+      "fraction": 0.9888143176733781,
+      "seconds": 54.06,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/complete-end.png"
     },
     {
       "scene": "day",
-      "fraction": 0.022786829212715052,
-      "seconds": 65.945,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/day-2.png"
+      "fraction": 0.02320813832050439,
+      "seconds": 61.379,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/day-2.png"
     },
     {
       "scene": "day",
       "fraction": 0.25,
-      "seconds": 71.92775,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/day-25.png"
+      "seconds": 67.24225,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/day-25.png"
     },
     {
       "scene": "day",
       "fraction": 0.45,
-      "seconds": 77.19395,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/day-45.png"
+      "seconds": 72.41285,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/day-45.png"
     },
     {
       "scene": "day",
       "fraction": 0.6,
-      "seconds": 81.1436,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/day-60.png"
+      "seconds": 76.2908,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/day-60.png"
     },
     {
       "scene": "day",
       "fraction": 0.85,
-      "seconds": 87.72635000000001,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/day-85.png"
+      "seconds": 82.75405,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/day-85.png"
     },
     {
       "scene": "day",
-      "fraction": 0.9886065853936424,
-      "seconds": 91.376,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/day-end.png"
+      "fraction": 0.9883959308397479,
+      "seconds": 86.332,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/day-end.png"
     },
     {
       "scene": "role",
-      "fraction": 0.02343200812309615,
-      "seconds": 94.535,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/role-2.png"
+      "fraction": 0.02472595400972554,
+      "seconds": 93.624,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/role-2.png"
     },
     {
       "scene": "role",
       "fraction": 0.25,
-      "seconds": 100.3365,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/role-25.png"
+      "seconds": 99.0905,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/role-25.png"
     },
     {
       "scene": "role",
       "fraction": 0.45,
-      "seconds": 105.4577,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/role-45.png"
+      "seconds": 103.94369999999999,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/role-45.png"
     },
     {
       "scene": "role",
       "fraction": 0.6,
-      "seconds": 109.29860000000001,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/role-60.png"
+      "seconds": 107.5836,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/role-60.png"
     },
     {
       "scene": "role",
       "fraction": 0.85,
-      "seconds": 115.7001,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/role-85.png"
+      "seconds": 113.65010000000001,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/role-85.png"
     },
     {
       "scene": "role",
-      "fraction": 0.988283995938452,
-      "seconds": 119.241,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/role-end.png"
+      "fraction": 0.9876370229951372,
+      "seconds": 116.99,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/role-end.png"
     },
     {
       "scene": "individual",
-      "fraction": 0.018771117507195595,
-      "seconds": 126.49,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/individual-2.png"
+      "fraction": 0.01697792869269949,
+      "seconds": 124.229,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/individual-2.png"
     },
     {
       "scene": "individual",
       "fraction": 0.25,
-      "seconds": 133.881,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/individual-25.png"
+      "seconds": 132.464,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/individual-25.png"
     },
     {
       "scene": "individual",
       "fraction": 0.45,
-      "seconds": 140.2738,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/individual-45.png"
+      "seconds": 139.532,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/individual-45.png"
     },
     {
       "scene": "individual",
       "fraction": 0.6,
-      "seconds": 145.0684,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/individual-60.png"
+      "seconds": 144.833,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/individual-60.png"
     },
     {
       "scene": "individual",
       "fraction": 0.85,
-      "seconds": 153.05939999999998,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/individual-85.png"
+      "seconds": 153.668,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/individual-85.png"
     },
     {
       "scene": "individual",
-      "fraction": 0.9906144412464022,
-      "seconds": 157.554,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/individual-end.png"
+      "fraction": 0.9915110356536503,
+      "seconds": 158.669,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/individual-end.png"
     },
     {
       "scene": "attendance",
-      "fraction": 0.020383896721589943,
-      "seconds": 164.849,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/attendance-2.png"
+      "fraction": 0.022779043280182234,
+      "seconds": 166.038,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/attendance-2.png"
     },
     {
       "scene": "attendance",
       "fraction": 0.25,
-      "seconds": 171.60775,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/attendance-25.png"
+      "seconds": 172.023,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/attendance-25.png"
     },
     {
       "scene": "attendance",
       "fraction": 0.45,
-      "seconds": 177.49475,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/attendance-45.png"
+      "seconds": 177.291,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/attendance-45.png"
     },
     {
       "scene": "attendance",
       "fraction": 0.6,
-      "seconds": 181.91,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/attendance-60.png"
+      "seconds": 181.242,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/attendance-60.png"
     },
     {
       "scene": "attendance",
       "fraction": 0.85,
-      "seconds": 189.26875,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/attendance-85.png"
+      "seconds": 187.827,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/attendance-85.png"
     },
     {
       "scene": "attendance",
-      "fraction": 0.989808051639205,
-      "seconds": 193.384,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/attendance-end.png"
+      "fraction": 0.9886104783599089,
+      "seconds": 191.478,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/attendance-end.png"
     },
     {
       "scene": "contacts",
-      "fraction": 0.021073335206518686,
-      "seconds": 200.603,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/contacts-2.png"
+      "fraction": 0.02260482989865501,
+      "seconds": 198.807,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/contacts-2.png"
     },
     {
       "scene": "contacts",
       "fraction": 0.25,
-      "seconds": 207.121,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/contacts-25.png"
+      "seconds": 204.84275,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/contacts-25.png"
     },
     {
       "scene": "contacts",
       "fraction": 0.45,
-      "seconds": 212.81539999999998,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/contacts-45.png"
+      "seconds": 210.15135,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/contacts-45.png"
     },
     {
       "scene": "contacts",
       "fraction": 0.6,
-      "seconds": 217.08620000000002,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/contacts-60.png"
+      "seconds": 214.13279999999997,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/contacts-60.png"
     },
     {
       "scene": "contacts",
       "fraction": 0.85,
-      "seconds": 224.20420000000001,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/contacts-85.png"
+      "seconds": 220.76854999999998,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/contacts-85.png"
     },
     {
       "scene": "contacts",
-      "fraction": 0.9894633323967407,
-      "seconds": 228.175,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/contacts-end.png"
+      "fraction": 0.9886975850506725,
+      "seconds": 224.45,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/contacts-end.png"
     },
     {
       "scene": "answers",
-      "fraction": 0.01848713603450932,
-      "seconds": 232.579,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/answers-2.png"
+      "fraction": 0.01807065626600006,
+      "seconds": 228.912,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/answers-2.png"
     },
     {
       "scene": "answers",
       "fraction": 0.25,
-      "seconds": 240.09275,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/answers-25.png"
+      "seconds": 236.61275,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/answers-25.png"
     },
     {
       "scene": "answers",
       "fraction": 0.45,
-      "seconds": 246.58375,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/answers-45.png"
+      "seconds": 243.25335,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/answers-45.png"
     },
     {
       "scene": "answers",
       "fraction": 0.6,
-      "seconds": 251.452,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/answers-60.png"
+      "seconds": 248.2338,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/answers-60.png"
     },
     {
       "scene": "answers",
       "fraction": 0.85,
-      "seconds": 259.56575,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/answers-85.png"
+      "seconds": 256.53454999999997,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/answers-85.png"
     },
     {
       "scene": "answers",
-      "fraction": 0.9907564319827453,
-      "seconds": 264.134,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/answers-end.png"
+      "fraction": 0.990964671867,
+      "seconds": 261.215,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/answers-end.png"
     },
     {
       "scene": "print",
-      "fraction": 0.01976414783582581,
-      "seconds": 267.293,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/print-2.png"
+      "fraction": 0.019526800533732548,
+      "seconds": 264.384,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/print-2.png"
     },
     {
       "scene": "print",
       "fraction": 0.25,
-      "seconds": 274.2825,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/print-25.png"
+      "seconds": 271.46575,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/print-25.png"
     },
     {
       "scene": "print",
       "fraction": 0.45,
-      "seconds": 280.35409999999996,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/print-45.png"
+      "seconds": 277.61115,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/print-45.png"
     },
     {
       "scene": "print",
       "fraction": 0.6,
-      "seconds": 284.9078,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/print-60.png"
+      "seconds": 282.22020000000003,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/print-60.png"
     },
     {
       "scene": "print",
       "fraction": 0.85,
-      "seconds": 292.4973,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/print-85.png"
+      "seconds": 289.90195,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/print-85.png"
     },
     {
       "scene": "print",
-      "fraction": 0.990117926082087,
-      "seconds": 296.751,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/print-end.png"
+      "fraction": 0.9902365997331337,
+      "seconds": 294.211,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/print-end.png"
     },
     {
       "scene": "result",
-      "fraction": 0.02078858013997644,
-      "seconds": 301.129,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/result-2.png"
+      "fraction": 0.02071179536746177,
+      "seconds": 298.661,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/result-2.png"
     },
     {
       "scene": "result",
       "fraction": 0.25,
-      "seconds": 307.7445,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/result-25.png"
+      "seconds": 305.30325,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/result-25.png"
     },
     {
       "scene": "result",
       "fraction": 0.45,
-      "seconds": 313.5169,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/result-45.png"
+      "seconds": 311.09704999999997,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/result-45.png"
     },
     {
       "scene": "result",
       "fraction": 0.6,
-      "seconds": 317.8462,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/result-60.png"
+      "seconds": 315.4424,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/result-60.png"
     },
     {
       "scene": "result",
       "fraction": 0.85,
-      "seconds": 325.06170000000003,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/result-85.png"
+      "seconds": 322.68465000000003,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/result-85.png"
     },
     {
       "scene": "result",
-      "fraction": 0.9896057099300117,
-      "seconds": 329.091,
-      "file": "/private/tmp/codex-video/videos/output/event-reports/review-frames/result-end.png"
+      "fraction": 0.9896441023162691,
+      "seconds": 326.73,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/event-reports/review-frames/result-end.png"
     }
   ]
 }

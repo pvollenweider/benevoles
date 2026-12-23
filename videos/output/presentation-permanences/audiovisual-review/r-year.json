@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T12:11:47.156Z",
+  "videoSha256": "b92536363bbd97d2dd4456f222b61c2b09180b28f91aa11a14a2c160ccf6299d",
+  "promptSha256": "662ca1d80140974af263f63ea0643b6e11604befe1eb2c7134dfc96b4c93a98b",
+  "clipSha256": "a068b515c09e2c0f5a41dd4090846f55d8915fb009159c6e8216e77c26d7f9bb",
+  "scene": "r-year",
+  "review": {
+    "heardOpening": "Nicolas voit tout de suite les samedis",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0,
+        "spoken": "Nicolas voit tout de suite les samedis qui manquent de monde.",
+        "visibleSeconds": 0,
+        "visible": "Écran 'Où manque-t-il du monde ?' avec les créneaux à combler du samedi 20 février",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 3,
+        "spoken": "Et il exporte les heures de chacun",
+        "visibleSeconds": 3,
+        "visible": "Affichage de la page Membres et ouverture de la section 'Heures par bénévole, pour une période (CSV)' avec bouton Télécharger",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 4.5,
+        "spoken": "pour le rapport annuel.",
+        "visibleSeconds": 4.5,
+        "visible": "Lien et mention 'Bilan de l'activité bénévole [...] à télécharger pour vos rapports d'activité'",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix de récit féminine naturelle, calme, bien articulée et sans bruit de fond."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

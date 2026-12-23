@@ -1,0 +1,11 @@
+{
+  "checkedAt": "2026-12-23T13:03:43.319Z",
+  "scenario": "reminders-changes",
+  "exactEventTitles": [
+    "Atelier des rappels",
+    "Atelier en brouillon",
+    "Atelier sans rappels"
+  ],
+  "deletedMessages": [],
+  "preservedIds": []
+}

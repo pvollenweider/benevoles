@@ -1,26 +1,26 @@
 {
-  "receivedAt": "2026-11-16T20:27:31.403Z",
+  "receivedAt": "2026-12-23T13:38:58.746Z",
   "status": "completed",
   "usage": {
-    "total_tokens": 5578,
-    "total_input_tokens": 779,
+    "total_tokens": 5582,
+    "total_input_tokens": 794,
     "input_tokens_by_modality": [
       {
         "modality": "text",
-        "tokens": 779
+        "tokens": 794
       }
     ],
     "total_cached_tokens": 0,
-    "total_output_tokens": 4799,
+    "total_output_tokens": 4788,
     "output_tokens_by_modality": [
       {
         "modality": "audio",
-        "tokens": 4799
+        "tokens": 4788
       }
     ],
     "total_tool_use_tokens": 0,
     "total_thought_tokens": 0,
-    "initial_input_tokens": 779
+    "initial_input_tokens": 794
   },
   "steps": [
     {
@@ -28,7 +28,7 @@
       "content": [
         {
           "type": "audio",
-          "encodedLength": 12295720
+          "encodedLength": 12266348
         }
       ]
     }

@@ -1,34 +1,34 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-16T11:57:42.708Z",
-  "videoSha256": "f1cccbb5d152e31b841f71455562141317f529c7406e5fbed4a80cc545500a16",
+  "reviewedAt": "2026-12-23T13:20:33.845Z",
+  "videoSha256": "b2299c0e48199c7a86abc5be8fa37c665db4cd1ed6a62515f69631b00d5f2ffe",
   "promptSha256": "d755128be59b9fda0e88911458a262e8d3f363eb8bd3f8e6961abe17df548639",
-  "clipSha256": "c94308dcaf14cd645f5b956c017acf9087cd2221f0dcf24288f1d8b28db66a77",
+  "clipSha256": "c882dda7aac5d6ef5d51cd260f52206333d9932331330b4403bea27a140d3ad0",
   "scene": "count",
   "review": {
-    "heardOpening": "Le nombre affiché compte les personnes",
+    "heardOpening": "Le nombre affiché",
     "checkpoints": [
       {
-        "spokenSeconds": 5.5,
-        "spoken": "Une bénévole inscrite sur deux horaires reçoit un seul message",
-        "visibleSeconds": 4.5,
-        "visible": "Filtre sur Léa Giroud affichant deux créneaux distincts à la buvette",
+        "spokenSeconds": 5.4,
+        "spoken": "Une bénévole inscrite sur deux horaires reçoit un seul message pour cette audience",
+        "visibleSeconds": 2.5,
+        "visible": "Filtrage sur Léa Giroud affichant deux créneaux d'inscription différents pour la buvette",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 10.1,
-        "spoken": "Sans adresse email, une personne ne fait pas partie de cet envoi",
-        "visibleSeconds": 10,
-        "visible": "Ligne de Léa Morand visible sans adresse email renseignée",
+        "spokenSeconds": 13.6,
+        "spoken": "Une demande à valider n'est pas encore une confirmation",
+        "visibleSeconds": 13.5,
+        "visible": "Transition vers la page Messages avec sélection des destinataires",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 16.8,
+        "spokenSeconds": 17.5,
         "spoken": "Vérifier ce chiffre et le public choisi",
-        "visibleSeconds": 15,
-        "visible": "Onglet Communication affichant le nombre de destinataires et le filtre par poste",
+        "visibleSeconds": 16.5,
+        "visible": "Affichage de la mention '22 personnes recevront ce message' pour le poste Buvette",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +37,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix off masculine claire, fluide et bien posée, sans bruits parasites."
+      "observation": "Voix masculine calme, pédagogique et bien intelligible, sans bruit parasite."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

@@ -1,42 +1,50 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-16T11:59:01.452Z",
-  "videoSha256": "f1cccbb5d152e31b841f71455562141317f529c7406e5fbed4a80cc545500a16",
+  "reviewedAt": "2026-12-23T13:22:11.119Z",
+  "videoSha256": "b2299c0e48199c7a86abc5be8fa37c665db4cd1ed6a62515f69631b00d5f2ffe",
   "promptSha256": "0a19b0f6ba2a2e13d97068c778d9e6a037b15772ab183b12a1cf2cdb468f2755",
-  "clipSha256": "e62abdfaef65816cfb8963b9c8f75705d9b05fc7c9c456ff77dbefd4feb76a21",
+  "clipSha256": "cd94b5d94f9b692793990bbe6b99e7766a3594b2beeb34a8ca5f622aa8a654a9",
   "scene": "confirm",
   "review": {
     "heardOpening": "Le bouton d'envoi dans l'aperçu",
     "checkpoints": [
       {
-        "spokenSeconds": 2.5,
-        "spoken": "ouvre une seconde confirmation",
+        "spokenSeconds": 0,
+        "spoken": "Le bouton d'envoi dans l'aperçu ouvre une seconde confirmation.",
+        "visibleSeconds": 3.4,
+        "visible": "Clic sur 'Envoyer à 5 personnes' dans l'aperçu, ouvrant la modale 'Confirmer l'envoi'",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 3.7,
+        "spoken": "Relisez le public et le nombre de destinataires avant de valider.",
         "visibleSeconds": 4.5,
-        "visible": "Clic sur 'Envoyer à 5 personnes' dans l'aperçu et ouverture de la fenêtre modale 'Confirmer l'envoi'",
+        "visible": "Affichage des détails du public et du compte (5 personnes) dans la boîte de dialogue",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 7.5,
+        "spokenSeconds": 7,
         "spoken": "Nous annulons une première fois : aucun message n'est parti.",
-        "visibleSeconds": 9.2,
-        "visible": "Clic sur 'Annuler' et fermeture de la fenêtre de confirmation sans envoi",
+        "visibleSeconds": 8.8,
+        "visible": "Clic sur le bouton 'Annuler' et fermeture de la modale sans envoi",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 11.2,
+        "spokenSeconds": 10.1,
         "spoken": "Reprenons ensuite le parcours et confirmons réellement notre briefing.",
-        "visibleSeconds": 14.5,
-        "visible": "Clic sur 'Voir l'aperçu et envoyer', puis 'Envoyer à 5 personnes' et validation finale avec 'Confirmer l'envoi'",
+        "visibleSeconds": 13.5,
+        "visible": "Réouverture du flux puis clic sur le bouton bleu 'Confirmer l'envoi'",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 20.8,
+        "spokenSeconds": 18.8,
         "spoken": "Attendez le résultat plutôt que de relancer l'envoi immédiatement.",
-        "visibleSeconds": 17,
-        "visible": "Écran de communication mis à jour avec la mention 'Message envoyé à 5 personnes'",
+        "visibleSeconds": 16,
+        "visible": "Confirmation finale affichée à l'écran avec 'Message envoyé à 5 personnes'",
         "sync": "aligned",
         "severity": "none"
       }
@@ -45,7 +53,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix pédagogique, calme et claire, bien synchronisée avec les actions affichées à l'écran."
+      "observation": "Voix claire, posée et bien articulée, parfaitement synchronisée avec la démonstration à l'écran."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

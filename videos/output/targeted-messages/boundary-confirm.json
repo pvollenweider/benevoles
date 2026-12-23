@@ -1,0 +1,12 @@
+{
+  "anchor": "Le bouton d'envoi dans l'aperçu ouvre une seconde confirmation. Relisez le",
+  "windowStart": 244.219,
+  "result": {
+    "found": true,
+    "startSeconds": 11.12,
+    "wordsHeard": "Le bouton d'envoi dans l'aperçu ouvre une seconde confirmation. Relisez le"
+  },
+  "onset": 255.339,
+  "proposedCut": 255.54481249999998,
+  "note": "Proposal only; recut then independently audit before capture"
+}

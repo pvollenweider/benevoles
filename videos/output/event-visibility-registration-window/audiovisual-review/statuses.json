@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T12:35:40.930Z",
+  "videoSha256": "d8790d6c10ff485d848a2d024fe9ea0f85d5c73186dc3ca3b16cb38371b18c15",
+  "promptSha256": "baa2e1ab816b425a13e53b5096a320f68fdcc0b770ca1c245a0cc8973c730895",
+  "clipSha256": "2d65ee1291ac4bf722a09d52a1809fd1cd466c44b7f391dd6f178ed6cbc88dec",
+  "scene": "statuses",
+  "review": {
+    "heardOpening": "Brouillon signifie invisible au public",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0,
+        "spoken": "Brouillon signifie invisible au public",
+        "visibleSeconds": 0,
+        "visible": "Section Visibilité avec le champ Statut affichant « Brouillon (non visible) »",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 3.6,
+        "spoken": "Publié rend la page accessible. Archivé conserve les données",
+        "visibleSeconds": 3.6,
+        "visible": "Écran statique présentant les options de visibilité sans déplier la liste des statuts",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 12,
+        "spoken": "Un événement ne peut passer à Publié que s'il possède au moins un créneau actif",
+        "visibleSeconds": 12,
+        "visible": "Mention sous le champ Statut : « Un événement ne peut être publié qu'avec au moins un créneau »",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix claire, posée et bien articulée, parfaitement synchronisée avec la section affichée."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

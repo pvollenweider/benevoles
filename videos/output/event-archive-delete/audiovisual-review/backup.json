@@ -1,34 +1,34 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-12T01:28:03.558Z",
-  "videoSha256": "2d9a500e8a823bb33e2bf33e6d39aafe9dd78888fe625dddc65be145edb74320",
+  "reviewedAt": "2026-12-23T13:27:08.189Z",
+  "videoSha256": "82f19aa57107b827a45f465304a1448488aa6cedb95b2a4fc6391cbd6dd0211c",
   "promptSha256": "4bfc5b976940add7b2e376d30413daec0da64618d7737dca3260de97b8c90c9c",
-  "clipSha256": "05c5ccc54ddbe018d783bdb18cdb8602a1c188e4280ead26a8f4f1f425112598",
+  "clipSha256": "1eb43b4b8175c72c60ebc68e36303293006db920a77d0d9ab10f1739a7e2ecbc",
   "scene": "backup",
   "review": {
-    "heardOpening": "Avant d'aller plus loin",
+    "heardOpening": "Avant d'aller plus loin, ouvrez l'export PDF",
     "checkpoints": [
       {
-        "spokenSeconds": 1.1,
+        "spokenSeconds": 1.2,
         "spoken": "ouvrez l'export PDF",
         "visibleSeconds": 1.8,
-        "visible": "Affichage de la page d'export PDF de l'événement",
+        "visible": "Affichage de la page de rapport d'export PDF avec le bouton Imprimer / Enregistrer en PDF",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 2.8,
+        "spokenSeconds": 3.6,
         "spoken": "Il contient le planning, le récapitulatif par poste",
-        "visibleSeconds": 2.2,
-        "visible": "Sections Planning et Récap par poste visibles à l'écran",
+        "visibleSeconds": 3.6,
+        "visible": "Sections Planning et Récap par poste visibles dans le document",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 7,
-        "spoken": "Enregistrez-le si l'association doit garder une archive opérationnelle",
-        "visibleSeconds": 7,
-        "visible": "Bouton Imprimer / Enregistrer en PDF visible en haut à droite",
+        "spokenSeconds": 6.2,
+        "spoken": "et la liste des bénévoles",
+        "visibleSeconds": 6.2,
+        "visible": "Section de récapitulatif listant les colonnes relatives aux bénévoles",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +37,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix claire, posée et bien articulée, parfaitement synchronisée avec la navigation à l'écran."
+      "observation": "Voix masculine claire, posée et bien articulée, synchronisée avec les transitions à l'écran."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

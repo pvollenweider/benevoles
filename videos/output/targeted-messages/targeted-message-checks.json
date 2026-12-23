@@ -1,20 +1,21 @@
 {
-  "checkedAt": "2026-10-16T11:56:36.865Z",
+  "checkedAt": "2026-12-23T13:19:33.125Z",
   "pushReceptionVerified": false,
   "fiveAudienceCounts": true,
   "multipleRegistrationsOneRecipient": true,
   "unknownVariableVisible": true,
   "modelApplyAndRestore": true,
   "contextVariableErrorVisible": true,
-  "previewRecipientId": "cmvawpb5b000sf3a55i1upng2",
+  "previewRecipientId": "cmy05l0od000tm4a5i8l2p94r",
   "personalizedPreviewVisible": true,
   "pushOptionExplainedNotReceipt": true,
   "cancelCreatedNoSend": true,
   "sent": {
     "sent": 5,
-    "audience": "les bénévoles du créneau Buvette (samedi 24 octobre, 10:00–14:00)",
+    "audience": "les bénévoles du créneau Buvette (samedi 26 décembre, 10:00–14:00)",
     "pushDevices": 0
   },
+  "organisationLinkVisibleInEmail": true,
   "realEmailsPersonalizedAndDeduplicated": true,
   "modelDeletedHistoryRetained": true
 }

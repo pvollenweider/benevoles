@@ -1,112 +1,113 @@
 WEBVTT
 
-00:00:01.097 --> 00:00:05.445
+00:00:01.219 --> 00:00:05.295
 La visibilité de l’événement et
 l’ouverture des inscriptions sont deux
 
-00:00:05.445 --> 00:00:10.663
-réglages différents. Les séparer permet de
-montrer une page d’information avant les
+00:00:05.295 --> 00:00:09.779
+paramètres différents. Les séparer permet
+de montrer une page d’information avant
 
-00:00:10.663 --> 00:00:15.011
-inscriptions, de partager un événement
+00:00:09.779 --> 00:00:14.264
+les inscriptions, de partager un événement
 seulement aux personnes concernées, puis
 
-00:00:15.011 --> 00:00:18.055
+00:00:14.264 --> 00:00:17.117
 de le ranger proprement après sa fin.
 
-00:00:18.509 --> 00:00:23.392
+00:00:17.572 --> 00:00:22.289
 Brouillon signifie invisible au public.
 Publié rend la page accessible. Archivé
 
-00:00:23.392 --> 00:00:29.163
+00:00:22.289 --> 00:00:27.864
 conserve les données et les rapports dans
 l’administration mais ferme le cycle de
 
-00:00:29.163 --> 00:00:35.822
+00:00:27.864 --> 00:00:34.297
 vie. Un événement ne peut passer à Publié
 que s’il possède au moins un créneau
 
-00:00:35.822 --> 00:00:36.266
+00:00:34.297 --> 00:00:34.726
 actif.
 
-00:00:38.427 --> 00:00:42.916
+00:00:36.891 --> 00:00:40.698
 L’option Afficher cet événement sur la
 page publique de l’organisation agit à
 
-00:00:42.916 --> 00:00:48.154
+00:00:40.698 --> 00:00:45.138
 part. Décochée sur un événement publié,
 elle le retire de cette page et du
 
-00:00:48.154 --> 00:00:53.018
+00:00:45.138 --> 00:00:49.262
 référencement, tout en gardant son lien
 direct et son QR code fonctionnels. Ce
 
-00:00:53.018 --> 00:00:59.004
+00:00:49.262 --> 00:00:54.338
 n’est donc pas une protection par mot de
 passe : toute personne qui possède le lien
 
-00:00:59.004 --> 00:00:59.752
+00:00:54.338 --> 00:00:54.972
 peut l’ouvrir.
 
-00:01:01.928 --> 00:01:05.475
+00:00:57.136 --> 00:01:00.390
 Les inscriptions peuvent être fermées
 immédiatement ou programmées. Indiquons
 
-00:01:05.475 --> 00:01:10.599
+00:01:00.390 --> 00:01:05.091
 une ouverture et une fermeture dans le
 fuseau de l’organisation. La page reste
 
-00:01:10.599 --> 00:01:15.722
+00:01:05.091 --> 00:01:09.791
 visible pendant toute la période, mais le
 formulaire n’accepte des choix que lorsque
 
-00:01:15.722 --> 00:01:20.452
+00:01:09.791 --> 00:01:14.130
 la case Inscriptions ouvertes est cochée
 et que la fenêtre est active.
 
-00:01:22.060 --> 00:01:27.293
+00:01:14.728 --> 00:01:19.650
 Côté bénévole, la page explique clairement
 que les inscriptions ne sont pas encore
 
-00:01:27.293 --> 00:01:31.721
+00:01:19.650 --> 00:01:23.815
 ouvertes et affiche la date prévue. Les
 informations de l’événement restent
 
-00:01:31.721 --> 00:01:36.552
+00:01:23.815 --> 00:01:28.359
 consultables. Une fois la fenêtre ouverte,
 le même lien présente automatiquement le
 
-00:01:36.552 --> 00:01:38.162
+00:01:28.359 --> 00:01:29.873
 planning sans nouvelle publication.
 
-00:01:38.618 --> 00:01:43.887
+00:01:30.329 --> 00:01:35.132
 Après l’événement, Archivé retire la page
 du parcours courant et garde l’historique,
 
-00:01:43.887 --> 00:01:47.839
+00:01:35.132 --> 00:01:38.734
 les inscriptions et les exports
 disponibles dans l’administration. Fermer
 
-00:01:47.839 --> 00:01:52.669
+00:01:38.734 --> 00:01:43.137
 les inscriptions suffit pour une pause
 temporaire ; archiver signifie que
 
-00:01:52.669 --> 00:01:53.986
+00:01:43.137 --> 00:01:44.338
 l’événement est terminé.
 
-00:01:54.443 --> 00:02:01.205
-Choisis donc chaque état selon l’intention
-: brouillon pendant la préparation, publié
+00:01:44.790 --> 00:01:50.270
+Choisissez donc chaque état selon
+l’intention : brouillon pendant la
 
-00:02:01.205 --> 00:02:07.968
-répertorié pour recruter largement, publié
-non répertorié pour un partage par lien,
+00:01:50.270 --> 00:01:55.203
+préparation, publié répertorié pour
+recruter largement, publié non répertorié
 
-00:02:07.968 --> 00:02:13.603
-fenêtre programmée pour maîtriser le
-calendrier, puis archive pour conserver
+00:01:55.203 --> 00:02:01.231
+pour un partage par lien, fenêtre
+programmée pour maîtriser le calendrier,
 
-00:02:13.603 --> 00:02:14.730
-sans encombrer.
+00:02:01.231 --> 00:02:04.519
+puis archive pour conserver sans
+encombrer.
 

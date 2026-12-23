@@ -1,6 +1,6 @@
-# EVENT_REPORTS — READY, not published
+# EVENT_REPORTS — READY, published
 
-Product build: `fdbc0758d` (origin/main). Fresh seed. New voice in one pass, recut on silences. Reviewed on 2026-12-23. NOT published: publication follows the database switch.
+Product build: `fdbc0758d` (origin/main). Fresh seed. New voice in one pass, recut on silences. Reviewed on 2026-12-23. Published on 2026-12-23; the online files match the local ones.
 
 - Documents regenerated from the real pages on this build before the take. Fixes: Léa's row stays readable, « Regardons aussi les autres postes » shows Loge, and the page scrolls after the contacts are named.
 - Third narrated take kept. One audiovisual flag in 10 scenes (`print`, 0:16): the contacts are on screen from 5.0 s to 16.7 s and the scroll precedes « puis le tableau » by a few tenths. Accepted.

@@ -1,6 +1,6 @@
-# EVENT_VISIBILITY_REGISTRATION_WINDOW — READY, not published
+# EVENT_VISIBILITY_REGISTRATION_WINDOW — READY, published
 
-Product build: `fdbc0758d` (origin/main). Fresh seed for the take. Narrated and reviewed on 2026-12-23. NOT published: publication follows the database switch.
+Product build: `fdbc0758d` (origin/main). Fresh seed for the take. Narrated and reviewed on 2026-12-23. Published on 2026-12-23; the online files match the local ones.
 
 - Narration text unchanged, new Puck voice in one pass, recut on silences.
 - The native menu is never captured: each status is now chosen while it is described, and its field shows it. « Archivé » is chosen on its sentence.

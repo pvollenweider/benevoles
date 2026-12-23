@@ -1,0 +1,71 @@
+{
+  "id": "SHIFT_RECURRENCE",
+  "slug": "shift-recurrence",
+  "validatedAt": "2026-12-23T12:00:14.072Z",
+  "continuousNarration": true,
+  "sentenceRevision": false,
+  "narrationContentChecked": true,
+  "voice": "Puck",
+  "captureMs": 142080,
+  "scenes": [
+    {
+      "id": "welcome",
+      "visualMs": 20877,
+      "audioMs": 20876,
+      "driftMs": 1
+    },
+    {
+      "id": "describe",
+      "visualMs": 24225,
+      "audioMs": 24223,
+      "driftMs": 2
+    },
+    {
+      "id": "exclusions",
+      "visualMs": 16577,
+      "audioMs": 16576,
+      "driftMs": 1
+    },
+    {
+      "id": "create",
+      "visualMs": 14782,
+      "audioMs": 14781,
+      "driftMs": 1
+    },
+    {
+      "id": "change",
+      "visualMs": 13025,
+      "audioMs": 13025,
+      "driftMs": 0
+    },
+    {
+      "id": "stop",
+      "visualMs": 16373,
+      "audioMs": 16372,
+      "driftMs": 1
+    },
+    {
+      "id": "volunteer",
+      "visualMs": 12390,
+      "audioMs": 12388,
+      "driftMs": 2
+    },
+    {
+      "id": "result",
+      "visualMs": 13989,
+      "audioMs": 13987,
+      "driftMs": 2
+    }
+  ],
+  "anchorsChecked": 13,
+  "music": {
+    "voicedWindows": 132,
+    "musicOnlyWindows": 2,
+    "smallestGapLu": 13.3,
+    "largestGapLu": 19.6,
+    "quietestMusicOnlyLufs": -33.6,
+    "loudestMusicOnlyLufs": -33.3,
+    "medianVoiceLufs": -16.6
+  },
+  "issues": []
+}

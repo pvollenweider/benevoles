@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T12:11:56.514Z",
+  "videoSha256": "b92536363bbd97d2dd4456f222b61c2b09180b28f91aa11a14a2c160ccf6299d",
+  "promptSha256": "2ed071ee3710d019355cae74a0297ad50708f011630b70a9a310d7ca92703f62",
+  "clipSha256": "e18ab51c226041ab6e43f16788557b67926aebde142f99986abfaafa9d0e23a3",
+  "scene": "r-cta",
+  "review": {
+    "heardOpening": "Un repair café",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0,
+        "spoken": "Un repair café, une épicerie, un café associatif ?",
+        "visibleSeconds": 0,
+        "visible": "Bandeau central affichant « Décrivez votre permanence une fois - Repair café · Épicerie · Café associatif »",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 3.7,
+        "spoken": "Décrivez votre permanence une fois.",
+        "visibleSeconds": 3.5,
+        "visible": "Affichage de la page de gestion des membres du Repair Café de Montvert",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 7.5,
+        "spoken": "demandez votre espace sur benevol.app.",
+        "visibleSeconds": 7.6,
+        "visible": "Transition vers le formulaire « Demander un espace » sur benevol.app puis apparition de l'encart « Essayez benevol.app »",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix d'accroche dynamique, claire et parfaitement audible tout au long de l'extrait."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

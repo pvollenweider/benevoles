@@ -1,34 +1,34 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-16T11:58:01.616Z",
-  "videoSha256": "f1cccbb5d152e31b841f71455562141317f529c7406e5fbed4a80cc545500a16",
+  "reviewedAt": "2026-12-23T13:21:02.860Z",
+  "videoSha256": "b2299c0e48199c7a86abc5be8fa37c665db4cd1ed6a62515f69631b00d5f2ffe",
   "promptSha256": "f902ceaad790ef125d23a7bb94d9ac6756a3e2df76ae6d48d562116498ec9af2",
-  "clipSha256": "95c6e4e56ba68830ecfc07c1296ad4072c66b24a0bc9f9cc9c115ffed011dcd5",
+  "clipSha256": "25f0d22e6854eb2628c81e2ddc12b11485e558ccfb7bc4b54171930e1070447f",
   "scene": "variables",
   "review": {
-    "heardOpening": "Les mots entre accolades sont remplacés pour chaque destinataire",
+    "heardOpening": "Les mots entre accolades sont remplacés",
     "checkpoints": [
       {
-        "spokenSeconds": 0.5,
-        "spoken": "Les mots entre accolades sont remplacés",
+        "spokenSeconds": 1.3,
+        "spoken": "Les mots entre accolades sont remplacés pour chaque destinataire.",
         "visibleSeconds": 1,
-        "visible": "Ouverture du formulaire 'Modifier le modèle - Briefing avant le créneau'",
+        "visible": "Formulaire « Modifier le modèle » ouvert avec les explications des variables sous le champ message.",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 14.5,
-        "spoken": "si nous écrivons lieu entre accolades, l'application signale une variable inconnue",
-        "visibleSeconds": 13.5,
-        "visible": "Saisie de '{lieu}' dans le champ Objet et apparition du message d'erreur en rouge : 'Variable inconnue : {lieu}'",
+        "spokenSeconds": 17.3,
+        "spoken": "si nous écrivons lieu entre accolades, l'application signale une variable inconnue.",
+        "visibleSeconds": 15,
+        "visible": "Saisie de « {lieu} » dans l'objet et affichage de l'alerte rouge « Variable inconnue : {lieu} ».",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 19.5,
+        "spokenSeconds": 21.8,
         "spoken": "Corrigeons le texte.",
-        "visibleSeconds": 20,
-        "visible": "Effacement de '{lieu}' et saisie de '{poste}', puis enregistrement du modèle",
+        "visibleSeconds": 22,
+        "visible": "Remplacement de « {lieu} » par « {poste} » puis clic sur Enregistrer.",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +37,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix claire, posée et bien synchronisée avec la démonstration à l'écran."
+      "observation": "Voix claire, posée et bien articulée, synchronisée avec les manipulations à l'écran."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

@@ -1,6 +1,6 @@
-# RECURRING_PRESENTATION — READY, not published
+# RECURRING_PRESENTATION — READY, published
 
-Product build: `fdbc0758d` (origin/main). Fresh seed for the take. Narrated and reviewed on 2026-12-23. NOT published: publication follows the database switch.
+Product build: `fdbc0758d` (origin/main). Fresh seed for the take. Narrated and reviewed on 2026-12-23. Published on 2026-12-23; the online files match the local ones.
 
 - Approved narration unchanged. Earlier takes rejected: the personal page showed one date only, then the date fields were in US format.
 - Fixes: the page scrolls to « Tous tes créneaux à venir » (three dates checked), French Chromium launcher, mailbox emptied before the take.

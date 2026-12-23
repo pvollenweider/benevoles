@@ -1,34 +1,50 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-16T11:22:39.735Z",
-  "videoSha256": "86c151c6935a101a5001b46c068475ced7f2edc6fe4924e5a34ef8f6502cd8b0",
-  "promptSha256": "b7a88ac84b06e113d1653e646392e3a78e367fb97a79ee77020a400a12ccc6ac",
-  "clipSha256": "b886a3fbb219778bcb7ef8ed148aafe11f15b665c40d18fb025f33b13e994cf8",
+  "reviewedAt": "2026-12-23T13:45:21.489Z",
+  "videoSha256": "e535b093ddd830b4f095fd8a7213f7c27b9f1372d88ad63f81f46ee6c48f0638",
+  "promptSha256": "435f996081c7ae07740ce554f948b7574ef57627b346df047b80b663dbf117a4",
+  "clipSha256": "2fc48aeecb57aa0a37277658fd3c0213390b14003ae702866afdb7e17827fd26",
   "scene": "individual",
   "review": {
-    "heardOpening": "Pour Léa, le planning individuel",
+    "heardOpening": "Pour Léa, le planning individuel regroupe ses cinq créneaux",
     "checkpoints": [
       {
         "spokenSeconds": 0.5,
         "spoken": "Pour Léa, le planning individuel regroupe ses cinq créneaux sur trois postes.",
         "visibleSeconds": 0.5,
-        "visible": "Affichage de la première page du planning individuel de Léa Giroud.",
+        "visible": "Fiche de Léa Giroud visible avec la mention « 5 créneaux ».",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 9.5,
-        "spoken": "On retrouve ensuite le lieu, les consignes et le contact opérationnel lorsqu'ils sont renseignés.",
-        "visibleSeconds": 10,
-        "visible": "Vue détaillée du bas de page avec les mentions de lieu, contact opérationnel et consignes.",
+        "spokenSeconds": 5.2,
+        "spoken": "Ses contacts sont réunis une seule fois en haut de la page, avec le responsable du poste.",
+        "visibleSeconds": 5.2,
+        "visible": "Section « Contacts » en haut de la fiche de Léa avec le contact pour ce créneau et la responsable Élodie Perrin.",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 18.5,
-        "spoken": "passons à la suivante pour lire le dernier poste.",
-        "visibleSeconds": 19.5,
-        "visible": "Transition vers la feuille suivante affichant la suite des créneaux jusqu'au dernier poste en loge.",
+        "spokenSeconds": 10.8,
+        "spoken": "Le tableau de chaque journée donne l'horaire, le poste et les coéquipiers inscrits sur le même créneau.",
+        "visibleSeconds": 11.2,
+        "visible": "Défilement vers le tableau « Samedi 10 octobre 2026 » avec les colonnes Horaire, Poste et Avec.",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 16.5,
+        "spoken": "On retrouve aussi le lieu, les consignes et le contact opérationnel lorsqu'ils sont renseignés.",
+        "visibleSeconds": 16.6,
+        "visible": "Affichage de la vue « Lecture du PDF réel — planning de Léa, première feuille » avec les blocs Informations.",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 24.8,
+        "spoken": "Le dernier créneau est à la loge, en bas du tableau.",
+        "visibleSeconds": 24.5,
+        "visible": "Défilement vers le bas du tableau montrant la ligne 16:00-18:00 « Loge - Accueil des artistes ».",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +53,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix claire, posée et bien articulée, synchronisée avec les transitions visuelles du document."
+      "observation": "Voix off féminine claire, posée et bien articulée, parfaitement synchronisée avec la démonstration visuelle."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

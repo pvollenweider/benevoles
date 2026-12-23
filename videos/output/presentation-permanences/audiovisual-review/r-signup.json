@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T12:11:15.691Z",
+  "videoSha256": "b92536363bbd97d2dd4456f222b61c2b09180b28f91aa11a14a2c160ccf6299d",
+  "promptSha256": "4427b048826d1d85e665e269932c581225d65cc2c08214c8a7a5d5bb5c80cbde",
+  "clipSha256": "3347d9d261a57512da2d0585254905161ac7c3617d521bb8582e32afc5d69cde",
+  "scene": "r-signup",
+  "review": {
+    "heardOpening": "Ils ouvrent le lien",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.5,
+        "spoken": "Ils ouvrent le lien",
+        "visibleSeconds": 0,
+        "visible": "Affichage de la page de réservation du Repair Café avec le planning des créneaux",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 2.1,
+        "spoken": "un bouton par mois, les dates les unes sous les autres",
+        "visibleSeconds": 2,
+        "visible": "Rangées de boutons pour chaque mois et dates affichées les unes sous les autres",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 5.2,
+        "spoken": "Sarah prend trois samedis d'un coup",
+        "visibleSeconds": 5.5,
+        "visible": "Sélection de créneaux sur deux samedis de janvier, puis bascule sur février pour sélectionner un troisième samedi",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix de récit posée, fluide et parfaitement intelligible."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

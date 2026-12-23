@@ -1,15 +1,15 @@
 {
   "slug": "sectors",
   "capturePurpose": "narration-timed",
-  "recordedAt": "2026-11-16T21:32:03.297Z",
+  "recordedAt": "2026-12-23T13:51:21.460Z",
   "video": "capture.webm",
   "product": {
-    "commit": "e8ed666a48294d77213f8bf64fe35898314b0ed9",
-    "sourceTree": "0bbbe179086261896ad916c785afc276d3708af7",
-    "productSourceSha256": "adc46efaf73e212f4d2825281f2b06c17f4b3c685410312b979423d583523ff3",
-    "buildId": "HO6mRRAZuOevekAmdhN_C",
-    "snapshot": "/tmp/benevoles-video-production.DjebK9ng",
-    "builtAt": "2026-11-16T19:13:45.446Z"
+    "commit": "fdbc0758d37a2b5df2e5559db81881eee9ef6fa9",
+    "sourceTree": "24e7bfb9f72ced4b9ec3f25115273a8d8045a051",
+    "productSourceSha256": "dca93dfbca2414421aa2c8eb92b324acca901dd89120adf66a044413ca896304",
+    "buildId": "eBwGZ4nbYuHzLujMFQ5Ul",
+    "snapshot": "/tmp/benevoles-video-production.codexb46",
+    "builtAt": "2026-12-23T11:33:17.674Z"
   },
   "captureEnvironment": {
     "locale": "fr-CH",
@@ -26,525 +26,525 @@
   "inputEvents": [
     {
       "kind": "click",
-      "atMs": 29903
+      "atMs": 32443
     },
     {
       "kind": "click",
-      "atMs": 34559
+      "atMs": 37116
     },
     {
       "kind": "click",
-      "atMs": 40483
+      "atMs": 42942
     },
     {
       "kind": "click",
-      "atMs": 47452
+      "atMs": 49874
     },
     {
       "kind": "key",
-      "atMs": 47764
+      "atMs": 50182
     },
     {
       "kind": "key",
-      "atMs": 47862
+      "atMs": 50280
     },
     {
       "kind": "key",
-      "atMs": 47958
+      "atMs": 50378
     },
     {
       "kind": "key",
-      "atMs": 48056
+      "atMs": 50475
     },
     {
       "kind": "key",
-      "atMs": 48153
+      "atMs": 50574
     },
     {
       "kind": "key",
-      "atMs": 48252
+      "atMs": 50672
     },
     {
       "kind": "key",
-      "atMs": 48352
+      "atMs": 50769
     },
     {
       "kind": "click",
-      "atMs": 49117
+      "atMs": 51541
     },
     {
       "kind": "click",
-      "atMs": 50835
+      "atMs": 52407
     },
     {
       "kind": "key",
-      "atMs": 51143
+      "atMs": 52713
     },
     {
       "kind": "key",
-      "atMs": 51242
+      "atMs": 52812
     },
     {
       "kind": "key",
-      "atMs": 51342
+      "atMs": 52909
     },
     {
       "kind": "key",
-      "atMs": 51442
+      "atMs": 53008
     },
     {
       "kind": "key",
-      "atMs": 51542
+      "atMs": 53107
     },
     {
       "kind": "key",
-      "atMs": 51640
+      "atMs": 53205
     },
     {
       "kind": "key",
-      "atMs": 51737
+      "atMs": 53304
     },
     {
       "kind": "key",
-      "atMs": 51836
+      "atMs": 53402
     },
     {
       "kind": "click",
-      "atMs": 52601
+      "atMs": 54173
     },
     {
       "kind": "click",
-      "atMs": 68267
+      "atMs": 69090
     },
     {
       "kind": "click",
-      "atMs": 75617
+      "atMs": 76123
     },
     {
       "kind": "key",
-      "atMs": 75942
+      "atMs": 76458
     },
     {
       "kind": "key",
-      "atMs": 76040
+      "atMs": 76557
     },
     {
       "kind": "key",
-      "atMs": 76140
+      "atMs": 76656
     },
     {
       "kind": "key",
-      "atMs": 76239
+      "atMs": 76754
     },
     {
       "kind": "key",
-      "atMs": 76338
+      "atMs": 76853
     },
     {
       "kind": "key",
-      "atMs": 76438
+      "atMs": 76951
     },
     {
       "kind": "key",
-      "atMs": 76537
+      "atMs": 77050
     },
     {
       "kind": "key",
-      "atMs": 76636
+      "atMs": 77149
     },
     {
       "kind": "key",
-      "atMs": 76734
+      "atMs": 77248
     },
     {
       "kind": "key",
-      "atMs": 76833
+      "atMs": 77347
     },
     {
       "kind": "key",
-      "atMs": 76930
+      "atMs": 77444
     },
     {
       "kind": "key",
-      "atMs": 77128
+      "atMs": 77642
     },
     {
       "kind": "key",
-      "atMs": 77227
+      "atMs": 77740
     },
     {
       "kind": "key",
-      "atMs": 77327
+      "atMs": 77839
     },
     {
       "kind": "key",
-      "atMs": 77427
+      "atMs": 77937
     },
     {
       "kind": "key",
-      "atMs": 77527
+      "atMs": 78034
     },
     {
       "kind": "key",
-      "atMs": 77626
+      "atMs": 78132
     },
     {
       "kind": "key",
-      "atMs": 77726
+      "atMs": 78231
     },
     {
       "kind": "key",
-      "atMs": 77825
+      "atMs": 78330
     },
     {
       "kind": "key",
-      "atMs": 77925
+      "atMs": 78428
     },
     {
       "kind": "click",
-      "atMs": 78701
+      "atMs": 79210
     },
     {
       "kind": "click",
-      "atMs": 79517
+      "atMs": 80023
     },
     {
       "kind": "click",
-      "atMs": 80332
+      "atMs": 80839
     },
     {
       "kind": "key",
-      "atMs": 80647
+      "atMs": 81158
     },
     {
       "kind": "click",
-      "atMs": 81184
+      "atMs": 81677
     },
     {
       "kind": "key",
-      "atMs": 81492
+      "atMs": 81982
     },
     {
       "kind": "click",
-      "atMs": 82467
+      "atMs": 83156
     },
     {
       "kind": "click",
-      "atMs": 95000
+      "atMs": 95372
     },
     {
       "kind": "click",
-      "atMs": 95799
+      "atMs": 96171
     },
     {
       "kind": "click",
-      "atMs": 96600
+      "atMs": 96971
     },
     {
       "kind": "click",
-      "atMs": 100498
+      "atMs": 100955
     },
     {
       "kind": "click",
-      "atMs": 101299
+      "atMs": 101738
     },
     {
       "kind": "click",
-      "atMs": 102083
+      "atMs": 102522
     },
     {
       "kind": "click",
-      "atMs": 115533
+      "atMs": 116704
     },
     {
       "kind": "click",
-      "atMs": 117233
+      "atMs": 118404
     },
     {
       "kind": "click",
-      "atMs": 130954
+      "atMs": 132540
     },
     {
       "kind": "click",
-      "atMs": 148048
+      "atMs": 149354
     },
     {
       "kind": "click",
-      "atMs": 165047
+      "atMs": 165753
     },
     {
       "kind": "click",
-      "atMs": 167048
+      "atMs": 167753
     },
     {
       "kind": "click",
-      "atMs": 169648
+      "atMs": 170336
     },
     {
       "kind": "click",
-      "atMs": 181157
+      "atMs": 181246
     }
   ],
   "cues": [
     {
       "id": "sectors-welcome",
-      "startMs": 1294,
-      "endMs": 20576
+      "startMs": 1328,
+      "endMs": 22979
     },
     {
       "id": "sectors-enable",
-      "startMs": 22834,
-      "endMs": 37289
+      "startMs": 25238,
+      "endMs": 39739
     },
     {
       "id": "sectors-create",
-      "startMs": 39548,
-      "endMs": 62532
+      "startMs": 42006,
+      "endMs": 63596
     },
     {
       "id": "sectors-poste",
-      "startMs": 64794,
-      "endMs": 85281
+      "startMs": 65856,
+      "endMs": 85787
     },
     {
       "id": "sectors-move",
-      "startMs": 87545,
-      "endMs": 107034
+      "startMs": 88046,
+      "endMs": 107600
     },
     {
       "id": "sectors-timeline",
-      "startMs": 109297,
-      "endMs": 123905
+      "startMs": 109861,
+      "endMs": 125998
     },
     {
       "id": "sectors-pdf",
-      "startMs": 126172,
-      "endMs": 138424
+      "startMs": 128261,
+      "endMs": 139800
     },
     {
       "id": "sectors-filter",
-      "startMs": 141946,
-      "endMs": 162783
+      "startMs": 143378,
+      "endMs": 163131
     },
     {
       "id": "sectors-pages",
-      "startMs": 163236,
-      "endMs": 175287
+      "startMs": 163585,
+      "endMs": 175473
     },
     {
       "id": "sectors-message",
-      "startMs": 177551,
-      "endMs": 197642
+      "startMs": 177736,
+      "endMs": 197662
     },
     {
       "id": "sectors-result",
-      "startMs": 198094,
-      "endMs": 213535
+      "startMs": 204449,
+      "endMs": 219496
     }
   ],
   "anchors": [
     {
       "segmentId": "sectors-enable",
       "phrase": "la carte Secteurs propose l'interrupteur",
-      "startMs": 464,
-      "endMs": 6055,
-      "cueMs": 23299
+      "startMs": 432,
+      "endMs": 6011,
+      "cueMs": 25670
     },
     {
       "segmentId": "sectors-enable",
       "phrase": "Activons-le",
-      "startMs": 6584,
-      "endMs": 7026,
-      "cueMs": 29420
+      "startMs": 6705,
+      "endMs": 7105,
+      "cueMs": 31944
     },
     {
       "segmentId": "sectors-enable",
       "phrase": "Suivons le lien Organiser les secteurs dans Créneaux",
-      "startMs": 11225,
-      "endMs": 14025,
-      "cueMs": 34061
+      "startMs": 11380,
+      "endMs": 14056,
+      "cueMs": 36619
     },
     {
       "segmentId": "sectors-create",
       "phrase": "Ouvrons Gérer les postes",
-      "startMs": 440,
-      "endMs": 1760,
-      "cueMs": 39991
+      "startMs": 441,
+      "endMs": 1829,
+      "cueMs": 42449
     },
     {
       "segmentId": "sectors-create",
       "phrase": "Tapons Parking dans Nouveau secteur",
-      "startMs": 7386,
-      "endMs": 10408,
-      "cueMs": 46935
+      "startMs": 7339,
+      "endMs": 9508,
+      "cueMs": 49345
     },
     {
       "segmentId": "sectors-create",
       "phrase": "Ajoutons de même Backline",
-      "startMs": 10766,
-      "endMs": 11526,
-      "cueMs": 50316
+      "startMs": 9889,
+      "endMs": 10983,
+      "cueMs": 51895
     },
     {
       "segmentId": "sectors-create",
       "phrase": "Le bouton et le panneau s'appellent désormais",
-      "startMs": 19162,
-      "endMs": 22548,
-      "cueMs": 58712
+      "startMs": 17712,
+      "endMs": 21185,
+      "cueMs": 59731
     },
     {
       "segmentId": "sectors-poste",
       "phrase": "Sous Backline, le bouton",
-      "startMs": 2988,
-      "endMs": 9403,
-      "cueMs": 67784
+      "startMs": 2749,
+      "endMs": 9102,
+      "cueMs": 68607
     },
     {
       "segmentId": "sectors-poste",
       "phrase": "Tapons le nom du nouveau poste",
-      "startMs": 10294,
-      "endMs": 16555,
-      "cueMs": 75091
+      "startMs": 9731,
+      "endMs": 16199,
+      "cueMs": 75589
     },
     {
       "segmentId": "sectors-poste",
       "phrase": "puis son premier créneau",
-      "startMs": 10294,
-      "endMs": 16555,
-      "cueMs": 78207
+      "startMs": 9731,
+      "endMs": 16199,
+      "cueMs": 78710
     },
     {
       "segmentId": "sectors-poste",
       "phrase": "Le poste est créé avec ce créneau",
-      "startMs": 17184,
-      "endMs": 20067,
-      "cueMs": 81981
+      "startMs": 16832,
+      "endMs": 19585,
+      "cueMs": 82688
     },
     {
       "segmentId": "sectors-move",
       "phrase": "Les postes qui existaient avant le premier secteur",
-      "startMs": 421,
-      "endMs": 4174,
-      "cueMs": 87968
+      "startMs": 360,
+      "endMs": 3920,
+      "cueMs": 88408
     },
     {
       "segmentId": "sectors-move",
       "phrase": "Pour Parking Nord, choisissons Parking",
-      "startMs": 6985,
-      "endMs": 9194,
-      "cueMs": 94532
+      "startMs": 6840,
+      "endMs": 9715,
+      "cueMs": 94887
     },
     {
       "segmentId": "sectors-move",
       "phrase": "Faisons de même pour Parking Mairie",
-      "startMs": 12487,
-      "endMs": 15135,
-      "cueMs": 100035
+      "startMs": 12441,
+      "endMs": 15180,
+      "cueMs": 100489
     },
     {
       "segmentId": "sectors-move",
       "phrase": "Le bar de la Grande Scène",
-      "startMs": 15898,
-      "endMs": 19023,
-      "cueMs": 103446
+      "startMs": 15934,
+      "endMs": 19281,
+      "cueMs": 103982
     },
     {
       "segmentId": "sectors-timeline",
       "phrase": "Revenons à la frise",
-      "startMs": 464,
-      "endMs": 1185,
-      "cueMs": 109763
+      "startMs": 277,
+      "endMs": 1095,
+      "cueMs": 110138
     },
     {
       "segmentId": "sectors-timeline",
       "phrase": "Un clic sur cette ligne replie ses postes",
-      "startMs": 5753,
-      "endMs": 8585,
-      "cueMs": 115052
+      "startMs": 6350,
+      "endMs": 9452,
+      "cueMs": 116212
     },
     {
       "segmentId": "sectors-timeline",
       "phrase": "Les postes sans secteur sont regroupés à la fin",
-      "startMs": 9417,
-      "endMs": 12244,
-      "cueMs": 118716
+      "startMs": 10192,
+      "endMs": 13441,
+      "cueMs": 120054
     },
     {
       "segmentId": "sectors-pdf",
       "phrase": "Dans Documents, ouvrons l'export complet",
-      "startMs": 2821,
-      "endMs": 4911,
-      "cueMs": 128994
+      "startMs": 2463,
+      "endMs": 4495,
+      "cueMs": 130725
     },
     {
       "segmentId": "sectors-pdf",
       "phrase": "La frise de chaque jour et le récapitulatif par poste",
-      "startMs": 5343,
-      "endMs": 11807,
-      "cueMs": 131853
+      "startMs": 5268,
+      "endMs": 11093,
+      "cueMs": 133530
     },
     {
       "segmentId": "sectors-filter",
       "phrase": "Dans Inscriptions, choisissons Parking",
-      "startMs": 5574,
-      "endMs": 8214,
-      "cueMs": 147523
+      "startMs": 5448,
+      "endMs": 7338,
+      "cueMs": 148826
     },
     {
       "segmentId": "sectors-filter",
       "phrase": "La liste, les compteurs et l'export des présences",
-      "startMs": 8877,
-      "endMs": 13208,
-      "cueMs": 150825
+      "startMs": 8132,
+      "endMs": 11930,
+      "cueMs": 151511
     },
     {
       "segmentId": "sectors-filter",
       "phrase": "En la rouvrant, ou en la transmettant",
-      "startMs": 15964,
-      "endMs": 20395,
-      "cueMs": 157912
+      "startMs": 15087,
+      "endMs": 19358,
+      "cueMs": 158466
     },
     {
       "segmentId": "sectors-pages",
       "phrase": "Le même champ existe dans Où manque-t-il du monde",
-      "startMs": 0,
-      "endMs": 5967,
-      "cueMs": 163284
+      "startMs": 401,
+      "endMs": 5894,
+      "cueMs": 163987
     },
     {
       "segmentId": "sectors-pages",
       "phrase": "Il ne propose que les secteurs actifs",
-      "startMs": 6410,
-      "endMs": 8101,
-      "cueMs": 170505
+      "startMs": 6671,
+      "endMs": 8340,
+      "cueMs": 171199
     },
     {
       "segmentId": "sectors-message",
       "phrase": "Revenons aux inscriptions du secteur Parking",
-      "startMs": 388,
-      "endMs": 2534,
-      "cueMs": 177939
+      "startMs": 402,
+      "endMs": 2272,
+      "cueMs": 178139
     },
     {
       "segmentId": "sectors-message",
       "phrase": "Le bouton Écrire au secteur Parking",
-      "startMs": 3091,
-      "endMs": 8422,
-      "cueMs": 180648
+      "startMs": 3021,
+      "endMs": 8048,
+      "cueMs": 180760
     },
     {
       "segmentId": "sectors-message",
       "phrase": "Le compteur indique combien de personnes",
-      "startMs": 8780,
-      "endMs": 11503,
-      "cueMs": 186333
+      "startMs": 9013,
+      "endMs": 11387,
+      "cueMs": 186755
     },
     {
       "segmentId": "sectors-result",
-      "phrase": "Votre événement est maintenant organisé par secteurs",
-      "startMs": 319,
-      "endMs": 2686,
-      "cueMs": 198414
+      "phrase": "Créez d'abord les secteurs",
+      "startMs": 3018,
+      "endMs": 9992,
+      "cueMs": 207491
     }
   ]
 }

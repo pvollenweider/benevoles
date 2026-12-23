@@ -1,8 +1,8 @@
 {
-  "receivedAt": "2026-11-16T22:16:08.090Z",
+  "receivedAt": "2026-12-23T11:53:59.500Z",
   "status": "completed",
   "usage": {
-    "total_tokens": 4980,
+    "total_tokens": 4783,
     "total_input_tokens": 681,
     "input_tokens_by_modality": [
       {
@@ -11,11 +11,11 @@
       }
     ],
     "total_cached_tokens": 0,
-    "total_output_tokens": 4299,
+    "total_output_tokens": 4102,
     "output_tokens_by_modality": [
       {
         "modality": "audio",
-        "tokens": 4299
+        "tokens": 4102
       }
     ],
     "total_tool_use_tokens": 0,
@@ -28,7 +28,7 @@
       "content": [
         {
           "type": "audio",
-          "encodedLength": 11015720
+          "encodedLength": 10509548
         }
       ]
     }

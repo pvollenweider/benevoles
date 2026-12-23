@@ -1,34 +1,50 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-16T11:22:04.443Z",
-  "videoSha256": "86c151c6935a101a5001b46c068475ced7f2edc6fe4924e5a34ef8f6502cd8b0",
+  "reviewedAt": "2026-12-23T13:44:51.147Z",
+  "videoSha256": "e535b093ddd830b4f095fd8a7213f7c27b9f1372d88ad63f81f46ee6c48f0638",
   "promptSha256": "c9dfdd38a9305492ddd68ad7ad4e7abe5b261288400193a1b95742cc63bd7fbe",
-  "clipSha256": "b412ce8c6b18d8b9e0cade3528c7dc0bd930856077f9ce472cd797be746a22cd",
+  "clipSha256": "25826cca7a95c8b81660cb6232b555dbf02747c705fa1f453bc8fe6a8fd43510",
   "scene": "complete",
   "review": {
     "heardOpening": "Pour une vue d'ensemble",
     "checkpoints": [
       {
-        "spokenSeconds": 4.5,
-        "spoken": "ouvrez Export complet",
-        "visibleSeconds": 5.5,
-        "visible": "Clic sur le lien Export complet et ouverture du document récapitulatif",
+        "spokenSeconds": 1.7,
+        "spoken": "descendez dans la partie réservée aux organisateurs",
+        "visibleSeconds": 4.5,
+        "visible": "Défilement vers la section « Pour les organisateurs seulement » dans l'onglet Documents",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 13.8,
-        "spoken": "retrouvons Léa",
-        "visibleSeconds": 14.8,
-        "visible": "Défilement vers la liste des bénévoles avec repérage visuel de Léa",
+        "spokenSeconds": 4.2,
+        "spoken": "et ouvrez Export complet",
+        "visibleSeconds": 5.1,
+        "visible": "Clic sur le lien « Export complet »",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 16.5,
+        "spokenSeconds": 6.8,
+        "spoken": "Ce document en couleur réunit le planning",
+        "visibleSeconds": 6.3,
+        "visible": "Affichage du document « documents terrain » avec le planning graphique coloré",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 13,
+        "spoken": "Lisons une journée, puis retrouvons Léa",
+        "visibleSeconds": 15,
+        "visible": "Affichage de la section Récap par poste du samedi avec le prénom Léa listé parmi les bénévoles",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 16.2,
         "spoken": "Les effectifs indiquent où il manque du monde",
-        "visibleSeconds": 16.5,
-        "visible": "Affichage de la section Récap par poste détaillant les places et les inscrits",
+        "visibleSeconds": 16.2,
+        "visible": "Colonnes Places et Inscrits visibles sur le récapitulatif par poste",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +53,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix off posée, claire et fluide, sans défaut sonore."
+      "observation": "Voix féminine calme, naturelle et parfaitement intelligible."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

@@ -1,34 +1,34 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-12T01:24:12.793Z",
-  "videoSha256": "22900478a697f7eeecdb4aa42ddeb22c69c41fd4b487755fa372fe7a8f3f0c1a",
+  "reviewedAt": "2026-12-23T12:29:28.336Z",
+  "videoSha256": "03f39a553762c8035da370843393877328acc5faae065354ab158f3d83141d5e",
   "promptSha256": "252e2656e38b2eab6e8c655a9a1977fbbd9c58dd6fa3213f5b68ee652358242f",
-  "clipSha256": "36f75712a9efb4b8bbac08077a59fb2a5cf0f969f83c91614f4bfcbe27f7b92e",
+  "clipSha256": "a41c25e404197081bbfaae020e84f308c4abc061b22593ac1f67eb9b59d8b52e",
   "scene": "summary",
   "review": {
     "heardOpening": "Le récapitulatif est la dernière vérification",
     "checkpoints": [
       {
-        "spokenSeconds": 0.8,
-        "spoken": "Le récapitulatif est la dernière vérification.",
-        "visibleSeconds": 0.8,
-        "visible": "Page 'Dupliquer l'événement' affichant la section 'Ce qui est copié'.",
+        "spokenSeconds": 0,
+        "spoken": "Le récapitulatif est la dernière vérification",
+        "visibleSeconds": 0,
+        "visible": "Affichage de la page de récapitulatif avec les sections 'Ce qui est copié' et 'Ce que vous allez créer'",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 4.2,
-        "spoken": "Il rappelle les éléments copiés, et ceux qui ne le sont jamais : les inscriptions et les jalons.",
-        "visibleSeconds": 6.8,
-        "visible": "Défilement vers le bas révélant la section 'Ce que vous allez créer' précisant que les inscriptions et les jalons ne sont jamais copiés.",
+        "spokenSeconds": 3,
+        "spoken": "Il rappelle les éléments copiés et ceux qui ne le sont jamais",
+        "visibleSeconds": 0,
+        "visible": "Détails listant les éléments conservés et les créations prévues dans la copie",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 9.4,
-        "spoken": "On ne transporte donc ni des engagements obsolètes, ni des tâches déjà terminées.",
-        "visibleSeconds": 9.4,
-        "visible": "Affichage complet de la synthèse récapitulative et du bouton 'Créer la copie'.",
+        "spokenSeconds": 6,
+        "spoken": "les inscriptions et les jalons",
+        "visibleSeconds": 0,
+        "visible": "Ligne 'Les inscriptions et les jalons ne sont jamais copiés' visible dans le bloc 'Ce que vous allez créer'",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +37,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix claire, posée et bien articulée, synchronisée avec l'affichage."
+      "observation": "Voix féminine calme, claire et bien articulée."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

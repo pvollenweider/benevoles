@@ -1,0 +1,12 @@
+{
+  "anchor": "Côté bénévoles, une saison de quatre semaines ou plus n’affiche plus",
+  "windowStart": 96.26599999999999,
+  "result": {
+    "found": true,
+    "startSeconds": 9.8,
+    "wordsHeard": "Côté bénévoles, une saison de quatre semaines ou plus n’affiche plus"
+  },
+  "onset": 106.06599999999999,
+  "proposedCut": 105.8545,
+  "note": "Proposal only; recut then independently audit before capture"
+}

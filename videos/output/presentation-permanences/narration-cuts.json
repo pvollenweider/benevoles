@@ -1,0 +1,22 @@
+{
+  "note": "Two voice masters cut at measured silences; independent chapter recognition required",
+  "groups": "Kore and Puck",
+  "cuts": {
+    "Kore": [
+      0,
+      9.079,
+      16.709,
+      25.119,
+      33.15,
+      39.15
+    ],
+    "Puck": [
+      0,
+      3.728,
+      5.503,
+      7.708,
+      9.086,
+      19.7
+    ]
+  }
+}

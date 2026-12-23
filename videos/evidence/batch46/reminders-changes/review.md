@@ -1,6 +1,6 @@
-# REMINDERS_CHANGES — READY, not published
+# REMINDERS_CHANGES — READY, published
 
-Product build: `fdbc0758d` (origin/main). Fresh seed. New voice in one pass, recut on silences. Reviewed on 2026-12-23. NOT published: publication follows the database switch.
+Product build: `fdbc0758d` (origin/main). Fresh seed. New voice in one pass, recut on silences. Reviewed on 2026-12-23. Published on 2026-12-23; the online files match the local ones.
 
 - One sentence corrected: the email of the pending request does not say that « la place n'est plus réservée »; the voice now says « Il annonce aussi l'annulation du créneau ».
 - Two audiovisual flags in 10 scenes, disproved: frames show « Rappel J-1 » and « Rappels automatiques » unticked, saved, then ticked again.

@@ -54,7 +54,7 @@
     "poster": true
   },
   "event-archive-delete": {
-    "durationMs": 100560,
+    "durationMs": 105120,
     "width": 1280,
     "height": 800,
     "poster": true
@@ -72,7 +72,7 @@
     "poster": true
   },
   "event-duplicate": {
-    "durationMs": 149480,
+    "durationMs": 155360,
     "width": 1280,
     "height": 800,
     "poster": true
@@ -96,7 +96,7 @@
     "poster": true
   },
   "event-reports": {
-    "durationMs": 336120,
+    "durationMs": 333760,
     "width": 1280,
     "height": 800,
     "poster": true
@@ -114,7 +114,7 @@
     "poster": true
   },
   "event-visibility-registration-window": {
-    "durationMs": 127000,
+    "durationMs": 125000,
     "width": 1280,
     "height": 800,
     "poster": true
@@ -210,7 +210,7 @@
     "poster": true
   },
   "organizer-create-publish": {
-    "durationMs": 184880,
+    "durationMs": 171120,
     "width": 1280,
     "height": 800,
     "poster": true
@@ -234,7 +234,7 @@
     "poster": true
   },
   "presentation-permanences": {
-    "durationMs": 68720,
+    "durationMs": 67240,
     "width": 1280,
     "height": 800,
     "poster": true
@@ -258,7 +258,7 @@
     "poster": true
   },
   "reminders-changes": {
-    "durationMs": 288640,
+    "durationMs": 335480,
     "width": 1280,
     "height": 800,
     "poster": true
@@ -270,7 +270,7 @@
     "poster": true
   },
   "sectors": {
-    "durationMs": 220840,
+    "durationMs": 223040,
     "width": 1280,
     "height": 800,
     "poster": true
@@ -306,7 +306,7 @@
     "poster": true
   },
   "shift-recurrence": {
-    "durationMs": 142480,
+    "durationMs": 142080,
     "width": 1280,
     "height": 800,
     "poster": true
@@ -348,7 +348,7 @@
     "poster": true
   },
   "targeted-messages": {
-    "durationMs": 361920,
+    "durationMs": 379320,
     "width": 1280,
     "height": 800,
     "poster": true

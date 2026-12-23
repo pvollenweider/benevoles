@@ -1,0 +1,12 @@
+{
+  "anchor": "Les jours fériés suisses sont proposés d’après le fuseau horaire de",
+  "windowStart": 34.181,
+  "result": {
+    "found": true,
+    "startSeconds": 10.9,
+    "wordsHeard": "Les jours fériés suisses sont proposés d'après le fuseau horaire de"
+  },
+  "onset": 45.080999999999996,
+  "proposedCut": 45.0990625,
+  "note": "Proposal only; recut then independently audit before capture"
+}

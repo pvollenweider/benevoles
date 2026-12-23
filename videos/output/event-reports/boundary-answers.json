@@ -1,12 +1,12 @@
 {
   "anchor": "Pour préparer les t-shirts et les repas, ouvrez Questions aux bénévoles,",
-  "windowStart": 157.013,
+  "windowStart": 180.847,
   "result": {
     "found": true,
-    "startSeconds": 27.7,
+    "startSeconds": 8.56,
     "wordsHeard": "Pour"
   },
-  "onset": 184.713,
-  "proposedCut": 184.5877295,
+  "onset": 189.407,
+  "proposedCut": 189.03339549999998,
   "note": "Proposal only; recut then independently audit before capture"
 }

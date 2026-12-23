@@ -1,0 +1,12 @@
+{
+  "anchor": "Les inscriptions peuvent être fermées immédiatement ou programmées. Indiquons une ouverture",
+  "windowStart": 39.881,
+  "result": {
+    "found": true,
+    "startSeconds": 11.3,
+    "wordsHeard": "Les inscriptions peuvent être fermées immédiatement ou programmées. Indiquons une ouverture"
+  },
+  "onset": 51.181,
+  "proposedCut": 51.133729,
+  "note": "Proposal only; recut then independently audit before capture"
+}

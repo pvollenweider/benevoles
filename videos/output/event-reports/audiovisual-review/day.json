@@ -1,26 +1,26 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-16T11:22:15.758Z",
-  "videoSha256": "86c151c6935a101a5001b46c068475ced7f2edc6fe4924e5a34ef8f6502cd8b0",
+  "reviewedAt": "2026-12-23T13:45:01.040Z",
+  "videoSha256": "e535b093ddd830b4f095fd8a7213f7c27b9f1372d88ad63f81f46ee6c48f0638",
   "promptSha256": "7929a8509657d0bf39f8029958e38d1a97cfb68771416f7d57809d141b6b20a9",
-  "clipSha256": "3914c2ed3ef4378f1b8552c4221bbb54574abdf82a9357192297e47016f761a5",
+  "clipSha256": "36680ae2d2fcc41336374f0daa5704c713e853bb2a2910be7f8f734fc86452ef",
   "scene": "day",
   "review": {
-    "heardOpening": "Pour l'accueil, le planning par jour est plus direct.",
+    "heardOpening": "Pour l'accueil, le planning par jour",
     "checkpoints": [
       {
-        "spokenSeconds": 3.4,
+        "spokenSeconds": 3.3,
         "spoken": "Voici la première journée",
-        "visibleSeconds": 2,
-        "visible": "Affichage de la journée du Samedi 10 octobre 2026",
+        "visibleSeconds": 3.3,
+        "visible": "Affichage de la journée du Samedi 10 octobre 2026 avec le planning associé",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 5,
+        "spokenSeconds": 5.1,
         "spoken": "puis la suivante.",
-        "visibleSeconds": 5.2,
-        "visible": "Défilement vers le bas révélant la section Dimanche 11 octobre 2026",
+        "visibleSeconds": 5,
+        "visible": "Défilement vers la journée suivante : Dimanche 11 octobre 2026",
         "sync": "aligned",
         "severity": "none"
       },
@@ -28,7 +28,7 @@
         "spokenSeconds": 11.5,
         "spoken": "Repérons l'accueil du matin et la buvette.",
         "visibleSeconds": 12,
-        "visible": "Retour en haut du document sur les lignes Accueil du matin et Buvette du matin",
+        "visible": "Remontée sur le haut du tableau et mise en évidence visuelle de la ligne Accueil du matin puis Buvette",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +37,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix claire, posée et bien articulée, synchronisée avec les mouvements de défilement."
+      "observation": "Voix claire, posée et parfaitement synchronisée avec la navigation et les animations à l'écran."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

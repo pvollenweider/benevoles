@@ -1,0 +1,12 @@
+{
+  "anchor": "Dans les paramètres de l'événement, le Message de rappel complète le",
+  "windowStart": 7.524999999999999,
+  "result": {
+    "found": true,
+    "startSeconds": 15.02,
+    "wordsHeard": "Dans les paramètres de l'événement, le Message de rappel complète le"
+  },
+  "onset": 22.544999999999998,
+  "proposedCut": 22.525437500000002,
+  "note": "Proposal only; recut then independently audit before capture"
+}

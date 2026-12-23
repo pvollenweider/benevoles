@@ -1,0 +1,52 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T12:01:12.901Z",
+  "videoSha256": "ad3b666a0ecb38391d5e5361a0b0c117d4ee4a416002c0274435ec6e702a6908",
+  "promptSha256": "3596e90b99ef3a47bfa315bbb425d601535124f52997fdaf817c6ad7fcc66401",
+  "clipSha256": "70989c6cdb7e6667a0a3d4fb224fee820a827309507a05ad0dbcf7b8515b67ae",
+  "scene": "create",
+  "review": {
+    "heardOpening": "Créons les créneaux",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0,
+        "spoken": "Créons les créneaux.",
+        "visibleSeconds": 0.5,
+        "visible": "Clic sur le bouton 'Créer 25 créneaux' et chargement de la page des créneaux",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 2,
+        "spoken": "La permanence rejoint la liste Permanences récurrentes",
+        "visibleSeconds": 1.2,
+        "visible": "Affichage de la section 'Permanences récurrentes' incluant la nouvelle permanence 'Caisse et accueil'",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 5,
+        "spoken": "avec son rythme, sa période et le nombre de dates à venir.",
+        "visibleSeconds": 1.2,
+        "visible": "La ligne affiche 'chaque mardi et jeudi, de 17:00 à 19:30', les dates de début/fin et '25 dates à venir'",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 8.8,
+        "spoken": "Chaque date est un créneau ordinaire",
+        "visibleSeconds": 8.8,
+        "visible": "Écran stable présentant la configuration des créneaux et des récurrences",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix claire, posée, parfaitement synchronisée avec la transition d'écran."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}
