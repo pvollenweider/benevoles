@@ -1,0 +1,12 @@
+{
+  "anchor": "Si un horaire change, ouvrez le créneau concerné. Nous décalons son",
+  "windowStart": 228.291,
+  "result": {
+    "found": true,
+    "startSeconds": 15.08,
+    "wordsHeard": "Si un horaire change, ouvrez le créneau concerné. Nous décalons son"
+  },
+  "onset": 243.371,
+  "proposedCut": 243.290646,
+  "note": "Proposal only; recut then independently audit before capture"
+}

@@ -1,12 +1,12 @@
 {
   "anchor": "Les postes qui existaient avant le premier secteur restent dans Autres",
-  "windowStart": 47.203,
+  "windowStart": 62.661,
   "result": {
     "found": true,
-    "startSeconds": 30.1,
-    "wordsHeard": "Les postes qui existaient avant le premier secteur restent dans Autres"
+    "startSeconds": 14.8,
+    "wordsHeard": "Les postes qui existaient avant le premier secteur restent dans autre poste"
   },
-  "onset": 77.303,
-  "proposedCut": 77.2031045,
+  "onset": 77.461,
+  "proposedCut": 77.661458,
   "note": "Proposal only; recut then independently audit before capture"
 }

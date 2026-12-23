@@ -1,0 +1,12 @@
+{
+  "anchor": "Sarah reçoit un email. Elle ouvre la proposition, sans créer de",
+  "windowStart": 42.184,
+  "result": {
+    "found": true,
+    "startSeconds": 15.04,
+    "wordsHeard": "Sarah reçoit un email. Elle ouvre la proposition, sans créer de"
+  },
+  "onset": 57.224,
+  "proposedCut": 57.184312500000004,
+  "note": "Proposal only; recut then independently audit before capture"
+}

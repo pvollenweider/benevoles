@@ -1,34 +1,34 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-12T01:24:18.967Z",
-  "videoSha256": "22900478a697f7eeecdb4aa42ddeb22c69c41fd4b487755fa372fe7a8f3f0c1a",
+  "reviewedAt": "2026-12-23T12:29:47.547Z",
+  "videoSha256": "03f39a553762c8035da370843393877328acc5faae065354ab158f3d83141d5e",
   "promptSha256": "85c50f079a86d8588fe57b7b567e9fe3889496bd7c0ae18e661f5aa1ca8bb2a4",
-  "clipSha256": "774521f4689295c8ce684b09943d6b51c935ba53ed6e62997524e95636441d86",
+  "clipSha256": "6d3a7926af404e0e98bc0f95f2a5c6ba6e943bd82c1ec0649e7293b70f61fad6",
   "scene": "copied-details",
   "review": {
-    "heardOpening": "Ouvrons le planning de la nouvelle édition.",
+    "heardOpening": "Ouvrons le planning de la nouvelle édition",
     "checkpoints": [
       {
-        "spokenSeconds": 1,
-        "spoken": "Ouvrons le planning de la nouvelle édition.",
+        "spokenSeconds": 0,
+        "spoken": "Ouvrons le planning de la nouvelle édition",
         "visibleSeconds": 0,
-        "visible": "La vue planning (Créneaux / Frise) de la Fête du village de Montvert 2027 est déjà affichée à l'écran.",
+        "visible": "L'écran affiche déjà l'onglet Créneaux de l'édition 2027 avec le planning",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 3,
-        "spoken": "Les dates ont été décalées et les créneaux repartent sans inscription.",
-        "visibleSeconds": 3,
-        "visible": "Affichage des créneaux sur la frise (dimanche 28 novembre) avec les postes et horaires, sans inscriptions visibles.",
+        "spokenSeconds": 4.1,
+        "spoken": "les créneaux repartent sans inscription",
+        "visibleSeconds": 4.1,
+        "visible": "Les blocs de créneaux sur le planning indiquent 0 inscrit (ex. 0/1 inscrit, 0/3 inscrit)",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 13.5,
-        "spoken": "ouvrons leur liste dans cette nouvelle édition pour vérifier leur présence.",
-        "visibleSeconds": 14.5,
-        "visible": "Transition vers la page « Pages » listant « Accès et parking » et « Questions fréquentes ».",
+        "spokenSeconds": 12.3,
+        "spoken": "ouvrons leur liste dans cette nouvelle édition pour vérifier leur présence",
+        "visibleSeconds": 12.8,
+        "visible": "Bascule vers l'onglet Partage affichant la liste des Pages d'information",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +37,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix féminine naturelle, claire et rythmée, accompagnée d'un fond musical discret."
+      "observation": "Voix féminine claire, posée et naturelle, accompagnée d'une musique de fond discrète."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

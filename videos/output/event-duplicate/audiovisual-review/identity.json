@@ -1,42 +1,34 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-12T01:24:04.126Z",
-  "videoSha256": "22900478a697f7eeecdb4aa42ddeb22c69c41fd4b487755fa372fe7a8f3f0c1a",
+  "reviewedAt": "2026-12-23T12:28:55.453Z",
+  "videoSha256": "03f39a553762c8035da370843393877328acc5faae065354ab158f3d83141d5e",
   "promptSha256": "0ed6995f37e8e1eee08d6321c62c0d7cdc33e15efe9922cc372082b3746a728a",
-  "clipSha256": "9dfdd07cc045ea929c79c9f86f9604d3d72ae4b832a2679a4837d89cc8f7beb1",
+  "clipSha256": "c39dcfc574bbb41b7effcf937e25b6761e92e105a93dfef407b749746f74b4d4",
   "scene": "identity",
   "review": {
     "heardOpening": "Commencez par donner le titre de la nouvelle édition",
     "checkpoints": [
       {
         "spokenSeconds": 0.5,
-        "spoken": "Commencez par donner le titre de la nouvelle édition",
-        "visibleSeconds": 0,
-        "visible": "Le champ 'Titre de la copie' est déjà prérempli avec 'Fête du village de Montvert 2027'",
+        "spoken": "donner le titre de la nouvelle édition",
+        "visibleSeconds": 1,
+        "visible": "Le champ Titre de la copie est modifié en Fête du village de Montvert 2027",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 2.6,
-        "spoken": "et son premier jour.",
-        "visibleSeconds": 0,
-        "visible": "Le champ 'Premier jour de la copie' affiche la date 17.10.2027",
+        "spokenSeconds": 2.3,
+        "spoken": "et son premier jour",
+        "visibleSeconds": 2.5,
+        "visible": "La date 28/11/2027 est saisie dans le champ Premier jour de la copie",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 4.5,
-        "spoken": "Toutes les dates suivent le même décalage : fin de l’événement, créneaux et programme.",
-        "visibleSeconds": 4.5,
-        "visible": "Sous le champ de date, la mention 'Toutes les dates (fin, créneaux, spectacles) sont décalées d'autant de jours' est visible",
-        "sync": "aligned",
-        "severity": "none"
-      },
-      {
-        "spokenSeconds": 9,
-        "spoken": "Le résumé indique immédiatement de combien de jours elles seront déplacées.",
-        "visibleSeconds": 9,
-        "visible": "Le texte explicatif sous la date reste affiché à l'écran",
+        "spokenSeconds": 8.9,
+        "spoken": "Le résumé indique immédiatement de combien de jours elles seront déplacées",
+        "visibleSeconds": 8.5,
+        "visible": "Affichage de la section Ce que vous allez créer indiquant Toutes les dates décalées de +337 jours",
         "sync": "aligned",
         "severity": "none"
       }
@@ -45,7 +37,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix off féminine claire, fluide et posée, bien synchronisée avec les éléments fixes affichés à l'écran."
+      "observation": "Voix claire, posée et bien synchronisée avec les actions à l'écran."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

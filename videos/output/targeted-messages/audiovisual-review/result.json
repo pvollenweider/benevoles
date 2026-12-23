@@ -1,42 +1,42 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-16T11:59:17.294Z",
-  "videoSha256": "f1cccbb5d152e31b841f71455562141317f529c7406e5fbed4a80cc545500a16",
-  "promptSha256": "e8b5b027ff95a99b1f0024e6af9515a144f2292a6f36c4dda744ae0bd052a67c",
-  "clipSha256": "e600c8c5fef7ad53a61065b8b0260b624b887d368fa1abeb90dff66ea53c4fa5",
+  "reviewedAt": "2026-12-23T13:22:27.430Z",
+  "videoSha256": "b2299c0e48199c7a86abc5be8fa37c665db4cd1ed6a62515f69631b00d5f2ffe",
+  "promptSha256": "c68530a45b445d38735b9ecdde7397f47356e42b5c34f86bb81ab148ec4ab884",
+  "clipSha256": "d65376b7d5425b742565021f86eac222d20b27438221e3009f814c7238a9d9b3",
   "scene": "result",
   "review": {
-    "heardOpening": "L'application affiche le résultat de l'envoi",
+    "heardOpening": "L'application affiche le résultat de l'envoi.",
     "checkpoints": [
       {
-        "spokenSeconds": 0.8,
-        "spoken": "L'application affiche le résultat de l'envoi",
-        "visibleSeconds": 0.5,
-        "visible": "Encadré 'Message envoyé à 5 personnes' affiché dans l'onglet Communication",
+        "spokenSeconds": 4.1,
+        "spoken": "ouvrons le premier email",
+        "visibleSeconds": 4.8,
+        "visible": "Clic sur le premier email et affichage du message adressé à Théo avec son créneau",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 3.6,
-        "spoken": "ouvrons les emails de deux bénévoles",
-        "visibleSeconds": 4.5,
-        "visible": "Boîte Mailpit ouverte avec consultation successive des emails de Théo puis de Gabriel",
+        "spokenSeconds": 10.5,
+        "spoken": "Dans le deuxième email, les consignes restent les mêmes et le prénom change.",
+        "visibleSeconds": 11,
+        "visible": "Affichage du second email adressé à Gabriel reprenant les mêmes consignes",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 14.7,
-        "spoken": "La section Messages programmés est séparée des messages déjà envoyés",
-        "visibleSeconds": 16,
-        "visible": "Défilement vers les sections distinctes 'Messages programmés' et 'Messages envoyés'",
+        "spokenSeconds": 16.2,
+        "spoken": "Le bouton Mes inscriptions ouvre toutes les inscriptions du bénévole",
+        "visibleSeconds": 15,
+        "visible": "Bouton bleu « Mes Inscriptions » et phrase explicative affichés à l'écran",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 19.4,
-        "spoken": "L'historique conserve ensuite le message et son audience",
-        "visibleSeconds": 18,
-        "visible": "Détails de l'envoi archivé affichant le titre du message, la date et le groupe destinataire",
+        "spokenSeconds": 30,
+        "spoken": "La section Messages programmés est séparée des messages déjà envoyés.",
+        "visibleSeconds": 30,
+        "visible": "Page Messages affichant distinctement la rubrique Messages programmés puis Envois groupés",
         "sync": "aligned",
         "severity": "none"
       }
@@ -45,7 +45,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix masculine naturelle, claire et rythmée de manière fluide."
+      "observation": "Voix masculine claire, posée et parfaitement intelligible, au ton pédagogique."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

@@ -199,7 +199,7 @@ describe("form-control borders reach 3:1 (WCAG 1.4.11, #1123)", () => {
       lightControlBorders(readFileSync(file, "utf8"), file).map((r) => `${rel(file)}:${r.line} ${r.classes.join(" ")}`),
     )
     expect(offenders).toEqual([])
-  })
+  }, 30_000) // parses every .tsx file: about 5.5 s on a CI runner, over the default 5 s
 
   it("gives the global .input class a border of at least 3:1 on white and gray-50", () => {
     const css = readFileSync(path.join(root, "src/app/globals.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "")

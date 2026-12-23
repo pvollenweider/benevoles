@@ -1,62 +1,62 @@
 {
   "model": "gemini-3.8-flash-tts",
   "voice": "Puck",
-  "generatedAt": "2026-11-16T20:26:55.326Z",
+  "generatedAt": "2026-12-23T13:38:23.756Z",
   "segments": {
     "sectors-welcome": {
       "file": "audio/sectors-welcome.wav",
-      "durationMs": 19281,
-      "generationSha256": "cfdbce37f963d9124cabb919a885f882847c93fcdbe09b19ff56b98919dfa4a2"
+      "durationMs": 21649,
+      "generationSha256": "ce71ac342f1b19dd8433186202f6ef6dd0688a942adbb7617a21eda95fe4bf9c"
     },
     "sectors-enable": {
       "file": "audio/sectors-enable.wav",
-      "durationMs": 14453,
-      "generationSha256": "cfdbce37f963d9124cabb919a885f882847c93fcdbe09b19ff56b98919dfa4a2"
+      "durationMs": 14498,
+      "generationSha256": "ce71ac342f1b19dd8433186202f6ef6dd0688a942adbb7617a21eda95fe4bf9c"
     },
     "sectors-create": {
       "file": "audio/sectors-create.wav",
-      "durationMs": 22983,
-      "generationSha256": "cfdbce37f963d9124cabb919a885f882847c93fcdbe09b19ff56b98919dfa4a2"
+      "durationMs": 21584,
+      "generationSha256": "ce71ac342f1b19dd8433186202f6ef6dd0688a942adbb7617a21eda95fe4bf9c"
     },
     "sectors-poste": {
       "file": "audio/sectors-poste.wav",
-      "durationMs": 20486,
-      "generationSha256": "cfdbce37f963d9124cabb919a885f882847c93fcdbe09b19ff56b98919dfa4a2"
+      "durationMs": 19931,
+      "generationSha256": "ce71ac342f1b19dd8433186202f6ef6dd0688a942adbb7617a21eda95fe4bf9c"
     },
     "sectors-move": {
       "file": "audio/sectors-move.wav",
-      "durationMs": 19488,
-      "generationSha256": "cfdbce37f963d9124cabb919a885f882847c93fcdbe09b19ff56b98919dfa4a2"
+      "durationMs": 19552,
+      "generationSha256": "ce71ac342f1b19dd8433186202f6ef6dd0688a942adbb7617a21eda95fe4bf9c"
     },
     "sectors-timeline": {
       "file": "audio/sectors-timeline.wav",
-      "durationMs": 14606,
-      "generationSha256": "cfdbce37f963d9124cabb919a885f882847c93fcdbe09b19ff56b98919dfa4a2"
+      "durationMs": 16136,
+      "generationSha256": "ce71ac342f1b19dd8433186202f6ef6dd0688a942adbb7617a21eda95fe4bf9c"
     },
     "sectors-pdf": {
       "file": "audio/sectors-pdf.wav",
-      "durationMs": 12250,
-      "generationSha256": "cfdbce37f963d9124cabb919a885f882847c93fcdbe09b19ff56b98919dfa4a2"
+      "durationMs": 11537,
+      "generationSha256": "ce71ac342f1b19dd8433186202f6ef6dd0688a942adbb7617a21eda95fe4bf9c"
     },
     "sectors-filter": {
       "file": "audio/sectors-filter.wav",
-      "durationMs": 20834,
-      "generationSha256": "cfdbce37f963d9124cabb919a885f882847c93fcdbe09b19ff56b98919dfa4a2"
+      "durationMs": 19753,
+      "generationSha256": "ce71ac342f1b19dd8433186202f6ef6dd0688a942adbb7617a21eda95fe4bf9c"
     },
     "sectors-pages": {
       "file": "audio/sectors-pages.wav",
-      "durationMs": 12050,
-      "generationSha256": "cfdbce37f963d9124cabb919a885f882847c93fcdbe09b19ff56b98919dfa4a2"
+      "durationMs": 11887,
+      "generationSha256": "ce71ac342f1b19dd8433186202f6ef6dd0688a942adbb7617a21eda95fe4bf9c"
     },
     "sectors-message": {
       "file": "audio/sectors-message.wav",
-      "durationMs": 20090,
-      "generationSha256": "cfdbce37f963d9124cabb919a885f882847c93fcdbe09b19ff56b98919dfa4a2"
+      "durationMs": 19926,
+      "generationSha256": "ce71ac342f1b19dd8433186202f6ef6dd0688a942adbb7617a21eda95fe4bf9c"
     },
     "sectors-result": {
       "file": "audio/sectors-result.wav",
-      "durationMs": 15440,
-      "generationSha256": "cfdbce37f963d9124cabb919a885f882847c93fcdbe09b19ff56b98919dfa4a2"
+      "durationMs": 15046,
+      "generationSha256": "ce71ac342f1b19dd8433186202f6ef6dd0688a942adbb7617a21eda95fe4bf9c"
     }
   }
 }

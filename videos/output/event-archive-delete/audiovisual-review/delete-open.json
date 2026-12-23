@@ -1,34 +1,34 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-12T01:28:03.290Z",
-  "videoSha256": "2d9a500e8a823bb33e2bf33e6d39aafe9dd78888fe625dddc65be145edb74320",
+  "reviewedAt": "2026-12-23T13:26:58.335Z",
+  "videoSha256": "82f19aa57107b827a45f465304a1448488aa6cedb95b2a4fc6391cbd6dd0211c",
   "promptSha256": "6bec33b828bbf6f84ef168a3f8014608cad1418132786631a5f7e3c6b8de0307",
-  "clipSha256": "316ff4b7305c6b31277e957e6085895ae7668fd623f59262ec8531af8631f979",
+  "clipSha256": "de1269b2590e10efcbe57d9b16dcaf0480eef44db77695d83c9be79de0329286",
   "scene": "delete-open",
   "review": {
     "heardOpening": "La suppression définitive n'apparaît qu'après archivage",
     "checkpoints": [
       {
-        "spokenSeconds": 0.5,
+        "spokenSeconds": 0.8,
         "spoken": "La suppression définitive n'apparaît qu'après archivage",
-        "visibleSeconds": 0,
-        "visible": "Section 'Suppression définitive' affichée avec la mention de l'archivage préalable et le bouton d'action",
+        "visibleSeconds": 2.5,
+        "visible": "Section 'Suppression définitive' visible en bas de l'onglet Paramètres avec le bouton 'Supprimer l'événement...'",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 6.2,
+        "spokenSeconds": 6.6,
         "spoken": "Le récapitulatif indique précisément combien de créneaux, d'inscriptions et d'invitations vont disparaître",
-        "visibleSeconds": 6.6,
-        "visible": "Ouverture de la fenêtre modale détaillant les créneaux, inscriptions et invitations impactés",
+        "visibleSeconds": 7,
+        "visible": "Ouverture de la modale de confirmation affichant le décompte des créneaux, inscriptions et invitations",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 10.9,
+        "spokenSeconds": 12,
         "spoken": "Les membres du pool, eux, sont conservés",
-        "visibleSeconds": 7,
-        "visible": "Mention explicite dans la modale indiquant que les membres du pool et l'organisation sont conservés",
+        "visibleSeconds": 7.5,
+        "visible": "Paragraphe dans la modale précisant que les membres du pool et l'organisation sont conservés",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +37,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix claire, posée et bien synchronisée avec l'apparition de la modale récapitulative."
+      "observation": "Voix posée, claire et fluide, parfaitement synchronisée avec les actions à l'écran."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T12:01:54.169Z",
+  "videoSha256": "ad3b666a0ecb38391d5e5361a0b0c117d4ee4a416002c0274435ec6e702a6908",
+  "promptSha256": "23c14d9cb5127025642dcb2e68d3c4e1adf6f44e9ae7cf5926705359fd462397",
+  "clipSha256": "297848e086cb1788417bed349539be8893e634d25b0af68be267e3c4386084b0",
+  "scene": "result",
+  "review": {
+    "heardOpening": "Une permanence se décrit une fois",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.5,
+        "spoken": "Une permanence se décrit une fois, se modifie ou s'arrête d'un seul geste",
+        "visibleSeconds": 0.5,
+        "visible": "Section 'Permanences récurrentes' visible avec les boutons 'Modifier à partir d'une date' et 'Arrêter à partir d'une date'",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 4.8,
+        "spoken": "et chaque date reste modifiable seule",
+        "visibleSeconds": 4.8,
+        "visible": "Affichage fixe de la liste des créneaux et permanences récurrentes",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 8.3,
+        "spoken": "Pour la saison suivante, dupliquez l’événement : les permanences sont recréées",
+        "visibleSeconds": 8.3,
+        "visible": "Écran fixe sur l'événement en cours accompagnant le conseil général d'organisation future",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix masculine claire, posée et pédagogique, sans bruit parasite."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

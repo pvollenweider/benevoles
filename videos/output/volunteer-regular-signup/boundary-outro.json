@@ -1,0 +1,12 @@
+{
+  "anchor": "Et si un jour elle veut tout arrêter, le bouton est",
+  "windowStart": 51.919,
+  "result": {
+    "found": true,
+    "startSeconds": 15.18,
+    "wordsHeard": "Et si un jour elle veut tout arrêter, le bouton est"
+  },
+  "onset": 67.09899999999999,
+  "proposedCut": 66.91945799999999,
+  "note": "Proposal only; recut then independently audit before capture"
+}

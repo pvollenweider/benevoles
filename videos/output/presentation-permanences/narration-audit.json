@@ -1,0 +1,110 @@
+{
+  "model": "gemini-3.8-flash",
+  "promptVersion": 2,
+  "auditedAt": "2026-12-23T11:46:04.054Z",
+  "revalidatedAt": "2026-12-23T11:46:04.055Z",
+  "source": "generated narration WAV",
+  "note": "Independent multilingual ASR evidence, reused only for identical audio/text and audit instructions; not a full audiovisual or voice-quality validation",
+  "segments": [
+    {
+      "id": "r-hook",
+      "audioSha256": "e67967aad9c8d87b383f3f8a00c23304cb8c89db1873a0f6751936745276e034",
+      "recognized": "Votre association n'a pas un grand jour par an, elle ouvre chaque samedi.",
+      "expected": "Votre association n'a pas un grand jour par an. Elle ouvre chaque samedi.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "r-story",
+      "audioSha256": "f8a6c7d57168d418667f7f7ce0599ba4a8ddbf0694342cb8e05ede11ba1e8f94",
+      "recognized": "Au Repair Café de Montvers, l'accueil et les réparateurs se relaient un samedi sur deux toute l'année. Nicolas refaisait le planning chaque mois. Plus maintenant.",
+      "expected": "Au Repair Café de Montvert, l'accueil et les réparateurs se relaient un samedi sur deux, toute l'année. Nicolas refaisait le planning chaque mois. Plus maintenant.",
+      "wordErrorRate": 0.037037037037037035,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "r-season-hook",
+      "audioSha256": "9f139f020f333283c5109d743d1a5a3cdb8b7be2b45a9286f34801921b4d8d77",
+      "recognized": "Une fois pour toute la saison",
+      "expected": "Une fois pour toute la saison.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "r-season",
+      "audioSha256": "d5e7f5310de2a7a3b5d8354804f89822be6b8bfb0e51fdd6cbb9585a6351076d",
+      "recognized": "Il part du modèle Repair Café, la saison se crée d'un coup, déjà remplie de permanences, et les jours fériés sont sautés tout seul.",
+      "expected": "Il part du modèle Repair café. La saison se crée d'un coup, déjà remplie de permanences, et les jours fériés sont sautés tout seuls.",
+      "wordErrorRate": 0.04,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "r-volunteers-hook",
+      "audioSha256": "71f421bb534f5bf72ff55cd879df52a0205c078e575347b7eb5977708930b671",
+      "recognized": "Et les bénévoles, ils s'y retrouvent ?",
+      "expected": "Et les bénévoles, ils s'y retrouvent ?",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "r-signup",
+      "audioSha256": "afc5b29919a6b698c238672c57bc66f4d666b644d98a5a6b3e9d661cc30b87c9",
+      "recognized": "Ils ouvrent le lien, un bouton par mois, les dates les unes sous les autres. Sarah prend trois samedis d'un coup en une seule inscription.",
+      "expected": "Ils ouvrent le lien : un bouton par mois, les dates les unes sous les autres. Sarah prend trois samedis d'un coup, en une seule inscription.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "r-mypage",
+      "audioSha256": "6f7a95f0b7198677c286be043211b0da89099192808e6f5e653dfc3c17ee720f",
+      "recognized": "Sur sa page Mes inscriptions, elle retrouve toutes ses dates, et son agenda se met à jour tout seul. Un rappel part avant chaque permanence.",
+      "expected": "Sur sa page Mes inscriptions, elle retrouve toutes ses dates, et son agenda se met à jour tout seul. Un rappel part avant chaque permanence.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "r-year-hook",
+      "audioSha256": "81c337338c8fd822db80a6a656f66b57cc3acc2be8af607dc38740eb3b9a0e5d",
+      "recognized": "Et en fin d'année",
+      "expected": "Et en fin d'année ?",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "r-year",
+      "audioSha256": "6a37d1af53545fe220e958404a58e9613346351159c7ff4bc3180c8dd189dfc0",
+      "recognized": "Nicolas voit tout de suite les samedis qui manquent de monde et il exporte les heures de chacun pour le rapport annuel.",
+      "expected": "Nicolas voit tout de suite les samedis qui manquent de monde. Et il exporte les heures de chacun pour le rapport annuel.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "r-cta",
+      "audioSha256": "1efa229e926f9e8b0882d636525ff97c828f2218d9858fb578ab6f1bc6ff99d5",
+      "recognized": "Un repair café ? Une épicerie, un café associatif ? Décrivez votre permanence une fois. Essayez benevole.app. Demandez votre espace sur benevole.app.",
+      "expected": "Un repair café, une épicerie, un café associatif ? Décrivez votre permanence une fois. Essayez benevol.app : demandez votre espace sur benevol.app.",
+      "wordErrorRate": 0.09090909090909091,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "anchor": "Vous pouvez aussi demander une notification sur téléphone ou ordinateur. Elle",
+  "windowStart": 217.92899999999997,
+  "result": {
+    "found": true,
+    "startSeconds": 15.04,
+    "wordsHeard": "Vous pouvez aussi demander une notification sur téléphone ou ordinateur. Elle"
+  },
+  "onset": 232.96899999999997,
+  "proposedCut": 232.9286665,
+  "note": "Proposal only; recut then independently audit before capture"
+}

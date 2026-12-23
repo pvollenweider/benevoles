@@ -1,0 +1,12 @@
+{
+  "anchor": "Un événement peut avoir ses propres délais. Dans Messages, section Rappels,",
+  "windowStart": 123.173,
+  "result": {
+    "found": true,
+    "startSeconds": 19.42,
+    "wordsHeard": "Un"
+  },
+  "onset": 142.59300000000002,
+  "proposedCut": 142.58724999999998,
+  "note": "Proposal only; recut then independently audit before capture"
+}

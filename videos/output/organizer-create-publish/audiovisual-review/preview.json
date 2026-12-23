@@ -1,0 +1,54 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T12:21:03.606Z",
+  "videoSha256": "a97fab80824a3bd17e4e9c7421bc5edb4f84c179107083f0a5145695a05de3f9",
+  "promptSha256": "b854c3741ce09209cc4b3032c418665c6906f616a1f1c8f7b3f6de8e7a111071",
+  "clipSha256": "b96c8222bb2612cc4699d7735406ecc6c4ea4e78c261ca533496825224ea7950",
+  "scene": "preview",
+  "review": {
+    "heardOpening": "Avant de publier, ouvrez l'aperçu bénévole",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.9,
+        "spoken": "ouvrez l'aperçu bénévole",
+        "visibleSeconds": 0.8,
+        "visible": "Ouverture de la page de l'aperçu bénévole",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 5,
+        "spoken": "Choisissez un créneau",
+        "visibleSeconds": 3,
+        "visible": "Clic sur le créneau 10h-12h sur le planning (déjà validé avant l'annonce)",
+        "sync": "late",
+        "severity": "minor"
+      },
+      {
+        "spokenSeconds": 6.4,
+        "spoken": "renseignez les coordonnées du bénévole",
+        "visibleSeconds": 6,
+        "visible": "Renseignement des champs Prénom, Nom et Email",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 8.4,
+        "spoken": "et confirmez ses choix",
+        "visibleSeconds": 8.8,
+        "visible": "Clic sur Voir la confirmation (aperçu) et écran de confirmation affiché",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [
+      "À 00:05, la consigne « Choisissez un créneau » arrive avec retard alors que le créneau a déjà été sélectionné à 00:03 et que l'écran affiche déjà le formulaire."
+    ],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix féminine calme, claire et bien articulée, enregistrement propre."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

@@ -1,0 +1,12 @@
+{
+  "anchor": "Ouvrons le planning de la nouvelle édition. Les dates ont été",
+  "windowStart": 71.993,
+  "result": {
+    "found": true,
+    "startSeconds": 12.92,
+    "wordsHeard": "Ouvrons le planning de la nouvelle édition. Les dates ont été"
+  },
+  "onset": 84.913,
+  "proposedCut": 84.53160399999999,
+  "note": "Proposal only; recut then independently audit before capture"
+}

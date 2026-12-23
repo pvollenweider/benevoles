@@ -77,7 +77,9 @@ export async function recordReports(options: { page: Page; base: string; eventId
       await page.locator("img").evaluate(async img => { await (img as HTMLImageElement).decode(); window.scrollTo(0, 0) })
     }
     await at("Le navigateur permet d'imprimer ou"); await show()
-    await at("regardons les contacts, les marges"); await page.locator("img").evaluate(img => { window.scrollTo({ top: img.getBoundingClientRect().height / 2, behavior: "smooth" }) })
+    await at("regardons les contacts, les marges")
+    await page.waitForTimeout(2_300) // « puis le tableau des créneaux plus bas » ends the same sentence
+    await page.locator("img").evaluate(img => { window.scrollTo({ top: img.getBoundingClientRect().height / 2, behavior: "smooth" }) })
     await at("Le dernier créneau apparaît"); await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }))
   })
   // setContent replaces the PDF review document and detaches the browser overlay host.

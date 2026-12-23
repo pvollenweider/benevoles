@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T12:21:33.473Z",
+  "videoSha256": "a97fab80824a3bd17e4e9c7421bc5edb4f84c179107083f0a5145695a05de3f9",
+  "promptSha256": "9bff7e29a31dccfa023d9f49a02086b5e6f2392966492460e68846fde3c02fe7",
+  "clipSha256": "09c727d8b31bc93879bbec522c6c0bb795d9bbb8a7d5fa67e24862bd3437e033",
+  "scene": "qr",
+  "review": {
+    "heardOpening": "Pour une affiche, un comptoir",
+    "checkpoints": [
+      {
+        "spokenSeconds": 2.5,
+        "spoken": "ouvrez le QR code",
+        "visibleSeconds": 3.5,
+        "visible": "Clic sur le sous-onglet 'QR code' affichant la section dédiée",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 4.5,
+        "spoken": "Vous pouvez le télécharger en PNG ou en SVG",
+        "visibleSeconds": 4,
+        "visible": "Présence des boutons 'Télécharger PNG' et 'Télécharger SVG' en haut à droite",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 7,
+        "spoken": "ou imprimer directement cette fiche prête à être scannée",
+        "visibleSeconds": 4,
+        "visible": "Bouton 'Imprimer' et fiche prête avec QR code et informations de l'événement",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix naturelle, claire et agréable, en parfaite adéquation avec la vidéo."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

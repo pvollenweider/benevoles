@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T12:36:33.744Z",
+  "videoSha256": "d8790d6c10ff485d848a2d024fe9ea0f85d5c73186dc3ca3b16cb38371b18c15",
+  "promptSha256": "23ba4b95313585972e56c149e05a335e0b2077ce6f802144bb2a5ae70bc50484",
+  "clipSha256": "66abb607e7c96d0f6d55e7b3febf7a04e40d1c5a163d73b9174d9affaeb8f30d",
+  "scene": "result",
+  "review": {
+    "heardOpening": "Choisissez donc chaque état selon l'intention",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.6,
+        "spoken": "Choisissez donc chaque état selon l’intention",
+        "visibleSeconds": 0,
+        "visible": "Page Événements avec le guide des premiers pas affiché à l'écran",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 3.5,
+        "spoken": "brouillon pendant la préparation",
+        "visibleSeconds": 3.5,
+        "visible": "Écran stable sur la liste récapitulative mentionnant l'étape de brouillon",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 16.6,
+        "spoken": "puis archive pour conserver sans encombrer",
+        "visibleSeconds": 16.5,
+        "visible": "Déroulement de la section Événements archivés révélant un événement au statut Archivé",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix masculine posée et claire, débit régulier sur fond musical discret."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

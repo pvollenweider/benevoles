@@ -1,0 +1,83 @@
+{
+  "id": "VOLUNTEER_REGULAR_LEAVE",
+  "slug": "volunteer-regular-leave",
+  "validatedAt": "2026-12-23T16:08:54.589Z",
+  "continuousNarration": true,
+  "sentenceRevision": false,
+  "narrationContentChecked": true,
+  "voice": "Kore",
+  "captureMs": 86000,
+  "scenes": [
+    {
+      "id": "hook",
+      "visualMs": 7339,
+      "audioMs": 7337,
+      "driftMs": 2
+    },
+    {
+      "id": "situation",
+      "visualMs": 11323,
+      "audioMs": 11321,
+      "driftMs": 2
+    },
+    {
+      "id": "range",
+      "visualMs": 8695,
+      "audioMs": 8693,
+      "driftMs": 2
+    },
+    {
+      "id": "preview",
+      "visualMs": 7731,
+      "audioMs": 7730,
+      "driftMs": 1
+    },
+    {
+      "id": "result",
+      "visualMs": 7208,
+      "audioMs": 7207,
+      "driftMs": 1
+    },
+    {
+      "id": "relay",
+      "visualMs": 14896,
+      "audioMs": 14895,
+      "driftMs": 1
+    },
+    {
+      "id": "offer",
+      "visualMs": 6695,
+      "audioMs": 6693,
+      "driftMs": 2
+    },
+    {
+      "id": "accept",
+      "visualMs": 4892,
+      "audioMs": 4890,
+      "driftMs": 2
+    },
+    {
+      "id": "done",
+      "visualMs": 5098,
+      "audioMs": 5097,
+      "driftMs": 1
+    },
+    {
+      "id": "outro",
+      "visualMs": 7447,
+      "audioMs": 7446,
+      "driftMs": 1
+    }
+  ],
+  "anchorsChecked": 12,
+  "music": {
+    "voicedWindows": 80,
+    "musicOnlyWindows": 0,
+    "smallestGapLu": 14.4,
+    "largestGapLu": 18.7,
+    "quietestMusicOnlyLufs": null,
+    "loudestMusicOnlyLufs": null,
+    "medianVoiceLufs": -16.5
+  },
+  "issues": []
+}

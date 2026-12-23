@@ -1,0 +1,370 @@
+{
+  "video": "presentation-permanences",
+  "source": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/presentation-permanences.mp4",
+  "sourceSha256": "b92536363bbd97d2dd4456f222b61c2b09180b28f91aa11a14a2c160ccf6299d",
+  "capturePurpose": "narration-timed",
+  "extractedAt": "2026-12-23T12:12:45.428Z",
+  "note": "Six actual MP4 frames per scene, including chapter start, midpoint and end; not a full audiovisual verification",
+  "frames": [
+    {
+      "scene": "r-hook",
+      "fraction": 0.1,
+      "seconds": 1.523,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-hook-10.png"
+    },
+    {
+      "scene": "r-hook",
+      "fraction": 0.25,
+      "seconds": 2.0825,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-hook-25.png"
+    },
+    {
+      "scene": "r-hook",
+      "fraction": 0.45,
+      "seconds": 2.8285,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-hook-45.png"
+    },
+    {
+      "scene": "r-hook",
+      "fraction": 0.6,
+      "seconds": 3.388,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-hook-60.png"
+    },
+    {
+      "scene": "r-hook",
+      "fraction": 0.85,
+      "seconds": 4.3205,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-hook-85.png"
+    },
+    {
+      "scene": "r-hook",
+      "fraction": 0.95,
+      "seconds": 4.6935,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-hook-end.png"
+    },
+    {
+      "scene": "r-story",
+      "fraction": 0.06607201850016518,
+      "seconds": 5.94,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-story-7.png"
+    },
+    {
+      "scene": "r-story",
+      "fraction": 0.25,
+      "seconds": 7.61025,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-story-25.png"
+    },
+    {
+      "scene": "r-story",
+      "fraction": 0.45,
+      "seconds": 9.42645,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-story-45.png"
+    },
+    {
+      "scene": "r-story",
+      "fraction": 0.6,
+      "seconds": 10.788599999999999,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-story-60.png"
+    },
+    {
+      "scene": "r-story",
+      "fraction": 0.85,
+      "seconds": 13.058849999999998,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-story-85.png"
+    },
+    {
+      "scene": "r-story",
+      "fraction": 0.9669639907499175,
+      "seconds": 14.121,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-story-end.png"
+    },
+    {
+      "scene": "r-season-hook",
+      "fraction": 0.1,
+      "seconds": 15.0505,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-season-hook-10.png"
+    },
+    {
+      "scene": "r-season-hook",
+      "fraction": 0.25,
+      "seconds": 15.31675,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-season-hook-25.png"
+    },
+    {
+      "scene": "r-season-hook",
+      "fraction": 0.45,
+      "seconds": 15.67175,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-season-hook-45.png"
+    },
+    {
+      "scene": "r-season-hook",
+      "fraction": 0.6,
+      "seconds": 15.938,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-season-hook-60.png"
+    },
+    {
+      "scene": "r-season-hook",
+      "fraction": 0.85,
+      "seconds": 16.38175,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-season-hook-85.png"
+    },
+    {
+      "scene": "r-season-hook",
+      "fraction": 0.95,
+      "seconds": 16.55925,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-season-hook-end.png"
+    },
+    {
+      "scene": "r-season",
+      "fraction": 0.07259528130671507,
+      "seconds": 17.7,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-season-7.png"
+    },
+    {
+      "scene": "r-season",
+      "fraction": 0.25,
+      "seconds": 19.16625,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-season-25.png"
+    },
+    {
+      "scene": "r-season",
+      "fraction": 0.45,
+      "seconds": 20.81925,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-season-45.png"
+    },
+    {
+      "scene": "r-season",
+      "fraction": 0.6,
+      "seconds": 22.059,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-season-60.png"
+    },
+    {
+      "scene": "r-season",
+      "fraction": 0.85,
+      "seconds": 24.12525,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-season-85.png"
+    },
+    {
+      "scene": "r-season",
+      "fraction": 0.9637023593466425,
+      "seconds": 25.065,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-season-end.png"
+    },
+    {
+      "scene": "r-volunteers-hook",
+      "fraction": 0.1,
+      "seconds": 26.0377,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-volunteers-hook-10.png"
+    },
+    {
+      "scene": "r-volunteers-hook",
+      "fraction": 0.25,
+      "seconds": 26.36875,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-volunteers-hook-25.png"
+    },
+    {
+      "scene": "r-volunteers-hook",
+      "fraction": 0.45,
+      "seconds": 26.81015,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-volunteers-hook-45.png"
+    },
+    {
+      "scene": "r-volunteers-hook",
+      "fraction": 0.6,
+      "seconds": 27.1412,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-volunteers-hook-60.png"
+    },
+    {
+      "scene": "r-volunteers-hook",
+      "fraction": 0.85,
+      "seconds": 27.69295,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-volunteers-hook-85.png"
+    },
+    {
+      "scene": "r-volunteers-hook",
+      "fraction": 0.95,
+      "seconds": 27.91365,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-volunteers-hook-end.png"
+    },
+    {
+      "scene": "r-signup",
+      "fraction": 0.06471095772217429,
+      "seconds": 29.077,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-signup-6.png"
+    },
+    {
+      "scene": "r-signup",
+      "fraction": 0.25,
+      "seconds": 30.795,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-signup-25.png"
+    },
+    {
+      "scene": "r-signup",
+      "fraction": 0.45,
+      "seconds": 32.6494,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-signup-45.png"
+    },
+    {
+      "scene": "r-signup",
+      "fraction": 0.6,
+      "seconds": 34.0402,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-signup-60.png"
+    },
+    {
+      "scene": "r-signup",
+      "fraction": 0.85,
+      "seconds": 36.3582,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-signup-85.png"
+    },
+    {
+      "scene": "r-signup",
+      "fraction": 0.9676445211389129,
+      "seconds": 37.449,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-signup-end.png"
+    },
+    {
+      "scene": "r-mypage",
+      "fraction": 0.07470119521912351,
+      "seconds": 38.803,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-mypage-7.png"
+    },
+    {
+      "scene": "r-mypage",
+      "fraction": 0.25,
+      "seconds": 40.211,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-mypage-25.png"
+    },
+    {
+      "scene": "r-mypage",
+      "fraction": 0.45,
+      "seconds": 41.8174,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-mypage-45.png"
+    },
+    {
+      "scene": "r-mypage",
+      "fraction": 0.6,
+      "seconds": 43.0222,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-mypage-60.png"
+    },
+    {
+      "scene": "r-mypage",
+      "fraction": 0.85,
+      "seconds": 45.030199999999994,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-mypage-85.png"
+    },
+    {
+      "scene": "r-mypage",
+      "fraction": 0.9626494023904383,
+      "seconds": 45.935,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-mypage-end.png"
+    },
+    {
+      "scene": "r-year-hook",
+      "fraction": 0.1,
+      "seconds": 46.825,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-year-hook-10.png"
+    },
+    {
+      "scene": "r-year-hook",
+      "fraction": 0.25,
+      "seconds": 47.032,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-year-hook-25.png"
+    },
+    {
+      "scene": "r-year-hook",
+      "fraction": 0.45,
+      "seconds": 47.308,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-year-hook-45.png"
+    },
+    {
+      "scene": "r-year-hook",
+      "fraction": 0.6,
+      "seconds": 47.515,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-year-hook-60.png"
+    },
+    {
+      "scene": "r-year-hook",
+      "fraction": 0.85,
+      "seconds": 47.86,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-year-hook-85.png"
+    },
+    {
+      "scene": "r-year-hook",
+      "fraction": 0.95,
+      "seconds": 47.998,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-year-hook-end.png"
+    },
+    {
+      "scene": "r-year",
+      "fraction": 0.09996667777407531,
+      "seconds": 49.12,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-year-10.png"
+    },
+    {
+      "scene": "r-year",
+      "fraction": 0.25,
+      "seconds": 50.0205,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-year-25.png"
+    },
+    {
+      "scene": "r-year",
+      "fraction": 0.45,
+      "seconds": 51.2209,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-year-45.png"
+    },
+    {
+      "scene": "r-year",
+      "fraction": 0.6,
+      "seconds": 52.121199999999995,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-year-60.png"
+    },
+    {
+      "scene": "r-year",
+      "fraction": 0.85,
+      "seconds": 53.6217,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-year-85.png"
+    },
+    {
+      "scene": "r-year",
+      "fraction": 0.9500166611129623,
+      "seconds": 54.222,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-year-end.png"
+    },
+    {
+      "scene": "r-cta",
+      "fraction": 0.05344735435595938,
+      "seconds": 55.574,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-cta-5.png"
+    },
+    {
+      "scene": "r-cta",
+      "fraction": 0.25,
+      "seconds": 57.7805,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-cta-25.png"
+    },
+    {
+      "scene": "r-cta",
+      "fraction": 0.45,
+      "seconds": 60.0257,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-cta-45.png"
+    },
+    {
+      "scene": "r-cta",
+      "fraction": 0.6,
+      "seconds": 61.7096,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-cta-60.png"
+    },
+    {
+      "scene": "r-cta",
+      "fraction": 0.85,
+      "seconds": 64.5161,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-cta-85.png"
+    },
+    {
+      "scene": "r-cta",
+      "fraction": 0.9732763228220203,
+      "seconds": 65.9,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/presentation-permanences/review-frames/r-cta-end.png"
+    }
+  ]
+}

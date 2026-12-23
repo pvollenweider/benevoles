@@ -1,42 +1,42 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-16T11:23:11.699Z",
-  "videoSha256": "86c151c6935a101a5001b46c068475ced7f2edc6fe4924e5a34ef8f6502cd8b0",
+  "reviewedAt": "2026-12-23T13:46:00.612Z",
+  "videoSha256": "e535b093ddd830b4f095fd8a7213f7c27b9f1372d88ad63f81f46ee6c48f0638",
   "promptSha256": "2ad908a465f15e43360f62e9bf7fed6bbf5f01d4826e4f9d14b6179169364b7c",
-  "clipSha256": "7b28975b1855277cad97ce015bf18e1ae0d2f61e0b07b4a137d5a01dcba8d4f2",
+  "clipSha256": "ce1e6b6c2e854aaa6538ead4074bca42854e0497cdeca9abaf3f41304f4d6e07",
   "scene": "answers",
   "review": {
-    "heardOpening": "Pour préparer les t-shirts et les repas",
+    "heardOpening": "Pour préparer les t-shirts",
     "checkpoints": [
       {
-        "spokenSeconds": 3.2,
+        "spokenSeconds": 3,
         "spoken": "ouvrez Questions aux bénévoles, puis la Synthèse des réponses",
-        "visibleSeconds": 0,
-        "visible": "L'écran affiche déjà la page Questions et la section Synthèse des réponses",
+        "visibleSeconds": 3,
+        "visible": "La section Synthèse des réponses dans Questions aux bénévoles est déjà affichée à l'écran",
         "sync": "aligned",
         "severity": "none"
       },
       {
         "spokenSeconds": 11.2,
         "spoken": "Lisons les tailles et les régimes renseignés",
-        "visibleSeconds": 11,
-        "visible": "Défilement de la page montrant le tableau Taille du t-shirt et Régime alimentaire",
+        "visibleSeconds": 11.2,
+        "visible": "Tableaux récapitulatifs Taille du t-shirt et Régime alimentaire visibles",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 23.9,
-        "spoken": "ouvrir sa version imprimable",
-        "visibleSeconds": 24.2,
-        "visible": "Clic sur Imprimer la synthèse",
+        "spokenSeconds": 23.5,
+        "spoken": "ou ouvrir sa version imprimable",
+        "visibleSeconds": 25.1,
+        "visible": "Clic sur le lien Imprimer la synthèse et ouverture du document imprimable",
         "sync": "aligned",
         "severity": "none"
       },
       {
         "spokenSeconds": 26.5,
-        "spoken": "Regardons ce vrai document",
-        "visibleSeconds": 25.5,
-        "visible": "Affichage de la page Fête des associations — documents terrain (Synthèse des réponses)",
+        "spoken": "Regardons ce vrai document : les réponses sont regroupées",
+        "visibleSeconds": 26.5,
+        "visible": "Page imprimable Fête des associations — documents terrain affichée",
         "sync": "aligned",
         "severity": "none"
       }
@@ -45,7 +45,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix off fluide, claire et bien articulée, synchronisée avec les actions à l'écran."
+      "observation": "Voix féminine naturelle, chaleureuse et fluide, parfaitement synchronisée avec les éléments affichés."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

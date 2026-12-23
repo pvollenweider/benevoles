@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T12:01:40.543Z",
+  "videoSha256": "ad3b666a0ecb38391d5e5361a0b0c117d4ee4a416002c0274435ec6e702a6908",
+  "promptSha256": "0c5e2397bd451985169551b4f9acc962844433adcdd94eaa6dcf277356cece4b",
+  "clipSha256": "4ddc62bc1be873b72b409048e5762b2abb206b00a1742d757bae4ee9cfd45000",
+  "scene": "volunteer",
+  "review": {
+    "heardOpening": "Côté bénévoles, une saison de quatre semaines",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.5,
+        "spoken": "Côté bénévoles, une saison de quatre semaines ou plus n’affiche plus les jours passés.",
+        "visibleSeconds": 0.5,
+        "visible": "Affichage de la vue bénévole avec les créneaux de permanences à partir du 28 décembre.",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 6,
+        "spoken": "le planning se lit mois par mois",
+        "visibleSeconds": 5.5,
+        "visible": "Sélection du bouton 'Janvier 2027 (10 dates)', affichant la liste des créneaux de janvier.",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 9.2,
+        "spoken": "chaque bouton de mois indique son nombre de dates.",
+        "visibleSeconds": 9.2,
+        "visible": "Les boutons des mois affichent explicitement le décompte des dates entre parenthèses (4 dates, 10 dates, 8 dates).",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix claire, posée et bien articulée, parfaitement synchronisée avec l'écran."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

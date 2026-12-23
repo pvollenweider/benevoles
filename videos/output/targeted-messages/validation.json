@@ -1,94 +1,100 @@
 {
   "id": "TARGETED_MESSAGES",
   "slug": "targeted-messages",
-  "validatedAt": "2026-10-16T11:57:16.941Z",
+  "validatedAt": "2026-12-23T13:19:59.899Z",
   "continuousNarration": true,
   "sentenceRevision": false,
   "narrationContentChecked": true,
   "voice": "Puck",
-  "captureMs": 337720,
+  "captureMs": 379320,
   "scenes": [
     {
       "id": "welcome",
-      "visualMs": 21545,
-      "audioMs": 21544,
+      "visualMs": 23869,
+      "audioMs": 23868,
       "driftMs": 1
     },
     {
       "id": "audiences",
-      "visualMs": 25564,
-      "audioMs": 25561,
-      "driftMs": 3
+      "visualMs": 27771,
+      "audioMs": 27769,
+      "driftMs": 2
     },
     {
       "id": "count",
-      "visualMs": 22808,
-      "audioMs": 22807,
-      "driftMs": 1
+      "visualMs": 23358,
+      "audioMs": 23356,
+      "driftMs": 2
+    },
+    {
+      "id": "template-library",
+      "visualMs": 14939,
+      "audioMs": 14937,
+      "driftMs": 2
     },
     {
       "id": "template-create",
-      "visualMs": 38184,
-      "audioMs": 38182,
-      "driftMs": 2
+      "visualMs": 40677,
+      "audioMs": 40676,
+      "driftMs": 1
     },
     {
       "id": "variables",
-      "visualMs": 25230,
-      "audioMs": 25228,
-      "driftMs": 2
+      "visualMs": 27561,
+      "audioMs": 27560,
+      "driftMs": 1
     },
     {
       "id": "apply",
-      "visualMs": 21768,
-      "audioMs": 21766,
+      "visualMs": 24324,
+      "audioMs": 24322,
       "driftMs": 2
     },
     {
       "id": "context",
-      "visualMs": 22144,
-      "audioMs": 22142,
-      "driftMs": 2
+      "visualMs": 24001,
+      "audioMs": 24000,
+      "driftMs": 1
     },
     {
       "id": "preview",
-      "visualMs": 27417,
-      "audioMs": 27418,
-      "driftMs": -1
+      "visualMs": 26440,
+      "audioMs": 26440,
+      "driftMs": 0
     },
     {
       "id": "push",
-      "visualMs": 25332,
-      "audioMs": 25331,
+      "visualMs": 22617,
+      "audioMs": 22616,
       "driftMs": 1
     },
     {
       "id": "confirm",
-      "visualMs": 24092,
-      "audioMs": 24090,
+      "visualMs": 22110,
+      "audioMs": 22108,
       "driftMs": 2
     },
     {
       "id": "result",
-      "visualMs": 28697,
-      "audioMs": 28696,
+      "visualMs": 43813,
+      "audioMs": 43812,
       "driftMs": 1
     },
     {
       "id": "maintain",
-      "visualMs": 28284,
-      "audioMs": 28275,
-      "driftMs": 9
+      "visualMs": 29385,
+      "audioMs": 29385,
+      "driftMs": 0
     }
   ],
-  "anchorsChecked": 32,
+  "anchorsChecked": 37,
   "music": {
-    "voicedWindows": 301,
-    "musicOnlyWindows": 0,
-    "smallestGapLu": 14.9,
-    "largestGapLu": 19.2,
-    "quietestMusicOnlyLufs": null,
-    "loudestMusicOnlyLufs": null,
+    "voicedWindows": 341,
+    "musicOnlyWindows": 2,
+    "smallestGapLu": 13.1,
+    "largestGapLu": 19.9,
+    "quietestMusicOnlyLufs": -33.4,
+    "loudestMusicOnlyLufs": -32.4,
     "medianVoiceLufs": -16.5
   },
   "issues": []

@@ -1,34 +1,34 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-11-16T21:33:22.006Z",
-  "videoSha256": "86a4bcb42c4580809057d00a4eeb12006123685b94cf05d3d83fc764791365a7",
+  "reviewedAt": "2026-12-23T13:52:52.149Z",
+  "videoSha256": "2508cf1d55be408680bf97727e7121463d5d832e8a783969b1069fe951a97942",
   "promptSha256": "6c8a171985312153253b5727adb029808ae7f3138e88b402433f37e4e698a1d0",
-  "clipSha256": "1497930eab8996457d90fa8c18be0184742c748230302c59aa16ae6b349d4e1c",
+  "clipSha256": "68e30471aacececed11a315d0e2793418854a79c4210bbad7f60a7a04321b1f7",
   "scene": "sectors-pdf",
   "review": {
     "heardOpening": "Le planning imprimé suit le même ordre.",
     "checkpoints": [
       {
-        "spokenSeconds": 0,
-        "spoken": "Le planning imprimé suit le même ordre.",
-        "visibleSeconds": 0,
-        "visible": "Affichage de la grille de planning avec les secteurs et Autres postes.",
+        "spokenSeconds": 2.2,
+        "spoken": "Dans Documents",
+        "visibleSeconds": 2.6,
+        "visible": "Affichage de l'onglet Documents avec la liste des documents à imprimer",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 2.5,
-        "spoken": "Dans Documents, ouvrons l'export complet.",
-        "visibleSeconds": 3.4,
-        "visible": "Dans l'onglet Documents, clic sur le lien Export complet.",
+        "spokenSeconds": 3.4,
+        "spoken": "ouvrons l'export complet",
+        "visibleSeconds": 4.6,
+        "visible": "Clic sur le lien Export complet et ouverture de la page imprimable du planning",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 5,
+        "spokenSeconds": 5.1,
         "spoken": "La frise de chaque jour et le récapitulatif par poste sont rangés secteur par secteur, puis Autres postes.",
-        "visibleSeconds": 5.3,
-        "visible": "Affichage du document d'export complet avec la frise et le tableau récapitulatif ordonnés par secteurs puis Autres postes.",
+        "visibleSeconds": 5.4,
+        "visible": "Présentation du planning avec les frises par jour et le récapitulatif ordonnés par secteur puis Autres postes",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +37,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix claire, posée et parfaitement synchronisée avec la navigation."
+      "observation": "Voix off posée, claire et bien articulée, synchronisée avec les actions à l'écran."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

@@ -1,42 +1,34 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-12T01:28:05.546Z",
-  "videoSha256": "2d9a500e8a823bb33e2bf33e6d39aafe9dd78888fe625dddc65be145edb74320",
+  "reviewedAt": "2026-12-23T13:27:18.957Z",
+  "videoSha256": "82f19aa57107b827a45f465304a1448488aa6cedb95b2a4fc6391cbd6dd0211c",
   "promptSha256": "46ca2a100a1f52b805d8d5997b991faa3817098d87e2b3d2a91a6875fdfec822",
-  "clipSha256": "0875c42a605c48ebfbf1e98999c86755a629bed9e8681b002278bdd9d8aca873",
+  "clipSha256": "28c9a6601dc6de7feb027368c33d233b88f0d1ed383f818008ae868d76f911ac",
   "scene": "confirm",
   "review": {
-    "heardOpening": "La confirmation renforcée demande",
+    "heardOpening": "La confirmation renforcée demande de saisir",
     "checkpoints": [
       {
-        "spokenSeconds": 0.5,
+        "spokenSeconds": 0.8,
         "spoken": "La confirmation renforcée demande de saisir le titre de l'événement.",
         "visibleSeconds": 0.5,
-        "visible": "Boîte de dialogue de suppression affichant la consigne de saisie du titre et le champ texte en cours de remplissage.",
+        "visible": "Fenêtre modale avec champ demandant de saisir le titre exact de l'événement.",
         "sync": "aligned",
         "severity": "none"
       },
       {
         "spokenSeconds": 3.8,
         "spoken": "Tant qu'il ne correspond pas, le bouton reste indisponible.",
-        "visibleSeconds": 4.2,
-        "visible": "Le texte complet est saisi, le message de validation s'affiche et le bouton rouge « Supprimer définitivement » devient actif.",
+        "visibleSeconds": 4,
+        "visible": "Le texte est saisi dans le champ et le bouton « Supprimer définitivement » s'active.",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 6.8,
-        "spoken": "Une fois la suppression lancée,",
-        "visibleSeconds": 6.6,
-        "visible": "Clic sur le bouton de suppression définitive et redirection vers la liste des événements avec l'alerte « Événement supprimé. ».",
-        "sync": "aligned",
-        "severity": "none"
-      },
-      {
-        "spokenSeconds": 8.7,
-        "spoken": "les liens personnels cessent de fonctionner et les données rattachées ne sont pas récupérables depuis l'application.",
-        "visibleSeconds": 8,
-        "visible": "Affichage stable de la page des événements après validation de la suppression.",
+        "spokenSeconds": 7.3,
+        "spoken": "Une fois la suppression lancée, les liens personnels cessent de fonctionner",
+        "visibleSeconds": 7.5,
+        "visible": "Redirection vers la liste des événements avec le message de confirmation « Événement supprimé. ».",
         "sync": "aligned",
         "severity": "none"
       }
@@ -45,7 +37,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix claire, posée et bien articulée, parfaitement synchronisée avec les actions à l'écran."
+      "observation": "Voix claire, posée et bien articulée, synchronisée avec les actions affichées à l'écran."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

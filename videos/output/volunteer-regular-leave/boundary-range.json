@@ -1,0 +1,12 @@
+{
+  "anchor": "Elle choisit Indiquer une absence. Elle met le premier avril, puis",
+  "windowStart": 0,
+  "result": {
+    "found": true,
+    "startSeconds": 18.7,
+    "wordsHeard": "Elle choisit Indiquer une absence. Elle met le premier avril, puis"
+  },
+  "onset": 18.7,
+  "proposedCut": 18.6585,
+  "note": "Proposal only; recut then independently audit before capture"
+}

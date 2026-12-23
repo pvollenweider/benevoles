@@ -1,12 +1,12 @@
 {
   "anchor": "Pour Léa, le planning individuel regroupe ses cinq créneaux sur trois",
-  "windowStart": 69.334,
+  "windowStart": 85.81800000000001,
   "result": {
     "found": true,
-    "startSeconds": 30.4,
-    "wordsHeard": "Pour Léa le planning individuel regroupe ses cinq créneaux sur trois"
+    "startSeconds": 15.1,
+    "wordsHeard": "Pour Léa, le planning individuel regroupe ses cinq créneaux sur trois"
   },
-  "onset": 99.73400000000001,
-  "proposedCut": 99.3341875,
+  "onset": 100.918,
+  "proposedCut": 100.8178335,
   "note": "Proposal only; recut then independently audit before capture"
 }

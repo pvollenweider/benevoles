@@ -1,108 +1,109 @@
 WEBVTT
 
-00:00:01.144 --> 00:00:05.772
+00:00:01.218 --> 00:00:06.113
 Fermer les inscriptions, archiver et
 supprimer répondent à trois besoins
 
-00:00:05.772 --> 00:00:09.937
+00:00:06.113 --> 00:00:10.519
 différents. Fermer bloque seulement les
 nouvelles inscriptions. Archiver retire
 
-00:00:09.937 --> 00:00:15.028
+00:00:10.519 --> 00:00:15.904
 l’événement du public tout en gardant ses
 données consultables. Supprimer efface
 
-00:00:15.028 --> 00:00:15.954
+00:00:15.904 --> 00:00:16.883
 définitivement l’édition.
 
-00:00:16.408 --> 00:00:20.324
+00:00:17.338 --> 00:00:21.666
 Pour cette démonstration, nous travaillons
 sur une copie jetable de l’ancienne
 
-00:00:20.324 --> 00:00:24.240
+00:00:21.666 --> 00:00:25.993
 édition. Dans la vraie vie, vérifiez
 d’abord les inscriptions, les invitations,
 
-00:00:24.240 --> 00:00:28.512
+00:00:25.993 --> 00:00:30.714
 le journal et les rapports. Si des
 bénévoles doivent être prévenus, annulez
 
-00:00:28.512 --> 00:00:29.936
+00:00:30.714 --> 00:00:32.288
 les créneaux avant l’archivage.
 
-00:00:30.390 --> 00:00:34.017
+00:00:32.741 --> 00:00:36.330
 Le bouton Archiver demande une
 confirmation claire. Après validation, la
 
-00:00:34.017 --> 00:00:38.006
-page publique disparaît, mais l’équipe
-garde accès au planning, aux inscriptions,
+00:00:36.330 --> 00:00:39.919
+page d’inscription disparaît, mais
+l’équipe garde accès au planning, aux
 
-00:00:38.006 --> 00:00:42.720
-aux rapports et au journal. On peut donc
-conserver l’historique sans laisser croire
+00:00:39.919 --> 00:00:44.226
+inscriptions, aux rapports et au journal.
+On peut donc conserver l’historique sans
 
-00:00:42.720 --> 00:00:44.896
-que l’événement accepte encore du monde.
+00:00:44.226 --> 00:00:47.097
+laisser croire que l’événement accepte
+encore du monde.
 
-00:00:45.348 --> 00:00:49.690
+00:00:47.553 --> 00:00:52.153
 La suppression définitive n’apparaît
 qu’après archivage et seulement pour un
 
-00:00:49.690 --> 00:00:53.163
+00:00:52.153 --> 00:00:55.834
 propriétaire de l’organisation. Le
 récapitulatif indique précisément combien
 
-00:00:53.163 --> 00:00:56.637
+00:00:55.834 --> 00:00:59.514
 de créneaux, d’inscriptions et
 d’invitations vont disparaître. Les
 
-00:00:56.637 --> 00:00:59.242
+00:00:59.514 --> 00:01:02.274
 membres du pool, eux, sont conservés.
 
-00:00:59.695 --> 00:01:03.923
+00:01:02.728 --> 00:01:07.216
 Avant d’aller plus loin, ouvrez l’export
 PDF. Il contient le planning, le
 
-00:01:03.923 --> 00:01:07.798
+00:01:07.216 --> 00:01:11.329
 récapitulatif par poste et la liste des
 bénévoles. Enregistrez-le si l’association
 
-00:01:07.798 --> 00:01:12.378
+00:01:11.329 --> 00:01:16.191
 doit garder une archive opérationnelle ou
 répondre plus tard à une question sur
 
-00:01:12.378 --> 00:01:13.083
+00:01:16.191 --> 00:01:16.939
 cette édition.
 
-00:01:13.539 --> 00:01:17.729
+00:01:17.394 --> 00:01:21.660
 La confirmation renforcée demande de
 saisir le titre de l’événement. Tant qu’il
 
-00:01:17.729 --> 00:01:21.571
+00:01:21.660 --> 00:01:25.571
 ne correspond pas, le bouton reste
 indisponible. Une fois la suppression
 
-00:01:21.571 --> 00:01:25.761
+00:01:25.571 --> 00:01:29.837
 lancée, les liens personnels cessent de
 fonctionner et les données rattachées ne
 
-00:01:25.761 --> 00:01:27.507
+00:01:29.837 --> 00:01:31.615
 sont pas récupérables depuis
 l’application.
 
-00:01:27.961 --> 00:01:30.978
+00:01:32.069 --> 00:01:35.220
 L’événement disparaît de la liste après
 validation. Utilisez donc l’archivage
 
-00:01:30.978 --> 00:01:35.201
+00:01:35.220 --> 00:01:39.632
 comme état normal de fin de vie, et
 réservez la suppression aux éditions de
 
-00:01:35.201 --> 00:01:39.725
+00:01:39.632 --> 00:01:44.359
 test, aux erreurs de création ou aux cas
 où la conservation n’a plus de raison
 
-00:01:39.725 --> 00:01:40.027
+00:01:44.359 --> 00:01:44.674
 d’être.
 

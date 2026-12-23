@@ -1,0 +1,193 @@
+{
+  "slug": "volunteer-regular-signup",
+  "capturePurpose": "narration-timed",
+  "recordedAt": "2026-12-23T16:07:14.638Z",
+  "video": "capture.webm",
+  "product": {
+    "commit": "fdbc0758d37a2b5df2e5559db81881eee9ef6fa9",
+    "sourceTree": "24e7bfb9f72ced4b9ec3f25115273a8d8045a051",
+    "productSourceSha256": "dca93dfbca2414421aa2c8eb92b324acca901dd89120adf66a044413ca896304",
+    "buildId": "eBwGZ4nbYuHzLujMFQ5Ul",
+    "snapshot": "/tmp/benevoles-video-production.codexb46",
+    "builtAt": "2026-12-23T11:33:17.674Z"
+  },
+  "captureEnvironment": {
+    "locale": "fr-CH",
+    "timeZone": "Europe/Zurich",
+    "organization": "epicerie-montvert",
+    "scenario": "VOLUNTEER_REGULAR_SIGNUP",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "mobile": true
+  },
+  "inputAudioVersion": 1,
+  "inputEvents": [
+    {
+      "kind": "click",
+      "atMs": 11044
+    },
+    {
+      "kind": "click",
+      "atMs": 13787
+    },
+    {
+      "kind": "click",
+      "atMs": 15287
+    },
+    {
+      "kind": "click",
+      "atMs": 18269
+    },
+    {
+      "kind": "click",
+      "atMs": 25301
+    },
+    {
+      "kind": "click",
+      "atMs": 26085
+    },
+    {
+      "kind": "click",
+      "atMs": 46919
+    },
+    {
+      "kind": "click",
+      "atMs": 52483
+    },
+    {
+      "kind": "click",
+      "atMs": 53750
+    },
+    {
+      "kind": "click",
+      "atMs": 55450
+    },
+    {
+      "kind": "click",
+      "atMs": 65517
+    }
+  ],
+  "cues": [
+    {
+      "id": "hook",
+      "startMs": 224,
+      "endMs": 6068
+    },
+    {
+      "id": "choose",
+      "startMs": 6520,
+      "endMs": 14318
+    },
+    {
+      "id": "option",
+      "startMs": 14770,
+      "endMs": 26396
+    },
+    {
+      "id": "email",
+      "startMs": 26849,
+      "endMs": 35665
+    },
+    {
+      "id": "panel",
+      "startMs": 36116,
+      "endMs": 48108
+    },
+    {
+      "id": "dates",
+      "startMs": 48560,
+      "endMs": 58591
+    },
+    {
+      "id": "reminders",
+      "startMs": 59043,
+      "endMs": 69935
+    },
+    {
+      "id": "outro",
+      "startMs": 70386,
+      "endMs": 76599
+    }
+  ],
+  "anchors": [
+    {
+      "segmentId": "choose",
+      "phrase": "Sur la page d’inscription",
+      "startMs": 3408,
+      "endMs": 6190,
+      "cueMs": 9929
+    },
+    {
+      "segmentId": "choose",
+      "phrase": "Puis elle continue",
+      "startMs": 6773,
+      "endMs": 7403,
+      "cueMs": 13294
+    },
+    {
+      "segmentId": "option",
+      "phrase": "Ensuite, elle coche",
+      "startMs": 3008,
+      "endMs": 5875,
+      "cueMs": 17779
+    },
+    {
+      "segmentId": "option",
+      "phrase": "Elle confirme son inscription",
+      "startMs": 10068,
+      "endMs": 11145,
+      "cueMs": 24839
+    },
+    {
+      "segmentId": "email",
+      "phrase": "Léa reçoit un email",
+      "startMs": 3900,
+      "endMs": 6541,
+      "cueMs": 30750
+    },
+    {
+      "segmentId": "email",
+      "phrase": "Elle touche le bouton",
+      "startMs": 7134,
+      "endMs": 8446,
+      "cueMs": 33984
+    },
+    {
+      "segmentId": "panel",
+      "phrase": "Il ne reste qu’un geste",
+      "startMs": 8569,
+      "endMs": 9458,
+      "cueMs": 44686
+    },
+    {
+      "segmentId": "dates",
+      "phrase": "Léa ouvre la liste",
+      "startMs": 3427,
+      "endMs": 4373,
+      "cueMs": 51989
+    },
+    {
+      "segmentId": "dates",
+      "phrase": "En février",
+      "startMs": 4722,
+      "endMs": 6492,
+      "cueMs": 53284
+    },
+    {
+      "segmentId": "dates",
+      "phrase": "Les autres ne changent pas",
+      "startMs": 8644,
+      "endMs": 9454,
+      "cueMs": 57206
+    },
+    {
+      "segmentId": "reminders",
+      "phrase": "Elle peut n’en recevoir",
+      "startMs": 2799,
+      "endMs": 8151,
+      "cueMs": 61844
+    }
+  ]
+}

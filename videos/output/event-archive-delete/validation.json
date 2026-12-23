@@ -1,61 +1,62 @@
 {
   "id": "EVENT_ARCHIVE_DELETE",
   "slug": "event-archive-delete",
-  "validatedAt": "2026-10-12T01:27:14.466Z",
+  "validatedAt": "2026-12-23T13:26:11.517Z",
   "continuousNarration": true,
+  "sentenceRevision": false,
   "narrationContentChecked": true,
   "voice": "Puck",
-  "captureMs": 100480,
+  "captureMs": 105120,
   "scenes": [
     {
       "id": "welcome",
-      "visualMs": 14812,
-      "audioMs": 14810,
+      "visualMs": 15667,
+      "audioMs": 15665,
       "driftMs": 2
     },
     {
       "id": "prepare",
-      "visualMs": 13529,
-      "audioMs": 13528,
+      "visualMs": 14951,
+      "audioMs": 14950,
       "driftMs": 1
     },
     {
       "id": "archive",
-      "visualMs": 14507,
-      "audioMs": 14506,
+      "visualMs": 14357,
+      "audioMs": 14356,
       "driftMs": 1
     },
     {
       "id": "delete-open",
-      "visualMs": 13895,
-      "audioMs": 13894,
-      "driftMs": 1
+      "visualMs": 14723,
+      "audioMs": 14721,
+      "driftMs": 2
     },
     {
       "id": "backup",
-      "visualMs": 13391,
-      "audioMs": 13388,
-      "driftMs": 3
+      "visualMs": 14212,
+      "audioMs": 14211,
+      "driftMs": 1
     },
     {
       "id": "confirm",
-      "visualMs": 13969,
-      "audioMs": 13968,
+      "visualMs": 14222,
+      "audioMs": 14221,
       "driftMs": 1
     },
     {
       "id": "result",
-      "visualMs": 12066,
-      "audioMs": 12066,
+      "visualMs": 12605,
+      "audioMs": 12605,
       "driftMs": 0
     }
   ],
-  "anchorsChecked": 7,
+  "anchorsChecked": 8,
   "music": {
-    "voicedWindows": 94,
+    "voicedWindows": 99,
     "musicOnlyWindows": 0,
-    "smallestGapLu": 14.6,
-    "largestGapLu": 18,
+    "smallestGapLu": 14.2,
+    "largestGapLu": 18.6,
     "quietestMusicOnlyLufs": null,
     "loudestMusicOnlyLufs": null,
     "medianVoiceLufs": -16.5

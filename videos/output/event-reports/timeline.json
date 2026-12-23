@@ -1,15 +1,15 @@
 {
   "slug": "event-reports",
   "capturePurpose": "narration-timed",
-  "recordedAt": "2026-10-16T11:20:58.286Z",
+  "recordedAt": "2026-12-23T13:44:09.638Z",
   "video": "capture.webm",
   "product": {
-    "commit": "89a884c8d58c22dda6800481e1238bdc4e219dff",
-    "sourceTree": "60284d6b5fdf08719063fe06492832a52a45d996",
-    "productSourceSha256": "bb3c83ca2cff86f744551f64b0f97ab94601895d1893bcce4312c18b0e47413d",
-    "buildId": "gHYEjPtpdQYUNytuIhMkh",
-    "snapshot": "/tmp/benevoles-video-production.Batch231",
-    "builtAt": "2026-10-16T08:22:06.973Z"
+    "commit": "fdbc0758d37a2b5df2e5559db81881eee9ef6fa9",
+    "sourceTree": "24e7bfb9f72ced4b9ec3f25115273a8d8045a051",
+    "productSourceSha256": "dca93dfbca2414421aa2c8eb92b324acca901dd89120adf66a044413ca896304",
+    "buildId": "eBwGZ4nbYuHzLujMFQ5Ul",
+    "snapshot": "/tmp/benevoles-video-production.codexb46",
+    "builtAt": "2026-12-23T11:33:17.674Z"
   },
   "captureEnvironment": {
     "locale": "fr-CH",
@@ -26,245 +26,252 @@
   "inputEvents": [
     {
       "kind": "click",
-      "atMs": 6984
+      "atMs": 6024
     },
     {
       "kind": "click",
-      "atMs": 36962
+      "atMs": 33189
     },
     {
       "kind": "click",
-      "atMs": 46774
+      "atMs": 41463
     },
     {
       "kind": "click",
-      "atMs": 61878
+      "atMs": 57301
     },
     {
       "kind": "click",
-      "atMs": 77705
+      "atMs": 73061
     },
     {
       "kind": "click",
-      "atMs": 96560
+      "atMs": 89589
     },
     {
       "kind": "click",
-      "atMs": 122362
+      "atMs": 120148
     },
     {
       "kind": "click",
-      "atMs": 160797
+      "atMs": 161972
     },
     {
       "kind": "click",
-      "atMs": 196541
+      "atMs": 194759
     },
     {
       "kind": "click",
-      "atMs": 217783
+      "atMs": 207039
     },
     {
       "kind": "click",
-      "atMs": 251988
+      "atMs": 248576
     },
     {
       "kind": "click",
-      "atMs": 256468
+      "atMs": 253370
     }
   ],
   "cues": [
     {
       "id": "welcome",
-      "startMs": 1439,
-      "endMs": 28982
+      "startMs": 1395,
+      "endMs": 25281
     },
     {
       "id": "complete",
-      "startMs": 31241,
-      "endMs": 59034
+      "startMs": 27540,
+      "endMs": 54360
     },
     {
       "id": "day",
-      "startMs": 65345,
-      "endMs": 91676
+      "startMs": 60779,
+      "endMs": 86632
     },
     {
       "id": "role",
-      "startMs": 93935,
-      "endMs": 119541
+      "startMs": 93024,
+      "endMs": 117290
     },
     {
       "id": "individual",
-      "startMs": 125890,
-      "endMs": 157854
+      "startMs": 123629,
+      "endMs": 158969
     },
     {
       "id": "attendance",
-      "startMs": 164249,
-      "endMs": 193684
+      "startMs": 165438,
+      "endMs": 191778
     },
     {
       "id": "contacts",
-      "startMs": 200003,
-      "endMs": 228475
+      "startMs": 198207,
+      "endMs": 224750
     },
     {
       "id": "answers",
-      "startMs": 231979,
-      "endMs": 264434
+      "startMs": 228312,
+      "endMs": 261515
     },
     {
       "id": "print",
-      "startMs": 266693,
-      "endMs": 297051
+      "startMs": 263784,
+      "endMs": 294511
     },
     {
       "id": "result",
-      "startMs": 300529,
-      "endMs": 329391
+      "startMs": 298061,
+      "endMs": 327030
     }
   ],
   "anchors": [
     {
       "segmentId": "welcome",
       "phrase": "Ouvrons Documents",
-      "startMs": 5072,
-      "endMs": 6032,
-      "cueMs": 6512
+      "startMs": 4122,
+      "endMs": 5081,
+      "cueMs": 5517
     },
     {
       "segmentId": "welcome",
       "phrase": "Choisissons ensemble le bon document",
-      "startMs": 21540,
-      "endMs": 27197,
-      "cueMs": 22980
+      "startMs": 18051,
+      "endMs": 23340,
+      "cueMs": 19447
     },
     {
       "segmentId": "complete",
       "phrase": "Lisons une journée, puis retrouvons",
-      "startMs": 13490,
-      "endMs": 14392,
-      "cueMs": 44733
+      "startMs": 12689,
+      "endMs": 13966,
+      "cueMs": 40231
     },
     {
       "segmentId": "complete",
       "phrase": "Les effectifs indiquent où il manque du monde",
-      "startMs": 14661,
-      "endMs": 15658,
-      "cueMs": 47077
+      "startMs": 14543,
+      "endMs": 15278,
+      "cueMs": 42085
     },
     {
       "segmentId": "day",
       "phrase": "Voici la première journée",
-      "startMs": 3475,
-      "endMs": 5675,
-      "cueMs": 68822
+      "startMs": 3488,
+      "endMs": 5859,
+      "cueMs": 64267
     },
     {
       "segmentId": "day",
       "phrase": "Repérons l'accueil du matin et la buvette",
-      "startMs": 11852,
-      "endMs": 13296,
-      "cueMs": 77201
-    },
-    {
-      "segmentId": "role",
-      "phrase": "Si vous coordonnez un poste",
-      "startMs": 234,
-      "endMs": 3628,
-      "cueMs": 94171
+      "startMs": 11766,
+      "endMs": 13840,
+      "cueMs": 72547
     },
     {
       "segmentId": "role",
       "phrase": "La buvette a sa propre",
-      "startMs": 4117,
-      "endMs": 8553,
-      "cueMs": 98205
+      "startMs": 4527,
+      "endMs": 8591,
+      "cueMs": 97552
+    },
+    {
+      "segmentId": "role",
+      "phrase": "Regardons aussi les autres postes",
+      "startMs": 9157,
+      "endMs": 11890,
+      "cueMs": 102191
     },
     {
       "segmentId": "role",
       "phrase": "Remettre cette feuille à un",
-      "startMs": 12589,
-      "endMs": 16807,
-      "cueMs": 106531
+      "startMs": 12471,
+      "endMs": 16036,
+      "cueMs": 105495
     },
     {
       "segmentId": "individual",
-      "phrase": "Sa frise montre aussi les",
-      "startMs": 5032,
-      "endMs": 9677,
-      "cueMs": 130923
+      "phrase": "Ses contacts sont réunis",
+      "startMs": 4998,
+      "endMs": 10093,
+      "cueMs": 128630
     },
     {
       "segmentId": "individual",
-      "phrase": "On retrouve ensuite le lieu",
-      "startMs": 9919,
-      "endMs": 15876,
-      "cueMs": 135810
+      "phrase": "Le tableau de chaque journée donne",
+      "startMs": 10552,
+      "endMs": 15937,
+      "cueMs": 134193
     },
     {
       "segmentId": "individual",
-      "phrase": "passons à la suivante pour lire le dernier poste",
-      "startMs": 19927,
-      "endMs": 22248,
-      "cueMs": 145818
+      "phrase": "On retrouve aussi le lieu",
+      "startMs": 16538,
+      "endMs": 21821,
+      "cueMs": 140168
+    },
+    {
+      "segmentId": "individual",
+      "phrase": "Le dernier créneau est à la loge",
+      "startMs": 25306,
+      "endMs": 27898,
+      "cueMs": 148938
     },
     {
       "segmentId": "attendance",
       "phrase": "En revanche, cocher une case",
-      "startMs": 15772,
-      "endMs": 19832,
-      "cueMs": 180021
+      "startMs": 13383,
+      "endMs": 16817,
+      "cueMs": 178824
     },
     {
       "segmentId": "contacts",
-      "phrase": "Cette liste contient des coordonnées",
-      "startMs": 17247,
-      "endMs": 20123,
-      "cueMs": 217252
+      "phrase": "Pour notre exemple",
+      "startMs": 8299,
+      "endMs": 12916,
+      "cueMs": 206512
     },
     {
       "segmentId": "answers",
       "phrase": "Lisons les tailles et les régimes",
-      "startMs": 11126,
-      "endMs": 13140,
-      "cueMs": 243107
+      "startMs": 10999,
+      "endMs": 13578,
+      "cueMs": 239313
     },
     {
       "segmentId": "answers",
       "phrase": "Vous pouvez télécharger cette synthèse",
-      "startMs": 19534,
-      "endMs": 25820,
-      "cueMs": 251515
+      "startMs": 19772,
+      "endMs": 26343,
+      "cueMs": 248085
     },
     {
       "segmentId": "answers",
       "phrase": "Regardons ce vrai document",
-      "startMs": 26265,
-      "endMs": 27906,
-      "cueMs": 258255
+      "startMs": 26663,
+      "endMs": 28034,
+      "cueMs": 255064
     },
     {
       "segmentId": "print",
       "phrase": "Le navigateur permet d'imprimer ou",
-      "startMs": 4577,
-      "endMs": 8385,
-      "cueMs": 271271
+      "startMs": 5031,
+      "endMs": 8457,
+      "cueMs": 268816
     },
     {
       "segmentId": "print",
-      "phrase": "regardons la frise, les marges",
-      "startMs": 15240,
-      "endMs": 19111,
-      "cueMs": 281935
+      "phrase": "regardons les contacts, les marges",
+      "startMs": 14438,
+      "endMs": 18604,
+      "cueMs": 278223
     },
     {
       "segmentId": "print",
-      "phrase": "La dernière passe sur la page suivante",
-      "startMs": 20102,
-      "endMs": 22189,
-      "cueMs": 286796
+      "phrase": "Le dernier créneau apparaît",
+      "startMs": 19061,
+      "endMs": 20827,
+      "cueMs": 282847
     }
   ]
 }

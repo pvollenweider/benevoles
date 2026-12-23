@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T12:01:21.824Z",
+  "videoSha256": "ad3b666a0ecb38391d5e5361a0b0c117d4ee4a416002c0274435ec6e702a6908",
+  "promptSha256": "a2dfbb1ae025c9938e1e0e3bd9edf193c6d51ba0be27eedf6f265b92b8450429",
+  "clipSha256": "80bbc299fc27053ccec3c91a4415e558dafb4f7ba32f9ff1b28882fd85a0d40a",
+  "scene": "change",
+  "review": {
+    "heardOpening": "Finalement, la caisse a besoin de trois personnes.",
+    "checkpoints": [
+      {
+        "spokenSeconds": 3.1,
+        "spoken": "Modifier à partir d’une date",
+        "visibleSeconds": 3.4,
+        "visible": "Clic sur le bouton « Modifier à partir d'une date » sous Caisse et accueil, ouvrant le formulaire avec 3 places par créneau",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 5.4,
+        "spoken": "change le nombre de personnes sur toutes les dates suivantes",
+        "visibleSeconds": 6.8,
+        "visible": "Défilement vers la frise montrant les créneaux mis à jour avec 3 places (0/3 inscrit - 3 libres)",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 9.2,
+        "spoken": "Si l’horaire change, les bénévoles inscrits sont prévenus par email.",
+        "visibleSeconds": 9.2,
+        "visible": "Affichage stable de la frise des créneaux en illustration de la règle de notification",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix off masculine claire, naturelle et parfaitement intelligible."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

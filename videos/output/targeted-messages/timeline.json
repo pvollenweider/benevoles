@@ -1,15 +1,15 @@
 {
   "slug": "targeted-messages",
   "capturePurpose": "narration-timed",
-  "recordedAt": "2026-10-16T11:56:37.779Z",
+  "recordedAt": "2026-12-23T13:19:33.958Z",
   "video": "capture.webm",
   "product": {
-    "commit": "89a884c8d58c22dda6800481e1238bdc4e219dff",
-    "sourceTree": "60284d6b5fdf08719063fe06492832a52a45d996",
-    "productSourceSha256": "bb3c83ca2cff86f744551f64b0f97ab94601895d1893bcce4312c18b0e47413d",
-    "buildId": "gHYEjPtpdQYUNytuIhMkh",
-    "snapshot": "/tmp/benevoles-video-production.Batch231",
-    "builtAt": "2026-10-16T08:22:06.973Z"
+    "commit": "fdbc0758d37a2b5df2e5559db81881eee9ef6fa9",
+    "sourceTree": "24e7bfb9f72ced4b9ec3f25115273a8d8045a051",
+    "productSourceSha256": "dca93dfbca2414421aa2c8eb92b324acca901dd89120adf66a044413ca896304",
+    "buildId": "eBwGZ4nbYuHzLujMFQ5Ul",
+    "snapshot": "/tmp/benevoles-video-production.codexb46",
+    "builtAt": "2026-12-23T11:33:17.674Z"
   },
   "captureEnvironment": {
     "locale": "fr-CH",
@@ -26,1123 +26,891 @@
   "inputEvents": [
     {
       "kind": "click",
-      "atMs": 24747
+      "atMs": 27359
     },
     {
       "kind": "click",
-      "atMs": 30729
+      "atMs": 33474
     },
     {
       "kind": "click",
-      "atMs": 33062
+      "atMs": 36557
     },
     {
       "kind": "click",
-      "atMs": 36146
+      "atMs": 38457
     },
     {
       "kind": "click",
-      "atMs": 41478
+      "atMs": 45973
     },
     {
       "kind": "click",
-      "atMs": 53663
+      "atMs": 58310
     },
     {
       "kind": "key",
-      "atMs": 53972
+      "atMs": 58618
     },
     {
       "kind": "key",
-      "atMs": 54180
+      "atMs": 58827
     },
     {
       "kind": "key",
-      "atMs": 54281
+      "atMs": 58927
     },
     {
       "kind": "key",
-      "atMs": 54381
+      "atMs": 59028
     },
     {
       "kind": "key",
-      "atMs": 54480
+      "atMs": 59127
     },
     {
       "kind": "key",
-      "atMs": 54579
+      "atMs": 59225
     },
     {
       "kind": "key",
-      "atMs": 54677
+      "atMs": 59324
     },
     {
       "kind": "key",
-      "atMs": 54775
+      "atMs": 59421
     },
     {
       "kind": "key",
-      "atMs": 54873
-    },
-    {
-      "kind": "click",
-      "atMs": 67195
+      "atMs": 59518
     },
     {
       "kind": "click",
-      "atMs": 78561
+      "atMs": 72108
     },
     {
       "kind": "click",
-      "atMs": 88927
-    },
-    {
-      "kind": "key",
-      "atMs": 89234
-    },
-    {
-      "kind": "key",
-      "atMs": 89235
-    },
-    {
-      "kind": "key",
-      "atMs": 89237
-    },
-    {
-      "kind": "key",
-      "atMs": 89334
-    },
-    {
-      "kind": "key",
-      "atMs": 89432
-    },
-    {
-      "kind": "key",
-      "atMs": 89531
-    },
-    {
-      "kind": "key",
-      "atMs": 89629
-    },
-    {
-      "kind": "key",
-      "atMs": 89727
-    },
-    {
-      "kind": "key",
-      "atMs": 89825
-    },
-    {
-      "kind": "key",
-      "atMs": 89923
-    },
-    {
-      "kind": "key",
-      "atMs": 90020
-    },
-    {
-      "kind": "key",
-      "atMs": 90117
-    },
-    {
-      "kind": "key",
-      "atMs": 90215
-    },
-    {
-      "kind": "key",
-      "atMs": 90312
-    },
-    {
-      "kind": "key",
-      "atMs": 90409
-    },
-    {
-      "kind": "key",
-      "atMs": 90507
-    },
-    {
-      "kind": "key",
-      "atMs": 90604
-    },
-    {
-      "kind": "key",
-      "atMs": 90702
-    },
-    {
-      "kind": "key",
-      "atMs": 90799
-    },
-    {
-      "kind": "key",
-      "atMs": 90897
-    },
-    {
-      "kind": "key",
-      "atMs": 90994
-    },
-    {
-      "kind": "key",
-      "atMs": 91092
-    },
-    {
-      "kind": "key",
-      "atMs": 91291
-    },
-    {
-      "kind": "key",
-      "atMs": 91389
-    },
-    {
-      "kind": "key",
-      "atMs": 91487
-    },
-    {
-      "kind": "key",
-      "atMs": 91585
+      "atMs": 87971
     },
     {
       "kind": "click",
-      "atMs": 95243
-    },
-    {
-      "kind": "key",
-      "atMs": 95549
-    },
-    {
-      "kind": "key",
-      "atMs": 95549
-    },
-    {
-      "kind": "key",
-      "atMs": 95551
-    },
-    {
-      "kind": "key",
-      "atMs": 95649
-    },
-    {
-      "kind": "key",
-      "atMs": 95747
-    },
-    {
-      "kind": "key",
-      "atMs": 95844
-    },
-    {
-      "kind": "key",
-      "atMs": 95942
-    },
-    {
-      "kind": "key",
-      "atMs": 96039
-    },
-    {
-      "kind": "key",
-      "atMs": 96137
-    },
-    {
-      "kind": "key",
-      "atMs": 96234
-    },
-    {
-      "kind": "key",
-      "atMs": 96332
-    },
-    {
-      "kind": "key",
-      "atMs": 96430
-    },
-    {
-      "kind": "key",
-      "atMs": 96527
-    },
-    {
-      "kind": "key",
-      "atMs": 96625
-    },
-    {
-      "kind": "key",
-      "atMs": 96723
-    },
-    {
-      "kind": "key",
-      "atMs": 96820
-    },
-    {
-      "kind": "key",
-      "atMs": 96918
-    },
-    {
-      "kind": "key",
-      "atMs": 97015
-    },
-    {
-      "kind": "key",
-      "atMs": 97113
-    },
-    {
-      "kind": "key",
-      "atMs": 97211
-    },
-    {
-      "kind": "key",
-      "atMs": 97309
-    },
-    {
-      "kind": "key",
-      "atMs": 97406
-    },
-    {
-      "kind": "key",
-      "atMs": 97504
-    },
-    {
-      "kind": "key",
-      "atMs": 97602
-    },
-    {
-      "kind": "key",
-      "atMs": 97700
-    },
-    {
-      "kind": "key",
-      "atMs": 97798
-    },
-    {
-      "kind": "key",
-      "atMs": 97896
+      "atMs": 100104
     },
     {
       "kind": "click",
-      "atMs": 98659
-    },
-    {
-      "kind": "key",
-      "atMs": 98965
-    },
-    {
-      "kind": "key",
-      "atMs": 98966
-    },
-    {
-      "kind": "key",
-      "atMs": 98969
-    },
-    {
-      "kind": "key",
-      "atMs": 99015
-    },
-    {
-      "kind": "key",
-      "atMs": 99062
-    },
-    {
-      "kind": "key",
-      "atMs": 99110
-    },
-    {
-      "kind": "key",
-      "atMs": 99158
-    },
-    {
-      "kind": "key",
-      "atMs": 99206
-    },
-    {
-      "kind": "key",
-      "atMs": 99254
-    },
-    {
-      "kind": "key",
-      "atMs": 99302
-    },
-    {
-      "kind": "key",
-      "atMs": 99349
-    },
-    {
-      "kind": "key",
-      "atMs": 99396
-    },
-    {
-      "kind": "key",
-      "atMs": 99443
-    },
-    {
-      "kind": "key",
-      "atMs": 99538
-    },
-    {
-      "kind": "key",
-      "atMs": 99585
-    },
-    {
-      "kind": "key",
-      "atMs": 99632
-    },
-    {
-      "kind": "key",
-      "atMs": 99680
-    },
-    {
-      "kind": "key",
-      "atMs": 99728
-    },
-    {
-      "kind": "key",
-      "atMs": 99775
-    },
-    {
-      "kind": "key",
-      "atMs": 99824
-    },
-    {
-      "kind": "key",
-      "atMs": 99872
-    },
-    {
-      "kind": "key",
-      "atMs": 99920
-    },
-    {
-      "kind": "key",
-      "atMs": 99968
-    },
-    {
-      "kind": "key",
-      "atMs": 100016
-    },
-    {
-      "kind": "key",
-      "atMs": 100063
-    },
-    {
-      "kind": "key",
-      "atMs": 100111
-    },
-    {
-      "kind": "key",
-      "atMs": 100205
-    },
-    {
-      "kind": "key",
-      "atMs": 100301
-    },
-    {
-      "kind": "key",
-      "atMs": 100347
-    },
-    {
-      "kind": "key",
-      "atMs": 100395
-    },
-    {
-      "kind": "key",
-      "atMs": 100442
-    },
-    {
-      "kind": "key",
-      "atMs": 100490
-    },
-    {
-      "kind": "key",
-      "atMs": 100538
-    },
-    {
-      "kind": "key",
-      "atMs": 100586
-    },
-    {
-      "kind": "key",
-      "atMs": 100634
-    },
-    {
-      "kind": "key",
-      "atMs": 100681
-    },
-    {
-      "kind": "key",
-      "atMs": 100729
-    },
-    {
-      "kind": "key",
-      "atMs": 100777
-    },
-    {
-      "kind": "key",
-      "atMs": 100824
-    },
-    {
-      "kind": "key",
-      "atMs": 100872
-    },
-    {
-      "kind": "key",
-      "atMs": 100919
-    },
-    {
-      "kind": "key",
-      "atMs": 100967
-    },
-    {
-      "kind": "key",
-      "atMs": 101013
-    },
-    {
-      "kind": "key",
-      "atMs": 101060
-    },
-    {
-      "kind": "key",
-      "atMs": 101107
-    },
-    {
-      "kind": "key",
-      "atMs": 101154
-    },
-    {
-      "kind": "key",
-      "atMs": 101202
-    },
-    {
-      "kind": "key",
-      "atMs": 101250
-    },
-    {
-      "kind": "key",
-      "atMs": 101298
-    },
-    {
-      "kind": "key",
-      "atMs": 101346
-    },
-    {
-      "kind": "key",
-      "atMs": 101394
-    },
-    {
-      "kind": "key",
-      "atMs": 101441
-    },
-    {
-      "kind": "key",
-      "atMs": 101489
-    },
-    {
-      "kind": "key",
-      "atMs": 101536
-    },
-    {
-      "kind": "key",
-      "atMs": 101584
-    },
-    {
-      "kind": "key",
-      "atMs": 101631
-    },
-    {
-      "kind": "key",
-      "atMs": 101678
-    },
-    {
-      "kind": "key",
-      "atMs": 101726
-    },
-    {
-      "kind": "key",
-      "atMs": 101774
-    },
-    {
-      "kind": "key",
-      "atMs": 101822
-    },
-    {
-      "kind": "key",
-      "atMs": 101870
-    },
-    {
-      "kind": "key",
-      "atMs": 101918
-    },
-    {
-      "kind": "key",
-      "atMs": 101965
-    },
-    {
-      "kind": "key",
-      "atMs": 102013
-    },
-    {
-      "kind": "key",
-      "atMs": 102060
-    },
-    {
-      "kind": "key",
-      "atMs": 102108
-    },
-    {
-      "kind": "key",
-      "atMs": 102156
-    },
-    {
-      "kind": "key",
-      "atMs": 102204
-    },
-    {
-      "kind": "key",
-      "atMs": 102251
-    },
-    {
-      "kind": "key",
-      "atMs": 102299
-    },
-    {
-      "kind": "key",
-      "atMs": 102346
-    },
-    {
-      "kind": "key",
-      "atMs": 102394
-    },
-    {
-      "kind": "key",
-      "atMs": 102441
-    },
-    {
-      "kind": "key",
-      "atMs": 102489
-    },
-    {
-      "kind": "key",
-      "atMs": 102584
-    },
-    {
-      "kind": "key",
-      "atMs": 102632
-    },
-    {
-      "kind": "key",
-      "atMs": 102680
-    },
-    {
-      "kind": "key",
-      "atMs": 102728
-    },
-    {
-      "kind": "key",
-      "atMs": 102776
-    },
-    {
-      "kind": "key",
-      "atMs": 102824
-    },
-    {
-      "kind": "key",
-      "atMs": 102872
-    },
-    {
-      "kind": "key",
-      "atMs": 102919
-    },
-    {
-      "kind": "key",
-      "atMs": 102967
-    },
-    {
-      "kind": "key",
-      "atMs": 103014
-    },
-    {
-      "kind": "key",
-      "atMs": 103062
-    },
-    {
-      "kind": "key",
-      "atMs": 103110
-    },
-    {
-      "kind": "key",
-      "atMs": 103157
-    },
-    {
-      "kind": "key",
-      "atMs": 103204
-    },
-    {
-      "kind": "key",
-      "atMs": 103251
-    },
-    {
-      "kind": "key",
-      "atMs": 103299
-    },
-    {
-      "kind": "key",
-      "atMs": 103347
-    },
-    {
-      "kind": "key",
-      "atMs": 103395
-    },
-    {
-      "kind": "key",
-      "atMs": 103443
-    },
-    {
-      "kind": "key",
-      "atMs": 103491
-    },
-    {
-      "kind": "key",
-      "atMs": 103538
-    },
-    {
-      "kind": "key",
-      "atMs": 103586
-    },
-    {
-      "kind": "key",
-      "atMs": 103634
-    },
-    {
-      "kind": "key",
-      "atMs": 103681
-    },
-    {
-      "kind": "key",
-      "atMs": 103729
-    },
-    {
-      "kind": "key",
-      "atMs": 103776
-    },
-    {
-      "kind": "key",
-      "atMs": 103824
-    },
-    {
-      "kind": "key",
-      "atMs": 103871
-    },
-    {
-      "kind": "key",
-      "atMs": 103919
-    },
-    {
-      "kind": "key",
-      "atMs": 103966
-    },
-    {
-      "kind": "key",
-      "atMs": 104014
-    },
-    {
-      "kind": "key",
-      "atMs": 104061
-    },
-    {
-      "kind": "key",
-      "atMs": 104108
-    },
-    {
-      "kind": "key",
-      "atMs": 104156
-    },
-    {
-      "kind": "key",
-      "atMs": 104203
-    },
-    {
-      "kind": "key",
-      "atMs": 104250
-    },
-    {
-      "kind": "key",
-      "atMs": 104298
-    },
-    {
-      "kind": "key",
-      "atMs": 104346
-    },
-    {
-      "kind": "key",
-      "atMs": 104393
-    },
-    {
-      "kind": "key",
-      "atMs": 104440
-    },
-    {
-      "kind": "key",
-      "atMs": 104534
-    },
-    {
-      "kind": "key",
-      "atMs": 104581
-    },
-    {
-      "kind": "key",
-      "atMs": 104629
-    },
-    {
-      "kind": "key",
-      "atMs": 104677
-    },
-    {
-      "kind": "key",
-      "atMs": 104725
-    },
-    {
-      "kind": "key",
-      "atMs": 104772
-    },
-    {
-      "kind": "key",
-      "atMs": 104820
-    },
-    {
-      "kind": "key",
-      "atMs": 104868
-    },
-    {
-      "kind": "key",
-      "atMs": 104915
-    },
-    {
-      "kind": "key",
-      "atMs": 105022
-    },
-    {
-      "kind": "key",
-      "atMs": 105070
-    },
-    {
-      "kind": "key",
-      "atMs": 105118
-    },
-    {
-      "kind": "key",
-      "atMs": 105165
-    },
-    {
-      "kind": "key",
-      "atMs": 105212
-    },
-    {
-      "kind": "key",
-      "atMs": 105260
-    },
-    {
-      "kind": "key",
-      "atMs": 105307
-    },
-    {
-      "kind": "key",
-      "atMs": 105402
-    },
-    {
-      "kind": "key",
-      "atMs": 105450
-    },
-    {
-      "kind": "key",
-      "atMs": 105498
-    },
-    {
-      "kind": "key",
-      "atMs": 105546
-    },
-    {
-      "kind": "key",
-      "atMs": 105593
-    },
-    {
-      "kind": "key",
-      "atMs": 105640
-    },
-    {
-      "kind": "key",
-      "atMs": 105687
-    },
-    {
-      "kind": "key",
-      "atMs": 105734
-    },
-    {
-      "kind": "key",
-      "atMs": 105781
-    },
-    {
-      "kind": "key",
-      "atMs": 105828
-    },
-    {
-      "kind": "key",
-      "atMs": 105875
-    },
-    {
-      "kind": "key",
-      "atMs": 105922
-    },
-    {
-      "kind": "key",
-      "atMs": 105970
-    },
-    {
-      "kind": "key",
-      "atMs": 106017
-    },
-    {
-      "kind": "key",
-      "atMs": 106064
-    },
-    {
-      "kind": "key",
-      "atMs": 106112
-    },
-    {
-      "kind": "key",
-      "atMs": 106160
-    },
-    {
-      "kind": "key",
-      "atMs": 106207
-    },
-    {
-      "kind": "key",
-      "atMs": 106255
-    },
-    {
-      "kind": "key",
-      "atMs": 106302
-    },
-    {
-      "kind": "key",
-      "atMs": 106349
-    },
-    {
-      "kind": "key",
-      "atMs": 106397
-    },
-    {
-      "kind": "key",
-      "atMs": 106445
-    },
-    {
-      "kind": "key",
-      "atMs": 106493
-    },
-    {
-      "kind": "key",
-      "atMs": 106541
-    },
-    {
-      "kind": "key",
-      "atMs": 106588
-    },
-    {
-      "kind": "key",
-      "atMs": 106636
-    },
-    {
-      "kind": "key",
-      "atMs": 106684
-    },
-    {
-      "kind": "key",
-      "atMs": 106732
-    },
-    {
-      "kind": "key",
-      "atMs": 106780
-    },
-    {
-      "kind": "key",
-      "atMs": 106828
-    },
-    {
-      "kind": "key",
-      "atMs": 106875
-    },
-    {
-      "kind": "key",
-      "atMs": 106923
-    },
-    {
-      "kind": "key",
-      "atMs": 106970
-    },
-    {
-      "kind": "key",
-      "atMs": 107017
-    },
-    {
-      "kind": "key",
-      "atMs": 107064
-    },
-    {
-      "kind": "key",
-      "atMs": 107112
-    },
-    {
-      "kind": "key",
-      "atMs": 107160
-    },
-    {
-      "kind": "key",
-      "atMs": 107207
-    },
-    {
-      "kind": "key",
-      "atMs": 107254
-    },
-    {
-      "kind": "key",
-      "atMs": 107349
-    },
-    {
-      "kind": "key",
-      "atMs": 107397
-    },
-    {
-      "kind": "key",
-      "atMs": 107445
-    },
-    {
-      "kind": "key",
-      "atMs": 107541
-    },
-    {
-      "kind": "key",
-      "atMs": 107588
-    },
-    {
-      "kind": "key",
-      "atMs": 107636
-    },
-    {
-      "kind": "key",
-      "atMs": 107682
-    },
-    {
-      "kind": "key",
-      "atMs": 107729
-    },
-    {
-      "kind": "key",
-      "atMs": 107777
-    },
-    {
-      "kind": "key",
-      "atMs": 107825
-    },
-    {
-      "kind": "key",
-      "atMs": 107873
+      "atMs": 100887
     },
     {
       "kind": "click",
-      "atMs": 108859
+      "atMs": 109923
+    },
+    {
+      "kind": "key",
+      "atMs": 110229
+    },
+    {
+      "kind": "key",
+      "atMs": 110231
+    },
+    {
+      "kind": "key",
+      "atMs": 110233
+    },
+    {
+      "kind": "key",
+      "atMs": 110331
+    },
+    {
+      "kind": "key",
+      "atMs": 110428
+    },
+    {
+      "kind": "key",
+      "atMs": 110525
+    },
+    {
+      "kind": "key",
+      "atMs": 110624
+    },
+    {
+      "kind": "key",
+      "atMs": 110721
+    },
+    {
+      "kind": "key",
+      "atMs": 110819
+    },
+    {
+      "kind": "key",
+      "atMs": 110917
+    },
+    {
+      "kind": "key",
+      "atMs": 111015
+    },
+    {
+      "kind": "key",
+      "atMs": 111113
+    },
+    {
+      "kind": "key",
+      "atMs": 111210
+    },
+    {
+      "kind": "key",
+      "atMs": 111308
+    },
+    {
+      "kind": "key",
+      "atMs": 111406
+    },
+    {
+      "kind": "key",
+      "atMs": 111503
+    },
+    {
+      "kind": "key",
+      "atMs": 111601
+    },
+    {
+      "kind": "key",
+      "atMs": 111698
+    },
+    {
+      "kind": "key",
+      "atMs": 111796
+    },
+    {
+      "kind": "key",
+      "atMs": 111894
+    },
+    {
+      "kind": "key",
+      "atMs": 111992
+    },
+    {
+      "kind": "key",
+      "atMs": 112089
+    },
+    {
+      "kind": "key",
+      "atMs": 112288
+    },
+    {
+      "kind": "key",
+      "atMs": 112386
+    },
+    {
+      "kind": "key",
+      "atMs": 112483
+    },
+    {
+      "kind": "key",
+      "atMs": 112581
     },
     {
       "kind": "click",
-      "atMs": 117859
+      "atMs": 119370
+    },
+    {
+      "kind": "key",
+      "atMs": 119676
+    },
+    {
+      "kind": "key",
+      "atMs": 119676
+    },
+    {
+      "kind": "key",
+      "atMs": 119679
+    },
+    {
+      "kind": "key",
+      "atMs": 119776
+    },
+    {
+      "kind": "key",
+      "atMs": 119873
+    },
+    {
+      "kind": "key",
+      "atMs": 119970
+    },
+    {
+      "kind": "key",
+      "atMs": 120068
+    },
+    {
+      "kind": "key",
+      "atMs": 120165
+    },
+    {
+      "kind": "key",
+      "atMs": 120263
+    },
+    {
+      "kind": "key",
+      "atMs": 120360
+    },
+    {
+      "kind": "key",
+      "atMs": 120458
+    },
+    {
+      "kind": "key",
+      "atMs": 120556
+    },
+    {
+      "kind": "key",
+      "atMs": 120653
+    },
+    {
+      "kind": "key",
+      "atMs": 120752
+    },
+    {
+      "kind": "key",
+      "atMs": 120849
+    },
+    {
+      "kind": "key",
+      "atMs": 120947
+    },
+    {
+      "kind": "key",
+      "atMs": 121044
+    },
+    {
+      "kind": "key",
+      "atMs": 121142
+    },
+    {
+      "kind": "key",
+      "atMs": 121240
+    },
+    {
+      "kind": "key",
+      "atMs": 121338
+    },
+    {
+      "kind": "key",
+      "atMs": 121435
+    },
+    {
+      "kind": "key",
+      "atMs": 121533
+    },
+    {
+      "kind": "key",
+      "atMs": 121630
+    },
+    {
+      "kind": "key",
+      "atMs": 121727
+    },
+    {
+      "kind": "key",
+      "atMs": 121826
+    },
+    {
+      "kind": "key",
+      "atMs": 121923
+    },
+    {
+      "kind": "key",
+      "atMs": 122022
     },
     {
       "kind": "click",
-      "atMs": 127992
+      "atMs": 122787
     },
     {
       "kind": "key",
-      "atMs": 128300
+      "atMs": 123094
     },
     {
       "kind": "key",
-      "atMs": 128301
+      "atMs": 123094
     },
     {
       "kind": "key",
-      "atMs": 128304
+      "atMs": 123097
     },
     {
       "kind": "key",
-      "atMs": 128401
+      "atMs": 123144
     },
     {
       "kind": "key",
-      "atMs": 128499
+      "atMs": 123192
     },
     {
       "kind": "key",
-      "atMs": 128597
+      "atMs": 123239
     },
     {
       "kind": "key",
-      "atMs": 128694
+      "atMs": 123286
     },
     {
       "kind": "key",
-      "atMs": 128792
+      "atMs": 123334
     },
     {
       "kind": "key",
-      "atMs": 128890
+      "atMs": 123382
     },
     {
       "kind": "key",
-      "atMs": 128988
+      "atMs": 123429
     },
     {
       "kind": "key",
-      "atMs": 129085
+      "atMs": 123477
     },
     {
       "kind": "key",
-      "atMs": 129182
+      "atMs": 123524
     },
     {
       "kind": "key",
-      "atMs": 129279
+      "atMs": 123572
     },
     {
       "kind": "key",
-      "atMs": 129377
+      "atMs": 123668
     },
     {
       "kind": "key",
-      "atMs": 129475
+      "atMs": 123716
     },
     {
       "kind": "key",
-      "atMs": 129572
+      "atMs": 123763
     },
     {
       "kind": "key",
-      "atMs": 129670
+      "atMs": 123812
     },
     {
       "kind": "key",
-      "atMs": 129767
+      "atMs": 123859
     },
     {
       "kind": "key",
-      "atMs": 129865
+      "atMs": 123908
     },
     {
       "kind": "key",
-      "atMs": 129963
+      "atMs": 123955
     },
     {
       "kind": "key",
-      "atMs": 130061
+      "atMs": 124003
     },
     {
       "kind": "key",
-      "atMs": 130159
+      "atMs": 124051
     },
     {
       "kind": "key",
-      "atMs": 130256
+      "atMs": 124098
+    },
+    {
+      "kind": "key",
+      "atMs": 124146
+    },
+    {
+      "kind": "key",
+      "atMs": 124194
+    },
+    {
+      "kind": "key",
+      "atMs": 124242
+    },
+    {
+      "kind": "key",
+      "atMs": 124338
+    },
+    {
+      "kind": "key",
+      "atMs": 124432
+    },
+    {
+      "kind": "key",
+      "atMs": 124479
+    },
+    {
+      "kind": "key",
+      "atMs": 124526
+    },
+    {
+      "kind": "key",
+      "atMs": 124573
+    },
+    {
+      "kind": "key",
+      "atMs": 124621
+    },
+    {
+      "kind": "key",
+      "atMs": 124669
+    },
+    {
+      "kind": "key",
+      "atMs": 124717
+    },
+    {
+      "kind": "key",
+      "atMs": 124766
+    },
+    {
+      "kind": "key",
+      "atMs": 124813
+    },
+    {
+      "kind": "key",
+      "atMs": 124861
+    },
+    {
+      "kind": "key",
+      "atMs": 124909
+    },
+    {
+      "kind": "key",
+      "atMs": 124957
+    },
+    {
+      "kind": "key",
+      "atMs": 125005
+    },
+    {
+      "kind": "key",
+      "atMs": 125053
+    },
+    {
+      "kind": "key",
+      "atMs": 125100
+    },
+    {
+      "kind": "key",
+      "atMs": 125149
+    },
+    {
+      "kind": "key",
+      "atMs": 125196
+    },
+    {
+      "kind": "key",
+      "atMs": 125244
+    },
+    {
+      "kind": "key",
+      "atMs": 125292
+    },
+    {
+      "kind": "key",
+      "atMs": 125340
+    },
+    {
+      "kind": "key",
+      "atMs": 125389
+    },
+    {
+      "kind": "key",
+      "atMs": 125437
+    },
+    {
+      "kind": "key",
+      "atMs": 125484
+    },
+    {
+      "kind": "key",
+      "atMs": 125532
+    },
+    {
+      "kind": "key",
+      "atMs": 125580
+    },
+    {
+      "kind": "key",
+      "atMs": 125627
+    },
+    {
+      "kind": "key",
+      "atMs": 125675
+    },
+    {
+      "kind": "key",
+      "atMs": 125723
+    },
+    {
+      "kind": "key",
+      "atMs": 125771
+    },
+    {
+      "kind": "key",
+      "atMs": 125819
+    },
+    {
+      "kind": "key",
+      "atMs": 125868
+    },
+    {
+      "kind": "key",
+      "atMs": 125915
+    },
+    {
+      "kind": "key",
+      "atMs": 125964
+    },
+    {
+      "kind": "key",
+      "atMs": 126012
+    },
+    {
+      "kind": "key",
+      "atMs": 126060
+    },
+    {
+      "kind": "key",
+      "atMs": 126107
+    },
+    {
+      "kind": "key",
+      "atMs": 126154
+    },
+    {
+      "kind": "key",
+      "atMs": 126201
+    },
+    {
+      "kind": "key",
+      "atMs": 126250
+    },
+    {
+      "kind": "key",
+      "atMs": 126298
+    },
+    {
+      "kind": "key",
+      "atMs": 126345
+    },
+    {
+      "kind": "key",
+      "atMs": 126393
+    },
+    {
+      "kind": "key",
+      "atMs": 126441
+    },
+    {
+      "kind": "key",
+      "atMs": 126487
+    },
+    {
+      "kind": "key",
+      "atMs": 126535
+    },
+    {
+      "kind": "key",
+      "atMs": 126582
+    },
+    {
+      "kind": "key",
+      "atMs": 126630
+    },
+    {
+      "kind": "key",
+      "atMs": 126727
+    },
+    {
+      "kind": "key",
+      "atMs": 126775
+    },
+    {
+      "kind": "key",
+      "atMs": 126821
+    },
+    {
+      "kind": "key",
+      "atMs": 126868
+    },
+    {
+      "kind": "key",
+      "atMs": 126915
+    },
+    {
+      "kind": "key",
+      "atMs": 126963
+    },
+    {
+      "kind": "key",
+      "atMs": 127012
+    },
+    {
+      "kind": "key",
+      "atMs": 127060
+    },
+    {
+      "kind": "key",
+      "atMs": 127107
+    },
+    {
+      "kind": "key",
+      "atMs": 127155
+    },
+    {
+      "kind": "key",
+      "atMs": 127203
+    },
+    {
+      "kind": "key",
+      "atMs": 127251
+    },
+    {
+      "kind": "key",
+      "atMs": 127298
+    },
+    {
+      "kind": "key",
+      "atMs": 127346
+    },
+    {
+      "kind": "key",
+      "atMs": 127393
+    },
+    {
+      "kind": "key",
+      "atMs": 127441
+    },
+    {
+      "kind": "key",
+      "atMs": 127488
+    },
+    {
+      "kind": "key",
+      "atMs": 127536
+    },
+    {
+      "kind": "key",
+      "atMs": 127584
+    },
+    {
+      "kind": "key",
+      "atMs": 127631
+    },
+    {
+      "kind": "key",
+      "atMs": 127679
+    },
+    {
+      "kind": "key",
+      "atMs": 127727
+    },
+    {
+      "kind": "key",
+      "atMs": 127775
+    },
+    {
+      "kind": "key",
+      "atMs": 127822
+    },
+    {
+      "kind": "key",
+      "atMs": 127869
+    },
+    {
+      "kind": "key",
+      "atMs": 127917
+    },
+    {
+      "kind": "key",
+      "atMs": 127964
+    },
+    {
+      "kind": "key",
+      "atMs": 128012
+    },
+    {
+      "kind": "key",
+      "atMs": 128059
+    },
+    {
+      "kind": "key",
+      "atMs": 128107
+    },
+    {
+      "kind": "key",
+      "atMs": 128154
+    },
+    {
+      "kind": "key",
+      "atMs": 128202
+    },
+    {
+      "kind": "key",
+      "atMs": 128250
+    },
+    {
+      "kind": "key",
+      "atMs": 128297
+    },
+    {
+      "kind": "key",
+      "atMs": 128345
+    },
+    {
+      "kind": "key",
+      "atMs": 128392
+    },
+    {
+      "kind": "key",
+      "atMs": 128439
+    },
+    {
+      "kind": "key",
+      "atMs": 128487
+    },
+    {
+      "kind": "key",
+      "atMs": 128536
+    },
+    {
+      "kind": "key",
+      "atMs": 128584
+    },
+    {
+      "kind": "key",
+      "atMs": 128679
+    },
+    {
+      "kind": "key",
+      "atMs": 128726
+    },
+    {
+      "kind": "key",
+      "atMs": 128774
+    },
+    {
+      "kind": "key",
+      "atMs": 128822
+    },
+    {
+      "kind": "key",
+      "atMs": 128870
+    },
+    {
+      "kind": "key",
+      "atMs": 128918
+    },
+    {
+      "kind": "key",
+      "atMs": 128967
+    },
+    {
+      "kind": "key",
+      "atMs": 129014
+    },
+    {
+      "kind": "key",
+      "atMs": 129062
+    },
+    {
+      "kind": "key",
+      "atMs": 129157
+    },
+    {
+      "kind": "key",
+      "atMs": 129205
+    },
+    {
+      "kind": "key",
+      "atMs": 129252
+    },
+    {
+      "kind": "key",
+      "atMs": 129301
+    },
+    {
+      "kind": "key",
+      "atMs": 129349
+    },
+    {
+      "kind": "key",
+      "atMs": 129396
+    },
+    {
+      "kind": "key",
+      "atMs": 129444
+    },
+    {
+      "kind": "key",
+      "atMs": 129540
+    },
+    {
+      "kind": "key",
+      "atMs": 129586
+    },
+    {
+      "kind": "key",
+      "atMs": 129634
+    },
+    {
+      "kind": "key",
+      "atMs": 129681
+    },
+    {
+      "kind": "key",
+      "atMs": 129730
+    },
+    {
+      "kind": "key",
+      "atMs": 129777
+    },
+    {
+      "kind": "key",
+      "atMs": 129826
+    },
+    {
+      "kind": "key",
+      "atMs": 129873
+    },
+    {
+      "kind": "key",
+      "atMs": 129922
+    },
+    {
+      "kind": "key",
+      "atMs": 129969
+    },
+    {
+      "kind": "key",
+      "atMs": 130018
+    },
+    {
+      "kind": "key",
+      "atMs": 130066
+    },
+    {
+      "kind": "key",
+      "atMs": 130113
+    },
+    {
+      "kind": "key",
+      "atMs": 130162
+    },
+    {
+      "kind": "key",
+      "atMs": 130210
+    },
+    {
+      "kind": "key",
+      "atMs": 130258
+    },
+    {
+      "kind": "key",
+      "atMs": 130306
     },
     {
       "kind": "key",
@@ -1150,999 +918,1287 @@
     },
     {
       "kind": "key",
-      "atMs": 130452
+      "atMs": 130401
     },
     {
       "kind": "key",
-      "atMs": 130549
-    },
-    {
-      "kind": "click",
-      "atMs": 137257
+      "atMs": 130449
     },
     {
       "kind": "key",
-      "atMs": 137563
+      "atMs": 130496
     },
     {
       "kind": "key",
-      "atMs": 137564
+      "atMs": 130543
     },
     {
       "kind": "key",
-      "atMs": 137566
+      "atMs": 130591
     },
     {
       "kind": "key",
-      "atMs": 137664
+      "atMs": 130638
     },
     {
       "kind": "key",
-      "atMs": 137760
+      "atMs": 130686
     },
     {
       "kind": "key",
-      "atMs": 137858
+      "atMs": 130734
     },
     {
       "kind": "key",
-      "atMs": 137956
+      "atMs": 130781
     },
     {
       "kind": "key",
-      "atMs": 138054
+      "atMs": 130829
     },
     {
       "kind": "key",
-      "atMs": 138151
+      "atMs": 130877
     },
     {
       "kind": "key",
-      "atMs": 138249
+      "atMs": 130926
     },
     {
       "kind": "key",
-      "atMs": 138347
+      "atMs": 130974
     },
     {
       "kind": "key",
-      "atMs": 138445
+      "atMs": 131021
     },
     {
       "kind": "key",
-      "atMs": 138542
+      "atMs": 131068
     },
     {
       "kind": "key",
-      "atMs": 138640
+      "atMs": 131116
     },
     {
       "kind": "key",
-      "atMs": 138739
+      "atMs": 131164
     },
     {
       "kind": "key",
-      "atMs": 138837
+      "atMs": 131213
     },
     {
       "kind": "key",
-      "atMs": 138934
+      "atMs": 131260
     },
     {
       "kind": "key",
-      "atMs": 139032
+      "atMs": 131309
     },
     {
       "kind": "key",
-      "atMs": 139129
+      "atMs": 131357
     },
     {
       "kind": "key",
-      "atMs": 139227
+      "atMs": 131405
     },
     {
       "kind": "key",
-      "atMs": 139325
+      "atMs": 131500
     },
     {
       "kind": "key",
-      "atMs": 139423
+      "atMs": 131547
     },
     {
       "kind": "key",
-      "atMs": 139520
+      "atMs": 131596
     },
     {
       "kind": "key",
-      "atMs": 139618
+      "atMs": 131692
     },
     {
       "kind": "key",
-      "atMs": 139716
+      "atMs": 131740
     },
     {
       "kind": "key",
-      "atMs": 139814
+      "atMs": 131787
     },
     {
       "kind": "key",
-      "atMs": 139912
-    },
-    {
-      "kind": "click",
-      "atMs": 140657
-    },
-    {
-      "kind": "click",
-      "atMs": 146574
+      "atMs": 131835
     },
     {
       "kind": "key",
-      "atMs": 146882
+      "atMs": 131882
     },
     {
       "kind": "key",
-      "atMs": 146883
+      "atMs": 131931
     },
     {
       "kind": "key",
-      "atMs": 146885
+      "atMs": 131978
     },
     {
       "kind": "key",
-      "atMs": 146982
-    },
-    {
-      "kind": "key",
-      "atMs": 147080
-    },
-    {
-      "kind": "key",
-      "atMs": 147178
-    },
-    {
-      "kind": "key",
-      "atMs": 147276
-    },
-    {
-      "kind": "key",
-      "atMs": 147374
-    },
-    {
-      "kind": "key",
-      "atMs": 147472
-    },
-    {
-      "kind": "key",
-      "atMs": 147571
-    },
-    {
-      "kind": "key",
-      "atMs": 147668
-    },
-    {
-      "kind": "key",
-      "atMs": 147766
-    },
-    {
-      "kind": "key",
-      "atMs": 147864
-    },
-    {
-      "kind": "key",
-      "atMs": 147961
-    },
-    {
-      "kind": "key",
-      "atMs": 148060
-    },
-    {
-      "kind": "key",
-      "atMs": 148158
-    },
-    {
-      "kind": "key",
-      "atMs": 148256
-    },
-    {
-      "kind": "key",
-      "atMs": 148354
-    },
-    {
-      "kind": "key",
-      "atMs": 148452
-    },
-    {
-      "kind": "key",
-      "atMs": 148549
-    },
-    {
-      "kind": "key",
-      "atMs": 148647
+      "atMs": 132026
     },
     {
       "kind": "click",
-      "atMs": 149391
-    },
-    {
-      "kind": "key",
-      "atMs": 149699
-    },
-    {
-      "kind": "key",
-      "atMs": 149699
-    },
-    {
-      "kind": "key",
-      "atMs": 149703
-    },
-    {
-      "kind": "key",
-      "atMs": 149800
-    },
-    {
-      "kind": "key",
-      "atMs": 149897
-    },
-    {
-      "kind": "key",
-      "atMs": 149995
-    },
-    {
-      "kind": "key",
-      "atMs": 150092
-    },
-    {
-      "kind": "key",
-      "atMs": 150190
-    },
-    {
-      "kind": "key",
-      "atMs": 150288
-    },
-    {
-      "kind": "key",
-      "atMs": 150386
-    },
-    {
-      "kind": "key",
-      "atMs": 150484
-    },
-    {
-      "kind": "key",
-      "atMs": 150581
-    },
-    {
-      "kind": "key",
-      "atMs": 150679
-    },
-    {
-      "kind": "key",
-      "atMs": 150776
-    },
-    {
-      "kind": "key",
-      "atMs": 150874
-    },
-    {
-      "kind": "key",
-      "atMs": 150972
-    },
-    {
-      "kind": "key",
-      "atMs": 151070
-    },
-    {
-      "kind": "key",
-      "atMs": 151167
-    },
-    {
-      "kind": "key",
-      "atMs": 151265
-    },
-    {
-      "kind": "key",
-      "atMs": 151363
-    },
-    {
-      "kind": "key",
-      "atMs": 151461
-    },
-    {
-      "kind": "key",
-      "atMs": 151558
-    },
-    {
-      "kind": "key",
-      "atMs": 151657
-    },
-    {
-      "kind": "key",
-      "atMs": 151755
-    },
-    {
-      "kind": "key",
-      "atMs": 151853
-    },
-    {
-      "kind": "key",
-      "atMs": 151950
-    },
-    {
-      "kind": "key",
-      "atMs": 152049
-    },
-    {
-      "kind": "key",
-      "atMs": 152146
-    },
-    {
-      "kind": "key",
-      "atMs": 152244
-    },
-    {
-      "kind": "key",
-      "atMs": 152342
-    },
-    {
-      "kind": "key",
-      "atMs": 152440
-    },
-    {
-      "kind": "key",
-      "atMs": 152537
-    },
-    {
-      "kind": "key",
-      "atMs": 152635
-    },
-    {
-      "kind": "key",
-      "atMs": 152733
-    },
-    {
-      "kind": "key",
-      "atMs": 152832
-    },
-    {
-      "kind": "key",
-      "atMs": 152930
+      "atMs": 133210
     },
     {
       "kind": "click",
-      "atMs": 154674
+      "atMs": 142686
     },
     {
       "kind": "click",
-      "atMs": 158391
+      "atMs": 154235
+    },
+    {
+      "kind": "key",
+      "atMs": 154542
+    },
+    {
+      "kind": "key",
+      "atMs": 154543
+    },
+    {
+      "kind": "key",
+      "atMs": 154545
+    },
+    {
+      "kind": "key",
+      "atMs": 154642
+    },
+    {
+      "kind": "key",
+      "atMs": 154741
+    },
+    {
+      "kind": "key",
+      "atMs": 154838
+    },
+    {
+      "kind": "key",
+      "atMs": 154935
+    },
+    {
+      "kind": "key",
+      "atMs": 155034
+    },
+    {
+      "kind": "key",
+      "atMs": 155131
+    },
+    {
+      "kind": "key",
+      "atMs": 155229
+    },
+    {
+      "kind": "key",
+      "atMs": 155328
+    },
+    {
+      "kind": "key",
+      "atMs": 155425
+    },
+    {
+      "kind": "key",
+      "atMs": 155524
+    },
+    {
+      "kind": "key",
+      "atMs": 155621
+    },
+    {
+      "kind": "key",
+      "atMs": 155720
+    },
+    {
+      "kind": "key",
+      "atMs": 155817
+    },
+    {
+      "kind": "key",
+      "atMs": 155915
+    },
+    {
+      "kind": "key",
+      "atMs": 156013
+    },
+    {
+      "kind": "key",
+      "atMs": 156111
+    },
+    {
+      "kind": "key",
+      "atMs": 156209
+    },
+    {
+      "kind": "key",
+      "atMs": 156307
+    },
+    {
+      "kind": "key",
+      "atMs": 156404
+    },
+    {
+      "kind": "key",
+      "atMs": 156503
+    },
+    {
+      "kind": "key",
+      "atMs": 156600
+    },
+    {
+      "kind": "key",
+      "atMs": 156697
+    },
+    {
+      "kind": "key",
+      "atMs": 156795
     },
     {
       "kind": "click",
-      "atMs": 161940
+      "atMs": 162485
+    },
+    {
+      "kind": "key",
+      "atMs": 162793
+    },
+    {
+      "kind": "key",
+      "atMs": 162793
+    },
+    {
+      "kind": "key",
+      "atMs": 162796
+    },
+    {
+      "kind": "key",
+      "atMs": 162893
+    },
+    {
+      "kind": "key",
+      "atMs": 162990
+    },
+    {
+      "kind": "key",
+      "atMs": 163087
+    },
+    {
+      "kind": "key",
+      "atMs": 163185
+    },
+    {
+      "kind": "key",
+      "atMs": 163282
+    },
+    {
+      "kind": "key",
+      "atMs": 163381
+    },
+    {
+      "kind": "key",
+      "atMs": 163478
+    },
+    {
+      "kind": "key",
+      "atMs": 163576
+    },
+    {
+      "kind": "key",
+      "atMs": 163674
+    },
+    {
+      "kind": "key",
+      "atMs": 163771
+    },
+    {
+      "kind": "key",
+      "atMs": 163869
+    },
+    {
+      "kind": "key",
+      "atMs": 163967
+    },
+    {
+      "kind": "key",
+      "atMs": 164064
+    },
+    {
+      "kind": "key",
+      "atMs": 164162
+    },
+    {
+      "kind": "key",
+      "atMs": 164260
+    },
+    {
+      "kind": "key",
+      "atMs": 164358
+    },
+    {
+      "kind": "key",
+      "atMs": 164456
+    },
+    {
+      "kind": "key",
+      "atMs": 164554
+    },
+    {
+      "kind": "key",
+      "atMs": 164651
+    },
+    {
+      "kind": "key",
+      "atMs": 164750
+    },
+    {
+      "kind": "key",
+      "atMs": 164847
+    },
+    {
+      "kind": "key",
+      "atMs": 164946
+    },
+    {
+      "kind": "key",
+      "atMs": 165044
+    },
+    {
+      "kind": "key",
+      "atMs": 165141
     },
     {
       "kind": "click",
-      "atMs": 162723
+      "atMs": 165885
     },
     {
       "kind": "click",
-      "atMs": 175073
+      "atMs": 173751
+    },
+    {
+      "kind": "key",
+      "atMs": 174058
+    },
+    {
+      "kind": "key",
+      "atMs": 174059
+    },
+    {
+      "kind": "key",
+      "atMs": 174061
+    },
+    {
+      "kind": "key",
+      "atMs": 174158
+    },
+    {
+      "kind": "key",
+      "atMs": 174256
+    },
+    {
+      "kind": "key",
+      "atMs": 174354
+    },
+    {
+      "kind": "key",
+      "atMs": 174452
+    },
+    {
+      "kind": "key",
+      "atMs": 174551
+    },
+    {
+      "kind": "key",
+      "atMs": 174649
+    },
+    {
+      "kind": "key",
+      "atMs": 174746
+    },
+    {
+      "kind": "key",
+      "atMs": 174845
+    },
+    {
+      "kind": "key",
+      "atMs": 174943
+    },
+    {
+      "kind": "key",
+      "atMs": 175041
+    },
+    {
+      "kind": "key",
+      "atMs": 175138
+    },
+    {
+      "kind": "key",
+      "atMs": 175235
+    },
+    {
+      "kind": "key",
+      "atMs": 175333
+    },
+    {
+      "kind": "key",
+      "atMs": 175432
+    },
+    {
+      "kind": "key",
+      "atMs": 175530
+    },
+    {
+      "kind": "key",
+      "atMs": 175627
+    },
+    {
+      "kind": "key",
+      "atMs": 175726
+    },
+    {
+      "kind": "key",
+      "atMs": 175823
     },
     {
       "kind": "click",
-      "atMs": 179506
+      "atMs": 176568
+    },
+    {
+      "kind": "key",
+      "atMs": 176874
+    },
+    {
+      "kind": "key",
+      "atMs": 176875
+    },
+    {
+      "kind": "key",
+      "atMs": 176877
+    },
+    {
+      "kind": "key",
+      "atMs": 176974
+    },
+    {
+      "kind": "key",
+      "atMs": 177073
+    },
+    {
+      "kind": "key",
+      "atMs": 177171
+    },
+    {
+      "kind": "key",
+      "atMs": 177269
+    },
+    {
+      "kind": "key",
+      "atMs": 177366
+    },
+    {
+      "kind": "key",
+      "atMs": 177465
+    },
+    {
+      "kind": "key",
+      "atMs": 177563
+    },
+    {
+      "kind": "key",
+      "atMs": 177660
+    },
+    {
+      "kind": "key",
+      "atMs": 177758
+    },
+    {
+      "kind": "key",
+      "atMs": 177857
+    },
+    {
+      "kind": "key",
+      "atMs": 177954
+    },
+    {
+      "kind": "key",
+      "atMs": 178052
+    },
+    {
+      "kind": "key",
+      "atMs": 178150
+    },
+    {
+      "kind": "key",
+      "atMs": 178249
+    },
+    {
+      "kind": "key",
+      "atMs": 178348
+    },
+    {
+      "kind": "key",
+      "atMs": 178445
+    },
+    {
+      "kind": "key",
+      "atMs": 178544
+    },
+    {
+      "kind": "key",
+      "atMs": 178642
+    },
+    {
+      "kind": "key",
+      "atMs": 178741
+    },
+    {
+      "kind": "key",
+      "atMs": 178839
+    },
+    {
+      "kind": "key",
+      "atMs": 178937
+    },
+    {
+      "kind": "key",
+      "atMs": 179037
+    },
+    {
+      "kind": "key",
+      "atMs": 179135
+    },
+    {
+      "kind": "key",
+      "atMs": 179233
+    },
+    {
+      "kind": "key",
+      "atMs": 179331
+    },
+    {
+      "kind": "key",
+      "atMs": 179430
+    },
+    {
+      "kind": "key",
+      "atMs": 179529
+    },
+    {
+      "kind": "key",
+      "atMs": 179626
+    },
+    {
+      "kind": "key",
+      "atMs": 179725
+    },
+    {
+      "kind": "key",
+      "atMs": 179822
+    },
+    {
+      "kind": "key",
+      "atMs": 179920
+    },
+    {
+      "kind": "key",
+      "atMs": 180018
+    },
+    {
+      "kind": "key",
+      "atMs": 180116
     },
     {
       "kind": "click",
-      "atMs": 200389
+      "atMs": 183084
     },
     {
       "kind": "click",
-      "atMs": 215022
+      "atMs": 187101
     },
     {
       "kind": "click",
-      "atMs": 215822
-    },
-    {
-      "kind": "key",
-      "atMs": 216131
-    },
-    {
-      "kind": "key",
-      "atMs": 216131
-    },
-    {
-      "kind": "key",
-      "atMs": 216134
-    },
-    {
-      "kind": "key",
-      "atMs": 216139
-    },
-    {
-      "kind": "key",
-      "atMs": 216237
-    },
-    {
-      "kind": "key",
-      "atMs": 216335
-    },
-    {
-      "kind": "key",
-      "atMs": 216432
-    },
-    {
-      "kind": "key",
-      "atMs": 216531
-    },
-    {
-      "kind": "key",
-      "atMs": 216628
-    },
-    {
-      "kind": "key",
-      "atMs": 216727
-    },
-    {
-      "kind": "key",
-      "atMs": 216825
-    },
-    {
-      "kind": "key",
-      "atMs": 216923
-    },
-    {
-      "kind": "key",
-      "atMs": 217021
-    },
-    {
-      "kind": "key",
-      "atMs": 217117
-    },
-    {
-      "kind": "key",
-      "atMs": 217215
-    },
-    {
-      "kind": "key",
-      "atMs": 217314
-    },
-    {
-      "kind": "key",
-      "atMs": 217414
-    },
-    {
-      "kind": "key",
-      "atMs": 217513
-    },
-    {
-      "kind": "key",
-      "atMs": 217611
-    },
-    {
-      "kind": "key",
-      "atMs": 217709
-    },
-    {
-      "kind": "key",
-      "atMs": 217807
-    },
-    {
-      "kind": "key",
-      "atMs": 217905
-    },
-    {
-      "kind": "key",
-      "atMs": 218002
-    },
-    {
-      "kind": "key",
-      "atMs": 218100
-    },
-    {
-      "kind": "key",
-      "atMs": 218198
-    },
-    {
-      "kind": "key",
-      "atMs": 218296
-    },
-    {
-      "kind": "key",
-      "atMs": 218393
-    },
-    {
-      "kind": "key",
-      "atMs": 218492
+      "atMs": 191133
     },
     {
       "kind": "click",
-      "atMs": 223821
+      "atMs": 191917
     },
     {
       "kind": "click",
-      "atMs": 241686
+      "atMs": 204967
     },
     {
       "kind": "click",
-      "atMs": 251053
+      "atMs": 209816
     },
     {
       "kind": "click",
-      "atMs": 255336
+      "atMs": 232065
     },
     {
       "kind": "click",
-      "atMs": 260753
+      "atMs": 245565
     },
     {
       "kind": "click",
-      "atMs": 262620
+      "atMs": 246348
+    },
+    {
+      "kind": "key",
+      "atMs": 246656
+    },
+    {
+      "kind": "key",
+      "atMs": 246656
+    },
+    {
+      "kind": "key",
+      "atMs": 246659
+    },
+    {
+      "kind": "key",
+      "atMs": 246661
+    },
+    {
+      "kind": "key",
+      "atMs": 246759
+    },
+    {
+      "kind": "key",
+      "atMs": 246858
+    },
+    {
+      "kind": "key",
+      "atMs": 246956
+    },
+    {
+      "kind": "key",
+      "atMs": 247053
+    },
+    {
+      "kind": "key",
+      "atMs": 247152
+    },
+    {
+      "kind": "key",
+      "atMs": 247250
+    },
+    {
+      "kind": "key",
+      "atMs": 247347
+    },
+    {
+      "kind": "key",
+      "atMs": 247445
+    },
+    {
+      "kind": "key",
+      "atMs": 247542
+    },
+    {
+      "kind": "key",
+      "atMs": 247641
+    },
+    {
+      "kind": "key",
+      "atMs": 247739
+    },
+    {
+      "kind": "key",
+      "atMs": 247836
+    },
+    {
+      "kind": "key",
+      "atMs": 247935
+    },
+    {
+      "kind": "key",
+      "atMs": 248033
+    },
+    {
+      "kind": "key",
+      "atMs": 248132
+    },
+    {
+      "kind": "key",
+      "atMs": 248229
+    },
+    {
+      "kind": "key",
+      "atMs": 248327
+    },
+    {
+      "kind": "key",
+      "atMs": 248426
+    },
+    {
+      "kind": "key",
+      "atMs": 248523
+    },
+    {
+      "kind": "key",
+      "atMs": 248622
+    },
+    {
+      "kind": "key",
+      "atMs": 248719
+    },
+    {
+      "kind": "key",
+      "atMs": 248818
+    },
+    {
+      "kind": "key",
+      "atMs": 248916
+    },
+    {
+      "kind": "key",
+      "atMs": 249013
     },
     {
       "kind": "click",
-      "atMs": 263402
+      "atMs": 254415
     },
     {
       "kind": "click",
-      "atMs": 267903
+      "atMs": 270097
     },
     {
       "kind": "click",
-      "atMs": 282193
+      "atMs": 278947
     },
     {
       "kind": "click",
-      "atMs": 285406
+      "atMs": 282847
     },
     {
       "kind": "click",
-      "atMs": 309485
+      "atMs": 288046
     },
     {
       "kind": "click",
-      "atMs": 310268
-    },
-    {
-      "kind": "key",
-      "atMs": 310575
-    },
-    {
-      "kind": "key",
-      "atMs": 310575
-    },
-    {
-      "kind": "key",
-      "atMs": 310578
-    },
-    {
-      "kind": "key",
-      "atMs": 310674
-    },
-    {
-      "kind": "key",
-      "atMs": 310772
-    },
-    {
-      "kind": "key",
-      "atMs": 310869
-    },
-    {
-      "kind": "key",
-      "atMs": 310967
-    },
-    {
-      "kind": "key",
-      "atMs": 311065
-    },
-    {
-      "kind": "key",
-      "atMs": 311163
-    },
-    {
-      "kind": "key",
-      "atMs": 311261
-    },
-    {
-      "kind": "key",
-      "atMs": 311359
-    },
-    {
-      "kind": "key",
-      "atMs": 311457
-    },
-    {
-      "kind": "key",
-      "atMs": 311555
-    },
-    {
-      "kind": "key",
-      "atMs": 311653
-    },
-    {
-      "kind": "key",
-      "atMs": 311751
-    },
-    {
-      "kind": "key",
-      "atMs": 311848
-    },
-    {
-      "kind": "key",
-      "atMs": 311946
-    },
-    {
-      "kind": "key",
-      "atMs": 312044
-    },
-    {
-      "kind": "key",
-      "atMs": 312142
-    },
-    {
-      "kind": "key",
-      "atMs": 312240
-    },
-    {
-      "kind": "key",
-      "atMs": 312337
-    },
-    {
-      "kind": "key",
-      "atMs": 312434
-    },
-    {
-      "kind": "key",
-      "atMs": 312633
-    },
-    {
-      "kind": "key",
-      "atMs": 312731
-    },
-    {
-      "kind": "key",
-      "atMs": 312828
-    },
-    {
-      "kind": "key",
-      "atMs": 312926
-    },
-    {
-      "kind": "key",
-      "atMs": 313023
-    },
-    {
-      "kind": "key",
-      "atMs": 313222
-    },
-    {
-      "kind": "key",
-      "atMs": 313417
-    },
-    {
-      "kind": "key",
-      "atMs": 313514
-    },
-    {
-      "kind": "key",
-      "atMs": 313611
-    },
-    {
-      "kind": "key",
-      "atMs": 313709
-    },
-    {
-      "kind": "key",
-      "atMs": 313807
+      "atMs": 289313
     },
     {
       "kind": "click",
-      "atMs": 314551
+      "atMs": 290115
     },
     {
       "kind": "click",
-      "atMs": 315834
+      "atMs": 294429
     },
     {
       "kind": "click",
-      "atMs": 317967
+      "atMs": 308389
     },
     {
       "kind": "click",
-      "atMs": 319684
+      "atMs": 314182
     },
     {
       "kind": "click",
-      "atMs": 320467
+      "atMs": 352979
+    },
+    {
+      "kind": "click",
+      "atMs": 353777
+    },
+    {
+      "kind": "key",
+      "atMs": 354085
+    },
+    {
+      "kind": "key",
+      "atMs": 354086
+    },
+    {
+      "kind": "key",
+      "atMs": 354089
+    },
+    {
+      "kind": "key",
+      "atMs": 354187
+    },
+    {
+      "kind": "key",
+      "atMs": 354284
+    },
+    {
+      "kind": "key",
+      "atMs": 354382
+    },
+    {
+      "kind": "key",
+      "atMs": 354480
+    },
+    {
+      "kind": "key",
+      "atMs": 354579
+    },
+    {
+      "kind": "key",
+      "atMs": 354676
+    },
+    {
+      "kind": "key",
+      "atMs": 354774
+    },
+    {
+      "kind": "key",
+      "atMs": 354872
+    },
+    {
+      "kind": "key",
+      "atMs": 354968
+    },
+    {
+      "kind": "key",
+      "atMs": 355065
+    },
+    {
+      "kind": "key",
+      "atMs": 355162
+    },
+    {
+      "kind": "key",
+      "atMs": 355261
+    },
+    {
+      "kind": "key",
+      "atMs": 355358
+    },
+    {
+      "kind": "key",
+      "atMs": 355456
+    },
+    {
+      "kind": "key",
+      "atMs": 355555
+    },
+    {
+      "kind": "key",
+      "atMs": 355653
+    },
+    {
+      "kind": "key",
+      "atMs": 355751
+    },
+    {
+      "kind": "key",
+      "atMs": 355849
+    },
+    {
+      "kind": "key",
+      "atMs": 355947
+    },
+    {
+      "kind": "key",
+      "atMs": 356150
+    },
+    {
+      "kind": "key",
+      "atMs": 356247
+    },
+    {
+      "kind": "key",
+      "atMs": 356344
+    },
+    {
+      "kind": "key",
+      "atMs": 356443
+    },
+    {
+      "kind": "key",
+      "atMs": 356541
+    },
+    {
+      "kind": "key",
+      "atMs": 356737
+    },
+    {
+      "kind": "key",
+      "atMs": 356937
+    },
+    {
+      "kind": "key",
+      "atMs": 357036
+    },
+    {
+      "kind": "key",
+      "atMs": 357135
+    },
+    {
+      "kind": "key",
+      "atMs": 357232
+    },
+    {
+      "kind": "key",
+      "atMs": 357330
+    },
+    {
+      "kind": "click",
+      "atMs": 358077
+    },
+    {
+      "kind": "click",
+      "atMs": 358877
+    },
+    {
+      "kind": "click",
+      "atMs": 359661
+    },
+    {
+      "kind": "click",
+      "atMs": 361327
+    },
+    {
+      "kind": "click",
+      "atMs": 362110
     }
   ],
   "cues": [
     {
       "id": "welcome",
-      "startMs": 220,
-      "endMs": 21765
+      "startMs": 257,
+      "endMs": 24126
     },
     {
       "id": "audiences",
-      "startMs": 24023,
-      "endMs": 49587
+      "startMs": 26386,
+      "endMs": 54157
     },
     {
       "id": "count",
-      "startMs": 51850,
-      "endMs": 74658
+      "startMs": 56421,
+      "endMs": 79779
+    },
+    {
+      "id": "template-library",
+      "startMs": 82044,
+      "endMs": 96983
     },
     {
       "id": "template-create",
-      "startMs": 76921,
-      "endMs": 115105
+      "startMs": 99246,
+      "endMs": 139923
     },
     {
       "id": "variables",
-      "startMs": 117373,
-      "endMs": 142603
+      "startMs": 142189,
+      "endMs": 169750
     },
     {
       "id": "apply",
-      "startMs": 144863,
-      "endMs": 166631
+      "startMs": 172014,
+      "endMs": 196338
     },
     {
       "id": "context",
-      "startMs": 168893,
-      "endMs": 191037
+      "startMs": 198608,
+      "endMs": 222609
     },
     {
       "id": "preview",
-      "startMs": 193299,
-      "endMs": 220716
+      "startMs": 224868,
+      "endMs": 251308
     },
     {
       "id": "push",
-      "startMs": 222974,
-      "endMs": 248306
+      "startMs": 253574,
+      "endMs": 276191
     },
     {
       "id": "confirm",
-      "startMs": 250567,
-      "endMs": 274659
+      "startMs": 278462,
+      "endMs": 300572
     },
     {
       "id": "result",
-      "startMs": 276925,
-      "endMs": 305622
+      "startMs": 302836,
+      "endMs": 346649
     },
     {
       "id": "maintain",
-      "startMs": 307883,
-      "endMs": 336167
+      "startMs": 348909,
+      "endMs": 378294
     }
   ],
   "anchors": [
     {
       "segmentId": "audiences",
       "phrase": "Commencez par le public",
-      "startMs": 234,
-      "endMs": 1972,
-      "cueMs": 24258
+      "startMs": 478,
+      "endMs": 1683,
+      "cueMs": 26865
     },
     {
       "segmentId": "audiences",
       "phrase": "Pour un poste, choisissez",
-      "startMs": 6242,
-      "endMs": 8430,
-      "cueMs": 30266
+      "startMs": 6603,
+      "endMs": 8873,
+      "cueMs": 32989
     },
     {
       "segmentId": "audiences",
       "phrase": "pour un créneau, précisez",
-      "startMs": 8561,
-      "endMs": 11119,
-      "cueMs": 32585
+      "startMs": 9674,
+      "endMs": 11425,
+      "cueMs": 36062
     },
     {
       "segmentId": "audiences",
       "phrase": "La liste d'attente vise les personnes",
-      "startMs": 11629,
-      "endMs": 16340,
-      "cueMs": 35652
+      "startMs": 11583,
+      "endMs": 18289,
+      "cueMs": 37971
     },
     {
       "segmentId": "audiences",
       "phrase": "Enfin, les invités sans créneau confirmé",
-      "startMs": 16992,
-      "endMs": 22972,
-      "cueMs": 41017
+      "startMs": 19094,
+      "endMs": 25050,
+      "cueMs": 45481
     },
     {
       "segmentId": "count",
       "phrase": "Une demande à valider n'est",
-      "startMs": 13617,
-      "endMs": 16189,
-      "cueMs": 65469
+      "startMs": 13910,
+      "endMs": 16637,
+      "cueMs": 70332
+    },
+    {
+      "segmentId": "template-library",
+      "phrase": "Cliquez sur Ajouter des modèles",
+      "startMs": 5431,
+      "endMs": 7034,
+      "cueMs": 87476
+    },
+    {
+      "segmentId": "template-create",
+      "phrase": "Pour écrire votre propre texte",
+      "startMs": 368,
+      "endMs": 5369,
+      "cueMs": 99615
     },
     {
       "segmentId": "template-create",
       "phrase": "Prenons Briefing avant le créneau",
-      "startMs": 11539,
-      "endMs": 13421,
-      "cueMs": 88461
+      "startMs": 10204,
+      "endMs": 12055,
+      "cueMs": 109450
+    },
+    {
+      "segmentId": "template-create",
+      "phrase": "Pour la catégorie, choisissons Infos pratiques",
+      "startMs": 16242,
+      "endMs": 18836,
+      "cueMs": 115489
     },
     {
       "segmentId": "template-create",
       "phrase": "L'objet annonce le sujet de l'email",
-      "startMs": 17854,
-      "endMs": 19663,
-      "cueMs": 94776
+      "startMs": 19643,
+      "endMs": 21436,
+      "cueMs": 118889
     },
     {
       "segmentId": "template-create",
       "phrase": "Dans le message, une salutation",
-      "startMs": 20355,
-      "endMs": 23857,
-      "cueMs": 98177
+      "startMs": 22145,
+      "endMs": 25986,
+      "cueMs": 122302
     },
     {
       "segmentId": "template-create",
       "phrase": "Enregistrons.",
-      "startMs": 31462,
-      "endMs": 32050,
-      "cueMs": 108384
+      "startMs": 33498,
+      "endMs": 34078,
+      "cueMs": 132745
     },
     {
       "segmentId": "variables",
       "phrase": "Créneau demande un horaire précis.",
-      "startMs": 10157,
-      "endMs": 11912,
-      "cueMs": 127530
+      "startMs": 11582,
+      "endMs": 12325,
+      "cueMs": 153771
     },
     {
       "segmentId": "variables",
       "phrase": "Corrigeons le texte.",
-      "startMs": 19408,
-      "endMs": 20109,
-      "cueMs": 136781
+      "startMs": 19812,
+      "endMs": 21589,
+      "cueMs": 162003
     },
     {
       "segmentId": "apply",
       "phrase": "L'objet et le texte changent",
-      "startMs": 9345,
-      "endMs": 10736,
-      "cueMs": 154209
+      "startMs": 10579,
+      "endMs": 12737,
+      "cueMs": 182594
     },
     {
       "segmentId": "apply",
       "phrase": "Si ce n'est pas ce",
-      "startMs": 10861,
-      "endMs": 15911,
-      "cueMs": 155731
+      "startMs": 13215,
+      "endMs": 18025,
+      "cueMs": 185230
     },
     {
       "segmentId": "apply",
       "phrase": "Appliquons de nouveau notre briefing",
-      "startMs": 16585,
-      "endMs": 21262,
-      "cueMs": 161452
+      "startMs": 18636,
+      "endMs": 24020,
+      "cueMs": 190651
     },
     {
       "segmentId": "context",
       "phrase": "Si nous choisissons ce public",
-      "startMs": 5684,
-      "endMs": 9492,
-      "cueMs": 174582
+      "startMs": 5895,
+      "endMs": 10301,
+      "cueMs": 204504
     },
     {
       "segmentId": "context",
       "phrase": "Revenons à un seul créneau.",
-      "startMs": 10138,
-      "endMs": 11071,
-      "cueMs": 179033
+      "startMs": 10723,
+      "endMs": 12409,
+      "cueMs": 209331
     },
     {
       "segmentId": "preview",
       "phrase": "Ouvrons maintenant l'aperçu.",
-      "startMs": 6625,
-      "endMs": 7688,
-      "cueMs": 199924
+      "startMs": 6715,
+      "endMs": 7733,
+      "cueMs": 231585
     },
     {
       "segmentId": "preview",
       "phrase": "Si une phrase manque de",
-      "startMs": 21239,
-      "endMs": 27042,
-      "cueMs": 214542
+      "startMs": 20229,
+      "endMs": 26132,
+      "cueMs": 245098
     },
     {
       "segmentId": "push",
       "phrase": "Vous pouvez aussi demander une notification",
-      "startMs": 376,
-      "endMs": 3204,
-      "cueMs": 223351
+      "startMs": 339,
+      "endMs": 3420,
+      "cueMs": 253914
     },
     {
       "segmentId": "push",
       "phrase": "Le nombre d'appareils n'est donc",
-      "startMs": 18236,
-      "endMs": 20617,
-      "cueMs": 241211
+      "startMs": 16037,
+      "endMs": 18473,
+      "cueMs": 269612
     },
     {
       "segmentId": "confirm",
       "phrase": "Relisez le public et le",
-      "startMs": 4307,
-      "endMs": 7141,
-      "cueMs": 254875
+      "startMs": 3918,
+      "endMs": 6954,
+      "cueMs": 282380
     },
     {
       "segmentId": "confirm",
       "phrase": "aucun message n'est parti.",
-      "startMs": 9726,
-      "endMs": 10790,
-      "cueMs": 260295
+      "startMs": 9104,
+      "endMs": 10019,
+      "cueMs": 287568
     },
     {
       "segmentId": "confirm",
       "phrase": "Reprenons ensuite le parcours et",
-      "startMs": 11586,
-      "endMs": 15252,
-      "cueMs": 262154
+      "startMs": 10382,
+      "endMs": 13809,
+      "cueMs": 288844
     },
     {
       "segmentId": "result",
-      "phrase": "Dans notre boîte de test, ouvrons les emails",
-      "startMs": 3084,
-      "endMs": 6224,
-      "cueMs": 280010
+      "phrase": "Dans la boîte de test",
+      "startMs": 3329,
+      "endMs": 5829,
+      "cueMs": 306165
     },
     {
       "segmentId": "result",
-      "phrase": "Dans notre boîte de test, ouvrons les emails",
-      "startMs": 3084,
-      "endMs": 6224,
-      "cueMs": 283294
+      "phrase": "Dans le deuxième email",
+      "startMs": 9207,
+      "endMs": 13620,
+      "cueMs": 312043
+    },
+    {
+      "segmentId": "result",
+      "phrase": "Le bouton Mes inscriptions",
+      "startMs": 13982,
+      "endMs": 20980,
+      "cueMs": 316819
     },
     {
       "segmentId": "result",
       "phrase": "La section Messages programmés est séparée",
-      "startMs": 14686,
-      "endMs": 18425,
-      "cueMs": 291612
+      "startMs": 28504,
+      "endMs": 33788,
+      "cueMs": 331340
     },
     {
       "segmentId": "result",
       "phrase": "L'historique conserve ensuite le message et son audience",
-      "startMs": 19226,
-      "endMs": 21815,
-      "cueMs": 296152
+      "startMs": 34615,
+      "endMs": 36275,
+      "cueMs": 337452
+    },
+    {
+      "segmentId": "maintain",
+      "phrase": "Ouvrez Modifier",
+      "startMs": 3563,
+      "endMs": 7479,
+      "cueMs": 352473
     },
     {
       "segmentId": "maintain",
       "phrase": "La suppression demande une confirmation",
-      "startMs": 7458,
-      "endMs": 9104,
-      "cueMs": 315342
+      "startMs": 8223,
+      "endMs": 9968,
+      "cueMs": 358383
     },
     {
       "segmentId": "maintain",
       "phrase": "Vous pouvez encore annuler.",
-      "startMs": 9623,
-      "endMs": 10543,
-      "cueMs": 317506
+      "startMs": 10189,
+      "endMs": 11044,
+      "cueMs": 359183
     },
     {
       "segmentId": "maintain",
       "phrase": "Un modèle n'est pas l'historique d'un message déjà envoyé.",
-      "startMs": 11299,
-      "endMs": 13563,
-      "cueMs": 319185
+      "startMs": 11929,
+      "endMs": 14869,
+      "cueMs": 360840
     },
     {
       "segmentId": "maintain",
       "phrase": "Des consignes simples et un",
-      "startMs": 24216,
-      "endMs": 27986,
-      "cueMs": 332102
+      "startMs": 25211,
+      "endMs": 29385,
+      "cueMs": 374122
     }
-  ]
+  ],
+  "mailpitFocusFrames": [
+    {
+      "startMs": 306320,
+      "endMs": 331520
+    }
+  ],
+  "mailpitHolds": [],
+  "mailpitBodyOnly": true
 }

@@ -1,53 +1,45 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-11-16T21:33:24.046Z",
-  "videoSha256": "86a4bcb42c4580809057d00a4eeb12006123685b94cf05d3d83fc764791365a7",
+  "reviewedAt": "2026-12-23T13:53:03.588Z",
+  "videoSha256": "2508cf1d55be408680bf97727e7121463d5d832e8a783969b1069fe951a97942",
   "promptSha256": "4da87d62a010d1a21bbd8885cb35c238f22aa87fa8b3b50dd9b0b61333f0fc50",
-  "clipSha256": "477b78b90dc7888a4e691a71de36cadf04dcd97a57fb0b664374774491abbc7e",
+  "clipSha256": "3fde70c7fa2a8904ddc5bff49972e3412df88da94e705c368250b4024dc91ca9",
   "scene": "sectors-filter",
   "review": {
     "heardOpening": "Une fois les secteurs en place",
     "checkpoints": [
       {
-        "spokenSeconds": 2.2,
-        "spoken": "le champ Secteur limite plusieurs pages à un seul secteur",
-        "visibleSeconds": 2,
-        "visible": "Le menu déroulant Secteur affichant Tous les secteurs est visible sous le titre Inscriptions",
+        "spokenSeconds": 5.4,
+        "spoken": "Dans Inscriptions, choisissons Parking.",
+        "visibleSeconds": 5.6,
+        "visible": "Le menu déroulant Secteur est sélectionné sur Parking",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 5.8,
-        "spoken": "Dans Inscriptions, choisissons Parking",
-        "visibleSeconds": 6.2,
-        "visible": "Le secteur Parking est sélectionné dans la liste déroulante",
+        "spokenSeconds": 8.1,
+        "spoken": "La liste, les compteurs et l'export des présences ne portent plus que sur ses postes.",
+        "visibleSeconds": 6,
+        "visible": "Le compteur affiche 5 inscriptions actives et la liste est filtrée sur les créneaux Parking",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 8.8,
-        "spoken": "La liste, les compteurs et l'export des présences ne portent plus que sur ses postes",
-        "visibleSeconds": 8,
-        "visible": "Le compteur affiche 5 inscriptions actives et la liste ne montre que les créneaux Parking Mairie et Parking Nord",
-        "sync": "aligned",
-        "severity": "none"
-      },
-      {
-        "spokenSeconds": 14.1,
-        "spoken": "Le choix figure dans l'adresse de la page",
-        "visibleSeconds": 14.5,
-        "visible": "La barre d'adresse du navigateur n'est pas affichée à l'écran (capture restreinte à l'application web)",
+        "spokenSeconds": 13,
+        "spoken": "Le choix figure dans l'adresse de la page.",
+        "visibleSeconds": 13.5,
+        "visible": "La barre d'adresse du navigateur n'est pas visible à l'écran, le cadrage commençant à l'en-tête du site",
         "sync": "missing",
         "severity": "minor"
       }
     ],
     "issues": [
-      "À 00:14, la voix mentionne l'adresse de la page (URL), mais la barre d'adresse du navigateur est coupée et invisible dans le cadrage de la vidéo."
+      "À 00:13, l'adresse URL mentionnée n'est pas visible car la barre d'adresse du navigateur est coupée par le cadrage vidéo."
     ],
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix naturelle, claire, bien posée et de qualité constante."
+      "observation": "Voix masculine claire, posée et bien articulée, synchronisée avec les actions affichées."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

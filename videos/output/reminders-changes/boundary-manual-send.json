@@ -1,0 +1,12 @@
+{
+  "anchor": "Dans Messages, Envoyer le rappel demande une confirmation. Nous annulons une",
+  "windowStart": 38.045,
+  "result": {
+    "found": true,
+    "startSeconds": 15.14,
+    "wordsHeard": "Dans Messages"
+  },
+  "onset": 53.185,
+  "proposedCut": 53.045021000000006,
+  "note": "Proposal only; recut then independently audit before capture"
+}

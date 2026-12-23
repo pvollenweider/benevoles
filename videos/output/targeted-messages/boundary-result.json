@@ -1,0 +1,12 @@
+{
+  "anchor": "L'application affiche le résultat de l'envoi. Dans la boîte de test,",
+  "windowStart": 267.151,
+  "result": {
+    "found": true,
+    "startSeconds": 10.54,
+    "wordsHeard": "L'application affiche le résultat de l'envoi. Dans la boîte de test"
+  },
+  "onset": 277.69100000000003,
+  "proposedCut": 277.6532915,
+  "note": "Proposal only; recut then independently audit before capture"
+}

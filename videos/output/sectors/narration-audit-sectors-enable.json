@@ -1,0 +1,20 @@
+{
+  "model": "gemini-3.8-flash",
+  "promptVersion": 2,
+  "auditedAt": "2026-12-23T13:28:29.081Z",
+  "revalidatedAt": "2026-12-23T13:28:29.082Z",
+  "source": "generated narration WAV",
+  "note": "Independent multilingual ASR evidence, reused only for identical audio/text and audit instructions; not a full audiovisual or voice-quality validation",
+  "segments": [
+    {
+      "id": "sectors-enable",
+      "audioSha256": "df0f65879c8397bd430858bd4a04fb8a5f83ac1f239eadddcdc350c8022833c3",
+      "recognized": "Dans les informations de l'événement, la carte Secteurs propose l'interrupteur Organiser les postes par secteur. Activons-le. Tant qu'aucun secteur n'est enregistré, vous pouvez encore le désactiver. Suivons le lien Organiser les secteurs dans Créneaux.",
+      "expected": "Dans les informations de l'événement, la carte Secteurs propose l'interrupteur Organiser les postes par secteurs. Activons-le. Tant qu'aucun secteur n'est enregistré, vous pouvez encore le désactiver. Suivons le lien Organiser les secteurs dans Créneaux.",
+      "wordErrorRate": 0.02564102564102564,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    }
+  ]
+}

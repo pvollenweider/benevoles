@@ -1,0 +1,83 @@
+{
+  "id": "RECURRING_PRESENTATION",
+  "slug": "presentation-permanences",
+  "validatedAt": "2026-12-23T12:10:14.947Z",
+  "continuousNarration": true,
+  "sentenceRevision": false,
+  "narrationContentChecked": true,
+  "voice": "Kore",
+  "captureMs": 67240,
+  "scenes": [
+    {
+      "id": "r-hook",
+      "visualMs": 3730,
+      "audioMs": 3728,
+      "driftMs": 2
+    },
+    {
+      "id": "r-story",
+      "visualMs": 9081,
+      "audioMs": 9079,
+      "driftMs": 2
+    },
+    {
+      "id": "r-season-hook",
+      "visualMs": 1775,
+      "audioMs": 1775,
+      "driftMs": 0
+    },
+    {
+      "id": "r-season",
+      "visualMs": 8265,
+      "audioMs": 7630,
+      "driftMs": 635
+    },
+    {
+      "id": "r-volunteers-hook",
+      "visualMs": 2207,
+      "audioMs": 2205,
+      "driftMs": 2
+    },
+    {
+      "id": "r-signup",
+      "visualMs": 9272,
+      "audioMs": 8410,
+      "driftMs": 862
+    },
+    {
+      "id": "r-mypage",
+      "visualMs": 8032,
+      "audioMs": 8031,
+      "driftMs": 1
+    },
+    {
+      "id": "r-year-hook",
+      "visualMs": 1380,
+      "audioMs": 1378,
+      "driftMs": 2
+    },
+    {
+      "id": "r-year",
+      "visualMs": 6002,
+      "audioMs": 6000,
+      "driftMs": 2
+    },
+    {
+      "id": "r-cta",
+      "visualMs": 11226,
+      "audioMs": 10614,
+      "driftMs": 612
+    }
+  ],
+  "anchorsChecked": 9,
+  "music": {
+    "voicedWindows": 56,
+    "musicOnlyWindows": 0,
+    "smallestGapLu": 15.1,
+    "largestGapLu": 19.3,
+    "quietestMusicOnlyLufs": null,
+    "loudestMusicOnlyLufs": null,
+    "medianVoiceLufs": -16.4
+  },
+  "issues": []
+}

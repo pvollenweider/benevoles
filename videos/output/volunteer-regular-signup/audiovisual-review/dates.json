@@ -1,0 +1,52 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T16:09:53.661Z",
+  "videoSha256": "86181dc2d42575e6194235aa5ef358bdf913791524b29e846324425780fa749a",
+  "promptSha256": "68e6e38c6a05607f15f9635f9900b5ba84211932e59c8a8f3ef70d796247358a",
+  "clipSha256": "403f28e731174ee04e98039137b1803b2a215a355758e93a00f237aa9565fad6",
+  "scene": "dates",
+  "review": {
+    "heardOpening": "Toutes ses dates tiennent maintenant",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.5,
+        "spoken": "Toutes ses dates tiennent maintenant dans une seule carte.",
+        "visibleSeconds": 0.5,
+        "visible": "Affichage de la carte récapitulative de la série d'inscriptions avec l'intitulé « Les 6 dates à venir ».",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 2.8,
+        "spoken": "Léa ouvre la liste.",
+        "visibleSeconds": 3.2,
+        "visible": "Clic sur « Les 6 dates à venir », ce qui déroule la liste détaillée des dates.",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 6.3,
+        "spoken": "elle annule seulement cette date.",
+        "visibleSeconds": 6.6,
+        "visible": "Clic sur « Oui, annuler » dans la fenêtre de confirmation, le statut du 11 février passe à « Annulée ».",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 8,
+        "spoken": "Les autres ne changent pas.",
+        "visibleSeconds": 8,
+        "visible": "Les autres dates de la liste conservent leur statut « Place confirmée ».",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix féminine claire, posée et parfaitement synchronisée avec les actions à l'écran."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

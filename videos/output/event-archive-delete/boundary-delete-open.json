@@ -1,0 +1,12 @@
+{
+  "anchor": "La suppression définitive n’apparaît qu’après archivage et seulement pour un propriétaire",
+  "windowStart": 29.972,
+  "result": {
+    "found": true,
+    "startSeconds": 15.4,
+    "wordsHeard": "La"
+  },
+  "onset": 45.372,
+  "proposedCut": 44.9720415,
+  "note": "Proposal only; recut then independently audit before capture"
+}

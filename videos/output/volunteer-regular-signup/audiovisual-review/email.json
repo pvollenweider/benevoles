@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T16:09:33.316Z",
+  "videoSha256": "86181dc2d42575e6194235aa5ef358bdf913791524b29e846324425780fa749a",
+  "promptSha256": "d6fe88e7d88a1f19dd2233ac8a0eef46988ebf7cf3e3662e67e4dd2a1109ccf6",
+  "clipSha256": "c3529e55665e250afb17af1e15ded78959b2c68b991513ed10a5b4a07a5f8e76",
+  "scene": "email",
+  "review": {
+    "heardOpening": "Pour l'instant, seule la date de janvier est retenue.",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.8,
+        "spoken": "seule la date de janvier est retenue",
+        "visibleSeconds": 0.5,
+        "visible": "Écran confirmant la demande avec mention de la date retenue",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 3.5,
+        "spoken": "Léa reçoit un e-mail qui lui demande de confirmer",
+        "visibleSeconds": 3.8,
+        "visible": "Affichage de l'e-mail 'Bonjour Léa' avec le bouton de confirmation",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 6.5,
+        "spoken": "Elle touche le bouton Confirmer",
+        "visibleSeconds": 6.9,
+        "visible": "Pression visible sur le bouton 'Confirmer : venir le 2e jeudi du mois'",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix claire, posée et bien synchronisée avec les transitions à l'écran."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

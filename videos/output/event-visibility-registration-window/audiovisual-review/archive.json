@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T12:36:20.055Z",
+  "videoSha256": "d8790d6c10ff485d848a2d024fe9ea0f85d5c73186dc3ca3b16cb38371b18c15",
+  "promptSha256": "6feb8d0fedf276cf0047ceef74d90b132016bb8c7a40dd16bf5d0ae2fe0293b9",
+  "clipSha256": "640b458b10ea850718805cce31c15329e81e50a3725e0d9925d1b55d5f6e1ed8",
+  "scene": "archive",
+  "review": {
+    "heardOpening": "Après l'événement, Archivé retire la page",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.8,
+        "spoken": "Archivé retire la page du parcours courant",
+        "visibleSeconds": 1,
+        "visible": "Défilement vers la section Statut et Visibilité dans les paramètres de l'événement",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 7.8,
+        "spoken": "Fermer les inscriptions suffit pour une pause temporaire",
+        "visibleSeconds": 3,
+        "visible": "Option Inscriptions ouvertes visible dans le formulaire",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 10.5,
+        "spoken": "archiver signifie que l'événement est terminé",
+        "visibleSeconds": 10,
+        "visible": "Retour à la liste des événements où figure la section Événements archivés",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix claire, posée et dynamique, parfaitement synchronisée avec le défilement et la transition d'écran."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

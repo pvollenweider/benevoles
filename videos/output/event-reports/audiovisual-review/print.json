@@ -1,43 +1,45 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-16T11:23:23.552Z",
-  "videoSha256": "86c151c6935a101a5001b46c068475ced7f2edc6fe4924e5a34ef8f6502cd8b0",
-  "promptSha256": "018ca1a9503eb4e8d9303cbe43dcd923eb9331b4b6186df12dd198aa240f6f9e",
-  "clipSha256": "9c0fc9f68362e4abcea4707e81bbe9f18dde96563db3d6d50720d2e6ff339417",
+  "reviewedAt": "2026-12-23T13:46:13.245Z",
+  "videoSha256": "e535b093ddd830b4f095fd8a7213f7c27b9f1372d88ad63f81f46ee6c48f0638",
+  "promptSha256": "84c3aa8239cd3422bd623d0e1bee95721290b5dd9a50ab8a5ca57a8d889d5b99",
+  "clipSha256": "ece6af101e87a66364f2f87b9a15e9c89db629739619e210bb7a3c24002c3d05",
   "scene": "print",
   "review": {
     "heardOpening": "Avant d'imprimer toute la série",
     "checkpoints": [
       {
-        "spokenSeconds": 8.5,
-        "spoken": "Ici, nous lisons un aperçu du vrai fichier A4, pas la boîte d'impression.",
-        "visibleSeconds": 5,
-        "visible": "Affichage de la vue 'Lecture du PDF réel — planning individuel, page 4'",
+        "spokenSeconds": 1,
+        "spoken": "Avant d'imprimer toute la série, vérifiez les pages réellement produites.",
+        "visibleSeconds": 1,
+        "visible": "Page de synthèse des réponses affichée avec le bouton Imprimer en haut à droite.",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 13.2,
-        "spoken": "Voici le planning de Léa : regardons la frise, les marges, puis les consignes plus bas.",
-        "visibleSeconds": 14.8,
-        "visible": "Défilement vers le bas affichant le bas du planning et les premières consignes de Léa Giroud",
-        "sync": "aligned",
-        "severity": "none"
+        "spokenSeconds": 14.2,
+        "spoken": "Voici le planning de Léa : regardons les contacts, les marges",
+        "visibleSeconds": 16,
+        "visible": "Le document défile vers le bas et masque la section contacts en haut de page au moment où elle est mentionnée.",
+        "sync": "late",
+        "severity": "minor"
       },
       {
-        "spokenSeconds": 20.2,
-        "spoken": "La dernière passe sur la page suivante.",
-        "visibleSeconds": 20,
-        "visible": "Transition vers la page 5 affichant la suite et fin des consignes",
+        "spokenSeconds": 21,
+        "spoken": "Le dernier créneau apparaît en bas du tableau. Les cinq sont bien sur la même page.",
+        "visibleSeconds": 21.5,
+        "visible": "Tableau des 5 créneaux horaires visible dans son ensemble jusqu'à 18:00.",
         "sync": "aligned",
         "severity": "none"
       }
     ],
-    "issues": [],
+    "issues": [
+      "À 00:16, le défilement vers le bas masque le bloc des contacts et l'en-tête au moment précis où la voix invite à les regarder."
+    ],
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix féminine calme, claire et bien articulée, en bonne adéquation avec les éléments montrés à l'écran."
+      "observation": "Voix claire, posée et bien articulée, avec un ton pédagogique régulier."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

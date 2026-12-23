@@ -1,0 +1,58 @@
+{
+  "model": "gemini-3.8-flash-tts",
+  "voice": "Kore",
+  "generatedAt": "2026-12-23T11:43:51.155Z",
+  "segments": {
+    "r-hook": {
+      "file": "audio/r-hook.wav",
+      "durationMs": 3728,
+      "generationSha256": "3e43f1a1f34c8b7633256f380d71ba7607e047519f5aa2c526a8da1a77addc0a"
+    },
+    "r-story": {
+      "file": "audio/r-story.wav",
+      "durationMs": 9079,
+      "generationSha256": "cc5c607714e3e743e3c75aa0681b377ad7bbc92931569b71fc665082f381af8b"
+    },
+    "r-season-hook": {
+      "file": "audio/r-season-hook.wav",
+      "durationMs": 1775,
+      "generationSha256": "3e43f1a1f34c8b7633256f380d71ba7607e047519f5aa2c526a8da1a77addc0a"
+    },
+    "r-season": {
+      "file": "audio/r-season.wav",
+      "durationMs": 7630,
+      "generationSha256": "cc5c607714e3e743e3c75aa0681b377ad7bbc92931569b71fc665082f381af8b"
+    },
+    "r-volunteers-hook": {
+      "file": "audio/r-volunteers-hook.wav",
+      "durationMs": 2205,
+      "generationSha256": "3e43f1a1f34c8b7633256f380d71ba7607e047519f5aa2c526a8da1a77addc0a"
+    },
+    "r-signup": {
+      "file": "audio/r-signup.wav",
+      "durationMs": 8410,
+      "generationSha256": "cc5c607714e3e743e3c75aa0681b377ad7bbc92931569b71fc665082f381af8b"
+    },
+    "r-mypage": {
+      "file": "audio/r-mypage.wav",
+      "durationMs": 8031,
+      "generationSha256": "cc5c607714e3e743e3c75aa0681b377ad7bbc92931569b71fc665082f381af8b"
+    },
+    "r-year-hook": {
+      "file": "audio/r-year-hook.wav",
+      "durationMs": 1378,
+      "generationSha256": "3e43f1a1f34c8b7633256f380d71ba7607e047519f5aa2c526a8da1a77addc0a"
+    },
+    "r-year": {
+      "file": "audio/r-year.wav",
+      "durationMs": 6000,
+      "generationSha256": "cc5c607714e3e743e3c75aa0681b377ad7bbc92931569b71fc665082f381af8b"
+    },
+    "r-cta": {
+      "file": "audio/r-cta.wav",
+      "durationMs": 10614,
+      "generationSha256": "3e43f1a1f34c8b7633256f380d71ba7607e047519f5aa2c526a8da1a77addc0a"
+    }
+  },
+  "secondVoice": "Puck"
+}

@@ -1,34 +1,34 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-12T01:28:11.821Z",
-  "videoSha256": "2d9a500e8a823bb33e2bf33e6d39aafe9dd78888fe625dddc65be145edb74320",
+  "reviewedAt": "2026-12-23T13:27:28.083Z",
+  "videoSha256": "82f19aa57107b827a45f465304a1448488aa6cedb95b2a4fc6391cbd6dd0211c",
   "promptSha256": "ed3e7a59c1ba15e3b681f6cb729076481ac008204b8a252414a6f960d9e97e79",
-  "clipSha256": "378f028dc43051163e0030feae251dc4af44172612f4dd047a899483f4842437",
+  "clipSha256": "359fe77a3d3c5cd7b89b4a2dbbf9e5ebfd5f7c723a3340c0fe3e8c584d43fcac",
   "scene": "result",
   "review": {
     "heardOpening": "L'événement disparaît de la liste après validation.",
     "checkpoints": [
       {
-        "spokenSeconds": 0,
+        "spokenSeconds": 0.9,
         "spoken": "L'événement disparaît de la liste après validation.",
-        "visibleSeconds": 0,
-        "visible": "Notification verte « Événement supprimé. » affichée en haut de la liste des événements",
+        "visibleSeconds": 0.9,
+        "visible": "Notification verte « Événement supprimé. » affichée en haut et liste actualisée",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 2.8,
-        "spoken": "Utilisez donc l'archivage comme état normal de fin de vie",
-        "visibleSeconds": 2.8,
-        "visible": "Écran stable de la liste des événements illustrant le conseil de gestion",
+        "spokenSeconds": 3.4,
+        "spoken": "Utilisez donc l'archivage comme état normal de fin de vie,",
+        "visibleSeconds": 3.4,
+        "visible": "Écran stable de la liste des événements en conclusion générale",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 5.8,
-        "spoken": "et réservez la suppression aux éditions de test, aux erreurs de création",
-        "visibleSeconds": 5.8,
-        "visible": "Affichage continu de la liste après suppression, servant de support à la conclusion",
+        "spokenSeconds": 6.9,
+        "spoken": "et réservez la suppression aux éditions de test,",
+        "visibleSeconds": 6.9,
+        "visible": "Poursuite de la conclusion générale sur l'écran des événements",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +37,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix off masculine fluide, posée et claire."
+      "observation": "Voix masculine claire, posée et bien articulée, avec un jingle musical au début."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

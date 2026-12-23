@@ -1,0 +1,406 @@
+{
+  "video": "sectors",
+  "source": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/sectors.mp4",
+  "sourceSha256": "2508cf1d55be408680bf97727e7121463d5d832e8a783969b1069fe951a97942",
+  "capturePurpose": "narration-timed",
+  "extractedAt": "2026-12-23T13:54:30.034Z",
+  "note": "Six actual MP4 frames per scene, including chapter start, midpoint and end; not a full audiovisual verification",
+  "frames": [
+    {
+      "scene": "sectors-welcome",
+      "fraction": 0.02771234585007621,
+      "seconds": 1.928,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-welcome-3.png"
+    },
+    {
+      "scene": "sectors-welcome",
+      "fraction": 0.25,
+      "seconds": 6.74075,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-welcome-25.png"
+    },
+    {
+      "scene": "sectors-welcome",
+      "fraction": 0.45,
+      "seconds": 11.07095,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-welcome-45.png"
+    },
+    {
+      "scene": "sectors-welcome",
+      "fraction": 0.6,
+      "seconds": 14.3186,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-welcome-60.png"
+    },
+    {
+      "scene": "sectors-welcome",
+      "fraction": 0.85,
+      "seconds": 19.73135,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-welcome-85.png"
+    },
+    {
+      "scene": "sectors-welcome",
+      "fraction": 0.9861438270749618,
+      "seconds": 22.679,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-welcome-end.png"
+    },
+    {
+      "scene": "sectors-enable",
+      "fraction": 0.04137645679608303,
+      "seconds": 25.838,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-enable-4.png"
+    },
+    {
+      "scene": "sectors-enable",
+      "fraction": 0.25,
+      "seconds": 28.86325,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-enable-25.png"
+    },
+    {
+      "scene": "sectors-enable",
+      "fraction": 0.45,
+      "seconds": 31.763450000000002,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-enable-45.png"
+    },
+    {
+      "scene": "sectors-enable",
+      "fraction": 0.6,
+      "seconds": 33.9386,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-enable-60.png"
+    },
+    {
+      "scene": "sectors-enable",
+      "fraction": 0.85,
+      "seconds": 37.563849999999995,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-enable-85.png"
+    },
+    {
+      "scene": "sectors-enable",
+      "fraction": 0.9793117716019585,
+      "seconds": 39.439,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-enable-end.png"
+    },
+    {
+      "scene": "sectors-create",
+      "fraction": 0.02779064381658175,
+      "seconds": 42.606,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-create-3.png"
+    },
+    {
+      "scene": "sectors-create",
+      "fraction": 0.25,
+      "seconds": 47.4035,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-create-25.png"
+    },
+    {
+      "scene": "sectors-create",
+      "fraction": 0.45,
+      "seconds": 51.7215,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-create-45.png"
+    },
+    {
+      "scene": "sectors-create",
+      "fraction": 0.6,
+      "seconds": 54.96,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-create-60.png"
+    },
+    {
+      "scene": "sectors-create",
+      "fraction": 0.85,
+      "seconds": 60.3575,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-create-85.png"
+    },
+    {
+      "scene": "sectors-create",
+      "fraction": 0.9861046780917091,
+      "seconds": 63.296,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-create-end.png"
+    },
+    {
+      "scene": "sectors-poste",
+      "fraction": 0.03010385831117355,
+      "seconds": 66.456,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-poste-3.png"
+    },
+    {
+      "scene": "sectors-poste",
+      "fraction": 0.25,
+      "seconds": 70.83875,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-poste-25.png"
+    },
+    {
+      "scene": "sectors-poste",
+      "fraction": 0.45,
+      "seconds": 74.82495,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-poste-45.png"
+    },
+    {
+      "scene": "sectors-poste",
+      "fraction": 0.6,
+      "seconds": 77.81460000000001,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-poste-60.png"
+    },
+    {
+      "scene": "sectors-poste",
+      "fraction": 0.85,
+      "seconds": 82.79735000000001,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-poste-85.png"
+    },
+    {
+      "scene": "sectors-poste",
+      "fraction": 0.9849480708444133,
+      "seconds": 85.487,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-poste-end.png"
+    },
+    {
+      "scene": "sectors-move",
+      "fraction": 0.03068425897514575,
+      "seconds": 88.646,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-move-3.png"
+    },
+    {
+      "scene": "sectors-move",
+      "fraction": 0.25,
+      "seconds": 92.9345,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-move-25.png"
+    },
+    {
+      "scene": "sectors-move",
+      "fraction": 0.45,
+      "seconds": 96.84530000000001,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-move-45.png"
+    },
+    {
+      "scene": "sectors-move",
+      "fraction": 0.6,
+      "seconds": 99.77839999999999,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-move-60.png"
+    },
+    {
+      "scene": "sectors-move",
+      "fraction": 0.85,
+      "seconds": 104.6669,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-move-85.png"
+    },
+    {
+      "scene": "sectors-move",
+      "fraction": 0.9846578705124271,
+      "seconds": 107.3,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-move-end.png"
+    },
+    {
+      "scene": "sectors-timeline",
+      "fraction": 0.03718163227365681,
+      "seconds": 110.461,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-timeline-4.png"
+    },
+    {
+      "scene": "sectors-timeline",
+      "fraction": 0.25,
+      "seconds": 113.89525,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-timeline-25.png"
+    },
+    {
+      "scene": "sectors-timeline",
+      "fraction": 0.45,
+      "seconds": 117.12265,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-timeline-45.png"
+    },
+    {
+      "scene": "sectors-timeline",
+      "fraction": 0.6,
+      "seconds": 119.5432,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-timeline-60.png"
+    },
+    {
+      "scene": "sectors-timeline",
+      "fraction": 0.85,
+      "seconds": 123.57745,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-timeline-85.png"
+    },
+    {
+      "scene": "sectors-timeline",
+      "fraction": 0.9814091838631716,
+      "seconds": 125.698,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-timeline-end.png"
+    },
+    {
+      "scene": "sectors-pdf",
+      "fraction": 0.05199757344657249,
+      "seconds": 128.861,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-pdf-5.png"
+    },
+    {
+      "scene": "sectors-pdf",
+      "fraction": 0.25,
+      "seconds": 131.14575,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-pdf-25.png"
+    },
+    {
+      "scene": "sectors-pdf",
+      "fraction": 0.45,
+      "seconds": 133.45354999999998,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-pdf-45.png"
+    },
+    {
+      "scene": "sectors-pdf",
+      "fraction": 0.6,
+      "seconds": 135.18439999999998,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-pdf-60.png"
+    },
+    {
+      "scene": "sectors-pdf",
+      "fraction": 0.85,
+      "seconds": 138.06915,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-pdf-85.png"
+    },
+    {
+      "scene": "sectors-pdf",
+      "fraction": 0.9740012132767137,
+      "seconds": 139.5,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-pdf-end.png"
+    },
+    {
+      "scene": "sectors-filter",
+      "fraction": 0.0303751328912064,
+      "seconds": 143.978,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-filter-3.png"
+    },
+    {
+      "scene": "sectors-filter",
+      "fraction": 0.25,
+      "seconds": 148.31625,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-filter-25.png"
+    },
+    {
+      "scene": "sectors-filter",
+      "fraction": 0.45,
+      "seconds": 152.26685,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-filter-45.png"
+    },
+    {
+      "scene": "sectors-filter",
+      "fraction": 0.6,
+      "seconds": 155.22979999999998,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-filter-60.png"
+    },
+    {
+      "scene": "sectors-filter",
+      "fraction": 0.85,
+      "seconds": 160.16805,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-filter-85.png"
+    },
+    {
+      "scene": "sectors-filter",
+      "fraction": 0.9848124335543968,
+      "seconds": 162.831,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-filter-end.png"
+    },
+    {
+      "scene": "sectors-pages",
+      "fraction": 0.05047106325706595,
+      "seconds": 164.185,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-pages-5.png"
+    },
+    {
+      "scene": "sectors-pages",
+      "fraction": 0.25,
+      "seconds": 166.557,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-pages-25.png"
+    },
+    {
+      "scene": "sectors-pages",
+      "fraction": 0.45,
+      "seconds": 168.93460000000002,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-pages-45.png"
+    },
+    {
+      "scene": "sectors-pages",
+      "fraction": 0.6,
+      "seconds": 170.71779999999998,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-pages-60.png"
+    },
+    {
+      "scene": "sectors-pages",
+      "fraction": 0.85,
+      "seconds": 173.6898,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-pages-85.png"
+    },
+    {
+      "scene": "sectors-pages",
+      "fraction": 0.974764468371467,
+      "seconds": 175.173,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-pages-end.png"
+    },
+    {
+      "scene": "sectors-message",
+      "fraction": 0.030111412225233364,
+      "seconds": 178.336,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-message-3.png"
+    },
+    {
+      "scene": "sectors-message",
+      "fraction": 0.25,
+      "seconds": 182.7175,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-message-25.png"
+    },
+    {
+      "scene": "sectors-message",
+      "fraction": 0.45,
+      "seconds": 186.70270000000002,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-message-45.png"
+    },
+    {
+      "scene": "sectors-message",
+      "fraction": 0.6,
+      "seconds": 189.6916,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-message-60.png"
+    },
+    {
+      "scene": "sectors-message",
+      "fraction": 0.85,
+      "seconds": 194.6731,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-message-85.png"
+    },
+    {
+      "scene": "sectors-message",
+      "fraction": 0.9849442938873834,
+      "seconds": 197.362,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-message-end.png"
+    },
+    {
+      "scene": "sectors-result",
+      "fraction": 0.03987505815112647,
+      "seconds": 205.049,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-result-4.png"
+    },
+    {
+      "scene": "sectors-result",
+      "fraction": 0.25,
+      "seconds": 208.21075,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-result-25.png"
+    },
+    {
+      "scene": "sectors-result",
+      "fraction": 0.45,
+      "seconds": 211.22015,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-result-45.png"
+    },
+    {
+      "scene": "sectors-result",
+      "fraction": 0.6,
+      "seconds": 213.4772,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-result-60.png"
+    },
+    {
+      "scene": "sectors-result",
+      "fraction": 0.85,
+      "seconds": 217.23895000000002,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-result-85.png"
+    },
+    {
+      "scene": "sectors-result",
+      "fraction": 0.9800624709244368,
+      "seconds": 219.196,
+      "file": "/Users/pol/Desktop/benevoles/.claude/worktrees/refilm-regular-activities/videos/output/sectors/review-frames/sectors-result-end.png"
+    }
+  ]
+}

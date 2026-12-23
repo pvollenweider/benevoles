@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T12:35:32.663Z",
+  "videoSha256": "d8790d6c10ff485d848a2d024fe9ea0f85d5c73186dc3ca3b16cb38371b18c15",
+  "promptSha256": "5406083d87f718c6c3649e9e21a94ae2f5160f369d9397422757085d73506e77",
+  "clipSha256": "f7fae4802cac8a5d04d67e852747626133eee71ac482362c35989608395faec2",
+  "scene": "welcome",
+  "review": {
+    "heardOpening": "La visibilité de l'événement et l'ouverture des inscriptions",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0,
+        "spoken": "La visibilité de l'événement et l'ouverture des inscriptions sont deux paramètres différents.",
+        "visibleSeconds": 0,
+        "visible": "Titre de section affiché au centre : 'Gérer la visibilité et la période d'inscription'.",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 5.8,
+        "spoken": "Les séparer permet de montrer une page d'information avant les inscriptions,",
+        "visibleSeconds": 2.5,
+        "visible": "Affichage de la page de gestion de l'événement sur l'onglet Paramètres.",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 10.3,
+        "spoken": "de partager un événement seulement aux personnes concernées, puis de le ranger proprement après sa fin.",
+        "visibleSeconds": 3,
+        "visible": "Écran stable sur les paramètres de l'événement illustrant l'introduction générale.",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix masculine claire, posée et parfaitement audible, accompagnée d'un fond musical léger."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

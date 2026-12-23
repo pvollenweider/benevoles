@@ -241,8 +241,8 @@
         "organisateur"
       ],
       "feature": "Visibilité et période d'inscription",
-      "updatedAt": "2026-10-16",
-      "revision": 3,
+      "updatedAt": "2026-12-23",
+      "revision": 4,
       "level": "essentiel"
     },
     {
@@ -266,8 +266,8 @@
         "organisateur"
       ],
       "feature": "Duplication d'événement",
-      "updatedAt": "2026-10-16",
-      "revision": 4,
+      "updatedAt": "2026-12-23",
+      "revision": 5,
       "level": "essentiel"
     },
     {
@@ -340,8 +340,8 @@
         "organisateur"
       ],
       "feature": "Archivage et suppression",
-      "updatedAt": "2026-10-16",
-      "revision": 4,
+      "updatedAt": "2026-12-23",
+      "revision": 5,
       "level": "avance"
     },
     {
@@ -493,8 +493,8 @@
         "organisateur"
       ],
       "feature": "Permanences récurrentes",
-      "updatedAt": "2026-10-16",
-      "revision": 3,
+      "updatedAt": "2026-12-23",
+      "revision": 4,
       "level": "essentiel",
       "added": "2026-10-10"
     },
@@ -919,8 +919,8 @@
         "organisateur"
       ],
       "feature": "Créer et publier un planning",
-      "updatedAt": "2026-10-16",
-      "revision": 5,
+      "updatedAt": "2026-12-23",
+      "revision": 6,
       "level": "decouverte"
     },
     {
@@ -945,8 +945,8 @@
       ],
       "feature": "Permanences toute l'année",
       "thumbnailTitle": "Une permanence, toute la saison",
-      "updatedAt": "2026-11-28",
-      "revision": 1,
+      "updatedAt": "2026-12-23",
+      "revision": 2,
       "level": "decouverte",
       "added": "2026-11-28"
     },
@@ -1121,8 +1121,8 @@
         "organisateur"
       ],
       "feature": "Secteurs",
-      "updatedAt": "2026-11-19",
-      "revision": 4,
+      "updatedAt": "2026-12-23",
+      "revision": 5,
       "level": "avance",
       "added": "2026-10-29",
       "updated": "2026-11-19"
@@ -1409,8 +1409,8 @@
         "organisateur"
       ],
       "feature": "Rapports imprimables",
-      "updatedAt": "2026-10-16",
-      "revision": 3,
+      "updatedAt": "2026-12-23",
+      "revision": 4,
       "level": "essentiel"
     },
     {
@@ -1457,8 +1457,8 @@
         "organisateur"
       ],
       "feature": "Rappels et messages de changement",
-      "updatedAt": "2026-11-16",
-      "revision": 5,
+      "updatedAt": "2026-12-23",
+      "revision": 6,
       "level": "essentiel",
       "updated": "2026-11-16",
       "thumbnailTitle": "Rappels et changements de planning"
@@ -1484,8 +1484,8 @@
         "organisateur"
       ],
       "feature": "Messages ciblés et modèles",
-      "updatedAt": "2026-11-19",
-      "revision": 5,
+      "updatedAt": "2026-12-23",
+      "revision": 6,
       "level": "essentiel"
     },
     {
@@ -1863,6 +1863,54 @@
       "level": "essentiel",
       "added": "2026-10-21",
       "updated": "2026-11-16"
+    },
+    {
+      "id": "VOLUNTEER_REGULAR_SIGNUP",
+      "manifest": "volunteer-regular-signup",
+      "category": "volunteer-experience",
+      "tags": [
+        "permanences",
+        "série",
+        "inscription",
+        "rappels"
+      ],
+      "published": true,
+      "seedScenario": "volunteer-regular-signup",
+      "themes": [
+        "parcours-benevole"
+      ],
+      "audience": [
+        "benevole"
+      ],
+      "feature": "Venir chaque semaine ou chaque mois",
+      "updatedAt": "2026-12-23",
+      "revision": 1,
+      "level": "essentiel",
+      "added": "2026-12-23"
+    },
+    {
+      "id": "VOLUNTEER_REGULAR_LEAVE",
+      "manifest": "volunteer-regular-leave",
+      "category": "volunteer-experience",
+      "tags": [
+        "permanences",
+        "absence",
+        "passation",
+        "remplacement"
+      ],
+      "published": true,
+      "seedScenario": "volunteer-regular-leave",
+      "themes": [
+        "parcours-benevole"
+      ],
+      "audience": [
+        "benevole"
+      ],
+      "feature": "Absences longues et passation d’une série",
+      "updatedAt": "2026-12-23",
+      "revision": 1,
+      "level": "essentiel",
+      "added": "2026-12-23"
     }
   ]
 }

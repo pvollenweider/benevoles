@@ -1,69 +1,51 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-16T11:59:27.461Z",
-  "videoSha256": "f1cccbb5d152e31b841f71455562141317f529c7406e5fbed4a80cc545500a16",
+  "reviewedAt": "2026-12-23T13:22:45.487Z",
+  "videoSha256": "b2299c0e48199c7a86abc5be8fa37c665db4cd1ed6a62515f69631b00d5f2ffe",
   "promptSha256": "95ed5c2ec31ba24a7744499fdd6f172f1cf60cedb1dc074daabaec6f63be3cca",
-  "clipSha256": "c4a38d75e456fe1e774000d14a36d55f15887aa8016698955385abd5c2d4cc18",
+  "clipSha256": "5379dfb7d7def7b03c3fb902ac83903287791da10b5243c10be590f354a4943d",
   "scene": "maintain",
   "review": {
-    "heardOpening": "Les modèles peuvent évoluer avec votre organisation",
+    "heardOpening": "Les modèles peuvent évoluer",
     "checkpoints": [
       {
-        "spokenSeconds": 2.9,
+        "spokenSeconds": 3.4,
         "spoken": "Ouvrez Modifier",
-        "visibleSeconds": 1.7,
-        "visible": "Clic sur Modifier en face de Briefing avant le créneau et affichage du formulaire",
-        "sync": "aligned",
-        "severity": "none"
-      },
-      {
-        "spokenSeconds": 4.1,
-        "spoken": "ajustez le nom ou le texte",
         "visibleSeconds": 4,
-        "visible": "Modification du champ Nom du modèle par l'ajout de « - équipe »",
+        "visible": "Clic sur le lien Modifier et ouverture du formulaire d'édition du modèle",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 5.9,
-        "spoken": "et enregistrez.",
-        "visibleSeconds": 6.1,
-        "visible": "Clic sur Enregistrer et confirmation « Modèle modifié »",
+        "spokenSeconds": 4.8,
+        "spoken": "ajustez le nom ou le texte et enregistrez",
+        "visibleSeconds": 5.5,
+        "visible": "Ajout de la mention « — équipe » dans le champ nom puis clic sur Enregistrer",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 7,
+        "spokenSeconds": 7.8,
         "spoken": "La suppression demande une confirmation",
-        "visibleSeconds": 8,
-        "visible": "Ouverture de la fenêtre modale « Supprimer le modèle »",
+        "visibleSeconds": 9.5,
+        "visible": "Clic sur Supprimer et affichage de la fenêtre modale de confirmation",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 9.3,
-        "spoken": "vous pouvez encore annuler.",
-        "visibleSeconds": 11.5,
-        "visible": "Clic effectif sur Supprimer (le modèle est supprimé, pas annulé)",
-        "sync": "aligned",
-        "severity": "minor"
-      },
-      {
-        "spokenSeconds": 21.8,
-        "spoken": "Puis consulter le résultat.",
-        "visibleSeconds": 23.5,
-        "visible": "Transition vers la page Événements > Communication avec la liste des messages envoyés",
+        "spokenSeconds": 22.5,
+        "spoken": "puis consulter le résultat",
+        "visibleSeconds": 24.5,
+        "visible": "Navigation vers la page Messages de l'événement et défilement jusqu'aux messages envoyés",
         "sync": "aligned",
         "severity": "none"
       }
     ],
-    "issues": [
-      "00:09 - 00:12 : La voix mentionne « vous pouvez encore annuler » alors que le curseur clique directement sur « Supprimer »."
-    ],
+    "issues": [],
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix off masculine fluide, posée et claire."
+      "observation": "Voix masculine claire, posée et pédagogique, accompagnée d'un fond musical discret."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

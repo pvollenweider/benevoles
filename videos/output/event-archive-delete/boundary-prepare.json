@@ -1,0 +1,12 @@
+{
+  "anchor": "Pour cette démonstration, nous travaillons sur une copie jetable de l’ancienne",
+  "windowStart": 0.6649999999999991,
+  "result": {
+    "found": true,
+    "startSeconds": 15.3,
+    "wordsHeard": "Pour cette démonstration, nous travaillons sur une copie jetable de l’ancienne"
+  },
+  "onset": 15.965,
+  "proposedCut": 15.665333,
+  "note": "Proposal only; recut then independently audit before capture"
+}

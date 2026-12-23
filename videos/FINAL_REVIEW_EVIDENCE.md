@@ -1601,3 +1601,13 @@ fait depuis `origin/main` ; à reprendre avec les autres tournages de l'épopée
 après sa fusion. Sélecteurs inchangés (titres « Activité de … ») : la prochaine
 capture ne casse pas. Narrations et blocs `viewer` exacts, ils ne parlent pas de
 la zone entre les liens et la chronologie.
+
+## Lot 46 — dix vidéos refilmées, 23 décembre 2026
+
+READY et publiées, voix régénérées en une passe par vidéo : **SHIFT_RECURRENCE** (révision 4), **RECURRING_PRESENTATION** (révision 2), **EVENT_CREATE_PUBLISH_OVERVIEW** (révision 6), **EVENT_DUPLICATE** (révision 5), **EVENT_VISIBILITY_REGISTRATION_WINDOW** (révision 4), **EVENT_REPORTS** (révision 4), **SECTORS** (révision 5), **REMINDERS_CHANGES** (révision 6), **TARGETED_MESSAGES** (révision 6), **EVENT_ARCHIVE_DELETE** (révision 5). Les sections « À refilmer » et « À vérifier » ci-dessus sont closes pour ces dix vidéos. EVENT_ARCHIVE_DELETE est refilmée parce que la page Événements replie les événements archivés (#1634). [État du lot et revues](evidence/batch46/STATUS.md).
+
+Restent à refilmer : SHIFT_ELIGIBILITY_RULES, VOLUNTEER_FORM_RECAP, PRIVACY_PERSONAL_LINKS, VOLUNTEER_CONFIRMATION_ERRORS, ACCESSIBILITY_KEYBOARD_DISPLAY, et les vidéos d'image seule des sections « Absences » (#1923) et « Mes inscriptions » (#1429).
+
+## Lot 47 — deux vidéos bénévoles sur les permanences, 23 décembre 2026
+
+READY, envoyées sur medias.benevol.app, visibles sur le site à la fusion : **VOLUNTEER_REGULAR_SIGNUP** (révision 1), s'inscrire à toutes les dates d'une permanence, et **VOLUNTEER_REGULAR_LEAVE** (révision 1), absence à partir d'avril ou passation. Elles couvrent côté bénévole la section « Absences » (#1923) et la carte de série de « Mes inscriptions ». [État du lot et revues](evidence/batch47/STATUS.md).

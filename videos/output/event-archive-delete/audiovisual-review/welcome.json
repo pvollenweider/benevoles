@@ -1,42 +1,42 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-12T01:27:54.119Z",
-  "videoSha256": "2d9a500e8a823bb33e2bf33e6d39aafe9dd78888fe625dddc65be145edb74320",
+  "reviewedAt": "2026-12-23T13:26:24.471Z",
+  "videoSha256": "82f19aa57107b827a45f465304a1448488aa6cedb95b2a4fc6391cbd6dd0211c",
   "promptSha256": "f9b0dccac5d77e0634ad81f377e6091a16fbb5b26d5f47af34785d399dcfdf50",
-  "clipSha256": "7c0d11a32344c5e3a9f7b94f4a0ae103cbdb0a2cbe2875d48595694599380648",
+  "clipSha256": "3ae45456505ebf0a3aaed772cd7c7cd444e44f4d317f97322197c404071b2a79",
   "scene": "welcome",
   "review": {
     "heardOpening": "Fermer les inscriptions, archiver et supprimer",
     "checkpoints": [
       {
-        "spokenSeconds": 0.5,
+        "spokenSeconds": 0.1,
         "spoken": "Fermer les inscriptions, archiver et supprimer répondent à trois besoins différents.",
-        "visibleSeconds": 0.5,
-        "visible": "Encart de titre « Archiver puis supprimer définitivement » affiché sur la page de l'événement",
+        "visibleSeconds": 0,
+        "visible": "Cartouche d'introduction 'Archiver puis supprimer définitivement' affiché au centre de l'écran.",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 5.5,
+        "spokenSeconds": 5.3,
         "spoken": "Fermer bloque seulement les nouvelles inscriptions.",
-        "visibleSeconds": 3,
-        "visible": "Page de gestion de l'événement « Fête du village de Montvert » au statut Publié",
+        "visibleSeconds": 5,
+        "visible": "Page Aperçu de l'événement affichée sans manipulation, illustrant l'explication générale.",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 8,
+        "spokenSeconds": 8.2,
         "spoken": "Archiver retire l’événement du public tout en gardant ses données consultables.",
-        "visibleSeconds": 3,
-        "visible": "Barre d'états de l'événement visible avec les étapes Publié, Terminé et Archivé",
+        "visibleSeconds": 8,
+        "visible": "Écran stable de l'événement en cours d'explication conceptuelle.",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 12,
+        "spokenSeconds": 12.8,
         "spoken": "Supprimer efface définitivement l’édition.",
-        "visibleSeconds": 3,
-        "visible": "Écran stable de l'événement illustrant l'explication conceptuelle générale",
+        "visibleSeconds": 13,
+        "visible": "Écran stable de l'événement, sans clic de suppression.",
         "sync": "aligned",
         "severity": "none"
       }
@@ -45,7 +45,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix masculine claire, posée et bien articulée, parfaitement synchronisée avec la présentation du sujet."
+      "observation": "Voix masculine claire, posée et naturelle, débit régulier et parfaitement intelligible."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

@@ -1,12 +1,12 @@
 {
   "anchor": "Avant d'imprimer toute la série, vérifiez les pages réellement produites. Le",
-  "windowStart": 191.119,
+  "windowStart": 211.84,
   "result": {
     "found": true,
-    "startSeconds": 25.84,
+    "startSeconds": 10.4,
     "wordsHeard": "Avant d'imprimer toute la série, vérifiez les pages réellement produites. Le"
   },
-  "onset": 216.959,
-  "proposedCut": 216.8224795,
+  "onset": 222.24,
+  "proposedCut": 222.234375,
   "note": "Proposal only; recut then independently audit before capture"
 }

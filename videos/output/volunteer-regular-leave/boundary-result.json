@@ -1,0 +1,12 @@
+{
+  "anchor": "L’organisation est prévenue, et ces places peuvent être reprises. Léa garde",
+  "windowStart": 20.081000000000003,
+  "result": {
+    "found": true,
+    "startSeconds": 15.36,
+    "wordsHeard": "L'organisation est prévenue, et ces places peuvent être reprises. Léa garde"
+  },
+  "onset": 35.441,
+  "proposedCut": 35.0813955,
+  "note": "Proposal only; recut then independently audit before capture"
+}

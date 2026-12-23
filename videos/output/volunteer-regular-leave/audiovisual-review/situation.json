@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T16:11:40.652Z",
+  "videoSha256": "c7c65416b1d1bc8e891c03c9a34c72f49a19f3cf4bc57a1198d4d0537d4c8d59",
+  "promptSha256": "490d2e2d2369b40be726296a7e6cde6383a6c6faa6af80493dffcd75bf91daa6",
+  "clipSha256": "b6aa0c79f355eb35b03fcb26b755a36f15e0222703abd40bc3c59edd519ab02c",
+  "scene": "situation",
+  "review": {
+    "heardOpening": "Léa vient à l'épicerie le deuxième jeudi du mois",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.5,
+        "spoken": "Léa vient à l'épicerie le deuxième jeudi du mois",
+        "visibleSeconds": 0,
+        "visible": "Page 'Toutes mes inscriptions' pour Léa Müller avec ses créneaux affichés",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 5.3,
+        "spoken": "Elle ouvre la page de toutes ses inscriptions, avec son lien personnel",
+        "visibleSeconds": 0,
+        "visible": "La page 'Toutes mes inscriptions' est déjà affichée à l'écran",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 8.5,
+        "spoken": "Elle descend jusqu’à Tes absences",
+        "visibleSeconds": 9,
+        "visible": "Défilement de la page vers le bas jusqu'au bloc 'Tes absences'",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix féminine claire, posée et bien articulée, synchronisée avec l'affichage."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

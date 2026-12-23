@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T13:20:42.372Z",
+  "videoSha256": "b2299c0e48199c7a86abc5be8fa37c665db4cd1ed6a62515f69631b00d5f2ffe",
+  "promptSha256": "4e18b7d59ac99a6f7fcfa6b900fbe38114804463c3f061f669d8272f33623fc5",
+  "clipSha256": "6997a439497c3a2bc61c7fd47272b44c337ff075f183d22b8413bf3ade994d2e",
+  "scene": "template-library",
+  "review": {
+    "heardOpening": "Pour partir d'un texte prêt à l'emploi",
+    "checkpoints": [
+      {
+        "spokenSeconds": 2.5,
+        "spoken": "ouvrez les modèles de messages de l'organisation",
+        "visibleSeconds": 1,
+        "visible": "Page Modèles de messages affichée dans la section Paramètres",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 5,
+        "spoken": "Cliquez sur Ajouter des modèles",
+        "visibleSeconds": 5.3,
+        "visible": "Clic sur le lien Ajouter des modèles et affichage de la fenêtre modale",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 7.5,
+        "spoken": "La bibliothèque rassemble des textes par catégorie, avec un aperçu de l'email",
+        "visibleSeconds": 7,
+        "visible": "Modale affichant les catégories de messages et le bouton Aperçu",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix claire, posée et bien articulée, synchronisée avec l'affichage."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

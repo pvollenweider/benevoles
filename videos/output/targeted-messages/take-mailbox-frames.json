@@ -1,0 +1,526 @@
+[
+  {
+    "checkedAt": "2026-12-23T12:48:43.468Z",
+    "onlyThisTake": true,
+    "messages": [
+      {
+        "ID": "6THtXG1hRAHiXM9SDCZZhJ",
+        "MessageID": "outbox-cmy04pkg700208ca5xdae1urq@localhost",
+        "Read": false,
+        "From": {
+          "Name": "Bénévoles vidéo",
+          "Address": "notifications@benevol.app"
+        },
+        "To": [
+          {
+            "Name": "",
+            "Address": "lea.giroud@example.org"
+          }
+        ],
+        "Cc": null,
+        "Bcc": null,
+        "ReplyTo": null,
+        "Subject": "Ton briefing pour Buvette — Fête du village de Montvert",
+        "Created": "2026-12-23T12:48:41.089Z",
+        "Username": "",
+        "Tags": [],
+        "Size": 5056,
+        "Attachments": 0,
+        "Snippet": "Bonjour Léa, Pour Fête du village de Montvert, retrouve-nous quinze minutes avant Buvette (samedi 2… Hello Léa ! 👋 Un message de Fêtes de Montvert au sujet de Fête du village de Montvert. Bo..."
+      },
+      {
+        "ID": "5mx420eCOxofGnjL8QbEAr",
+        "MessageID": "outbox-cmy04pkg7001z8ca53h43svcb@localhost",
+        "Read": false,
+        "From": {
+          "Name": "Bénévoles vidéo",
+          "Address": "notifications@benevol.app"
+        },
+        "To": [
+          {
+            "Name": "",
+            "Address": "chloe.bonvin@example.org"
+          }
+        ],
+        "Cc": null,
+        "Bcc": null,
+        "ReplyTo": null,
+        "Subject": "Ton briefing pour Buvette — Fête du village de Montvert",
+        "Created": "2026-12-23T12:48:41.071Z",
+        "Username": "",
+        "Tags": [],
+        "Size": 5062,
+        "Attachments": 0,
+        "Snippet": "Bonjour Chloé, Pour Fête du village de Montvert, retrouve-nous quinze minutes avant Buvette (samedi… Hello Chloé ! 👋 Un message de Fêtes de Montvert au sujet de Fête du village de Montvert. ..."
+      },
+      {
+        "ID": "78iUzrVEwufnQ5tl7HpLZL",
+        "MessageID": "outbox-cmy04pkg7001y8ca58vmnyt6h@localhost",
+        "Read": false,
+        "From": {
+          "Name": "Bénévoles vidéo",
+          "Address": "notifications@benevol.app"
+        },
+        "To": [
+          {
+            "Name": "",
+            "Address": "noah.dubois@example.org"
+          }
+        ],
+        "Cc": null,
+        "Bcc": null,
+        "ReplyTo": null,
+        "Subject": "Ton briefing pour Buvette — Fête du village de Montvert",
+        "Created": "2026-12-23T12:48:41.046Z",
+        "Username": "",
+        "Tags": [],
+        "Size": 5031,
+        "Attachments": 0,
+        "Snippet": "Bonjour Noah, Pour Fête du village de Montvert, retrouve-nous quinze minutes avant Buvette (samedi … Hello Noah ! 👋 Un message de Fêtes de Montvert au sujet de Fête du village de Montvert. Bon..."
+      },
+      {
+        "ID": "3FA2tsiRVcE6tafbxO5LYr",
+        "MessageID": "outbox-cmy04pkg7001x8ca5slznxzgs@localhost",
+        "Read": false,
+        "From": {
+          "Name": "Bénévoles vidéo",
+          "Address": "notifications@benevol.app"
+        },
+        "To": [
+          {
+            "Name": "",
+            "Address": "gabriel.monnier@example.org"
+          }
+        ],
+        "Cc": null,
+        "Bcc": null,
+        "ReplyTo": null,
+        "Subject": "Ton briefing pour Buvette — Fête du village de Montvert",
+        "Created": "2026-12-23T12:48:41.023Z",
+        "Username": "",
+        "Tags": [],
+        "Size": 5057,
+        "Attachments": 0,
+        "Snippet": "Bonjour Gabriel, Pour Fête du village de Montvert, retrouve-nous quinze minutes avant Buvette (same… Hello Gabriel ! 👋 Un message de Fêtes de Montvert au sujet de Fête du village de Montvert. ..."
+      },
+      {
+        "ID": "3I8q3B24pX5nMphj5bEMYz",
+        "MessageID": "outbox-cmy04pkg7001w8ca5p082qxv2@localhost",
+        "Read": false,
+        "From": {
+          "Name": "Bénévoles vidéo",
+          "Address": "notifications@benevol.app"
+        },
+        "To": [
+          {
+            "Name": "",
+            "Address": "theo.berset@example.org"
+          }
+        ],
+        "Cc": null,
+        "Bcc": null,
+        "ReplyTo": null,
+        "Subject": "Ton briefing pour Buvette — Fête du village de Montvert",
+        "Created": "2026-12-23T12:48:40.991Z",
+        "Username": "",
+        "Tags": [],
+        "Size": 5053,
+        "Attachments": 0,
+        "Snippet": "Bonjour Théo, Pour Fête du village de Montvert, retrouve-nous quinze minutes avant Buvette (samedi … Hello Théo ! 👋 Un message de Fêtes de Montvert au sujet de Fête du village de Montvert. B..."
+      }
+    ]
+  },
+  {
+    "checkedAt": "2026-12-23T12:48:46.797Z",
+    "onlyThisTake": true,
+    "messages": [
+      {
+        "ID": "6THtXG1hRAHiXM9SDCZZhJ",
+        "MessageID": "outbox-cmy04pkg700208ca5xdae1urq@localhost",
+        "Read": false,
+        "From": {
+          "Name": "Bénévoles vidéo",
+          "Address": "notifications@benevol.app"
+        },
+        "To": [
+          {
+            "Name": "",
+            "Address": "lea.giroud@example.org"
+          }
+        ],
+        "Cc": null,
+        "Bcc": null,
+        "ReplyTo": null,
+        "Subject": "Ton briefing pour Buvette — Fête du village de Montvert",
+        "Created": "2026-12-23T12:48:41.089Z",
+        "Username": "",
+        "Tags": [],
+        "Size": 5056,
+        "Attachments": 0,
+        "Snippet": "Bonjour Léa, Pour Fête du village de Montvert, retrouve-nous quinze minutes avant Buvette (samedi 2… Hello Léa ! 👋 Un message de Fêtes de Montvert au sujet de Fête du village de Montvert. Bo..."
+      },
+      {
+        "ID": "5mx420eCOxofGnjL8QbEAr",
+        "MessageID": "outbox-cmy04pkg7001z8ca53h43svcb@localhost",
+        "Read": false,
+        "From": {
+          "Name": "Bénévoles vidéo",
+          "Address": "notifications@benevol.app"
+        },
+        "To": [
+          {
+            "Name": "",
+            "Address": "chloe.bonvin@example.org"
+          }
+        ],
+        "Cc": null,
+        "Bcc": null,
+        "ReplyTo": null,
+        "Subject": "Ton briefing pour Buvette — Fête du village de Montvert",
+        "Created": "2026-12-23T12:48:41.071Z",
+        "Username": "",
+        "Tags": [],
+        "Size": 5062,
+        "Attachments": 0,
+        "Snippet": "Bonjour Chloé, Pour Fête du village de Montvert, retrouve-nous quinze minutes avant Buvette (samedi… Hello Chloé ! 👋 Un message de Fêtes de Montvert au sujet de Fête du village de Montvert. ..."
+      },
+      {
+        "ID": "78iUzrVEwufnQ5tl7HpLZL",
+        "MessageID": "outbox-cmy04pkg7001y8ca58vmnyt6h@localhost",
+        "Read": false,
+        "From": {
+          "Name": "Bénévoles vidéo",
+          "Address": "notifications@benevol.app"
+        },
+        "To": [
+          {
+            "Name": "",
+            "Address": "noah.dubois@example.org"
+          }
+        ],
+        "Cc": null,
+        "Bcc": null,
+        "ReplyTo": null,
+        "Subject": "Ton briefing pour Buvette — Fête du village de Montvert",
+        "Created": "2026-12-23T12:48:41.046Z",
+        "Username": "",
+        "Tags": [],
+        "Size": 5031,
+        "Attachments": 0,
+        "Snippet": "Bonjour Noah, Pour Fête du village de Montvert, retrouve-nous quinze minutes avant Buvette (samedi … Hello Noah ! 👋 Un message de Fêtes de Montvert au sujet de Fête du village de Montvert. Bon..."
+      },
+      {
+        "ID": "3FA2tsiRVcE6tafbxO5LYr",
+        "MessageID": "outbox-cmy04pkg7001x8ca5slznxzgs@localhost",
+        "Read": false,
+        "From": {
+          "Name": "Bénévoles vidéo",
+          "Address": "notifications@benevol.app"
+        },
+        "To": [
+          {
+            "Name": "",
+            "Address": "gabriel.monnier@example.org"
+          }
+        ],
+        "Cc": null,
+        "Bcc": null,
+        "ReplyTo": null,
+        "Subject": "Ton briefing pour Buvette — Fête du village de Montvert",
+        "Created": "2026-12-23T12:48:41.023Z",
+        "Username": "",
+        "Tags": [],
+        "Size": 5057,
+        "Attachments": 0,
+        "Snippet": "Bonjour Gabriel, Pour Fête du village de Montvert, retrouve-nous quinze minutes avant Buvette (same… Hello Gabriel ! 👋 Un message de Fêtes de Montvert au sujet de Fête du village de Montvert. ..."
+      },
+      {
+        "ID": "3I8q3B24pX5nMphj5bEMYz",
+        "MessageID": "outbox-cmy04pkg7001w8ca5p082qxv2@localhost",
+        "Read": true,
+        "From": {
+          "Name": "Bénévoles vidéo",
+          "Address": "notifications@benevol.app"
+        },
+        "To": [
+          {
+            "Name": "",
+            "Address": "theo.berset@example.org"
+          }
+        ],
+        "Cc": null,
+        "Bcc": null,
+        "ReplyTo": null,
+        "Subject": "Ton briefing pour Buvette — Fête du village de Montvert",
+        "Created": "2026-12-23T12:48:40.991Z",
+        "Username": "",
+        "Tags": [],
+        "Size": 5053,
+        "Attachments": 0,
+        "Snippet": "Bonjour Théo, Pour Fête du village de Montvert, retrouve-nous quinze minutes avant Buvette (samedi … Hello Théo ! 👋 Un message de Fêtes de Montvert au sujet de Fête du village de Montvert. B..."
+      }
+    ]
+  },
+  {
+    "checkedAt": "2026-12-23T13:18:20.563Z",
+    "onlyThisTake": true,
+    "messages": [
+      {
+        "ID": "71EgYJKKKCkiANLRW4ayIV",
+        "MessageID": "outbox-cmy05rgnj003t8ca592kawqtr@localhost",
+        "Read": false,
+        "From": {
+          "Name": "Bénévoles vidéo",
+          "Address": "notifications@benevol.app"
+        },
+        "To": [
+          {
+            "Name": "",
+            "Address": "lea.giroud@example.org"
+          }
+        ],
+        "Cc": null,
+        "Bcc": null,
+        "ReplyTo": null,
+        "Subject": "Ton briefing pour Buvette — Fête du village de Montvert",
+        "Created": "2026-12-23T13:18:09.159Z",
+        "Username": "",
+        "Tags": [],
+        "Size": 5056,
+        "Attachments": 0,
+        "Snippet": "Bonjour Léa, Pour Fête du village de Montvert, retrouve-nous quinze minutes avant Buvette (samedi 2… Hello Léa ! 👋 Un message de Fêtes de Montvert au sujet de Fête du village de Montvert. Bo..."
+      },
+      {
+        "ID": "30eDMXI9kfvemnKPi8hcbC",
+        "MessageID": "outbox-cmy05rgnj003s8ca5seyxyki7@localhost",
+        "Read": false,
+        "From": {
+          "Name": "Bénévoles vidéo",
+          "Address": "notifications@benevol.app"
+        },
+        "To": [
+          {
+            "Name": "",
+            "Address": "chloe.bonvin@example.org"
+          }
+        ],
+        "Cc": null,
+        "Bcc": null,
+        "ReplyTo": null,
+        "Subject": "Ton briefing pour Buvette — Fête du village de Montvert",
+        "Created": "2026-12-23T13:18:09.139Z",
+        "Username": "",
+        "Tags": [],
+        "Size": 5062,
+        "Attachments": 0,
+        "Snippet": "Bonjour Chloé, Pour Fête du village de Montvert, retrouve-nous quinze minutes avant Buvette (samedi… Hello Chloé ! 👋 Un message de Fêtes de Montvert au sujet de Fête du village de Montvert. ..."
+      },
+      {
+        "ID": "59rtt5b23dDVHZUEJ9DtXT",
+        "MessageID": "outbox-cmy05rgnj003r8ca59zj6otg9@localhost",
+        "Read": false,
+        "From": {
+          "Name": "Bénévoles vidéo",
+          "Address": "notifications@benevol.app"
+        },
+        "To": [
+          {
+            "Name": "",
+            "Address": "noah.dubois@example.org"
+          }
+        ],
+        "Cc": null,
+        "Bcc": null,
+        "ReplyTo": null,
+        "Subject": "Ton briefing pour Buvette — Fête du village de Montvert",
+        "Created": "2026-12-23T13:18:09.102Z",
+        "Username": "",
+        "Tags": [],
+        "Size": 5031,
+        "Attachments": 0,
+        "Snippet": "Bonjour Noah, Pour Fête du village de Montvert, retrouve-nous quinze minutes avant Buvette (samedi … Hello Noah ! 👋 Un message de Fêtes de Montvert au sujet de Fête du village de Montvert. Bon..."
+      },
+      {
+        "ID": "5CDOZlP4ZKSvrX0WQjkBEB",
+        "MessageID": "outbox-cmy05rgnj003q8ca5jhlsw6ja@localhost",
+        "Read": false,
+        "From": {
+          "Name": "Bénévoles vidéo",
+          "Address": "notifications@benevol.app"
+        },
+        "To": [
+          {
+            "Name": "",
+            "Address": "gabriel.monnier@example.org"
+          }
+        ],
+        "Cc": null,
+        "Bcc": null,
+        "ReplyTo": null,
+        "Subject": "Ton briefing pour Buvette — Fête du village de Montvert",
+        "Created": "2026-12-23T13:18:09.061Z",
+        "Username": "",
+        "Tags": [],
+        "Size": 5057,
+        "Attachments": 0,
+        "Snippet": "Bonjour Gabriel, Pour Fête du village de Montvert, retrouve-nous quinze minutes avant Buvette (same… Hello Gabriel ! 👋 Un message de Fêtes de Montvert au sujet de Fête du village de Montvert. ..."
+      },
+      {
+        "ID": "3fwGNh3SmguzlB3diXjIuL",
+        "MessageID": "outbox-cmy05rgnj003p8ca5k4vifba1@localhost",
+        "Read": false,
+        "From": {
+          "Name": "Bénévoles vidéo",
+          "Address": "notifications@benevol.app"
+        },
+        "To": [
+          {
+            "Name": "",
+            "Address": "theo.berset@example.org"
+          }
+        ],
+        "Cc": null,
+        "Bcc": null,
+        "ReplyTo": null,
+        "Subject": "Ton briefing pour Buvette — Fête du village de Montvert",
+        "Created": "2026-12-23T13:18:09.025Z",
+        "Username": "",
+        "Tags": [],
+        "Size": 5053,
+        "Attachments": 0,
+        "Snippet": "Bonjour Théo, Pour Fête du village de Montvert, retrouve-nous quinze minutes avant Buvette (samedi … Hello Théo ! 👋 Un message de Fêtes de Montvert au sujet de Fête du village de Montvert. B..."
+      }
+    ]
+  },
+  {
+    "checkedAt": "2026-12-23T13:18:26.433Z",
+    "onlyThisTake": true,
+    "messages": [
+      {
+        "ID": "71EgYJKKKCkiANLRW4ayIV",
+        "MessageID": "outbox-cmy05rgnj003t8ca592kawqtr@localhost",
+        "Read": false,
+        "From": {
+          "Name": "Bénévoles vidéo",
+          "Address": "notifications@benevol.app"
+        },
+        "To": [
+          {
+            "Name": "",
+            "Address": "lea.giroud@example.org"
+          }
+        ],
+        "Cc": null,
+        "Bcc": null,
+        "ReplyTo": null,
+        "Subject": "Ton briefing pour Buvette — Fête du village de Montvert",
+        "Created": "2026-12-23T13:18:09.159Z",
+        "Username": "",
+        "Tags": [],
+        "Size": 5056,
+        "Attachments": 0,
+        "Snippet": "Bonjour Léa, Pour Fête du village de Montvert, retrouve-nous quinze minutes avant Buvette (samedi 2… Hello Léa ! 👋 Un message de Fêtes de Montvert au sujet de Fête du village de Montvert. Bo..."
+      },
+      {
+        "ID": "30eDMXI9kfvemnKPi8hcbC",
+        "MessageID": "outbox-cmy05rgnj003s8ca5seyxyki7@localhost",
+        "Read": false,
+        "From": {
+          "Name": "Bénévoles vidéo",
+          "Address": "notifications@benevol.app"
+        },
+        "To": [
+          {
+            "Name": "",
+            "Address": "chloe.bonvin@example.org"
+          }
+        ],
+        "Cc": null,
+        "Bcc": null,
+        "ReplyTo": null,
+        "Subject": "Ton briefing pour Buvette — Fête du village de Montvert",
+        "Created": "2026-12-23T13:18:09.139Z",
+        "Username": "",
+        "Tags": [],
+        "Size": 5062,
+        "Attachments": 0,
+        "Snippet": "Bonjour Chloé, Pour Fête du village de Montvert, retrouve-nous quinze minutes avant Buvette (samedi… Hello Chloé ! 👋 Un message de Fêtes de Montvert au sujet de Fête du village de Montvert. ..."
+      },
+      {
+        "ID": "59rtt5b23dDVHZUEJ9DtXT",
+        "MessageID": "outbox-cmy05rgnj003r8ca59zj6otg9@localhost",
+        "Read": false,
+        "From": {
+          "Name": "Bénévoles vidéo",
+          "Address": "notifications@benevol.app"
+        },
+        "To": [
+          {
+            "Name": "",
+            "Address": "noah.dubois@example.org"
+          }
+        ],
+        "Cc": null,
+        "Bcc": null,
+        "ReplyTo": null,
+        "Subject": "Ton briefing pour Buvette — Fête du village de Montvert",
+        "Created": "2026-12-23T13:18:09.102Z",
+        "Username": "",
+        "Tags": [],
+        "Size": 5031,
+        "Attachments": 0,
+        "Snippet": "Bonjour Noah, Pour Fête du village de Montvert, retrouve-nous quinze minutes avant Buvette (samedi … Hello Noah ! 👋 Un message de Fêtes de Montvert au sujet de Fête du village de Montvert. Bon..."
+      },
+      {
+        "ID": "5CDOZlP4ZKSvrX0WQjkBEB",
+        "MessageID": "outbox-cmy05rgnj003q8ca5jhlsw6ja@localhost",
+        "Read": false,
+        "From": {
+          "Name": "Bénévoles vidéo",
+          "Address": "notifications@benevol.app"
+        },
+        "To": [
+          {
+            "Name": "",
+            "Address": "gabriel.monnier@example.org"
+          }
+        ],
+        "Cc": null,
+        "Bcc": null,
+        "ReplyTo": null,
+        "Subject": "Ton briefing pour Buvette — Fête du village de Montvert",
+        "Created": "2026-12-23T13:18:09.061Z",
+        "Username": "",
+        "Tags": [],
+        "Size": 5057,
+        "Attachments": 0,
+        "Snippet": "Bonjour Gabriel, Pour Fête du village de Montvert, retrouve-nous quinze minutes avant Buvette (same… Hello Gabriel ! 👋 Un message de Fêtes de Montvert au sujet de Fête du village de Montvert. ..."
+      },
+      {
+        "ID": "3fwGNh3SmguzlB3diXjIuL",
+        "MessageID": "outbox-cmy05rgnj003p8ca5k4vifba1@localhost",
+        "Read": true,
+        "From": {
+          "Name": "Bénévoles vidéo",
+          "Address": "notifications@benevol.app"
+        },
+        "To": [
+          {
+            "Name": "",
+            "Address": "theo.berset@example.org"
+          }
+        ],
+        "Cc": null,
+        "Bcc": null,
+        "ReplyTo": null,
+        "Subject": "Ton briefing pour Buvette — Fête du village de Montvert",
+        "Created": "2026-12-23T13:18:09.025Z",
+        "Username": "",
+        "Tags": [],
+        "Size": 5053,
+        "Attachments": 0,
+        "Snippet": "Bonjour Théo, Pour Fête du village de Montvert, retrouve-nous quinze minutes avant Buvette (samedi … Hello Théo ! 👋 Un message de Fêtes de Montvert au sujet de Fête du village de Montvert. B..."
+      }
+    ]
+  }
+]

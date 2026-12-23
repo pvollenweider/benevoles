@@ -1,34 +1,38 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-12T01:24:20.275Z",
-  "videoSha256": "22900478a697f7eeecdb4aa42ddeb22c69c41fd4b487755fa372fe7a8f3f0c1a",
-  "promptSha256": "9590a17b24d84f7b4e533df7555b8300f027b2f40f612a152a72c16014bdcacd",
-  "clipSha256": "e384aa4054fe5feacafc907f60d188de973a665dc1f8e50b9d49418a02c9c682",
+  "reviewedAt": "2026-12-23T12:29:36.573Z",
+  "videoSha256": "03f39a553762c8035da370843393877328acc5faae065354ab158f3d83141d5e",
+  "promptSha256": "6f7f3c74f24b0f5214a411577eaaec95cd6dc7fec6ad8b212fa2e1d6ccfc1f6a",
+  "clipSha256": "ef11be1f89cc61899c1d60c1bb0810380a5698065f7d5483e38c1897351a32fe",
   "scene": "create",
   "review": {
     "heardOpening": "Créons la copie",
     "checkpoints": [
       {
         "spokenSeconds": 0,
-        "spoken": "Créons la copie.",
-        "visibleSeconds": 0.4,
-        "visible": "Clic sur le bouton bleu « Créer la copie » en bas à gauche de la page",
+        "spoken": "Créons la copie",
+        "visibleSeconds": 0.8,
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 2,
-        "spoken": "Elle s'ouvre dans l'administration avec le statut Brouillon.",
-        "visibleSeconds": 2.2,
-        "visible": "Affichage de la page de l'événement « Fête du village de Montvert 2027 » avec l'étape Brouillon active",
+        "spokenSeconds": 3.5,
+        "spoken": "à l’étape Prêt à publier",
+        "visibleSeconds": 1,
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 5,
-        "spoken": "Vérifions ses réglages : les inscriptions sont fermées.",
-        "visibleSeconds": 6.8,
-        "visible": "Page de réglages affichée montrant la case « Inscriptions ouvertes » décochée",
+        "spokenSeconds": 6,
+        "spoken": "Vérifions ses paramètres",
+        "visibleSeconds": 6.5,
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 8.5,
+        "spoken": "les inscriptions sont fermées",
+        "visibleSeconds": 8,
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +41,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix claire, posée et bien articulée, synchronisée avec les actions à l'écran."
+      "observation": "Voix claire, posée et parfaitement synchronisée avec la navigation à l'écran."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

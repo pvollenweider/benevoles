@@ -1,9 +1,9 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-11-16T21:32:54.442Z",
-  "videoSha256": "86a4bcb42c4580809057d00a4eeb12006123685b94cf05d3d83fc764791365a7",
-  "promptSha256": "29aeaedf227592f7bd1c0c97f06166e5be89cadc75e5b069f15e4388bde9d09c",
-  "clipSha256": "5d1ba428f12ef2a3b5e8a15973f80874a63e1ddd5744c20aa6f214da8fe45c4c",
+  "reviewedAt": "2026-12-23T13:51:48.685Z",
+  "videoSha256": "2508cf1d55be408680bf97727e7121463d5d832e8a783969b1069fe951a97942",
+  "promptSha256": "b05f588906bedf6121cca33c5541a0b45ab2bd5978ed8fa57e4009cb926529fb",
+  "clipSha256": "3e2ecbe3235930ef7335a2c26fa4cdc1f8b8bcae261d702da9254b2fa85c5765",
   "scene": "sectors-welcome",
   "review": {
     "heardOpening": "Quand un événement compte beaucoup de postes",
@@ -12,31 +12,23 @@
         "spokenSeconds": 0,
         "spoken": "Quand un événement compte beaucoup de postes, les secteurs aident à s'y retrouver.",
         "visibleSeconds": 0,
-        "visible": "Titre superposé « Organiser les postes par secteurs - Regrouper les postes sans rien changer pour les bénévoles ».",
+        "visible": "Encart de titre « Organiser les postes par secteurs » affiché sur la page de l'événement.",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 4.1,
-        "spoken": "Un secteur Parking regroupe par exemple Parking Nord et Parking Mairie.",
-        "visibleSeconds": 3.3,
-        "visible": "L'encart de titre disparaît, laissant visible l'onglet Paramètres > Informations du Festival de Montvert.",
-        "sync": "aligned",
-        "severity": "none"
-      },
-      {
-        "spokenSeconds": 9,
+        "spokenSeconds": 8.9,
         "spoken": "L'option se choisit pour chaque événement, désactivée par défaut.",
-        "visibleSeconds": 9,
-        "visible": "L'écran reste fixe sur les informations générales sans faire défiler jusqu'à l'option des secteurs.",
+        "visibleSeconds": 8.9,
+        "visible": "Onglet Paramètres affiché de manière stable pendant l'explication générale.",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 13,
-        "spoken": "Les bénévoles ne voient jamais les secteurs : leur page d'inscription, leurs emails et leur page Mes inscriptions ne changent pas.",
-        "visibleSeconds": 13,
-        "visible": "L'écran reste statique en introduction sur la page de configuration.",
+        "spokenSeconds": 14.5,
+        "spoken": "sauf si vous choisissez de regrouper les créneaux par secteur sur la page d'inscription",
+        "visibleSeconds": 14.5,
+        "visible": "Écran stable de présentation générale sans manipulation d'interface.",
         "sync": "aligned",
         "severity": "none"
       }
@@ -45,7 +37,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix masculine posée, claire et bien articulée, parfaitement conforme au texte de référence."
+      "observation": "Voix masculine claire, fluide et naturelle, bien articulée."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

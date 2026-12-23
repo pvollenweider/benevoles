@@ -1,0 +1,36 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T12:10:29.524Z",
+  "videoSha256": "b92536363bbd97d2dd4456f222b61c2b09180b28f91aa11a14a2c160ccf6299d",
+  "promptSha256": "6ad924f8762ff3a763b6a1a4d2b42bb73c5cdcbb89ba595b724b6f4d561889a1",
+  "clipSha256": "48b3181da0fc66434ff6b87dcedb2b3bd0f5519069aa2ac1bed3f25536d099c0",
+  "scene": "r-hook",
+  "review": {
+    "heardOpening": "Votre association n'a pas un grand jour",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.1,
+        "spoken": "Votre association n'a pas un grand jour par an.",
+        "visibleSeconds": 0,
+        "visible": "Encadré d'accroche centré : « Des bénévoles chaque semaine, sans refaire le planning »",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 2.1,
+        "spoken": "Elle ouvre chaque samedi.",
+        "visibleSeconds": 2.5,
+        "visible": "Retrait de l'encadré et affichage complet de la page Événements avec la liste des étapes de configuration",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix d'accroche vivante, claire et bien articulée, en parfaite cohérence avec le ton attendu."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

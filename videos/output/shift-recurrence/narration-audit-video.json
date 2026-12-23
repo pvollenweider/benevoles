@@ -1,0 +1,91 @@
+{
+  "model": "gemini-3.8-flash",
+  "promptVersion": 2,
+  "auditedAt": "2026-12-23T12:02:29.055Z",
+  "revalidatedAt": "2026-12-23T12:02:29.056Z",
+  "source": "actual final MP4 audio",
+  "videoSha256": "ad3b666a0ecb38391d5e5361a0b0c117d4ee4a416002c0274435ec6e702a6908",
+  "note": "Independent multilingual ASR evidence, reused only for identical audio/text and audit instructions; not a full audiovisual or voice-quality validation",
+  "segments": [
+    {
+      "id": "welcome",
+      "audioSha256": "0c1033330cd401d4d61bd4cdefad62643629a8fe065be99b54a73debbaaf72b7",
+      "recognized": "Une épicerie, un accueil ou une distribution reviennent chaque semaine, toute la saison. Plutôt que de créer chaque date, décrivez la permanence une fois. Toutes ces dates sont créées, jours fériés et fermetures exclus. L'événement porte la saison, ici treize semaines. Ouvrons répéter un créneau.",
+      "expected": "Une épicerie, un accueil ou une distribution reviennent chaque semaine, toute la saison. Plutôt que de créer chaque date, décrivez la permanence une fois : toutes ses dates sont créées, jours fériés et fermetures exclus. L’événement porte la saison : ici, treize semaines. Ouvrons Répéter un créneau.",
+      "wordErrorRate": 0.021739130434782608,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "describe",
+      "audioSha256": "8e07aa14cad9a34f2f4e1c30fb7806719b110a845359968a6f19c5d3b949ac33",
+      "recognized": "Pour le poste écrivons « Caisse et accueil ». Le texte sous le champ rappelle que les paramètres du poste s'appliquent aux nouveaux créneaux. Cochez les jours, le mardi et le jeudi, et gardez le rythme « chaque semaine ». « Certains jours du mois » convient par exemple à un Repair Café, le deuxième samedi du mois. La plage va de dix-sept heures à dix-neuf heures trente, en un seul créneau, avec deux personnes par créneau.",
+      "expected": "Pour le poste, écrivons Caisse et accueil. Le texte sous le champ rappelle que les paramètres du poste s’appliquent aux nouveaux créneaux. Cochez les jours, le mardi et le jeudi, et gardez le rythme Chaque semaine ; Certains jours du mois convient par exemple à un repair café, le deuxième samedi du mois. La plage va de dix-sept heures à dix-neuf heures trente, en un seul créneau, avec deux personnes par créneau.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "exclusions",
+      "audioSha256": "b7f892c1ed0fbd03fe21bba73967009729de707bc4ce0dab622b1cb29dbd0975",
+      "recognized": "Les jours fériés suisses sont proposés d'après le fuseau horaire de l'organisation. Ajoutons une fermeture. Un mardi où le local reste fermé. L'aperçu donne le nombre de dates et de créneaux, les premières dates, puis chaque date exclue avec sa raison : jour férié ou fermeture.",
+      "expected": "Les jours fériés suisses sont proposés d’après le fuseau horaire de l’organisation. Ajoutons une fermeture : un mardi où le local reste fermé. L’aperçu donne le nombre de dates et de créneaux, les premières dates, puis chaque date exclue avec sa raison : jour férié ou fermeture.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "create",
+      "audioSha256": "ee53e49476b6debe4ec8ba0b96151d1432d6db877c95e9167250ec5ea620aa47",
+      "recognized": "Créons les créneaux. La permanence rejoint la liste permanences récurrentes, avec son rythme, sa période et le nombre de dates à venir. Chaque date est un créneau ordinaire. Les bénévoles s'y inscrivent et reçoivent leur rappel comme d'habitude.",
+      "expected": "Créons les créneaux. La permanence rejoint la liste Permanences récurrentes, avec son rythme, sa période et le nombre de dates à venir. Chaque date est un créneau ordinaire : les bénévoles s’y inscrivent et reçoivent leurs rappels comme d’habitude.",
+      "wordErrorRate": 0.05,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "change",
+      "audioSha256": "7d5a1f087b1ed96b51b612168240d237c2ca2abcbe3839ee858127c7e4de8769",
+      "recognized": "Finalement, la caisse a besoin de trois personnes. Modifier à partir d'une date change le nombre de personnes sur toutes les dates suivantes, sans toucher aux dates passées. Si l'horaire change, les bénévoles inscrits sont prévenus par e-mail.",
+      "expected": "Finalement, la caisse a besoin de trois personnes. Modifier à partir d’une date change le nombre de personnes sur toutes les dates suivantes, sans toucher aux dates passées. Si l’horaire change, les bénévoles inscrits sont prévenus par email.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "stop",
+      "audioSha256": "f9f89602fd4c051e6e4d2f9ddedddcc67a525682e13ee2dc01c1d03781aafd0f",
+      "recognized": "La réception des livraisons s'arrête à partir de la cinquième semaine. Les dates sans inscrit sont supprimées. Ici, deux dates ont déjà des inscrits. Elles sont d'abord listées et rien ne change tant que vous ne confirmez pas. Confirmons. Ces deux créneaux sont annulés et chaque personne est prévenue par email.",
+      "expected": "La réception des livraisons s’arrête à partir de la cinquième semaine. Les dates sans inscrit sont supprimées. Ici, deux dates ont déjà des inscrits : elles sont d’abord listées, et rien ne change tant que vous ne confirmez pas. Confirmons : ces deux créneaux sont annulés et chaque personne est prévenue par email.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "volunteer",
+      "audioSha256": "66d451bc06958a20c1aa8e6b955c2f07ad3959959bd97a20b2aed4d8d8fbfcde",
+      "recognized": "Côté bénévole, une saison de quatre semaines ou plus n'affiche plus les jours passés. À partir de huit dates, le planning se lit mois par mois. Chaque bouton de mois indique son nombre de dates.",
+      "expected": "Côté bénévoles, une saison de quatre semaines ou plus n’affiche plus les jours passés. À partir de huit dates, le planning se lit mois par mois : chaque bouton de mois indique son nombre de dates.",
+      "wordErrorRate": 0.027777777777777776,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "result",
+      "audioSha256": "9488367ab90e35cefdc443cf8cb04da7045f46351fb4a090e5a4844e5331173d",
+      "recognized": "Une permanence se décrit une fois, se modifie ou s'arrête d'un seul geste, et chaque date reste modifiable seule. Pour la saison suivante, dupliquez l'événement. Les permanences sont recréées sur les mêmes jours de la semaine.",
+      "expected": "Une permanence se décrit une fois, se modifie ou s’arrête d’un seul geste, et chaque date reste modifiable seule. Pour la saison suivante, dupliquez l’événement : les permanences sont recréées sur les mêmes jours de la semaine.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    }
+  ]
+}

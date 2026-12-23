@@ -1,0 +1,52 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-23T12:20:16.562Z",
+  "videoSha256": "a97fab80824a3bd17e4e9c7421bc5edb4f84c179107083f0a5145695a05de3f9",
+  "promptSha256": "384d33fb4d29b31e93f567f16165f82a5aa86b0981b25b4a18e4f3a3cdb07c2f",
+  "clipSha256": "c867d8db1c6ee81f24bb898728eb96b21ea86a07769c513a145a41277b117c3d",
+  "scene": "delivery",
+  "review": {
+    "heardOpening": "Ajoutez ensuite manuellement un poste Livraison",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.5,
+        "spoken": "Ajoutez ensuite manuellement un poste Livraison.",
+        "visibleSeconds": 1,
+        "visible": "Formulaire Nouveau créneau affiché avec le poste Livraison sélectionné",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 3.3,
+        "spoken": "Il faut avoir au moins dix-huit ans",
+        "visibleSeconds": 4.1,
+        "visible": "Saisie de la valeur 18 dans le champ Âge minimum",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 5,
+        "spoken": "et posséder un permis B valide.",
+        "visibleSeconds": 5.5,
+        "visible": "Champ Description rempli avec la mention Permis B valide obligatoire",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 8.5,
+        "spoken": "avec la consigne précisant que le véhicule est fourni.",
+        "visibleSeconds": 8.9,
+        "visible": "Champ Consigne pratique complété par Permis de conduire valide obligatoire. Véhicule fourni.",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix synthétique féminine claire, bien articulée et au rythme régulier."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

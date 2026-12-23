@@ -1,12 +1,12 @@
 {
   "anchor": "Pour une vue d’ensemble, descendez dans la partie réservée aux organisateurs",
-  "windowStart": 0,
+  "windowStart": 8.885000000000002,
   "result": {
     "found": true,
-    "startSeconds": 22.06,
-    "wordsHeard": "Pour une vue d’ensemble, descendez dans la partie réservée aux organisateurs"
+    "startSeconds": 15.06,
+    "wordsHeard": "Pour une vue d’ensemble"
   },
-  "onset": 22.06,
-  "proposedCut": 21.8205205,
+  "onset": 23.945,
+  "proposedCut": 23.8845205,
   "note": "Proposal only; recut then independently audit before capture"
 }

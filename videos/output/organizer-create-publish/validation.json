@@ -1,0 +1,107 @@
+{
+  "id": "EVENT_CREATE_PUBLISH_OVERVIEW",
+  "slug": "organizer-create-publish",
+  "validatedAt": "2026-12-23T12:19:34.745Z",
+  "continuousNarration": true,
+  "sentenceRevision": false,
+  "narrationContentChecked": true,
+  "voice": "Kore",
+  "captureMs": 171120,
+  "scenes": [
+    {
+      "id": "overview",
+      "visualMs": 11584,
+      "audioMs": 11584,
+      "driftMs": 0
+    },
+    {
+      "id": "basics",
+      "visualMs": 9846,
+      "audioMs": 9845,
+      "driftMs": 1
+    },
+    {
+      "id": "series",
+      "visualMs": 14059,
+      "audioMs": 14056,
+      "driftMs": 3
+    },
+    {
+      "id": "delivery",
+      "visualMs": 12238,
+      "audioMs": 11808,
+      "driftMs": 430
+    },
+    {
+      "id": "cash",
+      "visualMs": 9952,
+      "audioMs": 9950,
+      "driftMs": 2
+    },
+    {
+      "id": "registration",
+      "visualMs": 11006,
+      "audioMs": 11005,
+      "driftMs": 1
+    },
+    {
+      "id": "review",
+      "visualMs": 9113,
+      "audioMs": 9112,
+      "driftMs": 1
+    },
+    {
+      "id": "preview",
+      "visualMs": 14726,
+      "audioMs": 14724,
+      "driftMs": 2
+    },
+    {
+      "id": "preview-result",
+      "visualMs": 12379,
+      "audioMs": 12378,
+      "driftMs": 1
+    },
+    {
+      "id": "publish",
+      "visualMs": 8793,
+      "audioMs": 8792,
+      "driftMs": 1
+    },
+    {
+      "id": "qr",
+      "visualMs": 10773,
+      "audioMs": 10772,
+      "driftMs": 1
+    },
+    {
+      "id": "import",
+      "visualMs": 15055,
+      "audioMs": 15053,
+      "driftMs": 2
+    },
+    {
+      "id": "invite",
+      "visualMs": 13991,
+      "audioMs": 13989,
+      "driftMs": 2
+    },
+    {
+      "id": "public",
+      "visualMs": 10984,
+      "audioMs": 10982,
+      "driftMs": 2
+    }
+  ],
+  "anchorsChecked": 11,
+  "music": {
+    "voicedWindows": 165,
+    "musicOnlyWindows": 0,
+    "smallestGapLu": 14.8,
+    "largestGapLu": 19.2,
+    "quietestMusicOnlyLufs": null,
+    "loudestMusicOnlyLufs": null,
+    "medianVoiceLufs": -16.2
+  },
+  "issues": []
+}

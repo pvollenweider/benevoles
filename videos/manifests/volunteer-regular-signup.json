@@ -1,0 +1,75 @@
+{
+  "id": "VOLUNTEER_REGULAR_SIGNUP",
+  "slug": "volunteer-regular-signup",
+  "title": "Tenir la même permanence chaque mois",
+  "description": "S’inscrire en une fois à toutes les dates d’une permanence, annuler une seule date et choisir ses rappels.",
+  "language": "fr-CH",
+  "voice": "Kore",
+  "continuousNarration": true,
+  "continuousPauseTags": false,
+  "voiceStyle": "French, warm and friendly, with an audible smile. Clear articulation, around 130 words per minute.",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "deviceScaleFactor": 2
+  },
+  "segments": [
+    {
+      "id": "hook",
+      "transcript": "Tu aimerais tenir la même permanence chaque mois, sans te réinscrire à chaque fois ? Une seule inscription suffit.",
+      "fallbackDurationMs": 9370
+    },
+    {
+      "id": "choose",
+      "transcript": "Léa veut aider à l’épicerie le deuxième jeudi du mois. Sur la page d’inscription, elle choisit la première date, en janvier. Puis elle continue.",
+      "fallbackDurationMs": 11520
+    },
+    {
+      "id": "option",
+      "transcript": "Elle indique son nom et son adresse email. Ensuite, elle coche Venir le deuxième jeudi du mois. Cette case vaut pour toutes les dates suivantes, jusqu’à fin juin. Elle confirme son inscription.",
+      "fallbackDurationMs": 14960
+    },
+    {
+      "id": "email",
+      "transcript": "Pour l’instant, seule la date de janvier est retenue. Léa reçoit un email qui lui demande de confirmer les autres. Elle touche le bouton Confirmer.",
+      "fallbackDurationMs": 11950
+    },
+    {
+      "id": "panel",
+      "transcript": "Sa page rappelle le jour, l’horaire, le poste et la dernière date. Elle voit aussi combien de dates ont une place libre. Il ne reste qu’un geste : M’inscrire le deuxième jeudi du mois.",
+      "fallbackDurationMs": 15820
+    },
+    {
+      "id": "dates",
+      "transcript": "Toutes ses dates tiennent maintenant dans une seule carte. Léa ouvre la liste. En février, elle sera en vacances : elle annule seulement cette date. Les autres ne changent pas.",
+      "fallbackDurationMs": 14100
+    },
+    {
+      "id": "reminders",
+      "transcript": "Pour les rappels, c’est elle qui choisit. Elle peut n’en recevoir aucun, en recevoir un la veille, ou préférer un récapitulatif chaque mois. Son choix est enregistré tout de suite.",
+      "fallbackDurationMs": 14100
+    },
+    {
+      "id": "outro",
+      "transcript": "Et si un jour elle veut tout arrêter, le bouton est en bas de la carte. Merci, et bonne permanence !",
+      "fallbackDurationMs": 10230
+    }
+  ],
+  "viewer": {
+    "summary": "Inscris-toi en une fois à toutes les dates d’une permanence qui revient, et gère-les depuis une seule carte.",
+    "steps": [
+      "Choisis une première date sur la page d’inscription.",
+      "Dans le formulaire, coche « Venir le 2e jeudi du mois » (selon le jour).",
+      "Ouvre l’email de confirmation de la série et vérifie les dates sur ta page.",
+      "Touche « M’inscrire le 2e jeudi du mois ».",
+      "Pour manquer une seule date, ouvre la liste des dates et annule celle-là.",
+      "Choisis tes rappels : aucun, la veille ou un récapitulatif chaque mois."
+    ],
+    "remember": [
+      "Tu sais déjà que tu t’arrêteras plus tôt ? Choisis une autre date de fin avant de confirmer la série.",
+      "Tant que tu n’as pas confirmé la série, seule la première date est retenue.",
+      "« Ne plus venir » annule toutes tes dates à venir, sauf celles dont le délai d’annulation est passé."
+    ]
+  },
+  "posterAtMs": 52500
+}

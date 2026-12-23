@@ -1,0 +1,85 @@
+{
+  "id": "VOLUNTEER_REGULAR_LEAVE",
+  "slug": "volunteer-regular-leave",
+  "title": "Ne plus pouvoir tenir sa permanence",
+  "description": "Indiquer une absence à partir d’une date, ou passer toutes ses dates à une autre personne.",
+  "language": "fr-CH",
+  "voice": "Kore",
+  "continuousNarration": true,
+  "continuousPauseTags": false,
+  "voiceStyle": "French, warm and friendly, with an audible smile. Clear articulation, around 130 words per minute.",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "deviceScaleFactor": 2
+  },
+  "segments": [
+    {
+      "id": "hook",
+      "transcript": "Tu tiens une permanence régulière, mais tu ne pourras plus venir ? Préviens l’équipe en une fois, sans annuler tes dates une par une.",
+      "fallbackDurationMs": 11520
+    },
+    {
+      "id": "situation",
+      "transcript": "Léa vient à l’épicerie le deuxième jeudi du mois. À partir d’avril, elle ne pourra plus. Elle ouvre la page de toutes ses inscriptions, avec son lien personnel. Elle descend jusqu’à Tes absences.",
+      "fallbackDurationMs": 15390
+    },
+    {
+      "id": "range",
+      "transcript": "Elle choisit Indiquer une absence. Elle met le premier avril, puis le trente juin, la fin de la saison. Aucun motif n’est demandé.",
+      "fallbackDurationMs": 11090
+    },
+    {
+      "id": "preview",
+      "transcript": "Avant de confirmer, elle voit ce qui sera annulé : ses dates d’avril, de mai et de juin. C’est bien cela. Elle confirme l’absence.",
+      "fallbackDurationMs": 11520
+    },
+    {
+      "id": "result",
+      "transcript": "L’organisation est prévenue, et ces places peuvent être reprises. Léa garde ses dates de janvier, de février et de mars.",
+      "fallbackDurationMs": 9800
+    },
+    {
+      "id": "relay",
+      "transcript": "Nicolas, lui, doit arrêter dès maintenant, et Sarah veut bien le remplacer. Sur la carte de sa permanence, il choisit Passer la série à quelqu’un d’autre. Il écrit l’adresse de Sarah et envoie la proposition. Tant qu’elle n’a pas accepté, les dates restent à lui.",
+      "fallbackDurationMs": 20550
+    },
+    {
+      "id": "offer",
+      "transcript": "Sarah reçoit un email. Elle ouvre la proposition, sans créer de compte. Elle voit toutes les dates qui passeraient à elle.",
+      "fallbackDurationMs": 10230
+    },
+    {
+      "id": "accept",
+      "transcript": "Elle indique son nom, puis regarde ce qui se passera. Tout lui convient : elle accepte.",
+      "fallbackDurationMs": 8080
+    },
+    {
+      "id": "done",
+      "transcript": "C’est fait, toutes les dates sont à Sarah. Les places n’ont jamais été libérées entre les deux.",
+      "fallbackDurationMs": 8510
+    },
+    {
+      "id": "outro",
+      "transcript": "Retiens la différence : une absence libère tes dates, une passation les confie à quelqu’un. Merci de prévenir l’équipe !",
+      "fallbackDurationMs": 9800
+    }
+  ],
+  "viewer": {
+    "summary": "Libère tes dates à partir d’un certain jour avec une absence, ou confie toute ta permanence à quelqu’un.",
+    "steps": [
+      "Ouvre la page de toutes tes inscriptions avec ton lien personnel.",
+      "Dans « Tes absences », choisis « Indiquer une absence » et tes dates.",
+      "Vérifie ce qui sera annulé, puis confirme.",
+      "Pour te faire remplacer, ouvre la page de l’événement et choisis « Passer la série à quelqu’un d’autre ».",
+      "Indique l’adresse email de la personne et envoie la proposition.",
+      "La personne ouvre son email, vérifie les dates et accepte."
+    ],
+    "remember": [
+      "Une absence garde tes dates d’avant et d’après la période.",
+      "Une passation concerne toutes tes dates à venir que tu peux encore annuler.",
+      "La proposition expire au bout de 7 jours sans réponse."
+    ]
+  },
+  "posterAtMs": 33000
+}

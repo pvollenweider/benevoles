@@ -1,42 +1,42 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-12T01:24:05.511Z",
-  "videoSha256": "22900478a697f7eeecdb4aa42ddeb22c69c41fd4b487755fa372fe7a8f3f0c1a",
-  "promptSha256": "4ce09f89c392bb067fdf0087b80481651f26752c07a2481b132c5ae059bdd275",
-  "clipSha256": "aa8268fe02cfc12bb80016d738a12e07188ecb18e2f46cefee4b467d3e5b3e80",
+  "reviewedAt": "2026-12-23T12:29:08.352Z",
+  "videoSha256": "03f39a553762c8035da370843393877328acc5faae065354ab158f3d83141d5e",
+  "promptSha256": "8c551ede39a3b4d4aefb1ed460b52252cab61c550b457e6f764ff8d60d9f207b",
+  "clipSha256": "0271e14c27095bbaeb766f6cdc47a6ef6dd2d9f96cd5510975ccd2919bc961c6",
   "scene": "choices",
   "review": {
     "heardOpening": "Choisissez ensuite ce qui doit suivre",
     "checkpoints": [
       {
-        "spokenSeconds": 0.8,
+        "spokenSeconds": 0.5,
         "spoken": "Choisissez ensuite ce qui doit suivre.",
-        "visibleSeconds": 1,
-        "visible": "Section « Ce qui est copié » affichée avec la liste des éléments sélectionnables.",
+        "visibleSeconds": 0,
+        "visible": "Section « Ce qui est copié » affichant les différentes options sélectionnables pour la duplication.",
         "sync": "aligned",
         "severity": "none"
       },
       {
         "spokenSeconds": 2.7,
         "spoken": "Les créneaux conservent postes, horaires, capacités et consignes, mais reviennent ouverts et sans inscription.",
-        "visibleSeconds": 2.8,
-        "visible": "Option cochée « Les créneaux » avec sa description explicative visible à l'écran.",
+        "visibleSeconds": 2.7,
+        "visible": "Option « Les créneaux » cochée avec le descriptif mentionnant les postes, horaires, places et la réouverture sans inscription.",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 9.7,
-        "spoken": "Les réglages reprennent les messages, questions, téléphone et programme.",
-        "visibleSeconds": 9.8,
-        "visible": "Option « Les messages et réglages d'inscription » visible dans la liste.",
+        "spokenSeconds": 9.2,
+        "spoken": "Les paramètres reprennent les messages, questions, téléphone et programme.",
+        "visibleSeconds": 9.2,
+        "visible": "Option « Les messages et paramètres d'inscription » cochée avec le détail des réglages repris.",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 13.6,
+        "spokenSeconds": 14.1,
         "spoken": "Les pages personnalisées peuvent aussi être copiées.",
-        "visibleSeconds": 13.7,
-        "visible": "Option cochée « Les pages personnalisées » visible dans la liste.",
+        "visibleSeconds": 14,
+        "visible": "Option « Les pages personnalisées » visible dans la liste des éléments à copier.",
         "sync": "aligned",
         "severity": "none"
       }
@@ -45,7 +45,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix off féminine claire, posée et bien articulée, sur fond musical discret."
+      "observation": "Voix féminine claire, posée et bien articulée, parfaitement synchronisée avec les éléments expliqués à l'écran."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

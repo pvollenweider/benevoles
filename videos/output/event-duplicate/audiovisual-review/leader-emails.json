@@ -1,34 +1,42 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-10-12T01:24:23.067Z",
-  "videoSha256": "22900478a697f7eeecdb4aa42ddeb22c69c41fd4b487755fa372fe7a8f3f0c1a",
+  "reviewedAt": "2026-12-23T12:29:58.685Z",
+  "videoSha256": "03f39a553762c8035da370843393877328acc5faae065354ab158f3d83141d5e",
   "promptSha256": "b1ce23756e90b25a2fba015f47ba12e031bb3b7690b9cf0c756e540683fc2dbd",
-  "clipSha256": "a8e1f04f07f5df5e3b3ef5a8001afe2324c035b769fedc523d6094961c5938c6",
+  "clipSha256": "1ed86fee2d4dfb2f235814d35d66cc1bb0ac18ebeca4ca706b7fb95d17cccef0",
   "scene": "leader-emails",
   "review": {
     "heardOpening": "Les responsables que nous avons conservés",
     "checkpoints": [
       {
-        "spokenSeconds": 4.4,
+        "spokenSeconds": 0.5,
+        "spoken": "Les responsables que nous avons conservés ont chacun reçu une nouvelle invitation.",
+        "visibleSeconds": 0.5,
+        "visible": "Page de l'événement « Fête du village de Montvert 2027 » sur l'onglet Partage.",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 4.5,
         "spoken": "Ouvrons le message réellement arrivé dans la boîte de formation.",
-        "visibleSeconds": 4.8,
-        "visible": "Affichage de la boîte de messagerie Mailpit avec le message ouvert",
+        "visibleSeconds": 4.5,
+        "visible": "Affichage de la boîte de messagerie Mailpit avec le courriel de notification ouvert.",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 8.3,
-        "spoken": "Il nomme la nouvelle édition",
-        "visibleSeconds": 5,
-        "visible": "Le sujet et le corps de l'e-mail indiquent bien « Fête du village de Montvert 2027 »",
+        "spokenSeconds": 8.8,
+        "spoken": "Il nomme la nouvelle édition et contient un nouveau lien personnel de responsable.",
+        "visibleSeconds": 8.8,
+        "visible": "Le contenu du mail affiche l'édition 2027 et le bouton d'accès « Voir qui est inscrit ».",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 10.1,
-        "spoken": "et contient un nouveau lien personnel de responsable.",
-        "visibleSeconds": 5,
-        "visible": "Le bouton bleu « Voir qui est inscrit » est affiché dans le corps de l'e-mail",
+        "spokenSeconds": 14.2,
+        "spoken": "Cette vérification permet de distinguer l'invitation de la copie et celle de l'événement d'origine.",
+        "visibleSeconds": 14.2,
+        "visible": "Vue stable sur le courriel reçu dans Mailpit confirmant les éléments de l'édition copiée.",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +45,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix off naturelle, calme et parfaitement intelligible, sans bruits parasites."
+      "observation": "Voix posée, claire et bien articulée, synchronisation fluide avec l'affichage."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

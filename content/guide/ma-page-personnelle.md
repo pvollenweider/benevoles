@@ -45,6 +45,8 @@ Tes créneaux sont ensuite listés sous **Tous mes créneaux** ; celui de l'enca
 
 ## Venir chaque semaine
 
+En vidéo : [Tenir la même permanence chaque mois](/videos/VOLUNTEER_REGULAR_SIGNUP).
+
 Tu peux le choisir dès le formulaire d'inscription (voir [S'inscrire](s-inscrire.md)), ou plus tard ici. Si tu l'as coché sur le formulaire et que l'email **Confirme : venir chaque mardi** t'a amené ici, l'encadré est déjà ouvert sous ta date et rappelle pourquoi : il ne reste qu'à confirmer. Si ton créneau revient chaque semaine (ou un jour précis du mois, par exemple le 1er samedi), la page te propose de le garder : sous la prochaine date de ce créneau, le bouton **Venir chaque mardi** (selon le jour) ouvre un encadré. Il dit ce que tu acceptes (le jour, l'horaire, le poste, la dernière date) et ce que donnent les dates déjà ouvertes : combien ont une place libre, combien te mettraient en liste d'attente, combien sont complètes. Par défaut, la série va jusqu'à la dernière date du créneau ; **Choisir une autre date de fin** permet de t'arrêter plus tôt. **M'inscrire chaque mardi** t'inscrit à toutes ces dates d'un coup, **Pas maintenant** referme l'encadré sans rien changer.
 
 Chaque date est une inscription comme les autres : une date complète te met en liste d'attente si le créneau en a une, une date sur validation part en demande, et une date qui n'a plus de place est sautée. Les dates que l'organisation ouvre plus tard sont ajoutées dans l'heure, sans email quand tu y as une place : elles apparaissent sur cette page et dans ton agenda si tu l'as relié. Un email te prévient seulement quand une date n'a plus de place, et pourquoi, ou te met en liste d'attente.
@@ -122,6 +124,8 @@ Quand tu annules ton dernier créneau, la page affiche « Toutes tes inscription
 
 ## Indiquer une absence
 
+En vidéo : [Ne plus pouvoir tenir sa permanence](/videos/VOLUNTEER_REGULAR_LEAVE).
+
 Tu pars quelques semaines (voyage, opération, nouveau travail) ? Sur ta page **pour toutes tes inscriptions auprès de l'organisation**, la section **Tes absences** libère toutes tes dates de la période en une fois, au lieu de les annuler une à une.
 
 1. **Indiquer une absence**, puis choisis le premier et le dernier jour (jours compris, un an au plus). Aucun motif n'est demandé. La durée s'affiche sous les deux dates ; au-delà de deux mois, un rappel t'invite à vérifier l'année. Depuis la liste de tes créneaux, le lien **Indiquer une absence** mène directement à cette section.
@@ -133,6 +137,8 @@ Pendant l'absence, tes inscriptions à toutes les dates d'un créneau n'ajoutent
 **Changer les dates** déplace une absence ; une fois commencée, seule sa fin peut changer. **Supprimer l'absence** retire une absence à venir, **Terminer l'absence** arrête dès aujourd'hui une absence en cours. Dans les deux cas, les créneaux déjà annulés ne reviennent pas (leur place a pu être prise) : réinscris-toi si tu veux les reprendre.
 
 ## Passer ta série à quelqu'un d'autre
+
+En vidéo : [Ne plus pouvoir tenir sa permanence](/videos/VOLUNTEER_REGULAR_LEAVE).
 
 Ta série couvre toutes les dates d'un créneau, tu ne peux plus venir, et quelqu'un peut te remplacer ? Plutôt que d'annuler, passe-lui la série : la place ne se libère jamais entre les deux.
 
