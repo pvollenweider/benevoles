@@ -43,6 +43,9 @@ jobs:
           - name: postgres
             tag: 16-alpine
             sources: "public.ecr.aws/docker/library/postgres docker.io/library/postgres"
+          - name: postgres
+            tag: 19-alpine
+            sources: "public.ecr.aws/docker/library/postgres docker.io/library/postgres"
           - name: mailpit
             tag: latest
             sources: "ghcr.io/axllent/mailpit docker.io/axllent/mailpit"
