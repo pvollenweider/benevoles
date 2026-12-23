@@ -236,13 +236,14 @@ async function main() {
   // Native date controls also depend on Chromium's UI/process locale, not just
   // the context's Accept-Language. Keep French narration separate from this.
   const batch22French = ["volunteer-org-registrations", "front-desk-access", "shift-roster-visibility", "beta-access", "sectors", "shift-swaps", "workload-protection", "assignment-proposals", "assignment-publication", "volunteer-event-availability", "volunteer-personal-registrations", "volunteer-calendar", "privacy-personal-links", "volunteer-discover-event", "volunteer-register-mobile", "volunteer-choose-shifts", "volunteer-form-recap", "volunteer-confirmation-errors", "volunteer-session-availability", "accessibility-keyboard-display", "org-email-settings", "org-public-identity", "org-team-permissions", "org-timezone-charter", "organization-activity-log", "email-delivery-failures", "data-exports-archives", "global-search", "platform-internal-administration", "members-management", "members-import", "members-invitations", "members-duplicates-merge", "members-reminders", "volunteer-hours-certificate", "volunteer-badges", "registrations-management", "registrations-place-member", "organizer-monitor-followup", "staffing-gaps", "sector-leaders", "attendance-check-in", "last-minute-changes", "message-templates", "targeted-messages", "reminders-changes", "shift-create-edit-detail", "shift-create-series", "shift-eligibility-rules", "shift-night-dst", "shift-timeline-quick-actions", "shift-waitlist-offer", "shifts-roles-views", "shift-recurrence", "shift-approval", "event-duplicate", "event-archive-delete", "event-milestones", "event-program-pages-qr", "event-questions", "event-reports", "event-visibility-registration-window", "event-activity-log", "admin-navigation", "admin-features-tour", "masterclass-03-first-steps", "event-create-blank", "event-create-template", "organizer-create-publish", "event-review-publish"].includes(slug)
-  const questionsFrenchLauncher = (batch22French || ["event-questions", "volunteer-hours-certificate", "admin-navigation", "volunteer-confirmation-errors", "members-import", "data-exports-archives"].includes(slug)) && process.platform === "darwin"
+  const questionsFrenchLauncher = (batch22French || ["presentation-permanences", "event-questions", "volunteer-hours-certificate", "admin-navigation", "volunteer-confirmation-errors", "members-import", "data-exports-archives"].includes(slug)) && process.platform === "darwin"
   const chromium1255French = ["volunteer-calendar", "assignment-proposals", "last-minute-changes"].includes(slug)
-  const frenchChromiumRevision = chromium1255French ? "1255" : batch22French || slug === "members-import" ? "1254" : "1243"
+  const chromium1259French = ["shift-recurrence", "organizer-create-publish", "presentation-permanences", "event-duplicate", "event-visibility-registration-window"].includes(slug)
+  const frenchChromiumRevision = chromium1259French ? "1259" : chromium1255French ? "1255" : batch22French || slug === "members-import" ? "1254" : "1243"
   if (questionsFrenchLauncher && chromium.executablePath() !== `/Users/pol/Library/Caches/ms-playwright/chromium-${frenchChromiumRevision}/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`) throw new Error("Questions French launcher must be reverified against the current Playwright Chromium binary")
   const browser = await launchVideoBrowser(chromium, {
     headless: true,
-    ...(questionsFrenchLauncher ? { executablePath: path.resolve(chromium1255French ? "videos/tools/chromium-fr-volunteer-calendar.sh" : batch22French || slug === "members-import" ? "videos/tools/chromium-fr-members-import.sh" : "videos/tools/chromium-fr-questions.sh") } : {}),
+    ...(questionsFrenchLauncher ? { executablePath: path.resolve(chromium1259French ? "videos/tools/chromium-fr-recurrence.sh" : chromium1255French ? "videos/tools/chromium-fr-volunteer-calendar.sh" : batch22French || slug === "members-import" ? "videos/tools/chromium-fr-members-import.sh" : "videos/tools/chromium-fr-questions.sh") } : {}),
     args: ["--lang=fr-FR"],
     env: { ...process.env, LANG: (batch22French || ["members-import", "privacy-personal-links"].includes(slug)) ? "fr_CH.UTF-8" : "fr_FR.UTF-8", LC_ALL: (batch22French || ["members-import", "privacy-personal-links"].includes(slug)) ? "fr_CH.UTF-8" : "fr_FR.UTF-8" },
   }, localBaseUrl)
@@ -4827,10 +4828,15 @@ async function main() {
       await scene("statuses", async (at) => {
         const status = page.getByLabel("Statut")
         await status.scrollIntoViewIfNeeded()
+        // The open native menu is never part of the capture: each status is chosen while it is
+        // described, and its field shows it.
         await at("Brouillon signifie invisible au public")
-        await tap(page, status)
+        await saveVisibility(() => status.selectOption("draft"))
+        await at("Publié rend la page accessible")
+        await saveVisibility(() => status.selectOption("published"))
+        await at("Archivé conserve les données")
+        await saveVisibility(() => status.selectOption("archived"))
         await at("Un événement ne peut passer à Publié")
-        await page.keyboard.press("Escape")
         await saveVisibility(() => status.selectOption("published"))
         await page.getByText(/Un événement ne peut être publié qu'avec au moins un créneau/).scrollIntoViewIfNeeded()
       })
@@ -4881,9 +4887,6 @@ async function main() {
         const status = page.getByLabel("Statut")
         await status.scrollIntoViewIfNeeded()
         await at("Après l’événement")
-        await tap(page, status)
-        await at("Fermer les inscriptions suffit")
-        await page.keyboard.press("Escape")
         await saveVisibility(() => status.selectOption("archived"))
         await at(0.70)
         await page.goto(`${baseUrl}/admin/events`); await settle(page)
@@ -4891,7 +4894,9 @@ async function main() {
 
       await scene("result", async (at) => {
         await page.getByRole("heading", { name: "Événements" }).waitFor()
-        await at(0.44)
+        // Archived events are folded away (#1634).
+        await at(0.80)
+        await tap(page, page.getByRole("button", { name: /Événements archivés/ }))
         await page.getByRole("link", { name: "Fête du village de Montvert" }).first().scrollIntoViewIfNeeded()
       })
     } else if (slug === "event-review-publish") {
@@ -5471,7 +5476,7 @@ async function main() {
         await page.getByRole("textbox", { name: "Prénom", exact: true }).fill("Alex")
         await page.getByRole("textbox", { name: "Nom", exact: true }).fill("Martin")
         await page.getByRole("textbox", { name: "Email", exact: true }).fill("alex.martin@example.org")
-        const charter = page.locator("label").filter({ hasText: "J'ai lu et j'accepte" }).getByRole("checkbox")
+        const charter = page.getByRole("checkbox", { name: /convention des bénévoles/ })
         await tap(page, charter)
         const privacy = page.getByRole("checkbox", { name: /^J'accepte que l'association qui organise cet événement/ })
         await tap(page, privacy)
@@ -5529,7 +5534,7 @@ async function main() {
         await at("L’application analyse les colonnes")
         await tap(page, page.getByRole("button", { name: "Analyser le fichier" }))
         await page.getByText("Analyse du fichier, rien n'est encore enregistré.").waitFor()
-        await at(0.96) /* mid-sentence: let the complete analysis explanation finish before confirmation */
+        await at(0.86) /* mid-sentence: « avant confirmation », with time to import and show the list */
         await tap(page, page.getByRole("button", { name: "Importer 12 membres" }))
         await page.getByText(/Import terminé :/).waitFor()
         await tap(page, page.getByRole("button").filter({ hasText: /^Fermer$/ }))

@@ -19,6 +19,8 @@ import { addDays } from "../src/lib/shift-series"
 export const RECURRENCE_VIDEO_EVENT_SLUG = "epicerie-permanences"
 export const RECURRENCE_VIDEO_EVENT_TITLE = "Épicerie de la Gare — permanences"
 const TIME_ZONE = "Europe/Zurich"
+/** 13 weeks, as the narration says. */
+export const SEASON_DAYS = 13 * 7
 
 /** The coming Monday, local day of the organization (a Monday take starts next week). */
 export function seasonStart(now: Date): string {
@@ -45,7 +47,8 @@ export async function seedVideoRecurrence(prisma: PrismaClient) {
   const epicerie = findTemplate("epicerie")!
   const delivery = epicerie.recurrences!.filter((r) => r.roleName === "Réception des livraisons")
   if (delivery.length !== 1) throw new Error("The « Épicerie participative » template lost its delivery permanence")
-  const template: EventTemplate = { ...epicerie, recurrences: delivery }
+  // The template covers a year; the video tells the story of a 13-week season.
+  const template: EventTemplate = { ...epicerie, days: SEASON_DAYS, recurrences: delivery }
   const start = seasonStart(new Date())
   const draft = templateToEvent(template, { title: RECURRENCE_VIDEO_EVENT_TITLE, startDate: start }, "CH")
 
