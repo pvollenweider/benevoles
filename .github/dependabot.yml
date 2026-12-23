@@ -47,6 +47,10 @@ updates:
       interval: weekly
       day: monday
     labels: ["dependencies"]
+    # PostgreSQL majors need a data migration (docs/plan-migration-postgres-19.md), never a tag bump.
+    ignore:
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
 
   # The Gandi DNS webhook: its Go module and its image.
   - package-ecosystem: gomod
@@ -69,6 +73,10 @@ updates:
       interval: weekly
       day: monday
     labels: ["dependencies"]
+    # PostgreSQL majors need a data migration (docs/plan-migration-postgres-19.md), never a tag bump.
+    ignore:
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
