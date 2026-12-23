@@ -38,6 +38,7 @@ Un **second serveur** PostgreSQL 19, à côté du 16, sur un nouveau volume. La 
   - le dump et la restauration passent par `kubectl exec` dans les pods eux-mêmes, par leur socket local. Il n'y a ni pod client ni règle réseau temporaire.
 - **Comparaison en direct :** le serveur 16 reste joignable pendant la restauration, donc on compare les nombres de lignes sur les deux serveurs.
 - **Retour arrière :** remettre le sélecteur sur `pg-major: "16"`. Le volume et le serveur 16 n'ont pas bougé.
+- **Toujours nommer le pod :** tant que les deux serveurs existent, `kubectl exec deploy/postgres` peut atteindre l'un ou l'autre, parce que le sélecteur de ce déploiement est `app: postgres`, que les deux pods portent. Prendre le nom avec `kubectl get pods -l app=postgres -L pg-major`. Cela vaut pour la fenêtre et pour la semaine qui suit, y compris les lectures à la main et les `port-forward`.
 - **Pas de `pg_upgrade` :** il demande les binaires 16 et 19 dans le même conteneur, ce que l'image alpine n'a pas. Le dump est notre format de sauvegarde, déjà testé en restauration.
 - **Le dump :** il est pris avec le `pg_dump` du serveur 16 (format `-Fc`) et restauré avec le `pg_restore` 19. Une version plus récente lit les dumps des plus anciennes ; l'inverse n'est pas garanti.
 
@@ -55,7 +56,7 @@ Version de benevol.app : la bascule des installations Compose demande une interv
 
 ### 1. CI et outils, sans toucher à la production
 
-- Miroir CI : ajouter `postgres:19-alpine` dans `.github/workflows/mirror-ci-images.yml`, puis passer en 19 les services Postgres de `ci.yml`. Tous les tests, unitaires, d'intégration et E2E, doivent passer.
+- Miroir CI : ajouter `postgres:19-alpine` dans `.github/workflows/mirror-ci-images.yml`, puis passer en 19 les services Postgres de `ci.yml`. Tous les tests, unitaires, d'intégration et E2E, doivent passer. Le job de l'image de production reste en 16 jusqu'à la bascule : il applique toutes les migrations, et refuse ainsi celle qui ne marcherait que sur la 19 tant que la production est en 16.
 - `scripts/restore-test-offsite.sh` : version du serveur de test en paramètre (16 par défaut jusqu'à la bascule). On teste les deux, la restauration dans la version en service et dans la suivante.
 - Écrire un script, `scripts/pg-major-upgrade.sh`, qui fait les étapes 4.3 à 4.6 :
   - il s'arrête à la première erreur : `set -eu`, `pg_restore --exit-on-error --single-transaction`, `psql -v ON_ERROR_STOP=1` ;
