@@ -35,6 +35,7 @@ NAMESPACE="${NAMESPACE:-benevoles}"
 ROLE_LIST="'benevoles_owner', 'benevoles_app'"
 ROLE_PATTERN="benevoles_owner|benevoles_app"
 REMOTE_DUMP="/tmp/pg-major-upgrade.dump"
+DONE="pg-major-upgrade: done"
 FROM="${FROM:-}"
 TO="${TO:-}"
 APPLY="${APPLY:-0}"
@@ -87,10 +88,21 @@ in_server() {
   esac
 }
 
+# Runs shell code in a server's container ($2, then its arguments) and proves that it ran to its
+# end: the code is followed by a marker, checked and removed here. Seen with kubectl 1.27 against
+# Kubernetes 1.34: a remote command that prints nothing gets an EMPTY standard input, and kubectl
+# still exits 0. A command that ends with an output does not have this problem.
+remote() {
+  local server=$1 code=$2
+  shift 2
+  in_server "$server" sh -c "set -e; ${code}
+echo '${DONE}'" sh "$@" | awk -v mark="$DONE" 'NR > 1 { print last } { last = $0 } END { exit last != mark }'
+}
+
 # SQL on standard input, as the server's own superuser (POSTGRES_USER of its container).
 sql() {
   # shellcheck disable=SC2016
-  in_server "$1" sh -c 'exec psql -X -q -At -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$1"' sh "$DB"
+  remote "$1" 'psql -X -q -At -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$1"' "$DB"
 }
 
 cleanup() {
@@ -183,8 +195,8 @@ gpg_backup() {
 STARTED=$SECONDS
 
 # ---- 1. checks ---------------------------------------------------------------------------
-FROM_VERSION=$(sql "$FROM" <<<"SHOW server_version_num")
-TO_VERSION=$(sql "$TO" <<<"SHOW server_version_num")
+FROM_VERSION=$(sql "$FROM" <<<"SHOW server_version_num") || fail "pas de réponse complète de $FROM."
+TO_VERSION=$(sql "$TO" <<<"SHOW server_version_num") || fail "pas de réponse complète de $TO."
 [ $((TO_VERSION / 10000)) -gt $((FROM_VERSION / 10000)) ] \
   || fail "la cible (${TO_VERSION}) doit être d'une version majeure plus récente que la source (${FROM_VERSION})."
 [ "$(sql "$TO" <<<"SELECT count(*) FROM pg_class WHERE relnamespace = 'public'::regnamespace")" = "0" ] \
@@ -223,7 +235,7 @@ snapshot "$FROM" > "$WORK/before.txt"
 # ---- 3. dump -----------------------------------------------------------------------------
 step "Dump sur la source"
 # shellcheck disable=SC2016
-in_server "$FROM" sh -c 'umask 077; exec pg_dump -Fc -U "$POSTGRES_USER" -d "$1" -f "$2"' sh "$DB" "$REMOTE_DUMP" </dev/null
+remote "$FROM" 'umask 077; pg_dump -Fc -U "$POSTGRES_USER" -d "$1" -f "$2"' "$DB" "$REMOTE_DUMP" </dev/null
 in_server "$FROM" cat "$REMOTE_DUMP" </dev/null > "$WORK/db.dump"
 DIGEST=$(digest_in "$FROM")
 [ "$(digest_here < "$WORK/db.dump")" = "$DIGEST" ] || fail "la copie du dump est incomplète."
@@ -246,7 +258,7 @@ step "Rôles, droits et réglages de la base"
 # shellcheck disable=SC2016
 {
   echo "SET log_min_error_statement = panic;"
-  in_server "$FROM" sh -c 'exec pg_dumpall --globals-only -U "$POSTGRES_USER"' </dev/null 2>/dev/null \
+  remote "$FROM" 'pg_dumpall --globals-only -U "$POSTGRES_USER"' </dev/null 2>/dev/null \
     | grep -E "^(CREATE|ALTER) ROLE (${ROLE_PATTERN})[ ;]"
 } | sql "$TO" >/dev/null 2>&1 || fail "la création des rôles a échoué (détail masqué, il contiendrait une empreinte de mot de passe)."
 sql "$FROM" > "$WORK/database.sql" <<'SQL'
@@ -263,10 +275,10 @@ sql "$TO" < "$WORK/database.sql"
 
 step "Restauration"
 # shellcheck disable=SC2016
-in_server "$TO" sh -c 'umask 077; cat > "$1"' sh "$REMOTE_DUMP" < "$WORK/db.dump"
+remote "$TO" 'umask 077; cat > "$1"' "$REMOTE_DUMP" < "$WORK/db.dump"
 [ "$(digest_in "$TO")" = "$DIGEST" ] || fail "la copie du dump vers la cible est incomplète."
 # shellcheck disable=SC2016
-in_server "$TO" sh -c 'exec pg_restore --exit-on-error --single-transaction -U "$POSTGRES_USER" -d "$1" "$2"' sh "$DB" "$REMOTE_DUMP" </dev/null
+remote "$TO" 'pg_restore --exit-on-error --single-transaction -U "$POSTGRES_USER" -d "$1" "$2"' "$DB" "$REMOTE_DUMP" </dev/null
 sql "$TO" <<<"ANALYZE"
 
 # ---- 5. comparison -----------------------------------------------------------------------
