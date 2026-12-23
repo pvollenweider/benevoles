@@ -152,6 +152,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 ### Sécurité
 
 - **Avis `domutils` (GHSA-42h4-gpjh-8xhf) accepté jusqu'au 21 janvier 2027** : la version corrigée ne peut pas encore être installée (les dernières versions de `mailparser` et `html-to-text` exigent `domutils` 3), et la fonction en cause n'est appelée nulle part dans l'application. L'exception est datée dans `src/lib/audit-exceptions.ts` et la vérification de la CI la rejouera à son échéance.
+- **Second avis `domutils` (GHSA-67qx-9g9r-35qr) accepté jusqu'au 21 janvier 2027** : même correctif bloqué ; la fonction en cause ne sert qu'à lire des flux RSS ou Atom, ce que l'application ne fait nulle part.
 
 ## [2.11.0] — 2026-12-17
 
