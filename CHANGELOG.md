@@ -15,7 +15,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### En bref
 
-- **Des bénévoles chaque semaine** : une permanence peut revenir chaque semaine ou certains jours du mois, un bénévole s'y inscrit une seule fois pour toutes les dates, et l'organisation voit qui vient régulièrement.
+- **La permanence, repensée** : ce n'est plus une suite de dates à remplir une par une. Elle revient chaque semaine ou certains jours du mois, un bénévole s'y inscrit une seule fois pour toutes les dates, et l'organisation voit qui vient régulièrement.
 - **S'absenter ou passer la main** : un bénévole libère toutes ses dates d'une période en une fois, ou transmet ses dates à quelqu'un d'autre.
 - **Mots entre équipes** : les bénévoles d'un même poste se laissent une info pratique d'un créneau à l'autre.
 - **Alerte sous le minimum** : un email 1 à 3 jours avant, avec les créneaux qui n'ont pas encore assez de monde.

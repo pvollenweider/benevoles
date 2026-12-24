@@ -1,12 +1,14 @@
 ---
-title: benevol.app passe en 3.0 : des bénévoles chaque semaine, inscrits une seule fois
+title: benevol.app passe en 3.0 : la permanence, repensée
 date: 2026-12-25
-summary: S'inscrire une fois pour toutes les dates, s'absenter ou passer la main, se laisser un mot entre équipes.
+summary: Une permanence n'est plus une suite de dates : on s'y inscrit une fois, on s'absente, on passe la main, on se laisse un mot.
 image: /doc-img/admin-recurrences.png
 version: 3.0.0
 ---
 
-benevol.app est né pour les événements : une fête, un festival, une course. Mais beaucoup d'entre vous tiennent aussi une permanence, une épicerie, une distribution ou un repair café, avec les mêmes personnes semaine après semaine. La 3.0 est faite pour cela.
+benevol.app est né pour les événements : une fête, un festival, une course. Mais beaucoup d'entre vous tiennent aussi une permanence, une épicerie, une distribution ou un repair café, avec les mêmes personnes semaine après semaine.
+
+Jusqu'ici, l'application savait répéter un créneau, mais chaque date restait une inscription à part. La 3.0 repense la permanence autour des personnes qui la tiennent : elles s'engagent une fois, s'absentent, passent la main et se transmettent l'essentiel.
 
 ## S'inscrire une fois, venir chaque mardi
 
