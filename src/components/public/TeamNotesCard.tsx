@@ -138,7 +138,8 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
   }
 
   return (
-    <div id={REGION_ID} className="scroll-mt-4">
+    // Without a box while there is nothing to show: an empty one would widen the page's spacing.
+    <div id={REGION_ID} className={data?.available || status || error ? "scroll-mt-4" : "contents"}>
       <p role="status" className={status && status !== SENDING && status !== DELETING ? "mb-2 text-sm text-green-800" : "sr-only"}>{status}</p>
       <p role="alert" className={error ? "mb-2 text-sm text-red-800" : "sr-only"}>{error}</p>
       {data?.available && (
