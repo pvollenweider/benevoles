@@ -218,11 +218,17 @@ Pour retrouver une fonction précise, la page [Toutes les fonctionnalités](/fon
 
 ## Ce que benevol.app ne fait pas, volontairement
 
-Pour rester simple, benevol.app s'en tient au planning des bénévoles. Il ne fait pas :
+Pour rester simple, benevol.app s'en tient au planning des bénévoles. Il ne gère pas :
 
-- de paiement, de billetterie ni de cotisations ;
-- d'accréditation ni de zones d'accès, ni de gestion des repas et de l'hébergement ;
-- d'affectation publiée sans vous : chaque bénévole choisit ses créneaux ; si vous préparez vous-même le planning, une proposition de répartition (en bêta) reste un brouillon tant que vous ne la publiez pas ;
-- de CRM, de campagnes SMS ni de constructeur de formulaires et de workflows ;
-- de compte à créer pour les bénévoles : un lien personnel suffit ;
-- d'application à installer depuis un store : tout se fait dans le navigateur, sur téléphone comme sur ordinateur.
+- **l'argent** : ni paiement, ni billetterie, ni cotisations, ni dons, ni comptabilité ;
+- **la vie administrative de l'association** : ni adhésions, ni assemblées générales, ni signature électronique ;
+- **les cours et les familles** : ni inscriptions à la saison, ni garde d'enfants ;
+- **la logistique** : ni réservation de salles, ni stock de matériel, ni covoiturage, ni repas, ni hébergement, ni accréditations ou zones d'accès ;
+- **les discussions** : ni messagerie de groupe, ni SMS, ni sondage pour trouver une date. Les messages partent par email, et les notifications sur les appareils abonnés ;
+- **le classement des bénévoles** : ni points, ni note de fiabilité.
+
+Il ne décide pas non plus à votre place. Chaque bénévole choisit ses créneaux ; si vous préparez vous-même le planning, une proposition de répartition (en bêta) reste un brouillon tant que vous ne la publiez pas.
+
+Enfin, les bénévoles n'ont ni compte à créer, ni application à installer depuis un store : un lien personnel suffit, dans le navigateur.
+
+**Si vous cherchez un seul outil pour les adhésions, la comptabilité et les bénévoles, un logiciel de gestion d'association vous conviendra mieux.** Si vous en avez déjà un, benevol.app peut s'y ajouter : vos membres s'importent depuis un fichier CSV ou Excel.
