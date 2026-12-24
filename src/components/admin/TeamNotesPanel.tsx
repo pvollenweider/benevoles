@@ -13,6 +13,8 @@ import { TEAM_NOTES_ADMIN_INTRO, TEAM_NOTES_ADMIN_TITLE, TEAM_NOTES_EMPTY } from
 
 const REGION_ID = "admin-team-notes"
 const TITLE_ID = "admin-team-notes-title"
+/** Voiced only: the confirmation already shows it. */
+const DELETING = "Suppression en cours…"
 const byId = (id: string) => () => document.getElementById(id)
 const deleteId = (noteId: string) => `admin-team-note-delete-${noteId}`
 const BUTTON = "min-h-11 rounded-xl px-4 py-2 text-sm font-medium aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -43,7 +45,7 @@ export default function TeamNotesPanel({ eventId, initialNotes, timeZone }: { ev
   async function remove(noteId: string) {
     if (busy) return
     setBusy(true)
-    setStatus("")
+    announce(setStatus, DELETING)
     setError("")
     let gone = false
     try {
@@ -56,6 +58,7 @@ export default function TeamNotesPanel({ eventId, initialNotes, timeZone }: { ev
     setBusy(false)
     setConfirming(null)
     if (!gone) {
+      setStatus("")
       setFocusRequest({ candidates: [byId(deleteId(noteId)), byId(TITLE_ID)], after: () => announce(setError, "Ce mot n'a pas pu être supprimé. Réessayez.") })
       return
     }
@@ -70,7 +73,7 @@ export default function TeamNotesPanel({ eventId, initialNotes, timeZone }: { ev
     <section id={REGION_ID} aria-labelledby={TITLE_ID} className="space-y-3 border-t border-gray-200 pt-4">
       <h2 id={TITLE_ID} tabIndex={-1} className="text-base font-semibold text-gray-900 focus:outline-none">{TEAM_NOTES_ADMIN_TITLE}</h2>
       <p className="text-sm text-gray-700">{TEAM_NOTES_ADMIN_INTRO}</p>
-      <p role="status" className={status ? "text-sm text-green-800" : "sr-only"}>{status}</p>
+      <p role="status" className={status && status !== DELETING ? "text-sm text-green-800" : "sr-only"}>{status}</p>
       <p role="alert" className={error ? "text-sm text-red-800" : "sr-only"}>{error}</p>
       {groups.length === 0 && <p className="text-sm text-gray-700">{TEAM_NOTES_EMPTY}</p>}
       {groups.map((g) => (
@@ -93,7 +96,7 @@ export default function TeamNotesPanel({ eventId, initialNotes, timeZone }: { ev
                     onClick={() => { if (busy) return; setConfirming(note.id); setFocusRequest({ candidates: [byId(`admin-team-note-keep-${note.id}`)] }) }}
                     className="-ml-2 mt-1 min-h-11 rounded-xl px-2 text-sm font-medium text-red-700 underline underline-offset-2 hover:text-red-800 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
                   >
-                    Supprimer{" "}<span className="sr-only">le mot de {note.author}, {when}</span>
+                    Supprimer{" "}<span className="sr-only">le mot de {note.author}, {when}, poste {g.roleName}</span>
                   </button>
                   {open && (
                     <div
@@ -108,7 +111,7 @@ export default function TeamNotesPanel({ eventId, initialNotes, timeZone }: { ev
                         <button type="button" onClick={() => remove(note.id)} aria-disabled={busy || undefined} className={`${BUTTON} bg-red-700 text-white hover:bg-red-800 focus-visible:outline-red-700`}>Oui, supprimer</button>
                         <button id={`admin-team-note-keep-${note.id}`} type="button" onClick={() => keep(note.id)} aria-disabled={busy || undefined} className={`${BUTTON} border border-gray-300 bg-white text-gray-800 hover:bg-gray-50 focus-visible:outline-blue-600`}>Non, garder ce mot</button>
                       </div>
-                      {busy && <p className="text-xs text-red-800">Suppression en cours…</p>}
+                      {busy && <p className="text-xs text-red-800">{DELETING}</p>}
                     </div>
                   )}
                 </li>

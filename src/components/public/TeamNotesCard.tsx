@@ -26,6 +26,10 @@ const PRIMARY = "min-h-11 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium t
 const SECONDARY = "min-h-11 rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-50 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 const DANGER = "min-h-11 rounded-xl bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-800 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
 
+/** Voiced only: the button and the confirmation already show it. */
+const SENDING = "Envoi en cours…"
+const DELETING = "Suppression en cours…"
+
 const byId = (id: string) => () => document.getElementById(id)
 const deleteId = (noteId: string) => `team-note-delete-${noteId}`
 const isData = (v: unknown): v is TeamNotesData => {
@@ -96,9 +100,13 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
     const problem = teamNoteProblem(text)
     if (problem) return fail(TEAM_NOTE_ERRORS[problem])
     setBusy(shiftId)
+    announce(setStatus, SENDING)
     const result = await send("POST", { shiftId, text })
     setBusy(null)
-    if ("error" in result) return fail(result.error ?? TEAM_NOTE_FAILED)
+    if ("error" in result) {
+      setStatus("")
+      return fail(result.error ?? TEAM_NOTE_FAILED)
+    }
     setFieldErrors((e) => ({ ...e, [shiftId]: "" }))
     setDrafts((d) => ({ ...d, [shiftId]: "" }))
     setFocusRequest({ candidates: [byId(fieldId), byId(TITLE_ID)], after: () => announce(setStatus, TEAM_NOTE_POSTED) })
@@ -109,11 +117,13 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
     setStatus("")
     setError("")
     setBusy(note.id)
+    announce(setStatus, DELETING)
     const i = mine.indexOf(note.id)
     const result = await send("DELETE", { noteId: note.id })
     setBusy(null)
     setConfirming(null)
     if ("error" in result) {
+      setStatus("")
       setFocusRequest({ candidates: [byId(deleteId(note.id)), byId(TITLE_ID)], after: () => announce(setError, result.error ?? TEAM_NOTE_DELETE_FAILED) })
       return
     }
@@ -129,7 +139,7 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
 
   return (
     <div id={REGION_ID} className="scroll-mt-4">
-      <p role="status" className={status ? "mb-2 text-sm text-green-800" : "sr-only"}>{status}</p>
+      <p role="status" className={status && status !== SENDING && status !== DELETING ? "mb-2 text-sm text-green-800" : "sr-only"}>{status}</p>
       <p role="alert" className={error ? "mb-2 text-sm text-red-800" : "sr-only"}>{error}</p>
       {data?.available && (
         <section aria-labelledby={TITLE_ID} className="space-y-4 rounded-xl border border-gray-200 bg-white p-4">
@@ -167,7 +177,7 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
                               onClick={() => { if (busy) return; setConfirming(note.id); setFocusRequest({ candidates: [byId(`team-note-keep-${note.id}`)] }) }}
                               className="-ml-2 mt-1 min-h-11 rounded-xl px-2 text-sm font-medium text-red-700 underline underline-offset-2 hover:text-red-800 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
                             >
-                              Supprimer{" "}<span className="sr-only">ton mot, {when}</span>
+                              Supprimer{" "}<span className="sr-only">ton mot, {when}, poste {role.roleName}</span>
                             </button>
                           )}
                           {open && (
@@ -183,7 +193,7 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
                                 <button type="button" onClick={() => remove(note, mine)} aria-disabled={busy !== null || undefined} className={DANGER}>Oui, supprimer</button>
                                 <button id={`team-note-keep-${note.id}`} type="button" onClick={() => keep(note.id)} aria-disabled={busy !== null || undefined} className={SECONDARY}>Non, garder ce mot</button>
                               </div>
-                              {busy === note.id && <p className="text-xs text-red-800">Suppression en cours…</p>}
+                              {busy === note.id && <p className="text-xs text-red-800">{DELETING}</p>}
                             </div>
                           )}
                         </li>
@@ -210,7 +220,7 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
                     />
                     <p id={`team-note-error-${shiftId}`} role="alert" className={fieldError ? "text-sm text-red-800" : "sr-only"}>{fieldError ?? ""}</p>
                     <p id={`team-note-hint-${shiftId}`} className="text-xs text-gray-700">{teamNoteHint(data.signedAs)} {draft.length}/{TEAM_NOTE_MAX} caractères.</p>
-                    <button type="submit" aria-disabled={busy !== null || undefined} className={PRIMARY}>{busy === shiftId ? "Envoi en cours…" : TEAM_NOTE_SUBMIT}</button>
+                    <button type="submit" aria-disabled={busy !== null || undefined} className={PRIMARY}>{busy === shiftId ? SENDING : TEAM_NOTE_SUBMIT}{data.roles.length > 1 && <span className="sr-only">, poste {role.roleName}</span>}</button>
                   </form>
                 ) : (
                   <p className="text-sm text-gray-700">{TEAM_NOTE_LATER}</p>
