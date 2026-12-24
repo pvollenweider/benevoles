@@ -44,7 +44,7 @@ describe("TeamNotesCard", () => {
 
   it("posts a note, empties the field, keeps focus there and says it", async () => {
     const f = show(page([]), { body: page([note("9", { mine: true })]), status: 201 })
-    const field = await screen.findByRole("textbox", { name: "Laisser un mot à l'équipe suivante" })
+    const field = await screen.findByRole("textbox", { name: "Laisser un mot à l'équipe" })
     expect(field).toHaveAccessibleDescription(/rien de personnel.*signé « Marc ».*90 jours/)
     fireEvent.change(field, { target: { value: "Plus de lait" } })
     fireEvent.click(screen.getByRole("button", { name: "Laisser ce mot" }))

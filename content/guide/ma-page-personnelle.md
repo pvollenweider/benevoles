@@ -91,13 +91,13 @@ Ton lien personnel donne accès à ces noms : ne le partage pas.
 
 ## Les mots de l'équipe
 
-Sur un poste où les équipes se suivent, tu peux passer une info pratique à l'équipe suivante : « Plus de lait, commande passée pour jeudi. » Cette section n'apparaît que si l'organisation l'a activée pour l'événement et que tu as une place confirmée.
+Sur un poste où les équipes se suivent, tu peux laisser une info pratique aux autres équipes : « Plus de lait, commande passée pour jeudi. » Cette section n'apparaît que si l'organisation l'a activée pour l'événement et que tu as une place confirmée.
 
-- **Lire** : pour chacun de tes postes, les dix derniers mots, avec le prénom de la personne et la date. Tu les vois avant ton créneau, et jusqu'à 7 jours après.
-- **Écrire** : dès le début de ton créneau et jusqu'à 7 jours après, sous **Laisser un mot à l'équipe suivante**, puis **Laisser ce mot**. Un mot fait 500 caractères au plus.
+- **Lire** : pour chacun de tes postes, les dix derniers mots, avec leur date et le prénom de la personne qui les a écrits. Tu les vois avant ton créneau, et jusqu'à 7 jours après sa fin.
+- **Écrire** : dès le début de ton créneau et jusqu'à 7 jours après, sous **Laisser un mot à l'équipe**, puis **Laisser ce mot**. Un mot fait 500 caractères au plus.
 - **Supprimer** : **Supprimer**, sous ton mot, l'efface pour tout le monde.
 
-Les personnes confirmées sur le même poste et les organisateurs lisent ton mot. N'y écris rien de personnel ou de sensible sur quelqu'un. Il est signé de ton prénom ; si tu as moins de 18 ans et que l'organisation connaît ta date de naissance, ton prénom n'est pas montré aux autres bénévoles. Il est effacé après 90 jours, et personne n'est prévenu par email : on le lit en ouvrant la page.
+Toutes les personnes confirmées sur le même poste, même pour une date plus lointaine, et les organisateurs peuvent lire ton mot. N'y écris rien de personnel ou de sensible sur quelqu'un. Il est signé de ton prénom ; si tu as moins de 18 ans et que l'organisation connaît ta date de naissance, ton prénom n'est pas montré aux autres bénévoles, mais les organisateurs voient ton nom. Ton mot est effacé après 90 jours, et personne n'est prévenu par email : on le lit en ouvrant la page.
 
 ## Mes réponses
 

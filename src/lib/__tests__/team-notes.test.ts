@@ -56,5 +56,5 @@ it("groups the organisers' notes by poste and dates them in the organisation's z
 
 it("says how the note is signed, or that the first name is not shown", () => {
   expect(teamNoteHint("Léa")).toBe("Ton mot sera signé « Léa », puis effacé après 90 jours.")
-  expect(teamNoteHint(null)).toMatch(/^Ton prénom ne sera pas montré/)
+  expect(teamNoteHint(null)).toMatch(/^Ton prénom ne sera pas montré aux autres bénévoles ; les organisateurs verront ton nom\./)
 })

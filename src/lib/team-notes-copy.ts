@@ -7,9 +7,9 @@ import { RETENTION_DAYS } from "./retention"
 import { TEAM_NOTE_ACCESS_DAYS } from "./team-notes"
 
 export const TEAM_NOTES_TITLE = "Les mots de l'équipe"
-export const TEAM_NOTES_INTRO = "Une info pratique pour l'équipe suivante, ou laissée par l'équipe d'avant. Les personnes confirmées sur le même poste et les organisateurs les lisent."
+export const TEAM_NOTES_INTRO = "Une info pratique à partager entre les équipes d'un même poste. Toutes les personnes confirmées sur le poste et les organisateurs peuvent lire ces mots."
 export const TEAM_NOTES_EMPTY = "Aucun mot pour l'instant."
-export const TEAM_NOTE_LABEL = "Laisser un mot à l'équipe suivante"
+export const TEAM_NOTE_LABEL = "Laisser un mot à l'équipe"
 export const TEAM_NOTE_WARNING = "N'écris rien de personnel ou de sensible sur quelqu'un."
 export const TEAM_NOTE_SUBMIT = "Laisser ce mot"
 export const TEAM_NOTE_LATER = "Tu pourras laisser un mot dès le début de ton créneau."
@@ -21,8 +21,8 @@ export const TEAM_NOTE_UNNAMED = "Une personne de l'équipe"
 
 /** What happens to the note, under the field: the signature, then how long it stays. */
 export function teamNoteHint(signedAs: string | null): string {
-  const signature = signedAs ? `Ton mot sera signé « ${signedAs} »` : "Ton prénom ne sera pas montré aux autres bénévoles"
-  return `${signature}, puis effacé après ${RETENTION_DAYS.teamNote} jours.`
+  if (signedAs) return `Ton mot sera signé « ${signedAs} », puis effacé après ${RETENTION_DAYS.teamNote} jours.`
+  return `Ton prénom ne sera pas montré aux autres bénévoles ; les organisateurs verront ton nom. Le mot sera effacé après ${RETENTION_DAYS.teamNote} jours.`
 }
 
 export const TEAM_NOTES_SETTING_LABEL = "Mots entre équipes"
