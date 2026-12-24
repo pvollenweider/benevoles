@@ -3,8 +3,9 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { openWeeksError, openWeeksFormFrom, openWeeksHint, openWeeksPayload, type OpenWeeksForm } from "@/lib/open-weeks-form"
-import { useEffect, useRef, useState } from "react"
+import { openWeeksError, openWeeksFormFrom, openWeeksPayload, type OpenWeeksForm } from "@/lib/open-weeks-form"
+import OpenWeeksFields, { NewEventOpenWeeks, OPEN_WEEKS_COUNT_ID } from "@/components/admin/OpenWeeksFields"
+import { useContext, useEffect, useRef, useState } from "react"
 import { ACCENT_KEYS, eventAccent } from "@/lib/event-accent"
 import CoordinatesField from "@/components/admin/CoordinatesField"
 import { useRouter } from "next/navigation"
@@ -150,7 +151,8 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
   const seriesEveWarning = seriesEveGap && form.seriesReminderDefault === "eve" ? seriesDefaultEveWarning(seriesEveGap) : null
   const windowOrderBad = localWindowOrderInvalid(form.registrationOpensAt, form.registrationClosesAt)
   const cancelErrors = cancelDeadlineFormErrors(form.cancelDeadline)
-  const openWeeksErr = openWeeksError(form.openWeeks)
+  // The new-event page chooses the window above this form (#1918).
+  const newEventOpenWeeks = useContext(NewEventOpenWeeks)
   const [shows, setShows]     = useState<Show[]>(initialData?.showSchedule ?? [])
   const [newShow, setNewShow] = useState<Show>(emptyShow)
   const [addingShow, setAddingShow] = useState(false)
@@ -370,6 +372,13 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
       document.getElementById(cancelErrors.hours && !cancelErrors.days && !cancelErrors.total ? "event-cancel-hours" : "event-cancel-days")?.focus()
       return
     }
+    const openWeeks = newEventOpenWeeks ?? form.openWeeks
+    const openWeeksProblem = openWeeksError(openWeeks)
+    if (openWeeksProblem) {
+      setError(`Semaines à l'avance : ${openWeeksProblem}`)
+      document.getElementById(OPEN_WEEKS_COUNT_ID)?.focus()
+      return
+    }
     setSaving(true)
     setError(null)
     try {
@@ -377,7 +386,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
       const res = await fetch("/api/admin/events", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...eventBody(form), publicStatus: "draft", showSchedule: shows }),
+        body: JSON.stringify({ ...eventBody({ ...form, openWeeks }), publicStatus: "draft", showSchedule: shows }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) { setError(typeof data?.error === "string" ? data.error : "Erreur lors de la création."); return }
@@ -893,44 +902,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
             </div>
             <p id="event-registrations-zone" className="text-xs text-gray-600 mt-1">Heures du fuseau de l&apos;organisation ({timeZone}). La case « Inscriptions ouvertes » doit être cochée pour qu&apos;une ouverture programmée prenne effet.</p>
 
-            {/* Rolling window (#1922): the box, then its number right after it, mounted only while ticked. */}
-            <div id="event-open-weeks" className="mt-4 flex items-start gap-2">
-              <input
-                id="event-open-weeks-on"
-                type="checkbox"
-                aria-describedby="event-open-weeks-hint"
-                checked={form.openWeeks.on}
-                onChange={(e) => setForm((f) => ({ ...f, openWeeks: { ...f.openWeeks, on: e.target.checked } }))}
-                className="mt-1 h-4 w-4 rounded border-gray-500 text-blue-600 focus:ring-2 focus:ring-blue-500"
-              />
-              <div>
-                <label htmlFor="event-open-weeks-on" className="text-sm font-medium text-gray-700">Ouvrir les créneaux au fil des semaines</label>
-                <p id="event-open-weeks-hint" className="text-xs text-gray-600">
-                  Pour une activité longue (une saison, une année) : la page d&apos;inscription ne montre que les créneaux des prochaines semaines, et la suite s&apos;ouvre chaque jour. Vous voyez toujours tous les créneaux.
-                </p>
-              </div>
-            </div>
-            {form.openWeeks.on && (
-              <div className="mt-2 ml-6 max-w-xs">
-                <label htmlFor="event-open-weeks-count" className="block text-sm font-medium text-gray-700 mb-1">Semaines à l&apos;avance</label>
-                <input
-                  id="event-open-weeks-count"
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  autoComplete="off"
-                  aria-required="true"
-                  value={form.openWeeks.weeks}
-                  onChange={(e) => setForm((f) => ({ ...f, openWeeks: { ...f.openWeeks, weeks: e.target.value } }))}
-                  aria-invalid={openWeeksErr ? true : undefined}
-                  aria-describedby={["event-open-weeks-today", openWeeksErr && "event-open-weeks-error"].filter(Boolean).join(" ")}
-                  className={`${inputCls}${openWeeksErr ? " !border-red-600" : ""}`}
-                />
-                <p id="event-open-weeks-today" className="text-xs text-gray-700 mt-1">{openWeeksHint(form.openWeeks, new Date(), timeZone) ?? ""}</p>
-                {/* Always mounted: an error that appears while typing is voiced (polite). */}
-                <div aria-live="polite">{openWeeksErr && <p id="event-open-weeks-error" className="text-xs text-red-700 mt-1">{openWeeksErr}</p>}</div>
-              </div>
-            )}
+            <OpenWeeksFields className="mt-4" value={form.openWeeks} onChange={(openWeeks) => setForm((f) => ({ ...f, openWeeks }))} timeZone={timeZone} />
           </fieldset>
         )}
 

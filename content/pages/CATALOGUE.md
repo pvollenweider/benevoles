@@ -16,6 +16,7 @@ Mettre en place l'événement : créneaux, règles d'inscription, questions, pub
 |---|---|---|---|---|---|---|
 | Assistant de création | Trois étapes guidées : informations, créneaux, vérification. | Organisateur | Disponible | Planning | [fiche](../guide/creer-son-premier-evenement.md#2-creer-l-evenement) | |
 | Modèles d'événement | Festival, buvette, manifestation sportive, fête de village, montage-démontage, avec postes et créneaux prêts. | Organisateur | Disponible | Planning | [fiche](../guide/creer-un-evenement.md#partir-d-un-modele) | |
+| Événement ponctuel ou activité régulière | À la création, les modèles adaptés et, pour une activité régulière, l'ouverture 6 semaines à l'avance déjà proposée. | Organisateur | Disponible | Planning | [fiche](../guide/creer-un-evenement.md#partir-d-un-modele) | 2026-12-24 |
 | Modèles d'activités régulières | Épicerie participative, distribution alimentaire, permanence d'accueil, repair café. | Organisateur | Disponible | Planning | [fiche](../guide/permanences-recurrentes.md#partir-d-un-exemple) | |
 | Page blanche | Créer un événement de zéro, toujours d'abord en brouillon. | Organisateur | Disponible | Planning | [fiche](../guide/creer-un-evenement.md#page-blanche) | |
 | Duplication avec choix | Copier une édition en décalant toutes les dates ; créneaux, messages, pages et responsables cochés au choix. | Organisateur | Disponible | Planning | [fiche](../guide/dupliquer-un-evenement.md) | |

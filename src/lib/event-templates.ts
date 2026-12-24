@@ -183,6 +183,14 @@ EVENT_TEMPLATES.push(
   },
 )
 
+/** The two starting points of the new-event page (#1918). Never stored: they only choose what is proposed. */
+export type EventStart = "one_off" | "regular"
+
+/** The templates proposed for a starting point: recurring permanences are the regular ones. */
+export function templatesFor(start: EventStart): EventTemplate[] {
+  return EVENT_TEMPLATES.filter((t) => Boolean(t.recurrences?.length) === (start === "regular"))
+}
+
 export function findTemplate(id: string): EventTemplate | undefined {
   return EVENT_TEMPLATES.find((t) => t.id === id)
 }

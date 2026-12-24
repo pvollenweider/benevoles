@@ -18,7 +18,14 @@ La création se fait en trois étapes, indiquées en haut de page : **1. Informa
 
 ## Partir d'un modèle
 
-En haut de la page, **Comment commencer ?** propose une page blanche ou un modèle : festival sur plusieurs jours, buvette, manifestation sportive, fête de village, montage / exploitation / démontage, et pour une activité régulière : épicerie participative, distribution alimentaire, permanence d'accueil, repair café (voir [Permanences récurrentes](permanences-recurrentes.md)). Un modèle n'est qu'un événement déjà rempli : choisissez-le, donnez un titre et la date du premier jour, et le brouillon est créé avec ses postes et ses créneaux (la liste de ce qui sera créé est affichée avant). Vous arrivez sur ses créneaux : horaires, effectifs et postes sont des points de départ, chacun se modifie ou se supprime comme d'habitude. Rien n'est publié.
+En haut de la page, **Que préparez-vous ?** propose deux points de départ :
+
+- **Événement ponctuel** (choisi d'avance) : une fête, un festival, une course. Modèles proposés : festival sur plusieurs jours, buvette, manifestation sportive, fête de village, montage / exploitation / démontage.
+- **Activité régulière** : une saison ou toute l'année. Modèles proposés : épicerie participative, distribution alimentaire, permanence d'accueil, repair café (voir [Permanences récurrentes](permanences-recurrentes.md)). La case **Ouvrir les créneaux au fil des semaines** est déjà cochée, avec 6 semaines à l'avance : gardez-la, changez le nombre ou décochez-la (voir [Ouvrir les créneaux au fil des semaines](ouvrir-et-fermer-les-inscriptions.md#ouvrir-les-creneaux-au-fil-des-semaines)).
+
+Ce choix ne sert qu'à vous proposer les bons modèles et ce réglage. Il ne bloque rien : toutes les fonctions restent disponibles dans les deux cas.
+
+Ensuite, **Comment commencer ?** propose une page blanche ou un modèle. Un modèle n'est qu'un événement déjà rempli : choisissez-le, donnez un titre et la date du premier jour, et le brouillon est créé avec ses postes et ses créneaux (la liste de ce qui sera créé est affichée avant). Vous arrivez sur ses créneaux : horaires, effectifs et postes sont des points de départ, chacun se modifie ou se supprime comme d'habitude. Rien n'est publié.
 
 ## Page blanche
 

@@ -90,6 +90,9 @@ export async function recordRecurringPresentation(options: Options) {
   await scene("r-season", async at => {
     await at("Il part du modèle Repair café")
     await go("/admin/events/new")
+    // A regular activity (#1918); the whole year stays open, the volunteers' scene shows its months.
+    await tap(page, page.getByRole("radio", { name: /^Activité régulière/ }))
+    await tap(page, page.getByRole("checkbox", { name: "Ouvrir les créneaux au fil des semaines" }))
     await tap(page, page.getByRole("radio", { name: /^Repair café/ }))
     const details = page.getByRole("region", { name: "Repair café" })
     await details.waitFor()

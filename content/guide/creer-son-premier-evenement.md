@@ -26,9 +26,9 @@ Une fois connecté(e), la liste **Premiers pas** s'affiche en haut du tableau de
 
 ## 2. Créer l'événement
 
-**Événements**, puis **Nouvel événement**. Sous **Comment commencer ?**, choisissez un modèle (festival, buvette, fête de village…) ou **Page blanche**, puis donnez un titre et des dates. L'événement est créé en brouillon : personne ne le voit tant qu'il n'est pas publié. Voir [Créer un événement](creer-un-evenement.md).
+**Événements**, puis **Nouvel événement**. Sous **Que préparez-vous ?**, dites s'il s'agit d'un **Événement ponctuel** ou d'une **Activité régulière**. Sous **Comment commencer ?**, choisissez un modèle (festival, buvette, fête de village…) ou **Page blanche**, puis donnez un titre et des dates. L'événement est créé en brouillon : personne ne le voit tant qu'il n'est pas publié. Voir [Créer un événement](creer-un-evenement.md).
 
-![Page « Nouvel événement » avec le modèle « Fête de village » choisi : les choix Page blanche, Festival sur plusieurs jours, Buvette, Manifestation sportive, Fête de village et les autres modèles, le titre et le premier jour déjà remplis, la liste « Ce qui sera créé » poste par poste, puis le bouton « Créer le brouillon (10 créneaux) »](/doc-img/admin-new-event.png)
+![Page « Nouvel événement » avec le modèle « Fête de village » choisi : les cartes « Événement ponctuel » (choisie) et « Activité régulière », puis les choix Page blanche, Festival sur plusieurs jours, Buvette, Manifestation sportive, Fête de village et Montage, exploitation, démontage, le titre et le premier jour déjà remplis, la liste « Ce qui sera créé » poste par poste, puis le bouton « Créer le brouillon (10 créneaux) »](/doc-img/admin-new-event.png)
 
 ## 3. Poser les postes et les créneaux
 
