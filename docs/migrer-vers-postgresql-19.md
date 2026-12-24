@@ -84,10 +84,10 @@ Démarrez la nouvelle base **seule**. L'application créerait sinon ses tables, 
 
 ```bash
 MIGRATION_POSTGRESQL_19=1 docker compose up -d --wait postgres
-docker compose exec -T postgres psql -U benevoles -v ON_ERROR_STOP=1 --single-transaction -q benevoles < /srv/avant-postgresql-19.sql && echo "Chargement terminé"
+docker compose exec -T postgres psql -U benevoles -v ON_ERROR_STOP=1 --single-transaction -q benevoles < /srv/avant-postgresql-19.sql > /dev/null && echo "Chargement terminé"
 ```
 
-Attendez « Chargement terminé ». Comparez ensuite avec l'ancienne base :
+Attendez « Chargement terminé ». En cas d'erreur, rien n'est chargé à moitié : tout se fait en une seule fois ou pas du tout. Comparez ensuite avec l'ancienne base :
 
 ```bash
 docker compose exec -T postgres psql -U benevoles -At benevoles < /srv/compter.sql > /srv/lignes-apres.txt

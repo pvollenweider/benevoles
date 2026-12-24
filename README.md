@@ -84,7 +84,7 @@ Cette liste est volontairement courte. La présentation publique, par besoins, e
 | Couche | Technologie |
 |--------|-------------|
 | Framework | Next.js 16 (App Router, React 19) |
-| Base de données | PostgreSQL 16 + Prisma 7 |
+| Base de données | PostgreSQL 19 + Prisma 7 |
 | Auth | NextAuth v5 (credentials) |
 | Email | Nodemailer (SMTP configurable) |
 | Notifications push | Web Push (VAPID, optionnel) |
