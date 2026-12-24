@@ -28,6 +28,9 @@ WORKDIR /app
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+# COPY keeps the checkout's permissions: made under « umask 077 », its files would be unreadable to
+# the user that runs the application.
+RUN find . -path ./node_modules -prune -o -exec chmod a+rX {} +
 # doc-lastmod.json n'existe que si deploy.yml l'a écrit : sans lui, un objet vide (pas de lastmod
 # dans le sitemap) plutôt qu'un COPY qui échoue dans l'étape runner.
 RUN [ -f doc-lastmod.json ] || echo '{}' > doc-lastmod.json

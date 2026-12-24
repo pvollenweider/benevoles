@@ -36,13 +36,13 @@ Toutes les commandes `docker compose` de ce guide se lancent depuis ce dossier.
 Les réglages vont dans un fichier `.env` à côté de `docker-compose.yml` : Docker Compose le lit tout seul. D'abord les quatre secrets, tirés au hasard :
 
 ```bash
-umask 077
-cat > .env <<EOF
+( umask 077; cat > .env <<EOF
 POSTGRES_PASSWORD=$(openssl rand -hex 32)
 AUTH_SECRET=$(openssl rand -base64 48)
 TOKEN_ENCRYPTION_KEY=$(openssl rand -base64 32)
 CRON_SECRET=$(openssl rand -base64 32)
 EOF
+)
 ```
 
 Puis ouvrir `.env` avec un éditeur et y ajouter ces lignes, en remplaçant les valeurs d'exemple :

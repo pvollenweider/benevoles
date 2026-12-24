@@ -40,13 +40,13 @@ Pour installer une instance pas à pas (image publiée, HTTPS avec un sous-domai
 Nouvelle installation : placer les secrets dans un fichier `.env` à côté de `docker-compose.yml` (lu par Compose, à ne jamais commiter), puis lancer la stack.
 
 ```bash
-umask 077
-cat > .env <<EOF
+( umask 077; cat > .env <<EOF
 POSTGRES_PASSWORD=$(openssl rand -hex 32)
 AUTH_SECRET=$(openssl rand -base64 48)
 TOKEN_ENCRYPTION_KEY=$(openssl rand -base64 32)
 CRON_SECRET=$(openssl rand -base64 32)
 EOF
+)
 docker compose up -d
 ```
 

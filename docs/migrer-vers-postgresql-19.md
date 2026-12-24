@@ -41,8 +41,7 @@ Seule la base reste allumée, pour que plus rien ne s'écrive pendant la copie :
 
 ```bash
 docker compose stop cron app
-umask 077
-docker compose exec -T postgres pg_dump -U benevoles benevoles > /srv/avant-postgresql-19.sql
+( umask 077; docker compose exec -T postgres pg_dump -U benevoles benevoles > /srv/avant-postgresql-19.sql )
 tail -n 5 /srv/avant-postgresql-19.sql | grep "PostgreSQL database dump complete"
 ```
 
