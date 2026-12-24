@@ -6,6 +6,22 @@ Un tableau partagé avec une ligne par créneau, et un groupe de discussion pour
 - [Voir les fonctionnalités](FEATURES.md)
 - [Demander un espace](/inscription)
 
+## Tableur, sondage de dates ou outil dédié : le tableau
+
+Un tableur partagé suffit à une petite équipe qui se connaît. Un sondage de dates sert à trouver un jour commun, pas à remplir des postes. Un outil dédié devient utile quand il y a plusieurs postes, des places limitées et des personnes à relancer.
+
+| | Tableur et groupe | Sondage de dates | Outil dédié |
+|---|---|---|---|
+| Fait pour | Noter qui fait quoi | Trouver une date | Remplir des postes et des créneaux |
+| Places limitées par créneau | À compter soi-même | Selon l'outil | Oui, une place prise n'est plus proposée |
+| Plusieurs postes à la même heure | Oui, à la main | Peu pratique | Oui |
+| Rappels avant le créneau | À écrire soi-même | Selon l'outil | Par email, tout seuls |
+| Quelqu'un se désiste | Il faut lire le message et corriger | Vote à refaire | La place se libère et vous êtes prévenu |
+| Email et téléphone des bénévoles | Visibles par tous ceux qui ont accès | Selon l'outil | Cachés aux autres bénévoles |
+| Feuilles pour le jour J | À mettre en page | Non prévu | Par jour, par poste ou par bénévole |
+
+La dernière colonne décrit ce que fait benevol.app.
+
 ## Ce que la combinaison fait bien
 
 - **Rien à apprendre.** Tout le monde sait ouvrir un tableur, et le groupe est déjà sur le téléphone de chacun.

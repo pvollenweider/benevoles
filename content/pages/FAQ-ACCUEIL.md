@@ -14,9 +14,9 @@ Vous partagez le lien de l'événement : par email, sur les réseaux de l'associ
 
 Un email de confirmation avec un lien personnel, pour retrouver ses créneaux, les ajouter à son calendrier ou en annuler un, jusqu'au début du créneau ou jusqu'au délai fixé par l'organisation. Les rappels partent environ deux jours avant, la veille, puis quelques heures avant le premier créneau du jour. Plusieurs créneaux le même jour pour un même événement tiennent dans un seul rappel.
 
-### Ça marche sur téléphone ?
+### Faut-il créer un compte ou installer une application ?
 
-Oui. La page d'inscription est pensée d'abord pour le téléphone : le planning s'affiche en frise ou en liste, plus confortable sur un petit écran. L'administration s'ouvre aussi sur téléphone, avec une page du jour J faite pour lui, mais se prépare plus confortablement sur ordinateur.
+Non. Le bénévole ouvre le lien de l'événement dans son navigateur, choisit ses créneaux, puis donne son nom et son email. La page est pensée d'abord pour le téléphone, avec un planning en frise ou en liste. L'administration, elle, demande un compte ; elle s'ouvre aussi sur téléphone, avec une page faite pour le jour J, mais se prépare plus confortablement sur ordinateur.
 
 ### Où sont les données ?
 

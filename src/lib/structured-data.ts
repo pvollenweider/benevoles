@@ -19,6 +19,8 @@ import { contactEmail, isHostedService, siteDomain } from "@/lib/site"
 export const REPOSITORY_URL = "https://github.com/pvollenweider/benevoles"
 /** The hosted service's YouTube channel (its tutorials): the publisher's sameAs on that service only. */
 export const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@benevolapp"
+/** The hosted service's entry in a software directory: tells it apart from products with a close name. */
+export const GETAPP_URL = "https://www.getapp.fr/software/2408397/benevol-app"
 /** The public contact address (#760): null when the instance has none (src/lib/site.ts). */
 export const CONTACT_EMAIL = contactEmail()
 export const LICENSE_URL = "https://www.gnu.org/licenses/agpl-3.0.html"
@@ -54,7 +56,7 @@ export function organizationNode(base: string, hosted: boolean = isHostedService
     ...(CONTACT_EMAIL
       ? { email: CONTACT_EMAIL, contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: CONTACT_EMAIL, availableLanguage: "fr" } }
       : {}),
-    sameAs: hosted ? [REPOSITORY_URL, YOUTUBE_CHANNEL_URL] : [REPOSITORY_URL],
+    sameAs: hosted ? [REPOSITORY_URL, YOUTUBE_CHANNEL_URL, GETAPP_URL] : [REPOSITORY_URL],
   }
 }
 

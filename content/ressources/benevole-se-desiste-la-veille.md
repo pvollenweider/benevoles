@@ -1,9 +1,11 @@
 ---
 title: Un bénévole se désiste la veille : que faire ?
 summary: Un bénévole annule au dernier moment ? Trois questions à se poser, un message qui obtient une réponse, et quoi préparer avant.
-updated: 2026-11-06
+updated: 2026-12-24
 order: 1
 ---
+
+Quand un bénévole se désiste la veille, vérifiez d'abord si le poste tient sans lui ou si le créneau peut bouger. S'il faut vraiment quelqu'un, écrivez à une personne précise, par son prénom, avec l'heure, le lieu et l'heure limite de réponse, plutôt qu'à tout le groupe.
 
 Vendredi, 21 h. La fête du village est demain, et Julien écrit qu'il a de la fièvre : il ne tiendra pas la buvette de 14 h. Le premier réflexe, c'est d'envoyer un message à tout le groupe. C'est rarement le meilleur.
 

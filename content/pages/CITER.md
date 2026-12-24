@@ -12,7 +12,7 @@ Ce nom désigne le logiciel et le service hébergé à l'adresse benevol.app. Un
 
 ### À ne pas confondre
 
-benevol.app est un logiciel libre qui aide les associations à organiser le planning de leurs bénévoles. Il est indépendant de benevol Suisse, l'organisation faîtière de services régionaux de bénévolat, et de sa plateforme d'annonces benevol-jobs.ch.
+benevol.app est un logiciel libre qui aide les associations à organiser le planning de leurs bénévoles. Il est indépendant de benevol Suisse, l'organisation faîtière de services régionaux de bénévolat, et de sa plateforme d'annonces benevol-jobs.ch. Il n'a pas non plus de lien avec BenevolApp (benevolapp.fr), un logiciel de gestion d'associations.
 
 ## Des descriptions à reprendre
 
