@@ -847,7 +847,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
         )}
 
         {isEdit && (
-          <div className="flex items-start gap-3">
+          <div className="flex items-start gap-2">
             <input
               id="event-team-notes"
               type="checkbox"

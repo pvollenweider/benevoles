@@ -9,6 +9,8 @@ import { prisma } from "@/lib/prisma"
 import { getOrgClient } from "@/lib/prisma-org"
 import { registrationToken } from "@/lib/token-vault"
 import { loadAdminTeamNotes } from "@/lib/team-notes-server"
+import { runMemberErasure } from "@/lib/member-erasure-transaction"
+import { runMemberMerge } from "@/lib/member-merge-transaction"
 import { DELETE, GET, POST } from "@/app/api/public/registrations/[token]/team-notes/route"
 
 const url = process.env.DATABASE_URL
@@ -101,6 +103,17 @@ describe.skipIf(!url)("notes between teams on Postgres (#1928)", () => {
     expect(await (await call("Marc", "GET")).json()).toEqual({ available: false })
     expect((await call("Lea", "POST", { shiftId: shifts.hier, text: "encore" })).status).toBe(409)
     expect((await call("Lea", "DELETE", { noteId: id })).status).toBe(200)
+    expect(await prisma.teamNote.count({ where: { id } })).toBe(0)
+  })
+
+  it("follows the author through a merge, and goes with their data on an erasure", async () => {
+    const actor = { type: "admin", id: "adm" } as const
+    const person = async (firstName: string) => (await prisma.volunteer.create({ data: { organizationId: orgId, firstName, lastName: "Fusion" } })).id
+    const [keep, absorb] = [await person("Garde"), await person("Absorbe")]
+    const { id } = await prisma.teamNote.create({ data: { eventId, shiftId: shifts.bar, volunteerId: absorb, text: "Fût changé." } })
+    await runMemberMerge(getOrgClient(orgId), orgId, actor, keep, absorb, {})
+    expect(await prisma.teamNote.findUnique({ where: { id }, select: { volunteerId: true } })).toEqual({ volunteerId: keep })
+    await runMemberErasure(getOrgClient(orgId), orgId, actor, keep)
     expect(await prisma.teamNote.count({ where: { id } })).toBe(0)
   })
 })

@@ -49,7 +49,7 @@ Dans un événement organisé par secteurs, le champ **Secteur**, au-dessus de l
 
 ## Mots entre équipes
 
-Dans une permanence, les équipes se suivent sans toujours se croiser. Avec les mots entre équipes, un bénévole laisse une info pratique à ceux qui viennent après lui sur le même poste, depuis sa page **Mes inscriptions**.
+Dans une permanence, les équipes se suivent sans toujours se croiser. Avec les mots entre équipes, un bénévole laisse une info pratique à l'équipe suivante du même poste, depuis sa page **Mes inscriptions**.
 
 Pour les activer, ouvrez l'onglet **Paramètres** de l'événement, page **Informations**, et cochez **Mots entre équipes**. C'est décoché au départ.
 
