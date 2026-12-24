@@ -11,6 +11,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ## [Unreleased]
 
+### ⚠ Action requise pour les installations existantes
+
+- **PostgreSQL 19 dans `docker-compose.yml`** : la base d'une installation existante, en PostgreSQL 16, doit être copiée une fois avant la mise à jour. Suivre [Passer une installation existante à PostgreSQL 19](docs/migrer-vers-postgresql-19.md). Une mise à jour faite sans cette procédure ne perd rien : PostgreSQL refuse de démarrer et renvoie à cette page. Le service benevol.app et les nouvelles installations ne sont pas concernés.
+
 ### Modifié
 
 - **Pages publiques plus directes** : un tableau compare tableur, sondage de dates et outil dédié ; un guide pratique explique comment faire le planning des bénévoles d'une fête de village ; le guide sur le désistement commence par la réponse ; l'accueil répond à la question du compte et de l'application ; la page Fonctionnalités raccourcit ses points les plus longs et dit plus complètement ce que l'outil ne fait pas. Les séries, absences et passations n'y portent plus la mention « bêta », comme ailleurs.

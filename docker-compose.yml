@@ -12,14 +12,25 @@ name: benevoles
 
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:19-alpine
     restart: unless-stopped
+    # Refuses to start on a new, empty volume while the PostgreSQL 16 one still holds data: the
+    # site would open without any of it. See docs/migrer-vers-postgresql-19.md.
+    entrypoint: ["sh", "/compose-postgres-guard.sh"]
+    command: ["postgres"]
     environment:
       POSTGRES_DB: benevoles
       POSTGRES_USER: benevoles
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD est requis, voir docs/deploiement.md}
+      # One folder per major version, inside the volume.
+      PGDATA: /var/lib/postgresql/19/docker
+      # Set to 1 for one command of the migration only, never in .env.
+      MIGRATION_POSTGRESQL_19: ${MIGRATION_POSTGRESQL_19:-}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres19_data:/var/lib/postgresql
+      # The PostgreSQL 16 volume, read-only: never written nor deleted by this file.
+      - postgres_data:/ancien-postgresql-16:ro
+      - ./scripts/compose-postgres-guard.sh:/compose-postgres-guard.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U benevoles"]
       interval: 5s
@@ -119,4 +130,6 @@ services:
         condition: service_healthy
 
 volumes:
+  postgres19_data:
+  # PostgreSQL 16, before version 3.0.0: kept so that going back stays possible.
   postgres_data:

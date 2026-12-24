@@ -232,7 +232,7 @@ La page « Exploitant de cette instance » (`/legal/exploitant`) remplace les pa
 
 ## Base de données
 
-Le fichier Compose lance PostgreSQL 16 avec un volume nommé, `benevoles_postgres_data`. Il contient toutes les données : **ne jamais lancer `docker compose down -v`** sur une installation en service, l'option `-v` supprime ce volume.
+Le fichier Compose lance PostgreSQL 19 avec un volume nommé, `benevoles_postgres19_data` (avant la version 3.0.0 : PostgreSQL 16 et `benevoles_postgres_data`, voir [Passer à PostgreSQL 19](migrer-vers-postgresql-19.md)). Il contient toutes les données : **ne jamais lancer `docker compose down -v`** sur une installation en service, l'option `-v` supprime ce volume.
 
 - Les migrations (changements de structure de la base) s'appliquent au démarrage de l'application.
 - `POSTGRES_PASSWORD` n'est lu qu'à la création du volume. Le changer ensuite dans `.env` ne change pas le mot de passe de la base existante, et l'application ne s'y connecte plus : la marche à suivre est dans [deploiement.md](deploiement.md#mettre-à-jour-une-installation-compose-existante).
@@ -328,6 +328,8 @@ gpg --batch --pinentry-mode loopback --passphrase-file /root/phrase-sauvegarde \
 ## Mise à jour
 
 Le service `cron` prévient les super admins par email quand une nouvelle version est publiée, et la page **Santé du service** l'affiche.
+
+> **Vers la 3.0.0 depuis une version 2.x**, ne suivez pas les étapes ci-dessous : la base doit être copiée. Suivez [Passer une installation existante à PostgreSQL 19](migrer-vers-postgresql-19.md).
 
 1. Lire la section de la version visée dans le [CHANGELOG](../CHANGELOG.md), et dans [deploiement.md](deploiement.md) les sections « Mise à jour depuis… » qui séparent votre version de la nouvelle : elles disent si une action est requise avant.
 2. Sauvegarder : `sh /srv/sauvegarde.sh`. C'est le seul retour arrière.
