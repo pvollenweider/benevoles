@@ -87,6 +87,7 @@ export default async function EditEventPage({ params, searchParams }: { params: 
     registrationClosesAt: utcToLocalInput(event.registrationClosesAt, timeZone),
     openWeeks: openWeeksFormFrom(event.openWeeksAhead),
     seriesReminderDefault: parseSeriesReminderMode(event.seriesReminderDefault) ?? "none",
+    minimumAlertDays: event.minimumAlertDays,
     accentColorKey: event.accentColorKey,
     publicShiftView: shiftViewSetting(event.publicShiftView),
     overlapsAllowed: event.overlapsAllowed,

@@ -793,7 +793,7 @@ function OptionsDialog({ eventId, target, onClose }: { eventId: string; target: 
       .then((data) => {
         if (!live) return
         const options = (data?.options ?? []) as DraftOption[]
-        const away = data?.absence ? data.absence.replace(/[.\s]+$/, "") : null
+        const away = data?.absence ? data.absence.trimEnd().replace(/\.$/, "") : null
         setAbsence(away)
         setItems(options.map((option) => ({ option, added: false, acked: false, ackError: false, error: null })))
         const count = options.length === 0 ? `Aucun créneau le ${day}.` : `${plural(options.length, "créneau", "créneaux")} le ${day}.`

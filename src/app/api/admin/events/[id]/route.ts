@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { MINIMUM_ALERT_MAX_DAYS, MINIMUM_ALERT_MIN_DAYS } from "@/lib/minimum-alert"
 import { SERIES_REMINDER_CHOICES } from "@/lib/series-reminders"
 import { canPublish, PUBLICATION_PENDING_ERROR } from "@/lib/org-approval"
 import { NextResponse } from "next/server"
@@ -55,6 +56,8 @@ const schema = z.object({
   openWeeksAhead: z.number().int().min(OPEN_WEEKS_MIN).max(OPEN_WEEKS_MAX).nullable().optional(),
   // Reminders of series dates (#1933): the event default, a person's own choice wins.
   seriesReminderDefault: z.enum(SERIES_REMINDER_CHOICES).optional(),
+  /** Alert under the minimum (#1924): 1 to 3 days before each shift, or null for none. */
+  minimumAlertDays: z.number().int().min(MINIMUM_ALERT_MIN_DAYS).max(MINIMUM_ALERT_MAX_DAYS).nullable().optional(),
   showSchedule: showScheduleSchema.optional(),
   reminderMessage: z.string().max(2000).optional().nullable(),
   remindersEnabled: z.boolean().optional(),
@@ -112,7 +115,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   const owned = await db.event.findFirst({
     where: { id },
-    select: { id: true, title: true, publicStatus: true, isListed: true, startDate: true, endDate: true, publicInstructions: true, remindersEnabled: true, requirePhone: true, requireEmailConfirmation: true, shiftRosterEnabled: true, publicShiftView: true, overlapsAllowed: true, cancelDeadlineDays: true, cancelDeadlineHours: true, registrationsOpen: true, registrationOpensAt: true, registrationClosesAt: true, openWeeksAhead: true, seriesReminderDefault: true, organization: { select: { timeZone: true, publicationApprovedAt: true } } },
+    select: { id: true, title: true, publicStatus: true, isListed: true, startDate: true, endDate: true, publicInstructions: true, remindersEnabled: true, requirePhone: true, requireEmailConfirmation: true, shiftRosterEnabled: true, publicShiftView: true, overlapsAllowed: true, cancelDeadlineDays: true, cancelDeadlineHours: true, registrationsOpen: true, registrationOpensAt: true, registrationClosesAt: true, openWeeksAhead: true, seriesReminderDefault: true, minimumAlertDays: true, organization: { select: { timeZone: true, publicationApprovedAt: true } } },
   })
   if (!owned) return notFoundResponse()
 
@@ -196,6 +199,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       "registrationClosesAt",
       "openWeeksAhead",
       "seriesReminderDefault",
+      "minimumAlertDays",
     ])
     if (eventChanges) {
       const statusChangedTo = eventChanges.publicStatus?.to

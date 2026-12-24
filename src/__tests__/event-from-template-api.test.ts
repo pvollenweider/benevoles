@@ -55,6 +55,16 @@ describe("POST /api/admin/events/from-template", () => {
     expect(data.slug).toMatch(/^course-populaire-\d+$/)
   })
 
+  it("stores the window proposed for a regular activity (#1918), none otherwise, and refuses an invalid one", async () => {
+    const { POST } = await import("@/app/api/admin/events/from-template/route")
+    expect((await POST(post({ templateId: "buvette", startDate: "2026-08-01", openWeeksAhead: 6 }))).status).toBe(201)
+    expect(create.mock.calls[0][0].data.openWeeksAhead).toBe(6)
+    expect((await POST(post({ templateId: "buvette", startDate: "2026-08-01" }))).status).toBe(201)
+    expect(create.mock.calls[1][0].data.openWeeksAhead).toBeNull()
+    expect((await POST(post({ templateId: "buvette", startDate: "2026-08-01", openWeeksAhead: 53 }))).status).toBe(400)
+    expect(create).toHaveBeenCalledTimes(2)
+  })
+
   it("refuses an unknown template or a bad date without creating anything", async () => {
     const { POST } = await import("@/app/api/admin/events/from-template/route")
     expect((await POST(post({ templateId: "gala", startDate: "2026-09-12" }))).status).toBe(400)
