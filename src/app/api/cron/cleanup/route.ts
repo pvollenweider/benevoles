@@ -251,6 +251,11 @@ async function run(req: Request) {
     where: { answeredOn: { lt: daysAgo(now, RETENTION_DAYS.videoFeedback) } },
   }), NONE)
 
+  // --- 6c bis. Notes between teams (#1928), past their retention window ---
+  const deletedTeamNotes = await step("team_notes", () => prisma.teamNote.deleteMany({
+    where: { createdAt: { lt: daysAgo(now, RETENTION_DAYS.teamNote) } },
+  }), NONE)
+
   // --- 6d. Self-service sign-up requests (#810): confirmed or not, gone after their window ---
   const deletedSignupRequests = await step("signup_requests", () => prisma.signupRequest.deleteMany({
     where: { createdAt: { lt: daysAgo(now, RETENTION_DAYS.signupRequest) } },
@@ -404,6 +409,7 @@ async function run(req: Request) {
       limitHits: deletedLimitHits.count,
       sendBatches: deletedBatches.count,
       videoFeedback: deletedVideoFeedback.count,
+    teamNotes: deletedTeamNotes.count,
       signupRequests: deletedSignupRequests.count,
       signupBlocks: deletedSignupBlocks.count,
       operatorLogs: deletedOperatorLogs.count,

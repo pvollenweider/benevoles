@@ -252,6 +252,8 @@ export async function runMemberMerge(
     await tx.registrationSeries.updateMany({ where: { volunteerId: absorbId }, data: { volunteerId: keepId } })
     // Declared absences (#1923): the same person, so they still apply to the kept record.
     await tx.volunteerAbsence.updateMany({ where: { volunteerId: absorbId }, data: { volunteerId: keepId } })
+    // Notes between teams (#1928): the same person wrote them.
+    await tx.teamNote.updateMany({ where: { volunteerId: absorbId }, data: { volunteerId: keepId } })
     // Handovers of a series (#1923, lot 5d): a live one between the two records would hand the
     // series to its own holder, so it ends; the others follow the kept record on both sides.
     // A live one addressed to either record's address ends too: one to the absorbed address would

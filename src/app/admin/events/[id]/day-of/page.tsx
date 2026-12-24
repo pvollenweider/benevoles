@@ -11,6 +11,8 @@ import { hasLevel } from "@/lib/permissions"
 import { listEventFrontDeskAccesses } from "@/lib/front-desk-access"
 import FrontDeskAccessPanel from "@/components/admin/FrontDeskAccessPanel"
 import { loadDayOf } from "@/lib/day-of-load"
+import TeamNotesPanel from "@/components/admin/TeamNotesPanel"
+import { loadAdminTeamNotes } from "@/lib/team-notes-server"
 import DayOfBoard from "@/components/admin/DayOfBoard"
 import HelpLink from "@/components/admin/HelpLink"
 import { statusBoxClass } from "@/lib/status-message"
@@ -49,6 +51,11 @@ export default async function DayOfPage({ params, searchParams }: { params: Prom
     orderBy: { roleName: "asc" },
   })
   const base = `/admin/events/${event.id}`
+  // Notes between teams (#1928): shown while the setting is on, and as long as some are left to delete.
+  const [notesSetting, teamNotes] = await Promise.all([
+    ctx.db.event.findFirst({ where: { id }, select: { teamNotesEnabled: true } }),
+    loadAdminTeamNotes(ctx.db, id, sector.shiftWhere, now),
+  ])
   const sectorValue = sectorFilterValue(sector.filter)
   const eventDay = isEventDay({ startDate: event.startDate.toISOString(), endDate: event.endDate.toISOString() }, now, timeZone)
   // « Accès accueil » (#1142): owners only, at the bottom of the page. Organisers see the page as before.
@@ -99,6 +106,10 @@ export default async function DayOfPage({ params, searchParams }: { params: Prom
         eventDays={{ start: event.startDate.toISOString().slice(0, 10), end: event.endDate.toISOString().slice(0, 10) }}
         activeSectorIds={sector.options.filter((o) => o.value && o.value !== "autres").map((o) => o.value)}
       />
+
+      {(notesSetting?.teamNotesEnabled || teamNotes.length > 0) && (
+        <TeamNotesPanel key={`notes-${sectorValue}`} eventId={event.id} initialNotes={teamNotes} timeZone={timeZone} />
+      )}
 
       {owner && <FrontDeskAccessPanel eventId={event.id} initialAccesses={frontDeskAccesses} />}
 

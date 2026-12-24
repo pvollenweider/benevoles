@@ -26,6 +26,7 @@ import CalendarSubscribeCard from "@/components/public/CalendarSubscribeCard"
 import { calendarCard, type CalendarFeedUrls } from "@/lib/calendar-card-copy"
 import MyAnswersCard from "@/components/public/MyAnswersCard"
 import ShiftRosterCard, { type RosterData } from "@/components/public/ShiftRosterCard"
+import TeamNotesCard from "@/components/public/TeamNotesCard"
 import ShiftSwapsCard from "@/components/public/ShiftSwapsCard"
 import MyWorkloadCard from "@/components/public/MyWorkloadCard"
 import MyWorkloadLimits from "@/components/public/MyWorkloadLimits"
@@ -732,6 +733,9 @@ export default function MyRegistrationPage() {
             </div>
           )}
         </section>
+
+        {/* Notes between teams (#1928): renders nothing while the event has them off. */}
+        <TeamNotesCard token={token} timeZone={data.timeZone ?? APP_TIME_ZONE} refreshKey={swapsKey} />
 
         {/* Shift swaps (#1174): renders nothing while the event has none and the person no request. */}
         <ShiftSwapsCard token={token} timeZone={data.timeZone ?? APP_TIME_ZONE} onShiftsChanged={reloadPage} refreshKey={swapsKey} />

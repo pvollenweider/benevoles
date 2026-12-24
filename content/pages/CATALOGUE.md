@@ -186,6 +186,7 @@ La page personnelle du bénévole, les rappels et les messages de l'organisation
 |---|---|---|---|---|---|---|
 | Page « Mes inscriptions » | Tous ses créneaux à venir, leur état, les infos pratiques et les actions possibles. | Bénévole | Disponible | Inscription | [fiche](../guide/ma-page-personnelle.md) | |
 | Venir chaque semaine | Depuis le formulaire d'inscription ou sa page, s'inscrire à toutes les dates d'une permanence d'un coup, voir ses dates dans une seule carte, en annuler une, ou arrêter. | Bénévole | Disponible | Inscription | [fiche](../guide/ma-page-personnelle.md#venir-chaque-semaine) | 2026-12-22 |
+| Les mots de l'équipe | Laisser une info pratique aux prochaines personnes du même poste, et lire celles des équipes d'avant. | Bénévole | Option | Inscription | [fiche](../guide/ma-page-personnelle.md#les-mots-de-l-equipe) | 2026-12-26 |
 | Tous mes créneaux | La liste de ses créneaux, chacun avec son lieu de rendez-vous, sa consigne et sa personne de contact. | Bénévole | Disponible | Inscription | [fiche](../guide/ma-page-personnelle.md#tous-mes-creneaux) | |
 | « Avant ta mission » | En tête de page, le prochain créneau avec lieu, contact, consignes et pages à lire. | Bénévole | Disponible | Inscription | [fiche](../guide/ma-page-personnelle.md#avant-ta-mission) | |
 | Responsable nommé | « Responsable du poste : … » sur la page personnelle, dans les rappels et le planning imprimé. | Bénévole | Option | Inscription | [fiche](../guide/ma-page-personnelle.md#avant-ta-mission) | |
@@ -305,6 +306,7 @@ Pointage, responsables, documents de terrain, puis bilans et archivage.
 | Présent, absent, parti | Quatre états notés en un geste, mis à jour sur tous les téléphones. | Organisateur | Disponible | Suivi | [fiche](../guide/presences-le-jour-j.md) | |
 | Appeler un bénévole | Le numéro se touche directement depuis la page. | Organisateur | Disponible | Suivi | [fiche](../guide/presences-le-jour-j.md) | |
 | Ajouter un besoin | Un créneau imprévu créé sur place, proposé aux inscrits du jour par email et notification. | Organisateur | Disponible | Suivi | [fiche](../guide/presences-le-jour-j.md#ajouter-un-besoin) | |
+| Mots entre équipes | Les bénévoles d'un poste se laissent un mot d'un créneau à l'autre ; l'organisation les lit et peut en supprimer. Effacés après 90 jours. | Organisateur | Option | Suivi | [fiche](../guide/presences-le-jour-j.md#mots-entre-equipes) | 2026-12-26 |
 | Présences depuis les inscriptions | Marquer présents ou annuler la présence en groupe. | Organisateur | Disponible | Suivi | [fiche](../guide/presences-le-jour-j.md#depuis-les-inscriptions) | |
 
 ### Accueil et responsables

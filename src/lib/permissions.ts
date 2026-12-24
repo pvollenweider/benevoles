@@ -199,6 +199,7 @@ export const PERMISSIONS: Record<string, Partial<Record<Method, Level>>> = {
   // #1923, lot 5c: an absence reaches every event of the organisation.
   "members/[id]/absences": { GET: "organizer", POST: "organizer" },
   "members/[id]/absences/[absenceId]": { DELETE: "organizer" },
+  "events/[id]/team-notes/[noteId]": { DELETE: "organizer" },
   // Merge (#600) is irreversible and touches every event: owner only. Organizers can see
   // duplicates (#599, the members list) but not merge them.
   "members/[id]/merge-preview": { POST: "owner" },

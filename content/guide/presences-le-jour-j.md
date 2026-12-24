@@ -47,6 +47,20 @@ La page reste accessible en dehors des dates, par exemple depuis un favori enreg
 
 Dans un événement organisé par secteurs, le champ **Secteur**, au-dessus de la recherche, limite la page aux postes d'un secteur, ou à « Autres postes » : pratique quand chaque responsable suit son secteur sur son téléphone. La mise à jour automatique garde ce choix, et les liens du bas aussi. Le choix figure dans l'adresse de la page, à garder en favori.
 
+## Mots entre équipes
+
+Dans une permanence, les équipes se suivent sans toujours se croiser. Avec les mots entre équipes, un bénévole laisse une info pratique à ceux qui viennent après lui sur le même poste, depuis sa page **Mes inscriptions**.
+
+Pour les activer, ouvrez l'onglet **Paramètres** de l'événement, page **Informations**, et cochez **Mots entre équipes**. C'est décoché au départ.
+
+- **Qui lit** : les bénévoles confirmés sur le poste, avant leur créneau et jusqu'à 7 jours après, et les organisateurs. Si vos inscriptions sont ouvertes à tous, toute personne qui obtient une place confirmée sur le poste lit donc ses mots.
+- **Qui écrit** : un bénévole confirmé, dès le début de son créneau et jusqu'à 7 jours après.
+- **Vous** les lisez en bas de la page **Jour J**, par poste, et pouvez en supprimer un à tout moment. Le journal de l'événement note la suppression, jamais le texte.
+
+Chaque mot est effacé après 90 jours. Aucun email ne part : les mots se lisent quand on vient. Si vous décochez le réglage, les bénévoles ne les voient plus ; ceux qui restent sont encore dans **Jour J**, où vous pouvez les supprimer.
+
+Une copie de l'événement garde ce réglage si vous reprenez ses paramètres, jamais les mots.
+
 ## Depuis les inscriptions
 
 Sans terminal ni badge : dans les [inscriptions](suivre-les-inscriptions.md), sélectionnez les lignes des personnes arrivées et cliquez **Marquer présents**. Un badge **Présent** apparaît sur la ligne, le compteur « N présents sur M inscrits » se met à jour, et l'action est notée dans le journal. **Annuler la présence** retire la marque (sélection de lignes déjà marquées). Seules les inscriptions confirmées peuvent être marquées. Si une partie de la sélection n'a pas été modifiée (déjà marquée sur un autre téléphone, ou inscription changée de créneau ou retirée entre-temps), le message qui suit l'action en donne le nombre et la raison.

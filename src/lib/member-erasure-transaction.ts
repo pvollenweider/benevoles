@@ -211,6 +211,8 @@ export async function runMemberErasure(
     await tx.eventVolunteerLimit.deleteMany({ where: { volunteerId: { in: authors } } })
     // Declared absences (#1923): dates the person gave about themselves, gone with their data.
     await tx.volunteerAbsence.deleteMany({ where: { volunteerId: { in: authors } } })
+    // Notes between teams (#1928): the texts the person wrote.
+    await tx.teamNote.deleteMany({ where: { volunteerId: { in: authors } } })
     // Dated availability (#1146): the person's own answers, with their days and ranges (cascade).
     await tx.availabilityRequest.deleteMany({ where: { volunteerId: { in: authors } } })
     // Draft assignments (#1146, lot C): the organisation's plans for the person, pending or archived.

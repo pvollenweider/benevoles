@@ -56,6 +56,9 @@ export const RETENTION_DAYS = {
    * outcome, count, no address and no content. Kept 13 months, so a season can be compared with
    * the previous one. */
   deliveryCounter: 395,
+  /** A note between the successive teams of a poste (#1928): owner decision of 2026-12-22. Long
+   * enough for a monthly rhythm to find the previous note. */
+  teamNote: 90,
   /** The operator's decisions (#810): space validated, refused, suspended, deleted, block list. */
   operatorLog: 365,
   /** One line per call of the organiser MCP connector (#1742): who, which assistant, which tool, never the answer. */
@@ -209,6 +212,15 @@ export const RETENTION: readonly RetentionEntry[] = [
     duration: `tant que l'événement existe ; les noms ne sont plus montrés après le dernier jour de l'événement ; effacé avec l'événement ou le membre, à l'effacement des données du membre, à une fusion de fiches (le choix ne passe jamais d'une fiche à l'autre) et à l'anonymisation de l'événement 3 ans après sa fin`,
     trigger: "choix du bénévole",
     mechanism: "suppression en cascade ; effacement, fusion et anonymisation le suppriment",
+    backups: inBackups,
+    public: true,
+  },
+  {
+    data: "Mots laissés entre les équipes d'un poste, sur un événement où l'organisation les a activés : texte, bénévole qui l'a écrit, créneau et date",
+    purpose: "Transmettre une information pratique à l'équipe suivante ; lus par les bénévoles confirmés sur le poste (créneau à venir ou terminé depuis moins de 7 jours) et par les organisateurs",
+    duration: `${d.teamNote} jours après leur écriture, ou avec le créneau ou l'événement`,
+    trigger: "mot laissé par un bénévole",
+    mechanism: "nettoyage quotidien (cron cleanup) ; suppression par la personne qui l'a écrit ou par un organisateur ; effacés avec les données du membre et à l'anonymisation de l'événement",
     backups: inBackups,
     public: true,
   },

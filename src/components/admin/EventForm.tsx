@@ -25,6 +25,7 @@ import type { ActionRecap } from "@/lib/action-recap"
 import { SHIFT_VIEW_SETTINGS, type ShiftViewSetting } from "@/lib/shift-view"
 import { SERIES_REMINDER_CHOICES, type SeriesReminderChoice } from "@/lib/series-reminders"
 import { MINIMUM_ALERT_CHOICES, minimumAlertDaysFrom, minimumAlertValue } from "@/lib/minimum-alert"
+import { TEAM_NOTES_SETTING_HINT, TEAM_NOTES_SETTING_LABEL } from "@/lib/team-notes-copy"
 import { SERIES_DEFAULT_HINT, seriesDefaultEveWarning } from "@/lib/registration-series-copy"
 
 type Show = { name: string; date: string; startTime: string; endTime: string }
@@ -64,6 +65,8 @@ type EventFormData = {
   seriesReminderDefault: SeriesReminderChoice
   /** Email to the organisers about shifts still below their minimum (#1924): days before, null = none. */
   minimumAlertDays: number | null
+  /** Notes between the teams of a poste (#1928): off by default. */
+  teamNotesEnabled: boolean
   /** Coordinates of the place (#191), or null. */
   latitude: number | null
   longitude: number | null
@@ -116,6 +119,7 @@ const defaultData: EventFormData = {
   openWeeks: openWeeksFormFrom(null),
   seriesReminderDefault: "none",
   minimumAlertDays: null,
+  teamNotesEnabled: false,
 }
 
 /**
@@ -839,6 +843,23 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
             <p id="event-minimum-alert-hint" className="text-xs text-gray-600 mt-1">
               Un email aux organisateurs quand un créneau n&apos;a pas encore son minimum d&apos;inscriptions confirmées. Il ne concerne que les créneaux ouverts où vous avez indiqué un minimum. Les bénévoles ne reçoivent rien.
             </p>
+          </div>
+        )}
+
+        {isEdit && (
+          <div className="flex items-start gap-3">
+            <input
+              id="event-team-notes"
+              type="checkbox"
+              aria-describedby="event-team-notes-hint"
+              checked={form.teamNotesEnabled}
+              onChange={(e) => setForm((f) => ({ ...f, teamNotesEnabled: e.target.checked }))}
+              className="mt-0.5 h-4 w-4"
+            />
+            <div>
+              <label htmlFor="event-team-notes" className="text-sm font-medium text-gray-700">{TEAM_NOTES_SETTING_LABEL}</label>
+              <p id="event-team-notes-hint" className="text-xs text-gray-600">{TEAM_NOTES_SETTING_HINT}</p>
+            </div>
           </div>
         )}
 
