@@ -13,6 +13,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Modifié
 
+- **Liens vers l'aide depuis les pages d'une organisation** : « En savoir plus » et « Navigateurs compatibles » mènent directement à l'adresse du site, sans passer par une redirection du sous-domaine. Google comptait une page redirigée de plus par organisation et par page d'aide. <!-- interne -->
 - **Analyse SonarQube locale à zéro remarque** : le texte d'absence du tableau des affectations perd son point final sans expression régulière à retour arrière. <!-- interne -->
 - **Dix vidéos refilmées** : permanences récurrentes, présentation « Des bénévoles chaque semaine », création et publication d'un événement, duplication, visibilité et dates d'inscription, archivage et suppression, documents à imprimer, secteurs, rappels, messages ciblés. Elles montrent les écrans actuels, dont « Répéter un créneau » et « Certains jours du mois ».
 - **Consignes des agents réorganisées** : `CLAUDE.md` est découpé en sections (tests, CHANGELOG, guides, release, vidéos), les règles les plus appliquées en tête, la procédure vidéo en étapes numérotées. Aucune règle ne change. <!-- interne -->
