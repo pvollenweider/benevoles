@@ -370,6 +370,13 @@ Avec Docker Compose, le préchauffage tourne de la même façon (sur l'hôte de 
 
 **Action requise avant de changer de version**, pour une installation avec `docker-compose.yml` : la base passe de PostgreSQL 16 à 19, et ses données se copient une fois. La procédure complète est dans [Passer une installation existante à PostgreSQL 19](migrer-vers-postgresql-19.md). Sans elle, PostgreSQL refuse de démarrer et le dit dans ses journaux ; les données restent intactes.
 
+Autres points, selon l'installation :
+
+- **Journal d'accès** : ajouter `/passation/* /api/public/passation/*` au filtre `@liens` du Caddyfile ([docs/auto-hebergement.md](auto-hebergement.md)), car ce lien porte un secret ; sur Kubernetes, appliquer `k8s/ingressroute-tokens.yaml`.
+- **Sonde de vie (Kubernetes)** : `k8s/deployment.yaml` appelle `/api/health/live`, qui ne lit pas la base : une panne de PostgreSQL ne redémarre plus l'application.
+- **`CRON_SECRET`** : sans lui, les tâches planifiées sont refusées partout, sauf sur le serveur de développement.
+- **Migrations** : elles ajoutent des tables, des colonnes et des index sans rien retirer, par le Job habituel (Kubernetes) ou au démarrage (Docker Compose). Aucune nouvelle variable n'est obligatoire.
+
 ## Mise à jour depuis 2.8.x
 
 Les migrations de la 2.9 ajoutent des colonnes sans rien retirer ; elles passent par le Job habituel sur Kubernetes et au démarrage de l'application avec Docker Compose.
