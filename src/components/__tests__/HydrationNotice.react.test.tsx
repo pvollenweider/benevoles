@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs"
 import { renderToString } from "react-dom/server"
 import { cleanup, render, screen } from "@testing-library/react"
 import HydrationNotice from "@/components/HydrationNotice"
+import { FooterSiteProvider } from "@/components/OrgPageFooter"
 import SignupForm from "@/components/public/signup/SignupForm"
 import { HYDRATION_NOTICE_DOC_HREF, HYDRATION_NOTICE_DOC_LABEL, HYDRATION_NOTICE_LEAD, hydrationNoticeId, hydrationNoticeText } from "@/lib/hydration-notice"
 import { loadDocUnits } from "@/lib/doc-units"
@@ -29,6 +30,16 @@ describe("HydrationNotice (#1343)", () => {
     const unit = loadDocUnits().find((u) => `/doc/${u.slug}` === HYDRATION_NOTICE_DOC_HREF)
     expect(unit?.title).toBe(HYDRATION_NOTICE_DOC_LABEL)
     expect(unit?.roles).toEqual(["admin", "benevole"])
+  })
+
+  // It is in the HTML every crawler reads: relative, it gave one redirected URL per organisation.
+  it("links to the site's address in the server HTML of an organisation's page", () => {
+    const html = renderToString(
+      <FooterSiteProvider site={{ apexBase: "https://www.benevol.app", name: "benevol.app", hosted: true }}>
+        <HydrationNotice kind="event" id="n" />
+      </FooterSiteProvider>,
+    )
+    expect(html).toContain('href="https://www.benevol.app/doc/navigateurs-compatibles"')
   })
 
   it("is gone once the page has started", () => {

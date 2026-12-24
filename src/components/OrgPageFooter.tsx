@@ -3,6 +3,7 @@
 "use client"
 
 import { createContext, useContext, type ReactNode } from "react"
+import { apexHref } from "@/lib/apex-links"
 import PublicFooter, { type FooterSite } from "./PublicFooter"
 
 /**
@@ -16,6 +17,15 @@ const FooterSiteContext = createContext<FooterSite | null>(null)
 
 export function FooterSiteProvider({ site, children }: { site: FooterSite; children: ReactNode }) {
   return <FooterSiteContext.Provider value={site}>{children}</FooterSiteContext.Provider>
+}
+
+/**
+ * The address of one of the site's own pages (/doc/..., /legal/...) from a component shown on an
+ * organisation's host too: on the site's address, never a relative link the host answers with a
+ * 308 (src/lib/apex-links.ts). Unchanged locally, or outside the provider.
+ */
+export function useApexHref(path: string): string {
+  return apexHref(path, useContext(FooterSiteContext)?.apexBase)
 }
 
 /** PublicFooter for a client page, with the server's footer site. */
