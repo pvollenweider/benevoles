@@ -23,6 +23,7 @@ const pretty = { textWrap: "pretty" } as React.CSSProperties
  * without quotation marks.
  */
 const PROSE_BASE_CLASS = `prose prose-gray dark:prose-invert max-w-none
+  prose-table:text-sm prose-td:align-top prose-th:align-bottom prose-td:hyphens-auto prose-th:hyphens-auto prose-td:wrap-anywhere prose-th:wrap-anywhere
   prose-p:text-base prose-p:leading-[1.75] prose-p:max-w-[65ch] prose-p:text-gray-700 dark:prose-p:text-gray-300
   prose-li:text-base prose-li:leading-[1.75] prose-li:max-w-[65ch] prose-li:text-gray-700 dark:prose-li:text-gray-300 prose-li:my-2
   prose-strong:text-gray-900 dark:prose-strong:text-gray-100 prose-strong:font-semibold
