@@ -15,6 +15,7 @@ const m = vi.hoisted(() => ({
 }))
 
 const videoFeedbackDeleteMany = vi.hoisted(() => vi.fn())
+const teamNoteDeleteMany = vi.hoisted(() => vi.fn())
 const limitHitDeleteMany = vi.hoisted(() => vi.fn())
 
 vi.mock("@/lib/prisma", () => {
@@ -32,7 +33,7 @@ vi.mock("@/lib/prisma", () => {
   return {
     prisma: {
       ...tx,
-      volunteer: zero, rateLimit: zero, revokedSession: zero, deliveryOutcome: zero, emailLimitHit: { deleteMany: limitHitDeleteMany }, videoFeedback: { deleteMany: videoFeedbackDeleteMany }, signupRequest: zero, signupBlock: zero, operatorLog: zero, notificationDeliveryCount: zero,
+      volunteer: zero, rateLimit: zero, revokedSession: zero, deliveryOutcome: zero, emailLimitHit: { deleteMany: limitHitDeleteMany }, videoFeedback: { deleteMany: videoFeedbackDeleteMany }, teamNote: { deleteMany: teamNoteDeleteMany }, signupRequest: zero, signupBlock: zero, operatorLog: zero, notificationDeliveryCount: zero,
       $transaction: async (fn: (t: typeof tx) => unknown) => fn(tx),
     },
   }
@@ -54,6 +55,7 @@ beforeEach(() => {
   m.orgDeleteMany.mockResolvedValue({ count: 0 })
   m.adminDeleteMany.mockResolvedValue({ count: 0 })
   videoFeedbackDeleteMany.mockResolvedValue({ count: 0 })
+  teamNoteDeleteMany.mockResolvedValue({ count: 0 })
   limitHitDeleteMany.mockResolvedValue({ count: 0 })
   m.batchFindMany.mockResolvedValue([])
   m.batchDeleteMany.mockResolvedValue({ count: 0 })
@@ -153,6 +155,15 @@ describe("nightly cleanup of sign-up spaces never activated", () => {
 
 // #646: anonymous video feedback, purged after its retention window (src/lib/retention.ts).
 describe("nightly cleanup of video feedback", () => {
+  it("deletes the notes between teams older than 90 days, and counts them (#1928)", async () => {
+    teamNoteDeleteMany.mockResolvedValue({ count: 3 })
+    m.orgFindMany.mockResolvedValue([])
+    const body = await (await run()).json()
+    const cutoff: Date = teamNoteDeleteMany.mock.calls[0][0].where.createdAt.lt
+    expect(Math.abs(Date.now() - cutoff.getTime() - 90 * 86_400_000)).toBeLessThan(5000)
+    expect(body.deleted.teamNotes).toBe(3)
+  })
+
   it("deletes the answers older than RETENTION_DAYS.videoFeedback, and counts them", async () => {
     m.orgFindMany.mockResolvedValue([])
     videoFeedbackDeleteMany.mockResolvedValue({ count: 4 })

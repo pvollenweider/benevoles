@@ -225,6 +225,9 @@ model Event {
   // Alert to the organisers when a shift is still below its minimum (#1924): 1 to 3 days before the
   // shift (checked in the database); null = off, the default. src/lib/minimum-alert.ts decides.
   minimumAlertDays          Int?
+  // Notes between the successive teams of a poste (#1928): off by default, the organisers turn it on.
+  // src/lib/team-notes.ts decides who reads and who writes.
+  teamNotesEnabled          Boolean   @default(false)
   // Coordinates of the place (#191): typed once, shown as a map link; default for the shifts.
   latitude                  Float?
   longitude                 Float?
@@ -292,6 +295,7 @@ model Event {
   registrations        Registration[]
   registrationSeries   RegistrationSeries[]
   seriesHandovers      SeriesHandover[]
+  teamNotes            TeamNote[]
   memberInvites        MemberInvite[]
   logs                 EventLog[]
   pages                EventPage[]
@@ -1103,6 +1107,7 @@ model Shift {
   draftAssignments DraftAssignment[]
   declines         ShiftDecline[]
   minimumAlert     ShiftMinimumAlert?
+  teamNotes        TeamNote[]
 
   @@index([eventId])
   @@index([recurrenceId])
@@ -1120,6 +1125,27 @@ model ShiftMinimumAlert {
   alertedAt DateTime
 
   shift Shift @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+}
+
+// A short note a volunteer leaves for the next teams of the poste (#1928). Kept on the shift it was
+// written from, never on the poste's name: a renamed poste keeps its notes. Deleted after
+// RETENTION_DAYS.teamNote, with its author's data, or by the organisers at any time.
+model TeamNote {
+  id          String   @id @default(cuid())
+  eventId     String
+  shiftId     String
+  volunteerId String
+  text        String
+  createdAt   DateTime @default(now())
+
+  event     Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  shift     Shift     @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  volunteer Volunteer @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, createdAt])
+  @@index([shiftId])
+  @@index([volunteerId])
+  @@index([createdAt])
 }
 
 // A recurring permanence (#866): one description (« every Wednesday 14:00–17:00 until June »)
@@ -1207,6 +1233,7 @@ model Volunteer {
   registrations          Registration[]
   registrationSeries     RegistrationSeries[]
   absences               VolunteerAbsence[]
+  teamNotes              TeamNote[]
   handoversGiven         SeriesHandover[]         @relation("HandoverHolder")
   handoversTaken         SeriesHandover[]         @relation("HandoverRecipient")
   reminderOccurrences    ReminderOccurrence[]

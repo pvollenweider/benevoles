@@ -29,7 +29,8 @@
   "ScheduledMessage",
   "SignupBlock",
   "SignupRequest",
-  "TargetedMessage"
+  "TargetedMessage",
+  "TeamNote"
  ],
  "tables": {
   "Organization": {
@@ -123,6 +124,7 @@
    "openWeeksAhead": "keep",
    "seriesReminderDefault": "keep",
    "minimumAlertDays": "keep",
+   "teamNotesEnabled": "keep",
    "latitude": "keep",
    "longitude": "keep",
    "dayContactName": "fullname",

@@ -789,6 +789,8 @@ describe("Members — cross-tenant isolation", () => {
       eventVolunteerLimit: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
       // Declared absences (#1923): the person's own.
       volunteerAbsence: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
+      // Notes between teams (#1928): the texts the person wrote.
+      teamNote: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
       seriesHandover: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
       // Dated availability (#1146): the person's own answers.
       availabilityRequest: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }), count: vi.fn().mockResolvedValue(0) },
@@ -3689,5 +3691,16 @@ describe("Long absences, organisation side — cross-tenant isolation (#1923, lo
     expect(res.status).toBe(404)
     // The service reads the absence with (member, organisation): org A's id, never org B's.
     expect(svc.endAbsence).toHaveBeenCalledWith({ volunteerId: "mem-b", organizationId: ORG_A }, "abs-b", "Europe/Zurich", expect.any(Date), { type: "admin", id: "admin-a" })
+  })
+})
+
+describe("Notes between teams — cross-tenant isolation (#1928)", () => {
+  it("DELETE /api/admin/events/[id]/team-notes/[noteId] returns 404 for an org-B note, through the org-scoped client", async () => {
+    const { DELETE } = await import("@/app/api/admin/events/[id]/team-notes/[noteId]/route")
+    const db = { teamNote: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) } }
+    requireOrgSessionMock.mockResolvedValue({ db, organizationId: ORG_A, session: SESSION_A })
+    const res = await DELETE(makeRequest("/api/admin/events/evt-b/team-notes/note-b", "DELETE"), { params: Promise.resolve({ id: "evt-b", noteId: "note-b" }) })
+    expect(res.status).toBe(404)
+    expect(db.teamNote.deleteMany).toHaveBeenCalledWith({ where: { id: "note-b", eventId: "evt-b" } })
   })
 })

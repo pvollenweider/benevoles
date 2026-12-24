@@ -88,6 +88,7 @@ export default async function EditEventPage({ params, searchParams }: { params: 
     openWeeks: openWeeksFormFrom(event.openWeeksAhead),
     seriesReminderDefault: parseSeriesReminderMode(event.seriesReminderDefault) ?? "none",
     minimumAlertDays: event.minimumAlertDays,
+    teamNotesEnabled: event.teamNotesEnabled,
     accentColorKey: event.accentColorKey,
     publicShiftView: shiftViewSetting(event.publicShiftView),
     overlapsAllowed: event.overlapsAllowed,

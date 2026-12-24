@@ -54,7 +54,7 @@ describe("personal-link rate limits (#609)", () => {
     expect(TOKEN_MISS_LIMIT).toBe(20)
     // Existing families keep their agreed thresholds; the organisation page's renewal has its own
     // key (`renew`), added for #1429 rather than tightening or reusing an existing one.
-    expect(TOKEN_USE_LIMITS).toEqual({ read: 60, withdraw: 30, renew: 5, availability: 30, answers: 30, roster: 60, calendar: 60, swaps: 60, swap: 30, limits: 30, availabilityLink: 60, availabilityAnswer: 30, series: 30, absence: 20, handover: 5, handoverOffer: 60, handoverAction: 20 })
+    expect(TOKEN_USE_LIMITS).toEqual({ read: 60, withdraw: 30, renew: 5, availability: 30, answers: 30, roster: 60, calendar: 60, swaps: 60, swap: 30, limits: 30, availabilityLink: 60, availabilityAnswer: 30, series: 30, absence: 20, handover: 5, handoverOffer: 60, handoverAction: 20, teamNotes: 60, teamNote: 20 })
   })
 
   it("counts every family's failed lookups fail-closed: a broken store never opens link guessing", () => {

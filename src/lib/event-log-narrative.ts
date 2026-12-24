@@ -107,6 +107,7 @@ const FIELD_LABELS: Record<string, string> = {
   // Default view of the shifts on the public page (#1407).
   publicShiftView: "affichage des créneaux par défaut",
   overlapsAllowed: "créneaux qui se chevauchent",
+  teamNotesEnabled: "mots entre équipes",
   rosterName: "nom affiché aux autres bénévoles",
   rosterAudience: "nom visible par",
   isListed: "visibilité",
@@ -314,6 +315,8 @@ export const ACTION_VERB: Record<string, (actor: string) => string> = {
   "swap.expired": () => "la demande d'échange a expiré",
   "swap.ended": () => "la demande d'échange a pris fin sans échange",
   "registration.swapped": () => "l'inscription a changé de créneau par un échange entre bénévoles",
+  // Notes between teams (#1928): that one was deleted, never its text or its author.
+  "teamnote.deleted": (a) => `${a} a supprimé un mot laissé entre équipes`,
   // Dated availability (#1146, lot B): an organiser's acknowledgement, committed with the assignment.
   "registration.availability_acknowledged": (a) => `${a} a confirmé l'affectation malgré les disponibilités indiquées`,
   // Declared absence (#1923): an organiser placed the person knowingly on a day they said they are away.
