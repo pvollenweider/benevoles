@@ -50,8 +50,10 @@ ENV GIT_SHA=$GIT_SHA
 # .next/cache (Turbopack's build cache, ~350 MB) is removed in the same layer: no later build reads
 # it (each one starts from a fresh layer) and the runner stage does not copy it, but deploy.yml's
 # BuildKit cache export (mode=max) uploaded it to the GitHub Actions cache on every deploy.
+# The heap limit is set for this step only: on a server with 8 GB or less, Node picks about 2 GB by
+# itself and the type check of the build stops on « JavaScript heap out of memory ».
 RUN --mount=type=secret,id=sentry_auth_token,env=SENTRY_AUTH_TOKEN \
-    npx prisma generate && npm run build && rm -rf .next/cache
+    npx prisma generate && NODE_OPTIONS=--max-old-space-size=4096 npm run build && rm -rf .next/cache
 
 # ── Stage 4 : runner ─────────────────────────────────────────────────────────
 FROM node:26-alpine AS runner

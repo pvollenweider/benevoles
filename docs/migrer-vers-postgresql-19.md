@@ -129,6 +129,8 @@ cp /srv/override-avant-postgresql-19.yml docker-compose.override.yml 2>/dev/null
 docker compose up -d --wait
 ```
 
+**Si vous construisez l'image vous-même**, ajoutez `--build` à la dernière commande : sans cela, c'est l'application 3.0.0 qui redémarrerait, sur l'ancienne base.
+
 L'ancien fichier Compose reprend l'ancien volume, intact.
 
 Pour refaire un essai ensuite, supprimez d'abord la nouvelle base restée incomplète, et **elle seule** : son nom contient `19`.
