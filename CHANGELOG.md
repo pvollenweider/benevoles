@@ -13,6 +13,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Modifié
 
+- **Analyse SonarQube locale à zéro remarque** : le texte d'absence du tableau des affectations perd son point final sans expression régulière à retour arrière. <!-- interne -->
 - **Dix vidéos refilmées** : permanences récurrentes, présentation « Des bénévoles chaque semaine », création et publication d'un événement, duplication, visibilité et dates d'inscription, archivage et suppression, documents à imprimer, secteurs, rappels, messages ciblés. Elles montrent les écrans actuels, dont « Répéter un créneau » et « Certains jours du mois ».
 - **Consignes des agents réorganisées** : `CLAUDE.md` est découpé en sections (tests, CHANGELOG, guides, release, vidéos), les règles les plus appliquées en tête, la procédure vidéo en étapes numérotées. Aucune règle ne change. <!-- interne -->
 - **Activités régulières sans mention « bêta »** (#1916) : la fenêtre d'ouverture glissante, les séries, les absences, les passations et les rappels des séries sont ouverts à toutes les organisations depuis leur mise en ligne ; la mention « bêta » quitte le catalogue des fonctionnalités, les titres des guides et la section « Passations de séries » de la page Inscriptions. « Bêta » reste réservé aux fonctions qu'une organisation active elle-même dans Paramètres.
