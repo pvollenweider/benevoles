@@ -23,6 +23,7 @@ import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import type { ActionRecap } from "@/lib/action-recap"
 import { SHIFT_VIEW_SETTINGS, type ShiftViewSetting } from "@/lib/shift-view"
 import { SERIES_REMINDER_CHOICES, type SeriesReminderChoice } from "@/lib/series-reminders"
+import { MINIMUM_ALERT_CHOICES, minimumAlertDaysFrom, minimumAlertValue } from "@/lib/minimum-alert"
 import { SERIES_DEFAULT_HINT, seriesDefaultEveWarning } from "@/lib/registration-series-copy"
 
 type Show = { name: string; date: string; startTime: string; endTime: string }
@@ -60,6 +61,8 @@ type EventFormData = {
   openWeeks: OpenWeeksForm
   /** Reminders of series dates (#1933): the event's default, a person's own choice wins. */
   seriesReminderDefault: SeriesReminderChoice
+  /** Email to the organisers about shifts still below their minimum (#1924): days before, null = none. */
+  minimumAlertDays: number | null
   /** Coordinates of the place (#191), or null. */
   latitude: number | null
   longitude: number | null
@@ -111,6 +114,7 @@ const defaultData: EventFormData = {
   cancelDeadline: { mode: "start", days: "", hours: "" },
   openWeeks: openWeeksFormFrom(null),
   seriesReminderDefault: "none",
+  minimumAlertDays: null,
 }
 
 /**
@@ -808,6 +812,24 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
               <p id="event-series-reminders-warning" className="text-xs text-gray-700 mt-1"><strong>Attention :</strong> {seriesEveWarning}</p>
             )}
             <p role="status" className="sr-only">{form.remindersEnabled && seriesEveWarning ? `Attention : ${seriesEveWarning}` : ""}</p>
+          </div>
+        )}
+
+        {isEdit && (
+          <div>
+            <label htmlFor="event-minimum-alert" className="block text-sm font-medium text-gray-700 mb-1">Alerte sous le minimum</label>
+            <select
+              id="event-minimum-alert"
+              aria-describedby="event-minimum-alert-hint"
+              value={minimumAlertValue(form.minimumAlertDays)}
+              onChange={(e) => setForm((f) => ({ ...f, minimumAlertDays: minimumAlertDaysFrom(e.target.value) }))}
+              className={inputCls}
+            >
+              {MINIMUM_ALERT_CHOICES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+            </select>
+            <p id="event-minimum-alert-hint" className="text-xs text-gray-600 mt-1">
+              Un email aux organisateurs quand un créneau n&apos;a pas encore son minimum d&apos;inscriptions confirmées. Il ne concerne que les créneaux ouverts où vous avez indiqué un minimum. Les bénévoles ne reçoivent rien.
+            </p>
           </div>
         )}
 

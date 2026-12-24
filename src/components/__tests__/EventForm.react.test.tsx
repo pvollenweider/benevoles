@@ -455,3 +455,26 @@ describe("EventForm — series default without an eve reminder", () => {
     expect(document.getElementById("event-series-reminders-warning")).toBeNull()
   })
 })
+
+// #1924: the alert to the organisers about shifts still below their minimum.
+describe("EventForm — alert under the minimum", () => {
+  afterEach(() => cleanup())
+
+  it("is off by default, with its scope in the description, and keeps the chosen delay", () => {
+    render(<EventForm initialData={initialData} />)
+    const select = screen.getByLabelText("Alerte sous le minimum") as HTMLSelectElement
+    expect(select.value).toBe("")
+    expect([...select.options].map((o) => o.text)).toEqual(["Aucune alerte", "La veille", "2 jours avant", "3 jours avant"])
+    expect(select).toHaveAccessibleDescription(/Les bénévoles ne reçoivent rien/)
+    fireEvent.change(select, { target: { value: "2" } })
+    expect(select.value).toBe("2")
+  })
+
+  it("shows the saved delay, and is not part of the creation form", () => {
+    render(<EventForm initialData={{ ...initialData, minimumAlertDays: 3 }} />)
+    expect((screen.getByLabelText("Alerte sous le minimum") as HTMLSelectElement).value).toBe("3")
+    cleanup()
+    render(<EventForm />)
+    expect(screen.queryByLabelText("Alerte sous le minimum")).toBeNull()
+  })
+})

@@ -910,6 +910,17 @@ const cases: [string, NotificationPayload][] = [
     recipient: { email: "samira@example.org", name: "Samira Diallo" },
     data: { ownerName: "Samira Diallo", eventId: "evt-1", eventTitle: "Fête du village", milestoneTitle: "Confirmer la location de la tente", dueDateLabel: "samedi 17 octobre", daysLeft: 3 },
   }],
+  ["minimum_alert", {
+    kind: "minimum_alert",
+    recipient: { email: "samira@example.org", name: "Samira Diallo" },
+    data: {
+      eventId: "evt-1", eventTitle: "Accueil de nuit",
+      items: [
+        { roleName: "Veille", label: "Veille", day: "vendredi 25 décembre", startTime: "20:00", endTime: "08:00", active: 1, requested: 1, minimum: 2 },
+        { roleName: "Repas", label: "Service <du soir>", day: "samedi 26 décembre", startTime: "18:00", endTime: "20:00", active: 0, requested: 0, minimum: 2 },
+      ],
+    },
+  }],
   ["space_approved", {
     kind: "space_approved",
     recipient: { email: "camille@example.org" },
@@ -1082,6 +1093,7 @@ describe("render — snapshot of every notification kind", () => {
       signup_account_link: true,
       space_approved: true,
       milestone_owner_reminder: true,
+      minimum_alert: true,
       answers_changed: true,
       sector_leader_answers_changed: true,
       addresses_to_verify_summary: true,

@@ -194,6 +194,7 @@ describe("classification of the notification kinds", () => {
       "password_reset",
       "front_desk_invite",
       "milestone_owner_reminder",
+      "minimum_alert",
       // Sent to the organisation's owners and organisers (answer-change-notifications.ts,
       // availability-change-notifications.ts), not to sector leaders.
       "answers_changed",

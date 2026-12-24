@@ -122,6 +122,7 @@
    "registrationClosesAt": "keep",
    "openWeeksAhead": "keep",
    "seriesReminderDefault": "keep",
+   "minimumAlertDays": "keep",
    "latitude": "keep",
    "longitude": "keep",
    "dayContactName": "fullname",
@@ -555,6 +556,10 @@
    "usedAt": "keep",
    "declinedAt": "keep",
    "lastRemindedAt": "keep"
+  },
+  "ShiftMinimumAlert": {
+   "shiftId": "keep",
+   "alertedAt": "keep"
   },
   "ShiftDecline": {
    "id": "keep",

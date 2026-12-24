@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { MINIMUM_ALERT_MAX_DAYS, MINIMUM_ALERT_MIN_DAYS } from "@/lib/minimum-alert"
 import { SERIES_REMINDER_CHOICES } from "@/lib/series-reminders"
 import { OPEN_WEEKS_MAX, OPEN_WEEKS_MIN } from "@/lib/registration-window"
 import { NextResponse } from "next/server"
@@ -40,6 +41,8 @@ const schema = z.object({
   /** Rolling window (#1922): weeks ahead, 1 to 52, or null; no sign-up exists yet, so no lock. */
   openWeeksAhead: z.number().int().min(OPEN_WEEKS_MIN).max(OPEN_WEEKS_MAX).nullable().optional(),
   seriesReminderDefault: z.enum(SERIES_REMINDER_CHOICES).optional(),
+  /** Alert under the minimum (#1924): 1 to 3 days before each shift, or null for none. */
+  minimumAlertDays: z.number().int().min(MINIMUM_ALERT_MIN_DAYS).max(MINIMUM_ALERT_MAX_DAYS).nullable().optional(),
   latitude: z.number().min(-90).max(90).nullable().optional(),
   longitude: z.number().min(-180).max(180).nullable().optional(),
   /** Day-of contact (#560), for registered volunteers only. */

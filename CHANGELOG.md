@@ -21,6 +21,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Alerte sous le minimum** (#1924) : au choix pour chaque événement, un email aux organisateurs la veille, 2 ou 3 jours avant, avec les créneaux qui n'ont pas encore leur minimum d'inscriptions confirmées. Chaque créneau est signalé une fois, et à nouveau s'il atteint son minimum puis repasse dessous. Aucune alerte par défaut ; les bénévoles ne reçoivent rien.
 - **Deux vidéos pour les bénévoles réguliers**, au format téléphone : « Tenir la même permanence chaque mois » (s'inscrire une fois pour toutes les dates, en annuler une seule, choisir ses rappels) et « Ne plus pouvoir tenir sa permanence » (indiquer une absence, ou passer ses dates à quelqu'un). « Venir chaque semaine » n'est plus marqué « bêta » dans la liste des fonctionnalités, comme le reste des activités régulières.
 - **« Nouveau » dans la liste de toutes les fonctionnalités** : une colonne « Depuis » dans `content/pages/CATALOGUE.md` donne le jour où chaque fonctionnalité a été mise en ligne (vide pour celles d'avant la liste) ; la page `/fonctionnalites/toutes` signale « Nouveau » à côté du nom pendant 90 jours, puis plus rien, sans retouche. Une case « Nouveautés seulement » (avec leur nombre) s'ajoute aux filtres, avec son étiquette à retirer comme les autres.
 

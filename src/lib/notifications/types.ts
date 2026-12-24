@@ -54,6 +54,7 @@ export type NotificationKind =
   | "signup_account_link"
   | "space_approved"
   | "milestone_owner_reminder"
+  | "minimum_alert"
   | "answers_changed"
   | "sector_leader_answers_changed"
   | "shift_swap_applied"
