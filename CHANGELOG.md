@@ -13,6 +13,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Modifié
 
+- **Analyse SonarQube locale à zéro remarque** : le texte d'absence du tableau des affectations perd son point final sans expression régulière à retour arrière. <!-- interne -->
 - **Dix vidéos refilmées** : permanences récurrentes, présentation « Des bénévoles chaque semaine », création et publication d'un événement, duplication, visibilité et dates d'inscription, archivage et suppression, documents à imprimer, secteurs, rappels, messages ciblés. Elles montrent les écrans actuels, dont « Répéter un créneau » et « Certains jours du mois ».
 - **Consignes des agents réorganisées** : `CLAUDE.md` est découpé en sections (tests, CHANGELOG, guides, release, vidéos), les règles les plus appliquées en tête, la procédure vidéo en étapes numérotées. Aucune règle ne change. <!-- interne -->
 - **Activités régulières sans mention « bêta »** (#1916) : la fenêtre d'ouverture glissante, les séries, les absences, les passations et les rappels des séries sont ouverts à toutes les organisations depuis leur mise en ligne ; la mention « bêta » quitte le catalogue des fonctionnalités, les titres des guides et la section « Passations de séries » de la page Inscriptions. « Bêta » reste réservé aux fonctions qu'une organisation active elle-même dans Paramètres.
@@ -21,6 +22,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 ### Ajouté
 
 - **Événement ponctuel ou activité régulière à la création** (#1918, #1922) : la page « Nouvel événement » demande d'abord ce que vous préparez. Une activité régulière montre ses propres modèles et propose d'ouvrir les créneaux 6 semaines à l'avance, à garder, changer ou décocher. Rien ne change pour les événements existants ni pour un événement ponctuel.
+- **Alerte sous le minimum** (#1924) : au choix pour chaque événement, un email aux organisateurs la veille, 2 ou 3 jours avant, avec les créneaux qui n'ont pas encore leur minimum d'inscriptions confirmées. Chaque créneau est signalé une fois, et à nouveau s'il atteint son minimum puis repasse dessous. Aucune alerte par défaut ; les bénévoles ne reçoivent rien.
 - **Deux vidéos pour les bénévoles réguliers**, au format téléphone : « Tenir la même permanence chaque mois » (s'inscrire une fois pour toutes les dates, en annuler une seule, choisir ses rappels) et « Ne plus pouvoir tenir sa permanence » (indiquer une absence, ou passer ses dates à quelqu'un). « Venir chaque semaine » n'est plus marqué « bêta » dans la liste des fonctionnalités, comme le reste des activités régulières.
 - **« Nouveau » dans la liste de toutes les fonctionnalités** : une colonne « Depuis » dans `content/pages/CATALOGUE.md` donne le jour où chaque fonctionnalité a été mise en ligne (vide pour celles d'avant la liste) ; la page `/fonctionnalites/toutes` signale « Nouveau » à côté du nom pendant 90 jours, puis plus rien, sans retouche. Une case « Nouveautés seulement » (avec leur nombre) s'ajoute aux filtres, avec son étiquette à retirer comme les autres.
 

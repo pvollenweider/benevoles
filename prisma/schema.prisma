@@ -222,6 +222,9 @@ model Event {
   // Reminders of dates produced by a series (#1933): "none" (default), "eve" or "monthly". A person's
   // own choice (RegistrationSeries.reminderMode) wins; src/lib/series-reminders.ts decides.
   seriesReminderDefault     String    @default("none")
+  // Alert to the organisers when a shift is still below its minimum (#1924): 1 to 3 days before the
+  // shift (checked in the database); null = off, the default. src/lib/minimum-alert.ts decides.
+  minimumAlertDays          Int?
   // Coordinates of the place (#191): typed once, shown as a map link; default for the shifts.
   latitude                  Float?
   longitude                 Float?
@@ -1099,12 +1102,24 @@ model Shift {
   shareLink        ShiftShareLink?
   draftAssignments DraftAssignment[]
   declines         ShiftDecline[]
+  minimumAlert     ShiftMinimumAlert?
 
   @@index([eventId])
   @@index([recurrenceId])
   @@index([sectorId])
   @@index([placeId])
   @@index([reservedQuestionId])
+}
+
+// A shift the organisers were alerted about because it was below its minimum (#1924). One row = one
+// alert sent; the hourly run removes it once the shift is back at its minimum (or moved out of the
+// alert's window), so a later drop alerts again. Its own table rather than a column of Shift, whose
+// updatedAt must not move when an email leaves.
+model ShiftMinimumAlert {
+  shiftId   String   @id
+  alertedAt DateTime
+
+  shift Shift @relation(fields: [shiftId], references: [id], onDelete: Cascade)
 }
 
 // A recurring permanence (#866): one description (« every Wednesday 14:00–17:00 until June »)

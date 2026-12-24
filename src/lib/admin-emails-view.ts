@@ -63,6 +63,7 @@ export const ADMIN_EMAIL_KINDS: ReadonlySet<NotificationKind> = new Set<Notifica
   "availability_changed",
   "front_desk_invite",
   "milestone_owner_reminder",
+  "minimum_alert",
   "org_inactivity_deactivated",
   "org_inactivity_notice",
   "org_reactivation",

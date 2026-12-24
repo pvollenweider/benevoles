@@ -16,6 +16,8 @@ vi.mock("@sentry/nextjs", () => ({ captureMessage: vi.fn(), captureException: vi
 vi.mock("@/lib/report-error", () => ({ reportError: () => () => {} }))
 // The monthly digest (#1933) is a step of its own, tested in src/__integration__/series-digest.int.test.ts.
 vi.mock("@/lib/series-digest-job", () => ({ runSeriesDigests: vi.fn().mockResolvedValue(null) }))
+// The alert under the minimum (#1924), tested in src/__integration__/minimum-alert.int.test.ts.
+vi.mock("@/lib/minimum-alert-job", () => ({ sendMinimumAlerts: vi.fn().mockResolvedValue(null) }))
 vi.mock("@/lib/push", () => ({ sendPushToVolunteer: vi.fn().mockResolvedValue(undefined) }))
 vi.mock("@/lib/waitlist", () => ({
   promoteNextInWaitlist: vi.fn().mockResolvedValue(undefined),
