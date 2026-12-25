@@ -44,14 +44,16 @@ services:
       - keys:/keys
 
   postgres:
-    image: postgres:16-alpine
+    image: postgres:19-alpine
     environment:
       POSTGRES_DB: benevoles
       POSTGRES_USER: benevoles
       # Base joignable par l'application seule (aucun port publié) : valeur d'essai.
       POSTGRES_PASSWORD: essai
+      PGDATA: /var/lib/postgresql/19/docker
     volumes:
-      - postgres:/var/lib/postgresql/data
+      # Un essai d'avant la version 3.0.0 (PostgreSQL 16) repart d'une base vide.
+      - postgres19:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U benevoles"]
       interval: 5s
@@ -134,4 +136,4 @@ services:
 
 volumes:
   keys:
-  postgres:
+  postgres19:

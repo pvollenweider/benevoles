@@ -84,7 +84,7 @@ Cette liste est volontairement courte. La présentation publique, par besoins, e
 | Couche | Technologie |
 |--------|-------------|
 | Framework | Next.js 16 (App Router, React 19) |
-| Base de données | PostgreSQL 16 + Prisma 7 |
+| Base de données | PostgreSQL 19 + Prisma 7 |
 | Auth | NextAuth v5 (credentials) |
 | Email | Nodemailer (SMTP configurable) |
 | Notifications push | Web Push (VAPID, optionnel) |
@@ -241,6 +241,8 @@ git pull && docker compose up -d --build   # mise à jour
 Installation complète, pas à pas (image publiée, HTTPS, sauvegarde, mise à jour) : [docs/auto-hebergement.md](docs/auto-hebergement.md).
 
 `POSTGRES_PASSWORD` est obligatoire et PostgreSQL n'est pas publié sur l'hôte. Fichier `.env`, variables transmises, tâches planifiées et contrôle de santé : [docs/deploiement.md](docs/deploiement.md#docker-compose). Installation existante : [Mettre à jour une installation Compose existante](docs/deploiement.md#mettre-à-jour-une-installation-compose-existante).
+
+**Depuis 2.x**, avec Docker Compose, la base passe à PostgreSQL 19 et ses données se copient une fois, **avant** la mise à jour : voir [Mise à jour depuis 2.x vers 3.0.0](docs/deploiement.md#mise-à-jour-depuis-2x-vers-300).
 
 **Depuis 2.8.x**, sur Kubernetes, l'application et les migrations ont chacune leur rôle PostgreSQL : créer les rôles et les secrets `APP_DB_PASSWORD` et `MIGRATE_DB_PASSWORD` avant la mise à jour, voir [Mise à jour depuis 2.8.x](docs/deploiement.md#mise-à-jour-depuis-28x). Rien à changer avec Docker Compose.
 

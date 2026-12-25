@@ -40,19 +40,19 @@ Pour installer une instance pas à pas (image publiée, HTTPS avec un sous-domai
 Nouvelle installation : placer les secrets dans un fichier `.env` à côté de `docker-compose.yml` (lu par Compose, à ne jamais commiter), puis lancer la stack.
 
 ```bash
-umask 077
-cat > .env <<EOF
+( umask 077; cat > .env <<EOF
 POSTGRES_PASSWORD=$(openssl rand -hex 32)
 AUTH_SECRET=$(openssl rand -base64 48)
 TOKEN_ENCRYPTION_KEY=$(openssl rand -base64 32)
 CRON_SECRET=$(openssl rand -base64 32)
 EOF
+)
 docker compose up -d
 ```
 
 `TOKEN_ENCRYPTION_KEY` est à conserver (voir « Mise à jour depuis 1.x »), `POSTGRES_PASSWORD` aussi : PostgreSQL l'enregistre à la création du volume.
 
-`docker-compose.yml` lance PostgreSQL 16 et l'application (`build: .`) sur `127.0.0.1:3000` : l'application n'est joignable que depuis la boucle locale de l'hôte. PostgreSQL n'est joignable que par l'application, sur le réseau interne de Compose : aucun port n'est publié sur l'hôte. Sans `POSTGRES_PASSWORD`, Compose refuse de démarrer ; il n'y a pas de valeur par défaut. L'application reçoit `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` et `POSTGRES_HOST` plutôt qu'une URL : `docker-entrypoint.sh` construit `DATABASE_URL` (`scripts/database-url.mjs`, chaque partie encodée), donc tout caractère est accepté dans le mot de passe et les deux services reçoivent toujours le même. Dans `.env`, entourer de guillemets simples une valeur qui contient `$`, `#` ou une espace ; un mot de passe hexadécimal évite la question. Une `DATABASE_URL` fournie explicitement (Kubernetes, base externe) est utilisée telle quelle.
+`docker-compose.yml` lance PostgreSQL 19 et l'application (`build: .`) sur `127.0.0.1:3000` : l'application n'est joignable que depuis la boucle locale de l'hôte. PostgreSQL n'est joignable que par l'application, sur le réseau interne de Compose : aucun port n'est publié sur l'hôte. Sans `POSTGRES_PASSWORD`, Compose refuse de démarrer ; il n'y a pas de valeur par défaut. L'application reçoit `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` et `POSTGRES_HOST` plutôt qu'une URL : `docker-entrypoint.sh` construit `DATABASE_URL` (`scripts/database-url.mjs`, chaque partie encodée), donc tout caractère est accepté dans le mot de passe et les deux services reçoivent toujours le même. Dans `.env`, entourer de guillemets simples une valeur qui contient `$`, `#` ou une espace ; un mot de passe hexadécimal évite la question. Une `DATABASE_URL` fournie explicitement (Kubernetes, base externe) est utilisée telle quelle.
 
 Ce qu'il ne fait pas :
 
@@ -365,6 +365,17 @@ Quand le script se termine, échoue ou atteint sa limite, l'entrée écrit le fi
 
 Avec Docker Compose, le préchauffage tourne de la même façon (sur l'hôte de `NEXT_PUBLIC_APP_URL`, `localhost` par défaut) ; rien n'attend `/api/health/ready`, le serveur répond dès son démarrage. Le préchauffage ne se lance que pour la commande `node server.js` : le Job de migration, qui utilise la même image, n'est pas concerné.
 - Les cron jobs de rappels, d'envoi des emails, de rejets différés et de purge lisent `NEXT_PUBLIC_APP_URL` et `CRON_SECRET` dans `benevoles-secret`. La lecture des rejets différés lit en plus `IMAP_*` dans l'application (facultatif, voir [configuration.md](configuration.md#rejets-différés-optionnel)).
+
+## Mise à jour depuis 2.x vers 3.0.0
+
+**Action requise avant de changer de version**, pour une installation avec `docker-compose.yml` : la base passe de PostgreSQL 16 à 19, et ses données se copient une fois. La procédure complète est dans [Passer une installation existante à PostgreSQL 19](migrer-vers-postgresql-19.md). Sans elle, PostgreSQL refuse de démarrer et le dit dans ses journaux ; les données restent intactes.
+
+Autres points, selon l'installation :
+
+- **Journal d'accès** : ajouter `/passation/* /api/public/passation/*` au filtre `@liens` du Caddyfile ([docs/auto-hebergement.md](auto-hebergement.md)), car ce lien porte un secret ; sur Kubernetes, appliquer `k8s/ingressroute-tokens.yaml`.
+- **Sonde de vie (Kubernetes)** : `k8s/deployment.yaml` appelle `/api/health/live`, qui ne lit pas la base : une panne de PostgreSQL ne redémarre plus l'application.
+- **`CRON_SECRET`** : sans lui, les tâches planifiées sont refusées partout, sauf sur le serveur de développement.
+- **Migrations** : elles ajoutent des tables, des colonnes et des index sans rien retirer, par le Job habituel (Kubernetes) ou au démarrage (Docker Compose). Aucune nouvelle variable n'est obligatoire.
 
 ## Mise à jour depuis 2.8.x
 

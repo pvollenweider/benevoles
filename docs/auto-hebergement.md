@@ -11,7 +11,7 @@ Pour un simple essai sur votre ordinateur, sans domaine ni certificat, voir plut
 ## Avant de commencer
 
 - **Un serveur Linux** avec Docker Engine et le plugin Compose (`docker compose`), en version 2.24 ou plus récente. Essai fait avec Docker Engine 27.5.1 et Compose 2.33.0.
-- **Processeur amd64 (x86-64)** pour utiliser l'image publiée. Sur un serveur ARM, il faut construire l'image sur place, ce qui demande environ 4 Go de mémoire libre (voir [Choisir l'image](#3-choisir-limage)).
+- **Processeur amd64 (x86-64)** pour utiliser l'image publiée. Sur un serveur ARM, il faut construire l'image sur place, ce qui demande un serveur de 8 Go (voir [Choisir l'image](#3-choisir-limage)).
 - **Mémoire et disque.** Dans l'essai, sur une base presque vide, l'application occupait 600 à 800 Mio de mémoire et PostgreSQL moins de 100 Mio. Les images pèsent environ 1 Go sur le disque (application 711 Mo, PostgreSQL 300 Mo).
 - **Un nom de domaine en deux parties**, comme `exemple.org`, dont vous gérez la zone DNS. Le site principal répond sur `www.exemple.org` et chaque organisation sur `<nom>.exemple.org`. L'application reconnaît une organisation à un nom d'hôte de trois parties exactement : un sous-domaine comme `benevoles.exemple.org` ou un domaine comme `exemple.co.uk` ne conviennent pas pour le site principal. Il n'y a pas aujourd'hui de mode à une seule organisation sans sous-domaines (#760).
 - **Un fournisseur DNS avec une API** : le certificat qui couvre toutes les organisations (`*.exemple.org`) ne s'obtient chez Let's Encrypt que par un enregistrement DNS créé automatiquement (voir [HTTPS et reverse proxy](#6-https-et-reverse-proxy)).
@@ -36,13 +36,13 @@ Toutes les commandes `docker compose` de ce guide se lancent depuis ce dossier.
 Les réglages vont dans un fichier `.env` à côté de `docker-compose.yml` : Docker Compose le lit tout seul. D'abord les quatre secrets, tirés au hasard :
 
 ```bash
-umask 077
-cat > .env <<EOF
+( umask 077; cat > .env <<EOF
 POSTGRES_PASSWORD=$(openssl rand -hex 32)
 AUTH_SECRET=$(openssl rand -base64 48)
 TOKEN_ENCRYPTION_KEY=$(openssl rand -base64 32)
 CRON_SECRET=$(openssl rand -base64 32)
 EOF
+)
 ```
 
 Puis ouvrir `.env` avec un éditeur et y ajouter ces lignes, en remplaçant les valeurs d'exemple :
@@ -103,7 +103,7 @@ services:
 
 Docker Compose lit ce fichier en plus de `docker-compose.yml`, sans option. `build: !reset null` annule la construction prévue par `docker-compose.yml`. Écrire `'HEAD^{commit}'` tel quel : sans `^{commit}`, `git` donne pour une version l'identifiant de son étiquette, qui n'est pas celui de l'image.
 
-**Construction sur place (serveur ARM, ou code modifié).** Ne pas créer ce fichier, et ajouter `--build` à la commande de démarrage : `docker compose up -d --build --wait`. La construction lance `next build`, qui a culminé à environ 4 Go de mémoire dans notre mesure (hors Docker, 10 cœurs) ; avec 2,3 Go libres, elle s'est arrêtée sur `cannot allocate memory`. Ce chemin n'a pas été mené à son terme dans l'essai.
+**Construction sur place (serveur ARM, ou code modifié).** Ne pas créer ce fichier, et ajouter `--build` à la commande de démarrage : `docker compose up -d --build --wait`. La construction lance `next build`, qui a culminé à environ 4 Go de mémoire dans notre mesure : prévoir **8 Go** sur le serveur. Menée à son terme avec la 3.0.0 sur Ubuntu 24.04 (ARM, 8 Go, Docker Engine 29.10.2) ; avec 2,3 Go libres, un essai plus ancien s'était arrêté sur `cannot allocate memory`.
 
 ## 4. DNS
 
@@ -232,7 +232,7 @@ La page « Exploitant de cette instance » (`/legal/exploitant`) remplace les pa
 
 ## Base de données
 
-Le fichier Compose lance PostgreSQL 16 avec un volume nommé, `benevoles_postgres_data`. Il contient toutes les données : **ne jamais lancer `docker compose down -v`** sur une installation en service, l'option `-v` supprime ce volume.
+Le fichier Compose lance PostgreSQL 19 avec un volume nommé, `benevoles_postgres19_data` (avant la version 3.0.0 : PostgreSQL 16 et `benevoles_postgres_data`, voir [Passer à PostgreSQL 19](migrer-vers-postgresql-19.md)). Il contient toutes les données : **ne jamais lancer `docker compose down -v`** sur une installation en service, l'option `-v` supprime ce volume.
 
 - Les migrations (changements de structure de la base) s'appliquent au démarrage de l'application.
 - `POSTGRES_PASSWORD` n'est lu qu'à la création du volume. Le changer ensuite dans `.env` ne change pas le mot de passe de la base existante, et l'application ne s'y connecte plus : la marche à suivre est dans [deploiement.md](deploiement.md#mettre-à-jour-une-installation-compose-existante).
@@ -329,6 +329,8 @@ gpg --batch --pinentry-mode loopback --passphrase-file /root/phrase-sauvegarde \
 
 Le service `cron` prévient les super admins par email quand une nouvelle version est publiée, et la page **Santé du service** l'affiche.
 
+> **Vers la 3.0.0 depuis une version 2.x**, ne suivez pas les étapes ci-dessous : la base doit être copiée. Suivez [Passer une installation existante à PostgreSQL 19](migrer-vers-postgresql-19.md).
+
 1. Lire la section de la version visée dans le [CHANGELOG](../CHANGELOG.md), et dans [deploiement.md](deploiement.md) les sections « Mise à jour depuis… » qui séparent votre version de la nouvelle : elles disent si une action est requise avant.
 2. Sauvegarder : `sh /srv/sauvegarde.sh`. C'est le seul retour arrière.
 3. Passer le dépôt sur la nouvelle version :
@@ -393,10 +395,11 @@ Essai du 12 décembre 2026, sur deux machines neuves simulées par des conteneur
 - mise à jour de la 2.10.0 vers `main`, et de la 2.8.0 vers `main` avec 9 migrations appliquées au démarrage ;
 - rotation des journaux Docker ; construction de l'image Caddy avec le module Gandi et validation du fichier d'exemple.
 
-Ce que l'essai ne couvre pas, à confirmer sur une installation réelle (#761) :
+Un essai séparé, le 25 décembre 2026, sur Ubuntu 24.04 (ARM, 8 Go, machine virtuelle) : installation de Docker, construction depuis les sources, mise à jour de la 2.11.0 à la 3.0.0 avec [passage à PostgreSQL 19](migrer-vers-postgresql-19.md) et retour arrière, `systemctl restart docker`, tâches planifiées.
+
+Ce que ces essais ne couvrent pas, à confirmer sur une installation réelle (#761) :
 
 - **le certificat wildcard par un vrai fournisseur DNS** : l'essai utilisait l'autorité locale de Caddy et un DNS local ; le bloc `tls { dns … }` a été validé, pas l'émission du certificat ;
 - **un vrai serveur SMTP** : les emails étaient reçus par un serveur de test, sans mesure de délivrabilité ;
-- **la construction depuis les sources** jusqu'au bout (arrêtée par manque de mémoire), donc l'installation sur un serveur ARM ;
-- **une distribution avec systemd** (Debian, Ubuntu) : installation de Docker, `systemctl restart docker`, cron du serveur ;
+- **le cron du serveur** pour la sauvegarde de nuit ;
 - **le passage par quelqu'un d'autre que les auteurs du guide**, sur une vraie machine, en notant le système et les versions.
