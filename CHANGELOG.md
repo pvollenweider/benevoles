@@ -19,6 +19,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 - **Deux vidéos refilmées** sur l'écran actuel de création : « Préparer, publier et partager un planning bénévole » et « Des bénévoles chaque semaine, sans refaire le planning » montrent le choix entre un événement ponctuel et une activité régulière.
 
+### Sécurité
+
+- **Dépendances** : `postcss-selector-parser` 7.2.1 corrige une lecture trop lente de certains sélecteurs CSS (GHSA-67xj-gfww-g738), utilisée seulement à la compilation. `body-parser` et `semver`, outils de développement, sont aussi mis à jour. <!-- interne -->
+
 ## [3.0.0] — 2026-12-25
 
 ### En bref

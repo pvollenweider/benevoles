@@ -130,6 +130,20 @@
       "uploadedAt": "2026-11-20T13:29:45.990Z",
       "thumbnailKey": "0c1c5ffd12103ffc"
     },
+    "event-archive-delete": {
+      "videoId": "sGAQ2qOQq_E",
+      "revision": 5,
+      "privacy": "public",
+      "captions": true,
+      "thumbnail": true,
+      "synthetic": true,
+      "format": "native",
+      "playlists": [
+        "evenement-cycle-de-vie"
+      ],
+      "uploadedAt": "2026-12-25T09:09:46.266Z",
+      "thumbnailKey": "d19187eda20029fa"
+    },
     "event-create-blank": {
       "videoId": "a00ZeoiKtAQ",
       "revision": 7,
@@ -160,6 +174,20 @@
         "7RJ9dMYNiok"
       ],
       "thumbnailKey": "75320af681eadd31"
+    },
+    "event-duplicate": {
+      "videoId": "YsGGUPLmScQ",
+      "revision": 5,
+      "privacy": "public",
+      "captions": true,
+      "thumbnail": true,
+      "synthetic": true,
+      "format": "native",
+      "playlists": [
+        "evenement-cycle-de-vie"
+      ],
+      "uploadedAt": "2026-12-25T09:08:46.117Z",
+      "thumbnailKey": "8898b0ab559ffd05"
     },
     "event-milestones": {
       "videoId": "Fa4_KuFR6QY",
@@ -205,6 +233,20 @@
       "uploadedAt": "2026-11-20T13:28:53.494Z",
       "thumbnailKey": "7d1b44079b3a061b"
     },
+    "event-reports": {
+      "videoId": "k15zlubB3_w",
+      "revision": 4,
+      "privacy": "public",
+      "captions": true,
+      "thumbnail": true,
+      "synthetic": true,
+      "format": "native",
+      "playlists": [
+        "jour-j"
+      ],
+      "uploadedAt": "2026-12-25T09:09:04.073Z",
+      "thumbnailKey": "a19022857753378b"
+    },
     "event-review-publish": {
       "videoId": "Z0ZSHnMq_nU",
       "revision": 5,
@@ -236,6 +278,20 @@
       ],
       "uploadedAt": "2026-11-28T08:10:33.004Z",
       "thumbnailKey": "288bb184263b5bde"
+    },
+    "event-visibility-registration-window": {
+      "videoId": "BGWZNSsne50",
+      "revision": 4,
+      "privacy": "public",
+      "captions": true,
+      "thumbnail": true,
+      "synthetic": true,
+      "format": "native",
+      "playlists": [
+        "evenement-cycle-de-vie"
+      ],
+      "uploadedAt": "2026-12-25T09:08:54.384Z",
+      "thumbnailKey": "a8ee547507e0963b"
     },
     "front-desk-access": {
       "videoId": "ziXUWFsxC1U",
@@ -413,8 +469,8 @@
       "thumbnailKey": "a3d28be76eb9ed43"
     },
     "organizer-create-publish": {
-      "videoId": "cshnEZxL1LE",
-      "revision": 5,
+      "videoId": "ItS7XrinJ2w",
+      "revision": 7,
       "privacy": "public",
       "captions": true,
       "thumbnail": true,
@@ -424,7 +480,10 @@
         "evenement-cycle-de-vie",
         "planning-creneaux"
       ],
-      "uploadedAt": "2026-11-20T13:58:00.436Z",
+      "uploadedAt": "2026-12-25T09:07:41.652Z",
+      "replaced": [
+        "cshnEZxL1LE"
+      ],
       "thumbnailKey": "19a7b960467d607c"
     },
     "organizer-monitor-followup": {
@@ -472,8 +531,8 @@
       "thumbnailKey": "8ac87165980fbaea"
     },
     "presentation-permanences": {
-      "videoId": "SPjWNoR1kQI",
-      "revision": 1,
+      "videoId": "IVqnQDLYuoA",
+      "revision": 3,
       "privacy": "public",
       "captions": true,
       "thumbnail": true,
@@ -483,7 +542,10 @@
         "planning-creneaux",
         "parcours-benevole"
       ],
-      "uploadedAt": "2026-11-28T08:36:48.721Z",
+      "uploadedAt": "2026-12-25T09:07:54.615Z",
+      "replaced": [
+        "SPjWNoR1kQI"
+      ],
       "thumbnailKey": "b6013fab6a4c459b"
     },
     "privacy-personal-links": {
@@ -530,19 +592,22 @@
       "thumbnailKey": "6e0f97c26901fdd6"
     },
     "reminders-changes": {
-      "videoId": "q3uUWtgAo3A",
-      "revision": 5,
+      "videoId": "fCd_JWmjIXc",
+      "revision": 6,
       "privacy": "public",
       "captions": true,
       "thumbnail": true,
       "synthetic": true,
       "format": "native",
-      "uploadedAt": "2026-11-18T08:55:59.393Z",
-      "thumbnailKey": "3dc75884c32b6530",
       "playlists": [
         "inscriptions-communication",
         "jour-j"
-      ]
+      ],
+      "uploadedAt": "2026-12-25T09:09:26.278Z",
+      "replaced": [
+        "q3uUWtgAo3A"
+      ],
+      "thumbnailKey": "3dc75884c32b6530"
     },
     "sector-leaders": {
       "videoId": "TD7mchKpyrE",
@@ -563,8 +628,8 @@
       "thumbnailKey": "120ae3285196606e"
     },
     "sectors": {
-      "videoId": "5o96zWnfAfU",
-      "revision": 4,
+      "videoId": "5dg89c7mcWM",
+      "revision": 5,
       "privacy": "public",
       "captions": true,
       "thumbnail": true,
@@ -574,7 +639,10 @@
         "planning-creneaux",
         "inscriptions-communication"
       ],
-      "uploadedAt": "2026-11-19T19:47:32.193Z",
+      "uploadedAt": "2026-12-25T09:09:13.225Z",
+      "replaced": [
+        "5o96zWnfAfU"
+      ],
       "thumbnailKey": "9a494f2daecc027b"
     },
     "shift-create-edit-detail": {
@@ -619,6 +687,20 @@
       ],
       "uploadedAt": "2026-11-18T09:30:54.226Z",
       "thumbnailKey": "251d6363da0defb4"
+    },
+    "shift-recurrence": {
+      "videoId": "j5140Hrn9WI",
+      "revision": 4,
+      "privacy": "public",
+      "captions": true,
+      "thumbnail": true,
+      "synthetic": true,
+      "format": "native",
+      "playlists": [
+        "planning-creneaux"
+      ],
+      "uploadedAt": "2026-12-25T09:08:38.163Z",
+      "thumbnailKey": "955f55ce07bd8df8"
     },
     "shift-roster-visibility": {
       "videoId": "gk2joapQr0E",
@@ -710,6 +792,35 @@
       ],
       "uploadedAt": "2026-11-19T19:47:20.843Z",
       "thumbnailKey": "48c2cbe4af1ec697"
+    },
+    "targeted-messages": {
+      "videoId": "01EC9ovzyU8",
+      "revision": 6,
+      "privacy": "public",
+      "captions": true,
+      "thumbnail": true,
+      "synthetic": true,
+      "format": "native",
+      "playlists": [
+        "inscriptions-communication"
+      ],
+      "uploadedAt": "2026-12-25T09:09:38.835Z",
+      "thumbnailKey": "11422675c77d2b7c"
+    },
+    "team-notes": {
+      "videoId": "uZz6EsOojXk",
+      "revision": 1,
+      "privacy": "public",
+      "captions": true,
+      "thumbnail": true,
+      "synthetic": true,
+      "format": "framed",
+      "playlists": [
+        "jour-j",
+        "parcours-benevole"
+      ],
+      "uploadedAt": "2026-12-25T09:07:32.499Z",
+      "thumbnailKey": "3c44904a8417b60f"
     },
     "volunteer-badges": {
       "videoId": "oMnYOVsVh3M",
@@ -864,6 +975,34 @@
         "NDxqgGc8bx0"
       ],
       "thumbnailKey": "ec30a73dfd9d118d"
+    },
+    "volunteer-regular-leave": {
+      "videoId": "uKr62gg3u2k",
+      "revision": 1,
+      "privacy": "public",
+      "captions": true,
+      "thumbnail": true,
+      "synthetic": true,
+      "format": "framed",
+      "playlists": [
+        "parcours-benevole"
+      ],
+      "uploadedAt": "2026-12-25T09:08:30.157Z",
+      "thumbnailKey": "d5b88bd47a8fd257"
+    },
+    "volunteer-regular-signup": {
+      "videoId": "jBiDhX2NR6U",
+      "revision": 1,
+      "privacy": "public",
+      "captions": true,
+      "thumbnail": true,
+      "synthetic": true,
+      "format": "framed",
+      "playlists": [
+        "parcours-benevole"
+      ],
+      "uploadedAt": "2026-12-25T09:08:14.634Z",
+      "thumbnailKey": "43a96f4ee635353d"
     },
     "workload-protection": {
       "videoId": "jMxNcpje_WY",
