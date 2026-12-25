@@ -26,7 +26,7 @@ describe("RECURRING_PRESENTATION", () => {
 
   test("the hooks and the call to action are said by the second voice", () => {
     expect(manifest.secondVoice?.voice).toBeTruthy()
-    for (const segment of manifest.segments) expect(segment.speaker === "second").toBe(recorder.includes(`await card("${segment.id}"`) || ["r-hook", "r-cta"].includes(segment.id))
+    for (const segment of manifest.segments) expect(segment.speaker === "second").toBe(segment.id.endsWith("-hook") || segment.id === "r-cta")
   })
 
   test("the recorder signs in with the seeded organiser, and Sarah is a cast name on example.org", () => {

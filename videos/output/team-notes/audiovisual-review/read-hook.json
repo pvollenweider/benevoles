@@ -1,0 +1,36 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-25T08:01:50.538Z",
+  "videoSha256": "1e9139a685fd1197e605f1497bbd5183556823780d73a6ee5cfeb47e889e5059",
+  "promptSha256": "e45c34ef467126df9e2ba90750a022d174ab96811e320a3d8cf15145990f6919",
+  "clipSha256": "f5e29a5f86a4d5f4bd084ed101a74412d1c1e8d7a55d6bc59f92fe051d42a345",
+  "scene": "read-hook",
+  "review": {
+    "heardOpening": "Et l'équipe suivante",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0,
+        "spoken": "Et l'équipe suivante",
+        "visibleSeconds": 0,
+        "visible": "Titre « L'équipe suivante » affiché au centre sur un encart sombre au premier plan",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 0.9,
+        "spoken": "comment le saura-t-elle ?",
+        "visibleSeconds": 1,
+        "visible": "Sous-titre « Lucas, le lendemain » apparaissant sous l'intitulé dans l'encart",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix d'accroche dynamique, claire et parfaitement audible, fidèle au texte prévu."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

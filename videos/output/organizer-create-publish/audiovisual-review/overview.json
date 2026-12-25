@@ -1,34 +1,34 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-12-23T12:19:47.119Z",
-  "videoSha256": "a97fab80824a3bd17e4e9c7421bc5edb4f84c179107083f0a5145695a05de3f9",
+  "reviewedAt": "2026-12-25T07:46:52.059Z",
+  "videoSha256": "f419e45a47f39388864d0a7bb781962183d6cdc356d2ca07d1e78c2536b9333e",
   "promptSha256": "7f9867fb50e337c199799559e05ea75da84645b2b8e740db1b4fef4d7efbdf34",
-  "clipSha256": "42fa61b0b5ee2f706d63972ebea57569cf95511b9caebe3b0c096c33dd57f250",
+  "clipSha256": "60c40cdc61dbc6a0a1b4352c2f070f43860eeefe0345e21d08df749d940c83b2",
   "scene": "overview",
   "review": {
-    "heardOpening": "Voici comment préparer et partager un planning bénévole",
+    "heardOpening": "Voici comment préparer et partager",
     "checkpoints": [
       {
-        "spokenSeconds": 0.5,
-        "spoken": "Voici comment préparer et partager un planning bénévole",
+        "spokenSeconds": 0,
+        "spoken": "Voici comment préparer et partager un planning bénévole.",
         "visibleSeconds": 0,
-        "visible": "Titre d'introduction « Préparer, publier et partager un planning bénévole »",
+        "visible": "Titre d'introduction affiché : « Préparer, publier et partager un planning bénévole ».",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 4,
-        "spoken": "vous pouvez choisir un modèle déjà prêt, avec ses postes et ses horaires",
+        "spokenSeconds": 4.1,
+        "spoken": "vous pouvez choisir un modèle déjà prêt, avec ses postes et ses horaires, ou partir d’une page blanche.",
         "visibleSeconds": 3,
-        "visible": "Écran « Nouvel événement » affichant les différents modèles prédéfinis (Buvette, Festival, etc.)",
+        "visible": "Écran « Nouvel événement » affichant la section « Comment commencer ? » avec l'option « Page blanche » et plusieurs modèles prédéfinis.",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 7.5,
-        "spoken": "ou partir d'une page blanche. Ici, on va tout créer depuis le début.",
-        "visibleSeconds": 3,
-        "visible": "Option « Page blanche » visible et sélectionnée par défaut",
+        "spokenSeconds": 9.1,
+        "spoken": "Ici, on va tout créer depuis le début.",
+        "visibleSeconds": 9,
+        "visible": "L'option « Page blanche » est sélectionnée à l'écran pour démarrer de zéro.",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +37,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix féminine claire, naturelle et parfaitement intelligible."
+      "observation": "Voix féminine claire, posée et bien articulée, parfaitement synchronisée avec le visuel."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

@@ -1,0 +1,36 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-25T08:02:35.385Z",
+  "videoSha256": "1e9139a685fd1197e605f1497bbd5183556823780d73a6ee5cfeb47e889e5059",
+  "promptSha256": "5d8cfe9191fd71992aa1437cb9d5ebcd4a19fee52dfa5d782d13ac99ff1c0ea6",
+  "clipSha256": "b2ba0affacf590f96e81536c3bc22f320d07a7302fdc95ae6c42ff0c45f1dd5b",
+  "scene": "outro",
+  "review": {
+    "heardOpening": "Chaque mot s'efface",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0,
+        "spoken": "Chaque mot s’efface au bout de quatre-vingt-dix jours",
+        "visibleSeconds": 0,
+        "visible": "Section « Mots entre équipes » avec la mention « Un mot est effacé après 90 jours. »",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 3,
+        "spoken": "Et la prochaine équipe arrive en sachant l’essentiel",
+        "visibleSeconds": 2.8,
+        "visible": "Bandeau récapitulatif centré « Mots entre équipes - Paramètres, puis Informations »",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix d'accroche vive, dynamique et intelligible sur toute la durée de la séquence."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

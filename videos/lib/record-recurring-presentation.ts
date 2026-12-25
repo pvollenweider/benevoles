@@ -20,8 +20,7 @@ import { surnameOf } from "./fixture-names"
 
 type Scene = (id: string, action: (at: Cue) => Promise<void>) => Promise<void>
 type Tap = (page: Page, target: Locator) => Promise<void>
-type Fill = (page: Page, field: Locator, value: string, pauseMs?: number) => Promise<void>
-type Options = { page: Page; base: string; title: string; scene: Scene; tap: Tap; settle: (page: Page) => Promise<void>; fill: Fill }
+type Options = { page: Page; base: string; title: string; scene: Scene; tap: Tap; settle: (page: Page) => Promise<void> }
 
 /** Fixed values of scripts/seed-video-repair-cafe.ts (kept here: the recorder never imports a seed). */
 const ORG_SLUG = "repair-cafe-montvert"
@@ -68,7 +67,7 @@ async function myRegistrationsLink(page: Page): Promise<string> {
 }
 
 export async function recordRecurringPresentation(options: Options) {
-  const { page, base, title, scene, tap, settle, fill } = options
+  const { page, base, title, scene, tap, settle } = options
   const go = async (route: string) => { await page.goto(`${base}${route}`); await settle(page) }
   const heading = (name: string) => page.getByRole("heading", { level: 1, name, exact: true })
   const card = (id: string, cardTitle: string, description: string) => scene(id, async () => {
@@ -81,43 +80,50 @@ export async function recordRecurringPresentation(options: Options) {
   await scene("r-hook", async () => {
     await page.screencast.showChapter(title, { description: "Un samedi sur deux, toute l'année", duration: 2_800 })
   })
-  await scene("r-story", async () => {
+  await scene("r-story", async at => {
     await page.getByRole("heading", { level: 1 }).first().waitFor()
+    await at("Plus maintenant")
+    await go("/admin/events/new")
   })
 
   // The season, created once from the template, then published.
-  await card("r-season-hook", "Une fois pour toute la saison", "Le modèle Repair café")
+  // The creation page is open: a regular activity (#1918) is chosen before its template is named.
+  await scene("r-season-hook", async () => {
+    await page.screencast.showChapter("Une fois pour toute la saison", { description: "Le modèle Repair café", duration: 600 })
+    await tap(page, page.getByRole("radio", { name: /^Activité régulière/ }))
+  })
   await scene("r-season", async at => {
     await at("Il part du modèle Repair café")
-    await go("/admin/events/new")
-    // A regular activity (#1918); the whole year stays open, the volunteers' scene shows its months.
-    await tap(page, page.getByRole("radio", { name: /^Activité régulière/ }))
+    // The whole year stays open: the volunteers' scene shows its months.
     await tap(page, page.getByRole("checkbox", { name: "Ouvrir les créneaux au fil des semaines" }))
     await tap(page, page.getByRole("radio", { name: /^Repair café/ }))
     const details = page.getByRole("region", { name: "Repair café" })
     await details.waitFor()
     const titleField = details.getByLabel("Titre", { exact: true })
-    await titleField.fill("")
-    await fill(page, titleField, SEASON_TITLE, 80)
+    await titleField.fill(SEASON_TITLE)
     await details.getByLabel(/^Premier jour/).fill(seasonStart(new Date()))
     await details.getByRole("heading", { level: 3, name: "Ce qui sera créé" }).scrollIntoViewIfNeeded()
     await at("La saison se crée d'un coup")
     await tap(page, details.getByRole("button", { name: /^Créer le brouillon/ }))
     await page.waitForURL(url => /^\/admin\/events\/[^/]+(\/shifts)?\/?$/.test(url.pathname) && !url.pathname.endsWith("/new"), { timeout: 30_000 })
     eventPath = new URL(page.url()).pathname.replace(/\/shifts\/?$/, "").replace(/\/$/, "")
+    // The season is there: its dates stay on screen while they are described, then it is published.
+    await go(`${eventPath}/shifts`)
+    await at(0.8)
     await go(`${eventPath}/review`)
     await tap(page, page.getByRole("button", { name: /^Publier/ }).first())
     await page.getByText("Publié", { exact: true }).first().waitFor()
+  })
+
+  // Sign-ups opened, then Sarah signs up for three Saturdays, in one go.
+  await scene("r-volunteers-hook", async () => {
     await go(`${eventPath}/edit`)
     const registrations = page.getByRole("checkbox", { name: "Inscriptions ouvertes" })
     if (!(await registrations.isChecked())) await tap(page, registrations)
-    await page.waitForTimeout(250)
     const slug = await page.evaluate(async (path) => (await (await fetch(`/api${path}`)).json()).slug as string, eventPath)
     publicUrl = `https://${ORG_SLUG}.benevol.app/${slug}`
+    await page.screencast.showChapter("Et les bénévoles ?", { description: "Un lien, un bouton par mois", duration: 400 })
   })
-
-  // Sarah signs up for three Saturdays, in one go.
-  await card("r-volunteers-hook", "Et les bénévoles ?", "Un lien, un bouton par mois")
   await scene("r-signup", async at => {
     await at("Ils ouvrent le lien")
     await page.goto(publicUrl); await settleDom(page)

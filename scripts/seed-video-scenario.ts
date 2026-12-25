@@ -92,6 +92,10 @@ async function main() {
     const { seedVideoRegularVolunteer } = await import("./seed-video-regular-volunteer")
     return seedVideoRegularVolunteer(prisma, scenario === "volunteer-regular-leave" ? "leave" : "signup")
   }
+  if (scenario === "team-notes") {
+    const { seedVideoTeamNotes } = await import("./seed-video-team-notes")
+    return seedVideoTeamNotes(prisma)
+  }
   if (scenario === "privacy-personal-links") {
     const { seedVideoPrivacy } = await import("./seed-video-privacy")
     return seedVideoPrivacy(prisma)

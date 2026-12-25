@@ -1,0 +1,98 @@
+{
+  "id": "TEAM_NOTES",
+  "slug": "team-notes",
+  "title": "Laisser un mot à l’équipe suivante",
+  "description": "Activer les Mots entre équipes, laisser une info pratique après son créneau, la lire avant de venir, et supprimer un mot depuis Jour J.",
+  "language": "fr-CH",
+  "voice": "Kore",
+  "continuousNarration": true,
+  "continuousPauseTags": false,
+  "voiceStyle": "Speak with a warm, genuine smile, like telling a friend from another association how your weekly activity runs. Natural conversational French, lively but unhurried pace around 125 words per minute, clear articulation. Read every provided sentence verbatim: never omit, paraphrase or summarize any words. Keep exactly the same voice identity, pitch and warmth from beginning to end. Never sound like an advertisement, corporate, theatrical, childish or rushed.",
+  "secondVoice": {
+    "voice": "Puck",
+    "voiceStyle": "Bright, confident and friendly, a smile in the voice, like a warm radio host introducing the next part of a story. Short punchy lines with natural French rhythm, a clear lift on questions. Read every provided sentence verbatim: never omit, paraphrase or summarize any words. Keep exactly the same voice identity and energy from beginning to end. Never shout, never sound like a hard-sell advertisement, never rush."
+  },
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "deviceScaleFactor": 2
+  },
+  "segments": [
+    {
+      "id": "hook",
+      "transcript": "Dans une permanence, les équipes se suivent, mais se croisent rarement. Alors, comment passer le mot ?",
+      "fallbackDurationMs": 7500,
+      "speaker": "second"
+    },
+    {
+      "id": "enable",
+      "transcript": "Avec les Mots entre équipes. C’est à vous de les activer : dans les Paramètres de l’événement, page Informations, cochez la case. Le choix s’enregistre tout seul.",
+      "fallbackDurationMs": 12000
+    },
+    {
+      "id": "write-hook",
+      "transcript": "Au café associatif, il n’y a plus de lait !",
+      "fallbackDurationMs": 4000,
+      "speaker": "second"
+    },
+    {
+      "id": "write",
+      "transcript": "Sarah termine son créneau au bar. Sur sa page Mes inscriptions, elle trouve les mots de l’équipe. Elle écrit ce qui manque, avec le jour de la livraison.",
+      "fallbackDurationMs": 12000
+    },
+    {
+      "id": "post",
+      "transcript": "La page le rappelle : rien de personnel ou de sensible sur quelqu’un. Son mot sera signé de son prénom. Elle le laisse à l’équipe.",
+      "fallbackDurationMs": 10500
+    },
+    {
+      "id": "read-hook",
+      "transcript": "Et l’équipe suivante, comment le saura-t-elle ?",
+      "fallbackDurationMs": 4000,
+      "speaker": "second"
+    },
+    {
+      "id": "read",
+      "transcript": "Lucas tient le créneau d’après, au même poste. Avant de venir, il ouvre sa page : le mot de Sarah est là. Il achètera du lait en route.",
+      "fallbackDurationMs": 11000
+    },
+    {
+      "id": "who",
+      "transcript": "Tous les bénévoles confirmés sur le poste peuvent lire ces mots, avant leur créneau et jusqu’à sept jours après. Les organisateurs aussi. Aucun email n’est envoyé.",
+      "fallbackDurationMs": 12000
+    },
+    {
+      "id": "organiser-hook",
+      "transcript": "De votre côté, vous gardez la main sur tous les mots.",
+      "fallbackDurationMs": 4500,
+      "speaker": "second"
+    },
+    {
+      "id": "organiser",
+      "transcript": "Ils sont en bas de la page Jour J, rangés par poste. Un mot n’est plus utile ? Supprimez-le, et les bénévoles ne le verront plus.",
+      "fallbackDurationMs": 11000
+    },
+    {
+      "id": "outro",
+      "transcript": "Chaque mot s’efface au bout de quatre-vingt-dix jours. Et la prochaine équipe arrive en sachant l’essentiel !",
+      "fallbackDurationMs": 8500,
+      "speaker": "second"
+    }
+  ],
+  "viewer": {
+    "summary": "Les bénévoles d’un même poste se laissent une info pratique d’un créneau à l’autre. Vous activez le réglage et gardez la main sur les mots.",
+    "steps": [
+      "Dans les Paramètres de l’événement, page Informations, cochez « Mots entre équipes ».",
+      "Pendant ou après son créneau, le bénévole ouvre « Mes inscriptions » et descend jusqu’à « Les mots de l’équipe ».",
+      "Il écrit son mot, puis choisit « Laisser ce mot ».",
+      "Les bénévoles du même poste le lisent sur leur propre page.",
+      "Vous retrouvez tous les mots en bas de la page « Jour J » et pouvez en supprimer."
+    ],
+    "remember": [
+      "Le réglage est décoché au départ.",
+      "On peut écrire dès le début de son créneau, et jusqu’à 7 jours après.",
+      "Aucun email n’est envoyé, et chaque mot est effacé après 90 jours."
+    ]
+  },
+  "posterAtMs": 51000
+}

@@ -1615,3 +1615,7 @@ READY, envoyées sur medias.benevol.app, visibles sur le site à la fusion : **V
 ## Écart connu : « Que préparez-vous ? » à la création (#1918, 24 décembre 2026)
 
 La page « Nouvel événement » commence par deux cartes, « Événement ponctuel » (choisie d'avance) et « Activité régulière », et ne liste que les modèles du choix. À refilmer une fois l'écran en ligne : **EVENT_CREATE_PUBLISH_OVERVIEW** (sélecteurs inchangés, l'image a deux cartes de moins que le produit) et **RECURRING_PRESENTATION** (sélecteurs mis à jour : « Activité régulière », puis la fenêtre glissante décochée pour montrer toute l'année, avant le modèle Repair café). SHIFT_ROSTER_VISIBILITY passe par cette page plus bas dans le formulaire : plan inchangé. Narrations exactes.
+
+## Lot 48 — Mots entre équipes et écran de création, 25 décembre 2026
+
+READY, envoyées sur medias.benevol.app : **TEAM_NOTES** (révision 1, nouvelle, deux voix), **EVENT_CREATE_PUBLISH_OVERVIEW** (révision 7) et **RECURRING_PRESENTATION** (révision 3). L'écart connu « Que préparez-vous ? » ci-dessus est clos pour ces deux dernières. [État du lot et revues](evidence/batch48/STATUS.md).

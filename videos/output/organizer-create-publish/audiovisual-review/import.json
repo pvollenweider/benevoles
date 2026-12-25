@@ -1,34 +1,34 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-12-23T12:21:44.526Z",
-  "videoSha256": "a97fab80824a3bd17e4e9c7421bc5edb4f84c179107083f0a5145695a05de3f9",
+  "reviewedAt": "2026-12-25T07:48:37.672Z",
+  "videoSha256": "f419e45a47f39388864d0a7bb781962183d6cdc356d2ca07d1e78c2536b9333e",
   "promptSha256": "c9b3718733e916e1458e14bb75c7e4e28970d78e356ea6e5a5ad585623d1a047",
-  "clipSha256": "3fa0cca18dc733537077249fb61dd285377436f3d1b748f706523c46b4086293",
+  "clipSha256": "d161d4267566bcddd9e37751447799b59b4026c914034a3925e90ca6104641bd",
   "scene": "import",
   "review": {
     "heardOpening": "Si c'est la première fois que vous utilisez l'application",
     "checkpoints": [
       {
-        "spokenSeconds": 3,
+        "spokenSeconds": 3.2,
         "spoken": "l'import permet de constituer rapidement votre liste de membres depuis un CSV ou un fichier Excel",
         "visibleSeconds": 1,
-        "visible": "Ouverture de la fenêtre modale « Importer des membres » avec un fichier CSV sélectionné",
+        "visible": "Ouverture de la fenêtre modale 'Importer des membres' avec le fichier 'membres-fete.csv' chargé",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 8,
+        "spokenSeconds": 8.1,
         "spoken": "L'application analyse les colonnes, les étiquettes et les doublons",
-        "visibleSeconds": 8.5,
-        "visible": "Affichage du résultat d'analyse avec le récapitulatif des colonnes détectées et des doublons",
+        "visibleSeconds": 8.6,
+        "visible": "Clic sur 'Analyser le fichier' et affichage du rapport d'analyse détaillant colonnes, étiquettes et doublons",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 11.5,
+        "spokenSeconds": 11.2,
         "spoken": "puis montre exactement ce qui sera créé avant confirmation",
-        "visibleSeconds": 9,
-        "visible": "Tableau prévisualisant les membres à créer avant clic sur le bouton de confirmation",
+        "visibleSeconds": 9.2,
+        "visible": "Liste prévisualisant les 12 membres à créer avec l'action 'Créer' avant le clic sur 'Importer 12 membres'",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +37,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix féminine calme, claire et bien rythmée, accompagnée d'un fond musical discret."
+      "observation": "Voix féminine calme, naturelle et claire, avec un débit régulier parfaitement en phase avec la navigation."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

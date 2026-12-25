@@ -1,18 +1,18 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-12-23T12:20:36.520Z",
-  "videoSha256": "a97fab80824a3bd17e4e9c7421bc5edb4f84c179107083f0a5145695a05de3f9",
+  "reviewedAt": "2026-12-25T07:47:38.518Z",
+  "videoSha256": "f419e45a47f39388864d0a7bb781962183d6cdc356d2ca07d1e78c2536b9333e",
   "promptSha256": "09300dad9020a10c8968662d09839052c201c0f010ebc14f511cbf87f6e8c426",
-  "clipSha256": "66396d18b0fe192b14af36e33209835c0161f7f906206a57fe9ccf6600de66e8",
+  "clipSha256": "3cd237ee4b18838372051c0070de55452a92c9447ed55fc2bbbd8907f0e1c2f9",
   "scene": "registration",
   "review": {
-    "heardOpening": "Vous pouvez aussi décider",
+    "heardOpening": "Vous pouvez aussi décider quand les inscriptions commenceront",
     "checkpoints": [
       {
-        "spokenSeconds": 0,
+        "spokenSeconds": 0.5,
         "spoken": "Vous pouvez aussi décider quand les inscriptions commenceront",
-        "visibleSeconds": 0.8,
-        "visible": "Défilement vers les champs Ouverture programmée et Fermeture programmée",
+        "visibleSeconds": 1.2,
+        "visible": "Défilement vers la section Inscriptions affichant les champs d'ouverture et fermeture programmées",
         "sync": "aligned",
         "severity": "none"
       },
@@ -20,15 +20,15 @@
         "spokenSeconds": 2.8,
         "spoken": "et quand elles se termineront",
         "visibleSeconds": 3.5,
-        "visible": "Saisie de la date et heure dans le champ Fermeture programmée",
+        "visible": "Une date de fin est saisie dans le champ Fermeture programmée (06/06/2031 18:00)",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 6.5,
+        "spokenSeconds": 6.3,
         "spoken": "Si vous ne programmez pas de date d’ouverture",
         "visibleSeconds": 6.5,
-        "visible": "Le champ Ouverture programmée (facultatif) est visible et reste vide",
+        "visible": "Le champ Ouverture programmée reste vide à l'écran",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +37,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix claire, posée et bien articulée, synchronisée avec l'affichage à l'écran."
+      "observation": "Voix claire, posée et bien articulée, synchronisée avec l'affichage et la saisie à l'écran."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

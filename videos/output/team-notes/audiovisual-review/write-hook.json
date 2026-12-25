@@ -1,0 +1,36 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-25T08:01:24.722Z",
+  "videoSha256": "1e9139a685fd1197e605f1497bbd5183556823780d73a6ee5cfeb47e889e5059",
+  "promptSha256": "c3af11c77c087575ae911619794d046b044b97b68104e9c1adc3ec0c453dd304",
+  "clipSha256": "b88498dc8a6643b5f876da685a935b519ef53e6e364d927a8ee7b235ffa7a04c",
+  "scene": "write-hook",
+  "review": {
+    "heardOpening": "Au café associatif",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0,
+        "spoken": "Au café associatif",
+        "visibleSeconds": 0,
+        "visible": "Encart au premier plan avec le texte « Plus de lait ! » et « Sarah, au bar »",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 0.9,
+        "spoken": "il n'y a plus de lait !",
+        "visibleSeconds": 0,
+        "visible": "Titre « Plus de lait ! » affiché dans l'encart central",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix d'accroche énergique, claire et bien articulée."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

@@ -1,0 +1,63 @@
+{
+  "model": "gemini-3.8-flash-tts",
+  "voice": "Kore",
+  "generatedAt": "2026-12-25T07:46:17.481Z",
+  "segments": {
+    "hook": {
+      "file": "audio/hook.wav",
+      "durationMs": 5280,
+      "generationSha256": "bf4195cf0e4ba59c6753d0bdb50f6d0c450341823758f2bd5926a0ef77f7d611"
+    },
+    "enable": {
+      "file": "audio/enable.wav",
+      "durationMs": 10335,
+      "generationSha256": "b62587413964410934ba50d13d9ea7893c6cbf993f5afedff10178ae4db30a78"
+    },
+    "write-hook": {
+      "file": "audio/write-hook.wav",
+      "durationMs": 2442,
+      "generationSha256": "bf4195cf0e4ba59c6753d0bdb50f6d0c450341823758f2bd5926a0ef77f7d611"
+    },
+    "write": {
+      "file": "audio/write.wav",
+      "durationMs": 9199,
+      "generationSha256": "b62587413964410934ba50d13d9ea7893c6cbf993f5afedff10178ae4db30a78"
+    },
+    "post": {
+      "file": "audio/post.wav",
+      "durationMs": 8836,
+      "generationSha256": "b62587413964410934ba50d13d9ea7893c6cbf993f5afedff10178ae4db30a78"
+    },
+    "read-hook": {
+      "file": "audio/read-hook.wav",
+      "durationMs": 2310,
+      "generationSha256": "bf4195cf0e4ba59c6753d0bdb50f6d0c450341823758f2bd5926a0ef77f7d611"
+    },
+    "read": {
+      "file": "audio/read.wav",
+      "durationMs": 8937,
+      "generationSha256": "b62587413964410934ba50d13d9ea7893c6cbf993f5afedff10178ae4db30a78"
+    },
+    "who": {
+      "file": "audio/who.wav",
+      "durationMs": 10449,
+      "generationSha256": "b62587413964410934ba50d13d9ea7893c6cbf993f5afedff10178ae4db30a78"
+    },
+    "organiser-hook": {
+      "file": "audio/organiser-hook.wav",
+      "durationMs": 2952,
+      "generationSha256": "bf4195cf0e4ba59c6753d0bdb50f6d0c450341823758f2bd5926a0ef77f7d611"
+    },
+    "organiser": {
+      "file": "audio/organiser.wav",
+      "durationMs": 7774,
+      "generationSha256": "b62587413964410934ba50d13d9ea7893c6cbf993f5afedff10178ae4db30a78"
+    },
+    "outro": {
+      "file": "audio/outro.wav",
+      "durationMs": 5296,
+      "generationSha256": "bf4195cf0e4ba59c6753d0bdb50f6d0c450341823758f2bd5926a0ef77f7d611"
+    }
+  },
+  "secondVoice": "Puck"
+}

@@ -99,6 +99,8 @@ Sur un poste où les équipes se suivent, tu peux laisser une info pratique aux 
 
 Toutes les personnes confirmées sur le même poste, même pour une date plus lointaine, et les organisateurs peuvent lire ton mot. N'y écris rien de personnel ou de sensible sur quelqu'un. Il est signé de ton prénom ; si tu as moins de 18 ans et que l'organisation connaît ta date de naissance, ton prénom n'est pas montré aux autres bénévoles, mais les organisateurs voient ton nom. Ton mot est effacé après 90 jours, et personne n'est prévenu par email : on le lit en ouvrant la page.
 
+En vidéo : [Laisser un mot à l'équipe suivante](/videos/TEAM_NOTES).
+
 ## Mes réponses
 
 ![Encadré « Mes réponses » : « Taille de t-shirt » avec la réponse M, puis « Régime alimentaire (repas des bénévoles) » et « Permis de conduire », chacune avec « Pas de réponse », et le bouton « Modifier mes réponses »](/doc-img/public-my-answers.png)

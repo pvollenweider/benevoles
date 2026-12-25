@@ -1,9 +1,9 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-12-23T12:21:13.593Z",
-  "videoSha256": "a97fab80824a3bd17e4e9c7421bc5edb4f84c179107083f0a5145695a05de3f9",
+  "reviewedAt": "2026-12-25T07:48:11.710Z",
+  "videoSha256": "f419e45a47f39388864d0a7bb781962183d6cdc356d2ca07d1e78c2536b9333e",
   "promptSha256": "903a54b88de7fa7afd82fa350ae201e5b9f6bd9d2e0548f76e2b05ddbfe7f588",
-  "clipSha256": "abd06653efce7fbe4f6548446d8f39850e54be5ee77b5b40e9d64c571ebafc9c",
+  "clipSha256": "06796d6b3ba05ff5fc5994194c3e4159a3fce3867670faf4af047b8eacc52072",
   "scene": "preview-result",
   "review": {
     "heardOpening": "L'aperçu montre aussi le message affiché",
@@ -12,23 +12,23 @@
         "spokenSeconds": 0.5,
         "spoken": "L'aperçu montre aussi le message affiché après l'inscription",
         "visibleSeconds": 0.5,
-        "visible": "Section 'Aperçu de la confirmation' affichant la ligne 'Message affiché après l'inscription'",
+        "visible": "Section Aperçu de la confirmation avec la mention Message affiché après inscription",
         "sync": "aligned",
         "severity": "none"
       },
       {
         "spokenSeconds": 3.4,
-        "spoken": "et l'email automatique qui serait envoyé, avec son objet, son contenu et son lien personnel",
+        "spoken": "et l'email automatique qui serait envoyé, avec son objet, son contenu",
         "visibleSeconds": 3.4,
-        "visible": "L'objet et le modèle de prévisualisation de l'email de confirmation sont affichés",
+        "visible": "Affichage de la prévisualisation de l'email avec son objet et son contenu",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 8.7,
+        "spokenSeconds": 8.8,
         "spoken": "Rien n'est réellement enregistré ni expédié pendant ce test.",
         "visibleSeconds": 8.8,
-        "visible": "L'affichage bascule sur l'étape 'Vérifier avant publication'",
+        "visible": "Retour à l'étape Vérifier avant publication de l'événement",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +37,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix claire, posée et parfaitement intelligible."
+      "observation": "Voix féminine claire, posée et parfaitement synchronisée avec les éléments affichés à l'écran."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

@@ -919,8 +919,8 @@
         "organisateur"
       ],
       "feature": "Créer et publier un planning",
-      "updatedAt": "2026-12-23",
-      "revision": 6,
+      "updatedAt": "2026-12-25",
+      "revision": 7,
       "level": "decouverte"
     },
     {
@@ -945,8 +945,8 @@
       ],
       "feature": "Permanences toute l'année",
       "thumbnailTitle": "Une permanence, toute la saison",
-      "updatedAt": "2026-12-23",
-      "revision": 2,
+      "updatedAt": "2026-12-25",
+      "revision": 3,
       "level": "decouverte",
       "added": "2026-11-28"
     },
@@ -1911,6 +1911,32 @@
       "revision": 1,
       "level": "essentiel",
       "added": "2026-12-23"
+    },
+    {
+      "id": "TEAM_NOTES",
+      "manifest": "team-notes",
+      "category": "registrations-followup",
+      "tags": [
+        "permanences",
+        "équipe",
+        "relais",
+        "jour J"
+      ],
+      "published": true,
+      "seedScenario": "team-notes",
+      "themes": [
+        "jour-j",
+        "parcours-benevole"
+      ],
+      "audience": [
+        "organisateur",
+        "benevole"
+      ],
+      "feature": "Mots entre équipes",
+      "updatedAt": "2026-12-25",
+      "revision": 1,
+      "level": "essentiel",
+      "added": "2026-12-25"
     }
   ]
 }

@@ -1,0 +1,89 @@
+{
+  "id": "TEAM_NOTES",
+  "slug": "team-notes",
+  "validatedAt": "2026-12-25T07:59:49.012Z",
+  "continuousNarration": true,
+  "sentenceRevision": false,
+  "narrationContentChecked": true,
+  "voice": "Kore",
+  "captureMs": 82280,
+  "scenes": [
+    {
+      "id": "hook",
+      "visualMs": 5282,
+      "audioMs": 5280,
+      "driftMs": 2
+    },
+    {
+      "id": "enable",
+      "visualMs": 10338,
+      "audioMs": 10335,
+      "driftMs": 3
+    },
+    {
+      "id": "write-hook",
+      "visualMs": 2443,
+      "audioMs": 2442,
+      "driftMs": 1
+    },
+    {
+      "id": "write",
+      "visualMs": 10039,
+      "audioMs": 9199,
+      "driftMs": 840
+    },
+    {
+      "id": "post",
+      "visualMs": 8839,
+      "audioMs": 8836,
+      "driftMs": 3
+    },
+    {
+      "id": "read-hook",
+      "visualMs": 2312,
+      "audioMs": 2310,
+      "driftMs": 2
+    },
+    {
+      "id": "read",
+      "visualMs": 8938,
+      "audioMs": 8937,
+      "driftMs": 1
+    },
+    {
+      "id": "who",
+      "visualMs": 10451,
+      "audioMs": 10449,
+      "driftMs": 2
+    },
+    {
+      "id": "organiser-hook",
+      "visualMs": 2953,
+      "audioMs": 2952,
+      "driftMs": 1
+    },
+    {
+      "id": "organiser",
+      "visualMs": 7778,
+      "audioMs": 7774,
+      "driftMs": 4
+    },
+    {
+      "id": "outro",
+      "visualMs": 6071,
+      "audioMs": 5296,
+      "driftMs": 775
+    }
+  ],
+  "anchorsChecked": 10,
+  "music": {
+    "voicedWindows": 74,
+    "musicOnlyWindows": 0,
+    "smallestGapLu": 15.3,
+    "largestGapLu": 19.3,
+    "quietestMusicOnlyLufs": null,
+    "loudestMusicOnlyLufs": null,
+    "medianVoiceLufs": -16.5
+  },
+  "issues": []
+}

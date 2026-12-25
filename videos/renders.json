@@ -210,7 +210,7 @@
     "poster": true
   },
   "organizer-create-publish": {
-    "durationMs": 171120,
+    "durationMs": 171160,
     "width": 1280,
     "height": 800,
     "poster": true
@@ -234,7 +234,7 @@
     "poster": true
   },
   "presentation-permanences": {
-    "durationMs": 67240,
+    "durationMs": 67920,
     "width": 1280,
     "height": 800,
     "poster": true
@@ -351,6 +351,12 @@
     "durationMs": 379320,
     "width": 1280,
     "height": 800,
+    "poster": true
+  },
+  "team-notes": {
+    "durationMs": 82280,
+    "width": 390,
+    "height": 844,
     "poster": true
   },
   "volunteer-badges": {

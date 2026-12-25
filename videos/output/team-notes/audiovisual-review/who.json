@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-25T08:02:10.195Z",
+  "videoSha256": "1e9139a685fd1197e605f1497bbd5183556823780d73a6ee5cfeb47e889e5059",
+  "promptSha256": "a47f38dc75eb2dbcffa2932f968d94e6e081f600eead04546edfe5e53d3b06f2",
+  "clipSha256": "0c88c592719d625d82f3a6881793f5b30a42a4a7610389463b564e8b96e24ff2",
+  "scene": "who",
+  "review": {
+    "heardOpening": "Tous les bénévoles confirmés sur le poste",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.8,
+        "spoken": "Tous les bénévoles confirmés sur le poste peuvent lire ces mots",
+        "visibleSeconds": 0,
+        "visible": "Encadré « Les mots de l'équipe » précisant que les personnes confirmées peuvent lire ces mots",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 3.2,
+        "spoken": "avant leur créneau et jusqu’à sept jours après",
+        "visibleSeconds": 0,
+        "visible": "Mention « Tu pourras laisser un mot dès le début de ton créneau » visible sous les messages",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 6.3,
+        "spoken": "Les organisateurs aussi",
+        "visibleSeconds": 0,
+        "visible": "Mention « et les organisateurs peuvent lire ces mots » affichée dans la description du bloc",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix narrative claire, posée et bien articulée, parfaitement synchronisée avec l'écran d'information affiché."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

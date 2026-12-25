@@ -1,34 +1,42 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-12-23T12:20:07.032Z",
-  "videoSha256": "a97fab80824a3bd17e4e9c7421bc5edb4f84c179107083f0a5145695a05de3f9",
+  "reviewedAt": "2026-12-25T07:47:11.729Z",
+  "videoSha256": "f419e45a47f39388864d0a7bb781962183d6cdc356d2ca07d1e78c2536b9333e",
   "promptSha256": "db2bc2a2df38a4901ef4e368ab8a751b7a8cf996f889f4560a74717739e0388b",
-  "clipSha256": "bff454a293d6199914e7e75d4122c154d305e6cc00ffdeff58b02ca80acb6d7d",
+  "clipSha256": "f43be5d0c02826deee7780f8af6c04614b8f1bc865ca7fb7dc1f8c6423138394",
   "scene": "series",
   "review": {
     "heardOpening": "Les postes et leurs créneaux peuvent être ajoutés",
     "checkpoints": [
       {
-        "spokenSeconds": 5,
+        "spokenSeconds": 4.1,
         "spoken": "la création en série va plus vite",
         "visibleSeconds": 4.5,
-        "visible": "Clic sur « Créer une série » et affichage du formulaire dédié",
+        "visible": "Clic sur le bouton « Créer une série » et ouverture du formulaire modal",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 7.5,
-        "spoken": "pour l'accueil, indiquez la plage horaire, la durée et le nombre de places",
-        "visibleSeconds": 6.5,
-        "visible": "Renseignement du poste « Accueil », des horaires 10:00 - 14:00, de la durée de 2 h et de 2 places par créneau",
+        "spokenSeconds": 7.3,
+        "spoken": "pour l’accueil, indiquez la plage horaire",
+        "visibleSeconds": 7.5,
+        "visible": "Saisie de « Accueil » dans le champ Poste puis renseignement des heures de 10:00 à 14:00",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 11.5,
+        "spokenSeconds": 9.5,
+        "spoken": "la durée et le nombre de places",
+        "visibleSeconds": 10.3,
+        "visible": "Configuration de la durée (2 h) et du nombre de places par créneau (2)",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 11.4,
         "spoken": "et les créneaux sont préparés automatiquement",
-        "visibleSeconds": 12,
-        "visible": "Clic sur « Créer 2 créneaux » et génération automatique des créneaux 10h-12h et 12h-14h sur la frise",
+        "visibleSeconds": 11.8,
+        "visible": "Clic sur « Créer 2 créneaux » et apparition des deux créneaux 10h-12h et 12h-14h sur le planning",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +45,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix off féminine naturelle, claire et au rythme parfaitement adapté aux manipulations."
+      "observation": "Voix off posée, claire et en parfaite synchronisation avec les actions à l'écran."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

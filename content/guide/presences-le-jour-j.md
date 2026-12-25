@@ -61,6 +61,8 @@ Chaque mot est effacé après 90 jours. Aucun email ne part : les mots se lisent
 
 Une copie de l'événement garde ce réglage si vous reprenez ses paramètres, jamais les mots.
 
+En vidéo : [Laisser un mot à l'équipe suivante](/videos/TEAM_NOTES).
+
 ## Depuis les inscriptions
 
 Sans terminal ni badge : dans les [inscriptions](suivre-les-inscriptions.md), sélectionnez les lignes des personnes arrivées et cliquez **Marquer présents**. Un badge **Présent** apparaît sur la ligne, le compteur « N présents sur M inscrits » se met à jour, et l'action est notée dans le journal. **Annuler la présence** retire la marque (sélection de lignes déjà marquées). Seules les inscriptions confirmées peuvent être marquées. Si une partie de la sélection n'a pas été modifiée (déjà marquée sur un autre téléphone, ou inscription changée de créneau ou retirée entre-temps), le message qui suit l'action en donne le nombre et la raison.

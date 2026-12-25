@@ -1,42 +1,34 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-12-23T12:22:06.785Z",
-  "videoSha256": "a97fab80824a3bd17e4e9c7421bc5edb4f84c179107083f0a5145695a05de3f9",
+  "reviewedAt": "2026-12-25T07:49:03.539Z",
+  "videoSha256": "f419e45a47f39388864d0a7bb781962183d6cdc356d2ca07d1e78c2536b9333e",
   "promptSha256": "647b20cd1b704264aa02461cbc1d42fd8c5995b4c1466c6413a9c3a819208188",
-  "clipSha256": "d406249115a64c7ab8f8b8dbc1e4a7d95203e4632371650be3d63358f006fc69",
+  "clipSha256": "69c3f69a0cb22c13cbb10ed406641e89de39af8a4f2db6223a60155e50131058",
   "scene": "public",
   "review": {
     "heardOpening": "Et voilà le résultat côté bénévoles",
     "checkpoints": [
       {
-        "spokenSeconds": 0,
-        "spoken": "Et voilà le résultat côté bénévoles",
+        "spokenSeconds": 0.5,
+        "spoken": "Et voilà le résultat côté bénévoles : plusieurs postes bien expliqués",
         "visibleSeconds": 0,
-        "visible": "Affichage de la vue publique/bénévole du planning de la Fête des voisins",
+        "visible": "Interface publique de la Fête des voisins affichant les postes Accueil et Caisse sur la frise chronologique",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 2.2,
-        "spoken": "plusieurs postes bien expliqués",
-        "visibleSeconds": 2.2,
-        "visible": "Postes Accueil, Buvette et Caisse affichés sous forme de frise chronologique avec leurs créneaux",
+        "spokenSeconds": 4.8,
+        "spoken": "et les demandes soumises à validation",
+        "visibleSeconds": 0,
+        "visible": "Mention 'Sur validation' visible sous le créneau 12h-16h de la Caisse",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 4.1,
-        "spoken": "les contraintes importantes et les demandes soumises à validation",
-        "visibleSeconds": 4.1,
-        "visible": "Précisions visibles sur les créneaux dont la mention 'Sur validation' sur le poste Caisse",
-        "sync": "aligned",
-        "severity": "none"
-      },
-      {
-        "spokenSeconds": 7.4,
+        "spokenSeconds": 7.5,
         "spoken": "Le planning est prêt à circuler par lien, QR code ou invitation",
-        "visibleSeconds": 7.4,
-        "visible": "Conclusion sur l'écran d'inscription complet prêt à la diffusion",
+        "visibleSeconds": 0,
+        "visible": "Vue d'ensemble du planning finalisé prêt à être partagé",
         "sync": "aligned",
         "severity": "none"
       }
@@ -45,7 +37,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix claire, posée, dynamique et bien articulée."
+      "observation": "Voix claire, posée et dynamique avec un léger fond musical agréable."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

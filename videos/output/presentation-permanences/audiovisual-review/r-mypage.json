@@ -1,42 +1,42 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-12-23T12:11:25.816Z",
-  "videoSha256": "b92536363bbd97d2dd4456f222b61c2b09180b28f91aa11a14a2c160ccf6299d",
+  "reviewedAt": "2026-12-25T08:06:49.021Z",
+  "videoSha256": "16256cc7832d5fb080672947f260f56e02d1b14e48f65d4e8f6858e1b008385e",
   "promptSha256": "0a2c5978916fcbe12274d6f51bb7d43fad6eb5045ed8d8e4d88a33b6f196d572",
-  "clipSha256": "dd1b13442d3ce99b4a762b63a6438ac17affe3eb800a1e93e38574f35fb9a13b",
+  "clipSha256": "29854b8fb49741ea42c0991a3d5ba7304e211eb0f8e891fb8992274edd4f35c2",
   "scene": "r-mypage",
   "review": {
     "heardOpening": "Sur sa page Mes inscriptions",
     "checkpoints": [
       {
-        "spokenSeconds": 0.5,
+        "spokenSeconds": 0,
         "spoken": "Sur sa page Mes inscriptions",
         "visibleSeconds": 1,
-        "visible": "Affichage de la page « Toutes mes inscriptions »",
+        "visible": "Affichage de la page 'Toutes mes inscriptions' pour Sarah Smith",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 2,
+        "spokenSeconds": 2.1,
         "spoken": "elle retrouve toutes ses dates",
         "visibleSeconds": 2.8,
-        "visible": "Défilement vers la liste « Tous tes créneaux à venir » avec les différentes dates",
+        "visible": "Défilement vers la section 'Tous tes créneaux à venir' listant les dates confirmées",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 3.8,
+        "spokenSeconds": 4.1,
         "spoken": "et son agenda se met à jour tout seul",
-        "visibleSeconds": 1.5,
-        "visible": "Section « Mon calendrier » affichant les explications de synchronisation d'agenda",
+        "visibleSeconds": 4,
+        "visible": "Section 'Mon calendrier' expliquant la synchronisation automatique des créneaux",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 5.8,
-        "spoken": "Un rappel part avant chaque permanence.",
-        "visibleSeconds": 5.8,
-        "visible": "Affichage stable de la page récapitulative des inscriptions",
+        "spokenSeconds": 6,
+        "spoken": "Un rappel part avant chaque permanence",
+        "visibleSeconds": 6,
+        "visible": "Page d'inscriptions et de synchronisation d'agenda affichée",
         "sync": "aligned",
         "severity": "none"
       }
@@ -45,7 +45,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix de récit calme, posée, parfaitement intelligible et sans artefact."
+      "observation": "Voix de récit féminine claire, posée et bien articulée."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

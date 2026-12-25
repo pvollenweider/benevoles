@@ -1,34 +1,34 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-12-23T12:10:40.251Z",
-  "videoSha256": "b92536363bbd97d2dd4456f222b61c2b09180b28f91aa11a14a2c160ccf6299d",
+  "reviewedAt": "2026-12-25T08:05:58.326Z",
+  "videoSha256": "16256cc7832d5fb080672947f260f56e02d1b14e48f65d4e8f6858e1b008385e",
   "promptSha256": "d7ed9834434ea2eb4b9756fd0597221ff73046b10da4b73a42920841a146eeb0",
-  "clipSha256": "f53db42ce58cf660dfec6ddf6f6be3d032db390e66833089d7d7970aadbbe014",
+  "clipSha256": "88ed686d4c6e9740d728ce641c2b24272fb277a6720fda32a87c5f07d4df275c",
   "scene": "r-story",
   "review": {
     "heardOpening": "Au Repair Café de Montvert",
     "checkpoints": [
       {
-        "spokenSeconds": 0.1,
+        "spokenSeconds": 0,
         "spoken": "Au Repair Café de Montvert",
         "visibleSeconds": 0,
-        "visible": "Titre « Repair Café de Montvert » affiché dans la barre de navigation en haut à gauche",
+        "visible": "L'en-tête affiche l'organisation « Repair Café de Montvert » en haut à gauche",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 5.4,
-        "spoken": "Nicolas refaisait le planning",
+        "spokenSeconds": 5.2,
+        "spoken": "Nicolas refaisait le planning chaque mois",
         "visibleSeconds": 0,
-        "visible": "Identifiant de l'utilisateur « Nicolas Peeters » visible en haut à droite",
+        "visible": "Le compte connecté au nom de « Nicolas Peeters » est visible en haut à droite",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 7.2,
-        "spoken": "Plus maintenant.",
-        "visibleSeconds": 7.2,
-        "visible": "Page « Événements » affichant la liste des étapes de démarrage",
+        "spokenSeconds": 7.5,
+        "spoken": "Plus maintenant",
+        "visibleSeconds": 7,
+        "visible": "L'écran bascule sur l'assistant de création « Nouvel événement »",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +37,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix de récit calme et bien articulée, conclue par la seconde voix plus dynamique pour l'accroche."
+      "observation": "Voix narrative féminine posée, fluide et de qualité sonore nette."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

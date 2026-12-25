@@ -1,34 +1,34 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-12-23T12:11:47.156Z",
-  "videoSha256": "b92536363bbd97d2dd4456f222b61c2b09180b28f91aa11a14a2c160ccf6299d",
+  "reviewedAt": "2026-12-25T08:07:06.256Z",
+  "videoSha256": "16256cc7832d5fb080672947f260f56e02d1b14e48f65d4e8f6858e1b008385e",
   "promptSha256": "662ca1d80140974af263f63ea0643b6e11604befe1eb2c7134dfc96b4c93a98b",
-  "clipSha256": "a068b515c09e2c0f5a41dd4090846f55d8915fb009159c6e8216e77c26d7f9bb",
+  "clipSha256": "4ec77492932cdcb9c23abe44139846e77c4ff62808fb56dafa154a64c76ae607",
   "scene": "r-year",
   "review": {
-    "heardOpening": "Nicolas voit tout de suite les samedis",
+    "heardOpening": "Nicolas voit tout de suite",
     "checkpoints": [
       {
-        "spokenSeconds": 0,
-        "spoken": "Nicolas voit tout de suite les samedis qui manquent de monde.",
+        "spokenSeconds": 0.6,
+        "spoken": "Nicolas voit tout de suite les samedis qui manquent de monde",
         "visibleSeconds": 0,
-        "visible": "Écran 'Où manque-t-il du monde ?' avec les créneaux à combler du samedi 20 février",
+        "visible": "Page « Où manque-t-il du monde ? » avec la liste des créneaux à combler le samedi 30 janvier",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 3,
+        "spokenSeconds": 3.2,
         "spoken": "Et il exporte les heures de chacun",
-        "visibleSeconds": 3,
-        "visible": "Affichage de la page Membres et ouverture de la section 'Heures par bénévole, pour une période (CSV)' avec bouton Télécharger",
+        "visibleSeconds": 3.8,
+        "visible": "Ouverture de la section « Heures par bénévole, pour une période (CSV) » avec bouton Télécharger",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 4.5,
-        "spoken": "pour le rapport annuel.",
-        "visibleSeconds": 4.5,
-        "visible": "Lien et mention 'Bilan de l'activité bénévole [...] à télécharger pour vos rapports d'activité'",
+        "spokenSeconds": 4.8,
+        "spoken": "pour le rapport annuel",
+        "visibleSeconds": 4.2,
+        "visible": "Mention « pour vos rapports d'activité » visible sous le bilan d'activité bénévole",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +37,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix de récit féminine naturelle, calme, bien articulée et sans bruit de fond."
+      "observation": "Voix de récit calme, posée et claire, parfaitement audible."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
