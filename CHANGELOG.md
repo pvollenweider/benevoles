@@ -110,6 +110,8 @@ Les autres migrations passent par le Job habituel (Kubernetes) ou au démarrage 
 
 **Instances auto-hébergées**
 
+- L'image se construit sur un serveur de 8 Go, ce qui échouait par manque de mémoire.
+- Suivre les pages d'installation dans un même terminal ne rend plus les fichiers de la version suivante illisibles pour l'application.
 - Les images de partage et le pied de page portent le nom de l'instance (#1796).
 - L'adresse d'une nouvelle organisation ne reprend plus celle d'une autre (#1791).
 

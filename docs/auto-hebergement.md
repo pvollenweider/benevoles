@@ -11,7 +11,7 @@ Pour un simple essai sur votre ordinateur, sans domaine ni certificat, voir plut
 ## Avant de commencer
 
 - **Un serveur Linux** avec Docker Engine et le plugin Compose (`docker compose`), en version 2.24 ou plus récente. Essai fait avec Docker Engine 27.5.1 et Compose 2.33.0.
-- **Processeur amd64 (x86-64)** pour utiliser l'image publiée. Sur un serveur ARM, il faut construire l'image sur place, ce qui demande environ 4 Go de mémoire libre (voir [Choisir l'image](#3-choisir-limage)).
+- **Processeur amd64 (x86-64)** pour utiliser l'image publiée. Sur un serveur ARM, il faut construire l'image sur place, ce qui demande un serveur de 8 Go (voir [Choisir l'image](#3-choisir-limage)).
 - **Mémoire et disque.** Dans l'essai, sur une base presque vide, l'application occupait 600 à 800 Mio de mémoire et PostgreSQL moins de 100 Mio. Les images pèsent environ 1 Go sur le disque (application 711 Mo, PostgreSQL 300 Mo).
 - **Un nom de domaine en deux parties**, comme `exemple.org`, dont vous gérez la zone DNS. Le site principal répond sur `www.exemple.org` et chaque organisation sur `<nom>.exemple.org`. L'application reconnaît une organisation à un nom d'hôte de trois parties exactement : un sous-domaine comme `benevoles.exemple.org` ou un domaine comme `exemple.co.uk` ne conviennent pas pour le site principal. Il n'y a pas aujourd'hui de mode à une seule organisation sans sous-domaines (#760).
 - **Un fournisseur DNS avec une API** : le certificat qui couvre toutes les organisations (`*.exemple.org`) ne s'obtient chez Let's Encrypt que par un enregistrement DNS créé automatiquement (voir [HTTPS et reverse proxy](#6-https-et-reverse-proxy)).
@@ -103,7 +103,7 @@ services:
 
 Docker Compose lit ce fichier en plus de `docker-compose.yml`, sans option. `build: !reset null` annule la construction prévue par `docker-compose.yml`. Écrire `'HEAD^{commit}'` tel quel : sans `^{commit}`, `git` donne pour une version l'identifiant de son étiquette, qui n'est pas celui de l'image.
 
-**Construction sur place (serveur ARM, ou code modifié).** Ne pas créer ce fichier, et ajouter `--build` à la commande de démarrage : `docker compose up -d --build --wait`. La construction lance `next build`, qui a culminé à environ 4 Go de mémoire dans notre mesure (hors Docker, 10 cœurs) ; avec 2,3 Go libres, elle s'est arrêtée sur `cannot allocate memory`. Ce chemin n'a pas été mené à son terme dans l'essai.
+**Construction sur place (serveur ARM, ou code modifié).** Ne pas créer ce fichier, et ajouter `--build` à la commande de démarrage : `docker compose up -d --build --wait`. La construction lance `next build`, qui a culminé à environ 4 Go de mémoire dans notre mesure : prévoir **8 Go** sur le serveur. Menée à son terme avec la 3.0.0 sur Ubuntu 24.04 (ARM, 8 Go, Docker Engine 29.10.2) ; avec 2,3 Go libres, un essai plus ancien s'était arrêté sur `cannot allocate memory`.
 
 ## 4. DNS
 
@@ -395,10 +395,11 @@ Essai du 12 décembre 2026, sur deux machines neuves simulées par des conteneur
 - mise à jour de la 2.10.0 vers `main`, et de la 2.8.0 vers `main` avec 9 migrations appliquées au démarrage ;
 - rotation des journaux Docker ; construction de l'image Caddy avec le module Gandi et validation du fichier d'exemple.
 
-Ce que l'essai ne couvre pas, à confirmer sur une installation réelle (#761) :
+Un essai séparé, le 25 décembre 2026, sur Ubuntu 24.04 (ARM, 8 Go, machine virtuelle) : installation de Docker, construction depuis les sources, mise à jour de la 2.11.0 à la 3.0.0 avec [passage à PostgreSQL 19](migrer-vers-postgresql-19.md) et retour arrière, `systemctl restart docker`, tâches planifiées.
+
+Ce que ces essais ne couvrent pas, à confirmer sur une installation réelle (#761) :
 
 - **le certificat wildcard par un vrai fournisseur DNS** : l'essai utilisait l'autorité locale de Caddy et un DNS local ; le bloc `tls { dns … }` a été validé, pas l'émission du certificat ;
 - **un vrai serveur SMTP** : les emails étaient reçus par un serveur de test, sans mesure de délivrabilité ;
-- **la construction depuis les sources** jusqu'au bout (arrêtée par manque de mémoire), donc l'installation sur un serveur ARM ;
-- **une distribution avec systemd** (Debian, Ubuntu) : installation de Docker, `systemctl restart docker`, cron du serveur ;
+- **le cron du serveur** pour la sauvegarde de nuit ;
 - **le passage par quelqu'un d'autre que les auteurs du guide**, sur une vraie machine, en notant le système et les versions.
