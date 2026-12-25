@@ -85,7 +85,7 @@
     "effect": "^3.22.5",
     "tmp": "^0.2.6",
     "source-map-js": "^1.2.2",
-    "postcss-selector-parser": "^7.1.6",
+    "postcss-selector-parser": "^7.1.8",
     "mysql2": "^3.25.0",
     "deepmerge-ts": "^8.0.0",
     "@hono/node-server": "^2.1.3",
