@@ -1,0 +1,36 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-25T08:01:03.840Z",
+  "videoSha256": "1e9139a685fd1197e605f1497bbd5183556823780d73a6ee5cfeb47e889e5059",
+  "promptSha256": "b97f10e068c68c10a2ea43115ff491b50e377c9bb288e07a5e79b78e5d21d61a",
+  "clipSha256": "a56808193f1f7db53f487de859c0e01abea435362902593c5c97eb059651a8de",
+  "scene": "hook",
+  "review": {
+    "heardOpening": "Dans une permanence",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0,
+        "spoken": "Dans une permanence, les équipes se suivent",
+        "visibleSeconds": 0,
+        "visible": "Écran titre en superposition : « Laisser un mot à l'équipe suivante - Les Mots entre équipes »",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 3,
+        "spoken": "Alors, comment passer le mot ?",
+        "visibleSeconds": 3,
+        "visible": "Disparition du titre, affichage de la page « Permanences du café » onglet Paramètres",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix d'accroche vive, claire et dynamique, parfaitement synchronisée avec la transition visuelle du titre vers l'interface."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

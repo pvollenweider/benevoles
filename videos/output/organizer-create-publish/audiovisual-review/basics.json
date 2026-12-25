@@ -1,9 +1,9 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-12-23T12:19:56.581Z",
-  "videoSha256": "a97fab80824a3bd17e4e9c7421bc5edb4f84c179107083f0a5145695a05de3f9",
+  "reviewedAt": "2026-12-25T07:47:01.975Z",
+  "videoSha256": "f419e45a47f39388864d0a7bb781962183d6cdc356d2ca07d1e78c2536b9333e",
   "promptSha256": "0b565981a6f5d1ea5204d003a4d8d2df6df3240655f1d1942d9e586359a1db6b",
-  "clipSha256": "be4df8f32c353ffd9225bfa42425c86d14b97f2b2ac857f4c913e1a9f536d461",
+  "clipSha256": "02b2b2827f94254fcf55397bfbc22426cbf43adf16d3b8dffc2a0064ec99ba16",
   "scene": "basics",
   "review": {
     "heardOpening": "Donnez-lui un nom clair",
@@ -12,31 +12,31 @@
         "spokenSeconds": 0,
         "spoken": "Donnez-lui un nom clair",
         "visibleSeconds": 0.8,
-        "visible": "Saisie de 'Fête des voisins' dans le champ Titre",
+        "visible": "Le champ Titre est complété avec 'Fête des voisins'",
         "sync": "aligned",
         "severity": "none"
       },
       {
         "spokenSeconds": 1.8,
         "spoken": "ajoutez une courte description",
-        "visibleSeconds": 2.2,
-        "visible": "Saisie de la description dans le formulaire",
+        "visibleSeconds": 2,
+        "visible": "Le champ Description se remplit avec 'Une journée conviviale organisée par le quartier.'",
         "sync": "aligned",
         "severity": "none"
       },
       {
         "spokenSeconds": 3.5,
-        "spoken": "le lieu et les dates.",
-        "visibleSeconds": 3.3,
-        "visible": "Renseignement du lieu et des dates de début et fin",
+        "spoken": "le lieu et les dates",
+        "visibleSeconds": 3.5,
+        "visible": "Remplissage du champ Lieu ainsi que des dates de début et de fin",
         "sync": "aligned",
         "severity": "none"
       },
       {
         "spokenSeconds": 5.5,
-        "spoken": "L’événement reste en brouillon",
-        "visibleSeconds": 5.6,
-        "visible": "Passage à la page de gestion avec le statut 'Brouillon' affiché",
+        "spoken": "L'événement reste en brouillon : rien n'est visible",
+        "visibleSeconds": 6,
+        "visible": "La page des créneaux s'affiche avec le statut Brouillon et la mention 'Aucun créneau pour l'instant : la publication attendra.'",
         "sync": "aligned",
         "severity": "none"
       }
@@ -45,7 +45,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix off féminine claire, calme et parfaitement audible."
+      "observation": "Voix féminine naturelle, claire et posée, bien synchronisée avec les actions affichées."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

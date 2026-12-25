@@ -1,42 +1,42 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-12-23T12:21:57.220Z",
-  "videoSha256": "a97fab80824a3bd17e4e9c7421bc5edb4f84c179107083f0a5145695a05de3f9",
+  "reviewedAt": "2026-12-25T07:48:50.344Z",
+  "videoSha256": "f419e45a47f39388864d0a7bb781962183d6cdc356d2ca07d1e78c2536b9333e",
   "promptSha256": "780c2ed66dfc7d5c690327b9b90b2d70e3f911c6ee14bf0c258d7e8696145bcb",
-  "clipSha256": "b7cd9fbf399563c7285f4a62ea9e445ae5eb4d172734c99d3a29a177e1361907",
+  "clipSha256": "91f60f518eec32369cb41909b917d234d704b022e2541dd2823a56b01b88cf69",
   "scene": "invite",
   "review": {
-    "heardOpening": "Retournez ensuite dans les invitations",
+    "heardOpening": "Retournez ensuite dans les invitations de l'événement",
     "checkpoints": [
       {
-        "spokenSeconds": 0.6,
-        "spoken": "Retournez ensuite dans les invitations de l’événement",
-        "visibleSeconds": 0,
-        "visible": "L'onglet Invitations de l'événement est affiché, puis la modale d'invitation s'ouvre",
+        "spokenSeconds": 0.1,
+        "spoken": "Retournez ensuite dans les invitations de l'événement",
+        "visibleSeconds": 0.9,
+        "visible": "Affichage de l'onglet Invitations puis ouverture de la fenêtre modale 'Inviter des membres'",
         "sync": "aligned",
         "severity": "none"
       },
       {
         "spokenSeconds": 2.3,
         "spoken": "Filtrez les membres par étiquette",
-        "visibleSeconds": 2.8,
-        "visible": "Le filtre par étiquette est appliqué sur 'caisse'",
+        "visibleSeconds": 2.7,
+        "visible": "Filtrage par l'étiquette 'caisse' dans le menu déroulant",
         "sync": "aligned",
         "severity": "none"
       },
       {
         "spokenSeconds": 4.5,
-        "spoken": "et sélectionnez les personnes concernées",
-        "visibleSeconds": 3.8,
-        "visible": "La case à cocher pour Sophie Roch est sélectionnée",
+        "spoken": "sélectionnez les personnes concernées",
+        "visibleSeconds": 3.9,
+        "visible": "Cochage de la case correspondant à Sophie Roch",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 11.2,
+        "spokenSeconds": 10.8,
         "spoken": "avec un petit mot personnalisé",
-        "visibleSeconds": 6.5,
-        "visible": "Un message personnalisé d'accompagnement est saisi dans le champ dédié avant l'envoi",
+        "visibleSeconds": 8.8,
+        "visible": "Rédaction du message d'accompagnement personnalisé suivi du clic sur 'Envoyer 1 invitation'",
         "sync": "aligned",
         "severity": "none"
       }
@@ -45,7 +45,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix claire, posée et bien articulée, synchronisée avec les actions à l'écran."
+      "observation": "Voix féminine claire, calme et pédagogique, accompagnée d'un léger fond musical."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

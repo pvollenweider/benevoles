@@ -8,6 +8,7 @@ import path from "node:path"
 import { promisify } from "node:util"
 import { audioDir, loadManifest, videoDir, type AudioMetadata } from "../lib/manifest"
 import { takeGenerationSha256, voiceGroups } from "../lib/narration-generation"
+import { matchPauses } from "../lib/narration-pauses"
 
 const exec = promisify(execFile)
 const reference = process.argv.find((arg) => !arg.startsWith("-") && arg !== process.argv[0] && arg !== process.argv[1])
@@ -24,7 +25,7 @@ async function durationMs(file: string): Promise<number> {
   return Math.round(seconds * 1_000)
 }
 
-async function splitContinuousNarration(master: string, files: string[], transcripts: string[], totalDurationMs: number) {
+async function splitContinuousNarration(master: string, files: string[], transcripts: string[], totalDurationMs: number, together: boolean) {
   const { stderr } = await exec("ffmpeg", [
     "-i", master,
     "-af", "silencedetect=noise=-35dB:d=0.28",
@@ -45,9 +46,11 @@ async function splitContinuousNarration(master: string, files: string[], transcr
   const spokenDurationMs = totalDurationMs - expectedPauseMs * (files.length - 1)
   let characters = 0
   let after = 0
-  const pauses = transcripts.slice(0, -1).map((transcript, index) => {
+  const expectedAt: number[] = []
+  const oneByOne = transcripts.slice(0, -1).map((transcript, index) => {
     characters += transcript.length
     const expected = (characters / totalCharacters) * spokenDurationMs + (index + 1) * expectedPauseMs
+    expectedAt.push(expected)
     const possible = candidates.filter((pause) => pause.start > after)
     const nearby = possible.filter((pause) => Math.abs((pause.start + pause.end) / 2 - expected) <= 7_000)
     // The first chapters contain clear one-second separators: prefer the longest nearby pause,
@@ -61,10 +64,12 @@ async function splitContinuousNarration(master: string, files: string[], transcr
       const bestDistance = Math.abs((best.start + best.end) / 2 - expected)
       return candidateDistance < bestDistance ? candidate : best
     }, pool[0])
-    if (!pause) throw new Error(`Could not locate narration pause ${index + 1}`)
-    after = pause.end
+    after = pause?.end ?? totalDurationMs
     return pause
   })
+  // A two-voice take has short lines, which use up each other's pauses when taken one by one.
+  const pauses = !together && oneByOne.every(Boolean) ? oneByOne : matchPauses(candidates, expectedAt)
+  if (!pauses) throw new Error(`Could not locate ${files.length - 1} narration pauses (${candidates.length} detected)`)
   if (pauses.length !== files.length - 1) {
     throw new Error(`Could not find ${files.length - 1} narration pauses in the continuous take (found ${pauses.length})`)
   }
@@ -143,7 +148,7 @@ async function main() {
         && previous.segments[segment.id].generationSha256 === generationSha256)
       const label = twoVoices ? `continuous narration (${group.speaker} voice, ${groupVoice})` : "continuous narration"
       if (resplit) {
-        await splitContinuousNarration(master, files, group.segments.map((segment) => segment.transcript), await durationMs(master))
+        await splitContinuousNarration(master, files, group.segments.map((segment) => segment.transcript), await durationMs(master), twoVoices)
         console.log(`✓ ${label} re-split`)
       } else if (!cached) {
         const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
@@ -183,7 +188,7 @@ async function main() {
         const temp = `${master}.tmp`
         await writeFile(temp, Buffer.from(data, "base64"))
         await rename(temp, master)
-        await splitContinuousNarration(master, files, group.segments.map((segment) => segment.transcript), await durationMs(master))
+        await splitContinuousNarration(master, files, group.segments.map((segment) => segment.transcript), await durationMs(master), twoVoices)
         console.log(`✓ ${label}`)
       }
       for (let index = 0; index < group.segments.length; index++) {

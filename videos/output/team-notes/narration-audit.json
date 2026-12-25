@@ -1,0 +1,120 @@
+{
+  "model": "gemini-3.8-flash",
+  "promptVersion": 2,
+  "auditedAt": "2026-12-25T07:46:36.006Z",
+  "revalidatedAt": "2026-12-25T07:46:36.008Z",
+  "source": "generated narration WAV",
+  "note": "Independent multilingual ASR evidence, reused only for identical audio/text and audit instructions; not a full audiovisual or voice-quality validation",
+  "segments": [
+    {
+      "id": "hook",
+      "audioSha256": "605a4b1aa7150d9e793aa28b6a9d180049f64bcfbbc7ec670f80e8bd4d98701e",
+      "recognized": "Dans une permanence, les équipes se suivent mais se croisent rarement. Alors, comment passer le mot",
+      "expected": "Dans une permanence, les équipes se suivent, mais se croisent rarement. Alors, comment passer le mot ?",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "enable",
+      "audioSha256": "d3fa3cf6935e40c205521e7234709074bcc6188cfbbe432a3c7c80a16597b39c",
+      "recognized": "avec les mots entre équipes. C'est à vous de les activer dans les paramètres de l'événement, page Information, cochez la case. Le choix s'enregistre tout seul.",
+      "expected": "Avec les Mots entre équipes. C’est à vous de les activer : dans les Paramètres de l’événement, page Informations, cochez la case. Le choix s’enregistre tout seul.",
+      "wordErrorRate": 0.034482758620689655,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "write-hook",
+      "audioSha256": "605835e8b1391a9c97a279b0d793bfabde55cd170e8e75e567755c44b722862d",
+      "recognized": "Au café associatif, il n'y a plus de lait",
+      "expected": "Au café associatif, il n’y a plus de lait !",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "write",
+      "audioSha256": "af1c6fdac61b7461a6393c9b8eda11c61de6aa863d69627247e70628cdf625cc",
+      "recognized": "Sarah termine son créneau au bar. Sur sa page Mes inscriptions, elle trouve les mots de l'équipe. Elle écrit ce qui manque, avec le jour de la livraison.",
+      "expected": "Sarah termine son créneau au bar. Sur sa page Mes inscriptions, elle trouve les mots de l’équipe. Elle écrit ce qui manque, avec le jour de la livraison.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "post",
+      "audioSha256": "cd9308961029fa714a2013b04ac51e0609c0bc903a6bb1907faa896fcf025564",
+      "recognized": "La page le rappelle, rien de personnel ou de sensible sur quelqu'un. Son mot sera signé de son prénom. Elle le laisse à l'équipe.",
+      "expected": "La page le rappelle : rien de personnel ou de sensible sur quelqu’un. Son mot sera signé de son prénom. Elle le laisse à l’équipe.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "read-hook",
+      "audioSha256": "e166ce9ffcc4f869c4bc896255c77a6886db36926dfd3e004bb59f5a603bf131",
+      "recognized": "Et l'équipe suivante, comment le saura-t-elle ?",
+      "expected": "Et l’équipe suivante, comment le saura-t-elle ?",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "read",
+      "audioSha256": "699a37e0d12293d129fbcbf612dbfc416cdfcca3bd92ada3bd72687b1aaf2201",
+      "recognized": "Lucas tient le créneau d'après au même poste. Avant de venir, il ouvre sa page, le mot de Sarah est là. Il achètera du lait en route.",
+      "expected": "Lucas tient le créneau d’après, au même poste. Avant de venir, il ouvre sa page : le mot de Sarah est là. Il achètera du lait en route.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "who",
+      "audioSha256": "e94edb8f4447f960a2027ab86522a2a374b2418c2a452937eaa8f012d34eb75f",
+      "recognized": "Tous les bénévoles confirmés sur le poste peuvent lire ces mots avant leur créneau et jusqu'à sept jours après. Les organisateurs aussi. Aucun e-mail n'est envoyé.",
+      "expected": "Tous les bénévoles confirmés sur le poste peuvent lire ces mots, avant leur créneau et jusqu’à sept jours après. Les organisateurs aussi. Aucun email n’est envoyé.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "organiser-hook",
+      "audioSha256": "1ff21627726db4bdad96cc292ad41cba40a7a9b01e90fad49612958a9fdd5ffa",
+      "recognized": "De votre côté, vous gardez la main sur tous les mots",
+      "expected": "De votre côté, vous gardez la main sur tous les mots.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "organiser",
+      "audioSha256": "b345534113d4b8d4fedd992c1d4d26cfc0235608cfa7df7934541044a410ec4d",
+      "recognized": "Ils sont en bas de la page jour J rangés par poste. Un mot n'est plus utile ? Supprimez-le et les bénévoles ne le verront plus.",
+      "expected": "Ils sont en bas de la page Jour J, rangés par poste. Un mot n’est plus utile ? Supprimez-le, et les bénévoles ne le verront plus.",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    },
+    {
+      "id": "outro",
+      "audioSha256": "9a017fc1db48b04b9afea345d4be75bd84bd707b779d32b40c337be4c2175931",
+      "recognized": "Chaque mot s'efface au bout de quatre-vingt-dix jours et la prochaine équipe arrive en sachant l'essentiel",
+      "expected": "Chaque mot s’efface au bout de quatre-vingt-dix jours. Et la prochaine équipe arrive en sachant l’essentiel !",
+      "wordErrorRate": 0,
+      "needsReview": false,
+      "unexpectedInstructions": [],
+      "edgeIssues": []
+    }
+  ]
+}

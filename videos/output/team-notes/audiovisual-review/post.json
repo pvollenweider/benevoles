@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-25T08:01:42.223Z",
+  "videoSha256": "1e9139a685fd1197e605f1497bbd5183556823780d73a6ee5cfeb47e889e5059",
+  "promptSha256": "65fdaee14e02f69fff4586579a6bd83b6dea0afcc82309d356e77a8e5e4f8e69",
+  "clipSha256": "e48a132d401c39fc83033d123b75359a83ce9f8e3ea7c598b61444c65481b094",
+  "scene": "post",
+  "review": {
+    "heardOpening": "La page le rappelle",
+    "checkpoints": [
+      {
+        "spokenSeconds": 1.2,
+        "spoken": "rien de personnel ou de sensible sur quelqu’un",
+        "visibleSeconds": 0,
+        "visible": "Mention « N'écris rien de personnel ou de sensible sur quelqu'un. » affichée au-dessus du champ de saisie",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 4.1,
+        "spoken": "Son mot sera signé de son prénom",
+        "visibleSeconds": 0,
+        "visible": "Indication « Ton mot sera signé « Sarah » » sous le champ de saisie",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 6.8,
+        "spoken": "Elle le laisse à l’équipe",
+        "visibleSeconds": 6.4,
+        "visible": "Clic sur « Laisser ce mot » et publication du message sous la section « Bar et accueil »",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix de récit calme, chaleureuse et parfaitement intelligible."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

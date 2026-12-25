@@ -1,0 +1,36 @@
+{
+  "receivedAt": "2026-12-25T07:45:20.080Z",
+  "status": "completed",
+  "usage": {
+    "total_tokens": 1622,
+    "total_input_tokens": 233,
+    "input_tokens_by_modality": [
+      {
+        "modality": "text",
+        "tokens": 233
+      }
+    ],
+    "total_cached_tokens": 0,
+    "total_output_tokens": 1389,
+    "output_tokens_by_modality": [
+      {
+        "modality": "audio",
+        "tokens": 1389
+      }
+    ],
+    "total_tool_use_tokens": 0,
+    "total_thought_tokens": 0,
+    "initial_input_tokens": 233
+  },
+  "steps": [
+    {
+      "type": "model_output",
+      "content": [
+        {
+          "type": "audio",
+          "encodedLength": 3564268
+        }
+      ]
+    }
+  ]
+}

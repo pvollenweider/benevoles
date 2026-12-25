@@ -11,6 +11,14 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ## [Unreleased]
 
+### Ajouté
+
+- **Vidéo « Laisser un mot à l'équipe suivante »**, au format téléphone : activer les Mots entre équipes, laisser une info pratique pendant son créneau, la lire avant de venir, et supprimer un mot depuis Jour J.
+
+### Modifié
+
+- **Deux vidéos refilmées** sur l'écran actuel de création : « Préparer, publier et partager un planning bénévole » et « Des bénévoles chaque semaine, sans refaire le planning » montrent le choix entre un événement ponctuel et une activité régulière.
+
 ## [3.0.0] — 2026-12-25
 
 ### En bref

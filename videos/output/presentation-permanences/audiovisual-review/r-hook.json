@@ -1,26 +1,26 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-12-23T12:10:29.524Z",
-  "videoSha256": "b92536363bbd97d2dd4456f222b61c2b09180b28f91aa11a14a2c160ccf6299d",
+  "reviewedAt": "2026-12-25T08:05:48.308Z",
+  "videoSha256": "16256cc7832d5fb080672947f260f56e02d1b14e48f65d4e8f6858e1b008385e",
   "promptSha256": "6ad924f8762ff3a763b6a1a4d2b42bb73c5cdcbb89ba595b724b6f4d561889a1",
-  "clipSha256": "48b3181da0fc66434ff6b87dcedb2b3bd0f5519069aa2ac1bed3f25536d099c0",
+  "clipSha256": "4c4b4cad35e9e85dd3c698366111ab5ca4a283731cdd30aa700d2b598441f625",
   "scene": "r-hook",
   "review": {
-    "heardOpening": "Votre association n'a pas un grand jour",
+    "heardOpening": "Votre association n'a pas un grand jour par an",
     "checkpoints": [
       {
-        "spokenSeconds": 0.1,
+        "spokenSeconds": 0,
         "spoken": "Votre association n'a pas un grand jour par an.",
         "visibleSeconds": 0,
-        "visible": "Encadré d'accroche centré : « Des bénévoles chaque semaine, sans refaire le planning »",
+        "visible": "Titre d'accroche affiché en encart central : 'Des bénévoles chaque semaine, sans refaire le planning'",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 2.1,
+        "spokenSeconds": 2.3,
         "spoken": "Elle ouvre chaque samedi.",
-        "visibleSeconds": 2.5,
-        "visible": "Retrait de l'encadré et affichage complet de la page Événements avec la liste des étapes de configuration",
+        "visibleSeconds": 2.6,
+        "visible": "Disparition du bandeau d'accroche pour dévoiler la page Événements",
         "sync": "aligned",
         "severity": "none"
       }
@@ -29,7 +29,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix d'accroche vivante, claire et bien articulée, en parfaite cohérence avec le ton attendu."
+      "observation": "Voix d'accroche énergique, claire et bien audible."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

@@ -1,18 +1,18 @@
 {
   "id": "EVENT_CREATE_PUBLISH_OVERVIEW",
   "slug": "organizer-create-publish",
-  "validatedAt": "2026-12-23T12:19:34.745Z",
+  "validatedAt": "2026-12-25T07:43:20.241Z",
   "continuousNarration": true,
   "sentenceRevision": false,
   "narrationContentChecked": true,
   "voice": "Kore",
-  "captureMs": 171120,
+  "captureMs": 171160,
   "scenes": [
     {
       "id": "overview",
-      "visualMs": 11584,
+      "visualMs": 11587,
       "audioMs": 11584,
-      "driftMs": 0
+      "driftMs": 3
     },
     {
       "id": "basics",
@@ -22,15 +22,15 @@
     },
     {
       "id": "series",
-      "visualMs": 14059,
+      "visualMs": 14057,
       "audioMs": 14056,
-      "driftMs": 3
+      "driftMs": 1
     },
     {
       "id": "delivery",
-      "visualMs": 12238,
+      "visualMs": 12261,
       "audioMs": 11808,
-      "driftMs": 430
+      "driftMs": 453
     },
     {
       "id": "cash",
@@ -40,33 +40,33 @@
     },
     {
       "id": "registration",
-      "visualMs": 11006,
+      "visualMs": 11011,
       "audioMs": 11005,
-      "driftMs": 1
+      "driftMs": 6
     },
     {
       "id": "review",
-      "visualMs": 9113,
+      "visualMs": 9115,
       "audioMs": 9112,
-      "driftMs": 1
+      "driftMs": 3
     },
     {
       "id": "preview",
-      "visualMs": 14726,
+      "visualMs": 14724,
       "audioMs": 14724,
-      "driftMs": 2
+      "driftMs": 0
     },
     {
       "id": "preview-result",
-      "visualMs": 12379,
+      "visualMs": 12380,
       "audioMs": 12378,
-      "driftMs": 1
+      "driftMs": 2
     },
     {
       "id": "publish",
-      "visualMs": 8793,
+      "visualMs": 8794,
       "audioMs": 8792,
-      "driftMs": 1
+      "driftMs": 2
     },
     {
       "id": "qr",
@@ -76,15 +76,15 @@
     },
     {
       "id": "import",
-      "visualMs": 15055,
+      "visualMs": 15054,
       "audioMs": 15053,
-      "driftMs": 2
+      "driftMs": 1
     },
     {
       "id": "invite",
-      "visualMs": 13991,
+      "visualMs": 13990,
       "audioMs": 13989,
-      "driftMs": 2
+      "driftMs": 1
     },
     {
       "id": "public",
@@ -97,7 +97,7 @@
   "music": {
     "voicedWindows": 165,
     "musicOnlyWindows": 0,
-    "smallestGapLu": 14.8,
+    "smallestGapLu": 14.9,
     "largestGapLu": 19.2,
     "quietestMusicOnlyLufs": null,
     "loudestMusicOnlyLufs": null,

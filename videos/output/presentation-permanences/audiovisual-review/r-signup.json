@@ -1,9 +1,9 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-12-23T12:11:15.691Z",
-  "videoSha256": "b92536363bbd97d2dd4456f222b61c2b09180b28f91aa11a14a2c160ccf6299d",
+  "reviewedAt": "2026-12-25T08:06:38.355Z",
+  "videoSha256": "16256cc7832d5fb080672947f260f56e02d1b14e48f65d4e8f6858e1b008385e",
   "promptSha256": "4427b048826d1d85e665e269932c581225d65cc2c08214c8a7a5d5bb5c80cbde",
-  "clipSha256": "3347d9d261a57512da2d0585254905161ac7c3617d521bb8582e32afc5d69cde",
+  "clipSha256": "72ed5a5d52d41f2c9cbab9d4e66c6c9984546a537856d3e88f4e19f8bfb57ee2",
   "scene": "r-signup",
   "review": {
     "heardOpening": "Ils ouvrent le lien",
@@ -11,24 +11,32 @@
       {
         "spokenSeconds": 0.5,
         "spoken": "Ils ouvrent le lien",
-        "visibleSeconds": 0,
-        "visible": "Affichage de la page de réservation du Repair Café avec le planning des créneaux",
+        "visibleSeconds": 0.9,
+        "visible": "Affichage de la page publique de l'événement Repair Café de Montvert",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 2.1,
-        "spoken": "un bouton par mois, les dates les unes sous les autres",
-        "visibleSeconds": 2,
-        "visible": "Rangées de boutons pour chaque mois et dates affichées les unes sous les autres",
+        "spokenSeconds": 1.7,
+        "spoken": "un bouton par mois",
+        "visibleSeconds": 1.5,
+        "visible": "Boutons de navigation mensuelle affichés (Janvier 2027, Février 2027, etc.)",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 5.2,
+        "spokenSeconds": 3.1,
+        "spoken": "les dates les unes sous les autres",
+        "visibleSeconds": 2.5,
+        "visible": "Les dates (samedi 2 janvier, samedi 16 janvier) sont listées verticalement",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 5.1,
         "spoken": "Sarah prend trois samedis d'un coup",
-        "visibleSeconds": 5.5,
-        "visible": "Sélection de créneaux sur deux samedis de janvier, puis bascule sur février pour sélectionner un troisième samedi",
+        "visibleSeconds": 7.3,
+        "visible": "Sélection de trois créneaux du samedi validée dans le récapitulatif à droite",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +45,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix de récit posée, fluide et parfaitement intelligible."
+      "observation": "Voix de récit claire, posée et bien synchronisée avec les actions affichées."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

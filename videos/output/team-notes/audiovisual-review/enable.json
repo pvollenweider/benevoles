@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-25T08:01:16.253Z",
+  "videoSha256": "1e9139a685fd1197e605f1497bbd5183556823780d73a6ee5cfeb47e889e5059",
+  "promptSha256": "e39a82fd8e8ec06f6a20158c1ea0d69c5b3ce7e791507240d5fce1b427b2f755",
+  "clipSha256": "c4bf8986a145b3f50a152d7d20d06ffe782ae483d98f54960658b62f53a36e1c",
+  "scene": "enable",
+  "review": {
+    "heardOpening": "Avec les mots entre équipes",
+    "checkpoints": [
+      {
+        "spokenSeconds": 3.5,
+        "spoken": "dans les Paramètres de l'événement, page Informations",
+        "visibleSeconds": 0,
+        "visible": "L'onglet Paramètres et la sous-page Informations sont déjà ouverts",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 6.2,
+        "spoken": "cochez la case",
+        "visibleSeconds": 6.8,
+        "visible": "La case à cocher Mots entre équipes est activée",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 7.8,
+        "spoken": "Le choix s’enregistre tout seul",
+        "visibleSeconds": 8.6,
+        "visible": "Le bandeau Modifications enregistrées à 8h58 s'affiche au-dessus du champ Titre",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix de récit calme, posée et claire, parfaitement intelligible."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

@@ -1,0 +1,417 @@
+{
+  "slug": "team-notes",
+  "capturePurpose": "narration-timed",
+  "recordedAt": "2026-12-25T07:59:43.736Z",
+  "video": "capture.webm",
+  "product": {
+    "commit": "9daeb77887f90b3716c713bb96a132f3372eca38",
+    "sourceTree": "3d1397a812dc09b55661acc59eea252443441b4d",
+    "productSourceSha256": "596efddc7d0555c6c0702ff0a391f3b8ff83db6b7255ec29be5205829719d8b3",
+    "buildId": "9dLaqgfRlkszpnDtuVNn_",
+    "snapshot": "/tmp/benevoles-video-production.v300",
+    "builtAt": "2026-12-25T07:30:39.442Z"
+  },
+  "captureEnvironment": {
+    "locale": "fr-CH",
+    "timeZone": "Europe/Zurich",
+    "organization": "default",
+    "scenario": "TEAM_NOTES",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "mobile": true
+  },
+  "inputAudioVersion": 1,
+  "inputEvents": [
+    {
+      "kind": "click",
+      "atMs": 14305
+    },
+    {
+      "kind": "click",
+      "atMs": 27473
+    },
+    {
+      "kind": "key",
+      "atMs": 27780
+    },
+    {
+      "kind": "key",
+      "atMs": 27829
+    },
+    {
+      "kind": "key",
+      "atMs": 27876
+    },
+    {
+      "kind": "key",
+      "atMs": 27923
+    },
+    {
+      "kind": "key",
+      "atMs": 27972
+    },
+    {
+      "kind": "key",
+      "atMs": 28020
+    },
+    {
+      "kind": "key",
+      "atMs": 28068
+    },
+    {
+      "kind": "key",
+      "atMs": 28115
+    },
+    {
+      "kind": "key",
+      "atMs": 28164
+    },
+    {
+      "kind": "key",
+      "atMs": 28214
+    },
+    {
+      "kind": "key",
+      "atMs": 28263
+    },
+    {
+      "kind": "key",
+      "atMs": 28312
+    },
+    {
+      "kind": "key",
+      "atMs": 28359
+    },
+    {
+      "kind": "key",
+      "atMs": 28409
+    },
+    {
+      "kind": "key",
+      "atMs": 28458
+    },
+    {
+      "kind": "key",
+      "atMs": 28507
+    },
+    {
+      "kind": "key",
+      "atMs": 28556
+    },
+    {
+      "kind": "key",
+      "atMs": 28604
+    },
+    {
+      "kind": "key",
+      "atMs": 28651
+    },
+    {
+      "kind": "key",
+      "atMs": 28700
+    },
+    {
+      "kind": "key",
+      "atMs": 28749
+    },
+    {
+      "kind": "key",
+      "atMs": 28798
+    },
+    {
+      "kind": "key",
+      "atMs": 28845
+    },
+    {
+      "kind": "key",
+      "atMs": 28893
+    },
+    {
+      "kind": "key",
+      "atMs": 28942
+    },
+    {
+      "kind": "key",
+      "atMs": 28990
+    },
+    {
+      "kind": "key",
+      "atMs": 29041
+    },
+    {
+      "kind": "key",
+      "atMs": 29089
+    },
+    {
+      "kind": "key",
+      "atMs": 29135
+    },
+    {
+      "kind": "key",
+      "atMs": 29185
+    },
+    {
+      "kind": "key",
+      "atMs": 29234
+    },
+    {
+      "kind": "key",
+      "atMs": 29283
+    },
+    {
+      "kind": "key",
+      "atMs": 29333
+    },
+    {
+      "kind": "key",
+      "atMs": 29381
+    },
+    {
+      "kind": "key",
+      "atMs": 29430
+    },
+    {
+      "kind": "key",
+      "atMs": 29479
+    },
+    {
+      "kind": "key",
+      "atMs": 29529
+    },
+    {
+      "kind": "key",
+      "atMs": 29578
+    },
+    {
+      "kind": "key",
+      "atMs": 29627
+    },
+    {
+      "kind": "key",
+      "atMs": 29676
+    },
+    {
+      "kind": "key",
+      "atMs": 29725
+    },
+    {
+      "kind": "key",
+      "atMs": 29774
+    },
+    {
+      "kind": "key",
+      "atMs": 29823
+    },
+    {
+      "kind": "key",
+      "atMs": 29872
+    },
+    {
+      "kind": "key",
+      "atMs": 29920
+    },
+    {
+      "kind": "key",
+      "atMs": 29968
+    },
+    {
+      "kind": "key",
+      "atMs": 30015
+    },
+    {
+      "kind": "key",
+      "atMs": 30064
+    },
+    {
+      "kind": "key",
+      "atMs": 30117
+    },
+    {
+      "kind": "key",
+      "atMs": 30170
+    },
+    {
+      "kind": "key",
+      "atMs": 30220
+    },
+    {
+      "kind": "key",
+      "atMs": 30269
+    },
+    {
+      "kind": "key",
+      "atMs": 30319
+    },
+    {
+      "kind": "key",
+      "atMs": 30369
+    },
+    {
+      "kind": "key",
+      "atMs": 30419
+    },
+    {
+      "kind": "key",
+      "atMs": 30468
+    },
+    {
+      "kind": "key",
+      "atMs": 30517
+    },
+    {
+      "kind": "key",
+      "atMs": 30566
+    },
+    {
+      "kind": "key",
+      "atMs": 30615
+    },
+    {
+      "kind": "key",
+      "atMs": 30664
+    },
+    {
+      "kind": "click",
+      "atMs": 37853
+    },
+    {
+      "kind": "click",
+      "atMs": 71550
+    },
+    {
+      "kind": "click",
+      "atMs": 73002
+    }
+  ],
+  "cues": [
+    {
+      "id": "hook",
+      "startMs": 1250,
+      "endMs": 6532
+    },
+    {
+      "id": "enable",
+      "startMs": 6985,
+      "endMs": 17323
+    },
+    {
+      "id": "write-hook",
+      "startMs": 17778,
+      "endMs": 20221
+    },
+    {
+      "id": "write",
+      "startMs": 20674,
+      "endMs": 30713
+    },
+    {
+      "id": "post",
+      "startMs": 31171,
+      "endMs": 40010
+    },
+    {
+      "id": "read-hook",
+      "startMs": 40463,
+      "endMs": 42775
+    },
+    {
+      "id": "read",
+      "startMs": 43229,
+      "endMs": 52167
+    },
+    {
+      "id": "who",
+      "startMs": 52620,
+      "endMs": 63071
+    },
+    {
+      "id": "organiser-hook",
+      "startMs": 63523,
+      "endMs": 66476
+    },
+    {
+      "id": "organiser",
+      "startMs": 66929,
+      "endMs": 74707
+    },
+    {
+      "id": "outro",
+      "startMs": 75161,
+      "endMs": 81232
+    }
+  ],
+  "anchors": [
+    {
+      "segmentId": "enable",
+      "phrase": "C’est à vous",
+      "startMs": 2495,
+      "endMs": 3610,
+      "cueMs": 9482
+    },
+    {
+      "segmentId": "enable",
+      "phrase": "Le choix s’enregistre",
+      "startMs": 8134,
+      "endMs": 10182,
+      "cueMs": 15119
+    },
+    {
+      "segmentId": "write",
+      "phrase": "Sur sa page Mes inscriptions",
+      "startMs": 2397,
+      "endMs": 5787,
+      "cueMs": 23072
+    },
+    {
+      "segmentId": "write",
+      "phrase": "Elle écrit ce qui manque",
+      "startMs": 6299,
+      "endMs": 8659,
+      "cueMs": 26976
+    },
+    {
+      "segmentId": "post",
+      "phrase": "Son mot sera signé",
+      "startMs": 4474,
+      "endMs": 6604,
+      "cueMs": 35648
+    },
+    {
+      "segmentId": "read",
+      "phrase": "Avant de venir",
+      "startMs": 3223,
+      "endMs": 4924,
+      "cueMs": 46454
+    },
+    {
+      "segmentId": "who",
+      "phrase": "Aucun email n’est envoyé",
+      "startMs": 10174,
+      "endMs": 10449,
+      "cueMs": 62797
+    },
+    {
+      "segmentId": "organiser",
+      "phrase": "Un mot n’est plus utile",
+      "startMs": 4124,
+      "endMs": 4932,
+      "cueMs": 71056
+    },
+    {
+      "segmentId": "organiser",
+      "phrase": "Supprimez-le",
+      "startMs": 5576,
+      "endMs": 7774,
+      "cueMs": 72508
+    },
+    {
+      "segmentId": "outro",
+      "phrase": "Et la prochaine équipe",
+      "startMs": 3160,
+      "endMs": 5296,
+      "cueMs": 78322
+    }
+  ]
+}

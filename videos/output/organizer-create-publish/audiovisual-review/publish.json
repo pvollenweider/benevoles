@@ -1,34 +1,34 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-12-23T12:21:22.978Z",
-  "videoSha256": "a97fab80824a3bd17e4e9c7421bc5edb4f84c179107083f0a5145695a05de3f9",
+  "reviewedAt": "2026-12-25T07:48:20.986Z",
+  "videoSha256": "f419e45a47f39388864d0a7bb781962183d6cdc356d2ca07d1e78c2536b9333e",
   "promptSha256": "72f8e17f8c908bc762b48627a507eaec2bf0bf4e3b5ecf5dd7a461d7dc4f83a0",
-  "clipSha256": "79feacf6bd0d07f7b836cdab6b4e2247487f6e3257e0dd19ed2cbf50ff81f244",
+  "clipSha256": "d73f99d8704c4928a8bcc63465b50f4827d1cf0f68f7087d7100804c26c7ee3d",
   "scene": "publish",
   "review": {
-    "heardOpening": "Quand tout est prêt, publiez le planning",
+    "heardOpening": "Quand tout est prêt",
     "checkpoints": [
       {
         "spokenSeconds": 0.8,
         "spoken": "publiez le planning",
-        "visibleSeconds": 1.5,
-        "visible": "Le statut passe à « Publié » et le bouton bleu « Partager le lien » apparaît en haut à droite",
+        "visibleSeconds": 1.7,
+        "visible": "Clic sur le statut pour passer l'événement en statut 'Publié'",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 2.3,
+        "spokenSeconds": 2.6,
         "spoken": "La page d’inscription devient accessible",
-        "visibleSeconds": 2.5,
-        "visible": "L'événement est affiché comme publié avec l'option de partage disponible",
+        "visibleSeconds": 2.2,
+        "visible": "Affichage du badge vert 'Publié' et apparition du bouton 'Partager le lien'",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 4.5,
-        "spoken": "aucun message n’est envoyé automatiquement : vous gardez la main sur sa diffusion",
-        "visibleSeconds": 4.5,
-        "visible": "Écran stable montrant la confirmation de publication sans envoi automatique",
+        "spokenSeconds": 6.7,
+        "spoken": "vous gardez la main sur sa diffusion",
+        "visibleSeconds": 6.7,
+        "visible": "Écran stable montrant le bouton 'Partager le lien' pour une diffusion manuelle",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +37,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix off fluide, claire et bien calée sur les changements d'état à l'écran."
+      "observation": "Voix claire, posée et dynamique, parfaitement synchronisée avec les actions à l'écran."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

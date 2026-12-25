@@ -1,53 +1,59 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-12-23T12:21:03.606Z",
-  "videoSha256": "a97fab80824a3bd17e4e9c7421bc5edb4f84c179107083f0a5145695a05de3f9",
+  "reviewedAt": "2026-12-25T07:48:00.032Z",
+  "videoSha256": "f419e45a47f39388864d0a7bb781962183d6cdc356d2ca07d1e78c2536b9333e",
   "promptSha256": "b854c3741ce09209cc4b3032c418665c6906f616a1f1c8f7b3f6de8e7a111071",
-  "clipSha256": "b96c8222bb2612cc4699d7735406ecc6c4ea4e78c261ca533496825224ea7950",
+  "clipSha256": "586b90aa8fde65fcc65f6d0993b12c4d514fe0db25512d70e5544328462358cf",
   "scene": "preview",
   "review": {
     "heardOpening": "Avant de publier, ouvrez l'aperçu bénévole",
     "checkpoints": [
       {
-        "spokenSeconds": 0.9,
+        "spokenSeconds": 1.1,
         "spoken": "ouvrez l'aperçu bénévole",
-        "visibleSeconds": 0.8,
-        "visible": "Ouverture de la page de l'aperçu bénévole",
+        "visibleSeconds": 1,
+        "visible": "L'onglet Aperçu bénévole s'ouvre, affichant la vue bénévole de l'événement.",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 5,
+        "spokenSeconds": 4.6,
         "spoken": "Choisissez un créneau",
-        "visibleSeconds": 3,
-        "visible": "Clic sur le créneau 10h-12h sur le planning (déjà validé avant l'annonce)",
-        "sync": "late",
-        "severity": "minor"
-      },
-      {
-        "spokenSeconds": 6.4,
-        "spoken": "renseignez les coordonnées du bénévole",
-        "visibleSeconds": 6,
-        "visible": "Renseignement des champs Prénom, Nom et Email",
+        "visibleSeconds": 5,
+        "visible": "Sélection du créneau Accueil 10h-12h et clic sur Continuer.",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 8.4,
-        "spoken": "et confirmez ses choix",
-        "visibleSeconds": 8.8,
-        "visible": "Clic sur Voir la confirmation (aperçu) et écran de confirmation affiché",
+        "spokenSeconds": 6.3,
+        "spoken": "renseignez les coordonnées du bénévole",
+        "visibleSeconds": 6.8,
+        "visible": "Affichage du formulaire prérempli avec Alex Martin et ses coordonnées.",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 8,
+        "spoken": "et confirmez ses choix.",
+        "visibleSeconds": 8.2,
+        "visible": "Clic sur le bouton 'Voir la confirmation (aperçu)'.",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 10.3,
+        "spoken": "Vous pouvez ainsi vérifier tout le parcours qu'il verra",
+        "visibleSeconds": 9.5,
+        "visible": "L'écran 'Aperçu de la confirmation (rien n'a été enregistré)' s'affiche avec le récapitulatif.",
         "sync": "aligned",
         "severity": "none"
       }
     ],
-    "issues": [
-      "À 00:05, la consigne « Choisissez un créneau » arrive avec retard alors que le créneau a déjà été sélectionné à 00:03 et que l'écran affiche déjà le formulaire."
-    ],
+    "issues": [],
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix féminine calme, claire et bien articulée, enregistrement propre."
+      "observation": "Voix claire, posée et parfaitement synchronisée avec les actions à l'écran."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

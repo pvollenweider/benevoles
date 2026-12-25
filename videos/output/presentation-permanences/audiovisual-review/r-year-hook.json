@@ -1,18 +1,18 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-12-23T12:11:32.691Z",
-  "videoSha256": "b92536363bbd97d2dd4456f222b61c2b09180b28f91aa11a14a2c160ccf6299d",
+  "reviewedAt": "2026-12-25T08:06:57.230Z",
+  "videoSha256": "16256cc7832d5fb080672947f260f56e02d1b14e48f65d4e8f6858e1b008385e",
   "promptSha256": "e79cffd10f2ff84b03a7e15c62895254b13d96cae2f3c1d5d12a073d00965368",
-  "clipSha256": "709b43d847437e76d900c6f27793c34486a5f8d7c3dfc069ad5c353a0ee50ec1",
+  "clipSha256": "36a5ff91791280d9773caec2742ad6e320a66d583608397bc7ca2837224ce762",
   "scene": "r-year-hook",
   "review": {
-    "heardOpening": "Et en fin d'année",
+    "heardOpening": "Et en fin d'année ?",
     "checkpoints": [
       {
         "spokenSeconds": 0,
         "spoken": "Et en fin d'année ?",
         "visibleSeconds": 0,
-        "visible": "Bandeau central affichant le titre « Et en fin d'année ? » et le sous-titre « Le suivi et le rapport annuel »",
+        "visible": "Encart central affichant le titre « Et en fin d'année ? » avec le sous-titre « Le suivi et le rapport annuel »",
         "sync": "aligned",
         "severity": "none"
       }
@@ -21,7 +21,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix d'accroche dynamique, claire et parfaitement audible."
+      "observation": "Voix d'accroche vive, dynamique et nette, parfaitement synchronisée avec le visuel."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

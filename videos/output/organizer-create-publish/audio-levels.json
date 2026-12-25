@@ -42,11 +42,11 @@
       "public": -0.5
     }
   },
-  "videoSha256": "a97fab80824a3bd17e4e9c7421bc5edb4f84c179107083f0a5145695a05de3f9",
+  "videoSha256": "f419e45a47f39388864d0a7bb781962183d6cdc356d2ca07d1e78c2536b9333e",
   "summary": {
     "voicedWindows": 165,
     "musicOnlyWindows": 0,
-    "smallestGapLu": 14.8,
+    "smallestGapLu": 14.9,
     "largestGapLu": 19.2,
     "quietestMusicOnlyLufs": null,
     "loudestMusicOnlyLufs": null,
@@ -148,9 +148,9 @@
     {
       "startS": 14.5,
       "kind": "voiced",
-      "voiceLufs": -16.8,
+      "voiceLufs": -16.7,
       "musicLufs": -32.9,
-      "gapLu": 16.1
+      "gapLu": 16.2
     },
     {
       "startS": 15.5,
@@ -183,7 +183,7 @@
     {
       "startS": 19.5,
       "kind": "voiced",
-      "voiceLufs": -16.6,
+      "voiceLufs": -16.5,
       "musicLufs": -34.4,
       "gapLu": 17.8
     },
@@ -204,7 +204,7 @@
     {
       "startS": 22.5,
       "kind": "voiced",
-      "voiceLufs": -16.1,
+      "voiceLufs": -16,
       "musicLufs": -33.5,
       "gapLu": 17.4
     },
@@ -213,7 +213,7 @@
       "kind": "voiced",
       "voiceLufs": -16,
       "musicLufs": -33.8,
-      "gapLu": 17.8
+      "gapLu": 17.9
     },
     {
       "startS": 24.5,
@@ -225,14 +225,14 @@
     {
       "startS": 25.5,
       "kind": "voiced",
-      "voiceLufs": -16.2,
+      "voiceLufs": -16.3,
       "musicLufs": -34.2,
       "gapLu": 17.9
     },
     {
       "startS": 26.5,
       "kind": "voiced",
-      "voiceLufs": -16.3,
+      "voiceLufs": -16.2,
       "musicLufs": -34.1,
       "gapLu": 17.9
     },
@@ -248,7 +248,7 @@
       "kind": "voiced",
       "voiceLufs": -17.6,
       "musicLufs": -33.5,
-      "gapLu": 15.9
+      "gapLu": 16
     },
     {
       "startS": 29.5,
@@ -274,37 +274,37 @@
     {
       "startS": 32.5,
       "kind": "voiced",
-      "voiceLufs": -16.1,
+      "voiceLufs": -16.2,
       "musicLufs": -33.7,
-      "gapLu": 17.6
+      "gapLu": 17.5
     },
     {
       "startS": 33.5,
       "kind": "voiced",
-      "voiceLufs": -16.9,
+      "voiceLufs": -16.8,
       "musicLufs": -33.8,
       "gapLu": 16.9
     },
     {
       "startS": 34.5,
       "kind": "voiced",
-      "voiceLufs": -17.3,
-      "musicLufs": -34.2,
-      "gapLu": 16.8
+      "voiceLufs": -17.1,
+      "musicLufs": -34.1,
+      "gapLu": 17
     },
     {
       "startS": 35.5,
       "kind": "voiced",
-      "voiceLufs": -15.8,
-      "musicLufs": -33.8,
-      "gapLu": 18
+      "voiceLufs": -15.6,
+      "musicLufs": -33.7,
+      "gapLu": 18.1
     },
     {
       "startS": 36.5,
       "kind": "voiced",
-      "voiceLufs": -15,
-      "musicLufs": -33.6,
-      "gapLu": 18.5
+      "voiceLufs": -14.9,
+      "musicLufs": -33.5,
+      "gapLu": 18.6
     },
     {
       "startS": 37.5,
@@ -323,7 +323,7 @@
     {
       "startS": 39.5,
       "kind": "voiced",
-      "voiceLufs": -16.5,
+      "voiceLufs": -16.6,
       "musicLufs": -33.4,
       "gapLu": 16.9
     },
@@ -372,23 +372,23 @@
     {
       "startS": 46.5,
       "kind": "voiced",
-      "voiceLufs": -16.5,
-      "musicLufs": -32.8,
-      "gapLu": 16.3
+      "voiceLufs": -16.7,
+      "musicLufs": -32.9,
+      "gapLu": 16.2
     },
     {
       "startS": 47.5,
       "kind": "voiced",
-      "voiceLufs": -16,
-      "musicLufs": -32.7,
-      "gapLu": 16.7
+      "voiceLufs": -16.3,
+      "musicLufs": -32.8,
+      "gapLu": 16.5
     },
     {
       "startS": 48.5,
       "kind": "voiced",
-      "voiceLufs": -14.8,
-      "musicLufs": -33.8,
-      "gapLu": 19
+      "voiceLufs": -15.1,
+      "musicLufs": -33.9,
+      "gapLu": 18.8
     },
     {
       "startS": 49.5,
@@ -407,23 +407,23 @@
     {
       "startS": 51.5,
       "kind": "voiced",
-      "voiceLufs": -16.4,
-      "musicLufs": -33.4,
-      "gapLu": 17
+      "voiceLufs": -16.6,
+      "musicLufs": -33.3,
+      "gapLu": 16.7
     },
     {
       "startS": 52.5,
       "kind": "voiced",
-      "voiceLufs": -15.3,
+      "voiceLufs": -15.5,
       "musicLufs": -33.5,
-      "gapLu": 18.2
+      "gapLu": 18
     },
     {
       "startS": 53.5,
       "kind": "voiced",
-      "voiceLufs": -15.9,
+      "voiceLufs": -16,
       "musicLufs": -33.2,
-      "gapLu": 17.4
+      "gapLu": 17.2
     },
     {
       "startS": 54.5,
@@ -442,30 +442,30 @@
     {
       "startS": 56.5,
       "kind": "voiced",
-      "voiceLufs": -16.4,
+      "voiceLufs": -16.3,
       "musicLufs": -34.2,
       "gapLu": 17.8
     },
     {
       "startS": 57.5,
       "kind": "voiced",
-      "voiceLufs": -17.1,
-      "musicLufs": -33.9,
-      "gapLu": 16.9
+      "voiceLufs": -16.9,
+      "musicLufs": -34,
+      "gapLu": 17.1
     },
     {
       "startS": 58.5,
       "kind": "voiced",
-      "voiceLufs": -16.3,
-      "musicLufs": -34.6,
-      "gapLu": 18.3
+      "voiceLufs": -16.1,
+      "musicLufs": -34.7,
+      "gapLu": 18.6
     },
     {
       "startS": 59.5,
       "kind": "voiced",
-      "voiceLufs": -15.3,
-      "musicLufs": -33.6,
-      "gapLu": 18.3
+      "voiceLufs": -15.2,
+      "musicLufs": -33.7,
+      "gapLu": 18.5
     },
     {
       "startS": 60.5,
@@ -479,40 +479,40 @@
       "kind": "voiced",
       "voiceLufs": -16.6,
       "musicLufs": -32.7,
-      "gapLu": 16
+      "gapLu": 16.1
     },
     {
       "startS": 62.5,
       "kind": "voiced",
       "voiceLufs": -16.9,
       "musicLufs": -32.9,
-      "gapLu": 16
+      "gapLu": 16.1
     },
     {
       "startS": 63.5,
       "kind": "voiced",
-      "voiceLufs": -16.9,
+      "voiceLufs": -16.8,
       "musicLufs": -33,
-      "gapLu": 16.1
+      "gapLu": 16.2
     },
     {
       "startS": 64.5,
       "kind": "voiced",
-      "voiceLufs": -16.4,
-      "musicLufs": -33.7,
-      "gapLu": 17.2
+      "voiceLufs": -16.3,
+      "musicLufs": -33.6,
+      "gapLu": 17.3
     },
     {
       "startS": 65.5,
       "kind": "voiced",
-      "voiceLufs": -16.1,
-      "musicLufs": -33.4,
-      "gapLu": 17.3
+      "voiceLufs": -16,
+      "musicLufs": -33.3,
+      "gapLu": 17.4
     },
     {
       "startS": 66.5,
       "kind": "voiced",
-      "voiceLufs": -16.3,
+      "voiceLufs": -16.2,
       "musicLufs": -33.9,
       "gapLu": 17.6
     },
@@ -526,63 +526,63 @@
     {
       "startS": 68.5,
       "kind": "voiced",
-      "voiceLufs": -17.4,
-      "musicLufs": -33.8,
-      "gapLu": 16.3
+      "voiceLufs": -17.6,
+      "musicLufs": -33.7,
+      "gapLu": 16.2
     },
     {
       "startS": 69.5,
       "kind": "voiced",
-      "voiceLufs": -16.3,
-      "musicLufs": -33.3,
-      "gapLu": 17
+      "voiceLufs": -16.5,
+      "musicLufs": -33.2,
+      "gapLu": 16.7
     },
     {
       "startS": 70.5,
-      "kind": "voiced",
-      "voiceLufs": -15.5,
-      "musicLufs": -33.6,
-      "gapLu": 18.1
-    },
-    {
-      "startS": 71.5,
       "kind": "voiced",
       "voiceLufs": -15.7,
       "musicLufs": -33.5,
       "gapLu": 17.9
     },
     {
+      "startS": 71.5,
+      "kind": "voiced",
+      "voiceLufs": -15.6,
+      "musicLufs": -33.5,
+      "gapLu": 17.9
+    },
+    {
       "startS": 72.5,
       "kind": "voiced",
-      "voiceLufs": -16.4,
-      "musicLufs": -33.8,
-      "gapLu": 17.3
+      "voiceLufs": -16.3,
+      "musicLufs": -33.7,
+      "gapLu": 17.5
     },
     {
       "startS": 73.5,
       "kind": "voiced",
-      "voiceLufs": -17.7,
+      "voiceLufs": -17.6,
       "musicLufs": -33.4,
-      "gapLu": 15.7
+      "gapLu": 15.8
     },
     {
       "startS": 74.5,
       "kind": "voiced",
-      "voiceLufs": -17.1,
+      "voiceLufs": -17.2,
       "musicLufs": -33.6,
-      "gapLu": 16.5
+      "gapLu": 16.3
     },
     {
       "startS": 75.5,
       "kind": "voiced",
-      "voiceLufs": -16.2,
+      "voiceLufs": -16.3,
       "musicLufs": -33,
-      "gapLu": 16.8
+      "gapLu": 16.7
     },
     {
       "startS": 76.5,
       "kind": "voiced",
-      "voiceLufs": -16.3,
+      "voiceLufs": -16.4,
       "musicLufs": -33,
       "gapLu": 16.6
     },
@@ -598,26 +598,26 @@
       "kind": "voiced",
       "voiceLufs": -18.3,
       "musicLufs": -33.1,
-      "gapLu": 14.8
+      "gapLu": 14.9
     },
     {
       "startS": 79.5,
       "kind": "voiced",
-      "voiceLufs": -17.2,
+      "voiceLufs": -17,
       "musicLufs": -33.8,
-      "gapLu": 16.5
+      "gapLu": 16.7
     },
     {
       "startS": 80.5,
       "kind": "voiced",
-      "voiceLufs": -15.8,
+      "voiceLufs": -15.5,
       "musicLufs": -34.1,
-      "gapLu": 18.3
+      "gapLu": 18.6
     },
     {
       "startS": 81.5,
       "kind": "voiced",
-      "voiceLufs": -15.5,
+      "voiceLufs": -15.4,
       "musicLufs": -33.7,
       "gapLu": 18.3
     },
@@ -631,51 +631,51 @@
     {
       "startS": 83.5,
       "kind": "voiced",
-      "voiceLufs": -16.1,
-      "musicLufs": -33.1,
-      "gapLu": 16.9
+      "voiceLufs": -15.9,
+      "musicLufs": -33,
+      "gapLu": 17.2
     },
     {
       "startS": 84.5,
       "kind": "voiced",
-      "voiceLufs": -16.6,
-      "musicLufs": -33.1,
-      "gapLu": 16.4
+      "voiceLufs": -16.3,
+      "musicLufs": -33,
+      "gapLu": 16.7
     },
     {
       "startS": 85.5,
       "kind": "voiced",
-      "voiceLufs": -16.6,
-      "musicLufs": -33.6,
-      "gapLu": 16.9
+      "voiceLufs": -16.3,
+      "musicLufs": -33.7,
+      "gapLu": 17.4
     },
     {
       "startS": 86.5,
       "kind": "voiced",
-      "voiceLufs": -16.5,
-      "musicLufs": -33.1,
-      "gapLu": 16.6
+      "voiceLufs": -16.3,
+      "musicLufs": -33.2,
+      "gapLu": 16.9
     },
     {
       "startS": 87.5,
       "kind": "voiced",
-      "voiceLufs": -16.6,
-      "musicLufs": -33.7,
-      "gapLu": 17.1
+      "voiceLufs": -16.4,
+      "musicLufs": -33.8,
+      "gapLu": 17.4
     },
     {
       "startS": 88.5,
       "kind": "voiced",
-      "voiceLufs": -17.5,
+      "voiceLufs": -17.3,
       "musicLufs": -33.4,
-      "gapLu": 15.9
+      "gapLu": 16.1
     },
     {
       "startS": 89.5,
       "kind": "voiced",
-      "voiceLufs": -16.4,
-      "musicLufs": -33.9,
-      "gapLu": 17.4
+      "voiceLufs": -16.3,
+      "musicLufs": -33.8,
+      "gapLu": 17.5
     },
     {
       "startS": 90.5,
@@ -703,19 +703,19 @@
       "kind": "voiced",
       "voiceLufs": -16.6,
       "musicLufs": -33.7,
-      "gapLu": 17
+      "gapLu": 17.1
     },
     {
       "startS": 94.5,
       "kind": "voiced",
-      "voiceLufs": -15.7,
+      "voiceLufs": -15.8,
       "musicLufs": -33.4,
-      "gapLu": 17.7
+      "gapLu": 17.6
     },
     {
       "startS": 95.5,
       "kind": "voiced",
-      "voiceLufs": -14.8,
+      "voiceLufs": -14.9,
       "musicLufs": -34,
       "gapLu": 19.2
     },
@@ -729,28 +729,28 @@
     {
       "startS": 97.5,
       "kind": "voiced",
-      "voiceLufs": -15,
+      "voiceLufs": -15.1,
       "musicLufs": -33.6,
-      "gapLu": 18.6
+      "gapLu": 18.5
     },
     {
       "startS": 98.5,
       "kind": "voiced",
-      "voiceLufs": -15.5,
+      "voiceLufs": -15.6,
       "musicLufs": -33.1,
-      "gapLu": 17.6
+      "gapLu": 17.4
     },
     {
       "startS": 99.5,
       "kind": "voiced",
-      "voiceLufs": -15.9,
+      "voiceLufs": -16.1,
       "musicLufs": -33.5,
-      "gapLu": 17.6
+      "gapLu": 17.4
     },
     {
       "startS": 100.5,
       "kind": "voiced",
-      "voiceLufs": -16.6,
+      "voiceLufs": -16.7,
       "musicLufs": -33.3,
       "gapLu": 16.6
     },
@@ -765,76 +765,76 @@
       "startS": 102.5,
       "kind": "voiced",
       "voiceLufs": -16.6,
-      "musicLufs": -33.9,
-      "gapLu": 17.3
+      "musicLufs": -33.8,
+      "gapLu": 17.2
     },
     {
       "startS": 103.5,
       "kind": "voiced",
       "voiceLufs": -15.8,
       "musicLufs": -34.7,
-      "gapLu": 18.9
+      "gapLu": 18.8
     },
     {
       "startS": 104.5,
       "kind": "voiced",
       "voiceLufs": -16.2,
-      "musicLufs": -33.8,
-      "gapLu": 17.6
+      "musicLufs": -33.7,
+      "gapLu": 17.5
     },
     {
       "startS": 105.5,
       "kind": "voiced",
-      "voiceLufs": -15.8,
+      "voiceLufs": -15.7,
       "musicLufs": -33.8,
       "gapLu": 18
     },
     {
       "startS": 106.5,
       "kind": "voiced",
-      "voiceLufs": -17.1,
-      "musicLufs": -33,
-      "gapLu": 15.9
+      "voiceLufs": -16.8,
+      "musicLufs": -33.1,
+      "gapLu": 16.3
     },
     {
       "startS": 107.5,
       "kind": "voiced",
-      "voiceLufs": -17.4,
+      "voiceLufs": -17.2,
       "musicLufs": -33.8,
-      "gapLu": 16.4
+      "gapLu": 16.7
     },
     {
       "startS": 108.5,
       "kind": "voiced",
-      "voiceLufs": -15.9,
-      "musicLufs": -33.8,
-      "gapLu": 17.9
+      "voiceLufs": -15.7,
+      "musicLufs": -33.9,
+      "gapLu": 18.2
     },
     {
       "startS": 109.5,
       "kind": "voiced",
-      "voiceLufs": -16,
+      "voiceLufs": -15.9,
       "musicLufs": -34.2,
-      "gapLu": 18.1
+      "gapLu": 18.2
     },
     {
       "startS": 110.5,
       "kind": "voiced",
-      "voiceLufs": -15.6,
+      "voiceLufs": -15.5,
       "musicLufs": -33.6,
-      "gapLu": 18
+      "gapLu": 18.1
     },
     {
       "startS": 111.5,
       "kind": "voiced",
-      "voiceLufs": -15.5,
+      "voiceLufs": -15.4,
       "musicLufs": -34.4,
-      "gapLu": 18.9
+      "gapLu": 19
     },
     {
       "startS": 112.5,
       "kind": "voiced",
-      "voiceLufs": -15.1,
+      "voiceLufs": -15.2,
       "musicLufs": -33.7,
       "gapLu": 18.6
     },
@@ -848,30 +848,30 @@
     {
       "startS": 114.5,
       "kind": "voiced",
-      "voiceLufs": -16.5,
+      "voiceLufs": -16.4,
       "musicLufs": -33.2,
-      "gapLu": 16.7
+      "gapLu": 16.8
     },
     {
       "startS": 115.5,
       "kind": "voiced",
-      "voiceLufs": -17.3,
+      "voiceLufs": -17.2,
       "musicLufs": -33.5,
-      "gapLu": 16.2
+      "gapLu": 16.3
     },
     {
       "startS": 116.5,
       "kind": "voiced",
-      "voiceLufs": -16.1,
+      "voiceLufs": -16.2,
       "musicLufs": -33.2,
       "gapLu": 17.1
     },
     {
       "startS": 117.5,
       "kind": "voiced",
-      "voiceLufs": -15.7,
+      "voiceLufs": -15.9,
       "musicLufs": -34.3,
-      "gapLu": 18.5
+      "gapLu": 18.4
     },
     {
       "startS": 118.5,
@@ -892,33 +892,33 @@
       "kind": "voiced",
       "voiceLufs": -16.4,
       "musicLufs": -33.5,
-      "gapLu": 17.1
+      "gapLu": 17.2
     },
     {
       "startS": 121.5,
       "kind": "voiced",
-      "voiceLufs": -16,
+      "voiceLufs": -16.1,
       "musicLufs": -33.4,
-      "gapLu": 17.4
+      "gapLu": 17.3
     },
     {
       "startS": 122.5,
       "kind": "voiced",
-      "voiceLufs": -15.8,
+      "voiceLufs": -15.9,
       "musicLufs": -32.7,
       "gapLu": 16.8
     },
     {
       "startS": 123.5,
       "kind": "voiced",
-      "voiceLufs": -15.7,
+      "voiceLufs": -15.8,
       "musicLufs": -33,
       "gapLu": 17.2
     },
     {
       "startS": 124.5,
       "kind": "voiced",
-      "voiceLufs": -15.8,
+      "voiceLufs": -15.9,
       "musicLufs": -33.2,
       "gapLu": 17.3
     },
@@ -932,16 +932,16 @@
     {
       "startS": 126.5,
       "kind": "voiced",
-      "voiceLufs": -16.4,
+      "voiceLufs": -16.3,
       "musicLufs": -33.8,
-      "gapLu": 17.4
+      "gapLu": 17.5
     },
     {
       "startS": 127.5,
       "kind": "voiced",
-      "voiceLufs": -15.9,
+      "voiceLufs": -16,
       "musicLufs": -34.2,
-      "gapLu": 18.3
+      "gapLu": 18.2
     },
     {
       "startS": 128.5,
@@ -953,23 +953,23 @@
     {
       "startS": 129.5,
       "kind": "voiced",
-      "voiceLufs": -15.4,
+      "voiceLufs": -15.7,
       "musicLufs": -33.2,
-      "gapLu": 17.7
+      "gapLu": 17.5
     },
     {
       "startS": 130.5,
       "kind": "voiced",
-      "voiceLufs": -15.8,
+      "voiceLufs": -15.9,
       "musicLufs": -33,
-      "gapLu": 17.2
+      "gapLu": 17.1
     },
     {
       "startS": 131.5,
       "kind": "voiced",
-      "voiceLufs": -15.9,
+      "voiceLufs": -16.1,
       "musicLufs": -33.4,
-      "gapLu": 17.5
+      "gapLu": 17.3
     },
     {
       "startS": 132.5,
@@ -995,7 +995,7 @@
     {
       "startS": 135.5,
       "kind": "voiced",
-      "voiceLufs": -15.7,
+      "voiceLufs": -15.8,
       "musicLufs": -33.8,
       "gapLu": 18.1
     },
@@ -1004,14 +1004,14 @@
       "kind": "voiced",
       "voiceLufs": -16.1,
       "musicLufs": -32.9,
-      "gapLu": 16.8
+      "gapLu": 16.9
     },
     {
       "startS": 137.5,
       "kind": "voiced",
-      "voiceLufs": -16.4,
+      "voiceLufs": -16.5,
       "musicLufs": -33,
-      "gapLu": 16.6
+      "gapLu": 16.5
     },
     {
       "startS": 138.5,
@@ -1023,7 +1023,7 @@
     {
       "startS": 139.5,
       "kind": "voiced",
-      "voiceLufs": -17,
+      "voiceLufs": -17.1,
       "musicLufs": -33.3,
       "gapLu": 16.2
     },
@@ -1037,72 +1037,72 @@
     {
       "startS": 141.5,
       "kind": "voiced",
-      "voiceLufs": -16.2,
-      "musicLufs": -34,
-      "gapLu": 17.7
+      "voiceLufs": -16.4,
+      "musicLufs": -33.9,
+      "gapLu": 17.6
     },
     {
       "startS": 142.5,
       "kind": "voiced",
       "voiceLufs": -17.2,
       "musicLufs": -33.9,
-      "gapLu": 16.7
+      "gapLu": 16.8
     },
     {
       "startS": 143.5,
       "kind": "voiced",
-      "voiceLufs": -15.8,
+      "voiceLufs": -16,
       "musicLufs": -33.8,
-      "gapLu": 18
+      "gapLu": 17.8
     },
     {
       "startS": 144.5,
       "kind": "voiced",
-      "voiceLufs": -15.3,
+      "voiceLufs": -15.1,
       "musicLufs": -33.2,
-      "gapLu": 18
+      "gapLu": 18.1
     },
     {
       "startS": 145.5,
       "kind": "voiced",
-      "voiceLufs": -15.6,
+      "voiceLufs": -15.5,
       "musicLufs": -33.3,
-      "gapLu": 17.6
+      "gapLu": 17.7
     },
     {
       "startS": 146.5,
       "kind": "voiced",
-      "voiceLufs": -17,
+      "voiceLufs": -16.8,
       "musicLufs": -33.4,
-      "gapLu": 16.4
+      "gapLu": 16.7
     },
     {
       "startS": 147.5,
       "kind": "voiced",
-      "voiceLufs": -17,
+      "voiceLufs": -16.8,
       "musicLufs": -33.7,
-      "gapLu": 16.7
+      "gapLu": 16.9
     },
     {
       "startS": 148.5,
       "kind": "voiced",
-      "voiceLufs": -16.5,
+      "voiceLufs": -16.3,
       "musicLufs": -33.9,
-      "gapLu": 17.4
+      "gapLu": 17.6
     },
     {
       "startS": 149.5,
       "kind": "voiced",
-      "voiceLufs": -16.5,
+      "voiceLufs": -16.4,
       "musicLufs": -33.9,
-      "gapLu": 17.4
+      "gapLu": 17.5
     },
     {
       "startS": 150.5,
       "kind": "voiced",
       "voiceLufs": -15.8,
       "musicLufs": -34,
-      "gapLu": 18.1
+      "gapLu": 18.2
     },
     {
       "startS": 151.5,
@@ -1128,7 +1128,7 @@
     {
       "startS": 154.5,
       "kind": "voiced",
-      "voiceLufs": -16.3,
+      "voiceLufs": -16.2,
       "musicLufs": -32.7,
       "gapLu": 16.5
     },
@@ -1137,21 +1137,21 @@
       "kind": "voiced",
       "voiceLufs": -16.5,
       "musicLufs": -32.9,
-      "gapLu": 16.5
+      "gapLu": 16.4
     },
     {
       "startS": 156.5,
       "kind": "voiced",
-      "voiceLufs": -17.5,
-      "musicLufs": -33.1,
-      "gapLu": 15.6
+      "voiceLufs": -17.7,
+      "musicLufs": -33.2,
+      "gapLu": 15.5
     },
     {
       "startS": 157.5,
       "kind": "voiced",
-      "voiceLufs": -15.8,
+      "voiceLufs": -16,
       "musicLufs": -33.1,
-      "gapLu": 17.3
+      "gapLu": 17.1
     },
     {
       "startS": 158.5,
@@ -1163,37 +1163,37 @@
     {
       "startS": 159.5,
       "kind": "voiced",
-      "voiceLufs": -15.6,
-      "musicLufs": -33.6,
+      "voiceLufs": -15.5,
+      "musicLufs": -33.5,
       "gapLu": 18
     },
     {
       "startS": 160.5,
       "kind": "voiced",
-      "voiceLufs": -16.2,
+      "voiceLufs": -16.1,
       "musicLufs": -33.6,
-      "gapLu": 17.4
+      "gapLu": 17.5
     },
     {
       "startS": 161.5,
       "kind": "voiced",
-      "voiceLufs": -17.1,
+      "voiceLufs": -17,
       "musicLufs": -32.8,
-      "gapLu": 15.7
+      "gapLu": 15.9
     },
     {
       "startS": 162.5,
       "kind": "voiced",
-      "voiceLufs": -17.9,
-      "musicLufs": -33.1,
-      "gapLu": 15.2
+      "voiceLufs": -17.8,
+      "musicLufs": -33.2,
+      "gapLu": 15.3
     },
     {
       "startS": 163.5,
       "kind": "voiced",
-      "voiceLufs": -17.1,
-      "musicLufs": -33,
-      "gapLu": 16
+      "voiceLufs": -17,
+      "musicLufs": -33.1,
+      "gapLu": 16.1
     },
     {
       "startS": 164.5,

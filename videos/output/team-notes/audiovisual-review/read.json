@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "reviewedAt": "2026-12-25T08:02:01.150Z",
+  "videoSha256": "1e9139a685fd1197e605f1497bbd5183556823780d73a6ee5cfeb47e889e5059",
+  "promptSha256": "64a2bf4cde3f02dd11c30c253d0b95f7ad05f6fbb1ad3059a9c51775069bdf54",
+  "clipSha256": "ba25224a3d806c5d6b733a6dc34af15474ca2a47875eedcf29cb374b426f44b7",
+  "scene": "read",
+  "review": {
+    "heardOpening": "Lucas tient le créneau d'après",
+    "checkpoints": [
+      {
+        "spokenSeconds": 0.5,
+        "spoken": "Lucas tient le créneau d'après, au même poste",
+        "visibleSeconds": 0.5,
+        "visible": "Page 'Mes inscriptions' pour Lucas Silva avec le créneau 'Bar et accueil'",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 3.8,
+        "spoken": "Avant de venir, il ouvre sa page",
+        "visibleSeconds": 3.6,
+        "visible": "Défilement de la page vers la section 'Les mots de l'équipe'",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 5.4,
+        "spoken": "le mot de Sarah est là",
+        "visibleSeconds": 4.5,
+        "visible": "Message de Sarah affiché : 'Plus de lait au frigo ! La prochaine livraison arrive jeudi.'",
+        "sync": "aligned",
+        "severity": "none"
+      }
+    ],
+    "issues": [],
+    "voice": {
+      "consistent": true,
+      "warm": true,
+      "observation": "Voix de récit calme, posée et intelligible, parfaitement raccordée aux éléments visuels affichés."
+    }
+  },
+  "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
+}

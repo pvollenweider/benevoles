@@ -1,34 +1,42 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-12-23T12:11:56.514Z",
-  "videoSha256": "b92536363bbd97d2dd4456f222b61c2b09180b28f91aa11a14a2c160ccf6299d",
+  "reviewedAt": "2026-12-25T08:07:17.089Z",
+  "videoSha256": "16256cc7832d5fb080672947f260f56e02d1b14e48f65d4e8f6858e1b008385e",
   "promptSha256": "2ed071ee3710d019355cae74a0297ad50708f011630b70a9a310d7ca92703f62",
-  "clipSha256": "e18ab51c226041ab6e43f16788557b67926aebde142f99986abfaafa9d0e23a3",
+  "clipSha256": "c08b6c972c193a7dd3073a5c9015bbb7bda164d89a2d62f66609a691d84328d1",
   "scene": "r-cta",
   "review": {
-    "heardOpening": "Un repair café",
+    "heardOpening": "Un repair café, une épicerie",
     "checkpoints": [
       {
-        "spokenSeconds": 0,
+        "spokenSeconds": 0.4,
         "spoken": "Un repair café, une épicerie, un café associatif ?",
         "visibleSeconds": 0,
-        "visible": "Bandeau central affichant « Décrivez votre permanence une fois - Repair café · Épicerie · Café associatif »",
+        "visible": "Encart central affichant « Décrivez votre permanence une fois / Repair café · Épicerie · Café associatif »",
         "sync": "aligned",
         "severity": "none"
       },
       {
         "spokenSeconds": 3.7,
         "spoken": "Décrivez votre permanence une fois.",
-        "visibleSeconds": 3.5,
-        "visible": "Affichage de la page de gestion des membres du Repair Café de Montvert",
+        "visibleSeconds": 3.4,
+        "visible": "L'encart disparaît pour laisser place à la liste des membres du Repair Café",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 7.5,
+        "spokenSeconds": 6.2,
+        "spoken": "Essayez benevol.app",
+        "visibleSeconds": 6.9,
+        "visible": "Affichage de la page benevol.app avec le formulaire « Demander un espace »",
+        "sync": "aligned",
+        "severity": "none"
+      },
+      {
+        "spokenSeconds": 7.7,
         "spoken": "demandez votre espace sur benevol.app.",
-        "visibleSeconds": 7.6,
-        "visible": "Transition vers le formulaire « Demander un espace » sur benevol.app puis apparition de l'encart « Essayez benevol.app »",
+        "visibleSeconds": 8,
+        "visible": "Page « Demander un espace » et bandeau incitatif « Essayez benevol.app »",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +45,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix d'accroche dynamique, claire et parfaitement audible tout au long de l'extrait."
+      "observation": "Voix d'accroche dynamique, chaleureuse et parfaitement intelligible, enregistrée sans bruit parasite."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"

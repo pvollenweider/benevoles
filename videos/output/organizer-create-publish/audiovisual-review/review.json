@@ -1,34 +1,34 @@
 {
   "model": "gemini-3.8-flash",
-  "reviewedAt": "2026-12-23T12:20:44.786Z",
-  "videoSha256": "a97fab80824a3bd17e4e9c7421bc5edb4f84c179107083f0a5145695a05de3f9",
+  "reviewedAt": "2026-12-25T07:47:48.249Z",
+  "videoSha256": "f419e45a47f39388864d0a7bb781962183d6cdc356d2ca07d1e78c2536b9333e",
   "promptSha256": "6b0a0832ee31f3cd1d4f806b73ea4a232884ed7ce4ed21788788e55d76afae13",
-  "clipSha256": "1f347d8b3594ad00b02cbbe5ff471c03bd0c6369a03be2195401573ab1667adb",
+  "clipSha256": "9f50321b55919cabd49122feaeaeabdd7cb70bc583772c5f6b2c0022f7a2f322",
   "scene": "review",
   "review": {
     "heardOpening": "L'écran de vérification résume maintenant",
     "checkpoints": [
       {
         "spokenSeconds": 0.5,
-        "spoken": "L'écran de vérification résume maintenant les trois postes",
-        "visibleSeconds": 0.5,
-        "visible": "Page intitulée « Vérifier avant publication » avec la mention « 4 créneaux, 3 postes, 8 places »",
+        "spoken": "L'écran de vérification résume maintenant",
+        "visibleSeconds": 0,
+        "visible": "L'étape 3 « Vérification et publication » est affichée sous le titre « Vérifier avant publication ».",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 2.5,
-        "spoken": "les quatre créneaux et toutes les places",
-        "visibleSeconds": 2.5,
-        "visible": "Ligne récapitulative affichant 4 créneaux, 3 postes, 8 places",
+        "spokenSeconds": 2.2,
+        "spoken": "les trois postes, les quatre créneaux et toutes les places",
+        "visibleSeconds": 0,
+        "visible": "La synthèse affiche la ligne « 4 créneaux, 3 postes, 8 places ».",
         "sync": "aligned",
         "severity": "none"
       },
       {
-        "spokenSeconds": 5.2,
-        "spoken": "Vous pouvez encore revenir corriger un horaire, un effectif ou une consigne",
-        "visibleSeconds": 5.2,
-        "visible": "Liens « Modifier » et « Ajouter » affichés en regard de chaque section du récapitulatif",
+        "spokenSeconds": 5.6,
+        "spoken": "revenir corriger un horaire, un effectif ou une consigne",
+        "visibleSeconds": 0,
+        "visible": "Des boutons d'action « Modifier » et « Ajouter » sont visibles en face de chaque rubrique.",
         "sync": "aligned",
         "severity": "none"
       }
@@ -37,7 +37,7 @@
     "voice": {
       "consistent": true,
       "warm": true,
-      "observation": "Voix off féminine fluide et chaleureuse, diction claire sans coupure ni bruit parasite."
+      "observation": "Voix off posée, claire et bien articulée, synchronisée avec l'écran récapitulatif."
     }
   },
   "note": "Automated observation of actual final video audio and images; not a claim of complete human validation"
