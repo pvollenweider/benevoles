@@ -74,6 +74,7 @@ export const REGISTRATION_ADMIN_SELECT = {
   // names who recorded it.
   attendanceStatus: true,
   attendanceAt: true,
+  outsideVolunteering: true,
   linkEmailedAt: true,
   charterAcceptedAt: true,
   groupLinkId: true,

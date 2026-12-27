@@ -38,6 +38,7 @@ import { statusBoxClass } from "@/lib/status-message"
 import { ATTENDANCE_TRANSITIONS, attendanceStateOf, type AttendanceState, type AttendanceTransition } from "@/lib/attendance-state"
 import { messagePageHref, writeToSectorLabel } from "@/lib/targeted-message"
 import { bulkAttendanceMessage } from "@/lib/attendance-bulk-message"
+import { outsideVolunteeringMessage } from "@/lib/outside-volunteering"
 
 /** Typing in the search box: its count is announced once typing has paused this long. */
 const SEARCH_ANNOUNCE_MS = 500
@@ -232,7 +233,7 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
 
   // One request for the whole selection (#292): ownership checked for every row up front on the
   // server, all or nothing. Returns null on a request-level failure.
-  const BULK_LABELS = { cancel: "Retrait", make_leader: "Désignation des responsables", resend_link: "Renvoi des liens", check_in: "Présence", undo_check_in: "Présence", mark_absent: "Absence", undo_absent: "Absence", mark_left_early: "Départ", undo_left_early: "Départ" } as const
+  const BULK_LABELS = { cancel: "Retrait", make_leader: "Désignation des responsables", resend_link: "Renvoi des liens", check_in: "Présence", undo_check_in: "Présence", mark_absent: "Absence", undo_absent: "Absence", mark_left_early: "Départ", undo_left_early: "Départ", mark_outside_volunteering: "Hors bénévolat", unmark_outside_volunteering: "Hors bénévolat" } as const
 
   /**
    * Runs a bulk action. On a whole-request failure (network, refused, server) it explains what
@@ -340,6 +341,31 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
     setActionStatus("")
     requestAnimationFrame(() => {
       setActionStatus(text)
+      afterBulkRef.current?.focus()
+    })
+  }
+
+  // Outside volunteering (#1929): reversible, so no confirmation. Each action applies to the
+  // confirmed rows in the other state only, like the attendance pairs.
+  const selectedToMarkOutside = selectedActiveRegs.filter((r) => !r.outsideVolunteering)
+  const selectedToUnmarkOutside = selectedActiveRegs.filter((r) => r.outsideVolunteering)
+
+  async function handleOutsideVolunteering(outside: boolean) {
+    const targets = outside ? selectedToMarkOutside : selectedToUnmarkOutside
+    if (targets.length === 0) return
+    setBulkBusy(true)
+    const startedAt = new Date()
+    const result = await runBulk(outside ? "mark_outside_volunteering" : "unmark_outside_volunteering", targets.map((r) => r.id), () => handleOutsideVolunteering(outside))
+    setBulkBusy(false)
+    if (!result) return
+    const changed = new Set(result.changedIds ?? [])
+    setLastLogLink(changed.size > 0 ? logLinkFor(eventId, startedAt) : null)
+    setRegistrations((prev) => prev.map((r) => (changed.has(r.id) ? { ...r, outsideVolunteering: outside } : r)))
+    setSelectedIds(new Set())
+    // Cleared first so the same sentence twice in a row is announced again.
+    setActionStatus("")
+    requestAnimationFrame(() => {
+      setActionStatus(outsideVolunteeringMessage(outside, targets.length, changed.size))
       afterBulkRef.current?.focus()
     })
   }
@@ -470,7 +496,7 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
     addButtonRef.current?.focus()
     // No journal link: the one left from an earlier action would not be about this addition.
     setLastLogLink(null)
-    announce(setActionStatus, manualAddManyAnnouncement(personName(newRegs[0]), newRegs.map((r) => r.shift)))
+    announce(setActionStatus, manualAddManyAnnouncement(personName(newRegs[0]), newRegs.map((r) => r.shift), newRegs[0].outsideVolunteering ?? false))
   }
 
   function handleAddCancel() {
@@ -648,6 +674,8 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
           toUndoAbsentCount={selectedToUndoAbsent.length}
           toMarkLeftEarlyCount={selectedToUndo.length}
           toUndoLeftEarlyCount={selectedToUndoLeftEarly.length}
+          toMarkOutsideCount={selectedToMarkOutside.length}
+          toUnmarkOutsideCount={selectedToUnmarkOutside.length}
           activeCount={selectedCancellableRegs.length}
           noneWithEmail={selectedRegs.every((r) => !r.volunteer.email)}
           noActiveWithEmail={selectedActiveRegs.every((r) => !r.volunteer.email)}
@@ -655,6 +683,7 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
           onPresence={handlePresence}
           onAbsence={handleAbsence}
           onDeparture={handleDeparture}
+          onOutsideVolunteering={handleOutsideVolunteering}
           onMakeResponsible={handleMakeResponsibleClick}
           onResendLink={handleBulkResendLink}
           onCancelRegistrations={handleBulkCancel}

@@ -14,6 +14,7 @@ const reg = (over: RegOverrides = {}): EventSummaryRegistration => ({
   volunteerId: "vol-1",
   status: "active",
   checkedInAt: new Date("2026-05-02T19:00:00Z"),
+  outsideVolunteering: false,
   event: { id: "event-1", title: "Fête du village" },
   ...over,
   shift: { id: "shift-1", roleName: "Bar", label: "Bar", date: "2026-05-02", startTime: "18:00", endTime: "22:00", status: "full", ...over.shift },
@@ -22,6 +23,16 @@ const reg = (over: RegOverrides = {}): EventSummaryRegistration => ({
 const shift = (over: Partial<StaffingShift> = {}): StaffingShift => ({
   id: "shift-1", roleName: "Bar", label: "Bar", date: "2026-05-02", startTime: "18:00", endTime: "22:00",
   capacity: 2, active: 1, waiting: 0, closed: false, ...over,
+})
+
+describe("places held outside volunteering (#1929)", () => {
+  it("fill the shift without counting as volunteers nor volunteer hours", () => {
+    const registrations = [reg({ id: "r1" }), reg({ id: "r2", volunteerId: "vol-paid", outsideVolunteering: true })]
+    const summary = eventSummary(registrations, new Set(), [shift({ active: 2, capacity: 2 })], [], TZ)
+    expect(summary.distinctVolunteers).toBe(1)
+    expect(summary.shiftsConfirmed).toBe(1)
+    expect(summary.fillOverall).toEqual({ filled: 2, capacity: 2 })
+  })
 })
 
 describe("eventSummary", () => {

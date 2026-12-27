@@ -135,7 +135,7 @@ describe("mergeConflicts — same shift", () => {
       absorbRegistrations: [{ id: "r-absorb", eventId: "e1", shiftId: "s1", status: "active", checkedInAt: null }],
     })
     const plan = buildMergePlan(input, {})
-    expect(plan.registrationsToCancel).toEqual([{ id: "r-keep", shiftLabel: "Bar samedi" }])
+    expect(plan.registrationsToCancel).toEqual([{ id: "r-keep", shiftLabel: "Bar samedi", keptId: "r-absorb" }])
     expect(plan.registrationsToReassign).toEqual(["r-absorb"])
   })
 

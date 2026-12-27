@@ -153,7 +153,7 @@ function seed() {
   // What the loader's nested read would return, with fields it must never pass on.
   const person = (id: string, firstName: string, lastName: string) => ({
     id, phone: null, checkedInAt: null, attendanceStatus: null,
-    comment: "Allergie aux arachides", adminNote: "À surveiller", answers: [{ value: "Végétarien" }],
+    comment: "Allergie aux arachides", adminNote: "À surveiller", answers: [{ value: "Végétarien" }], outsideVolunteering: true,
     volunteer: { firstName, lastName, phone: "+41 79 555 02 02", email: `${firstName.toLowerCase()}.${lastName.toLowerCase()}@example.org`, notes: "Note interne" },
   })
   const baseEvent = { title: "Fête du village", startDate: new Date(`${today}T00:00:00.000Z`), endDate: new Date(`${today}T00:00:00.000Z`), publicStatus: "published", registrationsOpen: true, registrationOpensAt: null, registrationClosesAt: null, sectorsEnabled: false, sectorsAdoptedAt: null, sectors: [] }
@@ -227,7 +227,7 @@ beforeEach(() => {
 })
 
 describe("POST registrations/bulk as a front-desk account (#1142)", () => {
-  it.each(["cancel", "make_leader", "resend_link"])("refuses « %s » with 403 before the event or any registration is read", async (action) => {
+  it.each(["cancel", "make_leader", "resend_link", "mark_outside_volunteering", "unmark_outside_volunteering"])("refuses « %s » with 403 before the event or any registration is read", async (action) => {
     const res = await bulk(EVENT, { action, registrationIds: ["reg-nadia"] })
     expect(res.status).toBe(403)
     expect(res.json).toEqual({ error: "Accès refusé" })

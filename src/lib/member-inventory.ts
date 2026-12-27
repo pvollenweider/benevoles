@@ -227,6 +227,9 @@ export const REGISTRATION_FIELDS_ON_ERASURE: Record<string, "clear" | "keep" | "
   attendanceStatus: "keep",
   attendanceAt: "keep",
   attendanceBy: "keep",
+  // A place outside volunteering (#1929): without it, an erased employee's hours would join the
+  // organisation's volunteer hours.
+  outsideVolunteering: "keep",
   linkEmailedAt: "keep",
   charterAcceptedHash: "keep",
   charterAcceptedAt: "keep",

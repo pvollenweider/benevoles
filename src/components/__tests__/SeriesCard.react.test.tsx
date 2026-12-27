@@ -90,6 +90,11 @@ function renderCard(over: Partial<Parameters<typeof MySeriesCard>[0]> = {}) {
 }
 
 describe("MySeriesCard", () => {
+  it("says under a date that it is held outside volunteering (#1929), only for that date", () => {
+    renderCard({ isOutsideVolunteering: (id) => id === "r-2031-03-11" })
+    expect(screen.getByText("Hors bénévolat").closest("li")).toHaveAttribute("id", "card-r-2031-03-11")
+  })
+
   it("offers three reminder choices in a named group and saves the one chosen, with the slot (#1933)", async () => {
     const fetchMock = vi.fn(async (..._args: unknown[]) => json({ mode: "eve" }))
     vi.stubGlobal("fetch", fetchMock)

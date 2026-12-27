@@ -211,6 +211,15 @@ function pageOf(html: string, name: string): string {
   return html.split(`<h2>${name}</h2>`)[1].split("<h2>")[0]
 }
 
+describe("places outside volunteering (#1929)", () => {
+  const marked: SheetData = { ...data, shifts: data.shifts.map((s) => ({ ...s, registrations: s.registrations.map((r) => ({ ...r, outsideVolunteering: true })) })) }
+  it("are named on the attendance sheet only, never on a sheet given out or posted", () => {
+    expect(renderSheet("attendance", marked)).toContain("(hors bénévolat)")
+    expect(renderSheet("attendance", data)).not.toContain("hors bénévolat")
+    for (const view of ["day", "role", "week", "individual", "phones"] as const) expect(renderSheet(view, marked), view).toBe(renderSheet(view, data))
+  })
+})
+
 describe("role sheet timeline (#1444)", () => {
   const roleSheet = (shifts: Partial<SheetShift>[], over: Partial<SheetData> = {}) =>
     renderSheet("role", {

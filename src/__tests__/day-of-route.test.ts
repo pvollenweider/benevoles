@@ -44,6 +44,21 @@ describe("GET /api/admin/events/[id]/day-of", () => {
     expect(findFirst.mock.calls[0][0].select.shifts.select.registrations.where).toEqual({ status: "active" })
   })
 
+  it("gives the « Hors bénévolat » marker to an organiser (#1929)", async () => {
+    vi.useRealTimers()
+    const day = new Date().toISOString().slice(0, 10)
+    const findFirst = vi.fn().mockResolvedValue({
+      id: "evt-1", startDate: new Date(day), endDate: new Date(day), organization: { timeZone: "UTC" },
+      shifts: [{
+        id: "s1", roleName: "Bar", label: "Bar", date: new Date(`${day}T00:00:00Z`), startTime: "00:00", endTime: "23:59", capacity: 2, displayOrder: 0, contactName: null, contactPhone: null,
+        registrations: [{ id: "r1", phone: null, checkedInAt: null, outsideVolunteering: true, volunteer: { firstName: "Zoé", lastName: "Müller", phone: null } }],
+      }],
+    })
+    requireOrgSessionMock.mockResolvedValue({ db: { event: { findFirst } } })
+    const res = await GET(new Request("http://localhost/api/admin/events/evt-1/day-of"), params("evt-1"))
+    expect(JSON.stringify(await res.json())).toContain('"outsideVolunteering":true')
+  })
+
   it("passes the guard's refusal through", async () => {
     vi.useRealTimers()
     const { NextResponse } = await import("next/server")

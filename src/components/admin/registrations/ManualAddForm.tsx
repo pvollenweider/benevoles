@@ -19,6 +19,7 @@ import type { PersonFit } from "@/lib/availability-assist-data"
 import ConfirmActionModal from "../ConfirmActionModal"
 import { shiftOverrideOf, shiftOverrideWords, type ShiftOverrideBody } from "@/lib/shift-override"
 import { NETWORK_ERROR } from "@/lib/use-submit"
+import { OUTSIDE_VOLUNTEERING_LABEL } from "@/lib/outside-volunteering"
 
 type Props = {
   eventId: string
@@ -314,6 +315,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
           email: addForm.email,
           phone: addForm.phone,
           comment: addForm.comment,
+          ...(addForm.outsideVolunteering ? { outsideVolunteering: true } : {}),
           ...(minorsProtected && addForm.birthDate ? { birthDate: addForm.birthDate } : {}),
           shiftIds: chosenIds,
           ...(allowOverLimit ? { allowOverLimit: true } : {}),
@@ -363,7 +365,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
     setErrorFor(null)
 
     const created = data.registrations as {
-      id: string; status: string; source: string; comment: string | null; createdAt: string; waitingPosition?: number | null
+      id: string; status: string; source: string; comment: string | null; createdAt: string; waitingPosition?: number | null; outsideVolunteering: boolean
       volunteer: Registration["volunteer"]
       shift: { id: string; roleName: string; label: string; date: string; startTime: string; endTime: string; capacity?: number }
     }[]
@@ -376,6 +378,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
         comment: reg.comment,
         createdAt: reg.createdAt,
         waitingPosition: reg.waitingPosition ?? null,
+        outsideVolunteering: reg.outsideVolunteering,
         volunteer: reg.volunteer,
         // A registration just created client-side can't already be flagged as a sector leader —
         // that comes from a server-side join against SectorLeader the manual-add response doesn't
@@ -571,6 +574,21 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
           + Ajouter un autre créneau
         </button>
       )}
+      {/* Outside volunteering (#1929): the hint is a sibling, so the name stays the two words. */}
+      <div>
+        <div className="flex items-center gap-2 min-h-11">
+          <input
+            id="add-outside"
+            type="checkbox"
+            checked={addForm.outsideVolunteering}
+            aria-describedby="add-outside-hint"
+            onChange={(e) => setAddForm((f) => ({ ...f, outsideVolunteering: e.target.checked }))}
+            className="h-6 w-6 shrink-0 rounded border-gray-500 accent-blue-600"
+          />
+          <label htmlFor="add-outside" className="text-sm text-gray-900">{OUTSIDE_VOLUNTEERING_LABEL}</label>
+        </div>
+        <p id="add-outside-hint" className="text-xs text-gray-700">Pour un emploi, un stage ou un service civique&nbsp;: la place compte dans le créneau, mais ces heures ne comptent pas comme du bénévolat et ne figurent pas sur l&apos;attestation. La case vaut pour tous les créneaux ajoutés avec ce formulaire.</p>
+      </div>
       <div>
         <label htmlFor="add-comment" className="block text-xs font-medium text-gray-600 mb-1">Note</label>
         <input id="add-comment" type="text" value={addForm.comment} onChange={(e) => setAddForm((f) => ({ ...f, comment: e.target.value }))} className="input" placeholder="ex. Inscrit par téléphone" />

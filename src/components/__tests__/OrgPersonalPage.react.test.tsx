@@ -13,6 +13,7 @@ import type { OrgPageData, OrgPageRegistration } from "@/lib/org-personal-page"
 const reg = (over: Partial<OrgPageRegistration> & { id: string; status: string; date: string; title: string }): OrgPageRegistration => ({
   id: over.id,
   status: over.status,
+  outsideVolunteering: over.outsideVolunteering ?? false,
   statusLabel: over.statusLabel ?? (over.status === "active" ? "Confirmé" : "Liste d'attente"),
   statusClass: over.statusClass ?? "bg-green-100 text-green-700",
   waitingPosition: over.waitingPosition ?? null,
@@ -78,6 +79,15 @@ describe("OrgPersonalPage", () => {
     expect(dates).toHaveLength(1)
     // The next-shift preview keeps <p>: the same date is there, but not as a heading.
     expect(screen.getAllByText("Vendredi 2 mai 2031")).toHaveLength(2)
+  })
+
+  it("tells the person which place is held outside volunteering (#1929), and says nothing otherwise", () => {
+    render(<OrgPersonalPage token="tok" data={base} />)
+    expect(screen.queryByText(/Hors bénévolat/)).toBeNull()
+    cleanup()
+    render(<OrgPersonalPage token="tok" data={{ ...base, nextId: null, registrations: [reg({ id: "r1", status: "active", date: "2031-05-02", title: "Fête", outsideVolunteering: true })] }} />)
+    // In the next-shift card and in the list, like the status.
+    expect(screen.getAllByText("Hors bénévolat : ces heures ne figurent pas sur ton attestation de bénévolat.")).toHaveLength(2)
   })
 
   it("names each cancel button and event link with the spoken date and time, and the event", () => {

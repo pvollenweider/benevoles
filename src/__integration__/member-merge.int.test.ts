@@ -62,7 +62,7 @@ describe.skipIf(!url)("member merge transaction (#600)", () => {
 
     // Same shift on both: keep's is "waiting", absorb's is "active" — active should win.
     const regKeepSameShift = await prisma.registration.create({
-      data: { eventId, shiftId: shift1, volunteerId: keep.id, status: "waiting", ...registrationToken.data(`${tag}-tok-keep-same`) },
+      data: { eventId, shiftId: shift1, volunteerId: keep.id, status: "waiting", outsideVolunteering: true, ...registrationToken.data(`${tag}-tok-keep-same`) },
     })
     const regAbsorbSameShift = await prisma.registration.create({
       data: { eventId, shiftId: shift1, volunteerId: absorb.id, status: "active", ...registrationToken.data(`${tag}-tok-absorb-same`) },
@@ -85,7 +85,7 @@ describe.skipIf(!url)("member merge transaction (#600)", () => {
     const db = getOrgClient(orgId)
     const result = await runMemberMerge(db, orgId, ADMIN_ACTOR, keep.id, absorb.id, {})
 
-    expect(result.plan.registrationsToCancel).toEqual([{ id: regKeepSameShift.id, shiftLabel: "Bar" }])
+    expect(result.plan.registrationsToCancel).toEqual([{ id: regKeepSameShift.id, shiftLabel: "Bar", keptId: regAbsorbSameShift.id }])
     expect(result.plan.registrationsToReassign.sort()).toEqual([regAbsorbOther.id, regAbsorbSameShift.id].sort())
     expect(result.plan.shiftDeclineIdsToReassign).toEqual([declineAbsorbFree.id])
     expect(result.plan.shiftDeclineIdsToDrop.sort()).toEqual([declineKeepTaken.id, declineAbsorbTaken.id].sort())
@@ -97,9 +97,12 @@ describe.skipIf(!url)("member merge transaction (#600)", () => {
     const winner = await prisma.registration.findUniqueOrThrow({ where: { id: regAbsorbSameShift.id } })
     expect(winner.volunteerId).toBe(keep.id)
     expect(winner.status).toBe("active")
+    // The marker of the losing registration is carried over (#1929); the other shift is untouched.
+    expect(winner.outsideVolunteering).toBe(true)
 
     const moved = await prisma.registration.findUniqueOrThrow({ where: { id: regAbsorbOther.id } })
     expect(moved.volunteerId).toBe(keep.id)
+    expect(moved.outsideVolunteering).toBe(false)
     // The old token must no longer resolve: its hash was rotated.
     expect(moved.editTokenHash).not.toBe(hashToken(oldToken))
     expect(await prisma.registration.findFirst({ where: { editTokenHash: hashToken(oldToken) } })).toBeNull()

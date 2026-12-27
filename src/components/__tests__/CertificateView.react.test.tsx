@@ -46,6 +46,16 @@ describe("CertificateView", () => {
     expect(table.parentElement).toHaveClass("print:overflow-visible")
   })
 
+  it("always says that places outside volunteering are left out, even with no shift to show (#1929)", () => {
+    const sentence = "Les créneaux tenus hors bénévolat (emploi, stage, service civique) ne figurent pas sur cette attestation."
+    render(<CertificateView memberId="vol-1" memberName="Julie Martin" organizationName="Festival" entries={[entry()]} defaultPeriod={period} generatedAt="4 octobre 2026" />)
+    expect(screen.getByText(sentence)).toBeInTheDocument()
+    cleanup()
+    render(<CertificateView memberId="vol-1" memberName="Julie Martin" organizationName="Festival" entries={[]} defaultPeriod={period} generatedAt="4 octobre 2026" />)
+    expect(screen.getByText("Aucun créneau de bénévolat confirmé sur cette période.")).toBeInTheDocument()
+    expect(screen.getByText(sentence)).toBeInTheDocument()
+  })
+
   it("shows attested hours only by default, and labels planned hours separately once the checkbox is checked", () => {
     const planned = entry({ registrationId: "reg-2", attested: false, shiftId: "shift-2" })
     render(<CertificateView memberId="vol-1" memberName="Julie Martin" organizationName="Festival" entries={[entry(), planned]} defaultPeriod={period} generatedAt="4 octobre 2026" />)

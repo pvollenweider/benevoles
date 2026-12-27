@@ -35,7 +35,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
         where: { status: "active", ...sector.registrationWhere },
         orderBy: [{ shift: { date: "asc" } }, { shift: { startTime: "asc" } }, { volunteer: { lastName: "asc" } }],
         select: {
-          phone: true, checkedInAt: true, attendanceStatus: true, volunteerId: true,
+          phone: true, checkedInAt: true, attendanceStatus: true, outsideVolunteering: true, volunteerId: true,
           volunteer: { select: { firstName: true, lastName: true, email: true, phone: true } },
           shift: { select: { roleName: true, label: true, date: true, startTime: true, endTime: true } },
         },
@@ -58,6 +58,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       endTime: r.shift.endTime,
       checkedInAt: r.checkedInAt,
       attendanceStatus: r.attendanceStatus,
+      outsideVolunteering: r.outsideVolunteering,
       answers: questions.map((q) => answerText(q.answers.find((a) => a.volunteerId === r.volunteerId)?.values)),
     })),
     orgTimeZone(event.organization),

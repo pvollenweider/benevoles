@@ -3,7 +3,7 @@ import { attendanceCsv, attendanceSummary, attendanceTotals, formatCheckIn, type
 
 const row = (over: Partial<AttendanceRow> = {}): AttendanceRow => ({
   firstName: "Alice", lastName: "Martin", email: "alice@example.org", phone: "079 000 00 00", roleName: "Bar", label: "Bar",
-  date: "2026-07-04", startTime: "10:00", endTime: "12:00", checkedInAt: null, ...over,
+  date: "2026-07-04", startTime: "10:00", endTime: "12:00", checkedInAt: null, outsideVolunteering: false, ...over,
 })
 
 describe("attendance totals and wording", () => {
@@ -44,9 +44,9 @@ describe("attendanceCsv", () => {
       row({ firstName: "Bob; \"B\"", lastName: "Durand", email: null, phone: null, label: "Bar soir", startTime: "18:00", endTime: "20:00" }),
     ], "Europe/Zurich")
     const lines = csv.split("\r\n")
-    expect(lines[0]).toBe("﻿Prénom;Nom;Email;Téléphone;Poste;Créneau;Date;Début;Fin;Présent;Pointé le;Absence notée;Parti avant la fin")
-    expect(lines[1]).toBe("Alice;Martin;alice@example.org;079 000 00 00;Bar;;2026-07-04;10:00;12:00;oui;04.07.2026 10:05;;")
-    expect(lines[2]).toBe('"Bob; ""B""";Durand;;;Bar;Bar soir;2026-07-04;18:00;20:00;non;;;')
+    expect(lines[0]).toBe("﻿Prénom;Nom;Email;Téléphone;Poste;Créneau;Date;Début;Fin;Présent;Pointé le;Absence notée;Parti avant la fin;Hors bénévolat")
+    expect(lines[1]).toBe("Alice;Martin;alice@example.org;079 000 00 00;Bar;;2026-07-04;10:00;12:00;oui;04.07.2026 10:05;;;")
+    expect(lines[2]).toBe('"Bob; ""B""";Durand;;;Bar;Bar soir;2026-07-04;18:00;20:00;non;;;;')
     expect(lines[3]).toBe("")
   })
 
@@ -59,17 +59,17 @@ describe("attendanceCsv", () => {
     const [header, present, absent, expected] = csv.replace("\ufeff", "").split("\r\n").map((l) => l.split(";"))
     // The eleven columns existing spreadsheets read, at the same positions.
     expect(header.slice(0, 11)).toEqual(["Prénom", "Nom", "Email", "Téléphone", "Poste", "Créneau", "Date", "Début", "Fin", "Présent", "Pointé le"])
-    expect(header.slice(11)).toEqual(["Absence notée", "Parti avant la fin", "Taille"])
-    expect(present.slice(9)).toEqual(["oui", "04.07.2026 10:05", "", "", "M"])
+    expect(header.slice(11)).toEqual(["Absence notée", "Parti avant la fin", "Taille", "Hors bénévolat"])
+    expect(present.slice(9)).toEqual(["oui", "04.07.2026 10:05", "", "", "M", ""])
     // An absent person is « non » in « Présent », as before, and « oui » in the absence column.
-    expect(absent.slice(9)).toEqual(["non", "", "oui", "", "L"])
-    expect(expected.slice(9)).toEqual(["non", "", "", "", ""])
+    expect(absent.slice(9)).toEqual(["non", "", "oui", "", "L", ""])
+    expect(expected.slice(9)).toEqual(["non", "", "", "", "", ""])
   })
 
   it("a person who came and left before the end stays « oui » in « Présent » and keeps the arrival (they did come)", () => {
     const left = row({ firstName: "Chloé", lastName: "Dubois", checkedInAt: new Date("2026-07-04T08:05:00Z"), attendanceStatus: "left_early" })
     const line = attendanceCsv([left], "Europe/Zurich").split("\r\n")[1].split(";")
-    expect(line.slice(9)).toEqual(["oui", "04.07.2026 10:05", "", "oui"])
+    expect(line.slice(9)).toEqual(["oui", "04.07.2026 10:05", "", "oui", ""])
     expect(attendanceTotals([left])).toEqual({ registered: 1, present: 0, absent: 0, leftEarly: 1 })
   })
 
@@ -77,7 +77,14 @@ describe("attendanceCsv", () => {
     const mixed = row({ firstName: "Mathieu", lastName: "Bonvin", checkedInAt: new Date("2026-07-04T08:05:00Z"), attendanceStatus: "absent" })
     expect(attendanceTotals([mixed, row({ attendanceStatus: "absent" })])).toEqual({ registered: 2, present: 1, absent: 1, leftEarly: 0 })
     const line = attendanceCsv([mixed], "Europe/Zurich").split("\r\n")[1].split(";")
-    expect(line.slice(9)).toEqual(["oui", "04.07.2026 10:05", "", ""])
+    expect(line.slice(9)).toEqual(["oui", "04.07.2026 10:05", "", "", ""])
+  })
+
+  it("says « oui » in the last column for a place held outside volunteering, after the custom questions (#1929)", () => {
+    const csv = attendanceCsv([{ ...row({ outsideVolunteering: true }), answers: ["M"] }], "Europe/Zurich", ["Taille"])
+    const [header, line] = csv.replace("\ufeff", "").split("\r\n").map((l) => l.split(";"))
+    expect(header.at(-1)).toBe("Hors bénévolat")
+    expect(line.slice(-2)).toEqual(["M", "oui"])
   })
 
   it("formats a missing check-in as empty", () => {

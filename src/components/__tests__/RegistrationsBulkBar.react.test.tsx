@@ -8,8 +8,8 @@ import BulkActionsBar from "../admin/registrations/BulkActionsBar"
 
 // The toolbar of the actions on the selected registrations, on its own.
 const base = {
-  selectedCount: 2, toCheckInCount: 2, toUndoCount: 0, toMarkAbsentCount: 2, toUndoAbsentCount: 0, toMarkLeftEarlyCount: 0, toUndoLeftEarlyCount: 0, activeCount: 2, noneWithEmail: false, noActiveWithEmail: false, busy: false,
-  onPresence: () => {}, onAbsence: () => {}, onDeparture: () => {}, onMakeResponsible: () => {}, onResendLink: () => {}, onCancelRegistrations: () => {}, onClearSelection: () => {},
+  selectedCount: 2, toCheckInCount: 2, toUndoCount: 0, toMarkAbsentCount: 2, toUndoAbsentCount: 0, toMarkLeftEarlyCount: 0, toUndoLeftEarlyCount: 0, toMarkOutsideCount: 0, toUnmarkOutsideCount: 0, activeCount: 2, noneWithEmail: false, noActiveWithEmail: false, busy: false,
+  onPresence: () => {}, onAbsence: () => {}, onDeparture: () => {}, onOutsideVolunteering: () => {}, onMakeResponsible: () => {}, onResendLink: () => {}, onCancelRegistrations: () => {}, onClearSelection: () => {},
 }
 
 describe("BulkActionsBar", () => {
@@ -31,6 +31,21 @@ describe("BulkActionsBar", () => {
     expect(onResendLink).toHaveBeenCalledTimes(1)
     expect(onCancelRegistrations).toHaveBeenCalledTimes(1)
     expect(onClearSelection).toHaveBeenCalledTimes(1)
+  })
+
+  it("offers each outside-volunteering action for its own part of a mixed selection (#1929)", () => {
+    const onOutsideVolunteering = vi.fn()
+    const { rerender } = render(<BulkActionsBar {...base} toMarkOutsideCount={2} toUnmarkOutsideCount={1} onOutsideVolunteering={onOutsideVolunteering} />)
+    fireEvent.click(screen.getByRole("button", { name: "Marquer hors bénévolat (2)" }))
+    expect(onOutsideVolunteering).toHaveBeenLastCalledWith(true)
+    fireEvent.click(screen.getByRole("button", { name: "Compter comme bénévolat (1)" }))
+    expect(onOutsideVolunteering).toHaveBeenLastCalledWith(false)
+    rerender(<BulkActionsBar {...base} toMarkOutsideCount={2} onOutsideVolunteering={onOutsideVolunteering} busy />)
+    const mark = screen.getByRole("button", { name: "Marquer hors bénévolat (2)" })
+    fireEvent.click(mark)
+    expect(mark).toHaveAttribute("aria-disabled", "true")
+    expect(onOutsideVolunteering).toHaveBeenCalledTimes(2)
+    expect(screen.queryByRole("button", { name: /Compter comme bénévolat/ })).toBeNull()
   })
 
   it("keeps « Marquer présent » focusable but inert when nobody is left to mark", () => {

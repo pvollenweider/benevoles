@@ -178,9 +178,14 @@ export async function runMemberMerge(
 
     // 1. Resolve same-shift conflicts first: cancel the losing registration(s) before reassigning,
     // so the partial unique index (shiftId, volunteerId) for live statuses is never hit.
-    for (const { id } of plan.registrationsToCancel) {
-      const before = await tx.registration.findFirstOrThrow({ where: { id }, select: { eventId: true, shiftId: true } })
-      await tx.registration.update({ where: { id }, data: { status: "cancelled" } })
+    for (const { id, keptId } of plan.registrationsToCancel) {
+      const before = await tx.registration.findFirstOrThrow({ where: { id }, select: { eventId: true } })
+      // Cancelled first: the update locks the row and returns its latest marker, and a place no longer
+      // active can't be marked any more, so a marking made at the same time is never lost.
+      const losing = await tx.registration.update({ where: { id }, data: { status: "cancelled" }, select: { outsideVolunteering: true } })
+      // The two records disagree (#1929): the marker set by the organisation is kept, so paid hours
+      // never become volunteering through a merge. Reversible from the registrations list.
+      if (losing.outsideVolunteering) await tx.registration.update({ where: { id: keptId }, data: { outsideVolunteering: true } })
       await tx.eventLog.create({
         data: {
           eventId: before.eventId,

@@ -123,6 +123,7 @@ const FIELD_LABELS: Record<string, string> = {
   swapReason: "motif",
   personalLink: "lien personnel",
   confirmationEmail: "email de confirmation",
+  outsideVolunteering: "hors bénévolat",
   // Share links per group (#947).
   name: "nom",
   roleNames: "postes",
@@ -234,6 +235,8 @@ export const ACTION_VERB: Record<string, (actor: string) => string> = {
   "registration.absence_undone": (a) => `${a} a annulé l'absence`,
   "registration.marked_left_early": (a) => `${a} a marqué la personne partie avant la fin`,
   "registration.departure_undone": (a) => `${a} a annulé le départ`,
+  "registration.marked_outside_volunteering": (a) => `${a} a marqué l'inscription hors bénévolat`,
+  "registration.counted_as_volunteering": (a) => `${a} a compté l'inscription comme bénévolat`,
   // Front-desk access limited to one event (#1142): no name or email in the entry, the account and
   // its grant are named by their ids like every other event-log target.
   "frontdesk.access_granted": (a) => `${a} a donné un accès accueil`,
@@ -348,6 +351,7 @@ const SHIFT_AWARE_ACTIONS = new Set([
   "registration.checked_in", "registration.check_in_undone",
   "registration.marked_absent", "registration.absence_undone",
   "registration.marked_left_early", "registration.departure_undone",
+  "registration.marked_outside_volunteering", "registration.counted_as_volunteering",
   "registration.requested", "registration.accepted", "registration.refused", "registration.swapped",
   "registration.confirmation_requested", "registration.confirmed_by_email",
   "registration.availability_acknowledged", "registration.absence_acknowledged",
