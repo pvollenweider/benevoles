@@ -15,7 +15,9 @@ describe("replacementPageState (#1927)", () => {
     ["requested", { mine: "requested", free: false }],
     ["closed", { callable: false, free: false }],
     ["full", { free: false }],
-    ["full", { mine: "waiting", free: false }],
+    ["pending", { mine: "waiting", free: false }],
+    ["pending", { mine: "offered" }],
+    ["pending", { mine: "unconfirmed" }],
   ])("is %s for %o", (state, change) => {
     expect(replacementPageState({ ...open, ...change })).toBe(state)
   })

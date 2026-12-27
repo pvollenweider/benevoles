@@ -73,7 +73,8 @@ export default function ReplacementCallPage({ token, state, details, contact, si
     if (busy) return
     setError("")
     if (details?.convention && !accepted) {
-      announce(setConventionError, REPLACEMENT_CONVENTION_MISSING)
+      // In place before the focus, so the box is read with its error.
+      flushSync(() => setConventionError(REPLACEMENT_CONVENTION_MISSING))
       boxRef.current?.focus()
       return
     }
@@ -106,7 +107,7 @@ export default function ReplacementCallPage({ token, state, details, contact, si
 
   const summary = details && (
     <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm">
-      {([["Événement", details.eventTitle], ["Poste", details.roleName], ["Créneau", details.label], ["Date", details.day], ["Horaire", details.time], ["Lieu", details.place]] as const)
+      {([["Événement", details.eventTitle], ["Poste", details.poste], ["Date", details.day], ["Horaires", details.time], ["Lieu", details.place]] as const)
         .filter(([, value]) => value)
         .map(([term, value]) => (
           <div key={term} className="contents">
@@ -123,14 +124,14 @@ export default function ReplacementCallPage({ token, state, details, contact, si
       {view === "unavailable" && <div className="mt-2"><OrgUnavailableText audience="volunteer" contact={siteContact} /></div>}
       {(refusal || REPLACEMENT_TEXTS[view]) && <p className="mt-2 text-sm text-gray-700">{refusal || REPLACEMENT_TEXTS[view]}</p>}
       {view === "refused" && contact && (
-        <p className="mt-2 text-sm text-gray-700 break-words">Une question ? Écris à l&apos;organisation&nbsp;: <a href={`mailto:${contact}`} className={LINK}>{contact}</a></p>
+        <p className="mt-2 text-sm text-gray-700 break-words">Besoin d&apos;aide ? Écris à l&apos;organisation&nbsp;: <a href={`mailto:${contact}`} className={LINK}>{contact}</a></p>
       )}
       {view !== "gone" && view !== "stopped" && view !== "unavailable" && summary}
 
       {view === "open" && details && (
         <>
           <form noValidate onSubmit={accept} className="mt-4 space-y-3">
-            {details.requiresApproval && <p className="text-sm text-gray-700">Pour ce créneau, l&apos;organisation valide chaque inscription. Elle te répondra par email.</p>}
+            {details.requiresApproval && <p className="text-sm text-gray-700">L&apos;organisation doit d&apos;abord accepter ta demande. Elle te répondra par email.</p>}
             {details.convention && (
               <div>
                 <div className="flex min-h-11 items-start gap-3 py-2">
@@ -141,6 +142,7 @@ export default function ReplacementCallPage({ token, state, details, contact, si
                     checked={accepted}
                     onChange={(e) => tick(e.target.checked)}
                     aria-labelledby={`${id}-convention-text`}
+                    aria-required="true"
                     aria-invalid={!!conventionError || undefined}
                     aria-describedby={conventionError ? `${id}-convention-error` : undefined}
                     className={`h-6 w-6 shrink-0 cursor-pointer accent-blue-600 ${FOCUS}`}
@@ -171,14 +173,14 @@ export default function ReplacementCallPage({ token, state, details, contact, si
         <div className="mt-6 border-t border-gray-200 pt-4 text-sm text-gray-700">
           {stopOpen ? (
             <>
-              <p ref={questionRef} tabIndex={-1} className="outline-none">Ne plus recevoir ces messages pour cet événement ? Tes inscriptions ne changent pas.</p>
+              <p ref={questionRef} tabIndex={-1} className="outline-none">Ne plus recevoir de propositions de remplacement pour cet événement ? Tes inscriptions ne changent pas.</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <button type="button" onClick={() => void stop()} aria-disabled={!!busy || undefined} className={SECONDARY}>{busy === "stop" ? "Envoi en cours…" : "Ne plus m'écrire"}</button>
-                <button type="button" onClick={() => { flushSync(() => { setStopOpen(false); setStopError("") }); stopRef.current?.focus() }} className={SECONDARY}>Annuler</button>
+                <button type="button" onClick={() => void stop()} aria-disabled={!!busy || undefined} className={SECONDARY}>{busy === "stop" ? "Envoi en cours…" : "Ne plus en recevoir"}</button>
+                <button type="button" aria-disabled={busy === "stop" || undefined} onClick={() => { if (busy === "stop") return; flushSync(() => { setStopOpen(false); setStopError("") }); stopRef.current?.focus() }} className={SECONDARY}>Annuler</button>
               </div>
             </>
           ) : (
-            <button ref={stopRef} type="button" onClick={() => { flushSync(() => setStopOpen(true)); questionRef.current?.focus() }} className={`min-h-11 text-left ${LINK}`}>Je ne veux plus recevoir ces messages</button>
+            <button ref={stopRef} type="button" onClick={() => { flushSync(() => setStopOpen(true)); questionRef.current?.focus() }} className={`min-h-11 text-left ${LINK}`}>Je ne veux plus recevoir ces propositions</button>
           )}
           <p role="alert" className={stopError ? "mt-2 text-red-700" : "sr-only"}>{stopError}</p>
         </div>

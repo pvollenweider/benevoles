@@ -25,6 +25,9 @@ import { isVolunteerConventionAsked, resolveCharterText } from "@/lib/volunteer-
  * it never shows who the person is nor opens their personal page, which travels by email.
  */
 
+/** The link was withdrawn while the answer was on its way: what the transaction wrote is undone. */
+class LinkWithdrawnError extends Error {}
+
 /** Bounds the transaction, as the public sign-up does (#1838). */
 const TAKE_TRANSACTION = { timeout: 15_000 } as const
 
@@ -33,6 +36,7 @@ function readLink(token: string) {
   return prisma.replacementCallLink.findUnique({
     where: { tokenHash: hashToken(token) },
     select: {
+      id: true,
       eventId: true,
       shiftId: true,
       poolMember: { select: { volunteerId: true } },
@@ -81,8 +85,7 @@ export async function loadReplacementCall(token: string, now: Date): Promise<Rep
     contact: shown ? event.organization.replyToEmail : null,
     details: shown ? {
       eventTitle: event.title,
-      roleName: shift.roleName,
-      label: shift.label && shift.label !== shift.roleName ? shift.label : null,
+      poste: shift.label && shift.label !== shift.roleName ? `${shift.roleName} (${shift.label})` : shift.roleName,
       day: dayLabel(shift.date.toISOString().slice(0, 10)),
       time: spokenTimeRange(shift.startTime, shift.endTime),
       place: shift.place?.name ?? event.location,
@@ -120,7 +123,12 @@ export async function acceptReplacementCall(input: { token: string; conventionHa
   try {
     taken = await prisma.$transaction(async (tx) => {
       const result = await takeReplacementPlace(tx, { eventId, shiftId, volunteerId, token: editToken, charter: convention ? { hash: convention.hash, at: input.now } : null })
-      if (!result.ok || !result.created) return result
+      if (!result.ok) return result
+      // This very link, locked and read last: one withdrawn meanwhile (calls stopped then accepted
+      // again, links regenerated) never acts on the agreement that followed.
+      const [live] = await tx.$queryRaw<{ id: string }[]>`SELECT "id" FROM "ReplacementCallLink" WHERE "id" = ${link.id} FOR SHARE`
+      if (!live) throw new LinkWithdrawnError()
+      if (!result.created) return result
       const [event, shift, volunteer] = await Promise.all([
         tx.event.findUniqueOrThrow({ where: { id: eventId }, include: { organization: { select: { slug: true } } } }),
         tx.shift.findUniqueOrThrow({ where: { id: shiftId } }),
@@ -135,6 +143,7 @@ export async function acceptReplacementCall(input: { token: string; conventionHa
       return result
     }, TAKE_TRANSACTION)
   } catch (e) {
+    if (e instanceof LinkWithdrawnError) return { ok: false, reason: "not_in_pool" }
     if (isSignupContention(e) || isUniqueViolation(e)) return { ok: false, reason: "busy" }
     throw e
   }
@@ -154,10 +163,10 @@ export async function acceptReplacementCall(input: { token: string; conventionHa
   return { ok: true, status: taken.status }
 }
 
-/** « Ne plus m'appeler » from a call: ends the person's agreement for the event, and every link with it. */
+/** « Ne plus m'appeler » from a call: ends the agreement this link came from, and every link with it. */
 export async function stopReplacementCalls(token: string): Promise<boolean> {
   const link = await readLink(token)
   if (!link) return false
-  await leaveReplacementPool({ eventId: link.eventId, volunteerId: link.poolMember.volunteerId })
+  await leaveReplacementPool({ eventId: link.eventId, volunteerId: link.poolMember.volunteerId, callId: link.id })
   return true
 }

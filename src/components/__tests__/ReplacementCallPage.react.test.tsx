@@ -11,7 +11,7 @@ import ReplacementCallPage from "../public/ReplacementCallPage"
 import type { ReplacementDetails } from "@/lib/replacement-call"
 
 const details: ReplacementDetails = {
-  eventTitle: "Fête du village", roleName: "Bar", label: null, day: "Samedi 4 juillet", time: "de 14h à 18h",
+  eventTitle: "Fête du village", poste: "Bar", day: "Samedi 4 juillet", time: "de 14h à 18h",
   place: "Salle des fêtes", requiresApproval: false, convention: null,
 }
 const convention = { text: "Texte de la convention", hash: "h1" }
@@ -30,7 +30,6 @@ describe("ReplacementCallPage (#1927)", () => {
     show()
     expect(screen.getByText("Samedi 4 juillet")).toBeInTheDocument()
     expect(screen.getByText("Salle des fêtes")).toBeInTheDocument()
-    expect(screen.queryByText("Créneau")).toBeNull()
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
@@ -84,7 +83,7 @@ describe("ReplacementCallPage (#1927)", () => {
   it.each([
     ["full", "La place n'est plus libre"],
     ["waitlist", "La place n'est plus libre"],
-    ["closed", "Ce créneau n'est plus à prendre"],
+    ["closed", "Ce créneau n'est plus disponible"],
   ])("replaces the page on « %s »", async (reason, heading) => {
     fetchMock.mockResolvedValue(answer(409, { reason }))
     show()
@@ -104,7 +103,7 @@ describe("ReplacementCallPage (#1927)", () => {
   it.each([
     ["the network fails", () => Promise.reject(new Error("offline")), /n'est peut-être pas passée/],
     ["the server fails", () => Promise.resolve(answer(500, null)), /n'est peut-être pas passée/],
-    ["there were too many attempts", () => Promise.resolve(answer(429, {})), /Réessaie dans une heure/],
+    ["there were too many attempts", () => Promise.resolve(answer(429, {})), /Attends une heure/],
     ["several people answer at once", () => Promise.resolve(answer(409, { reason: "busy" })), /en même temps/],
   ])("keeps the form when %s", async (_name, reply, text) => {
     fetchMock.mockImplementation(reply)
@@ -117,26 +116,37 @@ describe("ReplacementCallPage (#1927)", () => {
   it("ends the calls after a confirmation, and « Annuler » gives the focus back", async () => {
     fetchMock.mockResolvedValue(answer(200, { stopped: true }))
     show()
-    fireEvent.click(screen.getByRole("button", { name: "Je ne veux plus recevoir ces messages" }))
+    fireEvent.click(screen.getByRole("button", { name: "Je ne veux plus recevoir ces propositions" }))
     expect(screen.getByText(/Tes inscriptions ne changent pas/)).toHaveFocus()
     expect(fetchMock).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole("button", { name: "Annuler" }))
-    expect(screen.getByRole("button", { name: "Je ne veux plus recevoir ces messages" })).toHaveFocus()
-    fireEvent.click(screen.getByRole("button", { name: "Je ne veux plus recevoir ces messages" }))
-    fireEvent.click(screen.getByRole("button", { name: "Ne plus m'écrire" }))
-    expect(await h1("Tu ne recevras plus ces messages")).toHaveFocus()
+    expect(screen.getByRole("button", { name: "Je ne veux plus recevoir ces propositions" })).toHaveFocus()
+    fireEvent.click(screen.getByRole("button", { name: "Je ne veux plus recevoir ces propositions" }))
+    fireEvent.click(screen.getByRole("button", { name: "Ne plus en recevoir" }))
+    expect(await h1("Tu ne recevras plus ces propositions")).toHaveFocus()
     expect(sent()).toEqual({ action: "stop" })
   })
 
-  it.each(["full", "closed", "active", "requested"] as const)("offers the way out, not the place, when it opens on « %s »", (state) => {
+  it("keeps the confirmation open while the request to stop is on its way", () => {
+    fetchMock.mockReturnValue(new Promise(() => {}))
+    show()
+    fireEvent.click(screen.getByRole("button", { name: "Je ne veux plus recevoir ces propositions" }))
+    fireEvent.click(screen.getByRole("button", { name: "Ne plus en recevoir" }))
+    const cancel = screen.getByRole("button", { name: "Annuler" })
+    expect(cancel).toHaveAttribute("aria-disabled", "true")
+    fireEvent.click(cancel)
+    expect(cancel).toBeInTheDocument()
+  })
+
+  it.each(["full", "closed", "active", "requested", "pending"] as const)("offers the way out, not the place, when it opens on « %s »", (state) => {
     show({}, state)
     expect(screen.queryByRole("button", { name: /la place/ })).toBeNull()
-    expect(screen.getByRole("button", { name: "Je ne veux plus recevoir ces messages" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Je ne veux plus recevoir ces propositions" })).toBeInTheDocument()
   })
 
   it("shows nothing of the event for a dead link", () => {
     render(<ReplacementCallPage token="tok" state="gone" details={null} contact={null} siteContact={null} />)
-    expect(screen.getByRole("heading", { level: 1, name: "Lien expiré ou invalide" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { level: 1, name: "Ce lien ne marche plus" })).toBeInTheDocument()
     expect(screen.queryByRole("button")).toBeNull()
   })
 })

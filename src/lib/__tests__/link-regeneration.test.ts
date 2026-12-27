@@ -172,7 +172,30 @@ describe("regenerateLinks — scope selection", () => {
     expect(calls.registrationWhere).toEqual([{ id: { in: ["reg-9"] } }])
     expect(calls.leaderWhere).toEqual([])
     expect(calls.inviteWhere).toEqual([])
-    expect(result.counts).toEqual({ registrations: 1, leaders: 0, invites: 0, availabilityLinks: 0, orgLinks: 0 })
+    expect(result.counts).toEqual({ registrations: 1, leaders: 0, invites: 0, availabilityLinks: 0, orgLinks: 0, replacementCalls: 0 })
+  })
+})
+
+describe("regenerateLinks — replacement calls (#1927)", () => {
+  it.each([
+    [{ organizationId: orgA }, { event: { organizationId: orgA } }],
+    [{ eventId: "evt-1" }, { eventId: "evt-1" }],
+    [{ registrationIds: ["reg-1"] }, { OR: [{ eventId: "evt-1", poolMember: { volunteerId: "vol-1" } }] }],
+  ])("ends the links in scope %o", async (scope, where) => {
+    const { db } = fakeDb({ registrations: [regRow()] })
+    const deleteMany = vi.fn(async () => ({ count: 2 }))
+    db.replacementCallLink = { count: vi.fn(async () => 2), deleteMany }
+    expect((await countLinksInScope(db, scope)).replacementCalls).toBe(2)
+    expect(deleteMany).not.toHaveBeenCalled()
+    expect((await regenerateLinks(db, scope)).counts.replacementCalls).toBe(2)
+    expect(deleteMany).toHaveBeenCalledWith({ where })
+  })
+  it("ends none for a list of other rows", async () => {
+    const { db } = fakeDb({ leaders: [leaderRow()] })
+    const deleteMany = vi.fn(async () => ({ count: 0 }))
+    db.replacementCallLink = { count: vi.fn(async () => 0), deleteMany }
+    await regenerateLinks(db, { leaderIds: ["ldr-1"] })
+    expect(deleteMany).not.toHaveBeenCalled()
   })
 })
 
@@ -320,7 +343,7 @@ describe("countLinksInScope — dry run", () => {
   it("reports counts without changing anything", async () => {
     const { db, calls } = fakeDb({ registrations: [regRow(), regRow({ id: "r2" })], leaders: [leaderRow()], invites: [inviteRow()] })
     const counts = await countLinksInScope(db, { eventId: "evt-1" })
-    expect(counts).toEqual({ registrations: 2, leaders: 1, invites: 1, availabilityLinks: 0, orgLinks: 0 })
+    expect(counts).toEqual({ registrations: 2, leaders: 1, invites: 1, availabilityLinks: 0, orgLinks: 0, replacementCalls: 0 })
     expect(calls.registrationUpdates).toHaveLength(0)
     expect(calls.leaderUpdates).toHaveLength(0)
     expect(calls.inviteUpdates).toHaveLength(0)
