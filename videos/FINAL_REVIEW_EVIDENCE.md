@@ -1623,3 +1623,7 @@ READY, envoyées sur medias.benevol.app : **TEAM_NOTES** (révision 1, nouvelle,
 ## Écart connu : places « Hors bénévolat » (#1929, 27 décembre 2026)
 
 **VOLUNTEER_HOURS_CERTIFICATE** : l'attestation montre une phrase de plus sous le tableau (« Les créneaux tenus hors bénévolat… »). La narration reste juste. À refilmer une fois l'écran en ligne. **ATTENDANCE_CHECK_IN** et les vidéos des inscriptions : une action de plus dans la barre de sélection (« Marquer hors bénévolat »), sélecteurs et narration inchangés, rien à refilmer pour elle seule.
+
+## Écart connu : Appels aux remplaçants (#1927, 27 décembre 2026)
+
+**TEAM_NOTES** : la page Informations de l'événement a une case de plus, « Appels aux remplaçants », décochée, juste sous « Mots entre équipes ». Sélecteurs et narration inchangés, rien à refilmer pour elle seule. **LAST_MINUTE_CHANGES** : « Chercher des bénévoles » ne change pas tant que l'option est éteinte.

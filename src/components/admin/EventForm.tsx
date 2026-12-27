@@ -25,6 +25,7 @@ import type { ActionRecap } from "@/lib/action-recap"
 import { SHIFT_VIEW_SETTINGS, type ShiftViewSetting } from "@/lib/shift-view"
 import { SERIES_REMINDER_CHOICES, type SeriesReminderChoice } from "@/lib/series-reminders"
 import { MINIMUM_ALERT_CHOICES, minimumAlertDaysFrom, minimumAlertValue } from "@/lib/minimum-alert"
+import { REPLACEMENT_SETTING_HINT, REPLACEMENT_SETTING_LABEL } from "@/lib/replacement-send"
 import { TEAM_NOTES_SETTING_HINT, TEAM_NOTES_SETTING_LABEL } from "@/lib/team-notes-copy"
 import { SERIES_DEFAULT_HINT, seriesDefaultEveWarning } from "@/lib/registration-series-copy"
 
@@ -67,6 +68,7 @@ type EventFormData = {
   minimumAlertDays: number | null
   /** Notes between the teams of a poste (#1928): off by default. */
   teamNotesEnabled: boolean
+  replacementCallsEnabled: boolean
   /** Coordinates of the place (#191), or null. */
   latitude: number | null
   longitude: number | null
@@ -120,6 +122,7 @@ const defaultData: EventFormData = {
   seriesReminderDefault: "none",
   minimumAlertDays: null,
   teamNotesEnabled: false,
+  replacementCallsEnabled: false,
 }
 
 /**
@@ -859,6 +862,23 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
             <div>
               <label htmlFor="event-team-notes" className="text-sm font-medium text-gray-700">{TEAM_NOTES_SETTING_LABEL}</label>
               <p id="event-team-notes-hint" className="text-xs text-gray-600">{TEAM_NOTES_SETTING_HINT}</p>
+            </div>
+          </div>
+        )}
+
+        {isEdit && (
+          <div className="flex items-start gap-2">
+            <input
+              id="event-replacement-calls"
+              type="checkbox"
+              aria-describedby="event-replacement-calls-hint"
+              checked={form.replacementCallsEnabled}
+              onChange={(e) => setForm((f) => ({ ...f, replacementCallsEnabled: e.target.checked }))}
+              className="mt-0.5 h-4 w-4 shrink-0"
+            />
+            <div>
+              <label htmlFor="event-replacement-calls" className="text-sm font-medium text-gray-700">{REPLACEMENT_SETTING_LABEL}</label>
+              <p id="event-replacement-calls-hint" className="text-xs text-gray-600">{REPLACEMENT_SETTING_HINT}</p>
             </div>
           </div>
         )}

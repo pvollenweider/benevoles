@@ -1024,6 +1024,42 @@ const cases: [string, NotificationPayload][] = [
     recipient,
     data: { organizationName: tricky, deactivatedOn: "15 août 2027" },
   }],
+  ["replacement_call", {
+    kind: "replacement_call",
+    recipient,
+    data: {
+      volunteerName: "Julie", organizationName: tricky, eventTitle: "Festival du Rhône", note: "On compte sur toi <3",
+      shift: { id: "s1", roleName: "Bar", label: "Bar soir", date: "2026-07-11", startTime: "22:00", endTime: "02:00" },
+      place: "Grande scène", requiresApproval: false, placesFree: 1, callUrl: "https://app.example/remplacement/tok-1", callToken: "tok-1",
+    },
+  }],
+  ["replacement_call (approval, no note)", {
+    kind: "replacement_call",
+    recipient,
+    data: {
+      volunteerName: "Julie", organizationName: "Asso", eventTitle: "Festival du Rhône",
+      shift: { id: "s1", roleName: "Bar", label: "Bar", date: "2026-07-11", startTime: "18:00", endTime: "20:00" },
+      requiresApproval: true, placesFree: 1, callUrl: "https://app.example/remplacement/tok-1", callToken: "tok-1",
+    },
+  }],
+  ["replacement_call (approval, several places)", {
+    kind: "replacement_call",
+    recipient,
+    data: {
+      volunteerName: "Julie", organizationName: "Asso", eventTitle: "Festival du Rhône",
+      shift: { id: "s1", roleName: "Bar", label: "Bar", date: "2026-07-11", startTime: "18:00", endTime: "20:00" },
+      requiresApproval: true, placesFree: 2, callUrl: "https://app.example/remplacement/tok-1", callToken: "tok-1",
+    },
+  }],
+  ["replacement_call (several places)", {
+    kind: "replacement_call",
+    recipient,
+    data: {
+      volunteerName: "Julie", organizationName: "Asso", eventTitle: "Festival du Rhône",
+      shift: { id: "s1", roleName: "Bar", label: "Bar", date: "2026-07-11", startTime: "18:00", endTime: "20:00" },
+      requiresApproval: false, placesFree: 2, callUrl: "https://app.example/remplacement/tok-1", callToken: "tok-1",
+    },
+  }],
   ["open_shifts", {
     kind: "open_shifts",
     recipient,
@@ -1103,6 +1139,7 @@ describe("render — snapshot of every notification kind", () => {
       org_inactivity_notice: true,
       org_inactivity_deactivated: true,
       open_shifts: true,
+      replacement_call: true,
       shift_swap_applied: true,
       shift_swap_ended: true,
       shift_swap_offered: true,

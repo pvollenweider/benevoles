@@ -74,6 +74,7 @@ const schema = z.object({
   overlapsAllowed: z.boolean().optional(),
   /** Notes between the teams of a poste (#1928). */
   teamNotesEnabled: z.boolean().optional(),
+  replacementCallsEnabled: z.boolean().optional(),
   latitude: z.number().min(-90).max(90).nullable().optional(),
   longitude: z.number().min(-180).max(180).nullable().optional(),
   /** Day-of contact (#560), for registered volunteers only. Not in the event log: a phone number. */
@@ -117,7 +118,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   const owned = await db.event.findFirst({
     where: { id },
-    select: { id: true, title: true, publicStatus: true, isListed: true, startDate: true, endDate: true, publicInstructions: true, remindersEnabled: true, requirePhone: true, requireEmailConfirmation: true, shiftRosterEnabled: true, publicShiftView: true, overlapsAllowed: true, cancelDeadlineDays: true, cancelDeadlineHours: true, registrationsOpen: true, registrationOpensAt: true, registrationClosesAt: true, openWeeksAhead: true, seriesReminderDefault: true, minimumAlertDays: true, teamNotesEnabled: true, organization: { select: { timeZone: true, publicationApprovedAt: true } } },
+    select: { id: true, title: true, publicStatus: true, isListed: true, startDate: true, endDate: true, publicInstructions: true, remindersEnabled: true, requirePhone: true, requireEmailConfirmation: true, shiftRosterEnabled: true, publicShiftView: true, overlapsAllowed: true, cancelDeadlineDays: true, cancelDeadlineHours: true, registrationsOpen: true, registrationOpensAt: true, registrationClosesAt: true, openWeeksAhead: true, seriesReminderDefault: true, minimumAlertDays: true, teamNotesEnabled: true, replacementCallsEnabled: true, organization: { select: { timeZone: true, publicationApprovedAt: true } } },
   })
   if (!owned) return notFoundResponse()
 
@@ -203,6 +204,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       "seriesReminderDefault",
       "minimumAlertDays",
       "teamNotesEnabled",
+      "replacementCallsEnabled",
     ])
     if (eventChanges) {
       const statusChangedTo = eventChanges.publicStatus?.to

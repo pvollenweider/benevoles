@@ -211,6 +211,7 @@ describe("classification of the notification kinds", () => {
       "reminder_j1",
       "targeted_message",
       "open_shifts",
+      "replacement_call",
       "availability_request",
       "sector_leader_invite",
       "sector_leader_answers_changed",

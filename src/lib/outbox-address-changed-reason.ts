@@ -40,3 +40,8 @@ export function memberAddressChanged(queuedEmail: string | null | undefined, mem
   if (!member) return true
   return norm(member.email) !== norm(queuedEmail)
 }
+
+/** A replacement call (#1927) whose link ended before the email left: the agreement was taken back. */
+export const REPLACEMENT_LINK_REVOKED_REASON = "replacement_link_revoked"
+/** A replacement call whose place was taken or awaited, whose shift began, or whose person left the event, before the email left. */
+export const REPLACEMENT_CALL_OVER_REASON = "replacement_call_over"

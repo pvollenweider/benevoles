@@ -3,6 +3,9 @@
 
 import { prisma } from "./prisma"
 import { hashToken } from "./token-hash"
+import { shiftStartsAt } from "./cancel-deadline"
+import { BOOKED_STATUSES, LIVE_STATUSES, OCCUPYING_STATUSES } from "./registration-capacity"
+import { orgTimeZone } from "./time-zone"
 import type { NotificationPayload } from "./notifications/types"
 import {
   ACCOUNT_LINK_REVOKED_REASON,
@@ -10,6 +13,8 @@ import {
   LEADER_LINK_REVOKED_REASON,
   MEMBER_ADDRESS_CHANGED_REASON,
   PERSONAL_LINK_REVOKED_REASON,
+  REPLACEMENT_CALL_OVER_REASON,
+  REPLACEMENT_LINK_REVOKED_REASON,
   memberAddressChanged,
 } from "./outbox-address-changed-reason"
 
@@ -35,6 +40,9 @@ import {
  * - Availability requests (`availability_request`, #1146, `data.token`): the request must still hold
  *   this link (renewed on an address change, revoked when collection is turned off), then the
  *   member's address is checked as for every member email.
+ * - Replacement calls (`replacement_call`, #1927, `data.callToken`): the link must still exist (the
+ *   agreement ends it), the place still be free on a shift not started, with nobody waiting for it, and
+ *   the person still have a place on the event; then the address.
  * - Account emails with a single-use link (password_reset, admin_invite, front_desk_invite,
  *   signup_account_link, org_reactivation): the link must still be the account's current one, for
  *   this address.
@@ -53,6 +61,34 @@ export async function outboxRecipientVerdict(payload: NotificationPayload): Prom
       ? await prisma.availabilityRequest.findUnique({ where: { tokenHash: hashToken(data.token) }, select: { id: true } })
       : null
     if (!live) return AVAILABILITY_LINK_REVOKED_REASON
+  }
+
+  if (payload.kind === "replacement_call") {
+    const call = typeof data.callToken === "string" && data.callToken
+      ? await prisma.replacementCallLink.findUnique({
+          where: { tokenHash: hashToken(data.callToken) },
+          select: {
+            shiftId: true,
+            eventId: true,
+            poolMember: { select: { volunteerId: true } },
+            event: { select: { publicStatus: true, replacementCallsEnabled: true, organization: { select: { timeZone: true } } } },
+            shift: { select: { date: true, startTime: true, status: true, capacity: true } },
+          },
+        })
+      : null
+    if (!call) return REPLACEMENT_LINK_REVOKED_REASON
+    const over = call.event.publicStatus !== "published" || !call.event.replacementCallsEnabled || call.shift.status !== "open"
+      || shiftStartsAt(call.shift, orgTimeZone(call.event.organization)) <= new Date()
+      || await prisma.registration.count({ where: { shiftId: call.shiftId, status: { in: [...OCCUPYING_STATUSES] } } }) >= call.shift.capacity
+    if (over) return REPLACEMENT_CALL_OVER_REASON
+    // Since the call: someone now waits for this place, the person took it, or left the event.
+    const { volunteerId } = call.poolMember
+    const [waiting, mine, present] = await Promise.all([
+      prisma.registration.count({ where: { shiftId: call.shiftId, status: "waiting" } }),
+      prisma.registration.count({ where: { shiftId: call.shiftId, volunteerId, status: { in: [...BOOKED_STATUSES] } } }),
+      prisma.registration.count({ where: { eventId: call.eventId, volunteerId, status: { in: [...LIVE_STATUSES] } } }),
+    ])
+    if (waiting > 0 || mine > 0 || present === 0) return REPLACEMENT_CALL_OVER_REASON
   }
 
   // The organisation-wide personal link (#1429): the token itself must still be the member's

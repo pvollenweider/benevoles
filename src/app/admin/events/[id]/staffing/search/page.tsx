@@ -7,7 +7,9 @@ import { notFound, redirect } from "next/navigation"
 import { getOrgContext } from "@/lib/auth-guard"
 import { loadOpenShiftsContext } from "@/lib/open-shifts-data"
 import { acceptsRegistrations, formatDay } from "@/lib/registration-window"
+import ReplacementCallPanel from "@/components/admin/ReplacementCallPanel"
 import OpenShiftsFinder from "@/components/admin/OpenShiftsFinder"
+import { replacementShiftViews } from "@/lib/replacement-send-server"
 import HelpLink from "@/components/admin/HelpLink"
 import { localDay } from "@/lib/day-of"
 import { orgTimeZone } from "@/lib/time-zone"
@@ -56,15 +58,39 @@ export default async function OpenShiftsSearchPage({ params, searchParams }: { p
     </p>
   )
 
+  const calls = event.replacementCallsEnabled && event.publicStatus === "published" ? await replacementShiftViews(ctx.db, data) : null
+  // Its own list: a call may name a shift beyond the rolling window, which the finder leaves out.
+  const calledFor = calls?.filter((s) => asked.has(s.id))
+  const finderIntro = (
+    <p className="text-sm text-gray-700 mt-1">
+      Choisissez les créneaux à compléter, puis cochez les membres à qui les proposer. Personne n&apos;est coché d&apos;avance et rien ne part sans votre confirmation. Chaque personne reçoit un seul email avec les créneaux qui la concernent et son lien pour s&apos;inscrire.
+    </p>
+  )
+
   return (
     <div className="space-y-6 max-w-3xl">
       <div>
         <h1 id="page-heading" tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none">Chercher des bénévoles</h1>
         <HelpLink route="/admin/events/[id]/staffing/search" />
-        <p className="text-sm text-gray-700 mt-1">
-          Choisissez les créneaux à compléter, puis cochez les membres à qui les proposer. Personne n&apos;est coché d&apos;avance et rien ne part sans votre confirmation. Chaque personne reçoit un seul email avec les créneaux qui la concernent et son lien pour s&apos;inscrire.
-        </p>
+        {!calls && finderIntro}
       </div>
+
+      {/* Always at this place in the tree: its result survives a refresh that leaves no open shift. */}
+      {calls && (
+        <ReplacementCallPanel
+          eventId={event.id}
+          shifts={calls}
+          poolSize={data.replacementPool.length}
+          initialShiftId={calledFor?.length === 1 ? calledFor[0].id : undefined}
+          timeZone={timeZone}
+        />
+      )}
+      {calls && data.openShifts.length > 0 && (
+        <div>
+          <h2 className="text-lg font-semibold text-gray-900">Choisir vous-même à qui écrire</h2>
+          {finderIntro}
+        </div>
+      )}
 
       {data.openShifts.length === 0 ? (
         leftOut > 0 || data.beyondWindow ? (
@@ -100,6 +126,7 @@ export default async function OpenShiftsSearchPage({ params, searchParams }: { p
             today={localDay(new Date(), timeZone)}
             timeZone={timeZone}
             eventOverlapsAllowed={event.overlapsAllowed}
+            nested={!!calls}
           />
         </>
       )}
