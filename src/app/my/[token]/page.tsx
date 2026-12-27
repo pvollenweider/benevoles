@@ -26,6 +26,7 @@ import CalendarSubscribeCard from "@/components/public/CalendarSubscribeCard"
 import { calendarCard, type CalendarFeedUrls } from "@/lib/calendar-card-copy"
 import MyAnswersCard from "@/components/public/MyAnswersCard"
 import ShiftRosterCard, { type RosterData } from "@/components/public/ShiftRosterCard"
+import ReplacementPoolCard from "@/components/public/ReplacementPoolCard"
 import TeamNotesCard from "@/components/public/TeamNotesCard"
 import ShiftSwapsCard from "@/components/public/ShiftSwapsCard"
 import MyWorkloadCard from "@/components/public/MyWorkloadCard"
@@ -733,6 +734,9 @@ export default function MyRegistrationPage() {
             </div>
           )}
         </section>
+
+        {/* « Je peux dépanner » (#1927): renders nothing while the event doesn't offer it. */}
+        <ReplacementPoolCard token={token} />
 
         {/* Notes between teams (#1928): renders nothing while the event has them off. */}
         <TeamNotesCard token={token} timeZone={data.timeZone ?? APP_TIME_ZONE} refreshKey={swapsKey} />

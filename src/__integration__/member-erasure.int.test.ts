@@ -121,6 +121,8 @@ describe.skipIf(!url)("member erasure transaction (#516)", () => {
     const choice = { status: "visible", noticeVersion: "v", source: "personal_page", decidedAt: new Date() }
     await prisma.rosterConsent.create({ data: { eventId, volunteerId: x.id, ...choice } })
     await prisma.rosterConsent.create({ data: { eventId, volunteerId: other.id, ...choice } })
+    // « Je peux dépanner » (#1927): the same.
+    await prisma.replacementPoolMember.createMany({ data: [{ eventId, volunteerId: x.id }, { eventId, volunteerId: other.id }] })
     await prisma.sectorLeader.create({ data: { eventId, roleName: "Bar", name: v.leaderName, email: v.email.toUpperCase(), tokenHash: `${tag}-lead-hash` } })
     const otherLeader = await prisma.sectorLeader.create({ data: { eventId, roleName: "Bar", name: "Paul", email: `${tag}-paul@example.org`, tokenHash: `${tag}-lead-hash-2` } })
     await prisma.deliveryOutcome.create({ data: { organizationId: orgId, volunteerId: x.id, kind: "signup", outcome: "accepted_by_relay" } })
@@ -166,6 +168,7 @@ describe.skipIf(!url)("member erasure transaction (#516)", () => {
     expect(erased).toMatchObject({ firstName: "Bénévole", lastName: "effacé", email: null, phone: null, notes: null, birthDate: null, tags: [], availabilityPeriods: [], availabilityNote: null, active: false })
     expect(erased.erasedAt).not.toBeNull()
     expect(await prisma.volunteer.findUnique({ where: { id: tombstone.id } })).toBeNull()
+    expect(await prisma.replacementPoolMember.findMany({ where: { eventId }, select: { volunteerId: true } })).toEqual([{ volunteerId: other.id }])
     expect(await prisma.rosterConsent.count({ where: { volunteerId: x.id } })).toBe(0)
     expect(await prisma.rosterConsent.count({ where: { volunteerId: other.id } })).toBe(1)
 

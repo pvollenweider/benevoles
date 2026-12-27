@@ -169,6 +169,20 @@ describe.skipIf(!url)("member merge transaction (#600)", () => {
     expect(left).toEqual([{ eventId: other.id, volunteerId: keep.id }])
   })
 
+  it("never carries « Je peux dépanner » (#1927) to another record: the absorbed one's goes, the kept one's own stays", async () => {
+    const keep = await makeVolunteer("keep-pool", `${tag}-keep-pool@x.ch`)
+    const absorb = await makeVolunteer("absorb-pool", `${tag}-absorb-pool@x.ch`)
+    const other = await prisma.event.create({
+      data: { organizationId: orgId, slug: "autre-pool", title: "Autre", startDate: new Date("2030-07-01"), endDate: new Date("2030-07-01") },
+    })
+    await prisma.replacementPoolMember.createMany({ data: [{ eventId, volunteerId: keep.id }, { eventId, volunteerId: absorb.id }, { eventId: other.id, volunteerId: absorb.id }] })
+
+    await runMemberMerge(getOrgClient(orgId), orgId, ADMIN_ACTOR, keep.id, absorb.id, {})
+
+    const left = await prisma.replacementPoolMember.findMany({ where: { volunteerId: { in: [keep.id, absorb.id] } }, select: { eventId: true, volunteerId: true } })
+    expect(left).toEqual([{ eventId, volunteerId: keep.id }])
+  })
+
   it("reassigns a DeliveryOutcome only when its addressHash matches the kept member's final address, leaving the rest on the tombstone", async () => {
     const keep = await makeVolunteer("keep2", `${tag}-keep2@x.ch`)
     const absorb = await makeVolunteer("absorb2", `${tag}-wrong2@x.ch`)

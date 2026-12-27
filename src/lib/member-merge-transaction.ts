@@ -254,6 +254,9 @@ export async function runMemberMerge(
     await tx.volunteerAbsence.updateMany({ where: { volunteerId: absorbId }, data: { volunteerId: keepId } })
     // Notes between teams (#1928): the same person wrote them.
     await tx.teamNote.updateMany({ where: { volunteerId: absorbId }, data: { volunteerId: keepId } })
+    // « Je peux dépanner » (#1927): an agreement to receive emails is never carried to another
+    // record, whose address may differ. The kept record's own stays; the person can agree again.
+    await tx.replacementPoolMember.deleteMany({ where: { volunteerId: absorbId } })
     // Handovers of a series (#1923, lot 5d): a live one between the two records would hand the
     // series to its own holder, so it ends; the others follow the kept record on both sides.
     // A live one addressed to either record's address ends too: one to the absorbed address would

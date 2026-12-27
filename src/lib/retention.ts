@@ -225,6 +225,15 @@ export const RETENTION: readonly RetentionEntry[] = [
     public: true,
   },
   {
+    data: "Accord d'un bénévole pour que l'organisation lui écrive quand une place se libère sur un événement (« Je peux dépanner ») et sa date ; les changements sont aussi notés dans le journal de l'événement",
+    purpose: "N'écrire pour un remplacement qu'aux personnes qui l'ont accepté",
+    duration: "jusqu'à ce que la personne retire son accord ; effacé avec l'événement ou le membre, à l'effacement des données du membre, à une fusion de fiches (l'accord ne passe jamais d'une fiche à l'autre) et à l'anonymisation de l'événement 3 ans après sa fin",
+    trigger: "choix du bénévole",
+    mechanism: "suppression par la personne ; suppression en cascade ; effacement, fusion et anonymisation le suppriment",
+    backups: inBackups,
+    public: true,
+  },
+  {
     data: "Événement supprimé par un organisateur",
     purpose: "—",
     duration: "effacé immédiatement, avec ses créneaux, inscriptions, invitations, réponses aux questions, responsables, pages, jalons, messages ciblés et programmés et son journal",

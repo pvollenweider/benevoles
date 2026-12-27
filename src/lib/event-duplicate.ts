@@ -118,6 +118,7 @@ export type DuplicableEvent = {
   minimumAlertDays?: number | null
   /** Notes between teams (#1928): the setting is copied with the settings, never a note. */
   teamNotesEnabled?: boolean
+  replacementCallsEnabled?: boolean
   /** Shift roster between volunteers (#1068): the setting is copied with the settings, never anyone's choice. */
   shiftRosterEnabled?: boolean
   /** The organisation's default for new events (#1068): the copy's value when the settings are not copied. */
@@ -329,6 +330,7 @@ export function duplicatePlan(source: DuplicableEvent, options: DuplicateOptions
       ...(copy.settings && source.seriesReminderDefault ? { seriesReminderDefault: source.seriesReminderDefault } : {}),
       minimumAlertDays: copy.settings ? source.minimumAlertDays ?? null : null,
       teamNotesEnabled: copy.settings ? source.teamNotesEnabled ?? false : false,
+      replacementCallsEnabled: copy.settings ? source.replacementCallsEnabled ?? false : false,
       shiftRosterEnabled: copy.settings ? source.shiftRosterEnabled ?? false : source.organizationRosterDefault ?? false,
       accentColorKey: copy.settings ? source.accentColorKey : null,
       publicShiftView: copy.settings ? source.publicShiftView ?? "auto" : "auto",

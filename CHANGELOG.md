@@ -14,6 +14,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 ### Ajouté
 
 - **Vidéo « Laisser un mot à l'équipe suivante »**, au format téléphone : activer les Mots entre équipes, laisser une info pratique pendant son créneau, la lire avant de venir, et supprimer un mot depuis Jour J.
+- **Appels aux remplaçants, première étape interne** (#1927) : la base et la case « Je peux dépanner » de la page « Mes inscriptions » sont prêtes, éteintes sur tous les événements. Rien ne change à l'écran tant que l'organisation ne peut pas encore écrire aux personnes qui l'ont cochée. L'accord s'efface avec les données de la personne, à une fusion de fiches et à l'anonymisation de l'événement.
 
 ### Modifié
 

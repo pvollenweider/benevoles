@@ -83,6 +83,12 @@ export const VOLUNTEER_RELATIONS: Record<string, VolunteerRelation> = {
     erasure: "delete",
     why: "a note the person left for the next teams of a poste (#1928): free text; moved to the kept record (same person), erased with the person's data",
   },
+  ReplacementPoolMember: {
+    merge: "drop",
+    deletion: "cascade",
+    erasure: "delete",
+    why: "the person's agreement to be written to when a place frees up on an event (#1927): a merge is not their consent, so the absorbed record's goes and the kept record's own stays; erased with the person's data",
+  },
   EventVolunteerLimit: {
     merge: "reassign",
     deletion: "cascade",
