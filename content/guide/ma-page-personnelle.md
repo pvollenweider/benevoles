@@ -89,6 +89,12 @@ Si tu as coché la case à l'inscription, l'interrupteur reste éteint avec l'é
 
 Ton lien personnel donne accès à ces noms : ne le partage pas.
 
+## Tâches de mes créneaux
+
+Si l'organisation a donné une liste de tâches à ton poste, tu la trouves sous tes créneaux. Avant ton créneau, tu peux la lire. Tu peux cocher de 30 minutes avant le début à 7 jours après la fin.
+
+La liste est commune à toute l'équipe du créneau : tu vois les coches des autres en ouvrant la page, et chacun peut cocher ou décocher. Chaque case est enregistrée tout de suite. Ton nom n'est pas enregistré, ni pour l'équipe ni pour l'organisation. Les coches sont effacées 90 jours après le créneau.
+
 ## Les mots de l'équipe
 
 Sur un poste où les équipes se suivent, tu peux laisser une info pratique aux autres équipes : « Plus de lait, commande passée pour jeudi. » Cette section n'apparaît que si l'organisation l'a activée pour l'événement et que tu as une place confirmée.

@@ -4,6 +4,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import DayOfBoard from "./DayOfBoard"
+import ShiftTaskLists from "@/components/ShiftTaskLists"
 import { ACCESS_ENDED_TEXT } from "@/lib/day-of-sync"
 
 type Props = Omit<React.ComponentProps<typeof DayOfBoard>, "frontDesk" | "onAccessEnded" | "registrationWindow">
@@ -33,5 +34,10 @@ export default function FrontDeskDayOfBoard(props: Props) {
     )
   }
 
-  return <DayOfBoard {...props} frontDesk onAccessEnded={() => setEnded(true)} />
+  return (
+    <div className="space-y-6">
+      <DayOfBoard {...props} frontDesk onAccessEnded={() => setEnded(true)} />
+      <ShiftTaskLists url={`/api/admin/events/${props.eventId}/tasks`} voice="team" timeZone={props.timeZone} onForbidden={() => setEnded(true)} />
+    </div>
+  )
 }

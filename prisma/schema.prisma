@@ -294,13 +294,15 @@ model Event {
   createdAt                 DateTime  @default(now())
   updatedAt                 DateTime  @updatedAt
 
-  organization         Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization         Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   shifts               Shift[]
   shiftRecurrences     ShiftRecurrence[]
   registrations        Registration[]
   registrationSeries   RegistrationSeries[]
   seriesHandovers      SeriesHandover[]
   teamNotes            TeamNote[]
+  posteTasks           PosteTask[]
+  posteTaskTicks       PosteTaskTick[]
   replacementCalls     ReplacementCallLink[]
   replacementPool      ReplacementPoolMember[]
   memberInvites        MemberInvite[]
@@ -1104,11 +1106,11 @@ model Shift {
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
-  event            Event             @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  reservedQuestion EventQuestion?    @relation(fields: [reservedQuestionId], references: [id], onDelete: SetNull)
-  recurrence       ShiftRecurrence?  @relation(fields: [recurrenceId], references: [id], onDelete: SetNull)
-  sector           Sector?           @relation(fields: [sectorId], references: [id], onDelete: SetNull)
-  place            EventPlace?       @relation(fields: [placeId], references: [id], onDelete: SetNull)
+  event            Event                 @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  reservedQuestion EventQuestion?        @relation(fields: [reservedQuestionId], references: [id], onDelete: SetNull)
+  recurrence       ShiftRecurrence?      @relation(fields: [recurrenceId], references: [id], onDelete: SetNull)
+  sector           Sector?               @relation(fields: [sectorId], references: [id], onDelete: SetNull)
+  place            EventPlace?           @relation(fields: [placeId], references: [id], onDelete: SetNull)
   registrations    Registration[]
   shareLink        ShiftShareLink?
   draftAssignments DraftAssignment[]
@@ -1116,6 +1118,7 @@ model Shift {
   minimumAlert     ShiftMinimumAlert?
   replacementCalls ReplacementCallLink[]
   teamNotes        TeamNote[]
+  taskTicks        PosteTaskTick[]
 
   @@index([eventId])
   @@index([recurrenceId])
@@ -1156,6 +1159,41 @@ model TeamNote {
   @@index([createdAt])
 }
 
+// One task of a poste (#1928): « Fermer la chambre froide ». Hangs on the poste's name, which a
+// rename carries (no table of postes). `retiredAt`: removed by the organisers after it had been
+// ticked, kept for the shifts already started. src/lib/poste-tasks.ts holds the rules.
+model PosteTask {
+  id        String    @id @default(cuid())
+  eventId   String
+  roleName  String
+  label     String
+  position  Int
+  createdAt DateTime  @default(now())
+  retiredAt DateTime?
+
+  event Event           @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  ticks PosteTaskTick[]
+
+  @@index([eventId, roleName])
+}
+
+// A task done on one shift (#1928): a state of the team, never who ticked it. Unticking deletes the
+// row; deleted RETENTION_DAYS.posteTaskTick after the shift.
+model PosteTaskTick {
+  taskId   String
+  shiftId  String
+  eventId  String
+  tickedAt DateTime @default(now())
+
+  task  PosteTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  shift Shift     @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  event Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, shiftId])
+  @@index([shiftId])
+  @@index([eventId])
+}
+
 // « Je peux dépanner » (#1927): the person's own agreement to be written to when a place frees up on
 // this event. The row is the consent: created by them only, deleted when they take it back, with
 // their data, or when the event is anonymised.
@@ -1165,8 +1203,8 @@ model ReplacementPoolMember {
   volunteerId String
   joinedAt    DateTime @default(now())
 
-  event     Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  volunteer Volunteer @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+  event     Event                 @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  volunteer Volunteer             @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
   calls     ReplacementCallLink[]
 
   @@unique([eventId, volunteerId])
@@ -1274,14 +1312,14 @@ model Volunteer {
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
 
-  organization           Organization?          @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  organization           Organization?           @relation(fields: [organizationId], references: [id], onDelete: SetNull)
   registrations          Registration[]
   registrationSeries     RegistrationSeries[]
   absences               VolunteerAbsence[]
   teamNotes              TeamNote[]
   replacementPool        ReplacementPoolMember[]
-  handoversGiven         SeriesHandover[]         @relation("HandoverHolder")
-  handoversTaken         SeriesHandover[]         @relation("HandoverRecipient")
+  handoversGiven         SeriesHandover[]        @relation("HandoverHolder")
+  handoversTaken         SeriesHandover[]        @relation("HandoverRecipient")
   reminderOccurrences    ReminderOccurrence[]
   signupConfirmations    SignupConfirmation[]
   invites                MemberInvite[]
@@ -1294,11 +1332,11 @@ model Volunteer {
   availabilityRequests   AvailabilityRequest[]
   draftAssignments       DraftAssignment[]
   proposalTargets        EventVolunteerTarget[]
-  mergedInto             Volunteer?             @relation("VolunteerMerge", fields: [mergedIntoId], references: [id], onDelete: SetNull)
-  mergedFrom             Volunteer[]            @relation("VolunteerMerge")
+  mergedInto             Volunteer?              @relation("VolunteerMerge", fields: [mergedIntoId], references: [id], onDelete: SetNull)
+  mergedFrom             Volunteer[]             @relation("VolunteerMerge")
   // Possible-duplicate dismissals (#601) naming this record as either side of the pair.
-  duplicateDismissalsAsA DuplicateDismissal[]   @relation("DuplicateDismissalA")
-  duplicateDismissalsAsB DuplicateDismissal[]   @relation("DuplicateDismissalB")
+  duplicateDismissalsAsA DuplicateDismissal[]    @relation("DuplicateDismissalA")
+  duplicateDismissalsAsB DuplicateDismissal[]    @relation("DuplicateDismissalB")
 
   // Also unique case-insensitively: "Volunteer_organizationId_email_ci_key" on lower(trim(email)), created by migration
   // 20260930110000_email_case_insensitive_unique (#342). Expression indexes can't be declared here;
@@ -1447,8 +1485,8 @@ model SignupConfirmation {
   rosterNoticeVersion String?
   createdAt           DateTime  @default(now())
 
-  event         Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  volunteer     Volunteer      @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+  event         Event                @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  volunteer     Volunteer            @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
   registrations Registration[]
   // Series asked with this request (#1921), pending until the address is confirmed.
   series        RegistrationSeries[]
@@ -2382,47 +2420,47 @@ model McpChangeProposal {
 // ordinary registrations, one per date, through the public sign-up checks
 // (src/lib/registration-series-server.ts). Plan: docs/plan-activites-regulieres.md.
 model RegistrationSeries {
-  id                  String    @id @default(cuid())
-  eventId             String
-  volunteerId         String
+  id                   String    @id @default(cuid())
+  eventId              String
+  volunteerId          String
   // The rule followed; null once the rule is deleted (the series is stopped before).
-  recurrenceId        String?
+  recurrenceId         String?
   // The slot of the day followed: a rule cuts its range into slots (slotMinutes).
-  startTime           String
+  startTime            String
   // Calendar days "YYYY-MM-DD" stored as dates at UTC midnight, like Shift.date. untilDay null:
   // until the end of the rule.
-  fromDay             DateTime
-  untilDay            DateTime?
+  fromDay              DateTime
+  untilDay             DateTime?
   // "pending" (address not proven yet, nothing produced), "active" or "stopped".
-  status              String    @default("active")
-  stoppedAt           DateTime?
+  status               String    @default("active")
+  stoppedAt            DateTime?
   // Scheduled production (#1921): when the hourly pass last took this series (oldest first, so
   // none waits behind the others), and until when a pass holds it (a crashed pass frees it then).
-  lastPassAt          DateTime?
-  leaseUntil          DateTime?
+  lastPassAt           DateTime?
+  leaseUntil           DateTime?
   // A series asked on the public form before the address was proven (#1921): pending until this
   // request is confirmed, stopped if it expires or is replaced.
   signupConfirmationId String?
   // Reminders for its dates (#1933): null = the event's default, else "none", "eve" or "monthly".
-  reminderMode        String?
+  reminderMode         String?
   // Monthly digest (#1933): the last month "YYYY-MM" whose digest went out for this person and
   // event; set on all of them together, see src/lib/series-digest-job.ts.
-  digestMonth         String?
+  digestMonth          String?
   // "public_form" or "admin_manual", as a registration.
-  source              String    @default("public_form")
+  source               String    @default("public_form")
   // Proof of acceptance given once at sign-up (#569), copied onto each date it produces.
-  charterAcceptedHash String?
-  charterAcceptedAt   DateTime?
-  createdAt           DateTime  @default(now())
-  updatedAt           DateTime  @updatedAt
+  charterAcceptedHash  String?
+  charterAcceptedAt    DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
 
-  event         Event                    @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  volunteer     Volunteer                @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
-  recurrence    ShiftRecurrence?         @relation(fields: [recurrenceId], references: [id], onDelete: SetNull)
-  signupConfirmation SignupConfirmation? @relation(fields: [signupConfirmationId], references: [id], onDelete: SetNull)
-  dates         RegistrationSeriesDate[]
-  registrations Registration[]
-  handovers     SeriesHandover[]
+  event              Event                    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  volunteer          Volunteer                @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+  recurrence         ShiftRecurrence?         @relation(fields: [recurrenceId], references: [id], onDelete: SetNull)
+  signupConfirmation SignupConfirmation?      @relation(fields: [signupConfirmationId], references: [id], onDelete: SetNull)
+  dates              RegistrationSeriesDate[]
+  registrations      Registration[]
+  handovers          SeriesHandover[]
 
   // One live series per person, rule and slot: a double click or two tabs make one, not two.
   // One active series per person, rule and slot. Pending ones are left out (#1921): an unproven

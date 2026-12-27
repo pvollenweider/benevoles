@@ -22,6 +22,8 @@
   "OrgKeepLink",
   "OrgLog",
   "PlatformSetting",
+  "PosteTask",
+  "PosteTaskTick",
   "ProposalRun",
   "PushSubscription",
   "RateLimit",

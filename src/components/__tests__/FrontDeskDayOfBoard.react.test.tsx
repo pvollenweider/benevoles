@@ -4,6 +4,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
 import { render, screen, fireEvent, cleanup, act } from "@testing-library/react"
+// The tasks (#1928) load on their own (ShiftTaskLists.react.test.tsx): only the board's requests are counted here.
+vi.mock("@/components/ShiftTaskLists", () => ({ default: () => null }))
 import FrontDeskDayOfBoard from "../admin/FrontDeskDayOfBoard"
 import DayOfBoard from "../admin/DayOfBoard"
 import { ACCESS_ENDED_TEXT } from "@/lib/day-of-sync"

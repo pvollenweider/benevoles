@@ -201,6 +201,9 @@ export const PERMISSIONS: Record<string, Partial<Record<Method, Level>>> = {
   "members/[id]/absences": { GET: "organizer", POST: "organizer" },
   "members/[id]/absences/[absenceId]": { DELETE: "organizer" },
   "events/[id]/team-notes/[noteId]": { DELETE: "organizer" },
+  // Tasks of a poste (#1928): the list by the organisers, the ticks of « Jour J » by the front desk too.
+  "events/[id]/roles/[roleName]/tasks": { PUT: "organizer" },
+  "events/[id]/tasks": { GET: "organizer", POST: "organizer" },
   // Merge (#600) is irreversible and touches every event: owner only. Organizers can see
   // duplicates (#599, the members list) but not merge them.
   "members/[id]/merge-preview": { POST: "owner" },
@@ -263,6 +266,7 @@ export const PERMISSIONS: Record<string, Partial<Record<Method, Level>>> = {
 export const FRONT_DESK_ROUTES: Record<string, readonly Method[]> = {
   "events/[id]/day-of": ["GET"],
   "events/[id]/registrations/bulk": ["POST"],
+  "events/[id]/tasks": ["GET", "POST"],
 }
 
 /** The bulk actions open to a front-desk account: recording attendance, nothing else. */

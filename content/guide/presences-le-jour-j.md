@@ -47,6 +47,12 @@ La page reste accessible en dehors des dates, par exemple depuis un favori enreg
 
 Dans un événement organisé par secteurs, le champ **Secteur**, au-dessus de la recherche, limite la page aux postes d'un secteur, ou à « Autres postes » : pratique quand chaque responsable suit son secteur sur son téléphone. La mise à jour automatique garde ce choix, et les liens du bas aussi. Le choix figure dans l'adresse de la page, à garder en favori.
 
+## Tâches des équipes
+
+Si un poste a une [liste de tâches](gerer-les-postes.md#donner-des-taches-a-un-poste), elle s'affiche sous le tableau, une par créneau, à partir de 30 minutes avant le début. Chaque créneau indique combien de tâches ne sont pas cochées, et vous pouvez cocher ou décocher vous-même. Les créneaux terminés depuis plus de 12 heures sont repliés en bas ; après 7 jours, ils n'apparaissent plus.
+
+Une case vide ne veut pas dire que la tâche n'a pas été faite : l'équipe a pu oublier de la cocher. Le nom de la personne qui coche n'est pas enregistré. Pour voir les coches des autres téléphones, revenez sur la page ou touchez **Actualiser les tâches**.
+
 ## Mots entre équipes
 
 Dans une permanence, les équipes se suivent sans toujours se croiser. Avec les mots entre équipes, un bénévole laisse une info pratique à l'équipe suivante du même poste, depuis sa page **Mes inscriptions**.

@@ -108,6 +108,7 @@ const FIELD_LABELS: Record<string, string> = {
   publicShiftView: "affichage des créneaux par défaut",
   overlapsAllowed: "créneaux qui se chevauchent",
   teamNotesEnabled: "mots entre équipes",
+  posteTasks: "nombre de tâches du poste",
   replacementCallsEnabled: "appels de remplacement",
   rosterName: "nom affiché aux autres bénévoles",
   rosterAudience: "nom visible par",
@@ -320,6 +321,7 @@ export const ACTION_VERB: Record<string, (actor: string) => string> = {
   "swap.ended": () => "la demande d'échange a pris fin sans échange",
   "registration.swapped": () => "l'inscription a changé de créneau par un échange entre bénévoles",
   // Notes between teams (#1928): that one was deleted, never its text or its author.
+  "postetasks.updated": (a) => `${a} a modifié les tâches d'un poste`,
   "teamnote.deleted": (a) => `${a} a supprimé un mot laissé entre équipes`,
   "replacement_pool.joined": (a) => `${a} a indiqué pouvoir dépanner`,
   "replacement_pool.left": (a) => `${a} a indiqué ne plus pouvoir dépanner`,

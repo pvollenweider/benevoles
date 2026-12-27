@@ -13,6 +13,7 @@ import FrontDeskAccessPanel from "@/components/admin/FrontDeskAccessPanel"
 import { loadDayOf } from "@/lib/day-of-load"
 import TeamNotesPanel from "@/components/admin/TeamNotesPanel"
 import { loadAdminTeamNotes } from "@/lib/team-notes-server"
+import ShiftTaskLists from "@/components/ShiftTaskLists"
 import DayOfBoard from "@/components/admin/DayOfBoard"
 import HelpLink from "@/components/admin/HelpLink"
 import { statusBoxClass } from "@/lib/status-message"
@@ -106,6 +107,9 @@ export default async function DayOfPage({ params, searchParams }: { params: Prom
         eventDays={{ start: event.startDate.toISOString().slice(0, 10), end: event.endDate.toISOString().slice(0, 10) }}
         activeSectorIds={sector.options.filter((o) => o.value && o.value !== "autres").map((o) => o.value)}
       />
+
+      {/* Tasks of the postes (#1928): nothing on the page while no shift has some to tick. */}
+      <ShiftTaskLists key={`tasks-${sectorValue}`} url={withSectorFilter(`/api/admin/events/${event.id}/tasks`, sector.filter)} voice="team" timeZone={timeZone} />
 
       {(notesSetting?.teamNotesEnabled || teamNotes.length > 0) && (
         <TeamNotesPanel key={`notes-${sectorValue}`} eventId={event.id} initialNotes={teamNotes} timeZone={timeZone} />

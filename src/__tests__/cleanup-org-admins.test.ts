@@ -33,7 +33,7 @@ vi.mock("@/lib/prisma", () => {
   return {
     prisma: {
       ...tx,
-      volunteer: zero, rateLimit: zero, revokedSession: zero, deliveryOutcome: zero, emailLimitHit: { deleteMany: limitHitDeleteMany }, videoFeedback: { deleteMany: videoFeedbackDeleteMany }, teamNote: { deleteMany: teamNoteDeleteMany }, replacementCallLink: zero, signupRequest: zero, signupBlock: zero, operatorLog: zero, notificationDeliveryCount: zero,
+      volunteer: zero, rateLimit: zero, revokedSession: zero, deliveryOutcome: zero, emailLimitHit: { deleteMany: limitHitDeleteMany }, videoFeedback: { deleteMany: videoFeedbackDeleteMany }, teamNote: { deleteMany: teamNoteDeleteMany }, posteTask: zero, posteTaskTick: zero, replacementCallLink: zero, signupRequest: zero, signupBlock: zero, operatorLog: zero, notificationDeliveryCount: zero,
       $transaction: async (fn: (t: typeof tx) => unknown) => fn(tx),
     },
   }

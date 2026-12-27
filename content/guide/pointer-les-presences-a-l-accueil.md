@@ -40,6 +40,8 @@ La page se met à jour seule toutes les 25 secondes environ tant qu'elle est ouv
 
 Vous voyez le nom et le téléphone des bénévoles attendus, les créneaux, leurs horaires et leurs contacts. Vous ne voyez ni email, ni réponses aux questions, ni notes, ni les autres pages de l'organisation. **Ajouter un besoin** n'est pas proposé : il reste à l'organisation.
 
+Si l'organisation a donné des tâches à un poste, la liste apparaît sous le tableau, une par créneau. Vous pouvez la cocher pour l'équipe ; votre nom n'est pas enregistré avec la coche.
+
 ## Quand votre accès se termine
 
 L'accès se termine à la fin du dernier jour de l'événement, dans le fuseau horaire de l'organisation. Un créneau de nuit qui dépasse minuit reste accessible jusqu'à 6 h le lendemain. Si l'accès se termine pendant que la page est ouverte, le tableau disparaît et un message vous le dit : adressez-vous à la personne qui vous a invité.

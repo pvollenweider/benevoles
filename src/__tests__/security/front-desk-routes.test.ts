@@ -62,6 +62,8 @@ import { FRONT_DESK_ROUTES, PERMISSIONS, PUBLIC_ADMIN_ROUTES } from "@/lib/permi
 const ALLOWED: readonly string[] = [
   "GET events/[id]/day-of",
   "POST events/[id]/registrations/bulk",
+  "GET events/[id]/tasks",
+  "POST events/[id]/tasks",
 ]
 
 /**

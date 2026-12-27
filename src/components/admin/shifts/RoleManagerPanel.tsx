@@ -18,6 +18,8 @@ import { applyRoleOrder, moveItem, renameRole } from "@/lib/shifts-admin"
 import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/focus-return"
 import { moveRole, moveRoleInGroup, roleMoveBoundaryMessage, roleMoveMessage, type MoveDirection } from "@/lib/role-order"
 import { RoleColorPicker, RoleLimitForm, RoleMealForm, RoleOverlapForm, RoleReserveForm, RoleSectorForm } from "./RoleSettings"
+import RoleTasksForm, { type TaskEditor } from "./RoleTasksForm"
+import { taskDrafts, type PosteTaskRow } from "@/lib/poste-tasks"
 import { posteMealOnTheGo, posteMealOnTheGoLabel } from "@/lib/meal-on-the-go"
 import type { RawShift } from "./types"
 import SectorsSection from "./SectorsSection"
@@ -63,7 +65,7 @@ export type RoleManagerQuestion = {
 export default function RoleManagerPanel({
   open, panelId, eventId, shifts, setShifts, roles, setRoles, onClose, onRequestClose, onAnnounce,
   onRequestDelete, onDeletingChange, onDeleteError, onRoleDeleted,
-  sectorsState = null, setSectorsState, onConfirmDone, onAddPoste, mealOnTheGoShown = false, questions = [], overlapsAllowed = false,
+  sectorsState = null, setSectorsState, onConfirmDone, onAddPoste, mealOnTheGoShown = false, questions = [], overlapsAllowed = false, initialTasks = [],
 }: {
   open:             boolean
   /** Id of the panel's root, which « Gérer les postes » controls (`aria-controls`). */
@@ -98,6 +100,8 @@ export default function RoleManagerPanel({
   questions?: RoleManagerQuestion[]
   /** The event allows overlapping shifts (#1467): the per-poste « Cumul » is replaced by one sentence. */
   overlapsAllowed?: boolean
+  /** The tasks of the postes that have some (#1928). */
+  initialTasks?: { roleName: string; tasks: PosteTaskRow[] }[]
 }) {
   const [dragRoleIdx, setDragRoleIdx]     = useState<number | null>(null)
   const [savingOrder, setSavingOrder]     = useState(false)
@@ -131,6 +135,11 @@ export default function RoleManagerPanel({
   const [mealRole, setMealRole] = useState<string | null>(null)
   const [mealValue, setMealValue] = useState<boolean | null>(null)
   const mealBtnRefs = useRef(new Map<string, HTMLButtonElement>())
+  // « Tâches » (#1928): the saved lists by poste, and the one being edited.
+  const [taskLists, setTaskLists] = useState(() => new Map(initialTasks.map((l) => [l.roleName, l.tasks])))
+  const [tasksRole, setTasksRole] = useState<string | null>(null)
+  const [tasksValue, setTasksValue] = useState<TaskEditor>({ draft: [], pending: "", known: [] })
+  const tasksBtnRefs = useRef(new Map<string, HTMLButtonElement>())
   // « Déplacer… » a poste to another sector (#1147): the inline editor, like the limit's.
   const [sectorRole, setSectorRole] = useState<string | null>(null)
   const [sectorValue, setSectorValue] = useState("")
@@ -218,6 +227,7 @@ export default function RoleManagerPanel({
 
   function startRenameRole(role: string) {
     setEditorAutoFocus(true)
+    setTasksRole(null)
     setSectorRole(null)
     setRoleActionError(null)
     setLimitRole(null)
@@ -261,6 +271,7 @@ export default function RoleManagerPanel({
     setRoleActionBusy(null)
     setShifts(prev => renameRole(prev, oldName, newName))
     setRoles(prev => prev.map(r => r === oldName ? newName : r))
+    setTaskLists((lists) => new Map([...lists].map(([r, tasks]) => [r === oldName ? newName : r, tasks])))
     setRenamingRole(null)
     // The row remounts under its new key: the getter finds its « Renommer » after the render.
     focusRoleButton(renameBtnRefs, newName)
@@ -286,6 +297,7 @@ export default function RoleManagerPanel({
       onDeleteError(outcome.error)
       return
     }
+    setTasksOf(role, [])
     onRoleDeleted(role, outcome.data?.unpublished)
   }
 
@@ -299,6 +311,7 @@ export default function RoleManagerPanel({
 
   function startRoleLimit(role: string) {
     setEditorAutoFocus(true)
+    setTasksRole(null)
     setSectorRole(null)
     setRoleActionError(null)
     setLimitError(null)
@@ -317,6 +330,7 @@ export default function RoleManagerPanel({
 
   function startReserve(role: string) {
     setEditorAutoFocus(true)
+    setTasksRole(null)
     setSectorRole(null)
     setRoleActionError(null)
     setColorPickerRole(null)
@@ -345,6 +359,7 @@ export default function RoleManagerPanel({
 
   function startMeal(role: string) {
     setEditorAutoFocus(true)
+    setTasksRole(null)
     setSectorRole(null)
     setRoleActionError(null)
     setColorPickerRole(null)
@@ -365,6 +380,7 @@ export default function RoleManagerPanel({
 
   function startOverlap(role: string) {
     setEditorAutoFocus(true)
+    setTasksRole(null)
     setMealRole(null)
     setSectorRole(null)
     setRoleActionError(null)
@@ -421,6 +437,7 @@ export default function RoleManagerPanel({
 
   function startSector(role: string) {
     setEditorAutoFocus(true)
+    setTasksRole(null)
     setRoleActionError(null)
     setColorPickerRole(null)
     setRenamingRole(null)
@@ -430,6 +447,31 @@ export default function RoleManagerPanel({
     setMealRole(null)
     setSectorRole(sectorRole === role ? null : role)
     setSectorValue(sectorOfRole(role) ?? "")
+  }
+
+  function setTasksOf(role: string, tasks: PosteTaskRow[]) {
+    setTaskLists((lists) => new Map(lists).set(role, tasks))
+  }
+
+  function startTasks(role: string) {
+    setEditorAutoFocus(true)
+    setSectorRole(null)
+    setRoleActionError(null)
+    setColorPickerRole(null)
+    setRenamingRole(null)
+    setLimitRole(null)
+    setReserveRole(null)
+    setOverlapRole(null)
+    setMealRole(null)
+    setTasksRole(tasksRole === role ? null : role)
+    const saved = taskLists.get(role) ?? []
+    setTasksValue({ draft: taskDrafts(saved), pending: "", known: saved })
+  }
+
+  function closeTasks(role: string) {
+    setTasksRole(null)
+    setRoleActionError(null)
+    focusRoleButton(tasksBtnRefs, role)
   }
 
   function closeSector(role: string) {
@@ -464,6 +506,7 @@ export default function RoleManagerPanel({
           const cumulable = overlapAllowedOf(role)
           const meal = posteMealOnTheGo(shifts, role)
           const mealLabel = posteMealOnTheGoLabel(meal, role)
+          const taskCount = taskLists.get(role)?.length ?? 0
           const roleSectorId = sectorsInUse ? sectorOfRole(role) : null
           return (
           <li key={role}>
@@ -509,7 +552,7 @@ export default function RoleManagerPanel({
               <button
                 ref={(el) => setRoleButton(colorBtnRefs.current, role, el)}
                 type="button"
-                onClick={() => { setLimitRole(null); setReserveRole(null); setOverlapRole(null); setMealRole(null); setColorPickerRole(isPickingColor ? null : role) }}
+                onClick={() => { setTasksRole(null); setLimitRole(null); setReserveRole(null); setOverlapRole(null); setMealRole(null); setColorPickerRole(isPickingColor ? null : role) }}
                 disabled={isBusy || isRenaming}
                 aria-label={`Changer la couleur du poste ${role}`}
                 aria-expanded={isPickingColor}
@@ -579,6 +622,18 @@ export default function RoleManagerPanel({
                   >
                     {/* A long list of tags wraps, whole (#606). */}
                     {assignedOnly ? "Accès : par l'organisation" : answerCondition ? "Accès : réponse" : reservedTags.length === 0 ? "Accès : tous" : `Accès : ${reservedTags.join(", ")}`}
+                  </button>
+                  <button
+                    ref={(el) => setRoleButton(tasksBtnRefs.current, role, el)}
+                    type="button"
+                    onClick={() => startTasks(role)}
+                    disabled={isBusy}
+                    aria-expanded={tasksRole === role}
+                    aria-controls={tasksRole === role ? `tasks-form-${i}` : undefined}
+                    aria-label={`Tâches : ${taskCount || "aucune"}, poste « ${role} »`}
+                    className="text-xs text-gray-600 hover:text-blue-600 disabled:opacity-50 flex-shrink-0"
+                  >
+                    {taskCount === 0 ? "Tâches" : `Tâches : ${taskCount}`}
                   </button>
                   {!overlapsAllowed && (
                     <button
@@ -726,6 +781,21 @@ export default function RoleManagerPanel({
                 placeAfter={(next) => placeAfterMove(role, next)}
               />
             )}
+            {tasksRole === role && (
+              <RoleTasksForm
+                eventId={eventId}
+                autoFocus={editorAutoFocus}
+                role={role}
+                index={i}
+                value={tasksValue}
+                onValueChange={setTasksValue}
+                busyRole={roleActionBusy}
+                onBusyRoleChange={setRoleActionBusy}
+                onClose={closeTasks}
+                onSaved={setTasksOf}
+                onAnnounce={onAnnounce}
+              />
+            )}
             {limitRole === role && (
               <RoleLimitForm
                 eventId={eventId}
@@ -771,7 +841,7 @@ export default function RoleManagerPanel({
       <div>
         {/* Focused by code only, when the row whose button should get focus back is gone. */}
         <h2 ref={headingRef} tabIndex={-1} className="font-semibold text-gray-800 focus:outline-none">{managePostesLabel(sectorsState ? { sectorsEnabled: sectorsState.enabled, sectorsAdoptedAt: sectorsState.adoptedAt } : null)}</h2>
-        <p className="text-xs text-gray-500 mt-0.5">Réordonnez avec les flèches Monter et Descendre ou par glisser-déposer, puis enregistrez l&apos;ordre. Vous pouvez aussi renommer un poste, limiter le nombre de créneaux par personne, réserver un poste à certains membres ou à l&apos;organisation{overlapsAllowed ? "" : ", le rendre cumulable avec un autre créneau"} ou le supprimer (avec tous ses créneaux).</p>
+        <p className="text-xs text-gray-500 mt-0.5">Réordonnez avec les flèches Monter et Descendre ou par glisser-déposer, puis enregistrez l&apos;ordre. Vous pouvez aussi renommer un poste, lui donner une liste de tâches, limiter le nombre de créneaux par personne, réserver un poste à certains membres ou à l&apos;organisation{overlapsAllowed ? "" : ", le rendre cumulable avec un autre créneau"} ou le supprimer (avec tous ses créneaux).</p>
       </div>
       {/* The « Cumul » control is replaced, once for the whole panel (#1467): every shift of the
           event may overlap. The per-poste values stay stored and come back once it is off. */}

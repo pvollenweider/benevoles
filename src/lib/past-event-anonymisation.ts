@@ -105,6 +105,8 @@ export async function anonymisePastEvent(
     await tx.rosterConsent.deleteMany({ where: { eventId } })
     // Notes between teams (#1928): free text signed by volunteers.
     await tx.teamNote.deleteMany({ where: { eventId } })
+    // Tasks of the postes (#1928) and their ticks: free text written by the organisers.
+    await tx.posteTask.deleteMany({ where: { eventId } })
     // « Je peux dépanner » (#1927): an agreement about an event that is over.
     await tx.replacementPoolMember.deleteMany({ where: { eventId } })
     // Dated availability (#1146): personal, and of no use once the event is over.
