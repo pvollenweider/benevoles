@@ -92,6 +92,7 @@ export const NOT_ADMIN_EMAIL_KINDS: ReadonlySet<NotificationKind> = new Set<Noti
   "manual_reminder",
   "member_invite",
   "open_shifts",
+  "replacement_call",
   "operator_alert",
   "org_personal_link",
   "org_personal_link_renewed",

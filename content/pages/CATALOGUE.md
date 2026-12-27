@@ -278,6 +278,8 @@ Repérer les manques, trouver du monde et suivre les inscriptions.
 | Filtre « Inscrits aujourd'hui » | Ne garder que les membres déjà sur place. | Organisateur | Disponible | Communication | [fiche](../guide/ou-manque-t-il-du-monde.md#chercher-des-benevoles) | |
 | Partager un créneau | Lien public vers un seul créneau ; peut accepter une inscription après la fermeture. | Organisateur | Disponible | Communication | [fiche](../guide/ou-manque-t-il-du-monde.md#partager-un-creneau-dans-un-groupe-de-discussion) | |
 | Trouver un remplaçant | Depuis l'email de désistement, chercher quelqu'un pour la place restée vide. | Organisateur | Disponible | Communication | [fiche](../guide/ou-manque-t-il-du-monde.md#chercher-des-benevoles) | |
+| Appeler les remplaçants | Écrire en une fois aux inscrits qui ont coché « Je peux dépanner » ; le premier qui répond passe en premier. | Organisateur | Option | Communication | [fiche](../guide/ou-manque-t-il-du-monde.md#appeler-les-remplacants) | 2026-12-27 |
+| « Je peux dépanner » | Accepter de recevoir un email quand une place se libère, et changer d'avis à tout moment. | Bénévole | Option | Communication | [fiche](../guide/ma-page-personnelle.md#depanner-l-equipe) | 2026-12-27 |
 | Désistements regroupés | Plusieurs désistements rapprochés arrivent dans un seul email. | Organisateur | Disponible | Communication | [fiche](../guide/ou-manque-t-il-du-monde.md#chercher-des-benevoles) | |
 | Désistement de dernière minute | Moins de 24 h avant : email immédiat, marqué « dernière minute ». | Organisateur | Disponible | Communication | [fiche](../guide/parametres-et-suivi-des-emails.md#parametres-des-emails) | |
 

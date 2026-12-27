@@ -43,6 +43,8 @@ export type OpenShift = EventShiftRef & { placesLeft: number; reservedTags?: str
   answerCondition?: ReservedAnswerCondition | null
   /** Shift.minAge (#869): a member known to be younger on the shift's day is not offered it. */
   minAge?: number | null
+  /** « Sur validation »: whoever takes it only asks for it (#1927). */
+  requiresApproval?: boolean
   /** « sous le minimum (2) », « minimum atteint » (#949), shown to the organizer, never in the email; null without a minimum. */
   staffingState?: string | null
   /** The same for screen readers: « sous le minimum de 2 ». */

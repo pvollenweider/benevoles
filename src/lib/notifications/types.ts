@@ -49,6 +49,7 @@ export type NotificationKind =
   | "org_inactivity_notice"
   | "org_inactivity_deactivated"
   | "open_shifts"
+  | "replacement_call"
   | "operator_alert"
   | "signup_confirmation"
   | "signup_account_link"

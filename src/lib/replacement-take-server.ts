@@ -50,6 +50,15 @@ export type ReplacementTaken =
   | { ok: true; status: "active" | "requested"; registrationId: string; created: boolean }
   | { ok: false; reason: ReplacementRefusal }
 
+/** Whether the answers already stored are enough for the questions the poste asks. */
+export function storedAnswersComplete(asked: Parameters<typeof checkAnswers>[0], values: Map<string, string[]>): boolean {
+  const raw = Object.fromEntries(asked.flatMap((q) => {
+    const v = values.get(q.id)
+    return v && v.length > 0 ? [[q.id, q.type === "multiple" ? v : v[0]]] : []
+  }))
+  return checkAnswers(asked, raw).ok
+}
+
 const refuse = (reason: ReplacementRefusal): ReplacementTaken => ({ ok: false, reason })
 
 export async function takeReplacementPlace(tx: SignupTx, input: {
@@ -118,12 +127,7 @@ export async function takeReplacementPlace(tx: SignupTx, input: {
   const asked = askedQuestions(settings.questions, [shift.roleName])
   if (asked.length > 0) {
     const stored = await tx.questionAnswer.findMany({ where: { eventId, volunteerId }, select: { questionId: true, values: true } })
-    const values = new Map(stored.map((a) => [a.questionId, a.values]))
-    const raw = Object.fromEntries(asked.flatMap((q) => {
-      const v = values.get(q.id)
-      return v && v.length > 0 ? [[q.id, q.type === "multiple" ? v : v[0]]] : []
-    }))
-    if (!checkAnswers(asked, raw).ok) return refuse("incomplete")
+    if (!storedAnswersComplete(asked, new Map(stored.map((a) => [a.questionId, a.values])))) return refuse("incomplete")
   }
   const org = settings.organization
   const conventionAsked = isVolunteerConventionAsked(org?.volunteerConventionEnabled)

@@ -16,7 +16,7 @@ import { plural } from "./plural"
 /** The anchor of « Envois groupés » in the event's Communication tab, target of the activity log. */
 export const SEND_BATCHES_ANCHOR = "envois-groupes"
 
-export const SEND_BATCH_KINDS = ["member_invite", "invite_reminder", "manual_reminder", "targeted_message", "scheduled_message", "open_shifts", "availability_request", "availability_reminder"] as const
+export const SEND_BATCH_KINDS = ["member_invite", "invite_reminder", "manual_reminder", "targeted_message", "scheduled_message", "open_shifts", "replacement_call", "availability_request", "availability_reminder"] as const
 export type SendBatchKind = (typeof SEND_BATCH_KINDS)[number]
 
 const KIND_LABELS: Record<SendBatchKind, string> = {
@@ -26,6 +26,7 @@ const KIND_LABELS: Record<SendBatchKind, string> = {
   targeted_message: "Message aux bénévoles",
   scheduled_message: "Message programmé",
   open_shifts: "Créneaux à compléter",
+  replacement_call: "Appel aux remplaçants",
   availability_request: "Demande de disponibilités",
   availability_reminder: "Relance des disponibilités sans réponse",
 }
@@ -36,7 +37,7 @@ export function sendBatchKindLabel(kind: string): string {
 
 /** The message kinds: their subject and text are in « Messages envoyés », not repeated here. */
 export function isMessageKind(kind: string): boolean {
-  return kind === "targeted_message" || kind === "scheduled_message" || kind === "open_shifts"
+  return kind === "targeted_message" || kind === "scheduled_message" || kind === "open_shifts" || kind === "replacement_call"
 }
 
 /** What the cleanup folds into a batch before deleting its rows. */

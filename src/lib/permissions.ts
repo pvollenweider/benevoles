@@ -119,6 +119,7 @@ export const PERMISSIONS: Record<string, Partial<Record<Method, Level>>> = {
   "assistant-proposals/[proposalId]": { DELETE: "organizer" },
   "assistant-proposals/[proposalId]/apply": { POST: "organizer" },
   "events/[id]/open-shifts": { GET: "organizer", POST: "organizer" },
+  "events/[id]/replacement-call": { POST: "organizer" },
   "events/[id]/milestones": { GET: "organizer", POST: "organizer" },
   "events/[id]/milestones/[milestoneId]": { PATCH: "organizer", DELETE: "organizer" },
   "events/[id]/pages": { GET: "organizer", POST: "organizer" },

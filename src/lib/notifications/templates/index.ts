@@ -17,6 +17,7 @@ import { renderMemberInvite, renderAdminInvite, renderFrontDeskInvite } from "./
 import { renderReminderJ2, renderReminderJ1, renderReminderDd, renderReminderRule, renderManualReminder, renderTargetedMessage } from "./reminders"
 import { renderWaitlistConfirmation, renderWaitlistOffered } from "./waitlist"
 import { renderSectorLeaderInvite, renderSectorLeaderNewSignup } from "./sector-leaders"
+import { renderReplacementCall } from "./replacement-call"
 import { renderOpenShifts } from "./open-shifts"
 import { renderAdminNotification, renderPasswordReset, renderAdminWelcome, renderProductUpdate, renderReleaseAvailable, renderAddressesToVerifySummary, renderAddressToVerifyAlert, renderPastEventNotice, renderOperatorAlert, renderSignupConfirmation, renderSignupAccountLink, renderSpaceApproved, renderOrgReactivation, renderOrgInactivityNotice, renderOrgInactivityDeactivated, renderMilestoneOwnerReminder } from "./administration"
 import { renderMinimumAlert } from "./minimum-alert"
@@ -146,6 +147,8 @@ function renderKind(payload: NotificationPayload): RenderedEmail {
       return renderOrgInactivityNotice(payload)
     case "org_inactivity_deactivated":
       return renderOrgInactivityDeactivated(payload)
+    case "replacement_call":
+      return renderReplacementCall(payload)
     case "open_shifts":
       return renderOpenShifts(payload)
     case "milestone_owner_reminder":

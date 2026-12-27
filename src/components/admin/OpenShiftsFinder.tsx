@@ -42,6 +42,8 @@ type Props = {
   lockedShift?: boolean
   /** The event allows overlapping shifts (#1467): an overlap is offered, not marked. */
   eventOverlapsAllowed?: boolean
+  /** Below a heading of its own (« Choisir vous-même à qui écrire », #1927): its sections are one level down. */
+  nested?: boolean
   onSent?: (sent: Sent) => void
 }
 
@@ -56,8 +58,9 @@ const people = (n: number) => `${n} personne${n > 1 ? "s" : ""}`
  * The shifts to propose, the members with the reasons they're listed, a manual selection, a
  * preview, then one email per person (#566). Nothing is ever ticked by the page itself.
  */
-export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members, registrations, invites, declines, absences = NO_ABSENCES, tags, initialShiftIds, today, timeZone, registeredTodayDefault = false, pushDefaultOn = false, lockedShift = false, eventOverlapsAllowed = false, onSent }: Props) {
+export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members, registrations, invites, declines, absences = NO_ABSENCES, tags, initialShiftIds, today, timeZone, registeredTodayDefault = false, pushDefaultOn = false, lockedShift = false, eventOverlapsAllowed = false, nested = false, onSent }: Props) {
   const router = useRouter()
+  const Heading = nested ? "h3" : "h2"
   const id = useId()
   const [shiftIds, setShiftIds] = useState<Set<string>>(() => new Set(initialShiftIds))
   const [tag, setTag] = useState("")
@@ -180,9 +183,9 @@ export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members
   if (sent) {
     return (
       <section aria-labelledby={`${id}-done`} className="bg-white rounded-2xl border border-green-200 p-5 space-y-3">
-        <h2 id={`${id}-done`} ref={resultRef} tabIndex={-1} className="font-semibold text-gray-900 focus:outline-none">
+        <Heading id={`${id}-done`} ref={resultRef} tabIndex={-1} className="font-semibold text-gray-900 focus:outline-none">
           Email envoyé à {people(sent.sent)}
-        </h2>
+        </Heading>
         <p className="text-sm text-gray-700">
           Destinataires : {sent.audience}. L&apos;envoi se fait dans la minute ; un email qui échoue est renvoyé automatiquement.
           {sent.newInvitations > 0 && ` ${sent.newInvitations} invitation${sent.newInvitations > 1 ? "s ont été créées" : " a été créée"} pour les membres qui n'étaient pas encore invités.`}
@@ -204,7 +207,7 @@ export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members
   return (
     <div className="space-y-6">
       <section aria-labelledby={`${id}-shifts`} className="bg-white rounded-2xl border border-gray-200 p-5 space-y-3">
-        <h2 id={`${id}-shifts`} ref={shiftsHeadingRef} tabIndex={-1} className="text-base font-semibold text-gray-900 focus:outline-none">{lockedShift ? "Créneau à proposer" : "Créneaux à proposer"}</h2>
+        <Heading id={`${id}-shifts`} ref={shiftsHeadingRef} tabIndex={-1} className="text-base font-semibold text-gray-900 focus:outline-none">{lockedShift ? "Créneau à proposer" : "Créneaux à proposer"}</Heading>
         <p id={`${id}-shifts-hint`} className="text-sm text-gray-600">Les créneaux qui manquent de monde, par date. Chaque personne ne reçoit que ceux qu&apos;elle peut prendre.</p>
         {lockedShift ? (
           <ul role="list" className="space-y-1">
@@ -248,7 +251,7 @@ export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members
       </section>
 
       <section aria-labelledby={`${id}-members`} className="bg-white rounded-2xl border border-gray-200 p-5 space-y-4">
-        <h2 id={`${id}-members`} className="text-base font-semibold text-gray-900">Membres</h2>
+        <Heading id={`${id}-members`} className="text-base font-semibold text-gray-900">Membres</Heading>
         {/* Always mounted, so the first announcement isn't lost. */}
         <p role="status" aria-atomic="true" className="sr-only">{announcedCount}</p>
         {chosenShifts.length === 0 ? (
@@ -353,7 +356,7 @@ export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members
       </section>
 
       <section aria-labelledby={`${id}-send`} className="bg-white rounded-2xl border border-gray-200 p-5 space-y-4">
-        <h2 id={`${id}-send`} className="text-base font-semibold text-gray-900">Email</h2>
+        <Heading id={`${id}-send`} className="text-base font-semibold text-gray-900">Email</Heading>
         <label className="flex min-h-11 items-center gap-2 text-sm text-gray-800">
           <input
             id={`${id}-push`}

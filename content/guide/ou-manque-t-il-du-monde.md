@@ -62,6 +62,24 @@ L'envoi passe par la file d'envoi, compte dans la même limite horaire que [Écr
 
 Depuis la page [Jour J](presences-le-jour-j.md#ajouter-un-besoin), **Ajouter un besoin** ouvre cette même liste pour le créneau qui vient d'être créé, avec **Inscrits aujourd'hui** coché d'avance et la notification cochée d'avance : c'est le chemin le plus court quand un besoin apparaît pendant l'événement.
 
+## Appeler les remplaçants
+
+Des bénévoles déjà inscrits acceptent d'être sollicités quand une place se libère. Vous leur écrivez en une fois, pour un créneau.
+
+Pour l'activer, ouvrez l'onglet **Paramètres** de l'événement, page **Informations**, et cochez **Appels aux remplaçants**. C'est décoché au départ. Les bénévoles inscrits à l'événement trouvent alors la case **Je peux dépanner** sur leur page [Mes inscriptions](ma-page-personnelle.md#depanner-l-equipe). Elle n'est jamais cochée d'avance.
+
+Quand un créneau d'un événement publié manque de monde, **Chercher des bénévoles** commence par **Appeler les remplaçants** :
+
+1. Choisissez le **Créneau à compléter**. Depuis l'email de désistement, il est déjà choisi.
+2. Lisez qui recevra l'appel, et qui ne le recevra pas et pourquoi : par exemple une absence, un autre créneau au même moment, un âge minimum, un poste réservé, une limite de créneaux ou de charge, un téléphone manquant, ou la réponse **Je ne peux pas** pour ce créneau. Vous ne cochez personne une par une.
+3. Ajoutez un mot si vous le souhaitez, puis **Voir l'aperçu de l'appel** et **Envoyer l'appel**.
+
+Chaque personne reçoit un email avec un lien pour elle seule. La première qui répond prend la place ; sur un créneau **Sur validation**, elle fait une demande que vous acceptez ou refusez. Les suivantes voient que la place est prise. Le lien sert jusqu'au début du créneau.
+
+Aucun appel ne part si quelqu'un est sur la liste d'attente du créneau : la place lui revient d'abord. L'appel fonctionne même quand les inscriptions sont fermées. Il compte dans la même limite horaire que [Écrire aux bénévoles](ecrire-aux-benevoles.md) et figure dans les **Messages envoyés**. Si vous rappelez pour le même créneau, la page vous dit quand le dernier appel est parti.
+
+Personne n'est obligé de répondre : si l'appel reste sans réponse, c'est à vous de trouver quelqu'un.
+
 ## Partager un créneau dans un groupe de discussion
 
 Quand une place se libère la veille ou le jour même, le plus court chemin est souvent le groupe de discussion de l'association ou sa page. Sur chaque créneau à compléter, **Partager ce créneau**, à côté de **Chercher des bénévoles**, ouvre un panneau avec un lien public vers ce seul créneau. Un poste attribué par l'organisation uniquement n'a pas ce bouton : il garde **Ajouter à la main depuis les inscriptions**.
