@@ -59,7 +59,7 @@ export async function POST(req: Request, { params }: Ctx) {
   const r = await resolve(req, (await params).token, "task")
   if ("response" in r) return r.response
   const result = r.open ? await setTaskDone(r.holder.eventId, parsed.data, new Date(), r.holder.timeZone, r.holder) : "closed"
-  if (result === "closed") return json({ error: "Les tâches de ce créneau ne peuvent pas être cochées.", code: result }, 409)
+  if (result === "closed") return json({ error: "Tu ne peux plus cocher les tâches de ce créneau.", code: result }, 409)
   if (result === "no_task") return json({ error: "Cette tâche a été retirée par l'organisation.", code: result }, 409)
   return json({ done: parsed.data.done })
 }

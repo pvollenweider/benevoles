@@ -19,7 +19,7 @@ import { teamNoteWhen } from "@/lib/team-notes"
 const COPY = {
   mine: {
     title: "Tâches de mes créneaux",
-    intro: "La liste est commune à toute l'équipe du créneau. Chaque case est enregistrée tout de suite, sans ton nom.",
+    intro: "La liste est commune à toute l'équipe du créneau. Tes coches sont enregistrées tout de suite, sans ton nom.",
     retry: "Réessaie.",
   },
   team: {
@@ -60,8 +60,11 @@ export default function ShiftTaskLists({ url, voice, timeZone, refreshKey = 0, o
   // Once a list has been shown, the region keeps its box: it takes the focus of a list that goes.
   const [everShown, setEverShown] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
-  // Bumped by every read, every press and its answer: a list read meanwhile never undoes a box.
-  const seq = useRef(0)
+  // Only the latest read lands, and never one that crossed a save: it would undo the box. That one
+  // is done again, once the last save has its answer.
+  const reads = useRef(0)
+  const saves = useRef(0)
+  const readAgain = useRef(false)
 
   const [focusRequest, setFocusRequest] = useState<{ candidates: FocusCandidate[]; after?: () => void } | null>(null)
   useLayoutEffect(() => {
@@ -75,8 +78,9 @@ export default function ShiftTaskLists({ url, voice, timeZone, refreshKey = 0, o
   useEffect(() => { forbidden.current = onForbidden })
 
   /** Reads the lists; false when they could not be read. */
-  const load = useCallback((): Promise<boolean> => {
-    const n = ++seq.current
+  const load = useCallback(function read(): Promise<boolean> {
+    const n = ++reads.current
+    const before = saves.current
     return fetch(url, { cache: "no-store" })
       .then((res) => {
         if (res.status === 403) forbidden.current?.()
@@ -84,10 +88,11 @@ export default function ShiftTaskLists({ url, voice, timeZone, refreshKey = 0, o
       })
       .then((next: unknown) => {
         if (!isLists(next)) return false
-        if (n === seq.current && busyRef.current.size === 0) {
-          setShifts(next.shifts)
-          if (next.shifts.length > 0) setEverShown(true)
-        }
+        if (n !== reads.current) return true
+        if (busyRef.current.size > 0) { readAgain.current = true; return true }
+        if (before !== saves.current) return read()
+        setShifts(next.shifts)
+        if (next.shifts.length > 0) setEverShown(true)
         return true
       })
       .catch(() => false)
@@ -97,7 +102,7 @@ export default function ShiftTaskLists({ url, voice, timeZone, refreshKey = 0, o
   // the team ticks too. A failure leaves what is shown.
   useEffect(() => {
     void load()
-    const onVisible = () => { if (document.visibilityState === "visible" && busyRef.current.size === 0) void load() }
+    const onVisible = () => { if (document.visibilityState === "visible") void load() }
     document.addEventListener("visibilitychange", onVisible)
     return () => document.removeEventListener("visibilitychange", onVisible)
   }, [load, refreshKey])
@@ -110,7 +115,7 @@ export default function ShiftTaskLists({ url, voice, timeZone, refreshKey = 0, o
     const key = boxId(shift.shiftId, task.id)
     if (busyRef.current.has(key)) return
     const done = !task.done
-    seq.current++
+    saves.current++
     busyRef.current.add(key)
     setBusy(new Set(busyRef.current))
     setError("")
@@ -122,9 +127,10 @@ export default function ShiftTaskLists({ url, voice, timeZone, refreshKey = 0, o
       res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ shiftId: shift.shiftId, taskId: task.id, done }) })
       answer = await res.json().catch(() => null)
     } catch { /* no answer: the same as a refusal */ }
-    seq.current++
+    saves.current++
     busyRef.current.delete(key)
     setBusy(new Set(busyRef.current))
+    if (readAgain.current && busyRef.current.size === 0) { readAgain.current = false; void load() }
     if (res?.ok) { announce(setStatus, "Enregistré."); return }
     mark(shift.shiftId, task.id, !done)
     setStatus("")
@@ -136,7 +142,7 @@ export default function ShiftTaskLists({ url, voice, timeZone, refreshKey = 0, o
       setFocusRequest({ candidates: [byId(headingId(shift.shiftId)), byId(titleId), byId(regionId)], after: () => announce(setError, reason) })
       return
     }
-    setRowErrors((e) => ({ ...e, [key]: `« ${task.label} » : la coche n'a pas été enregistrée, la case est restée ${done ? "décochée" : "cochée"}. ${reason ?? copy.retry}` }))
+    setRowErrors((e) => ({ ...e, [key]: `Impossible d'enregistrer « ${task.label} ». La case reste ${done ? "décochée" : "cochée"}. ${reason ?? copy.retry}` }))
   }
 
   async function refresh() {
@@ -160,7 +166,7 @@ export default function ShiftTaskLists({ url, voice, timeZone, refreshKey = 0, o
     return (
       <div key={s.shiftId} className="space-y-1 border-t border-gray-100 pt-3">
         <h3 id={headingId(s.shiftId)} tabIndex={-1} className="break-words text-sm font-semibold text-gray-900 focus:outline-none">{heading}</h3>
-        {s.state === "before" && <p className="text-sm text-gray-700">Tu pourras cocher à partir de : <time dateTime={s.opensAt}>{teamNoteWhen(s.opensAt, timeZone)}</time>.</p>}
+        {s.state === "before" && <p className="text-sm text-gray-700">Tu pourras cocher à partir du <time dateTime={s.opensAt}>{teamNoteWhen(s.opensAt, timeZone)}</time>.</p>}
         {s.state === "open" && voice === "team" && <p className="text-sm text-gray-700">{left === 0 ? "Toutes les tâches sont cochées." : `Non cochées : ${left} sur ${s.tasks.length}.`}</p>}
         <ul role="list" aria-labelledby={headingId(s.shiftId)} className={s.state === "before" ? "list-disc space-y-1 pl-5" : undefined}>
           {s.tasks.map((t) => {

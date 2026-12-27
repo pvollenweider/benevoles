@@ -42,9 +42,10 @@ describe("a poste's list of tasks (#1928)", () => {
   })
 
   it("keeps the typed texts when the list changed meanwhile, but never on a ticked task", () => {
-    const draft = [{ key: "a", id: "a", label: "Ouvrir tôt", ticked: false }, { key: "b", id: "b", label: "Ranger mieux", ticked: false }, { key: "new-1", label: "Compter", ticked: false }]
+    const before = [{ id: "a", label: "Ouvrir" }, { id: "b", label: "Ranger" }, { id: "d", label: "Clore" }]
+    const draft = [{ key: "a", id: "a", label: "Ouvrir tôt", ticked: false }, { key: "b", id: "b", label: "Ranger mieux", ticked: false }, { key: "d", id: "d", label: "Clore", ticked: false }, { key: "new-1", label: "Compter", ticked: false }]
     const current = [{ id: "a", label: "Ouvrir", ticked: false }, { id: "b", label: "Ranger", ticked: true }, { id: "d", label: "Fermer", ticked: false }]
-    expect(mergeTaskDraft(draft, current).map((t) => t.label)).toEqual(["Ouvrir tôt", "Ranger", "Fermer", "Compter"])
+    expect(mergeTaskDraft(draft, before, current).map((t) => t.label)).toEqual(["Ouvrir tôt", "Ranger", "Fermer", "Compter"])
   })
 
   it("refuses a list whose order changed meanwhile", () => {

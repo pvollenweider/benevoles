@@ -50,7 +50,7 @@ describe("ShiftTaskLists (#1928)", () => {
     const box = await open()
     fireEvent.click(box)
     await waitFor(() => expect(box).not.toBeChecked())
-    expect(box).toHaveAccessibleDescription("« Ouvrir la caisse » : la coche n'a pas été enregistrée, la case est restée décochée. Réessaie.")
+    expect(box).toHaveAccessibleDescription("Impossible d'enregistrer « Ouvrir la caisse ». La case reste décochée. Réessaie.")
   })
 
   it("reads the list again when a task was removed meanwhile, and focuses the shift", async () => {
@@ -69,7 +69,7 @@ describe("ShiftTaskLists (#1928)", () => {
   it("lists a shift to come as text, with the time from which it can be ticked", async () => {
     fetchMock.mockResolvedValue(answer({ shifts: [shift({ state: "before" })] }))
     show()
-    expect(await screen.findByText(/Tu pourras cocher à partir de/)).toHaveTextContent("17h30")
+    expect(await screen.findByText(/Tu pourras cocher à partir du/)).toHaveTextContent("17h30")
     expect(screen.queryByRole("checkbox")).toBeNull()
     expect(screen.getByRole("list")).toHaveTextContent("Ouvrir la caisse")
   })
@@ -97,6 +97,20 @@ describe("ShiftTaskLists (#1928)", () => {
     refresh.focus()
     fireEvent.click(refresh)
     await waitFor(() => expect(document.getElementById("shift-tasks-team")).toHaveFocus())
+  })
+
+  it("reads the lists again after a save, when the registrations changed during it", async () => {
+    let answerPost: (r: unknown) => void = () => {}
+    fetchMock.mockResolvedValueOnce(answer({ shifts: [shift(), shift({ shiftId: "s2", roleName: "Caisse", tasks: [{ id: "c", label: "Compter", done: false }] })] }))
+      .mockReturnValueOnce(new Promise((r) => { answerPost = r }))
+      .mockResolvedValue(answer({ shifts: [shift({ tasks: [{ id: "a", label: "Ouvrir la caisse", done: true }] })] }))
+    const view = show()
+    fireEvent.click(await open())
+    view.rerender(<ShiftTaskLists url="/api/tasks" voice="mine" timeZone="Europe/Zurich" refreshKey={1} />)
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3))
+    answerPost(answer({ done: true }))
+    await waitFor(() => expect(screen.queryByRole("checkbox", { name: "Compter" })).toBeNull())
+    expect(await open()).toBeChecked()
   })
 
   it("does not refresh while a box is being saved", async () => {

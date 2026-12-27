@@ -117,7 +117,7 @@ export default function RoleTasksForm({ eventId, autoFocus = true, role, index, 
     onBusyRoleChange(null)
     if (!outcome.ok) {
       flushSync(() => {
-        if (conflict) onValueChange({ ...value, draft: mergeTaskDraft(draft, conflict), known: conflict })
+        if (conflict) onValueChange({ ...value, draft: mergeTaskDraft(draft, value.known, conflict), known: conflict })
         setFormError(outcome.error)
       })
       // The row being typed in may have gone, or lost its field.

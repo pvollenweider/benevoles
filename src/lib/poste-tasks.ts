@@ -92,8 +92,10 @@ export function taskDraftChanged(draft: readonly TaskDraft[], pending: string, s
  * with the texts still allowed to change and the new rows as typed. A row removed here comes back:
  * the organiser checks before saving again.
  */
-export function mergeTaskDraft(draft: readonly TaskDraft[], current: readonly PosteTaskRow[]): TaskDraft[] {
-  const typed = new Map(draft.flatMap((t) => (t.id ? [[t.id, t.label] as const] : [])))
+export function mergeTaskDraft(draft: readonly TaskDraft[], loaded: readonly KnownTask[], current: readonly PosteTaskRow[]): TaskDraft[] {
+  // Only what was typed here: a text changed elsewhere and untouched here is the current one.
+  const before = new Map(loaded.map((t) => [t.id, t.label]))
+  const typed = new Map(draft.flatMap((t) => (t.id && t.label !== before.get(t.id) ? [[t.id, t.label] as const] : [])))
   return [...current.map((t) => ({ ...t, key: t.id, label: t.ticked ? t.label : typed.get(t.id) ?? t.label })), ...draft.filter((t) => !t.id)]
 }
 
