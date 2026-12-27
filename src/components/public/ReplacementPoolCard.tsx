@@ -39,7 +39,10 @@ export default function ReplacementPoolCard({ token }: { token: string }) {
       })
       setJoined(!!s.joined)
     }).catch(() => {})
-    return () => { live = false }
+    // A choice taken back just before leaving must reach the server too.
+    const leave = () => saver.current?.leave()
+    window.addEventListener("pagehide", leave)
+    return () => { live = false; window.removeEventListener("pagehide", leave) }
   }, [url])
 
   if (joined === null) return null

@@ -22,7 +22,11 @@ export function replacementPoolFailure(status: number | null): string {
   return "Ton choix n'a pas été enregistré. Réessaie."
 }
 
-export type ChoiceSaver = { want: (value: boolean) => void }
+export type ChoiceSaver = {
+  want: (value: boolean) => void
+  /** The page is being left: sends at once a choice still waiting behind the request on its way. */
+  leave: () => void
+}
 
 /**
  * Saves a yes/no choice one request at a time, the latest wanted value last. A failure overtaken by
@@ -32,6 +36,7 @@ export function choiceSaver(initial: boolean, send: (value: boolean) => Promise<
   let saved = initial
   let wanted = initial
   let running = false
+  let sending = initial
   // After a request without an answer, the server may hold either value: the next choice is sent
   // even when it equals the last one known to be saved.
   let unsure = false
@@ -40,6 +45,7 @@ export function choiceSaver(initial: boolean, send: (value: boolean) => Promise<
     running = true
     for (;;) {
       const value = wanted
+      sending = value
       const status = await send(value)
       const ok = status !== null && status >= 200 && status < 300
       if (ok) { saved = value; unsure = false }
@@ -56,6 +62,9 @@ export function choiceSaver(initial: boolean, send: (value: boolean) => Promise<
     want(value) {
       wanted = value
       if (!running) void run()
+    },
+    leave() {
+      if (running && wanted !== sending) void send(wanted)
     },
   }
 }

@@ -61,6 +61,17 @@ describe("choiceSaver", () => {
     expect(h.send).toHaveBeenCalledTimes(2)
   })
 
+  it("sends a choice still waiting when the page is left, and nothing when none is", async () => {
+    const h = harness(false)
+    h.saver.leave()
+    h.saver.want(true)
+    h.saver.leave()
+    expect(h.send).toHaveBeenCalledTimes(1)
+    h.saver.want(false)
+    h.saver.leave()
+    expect(h.send.mock.calls).toEqual([[true], [false]])
+  })
+
   it("takes the agreement back even when the answer of the request before it was lost", async () => {
     const h = harness(false)
     h.saver.want(true)

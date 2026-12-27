@@ -3,7 +3,6 @@
 
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
-import { logEvent } from "@/lib/event-log"
 import { ORG_LIFECYCLE_SELECT, orgLinksOpen } from "@/lib/org-lifecycle"
 import { orgUnavailableResponse } from "@/lib/org-lifecycle-response"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
@@ -41,26 +40,23 @@ async function resolve(req: Request, token: string, use: TokenUse) {
 export async function GET(req: Request, { params }: Ctx) {
   const r = await resolve(req, (await params).token, "replacementPool")
   if (r.response) return r.response
-  return json(r.open ? { available: true, joined: await inReplacementPool(r.who) } : { available: false })
+  const joined = await inReplacementPool(r.who)
+  // Option turned off since: someone who agreed still sees their choice, to take it back.
+  return json(r.open || joined ? { available: true, joined } : { available: false })
 }
 
 export async function PUT(req: Request, { params }: Ctx) {
-  const r = await resolve(req, (await params).token, "replacementPoolChange")
+  const r = await resolve(req, (await params).token, "replacementPoolJoin")
   if (r.response) return r.response
   const result = r.open ? await joinReplacementPool(r.who) : "closed"
   if (result === "closed") return json({ error: "Ce choix n'est plus proposé pour cet événement." }, 409)
-  if (result === "joined") await logEvent({ ...entry(r.who), action: "replacement_pool.joined" })
   return json({ available: true, joined: true })
 }
 
-/** Whatever the event's setting: taking one's agreement back never waits on it. */
+/** Whatever the event's setting, and with its own limit: taking one's agreement back never waits. */
 export async function DELETE(req: Request, { params }: Ctx) {
-  const r = await resolve(req, (await params).token, "replacementPoolChange")
+  const r = await resolve(req, (await params).token, "replacementPoolLeave")
   if (r.response) return r.response
-  if (await leaveReplacementPool(r.who)) await logEvent({ ...entry(r.who), action: "replacement_pool.left" })
+  await leaveReplacementPool(r.who)
   return json(r.open ? { available: true, joined: false } : { available: false })
-}
-
-function entry(who: { eventId: string; volunteerId: string }) {
-  return { eventId: who.eventId, actor: { type: "volunteer" as const, id: who.volunteerId }, entityType: "Event" as const, entityId: who.eventId }
 }

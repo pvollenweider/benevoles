@@ -15,21 +15,33 @@ export async function inReplacementPool(who: Who): Promise<boolean> {
 }
 
 /**
- * Records the agreement. The member's row is locked and read again, so an erasure or a merge running
- * at the same time can't leave a consent on an emptied record. « closed » when it can't be taken.
+ * Records the agreement and notes it in the event's log. The event's row then the member's are
+ * locked and read again: an anonymisation, an erasure or a merge running at the same time either
+ * finds this row and deletes it, or is seen here. « closed » when the agreement can't be taken.
  */
 export async function joinReplacementPool({ eventId, volunteerId }: Who): Promise<"joined" | "already" | "closed"> {
   return prisma.$transaction(async (tx) => {
+    const open = await tx.$queryRaw<{ id: string }[]>`SELECT "id" FROM "Event" WHERE "id" = ${eventId} AND "replacementCallsEnabled" AND "personalDataAnonymizedAt" IS NULL FOR SHARE`
+    if (open.length === 0) return "closed"
     const live = await tx.$queryRaw<{ id: string }[]>`SELECT "id" FROM "Volunteer" WHERE "id" = ${volunteerId} AND "erasedAt" IS NULL AND "mergedIntoId" IS NULL FOR UPDATE`
     if (live.length === 0) return "closed"
-    const event = await tx.event.findUnique({ where: { id: eventId }, select: { replacementCallsEnabled: true, personalDataAnonymizedAt: true } })
-    if (!event?.replacementCallsEnabled || event.personalDataAnonymizedAt) return "closed"
     const { count } = await tx.replacementPoolMember.createMany({ data: [{ eventId, volunteerId }], skipDuplicates: true })
-    return count > 0 ? "joined" : "already"
+    if (count === 0) return "already"
+    await tx.eventLog.create({ data: { ...logEntry({ eventId, volunteerId }), action: "replacement_pool.joined" } })
+    return "joined"
   })
 }
 
 /** Takes the agreement back. Always possible, whatever the event's setting. True when there was one. */
 export async function leaveReplacementPool(who: Who): Promise<boolean> {
-  return (await prisma.replacementPoolMember.deleteMany({ where: who })).count > 0
+  return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "Event" WHERE "id" = ${who.eventId} FOR SHARE`
+    const { count } = await tx.replacementPoolMember.deleteMany({ where: who })
+    if (count > 0) await tx.eventLog.create({ data: { ...logEntry(who), action: "replacement_pool.left" } })
+    return count > 0
+  })
+}
+
+function logEntry({ eventId, volunteerId }: Who) {
+  return { eventId, actorType: "volunteer", actorId: volunteerId, entityType: "Event", entityId: eventId }
 }

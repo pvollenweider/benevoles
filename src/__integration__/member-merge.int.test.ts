@@ -181,6 +181,11 @@ describe.skipIf(!url)("member merge transaction (#600)", () => {
 
     const left = await prisma.replacementPoolMember.findMany({ where: { volunteerId: { in: [keep.id, absorb.id] } }, select: { eventId: true, volunteerId: true } })
     expect(left).toEqual([{ eventId, volunteerId: keep.id }])
+
+    // The kept record takes the other address: nobody agreed for that one.
+    const third = await makeVolunteer("third-pool", `${tag}-third-pool@x.ch`)
+    await runMemberMerge(getOrgClient(orgId), orgId, ADMIN_ACTOR, keep.id, third.id, { fields: { email: "absorb" } })
+    expect(await prisma.replacementPoolMember.count({ where: { volunteerId: keep.id } })).toBe(0)
   })
 
   it("reassigns a DeliveryOutcome only when its addressHash matches the kept member's final address, leaving the rest on the tombstone", async () => {

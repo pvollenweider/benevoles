@@ -9,17 +9,20 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
  */
 
 const m = vi.hoisted(() => ({
-  findRegistration: vi.fn(), count: vi.fn(), createMany: vi.fn(), deleteMany: vi.fn(), findEvent: vi.fn(), lock: vi.fn(), log: vi.fn(),
+  findRegistration: vi.fn(), count: vi.fn(), createMany: vi.fn(), deleteMany: vi.fn(), lockEvent: vi.fn(), lockMember: vi.fn(), log: vi.fn(),
   blocked: vi.fn(), miss: vi.fn(), allowed: vi.fn(),
 }))
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     registration: { findFirst: m.findRegistration },
-    replacementPoolMember: { count: m.count, deleteMany: m.deleteMany },
-    $transaction: async (fn: (tx: unknown) => unknown) => fn({ $queryRaw: m.lock, event: { findUnique: m.findEvent }, replacementPoolMember: { createMany: m.createMany } }),
+    replacementPoolMember: { count: m.count },
+    $transaction: async (fn: (tx: unknown) => unknown) => fn({
+      $queryRaw: (q: TemplateStringsArray) => (q.join("").includes('"Event"') ? m.lockEvent() : m.lockMember()),
+      replacementPoolMember: { createMany: m.createMany, deleteMany: m.deleteMany },
+      eventLog: { create: m.log },
+    }),
   },
 }))
-vi.mock("@/lib/event-log", () => ({ logEvent: m.log }))
 vi.mock("@/lib/token-rate-limit", () => ({ tokenLookupsBlocked: m.blocked, recordTokenMiss: m.miss, tokenUseAllowed: m.allowed }))
 
 import { DELETE, GET, PUT } from "@/app/api/public/registrations/[token]/replacement-pool/route"
@@ -35,8 +38,8 @@ beforeEach(() => {
   m.allowed.mockResolvedValue(true)
   m.findRegistration.mockResolvedValue(row())
   m.count.mockResolvedValue(0)
-  m.lock.mockResolvedValue([{ id: who.volunteerId }])
-  m.findEvent.mockResolvedValue({ replacementCallsEnabled: true, personalDataAnonymizedAt: null })
+  m.lockEvent.mockResolvedValue([{ id: who.eventId }])
+  m.lockMember.mockResolvedValue([{ id: who.volunteerId }])
   m.createMany.mockResolvedValue({ count: 1 })
   m.deleteMany.mockResolvedValue({ count: 1 })
 })
@@ -48,10 +51,11 @@ describe("replacement pool of a personal link", () => {
     expect(res.headers.get("Cache-Control")).toContain("no-store")
   })
 
-  it("says nothing about the choice while the event doesn't offer it", async () => {
+  it("offers nothing while the event has it off, except to take back an agreement already given", async () => {
     m.findRegistration.mockResolvedValue(row({ replacementCallsEnabled: false }))
     expect(await (await call(GET, "GET")).json()).toEqual({ available: false })
-    expect(m.count).not.toHaveBeenCalled()
+    m.count.mockResolvedValue(1)
+    expect(await (await call(GET, "GET")).json()).toEqual({ available: true, joined: true })
   })
 
   it("agrees for the link's own person and event, whatever the body says, and notes it once", async () => {
@@ -59,13 +63,13 @@ describe("replacement pool of a personal link", () => {
     expect(m.createMany).toHaveBeenCalledWith({ data: [who], skipDuplicates: true })
     m.createMany.mockResolvedValue({ count: 0 })
     expect((await call(PUT, "PUT")).status).toBe(200)
-    expect(m.log).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ eventId: "evt-a", actor: { type: "volunteer", id: "vol-a" }, action: "replacement_pool.joined" }))
+    expect(m.log).toHaveBeenCalledExactlyOnceWith({ data: { eventId: "evt-a", actorType: "volunteer", actorId: "vol-a", entityType: "Event", entityId: "evt-a", action: "replacement_pool.joined" } })
   })
 
   it.each([
     ["the event doesn't offer it", () => m.findRegistration.mockResolvedValue(row({ replacementCallsEnabled: false }))],
-    ["the option was turned off meanwhile", () => m.findEvent.mockResolvedValue({ replacementCallsEnabled: false, personalDataAnonymizedAt: null })],
-    ["the member was erased or merged meanwhile", () => m.lock.mockResolvedValue([])],
+    ["the option was turned off or the event anonymised meanwhile", () => m.lockEvent.mockResolvedValue([])],
+    ["the member was erased or merged meanwhile", () => m.lockMember.mockResolvedValue([])],
   ])("refuses to agree when %s", async (_name, set) => {
     set()
     expect((await call(PUT, "PUT")).status).toBe(409)
@@ -80,6 +84,7 @@ describe("replacement pool of a personal link", () => {
     m.deleteMany.mockResolvedValue({ count: 0 })
     expect((await call(DELETE, "DELETE")).status).toBe(200)
     expect(m.log).toHaveBeenCalledTimes(1)
+    expect(m.allowed).toHaveBeenLastCalledWith("tok", "replacementPoolLeave")
   })
 
   it.each([["GET", GET], ["PUT", PUT], ["DELETE", DELETE]] as const)("%s: unknown link 404 and counted, blocked 429, closed organisation refused, nothing written", async (method, fn) => {
