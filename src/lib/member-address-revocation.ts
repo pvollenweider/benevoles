@@ -44,7 +44,7 @@ export async function renewMemberLinks(tx: Tx, input: {
   const { organizationId, volunteer, newEmail, now } = input
   const organization = await tx.organization.findUnique({ where: { id: organizationId }, select: { name: true, slug: true } })
   const eventSelect = {
-    select: { title: true, slug: true, startDate: true, endDate: true, location: true, organizationId: true, organization: { select: { name: true, slug: true } } },
+    select: { title: true, slug: true, startDate: true, endDate: true, location: true, organizationId: true, organization: { select: { name: true, slug: true, registrantWord: true } } },
   } as const
   const registrations = await tx.registration.findMany({
     where: { volunteerId: volunteer.id },
@@ -149,6 +149,7 @@ export async function renewMemberLinks(tx: Tx, input: {
         to: newEmail,
         memberName: volunteer.firstName,
         organizationName: i.event.organization.name,
+        registrantWord: i.event.organization.registrantWord,
         eventTitle: i.event.title,
         eventDate: formatCalendarDay(i.event.startDate),
         eventLocation: i.event.location,

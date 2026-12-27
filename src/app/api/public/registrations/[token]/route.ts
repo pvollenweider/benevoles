@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { registrantWordOf } from "@/lib/registrant-word"
 import { NextResponse } from "next/server"
 import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { blocksWorkload, workloadModeOf, workloadNotices, type WorkloadMode } from "@/lib/workload-view"
@@ -76,7 +77,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
           pages: { select: { slug: true, title: true, roleNames: true }, orderBy: { displayOrder: "asc" } },
           // The sector leaders' names only (#560): never their email nor their link.
           sectorLeaders: { select: { roleName: true, name: true } },
-          organization: { select: { slug: true, timeZone: true, replyToEmail: true, ...ORG_LIFECYCLE_SELECT } },
+          organization: { select: { slug: true, timeZone: true, registrantWord: true, replyToEmail: true, ...ORG_LIFECYCLE_SELECT } },
         },
       },
     },
@@ -160,6 +161,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
     eventPageUrl: event.publicStatus === "published" ? publicUrl : null,
     signUpUrl: signUpUrl({ event, eventUrl: publicUrl, groupCode, now, timeZone }),
     timeZone,
+    registrantWord: registrantWordOf(registration.event.organization.registrantWord),
     // Workload protection (#1171): the limits the person's own programme no longer respects (left
     // by a cancellation, say), from their confirmed places and pending requests. Their own data,
     // behind their link; nothing for an event without protection.

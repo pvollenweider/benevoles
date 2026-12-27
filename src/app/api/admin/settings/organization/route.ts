@@ -20,6 +20,7 @@ import { checkPolicyValues, WRITE_SECTIONS } from "@/lib/workload-policy"
 import { Prisma } from "@/generated/prisma/client"
 import { MARKDOWN_TEXT_MAX, tooLongMessage } from "@/lib/text-limits"
 import { adminActor, logOrgEvent } from "@/lib/org-log"
+import { REGISTRANT_WORDS, type RegistrantWord } from "@/lib/statuses"
 import { LOGGED_ORGANIZATION_SETTINGS, organizationSettingsChanges } from "@/lib/org-settings-log"
 
 const SLUG_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/
@@ -34,7 +35,7 @@ export async function PATCH(req: Request) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return NextResponse.json({ error: "Aucune modification." }, { status: 400 })
   }
-  const updates: { name?: string; slug?: string; volunteerCharter?: string | null; hasOrgInsurance?: boolean; volunteerConventionEnabled?: boolean; shiftRosterDefault?: boolean; sectorsDefault?: boolean; shiftSwapsDefault?: boolean; publicTitle?: string | null; timeZone?: string | null; onboardingDismissedAt?: Date | null; volunteerHourRateCents?: number | null; volunteerHourRateCurrency?: string | null; volunteerHourRateSetAt?: Date | null; workloadPolicyDefault?: Prisma.InputJsonValue | typeof Prisma.DbNull } = {}
+  const updates: { name?: string; slug?: string; volunteerCharter?: string | null; hasOrgInsurance?: boolean; volunteerConventionEnabled?: boolean; shiftRosterDefault?: boolean; registrantWord?: RegistrantWord; sectorsDefault?: boolean; shiftSwapsDefault?: boolean; publicTitle?: string | null; timeZone?: string | null; onboardingDismissedAt?: Date | null; volunteerHourRateCents?: number | null; volunteerHourRateCurrency?: string | null; volunteerHourRateSetAt?: Date | null; workloadPolicyDefault?: Prisma.InputJsonValue | typeof Prisma.DbNull } = {}
   let oldSlug: string | null = null
 
   if (typeof body.name === "string") {
@@ -101,6 +102,14 @@ export async function PATCH(req: Request) {
   // « Qui est inscrit » (#1068): the value of the organisation's next new events; none changes now.
   if (typeof body.shiftRosterDefault === "boolean") {
     updates.shiftRosterDefault = body.shiftRosterDefault
+  }
+
+  // The word for the people who sign up (#1919): one of the two, anything else is refused.
+  if (body.registrantWord !== undefined) {
+    if (!(REGISTRANT_WORDS as readonly unknown[]).includes(body.registrantWord)) {
+      return NextResponse.json({ error: "Choisissez « bénévole » ou « membre »." }, { status: 400 })
+    }
+    updates.registrantWord = body.registrantWord as RegistrantWord
   }
 
   // Sectors for the next new events (#1147): turning it on needs the organisation available;
@@ -225,7 +234,7 @@ export async function PATCH(req: Request) {
   }
 
   const adminUrl = oldSlug ? `${orgBaseUrl(org.slug)}/admin/settings/admins` : null
-  return NextResponse.json({ name: org.name, slug: org.slug, publicTitle: org.publicTitle, timeZone: org.timeZone, shiftRosterDefault: org.shiftRosterDefault, sectorsDefault: org.sectorsDefault, shiftSwapsDefault: org.shiftSwapsDefault,
+  return NextResponse.json({ name: org.name, slug: org.slug, publicTitle: org.publicTitle, timeZone: org.timeZone, shiftRosterDefault: org.shiftRosterDefault, registrantWord: org.registrantWord, sectorsDefault: org.sectorsDefault, shiftSwapsDefault: org.shiftSwapsDefault,
     volunteerHourRateCents: org.volunteerHourRateCents, volunteerHourRateCurrency: org.volunteerHourRateCurrency,
     volunteerHourRateSetAt: org.volunteerHourRateSetAt?.toISOString() ?? null,
     adminUrl,

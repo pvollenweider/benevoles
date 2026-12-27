@@ -1,3 +1,4 @@
+import { orgHomeTitle, registrantWordOf } from "@/lib/registrant-word"
 import Link from "next/link"
 import { headers } from "next/headers"
 import { notFound, redirect } from "next/navigation"
@@ -33,7 +34,7 @@ import HomeSignupVideo from "@/components/public/HomeSignupVideo"
 
 export const dynamic = "force-dynamic"
 
-const DEFAULT_TITLE = "Bénévoles"
+const DEFAULT_TITLE = orgHomeTitle("benevole")
 
 // The browser bar takes the hero's colour on the apex home only: organisation pages have their
 // own header colour.
@@ -57,7 +58,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const robots = orgHomeRobots(shownEvents)
   return {
     ...orgHomeMetadata(
-      { name: resolved.org.name, title: resolved.org.publicTitle?.trim() || DEFAULT_TITLE },
+      { name: resolved.org.name, title: resolved.org.publicTitle?.trim() || orgHomeTitle(registrantWordOf(resolved.org.registrantWord)), registrantWord: resolved.org.registrantWord },
       { canonicalUrl: `${orgBaseUrl(resolved.org.slug)}/`, imageUrl: `${apexBaseUrl()}/og-image.png` },
     ),
     ...(robots && { robots }),
@@ -80,7 +81,7 @@ export default async function HomePage() {
     else {
       orgSlug = resolved.org.slug
       orgName = resolved.org.name
-      orgTitle = resolved.org.publicTitle?.trim() || DEFAULT_TITLE
+      orgTitle = resolved.org.publicTitle?.trim() || orgHomeTitle(registrantWordOf(resolved.org.registrantWord))
       // The organization's logo (#300): its metadata only, the image comes from its own URL.
       const logo = await prisma.organizationLogo.findUnique({ where: { organizationId: resolved.org.id }, ...ORG_LOGO_SELECT })
       orgLogo = orgLogoOf(resolved.org.id, logo)

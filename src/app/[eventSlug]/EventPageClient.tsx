@@ -3,6 +3,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { RegistrantWordProvider } from "@/components/public/RegistrantWordContext"
+import { dataConsentText, registrantWordOf } from "@/lib/registrant-word"
 import { rollingWindowLine } from "@/lib/open-weeks-form"
 import { hasShortShift, shiftDetailsById } from "@/lib/shift-details"
 import type { PublicSector } from "@/lib/sectors"
@@ -76,7 +78,7 @@ import {
   ROSTER_NOTICE_VERSION, ROSTER_QUERY_PARAM, eventPageRosterViewer, signupRosterBox, type ShiftRosterEntry,
 } from "@/lib/shift-roster"
 import {
-  ROSTER_MINOR_TEXT, ROSTER_SIGNUP_HINT, ROSTER_SIGNUP_LABEL, ROSTER_SWITCH_EXPLAIN, ROSTER_SWITCH_FAILURE, ROSTER_SWITCH_LABEL,
+  rosterMinorText, rosterSignupHint, rosterSignupLabel, rosterSwitchExplain, ROSTER_SWITCH_FAILURE, ROSTER_SWITCH_LABEL,
   ROSTER_SWITCH_LOADED, ROSTER_SWITCH_UNAVAILABLE, ROSTER_DOC_LINKS, ROSTER_DOC_TOPIC,
 } from "@/lib/shift-roster-text"
 import { RosterName } from "@/components/public/RosterName"
@@ -175,6 +177,8 @@ export type EventData = {
   requireEmailConfirmation?: boolean
   showSchedule: Show[]
   volunteerCharter: string | null
+  /** The organisation's word for the people who sign up (#1919). */
+  registrantWord?: string
   /** With volunteerCharter, picks the exact text the sign-up route hashes (#569). */
   hasOrgInsurance: boolean
   /** Whether the sign-up asks for the convention at all (#1468); absent = asked. */
@@ -242,6 +246,8 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   type MyReg = MyRegistration
 
   const [event, setEvent] = useState<EventData | null>(initialEvent ?? null)
+  // From the server's props first: a refresh of the page brings a changed word, not a new state.
+  const word = registrantWordOf(initialEvent?.registrantWord ?? event?.registrantWord)
   // One decision for the whole page (#1468): render the box and the modal, require them at
   // validation, and know whether a stale refusal can point at a box at all.
   const conventionAsked = isVolunteerConventionAsked(event?.volunteerConventionEnabled)
@@ -1345,7 +1351,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
             <p className="text-sm text-gray-700">Comment lire le planning et choisir tes créneaux : <DocMoreLink href={docHref(SECTION_DOC_LINKS.benevole.chooseShifts)} about="la lecture du planning" /></p>
             {rosterUrl && rosterOn && (
               <p id="roster-switch-explain" className="text-sm text-gray-700">
-                {ROSTER_SWITCH_EXPLAIN}
+                {rosterSwitchExplain(word)}
                 {/* Visible only: the result is said once by the status line below (DESIGN.md). */}
                 {rosterLoading && <span className="ml-1 text-gray-600">Chargement…</span>}
               </p>
@@ -1797,7 +1803,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                     className="mt-0.5 h-4 w-4 rounded border-gray-500 text-blue-600"
                   />
                   <span className="text-sm text-gray-600">
-                    J&apos;accepte que l&apos;association qui organise cet événement utilise mes données pour gérer ses bénévoles, pour cet événement et les suivants.
+                    {dataConsentText(word)}
                   </span>
                 </label>
                 {/* Outside the label, so the checkbox name stays the sentence; a new tab, so the form is kept (#706). */}
@@ -1825,16 +1831,16 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                           />
                           <span className="text-sm text-gray-600">{(() => {
                             // « Aline M. » spoken « Aline, initiale M » (not « Monsieur »).
-                            const [before, after] = ROSTER_SIGNUP_LABEL.split("Aline M.")
-                            return after === undefined ? ROSTER_SIGNUP_LABEL : <>{before}<RosterName name="Aline M." />{after}</>
+                            const [before, after] = rosterSignupLabel(word).split("Aline M.")
+                            return after === undefined ? rosterSignupLabel(word) : <>{before}<RosterName name="Aline M." />{after}</>
                           })()}</span>
                         </label>
-                        <p id="reg-roster-hint" className="pl-7 mt-1 text-xs text-gray-600">{ROSTER_SIGNUP_HINT}</p>
+                        <p id="reg-roster-hint" className="pl-7 mt-1 text-xs text-gray-600">{rosterSignupHint(word)}</p>
                         {/* Outside the hint: the box's description must not read the link. */}
                         <p className="pl-7 text-xs"><DocMoreLink href={ROSTER_DOC_LINKS.signup} about={ROSTER_DOC_TOPIC} /></p>
                       </>
                     ) : (
-                      <p className="text-sm text-gray-600">{ROSTER_MINOR_TEXT}</p>
+                      <p className="text-sm text-gray-600">{rosterMinorText(word)}</p>
                     )}
                   </div>
                 )}
@@ -1923,7 +1929,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
       </div>
     </div>
   )
-  return embed ? <EmbedFrame>{page}</EmbedFrame> : page
+  return <RegistrantWordProvider value={word}>{embed ? <EmbedFrame>{page}</EmbedFrame> : page}</RegistrantWordProvider>
 }
 
 /**

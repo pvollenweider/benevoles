@@ -112,7 +112,7 @@ async function sendMergedLinks(db: any, keepId: string, moved: { registrationIds
       where: { id: { in: moved.inviteIds } },
       select: {
         id: true, volunteerId: true, ...linkToken.select,
-        event: { select: { title: true, slug: true, startDate: true, location: true, organizationId: true, organization: { select: { name: true, slug: true } } } },
+        event: { select: { title: true, slug: true, startDate: true, location: true, organizationId: true, organization: { select: { name: true, slug: true, registrantWord: true } } } },
       },
     })
     for (const i of rows) {
@@ -121,6 +121,7 @@ async function sendMergedLinks(db: any, keepId: string, moved: { registrationIds
           to: keep.email,
           memberName: keep.firstName,
           organizationName: i.event.organization.name,
+          registrantWord: i.event.organization.registrantWord,
           eventTitle: i.event.title,
           eventDate: formatCalendarDay(i.event.startDate),
           eventLocation: i.event.location,

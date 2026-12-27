@@ -11,6 +11,7 @@ import type { ShiftRosterEntry } from "@/lib/shift-roster"
 import { ROSTER_FRISE_PROMPT } from "@/lib/shift-roster-text"
 import ShiftInfoList from "@/components/ShiftInfoList"
 import { barDetailsText, DETAILS_HOVER_DELAY_MS, FRISE_DETAILS_PROMPT, FRISE_DETAILS_ROSTER_PROMPT, FRISE_SHORT_PROMPT, type ShiftDetails } from "@/lib/shift-details"
+import { useRegistrantWord } from "@/components/public/RegistrantWordContext"
 import { RosterSummary, rosterSpokenSummary } from "@/components/public/RosterName"
 import { FRISE_KEYS_SHOWN, FRISE_KEYS_SPOKEN, friseKey, friseTabStop, friseTarget, type FriseRows } from "@/lib/frise-keyboard"
 import { chartMinWidth, daySpan, LABEL_W, MAX_PX_PER_MIN, MIN_BAR_W } from "@/lib/frise-geometry"
@@ -103,6 +104,7 @@ export default function DayTimeline({
   // The roster alone keeps its immediate hover: its line has no link to reach.
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const lineRef = useRef<HTMLDivElement>(null)
+  const word = useRegistrantWord()
   useEffect(() => () => { if (hoverTimer.current) clearTimeout(hoverTimer.current) }, [])
   const hasDetails = (details?.size ?? 0) > 0
   const hasLine = !!roster || hasDetails || shortShifts
@@ -376,7 +378,7 @@ export default function DayTimeline({
               )}
             </button>
             {details?.get(shift.id) && <span id={`details-bar-${shift.id}`} className="sr-only">{barDetailsText(details.get(shift.id)!)}</span>}
-              {roster && <span id={`roster-bar-${shift.id}`} className="sr-only">{rosterSpokenSummary(roster.get(shift.id), roster.get(shift.id)?.own ?? false)}</span>}
+              {roster && <span id={`roster-bar-${shift.id}`} className="sr-only">{rosterSpokenSummary(roster.get(shift.id), roster.get(shift.id)?.own ?? false, word)}</span>}
             {showSubLabel && (
               <span
                 className="absolute inset-x-0 bottom-0 text-[10px] text-gray-600 truncate text-center pointer-events-none"

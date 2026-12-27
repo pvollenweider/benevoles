@@ -108,7 +108,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const event = await db.event.findFirst({
     where: { id: eventId },
-    include: { organization: { select: { name: true, slug: true } } },
+    include: { organization: { select: { name: true, slug: true, registrantWord: true } } },
   })
   if (!event) return notFoundResponse("Événement non trouvé")
 
@@ -171,6 +171,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         to: volunteer.email,
         memberName: volunteer.firstName,
         organizationName: event.organization.name,
+        registrantWord: event.organization.registrantWord,
         eventTitle: event.title,
         eventDate,
         eventLocation: event.location,

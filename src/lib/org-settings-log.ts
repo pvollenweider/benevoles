@@ -17,6 +17,7 @@ export const LOGGED_ORGANIZATION_SETTINGS = {
   hasOrgInsurance: true,
   volunteerConventionEnabled: true,
   shiftRosterDefault: true,
+  registrantWord: true,
   sectorsDefault: true,
   shiftSwapsDefault: true,
   volunteerHourRateCents: true,

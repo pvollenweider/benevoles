@@ -2,7 +2,7 @@
 roles: [admin]
 group: organisation
 order: 40
-summary: Nom, adresse, logo, titre public, fuseau horaire, « Qui est inscrit » par défaut et taux horaire pour valoriser le bénévolat.
+summary: Nom, adresse, logo, titre public, « bénévole » ou « membre », fuseau horaire et taux horaire du bénévolat.
 related: [convention-des-benevoles, equipe-d-organisation, premiers-pas]
 legacy: [admin#nom-et-adresse-de-l-organisation, admin#logo-de-l-organisation, admin#titre-de-la-page-publique, admin#fuseau-horaire]
 aliases: []
@@ -39,6 +39,14 @@ Les changements de logo apparaissent dans le [journal d'activité](journal-d-act
 ## Titre de la page publique
 
 Section **Titre de la page publique**. Le titre affiché en haut de la page publique de vos événements (l'adresse de votre organisation, sans nom d'événement). Par défaut : « Bénévoles ». Saisissez le texte de votre choix (2 à 100 caractères) puis **Enregistrer** ; le même texte devient le titre de l'onglet du navigateur. Le nom de l'organisation reste affiché juste au-dessus. **Rétablir « Bénévoles »** revient au titre par défaut. Ce titre ne s'applique pas aux pages d'événement, qui gardent le titre de l'événement.
+
+## Bénévoles ou membres
+
+Section **Bénévoles ou membres**. Choisissez comment appeler les personnes qui s'inscrivent : **Bénévole** (par défaut) ou **Membre**, puis **Enregistrer**. Le changement est immédiat pour tous vos événements.
+
+- **Ce qui change** : les pages que ces personnes voient (inscription, « Mes inscriptions », page publique de l'organisation), leurs emails et l'aperçu de vos liens partagés. Si vous n'avez pas choisi de titre pour la page publique, il devient « Nos événements ».
+- **Ce qui ne change pas** : vos écrans, les guides, les PDF et l'attestation d'heures, qui gardent « bénévole », et le nom de la convention des bénévoles. Les textes que vous avez écrits (descriptions, pages, messages) restent tels quels, tout comme les emails déjà préparés.
+- **Sur votre site** : si vous y avez intégré l'inscription, le code déjà collé garde son ancien titre, lu par les lecteurs d'écran. Copiez à nouveau le code depuis **Liens à partager** pour le mettre à jour.
 
 ## Fuseau horaire
 

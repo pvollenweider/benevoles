@@ -44,7 +44,7 @@ export async function generateMetadata({ params, searchParams }: {
   const event = await loadEvent(resolved.org.id, eventSlug)
   if (!event) return {} // deleted, or another organization's slug
   const metadata = eventPageMetadata(
-    { ...event, organizationName: resolved.org.name },
+    { ...event, organizationName: resolved.org.name, registrantWord: resolved.org.registrantWord },
     // The platform's social card lives on the apex host (src/app/og-image.png/route.tsx).
     { canonicalUrl: eventPublicUrl(resolved.org.slug, event.slug), imageUrl: `${apexBaseUrl()}/og-image.png` },
   )

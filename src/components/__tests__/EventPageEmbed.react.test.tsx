@@ -50,6 +50,18 @@ describe("EventPageClient — embedded (#948)", () => {
     localStorage.clear()
   })
 
+  it("follows the organisation's word when the server sends the page again, keeping the choice (#1919)", () => {
+    const withRoster = { ...event, shiftRosterEnabled: true }
+    const page = (registrantWord: string) => <EventPageClient orgSlug="org" eventSlug="fete" initialEvent={{ ...withRoster, registrantWord }} embed />
+    const { container, rerender } = render(page("benevole"))
+    chooseShift()
+    fireEvent.click(screen.getAllByRole("button", { name: /^Continuer/ })[0])
+    expect(container).toHaveTextContent("utilise mes données pour gérer ses bénévoles")
+    rerender(page("membre"))
+    expect(container).toHaveTextContent("utilise mes données pour organiser ma participation")
+    expect(container).not.toHaveTextContent("les bénévoles confirmés")
+  })
+
   it("keeps the organisation and the event, drops the « Retour » link and the site footer", () => {
     renderPage(true)
     expect(screen.getByRole("heading", { level: 1, name: "Fête d'été" })).toBeInTheDocument()

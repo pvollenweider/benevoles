@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useRegistrantWord } from "@/components/public/RegistrantWordContext"
 import { useRef, useState } from "react"
 import { fmtRange } from "@/lib/gantt-utils"
 import { announce } from "@/lib/announce"
@@ -10,7 +11,7 @@ import {
   ROSTER_NOTICE_VERSION, rosterEventHref, type RosterAction, type RosterViewerState, type ShiftRosterEntry,
 } from "@/lib/shift-roster"
 import {
-  ROSTER_COUNT_NOTICE, ROSTER_DOC_LINKS, ROSTER_DOC_TOPIC, ROSTER_EMPTY_TEXT, ROSTER_FAILURE_TEXT, ROSTER_NAME_SWITCH_LABEL,
+  rosterCountNotice, ROSTER_DOC_LINKS, ROSTER_DOC_TOPIC, ROSTER_EMPTY_TEXT, ROSTER_FAILURE_TEXT, rosterNameSwitchLabel,
   ROSTER_NOBODY_TEXT, ROSTER_SEE_OTHERS_LABEL, ROSTER_WIDEN_LABEL, ROSTER_WIDEN_TEXT, rosterChoiceText, rosterDoneText,
   rosterOthersText, rosterSpokenName, rosterStateText, rosterVisibleName,
 } from "@/lib/shift-roster-text"
@@ -62,6 +63,7 @@ export default function ShiftRosterCard({ token, data, beginChange, eventPageUrl
   /** The event's public page, while published: the link to the other shifts. */
   eventPageUrl?: string | null
 }) {
+  const word = useRegistrantWord()
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState("")
   const [failure, setFailure] = useState("")
@@ -117,7 +119,7 @@ export default function ShiftRosterCard({ token, data, beginChange, eventPageUrl
         const shortDate = day.toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
         const longDate = day.toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
         // After the list, not a list item: the list's count stays the number of people named.
-        const others = rosterOthersText(shift.othersCount, shift.names.length > 0)
+        const others = rosterOthersText(shift.othersCount, shift.names.length > 0, word)
         return (
           <div key={shift.shiftId}>
             <h3 className="text-sm text-gray-900 break-words">
@@ -143,16 +145,16 @@ export default function ShiftRosterCard({ token, data, beginChange, eventPageUrl
 
       <div className="border-t border-gray-100 pt-3 space-y-1">
         {data.state === "minor" ? (
-          <p id={CHOICE_ID} className="text-sm text-gray-700">{rosterChoiceText("minor", null)}</p>
+          <p id={CHOICE_ID} className="text-sm text-gray-700">{rosterChoiceText("minor", null, word)}</p>
         ) : (
           <>
             {/* The switch's description, spoken form only: a node referenced by aria-describedby
                 is read even hidden, and browse mode never reads it a second time. */}
-            <span id={CHOICE_ID} hidden>{`${sentence(rosterStateText(data.state, spokenName))} ${rosterChoiceText(data.state, spokenName)}`}</span>
+            <span id={CHOICE_ID} hidden>{`${sentence(rosterStateText(data.state, spokenName, word))} ${rosterChoiceText(data.state, spokenName, word)}`}</span>
             {/* The switch, then its state in words beside it (below it on a narrow screen). */}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <Switch checked={shown} onToggle={() => change(shown ? "hide" : "show")} describedBy={CHOICE_ID} busy={busy} buttonRef={mainSwitch} data-roster-name-switch>
-                {ROSTER_NAME_SWITCH_LABEL}
+                {rosterNameSwitchLabel(word)}
               </Switch>
               <p className={`flex min-w-0 items-start gap-1.5 text-sm font-medium ${shown ? "text-blue-700" : "text-gray-700"}`}>
                 {shown && (
@@ -160,12 +162,12 @@ export default function ShiftRosterCard({ token, data, beginChange, eventPageUrl
                     <path fillRule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.6l7.3-7.3a1 1 0 0 1 1.4 0Z" clipRule="evenodd" />
                   </svg>
                 )}
-                <span className="min-w-0 break-words"><Spoken printed={rosterStateText(data.state, printedName)} spoken={rosterStateText(data.state, spokenName)} /></span>
+                <span className="min-w-0 break-words"><Spoken printed={rosterStateText(data.state, printedName, word)} spoken={rosterStateText(data.state, spokenName, word)} /></span>
               </p>
               {/* Visible only: the result is said once by the status line below (DESIGN.md). */}
               {busy && <span className="text-sm text-gray-700">Enregistrement…</span>}
             </div>
-            <p className="text-xs text-gray-600"><Spoken printed={rosterChoiceText(data.state, printedName)} spoken={rosterChoiceText(data.state, spokenName)} /></p>
+            <p className="text-xs text-gray-600"><Spoken printed={rosterChoiceText(data.state, printedName, word)} spoken={rosterChoiceText(data.state, spokenName, word)} /></p>
             {data.state === "visible_confirmed" && (
               <p className="flex flex-wrap items-center gap-x-3 text-sm text-gray-700">
                 <span id={WIDEN_ID}>{ROSTER_WIDEN_TEXT}</span>
@@ -182,7 +184,7 @@ export default function ShiftRosterCard({ token, data, beginChange, eventPageUrl
             )}
           </>
         )}
-        <p className="text-xs text-gray-600">{ROSTER_COUNT_NOTICE}</p>
+        <p className="text-xs text-gray-600">{rosterCountNotice(word)}</p>
         <p className="text-xs"><DocMoreLink href={ROSTER_DOC_LINKS.personal} about={ROSTER_DOC_TOPIC} /></p>
         {/* Always mounted, so that the next text is voiced (announce). */}
         <p role="alert" className={failure ? "text-sm text-red-700" : "sr-only"}>{failure}</p>

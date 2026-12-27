@@ -9,6 +9,7 @@ import { eventPublicUrl } from "@/lib/urls"
 import { isUnlistedPublic, UNLISTED_HINT, visibilityLabel } from "@/lib/event-visibility"
 import { liveRoleNames, loadAdminGroupLinks } from "@/lib/group-links-data"
 import EventShareLink from "@/components/admin/EventShareLink"
+import { registrantWordOf } from "@/lib/registrant-word"
 import GroupLinksManager from "@/components/admin/GroupLinksManager"
 import HelpLink from "@/components/admin/HelpLink"
 
@@ -30,7 +31,7 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
 
   const event = await db.event.findFirst({
     where: { id },
-    select: { id: true, slug: true, title: true, publicStatus: true, isListed: true, organization: { select: { slug: true } } },
+    select: { id: true, slug: true, title: true, publicStatus: true, isListed: true, organization: { select: { slug: true, registrantWord: true } } },
   })
   if (!event) notFound()
 
@@ -84,7 +85,7 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
               roles={roles}
               initialLinks={groupLinks}
               published={published}
-              embed={{ publicUrl, eventTitle: event.title, eventSlug: event.slug }}
+              embed={{ publicUrl, eventTitle: event.title, eventSlug: event.slug, registrantWord: registrantWordOf(event.organization.registrantWord) }}
             />
           </section>
         </>

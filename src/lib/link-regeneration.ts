@@ -83,7 +83,7 @@ type InviteRow = {
     startDate: Date
     location: string | null
     organizationId: string
-    organization: { name: string; slug: string }
+    organization: { name: string; slug: string; registrantWord: string }
   }
 }
 
@@ -131,7 +131,7 @@ const inviteSelect = {
       startDate: true,
       location: true,
       organizationId: true,
-      organization: { select: { name: true, slug: true } },
+      organization: { select: { name: true, slug: true, registrantWord: true } },
     },
   },
 } as const
@@ -385,6 +385,7 @@ async function resendInviteLinks(rows: InviteRow[], newTokenById: Map<string, st
         to: i.volunteer.email,
         memberName: i.volunteer.firstName,
         organizationName: i.event.organization.name,
+        registrantWord: i.event.organization.registrantWord,
         eventTitle: i.event.title,
         eventDate: formatCalendarDay(i.event.startDate),
         eventLocation: i.event.location,

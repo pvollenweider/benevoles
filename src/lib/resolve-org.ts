@@ -7,7 +7,7 @@ import { orgBaseUrl } from "./urls"
 import { PUBLIC_ORG_WHERE } from "./org-approval"
 
 type ResolvedOrg = {
-  org: { id: string; slug: string; name: string; publicTitle: string | null }
+  org: { id: string; slug: string; name: string; publicTitle: string | null; registrantWord: string }
   redirectUrl: string | null
 }
 
@@ -20,19 +20,19 @@ export const resolveOrgSlug = cache(async function resolveOrgSlug(subdomain: str
   const org = await prisma.organization.findUnique({
     // Public pages: active and allowed to publish (#810: an organisation awaiting validation has none).
     where: { slug: subdomain, ...PUBLIC_ORG_WHERE },
-    select: { id: true, slug: true, name: true, publicTitle: true },
+    select: { id: true, slug: true, name: true, publicTitle: true, registrantWord: true },
   })
   if (org) return { org, redirectUrl: null }
 
   const history = await prisma.orgSlugHistory.findUnique({
     where: { slug: subdomain },
-    include: { organization: { select: { id: true, slug: true, name: true, publicTitle: true, active: true, publicationApprovedAt: true } } },
+    include: { organization: { select: { id: true, slug: true, name: true, publicTitle: true, registrantWord: true, active: true, publicationApprovedAt: true } } },
   })
   if (!history || !history.organization.active || !history.organization.publicationApprovedAt) return null
 
-  const { id, slug, name, publicTitle } = history.organization
+  const { id, slug, name, publicTitle, registrantWord } = history.organization
   return {
-    org: { id, slug, name, publicTitle },
+    org: { id, slug, name, publicTitle, registrantWord },
     redirectUrl: `${orgBaseUrl(history.organization.slug)}${path}`,
   }
 })

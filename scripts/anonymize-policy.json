@@ -43,6 +43,7 @@
    "hasOrgInsurance": "keep",
    "volunteerConventionEnabled": "keep",
    "shiftRosterDefault": "keep",
+   "registrantWord": "keep",
    "sectorsDefault": "keep",
    "shiftSwapsDefault": "keep",
    "workloadPolicyDefault": "keep",

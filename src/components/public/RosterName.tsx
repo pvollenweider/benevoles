@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useRegistrantWord } from "@/components/public/RegistrantWordContext"
+import type { RegistrantWord } from "@/lib/registrant-word"
 import type { ShiftRosterEntry } from "@/lib/shift-roster"
 import { rosterLead, rosterSpokenName, rosterSummary, rosterVisibleName } from "@/lib/shift-roster-text"
 
@@ -24,9 +26,10 @@ const sentence = (text: string) => (text.endsWith(".") ? text : `${text}.`)
 
 /** A shift's roster in one sentence, printed and spoken forms (rosterSummary), with its lead. */
 export function RosterSummary({ entry, own, lead = true }: { entry: ShiftRosterEntry | undefined; own: boolean; lead?: boolean }) {
+  const word = useRegistrantWord()
   const prefix = lead ? `${rosterLead(own)} : ` : ""
-  const printed = sentence(`${prefix}${rosterSummary(entry, rosterVisibleName)}`)
-  const spoken = sentence(`${prefix}${rosterSummary(entry, rosterSpokenName)}`)
+  const printed = sentence(`${prefix}${rosterSummary(entry, rosterVisibleName, word)}`)
+  const spoken = sentence(`${prefix}${rosterSummary(entry, rosterSpokenName, word)}`)
   if (printed === spoken) return <>{printed}</>
   return (
     <>
@@ -37,6 +40,6 @@ export function RosterSummary({ entry, own, lead = true }: { entry: ShiftRosterE
 }
 
 /** The spoken sentence alone, for a description read with a control (aria-describedby). */
-export function rosterSpokenSummary(entry: ShiftRosterEntry | undefined, own: boolean): string {
-  return sentence(`${rosterLead(own)} : ${rosterSummary(entry, rosterSpokenName)}`)
+export function rosterSpokenSummary(entry: ShiftRosterEntry | undefined, own: boolean, word: RegistrantWord): string {
+  return sentence(`${rosterLead(own)} : ${rosterSummary(entry, rosterSpokenName, word)}`)
 }

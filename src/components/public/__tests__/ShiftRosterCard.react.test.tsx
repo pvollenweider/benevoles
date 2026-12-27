@@ -7,7 +7,7 @@ import { render, screen, cleanup, within, fireEvent, waitFor } from "@testing-li
 
 import ShiftRosterCard, { type RosterData } from "../ShiftRosterCard"
 import type { RosterViewerState, ShiftRosterEntry } from "@/lib/shift-roster"
-import { ROSTER_COUNT_NOTICE, ROSTER_EMPTY_TEXT } from "@/lib/shift-roster-text"
+import { rosterCountNotice, ROSTER_EMPTY_TEXT } from "@/lib/shift-roster-text"
 
 // « Qui est inscrit » (#1068): names, then the number of the others without their names; the
 // volunteer's own choice is a switch, its state in words.
@@ -91,7 +91,7 @@ describe("ShiftRosterCard", () => {
     expect(sw).toHaveAttribute("aria-checked", "false")
     expect(sw).toHaveAccessibleDescription(/^Masqué\. Si tu l'affiches, les bénévoles confirmés et les membres invités par l'organisation verront/)
     expect(screen.getByText("Masqué")).toBeInTheDocument()
-    expect(screen.getByText(ROSTER_COUNT_NOTICE)).toBeInTheDocument()
+    expect(screen.getByText(rosterCountNotice("benevole"))).toBeInTheDocument()
     const more = screen.getByRole("link", { name: "En savoir plus sur « Qui est inscrit » (ouvre dans un nouvel onglet)" })
     expect(more).toHaveAttribute("href", "/doc/ma-page-personnelle#qui-est-inscrit")
     expect(more).toHaveAttribute("target", "_blank")
@@ -140,7 +140,7 @@ describe("ShiftRosterCard", () => {
     render(card("minor"))
     expect(screen.queryByRole("switch")).toBeNull()
     expect(screen.getByText(/moins de 18 ans/)).toBeInTheDocument()
-    expect(screen.getByText(ROSTER_COUNT_NOTICE)).toBeInTheDocument()
+    expect(screen.getByText(rosterCountNotice("benevole"))).toBeInTheDocument()
   })
 
   it("a name shown under the first text: the switch on and a button; accepting the current one moves the focus to the switch", async () => {

@@ -40,7 +40,7 @@ export function volunteerManifest(): MetadataRoute.Manifest {
   return {
     name: "Mes inscriptions",
     short_name: "Mes inscriptions",
-    description: "Tes créneaux de bénévole, tes rappels et tes informations pratiques.",
+    description: "Tes créneaux, tes rappels et tes informations pratiques.",
     lang: "fr",
     dir: "ltr",
     scope: VOLUNTEER_APP_SCOPE,
