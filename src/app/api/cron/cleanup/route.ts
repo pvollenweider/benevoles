@@ -256,6 +256,11 @@ async function run(req: Request) {
     where: { createdAt: { lt: daysAgo(now, RETENTION_DAYS.teamNote) } },
   }), NONE)
 
+  // --- 6c ter. Links of the replacement calls (#1927): useless once their shift's day is over ---
+  const deletedReplacementLinks = await step("replacement_call_links", () => prisma.replacementCallLink.deleteMany({
+    where: { shift: { date: { lt: daysAgo(now, RETENTION_DAYS.replacementCallLink) } } },
+  }), NONE)
+
   // --- 6d. Self-service sign-up requests (#810): confirmed or not, gone after their window ---
   const deletedSignupRequests = await step("signup_requests", () => prisma.signupRequest.deleteMany({
     where: { createdAt: { lt: daysAgo(now, RETENTION_DAYS.signupRequest) } },
@@ -410,6 +415,7 @@ async function run(req: Request) {
       sendBatches: deletedBatches.count,
       videoFeedback: deletedVideoFeedback.count,
     teamNotes: deletedTeamNotes.count,
+      replacementCallLinks: deletedReplacementLinks.count,
       signupRequests: deletedSignupRequests.count,
       signupBlocks: deletedSignupBlocks.count,
       operatorLogs: deletedOperatorLogs.count,

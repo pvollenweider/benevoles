@@ -17,6 +17,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Vidéo « Laisser un mot à l'équipe suivante »**, au format téléphone : activer les Mots entre équipes, laisser une info pratique pendant son créneau, la lire avant de venir, et supprimer un mot depuis Jour J.
 - **Appels aux remplaçants, première étape interne** (#1927) : la base et la case « Je peux dépanner » de la page « Mes inscriptions » sont prêtes, éteintes sur tous les événements. Rien ne change à l'écran tant que l'organisation ne peut pas encore écrire aux personnes qui l'ont cochée. L'accord s'efface avec les données de la personne, à une fusion de fiches et à l'anonymisation de l'événement.
 - **Appels aux remplaçants, deuxième étape interne** (#1927) : la prise d'une place libérée passe par les mêmes contrôles que l'inscription (places, chevauchement, limites, charge, postes réservés), avec la liste d'attente d'abord. Aucune page ne l'utilise encore.
+- **Appels aux remplaçants, troisième étape interne** (#1927) : la page du lien qu'une personne recevra par email quand une place se libère. Elle montre le créneau, permet de le prendre ou de le demander, et de ne plus recevoir ces messages. Ouvrir le lien ne change rien ; il s'arrête au début du créneau, ou quand la personne retire son accord. Aucun lien n'est encore envoyé. **Auto-hébergement** : ajouter `/remplacement/* /api/public/remplacement/*` au filtre `@liens` du Caddyfile ([docs/auto-hebergement.md](docs/auto-hebergement.md)).
 
 ### Modifié
 

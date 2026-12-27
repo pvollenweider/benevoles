@@ -36,10 +36,20 @@ export async function joinReplacementPool({ eventId, volunteerId, token }: Who &
   })
 }
 
-/** Takes the agreement back. Always possible, whatever the event's setting. True when there was one. */
-export async function leaveReplacementPool(who: Who): Promise<boolean> {
+/**
+ * Takes the agreement back. Always possible, whatever the event's setting. True when there was one.
+ * With `callId`, only the agreement that call's link came from: never one given again since.
+ */
+export async function leaveReplacementPool({ callId, ...who }: Who & { callId?: string }): Promise<boolean> {
   return prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT "id" FROM "Event" WHERE "id" = ${who.eventId} FOR SHARE`
+    if (callId) {
+      // The agreement's row then the link's, as taking a place does: a link being ended at the same
+      // time (regeneration) is waited for, and no longer counts.
+      const [member] = await tx.$queryRaw<{ id: string }[]>`SELECT "id" FROM "ReplacementPoolMember" WHERE "eventId" = ${who.eventId} AND "volunteerId" = ${who.volunteerId} FOR UPDATE`
+      const [call] = member ? await tx.$queryRaw<{ id: string }[]>`SELECT "id" FROM "ReplacementCallLink" WHERE "id" = ${callId} AND "poolMemberId" = ${member.id} FOR SHARE` : []
+      if (!call) return false
+    }
     const { count } = await tx.replacementPoolMember.deleteMany({ where: who })
     if (count > 0) await tx.eventLog.create({ data: { ...logEntry(who), action: "replacement_pool.left" } })
     return count > 0

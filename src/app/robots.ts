@@ -8,9 +8,10 @@ import { VIDEO_SITEMAP_PATH } from "@/lib/video-seo"
 // Token-bearing and admin/API surfaces: never worth indexing, and some carry secrets in the URL
 // (/my/[token], /mes-inscriptions/[token] (#1429), /waitlist/[token]/confirm, /leader/[token]
 // (#186), /disponibilites/[token] (#1146), /confirmation/[token] (#1253), /passation/[token] (#1923),
+// /remplacement/[token] (#1927),
 // /admin/accept-invite?token=...).
 // /videos is public and indexed since 2026-10-07 (src/lib/video-seo.ts): no longer listed here.
-const DISALLOW = ["/admin", "/api/", "/my/", "/mes-inscriptions/", "/waitlist/", "/leader/", "/disponibilites/", "/ne-peux-pas/", "/confirmation/", "/passation/"]
+const DISALLOW = ["/admin", "/api/", "/my/", "/mes-inscriptions/", "/waitlist/", "/leader/", "/disponibilites/", "/ne-peux-pas/", "/confirmation/", "/passation/", "/remplacement/"]
 
 // What a crawler may fetch. The organisations' logos are served under /api/ (#300) and shown on
 // their public pages: without their own line, a crawler that renders such a page cannot load the

@@ -57,6 +57,9 @@ const TOKEN_URLS = [
   // Series handover link (#1923, lot 5d), mailed to the person named by the holder.
   `/passation/${FAKE}`,
   `/api/public/passation/${FAKE}/accept`,
+  // Link of a replacement call (#1927).
+  `/remplacement/${FAKE}`,
+  `/api/public/remplacement/${FAKE}`,
   `/api/public/confirmations/${FAKE}/confirm`,
   `/ne-peux-pas/inscription/${FAKE}/shift-1`,
   // The route as the app router names it (its first segment is the kind of link, not a secret).

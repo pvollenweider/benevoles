@@ -50,7 +50,7 @@ export type RegenerateLinksOptions = {
 export type ResendCounts = { sent: number; failed: number; skipped: number }
 
 export type RegenerateLinksResult = {
-  counts: { registrations: number; leaders: number; invites: number; availabilityLinks: number; orgLinks: number }
+  counts: { registrations: number; leaders: number; invites: number; availabilityLinks: number; orgLinks: number; replacementCalls: number }
   resend?: { registrations: ResendCounts; leaders: ResendCounts; invites: ResendCounts; availabilityLinks: ResendCounts }
 }
 
@@ -168,6 +168,11 @@ export interface LinkRegenerationDb {
     findMany(args: { where: { id: { in: string[] } }; select: { id: true; orgLinkTokenHash: true } }): Promise<{ id: string; orgLinkTokenHash: string | null }[]>
     updateMany(args: { where: Record<string, unknown>; data: Record<string, unknown> }): Promise<{ count: number }>
   }
+  /** Links of replacement calls (#1927). Optional, like `volunteer`. */
+  replacementCallLink?: {
+    count(args: { where: Record<string, unknown> }): Promise<number>
+    deleteMany(args: { where: Record<string, unknown> }): Promise<{ count: number }>
+  }
   $transaction<T>(fn: (tx: LinkRegenerationDb) => Promise<T>, options?: { maxWait?: number; timeout?: number }): Promise<T>
 }
 
@@ -196,6 +201,13 @@ function availabilityWhere(scope: LinkScope): Record<string, unknown> | null {
   return scope.availabilityIds?.length ? { ...live, id: { in: scope.availabilityIds } } : null
 }
 
+/** The replacement calls of a scope; for a list of registrations, those of their people on their events. */
+function replacementCallWhere(scope: LinkScope, registrations: RegistrationRow[]): Record<string, unknown> | null {
+  if ("organizationId" in scope) return { event: { organizationId: scope.organizationId } }
+  if ("eventId" in scope) return { eventId: scope.eventId }
+  return registrations.length ? { OR: registrations.map((r) => ({ eventId: r.eventId, poolMember: { volunteerId: r.volunteerId } })) } : null
+}
+
 /** Rows a scope would touch, without changing anything — used for the CLI's dry run. */
 export async function countLinksInScope(db: LinkRegenerationDb, scope: LinkScope): Promise<RegenerateLinksResult["counts"]> {
   const [registrations, leaders, invites, availability] = await Promise.all([
@@ -208,12 +220,14 @@ export async function countLinksInScope(db: LinkRegenerationDb, scope: LinkScope
   const orgLinks = db.volunteer && volunteerIds.length
     ? await db.volunteer.findMany({ where: { id: { in: volunteerIds } }, select: { id: true, orgLinkTokenHash: true } })
     : []
+  const callWhere = replacementCallWhere(scope, registrations)
   return {
     registrations: registrations.length,
     leaders: leaders.length,
     invites: invites.length,
     availabilityLinks: availability.length,
     orgLinks: orgLinks.filter((v) => v.orgLinkTokenHash).length,
+    replacementCalls: db.replacementCallLink && callWhere ? await db.replacementCallLink.count({ where: callWhere }) : 0,
   }
 }
 
@@ -252,6 +266,8 @@ export async function regenerateLinks(
   // issues a fresh one lazily, so this never mass-issues.
   const volunteerIds = [...new Set(registrations.map((r) => r.volunteerId))]
   let orgLinks = 0
+  const callWhere = replacementCallWhere(scope, registrations)
+  let replacementCalls = 0
 
   await db.$transaction(async (tx) => {
     await Promise.all([
@@ -274,12 +290,14 @@ export async function regenerateLinks(
       })
       orgLinks = cleared.count
     }
+    // A replacement call's link is ended, not replaced: the organiser can call again.
+    if (tx.replacementCallLink && callWhere) replacementCalls = (await tx.replacementCallLink.deleteMany({ where: callWhere })).count
     // Swap requests given from the old links end (#1174 E18): a new link means a new agreement.
     if (registrations.length > 0) await endSwapsIn(tx, { registrationIds: registrations.map((r) => r.id) }, "link_revoked", { type: "system" })
   }, { maxWait: 10_000, timeout: 120_000 }) // a whole organization can hold thousands of rows: Prisma's 5 s default is too short
 
   const result: RegenerateLinksResult = {
-    counts: { registrations: registrations.length, leaders: leaders.length, invites: invites.length, availabilityLinks: availability.length, orgLinks },
+    counts: { registrations: registrations.length, leaders: leaders.length, invites: invites.length, availabilityLinks: availability.length, orgLinks, replacementCalls },
   }
 
   if (options.resend) {

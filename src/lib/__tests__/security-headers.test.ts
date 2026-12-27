@@ -99,7 +99,7 @@ describe("ORG_PERSONAL_PAGE_HEADER_RULES (#1429)", () => {
       { key: "Referrer-Policy", value: "no-referrer" },
       { key: "X-Robots-Tag", value: "noindex" },
     ]
-    expect(ORG_PERSONAL_PAGE_HEADER_RULES).toEqual([{ source: "/mes-inscriptions/:path*", headers }, { source: "/passation/:path*", headers }])
+    expect(ORG_PERSONAL_PAGE_HEADER_RULES).toEqual([{ source: "/mes-inscriptions/:path*", headers }, { source: "/passation/:path*", headers }, { source: "/remplacement/:path*", headers }])
   })
 })
 
