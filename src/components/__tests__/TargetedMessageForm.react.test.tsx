@@ -331,4 +331,31 @@ describe("TargetedMessageForm", () => {
       expect(screen.queryByRole("radio", { name: "Programmer l'envoi" })).not.toBeInTheDocument()
     })
   })
+
+  describe("opened from a note of the organisation (#1928)", () => {
+    const open = (note: Parameters<typeof TargetedMessageForm>[0]["note"]) =>
+      render(<TargetedMessageForm eventId="evt-1" roles={["Bar", "Accueil"]} shifts={[]} initialAudience={{ kind: "role", roleName: "Bar" }} note={note} />)
+    const kept = { gone: false as const, roleName: "Bar", subject: "Info pour le poste « Bar »", message: "Chambre froide réparée", posteGone: false }
+
+    it("fills the poste, the subject and the text, and sends nothing by itself", async () => {
+      open(kept)
+      expect(screen.getByText(/repris ci-dessous/)).toHaveTextContent("Rien n'est parti.")
+      expect(screen.getByRole("radio", { name: "Les bénévoles d'un poste" })).toBeChecked()
+      expect(screen.getByDisplayValue("Info pour le poste « Bar »")).toBeInTheDocument()
+      expect(screen.getByDisplayValue("Chambre froide réparée")).toBeInTheDocument()
+      await waitFor(() => expect(fetchMock).toHaveBeenCalled())
+      expect(fetchMock.mock.calls.every(([, init]) => JSON.parse(init.body).dryRun)).toBe(true)
+    })
+
+    it("chooses nobody, never everyone, once the poste or the note is gone", () => {
+      open({ ...kept, posteGone: true })
+      for (const radio of screen.getAllByRole("radio", { name: /bénévoles|personnes|invités/ })) expect(radio).not.toBeChecked()
+      expect(screen.getByRole("group", { name: "Destinataires" })).toHaveAccessibleDescription(/Le poste « Bar » n'a plus de créneau/)
+      cleanup()
+      open({ gone: true })
+      for (const radio of screen.getAllByRole("radio", { name: /bénévoles|personnes|invités/ })) expect(radio).not.toBeChecked()
+      expect(screen.getByText(/Ce mot n'existe plus/)).toBeInTheDocument()
+      expect(fetchMock).not.toHaveBeenCalled()
+    })
+  })
 })

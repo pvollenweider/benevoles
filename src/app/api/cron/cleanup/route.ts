@@ -255,6 +255,9 @@ async function run(req: Request) {
   const deletedTeamNotes = await step("team_notes", () => prisma.teamNote.deleteMany({
     where: { createdAt: { lt: daysAgo(now, RETENTION_DAYS.teamNote) } },
   }), NONE)
+  const deletedPosteNotes = await step("poste_notes", () => prisma.posteNote.deleteMany({
+    where: { createdAt: { lt: daysAgo(now, RETENTION_DAYS.teamNote) } },
+  }), NONE)
 
   // --- 6c bis 2. Ticked tasks (#1928), then the retired tasks nothing refers to any more ---
   const deletedTaskTicks = await step("poste_task_ticks", async () => {
@@ -423,6 +426,7 @@ async function run(req: Request) {
       sendBatches: deletedBatches.count,
       videoFeedback: deletedVideoFeedback.count,
     teamNotes: deletedTeamNotes.count,
+    posteNotes: deletedPosteNotes.count,
     posteTaskTicks: deletedTaskTicks.count,
       replacementCallLinks: deletedReplacementLinks.count,
       signupRequests: deletedSignupRequests.count,

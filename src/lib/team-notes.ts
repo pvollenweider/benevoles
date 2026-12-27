@@ -8,7 +8,9 @@
  * Who reads: a volunteer with a confirmed place on the poste, on a shift ahead or over for less
  * than TEAM_NOTE_ACCESS_DAYS, and the organisers. Never the public page, never the whole
  * organisation. Who writes: the same volunteer once their shift has started, from that shift.
- * Read when you come: nothing is ever sent. The author and the organisers can delete a note; every
+ * Read when you come: nothing is ever sent. The organisers can also show a note to a poste, signed
+ * with the name of their association and naming nobody (PosteNote), and reuse that text in an email they send
+ * themselves; a volunteer's note never offers it. The author and the organisers can delete a note; every
  * note goes after RETENTION_DAYS.teamNote (src/lib/retention.ts).
  *
  * Pure and client-safe (no Prisma): team-notes-server.ts loads, these functions decide.
@@ -73,8 +75,33 @@ export type TeamNotesRoleView = TeamNoteRole & { notes: TeamNoteView[] }
 /** What GET /api/public/registrations/[token]/team-notes answers. */
 export type TeamNotesData = { available: false } | { available: true; signedAs: string | null; roles: TeamNotesRoleView[] }
 
-/** One note as the organisers see it. */
-export type AdminTeamNote = { id: string; roleName: string; text: string; author: string; createdAt: string }
+/** One note as the organisers see it; `byOrganisation`: theirs, which can be reused in an email. */
+export type AdminTeamNote = { id: string; roleName: string; text: string; author: string; createdAt: string; byOrganisation: boolean }
+
+/** Two lists of notes as one, newest first, `max` at most. */
+export function newestNotes<T extends { id: string; createdAt: string }>(a: readonly T[], b: readonly T[], max: number): T[] {
+  return [...a, ...b].sort((x, y) => y.createdAt.localeCompare(x.createdAt) || y.id.localeCompare(x.id)).slice(0, max)
+}
+
+/**
+ * « Envoyer par email » (#1928): what the message form starts from. `gone`: the note was deleted or
+ * has expired. A poste that no longer has a shift leaves the audience unchosen: never everyone.
+ */
+export type NoteMessage = { gone: true } | { gone: false; roleName: string; subject: string; message: string; posteGone: boolean }
+
+export function noteMessage(note: { roleName: string; text: string } | null, roles: readonly string[], subjectMax: number): NoteMessage {
+  if (!note) return { gone: true }
+  const named = `Info pour le poste « ${note.roleName} »`
+  return {
+    gone: false, roleName: note.roleName, message: note.text, posteGone: !roles.includes(note.roleName),
+    subject: named.length > subjectMax ? "Info pour l'équipe" : named,
+  }
+}
+
+/** The message page opened from a note: its id only, never its text, goes in the address. */
+export function noteMessageHref(eventId: string, noteId: string): string {
+  return `/admin/events/${encodeURIComponent(eventId)}/message?mot=${encodeURIComponent(noteId)}#message-write`
+}
 
 /** The organisers' notes by poste, in the notes' order (newest first). */
 export function groupTeamNotes(notes: readonly AdminTeamNote[]): { roleName: string; notes: AdminTeamNote[] }[] {

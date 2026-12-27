@@ -61,9 +61,15 @@ Pour les activer, ouvrez l'onglet **Paramètres** de l'événement, page **Infor
 
 - **Qui lit** : les bénévoles confirmés sur le poste, avant leur créneau et jusqu'à 7 jours après, et les organisateurs. Si vos inscriptions sont ouvertes à tous, toute personne qui obtient une place confirmée sur le poste lit donc ses mots.
 - **Qui écrit** : un bénévole confirmé, dès le début de son créneau et jusqu'à 7 jours après.
-- **Vous** les lisez en bas de la page **Jour J**, par poste, et pouvez en supprimer un à tout moment. Le journal de l'événement note la suppression, jamais le texte.
+- **Vous** les lisez en bas de la page **Jour J**, par poste, et pouvez en supprimer un à tout moment.
 
-Chaque mot est effacé après 90 jours. Aucun email ne part : les mots se lisent quand on vient. Si vous décochez le réglage, les bénévoles ne les voient plus ; ceux qui restent sont encore dans **Jour J**, où vous pouvez les supprimer.
+Vous pouvez aussi écrire à l'équipe d'un poste, par exemple « La chambre froide est réparée » : **Écrire un mot à un poste**, choisissez le poste, puis **Afficher ce mot**. L'équipe le lit sur sa page, signé du nom de votre association, tel qu'il figure dans vos paramètres.
+
+Chaque mot est effacé après 90 jours. Aucun email ne part tout seul : les mots se lisent quand on vient. Le journal de l'événement note qui affiche ou supprime un mot, jamais le texte.
+
+Votre mot ne peut pas attendre ? **Envoyer par email**, sous le mot, ouvre [Écrire aux bénévoles](ecrire-aux-benevoles.md) avec le poste et le texte déjà remplis. Relisez, puis envoyez. L'email va à toutes les personnes confirmées sur le poste, y compris sur des créneaux passés, et son texte reste dans les messages envoyés même si vous supprimez le mot. Ce lien n'existe pas sous les mots des bénévoles.
+
+Si vous décochez le réglage, les bénévoles ne voient plus les mots ; ceux qui restent sont encore dans **Jour J**, où vous pouvez les supprimer.
 
 Une copie de l'événement garde ce réglage si vous reprenez ses paramètres, jamais les mots.
 

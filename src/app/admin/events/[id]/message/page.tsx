@@ -6,7 +6,9 @@ import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
 import { getOrgContext } from "@/lib/auth-guard"
 import { fmtRange } from "@/lib/gantt-utils"
-import { audienceFromQuery } from "@/lib/targeted-message"
+import { audienceFromQuery, MESSAGE_SUBJECT_MAX } from "@/lib/targeted-message"
+import { noteMessage } from "@/lib/team-notes"
+import { readPosteNote } from "@/lib/team-notes-server"
 import TargetedMessageForm from "@/components/admin/TargetedMessageForm"
 import MessageHistory from "@/components/admin/messages/MessageHistory"
 import ScheduledMessages from "@/components/admin/messages/ScheduledMessages"
@@ -38,7 +40,7 @@ const day = (d: Date) => d.toLocaleDateString("fr-FR", { timeZone: "UTC", weekda
  * manual reminder; the scheduled messages (#1019), every batch of emails (#1101) and the messages
  * sent (#467).
  */
-export default async function MessagePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ shift?: string; role?: string; audience?: string; secteur?: string; brouillon?: string }> }) {
+export default async function MessagePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ shift?: string; role?: string; audience?: string; secteur?: string; brouillon?: string; mot?: string }> }) {
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { id } = await params
@@ -108,6 +110,9 @@ export default async function MessagePage({ params, searchParams }: { params: Pr
   const choices = { roles, shifts, sectors }
   const opened = typeof q.brouillon === "string" ? drafts.find((d) => d.id === q.brouillon) ?? null : null
   const openedAudience = opened ? draftAudience(opened.audience, choices) : null
+  // « Envoyer par email » on a note of the organisation (#1928): its text and its poste, to reread.
+  const note = typeof q.mot === "string" && !opened ? noteMessage(await readPosteNote(ctx.db, event.id, q.mot, now), roles, MESSAGE_SUBJECT_MAX) : undefined
+  const noteAudience = note && !note.gone && !note.posteGone ? { kind: "role" as const, roleName: note.roleName } : null
   const draftItems = assistantDraftItems(drafts, choices, timeZone, opened?.id ?? null)
 
   return (
@@ -129,7 +134,7 @@ export default async function MessagePage({ params, searchParams }: { params: Pr
             <Link href="/admin/settings/message-templates" className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">gérer les modèles de messages</Link>.
           </p>
         </div>
-      <TargetedMessageForm eventId={event.id} roles={roles} shifts={shifts} sectors={sectors} initialAudience={openedAudience?.audience ?? (valid ? initial : { kind: "event" })} templates={templates} timeZone={timeZone} canSchedule={event.publicStatus !== "archived"}
+      <TargetedMessageForm eventId={event.id} roles={roles} shifts={shifts} sectors={sectors} note={note} initialAudience={openedAudience?.audience ?? noteAudience ?? (valid ? initial : { kind: "event" })} templates={templates} timeZone={timeZone} canSchedule={event.publicStatus !== "archived"}
         draft={opened && openedAudience ? { id: opened.id, clientName: opened.clientName, subject: opened.subject, message: opened.message, audienceGone: openedAudience.gone } : undefined} />
       <p className="text-sm text-gray-600">
         Pour renvoyer leur lien d&apos;invitation aux membres invités sans créneau confirmé, utilisez « Relancer les … sans créneau » dans{" "}

@@ -170,6 +170,8 @@ describe("no personal token in the proxy access log", () => {
       "version",
       // an assistant's message draft opened in the form (#1742 lot 4, `?brouillon=`), behind the admin login: an id, no secret
       "brouillon",
+      // a note of the organisation reused in an email (#1928, `?mot=`), behind the admin login: an id, never its text
+      "mot",
       // what became of « Venir chaque mardi » on the result page (#1921): a count or a state, no secret
       "series",
       // the handover proposal withdrawn (#1923, lot 5d, `?handover=`), on an unlogged token route: an id, no secret

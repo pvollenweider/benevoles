@@ -200,6 +200,7 @@ export const PERMISSIONS: Record<string, Partial<Record<Method, Level>>> = {
   // #1923, lot 5c: an absence reaches every event of the organisation.
   "members/[id]/absences": { GET: "organizer", POST: "organizer" },
   "members/[id]/absences/[absenceId]": { DELETE: "organizer" },
+  "events/[id]/team-notes": { POST: "organizer" },
   "events/[id]/team-notes/[noteId]": { DELETE: "organizer" },
   // Tasks of a poste (#1928): the list by the organisers, the ticks of « Jour J » by the front desk too.
   "events/[id]/roles/[roleName]/tasks": { PUT: "organizer" },

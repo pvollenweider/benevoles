@@ -11,6 +11,7 @@ import { MESSAGE_BODY_MAX, MESSAGE_SUBJECT_MAX, recipientCountOutcome, type Audi
 import { sendProblems, hasUnfilledPlaceholder, VARIABLES } from "@/lib/message-template"
 import { filterTemplates, groupTemplatesByCategory, TEMPLATE_SEARCH_THRESHOLD } from "@/lib/message-template-category"
 import { announce } from "@/lib/announce"
+import type { NoteMessage } from "@/lib/team-notes"
 import RequiredMark from "@/components/RequiredMark"
 import { formatScheduledFor, localNow, scheduledInstant, scheduleProblem, SCHEDULE_DELAY_MINUTES, type ScheduleProblem } from "@/lib/scheduled-message"
 
@@ -37,6 +38,8 @@ type Props = {
    * then, the organiser picks one (never a silent fallback to everyone).
    */
   draft?: { id: string; clientName: string; subject: string; message: string; audienceGone: string | null }
+  /** Opened from a note of the organisation to a poste (#1928): same rules as a draft, nothing to consume. */
+  note?: NoteMessage
 }
 
 type DryRun = { recipients: number; pushDevices?: number; waitlistOnly?: number; declinedExcluded?: number; audience: string; preview: { subject: string; html: string } | null; addressesToVerify?: number }
@@ -49,16 +52,20 @@ const SEND_NO_ANSWER = "Le serveur n'a pas répondu : l'envoi n'est pas confirm�
  * Subject, message, audience; a live recipient count; a preview; then a confirmation naming the
  * number of people written to (#396). Sending goes through the outbox on the server.
  */
-export default function TargetedMessageForm({ eventId, roles, shifts, sectors = [], initialAudience, templates = [], timeZone = "Europe/Zurich", canSchedule = true, draft }: Props) {
+export default function TargetedMessageForm({ eventId, roles, shifts, sectors = [], initialAudience, templates = [], timeZone = "Europe/Zurich", canSchedule = true, draft, note }: Props) {
+  const audienceGone = draft?.audienceGone ?? (note?.gone ? "Choisissez les destinataires." : note?.posteGone ? `Le poste « ${note.roleName} » n'a plus de créneau : choisissez les destinataires.` : null)
+  const prefill = draft ?? (note && !note.gone ? note : undefined)
   const router = useRouter()
+  // « Écrire un autre message » starts from nothing: the note's notice goes.
+  const [noteDone, setNoteDone] = useState(false)
   const id = useId()
-  // "" only for a draft whose audience is gone: no radio checked until the organiser picks one.
-  const [kind, setKind] = useState<Audience["kind"] | "">(draft?.audienceGone ? "" : initialAudience.kind)
+  // "" only for a draft or a note whose audience is gone: no radio checked until the organiser picks one.
+  const [kind, setKind] = useState<Audience["kind"] | "">(audienceGone ? "" : initialAudience.kind)
   const [roleName, setRoleName] = useState(initialAudience.kind === "role" ? initialAudience.roleName : roles[0] ?? "")
   const [shiftId, setShiftId] = useState(initialAudience.kind === "shift" ? initialAudience.shiftId : shifts[0]?.id ?? "")
   const [sectorId, setSectorId] = useState(initialAudience.kind === "sector" ? initialAudience.sectorId : sectors[0]?.value ?? "")
-  const [subject, setSubject] = useState(draft?.subject ?? "")
-  const [message, setMessage] = useState(draft?.message ?? "")
+  const [subject, setSubject] = useState(prefill?.subject ?? "")
+  const [message, setMessage] = useState(prefill?.message ?? "")
   // Sent with the message, then forgotten: the draft is consumed by the send or the scheduling.
   const [draftId, setDraftId] = useState(draft?.id)
   const draftNoticeRef = useRef<HTMLDivElement>(null)
@@ -275,7 +282,7 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
   const addressesToVerifyWarning = addressesToVerify > 0
     ? `${addressesToVerify} ${addressesToVerify > 1 ? "destinataires ont une adresse à vérifier (un précédent message leur a été définitivement refusé)" : "destinataire a une adresse à vérifier (un précédent message lui a été définitivement refusé)"}.`
     : null
-  const restart = () => { setSent(null); setScheduled(null); setSubject(""); setMessage(""); setPush(false); setTemplateId(""); setTemplateQuery(""); setTemplateNotice(""); setBeforeTemplate(null); setSearchStatus(""); searchTyped.current = false; setAttempted(false); setWhen("now"); setDate(""); setTime(""); setServerWhen(null); setRestartCount((n) => n + 1) }
+  const restart = () => { setNoteDone(true); setSent(null); setScheduled(null); setSubject(""); setMessage(""); setPush(false); setTemplateId(""); setTemplateQuery(""); setTemplateNotice(""); setBeforeTemplate(null); setSearchStatus(""); searchTyped.current = false; setAttempted(false); setWhen("now"); setDate(""); setTime(""); setServerWhen(null); setRestartCount((n) => n + 1) }
   const inputClass = (missing: boolean, hasProblems = false) => `input ${(attempted && missing) || hasProblems ? "!border-red-600" : ""}`
   // « Partir d'un modèle » is one label on the select while the list is short; from 8 templates it
   // becomes the group legend, the search gets its own hint, and the select is labelled « Modèle ».
@@ -393,20 +400,24 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
 
   return (
     <form noValidate onSubmit={(e) => { e.preventDefault(); void preview() }} className="bg-white rounded-2xl border border-gray-200 p-5 space-y-5">
-      {draft && (
+      {(draft || (note && !noteDone)) && (
         <div ref={draftNoticeRef} tabIndex={-1} className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-gray-900 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
           <p>
-            Brouillon préparé par {draft.clientName} : relisez l&apos;objet, le message et les destinataires avant d&apos;envoyer. Rien n&apos;est parti.
+            {draft
+              ? <>Brouillon préparé par {draft.clientName}&nbsp;: relisez l&apos;objet, le message et les destinataires avant d&apos;envoyer. Rien n&apos;est parti.</>
+              : note?.gone
+                ? "Ce mot n'existe plus : il n'y a rien à reprendre. Rien n'est parti."
+                : <>Votre mot au poste «&nbsp;{note?.roleName}&nbsp;» est repris ci-dessous&nbsp;: relisez l&apos;objet, le message et les destinataires avant d&apos;envoyer. Rien n&apos;est parti.</>}
           </p>
           <a href={`/admin/events/${eventId}/message#message-write`} className="mt-1 inline-block font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-            Fermer le brouillon
+            {draft ? "Fermer le brouillon" : "Repartir d'un message vide"}
           </a>
         </div>
       )}
       <p aria-hidden="true" className="text-xs text-gray-600">Les champs marqués d&apos;un astérisque (*) sont obligatoires.</p>
-      <fieldset className="space-y-2" aria-describedby={draft?.audienceGone ? `${id}-audience-gone` : undefined}>
+      <fieldset className="space-y-2" aria-describedby={audienceGone && !noteDone ? `${id}-audience-gone` : undefined}>
         <legend className="text-sm font-medium text-gray-800">Destinataires</legend>
-        {draft?.audienceGone && <p id={`${id}-audience-gone`} className="text-sm text-amber-900">{draft.audienceGone}</p>}
+        {audienceGone && !noteDone && <p id={`${id}-audience-gone`} className="text-sm text-amber-900">{audienceGone}</p>}
         {([
           ["event", "Tous les bénévoles inscrits"],
           ["sector", "Les bénévoles d'un secteur"],

@@ -103,8 +103,9 @@ export async function anonymisePastEvent(
     const sectorLeaders = await tx.sectorLeader.deleteMany({ where: { eventId } })
     // Shift roster choices (#1068): personal, and the roster is closed for good.
     await tx.rosterConsent.deleteMany({ where: { eventId } })
-    // Notes between teams (#1928): free text signed by volunteers.
+    // Notes between teams (#1928): free text signed by volunteers, or by the organisation.
     await tx.teamNote.deleteMany({ where: { eventId } })
+    await tx.posteNote.deleteMany({ where: { eventId } })
     // Tasks of the postes (#1928) and their ticks: free text written by the organisers.
     await tx.posteTask.deleteMany({ where: { eventId } })
     // « Je peux dépanner » (#1927): an agreement about an event that is over.

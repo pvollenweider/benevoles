@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { deletePosteNotes, renamePosteNotes } from "@/lib/team-notes-server"
 import { lockPosteTasks, renamePosteTasks, retirePosteTasks } from "@/lib/poste-tasks-server"
 import { NextResponse } from "next/server"
 import { NOTIFIED_COMMITTED_STATUSES } from "@/lib/registration-capacity"
@@ -268,6 +269,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       await updatePagePostes(tx, id, decodedRole, (names) => renameRoleInPage(names, decodedRole, newName))
       await tx.eventQuestion.updateMany({ where: { eventId: id, roleName: decodedRole }, data: { roleName: newName } })
       await renamePosteTasks(tx, id, decodedRole, newName, new Date())
+      await renamePosteNotes(tx, id, decodedRole, newName)
       await updateQuestionScopes(tx, id, decodedRole, (names) => renameRoleInScope(names, decodedRole, newName))
       const [moving, atTarget] = await Promise.all([
         tx.sectorLeader.findMany({ where: { eventId: id, roleName: decodedRole }, select: { id: true, email: true } }),
@@ -471,6 +473,8 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   await db.$transaction(async (tx) => {
     await lockPosteTasks(tx, id)
     await retirePosteTasks(tx, id, decodedRole, new Date())
+    // The organisation's notes to that poste go: nobody holds a place on it any more.
+    await deletePosteNotes(tx, id, decodedRole)
   })
   // A question asked to that poste (#1140) is no longer asked for it; asked to that poste only, it
   // is then asked to nobody (the editor says so) rather than to everyone. Its answers stay.
