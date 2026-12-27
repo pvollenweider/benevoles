@@ -17,6 +17,8 @@ export type ReplacementCallEmailData = {
   shift: Pick<OpenShift, "id" | "roleName" | "label" | "date" | "startTime" | "endTime">
   place?: string | null
   requiresApproval: boolean
+  /** Several people can answer when several places are free. */
+  placesFree: number
   callUrl: string
   /** The link's token, checked again right before the email leaves. */
   callToken: string
@@ -26,10 +28,17 @@ export function renderReplacementCall(p: NotificationPayload): RenderedEmail {
   const d = p.data as ReplacementCallEmailData
   const subject = `${d.eventTitle} : ${REPLACEMENT_CALL_SUBJECT.charAt(0).toLowerCase()}${REPLACEMENT_CALL_SUBJECT.slice(1)}`
   const line = [shiftName(d.shift), shiftDay(d.shift.date), shiftHours(d.shift), d.place?.trim()].filter(Boolean).join(", ")
-  const intro = `Tu as indiqué que tu peux dépanner pour « ${d.eventTitle} ». Une place est libre :`
-  const how = d.requiresApproval
-    ? "Ouvrir le lien ne t'engage à rien. La première personne qui demande la place passe en premier, puis l'organisation accepte ou refuse. Si quelqu'un l'a déjà demandée, la page te le dit."
-    : "Ouvrir le lien ne t'engage à rien. La première personne qui confirme a la place. Si elle est déjà prise, la page te le dit."
+  const several = d.placesFree > 1
+  const intro = `Tu as indiqué que tu peux dépanner pour « ${d.eventTitle} ». ${several ? "Des places sont libres" : "Une place est libre"} :`
+  const how = `Ouvrir le lien ne t'engage à rien. ${
+    d.requiresApproval
+      ? several
+        ? "Les premières personnes qui demandent une place passent en premier, puis l'organisation accepte ou refuse. S'il n'y en a plus, la page te le dit."
+        : "La première personne qui demande la place passe en premier, puis l'organisation accepte ou refuse. Si quelqu'un l'a déjà demandée, la page te le dit."
+      : several
+        ? "Les premières personnes qui confirment ont les places. S'il n'y en a plus, la page te le dit."
+        : "La première personne qui confirme a la place. Si elle est déjà prise, la page te le dit."
+  }`
   const cannot = "Tu ne peux pas ? Ignore simplement ce message."
   const stop = "Pour ne plus recevoir ces propositions pour cet événement, ouvre le lien : l'option est en bas de la page."
   const note = d.note?.trim()

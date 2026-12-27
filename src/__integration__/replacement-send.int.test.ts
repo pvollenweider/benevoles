@@ -149,6 +149,8 @@ describe.skipIf(!url)("POST /api/admin/events/[id]/replacement-call (#1927)", ()
     const of = (v: { id: string }) => mails.find((m) => m.volunteerId === v.id)!
     await prisma.registration.updateMany({ where: { volunteerId: a.id }, data: { status: "cancelled" } })
     expect(await outboxRecipientVerdict(of(a))).toBe(REPLACEMENT_CALL_OVER_REASON)
+    // Two free places: the email does not promise a single one.
+    expect((of(b).data as { placesFree: number }).placesFree).toBe(2)
     expect(await outboxRecipientVerdict(of(b))).toBeNull()
     await s.register((await s.person(false)).id, s.bar.id, "waiting")
     expect(await outboxRecipientVerdict(of(b))).toBe(REPLACEMENT_CALL_OVER_REASON)

@@ -59,6 +59,8 @@ export default async function OpenShiftsSearchPage({ params, searchParams }: { p
   )
 
   const calls = event.replacementCallsEnabled && event.publicStatus === "published" ? await replacementShiftViews(ctx.db, data) : null
+  // Its own list: a call may name a shift beyond the rolling window, which the finder leaves out.
+  const calledFor = calls?.filter((s) => asked.has(s.id))
   const finderIntro = (
     <p className="text-sm text-gray-700 mt-1">
       Choisissez les créneaux à compléter, puis cochez les membres à qui les proposer. Personne n&apos;est coché d&apos;avance et rien ne part sans votre confirmation. Chaque personne reçoit un seul email avec les créneaux qui la concernent et son lien pour s&apos;inscrire.
@@ -79,7 +81,7 @@ export default async function OpenShiftsSearchPage({ params, searchParams }: { p
           eventId={event.id}
           shifts={calls}
           poolSize={data.replacementPool.length}
-          initialShiftId={initialShiftIds.length === 1 ? initialShiftIds[0] : undefined}
+          initialShiftId={calledFor?.length === 1 ? calledFor[0].id : undefined}
           timeZone={timeZone}
         />
       )}

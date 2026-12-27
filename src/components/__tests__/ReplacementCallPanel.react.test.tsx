@@ -120,6 +120,11 @@ describe("ReplacementCallPanel (#1927)", () => {
     expect(screen.queryByText(/prend la place/)).toBeNull()
   })
 
+  it("says several people can answer when several places are free", () => {
+    render(<ReplacementCallPanel {...base} shifts={[{ ...bar, placesLeft: 3 }]} />)
+    expect(screen.getByText(/Les premières personnes qui répondent prennent les 3 places libres/)).toBeInTheDocument()
+  })
+
   it("explains where the box is when nobody ticked it, and shows nothing without open shift", () => {
     const { rerender, container } = render(<ReplacementCallPanel {...base} poolSize={0} />)
     expect(screen.getByText(/Personne n'a encore coché/)).toBeInTheDocument()

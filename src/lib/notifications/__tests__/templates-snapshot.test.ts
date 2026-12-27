@@ -1030,7 +1030,7 @@ const cases: [string, NotificationPayload][] = [
     data: {
       volunteerName: "Julie", organizationName: tricky, eventTitle: "Festival du Rhône", note: "On compte sur toi <3",
       shift: { id: "s1", roleName: "Bar", label: "Bar soir", date: "2026-07-11", startTime: "22:00", endTime: "02:00" },
-      place: "Grande scène", requiresApproval: false, callUrl: "https://app.example/remplacement/tok-1", callToken: "tok-1",
+      place: "Grande scène", requiresApproval: false, placesFree: 1, callUrl: "https://app.example/remplacement/tok-1", callToken: "tok-1",
     },
   }],
   ["replacement_call (approval, no note)", {
@@ -1039,7 +1039,25 @@ const cases: [string, NotificationPayload][] = [
     data: {
       volunteerName: "Julie", organizationName: "Asso", eventTitle: "Festival du Rhône",
       shift: { id: "s1", roleName: "Bar", label: "Bar", date: "2026-07-11", startTime: "18:00", endTime: "20:00" },
-      requiresApproval: true, callUrl: "https://app.example/remplacement/tok-1", callToken: "tok-1",
+      requiresApproval: true, placesFree: 1, callUrl: "https://app.example/remplacement/tok-1", callToken: "tok-1",
+    },
+  }],
+  ["replacement_call (approval, several places)", {
+    kind: "replacement_call",
+    recipient,
+    data: {
+      volunteerName: "Julie", organizationName: "Asso", eventTitle: "Festival du Rhône",
+      shift: { id: "s1", roleName: "Bar", label: "Bar", date: "2026-07-11", startTime: "18:00", endTime: "20:00" },
+      requiresApproval: true, placesFree: 2, callUrl: "https://app.example/remplacement/tok-1", callToken: "tok-1",
+    },
+  }],
+  ["replacement_call (several places)", {
+    kind: "replacement_call",
+    recipient,
+    data: {
+      volunteerName: "Julie", organizationName: "Asso", eventTitle: "Festival du Rhône",
+      shift: { id: "s1", roleName: "Bar", label: "Bar", date: "2026-07-11", startTime: "18:00", endTime: "20:00" },
+      requiresApproval: false, placesFree: 2, callUrl: "https://app.example/remplacement/tok-1", callToken: "tok-1",
     },
   }],
   ["open_shifts", {

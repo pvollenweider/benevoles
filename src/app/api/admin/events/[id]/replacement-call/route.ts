@@ -77,6 +77,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       shift: { id: shift.id, roleName: shift.roleName, label: shift.label, date: shift.date, startTime: shift.startTime, endTime: shift.endTime },
       place: full.place?.name ?? event.location,
       requiresApproval: full.requiresApproval,
+      placesFree: full.capacity - full._count.registrations,
       callUrl: `${apexBaseUrl()}/remplacement/${encodeURIComponent(token)}`,
       callToken: token,
     } satisfies ReplacementCallEmailData,

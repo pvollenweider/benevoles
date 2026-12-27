@@ -50,9 +50,14 @@ export default function ReplacementCallPanel({ eventId, shifts, poolSize, initia
   const waitlist = !!shift?.waitlist
   const count = shift?.recipients.length ?? 0
   const canPreview = !!shift && !waitlist && count > 0
+  const several = (shift?.placesLeft ?? 1) > 1
   const outcome = shift?.requiresApproval
-    ? "La première personne qui répond passe en premier, puis vous acceptez ou refusez sa demande."
-    : "La première personne qui répond prend la place."
+    ? several
+      ? "Les premières personnes qui répondent passent en premier, puis vous acceptez ou refusez leur demande."
+      : "La première personne qui répond passe en premier, puis vous acceptez ou refusez sa demande."
+    : several
+      ? `Les premières personnes qui répondent prennent les ${shift?.placesLeft} places libres.`
+      : "La première personne qui répond prend la place."
   const lastCall = shift?.lastCall
     ? `Un appel a déjà été envoyé pour ce créneau le ${new Date(shift.lastCall).toLocaleString("fr-FR", { timeZone, day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}.`
     : ""

@@ -105,7 +105,7 @@ En vidéo : [Laisser un mot à l'équipe suivante](/videos/TEAM_NOTES).
 
 Si l'organisation l'a activé, la case **Je peux dépanner** lui permet de t'écrire quand une place se libère. Elle n'est jamais cochée d'avance, et tu peux changer d'avis à tout moment.
 
-L'email te montre le créneau et contient un lien pour toi seul. Ouvrir le lien n'engage à rien : la page te demande de confirmer. La première personne qui répond a la place ; sur certains créneaux, l'organisation doit ensuite accepter sa demande. Si tu ne peux pas, tu n'as rien à faire. Le même lien permet aussi de ne plus recevoir ces propositions.
+L'email te montre le créneau et contient un lien pour toi seul. Ouvrir le lien n'engage à rien : la page te demande de confirmer. Les premières personnes qui répondent ont les places libres ; sur certains créneaux, l'organisation doit ensuite accepter sa demande. Si tu ne peux pas, tu n'as rien à faire. Le même lien permet aussi de ne plus recevoir ces propositions.
 
 ## Mes réponses
 
