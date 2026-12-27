@@ -8,7 +8,7 @@ const db = vi.hoisted(() => ({
 }))
 // Throwaway VAPID values: web-push itself is mocked, nothing is signed.
 const vapid = vi.hoisted(() => ({ ["VAPID_PUBLIC_" + "KEY"]: "test-public", ["VAPID_PRIVATE_" + "KEY"]: "test-value", VAPID_EMAIL: "ops@example.org" }))
-vi.mock("web-push", () => ({ default: { setVapidDetails: vi.fn(), sendNotification: webpushSend } }))
+vi.mock("web-push", () => ({ setVapidDetails: vi.fn(), sendNotification: webpushSend }))
 vi.mock("../env", () => ({ env: vapid }))
 vi.mock("../prisma", () => ({ prisma: db }))
 vi.mock("@/lib/prisma", () => ({ prisma: db }))

@@ -8,7 +8,7 @@ const m = vi.hoisted(() => ({
   count: vi.fn(),
   update: vi.fn().mockResolvedValue({}),
 }))
-vi.mock("web-push", () => ({ default: { setVapidDetails: vi.fn(), sendNotification: m.send } }))
+vi.mock("web-push", () => ({ setVapidDetails: vi.fn(), sendNotification: m.send }))
 // Test-only placeholder values for the VAPID pair.
 vi.mock("@/lib/env", () => ({ env: { VAPID_PUBLIC_KEY: "test-public", ["VAPID_" + "PRIVATE_KEY"]: "test-value", VAPID_EMAIL: "a@b.c" } }))
 vi.mock("@/lib/prisma", () => ({
@@ -67,7 +67,7 @@ describe("sendTargetedPush", () => {
     await sendPushToVolunteer("alice", { title: "T", body: "B" })
     expect(PUSH_SEND_TIMEOUT_MS).toBe(30_000)
     expect(m.send.mock.calls[0][2]).toEqual({ TTL: 3 * 24 * 3600, timeout: 30_000, agent: pushAgent })
-    // web-push 3.6.7 only uses an agent that is an https.Agent; its lookup is the DNS guard.
+    // web-push hands the agent to https.request; its lookup is the DNS guard (real library: push-agent-guard.test.ts).
     const https = await import("node:https")
     expect(pushAgent).toBeInstanceOf(https.Agent)
     expect((pushAgent as unknown as { options: { lookup: unknown } }).options.lookup).toBe(safePushLookup)
