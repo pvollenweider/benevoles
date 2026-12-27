@@ -3,7 +3,7 @@
 
 import { organizationBlocksSending } from "@/lib/notifications/org-send-guard"
 import https from "node:https"
-import webpush from "web-push"
+import { sendNotification, setVapidDetails } from "web-push"
 import { env } from "./env"
 import { prisma } from "./prisma"
 import { reportError } from "./report-error"
@@ -24,7 +24,7 @@ export const PUSH_SEND_DEADLINE_MS = 60_000
 /**
  * Connections of every push go through this agent (#1041): its lookup refuses a name that
  * resolves to a non-public address, so a stored endpoint cannot reach an internal host, even by
- * changing its DNS answer after it was accepted. web-push 3.6.7 takes it as the `agent` option.
+ * changing its DNS answer after it was accepted. web-push takes it as the `agent` option.
  */
 class BoundedPushAgent extends https.Agent {
   // Each connection is closed at the send deadline or past the answer size cap (push-endpoint.ts).
@@ -64,7 +64,7 @@ function ensureConfigured() {
     ? email
     : `mailto:${email}`
 
-  webpush.setVapidDetails(mailtoEmail, publicKey, privateKey)
+  setVapidDetails(mailtoEmail, publicKey, privateKey)
   configured = true
 }
 
@@ -94,7 +94,7 @@ export async function sendPushToVolunteer(
     subs.map(async (sub) => {
       try {
         await withDeadline(
-          webpush.sendNotification(
+          sendNotification(
             { endpoint: sub.endpoint, keys: { auth: sub.auth, p256dh: sub.p256dh } },
             JSON.stringify(payload),
             { TTL: payload.ttlSeconds ?? DEFAULT_PUSH_TTL_SECONDS, timeout: PUSH_SEND_TIMEOUT_MS, agent: pushAgent }
