@@ -587,7 +587,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
           />
           <label htmlFor="add-outside" className="text-sm text-gray-900">{OUTSIDE_VOLUNTEERING_LABEL}</label>
         </div>
-        <p id="add-outside-hint" className="text-xs text-gray-700">Emploi, stage, service civique : la place est prise, mais ces heures ne comptent pas comme du bénévolat et ne figurent pas sur l&apos;attestation. S&apos;applique à tous les créneaux ajoutés.</p>
+        <p id="add-outside-hint" className="text-xs text-gray-700">Emploi, stage, service civique&nbsp;: la place est prise, mais ces heures ne comptent pas comme du bénévolat et ne figurent pas sur l&apos;attestation. S&apos;applique à tous les créneaux ajoutés.</p>
       </div>
       <div>
         <label htmlFor="add-comment" className="block text-xs font-medium text-gray-600 mb-1">Note</label>

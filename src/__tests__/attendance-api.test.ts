@@ -32,10 +32,10 @@ describe("GET /api/admin/events/[id]/export/attendance", () => {
     const lines = (await res.text()).split("\r\n")
     // « Présent » and « Pointé le » as before; the recorded absence in its own column after them
     // (#1141). `text()` drops the BOM the file starts with.
-    expect(lines[0]).toBe("Prénom;Nom;Email;Téléphone;Poste;Créneau;Date;Début;Fin;Présent;Pointé le;Absence notée;Parti avant la fin")
-    expect(lines[1]).toBe("Alice;Martin;a@x.ch;079 1;Bar;;2026-07-04;10:00;12:00;oui;04.07.2026 10:05;;")
-    expect(lines[2]).toBe("Bob;Durand;;078 2;Bar;Bar soir;2026-07-04;18:00;20:00;non;;;")
-    expect(lines[3]).toBe("Camille;Rochat;camille.rochat@example.org;;Bar;Bar soir;2026-07-04;18:00;20:00;non;;oui;")
+    expect(lines[0]).toBe("Prénom;Nom;Email;Téléphone;Poste;Créneau;Date;Début;Fin;Présent;Pointé le;Absence notée;Parti avant la fin;Hors bénévolat")
+    expect(lines[1]).toBe("Alice;Martin;a@x.ch;079 1;Bar;;2026-07-04;10:00;12:00;oui;04.07.2026 10:05;;;")
+    expect(lines[2]).toBe("Bob;Durand;;078 2;Bar;Bar soir;2026-07-04;18:00;20:00;non;;;;")
+    expect(lines[3]).toBe("Camille;Rochat;camille.rochat@example.org;;Bar;Bar soir;2026-07-04;18:00;20:00;non;;oui;;")
   })
 
   it("returns 404 for an event outside the organization", async () => {

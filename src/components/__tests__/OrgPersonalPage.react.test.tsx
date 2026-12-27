@@ -82,10 +82,12 @@ describe("OrgPersonalPage", () => {
   })
 
   it("tells the person which place is held outside volunteering (#1929), and says nothing otherwise", () => {
-    const { rerender } = render(<OrgPersonalPage token="tok" data={base} />)
+    render(<OrgPersonalPage token="tok" data={base} />)
     expect(screen.queryByText(/Hors bénévolat/)).toBeNull()
-    rerender(<OrgPersonalPage token="tok" data={{ ...base, nextId: null, registrations: [reg({ id: "r1", status: "active", date: "2031-05-02", title: "Fête", outsideVolunteering: true })] }} />)
-    expect(screen.getByText("Hors bénévolat : ces heures ne figurent pas sur ton attestation de bénévolat.")).toBeInTheDocument()
+    cleanup()
+    render(<OrgPersonalPage token="tok" data={{ ...base, nextId: null, registrations: [reg({ id: "r1", status: "active", date: "2031-05-02", title: "Fête", outsideVolunteering: true })] }} />)
+    // In the next-shift card and in the list, like the status.
+    expect(screen.getAllByText("Hors bénévolat : ces heures ne figurent pas sur ton attestation de bénévolat.")).toHaveLength(2)
   })
 
   it("names each cancel button and event link with the spoken date and time, and the event", () => {
