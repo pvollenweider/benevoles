@@ -15,6 +15,7 @@ const reg = (id: string, startTime: string, endTime: string, over: { volunteerId
   id,
   volunteerId: over.volunteerId ?? "vol-1",
   status: "active",
+  outsideVolunteering: false,
   checkedInAt: over.attested === false ? null : new Date(`${over.date ?? DAY}T08:00:00Z`),
   event: { id: over.eventId ?? "event-1", title: over.eventId ?? "Fête" },
   shift: { id: `shift-${id}`, roleName: over.roleName ?? id, label: over.roleName ?? id, date: over.date ?? DAY, startTime, endTime, status: "open" },

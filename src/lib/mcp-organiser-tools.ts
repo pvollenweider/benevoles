@@ -244,7 +244,7 @@ export async function listRegistrations(organizationId: string, eventId: string,
       where,
       orderBy: REGISTRATION_ORDER,
       select: {
-        id: true, status: true, waitingPosition: true, waitingExpiresAt: true, checkedInAt: true, attendanceStatus: true,
+        id: true, status: true, waitingPosition: true, waitingExpiresAt: true, checkedInAt: true, attendanceStatus: true, outsideVolunteering: true,
         shift: { select: { id: true, roleName: true, label: true, date: true, startTime: true, endTime: true } },
         volunteer: { select: { id: true, firstName: true, lastName: true, erasedAt: true } },
       },
@@ -269,6 +269,8 @@ export async function listRegistrations(organizationId: string, eventId: string,
       // A spot offered from the waitlist: taken by the person before this time, or passed to the next one.
       offerExpiresAt: r.status === "offered" ? r.waitingExpiresAt?.toISOString() ?? null : null,
       attendance: r.status === "active" ? ATTENDANCE_LABELS[attendanceStateOf(r)] : null,
+      // An employee, an intern, a civic-service volunteer (#1929): never to be called a volunteer.
+      outsideVolunteering: r.outsideVolunteering,
       shift: { shiftId: r.shift.id, role: r.shift.roleName, label: r.shift.label || null, date: day(r.shift.date), start: r.shift.startTime, end: r.shift.endTime },
     }
   })

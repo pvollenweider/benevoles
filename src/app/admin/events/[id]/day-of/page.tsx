@@ -40,7 +40,7 @@ export default async function DayOfPage({ params, searchParams }: { params: Prom
   // The « Secteur » filter (#1170): the sector's postes only, on this read and on every poll.
   const sector = await loadSectorFilter(ctx.db, id, (await searchParams).secteur)
   if (!sector) notFound()
-  const loaded = await loadDayOf(ctx.db, id, now, sector.shiftWhere)
+  const loaded = await loadDayOf(ctx.db, id, now, sector.shiftWhere, { outsideVolunteering: true })
   if (!loaded) notFound()
   const { event, timeZone, board, today, refreshedAt } = loaded
   // The « Ajouter un besoin » form offers the event's existing postes (#1304): a typed one joins it.

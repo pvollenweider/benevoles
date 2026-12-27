@@ -196,6 +196,7 @@ export default async function RegistrationsPage({
             : null,
           checkedInAt: r.checkedInAt?.toISOString() ?? null,
           attendanceStatus: r.attendanceStatus ?? null,
+          outsideVolunteering: r.outsideVolunteering,
           charterAcceptance: r.charterAcceptedAt
             ? charterAcceptanceLabel({ acceptedAt: r.charterAcceptedAt, hash: r.charterAcceptedHash, currentHash: currentCharterHash, timeZone: orgTimeZone(event.organization) })
             : null,

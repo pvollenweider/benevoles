@@ -43,17 +43,20 @@ export type DayOfLoadedBase = DayOfSnapshot & {
  * `options.registrationWindow: false` leaves the registration window columns out of the query: a
  * front-desk page renders no « Ajouter un besoin » and must not serialise what the day-of GET does
  * not return (#1142).
+ * `options.outsideVolunteering: true` reads the « Hors bénévolat » marker (#1929). Off unless asked:
+ * it tells who holds a paid place, which a front-desk account must never receive.
  */
-export async function loadDayOf(db: OrgScopedPrisma, eventId: string, now: Date, shiftWhere?: { roleName?: { in: string[] } }, options?: { registrationWindow?: true }): Promise<DayOfLoaded | null>
-export async function loadDayOf(db: OrgScopedPrisma, eventId: string, now: Date, shiftWhere: { roleName?: { in: string[] } } | undefined, options: { registrationWindow: false }): Promise<DayOfLoadedBase | null>
+export async function loadDayOf(db: OrgScopedPrisma, eventId: string, now: Date, shiftWhere?: { roleName?: { in: string[] } }, options?: { registrationWindow?: true; outsideVolunteering?: boolean }): Promise<DayOfLoaded | null>
+export async function loadDayOf(db: OrgScopedPrisma, eventId: string, now: Date, shiftWhere: { roleName?: { in: string[] } } | undefined, options: { registrationWindow: false; outsideVolunteering?: false }): Promise<DayOfLoadedBase | null>
 export async function loadDayOf(
   db: OrgScopedPrisma,
   eventId: string,
   now: Date,
   shiftWhere: { roleName?: { in: string[] } } = {},
-  options: { registrationWindow?: boolean } = {},
+  options: { registrationWindow?: boolean; outsideVolunteering?: boolean } = {},
 ): Promise<DayOfLoaded | DayOfLoadedBase | null> {
   const withRegistrationWindow = options.registrationWindow !== false
+  const withOutsideVolunteering = options.outsideVolunteering === true
   const range = dayOfDateRange(now)
   const event = await db.event.findFirst({
     where: { id: eventId },
@@ -71,7 +74,7 @@ export async function loadDayOf(
           // Confirmed people only: check-in and absence apply to them (#399, #1141), as on the registrations list.
           registrations: {
             where: { status: "active" },
-            select: { id: true, phone: true, checkedInAt: true, attendanceStatus: true, volunteer: { select: { firstName: true, lastName: true, phone: true } } },
+            select: { id: true, phone: true, checkedInAt: true, attendanceStatus: true, outsideVolunteering: withOutsideVolunteering, volunteer: { select: { firstName: true, lastName: true, phone: true } } },
           },
         },
       },
@@ -92,6 +95,7 @@ export async function loadDayOf(
         phone: contactPhone(r),
         checkedInAt: r.checkedInAt?.toISOString() ?? null,
         attendanceStatus: r.attendanceStatus ?? null,
+        ...(withOutsideVolunteering ? { outsideVolunteering: r.outsideVolunteering } : {}),
       }))
       .sort((a, b) => a.lastName.localeCompare(b.lastName, "fr") || a.firstName.localeCompare(b.firstName, "fr")),
   }))

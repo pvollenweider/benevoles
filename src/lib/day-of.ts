@@ -31,6 +31,8 @@ export type DayOfPerson = {
   checkedInAt: string | null
   /** "absent" or "left_early" when an organizer recorded it; null otherwise (#1141). */
   attendanceStatus?: string | null
+  /** A place held outside volunteering (#1929). */
+  outsideVolunteering?: boolean
 }
 
 export type DayOfShift = {

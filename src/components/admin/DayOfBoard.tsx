@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 "use client"
 
+import { OUTSIDE_VOLUNTEERING_LABEL } from "@/lib/outside-volunteering"
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react"
 import { announce } from "@/lib/announce"
 import { describeBulkFailure } from "@/lib/form-errors"
@@ -628,7 +629,7 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
                 <li key={p.registrationId} data-registration-id={p.registrationId} className="py-2 flex flex-wrap items-center gap-x-3 gap-y-2">
                   <div className="min-w-0 flex-1 basis-40">
                     <p className="font-medium text-gray-900 break-words">{name}</p>
-                    <p className="text-sm">
+                    <p className="text-sm flex flex-wrap gap-1">
                       {/* Never by colour alone: each of the four states has its word, and a sign for the
                           three recorded ones. « Parti avant la fin » uses the blue pair of « Complet »,
                           never the amber of an absence (a fact, not a fault) nor the red of an error. */}
@@ -636,6 +637,7 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
                       {state === "absent" && <span className="inline-block rounded-full bg-amber-100 text-amber-900 px-2 py-0.5 text-xs font-medium"><span aria-hidden="true">✗ </span>Absent</span>}
                       {state === "left_early" && <span className="inline-block rounded-full bg-blue-100 text-blue-700 px-2 py-0.5 text-xs font-medium"><span aria-hidden="true">→ </span>Parti avant la fin</span>}
                       {state === "expected" && <span className="inline-block rounded-full bg-gray-100 text-gray-600 px-2 py-0.5 text-xs font-medium">Pas encore marqué</span>}
+                      {p.outsideVolunteering && <span className="inline-block rounded-full bg-gray-100 text-gray-700 px-2 py-0.5 text-xs font-medium">{OUTSIDE_VOLUNTEERING_LABEL}</span>}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">

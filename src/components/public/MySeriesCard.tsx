@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react"
 import SeriesHandoverBlock from "./SeriesHandoverBlock"
 import { announce } from "@/lib/announce"
 import { fmtRange } from "@/lib/gantt-utils"
+import { OUTSIDE_VOLUNTEERING_LABEL } from "@/lib/outside-volunteering"
 import { requireTokenPath } from "@/lib/token-path"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { CANCEL_CONTACTS_INTRO, type CancelContact } from "@/lib/cancel-deadline"
@@ -45,7 +46,7 @@ const LIVE = new Set<string>(LIVE_STATUSES)
 const REMINDER_SETTLE_MS = 500
 const liveMine = (d: PageSeriesDate) => !!d.registration?.volunteerIsMine && LIVE.has(d.registration.status)
 
-export default function MySeriesCard({ token, series, open, onToggle, rowId, controlsFor, contactsFor, seriesOf, stopOpen, onStopOpen, onStopKeep, onStopClose = () => {}, onStopped }: {
+export default function MySeriesCard({ token, series, open, onToggle, rowId, controlsFor, contactsFor, seriesOf, isOutsideVolunteering = () => false, stopOpen, onStopOpen, onStopKeep, onStopClose = () => {}, onStopped }: {
   token: string
   series: PageSeries
   /** Whether the dates are unfolded: held by the page, so a refresh keeps it. */
@@ -59,6 +60,8 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
   contactsFor: (registrationId: string) => CancelContact[]
   /** The series a registration belongs to, as the server cancels it on a stop. */
   seriesOf: (registrationId: string) => string | null
+  /** Whether a date is held outside volunteering (#1929), said under it. */
+  isOutsideVolunteering?: (registrationId: string) => boolean
   stopOpen: boolean
   onStopOpen: () => void
   onStopKeep: () => void
@@ -198,6 +201,7 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
           <p className="text-sm text-gray-900 min-w-0">
             <span>{seriesDay(d.day)}</span>
             <span className="block text-xs text-gray-700">{seriesDateState(d)}</span>
+            {reg && liveMine(d) && isOutsideVolunteering(reg.id) && <span className="block text-xs text-gray-700">{OUTSIDE_VOLUNTEERING_LABEL}</span>}
           </p>
           {controls?.trigger}
         </div>

@@ -10,6 +10,7 @@ import { announce } from "@/lib/announce"
 import { focusFirstAvailableNextFrame, isFocusDropped } from "@/lib/focus-return"
 import type { OrgLogo } from "@/lib/org-logo"
 import OrgLogoImage from "@/components/OrgLogoImage"
+import { OUTSIDE_VOLUNTEERING_CERTIFICATE_NOTE } from "@/lib/outside-volunteering"
 
 export const CERTIFICATE_NOTE_MAX = 300
 
@@ -220,7 +221,7 @@ export default function CertificateView({ memberId, memberName, organizationName
         <p className="text-sm text-gray-800">Période : du {fmtDay(period.from)} au {fmtDay(period.to)}.</p>
 
         {summaries.length === 0 ? (
-          <p className="text-sm text-gray-800 mt-4">Aucun créneau confirmé sur cette période.</p>
+          <p className="text-sm text-gray-800 mt-4">Aucun créneau de bénévolat confirmé sur cette période.</p>
         ) : (
           // The table scrolls inside its own region instead of widening the page at 320 px; the
           // print layout keeps the whole table.
@@ -275,6 +276,9 @@ export default function CertificateView({ memberId, memberName, organizationName
         {summaries.length > 0 && parallel && (
           <p className="text-sm text-gray-800 mt-4">Certains créneaux se sont déroulés en même temps (missions assurées en parallèle) : ce temps n&apos;est compté qu&apos;une fois dans les heures.</p>
         )}
+
+        {/* Always there (#1929): shown only when needed, it would disclose a paid place. */}
+        <p className="text-sm text-gray-700 mt-3">{OUTSIDE_VOLUNTEERING_CERTIFICATE_NOTE}</p>
 
         {note.trim() && (
           <div className="mt-4">

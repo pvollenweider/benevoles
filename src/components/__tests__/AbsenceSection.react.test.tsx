@@ -13,6 +13,7 @@ import type { OrgPageData, OrgPageRegistration } from "@/lib/org-personal-page"
 const reg = (id: string, date: string, title: string, over: Partial<OrgPageRegistration> = {}): OrgPageRegistration => ({
   id,
   status: "active",
+  outsideVolunteering: false,
   statusLabel: "Confirmé",
   statusClass: "bg-green-100 text-green-700",
   waitingPosition: null,

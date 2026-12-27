@@ -5,7 +5,7 @@ import { NextResponse } from "next/server"
 import { requireFrontDeskOrOrganizer } from "@/lib/auth-guard"
 import { isFrontDeskBulkAction } from "@/lib/permissions"
 import { adminActor } from "@/lib/event-log"
-import { addSectorLeader, cancelRegistrations, REMOVABLE_STATUSES, resendManagementLinks, setAttendance } from "@/lib/admin-registration-actions"
+import { addSectorLeader, cancelRegistrations, REMOVABLE_STATUSES, resendManagementLinks, setAttendance, setOutsideVolunteering } from "@/lib/admin-registration-actions"
 import { z } from "zod"
 import { registrationToken } from "@/lib/token-vault"
 import { validationError, notFoundResponse } from "@/lib/api-error"
@@ -25,7 +25,7 @@ import { orgTimeZone } from "@/lib/time-zone"
 // lists at this moment (isListedOnDayOfBoard: active registration, shift of the day shown): an id
 // outside the board gets the same 404 as an id of another event, before any write.
 const schema = z.object({
-  action: z.enum(["cancel", "make_leader", "resend_link", "check_in", "undo_check_in", "mark_absent", "undo_absent", "mark_left_early", "undo_left_early"]),
+  action: z.enum(["cancel", "make_leader", "resend_link", "check_in", "undo_check_in", "mark_absent", "undo_absent", "mark_left_early", "undo_left_early", "mark_outside_volunteering", "unmark_outside_volunteering"]),
   registrationIds: z.array(z.string().min(1)).min(1).max(500),
   // Attendance actions only (#1141), optional: registration id → the shift the page showed it
   // on. A registration that has moved to another shift since is not written and comes back as
@@ -110,6 +110,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       // requested registration after the call, including the ones that changed nothing, with
       // `moved` (on another shift than the one acted on) or `gone` (no longer there) when so.
       return NextResponse.json({ done: changedIds.length, changedIds, skipped: ids.length - changedIds.length, results })
+    }
+    // A place held outside volunteering (#1929), or counted again as volunteering. Past shifts
+    // included: a certificate may need correcting afterwards.
+    case "mark_outside_volunteering":
+    case "unmark_outside_volunteering": {
+      const changedIds = await setOutsideVolunteering(db, actor, regs, parsed.data.action === "mark_outside_volunteering")
+      return NextResponse.json({ done: changedIds.length, changedIds, skipped: ids.length - changedIds.length })
     }
     case "resend_link": {
       const active = regs.filter((r) => r.status === "active")

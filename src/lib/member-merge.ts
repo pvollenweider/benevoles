@@ -428,7 +428,7 @@ export interface MergePlan {
   /** Registration ids moving from the absorbed record to the kept one (every status). */
   registrationsToReassign: string[]
   /** Registration ids to set to "cancelled" (the losing side of a same-shift conflict). */
-  registrationsToCancel: { id: string; shiftLabel: string }[]
+  registrationsToCancel: { id: string; shiftLabel: string; keptId: string }[]
   inviteIdsToReassign: string[]
   /** The losing invite of a same-event conflict, deleted outright (its token stops resolving at once). */
   inviteIdsToDelete: string[]
@@ -468,7 +468,7 @@ export function buildMergePlan(input: MemberMergeInput, choices: MemberMergeChoi
     list.push(r)
     byShift.set(r.shiftId, list)
   }
-  const registrationsToCancel: { id: string; shiftLabel: string }[] = []
+  const registrationsToCancel: MergePlan["registrationsToCancel"] = []
   for (const [shiftId, rows] of byShift) {
     if (rows.length < 2) continue
     const choice = choices.registrationConflicts?.[shiftId]
@@ -481,7 +481,7 @@ export function buildMergePlan(input: MemberMergeInput, choices: MemberMergeChoi
       winnerId = [...rows].sort((a, b) => registrationRank(b) - registrationRank(a))[0].id
     }
     for (const r of rows) {
-      if (r.id !== winnerId) registrationsToCancel.push({ id: r.id, shiftLabel: shifts.get(shiftId)?.label ?? shiftId })
+      if (r.id !== winnerId) registrationsToCancel.push({ id: r.id, shiftLabel: shifts.get(shiftId)?.label ?? shiftId, keptId: winnerId })
     }
   }
 

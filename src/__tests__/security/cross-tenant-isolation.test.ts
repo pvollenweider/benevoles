@@ -1660,9 +1660,9 @@ describe("Registrations — cross-tenant isolation", () => {
     expect(prismaMock.registration.update).not.toHaveBeenCalled()
   })
 
-  it("POST /api/admin/events/[id]/registrations/bulk: the absence actions return 404 for an org-B event and write nothing (#1141)", async () => {
+  it("POST /api/admin/events/[id]/registrations/bulk: the absence and outside-volunteering actions return 404 for an org-B event and write nothing (#1141, #1929)", async () => {
     const { POST } = await import("@/app/api/admin/events/[id]/registrations/bulk/route")
-    for (const action of ["mark_absent", "undo_absent"]) {
+    for (const action of ["mark_absent", "undo_absent", "mark_outside_volunteering", "unmark_outside_volunteering"]) {
       const findMany = vi.fn()
       const updateMany = vi.fn()
       setupGuard({ registration: { findMany, updateMany } }) // event.findFirst → null
@@ -1676,9 +1676,9 @@ describe("Registrations — cross-tenant isolation", () => {
     }
   })
 
-  it("POST /api/admin/events/[id]/registrations/bulk: the absence actions return 404 when a selected registration is org-B's, and mark nobody (#1141)", async () => {
+  it("POST /api/admin/events/[id]/registrations/bulk: the absence and outside-volunteering actions return 404 when a selected registration is org-B's, and mark nobody (#1141, #1929)", async () => {
     const { POST } = await import("@/app/api/admin/events/[id]/registrations/bulk/route")
-    for (const action of ["mark_absent", "undo_absent"]) {
+    for (const action of ["mark_absent", "undo_absent", "mark_outside_volunteering", "unmark_outside_volunteering"]) {
       // The scoped client finds org-A's registration only: reg-b is not visible.
       const findMany = vi.fn().mockResolvedValue([{ id: "reg-a", eventId: "evt-a", shiftId: "shift-a", status: "active" }])
       const updateMany = vi.fn()
