@@ -84,9 +84,17 @@ describe.skipIf(!url)("takeReplacementPlace on Postgres (#1927)", () => {
     expect(await s.take(await s.person())).toMatchObject({ ok: true, status: "requested" })
   })
 
-  it("works once registrations are closed: the organiser asked", async () => {
-    const s = await setup({ event: { registrationsOpen: false } })
+  it.each([["registrations are closed", { registrationsOpen: false }], ["the date is beyond the rolling window", { openWeeksAhead: 1 }]])("works when %s: the organiser asked", async (_n, event) => {
+    const s = await setup({ event })
     expect(await s.take(await s.person())).toMatchObject({ ok: true })
+  })
+
+  it("accepts a required phone given at sign-up only, and keeps it on the new place", async () => {
+    const s = await setup({ event: { requirePhone: true } })
+    const v = await s.person()
+    await prisma.registration.updateMany({ where: { volunteerId: v }, data: { phone: "079 000 00 00" } })
+    expect(await s.take(v)).toMatchObject({ ok: true })
+    expect(await prisma.registration.findFirst({ where: { shiftId: s.bar.id }, select: { phone: true } })).toEqual({ phone: "079 000 00 00" })
   })
 
   type Setup = Awaited<ReturnType<typeof setup>>

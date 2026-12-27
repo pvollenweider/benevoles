@@ -27,7 +27,7 @@ import { isVolunteerConventionAsked, resolveCharterText } from "@/lib/volunteer-
  * and not have declared an absence; the shift's waitlist always comes first; and nobody ever lands on
  * a waitlist from here: the place is taken, or it is gone.
  *
- * The event's registration window is not asked: a call is the organiser's own request, most useful
+ * The event's registration dates and rolling window are not asked: a call is the organiser's own request, most useful
  * once registrations are closed. Locks in the usual order: workload, shift, volunteer.
  */
 
@@ -71,7 +71,7 @@ export async function takeReplacementPlace(tx: SignupTx, input: {
 
   let locked
   try {
-    locked = await lockSignupShifts(tx, { eventId, shifts: [{ id: shiftId }], lockIds: [shiftId], shiftShareLink: null, timeZone })
+    locked = await lockSignupShifts(tx, { eventId, shifts: [{ id: shiftId }], lockIds: [shiftId], shiftShareLink: null, timeZone, beyondWindow: true })
   } catch (e) {
     if (e instanceof AssignedOnlyError || e instanceof SignupRefusalError) return refuse("closed")
     throw e
@@ -106,13 +106,15 @@ export async function takeReplacementPlace(tx: SignupTx, input: {
   })
   if (settings.publicStatus !== "published" || !settings.replacementCallsEnabled || settings.personalDataAnonymizedAt) return refuse("closed")
   const agreed = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM "ReplacementPoolMember" WHERE "eventId" = ${eventId} AND "volunteerId" = ${volunteerId} FOR SHARE`
-  const present = await tx.registration.findFirst({ where: { eventId, volunteerId, status: { in: [...LIVE_STATUSES] } }, select: { id: true } })
+  const present = await tx.registration.findFirst({ where: { eventId, volunteerId, status: { in: [...LIVE_STATUSES] } }, orderBy: [{ phone: { sort: "desc", nulls: "last" } }, { id: "asc" }], select: { phone: true } })
   if (agreed.length === 0 || !present) return refuse("not_in_pool")
 
   if (dayInAbsences(dayKey(shift.date), await absenceRanges(tx, volunteerId, shift.date))) return refuse("absent")
   const rule = await memberPosteRefusal(tx, { eventId, shift, member })
   if (rule) return refuse(rule)
-  if (settings.requirePhone && !member.phone?.trim()) return refuse("incomplete")
+  // The number given at sign-up may be on the registration only, not on the member's record.
+  const phone = present.phone?.trim() || null
+  if (settings.requirePhone && !phone && !member.phone?.trim()) return refuse("incomplete")
   const asked = askedQuestions(settings.questions, [shift.roleName])
   if (asked.length > 0) {
     const stored = await tx.questionAnswer.findMany({ where: { eventId, volunteerId }, select: { questionId: true, values: true } })
@@ -155,6 +157,7 @@ export async function takeReplacementPlace(tx: SignupTx, input: {
     data: {
       eventId, shiftId, volunteerId, status,
       source: "replacement_call",
+      phone,
       ...registrationToken.data(input.token),
       charterAcceptedHash: conventionAsked ? charter!.hash : null,
       charterAcceptedAt: conventionAsked ? charter!.at : null,
