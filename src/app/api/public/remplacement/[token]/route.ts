@@ -47,8 +47,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
   // Its own limit: ending the calls never waits on the attempts to take a place.
   if (!(await tokenUseAllowed(token, parsed.data.action === "stop" ? "replacementCallStop" : "replacementCallAccept"))) return tooMany()
   if (parsed.data.action === "stop") {
-    await stopReplacementCalls(token)
-    return json({ stopped: true })
+    return (await stopReplacementCalls(token)) ? json({ stopped: true }) : json({ reason: "not_in_pool" }, 404)
   }
   const outcome = await acceptReplacementCall({ token, conventionHash: parsed.data.conventionHash ?? null, now: new Date() })
   return outcome.ok ? json({ status: outcome.status }) : json({ reason: outcome.reason }, 409)

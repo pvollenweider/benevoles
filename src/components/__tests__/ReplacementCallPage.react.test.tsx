@@ -127,6 +127,14 @@ describe("ReplacementCallPage (#1927)", () => {
     expect(sent()).toEqual({ action: "stop" })
   })
 
+  it("never says the calls are stopped when the link no longer counts", async () => {
+    fetchMock.mockResolvedValue(answer(404, { reason: "not_in_pool" }))
+    show()
+    fireEvent.click(screen.getByRole("button", { name: "Je ne veux plus recevoir ces propositions" }))
+    fireEvent.click(screen.getByRole("button", { name: "Ne plus en recevoir" }))
+    expect(await h1("Ce lien ne marche plus")).toHaveFocus()
+  })
+
   it("keeps the confirmation open while the request to stop is on its way", () => {
     fetchMock.mockReturnValue(new Promise(() => {}))
     show()

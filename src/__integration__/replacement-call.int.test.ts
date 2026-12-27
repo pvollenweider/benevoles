@@ -144,7 +144,7 @@ describe.skipIf(!url)("the link of a replacement call (#1927)", () => {
     const again = await prisma.replacementPoolMember.create({ data: { eventId: s.event.id, volunteerId: c.volunteerId } })
     const spy = vi.spyOn(prisma.replacementCallLink, "findUnique").mockResolvedValue(stale as never)
     expect(await acceptReplacementCall({ token: c.token, conventionHash: null, now: new Date() })).toEqual({ ok: false, reason: "not_in_pool" })
-    await stopReplacementCalls(c.token)
+    expect(await stopReplacementCalls(c.token)).toBe(false)
     spy.mockRestore()
     expect(await s.onBar()).toEqual([])
     expect(await prisma.replacementPoolMember.count({ where: { id: again.id } })).toBe(1)
@@ -152,6 +152,19 @@ describe.skipIf(!url)("the link of a replacement call (#1927)", () => {
     const other = await s.call()
     expect((await regenerateLinks(prisma as unknown as LinkRegenerationDb, { eventId: s.event.id })).counts.replacementCalls).toBe(1)
     expect((await post(other.token)).status).toBe(404)
+  })
+
+  it("waits for a regeneration under way, then leaves the agreement alone", async () => {
+    const s = await setup()
+    const c = await s.call()
+    let stopping: Promise<boolean> = Promise.resolve(true)
+    await prisma.$transaction(async (tx) => {
+      await tx.replacementCallLink.deleteMany({ where: { eventId: s.event.id } })
+      stopping = stopReplacementCalls(c.token)
+      await new Promise((r) => setTimeout(r, 300))
+    })
+    expect(await stopping).toBe(false)
+    expect(await prisma.replacementPoolMember.count({ where: { eventId: s.event.id } })).toBe(1)
   })
 
   it("closes once the shift has started", async () => {

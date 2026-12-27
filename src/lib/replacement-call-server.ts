@@ -163,10 +163,9 @@ export async function acceptReplacementCall(input: { token: string; conventionHa
   return { ok: true, status: taken.status }
 }
 
-/** « Ne plus m'appeler » from a call: ends the agreement this link came from, and every link with it. */
+/** « Ne plus m'appeler » from a call: ends the agreement this link came from, and every link with it. False when the link no longer counts. */
 export async function stopReplacementCalls(token: string): Promise<boolean> {
   const link = await readLink(token)
   if (!link) return false
-  await leaveReplacementPool({ eventId: link.eventId, volunteerId: link.poolMember.volunteerId, callId: link.id })
-  return true
+  return leaveReplacementPool({ eventId: link.eventId, volunteerId: link.poolMember.volunteerId, callId: link.id })
 }

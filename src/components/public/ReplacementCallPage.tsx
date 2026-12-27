@@ -94,8 +94,8 @@ export default function ReplacementCallPage({ token, state, details, contact, si
     setBusy("stop")
     const data = await post({ action: "stop" }, (text) => announce(setStopError, text))
     setBusy(null)
-    // A link already gone means the calls have already ended.
-    if (data) show("stopped")
+    // « Stopped » only when the server did it: a dead link may leave the agreement in place.
+    if (data) show(data.stopped ? "stopped" : "gone")
   }
 
   function tick(on: boolean) {
