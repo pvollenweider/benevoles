@@ -19,7 +19,7 @@ import { teamNoteWhen } from "@/lib/team-notes"
 const COPY = {
   mine: {
     title: "Tâches de mes créneaux",
-    intro: "La liste est commune à toute l'équipe du créneau. Tes coches sont enregistrées tout de suite, sans ton nom.",
+    intro: "La liste est commune à toute l'équipe du créneau. Tes coches sont enregistrées tout de suite.",
     retry: "Réessaie.",
   },
   team: {
