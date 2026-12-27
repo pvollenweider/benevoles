@@ -54,7 +54,7 @@ export default async function DayOfPage({ params, searchParams }: { params: Prom
   const base = `/admin/events/${event.id}`
   // Notes between teams (#1928): shown while the setting is on, and as long as some are left to delete.
   const [notesSetting, teamNotes, postes] = await Promise.all([
-    ctx.db.event.findFirst({ where: { id }, select: { teamNotesEnabled: true } }),
+    ctx.db.event.findFirst({ where: { id }, select: { teamNotesEnabled: true, organization: { select: { name: true } } } }),
     loadAdminTeamNotes(ctx.db, id, sector.shiftWhere, now),
     noteablePostes(ctx.db, id, sector.shiftWhere, now),
   ])
@@ -113,7 +113,7 @@ export default async function DayOfPage({ params, searchParams }: { params: Prom
       <ShiftTaskLists key={`tasks-${sectorValue}`} url={withSectorFilter(`/api/admin/events/${event.id}/tasks`, sector.filter)} voice="team" timeZone={timeZone} />
 
       {(notesSetting?.teamNotesEnabled || teamNotes.length > 0) && (
-        <TeamNotesPanel eventId={event.id} initialNotes={teamNotes} timeZone={timeZone} postes={notesSetting?.teamNotesEnabled ? postes : null} />
+        <TeamNotesPanel eventId={event.id} orgName={notesSetting?.organization.name ?? ""} initialNotes={teamNotes} timeZone={timeZone} postes={notesSetting?.teamNotesEnabled ? postes : null} />
       )}
 
       {owner && <FrontDeskAccessPanel eventId={event.id} initialAccesses={frontDeskAccesses} />}

@@ -105,10 +105,10 @@ describe.skipIf(!url)("notes between teams on Postgres (#1928)", () => {
     const sent = await Promise.all([addPosteNote(eventId, input, now), addPosteNote(eventId, input, now)])
     expect(sent.map((r) => r.status).sort()).toEqual(["created", "repeated"])
     const seen = await (await call("Autre", "GET")).json()
-    expect(seen.roles[0].notes).toMatchObject([{ text: "Chambre froide réparée.", author: "L'organisation", mine: false }])
+    expect(seen.roles[0].notes).toMatchObject([{ text: "Chambre froide réparée.", author: tag, mine: false }])
     expect(JSON.stringify(await (await call("Marc", "GET")).json())).not.toContain("Chambre froide")
     const { id } = await prisma.posteNote.findFirstOrThrow({ where: { eventId } })
-    expect(await loadAdminTeamNotes(db, eventId, { roleName: { in: ["Bar"] } }, now)).toMatchObject([{ id, byOrganisation: true }])
+    expect(await loadAdminTeamNotes(db, eventId, { roleName: { in: ["Bar"] } }, now)).toMatchObject([{ id, author: tag, byOrganisation: true }])
     // Nobody's link deletes it, and only its organisation reads or deletes it.
     expect((await call("Autre", "DELETE", { noteId: id })).status).toBe(404)
     expect(await readPosteNote(getOrgClient("another-org"), eventId, id, now)).toBeNull()

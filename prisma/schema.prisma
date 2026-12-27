@@ -1161,7 +1161,7 @@ model TeamNote {
 }
 
 // A short note the organisation shows to the team of a poste (#1928), beside the notes of the teams.
-// Hangs on the poste's name, which a rename carries; names nobody: signed « L'organisation ». Deleted
+// Hangs on the poste's name, which a rename carries; names nobody: signed with the association's name. Deleted
 // after RETENTION_DAYS.teamNote, with its poste, or by the organisers at any time.
 model PosteNote {
   id        String   @id @default(cuid())

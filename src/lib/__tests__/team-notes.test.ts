@@ -73,6 +73,6 @@ describe("« Envoyer par email » on a note of the organisation", () => {
   it("says when the poste or the note is gone, and never makes a subject too long", () => {
     expect(noteMessage(note, ["Accueil"], 120)).toMatchObject({ posteGone: true })
     expect(noteMessage(null, ["Bar"], 120)).toEqual({ gone: true })
-    expect(noteMessage({ ...note, roleName: "x".repeat(120) }, [], 120)).toMatchObject({ subject: "Un mot de l'organisation" })
+    expect(noteMessage({ ...note, roleName: "x".repeat(120) }, [], 120)).toMatchObject({ subject: "Info pour l'équipe" })
   })
 })

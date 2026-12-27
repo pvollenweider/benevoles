@@ -63,7 +63,7 @@ Pour les activer, ouvrez l'onglet **Paramètres** de l'événement, page **Infor
 - **Qui écrit** : un bénévole confirmé, dès le début de son créneau et jusqu'à 7 jours après.
 - **Vous** les lisez en bas de la page **Jour J**, par poste, et pouvez en supprimer un à tout moment.
 
-Vous pouvez aussi écrire à l'équipe d'un poste, par exemple « La chambre froide est réparée » : **Écrire un mot à un poste**, choisissez le poste, puis **Afficher ce mot**. L'équipe le lit sur sa page, signé « L'organisation ».
+Vous pouvez aussi écrire à l'équipe d'un poste, par exemple « La chambre froide est réparée » : **Écrire un mot à un poste**, choisissez le poste, puis **Afficher ce mot**. L'équipe le lit sur sa page, signé du nom de votre association, tel qu'il figure dans vos paramètres.
 
 Chaque mot est effacé après 90 jours. Aucun email ne part tout seul : les mots se lisent quand on vient. Le journal de l'événement note qui affiche ou supprime un mot, jamais le texte.
 

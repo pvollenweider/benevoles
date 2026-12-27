@@ -5,7 +5,7 @@
 
 import { registrantForms, type RegistrantWord } from "./registrant-word"
 import { RETENTION_DAYS } from "./retention"
-import { ORGANISATION_SIGNATURE, TEAM_NOTE_ACCESS_DAYS, TEAM_NOTE_MAX, type TeamNoteProblem } from "./team-notes"
+import { TEAM_NOTE_ACCESS_DAYS, TEAM_NOTE_MAX, type TeamNoteProblem } from "./team-notes"
 
 export const TEAM_NOTES_TITLE = "Les mots de l'équipe"
 export const TEAM_NOTES_INTRO = "Une info pratique à partager entre les équipes d'un même poste. Toutes les personnes confirmées sur le poste et les organisateurs peuvent lire ces mots."
@@ -35,7 +35,7 @@ export const TEAM_NOTES_ADMIN_INTRO = `Ce que les bénévoles d'un poste se lais
 /** The organisation's note to a poste, from « Jour J ». */
 export const POSTE_NOTE_OPEN = "Écrire un mot à un poste"
 export const POSTE_NOTE_LABEL = "Votre mot"
-export const POSTE_NOTE_HINT = `Signé « ${ORGANISATION_SIGNATURE} ». L'équipe du poste le lit sur sa page « Mes inscriptions » ; aucun email ne part.`
+export const posteNoteHint = (orgName: string) => `Signé « ${orgName} ». L'équipe du poste le lit sur sa page « Mes inscriptions » ; aucun email ne part.`
 export const POSTE_NOTE_SUBMIT = "Afficher ce mot"
 export const POSTE_NOTE_RESUME = "Reprendre votre mot"
 export const POSTE_NOTE_FAILED = "Ce mot n'a pas pu être enregistré. Il est toujours dans le champ : réessayez."

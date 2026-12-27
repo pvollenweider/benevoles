@@ -91,7 +91,7 @@ describe("TeamNotesPanel", () => {
     const f = vi.fn(async () => json({ success: true }))
     vi.stubGlobal("fetch", f)
     const n = (id: string, roleName: string) => ({ id, roleName, text: `mot ${id}`, author: "Léa Roy", createdAt: "2027-01-05T13:05:00Z", byOrganisation: false })
-    render(<TeamNotesPanel eventId="evt" initialNotes={[n("1", "Bar"), n("2", "Accueil")]} timeZone="Europe/Zurich" />)
+    render(<TeamNotesPanel eventId="evt" orgName="Les Amis du Château" initialNotes={[n("1", "Bar"), n("2", "Accueil")]} timeZone="Europe/Zurich" />)
     expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Bar", "Accueil"])
     const first = screen.getAllByRole("listitem")[0]
     fireEvent.click(within(first).getByRole("button", { name: /Supprimer le mot de Léa Roy/ }))
@@ -102,14 +102,14 @@ describe("TeamNotesPanel", () => {
     expect(screen.getByRole("button", { name: /Supprimer/ })).toHaveFocus()
   })
 
-  const ours = { id: "9", roleName: "Bar", text: "Chambre froide réparée", author: "L'organisation", createdAt: "2027-01-06T13:05:00Z", byOrganisation: true }
+  const ours = { id: "9", roleName: "Bar", text: "Chambre froide réparée", author: "Les Amis du Château", createdAt: "2027-01-06T13:05:00Z", byOrganisation: true }
   const theirs = { id: "1", roleName: "Bar", text: "Plus de lait", author: "Léa Roy", createdAt: "2027-01-05T13:05:00Z", byOrganisation: false }
-  const panel = (postes: string[] | null, notes = [theirs]) => <TeamNotesPanel eventId="evt" initialNotes={notes} timeZone="Europe/Zurich" postes={postes} />
+  const panel = (postes: string[] | null, notes = [theirs]) => <TeamNotesPanel eventId="evt" orgName="Les Amis du Château" initialNotes={notes} timeZone="Europe/Zurich" postes={postes} />
 
   it("offers the email on the organisation's notes only, by the note's id, and nothing while the setting is off", () => {
     const { rerender } = render(panel(["Bar"], [ours, theirs]))
     expect(screen.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["/admin/events/evt/message?mot=9#message-write"])
-    expect(screen.getByRole("link")).toHaveAccessibleName("Envoyer par email le mot de l'organisation, mercredi 6 janvier à 14h05, poste Bar")
+    expect(screen.getByRole("link")).toHaveAccessibleName("Envoyer par email votre mot, mercredi 6 janvier à 14h05, poste Bar")
     rerender(panel(null, [ours, theirs]))
     expect(screen.queryByRole("link")).not.toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Écrire un mot à un poste" })).not.toBeInTheDocument()
@@ -124,6 +124,7 @@ describe("TeamNotesPanel", () => {
     const poste = screen.getByRole("combobox", { name: "Poste" })
     expect(poste).toHaveFocus()
     expect(poste).toHaveValue("")
+    expect(screen.getByRole("textbox", { name: "Votre mot" })).toHaveAccessibleDescription(/Signé « Les Amis du Château »/)
     fireEvent.change(screen.getByRole("textbox", { name: "Votre mot" }), { target: { value: "Chambre froide réparée" } })
     fireEvent.click(screen.getByRole("button", { name: "Afficher ce mot" }))
     await waitFor(() => expect(poste).toHaveAccessibleDescription("Choisissez le poste."))

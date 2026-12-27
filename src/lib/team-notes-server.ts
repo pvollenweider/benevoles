@@ -7,7 +7,7 @@ import type { OrgScopedPrisma } from "./prisma-org"
 import { daysAgo, RETENTION_DAYS } from "./retention"
 import { isKnownMinor } from "./shift-roster"
 import {
-  cleanTeamNote, newestNotes, ORGANISATION_SIGNATURE, TEAM_NOTE_ACCESS_DAYS, TEAM_NOTES_SHOWN, teamNoteRoles,
+  cleanTeamNote, newestNotes, TEAM_NOTE_ACCESS_DAYS, TEAM_NOTES_SHOWN, teamNoteRoles,
   type AdminTeamNote, type TeamNoteRole, type TeamNotesData, type TeamNoteView,
 } from "./team-notes"
 
@@ -28,6 +28,9 @@ export type TeamNoteHolder = {
 
 /** The same note sent twice (double tap, retry after a lost answer) is one note. */
 const REPEAT_MS = 10 * 60 * 1000
+
+/** An organisers' note, signed with the current name of their association: never a generic word. */
+const POSTE_NOTE_SELECT = { id: true, roleName: true, text: true, createdAt: true, event: { select: { organization: { select: { name: true } } } } } as const
 
 /** Newest first; the id settles two notes of the same instant. */
 const NEWEST = [{ createdAt: "desc" as const }, { id: "desc" as const }]
@@ -62,7 +65,7 @@ export async function readTeamNotes(h: TeamNoteHolder, now: Date): Promise<TeamN
       select: { id: true, text: true, createdAt: true, volunteerId: true, volunteer: { select: { firstName: true, birthDate: true } } },
       ...latest,
     }),
-    prisma.posteNote.findMany({ where: { eventId: h.eventId, roleName: role.roleName, createdAt }, select: { id: true, text: true, createdAt: true }, ...latest }),
+    prisma.posteNote.findMany({ where: { eventId: h.eventId, roleName: role.roleName, createdAt }, select: POSTE_NOTE_SELECT, ...latest }),
   ])))
   return {
     available: true,
@@ -74,7 +77,7 @@ export async function readTeamNotes(h: TeamNoteHolder, now: Date): Promise<TeamN
           id: n.id, text: n.text, createdAt: n.createdAt.toISOString(), mine: n.volunteerId === h.volunteerId,
           author: signature(n.volunteer, h.event.startDate),
         })),
-        notes[i][1].map((n) => ({ id: n.id, text: n.text, createdAt: n.createdAt.toISOString(), mine: false, author: ORGANISATION_SIGNATURE })),
+        notes[i][1].map((n) => ({ id: n.id, text: n.text, createdAt: n.createdAt.toISOString(), mine: false, author: n.event.organization.name })),
         TEAM_NOTES_SHOWN,
       ),
     })),
@@ -132,9 +135,8 @@ export async function loadAdminTeamNotes(db: OrgScopedPrisma, eventId: string, s
   )
 }
 
-const POSTE_NOTE_SELECT = { id: true, roleName: true, text: true, createdAt: true } as const
-const organisationNote = (n: { id: string; roleName: string; text: string; createdAt: Date }): AdminTeamNote =>
-  ({ id: n.id, roleName: n.roleName, text: n.text, createdAt: n.createdAt.toISOString(), author: ORGANISATION_SIGNATURE, byOrganisation: true })
+const organisationNote = (n: { id: string; roleName: string; text: string; createdAt: Date; event: { organization: { name: string } } }): AdminTeamNote =>
+  ({ id: n.id, roleName: n.roleName, text: n.text, createdAt: n.createdAt.toISOString(), author: n.event.organization.name, byOrganisation: true })
 
 /** The shifts whose people may still read; two days of margin for the zone and a night shift. */
 const readableShifts = (now: Date) => ({ status: { not: "cancelled" }, date: { gte: daysAgo(now, TEAM_NOTE_ACCESS_DAYS + 2) } })

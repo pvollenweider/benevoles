@@ -9,7 +9,7 @@
  * than TEAM_NOTE_ACCESS_DAYS, and the organisers. Never the public page, never the whole
  * organisation. Who writes: the same volunteer once their shift has started, from that shift.
  * Read when you come: nothing is ever sent. The organisers can also show a note to a poste, signed
- * « L'organisation » and naming nobody (PosteNote), and reuse that text in an email they send
+ * with the name of their association and naming nobody (PosteNote), and reuse that text in an email they send
  * themselves; a volunteer's note never offers it. The author and the organisers can delete a note; every
  * note goes after RETENTION_DAYS.teamNote (src/lib/retention.ts).
  *
@@ -68,9 +68,6 @@ export const TEAM_NOTE_ERRORS: Record<TeamNoteProblem, string> = {
   too_long: `Ton mot est trop long : ${TEAM_NOTE_MAX} caractères au plus.`,
 }
 
-/** How a note of the organisers is signed, on both sides. */
-export const ORGANISATION_SIGNATURE = "L'organisation"
-
 /** One note as the volunteer's page shows it; `author` null: not named (under 18). */
 export type TeamNoteView = { id: string; text: string; author: string | null; createdAt: string; mine: boolean }
 export type TeamNotesRoleView = TeamNoteRole & { notes: TeamNoteView[] }
@@ -97,7 +94,7 @@ export function noteMessage(note: { roleName: string; text: string } | null, rol
   const named = `Info pour le poste « ${note.roleName} »`
   return {
     gone: false, roleName: note.roleName, message: note.text, posteGone: !roles.includes(note.roleName),
-    subject: named.length > subjectMax ? "Un mot de l'organisation" : named,
+    subject: named.length > subjectMax ? "Info pour l'équipe" : named,
   }
 }
 

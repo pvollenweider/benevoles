@@ -20,8 +20,10 @@ const byId = (id: string) => () => document.getElementById(id)
 const deleteId = (noteId: string) => `admin-team-note-delete-${noteId}`
 const BUTTON = "min-h-11 rounded-xl px-4 py-2 text-sm font-medium aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
 
-export default function TeamNotesPanel({ eventId, initialNotes, timeZone, postes = null }: {
+export default function TeamNotesPanel({ eventId, orgName, initialNotes, timeZone, postes = null }: {
   eventId: string
+  /** Signs the organisers' notes. */
+  orgName: string
   initialNotes: AdminTeamNote[]
   timeZone: string
   /** The postes one can write to; null while the setting is off: the notes left can only be deleted. */
@@ -96,7 +98,7 @@ export default function TeamNotesPanel({ eventId, initialNotes, timeZone, postes
       <p className="text-sm text-gray-700">{TEAM_NOTES_ADMIN_INTRO}</p>
       <p role="status" className={status && status !== DELETING ? "text-sm text-green-800" : "sr-only"}>{status}</p>
       <p role="alert" className={error ? "text-sm text-red-800" : "sr-only"}>{error}</p>
-      {postes && <OrganisationNoteForm eventId={eventId} postes={postes} onShown={shown} />}
+      {postes && <OrganisationNoteForm eventId={eventId} orgName={orgName} postes={postes} onShown={shown} />}
       {groups.length === 0 && <p className="text-sm text-gray-700">{TEAM_NOTES_EMPTY}</p>}
       {groups.map((g) => (
         <div key={g.roleName} className="space-y-2">
@@ -119,12 +121,12 @@ export default function TeamNotesPanel({ eventId, initialNotes, timeZone, postes
                       onClick={() => { if (busy) return; setConfirming(note.id); setFocusRequest({ candidates: [byId(`admin-team-note-keep-${note.id}`)] }) }}
                       className="-ml-2 min-h-11 rounded-xl px-2 text-sm font-medium text-red-700 underline underline-offset-2 hover:text-red-800 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
                     >
-                      Supprimer{" "}<span className="sr-only">{note.byOrganisation ? "le mot de l'organisation" : `le mot de ${note.author}`}, {when}, poste {g.roleName}</span>
+                      Supprimer{" "}<span className="sr-only">{note.byOrganisation ? "votre mot" : `le mot de ${note.author}`}, {when}, poste {g.roleName}</span>
                     </button>
                     {postes && note.byOrganisation && (
                       // A full load, not a client navigation: the form takes the focus on its notice.
                       <a href={noteMessageHref(eventId, note.id)} className="-ml-2 inline-flex min-h-11 items-center rounded-xl px-2 text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                        <span>Envoyer par email{" "}<span className="sr-only">le mot de l&apos;organisation, {when}, poste {g.roleName}</span></span>
+                        <span>Envoyer par email{" "}<span className="sr-only">votre mot, {when}, poste {g.roleName}</span></span>
                       </a>
                     )}
                   </div>

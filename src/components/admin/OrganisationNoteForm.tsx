@@ -9,7 +9,7 @@ import { announce } from "@/lib/announce"
 import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/focus-return"
 import { TEAM_NOTE_MAX, teamNoteProblem, type AdminTeamNote } from "@/lib/team-notes"
 import {
-  POSTE_NOTE_ERRORS, POSTE_NOTE_FAILED, POSTE_NOTE_HINT, POSTE_NOTE_LABEL, POSTE_NOTE_OPEN, POSTE_NOTE_RESUME, POSTE_NOTE_SUBMIT, posteNoteShown,
+  POSTE_NOTE_ERRORS, POSTE_NOTE_FAILED, POSTE_NOTE_LABEL, POSTE_NOTE_OPEN, POSTE_NOTE_RESUME, POSTE_NOTE_SUBMIT, posteNoteHint, posteNoteShown,
 } from "@/lib/team-notes-copy"
 
 /**
@@ -29,7 +29,7 @@ const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outli
 const SECONDARY = `min-h-11 rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-50 aria-disabled:opacity-50 ${FOCUS}`
 const FIELD = `block w-full min-w-0 rounded-lg border border-gray-500 bg-white px-3 py-2 text-base text-gray-900 ${FOCUS}`
 
-export default function OrganisationNoteForm({ eventId, postes, onShown }: { eventId: string; postes: string[]; onShown: (note: AdminTeamNote) => void }) {
+export default function OrganisationNoteForm({ eventId, orgName, postes, onShown }: { eventId: string; orgName: string; postes: string[]; onShown: (note: AdminTeamNote) => void }) {
   const [open, setOpen] = useState(false)
   const [chosen, setChosen] = useState("")
   const [text, setText] = useState("")
@@ -136,7 +136,7 @@ export default function OrganisationNoteForm({ eventId, postes, onShown }: { eve
               className={FIELD}
             />
             <p id={`${TEXT}-error`} role="alert" className={errors.text ? "text-sm text-red-800" : "sr-only"}>{errors.text ?? ""}</p>
-            <p id={`${TEXT}-hint`} className="text-xs text-gray-700">{POSTE_NOTE_HINT} {text.length}/{TEAM_NOTE_MAX} caractères.</p>
+            <p id={`${TEXT}-hint`} className="text-xs text-gray-700">{posteNoteHint(orgName)} {text.length}/{TEAM_NOTE_MAX} caractères.</p>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
             <button type="submit" aria-disabled={busy || undefined} className={`min-h-11 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 aria-disabled:opacity-50 ${FOCUS}`}>{busy ? SENDING : POSTE_NOTE_SUBMIT}</button>

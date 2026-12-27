@@ -11,7 +11,7 @@ import { POSTE_NOTE_ERRORS } from "@/lib/team-notes-copy"
 import { addPosteNote } from "@/lib/team-notes-server"
 
 /**
- * An organiser shows a note to the team of a poste (#1928), signed « L'organisation ». Nothing is
+ * An organiser shows a note to the team of a poste (#1928), signed with the association's name. Nothing is
  * sent. The event log keeps the poste, never the text.
  */
 
