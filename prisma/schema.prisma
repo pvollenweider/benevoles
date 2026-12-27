@@ -1342,6 +1342,10 @@ model Registration {
   // The series this date belongs to (#1921), null for a registration taken on its own. A date
   // produced by the series, or a registration the person already held that the series linked.
   seriesId             String?
+  // A place held outside volunteering (#1929): employee, intern, civic service. Set by the
+  // organisation only. The place counts in the shift's capacity and in attendance, never in
+  // volunteer hours, certificates or volunteer statistics (registrationCounts, volunteer-hours.ts).
+  outsideVolunteering  Boolean   @default(false)
   createdAt            DateTime  @default(now())
   updatedAt            DateTime  @updatedAt
 

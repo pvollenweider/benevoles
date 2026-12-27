@@ -62,6 +62,7 @@ export const loadOrgPage = cache(async (token: string): Promise<OrgPageLoaded> =
       status: true,
       waitingPosition: true,
       waitingExpiresAt: true,
+      outsideVolunteering: true,
       shift: { select: { id: true, roleName: true, label: true, date: true, startTime: true, endTime: true } },
       event: { select: { id: true, title: true, slug: true, publicStatus: true, cancelDeadlineDays: true, cancelDeadlineHours: true } },
     },

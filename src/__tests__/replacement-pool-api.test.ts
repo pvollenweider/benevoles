@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
  */
 
 const m = vi.hoisted(() => ({
-  findRegistration: vi.fn(), count: vi.fn(), createMany: vi.fn(), deleteMany: vi.fn(), lockEvent: vi.fn(), lockMember: vi.fn(), log: vi.fn(),
+  findRegistration: vi.fn(), count: vi.fn(), createMany: vi.fn(), deleteMany: vi.fn(), lockEvent: vi.fn(), lockMember: vi.fn(), log: vi.fn(), countRegistration: vi.fn(),
   blocked: vi.fn(), miss: vi.fn(), allowed: vi.fn(),
 }))
 vi.mock("@/lib/prisma", () => ({
@@ -20,6 +20,7 @@ vi.mock("@/lib/prisma", () => ({
       $queryRaw: (q: TemplateStringsArray) => (q.join("").includes('"Event"') ? m.lockEvent() : m.lockMember()),
       replacementPoolMember: { createMany: m.createMany, deleteMany: m.deleteMany },
       eventLog: { create: m.log },
+      registration: { count: m.countRegistration },
     }),
   },
 }))
@@ -40,6 +41,7 @@ beforeEach(() => {
   m.count.mockResolvedValue(0)
   m.lockEvent.mockResolvedValue([{ id: who.eventId }])
   m.lockMember.mockResolvedValue([{ id: who.volunteerId }])
+  m.countRegistration.mockResolvedValue(1)
   m.createMany.mockResolvedValue({ count: 1 })
   m.deleteMany.mockResolvedValue({ count: 1 })
 })
@@ -69,6 +71,7 @@ describe("replacement pool of a personal link", () => {
   it.each([
     ["the event doesn't offer it", () => m.findRegistration.mockResolvedValue(row({ replacementCallsEnabled: false }))],
     ["the option was turned off or the event anonymised meanwhile", () => m.lockEvent.mockResolvedValue([])],
+    ["the link was replaced meanwhile", () => m.countRegistration.mockResolvedValue(0)],
     ["the member was erased or merged meanwhile", () => m.lockMember.mockResolvedValue([])],
   ])("refuses to agree when %s", async (_name, set) => {
     set()

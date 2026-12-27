@@ -12,7 +12,7 @@ let n = 0
 function reg(volunteerId: string, event: ReportEvent, day: string, start: string, end: string, over: Partial<HourRegistration> & { shiftId?: string; cancelledShift?: boolean } = {}): HourRegistration {
   n++
   return {
-    id: `r${n}`, volunteerId, status: over.status ?? "active", checkedInAt: over.checkedInAt ?? null, attendanceStatus: over.attendanceStatus ?? null,
+    id: `r${n}`, volunteerId, status: over.status ?? "active", checkedInAt: over.checkedInAt ?? null, attendanceStatus: over.attendanceStatus ?? null, outsideVolunteering: false,
     shift: { id: over.shiftId ?? `s${n}`, roleName: "Bar", label: "Bar", date: day, startTime: start, endTime: end, status: over.cancelledShift ? "cancelled" : "open" },
     event: { id: event.id, title: event.title },
   }

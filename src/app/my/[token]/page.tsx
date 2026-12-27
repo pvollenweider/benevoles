@@ -23,6 +23,7 @@ import { writeStored } from "@/lib/device-storage"
 import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/focus-return"
 import MissionBriefCard from "@/components/public/MissionBriefCard"
 import CalendarSubscribeCard from "@/components/public/CalendarSubscribeCard"
+import { OUTSIDE_VOLUNTEERING_PERSON_NOTE } from "@/lib/outside-volunteering"
 import { calendarCard, type CalendarFeedUrls } from "@/lib/calendar-card-copy"
 import MyAnswersCard from "@/components/public/MyAnswersCard"
 import ShiftRosterCard, { type RosterData } from "@/components/public/ShiftRosterCard"
@@ -76,6 +77,8 @@ type RegistrationItem = {
   selfCancel?: { allowed: boolean; deadline?: string | null; reason?: SelfCancelReason; /** The server's refusal (409), shown in place of the reason. */ refused?: string }
   /** The series this date belongs to (#1921): shown in the series card, not as a card of its own. */
   seriesId?: string | null
+  /** Held outside volunteering (#1929): said to the person, who can report a mistake. */
+  outsideVolunteering?: boolean
   shift: ShiftRef
 }
 
@@ -634,6 +637,7 @@ export default function MyRegistrationPage() {
                 return reg ? cancelContacts(reg.shift, data.contactEmail) : []
               }}
               stopOpen={stopOpenFor === s.id}
+              isOutsideVolunteering={(regId) => data.registrations.find((r) => r.id === regId)?.outsideVolunteering ?? false}
               seriesOf={(regId) => data.registrations.find((r) => r.id === regId)?.seriesId ?? null}
               onStopOpen={() => {
                 setStopOpenFor(s.id)
@@ -667,6 +671,7 @@ export default function MyRegistrationPage() {
                       {waitlistLabel(reg) && <span className="ml-2 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">{waitlistLabel(reg)}</span>}
                     </p>
                     <p className="text-xs text-gray-500 mt-0.5">{date} · {fmtRange(reg.shift.startTime, reg.shift.endTime)}</p>
+                    {reg.outsideVolunteering && <p className="text-xs text-gray-700 mt-1">{OUTSIDE_VOLUNTEERING_PERSON_NOTE}</p>}
                     {reg.status === "offered" && (
                       <p className="text-xs text-amber-900 mt-1">
                         {offerDeadline(reg.waitingExpiresAt, data.timeZone ?? APP_TIME_ZONE)}{" "}

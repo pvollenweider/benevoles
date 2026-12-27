@@ -134,6 +134,7 @@ En savoir plus : [assistants IA](../guide/assistants-ia.md).
 
 - **Le bilan** compte les bénévoles distincts, nouveaux et de retour, les heures prévues et celles attestées par une présence, les participations terminées avant la fin, le remplissage par poste et les créneaux restés incomplets. Il existe aussi en résumé imprimable.
 - **Une attestation de bénévolat** imprimable pour un membre et une période, avec ses événements, ses postes et ses heures ; deux créneaux tenus en même temps n'y comptent qu'une fois, et une participation terminée avant la fin est comptée à part, sans heures inventées.
+- **Des équipes mixtes** : la place d'un salarié, d'un stagiaire ou d'une personne en service civique se marque « Hors bénévolat ». Elle compte dans l'effectif du créneau, jamais dans les heures de bénévolat ni sur l'attestation.
 - **Les heures par bénévole** sur une période, dans un fichier CSV, pour le rapport annuel.
 - **Le bilan de l'année, événement par événement** : une ligne par action avec ses bénévoles, ses créneaux et ses heures, puis le total de la période, à imprimer ou à télécharger pour votre rapport d'activité.
 - **La valeur du travail bénévole**, si vous le souhaitez : avec le taux horaire choisi par votre association, le bilan, le bilan de l'année et le fichier des heures donnent une estimation en francs ou en euros, utile pour un dossier de subvention ou les comptes annuels.

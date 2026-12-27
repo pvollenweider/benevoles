@@ -31,6 +31,8 @@ export type ActivitySources = {
     /** "absent" or "left_early" with the instant it was recorded (#1141); both null or missing otherwise. */
     attendanceStatus?: string | null
     attendanceAt?: Date | null
+    /** A place held outside volunteering (#1929). */
+    outsideVolunteering?: boolean
     shift: { roleName: string; label: string; date: Date }
     event: { id: string; title: string }
   }[]
@@ -108,7 +110,7 @@ export function memberTimeline(s: ActivitySources): ActivityFact[] {
     const base = { eventId: r.event.id, eventTitle: r.event.title }
     const name = shiftName(r.shift)
     if (r.status === "waiting" || r.status === "offered") facts.push({ at: r.createdAt, kind: "waitlisted", text: `En liste d'attente : ${name}`, ...base })
-    else facts.push({ at: r.createdAt, kind: "registered", text: `Inscrit : ${name}`, ...base })
+    else facts.push({ at: r.createdAt, kind: "registered", text: `Inscrit${r.outsideVolunteering ? " (hors bénévolat)" : ""} : ${name}`, ...base })
     if (r.status === "cancelled") facts.push({ at: r.updatedAt, kind: "cancelled", text: `Inscription annulée : ${name}`, ...base })
     if (r.checkedInAt) facts.push({ at: r.checkedInAt, kind: "present", text: `Présent : ${name}`, ...base })
     const attendance = attendanceStateOf(r)

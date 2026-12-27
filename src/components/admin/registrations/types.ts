@@ -29,6 +29,8 @@ export type Registration = {
   checkedInAt?: string | null
   /** "absent" when an organizer recorded that the person did not come (#1141); null otherwise. */
   attendanceStatus?: string | null
+  /** A place held outside volunteering (#1929): out of the hours and of the certificate. */
+  outsideVolunteering?: boolean
   /** Proof of acceptance of the volunteer convention (#569): null for an "admin_manual"
    * registration (no volunteer consent was given there), or when no convention was asked (#1468),
    * see src/lib/charter-hash.ts. */
@@ -43,9 +45,11 @@ export type AddFormValues = { volunteerId: string; firstName: string; lastName: 
   /** Birth date (#1171, lot 2), asked when the event protects minors; "" when not given. */
   birthDate?: string
   /** The shifts chosen after the first one (#918); "" for a line not chosen yet. */
-  extraShiftIds: string[] }
+  extraShiftIds: string[]
+  /** The places added are held outside volunteering (#1929). */
+  outsideVolunteering: boolean }
 
-export const EMPTY_ADD_FORM: AddFormValues = { volunteerId: "", firstName: "", lastName: "", email: "", phone: "", shiftId: "", comment: "", extraShiftIds: [] }
+export const EMPTY_ADD_FORM: AddFormValues = { volunteerId: "", firstName: "", lastName: "", email: "", phone: "", shiftId: "", comment: "", extraShiftIds: [], outsideVolunteering: false }
 
 /** « Bar, Soir »: commas, not the « · » screen readers read « point » (#582). */
 export const shiftName = (r: Registration) => spokenShiftName(r.shift)

@@ -19,6 +19,7 @@ export async function loadReturningVolunteerIds(
   const rows = await db.registration.findMany({
     where: {
       status: "active",
+      outsideVolunteering: false,
       shift: { status: { not: "cancelled" } },
       eventId: { not: event.id },
       volunteerId: { in: ids },

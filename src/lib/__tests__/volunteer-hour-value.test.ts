@@ -83,7 +83,7 @@ describe("valuation (#867)", () => {
 
   it("from real shifts: a 4 h shift with a presence and a 2 h 30 shift without one", () => {
     const reg = (id: string, start: string, end: string, checkedInAt: Date | null): HourRegistration => ({
-      id, volunteerId: id, status: "active", checkedInAt,
+      id, volunteerId: id, status: "active", checkedInAt, outsideVolunteering: false,
       shift: { id, roleName: "Bar", label: "Bar", date: "2026-07-04", startTime: start, endTime: end, status: "open" },
       event: { id: "e1", title: "Fête" },
     })

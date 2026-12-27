@@ -10,6 +10,7 @@ import { availabilityLabel, hasAvailability } from "@/lib/availability"
 import { spokenShortWhen } from "@/lib/spoken-time"
 import { attendanceStateOf } from "@/lib/attendance-state"
 import { personName, shiftName, shiftSpoken, type Registration } from "./types"
+import { OUTSIDE_VOLUNTEERING_LABEL } from "@/lib/outside-volunteering"
 import type { ShiftRef } from "@/lib/registrations-list"
 import { spokenShift } from "@/lib/spoken-time"
 
@@ -46,7 +47,7 @@ export default function RegistrationRow({ reg, timeZone, selected, onToggleSelec
       <td className="px-4 py-3">
         <label className="sr-only" htmlFor={`reg-select-${reg.id}`}>
           {/* The shift and time tell apart two rows of the same person (#582). */}
-          Sélectionner l&apos;inscription de {personName(reg)}, {shiftSpoken(reg)}
+          Sélectionner l&apos;inscription de {personName(reg)}, {shiftSpoken(reg)}{reg.outsideVolunteering ? ", hors bénévolat" : ""}
         </label>
         <input
           id={`reg-select-${reg.id}`}
@@ -57,7 +58,7 @@ export default function RegistrationRow({ reg, timeZone, selected, onToggleSelec
         />
       </td>
       <td className="px-4 py-3">
-        <p className="font-medium text-gray-900 flex items-center gap-1.5">
+        <p className="font-medium text-gray-900 flex flex-wrap items-center gap-1.5">
           {reg.volunteer.firstName} {reg.volunteer.lastName}
           {reg.isLeader && (
             <span className="inline-flex items-center rounded-full bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
@@ -68,6 +69,12 @@ export default function RegistrationRow({ reg, timeZone, selected, onToggleSelec
           {reg.series && (
             <span className="inline-flex items-center rounded-full bg-blue-50 px-1.5 py-0.5 text-xs font-semibold text-blue-800">
               Série<span className="sr-only"> : inscription d&apos;une série {reg.series}</span>
+            </span>
+          )}
+          {reg.outsideVolunteering && (
+            // A classification, not a state: neutral grey, told by its words (#1929).
+            <span className="inline-flex items-center rounded-full bg-gray-100 px-1.5 py-0.5 text-xs font-semibold text-gray-700">
+              {OUTSIDE_VOLUNTEERING_LABEL}
             </span>
           )}
           {attendance === "present" && reg.checkedInAt && (

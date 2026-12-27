@@ -18,6 +18,10 @@ type Props = {
   toMarkLeftEarlyCount: number
   /** Selected confirmed people already marked as gone before the end. */
   toUndoLeftEarlyCount: number
+  /** Selected confirmed places that count as volunteering (#1929). */
+  toMarkOutsideCount: number
+  /** Selected confirmed places already marked outside volunteering. */
+  toUnmarkOutsideCount: number
   /** Selected confirmed people, the ones a removal applies to. */
   activeCount: number
   /** No selected row has an email: nobody can be made a leader. */
@@ -29,6 +33,7 @@ type Props = {
   onPresence: (present: boolean) => void
   onAbsence: (absent: boolean) => void
   onDeparture: (leftEarly: boolean) => void
+  onOutsideVolunteering: (outside: boolean) => void
   onMakeResponsible: () => void
   onResendLink: () => void
   onCancelRegistrations: () => void
@@ -37,8 +42,8 @@ type Props = {
 
 // ── Toolbar of the actions on the current selection ─────────────────────────
 export default function BulkActionsBar({
-  selectedCount, toCheckInCount, toUndoCount, toMarkAbsentCount, toUndoAbsentCount, toMarkLeftEarlyCount, toUndoLeftEarlyCount, activeCount, noneWithEmail, noActiveWithEmail, busy,
-  onPresence, onAbsence, onDeparture, onMakeResponsible, onResendLink, onCancelRegistrations, onClearSelection,
+  selectedCount, toCheckInCount, toUndoCount, toMarkAbsentCount, toUndoAbsentCount, toMarkLeftEarlyCount, toUndoLeftEarlyCount, toMarkOutsideCount, toUnmarkOutsideCount, activeCount, noneWithEmail, noActiveWithEmail, busy,
+  onPresence, onAbsence, onDeparture, onOutsideVolunteering, onMakeResponsible, onResendLink, onCancelRegistrations, onClearSelection,
 }: Props) {
   // Inert buttons stay focusable (aria-disabled, not disabled): a request starting under the
   // focus does not drop it to the page.
@@ -107,6 +112,27 @@ export default function BulkActionsBar({
           className={`text-xs text-gray-700 border border-gray-300 bg-white px-3 py-1.5 rounded-full hover:bg-gray-50 transition-colors ${noUndo ? "opacity-50 cursor-not-allowed" : ""}`}
         >
           {`Annuler le départ (${toUndoLeftEarlyCount})`}
+        </button>
+      )}
+      {/* Outside volunteering (#1929): each button acts on its own part of a mixed selection. */}
+      {toMarkOutsideCount > 0 && (
+        <button
+          type="button"
+          onClick={() => { if (!busy) onOutsideVolunteering(true) }}
+          aria-disabled={busy}
+          className={`text-xs text-gray-700 border border-gray-300 bg-white px-3 py-1.5 rounded-full hover:bg-gray-50 transition-colors ${busy ? "opacity-50 cursor-not-allowed" : ""}`}
+        >
+          {`Marquer hors bénévolat (${toMarkOutsideCount})`}
+        </button>
+      )}
+      {toUnmarkOutsideCount > 0 && (
+        <button
+          type="button"
+          onClick={() => { if (!busy) onOutsideVolunteering(false) }}
+          aria-disabled={busy}
+          className={`text-xs text-gray-700 border border-gray-300 bg-white px-3 py-1.5 rounded-full hover:bg-gray-50 transition-colors ${busy ? "opacity-50 cursor-not-allowed" : ""}`}
+        >
+          {`Compter comme bénévolat (${toUnmarkOutsideCount})`}
         </button>
       )}
       <button

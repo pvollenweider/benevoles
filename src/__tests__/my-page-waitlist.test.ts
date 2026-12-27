@@ -35,7 +35,7 @@ describe("GET /api/public/registrations/[token] — waitlist", () => {
     })
     findMany.mockResolvedValue([
       { id: "r1", editTokenLegacy: "t1", editTokenEnc: null, phone: null, status: "waiting", waitingPosition: 2, waitingExpiresAt: null, shift },
-      { id: "r2", editTokenLegacy: "t2", editTokenEnc: null, phone: null, status: "offered", waitingPosition: 1, waitingExpiresAt: expires, shift: { ...shift, id: "s2" } },
+      { id: "r2", editTokenLegacy: "t2", editTokenEnc: null, phone: null, status: "offered", waitingPosition: 1, waitingExpiresAt: expires, outsideVolunteering: true, shift: { ...shift, id: "s2" } },
     ])
     const { GET } = await import("@/app/api/public/registrations/[token]/route")
     const res = await GET(get("tok"), { params: Promise.resolve({ token: "tok" }) })
@@ -46,6 +46,8 @@ describe("GET /api/public/registrations/[token] — waitlist", () => {
     expect(findMany.mock.calls[0][0].where.status).toEqual({ in: ["active", "waiting", "offered", "requested"] })
     expect(body.timeZone).toBe("Europe/Zurich")
     expect(body.registrations.map((r: { status: string; waitingPosition: number | null }) => [r.status, r.waitingPosition])).toEqual([["waiting", 2], ["offered", 1]])
+    // The person sees which of their places are held outside volunteering (#1929).
+    expect(body.registrations[1].outsideVolunteering).toBe(true)
     expect(body.registrations[1].waitingExpiresAt).toBe(expires.toISOString())
   })
 })

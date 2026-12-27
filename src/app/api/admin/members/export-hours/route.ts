@@ -52,7 +52,7 @@ export async function GET(req: Request) {
       registrations: {
         where: { status: "active", shift: { date: { gte: fromDate, lte: toDate } } },
         select: {
-          id: true, status: true, checkedInAt: true, attendanceStatus: true,
+          id: true, status: true, checkedInAt: true, attendanceStatus: true, outsideVolunteering: true,
           shift: { select: { id: true, roleName: true, label: true, date: true, startTime: true, endTime: true, status: true } },
           event: { select: { id: true, title: true } },
         },

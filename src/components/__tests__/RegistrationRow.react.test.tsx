@@ -36,6 +36,15 @@ describe("RegistrationRow", () => {
     expect(onToggleSelected).toHaveBeenCalledTimes(1)
   })
 
+  it("says a place held outside volunteering, on the row and in the selection's name (#1929)", () => {
+    renderRow({ reg: reg({ outsideVolunteering: true }) })
+    expect(screen.getByText("Hors bénévolat")).toBeInTheDocument()
+    expect(screen.getByRole("checkbox", { name: /de 18h à 20h, hors bénévolat$/ })).toBeInTheDocument()
+    cleanup()
+    renderRow()
+    expect(screen.queryByText("Hors bénévolat")).toBeNull()
+  })
+
   // SEC-003: a phone typed on the public form proves nothing about the person, so the organiser reads
   // where it comes from, in words, and sees the profile's number beside it when they differ.
   it("says in words that a sign-up phone is not verified, and shows the profile's number beside it", () => {

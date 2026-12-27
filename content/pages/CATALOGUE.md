@@ -340,6 +340,7 @@ Pointage, responsables, documents de terrain, puis bilans et archivage.
 |---|---|---|---|---|---|---|
 | Résumé de l'événement | Bénévoles distincts, nouveaux et de retour, heures prévues et attestées, remplissage par poste. | Organisateur | Disponible | Documents | [fiche](../guide/rapports-badges-et-resume.md#resume-de-l-evenement) | |
 | Attestation de bénévolat | Document imprimable pour un membre et une période ; deux créneaux simultanés comptés une fois. | Organisateur | Disponible | Documents | [fiche](../guide/gerer-les-membres.md#attestation-de-benevolat) | |
+| Places hors bénévolat | Pour un salarié, un stagiaire ou un service civique : la place est prise, ses heures ne comptent pas comme du bénévolat. | Organisateur | Disponible | Suivi | [fiche](../guide/suivre-les-inscriptions.md#places-hors-benevolat) | 2026-12-27 |
 | Heures par bénévole | Export CSV sur une période, pour le rapport annuel. | Organisateur | Disponible | Documents | [fiche](../guide/gerer-les-membres.md#heures-par-benevole-pour-une-periode-csv) | |
 | Bilan de l'activité bénévole | Une ligne par événement sur une période et le total, imprimable et en CSV, pour le rapport d'activité. | Organisateur | Disponible | Documents | [fiche](../guide/gerer-les-membres.md#bilan-de-l-activite-benevole) | 2026-12-21 |
 | Valeur du travail bénévole | Estimation en CHF ou EUR au taux horaire choisi, dans le résumé et l'export des heures. | Organisateur | Option | Documents | [fiche](../guide/personnaliser-l-organisation.md#valorisation-du-benevolat) | |

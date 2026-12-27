@@ -85,6 +85,8 @@ export type OrgPageRegistrationInput = {
   status: string
   waitingPosition: number | null
   waitingExpiresAt: Date | string | null
+  /** A place held outside volunteering (#1929). */
+  outsideVolunteering?: boolean
   shift: OrgPageShiftInput
   event: OrgPageEventInput
 }
@@ -111,6 +113,8 @@ export type OrgPageRegistration = {
   waitingPosition: number | null
   waitingExpiresAt: string | null
   selfCancel: OrgPageSelfCancel
+  /** A place held outside volunteering (#1929): said to the person, who can report a mistake. */
+  outsideVolunteering: boolean
   shift: OrgPageShift
   event: { id: string; title: string; slug: string; publicStatus: string }
 }
@@ -197,6 +201,7 @@ export function buildOrgPageData(input: OrgPageBuildInput): OrgPageData {
       statusClass: orgRegistrationStatusClass(r.status),
       waitingPosition: r.waitingPosition,
       waitingExpiresAt: iso(r.waitingExpiresAt),
+      outsideVolunteering: r.outsideVolunteering ?? false,
       selfCancel: state.allowed
         ? { allowed: true, deadline: state.deadline ? state.deadline.toISOString() : null }
         : { allowed: false, reason: state.reason },
