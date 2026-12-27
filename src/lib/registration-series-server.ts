@@ -8,9 +8,7 @@ import { generateToken } from "@/lib/utils"
 import { registrationToken } from "@/lib/token-vault"
 import { LIVE_STATUSES, ShiftFullError, isSignupContention } from "@/lib/registration-capacity"
 import { RoleLimitError } from "@/lib/role-limit"
-import { minimumAgeRefusal } from "@/lib/signup-eligibility"
-import { memberMayTake, reservedRoles } from "@/lib/role-reservation"
-import { answerConditionProblems, reservedAnswerConditions } from "@/lib/role-answer"
+import { memberPosteRefusal } from "@/lib/member-poste-rules"
 import { openHorizonDay, registrationState } from "@/lib/registration-window"
 import { orgTimeZone } from "@/lib/time-zone"
 import { shiftStartsAt } from "@/lib/cancel-deadline"
@@ -236,19 +234,8 @@ async function produceDate(tx: SignupTx, input: {
 
   // The rules of the poste as they are now, for this member: a tag removed or an answer changed
   // since the series was created refuses the date (#470, #962).
-  const roleShifts = await tx.shift.findMany({
-    where: { eventId, roleName: locked.roleName, status: { not: "cancelled" } },
-    select: { roleName: true, reservedTags: true, reservedQuestionId: true, reservedAnswers: true },
-  })
-  const reserved = reservedRoles(roleShifts).get(locked.roleName)
-  if (reserved && !(member.active && memberMayTake(member.tags, reserved))) return write({ outcome: "refused", reason: "reserved" })
-  const conditions = reservedAnswerConditions(roleShifts)
-  if (conditions.size > 0) {
-    const stored = await tx.questionAnswer.findMany({ where: { eventId, volunteerId: member.id }, select: { questionId: true, values: true } })
-    const answers = new Map(stored.filter((a) => a.values.length > 0).map((a) => [a.questionId, a.values]))
-    if (answerConditionProblems([locked], conditions, answers).length > 0) return write({ outcome: "refused", reason: "reserved" })
-  }
-  if (minimumAgeRefusal([locked], member.birthDate ? dayKey(member.birthDate) : undefined)) return write({ outcome: "refused", reason: "minimum_age" })
+  const rule = await memberPosteRefusal(tx, { eventId, shift: locked, member })
+  if (rule) return write({ outcome: "refused", reason: rule })
 
   let planned
   try {

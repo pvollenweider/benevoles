@@ -124,7 +124,7 @@ Principaux modèles Prisma (`prisma/schema.prisma`) :
 | `Event` | Événement : dates, statut de publication, répertorié ou non (`isListed`), fenêtre d'inscription (`registrationsOpen`, `registrationOpensAt`, `registrationClosesAt`), téléphone obligatoire, rappels activés |
 | `Shift` | Créneau : rôle, capacité, statut, liste d'attente activée, ordre, âge minimum optionnel (`minAge`, #192), validation requise (`requiresApproval`), plafond par bénévole (`maxPerVolunteer`), étiquettes réservées (`reservedTags`), poste cumulable avec un autre créneau (`overlapAllowed`, #986), poste attribué par l'organisation uniquement (`assignedOnly`, #1145) |
 | `Volunteer` | Bénévole d'une organisation, unique par email et organisation ; `birthDate` optionnel, collecté seulement si un créneau l'exige |
-| `Registration` | Inscription d'un bénévole à un créneau : statut, origine (`source` : `public_form`, `admin_manual`, `admin_draft` pour une inscription créée par la publication de brouillons), jeton (empreinte et copie chiffrée), position en liste d'attente, dates d'envoi des rappels |
+| `Registration` | Inscription d'un bénévole à un créneau : statut, origine (`source` : `public_form`, `admin_manual`, `admin_draft` pour une inscription créée par la publication de brouillons, `replacement_call` pour une place prise en répondant à un appel de remplacement), jeton (empreinte et copie chiffrée), position en liste d'attente, dates d'envoi des rappels |
 | `MemberInvite` | Invitation d'un membre à un événement : jeton (empreinte et copie chiffrée) |
 | `PushSubscription` | Abonnement push |
 | `EventPage` | Page statique additionnelle d'un événement (FAQ, lieu, règlement…) : titre, slug, contenu Markdown, ordre |
