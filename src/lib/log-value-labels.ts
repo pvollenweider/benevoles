@@ -34,6 +34,7 @@ export const REGISTRATION_SOURCE_LOG_LABELS: Record<RegistrationSource, string> 
   public_form: "formulaire",
   admin_manual: "manuel",
   admin_draft: "affectation publiée",
+  replacement_call: "appel de remplacement",
 }
 
 export const EVENT_PUBLIC_STATUS_LOG_LABELS: Record<EventPublicStatus, string> = {

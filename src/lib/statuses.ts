@@ -19,7 +19,8 @@ export const REGISTRATION_STATUSES = ["active", "waiting", "offered", "requested
 export type RegistrationStatus = (typeof REGISTRATION_STATUSES)[number]
 
 // « admin_draft » (#1146, lot C): created by publishing draft assignments (src/lib/draft-assignments.ts).
-export const REGISTRATION_SOURCES = ["public_form", "admin_manual", "admin_draft"] as const
+// « replacement_call » (#1927): taken by answering a replacement call (src/lib/replacement-take-server.ts).
+export const REGISTRATION_SOURCES = ["public_form", "admin_manual", "admin_draft", "replacement_call"] as const
 export type RegistrationSource = (typeof REGISTRATION_SOURCES)[number]
 
 export const SHIFT_STATUSES = ["open", "full", "closed", "cancelled"] as const

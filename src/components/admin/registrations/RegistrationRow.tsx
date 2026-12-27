@@ -18,6 +18,7 @@ const sourceLabels: Record<string, string> = {
   public_form: "Formulaire",
   admin_manual: "Manuel",
   admin_draft: "Affectation publiée",
+  replacement_call: "Appel de remplacement",
 }
 
 type Props = {
