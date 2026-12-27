@@ -79,7 +79,7 @@ export const REPLACEMENT_TEXTS: Partial<Record<ReplacementView, string>> = {
 /** Why the place can't be taken, for the refusals that depend on the person. */
 export const REPLACEMENT_REFUSALS: Record<"absent" | "reserved" | "minimum_age" | "overlap" | "role_limit" | "workload" | "incomplete", string> = {
   absent: "Tu as indiqué une absence ce jour-là. Si tu peux venir, retire-la de ta page «\u00a0Mes inscriptions\u00a0» (le lien est dans ton email de confirmation), puis rouvre cette page.",
-  reserved: "Ce poste est réservé à certains bénévoles.",
+  reserved: "Ce poste est réservé à certaines personnes.",
   minimum_age: "Ce poste demande un âge minimum, et l'organisation ne peut pas confirmer que tu l'as à cette date.",
   overlap: "Tu as déjà un autre créneau à ce moment-là.",
   role_limit: "Tu as déjà le nombre maximum de créneaux pour ce poste.",

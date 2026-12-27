@@ -3,6 +3,7 @@
 
 /** What volunteers and organisers read about the notes between teams (#1928). The rules are in team-notes.ts. */
 
+import { registrantForms, type RegistrantWord } from "./registrant-word"
 import { RETENTION_DAYS } from "./retention"
 import { TEAM_NOTE_ACCESS_DAYS } from "./team-notes"
 
@@ -20,9 +21,9 @@ export const TEAM_NOTE_DELETE_FAILED = "Ce mot n'a pas pu être supprimé. Rées
 export const TEAM_NOTE_UNNAMED = "Une personne de l'équipe"
 
 /** What happens to the note, under the field: the signature, then how long it stays. */
-export function teamNoteHint(signedAs: string | null): string {
+export function teamNoteHint(signedAs: string | null, word: RegistrantWord = "benevole"): string {
   if (signedAs) return `Ton mot sera signé « ${signedAs} », puis effacé après ${RETENTION_DAYS.teamNote} jours.`
-  return `Ton prénom ne sera pas montré aux autres bénévoles ; les organisateurs verront ton nom. Le mot sera effacé après ${RETENTION_DAYS.teamNote} jours.`
+  return `Ton prénom ne sera pas montré aux autres ${registrantForms(word).many} ; les organisateurs verront ton nom. Le mot sera effacé après ${RETENTION_DAYS.teamNote} jours.`
 }
 
 export const TEAM_NOTES_SETTING_LABEL = "Mots entre équipes"

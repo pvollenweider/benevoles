@@ -5,6 +5,7 @@
 
 import { useId, useRef, useState } from "react"
 import { announce } from "@/lib/announce"
+import type { RegistrantWord } from "@/lib/registrant-word"
 import { EMBED_DEFAULT_HEIGHT, embedFrameId, embedFrameTitle, embedSnippet, embedUrl } from "@/lib/embed"
 
 const outlineButton =
@@ -21,11 +22,13 @@ export const EMBED_COPY_FAILED = "Copie impossible : le code est sélectionné, 
  * for the whole event or one group link (#947), with or without the auto-resize, a copy button,
  * a live preview and short instructions for site builders. Closed by default: a disclosure button.
  */
-export default function EventEmbedPanel({ publicUrl, eventTitle, eventSlug, groupLinks }: {
+export default function EventEmbedPanel({ publicUrl, eventTitle, eventSlug, registrantWord, groupLinks }: {
   /** The event's public URL (with `?org=` locally). */
   publicUrl: string
   eventTitle: string
   eventSlug: string
+  /** The organisation's word for the people who sign up (#1919). */
+  registrantWord?: RegistrantWord
   /** The event's group links, by code and name, to embed one of them instead of the whole event. */
   groupLinks: { code: string; name: string }[]
 }) {
@@ -41,7 +44,7 @@ export default function EventEmbedPanel({ publicUrl, eventTitle, eventSlug, grou
   // A group link deleted meanwhile: back to the whole event.
   const code = groupLinks.some((l) => l.code === groupCode) ? groupCode : ""
   const url = embedUrl(publicUrl, code || null)
-  const snippet = embedSnippet({ url, eventTitle, frameId: embedFrameId(eventSlug, code || null), autoResize })
+  const snippet = embedSnippet({ url, eventTitle, frameId: embedFrameId(eventSlug, code || null), autoResize, word: registrantWord })
   const chosenName = groupLinks.find((l) => l.code === code)?.name
 
   async function copy() {
@@ -141,7 +144,7 @@ export default function EventEmbedPanel({ publicUrl, eventTitle, eventSlug, grou
           {showPreview && (
             <iframe
               src={url}
-              title={`Aperçu : ${embedFrameTitle(eventTitle)}${chosenName ? `, lien « ${chosenName} »` : ""}`}
+              title={`Aperçu : ${embedFrameTitle(eventTitle, registrantWord)}${chosenName ? `, lien « ${chosenName} »` : ""}`}
               loading="lazy"
               className="w-full h-[600px] rounded-xl border border-gray-200 bg-white"
             />

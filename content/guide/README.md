@@ -120,7 +120,7 @@ Après avoir ajouté, renommé ou retiré une page, mettre à jour la liste ci-d
 - [Gérer l'équipe d'organisation](equipe-d-organisation.md) : Deux rôles, propriétaire et organisateur, et comment inviter un organisateur, changer son rôle ou le retirer de l'équipe. Pour : organisateurs.
 - [Exporter et conserver ses données](exporter-et-conserver-ses-donnees.md) : Exporter un événement, les membres ou le journal à tout moment, et savoir combien de temps chaque donnée est conservée. Pour : organisateurs.
 - [Journal d'activité de l'organisation](journal-d-activite-de-l-organisation.md) : La liste chronologique de ce qui concerne l'organisation plutôt qu'un événement : membres, comptes organisateurs, emails, paramètres. Pour : organisateurs.
-- [Personnaliser l'organisation](personnaliser-l-organisation.md) : Nom, adresse, logo, titre public, fuseau horaire, « Qui est inscrit » par défaut et taux horaire pour valoriser le bénévolat. Pour : organisateurs.
+- [Personnaliser l'organisation](personnaliser-l-organisation.md) : Nom, adresse, logo, titre public, « bénévole » ou « membre », fuseau horaire et taux horaire du bénévolat. Pour : organisateurs.
 - [Convention des bénévoles](convention-des-benevoles.md) : Personnaliser la convention que les bénévoles acceptent avant de s'inscrire, ou choisir de ne pas en demander, et retrouver la preuve d'acceptation. Pour : organisateurs.
 - [Assistants IA](assistants-ia.md) : Autoriser un assistant IA comme Claude à lire votre organisation, relire ses messages et changements proposés, et lui retirer l'accès. Pour : organisateurs.
 

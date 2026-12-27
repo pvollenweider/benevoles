@@ -38,6 +38,9 @@ model Organization {
   // copied by the creation routes only while the capability can be adopted, never inherited live.
   // Null = new events start without protection. Existing events keep their own policy.
   workloadPolicyDefault      Json?
+  // How the people who sign up are called on their pages and in their emails (#1919): « benevole » or
+  // « membre » (src/lib/registrant-word.ts). Organiser screens, PDFs and the certificate never change.
+  registrantWord             String    @default("benevole")
   publicTitle                String? // headline of the public events page; null = "Bénévoles"
   // IANA time zone of the organization's events (#344): shift times are local wall-clock times in
   // this zone (reminders, emails, event log, PDF export). null = deployment default (APP_TIME_ZONE).

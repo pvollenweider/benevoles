@@ -66,12 +66,17 @@ export const ORG_LOG_ACTOR_TYPES = ["admin", "system", "volunteer"] as const
 export const REMINDER_OCCURRENCE_STATUSES = ["pending", "queued", "sent", "cancelled", "failed"] as const
 
 /** Table.column → allowed values, as enforced by the CHECK constraints. */
+/** How an organisation calls the people who sign up (#1919): src/lib/registrant-word.ts. */
+export const REGISTRANT_WORDS = ["benevole", "membre"] as const
+export type RegistrantWord = (typeof REGISTRANT_WORDS)[number]
+
 /** Reminders of series dates (#1933), src/lib/series-reminders.ts. */
 export const SERIES_REMINDER_MODES = ["none", "eve", "monthly"] as const
 /** Handover of a series (#1923, lot 5d), src/lib/series-handover.ts. */
 export const SERIES_HANDOVER_STATUSES = ["open", "approval", "applied", "withdrawn", "refused", "expired", "impossible"] as const
 
 export const CHECKED_COLUMNS = {
+  "Organization.registrantWord": REGISTRANT_WORDS,
   "Registration.status": REGISTRATION_STATUSES,
   "Registration.source": REGISTRATION_SOURCES,
   "Shift.status": SHIFT_STATUSES,

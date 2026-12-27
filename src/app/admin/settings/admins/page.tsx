@@ -6,6 +6,8 @@ import AdminsManager from "@/components/admin/AdminsManager"
 import OrgNameForm from "@/components/admin/OrgNameForm"
 import OrgLogoForm from "@/components/admin/OrgLogoForm"
 import { ORG_LOGO_SELECT, orgLogoOf } from "@/lib/org-logo"
+import { orgHomeTitle, registrantForms, registrantWordOf } from "@/lib/registrant-word"
+import OrgRegistrantWordForm from "@/components/admin/OrgRegistrantWordForm"
 import OrgPublicTitleForm from "@/components/admin/OrgPublicTitleForm"
 import OrgSlugForm from "@/components/admin/OrgSlugForm"
 import OrgTimeZoneForm from "@/components/admin/OrgTimeZoneForm"
@@ -60,7 +62,7 @@ export default async function AdminsSettingsPage() {
       },
       orderBy: { createdAt: "asc" },
     }),
-    db.organization.findUnique({ where: { id: organizationId }, select: { name: true, slug: true, outboundEmailApprovedAt: true, volunteerCharter: true, hasOrgInsurance: true, volunteerConventionEnabled: true, shiftRosterDefault: true, sectorsDefault: true, shiftSwapsDefault: true, workloadPolicyDefault: true, publicTitle: true, timeZone: true, volunteerHourRateCents: true, volunteerHourRateCurrency: true, volunteerHourRateSetAt: true, betaOptInAt: true, betaOptInById: true, mcpEnabled: true, logo: ORG_LOGO_SELECT } }),
+    db.organization.findUnique({ where: { id: organizationId }, select: { name: true, slug: true, outboundEmailApprovedAt: true, volunteerCharter: true, hasOrgInsurance: true, volunteerConventionEnabled: true, shiftRosterDefault: true, registrantWord: true, sectorsDefault: true, shiftSwapsDefault: true, workloadPolicyDefault: true, publicTitle: true, timeZone: true, volunteerHourRateCents: true, volunteerHourRateCurrency: true, volunteerHourRateSetAt: true, betaOptInAt: true, betaOptInById: true, mcpEnabled: true, logo: ORG_LOGO_SELECT } }),
     db.orgSlugHistory.findMany({
       where: { organizationId },
       orderBy: { createdAt: "desc" },
@@ -134,6 +136,7 @@ export default async function AdminsSettingsPage() {
             <dt className="text-gray-600">Adresse</dt><dd className="text-gray-900 break-all">{org.slug}.{baseDomain}</dd>
             <dt className="text-gray-600">Fuseau horaire</dt><dd className="text-gray-900">{org.timeZone || APP_TIME_ZONE}</dd>
             <dt className="text-gray-600">Convention des bénévoles</dt><dd className="text-gray-900">{charterStatusLabel(org.volunteerCharter, org.volunteerConventionEnabled)}</dd>
+            <dt className="text-gray-600">Mot pour les personnes inscrites</dt><dd className="text-gray-900">{registrantForms(registrantWordOf(org.registrantWord)).one}</dd>
             <dt className="text-gray-600">Qui est inscrit, nouveaux événements</dt><dd className="text-gray-900">{org.shiftRosterDefault ? "activé" : "désactivé"}</dd>
             <dt className="text-gray-600">Taux horaire de valorisation</dt><dd className="text-gray-900">{hourRate ? hourRateLabel(hourRate) : "aucun"}</dd>
             {showSwapsDefault && <><dt className="text-gray-600">Échanges de créneaux, nouveaux événements</dt><dd className="text-gray-900">{org.shiftSwapsDefault ? "activé" : "désactivé"}</dd></>}
@@ -148,7 +151,7 @@ export default async function AdminsSettingsPage() {
 
       {org && isOwner && <OrgLogoForm initialLogo={logo} organizationName={org.name} />}
 
-      {org && isOwner && <OrgPublicTitleForm initialTitle={org.publicTitle ?? ""} />}
+      {org && isOwner && <OrgPublicTitleForm initialTitle={org.publicTitle ?? ""} defaultTitle={orgHomeTitle(registrantWordOf(org.registrantWord))} />}
 
       {org && isOwner && (
         <OrgSlugForm
@@ -174,6 +177,8 @@ export default async function AdminsSettingsPage() {
           initialVolunteerConventionEnabled={org.volunteerConventionEnabled}
         />
       )}
+
+      {org && isOwner && <OrgRegistrantWordForm initialValue={registrantWordOf(org.registrantWord)} />}
 
       {org && isOwner && <OrgRosterDefaultForm initialValue={org.shiftRosterDefault} />}
 

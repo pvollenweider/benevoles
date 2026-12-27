@@ -114,7 +114,7 @@ export function renderShiftSwapOffered(p: NotificationPayload): RenderedEmail {
   const d = p.data as { volunteerName: string; eventTitle: string; orgSlug?: string; otherName: string | null; gives: SwapShiftPart; receives: SwapShiftPart; deadline: string; editToken: string }
   const firstName = d.volunteerName.split(" ")[0]
   const linkUrl = `${myPageUrl(d.orgSlug, d.editToken)}#echanges`
-  const who = d.otherName?.trim() || "Un ou une bénévole"
+  const who = d.otherName?.trim() || "Une autre personne"
   const subject = `Proposition d'échange : ${d.eventTitle}`
   const intro = `${who} te propose d'échanger ton créneau pour ${d.eventTitle}.`
   const answer = `Réponds avant le ${d.deadline} depuis ta page « Mes inscriptions ». Rien ne change tant que tu n'as pas accepté.`

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { lookingFor, registrantWordOf, wantedOn, type RegistrantWord } from "./registrant-word"
 import type { Metadata } from "next"
 import { robotsFor, type Visibility } from "./event-visibility"
 import { OG_IMAGE_ALT } from "./landing-seo"
@@ -23,6 +24,8 @@ export type EventForMetadata = Visibility & {
   startDate: Date
   endDate: Date
   organizationName: string
+  /** The organisation's word for the people who sign up (#1919). */
+  registrantWord?: string
 }
 
 /** How much of a text is read to write its preview. */
@@ -91,12 +94,13 @@ const sentence = (s: string) => (/[.!?…]$/.test(s) ? s : `${s}.`)
  *     on a word boundary if the title is very long.
  * No remaining places (stale in caches) and nothing personal.
  */
-export function eventShareDescription(e: Pick<EventForMetadata, "title" | "description" | "startDate" | "endDate" | "organizationName">): string {
+export function eventShareDescription(e: Pick<EventForMetadata, "title" | "description" | "startDate" | "endDate" | "organizationName" | "registrantWord">): string {
+  const word = registrantWordOf(e.registrantWord)
   const max = META_DESCRIPTION_MAX
   const dates = eventDateRange(e.startDate, e.endDate)
   const own = previewText(e.description, max)
-  const lead = `${e.organizationName} cherche des bénévoles pour ${e.title}, ${dates}.`
-  const candidates = own ? [`${sentence(own)} Bénévoles recherchés ${dates}.`, own] : [`${lead} ${SIGN_UP_INVITE}`, lead]
+  const lead = `${e.organizationName} ${lookingFor(word)} pour ${e.title}, ${dates}.`
+  const candidates = own ? [`${sentence(own)} ${wantedOn(word, dates)}`, own] : [`${lead} ${SIGN_UP_INVITE}`, lead]
   return candidates.find((c) => c.length <= max) ?? previewText(candidates[candidates.length - 1], max)
 }
 
@@ -149,16 +153,16 @@ export function eventInfoPageMetadata(e: EventForMetadata | null, page: { title:
 }
 
 /** The description of an organisation's public page, when it is shared or found in a search. */
-export function orgHomeDescription(organizationName: string): string {
-  return `${organizationName} cherche des bénévoles : choisissez vos créneaux et inscrivez-vous en ligne, sans créer de compte.`
+export function orgHomeDescription(organizationName: string, word: RegistrantWord = "benevole"): string {
+  return `${organizationName} ${lookingFor(word)} : choisissez vos créneaux et inscrivez-vous en ligne, sans créer de compte.`
 }
 
 /**
  * Metadata of an organisation's public page (<slug>.benevol.app): its own title, a description,
  * the canonical URL on its host and the same link preview as its events (the platform's card).
  */
-export function orgHomeMetadata(org: { name: string; title: string }, links: { canonicalUrl: string; imageUrl: string }): Metadata {
-  const description = orgHomeDescription(org.name)
+export function orgHomeMetadata(org: { name: string; title: string; registrantWord?: string }, links: { canonicalUrl: string; imageUrl: string }): Metadata {
+  const description = orgHomeDescription(org.name, registrantWordOf(org.registrantWord))
   const image = { url: links.imageUrl, ...SOCIAL_IMAGE, alt: OG_IMAGE_ALT }
   return {
     title: org.title,

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { registrantForms, type RegistrantWord } from "./registrant-word"
 import { deadlineMoment } from "./cancel-deadline"
 import { dayLabel, spokenTimeRange } from "./spoken-time"
 import type { MySwap, SwapShiftView } from "./shift-swap-view"
@@ -20,7 +21,7 @@ export const SWAPS_INTRO_SECTORS = "Tu ne peux plus venir ? Propose d'échanger 
 export const SWAPS_MINE_TITLE = "Mes échanges"
 export const SWAPS_PUBLISH_TITLE = "Proposer un échange"
 export const SWAPS_PUBLISH_BUTTON = "Je cherche à échanger ce créneau"
-export const SWAPS_OFFERS_TITLE = "Échanges proposés par d'autres bénévoles"
+export const swapsOffersTitle = (word: RegistrantWord) => `Échanges proposés par d'autres ${registrantForms(word).many}`
 export const SWAPS_OFFER_BUTTON = "Proposer cet échange"
 export const SWAPS_NEW_TERMS = "La proposition a changé : relis les deux créneaux avant de confirmer."
 
@@ -52,7 +53,7 @@ export function swapShortWhen(s: Pick<SwapShiftView, "date">): string {
 
 /** The state alone, by side. */
 export function swapState(m: Pick<MySwap, "side" | "status" | "otherName">, name: (n: string) => string = (n) => n): string {
-  const other = m.otherName ? name(m.otherName) : "l'autre bénévole"
+  const other = m.otherName ? name(m.otherName) : "l'autre personne"
   switch (m.status) {
     case "open": return "En attente d'une proposition"
     case "offered": return m.side === "requester" ? `${other} te propose un échange` : `En attente de la réponse de ${other}`

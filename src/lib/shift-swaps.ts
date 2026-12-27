@@ -286,7 +286,7 @@ export function swapRefusalMessage(code: SwapEndReason): string {
     case "organiser":
       return "L'organisation n'a pas validé cet échange."
     case "assigned_only":
-      return "Ce poste est attribué par l'organisation : il ne s'échange pas entre bénévoles."
+      return "Ce poste est attribué par l'organisation : il ne s'échange pas."
     case "other_poste":
       return "Ces deux créneaux ne sont pas du même poste : ils ne peuvent pas s'échanger."
     case "other_sector":

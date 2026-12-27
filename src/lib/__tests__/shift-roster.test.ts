@@ -5,8 +5,8 @@ import {
   eventPageRosterViewer, inviteRosterAudience, noticeReaches, rosterAfterSignup, rosterEventHref, signupNoticeVersion,
 } from "../shift-roster"
 import {
-  ROSTER_SIGNUP_LABEL, rosterStateText, rosterChoiceText, ROSTER_DOC_LINKS, ROSTER_ORG_DEFAULT_HINT, rosterDisplayName, rosterSpokenName, rosterOthersText, rosterVisibleName,
-  ROSTER_COUNT_NOTICE, ROSTER_EMPTY_TEXT, ROSTER_ENABLE_REMINDER, ROSTER_MINOR_TEXT, ROSTER_SETTING_HINT, ROSTER_SIGNUP_HINT,
+  rosterSignupLabel, rosterStateText, rosterChoiceText, ROSTER_DOC_LINKS, ROSTER_ORG_DEFAULT_HINT, rosterDisplayName, rosterSpokenName, rosterOthersText, rosterVisibleName,
+  rosterCountNotice, ROSTER_EMPTY_TEXT, ROSTER_ENABLE_REMINDER, rosterMinorText, ROSTER_SETTING_HINT, rosterSignupHint,
   rosterSummary, ROSTER_PUBLISH_NOTE_ON, ROSTER_PUBLISH_NOTE, rosterDoneText,
 } from "../shift-roster-text"
 
@@ -31,8 +31,8 @@ describe("rosterDisplayName", () => {
   })
 
   it("the sign-up label says what is shown, with the same format", () => {
-    expect(ROSTER_SIGNUP_LABEL).toContain("prénom et l'initiale de mon nom")
-    expect(ROSTER_SIGNUP_LABEL).toContain("« Aline M. »")
+    expect(rosterSignupLabel("benevole")).toContain("prénom et l'initiale de mon nom")
+    expect(rosterSignupLabel("benevole")).toContain("« Aline M. »")
   })
 })
 
@@ -296,8 +296,8 @@ describe("count of the others", () => {
     expect(rosterOthersText(0, false)).toBeNull()
   })
   it("volunteers and organisers are told the count needs no choice", () => {
-    expect(ROSTER_SIGNUP_HINT).toContain(ROSTER_COUNT_NOTICE)
-    expect(ROSTER_MINOR_TEXT).toContain(ROSTER_COUNT_NOTICE)
+    expect(rosterSignupHint("benevole")).toContain(rosterCountNotice("benevole"))
+    expect(rosterMinorText("benevole")).toContain(rosterCountNotice("benevole"))
     expect(ROSTER_ENABLE_REMINDER).toContain("y compris les personnes déjà inscrites")
     expect(ROSTER_ENABLE_REMINDER).toContain("comptée même si leur nom reste masqué")
     expect(ROSTER_EMPTY_TEXT).toBe("Aucun créneau confirmé pour l'instant.")
@@ -322,10 +322,10 @@ describe("audience by consent text (#1068 follow-up)", () => {
   })
 
   it("the current label names both audiences and the format; its hint the scope, purpose and count", () => {
-    expect(ROSTER_SIGNUP_LABEL).toContain("bénévoles confirmés et les membres invités par l'organisation")
-    expect(ROSTER_SIGNUP_HINT).toContain("même sans créneau commun avec toi")
-    expect(ROSTER_SIGNUP_HINT).toContain("jusqu'à la fin de l'événement")
-    expect(ROSTER_SIGNUP_HINT).toContain("Facultatif, sans effet sur ton inscription")
+    expect(rosterSignupLabel("benevole")).toContain("bénévoles confirmés et les membres invités par l'organisation")
+    expect(rosterSignupHint("benevole")).toContain("même sans créneau commun avec toi")
+    expect(rosterSignupHint("benevole")).toContain("jusqu'à la fin de l'événement")
+    expect(rosterSignupHint("benevole")).toContain("Facultatif, sans effet sur ton inscription")
   })
 
   const shift = (id: string) => ({ id, label: id, date: new Date("2030-10-01T00:00:00Z"), startTime: "10:00", endTime: "12:00" })

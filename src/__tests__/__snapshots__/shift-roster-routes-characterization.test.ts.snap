@@ -1194,7 +1194,7 @@ exports[`shift roster routes characterization (#1068) > PATCH: show, widen, hide
     },
     {
       "body": {
-        "error": "Les noms des bénévoles de moins de 18 ans ne sont jamais montrés.",
+        "error": "Les noms des personnes de moins de 18 ans ne sont jamais montrés.",
       },
       "cache": "private, no-store",
       "status": 409,

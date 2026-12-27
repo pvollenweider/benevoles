@@ -12,6 +12,7 @@
  */
 
 /** Said after a link that opens in a new tab, masked visually (DESIGN.md, « Pied de page public »). */
+import type { RegistrantWord } from "./registrant-word"
 import { trimEndChars } from "./trim-chars"
 
 export const NEW_TAB_HINT = "(ouvre dans un nouvel onglet)"
@@ -144,8 +145,8 @@ export function embedFlowParams(current: URLSearchParams): URLSearchParams {
 
 
 /** The iframe's accessible name, as the snippet sets it: what the frame holds, for a screen reader. */
-export function embedFrameTitle(eventTitle: string): string {
-  return `Inscription bénévoles – ${eventTitle}`
+export function embedFrameTitle(eventTitle: string, word: RegistrantWord = "benevole"): string {
+  return word === "membre" ? `Inscription – ${eventTitle}` : `Inscription bénévoles – ${eventTitle}`
 }
 
 function escapeAttribute(value: string): string {
@@ -164,15 +165,17 @@ export function embedFrameId(eventSlug: string, groupCode?: string | null): stri
  * script follow it: they listen for the page's height (EMBED_HEIGHT_MESSAGE), only from that
  * iframe, and set it on the frame. No third-party script is loaded.
  */
-export function embedSnippet({ url, eventTitle, frameId, height = EMBED_DEFAULT_HEIGHT, autoResize = false }: {
+export function embedSnippet({ url, eventTitle, frameId, height = EMBED_DEFAULT_HEIGHT, autoResize = false, word = "benevole" }: {
   url: string
   eventTitle: string
+  /** The organisation's word for the people who sign up (#1919). */
+  word?: RegistrantWord
   frameId: string
   height?: number
   autoResize?: boolean
 }): string {
   const iframe =
-    `<iframe id="${escapeAttribute(frameId)}" src="${escapeAttribute(url)}" title="${escapeAttribute(embedFrameTitle(eventTitle))}" ` +
+    `<iframe id="${escapeAttribute(frameId)}" src="${escapeAttribute(url)}" title="${escapeAttribute(embedFrameTitle(eventTitle, word))}" ` +
     `width="100%" height="${Math.round(height)}" loading="lazy" style="border:0;width:100%;max-width:100%"></iframe>`
   if (!autoResize) return iframe
   const id = JSON.stringify(frameId)

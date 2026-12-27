@@ -5,6 +5,7 @@
  * Invitations: a member invited to an event, an admin invited to an organization.
  */
 
+import { inviteLead, inviteTeam, registrantWordOf } from "../../registrant-word"
 import type { NotificationPayload } from "../types"
 import { eventPublicUrl } from "@/lib/urls"
 import { docUrl, escapeHtml, btn, wrap, type RenderedEmail } from "./shared"
@@ -17,6 +18,7 @@ export function renderMemberInvite(p: NotificationPayload): RenderedEmail {
   const {
     memberName,
     organizationName,
+    registrantWord,
     eventTitle,
     eventDate,
     eventLocation,
@@ -27,6 +29,8 @@ export function renderMemberInvite(p: NotificationPayload): RenderedEmail {
   } = p.data as {
     memberName: string
     organizationName: string
+    /** Missing in an email queued before #1919: the default word. */
+    registrantWord?: string
     eventTitle: string
     eventDate: string
     eventLocation: string | null
@@ -48,6 +52,7 @@ export function renderMemberInvite(p: NotificationPayload): RenderedEmail {
   declineUrlObj.searchParams.set("decline", "1")
   const declineUrl = declineUrlObj.toString()
   const firstName = memberName.split(" ")[0]
+  const word = registrantWordOf(registrantWord)
   // How signing up works (#1096): the guide's page, a text link under the button.
   const guideUrl = docUrl(SECTION_DOC_LINKS.benevole.signUp)
   const guideLabel = "Comment s'inscrire, pas à pas"
@@ -56,7 +61,7 @@ export function renderMemberInvite(p: NotificationPayload): RenderedEmail {
   const text = [
     `Hello ${firstName} !`,
     ``,
-    `On a besoin de bénévoles géniaux comme toi pour ${eventTitle} !`,
+    `${inviteLead(word)} ${eventTitle} !`,
     message ? `\n${message}\n` : ``,
     `📅 ${eventDate}`,
     eventLocation ? `📍 ${eventLocation}` : ``,
@@ -74,10 +79,10 @@ export function renderMemberInvite(p: NotificationPayload): RenderedEmail {
     `L'équipe ${organizationName}`,
   ].filter(Boolean).join("\n")
 
-  const preheader = `${organizationName} t'invite à rejoindre l'équipe bénévole — inscris-toi en un clic.`
+  const preheader = `${organizationName} t'invite à rejoindre ${inviteTeam(word)} — inscris-toi en un clic.`
   const html = wrap(`
     <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(firstName)} ! 👋</h2>
-    <p style="margin:0 0 1em;color:#555">On a besoin de bénévoles géniaux comme toi pour <strong>${escapeHtml(eventTitle)}</strong> !</p>
+    <p style="margin:0 0 1em;color:#555">${inviteLead(word)} <strong>${escapeHtml(eventTitle)}</strong> !</p>
     ${message ? `<div style="background:#f3f4f6;padding:14px;border-radius:10px;white-space:pre-wrap;margin-bottom:1em">${escapeHtml(message)}</div>` : ""}
     <p style="color:#555">📅 ${escapeHtml(eventDate)}${eventLocation ? `<br>📍 ${escapeHtml(eventLocation)}` : ""}</p>
     <p style="margin-top:1.5em">${btn(inviteUrl, "Voir les missions et m'inscrire")}</p>

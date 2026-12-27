@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<{ eventSlug
   const event = await loadEvent(resolved.org.id, eventSlug)
   if (!event) return {}
   return eventInfoPageMetadata(
-    { ...event, organizationName: resolved.org.name },
+    { ...event, organizationName: resolved.org.name, registrantWord: resolved.org.registrantWord },
     event.pages.find((p) => p.slug === pageSlug) ?? null,
   )
 }

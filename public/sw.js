@@ -1,7 +1,7 @@
 self.addEventListener("push", (event) => {
   const data = event.data?.json() ?? {}
   event.waitUntil(
-    self.registration.showNotification(data.title ?? "Rappel bénévole", {
+    self.registration.showNotification(data.title ?? "Rappel", {
       body: data.body ?? "",
       icon: "/favicon.ico",
       badge: "/favicon.ico",

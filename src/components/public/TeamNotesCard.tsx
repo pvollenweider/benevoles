@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useRegistrantWord } from "@/components/public/RegistrantWordContext"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { announce } from "@/lib/announce"
 import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/focus-return"
@@ -43,6 +44,7 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
   /** Bumped by the page after a change of its registrations: the card reads again. */
   refreshKey?: number
 }) {
+  const word = useRegistrantWord()
   const [data, setData] = useState<TeamNotesData | null>(null)
   const [drafts, setDrafts] = useState<Record<string, string>>({})
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
@@ -220,7 +222,7 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
                       className="block w-full min-w-0 rounded-lg border border-gray-500 px-3 py-2 text-base text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                     />
                     <p id={`team-note-error-${shiftId}`} role="alert" className={fieldError ? "text-sm text-red-800" : "sr-only"}>{fieldError ?? ""}</p>
-                    <p id={`team-note-hint-${shiftId}`} className="text-xs text-gray-700">{teamNoteHint(data.signedAs)} {draft.length}/{TEAM_NOTE_MAX} caractères.</p>
+                    <p id={`team-note-hint-${shiftId}`} className="text-xs text-gray-700">{teamNoteHint(data.signedAs, word)} {draft.length}/{TEAM_NOTE_MAX} caractères.</p>
                     <button type="submit" aria-disabled={busy !== null || undefined} className={PRIMARY}>{busy === shiftId ? SENDING : TEAM_NOTE_SUBMIT}{data.roles.length > 1 && <span className="sr-only">, poste {role.roleName}</span>}</button>
                   </form>
                 ) : (

@@ -73,7 +73,7 @@ Ce qu'un outil voisin ne peut pas affirmer honnêtement, tout à la fois :
 
 La voix est directe, bienveillante, légèrement chaleureuse — mais jamais familière au point d'être condescendante. On tutoie les bénévoles, dans les emails et sur leur page personnelle ; on vouvoie les organisateurs et les responsables de secteur. On ne vend pas, on organise. L'interface s'efface pour laisser l'information devant.
 
-Le choix des mots (bénévole, staff, équipe, volontaires, collaborateurs) suit [`docs/vocabulaire.md`](docs/vocabulaire.md).
+Le choix des mots (bénévole, staff, équipe, volontaires, collaborateurs) suit [`docs/vocabulaire.md`](docs/vocabulaire.md). Une organisation peut remplacer « bénévole » par « membre » sur les pages et dans les emails des personnes qui s'inscrivent.
 
 Référence d'élégance : Notion / Linear — sobre, structuré, dense sans être oppressant. Le chrome disparaît, le contenu prime.
 

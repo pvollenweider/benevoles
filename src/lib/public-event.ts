@@ -7,6 +7,7 @@ import type { Prisma } from "@/generated/prisma/client"
 import { orgTimeZone } from "@/lib/time-zone"
 import { coordinatesOf } from "@/lib/map-link"
 import { OCCUPYING_STATUSES } from "@/lib/registration-capacity"
+import { registrantWordOf } from "@/lib/registrant-word"
 import { ORG_LOGO_SELECT, orgLogoOf } from "@/lib/org-logo"
 import { assignedOnlyRoles, publicShifts } from "@/lib/role-assignment"
 import { SCOPE_ROLES } from "@/lib/question-scope"
@@ -24,7 +25,7 @@ import { compareCodeUnits } from "@/lib/sort-order"
  */
 export const publicEventInclude = {
   // The logo's metadata only (#300): the page loads the image from its own URL.
-  organization: { select: { name: true, slug: true, volunteerCharter: true, hasOrgInsurance: true, volunteerConventionEnabled: true, timeZone: true, logo: ORG_LOGO_SELECT } },
+  organization: { select: { name: true, slug: true, registrantWord: true, volunteerCharter: true, hasOrgInsurance: true, volunteerConventionEnabled: true, timeZone: true, logo: ORG_LOGO_SELECT } },
   shifts: {
     where: { status: { not: "cancelled" } },
     // Every spot taken counts, a pending request or a waitlist offer included (#484): the page
@@ -180,6 +181,7 @@ export function toPublicEvent(event: PublicEventRow, now: Date = new Date()) {
     slug: event.slug,
     title: event.title,
     organizationName: event.organization.name,
+    registrantWord: registrantWordOf(event.organization.registrantWord),
     organizationLogo: orgLogoOf(event.organizationId, event.organization.logo),
     description: event.description,
     location: event.location,

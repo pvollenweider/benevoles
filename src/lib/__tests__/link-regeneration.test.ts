@@ -63,14 +63,14 @@ function leaderRow(overrides: Partial<{ id: string; roleName: string; name: stri
 function inviteRow(overrides: Partial<{
   id: string; volunteerId: string; tokenHash: string
   volunteer: { firstName: string; email: string | null; active: boolean }
-  event: { title: string; slug: string; startDate: Date; location: string | null; organizationId: string; organization: { name: string; slug: string } }
+  event: { title: string; slug: string; startDate: Date; location: string | null; organizationId: string; organization: { name: string; slug: string; registrantWord: string } }
 }> = {}) {
   return {
     id: "inv-1",
     volunteerId: "vol-1",
     tokenHash: hashToken("old-invite-token"),
     volunteer: { firstName: "Cathy", email: "cathy@x.ch", active: true },
-    event: { title: "Fête", slug: "fete", startDate: new Date("2026-06-01"), location: "Lausanne", organizationId: orgA, organization: { name: "Orga", slug: "orga" } },
+    event: { title: "Fête", slug: "fete", startDate: new Date("2026-06-01"), location: "Lausanne", organizationId: orgA, organization: { name: "Orga", slug: "orga", registrantWord: "benevole" } },
     ...overrides,
   }
 }

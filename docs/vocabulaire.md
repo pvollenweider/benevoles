@@ -2,9 +2,10 @@
 
 Les pages publiques parlent presque toujours de « bénévoles ». Selon le public, un autre mot est plus naturel. Cette charte fixe l'usage, sans réécrire les textes : on remplace un mot ou on ajoute un synonyme là où le contexte l'appelle.
 
-## Les cinq mots
+## Les six mots
 
-- **Bénévole** : le mot par défaut, et le seul de l'interface. Menus, boutons, noms d'écran, emails et libellés cités entre « » ou en gras restent « bénévole ».
+- **Bénévole** : le mot par défaut de l'interface. Menus, boutons, noms d'écran, emails et libellés cités entre « » ou en gras restent « bénévole ».
+- **Membre** : le seul autre mot de l'interface, si l'organisation le choisit dans **Paramètres** (#1919). Il remplace « bénévole » uniquement sur les pages et dans les emails des personnes qui s'inscrivent. Les phrases sont dans `src/lib/registrant-word.ts` : on y ajoute une phrase entière quand le remplacement changerait le sens (« cherche des membres » se lirait comme un appel à adhérer).
 - **Staff** : les festivals, les concerts et les gros événements, là où l'on dit « le staff du festival ».
 - **Équipe** : le groupe, partout où l'on parle de « votre équipe » ou de « l'équipe d'accueil ».
 - **Volontaires** : synonyme courant en France. Il ne doit jamais laisser croire à un contrat de volontariat, ni à un service civique.
@@ -33,7 +34,7 @@ Un nouveau texte reprend la forme de son contexte et la fonction qui existe déj
 
 ## Garde-fous
 
-- L'interface, les emails et tout libellé d'interface cité restent « bénévole » : rien ne change dans les composants, les templates d'email et les libellés sous `src/`.
+- Les écrans d'organisation, leurs emails, les guides, les PDF et tout libellé d'interface cité restent « bénévole ». Une page ou un email lu par une personne inscrite prend le mot de l'organisation, jamais « bénévole » écrit en dur (`registrant-word-guard.test.ts` échoue sinon).
 - Une page reste lisible et naturelle : au plus quelques occurrences des synonymes, là où un organisateur de ce public les dirait. Pas de bourrage de mots-clés, pas de nouveaux paragraphes.
 - Les vidéos ne sont pas régénérées : la charte s'applique à leur prochaine création ou régénération.
 

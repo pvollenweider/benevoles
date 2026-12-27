@@ -1,3 +1,4 @@
+import { dataConsentText } from "../registrant-word"
 import { describe, it, expect } from "vitest"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -163,7 +164,10 @@ describe("sign-up consent (#706)", () => {
   const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8")
 
   it("says the organising association keeps using the data for later events", () => {
-    expect(read("src/app/[eventSlug]/EventPageClient.tsx")).toContain("J&apos;accepte que l&apos;association qui organise cet événement utilise mes données pour gérer ses bénévoles, pour cet événement et les suivants.")
+    // The sentence itself, with each of the organisation's words: registrant-word.test.ts (#1919).
+    expect(read("src/app/[eventSlug]/EventPageClient.tsx")).toContain("{dataConsentText(word)}")
+    expect(dataConsentText("benevole")).toContain("pour cet événement et les suivants.")
+    expect(dataConsentText("membre")).toContain("à cet événement et aux suivants.")
   })
 
   it("links to a section that exists on the privacy policy", () => {

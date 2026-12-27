@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useRegistrantWord } from "@/components/public/RegistrantWordContext"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { announce } from "@/lib/announce"
 import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/focus-return"
@@ -14,7 +15,7 @@ import ShiftInfoList from "@/components/ShiftInfoList"
 import { docHref, SECTION_DOC_LINKS } from "@/lib/help-links"
 import type { MySwap, SwapOfferable, SwapShiftView, VolunteerSwapView } from "@/lib/shift-swap-view"
 import {
-  SWAPS_INTRO, SWAPS_INTRO_SECTORS, SWAPS_MINE_TITLE, SWAPS_NEW_TERMS, SWAPS_OFFER_BUTTON, SWAPS_OFFERS_TITLE, SWAPS_PUBLISH_BUTTON, SWAPS_PUBLISH_TITLE,
+  SWAPS_INTRO, SWAPS_INTRO_SECTORS, SWAPS_MINE_TITLE, SWAPS_NEW_TERMS, SWAPS_OFFER_BUTTON, swapsOffersTitle, SWAPS_PUBLISH_BUTTON, SWAPS_PUBLISH_TITLE,
   SWAPS_SECTION_ID, SWAPS_SECTION_TITLE, swapDoneText, swapMission, swapState, swapStateText, swapWhen,
 } from "@/lib/shift-swap-text"
 
@@ -104,6 +105,7 @@ export default function ShiftSwapsCard({ token, timeZone, onShiftsChanged, refre
   /** Bumped by the page after a change of its registrations (a withdrawal): the card reads again. */
   refreshKey?: number
 }) {
+  const word = useRegistrantWord()
   const [view, setView] = useState<VolunteerSwapView | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [confirming, setConfirming] = useState<string | null>(null)
@@ -310,7 +312,7 @@ export default function ShiftSwapsCard({ token, timeZone, onShiftsChanged, refre
 
       {view.enabled && view.offers.length > 0 && (
         <div>
-          <h3 className="text-sm font-semibold text-gray-900">{SWAPS_OFFERS_TITLE}</h3>
+          <h3 className="text-sm font-semibold text-gray-900">{swapsOffersTitle(word)}</h3>
           <ul role="list" className="mt-2 space-y-3">
             {view.offers.map((o) => {
               const single = o.registrationIds.length === 1 ? o.registrationIds[0] : null

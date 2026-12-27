@@ -21,6 +21,7 @@ import { requestJson, useSubmit } from "@/lib/use-submit"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import FormStatus from "@/components/FormStatus"
 import { COPIED, COPY_FAILED } from "@/components/admin/EventShareLink"
+import type { RegistrantWord } from "@/lib/registrant-word"
 import EventEmbedPanel from "@/components/admin/EventEmbedPanel"
 
 const outlineButton =
@@ -46,7 +47,7 @@ export default function GroupLinksManager({ eventId, roles, initialLinks, publis
   roles: string[]
   initialLinks: AdminGroupLink[]
   published: boolean
-  embed?: { publicUrl: string; eventTitle: string; eventSlug: string }
+  embed?: { publicUrl: string; eventTitle: string; eventSlug: string; registrantWord?: RegistrantWord }
 }) {
   const [links, setLinks] = useState(initialLinks)
   // "new" for the creation form, a link id for its edit form, null when no form is open.

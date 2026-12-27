@@ -391,6 +391,7 @@ L'espace, l'équipe, les paramètres par défaut, les fiches et les données per
 | Adresse de l'organisation | Sous-domaine du type votre-association.benevol.app ; les anciennes adresses redirigent. | Organisateur | Disponible | Paramètres | [fiche](../guide/personnaliser-l-organisation.md#nom-et-adresse-de-l-organisation) | |
 | Logo | PNG ou JPEG, affiché sur les pages publiques. | Organisateur | Disponible | Paramètres | [fiche](../guide/personnaliser-l-organisation.md#logo-de-l-organisation) | |
 | Titre de la page publique | Le titre en haut de la page de l'organisation. | Organisateur | Disponible | Paramètres | [fiche](../guide/personnaliser-l-organisation.md#titre-de-la-page-publique) | |
+| « Bénévoles » ou « membres » | Le mot utilisé pour les personnes qui s'inscrivent, sur leurs pages et dans leurs emails. | Organisateur | Disponible | Paramètres | [fiche](../guide/personnaliser-l-organisation.md#benevoles-ou-membres) | 2026-12-27 |
 | Fuseau horaire | Pour que rappels, horaires et échéances tombent juste. | Organisateur | Disponible | Paramètres | [fiche](../guide/personnaliser-l-organisation.md#fuseau-horaire) | |
 | Convention par défaut | Texte éditable, assurance RC de l'organisation ou de chaque bénévole. | Organisateur | Disponible | Paramètres | [fiche](../guide/convention-des-benevoles.md) | |
 | « Qui est inscrit » par défaut | Réglage par défaut pour les nouveaux événements. | Organisateur | Disponible | Paramètres | [fiche](../guide/personnaliser-l-organisation.md#qui-est-inscrit-parametre-par-defaut) | |

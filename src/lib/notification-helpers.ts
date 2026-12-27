@@ -61,6 +61,8 @@ export type MemberInviteEmailData = {
   to: string
   memberName: string
   organizationName: string
+  /** The organisation's word for the people who sign up (#1919). */
+  registrantWord: string
   eventTitle: string
   eventDate: string
   eventLocation: string | null
@@ -88,6 +90,7 @@ export function memberInvitePayload(data: MemberInviteEmailData, dedupeKey?: str
     data: {
       memberName: data.memberName,
       organizationName: data.organizationName,
+      registrantWord: data.registrantWord,
       eventTitle: data.eventTitle,
       eventDate: data.eventDate,
       eventLocation: data.eventLocation,

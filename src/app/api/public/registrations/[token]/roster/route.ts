@@ -109,7 +109,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ token:
   // Showing needs the roster open and a choice the rules allow (never a known minor).
   if (visible) {
     if (!eligible(h, now)) return json({ error: "Les noms ne sont pas affichés pour cet événement." }, 409)
-    if (isKnownMinor(h.volunteer.birthDate, h.event.startDate)) return json({ error: "Les noms des bénévoles de moins de 18 ans ne sont jamais montrés." }, 409)
+    if (isKnownMinor(h.volunteer.birthDate, h.event.startDate)) return json({ error: "Les noms des personnes de moins de 18 ans ne sont jamais montrés." }, 409)
   }
   // Conditional on the record not being erased (#516): the volunteer row is locked meanwhile.
   const change = await prisma.$transaction(async (tx) => {
