@@ -134,7 +134,7 @@ Un salarié, un stagiaire ou une personne en service civique tient un créneau �
 La marque porte sur l'inscription, pas sur la personne : quelqu'un peut être salarié le jeudi et bénévole le samedi.
 
 - **Ce qui ne change pas** : la place compte dans l'effectif du créneau, les présences, les rappels et **Jour J**, où la mention **Hors bénévolat** s'affiche.
-- **Ce qui ne la compte plus** : les heures des membres et leur export, le résumé de l'événement, le bilan de l'activité bénévole, la valeur estimée, et l'[attestation de bénévolat](gerer-les-membres.md#attestation-de-benevolat).
-- **Qui le voit** : les organisateurs, et la personne elle-même sur sa page « Mes inscriptions ». La feuille de présence imprimée et l'export des présences l'indiquent aussi : ne les affichez pas. Les autres documents imprimés ne le disent pas.
+- **Ce qui ne la compte plus** : les heures des membres et leur export, les heures et le nombre de bénévoles du résumé de l'événement, le bilan de l'activité bénévole, la valeur estimée, et l'[attestation de bénévolat](gerer-les-membres.md#attestation-de-benevolat).
+- **Qui le voit** : les organisateurs, et la personne elle-même sur sa page « Mes inscriptions ». La feuille de présence imprimée et l'export des présences l'indiquent aussi : gardez-les entre organisateurs. Les autres documents imprimés ne le disent pas.
 
 benevol.app ne remplace pas un outil de gestion du personnel : ni contrat, ni temps de travail, ni paie.
