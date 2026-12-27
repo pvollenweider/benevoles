@@ -40,7 +40,7 @@ export function taskListProblem(labels: readonly string[]): TaskListProblem | nu
     if (label.length > POSTE_TASK_LABEL_MAX) return { index, error: `Une tâche fait ${POSTE_TASK_LABEL_MAX} caractères au plus.` }
     // Two boxes with the same name could not be told apart.
     const key = label.toLocaleLowerCase("fr")
-    if (seen.has(key)) return { index, error: "Cette tâche est déjà dans la liste." }
+    if (seen.has(key)) return { index, error: `« ${label} » est déjà dans la liste.` }
     seen.add(key)
   }
   return null
@@ -48,20 +48,21 @@ export function taskListProblem(labels: readonly string[]): TaskListProblem | nu
 
 export type StoredTask = { id: string; label: string; position: number; ticked: boolean }
 export type TaskInput = { id?: string; label: string }
+export type KnownTask = { id: string; label: string }
 export type TaskListPlan =
   | { ok: true; create: { label: string; position: number }[]; update: { id: string; label: string; position: number }[]; retire: string[]; remove: string[] }
   | { ok: false; reason: "changed" | "ticked"; taskId?: string }
 
 /**
- * What saving `wanted` over `current` writes. `known`: the ids the editor had loaded; a list changed
- * by someone else meanwhile is refused, never overwritten. A task already ticked keeps its text, or
+ * What saving `wanted` over `current` writes. `known`: the list the editor had loaded; one changed by
+ * someone else meanwhile (a task, a text, the order) is refused, never overwritten. A task already ticked keeps its text, or
  * the past ticks would change meaning; removed, it is retired rather than deleted.
  */
-export function planTaskList(current: readonly StoredTask[], wanted: readonly TaskInput[], known: readonly string[]): TaskListPlan {
+export function planTaskList(current: readonly StoredTask[], wanted: readonly TaskInput[], known: readonly KnownTask[]): TaskListPlan {
   const byId = new Map(current.map((t) => [t.id, t]))
   const kept = wanted.flatMap((t) => (t.id ? [t.id] : []))
-  const same = known.length === byId.size && known.every((id) => byId.has(id))
-  if (!same || new Set(known).size !== known.length || new Set(kept).size !== kept.length || kept.some((id) => !byId.has(id))) return { ok: false, reason: "changed" }
+  const same = known.length === current.length && known.every((t, i) => t.id === current[i].id && t.label === current[i].label)
+  if (!same || new Set(kept).size !== kept.length || kept.some((id) => !byId.has(id))) return { ok: false, reason: "changed" }
   const create: { label: string; position: number }[] = []
   const update: { id: string; label: string; position: number }[] = []
   for (const [position, input] of wanted.entries()) {
@@ -108,11 +109,12 @@ export function taskWindow(shift: TaskShift, now: Date, timeZone: string): { sta
 }
 
 /**
- * Whether a task is on a shift's list: written before that shift ended, and not retired before it
- * started. A new task never appears undone on a shift that is over.
+ * Whether a task is on a shift's list. Ticked there, it stays whatever happens to the list. Else it
+ * must still be in the list, and be older than the end of the shift: a new task never appears undone
+ * on a shift that is over.
  */
-export function taskOnShift(task: { createdAt: Date; retiredAt: Date | null }, shift: TaskShift, timeZone: string): boolean {
-  return task.createdAt < shiftEndsAt(shift, timeZone) && (!task.retiredAt || task.retiredAt > shiftStartsAt(shift, timeZone))
+export function taskOnShift(task: { createdAt: Date; retiredAt: Date | null }, shift: TaskShift, timeZone: string, done: boolean): boolean {
+  return done || (!task.retiredAt && task.createdAt < shiftEndsAt(shift, timeZone))
 }
 
 export type ShiftTaskView = { id: string; label: string; done: boolean }

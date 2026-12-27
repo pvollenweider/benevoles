@@ -57,8 +57,10 @@ export default function ShiftTaskLists({ url, voice, timeZone, refreshKey = 0, o
   const [rowErrors, setRowErrors] = useState<Record<string, string>>({})
   const [status, setStatus] = useState("")
   const [error, setError] = useState("")
+  // Once a list has been shown, the region keeps its box: it takes the focus of a list that goes.
+  const [everShown, setEverShown] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
-  // Bumped by every read and every press: an answer read before a press never undoes it.
+  // Bumped by every read, every press and its answer: a list read meanwhile never undoes a box.
   const seq = useRef(0)
 
   const [focusRequest, setFocusRequest] = useState<{ candidates: FocusCandidate[]; after?: () => void } | null>(null)
@@ -82,7 +84,10 @@ export default function ShiftTaskLists({ url, voice, timeZone, refreshKey = 0, o
       })
       .then((next: unknown) => {
         if (!isLists(next)) return false
-        if (n === seq.current) setShifts(next.shifts)
+        if (n === seq.current && busyRef.current.size === 0) {
+          setShifts(next.shifts)
+          if (next.shifts.length > 0) setEverShown(true)
+        }
         return true
       })
       .catch(() => false)
@@ -117,6 +122,7 @@ export default function ShiftTaskLists({ url, voice, timeZone, refreshKey = 0, o
       res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ shiftId: shift.shiftId, taskId: task.id, done }) })
       answer = await res.json().catch(() => null)
     } catch { /* no answer: the same as a refusal */ }
+    seq.current++
     busyRef.current.delete(key)
     setBusy(new Set(busyRef.current))
     if (res?.ok) { announce(setStatus, "Enregistré."); return }
@@ -127,19 +133,19 @@ export default function ShiftTaskLists({ url, voice, timeZone, refreshKey = 0, o
     if (res?.status === 409 && reason) {
       // Retired task, or window over: the list is read again and the row may go with it.
       await load()
-      setFocusRequest({ candidates: [byId(headingId(shift.shiftId)), byId(titleId)], after: () => announce(setError, reason) })
+      setFocusRequest({ candidates: [byId(headingId(shift.shiftId)), byId(titleId), byId(regionId)], after: () => announce(setError, reason) })
       return
     }
     setRowErrors((e) => ({ ...e, [key]: `« ${task.label} » : la coche n'a pas été enregistrée, la case est restée ${done ? "décochée" : "cochée"}. ${reason ?? copy.retry}` }))
   }
 
   async function refresh() {
-    if (refreshing) return
+    if (refreshing || busyRef.current.size > 0) return
     setRefreshing(true)
     setError("")
     const ok = await load()
     setRefreshing(false)
-    if (ok) announce(setStatus, "Tâches actualisées.")
+    if (ok) setFocusRequest({ candidates: [byId(titleId), byId(regionId)], after: () => announce(setStatus, "Tâches actualisées.") })
     else { setStatus(""); announce(setError, `Les tâches n'ont pas pu être actualisées. ${copy.retry}`) }
   }
 
@@ -187,7 +193,7 @@ export default function ShiftTaskLists({ url, voice, timeZone, refreshKey = 0, o
   const shown = shifts.length > 0
   return (
     // Without a box while there is nothing to show: an empty one would widen the page's spacing.
-    <div id={regionId} className={shown || error ? "scroll-mt-4" : "contents"}>
+    <div id={regionId} tabIndex={-1} className={shown || error || everShown ? "scroll-mt-4 focus:outline-none" : "contents"}>
       <p role="status" className="sr-only">{status}</p>
       <p role="alert" className={error ? "mb-2 text-sm text-red-800" : "sr-only"}>{error}</p>
       {shown && (
@@ -196,7 +202,7 @@ export default function ShiftTaskLists({ url, voice, timeZone, refreshKey = 0, o
             <h2 id={titleId} tabIndex={-1} className={`${voice === "team" ? "text-base" : "text-sm"} font-semibold text-gray-900 focus:outline-none`}>{copy.title}</h2>
             <p className="mt-1 text-sm text-gray-700">{copy.intro}</p>
           </div>
-          {voice === "team" && <button type="button" onClick={() => void refresh()} aria-disabled={refreshing || undefined} className={LINK}>Actualiser les tâches</button>}
+          {voice === "team" && <button type="button" onClick={() => void refresh()} aria-disabled={refreshing || busy.size > 0 || undefined} className={LINK}>Actualiser les tâches</button>}
           {recent.map(renderShift)}
           {earlier.length > 0 && (
             <details className="border-t border-gray-100 pt-1">

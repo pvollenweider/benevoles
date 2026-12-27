@@ -8,6 +8,7 @@ import {
 } from "../poste-tasks"
 
 const stored = (id: string, label: string, position: number, ticked = false): StoredTask => ({ id, label, position, ticked })
+const loaded = (list: StoredTask[]) => list.map(({ id, label }) => ({ id, label }))
 const TZ = "Europe/Zurich"
 // 4 July 2026, 22:00 to 02:00 in Zurich: 20:00Z to 00:00Z on the 5th.
 const night = { id: "s", roleName: "Bar", date: "2026-07-04", startTime: "22:00", endTime: "02:00" }
@@ -16,7 +17,7 @@ describe("a poste's list of tasks (#1928)", () => {
   it("names the row that stops the save", () => {
     expect(taskListProblem([])).toBeNull()
     expect(taskListProblem(["Ouvrir", " "])).toMatchObject({ index: 1 })
-    expect(taskListProblem(["Fermer la caisse", "fermer  la CAISSE"])).toMatchObject({ index: 1, error: "Cette tâche est déjà dans la liste." })
+    expect(taskListProblem(["Fermer la caisse", "fermer  la CAISSE"])).toMatchObject({ index: 1, error: "« fermer la CAISSE » est déjà dans la liste." })
     expect(taskListProblem(["x".repeat(100)])).toBeNull()
     expect(taskListProblem(["x".repeat(101)])).toMatchObject({ index: 0 })
     expect(taskListProblem(Array.from({ length: 11 }, (_, i) => `T${i}`))).toMatchObject({ index: 10 })
@@ -24,26 +25,31 @@ describe("a poste's list of tasks (#1928)", () => {
 
   it("creates, reorders and renames; a ticked task is retired rather than deleted", () => {
     const current = [stored("a", "Ouvrir", 0), stored("b", "Ranger", 1, true), stored("c", "Fermer", 2)]
-    expect(planTaskList(current, [{ id: "c", label: " Fermer  tout " }, { label: "Compter" }], ["a", "b", "c"])).toEqual({
+    expect(planTaskList(current, [{ id: "c", label: " Fermer  tout " }, { label: "Compter" }], loaded(current))).toEqual({
       ok: true, create: [{ label: "Compter", position: 1 }], update: [{ id: "c", label: "Fermer tout", position: 0 }], retire: ["b"], remove: ["a"],
     })
     // A ticked task still moves.
-    expect(planTaskList(current, [{ id: "b", label: "Ranger" }, { id: "a", label: "Ouvrir" }, { id: "c", label: "Fermer" }], ["a", "b", "c"])).toMatchObject({ ok: true, update: [{ id: "b", position: 0 }, { id: "a", position: 1 }] })
+    expect(planTaskList(current, [{ id: "b", label: "Ranger" }, { id: "a", label: "Ouvrir" }, { id: "c", label: "Fermer" }], loaded(current))).toMatchObject({ ok: true, update: [{ id: "b", position: 0 }, { id: "a", position: 1 }] })
   })
 
   it("refuses a new text on a ticked task, and a list someone else changed", () => {
     const current = [stored("a", "Ouvrir", 0, true)]
-    expect(planTaskList(current, [{ id: "a", label: "Fermer" }], ["a"])).toEqual({ ok: false, reason: "ticked", taskId: "a" })
+    expect(planTaskList(current, [{ id: "a", label: "Fermer" }], loaded(current))).toEqual({ ok: false, reason: "ticked", taskId: "a" })
     expect(planTaskList(current, [], [])).toEqual({ ok: false, reason: "changed" })
-    expect(planTaskList(current, [{ id: "a", label: "Ouvrir" }], ["a", "gone"])).toEqual({ ok: false, reason: "changed" })
-    expect(planTaskList(current, [{ id: "other", label: "x" }], ["a"])).toEqual({ ok: false, reason: "changed" })
-    expect(planTaskList(current, [{ id: "a", label: "Ouvrir" }, { id: "a", label: "Ouvrir" }], ["a"])).toEqual({ ok: false, reason: "changed" })
+    expect(planTaskList(current, [{ id: "a", label: "Ouvrir" }], [{ id: "a", label: "Ouvrir plus tôt" }])).toEqual({ ok: false, reason: "changed" })
+    expect(planTaskList(current, [{ id: "other", label: "x" }], loaded(current))).toEqual({ ok: false, reason: "changed" })
+    expect(planTaskList(current, [{ id: "a", label: "Ouvrir" }, { id: "a", label: "Ouvrir" }], loaded(current))).toEqual({ ok: false, reason: "changed" })
   })
 
   it("keeps the typed texts when the list changed meanwhile, but never on a ticked task", () => {
     const draft = [{ key: "a", id: "a", label: "Ouvrir tôt", ticked: false }, { key: "b", id: "b", label: "Ranger mieux", ticked: false }, { key: "new-1", label: "Compter", ticked: false }]
     const current = [{ id: "a", label: "Ouvrir", ticked: false }, { id: "b", label: "Ranger", ticked: true }, { id: "d", label: "Fermer", ticked: false }]
     expect(mergeTaskDraft(draft, current).map((t) => t.label)).toEqual(["Ouvrir tôt", "Ranger", "Fermer", "Compter"])
+  })
+
+  it("refuses a list whose order changed meanwhile", () => {
+    const current = [stored("a", "Ouvrir", 0), stored("b", "Fermer", 1)]
+    expect(planTaskList(current, [{ id: "a", label: "Ouvrir" }], loaded([current[1], current[0]]))).toEqual({ ok: false, reason: "changed" })
   })
 
   it("knows whether something is left to save", () => {
@@ -68,12 +74,12 @@ describe("when a shift's tasks can be ticked (#1928)", () => {
     expect(at("2026-07-05T12:00:00Z").earlier).toBe(false)
     expect(at("2026-07-05T12:00:01Z").earlier).toBe(true)
   })
-  it("never adds a task to a shift already over, nor drops one from a shift already started", () => {
-    const task = (createdAt: string, retiredAt: string | null = null) => taskOnShift({ createdAt: new Date(createdAt), retiredAt: retiredAt ? new Date(retiredAt) : null }, night, TZ)
-    expect(task("2026-07-04T23:00:00Z")).toBe(true)
-    expect(task("2026-07-05T00:00:00Z")).toBe(false)
-    expect(task("2026-07-01T00:00:00Z", "2026-07-04T19:00:00Z")).toBe(false)
-    expect(task("2026-07-01T00:00:00Z", "2026-07-04T21:00:00Z")).toBe(true)
+  it("never adds a task to a shift already over, and keeps a removed one only where it is ticked", () => {
+    const on = (createdAt: string, retired: boolean, done: boolean) => taskOnShift({ createdAt: new Date(createdAt), retiredAt: retired ? new Date("2026-07-04T21:00:00Z") : null }, night, TZ, done)
+    expect(on("2026-07-04T23:00:00Z", false, false)).toBe(true)
+    expect(on("2026-07-05T00:00:00Z", false, false)).toBe(false)
+    expect(on("2026-07-01T00:00:00Z", true, false)).toBe(false)
+    expect(on("2026-07-01T00:00:00Z", true, true)).toBe(true)
   })
 })
 

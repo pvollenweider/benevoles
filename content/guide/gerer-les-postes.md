@@ -39,9 +39,9 @@ L'ordre, la couleur, la limite par personne, l'accès (réservé ou attribué pa
 
 **Qui coche.** Les bénévoles confirmés sur le créneau, depuis leur page **Mes inscriptions**, de 30 minutes avant le début à 7 jours après la fin. Vous et l'accueil pouvez aussi cocher dans [Jour J](presences-le-jour-j.md#taches-des-equipes). La coche vaut pour toute l'équipe du créneau, et personne ne voit qui l'a mise : ce nom n'est pas enregistré.
 
-**Changer la liste.** Une nouvelle tâche apparaît sur les créneaux en cours et à venir, jamais sur un créneau déjà terminé. Une tâche déjà cochée une fois garde son texte, sinon les anciennes coches changeraient de sens : retirez-la et ajoutez-en une autre. Une tâche retirée disparaît des créneaux à venir ; un créneau déjà commencé garde les siennes.
+**Changer la liste.** Une nouvelle tâche apparaît sur les créneaux en cours et à venir, jamais sur un créneau déjà terminé. Une tâche cochée sur au moins un créneau garde son texte, sinon ces coches changeraient de sens : retirez-la et ajoutez-en une autre. Une tâche retirée disparaît partout, sauf des créneaux où elle est cochée.
 
-La liste suit un poste renommé, est copiée avec les créneaux quand vous dupliquez l'événement (sans les coches) et s'arrête si vous supprimez le poste. Les coches sont effacées 90 jours après le jour du créneau.
+La liste suit le poste quand vous le renommez dans ce panneau, est copiée avec les créneaux quand vous dupliquez l'événement (sans les coches) et s'arrête si vous supprimez le poste. Les coches sont effacées 90 jours après le jour du créneau.
 
 ## <a id="organiser-les-postes-par-secteurs-beta"></a>Organiser les postes par secteurs
 

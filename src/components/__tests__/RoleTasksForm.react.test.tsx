@@ -61,7 +61,7 @@ describe("« Tâches » of a poste in « Gérer les postes » (#1928)", () => {
     await waitFor(() => expect(button("Tâches : 2, poste « Bar »")).toHaveFocus())
     const [url, init] = fetchMock.mock.calls[0]
     expect(url).toBe("/api/admin/events/evt-1/roles/Bar/tasks")
-    expect(JSON.parse(init.body)).toEqual({ tasks: [{ id: "b", label: "Ranger" }, { label: "Fermer" }], known: ["a", "b"] })
+    expect(JSON.parse(init.body)).toEqual({ tasks: [{ id: "b", label: "Ranger" }, { label: "Fermer" }], known: [{ id: "a", label: "Ouvrir" }, { id: "b", label: "Ranger" }] })
     expect(onAnnounce).toHaveBeenLastCalledWith("Tâches du poste « Bar » enregistrées.")
   })
 
@@ -82,8 +82,27 @@ describe("« Tâches » of a poste in « Gérer les postes » (#1928)", () => {
     fireEvent.change(screen.getByLabelText("Tâche 1 sur 2"), { target: { value: "Ouvrir" } })
     fireEvent.change(field(), { target: { value: "ranger" } })
     fireEvent.click(button("Ajouter la tâche"))
-    expect(field()).toHaveAccessibleDescription("Cette tâche est déjà dans la liste.")
+    expect(field()).toHaveAccessibleDescription("« ranger » est déjà dans la liste.")
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it("says aloud a repeated task that has no field", () => {
+    open()
+    fireEvent.change(screen.getByLabelText("Tâche 1 sur 2"), { target: { value: "Ranger" } })
+    fireEvent.click(button("Enregistrer"))
+    expect(screen.getByText("« Ranger » est déjà dans la liste.")).toHaveAttribute("role", "alert")
+  })
+
+  it("keeps what was typed when the form is folded, until « Annuler »", () => {
+    open()
+    fireEvent.change(field(), { target: { value: "Fermer" } })
+    fireEvent.click(button("Tâches : 2, poste « Bar »"))
+    fireEvent.click(button("Tâches : aucune, poste « Accueil »"))
+    fireEvent.click(button("Tâches : 2, poste « Bar »"))
+    expect(field()).toHaveValue("Fermer")
+    fireEvent.click(button("Annuler"))
+    fireEvent.click(button("Tâches : 2, poste « Bar »"))
+    expect(field()).toHaveValue("")
   })
 
   it("stops adding at ten", () => {
@@ -104,7 +123,7 @@ describe("« Tâches » of a poste in « Gérer les postes » (#1928)", () => {
     expect(button("Retirer la tâche « Fermer »")).toBeInTheDocument()
     fireEvent.click(button("Enregistrer"))
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
-    expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ tasks: [{ id: "a", label: "Ouvrir" }, { label: "Fermer" }], known: ["a"] })
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ tasks: [{ id: "a", label: "Ouvrir" }, { label: "Fermer" }], known: [{ id: "a", label: "Ouvrir" }] })
   })
 
   it("closes on Escape only when nothing is left to save", () => {

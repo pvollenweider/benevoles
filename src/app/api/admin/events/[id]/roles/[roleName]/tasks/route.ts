@@ -10,7 +10,7 @@ import { taskListProblem } from "@/lib/poste-tasks"
 import { savePosteTasks } from "@/lib/poste-tasks-server"
 
 /**
- * The tasks of a poste (#1928), from its editor: PUT the whole list as edited, with the ids it was
+ * The tasks of a poste (#1928), from its editor: PUT the whole list as edited, with the list it was
  * loaded with (`known`). The event log keeps how many tasks, never their text.
  */
 
@@ -19,22 +19,22 @@ type Ctx = { params: Promise<{ id: string; roleName: string }> }
 const id = z.string().min(1).max(100)
 const putSchema = z.object({
   tasks: z.array(z.object({ id: id.optional(), label: z.string().max(1000) })).max(100),
-  known: z.array(id).max(100),
+  known: z.array(z.object({ id, label: z.string().max(1000) })).max(100),
 })
 
 export async function PUT(req: Request, ctx: Ctx) {
   const guard = await requireOrgSession()
   if (guard instanceof NextResponse) return guard
   const { id: eventId, roleName } = await ctx.params
-  const event = await guard.db.event.findFirst({ where: { id: eventId }, select: { id: true, personalDataAnonymizedAt: true } })
+  const event = await guard.db.event.findFirst({ where: { id: eventId }, select: { id: true } })
   if (!event) return notFoundResponse()
   const parsed = putSchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) return validationError(parsed.error)
   const problem = taskListProblem(parsed.data.tasks.map((t) => t.label))
   if (problem) return NextResponse.json(problem, { status: 400 })
-  if (event.personalDataAnonymizedAt) return NextResponse.json({ error: "Cet événement est anonymisé : ses tâches ne se modifient plus." }, { status: 409 })
   const result = await savePosteTasks(event.id, roleName, parsed.data.tasks, parsed.data.known, new Date())
   if (result.status === "no_poste") return notFoundResponse("Poste introuvable")
+  if (result.status === "anonymised") return NextResponse.json({ error: "Cet événement est anonymisé : ses tâches ne se modifient plus." }, { status: 409 })
   if (result.status !== "saved") {
     const error = result.status === "ticked"
       ? "Une tâche vient d'être cochée, son texte ne peut plus changer. Vérifiez la liste, puis enregistrez."

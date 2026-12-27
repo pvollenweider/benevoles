@@ -5,6 +5,7 @@
 
 import { useRef, useState } from "react"
 import { flushSync } from "react-dom"
+import { isFocusDropped } from "@/lib/focus-return"
 import { requestJson } from "@/lib/use-submit"
 import {
   cleanTaskLabel, mergeTaskDraft, POSTE_TASK_LABEL_MAX, POSTE_TASKS_MAX, taskDraftChanged, taskListProblem,
@@ -56,7 +57,9 @@ export default function RoleTasksForm({ eventId, autoFocus = true, role, index, 
 
   /** One hearing of the error: an alert when its field already has focus, else its description on focus. */
   function refuse(key: string, text: string) {
-    const live = document.activeElement?.id === id(key)
+    // A ticked task has no field to focus: its error is always an alert.
+    const field = document.getElementById(id(key))
+    const live = !field || field === document.activeElement
     flushSync(() => setProblem(null))
     flushSync(() => setProblem({ key, text, live }))
     if (!live) focus(key)
@@ -103,7 +106,7 @@ export default function RoleTasksForm({ eventId, autoFocus = true, role, index, 
       const res = await fetch(`/api/admin/events/${eventId}/roles/${encodeURIComponent(role)}/tasks`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tasks: rows.map((t) => ({ ...(t.id ? { id: t.id } : {}), label: t.label })), known: value.known.map((t) => t.id) }),
+        body: JSON.stringify({ tasks: rows.map((t) => ({ ...(t.id ? { id: t.id } : {}), label: t.label })), known: value.known.map(({ id, label }) => ({ id, label })) }),
       })
       if (res.status === 409) {
         const body = await res.clone().json().catch(() => null)
@@ -113,8 +116,12 @@ export default function RoleTasksForm({ eventId, autoFocus = true, role, index, 
     }, "Les tâches n'ont pas pu être enregistrées.")
     onBusyRoleChange(null)
     if (!outcome.ok) {
-      if (conflict) onValueChange({ ...value, draft: mergeTaskDraft(draft, conflict), known: conflict })
-      setFormError(outcome.error)
+      flushSync(() => {
+        if (conflict) onValueChange({ ...value, draft: mergeTaskDraft(draft, conflict), known: conflict })
+        setFormError(outcome.error)
+      })
+      // The row being typed in may have gone, or lost its field.
+      if (isFocusDropped(document.activeElement)) focus(NEW)
       return
     }
     onSaved(role, outcome.data?.tasks ?? [])

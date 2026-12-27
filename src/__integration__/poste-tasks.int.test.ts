@@ -32,7 +32,7 @@ describe.skipIf(!url)("tasks of a poste on Postgres (#1928)", () => {
   let eventId = ""
   const shifts: Record<string, string> = {}
   const task: Record<string, string> = {}
-  const save = (roleName: string, labels: (string | { id: string; label: string })[], known: string[]) =>
+  const save = (roleName: string, labels: (string | { id: string; label: string })[], known: { id: string; label: string }[]) =>
     savePosteTasks(eventId, roleName, labels.map((l) => (typeof l === "string" ? { label: l } : l)), known, new Date())
 
   beforeAll(async () => {
@@ -101,16 +101,17 @@ describe.skipIf(!url)("tasks of a poste on Postgres (#1928)", () => {
 
   it("keeps a ticked task's text and its result once removed; a new task never reaches a shift over", async () => {
     const [open, close] = [task["Ouvrir la caisse"], task["Fermer la chambre froide"]]
-    expect(await save("Bar", [{ id: open, label: "Autre texte" }, { id: close, label: "Fermer la chambre froide" }], [open, close])).toMatchObject({ status: "ticked", taskId: open })
-    expect(await save("Bar", ["Nettoyer"], [open, close])).toMatchObject({ status: "saved", before: 2, tasks: [{ label: "Nettoyer", ticked: false }] })
+    const loaded = [{ id: open, label: "Ouvrir la caisse" }, { id: close, label: "Fermer la chambre froide" }]
+    expect(await save("Bar", [{ id: open, label: "Autre texte" }, loaded[1]], loaded)).toMatchObject({ status: "ticked", taskId: open })
+    expect(await save("Bar", ["Nettoyer"], loaded)).toMatchObject({ status: "saved", before: 2, tasks: [{ label: "Nettoyer", ticked: false }] })
     // Yesterday's shift keeps the ticked task; tomorrow's has the new list.
     expect((await listOf("Lea")).map((s) => s.tasks.map((t) => t.label))).toEqual([["Ouvrir la caisse"], ["Nettoyer"]])
   })
 
   it("lets one of two simultaneous saves through", async () => {
     const [{ tasks }] = await readEventTaskLists(getOrgClient(orgId), eventId)
-    const known = tasks.map((t) => t.id)
-    const results = await Promise.all([save("Bar", [{ id: known[0], label: "Nettoyer" }, "A"], known), save("Bar", [{ id: known[0], label: "Nettoyer" }, "B"], known)])
+    const known = tasks.map(({ id, label }) => ({ id, label }))
+    const results = await Promise.all([save("Bar", [known[0], "A"], known), save("Bar", [known[0], "B"], known)])
     expect(results.map((r) => r.status).sort()).toEqual(["changed", "saved"])
     expect(await save("Inconnu", ["A"], [])).toEqual({ status: "no_poste" })
   })
@@ -125,5 +126,16 @@ describe.skipIf(!url)("tasks of a poste on Postgres (#1928)", () => {
     await retirePosteTasks(db, eventId, "Buvette", now)
     expect(await readEventTaskLists(db, eventId)).toEqual([])
     expect((await listOf("Lea")).map((s) => s.shiftId)).toEqual([shifts.hier])
+    // Unticked, a removed task is gone: it cannot be ticked again.
+    const tick = { shiftId: shifts.hier, taskId: task["Ouvrir la caisse"] }
+    expect((await call("Lea", { ...tick, done: false })).status).toBe(200)
+    expect((await call("Lea", { ...tick, done: true })).status).toBe(409)
+    expect(await listOf("Lea")).toEqual([])
+  })
+
+  it("writes nothing on an anonymised event", async () => {
+    await prisma.event.update({ where: { id: eventId }, data: { personalDataAnonymizedAt: new Date() } })
+    expect(await save("Caisse", ["A"], [])).toEqual({ status: "anonymised" })
+    expect(await listOf("Lea")).toEqual([])
   })
 })

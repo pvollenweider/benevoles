@@ -89,6 +89,29 @@ describe("ShiftTaskLists (#1928)", () => {
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Tâches actualisées."))
   })
 
+  it("keeps the focus in the page when a refresh finds no list any more", async () => {
+    fetchMock.mockResolvedValueOnce(answer({ shifts: [shift()] })).mockResolvedValueOnce(answer({ shifts: [] }))
+    show("team")
+    await open()
+    const refresh = screen.getByRole("button", { name: "Actualiser les tâches" })
+    refresh.focus()
+    fireEvent.click(refresh)
+    await waitFor(() => expect(document.getElementById("shift-tasks-team")).toHaveFocus())
+  })
+
+  it("does not refresh while a box is being saved", async () => {
+    let answerPost: (r: unknown) => void = () => {}
+    fetchMock.mockResolvedValueOnce(answer({ shifts: [shift()] })).mockReturnValueOnce(new Promise((r) => { answerPost = r }))
+    show("team")
+    const box = await open()
+    fireEvent.click(box)
+    fireEvent.click(screen.getByRole("button", { name: "Actualiser les tâches" }))
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    answerPost(answer({ done: true }))
+    await waitFor(() => expect(screen.getByRole("button", { name: "Actualiser les tâches" })).not.toHaveAttribute("aria-disabled"))
+    expect(box).toBeChecked()
+  })
+
   it("hands over to the board when the front desk's access ended", async () => {
     fetchMock.mockResolvedValue(answer({ error: "Accès refusé" }, 403))
     const onForbidden = vi.fn()

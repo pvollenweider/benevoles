@@ -6,7 +6,7 @@ import { prisma } from "./prisma"
 import type { OrgScopedPrisma } from "./prisma-org"
 import {
   planTaskList, POSTE_TASK_CLOSES_DAYS, taskOnShift, taskWindow,
-  type PosteTaskRow, type ShiftTasksView, type StoredTask, type TaskInput, type TaskShift,
+  type KnownTask, type PosteTaskRow, type ShiftTasksView, type StoredTask, type TaskInput, type TaskShift,
 } from "./poste-tasks"
 import { daysAgo } from "./retention"
 
@@ -57,12 +57,15 @@ async function livePoste(db: Pick<Tx, "shift">, eventId: string, roleName: strin
 export type SaveTasksResult =
   | { status: "saved"; tasks: PosteTaskRow[]; before: number }
   | { status: "no_poste" }
+  | { status: "anonymised" }
   | { status: "changed" | "ticked"; tasks: PosteTaskRow[]; taskId?: string }
 
 /** Saves the whole list (planTaskList). The tasks are locked: no tick lands between the check and the write. */
-export async function savePosteTasks(eventId: string, roleName: string, wanted: readonly TaskInput[], known: readonly string[], now: Date): Promise<SaveTasksResult> {
+export async function savePosteTasks(eventId: string, roleName: string, wanted: readonly TaskInput[], known: readonly KnownTask[], now: Date): Promise<SaveTasksResult> {
   return prisma.$transaction(async (tx) => {
     await lockPosteTasks(tx, eventId)
+    // Read under the lock: the anonymisation of the event never leaves a list written after it.
+    if (await tx.event.findFirst({ where: { id: eventId, personalDataAnonymizedAt: { not: null } }, select: { id: true } })) return { status: "anonymised" }
     if (!(await livePoste(tx, eventId, roleName))) return { status: "no_poste" }
     // A tick holds its task's key: it waits for this lock, or this read sees it.
     await tx.$queryRaw`SELECT id FROM "PosteTask" WHERE "eventId" = ${eventId} AND "roleName" = ${roleName} AND "retiredAt" IS NULL ORDER BY id FOR UPDATE`
@@ -104,7 +107,7 @@ async function viewsOf(eventId: string, shifts: readonly ShiftRow[], now: Date, 
   ])
   const done = new Set(ticks.map((t) => `${t.shiftId}:${t.taskId}`))
   return shifts.flatMap((s) => {
-    const list = tasks.filter((t) => t.roleName === s.roleName && taskOnShift(t, s, timeZone))
+    const list = tasks.filter((t) => t.roleName === s.roleName && taskOnShift(t, s, timeZone, done.has(`${s.id}:${t.id}`)))
     if (list.length === 0) return []
     const { state, opensAt, earlier } = taskWindow(s, now, timeZone)
     return [{
@@ -158,8 +161,9 @@ export async function setTaskDone(eventId: string, input: TickInput, now: Date, 
     // Its key held until the end: the organisers' save waits, or this one sees the task gone.
     await tx.$queryRaw`SELECT id FROM "PosteTask" WHERE id = ${input.taskId} AND "eventId" = ${eventId} FOR KEY SHARE`
     const task = await tx.posteTask.findFirst({ where: { id: input.taskId, eventId, roleName: shift.roleName }, select: { createdAt: true, retiredAt: true } })
-    if (!task || !taskOnShift(task, shift, timeZone)) return "no_task"
     const key = { taskId: input.taskId, shiftId: shift.id }
+    const ticked = !!task && (await tx.posteTaskTick.count({ where: key })) > 0
+    if (!task || !taskOnShift(task, shift, timeZone, ticked)) return "no_task"
     if (input.done) await tx.posteTaskTick.createMany({ data: [{ ...key, eventId, tickedAt: now }], skipDuplicates: true })
     else await tx.posteTaskTick.deleteMany({ where: key })
     return "ok"

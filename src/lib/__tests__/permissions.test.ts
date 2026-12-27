@@ -162,6 +162,6 @@ describe("permission matrix", () => {
       }
     }
     scan(path.join(root, "..", ".."))
-    expect(users.sort()).toEqual(["api/admin/events/[id]/day-of/route.ts", "api/admin/events/[id]/registrations/bulk/route.ts"])
+    expect(users.sort()).toEqual(["api/admin/events/[id]/day-of/route.ts", "api/admin/events/[id]/registrations/bulk/route.ts", "api/admin/events/[id]/tasks/route.ts"])
   })
 })

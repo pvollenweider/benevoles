@@ -138,7 +138,8 @@ export default function RoleManagerPanel({
   // « Tâches » (#1928): the saved lists by poste, and the one being edited.
   const [taskLists, setTaskLists] = useState(() => new Map(initialTasks.map((l) => [l.roleName, l.tasks])))
   const [tasksRole, setTasksRole] = useState<string | null>(null)
-  const [tasksValue, setTasksValue] = useState<TaskEditor>({ draft: [], pending: "", known: [] })
+  // What is typed and not saved, by poste: kept until « Enregistrer » or « Annuler ».
+  const [taskEditors, setTaskEditors] = useState(() => new Map<string, TaskEditor>())
   const tasksBtnRefs = useRef(new Map<string, HTMLButtonElement>())
   // « Déplacer… » a poste to another sector (#1147): the inline editor, like the limit's.
   const [sectorRole, setSectorRole] = useState<string | null>(null)
@@ -272,6 +273,7 @@ export default function RoleManagerPanel({
     setShifts(prev => renameRole(prev, oldName, newName))
     setRoles(prev => prev.map(r => r === oldName ? newName : r))
     setTaskLists((lists) => new Map([...lists].map(([r, tasks]) => [r === oldName ? newName : r, tasks])))
+    setTaskEditors((editors) => new Map([...editors].map(([r, editor]) => [r === oldName ? newName : r, editor])))
     setRenamingRole(null)
     // The row remounts under its new key: the getter finds its « Renommer » after the render.
     focusRoleButton(renameBtnRefs, newName)
@@ -298,6 +300,7 @@ export default function RoleManagerPanel({
       return
     }
     setTasksOf(role, [])
+    dropTaskEditor(role)
     onRoleDeleted(role, outcome.data?.unpublished)
   }
 
@@ -453,6 +456,10 @@ export default function RoleManagerPanel({
     setTaskLists((lists) => new Map(lists).set(role, tasks))
   }
 
+  function dropTaskEditor(role: string) {
+    setTaskEditors((editors) => new Map([...editors].filter(([r]) => r !== role)))
+  }
+
   function startTasks(role: string) {
     setEditorAutoFocus(true)
     setSectorRole(null)
@@ -464,12 +471,13 @@ export default function RoleManagerPanel({
     setOverlapRole(null)
     setMealRole(null)
     setTasksRole(tasksRole === role ? null : role)
-    const saved = taskLists.get(role) ?? []
-    setTasksValue({ draft: taskDrafts(saved), pending: "", known: saved })
+    const known = taskLists.get(role) ?? []
+    setTaskEditors((editors) => (editors.has(role) ? editors : new Map(editors).set(role, { draft: taskDrafts(known), pending: "", known })))
   }
 
   function closeTasks(role: string) {
     setTasksRole(null)
+    dropTaskEditor(role)
     setRoleActionError(null)
     focusRoleButton(tasksBtnRefs, role)
   }
@@ -631,7 +639,7 @@ export default function RoleManagerPanel({
                     aria-expanded={tasksRole === role}
                     aria-controls={tasksRole === role ? `tasks-form-${i}` : undefined}
                     aria-label={`Tâches : ${taskCount || "aucune"}, poste « ${role} »`}
-                    className="text-xs text-gray-600 hover:text-blue-600 disabled:opacity-50 flex-shrink-0"
+                    className="min-h-6 text-xs text-gray-600 hover:text-blue-600 disabled:opacity-50 flex-shrink-0"
                   >
                     {taskCount === 0 ? "Tâches" : `Tâches : ${taskCount}`}
                   </button>
@@ -781,14 +789,14 @@ export default function RoleManagerPanel({
                 placeAfter={(next) => placeAfterMove(role, next)}
               />
             )}
-            {tasksRole === role && (
+            {tasksRole === role && taskEditors.has(role) && (
               <RoleTasksForm
                 eventId={eventId}
                 autoFocus={editorAutoFocus}
                 role={role}
                 index={i}
-                value={tasksValue}
-                onValueChange={setTasksValue}
+                value={taskEditors.get(role)!}
+                onValueChange={(editor) => setTaskEditors((editors) => new Map(editors).set(role, editor))}
                 busyRole={roleActionBusy}
                 onBusyRoleChange={setRoleActionBusy}
                 onClose={closeTasks}
