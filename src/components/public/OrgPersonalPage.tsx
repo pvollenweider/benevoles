@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { OUTSIDE_VOLUNTEERING_PERSON_NOTE } from "@/lib/outside-volunteering"
 import { Fragment, useLayoutEffect, useState } from "react"
 import Link from "next/link"
 import OrgPageFooter from "@/components/OrgPageFooter"
@@ -414,6 +415,7 @@ function ShiftSummary({
       <p className="mt-1">
         <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${reg.statusClass}`}>{reg.statusLabel}</span>
       </p>
+      {reg.outsideVolunteering && <p className="text-xs text-gray-700 mt-1">{OUTSIDE_VOLUNTEERING_PERSON_NOTE}</p>}
       {offer && <p className="text-xs text-amber-900 mt-1">{offer}</p>}
       {deadline && <p id={untilElementId} className="text-xs text-gray-700 mt-1">{deadline}</p>}
 

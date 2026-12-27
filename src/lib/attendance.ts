@@ -26,6 +26,8 @@ export type AttendanceRow = {
   checkedInAt: Date | null
   /** "absent" or "left_early" when recorded (#1141); null or missing otherwise. */
   attendanceStatus?: string | null
+  /** A place held outside volunteering (#1929). */
+  outsideVolunteering: boolean
 }
 
 export type AttendanceTotals = { registered: number; present: number; absent: number; leftEarly: number }
@@ -67,16 +69,18 @@ export function formatCheckIn(d: Date | null, timeZone: string): string {
  * keeps its values (oui / non) and its place, so existing spreadsheets still read it; a recorded
  * absence (#1141) has its own column, « Absence notée », right after « Pointé le », then « Parti
  * avant la fin » (oui, or empty). Someone who came and left before the end stays « oui » in
- * « Présent » and keeps their arrival in « Pointé le »: they did come.
+ * « Présent » and keeps their arrival in « Pointé le »: they did come. « Hors bénévolat » (#1929)
+ * comes last, after the custom questions, so every earlier column keeps its position.
  */
 export function attendanceCsv(rows: (AttendanceRow & { answers?: string[] })[], timeZone: string, questionLabels: string[] = []): string {
   // One column per custom question of the event (#483), after the fixed ones.
-  const header = ["Prénom", "Nom", "Email", "Téléphone", "Poste", "Créneau", "Date", "Début", "Fin", "Présent", "Pointé le", "Absence notée", "Parti avant la fin", ...questionLabels]
+  const header = ["Prénom", "Nom", "Email", "Téléphone", "Poste", "Créneau", "Date", "Début", "Fin", "Présent", "Pointé le", "Absence notée", "Parti avant la fin", ...questionLabels, "Hors bénévolat"]
   const lines = rows.map((r) => [
     r.firstName, r.lastName, r.email, r.phone, r.roleName, r.label !== r.roleName ? r.label : "", r.date, r.startTime, r.endTime,
     r.checkedInAt ? "oui" : "non", formatCheckIn(r.checkedInAt, timeZone), attendanceStateOf(r) === "absent" ? "oui" : "",
     attendanceStateOf(r) === "left_early" ? "oui" : "",
     ...questionLabels.map((_, i) => r.answers?.[i] ?? ""),
+    r.outsideVolunteering ? "oui" : "",
   ].map(oneLine))
   // The shared serializer escapes and neutralises formulas (#567), question labels included.
   return csvDocument(header.map(oneLine), lines)

@@ -16,6 +16,7 @@ const actions = vi.hoisted(() => ({
   addSectorLeader: vi.fn(),
   resendManagementLinks: vi.fn(),
   setAttendance: vi.fn(),
+  setOutsideVolunteering: vi.fn(),
   REMOVABLE_STATUSES: ["active", "unconfirmed"] as const,
 }))
 vi.mock("@/lib/admin-registration-actions", () => actions)
@@ -62,6 +63,17 @@ describe("POST /api/admin/events/[id]/registrations/bulk", () => {
     const { POST } = await import("@/app/api/admin/events/[id]/registrations/bulk/route")
     expect((await POST(post({ action: "delete_all", registrationIds: ["r1"] }), params)).status).toBe(400)
     expect((await POST(post({ action: "cancel", registrationIds: [] }), params)).status).toBe(400)
+  })
+
+  it("mark / unmark outside volunteering: hands every row over and reports what changed (#1929)", async () => {
+    const { POST } = await import("@/app/api/admin/events/[id]/registrations/bulk/route")
+    for (const [action, outside] of [["mark_outside_volunteering", true], ["unmark_outside_volunteering", false]] as const) {
+      regFindMany.mockResolvedValue([reg("r1"), reg("r2")])
+      actions.setOutsideVolunteering.mockResolvedValue(["r1"])
+      const res = await POST(post({ action, registrationIds: ["r1", "r2"] }), params)
+      expect(await res.json()).toEqual({ done: 1, changedIds: ["r1"], skipped: 1 })
+      expect(actions.setOutsideVolunteering).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ id: "admin-1" }), [expect.objectContaining({ id: "r1" }), expect.objectContaining({ id: "r2" })], outside)
+    }
   })
 
   it("check_in / undo_check_in: hands the rows to setAttendance and reports what changed (#399)", async () => {

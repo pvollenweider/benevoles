@@ -17,7 +17,8 @@ export const dynamic = "force-dynamic"
  *
  * Also open to a front-desk account holding a live grant on this event (#1142): the guard reads
  * the grant for the event of the path, and everything below reads that same event. The board
- * carries names, phones and attendance, never an email, an answer or a note.
+ * carries names, phones and attendance, never an email, an answer or a note; who is « Hors
+ * bénévolat » (#1929) goes to organisers only.
  */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -25,7 +26,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (guard instanceof NextResponse) return guard
   const sector = await sectorFilterOfRequest(guard.db, id, req)
   if (!sector) return notFoundResponse()
-  const loaded = await loadDayOf(guard.db, id, new Date(), sector.shiftWhere)
+  const loaded = await loadDayOf(guard.db, id, new Date(), sector.shiftWhere, { outsideVolunteering: guard.access === "organizer" })
   if (!loaded) return notFoundResponse()
   const body: DayOfSnapshot = { board: loaded.board, today: loaded.today, refreshedAt: loaded.refreshedAt }
   return NextResponse.json(body, { headers: { "Cache-Control": "no-store" } })

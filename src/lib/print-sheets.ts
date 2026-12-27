@@ -42,7 +42,9 @@ export function isSheetView(v: string): v is SheetView {
   return SHEET_VIEWS.some((s) => s.id === v)
 }
 
-export type SheetVolunteer = { /** Volunteer id: the identity across shifts (two homonyms without email stay two people). */ id?: string; firstName: string; lastName: string; email: string | null; phone: string | null; comment?: string | null; checkedIn?: boolean }
+export type SheetVolunteer = { /** Volunteer id: the identity across shifts (two homonyms without email stay two people). */ id?: string; firstName: string; lastName: string; email: string | null; phone: string | null; comment?: string | null; checkedIn?: boolean
+  /** Outside volunteering (#1929): written on the attendance sheet only, never on a sheet given out or posted. */
+  outsideVolunteering?: boolean }
 export type SheetShift = ShiftInfo & {
   id: string
   roleName: string
@@ -848,7 +850,7 @@ function attendanceView(d: SheetData): string {
           <tbody>
             ${people.map((v) => `<tr>
               <td class="box"><span class="checkbox" aria-hidden="true">${v.checkedIn ? "☑" : "☐"}</span><span class="sr-only">${v.checkedIn ? "présent" : "à cocher"}</span></td>
-              <td><strong>${esc(normalizeName(v.lastName))}</strong></td><td>${esc(normalizeName(v.firstName))}</td><td class="nowrap mono">${esc(v.phone)}</td><td></td><td>${esc(v.comment)}</td>
+              <td><strong>${esc(normalizeName(v.lastName))}</strong></td><td>${esc(normalizeName(v.firstName))}</td><td class="nowrap mono">${esc(v.phone)}</td><td></td><td>${esc([v.outsideVolunteering ? "(hors bénévolat)" : "", v.comment].filter(Boolean).join(" "))}</td>
             </tr>`).join("")}
             ${Array.from({ length: blanks }, () => `<tr class="blank"><td class="box"><span class="checkbox" aria-hidden="true">☐</span><span class="sr-only">ligne vide</span></td><td></td><td></td><td></td><td></td><td></td></tr>`).join("")}
           </tbody>

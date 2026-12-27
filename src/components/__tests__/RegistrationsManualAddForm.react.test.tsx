@@ -63,6 +63,18 @@ describe("ManualAddForm", () => {
     expect(reg.shift).toMatchObject({ id: "s1", date: "2026-07-04", capacity: 3, registrationCount: 2 })
   })
 
+  it("sends « Hors bénévolat » only when ticked, with its explanation as a description (#1929)", async () => {
+    fetchMock.mockReturnValue(new Promise(() => {}))
+    render(<Harness initial={{ ...EMPTY_ADD_FORM, firstName: "Chloé", lastName: "Roy", shiftId: "s1" }} />)
+    const box = screen.getByRole("checkbox", { name: "Hors bénévolat" })
+    expect(box).not.toBeChecked()
+    expect(box).toHaveAccessibleDescription(/ne figurent pas sur l'attestation/)
+    fireEvent.click(box)
+    fireEvent.click(screen.getByRole("button", { name: "Ajouter" }))
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled())
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ shiftIds: ["s1"], outsideVolunteering: true })
+  })
+
   // #582: the asterisk is shown, not read (« étoile »); the fields say « obligatoire » themselves.
   it("names the required fields without their asterisk", () => {
     render(<Harness />)

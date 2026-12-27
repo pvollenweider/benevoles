@@ -33,6 +33,7 @@ Dans un événement organisé par secteurs (voir [Gérer les postes](gerer-les-p
 Seules les demandes sur un créneau sur validation ont leurs propres boutons, **Accepter** et **Refuser**, sur la ligne (voir [Inscriptions sur validation](inscriptions-sur-validation.md)). Tout le reste passe par la sélection : cocher une ou plusieurs inscriptions (case d'en-tête pour tout sélectionner d'un coup) fait apparaître une barre d'outils, appliquée à toute la sélection, même une inscription masquée entre-temps par un filtre ou une recherche :
 
 - **Marquer présents** et **Annuler la présence**, **Marquer absents** et **Annuler l'absence**, **Marquer partis avant la fin** et **Annuler le départ** : voir [Présences le jour J](presences-le-jour-j.md).
+- **Marquer hors bénévolat** et **Compter comme bénévolat** : voir [Places hors bénévolat](#places-hors-benevolat).
 - **Rendre responsable** de leur poste. Avec une seule ligne sélectionnée, une modale s'ouvre pour choisir le poste (si le bénévole a plusieurs inscriptions) et ajuster nom/email avant l'envoi. Avec plusieurs lignes, chaque bénévole est directement rattaché au poste de son propre créneau, sans étape intermédiaire (voir [Responsables de secteur](responsables-de-secteur.md)).
 - **Renvoyer le lien** : réenvoie par email le lien personnel de gestion (`/my/[token]`) de chaque bénévole sélectionné, utile s'il l'a perdu ou supprimé par erreur. Le lien renvoyé donne accès à toutes les inscriptions actives du bénévole pour cet événement, pas seulement au créneau de la ligne. Un seul email part par bénévole, même si plusieurs de ses lignes sont cochées ; il apparaît dans « Emails envoyés » et attend son tour si un plafond d'envoi est atteint. Un second clic dans les dix minutes n'en envoie pas un autre.
 - **Retirer de leur créneau** : annule chaque inscription confirmée de la sélection ; une inscription en liste d'attente, avec une place proposée ou une demande à traiter reste telle quelle. Chaque personne retirée reçoit un seul email d'annulation, même si plusieurs de ses inscriptions sont retirées, qui liste les créneaux concernés et donne son lien personnel s'il lui reste d'autres créneaux sur l'événement, sinon le lien de la page d'inscription ; une personne sans adresse email ne reçoit rien. Les lignes quittent la liste tout de suite, mais rien n'est enregistré ni envoyé pendant 10 secondes : **Annuler le retrait** les remet en place (aucun email ne part), **Retirer maintenant** n'attend pas. Le compte à rebours s'arrête tant que le curseur ou le focus clavier est sur cette barre. Quitter la page valide le retrait ; confirmer un second retrait pendant l'attente le regroupe avec le premier et relance les 10 secondes.
@@ -104,6 +105,7 @@ La protection ne couvre que les missions de cet événement : celles d'autres é
 - Pour une nouvelle personne : prénom et nom (obligatoires), email, téléphone. Si l'email correspond à une personne déjà inscrite à l'événement, ses disponibilités s'affichent sous le champ.
 - Puis le créneau (obligatoire). **+ Ajouter un autre créneau** ajoute une ligne « Créneau 2 », « Créneau 3 »… pour placer la même personne sur plusieurs créneaux d'un coup ; **Retirer** enlève une ligne. Une ligne laissée vide est ignorée. Tous les créneaux sont ajoutés ensemble, ou aucun si l'un pose problème.
 - Une note facultative (par exemple « Inscrit par téléphone »).
+- La case **Hors bénévolat**, pour un salarié, un stagiaire ou une personne en service civique : voir [Places hors bénévolat](#places-hors-benevolat). Elle vaut pour tous les créneaux ajoutés.
 
 - L'inscription est confirmée directement, même sur un créneau sur validation : pas de demande à traiter.
 - Les conditions du formulaire public ne s'appliquent pas : téléphone obligatoire, âge minimum, accès réservé.
@@ -121,3 +123,18 @@ Pour donner une place à une personne de la liste d'attente avant celles qui la 
 3. Sélectionnez la personne qu'elle remplace, puis **Retirer de leur créneau**. Le créneau revient à ses places : aucune place n'est proposée à la liste d'attente.
 
 Retirer quelqu'un ne propose une place à la liste d'attente que si le créneau repasse sous ses places. Dans l'ordre inverse (retirer d'abord, ajouter ensuite), la place libérée est proposée à la première personne de la file, selon les règles de la [liste d'attente](liste-d-attente.md).
+
+## Places hors bénévolat
+
+Un salarié, un stagiaire ou une personne en service civique tient un créneau à côté des bénévoles ? Marquez sa place **Hors bénévolat** : elle reste prise, mais ses heures ne sont pas comptées comme du bénévolat.
+
+- **À l'ajout** : dans le formulaire **Inscription manuelle**, cochez **Hors bénévolat**.
+- **Sur une inscription confirmée**, même après l'événement : sélectionnez la ou les lignes, puis **Marquer hors bénévolat**. **Compter comme bénévolat** revient en arrière.
+
+La marque porte sur l'inscription, pas sur la personne : quelqu'un peut être salarié le jeudi et bénévole le samedi.
+
+- **Ce qui ne change pas** : la place compte dans l'effectif du créneau, les présences, les rappels et **Jour J**, où la mention **Hors bénévolat** s'affiche.
+- **Ce qui ne la compte plus** : les heures des membres et leur export, le résumé de l'événement, le bilan de l'activité bénévole, la valeur estimée, et l'[attestation de bénévolat](gerer-les-membres.md#attestation-de-benevolat).
+- **Qui le voit** : les organisateurs, et la personne elle-même sur sa page « Mes inscriptions ». La feuille de présence imprimée et l'export des présences l'indiquent aussi : ne les affichez pas. Les autres documents imprimés ne le disent pas.
+
+benevol.app ne remplace pas un outil de gestion du personnel : ni contrat, ni temps de travail, ni paie.

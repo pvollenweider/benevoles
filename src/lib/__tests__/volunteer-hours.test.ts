@@ -29,6 +29,7 @@ const reg = (over: RegOverrides = {}): HourRegistration => ({
   id: "reg-1",
   status: "active",
   checkedInAt: new Date("2026-05-01T20:00:00Z"),
+  outsideVolunteering: false,
   event: { id: "event-1", title: "Fête du village" },
   ...over,
   shift: { id: "shift-1", roleName: "Bar", label: "Bar", date: "2026-05-02", startTime: "18:00", endTime: "22:00", status: "full", ...over.shift },
@@ -52,6 +53,28 @@ describe("registrationCounts", () => {
     const r = reg({ status: "cancelled", checkedInAt: new Date("2026-05-01T20:00:00Z"), shift: { status: "cancelled" } })
     expect(registrationCounts(r)).toBe(false)
     expect(volunteerHourEntries([r], TZ)).toHaveLength(0)
+  })
+})
+
+describe("a place held outside volunteering (#1929)", () => {
+  const worked = (over: RegOverrides = {}) => reg({ id: "reg-paid", outsideVolunteering: true, shift: { id: "shift-2", date: "2026-05-03" }, ...over })
+
+  it("never counts, whether or not a presence was recorded", () => {
+    expect(registrationCounts(worked())).toBe(false)
+    expect(registrationCounts(worked({ checkedInAt: null }))).toBe(false)
+  })
+  it("keeps the volunteering shifts of a person who holds both kinds of place", () => {
+    const entries = volunteerHourEntries([reg(), worked()], TZ)
+    expect(entries.map((e) => e.registrationId)).toEqual(["reg-1"])
+    expect(certificateTotals(entries).attestedMinutes).toBe(240)
+  })
+  it("leaves no hours and no participation to a person who only holds such places", () => {
+    const entries = volunteerHourEntries([worked()], TZ)
+    expect(memberListHours(entries, "2026-12-01")).toEqual({ plannedMinutes: 0, attestedMinutes: 0, endedEarlyCount: 0, lastShiftDate: null, lastPresenceDate: null })
+  })
+  it("does not take time from a volunteering shift held at the same hours", () => {
+    const entries = volunteerHourEntries([reg(), worked({ shift: { id: "shift-2" } })], TZ)
+    expect(splitMinutes(entries)).toEqual({ plannedMinutes: 240, attestedMinutes: 240 })
   })
 })
 

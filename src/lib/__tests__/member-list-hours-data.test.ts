@@ -16,7 +16,7 @@ type Row = HourRegistration & { volunteerId: string }
 function registration(volunteerId: string, n: number, over: Partial<Row> = {}, shift: Partial<Row["shift"]> = {}): Row {
   const day = String(1 + (n % 27)).padStart(2, "0")
   return {
-    id: `${volunteerId}-${n}`, volunteerId, status: "active", checkedInAt: null, attendanceStatus: null,
+    id: `${volunteerId}-${n}`, volunteerId, status: "active", checkedInAt: null, attendanceStatus: null, outsideVolunteering: false,
     shift: { id: `s-${volunteerId}-${n}`, roleName: "Accueil", label: "Matin", date: `2026-11-${day}`, startTime: "09:00", endTime: "12:00", status: "active", ...shift },
     event: { id: `e${n % 3}`, title: `Fête ${n % 3}` },
     ...over,

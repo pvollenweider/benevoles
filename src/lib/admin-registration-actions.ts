@@ -456,3 +456,35 @@ export async function resendManagementLinks(db: OrgScopedPrisma, targets: Resend
   deliverAfterResponse(ids)
   return { sent: onePerVolunteer.size, failed: 0, skipped }
 }
+
+/**
+ * Marks confirmed places as held outside volunteering (#1929), or counts them again as
+ * volunteering. Conditional on each row still being confirmed and in the other state, so a double
+ * click or a second device changes and logs nothing. Returns the ids changed.
+ */
+export async function setOutsideVolunteering(
+  db: OrgScopedPrisma,
+  actor: LogActor,
+  targets: { id: string; eventId: string; shiftId: string; status: string }[],
+  outside: boolean,
+): Promise<string[]> {
+  const changed: string[] = []
+  for (const reg of targets) {
+    if (reg.status !== "active") continue
+    const { count } = await db.registration.updateMany({
+      where: { id: reg.id, status: "active", outsideVolunteering: !outside },
+      data: { outsideVolunteering: outside },
+    })
+    if (count === 0) continue
+    changed.push(reg.id)
+    await logEvent({
+      eventId: reg.eventId,
+      actor,
+      action: outside ? "registration.marked_outside_volunteering" : "registration.counted_as_volunteering",
+      entityType: "Registration",
+      entityId: reg.id,
+      changes: { outsideVolunteering: { from: !outside, to: outside }, shiftId: { from: reg.shiftId, to: reg.shiftId } },
+    })
+  }
+  return changed
+}

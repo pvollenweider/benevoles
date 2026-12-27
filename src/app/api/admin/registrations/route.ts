@@ -73,6 +73,8 @@ const schema = z.object({
    * file. Stored on a new person, or on a member without one; an existing date is never replaced.
    */
   birthDate: z.preprocess((v) => (v === "" ? undefined : v), birthDateSchema.optional()),
+  /** Places held outside volunteering (#1929), for every shift of this submit. */
+  outsideVolunteering: z.boolean().optional(),
 }).refine((d) => d.volunteerId || (d.firstName?.trim() && d.lastName?.trim()), {
   message: "Prénom et nom requis pour une nouvelle personne.",
   path: ["firstName"],
@@ -90,7 +92,7 @@ export async function POST(req: Request) {
   const parsed = schema.safeParse(body)
   if (!parsed.success) return validationError(parsed.error)
 
-  const { eventId, shiftId, shiftIds, volunteerId, firstName, lastName, email, phone, comment, allowOverLimit, birthDate, availabilityAck, shiftOverride } = parsed.data
+  const { eventId, shiftId, shiftIds, volunteerId, firstName, lastName, email, phone, comment, allowOverLimit, birthDate, availabilityAck, shiftOverride, outsideVolunteering = false } = parsed.data
   const birthDateValue = birthDate ? new Date(birthDate) : null
   const ids = [...new Set([...(shiftIds ?? []), ...(shiftId ? [shiftId] : [])])]
 
@@ -227,6 +229,7 @@ export async function POST(req: Request) {
             volunteerId: added.id,
             source: "admin_manual",
             comment,
+            outsideVolunteering,
             // No charterAcceptedHash/At (#569): an admin adds this registration by hand, so no
             // volunteer consent to the convention was ever given here.
             ...registrationToken.data(generateToken()),
@@ -304,6 +307,7 @@ export async function POST(req: Request) {
         shiftId: { from: null, to: addedShiftId },
         source: { from: null, to: "admin_manual" },
         confirmationEmail: { from: null, to: manualAddNoticeLog(notices.get(addedShiftId)!) },
+        ...(outsideVolunteering ? { outsideVolunteering: { from: false, to: true } } : {}),
         ...(allowOverLimit ? { overRoleLimit: { from: null, to: true } } : {}),
         // Added knowingly to a full or closed shift (AUTHZ-15): the state confirmed, after the addition.
         ...(overrides.has(addedShiftId) ? { shiftOverride: { from: null, to: overrideLogValue(overrides.get(addedShiftId)!) } } : {}),

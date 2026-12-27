@@ -188,6 +188,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
       status: r.status,
       // The series this date belongs to (#1921): shown in the series card, not twice.
       seriesId: r.seriesId,
+      outsideVolunteering: r.outsideVolunteering,
       waitingPosition: r.waitingPosition,
       waitingExpiresAt: r.waitingExpiresAt,
       // Whether the volunteer can still cancel it by themself (#946), as of this answer: the

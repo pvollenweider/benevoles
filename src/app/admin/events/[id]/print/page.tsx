@@ -54,7 +54,7 @@ export default async function ReportsPage({ params, searchParams }: { params: Pr
             id: true, roleName: true, sectorId: true, updatedAt: true, label: true, date: true, startTime: true, endTime: true, capacity: true, minVolunteers: true, status: true,
             registrations: {
               where: { status: { in: [...LIVE_STATUSES] } },
-              select: { status: true, checkedInAt: true, attendanceStatus: true, volunteerId: true, volunteer: { select: { id: true, firstName: true, lastName: true, email: true } } },
+              select: { status: true, checkedInAt: true, attendanceStatus: true, outsideVolunteering: true, volunteerId: true, volunteer: { select: { id: true, firstName: true, lastName: true, email: true } } },
             },
           },
         },
@@ -93,6 +93,7 @@ export default async function ReportsPage({ params, searchParams }: { params: Pr
         status: r.status,
         checkedInAt: r.checkedInAt,
         attendanceStatus: r.attendanceStatus,
+        outsideVolunteering: r.outsideVolunteering,
         shift: { id: s.id, roleName: s.roleName, label: s.label, date: s.date, startTime: s.startTime, endTime: s.endTime, status: s.status },
         event: { id: event.id, title: event.title },
       })),

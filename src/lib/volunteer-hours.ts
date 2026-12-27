@@ -55,6 +55,9 @@ export type HourRegistration = {
   checkedInAt: Date | null
   /** "left_early" when the person came and left before the end (#1141); null or missing otherwise. */
   attendanceStatus?: string | null
+  /** A place held outside volunteering (#1929). Required, so a query that forgets to select it does
+   * not compile: the hours of an employee would silently count as volunteering. */
+  outsideVolunteering: boolean
   shift: {
     id: string
     roleName: string
@@ -114,9 +117,12 @@ export type EventHourSummary = {
   noCheckIn: boolean
 }
 
-/** Only `active` registrations on a shift that was never cancelled count — see owner decisions on #556. */
-export function registrationCounts(r: Pick<HourRegistration, "status" | "shift">): boolean {
-  return r.status === "active" && r.shift.status !== "cancelled"
+/**
+ * Only `active` registrations on a shift that was never cancelled count (owner decisions on #556),
+ * and never a place held outside volunteering (#1929).
+ */
+export function registrationCounts(r: Pick<HourRegistration, "status" | "shift" | "outsideVolunteering">): boolean {
+  return r.status === "active" && r.shift.status !== "cancelled" && !r.outsideVolunteering
 }
 
 export function withinPeriod(localDate: string, period: Period): boolean {

@@ -114,7 +114,7 @@ describe("activity export", () => {
 describe("attendance export", () => {
   const base = {
     firstName: "Alice", lastName: "Martin", email: "a@x.ch", phone: null, roleName: "Bar", label: "Bar",
-    date: "04.07.2026", startTime: "10:00", endTime: "12:00", checkedInAt: null,
+    date: "04.07.2026", startTime: "10:00", endTime: "12:00", checkedInAt: null, outsideVolunteering: false,
   }
 
   it("neutralises names, contact, shift labels, answers and question labels", () => {
@@ -124,16 +124,16 @@ describe("attendance export", () => {
       ["=Q1", "Taille ?"],
     )
     const [header, row] = parse(csv)
-    expect(header.slice(-2)).toEqual(["'=Q1", "Taille ?"])
+    expect(header.slice(-3)).toEqual(["'=Q1", "Taille ?", "Hors bénévolat"])
     expect(row.slice(0, 6)).toEqual(["'=1+1", "'\t=x", "'@x", "'+41 79 123 45 67", "'-role", "'=label"])
     // A lone carriage return stays inside the quoted cell, after the apostrophe.
-    expect(row.slice(-2)).toEqual(["'=answer", "'\r=1"])
+    expect(row.slice(-3)).toEqual(["'=answer", "'\r=1", ""])
     expect([...header, ...row].some(runsAsFormula)).toBe(false)
   })
 
   it("leaves an ordinary sheet as it was", () => {
     const csv = attendanceCsv([{ ...base, checkedInAt: null, answers: ["M"] }], "Europe/Zurich", ["Taille"])
-    expect(csv).toBe("﻿Prénom;Nom;Email;Téléphone;Poste;Créneau;Date;Début;Fin;Présent;Pointé le;Absence notée;Parti avant la fin;Taille\r\nAlice;Martin;a@x.ch;;Bar;;04.07.2026;10:00;12:00;non;;;;M\r\n")
+    expect(csv).toBe("﻿Prénom;Nom;Email;Téléphone;Poste;Créneau;Date;Début;Fin;Présent;Pointé le;Absence notée;Parti avant la fin;Taille;Hors bénévolat\r\nAlice;Martin;a@x.ch;;Bar;;04.07.2026;10:00;12:00;non;;;;M;\r\n")
   })
 })
 
@@ -141,9 +141,9 @@ describe("attendance export, multi-line answers", () => {
   it("turns line breaks into spaces, then neutralises", () => {
     const csv = attendanceCsv([{
       firstName: "A", lastName: "B", email: null, phone: null, roleName: "Bar", label: "Bar",
-      date: "04.07.2026", startTime: "10:00", endTime: "12:00", checkedInAt: null, answers: ["\n=1+1"],
+      date: "04.07.2026", startTime: "10:00", endTime: "12:00", checkedInAt: null, outsideVolunteering: false, answers: ["\n=1+1"],
     }], "Europe/Zurich", ["Q"])
     const [, row] = parse(csv)
-    expect(row.at(-1)).toBe("' =1+1")
+    expect(row.at(-2)).toBe("' =1+1")
   })
 })

@@ -154,6 +154,7 @@ Les quatre états de présence se lisent par le mot et le signe (« ✓ Présent
 - Place proposée : `#f3e8ff` / `#6b21a8`
 - Archivé : `#fef9c3` / `#a16207`
 - Brouillon / Fermé : `#f3f4f6` / `#4b5563`
+- Hors bénévolat (inscriptions et Jour J, #1929) : `bg-gray-100 text-gray-700`. Une classification, pas un état : gris neutre, dit par ses mots.
 - Refusée : `#f3f4f6` / `#374151`
 
 **La Règle du Bleu Unique.** `#2563eb` est la seule couleur d'action dans l'interface. Tous les boutons primaires, tous les liens, tous les focus sur fond clair : même bleu (le `#1d4ed8` des boutons et le `#3b82f6` des champs en sont les variantes de focus, voir §4). Introduire un deuxième bleu ou une autre couleur d'action crée de l'ambiguïté sur ce qui est cliquable.

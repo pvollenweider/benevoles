@@ -42,7 +42,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
           locationDetails: true, contactName: true, contactPhone: true, instructions: true,
           registrations: {
             where: { status: "active" },
-            select: { phone: true, comment: true, checkedInAt: true, volunteer: { select: { id: true, firstName: true, lastName: true, email: true, phone: true } } },
+            select: { phone: true, comment: true, checkedInAt: true, outsideVolunteering: true, volunteer: { select: { id: true, firstName: true, lastName: true, email: true, phone: true } } },
           },
         },
       },
@@ -81,6 +81,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       registrations: s.registrations.map((r) => ({
         id: r.volunteer.id, firstName: r.volunteer.firstName, lastName: r.volunteer.lastName, email: r.volunteer.email,
         phone: contactPhone({ phone: r.phone, volunteer: r.volunteer }), comment: r.comment, checkedIn: !!r.checkedInAt,
+        outsideVolunteering: r.outsideVolunteering,
       })),
     }, event), s.roleName, event.sectorLeaders)),
   })

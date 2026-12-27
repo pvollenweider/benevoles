@@ -24,7 +24,8 @@ export async function loadDashboardStats(db: OrgScopedPrisma, now: Date) {
     db.volunteer.count(),
     // An empty address counts as none, as before.
     db.volunteer.count({ where: { AND: [{ email: { not: null } }, { email: { not: "" } }] } }),
-    db.registration.findMany({ where: { status: "active" }, select: { volunteerId: true }, distinct: ["volunteerId"] }),
+    // Volunteers only: a person who only holds places outside volunteering (#1929) is not one.
+    db.registration.findMany({ where: { status: "active", outsideVolunteering: false }, select: { volunteerId: true }, distinct: ["volunteerId"] }),
     db.event.findMany({
       where: { shifts: { some: LIVE_SHIFT } },
       select: {

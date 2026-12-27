@@ -201,10 +201,12 @@ export function manualAddAnnouncement(person: string, shift: Pick<ShiftRef, "rol
 }
 
 /** Several shifts added at once (#918): one sentence naming each of them. */
-export function manualAddManyAnnouncement(person: string, shifts: Pick<ShiftRef, "roleName" | "label" | "date" | "startTime" | "endTime">[]): string {
-  if (shifts.length === 1) return manualAddAnnouncement(person, shifts[0])
+export function manualAddManyAnnouncement(person: string, shifts: Pick<ShiftRef, "roleName" | "label" | "date" | "startTime" | "endTime">[], outsideVolunteering = false): string {
+  // Said at the end, as its own sentence (#1929): the marker applies to every shift just added.
+  const outside = outsideVolunteering ? " Hors bénévolat." : ""
+  if (shifts.length === 1) return `${manualAddAnnouncement(person, shifts[0])}${outside}`
   const names = shifts.map((s) => `${s.label !== s.roleName ? `${s.roleName}, ${s.label}` : s.roleName}, ${fmtShortDate(s.date)}, de ${fmtHour(s.startTime)} à ${fmtHour(s.endTime)}`)
-  return `Inscriptions de ${person} ajoutées sur ${shifts.length} créneaux : ${names.join(" ; ")}.`
+  return `Inscriptions de ${person} ajoutées sur ${shifts.length} créneaux : ${names.join(" ; ")}.${outside}`
 }
 
 /** A shift chosen in the add form that overlaps another one chosen in the same form (#918). */

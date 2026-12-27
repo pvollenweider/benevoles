@@ -134,11 +134,11 @@ describe("questionChangeProblem and answerText", () => {
 describe("exports and lists (#483)", () => {
   it("adds one CSV column per question, empty when not answered", async () => {
     const { attendanceCsv } = await import("../attendance")
-    const row = { firstName: "Léa", lastName: "M", email: "l@x.ch", phone: null, roleName: "Bar", label: "Bar", date: "2026-07-04", startTime: "10:00", endTime: "12:00", checkedInAt: null }
+    const row = { firstName: "Léa", lastName: "M", email: "l@x.ch", phone: null, roleName: "Bar", label: "Bar", date: "2026-07-04", startTime: "10:00", endTime: "12:00", checkedInAt: null, outsideVolunteering: true }
     const csv = attendanceCsv([{ ...row, answers: ["M", ""] }], "Europe/Zurich", ["Taille", "Régime (question retirée)"])
     const [header, line] = csv.replace(/^﻿/, "").trim().split("\r\n")
-    expect(header.endsWith(";Taille;Régime (question retirée)")).toBe(true)
-    expect(line.endsWith(";M;")).toBe(true)
+    expect(header.endsWith(";Taille;Régime (question retirée);Hors bénévolat")).toBe(true)
+    expect(line.endsWith(";M;;oui")).toBe(true)
   })
 
   it("groups a volunteer's answers for the registrations list, retired questions marked", async () => {

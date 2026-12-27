@@ -1619,3 +1619,7 @@ La page « Nouvel événement » commence par deux cartes, « Événement ponctu
 ## Lot 48 — Mots entre équipes et écran de création, 25 décembre 2026
 
 READY, envoyées sur medias.benevol.app : **TEAM_NOTES** (révision 1, nouvelle, deux voix), **EVENT_CREATE_PUBLISH_OVERVIEW** (révision 7) et **RECURRING_PRESENTATION** (révision 3). L'écart connu « Que préparez-vous ? » ci-dessus est clos pour ces deux dernières. [État du lot et revues](evidence/batch48/STATUS.md).
+
+## Écart connu : places « Hors bénévolat » (#1929, 27 décembre 2026)
+
+**VOLUNTEER_HOURS_CERTIFICATE** : l'attestation montre une phrase de plus sous le tableau (« Les créneaux tenus hors bénévolat… »). La narration reste juste. À refilmer une fois l'écran en ligne. **ATTENDANCE_CHECK_IN** et les vidéos des inscriptions : une action de plus dans la barre de sélection (« Marquer hors bénévolat »), sélecteurs et narration inchangés, rien à refilmer pour elle seule.

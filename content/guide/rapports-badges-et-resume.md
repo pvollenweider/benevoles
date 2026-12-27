@@ -82,4 +82,4 @@ Toujours dans l'onglet **Documents**, la section **Résumé de l'événement** (
 - taux de remplissage global puis par poste, chiffres à l'appui (« 46 places occupées sur 52 ») ;
 - la liste des créneaux restés incomplets, avec ceux restés sous leur minimum de personnes.
 
-Tant que l'événement n'est pas terminé, un bandeau rappelle que ces chiffres sont provisoires. Mêmes règles de comptage que l'attestation de bénévolat et l'export « Heures par bénévole » (voir [Gérer les membres](gerer-les-membres.md)) : seules les inscriptions actives sur un créneau jamais annulé comptent.
+Tant que l'événement n'est pas terminé, un bandeau rappelle que ces chiffres sont provisoires. Mêmes règles de comptage que l'attestation de bénévolat et l'export « Heures par bénévole » (voir [Gérer les membres](gerer-les-membres.md)) : seules les inscriptions actives sur un créneau jamais annulé comptent, sans les [places hors bénévolat](suivre-les-inscriptions.md#places-hors-benevolat).
