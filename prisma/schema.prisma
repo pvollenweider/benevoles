@@ -228,6 +228,8 @@ model Event {
   // Notes between the successive teams of a poste (#1928): off by default, the organisers turn it on.
   // src/lib/team-notes.ts decides who reads and who writes.
   teamNotesEnabled          Boolean   @default(false)
+  // Replacement calls (#1927): off by default. While off, nobody is asked whether they can stand in.
+  replacementCallsEnabled   Boolean   @default(false)
   // Coordinates of the place (#191): typed once, shown as a map link; default for the shifts.
   latitude                  Float?
   longitude                 Float?
@@ -296,6 +298,7 @@ model Event {
   registrationSeries   RegistrationSeries[]
   seriesHandovers      SeriesHandover[]
   teamNotes            TeamNote[]
+  replacementPool      ReplacementPoolMember[]
   memberInvites        MemberInvite[]
   logs                 EventLog[]
   pages                EventPage[]
@@ -1148,6 +1151,22 @@ model TeamNote {
   @@index([createdAt])
 }
 
+// « Je peux dépanner » (#1927): the person's own agreement to be written to when a place frees up on
+// this event. The row is the consent: created by them only, deleted when they take it back, with
+// their data, or when the event is anonymised.
+model ReplacementPoolMember {
+  id          String   @id @default(cuid())
+  eventId     String
+  volunteerId String
+  joinedAt    DateTime @default(now())
+
+  event     Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  volunteer Volunteer @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, volunteerId])
+  @@index([volunteerId])
+}
+
 // A recurring permanence (#866): one description (« every Wednesday 14:00–17:00 until June »)
 // inside an event, from which ordinary shifts are generated (src/lib/shift-recurrence.ts). Kept
 // so « this date and the following ones » can be changed and the rule shown again.
@@ -1234,6 +1253,7 @@ model Volunteer {
   registrationSeries     RegistrationSeries[]
   absences               VolunteerAbsence[]
   teamNotes              TeamNote[]
+  replacementPool        ReplacementPoolMember[]
   handoversGiven         SeriesHandover[]         @relation("HandoverHolder")
   handoversTaken         SeriesHandover[]         @relation("HandoverRecipient")
   reminderOccurrences    ReminderOccurrence[]

@@ -125,6 +125,7 @@
    "seriesReminderDefault": "keep",
    "minimumAlertDays": "keep",
    "teamNotesEnabled": "keep",
+   "replacementCallsEnabled": "keep",
    "latitude": "keep",
    "longitude": "keep",
    "dayContactName": "fullname",
@@ -207,6 +208,12 @@
    "createdById": "keep",
    "createdAt": "keep",
    "updatedAt": "keep"
+  },
+  "ReplacementPoolMember": {
+   "id": "keep",
+   "eventId": "keep",
+   "volunteerId": "keep",
+   "joinedAt": "keep"
   },
   "EventVolunteerLimit": {
    "id": "keep",

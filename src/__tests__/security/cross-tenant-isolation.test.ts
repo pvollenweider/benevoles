@@ -791,6 +791,7 @@ describe("Members — cross-tenant isolation", () => {
       volunteerAbsence: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
       // Notes between teams (#1928): the texts the person wrote.
       teamNote: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
+      replacementPoolMember: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
       seriesHandover: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
       // Dated availability (#1146): the person's own answers.
       availabilityRequest: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }), count: vi.fn().mockResolvedValue(0) },

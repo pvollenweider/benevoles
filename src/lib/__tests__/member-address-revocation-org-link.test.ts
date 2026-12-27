@@ -43,6 +43,7 @@ function fakeTx(orgLinkTokenHash: string | null) {
     memberInvite: { findMany: vi.fn(async () => []), update: vi.fn(), updateMany: vi.fn() },
     availabilityRequest: { findMany: vi.fn(async () => []), update: vi.fn(), updateMany: vi.fn() },
     pushSubscription: { deleteMany: vi.fn(async () => ({ count: 0 })) },
+    replacementPoolMember: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     notificationOutbox: { findMany: vi.fn(async () => []), updateMany: vi.fn(async () => ({ count: 0 })) },
   }
   return { tx: tx as unknown as Tx, calls }
