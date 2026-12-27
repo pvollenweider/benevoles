@@ -33,11 +33,11 @@ export function renderReplacementCall(p: NotificationPayload): RenderedEmail {
   const how = `Ouvrir le lien ne t'engage à rien. ${
     d.requiresApproval
       ? several
-        ? "Les premières personnes qui demandent une place passent en premier, puis l'organisation accepte ou refuse. S'il n'y en a plus, la page te le dit."
-        : "La première personne qui demande la place passe en premier, puis l'organisation accepte ou refuse. Si quelqu'un l'a déjà demandée, la page te le dit."
+        ? "Les premières personnes qui demandent une place passent en premier, puis l'organisation accepte ou refuse. S'il n'y en a plus, ce sera indiqué."
+        : "La première personne qui demande la place passe en premier, puis l'organisation accepte ou refuse. Si quelqu'un l'a déjà demandée, ce sera indiqué."
       : several
-        ? "Les premières personnes qui confirment ont les places. S'il n'y en a plus, la page te le dit."
-        : "La première personne qui confirme a la place. Si elle est déjà prise, la page te le dit."
+        ? "Les premières personnes qui confirment ont les places. S'il n'y en a plus, ce sera indiqué."
+        : "La première personne qui confirme a la place. Si elle est déjà prise, ce sera indiqué."
   }`
   const cannot = "Tu ne peux pas ? Ignore simplement ce message."
   const stop = "Pour ne plus recevoir ces propositions pour cet événement, ouvre le lien : l'option est en bas de la page."
