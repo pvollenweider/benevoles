@@ -311,7 +311,7 @@ Pointage, responsables, documents de terrain, puis bilans et archivage.
 | Appeler un bénévole | Le numéro se touche directement depuis la page. | Organisateur | Disponible | Suivi | [fiche](../guide/presences-le-jour-j.md) | |
 | Ajouter un besoin | Un créneau imprévu créé sur place, proposé aux inscrits du jour par email et notification. | Organisateur | Disponible | Suivi | [fiche](../guide/presences-le-jour-j.md#ajouter-un-besoin) | |
 | Tâches des équipes | Dans Jour J, voir par créneau les tâches qui ne sont pas cochées, et les cocher soi-même. | Organisateur | Disponible | Suivi | [fiche](../guide/presences-le-jour-j.md#taches-des-equipes) | 2026-12-27 |
-| Mots entre équipes | Les bénévoles d'un poste se laissent un mot d'un créneau à l'autre ; l'organisation les lit et peut en supprimer. Effacés après 90 jours. | Organisateur | Option | Suivi | [fiche](../guide/presences-le-jour-j.md#mots-entre-equipes) | 2026-12-24 |
+| Mots entre équipes | Les bénévoles d'un poste se laissent un mot d'un créneau à l'autre ; l'organisation les lit, peut en supprimer et écrire le sien à un poste, à envoyer aussi par email si besoin. Effacés après 90 jours. | Organisateur | Option | Suivi | [fiche](../guide/presences-le-jour-j.md#mots-entre-equipes) | 2026-12-24 |
 | Présences depuis les inscriptions | Marquer présents ou annuler la présence en groupe. | Organisateur | Disponible | Suivi | [fiche](../guide/presences-le-jour-j.md#depuis-les-inscriptions) | |
 
 ### Accueil et responsables

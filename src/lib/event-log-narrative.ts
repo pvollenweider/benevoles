@@ -322,6 +322,7 @@ export const ACTION_VERB: Record<string, (actor: string) => string> = {
   "registration.swapped": () => "l'inscription a changé de créneau par un échange entre bénévoles",
   // Notes between teams (#1928): that one was deleted, never its text or its author.
   "postetasks.updated": (a) => `${a} a modifié les tâches d'un poste`,
+  "teamnote.created": (a) => `${a} a affiché un mot de l'organisation à un poste`,
   "teamnote.deleted": (a) => `${a} a supprimé un mot laissé entre équipes`,
   "replacement_pool.joined": (a) => `${a} a indiqué pouvoir dépanner`,
   "replacement_pool.left": (a) => `${a} a indiqué ne plus pouvoir dépanner`,

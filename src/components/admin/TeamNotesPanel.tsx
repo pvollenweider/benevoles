@@ -3,13 +3,14 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useLayoutEffect, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import OrganisationNoteForm from "@/components/admin/OrganisationNoteForm"
 import { announce } from "@/lib/announce"
 import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/focus-return"
-import { groupTeamNotes, teamNoteWhen, type AdminTeamNote } from "@/lib/team-notes"
+import { groupTeamNotes, noteMessageHref, teamNoteWhen, type AdminTeamNote } from "@/lib/team-notes"
 import { TEAM_NOTES_ADMIN_INTRO, TEAM_NOTES_ADMIN_TITLE, TEAM_NOTES_EMPTY } from "@/lib/team-notes-copy"
 
-/** The notes between teams (#1928) on « Jour J », by poste: the organisers read them and can delete one. */
+/** The notes between teams (#1928) on « Jour J », by poste: the organisers read them, can delete one, show their own to a poste and reuse it in an email. */
 
 const REGION_ID = "admin-team-notes"
 const TITLE_ID = "admin-team-notes-title"
@@ -19,9 +20,22 @@ const byId = (id: string) => () => document.getElementById(id)
 const deleteId = (noteId: string) => `admin-team-note-delete-${noteId}`
 const BUTTON = "min-h-11 rounded-xl px-4 py-2 text-sm font-medium aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
 
-export default function TeamNotesPanel({ eventId, initialNotes, timeZone }: { eventId: string; initialNotes: AdminTeamNote[]; timeZone: string }) {
+export default function TeamNotesPanel({ eventId, initialNotes, timeZone, postes = null }: {
+  eventId: string
+  initialNotes: AdminTeamNote[]
+  timeZone: string
+  /** The postes one can write to; null while the setting is off: the notes left can only be deleted. */
+  postes?: string[] | null
+}) {
   const [notes, setNotes] = useState(initialNotes)
   const [confirming, setConfirming] = useState<string | null>(null)
+  // Another « Secteur », or a fresh page: its notes. The text being written stays in the form.
+  const [loaded, setLoaded] = useState(initialNotes)
+  if (loaded !== initialNotes) {
+    setLoaded(initialNotes)
+    setNotes(initialNotes)
+    setConfirming(null)
+  }
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState("")
   const [error, setError] = useState("")
@@ -35,6 +49,13 @@ export default function TeamNotesPanel({ eventId, initialNotes, timeZone }: { ev
   }, [focusRequest])
 
   const groups = groupTeamNotes(notes)
+
+  // Read when the answer lands: the « Secteur » may have changed since the note was sent.
+  const postesNow = useRef(postes)
+  useEffect(() => { postesNow.current = postes }, [postes])
+  function shown(note: AdminTeamNote) {
+    if (postesNow.current?.includes(note.roleName)) setNotes((list) => [note, ...list.filter((n) => n.id !== note.id)])
+  }
 
   function keep(noteId: string) {
     if (busy) return
@@ -75,6 +96,7 @@ export default function TeamNotesPanel({ eventId, initialNotes, timeZone }: { ev
       <p className="text-sm text-gray-700">{TEAM_NOTES_ADMIN_INTRO}</p>
       <p role="status" className={status && status !== DELETING ? "text-sm text-green-800" : "sr-only"}>{status}</p>
       <p role="alert" className={error ? "text-sm text-red-800" : "sr-only"}>{error}</p>
+      {postes && <OrganisationNoteForm eventId={eventId} postes={postes} onShown={shown} />}
       {groups.length === 0 && <p className="text-sm text-gray-700">{TEAM_NOTES_EMPTY}</p>}
       {groups.map((g) => (
         <div key={g.roleName} className="space-y-2">
@@ -87,17 +109,25 @@ export default function TeamNotesPanel({ eventId, initialNotes, timeZone }: { ev
                 <li key={note.id} className="rounded-xl border border-gray-200 bg-white p-3">
                   <p className="break-words text-xs text-gray-700"><span className="font-semibold text-gray-900">{note.author}</span>, <time dateTime={note.createdAt}>{when}</time></p>
                   <p className="mt-1 whitespace-pre-line break-words text-sm text-gray-900">{note.text}</p>
-                  <button
-                    id={deleteId(note.id)}
-                    type="button"
-                    aria-expanded={open}
-                    aria-controls={open ? `admin-team-note-confirm-${note.id}` : undefined}
-                    aria-disabled={busy || undefined}
-                    onClick={() => { if (busy) return; setConfirming(note.id); setFocusRequest({ candidates: [byId(`admin-team-note-keep-${note.id}`)] }) }}
-                    className="-ml-2 mt-1 min-h-11 rounded-xl px-2 text-sm font-medium text-red-700 underline underline-offset-2 hover:text-red-800 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
-                  >
-                    Supprimer{" "}<span className="sr-only">le mot de {note.author}, {when}, poste {g.roleName}</span>
-                  </button>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-6">
+                    <button
+                      id={deleteId(note.id)}
+                      type="button"
+                      aria-expanded={open}
+                      aria-controls={open ? `admin-team-note-confirm-${note.id}` : undefined}
+                      aria-disabled={busy || undefined}
+                      onClick={() => { if (busy) return; setConfirming(note.id); setFocusRequest({ candidates: [byId(`admin-team-note-keep-${note.id}`)] }) }}
+                      className="-ml-2 min-h-11 rounded-xl px-2 text-sm font-medium text-red-700 underline underline-offset-2 hover:text-red-800 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+                    >
+                      Supprimer{" "}<span className="sr-only">{note.byOrganisation ? "le mot de l'organisation" : `le mot de ${note.author}`}, {when}, poste {g.roleName}</span>
+                    </button>
+                    {postes && note.byOrganisation && (
+                      // A full load, not a client navigation: the form takes the focus on its notice.
+                      <a href={noteMessageHref(eventId, note.id)} className="-ml-2 inline-flex min-h-11 items-center rounded-xl px-2 text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                        <span>Envoyer par email{" "}<span className="sr-only">le mot de l&apos;organisation, {when}, poste {g.roleName}</span></span>
+                      </a>
+                    )}
+                  </div>
                   {open && (
                     <div
                       id={`admin-team-note-confirm-${note.id}`}

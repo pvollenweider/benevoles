@@ -1631,3 +1631,7 @@ READY, envoyées sur medias.benevol.app : **TEAM_NOTES** (révision 1, nouvelle,
 ## Écart connu : bouton « Tâches » dans « Gérer les postes » (#1928, 27 décembre 2026)
 
 Chaque poste a un bouton de plus, « Tâches », entre « Accès » et « Cumul ». Les vidéos qui ouvrent ce panneau montrent un bouton de moins que le produit ; narrations exactes, sélecteurs par nom accessible inchangés. « Mes inscriptions » et « Jour J » ne changent pas tant qu'aucun poste n'a de liste. À refaire avec le prochain tournage de ces vidéos, pas pour ce seul bouton.
+
+## Écart connu : mot de l'organisation dans « Jour J » (#1928, 27 décembre 2026)
+
+**TEAM_NOTES** : la section « Mots entre équipes » de Jour J a un bouton de plus, « Écrire un mot à un poste », et une phrase d'introduction plus longue. Sélecteurs inchangés, narration exacte. À refaire avec le prochain tournage de cette vidéo.

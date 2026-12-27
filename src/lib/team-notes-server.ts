@@ -1,13 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { lockPosteTasks } from "./poste-tasks-server"
 import { prisma } from "./prisma"
 import type { OrgScopedPrisma } from "./prisma-org"
 import { daysAgo, RETENTION_DAYS } from "./retention"
 import { isKnownMinor } from "./shift-roster"
 import {
-  cleanTeamNote, TEAM_NOTE_ACCESS_DAYS, TEAM_NOTES_SHOWN, teamNoteRoles,
-  type AdminTeamNote, type TeamNoteRole, type TeamNotesData,
+  cleanTeamNote, newestNotes, ORGANISATION_SIGNATURE, TEAM_NOTE_ACCESS_DAYS, TEAM_NOTES_SHOWN, teamNoteRoles,
+  type AdminTeamNote, type TeamNoteRole, type TeamNotesData, type TeamNoteView,
 } from "./team-notes"
 
 /**
@@ -27,6 +28,9 @@ export type TeamNoteHolder = {
 
 /** The same note sent twice (double tap, retry after a lost answer) is one note. */
 const REPEAT_MS = 10 * 60 * 1000
+
+/** Newest first; the id settles two notes of the same instant. */
+const NEWEST = [{ createdAt: "desc" as const }, { id: "desc" as const }]
 
 type Db = Pick<typeof prisma, "registration">
 
@@ -50,21 +54,29 @@ function signature(v: { firstName: string; birthDate: Date | null }, eventStart:
 export async function readTeamNotes(h: TeamNoteHolder, now: Date): Promise<TeamNotesData> {
   const roles = await rolesOf(prisma, h, now)
   if (roles.length === 0) return { available: false }
-  const notes = await Promise.all(roles.map((role) => prisma.teamNote.findMany({
-    where: { eventId: h.eventId, shift: { roleName: role.roleName }, createdAt: { gte: daysAgo(now, RETENTION_DAYS.teamNote) } },
-    select: { id: true, text: true, createdAt: true, volunteerId: true, volunteer: { select: { firstName: true, birthDate: true } } },
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take: TEAM_NOTES_SHOWN,
-  })))
+  const createdAt = { gte: daysAgo(now, RETENTION_DAYS.teamNote) }
+  const latest = { orderBy: NEWEST, take: TEAM_NOTES_SHOWN }
+  const notes = await Promise.all(roles.map((role) => Promise.all([
+    prisma.teamNote.findMany({
+      where: { eventId: h.eventId, shift: { roleName: role.roleName }, createdAt },
+      select: { id: true, text: true, createdAt: true, volunteerId: true, volunteer: { select: { firstName: true, birthDate: true } } },
+      ...latest,
+    }),
+    prisma.posteNote.findMany({ where: { eventId: h.eventId, roleName: role.roleName, createdAt }, select: { id: true, text: true, createdAt: true }, ...latest }),
+  ])))
   return {
     available: true,
     signedAs: signature(h.volunteer, h.event.startDate),
     roles: roles.map((role, i) => ({
       ...role,
-      notes: notes[i].map((n) => ({
-        id: n.id, text: n.text, createdAt: n.createdAt.toISOString(), mine: n.volunteerId === h.volunteerId,
-        author: signature(n.volunteer, h.event.startDate),
-      })),
+      notes: newestNotes<TeamNoteView>(
+        notes[i][0].map((n) => ({
+          id: n.id, text: n.text, createdAt: n.createdAt.toISOString(), mine: n.volunteerId === h.volunteerId,
+          author: signature(n.volunteer, h.event.startDate),
+        })),
+        notes[i][1].map((n) => ({ id: n.id, text: n.text, createdAt: n.createdAt.toISOString(), mine: false, author: ORGANISATION_SIGNATURE })),
+        TEAM_NOTES_SHOWN,
+      ),
     })),
   }
 }
@@ -100,14 +112,78 @@ export const ADMIN_TEAM_NOTES_MAX = 100
 
 /** The event's notes for its organisers, newest first, on the postes of `shiftWhere` (the « Secteur » filter). */
 export async function loadAdminTeamNotes(db: OrgScopedPrisma, eventId: string, shiftWhere: { roleName?: { in: string[] } }, now: Date): Promise<AdminTeamNote[]> {
-  const rows = await db.teamNote.findMany({
-    where: { eventId, shift: shiftWhere, createdAt: { gte: daysAgo(now, RETENTION_DAYS.teamNote) } },
-    select: { id: true, text: true, createdAt: true, shift: { select: { roleName: true } }, volunteer: { select: { firstName: true, lastName: true } } },
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take: ADMIN_TEAM_NOTES_MAX,
+  const createdAt = { gte: daysAgo(now, RETENTION_DAYS.teamNote) }
+  const latest = { orderBy: NEWEST, take: ADMIN_TEAM_NOTES_MAX }
+  const [left, shown] = await Promise.all([
+    db.teamNote.findMany({
+      where: { eventId, shift: shiftWhere, createdAt },
+      select: { id: true, text: true, createdAt: true, shift: { select: { roleName: true } }, volunteer: { select: { firstName: true, lastName: true } } },
+      ...latest,
+    }),
+    db.posteNote.findMany({ where: { eventId, ...shiftWhere, createdAt }, select: POSTE_NOTE_SELECT, ...latest }),
+  ])
+  return newestNotes(
+    left.map((n) => ({
+      id: n.id, roleName: n.shift.roleName, text: n.text, createdAt: n.createdAt.toISOString(),
+      author: `${n.volunteer.firstName} ${n.volunteer.lastName}`.trim(), byOrganisation: false,
+    })),
+    shown.map(organisationNote),
+    ADMIN_TEAM_NOTES_MAX,
+  )
+}
+
+const POSTE_NOTE_SELECT = { id: true, roleName: true, text: true, createdAt: true } as const
+const organisationNote = (n: { id: string; roleName: string; text: string; createdAt: Date }): AdminTeamNote =>
+  ({ id: n.id, roleName: n.roleName, text: n.text, createdAt: n.createdAt.toISOString(), author: ORGANISATION_SIGNATURE, byOrganisation: true })
+
+/** The shifts whose people may still read; two days of margin for the zone and a night shift. */
+const readableShifts = (now: Date) => ({ status: { not: "cancelled" }, date: { gte: daysAgo(now, TEAM_NOTE_ACCESS_DAYS + 2) } })
+
+/** The postes an organiser can write to: those with a shift ahead, or over for a few days. */
+export async function noteablePostes(db: Pick<OrgScopedPrisma, "shift">, eventId: string, shiftWhere: { roleName?: { in: string[] } }, now: Date): Promise<string[]> {
+  const rows = await db.shift.findMany({
+    where: { eventId, ...shiftWhere, ...readableShifts(now) },
+    select: { roleName: true }, distinct: ["roleName"], orderBy: { roleName: "asc" },
   })
-  return rows.map((n) => ({
-    id: n.id, roleName: n.shift.roleName, text: n.text, createdAt: n.createdAt.toISOString(),
-    author: `${n.volunteer.firstName} ${n.volunteer.lastName}`.trim(),
-  }))
+  return rows.map((r) => r.roleName)
+}
+
+/**
+ * Shows a note of the organisation to a poste. The caller proved the event is its organisation's.
+ * Under the event's lock: a rename, a deletion of the poste or the anonymisation never leaves a
+ * note behind, and the same note sent twice is one.
+ */
+export async function addPosteNote(eventId: string, input: { roleName: string; text: string }, now: Date): Promise<{ status: "created" | "repeated"; note: AdminTeamNote } | { status: "off" | "no_poste" }> {
+  const text = cleanTeamNote(input.text)
+  return prisma.$transaction(async (tx) => {
+    await lockPosteTasks(tx, eventId)
+    if (!(await tx.event.findFirst({ where: { id: eventId, teamNotesEnabled: true, personalDataAnonymizedAt: null }, select: { id: true } }))) return { status: "off" }
+    if (!(await tx.shift.findFirst({ where: { eventId, roleName: input.roleName, ...readableShifts(now) }, select: { id: true } }))) return { status: "no_poste" }
+    const repeated = await tx.posteNote.findFirst({
+      where: { eventId, roleName: input.roleName, text, createdAt: { gte: new Date(now.getTime() - REPEAT_MS) } },
+      select: POSTE_NOTE_SELECT,
+    })
+    if (repeated) return { status: "repeated", note: organisationNote(repeated) }
+    const note = await tx.posteNote.create({ data: { eventId, roleName: input.roleName, text, createdAt: now }, select: POSTE_NOTE_SELECT })
+    return { status: "created", note: organisationNote(note) }
+  })
+}
+
+/** An organiser deletes a note, a volunteer's or the organisation's; false when there is none. */
+export async function deleteAnyNote(db: Pick<OrgScopedPrisma, "teamNote" | "posteNote">, eventId: string, noteId: string): Promise<boolean> {
+  const where = { id: noteId, eventId }
+  return (await db.teamNote.deleteMany({ where })).count > 0 || (await db.posteNote.deleteMany({ where })).count > 0
+}
+
+/** The organisation's note an email starts from; null once deleted or expired. Never a volunteer's. */
+export async function readPosteNote(db: Pick<OrgScopedPrisma, "posteNote">, eventId: string, noteId: string, now: Date): Promise<{ roleName: string; text: string } | null> {
+  return db.posteNote.findFirst({ where: { id: noteId, eventId, createdAt: { gte: daysAgo(now, RETENTION_DAYS.teamNote) } }, select: { roleName: true, text: true } })
+}
+
+/** The notes follow a renamed poste, and go with a deleted one, in the caller's transaction. */
+export async function renamePosteNotes(tx: Pick<OrgScopedPrisma, "posteNote">, eventId: string, from: string, to: string): Promise<void> {
+  await tx.posteNote.updateMany({ where: { eventId, roleName: from }, data: { roleName: to } })
+}
+export async function deletePosteNotes(tx: Pick<OrgScopedPrisma, "posteNote">, eventId: string, roleName: string): Promise<void> {
+  await tx.posteNote.deleteMany({ where: { eventId, roleName } })
 }

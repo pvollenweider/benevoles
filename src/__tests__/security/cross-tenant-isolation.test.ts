@@ -1157,7 +1157,7 @@ describe("Shifts — cross-tenant isolation", () => {
     Object.assign(db, {
       eventQuestion: { updateMany: vi.fn().mockResolvedValue({ count: 0 }), findMany: vi.fn().mockResolvedValue([]), update: vi.fn() },
       sectorLeader: { findMany: leaderFindMany, updateMany: leaderUpdateMany, deleteMany: vi.fn() },
-      posteTask: { deleteMany: taskWrite, updateMany: taskWrite },
+      posteNote: { deleteMany: taskWrite, updateMany: taskWrite }, posteTask: { deleteMany: taskWrite, updateMany: taskWrite },
       $queryRaw: vi.fn().mockResolvedValue([]),
       $transaction: async (fn: (tx: unknown) => unknown) => fn(db),
     })
@@ -3717,11 +3717,21 @@ describe("Long absences, organisation side — cross-tenant isolation (#1923, lo
 describe("Notes between teams — cross-tenant isolation (#1928)", () => {
   it("DELETE /api/admin/events/[id]/team-notes/[noteId] returns 404 for an org-B note, through the org-scoped client", async () => {
     const { DELETE } = await import("@/app/api/admin/events/[id]/team-notes/[noteId]/route")
-    const db = { teamNote: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) } }
+    const none = () => ({ deleteMany: vi.fn().mockResolvedValue({ count: 0 }) })
+    const db = { teamNote: none(), posteNote: none() }
     requireOrgSessionMock.mockResolvedValue({ db, organizationId: ORG_A, session: SESSION_A })
     const res = await DELETE(makeRequest("/api/admin/events/evt-b/team-notes/note-b", "DELETE"), { params: Promise.resolve({ id: "evt-b", noteId: "note-b" }) })
     expect(res.status).toBe(404)
-    expect(db.teamNote.deleteMany).toHaveBeenCalledWith({ where: { id: "note-b", eventId: "evt-b" } })
+    for (const table of [db.teamNote, db.posteNote]) expect(table.deleteMany).toHaveBeenCalledWith({ where: { id: "note-b", eventId: "evt-b" } })
+  })
+
+  it("POST /api/admin/events/[id]/team-notes returns 404 for an org-B event, through the org-scoped client", async () => {
+    const { POST } = await import("@/app/api/admin/events/[id]/team-notes/route")
+    const db = { event: { findFirst: vi.fn().mockResolvedValue(null) } }
+    requireOrgSessionMock.mockResolvedValue({ db, organizationId: ORG_A, session: SESSION_A })
+    const res = await POST(makeRequest("/api/admin/events/evt-b/team-notes", "POST", { roleName: "Bar", text: "x" }), { params: Promise.resolve({ id: "evt-b" }) })
+    expect(res.status).toBe(404)
+    expect(db.event.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "evt-b" } }))
   })
 })
 

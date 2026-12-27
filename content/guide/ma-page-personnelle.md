@@ -99,7 +99,7 @@ La liste est commune à toute l'équipe du créneau : tu vois les coches des aut
 
 Sur un poste où les équipes se suivent, tu peux laisser une info pratique aux autres équipes : « Plus de lait, commande passée pour jeudi. » Cette section n'apparaît que si l'organisation l'a activée pour l'événement et que tu as une place confirmée.
 
-- **Lire** : pour chacun de tes postes, les dix derniers mots, avec leur date et le prénom de la personne qui les a écrits. Tu les vois avant ton créneau, et jusqu'à 7 jours après sa fin.
+- **Lire** : pour chacun de tes postes, les dix derniers mots, avec leur date et le prénom de la personne qui les a écrits, ou « L'organisation » si le mot vient d'elle. Tu les vois avant ton créneau, et jusqu'à 7 jours après sa fin.
 - **Écrire** : dès le début de ton créneau et jusqu'à 7 jours après, sous **Laisser un mot à l'équipe**, puis **Laisser ce mot**. Un mot fait 500 caractères au plus.
 - **Supprimer** : **Supprimer**, sous ton mot, l'efface pour tout le monde.
 

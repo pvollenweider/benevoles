@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import { prisma } from "@/lib/prisma"
 import { getOrgClient } from "@/lib/prisma-org"
 import { registrationToken } from "@/lib/token-vault"
-import { loadAdminTeamNotes } from "@/lib/team-notes-server"
+import { addPosteNote, deleteAnyNote, deletePosteNotes, loadAdminTeamNotes, noteablePostes, readPosteNote, renamePosteNotes } from "@/lib/team-notes-server"
 import { runMemberErasure } from "@/lib/member-erasure-transaction"
 import { runMemberMerge } from "@/lib/member-merge-transaction"
 import { DELETE, GET, POST } from "@/app/api/public/registrations/[token]/team-notes/route"
@@ -94,6 +94,42 @@ describe.skipIf(!url)("notes between teams on Postgres (#1928)", () => {
     expect((await (await call("Marc", "GET")).json()).roles[0].notes).toHaveLength(2)
     expect((await loadAdminTeamNotes(getOrgClient(orgId), eventId, {}, new Date())).map((n) => n.author)).toEqual(["Mineur Test", "Lea Test"])
     expect(await loadAdminTeamNotes(getOrgClient("another-org"), eventId, {}, new Date())).toEqual([])
+  })
+
+  it("shows the organisation's note to the poste, once, and carries it through a rename", async () => {
+    const db = getOrgClient(orgId)
+    const now = new Date()
+    expect(await noteablePostes(db, eventId, {}, now)).toEqual(["Bar", "Soins aux animaux"])
+    const input = { roleName: "Bar", text: " Chambre froide réparée. " }
+    // A double tap makes one note.
+    const sent = await Promise.all([addPosteNote(eventId, input, now), addPosteNote(eventId, input, now)])
+    expect(sent.map((r) => r.status).sort()).toEqual(["created", "repeated"])
+    const seen = await (await call("Autre", "GET")).json()
+    expect(seen.roles[0].notes).toMatchObject([{ text: "Chambre froide réparée.", author: "L'organisation", mine: false }])
+    expect(JSON.stringify(await (await call("Marc", "GET")).json())).not.toContain("Chambre froide")
+    const { id } = await prisma.posteNote.findFirstOrThrow({ where: { eventId } })
+    expect(await loadAdminTeamNotes(db, eventId, { roleName: { in: ["Bar"] } }, now)).toMatchObject([{ id, byOrganisation: true }])
+    // Nobody's link deletes it, and only its organisation reads or deletes it.
+    expect((await call("Autre", "DELETE", { noteId: id })).status).toBe(404)
+    expect(await readPosteNote(getOrgClient("another-org"), eventId, id, now)).toBeNull()
+    expect(await deleteAnyNote(getOrgClient("another-org"), eventId, id)).toBe(false)
+    await renamePosteNotes(db, eventId, "Bar", "Buvette")
+    expect(await readPosteNote(db, eventId, id, now)).toEqual({ roleName: "Buvette", text: "Chambre froide réparée." })
+    expect(await readPosteNote(db, eventId, id, new Date(now.getTime() + 91 * DAY))).toBeNull()
+    await deletePosteNotes(db, eventId, "Buvette")
+    expect(await prisma.posteNote.count({ where: { eventId } })).toBe(0)
+  })
+
+  it("refuses the organisation's note on a poste nobody reads any more, with the notes off, or once anonymised", async () => {
+    const now = new Date()
+    expect((await addPosteNote(eventId, { roleName: "Inconnu", text: "x" }, now)).status).toBe("no_poste")
+    expect((await addPosteNote(eventId, { roleName: "Bar", text: "x" }, new Date(now.getTime() + 30 * DAY))).status).toBe("no_poste")
+    for (const off of [{ teamNotesEnabled: false }, { personalDataAnonymizedAt: now }]) {
+      await prisma.event.update({ where: { id: eventId }, data: off })
+      expect((await addPosteNote(eventId, { roleName: "Bar", text: "x" }, now)).status).toBe("off")
+      await prisma.event.update({ where: { id: eventId }, data: { teamNotesEnabled: true, personalDataAnonymizedAt: null } })
+    }
+    expect(await prisma.posteNote.count({ where: { eventId } })).toBe(0)
   })
 
   it("lets the author alone delete a note, even once the notes are off, when nothing is read or written", async () => {
