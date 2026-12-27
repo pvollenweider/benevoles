@@ -25,6 +25,7 @@
   "ProposalRun",
   "PushSubscription",
   "RateLimit",
+  "ReplacementCallLink",
   "RevokedSession",
   "ScheduledMessage",
   "SignupBlock",

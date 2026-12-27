@@ -59,6 +59,9 @@ export const RETENTION_DAYS = {
   /** A note between the successive teams of a poste (#1928): owner decision of 2026-12-22. Long
    * enough for a monthly rhythm to find the previous note. */
   teamNote: 90,
+  /** The link of a replacement call (#1927), counted from its shift's day: useless once the shift
+   * has started, two days so the last time zone is over too. */
+  replacementCallLink: 2,
   /** The operator's decisions (#810): space validated, refused, suspended, deleted, block list. */
   operatorLog: 365,
   /** One line per call of the organiser MCP connector (#1742): who, which assistant, which tool, never the answer. */
@@ -230,6 +233,15 @@ export const RETENTION: readonly RetentionEntry[] = [
     duration: "jusqu'à ce que la personne retire son accord ; effacé avec l'événement ou le membre, quand l'organisation change l'adresse du membre, à l'effacement des données du membre, à une fusion de fiches (l'accord ne passe jamais d'une fiche à l'autre) et à l'anonymisation de l'événement 3 ans après sa fin",
     trigger: "choix du bénévole",
     mechanism: "suppression par la personne ; suppression en cascade ; effacement, fusion et anonymisation le suppriment",
+    backups: inBackups,
+    public: true,
+  },
+  {
+    data: "Lien d'un appel de remplacement, envoyé à une personne pour un créneau : seule l'empreinte du lien est gardée, avec la date d'envoi",
+    purpose: "Permettre à la personne de prendre la place, ou d'arrêter ces appels, sans se connecter",
+    duration: `${d.replacementCallLink} jours après le jour du créneau, ou avec l'accord de la personne ; le lien ne sert plus dès que le créneau commence`,
+    trigger: "date du créneau",
+    mechanism: "nettoyage quotidien (cron cleanup) ; suppression en cascade avec l'accord, le créneau ou l'événement",
     backups: inBackups,
     public: true,
   },

@@ -298,6 +298,7 @@ model Event {
   registrationSeries   RegistrationSeries[]
   seriesHandovers      SeriesHandover[]
   teamNotes            TeamNote[]
+  replacementCalls     ReplacementCallLink[]
   replacementPool      ReplacementPoolMember[]
   memberInvites        MemberInvite[]
   logs                 EventLog[]
@@ -1110,6 +1111,7 @@ model Shift {
   draftAssignments DraftAssignment[]
   declines         ShiftDecline[]
   minimumAlert     ShiftMinimumAlert?
+  replacementCalls ReplacementCallLink[]
   teamNotes        TeamNote[]
 
   @@index([eventId])
@@ -1162,9 +1164,30 @@ model ReplacementPoolMember {
 
   event     Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
   volunteer Volunteer @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+  calls     ReplacementCallLink[]
 
   @@unique([eventId, volunteerId])
   @@index([volunteerId])
+}
+
+// The link of one replacement call (#1927), for one person and one shift. Hangs on the person's
+// agreement: whatever ends it (taken back, erasure, merge, new address, anonymisation) ends the link.
+// Only the token's hash is kept. Works until the shift starts; purged after its day.
+model ReplacementCallLink {
+  id           String   @id @default(cuid())
+  eventId      String
+  shiftId      String
+  poolMemberId String
+  tokenHash    String   @unique
+  createdAt    DateTime @default(now())
+
+  event      Event                 @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  shift      Shift                 @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  poolMember ReplacementPoolMember @relation(fields: [poolMemberId], references: [id], onDelete: Cascade)
+
+  @@index([eventId])
+  @@index([shiftId])
+  @@index([poolMemberId])
 }
 
 // A recurring permanence (#866): one description (« every Wednesday 14:00–17:00 until June »)

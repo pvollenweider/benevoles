@@ -54,6 +54,16 @@ export const ORG_PERSONAL_PAGE_HEADER_RULES = [
       { key: "X-Robots-Tag", value: "noindex" },
     ],
   },
+  // The link of a replacement call (#1927): it takes a place in its person's name.
+  {
+    source: "/remplacement/:path*",
+    headers: [
+      { key: "Cache-Control", value: "private, no-store" },
+      { key: "Pragma", value: "no-cache" },
+      { key: "Referrer-Policy", value: "no-referrer" },
+      { key: "X-Robots-Tag", value: "noindex" },
+    ],
+  },
 ] as const
 
 /**
@@ -193,6 +203,7 @@ export const APP_TOP_LEVEL_SEGMENTS: readonly string[] = [
   "manifeste",
   "mes-inscriptions",
   "passation",
+  "remplacement",
   "citer",
   "continuite-du-service",
   "se-former",
