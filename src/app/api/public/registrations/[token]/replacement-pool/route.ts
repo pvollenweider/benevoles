@@ -46,9 +46,10 @@ export async function GET(req: Request, { params }: Ctx) {
 }
 
 export async function PUT(req: Request, { params }: Ctx) {
-  const r = await resolve(req, (await params).token, "replacementPoolJoin")
+  const { token } = await params
+  const r = await resolve(req, token, "replacementPoolJoin")
   if (r.response) return r.response
-  const result = r.open ? await joinReplacementPool(r.who) : "closed"
+  const result = r.open ? await joinReplacementPool({ ...r.who, token }) : "closed"
   if (result === "closed") return json({ error: "Ce choix n'est plus proposé pour cet événement." }, 409)
   return json({ available: true, joined: true })
 }

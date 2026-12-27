@@ -87,7 +87,7 @@ export const VOLUNTEER_RELATIONS: Record<string, VolunteerRelation> = {
     merge: "drop",
     deletion: "cascade",
     erasure: "delete",
-    why: "the person's agreement to be written to when a place frees up on an event (#1927): a merge is not their consent, so the absorbed record's goes, and the kept record's own stays only while its address doesn't change; erased with the person's data",
+    why: "the person's agreement to be written to when a place frees up on an event (#1927): a merge is not their consent, so the absorbed record's goes, and the kept record's own stays only while its address doesn't change (an organiser correcting the address drops it too, src/lib/member-address-revocation.ts); erased with the person's data",
   },
   EventVolunteerLimit: {
     merge: "reassign",

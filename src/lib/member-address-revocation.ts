@@ -24,7 +24,8 @@ import { orgLinkNotification } from "./org-link-send"
  *     to the old address (personal page, calendar subscription derived from it, invitation) stop
  *     working, whatever their status, as in the bulk regeneration (#542);
  *  2. the member's push subscriptions go: they were set up with one of those links, and a
- *     reminder push carries the personal link;
+ *     reminder push carries the personal link; so does their agreement to be called for a
+ *     replacement (#1927), given for the old address;
  *  3. the emails still waiting for the member, or for the old address without a member, are
  *     cancelled, not redirected (the delivery check, src/lib/outbox-recipient-check.ts, catches
  *     one queued concurrently);
@@ -94,6 +95,9 @@ export async function renewMemberLinks(tx: Tx, input: {
 
   // 2. Devices subscribed with an old link.
   const { count: pushSubscriptions } = await tx.pushSubscription.deleteMany({ where: { volunteerId: volunteer.id } })
+  // « Je peux dépanner » (#1927): agreed from an old link, for the old address. The person can agree
+  // again from the link sent to the new one.
+  await tx.replacementPoolMember.deleteMany({ where: { volunteerId: volunteer.id } })
 
   // 3. Before queuing anything new (the new emails are pending rows of this member too): the
   // pending emails of the member, by member id, or by one of the old links for a row without one.
