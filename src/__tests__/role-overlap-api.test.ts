@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 // Swap requests (#1174) end through their own module, tested on Postgres (src/__integration__/shift-swaps.int.test.ts).
+// The tasks of the postes (#1928) are tested on Postgres (src/__integration__/poste-tasks.int.test.ts).
+vi.mock("@/lib/poste-tasks-server", () => ({ lockPosteTasks: vi.fn(), renamePosteTasks: vi.fn(), retirePosteTasks: vi.fn() }))
 vi.mock("@/lib/shift-swap-server", () => ({ endSwapsIn: vi.fn(), endSwapsAfter: vi.fn() }))
 
 // « Cumulable avec un autre créneau » (#986): set on every shift of the role by the role route,

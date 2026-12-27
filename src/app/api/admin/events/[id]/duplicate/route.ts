@@ -50,6 +50,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       questions: { where: { archivedAt: null }, orderBy: { position: "asc" } },
       sectorLeaders: { select: { roleName: true, sectorId: true, name: true, email: true } },
       shiftRecurrences: true,
+      posteTasks: { where: { retiredAt: null }, select: { roleName: true, label: true, position: true } },
       sectors: { select: { id: true, name: true, displayOrder: true, archivedAt: true } },
       places: { select: { id: true, name: true, displayOrder: true, archivedAt: true } },
       organization: { select: { slug: true, shiftRosterDefault: true, sectorsDefault: true, shiftSwapsDefault: true, workloadPolicyDefault: true, timeZone: true } },
@@ -123,6 +124,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       const created = await tx.shiftRecurrence.create({ data: { ...rule, eventId: newEvent.id } })
       await tx.shift.createMany({ data: shifts.map((s) => ({ ...s, eventId: newEvent.id, recurrenceId: created.id })) })
     }
+    if (plan.posteTasks.length > 0) await tx.posteTask.createMany({ data: plan.posteTasks.map((t) => ({ ...t, eventId: newEvent.id })) })
     return newEvent
   }, EVENT_BUILD_TRANSACTION)
 

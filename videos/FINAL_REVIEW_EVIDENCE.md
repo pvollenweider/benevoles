@@ -1627,3 +1627,7 @@ READY, envoyées sur medias.benevol.app : **TEAM_NOTES** (révision 1, nouvelle,
 ## Écart connu : Appels aux remplaçants (#1927, 27 décembre 2026)
 
 **TEAM_NOTES** : la page Informations de l'événement a une case de plus, « Appels aux remplaçants », décochée, juste sous « Mots entre équipes ». Sélecteurs et narration inchangés, rien à refilmer pour elle seule. **LAST_MINUTE_CHANGES** : « Chercher des bénévoles » ne change pas tant que l'option est éteinte.
+
+## Écart connu : bouton « Tâches » dans « Gérer les postes » (#1928, 27 décembre 2026)
+
+Chaque poste a un bouton de plus, « Tâches », entre « Accès » et « Cumul ». Les vidéos qui ouvrent ce panneau montrent un bouton de moins que le produit ; narrations exactes, sélecteurs par nom accessible inchangés. « Mes inscriptions » et « Jour J » ne changent pas tant qu'aucun poste n'a de liste. À refaire avec le prochain tournage de ces vidéos, pas pour ce seul bouton.

@@ -22,6 +22,8 @@ Un **accès accueil** donne à une personne extérieure à votre équipe le droi
 
 Sur la page Jour J de cet événement, la personne peut marquer les présences, les absences et les départs avant la fin, exactement comme un organisateur sur cette page. Elle voit le nom et le téléphone des bénévoles attendus, les créneaux, leurs horaires et leurs contacts. Elle ne voit aucun email, aucune réponse aux questions et aucune note.
 
+Si un poste a une [liste de tâches](gerer-les-postes.md#donner-des-taches-a-un-poste), elle la voit aussi sous le tableau et peut la cocher pour l'équipe.
+
 Un organisateur ou un propriétaire garde ses droits habituels : l'accès accueil ne remplace pas l'équipe, il s'ajoute pour une personne et un événement.
 
 ## Inviter une personne

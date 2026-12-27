@@ -43,7 +43,7 @@ test("tapping « Présent » then « Annuler la présence » toggles the mark an
   await present.tap()
   const undo = page.getByRole("button", { name: `Annuler la présence, ${name}` })
   await expect(undo).toBeFocused()
-  await expect(page.getByRole("status")).toHaveText(`Présence enregistrée pour ${name}. Accueil : 1 présent sur 1 attendu.`)
+  await expect(page.getByRole("status", { name: "Mise à jour du tableau" })).toHaveText(`Présence enregistrée pour ${name}. Accueil : 1 présent sur 1 attendu.`)
   // The badge reads « Présent », after a sign hidden from screen readers (#1141): the sign and
   // the space after it are optional here, so the check holds with or without it.
   await expect(page.getByText(/^(✓\s*)?Présent$/)).toBeVisible()
@@ -53,7 +53,7 @@ test("tapping « Présent » then « Annuler la présence » toggles the mark an
   await expect(undo).not.toHaveAttribute("aria-disabled", "true")
   await undo.tap()
   await expect(present).toBeFocused()
-  await expect(page.getByRole("status")).toHaveText(`Présence annulée pour ${name}. Accueil : 0 présent sur 1 attendu.`)
+  await expect(page.getByRole("status", { name: "Mise à jour du tableau" })).toHaveText(`Présence annulée pour ${name}. Accueil : 0 présent sur 1 attendu.`)
   await expect(page.getByText("Pas encore marqué", { exact: true })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
 })

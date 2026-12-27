@@ -147,8 +147,8 @@ describe("permission matrix", () => {
     }
   })
 
-  it("opens exactly two routes to a front-desk account, both declared in the matrix (#1142)", () => {
-    expect(FRONT_DESK_ROUTES).toEqual({ "events/[id]/day-of": ["GET"], "events/[id]/registrations/bulk": ["POST"] })
+  it("opens exactly three routes to a front-desk account, both declared in the matrix (#1142)", () => {
+    expect(FRONT_DESK_ROUTES).toEqual({ "events/[id]/day-of": ["GET"], "events/[id]/registrations/bulk": ["POST"], "events/[id]/tasks": ["GET", "POST"] })
     for (const [route, methods] of Object.entries(FRONT_DESK_ROUTES)) {
       for (const method of methods) expect(PERMISSIONS[route]?.[method], `${method} ${route}`).toBe("organizer")
     }
@@ -162,6 +162,6 @@ describe("permission matrix", () => {
       }
     }
     scan(path.join(root, "..", ".."))
-    expect(users.sort()).toEqual(["api/admin/events/[id]/day-of/route.ts", "api/admin/events/[id]/registrations/bulk/route.ts"])
+    expect(users.sort()).toEqual(["api/admin/events/[id]/day-of/route.ts", "api/admin/events/[id]/registrations/bulk/route.ts", "api/admin/events/[id]/tasks/route.ts"])
   })
 })

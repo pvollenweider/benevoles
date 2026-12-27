@@ -256,6 +256,14 @@ async function run(req: Request) {
     where: { createdAt: { lt: daysAgo(now, RETENTION_DAYS.teamNote) } },
   }), NONE)
 
+  // --- 6c bis 2. Ticked tasks (#1928), then the retired tasks nothing refers to any more ---
+  const deletedTaskTicks = await step("poste_task_ticks", async () => {
+    const before = daysAgo(now, RETENTION_DAYS.posteTaskTick)
+    const ticks = await prisma.posteTaskTick.deleteMany({ where: { shift: { date: { lt: before } } } })
+    await prisma.posteTask.deleteMany({ where: { retiredAt: { lt: before }, ticks: { none: {} } } })
+    return ticks
+  }, NONE)
+
   // --- 6c ter. Links of the replacement calls (#1927): useless once their shift's day is over ---
   const deletedReplacementLinks = await step("replacement_call_links", () => prisma.replacementCallLink.deleteMany({
     where: { shift: { date: { lt: daysAgo(now, RETENTION_DAYS.replacementCallLink) } } },
@@ -415,6 +423,7 @@ async function run(req: Request) {
       sendBatches: deletedBatches.count,
       videoFeedback: deletedVideoFeedback.count,
     teamNotes: deletedTeamNotes.count,
+    posteTaskTicks: deletedTaskTicks.count,
       replacementCallLinks: deletedReplacementLinks.count,
       signupRequests: deletedSignupRequests.count,
       signupBlocks: deletedSignupBlocks.count,

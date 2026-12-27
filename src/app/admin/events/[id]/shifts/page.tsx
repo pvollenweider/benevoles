@@ -1,3 +1,4 @@
+import { readEventTaskLists } from "@/lib/poste-tasks-server"
 import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
 import Link from "next/link"
@@ -45,6 +46,7 @@ export default async function ShiftsPage({ params, searchParams }: { params: Pro
   })
 
   if (!event) notFound()
+  const initialTasks = await readEventTaskLists(db, id)
 
   type Show = { name: string; date: string; startTime: string; endTime: string }
   const showSchedule = (event.showSchedule as Show[]) ?? []
@@ -92,6 +94,7 @@ export default async function ShiftsPage({ params, searchParams }: { params: Pro
         initialRecurrences={event.shiftRecurrences.map((r) => ({ ...r, fromDate: r.fromDate.toISOString().slice(0, 10), untilDate: r.untilDate.toISOString().slice(0, 10) }))}
         questions={event.questions}
         overlapsAllowed={event.overlapsAllowed}
+        initialTasks={initialTasks}
         initialShifts={event.shifts.map(({ registrations, ...s }) => ({
           ...s,
           date: s.date.toISOString().split("T")[0],

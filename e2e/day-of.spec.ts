@@ -73,7 +73,7 @@ test("the event page leads to « Jour J », where one tap marks a person present
   await page.keyboard.press("Enter")
   const undo = page.getByRole("button", { name: `Annuler la présence, Zoé Müller${stamp}` })
   await expect(undo).toBeFocused()
-  await expect(page.getByRole("status")).toHaveText(`Présence enregistrée pour Zoé Müller${stamp}. Buvette : 1 présent sur 2 attendus.`)
+  await expect(page.getByRole("status", { name: "Mise à jour du tableau" })).toHaveText(`Présence enregistrée pour Zoé Müller${stamp}. Buvette : 1 présent sur 2 attendus.`)
   await expect(now.getByText("1 présent sur 2 attendus.")).toBeVisible()
 
   // Same data and same log entry as « Marquer présents » on the registrations list (#399).
@@ -94,7 +94,7 @@ test("the event page leads to « Jour J », where one tap marks a person present
   await search.fill("leon")
   await expect(page.getByRole("button", { name: `Marquer présent, Léon Favre${stamp}` })).toBeVisible()
   await expect(page.getByRole("button", { name: new RegExp(`Zoé Müller${stamp}`) })).toHaveCount(0)
-  await expect(page.getByRole("status")).toHaveText("1 créneau, 1 personne affichée.")
+  await expect(page.getByRole("status", { name: "Mise à jour du tableau" })).toHaveText("1 créneau, 1 personne affichée.")
 })
 
 test("a check-in made elsewhere shows up without a reload; the search stays (#1141)", async ({ page }) => {

@@ -1144,6 +1144,7 @@ describe("Shifts — cross-tenant isolation", () => {
     const { PATCH } = await import("@/app/api/admin/events/[id]/roles/[roleName]/route")
     const leaderUpdateMany = vi.fn().mockResolvedValue({ count: 1 })
     const leaderFindMany = vi.fn().mockResolvedValue([])
+    const taskWrite = vi.fn().mockResolvedValue({ count: 0 })
     const db = setupGuard({
       event: { findFirst: vi.fn().mockResolvedValue({ id: "evt-a" }) },
       shift: {
@@ -1156,6 +1157,8 @@ describe("Shifts — cross-tenant isolation", () => {
     Object.assign(db, {
       eventQuestion: { updateMany: vi.fn().mockResolvedValue({ count: 0 }), findMany: vi.fn().mockResolvedValue([]), update: vi.fn() },
       sectorLeader: { findMany: leaderFindMany, updateMany: leaderUpdateMany, deleteMany: vi.fn() },
+      posteTask: { deleteMany: taskWrite, updateMany: taskWrite },
+      $queryRaw: vi.fn().mockResolvedValue([]),
       $transaction: async (fn: (tx: unknown) => unknown) => fn(db),
     })
 
@@ -1166,6 +1169,7 @@ describe("Shifts — cross-tenant isolation", () => {
     expect(res.status).toBe(200)
     expect(leaderFindMany.mock.calls.every((c) => c[0].where.eventId === "evt-a")).toBe(true)
     expect(leaderUpdateMany).toHaveBeenCalledWith({ where: { eventId: "evt-a", roleName: "Bar" }, data: { roleName: "Buvette" } })
+    expect(taskWrite.mock.calls.every((c) => c[0].where.eventId === "evt-a")).toBe(true)
   })
 
   it("POST /api/admin/shifts returns 404 for an org-B event, reading no role setting of it (#986)", async () => {
@@ -3718,5 +3722,30 @@ describe("Notes between teams — cross-tenant isolation (#1928)", () => {
     const res = await DELETE(makeRequest("/api/admin/events/evt-b/team-notes/note-b", "DELETE"), { params: Promise.resolve({ id: "evt-b", noteId: "note-b" }) })
     expect(res.status).toBe(404)
     expect(db.teamNote.deleteMany).toHaveBeenCalledWith({ where: { id: "note-b", eventId: "evt-b" } })
+  })
+})
+
+describe("Tasks of a poste — cross-tenant isolation (#1928)", () => {
+  const eventMiss = () => {
+    const db = { event: { findFirst: vi.fn().mockResolvedValue(null) } }
+    requireOrgSessionMock.mockResolvedValue({ db, organizationId: ORG_A, session: SESSION_A })
+    return db
+  }
+
+  it("PUT /api/admin/events/[id]/roles/[roleName]/tasks returns 404 for an org-B event, through the org-scoped client", async () => {
+    const { PUT } = await import("@/app/api/admin/events/[id]/roles/[roleName]/tasks/route")
+    const db = eventMiss()
+    const res = await PUT(makeRequest("/api/admin/events/evt-b/roles/Bar/tasks", "PUT", { tasks: [{ label: "x" }], known: [] }), { params: Promise.resolve({ id: "evt-b", roleName: "Bar" }) })
+    expect(res.status).toBe(404)
+    expect(db.event.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "evt-b" } }))
+  })
+
+  it("GET and POST /api/admin/events/[id]/tasks return 404 for an org-B event, through the org-scoped client", async () => {
+    const { GET, POST } = await import("@/app/api/admin/events/[id]/tasks/route")
+    const params = { params: Promise.resolve({ id: "evt-b" }) }
+    const db = eventMiss()
+    expect((await GET(makeRequest("/api/admin/events/evt-b/tasks", "GET"), params)).status).toBe(404)
+    expect((await POST(makeRequest("/api/admin/events/evt-b/tasks", "POST", { shiftId: "s", taskId: "t", done: true }), params)).status).toBe(404)
+    expect(db.event.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "evt-b" } }))
   })
 })

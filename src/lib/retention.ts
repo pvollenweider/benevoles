@@ -59,6 +59,8 @@ export const RETENTION_DAYS = {
   /** A note between the successive teams of a poste (#1928): owner decision of 2026-12-22. Long
    * enough for a monthly rhythm to find the previous note. */
   teamNote: 90,
+  /** A task ticked by a team (#1928), counted from its shift's day: the same 90 days as the notes. */
+  posteTaskTick: 90,
   /** The link of a replacement call (#1927), counted from its shift's day: useless once the shift
    * has started, two days so the last time zone is over too. */
   replacementCallLink: 2,
@@ -224,6 +226,15 @@ export const RETENTION: readonly RetentionEntry[] = [
     duration: `${d.teamNote} jours après leur écriture, ou avec le créneau ou l'événement`,
     trigger: "mot laissé par un bénévole",
     mechanism: "nettoyage quotidien (cron cleanup) ; suppression par la personne qui l'a écrit ou par un organisateur ; effacés avec les données du membre et à l'anonymisation de l'événement",
+    backups: inBackups,
+    public: true,
+  },
+  {
+    data: "Tâches d'un poste cochées pour un créneau : la tâche, le créneau et l'heure, sans le nom de la personne qui a coché",
+    purpose: "Savoir ce que l'équipe du créneau a fait ; lu par les bénévoles confirmés sur ce créneau, par les organisateurs et par l'accueil",
+    duration: `${d.posteTaskTick} jours après le jour du créneau, ou avec le créneau ou l'événement`,
+    trigger: "jour du créneau",
+    mechanism: "nettoyage quotidien (cron cleanup) ; les listes de tâches et leurs coches sont effacées à l'anonymisation de l'événement",
     backups: inBackups,
     public: true,
   },

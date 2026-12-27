@@ -141,6 +141,8 @@ export type DuplicableEvent = {
   questions?: { id?: string; label: string; type: string; options: string[]; required: boolean; position: number; roleName?: string | null; minValue?: number | null; maxValue?: number | null; parentId?: string | null; showIfValues?: string[]; displayScope?: string | null; displayRoleNames?: string[] | null }[]
   /** A poste (`roleName`) or, since #1169, a sector (`sectorId`) leader. */
   leaders: { roleName: string | null; sectorId?: string | null; name: string; email: string }[]
+  /** Active tasks of the postes (#1928), copied with their poste; never a tick. */
+  posteTasks?: { roleName: string; label: string; position: number }[]
   /** Postes whose every shift is cancelled (#1010): their leaders don't follow. */
   deletedPostes?: string[]
   recurrences?: DuplicableRecurrence[]
@@ -307,6 +309,7 @@ export function duplicatePlan(source: DuplicableEvent, options: DuplicateOptions
   return {
     copy,
     offsetDays,
+    posteTasks: (source.posteTasks ?? []).filter((t) => copiedRoles.has(t.roleName)).map(({ roleName, label, position }) => ({ roleName, label, position })),
     event: {
       title: options.title ?? `${source.title} (copie)`,
       description: source.description,

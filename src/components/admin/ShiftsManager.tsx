@@ -35,6 +35,7 @@ import {
   sortShifts,
   spokenPlaces,
 } from "@/lib/shifts-admin"
+import type { PosteTaskRow } from "@/lib/poste-tasks"
 import StatusBadge from "./StatusBadge"
 import { roleSectorOf } from "@/lib/role-settings"
 import PlacesSection, { type AdminPlace } from "./shifts/PlacesSection"
@@ -50,11 +51,13 @@ type Show = { name: string; date: string; startTime: string; endTime: string }
 
 export default function ShiftsManager({
   eventId, eventStartDate, eventEndDate, initialShifts, showSchedule = [], defaultHolidays = "none", initialRecurrences = [], today = "",
-  initialSectors = null, mealOnTheGoShown = false, initialPlaces = null, questions = [], overlapsAllowed = false,
+  initialSectors = null, mealOnTheGoShown = false, initialPlaces = null, questions = [], overlapsAllowed = false, initialTasks = [],
 }: {
   eventId:        string
   eventStartDate: string
   eventEndDate:   string
+  /** The tasks of the postes (#1928), for « Gérer les postes ». */
+  initialTasks?:  { roleName: string; tasks: PosteTaskRow[] }[]
   initialShifts:  RawShift[]
   showSchedule?:  Show[]
   /** Public holidays suggested for a recurring permanence (#866), from the organisation's zone. */
@@ -500,6 +503,7 @@ export default function ShiftsManager({
         mealOnTheGoShown={mealOnTheGoShown}
         questions={questions}
         overlapsAllowed={overlapsAllowed}
+        initialTasks={initialTasks}
       />
 
       {/* Quick-add / edit form */}

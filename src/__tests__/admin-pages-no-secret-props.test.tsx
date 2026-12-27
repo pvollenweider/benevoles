@@ -62,6 +62,7 @@ describe("admin pages pass no secret field to client components (#1009)", () => 
           shifts: [{ id: "s1", roleName: "Bar", label: "Bar", date: new Date("2030-07-04"), startTime: "10:00", endTime: "12:00", capacity: 3, status: "open", registrations: [registration, { ...registration, id: "r2" }] }],
         })),
       },
+      posteTask: { findMany: async () => [] },
     }
     const { default: Page } = await import("@/app/admin/events/[id]/shifts/page")
     const el = find(await Page({ params: Promise.resolve({ id: "evt-1" }), searchParams: Promise.resolve({}) }), "ShiftsManager") as ReactElement<{ initialShifts: Record<string, unknown>[] }> | null

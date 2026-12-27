@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { lockPosteTasks, renamePosteTasks, retirePosteTasks } from "@/lib/poste-tasks-server"
 import { NextResponse } from "next/server"
 import { NOTIFIED_COMMITTED_STATUSES } from "@/lib/registration-capacity"
 import { requireOrgSession } from "@/lib/auth-guard"
@@ -249,6 +250,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     // links that show it (#947), the questions attached to it (#984, part 3) or asked to it (#1140) and its sector
     // leaders (#1001), so its leaders keep their list, its withdrawals and its answer changes.
     const droppedLeaders = await db.$transaction(async (tx) => {
+      await lockPosteTasks(tx, id)
       await tx.shift.updateMany({
         where: { eventId: id, roleName: decodedRole, event: { organizationId } },
         data: { roleName: newName },
@@ -265,6 +267,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       await updateGroupLinks(tx, id, decodedRole, (names) => renameRoleInLink(names, decodedRole, newName))
       await updatePagePostes(tx, id, decodedRole, (names) => renameRoleInPage(names, decodedRole, newName))
       await tx.eventQuestion.updateMany({ where: { eventId: id, roleName: decodedRole }, data: { roleName: newName } })
+      await renamePosteTasks(tx, id, decodedRole, newName, new Date())
       await updateQuestionScopes(tx, id, decodedRole, (names) => renameRoleInScope(names, decodedRole, newName))
       const [moving, atTarget] = await Promise.all([
         tx.sectorLeader.findMany({ where: { eventId: id, roleName: decodedRole }, select: { id: true, email: true } }),
@@ -464,6 +467,11 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   // Its sector leaders stay: deleting a poste cancels its shifts, which keep their name, and the
   // leaders stay attached to it until removed from « Responsables de secteur » (#1001).
   await db.eventQuestion.updateMany({ where: { eventId: id, roleName: decodedRole }, data: { roleName: null } })
+  // Its tasks (#1928) stop; what its past teams ticked stays until its retention.
+  await db.$transaction(async (tx) => {
+    await lockPosteTasks(tx, id)
+    await retirePosteTasks(tx, id, decodedRole, new Date())
+  })
   // A question asked to that poste (#1140) is no longer asked for it; asked to that poste only, it
   // is then asked to nobody (the editor says so) rather than to everyone. Its answers stay.
   await updateQuestionScopes(db, id, decodedRole, (names) => removeRoleFromScope(names, decodedRole))
