@@ -24,7 +24,7 @@ Bibliothèque : `next-intl` pour les pages, `use-intl/core` (la même, sans Reac
 
 1. Déplacer ses textes dans `messages/fr/`, sans changer un mot.
 2. Page serveur : `getTranslations`. Composant client : `useTranslations`, avec un `NextIntlClientProvider` qui ne reçoit que les textes de la page.
-3. Entourer de `Untranslated` les parties communes pas encore converties.
+3. Convertir aussi les parties communes que la page montre (pied de page, avis).
 4. Mettre `lang={frenchLang(locale)}` sur les textes écrits par l'association (événement, poste, lieu, convention). Les noms de personnes et d'associations n'en ont pas besoin.
 5. Ajouter le chemin à `TRANSLATED_PATHS` et les fichiers à `CONVERTED_FILES`.
 6. Vérifier en fausse langue : chaque état de la page dans un test Vitest (modèle : `src/i18n/__tests__/email-pages.react.test.tsx`), la vraie page dans un test E2E (`e2e/helpers/pseudo-locale.ts`), un email dans un test Vitest (modèle : `src/i18n/__tests__/waitlist-offer-email.test.ts`).

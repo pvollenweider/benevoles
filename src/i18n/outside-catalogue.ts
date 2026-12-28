@@ -3,12 +3,11 @@
 
 /**
  * The texts of the current page that did not come from the catalogue, in the pseudo-language: visible
- * texts, the tab title, and the attributes read aloud. `known` lists what people wrote and the dates;
- * the parts marked « data-untranslated » are known to be left (Untranslated.tsx). Tests only: run by
+ * texts, the tab title, and the attributes read aloud. `known` lists what people wrote and the dates. Tests only: run by
  * Playwright inside the page, so it uses nothing from outside itself.
  */
 export function textsOutsideCatalogue(known: readonly string[]): string[] {
-  const skipped = (e: Element) => e.closest("script,style,noscript,[data-untranslated],next-route-announcer") !== null
+  const skipped = (e: Element) => e.closest("script,style,noscript,next-route-announcer") !== null
   const hasLetters = (s: string) => /\p{L}/u.test(known.reduce((rest, k) => rest.replaceAll(k, ""), s))
   /** What is outside brackets, from an open bracket or not: a message may run over several elements. */
   let depth = 0
