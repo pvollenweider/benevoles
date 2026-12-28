@@ -4,18 +4,20 @@
 /**
  * Volunteer registration lifecycle: confirmation, request on approval and its refusal,
  * cancellation, removal from a shift by the organization, change or cancellation of a shift,
- * personal link resent.
+ * personal link resent. Their texts are in the catalogue (messages/<language>/registration-emails.json
+ * and emails.json); `say` gives each one for the text and the HTML.
  */
 
 import { confirmationVariables, fillVariables } from "../../message-variables"
 import { renderMarkdownWithVariables } from "../../markdown"
-import { dayLabel, spokenShift } from "../../spoken-time"
+import { dayInSentence } from "@/i18n/format"
 import type { NotificationPayload } from "../types"
 import { digestItems } from "../digest-items"
 import { eventPublicUrl } from "@/lib/urls"
 import { clockTime } from "../../gantt-utils"
 import { shiftInfoText, withReadBeforeOnce, type ShiftInfo } from "../../shift-info"
-import { myPageUrl, docUrl, escapeHtml, shiftInfoHtml, btn, wrap, orgLinkInEmail, orgLinkScopeHtml, ORG_LINK_BUTTON_LABEL, signature, teamName, type RenderedEmail } from "./shared"
+import { myPageUrl, docUrl, escapeHtml, shiftInfoHtml, btn, wrap, signature, type RenderedEmail } from "./shared"
+import { emailTexts, type Said } from "./texts"
 import { SECTION_DOC_LINKS } from "@/lib/help-links"
 
 /** « samedi 10 octobre » from the « 10/10/2026 » the senders format, for {date} mid-sentence; as given otherwise. */
@@ -23,16 +25,17 @@ function spokenDay(date: string): string {
   const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(date)
   if (!m) return date
   const iso = `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`
-  return dayLabel(iso).toLocaleLowerCase("fr")
+  return dayInSentence(iso)
 }
 
 // ── Inscription confirmée ────────────────────────────────────────────────────
 
-/** The reminder of a sign-up during an absence (#1923): text first, the colour only adds to it. */
-export const ABSENCE_NOTICE_PREFIX = "Attention\u00a0: "
+/** The reminder of a sign-up during an absence (#1923): text first, the colour only adds to it. `notice` is HTML. */
 export function absenceNoticeHtml(notice: string): string {
-  return `<p style="background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:12px 14px;margin-top:1em;color:#78350f;font-size:0.9em"><strong>${ABSENCE_NOTICE_PREFIX}</strong>${escapeHtml(notice)}</p>`
+  return `<p style="background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:12px 14px;margin-top:1em;color:#78350f;font-size:0.9em">${notice}</p>`
 }
+
+const H2 = (hello: string) => `<h2 style="margin:0 0 0.25em">${hello}</h2>`
 
 export function renderConfirmation(p: NotificationPayload): RenderedEmail {
   const { volunteerName, eventTitle, shifts, editToken, orgSlug, confirmationMessage, cancelNotice, orgToken, organizationName, absenceNotice } = p.data as {
@@ -50,7 +53,8 @@ export function renderConfirmation(p: NotificationPayload): RenderedEmail {
     /** Some dates fall during the person's absence (#1923). */
     absenceNotice?: string
   }
-  const org = orgLinkInEmail({ orgToken, orgSlug, organizationName })
+  const { locale, say, own, orgLink, shiftInfo } = emailTexts(p)
+  const org = orgLink({ orgToken, orgSlug, organizationName })
   const editUrl = org?.url ?? myPageUrl(orgSlug, editToken)
   const firstName = volunteerName.split(" ")[0]
   // One link per page, even when several confirmed shifts are on the same poste (#1324).
@@ -62,53 +66,55 @@ export function renderConfirmation(p: NotificationPayload): RenderedEmail {
   const vars = confirmationVariables(firstName, shifts[0] && { label: shifts[0].label, day: spokenDay(shifts[0].date), startTime: shifts[0].startTime })
   const message = confirmationMessage ? fillVariables(confirmationMessage, vars) : undefined
   const messageHtml = confirmationMessage ? renderMarkdownWithVariables(confirmationMessage, vars) : undefined
-  const subject = `Inscription confirmée — ${eventTitle} 🎉`
   // What the personal page is for (#1096): the guide's page, a text link under the button.
   const guideUrl = docUrl(SECTION_DOC_LINKS.benevole.personalPage)
-  const guideLabel = "Comment fonctionne ta page « Mes inscriptions »"
+  const event = { eventTitle: own(eventTitle) }
+  const hello = say("emails.hello", { firstName })
+  const lead = say("registrationEmails.confirmed.lead", event)
+  const absence = absenceNotice ? say("emails.absence", { notice: own(absenceNotice) }) : null
+  const thanks = say("registrationEmails.confirmed.thanks")
 
   const text = [
-    `Hello ${firstName} !`,
+    hello.text,
     ``,
-    `Super, ton inscription pour ${eventTitle} est confirmée !`,
+    lead.text,
     ``,
-    `Tes créneaux :`,
-    ...shiftsWithPages.flatMap((s) => [`  • ${s.label} · ${s.date} · ${clockTime(s.startTime)}–${clockTime(s.endTime)}`, ...shiftInfoText(s).map((l) => `      ${l}`)]),
+    say("registrationEmails.confirmed.shifts").text,
+    ...shiftsWithPages.flatMap((s) => [`  • ${s.label} · ${s.date} · ${clockTime(s.startTime)}–${clockTime(s.endTime)}`, ...shiftInfoText(s, shiftInfo).map((l) => `      ${l}`)]),
     ``,
-    ...(absenceNotice ? [`${ABSENCE_NOTICE_PREFIX}${absenceNotice}`, ``] : []),
+    ...(absence ? [absence.text, ``] : []),
     ...(message ? [message, ``] : []),
-    `Un empêchement ? Tu peux gérer tes inscriptions ici :`,
+    say("registrationEmails.confirmed.manage").text,
     editUrl,
     ...(org ? [org.scope] : []),
     ...(cancelNotice ? [cancelNotice] : []),
     ``,
-    `${guideLabel} :`,
+    say("registrationEmails.confirmed.guideText").text,
     guideUrl,
     ``,
-    `Un grand M E R C I et à très vite !`,
+    thanks.text,
   ].join("\n")
 
-  const preheader = `${shifts.length} créneau${shifts.length > 1 ? "x" : ""} confirmé${shifts.length > 1 ? "s" : ""} — on a hâte de te retrouver !`
   const html = wrap(`
-    <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(firstName)} ! 🎉</h2>
-    <p style="margin:0 0 1.25em;color:#555">Super, ton inscription pour <strong>${escapeHtml(eventTitle)}</strong> est confirmée !</p>
+    ${H2(`${hello.html} 🎉`)}
+    <p style="margin:0 0 1.25em;color:#555">${lead.html}</p>
     <div style="background:#f9fafb;border-radius:10px;padding:14px 16px">
       ${shiftsWithPages.map((s) => `
         <div style="padding:6px 0;border-bottom:1px solid #e5e7eb">
-          <strong style="color:#111">${escapeHtml(s.label)}</strong>
+          <strong style="color:#111">${own(s.label).html}</strong>
           <span style="color:#666;font-size:0.9em"> · ${escapeHtml(s.date)} · ${escapeHtml(clockTime(s.startTime))}–${escapeHtml(clockTime(s.endTime))}</span>
-          ${shiftInfoHtml(s)}
+          ${shiftInfoHtml(s, shiftInfo)}
         </div>`).join("")}
-    </div>${absenceNotice ? `
-    ${absenceNoticeHtml(absenceNotice)}` : ""}
+    </div>${absence ? `
+    ${absenceNoticeHtml(absence.html)}` : ""}
     ${messageHtml ? `<div style="background:#eff6ff;border-radius:8px;padding:14px 16px;margin-top:1em;font-size:0.9em;color:#1e40af;">${messageHtml}</div>` : ""}
-    <p style="margin-top:1.5em">${btn(editUrl, org ? ORG_LINK_BUTTON_LABEL : "Gérer mes inscriptions")}</p>${org ? orgLinkScopeHtml(org) : ""}${cancelNotice ? `
-    <p style="color:#555;font-size:0.9em">${escapeHtml(cancelNotice)}</p>` : ""}
-    <p style="color:#555;font-size:0.9em"><a href="${guideUrl}" style="color:#1d4ed8;text-decoration:underline">${guideLabel}</a></p>
-    <p style="color:#666;font-size:0.85em;margin-top:2em">Un grand M E R C I et à très vite ! 🙌</p>
-  `, preheader)
+    <p style="margin-top:1.5em">${btn(editUrl, say(org ? "emails.mySignups" : "emails.manage").html)}</p>${org?.scopeHtml ?? ""}${cancelNotice ? `
+    <p style="color:#555;font-size:0.9em">${own(cancelNotice).html}</p>` : ""}
+    <p style="color:#555;font-size:0.9em"><a href="${guideUrl}" style="color:#1d4ed8;text-decoration:underline">${say("registrationEmails.confirmed.guide").html}</a></p>
+    <p style="color:#666;font-size:0.85em;margin-top:2em">${thanks.html} 🙌</p>
+  `, say("registrationEmails.confirmed.preheader", { count: shifts.length }).text, locale)
 
-  return { subject, html, text }
+  return { subject: say("registrationEmails.confirmed.subject", event).text, html, text }
 }
 
 // ── Demande d'inscription (créneau sur validation, #484) ────────────────────
@@ -123,45 +129,48 @@ export function renderRegistrationRequested(p: NotificationPayload): RenderedEma
     absenceNotice?: string
     organizationName?: string
   }
+  const { locale, say, own } = emailTexts(p)
   const editUrl = myPageUrl(d.orgSlug, d.editToken)
-  const sign = signature(d, "Merci !")
-  const firstName = d.volunteerName.split(" ")[0]
-  const many = d.shifts.length > 1
-  const subject = `Demande reçue — ${d.eventTitle}`
+  const sign = signature(d, say("registrationEmails.requested.thanks").text)
+  const event = { eventTitle: own(d.eventTitle) }
+  const hello = say("emails.hello", { firstName: d.volunteerName.split(" ")[0] })
+  const lead = say("registrationEmails.requested.lead", { ...event, count: d.shifts.length })
+  const absence = d.absenceNotice ? say("emails.absence", { notice: own(d.absenceNotice) }) : null
+  const held = say("registrationEmails.requested.held")
 
   const text = [
-    `Hello ${firstName} !`,
+    hello.text,
     ``,
-    `Ta demande pour ${d.eventTitle} est bien reçue. ${many ? "Ces créneaux sont" : "Ce créneau est"} sur validation : ce n'est pas encore une inscription confirmée.`,
+    lead.text,
     ``,
     ...d.shifts.map((s) => `  • ${s.label} · ${s.date} · ${clockTime(s.startTime)}–${clockTime(s.endTime)}`),
     ``,
-    ...(d.absenceNotice ? [`${ABSENCE_NOTICE_PREFIX}${d.absenceNotice}`, ``] : []),
-    `La place t'est réservée en attendant la réponse, que tu recevras par email.`,
+    ...(absence ? [absence.text, ``] : []),
+    held.text,
     ``,
-    `Pour suivre ou annuler ta demande :`,
+    say("registrationEmails.requested.follow").text,
     editUrl,
     ``,
     ...sign.text,
   ].join("\n")
 
   const html = wrap(`
-    <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(firstName)} !</h2>
-    <p style="margin:0 0 1.25em;color:#555">Ta demande pour <strong>${escapeHtml(d.eventTitle)}</strong> est bien reçue. ${many ? "Ces créneaux sont" : "Ce créneau est"} <strong>sur validation</strong> : ce n'est pas encore une inscription confirmée.</p>
+    ${H2(hello.html)}
+    <p style="margin:0 0 1.25em;color:#555">${lead.html}</p>
     <div style="background:#f9fafb;border-radius:10px;padding:14px 16px">
       ${d.shifts.map((s) => `
         <div style="padding:6px 0;border-bottom:1px solid #e5e7eb">
-          <strong style="color:#111">${escapeHtml(s.label)}</strong>
+          <strong style="color:#111">${own(s.label).html}</strong>
           <span style="color:#666;font-size:0.9em"> · ${escapeHtml(s.date)} · ${escapeHtml(clockTime(s.startTime))}–${escapeHtml(clockTime(s.endTime))}</span>
         </div>`).join("")}
-    </div>${d.absenceNotice ? `
-    ${absenceNoticeHtml(d.absenceNotice)}` : ""}
-    <p style="color:#555;margin-top:1em">La place t'est réservée en attendant la réponse, que tu recevras par email.</p>
-    <p style="margin-top:1.5em">${btn(editUrl, "Suivre ma demande")}</p>
+    </div>${absence ? `
+    ${absenceNoticeHtml(absence.html)}` : ""}
+    <p style="color:#555;margin-top:1em">${held.html}</p>
+    <p style="margin-top:1.5em">${btn(editUrl, say("registrationEmails.requested.button").html)}</p>
     ${sign.html}
-  `, `Demande reçue : tu auras la réponse par email.`)
+  `, say("registrationEmails.requested.preheader").text, locale)
 
-  return { subject, html, text }
+  return { subject: say("registrationEmails.requested.subject", event).text, html, text }
 }
 
 export function renderRegistrationRefused(p: NotificationPayload): RenderedEmail {
@@ -174,35 +183,39 @@ export function renderRegistrationRefused(p: NotificationPayload): RenderedEmail
     eventSlug: string
     organizationName?: string
   }
+  const { locale, say, own } = emailTexts(p)
   const eventUrl = eventPublicUrl(d.orgSlug, d.eventSlug)
-  const sign = signature(d, "Merci pour ton envie de donner un coup de main !")
-  const firstName = d.volunteerName.split(" ")[0]
-  const note = d.note?.trim()
-  const subject = `Ta demande pour ${d.eventTitle}`
-
+  const sign = signature(d, say("registrationEmails.refused.thanks").text)
+  const event = { eventTitle: own(d.eventTitle) }
+  const hello = say("emails.helloComma", { firstName: d.volunteerName.split(" ")[0] })
+  const lead = say("registrationEmails.refused.lead", { ...event, shiftLabel: own(d.shiftLabel) })
+  const others = say("registrationEmails.refused.others")
   // No reason unless the organizer wrote one (#484).
+  const note = d.note?.trim()
+  const noteTitle = say("registrationEmails.refused.note")
+
   const text = [
-    `Hello ${firstName},`,
+    hello.text,
     ``,
-    `Merci pour ta demande pour le créneau "${d.shiftLabel}" de ${d.eventTitle}. Elle n'a pas pu être retenue cette fois-ci.`,
-    ...(note ? [``, `Un mot pour toi :`, note] : []),
+    lead.text,
+    ...(note ? [``, noteTitle.text, note] : []),
     ``,
-    `D'autres créneaux sont peut-être ouverts :`,
+    others.text,
     eventUrl,
     ``,
     ...sign.text,
   ].join("\n")
 
   const html = wrap(`
-    <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(firstName)},</h2>
-    <p style="color:#555">Merci pour ta demande pour le créneau <strong>${escapeHtml(d.shiftLabel)}</strong> de <strong>${escapeHtml(d.eventTitle)}</strong>. Elle n'a pas pu être retenue cette fois-ci.</p>
-    ${note ? `<div style="background:#f9fafb;border-radius:8px;padding:14px 16px;margin-top:1em;font-size:0.9em;color:#333;white-space:pre-wrap"><strong>Un mot pour toi :</strong><br>${escapeHtml(note)}</div>` : ""}
-    <p style="color:#555;margin-top:1em">D'autres créneaux sont peut-être ouverts :</p>
-    <p style="margin-top:1.5em">${btn(eventUrl, "Voir les créneaux")}</p>
+    ${H2(hello.html)}
+    <p style="color:#555">${lead.html}</p>
+    ${note ? `<div style="background:#f9fafb;border-radius:8px;padding:14px 16px;margin-top:1em;font-size:0.9em;color:#333;white-space:pre-wrap"><strong>${noteTitle.html}</strong><br>${own(note).html}</div>` : ""}
+    <p style="color:#555;margin-top:1em">${others.html}</p>
+    <p style="margin-top:1.5em">${btn(eventUrl, say("emails.seeShifts").html)}</p>
     ${sign.html}
-  `, `Ta demande n'a pas pu être retenue cette fois-ci.`)
+  `, say("registrationEmails.refused.preheader").text, locale)
 
-  return { subject, html, text }
+  return { subject: say("registrationEmails.refused.subject", event).text, html, text }
 }
 
 
@@ -226,42 +239,41 @@ export function renderRegistrationRemoved(p: NotificationPayload): RenderedEmail
     orgToken?: string
     organizationName?: string
   }
-  const firstName = d.volunteerName.split(" ")[0]
-  const lines = d.shifts.map((s) => spokenShift(s))
-  const several = lines.length > 1
-  const intro = `Ton inscription ${several ? "à ces créneaux" : "à ce créneau"} pour ${d.eventTitle} a été annulée par ${teamName(d)} :`
-  const org = orgLinkInEmail(d)
+  const { locale, say, own, team, shift, orgLink } = emailTexts(p)
+  const event = { eventTitle: own(d.eventTitle) }
+  const lines = d.shifts.map(shift)
+  const hello = say("emails.helloComma", { firstName: d.volunteerName.split(" ")[0] })
+  const lead = say("registrationEmails.removed.lead", { ...event, count: lines.length, team: team(d.organizationName) })
+  const org = orgLink(d)
   const linkUrl = org?.url ?? (d.editToken ? myPageUrl(d.orgSlug, d.editToken) : eventPublicUrl(d.orgSlug, d.eventSlug))
-  const next = org
-    ? "Tes autres inscriptions sont toujours là. Tu peux les voir ou les gérer ici :"
-    : d.editToken
-      ? "Tes autres inscriptions sont toujours là. Ton lien personnel pour les voir ou les gérer :"
-      : "D'autres créneaux sont peut-être encore ouverts :"
-  const subject = `Inscription annulée : ${d.eventTitle}`
+  const next = say(org ? "registrationEmails.removed.othersHere" : d.editToken ? "registrationEmails.removed.othersLink" : "registrationEmails.removed.open")
+  const thanks = say("registrationEmails.removed.thanks")
 
   const text = [
-    `Hello ${firstName},`,
+    hello.text,
     ``,
-    intro,
-    ...lines.map((l) => `- ${l}`),
+    lead.text,
+    ...lines.map((l) => `- ${l.text}`),
     ``,
-    next,
+    next.text,
     linkUrl,
     ...(org ? [org.scope] : []),
     ``,
-    `Merci pour ton engagement !`,
+    thanks.text,
   ].join("\n")
 
   const html = wrap(`
-    <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(firstName)},</h2>
-    <p style="color:#555">Ton inscription ${several ? "à ces créneaux" : "à ce créneau"} pour <strong>${escapeHtml(d.eventTitle)}</strong> a été annulée par ${escapeHtml(teamName(d))} :</p>
-    <ul style="color:#333;padding-left:1.25em;margin:0.5em 0 1em">${lines.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>
-    <p style="color:#555">${escapeHtml(next)}</p>
-    <p style="margin-top:1.5em">${btn(linkUrl, org ? ORG_LINK_BUTTON_LABEL : d.editToken ? "Gérer mes inscriptions" : "Voir les créneaux")}</p>${org ? orgLinkScopeHtml(org) : ""}
-    <p style="color:#666;font-size:0.85em;margin-top:2em">Merci pour ton engagement !</p>
-  `, several ? `${lines.length} créneaux annulés pour ${d.eventTitle}.` : `Créneau annulé : ${lines[0] ?? d.eventTitle}.`)
+    ${H2(hello.html)}
+    <p style="color:#555">${lead.html}</p>
+    <ul style="color:#333;padding-left:1.25em;margin:0.5em 0 1em">${lines.map((l) => `<li>${l.html}</li>`).join("")}</ul>
+    <p style="color:#555">${next.html}</p>
+    <p style="margin-top:1.5em">${btn(linkUrl, say(org ? "emails.mySignups" : d.editToken ? "emails.manage" : "emails.seeShifts").html)}</p>${org?.scopeHtml ?? ""}
+    <p style="color:#666;font-size:0.85em;margin-top:2em">${thanks.html}</p>
+  `, (lines.length > 1
+    ? say("registrationEmails.removed.preheaderMany", { ...event, count: lines.length })
+    : say("registrationEmails.removed.preheaderOne", { what: lines[0] ?? event.eventTitle })).text, locale)
 
-  return { subject, html, text }
+  return { subject: say("registrationEmails.removed.subject", event).text, html, text }
 }
 
 // ── Retrait fait par le bénévole depuis son lien ─────────────────────────────
@@ -281,51 +293,35 @@ export function renderRegistrationWithdrawn(p: NotificationPayload): RenderedEma
   const data = p.data as Record<string, unknown>
   const items = digestItems<Withdrawn>(data)
   const base = data as { volunteerName: string; eventTitle: string; organizationName?: string }
-  const firstName = base.volunteerName.split(" ")[0]
-  const notYou = `Ce n'était pas toi ? Réponds à cet email pour prévenir ${teamName(base)}.`
+  const { locale, say, own, team, shift } = emailTexts(p)
+  const event = { eventTitle: own(base.eventTitle) }
+  const hello = say("emails.helloComma", { firstName: base.volunteerName.split(" ")[0] })
+  const notYou = say("registrationEmails.withdrawn.notYou", { team: team(base.organizationName) })
+  const count = items.length
+  const one = count === 1
+  const done = items.map((d) => ({ what: own(d.what), when: own(d.when), shift: shift(d.shift) }))
+  const lead = one ? say("registrationEmails.withdrawn.lead", { what: done[0].what, when: done[0].when }) : say("registrationEmails.withdrawn.leadMany", { ...event, count })
+  const lines = one ? [say("registrationEmails.withdrawn.item", { ...event, shift: done[0].shift })] : done.map((d) => say("registrationEmails.withdrawn.itemMany", d))
+  const subject = one ? say("registrationEmails.withdrawn.subject", { ...event, what: done[0].what }) : say("registrationEmails.withdrawn.subjectMany", { ...event, count })
+  const preheader = one ? say("registrationEmails.withdrawn.preheader", { ...event, what: done[0].what }) : say("registrationEmails.withdrawn.preheaderMany", { ...event, count })
 
-  if (items.length <= 1) {
-    const d = items[0]
-    const line = spokenShift(d.shift)
-    const subject = `${d.what} : ${base.eventTitle}`
-    const text = [
-      `Hello ${firstName},`,
-      ``,
-      `${d.what}, ${d.when}, depuis ton lien personnel :`,
-      `- ${base.eventTitle}, ${line}`,
-      ``,
-      notYou,
-    ].join("\n")
-
-    const html = wrap(`
-    <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(firstName)},</h2>
-    <p style="color:#555">${escapeHtml(d.what)}, ${escapeHtml(d.when)}, depuis ton lien personnel :</p>
-    <ul style="color:#333;padding-left:1.25em;margin:0.5em 0 1em"><li><strong>${escapeHtml(base.eventTitle)}</strong>, ${escapeHtml(line)}</li></ul>
-    <p style="color:#555">${escapeHtml(notYou)}</p>
-  `, `${d.what} : ${base.eventTitle}.`)
-
-    return { subject, html, text }
-  }
-
-  const subject = `${items.length} retraits effectués depuis ton lien personnel : ${base.eventTitle}`
-  const lines = items.map((d) => ({ head: `${d.what}, ${d.when}`, shift: spokenShift(d.shift) }))
   const text = [
-    `Hello ${firstName},`,
+    hello.text,
     ``,
-    `${items.length} retraits effectués depuis ton lien personnel pour ${base.eventTitle} :`,
-    ...lines.map((l) => `- ${l.head} : ${l.shift}`),
+    lead.text,
+    ...lines.map((l) => `- ${l.text}`),
     ``,
-    notYou,
+    notYou.text,
   ].join("\n")
 
   const html = wrap(`
-    <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(firstName)},</h2>
-    <p style="color:#555">${items.length} retraits effectués depuis ton lien personnel pour <strong>${escapeHtml(base.eventTitle)}</strong> :</p>
-    <ul style="color:#333;padding-left:1.25em;margin:0.5em 0 1em">${lines.map((l) => `<li style="margin:0.25em 0">${escapeHtml(l.head)} : ${escapeHtml(l.shift)}</li>`).join("")}</ul>
-    <p style="color:#555">${escapeHtml(notYou)}</p>
-  `, `${items.length} retraits effectués depuis ton lien personnel : ${base.eventTitle}.`)
+    ${H2(hello.html)}
+    <p style="color:#555">${lead.html}</p>
+    <ul style="color:#333;padding-left:1.25em;margin:0.5em 0 1em">${lines.map((l) => `<li${one ? "" : ` style="margin:0.25em 0"`}>${l.html}</li>`).join("")}</ul>
+    <p style="color:#555">${notYou.html}</p>
+  `, preheader.text, locale)
 
-  return { subject, html, text }
+  return { subject: subject.text, html, text }
 }
 
 /**
@@ -344,43 +340,41 @@ export function renderRegistrationRestored(p: NotificationPayload): RenderedEmai
     orgToken?: string
     organizationName?: string
   }
-  const firstName = d.volunteerName.split(" ")[0]
-  const line = spokenShift(d.shift)
-  const renewed = "Ton lien personnel a été renouvelé : l'ancien ne fonctionne plus. Utilise maintenant celui de cet email."
-  const what = d.status === "requested"
-    ? `Ta demande d'inscription pour ${d.eventTitle} a été rétablie par ${teamName(d)}. Elle attend une réponse :`
-    : `Ton inscription pour ${d.eventTitle} a été rétablie par ${teamName(d)} :`
-  const org = orgLinkInEmail(d)
+  const { locale, say, own, team, shift, orgLink } = emailTexts(p)
+  const request = d.status === "requested"
+  const event = { eventTitle: own(d.eventTitle) }
+  const line = shift(d.shift)
+  const hello = say("emails.helloComma", { firstName: d.volunteerName.split(" ")[0] })
+  const what = say(request ? "registrationEmails.restored.leadRequest" : "registrationEmails.restored.lead", { ...event, team: team(d.organizationName) })
+  const renewed = d.newLink ? say("registrationEmails.restored.newLink") : null
+  const org = orgLink(d)
   const linkUrl = org?.url ?? myPageUrl(d.orgSlug, d.editToken)
-  const subject = `${d.status === "requested" ? "Demande rétablie" : "Inscription rétablie"} : ${d.eventTitle}`
-  const unwanted = org
-    ? "Tu ne veux plus de ce créneau ? Annule-le depuis ta page « Mes inscriptions », ou réponds à cet email."
-    : "Tu ne veux plus de ce créneau ? Annule-le depuis ton lien personnel, ou réponds à cet email."
+  const unwanted = say(org ? "registrationEmails.restored.unwantedPage" : "registrationEmails.restored.unwantedLink")
 
   const text = [
-    `Hello ${firstName},`,
+    hello.text,
     ``,
-    what,
-    `- ${line}`,
+    what.text,
+    `- ${line.text}`,
     ``,
-    ...(d.newLink ? [renewed, ``] : []),
-    org ? "Ta page « Mes inscriptions » :" : "Ton lien personnel pour gérer tes inscriptions :",
+    ...(renewed ? [renewed.text, ``] : []),
+    say(org ? "emails.yourPage" : "emails.yourLink").text,
     linkUrl,
     ...(org ? [org.scope] : []),
     ``,
-    unwanted,
+    unwanted.text,
   ].join("\n")
 
   const html = wrap(`
-    <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(firstName)},</h2>
-    <p style="color:#555">${escapeHtml(what)}</p>
-    <ul style="color:#333;padding-left:1.25em;margin:0.5em 0 1em"><li>${escapeHtml(line)}</li></ul>
-    ${d.newLink ? `<p style="color:#555"><strong>${escapeHtml(renewed)}</strong></p>` : ""}
-    <p style="margin-top:1.5em">${btn(linkUrl, org ? ORG_LINK_BUTTON_LABEL : "Gérer mes inscriptions")}</p>${org ? orgLinkScopeHtml(org) : ""}
-    <p style="color:#666;font-size:0.85em;margin-top:2em">${escapeHtml(unwanted)}</p>
-  `, `${d.status === "requested" ? "Demande rétablie" : "Inscription rétablie"} : ${line}.`)
+    ${H2(hello.html)}
+    <p style="color:#555">${what.html}</p>
+    <ul style="color:#333;padding-left:1.25em;margin:0.5em 0 1em"><li>${line.html}</li></ul>
+    ${renewed ? `<p style="color:#555"><strong>${renewed.html}</strong></p>` : ""}
+    <p style="margin-top:1.5em">${btn(linkUrl, say(org ? "emails.mySignups" : "emails.manage").html)}</p>${org?.scopeHtml ?? ""}
+    <p style="color:#666;font-size:0.85em;margin-top:2em">${unwanted.html}</p>
+  `, say(request ? "registrationEmails.restored.preheaderRequest" : "registrationEmails.restored.preheader", { shift: line }).text, locale)
 
-  return { subject, html, text }
+  return { subject: say(request ? "registrationEmails.restored.subjectRequest" : "registrationEmails.restored.subject", event).text, html, text }
 }
 
 // ── Inscription ajoutée par l'organisation ──────────────────────────────────
@@ -404,54 +398,46 @@ export function renderRegistrationAddedByOrganizer(p: NotificationPayload): Rend
     editToken: string
     orgToken?: string
   }
-  const firstName = d.volunteerName.split(" ")[0]
+  const { locale, say, own, team, shift, orgLink } = emailTexts(p)
+  const event = { eventTitle: own(d.eventTitle) }
+  const count = d.shifts.length
   // A date during the person's declared absence (#1923): marked, and said once below the list.
-  const lines = d.shifts.map((s) => `${spokenShift(s)}${s.duringAbsence ? " (pendant ton absence)" : ""}`)
-  const duringAbsence = d.shifts.some((s) => s.duringAbsence)
-  const absenceNote = duringAbsence
-    ? d.shifts.length > 1
-      ? "Une absence est notée pour toi aux dates marquées. Si tu ne peux pas venir, annule ces créneaux ou réponds à cet email."
-      : "Une absence est notée pour toi ce jour-là. Si tu ne peux pas venir, annule ce créneau ou réponds à cet email."
-    : null
-  const several = lines.length > 1
-  const where = several ? `, sur ${lines.length} créneaux,` : ""
-  const who = d.organizerName ? `${d.organizerName} (${teamName(d)})` : teamName(d)
-  const what = `Tu as été inscrit·e à ${d.eventTitle}${where} par ${who} :`
-  const org = orgLinkInEmail(d)
+  const lines = d.shifts.map((s) => (s.duringAbsence ? say("registrationEmails.added.duringAbsence", { shift: shift(s) }) : shift(s)))
+  const absenceNote = d.shifts.some((s) => s.duringAbsence) ? say("registrationEmails.added.absence", { count }) : null
+  const association = team(d.organizationName)
+  const who: Said = d.organizerName ? { text: `${d.organizerName} (${association.text})`, html: `${escapeHtml(d.organizerName)} (${association.html})` } : association
+  const hello = say("emails.helloComma", { firstName: d.volunteerName.split(" ")[0] })
+  const what = say("registrationEmails.added.lead", { ...event, count, who })
+  const org = orgLink(d)
   const linkUrl = org?.url ?? myPageUrl(d.orgSlug, d.editToken)
-  const subject = `Tu es inscrit·e : ${d.eventTitle}`
-  const unwanted = several
-    ? org
-      ? "Un créneau ne te convient pas ? Annule-le depuis ta page « Mes inscriptions », ou réponds à cet email."
-      : "Un créneau ne te convient pas ? Annule-le depuis ton lien personnel, ou réponds à cet email."
-    : org
-      ? "Ce créneau ne te convient pas ? Annule-le depuis ta page « Mes inscriptions », ou réponds à cet email."
-      : "Ce créneau ne te convient pas ? Annule-le depuis ton lien personnel, ou réponds à cet email."
+  const unwanted = say(org ? "registrationEmails.added.unwantedPage" : "registrationEmails.added.unwantedLink", { count })
 
   const text = [
-    `Hello ${firstName},`,
+    hello.text,
     ``,
-    what,
-    ...lines.map((l) => `- ${l}`),
-    ...(absenceNote ? [``, absenceNote] : []),
+    what.text,
+    ...lines.map((l) => `- ${l.text}`),
+    ...(absenceNote ? [``, absenceNote.text] : []),
     ``,
-    org ? "Ta page « Mes inscriptions » :" : "Ton lien personnel pour gérer tes inscriptions :",
+    say(org ? "emails.yourPage" : "emails.yourLink").text,
     linkUrl,
     ...(org ? [org.scope] : []),
     ``,
-    unwanted,
+    unwanted.text,
   ].join("\n")
 
   const html = wrap(`
-    <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(firstName)},</h2>
-    <p style="color:#555">${escapeHtml(what)}</p>
-    <ul style="color:#333;padding-left:1.25em;margin:0.5em 0 1em">${lines.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>${absenceNote ? `
-    <p style="color:#333">${escapeHtml(absenceNote)}</p>` : ""}
-    <p style="margin-top:1.5em">${btn(linkUrl, org ? ORG_LINK_BUTTON_LABEL : "Gérer mes inscriptions")}</p>${org ? orgLinkScopeHtml(org) : ""}
-    <p style="color:#666;font-size:0.85em;margin-top:2em">${escapeHtml(unwanted)}</p>
-  `, several ? `Inscrit·e sur ${lines.length} créneaux : ${d.eventTitle}.` : `Inscrit·e : ${lines[0] ?? d.eventTitle}.`)
+    ${H2(hello.html)}
+    <p style="color:#555">${what.html}</p>
+    <ul style="color:#333;padding-left:1.25em;margin:0.5em 0 1em">${lines.map((l) => `<li>${l.html}</li>`).join("")}</ul>${absenceNote ? `
+    <p style="color:#333">${absenceNote.html}</p>` : ""}
+    <p style="margin-top:1.5em">${btn(linkUrl, say(org ? "emails.mySignups" : "emails.manage").html)}</p>${org?.scopeHtml ?? ""}
+    <p style="color:#666;font-size:0.85em;margin-top:2em">${unwanted.html}</p>
+  `, (count > 1
+    ? say("registrationEmails.added.preheaderMany", { ...event, count })
+    : say("registrationEmails.added.preheaderOne", { what: lines[0] ?? event.eventTitle })).text, locale)
 
-  return { subject, html, text }
+  return { subject: say("registrationEmails.added.subject", event).text, html, text }
 }
 
 // ── Notif modification d'un shift ────────────────────────────────────────────
@@ -472,36 +458,41 @@ export function renderShiftModified(p: NotificationPayload): RenderedEmail {
     orgToken?: string
     organizationName?: string
   }
-  const org = orgLinkInEmail(d)
+  const { locale, say, own, orgLink } = emailTexts(p)
+  const event = { eventTitle: own(d.eventTitle) }
+  const org = orgLink(d)
   const editUrl = org?.url ?? myPageUrl(d.orgSlug, d.editToken)
-  const firstName = d.volunteerName.split(" ")[0]
-  const subject = `Info : changement d'horaire — ${d.eventTitle}`
+  const hello = say("emails.hello", { firstName: d.volunteerName.split(" ")[0] })
+  const lead = say("registrationEmails.moved.lead", { ...event, shiftLabel: own(d.shiftLabel) })
+  const oldHours = `${d.oldStart}–${d.oldEnd}`
+  const before = `${d.oldDate} · ${oldHours}`
+  const after = `${d.newDate} · ${d.newStart}–${d.newEnd}`
 
   const text = [
-    `Hello ${firstName} !`,
+    hello.text,
     ``,
-    `Petite info : le créneau "${d.shiftLabel}" pour ${d.eventTitle} a changé d'horaire.`,
+    lead.text,
     ``,
-    `Avant  : ${d.oldDate} · ${d.oldStart}–${d.oldEnd}`,
-    `Nouveau : ${d.newDate} · ${d.newStart}–${d.newEnd}`,
+    say("registrationEmails.moved.before", { when: before }).text,
+    say("registrationEmails.moved.after", { when: after }).text,
     ``,
-    `Si ces nouveaux horaires ne te conviennent pas, tu peux gérer ton inscription ici :`,
+    say("registrationEmails.moved.manageText").text,
     editUrl,
     ...(org ? [org.scope] : []),
   ].join("\n")
 
   const html = wrap(`
-    <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(firstName)} !</h2>
-    <p style="color:#555">Petite info : le créneau <strong>${escapeHtml(d.shiftLabel)}</strong> pour <strong>${escapeHtml(d.eventTitle)}</strong> a changé d'horaire.</p>
+    ${H2(hello.html)}
+    <p style="color:#555">${lead.html}</p>
     <div style="background:#f9fafb;border-radius:10px;padding:14px 16px;margin:1em 0">
-      <div style="color:#666;text-decoration:line-through;font-size:0.9em">${escapeHtml(d.oldDate)} · ${escapeHtml(d.oldStart)}–${escapeHtml(d.oldEnd)}</div>
-      <div style="font-weight:600;margin-top:4px">→ ${escapeHtml(d.newDate)} · ${escapeHtml(d.newStart)}–${escapeHtml(d.newEnd)}</div>
+      <div style="color:#666;text-decoration:line-through;font-size:0.9em">${escapeHtml(before)}</div>
+      <div style="font-weight:600;margin-top:4px">→ ${escapeHtml(after)}</div>
     </div>
-    <p style="color:#555;font-size:0.9em">Si ces nouveaux horaires ne te conviennent pas, tu peux gérer ton inscription ci-dessous.</p>
-    <p style="margin-top:1.5em">${btn(editUrl, org ? ORG_LINK_BUTTON_LABEL : "Gérer mes inscriptions")}</p>${org ? orgLinkScopeHtml(org) : ""}
-  `, `Nouvel horaire : ${d.newDate} · ${d.newStart}–${d.newEnd} (était ${d.oldStart}–${d.oldEnd})`)
+    <p style="color:#555;font-size:0.9em">${say("registrationEmails.moved.manageHtml").html}</p>
+    <p style="margin-top:1.5em">${btn(editUrl, say(org ? "emails.mySignups" : "emails.manage").html)}</p>${org?.scopeHtml ?? ""}
+  `, say("registrationEmails.moved.preheader", { when: after, oldHours }).text, locale)
 
-  return { subject, html, text }
+  return { subject: say("registrationEmails.moved.subject", event).text, html, text }
 }
 
 // ── Notif annulation d'un shift ──────────────────────────────────────────────
@@ -515,30 +506,34 @@ export function renderShiftCancelled(p: NotificationPayload): RenderedEmail {
     shiftLabel: string
     shiftDate: string
   }
+  const { locale, say, own } = emailTexts(p)
+  const event = { eventTitle: own(d.eventTitle) }
   const eventUrl = eventPublicUrl(d.orgSlug, d.eventSlug)
-  const firstName = d.volunteerName.split(" ")[0]
-  const subject = `Info : créneau annulé — ${d.eventTitle}`
+  const hello = say("emails.hello", { firstName: d.volunteerName.split(" ")[0] })
+  const lead = say("registrationEmails.cancelled.lead", { ...event, shiftLabel: own(d.shiftLabel), date: d.shiftDate })
+  const others = say("registrationEmails.cancelled.others")
+  const sorry = say("registrationEmails.cancelled.sorry")
 
   const text = [
-    `Hello ${firstName} !`,
+    hello.text,
     ``,
-    `Le créneau "${d.shiftLabel}" du ${d.shiftDate} pour ${d.eventTitle} a malheureusement été annulé.`,
+    lead.text,
     ``,
-    `D'autres créneaux sont peut-être disponibles, jette un œil ici :`,
+    others.text,
     eventUrl,
     ``,
-    `Merci pour ta compréhension et toutes nos excuses pour la gêne occasionnée !`,
+    sorry.text,
   ].join("\n")
 
   const html = wrap(`
-    <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(firstName)} !</h2>
-    <p style="color:#555">Le créneau <strong>${escapeHtml(d.shiftLabel)}</strong> du ${escapeHtml(d.shiftDate)} pour <strong>${escapeHtml(d.eventTitle)}</strong> a malheureusement été annulé.</p>
-    <p style="color:#555">D'autres créneaux sont peut-être disponibles, jette un œil ici :</p>
-    <p style="margin-top:1.5em">${btn(eventUrl, "Voir les créneaux disponibles")}</p>
-    <p style="color:#666;font-size:0.85em;margin-top:2em">Merci pour ta compréhension et toutes nos excuses pour la gêne occasionnée !</p>
-  `, `Toutes nos excuses — d'autres créneaux restent peut-être disponibles.`)
+    ${H2(hello.html)}
+    <p style="color:#555">${lead.html}</p>
+    <p style="color:#555">${others.html}</p>
+    <p style="margin-top:1.5em">${btn(eventUrl, say("registrationEmails.cancelled.button").html)}</p>
+    <p style="color:#666;font-size:0.85em;margin-top:2em">${sorry.html}</p>
+  `, say("registrationEmails.cancelled.preheader").text, locale)
 
-  return { subject, html, text }
+  return { subject: say("registrationEmails.cancelled.subject", event).text, html, text }
 }
 
 // ── Renvoi du lien de gestion ─────────────────────────────────────────────────
@@ -558,45 +553,48 @@ export function renderRegistrationLinkResend(p: NotificationPayload): RenderedEm
   }
   const editUrl = editToken ? myPageUrl(orgSlug, editToken) : null
   const firstName = volunteerName.split(" ")[0]
-  if (notRecorded) return renderNotRecorded({ firstName, eventTitle, reason: notRecorded.reason, editUrl })
-  const subject = `Ton lien pour gérer tes inscriptions — ${eventTitle}`
+  const texts = emailTexts(p)
+  if (notRecorded) return renderNotRecorded(texts, { firstName, eventTitle, reason: notRecorded.reason, editUrl })
+  const { locale, say, own } = texts
+  const event = { eventTitle: own(eventTitle) }
+  const hello = say("emails.hello", { firstName })
+  const soon = say("registrationEmails.link.soon")
 
   const text = [
-    `Hello ${firstName} !`,
+    hello.text,
     ``,
-    `Voici ton lien personnel pour gérer tes inscriptions à ${eventTitle} :`,
+    say("registrationEmails.link.leadText", event).text,
     editUrl ?? "",
     ``,
-    `À très vite !`,
+    soon.text,
   ].join("\n")
 
   const html = wrap(`
-    <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(firstName)} ! 👋</h2>
-    <p style="color:#555;margin:0 0 1.25em">Voici ton lien personnel pour gérer tes inscriptions à <strong>${escapeHtml(eventTitle)}</strong>.</p>
-    ${editUrl ? `<p style="margin-top:1.5em">${btn(editUrl, "Gérer mes inscriptions")}</p>` : ""}
-    <p style="color:#666;font-size:0.85em;margin-top:2em">À très vite !</p>
-  `, `Ton lien pour ${escapeHtml(eventTitle)}`)
+    ${H2(`${hello.html} 👋`)}
+    <p style="color:#555;margin:0 0 1.25em">${say("registrationEmails.link.leadHtml", event).html}</p>
+    ${editUrl ? `<p style="margin-top:1.5em">${btn(editUrl, say("emails.manage").html)}</p>` : ""}
+    <p style="color:#666;font-size:0.85em;margin-top:2em">${soon.html}</p>
+  `, say("registrationEmails.link.preheader", event).text, locale)
 
-  return { subject, html, text }
+  return { subject: say("registrationEmails.link.subject", event).text, html, text }
 }
 
 /** The notice of a sign-up not recorded (AUTHZ-01): what, why, and the personal link if any. */
-function renderNotRecorded(o: { firstName: string; eventTitle: string; reason: string; editUrl: string | null }): RenderedEmail {
-  const subject = `Demande d'inscription non enregistrée — ${o.eventTitle}`
-  const lead = `Une demande d'inscription à ${o.eventTitle} a été faite avec ton adresse email. Elle n'a pas été enregistrée : ${o.reason}.`
-  const ifYou = o.editUrl
-    ? "Si c'était toi, utilise ton lien personnel pour consulter tes inscriptions et choisir d'autres créneaux :"
-    : "Si c'était toi, choisis d'autres créneaux sur la page de l'événement."
-  const ifNot = "Si ce n'était pas toi, tu n'as rien à faire : cette demande n'a rien changé."
-  const text = [`Bonjour ${o.firstName},`, ``, lead, ``, ifYou, ...(o.editUrl ? [o.editUrl] : []), ``, ifNot].join("\n")
+function renderNotRecorded({ locale, say, own }: ReturnType<typeof emailTexts>, o: { firstName: string; eventTitle: string; reason: string; editUrl: string | null }): RenderedEmail {
+  const event = { eventTitle: own(o.eventTitle) }
+  const hello = say("registrationEmails.notRecorded.hello", { firstName: o.firstName })
+  const lead = say("registrationEmails.notRecorded.lead", { ...event, reason: own(o.reason) })
+  const ifYou = say(o.editUrl ? "registrationEmails.notRecorded.ifYouLink" : "registrationEmails.notRecorded.ifYou")
+  const ifNot = say("registrationEmails.notRecorded.ifNot")
+  const text = [hello.text, ``, lead.text, ``, ifYou.text, ...(o.editUrl ? [o.editUrl] : []), ``, ifNot.text].join("\n")
   const html = wrap(`
-    <h2 style="margin:0 0 0.25em">Bonjour ${escapeHtml(o.firstName)},</h2>
-    <p style="color:#555;margin:0 0 1em">Une demande d'inscription à <strong>${escapeHtml(o.eventTitle)}</strong> a été faite avec ton adresse email. Elle n'a pas été enregistrée : ${escapeHtml(o.reason)}.</p>
-    <p style="color:#555;margin:0 0 1em">${escapeHtml(ifYou)}</p>
-    ${o.editUrl ? `<p style="margin-top:1em">${btn(o.editUrl, "Gérer mes inscriptions")}</p>` : ""}
-    <p style="color:#666;font-size:0.85em;margin-top:2em">${escapeHtml(ifNot)}</p>
-  `, `Demande d'inscription non enregistrée pour ${escapeHtml(o.eventTitle)}`)
-  return { subject, html, text }
+    ${H2(hello.html)}
+    <p style="color:#555;margin:0 0 1em">${lead.html}</p>
+    <p style="color:#555;margin:0 0 1em">${ifYou.html}</p>
+    ${o.editUrl ? `<p style="margin-top:1em">${btn(o.editUrl, say("emails.manage").html)}</p>` : ""}
+    <p style="color:#666;font-size:0.85em;margin-top:2em">${ifNot.html}</p>
+  `, say("registrationEmails.notRecorded.preheader", event).text, locale)
+  return { subject: say("registrationEmails.notRecorded.subject", event).text, html, text }
 }
 
 // ── Confirmation de l'adresse avant de tenir les places (#1253) ──────────────
@@ -609,31 +607,39 @@ export function renderSignupEmailConfirmation(p: NotificationPayload): RenderedE
     expiresAt: string
     shifts: { label: string; roleName?: string; date: string; startTime: string; endTime: string; waitlist?: boolean; requiresApproval?: boolean }[]
   }
-  const firstName = d.volunteerName.split(" ")[0]
-  const subject = `Confirme ton inscription — ${d.eventTitle}`
-  const line = (s: (typeof d.shifts)[number]) =>
-    `${s.label} · ${s.date} · ${clockTime(s.startTime)}–${clockTime(s.endTime)}${s.waitlist ? " (liste d'attente à confirmer)" : s.requiresApproval ? " (demande à valider)" : ""}`
+  const { locale, say, own } = emailTexts(p)
+  const event = { eventTitle: own(d.eventTitle) }
+  const hello = say("emails.hello", { firstName: d.volunteerName.split(" ")[0] })
+  const lead = say("registrationEmails.confirmAddress.lead", event)
+  const held = say("registrationEmails.confirmAddress.held", { expiresAt: d.expiresAt })
+  const full = d.shifts.some((s) => s.waitlist) ? say("registrationEmails.confirmAddress.full") : null
+  const lines = d.shifts.map((s) => {
+    const when = ` · ${s.date} · ${clockTime(s.startTime)}–${clockTime(s.endTime)}`
+    const shift: Said = { text: `${s.label}${when}`, html: `${own(s.label).html}${escapeHtml(when)}` }
+    if (s.waitlist) return say("registrationEmails.confirmAddress.toWaitlist", { shift })
+    return s.requiresApproval ? say("registrationEmails.confirmAddress.toApprove", { shift }) : shift
+  })
   const text = [
-    `Hello ${firstName} !`,
+    hello.text,
     ``,
-    `Nous avons bien reçu ta demande pour ${d.eventTitle}. Ouvre ce lien et clique sur « Confirmer mon inscription » : c'est ce clic qui enregistre tes créneaux.`,
+    lead.text,
     d.confirmUrl,
     ``,
-    `Tes créneaux :`,
-    ...d.shifts.map((s) => `  • ${line(s)}`),
+    say("registrationEmails.confirmAddress.shifts").text,
+    ...lines.map((l) => `  • ${l.text}`),
     ``,
-    `Tes places sont réservées jusqu'au ${d.expiresAt}. Passé ce délai, elles redeviendront disponibles.`,
-    ...(d.shifts.some((s) => s.waitlist) ? [``, `Les créneaux complets ne réservent rien avant ta confirmation : tu entreras en liste d'attente à ce moment-là.`] : []),
+    held.text,
+    ...(full ? [``, full.text] : []),
   ].join("\n")
   const html = wrap(`
-    <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(firstName)} ! ✉️</h2>
-    <p style="margin:0 0 1em;color:#555">Nous avons bien reçu ta demande pour <strong>${escapeHtml(d.eventTitle)}</strong>. Ouvre ce lien et clique sur « Confirmer mon inscription » : c'est ce clic qui enregistre tes créneaux.</p>
+    ${H2(`${hello.html} ✉️`)}
+    <p style="margin:0 0 1em;color:#555">${lead.html}</p>
     <div style="background:#f9fafb;border-radius:10px;padding:14px 16px;line-height:1.9">
-      ${d.shifts.map((s) => `<div>📅 ${escapeHtml(line(s))}</div>`).join("")}
+      ${lines.map((l) => `<div>📅 ${l.html}</div>`).join("")}
     </div>
-    <p style="margin-top:1.5em">${btn(d.confirmUrl, "Confirmer mon inscription")}</p>
-    <p style="color:#b91c1c;font-size:0.85em;margin-top:1em">⏱ Tes places sont réservées jusqu'au <strong>${escapeHtml(d.expiresAt)}</strong>. Passé ce délai, elles redeviendront disponibles.</p>
-    ${d.shifts.some((s) => s.waitlist) ? `<p style="color:#555;font-size:0.9em">Les créneaux complets ne réservent rien avant ta confirmation : tu entreras en liste d'attente à ce moment-là.</p>` : ""}
-  `, `Un email pour confirmer ton inscription — places réservées jusqu'au ${d.expiresAt}.`)
-  return { subject, html, text }
+    <p style="margin-top:1.5em">${btn(d.confirmUrl, say("registrationEmails.confirmAddress.button").html)}</p>
+    <p style="color:#b91c1c;font-size:0.85em;margin-top:1em">⏱ ${held.html}</p>
+    ${full ? `<p style="color:#555;font-size:0.9em">${full.html}</p>` : ""}
+  `, say("registrationEmails.confirmAddress.preheader", { expiresAt: d.expiresAt }).text, locale)
+  return { subject: say("registrationEmails.confirmAddress.subject", event).text, html, text }
 }

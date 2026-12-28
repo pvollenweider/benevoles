@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import frWaitlistSteps from "../../messages/fr/waitlist-steps.json"
+
 /**
  * The waitlist explained in plain words (#374), once, for every surface: the sign-up page, the
  * success page, the personal page, the emails and the volunteer guide. What it is, how the
@@ -13,13 +15,8 @@
  */
 export const WAITLIST_OFFER_HOURS = 24
 
-export const WAITLIST_STEPS: readonly string[] = [
-  "Ton inscription n'est pas encore confirmée : le créneau est complet.",
-  "L'ordre est celui des inscriptions : la première personne inscrite en liste d'attente est la première prévenue.",
-  `Dès qu'une place se libère, tu reçois un email avec un lien pour la prendre. Tu as ${WAITLIST_OFFER_HOURS} heures à partir de cet email, jamais au-delà du début du créneau.`,
-  "Pour accepter, clique sur le lien de cet email (ou sur « Prendre la place » sur ta page « Mes inscriptions »), puis sur le bouton « Prendre la place » de la page qui s'ouvre : la place est à toi, tu reçois la confirmation.",
-  `Si tu ne réponds pas dans les ${WAITLIST_OFFER_HOURS} heures, la place passe à la personne suivante ; tu restes en liste d'attente.`,
-] as const
+/** The French steps of the catalogue, for the pages not converted yet (#648). */
+export const WAITLIST_STEPS: readonly string[] = Object.values(frWaitlistSteps).map((step) => step.replace("{hours}", String(WAITLIST_OFFER_HOURS)))
 
 /** Short version for a recap line or a card, such as the sign-up recap. */
 export const WAITLIST_SHORT = `Complet : liste d'attente. Si une place se libère, tu recevras un email et tu auras ${WAITLIST_OFFER_HOURS} heures pour la prendre.`

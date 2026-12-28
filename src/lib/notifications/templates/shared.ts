@@ -11,9 +11,8 @@ import { orgBaseUrl } from "@/lib/urls"
 import { escapeHtml } from "@/lib/html-escape"
 import { orgPersonalPagePath } from "@/lib/org-link-paths"
 import { ORG_EMAIL_SCOPE_SENTENCE } from "@/lib/org-personal-page"
-import { onSiteContact, readBeforePages, shiftInfoLines, telHref, type ShiftInfo, type ShiftInfoLine } from "../../shift-info"
-import { READ_BEFORE_LABEL } from "@/lib/event-page-postes"
-import { MAP_LINK_EMAIL_LABEL } from "../../map-link"
+import { onSiteContact, readBeforePages, shiftInfoLines, telHref, type ShiftInfo, type ShiftInfoLine, type ShiftInfoTexts } from "../../shift-info"
+import frShiftInfo from "../../../../messages/fr/shift-info.json"
 import { siteDomain, siteName } from "@/lib/site"
 import { docHref, type AdminHelpTarget } from "@/lib/help-links"
 
@@ -126,12 +125,12 @@ export function adminMembersToVerifyUrl(): string {
 export { escapeHtml }
 
 /** The value of one line: the contact's number as a tappable `tel:` link (#560), the place with its map link. */
-function lineHtml(l: ShiftInfoLine, info: ShiftInfo): string {
+function lineHtml(l: ShiftInfoLine, info: ShiftInfo, texts: ShiftInfoTexts): string {
   const contact = l.kind === "contact" || l.kind === "dayContact" ? onSiteContact(info) : null
   if (contact?.phone) {
     return `${contact.name ? `${escapeHtml(contact.name)}, ` : ""}<a href="${escapeHtml(telHref(contact.phone))}">${escapeHtml(contact.phone)}</a>`
   }
-  return `${escapeHtml(l.text)}${l.href ? ` : <a href="${escapeHtml(l.href)}">${MAP_LINK_EMAIL_LABEL}</a>` : ""}`
+  return `${escapeHtml(l.text)}${l.href ? `${texts.colon}<a href="${escapeHtml(l.href)}">${texts.mapInEmail}</a>` : ""}`
 }
 
 /**
@@ -139,12 +138,12 @@ function lineHtml(l: ShiftInfoLine, info: ShiftInfo): string {
  * information pages attached to its poste (#1324): one link per page, the title only, never the
  * content.
  */
-export function shiftInfoHtml(info: ShiftInfo): string {
-  const lines = shiftInfoLines(info)
+export function shiftInfoHtml(info: ShiftInfo, texts: ShiftInfoTexts = frShiftInfo): string {
+  const lines = shiftInfoLines(info, texts)
   const pages = readBeforePages(info)
   if (lines.length === 0 && pages.length === 0) return ""
-  const pagesHtml = pages.map((p) => `<div><a href="${escapeHtml(p.url)}" style="color:#1d4ed8;text-decoration:underline">${escapeHtml(READ_BEFORE_LABEL)} : ${escapeHtml(p.title)}</a></div>`).join("")
-  return `<div style="color:#444;font-size:0.85em;margin-top:4px">${lines.map((l) => `<div>${escapeHtml(l.label)} : ${lineHtml(l, info)}</div>`).join("")}${pagesHtml}</div>`
+  const pagesHtml = pages.map((p) => `<div><a href="${escapeHtml(p.url)}" style="color:#1d4ed8;text-decoration:underline">${escapeHtml(texts.readBefore)}${texts.colon}${escapeHtml(p.title)}</a></div>`).join("")
+  return `<div style="color:#444;font-size:0.85em;margin-top:4px">${lines.map((l) => `<div>${escapeHtml(l.label)}${texts.colon}${lineHtml(l, info, texts)}</div>`).join("")}${pagesHtml}</div>`
 }
 
 export function btn(href: string, label: string): string {

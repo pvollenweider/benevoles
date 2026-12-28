@@ -15,17 +15,20 @@ export const SHIFT_INSTRUCTIONS_MAX = 500
  * The labels of the contacts, the same on every surface a volunteer reads (#560): the shift's
  * own contact, the event's day-of contact (its fallback), the organization's email.
  */
-export const SHIFT_CONTACT_LABEL = "Contact pour ce créneau"
-export const DAY_CONTACT_LABEL = "Contact le jour J"
+export const SHIFT_CONTACT_LABEL = frShiftInfo.contact
+export const DAY_CONTACT_LABEL = frShiftInfo.dayContact
 export const orgContactLabel = (team: string) => `Contacter ${team}`
 /** The sector leaders of the shift's role (#560), by name only: never their email or phone. */
-export const sectorLeaderLabel = (count: number) => (count > 1 ? "Responsables du poste" : "Responsable du poste")
+export const sectorLeaderLabel = (count: number) => (count > 1 ? frShiftInfo.leaders : frShiftInfo.leader)
 /** Next to the day-of contact: it never stands in for the emergency services (#560). */
-export const EMERGENCY_NOTE = "En cas d'urgence, appelle les numéros d'urgence officiels : ce contact ne les remplace pas."
+export const EMERGENCY_NOTE = frShiftInfo.emergency
 
-import { coordinatesOf, MAP_LINK_LABEL, osmLink } from "@/lib/map-link"
-import { READ_BEFORE_LABEL } from "@/lib/event-page-postes"
+import { coordinatesOf, osmLink } from "@/lib/map-link"
+import frShiftInfo from "../../messages/fr/shift-info.json"
 import { trimEndChars } from "@/lib/trim-chars"
+
+/** The labels below in one language (#648): French unless the caller passes another catalogue. */
+export type ShiftInfoTexts = typeof frShiftInfo
 
 /** An information page to read before the shift (#1324): title and absolute URL only. */
 export type ReadBeforePage = { title: string; url: string }
@@ -61,7 +64,7 @@ export type ShiftInfo = {
 }
 
 /** What a volunteer reads about a mission marked « repas sur le pouce possible ». */
-export const MEAL_ON_THE_GO_TEXT = "sur le pouce possible pendant cette mission"
+export const MEAL_ON_THE_GO_TEXT = frShiftInfo.mealOnTheGo
 
 export type ShiftInfoLine = { kind: "place" | "contact" | "dayContact" | "leader" | "instructions" | "meal"; label: string; text: string; /** Map link of the place, when coordinates are known. */ href?: string }
 
@@ -126,18 +129,18 @@ export function emergencyNoteFor(infos: ShiftInfo[]): string | null {
 }
 
 /** The lines to show, in reading order; empty when the shift has no practical info. */
-export function shiftInfoLines(info: ShiftInfo): ShiftInfoLine[] {
+export function shiftInfoLines(info: ShiftInfo, texts: ShiftInfoTexts = frShiftInfo): ShiftInfoLine[] {
   const lines: ShiftInfoLine[] = []
   const place = clean(info.locationDetails)
   const coords = coordinatesOf(info)
-  if (place || coords) lines.push({ kind: "place", label: "Lieu", text: place || "Point de rendez-vous", ...(coords ? { href: osmLink(coords) } : {}) })
+  if (place || coords) lines.push({ kind: "place", label: texts.place, text: place || texts.meetingPoint, ...(coords ? { href: osmLink(coords) } : {}) })
   const contact = onSiteContact(info)
-  if (contact) lines.push({ kind: contact.kind === "shift" ? "contact" : "dayContact", label: contact.label, text: contactText(contact) })
+  if (contact) lines.push({ kind: contact.kind === "shift" ? "contact" : "dayContact", label: contact.kind === "shift" ? texts.contact : texts.dayContact, text: contactText(contact) })
   const leaders = (info.sectorLeaderNames ?? []).map(clean).filter(Boolean)
-  if (leaders.length) lines.push({ kind: "leader", label: sectorLeaderLabel(leaders.length), text: leaders.join(", ") })
+  if (leaders.length) lines.push({ kind: "leader", label: leaders.length > 1 ? texts.leaders : texts.leader, text: leaders.join(", ") })
   const instructions = clean(info.instructions)
-  if (instructions) lines.push({ kind: "instructions", label: "À savoir", text: instructions })
-  if (info.mealOnTheGo) lines.push({ kind: "meal", label: "Repas", text: MEAL_ON_THE_GO_TEXT })
+  if (instructions) lines.push({ kind: "instructions", label: texts.instructions, text: instructions })
+  if (info.mealOnTheGo) lines.push({ kind: "meal", label: texts.meal, text: texts.mealOnTheGo })
   return lines
 }
 
@@ -154,13 +157,13 @@ export function hasShiftInfo(info: ShiftInfo): boolean {
  * Plain-text lines for emails: « Lieu : Entrée B. Voir sur la carte : https://… » and, for a
  * page attached to the shift's poste, « À lire avant ton créneau : Tenir la caisse : https://… ».
  */
-export function shiftInfoText(info: ShiftInfo): string[] {
+export function shiftInfoText(info: ShiftInfo, texts: ShiftInfoTexts = frShiftInfo): string[] {
   // A place already ending with . ! or ? keeps its own punctuation instead of getting « .. ».
   return [
-    ...shiftInfoLines(info).map((l) => l.href
-      ? `${l.label} : ${trimEndChars(l.text, ".!?…")}${/[!?…]$/.test(l.text) ? l.text.slice(-1) : "."} ${MAP_LINK_LABEL} : ${l.href}`
-      : `${l.label} : ${l.text}`),
-    ...readBeforePages(info).map((p) => `${READ_BEFORE_LABEL} : ${p.title} : ${p.url}`),
+    ...shiftInfoLines(info, texts).map((l) => l.href
+      ? `${l.label}${texts.colon}${trimEndChars(l.text, ".!?…")}${/[!?…]$/.test(l.text) ? l.text.slice(-1) : "."} ${texts.map}${texts.colon}${l.href}`
+      : `${l.label}${texts.colon}${l.text}`),
+    ...readBeforePages(info).map((p) => `${texts.readBefore}${texts.colon}${p.title}${texts.colon}${p.url}`),
   ]
 }
 

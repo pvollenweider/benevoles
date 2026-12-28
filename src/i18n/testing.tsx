@@ -18,3 +18,22 @@ export const frenchServer = {
 export const textsIn = (locale: AppLocale) => function Texts({ children }: { children: ReactNode }) {
   return <NextIntlClientProvider locale={locale} messages={messagesFor(locale)} timeZone="Europe/Zurich">{children}</NextIntlClientProvider>
 }
+
+/**
+ * The texts of an email that did not come from the catalogue, in the pseudo-language: subject, text
+ * version, and every text of the HTML (preheader included). `known` lists what people wrote, the
+ * dates and the links.
+ */
+export function emailTextsOutside(email: { subject: string; html: string; text: string }, known: readonly string[]): string[] {
+  const body = new DOMParser().parseFromString(email.html, "text/html").body
+  return [email.subject, email.text, body.textContent ?? ""].flatMap((version) => {
+    let depth = 0
+    const outside = [...known.reduce((rest, k) => rest.replaceAll(k, ""), version)].filter((c) => {
+      if (c === "[") depth++
+      else if (c === "]") depth--
+      else return depth === 0
+      return false
+    }).join("")
+    return [...outside.split("\n").map((line) => line.trim()).filter((line) => /\p{L}/u.test(line)), ...(depth === 0 ? [] : ["unbalanced brackets"])]
+  })
+}

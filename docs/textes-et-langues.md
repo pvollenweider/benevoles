@@ -18,7 +18,8 @@ Bibliothèque : `next-intl` pour les pages, `use-intl/core` (la même, sans Reac
 - « tu » pour les bénévoles, « vous » pour les organisateurs : jamais dans le même fichier.
 - Dates et heures : une valeur préparée par `src/i18n/format.ts`, les mots autour dans le catalogue.
 - Une route qui refuse une demande d'une page convertie renvoie un `code` stable en plus de `error` ; la page affiche son propre texte pour ce code (`src/i18n/refusal.ts`), et la phrase française du serveur, marquée comme telle, pour un code inconnu. Si le refus dépend de valeurs (date, heures), la route les envoie dans `details`, sans les mettre en mots (modèle : `src/app/disponibilites/[token]/refusal-text.ts`, qui dans une autre langue remplace la phrase d'un code inconnu par une phrase générale traduite).
-- Email en HTML : échapper chaque valeur (`escapeHtml`) avant de la passer au message.
+- Email : `emailTexts(p)` (`src/lib/notifications/templates/texts.ts`) donne chaque phrase pour les deux versions, texte et HTML, et échappe les valeurs dans le HTML. Une seule clé suffit : `<strong>` ne paraît que dans le HTML, `<quoted>` met des guillemets dans le texte et du gras dans le HTML. Ce que l'association a écrit passe par `own`.
+- Un libellé partagé avec du code pas encore converti reste dans le catalogue, et l'ancien module l'y lit (modèle : `shift-info.json`, lu par `src/lib/shift-info.ts`).
 
 ## Convertir une page ou un email
 
@@ -27,7 +28,7 @@ Bibliothèque : `next-intl` pour les pages, `use-intl/core` (la même, sans Reac
 3. Convertir aussi les parties communes que la page montre (pied de page, avis).
 4. Mettre `lang={frenchLang(locale)}` sur les textes écrits par l'association (événement, poste, lieu, convention). Les noms de personnes et d'associations n'en ont pas besoin.
 5. Ajouter le chemin à `TRANSLATED_PATHS` et les fichiers à `CONVERTED_FILES`.
-6. Vérifier en fausse langue : chaque état de la page dans un test Vitest (modèle : `src/i18n/__tests__/email-pages.react.test.tsx`), la vraie page dans un test E2E (`e2e/helpers/pseudo-locale.ts`), un email dans un test Vitest (modèle : `src/i18n/__tests__/waitlist-offer-email.test.ts`).
+6. Vérifier en fausse langue : chaque état de la page dans un test Vitest (modèle : `src/i18n/__tests__/email-pages.react.test.tsx`), la vraie page dans un test E2E (`e2e/helpers/pseudo-locale.ts`), un email dans un test Vitest (modèle : `src/i18n/__tests__/registration-emails.test.ts`).
 
 Un composant partagé avec des pages pas encore converties n'appelle pas `useTranslations`, qui y échouerait : il reçoit ses textes, et lit le français du catalogue par défaut (modèles : `orgUnavailableCopy`, le pied de page). Autre solution, pour un grand composant : l'écran pas encore converti l'entoure d'un `NextIntlClientProvider` en français (modèle : `OrganiserAvailabilityEditor`).
 
@@ -47,7 +48,7 @@ Dans l'ordre : langue imposée par l'organisation, choix de la personne, langues
 
 ## Avant une deuxième langue
 
-- Enregistrer la langue à l'inscription, et écrire les dates des emails au moment de l'envoi.
+- Enregistrer la langue à l'inscription, et écrire au moment de l'envoi les dates des emails et les phrases préparées à la mise en file : délai d'annulation, absence, raison d'un refus, action et heure d'un retrait.
 - Charger entièrement la page suivante quand sa langue peut changer : une navigation interne garde l'ancien `lang`.
 - Écrire les jours et les heures dans la langue de la page (`src/i18n/format.ts`, `dayLabel`, `datesLabel`) : ils sont encore en français partout.
 - Fixer la langue du navigateur dans `playwright.config.ts`.
