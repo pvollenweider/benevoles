@@ -136,6 +136,10 @@ describe("the French texts of a page in another language", () => {
   it("marks what the organisation wrote", () => {
     expect(marked(inGerman(<SignupEmailConfirmation {...link} state="pending" details={{ ...signup, firstShifts: [shift] }} />))).toEqual(["Fête du village", "Bar · Soir"])
     cleanup()
+    const confirmed = inGerman(<SignupEmailConfirmation {...link} state="confirmed" details={signup} />)
+    expect(marked(confirmed)).toEqual(["Fête du village"])
+    expect(confirmed.textContent).toContain("Ton adresse est confirmée pour Fête du village.")
+    cleanup()
     expect(marked(inGerman(decline("open")))).toEqual(["Bar", "Fête du village"])
     cleanup()
     expect(marked(inGerman(replacement("open")))).toEqual(["Fête du village", "Bar", "Salle"])

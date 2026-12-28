@@ -117,7 +117,7 @@ export default function SignupEmailConfirmation({ token, state: initial, details
     return (
       <>
         {heading}
-        <p className="text-sm text-gray-700 mb-4">{details ? t("views.confirmed.text", { eventTitle: details.eventTitle }) : t("views.confirmed.textNoEvent")}</p>
+        <p className="text-sm text-gray-700 mb-4">{details ? t.rich("views.confirmed.text", { eventTitle: details.eventTitle, event: (chunks) => <French locale={locale}>{chunks}</French> }) : t("views.confirmed.textNoEvent")}</p>
         <div className="bg-green-50 border border-green-200 rounded-xl p-4 text-sm text-green-900 mb-4">
           {c.active > 0 && <p>{t("counts.active", { count: c.active })}</p>}
           {c.requested > 0 && <p>{t("counts.requested", { count: c.requested })}</p>}

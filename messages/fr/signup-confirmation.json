@@ -15,7 +15,7 @@
     },
     "confirmed": {
       "title": "Inscription confirmée",
-      "text": "Ton adresse est confirmée pour {eventTitle}.",
+      "text": "Ton adresse est confirmée pour <event>{eventTitle}</event>.",
       "textNoEvent": "Ton adresse est confirmée pour cet événement.",
       "next": "Tu recevras un email avec le lien de ta page « Mes inscriptions » pour gérer tes créneaux."
     },
