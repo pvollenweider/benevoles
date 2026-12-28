@@ -403,8 +403,8 @@ export function renderRegistrationAddedByOrganizer(p: NotificationPayload): Rend
   const duringAbsence = d.shifts.some((s) => s.duringAbsence)
   const absenceNote = duringAbsence
     ? d.shifts.length > 1
-      ? "Tu avais indiqué une absence aux dates marquées. Si tu ne peux pas venir, annule ces créneaux ou réponds à cet email."
-      : "Tu avais indiqué une absence ce jour-là. Si tu ne peux pas venir, annule ce créneau ou réponds à cet email."
+      ? "Une absence est notée pour toi aux dates marquées. Si tu ne peux pas venir, annule ces créneaux ou réponds à cet email."
+      : "Une absence est notée pour toi ce jour-là. Si tu ne peux pas venir, annule ce créneau ou réponds à cet email."
     : null
   const several = lines.length > 1
   const who = d.organizerName ? `${d.organizerName}, de ${d.organizationName},` : `L'organisation ${d.organizationName}`
