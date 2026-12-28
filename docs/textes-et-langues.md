@@ -27,7 +27,7 @@ Bibliothèque : `next-intl` pour les pages, `use-intl/core` (la même, sans Reac
 3. Entourer de `Untranslated` les parties communes pas encore converties.
 4. Mettre `lang={frenchLang(locale)}` sur les textes écrits par l'association.
 5. Ajouter le chemin à `TRANSLATED_PATHS` et les fichiers à `CONVERTED_FILES`.
-6. Vérifier la page en fausse langue dans son test E2E (`e2e/helpers/pseudo-locale.ts`), ou l'email dans un test Vitest (modèle : `src/i18n/__tests__/i18n.test.ts`).
+6. Vérifier la page en fausse langue dans son test E2E (`e2e/helpers/pseudo-locale.ts`), ou l'email dans un test Vitest (modèle : `src/i18n/__tests__/waitlist-offer-email.test.ts`).
 
 Tests d'une page serveur : `src/i18n/testing.ts` fournit le catalogue français.
 
