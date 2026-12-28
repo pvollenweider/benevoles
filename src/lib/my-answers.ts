@@ -98,7 +98,7 @@ export function myAnswerRows(questions: MyAnswerQuestion[]): MyAnswerRow[] {
  * question they were never asked says nothing to them.
  */
 export const KEPT_ANSWERS_TITLE = "Réponses conservées pour tes anciens postes"
-export const KEPT_ANSWERS_NOTE = "Ces questions ne concernent plus tes créneaux actuels. L'organisation garde tes réponses ; elles redeviennent modifiables si tu reprends un créneau de ces postes."
+export const KEPT_ANSWERS_NOTE = "Ces questions ne concernent plus tes créneaux actuels. Tes réponses sont conservées, et redeviennent modifiables si tu reprends un créneau de ces postes."
 
 export type KeptAnswerRow = { id: string; label: string; answer: string }
 

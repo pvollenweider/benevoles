@@ -34,7 +34,7 @@ describe("MyAnswersCard", () => {
     expect(within(region).getAllByRole("definition").map((d) => d.textContent)).toEqual(["Oui", "M", "Pas de réponse"])
     expect(within(region).getAllByRole("button")).toHaveLength(1)
     expect(editButton()).not.toHaveAttribute("aria-expanded")
-    expect(screen.queryByText(/écris à l'organisation/)).toBeNull()
+    expect(screen.queryByText(/Pour changer une réponse/)).toBeNull()
   })
 
   it("opens the sign-up form's fields, prefilled, focus on the first (the checked choice)", () => {
@@ -152,6 +152,6 @@ describe("MyAnswersCard", () => {
     card({ edit: { allowed: false, reason: "started" } })
     expect(screen.queryByRole("button")).toBeNull()
     expect(screen.getByText(/ta mission a commencé/)).toBeInTheDocument()
-    expect(screen.getByText(/écris à l'organisation/)).toBeInTheDocument()
+    expect(screen.getByText(/Pour changer une réponse/)).toBeInTheDocument()
   })
 })

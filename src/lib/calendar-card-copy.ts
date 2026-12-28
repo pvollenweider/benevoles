@@ -20,7 +20,7 @@ export const CALENDAR_CARD_DESCRIPTION =
  * do not deduplicate).
  */
 export const ORG_CALENDAR_CARD_DESCRIPTION = (organizationName: string): string[] => [
-  `Abonne ton agenda à tous tes créneaux confirmés auprès de ${organizationName}. Il se met à jour tout seul si un créneau change, est annulé ou ajouté. Selon l'agenda, cela prend quelques heures, parfois un jour.`,
+  `Abonne ton agenda à tous tes créneaux confirmés chez ${organizationName}. Il se met à jour tout seul si un créneau change, est annulé ou ajouté. Selon l'agenda, cela prend quelques heures, parfois un jour.`,
   "Tu t'es déjà abonné au calendrier d'un seul événement ? Retire cet ancien abonnement de ton agenda, sinon certains créneaux risquent d'y apparaître deux fois.",
 ]
 

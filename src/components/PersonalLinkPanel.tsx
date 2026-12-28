@@ -3,10 +3,11 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTeamName } from "@/components/public/TeamNameContext"
 import { useState } from "react"
 import { lastLinkEmailLabel, PERSONAL_LINK_NOTICE } from "@/lib/personal-link"
 import { orgContactHref } from "@/lib/mission-brief"
-import { ORG_CONTACT_LABEL } from "@/lib/shift-info"
+import { orgContactLabel } from "@/lib/shift-info"
 import { requireTokenPath } from "@/lib/token-path"
 
 type Props = {
@@ -22,6 +23,7 @@ type Props = {
  * a button to get it again, and how to reach the organization.
  */
 export default function PersonalLinkPanel({ token, linkEmailedAt, timeZone, contactEmail, eventTitle }: Props) {
+  const team = useTeamName()
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
@@ -65,7 +67,7 @@ export default function PersonalLinkPanel({ token, linkEmailedAt, timeZone, cont
             href={orgContactHref(contactEmail, eventTitle)}
             className="text-sm text-blue-700 underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            {ORG_CONTACT_LABEL}
+            {orgContactLabel(team)}
           </a>
         )}
       </div>

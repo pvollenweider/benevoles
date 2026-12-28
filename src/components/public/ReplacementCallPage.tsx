@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { teamNameOf } from "@/lib/team-name"
 import { useId, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import ModalShell from "@/components/admin/ModalShell"
@@ -25,12 +26,13 @@ const SECONDARY = `min-h-11 rounded-xl border border-gray-300 bg-white px-4 py-2
  * calls. Each outcome replaces the page's content and its heading takes the focus; what can be tried
  * again is said next to the button, which keeps it.
  */
-export default function ReplacementCallPage({ token, state, details, contact, siteContact }: {
+export default function ReplacementCallPage({ token, state, details, contact, organizationName, siteContact }: {
   token: string
   state: ReplacementPageState
   details: ReplacementDetails | null
   /** The organisation's address, for a refusal it could solve. */
   contact: string | null
+  organizationName: string | null
   /** The instance's address, when the organisation's space is closed. */
   siteContact: string | null
 }) {
@@ -124,14 +126,14 @@ export default function ReplacementCallPage({ token, state, details, contact, si
       {view === "unavailable" && <div className="mt-2"><OrgUnavailableText audience="volunteer" contact={siteContact} /></div>}
       {(refusal || REPLACEMENT_TEXTS[view]) && <p className="mt-2 text-sm text-gray-700">{refusal || REPLACEMENT_TEXTS[view]}</p>}
       {view === "refused" && contact && (
-        <p className="mt-2 text-sm text-gray-700 break-words">Besoin d&apos;aide ? Écris à l&apos;organisation&nbsp;: <a href={`mailto:${contact}`} className={LINK}>{contact}</a></p>
+        <p className="mt-2 text-sm text-gray-700 wrap-anywhere">Besoin d&apos;aide ? Contacte {teamNameOf(organizationName)}&nbsp;: <a href={`mailto:${contact}`} className={LINK}>{contact}</a></p>
       )}
       {view !== "gone" && view !== "stopped" && view !== "unavailable" && summary}
 
       {view === "open" && details && (
         <>
           <form noValidate onSubmit={accept} className="mt-4 space-y-3">
-            {details.requiresApproval && <p className="text-sm text-gray-700">L&apos;organisation doit d&apos;abord accepter ta demande. Elle te répondra par email.</p>}
+            {details.requiresApproval && <p className="text-sm text-gray-700">Ta demande doit d&apos;abord être acceptée. Tu recevras la réponse par email.</p>}
             {details.convention && (
               <div>
                 <div className="flex min-h-11 items-start gap-3 py-2">

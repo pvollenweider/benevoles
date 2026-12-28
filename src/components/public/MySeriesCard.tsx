@@ -1,5 +1,6 @@
 "use client"
 
+import { useTeamName } from "@/components/public/TeamNameContext"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import SeriesHandoverBlock from "./SeriesHandoverBlock"
 import { announce } from "@/lib/announce"
@@ -69,6 +70,7 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
   onStopClose?: () => void
   onStopped: (result: StopResult) => void
 }) {
+  const team = useTeamName()
   const [stopping, setStopping] = useState(false)
   const [stopError, setStopError] = useState("")
   // Reminders before the dates (#1933): the option shown is the one chosen; it is saved half a second
@@ -111,7 +113,7 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
   const cancellable = ahead.filter((d) => ofThis(d) && d.registration!.selfCancel.allowed)
   const waitlisted = cancellable.filter((d) => d.registration!.status !== "active" && d.registration!.status !== "requested").length
   const keptDates = ahead.filter((d) => ofThis(d) && !d.registration!.selfCancel.allowed)
-  const stopText = seriesStopText({ cancellable: cancellable.length, waitlisted, kept: keptDates.map((d) => seriesDay(d.day)) })
+  const stopText = seriesStopText({ cancellable: cancellable.length, waitlisted, kept: keptDates.map((d) => seriesDay(d.day)), team })
   const keptContacts = keptDates.length > 0 ? contactsFor(keptDates[0].registration!.id) : []
 
   async function stop() {

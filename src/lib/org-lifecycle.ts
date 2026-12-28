@@ -58,9 +58,9 @@ export const ORG_UNAVAILABLE_TITLE = "Espace indisponible"
 export function orgUnavailableCopy(audience: "volunteer" | "leader"): { text: string; contactIntro: string; contactOutro: string } {
   return audience === "volunteer"
     ? {
-        text: "L'espace de cette organisation n'est pas disponible : ce lien ne donne plus accès à tes inscriptions.",
+        text: "Cet espace n'est pas disponible : ce lien ne donne plus accès à tes inscriptions.",
         contactIntro: "Pour une question sur tes données personnelles, écris à",
-        contactOutro: "nous t'aiderons à transmettre ta demande à l'organisation.",
+        contactOutro: "nous t'aiderons à transmettre ta demande.",
       }
     : {
         text: "L'espace de cette organisation n'est pas disponible : ce lien ne donne plus accès à la liste des bénévoles.",

@@ -66,13 +66,13 @@ export const REPLACEMENT_TITLES: Record<ReplacementView | TooManyAttemptsState, 
 export const REPLACEMENT_TEXTS: Partial<Record<ReplacementView, string>> = {
   open: "Tu as coché «\u00a0Je peux dépanner\u00a0». Peux-tu aider sur ce créneau\u00a0?",
   active: "Tu n'as rien d'autre à faire.",
-  requested: "La place est gardée pour toi. L'organisation te répondra par email.",
+  requested: "La place est gardée pour toi. Tu recevras la réponse par email.",
   pending: "Tu es en liste d'attente, ou ton inscription reste à confirmer. Regarde tes emails\u00a0: la suite s'y trouve.",
   full: "Cette fois, elle va à quelqu'un d'autre. Merci d'avoir proposé ton aide\u00a0!",
   closed: "Merci d'avoir proposé ton aide\u00a0!",
   gone: "Le créneau est peut-être passé. Pour voir tes inscriptions, ouvre le lien de ton email de confirmation.",
   taken: "Merci\u00a0! Tu vas recevoir un email de confirmation, avec un lien pour retrouver ton inscription.",
-  requestSent: "Merci\u00a0! La place est gardée pour toi pendant que l'organisation regarde ta demande. Elle te répondra par email.",
+  requestSent: "Merci\u00a0! La place est gardée pour toi en attendant la réponse, que tu recevras par email.",
   stopped: "C'est arrêté pour cet événement. Tes inscriptions ne changent pas. Si tu changes d'avis, recoche «\u00a0Je peux dépanner\u00a0» sur ta page «\u00a0Mes inscriptions\u00a0».",
 }
 
@@ -80,11 +80,11 @@ export const REPLACEMENT_TEXTS: Partial<Record<ReplacementView, string>> = {
 export const REPLACEMENT_REFUSALS: Record<"absent" | "reserved" | "minimum_age" | "overlap" | "role_limit" | "workload" | "incomplete", string> = {
   absent: "Tu as indiqué une absence ce jour-là. Si tu peux venir, retire-la de ta page «\u00a0Mes inscriptions\u00a0» (le lien est dans ton email de confirmation), puis rouvre cette page.",
   reserved: "Ce poste est réservé à certaines personnes.",
-  minimum_age: "Ce poste a un âge minimum. Si tu l'as déjà, écris à l'organisation : il lui manque peut-être ta date de naissance.",
+  minimum_age: "Ce poste a un âge minimum. Si tu l'as déjà, préviens l'équipe : il lui manque peut-être ta date de naissance.",
   overlap: "Tu as déjà un autre créneau à ce moment-là.",
   role_limit: "Tu as déjà le nombre maximum de créneaux pour ce poste.",
   workload: "Avec ce créneau, tu aurais trop d'heures ou pas assez de pause.",
-  incomplete: "Il manque une information pour ce poste, comme ton téléphone ou une réponse à une question. L'organisation peut la compléter avec toi.",
+  incomplete: "Il manque une information pour ce poste, comme ton téléphone ou une réponse à une question. L'équipe peut la compléter avec toi.",
 }
 
 export const REPLACEMENT_CONVENTION_MISSING = "Coche la case pour accepter la convention."

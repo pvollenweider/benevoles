@@ -25,7 +25,7 @@ type Pending = NonNullable<PageSeries["handover"]>
 /** `today` only decides whether the year is written. */
 export function handoverPendingText(p: Pending, today: string): string {
   return p.status === "approval"
-    ? `${p.recipientEmail} a accepté de reprendre la série ; l'organisation doit encore valider. D'ici là, les dates restent à toi.`
+    ? `${p.recipientEmail} a accepté de reprendre la série ; la passation doit encore être validée. D'ici là, les dates restent à toi.`
     : `Proposée à ${p.recipientEmail}, en attente de sa réponse jusqu'au ${absenceDay(p.expiresDay, today)}. D'ici là, les dates restent à toi.`
 }
 

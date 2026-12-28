@@ -1651,3 +1651,5 @@ Les textes ont changé à l'écran, pas les parcours. Les sélecteurs et contrô
 ## Écart connu : nom de l'association dans les emails (28 décembre 2026)
 
 Les emails aux bénévoles écrivent le nom de l'association au lieu de « l'organisation ». Les vidéos qui montrent un email gardent l'ancienne phrase à l'image, par exemple « Colette Jensen, de Association des Rencontres du Val d'Orsel, t'a inscrit·e » dans **ASSIGNMENT_PUBLICATION** et « toutes tes inscriptions auprès de » dans **VOLUNTEER_ORG_REGISTRATIONS**. Narrations justes, à refaire au prochain tournage ; contrôles des scripts de capture à jour.
+
+Même changement sur les pages des bénévoles : « Contacter » et « Partagé avec », suivis du nom de l'association, remplacent « Écrire à l'organisation » et « Transmis à l'organisation » ; « En attente de validation » remplace « En attente de la validation de l'organisation ». Les vidéos **EVENT_QUESTIONS**, **BETA_FEATURES**, **ASSIGNMENT_PUBLICATION**, **VOLUNTEER_EVENT_AVAILABILITY** et celles du lien personnel montrent l'ancienne version. Narrations inchangées, à refaire au prochain tournage ; sélecteurs des scripts de capture à jour.

@@ -17,7 +17,7 @@ export const SHIFT_INSTRUCTIONS_MAX = 500
  */
 export const SHIFT_CONTACT_LABEL = "Contact pour ce créneau"
 export const DAY_CONTACT_LABEL = "Contact le jour J"
-export const ORG_CONTACT_LABEL = "Écrire à l'organisation"
+export const orgContactLabel = (team: string) => `Contacter ${team}`
 /** The sector leaders of the shift's role (#560), by name only: never their email or phone. */
 export const sectorLeaderLabel = (count: number) => (count > 1 ? "Responsables du poste" : "Responsable du poste")
 /** Next to the day-of contact: it never stands in for the emergency services (#560). */

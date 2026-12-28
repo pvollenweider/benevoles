@@ -35,7 +35,7 @@ const shiftId = (key: string) => `video-signup-shift-${key}`
 export const SIGNUP_SETTINGS_OWNER_EMAIL = OWNER_EMAIL
 
 const PUBLIC_GROUPING_LABEL = "Regrouper les créneaux par secteur sur la page d'inscription"
-const ALLOWED_OVERLAP_ADVICE = "Tu peux quand même t'inscrire. Vérifie que tu peux faire les deux. Si quelqu'un te remplace, dis-le à l'organisation."
+const ALLOWED_OVERLAP_ADVICE = /Tu peux quand même t'inscrire\. Vérifie que tu peux faire les deux\. Si quelqu'un te remplace, préviens /
 
 /** The public page keeps requests open (roster, maps): DOM, fonts, then its title. */
 async function settleDom(page: Page) {

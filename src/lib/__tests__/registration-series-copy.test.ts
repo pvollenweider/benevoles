@@ -65,10 +65,10 @@ describe("seriesSummary and seriesStopText", () => {
     expect(seriesSummary([{ kind: "place" }])).toBe("1 place confirmée")
   })
   it("says what stopping cancels and what stays, singular and plural", () => {
-    expect(seriesStopText({ cancellable: 0, waitlisted: 0, kept: [] })).toBe("Plus aucune date de la série ne sera ajoutée.")
-    expect(seriesStopText({ cancellable: 1, waitlisted: 0, kept: [] })).toBe("Plus aucune date ne sera ajoutée, et 1 prochaine date sera annulée.")
-    expect(seriesStopText({ cancellable: 8, waitlisted: 2, kept: ["mardi 4 mars"] }))
-      .toBe("Plus aucune date ne sera ajoutée, et 8 prochaines dates seront annulées. Tu quittes la liste d'attente pour 2 dates. Reste mardi 4 mars : trop tard pour annuler en ligne, préviens l'organisation.")
+    expect(seriesStopText({ cancellable: 0, waitlisted: 0, kept: [], team: "Les Amis du Parc" })).toBe("Plus aucune date de la série ne sera ajoutée.")
+    expect(seriesStopText({ cancellable: 1, waitlisted: 0, kept: [], team: "Les Amis du Parc" })).toBe("Plus aucune date ne sera ajoutée, et 1 prochaine date sera annulée.")
+    expect(seriesStopText({ cancellable: 8, waitlisted: 2, kept: ["mardi 4 mars"], team: "Les Amis du Parc" }))
+      .toBe("Plus aucune date ne sera ajoutée, et 8 prochaines dates seront annulées. Tu quittes la liste d'attente pour 2 dates. Reste mardi 4 mars : trop tard pour annuler en ligne, préviens Les Amis du Parc.")
   })
 })
 

@@ -50,7 +50,7 @@ export type MissionBrief = {
 
 const clean = (v: string | null | undefined) => (v ?? "").trim()
 
-/** The « Écrire à l'organisation » mail link, the event named in the subject. */
+/** The « Contacter … » mail link, the event named in the subject. */
 export function orgContactHref(email: string, eventTitle: string): string {
   return `mailto:${email}?subject=${encodeURIComponent(`Question sur mon inscription : ${eventTitle}`)}`
 }

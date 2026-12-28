@@ -35,7 +35,7 @@ En haut de la page, l'encadré **Avant ta mission** reprend ton prochain crénea
 - le nom du **responsable du poste**, quand l'organisation en a désigné un (son nom seulement, ses coordonnées ne sont pas affichées) ;
 - la consigne (« À savoir ») : celle du créneau, sinon les instructions de l'événement ;
 - les **pages à lire avant ton créneau** quand l'organisation en a rattaché à ton poste : un lien par page, son titre seulement ;
-- les **pages d'information** de l'événement (accès, FAQ, règlement…) et **Écrire à l'organisation**, quand l'organisation les a prévues.
+- les **pages d'information** de l'événement (accès, FAQ, règlement…) et un lien **Contacter**, suivi du nom de l'association, quand l'organisation les a prévus.
 
 Un créneau en liste d'attente ou sur validation n'y figure pas tant qu'il n'est pas confirmé. Quand ton créneau est passé, l'encadré passe au suivant. Le nom du responsable du poste figure aussi dans les rappels et sur le planning individuel imprimé, pour tes places confirmées.
 
@@ -59,7 +59,7 @@ Une série ne t'envoie pas de rappel avant chaque date : tu sais quand tu viens,
 
 ## Pauses et charge
 
-Si l'événement protège les pauses et la charge et que ton programme ne respecte plus ses limites (par exemple après une annulation qui laisse une longue attente entre deux missions), l'encadré **Pauses et charge** le dit en toutes lettres. Tu peux retirer un créneau, ou écrire à l'organisation pour trouver un autre arrangement. D'ici là, un créneau qui chargerait encore plus ton programme ne peut pas s'ajouter.
+Si l'événement protège les pauses et la charge et que ton programme ne respecte plus ses limites (par exemple après une annulation qui laisse une longue attente entre deux missions), l'encadré **Pauses et charge** le dit en toutes lettres. Tu peux retirer un créneau, ou contacter l'organisation pour trouver un autre arrangement. D'ici là, un créneau qui chargerait encore plus ton programme ne peut pas s'ajouter.
 
 Sur un événement protégé, **Mes limites** te permet aussi de demander des limites plus strictes que celles de l'événement (durée sans vraie pause, pause minimale, durée par journée de service, sur tout l'événement, repos entre deux journées), sans donner de raison : laisse vide pour garder celle de l'événement. Aucune mission ne pourra alors te faire dépasser tes limites. Tu peux les changer ou les retirer quand tu veux. Si l'organisation a fixé des limites pour toi, elles sont affichées et c'est la plus stricte qui compte ; elle seule peut changer les siennes. Des limites que ton programme actuel dépasse déjà sont refusées, avec le détail.
 

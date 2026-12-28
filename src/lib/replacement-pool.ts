@@ -6,17 +6,17 @@
  * client card; the database side is in replacement-pool-server.ts.
  */
 
-export const REPLACEMENT_POOL_LABEL = "Je peux dépanner : l'organisation peut m'écrire quand une place se libère."
+export const REPLACEMENT_POOL_LABEL = "Je peux dépanner : je veux bien recevoir un email quand une place se libère."
 export const REPLACEMENT_POOL_HINT = "Je peux changer d'avis à tout moment."
 
 export function replacementPoolDone(joined: boolean): string {
-  return joined ? "C'est noté : l'organisation peut t'écrire quand une place se libère." : "C'est noté : l'organisation ne t'écrira plus pour dépanner."
+  return joined ? "C'est noté : tu pourras recevoir un email quand une place se libère." : "C'est noté : tu ne recevras plus d'email pour dépanner."
 }
 
 /** What to say when the choice was not saved; `status` null = no answer from the server. */
 export function replacementPoolFailure(status: number | null): string {
   if (status === null) return "Connexion impossible : ton choix n'est peut-être pas enregistré. Vérifie ta connexion et réessaie."
-  if (status === 404) return "Ce lien ne fonctionne plus : ton choix n'a pas été enregistré. Demande un nouveau lien à l'organisation."
+  if (status === 404) return "Ce lien ne fonctionne plus : ton choix n'a pas été enregistré. Demande un nouveau lien à l'équipe."
   if (status === 409) return "Ce choix n'est plus proposé pour cet événement."
   if (status === 429) return "Trop de changements d'un coup : ton choix n'a pas été enregistré. Réessaie dans une heure."
   return "Ton choix n'a pas été enregistré. Réessaie."

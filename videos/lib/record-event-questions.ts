@@ -258,7 +258,7 @@ export async function recordEventQuestions(options: QuestionRecordingOptions) {
     assert.equal(await page.getByRole("group", { name: /^Permis de conduire/ }).getByRole("radio", { name: "Oui", exact: true }).isChecked(), false, "Native validation focus must not be mistaken for an already selected answer")
     await fillAnswers(false, false, at)
     await at("Avant l’envoi, le récapitulatif Transmis à l’organisation")
-    const recap = page.getByText("Transmis à l'organisation", { exact: true }).filter({ visible: true }).first().locator("..")
+    const recap = page.getByText(/^Partagé avec /).filter({ visible: true }).first().locator("..")
     await recap.evaluate(element => element.scrollIntoView({ block: "center", behavior: "instant" }))
     const box = await recap.boundingBox(); const viewport = page.viewportSize()!
     assert(box && box.x >= 0 && box.y >= 0 && box.x + box.width <= viewport.width && box.y + box.height <= viewport.height, "Actual transmitted-data recap must be fully visible before submit")

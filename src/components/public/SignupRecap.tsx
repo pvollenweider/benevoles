@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTeamName } from "@/components/public/TeamNameContext"
 import ShiftInfoList from "@/components/ShiftInfoList"
 import { REQUEST_SHORT, WAITLIST_SHORT } from "@/lib/waitlist-copy"
-import { ALLOWED_OVERLAP_ADVICE, allowedOverlapFact, allowedOverlapNotices, gapAfter, gapLabel, hasOverlap, personalDataLines, recapHeading, recapShifts, totalLabel, type RecapHeldShift, type RecapShiftInput } from "@/lib/signup-recap"
+import { allowedOverlapAdvice, allowedOverlapFact, allowedOverlapNotices, gapAfter, gapLabel, hasOverlap, personalDataLines, recapHeading, recapShifts, totalLabel, type RecapHeldShift, type RecapShiftInput } from "@/lib/signup-recap"
 import type { ShiftInfo } from "@/lib/shift-info"
 import type { WorkloadShift } from "@/lib/workload"
 import { blocksWorkload, recapWorkloadNotices, workloadNeedsBirthDate, type WorkloadMode } from "@/lib/workload-view"
@@ -14,7 +15,7 @@ type Props = {
   requirePhone: boolean
   phoneGiven: boolean
   commentGiven: boolean
-  /** Labels of the custom questions answered (#483), listed in « Transmis à l'organisation ». */
+  /** Labels of the custom questions answered (#483), listed in « Partagé avec … ». */
   answeredQuestions?: string[]
   /** Shifts this volunteer already holds on the event, never listed (#1596), counted in the workload warnings (#465) and the overlap warning (#1467). */
   heldShifts?: (WorkloadShift & Partial<RecapHeldShift>)[]
@@ -35,6 +36,7 @@ type Props = {
  * Pure render; the same component sits in the form card (phone) and the sidebar (desktop).
  */
 export default function SignupRecap({ shifts, requirePhone, phoneGiven, commentGiven, answeredQuestions = [], heldShifts = [], timeZone, workload: mode = { kind: "warnings", timeZone }, birthDate, variant, eventOverlapsAllowed = false }: Props) {
+  const team = useTeamName()
   const rows = recapShifts(shifts)
   const heading = recapHeading(heldShifts.length > 0)
   // Waitlist entries may never become shifts: only firm places count (#465).
@@ -75,7 +77,7 @@ export default function SignupRecap({ shifts, requirePhone, phoneGiven, commentG
               {allowedNotices.map((n, i) => <li key={i}>{allowedOverlapFact(n)}</li>)}
             </ul>
           )}
-          <p className="mt-1">{ALLOWED_OVERLAP_ADVICE}</p>
+          <p className="mt-1 wrap-anywhere">{allowedOverlapAdvice(team)}</p>
         </div>
       )}
       {workload.length > 0 && (blocks ? (
@@ -132,7 +134,7 @@ export default function SignupRecap({ shifts, requirePhone, phoneGiven, commentG
       {rows.some((r) => r.waitlist) && <p className={`${dense ? "px-4 pb-2" : ""} text-xs text-amber-900`}>{WAITLIST_SHORT}</p>}
       {rows.some((r) => r.request) && <p className={`${dense ? "px-4 pb-2" : ""} text-xs text-amber-900`}>{REQUEST_SHORT}</p>}
       <div className={`${dense ? "px-4 py-3 border-t border-gray-100" : "rounded-lg bg-white border border-gray-200 px-3 py-2"}`}>
-        <p className="text-xs font-semibold text-gray-600">Transmis à l&apos;organisation</p>
+        <p className="text-xs font-semibold text-gray-600 wrap-anywhere">Partagé avec {team}</p>
         <p className="text-xs text-gray-700 mt-0.5">
           {personalDataLines({ requirePhone, phoneGiven, needsBirthDate, commentGiven, answeredQuestions }).join(", ")}. Rien d&apos;autre.
         </p>

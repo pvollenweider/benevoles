@@ -7,7 +7,7 @@ import path from "node:path"
 import ts from "typescript"
 import {
   availabilityOffConfirmText, closedNowSentence, contactLine, correctionDeadlineSentence, deadlineSentence, linkStateText, organiserDeadlineSentence,
-  remindHintText, savedSentence, sendResultText, zoneLabel, AVAILABILITY_LINK_NOTICE, AVAILABILITY_OPTION_HINT, CORRECTION_NOTICE, CORRECTION_SAVED_TEXT,
+  remindHintText, savedSentence, sendResultText, zoneLabel, AVAILABILITY_LINK_NOTICE, AVAILABILITY_OPTION_HINT, correctionNotice, CORRECTION_SAVED_TEXT,
   COLLECTION_CLOSED_ERROR, DEADLINE_PASSED_ERROR, LINK_NOT_FOUND_ERROR,
 } from "../event-availability-text"
 import { applySubmission, availabilitySubmissionSchema, checkAnswerSet, resolveDay, submissionIssue } from "../event-availability"
@@ -29,7 +29,7 @@ const bad = (texts: readonly string[]) => texts.filter((t) => ORDINARY_SPACE_BEF
 describe("no-break spaces in the dated availability's words", () => {
   it("covers the texts of the volunteer page, the organisers' page and the email", () => {
     const tz = "Europe/Zurich"
-    const texts: string[] = [AVAILABILITY_LINK_NOTICE, AVAILABILITY_OPTION_HINT, CORRECTION_NOTICE, CORRECTION_SAVED_TEXT, COLLECTION_CLOSED_ERROR, DEADLINE_PASSED_ERROR, LINK_NOT_FOUND_ERROR]
+    const texts: string[] = [AVAILABILITY_LINK_NOTICE, AVAILABILITY_OPTION_HINT, correctionNotice("Les Amis du Parc"), CORRECTION_SAVED_TEXT, COLLECTION_CLOSED_ERROR, DEADLINE_PASSED_ERROR, LINK_NOT_FOUND_ERROR]
     for (const open of [true, false]) texts.push(deadlineSentence("2099-07-01T21:59:00Z", open, tz)!, organiserDeadlineSentence("2099-07-01T21:59:00Z", open, tz))
     texts.push(organiserDeadlineSentence(null, true, tz), correctionDeadlineSentence(new Date("2099-07-12T22:00:00Z"), tz))
     for (const published of [true, false]) for (const lost of [true, false]) texts.push(closedNowSentence(published, lost))

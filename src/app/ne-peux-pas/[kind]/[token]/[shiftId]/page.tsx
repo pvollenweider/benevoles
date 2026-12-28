@@ -97,6 +97,7 @@ export default async function ShiftDeclinePage({ params }: { params: ParamsPromi
         shiftId={shiftId}
         state={target.state.kind}
         eventTitle={target.eventTitle}
+        organizationName={target.organizationName}
         shiftName={shift ? shiftDeclineShiftName(shift) : undefined}
         shiftDay={shift ? shiftDeclineDay(shift.date) : undefined}
         shiftHours={shift ? shiftDeclineHours(shift) : undefined}

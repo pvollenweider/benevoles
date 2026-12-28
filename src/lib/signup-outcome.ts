@@ -51,7 +51,7 @@ export function requestNotice(o: SignupOutcome): string | null {
   const which = o.requested > 1 ? `${o.requested} créneaux sont sur validation` : "Ce créneau est sur validation"
   // Other shifts beside the requests (places, or a waiting list): « un de tes créneaux », never « ce créneau ».
   const lead = o.active > 0 || o.waitlisted > 0 ? (o.requested > 1 ? `${o.requested} de tes créneaux sont sur validation` : "Un de tes créneaux est sur validation") : which
-  return `${lead} : ce n'est pas encore une inscription confirmée. La place t'est réservée le temps que l'organisation réponde, et tu recevras un email avec sa réponse.`
+  return `${lead} : ce n'est pas encore une inscription confirmée. La place t'est réservée en attendant la réponse, que tu recevras par email.`
 }
 
 /**

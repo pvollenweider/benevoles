@@ -37,10 +37,10 @@ const TITLES: Record<View, string> = {
 const TEXTS: Partial<Record<View, string>> = {
   expired: "Le délai pour prendre cette place est passé : elle est proposée à la personne suivante.",
   active: "Cette place est déjà à toi : il n'y a rien d'autre à faire.",
-  requested: "L'organisation va répondre à ta demande par email. La place t'est réservée d'ici là.",
+  requested: "Tu recevras la réponse par email. La place t'est réservée d'ici là.",
   invalid: "Le délai est peut-être passé, ou la place a déjà reçu une réponse.",
   confirmed: "Ton inscription est maintenant active. Tu vas recevoir un email de confirmation. À très vite\u00a0!",
-  requestSent: "Ce créneau est sur validation : la place t'est réservée le temps que l'organisation réponde. Tu recevras un email avec sa réponse.",
+  requestSent: "Ce créneau est sur validation : la place t'est réservée en attendant la réponse, que tu recevras par email.",
 }
 
 const NETWORK_ERROR = "La confirmation n'a pas pu être envoyée. Vérifie ta connexion et réessaie."
@@ -124,7 +124,7 @@ export default function WaitlistOfferConfirm({ token, state, details, contact = 
         </dl>
         {details.deadline && <p className="text-sm text-amber-900 mb-3">{details.deadline}</p>}
         {details.requiresApproval && (
-          <p className="text-sm text-gray-700 mb-3">Ce créneau est sur validation : en prenant la place, tu envoies une demande à l&apos;organisation, qui te répondra par email.</p>
+          <p className="text-sm text-gray-700 mb-3">Ce créneau est sur validation : en prenant la place, tu envoies une demande. Tu recevras la réponse par email.</p>
         )}
         <p id={`${id}-error`} role="alert" className={`text-sm font-medium text-red-700 ${error ? "mb-3 bg-red-50 border border-red-200 rounded-xl px-3 py-2" : "sr-only"}`}>{error ?? ""}</p>
         <button

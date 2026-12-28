@@ -55,14 +55,14 @@ describe("dated availability texts (#1146)", () => {
   })
 
   it("says whether the last changes were lost when the deadline passed mid-edit", () => {
-    expect(closedNowSentence(false, true)).toBe("La date limite vient de passer : tes derniers changements n'ont pas été enregistrés. Voici les réponses que l'organisation a reçues.")
+    expect(closedNowSentence(false, true)).toBe("La date limite vient de passer : tes derniers changements n'ont pas été enregistrés. Voici les réponses reçues.")
     expect(closedNowSentence(true, true)).toMatch(/^La période de correction vient de se terminer\u00a0: tes derniers changements/)
     expect(closedNowSentence(false, false)).not.toContain("pas été enregistrés")
   })
 
   it("gives whom to write to: the address when known, else the email that carried the link", () => {
-    expect(contactLine("Les Amis du Parc", "contact@example.org")).toEqual({ lead: "Pour une correction ou un nouveau lien, écris à Les Amis du Parc :", email: "contact@example.org" })
-    expect(contactLine(null, null).lead).toBe("Pour une correction ou un nouveau lien, réponds à l'email de l'organisation qui contenait ce lien.")
+    expect(contactLine("Les Amis du Parc", "contact@example.org")).toEqual({ lead: "Pour une correction ou un nouveau lien, contacte Les Amis du Parc :", email: "contact@example.org" })
+    expect(contactLine(null, null).lead).toBe("Pour une correction ou un nouveau lien, contacte l'équipe en répondant à l'email qui contenait ce lien.")
   })
 
   it("says each link state on its own, with at most one colon", () => {

@@ -14,7 +14,7 @@ export const HYDRATION_NOTICE_LEAD = "Cette page n'a pas fini de se charger."
 export function hydrationNoticeText(kind: HydrationNoticeKind): string {
   return kind === "signup"
     ? "Le formulaire ne peut pas encore être envoyé. Si ce message reste affiché, votre navigateur est sans doute trop ancien pour ce site : mettez à jour votre téléphone ou votre navigateur, ou ouvrez cette page sur un autre appareil."
-    : "Tu ne peux pas encore choisir de créneaux. Si ce message reste affiché, ton navigateur est sans doute trop ancien pour ce site : mets à jour ton téléphone ou ton navigateur, ouvre cette page sur un autre appareil, ou demande à l'organisation de t'inscrire."
+    : "Tu ne peux pas encore choisir de créneaux. Si ce message reste affiché, ton navigateur est sans doute trop ancien pour ce site : mets à jour ton téléphone ou ton navigateur, ouvre cette page sur un autre appareil, ou demande à l'équipe de t'inscrire."
 }
 
 /** The documentation page the notice links to (content/guide/navigateurs-compatibles.md), and the link's words: the page's title. */

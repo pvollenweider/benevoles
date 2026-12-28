@@ -79,11 +79,11 @@ export function absencePreviewRange(range: AbsenceRange, today: string, changing
 }
 
 /** Before « Confirmer l'absence » when dates go (critique F2): what cannot be undone, and who is told. */
-export function absenceConfirmWarning(count: number): string | null {
+export function absenceConfirmWarning(count: number, team: string): string | null {
   if (count === 0) return null
   return count === 1
-    ? "Cette date sera annulée et l'organisation prévenue. Sa place pourra être reprise\u00a0: elle ne revient pas si tu supprimes l'absence ensuite."
-    : `Ces ${count} dates seront annulées et l'organisation prévenue. Leur place pourra être reprise\u00a0: elles ne reviennent pas si tu supprimes l'absence ensuite.`
+    ? `Cette date sera annulée, et un message préviendra ${team}. Sa place pourra être reprise\u00a0: elle ne revient pas si tu supprimes l'absence ensuite.`
+    : `Ces ${count} dates seront annulées, et un message préviendra ${team}. Leur place pourra être reprise\u00a0: elles ne reviennent pas si tu supprimes l'absence ensuite.`
 }
 
 export function absenceEndedMessage(started: boolean): string {
@@ -107,19 +107,19 @@ export function absencePreviewTitle(count: number): string {
 
 export const ABSENCE_PREVIEW_EMPTY = "Aucune inscription sur ces dates. L'absence est quand même notée : tes inscriptions régulières n'ajouteront pas de date pendant cette période."
 export const ABSENCE_KEEP_TITLE = "Restent : délai d'annulation passé"
-export const ABSENCE_KEEP_CONTACT = "Préviens l'organisation pour ces dates."
+export const absenceKeepContact = (team: string) => `Préviens ${team} pour ces dates.`
 
 /**
  * The answer once the server recorded the absence: what it really cancelled and kept, which may
  * differ from the preview (a place taken or settled meanwhile). The organisation is said to be
  * told only when something was cancelled: an absence with nothing to cancel tells no one.
  */
-export function absenceSavedMessage(range: AbsenceRange, today: string, cancelled: number, kept: number, changed: boolean): string {
+export function absenceSavedMessage(range: AbsenceRange, today: string, cancelled: number, kept: number, changed: boolean, team: string): string {
   const head = `${changed ? "Absence modifiée" : "Absence notée"} ${rangeInSentence(range, today)}.`
   const done = cancelled > 0
-    ? ` ${plural(cancelled, "date annulée", "dates annulées")}, l'organisation est prévenue.`
+    ? ` ${plural(cancelled, "date annulée", "dates annulées")} : un message prévient ${team}.`
     : " Aucune inscription à annuler sur ces dates."
-  const stay = kept > 0 ? ` ${plural(kept, "date reste", "dates restent")} : délai d'annulation passé, préviens l'organisation.` : ""
+  const stay = kept > 0 ? ` ${plural(kept, "date reste", "dates restent")} : délai d'annulation passé, préviens ${team}.` : ""
   return `${head}${done}${stay}`
 }
 

@@ -31,7 +31,7 @@ describe("ReplacementPoolCard", () => {
 
   it("starts unchecked, with the approved words as name and description", async () => {
     show(no)
-    const box = await screen.findByRole("checkbox", { name: "Je peux dépanner : l'organisation peut m'écrire quand une place se libère." })
+    const box = await screen.findByRole("checkbox", { name: "Je peux dépanner : je veux bien recevoir un email quand une place se libère." })
     expect(box).not.toBeChecked()
     expect(box).toHaveAccessibleDescription("Je peux changer d'avis à tout moment.")
     expect(screen.getByRole("heading", { level: 2, name: "Dépanner l'équipe" })).toBeInTheDocument()
@@ -44,7 +44,7 @@ describe("ReplacementPoolCard", () => {
     fireEvent.click(box)
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("peut t'écrire"))
     fireEvent.click(box)
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("ne t'écrira plus"))
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("tu ne recevras plus d'email pour dépanner"))
     expect(f.mock.calls.slice(1).map((c) => c[1]?.method)).toEqual(["PUT", "DELETE"])
     expect(box).not.toBeChecked()
     expect(box).toHaveFocus()

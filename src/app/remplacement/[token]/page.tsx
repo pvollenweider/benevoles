@@ -16,7 +16,7 @@ import { TOO_MANY_ATTEMPTS } from "@/lib/too-many-attempts"
 
 export const dynamic = "force-dynamic"
 
-const GONE: ReplacementCall = { organizationId: null, state: "gone", details: null, contact: null }
+const GONE: ReplacementCall = { organizationId: null, state: "gone", details: null, contact: null, organizationName: null }
 
 /** On an organisation's site, only that organisation's links; elsewhere, any. */
 async function readCall(token: string): Promise<ReplacementCall> {
@@ -48,7 +48,7 @@ export default async function Page({ params }: { params: Promise<{ token: string
   return (
     <EmailLinkPage>
       {call
-        ? <ReplacementCallPage token={token} state={call.state} details={call.details} contact={call.contact} siteContact={contactEmail()} />
+        ? <ReplacementCallPage token={token} state={call.state} details={call.details} contact={call.contact} organizationName={call.organizationName} siteContact={contactEmail()} />
         : <TooManyAttemptsNotice />}
     </EmailLinkPage>
   )

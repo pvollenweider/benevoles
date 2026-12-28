@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { teamNameOf } from "@/lib/team-name"
 import { formatMoment, localInputToUtc } from "./registration-window"
 import { localDateTimeToUtc } from "./time-zone"
 import { ANSWER_STATE_LABELS, type AnswerState } from "./event-availability"
@@ -38,9 +39,9 @@ export function deadlineSentence(deadline: Date | string | null, open: boolean, 
  * #1146): the organisation's address when the page has it, else the email that carried the link.
  */
 export function contactLine(organizationName: string | null, contactEmail: string | null): { lead: string; email: string | null } {
-  const who = organizationName ?? "l'organisation"
-  if (contactEmail) return { lead: `Pour une correction ou un nouveau lien, écris à ${who} :`, email: contactEmail }
-  return { lead: `Pour une correction ou un nouveau lien, réponds à l'email de ${who} qui contenait ce lien.`, email: null }
+  const who = teamNameOf(organizationName)
+  if (contactEmail) return { lead: `Pour une correction ou un nouveau lien, contacte ${who} :`, email: contactEmail }
+  return { lead: `Pour une correction ou un nouveau lien, contacte ${who} en répondant à l'email qui contenait ce lien.`, email: null }
 }
 
 /** What « Enregistrer mes disponibilités » says once saved: done, and until when it can change. */
@@ -57,8 +58,8 @@ export function savedSentence(deadline: Date | string | null, timeZone: string):
 export function closedNowSentence(published: boolean, lost: boolean): string {
   const what = published ? "La période de correction vient de se terminer" : "La date limite vient de passer"
   return lost
-    ? `${what} : tes derniers changements n'ont pas été enregistrés. Voici les réponses que l'organisation a reçues.`
-    : `${what}, juste après ton enregistrement : tes réponses ne peuvent plus être changées. Voici celles que l'organisation a reçues.`
+    ? `${what} : tes derniers changements n'ont pas été enregistrés. Voici les réponses reçues.`
+    : `${what}, juste après ton enregistrement : tes réponses ne peuvent plus être changées. Voici les réponses reçues.`
 }
 
 /**
@@ -163,14 +164,14 @@ export function eventDatesLabel(startDate: Date | string, endDate: Date | string
 // ── Corrections after a publication (#1146, lot C) ─────────────────────────────────────────────
 
 /** On the person's page, once they hold a mission given by a publication (« tu »). */
-export const CORRECTION_NOTICE = "Tu peux corriger tes disponibilités. Cela ne modifie ni n'annule tes missions. Préviens aussi l'organisation en cas de difficulté."
+export const correctionNotice = (team: string) => `Tu peux corriger tes disponibilités. Cela ne modifie ni n'annule tes missions. En cas de difficulté, préviens aussi ${team}.`
 
 /** After the deadline, for a person who may still correct. */
 export function correctionDeadlineSentence(until: Date, timeZone: string): string {
   return `La date limite est passée, mais comme des missions t'ont été confiées, tu peux encore corriger tes disponibilités jusqu'au ${formatMoment(until, timeZone)}.`
 }
 
-export const CORRECTION_SAVED_TEXT = "C'est enregistré. Si tes disponibilités ont changé, l'organisation est prévenue ; tes missions restent les mêmes. Tu peux fermer cette page."
+export const CORRECTION_SAVED_TEXT = "C'est enregistré. Si tes disponibilités ont changé, l'équipe est prévenue ; tes missions restent les mêmes. Tu peux fermer cette page."
 
 /** Why an answer needs another look; stored together in `reviewReason`, comma separated. */
 export const REVIEW_MERGE = "merge"

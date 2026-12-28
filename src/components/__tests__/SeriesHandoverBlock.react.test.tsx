@@ -94,7 +94,7 @@ describe("SeriesHandoverBlock", () => {
 
   it("says an accepted proposal waits for the organisation", () => {
     setup({ series: series({ id: "h-1", recipientEmail: "sofia.rossi@example.org", status: "approval", expiresDay: "2031-03-08" }) })
-    expect(screen.getByText(/sofia\.rossi@example\.org a accepté de reprendre la série ; l'organisation doit encore valider/)).toBeInTheDocument()
+    expect(screen.getByText(/sofia\.rossi@example\.org a accepté de reprendre la série ; la passation doit encore être validée/)).toBeInTheDocument()
   })
 
   it("closes when the stop panel opens", () => {

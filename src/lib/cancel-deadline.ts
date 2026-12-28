@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { teamNameOf } from "./team-name"
 import { toMin, toMinEnd } from "./gantt-utils"
 import { localDateTimeToUtc } from "./time-zone"
-import { contactText, onSiteContact, ORG_CONTACT_LABEL, sectorLeaderLabel, telHref, type ShiftInfo } from "./shift-info"
+import { contactText, onSiteContact, orgContactLabel, sectorLeaderLabel, telHref, type ShiftInfo } from "./shift-info"
 import { plural } from "./plural"
 
 /**
@@ -122,7 +123,7 @@ export function cancelDeadlineLabel(s: CancelDeadlineSetting | null | undefined)
 /** The rule in one sentence for the confirmation email; null when it is the default (until the start). */
 export function cancelPolicySentence(s: CancelDeadlineSetting | null | undefined, organizationName?: string | null): string | null {
   const label = cancelDeadlineLabel(s)
-  return label ? `Tu peux annuler toi-même jusqu'à ${label} avant le début de chaque créneau. Passé ce délai, préviens ${organizationName?.trim() || "l'équipe"}.` : null
+  return label ? `Tu peux annuler toi-même jusqu'à ${label} avant le début de chaque créneau. Passé ce délai, préviens ${teamNameOf(organizationName)}.` : null
 }
 
 /** « samedi 4 juillet à 08:00 », in the organisation's zone. */
@@ -158,22 +159,22 @@ export type CancelContact = { label: string; text: string; href?: string }
  * sector leaders (by name only, #560), the shift's or the day-of contact, the organisation's email.
  * Only what the personal page already has: a waitlist entry or a pending request gets the email.
  */
-export function cancelContacts(info: ShiftInfo, contactEmail: string | null | undefined): CancelContact[] {
+export function cancelContacts(info: ShiftInfo, contactEmail: string | null | undefined, team: string): CancelContact[] {
   const out: CancelContact[] = []
   const leaders = (info.sectorLeaderNames ?? []).map((n) => n.trim()).filter(Boolean)
   if (leaders.length) out.push({ label: sectorLeaderLabel(leaders.length), text: leaders.join(", ") })
   const onSite = onSiteContact(info)
   if (onSite) out.push({ label: onSite.label, text: contactText(onSite), ...(onSite.phone ? { href: telHref(onSite.phone) } : {}) })
   const email = contactEmail?.trim()
-  if (email) out.push({ label: ORG_CONTACT_LABEL, text: email, href: `mailto:${email}` })
+  if (email) out.push({ label: orgContactLabel(team), text: email, href: `mailto:${email}` })
   return out
 }
 
 /** The refusal of the DELETE route (409), for a page loaded before the deadline or the start. */
 export function cancelRefusedError(reason: SelfCancelReason): string {
-  if (reason === "deadline") return "Le délai pour annuler toi-même ce créneau est passé : rien n'a été annulé. Préviens directement l'organisation ou le responsable du poste."
+  if (reason === "deadline") return "Le délai pour annuler toi-même ce créneau est passé : rien n'a été annulé. Préviens directement l'équipe ou le responsable du poste."
   if (reason === "ended") return "Ce créneau est terminé : rien n'a été annulé."
-  return "Ce créneau a déjà commencé : rien n'a été annulé. Préviens directement l'organisation ou le responsable du poste."
+  return "Ce créneau a déjà commencé : rien n'a été annulé. Préviens directement l'équipe ou le responsable du poste."
 }
 
 /**
@@ -181,7 +182,7 @@ export function cancelRefusedError(reason: SelfCancelReason): string {
  * earlier deadline. Says the date while it is ahead, and who to tell once it has passed.
  */
 export function reminderCancelNotice(shift: ShiftWhen, setting: CancelDeadlineSetting | null | undefined, timeZone: string, now: Date, organizationName?: string | null): string | null {
-  const team = organizationName?.trim() || "l'équipe"
+  const team = teamNameOf(organizationName)
   if (!hasEarlierDeadline(setting)) return null
   const deadline = selfCancelDeadline(shift, setting, timeZone)
   return now.getTime() < deadline.getTime()

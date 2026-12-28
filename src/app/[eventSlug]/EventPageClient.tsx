@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { TeamNameProvider } from "@/components/public/TeamNameContext"
 import { RegistrantWordProvider } from "@/components/public/RegistrantWordContext"
 import { dataConsentText, registrantWordOf } from "@/lib/registrant-word"
 import { rollingWindowLine } from "@/lib/open-weeks-form"
@@ -1913,7 +1914,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
       </div>
     </div>
   )
-  return <RegistrantWordProvider value={word}>{embed ? <EmbedFrame>{page}</EmbedFrame> : page}</RegistrantWordProvider>
+  return <TeamNameProvider value={event?.organizationName}><RegistrantWordProvider value={word}>{embed ? <EmbedFrame>{page}</EmbedFrame> : page}</RegistrantWordProvider></TeamNameProvider>
 }
 
 /**

@@ -79,9 +79,9 @@ describe("HandoverPage", () => {
   it("goes to « en attente » when an organiser must decide", async () => {
     server(offer({ approval: true }), [{ body: preview({ needsApproval: true }) }, { body: { kind: "approval", days: DAYS } }])
     render(<HandoverPage />)
-    expect(await screen.findByText("L'organisation valide chaque passation avant qu'elle se fasse.")).toBeInTheDocument()
+    expect(await screen.findByText("Chaque passation doit être validée avant de se faire.")).toBeInTheDocument()
     fireEvent.click(await screen.findByRole("button", { name: "Voir ce qui se passera" }))
-    expect(await screen.findByText(/L'organisation devra valider la passation/)).toBeInTheDocument()
+    expect(await screen.findByText(/La passation devra être validée/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "Accepter" }))
     expect(await screen.findByRole("heading", { level: 1, name: "Passation en attente de validation" })).toBeInTheDocument()
   })

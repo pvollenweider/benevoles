@@ -30,7 +30,7 @@ export function offerTitle(holderName: string): string {
 
 export const HANDOVER_PAGE_TEXT = {
   loading: "Chargement de la proposition…",
-  waiting: "Tu as accepté la proposition. L'organisation doit encore valider la passation ; d'ici là, rien ne change. Tu recevras un email dès qu'elle aura décidé.",
+  waiting: "Tu as accepté la proposition. La passation doit encore être validée ; d'ici là, rien ne change. Tu recevras la réponse par email.",
   applied: "Toutes les dates du créneau sont à toi. Ton lien personnel, pour voir et gérer tes inscriptions, est dans l'email envoyé à ton adresse. Pas d'email\u00a0? Regarde dans les indésirables.",
   refusedByYou: "Personne n'est inscrit à ta place, et la personne qui t'a fait la proposition en est informée par email.",
   gone: "Elle a peut-être été retirée, refusée, déjà acceptée, ou le délai pour répondre est passé. Si tu attendais ce créneau, réponds à l'email que tu as reçu ou écris à la personne qui te l'a proposé.",
@@ -39,9 +39,9 @@ export const HANDOVER_PAGE_TEXT = {
   retry: "Réessayer",
   retrying: "Nouvelle tentative…",
   retryFailed: "Toujours impossible de charger la proposition. Réessaie dans quelques minutes.",
-  approval: "L'organisation valide chaque passation avant qu'elle se fasse.",
+  approval: "Chaque passation doit être validée avant de se faire.",
   formHeading: "Avant de répondre",
-  formIntro: "L'organisation demande ces informations pour toute inscription à ce créneau.",
+  formIntro: "Ces informations sont demandées pour toute inscription à ce créneau.",
   preview: "Voir ce qui se passera",
   previewing: "Vérification en cours…",
   previewHeading: "Ce qui se passera",
@@ -106,7 +106,7 @@ export function previewSentences(p: { count: number; holderName: string; needsAp
   const first = p.holderName.trim().split(/\s+/)[0] || p.holderName
   const out = [`${dates} à toi, et l'inscription de ${first} à toutes les dates s'arrête. Les dates suivantes du créneau s'ajouteront à ton inscription.`]
   out.push(p.needsApproval
-    ? "L'organisation devra valider la passation avant qu'elle se fasse ; d'ici là, rien ne change."
+    ? "La passation devra être validée avant de se faire ; d'ici là, rien ne change."
     : "La passation se fait dès que tu acceptes.")
   return out
 }

@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTeamName } from "@/components/public/TeamNameContext"
 import { useState } from "react"
 import { requireTokenPath } from "@/lib/token-path"
 
@@ -12,6 +13,7 @@ import { requireTokenPath } from "@/lib/token-path"
  * and the answer is the same whatever happens behind the request.
  */
 export default function AllRegistrationsLinkCard({ token }: { token: string }) {
+  const team = useTeamName()
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
@@ -38,7 +40,7 @@ export default function AllRegistrationsLinkCard({ token }: { token: string }) {
     <section aria-labelledby="all-registrations-title" className="bg-white rounded-xl border border-gray-200 p-4 space-y-2">
       <h2 id="all-registrations-title" className="text-sm font-semibold text-gray-900">Retrouver toutes mes inscriptions</h2>
       <p className="text-sm text-gray-700">
-        Un seul lien pour toutes tes inscriptions auprès de l&apos;organisation, sur tous ses événements.
+        Un seul lien pour toutes tes inscriptions chez {team}, tous événements confondus.
       </p>
       <button
         type="button"

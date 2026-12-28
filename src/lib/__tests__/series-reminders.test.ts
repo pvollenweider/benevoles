@@ -93,7 +93,7 @@ describe("series reminder copy (#1933)", () => {
     expect(seriesReminderDone("none", slot)).toBe("Rappels avant tes dates coupés (Caisse, 17:00–20:00).")
   })
   it("with the event's reminders off, the choice is kept without promising an email", () => {
-    expect(seriesReminderHelp("eve", true)).toMatch(/coupé les rappels automatiques.*s'appliquera/)
+    expect(seriesReminderHelp("eve", true)).toMatch(/rappels automatiques sont coupés.*s'appliquera/)
     expect(seriesReminderDone("monthly", slot, true)).toBe("Choix enregistré (Caisse, 17:00–20:00).")
   })
   it("the recap email tells the default and where to change it", () => {

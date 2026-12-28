@@ -52,7 +52,7 @@ describe("swapCompatibility (#1174)", () => {
 
     it("says neither the sector nor why to volunteers", () => {
       expect(swapRefusalMessage("other_sector")).not.toMatch(/secteur/i)
-      expect(swapRefusalMessage("sector_changed")).toBe("L'organisation des postes a changé : cet échange n'est plus possible.")
+      expect(swapRefusalMessage("sector_changed")).toBe("La répartition des postes a changé : cet échange n'est plus possible.")
     })
   })
 

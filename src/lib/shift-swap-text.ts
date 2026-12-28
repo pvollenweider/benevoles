@@ -57,13 +57,13 @@ export function swapState(m: Pick<MySwap, "side" | "status" | "otherName">, name
   switch (m.status) {
     case "open": return "En attente d'une proposition"
     case "offered": return m.side === "requester" ? `${other} te propose un échange` : `En attente de la réponse de ${other}`
-    case "approval": return "En attente de la validation de l'organisation"
+    case "approval": return "En attente de validation"
     case "applied": return "Échange effectué"
     case "withdrawn": return "Retiré"
-    case "refused": return "Refusé par l'organisation"
+    case "refused": return "Échange non validé"
     case "expired": return "Expiré"
     case "impossible": return "Devenu impossible"
-    case "cancelled": return "Annulé par l'organisation"
+    case "cancelled": return "Échange annulé"
   }
 }
 
@@ -75,13 +75,13 @@ export function swapStateText(m: Pick<MySwap, "side" | "status" | "deadline" | "
     case "offered": return m.side === "requester"
       ? `Relis les deux créneaux, puis accepte ou refuse avant le ${until}. Tes créneaux restent inchangés d'ici là.`
       : `Tes créneaux restent inchangés tant que la réponse n'est pas arrivée, au plus tard le ${until}.`
-    case "approval": return `Vous êtes d'accord tous les deux. L'échange doit encore être validé par l'organisation avant le ${until}. Ton planning n'a pas changé.`
+    case "approval": return `Vous êtes d'accord tous les deux. L'échange doit encore être validé avant le ${until}. Ton planning n'a pas changé.`
     case "applied": return "Voici ton nouvel horaire : il est aussi dans « Tous mes créneaux »."
     case "withdrawn":
     case "refused": return m.endMessage ? `${m.endMessage} Tu conserves ton créneau.` : "L'échange n'a pas eu lieu. Tu conserves ton créneau."
     case "expired": return "Le délai pour terminer l'échange est passé. Tu conserves ton créneau."
     case "impossible": return `L'échange ne peut plus être effectué${m.endMessage ? ` : ${m.endMessage.replace(/^./, (c) => c.toLowerCase()).replace(/\.$/, "")}` : ""}. Tu conserves ton créneau.`
-    case "cancelled": return "L'organisation a désactivé les échanges pour cet événement. Tu conserves ton créneau."
+    case "cancelled": return "Les échanges sont désactivés pour cet événement. Tu conserves ton créneau."
   }
 }
 
@@ -92,7 +92,7 @@ export function swapDoneText(action: "publish" | "offer" | "confirm" | "decline"
     case "offer": return "Proposition envoyée : l'autre personne doit maintenant répondre."
     case "confirm": return status === "applied"
       ? received ? `Échange effectué : ton créneau est maintenant ${swapMission(received)}, ${swapWhen(received)}.` : "Échange effectué."
-      : "Échange accepté : il attend maintenant la validation de l'organisation."
+      : "Échange accepté : il doit maintenant être validé."
     case "decline": return "Proposition refusée : tu conserves ton créneau."
     case "withdraw_offer": return "Proposition retirée : tu conserves ton créneau."
     case "withdraw": return "Demande retirée : tu conserves ton créneau."

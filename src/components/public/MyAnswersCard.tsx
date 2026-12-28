@@ -3,10 +3,11 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTeamName } from "@/components/public/TeamNameContext"
 import { useLayoutEffect, useState } from "react"
 import { orgContactHref } from "@/lib/mission-brief"
 import { KEPT_ANSWERS_NOTE, KEPT_ANSWERS_TITLE, MY_ANSWERS_TITLE, NO_ANSWER_TEXT, shownRows, startingAnswers, type KeptAnswerRow, type MyAnswerRow } from "@/lib/my-answers"
-import { ORG_CONTACT_LABEL } from "@/lib/shift-info"
+import { orgContactLabel } from "@/lib/shift-info"
 import { checkAnswers, visibleQuestions, type Question } from "@/lib/event-questions"
 import {
   ANSWERS_SAVED_TEXT, ANSWERS_SAVE_FAILED_TEXT, ANSWERS_UNCHANGED_TEXT, EDIT_ANSWERS_LABEL, answersClosedText,
@@ -53,6 +54,7 @@ export default function MyAnswersCard({ rows: initialRows, kept = [], edit: init
   contactEmail: string | null
   eventTitle: string
 }) {
+  const team = useTeamName()
   const [rows, setRows] = useState(initialRows)
   const [closedReason, setClosedReason] = useState<SelfCancelReason | null>(initialEdit?.allowed ? null : (initialEdit?.reason ?? "ended"))
   // A save refused because editing closed meanwhile: said in the closed note, which takes focus.
@@ -156,8 +158,8 @@ export default function MyAnswersCard({ rows: initialRows, kept = [], edit: init
       </p>
       {contactEmail && (
         <p>
-          Pour changer une réponse, écris à l&apos;organisation :{" "}
-          <a href={orgContactHref(contactEmail, eventTitle)} className={linkCls}>{ORG_CONTACT_LABEL}</a>.
+          Pour changer une réponse :{" "}
+          <a href={orgContactHref(contactEmail, eventTitle)} className={linkCls}>{orgContactLabel(team)}</a>.
         </p>
       )}
     </div>

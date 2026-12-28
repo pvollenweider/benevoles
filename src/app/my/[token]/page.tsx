@@ -1,5 +1,7 @@
 "use client"
 
+import { TeamNameProvider } from "@/components/public/TeamNameContext"
+import { teamNameOf } from "@/lib/team-name"
 import { RegistrantWordProvider } from "@/components/public/RegistrantWordContext"
 import { registrantWordOf } from "@/lib/registrant-word"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
@@ -96,6 +98,7 @@ type PageData = {
   /** Where to sign up for more shifts, with the volunteer's group link; null when no sign-up is possible (#988). */
   signUpUrl?: string | null
   timeZone?: string
+  organizationName?: string
   registrantWord?: string
   /** The calendar subscription of this link (#961): read-only, never the personal link. */
   calendarFeed?: CalendarFeedUrls | null
@@ -448,7 +451,7 @@ export default function MyRegistrationPage() {
     const busy = cancelling === reg.editToken
     const withdrawError = withdrawErrors[reg.id]
     const closed = reg.selfCancel?.allowed === false
-    const contacts = closed && reg.selfCancel?.reason !== "ended" ? cancelContacts(reg.shift, data!.contactEmail) : []
+    const contacts = closed && reg.selfCancel?.reason !== "ended" ? cancelContacts(reg.shift, data!.contactEmail, teamNameOf(data!.organizationName)) : []
     // Stays mounted while its confirmation is open, and focusable during the request
     // (aria-disabled): focus comes back here when the confirmation closes. Gone once the
     // volunteer can't cancel online any more (#946): the contacts below instead.
@@ -577,7 +580,7 @@ export default function MyRegistrationPage() {
   if (data.registrations.length === 0 && !(data.series ?? []).length) {
     const empty = emptyPageLink(links)
     return (
-      <RegistrantWordProvider value={word}>
+      <TeamNameProvider value={data.organizationName}><RegistrantWordProvider value={word}>
         {status}
         <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
           <div className="max-w-md w-full bg-white rounded-2xl border border-gray-200 p-8 text-center">
@@ -587,14 +590,14 @@ export default function MyRegistrationPage() {
             <Link href={empty.href} className="mt-4 inline-block text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{empty.label}</Link>
           </div>
         </main>
-      </RegistrantWordProvider>
+      </RegistrantWordProvider></TeamNameProvider>
     )
   }
 
   return (
-    <RegistrantWordProvider value={word}>
+    <TeamNameProvider value={data.organizationName}><RegistrantWordProvider value={word}>
     {status}
-    <main className="flex-1 bg-gray-50 px-4 py-10">
+    <main className="flex-1 bg-gray-50 px-4 py-10 wrap-anywhere">
       <div className="max-w-md mx-auto space-y-4">
         <div>
           <h1 id={LIST_TITLE_ID} tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">Mes inscriptions</h1>
@@ -639,7 +642,7 @@ export default function MyRegistrationPage() {
               }}
               contactsFor={(regId) => {
                 const reg = data.registrations.find((r) => r.id === regId)
-                return reg ? cancelContacts(reg.shift, data.contactEmail) : []
+                return reg ? cancelContacts(reg.shift, data.contactEmail, teamNameOf(data.organizationName)) : []
               }}
               stopOpen={stopOpenFor === s.id}
               isOutsideVolunteering={(regId) => data.registrations.find((r) => r.id === regId)?.outsideVolunteering ?? false}
@@ -688,7 +691,7 @@ export default function MyRegistrationPage() {
                       <p id={`cancel-until-${reg.id}`} className="text-xs text-gray-700 mt-1">{cancelUntilText(new Date(reg.selfCancel.deadline), data.timeZone ?? APP_TIME_ZONE)}</p>
                     )}
                     {reg.status === "requested" && (
-                      <p className="text-xs text-amber-900 mt-1">Créneau sur validation : l&apos;organisation va accepter ou refuser ta demande, et te prévient par email. La place t&apos;est réservée d&apos;ici là.</p>
+                      <p className="text-xs text-amber-900 mt-1">Créneau sur validation : ta demande sera acceptée ou refusée, et tu recevras la réponse par email. La place t&apos;est réservée d&apos;ici là.</p>
                     )}
                     {/* The next shift's practical info is in « Avant ta mission »: not twice. */}
                     {reg.id === next?.id
@@ -825,6 +828,6 @@ export default function MyRegistrationPage() {
     </main>
     {/* After </main>: a footer inside main loses its contentinfo role. */}
     <div className="px-4"><OrgPageFooter /></div>
-    </RegistrantWordProvider>
+    </RegistrantWordProvider></TeamNameProvider>
   )
 }

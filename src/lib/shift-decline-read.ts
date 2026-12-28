@@ -37,6 +37,7 @@ export type ShiftDeclineTarget = {
   eventSlug: string
   eventTitle: string
   organizationId: string
+  organizationName: string
   timeZone: string
   /** The shift, with its confirmed places; null when it was deleted. */
   shift: ShiftDeclineShift | null
@@ -55,7 +56,7 @@ const eventSelect = {
   slug: true,
   title: true,
   organizationId: true,
-  organization: { select: { timeZone: true, ...ORG_LIFECYCLE_SELECT } },
+  organization: { select: { name: true, timeZone: true, ...ORG_LIFECYCLE_SELECT } },
 } as const
 
 /** Resolves the token and its event, then refuses a foreign host. Null for every refusal alike. */
@@ -112,6 +113,7 @@ export async function loadShiftDeclineTarget(input: {
     eventId: link.event.id,
     eventSlug: link.event.slug,
     eventTitle: link.event.title,
+    organizationName: link.event.organization.name,
     organizationId: link.event.organizationId,
     timeZone: orgTimeZone(link.event.organization),
   }
