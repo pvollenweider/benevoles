@@ -3,7 +3,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { WITHDRAWAL_MESSAGE_LABEL, WITHDRAWAL_MESSAGE_MAX, withdrawalMessageHint } from "@/lib/volunteer-withdraw"
+import { useTeamName } from "@/components/public/TeamNameContext"
+import { withdrawalMessageLabel, WITHDRAWAL_MESSAGE_MAX, withdrawalMessageHint } from "@/lib/volunteer-withdraw"
 
 type Props = {
   id: string
@@ -13,18 +14,19 @@ type Props = {
 }
 
 /**
- * The optional « Un mot pour l'organisation ? » left with a withdrawal (#559), shared by the
+ * The optional « Un mot pour … ? » left with a withdrawal (#559), shared by the
  * public event page's dialog and the personal page's inline confirmation. The remaining-character
  * count sits in the same hint as the sensitive-data warning, both reached through one
  * aria-describedby, and is not a live region (follows TargetedMessageForm's pattern): read if the
  * screen reader visits the field, never announced on every keystroke.
  */
 export default function WithdrawMessageField({ id, value, onChange, disabled }: Props) {
+  const team = useTeamName()
   const hintId = `${id}-hint`
   return (
-    <div className="mt-3">
+    <div className="mt-3 wrap-anywhere">
       <label htmlFor={id} className="block text-xs font-medium text-gray-700 mb-1">
-        {WITHDRAWAL_MESSAGE_LABEL}
+        {withdrawalMessageLabel(team)}
       </label>
       <textarea
         id={id}
@@ -37,7 +39,7 @@ export default function WithdrawMessageField({ id, value, onChange, disabled }: 
         className="w-full border border-gray-500 rounded-lg px-3 py-1.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50"
       />
       <p id={hintId} className="text-xs text-gray-600 mt-1">
-        {withdrawalMessageHint(value.length)}
+        {withdrawalMessageHint(value.length, team)}
       </p>
     </div>
   )

@@ -14,7 +14,7 @@ import { renderRegistrationAddedByOrganizer } from "../../../src/lib/notificatio
 import type { NotificationPayload } from "../../../src/lib/notifications/types"
 import { AVAILABILITY_LINK_LABEL } from "../../../src/lib/event-availability-text"
 import { addDays } from "../../../src/lib/shift-series"
-import { planVolunteerWithdraw, withdrawCopy, WITHDRAWAL_MESSAGE_LABEL, WITHDRAWAL_MESSAGE_MAX } from "../../../src/lib/volunteer-withdraw"
+import { planVolunteerWithdraw, withdrawCopy, withdrawalMessageLabel, WITHDRAWAL_MESSAGE_MAX } from "../../../src/lib/volunteer-withdraw"
 import { activePolicy, buildPolicy, evaluateWorkload, type DutyShift } from "../../../src/lib/workload-policy"
 import { fullNameOf } from "../fixture-names"
 import { PB_EXPECTED, PB_TYPED, PUBLICATION_OWNER_EMAIL } from "../record-assignment-publication"
@@ -131,7 +131,7 @@ describe("assignment publication video fixture (scripts/seed-video-publication.t
     expect(copy.ariaLabel).toBe("Annuler le créneau Parking")
     expect(copy.confirmTitle).toBe(PB_EXPECTED.cancelTitle)
     expect(copy.confirmButton).toBe(PB_EXPECTED.cancelConfirm)
-    expect(WITHDRAWAL_MESSAGE_LABEL).toBe(PB_EXPECTED.cancelMessage)
+    expect(withdrawalMessageLabel("Association des Rencontres du Val d'Orsel")).toBe(PB_EXPECTED.cancelMessage)
     expect(PB_TYPED.message.length).toBeLessThanOrEqual(WITHDRAWAL_MESSAGE_MAX)
     expect(planVolunteerWithdraw("active")).toEqual({ releasesSpot: true, notifiesOrganizers: true })
     // No earlier deadline on the event: until the shift starts; two weeks ahead, never a late withdrawal.

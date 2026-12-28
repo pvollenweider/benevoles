@@ -42,7 +42,7 @@ describe("ReplacementPoolCard", () => {
     const box = await screen.findByRole("checkbox")
     box.focus()
     fireEvent.click(box)
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("peut t'écrire"))
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("tu pourras recevoir un email"))
     fireEvent.click(box)
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("tu ne recevras plus d'email pour dépanner"))
     expect(f.mock.calls.slice(1).map((c) => c[1]?.method)).toEqual(["PUT", "DELETE"])

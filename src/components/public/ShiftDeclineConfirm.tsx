@@ -101,8 +101,8 @@ export default function ShiftDeclineConfirm({ secret, token, shiftId, state, eve
     return (
       <>
         <h1 className="text-xl font-bold text-gray-900 break-words">{shiftName}</h1>
-        <p ref={resultRef} tabIndex={-1} role="status" className="mt-4 rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-sm text-gray-800 focus:outline-none">
-          C&apos;est noté. Tu as indiqué ne pas pouvoir prendre ce créneau. Ta réponse ne vaut que pour celui-ci. Si tu changes d&apos;avis, tu peux t&apos;inscrire depuis ton lien : prendre le créneau retirera ta réponse.
+        <p ref={resultRef} tabIndex={-1} role="status" className="mt-4 rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-sm text-gray-800 wrap-anywhere focus:outline-none">
+          C&apos;est noté. Tu as indiqué ne pas pouvoir prendre ce créneau. Ta réponse sera vue par {teamNameOf(organizationName)}, pour ce créneau seulement. Si tu changes d&apos;avis, tu peux t&apos;inscrire depuis ton lien : prendre le créneau retirera ta réponse.
         </p>
       </>
     )
@@ -111,14 +111,14 @@ export default function ShiftDeclineConfirm({ secret, token, shiftId, state, eve
   return (
     <>
       <h1 className="text-xl font-bold text-gray-900 break-words">{HEADINGS[state as Exclude<State, "open">]}</h1>
-      <p className="mt-3 text-sm text-gray-700">
+      <p className="mt-3 text-sm text-gray-700 wrap-anywhere">
         {state === "invalid" && "Vérifie l'adresse du lien reçu par email, ou réponds à cet email pour en demander un nouveau."}
         {state === "deleted" && "Ce créneau n'existe plus : le planning a peut-être changé."}
         {state === "cancelled" && "Ce créneau a été annulé. Tu n'as rien à confirmer."}
         {state === "full" && "Ce créneau est déjà complet. Tu n'as rien à confirmer."}
         {state === "past" && "Ce créneau est passé. Tu n'as rien à confirmer."}
         {state === "registered" && "Tu as déjà une inscription sur ce créneau. Rien à répondre : il est déjà à toi."}
-        {state === "declined" && `Tu as indiqué le ${declinedOn} ne pas pouvoir prendre ce créneau. Ta réponse ne vaut que pour ce créneau.`}
+        {state === "declined" && `Tu as indiqué le ${declinedOn} ne pas pouvoir prendre ce créneau. Ta réponse est vue par ${teamNameOf(organizationName)}, pour ce créneau seulement.`}
       </p>
     </>
   )

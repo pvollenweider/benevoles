@@ -225,7 +225,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ token
 
   const { token } = await params
 
-  // The optional « Un mot pour l'organisation ? » (#559): validated before touching the
+  // The optional « Un mot pour … ? » (#559): validated before touching the
   // database. Never stored on the registration nor in the event log — only in the outbox row
   // built below, until it is sent (src/lib/retention.ts).
   const parsedBody = withdrawRequestSchema.safeParse(await req.json().catch(() => ({})))

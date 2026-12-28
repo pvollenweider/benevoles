@@ -157,7 +157,7 @@ export default function MyRegistrationPage() {
   const [pendingCancel, setPendingCancel] = useState<{ editToken: string } | null>(null)
   // A failed withdrawal's message, per registration id: shown under its card, the page stays.
   const [withdrawErrors, setWithdrawErrors] = useState<Record<string, string>>({})
-  // The optional « Un mot pour l'organisation ? » (#559), reset whenever a confirmation opens.
+  // The optional « Un mot pour … ? » (#559), reset whenever a confirmation opens.
   const [withdrawMessage, setWithdrawMessage] = useState("")
   // Page status: the result of a withdrawal, voiced once.
   const [statusText, setStatusText] = useState("")

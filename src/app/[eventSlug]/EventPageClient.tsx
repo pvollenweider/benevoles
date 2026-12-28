@@ -275,7 +275,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   const [withdrawing, setWithdrawing] = useState(false)
   const withdrawingRef = useRef(false)
   const [withdrawError, setWithdrawError] = useState<string | null>(null)
-  // The optional « Un mot pour l'organisation ? » (#559), reset whenever a new confirmation opens.
+  // The optional « Un mot pour … ? » (#559), reset whenever a new confirmation opens.
   const [withdrawMessage, setWithdrawMessage] = useState("")
   const withdrawConfirmRef = useRef<HTMLButtonElement>(null)
   const withdrawKeepRef = useRef<HTMLButtonElement>(null)
@@ -1127,7 +1127,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
               <p className={`min-w-0 break-words text-xs font-medium ${accent ? accent.soft : "text-gray-500"}`}>{event.organizationName}</p>
             </div>
           ) : (
-            <p className={`text-xs font-medium mt-2 ${accent ? accent.soft : "text-gray-500"}`}>{event.organizationName}</p>
+            <p className={`wrap-anywhere text-xs font-medium mt-2 ${accent ? accent.soft : "text-gray-500"}`}>{event.organizationName}</p>
           )}
           <h1 id="event-title" ref={titleRef} tabIndex={-1} className={`text-xl font-bold focus:outline-none ${accent ? "" : "text-gray-900"}`}>{event.title}</h1>
           {(event.location || coordinatesOf(event)) && (
@@ -1477,7 +1477,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                 <div className="sticky top-6 space-y-4">
                   {/* Event info card */}
                   <div className="bg-white rounded-2xl border border-gray-200 p-5">
-                    <p className="text-xs text-gray-500 font-semibold mb-1">{event.organizationName}</p>
+                    <p className="wrap-anywhere text-xs text-gray-500 font-semibold mb-1">{event.organizationName}</p>
                     <p className="text-sm font-bold text-gray-900">{event.title}</p>
                     {event.description && (
                       <p className="text-sm text-gray-500 mt-2 leading-relaxed line-clamp-4">{event.description}</p>
@@ -1587,7 +1587,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                   eventOverlapsAllowed={event.overlapsAllowed}
                 />
                 <div className="px-4 py-3 border-t border-gray-100 bg-gray-50">
-                  <p className="text-[11px] text-gray-500 font-medium">{event.organizationName}</p>
+                  <p className="wrap-anywhere text-[11px] text-gray-500 font-medium">{event.organizationName}</p>
                   <p className="text-sm font-semibold text-gray-800 mt-0.5">{event.title}</p>
                   {event.location && <p className="text-xs text-gray-500 mt-1"><span aria-hidden="true">📍 </span>{event.location}</p>}
                 </div>

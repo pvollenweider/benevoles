@@ -21,7 +21,8 @@ describe("the volunteers' pages", () => {
   const SITE = /components\/public\/(signup\/|Blog|Content|Doc|Editorial|Features|Home|Landing|NotFound|Site|Video|Pricing|Release|Marketing|OrgUnavailable)/
   const files = [
     ...["src/components/public", "src/app/my", "src/app/disponibilites", "src/app/passation", "src/app/mes-inscriptions", "src/app/remplacement", "src/app/ne-peux-pas", "src/app/waitlist", "src/app/confirmation"].flatMap(tsx),
-    ...["cancel-deadline", "my-answers", "personal-link", "registration-series-copy", "replacement-call", "replacement-pool", "series-handover-copy", "series-handover-page", "shift-info", "shift-swap-text", "signup-outcome", "signup-recap", "too-many-attempts"].map((f) => `src/lib/${f}.ts`),
+    "src/components/AvailabilityForm.tsx", "src/components/PersonalLinkPanel.tsx", "src/app/[eventSlug]/EventPageClient.tsx",
+    ...["cancel-deadline", "my-answers", "personal-link", "registration-series-copy", "replacement-call", "replacement-pool", "series-handover-copy", "series-handover-page", "shift-info", "shift-swap-text", "signup-outcome", "signup-recap", "too-many-attempts", "volunteer-absence-copy", "volunteer-withdraw", "waitlist-copy"].map((f) => `src/lib/${f}.ts`),
   ].filter((f) => !SITE.test(f))
 
   it("never say « l'organisation »", () => {

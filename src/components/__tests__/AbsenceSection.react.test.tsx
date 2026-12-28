@@ -129,7 +129,7 @@ describe("AbsenceSection on the organisation page", () => {
     setDates("2031-03-10", "2031-04-15")
     fireEvent.click(screen.getByRole("button", { name: "Voir ce qui sera annulé" }))
     fireEvent.click(screen.getByRole("button", { name: "Confirmer l'absence" }))
-    await waitFor(() => expect(within(section()).getByText(/Absence notée du lundi 10 mars au mardi 15 avril\. 1 date annulée : un message prévient Asso\. 1 date reste/)).toBeInTheDocument())
+    await waitFor(() => expect(within(section()).getByText(/Absence notée du lundi 10 mars au mardi 15 avril\. 1 date annulée : un message prévient Épicerie solidaire\. 1 date reste/)).toBeInTheDocument())
     const [url, init] = fetchMock.mock.calls[0]
     expect(url).toBe("/api/public/mes-inscriptions/tok/absences")
     expect(init?.method).toBe("POST")
@@ -185,7 +185,7 @@ describe("AbsenceSection on the organisation page", () => {
   it("only lets a started absence move its end", async () => {
     const data = { ...base, absences: [{ id: "a1", fromDay: "2031-02-20", untilDay: "2031-03-20", createdByType: "admin" }] }
     render(<OrgPersonalPage token="tok" data={data} />)
-    expect(within(section()).getByText("Enregistrée par Asso.")).toBeInTheDocument()
+    expect(within(section()).getByText("Enregistrée par Épicerie solidaire.")).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: /Changer les dates/ }))
     expect(screen.getByLabelText("Du")).toHaveAttribute("readonly")
     expect(screen.getByText("L'absence a commencé : seule la fin peut changer.")).toBeInTheDocument()

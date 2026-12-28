@@ -101,7 +101,7 @@ const notFound = (): SwapResult => ({ ok: false, httpStatus: 404, error: SWAP_NO
 export function swapStateError(status: string): string {
   switch (status) {
     case "applied": return "Cet échange a déjà été effectué."
-    case "approval": return "Cet échange attend la validation de l'organisation."
+    case "approval": return "Cet échange doit encore être validé."
     case "offered": return "Une proposition attend déjà une réponse pour cette demande."
     case "open": return "Cette demande attend encore une proposition."
     case "expired": return "Cette demande d'échange a expiré."

@@ -1057,7 +1057,7 @@ export function workloadFindingMessage(f: WorkloadFinding, policy: Pick<Workload
 export const WORKLOAD_BIRTHDATE_REQUIRED = "Cet événement protège les moins de 18 ans : une date de naissance est nécessaire pour cette inscription."
 
 /** The configuration of an enabled event does not parse: nothing new is accepted until it is fixed. */
-export const WORKLOAD_POLICY_INCOMPLETE = "La protection des pauses et de la charge de cet événement est incomplète : aucune nouvelle inscription n'est possible tant que l'organisation ne l'a pas complétée."
+export const WORKLOAD_POLICY_INCOMPLETE = "La protection des pauses et de la charge de cet événement est incomplète : aucune nouvelle inscription n'est possible tant qu'elle n'est pas complétée."
 
 /** Public sign-up without proof of the address, when the finding involves registrations already held. */
 export const WORKLOAD_PRIVATE_REFUSAL = "Avec les inscriptions déjà enregistrées à cette adresse, ton programme serait trop chargé ou manquerait de pauses. Ouvre ton lien personnel pour voir le détail."

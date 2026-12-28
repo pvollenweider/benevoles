@@ -54,7 +54,7 @@ export const PB_TYPED = {
   emma: { key: "emma", firstName: "Emma", shifts: ["bar-fri", "bar-sat"], corrected: "bar-fri", day: 0 },
   /** The second email, then his page and the cancellation of Sunday's car park. */
   noah: { key: "noah", firstName: "Noah", shifts: ["acc-sat-am", "par-sun"], cancelled: "par-sun", kept: "acc-sat-am" },
-  /** Typed in « Un mot pour l'organisation ? (facultatif) ». */
+  /** Typed in « Un mot pour … ? (facultatif) ». */
   message: "Absent dimanche matin, désolé.",
 } as const
 
@@ -81,7 +81,7 @@ export const PB_EXPECTED = {
   writeToOrganisation: "Contacter Association des Rencontres du Val d'Orsel",
   cancel: "Annuler",
   cancelTitle: "Confirmer l'annulation ?",
-  cancelMessage: "Un mot pour l'organisation ? (facultatif)",
+  cancelMessage: "Un mot pour Association des Rencontres du Val d'Orsel ? (facultatif)",
   cancelConfirm: "Oui, annuler",
   withdrawalSubject: "Désistement — Rencontres du Val d'Orsel",
   placeMissing: "Il manque maintenant 1 place sur ce créneau.",

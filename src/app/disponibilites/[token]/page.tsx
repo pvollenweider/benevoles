@@ -172,7 +172,7 @@ export default function MyAvailabilityPage() {
     const title = f.kind === "not_found" ? "Ce lien ne fonctionne plus" : f.kind === "too_many" ? "Trop de tentatives" : f.kind === "unavailable" ? UNAVAILABLE_TITLE : "Connexion impossible"
     return (
       <>
-        <main className="flex-1 bg-gray-50 flex items-center justify-center px-4 py-12">
+        <main className="flex-1 bg-gray-50 flex items-center justify-center px-4 py-12 wrap-anywhere">
           <div className="max-w-md w-full bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 space-y-3" data-availability-failure={f.kind}>
             <h1 ref={titleRef} tabIndex={-1} className="text-lg font-semibold text-gray-900 outline-none">{title}</h1>
             {f.kind === "not_found" && (

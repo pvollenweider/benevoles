@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { teamNameOf } from "./team-name"
 import { dayLabel } from "@/lib/spoken-time"
 import { plural } from "@/lib/plural"
 import { absenceLengthDays, type AbsenceRange } from "@/lib/volunteer-absence"
@@ -186,7 +187,7 @@ export function signupAbsenceHits(days: readonly string[], ranges: readonly Abse
 
 // Where the absences are, named as the guide names it: the emails' button differs by email.
 const absencePlace = (organizationName?: string | null) =>
-  `dans la section «\u00a0Tes absences\u00a0» de ta page pour toutes tes inscriptions ${organizationName ? `chez ${organizationName}` : "auprès de l'organisation"}`
+  `dans la section «\u00a0Tes absences\u00a0» de ta page pour toutes tes inscriptions ${organizationName ? `chez ${organizationName}` : "auprès de cette association"}`
 
 const listFr = (parts: string[]) => (parts.length <= 1 ? parts.join("") : `${parts.slice(0, -1).join(", ")} et ${parts[parts.length - 1]}`)
 
@@ -213,7 +214,7 @@ function absenceFacts(hits: readonly SignupAbsenceHit[], waiting: boolean): stri
  */
 export function signupAbsenceParagraphs(groups: { held: readonly SignupAbsenceHit[]; waiting: readonly SignupAbsenceHit[] }, organizationName?: string | null): string[] {
   const out: string[] = []
-  if (groups.held.length > 0) out.push(`${absenceFacts(groups.held, false)} Si tu ne peux pas venir, retire-toi ou préviens ${organizationName || "l'organisation"}.`)
+  if (groups.held.length > 0) out.push(`${absenceFacts(groups.held, false)} Si tu ne peux pas venir, retire-toi ou préviens ${teamNameOf(organizationName)}.`)
   if (groups.waiting.length > 0) {
     const many = groups.waiting.reduce((n, h) => n + h.days.length, 0) > 1
     out.push(`${absenceFacts(groups.waiting, true)} Tant que ton absence dure, aucune place ne te sera proposée sur ${many ? "ces créneaux" : "ce créneau"}.`)

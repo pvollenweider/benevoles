@@ -134,7 +134,7 @@ Tu peux modifier tes réponses aussi longtemps que tu peux annuler un de tes cr�
 - **Refuser la place**, pour une place qui t'est proposée : elle passe à la personne suivante ;
 - **Retirer ma demande**, pour une demande sur un créneau sur validation.
 
-Pour une place confirmée ou une demande, la confirmation propose un champ facultatif « Un mot pour l'organisation ? » (300 caractères maximum) : un message comme « Paul peut me remplacer » est transmis par email à l'organisation et aux responsables du poste, mais n'est pas conservé une fois l'email envoyé. Pas besoin de te justifier.
+Pour une place confirmée ou une demande, la confirmation propose un champ facultatif « Un mot pour », suivi du nom de l'association (300 caractères maximum) : un message comme « Paul peut me remplacer » est transmis par email à l'organisation et aux responsables du poste, mais n'est pas conservé une fois l'email envoyé. Pas besoin de te justifier.
 
 Chaque annulation, retrait de demande, sortie de liste d'attente ou refus d'une place proposée t'est confirmé par email : ce qui a été fait, quand, et sur quel créneau. Si tu en fais plusieurs à la suite pour le même événement, tu reçois un seul email qui les liste toutes, quelques minutes après la dernière. Si ce n'était pas toi, réponds à cet email : ta réponse va à l'organisation, qui saura que quelqu'un d'autre utilise ton lien.
 
