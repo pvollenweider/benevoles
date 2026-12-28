@@ -5,16 +5,23 @@
 
 /**
  * The closing insurance paragraph of the default charter, per « Assurance RC fournie par
- * l'organisation ». A civil liability (RC) policy covers damage caused to third parties, never the
- * volunteer's own accidents: those stay with the volunteer's accident insurance either way, which is
- * why section 1 asks for it in both versions.
+ * l'organisation ». It must hold in Switzerland, France, Belgium and Canada, whose rules differ (in
+ * Belgium most organisations answer for the damage their volunteers cause, and must insure it): it
+ * says what the association provides and what to check, never who is liable by law, and names no
+ * national scheme. Whether the volunteer's own accidents are covered depends on the policy.
  */
 export const INSURANCE_CLAUSE_WITH_ORG_RC =
-  "L'organisation dispose d'une assurance responsabilité civile qui couvre les dommages causés à des tiers pendant les activités bénévoles. Les accidents dont la personne bénévole serait elle-même victime relèvent de sa propre assurance accidents."
+  "Notre assurance responsabilité civile couvre les dommages causés à d'autres personnes ou à leurs biens pendant les activités bénévoles. Elle ne couvre pas toujours les accidents dont tu serais toi-même victime\u00a0: vérifie que ta propre assurance les prend en charge, et pose-nous la question si tu as un doute."
 export const INSURANCE_CLAUSE_WITHOUT_ORG_RC =
+  "Nous ne fournissons pas d'assurance responsabilité civile pour ces activités. Avant de venir, vérifie que ta propre assurance couvre les dommages que tu pourrais causer à d'autres personnes ou à leurs biens, ainsi que tes propres accidents. Si tu as un doute, pose-nous la question."
+
+/** The paragraphs of the formal default text (until 2026-12), kept verbatim. */
+export const FORMAL_INSURANCE_CLAUSE_WITH_ORG_RC =
+  "L'organisation dispose d'une assurance responsabilité civile qui couvre les dommages causés à des tiers pendant les activités bénévoles. Les accidents dont la personne bénévole serait elle-même victime relèvent de sa propre assurance accidents."
+export const FORMAL_INSURANCE_CLAUSE_WITHOUT_ORG_RC =
   "L'organisation ne fournit pas d'assurance responsabilité civile pour ces activités : la personne bénévole répond elle-même auprès des tiers des dommages qu'elle causerait, et vérifie que son assurance RC privée la couvre."
 
-/** The same paragraphs as worded before this fix (the first said the RC covered the volunteer). */
+/** The paragraphs before those (the first wrongly said the RC covered the volunteer). */
 export const LEGACY_INSURANCE_CLAUSE_WITH_ORG_RC =
   "La personne bénévole sera couverte pendant toute la durée de sa présence par l'assurance responsabilité civile de l'organisation. Elle reste néanmoins responsable auprès des tiers de tout dommage qu'elle causerait personnellement."
 export const LEGACY_INSURANCE_CLAUSE_WITHOUT_ORG_RC =
@@ -24,7 +31,38 @@ export function insuranceClause(hasOrgInsurance: boolean): string {
   return hasOrgInsurance ? INSURANCE_CLAUSE_WITH_ORG_RC : INSURANCE_CLAUSE_WITHOUT_ORG_RC
 }
 
-function charterBody(accidentBullet: string, closing: string): string {
+/**
+ * The default text a volunteer reads, « tu » and « nous » like their other pages. « Nous » and not
+ * the association's name: the accepted text is hashed (#569), so a name in it would make a new
+ * version of the convention at every renaming. No-break spaces keep « » and ! on their word's line.
+ */
+function charterBody(closing: string): string {
+  return `Bienvenue dans l'équipe\u00a0!
+
+Voici sur quoi on se met d'accord entre toi et l'association qui organise l'événement («\u00a0nous\u00a0»).
+
+1. Ton engagement
+
+Tu donnes de ton temps librement, sans salaire.
+
+- Tu choisis tes créneaux selon tes disponibilités.
+- Si tu ne peux plus venir, tu nous préviens dès que possible.
+- Tu suis les consignes de sécurité.
+- Tu respectes toutes les personnes que tu rencontres, quels que soient leur origine, leur genre, leur orientation sexuelle ou leur identité.
+
+2. Notre engagement
+
+- Nous te donnons les informations et le matériel dont tu as besoin.
+- Nous veillons à ce que l'ambiance soit respectueuse et bienveillante.
+- Nous te remettons une attestation de bénévolat si tu la demandes.
+
+3. Les assurances
+
+${closing}`
+}
+
+/** The formal body used until 2026-12, only to recognise a saved default text. Never edit it. */
+function formalCharterBody(accidentBullet: string, closing: string): string {
   return `A été convenu que :
 
 1. Engagement bénévole
@@ -52,25 +90,31 @@ ${accidentBullet}
 ${closing}`
 }
 
-const ACCIDENT_BULLET = "- À disposer d'une couverture accidents personnelle adéquate (LAA ou assurance équivalente)."
+const FORMAL_ACCIDENT_BULLET = "- À disposer d'une couverture accidents personnelle adéquate (LAA ou assurance équivalente)."
 const LEGACY_ACCIDENT_BULLET = "- À s'assurer d'une couverture accidents personnelle adéquate (LAA)."
 
 export function buildVolunteerCharter({ hasOrgInsurance = true }: { hasOrgInsurance?: boolean } = {}): string {
-  return charterBody(ACCIDENT_BULLET, insuranceClause(hasOrgInsurance))
+  return charterBody(insuranceClause(hasOrgInsurance))
 }
 
 export const DEFAULT_VOLUNTEER_CHARTER = buildVolunteerCharter()
 
 /**
- * The default texts as they were before this fix, kept verbatim. An organization that saved one
- * without editing it is still « not customised »: toggling the switch or resetting gives it the
- * current wording. Never rewritten in the database, and past acceptances keep their exact text
- * through CharterVersion (#569).
+ * The former default texts, kept verbatim, oldest first. An organization that saved one without
+ * editing it is still « not customised »: toggling the switch or resetting gives it the current
+ * wording. Never rewritten in the database, and past acceptances keep their exact text through
+ * CharterVersion (#569).
  */
-export const LEGACY_DEFAULT_CHARTERS: Readonly<Record<"withOrgInsurance" | "withoutOrgInsurance", string>> = {
-  withOrgInsurance: charterBody(LEGACY_ACCIDENT_BULLET, LEGACY_INSURANCE_CLAUSE_WITH_ORG_RC),
-  withoutOrgInsurance: charterBody(LEGACY_ACCIDENT_BULLET, LEGACY_INSURANCE_CLAUSE_WITHOUT_ORG_RC),
-}
+export const LEGACY_DEFAULT_CHARTERS: ReadonlyArray<Readonly<Record<"withOrgInsurance" | "withoutOrgInsurance", string>>> = [
+  {
+    withOrgInsurance: formalCharterBody(LEGACY_ACCIDENT_BULLET, LEGACY_INSURANCE_CLAUSE_WITH_ORG_RC),
+    withoutOrgInsurance: formalCharterBody(LEGACY_ACCIDENT_BULLET, LEGACY_INSURANCE_CLAUSE_WITHOUT_ORG_RC),
+  },
+  {
+    withOrgInsurance: formalCharterBody(FORMAL_ACCIDENT_BULLET, FORMAL_INSURANCE_CLAUSE_WITH_ORG_RC),
+    withoutOrgInsurance: formalCharterBody(FORMAL_ACCIDENT_BULLET, FORMAL_INSURANCE_CLAUSE_WITHOUT_ORG_RC),
+  },
+]
 
 /** Same normalisation as charter-hash.ts (which can't be imported here: Node crypto). */
 function normalize(text: string): string {
@@ -85,8 +129,10 @@ export function matchDefaultCharter(text: string): { hasOrgInsurance: boolean; l
   const t = normalize(text)
   if (t === normalize(buildVolunteerCharter({ hasOrgInsurance: true }))) return { hasOrgInsurance: true, legacy: false }
   if (t === normalize(buildVolunteerCharter({ hasOrgInsurance: false }))) return { hasOrgInsurance: false, legacy: false }
-  if (t === normalize(LEGACY_DEFAULT_CHARTERS.withOrgInsurance)) return { hasOrgInsurance: true, legacy: true }
-  if (t === normalize(LEGACY_DEFAULT_CHARTERS.withoutOrgInsurance)) return { hasOrgInsurance: false, legacy: true }
+  for (const former of LEGACY_DEFAULT_CHARTERS) {
+    if (t === normalize(former.withOrgInsurance)) return { hasOrgInsurance: true, legacy: true }
+    if (t === normalize(former.withoutOrgInsurance)) return { hasOrgInsurance: false, legacy: true }
+  }
   return null
 }
 
@@ -107,6 +153,8 @@ export function charterTextAfterToggle(text: string, hasOrgInsurance: boolean): 
 const ALL_INSURANCE_CLAUSES = [
   INSURANCE_CLAUSE_WITH_ORG_RC,
   INSURANCE_CLAUSE_WITHOUT_ORG_RC,
+  FORMAL_INSURANCE_CLAUSE_WITH_ORG_RC,
+  FORMAL_INSURANCE_CLAUSE_WITHOUT_ORG_RC,
   LEGACY_INSURANCE_CLAUSE_WITH_ORG_RC,
   LEGACY_INSURANCE_CLAUSE_WITHOUT_ORG_RC,
 ]

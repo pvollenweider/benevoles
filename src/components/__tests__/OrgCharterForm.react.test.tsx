@@ -68,13 +68,13 @@ describe("OrgCharterForm insurance switch and the convention text", () => {
   })
 
   it("gives a saved old default the new wording when toggled", () => {
-    render(<OrgCharterForm initialCharter={LEGACY_DEFAULT_CHARTERS.withOrgInsurance} initialHasOrgInsurance={true} />)
+    render(<OrgCharterForm initialCharter={LEGACY_DEFAULT_CHARTERS[0].withOrgInsurance} initialHasOrgInsurance={true} />)
     fireEvent.click(insuranceSwitch())
     expect(textarea().value).toBe(WITHOUT)
   })
 
   it("resets an old default to the current default", () => {
-    render(<OrgCharterForm initialCharter={LEGACY_DEFAULT_CHARTERS.withoutOrgInsurance} initialHasOrgInsurance={false} />)
+    render(<OrgCharterForm initialCharter={LEGACY_DEFAULT_CHARTERS[0].withoutOrgInsurance} initialHasOrgInsurance={false} />)
     fireEvent.click(screen.getByRole("button", { name: "Réinitialiser la convention par défaut" }))
     expect(textarea().value).toBe(WITHOUT)
   })

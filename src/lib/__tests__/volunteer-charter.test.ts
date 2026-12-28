@@ -2,11 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, it, expect } from "vitest"
+import { hashCharterText } from "@/lib/charter-hash"
 import {
   buildVolunteerCharter,
   charterStatusLabel,
   charterTextAfterToggle,
   DEFAULT_VOLUNTEER_CHARTER,
+  FORMAL_INSURANCE_CLAUSE_WITH_ORG_RC,
+  FORMAL_INSURANCE_CLAUSE_WITHOUT_ORG_RC,
   INSURANCE_CLAUSE_WITH_ORG_RC,
   INSURANCE_CLAUSE_WITHOUT_ORG_RC,
   isCustomizedCharter,
@@ -21,11 +24,7 @@ import {
 
 const WITH = buildVolunteerCharter({ hasOrgInsurance: true })
 const WITHOUT = buildVolunteerCharter({ hasOrgInsurance: false })
-const LAA_BULLET = "- À disposer d'une couverture accidents personnelle adéquate (LAA ou assurance équivalente)."
-
-function occurrences(text: string, needle: string): number {
-  return text.split(needle).length - 1
-}
+const [OLDEST, FORMAL] = LEGACY_DEFAULT_CHARTERS
 
 // The product lets a volunteer withdraw at any time and notifies organizers (#559), so the
 // charter's "48 hours' notice" clause no longer matches the product (#569, owner decision
@@ -36,16 +35,22 @@ describe("buildVolunteerCharter", () => {
   })
 
   it("asks to warn as soon as possible instead", () => {
-    expect(DEFAULT_VOLUNTEER_CHARTER).toContain("dès que possible en cas de désistement")
+    expect(DEFAULT_VOLUNTEER_CHARTER).toContain("Si tu ne peux plus venir, tu nous préviens dès que possible.")
   })
 
-  // The accident bullet is the same whatever the switch: an RC policy never covers the
-  // volunteer's own accidents.
-  it("asks for personal accident cover exactly once in both versions, as the last bullet of section 1", () => {
+  // The rules differ between Switzerland, France, Belgium and Canada.
+  it("holds in every country: what to check, never who is liable, no national scheme", () => {
     for (const text of [WITH, WITHOUT]) {
-      expect(occurrences(text, LAA_BULLET)).toBe(1)
-      expect(text).toContain(`selon ses disponibilités,\n${LAA_BULLET}\n\n2. En outre`)
-      expect(text).not.toContain("À s'assurer d'une couverture accidents")
+      expect(text).toContain("ta propre assurance")
+      expect(text).toMatch(/pose-nous la question/)
+      expect(text).not.toMatch(/réponds|responsable d|LAA|AVS|CNESST|sécurité sociale|mutuelle/i)
+    }
+  })
+
+  it("speaks to the volunteer as « tu », and names no organisation (a renaming must not change the text)", () => {
+    for (const text of [WITH, WITHOUT]) {
+      expect(text).toContain("Voici sur quoi on se met d'accord entre toi et l'association qui organise l'événement («\u00a0nous\u00a0»).")
+      expect(text).not.toMatch(/l'organisation|personne bénévole|A été convenu|LAA|\bvous\b/i)
     }
   })
 
@@ -57,8 +62,8 @@ describe("buildVolunteerCharter", () => {
   })
 
   it("uses the owner-approved wording", () => {
-    expect(INSURANCE_CLAUSE_WITH_ORG_RC).toBe("L'organisation dispose d'une assurance responsabilité civile qui couvre les dommages causés à des tiers pendant les activités bénévoles. Les accidents dont la personne bénévole serait elle-même victime relèvent de sa propre assurance accidents.")
-    expect(INSURANCE_CLAUSE_WITHOUT_ORG_RC).toBe("L'organisation ne fournit pas d'assurance responsabilité civile pour ces activités : la personne bénévole répond elle-même auprès des tiers des dommages qu'elle causerait, et vérifie que son assurance RC privée la couvre.")
+    expect(INSURANCE_CLAUSE_WITH_ORG_RC).toBe("Notre assurance responsabilité civile couvre les dommages causés à d'autres personnes ou à leurs biens pendant les activités bénévoles. Elle ne couvre pas toujours les accidents dont tu serais toi-même victime\u00a0: vérifie que ta propre assurance les prend en charge, et pose-nous la question si tu as un doute.")
+    expect(INSURANCE_CLAUSE_WITHOUT_ORG_RC).toBe("Nous ne fournissons pas d'assurance responsabilité civile pour ces activités. Avant de venir, vérifie que ta propre assurance couvre les dommages que tu pourrais causer à d'autres personnes ou à leurs biens, ainsi que tes propres accidents. Si tu as un doute, pose-nous la question.")
   })
 
   // Regression: the « with insurance » version said the RC covered the volunteer.
@@ -82,7 +87,7 @@ describe("resolveCharterText", () => {
 
   it("is the organization's own text otherwise, a saved old default included (never rewritten)", () => {
     expect(resolveCharterText("Notre convention à nous", false)).toBe("Notre convention à nous")
-    expect(resolveCharterText(LEGACY_DEFAULT_CHARTERS.withOrgInsurance, false)).toBe(LEGACY_DEFAULT_CHARTERS.withOrgInsurance)
+    expect(resolveCharterText(OLDEST.withOrgInsurance, false)).toBe(OLDEST.withOrgInsurance)
   })
 })
 
@@ -94,21 +99,38 @@ describe("matchDefaultCharter", () => {
 
   // Organisations that saved the old default without editing it are not « customised ».
   it("recognises the old default texts, verbatim as they were before the fix", () => {
-    expect(LEGACY_DEFAULT_CHARTERS.withOrgInsurance).toContain(LEGACY_INSURANCE_CLAUSE_WITH_ORG_RC)
-    expect(LEGACY_DEFAULT_CHARTERS.withOrgInsurance).toContain("- À s'assurer d'une couverture accidents personnelle adéquate (LAA).")
-    expect(LEGACY_DEFAULT_CHARTERS.withoutOrgInsurance).toContain(LEGACY_INSURANCE_CLAUSE_WITHOUT_ORG_RC)
-    expect(matchDefaultCharter(LEGACY_DEFAULT_CHARTERS.withOrgInsurance)).toEqual({ hasOrgInsurance: true, legacy: true })
-    expect(matchDefaultCharter(LEGACY_DEFAULT_CHARTERS.withoutOrgInsurance)).toEqual({ hasOrgInsurance: false, legacy: true })
+    expect(OLDEST.withOrgInsurance).toContain(LEGACY_INSURANCE_CLAUSE_WITH_ORG_RC)
+    expect(OLDEST.withOrgInsurance).toContain("- À s'assurer d'une couverture accidents personnelle adéquate (LAA).")
+    expect(OLDEST.withoutOrgInsurance).toContain(LEGACY_INSURANCE_CLAUSE_WITHOUT_ORG_RC)
+    expect(matchDefaultCharter(OLDEST.withOrgInsurance)).toEqual({ hasOrgInsurance: true, legacy: true })
+    expect(matchDefaultCharter(OLDEST.withoutOrgInsurance)).toEqual({ hasOrgInsurance: false, legacy: true })
+  })
+
+  it("recognises the formal default texts of 2026 too", () => {
+    expect(matchDefaultCharter(FORMAL.withOrgInsurance)).toEqual({ hasOrgInsurance: true, legacy: true })
+    expect(matchDefaultCharter(FORMAL.withoutOrgInsurance)).toEqual({ hasOrgInsurance: false, legacy: true })
+    expect(charterTextAfterToggle(FORMAL.withOrgInsurance, true)).toEqual({ text: WITH, kept: false })
+  })
+
+  // The fingerprints recorded with real acceptances: a former text that moves by one character is
+  // no longer recognised.
+  it("keeps every former default to the character", () => {
+    expect([FORMAL.withOrgInsurance, FORMAL.withoutOrgInsurance, OLDEST.withOrgInsurance, OLDEST.withoutOrgInsurance].map(hashCharterText)).toEqual([
+      "5d44053bf790c1e917984b46f6f818e02cb525001f02bdefb32991cbb30a2e11",
+      "e0b0295f157bff2a5690efc42738e779db6bc51639388878c7072b665d63a2b4",
+      "241e171634d39aed15fce32fbf9606aae5a802453b850c0ebd9619d28343846d",
+      "999da9ec7256bf2f1433f642048f65fe3797ef199f46433dd5e36a54ebe3f77b",
+    ])
   })
 
   it("ignores line endings and surrounding blanks, but not a wording change", () => {
     expect(matchDefaultCharter(`\n${WITH.replace(/\n/g, "\r\n")}  \n`)).toEqual({ hasOrgInsurance: true, legacy: false })
-    expect(matchDefaultCharter(WITH.replace("bienveillant", "chaleureux"))).toBeNull()
+    expect(matchDefaultCharter(WITH.replace("bienveillante", "chaleureuse"))).toBeNull()
   })
 
   it("isCustomizedCharter is true only for a text that is none of the defaults", () => {
     expect(isCustomizedCharter(WITH)).toBe(false)
-    expect(isCustomizedCharter(LEGACY_DEFAULT_CHARTERS.withoutOrgInsurance)).toBe(false)
+    expect(isCustomizedCharter(OLDEST.withoutOrgInsurance)).toBe(false)
     expect(isCustomizedCharter("Notre charte")).toBe(true)
   })
 })
@@ -120,13 +142,13 @@ describe("charterTextAfterToggle", () => {
   })
 
   it("gives an old default the current wording", () => {
-    expect(charterTextAfterToggle(LEGACY_DEFAULT_CHARTERS.withOrgInsurance, false)).toEqual({ text: WITHOUT, kept: false })
-    expect(charterTextAfterToggle(LEGACY_DEFAULT_CHARTERS.withoutOrgInsurance, true)).toEqual({ text: WITH, kept: false })
+    expect(charterTextAfterToggle(OLDEST.withOrgInsurance, false)).toEqual({ text: WITHOUT, kept: false })
+    expect(charterTextAfterToggle(OLDEST.withoutOrgInsurance, true)).toEqual({ text: WITH, kept: false })
   })
 
   // Regression: toggling replaced a customised text with the default, losing unsaved edits.
   it("keeps a customised text untouched", () => {
-    const custom = WITH.replace("bienveillant", "chaleureux")
+    const custom = WITH.replace("bienveillante", "chaleureuse")
     expect(charterTextAfterToggle(custom, false)).toEqual({ text: custom, kept: true })
     expect(charterTextAfterToggle("Notre charte", true)).toEqual({ text: "Notre charte", kept: true })
   })
@@ -134,13 +156,13 @@ describe("charterTextAfterToggle", () => {
 
 describe("planInsuranceParagraphUpdate", () => {
   it("replaces just the current paragraph of the other version", () => {
-    const custom = WITH.replace("bienveillant", "chaleureux")
+    const custom = WITH.replace("bienveillante", "chaleureuse")
     const plan = planInsuranceParagraphUpdate(custom, false)
     expect(plan).toEqual({
       kind: "replace",
       removed: INSURANCE_CLAUSE_WITH_ORG_RC,
       added: INSURANCE_CLAUSE_WITHOUT_ORG_RC,
-      text: WITHOUT.replace("bienveillant", "chaleureux"),
+      text: WITHOUT.replace("bienveillante", "chaleureuse"),
     })
   })
 
@@ -149,6 +171,11 @@ describe("planInsuranceParagraphUpdate", () => {
     expect(planInsuranceParagraphUpdate(custom, true)).toMatchObject({ kind: "replace", removed: LEGACY_INSURANCE_CLAUSE_WITH_ORG_RC, text: `Notre charte.\n\n${INSURANCE_CLAUSE_WITH_ORG_RC}\n\nMerci !` })
     const old = `Notre charte.\n\n${LEGACY_INSURANCE_CLAUSE_WITHOUT_ORG_RC}`
     expect(planInsuranceParagraphUpdate(old, true)).toMatchObject({ kind: "replace", removed: LEGACY_INSURANCE_CLAUSE_WITHOUT_ORG_RC, text: `Notre charte.\n\n${INSURANCE_CLAUSE_WITH_ORG_RC}` })
+  })
+
+  it("replaces a formal paragraph of either version", () => {
+    expect(planInsuranceParagraphUpdate(`Notre charte.\n\n${FORMAL_INSURANCE_CLAUSE_WITH_ORG_RC}`, true)).toMatchObject({ kind: "replace", text: `Notre charte.\n\n${INSURANCE_CLAUSE_WITH_ORG_RC}` })
+    expect(planInsuranceParagraphUpdate(`Notre charte.\n\n${FORMAL_INSURANCE_CLAUSE_WITHOUT_ORG_RC}`, true)).toMatchObject({ kind: "replace", text: `Notre charte.\n\n${INSURANCE_CLAUSE_WITH_ORG_RC}` })
   })
 
   it("appends the paragraph at the end when the text has none", () => {
