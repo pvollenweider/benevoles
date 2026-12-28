@@ -37,16 +37,3 @@ DROP INDEX "CharterVersion_organizationId_idx";
 
 -- DropIndex
 DROP INDEX "RegistrationSeries_status_idx";
-
--- Chosen by no recorded query, and rewritten at every change of a registration.
--- DropIndex
-DROP INDEX "Registration_status_reminderJ2Sent_idx";
-
--- DropIndex
-DROP INDEX "Registration_status_reminderJ1Sent_idx";
-
--- DropIndex
-DROP INDEX "Registration_status_reminderDdSent_idx";
-
--- DropIndex
-DROP INDEX "Registration_waitingPosition_shiftId_idx";
