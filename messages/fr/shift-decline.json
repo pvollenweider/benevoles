@@ -1,0 +1,49 @@
+{
+  "tab": "Je ne peux pas",
+  "intro": "Tu ne peux pas venir sur ce créneau ? Confirme-le pour prévenir {organization}. Ta réponse ne vaut que pour ce créneau, qui ne te sera plus proposé par erreur.",
+  "submit": "Confirmer que je ne peux pas",
+  "submitting": "Envoi en cours…",
+  "done": "C'est noté. Tu as indiqué ne pas pouvoir prendre ce créneau. Ta réponse sera vue par {organization}, pour ce créneau seulement. Si tu changes d'avis, tu peux t'inscrire depuis ton lien : prendre le créneau retirera ta réponse.",
+  "views": {
+    "invalid": {
+      "title": "Ce lien ne fonctionne plus",
+      "text": "Vérifie l'adresse du lien reçu par email, ou réponds à cet email pour en demander un nouveau."
+    },
+    "deleted": {
+      "title": "Créneau introuvable",
+      "text": "Ce créneau n'existe plus : le planning a peut-être changé."
+    },
+    "cancelled": {
+      "title": "Créneau annulé",
+      "text": "Ce créneau a été annulé. Tu n'as rien à confirmer."
+    },
+    "full": {
+      "title": "Créneau complet",
+      "text": "Ce créneau est déjà complet. Tu n'as rien à confirmer."
+    },
+    "past": {
+      "title": "Créneau passé",
+      "text": "Ce créneau est passé. Tu n'as rien à confirmer."
+    },
+    "registered": {
+      "title": "Tu as déjà ce créneau",
+      "text": "Tu as déjà une inscription sur ce créneau. Rien à répondre : il est déjà à toi."
+    },
+    "declined": {
+      "title": "C'est déjà noté",
+      "text": "Tu as indiqué le {declinedOn} ne pas pouvoir prendre ce créneau. Ta réponse est vue par {organization}, pour ce créneau seulement."
+    }
+  },
+  "errors": {
+    "network": "La confirmation n'a pas pu être envoyée. Réessaie.",
+    "rate_limited": "Trop de tentatives.",
+    "link_gone": "Ce lien ne fonctionne plus.",
+    "org_unavailable": "Cet espace n'est pas disponible.",
+    "changed": "Ce créneau n'est plus disponible.",
+    "deleted": "Ce créneau n'existe plus.",
+    "cancelled": "Ce créneau a été annulé.",
+    "full": "Ce créneau est complet.",
+    "past": "Ce créneau est passé.",
+    "registered": "Tu as déjà une inscription sur ce créneau."
+  }
+}

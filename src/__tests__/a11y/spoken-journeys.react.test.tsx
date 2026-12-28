@@ -1,6 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
+import { textsIn } from "@/i18n/testing"
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
 import { useRef, useState } from "react"
@@ -19,7 +20,7 @@ import BlocklistManager from "@/components/super-admin/BlocklistManager"
 import AdminsManager from "@/components/admin/AdminsManager"
 import ImportModal from "@/components/admin/members/ImportModal"
 import TooManyAttemptsNotice from "@/components/public/TooManyAttemptsNotice"
-import { TOO_MANY_ATTEMPTS_PARAGRAPHS } from "@/lib/too-many-attempts"
+import { messagesFor } from "@/i18n/messages"
 import { useSubmit } from "@/lib/use-submit"
 import { startVirtualScreenReader, stopVirtualScreenReader, type VirtualScreenReader } from "./virtual-screen-reader"
 
@@ -325,7 +326,8 @@ describe("virtual screen reader — spoken journeys (#739)", () => {
   // « Réessaie dans une heure » on a page a personal link opens: present in the server HTML, read in
   // order like any page, a level-1 heading then its paragraphs; no live region speaks it again.
   it("reads « Réessaie dans une heure » as a level-1 heading, then its three paragraphs, with nothing live", async () => {
-    const view = render(<main><TooManyAttemptsNotice /></main>)
+    const { tooManyAttempts: tooMany } = messagesFor("fr").common
+    const view = render(<main><TooManyAttemptsNotice /></main>, { wrapper: textsIn("fr") })
     const reader = await startVirtualScreenReader(view.container)
 
     const heard: string[] = []
@@ -337,7 +339,7 @@ describe("virtual screen reader — spoken journeys (#739)", () => {
     const content = heard.filter((phrase) => !/^(end of )?(main|paragraph)$/.test(phrase))
     expect(content).toEqual([
       "heading, Réessaie dans une heure, level 1",
-      ...TOO_MANY_ATTEMPTS_PARAGRAPHS,
+      tooMany.what, tooMany.next, tooMany.urgent,
     ])
     await settle()
     const log = await reader.spokenPhraseLog()

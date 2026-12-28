@@ -3,8 +3,8 @@
 
 import type { Metadata } from "next"
 import Link from "next/link"
+import { getTranslations } from "next-intl/server"
 import { loadOrgPage } from "@/lib/org-personal-page-load"
-import { TOO_MANY_ATTEMPTS_TITLE } from "@/lib/too-many-attempts"
 import TooManyAttemptsNotice from "@/components/public/TooManyAttemptsNotice"
 import OrgUnavailableNotice from "@/components/public/OrgUnavailableNotice"
 import LinkRequestForm from "@/components/LinkRequestForm"
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ token: st
   const { token } = await params
   const loaded = await loadOrgPage(token)
   return {
-    title: loaded.state === "ok" ? `Toutes mes inscriptions – ${loaded.data.organization.name}` : loaded.state === "unavailable" ? "Espace indisponible" : loaded.state === "blocked" ? TOO_MANY_ATTEMPTS_TITLE : "Ce lien ne fonctionne pas",
+    title: loaded.state === "ok" ? `Toutes mes inscriptions – ${loaded.data.organization.name}` : loaded.state === "unavailable" ? "Espace indisponible" : loaded.state === "blocked" ? (await getTranslations("common.tooManyAttempts"))("title") : "Ce lien ne fonctionne pas",
     // A personal link is never indexed and never leaks its address through a referrer.
     robots: { index: false, follow: false },
     referrer: "no-referrer",

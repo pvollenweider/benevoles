@@ -6,10 +6,11 @@
 import { useId, useLayoutEffect, useRef, useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
 import Link from "next/link"
-import Untranslated from "@/i18n/Untranslated"
+import French from "@/i18n/French"
 import { frenchLang } from "@/i18n/locales"
+import { refusalOf, type Refusal } from "@/i18n/refusal"
 import { type WaitlistOfferPageState, type WaitlistOfferView as View } from "@/lib/waitlist-offer"
-import { isOrgUnavailable, orgUnavailableContact } from "@/lib/org-lifecycle"
+import { isOrgUnavailable, orgUnavailableContact, orgUnavailableCopy } from "@/lib/org-lifecycle"
 import { OrgUnavailableText } from "@/components/public/OrgUnavailableNotice"
 
 export type WaitlistOfferDetails = {
@@ -26,15 +27,8 @@ export type WaitlistOfferDetails = {
 }
 
 /** The server's refusals this page has its own text for; any other comes in French, and says so. */
-const ERROR_CODES = ["offer_gone", "offer_expired", "rate_limited"] as const
-type ErrorCode = (typeof ERROR_CODES)[number] | "network"
-type Refusal = { code: ErrorCode } | { french: string }
-
-const refusalOf = (data: { code?: string; error?: string }, fallback: ErrorCode): Refusal => {
-  const code = ERROR_CODES.find((c) => c === data.code)
-  if (code) return { code }
-  return data.error ? { french: data.error } : { code: fallback }
-}
+type ErrorCode = "offer_gone" | "offer_expired" | "rate_limited" | "network"
+const ERROR_CODES: readonly ErrorCode[] = ["offer_gone", "offer_expired", "rate_limited"]
 
 const LINK_CLASS = "inline-flex min-h-11 items-center text-sm font-medium text-blue-700 underline underline-offset-2 rounded hover:text-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 
@@ -47,13 +41,14 @@ export default function WaitlistOfferConfirm({ token, state, details, contact = 
   const id = useId()
   const t = useTranslations("waitlistOffer.page")
   const tError = useTranslations("waitlistOffer.errors")
+  const tUnavailable = useTranslations("orgUnavailable")
   const locale = useLocale()
   // Texts written by the organisation, and the refusals without a text of their own here.
   const fr = frenchLang(locale)
   const [view, setView] = useState<View>(state)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<Refusal | null>(null)
-  const [goneMessage, setGoneMessage] = useState<Refusal | null>(null)
+  const [error, setError] = useState<Refusal<ErrorCode> | null>(null)
+  const [goneMessage, setGoneMessage] = useState<Refusal<ErrorCode> | null>(null)
   const [contactAddress, setContactAddress] = useState(contact)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const initialView = useRef<View>(state)
@@ -82,10 +77,10 @@ export default function WaitlistOfferConfirm({ token, state, details, contact = 
         setView("unavailable")
       } else if (res.status === 404 || res.status === 410) {
         // The offer is gone (expired, already taken): the button could only fail again.
-        setGoneMessage(refusalOf(data, "offer_gone"))
+        setGoneMessage(refusalOf(data, ERROR_CODES, "offer_gone"))
         setView("gone")
       } else {
-        setError(refusalOf(data, "network"))
+        setError(refusalOf(data, ERROR_CODES, "network"))
       }
     } catch {
       setError({ code: "network" })
@@ -94,7 +89,7 @@ export default function WaitlistOfferConfirm({ token, state, details, contact = 
     }
   }
 
-  const refusalText = (r: Refusal) => ("code" in r ? tError(r.code) : <span lang={fr}>{r.french}</span>)
+  const refusalText = (r: Refusal<ErrorCode>) => ("code" in r ? tError(r.code) : <French locale={locale}>{r.french}</French>)
 
   const heading = (
     <h1 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 mb-2 outline-none break-words">
@@ -146,7 +141,7 @@ export default function WaitlistOfferConfirm({ token, state, details, contact = 
     return (
       <div className="text-center">
         {heading}
-        <Untranslated locale={locale}><OrgUnavailableText audience="volunteer" contact={contactAddress} /></Untranslated>
+        <OrgUnavailableText audience="volunteer" contact={contactAddress} copy={orgUnavailableCopy("volunteer", tUnavailable)} />
       </div>
     )
   }

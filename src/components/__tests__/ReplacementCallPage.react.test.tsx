@@ -4,6 +4,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { textsIn } from "@/i18n/testing"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import "@testing-library/jest-dom/vitest"
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
@@ -11,7 +12,7 @@ import ReplacementCallPage from "../public/ReplacementCallPage"
 import type { ReplacementDetails } from "@/lib/replacement-call"
 
 const details: ReplacementDetails = {
-  eventTitle: "Fête du village", poste: "Bar", day: "Samedi 4 juillet", time: "de 14h à 18h",
+  eventTitle: "Fête du village", poste: "Bar", day: "Samedi 4 juillet", hours: { start: "14h", end: "18h", nextDay: false },
   place: "Salle des fêtes", requiresApproval: false, convention: null,
 }
 const convention = { text: "Texte de la convention", hash: "h1" }
@@ -22,7 +23,7 @@ describe("ReplacementCallPage (#1927)", () => {
   beforeEach(() => { fetchMock.mockReset(); vi.stubGlobal("fetch", fetchMock) })
   afterEach(() => { cleanup(); vi.unstubAllGlobals() })
   const show = (over: Partial<ReplacementDetails> = {}, state: Parameters<typeof ReplacementCallPage>[0]["state"] = "open") =>
-    render(<ReplacementCallPage token="tok" state={state} details={{ ...details, ...over }} contact="asso@example.org" organizationName="Les Amis du Parc" siteContact={null} />)
+    render(<ReplacementCallPage token="tok" state={state} details={{ ...details, ...over }} contact="asso@example.org" organizationName="Les Amis du Parc" siteContact={null} />, { wrapper: textsIn("fr") })
   const h1 = (name: string) => screen.findByRole("heading", { level: 1, name })
   const sent = () => JSON.parse(fetchMock.mock.calls[0][1].body)
 
@@ -153,7 +154,7 @@ describe("ReplacementCallPage (#1927)", () => {
   })
 
   it("shows nothing of the event for a dead link", () => {
-    render(<ReplacementCallPage token="tok" state="gone" details={null} contact={null} organizationName={null} siteContact={null} />)
+    render(<ReplacementCallPage token="tok" state="gone" details={null} contact={null} organizationName={null} siteContact={null} />, { wrapper: textsIn("fr") })
     expect(screen.getByRole("heading", { level: 1, name: "Ce lien ne fonctionne plus" })).toBeInTheDocument()
     expect(screen.queryByRole("button")).toBeNull()
   })

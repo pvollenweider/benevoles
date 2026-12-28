@@ -12,7 +12,8 @@ import { replacementPageState, type ReplacementDetails, type ReplacementPageStat
 import { leaveReplacementPool } from "@/lib/replacement-pool-server"
 import { takeReplacementPlace, type ReplacementRefusal } from "@/lib/replacement-take-server"
 import { buildSignupNotifications } from "@/lib/signup-notifications"
-import { dayLabel, spokenTimeRange } from "@/lib/spoken-time"
+import { shiftHours } from "@/i18n/format"
+import { dayLabel } from "@/lib/spoken-time"
 import { orgTimeZone } from "@/lib/time-zone"
 import { hashToken } from "@/lib/token-hash"
 import { isTokenShaped } from "@/lib/token-path"
@@ -88,7 +89,7 @@ export async function loadReplacementCall(token: string, now: Date): Promise<Rep
       eventTitle: event.title,
       poste: shift.label && shift.label !== shift.roleName ? `${shift.roleName} (${shift.label})` : shift.roleName,
       day: dayLabel(shift.date.toISOString().slice(0, 10)),
-      time: spokenTimeRange(shift.startTime, shift.endTime),
+      hours: shiftHours(shift.startTime, shift.endTime),
       place: shift.place?.name ?? event.location,
       requiresApproval: shift.requiresApproval,
       convention: state === "open" ? conventionOf(link) : null,

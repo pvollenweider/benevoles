@@ -7,6 +7,7 @@
  * the registrations and queues the usual emails.
  */
 
+import { instantParts } from "@/i18n/format"
 import { randomBytes } from "node:crypto"
 import { prisma } from "@/lib/prisma"
 import { hashToken } from "@/lib/token-hash"
@@ -21,7 +22,7 @@ import { lockVolunteerRows, lockWorkloadShared, readWorkloadGate, checkDutyChang
 import { planPlacement } from "@/lib/registration-capacity"
 import { orgTimeZone } from "@/lib/time-zone"
 import { ORG_LIFECYCLE_SELECT, orgLinksOpen } from "@/lib/org-lifecycle"
-import { cancelledState, confirmationDeadlineLabel, confirmationIdentityLines, signupConfirmationDecision, signupConfirmationPageState, type SignupConfirmationPageState } from "@/lib/signup-confirmation"
+import { cancelledState, confirmationIdentity, signupConfirmationDecision, signupConfirmationPageState, type ConfirmationIdentity, type SignupConfirmationPageState } from "@/lib/signup-confirmation"
 import { applySignupRosterChoice } from "@/lib/roster-consent-write"
 import { isKnownMinor, signupNoticeVersion, signupRosterRefused } from "@/lib/shift-roster"
 import { clearShiftDeclines } from "@/lib/shift-decline-clear"
@@ -109,9 +110,9 @@ export type SignupConfirmationView = {
     eventSlug: string
     organizationName: string
     firstShifts: { label: string; roleName: string; date: Date; startTime: string; endTime: string; waitlist: boolean; requiresApproval: boolean }[]
-    deadline: string | null
-    identity: string[]
-    deadlineLabel: string | null
+    /** While the request waits; null otherwise. */
+    deadline: { day: string; time: string } | null
+    identity: ConfirmationIdentity | null
     counts: { active: number; requested: number; waiting: number } | null
   } | null
 }
@@ -144,9 +145,8 @@ export async function signupConfirmationView(token: string, now: Date = new Date
         .filter((s): s is NonNullable<typeof s> => !!s)
         .map((s) => ({ label: s.label, roleName: s.roleName, date: s.date, startTime: s.startTime, endTime: s.endTime, waitlist: row.waitlistShiftIds.includes(s.id), requiresApproval: s.requiresApproval })),
       // Only while it waits: once settled, the page no longer repeats personal data.
-      identity: state === "pending" ? confirmationIdentityLines(row) : [],
-      deadline: row.confirmedAt || row.cancelledAt ? null : row.expiresAt.toISOString(),
-      deadlineLabel: row.confirmedAt || row.cancelledAt ? null : confirmationDeadlineLabel(row.expiresAt, orgTimeZone(row.event.organization)),
+      identity: state === "pending" ? confirmationIdentity(row) : null,
+      deadline: row.confirmedAt || row.cancelledAt ? null : instantParts(row.expiresAt, orgTimeZone(row.event.organization)),
       counts: row.confirmedAt
         ? { active: row.resultActive ?? 0, requested: row.resultRequested ?? 0, waiting: row.resultWaiting ?? 0 }
         : null,

@@ -6,6 +6,7 @@ import { APP_VERSION } from "@/lib/app-version"
 import GitHubMark from "./GitHubMark"
 import { INSTANCE_OPERATOR_PATH, isHostedService, siteName, supportUrl } from "@/lib/site"
 import { apexHomeHref, apexHref } from "@/lib/apex-links"
+import french from "../../messages/fr/footer.json"
 
 /**
  * Footer links: underlined (grey links must not rely on colour alone), the underline quiet at
@@ -34,18 +35,21 @@ function onApex(links: readonly FooterLink[], apexBase: string | null): FooterLi
   return links.map((l) => (l.external ? l : { ...l, href: apexHref(l.href, apexBase) }))
 }
 
+/** The texts of the legal line, in the catalogue: the pages not converted yet read them in French (#648). */
+export type LegalFooterTexts = typeof french
+
 /** The hosted service's legal pages, or the instance's operator page elsewhere (#760). */
-function legalColumn(hosted: boolean = isHostedService()): FooterColumn {
+function legalColumn(hosted: boolean = isHostedService(), labels: LegalFooterTexts["legal"] = french.legal): FooterColumn {
   return {
     id: "legal",
     title: "Informations légales",
     links: hosted
       ? [
-          { href: "/legal/privacy", label: "Confidentialité" },
-          { href: "/legal/terms", label: "CGU" },
-          { href: "/accessibilite", label: "Accessibilité" },
+          { href: "/legal/privacy", label: labels.privacy },
+          { href: "/legal/terms", label: labels.terms },
+          { href: "/accessibilite", label: labels.accessibility },
         ]
-      : [{ href: INSTANCE_OPERATOR_PATH, label: "Exploitant de cette instance" }],
+      : [{ href: INSTANCE_OPERATOR_PATH, label: labels.operator }],
   }
 }
 
@@ -158,11 +162,11 @@ function FooterAnchor({ link }: { link: FooterLink }) {
  * src/components/public/site-container.ts), whose width it takes, so its edges line up with the
  * header and the content; `event` at `max-w-xl`, with `px-4` when the page has no container.
  */
-export default function PublicFooter({ variant = "event", site }: { variant?: "site" | "event" | "embed" | "legal"; site?: FooterSite }) {
+export default function PublicFooter({ variant = "event", site, legalTexts = french }: { variant?: "site" | "event" | "embed" | "legal"; site?: FooterSite; /** The `legal` variant's texts, in the page's language. */ legalTexts?: LegalFooterTexts }) {
   const apexBase = site?.apexBase ?? null
   const hosted = site?.hosted ?? isHostedService()
   if (variant === "embed") return <EmbedFooter apexBase={apexBase} name={site?.name ?? siteName()} hosted={hosted} />
-  if (variant === "legal") return <LegalFooter apexBase={apexBase} hosted={hosted} />
+  if (variant === "legal") return <LegalFooter apexBase={apexBase} hosted={hosted} texts={legalTexts} />
   const columns = variant === "site" ? footerSiteColumns() : footerEventColumns(apexBase, hosted)
   const width = variant === "site" ? "w-full" : "max-w-xl"
   return (
@@ -198,12 +202,12 @@ export default function PublicFooter({ variant = "event", site }: { variant?: "s
  * The short pages opened from an email (confirm a sign-up, take a freed place, stand in, « Je ne
  * peux pas »): the legal links only, on one quiet line, in the same tab.
  */
-function LegalFooter({ apexBase, hosted }: { apexBase: string | null; hosted: boolean }) {
+function LegalFooter({ apexBase, hosted, texts }: { apexBase: string | null; hosted: boolean; texts: LegalFooterTexts }) {
   return (
     <footer className="px-4 pb-6 text-xs text-gray-600">
-      <nav aria-label="Liens utiles">
+      <nav aria-label={texts.nav}>
         <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-          {onApex(legalColumn(hosted).links, apexBase).map((l) => (
+          {onApex(legalColumn(hosted, texts.legal).links, apexBase).map((l) => (
             <li key={l.href}><FooterAnchor link={l} /></li>
           ))}
         </ul>

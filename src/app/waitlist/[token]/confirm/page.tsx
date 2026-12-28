@@ -6,7 +6,6 @@ import { cache } from "react"
 import { NextIntlClientProvider } from "next-intl"
 import { getLocale, getMessages, getTranslations } from "next-intl/server"
 import { instantParts, shiftHours } from "@/i18n/format"
-import Untranslated from "@/i18n/Untranslated"
 import { dayLabel } from "@/lib/spoken-time"
 import { prisma } from "@/lib/prisma"
 import { registrationToken } from "@/lib/token-vault"
@@ -18,7 +17,7 @@ import EmailLinkPage from "@/components/public/EmailLinkPage"
 import WaitlistOfferConfirm, { type WaitlistOfferDetails } from "@/components/public/WaitlistOfferConfirm"
 import TooManyAttemptsNotice from "@/components/public/TooManyAttemptsNotice"
 import { guardTokenLookup, pageClient } from "@/lib/token-page-guard"
-import { TOO_MANY_ATTEMPTS, TOO_MANY_ATTEMPTS_TITLE } from "@/lib/too-many-attempts"
+import { TOO_MANY_ATTEMPTS } from "@/lib/too-many-attempts"
 
 export const dynamic = "force-dynamic"
 
@@ -47,6 +46,7 @@ const loadOffer = cache(async (token: string) => {
   const reg = guarded.value
   const state = waitlistOfferPageState(reg, new Date(), orgLinksOpen(reg?.event.organization))
   const t = await getTranslations("waitlistOffer.page")
+  const tCommon = await getTranslations("common")
   const hours = reg && shiftHours(reg.shift.startTime, reg.shift.endTime)
   const details: WaitlistOfferDetails | null = reg && hours && state === "offered"
     ? {
@@ -54,7 +54,7 @@ const loadOffer = cache(async (token: string) => {
         shiftLabel: reg.shift.label,
         // Shift dates are calendar days at midnight UTC.
         day: dayLabel(reg.shift.date.toISOString().slice(0, 10)),
-        time: t(hours.nextDay ? "timeRangeNextDay" : "timeRange", { start: hours.start, end: hours.end }),
+        time: tCommon(hours.nextDay ? "timeRangeNextDay" : "timeRange", { start: hours.start, end: hours.end }),
         deadline: reg.waitingExpiresAt ? t("deadline", instantParts(reg.waitingExpiresAt, orgTimeZone(reg.event.organization))) : null,
         requiresApproval: reg.shift.requiresApproval,
       }
@@ -65,8 +65,10 @@ const loadOffer = cache(async (token: string) => {
 export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
   const { token } = await params
   const { state } = await loadOffer(token)
-  const t = await getTranslations("waitlistOffer.page.views")
-  return { title: state === TOO_MANY_ATTEMPTS ? TOO_MANY_ATTEMPTS_TITLE : t(`${state}.tab`), robots: { index: false, follow: false } }
+  const title = state === TOO_MANY_ATTEMPTS
+    ? (await getTranslations("common.tooManyAttempts"))("title")
+    : (await getTranslations("waitlistOffer.page.views"))(`${state}.tab`)
+  return { title, robots: { index: false, follow: false } }
 }
 
 /**
@@ -79,13 +81,13 @@ export default async function WaitlistConfirmPage({ params }: { params: Promise<
   const { state, details } = await loadOffer(token)
   const locale = await getLocale()
   // Only this page's texts reach the browser.
-  const { waitlistOffer } = await getMessages()
+  const { waitlistOffer, orgUnavailable } = await getMessages()
   return (
-    <EmailLinkPage locale={locale}>
+    <EmailLinkPage>
       {state === TOO_MANY_ATTEMPTS
-        ? <Untranslated locale={locale}><TooManyAttemptsNotice /></Untranslated>
+        ? <TooManyAttemptsNotice />
         : (
-          <NextIntlClientProvider locale={locale} messages={{ waitlistOffer }}>
+          <NextIntlClientProvider locale={locale} messages={{ waitlistOffer, orgUnavailable }}>
             <WaitlistOfferConfirm token={token} state={state} details={details} contact={contactEmail()} />
           </NextIntlClientProvider>
         )}

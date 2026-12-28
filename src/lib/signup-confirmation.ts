@@ -3,11 +3,9 @@
 
 /**
  * A public sign-up waiting for its email address to be proven (#1253). Pure: the delay, the state
- * shown by the link, and the words of the confirmation page and of the result page. Server code
+ * shown by the link, and the words of the result page. Server code
  * (`src/lib/signup-confirmation-server.ts`) does the database work.
  */
-
-import { TOO_MANY_ATTEMPTS, TOO_MANY_ATTEMPTS_TITLE, type TooManyAttemptsState } from "./too-many-attempts"
 
 /** How long a provisional reservation stays, like a waitlist offer (#946). */
 export const SIGNUP_CONFIRMATION_HOURS = 24
@@ -163,23 +161,10 @@ export function signupConfirmationDecision(
  * this name and phone into the member's profile (the click proves the address), so the person
  * sees them before clicking: a request typed by someone else with their address is recognisable.
  */
-export function confirmationIdentityLines(input: { firstName: string; lastName: string; phone: string | null }): string[] {
-  const name = `${input.firstName} ${input.lastName}`.replace(/\s+/g, " ").trim()
-  const phone = input.phone?.trim()
-  return [name ? `Nom : ${name}` : null, phone ? `Téléphone : ${phone}` : null].filter((l): l is string => l !== null)
+export function confirmationIdentity(input: { firstName: string; lastName: string; phone: string | null }): ConfirmationIdentity {
+  return { name: `${input.firstName} ${input.lastName}`.replace(/\s+/g, " ").trim() || null, phone: input.phone?.trim() || null }
 }
-
-/** The browser tab title per state (WCAG 2.4.2): set by generateMetadata, then by the page. */
-export const SIGNUP_CONFIRMATION_PAGE_TITLES: Record<SignupConfirmationPageState | TooManyAttemptsState, string> = {
-  pending: "Confirme ton inscription",
-  confirmed: "Inscription confirmée",
-  expired: "Lien expiré",
-  replaced: "Demande remplacée",
-  cancelled: "Demande annulée",
-  invalid: "Ce lien ne fonctionne plus",
-  unavailable: "Espace indisponible",
-  [TOO_MANY_ATTEMPTS]: TOO_MANY_ATTEMPTS_TITLE,
-}
+export type ConfirmationIdentity = { name: string | null; phone: string | null }
 
 /** What the result page says after a sign-up waiting for its email confirmation (#1253). */
 export function confirmationRequestNotice(input: { held: number; waiting: number; deadline: string | null }): { heading: string; text: string; deadline: string | null; waitlist: string | null } {

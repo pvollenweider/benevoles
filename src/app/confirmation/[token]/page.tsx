@@ -3,10 +3,11 @@
 
 import type { Metadata } from "next"
 import { cache } from "react"
+import { NextIntlClientProvider } from "next-intl"
+import { getLocale, getMessages, getTranslations } from "next-intl/server"
 import EmailLinkPage from "@/components/public/EmailLinkPage"
 import SignupEmailConfirmation from "@/components/public/SignupEmailConfirmation"
 import { signupConfirmationView } from "@/lib/signup-confirmation-server"
-import { SIGNUP_CONFIRMATION_PAGE_TITLES } from "@/lib/signup-confirmation"
 import TooManyAttemptsNotice from "@/components/public/TooManyAttemptsNotice"
 import { guardTokenLookup, pageClient } from "@/lib/token-page-guard"
 import { TOO_MANY_ATTEMPTS } from "@/lib/too-many-attempts"
@@ -28,7 +29,10 @@ const loadConfirmation = cache(async (token: string) => {
 export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
   const { token } = await params
   const { state } = await loadConfirmation(token)
-  return { title: SIGNUP_CONFIRMATION_PAGE_TITLES[state], robots: { index: false, follow: false } }
+  const title = state === TOO_MANY_ATTEMPTS
+    ? (await getTranslations("common.tooManyAttempts"))("title")
+    : (await getTranslations("signupConfirmation.tabs"))(state)
+  return { title, robots: { index: false, follow: false } }
 }
 
 /**
@@ -39,16 +43,25 @@ export async function generateMetadata({ params }: { params: Promise<{ token: st
 export default async function SignupEmailConfirmationPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params
   const { state, details } = await loadConfirmation(token)
+  const locale = await getLocale()
+  // Only this page's texts reach the browser.
+  const { common, signupConfirmation } = await getMessages()
   return (
     <EmailLinkPage>
-      {state === TOO_MANY_ATTEMPTS ? <TooManyAttemptsNotice /> : <SignupEmailConfirmation
-        token={token}
-        state={state}
-        details={details ? {
-          ...details,
-          firstShifts: details.firstShifts.map((s) => ({ ...s, date: s.date.toISOString().slice(0, 10) })),
-        } : null}
-      />}
+      {state === TOO_MANY_ATTEMPTS
+        ? <TooManyAttemptsNotice />
+        : (
+          <NextIntlClientProvider locale={locale} messages={{ common, signupConfirmation }}>
+            <SignupEmailConfirmation
+              token={token}
+              state={state}
+              details={details ? {
+                ...details,
+                firstShifts: details.firstShifts.map((s) => ({ ...s, date: s.date.toISOString().slice(0, 10) })),
+              } : null}
+            />
+          </NextIntlClientProvider>
+        )}
     </EmailLinkPage>
   )
 }
