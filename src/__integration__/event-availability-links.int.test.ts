@@ -148,7 +148,9 @@ describe.skipIf(!url)("availability links (#1146)", () => {
     const token = await tokenOf(alice)
     await prisma.event.update({ where: { id: eventId }, data: { availabilityDeadline: new Date(Date.now() - 60_000) } })
     expect((await (await linkGet(token)).json()).open).toBe(false)
-    expect((await linkPut(token, { days: [{ date: "2099-07-12", ranges: [] }] })).status).toBe(409)
+    const late = await linkPut(token, { days: [{ date: "2099-07-12", ranges: [] }] })
+    expect(late.status).toBe(409)
+    expect((await late.json()).code).toBe("deadline_passed")
     const { PUT } = await import("@/app/api/admin/events/[id]/availability/[volunteerId]/route")
     const corrected = await PUT(request(`/api/admin/events/${eventId}/availability/${alice}`, "PUT", { days: [{ date: "2099-07-12", ranges: [{ start: "08:00", end: "12:00" }] }] }), { params: Promise.resolve({ id: eventId, volunteerId: alice }) })
     expect(corrected.status).toBe(200)
@@ -156,6 +158,13 @@ describe.skipIf(!url)("availability links (#1146)", () => {
     // Reopened with a later deadline.
     expect((await mode({ deadline: "2099-07-05T12:00" })).status).toBe(200)
     expect((await (await linkGet(token)).json()).open).toBe(true)
+    // A refusal gives its code and raw values: the page writes the sentence (#648).
+    const overlap = await linkPut(token, { days: [{ date: "2099-07-11", ranges: [{ start: "09:00", end: "12:00" }, { start: "11:00", end: "14:00" }] }] })
+    expect(overlap.status).toBe(400)
+    expect(await overlap.json()).toMatchObject({
+      code: "overlap", at: { date: "2099-07-11", range: 1, field: "start" },
+      details: { first: { date: "2099-07-11", startTime: "09:00", endTime: "12:00" }, second: { date: "2099-07-11", startTime: "11:00", endTime: "14:00" } },
+    })
   })
 
   it("renews the link on an address correction and sends the new one to the new address", async () => {
@@ -219,7 +228,7 @@ describe.skipIf(!url)("availability links (#1146)", () => {
       site.slug = null
     }
     // Off the organisation's site: the same answer as before, without a name.
-    expect(await (await linkGet("abcdefghijklmnopqrstuvwx")).json()).toEqual({ error: "Lien introuvable ou plus valable." })
+    expect(await (await linkGet("abcdefghijklmnopqrstuvwx")).json()).toEqual({ code: "not_found", error: "Lien introuvable ou plus valable." })
   })
 
   it("never lets one organisation read or ask on another's event", async () => {
