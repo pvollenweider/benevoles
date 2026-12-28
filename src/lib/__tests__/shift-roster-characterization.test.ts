@@ -169,10 +169,9 @@ describe("shift roster characterization (#1068)", () => {
     const choices: (StoredRosterChoice | null)[] = [null]
     for (const status of ["visible", "pending", "hidden"] as const) for (const noticeVersion of [V1, V2, "x"]) choices.push({ status, noticeVersion })
     const states = choices.flatMap((c) => [false, true].map((minor) => ({ c, minor, state: fn("viewerState")(c, minor) })))
-    const texts = ["visible", "visible_confirmed", "pending", "hidden", "minor"].flatMap((s) =>
-      [null, "Aline M.", "Léa F.", "Solo"].map((n) => ({ s, n, text: fn("rosterChoiceText")(s, n), state: s === "minor" ? null : fn("rosterStateText")(s, n) })))
+    const saved = ["visible", "visible_confirmed", "pending", "hidden", "minor"].map((s) => ({ s, checked: fn("savedVisibility")(s) }))
     const done = ["show", "hide", "widen"].map((a) => fn("rosterDoneText")(a))
-    expect({ states, texts, done }).toMatchSnapshot()
+    expect({ states, saved, done }).toMatchSnapshot()
   })
 
   it("names, counts and the shift's sentence, printed and spoken", () => {

@@ -34,10 +34,10 @@ async function store(tx: Tx, eventId: string, volunteerId: string, choice: Store
 }
 
 /** After a public sign-up, in its transaction: see rosterAfterSignup. Null when nothing changed. */
-export async function applySignupRosterChoice(tx: Tx, input: { eventId: string; volunteerId: string; requested: boolean; verified: boolean; minor: boolean; noticeVersion: string; now: Date }): Promise<RosterChange | null> {
+export async function applySignupRosterChoice(tx: Tx, input: { eventId: string; volunteerId: string; requested: boolean; refused?: boolean; verified: boolean; minor: boolean; noticeVersion: string; now: Date }): Promise<RosterChange | null> {
   const { eventId, volunteerId, verified, now } = input
   const stored = await storedRosterChoice(tx, eventId, volunteerId)
-  const next = rosterAfterSignup({ stored, requested: input.requested, verified, minor: input.minor, noticeVersion: input.noticeVersion })
+  const next = rosterAfterSignup({ stored, requested: input.requested, refused: input.refused, verified, minor: input.minor, noticeVersion: input.noticeVersion })
   if (!next) return null
   await store(tx, eventId, volunteerId, next, verified ? "signup_verified" : "signup", now)
   return { from: stored, to: next }

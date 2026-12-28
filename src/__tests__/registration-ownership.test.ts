@@ -469,6 +469,25 @@ describe("POST /api/public/registrations — shift roster choice (#1068)", () =>
     }
   })
 
+  it("« anonyme » hides a returning volunteer's name, but only suspends it without proof of the address", async () => {
+    m.volFindFirst.mockResolvedValue(victim)
+    m.inviteFindFirst.mockResolvedValue({ id: "inv-1" })
+    m.rosterFindUnique.mockResolvedValue({ status: "visible", noticeVersion: "2026-10-21.2" })
+    const { POST } = await import("@/app/api/public/registrations/route")
+    await withRosterEvent(true)
+    await POST(post({ inviteToken: "inv-tok", rosterNameVisible: false, rosterNoticeVersion: "2026-12-28" }))
+    expect(stored()).toEqual(["hidden"])
+    m.rosterUpsert.mockReset()
+    await withRosterEvent(true)
+    await POST(post({ rosterNameVisible: false, rosterNoticeVersion: "2026-12-28" }))
+    expect(stored()).toEqual(["pending"])
+    // An older page's unticked box is no answer.
+    m.rosterUpsert.mockReset()
+    await withRosterEvent(true)
+    await POST(post({ inviteToken: "inv-tok", rosterNameVisible: false, rosterNoticeVersion: "2026-10-21.2" }))
+    expect(m.rosterUpsert).not.toHaveBeenCalled()
+  })
+
   it("a sign-up without a new choice never widens a first-text acceptance", async () => {
     m.volFindFirst.mockResolvedValue(victim)
     m.inviteFindFirst.mockResolvedValue({ id: "inv-1" })

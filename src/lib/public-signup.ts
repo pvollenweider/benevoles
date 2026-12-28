@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { minimumAgeText, shiftsTooYoungFor } from "./utils"
+import { ROSTER_CHOICE_MISSING } from "./shift-roster-text"
 import { shiftsClash } from "./shift-overlap"
 import { shiftsOverlap } from "./utils"
 import { tooLongSignupField } from "./signup-limits"
@@ -315,6 +316,7 @@ const MISSING_FIELD: Record<string, string> = {
   "reg-email": "Indique ton adresse email.",
   "reg-phone": "Indique ton numéro de téléphone.",
   "reg-birthdate": "Indique ta date de naissance.",
+  "reg-visibility-name": ROSTER_CHOICE_MISSING,
 }
 
 /** A field's label as a name to quote: without the required mark or the « (facultatif) » note. */

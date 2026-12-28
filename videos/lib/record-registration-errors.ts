@@ -13,6 +13,7 @@ import { loadManifest, type AudioMetadata } from "./manifest"
 import { prepareRegistrationErrorFixture, registrationErrorFixtureIp } from "./prepare-registration-error-fixture"
 import type { Cue } from "./sentence-timing"
 import { surnameOf } from "./fixture-names"
+import { chooseOwnName } from "./visibility"
 
 const eventId = "video-errors-event", publicPath = "/atelier-inscription?org=formation-erreurs"
 function database() { return new PrismaClient({ adapter: pgAdapter(process.env.DATABASE_URL) }) }
@@ -63,6 +64,7 @@ export async function recordRegistrationErrors(options: { page: Page; base: stri
     const agree = async () => {
       await tap(page, page.locator("label").filter({ hasText: "J'ai lu et j'accepte" }).getByRole("checkbox"))
       await tap(page, page.locator("label").filter({ hasText: "J'accepte que l'association" }).getByRole("checkbox"))
+      await chooseOwnName(page)
     }
     const form = async (role: string, name: string, email: string, token?: string, beforeConsent?: () => Promise<void>, beforeSelect?: () => Promise<void>) => {
       // Autre appareil : chaque persona ouvre son formulaire sans contact mémorisé.

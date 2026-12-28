@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test"
 import { createPublicEvent, randomIp } from "./helpers/public-signup"
+import { chooseAnonymous } from "./helpers/visibility"
 
 // #1707: the confirmation page is reached without a full page load. Read by VoiceOver, the arrival
 // said only the site's name: the tab title stayed the site's, and focus stayed on the body. The
@@ -18,6 +19,7 @@ test("after the sign-up, the tab title and the focused heading say the outcome",
   await page.getByLabel(/^Email/).fill(`aline.dubois.${stamp}@example.org`)
   await page.getByRole("checkbox", { name: /convention des bénévoles/ }).check()
   await page.getByRole("checkbox", { name: /utilise mes données/ }).check()
+  await chooseAnonymous(page)
   await page.getByRole("button", { name: "Confirmer mon inscription" }).click()
 
   const heading = page.getByRole("heading", { level: 1 })

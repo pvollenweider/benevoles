@@ -75,13 +75,13 @@ import PublicFooter, { type FooterSite } from "@/components/PublicFooter"
 import SkipLink, { MAIN_CONTENT_ID } from "@/components/admin/SkipLink"
 import { isVolunteerConventionAsked, resolveCharterText } from "@/lib/volunteer-charter"
 import {
-  ROSTER_NOTICE_VERSION, ROSTER_QUERY_PARAM, eventPageRosterViewer, signupRosterBox, type ShiftRosterEntry,
+  ROSTER_NOTICE_VERSION, ROSTER_QUERY_PARAM, eventPageRosterViewer, signupRosterBox, type RosterVisibility, type ShiftRosterEntry,
 } from "@/lib/shift-roster"
 import {
-  rosterMinorText, rosterSignupHint, rosterSignupLabel, rosterSwitchExplain, ROSTER_SWITCH_FAILURE, ROSTER_SWITCH_LABEL,
+  rosterDisplayName, rosterMinorText, rosterSwitchExplain, ROSTER_SWITCH_FAILURE, ROSTER_SWITCH_LABEL,
   ROSTER_SWITCH_LOADED, ROSTER_SWITCH_UNAVAILABLE, ROSTER_DOC_LINKS, ROSTER_DOC_TOPIC,
 } from "@/lib/shift-roster-text"
-import { RosterName } from "@/components/public/RosterName"
+import RosterVisibilityChoice from "@/components/public/RosterVisibilityChoice"
 import Switch from "@/components/public/Switch"
 import DocMoreLink from "@/components/DocMoreLink"
 import { SECTION_DOC_LINKS, docHref } from "@/lib/help-links"
@@ -383,8 +383,8 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   // « Quitter la session » removes itself: the focus lands on the title instead of the body.
   const titleRef = useRef<HTMLHeadingElement>(null)
   const [charterAccepted, setCharterAccepted] = useState(false)
-  // The shift roster's optional box (#1068): unticked by default, never required.
-  const [rosterNameVisible, setRosterNameVisible] = useState(false)
+  // The shift roster's « Visibilité » (#1068): nothing chosen beforehand, an answer is required.
+  const [rosterVisibility, setRosterVisibility] = useState<RosterVisibility | null>(null)
   // « Venir chaque mardi » (#1921): the rule and slot keys ticked, unticked by default.
   const [seriesChecked, setSeriesChecked] = useState<Set<string>>(new Set())
   // « Voir qui est inscrit » (#1068): off on load (on with `?inscrits=1`, a display preference
@@ -537,8 +537,8 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     [...others, nativeError?.field === id && `${id}-error`].filter(Boolean).join(" ") || undefined
 
   // The shift roster's box (#1068): shown when the event has the roster, replaced by a sentence
-  // when the birth date asked for an age-gated shift says under 18.
-  const rosterBox = signupRosterBox(!!event?.shiftRosterEnabled, ageGatedSelectedShifts.length > 0 ? form.birthDate : "", event?.startDate ?? "")
+  // when the birth date asked (age-gated shift, minors protected) says under 18.
+  const rosterBox = signupRosterBox(!!event?.shiftRosterEnabled, asksBirthDate ? form.birthDate : "", event?.startDate ?? "")
 
   const conflictingShiftIds = useMemo(
     () => (event ? computeConflictingShiftIds(event.shifts, selectedShifts, myShiftIds, event.overlapsAllowed) : new Set<string>()),
@@ -843,10 +843,9 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
           birthDate: birthDateToSend(asksBirthDate, form.birthDate),
           // Proof of acceptance (#569): validateSignup already refused to get here without it.
           charterAccepted,
-          // Only while the box is shown: never for a minor, nor once hidden by a birth date.
-          rosterNameVisible: rosterBox === "box" && rosterNameVisible,
-          // The text the box showed (#1068): its audience is the one stored with the choice.
-          rosterNoticeVersion: ROSTER_NOTICE_VERSION,
+          // Only while the choice is shown: never for a minor, nor once hidden by a birth date. The
+          // version is the text's (#1068): it says « anonyme » is an answer, not a box left unticked.
+          ...(rosterBox === "choice" ? { rosterNameVisible: rosterVisibility === "name", rosterNoticeVersion: ROSTER_NOTICE_VERSION } : {}),
           // « Venir chaque mardi » (#1921): the first selected date of each rule ticked.
           ...(seriesShiftIds.length > 0 ? { seriesShiftIds } : {}),
           // Only the questions asked (#1140): the server would ignore the others anyway.
@@ -932,6 +931,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     setSessionToken(null)
     setSelectedShifts(new Set())
     setForm(EMPTY_SIGNUP_FORM)
+    setRosterVisibility(null)
     setAnswers({})
     setQuestionErrors(new Map())
     requestAnimationFrame(() => titleRef.current?.focus())
@@ -954,6 +954,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     forgetRememberedContact()
     setUsedRemembered(false)
     setForm((f) => ({ ...f, firstName: "", lastName: "", email: "", phone: "" }))
+    setRosterVisibility(null)
     announce(setActionNotice, "Coordonnées effacées de cet appareil.")
     requestAnimationFrame(() => document.getElementById("reg-firstname")?.focus())
   }
@@ -1750,6 +1751,21 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                     className="w-full border border-gray-500 rounded-xl px-3 py-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500 resize-none"
                   />
                 </div>
+                {/* Shift roster (#1068): by name or « anonyme », to choose (none beforehand), above the
+                    boxes to accept, never one of them. A minor's birth date replaces it with a
+                    sentence (not a live region: it changes while typing in the date field). */}
+                {rosterBox === "choice" && (
+                  <RosterVisibilityChoice
+                    id="reg-visibility"
+                    value={rosterVisibility}
+                    onChange={(v) => { setRosterVisibility(v); fieldChanged("reg-visibility-name") }}
+                    displayName={form.firstName.trim() && form.lastName.trim() ? rosterDisplayName(form.firstName, form.lastName) : null}
+                    docHref={ROSTER_DOC_LINKS.signup}
+                    error={nativeError?.field === "reg-visibility-name" ? nativeError.message : null}
+                    required
+                  />
+                )}
+                {rosterBox === "minor" && <p className="text-sm text-gray-600">{rosterMinorText(word)}</p>}
                 {/* No convention asked (#1468): only the data consent remains, and no modal is reachable. */}
                 {conventionAsked && (
                   // Not one <label> around it all: the button inside would take the sentence as its
@@ -1812,38 +1828,6 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                     Mes droits et combien de temps mes données sont gardées<span className="sr-only"> (ouvre dans un nouvel onglet)</span>
                   </Link>
                 </p>
-
-                {/* Shift roster (#1068): a separate, optional choice, unticked; never part of the
-                    required boxes above. A minor's birth date replaces it with a sentence (not a
-                    live region: it changes while typing in the date field). */}
-                {rosterBox && (
-                  <div>
-                    {rosterBox === "box" ? (
-                      <>
-                        <label className="flex items-start gap-3 cursor-pointer">
-                          <input
-                            id="reg-roster"
-                            type="checkbox"
-                            checked={rosterNameVisible}
-                            aria-describedby="reg-roster-hint"
-                            onChange={(e) => setRosterNameVisible(e.target.checked)}
-                            className="mt-0.5 h-4 w-4 rounded border-gray-500 text-blue-600"
-                          />
-                          <span className="text-sm text-gray-600">{(() => {
-                            // « Aline M. » spoken « Aline, initiale M » (not « Monsieur »).
-                            const [before, after] = rosterSignupLabel(word).split("Aline M.")
-                            return after === undefined ? rosterSignupLabel(word) : <>{before}<RosterName name="Aline M." />{after}</>
-                          })()}</span>
-                        </label>
-                        <p id="reg-roster-hint" className="pl-7 mt-1 text-xs text-gray-600">{rosterSignupHint(word)}</p>
-                        {/* Outside the hint: the box's description must not read the link. */}
-                        <p className="pl-7 text-xs"><DocMoreLink href={ROSTER_DOC_LINKS.signup} about={ROSTER_DOC_TOPIC} /></p>
-                      </>
-                    ) : (
-                      <p className="text-sm text-gray-600">{rosterMinorText(word)}</p>
-                    )}
-                  </div>
-                )}
 
                 {error && (
                   <div id="signup-error" role="alert" className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700">

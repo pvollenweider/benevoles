@@ -23,7 +23,7 @@ import { orgTimeZone } from "@/lib/time-zone"
 import { ORG_LIFECYCLE_SELECT, orgLinksOpen } from "@/lib/org-lifecycle"
 import { cancelledState, confirmationDeadlineLabel, confirmationIdentityLines, signupConfirmationDecision, signupConfirmationPageState, type SignupConfirmationPageState } from "@/lib/signup-confirmation"
 import { applySignupRosterChoice } from "@/lib/roster-consent-write"
-import { isKnownMinor, signupNoticeVersion } from "@/lib/shift-roster"
+import { isKnownMinor, signupNoticeVersion, signupRosterRefused } from "@/lib/shift-roster"
 import { clearShiftDeclines } from "@/lib/shift-decline-clear"
 import { answerConditionProblems, reservedAnswerConditions } from "@/lib/role-answer"
 import { activatePendingSeries, produceConfirmedSeries, stopPendingSeries } from "@/lib/registration-series-signup"
@@ -386,6 +386,7 @@ export async function confirmSignupConfirmation(token: string, now: Date = new D
         eventId: current.eventId,
         volunteerId: current.volunteerId,
         requested: current.event.shiftRosterEnabled && current.rosterNameVisible,
+        refused: current.event.shiftRosterEnabled && signupRosterRefused(current.rosterNameVisible, current.rosterNoticeVersion),
         verified: true,
         minor: isKnownMinor(current.birthDate, current.event.startDate),
         noticeVersion: signupNoticeVersion(current.rosterNoticeVersion ?? undefined),

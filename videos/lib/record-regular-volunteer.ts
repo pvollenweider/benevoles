@@ -11,6 +11,7 @@ import type { Locator, Page } from "playwright"
 import { surnameOf } from "./fixture-names"
 import { regularFixture as fixture, regularSeason } from "./regular-volunteer-fixture"
 import type { Cue } from "./sentence-timing"
+import { chooseOwnName } from "./visibility"
 
 type Options = {
   page: Page
@@ -96,6 +97,7 @@ export async function recordRegularSignup({ page, title, mailbox, scene, tap, fi
     await at("Elle confirme son inscription")
     const consent = page.getByRole("checkbox", { name: /^J'accepte que l'association qui organise cet événement/ })
     await tap(page, consent)
+    await chooseOwnName(page)
     await tap(page, page.getByRole("button", { name: "Confirmer mon inscription" }))
     await page.waitForURL(/\/success/, { timeout: 20_000 })
   })

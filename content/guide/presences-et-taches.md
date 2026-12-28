@@ -42,7 +42,7 @@ Un bénévole prend ses présences et une ou plusieurs tâches dans la même ins
 
 Avec **Voir qui est inscrit**, chaque bénévole qui a une place confirmée voit, créneau par créneau, le prénom et l'initiale du nom de ceux qui ont choisi d'afficher leur nom, et le nombre des autres.
 
-![Encadré « Qui est inscrit » de la page « Mes inscriptions » d'une bénévole : pour chacun de ses créneaux confirmés, les prénoms et initiales des bénévoles qui affichent leur nom et le nombre des autres, puis l'interrupteur « Afficher mon nom aux autres bénévoles » et ce qu'il implique](/doc-img/public-roster-card.png)
+![Encadré « Qui est inscrit » de la page « Mes inscriptions » d'une bénévole : pour chacun de ses créneaux confirmés, les prénoms et initiales des bénévoles qui affichent leur nom et le nombre des autres, puis le choix « Visibilité » entre son nom et « Bénévole anonyme »](/doc-img/public-roster-card.png)
 
 Un point à dire à votre équipe : une case cochée sur le formulaire d'inscription ne suffit pas à afficher un nom. Le choix reste « À confirmer » tant que la personne ne l'a pas validé depuis sa page **Mes inscriptions**, dont le lien est dans ses emails. Demandez à vos bénévoles de s'inscrire depuis cette page : leur nom s'affiche alors tout de suite. Sans cela, les autres lisent seulement « 1 autre bénévole ». C'est voulu : personne ne peut faire afficher le nom de quelqu'un d'autre en tapant son adresse (voir [Qui est inscrit](ma-page-personnelle.md#qui-est-inscrit)).
 

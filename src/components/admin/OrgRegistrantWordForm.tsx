@@ -9,8 +9,8 @@ import { announce } from "@/lib/announce"
 import type { RegistrantWord } from "@/lib/registrant-word"
 
 const CHOICES: { value: RegistrantWord; label: string; example: string }[] = [
-  { value: "benevole", label: "Bénévole (par défaut)", example: "Exemple : « Afficher mon nom aux autres bénévoles »." },
-  { value: "membre", label: "Membre", example: "Exemple : « Afficher mon nom aux autres membres »." },
+  { value: "benevole", label: "Bénévole (par défaut)", example: "Exemple : « Bénévole anonyme »." },
+  { value: "membre", label: "Membre", example: "Exemple : « Membre anonyme »." },
 ]
 
 /**

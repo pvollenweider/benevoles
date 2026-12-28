@@ -32,13 +32,32 @@ Renseigne :
 - **Réponses aux questions de l'organisation** : selon l'événement, quelques questions (taille de t-shirt, permis…). Celles marquées d'un astérisque sont obligatoires ; certaines n'apparaissent, juste en dessous, qu'après une réponse donnée (par exemple « Combien de personnes ? » si tu réponds « Oui » au repas) ; tes réponses sont transmises à l'organisation avec ton inscription ;
 - **Convention des bénévoles** : coche « J'ai lu et j'accepte la convention des bénévoles » ; le lien « convention des bénévoles » ouvre le texte complet, dont le bouton « J'ai lu et j'accepte » coche la case pour toi ;
 - **Consentement** : coche « J'accepte que l'association qui organise cet événement utilise mes données pour gérer ses bénévoles, pour cet événement et les suivants. » Tes coordonnées rejoignent la liste des bénévoles de l'organisation, qui peut t'inviter à ses prochains événements. Le lien juste en dessous ouvre, dans un nouvel onglet, la politique de confidentialité : tes droits et la durée de conservation de tes données.
-- **Afficher mon nom aux autres bénévoles** (facultatif, seulement si l'organisation l'a prévu pour l'événement) : une case non cochée, « J'accepte que les bénévoles confirmés et les membres invités par l'organisation voient mon prénom et l'initiale de mon nom (par exemple « Aline M. ») sur mes créneaux confirmés. » Le texte en dessous précise le reste : ces personnes le voient, même sans créneau commun avec toi, jusqu'à la fin de l'événement, pour choisir leurs créneaux et savoir avec qui elles seront ; c'est facultatif, sans effet sur ton inscription, et tu peux changer d'avis quand tu veux sur ta page **Mes inscriptions**. Sans la cocher, ton inscription est exactement la même. Même si ton nom reste masqué, ta place confirmée est comptée dans le nombre de bénévoles affiché sur chaque créneau (un nombre, sans ton nom). Si tu la coches, tu confirmes ce choix sur ta page **Mes inscriptions** (le lien reçu par email) : ton nom n'apparaît qu'ensuite, sauf si tu t'inscris depuis ta page **Mes inscriptions** ou depuis le lien de ton invitation, qui montrent déjà que l'adresse est la tienne. Le lien **En savoir plus**, sous le texte, ouvre [Voir qui est inscrit](choisir-ses-creneaux.md#voir-qui-est-inscrit) dans un nouvel onglet, sans quitter le formulaire. Si tu indiques une date de naissance de moins de 18 ans, la case est remplacée par une phrase : les noms des bénévoles mineurs ne sont jamais montrés. Voir [Qui est inscrit](ma-page-personnelle.md#qui-est-inscrit). En vidéo : [montrer aux bénévoles qui est inscrit](/videos/SHIFT_ROSTER_VISIBILITY#doc).
+- **Visibilité** (seulement si l'organisation montre qui est inscrit à cet événement) : choisis comment les autres te voient sur le planning, par ton prénom et l'initiale de ton nom (par exemple « Aline M. ») ou comme « Bénévole anonyme ». Rien n'est choisi d'avance, et les deux réponses donnent la même inscription. Voir [Choisir ta visibilité](#choisir-ta-visibilite).
 
-![Bas du formulaire d'inscription : sous les cases de la convention et du consentement, la case facultative, non cochée, pour afficher son nom aux autres bénévoles, avec son texte d'explication, qui précise que c'est facultatif et sans effet sur l'inscription](/doc-img/public-roster-signup-box.png)
+![Bas du formulaire d'inscription : le champ « Visibilité », obligatoire, avec la phrase « Sur le planning, les autres me voient comme : » et ses deux choix, « Aline M. » et « Bénévole anonyme », aucun n'étant choisi, puis « Tu peux changer d'avis quand tu veux. » et le lien « En savoir plus » ; en dessous, les cases de la convention et du consentement](/doc-img/public-roster-signup-box.png)
 
 Si tu t'es déjà inscrit à un autre événement depuis ce navigateur, ton prénom, ton nom, ton email et ton téléphone sont déjà remplis : vérifie-les, c'est tout. Ces coordonnées restent seulement sur ton appareil. Sur un appareil partagé, **Ce n'est pas moi, effacer** vide ces champs et les oublie ; **Quitter la session** les oublie aussi.
 
 Avant de confirmer, un **récapitulatif** (dans la colonne de droite sur ordinateur, au-dessus du formulaire sur téléphone) reprend tes créneaux dans l'ordre, avec le jour et les heures (« jusqu'au lendemain » pour un créneau qui passe minuit), ce qui les sépare (enchaînés, pause, ou **chevauchement** : dans ce cas, garde celui que tu préfères et retire l'autre pour pouvoir confirmer ; si l'un des deux postes se cumule avec un autre créneau, le récapitulatif dit simplement qu'ils ont lieu en même temps et l'inscription est acceptée ; si l'organisation autorise les chevauchements pour cet événement, un encadré « À vérifier » nomme les créneaux concernés et l'inscription est acceptée aussi), si chaque inscription est ferme, en liste d'attente ou sur validation, l'âge minimum éventuel, et la liste exacte des données transmises à l'organisation. Si tu es déjà inscrit à des créneaux de l'événement, il s'intitule **Créneaux que tu ajoutes** et ne reprend que les nouveaux ; ceux que tu as déjà restent comptés pour les chevauchements et la charge de la journée.
+
+## Choisir ta visibilité
+
+Si l'organisation montre qui est inscrit à l'événement, tu choisis dans **Visibilité** comment les autres te voient :
+
+- **ton prénom et l'initiale de ton nom**, par exemple « Aline M. », jamais ton nom complet ;
+- **Bénévole anonyme** : ton nom n'est pas affiché.
+
+Qui le voit : les bénévoles confirmés de l'événement et les membres invités par l'organisation, même sans créneau commun avec toi. Ils choisissent ainsi leurs créneaux et savent avec qui ils seront. Ton nom apparaît sur tes créneaux confirmés seulement, jusqu'à la fin de l'événement. Un visiteur de la page n'en voit aucun. L'organisation, elle, voit toujours ton inscription.
+
+Même anonyme, ta place confirmée est comptée sur le créneau : « 3 autres bénévoles, sans nom affiché ».
+
+Si tu choisis d'afficher ton nom, il n'apparaît qu'une fois ce choix enregistré sur ta page **Mes inscriptions**, ouverte avec le lien reçu par email : n'importe qui pourrait taper ton adresse dans le formulaire. Tu n'as rien de plus à faire si tu t'inscris depuis cette page, avec le lien de ton invitation, ou si tu as confirmé ton inscription par email.
+
+Tu peux changer d'avis quand tu veux sur ta page [Mes inscriptions](ma-page-personnelle.md#qui-est-inscrit), sans effet sur ton inscription.
+
+**Avant 18 ans**, il n'y a pas de choix à faire : si le formulaire demande ta date de naissance, une phrase remplace le champ. Quand l'organisation connaît cette date, ton nom n'est jamais montré aux autres.
+
+Pour voir qui est inscrit, voir [Voir qui est inscrit](choisir-ses-creneaux.md#voir-qui-est-inscrit). En vidéo : [montrer aux bénévoles qui est inscrit](/videos/SHIFT_ROSTER_VISIBILITY#doc).
 
 ## Infos pratiques d'un créneau
 

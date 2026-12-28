@@ -321,7 +321,7 @@ async function run() {
   })
 
   // « Qui est inscrit » (#1068), on « Marché de Noël » (scripts/seed-demo-roster.ts): the sign-up
-  // form's optional box under the required ones, and the card of Léa's personal page (registered
+  // form's « Visibilité » choice above the required boxes, and the card of Léa's personal page (registered
   // before the setting was turned on: her name is hidden, the others who chose it are listed).
   await shot("public-roster-signup-box", async () => {
     const fresh = await browser.newContext(DESKTOP)
@@ -332,13 +332,14 @@ async function run() {
     await r.getByRole("button", { name: /^16h–20h .*Vin chaud : sélectionner/ }).first().click()
     await r.getByRole("button", { name: /^Continuer/ }).first().click()
     await settle(r)
-    const top = r.locator("[data-charter-row]")
-    // The required boxes and the optional one with its hint, all in the viewport.
+    await r.locator("#reg-firstname").fill("Aline")
+    await r.locator("#reg-lastname").fill("Martin")
+    const top = r.getByRole("group", { name: /^Visibilité/ })
+    // The choice and the required boxes under it, all in the viewport.
     await top.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 120))
     const a = await top.boundingBox()
-    // The hint and its « En savoir plus » link under it.
-    const b = await r.locator("#reg-roster-hint + p").boundingBox()
-    if (!a || !b) throw new Error("roster box not found")
+    const b = await r.getByRole("button", { name: "Confirmer mon inscription" }).boundingBox()
+    if (!a || !b) throw new Error("visibility choice not found")
     const x = Math.min(a.x, b.x) - 16
     await save(r, "public-roster-signup-box", { clip: { x, y: a.y - 16, width: Math.max(a.x + a.width, b.x + b.width) - x + 16, height: b.y + b.height - a.y + 32 } })
     await fresh.close()

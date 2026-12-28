@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test"
 import { createPublicEvent, randomIp } from "./helpers/public-signup"
 import { waitForHydration } from "./helpers/hydration"
+import { chooseAnonymous } from "./helpers/visibility"
 
 /**
  * A role « Cumulable avec un autre créneau » (#986): the organiser turns it on in « Gérer les
@@ -70,6 +71,7 @@ test("a cumulable role lets a volunteer sign up to two overlapping shifts, an or
   await page.getByRole("button", { name: "convention des bénévoles" }).click()
   await page.getByRole("button", { name: "J'ai lu et j'accepte" }).click()
   await page.getByLabel(/J.accepte que l.association/).check()
+  await chooseAnonymous(page)
   await page.getByRole("button", { name: "Confirmer mon inscription" }).click()
   await expect(page).toHaveURL(new RegExp(`/${event.slug}/success`))
 

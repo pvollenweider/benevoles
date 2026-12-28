@@ -17,6 +17,10 @@ export async function recordShiftRoster({ page, base, dir, scene, tap, settle, f
   const invitation = async () => { await go("/fete-du-parc?org=formation-roster&token=demo-roster-invite-gina-0001"); await toggle().waitFor(); assert.equal(await toggle().getAttribute("aria-checked"), "false") }
   const list = async () => { await tap(page, page.getByRole("button", { name: "Liste", exact: true })); await settle(page) }
   const names = () => page.locator("main").innerText()
+  const saveVisibility = async (option: string) => {
+    await tap(page, roster().locator(option)); await tap(page, roster().getByRole("button", { name: "Enregistrer", exact: true }))
+    await expect(roster().getByRole("status")).toContainText("C'est enregistré")
+  }
   let aline = ""
   await scene("roster-setting", async at => {
     await go("/admin/settings/admins")
@@ -54,17 +58,17 @@ export async function recordShiftRoster({ page, base, dir, scene, tap, settle, f
     await at("Acceptez la convention")
     await tap(page, page.locator("label").filter({ hasText: "J'ai lu et j'accepte" }).getByRole("checkbox"))
     await tap(page, page.getByRole("checkbox", { name: /^J'accepte que l'association/ }))
-    const consent = page.getByRole("checkbox", { name: /^J'accepte que les bénévoles confirmés et les membres invités/ })
+    // « Visibilité »: her own name (« Aline, initiale M » as read) or « Bénévole anonyme ».
+    const byName = page.locator("#reg-visibility-name")
     await at("La case de visibilité est facultative")
     const learnMore = page.getByRole("link", { name: /^En savoir plus/ }).last()
-    // The spoken hint has an sr-only twin: scroll the real visible link so the
-    // entire consent box and its added guide link stay readable in the capture.
-    await learnMore.scrollIntoViewIfNeeded(); assert(!await consent.isChecked())
+    // The guide link closes the field: scrolling to it keeps the whole field readable.
+    await learnMore.scrollIntoViewIfNeeded(); assert(!await byName.isChecked())
     await page.screenshot({ path: `${dir}/review-consent-full-text.png` })
     await at("Un lien En savoir plus ouvre le guide")
     await learnMore.hover()
     await at("Cochez cette case")
-    await tap(page, consent)
+    await tap(page, byName)
     await tap(page, page.getByRole("button", { name: "Confirmer mon inscription" }))
     await page.getByRole("heading", { name: /inscription confirmée|demande d'inscription reçue/i }).waitFor()
   })
@@ -103,8 +107,7 @@ export async function recordShiftRoster({ page, base, dir, scene, tap, settle, f
     assert.equal(await roster().getByRole("heading", { level: 3 }).count(), 1)
     assert(/David\s+P/.test(await roster().innerText()))
     await at("Activez Afficher mon nom aux autres bénévoles")
-    await tap(page, roster().getByRole("switch", { name: "Afficher mon nom aux autres bénévoles", exact: true }))
-    await expect(roster().getByRole("switch", { name: "Afficher mon nom aux autres bénévoles", exact: true })).toHaveAttribute("aria-checked", "true")
+    await saveVisibility("#roster-visibility-name")
     await at("Pour consulter les autres créneaux")
     // Let the spoken link name begin before leaving the personal page.
     await page.waitForTimeout(1500)
@@ -147,7 +150,7 @@ export async function recordShiftRoster({ page, base, dir, scene, tap, settle, f
   await scene("roster-withdraw", async at => {
     await go(aline); await roster().scrollIntoViewIfNeeded()
     await at("Désactivez Afficher mon nom aux autres bénévoles")
-    await tap(page, roster().getByRole("switch", { name: "Afficher mon nom aux autres bénévoles", exact: true })); await expect(roster().getByRole("switch", { name: "Afficher mon nom aux autres bénévoles", exact: true })).toHaveAttribute("aria-checked", "false")
+    await saveVisibility("#roster-visibility-anonymous")
     await at("Sur la page ouverte par l’invitation")
     await invitation(); await tap(page, toggle()); await list(); assert(!/Aline\s+M/.test(await names())); assert(!(await names()).includes("Emma"))
     await at("Pour terminer, voici la même page sans identification")

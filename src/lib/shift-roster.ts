@@ -37,7 +37,7 @@ import { rosterDisplayName } from "./shift-roster-text"
  * - per shift, the number of the other confirmed volunteers not named (#1068 follow-up): a bare
  *   count, the same whatever the reason (no choice, hidden, pending, minor, erased record), so it
  *   never tells why someone is not named; the shift totals are already public (spotsLeft). The
- *   sign-up hint, the card, the organisers' hint and the privacy policy say so.
+ *   guide, the organisers' hint and the privacy policy say so.
  *
  * Pure and client-safe (no Prisma): the routes load, these functions decide. This module holds the
  * rules (who may see, who is named, the counts, the consent texts' versions and audiences); what
@@ -51,26 +51,39 @@ import { rosterDisplayName } from "./shift-roster-text"
  * volunteers only.
  */
 export const ROSTER_NOTICE_V1 = "2026-10-21"
-/** The current text (ROSTER_SIGNUP_LABEL and its hint): confirmed volunteers and invited members. */
-export const ROSTER_NOTICE_VERSION = "2026-10-21.2"
+/** The second text (an optional checkbox): confirmed volunteers and invited members. */
+export const ROSTER_NOTICE_V2 = "2026-10-21.2"
+/**
+ * The current text (the required « Visibilité » choice, the name or « anonyme »): the same audience
+ * as V2, the details in the guide it links to. Its « anonyme » is an answer, where V1 and V2's
+ * unticked box was none (signupRosterRefused).
+ */
+export const ROSTER_NOTICE_VERSION = "2026-12-28"
 
 /** Who is looking: a volunteer with a confirmed place, or a member invited and not (yet) confirmed. */
 export type RosterAudience = "confirmed" | "invited"
 
 /** Whether a choice accepted under `version` may be shown to `audience`. Unknown versions: never. */
 export function noticeReaches(version: string | null | undefined, audience: RosterAudience): boolean {
-  if (version === ROSTER_NOTICE_VERSION) return true
+  if (version === ROSTER_NOTICE_VERSION || version === ROSTER_NOTICE_V2) return true
   if (version === ROSTER_NOTICE_V1) return audience === "confirmed"
   return false
 }
 
 /**
- * The version of the text a sign-up form showed, from what it sent: the current one only when the
- * form says so; anything else (a page loaded before this text, or nothing) counts as V1, the
- * narrower audience.
+ * The version of the text a sign-up form showed, from what it sent: a known one only when the form
+ * says so; anything else (an older page, or nothing) counts as V1, the narrower audience.
  */
 export function signupNoticeVersion(submitted: unknown): string {
-  return submitted === ROSTER_NOTICE_VERSION ? ROSTER_NOTICE_VERSION : ROSTER_NOTICE_V1
+  return submitted === ROSTER_NOTICE_VERSION || submitted === ROSTER_NOTICE_V2 ? submitted : ROSTER_NOTICE_V1
+}
+
+/**
+ * Whether a sign-up form answered « anonyme »: only the current text asks for an answer. An older
+ * page's unticked box, or a form without the choice (no version sent), says nothing.
+ */
+export function signupRosterRefused(nameVisible: unknown, submittedVersion: unknown): boolean {
+  return nameVisible === false && submittedVersion === ROSTER_NOTICE_VERSION
 }
 
 /** Age under which a volunteer is never shown, whatever they chose. */
@@ -79,6 +92,8 @@ export const ROSTER_MIN_AGE = 18
 export type RosterChoice = "visible" | "pending" | "hidden"
 /** A stored choice and the text it was given under. */
 export type StoredRosterChoice = { status: RosterChoice; noticeVersion: string }
+/** The sign-up form's and the personal page's answer to « Visibilité ». */
+export type RosterVisibility = "name" | "anonymous"
 export type RosterSource = "signup" | "signup_verified" | "personal_page"
 
 export const isRosterChoice = (v: unknown): v is RosterChoice => v === "visible" || v === "pending" || v === "hidden"
@@ -93,14 +108,14 @@ export function isKnownMinor(birthDate: Date | string | null | undefined, eventS
 }
 
 /**
- * What the sign-up form shows for the roster: the optional box, the sentence for a minor (the
+ * What the sign-up form shows for the roster: the « Visibilité » choice, the sentence for a minor (the
  * birth date typed, when asked, says under 18 on the event's first day), or nothing (event without
  * the roster). A date still being typed counts as none; the server decides again anyway.
  */
-export function signupRosterBox(enabled: boolean, birthDate: string, eventStart: Date | string): "box" | "minor" | null {
+export function signupRosterBox(enabled: boolean, birthDate: string, eventStart: Date | string): "choice" | "minor" | null {
   if (!enabled) return null
   if (/^\d{4}-\d{2}-\d{2}$/.test(birthDate) && isKnownMinor(birthDate, eventStart)) return "minor"
-  return "box"
+  return "choice"
 }
 
 const isoDay = (d: Date | string) => (d instanceof Date ? d : new Date(d)).toISOString().slice(0, 10)
@@ -124,11 +139,13 @@ export function rosterOpen(event: RosterEventState, now: Date, timeZone: string)
  * the submitter proved they own the address (their personal link, or a member invite emailed to
  * them), so their acceptance counts at once. Otherwise nothing they submit makes anyone visible:
  * an acceptance waits as "pending", and an earlier acceptance is suspended ("pending" again) since
- * the shifts just added may not be theirs. An unticked box never withdraws: it means no new choice.
- * Null = no row (unchanged); a known minor's request is ignored.
+ * the shifts just added may not be theirs. `refused` (« anonyme » chosen, signupRosterRefused) hides
+ * a name shown or waiting, for the owner only; without it nothing is withdrawn.
+ * Null = no row (unchanged: hidden); a known minor's request is ignored.
  */
-export function choiceAfterSignup(input: { stored: RosterChoice | null; requested: boolean; verified: boolean; minor: boolean }): RosterChoice | null {
-  const { stored, requested, verified, minor } = input
+export function choiceAfterSignup(input: { stored: RosterChoice | null; requested: boolean; refused?: boolean; verified: boolean; minor: boolean }): RosterChoice | null {
+  const { stored, requested, refused, verified, minor } = input
+  if (verified && refused) return stored && "hidden"
   if (verified) return requested && !minor ? "visible" : stored
   if (stored === "hidden") return "hidden"
   if (stored === "visible" || stored === "pending") return "pending"
@@ -140,9 +157,9 @@ export function choiceAfterSignup(input: { stored: RosterChoice | null; requeste
  * (box ticked) carries the version the form showed; anything else keeps the stored one, so a
  * sign-up without a new choice never widens an earlier audience. Null when nothing changes.
  */
-export function rosterAfterSignup(input: { stored: StoredRosterChoice | null; requested: boolean; verified: boolean; minor: boolean; noticeVersion: string }): StoredRosterChoice | null {
-  const { stored, requested, verified, minor, noticeVersion } = input
-  const status = choiceAfterSignup({ stored: stored?.status ?? null, requested, verified, minor })
+export function rosterAfterSignup(input: { stored: StoredRosterChoice | null; requested: boolean; refused?: boolean; verified: boolean; minor: boolean; noticeVersion: string }): StoredRosterChoice | null {
+  const { stored, requested, refused, verified, minor, noticeVersion } = input
+  const status = choiceAfterSignup({ stored: stored?.status ?? null, requested, refused, verified, minor })
   if (status === null) return null
   const version = requested && !minor ? noticeVersion : (stored?.noticeVersion ?? noticeVersion)
   // A refusal kept is not a new choice, whatever text the form showed.
@@ -238,6 +255,12 @@ export function viewerState(choice: StoredRosterChoice | null, minor: boolean): 
   if (choice.status !== "visible") return choice.status
   if (noticeReaches(choice.noticeVersion, "invited")) return "visible"
   return noticeReaches(choice.noticeVersion, "confirmed") ? "visible_confirmed" : "hidden"
+}
+
+/** The option the personal page's card checks: none while a choice waits, a minor has no choice. */
+export function savedVisibility(state: RosterViewerState): RosterVisibility | null {
+  if (state === "visible" || state === "visible_confirmed") return "name"
+  return state === "hidden" ? "anonymous" : null
 }
 
 /** What the personal page's card asks: show the name, hide it, or widen it to the current text. */

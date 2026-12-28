@@ -3,6 +3,7 @@ import { seriousViolations } from "./helpers/axe"
 import { waitForHydration } from "./helpers/hydration"
 import { createPublicEvent, publicSignUp, randomIp, type PublicEvent } from "./helpers/public-signup"
 import { clearMailbox, getMessageText, waitForMessage } from "./helpers/mailpit"
+import { chooseAnonymous } from "./helpers/visibility"
 
 const ORG_ADMIN_EMAIL = process.env.ORG_ADMIN_EMAIL ?? "org-admin@localhost"
 
@@ -52,6 +53,7 @@ async function confirm(page: Page) {
   await page.getByRole("button", { name: "convention des bénévoles" }).click()
   await page.getByRole("button", { name: "J'ai lu et j'accepte" }).click()
   await page.getByLabel(/J.accepte que l.association/).check()
+  await chooseAnonymous(page)
   await page.getByRole("button", { name: "Confirmer mon inscription" }).click()
   await expect(page).toHaveURL(new RegExp(`/${event.slug}/success`))
 }

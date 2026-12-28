@@ -4,7 +4,7 @@
 import { describe, it, expect, vi } from "vitest"
 import { dataConsentText, inviteLead, inviteTeam, lookingFor, orgHomeTitle, registrantForms, registrantWordOf, wantedOn } from "../registrant-word"
 import { REGISTRANT_WORDS } from "../statuses"
-import { rosterChoiceText, rosterCountNotice, rosterMinorText, rosterNameSwitchLabel, rosterOthersText, rosterSignupHint, rosterSignupLabel, rosterStateText, rosterSummary, rosterSwitchExplain } from "../shift-roster-text"
+import { rosterAnonymousLabel, rosterMinorText, rosterOthersText, rosterSummary, rosterSwitchExplain } from "../shift-roster-text"
 import { eventShareDescription, orgHomeDescription } from "../event-share"
 import { embedFrameTitle, embedSnippet } from "../embed"
 import { swapsOffersTitle } from "../shift-swap-text"
@@ -23,9 +23,7 @@ const event = { title: "Fête", description: null, startDate: new Date("2026-06-
 const everySentence = (word: "benevole" | "membre") => [
   registrantForms(word).one, registrantForms(word).many, orgHomeTitle(word), dataConsentText(word), lookingFor(word), wantedOn(word, "le 1 juin"),
   inviteLead(word), inviteTeam(word),
-  rosterSignupLabel(word), rosterSignupHint(word), rosterCountNotice(word), rosterMinorText(word), rosterNameSwitchLabel(word), rosterSwitchExplain(word),
-  ...(["visible", "visible_confirmed", "pending", "hidden"] as const).flatMap((s) => [rosterStateText(s, "Aline M.", word), rosterChoiceText(s, "Aline M.", word)]),
-  rosterChoiceText("minor", null, word),
+  rosterAnonymousLabel(word), rosterMinorText(word), rosterSwitchExplain(word),
   rosterOthersText(1, false, word), rosterOthersText(3, true, word), rosterSummary({ names: ["Aline M."], othersCount: 2 }, undefined, word),
   eventShareDescription({ ...event, registrantWord: word }), eventShareDescription({ ...event, description: "Une belle fête.", registrantWord: word }), orgHomeDescription("Le Club", word),
   embedFrameTitle("Fête", word), embedSnippet({ url: "https://x.test/fete", eventTitle: "Fête", frameId: "f", word }),
@@ -50,17 +48,13 @@ describe("sentences that follow the word", () => {
 
   it("keep today's sentences for « bénévole »", () => {
     expect(dataConsentText("benevole")).toBe("J'accepte que l'association qui organise cet événement utilise mes données pour gérer ses bénévoles, pour cet événement et les suivants.")
-    expect(rosterSignupLabel("benevole")).toBe("J'accepte que les bénévoles confirmés et les membres invités par l'organisation voient mon prénom et l'initiale de mon nom (par exemple « Aline M. ») sur mes créneaux confirmés.")
-    expect(rosterNameSwitchLabel("benevole")).toBe("Afficher mon nom aux autres bénévoles")
+    expect(rosterAnonymousLabel("benevole")).toBe("Bénévole anonyme")
+    expect(rosterAnonymousLabel("membre")).toBe("Membre anonyme")
     expect(rosterOthersText(1, false)).toBe("1 autre bénévole, sans nom affiché")
     expect(eventShareDescription(event)).toContain("Le Club cherche des bénévoles pour Fête, ")
     expect(orgHomeDescription("Le Club")).toMatch(/^Le Club cherche des bénévoles : /)
     expect(embedFrameTitle("Fête")).toBe("Inscription bénévoles – Fête")
     expect(orgHomeTitle("benevole")).toBe("Bénévoles")
-  })
-
-  it("name both audiences of the roster apart for « membre »: with a shift, and invited", () => {
-    expect(rosterSignupLabel("membre")).toContain("les personnes qui ont un créneau confirmé et les membres invités à cet événement par l'organisation")
   })
 
   it("don't read as a membership drive for « membre »", () => {

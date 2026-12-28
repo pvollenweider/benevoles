@@ -15,6 +15,7 @@ import type { Cue } from "./sentence-timing"
 import { PUBLIC_APP_URL } from "./public-hosts"
 const MAILPIT = process.env.VIDEO_MAILPIT_URL ?? "http://localhost:48026"
 import { fullNameOf, surnameOf } from "./fixture-names"
+import { chooseOwnName } from "./visibility"
 
 type Scene = (id: string, action: (at: Cue) => Promise<void>) => Promise<void>
 export type PrivacySetup = { cookiesA: Cookie[]; cookiesB: Cookie[]; leaderId: string; leaderToken: string }
@@ -134,6 +135,7 @@ export async function recordPrivacy(options: { page: Page; base: string; directo
       await at("Il accepte ensuite les conditions")
       await tap(page, page.locator("label").filter({ hasText: "J'ai lu et j'accepte" }).getByRole("checkbox"))
       await tap(page, page.locator("label").filter({ hasText: "J'accepte que l'association" }).getByRole("checkbox"))
+      await chooseOwnName(page)
       // Read the actual response before the successful form navigates away.
       const sent = page.waitForResponse(response => response.url().endsWith("/api/public/registrations") && response.request().method() === "POST")
         .then(async response => ({ status: response.status(), data: await response.json() }))

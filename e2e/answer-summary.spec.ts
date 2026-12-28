@@ -3,6 +3,7 @@ import { seriousViolations } from "./helpers/axe"
 import { randomIp } from "./helpers/public-signup"
 import { waitForHydration } from "./helpers/hydration"
 import { getMessageText, waitForMessage, eventTokenFromEmail } from "./helpers/mailpit"
+import { chooseAnonymous } from "./helpers/visibility"
 
 /**
  * « Synthèse des réponses » of an event's Questions page (#686): one captioned table per question,
@@ -124,6 +125,7 @@ test("a « Nombre » question is summed: one volunteer answers 3, another 2, the
   await volunteer.getByRole("button", { name: "convention des bénévoles" }).click()
   await volunteer.getByRole("button", { name: "J'ai lu et j'accepte" }).click()
   await volunteer.getByLabel(/J.accepte que l.association/).check()
+  await chooseAnonymous(volunteer)
   await volunteer.getByRole("button", { name: "Confirmer mon inscription" }).click()
   await expect(field).toHaveAttribute("aria-invalid", "true")
   await expect(field).toHaveAccessibleDescription(/au plus 10/)
@@ -209,6 +211,7 @@ test("a follow-up « Nombre » shown only after « Oui », summed for those conc
     await volunteer.getByRole("button", { name: "convention des bénévoles" }).click()
     await volunteer.getByRole("button", { name: "J'ai lu et j'accepte" }).click()
     await volunteer.getByLabel(/J.accepte que l.association/).check()
+    await chooseAnonymous(volunteer)
     await volunteer.getByRole("button", { name: "Confirmer mon inscription" }).click()
     await expect(volunteer).toHaveURL(new RegExp(`/${event.slug}/success`))
     await volunteer.close()

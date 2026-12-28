@@ -19,6 +19,7 @@ import assert from "node:assert/strict"
 import type { Locator, Page } from "playwright"
 import type { Cue } from "./sentence-timing"
 import { surnameOf } from "./fixture-names"
+import { chooseOwnName } from "./visibility"
 
 type Scene = (id: string, action: (at: Cue) => Promise<void>) => Promise<void>
 type Tap = (page: Page, target: Locator) => Promise<void>
@@ -281,6 +282,7 @@ export async function recordWorkloadProtection(options: Options) {
     }
     await tap(page, field("reg-charter"))
     await tap(page, field("reg-consent"))
+    await chooseOwnName(page)
     const response = page.waitForResponse(item => item.url().endsWith("/api/public/registrations") && item.request().method() === "POST")
     await tap(page, page.getByRole("button", { name: "Confirmer mon inscription", exact: true }))
     assert.equal((await response).status(), 409)

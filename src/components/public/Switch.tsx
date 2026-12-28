@@ -7,9 +7,8 @@ import type { ReactNode, Ref } from "react"
  * An on/off setting with an immediate effect (DESIGN.md §5, « Interrupteur »): one
  * `<button role="switch" aria-checked>` holding a small track and its visible label, without a
  * frame, so the whole line is the 44 px target and the accessible name is the label, which never
- * changes with the state. Used on public pages (« Voir qui est inscrit » on the event page,
- * « Afficher mon nom aux autres bénévoles » on the personal page, #1068); the admin's switch
- * (OrgCharterForm) is the same vocabulary.
+ * changes with the state. Used on the event page (« Voir qui est inscrit », #1068); the admin's
+ * switch (OrgCharterForm) is the same vocabulary.
  *
  * Forced colours paint both fills in Canvas: the track's border and the system colours on the
  * track and knob only (never on the button, whose text must stay CanvasText) keep « on » and
