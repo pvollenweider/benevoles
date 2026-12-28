@@ -99,7 +99,7 @@ describe("OrgCharterForm insurance switch and the convention text", () => {
     fireEvent.click(insuranceSwitch())
     fireEvent.click(screen.getByRole("button", { name: UPDATE }))
     const preview = screen.getByRole("group", { name: "Ce paragraphe sera remplacé :" })
-    expect(within(preview).getByText(INSURANCE_CLAUSE_WITH_ORG_RC)).toBeInTheDocument()
+    expect(within(preview).getByText(INSURANCE_CLAUSE_WITH_ORG_RC.replace(/\u00a0/g, " "))).toBeInTheDocument()
     expect(within(preview).getByText(INSURANCE_CLAUSE_WITHOUT_ORG_RC)).toBeInTheDocument()
     expect(textarea().value).toBe(custom) // nothing changed yet
     fireEvent.click(within(preview).getByRole("button", { name: "Remplacer le paragraphe" }))
