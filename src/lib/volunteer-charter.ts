@@ -37,7 +37,7 @@ export function insuranceClause(hasOrgInsurance: boolean): string {
  * version of the convention at every renaming. No-break spaces keep « » and ! on their word's line.
  */
 function charterBody(closing: string): string {
-  return `Bienvenue dans l'équipe\u00a0!
+  return `Merci de proposer ton aide\u00a0!
 
 Voici sur quoi on se met d'accord entre toi et l'association qui organise l'événement («\u00a0nous\u00a0»).
 

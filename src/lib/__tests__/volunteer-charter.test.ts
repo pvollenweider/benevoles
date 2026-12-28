@@ -38,6 +38,14 @@ describe("buildVolunteerCharter", () => {
     expect(DEFAULT_VOLUNTEER_CHARTER).toContain("Si tu ne peux plus venir, tu nous préviens dès que possible.")
   })
 
+  // Read before accepting, and a shift may still need approval: nobody is in the team yet.
+  it("thanks for the offer without welcoming into the team", () => {
+    for (const text of [WITH, WITHOUT]) {
+      expect(text.startsWith("Merci de proposer ton aide\u00a0!")).toBe(true)
+      expect(text).not.toContain("Bienvenue")
+    }
+  })
+
   // The rules differ between Switzerland, France, Belgium and Canada.
   it("holds in every country: what to check, never who is liable, no national scheme", () => {
     for (const text of [WITH, WITHOUT]) {
