@@ -68,13 +68,13 @@ describe("OrgCharterForm insurance switch and the convention text", () => {
   })
 
   it("gives a saved old default the new wording when toggled", () => {
-    render(<OrgCharterForm initialCharter={LEGACY_DEFAULT_CHARTERS.withOrgInsurance} initialHasOrgInsurance={true} />)
+    render(<OrgCharterForm initialCharter={LEGACY_DEFAULT_CHARTERS[0].withOrgInsurance} initialHasOrgInsurance={true} />)
     fireEvent.click(insuranceSwitch())
     expect(textarea().value).toBe(WITHOUT)
   })
 
   it("resets an old default to the current default", () => {
-    render(<OrgCharterForm initialCharter={LEGACY_DEFAULT_CHARTERS.withoutOrgInsurance} initialHasOrgInsurance={false} />)
+    render(<OrgCharterForm initialCharter={LEGACY_DEFAULT_CHARTERS[0].withoutOrgInsurance} initialHasOrgInsurance={false} />)
     fireEvent.click(screen.getByRole("button", { name: "Réinitialiser la convention par défaut" }))
     expect(textarea().value).toBe(WITHOUT)
   })
@@ -99,7 +99,7 @@ describe("OrgCharterForm insurance switch and the convention text", () => {
     fireEvent.click(insuranceSwitch())
     fireEvent.click(screen.getByRole("button", { name: UPDATE }))
     const preview = screen.getByRole("group", { name: "Ce paragraphe sera remplacé :" })
-    expect(within(preview).getByText(INSURANCE_CLAUSE_WITH_ORG_RC)).toBeInTheDocument()
+    expect(within(preview).getByText(INSURANCE_CLAUSE_WITH_ORG_RC.replace(/\u00a0/g, " "))).toBeInTheDocument()
     expect(within(preview).getByText(INSURANCE_CLAUSE_WITHOUT_ORG_RC)).toBeInTheDocument()
     expect(textarea().value).toBe(custom) // nothing changed yet
     fireEvent.click(within(preview).getByRole("button", { name: "Remplacer le paragraphe" }))

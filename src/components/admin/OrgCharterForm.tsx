@@ -208,7 +208,7 @@ export default function OrgCharterForm({
                 <p id={insuranceDescriptionId} className="text-xs text-gray-500 mt-0.5">
                   {hasOrgInsurance
                     ? "Votre assurance RC couvre les dommages causés à des tiers."
-                    : "Chaque bénévole répond lui-même des dommages causés à des tiers."}
+                    : "La convention demande à chaque bénévole de vérifier sa propre assurance."}
                 </p>
               </div>
               <SwitchKnob
