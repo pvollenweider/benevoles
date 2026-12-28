@@ -407,6 +407,8 @@ model ReminderOccurrence {
   @@unique([eventId, volunteerId, localDay, ruleId])
   @@index([status, dueAt])
   @@index([outboxId])
+  @@index([volunteerId])
+  @@index([ruleId])
 }
 
 // A sector groups several postes of one event (#1147): « Parking » for « Parking Nord » and
@@ -576,6 +578,7 @@ model DraftAssignment {
   @@index([volunteerId])
   @@index([publicationId])
   @@index([proposalRunId])
+  @@index([shiftId])
 }
 
 // A generated assignment proposal (#1172, src/lib/proposal-runs-server.ts): one computation on an
@@ -742,7 +745,6 @@ model EventPage {
   event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
 
   @@unique([eventId, slug])
-  @@index([eventId])
 }
 
 // "Sector leader" (responsable de secteur) — see issue #186. Scoped to one poste (`roleName`) or,
@@ -780,7 +782,6 @@ model SectorLeader {
   // proposes dropping them, remove those statements from the generated SQL.
   @@unique([eventId, roleName, email])
   @@unique([eventId, sectorId, email])
-  @@index([eventId])
   @@index([sectorId])
 }
 
@@ -976,7 +977,6 @@ model DuplicateDismissal {
   volunteerB   Volunteer    @relation("DuplicateDismissalB", fields: [volunteerIdB], references: [id], onDelete: Cascade)
 
   @@unique([organizationId, volunteerIdA, volunteerIdB, signalsFingerprint])
-  @@index([organizationId])
   @@index([volunteerIdA])
   @@index([volunteerIdB])
 }
@@ -999,7 +999,6 @@ model CharterVersion {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@unique([organizationId, hash])
-  @@index([organizationId])
 }
 
 // One row per manual product-update broadcast to the beta-tester (AdminUser) pool — see
@@ -1447,11 +1446,7 @@ model Registration {
   @@unique([shiftId, volunteerId], map: "Registration_shift_volunteer_live_key", where: raw("status IN ('active', 'waiting', 'offered', 'requested', 'unconfirmed')"))
   @@index([eventId])
   @@index([volunteerId])
-  @@index([status, reminderJ2Sent])
-  @@index([status, reminderJ1Sent])
-  @@index([status, reminderDdSent])
   @@index([status, shiftId])
-  @@index([waitingPosition, shiftId])
   @@index([groupLinkId])
   @@index([shiftShareLinkId])
   @@index([signupConfirmationId])
@@ -1511,6 +1506,7 @@ model SignupConfirmation {
   @@unique([eventId, email], map: "SignupConfirmation_pending_key", where: raw("confirmedAt IS NULL AND cancelledAt IS NULL"))
   @@index([eventId, email])
   @@index([expiresAt, confirmedAt, cancelledAt])
+  @@index([volunteerId])
 }
 
 // A swap request between two volunteers (#1174, src/lib/shift-swaps.ts and shift-swap-server.ts):
@@ -1593,6 +1589,7 @@ model MemberInvite {
   volunteer Volunteer @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
 
   @@unique([eventId, volunteerId])
+  @@index([volunteerId])
 }
 
 // « Je ne peux pas » for one precise shift (#1303): the volunteer's answer from the open-shifts
@@ -1805,6 +1802,7 @@ model QuestionAnswer {
 
   @@unique([questionId, volunteerId])
   @@index([eventId])
+  @@index([volunteerId])
 }
 
 // A volunteer's choice about the shift roster of one event (#1068): whether the other confirmed
@@ -2004,7 +2002,6 @@ model AdminUser {
   mcpGrants     McpGrant[]
 
   @@index([organizationId])
-  @@index([setupTokenHash])
 }
 
 // Front-desk access of one account to one event (#1142): what lets an AdminUser whose role is
@@ -2488,7 +2485,6 @@ model RegistrationSeries {
   @@index([eventId])
   @@index([volunteerId])
   @@index([recurrenceId])
-  @@index([status])
   @@index([status, lastPassAt])
 }
 
