@@ -16,6 +16,13 @@ updates:
       # eslint-plugin-react (via eslint-config-next) doesn't support ESLint 10 yet
       - dependency-name: "eslint"
         update-types: ["version-update:semver-major"]
+      # Prisma 8 is a rewrite, not a bump: another query API, no `prisma generate`, and it does not
+      # read prisma/migrations. Prisma 7 gets bug and security fixes until 2028-06-22
+      # (https://www.prisma.io/docs/versioning-and-support): plan the migration in 2027.
+      - dependency-name: "prisma"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@prisma/*"
+        update-types: ["version-update:semver-major"]
     labels: ["dependencies"]
     open-pull-requests-limit: 5
 
@@ -37,6 +44,10 @@ updates:
       prisma-cli:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+    ignore:
+      # Same version as the application: see the root entry.
+      - dependency-name: "prisma"
+        update-types: ["version-update:semver-major"]
     labels: ["dependencies"]
     open-pull-requests-limit: 2
 
