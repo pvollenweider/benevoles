@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { teamNameOf } from "@/lib/team-name"
 import { formatMoment, localInputToUtc } from "./registration-window"
 import { localDateTimeToUtc } from "./time-zone"
 import { ANSWER_STATE_LABELS, type AnswerState } from "./event-availability"
@@ -9,8 +8,8 @@ import { compareCodeUnits } from "./sort-order"
 
 /**
  * Words of the dated availability (#1146, lot A, owner decisions of 2026-10-29): the organisers'
- * option and page (« vous ») and the page of the person asked (« tu »). Pure, for client components
- * and their tests.
+ * option and page (« vous »). Pure, for client components and their tests. The page of the person
+ * asked has its texts in the catalogue: messages/fr/availability.json (#648).
  */
 
 export const AVAILABILITY_OPTION_LABEL = "Recueillir les disponibilités pour cet événement"
@@ -19,48 +18,6 @@ export const AVAILABILITY_OPTION_HINT =
 export const AVAILABILITY_NOT_ADOPTABLE = "Cette fonction bêta n'est pas disponible pour votre organisation."
 export const AVAILABILITY_PAGE_TITLE = "Disponibilités"
 export const AVAILABILITY_LINK_LABEL = "Indiquer mes disponibilités"
-
-/** « Mes disponibilités pour Festival 2026 », the title of the page of the person asked. */
-export function myAvailabilityTitle(eventTitle: string): string {
-  return `Mes disponibilités pour ${eventTitle}`
-}
-
-export const AVAILABILITY_LINK_NOTICE = "Ce lien personnel permet de voir et modifier tes disponibilités."
-
-/** The deadline in words, for the person asked: open until, or closed since. */
-export function deadlineSentence(deadline: Date | string | null, open: boolean, timeZone: string): string | null {
-  if (!deadline) return null
-  const when = formatMoment(new Date(deadline), timeZone)
-  return open ? `Tu peux répondre ou changer tes réponses jusqu'au ${when}.` : `La date limite est passée (${when}) : tes réponses ne peuvent plus être changées ici.`
-}
-
-/**
- * Where the person asked can still write, under a closed page or a dead link (independent review,
- * #1146): the organisation's address when the page has it, else the email that carried the link.
- */
-export function contactLine(organizationName: string | null, contactEmail: string | null): { lead: string; email: string | null } {
-  const who = teamNameOf(organizationName)
-  if (contactEmail) return { lead: `Pour une correction ou un nouveau lien, contacte ${who} :`, email: contactEmail }
-  return { lead: `Pour une correction ou un nouveau lien, contacte ${who} en répondant à l'email qui contenait ce lien.`, email: null }
-}
-
-/** What « Enregistrer mes disponibilités » says once saved: done, and until when it can change. */
-export function savedSentence(deadline: Date | string | null, timeZone: string): string {
-  return deadline
-    ? `C'est enregistré. Tu peux fermer cette page ; tu pourras changer tes réponses avec ce même lien jusqu'au ${formatMoment(new Date(deadline), timeZone)}.`
-    : "C'est enregistré. Tu peux fermer cette page, et revenir changer tes réponses avec ce même lien."
-}
-
-/**
- * The deadline passed while the page was open (the form gives way to the answers received):
- * `lost`, the last save was refused, so the changes on screen were not kept.
- */
-export function closedNowSentence(published: boolean, lost: boolean): string {
-  const what = published ? "La période de correction vient de se terminer" : "La date limite vient de passer"
-  return lost
-    ? `${what} : tes derniers changements n'ont pas été enregistrés. Voici les réponses reçues.`
-    : `${what}, juste après ton enregistrement : tes réponses ne peuvent plus être changées. Voici les réponses reçues.`
-}
 
 /**
  * Whether a deadline typed in the event's zone (« 2026-11-10T20:00 ») is already past: saving it
@@ -160,18 +117,6 @@ export function eventDatesLabel(startDate: Date | string, endDate: Date | string
   const a = fmt(startDate), b = fmt(endDate)
   return a === b ? `le ${a}` : `du ${a} au ${b}`
 }
-
-// ── Corrections after a publication (#1146, lot C) ─────────────────────────────────────────────
-
-/** On the person's page, once they hold a mission given by a publication (« tu »). */
-export const correctionNotice = (team: string) => `Tu peux corriger tes disponibilités. Cela ne modifie ni n'annule tes missions. En cas de difficulté, préviens aussi ${team}.`
-
-/** After the deadline, for a person who may still correct. */
-export function correctionDeadlineSentence(until: Date, timeZone: string): string {
-  return `La date limite est passée, mais comme des missions t'ont été confiées, tu peux encore corriger tes disponibilités jusqu'au ${formatMoment(until, timeZone)}.`
-}
-
-export const CORRECTION_SAVED_TEXT = "C'est enregistré. Si tes disponibilités ont changé, l'équipe est prévenue ; tes missions restent les mêmes. Tu peux fermer cette page."
 
 /** Why an answer needs another look; stored together in `reviewReason`, comma separated. */
 export const REVIEW_MERGE = "merge"

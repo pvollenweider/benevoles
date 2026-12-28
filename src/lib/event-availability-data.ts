@@ -14,7 +14,7 @@ import {
   availabilityDates,
   availabilityMergeAction,
   type AvailabilityMergeAction,
-  type AvailabilityErrorAt,
+  type AvailabilityErrorAt, type AvailabilityRefusal,
   type DayAnswerInput,
   type ResolvedDay,
 } from "./event-availability"
@@ -62,9 +62,12 @@ export async function readAvailability(tx: Pick<Tx, "availabilityRequest">, even
 /** A correction after a publication (#1146, lot C): what the organisers are told. */
 export type AfterPublication = { changed: boolean; newlyOutside: Mission[] }
 
+/** Why a save is refused, for the person's page to say in its language; none, only `error` says it. */
+export type SaveRefusal = AvailabilityRefusal | { code: "deadline_passed" | "collection_closed" }
+
 export type SaveAvailabilityResult =
   | { ok: true; revision: number; days: ResolvedDay[]; afterPublication?: AfterPublication }
-  | { ok: false; status: 404 | 409 | 400; error: string; at?: AvailabilityErrorAt }
+  | { ok: false; status: 404 | 409 | 400; error: string; refusal?: SaveRefusal; at?: AvailabilityErrorAt }
 
 const NOT_FOUND = { ok: false as const, status: 404 as const, error: "Personne ou événement introuvable." }
 
@@ -103,19 +106,19 @@ export async function saveAvailabilityAnswers(tx: Tx, input: { eventId: string; 
     const holder = await tx.availabilityRequest.findFirst({ where: { eventId, volunteerId, tokenHash: input.tokenHash }, select: { id: true } })
     if (!holder) return NOT_FOUND
   }
-  if (!event.availabilityEnabled) return { ok: false, status: 409, error: COLLECTION_CLOSED_ERROR }
+  if (!event.availabilityEnabled) return { ok: false, status: 409, error: COLLECTION_CLOSED_ERROR, refusal: { code: "collection_closed" } }
   // A mission given by a publication (#1146, lot C): the person may correct after the deadline,
   // until the event's last shift ends; read under the person's lock, as the publication writes it.
   const published = by === "volunteer" ? await publishedMissionWindow(tx, eventId, volunteerId) : null
   if (by === "volunteer" && !answersEditable({ deadline: event.availabilityDeadline, published: !!published?.published, until: published?.until ?? null, now }).open) {
-    return { ok: false, status: 409, error: DEADLINE_PASSED_ERROR }
+    return { ok: false, status: 409, error: DEADLINE_PASSED_ERROR, refusal: { code: "deadline_passed" } }
   }
   const timeZone = event.availabilityTimeZone
   if (!timeZone || !isValidTimeZone(timeZone)) return { ok: false, status: 409, error: "Le fuseau horaire des disponibilités de cet événement est inconnu." }
 
   const existing = await readAvailability(tx, eventId, volunteerId)
   const applied = applySubmission(days, existing?.days ?? [], availabilityDates(event.startDate, event.endDate), timeZone, by === "volunteer" ? "tu" : "vous")
-  if (!applied.ok) return { ok: false, status: 400, error: applied.error, at: applied.at }
+  if (!applied.ok) return { ok: false, status: 400, error: applied.error, refusal: applied.refusal, at: applied.at }
 
   const changed = answerChanged(existing?.days ?? [], applied.value.submitted)
   const flag = !!published?.published && changed

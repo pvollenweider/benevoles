@@ -37,7 +37,7 @@ const tooMany = () => json({ error: "Trop de tentatives." }, 429)
  * link, and nothing about the link. No address here (the organisation's reply address is shown only
  * behind a valid link); the email that carried the link can be answered.
  */
-const notFound = (site: { name: string } | null) => json({ error: LINK_NOT_FOUND_ERROR, ...(site ? { organizationName: site.name } : {}) }, 404)
+const notFound = (site: { name: string } | null) => json({ error: LINK_NOT_FOUND_ERROR, code: "not_found", ...(site ? { organizationName: site.name } : {}) }, 404)
 
 async function open(req: Request, token: string, use: "availabilityLink" | "availabilityAnswer") {
   // The site's organisation (#541): the header comes from the proxy alone.
@@ -74,7 +74,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ token: s
   const parsed = availabilitySubmissionSchema.safeParse(body)
   if (!parsed.success) return json(submissionIssue(parsed.error, body), 400)
   const result = await prisma.$transaction((tx) => saveAvailabilityAnswers(tx, { eventId: request.eventId, volunteerId: request.volunteerId, days: parsed.data.days, by: "volunteer", tokenHash: hashToken(token) }))
-  if (!result.ok) return result.status === 404 ? notFound(null) : json({ error: result.error, ...(result.at ? { at: result.at } : {}) }, result.status)
+  if (!result.ok) return result.status === 404 ? notFound(null) : json({ error: result.error, ...result.refusal, ...(result.at ? { at: result.at } : {}) }, result.status)
   // Which dates changed, never the ranges (personal data stays out of the log).
   await logEvent({ eventId: request.eventId, actor: { type: "volunteer", id: request.volunteerId }, action: "availability.answered", entityType: "Availability", entityId: request.id, changes: { dates: { from: null, to: parsed.data.days.length } } })
   // Corrected after a publication of drafts (#1146, lot C): the organisers are told, nobody moves.

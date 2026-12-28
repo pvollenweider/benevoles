@@ -5,5 +5,13 @@
     "terms": "CGU",
     "accessibility": "Accessibilité",
     "operator": "Exploitant de cette instance"
+  },
+  "event": {
+    "help": "Aide",
+    "guide": "Guide bénévole",
+    "organisers": "Espace organisateur",
+    "legal": "Informations légales",
+    "poweredBy": "Propulsé par {name}",
+    "code": ", code source sur GitHub (ouvre dans un nouvel onglet)"
   }
 }

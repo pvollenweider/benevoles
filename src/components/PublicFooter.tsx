@@ -35,21 +35,21 @@ function onApex(links: readonly FooterLink[], apexBase: string | null): FooterLi
   return links.map((l) => (l.external ? l : { ...l, href: apexHref(l.href, apexBase) }))
 }
 
-/** The texts of the legal line, in the catalogue: the pages not converted yet read them in French (#648). */
-export type LegalFooterTexts = typeof french
+/** The texts of the `legal` and `event` variants, in the catalogue: the pages not converted yet read them in French (#648). */
+export type FooterTexts = typeof french
 
 /** The hosted service's legal pages, or the instance's operator page elsewhere (#760). */
-function legalColumn(hosted: boolean = isHostedService(), labels: LegalFooterTexts["legal"] = french.legal): FooterColumn {
+function legalColumn(hosted: boolean = isHostedService(), texts: FooterTexts = french): FooterColumn {
   return {
     id: "legal",
-    title: "Informations légales",
+    title: texts.event.legal,
     links: hosted
       ? [
-          { href: "/legal/privacy", label: labels.privacy },
-          { href: "/legal/terms", label: labels.terms },
-          { href: "/accessibilite", label: labels.accessibility },
+          { href: "/legal/privacy", label: texts.legal.privacy },
+          { href: "/legal/terms", label: texts.legal.terms },
+          { href: "/accessibilite", label: texts.legal.accessibility },
         ]
-      : [{ href: INSTANCE_OPERATOR_PATH, label: labels.operator }],
+      : [{ href: INSTANCE_OPERATOR_PATH, label: texts.legal.operator }],
   }
 }
 
@@ -104,16 +104,16 @@ export function footerSiteColumns(name: string = siteName(), support: string | n
  * An organisation's pages: what its volunteers (and its organisers) need, then legal. Every one of
  * these is a page of the site, linked on its address (`apexBase`) from the organisation's host.
  */
-function footerEventColumns(apexBase: string | null = null, hosted: boolean = isHostedService()): readonly FooterColumn[] {
+function footerEventColumns(apexBase: string | null, hosted: boolean, texts: FooterTexts): readonly FooterColumn[] {
   const help: FooterColumn = {
     id: "help",
-    title: "Aide",
+    title: texts.event.help,
     links: [
-      { href: "/doc/benevole", label: "Guide bénévole" },
-      { href: "/admin/login", label: "Espace organisateur" },
+      { href: "/doc/benevole", label: texts.event.guide },
+      { href: "/admin/login", label: texts.event.organisers },
     ],
   }
-  return [help, legalColumn(hosted)].map((col) => ({ ...col, links: onApex(col.links, apexBase) }))
+  return [help, legalColumn(hosted, texts)].map((col) => ({ ...col, links: onApex(col.links, apexBase) }))
 }
 
 /** The embedded sign-up (#948): legal links only, each in a new tab, the flow stays in the frame. */
@@ -162,16 +162,16 @@ function FooterAnchor({ link }: { link: FooterLink }) {
  * src/components/public/site-container.ts), whose width it takes, so its edges line up with the
  * header and the content; `event` at `max-w-xl`, with `px-4` when the page has no container.
  */
-export default function PublicFooter({ variant = "event", site, legalTexts = french }: { variant?: "site" | "event" | "embed" | "legal"; site?: FooterSite; /** The `legal` variant's texts, in the page's language. */ legalTexts?: LegalFooterTexts }) {
+export default function PublicFooter({ variant = "event", site, texts = french }: { variant?: "site" | "event" | "embed" | "legal"; site?: FooterSite; /** The texts of the `legal` and `event` variants, in the page's language. */ texts?: FooterTexts }) {
   const apexBase = site?.apexBase ?? null
   const hosted = site?.hosted ?? isHostedService()
   if (variant === "embed") return <EmbedFooter apexBase={apexBase} name={site?.name ?? siteName()} hosted={hosted} />
-  if (variant === "legal") return <LegalFooter apexBase={apexBase} hosted={hosted} texts={legalTexts} />
-  const columns = variant === "site" ? footerSiteColumns() : footerEventColumns(apexBase, hosted)
+  if (variant === "legal") return <LegalFooter apexBase={apexBase} hosted={hosted} texts={texts} />
+  const columns = variant === "site" ? footerSiteColumns() : footerEventColumns(apexBase, hosted, texts)
   const width = variant === "site" ? "w-full" : "max-w-xl"
   return (
     <footer className={`${width} mx-auto mt-12 pt-8 pb-8 border-t border-gray-200 dark:border-gray-800 text-sm text-gray-600 dark:text-gray-300`}>
-      <nav aria-label="Liens utiles" className={`grid grid-cols-2 gap-x-6 sm:gap-x-8 gap-y-6 ${variant === "event" ? "" : columns.length > 3 ? "md:grid-cols-4" : "sm:grid-cols-3"}`}>
+      <nav aria-label={texts.nav} className={`grid grid-cols-2 gap-x-6 sm:gap-x-8 gap-y-6 ${variant === "event" ? "" : columns.length > 3 ? "md:grid-cols-4" : "sm:grid-cols-3"}`}>
         {columns.map((col) => (
           <div key={col.id} role="group" aria-labelledby={`footer-${variant}-${col.id}`} className="min-w-0">
             <p id={`footer-${variant}-${col.id}`} className="font-semibold text-gray-900 dark:text-gray-100 [overflow-wrap:anywhere]">{col.title}</p>
@@ -186,11 +186,11 @@ export default function PublicFooter({ variant = "event", site, legalTexts = fre
       {variant === "event" && (
         <p className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
           {/* The whole phrase is the link: its name never starts like the code link's (« benevol.app v… »). */}
-          <a href={apexHomeHref(apexBase)} className={linkClass}>Propulsé par {site?.name ?? siteName()}</a>
+          <a href={apexHomeHref(apexBase)} className={linkClass}>{texts.event.poweredBy.replace("{name}", () => site?.name ?? siteName())}</a>
           <a href={REPOSITORY_URL} target="_blank" rel="noopener noreferrer" className={`${linkClass} gap-1.5`}>
             <GitHubMark className="w-3.5 h-3.5" />
             benevol.app v{APP_VERSION}
-            <span className="sr-only">, code source sur GitHub {NEW_TAB}</span>
+            <span className="sr-only">{texts.event.code}</span>
           </a>
         </p>
       )}
@@ -202,12 +202,12 @@ export default function PublicFooter({ variant = "event", site, legalTexts = fre
  * The short pages opened from an email (confirm a sign-up, take a freed place, stand in, « Je ne
  * peux pas »): the legal links only, on one quiet line, in the same tab.
  */
-function LegalFooter({ apexBase, hosted, texts }: { apexBase: string | null; hosted: boolean; texts: LegalFooterTexts }) {
+function LegalFooter({ apexBase, hosted, texts }: { apexBase: string | null; hosted: boolean; texts: FooterTexts }) {
   return (
     <footer className="px-4 pb-6 text-xs text-gray-600">
       <nav aria-label={texts.nav}>
         <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-          {onApex(legalColumn(hosted, texts.legal).links, apexBase).map((l) => (
+          {onApex(legalColumn(hosted, texts).links, apexBase).map((l) => (
             <li key={l.href}><FooterAnchor link={l} /></li>
           ))}
         </ul>

@@ -139,7 +139,15 @@ export type ResolvedDay = { date: string; ranges: ResolvedRange[] }
 /** Where an error is, for the form to mark that field: the date, the range (from 0) and which time. */
 export type AvailabilityErrorAt = { date: string; range?: number; field?: "start" | "end" }
 
-export type AvailabilityCheck<T> = { ok: true; value: T } | { ok: false; error: string; at?: AvailabilityErrorAt }
+type RefusedRange = { date: string; startTime: string; endTime: string }
+
+/** Why a submission is refused, as a code and raw values: the person's page writes its own sentence (#648). */
+export type AvailabilityRefusal =
+  | { code: "same_time" | "hour_skipped" | "hour_repeated"; details: { date: string; time: string } }
+  | { code: "outside_event"; details: { date: string } }
+  | { code: "overlap"; details: { first: RefusedRange; second: RefusedRange } }
+
+export type AvailabilityCheck<T> = { ok: true; value: T } | { ok: false; error: string; refusal: AvailabilityRefusal; at?: AvailabilityErrorAt }
 
 /** « de 20h à 3h le lendemain » for one range of a date. */
 export function rangeLabel(r: { startTime: string; endTime: string }): string {
@@ -161,16 +169,19 @@ function timeError(date: string, time: string, reason: "missing" | "repeated"): 
     : `${time} existe deux fois le ${day} : les horloges reculent d'une heure cette nuit-là : il faut choisir une heure avant ou après ce changement.`
 }
 
+const clockRefusal = (date: string, time: string, reason: "missing" | "repeated"): AvailabilityRefusal => ({ code: reason === "missing" ? "hour_skipped" : "hour_repeated", details: { date, time } })
+const refusedRange = ({ date, r }: { date: string; r: ResolvedRange }): RefusedRange => ({ date, startTime: r.startTime, endTime: r.endTime })
+
 /** One date's ranges as real instants, in time order; an end earlier than the start is the next day. */
 export function resolveDay(day: DayAnswerInput, timeZone: string): AvailabilityCheck<ResolvedDay> {
   const ranges: ResolvedRange[] = []
   for (const [i, r] of day.ranges.entries()) {
-    if (r.start === r.end) return { ok: false, error: `Un horaire du ${lower(dayLabel(day.date))} commence et finit à ${r.start} : l'heure de fin doit être différente du début.`, at: { date: day.date, range: i, field: "end" } }
+    if (r.start === r.end) return { ok: false, error: `Un horaire du ${lower(dayLabel(day.date))} commence et finit à ${r.start} : l'heure de fin doit être différente du début.`, refusal: { code: "same_time", details: { date: day.date, time: r.start } }, at: { date: day.date, range: i, field: "end" } }
     const endDate = r.end < r.start ? nextDate(day.date) : day.date
     const start = resolveLocalTime(day.date, r.start, timeZone)
-    if (!start.ok) return { ok: false, error: timeError(day.date, r.start, start.reason), at: { date: day.date, range: i, field: "start" } }
+    if (!start.ok) return { ok: false, error: timeError(day.date, r.start, start.reason), refusal: clockRefusal(day.date, r.start, start.reason), at: { date: day.date, range: i, field: "start" } }
     const end = resolveLocalTime(endDate, r.end, timeZone)
-    if (!end.ok) return { ok: false, error: timeError(endDate, r.end, end.reason), at: { date: day.date, range: i, field: "end" } }
+    if (!end.ok) return { ok: false, error: timeError(endDate, r.end, end.reason), refusal: clockRefusal(endDate, r.end, end.reason), at: { date: day.date, range: i, field: "end" } }
     ranges.push({ startTime: r.start, endTime: r.end, startsAt: start.instant, endsAt: end.instant, input: i })
   }
   ranges.sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())
@@ -186,7 +197,7 @@ export function resolveDay(day: DayAnswerInput, timeZone: string): AvailabilityC
 export function checkAnswerSet(days: readonly ResolvedDay[], eventDates: readonly string[], voice?: Voice): AvailabilityCheck<ResolvedDay[]> {
   const allowed = new Set(eventDates)
   const outside = days.find((d) => !allowed.has(d.date))
-  if (outside) return { ok: false, error: `Le ${lower(dayLabel(outside.date))} ne fait pas partie de l'événement.`, at: { date: outside.date } }
+  if (outside) return { ok: false, error: `Le ${lower(dayLabel(outside.date))} ne fait pas partie de l'événement.`, refusal: { code: "outside_event", details: { date: outside.date } }, at: { date: outside.date } }
   const all = days.flatMap((d) => d.ranges.map((r) => ({ date: d.date, r }))).sort((a, b) => a.r.startsAt.getTime() - b.r.startsAt.getTime())
   for (let i = 1; i < all.length; i++) {
     const prev = all[i - 1], cur = all[i]
@@ -199,7 +210,7 @@ export function checkAnswerSet(days: readonly ResolvedDay[], eventDates: readonl
       const at: AvailabilityErrorAt = prev.date !== cur.date && prev.r.input !== undefined
         ? { date: prev.date, range: prev.r.input, field: "end" }
         : { date: cur.date, ...(cur.r.input !== undefined ? { range: cur.r.input, field: "start" as const } : {}) }
-      return { ok: false, error: `Deux horaires se recouvrent : ${what}. ${OVERLAP_ADVICE[voice ?? "neutral"]}`, at }
+      return { ok: false, error: `Deux horaires se recouvrent : ${what}. ${OVERLAP_ADVICE[voice ?? "neutral"]}`, refusal: { code: "overlap", details: { first: refusedRange(prev), second: refusedRange(cur) } }, at }
     }
   }
   return { ok: true, value: [...days].sort((a, b) => a.date.localeCompare(b.date)) }

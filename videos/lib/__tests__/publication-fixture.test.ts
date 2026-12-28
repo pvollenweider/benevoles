@@ -3,8 +3,10 @@
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, test } from "vitest"
+import { createTranslator } from "use-intl/core"
+import { messagesFor } from "../../../src/i18n/messages"
 import { shiftFit, shiftInterval } from "../../../src/lib/availability-assist"
-import { answersEditable, correctionUntil, newlyOutside, correctionNotice, CORRECTION_SAVED_TEXT } from "../../../src/lib/availability-correction"
+import { answersEditable, correctionUntil, newlyOutside } from "../../../src/lib/availability-correction"
 import { BETA_CAPABILITIES } from "../../../src/lib/beta-capabilities"
 import { isLateWithdrawal, selfCancelState, shiftStartsAt } from "../../../src/lib/cancel-deadline"
 import { availabilityDates } from "../../../src/lib/event-availability"
@@ -166,8 +168,9 @@ describe("assignment publication video fixture (scripts/seed-video-publication.t
     // No deadline: open, and the page says a correction cancels nothing since she holds a published mission.
     const until = correctionUntil(shifts.map((s) => ({ date: addDays(FIRST_DAY, s.day), startTime: s.start, endTime: s.end, status: "open" })), PR_TIME_ZONE)
     expect(answersEditable({ deadline: null, published: true, until, now: new Date(`${TODAY}T15:00:00Z`) })).toMatchObject({ open: true, published: true })
-    expect(plain(correctionNotice("Association des Rencontres du Val d'Orsel"))).toBe(PB_EXPECTED.correction)
-    expect(plain(CORRECTION_SAVED_TEXT)).toBe(PB_EXPECTED.saved)
+    const page = createTranslator({ locale: "fr", messages: messagesFor("fr"), namespace: "availability" })
+    expect(plain(page("correctionNotice", { team: "Association des Rencontres du Val d'Orsel" }))).toBe(PB_EXPECTED.correction)
+    expect(plain(page("saved.correction"))).toBe(PB_EXPECTED.saved)
     // Friday « Pas disponible »: only her Friday at the bar falls outside.
     const before = answerOf("emma")
     const after = { ...before, revision: 2, days: before.days.map((d, i) => (i === PB_TYPED.emma.day ? { ...d, ranges: [] } : d)) }

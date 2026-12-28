@@ -3,8 +3,8 @@
 
 import { describe, it, expect } from "vitest"
 import {
-  answerChanged, answersEditable, correctionDeadlineSentence, correctionUntil, newlyOutside, reviewReasons, reviewReasonTexts, withReviewReason,
-  correctionNotice, REVIEW_MERGE, REVIEW_PUBLISHED,
+  answerChanged, answersEditable, correctionUntil, newlyOutside, reviewReasons, reviewReasonTexts, withReviewReason,
+  REVIEW_MERGE, REVIEW_PUBLISHED,
 } from "../availability-correction"
 import type { AnswerForFit } from "../availability-assist"
 import { localDateTimeToUtc } from "../time-zone"
@@ -77,12 +77,5 @@ describe("what changed", () => {
     expect(newlyOutside([bar], answer(1, "15:00", "17:00"), answer(2, "16:00", "17:00"), DATES, TZ)).toEqual([])
     // A first answer judged against nothing.
     expect(newlyOutside([bar], null, answer(1, "15:00", "17:00"), DATES, TZ).map((m) => m.id)).toEqual(["s1"])
-  })
-})
-
-describe("words for the person", () => {
-  it("says a correction cancels nothing, and until when it is possible", () => {
-    expect(correctionNotice("Les Amis du Parc")).toContain("ne modifie ni n'annule tes missions")
-    expect(correctionDeadlineSentence(at("2031-07-13", "03:00"), TZ)).toContain("tu peux encore corriger tes disponibilités jusqu'au")
   })
 })

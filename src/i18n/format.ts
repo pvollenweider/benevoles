@@ -3,6 +3,7 @@
 
 import { crossesMidnight, toMin } from "@/lib/gantt-utils"
 import { fmtHour } from "@/lib/registrations-list"
+import { dayLabel } from "@/lib/spoken-time"
 
 /**
  * Dates and times as values for a catalogue sentence: the words around them (« de … à … ») belong
@@ -20,4 +21,15 @@ export function instantParts(at: Date, timeZone: string): { day: string; time: s
     day: at.toLocaleDateString("fr-FR", { timeZone, weekday: "long", day: "numeric", month: "long" }),
     time: at.toLocaleTimeString("fr-FR", { timeZone, hour: "2-digit", minute: "2-digit" }),
   }
+}
+
+/** « samedi 4 juillet », for a civil date (YYYY-MM-DD) inside a sentence. */
+export function dayInSentence(date: string): string {
+  const label = dayLabel(date)
+  return label.charAt(0).toLowerCase() + label.slice(1)
+}
+
+/** « mercredi 1 juillet » and « 23h59 », for a deadline in the event's time zone. */
+export function deadlineParts(at: Date, timeZone: string): { day: string; time: string } {
+  return { day: instantParts(at, timeZone).day, time: fmtHour(at.toLocaleTimeString("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" })) }
 }

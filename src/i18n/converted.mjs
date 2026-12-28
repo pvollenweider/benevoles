@@ -7,9 +7,12 @@
  */
 export const CONVERTED_FILES = [
   "src/app/confirmation/**/*.tsx",
+  "src/app/disponibilites/**/*.{ts,tsx}",
   "src/app/ne-peux-pas/**/*.tsx",
   "src/app/remplacement/**/*.tsx",
   "src/app/waitlist/**/*.tsx",
+  "src/components/AvailabilityEditor.tsx",
+  "src/components/OrgPageFooter.tsx",
   "src/components/public/EmailLinkPage.tsx",
   "src/components/public/OrgUnavailableNotice.tsx",
   "src/components/public/ReplacementCallPage.tsx",

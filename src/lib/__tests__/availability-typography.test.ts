@@ -6,19 +6,18 @@ import { readFileSync } from "node:fs"
 import path from "node:path"
 import ts from "typescript"
 import {
-  availabilityOffConfirmText, closedNowSentence, contactLine, correctionDeadlineSentence, deadlineSentence, linkStateText, organiserDeadlineSentence,
-  remindHintText, savedSentence, sendResultText, zoneLabel, AVAILABILITY_LINK_NOTICE, AVAILABILITY_OPTION_HINT, correctionNotice, CORRECTION_SAVED_TEXT,
+  availabilityOffConfirmText, linkStateText, organiserDeadlineSentence,
+  remindHintText, sendResultText, zoneLabel, AVAILABILITY_OPTION_HINT,
   COLLECTION_CLOSED_ERROR, DEADLINE_PASSED_ERROR, LINK_NOT_FOUND_ERROR,
 } from "../event-availability-text"
 import { applySubmission, availabilitySubmissionSchema, checkAnswerSet, resolveDay, submissionIssue } from "../event-availability"
-import { addRange, chooseDay, copiedText, editorFrom, editorSubmission } from "../availability-editor"
 import { renderAvailabilityRequest } from "../notifications/templates/availability"
 
 /**
  * French typography of the dated availability's words (#1146, independent review): a no-break space
  * before « : ; ? ! » and inside « », so that a colon never starts a line. The texts the modules
  * produce are checked by calling them; the screens' own words by reading every string, template
- * part and JSX text of their source.
+ * part and JSX text of their source. The catalogue has its own test (src/i18n/__tests__/i18n.test.ts).
  */
 
 /** An ordinary space before « : ; ? ! » or inside « » (the rule of proposal-typography.test.ts). */
@@ -27,13 +26,12 @@ const ORDINARY_SPACE_BEFORE_PUNCTUATION = /[ \t\n][:;?!]|« | »/
 const bad = (texts: readonly string[]) => texts.filter((t) => ORDINARY_SPACE_BEFORE_PUNCTUATION.test(t))
 
 describe("no-break spaces in the dated availability's words", () => {
-  it("covers the texts of the volunteer page, the organisers' page and the email", () => {
+  it("covers the server's sentences, the organisers' page and the email", () => {
     const tz = "Europe/Zurich"
-    const texts: string[] = [AVAILABILITY_LINK_NOTICE, AVAILABILITY_OPTION_HINT, correctionNotice("Les Amis du Parc"), CORRECTION_SAVED_TEXT, COLLECTION_CLOSED_ERROR, DEADLINE_PASSED_ERROR, LINK_NOT_FOUND_ERROR]
-    for (const open of [true, false]) texts.push(deadlineSentence("2099-07-01T21:59:00Z", open, tz)!, organiserDeadlineSentence("2099-07-01T21:59:00Z", open, tz))
-    texts.push(organiserDeadlineSentence(null, true, tz), correctionDeadlineSentence(new Date("2099-07-12T22:00:00Z"), tz))
-    for (const published of [true, false]) for (const lost of [true, false]) texts.push(closedNowSentence(published, lost))
-    texts.push(contactLine("Les Amis", "a@example.org").lead, contactLine(null, null).lead, savedSentence(null, tz), savedSentence("2099-07-01T21:59:00Z", tz), zoneLabel(tz), zoneLabel("Europe/Paris"))
+    const texts: string[] = [AVAILABILITY_OPTION_HINT, COLLECTION_CLOSED_ERROR, DEADLINE_PASSED_ERROR, LINK_NOT_FOUND_ERROR]
+    for (const open of [true, false]) texts.push(organiserDeadlineSentence("2099-07-01T21:59:00Z", open, tz))
+    texts.push(organiserDeadlineSentence(null, true, tz))
+    texts.push(zoneLabel(tz), zoneLabel("Europe/Paris"))
     texts.push(availabilityOffConfirmText(1), availabilityOffConfirmText(3))
     for (const reminder of [true, false]) {
       texts.push(sendResultText({ asked: 4, emailsQueued: 0, recentlySkipped: 3, withoutEmail: 1 }, reminder), sendResultText({ asked: 2, emailsQueued: 2, recentlySkipped: 0, withoutEmail: 0 }, reminder))
@@ -45,13 +43,9 @@ describe("no-break spaces in the dated availability's words", () => {
     }
     const dates = ["2099-07-10", "2099-07-11"]
     for (const voice of ["tu", "vous"] as const) {
-      const empty = editorSubmission(editorFrom(dates, []), voice)
-      const missing = editorSubmission(addRange(chooseDay(editorFrom(dates, []), dates[0], "available"), dates[0]), voice)
-      for (const r of [empty, missing]) if (!r.ok) texts.push(...r.errors.map((e) => e.message))
       const overlap = applySubmission([{ date: dates[0], ranges: [{ start: "20:00", end: "03:00" }] }, { date: dates[1], ranges: [{ start: "01:00", end: "05:00" }] }], [], dates, tz, voice)
       if (!overlap.ok) texts.push(overlap.error)
     }
-    texts.push(copiedText({ date: dates[0], choice: "unavailable", ranges: [] }, dates[1]), copiedText({ date: dates[0], choice: "available", ranges: [{ key: 0, start: "8:00", end: "9:00" }] }, dates[1]))
     const day = resolveDay({ date: "2026-03-29", ranges: [{ start: "02:15", end: "05:00" }] }, tz)
     if (!day.ok) texts.push(day.error)
     const same = resolveDay({ date: dates[0], ranges: [{ start: "10:00", end: "10:00" }] }, tz)
@@ -66,7 +60,7 @@ describe("no-break spaces in the dated availability's words", () => {
       const mail = renderAvailabilityRequest({ kind: "availability_request", recipient: { email: "a@example.org", name: "Léa" }, organizationId: "o", data: { firstName: "Léa", organizationName: "Les Amis", eventTitle: "Fête", datesLabel: "le samedi 4 juillet", deadlineLabel: reminder ? null : "dimanche 28 juin à 23h59", orgSlug: "amis", token: "t", reminder } })
       texts.push(mail.subject, mail.text)
     }
-    expect(texts.length).toBeGreaterThan(50)
+    expect(texts.length).toBeGreaterThan(35)
     expect(bad(texts)).toEqual([])
     // The guard itself: an ordinary space is caught.
     expect(bad(["Lien : x", "« Pas disponible »", "a ; b", "Prêt ?"])).toHaveLength(4)
@@ -74,8 +68,6 @@ describe("no-break spaces in the dated availability's words", () => {
 
   it("covers the words written in the screens themselves", () => {
     const files = [
-      "src/components/AvailabilityEditor.tsx",
-      "src/app/disponibilites/[token]/page.tsx",
       "src/components/admin/AvailabilityManager.tsx",
       "src/components/admin/EventAvailabilityOption.tsx",
       "src/lib/notifications/templates/availability.ts",

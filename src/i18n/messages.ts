@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import frAvailability from "../../messages/fr/availability.json"
+import frAvailabilityForm from "../../messages/fr/availability-form.json"
 import frCommon from "../../messages/fr/common.json"
 import frFooter from "../../messages/fr/footer.json"
 import frOrgUnavailable from "../../messages/fr/org-unavailable.json"
@@ -16,6 +18,8 @@ import { pseudoMessages } from "./pseudo"
  * keys are the type every other language must have.
  */
 const fr = {
+  availability: frAvailability,
+  availabilityForm: frAvailabilityForm,
   common: frCommon,
   footer: frFooter,
   orgUnavailable: frOrgUnavailable,

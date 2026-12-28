@@ -2,16 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, expect, it } from "vitest"
-import { answersOpen, availabilityOffConfirmText, closedNowSentence, contactLine, linkStateText, deadlineInputIsPast, deadlineSentence, eventDatesLabel, myAvailabilityTitle, organiserDeadlineSentence, remindHintText, savedSentence, sendResultIsWarning, sendResultText, zoneLabel } from "../event-availability-text"
+import { answersOpen, availabilityOffConfirmText, linkStateText, deadlineInputIsPast, eventDatesLabel, organiserDeadlineSentence, remindHintText, sendResultIsWarning, sendResultText, zoneLabel } from "../event-availability-text"
 import { availabilityLinksToResend } from "../member-address-change"
 
 const TZ = "Europe/Zurich"
 
 describe("dated availability texts (#1146)", () => {
-  it("titles the person's page as decided by the owner", () => {
-    expect(myAvailabilityTitle("Festival 2099")).toBe("Mes disponibilités pour Festival 2099")
-  })
-
   it("is open before the deadline, closed at and after it, open without one", () => {
     const deadline = new Date("2099-07-01T21:59:00Z")
     expect(answersOpen(null)).toBe(true)
@@ -19,11 +15,8 @@ describe("dated availability texts (#1146)", () => {
     expect(answersOpen(deadline, deadline)).toBe(false)
   })
 
-  it("says the deadline in the event's zone, to the person and to the organisers", () => {
+  it("says the deadline in the event's zone, to the organisers", () => {
     const deadline = "2099-07-01T21:59:00Z"
-    expect(deadlineSentence(deadline, true, TZ)).toBe("Tu peux répondre ou changer tes réponses jusqu'au mercredi 1 juillet à 23h59.")
-    expect(deadlineSentence(deadline, false, TZ)).toContain("La date limite est passée")
-    expect(deadlineSentence(null, true, TZ)).toBeNull()
     expect(organiserDeadlineSentence(null, true, TZ)).toContain("Pas de date limite")
     expect(organiserDeadlineSentence(deadline, false, TZ)).toContain("rouvrir la collecte")
   })
@@ -47,22 +40,6 @@ describe("dated availability texts (#1146)", () => {
     expect(remindHintText(2, 0)).toBe("2 personnes sans réponse. Une personne contactée il y a moins de 48 h n'est pas relancée.")
     expect(remindHintText(0, 4)).toBe("Personne à relancer avec son lien actuel. 4 personnes sans réponse n'ont plus de lien valable : demandez de nouveau.")
     expect(remindHintText(1, 1)).toContain("1 personne sans réponse n'a plus de lien valable")
-  })
-
-  it("says the save is done, with or without a deadline", () => {
-    expect(savedSentence(null, "Europe/Zurich")).toBe("C'est enregistré. Tu peux fermer cette page, et revenir changer tes réponses avec ce même lien.")
-    expect(savedSentence("2099-07-01T21:59:00Z", "Europe/Zurich")).toMatch(/^C'est enregistré\. Tu peux fermer cette page\u00a0; tu pourras changer tes réponses avec ce même lien jusqu'au .*1 juillet/)
-  })
-
-  it("says whether the last changes were lost when the deadline passed mid-edit", () => {
-    expect(closedNowSentence(false, true)).toBe("La date limite vient de passer : tes derniers changements n'ont pas été enregistrés. Voici les réponses reçues.")
-    expect(closedNowSentence(true, true)).toMatch(/^La période de correction vient de se terminer\u00a0: tes derniers changements/)
-    expect(closedNowSentence(false, false)).not.toContain("pas été enregistrés")
-  })
-
-  it("gives whom to write to: the address when known, else the email that carried the link", () => {
-    expect(contactLine("Les Amis du Parc", "contact@example.org")).toEqual({ lead: "Pour une correction ou un nouveau lien, contacte Les Amis du Parc :", email: "contact@example.org" })
-    expect(contactLine(null, null).lead).toBe("Pour une correction ou un nouveau lien, contacte l'équipe en répondant à l'email qui contenait ce lien.")
   })
 
   it("says each link state on its own, with at most one colon", () => {

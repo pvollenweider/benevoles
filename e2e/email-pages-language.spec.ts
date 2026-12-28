@@ -16,7 +16,7 @@ test("a link that no longer works: heading, tab title and footer from the catalo
   // Unknown links are counted per connection: an address of its own.
   await context.setExtraHTTPHeaders({ "x-forwarded-for": address(85) })
   const stamp = Date.now()
-  for (const path of [`/confirmation/e2e${stamp}`, `/ne-peux-pas/invitation/e2e${stamp}/e2eshift`, `/remplacement/e2e${stamp}`]) {
+  for (const path of [`/confirmation/e2e${stamp}`, `/disponibilites/e2e${stamp}`, `/ne-peux-pas/invitation/e2e${stamp}/e2eshift`, `/remplacement/e2e${stamp}`]) {
     await context.clearCookies({ name: "locale" })
     await page.goto(path)
     await expect(page.locator("html"), path).toHaveAttribute("lang", "fr")
@@ -26,7 +26,7 @@ test("a link that no longer works: heading, tab title and footer from the catalo
     await page.reload()
     await expect(page.locator("html"), path).toHaveAttribute("lang", "fr-x-pseudo")
     await expect(page.getByRole("heading", { level: 1, name: "[Ce lien ne fonctionne plus]" }), path).toBeVisible()
-    expect(await textsOutsideCatalogue(page, ["benevol.app", "Bénévoles"]), path).toEqual([])
+    expect(await textsOutsideCatalogue(page, ["benevol.app v", "benevol.app", "Bénévoles"]), path).toEqual([])
   }
 })
 

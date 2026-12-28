@@ -1,0 +1,13 @@
+{
+  "cannotComeQuestion": "La personne ne peut pas venir du tout ?",
+  "cannotCome": "La personne ne peut pas venir du tout",
+  "allSet": "Toutes les dates sont sur « Pas disponible ». Rien n'est encore enregistré : appuyez sur « {save} ».",
+  "offline": "La connexion a échoué : rien n'a été enregistré. Vérifiez votre connexion, puis réessayez.",
+  "chooseDate": "Choisissez au moins une date : « Disponible à certaines heures » ou « Pas disponible ».",
+  "missing": {
+    "start": "Indiquez l'heure de début du {day}.",
+    "end": "Indiquez l'heure de fin du {day}.",
+    "startOf": "Indiquez l'heure de début de l'horaire {number} du {day}.",
+    "endOf": "Indiquez l'heure de fin de l'horaire {number} du {day}."
+  }
+}

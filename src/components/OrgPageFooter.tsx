@@ -4,7 +4,7 @@
 
 import { createContext, useContext, type ReactNode } from "react"
 import { apexHref } from "@/lib/apex-links"
-import PublicFooter, { type FooterSite } from "./PublicFooter"
+import PublicFooter, { type FooterSite, type FooterTexts } from "./PublicFooter"
 
 /**
  * What an organisation's footer needs from the server (`orgPageFooterSite`, src/lib/urls.ts), for
@@ -29,7 +29,7 @@ export function useApexHref(path: string): string {
 }
 
 /** PublicFooter for a client page, with the server's footer site. */
-export default function OrgPageFooter({ variant = "event" }: { variant?: "event" | "embed" }) {
+export default function OrgPageFooter({ variant = "event", texts }: { variant?: "event" | "embed"; /** The texts in the page's language, on a converted page; French otherwise. */ texts?: FooterTexts }) {
   const site = useContext(FooterSiteContext) ?? undefined
-  return <PublicFooter variant={variant} site={site} />
+  return <PublicFooter variant={variant} site={site} texts={texts} />
 }

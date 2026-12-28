@@ -1,0 +1,80 @@
+{
+  "tab": "Mes disponibilités",
+  "title": "Mes disponibilités pour <event>{eventTitle}</event>",
+  "loading": "Chargement…",
+  "intro": "Pour chaque date, indique les heures où tu es libre, ou « Pas disponible ». Un horaire du soir peut finir le lendemain matin, par exemple de 20h à 3h. Pas besoin de compte. Tes réponses restent entre toi et {team}.",
+  "deadline": {
+    "open": "Tu peux répondre ou changer tes réponses jusqu'au {day} à {time}.",
+    "passed": "La date limite est passée ({day} à {time}) : tes réponses ne peuvent plus être changées ici.",
+    "correction": "La date limite est passée, mais comme des missions t'ont été confiées, tu peux encore corriger tes disponibilités jusqu'au {day} à {time}."
+  },
+  "correctionNotice": "Tu peux corriger tes disponibilités. Cela ne modifie ni n'annule tes missions. En cas de difficulté, préviens aussi {team}.",
+  "link": {
+    "open": "Ce lien personnel permet de voir et modifier tes disponibilités.",
+    "closed": "Ce lien personnel ouvre tes disponibilités. Tes réponses restent entre toi et {team}."
+  },
+  "answers": "Tes réponses",
+  "state": {
+    "none": "Tu n'as pas encore répondu.",
+    "partial": "Réponse partielle : {count, plural, one {# date} other {# dates}} sur {total}.",
+    "complete": "Tu as répondu pour toutes les dates.",
+    "unavailable": "Tu as indiqué n'être disponible à aucune date."
+  },
+  "day": {
+    "none": "<day>{date}</day> : sans réponse",
+    "unavailable": "<day>{date}</day> : pas disponible",
+    "available": "<day>{date}</day> : disponible {hours}"
+  },
+  "hours": "de {start} à {end}",
+  "hoursNextDay": "de {start} à {end} le lendemain",
+  "closedNow": {
+    "deadlineLost": "La date limite vient de passer : tes derniers changements n'ont pas été enregistrés. Voici les réponses reçues.",
+    "deadlineSaved": "La date limite vient de passer, juste après ton enregistrement : tes réponses ne peuvent plus être changées. Voici les réponses reçues.",
+    "correctionLost": "La période de correction vient de se terminer : tes derniers changements n'ont pas été enregistrés. Voici les réponses reçues.",
+    "correctionSaved": "La période de correction vient de se terminer, juste après ton enregistrement : tes réponses ne peuvent plus être changées. Voici les réponses reçues."
+  },
+  "contact": {
+    "address": "Pour une correction ou un nouveau lien, contacte {team} : <mail>{email}</mail>",
+    "reply": "Pour une correction ou un nouveau lien, contacte {team} en répondant à l'email qui contenait ce lien."
+  },
+  "save": "Enregistrer mes disponibilités",
+  "saved": {
+    "open": "C'est enregistré. Tu peux fermer cette page, et revenir changer tes réponses avec ce même lien.",
+    "until": "C'est enregistré. Tu peux fermer cette page ; tu pourras changer tes réponses avec ce même lien jusqu'au {day} à {time}.",
+    "correction": "C'est enregistré. Si tes disponibilités ont changé, l'équipe est prévenue ; tes missions restent les mêmes. Tu peux fermer cette page."
+  },
+  "refused": {
+    "save_failed": "Tes disponibilités n'ont pas pu être enregistrées. Réessaie.",
+    "rate_limited": "Trop de tentatives : rien n'a été enregistré. Attends quelques minutes, puis réessaie.",
+    "not_found": "Lien introuvable ou plus valable.",
+    "collection_closed": "Cet événement ne recueille plus les disponibilités.",
+    "deadline_passed": "La date limite est passée : les réponses ne peuvent plus être changées depuis ce lien.",
+    "same_time": "Un horaire du {day} commence et finit à {time} : l'heure de fin doit être différente du début.",
+    "hour_skipped": "{time} n'existe pas le {day} : les horloges avancent d'une heure cette nuit-là : il faut choisir une autre heure.",
+    "hour_repeated": "{time} existe deux fois le {day} : les horloges reculent d'une heure cette nuit-là : il faut choisir une heure avant ou après ce changement.",
+    "outside_event": "Le {day} ne fait pas partie de l'événement.",
+    "overlap": "Deux horaires se recouvrent : le {day} {first}, et {second}. Raccourcis l'un des deux.",
+    "overlap_night": "Deux horaires se recouvrent : {firstDay} {first}, et {secondDay} {second}. Raccourcis l'un des deux."
+  },
+  "failure": {
+    "not_found": {
+      "title": "Ce lien ne fonctionne plus",
+      "text": "Lien introuvable ou plus valable. Il a peut-être été remplacé par un plus récent, ou la collecte est terminée."
+    },
+    "too_many": {
+      "title": "Trop de tentatives",
+      "text": "Ce lien a été ouvert trop de fois en peu de temps. Attends quelques minutes, puis réessaie."
+    },
+    "unavailable": {
+      "title": "Page indisponible pour le moment",
+      "text": "La page n'a pas pu être chargée. Le problème ne vient pas de ton lien, garde-le : réessaie dans quelques minutes. Tes réponses déjà enregistrées ne sont pas perdues."
+    },
+    "offline": {
+      "title": "Connexion impossible",
+      "text": "La page n'a pas pu être chargée : vérifie ta connexion à internet, puis réessaie. Tes réponses déjà enregistrées ne sont pas perdues."
+    },
+    "retry": "Réessayer",
+    "retrying": "Nouvelle tentative…",
+    "still": "Toujours impossible de charger la page. Réessaie dans un moment."
+  }
+}

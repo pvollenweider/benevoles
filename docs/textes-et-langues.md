@@ -17,7 +17,7 @@ Bibliothèque : `next-intl` pour les pages, `use-intl/core` (la même, sans Reac
 - Pluriels : `{count, plural, =0 {aucune place} one {# place} other {# places}}`.
 - « tu » pour les bénévoles, « vous » pour les organisateurs : jamais dans le même fichier.
 - Dates et heures : une valeur préparée par `src/i18n/format.ts`, les mots autour dans le catalogue.
-- Une route qui refuse une demande d'une page convertie renvoie un `code` stable en plus de `error` ; la page affiche son propre texte pour ce code (`src/i18n/refusal.ts`), et la phrase française du serveur, marquée comme telle, pour un code inconnu.
+- Une route qui refuse une demande d'une page convertie renvoie un `code` stable en plus de `error` ; la page affiche son propre texte pour ce code (`src/i18n/refusal.ts`), et la phrase française du serveur, marquée comme telle, pour un code inconnu. Si le refus dépend de valeurs (date, heures), la route les envoie dans `details`, sans les mettre en mots (modèle : `src/app/disponibilites/[token]/refusal-text.ts`).
 - Email en HTML : échapper chaque valeur (`escapeHtml`) avant de la passer au message.
 
 ## Convertir une page ou un email
@@ -29,7 +29,11 @@ Bibliothèque : `next-intl` pour les pages, `use-intl/core` (la même, sans Reac
 5. Ajouter le chemin à `TRANSLATED_PATHS` et les fichiers à `CONVERTED_FILES`.
 6. Vérifier en fausse langue : chaque état de la page dans un test Vitest (modèle : `src/i18n/__tests__/email-pages.react.test.tsx`), la vraie page dans un test E2E (`e2e/helpers/pseudo-locale.ts`), un email dans un test Vitest (modèle : `src/i18n/__tests__/waitlist-offer-email.test.ts`).
 
-Un composant partagé avec des pages pas encore converties n'appelle pas `useTranslations`, qui y échouerait : il reçoit ses textes, et lit le français du catalogue par défaut (modèles : `orgUnavailableCopy`, le pied de page `legal`).
+Un composant partagé avec des pages pas encore converties n'appelle pas `useTranslations`, qui y échouerait : il reçoit ses textes, et lit le français du catalogue par défaut (modèles : `orgUnavailableCopy`, le pied de page). Autre solution, pour un grand composant : l'écran pas encore converti l'entoure d'un `NextIntlClientProvider` en français (modèle : `OrganiserAvailabilityEditor`).
+
+**Un même écran pour deux publics** (« tu » et « vous ») : un fichier complet, et un petit fichier avec les seules phrases qui changent, posé par-dessus (`availability-form.json` et `availability-form-organiser.json`). Un test vérifie qu'aucun « tu » ne reste.
+
+**Une partie de phrase lue seulement par les lecteurs d'écran** reste dans le même message, dans une balise : `"Début<hidden> de l'horaire {number}, {day}</hidden>"`.
 
 Tests : `src/i18n/testing.tsx` fournit le catalogue à une page serveur (`frenchServer`) et à un composant (`textsIn`).
 
@@ -45,5 +49,6 @@ Dans l'ordre : langue imposée par l'organisation, choix de la personne, langues
 
 - Enregistrer la langue à l'inscription, et écrire les dates des emails au moment de l'envoi.
 - Charger entièrement la page suivante quand sa langue peut changer : une navigation interne garde l'ancien `lang`.
+- Écrire les jours et les heures dans la langue de la page (`src/i18n/format.ts`, `dayLabel`, `datesLabel`) : ils sont encore en français partout.
 - Fixer la langue du navigateur dans `playwright.config.ts`.
 - Faire relire chaque traduction par une personne de langue maternelle, surtout le consentement aux données.

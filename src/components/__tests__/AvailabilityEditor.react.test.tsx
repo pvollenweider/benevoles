@@ -3,23 +3,27 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react"
+import { render as renderBare, screen, fireEvent, waitFor, cleanup } from "@testing-library/react"
+import type { ReactElement } from "react"
+import { textsIn } from "@/i18n/testing"
 
 const refresh = vi.fn()
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }))
 
 import AvailabilityEditor from "@/components/AvailabilityEditor"
+import OrganiserAvailabilityEditor from "@/components/admin/OrganiserAvailabilityEditor"
 import EventAvailabilityOption from "@/components/admin/EventAvailabilityOption"
 
 // The form of the dated availability (#1146): labelled fields per date, the error next to its field
 // with focus on it, the night hint, and the organisers' option asking before revoking links.
 
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
+const render = (element: ReactElement) => renderBare(element, { wrapper: textsIn("fr") })
 const dates = ["2099-07-10", "2099-07-11"]
 
 describe("AvailabilityEditor", () => {
   it("names each field with its date and range, and hints a night range", () => {
-    render(<AvailabilityEditor idPrefix="t" dates={dates} initialDays={[{ date: "2099-07-10", ranges: [{ startTime: "20:00", endTime: "03:00" }] }]} voice="tu" submitLabel="Enregistrer mes disponibilités" savedText="OK" onSave={vi.fn()} />)
+    render(<AvailabilityEditor idPrefix="t" dates={dates} initialDays={[{ date: "2099-07-10", ranges: [{ startTime: "20:00", endTime: "03:00" }] }]} submitLabel="Enregistrer mes disponibilités" savedText="OK" onSave={vi.fn()} />)
     const end = screen.getByLabelText("Fin de l'horaire 1, vendredi 10 juillet")
     expect(end).toHaveValue("03:00")
     expect(end).toHaveAccessibleDescription("Fin : se termine le lendemain, samedi 11 juillet")
@@ -34,7 +38,7 @@ describe("AvailabilityEditor", () => {
 
   it("moves focus to an empty field and says why, without calling the server", async () => {
     const onSave = vi.fn()
-    render(<AvailabilityEditor idPrefix="t" dates={dates} initialDays={[]} voice="tu" submitLabel="Enregistrer" savedText="OK" onSave={onSave} />)
+    render(<AvailabilityEditor idPrefix="t" dates={dates} initialDays={[]} submitLabel="Enregistrer" savedText="OK" onSave={onSave} />)
     fireEvent.click(screen.getAllByLabelText("Disponible à certaines heures")[1])
     fireEvent.change(screen.getByLabelText("Fin de l'horaire 1, samedi 11 juillet"), { target: { value: "12:00" } })
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }))
@@ -46,7 +50,7 @@ describe("AvailabilityEditor", () => {
   })
 
   it("lists every missing time at once in a summary that takes the focus, its links lead to the fields", () => {
-    render(<AvailabilityEditor idPrefix="t" dates={dates} initialDays={[]} voice="tu" submitLabel="Enregistrer" savedText="OK" onSave={vi.fn()} />)
+    render(<AvailabilityEditor idPrefix="t" dates={dates} initialDays={[]} submitLabel="Enregistrer" savedText="OK" onSave={vi.fn()} />)
     fireEvent.click(screen.getAllByLabelText("Disponible à certaines heures")[0])
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }))
     const heading = screen.getByRole("heading", { name: "2 points à corriger" })
@@ -60,7 +64,7 @@ describe("AvailabilityEditor", () => {
   })
 
   it("marks both radios of a date that needs a choice, and clears the message after a change", async () => {
-    render(<AvailabilityEditor idPrefix="t" dates={dates} initialDays={[]} voice="tu" submitLabel="Enregistrer" savedText="OK" onSave={vi.fn()} />)
+    render(<AvailabilityEditor idPrefix="t" dates={dates} initialDays={[]} submitLabel="Enregistrer" savedText="OK" onSave={vi.fn()} />)
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }))
     const [yes, no] = [screen.getAllByLabelText("Disponible à certaines heures")[0], screen.getAllByLabelText("Pas disponible")[0]]
     expect(yes).toHaveFocus()
@@ -75,7 +79,7 @@ describe("AvailabilityEditor", () => {
 
   it("says « Changements non enregistrés » next to the save button until the save", async () => {
     const onSave = vi.fn().mockResolvedValue({ ok: true })
-    render(<AvailabilityEditor idPrefix="t" dates={dates} initialDays={[]} voice="tu" submitLabel="Enregistrer" savedText="C'est enregistré." onSave={onSave} />)
+    render(<AvailabilityEditor idPrefix="t" dates={dates} initialDays={[]} submitLabel="Enregistrer" savedText="C'est enregistré." onSave={onSave} />)
     expect(screen.queryByText("Changements non enregistrés")).toBeNull()
     fireEvent.click(screen.getAllByLabelText("Pas disponible")[0])
     expect(screen.getByRole("button", { name: "Enregistrer" })).toHaveAccessibleDescription("Changements non enregistrés")
@@ -85,14 +89,14 @@ describe("AvailabilityEditor", () => {
   })
 
   it("copies the previous date's hours into a date, and says so", async () => {
-    render(<AvailabilityEditor idPrefix="t" dates={dates} initialDays={[{ date: "2099-07-10", ranges: [{ startTime: "20:00", endTime: "03:00" }] }]} voice="tu" submitLabel="Enregistrer" savedText="OK" onSave={vi.fn()} />)
+    render(<AvailabilityEditor idPrefix="t" dates={dates} initialDays={[{ date: "2099-07-10", ranges: [{ startTime: "20:00", endTime: "03:00" }] }]} submitLabel="Enregistrer" savedText="OK" onSave={vi.fn()} />)
     fireEvent.click(screen.getByRole("button", { name: "Reprendre les horaires du vendredi 10 juillet" }))
     expect(screen.getByLabelText("Début de l'horaire 1, samedi 11 juillet")).toHaveValue("20:00")
     await waitFor(() => expect(screen.getAllByRole("status").some((s) => s.textContent === "Horaires du vendredi 10 juillet repris pour le samedi 11 juillet : 1 horaire.")).toBe(true))
   })
 
   it("offers the copy only once the previous date has an answer", () => {
-    render(<AvailabilityEditor idPrefix="t" dates={dates} initialDays={[]} voice="tu" submitLabel="Enregistrer" savedText="OK" onSave={vi.fn()} />)
+    render(<AvailabilityEditor idPrefix="t" dates={dates} initialDays={[]} submitLabel="Enregistrer" savedText="OK" onSave={vi.fn()} />)
     expect(screen.queryByRole("button", { name: /Reprendre les horaires/ })).toBeNull()
     fireEvent.click(screen.getAllByLabelText("Pas disponible")[0])
     expect(screen.getByRole("button", { name: "Reprendre la réponse du vendredi 10 juillet" })).toBeInTheDocument()
@@ -100,7 +104,7 @@ describe("AvailabilityEditor", () => {
 
   it("clears a refusal of the server, which may name two dates, at the next edit anywhere", async () => {
     const onSave = vi.fn().mockResolvedValue({ ok: false, error: "Deux horaires se recouvrent.", at: { date: "2099-07-10", range: 0, field: "end" } })
-    render(<AvailabilityEditor idPrefix="t" dates={dates} initialDays={[{ date: "2099-07-10", ranges: [{ startTime: "20:00", endTime: "03:00" }] }, { date: "2099-07-11", ranges: [{ startTime: "01:00", endTime: "05:00" }] }]} voice="tu" submitLabel="Enregistrer" savedText="OK" onSave={onSave} />)
+    render(<AvailabilityEditor idPrefix="t" dates={dates} initialDays={[{ date: "2099-07-10", ranges: [{ startTime: "20:00", endTime: "03:00" }] }, { date: "2099-07-11", ranges: [{ startTime: "01:00", endTime: "05:00" }] }]} submitLabel="Enregistrer" savedText="OK" onSave={onSave} />)
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }))
     await waitFor(() => expect(screen.getByLabelText("Fin de l'horaire 1, vendredi 10 juillet")).toHaveAttribute("aria-invalid", "true"))
     fireEvent.change(screen.getByLabelText("Début de l'horaire 1, samedi 11 juillet"), { target: { value: "09:00" } })
@@ -110,7 +114,7 @@ describe("AvailabilityEditor", () => {
 
   it("points a server error at its field and announces success", async () => {
     const onSave = vi.fn().mockResolvedValueOnce({ ok: false, error: "Deux horaires se recouvrent.", at: { date: "2099-07-10", range: 0, field: "start" } }).mockResolvedValueOnce({ ok: true })
-    render(<AvailabilityEditor idPrefix="t" dates={dates} initialDays={[{ date: "2099-07-10", ranges: [{ startTime: "08:00", endTime: "12:00" }] }]} voice="vous" submitLabel="Enregistrer la correction" savedText="Correction enregistrée." onSave={onSave} />)
+    render(<OrganiserAvailabilityEditor idPrefix="t" dates={dates} initialDays={[{ date: "2099-07-10", ranges: [{ startTime: "08:00", endTime: "12:00" }] }]} onSave={onSave} />)
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer la correction" }))
     await waitFor(() => expect(screen.getByLabelText("Début de l'horaire 1, vendredi 10 juillet")).toHaveFocus())
     // Read once, by the focused field's description: the alert stays empty.
@@ -120,9 +124,28 @@ describe("AvailabilityEditor", () => {
     await waitFor(() => expect(screen.getAllByRole("status").some((s) => s.textContent === "Correction enregistrée.")).toBe(true))
   })
 
+  it("says a refusal about a date that is not on the page, instead of nothing", async () => {
+    const onSave = vi.fn().mockResolvedValue({ ok: false, error: "Le dimanche 12 juillet ne fait pas partie de l'événement.", at: { date: "2099-07-12" } })
+    render(<AvailabilityEditor idPrefix="t" dates={dates} initialDays={[]} submitLabel="Enregistrer" savedText="OK" onSave={onSave} />)
+    fireEvent.click(screen.getAllByLabelText("Pas disponible")[0])
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }))
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Le dimanche 12 juillet ne fait pas partie de l'événement."))
+  })
+
+  it("speaks to the organisers with « vous », without any provider around it", async () => {
+    renderBare(<OrganiserAvailabilityEditor idPrefix="t" dates={dates} initialDays={[]} onSave={vi.fn().mockRejectedValue(new TypeError("offline"))} />)
+    expect(screen.getByRole("link", { name: /^La personne ne peut pas venir du tout/ })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer la correction" }))
+    expect(screen.getByText(/^Choisissez au moins une date/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "Pas disponible pendant tout l'événement" }))
+    await waitFor(() => expect(screen.getByText(/appuyez sur/)).toBeInTheDocument())
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer la correction" }))
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(/Vérifiez votre connexion, puis réessayez\.$/))
+  })
+
   it("« Pas disponible pendant tout l'événement » fills every date and says nothing is saved yet", async () => {
     const onSave = vi.fn().mockResolvedValue({ ok: true })
-    render(<AvailabilityEditor idPrefix="t" dates={dates} initialDays={[]} voice="tu" submitLabel="Enregistrer" savedText="OK" onSave={onSave} />)
+    render(<AvailabilityEditor idPrefix="t" dates={dates} initialDays={[]} submitLabel="Enregistrer" savedText="OK" onSave={onSave} />)
     fireEvent.click(screen.getByRole("button", { name: "Pas disponible pendant tout l'événement" }))
     expect(screen.getAllByLabelText("Pas disponible").every((r) => (r as HTMLInputElement).checked)).toBe(true)
     await waitFor(() => expect(screen.getAllByRole("status").some((s) => /Rien n'est encore enregistré/.test(s.textContent ?? ""))).toBe(true))

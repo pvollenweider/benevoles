@@ -19,6 +19,7 @@ export const LOCALE_COOKIE = "locale"
 
 const TRANSLATED_PATHS = [
   /^\/confirmation\/[^/]+\/?$/,
+  /^\/disponibilites\/[^/]+\/?$/,
   /^\/ne-peux-pas\/[^/]+\/[^/]+\/[^/]+\/?$/,
   /^\/remplacement\/[^/]+\/?$/,
   /^\/waitlist\/[^/]+\/confirm\/?$/,

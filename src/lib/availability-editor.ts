@@ -1,10 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { AVAILABILITY_MAX_RANGES_PER_DAY, nextDate, type AvailabilityErrorAt, type DayAnswerInput, type Voice } from "./event-availability"
-import { dayLabel } from "./spoken-time"
-import { fmtHour } from "./registrations-list"
-import { nbspQuotes } from "@/lib/french-spacing"
+import { AVAILABILITY_MAX_RANGES_PER_DAY, type DayAnswerInput } from "./event-availability"
 
 /**
  * The form of the dated availability (#1146), shared by the page of the person asked (« tu ») and
@@ -14,18 +11,9 @@ import { nbspQuotes } from "@/lib/french-spacing"
  * the ranges typed, so choosing « Disponible » again brings them back (accessibility review).
  */
 
-/** The one word for a date or a person with no answer yet, on every screen (independent review). */
-export const NO_ANSWER = "sans réponse"
-export const AVAILABLE_CHOICE_LABEL = "Disponible à certaines heures"
-export const UNAVAILABLE_CHOICE_LABEL = "Pas disponible"
-
-// French quotes keep their words on the same line; the rule is shared with the rendered guides.
-export { nbspQuotes }
-
 export type EditorRange = { key: number; start: string; end: string }
 export type EditorDay = { date: string; choice: "available" | "unavailable" | null; ranges: EditorRange[] }
 export type EditorState = { days: EditorDay[]; nextKey: number }
-export type { Voice }
 
 type StoredLike = { date: string; ranges: { startTime: string; endTime: string }[] }
 
@@ -75,38 +63,31 @@ export function allUnavailable(state: EditorState): EditorState {
   return { ...state, days: state.days.map((d) => ({ ...d, choice: "unavailable" })) }
 }
 
-export type EditorError = { message: string; at: AvailabilityErrorAt }
-
-const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
+/** What stops a save before the server: a time left empty (`several`, on a date with more than one range), or no date answered. */
+export type EditorIssue =
+  | { code: "missing_time"; several: boolean; at: { date: string; range: number; field: "start" | "end" } }
+  | { code: "no_choice"; at: { date: string } }
 
 /**
  * What is sent: the dates with a choice, in order; an unanswered date is left out (stays « sans
  * réponse »). Checked first in the browser for what needs no server: every time left empty, all
  * at once (independent review: never one round per error), in the order of the page.
  */
-export function editorSubmission(state: EditorState, voice: Voice): { ok: true; days: DayAnswerInput[] } | { ok: false; errors: EditorError[] } {
+export function editorSubmission(state: EditorState): { ok: true; days: DayAnswerInput[] } | { ok: false; issues: EditorIssue[] } {
   const days: DayAnswerInput[] = []
-  const errors: EditorError[] = []
-  const verb = voice === "tu" ? "Indique" : "Indiquez"
+  const issues: EditorIssue[] = []
   for (const d of state.days) {
     if (!d.choice) continue
     if (d.choice === "unavailable") { days.push({ date: d.date, ranges: [] }); continue }
     for (const [i, r] of d.ranges.entries()) {
       for (const field of ["start", "end"] as const) {
-        if (!r[field]) {
-          const what = field === "start" ? "l'heure de début" : "l'heure de fin"
-          const which = d.ranges.length > 1 ? `de l'horaire ${i + 1} ` : ""
-          errors.push({ message: `${verb} ${what} ${which}du ${lower(dayLabel(d.date))}.`, at: { date: d.date, range: i, field } })
-        }
+        if (!r[field]) issues.push({ code: "missing_time", several: d.ranges.length > 1, at: { date: d.date, range: i, field } })
       }
     }
     days.push({ date: d.date, ranges: d.ranges.map((r) => ({ start: r.start, end: r.end })) })
   }
-  if (errors.length > 0) return { ok: false, errors }
-  if (days.length === 0) {
-    const message = voice === "tu" ? "Choisis au moins une date : « Disponible à certaines heures » ou « Pas disponible »." : "Choisissez au moins une date : « Disponible à certaines heures » ou « Pas disponible »."
-    return { ok: false, errors: [{ message: nbspQuotes(message), at: { date: state.days[0]?.date ?? "" } }] }
-  }
+  if (issues.length > 0) return { ok: false, issues }
+  if (days.length === 0) return { ok: false, issues: [{ code: "no_choice", at: { date: state.days[0]?.date ?? "" } }] }
   return { ok: true, days }
 }
 
@@ -140,28 +121,9 @@ export function copyPreviousDay(state: EditorState, date: string): EditorState {
   }))
 }
 
-/** What a copy did, said after it (« Horaires du jeudi 9 juillet repris pour le vendredi 10 juillet : 2 horaires. »). */
-export function copiedText(from: EditorDay, to: string): string {
-  const what = from.choice === "unavailable" ? "« Pas disponible »" : `${from.ranges.length} horaire${from.ranges.length > 1 ? "s" : ""}`
-  return nbspQuotes(`${from.choice === "unavailable" ? "Réponse" : "Horaires"} du ${lower(dayLabel(from.date))} ${from.choice === "unavailable" ? "reprise" : "repris"} pour le ${lower(dayLabel(to))} : ${what}.`)
-}
-
 /** Whether a range ends the next morning (an end earlier than its start). */
 export function endsNextDay(r: { start: string; end: string }): boolean {
   return !!r.start && !!r.end && r.end < r.start
-}
-
-/** « se termine le lendemain, dimanche 12 juillet », the hint of the « Fin » field. */
-export function nextDayHint(date: string): string {
-  return `se termine le lendemain, ${lower(dayLabel(nextDate(date)))}`
-}
-
-/** One date in words, for the read-only list and the organisers: « disponible de 9h à 12h et de 20h à 3h le lendemain ». */
-export function dayAnswerText(day: StoredLike | undefined): string {
-  if (!day) return NO_ANSWER
-  if (day.ranges.length === 0) return "pas disponible"
-  const parts = day.ranges.map((r) => `de ${fmtHour(r.startTime)} à ${fmtHour(r.endTime)}${r.endTime < r.startTime ? " le lendemain" : ""}`)
-  return `disponible ${parts.length > 1 ? `${parts.slice(0, -1).join(", ")} et ${parts[parts.length - 1]}` : parts[0]}`
 }
 
 /** « 3 dates sur 11 ». */
