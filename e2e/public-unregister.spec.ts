@@ -101,7 +101,7 @@ test("a message left on withdrawal reaches the organizer's email, escaped (#559)
   await expect(dialog(page)).toBeVisible()
 
   const message = `Paul peut me remplacer <b>&</b> "merci" ${Date.now()}`
-  await page.getByLabel("Un mot pour l'organisation ? (facultatif)").fill(message)
+  await page.getByLabel(/^Un mot pour .+ \? \(facultatif\)$/).fill(message)
   await page.getByRole("button", { name: "Oui, annuler" }).click()
   await expect(dialog(page)).toBeHidden()
 

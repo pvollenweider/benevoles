@@ -19,7 +19,7 @@ function harness(initial: boolean) {
 
 describe("the words", () => {
   it("are the approved ones", () => {
-    expect(`${REPLACEMENT_POOL_LABEL} ${REPLACEMENT_POOL_HINT}`).toBe("Je peux dépanner : l'organisation peut m'écrire quand une place se libère. Je peux changer d'avis à tout moment.")
+    expect(`${REPLACEMENT_POOL_LABEL} ${REPLACEMENT_POOL_HINT}`).toBe("Je peux dépanner : je veux bien recevoir un email quand une place se libère. Je peux changer d'avis à tout moment.")
   })
 
   it("never tell someone to retry with a link that is gone, nor claim a lost answer saved nothing", () => {

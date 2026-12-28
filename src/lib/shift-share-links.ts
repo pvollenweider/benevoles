@@ -116,7 +116,7 @@ export const SHIFT_SHARE_UNAVAILABLE_NOTICE =
   "Ce créneau est complet ou déjà commencé. Voici les autres créneaux de l'événement."
 
 /** The line above the only shift a bookable link shows. */
-export const SHIFT_SHARE_HEADING = "L'organisation a besoin de monde sur ce créneau."
+export const SHIFT_SHARE_HEADING = "On cherche du monde sur ce créneau."
 
 /** Said when the link accepts after the event's window closed (option b). */
 export const SHIFT_SHARE_AFTER_CLOSE_HINT =

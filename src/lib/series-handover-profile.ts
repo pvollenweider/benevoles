@@ -94,11 +94,11 @@ export const HANDOVER_PROFILE_ERRORS = {
   firstName: "Indique ton prénom.",
   lastName: "Indique ton nom.",
   nameTooLong: `${HANDOVER_NAME_MAX} caractères au plus.`,
-  phone: "Indique ton numéro de téléphone\u00a0: l'organisation le demande pour cette activité.",
+  phone: "Indique ton numéro de téléphone\u00a0: il est demandé pour cette activité.",
   phoneTooLong: `${HANDOVER_PHONE_MAX} caractères au plus.`,
   birthDate: "Indique ta date de naissance\u00a0: un âge minimum s'applique à ce créneau.",
   birthDateInvalid: "Cette date de naissance n'est pas valable.",
-  convention: "Coche la case pour accepter la convention de l'organisation.",
+  convention: "Coche la case pour accepter la convention.",
 } as const
 
 const text = (v: unknown) => (typeof v === "string" ? v.trim() : "")

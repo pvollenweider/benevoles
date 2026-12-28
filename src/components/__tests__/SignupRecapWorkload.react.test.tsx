@@ -65,7 +65,7 @@ describe("SignupRecap — overlapping shifts allowed (#1467)", () => {
     const block = document.getElementById("signup-recap-allowed-overlaps")!
     expect(block).toHaveClass("bg-amber-50")
     expect(block).toHaveTextContent("À vérifier : « Bar » et « Accueil » ont lieu en même temps pendant 2 h.")
-    expect(block).toHaveTextContent("Tu peux quand même t'inscrire. Vérifie que tu peux faire les deux. Si quelqu'un te remplace, dis-le à l'organisation.")
+    expect(block).toHaveTextContent("Tu peux quand même t'inscrire. Vérifie que tu peux faire les deux. Si quelqu'un te remplace, préviens l'équipe.")
     expect(container).toHaveTextContent("En même temps que le créneau suivant pendant 2 h.")
     // The advice is said once, in the block: never repeated on the per-pair line.
     expect(container.textContent!.split("Vérifie que tu peux faire les deux").length - 1).toBe(1)

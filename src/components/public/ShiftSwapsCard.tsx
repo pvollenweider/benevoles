@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTeamName } from "@/components/public/TeamNameContext"
 import { useRegistrantWord } from "@/components/public/RegistrantWordContext"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { announce } from "@/lib/announce"
@@ -106,6 +107,7 @@ export default function ShiftSwapsCard({ token, timeZone, onShiftsChanged, refre
   refreshKey?: number
 }) {
   const word = useRegistrantWord()
+  const team = useTeamName()
   const [view, setView] = useState<VolunteerSwapView | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [confirming, setConfirming] = useState<string | null>(null)
@@ -269,7 +271,7 @@ export default function ShiftSwapsCard({ token, timeZone, onShiftsChanged, refre
                       <p id={`swap-confirm-title-${m.requestId}`} className="text-sm font-medium text-blue-950">Faire l&apos;échange ?</p>
                       <p id={`swap-confirm-desc-${m.requestId}`} className="text-sm text-blue-950">
                         Tu cèdes {swapMission(m.gives)}, {swapWhen(m.gives)}. Tu reçois {swapMission(m.receives)}, {swapWhen(m.receives)}{m.receives.locationDetails ? `, ${m.receives.locationDetails}` : ""}.
-                        {m.needsApproval ? " L'organisation devra encore le valider." : " L'échange se fait tout de suite."}
+                        {m.needsApproval ? ` L'échange devra encore être validé par ${team}.` : " L'échange se fait tout de suite."}
                       </p>
                       <div className="flex flex-col gap-2 sm:flex-row">
                         <button type="button" className={PRIMARY} aria-disabled={isBusy || undefined} aria-busy={busy === `confirm-${m.requestId}` || undefined}

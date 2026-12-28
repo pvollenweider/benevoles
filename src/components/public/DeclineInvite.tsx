@@ -112,7 +112,7 @@ export default function DeclineInvite({ token, eventSlug, initialDeclined, autoO
           panelClassName="max-w-sm"
         >
           <p id={descId} className="text-sm text-gray-700">
-            L&apos;organisation ne te relancera plus pour cet événement. Tu pourras toujours t&apos;inscrire plus tard depuis ce même lien.
+            Tu ne recevras plus de relance pour cet événement. Tu pourras toujours t&apos;inscrire plus tard depuis ce même lien.
           </p>
           <p role="alert" className={error ? "mt-3 text-sm text-red-800 bg-red-50 border border-red-200 rounded-xl px-3 py-2" : "sr-only"}>
             {error ?? ""}

@@ -17,7 +17,7 @@ type Props = {
   busy: boolean
   /** Why the last attempt failed (nothing was withdrawn), or null. */
   error: string | null
-  /** The optional « Un mot pour l'organisation ? » (#559), sent with the DELETE on confirm. */
+  /** The optional « Un mot pour … ? » (#559), sent with the DELETE on confirm. */
   message: string
   onMessageChange: (value: string) => void
   onConfirm: () => void

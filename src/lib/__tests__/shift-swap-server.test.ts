@@ -74,7 +74,7 @@ describe("a swap resets attendance (#1141)", () => {
 describe("swapStateError (#1174 E14)", () => {
   it("answers a replayed action with where the request stands", () => {
     expect(swapStateError("applied")).toBe("Cet échange a déjà été effectué.")
-    expect(swapStateError("approval")).toBe("Cet échange attend la validation de l'organisation.")
+    expect(swapStateError("approval")).toBe("Cet échange doit encore être validé.")
     expect(swapStateError("expired")).toBe("Cette demande d'échange a expiré.")
     expect(swapStateError("impossible")).toBe("Cet échange ne peut plus être effectué.")
   })

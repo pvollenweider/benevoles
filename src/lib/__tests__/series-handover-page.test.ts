@@ -32,7 +32,7 @@ describe("series handover page words", () => {
       expect.stringMatching(/^La date passe à toi, et l'inscription de Thomas /),
       "La passation se fait dès que tu acceptes.",
     ])
-    expect(previewSentences({ count: 3, holderName: "Thomas Weber", needsApproval: true })[1]).toMatch(/^L'organisation devra valider/)
+    expect(previewSentences({ count: 3, holderName: "Thomas Weber", needsApproval: true })[1]).toMatch(/^La passation devra être validée/)
   })
 
   it("marks the dates that changed, in words", () => {

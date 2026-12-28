@@ -90,7 +90,7 @@ export default function ShiftRow({ shift: s, compact = false, registered: isReg,
           </p>
         )}
         {!isReg && !isWaitlistPending && s.requiresApproval && (
-          <p className="text-xs text-amber-800 mt-0.5 font-medium">Sur validation · demande à accepter par l&apos;organisation</p>
+          <p className="text-xs text-amber-800 mt-0.5 font-medium">Sur validation · ta demande doit être acceptée</p>
         )}
       </div>
       {/* Icon-only ✕: at least 24 × 24 px (2.5.8), the icon at least 3:1 against its row (1.4.11). */}

@@ -176,7 +176,7 @@ describe("MySeriesCard", () => {
     vi.stubGlobal("fetch", vi.fn(async () => json({ mode: "monthly" })))
     renderCard({ series: { ...series, remindersOff: true } })
     const group = screen.getByRole("group", { name: /^Rappels avant tes dates/ })
-    expect(group).toHaveAccessibleDescription(/coupé les rappels automatiques.*s'appliquera/)
+    expect(group).toHaveAccessibleDescription(/rappels automatiques sont coupés.*s'appliquera/)
     fireEvent.click(within(group).getByRole("radio", { name: /^Un récapitulatif chaque mois/ }))
     await waitFor(() => expect(reminderStatus()).toHaveTextContent("Choix enregistré (Caisse, 17:00–20:00)."))
   })

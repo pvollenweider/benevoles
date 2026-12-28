@@ -158,7 +158,7 @@ describe("EventPageClient — withdrawing a held shift", () => {
     await renderPage()
     open(barX())
     expect(keep()).toHaveFocus()
-    const field = screen.getByLabelText("Un mot pour l'organisation ? (facultatif)")
+    const field = screen.getByLabelText(/^Un mot pour .+ \? \(facultatif\)$/)
     expect(field).toHaveAccessibleDescription(/Pas besoin de te justifier/)
     expect(field).toHaveAttribute("maxlength", "300")
     field.focus()
@@ -168,7 +168,7 @@ describe("EventPageClient — withdrawing a held shift", () => {
   it("sends the message typed in the field with the DELETE", async () => {
     const { deletes } = await renderPage()
     open(barX())
-    fireEvent.change(screen.getByLabelText("Un mot pour l'organisation ? (facultatif)"), { target: { value: "Paul peut me remplacer" } })
+    fireEvent.change(screen.getByLabelText(/^Un mot pour .+ \? \(facultatif\)$/), { target: { value: "Paul peut me remplacer" } })
     confirm()
     const [, init] = deletes()[0]
     expect(JSON.parse((init as RequestInit).body as string)).toEqual({ message: "Paul peut me remplacer" })

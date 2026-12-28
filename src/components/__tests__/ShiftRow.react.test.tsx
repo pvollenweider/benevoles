@@ -127,7 +127,7 @@ describe("ShiftRow", () => {
   it("shows the minimum age and the approval note", () => {
     renderRow({ shift: shift({ minAge: 16, requiresApproval: true }) })
     expect(screen.getByText("16 ans minimum")).toBeInTheDocument()
-    expect(screen.getByText("Sur validation · demande à accepter par l'organisation")).toBeInTheDocument()
+    expect(screen.getByText("Sur validation · ta demande doit être acceptée")).toBeInTheDocument()
   })
 
   it("has no background when neither held nor selected", () => {

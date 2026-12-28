@@ -140,7 +140,7 @@ describe("POST /api/public/mes-inscriptions/[token]/renouveler", () => {
     const { POST } = await import("@/app/api/public/mes-inscriptions/[token]/renouveler/route")
     const res = await POST(post(), { params: Promise.resolve({ token: "tok" }) })
     expect(res.status).toBe(400)
-    expect((await res.json()).error).toContain("Demande un nouveau lien à l'organisation.")
+    expect((await res.json()).error).toContain("Demande un nouveau lien à l'équipe.")
     expect(m.rotate).not.toHaveBeenCalled()
   })
 

@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTeamName } from "@/components/public/TeamNameContext"
 import { useEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { announce } from "@/lib/announce"
@@ -23,6 +24,7 @@ const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:o
  * style: nothing is wrong here.
  */
 export default function MyWorkloadLimits({ token }: { token: string }) {
+  const team = useTeamName()
   const [state, setState] = useState<State | null>(null)
   const [form, setForm] = useState<PersonalFormState>(() => personalFormFrom(null))
   const [errors, setErrors] = useState<Map<string, string>>(new Map())
@@ -84,7 +86,7 @@ export default function MyWorkloadLimits({ token }: { token: string }) {
       </p>
       {state.organisation && (
         <div>
-          <p className="font-medium">Fixées par l&apos;organisation (elle seule peut les changer) :</p>
+          <p className="font-medium">Fixées par {team} (tu ne peux pas les changer ici) :</p>
           <ul role="list" className="list-disc pl-5">{personalLimitsLines(state.organisation).map((l) => <li key={l}>{l}</li>)}</ul>
         </div>
       )}

@@ -6,6 +6,7 @@
  * button and the HTML layout around each email.
  */
 
+import { teamNameOf } from "@/lib/team-name"
 import { orgBaseUrl } from "@/lib/urls"
 import { escapeHtml } from "@/lib/html-escape"
 import { orgPersonalPagePath } from "@/lib/org-link-paths"
@@ -56,7 +57,7 @@ export function orgLinkInEmail(data: {
  * of an organisation; « l'équipe » is for a payload without one.
  */
 export function teamName(data: { organizationName?: string | null }): string {
-  return data.organizationName?.trim() || "l'équipe"
+  return teamNameOf(data.organizationName)
 }
 
 /** The closing line signed by the association, when its name is known. */

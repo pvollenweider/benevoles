@@ -35,7 +35,7 @@ En haut de la page, l'encadré **Avant ta mission** reprend ton prochain crénea
 - le nom du **responsable du poste**, quand l'organisation en a désigné un (son nom seulement, ses coordonnées ne sont pas affichées) ;
 - la consigne (« À savoir ») : celle du créneau, sinon les instructions de l'événement ;
 - les **pages à lire avant ton créneau** quand l'organisation en a rattaché à ton poste : un lien par page, son titre seulement ;
-- les **pages d'information** de l'événement (accès, FAQ, règlement…) et **Écrire à l'organisation**, quand l'organisation les a prévues.
+- les **pages d'information** de l'événement (accès, FAQ, règlement…) et un lien **Contacter**, suivi du nom de l'association, quand l'organisation les a prévus.
 
 Un créneau en liste d'attente ou sur validation n'y figure pas tant qu'il n'est pas confirmé. Quand ton créneau est passé, l'encadré passe au suivant. Le nom du responsable du poste figure aussi dans les rappels et sur le planning individuel imprimé, pour tes places confirmées.
 
@@ -59,7 +59,7 @@ Une série ne t'envoie pas de rappel avant chaque date : tu sais quand tu viens,
 
 ## Pauses et charge
 
-Si l'événement protège les pauses et la charge et que ton programme ne respecte plus ses limites (par exemple après une annulation qui laisse une longue attente entre deux missions), l'encadré **Pauses et charge** le dit en toutes lettres. Tu peux retirer un créneau, ou écrire à l'organisation pour trouver un autre arrangement. D'ici là, un créneau qui chargerait encore plus ton programme ne peut pas s'ajouter.
+Si l'événement protège les pauses et la charge et que ton programme ne respecte plus ses limites (par exemple après une annulation qui laisse une longue attente entre deux missions), l'encadré **Pauses et charge** le dit en toutes lettres. Tu peux retirer un créneau, ou contacter l'organisation pour trouver un autre arrangement. D'ici là, un créneau qui chargerait encore plus ton programme ne peut pas s'ajouter.
 
 Sur un événement protégé, **Mes limites** te permet aussi de demander des limites plus strictes que celles de l'événement (durée sans vraie pause, pause minimale, durée par journée de service, sur tout l'événement, repos entre deux journées), sans donner de raison : laisse vide pour garder celle de l'événement. Aucune mission ne pourra alors te faire dépasser tes limites. Tu peux les changer ou les retirer quand tu veux. Si l'organisation a fixé des limites pour toi, elles sont affichées et c'est la plus stricte qui compte ; elle seule peut changer les siennes. Des limites que ton programme actuel dépasse déjà sont refusées, avec le détail.
 
@@ -134,7 +134,7 @@ Tu peux modifier tes réponses aussi longtemps que tu peux annuler un de tes cr�
 - **Refuser la place**, pour une place qui t'est proposée : elle passe à la personne suivante ;
 - **Retirer ma demande**, pour une demande sur un créneau sur validation.
 
-Pour une place confirmée ou une demande, la confirmation propose un champ facultatif « Un mot pour l'organisation ? » (300 caractères maximum) : un message comme « Paul peut me remplacer » est transmis par email à l'organisation et aux responsables du poste, mais n'est pas conservé une fois l'email envoyé. Pas besoin de te justifier.
+Pour une place confirmée ou une demande, la confirmation propose un champ facultatif « Un mot pour », suivi du nom de l'association (300 caractères maximum) : un message comme « Paul peut me remplacer » est transmis par email à l'organisation et aux responsables du poste, mais n'est pas conservé une fois l'email envoyé. Pas besoin de te justifier.
 
 Chaque annulation, retrait de demande, sortie de liste d'attente ou refus d'une place proposée t'est confirmé par email : ce qui a été fait, quand, et sur quel créneau. Si tu en fais plusieurs à la suite pour le même événement, tu reçois un seul email qui les liste toutes, quelques minutes après la dernière. Si ce n'était pas toi, réponds à cet email : ta réponse va à l'organisation, qui saura que quelqu'un d'autre utilise ton lien.
 

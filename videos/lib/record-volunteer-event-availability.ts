@@ -55,7 +55,7 @@ export const VA_EXPECTED = {
   organizationName: "Association des Lanternes de Combe-Aurel",
   pageTitle: "Mes disponibilités pour Fête des Lanternes de Combe-Aurel",
   linkLabel: "Indiquer mes disponibilités",
-  intro: "Pour chaque date, indique les heures où tu es libre, ou « Pas disponible ». Un horaire du soir peut finir le lendemain matin, par exemple de 20h à 3h. Pas besoin de compte. Seule l'organisation voit tes réponses.",
+  intro: "Pour chaque date, indique les heures où tu es libre, ou « Pas disponible ». Un horaire du soir peut finir le lendemain matin, par exemple de 20h à 3h. Pas besoin de compte. Tes réponses restent entre toi et Association des Lanternes de Combe-Aurel.",
   notAnswered: "Tu n'as pas encore répondu.",
   answered: "Tu as répondu pour toutes les dates.",
   available: "Disponible à certaines heures",

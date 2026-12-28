@@ -117,7 +117,7 @@ describe("MyRegistrationPage — withdrawal", () => {
     await renderPage([bar, accueil])
     openBar()
     expect(screen.getByRole("button", { name: "Non, garder" })).toHaveFocus()
-    const field = screen.getByLabelText("Un mot pour l'organisation ? (facultatif)")
+    const field = screen.getByLabelText(/^Un mot pour .+ \? \(facultatif\)$/)
     expect(field).toHaveAccessibleDescription(/Pas besoin de te justifier/)
     expect(field).toHaveAttribute("maxlength", "300")
     field.focus()
@@ -127,7 +127,7 @@ describe("MyRegistrationPage — withdrawal", () => {
   it("sends the message typed in the field with the DELETE", async () => {
     const { deletes } = await renderPage([bar, accueil])
     openBar()
-    fireEvent.change(screen.getByLabelText("Un mot pour l'organisation ? (facultatif)"), { target: { value: "Paul peut me remplacer" } })
+    fireEvent.change(screen.getByLabelText(/^Un mot pour .+ \? \(facultatif\)$/), { target: { value: "Paul peut me remplacer" } })
     confirmBar()
     const [, init] = deletes()[0]
     expect(JSON.parse((init as RequestInit).body as string)).toEqual({ message: "Paul peut me remplacer" })

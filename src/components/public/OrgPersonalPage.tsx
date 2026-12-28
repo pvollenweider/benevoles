@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { TeamNameProvider } from "@/components/public/TeamNameContext"
 import { OUTSIDE_VOLUNTEERING_PERSON_NOTE } from "@/lib/outside-volunteering"
 import { Fragment, useLayoutEffect, useState } from "react"
 import Link from "next/link"
@@ -206,8 +207,8 @@ export default function OrgPersonalPage({ token, data }: Props) {
   )
 
   return (
-    <>
-      <main className="min-h-screen bg-gray-50 px-4 py-8">
+    <TeamNameProvider value={data.organization.name}>
+      <main className="min-h-screen bg-gray-50 px-4 py-8 wrap-anywhere">
         <div className="max-w-xl mx-auto space-y-5">
           <header>
             <p className="text-sm text-gray-600">{data.organization.name}</p>
@@ -252,10 +253,10 @@ export default function OrgPersonalPage({ token, data }: Props) {
               <h2 id="org-empty-title" tabIndex={-1} className="text-lg font-bold text-gray-900 focus:outline-none">Aucun créneau à venir</h2>
               {removedNotice && <p className="mt-2 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-900">{removedNotice.text}</p>}
               <p className="text-sm text-gray-700 mt-2">
-                Tu n&apos;as pas d&apos;inscription à venir auprès de {data.organization.name}. Ce lien reste valable pour tes prochaines inscriptions : garde-le.
+                Tu n&apos;as pas d&apos;inscription à venir chez {data.organization.name}. Ce lien reste valable pour tes prochaines inscriptions.
               </p>
               <Link href={data.orgHomeUrl} className="mt-3 inline-flex items-center min-h-11 text-sm font-medium text-blue-700 underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                Voir les événements de l&apos;organisation
+                Voir les événements
               </Link>
             </section>
           ) : (
@@ -339,13 +340,13 @@ export default function OrgPersonalPage({ token, data }: Props) {
 
           <p className="text-sm">
             <Link href={data.orgHomeUrl} className="inline-flex items-center min-h-11 text-blue-700 underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-              Retour à l&apos;accueil de {data.organization.name}
+              Retour à la page d&apos;accueil
             </Link>
           </p>
         </div>
       </main>
       <div className="px-4"><OrgPageFooter /></div>
-    </>
+    </TeamNameProvider>
   )
 }
 

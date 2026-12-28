@@ -42,13 +42,13 @@ async function personalWorkload(regs: { status: string; shift: { id: string; dat
   return workloadNotices(await withPlaceNames(prisma, held), mode, await readWorkloadPerson(prisma, eventId, volunteerId)).map((n) => n.text)
 }
 
-async function personalAbsenceNotice(regs: { status: string; shift: { date: Date } }[], volunteerId: string, today: string): Promise<string[] | null> {
+async function personalAbsenceNotice(regs: { status: string; shift: { date: Date } }[], volunteerId: string, today: string, organizationName: string): Promise<string[] | null> {
   const ahead = regs.filter((r) => absenceDayKey(r.shift.date) >= today)
   if (ahead.length === 0) return null
   const away = await absenceRanges(prisma, volunteerId, absenceDayDate(today))
   if (away.length === 0) return null
   const days = (waiting: boolean) => ahead.filter((r) => (r.status === "waiting") === waiting).map((r) => absenceDayKey(r.shift.date))
-  const parts = signupAbsenceParagraphs({ held: signupAbsenceHits(days(false), away), waiting: signupAbsenceHits(days(true), away) })
+  const parts = signupAbsenceParagraphs({ held: signupAbsenceHits(days(false), away), waiting: signupAbsenceHits(days(true), away) }, organizationName)
   return parts.length > 0 ? parts : null
 }
 
@@ -77,7 +77,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
           pages: { select: { slug: true, title: true, roleNames: true }, orderBy: { displayOrder: "asc" } },
           // The sector leaders' names only (#560): never their email nor their link.
           sectorLeaders: { select: { roleName: true, name: true } },
-          organization: { select: { slug: true, timeZone: true, registrantWord: true, replyToEmail: true, ...ORG_LIFECYCLE_SELECT } },
+          organization: { select: { name: true, slug: true, timeZone: true, registrantWord: true, replyToEmail: true, ...ORG_LIFECYCLE_SELECT } },
         },
       },
     },
@@ -135,7 +135,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
   return NextResponse.json({
     // Dates of theirs on this event, from today, that fall during an absence they declared (#1923):
     // the confirmation recalls it. Their own data, behind their link.
-    absenceNotice: await personalAbsenceNotice(allRegistrations, registration.volunteerId, todayInZone(now, timeZone)),
+    absenceNotice: await personalAbsenceNotice(allRegistrations, registration.volunteerId, todayInZone(now, timeZone), registration.event.organization.name),
     series,
     seriesOffers,
     // What the « Avant ta mission » block falls back on (#560). The information pages only
@@ -161,6 +161,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
     eventPageUrl: event.publicStatus === "published" ? publicUrl : null,
     signUpUrl: signUpUrl({ event, eventUrl: publicUrl, groupCode, now, timeZone }),
     timeZone,
+    organizationName: registration.event.organization.name,
     registrantWord: registrantWordOf(registration.event.organization.registrantWord),
     // Workload protection (#1171): the limits the person's own programme no longer respects (left
     // by a cancellation, say), from their confirmed places and pending requests. Their own data,
@@ -224,7 +225,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ token
 
   const { token } = await params
 
-  // The optional « Un mot pour l'organisation ? » (#559): validated before touching the
+  // The optional « Un mot pour … ? » (#559): validated before touching the
   // database. Never stored on the registration nor in the event log — only in the outbox row
   // built below, until it is sent (src/lib/retention.ts).
   const parsedBody = withdrawRequestSchema.safeParse(await req.json().catch(() => ({})))

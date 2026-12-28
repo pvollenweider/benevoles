@@ -194,7 +194,7 @@ export function allowedOverlapNotices(sorted: RecapShift[], held: RecapHeldShift
  * What the volunteer is asked to do about allowed overlaps (#1467), said once in the block however
  * many overlaps there are: a recap that repeats it per pair is not read.
  */
-export const ALLOWED_OVERLAP_ADVICE = "Tu peux quand même t'inscrire. Vérifie que tu peux faire les deux. Si quelqu'un te remplace, dis-le à l'organisation."
+export const allowedOverlapAdvice = (team: string) => `Tu peux quand même t'inscrire. Vérifie que tu peux faire les deux. Si quelqu'un te remplace, préviens ${team}.`
 
 /** One allowed overlap as a short fact (#1467), naming the shifts, without the advice. */
 export function allowedOverlapFact(n: AllowedOverlapNotice): string {

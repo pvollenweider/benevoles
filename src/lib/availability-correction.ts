@@ -76,4 +76,4 @@ export function newlyOutside(missions: readonly Mission[], before: AnswerForFit 
 // ── Words ─────────────────────────────────────────────────────────────────────────────────────
 
 // The person's words live with the page's other words (client-safe): src/lib/event-availability-text.ts.
-export { CORRECTION_NOTICE, CORRECTION_SAVED_TEXT, correctionDeadlineSentence } from "./event-availability-text"
+export { correctionNotice, CORRECTION_SAVED_TEXT, correctionDeadlineSentence } from "./event-availability-text"

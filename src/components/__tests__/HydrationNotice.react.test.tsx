@@ -51,7 +51,7 @@ describe("HydrationNotice (#1343)", () => {
     expect(hydrationNoticeText("signup")).toContain("votre navigateur")
     expect(hydrationNoticeText("signup")).not.toMatch(/\b(tu|ton)\b/i)
     expect(hydrationNoticeText("event")).toContain("ton navigateur")
-    expect(hydrationNoticeText("event")).toContain("demande à l'organisation de t'inscrire")
+    expect(hydrationNoticeText("event")).toContain("demande à l'équipe de t'inscrire")
     for (const kind of ["signup", "event"] as const) expect(hydrationNoticeText(kind)).not.toMatch(/javascript/i)
   })
 

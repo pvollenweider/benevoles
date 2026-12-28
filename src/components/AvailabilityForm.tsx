@@ -50,7 +50,7 @@ export default function AvailabilityForm({ token, initialPeriods, initialNote }:
     <form onSubmit={save} className="bg-white rounded-xl border border-gray-200 p-4 space-y-3">
       <div>
         <h2 className="text-sm font-semibold text-gray-900">Mes disponibilités</h2>
-        <p className="text-xs text-gray-600 mt-0.5">Pour aider l&apos;organisation si elle doit te proposer un autre créneau. Tu choisis toujours tes créneaux toi-même.</p>
+        <p className="text-xs text-gray-600 mt-0.5">Utile si on doit te proposer un autre créneau. Tu choisis toujours tes créneaux toi-même.</p>
       </div>
       <AvailabilityFields periods={periods} note={note} voice="volunteer" onChange={(v) => { setPeriods(v.periods); setNote(v.note) }} />
       <div role="status" aria-live="polite" className={message ? "text-sm text-green-800" : "sr-only"}>{message}</div>

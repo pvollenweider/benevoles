@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTeamName } from "@/components/public/TeamNameContext"
 import { useEffect, useLayoutEffect, useState } from "react"
 import AbsenceLineItem from "@/components/AbsenceLineItem"
 import DocMoreLink from "@/components/DocMoreLink"
@@ -13,7 +14,7 @@ import {
 } from "@/lib/volunteer-absence"
 import { ABSENCE_DOC_LINK, absenceEffects, absenceIntro, absenceSavingStatus, absenceLengthSummary, absenceLineText, type AbsenceLine, absenceConfirmWarning, absencePreviewRange,
   ABSENCE_BACK_BUTTON, ABSENCE_CLOSE_BUTTON, ABSENCE_CONFIRM_BUTTON, ABSENCE_HINT, 
-  ABSENCE_KEEP_CONTACT, ABSENCE_KEEP_TITLE, ABSENCE_OPEN_ANOTHER_BUTTON, ABSENCE_OPEN_BUTTON, ABSENCE_PREVIEW_BUTTON,
+  absenceKeepContact, ABSENCE_KEEP_TITLE, ABSENCE_OPEN_ANOTHER_BUTTON, ABSENCE_OPEN_BUTTON, ABSENCE_PREVIEW_BUTTON,
   ABSENCE_PREVIEW_EMPTY, ABSENCE_SECTION_TITLE, absenceEndButton, absenceEndDetail,
   absenceEndedMessage, absenceEndQuestion, absencePreview, absencePreviewTitle, absenceRangeLabel,
   absenceSavedMessage, absenceStarted,
@@ -75,6 +76,7 @@ const field = "input mt-1 min-h-11 !text-base aria-[invalid=true]:!border-red-70
 export default function AbsenceSection<R extends Registration>({
   token, today, initialAbsences, registrations, line, hasSeries = false, renewed, contactEmail, onCancelled,
 }: Props<R>) {
+  const team = useTeamName()
   const [absences, setAbsences] = useState(initialAbsences)
   const [step, setStep] = useState<Step>({ kind: "closed" })
   const [from, setFrom] = useState("")
@@ -191,7 +193,7 @@ export default function AbsenceSection<R extends Registration>({
     const cancelledIds = answer.cancelledIds ?? []
     const keptIds = new Set((answer.kept ?? []).map((k) => k.registrationId))
     const kept = registrations.filter((r) => keptIds.has(r.id)).map((r) => absenceLineText(line(r)))
-    const text = absenceSavedMessage(saved, today, cancelledIds.length, keptIds.size, !!step.absenceId)
+    const text = absenceSavedMessage(saved, today, cancelledIds.length, keptIds.size, !!step.absenceId, team)
     setAbsences((rows) => [...rows.filter((a) => a.id !== saved.id), saved].sort((a, b) => a.fromDay.localeCompare(b.fromDay)))
     setStep({ kind: "closed" })
     setResult({ text, kept })
@@ -275,7 +277,7 @@ export default function AbsenceSection<R extends Registration>({
             return (
               <li key={absence.id} className="rounded-xl border border-gray-200 bg-gray-50 p-3">
                 <p className="text-base font-semibold text-gray-900">{label}</p>
-                {absence.createdByType === "admin" && <p className="text-xs text-gray-700 mt-0.5">Enregistrée par l&apos;organisation.</p>}
+                {absence.createdByType === "admin" && <p className="text-xs text-gray-700 mt-0.5">Enregistrée par {team}.</p>}
                 {!disabled && step.kind === "closed" && (
                   <div className="mt-2 flex flex-wrap gap-2">
                     <button id={changeId(absence.id)} type="button" onClick={() => open(absence)} aria-disabled={busy || undefined} className={quietButton}>
@@ -412,10 +414,10 @@ export default function AbsenceSection<R extends Registration>({
               <ul role="list" className="mt-1 list-disc pl-5 space-y-2 text-sm">
                 {plan.keep.map((reg) => <AbsenceLineItem key={reg.id} line={line(reg)} />)}
               </ul>
-              <p className="text-sm text-gray-700 mt-1">{ABSENCE_KEEP_CONTACT}</p>
+              <p className="text-sm text-gray-700 mt-1">{absenceKeepContact(team)}</p>
             </div>
           )}
-          {absenceConfirmWarning(plan.cancel.length) && <p id={`${PREVIEW_TITLE_ID}-warning`} className="text-sm text-gray-800">{absenceConfirmWarning(plan.cancel.length)}</p>}
+          {absenceConfirmWarning(plan.cancel.length, team) && <p id={`${PREVIEW_TITLE_ID}-warning`} className="text-sm text-gray-800">{absenceConfirmWarning(plan.cancel.length, team)}</p>}
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={confirm} aria-describedby={plan.cancel.length > 0 ? `${PREVIEW_TITLE_ID}-warning` : undefined} aria-disabled={busy || undefined} aria-busy={busy || undefined} className={primaryButton}>
               {busy ? "Enregistrement…" : ABSENCE_CONFIRM_BUTTON}

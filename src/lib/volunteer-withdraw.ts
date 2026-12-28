@@ -43,17 +43,17 @@ export function planVolunteerWithdraw(status: string): WithdrawPlan | null {
 }
 
 /**
- * The optional « Un mot pour l'organisation ? » left with a withdrawal (#559): delivered through
+ * The optional « Un mot pour … ? » left with a withdrawal (#559): delivered through
  * the outbox, never stored on the registration, the event log, exports or the archive — see
  * src/lib/retention.ts, "Emails en file d'envoi".
  */
 export const WITHDRAWAL_MESSAGE_MAX = 300
 
-export const WITHDRAWAL_MESSAGE_LABEL = "Un mot pour l'organisation ? (facultatif)"
+export const withdrawalMessageLabel = (team: string) => `Un mot pour ${team} ? (facultatif)`
 
 /** Visible, not a live region (follows TargetedMessageForm's pattern): announced only if read. */
-export function withdrawalMessageHint(length: number): string {
-  return `Vu par l'organisation et les responsables du poste. Pas besoin de te justifier. ${length}/${WITHDRAWAL_MESSAGE_MAX} caractères.`
+export function withdrawalMessageHint(length: number, team: string): string {
+  return `Vu par ${team} et les responsables du poste. Pas besoin de te justifier. ${length}/${WITHDRAWAL_MESSAGE_MAX} caractères.`
 }
 
 export type WithdrawCopy = {
@@ -138,7 +138,7 @@ export function withdrawDoneMessage(status: string, s: ShiftWhen, eventTitle?: s
  */
 export function withdrawFailureMessage(i: { status?: number; network?: boolean; error?: string }): string {
   // Past the self-cancellation deadline or the shift's start (#946): the server says which.
-  if (i.status === 409) return i.error?.trim() || "Ce créneau ne peut plus être annulé en ligne : rien n'a été annulé. Préviens directement l'organisation."
+  if (i.status === 409) return i.error?.trim() || "Ce créneau ne peut plus être annulé en ligne : rien n'a été annulé. Préviens directement l'équipe."
   if (i.network) return "La connexion a échoué : l'annulation n'a peut-être pas été enregistrée. Recharge la page pour vérifier."
   if (i.status === 404) return "Ce créneau était déjà annulé ou n'existe plus. Recharge la page pour voir tes inscriptions à jour."
   if (i.status === 429) return "Trop de tentatives : rien n'a été annulé. Réessaie dans une heure."

@@ -45,7 +45,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
   if (!orgLinksOpen(target.organization)) return orgUnavailableResponse()
   if (!(await tokenUseAllowed(token, "renew"))) return tooManyRequestsResponse(RATE_LIMITED)
   if (!target.email) {
-    return NextResponse.json({ error: "Aucune adresse email n'est enregistrée pour tes inscriptions. Demande un nouveau lien à l'organisation." }, { status: 400 })
+    return NextResponse.json({ error: "Aucune adresse email n'est enregistrée pour tes inscriptions. Demande un nouveau lien à l'équipe." }, { status: 400 })
   }
 
   const result = await prisma.$transaction(async (tx) => {

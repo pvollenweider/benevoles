@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { teamNameOf } from "./team-name"
 import { dayLabel } from "@/lib/spoken-time"
 import { plural } from "@/lib/plural"
 import { absenceLengthDays, type AbsenceRange } from "@/lib/volunteer-absence"
@@ -79,11 +80,11 @@ export function absencePreviewRange(range: AbsenceRange, today: string, changing
 }
 
 /** Before « Confirmer l'absence » when dates go (critique F2): what cannot be undone, and who is told. */
-export function absenceConfirmWarning(count: number): string | null {
+export function absenceConfirmWarning(count: number, team: string): string | null {
   if (count === 0) return null
   return count === 1
-    ? "Cette date sera annulée et l'organisation prévenue. Sa place pourra être reprise\u00a0: elle ne revient pas si tu supprimes l'absence ensuite."
-    : `Ces ${count} dates seront annulées et l'organisation prévenue. Leur place pourra être reprise\u00a0: elles ne reviennent pas si tu supprimes l'absence ensuite.`
+    ? `Cette date sera annulée, et un message préviendra ${team}. Sa place pourra être reprise\u00a0: elle ne revient pas si tu supprimes l'absence ensuite.`
+    : `Ces ${count} dates seront annulées, et un message préviendra ${team}. Leur place pourra être reprise\u00a0: elles ne reviennent pas si tu supprimes l'absence ensuite.`
 }
 
 export function absenceEndedMessage(started: boolean): string {
@@ -107,19 +108,19 @@ export function absencePreviewTitle(count: number): string {
 
 export const ABSENCE_PREVIEW_EMPTY = "Aucune inscription sur ces dates. L'absence est quand même notée : tes inscriptions régulières n'ajouteront pas de date pendant cette période."
 export const ABSENCE_KEEP_TITLE = "Restent : délai d'annulation passé"
-export const ABSENCE_KEEP_CONTACT = "Préviens l'organisation pour ces dates."
+export const absenceKeepContact = (team: string) => `Préviens ${team} pour ces dates.`
 
 /**
  * The answer once the server recorded the absence: what it really cancelled and kept, which may
  * differ from the preview (a place taken or settled meanwhile). The organisation is said to be
  * told only when something was cancelled: an absence with nothing to cancel tells no one.
  */
-export function absenceSavedMessage(range: AbsenceRange, today: string, cancelled: number, kept: number, changed: boolean): string {
+export function absenceSavedMessage(range: AbsenceRange, today: string, cancelled: number, kept: number, changed: boolean, team: string): string {
   const head = `${changed ? "Absence modifiée" : "Absence notée"} ${rangeInSentence(range, today)}.`
   const done = cancelled > 0
-    ? ` ${plural(cancelled, "date annulée", "dates annulées")}, l'organisation est prévenue.`
+    ? ` ${plural(cancelled, "date annulée", "dates annulées")} : un message prévient ${team}.`
     : " Aucune inscription à annuler sur ces dates."
-  const stay = kept > 0 ? ` ${plural(kept, "date reste", "dates restent")} : délai d'annulation passé, préviens l'organisation.` : ""
+  const stay = kept > 0 ? ` ${plural(kept, "date reste", "dates restent")} : délai d'annulation passé, préviens ${team}.` : ""
   return `${head}${done}${stay}`
 }
 
@@ -186,7 +187,7 @@ export function signupAbsenceHits(days: readonly string[], ranges: readonly Abse
 
 // Where the absences are, named as the guide names it: the emails' button differs by email.
 const absencePlace = (organizationName?: string | null) =>
-  `dans la section «\u00a0Tes absences\u00a0» de ta page pour toutes tes inscriptions ${organizationName ? `chez ${organizationName}` : "auprès de l'organisation"}`
+  `dans la section «\u00a0Tes absences\u00a0» de ta page pour toutes tes inscriptions ${organizationName ? `chez ${organizationName}` : "auprès de cette association"}`
 
 const listFr = (parts: string[]) => (parts.length <= 1 ? parts.join("") : `${parts.slice(0, -1).join(", ")} et ${parts[parts.length - 1]}`)
 
@@ -213,7 +214,7 @@ function absenceFacts(hits: readonly SignupAbsenceHit[], waiting: boolean): stri
  */
 export function signupAbsenceParagraphs(groups: { held: readonly SignupAbsenceHit[]; waiting: readonly SignupAbsenceHit[] }, organizationName?: string | null): string[] {
   const out: string[] = []
-  if (groups.held.length > 0) out.push(`${absenceFacts(groups.held, false)} Si tu ne peux pas venir, retire-toi ou préviens ${organizationName || "l'organisation"}.`)
+  if (groups.held.length > 0) out.push(`${absenceFacts(groups.held, false)} Si tu ne peux pas venir, retire-toi ou préviens ${teamNameOf(organizationName)}.`)
   if (groups.waiting.length > 0) {
     const many = groups.waiting.reduce((n, h) => n + h.days.length, 0) > 1
     out.push(`${absenceFacts(groups.waiting, true)} Tant que ton absence dure, aucune place ne te sera proposée sur ${many ? "ces créneaux" : "ce créneau"}.`)

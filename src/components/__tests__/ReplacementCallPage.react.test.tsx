@@ -22,7 +22,7 @@ describe("ReplacementCallPage (#1927)", () => {
   beforeEach(() => { fetchMock.mockReset(); vi.stubGlobal("fetch", fetchMock) })
   afterEach(() => { cleanup(); vi.unstubAllGlobals() })
   const show = (over: Partial<ReplacementDetails> = {}, state: Parameters<typeof ReplacementCallPage>[0]["state"] = "open") =>
-    render(<ReplacementCallPage token="tok" state={state} details={{ ...details, ...over }} contact="asso@example.org" siteContact={null} />)
+    render(<ReplacementCallPage token="tok" state={state} details={{ ...details, ...over }} contact="asso@example.org" organizationName="Les Amis du Parc" siteContact={null} />)
   const h1 = (name: string) => screen.findByRole("heading", { level: 1, name })
   const sent = () => JSON.parse(fetchMock.mock.calls[0][1].body)
 
@@ -153,7 +153,7 @@ describe("ReplacementCallPage (#1927)", () => {
   })
 
   it("shows nothing of the event for a dead link", () => {
-    render(<ReplacementCallPage token="tok" state="gone" details={null} contact={null} siteContact={null} />)
+    render(<ReplacementCallPage token="tok" state="gone" details={null} contact={null} organizationName={null} siteContact={null} />)
     expect(screen.getByRole("heading", { level: 1, name: "Ce lien ne fonctionne plus" })).toBeInTheDocument()
     expect(screen.queryByRole("button")).toBeNull()
   })

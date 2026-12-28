@@ -17,7 +17,7 @@ describe("shift swap words (#1174)", () => {
     expect(swapState({ ...base, side: "requester", status: "open", otherName: null })).toBe("En attente d'une proposition")
     expect(swapState({ ...base, side: "requester", status: "offered" })).toBe("Jean D. te propose un échange")
     expect(swapState({ ...base, side: "counterpart", status: "offered", otherName: "Pierre M." })).toBe("En attente de la réponse de Pierre M.")
-    expect(swapState({ ...base, side: "requester", status: "approval" })).toBe("En attente de la validation de l'organisation")
+    expect(swapState({ ...base, side: "requester", status: "approval" })).toBe("En attente de validation")
     expect(swapState({ ...base, side: "requester", status: "applied" })).toBe("Échange effectué")
     expect(swapState({ ...base, side: "requester", status: "expired" })).toBe("Expiré")
     expect(swapState({ ...base, side: "requester", status: "impossible" })).toBe("Devenu impossible")
@@ -35,6 +35,6 @@ describe("shift swap words (#1174)", () => {
 
   it("names the new shift once a swap is done", () => {
     expect(swapDoneText("confirm", "applied", soir)).toBe("Échange effectué : ton créneau est maintenant Bar, Soir, vendredi 5 juillet, de 18h à 20h.")
-    expect(swapDoneText("confirm", "approval")).toBe("Échange accepté : il attend maintenant la validation de l'organisation.")
+    expect(swapDoneText("confirm", "approval")).toBe("Échange accepté : il doit maintenant être validé.")
   })
 })

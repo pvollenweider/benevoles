@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { teamNameOf } from "@/lib/team-name"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { useParams } from "next/navigation"
@@ -18,7 +19,7 @@ import { answerState, type AnswerState, type DayAnswerInput } from "@/lib/event-
 import { titleWithSiteName } from "@/lib/document-title"
 import { availabilityLinkFailure } from "@/lib/availability-link-failure"
 import {
-  AVAILABILITY_LINK_NOTICE, CORRECTION_NOTICE, CORRECTION_SAVED_TEXT, DEADLINE_PASSED_ERROR, LINK_NOT_FOUND_ERROR,
+  AVAILABILITY_LINK_NOTICE, correctionNotice, CORRECTION_SAVED_TEXT, DEADLINE_PASSED_ERROR, LINK_NOT_FOUND_ERROR,
   closedNowSentence, contactLine, correctionDeadlineSentence, deadlineSentence, myAvailabilityTitle, savedSentence,
 } from "@/lib/event-availability-text"
 
@@ -171,7 +172,7 @@ export default function MyAvailabilityPage() {
     const title = f.kind === "not_found" ? "Ce lien ne fonctionne plus" : f.kind === "too_many" ? "Trop de tentatives" : f.kind === "unavailable" ? UNAVAILABLE_TITLE : "Connexion impossible"
     return (
       <>
-        <main className="flex-1 bg-gray-50 flex items-center justify-center px-4 py-12">
+        <main className="flex-1 bg-gray-50 flex items-center justify-center px-4 py-12 wrap-anywhere">
           <div className="max-w-md w-full bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 space-y-3" data-availability-failure={f.kind}>
             <h1 ref={titleRef} tabIndex={-1} className="text-lg font-semibold text-gray-900 outline-none">{title}</h1>
             {f.kind === "not_found" && (
@@ -219,18 +220,18 @@ export default function MyAvailabilityPage() {
 
   return (
     <>
-      <main className="flex-1 bg-gray-50 px-4 py-8">
+      <main className="flex-1 bg-gray-50 px-4 py-8 wrap-anywhere">
         <div className="max-w-lg mx-auto space-y-4">
           <div className="space-y-1">
             <h1 ref={titleRef} tabIndex={-1} className="text-xl font-bold text-gray-900 outline-none">{myAvailabilityTitle(view.event.title)}</h1>
             <p className="text-sm text-gray-700">{view.event.organizationName} · {view.event.datesLabel.charAt(0).toUpperCase() + view.event.datesLabel.slice(1)}</p>
           </div>
           <div className="bg-white border border-gray-200 rounded-2xl p-4 space-y-2 text-sm text-gray-800">
-            {view.open && <p>{nbspQuotes("Pour chaque date, indique les heures où tu es libre, ou « Pas disponible ». Un horaire du soir peut finir le lendemain matin, par exemple de 20h à 3h. Pas besoin de compte. Seule l'organisation voit tes réponses.")}</p>}
+            {view.open && <p>{nbspQuotes(`Pour chaque date, indique les heures où tu es libre, ou « Pas disponible ». Un horaire du soir peut finir le lendemain matin, par exemple de 20h à 3h. Pas besoin de compte. Tes réponses restent entre toi et ${teamNameOf(view.event.organizationName)}.`)}</p>}
             {/* Said once: after a deadline that just passed, the sentence under « Tes réponses » says it. */}
             {deadline && !closedNow && <p className="font-medium text-gray-900">{deadline}</p>}
-            {published && view.open && <p data-availability-correction="1">{CORRECTION_NOTICE}</p>}
-            <p className="text-gray-700">{view.open ? AVAILABILITY_LINK_NOTICE : "Ce lien personnel ouvre tes disponibilités. Seule l'organisation voit tes réponses."}</p>
+            {published && view.open && <p data-availability-correction="1">{correctionNotice(teamNameOf(view.event.organizationName))}</p>}
+            <p className="text-gray-700">{view.open ? AVAILABILITY_LINK_NOTICE : `Ce lien personnel ouvre tes disponibilités. Tes réponses restent entre toi et ${teamNameOf(view.event.organizationName)}.`}</p>
           </div>
           <section aria-labelledby="my-availability-answers" className="bg-white border border-gray-200 rounded-2xl p-4 space-y-3">
             <h2 id="my-availability-answers" className="text-base font-semibold text-gray-900">Tes réponses</h2>

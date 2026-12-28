@@ -2462,7 +2462,7 @@ async function main() {
         await at("Les lieux, consignes et liens")
         await recap.getByRole("link", { name: /Voir sur la carte/ }).first().scrollIntoViewIfNeeded()
         await at("En bas, Transmis à l’organisation")
-        await recap.getByText("Transmis à l'organisation").scrollIntoViewIfNeeded()
+        await recap.getByText(/^Partagé avec /).scrollIntoViewIfNeeded()
       })
       await scene("workload", async (at) => {
         await recap.getByText("Journée chargée").scrollIntoViewIfNeeded()
@@ -4237,7 +4237,7 @@ async function main() {
         await page.getByText(/Un email avec ton lien est déjà parti il y a peu/).waitFor()
         await at(0.70) /* mid-sentence */
         const personalPanel = page.getByRole("heading", { name: "Ton lien personnel", exact: true }).locator("..")
-        await personalPanel.getByRole("link", { name: "Écrire à l'organisation", exact: true }).scrollIntoViewIfNeeded()
+        await personalPanel.getByRole("link", { name: /^Contacter / }).scrollIntoViewIfNeeded()
       })
       await scene("availability", async at => {
         await startSeparateReadJourney()

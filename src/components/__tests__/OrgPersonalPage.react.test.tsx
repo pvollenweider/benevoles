@@ -192,7 +192,7 @@ describe("OrgPersonalPage", () => {
     fireEvent.click(screen.getByRole("button", { name: /Annuler le créneau Bar/ }))
     fireEvent.click(confirmButton())
     await waitFor(() => expect(screen.getByRole("heading", { name: "Aucun créneau à venir" })).toBeInTheDocument())
-    expect(screen.getByRole("link", { name: "Voir les événements de l'organisation" })).toHaveAttribute("href", "https://asso.example")
+    expect(screen.getByRole("link", { name: "Voir les événements" })).toHaveAttribute("href", "https://asso.example")
     await waitFor(() => expect(screen.getByRole("heading", { name: "Aucun créneau à venir" })).toHaveFocus())
   })
 
@@ -225,7 +225,7 @@ describe("OrgPersonalPage", () => {
     }
     render(<OrgPersonalPage token="tok" data={withFeed} />)
     const card = screen.getByRole("region", { name: "Mon calendrier" })
-    expect(within(card).getByText(/tous tes créneaux confirmés auprès de Asso/)).toBeInTheDocument()
+    expect(within(card).getByText(/tous tes créneaux confirmés chez Asso/)).toBeInTheDocument()
     expect(within(card).getByText(/Retire cet ancien abonnement/)).toBeInTheDocument()
     // Two paragraphs: the subscription, then the duplicate warning.
     for (const paragraph of ORG_CALENDAR_CARD_DESCRIPTION("Asso")) {

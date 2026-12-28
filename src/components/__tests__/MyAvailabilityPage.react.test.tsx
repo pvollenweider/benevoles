@@ -37,7 +37,7 @@ describe("MyAvailabilityPage", () => {
     vi.stubGlobal("fetch", vi.fn(() => res({ error: "Lien introuvable ou plus valable.", organizationName: "Les Amis du Parc" }, 404)))
     render(<MyAvailabilityPage />)
     expect(await screen.findByRole("heading", { level: 1, name: "Ce lien ne fonctionne plus" })).toBeInTheDocument()
-    expect(screen.getByText("Pour une correction ou un nouveau lien, réponds à l'email de Les Amis du Parc qui contenait ce lien.")).toBeInTheDocument()
+    expect(screen.getByText("Pour une correction ou un nouveau lien, contacte Les Amis du Parc en répondant à l'email qui contenait ce lien.")).toBeInTheDocument()
     expect(screen.queryByRole("link", { name: /@/ })).toBeNull()
     expect(screen.getByText("pied")).toBeInTheDocument()
   })
@@ -82,7 +82,7 @@ describe("MyAvailabilityPage", () => {
     vi.stubGlobal("fetch", vi.fn(() => res(view({ open: false, deadline: "2020-01-01T10:00:00.000Z" }))))
     render(<MyAvailabilityPage />)
     expect(await screen.findByRole("link", { name: "contact@example.org" })).toHaveAttribute("href", "mailto:contact@example.org")
-    expect(screen.getByText(/Pour une correction ou un nouveau lien, écris à Les Amis du Parc/)).toBeInTheDocument()
+    expect(screen.getByText(/Pour une correction ou un nouveau lien, contacte Les Amis du Parc/)).toBeInTheDocument()
   })
 
   it("says the last changes were lost when the deadline passed mid-edit, with focus there and the deadline said once", async () => {
@@ -94,7 +94,7 @@ describe("MyAvailabilityPage", () => {
     render(<MyAvailabilityPage />)
     fireEvent.click((await screen.findAllByLabelText("Pas disponible"))[0])
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer mes disponibilités" }))
-    const sentence = await screen.findByText("La date limite vient de passer : tes derniers changements n'ont pas été enregistrés. Voici les réponses que l'organisation a reçues.")
+    const sentence = await screen.findByText("La date limite vient de passer : tes derniers changements n'ont pas été enregistrés. Voici les réponses reçues.")
     await waitFor(() => expect(sentence).toHaveFocus())
     expect(screen.queryByText(/La date limite est passée/)).toBeNull()
   })

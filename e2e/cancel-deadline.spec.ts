@@ -82,7 +82,7 @@ test("a page loaded before the deadline: the refusal is said, the card switches 
   // The deadline passes while the page is open: answered as the server would.
   await page.route("**/api/public/registrations/*", (route) =>
     route.request().method() === "DELETE"
-      ? route.fulfill({ status: 409, contentType: "application/json", body: JSON.stringify({ error: "Le délai pour annuler toi-même ce créneau est passé : rien n'a été annulé. Préviens directement l'organisation ou le responsable du poste.", code: "cancel_closed", reason: "deadline" }) })
+      ? route.fulfill({ status: 409, contentType: "application/json", body: JSON.stringify({ error: "Le délai pour annuler toi-même ce créneau est passé : rien n'a été annulé. Préviens directement l'équipe ou le responsable du poste.", code: "cancel_closed", reason: "deadline" }) })
       : route.fallback(),
   )
   await trigger.click()

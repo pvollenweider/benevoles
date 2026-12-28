@@ -19,7 +19,7 @@ describe("AllRegistrationsLinkCard", () => {
   afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
 
   it("requests the organisation link for this event link and shows the neutral success answer", async () => {
-    const message = "Demande enregistrée : si une adresse email est enregistrée pour cette inscription, tu recevras le lien de toutes tes inscriptions auprès de l'organisation. Rien reçu ? Regarde dans tes indésirables."
+    const message = "Demande enregistrée : si une adresse email est enregistrée pour cette inscription, tu recevras le lien de toutes tes inscriptions auprès de cette association. Rien reçu ? Regarde dans tes indésirables."
     const fetchMock = stubFetch(async () => response({ ok: true, message }))
     render(<AllRegistrationsLinkCard token="tok" />)
     fireEvent.click(screen.getByRole("button", { name: "Recevoir ce lien par email" }))

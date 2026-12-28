@@ -179,7 +179,7 @@ describe("MyWorkloadCard", () => {
   it("shows the person's own findings with what to do, and nothing without findings", () => {
     const { unmount } = render(<MyWorkloadCard messages={["Sur tout l'événement : 30 h de missions."]} contactEmail="asso@example.org" />)
     expect(screen.getByRole("heading", { name: "Pauses et charge" })).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "écrire à l'organisation" })).toHaveAttribute("href", "mailto:asso@example.org")
+    expect(screen.getByRole("link", { name: "contacter l'équipe" })).toHaveAttribute("href", "mailto:asso@example.org")
     unmount()
     const { container } = render(<MyWorkloadCard messages={[]} contactEmail={null} />)
     expect(container).toBeEmptyDOMElement()

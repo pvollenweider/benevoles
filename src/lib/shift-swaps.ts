@@ -282,11 +282,11 @@ export function swapRefusalMessage(code: SwapEndReason): string {
     case "link_revoked":
       return "Le lien personnel de l'une des deux personnes a été renouvelé."
     case "option_off":
-      return "L'organisation a désactivé les échanges de créneaux pour cet événement."
+      return "Les échanges de créneaux sont désactivés pour cet événement."
     case "organiser":
-      return "L'organisation n'a pas validé cet échange."
+      return "Cet échange n'a pas été validé."
     case "assigned_only":
-      return "Ce poste est attribué par l'organisation : il ne s'échange pas."
+      return "Ce poste est attribué directement : il ne s'échange pas."
     case "other_poste":
       return "Ces deux créneaux ne sont pas du même poste : ils ne peuvent pas s'échanger."
     case "other_sector":
@@ -294,7 +294,7 @@ export function swapRefusalMessage(code: SwapEndReason): string {
       // (#1175): the words say the postes, not why.
       return "Ces deux postes ne permettent pas un échange de créneaux."
     case "sector_changed":
-      return "L'organisation des postes a changé : cet échange n'est plus possible."
+      return "La répartition des postes a changé : cet échange n'est plus possible."
     case "not_possible":
       return "Cet échange n'est pas possible avec ces deux créneaux."
     case "same_person":

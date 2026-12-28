@@ -32,7 +32,7 @@ describe("MissionBriefCard", () => {
     expect(within(section).getByText(EMERGENCY_NOTE)).toBeInTheDocument()
     expect(within(section).getByRole("heading", { level: 3, name: "Infos de l'événement" })).toBeInTheDocument()
     expect(within(section).getByRole("link", { name: "Accès" })).toHaveAttribute("href", "https://org.example/fete/acces")
-    expect(within(section).getByRole("link", { name: "Écrire à l'organisation" })).toHaveAttribute("href", expect.stringMatching(/^mailto:orga@example\.org\?subject=/))
+    expect(within(section).getByRole("link", { name: "Contacter l'équipe" })).toHaveAttribute("href", expect.stringMatching(/^mailto:orga@example\.org\?subject=/))
   })
 
   it("names the shift's own contact « Contact pour ce créneau », without the emergency note", () => {

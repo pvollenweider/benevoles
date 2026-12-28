@@ -144,15 +144,15 @@ describe("words", () => {
 
 describe("cancelContacts", () => {
   it("lists the sector leaders, then the on-site contact, then the organisation's email", () => {
-    expect(cancelContacts({ sectorLeaderNames: ["Paul"], dayContactName: "Léa", dayContactPhone: "079 000 00 00" }, "orga@example.org")).toEqual([
+    expect(cancelContacts({ sectorLeaderNames: ["Paul"], dayContactName: "Léa", dayContactPhone: "079 000 00 00" }, "orga@example.org", "Les Amis du Parc")).toEqual([
       { label: "Responsable du poste", text: "Paul" },
       { label: "Contact le jour J", text: "Léa, 079 000 00 00", href: "tel:0790000000" },
-      { label: "Écrire à l'organisation", text: "orga@example.org", href: "mailto:orga@example.org" },
+      { label: "Contacter Les Amis du Parc", text: "orga@example.org", href: "mailto:orga@example.org" },
     ])
   })
 
   it("is empty without any contact", () => {
-    expect(cancelContacts({}, null)).toEqual([])
+    expect(cancelContacts({}, null, "Les Amis du Parc")).toEqual([])
   })
 })
 

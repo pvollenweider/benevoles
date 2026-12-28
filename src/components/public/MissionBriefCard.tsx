@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTeamName } from "@/components/public/TeamNameContext"
 import { fmtRange } from "@/lib/gantt-utils"
 import { MISSION_BRIEF_ID, MISSION_BRIEF_TITLE, missionBrief, orgContactHref, type BriefEvent, type BriefShift } from "@/lib/mission-brief"
-import { ORG_CONTACT_LABEL, sectorLeaderLabel } from "@/lib/shift-info"
+import { orgContactLabel, sectorLeaderLabel } from "@/lib/shift-info"
 import ReadBeforeLinks from "@/components/ReadBeforeLinks"
 import { READ_BEFORE_LABEL } from "@/lib/event-page-postes"
 import PhoneLink from "@/components/PhoneLink"
@@ -23,6 +24,7 @@ export default function MissionBriefCard({ shift, event, eventTitle, contactEmai
   eventTitle: string
   contactEmail: string | null
 }) {
+  const team = useTeamName()
   const brief = missionBrief(shift, event)
   // Shift dates are calendar days at midnight UTC: read them in UTC, whatever the visitor's zone.
   const date = new Date(shift.date).toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
@@ -89,7 +91,7 @@ export default function MissionBriefCard({ shift, event, eventTitle, contactEmai
       )}
       {contactEmail && (
         <p className="text-sm">
-          <a href={orgContactHref(contactEmail, eventTitle)} className={linkCls}>{ORG_CONTACT_LABEL}</a>
+          <a href={orgContactHref(contactEmail, eventTitle)} className={linkCls}>{orgContactLabel(team)}</a>
         </p>
       )}
     </section>

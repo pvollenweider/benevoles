@@ -126,9 +126,9 @@ describe("withdrawRequestSchema", () => {
 
 describe("withdrawalMessageHint", () => {
   it("counts down from the limit, says who reads it and that no reason is needed", () => {
-    expect(withdrawalMessageHint(0)).toContain(`0/${WITHDRAWAL_MESSAGE_MAX}`)
-    expect(withdrawalMessageHint(12)).toContain(`12/${WITHDRAWAL_MESSAGE_MAX}`)
-    expect(withdrawalMessageHint(0)).toMatch(/^Vu par .*Pas besoin de te justifier\./)
+    expect(withdrawalMessageHint(0, "Les Amis du Parc")).toContain(`0/${WITHDRAWAL_MESSAGE_MAX}`)
+    expect(withdrawalMessageHint(12, "Les Amis du Parc")).toContain(`12/${WITHDRAWAL_MESSAGE_MAX}`)
+    expect(withdrawalMessageHint(0, "Les Amis du Parc")).toMatch(/^Vu par .*Pas besoin de te justifier\./)
   })
 })
 

@@ -150,7 +150,7 @@ export const HANDOVER_REFUSAL_TEXT: Record<HandoverRefusal, string> = {
   minimum_age: "Ce poste a un âge minimum, que tu n'as pas encore d'après ta date de naissance.",
   reserved: "Ce poste est réservé à d'autres personnes.",
   closed: "Un des créneaux est fermé ou annulé.",
-  assigned_only: "Ce poste est attribué par l'organisation seulement.",
+  assigned_only: "Ce poste est attribué directement, sans inscription en ligne.",
   already_on_shift: "Tu es déjà inscrit·e à une de ces dates.",
   already_series: "Tu es déjà inscrit·e à toutes les dates de ce créneau.",
   member_gone: "Cette proposition n'est plus possible.",

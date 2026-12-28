@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { ALLOWED_OVERLAP_ADVICE, allowedOverlapFact, allowedOverlapNotices, fmtDuration, gapAfter, gapLabel, hasOverlap, personalDataLines, recapHeading, recapShifts, totalLabel, type RecapShiftInput } from "../signup-recap"
+import { allowedOverlapAdvice, allowedOverlapFact, allowedOverlapNotices, fmtDuration, gapAfter, gapLabel, hasOverlap, personalDataLines, recapHeading, recapShifts, totalLabel, type RecapShiftInput } from "../signup-recap"
 
 const s = (id: string, over: Partial<RecapShiftInput>): RecapShiftInput => ({
   id, roleName: "Bar", label: "Bar", date: "2026-07-04", startTime: "10:00", endTime: "12:00", status: "open", waitlistEnabled: false, minAge: null, ...over,
@@ -97,7 +97,7 @@ describe("signup recap, an event that allows overlaps (#1467)", () => {
     expect(allowedOverlapFact({ kind: "held", minutes: 90, label: "Accueil" })).toBe("Un de ces créneaux a lieu en même temps que ton créneau « Accueil » pendant 1 h 30.")
     expect(allowedOverlapFact({ kind: "picked", minutes: 120, names: ["Accueil", "Buvette"] })).toBe("« Accueil » et « Buvette » ont lieu en même temps pendant 2 h.")
     expect(allowedOverlapFact({ kind: "picked", minutes: 60, names: ["Buvette", "Buvette"] })).toBe("Deux créneaux « Buvette » ont lieu en même temps pendant 1 h.")
-    expect(ALLOWED_OVERLAP_ADVICE).toBe("Tu peux quand même t'inscrire. Vérifie que tu peux faire les deux. Si quelqu'un te remplace, dis-le à l'organisation.")
+    expect(allowedOverlapAdvice("Les Amis du Parc")).toBe("Tu peux quand même t'inscrire. Vérifie que tu peux faire les deux. Si quelqu'un te remplace, préviens Les Amis du Parc.")
   })
 
   it("warns about an overlap with a held shift at any hour, not only next to a picked one", () => {

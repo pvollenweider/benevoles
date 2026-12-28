@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { teamNameOf } from "@/lib/team-name"
 import { useEffect, useRef, useState } from "react"
 import { dayLabel, spokenTimeRange } from "@/lib/spoken-time"
 import { confirmRefusedState, type SignupConfirmationPageState } from "@/lib/signup-confirmation"
@@ -93,7 +94,7 @@ export default function SignupEmailConfirmation({ token, state: initial, details
     return (
       <>
         <h1 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 mb-2 focus:outline-none">Espace indisponible</h1>
-        <p className="text-sm text-gray-700">L&apos;espace de cette organisation n&apos;est pas disponible : ce lien ne permet plus de confirmer une inscription.</p>
+        <p className="text-sm text-gray-700">Cet espace n&apos;est pas disponible : ce lien ne permet plus de confirmer une inscription.</p>
       </>
     )
   }
@@ -106,7 +107,7 @@ export default function SignupEmailConfirmation({ token, state: initial, details
         <p className="text-sm text-gray-700 mb-4">Ton adresse est confirmée pour {details?.eventTitle ?? "cet événement"}.</p>
         <div className="bg-green-50 border border-green-200 rounded-xl p-4 text-sm text-green-900 mb-4">
           {c.active > 0 && <p>{c.active} place{c.active > 1 ? "s" : ""} confirmée{c.active > 1 ? "s" : ""}.</p>}
-          {c.requested > 0 && <p>{c.requested} demande{c.requested > 1 ? "s" : ""} envoyée{c.requested > 1 ? "s" : ""} à l&apos;organisation.</p>}
+          {c.requested > 0 && <p>{c.requested} demande{c.requested > 1 ? "s" : ""} envoyée{c.requested > 1 ? "s" : ""}.</p>}
           {c.waiting > 0 && <p>{c.waiting} créneau{c.waiting > 1 ? "x" : ""} en liste d&apos;attente.</p>}
           {c.active + c.requested + c.waiting === 0 && <p>Cette demande ne tient plus de place.</p>}
         </div>
@@ -149,8 +150,8 @@ export default function SignupEmailConfirmation({ token, state: initial, details
   return (
     <>
       <h1 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 mb-2 focus:outline-none">Confirme ton inscription</h1>
-      <p className="text-sm text-gray-700 mb-4">
-        {details?.organizationName} a bien reçu ta demande pour <strong>{details?.eventTitle}</strong>. Plus qu&apos;un clic pour confirmer tes places.
+      <p className="text-sm text-gray-700 mb-4 wrap-anywhere">
+        Ta demande pour <strong>{details?.eventTitle}</strong> est bien arrivée chez {teamNameOf(details?.organizationName)}. Plus qu&apos;un clic pour confirmer tes places.
       </p>
       {details && <ShiftList shifts={details.firstShifts} />}
       {details && details.identity.length > 0 && (

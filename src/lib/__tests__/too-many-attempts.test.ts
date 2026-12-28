@@ -12,7 +12,7 @@ describe("« Réessaie dans une heure » copy", () => {
     expect(TOO_MANY_ATTEMPTS_PARAGRAPHS).toEqual([
       "Petite pause : beaucoup de liens ont été ouverts depuis le même réseau. Ta réponse n'a pas été enregistrée.",
       "Dans une heure, clique à nouveau sur le lien reçu par email.",
-      "C'est urgent ? Ouvre le lien sur ton téléphone, wifi coupé. Sinon, contacte l'organisation de l'événement.",
+      "C'est urgent ? Ouvre le lien sur ton téléphone, wifi coupé. Sinon, contacte l'équipe de l'événement.",
     ])
   })
 

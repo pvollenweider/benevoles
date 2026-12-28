@@ -430,13 +430,13 @@ export async function recordShiftSwaps(options: Options) {
   })
   await scene("swaps-sector-accept", async at => {
     await at("Noah relit la proposition et l'accepte")
-    const { confirm, run } = await accept("noah", /^Échange accepté : il attend maintenant la validation de l'organisation\.$/)
+    const { confirm, run } = await accept("noah", /^Échange accepté : il doit maintenant être validé\.$/)
     await at("Cette fois, la confirmation prévient")
-    await confirm.getByText(/L'organisation devra encore le valider\./).waitFor()
+    await confirm.getByText(/L'échange devra encore être validé par /).waitFor()
     await confirm.scrollIntoViewIfNeeded()
     await at("Leur planning ne change pas avant cette validation")
     await run()
-    await page.locator('[data-swaps-card="1"]').getByRole("heading", { name: /^En attente de la validation de l'organisation/ }).scrollIntoViewIfNeeded()
+    await page.locator('[data-swaps-card="1"]').getByRole("heading", { name: /^En attente de validation/ }).scrollIntoViewIfNeeded()
   })
   await scene("swaps-validate", async at => {
     await at("Dans Inscriptions, la section Échanges de créneaux")

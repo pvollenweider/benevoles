@@ -163,7 +163,7 @@ test("a message left on withdrawal reaches the organizer's email (#559)", async 
   await expect(keep(page)).toBeFocused()
 
   const message = `Je suis malade, Paul peut me remplacer ${Date.now()}`
-  await page.getByLabel("Un mot pour l'organisation ? (facultatif)").fill(message)
+  await page.getByLabel(/^Un mot pour .+ \? \(facultatif\)$/).fill(message)
   await page.getByRole("button", { name: "Oui, annuler" }).click()
   await expect(bar).toHaveCount(0)
 

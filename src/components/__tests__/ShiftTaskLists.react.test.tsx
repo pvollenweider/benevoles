@@ -55,13 +55,13 @@ describe("ShiftTaskLists (#1928)", () => {
 
   it("reads the list again when a task was removed meanwhile, and focuses the shift", async () => {
     fetchMock.mockResolvedValueOnce(answer({ shifts: [shift()] }))
-      .mockResolvedValueOnce(answer({ error: "Cette tâche a été retirée par l'organisation.", code: "no_task" }, 409))
+      .mockResolvedValueOnce(answer({ error: "Cette tâche a été retirée de la liste.", code: "no_task" }, 409))
       .mockResolvedValueOnce(answer({ shifts: [shift({ tasks: [{ id: "b", label: "Ranger", done: true }] })] }))
     show()
     const box = await open()
     box.focus()
     fireEvent.click(box)
-    await waitFor(() => expect(screen.getByText("Cette tâche a été retirée par l'organisation.")).toHaveAttribute("role", "alert"))
+    await waitFor(() => expect(screen.getByText("Cette tâche a été retirée de la liste.")).toHaveAttribute("role", "alert"))
     expect(screen.queryByRole("checkbox", { name: "Ouvrir la caisse" })).toBeNull()
     expect(screen.getByRole("heading", { level: 3 })).toHaveFocus()
   })

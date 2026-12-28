@@ -54,7 +54,7 @@ export const PB_TYPED = {
   emma: { key: "emma", firstName: "Emma", shifts: ["bar-fri", "bar-sat"], corrected: "bar-fri", day: 0 },
   /** The second email, then his page and the cancellation of Sunday's car park. */
   noah: { key: "noah", firstName: "Noah", shifts: ["acc-sat-am", "par-sun"], cancelled: "par-sun", kept: "acc-sat-am" },
-  /** Typed in « Un mot pour l'organisation ? (facultatif) ». */
+  /** Typed in « Un mot pour … ? (facultatif) ». */
   message: "Absent dimanche matin, désolé.",
 } as const
 
@@ -78,10 +78,10 @@ export const PB_EXPECTED = {
   upcoming: "Tous tes créneaux à venir",
   myTitle: "Mes inscriptions",
   myShifts: "Tous mes créneaux",
-  writeToOrganisation: "Écrire à l'organisation",
+  writeToOrganisation: "Contacter Association des Rencontres du Val d'Orsel",
   cancel: "Annuler",
   cancelTitle: "Confirmer l'annulation ?",
-  cancelMessage: "Un mot pour l'organisation ? (facultatif)",
+  cancelMessage: "Un mot pour Association des Rencontres du Val d'Orsel ? (facultatif)",
   cancelConfirm: "Oui, annuler",
   withdrawalSubject: "Désistement — Rencontres du Val d'Orsel",
   placeMissing: "Il manque maintenant 1 place sur ce créneau.",
@@ -89,10 +89,10 @@ export const PB_EXPECTED = {
   availabilitySubject: "[Association des Rencontres du Val d'Orsel] Tes disponibilités pour Rencontres du Val d'Orsel",
   availabilityButton: "Indiquer mes disponibilités",
   availabilityTitle: "Mes disponibilités pour Rencontres du Val d'Orsel",
-  correction: "Tu peux corriger tes disponibilités. Cela ne modifie ni n'annule tes missions. Préviens aussi l'organisation en cas de difficulté.",
+  correction: "Tu peux corriger tes disponibilités. Cela ne modifie ni n'annule tes missions. En cas de difficulté, préviens aussi Association des Rencontres du Val d'Orsel.",
   unavailable: "Pas disponible",
   save: "Enregistrer mes disponibilités",
-  saved: "C'est enregistré. Si tes disponibilités ont changé, l'organisation est prévenue ; tes missions restent les mêmes. Tu peux fermer cette page.",
+  saved: "C'est enregistré. Si tes disponibilités ont changé, l'équipe est prévenue ; tes missions restent les mêmes. Tu peux fermer cette page.",
   toReview: "1 mission à revoir après une correction des disponibilités",
   toReviewNote: "Ces missions sont actuellement en dehors des disponibilités corrigées. Personne n'a été déplacé ni désinscrit.",
   cellReview: "À revoir : actuellement en dehors de ses disponibilités corrigées.",

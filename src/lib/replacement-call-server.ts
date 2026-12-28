@@ -44,7 +44,7 @@ function readLink(token: string) {
       event: {
         select: {
           organizationId: true, title: true, location: true, publicStatus: true, replacementCallsEnabled: true,
-          organization: { select: { timeZone: true, replyToEmail: true, volunteerConventionEnabled: true, volunteerCharter: true, hasOrgInsurance: true, ...ORG_LIFECYCLE_SELECT } },
+          organization: { select: { name: true, timeZone: true, replyToEmail: true, volunteerConventionEnabled: true, volunteerCharter: true, hasOrgInsurance: true, ...ORG_LIFECYCLE_SELECT } },
         },
       },
     },
@@ -59,12 +59,12 @@ function conventionOf(link: Link): { text: string; hash: string } | null {
   return { text, hash: hashCharterText(text) }
 }
 
-export type ReplacementCall = { organizationId: string | null; state: ReplacementPageState; details: ReplacementDetails | null; contact: string | null }
+export type ReplacementCall = { organizationId: string | null; state: ReplacementPageState; details: ReplacementDetails | null; contact: string | null; organizationName: string | null }
 
 /** What the page shows; `gone` for an unknown link. Reads only. */
 export async function loadReplacementCall(token: string, now: Date): Promise<ReplacementCall> {
   const link = await readLink(token)
-  if (!link) return { organizationId: null, state: "gone", details: null, contact: null }
+  if (!link) return { organizationId: null, state: "gone", details: null, contact: null, organizationName: null }
   const { event, shift, shiftId } = link
   const [mine, occupied, waiting] = await Promise.all([
     prisma.registration.findFirst({ where: { shiftId, volunteerId: link.poolMember.volunteerId, status: { in: [...BOOKED_STATUSES] } }, select: { status: true } }),
@@ -82,6 +82,7 @@ export async function loadReplacementCall(token: string, now: Date): Promise<Rep
   return {
     organizationId: event.organizationId,
     state,
+    organizationName: event.organization.name,
     contact: shown ? event.organization.replyToEmail : null,
     details: shown ? {
       eventTitle: event.title,

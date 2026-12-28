@@ -45,10 +45,10 @@ describe("absencePreview", () => {
 describe("absenceSavedMessage", () => {
   const range = { fromDay: "2031-03-10", untilDay: "2031-04-15" }
   it("says the organisation is told only when something was cancelled", () => {
-    expect(absenceSavedMessage(range, today, 3, 0, false)).toBe("Absence notée du lundi 10 mars au mardi 15 avril. 3 dates annulées, l'organisation est prévenue.")
-    expect(absenceSavedMessage(range, today, 0, 0, false)).toBe("Absence notée du lundi 10 mars au mardi 15 avril. Aucune inscription à annuler sur ces dates.")
-    expect(absenceSavedMessage(range, today, 1, 2, true)).toBe("Absence modifiée du lundi 10 mars au mardi 15 avril. 1 date annulée, l'organisation est prévenue. 2 dates restent : délai d'annulation passé, préviens l'organisation.")
-    expect(absenceSavedMessage({ fromDay: "2031-03-10", untilDay: "2031-03-10" }, today, 1, 0, false)).toMatch(/^Absence notée le lundi 10 mars\./)
+    expect(absenceSavedMessage(range, today, 3, 0, false, "Les Amis du Parc")).toBe("Absence notée du lundi 10 mars au mardi 15 avril. 3 dates annulées : un message prévient Les Amis du Parc.")
+    expect(absenceSavedMessage(range, today, 0, 0, false, "Les Amis du Parc")).toBe("Absence notée du lundi 10 mars au mardi 15 avril. Aucune inscription à annuler sur ces dates.")
+    expect(absenceSavedMessage(range, today, 1, 2, true, "Les Amis du Parc")).toBe("Absence modifiée du lundi 10 mars au mardi 15 avril. 1 date annulée : un message prévient Les Amis du Parc. 2 dates restent : délai d'annulation passé, préviens Les Amis du Parc.")
+    expect(absenceSavedMessage({ fromDay: "2031-03-10", untilDay: "2031-03-10" }, today, 1, 0, false, "Les Amis du Parc")).toMatch(/^Absence notée le lundi 10 mars\./)
   })
 })
 
@@ -62,9 +62,9 @@ describe("absencePreviewRange and absenceConfirmWarning", () => {
     expect(absencePreviewRange(range, "2031-01-01", true)).toMatch(/^Nouvelles dates\u00a0: du lundi 10 mars/)
   })
   it("says what goes and who is told, nothing when nothing goes", () => {
-    expect(absenceConfirmWarning(0)).toBeNull()
-    expect(absenceConfirmWarning(1)).toMatch(/^Cette date sera annulée et l'organisation prévenue\. Sa place .+ elle ne revient pas/)
-    expect(absenceConfirmWarning(3)).toMatch(/^Ces 3 dates seront annulées/)
+    expect(absenceConfirmWarning(0, "Les Amis du Parc")).toBeNull()
+    expect(absenceConfirmWarning(1, "Les Amis du Parc")).toMatch(/^Cette date sera annulée, et un message préviendra Les Amis du Parc\. Sa place .+ elle ne revient pas/)
+    expect(absenceConfirmWarning(3, "Les Amis du Parc")).toMatch(/^Ces 3 dates seront annulées/)
   })
 })
 

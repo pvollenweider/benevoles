@@ -26,7 +26,7 @@ describe("signupAbsenceNotice (#1923)", () => {
   it("says which day falls in which absence, and what to do, for a place or a request", () => {
     const text = flat(signupAbsenceNotice("active", [{ ...away, days: ["2031-03-04"] }]))
     expect(text).toMatch(/^Le mardi 4 mars 2031 tombe pendant ton absence du lundi 3 mars 2031 au jeudi 20 mars 2031\. /)
-    expect(text).toMatch(/Si tu ne peux pas venir, retire-toi ou préviens l'organisation\. Si tu reviens plus tôt, change les dates de ton absence dans la section « Tes absences » de ta page pour toutes tes inscriptions auprès de l'organisation\.$/)
+    expect(text).toMatch(/Si tu ne peux pas venir, retire-toi ou préviens l'équipe\. Si tu reviens plus tôt, change les dates de ton absence dans la section « Tes absences » de ta page pour toutes tes inscriptions auprès de cette association\.$/)
     expect(signupAbsenceNotice("requested", [{ ...away, days: ["2031-03-04"] }])).toBe(signupAbsenceNotice("active", [{ ...away, days: ["2031-03-04"] }]))
   })
 
@@ -45,7 +45,7 @@ describe("signupAbsenceNotice (#1923)", () => {
   it("gives the page one paragraph per situation, then what to do if the person comes back earlier, once", () => {
     const parts = signupAbsenceParagraphs({ held: [{ ...away, days: ["2031-03-04"] }], waiting: [{ ...away, days: ["2031-03-05", "2031-03-06"] }] }).map(flat)
     expect(parts).toHaveLength(3)
-    expect(parts[0]).toMatch(/^Le mardi 4 mars 2031 tombe .+ retire-toi ou préviens l'organisation\.$/)
+    expect(parts[0]).toMatch(/^Le mardi 4 mars 2031 tombe .+ retire-toi ou préviens l'équipe\.$/)
     expect(parts[1]).toMatch(/^Le mercredi 5 mars 2031 et le jeudi 6 mars 2031 \(liste d'attente\) tombent .+ sur ces créneaux\.$/)
     expect(parts[2]).toMatch(/^Si tu reviens plus tôt/)
     expect(signupAbsenceParagraphs({ held: [], waiting: [] })).toEqual([])

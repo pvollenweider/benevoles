@@ -53,7 +53,7 @@ const REASONS: Record<SeriesRefusalReason, string> = {
   workload: "ton programme serait trop chargé ou manquerait de pauses",
   minimum_age: "ce poste a un âge minimum",
   reserved: "poste réservé",
-  assigned_only: "créneau attribué par l'organisation",
+  assigned_only: "créneau attribué directement, sans inscription en ligne",
 }
 
 /** Why a date of the series has no place, in the volunteer's words. */
@@ -137,12 +137,12 @@ export function seriesSummary(states: { kind: "place" | "waiting" | "request" | 
  * The stop confirmation: what will be cancelled, and the dates that stay because it is too late to
  * cancel them online (#946).
  */
-export function seriesStopText(input: { cancellable: number; waitlisted: number; kept: string[] }): string {
+export function seriesStopText(input: { cancellable: number; waitlisted: number; kept: string[]; team: string }): string {
   const lines: string[] = []
   if (input.cancellable === 0) lines.push("Plus aucune date de la série ne sera ajoutée.")
   else lines.push(`Plus aucune date ne sera ajoutée, et ${plural(input.cancellable, "prochaine date sera annulée", "prochaines dates seront annulées")}.${input.waitlisted > 0 ? ` Tu quittes la liste d'attente pour ${plural(input.waitlisted, "date", "dates")}.` : ""}`)
   if (input.kept.length > 0) {
-    lines.push(`${input.kept.length === 1 ? "Reste" : "Restent"} ${input.kept.join(", ")} : trop tard pour annuler en ligne, préviens l'organisation.`)
+    lines.push(`${input.kept.length === 1 ? "Reste" : "Restent"} ${input.kept.join(", ")} : trop tard pour annuler en ligne, préviens ${input.team}.`)
   }
   return lines.join(" ")
 }
@@ -289,8 +289,8 @@ export const SERIES_REMINDER_FAILURE = "Le choix n'a pas pu être enregistré. R
 
 /** Under the group: what the current choice does, and that it is saved as soon as it changes. */
 export function seriesReminderHelp(reminder: ReminderMode, remindersOff = false, eveUnavailable = false): string {
-  if (remindersOff) return "L'organisation a coupé les rappels automatiques de cet événement. Ton choix est enregistré et s'appliquera s'ils sont réactivés."
-  if (reminder === "eve" && eveUnavailable) return "Cet événement n'envoie pas de rappel la veille : tu ne recevras donc pas ce rappel avant tes dates. Ton choix est enregistré : il s'appliquera si l'organisation ajoute un rappel la veille."
+  if (remindersOff) return "Les rappels automatiques sont coupés pour cet événement. Ton choix est enregistré et s'appliquera s'ils sont réactivés."
+  if (reminder === "eve" && eveUnavailable) return "Cet événement n'envoie pas de rappel la veille : tu ne recevras donc pas ce rappel avant tes dates. Ton choix est enregistré : il s'appliquera si un rappel la veille est ajouté."
   const effect = reminder === "eve"
     ? "Tu reçois un email la veille de chaque date."
     : reminder === "monthly"

@@ -4,7 +4,7 @@
 import { describe, it, expect } from "vitest"
 import {
   answerChanged, answersEditable, correctionDeadlineSentence, correctionUntil, newlyOutside, reviewReasons, reviewReasonTexts, withReviewReason,
-  CORRECTION_NOTICE, REVIEW_MERGE, REVIEW_PUBLISHED,
+  correctionNotice, REVIEW_MERGE, REVIEW_PUBLISHED,
 } from "../availability-correction"
 import type { AnswerForFit } from "../availability-assist"
 import { localDateTimeToUtc } from "../time-zone"
@@ -82,7 +82,7 @@ describe("what changed", () => {
 
 describe("words for the person", () => {
   it("says a correction cancels nothing, and until when it is possible", () => {
-    expect(CORRECTION_NOTICE).toContain("ne modifie ni n'annule tes missions")
+    expect(correctionNotice("Les Amis du Parc")).toContain("ne modifie ni n'annule tes missions")
     expect(correctionDeadlineSentence(at("2031-07-13", "03:00"), TZ)).toContain("tu peux encore corriger tes disponibilités jusqu'au")
   })
 })
