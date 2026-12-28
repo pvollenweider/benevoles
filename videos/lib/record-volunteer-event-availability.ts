@@ -15,7 +15,7 @@
  * the request and saves an answer.
  *
  * Labels are those of src/app/disponibilites/[token]/page.tsx, src/components/AvailabilityEditor.tsx,
- * src/lib/availability-editor.ts, src/lib/event-availability-text.ts and
+ * messages/fr/availability.json and availability-form.json, src/lib/event-availability-text.ts and
  * src/lib/notifications/templates/availability.ts; videos/lib/__tests__/volunteer-availability-fixture.test.ts
  * checks VA_TYPED and VA_EXPECTED against them and against the seed.
  */

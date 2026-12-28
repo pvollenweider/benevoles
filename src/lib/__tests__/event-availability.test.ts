@@ -95,7 +95,7 @@ describe("resolveDay", () => {
   })
   it("refuses an empty range", () => {
     const r = resolveDay({ date: "2026-07-10", ranges: [{ start: "10:00", end: "10:00" }] }, TZ)
-    expect(r).toEqual({ ok: false, error: expect.stringContaining("commence et finit à 10:00"), at: { date: "2026-07-10", range: 0, field: "end" } })
+    expect(r).toMatchObject({ ok: false, error: expect.stringContaining("commence et finit à 10:00"), at: { date: "2026-07-10", range: 0, field: "end" } })
   })
   it("refuses an end inside the hour lived twice, on the next date", () => {
     const r = resolveDay({ date: "2026-10-24", ranges: [{ start: "22:00", end: "02:30" }] }, TZ)
@@ -113,12 +113,12 @@ describe("checkAnswerSet", () => {
   const dates = ["2026-07-10", "2026-07-11"]
   it("refuses a date outside the event", () => {
     const r = checkAnswerSet([resolved("2026-07-12", [])], dates)
-    expect(r).toEqual({ ok: false, error: "Le dimanche 12 juillet ne fait pas partie de l'événement.", at: { date: "2026-07-12" } })
+    expect(r).toMatchObject({ ok: false, error: "Le dimanche 12 juillet ne fait pas partie de l'événement.", at: { date: "2026-07-12" } })
   })
   it("refuses two ranges sharing time on one date", () => {
     const r = checkAnswerSet([resolved("2026-07-10", [["08:00", "14:00"], ["13:00", "18:00"]])], dates)
     expect(r.ok).toBe(false)
-    expect(r).toEqual({ ok: false, error: "Deux horaires se recouvrent : le vendredi 10 juillet de 8h à 14h, et de 13h à 18h. Il faut raccourcir l'un des deux.", at: { date: "2026-07-10", range: 1, field: "start" } })
+    expect(r).toMatchObject({ ok: false, error: "Deux horaires se recouvrent : le vendredi 10 juillet de 8h à 14h, et de 13h à 18h. Il faut raccourcir l'un des deux.", at: { date: "2026-07-10", range: 1, field: "start" } })
   })
   it("refuses a night range running into an early range of the next date", () => {
     const r = checkAnswerSet([resolved("2026-07-10", [["20:00", "03:00"]]), resolved("2026-07-11", [["01:00", "05:00"]])], dates)
@@ -128,9 +128,9 @@ describe("checkAnswerSet", () => {
   it("points an overlap across midnight at the night range's end, in the page's voice", () => {
     const day = (date: string, ranges: [string, string][]) => ({ date, ranges: ranges.map(([start, end]) => ({ start, end })) })
     const r = applySubmission([day("2026-07-10", [["20:00", "03:00"]]), day("2026-07-11", [["01:00", "05:00"]])], [], dates, "Europe/Zurich", "tu")
-    expect(r).toEqual({ ok: false, error: expect.stringMatching(/Raccourcis l'un des deux\.$/), at: { date: "2026-07-10", range: 0, field: "end" } })
+    expect(r).toMatchObject({ ok: false, error: expect.stringMatching(/Raccourcis l'un des deux\.$/), at: { date: "2026-07-10", range: 0, field: "end" } })
     const same = applySubmission([day("2026-07-10", [["08:00", "14:00"], ["13:00", "18:00"]])], [], dates, "Europe/Zurich", "vous")
-    expect(same).toEqual({ ok: false, error: expect.stringMatching(/Raccourcissez l'un des deux\.$/), at: { date: "2026-07-10", range: 1, field: "start" } })
+    expect(same).toMatchObject({ ok: false, error: expect.stringMatching(/Raccourcissez l'un des deux\.$/), at: { date: "2026-07-10", range: 1, field: "start" } })
   })
   it("accepts ranges that only touch, and a night range before a « pas disponible » date", () => {
     expect(checkAnswerSet([resolved("2026-07-10", [["08:00", "14:00"], ["14:00", "20:00"]])], dates).ok).toBe(true)
@@ -156,6 +156,13 @@ describe("applySubmission", () => {
     const stored = [resolved("2026-07-11", [["01:00", "05:00"]])]
     const r = applySubmission([{ date: "2026-07-10", ranges: [{ start: "20:00", end: "03:00" }] }], stored, dates, TZ)
     expect(r.ok).toBe(false)
+  })
+  it("ignores what is stored for a date that left the event, still refuses to submit one", () => {
+    const stored = [resolved("2026-07-09", [["20:00", "03:00"]]), resolved("2026-07-13", [])]
+    const day = (date: string) => ({ date, ranges: [{ start: "01:00", end: "05:00" }] })
+    const r = applySubmission([day("2026-07-10")], stored, dates, TZ)
+    expect(r.ok && r.value.all.map((d) => d.date)).toEqual(["2026-07-10"])
+    expect(applySubmission([day("2026-07-13")], stored, dates, TZ)).toMatchObject({ ok: false, refusal: { code: "outside_event", details: { date: "2026-07-13" } } })
   })
   it("is not fooled by a stored range of a date being replaced", () => {
     const stored = [resolved("2026-07-11", [["01:00", "05:00"]])]

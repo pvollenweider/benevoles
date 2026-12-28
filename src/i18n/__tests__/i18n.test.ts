@@ -7,7 +7,8 @@ import { parse } from "@formatjs/icu-messageformat-parser"
 import { Linter } from "eslint"
 import { availableLocales, browserLanguages, frenchLang, isTranslatedPath, pickLocale, resolveLocale } from "../locales"
 import { messagesFor } from "../messages"
-import { instantParts, shiftHours } from "../format"
+import { dayInSentence, deadlineParts, instantParts, shiftHours } from "../format"
+import organiserForm from "../../../messages/fr/availability-form-organiser.json"
 import { NO_HARD_CODED_TEXT } from "../converted.mjs"
 
 afterEach(() => vi.unstubAllEnvs())
@@ -37,7 +38,7 @@ describe("the language of a page", () => {
   })
   it("changes only on the converted pages", () => {
     expect(isTranslatedPath("/waitlist/abc/confirm")).toBe(true)
-    for (const path of ["/confirmation/abc", "/ne-peux-pas/invitation/abc/s1", "/remplacement/abc/"]) expect(isTranslatedPath(path), path).toBe(true)
+    for (const path of ["/confirmation/abc", "/disponibilites/abc", "/ne-peux-pas/invitation/abc/s1", "/remplacement/abc/"]) expect(isTranslatedPath(path), path).toBe(true)
     for (const path of ["/admin", "/confirmation", "/ne-peux-pas/invitation/abc", "/remplacement/abc/x"]) expect(isTranslatedPath(path), path).toBe(false)
     expect(isTranslatedPath("/waitlist/abc/confirm/x")).toBe(false)
   })
@@ -69,6 +70,21 @@ describe("the French catalogue", () => {
     expect([swallowed("l'{x}"), swallowed("l''{x}")]).toEqual([true, false])
     expect(messages.filter(([, m]) => swallowed(m))).toEqual([])
   })
+  // The texts moved earlier keep the spaces they had.
+  it("keeps « : ; ? ! » and French quotes on the line of their word, on the availability page", () => {
+    const loose = (m: string) => /[ \t\n][:;?!]|« | »/.test(m)
+    expect([loose("Lien : x"), loose("« x"), loose("Lien\u00a0: x")]).toEqual([true, true, false])
+    expect([messagesFor("fr").availability, messagesFor("fr").availabilityForm, organiserForm].flatMap((zone) => flat(zone)).filter(([, m]) => loose(m))).toEqual([])
+  })
+  it("gives the organisers' form a « vous » text wherever the person's says « tu », with the same values", () => {
+    const person = new Map(flat(messagesFor("fr").availabilityForm))
+    const organiser = new Map(flat(organiserForm))
+    const values = (m: string) => [...m.matchAll(/\{(\w+)/g)].map((v) => v[1]).sort()
+    for (const [key, message] of organiser) expect(values(message), key).toEqual(values(person.get(key) ?? ""))
+    const tu = /(^|[^\p{L}])(tu|ton|ta|tes|toi|je|indique|choisis|vérifie|réessaie|appuie)(?!\p{L})/iu
+    expect([...person].filter(([key, m]) => tu.test(organiser.get(key) ?? m))).toEqual([])
+    expect([...person].filter(([, m]) => tu.test(m)).map(([key]) => key).sort()).toEqual([...organiser.keys()].sort())
+  })
   it("is marked whole in the pseudo-language", () => {
     expect(flat(messagesFor("fr-x-pseudo"))).toEqual(messages.map(([k, m]) => [k, `[${m}]`]))
   })
@@ -78,6 +94,11 @@ describe("dates and times in a sentence", () => {
   it("gives the hours and tells a shift that ends the next day", () => {
     expect(shiftHours("10:00", "12:30")).toEqual({ start: "10h", end: "12h30", nextDay: false })
     expect(shiftHours("22:00", "02:00")).toEqual({ start: "22h", end: "2h", nextDay: true })
+  })
+  it("names a civil date and a deadline", () => {
+    expect(dayInSentence("2099-07-11")).toBe("samedi 11 juillet")
+    expect(deadlineParts(new Date("2099-07-01T21:59:00Z"), "Europe/Zurich")).toEqual({ day: "mercredi 1 juillet", time: "23h59" })
+    expect(deadlineParts(new Date("2099-07-01T22:00:00Z"), "Europe/Zurich")).toEqual({ day: "jeudi 2 juillet", time: "0h" })
   })
   it("gives an instant in the organisation's time zone", () => {
     expect(instantParts(new Date("2026-07-04T10:30:00Z"), "Europe/Zurich")).toEqual({ day: "samedi 4 juillet", time: "12:30" })

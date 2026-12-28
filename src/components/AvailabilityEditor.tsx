@@ -3,30 +3,33 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useId, useRef, useState } from "react"
+import { useId, useRef, useState, type ReactNode } from "react"
 import { flushSync } from "react-dom"
+import { useTranslations } from "next-intl"
+import { dayInSentence } from "@/i18n/format"
 import { announce } from "@/lib/announce"
 import { dayLabel } from "@/lib/spoken-time"
-import { AVAILABILITY_MAX_RANGES_PER_DAY, type AvailabilityErrorAt, type DayAnswerInput } from "@/lib/event-availability"
+import { AVAILABILITY_MAX_RANGES_PER_DAY, nextDate, type AvailabilityErrorAt, type DayAnswerInput } from "@/lib/event-availability"
 import {
-  AVAILABLE_CHOICE_LABEL, NO_ANSWER, UNAVAILABLE_CHOICE_LABEL,
-  addRange, allUnavailable, chooseDay, copiedText, copyPreviousDay, dayGroupId, editorDirty, editorFrom, editorSubmission, endsNextDay, nbspQuotes, nextDayHint, previousDay,
+  addRange, allUnavailable, chooseDay, copyPreviousDay, dayGroupId, editorDirty, editorFrom, editorSubmission, endsNextDay, previousDay,
   rangeFieldId, removeRange, setRangeTime,
-  type EditorError, type EditorState, type Voice,
+  type EditorIssue, type EditorState,
 } from "@/lib/availability-editor"
 
 export type SaveOutcome = { ok: true } | { ok: false; error: string; at?: AvailabilityErrorAt }
 
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 const secondaryButton = `min-h-11 max-w-full break-words rounded-xl border border-gray-500 bg-white px-3 py-1.5 text-sm font-medium text-gray-900 hover:bg-gray-50 aria-disabled:opacity-60 aria-disabled:cursor-not-allowed ${focusRing}`
-const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
+/** The part of a label only screen readers get. */
+const hidden = (chunks: ReactNode) => <span className="sr-only">{chunks}</span>
 
 /** `server`: a refusal of the last save (an overlap names two dates): any edit may answer it. */
 type FieldErrors = { id: string; date: string; message: string; server?: boolean }[]
 
 /**
  * The form of the dated availability (#1146), shared by « Mes disponibilités » (« tu ») and the
- * organisers' correction (« vous »); rules in src/lib/availability-editor.ts. Accessibility reviews
+ * organisers' correction (« vous », src/components/admin/OrganiserAvailabilityEditor.tsx): each gives
+ * its `availabilityForm` texts; rules in src/lib/availability-editor.ts. Accessibility reviews
  * (2026-10-29, independent review 2026-10-30): one fieldset per date with its heading and its
  * « (sans réponse) » state in the legend; native radios, both marked invalid when the date needs a
  * choice; real labels on the time fields, a « Fin » hint for a night range; every missing time found
@@ -34,11 +37,10 @@ type FieldErrors = { id: string; date: string; message: string; server?: boolean
  * an edit clears the messages it answers; statuses in regions always mounted; buttons that stay on
  * screen (aria-disabled) with their reason; « Changements non enregistrés » next to the save button.
  */
-export default function AvailabilityEditor({ idPrefix, dates, initialDays, voice, submitLabel, savedText, onSave, headingLevel = 3 }: {
+export default function AvailabilityEditor({ idPrefix, dates, initialDays, submitLabel, savedText, onSave, headingLevel = 3 }: {
   idPrefix: string
   dates: string[]
   initialDays: { date: string; ranges: { startTime: string; endTime: string }[] }[]
-  voice: Voice
   submitLabel: string
   savedText: string
   onSave: (days: DayAnswerInput[]) => Promise<SaveOutcome>
@@ -55,7 +57,7 @@ export default function AvailabilityEditor({ idPrefix, dates, initialDays, voice
   const [busy, setBusy] = useState(false)
   const summaryHeading = useRef<HTMLHeadingElement>(null)
   const H = headingLevel === 2 ? "h2" : "h3"
-  const tu = voice === "tu"
+  const t = useTranslations("availabilityForm")
   const uid = useId()
   const dirtyId = `${idPrefix}-dirty`
   const allId = `${idPrefix}-all`
@@ -68,11 +70,18 @@ export default function AvailabilityEditor({ idPrefix, dates, initialDays, voice
   }
   const errorOf = (id: string) => fieldErrors.find((e) => e.id === id) ?? null
 
+  function issueText(issue: EditorIssue): string {
+    if (issue.code === "no_choice") return t("chooseDate")
+    const { date, range, field } = issue.at
+    return t(`missing.${field}${issue.several ? "Of" as const : "" as const}`, { number: range + 1, day: dayInSentence(date) })
+  }
+
   /** One error: on its field, which takes the focus. Two or more: the summary takes it. */
-  function showErrors(list: EditorError[], server = false) {
+  function showErrors(list: { message: string; at: AvailabilityErrorAt }[], server = false) {
     const onFields: FieldErrors = list.flatMap((e) => {
       const id = errorFieldId(e.at)
-      return id ? [{ id, date: e.at.date, message: e.message, server }] : []
+      // An error whose field is not on the page is said in the alert below, never lost.
+      return id && document.getElementById(id) ? [{ id, date: e.at.date, message: e.message, server }] : []
     })
     const many = onFields.length >= 2
     flushSync(() => { setFieldErrors(onFields); setSummary(many) })
@@ -95,13 +104,13 @@ export default function AvailabilityEditor({ idPrefix, dates, initialDays, voice
     if (busy) return
     setStatus("")
     setAllStatus("")
-    const built = editorSubmission(state, voice)
-    if (!built.ok) { showErrors(built.errors); return }
+    const built = editorSubmission(state)
+    if (!built.ok) { showErrors(built.issues.map((issue) => ({ message: issueText(issue), at: issue.at }))); return }
     setBusy(true)
     setError("")
     flushSync(() => { setFieldErrors([]); setSummary(false) })
-    announce(setStatus, "Enregistrement en cours…")
-    const outcome = await onSave(built.days).catch((): SaveOutcome => ({ ok: false, error: tu ? "La connexion a échoué : rien n'a été enregistré. Vérifie ta connexion, puis réessaie." : "La connexion a échoué : rien n'a été enregistré. Vérifiez votre connexion, puis réessayez." }))
+    announce(setStatus, t("saving"))
+    const outcome = await onSave(built.days).catch((): SaveOutcome => ({ ok: false, error: t("offline") }))
     setBusy(false)
     if (!outcome.ok) { setStatus(""); showErrors([{ message: outcome.error, at: outcome.at ?? { date: "" } }], true); return }
     setSaved(state)
@@ -120,7 +129,7 @@ export default function AvailabilityEditor({ idPrefix, dates, initialDays, voice
       {summary && fieldErrors.length > 0 && (
         <div role="group" aria-labelledby={`${uid}-summary`} className="rounded-xl border border-red-200 bg-red-50 px-3 py-3 space-y-2">
           <H ref={summaryHeading} id={`${uid}-summary`} tabIndex={-1} className="text-sm font-semibold text-red-900 outline-none">
-            {fieldErrors.length} point{fieldErrors.length > 1 ? "s" : ""} à corriger
+            {t("toFix", { count: fieldErrors.length })}
           </H>
           <ul className="list-disc pl-5 space-y-1 text-sm text-red-900">
             {fieldErrors.map((e) => (
@@ -150,7 +159,7 @@ export default function AvailabilityEditor({ idPrefix, dates, initialDays, voice
             onClick={(ev) => { ev.preventDefault(); const el = document.getElementById(allId); el?.focus(); el?.scrollIntoView?.({ block: "center" }) }}
             className={`font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded ${focusRing}`}
           >
-            {tu ? "Tu ne peux pas venir du tout ?" : "La personne ne peut pas venir du tout ?"}
+            {t("cannotComeQuestion")}
           </a>
         </p>
       )}
@@ -159,6 +168,7 @@ export default function AvailabilityEditor({ idPrefix, dates, initialDays, voice
         {state.days.map((d, dayIndex) => {
           const groupId = dayGroupId(idPrefix, d.date)
           const label = dayLabel(d.date)
+          const day = dayInSentence(d.date)
           const choiceError = errorOf(`${groupId}-first`)
           const prev = dayIndex > 0 ? previousDay(state, d.date) : null
           return (
@@ -166,7 +176,7 @@ export default function AvailabilityEditor({ idPrefix, dates, initialDays, voice
               <fieldset id={groupId} className="min-w-0 space-y-2" data-availability-day={d.date}>
                 <legend className="w-full">
                   <H className="text-sm font-semibold text-gray-900">{label}</H>
-                  {!d.choice && <span className="block text-sm text-gray-700" data-availability-no-answer="1">({NO_ANSWER})</span>}
+                  {!d.choice && <span className="block text-sm text-gray-700" data-availability-no-answer="1">{t("noAnswer")}</span>}
                 </legend>
                 {/* Offered once the previous date has an answer to copy (no row of unavailable buttons on a fresh page). */}
                 {prev?.choice && (
@@ -175,11 +185,12 @@ export default function AvailabilityEditor({ idPrefix, dates, initialDays, voice
                     onClick={() => {
                       setState((st) => copyPreviousDay(st, d.date))
                       edited(d.date)
-                      sayDay(d.date, copiedText(prev, d.date))
+                      const names = { from: dayInSentence(prev.date), to: day }
+                      sayDay(d.date, prev.choice === "unavailable" ? t("copiedAnswer", names) : t("copiedHours", { ...names, count: prev.ranges.length }))
                     }}
                     className={`min-h-11 text-left text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded ${focusRing}`}
                   >
-                    {prev.choice === "unavailable" ? "Reprendre la réponse du" : "Reprendre les horaires du"} {lower(dayLabel(prev.date))}
+                    {t(prev.choice === "unavailable" ? "copyAnswer" : "copyHours", { day: dayInSentence(prev.date) })}
                   </button>
                 )}
                 <div className="flex flex-wrap gap-x-4 gap-y-1">
@@ -197,7 +208,7 @@ export default function AvailabilityEditor({ idPrefix, dates, initialDays, voice
                         aria-describedby={choiceError ? `${groupId}-error` : undefined}
                         className={`h-5 w-5 ${focusRing}`}
                       />
-                      {choice === "available" ? AVAILABLE_CHOICE_LABEL : UNAVAILABLE_CHOICE_LABEL}
+                      {t(choice)}
                     </label>
                   ))}
                 </div>
@@ -208,7 +219,7 @@ export default function AvailabilityEditor({ idPrefix, dates, initialDays, voice
                       const hintId = `${rangeFieldId(idPrefix, d.date, i, "end")}-hint`
                       return (
                         <div key={r.key} className="space-y-1" data-availability-range={i}>
-                          {d.ranges.length > 1 && <p className="text-sm font-medium text-gray-700">Horaire {i + 1}</p>}
+                          {d.ranges.length > 1 && <p className="text-sm font-medium text-gray-700">{t("range", { number: i + 1 })}</p>}
                           <div className="flex flex-wrap items-end gap-3">
                             {(["start", "end"] as const).map((field) => {
                               const id = rangeFieldId(idPrefix, d.date, i, field)
@@ -217,8 +228,7 @@ export default function AvailabilityEditor({ idPrefix, dates, initialDays, voice
                               return (
                                 <div key={field} className="w-32">
                                   <label htmlFor={id} className="block text-sm text-gray-700">
-                                    {field === "start" ? "Début" : "Fin"}
-                                    <span className="sr-only">{` de l'horaire ${i + 1}, ${lower(label)}`}</span>
+                                    {t.rich(field, { number: i + 1, day, hidden })}
                                   </label>
                                   <input
                                     id={id}
@@ -233,7 +243,7 @@ export default function AvailabilityEditor({ idPrefix, dates, initialDays, voice
                               )
                             })}
                           </div>
-                          {night && <p id={hintId} className="text-sm text-gray-700">Fin : {nextDayHint(d.date)}</p>}
+                          {night && <p id={hintId} className="text-sm text-gray-700">{t("endsNextDay", { day: dayInSentence(nextDate(d.date)) })}</p>}
                           {(["start", "end"] as const).map((field) => {
                             const id = rangeFieldId(idPrefix, d.date, i, field)
                             const err = errorOf(id)
@@ -247,11 +257,11 @@ export default function AvailabilityEditor({ idPrefix, dates, initialDays, voice
                                 flushSync(() => setState((s) => removeRange(s, d.date, r.key)))
                                 focusAfterRemove(d.date, i, remaining)
                                 edited(d.date)
-                                sayDay(d.date, `Horaire ${i + 1} du ${lower(label)} retiré.`)
+                                sayDay(d.date, t("removed", { number: i + 1, day }))
                               }}
                               className={`min-h-11 text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded ${focusRing}`}
                             >
-                              Retirer cet horaire<span className="sr-only">{` (horaire ${i + 1}, ${lower(label)})`}</span>
+                              {t.rich("remove", { number: i + 1, day, hidden })}
                             </button>
                           )}
                         </div>
@@ -267,13 +277,13 @@ export default function AvailabilityEditor({ idPrefix, dates, initialDays, voice
                         const index = d.ranges.length
                         flushSync(() => setState((s) => addRange(s, d.date)))
                         document.getElementById(rangeFieldId(idPrefix, d.date, index, "start"))?.focus()
-                        sayDay(d.date, `Horaire ${index + 1} ajouté le ${lower(label)}.`)
+                        sayDay(d.date, t("added", { number: index + 1, day }))
                       }}
                       className={secondaryButton}
                     >
-                      Ajouter un autre horaire<span className="sr-only">{` le ${lower(label)}`}</span>
+                      {t.rich("add", { day, hidden })}
                     </button>
-                    {d.ranges.length >= AVAILABILITY_MAX_RANGES_PER_DAY && <p id={`${groupId}-max`} className="text-sm text-gray-700">{AVAILABILITY_MAX_RANGES_PER_DAY} horaires au plus par date.</p>}
+                    {d.ranges.length >= AVAILABILITY_MAX_RANGES_PER_DAY && <p id={`${groupId}-max`} className="text-sm text-gray-700">{t("max", { max: AVAILABILITY_MAX_RANGES_PER_DAY })}</p>}
                   </div>
                 )}
                 {choiceError && <p id={`${groupId}-error`} className="text-sm text-red-800">{choiceError.message}</p>}
@@ -286,24 +296,24 @@ export default function AvailabilityEditor({ idPrefix, dates, initialDays, voice
       </div>
 
       {state.days.length > 1 && <div className="space-y-2">
-        <H className="text-sm font-semibold text-gray-900">{tu ? "Je ne peux pas venir du tout" : "La personne ne peut pas venir du tout"}</H>
+        <H className="text-sm font-semibold text-gray-900">{t("cannotCome")}</H>
         <button
           type="button"
           id={allId}
           onClick={() => {
             setState((s) => allUnavailable(s))
             setFieldErrors([]); setSummary(false); setError(""); setStatus("")
-            announce(setAllStatus, nbspQuotes(tu ? `Toutes les dates sont sur « Pas disponible ». Rien n'est encore enregistré : appuie sur « ${submitLabel} ».` : `Toutes les dates sont sur « Pas disponible ». Rien n'est encore enregistré : appuyez sur « ${submitLabel} ».`))
+            announce(setAllStatus, t("allSet", { save: submitLabel }))
           }}
           className={secondaryButton}
           data-availability-all-unavailable="1"
         >
-          Pas disponible pendant tout l&apos;événement
+          {t("allUnavailable")}
         </button>
         <p role="status" className={allStatus ? "text-sm text-gray-700" : "sr-only"}>{allStatus}</p>
       </div>}
 
-      <p className="text-sm text-gray-700">{nbspQuotes(`Les dates laissées sans choix restent « ${NO_ANSWER} ».`)}</p>
+      <p className="text-sm text-gray-700">{t("leftOut")}</p>
       {/* Read out always; shown here only when no field carries the message already. */}
       <p role="alert" className={error && fieldErrors.length === 0 ? "text-sm text-red-800 bg-red-50 border border-red-200 px-3 py-2 rounded-lg" : "sr-only"}>{error}</p>
       <p role="status" className={status ? "text-sm text-green-800" : "sr-only"}>{status}</p>
@@ -315,9 +325,9 @@ export default function AvailabilityEditor({ idPrefix, dates, initialDays, voice
           className={`min-h-11 w-full sm:w-auto break-words rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 aria-disabled:cursor-wait ${focusRing}`}
           data-availability-save="1"
         >
-          {busy ? "Enregistrement…" : submitLabel}
+          {busy ? t("savingShort") : submitLabel}
         </button>
-        {dirty && !busy && <p id={dirtyId} className="text-sm font-medium text-gray-900" data-availability-dirty="1">Changements non enregistrés</p>}
+        {dirty && !busy && <p id={dirtyId} className="text-sm font-medium text-gray-900" data-availability-dirty="1">{t("unsaved")}</p>}
       </div>
     </form>
   )

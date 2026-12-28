@@ -13,7 +13,8 @@ import { formatMoment } from "@/lib/registration-window"
 import { useHidesColumns } from "@/components/admin/members/useHidesColumns"
 import ModalShell from "@/components/admin/ModalShell"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
-import AvailabilityEditor, { type SaveOutcome } from "@/components/AvailabilityEditor"
+import OrganiserAvailabilityEditor from "@/components/admin/OrganiserAvailabilityEditor"
+import type { SaveOutcome } from "@/components/AvailabilityEditor"
 import { type AnswerState, type DayAnswerInput } from "@/lib/event-availability"
 import { datesCountText } from "@/lib/availability-editor"
 import { answerStateLabel, linkStateText, remindHintText, sendResultIsWarning, sendResultText, type SendResult } from "@/lib/event-availability-text"
@@ -441,7 +442,7 @@ function CorrectModal({ eventId, row, onClose, onSaved }: { eventId: string; row
         <p role="alert" className={loadError ? "text-sm text-red-800" : "sr-only"}>{loadError}</p>
         <p role="status" className={!loadError && !person ? "text-sm text-gray-700" : "sr-only"}>{!loadError && !person ? "Chargement…" : ""}</p>
         {loadError || !person ? null : (
-          <AvailabilityEditor idPrefix={`fix-${row.volunteerId}`} dates={person.dates} initialDays={person.days} voice="vous" submitLabel="Enregistrer la correction" savedText="Correction enregistrée." onSave={save} />
+          <OrganiserAvailabilityEditor idPrefix={`fix-${row.volunteerId}`} dates={person.dates} initialDays={person.days} onSave={save} />
         )}
       </div>
     </ModalShell>

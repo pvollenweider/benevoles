@@ -20,7 +20,7 @@
  *
  * Labels are those of src/components/admin/DraftBoard.tsx, src/app/my/[token]/page.tsx,
  * src/lib/volunteer-withdraw.ts, src/app/disponibilites/[token]/page.tsx,
- * src/lib/event-availability-text.ts and the templates of src/lib/notifications/templates;
+ * messages/fr/availability.json, src/lib/event-availability-text.ts and the templates of src/lib/notifications/templates;
  * videos/lib/__tests__/publication-fixture.test.ts checks PB_TYPED and PB_EXPECTED against them.
  */
 import assert from "node:assert/strict"

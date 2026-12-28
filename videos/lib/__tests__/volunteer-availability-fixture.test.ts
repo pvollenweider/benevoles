@@ -3,12 +3,13 @@
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, test } from "vitest"
+import { createTranslator } from "use-intl/core"
+import { dayInSentence, deadlineParts } from "../../../src/i18n/format"
+import { messagesFor } from "../../../src/i18n/messages"
 import { BETA_CAPABILITIES } from "../../../src/lib/beta-capabilities"
-import {
-  AVAILABLE_CHOICE_LABEL, UNAVAILABLE_CHOICE_LABEL, addRange, chooseDay, copyPreviousDay, dayAnswerText, editorFrom, editorSubmission, nextDayHint, setRangeTime, type EditorState,
-} from "../../../src/lib/availability-editor"
-import { answerState, applySubmission, availabilityDates } from "../../../src/lib/event-availability"
-import { AVAILABILITY_LINK_LABEL, answersOpen, deadlineSentence, eventDatesLabel, myAvailabilityTitle, savedSentence } from "../../../src/lib/event-availability-text"
+import { addRange, chooseDay, copyPreviousDay, editorFrom, editorSubmission, setRangeTime, type EditorState } from "../../../src/lib/availability-editor"
+import { answerState, applySubmission, availabilityDates, nextDate } from "../../../src/lib/event-availability"
+import { AVAILABILITY_LINK_LABEL, answersOpen, eventDatesLabel } from "../../../src/lib/event-availability-text"
 import { renderAvailabilityRequest, type AvailabilityRequestData } from "../../../src/lib/notifications/templates/availability"
 import { formatMoment } from "../../../src/lib/registration-window"
 import { addDays } from "../../../src/lib/shift-series"
@@ -29,8 +30,10 @@ import {
 const root = path.resolve(__dirname, "../../..")
 const read = (file: string) => readFileSync(path.join(root, file), "utf8")
 const recorder = read("videos/lib/record-volunteer-event-availability.ts")
-const page = read("src/app/disponibilites/[token]/page.tsx")
-const editor = read("src/components/AvailabilityEditor.tsx")
+/** The page's texts, and its form's (messages/fr/availability.json, availability-form.json). */
+const page = createTranslator({ locale: "fr", messages: messagesFor("fr"), namespace: "availability" })
+const form = createTranslator({ locale: "fr", messages: messagesFor("fr"), namespace: "availabilityForm" })
+const bare = (chunks: string) => chunks
 const mailbox = read("videos/lib/prepare-settings-mailbox.ts")
 const manifest = JSON.parse(read("videos/manifests/volunteer-event-availability.json")) as { segments: { id: string; transcript: string }[]; viewer: { remember: string[] } }
 const viewer = manifest.viewer
@@ -78,15 +81,15 @@ describe("VOLUNTEER_EVENT_AVAILABILITY fixture", () => {
   test("the page's sentences the narration reads: title, intro, deadline, not answered yet", () => {
     const first = vaFirstDay(TODAY)
     const deadline = vaDeadline(first)
-    expect(myAvailabilityTitle(VA_EVENT.title)).toBe(VA_EXPECTED.pageTitle)
+    expect(page.markup("title", { eventTitle: VA_EVENT.title, event: bare })).toBe(VA_EXPECTED.pageTitle)
     expect(VA_EXPECTED.eventTitle).toBe(VA_EVENT.title)
     expect(VA_EXPECTED.organizationName).toBe(VA_ORG.name)
-    expect(norm(page)).toContain(`nbspQuotes(\`${VA_EXPECTED.intro.replace(VA_ORG.name, "${teamNameOf(view.event.organizationName)}")}\`)`)
+    expect(norm(page("intro", { team: VA_ORG.name }))).toBe(VA_EXPECTED.intro)
     expect(VA_EXPECTED.intro).toContain("Pas besoin de compte. Tes réponses restent entre toi et Association des Lanternes de Combe-Aurel.")
-    expect(norm(deadlineSentence(deadline, true, VA_TIME_ZONE)!)).toBe(`${VA_EXPECTED.deadlineLead}${formatMoment(deadline, VA_TIME_ZONE)}.`)
-    expect(page).toContain(`case "none": return "${VA_EXPECTED.notAnswered}"`)
-    expect(page).toContain(`case "complete": return "${VA_EXPECTED.answered}"`)
-    expect(page).toContain(`submitLabel="${VA_EXPECTED.save}"`)
+    expect(norm(page("deadline.open", deadlineParts(deadline, VA_TIME_ZONE)))).toBe(`${VA_EXPECTED.deadlineLead}${formatMoment(deadline, VA_TIME_ZONE)}.`)
+    expect(page("state.none")).toBe(VA_EXPECTED.notAnswered)
+    expect(page("state.complete")).toBe(VA_EXPECTED.answered)
+    expect(page("save")).toBe(VA_EXPECTED.save)
   })
 
   test("the email: subject the recorder waits for, the deadline, the link label", () => {
@@ -112,21 +115,21 @@ describe("VOLUNTEER_EVENT_AVAILABILITY fixture", () => {
   })
 
   test("the labels the take taps are the editor's", () => {
-    expect(AVAILABLE_CHOICE_LABEL).toBe(VA_EXPECTED.available)
-    expect(UNAVAILABLE_CHOICE_LABEL).toBe(VA_EXPECTED.unavailable)
-    expect(editor).toContain(`${VA_EXPECTED.addRange}<span className="sr-only">`)
-    expect(editor).toContain(`"${VA_EXPECTED.allUnavailableHeading}"`)
-    expect(editor).toContain("Pas disponible pendant tout l&apos;événement")
+    expect(form("available")).toBe(VA_EXPECTED.available)
+    expect(form("unavailable")).toBe(VA_EXPECTED.unavailable)
+    expect(form.markup("add", { day: "", hidden: () => "" })).toBe(VA_EXPECTED.addRange)
+    expect(form("cannotCome")).toBe(VA_EXPECTED.allUnavailableHeading)
+    expect(form("allUnavailable")).toBe(VA_EXPECTED.allUnavailableButton)
     expect(VA_EXPECTED.allUnavailableButton).toBe("Pas disponible pendant tout l'événement")
-    expect(editor).toContain('"Reprendre les horaires du"')
   })
 
   test("Friday's night range ends the next morning, on Saturday; the copy names Friday and brings both ranges to Saturday", () => {
     for (const today of TAKE_DAYS) {
       const { dates, state } = takeForm(today)
-      expect(nextDayHint(dates[0]).startsWith("se termine le lendemain, samedi "), today).toBe(true)
-      expect(nextDayHint(dates[1]).startsWith("se termine le lendemain, dimanche "), today).toBe(true)
-      expect(`Reprendre les horaires du ${lower(dayLabel(dates[0]))}`.startsWith("Reprendre les horaires du vendredi "), today).toBe(true)
+      const nextDay = (date: string) => norm(form("endsNextDay", { day: dayInSentence(nextDate(date)) }))
+      expect(nextDay(dates[0])).toMatch(/^Fin : se termine le lendemain, samedi /)
+      expect(nextDay(dates[1])).toMatch(/^Fin : se termine le lendemain, dimanche /)
+      expect(form("copyHours", { day: dayInSentence(dates[0]) })).toMatch(/^Reprendre les horaires du vendredi /)
       expect(state.days[1].choice).toBe("available")
       expect(state.days[1].ranges.map((r) => `${r.start}-${r.end}`)).toEqual(VA_TYPED.friday.map((r) => `${r.start}-${r.end}`))
     }
@@ -135,24 +138,19 @@ describe("VOLUNTEER_EVENT_AVAILABILITY fixture", () => {
   test("the saved answer: every date answered, no overlap, whatever the take's day, clock changes included", () => {
     for (const today of TAKE_DAYS) {
       const { dates, state } = takeForm(today)
-      const built = editorSubmission(state, "tu")
+      const built = editorSubmission(state)
       expect(built.ok, today).toBe(true)
       if (!built.ok) continue
       const applied = applySubmission(built.days, [], dates, VA_TIME_ZONE, "tu")
       expect(applied.ok, `${today}: ${applied.ok ? "" : applied.error}`).toBe(true)
       expect(answerState(dates, built.days.map((d) => ({ date: d.date, rangeCount: d.ranges.length }))), today).toBe("complete")
-      const stored = built.days.map((d) => ({ date: d.date, ranges: d.ranges.map((r) => ({ startTime: r.start, endTime: r.end })) }))
-      expect(stored.map((d) => dayAnswerText(d))).toEqual([
-        "disponible de 9h à 12h et de 20h à 3h le lendemain",
-        "disponible de 9h à 12h et de 20h à 3h le lendemain",
-        "pas disponible",
-      ])
+      expect(built.days.map((d) => d.ranges.map((r) => `${r.start}-${r.end}`).join(" "))).toEqual(["09:00-12:00 20:00-03:00", "09:00-12:00 20:00-03:00", ""])
     }
   })
 
   test("the saved confirmation says until when the same link can change the answers", () => {
     const deadline = vaDeadline(vaFirstDay(TODAY))
-    expect(norm(savedSentence(deadline, VA_TIME_ZONE))).toBe(`${VA_EXPECTED.savedLead}${formatMoment(deadline, VA_TIME_ZONE)}.`)
+    expect(norm(page("saved.until", deadlineParts(deadline, VA_TIME_ZONE)))).toBe(`${VA_EXPECTED.savedLead}${formatMoment(deadline, VA_TIME_ZONE)}.`)
   })
 
   test("the narration says what the take types and shows", () => {

@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, cleanup, fireEvent, waitFor } from "@testing-library/react"
+import { render as renderBare, screen, cleanup, fireEvent, waitFor } from "@testing-library/react"
 
 // The page « Mes disponibilités » (#1146, independent review): a dead link, too many attempts and a
 // lost connection each say so in their own words and with a way out; after the deadline, whom to
@@ -13,7 +13,9 @@ vi.mock("next/navigation", () => ({ useParams: () => ({ token: "abcdefghijklmnop
 vi.mock("@/components/PublicFooter", () => ({ default: () => <footer>pied</footer> }))
 
 import MyAvailabilityPage from "@/app/disponibilites/[token]/page"
-import { DEADLINE_PASSED_ERROR } from "@/lib/event-availability-text"
+import { textsIn } from "@/i18n/testing"
+
+const render = (element: React.ReactElement) => renderBare(element, { wrapper: textsIn("fr") })
 
 const res = (body: unknown, status = 200) => Promise.resolve(new Response(JSON.stringify(body), { status }))
 
@@ -88,7 +90,7 @@ describe("MyAvailabilityPage", () => {
   it("says the last changes were lost when the deadline passed mid-edit, with focus there and the deadline said once", async () => {
     const fetchMock = vi.fn()
       .mockImplementationOnce(() => res(view()))
-      .mockImplementationOnce(() => res({ error: DEADLINE_PASSED_ERROR }, 409))
+      .mockImplementationOnce(() => res({ error: "Texte du serveur", code: "deadline_passed" }, 409))
       .mockImplementationOnce(() => res(view({ open: false, deadline: "2020-01-01T10:00:00.000Z" })))
     vi.stubGlobal("fetch", fetchMock)
     render(<MyAvailabilityPage />)
@@ -97,5 +99,19 @@ describe("MyAvailabilityPage", () => {
     const sentence = await screen.findByText("La date limite vient de passer : tes derniers changements n'ont pas été enregistrés. Voici les réponses reçues.")
     await waitFor(() => expect(sentence).toHaveFocus())
     expect(screen.queryByText(/La date limite est passée/)).toBeNull()
+  })
+
+  it("lists the answers received once closed, each date in words", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => res(view({ open: false, dates: ["2099-07-10", "2099-07-11", "2099-07-12"], days: [
+      { date: "2099-07-10", ranges: [{ startTime: "09:00", endTime: "12:00" }, { startTime: "14:00", endTime: "16:30" }, { startTime: "20:00", endTime: "02:30" }] },
+      { date: "2099-07-11", ranges: [] },
+    ] }))))
+    render(<MyAvailabilityPage />)
+    expect((await screen.findAllByRole("listitem")).map((li) => li.textContent)).toEqual(expect.arrayContaining([
+      "Vendredi 10 juillet\u00a0: disponible de 9h à 12h, de 14h à 16h30 et de 20h à 2h30 le lendemain",
+      "Samedi 11 juillet\u00a0: pas disponible",
+      "Dimanche 12 juillet\u00a0: sans réponse",
+    ]))
+    expect(screen.getByText("Réponse partielle : 2 dates sur 3.")).toBeInTheDocument()
   })
 })
