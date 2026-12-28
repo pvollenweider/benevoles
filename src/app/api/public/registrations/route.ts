@@ -59,7 +59,7 @@ import { isVolunteerConventionAsked, resolveCharterText } from "@/lib/volunteer-
 import { hashCharterText } from "@/lib/charter-hash"
 import { lockSignupVolunteer, SignupMatchMovedError } from "@/lib/signup-volunteer"
 import { touchOrgActivity } from "@/lib/org-activity"
-import { isKnownMinor, signupNoticeVersion } from "@/lib/shift-roster"
+import { isKnownMinor, signupNoticeVersion, signupRosterRefused } from "@/lib/shift-roster"
 import { applySignupRosterChoice, logRosterChange, type RosterChange } from "@/lib/roster-consent-write"
 import { parseGroupCode } from "@/lib/group-links"
 import { parseShiftShareCode, shiftShareBooking, shiftShareStartedRefusal } from "@/lib/shift-share-links"
@@ -119,11 +119,11 @@ const schema = z.object({
    */
   personalToken: z.string().max(200).optional(),
   /**
-   * The optional « show my name » box of the shift roster (#1068), offered only when the event has
-   * it on. Never authority on its own: see choiceAfterSignup (src/lib/shift-roster.ts).
+   * « Visibilité » (shift roster, #1068), asked only when the event has it on: true = by name.
+   * Never authority on its own: see choiceAfterSignup (src/lib/shift-roster.ts).
    */
   rosterNameVisible: z.boolean().optional(),
-  /** The version of the roster box's text the form showed (#1068); absent from older pages = V1. */
+  /** The version of the roster text the form showed (#1068); absent from older pages = V1. */
   rosterNoticeVersion: z.string().max(40).optional(),
   /**
    * « Venir chaque mardi » ticked for these selected shifts (#1921): the server reads their rule and
@@ -531,7 +531,8 @@ export async function POST(req: Request) {
               waitlistShiftIds,
               ...(Object.keys(answerValues).length > 0 ? { answers: answerValues } : {}),
               rosterNameVisible: parsed.data.rosterNameVisible === true,
-              rosterNoticeVersion: parsed.data.rosterNoticeVersion ?? null,
+              // Without an answer, no version: a missing answer must not be read later as « anonyme ».
+              rosterNoticeVersion: parsed.data.rosterNameVisible === undefined ? null : parsed.data.rosterNoticeVersion ?? null,
             },
             select: { id: true },
           })
@@ -668,6 +669,7 @@ export async function POST(req: Request) {
           eventId,
           volunteerId,
           requested: event.shiftRosterEnabled && parsed.data.rosterNameVisible === true,
+          refused: event.shiftRosterEnabled && signupRosterRefused(parsed.data.rosterNameVisible, parsed.data.rosterNoticeVersion),
           verified: ownsEmail && !createdNow && !matchErased,
           minor: isKnownMinor(birthDateValue ?? null, event.startDate),
           noticeVersion: signupNoticeVersion(parsed.data.rosterNoticeVersion),

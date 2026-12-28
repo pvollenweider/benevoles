@@ -1643,3 +1643,7 @@ Les textes ont changé à l'écran, pas les parcours. Les sélecteurs et contrô
 - **TEAM_NOTES** : la narration dit « La page le rappelle : rien de personnel ou de sensible sur quelqu'un » ; la page ne le dit plus. À refaire (segment `post`, voix et image).
 - **WORKLOAD_PROTECTION** : la narration cite « Ces créneaux dépassent les limites de l'événement » ; le récapitulatif dit « Ton programme serait trop chargé ». À refaire (segment de l'inscription d'Emma, voix et image).
 - **VOLUNTEER_EVENT_AVAILABILITY**, **VOLUNTEER_PERSONAL_REGISTRATIONS**, **SHIFT_ROSTER_VISIBILITY** et les vidéos qui montrent un email : phrase sur le lien personnel ou sur l'affichage du nom à l'ancienne version. Narrations justes, à refaire au prochain tournage.
+
+## Écart connu : choix « Visibilité » (28 décembre 2026)
+
+**SHIFT_ROSTER_VISIBILITY** : la case facultative du formulaire et l'interrupteur « Afficher mon nom aux autres bénévoles » n'existent plus ; deux boutons radio, « Aline M. » et « Bénévole anonyme », les remplacent, avec « Enregistrer » sur « Mes inscriptions ». La narration des segments `roster-signup`, `roster-confirm` et `roster-withdraw` ne correspond plus. À refaire (voix et image) une fois l'écran en ligne ; sélecteurs du script de capture et étapes de la fiche à jour. Les autres vidéos qui montrent un formulaire d'inscription d'un événement avec « Qui est inscrit » : narrations justes, leurs scripts répondent à ce nouveau champ obligatoire (`videos/lib/visibility.ts`).

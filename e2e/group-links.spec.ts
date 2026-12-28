@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test"
 import { waitForHydration } from "./helpers/hydration"
 import { createPublicEvent, randomIp, type PublicEvent } from "./helpers/public-signup"
+import { chooseAnonymous } from "./helpers/visibility"
 
 /**
  * Share links per group (#947): the organiser creates a link for a club from « Partager
@@ -114,6 +115,7 @@ test("a group link: created by the organiser, filtered for volunteers, sign-ups 
   await visitor.getByRole("button", { name: "convention des bénévoles" }).click()
   await visitor.getByRole("button", { name: "J'ai lu et j'accepte" }).click()
   await visitor.getByLabel(/J.accepte que l.association/).check()
+  await chooseAnonymous(visitor)
   await visitor.getByRole("button", { name: "Confirmer mon inscription" }).click()
   await expect(visitor).toHaveURL(new RegExp(`/${event.slug}/success`))
 

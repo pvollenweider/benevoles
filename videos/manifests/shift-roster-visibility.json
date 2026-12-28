@@ -7,9 +7,9 @@
     "summary": "Régler la visibilité, choisir de montrer son nom et consulter les inscrits sur la page de l’événement.",
     "steps": [
       "Vérifiez « Par défaut, montrer aux bénévoles qui est inscrit », puis « Montrer aux bénévoles qui est inscrit » pour l’événement.",
-      "Acceptez librement le texte à l’inscription, puis activez « Afficher mon nom aux autres bénévoles » depuis le lien personnel.",
+      "À l’inscription, choisissez votre « Visibilité » : votre prénom et l’initiale de votre nom, ou « Bénévole anonyme ». Confirmez ce choix depuis le lien personnel avec « Enregistrer ».",
       "Utilisez l’interrupteur « Voir qui est inscrit » en Liste ou en Frise ; au clavier, Tab entre dans le jour et en sort, les flèches parcourent les barres.",
-      "Sur la carte personnelle, vérifiez « À confirmer », « Visible » ou « Masqué » ; « Le leur montrer aussi » élargit explicitement un ancien accord."
+      "Sur la carte personnelle, le choix enregistré est coché ; « Le leur montrer aussi » élargit explicitement un ancien accord."
     ],
     "remember": [
       "Les visiteurs anonymes, les liens de groupe et l’intégration ne montrent aucun nom.",

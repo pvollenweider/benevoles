@@ -25,7 +25,7 @@ describe("OrgRegistrantWordForm (#1919)", () => {
     expect(screen.getByRole("radio", { name: "Bénévole (par défaut)" })).toBeChecked()
     const membre = screen.getByRole("radio", { name: "Membre" })
     expect(membre).not.toBeChecked()
-    expect(membre).toHaveAccessibleDescription(/aux autres membres/)
+    expect(membre).toHaveAccessibleDescription(/« Membre anonyme »/)
   })
 
   it("saves with the button only, says so and keeps the focus on it", async () => {

@@ -173,7 +173,7 @@ Diffuser le lien, inviter les membres, et ce que vit le bénévole qui choisit s
 | Coordonnées reprises | Prénom, nom, email et téléphone préremplis pour l'événement suivant, sur le même appareil. | Bénévole | Disponible | Inscription | [fiche](../guide/s-inscrire.md) | |
 | Session reconnue | Dans le navigateur où il a ouvert son lien personnel, le bénévole retrouve ses créneaux déjà pris. | Bénévole | Disponible | Inscription | [fiche](../guide/revenir-sur-la-page-d-inscription.md) | |
 | Voir qui est inscrit | Prénom et initiale des inscrits de chaque créneau, pour les bénévoles confirmés et les membres invités. | Bénévole | Disponible | Inscription | [fiche](../guide/choisir-ses-creneaux.md#voir-qui-est-inscrit) | |
-| Masquer son nom | Chacun choisit d'apparaître ou non, et peut se masquer à tout moment. | Bénévole | Option | Données | [fiche](../guide/ma-page-personnelle.md#qui-est-inscrit) | |
+| Choisir sa visibilité | À l'inscription, chacun choisit comment les autres le voient, « Aline M. » ou « Bénévole anonyme », et peut changer d'avis à tout moment. | Bénévole | Option | Données | [fiche](../guide/s-inscrire.md#choisir-ta-visibilite) | |
 | Noms des mineurs protégés | Le nom d'un bénévole de moins de 18 ans n'est jamais montré aux autres bénévoles. | Bénévole | Disponible | Données | [fiche](../guide/creer-un-evenement.md#page-blanche) | |
 | Navigateurs anciens | Un navigateur trop vieux est reconnu et la marche à suivre est donnée. | Tout le monde | Disponible | Inscription | [fiche](../guide/navigateurs-compatibles.md#reconnaitre-un-navigateur-trop-ancien) | |
 

@@ -16,6 +16,7 @@
 import type { Locator, Page } from "playwright"
 import type { Cue } from "./sentence-timing"
 import { fullNameOf } from "./fixture-names"
+import { chooseOwnName } from "./visibility"
 
 type Scene = (id: string, action: (at: Cue) => Promise<void>) => Promise<void>
 type Tap = (page: Page, target: Locator) => Promise<void>
@@ -92,6 +93,7 @@ export async function recordProductPresentation(options: Options) {
     const charter = page.locator("label").filter({ hasText: "J'ai lu et j'accepte" }).getByRole("checkbox")
     if (await charter.count()) await tap(page, charter)
     await tap(page, page.getByRole("checkbox", { name: /^J'accepte que l'association qui organise cet événement/ }))
+    await chooseOwnName(page)
     const submit = page.getByRole("button", { name: "Confirmer mon inscription" })
     await submit.scrollIntoViewIfNeeded()
     await tap(page, submit)

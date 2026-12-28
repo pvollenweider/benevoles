@@ -5,6 +5,7 @@ import { waitForHydration } from "./helpers/hydration"
 import { createPublicEvent, randomIp, type PublicEvent } from "./helpers/public-signup"
 import { getMessageText, waitForMessage } from "./helpers/mailpit"
 import { EMBED_HEIGHT_MESSAGE, embedFrameId, embedSnippet } from "../src/lib/embed"
+import { chooseAnonymous } from "./helpers/visibility"
 
 /**
  * The sign-up embedded on the association's own website (#948): only `?embed=1` may be framed,
@@ -127,6 +128,7 @@ test("a volunteer signs up inside an iframe of another site, storage blocked, he
   await frame.getByRole("button", { name: "convention des bénévoles" }).click()
   await frame.getByRole("button", { name: "J'ai lu et j'accepte" }).click()
   await frame.getByLabel(/J.accepte que l.association/).check()
+  await chooseAnonymous(frame)
   await frame.getByRole("button", { name: "Confirmer mon inscription" }).click()
 
   // The confirmation, still in the frame. Without proof of the address (#285, AUTHZ-01) the page

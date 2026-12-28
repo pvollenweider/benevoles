@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test"
 import { clearMailbox, waitForMessage, getMessageText } from "./helpers/mailpit"
 import { waitForHydration } from "./helpers/hydration"
 import { createPublicEvent, type PublicEvent } from "./helpers/public-signup"
+import { chooseAnonymous } from "./helpers/visibility"
 
 /**
  * Covers the public registration flow end-to-end, including the regression
@@ -51,6 +52,7 @@ test("volunteer registers for a shift, gets confirmation, org admin gets notifie
   await page.getByRole("button", { name: "convention des bénévoles" }).click()
   await page.getByRole("button", { name: "J'ai lu et j'accepte" }).click()
   await page.getByLabel(/J.accepte que l.association/).check()
+  await chooseAnonymous(page)
   // The consent says where retention and rights are explained, in a new tab so the form stays (#706).
   const privacy = page.getByRole("link", { name: /Mes droits et combien de temps mes données sont gardées/ })
   await expect(privacy).toHaveAttribute("href", "/legal/privacy#droits")
@@ -103,6 +105,7 @@ test("signing up again with the same address: the same page, the reason and the 
     await page.getByRole("button", { name: "convention des bénévoles" }).click()
     await page.getByRole("button", { name: "J'ai lu et j'accepte" }).click()
     await page.getByLabel(/J.accepte que l.association/).check()
+    await chooseAnonymous(page)
     await page.getByRole("button", { name: "Confirmer mon inscription" }).click()
     return page
   }
@@ -138,6 +141,7 @@ test("after a public sign-up, back to the event and the lost link asked again by
   await page.getByRole("button", { name: "convention des bénévoles" }).click()
   await page.getByRole("button", { name: "J'ai lu et j'accepte" }).click()
   await page.getByLabel(/J.accepte que l.association/).check()
+  await chooseAnonymous(page)
   await page.getByRole("button", { name: "Confirmer mon inscription" }).click()
   await expect(page).toHaveURL(successUrl())
 

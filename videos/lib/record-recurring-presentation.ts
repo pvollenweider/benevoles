@@ -17,6 +17,7 @@
 import type { Locator, Page } from "playwright"
 import type { Cue } from "./sentence-timing"
 import { surnameOf } from "./fixture-names"
+import { chooseOwnName } from "./visibility"
 
 type Scene = (id: string, action: (at: Cue) => Promise<void>) => Promise<void>
 type Tap = (page: Page, target: Locator) => Promise<void>
@@ -143,6 +144,7 @@ export async function recordRecurringPresentation(options: Options) {
     const charter = page.getByRole("checkbox", { name: /convention des bénévoles/ })
     if (await charter.count()) await charter.check()
     await page.getByRole("checkbox", { name: /^J'accepte que l'association qui organise cet événement/ }).check()
+    await chooseOwnName(page)
     await page.getByRole("button", { name: "Confirmer mon inscription" }).scrollIntoViewIfNeeded()
   })
 

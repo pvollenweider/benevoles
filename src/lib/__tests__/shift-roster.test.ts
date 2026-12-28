@@ -2,11 +2,11 @@ import { describe, it, expect } from "vitest"
 import {
   buildShiftRoster, choiceAfterSignup, isKnownMinor, rosterOpen, signupRosterBox, viewerState, type RosterAudience,
   type RosterChoice, type RosterRegistration, type StoredRosterChoice, ROSTER_NOTICE_V1, ROSTER_NOTICE_VERSION,
-  eventPageRosterViewer, inviteRosterAudience, noticeReaches, rosterAfterSignup, rosterEventHref, signupNoticeVersion,
+  eventPageRosterViewer, inviteRosterAudience, noticeReaches, rosterAfterSignup, rosterEventHref, ROSTER_NOTICE_V2, savedVisibility, signupNoticeVersion, signupRosterRefused,
 } from "../shift-roster"
 import {
-  rosterSignupLabel, rosterStateText, rosterChoiceText, ROSTER_DOC_LINKS, ROSTER_ORG_DEFAULT_HINT, rosterDisplayName, rosterSpokenName, rosterOthersText, rosterVisibleName,
-  rosterCountNotice, ROSTER_EMPTY_TEXT, ROSTER_ENABLE_REMINDER, rosterMinorText, ROSTER_SETTING_HINT, rosterSignupHint,
+  ROSTER_DOC_LINKS, ROSTER_ORG_DEFAULT_HINT, rosterDisplayName, rosterSpokenName, rosterOthersText, rosterVisibleName,
+  ROSTER_EMPTY_TEXT, ROSTER_ENABLE_REMINDER, rosterMinorText, ROSTER_SETTING_HINT,
   rosterSummary, ROSTER_PUBLISH_NOTE_ON, ROSTER_PUBLISH_NOTE, rosterDoneText,
 } from "../shift-roster-text"
 
@@ -28,11 +28,6 @@ describe("rosterDisplayName", () => {
   it("copes with a missing last name or first name", () => {
     expect(rosterDisplayName("Aline", "")).toBe("Aline")
     expect(rosterDisplayName("  ", "Martin")).toBeNull()
-  })
-
-  it("the sign-up label says what is shown, with the same format", () => {
-    expect(rosterSignupLabel("benevole")).toContain("prénom et l'initiale de mon nom")
-    expect(rosterSignupLabel("benevole")).toContain("« Aline M. »")
   })
 })
 
@@ -230,20 +225,18 @@ describe("buildShiftRoster", () => {
 })
 
 describe("signupRosterBox and spoken names", () => {
-  it("shows the box only on a roster event, a sentence for a minor's birth date", () => {
+  it("shows the choice only on a roster event, a sentence for a minor's birth date", () => {
     expect(signupRosterBox(false, "", "2030-10-01")).toBeNull()
-    expect(signupRosterBox(true, "", "2030-10-01")).toBe("box")
+    expect(signupRosterBox(true, "", "2030-10-01")).toBe("choice")
     expect(signupRosterBox(true, "2015-01-01", "2030-10-01")).toBe("minor")
-    expect(signupRosterBox(true, "1990-01-01", "2030-10-01")).toBe("box")
-    expect(signupRosterBox(true, "2015-01", "2030-10-01")).toBe("box") // still being typed
+    expect(signupRosterBox(true, "1990-01-01", "2030-10-01")).toBe("choice")
+    expect(signupRosterBox(true, "2015-01", "2030-10-01")).toBe("choice") // still being typed
   })
   it("prints the initial glued to the first name, speaks it plainly", () => {
     expect(rosterVisibleName("Léa F.")).toBe("Léa\u00a0F.")
     expect(rosterVisibleName("Jean Paul D.")).toBe("Jean Paul\u00a0D.")
     expect(rosterVisibleName("Aline")).toBe("Aline")
     expect(rosterSpokenName("Léa F.")).toBe("Léa, initiale F")
-    // Nor between the quotes and the name.
-    expect(rosterChoiceText("hidden", rosterVisibleName("Léa F."))).toContain("«\u00a0Léa\u00a0F.\u00a0»")
   })
   it("says the initial so that « M. » is not read « Monsieur »", () => {
     expect(rosterSpokenName("Aline M.")).toBe("Aline, initiale M")
@@ -264,25 +257,12 @@ describe("viewer state", () => {
     // An unknown text is shown to nobody: the page says hidden.
     expect(viewerState(at("visible", "2099-01-01"), false)).toBe("hidden")
   })
-  it("the switch's state is always written in words, with the viewer's display name when shown", () => {
-    expect(rosterStateText("visible", "Aline M.")).toBe("Visible : «\u00a0Aline M.\u00a0»")
-    expect(rosterStateText("visible_confirmed", "Aline M.")).toBe("Visible aux bénévoles confirmés : «\u00a0Aline M.\u00a0»")
-    expect(rosterStateText("visible", null)).toBe("Visible")
-    expect(rosterStateText("hidden", "Aline M.")).toBe("Masqué")
-    expect(rosterStateText("pending", "Aline M.")).toMatch(/^À confirmer : tu l'as demandé à l'inscription\./)
-  })
-  it("off or to confirm, the description says everything a first consent needs", () => {
-    for (const state of ["hidden", "pending"] as const) {
-      const text = rosterChoiceText(state, "Aline M.")
-      for (const part of ["les bénévoles confirmés et les membres invités par l'organisation", "«\u00a0Aline M.\u00a0»", "sur tes créneaux confirmés",
-        "même sans créneau commun avec toi", "jusqu'à la fin de l'événement", "pour choisir leurs créneaux", "facultatif, sans effet sur ton inscription", "changer d'avis quand tu veux"]) {
-        expect(text, `${state}: ${part}`).toContain(part)
-      }
-    }
-    // Shown under the first text: the narrower audience, until the current one is accepted.
-    expect(rosterChoiceText("visible_confirmed", "Aline M.")).not.toContain("membres invités")
-    expect(rosterChoiceText("visible", "Aline M.")).toContain("membres invités")
-    expect(rosterChoiceText("minor", null)).toContain("moins de 18 ans")
+  it("« Mes inscriptions » checks the saved choice, and none while a choice waits", () => {
+    expect(savedVisibility("visible")).toBe("name")
+    expect(savedVisibility("visible_confirmed")).toBe("name")
+    expect(savedVisibility("hidden")).toBe("anonymous")
+    expect(savedVisibility("pending")).toBeNull()
+    expect(savedVisibility("minor")).toBeNull()
   })
 })
 
@@ -295,9 +275,7 @@ describe("count of the others", () => {
     expect(rosterOthersText(0, true)).toBeNull()
     expect(rosterOthersText(0, false)).toBeNull()
   })
-  it("volunteers and organisers are told the count needs no choice", () => {
-    expect(rosterSignupHint("benevole")).toContain(rosterCountNotice("benevole"))
-    expect(rosterMinorText("benevole")).toContain(rosterCountNotice("benevole"))
+  it("organisers are told the count needs no choice", () => {
     expect(ROSTER_ENABLE_REMINDER).toContain("y compris les personnes déjà inscrites")
     expect(ROSTER_ENABLE_REMINDER).toContain("comptée même si leur nom reste masqué")
     expect(ROSTER_EMPTY_TEXT).toBe("Aucun créneau confirmé pour l'instant.")
@@ -308,6 +286,8 @@ describe("audience by consent text (#1068 follow-up)", () => {
   it("the current text reaches confirmed volunteers and invited members; the first one, confirmed volunteers only; any other, nobody", () => {
     expect(noticeReaches(ROSTER_NOTICE_VERSION, "confirmed")).toBe(true)
     expect(noticeReaches(ROSTER_NOTICE_VERSION, "invited")).toBe(true)
+    expect(noticeReaches(ROSTER_NOTICE_V2, "confirmed")).toBe(true)
+    expect(noticeReaches(ROSTER_NOTICE_V2, "invited")).toBe(true)
     expect(noticeReaches(ROSTER_NOTICE_V1, "confirmed")).toBe(true)
     expect(noticeReaches(ROSTER_NOTICE_V1, "invited")).toBe(false)
     for (const v of ["", "2099-01-01", null, undefined]) {
@@ -316,18 +296,11 @@ describe("audience by consent text (#1068 follow-up)", () => {
     }
   })
 
-  it("a sign-up form's version: the current one only when the form says so", () => {
+  it("a sign-up form's version: a known one only when the form says so", () => {
     expect(signupNoticeVersion(ROSTER_NOTICE_VERSION)).toBe(ROSTER_NOTICE_VERSION)
+    // A page loaded before the choice: its box keeps its own text.
+    expect(signupNoticeVersion(ROSTER_NOTICE_V2)).toBe(ROSTER_NOTICE_V2)
     for (const v of [undefined, null, "", ROSTER_NOTICE_V1, "2099-01-01", 3]) expect(signupNoticeVersion(v)).toBe(ROSTER_NOTICE_V1)
-  })
-
-  it("the current label names both audiences and the format; its hint the scope, purpose and count", () => {
-    expect(rosterSignupLabel("benevole")).toContain("bénévoles confirmés et les membres invités par l'organisation")
-    expect(rosterSignupHint("benevole")).toContain("même sans créneau commun avec toi")
-    expect(rosterSignupHint("benevole")).toContain("jusqu'à la fin de l'événement")
-    expect(rosterSignupHint("benevole")).toContain("Facultatif, et sans effet sur ton inscription")
-    expect(rosterSignupHint("benevole")).toContain("pour choisir leurs créneaux et savoir avec qui elles seront")
-    expect(rosterSignupHint("benevole")).toContain("changer d'avis quand tu veux")
   })
 
   const shift = (id: string) => ({ id, label: id, date: new Date("2030-10-01T00:00:00Z"), startTime: "10:00", endTime: "12:00" })
@@ -379,6 +352,30 @@ describe("rosterAfterSignup: the text's version", () => {
   })
 })
 
+describe("« anonyme » chosen at sign-up", () => {
+  const at = (status: RosterChoice): StoredRosterChoice => ({ status, noticeVersion: ROSTER_NOTICE_V1 })
+  const refuse = (stored: StoredRosterChoice | null, verified: boolean) =>
+    rosterAfterSignup({ stored, requested: false, refused: true, verified, minor: false, noticeVersion: ROSTER_NOTICE_VERSION })
+
+  it("is an answer under the current text only: an older page's unticked box says nothing", () => {
+    expect(signupRosterRefused(false, ROSTER_NOTICE_VERSION)).toBe(true)
+    for (const v of [ROSTER_NOTICE_V2, ROSTER_NOTICE_V1, undefined, null, "2099-01-01"]) expect(signupRosterRefused(false, v)).toBe(false)
+    for (const visible of [true, undefined, null]) expect(signupRosterRefused(visible, ROSTER_NOTICE_VERSION)).toBe(false)
+  })
+  it("hides the owner's name, shown or waiting; nothing to store when it was not", () => {
+    expect(refuse(at("visible"), true)?.status).toBe("hidden")
+    expect(refuse(at("pending"), true)?.status).toBe("hidden")
+    expect(refuse(at("hidden"), true)).toBeNull()
+    expect(refuse(null, true)).toBeNull()
+  })
+  it("without proof of the address, only suspends an earlier acceptance: anyone can type an address", () => {
+    expect(refuse(at("visible"), false)?.status).toBe("pending")
+    expect(refuse(at("pending"), false)).toBeNull()
+    expect(refuse(at("hidden"), false)).toBeNull()
+    expect(refuse(null, false)).toBeNull()
+  })
+})
+
 describe("who the event page reads the roster as", () => {
   const base = { enabled: true, embed: false, preview: false, groupLink: false, inviteToken: null, sessionToken: null }
   it("nobody anonymous, on a group link, in the embed, the preview, or without the roster", () => {
@@ -427,7 +424,7 @@ describe("a shift's roster in one sentence", () => {
     expect(ROSTER_PUBLISH_NOTE_ON).toContain("est activé")
     expect(ROSTER_PUBLISH_NOTE_ON).toContain("prévenez vos bénévoles")
     expect(rosterDoneText("widen")).toContain("membres invités")
-    expect(rosterDoneText("hide")).toBe("Ton nom est maintenant masqué.")
+    expect(rosterDoneText("hide")).toBe("C'est enregistré\u00a0: les autres ne voient plus ton nom.")
   })
 })
 

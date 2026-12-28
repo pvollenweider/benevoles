@@ -22,19 +22,25 @@ import type { RosterAction, RosterViewerState, ShiftRosterEntry } from "./shift-
  * prénom et l'initiale de mon nom (par exemple « Aline M. »), jusqu'à la fin de l'événement, pour
  * savoir avec qui ils seront et choisir leurs créneaux. »
  *
- * The current one (ROSTER_NOTICE_VERSION): the sign-up form's optional checkbox, first person like
- * the form's other boxes: who sees what; the rest (scope, duration, purpose, withdrawal, count) is
- * its hint, read with it.
+ * The second one (ROSTER_NOTICE_V2, 2026-10-21.2), no longer shown either: an optional checkbox,
+ * « J'accepte que les bénévoles confirmés et les membres invités par l'organisation voient mon prénom
+ * et l'initiale de mon nom (par exemple « Aline M. ») sur mes créneaux confirmés. », with a hint
+ * (scope, until the end of the event, purpose, free choice, withdrawal, count).
  *
- * The organisation's word (#1919) changes how the same two audiences are named, never who they
- * are: the consent's version stays the same.
+ * The current one (ROSTER_NOTICE_VERSION): a choice between the name, printed as it will be shown,
+ * and « anonyme ». Who sees it, where, until when, minors and the count are in the guide linked
+ * under it (ROSTER_DOC_LINKS). The organisation's word (#1919) changes « Bénévole anonyme » only.
  */
-export const rosterSignupLabel = (word: RegistrantWord) => `J'accepte que ${audience(word)} voient mon prénom et l'initiale de mon nom (par exemple « Aline M. ») sur mes créneaux confirmés.`
-/** Said wherever a volunteer learns about the roster: the count needs no choice (#1068 follow-up). */
-export const rosterCountNotice = (word: RegistrantWord) => `Même sans ton nom, ta place confirmée compte dans le nombre de ${registrantForms(word).many} affiché sur chaque créneau.`
-export const rosterSignupHint = (word: RegistrantWord) => `Facultatif, et sans effet sur ton inscription. Ces personnes le verront jusqu'à la fin de l'événement, même sans créneau commun avec toi, pour choisir leurs créneaux et savoir avec qui elles seront. Tu peux changer d'avis quand tu veux sur ta page « Mes inscriptions ». ${rosterCountNotice(word)}`
-/** The sign-up form's sentence for a known minor, instead of the box. */
-export const rosterMinorText = (word: RegistrantWord) => `Les noms des ${registrantForms(word).many} de moins de 18 ans ne sont jamais montrés aux autres ${registrantForms(word).many}. ${rosterCountNotice(word)}`
+export const ROSTER_VISIBILITY_TITLE = "Visibilité"
+export const ROSTER_VISIBILITY_LEAD = "Sur le planning, les autres me voient comme\u00a0:"
+/** The first option while the name is not typed yet. */
+export const ROSTER_NAME_PLACEHOLDER = "Mon prénom et l'initiale de mon nom"
+export const rosterAnonymousLabel = (word: RegistrantWord) => (word === "membre" ? "Membre anonyme" : "Bénévole anonyme")
+export const ROSTER_CHANGE_ANYTIME = "Tu peux changer d'avis quand tu veux."
+/** The choice not made, on the sign-up form and on the personal page. */
+export const ROSTER_CHOICE_MISSING = "Choisis comment les autres te voient."
+/** A known minor, instead of the choice, on the form and on the personal page. */
+export const rosterMinorText = (word: RegistrantWord) => `Les noms des ${registrantForms(word).many} de moins de 18 ans ne sont jamais montrés aux autres ${registrantForms(word).many}.`
 
 // --- The organisers' side ---
 
@@ -65,7 +71,7 @@ export const ROSTER_DOC_LINKS = {
   setting: "/doc/creer-un-evenement#activer-qui-est-inscrit-sur-un-evenement-qui-a-deja-des-inscrits",
   orgDefault: "/doc/personnaliser-l-organisation#qui-est-inscrit-parametre-par-defaut",
   publish: "/doc/creer-un-evenement#prevenir-les-benevoles-deja-inscrits",
-  signup: "/doc/choisir-ses-creneaux#voir-qui-est-inscrit",
+  signup: "/doc/s-inscrire#choisir-ta-visibilite",
   personal: "/doc/ma-page-personnelle#qui-est-inscrit",
 } as const
 
@@ -97,54 +103,19 @@ export function rosterSpokenName(displayName: string): string {
 
 // --- The personal page ---
 
-/** Who sees a name shown under the current text, in the personal page's sentences. */
-function audience(word: RegistrantWord): string {
-  // « membres confirmés » would read as a membership accepted by the club: say who they are.
-  return word === "membre" ? "les personnes qui ont un créneau confirmé et les membres invités à cet événement par l'organisation" : "les bénévoles confirmés et les membres invités par l'organisation"
-}
-const confirmedOnly = (word: RegistrantWord) => (word === "membre" ? "personnes qui ont un créneau confirmé" : "bénévoles confirmés")
-
-/** The personal page's switch: turning it on gives the consent (current text), off withdraws it. */
-export const rosterNameSwitchLabel = (word: RegistrantWord) => `Afficher mon nom aux autres ${registrantForms(word).many}`
-
-/**
- * The state written next to the switch, always in words (never colour alone). `name` is the
- * display name in the form wanted (printed or spoken), already quoted by the caller or not.
- */
-export function rosterStateText(state: Exclude<RosterViewerState, "minor">, name: string | null, word: RegistrantWord = "benevole"): string {
-  const shown = name ? ` : «\u00a0${name}\u00a0»` : ""
-  switch (state) {
-    case "visible": return `Visible${shown}`
-    case "visible_confirmed": return `Visible aux ${confirmedOnly(word)}${shown}`
-    case "pending": return "À confirmer : tu l'as demandé à l'inscription. Active l'interrupteur pour l'afficher."
-    case "hidden": return "Masqué"
-  }
-}
-
-/**
- * What the switch's description says beyond its state: who sees the name and on what terms. Off
- * or to confirm, this page may collect a first consent, so the sentence is complete (audience,
- * data, scope, duration, purpose, free choice, withdrawal); the sign-up form's box says the same.
- */
-export function rosterChoiceText(state: RosterViewerState, displayName: string | null, word: RegistrantWord = "benevole"): string {
-  const shown = displayName ? `«\u00a0${displayName}\u00a0»` : "ton prénom et l'initiale de ton nom"
-  switch (state) {
-    case "visible": return `Sur tes créneaux confirmés, ${audience(word)} voient ${shown}. Tu peux le masquer à tout moment avec cet interrupteur.`
-    case "visible_confirmed": return `Sur tes créneaux confirmés, les ${confirmedOnly(word)} voient ${shown}. Tu peux le masquer à tout moment avec cet interrupteur.`
-    case "pending":
-    case "hidden": return `Si tu l'affiches, ${audience(word)} verront ${shown} sur tes créneaux confirmés jusqu'à la fin de l'événement, même sans créneau commun avec toi, pour choisir leurs créneaux et savoir avec qui ils seront. C'est facultatif, sans effet sur ton inscription, et tu peux changer d'avis quand tu veux.`
-    case "minor": return `Ton nom n'est pas montré aux autres ${registrantForms(word).many} (moins de 18 ans).`
-  }
-}
+/** Asked at sign-up, or suspended by a sign-up without proof of the address: nothing shown until chosen here. */
+export const ROSTER_PENDING_TEXT = "Ton nom n'est pas affiché pour l'instant. Fais ton choix, puis enregistre."
+export const ROSTER_SAVE_LABEL = "Enregistrer"
+export const ROSTER_UNCHANGED_TEXT = "C'est déjà ton choix."
 
 /** A name shown under the first text (confirmed volunteers only): the offer to accept the current one. */
 export const ROSTER_WIDEN_TEXT = "Les membres invités ne le voient pas encore."
 export const ROSTER_WIDEN_LABEL = "Le leur montrer aussi"
 /** What the card says once a choice is saved. */
 export function rosterDoneText(action: RosterAction): string {
-  if (action === "hide") return "Ton nom est maintenant masqué."
-  if (action === "widen") return "Ton nom est maintenant montré aussi aux membres invités."
-  return "Ton nom est maintenant affiché."
+  if (action === "hide") return "C'est enregistré\u00a0: les autres ne voient plus ton nom."
+  if (action === "widen") return "C'est enregistré\u00a0: les membres invités voient aussi ton nom."
+  return "C'est enregistré\u00a0: les autres voient ton nom."
 }
 /** The card's empty state, its failure. */
 export const ROSTER_EMPTY_TEXT = "Aucun créneau confirmé pour l'instant."

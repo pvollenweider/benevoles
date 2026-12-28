@@ -3617,6 +3617,8 @@ exports[`shift roster characterization (#1068) > consent versions, audiences and
 
 exports[`shift roster characterization (#1068) > exports the same names and the same texts and numbers 1`] = `
 [
+  "ROSTER_CHANGE_ANYTIME",
+  "ROSTER_CHOICE_MISSING",
   "ROSTER_DOC_LINKS",
   "ROSTER_DOC_TOPIC",
   "ROSTER_EMPTY_TEXT",
@@ -3624,14 +3626,18 @@ exports[`shift roster characterization (#1068) > exports the same names and the 
   "ROSTER_FAILURE_TEXT",
   "ROSTER_FRISE_PROMPT",
   "ROSTER_MIN_AGE",
+  "ROSTER_NAME_PLACEHOLDER",
   "ROSTER_NOBODY_TEXT",
   "ROSTER_NOTICE_V1",
+  "ROSTER_NOTICE_V2",
   "ROSTER_NOTICE_VERSION",
   "ROSTER_ORG_DEFAULT_HINT",
   "ROSTER_ORG_DEFAULT_LABEL",
+  "ROSTER_PENDING_TEXT",
   "ROSTER_PUBLISH_NOTE",
   "ROSTER_PUBLISH_NOTE_ON",
   "ROSTER_QUERY_PARAM",
+  "ROSTER_SAVE_LABEL",
   "ROSTER_SEE_OTHERS_LABEL",
   "ROSTER_SETTING_HINT",
   "ROSTER_SETTING_LABEL",
@@ -3640,6 +3646,9 @@ exports[`shift roster characterization (#1068) > exports the same names and the 
   "ROSTER_SWITCH_LABEL",
   "ROSTER_SWITCH_LOADED",
   "ROSTER_SWITCH_UNAVAILABLE",
+  "ROSTER_UNCHANGED_TEXT",
+  "ROSTER_VISIBILITY_LEAD",
+  "ROSTER_VISIBILITY_TITLE",
   "ROSTER_WIDEN_LABEL",
   "ROSTER_WIDEN_TEXT",
   "buildShiftRoster",
@@ -3650,45 +3659,48 @@ exports[`shift roster characterization (#1068) > exports the same names and the 
   "isRosterChoice",
   "noticeReaches",
   "rosterAfterSignup",
-  "rosterChoiceText",
-  "rosterCountNotice",
+  "rosterAnonymousLabel",
   "rosterDisplayName",
   "rosterDoneText",
   "rosterEventHref",
   "rosterLead",
   "rosterMinorText",
-  "rosterNameSwitchLabel",
   "rosterOpen",
   "rosterOthersText",
-  "rosterSignupHint",
-  "rosterSignupLabel",
   "rosterSpokenName",
-  "rosterStateText",
   "rosterSummary",
   "rosterSwitchExplain",
   "rosterVisibleName",
+  "savedVisibility",
   "signupNoticeVersion",
   "signupRosterBox",
+  "signupRosterRefused",
   "viewerState",
 ]
 `;
 
 exports[`shift roster characterization (#1068) > exports the same names and the same texts and numbers 2`] = `
 {
+  "ROSTER_CHANGE_ANYTIME": "Tu peux changer d'avis quand tu veux.",
+  "ROSTER_CHOICE_MISSING": "Choisis comment les autres te voient.",
   "ROSTER_DOC_TOPIC": "« Qui est inscrit »",
   "ROSTER_EMPTY_TEXT": "Aucun créneau confirmé pour l'instant.",
   "ROSTER_ENABLE_REMINDER": "Informez vos bénévoles, y compris les personnes déjà inscrites : leur place confirmée est comptée même si leur nom reste masqué.",
   "ROSTER_FAILURE_TEXT": "Ton choix n'a pas pu être enregistré. Vérifie ta connexion, puis réessaie.",
   "ROSTER_FRISE_PROMPT": "Touche, survole ou sélectionne au clavier un créneau pour voir qui est inscrit. La vue Liste affiche tous les noms.",
   "ROSTER_MIN_AGE": 18,
+  "ROSTER_NAME_PLACEHOLDER": "Mon prénom et l'initiale de mon nom",
   "ROSTER_NOBODY_TEXT": "Personne d'autre pour l'instant.",
   "ROSTER_NOTICE_V1": "2026-10-21",
-  "ROSTER_NOTICE_VERSION": "2026-10-21.2",
+  "ROSTER_NOTICE_V2": "2026-10-21.2",
+  "ROSTER_NOTICE_VERSION": "2026-12-28",
   "ROSTER_ORG_DEFAULT_HINT": "S'applique aux événements créés ensuite ; les événements existants conservent leur valeur actuelle.",
   "ROSTER_ORG_DEFAULT_LABEL": "Par défaut, montrer aux bénévoles qui est inscrit",
+  "ROSTER_PENDING_TEXT": "Ton nom n'est pas affiché pour l'instant. Fais ton choix, puis enregistre.",
   "ROSTER_PUBLISH_NOTE": "« Qui est inscrit » est désactivé. L'activer, maintenant ou plus tard, ne change rien à la publication.",
   "ROSTER_PUBLISH_NOTE_ON": "« Qui est inscrit » est activé : prévenez vos bénévoles.",
   "ROSTER_QUERY_PARAM": "inscrits",
+  "ROSTER_SAVE_LABEL": "Enregistrer",
   "ROSTER_SEE_OTHERS_LABEL": "Voir qui est inscrit sur les autres créneaux",
   "ROSTER_SETTING_HINT": "Les bénévoles confirmés et les membres invités voient le prénom et l'initiale de ceux qui l'acceptent.",
   "ROSTER_SETTING_LABEL": "Montrer aux bénévoles qui est inscrit",
@@ -3697,12 +3709,15 @@ exports[`shift roster characterization (#1068) > exports the same names and the 
   "ROSTER_SWITCH_LABEL": "Voir qui est inscrit",
   "ROSTER_SWITCH_LOADED": "Les inscrits sont affichés sur les créneaux.",
   "ROSTER_SWITCH_UNAVAILABLE": "Qui est inscrit n'est pas disponible pour cet événement.",
+  "ROSTER_UNCHANGED_TEXT": "C'est déjà ton choix.",
+  "ROSTER_VISIBILITY_LEAD": "Sur le planning, les autres me voient comme :",
+  "ROSTER_VISIBILITY_TITLE": "Visibilité",
   "ROSTER_WIDEN_LABEL": "Le leur montrer aussi",
   "ROSTER_WIDEN_TEXT": "Les membres invités ne le voient pas encore.",
 }
 `;
 
-exports[`shift roster characterization (#1068) > exports the same names and the same texts and numbers 3`] = `"75c9b97a5493fc50672ccad8092562a94cdd3680f749d84e35ec1b110682ef3e"`;
+exports[`shift roster characterization (#1068) > exports the same names and the same texts and numbers 3`] = `"82cf4fb67b47b252f24967b50f412ae7c6ade7d760b405c96f7d4d3a24b3f297"`;
 
 exports[`shift roster characterization (#1068) > minors, the sign-up box, the roster's opening and who may look 1`] = `
 {
@@ -3775,7 +3790,7 @@ exports[`shift roster characterization (#1068) > minors, the sign-up box, the ro
   "boxes": [
     {
       "b": "",
-      "box": "box",
+      "box": "choice",
       "enabled": true,
     },
     {
@@ -3785,12 +3800,12 @@ exports[`shift roster characterization (#1068) > minors, the sign-up box, the ro
     },
     {
       "b": "1980-01-01",
-      "box": "box",
+      "box": "choice",
       "enabled": true,
     },
     {
       "b": "2090-1-1",
-      "box": "box",
+      "box": "choice",
       "enabled": true,
     },
     {
@@ -3800,12 +3815,12 @@ exports[`shift roster characterization (#1068) > minors, the sign-up box, the ro
     },
     {
       "b": "2081-10-01",
-      "box": "box",
+      "box": "choice",
       "enabled": true,
     },
     {
       "b": "abcd-ef-gh",
-      "box": "box",
+      "box": "choice",
       "enabled": true,
     },
     {
@@ -4425,7 +4440,7 @@ exports[`shift roster characterization (#1068) > minors, the sign-up box, the ro
 }
 `;
 
-exports[`shift roster characterization (#1068) > minors, the sign-up box, the roster's opening and who may look 2`] = `"5174a30f28dd585d8b33f8db71cdd3476f291c8b84b6e549bafc6d04cbab5487"`;
+exports[`shift roster characterization (#1068) > minors, the sign-up box, the roster's opening and who may look 2`] = `"7e456cde1cd75a848b22a3ba0b89cd668fc71d714b76f1136a3e28e88d8063c9"`;
 
 exports[`shift roster characterization (#1068) > names, counts and the shift's sentence, printed and spoken 1`] = `
 {
@@ -4707,9 +4722,31 @@ exports[`shift roster characterization (#1068) > names, counts and the shift's s
 exports[`shift roster characterization (#1068) > the viewer's state and its sentences, switch states and messages 1`] = `
 {
   "done": [
-    "Ton nom est maintenant affiché.",
-    "Ton nom est maintenant masqué.",
-    "Ton nom est maintenant montré aussi aux membres invités.",
+    "C'est enregistré : les autres voient ton nom.",
+    "C'est enregistré : les autres ne voient plus ton nom.",
+    "C'est enregistré : les membres invités voient aussi ton nom.",
+  ],
+  "saved": [
+    {
+      "checked": "name",
+      "s": "visible",
+    },
+    {
+      "checked": "name",
+      "s": "visible_confirmed",
+    },
+    {
+      "checked": null,
+      "s": "pending",
+    },
+    {
+      "checked": "anonymous",
+      "s": "hidden",
+    },
+    {
+      "checked": null,
+      "s": "minor",
+    },
   ],
   "states": [
     {
@@ -4865,128 +4902,6 @@ exports[`shift roster characterization (#1068) > the viewer's state and its sent
       },
       "minor": true,
       "state": "minor",
-    },
-  ],
-  "texts": [
-    {
-      "n": null,
-      "s": "visible",
-      "state": "Visible",
-      "text": "Sur tes créneaux confirmés, les bénévoles confirmés et les membres invités par l'organisation voient ton prénom et l'initiale de ton nom. Tu peux le masquer à tout moment avec cet interrupteur.",
-    },
-    {
-      "n": "Aline M.",
-      "s": "visible",
-      "state": "Visible : « Aline M. »",
-      "text": "Sur tes créneaux confirmés, les bénévoles confirmés et les membres invités par l'organisation voient « Aline M. ». Tu peux le masquer à tout moment avec cet interrupteur.",
-    },
-    {
-      "n": "Léa F.",
-      "s": "visible",
-      "state": "Visible : « Léa F. »",
-      "text": "Sur tes créneaux confirmés, les bénévoles confirmés et les membres invités par l'organisation voient « Léa F. ». Tu peux le masquer à tout moment avec cet interrupteur.",
-    },
-    {
-      "n": "Solo",
-      "s": "visible",
-      "state": "Visible : « Solo »",
-      "text": "Sur tes créneaux confirmés, les bénévoles confirmés et les membres invités par l'organisation voient « Solo ». Tu peux le masquer à tout moment avec cet interrupteur.",
-    },
-    {
-      "n": null,
-      "s": "visible_confirmed",
-      "state": "Visible aux bénévoles confirmés",
-      "text": "Sur tes créneaux confirmés, les bénévoles confirmés voient ton prénom et l'initiale de ton nom. Tu peux le masquer à tout moment avec cet interrupteur.",
-    },
-    {
-      "n": "Aline M.",
-      "s": "visible_confirmed",
-      "state": "Visible aux bénévoles confirmés : « Aline M. »",
-      "text": "Sur tes créneaux confirmés, les bénévoles confirmés voient « Aline M. ». Tu peux le masquer à tout moment avec cet interrupteur.",
-    },
-    {
-      "n": "Léa F.",
-      "s": "visible_confirmed",
-      "state": "Visible aux bénévoles confirmés : « Léa F. »",
-      "text": "Sur tes créneaux confirmés, les bénévoles confirmés voient « Léa F. ». Tu peux le masquer à tout moment avec cet interrupteur.",
-    },
-    {
-      "n": "Solo",
-      "s": "visible_confirmed",
-      "state": "Visible aux bénévoles confirmés : « Solo »",
-      "text": "Sur tes créneaux confirmés, les bénévoles confirmés voient « Solo ». Tu peux le masquer à tout moment avec cet interrupteur.",
-    },
-    {
-      "n": null,
-      "s": "pending",
-      "state": "À confirmer : tu l'as demandé à l'inscription. Active l'interrupteur pour l'afficher.",
-      "text": "Si tu l'affiches, les bénévoles confirmés et les membres invités par l'organisation verront ton prénom et l'initiale de ton nom sur tes créneaux confirmés jusqu'à la fin de l'événement, même sans créneau commun avec toi, pour choisir leurs créneaux et savoir avec qui ils seront. C'est facultatif, sans effet sur ton inscription, et tu peux changer d'avis quand tu veux.",
-    },
-    {
-      "n": "Aline M.",
-      "s": "pending",
-      "state": "À confirmer : tu l'as demandé à l'inscription. Active l'interrupteur pour l'afficher.",
-      "text": "Si tu l'affiches, les bénévoles confirmés et les membres invités par l'organisation verront « Aline M. » sur tes créneaux confirmés jusqu'à la fin de l'événement, même sans créneau commun avec toi, pour choisir leurs créneaux et savoir avec qui ils seront. C'est facultatif, sans effet sur ton inscription, et tu peux changer d'avis quand tu veux.",
-    },
-    {
-      "n": "Léa F.",
-      "s": "pending",
-      "state": "À confirmer : tu l'as demandé à l'inscription. Active l'interrupteur pour l'afficher.",
-      "text": "Si tu l'affiches, les bénévoles confirmés et les membres invités par l'organisation verront « Léa F. » sur tes créneaux confirmés jusqu'à la fin de l'événement, même sans créneau commun avec toi, pour choisir leurs créneaux et savoir avec qui ils seront. C'est facultatif, sans effet sur ton inscription, et tu peux changer d'avis quand tu veux.",
-    },
-    {
-      "n": "Solo",
-      "s": "pending",
-      "state": "À confirmer : tu l'as demandé à l'inscription. Active l'interrupteur pour l'afficher.",
-      "text": "Si tu l'affiches, les bénévoles confirmés et les membres invités par l'organisation verront « Solo » sur tes créneaux confirmés jusqu'à la fin de l'événement, même sans créneau commun avec toi, pour choisir leurs créneaux et savoir avec qui ils seront. C'est facultatif, sans effet sur ton inscription, et tu peux changer d'avis quand tu veux.",
-    },
-    {
-      "n": null,
-      "s": "hidden",
-      "state": "Masqué",
-      "text": "Si tu l'affiches, les bénévoles confirmés et les membres invités par l'organisation verront ton prénom et l'initiale de ton nom sur tes créneaux confirmés jusqu'à la fin de l'événement, même sans créneau commun avec toi, pour choisir leurs créneaux et savoir avec qui ils seront. C'est facultatif, sans effet sur ton inscription, et tu peux changer d'avis quand tu veux.",
-    },
-    {
-      "n": "Aline M.",
-      "s": "hidden",
-      "state": "Masqué",
-      "text": "Si tu l'affiches, les bénévoles confirmés et les membres invités par l'organisation verront « Aline M. » sur tes créneaux confirmés jusqu'à la fin de l'événement, même sans créneau commun avec toi, pour choisir leurs créneaux et savoir avec qui ils seront. C'est facultatif, sans effet sur ton inscription, et tu peux changer d'avis quand tu veux.",
-    },
-    {
-      "n": "Léa F.",
-      "s": "hidden",
-      "state": "Masqué",
-      "text": "Si tu l'affiches, les bénévoles confirmés et les membres invités par l'organisation verront « Léa F. » sur tes créneaux confirmés jusqu'à la fin de l'événement, même sans créneau commun avec toi, pour choisir leurs créneaux et savoir avec qui ils seront. C'est facultatif, sans effet sur ton inscription, et tu peux changer d'avis quand tu veux.",
-    },
-    {
-      "n": "Solo",
-      "s": "hidden",
-      "state": "Masqué",
-      "text": "Si tu l'affiches, les bénévoles confirmés et les membres invités par l'organisation verront « Solo » sur tes créneaux confirmés jusqu'à la fin de l'événement, même sans créneau commun avec toi, pour choisir leurs créneaux et savoir avec qui ils seront. C'est facultatif, sans effet sur ton inscription, et tu peux changer d'avis quand tu veux.",
-    },
-    {
-      "n": null,
-      "s": "minor",
-      "state": null,
-      "text": "Ton nom n'est pas montré aux autres bénévoles (moins de 18 ans).",
-    },
-    {
-      "n": "Aline M.",
-      "s": "minor",
-      "state": null,
-      "text": "Ton nom n'est pas montré aux autres bénévoles (moins de 18 ans).",
-    },
-    {
-      "n": "Léa F.",
-      "s": "minor",
-      "state": null,
-      "text": "Ton nom n'est pas montré aux autres bénévoles (moins de 18 ans).",
-    },
-    {
-      "n": "Solo",
-      "s": "minor",
-      "state": null,
-      "text": "Ton nom n'est pas montré aux autres bénévoles (moins de 18 ans).",
     },
   ],
 }
