@@ -88,7 +88,7 @@ const cases: [string, NotificationPayload][] = [
     recipient,
     data: {
       volunteerName: "Julie Martin", eventTitle: "Festival du Rhône", shifts: [shift], editToken: "edit-tok", orgSlug: "rhone",
-      cancelNotice: "Tu peux annuler toi-même jusqu'à 2 jours avant le début de chaque créneau. Passé ce délai, préviens l'organisation.",
+      cancelNotice: "Tu peux annuler toi-même jusqu'à 2 jours avant le début de chaque créneau. Passé ce délai, préviens Rhône Rocks.",
     },
   }],
   ["registration_confirmation (one shift, no message, no org)", {
@@ -136,12 +136,12 @@ const cases: [string, NotificationPayload][] = [
   ["reminder_j2 (earlier cancellation deadline, #946)", {
     kind: "reminder_j2",
     recipient,
-    data: { ...reminder, cancelNotice: "Tu peux annuler toi-même jusqu'au jeudi 10 juillet à 09:00. Passé ce délai, préviens l'organisation." },
+    data: { ...reminder, cancelNotice: "Tu peux annuler toi-même jusqu'au jeudi 10 juillet à 09:00. Passé ce délai, préviens Rhône Rocks." },
   }],
   ["reminder_j2 (cancellation deadline passed, #946)", {
     kind: "reminder_j2",
     recipient,
-    data: { ...reminder, cancelNotice: "Le délai pour annuler toi-même est passé : en cas d'empêchement, préviens directement l'organisation.", cancelClosed: true },
+    data: { ...reminder, cancelNotice: "Le délai pour annuler toi-même est passé : en cas d'empêchement, préviens directement Rhône Rocks.", cancelClosed: true },
   }],
   ["reminder_j2 (group with a night shift)", { kind: "reminder_j2", recipient, data: reminderGroupNight }],
   ["reminder_j1", { kind: "reminder_j1", recipient, data: reminder }],

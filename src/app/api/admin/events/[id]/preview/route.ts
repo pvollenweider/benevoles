@@ -87,7 +87,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       editToken: "apercu",
       orgSlug: event.organization.slug,
       confirmationMessage: event.confirmationMessage ?? undefined,
-      cancelNotice: cancelPolicySentence(event),
+      cancelNotice: cancelPolicySentence(event, event.organization.name),
     },
   })
 

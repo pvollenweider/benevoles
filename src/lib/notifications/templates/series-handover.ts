@@ -5,7 +5,7 @@ import type { NotificationPayload } from "../types"
 import { clockTime } from "../../gantt-utils"
 import { escapeHtml } from "@/lib/html-escape"
 import { absenceDayWithYear } from "../../volunteer-absence-copy"
-import { BASE_URL, ORG_LINK_BUTTON_LABEL, btn, myPageUrl, wrap, type RenderedEmail } from "./shared"
+import { BASE_URL, ORG_LINK_BUTTON_LABEL, btn, myPageUrl, wrap, teamName, type RenderedEmail } from "./shared"
 import { compareCodeUnits } from "@/lib/sort-order"
 
 export type SeriesHandoverOfferData = {
@@ -178,14 +178,14 @@ export function renderSeriesHandoverDone(p: NotificationPayload): RenderedEmail 
 export function renderSeriesHandoverPending(p: NotificationPayload): RenderedEmail {
   const d = p.data as SeriesHandoverPendingData
   const list = dayList(d.days)
-  const wait = `L'organisation doit valider la passation. D'ici là, rien ne change : ${d.audience === "recipient" ? `les dates restent à ${d.holderName}` : "tu restes inscrit·e à ces dates"}.`
+  const wait = `La passation doit encore être validée par ${teamName(d)}. D'ici là, rien ne change : ${d.audience === "recipient" ? `les dates restent à ${d.holderName}` : "tu restes inscrit·e à ces dates"}.`
   if (d.audience === "recipient") {
     return outcomeEmail({
       subject: `Passation en attente de validation : ${d.eventTitle}`,
       greeting: greet(d.recipientName),
       paragraphs: [`Tu as accepté de reprendre le créneau ${slot(d)} de ${d.eventTitle}, chez ${d.organizationName}, à la place de ${d.holderName}.`, wait],
       list: { title: list.title(d.days.length), items: list.items },
-      after: ["Tu recevras un email dès que l'organisation aura décidé."],
+      after: ["Tu recevras un email dès que la décision sera prise."],
     })
   }
   return outcomeEmail({
@@ -193,25 +193,25 @@ export function renderSeriesHandoverPending(p: NotificationPayload): RenderedEma
     greeting: greet(d.holderName),
     paragraphs: [`${someone(d.recipientName)} a accepté de reprendre ton créneau ${slot(d)} de ${d.eventTitle}.`, wait],
     list: { title: list.title(d.days.length), items: list.items },
-    after: ["Tu recevras un email dès que l'organisation aura décidé."],
+    after: ["Tu recevras un email dès que la décision sera prise."],
     link: personal(d),
   })
 }
 
-const ENDED_FOR_HOLDER: Record<HandoverEndOutcome, (who: string) => string> = {
+const ENDED_FOR_HOLDER: Record<HandoverEndOutcome, (who: string, team: string) => string> = {
   withdrawn: () => "Tu as retiré ta proposition.",
   refused: (who) => `${who} a refusé de reprendre ton créneau.`,
   expired: (who) => `${who} n'a pas répondu à temps.`,
-  approval_expired: () => "L'organisation n'a pas décidé à temps : la passation n'a pas eu lieu.",
-  declined: () => "L'organisation n'a pas validé la passation.",
+  approval_expired: () => "La passation n'a pas été validée à temps : elle n'a pas eu lieu.",
+  declined: (_who, team) => `La passation n'a pas été validée par ${team}.`,
   impossible: () => "La passation n'a pas pu se faire.",
 }
-const ENDED_FOR_RECIPIENT: Record<HandoverEndOutcome, (holder: string) => string> = {
+const ENDED_FOR_RECIPIENT: Record<HandoverEndOutcome, (holder: string, team: string) => string> = {
   withdrawn: (holder) => `${holder} a retiré sa proposition : le lien reçu ne fonctionne plus.`,
   refused: () => "Tu as refusé la proposition.",
   expired: () => "Le délai pour répondre est passé.",
-  approval_expired: () => "L'organisation n'a pas décidé à temps : la passation n'a pas eu lieu.",
-  declined: () => "L'organisation n'a pas validé la passation.",
+  approval_expired: () => "La passation n'a pas été validée à temps : elle n'a pas eu lieu.",
+  declined: (_who, team) => `La passation n'a pas été validée par ${team}.`,
   impossible: () => "La passation n'a pas pu se faire.",
 }
 
@@ -223,13 +223,13 @@ export function renderSeriesHandoverEnded(p: NotificationPayload): RenderedEmail
     return outcomeEmail({
       subject: `Passation annulée : ${d.eventTitle}`,
       greeting: greet(d.recipientName),
-      paragraphs: [`${ENDED_FOR_RECIPIENT[d.outcome](d.holderName)} Tu n'es pas inscrit·e au créneau ${slot(d)} de ${d.eventTitle}.`, ...reason],
+      paragraphs: [`${ENDED_FOR_RECIPIENT[d.outcome](d.holderName, teamName(d))} Tu n'es pas inscrit·e au créneau ${slot(d)} de ${d.eventTitle}.`, ...reason],
     })
   }
   return outcomeEmail({
     subject: `Passation annulée : ${d.eventTitle}`,
     greeting: greet(d.holderName),
-    paragraphs: [`${ENDED_FOR_HOLDER[d.outcome](someone(d.recipientName))} Tu restes inscrit·e à toutes les dates du créneau ${slot(d)} de ${d.eventTitle}.`, ...reason, "Pour proposer le créneau à quelqu'un d'autre, ouvre ta page personnelle."],
+    paragraphs: [`${ENDED_FOR_HOLDER[d.outcome](someone(d.recipientName), teamName(d))} Tu restes inscrit·e à toutes les dates du créneau ${slot(d)} de ${d.eventTitle}.`, ...reason, "Pour proposer le créneau à quelqu'un d'autre, ouvre ta page personnelle."],
     link: personal(d),
   })
 }

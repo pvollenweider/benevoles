@@ -91,13 +91,13 @@ describe("renderRegistrationWithdrawn", () => {
 
   it("lists six withdrawals in one email, oldest first, none left out", () => {
     const items = Array.from({ length: 6 }, (_, i) => ({ key: `r${i}`, value: parts(i % 2 ? "waiting" : "active", `Bar ${i}`, new Date(now.getTime() + i * 3000)).item }))
-    const email = render({ kind: "registration_withdrawn", recipient, data: { volunteerName: "Chloé Roy", eventTitle: "Fête", items } })
+    const email = render({ kind: "registration_withdrawn", recipient, data: { volunteerName: "Chloé Roy", eventTitle: "Fête", organizationName: "Les Amis du Parc", items } })
     expect(email.subject).toBe("6 retraits effectués depuis ton lien personnel : Fête")
     const lines = email.text.split("\n").filter((l) => l.startsWith("- "))
     expect(lines).toHaveLength(6)
     expect(lines.map((l) => l.match(/Bar \d/)?.[0])).toEqual(["Bar 0", "Bar 1", "Bar 2", "Bar 3", "Bar 4", "Bar 5"])
     expect(lines[1]).toMatch(/^- Tu as quitté la liste d'attente, le 9 octobre à 14:05 : /)
-    expect(email.text).toContain("Ce n'était pas toi ? Réponds à cet email pour prévenir l'organisation.")
+    expect(email.text).toContain("Ce n'était pas toi ? Réponds à cet email pour prévenir Les Amis du Parc.")
     // No link in the email (#809): the one used may be in someone else's hands.
     expect(email.html).not.toMatch(/\/my\//)
   })

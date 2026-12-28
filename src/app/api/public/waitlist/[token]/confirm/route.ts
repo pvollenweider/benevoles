@@ -35,7 +35,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ token:
     include: {
       volunteer: true,
       shift: true,
-      event: { include: { organization: { select: { slug: true, ...ORG_LIFECYCLE_SELECT } } } },
+      event: { include: { organization: { select: { name: true, slug: true, ...ORG_LIFECYCLE_SELECT } } } },
     },
   })
 
@@ -141,7 +141,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ token:
           shifts: [{ ...shiftWords, ...pickShiftInfo(reg.shift, reg.event) }],
           editToken: token,
           orgSlug: reg.event.organization.slug,
-          cancelNotice: cancelPolicySentence(reg.event),
+          cancelNotice: cancelPolicySentence(reg.event, reg.event.organization.name),
         },
       }], tx)
     })

@@ -60,23 +60,24 @@ function createTransport() {
 }
 
 /**
- * Reply-to and logo (#300) of an organization, looked up per send; the outbox worker sends a
+ * Name, reply-to and logo (#300) of an organization, looked up per send; the outbox worker sends a
  * handful per run. The logo's metadata only, never its bytes: the email links to its image.
  */
-async function orgEmailContext(organizationId: string): Promise<{ replyTo: string | null; brand: EmailBrand | null }> {
+async function orgEmailContext(organizationId: string): Promise<{ name: string | null; replyTo: string | null; brand: EmailBrand | null }> {
   try {
     const org = await prisma.organization.findUnique({
       where: { id: organizationId },
       select: { name: true, slug: true, active: true, replyToEmail: true, logo: ORG_LOGO_SELECT },
     })
-    if (!org) return { replyTo: null, brand: null }
+    if (!org) return { name: null, replyTo: null, brand: null }
     const logo = org.active ? orgLogoOf(organizationId, org.logo) : null
     return {
+      name: org.name,
       replyTo: org.replyToEmail?.trim() || null,
       brand: logo ? { organizationName: org.name, logo, baseUrl: orgBaseUrl(org.slug) } : null,
     }
   } catch {
-    return { replyTo: null, brand: null }
+    return { name: null, replyTo: null, brand: null }
   }
 }
 
@@ -94,7 +95,9 @@ export const emailChannel: { send: Send } = {
     // Pages attached to a shift's poste (#1324) are read now, not when the email was queued: a
     // page deleted since then leaves no dead link. A read failure never blocks the email.
     const prepared = await withReadBeforeShiftPages(payload).catch(() => payload)
-    const { subject, html, text } = render(prepared, org?.brand)
+    // Every email can name the association (templates/shared.ts, teamName), rows queued earlier too.
+    const named = org?.name && !prepared.data.organizationName ? { ...prepared, data: { ...prepared.data, organizationName: org.name } } : prepared
+    const { subject, html, text } = render(named, org?.brand)
     const from = env.EMAIL_FROM ?? `${siteName()} <notifications@${siteDomain()}>`
     // The organization's own reply-to when it set one (#381), else the platform's.
     const replyTo = org?.replyTo ?? env.EMAIL_REPLY_TO ?? undefined

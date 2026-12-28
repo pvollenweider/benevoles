@@ -212,7 +212,7 @@ describe("buildCustomReminderPayload", () => {
       cancelNotice: string
       cancelClosed: boolean
     }
-    expect(data.cancelNotice).toContain("Passé ce délai, préviens l'organisation.")
+    expect(data.cancelNotice).toContain("Passé ce délai, préviens Association du village.")
     expect(data.cancelClosed).toBe(false)
   })
 

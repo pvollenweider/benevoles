@@ -120,9 +120,9 @@ export function cancelDeadlineLabel(s: CancelDeadlineSetting | null | undefined)
 }
 
 /** The rule in one sentence for the confirmation email; null when it is the default (until the start). */
-export function cancelPolicySentence(s: CancelDeadlineSetting | null | undefined): string | null {
+export function cancelPolicySentence(s: CancelDeadlineSetting | null | undefined, organizationName?: string | null): string | null {
   const label = cancelDeadlineLabel(s)
-  return label ? `Tu peux annuler toi-même jusqu'à ${label} avant le début de chaque créneau. Passé ce délai, préviens l'organisation.` : null
+  return label ? `Tu peux annuler toi-même jusqu'à ${label} avant le début de chaque créneau. Passé ce délai, préviens ${organizationName?.trim() || "l'équipe"}.` : null
 }
 
 /** « samedi 4 juillet à 08:00 », in the organisation's zone. */
@@ -180,12 +180,13 @@ export function cancelRefusedError(reason: SelfCancelReason): string {
  * The cancellation line of an automatic reminder, for the group's first shift; null without an
  * earlier deadline. Says the date while it is ahead, and who to tell once it has passed.
  */
-export function reminderCancelNotice(shift: ShiftWhen, setting: CancelDeadlineSetting | null | undefined, timeZone: string, now: Date): string | null {
+export function reminderCancelNotice(shift: ShiftWhen, setting: CancelDeadlineSetting | null | undefined, timeZone: string, now: Date, organizationName?: string | null): string | null {
+  const team = organizationName?.trim() || "l'équipe"
   if (!hasEarlierDeadline(setting)) return null
   const deadline = selfCancelDeadline(shift, setting, timeZone)
   return now.getTime() < deadline.getTime()
-    ? `${cancelUntilText(deadline, timeZone)} Passé ce délai, préviens l'organisation.`
-    : "Le délai pour annuler toi-même est passé : en cas d'empêchement, préviens directement l'organisation."
+    ? `${cancelUntilText(deadline, timeZone)} Passé ce délai, préviens ${team}.`
+    : `Le délai pour annuler toi-même est passé : en cas d'empêchement, préviens directement ${team}.`
 }
 
 // ── Settings form and API ───────────────────────────────────────────────────

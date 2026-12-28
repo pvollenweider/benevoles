@@ -51,6 +51,13 @@ describe("signupAbsenceNotice (#1923)", () => {
     expect(signupAbsenceParagraphs({ held: [], waiting: [] })).toEqual([])
   })
 
+  it("names the association in an email", () => {
+    const text = flat(signupAbsenceNotice("active", [{ ...away, days: ["2031-03-04"] }], "Les Amis du Parc")!)
+    expect(text).toContain("retire-toi ou préviens Les Amis du Parc.")
+    expect(text).toContain("ta page pour toutes tes inscriptions chez Les Amis du Parc.")
+    expect(text).not.toContain("organisation")
+  })
+
   it("says nothing when no day is concerned", () => {
     expect(signupAbsenceNotice("active", [])).toBeNull()
   })

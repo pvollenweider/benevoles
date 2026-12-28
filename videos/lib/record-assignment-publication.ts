@@ -70,7 +70,7 @@ export const PB_EXPECTED = {
   source: "Affectation publiée",
   emailSubject: "Tu es inscrit·e : Rencontres du Val d'Orsel",
   /** The organiser who published signs the email: the seed's owner, Colette. */
-  emailLead: (firstName: string, count: number) => `${fullNameOf("Colette")}, de Association des Rencontres du Val d'Orsel, t'a inscrit·e à Rencontres du Val d'Orsel, sur ${count} créneaux :`,
+  emailLead: (firstName: string, count: number) => `Tu as été inscrit·e à Rencontres du Val d'Orsel, sur ${count} créneaux, par ${fullNameOf("Colette")} (Association des Rencontres du Val d'Orsel) :`,
   emailButton: "Mes inscriptions",
   emailScope: ORG_EMAIL_SCOPE_SENTENCE("Association des Rencontres du Val d'Orsel"),
   emailUnwanted: "Un créneau ne te convient pas ? Annule-le depuis ta page « Mes inscriptions », ou réponds à cet email.",

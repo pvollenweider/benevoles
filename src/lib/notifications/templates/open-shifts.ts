@@ -54,8 +54,8 @@ export function renderOpenShifts(p: NotificationPayload): RenderedEmail {
   const lines = d.shifts.map(openShiftLine)
   const several = d.shifts.length > 1
   const intro = several
-    ? `Il reste des places sur quelques créneaux de ${d.eventTitle}, et ${d.organizationName} a pensé à toi. Si l'un d'eux te convient, inscris-toi avec le lien ci-dessous.`
-    : `Il reste des places sur un créneau de ${d.eventTitle}, et ${d.organizationName} a pensé à toi. S'il te convient, inscris-toi avec le lien ci-dessous.`
+    ? `Il reste des places sur quelques créneaux de ${d.eventTitle}, et nous avons pensé à toi. Si l'un d'eux te convient, inscris-toi avec le lien ci-dessous.`
+    : `Il reste des places sur un créneau de ${d.eventTitle}, et nous avons pensé à toi. S'il te convient, inscris-toi avec le lien ci-dessous.`
   const note = d.note?.trim()
 
   const text = [

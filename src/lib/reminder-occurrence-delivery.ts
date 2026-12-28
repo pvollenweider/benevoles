@@ -148,7 +148,7 @@ export function buildCustomReminderPayload(input: {
       editToken: registrationToken.reveal(first),
       hoursUntil: Math.max(0, Math.round((group.earliestStart.getTime() - now.getTime()) / 3_600_000)),
       ruleHours: reminderRuleHours(rule) ?? 0,
-      cancelNotice: reminderCancelNotice(first.shift, event, timeZone, now),
+      cancelNotice: reminderCancelNotice(first.shift, event, timeZone, now, event.organization.name),
       cancelClosed: hasEarlierDeadline(event) && now >= selfCancelDeadline(first.shift, event, timeZone),
     },
   }

@@ -30,7 +30,7 @@ const event = {
   id: "ev1",
   title: "Fête du village",
   organizationId: "org1",
-  organization: { slug: "village" },
+  organization: { name: "Club", slug: "village" },
   confirmationMessage: "Merci !",
   latitude: 46.5,
   longitude: 6.6,

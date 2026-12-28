@@ -7,7 +7,7 @@
  */
 
 import type { NotificationPayload } from "../types"
-import { availabilityPageUrl, escapeHtml, btn, wrap, type RenderedEmail } from "./shared"
+import { availabilityPageUrl, escapeHtml, btn, wrap, teamName, type RenderedEmail } from "./shared"
 import { AVAILABILITY_LINK_LABEL } from "@/lib/event-availability-text"
 
 export type AvailabilityRequestData = {
@@ -30,10 +30,10 @@ export function renderAvailabilityRequest(p: NotificationPayload): RenderedEmail
   const subject = d.reminder ? `[${d.organizationName}] Rappel : tes disponibilités pour ${d.eventTitle}` : `[${d.organizationName}] Tes disponibilités pour ${d.eventTitle}`
   const lead = d.reminder
     ? `Petit rappel : nous n'avons pas encore tes disponibilités pour ${d.eventTitle}, ${d.datesLabel}.`
-    : `Pour préparer ${d.eventTitle}, ${d.datesLabel}, ${d.organizationName} aimerait savoir quand tu es libre.`
+    : `Nous préparons ${d.eventTitle}, ${d.datesLabel}. Quand es-tu libre\u00a0?`
   const how = "Pour chaque date, indique les heures où tu es libre (un horaire du soir peut finir le lendemain matin) ou « pas disponible ». Pas besoin de compte : le lien suffit."
   const deadline = d.deadlineLabel ? `Merci de répondre avant le ${d.deadlineLabel}. Tu peux changer tes réponses jusque-là.` : "Tu peux changer tes réponses à tout moment."
-  const notice = "Ce lien personnel permet de voir et modifier tes disponibilités. Seule l'organisation voit tes réponses."
+  const notice = `Ce lien personnel permet de voir et modifier tes disponibilités. Tes réponses restent entre toi et ${teamName(d)}.`
   const text = [
     `Bonjour ${d.firstName},`,
     ``,

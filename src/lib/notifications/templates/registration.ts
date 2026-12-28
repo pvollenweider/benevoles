@@ -15,7 +15,7 @@ import { digestItems } from "../digest-items"
 import { eventPublicUrl } from "@/lib/urls"
 import { clockTime } from "../../gantt-utils"
 import { shiftInfoText, withReadBeforeOnce, type ShiftInfo } from "../../shift-info"
-import { myPageUrl, docUrl, escapeHtml, shiftInfoHtml, btn, wrap, orgLinkInEmail, orgLinkScopeHtml, ORG_LINK_BUTTON_LABEL, type RenderedEmail } from "./shared"
+import { myPageUrl, docUrl, escapeHtml, shiftInfoHtml, btn, wrap, orgLinkInEmail, orgLinkScopeHtml, ORG_LINK_BUTTON_LABEL, signature, teamName, type RenderedEmail } from "./shared"
 import { SECTION_DOC_LINKS } from "@/lib/help-links"
 
 /** « samedi 10 octobre » from the « 10/10/2026 » the senders format, for {date} mid-sentence; as given otherwise. */
@@ -121,8 +121,10 @@ export function renderRegistrationRequested(p: NotificationPayload): RenderedEma
     editToken: string
     orgSlug?: string
     absenceNotice?: string
+    organizationName?: string
   }
   const editUrl = myPageUrl(d.orgSlug, d.editToken)
+  const sign = signature(d, "Merci !")
   const firstName = d.volunteerName.split(" ")[0]
   const many = d.shifts.length > 1
   const subject = `Demande reçue — ${d.eventTitle}`
@@ -135,10 +137,12 @@ export function renderRegistrationRequested(p: NotificationPayload): RenderedEma
     ...d.shifts.map((s) => `  • ${s.label} · ${s.date} · ${clockTime(s.startTime)}–${clockTime(s.endTime)}`),
     ``,
     ...(d.absenceNotice ? [`${ABSENCE_NOTICE_PREFIX}${d.absenceNotice}`, ``] : []),
-    `La place t'est réservée le temps que l'organisation réponde. Tu recevras un email avec sa réponse.`,
+    `La place t'est réservée en attendant la réponse, que tu recevras par email.`,
     ``,
     `Pour suivre ou annuler ta demande :`,
     editUrl,
+    ``,
+    ...sign.text,
   ].join("\n")
 
   const html = wrap(`
@@ -152,9 +156,10 @@ export function renderRegistrationRequested(p: NotificationPayload): RenderedEma
         </div>`).join("")}
     </div>${d.absenceNotice ? `
     ${absenceNoticeHtml(d.absenceNotice)}` : ""}
-    <p style="color:#555;margin-top:1em">La place t'est réservée le temps que l'organisation réponde. Tu recevras un email avec sa réponse.</p>
+    <p style="color:#555;margin-top:1em">La place t'est réservée en attendant la réponse, que tu recevras par email.</p>
     <p style="margin-top:1.5em">${btn(editUrl, "Suivre ma demande")}</p>
-  `, `Demande reçue : l'organisation va te répondre.`)
+    ${sign.html}
+  `, `Demande reçue : tu auras la réponse par email.`)
 
   return { subject, html, text }
 }
@@ -167,8 +172,10 @@ export function renderRegistrationRefused(p: NotificationPayload): RenderedEmail
     note?: string | null
     orgSlug: string
     eventSlug: string
+    organizationName?: string
   }
   const eventUrl = eventPublicUrl(d.orgSlug, d.eventSlug)
+  const sign = signature(d, "Merci pour ton envie de donner un coup de main !")
   const firstName = d.volunteerName.split(" ")[0]
   const note = d.note?.trim()
   const subject = `Ta demande pour ${d.eventTitle}`
@@ -177,23 +184,23 @@ export function renderRegistrationRefused(p: NotificationPayload): RenderedEmail
   const text = [
     `Hello ${firstName},`,
     ``,
-    `Merci pour ta demande pour le créneau "${d.shiftLabel}" de ${d.eventTitle}. L'organisation ne peut pas la retenir cette fois-ci.`,
-    ...(note ? [``, `Message de l'organisation :`, note] : []),
+    `Merci pour ta demande pour le créneau "${d.shiftLabel}" de ${d.eventTitle}. Elle n'a pas pu être retenue cette fois-ci.`,
+    ...(note ? [``, `Un mot pour toi :`, note] : []),
     ``,
     `D'autres créneaux sont peut-être ouverts :`,
     eventUrl,
     ``,
-    `Merci pour ton envie de donner un coup de main !`,
+    ...sign.text,
   ].join("\n")
 
   const html = wrap(`
     <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(firstName)},</h2>
-    <p style="color:#555">Merci pour ta demande pour le créneau <strong>${escapeHtml(d.shiftLabel)}</strong> de <strong>${escapeHtml(d.eventTitle)}</strong>. L'organisation ne peut pas la retenir cette fois-ci.</p>
-    ${note ? `<div style="background:#f9fafb;border-radius:8px;padding:14px 16px;margin-top:1em;font-size:0.9em;color:#333;white-space:pre-wrap"><strong>Message de l'organisation :</strong><br>${escapeHtml(note)}</div>` : ""}
+    <p style="color:#555">Merci pour ta demande pour le créneau <strong>${escapeHtml(d.shiftLabel)}</strong> de <strong>${escapeHtml(d.eventTitle)}</strong>. Elle n'a pas pu être retenue cette fois-ci.</p>
+    ${note ? `<div style="background:#f9fafb;border-radius:8px;padding:14px 16px;margin-top:1em;font-size:0.9em;color:#333;white-space:pre-wrap"><strong>Un mot pour toi :</strong><br>${escapeHtml(note)}</div>` : ""}
     <p style="color:#555;margin-top:1em">D'autres créneaux sont peut-être ouverts :</p>
     <p style="margin-top:1.5em">${btn(eventUrl, "Voir les créneaux")}</p>
-    <p style="color:#666;font-size:0.85em;margin-top:2em">Merci pour ton envie de donner un coup de main !</p>
-  `, `L'organisation ne peut pas retenir ta demande cette fois-ci.`)
+    ${sign.html}
+  `, `Ta demande n'a pas pu être retenue cette fois-ci.`)
 
   return { subject, html, text }
 }
@@ -222,7 +229,7 @@ export function renderRegistrationRemoved(p: NotificationPayload): RenderedEmail
   const firstName = d.volunteerName.split(" ")[0]
   const lines = d.shifts.map((s) => spokenShift(s))
   const several = lines.length > 1
-  const intro = `L'organisation de ${d.eventTitle} a annulé ton inscription ${several ? "à ces créneaux" : "à ce créneau"} :`
+  const intro = `Ton inscription ${several ? "à ces créneaux" : "à ce créneau"} pour ${d.eventTitle} a été annulée par ${teamName(d)} :`
   const org = orgLinkInEmail(d)
   const linkUrl = org?.url ?? (d.editToken ? myPageUrl(d.orgSlug, d.editToken) : eventPublicUrl(d.orgSlug, d.eventSlug))
   const next = org
@@ -247,7 +254,7 @@ export function renderRegistrationRemoved(p: NotificationPayload): RenderedEmail
 
   const html = wrap(`
     <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(firstName)},</h2>
-    <p style="color:#555">L'organisation de <strong>${escapeHtml(d.eventTitle)}</strong> a annulé ton inscription ${several ? "à ces créneaux" : "à ce créneau"} :</p>
+    <p style="color:#555">Ton inscription ${several ? "à ces créneaux" : "à ce créneau"} pour <strong>${escapeHtml(d.eventTitle)}</strong> a été annulée par ${escapeHtml(teamName(d))} :</p>
     <ul style="color:#333;padding-left:1.25em;margin:0.5em 0 1em">${lines.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>
     <p style="color:#555">${escapeHtml(next)}</p>
     <p style="margin-top:1.5em">${btn(linkUrl, org ? ORG_LINK_BUTTON_LABEL : d.editToken ? "Gérer mes inscriptions" : "Voir les créneaux")}</p>${org ? orgLinkScopeHtml(org) : ""}
@@ -273,9 +280,9 @@ type Withdrawn = { what: string; when: string; shift: WithdrawnShift }
 export function renderRegistrationWithdrawn(p: NotificationPayload): RenderedEmail {
   const data = p.data as Record<string, unknown>
   const items = digestItems<Withdrawn>(data)
-  const base = data as { volunteerName: string; eventTitle: string }
+  const base = data as { volunteerName: string; eventTitle: string; organizationName?: string }
   const firstName = base.volunteerName.split(" ")[0]
-  const notYou = "Ce n'était pas toi ? Réponds à cet email pour prévenir l'organisation."
+  const notYou = `Ce n'était pas toi ? Réponds à cet email pour prévenir ${teamName(base)}.`
 
   if (items.length <= 1) {
     const d = items[0]
@@ -339,10 +346,10 @@ export function renderRegistrationRestored(p: NotificationPayload): RenderedEmai
   }
   const firstName = d.volunteerName.split(" ")[0]
   const line = spokenShift(d.shift)
-  const renewed = "Ton lien personnel a été renouvelé : l'ancien ne fonctionne plus. Garde celui de cet email pour toi."
+  const renewed = "Ton lien personnel a été renouvelé : l'ancien ne fonctionne plus. Utilise maintenant celui de cet email."
   const what = d.status === "requested"
-    ? `L'organisation de ${d.eventTitle} a rétabli ta demande d'inscription, qui attend sa réponse :`
-    : `L'organisation de ${d.eventTitle} a rétabli ton inscription :`
+    ? `Ta demande d'inscription pour ${d.eventTitle} a été rétablie par ${teamName(d)}. Elle attend une réponse :`
+    : `Ton inscription pour ${d.eventTitle} a été rétablie par ${teamName(d)} :`
   const org = orgLinkInEmail(d)
   const linkUrl = org?.url ?? myPageUrl(d.orgSlug, d.editToken)
   const subject = `${d.status === "requested" ? "Demande rétablie" : "Inscription rétablie"} : ${d.eventTitle}`
@@ -407,8 +414,9 @@ export function renderRegistrationAddedByOrganizer(p: NotificationPayload): Rend
       : "Une absence est notée pour toi ce jour-là. Si tu ne peux pas venir, annule ce créneau ou réponds à cet email."
     : null
   const several = lines.length > 1
-  const who = d.organizerName ? `${d.organizerName}, de ${d.organizationName},` : `L'organisation ${d.organizationName}`
-  const what = `${who} t'a inscrit·e à ${d.eventTitle}${several ? `, sur ${lines.length} créneaux` : ""} :`
+  const where = several ? `, sur ${lines.length} créneaux,` : ""
+  const who = d.organizerName ? `${d.organizerName} (${teamName(d)})` : teamName(d)
+  const what = `Tu as été inscrit·e à ${d.eventTitle}${where} par ${who} :`
   const org = orgLinkInEmail(d)
   const linkUrl = org?.url ?? myPageUrl(d.orgSlug, d.editToken)
   const subject = `Tu es inscrit·e : ${d.eventTitle}`

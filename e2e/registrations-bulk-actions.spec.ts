@@ -76,7 +76,7 @@ test("selecting all visible rows and bulk-cancelling removes them all", async ({
   for (let i = 0; i < 3; i++) {
     const query = `to:e2e-bulk-${stamp}-${i}@example.com subject:"Inscription annulée"`
     const mail = await waitForMessage(query)
-    expect(await getMessageText(mail.ID)).toContain("a annulé ton inscription à ce créneau")
+    expect(await getMessageText(mail.ID)).toContain("a été annulée par")
     expect(await searchMessages(query)).toHaveLength(1)
   }
 })

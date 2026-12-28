@@ -48,6 +48,26 @@ export function orgLinkInEmail(data: {
   return { url: orgPersonalPageUrl(data.orgSlug, data.orgToken), scope: ORG_EMAIL_SCOPE_SENTENCE(data.organizationName) }
 }
 
+/**
+ * The association's own name for a sentence, never « l'organisation »: volunteers know the club or
+ * the cause, not an « organisation ». Only after « par » or as an object (« préviens Les Amis du
+ * Parc »): after « de » or « à » a name in « Le » or « Les » would need a contraction, and as a
+ * subject a plural name would need another verb. The email channel adds the name to every payload
+ * of an organisation; « l'équipe » is for a payload without one.
+ */
+export function teamName(data: { organizationName?: string | null }): string {
+  return data.organizationName?.trim() || "l'équipe"
+}
+
+/** The closing line signed by the association, when its name is known. */
+export function signature(data: { organizationName?: string | null }, thanks: string): { text: string[]; html: string } {
+  const name = data.organizationName?.trim()
+  return {
+    text: name ? [thanks, name] : [thanks],
+    html: `<p style="color:#666;font-size:0.85em;margin-top:2em">${escapeHtml(thanks)}${name ? `<br><strong>${escapeHtml(name)}</strong>` : ""}</p>`,
+  }
+}
+
 /** The short scope sentence under the « Mes inscriptions » button. */
 export function orgLinkScopeHtml(link: OrgLinkInEmail): string {
   return `<p style="color:#666;font-size:0.85em;margin-top:0.5em">${escapeHtml(link.scope)}</p>`

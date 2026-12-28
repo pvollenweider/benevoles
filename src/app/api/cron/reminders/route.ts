@@ -216,7 +216,7 @@ async function run(req: Request) {
             ...(recipient.orgToken ? { orgToken: recipient.orgToken } : {}),
             hoursUntil: Math.max(0, Math.round((group.earliestStart.getTime() - now.getTime()) / (3600 * 1000))),
             // The event's earlier self-cancellation deadline (#946), for the group's first shift.
-            cancelNotice: reminderCancelNotice(first.shift, first.event, orgTimeZone(first.event.organization), now),
+            cancelNotice: reminderCancelNotice(first.shift, first.event, orgTimeZone(first.event.organization), now, first.event.organization.name),
             cancelClosed: hasEarlierDeadline(first.event) && now >= selfCancelDeadline(first.shift, first.event, orgTimeZone(first.event.organization)),
           },
         })

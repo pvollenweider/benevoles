@@ -17,7 +17,7 @@ type Mail = { ID: string; Subject: string; To: { Address: string }[] }
 export async function recordOrgRegistrations({ page, mailbox, scene, tap }: Options) {
   const [first, second] = fixture.events
   const origin = `https://${fixture.slug}.benevol.app`
-  const scope = `Ce lien personnel permet de voir, modifier et annuler toutes tes inscriptions auprès de ${fixture.name}.`
+  const scope = `Ce lien personnel permet de voir, modifier et annuler toutes tes inscriptions chez ${fixture.name}.`
   const personalHeading = page.getByRole("heading", { name: "Toutes mes inscriptions", exact: true })
   const list = page.getByRole("region", { name: "Tous tes créneaux à venir" })
 
