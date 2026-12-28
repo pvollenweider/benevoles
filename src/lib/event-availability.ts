@@ -216,7 +216,11 @@ export function checkAnswerSet(days: readonly ResolvedDay[], eventDates: readonl
   return { ok: true, value: [...days].sort((a, b) => a.date.localeCompare(b.date)) }
 }
 
-/** Resolves a submission and checks it against what stays stored for the other dates. */
+/**
+ * Resolves a submission and checks it against what stays stored for the other dates. A stored date
+ * that left the event since (its dates were shortened) is on no page any more: it stays stored, but
+ * must not refuse what the person sends for the dates that remain.
+ */
 export function applySubmission(submitted: readonly DayAnswerInput[], storedOthers: readonly ResolvedDay[], eventDates: readonly string[], timeZone: string, voice?: Voice): AvailabilityCheck<{ submitted: ResolvedDay[]; all: ResolvedDay[] }> {
   const resolved: ResolvedDay[] = []
   for (const day of submitted) {
@@ -225,7 +229,8 @@ export function applySubmission(submitted: readonly DayAnswerInput[], storedOthe
     resolved.push(r.value)
   }
   const submittedDates = new Set(resolved.map((d) => d.date))
-  const check = checkAnswerSet([...storedOthers.filter((d) => !submittedDates.has(d.date)), ...resolved], eventDates, voice)
+  const inEvent = new Set(eventDates)
+  const check = checkAnswerSet([...storedOthers.filter((d) => inEvent.has(d.date) && !submittedDates.has(d.date)), ...resolved], eventDates, voice)
   if (!check.ok) return check
   return { ok: true, value: { submitted: resolved, all: check.value } }
 }

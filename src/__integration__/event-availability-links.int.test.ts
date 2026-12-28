@@ -213,7 +213,7 @@ describe.skipIf(!url)("availability links (#1146)", () => {
       const dead = await linkGet("abcdefghijklmnopqrstuvwx")
       expect(dead.status).toBe(404)
       const body = await dead.json()
-      expect(body).toEqual({ error: "Lien introuvable ou plus valable.", organizationName: `Comité ${tag}` })
+      expect(body).toEqual({ code: "not_found", error: "Lien introuvable ou plus valable.", organizationName: `Comité ${tag}` })
       expect((await (await linkGet(await tokenOf(alice))).json()).contactEmail).toBe(`${tag}-contact@example.org`)
     } finally {
       site.slug = null

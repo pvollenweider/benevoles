@@ -157,6 +157,13 @@ describe("applySubmission", () => {
     const r = applySubmission([{ date: "2026-07-10", ranges: [{ start: "20:00", end: "03:00" }] }], stored, dates, TZ)
     expect(r.ok).toBe(false)
   })
+  it("ignores what is stored for a date that left the event, still refuses to submit one", () => {
+    const stored = [resolved("2026-07-09", [["20:00", "03:00"]]), resolved("2026-07-13", [])]
+    const day = (date: string) => ({ date, ranges: [{ start: "01:00", end: "05:00" }] })
+    const r = applySubmission([day("2026-07-10")], stored, dates, TZ)
+    expect(r.ok && r.value.all.map((d) => d.date)).toEqual(["2026-07-10"])
+    expect(applySubmission([day("2026-07-13")], stored, dates, TZ)).toMatchObject({ ok: false, refusal: { code: "outside_event", details: { date: "2026-07-13" } } })
+  })
   it("is not fooled by a stored range of a date being replaced", () => {
     const stored = [resolved("2026-07-11", [["01:00", "05:00"]])]
     const r = applySubmission([{ date: "2026-07-10", ranges: [{ start: "20:00", end: "03:00" }] }, { date: "2026-07-11", ranges: [] }], stored, dates, TZ)

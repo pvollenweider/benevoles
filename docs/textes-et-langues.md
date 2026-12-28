@@ -17,7 +17,7 @@ Bibliothèque : `next-intl` pour les pages, `use-intl/core` (la même, sans Reac
 - Pluriels : `{count, plural, =0 {aucune place} one {# place} other {# places}}`.
 - « tu » pour les bénévoles, « vous » pour les organisateurs : jamais dans le même fichier.
 - Dates et heures : une valeur préparée par `src/i18n/format.ts`, les mots autour dans le catalogue.
-- Une route qui refuse une demande d'une page convertie renvoie un `code` stable en plus de `error` ; la page affiche son propre texte pour ce code (`src/i18n/refusal.ts`), et la phrase française du serveur, marquée comme telle, pour un code inconnu. Si le refus dépend de valeurs (date, heures), la route les envoie dans `details`, sans les mettre en mots (modèle : `src/app/disponibilites/[token]/refusal-text.ts`).
+- Une route qui refuse une demande d'une page convertie renvoie un `code` stable en plus de `error` ; la page affiche son propre texte pour ce code (`src/i18n/refusal.ts`), et la phrase française du serveur, marquée comme telle, pour un code inconnu. Si le refus dépend de valeurs (date, heures), la route les envoie dans `details`, sans les mettre en mots (modèle : `src/app/disponibilites/[token]/refusal-text.ts`, qui dans une autre langue remplace la phrase d'un code inconnu par une phrase générale traduite).
 - Email en HTML : échapper chaque valeur (`escapeHtml`) avant de la passer au message.
 
 ## Convertir une page ou un email

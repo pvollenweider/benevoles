@@ -80,7 +80,7 @@ export default function AvailabilityEditor({ idPrefix, dates, initialDays, submi
   function showErrors(list: { message: string; at: AvailabilityErrorAt }[], server = false) {
     const onFields: FieldErrors = list.flatMap((e) => {
       const id = errorFieldId(e.at)
-      // A date that left the event since the page was opened has no field: said in the alert below.
+      // An error whose field is not on the page is said in the alert below, never lost.
       return id && document.getElementById(id) ? [{ id, date: e.at.date, message: e.message, server }] : []
     })
     const many = onFields.length >= 2

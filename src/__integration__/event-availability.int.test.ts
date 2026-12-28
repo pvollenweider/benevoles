@@ -80,6 +80,16 @@ describe.skipIf(!url)("dated availability (#1146)", () => {
     expect(stored?.days.map((d) => d.date)).toEqual(["2030-07-11"])
   })
 
+  it("still saves after the event lost a date the person had answered", async () => {
+    const v = await member()
+    const shorter = await prisma.event.create({
+      data: { organizationId: orgId, slug: `shorter-${tag}`, title: "Raccourci", startDate: new Date("2030-07-10"), endDate: new Date("2030-07-12"), availabilityEnabled: true, availabilityTimeZone: TZ },
+    })
+    await save(v.id, [{ date: "2030-07-10", ranges: [] }, { date: "2030-07-12", ranges: [range("08:00", "12:00")] }], shorter.id)
+    await prisma.event.update({ where: { id: shorter.id }, data: { endDate: new Date("2030-07-11") } })
+    expect(await save(v.id, [{ date: "2030-07-10", ranges: [range("14:00", "18:00")] }], shorter.id)).toMatchObject({ ok: true, revision: 2 })
+  })
+
   it("refuses an event that does not collect availability, or whose zone is unknown (fail closed)", async () => {
     const v = await member()
     const off = await prisma.event.create({ data: { organizationId: orgId, slug: `off-${tag}`, title: "Off", startDate: new Date("2030-07-10"), endDate: new Date("2030-07-10") } })

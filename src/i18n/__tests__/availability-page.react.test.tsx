@@ -49,7 +49,7 @@ function show(locale: AppLocale, ...replies: Reply[]) {
   document.title = ""
   return render(<MyAvailabilityPage />, { wrapper: textsIn(locale) }).container
 }
-const press = (name: string, at = 0) => fireEvent.click(screen.getAllByRole("button", { name })[at])
+const press = (name: string | RegExp, at = 0) => fireEvent.click(screen.getAllByRole("button", { name })[at])
 const choose = (name: string, at: number) => fireEvent.click(screen.getAllByLabelText(name)[at])
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
@@ -94,11 +94,11 @@ describe("« Mes disponibilités », outside the catalogue", () => {
     fireEvent.change(end, { target: { value: "03:00" } })
     expect(screen.getByText("[Fin : se termine le lendemain, dimanche 29 mars]")).toBeTruthy()
     press("[Reprendre les horaires du samedi 28 mars]")
-    for (let i = 0; i < 5; i++) press("[Ajouter un autre horaire le samedi 28 mars]")
+    for (let i = 0; i < 5; i++) press(/^\[Ajouter un autre horaire/)
     await waitFor(() => expect(screen.getByText("[Horaire 6 ajouté le samedi 28 mars.]")).toBeTruthy())
     expect(screen.getByText("[6 horaires au plus par date.]")).toBeTruthy()
     nothingLeftOut()
-    press("[Retirer cet horaire (horaire 2, samedi 28 mars)]")
+    press(/^\[Retirer cet horaire/, 1)
     await waitFor(() => expect(screen.getByText("[Horaire 2 du samedi 28 mars retiré.]")).toBeTruthy())
     choose("[Pas disponible]", 1)
     press("[Reprendre la réponse du dimanche 29 mars]")
