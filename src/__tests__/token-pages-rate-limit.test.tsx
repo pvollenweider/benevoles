@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, it, expect, vi, beforeEach } from "vitest"
-import type { ReactElement } from "react"
+import { createElement, type ReactElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
+import { textsIn } from "@/i18n/testing"
 import { TOKEN_MISS_LIMIT } from "@/lib/token-rate-limit"
 
 // The pages a personal link opens (sign-up confirmation, waitlist offer, « Je ne peux pas ») count
@@ -84,7 +85,7 @@ async function open(mod: PageModule, params: Record<string, string>, ip: string)
   request.memo = new Map()
   request.headers = new Headers({ "x-forwarded-for": ip })
   const meta = await mod.generateMetadata({ params: Promise.resolve(params) })
-  const html = renderToStaticMarkup(await mod.default({ params: Promise.resolve(params) }))
+  const html = renderToStaticMarkup(createElement(textsIn("fr"), null, await mod.default({ params: Promise.resolve(params) })))
   return { title: String(meta.title), html }
 }
 

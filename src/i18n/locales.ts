@@ -17,7 +17,12 @@ export type AppLocale = typeof DEFAULT_LOCALE | typeof PSEUDO_LOCALE
 export const TRANSLATED_PAGE_HEADER = "x-translated-page"
 export const LOCALE_COOKIE = "locale"
 
-const TRANSLATED_PATHS = [/^\/waitlist\/[^/]+\/confirm\/?$/]
+const TRANSLATED_PATHS = [
+  /^\/confirmation\/[^/]+\/?$/,
+  /^\/ne-peux-pas\/[^/]+\/[^/]+\/[^/]+\/?$/,
+  /^\/remplacement\/[^/]+\/?$/,
+  /^\/waitlist\/[^/]+\/confirm\/?$/,
+]
 export const isTranslatedPath = (pathname: string): boolean => TRANSLATED_PATHS.some((p) => p.test(pathname))
 
 /** French alone, plus the pseudo-language where I18N_PSEUDO is « true » (the E2E tests). */

@@ -1,0 +1,70 @@
+{
+  "tabs": {
+    "pending": "Confirme ton inscription",
+    "confirmed": "Inscription confirmée",
+    "expired": "Lien expiré",
+    "replaced": "Demande remplacée",
+    "cancelled": "Demande annulée",
+    "invalid": "Ce lien ne fonctionne plus",
+    "unavailable": "Espace indisponible"
+  },
+  "views": {
+    "pending": {
+      "title": "Confirme ton inscription",
+      "text": "Ta demande pour <event>{eventTitle}</event> est bien arrivée chez {organization}. Plus qu'un clic pour confirmer tes places."
+    },
+    "confirmed": {
+      "title": "Inscription confirmée",
+      "text": "Ton adresse est confirmée pour {eventTitle}.",
+      "textNoEvent": "Ton adresse est confirmée pour cet événement.",
+      "next": "Tu recevras un email avec le lien de ta page « Mes inscriptions » pour gérer tes créneaux."
+    },
+    "expired": {
+      "title": "Ce lien a expiré",
+      "text": "Tes places provisoires ont été remises à disposition. Tu peux refaire une demande depuis la page de l'événement : les places encore libres seront de nouveau réservées le temps de confirmer."
+    },
+    "replaced": {
+      "title": "Cette demande a été remplacée",
+      "text": "Une nouvelle demande pour la même adresse a pris sa place. Ouvre le dernier email reçu pour confirmer."
+    },
+    "cancelled": {
+      "title": "Cette demande a été annulée",
+      "text": "Refais une demande depuis la page de l'événement si tu veux t'inscrire."
+    },
+    "invalid": {
+      "title": "Ce lien ne fonctionne plus",
+      "text": "Refais une demande depuis la page de l'événement si tu veux t'inscrire."
+    },
+    "unavailable": {
+      "title": "Espace indisponible",
+      "text": "Cet espace n'est pas disponible : ce lien ne permet plus de confirmer une inscription."
+    }
+  },
+  "counts": {
+    "active": "{count, plural, one {# place confirmée.} other {# places confirmées.}}",
+    "requested": "{count, plural, one {# demande envoyée.} other {# demandes envoyées.}}",
+    "waiting": "{count, plural, one {# créneau en liste d'attente.} other {# créneaux en liste d'attente.}}",
+    "none": "Cette demande ne tient plus de place."
+  },
+  "shift": {
+    "waitlist": "Liste d'attente à confirmer",
+    "approval": "Demande à valider après confirmation",
+    "held": "Place réservée"
+  },
+  "identity": {
+    "intro": "Ta confirmation enregistre ces coordonnées dans ta fiche :",
+    "name": "Nom : {name}",
+    "phone": "Téléphone : {phone}",
+    "notYou": "Ce n'est pas toi qui as fait cette demande ? Tu n'as rien à faire : les places se libéreront toutes seules."
+  },
+  "deadline": "Tes places sont réservées jusqu'au {day} à {time}. Passé ce délai, elles redeviendront disponibles.",
+  "submit": "Confirmer mon inscription",
+  "submitting": "Confirmation…",
+  "backToEvent": "Revenir à l'événement",
+  "errors": {
+    "network": "La connexion a échoué : rien n'a été confirmé. Vérifie ta connexion et réessaie.",
+    "failed": "La confirmation n'a pas abouti. Réessaie dans un instant.",
+    "rate_limited": "Trop d'essais en peu de temps. Réessaie dans un moment.",
+    "reserved_answer": "Ce poste est réservé aux personnes qui ont répondu à une question de l'inscription. Modifie ta réponse ou choisis un autre créneau, puis refais une demande."
+  }
+}

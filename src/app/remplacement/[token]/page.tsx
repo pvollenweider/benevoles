@@ -4,15 +4,15 @@
 import type { Metadata } from "next"
 import { cache } from "react"
 import { headers } from "next/headers"
+import { NextIntlClientProvider } from "next-intl"
+import { getLocale, getMessages, getTranslations } from "next-intl/server"
 import EmailLinkPage from "@/components/public/EmailLinkPage"
 import ReplacementCallPage from "@/components/public/ReplacementCallPage"
 import TooManyAttemptsNotice from "@/components/public/TooManyAttemptsNotice"
 import { loadReplacementCall, type ReplacementCall } from "@/lib/replacement-call-server"
-import { REPLACEMENT_TITLES } from "@/lib/replacement-call"
 import { resolveOrgSlug } from "@/lib/resolve-org"
 import { contactEmail } from "@/lib/site"
 import { guardTokenLookup, pageClient } from "@/lib/token-page-guard"
-import { TOO_MANY_ATTEMPTS } from "@/lib/too-many-attempts"
 
 export const dynamic = "force-dynamic"
 
@@ -35,7 +35,10 @@ const load = cache(async (token: string) => {
 
 export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
   const call = await load((await params).token)
-  return { title: REPLACEMENT_TITLES[call ? call.state : TOO_MANY_ATTEMPTS], robots: { index: false, follow: false }, referrer: "no-referrer" }
+  const title = call
+    ? (await getTranslations("replacementCall.views"))(`${call.state}.tab`)
+    : (await getTranslations("common.tooManyAttempts"))("title")
+  return { title, robots: { index: false, follow: false }, referrer: "no-referrer" }
 }
 
 /**
@@ -45,10 +48,17 @@ export async function generateMetadata({ params }: { params: Promise<{ token: st
 export default async function Page({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params
   const call = await load(token)
+  const locale = await getLocale()
+  // Only this page's texts reach the browser.
+  const { common, orgUnavailable, replacementCall } = await getMessages()
   return (
     <EmailLinkPage>
       {call
-        ? <ReplacementCallPage token={token} state={call.state} details={call.details} contact={call.contact} organizationName={call.organizationName} siteContact={contactEmail()} />
+        ? (
+          <NextIntlClientProvider locale={locale} messages={{ common, orgUnavailable, replacementCall }}>
+            <ReplacementCallPage token={token} state={call.state} details={call.details} contact={call.contact} organizationName={call.organizationName} siteContact={contactEmail()} />
+          </NextIntlClientProvider>
+        )
         : <TooManyAttemptsNotice />}
     </EmailLinkPage>
   )

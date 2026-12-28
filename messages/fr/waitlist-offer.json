@@ -48,8 +48,6 @@
     "shift": "Créneau",
     "date": "Date",
     "time": "Horaire",
-    "timeRange": "de {start} à {end}",
-    "timeRangeNextDay": "de {start} à {end}, jusqu'au lendemain",
     "deadline": "Confirme avant {day} à {time}, sinon la place passe à la personne suivante.",
     "approval": "Ce créneau est sur validation : en prenant la place, tu envoies une demande. Tu recevras la réponse par email.",
     "submit": "Prendre la place",

@@ -37,7 +37,8 @@ describe("the language of a page", () => {
   })
   it("changes only on the converted pages", () => {
     expect(isTranslatedPath("/waitlist/abc/confirm")).toBe(true)
-    expect(isTranslatedPath("/admin")).toBe(false)
+    for (const path of ["/confirmation/abc", "/ne-peux-pas/invitation/abc/s1", "/remplacement/abc/"]) expect(isTranslatedPath(path), path).toBe(true)
+    for (const path of ["/admin", "/confirmation", "/ne-peux-pas/invitation/abc", "/remplacement/abc/x"]) expect(isTranslatedPath(path), path).toBe(false)
     expect(isTranslatedPath("/waitlist/abc/confirm/x")).toBe(false)
   })
   it("marks French texts only on a page in another language", () => {

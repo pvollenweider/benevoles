@@ -4,7 +4,7 @@ L'application est en français seulement. Ses textes passent peu à peu dans un 
 
 ## Où sont les textes
 
-- `messages/fr/<zone>.json` : les textes, un fichier par zone. `src/i18n/messages.ts` les rassemble. Une clé inconnue est une erreur TypeScript.
+- `messages/fr/<zone>.json` : les textes, un fichier par zone. `src/i18n/messages.ts` les rassemble. Une clé inconnue est une erreur TypeScript. `common.json` tient les textes partagés par plusieurs pages.
 - `src/i18n/converted.mjs` : les fichiers déjà convertis. ESLint y refuse un texte écrit en dur.
 - `src/i18n/locales.ts` : la langue d'une page et la liste des pages converties (`TRANSLATED_PATHS`).
 
@@ -17,7 +17,7 @@ Bibliothèque : `next-intl` pour les pages, `use-intl/core` (la même, sans Reac
 - Pluriels : `{count, plural, =0 {aucune place} one {# place} other {# places}}`.
 - « tu » pour les bénévoles, « vous » pour les organisateurs : jamais dans le même fichier.
 - Dates et heures : une valeur préparée par `src/i18n/format.ts`, les mots autour dans le catalogue.
-- Une route qui refuse une demande d'une page convertie renvoie un `code` stable en plus de `error` ; la page affiche son propre texte pour ce code.
+- Une route qui refuse une demande d'une page convertie renvoie un `code` stable en plus de `error` ; la page affiche son propre texte pour ce code (`src/i18n/refusal.ts`), et la phrase française du serveur, marquée comme telle, pour un code inconnu.
 - Email en HTML : échapper chaque valeur (`escapeHtml`) avant de la passer au message.
 
 ## Convertir une page ou un email
@@ -25,11 +25,13 @@ Bibliothèque : `next-intl` pour les pages, `use-intl/core` (la même, sans Reac
 1. Déplacer ses textes dans `messages/fr/`, sans changer un mot.
 2. Page serveur : `getTranslations`. Composant client : `useTranslations`, avec un `NextIntlClientProvider` qui ne reçoit que les textes de la page.
 3. Entourer de `Untranslated` les parties communes pas encore converties.
-4. Mettre `lang={frenchLang(locale)}` sur les textes écrits par l'association.
+4. Mettre `lang={frenchLang(locale)}` sur les textes écrits par l'association (événement, poste, lieu, convention). Les noms de personnes et d'associations n'en ont pas besoin.
 5. Ajouter le chemin à `TRANSLATED_PATHS` et les fichiers à `CONVERTED_FILES`.
-6. Vérifier la page en fausse langue dans son test E2E (`e2e/helpers/pseudo-locale.ts`), ou l'email dans un test Vitest (modèle : `src/i18n/__tests__/waitlist-offer-email.test.ts`).
+6. Vérifier en fausse langue : chaque état de la page dans un test Vitest (modèle : `src/i18n/__tests__/email-pages.react.test.tsx`), la vraie page dans un test E2E (`e2e/helpers/pseudo-locale.ts`), un email dans un test Vitest (modèle : `src/i18n/__tests__/waitlist-offer-email.test.ts`).
 
-Tests d'une page serveur : `src/i18n/testing.ts` fournit le catalogue français.
+Un composant partagé avec des pages pas encore converties n'appelle pas `useTranslations`, qui y échouerait : il reçoit ses textes, et lit le français du catalogue par défaut (modèles : `orgUnavailableCopy`, le pied de page `legal`).
+
+Tests : `src/i18n/testing.tsx` fournit le catalogue à une page serveur (`frenchServer`) et à un composant (`textsIn`).
 
 ## La fausse langue
 

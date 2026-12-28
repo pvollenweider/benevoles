@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, expect, it } from "vitest"
-import { REPLACEMENT_HEADINGS, REPLACEMENT_REFUSALS, REPLACEMENT_TITLES, refusalOutcome, replacementPageState } from "@/lib/replacement-call"
+import { messagesFor } from "@/i18n/messages"
+import { refusalOutcome, replacementPageState, type PersonalRefusal } from "@/lib/replacement-call"
+
+const { views, refusals } = messagesFor("fr").replacementCall
 
 const open = { found: true, orgOpen: true, callable: true, mine: null, free: true }
 
@@ -31,16 +34,16 @@ describe("refusalOutcome (#1927)", () => {
     expect(refusalOutcome("not_in_pool")).toEqual({ view: "gone" })
   })
   it("says why for a refusal about the person", () => {
-    for (const reason of Object.keys(REPLACEMENT_REFUSALS) as (keyof typeof REPLACEMENT_REFUSALS)[]) {
-      expect(refusalOutcome(reason)).toEqual({ view: "refused", text: REPLACEMENT_REFUSALS[reason] })
+    for (const reason of Object.keys(refusals) as PersonalRefusal[]) {
+      expect(refusalOutcome(reason)).toEqual({ view: "refused", refusal: reason })
     }
   })
   it("keeps the form when trying again can help", () => {
-    expect(refusalOutcome("busy")).toHaveProperty("error")
-    expect(refusalOutcome("convention")).toHaveProperty("error")
+    expect(refusalOutcome("busy")).toEqual({ error: "busy" })
+    expect(refusalOutcome("convention")).toEqual({ error: "convention" })
   })
   it("gives every view its own heading and tab title", () => {
-    expect(new Set(Object.values(REPLACEMENT_HEADINGS)).size).toBe(Object.keys(REPLACEMENT_HEADINGS).length)
-    expect(Object.values(REPLACEMENT_TITLES).every(Boolean)).toBe(true)
+    expect(new Set(Object.values(views).map((v) => v.title)).size).toBe(Object.keys(views).length)
+    expect(Object.values(views).every((v) => v.tab)).toBe(true)
   })
 })

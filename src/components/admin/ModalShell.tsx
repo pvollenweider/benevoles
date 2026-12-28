@@ -14,6 +14,8 @@ const openDialogs: HTMLElement[] = []
 
 type Props = {
   title: string
+  /** The close button's name, from the catalogue on a converted page. */
+  closeLabel?: string
   onClose: () => void
   children: React.ReactNode
   /** Tailwind classes for the dialog panel (width, height, layout). */
@@ -60,6 +62,7 @@ trackPointerOpener()
  */
 export default function ModalShell({
   title,
+  closeLabel = "Fermer",
   onClose,
   children,
   panelClassName = "max-w-lg",
@@ -191,7 +194,7 @@ export default function ModalShell({
           <button
             type="button"
             onClick={requestClose}
-            aria-label="Fermer"
+            aria-label={closeLabel}
             aria-disabled={busy || undefined}
             className="min-h-11 min-w-11 -mr-2 inline-flex items-center justify-center rounded-full text-gray-600 hover:text-gray-900 aria-disabled:opacity-50 aria-disabled:cursor-not-allowed text-xl leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800"
           >

@@ -1,0 +1,13 @@
+{
+  "title": "Espace indisponible",
+  "volunteer": {
+    "text": "Cet espace n'est pas disponible : ce lien ne donne plus accès à tes inscriptions.",
+    "contactIntro": "Pour une question sur tes données personnelles, écris à",
+    "contactOutro": "\u00a0: nous t'aiderons à transmettre ta demande."
+  },
+  "leader": {
+    "text": "L'espace de cette organisation n'est pas disponible : ce lien ne donne plus accès à la liste des bénévoles.",
+    "contactIntro": "Pour une question sur vos données personnelles, écrivez à",
+    "contactOutro": "\u00a0: nous vous aiderons à transmettre votre demande à l'organisation."
+  }
+}

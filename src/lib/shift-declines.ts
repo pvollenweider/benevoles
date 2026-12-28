@@ -14,7 +14,6 @@
  * and the confirmation page can format its labels without a database.
  */
 
-import { spokenTimeRange } from "./spoken-time"
 import { LIVE_STATUSES } from "./registration-capacity"
 
 export type DateLike = Date | string
@@ -131,11 +130,6 @@ export function shiftDeclineShiftName(s: { roleName: string; label: string }): s
 export function shiftDeclineDay(date: DateLike): string {
   const day = typeof date === "string" ? date.slice(0, 10) : date.toISOString().slice(0, 10)
   return new Date(`${day}T00:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
-}
-
-/** « de 22h à 2h, jusqu'au lendemain »: the same wording as every other shift time in words. */
-export function shiftDeclineHours(s: { startTime: string; endTime: string }): string {
-  return spokenTimeRange(s.startTime, s.endTime)
 }
 
 const PAGE_SEGMENT: Record<ShiftDeclineSecret, string> = { invitation: "invitation", registration: "inscription" }

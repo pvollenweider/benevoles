@@ -1,0 +1,102 @@
+{
+  "views": {
+    "open": {
+      "tab": "Une place à prendre",
+      "title": "Une place s'est libérée",
+      "text": "Tu as coché «\u00a0Je peux dépanner\u00a0». Peux-tu aider sur ce créneau\u00a0?"
+    },
+    "active": {
+      "tab": "Cette place est déjà à toi",
+      "title": "Cette place est déjà à toi",
+      "text": "Tu n'as rien d'autre à faire."
+    },
+    "requested": {
+      "tab": "Ta demande est déjà envoyée",
+      "title": "Ta demande est déjà envoyée",
+      "text": "La place est gardée pour toi. Tu recevras la réponse par email."
+    },
+    "pending": {
+      "tab": "Tu as déjà répondu pour ce créneau",
+      "title": "Tu as déjà répondu pour ce créneau",
+      "text": "Tu es en liste d'attente, ou ton inscription reste à confirmer. Regarde tes emails\u00a0: la suite s'y trouve."
+    },
+    "full": {
+      "tab": "La place n'est plus libre",
+      "title": "La place n'est plus libre",
+      "text": "Cette fois, elle va à quelqu'un d'autre. Merci d'avoir proposé ton aide\u00a0!"
+    },
+    "closed": {
+      "tab": "Ce créneau n'est plus disponible",
+      "title": "Ce créneau n'est plus disponible",
+      "text": "Merci d'avoir proposé ton aide\u00a0!"
+    },
+    "gone": {
+      "tab": "Ce lien ne fonctionne plus",
+      "title": "Ce lien ne fonctionne plus",
+      "text": "Le créneau est peut-être passé. Pour voir tes inscriptions, ouvre le lien de ton email de confirmation."
+    },
+    "unavailable": {
+      "tab": "Espace indisponible",
+      "title": "Espace indisponible"
+    },
+    "taken": {
+      "tab": "La place est à toi",
+      "title": "La place est à toi",
+      "text": "Merci\u00a0! Tu vas recevoir un email de confirmation, avec un lien pour retrouver ton inscription."
+    },
+    "requestSent": {
+      "tab": "Demande envoyée",
+      "title": "Demande envoyée",
+      "text": "Merci\u00a0! La place est gardée pour toi en attendant la réponse, que tu recevras par email."
+    },
+    "refused": {
+      "tab": "Tu ne peux pas prendre cette place",
+      "title": "Tu ne peux pas prendre cette place"
+    },
+    "stopped": {
+      "tab": "Tu ne recevras plus ces propositions",
+      "title": "Tu ne recevras plus ces propositions",
+      "text": "C'est arrêté pour cet événement. Tes inscriptions ne changent pas. Si tu changes d'avis, recoche «\u00a0Je peux dépanner\u00a0» sur ta page «\u00a0Mes inscriptions\u00a0»."
+    }
+  },
+  "refusals": {
+    "absent": "Tu as indiqué une absence ce jour-là. Si tu peux venir, retire-la de ta page «\u00a0Mes inscriptions\u00a0» (le lien est dans ton email de confirmation), puis rouvre cette page.",
+    "reserved": "Ce poste est réservé à certaines personnes.",
+    "minimum_age": "Ce poste a un âge minimum. Si tu l'as déjà, préviens l'équipe : il lui manque peut-être ta date de naissance.",
+    "overlap": "Tu as déjà un autre créneau à ce moment-là.",
+    "role_limit": "Tu as déjà le nombre maximum de créneaux pour ce poste.",
+    "workload": "Avec ce créneau, tu aurais trop d'heures ou pas assez de pause.",
+    "incomplete": "Il manque une information pour ce poste, comme ton téléphone ou une réponse à une question. L'équipe peut la compléter avec toi."
+  },
+  "help": "Besoin d'aide ? Contacte {organization}\u00a0: <mail>{address}</mail>",
+  "details": {
+    "event": "Événement",
+    "role": "Poste",
+    "date": "Date",
+    "time": "Horaires",
+    "place": "Lieu"
+  },
+  "approval": "Ta demande doit d'abord être acceptée. Tu recevras la réponse par email.",
+  "accept": "Prendre la place",
+  "request": "Demander la place",
+  "sending": "Envoi en cours…",
+  "nothingToDo": "Tu ne peux pas ? Tu n'as rien à faire.",
+  "convention": {
+    "accept": "<label>J'ai lu et j'accepte la</label> <open>convention des bénévoles</open><end>.</end>",
+    "title": "Convention des bénévoles",
+    "agree": "J'ai lu et j'accepte"
+  },
+  "stop": {
+    "open": "Je ne veux plus recevoir ces propositions",
+    "question": "Ne plus recevoir de propositions de remplacement pour cet événement ? Tes inscriptions ne changent pas.",
+    "confirm": "Ne plus en recevoir",
+    "cancel": "Annuler"
+  },
+  "errors": {
+    "convention_missing": "Coche la case pour accepter la convention.",
+    "convention": "La convention vient de changer. Actualise la page pour lire la nouvelle version.",
+    "failed": "Ta réponse n'est peut-être pas passée. Réessaie\u00a0: cela ne t'inscrira pas deux fois.",
+    "rate_limited": "Trop d'essais. Attends une heure, puis réessaie.",
+    "busy": "Plusieurs personnes répondent en même temps. Attends un instant, puis réessaie."
+  }
+}

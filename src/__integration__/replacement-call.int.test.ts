@@ -71,7 +71,7 @@ describe.skipIf(!url)("the link of a replacement call (#1927)", () => {
     const s = await setup()
     const c = await s.call()
     const shown = await loadReplacementCall(c.token, new Date())
-    expect(shown).toMatchObject({ state: "open", details: { eventTitle: "Fête", poste: "Bar", time: "de 18h à 20h" } })
+    expect(shown).toMatchObject({ state: "open", details: { eventTitle: "Fête", poste: "Bar", hours: { start: "18h", end: "20h", nextDay: false } } })
     expect(JSON.stringify(shown)).not.toMatch(/Favre|Noé|example\.org/)
     expect(await s.onBar()).toEqual([])
   })

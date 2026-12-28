@@ -3,14 +3,17 @@
 
 import type { Metadata } from "next"
 import { cache } from "react"
+import { NextIntlClientProvider } from "next-intl"
+import { getLocale, getMessages, getTranslations } from "next-intl/server"
+import { shiftHours } from "@/i18n/format"
 import { contactEmail, siteName } from "@/lib/site"
 import { isTokenShaped } from "@/lib/token-path"
 import { loadShiftDeclineTarget, type ShiftDeclineLookup } from "@/lib/shift-decline-read"
 import {
-  shiftDeclineDay, shiftDeclineHours, shiftDeclineSecretFromSegment, shiftDeclineShiftName,
+  shiftDeclineDay, shiftDeclineSecretFromSegment, shiftDeclineShiftName,
 } from "@/lib/shift-declines"
 import { guardTokenLookup, pageClient } from "@/lib/token-page-guard"
-import { TOO_MANY_ATTEMPTS_TITLE } from "@/lib/too-many-attempts"
+import { orgUnavailableCopy } from "@/lib/org-lifecycle"
 import EmailLinkPage from "@/components/public/EmailLinkPage"
 import ShiftDeclineConfirm from "@/components/public/ShiftDeclineConfirm"
 import OrgUnavailableNotice from "@/components/public/OrgUnavailableNotice"
@@ -45,7 +48,7 @@ const loadDecline = cache(async (segment: string, token: string, shiftId: string
 export async function generateMetadata({ params }: { params: ParamsPromise }): Promise<Metadata> {
   const { kind, token, shiftId } = await params
   const view = await loadDecline(kind, token, shiftId)
-  const state = view.blocked ? TOO_MANY_ATTEMPTS_TITLE : "Je ne peux pas"
+  const state = view.blocked ? (await getTranslations("common.tooManyAttempts"))("title") : (await getTranslations("shiftDecline"))("tab")
   return { title: `${state} — ${siteName()}`, robots: { index: false, follow: false } }
 }
 
@@ -68,41 +71,34 @@ export default async function ShiftDeclinePage({ params }: { params: ParamsPromi
     )
   }
   const { secret, lookup } = view
-  if (!secret) {
-    return (
-      <EmailLinkPage>
-        <ShiftDeclineConfirm secret="invitation" token={token} shiftId={shiftId} state="invalid" />
-      </EmailLinkPage>
-    )
+  if (lookup.kind === "org_unavailable") {
+    return <OrgUnavailableNotice audience="volunteer" contact={contactEmail()} copy={orgUnavailableCopy("volunteer", await getTranslations("orgUnavailable"))} />
   }
 
-  if (lookup.kind === "org_unavailable") return <OrgUnavailableNotice audience="volunteer" contact={contactEmail()} />
-  if (lookup.kind === "invalid") {
-    return (
-      <EmailLinkPage>
-        <ShiftDeclineConfirm secret={secret} token={token} shiftId={shiftId} state="invalid" />
-      </EmailLinkPage>
-    )
-  }
-
-  const { target } = lookup
-  const shift = target.shift
-  const declinedOn = target.declinedAt?.toLocaleDateString("fr-FR", { timeZone: target.timeZone, day: "numeric", month: "long", year: "numeric" })
+  const locale = await getLocale()
+  // Only this page's texts reach the browser.
+  const { common, shiftDecline } = await getMessages()
+  const tCommon = await getTranslations("common")
+  const target = lookup.kind === "invalid" ? null : lookup.target
+  const shift = target?.shift
+  const { nextDay, ...hours } = shift ? shiftHours(shift.startTime, shift.endTime) : { nextDay: false }
 
   return (
     <EmailLinkPage>
-      <ShiftDeclineConfirm
-        secret={secret}
-        token={token}
-        shiftId={shiftId}
-        state={target.state.kind}
-        eventTitle={target.eventTitle}
-        organizationName={target.organizationName}
-        shiftName={shift ? shiftDeclineShiftName(shift) : undefined}
-        shiftDay={shift ? shiftDeclineDay(shift.date) : undefined}
-        shiftHours={shift ? shiftDeclineHours(shift) : undefined}
-        declinedOn={declinedOn}
-      />
+      <NextIntlClientProvider locale={locale} messages={{ common, shiftDecline }}>
+        <ShiftDeclineConfirm
+          secret={secret ?? "invitation"}
+          token={token}
+          shiftId={shiftId}
+          state={target?.state.kind ?? "invalid"}
+          eventTitle={target?.eventTitle}
+          organizationName={target?.organizationName}
+          shiftName={shift ? shiftDeclineShiftName(shift) : undefined}
+          shiftDay={shift ? shiftDeclineDay(shift.date) : undefined}
+          shiftHours={shift ? tCommon(nextDay ? "timeRangeNextDay" : "timeRange", hours) : undefined}
+          declinedOn={target?.declinedAt?.toLocaleDateString("fr-FR", { timeZone: target.timeZone, day: "numeric", month: "long", year: "numeric" })}
+        />
+      </NextIntlClientProvider>
     </EmailLinkPage>
   )
 }

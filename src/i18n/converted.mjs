@@ -6,7 +6,16 @@
  * them. Add a file here in the same change that converts it.
  */
 export const CONVERTED_FILES = [
+  "src/app/confirmation/**/*.tsx",
+  "src/app/ne-peux-pas/**/*.tsx",
+  "src/app/remplacement/**/*.tsx",
   "src/app/waitlist/**/*.tsx",
+  "src/components/public/EmailLinkPage.tsx",
+  "src/components/public/OrgUnavailableNotice.tsx",
+  "src/components/public/ReplacementCallPage.tsx",
+  "src/components/public/ShiftDeclineConfirm.tsx",
+  "src/components/public/SignupEmailConfirmation.tsx",
+  "src/components/public/TooManyAttemptsNotice.tsx",
   "src/components/public/WaitlistOfferConfirm.tsx",
   "src/lib/notifications/templates/waitlist-offer.ts",
 ]
