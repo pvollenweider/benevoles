@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest"
 import { TOO_MANY_ATTEMPTS, TOO_MANY_ATTEMPTS_PARAGRAPHS, TOO_MANY_ATTEMPTS_TITLE } from "@/lib/too-many-attempts"
-import { WAITLIST_OFFER_PAGE_TITLES } from "@/lib/waitlist-offer"
 import { SIGNUP_CONFIRMATION_PAGE_TITLES } from "@/lib/signup-confirmation"
 
 describe("« Réessaie dans une heure » copy", () => {
@@ -21,8 +20,7 @@ describe("« Réessaie dans une heure » copy", () => {
     expect(text).not.toMatch(/https?:|\/my\/|@/)
   })
 
-  it("is a state of the waitlist offer and sign-up confirmation title maps", () => {
-    expect(WAITLIST_OFFER_PAGE_TITLES[TOO_MANY_ATTEMPTS]).toBe("Réessaie dans une heure")
+  it("is a state of the sign-up confirmation title map", () => {
     expect(SIGNUP_CONFIRMATION_PAGE_TITLES[TOO_MANY_ATTEMPTS]).toBe("Réessaie dans une heure")
   })
 })

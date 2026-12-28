@@ -3,7 +3,6 @@
 
 import { cancelPolicySentence } from "@/lib/cancel-deadline"
 import { NextResponse } from "next/server"
-import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { prisma } from "@/lib/prisma"
 import { ORG_LIFECYCLE_SELECT, orgLinksOpen } from "@/lib/org-lifecycle"
 import { orgUnavailableResponse } from "@/lib/org-lifecycle-response"
@@ -26,7 +25,7 @@ import { formatNumericCalendarDay } from "@/lib/utils"
  */
 export async function POST(_req: Request, { params }: { params: Promise<{ token: string }> }) {
   const rl = await rateLimit(getClientIp(_req), "waitlist-confirm", 10, 60 * 60 * 1000)
-  if (!rl.ok) return tooManyRequestsResponse("Trop d'essais en peu de temps. Réessaie dans un moment.")
+  if (!rl.ok) return NextResponse.json({ error: "Trop d'essais en peu de temps. Réessaie dans un moment.", code: "rate_limited" }, { status: 429 })
 
   const { token } = await params
 
@@ -40,12 +39,12 @@ export async function POST(_req: Request, { params }: { params: Promise<{ token:
   })
 
   if (!reg) {
-    return notFoundResponse("Ce lien ne fonctionne plus : la réponse est déjà donnée, ou le délai est passé.")
+    return offerGone()
   }
   if (!orgLinksOpen(reg.event.organization)) return orgUnavailableResponse()
 
   if (reg.waitingExpiresAt && reg.waitingExpiresAt < new Date()) {
-    return NextResponse.json({ error: "Ce lien a expiré. La place a été proposée à quelqu'un d'autre." }, { status: 410 })
+    return NextResponse.json({ error: "Ce lien a expiré. La place a été proposée à quelqu'un d'autre.", code: "offer_expired" }, { status: 410 })
   }
 
   // Answer condition (#962), on the volunteer's stored answer: an offer made before their answer
@@ -155,7 +154,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ token:
     throw e
   }
   if (!outboxIds) {
-    return notFoundResponse("Ce lien ne fonctionne plus : la réponse est déjà donnée, ou le délai est passé.")
+    return offerGone()
   }
 
   // Link back to the offer that made this possible, itself already linked to whatever
@@ -180,6 +179,8 @@ export async function POST(_req: Request, { params }: { params: Promise<{ token:
 
   return NextResponse.json({ success: true, editToken: token, requested: next === "requested" })
 }
+
+const offerGone = () => NextResponse.json({ error: "Ce lien ne fonctionne plus : la réponse est déjà donnée, ou le délai est passé.", code: "offer_gone" }, { status: 404 })
 
 /** The offered place clashes with a mission the person holds (#1783); the offer stays. */
 class WaitlistOverlapError extends Error {

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { TRANSLATED_PAGE_HEADER, isTranslatedPath } from "@/i18n/locales"
 import { isProbePath, probeAnswer } from "@/lib/probe-paths"
 import NextAuth from "next-auth"
 import { authConfig } from "./auth.config"
@@ -106,6 +107,8 @@ function handle(req: NextAuthRequest): Response {
   // The admin page's own address, for the super admin's switch to an event's organization
   // (auth-guard.ts, superAdminEventOrgSwitch); never the client's value.
   requestHeaders.delete(REQUEST_PATH_HEADER)
+  requestHeaders.delete(TRANSLATED_PAGE_HEADER)
+  if (isTranslatedPath(pathname)) requestHeaders.set(TRANSLATED_PAGE_HEADER, "1")
 
   // --- Script and framing policy (src/lib/security-headers.ts): a fresh nonce per request, on the
   // forwarded request too, where Next.js reads it for its own scripts (any client value replaced). ---

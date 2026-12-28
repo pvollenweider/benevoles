@@ -1,6 +1,7 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
+import { CONVERTED_FILES, NO_HARD_CODED_TEXT } from "./src/i18n/converted.mjs";
 
 const eslintConfig = defineConfig([
   ...nextVitals,
@@ -22,6 +23,11 @@ const eslintConfig = defineConfig([
       // Les apostrophes et guillemets français dans le JSX sont intentionnels
       "react/no-unescaped-entities": "off",
     },
+  },
+  {
+    // Texts of the converted files come from the catalogue (#648).
+    files: CONVERTED_FILES,
+    rules: { "no-restricted-syntax": ["error", ...NO_HARD_CODED_TEXT] },
   },
   {
     // Tenant isolation (#268): admin code reaches the DB through the org-scoped client (`db`

@@ -1,0 +1,78 @@
+{
+  "page": {
+    "views": {
+      "offered": {
+        "tab": "Place proposée",
+        "title": "Une place s'est libérée"
+      },
+      "expired": {
+        "tab": "Lien expiré",
+        "title": "Lien expiré",
+        "text": "Le délai pour prendre cette place est passé : elle est proposée à la personne suivante."
+      },
+      "active": {
+        "tab": "Place déjà confirmée",
+        "title": "Place déjà confirmée",
+        "text": "Cette place est déjà à toi : il n'y a rien d'autre à faire."
+      },
+      "requested": {
+        "tab": "Demande déjà envoyée",
+        "title": "Demande déjà envoyée",
+        "text": "Tu recevras la réponse par email. La place t'est réservée d'ici là."
+      },
+      "invalid": {
+        "tab": "Ce lien ne fonctionne plus",
+        "title": "Ce lien ne fonctionne plus",
+        "text": "Le délai est peut-être passé, ou la place a déjà reçu une réponse."
+      },
+      "unavailable": {
+        "tab": "Espace indisponible",
+        "title": "Espace indisponible"
+      },
+      "confirmed": {
+        "tab": "Place confirmée",
+        "title": "Place confirmée !",
+        "text": "Ton inscription est maintenant active. Tu vas recevoir un email de confirmation. À très vite\u00a0!"
+      },
+      "requestSent": {
+        "tab": "Demande envoyée",
+        "title": "Demande envoyée",
+        "text": "Ce créneau est sur validation : la place t'est réservée en attendant la réponse, que tu recevras par email."
+      },
+      "gone": {
+        "tab": "Place plus disponible",
+        "title": "Place plus disponible"
+      }
+    },
+    "intro": "Pour <event>{eventTitle}</event> : elle est à toi si tu la prends.",
+    "shift": "Créneau",
+    "date": "Date",
+    "time": "Horaire",
+    "timeRange": "de {start} à {end}",
+    "timeRangeNextDay": "de {start} à {end}, jusqu'au lendemain",
+    "deadline": "Confirme avant {day} à {time}, sinon la place passe à la personne suivante.",
+    "approval": "Ce créneau est sur validation : en prenant la place, tu envoies une demande. Tu recevras la réponse par email.",
+    "submit": "Prendre la place",
+    "submitting": "Confirmation…",
+    "decline": "Tu ne peux plus venir ? Tu peux refuser la place depuis ta page « Mes inscriptions ».",
+    "home": "Retour à l'accueil",
+    "mySignup": "Accéder à mon inscription"
+  },
+  "errors": {
+    "network": "La confirmation n'a pas pu être envoyée. Vérifie ta connexion et réessaie.",
+    "offer_gone": "Ce lien ne fonctionne plus : la réponse est déjà donnée, ou le délai est passé.",
+    "offer_expired": "Ce lien a expiré. La place a été proposée à quelqu'un d'autre.",
+    "rate_limited": "Trop d'essais en peu de temps. Réessaie dans un moment."
+  },
+  "email": {
+    "subject": "🎉 Une place s'est libérée — {eventTitle}",
+    "hello": "Hello {firstName} !",
+    "textIntro": "Bonne nouvelle : une place s'est libérée pour \"{shiftLabel}\" ({shiftDate} · {start}–{end}) !",
+    "htmlIntro": "Bonne nouvelle : une place s'est libérée pour <strong>{shiftLabel}</strong> lors de <strong>{eventTitle}</strong> !",
+    "textConfirm": "Confirme ta participation avant le {expiresAt} :",
+    "textAfter": "Passé ce délai, la place sera proposée à la personne suivante.",
+    "button": "Confirmer ma participation",
+    "htmlExpires": "Ce lien expire le <strong>{expiresAt}</strong>. Passé ce délai, la place sera proposée à quelqu'un d'autre.",
+    "preheader": "Une place s'est libérée ! Confirme avant le {expiresAt}."
+  }
+}

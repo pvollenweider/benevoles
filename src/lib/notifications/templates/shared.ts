@@ -167,12 +167,13 @@ export function withOrgLogo(html: string, logoHtml: string | null): string {
 }
 
 // preheader = invisible text shown in inbox preview after the subject line
-export function wrap(inner: string, preheader?: string): string {
+// lang: on <html>, and on the card too, since webmails often drop <html>; nothing changes in French.
+export function wrap(inner: string, preheader?: string, lang = "fr"): string {
   const ph = preheader
     ? `<div style="display:none;font-size:1px;color:#f5f5f5;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(preheader)}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>`
     : ""
   return `<!DOCTYPE html>
-<html lang="fr">
+<html lang="${lang}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -186,7 +187,7 @@ ${ph}
      so without an explicit override here every unstyled heading/paragraph inside would inherit
      "center" too instead of reading left-aligned like normal body text. -->
 ${EMAIL_CARD_OPEN}
-${inner}
+${lang === "fr" ? inner : `<div lang="${lang}">${inner}</div>`}
 <div style="margin-top:32px;padding-top:16px;border-top:1px solid #f0f0f0;font-size:12px;color:#666;text-align:center;">
   <a href="https://${siteDomain()}" style="color:#666;text-decoration:none;">${escapeHtml(siteName())}</a>
 </div>

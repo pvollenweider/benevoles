@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test"
+import { textsOutsideCatalogue, usePseudoLocale } from "./helpers/pseudo-locale"
 import { getMessageText, waitForMessage, eventTokenFromEmail } from "./helpers/mailpit"
 
 /**
@@ -53,6 +54,16 @@ test("the offer page is read-only until « Prendre la place » is pressed", asyn
   await expect(page).toHaveTitle(/Place proposée/)
   await page.reload()
   await expect(page.getByRole("heading", { level: 1, name: "Une place s'est libérée" })).toBeVisible()
+
+  // The same page in the pseudo-language (#648): a text outside brackets is not in the catalogue.
+  await usePseudoLocale(page, page.url())
+  await page.reload()
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr-x-pseudo")
+  await expect(page.getByRole("heading", { level: 1, name: "[Une place s'est libérée]" })).toBeVisible()
+  expect(await textsOutsideCatalogue(page, [`E2E Offre ${stamp}`, "Buvette", "Samedi 2 novembre"])).toEqual([])
+  await page.context().clearCookies({ name: "locale" })
+  await page.goto(offerPath)
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr")
 
   await page.getByRole("button", { name: "Prendre la place" }).click()
   await expect(page.getByRole("heading", { level: 1, name: "Place confirmée !" })).toBeFocused()

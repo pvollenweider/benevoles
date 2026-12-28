@@ -1,0 +1,23 @@
+// SPDX-FileCopyrightText: 2026 Philippe Vollenweider
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { crossesMidnight, toMin } from "@/lib/gantt-utils"
+import { fmtHour } from "@/lib/registrations-list"
+
+/**
+ * Dates and times as values for a catalogue sentence: the words around them (« de … à … ») belong
+ * to the catalogue. French formats only so far; a second language takes its own here (#648).
+ */
+
+/** The hours of « de 10h à 12h », and whether the shift runs into the next day. */
+export function shiftHours(start: string, end: string): { start: string; end: string; nextDay: boolean } {
+  return { start: fmtHour(start), end: fmtHour(end), nextDay: crossesMidnight(start, end) || toMin(end) > 24 * 60 }
+}
+
+/** « samedi 4 juillet » and « 12:30 », in the organisation's time zone. */
+export function instantParts(at: Date, timeZone: string): { day: string; time: string } {
+  return {
+    day: at.toLocaleDateString("fr-FR", { timeZone, weekday: "long", day: "numeric", month: "long" }),
+    time: at.toLocaleTimeString("fr-FR", { timeZone, hour: "2-digit", minute: "2-digit" }),
+  }
+}
