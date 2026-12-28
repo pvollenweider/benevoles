@@ -106,13 +106,15 @@ describe("the waitlist offer email", () => {
     expect(html).toContain('<html lang="fr-x-pseudo">')
     const blocks = html.replace(/<!--[\s\S]*?-->/g, "").replace(/<\/?(strong|span)[^>]*>/g, "").split(/<[^>]+>/)
       .map((b) => b.replace(/&(nbsp|zwnj);/g, "").replace(/&amp;/g, "&").trim())
-    const outside = [subject, ...text.split("\n"), ...blocks].filter((b) => /\p{L}/u.test(b) && !/^\P{L}*\[[\s\S]*\]\P{L}*$/u.test(b) && !OWN.some((o) => b.replace(/^\P{L}+/u, "") === o))
+    // What is left of a line without what people wrote and without the bracketed texts.
+    const rest = (b: string) => OWN.reduce((s, o) => s.replaceAll(o, ""), b).replace(/\[[^\]]*\]/g, "")
+    const outside = [subject, ...text.split("\n"), ...blocks].filter((b) => /\p{L}/u.test(rest(b)))
     expect(outside).toEqual(["https://a.example/x", "benevol.app"])
   })
 })
 
 describe("the lint rule of the converted files", () => {
   const lint = (code: string) => new Linter().verify(code, [{ files: ["**/*.jsx"], languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } }, rules: { "no-restricted-syntax": ["error", ...NO_HARD_CODED_TEXT] } }], "a.jsx").length
-  it.each(["<p>Date</p>", '<a aria-label="Date" />', 'const a = "Réessaie"', "const a = `${b} à ${c}`"])("refuses %s", (code) => expect(lint(code)).toBe(1))
-  it.each(['<p className="text-sm">{t("date")} · 🎉</p>', 'const a = "min-h-11"', "const a = `/my/${b}`"])("accepts %s", (code) => expect(lint(code)).toBe(0))
+  it.each(["<p>Date</p>", '<a aria-label="Date" />', 'const a = "Réessaie"', "const a = `${b} à ${c}`", '<p>{"Bonjour"}</p>', '<p>{a ? "Bonjour" : b}</p>', '<p>{a && "Réessaie"}</p>', "<p>{`Bonjour ${a}`}</p>", '<button aria-label={"Fermer"} />', '<a aria-label="Réessaie" />'])("refuses %s", (code) => expect(lint(code)).toBe(1))
+  it.each(['<p className="text-sm">{t("date")} · 🎉</p>', '<p className={a ? "mb-3" : "sr-only"}>{t(a ? "submitting" : "submit")}</p>', 'const a = "min-h-11"', "const a = `/my/${b}`"])("accepts %s", (code) => expect(lint(code)).toBe(0))
 })

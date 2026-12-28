@@ -5,7 +5,7 @@ import type { Page } from "@playwright/test"
 
 /**
  * Shows the converted pages in the pseudo-language (src/i18n/pseudo.ts), where every catalogue text
- * is between brackets. The server must run with I18N_PSEUDO=true.
+ * is between brackets. The server must run with I18N_PSEUDO=true (playwright.config.ts).
  */
 export async function usePseudoLocale(page: Page, url: string): Promise<void> {
   await page.context().addCookies([{ name: "locale", value: "fr-x-pseudo", url }])
@@ -18,24 +18,26 @@ export async function usePseudoLocale(page: Page, url: string): Promise<void> {
  */
 export async function textsOutsideCatalogue(page: Page, own: readonly string[]): Promise<string[]> {
   return page.evaluate((known) => {
-    const marked = (s: string) => /^\[[\s\S]*\]$/.test(s.trim())
+    // What is left of a text without the known values and without the bracketed texts: « [Pour] mot [ici] » leaves « mot ».
+    const outside = (s: string) => /\p{L}/u.test(known.reduce((r, k) => r.replaceAll(k, ""), s).replace(/\[[^\]]*\]/g, ""))
     const skipped = (e: Element) => e.closest("script,style,noscript,[data-untranslated],next-route-announcer") !== null
-    const found: string[] = marked(document.title) ? [] : [document.title]
+    const found = new Set<string>()
+    if (outside(document.title)) found.add(document.title)
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
     while (walker.nextNode()) {
-      const text = walker.currentNode.textContent?.trim() ?? ""
       const parent = walker.currentNode.parentElement
-      if (!parent || !/\p{L}/u.test(text) || known.includes(text) || skipped(parent)) continue
-      const block = parent.closest("p,h1,h2,h3,dt,dd,li,a,button,label,legend,th,td") ?? parent
-      if (!marked(block.textContent ?? "")) found.push(text)
+      if (!parent || skipped(parent)) continue
+      // A message may hold tags: read the whole block it belongs to.
+      const text = (parent.closest("p,h1,h2,h3,dt,dd,li,a,button,label,legend,th,td") ?? parent).textContent?.trim() ?? ""
+      if (outside(text)) found.add(text)
     }
     for (const e of document.body.querySelectorAll("[aria-label],[title],[alt],[placeholder]")) {
       if (skipped(e)) continue
       for (const name of ["aria-label", "title", "alt", "placeholder"]) {
         const value = e.getAttribute(name)
-        if (value && !marked(value) && !known.includes(value)) found.push(`${name}: ${value}`)
+        if (value && outside(value)) found.add(`${name}: ${value}`)
       }
     }
-    return found
+    return [...found]
   }, own)
 }

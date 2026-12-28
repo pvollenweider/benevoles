@@ -13,10 +13,19 @@ export const CONVERTED_FILES = [
 
 const MESSAGE = "This file's texts are in the catalogue: add this one to messages/fr and read it with t() (docs/textes-et-langues.md)."
 
-/** A text between tags, a text attribute, or any string with a French letter or quote. */
+const LETTER = "/\\p{L}/u"
+const FRENCH = "/[àâçéèêëîïôûùüœÀÂÇÉÈÊËÎÏÔÛÙÜŒ’«»]/"
+const TEXT_ATTRIBUTE = "JSXAttribute[name.name=/^(title|alt|placeholder|label|aria-label|aria-description|aria-roledescription|aria-valuetext)$/]"
+
+/** Where a string is shown as is: between tags or in a text attribute, alone or chosen by a condition. */
+const SHOWN = [":matches(JSXElement, JSXFragment) > JSXExpressionContainer", `${TEXT_ATTRIBUTE} > JSXExpressionContainer`]
+  .flatMap((at) => [at, `${at} > ConditionalExpression`, `${at} > LogicalExpression`])
+
+/** A text on the page, a text attribute, or any string with a French letter or quote. */
 export const NO_HARD_CODED_TEXT = [
-  { selector: "JSXText[value=/\\p{L}/u]", message: MESSAGE },
-  { selector: "JSXAttribute[name.name=/^(title|alt|placeholder|label|aria-label|aria-description|aria-roledescription|aria-valuetext)$/] > Literal[value=/\\p{L}/u]", message: MESSAGE },
-  { selector: "Literal[value=/[àâçéèêëîïôûùüœÀÂÇÉÈÊËÎÏÔÛÙÜŒ’«»]/]", message: MESSAGE },
-  { selector: "TemplateElement[value.raw=/[àâçéèêëîïôûùüœÀÂÇÉÈÊËÎÏÔÛÙÜŒ’«»]/]", message: MESSAGE },
-]
+  `JSXText[value=${LETTER}]`,
+  `${TEXT_ATTRIBUTE} > Literal[value=${LETTER}]`,
+  ...SHOWN.flatMap((at) => [`${at} > Literal[value=${LETTER}]:not([value=${FRENCH}])`, `${at} > TemplateLiteral > TemplateElement[value.raw=${LETTER}]:not([value.raw=${FRENCH}])`]),
+  `Literal[value=${FRENCH}]:not(${TEXT_ATTRIBUTE} > Literal)`,
+  `TemplateElement[value.raw=${FRENCH}]`,
+].map((selector) => ({ selector, message: MESSAGE }))

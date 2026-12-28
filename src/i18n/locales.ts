@@ -20,7 +20,7 @@ export const LOCALE_COOKIE = "locale"
 const TRANSLATED_PATHS = [/^\/waitlist\/[^/]+\/confirm\/?$/]
 export const isTranslatedPath = (pathname: string): boolean => TRANSLATED_PATHS.some((p) => p.test(pathname))
 
-/** French alone, plus the pseudo-language where I18N_PSEUDO is « true » (the E2E job). */
+/** French alone, plus the pseudo-language where I18N_PSEUDO is « true » (the E2E tests). */
 export const availableLocales = (pseudo: string | undefined = process.env.I18N_PSEUDO): AppLocale[] =>
   pseudo === "true" ? [DEFAULT_LOCALE, PSEUDO_LOCALE] : [DEFAULT_LOCALE]
 

@@ -44,6 +44,8 @@ export default defineConfig({
         ? `npm run start -- -p ${PORT}`
         : `npm run dev -- -p ${PORT}`,
     url: baseURL,
+    // The pseudo-language that shows the texts left out of the catalogue (#648).
+    env: { I18N_PSEUDO: "true" },
     reuseExistingServer: !process.env.CI,
     timeout: process.env.E2E_SERVER === "production" ? 600_000 : 120_000,
   },
