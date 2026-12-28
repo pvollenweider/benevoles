@@ -194,7 +194,7 @@ export default function OrgCharterForm({
         {/* Under the row, on its full width: beside the knob it wrapped in a narrow column on a phone. */}
         {!conventionEnabled && (
           <p id={conventionWarningId} className="text-sm text-gray-800 mt-2">
-            <span className="font-semibold">Attention :</span> les bénévoles s&apos;inscriront sans accepter de convention. La clause d&apos;assurance du texte par défaut ne leur sera plus présentée, et vous n&apos;aurez pas de trace d&apos;une acceptation.
+            Les bénévoles s&apos;inscriront sans convention. Le texte sur l&apos;assurance, s&apos;il y en a un, ne s&apos;affichera pas non plus.
           </p>
         )}
       </div>

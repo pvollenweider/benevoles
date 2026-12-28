@@ -275,7 +275,7 @@ describe("viewer state", () => {
     for (const state of ["hidden", "pending"] as const) {
       const text = rosterChoiceText(state, "Aline M.")
       for (const part of ["les bénévoles confirmés et les membres invités par l'organisation", "«\u00a0Aline M.\u00a0»", "sur tes créneaux confirmés",
-        "même sans créneau commun avec toi", "jusqu'à la fin de l'événement", "pour choisir leurs créneaux", "facultatif, sans effet sur ton inscription", "masquer à tout moment"]) {
+        "même sans créneau commun avec toi", "jusqu'à la fin de l'événement", "pour choisir leurs créneaux", "facultatif, sans effet sur ton inscription", "changer d'avis quand tu veux"]) {
         expect(text, `${state}: ${part}`).toContain(part)
       }
     }
@@ -325,7 +325,9 @@ describe("audience by consent text (#1068 follow-up)", () => {
     expect(rosterSignupLabel("benevole")).toContain("bénévoles confirmés et les membres invités par l'organisation")
     expect(rosterSignupHint("benevole")).toContain("même sans créneau commun avec toi")
     expect(rosterSignupHint("benevole")).toContain("jusqu'à la fin de l'événement")
-    expect(rosterSignupHint("benevole")).toContain("Facultatif, sans effet sur ton inscription")
+    expect(rosterSignupHint("benevole")).toContain("Facultatif, et sans effet sur ton inscription")
+    expect(rosterSignupHint("benevole")).toContain("pour choisir leurs créneaux et savoir avec qui elles seront")
+    expect(rosterSignupHint("benevole")).toContain("changer d'avis quand tu veux")
   })
 
   const shift = (id: string) => ({ id, label: id, date: new Date("2030-10-01T00:00:00Z"), startTime: "10:00", endTime: "12:00" })

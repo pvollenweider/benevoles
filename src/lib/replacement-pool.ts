@@ -16,7 +16,7 @@ export function replacementPoolDone(joined: boolean): string {
 /** What to say when the choice was not saved; `status` null = no answer from the server. */
 export function replacementPoolFailure(status: number | null): string {
   if (status === null) return "Connexion impossible : ton choix n'est peut-être pas enregistré. Vérifie ta connexion et réessaie."
-  if (status === 404) return "Ce lien n'est plus valable : ton choix n'a pas été enregistré. Demande un nouveau lien à l'organisation."
+  if (status === 404) return "Ce lien ne fonctionne plus : ton choix n'a pas été enregistré. Demande un nouveau lien à l'organisation."
   if (status === 409) return "Ce choix n'est plus proposé pour cet événement."
   if (status === 429) return "Trop de changements d'un coup : ton choix n'a pas été enregistré. Réessaie dans une heure."
   return "Ton choix n'a pas été enregistré. Réessaie."

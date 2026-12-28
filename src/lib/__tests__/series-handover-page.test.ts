@@ -46,6 +46,6 @@ describe("series handover page words", () => {
   it("falls back to a neutral refusal for an unknown reason, and titles each state", () => {
     expect(refusalText("nope" as never)).toBe("Cette proposition n'est plus possible.")
     expect(documentTitleFor("offer", "Thomas Weber")).toBe("Proposition de Thomas Weber")
-    expect(documentTitleFor("gone")).toBe("Cette proposition n'est plus valable")
+    expect(documentTitleFor("gone")).toBe("Cette proposition est terminée")
   })
 })

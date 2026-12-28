@@ -27,7 +27,7 @@ const TITLES: Record<View, string> = {
   expired: "Lien expiré",
   active: "Place déjà confirmée",
   requested: "Demande déjà envoyée",
-  invalid: "Lien expiré ou invalide",
+  invalid: "Ce lien ne fonctionne plus",
   unavailable: "Espace indisponible",
   confirmed: "Place confirmée !",
   requestSent: "Demande envoyée",
@@ -38,7 +38,7 @@ const TEXTS: Partial<Record<View, string>> = {
   expired: "Le délai pour prendre cette place est passé : elle est proposée à la personne suivante.",
   active: "Cette place est déjà à toi : il n'y a rien d'autre à faire.",
   requested: "L'organisation va répondre à ta demande par email. La place t'est réservée d'ici là.",
-  invalid: "Ce lien n'est plus valable : l'offre a expiré, a été refusée ou n'existe pas.",
+  invalid: "Le délai est peut-être passé, ou la place a déjà reçu une réponse.",
   confirmed: "Ton inscription est maintenant active. Tu vas recevoir un email de confirmation. À très vite\u00a0!",
   requestSent: "Ce créneau est sur validation : la place t'est réservée le temps que l'organisation réponde. Tu recevras un email avec sa réponse.",
 }

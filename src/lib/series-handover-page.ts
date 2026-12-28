@@ -19,7 +19,7 @@ export const HANDOVER_PAGE_TITLES: Record<Exclude<HandoverPageState, "offer">, s
   waiting: "Passation en attente de validation",
   applied: "C'est fait\u00a0: le créneau est à toi",
   refused_by_you: "Proposition refusée",
-  gone: "Cette proposition n'est plus valable",
+  gone: "Cette proposition est terminée",
   too_many: "Trop de tentatives",
   offline: "Page indisponible pour le moment",
 }

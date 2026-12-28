@@ -1864,7 +1864,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                   </div>
                 )}
 
-                {workloadBlocked && <p id="signup-workload-blocked" className="sr-only">Ces créneaux dépassent les limites de pauses et de charge de l&apos;événement : retire ou change un créneau.</p>}
+                {workloadBlocked && <p id="signup-workload-blocked" className="sr-only">Avec ces créneaux, ton programme serait trop chargé ou manquerait de pauses : retire ou change un créneau.</p>}
                 <button
                   ref={submitButtonRef}
                   type="submit"

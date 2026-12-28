@@ -18,7 +18,7 @@ import { answerChanges, answersClosedText, answersEditState } from "@/lib/answer
 import { recordAnswerChanges, writeAnswerChanges } from "@/lib/answer-change-save"
 
 const tooManyAttempts = () => tooManyRequestsResponse("Trop de tentatives. Réessaie dans quelques minutes.")
-const notFound = () => notFoundResponse("Lien invalide ou inscription annulée.")
+const notFound = () => notFoundResponse("Ce lien ne fonctionne plus, ou ton inscription a été annulée.")
 
 /** Only the answers, by question id: anything else in the body (an event, a volunteer) is ignored. */
 const bodySchema = z.object({ answers: z.record(z.string(), z.unknown()) })
@@ -36,7 +36,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ token:
   if (await tokenLookupsBlocked(req)) return tooManyAttempts()
 
   const parsed = bodySchema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return NextResponse.json({ error: "Réponses invalides." }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: "Quelque chose n'a pas marché. Recharge la page, puis réessaie." }, { status: 400 })
 
   const { token } = await params
   const registration = await prisma.registration.findFirst({

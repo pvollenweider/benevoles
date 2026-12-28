@@ -159,7 +159,7 @@ describe("EventPageClient — withdrawing a held shift", () => {
     open(barX())
     expect(keep()).toHaveFocus()
     const field = screen.getByLabelText("Un mot pour l'organisation ? (facultatif)")
-    expect(field).toHaveAccessibleDescription(/santé/)
+    expect(field).toHaveAccessibleDescription(/Pas besoin de te justifier/)
     expect(field).toHaveAttribute("maxlength", "300")
     field.focus()
     expect(field).toHaveFocus()

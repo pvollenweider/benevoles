@@ -36,7 +36,7 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => null)
   const parsed = schema.safeParse(body)
   if (!parsed.success) {
-    return NextResponse.json({ error: "Données invalides" }, { status: 400 })
+    return NextResponse.json({ error: "Quelque chose n'a pas marché. Recharge la page, puis réessaie." }, { status: 400 })
   }
 
   const { editToken, endpoint, auth, p256dh } = parsed.data
@@ -92,7 +92,7 @@ export async function DELETE(req: Request) {
   if (await tokenLookupsBlocked(req)) return tooManyRequestsResponse("Trop de tentatives. Réessaie dans une heure.")
 
   const parsed = unsubscribeSchema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return NextResponse.json({ error: "Données invalides" }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: "Quelque chose n'a pas marché. Recharge la page, puis réessaie." }, { status: 400 })
   const { editToken, endpoint } = parsed.data
 
   const registration = await prisma.registration.findFirst({

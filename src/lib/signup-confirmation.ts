@@ -131,7 +131,7 @@ export function cancelledState(reason: string | null): "replaced" | "expired" | 
 /**
  * The page a 410 from the confirm route leads to (#1592), from its `code`: replaced, cancelled and
  * expired have their own view; « gone » (the places were taken meanwhile, nothing left to confirm)
- * is the view the page shows when it is opened again in that case, « Ce lien n'est plus valable ».
+ * is the view the page shows when it is opened again in that case, « Ce lien ne fonctionne plus ».
  * An unknown code keeps the former default, « expiré ».
  */
 export function confirmRefusedState(code: unknown): "replaced" | "cancelled" | "invalid" | "expired" {
@@ -176,7 +176,7 @@ export const SIGNUP_CONFIRMATION_PAGE_TITLES: Record<SignupConfirmationPageState
   expired: "Lien expiré",
   replaced: "Demande remplacée",
   cancelled: "Demande annulée",
-  invalid: "Lien expiré ou invalide",
+  invalid: "Ce lien ne fonctionne plus",
   unavailable: "Espace indisponible",
   [TOO_MANY_ATTEMPTS]: TOO_MANY_ATTEMPTS_TITLE,
 }

@@ -15,10 +15,10 @@ import { confirmSignupConfirmation } from "@/lib/signup-confirmation-server"
  */
 export async function POST(req: Request, { params }: { params: Promise<{ token: string }> }) {
   const rl = await rateLimit(getClientIp(req), "signup-email-confirm", 20, 60 * 60 * 1000)
-  if (!rl.ok) return tooManyRequestsResponse("Trop de requêtes. Réessaie dans un moment.")
+  if (!rl.ok) return tooManyRequestsResponse("Trop d'essais en peu de temps. Réessaie dans un moment.")
 
   const { token } = await params
-  if (!token) return NextResponse.json({ error: "Lien invalide ou expiré.", code: "invalid" }, { status: 404 })
+  if (!token) return NextResponse.json({ error: "Ce lien ne fonctionne plus. Ouvre le dernier email reçu.", code: "invalid" }, { status: 404 })
 
   const result = await confirmSignupConfirmation(token)
   if (result.ok) {

@@ -164,7 +164,7 @@ describe("minimumAgeRefusal", () => {
   })
 
   it("refuses with 403 a volunteer too young on the shift's day", () => {
-    expect(minimumAgeRefusal(shifts, "2010-01-01")).toEqual({ status: 403, body: { error: "Âge minimum non atteint pour : Bar (18 ans min.)." } })
+    expect(minimumAgeRefusal(shifts, "2010-01-01")).toEqual({ status: 403, body: { error: "Le créneau « Bar » est ouvert à partir de 18 ans." } })
   })
 
   it("lets an old enough volunteer through", () => {

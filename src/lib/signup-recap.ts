@@ -130,7 +130,7 @@ export function gapAfter(sorted: RecapShift[], i: number, eventOverlapsAllowed =
 
 export function gapLabel(g: Gap): string | null {
   switch (g.kind) {
-    case "overlap": return `Ces deux créneaux se chevauchent de ${fmtDuration(g.minutes)} : l'inscription sera refusée.`
+    case "overlap": return `Ces deux créneaux se chevauchent de ${fmtDuration(g.minutes)} : garde celui que tu préfères.`
     case "allowed_overlap": return `En même temps que le créneau suivant pendant ${fmtDuration(g.minutes)}.`
     case "parallel": return `En même temps que le créneau suivant pendant ${fmtDuration(g.minutes)} : c'est possible, l'un des deux postes se cumule avec un autre créneau.`
     case "back_to_back": return "Enchaîné avec le suivant, sans pause."

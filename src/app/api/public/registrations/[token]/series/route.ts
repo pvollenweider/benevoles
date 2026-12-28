@@ -28,7 +28,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
   if (await tokenLookupsBlocked(req)) return tooManyAttempts()
   const { token } = await params
   const parsed = bodySchema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return json({ error: "Données invalides." }, 400)
+  if (!parsed.success) return json({ error: "Quelque chose n'a pas marché. Recharge la page, puis réessaie." }, 400)
 
   const h = await seriesHolder(token)
   if (!h) {

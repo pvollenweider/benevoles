@@ -25,6 +25,9 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Modifié
 
+- **Des phrases plus simples et plus amicales** : les pages et les emails des bénévoles, et quelques écrans d'organisation, disent ce qui se passe et quoi faire, sans mise en garde inutile. Par exemple « Plus qu'un clic pour confirmer tes places », « Le créneau « Bar » est ouvert à partir de 18 ans » ou « Ton programme serait trop chargé ». Les règles (âge, pauses, chevauchements, accords) ne changent pas.
+- **Informations légales sur les pages ouvertes depuis un email** : confirmer une inscription, prendre une place libérée, répondre à un appel ou dire « Je ne peux pas » montrent en bas de page un lien discret vers les CGU, la confidentialité et l'accessibilité.
+- **Confirmer son inscription avec un lecteur d'écran** : après « Confirmer mon inscription », le résultat est annoncé.
 - **Deux vidéos refilmées** sur l'écran actuel de création : « Préparer, publier et partager un planning bénévole » et « Des bénévoles chaque semaine, sans refaire le planning » montrent le choix entre un événement ponctuel et une activité régulière.
 
 ### Sécurité

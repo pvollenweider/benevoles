@@ -35,7 +35,7 @@ test("after 20 unknown links, the three personal-link pages pause for that conne
   for (let i = 0; i < 20; i++) {
     const res = await page.request.get(`/waitlist/e2eunknown${stamp}x${i}/confirm`, { headers: { "x-forwarded-for": ip } })
     expect(res.status()).toBe(200)
-    expect(await res.text()).toContain("Lien expiré ou invalide")
+    expect(await res.text()).toContain("Ce lien ne fonctionne plus")
   }
 
   await expectNotice(page, `/waitlist/e2eoffer${stamp}/confirm`, /^Réessaie dans une heure$/, "waitlist offer")
@@ -45,5 +45,5 @@ test("after 20 unknown links, the three personal-link pages pause for that conne
   // Another connection still opens its links normally.
   await context.setExtraHTTPHeaders({ "x-forwarded-for": `10.84.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}` })
   await page.goto(`/waitlist/e2eother${stamp}/confirm`)
-  await expect(page).toHaveTitle(/^Lien expiré ou invalide$/)
+  await expect(page).toHaveTitle(/^Ce lien ne fonctionne plus$/)
 })

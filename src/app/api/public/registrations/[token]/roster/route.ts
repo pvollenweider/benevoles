@@ -93,7 +93,7 @@ const patchSchema = z.object({ visible: z.boolean(), noticeVersion: z.string().m
 export async function PATCH(req: Request, { params }: { params: Promise<{ token: string }> }) {
   if (await tokenLookupsBlocked(req)) return tooManyAttempts()
   const parsed = patchSchema.safeParse(await req.json().catch(() => ({})))
-  if (!parsed.success) return json({ error: "Requête invalide." }, 400)
+  if (!parsed.success) return json({ error: "Quelque chose n'a pas marché. Recharge la page, puis réessaie." }, 400)
   const { token } = await params
   const h = await holder(token)
   if (!h) {

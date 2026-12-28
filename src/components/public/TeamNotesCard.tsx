@@ -11,7 +11,7 @@ import { requireTokenPath } from "@/lib/token-path"
 import { TEAM_NOTE_ERRORS, TEAM_NOTE_MAX, teamNoteProblem, teamNoteWhen, type TeamNotesData, type TeamNoteView } from "@/lib/team-notes"
 import {
   TEAM_NOTE_DELETE_FAILED, TEAM_NOTE_DELETED, TEAM_NOTE_FAILED, TEAM_NOTE_LABEL, TEAM_NOTE_LATER, TEAM_NOTE_POSTED, TEAM_NOTE_SUBMIT,
-  TEAM_NOTE_UNNAMED, TEAM_NOTE_WARNING, TEAM_NOTES_EMPTY, TEAM_NOTES_INTRO, TEAM_NOTES_TITLE, teamNoteHint,
+  TEAM_NOTE_UNNAMED, TEAM_NOTES_EMPTY, TEAM_NOTES_INTRO, TEAM_NOTES_TITLE, teamNoteHint,
 } from "@/lib/team-notes-copy"
 
 /**
@@ -209,7 +209,6 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
                     <label htmlFor={`team-note-${shiftId}`} className="block text-sm font-medium text-gray-900">
                       {TEAM_NOTE_LABEL}{data.roles.length > 1 && <>{" "}<span className="sr-only">du poste {role.roleName}</span></>}
                     </label>
-                    <p id={`team-note-warning-${shiftId}`} className="text-sm text-gray-700">{TEAM_NOTE_WARNING}</p>
                     <textarea
                       id={`team-note-${shiftId}`}
                       rows={3}
@@ -218,7 +217,7 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
                       readOnly={busy === shiftId}
                       onChange={(e) => setDrafts((d) => ({ ...d, [shiftId]: e.target.value }))}
                       aria-invalid={fieldError ? true : undefined}
-                      aria-describedby={`${fieldError ? `team-note-error-${shiftId} ` : ""}team-note-warning-${shiftId} team-note-hint-${shiftId}`}
+                      aria-describedby={`${fieldError ? `team-note-error-${shiftId} ` : ""}team-note-hint-${shiftId}`}
                       className="block w-full min-w-0 rounded-lg border border-gray-500 px-3 py-2 text-base text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                     />
                     <p id={`team-note-error-${shiftId}`} role="alert" className={fieldError ? "text-sm text-red-800" : "sr-only"}>{fieldError ?? ""}</p>

@@ -41,7 +41,7 @@ const base: OrgPageData = {
   ],
   orgHomeUrl: "https://asso.example",
   contactEmail: "contact@example.ch",
-  scopeSentence: "Ce lien donne accès à toutes tes inscriptions auprès de Asso et permet de les modifier. Ne le partage pas.",
+  scopeSentence: "Ce lien personnel permet de voir, modifier et annuler toutes tes inscriptions auprès de Asso.",
   calendarFeed: null,
   absences: [],
   hasSeries: true,
@@ -66,7 +66,7 @@ describe("OrgPersonalPage", () => {
     render(<OrgPersonalPage token="tok" data={base} />)
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1)
     expect(screen.getByRole("heading", { level: 1, name: "Toutes mes inscriptions" })).toBeInTheDocument()
-    expect(screen.getAllByText(/Ce lien donne accès à toutes tes inscriptions auprès de Asso/)).toHaveLength(1)
+    expect(screen.getAllByText(/permet de voir, modifier et annuler toutes tes inscriptions auprès de Asso/)).toHaveLength(1)
     expect(within(screen.getAllByRole("list")[0]).getAllByRole("listitem")).toHaveLength(2)
     expect(screen.getAllByText("Confirmé").length).toBeGreaterThan(0)
     expect(screen.getByText("Liste d'attente")).toBeInTheDocument()
@@ -83,11 +83,11 @@ describe("OrgPersonalPage", () => {
 
   it("tells the person which place is held outside volunteering (#1929), and says nothing otherwise", () => {
     render(<OrgPersonalPage token="tok" data={base} />)
-    expect(screen.queryByText(/Hors bénévolat/)).toBeNull()
+    expect(screen.queryByText(/comptées comme du bénévolat/)).toBeNull()
     cleanup()
     render(<OrgPersonalPage token="tok" data={{ ...base, nextId: null, registrations: [reg({ id: "r1", status: "active", date: "2031-05-02", title: "Fête", outsideVolunteering: true })] }} />)
     // In the next-shift card and in the list, like the status.
-    expect(screen.getAllByText("Hors bénévolat : ces heures ne figurent pas sur ton attestation de bénévolat.")).toHaveLength(2)
+    expect(screen.getAllByText("Ces heures ne sont pas comptées comme du bénévolat.")).toHaveLength(2)
   })
 
   it("names each cancel button and event link with the spoken date and time, and the event", () => {

@@ -35,7 +35,7 @@ export function renderSeriesHandoverOffer(p: NotificationPayload): RenderedEmail
   const days = [...(d.days ?? [])].sort(compareCodeUnits)
   const hours = `${clockTime(d.startTime)}–${clockTime(d.endTime)}`
   const subject = `${d.holderName} te propose de reprendre son créneau : ${d.eventTitle}`
-  const lead = `${d.holderName} est inscrit à toutes les dates du créneau ${d.roleName} (${hours}) de ${d.eventTitle}, chez ${d.organizationName}, et te propose de le reprendre.`
+  const lead = `${d.holderName} est inscrit·e à toutes les dates du créneau ${d.roleName} (${hours}) de ${d.eventTitle}, chez ${d.organizationName}, et te propose de le reprendre.`
   const listTitle = days.length === 1 ? "La date qui passerait à toi :" : `Les ${days.length} dates confirmées qui passeraient à toi :`
   const shown = days.slice(0, LISTED).map((day) => absenceDayWithYear(day))
   const more = days.length > LISTED ? `et ${days.length - LISTED} autre${days.length - LISTED > 1 ? "s" : ""}` : null
@@ -157,7 +157,7 @@ export function renderSeriesHandoverDone(p: NotificationPayload): RenderedEmail 
     return outcomeEmail({
       subject: `Tu as repris le créneau ${d.roleName} : ${d.eventTitle}`,
       greeting: greet(d.recipientName),
-      paragraphs: [`C'est fait : tu es inscrit à toutes les dates du créneau ${slot(d)} de ${d.eventTitle}, chez ${d.organizationName}, à la place de ${d.holderName}.`],
+      paragraphs: [`C'est fait : tu es inscrit·e à toutes les dates du créneau ${slot(d)} de ${d.eventTitle}, chez ${d.organizationName}, à la place de ${d.holderName}.`],
       list: { title: list.title(d.days.length), items: list.items },
       after: ["Les dates suivantes s'ajouteront comme pour toute inscription à toutes les dates. Ta page personnelle montre tes créneaux et permet d'en annuler un."],
       link: personal(d),
@@ -167,7 +167,7 @@ export function renderSeriesHandoverDone(p: NotificationPayload): RenderedEmail 
   return outcomeEmail({
     subject: `${someone(d.recipientName)} a repris ton créneau : ${d.eventTitle}`,
     greeting: greet(d.holderName),
-    paragraphs: [`${someone(d.recipientName)} a accepté de reprendre ton créneau ${slot(d)} de ${d.eventTitle}. Tu n'es plus inscrit à ces dates, et ton inscription à toutes les dates s'arrête.`],
+    paragraphs: [`${someone(d.recipientName)} a accepté de reprendre ton créneau ${slot(d)} de ${d.eventTitle}. Tu n'es plus inscrit·e à ces dates, et ton inscription à toutes les dates s'arrête.`],
     list: { title: list.title(d.days.length), items: list.items },
     after: d.kept.length > 0 ? [`Trop proches pour être annulées, ces dates restent à toi : ${kept.items.join(", ")}.`] : [],
     link: personal(d),
@@ -178,7 +178,7 @@ export function renderSeriesHandoverDone(p: NotificationPayload): RenderedEmail 
 export function renderSeriesHandoverPending(p: NotificationPayload): RenderedEmail {
   const d = p.data as SeriesHandoverPendingData
   const list = dayList(d.days)
-  const wait = `L'organisation doit valider la passation. D'ici là, rien ne change : ${d.audience === "recipient" ? `les dates restent à ${d.holderName}` : "tu restes inscrit à ces dates"}.`
+  const wait = `L'organisation doit valider la passation. D'ici là, rien ne change : ${d.audience === "recipient" ? `les dates restent à ${d.holderName}` : "tu restes inscrit·e à ces dates"}.`
   if (d.audience === "recipient") {
     return outcomeEmail({
       subject: `Passation en attente de validation : ${d.eventTitle}`,
@@ -201,7 +201,7 @@ export function renderSeriesHandoverPending(p: NotificationPayload): RenderedEma
 const ENDED_FOR_HOLDER: Record<HandoverEndOutcome, (who: string) => string> = {
   withdrawn: () => "Tu as retiré ta proposition.",
   refused: (who) => `${who} a refusé de reprendre ton créneau.`,
-  expired: (who) => `${who} n'a pas répondu à temps : la proposition a expiré.`,
+  expired: (who) => `${who} n'a pas répondu à temps.`,
   approval_expired: () => "L'organisation n'a pas décidé à temps : la passation n'a pas eu lieu.",
   declined: () => "L'organisation n'a pas validé la passation.",
   impossible: () => "La passation n'a pas pu se faire.",
@@ -209,7 +209,7 @@ const ENDED_FOR_HOLDER: Record<HandoverEndOutcome, (who: string) => string> = {
 const ENDED_FOR_RECIPIENT: Record<HandoverEndOutcome, (holder: string) => string> = {
   withdrawn: (holder) => `${holder} a retiré sa proposition : le lien reçu ne fonctionne plus.`,
   refused: () => "Tu as refusé la proposition.",
-  expired: () => "La proposition a expiré.",
+  expired: () => "Le délai pour répondre est passé.",
   approval_expired: () => "L'organisation n'a pas décidé à temps : la passation n'a pas eu lieu.",
   declined: () => "L'organisation n'a pas validé la passation.",
   impossible: () => "La passation n'a pas pu se faire.",
@@ -223,13 +223,13 @@ export function renderSeriesHandoverEnded(p: NotificationPayload): RenderedEmail
     return outcomeEmail({
       subject: `Passation annulée : ${d.eventTitle}`,
       greeting: greet(d.recipientName),
-      paragraphs: [`${ENDED_FOR_RECIPIENT[d.outcome](d.holderName)} Tu n'es pas inscrit au créneau ${slot(d)} de ${d.eventTitle}.`, ...reason],
+      paragraphs: [`${ENDED_FOR_RECIPIENT[d.outcome](d.holderName)} Tu n'es pas inscrit·e au créneau ${slot(d)} de ${d.eventTitle}.`, ...reason],
     })
   }
   return outcomeEmail({
     subject: `Passation annulée : ${d.eventTitle}`,
     greeting: greet(d.holderName),
-    paragraphs: [`${ENDED_FOR_HOLDER[d.outcome](someone(d.recipientName))} Tu restes inscrit à toutes les dates du créneau ${slot(d)} de ${d.eventTitle}.`, ...reason, "Pour proposer le créneau à quelqu'un d'autre, ouvre ta page personnelle."],
+    paragraphs: [`${ENDED_FOR_HOLDER[d.outcome](someone(d.recipientName))} Tu restes inscrit·e à toutes les dates du créneau ${slot(d)} de ${d.eventTitle}.`, ...reason, "Pour proposer le créneau à quelqu'un d'autre, ouvre ta page personnelle."],
     link: personal(d),
   })
 }

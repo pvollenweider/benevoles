@@ -125,10 +125,10 @@ describe("withdrawRequestSchema", () => {
 })
 
 describe("withdrawalMessageHint", () => {
-  it("counts down from the limit and warns against sensitive details", () => {
+  it("counts down from the limit, says who reads it and that no reason is needed", () => {
     expect(withdrawalMessageHint(0)).toContain(`0/${WITHDRAWAL_MESSAGE_MAX}`)
     expect(withdrawalMessageHint(12)).toContain(`12/${WITHDRAWAL_MESSAGE_MAX}`)
-    expect(withdrawalMessageHint(0)).toMatch(/santé/)
+    expect(withdrawalMessageHint(0)).toMatch(/^Vu par .*Pas besoin de te justifier\./)
   })
 })
 

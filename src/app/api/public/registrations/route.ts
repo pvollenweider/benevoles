@@ -789,7 +789,7 @@ async function prepareSignupPreflight(req: Request): Promise<SignupPreflightResu
   }
 
   const body = await req.json().catch(() => null)
-  if (!body || typeof body !== "object") return NextResponse.json({ error: "Données invalides." }, { status: 400 })
+  if (!body || typeof body !== "object") return NextResponse.json({ error: "Quelque chose n'a pas marché. Recharge la page, puis réessaie." }, { status: 400 })
   // Over-long phone or comment (#1047): named, so a volunteer whose older phone came back
   // pre-filled knows what to shorten.
   const tooLong = tooLongSignupField(body ?? {})
@@ -1180,7 +1180,7 @@ function unprovenAnswer() {
 /** Unknown, closed or not public (#1145): one answer for all, which reveals no role. */
 const INVALID_SHIFTS = "Un ou plusieurs créneaux sont invalides ou fermés. Recharge la page."
 
-const SIGNUP_WORKLOAD_LEAD = "Inscription impossible : les pauses et limites de charge de cet événement ne seraient pas respectées."
+const SIGNUP_WORKLOAD_LEAD = "Avec ces créneaux, ton programme serait trop chargé ou manquerait de pauses."
 
 function signupWorkloadBody(e: SignupWorkloadError) {
   const v = e.verdict

@@ -43,7 +43,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
   }
   if (!orgLinksOpen(link.event.organization)) return orgUnavailableResponse()
   const parsed = bodySchema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return json({ error: "Requête invalide." }, 400)
+  if (!parsed.success) return json({ error: "Quelque chose n'a pas marché. Recharge la page, puis réessaie." }, 400)
   // Its own limit: ending the calls never waits on the attempts to take a place.
   if (!(await tokenUseAllowed(token, parsed.data.action === "stop" ? "replacementCallStop" : "replacementCallAccept"))) return tooMany()
   if (parsed.data.action === "stop") {

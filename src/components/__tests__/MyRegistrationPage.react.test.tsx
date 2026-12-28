@@ -118,7 +118,7 @@ describe("MyRegistrationPage — withdrawal", () => {
     openBar()
     expect(screen.getByRole("button", { name: "Non, garder" })).toHaveFocus()
     const field = screen.getByLabelText("Un mot pour l'organisation ? (facultatif)")
-    expect(field).toHaveAccessibleDescription(/santé/)
+    expect(field).toHaveAccessibleDescription(/Pas besoin de te justifier/)
     expect(field).toHaveAttribute("maxlength", "300")
     field.focus()
     expect(field).toHaveFocus()

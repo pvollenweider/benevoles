@@ -109,7 +109,7 @@ describe("HandoverPage", () => {
     server(offer(), [{ body: { kind: "refused", reason: "overlap", days: DAYS } }])
     render(<HandoverPage />)
     fireEvent.click(await screen.findByRole("button", { name: "Voir ce qui se passera" }))
-    expect(await screen.findByRole("alert")).toHaveTextContent("Une des dates chevauche un créneau où tu es déjà inscrit.")
+    expect(await screen.findByRole("alert")).toHaveTextContent("Une des dates chevauche un créneau où tu es déjà inscrit·e.")
     expect(screen.queryByRole("button", { name: "Accepter" })).toBeNull()
   })
 
@@ -162,7 +162,7 @@ describe("HandoverPage", () => {
   it("says a link no longer valid in its own words, and too many attempts with a retry", async () => {
     server({ kind: "gone" }, [])
     render(<HandoverPage />)
-    expect(await screen.findByRole("heading", { level: 1, name: "Cette proposition n'est plus valable" })).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { level: 1, name: "Cette proposition est terminée" })).toBeInTheDocument()
     cleanup()
     vi.stubGlobal("fetch", vi.fn(() => res({ error: "x" }, 429)))
     render(<HandoverPage />)

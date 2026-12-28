@@ -142,7 +142,7 @@ const inputCls = "w-full border border-gray-500 rounded-xl px-3 py-2.5 text-sm f
 /** The confirmation before overlapping shifts are allowed for the event (#1467). */
 const OVERLAPS_ALLOW_RECAP: ActionRecap = {
   title: "Autoriser les créneaux qui se chevauchent ?",
-  warning: "Plus aucune inscription ne sera refusée parce que deux créneaux se chevauchent : inscription par les bénévoles, ajout par l'organisation et échanges de créneaux. Une personne pourra être attendue à deux endroits en même temps : vérifier le planning devient votre travail. La protection des pauses et de la charge, si elle est active, garde ses propres règles.",
+  warning: "Plus aucune inscription ne sera refusée parce que deux créneaux se chevauchent : inscription par les bénévoles, ajout par l'organisation et échanges de créneaux. Une personne pourra être attendue à deux endroits en même temps : pensez à jeter un œil au planning. La protection des pauses et de la charge, si elle est active, garde ses propres règles.",
   confirmLabel: "Autoriser",
   cancelLabel: "Annuler",
   danger: false,

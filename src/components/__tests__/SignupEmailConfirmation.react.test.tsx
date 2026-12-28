@@ -27,7 +27,7 @@ describe("confirmation page (#1253)", () => {
     render(<SignupEmailConfirmation token="tok" state="pending" details={details} />)
     expect(screen.getByText("Nom : Nadia Berisha")).toBeInTheDocument()
     expect(screen.getByText("Téléphone : 079 555 12 34")).toBeInTheDocument()
-    expect(screen.getByText(/Ne confirme pas/)).toBeInTheDocument()
+    expect(screen.getByText(/Tu n'as rien à faire/)).toBeInTheDocument()
   })
 
   it("says nothing about the person when there is no identity to show", () => {
@@ -39,13 +39,13 @@ describe("confirmation page (#1253)", () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ok: true, already: false, counts: { active: 1, requested: 0, waiting: 1 } }) })
     vi.stubGlobal("fetch", fetchMock)
     render(<SignupEmailConfirmation token="tok" state="pending" details={details} />)
-    expect(screen.getByRole("heading", { name: "Confirme ton inscription" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Confirme ton inscription" })).not.toHaveFocus()
     expect(screen.getByText(/Bar/)).toBeInTheDocument()
     expect(screen.getByText(/mercredi 11 novembre à 11:00/)).toBeInTheDocument()
     expect(fetchMock).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole("button", { name: "Confirmer mon inscription" }))
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/public/confirmations/tok/confirm", { method: "POST" }))
-    expect(await screen.findByRole("heading", { name: "Inscription confirmée" })).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Inscription confirmée" })).toHaveFocus())
     expect(screen.getByText(/1 place confirmée/)).toBeInTheDocument()
     expect(screen.getByText(/1 créneau en liste d'attente/)).toBeInTheDocument()
   })
@@ -76,12 +76,13 @@ describe("confirmation page (#1253)", () => {
     ["cancelled", "Cette demande a été annulée"],
     ["replaced", "Cette demande a été remplacée"],
     ["expired", "Ce lien a expiré"],
-    ["gone", "Ce lien n'est plus valable"],
+    ["gone", "Ce lien ne fonctionne plus"],
   ])("a 410 with code %s shows « %s » (#1592)", async (code, heading) => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 410, json: async () => ({ error: "…", code }) }))
     render(<SignupEmailConfirmation token="tok" state="pending" details={details} />)
     fireEvent.click(screen.getByRole("button", { name: "Confirmer mon inscription" }))
-    expect(await screen.findByRole("heading", { name: heading })).toBeInTheDocument()
+    // The button is gone: focus moves to the heading, so that the result is announced.
+    await waitFor(() => expect(screen.getByRole("heading", { name: heading })).toHaveFocus())
     expect(screen.queryByRole("button", { name: "Confirmer mon inscription" })).not.toBeInTheDocument()
   })
 })

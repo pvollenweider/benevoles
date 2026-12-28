@@ -3,6 +3,7 @@
 
 import type { Metadata } from "next"
 import { cache } from "react"
+import EmailLinkPage from "@/components/public/EmailLinkPage"
 import SignupEmailConfirmation from "@/components/public/SignupEmailConfirmation"
 import { signupConfirmationView } from "@/lib/signup-confirmation-server"
 import { SIGNUP_CONFIRMATION_PAGE_TITLES } from "@/lib/signup-confirmation"
@@ -39,17 +40,15 @@ export default async function SignupEmailConfirmationPage({ params }: { params: 
   const { token } = await params
   const { state, details } = await loadConfirmation(token)
   return (
-    <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-8">
-      <div className="max-w-md w-full bg-white rounded-2xl border border-gray-200 p-6 sm:p-8">
-        {state === TOO_MANY_ATTEMPTS ? <TooManyAttemptsNotice /> : <SignupEmailConfirmation
-          token={token}
-          state={state}
-          details={details ? {
-            ...details,
-            firstShifts: details.firstShifts.map((s) => ({ ...s, date: s.date.toISOString().slice(0, 10) })),
-          } : null}
-        />}
-      </div>
-    </main>
+    <EmailLinkPage>
+      {state === TOO_MANY_ATTEMPTS ? <TooManyAttemptsNotice /> : <SignupEmailConfirmation
+        token={token}
+        state={state}
+        details={details ? {
+          ...details,
+          firstShifts: details.firstShifts.map((s) => ({ ...s, date: s.date.toISOString().slice(0, 10) })),
+        } : null}
+      />}
+    </EmailLinkPage>
   )
 }

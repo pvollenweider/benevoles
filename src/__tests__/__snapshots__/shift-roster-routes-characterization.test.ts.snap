@@ -584,7 +584,7 @@ exports[`shift roster routes characterization (#1068) > GET of member invitation
   },
   "inv-guest/autre": {
     "body": {
-      "error": "Lien invalide",
+      "error": "Ce lien ne fonctionne plus.",
     },
     "cache": "private, no-store",
     "status": 404,
@@ -695,7 +695,7 @@ exports[`shift roster routes characterization (#1068) > GET of member invitation
   },
   "unknown": {
     "body": {
-      "error": "Lien invalide",
+      "error": "Ce lien ne fonctionne plus.",
     },
     "cache": "private, no-store",
     "status": 404,
@@ -714,7 +714,7 @@ exports[`shift roster routes characterization (#1068) > GET when the roster is c
   },
   {
     "body": {
-      "error": "Lien invalide",
+      "error": "Ce lien ne fonctionne plus.",
     },
     "cache": "private, no-store",
     "status": 404,
@@ -728,7 +728,7 @@ exports[`shift roster routes characterization (#1068) > GET when the roster is c
   },
   {
     "body": {
-      "error": "Lien invalide",
+      "error": "Ce lien ne fonctionne plus.",
     },
     "cache": "private, no-store",
     "status": 404,
@@ -742,7 +742,7 @@ exports[`shift roster routes characterization (#1068) > GET when the roster is c
   },
   {
     "body": {
-      "error": "Lien invalide",
+      "error": "Ce lien ne fonctionne plus.",
     },
     "cache": "private, no-store",
     "status": 404,
@@ -1251,7 +1251,7 @@ exports[`shift roster routes characterization (#1068) > PATCH: show, widen, hide
     },
     {
       "body": {
-        "error": "Requête invalide.",
+        "error": "Quelque chose n'a pas marché. Recharge la page, puis réessaie.",
       },
       "cache": "private, no-store",
       "status": 400,

@@ -152,7 +152,7 @@ export default function RoleTasksForm({ eventId, autoFocus = true, role, index, 
       <fieldset aria-describedby={id("help")} className="space-y-3">
         <legend className="text-xs font-medium text-gray-700 [overflow-wrap:anywhere]">Tâches du poste « {role} »</legend>
         <p id={id("help")} className="text-xs text-gray-600">
-          {POSTE_TASKS_MAX} tâches au plus, {POSTE_TASK_LABEL_MAX} caractères chacune. Les bénévoles confirmés les cochent pour leur créneau, de 30 minutes avant le début à 7 jours après la fin. N&apos;indiquez aucune donnée personnelle ou sensible.
+          {POSTE_TASKS_MAX} tâches au plus, {POSTE_TASK_LABEL_MAX} caractères chacune. Les bénévoles confirmés les cochent pour leur créneau, de 30 minutes avant le début à 7 jours après la fin.
         </p>
         {draft.length > 0 && (
           <ol role="list" className="space-y-2">

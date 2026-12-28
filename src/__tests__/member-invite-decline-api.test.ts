@@ -89,7 +89,7 @@ describe("POST /api/public/member-invite/[token]/decline", () => {
     bodies.push(JSON.stringify(await (await call(post("tok", { slug: "other-event" }))).json()))
     m.orgHeader.value = "org-b-slug"
     bodies.push(JSON.stringify(await (await call(post("tok"))).json()))
-    expect(new Set(bodies)).toEqual(new Set(['{"error":"Lien invalide"}']))
+    expect(new Set(bodies)).toEqual(new Set(['{"error":"Ce lien ne fonctionne plus."}']))
     expect(m.updateMany).not.toHaveBeenCalled()
   })
 

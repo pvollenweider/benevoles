@@ -52,7 +52,7 @@ export const REPLACEMENT_HEADINGS: Record<ReplacementView, string> = {
   pending: "Tu as déjà répondu pour ce créneau",
   full: "La place n'est plus libre",
   closed: "Ce créneau n'est plus disponible",
-  gone: "Ce lien ne marche plus",
+  gone: "Ce lien ne fonctionne plus",
   unavailable: "Espace indisponible",
   taken: "La place est à toi",
   requestSent: "Demande envoyée",
@@ -80,7 +80,7 @@ export const REPLACEMENT_TEXTS: Partial<Record<ReplacementView, string>> = {
 export const REPLACEMENT_REFUSALS: Record<"absent" | "reserved" | "minimum_age" | "overlap" | "role_limit" | "workload" | "incomplete", string> = {
   absent: "Tu as indiqué une absence ce jour-là. Si tu peux venir, retire-la de ta page «\u00a0Mes inscriptions\u00a0» (le lien est dans ton email de confirmation), puis rouvre cette page.",
   reserved: "Ce poste est réservé à certaines personnes.",
-  minimum_age: "Ce poste demande un âge minimum, et l'organisation ne peut pas confirmer que tu l'as à cette date.",
+  minimum_age: "Ce poste a un âge minimum. Si tu l'as déjà, écris à l'organisation : il lui manque peut-être ta date de naissance.",
   overlap: "Tu as déjà un autre créneau à ce moment-là.",
   role_limit: "Tu as déjà le nombre maximum de créneaux pour ce poste.",
   workload: "Avec ce créneau, tu aurais trop d'heures ou pas assez de pause.",

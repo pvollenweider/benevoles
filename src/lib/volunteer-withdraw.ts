@@ -53,7 +53,7 @@ export const WITHDRAWAL_MESSAGE_LABEL = "Un mot pour l'organisation ? (facultati
 
 /** Visible, not a live region (follows TargetedMessageForm's pattern): announced only if read. */
 export function withdrawalMessageHint(length: number): string {
-  return `Vu par l'organisation et les responsables du poste. N'écris pas d'informations de santé ni d'autres détails sensibles. ${length}/${WITHDRAWAL_MESSAGE_MAX} caractères.`
+  return `Vu par l'organisation et les responsables du poste. Pas besoin de te justifier. ${length}/${WITHDRAWAL_MESSAGE_MAX} caractères.`
 }
 
 export type WithdrawCopy = {

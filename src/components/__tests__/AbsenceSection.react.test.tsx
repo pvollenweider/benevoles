@@ -37,7 +37,7 @@ const base: OrgPageData = {
   ],
   orgHomeUrl: "https://epicerie.example",
   contactEmail: "contact@example.ch",
-  scopeSentence: "Ce lien donne accès à toutes tes inscriptions auprès de Épicerie solidaire et permet de les modifier. Ne le partage pas.",
+  scopeSentence: "Ce lien personnel permet de voir, modifier et annuler toutes tes inscriptions auprès de Épicerie solidaire.",
   calendarFeed: null,
   absences: [],
   hasSeries: true,

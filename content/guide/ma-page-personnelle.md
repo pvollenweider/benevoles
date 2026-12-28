@@ -59,7 +59,7 @@ Une série ne t'envoie pas de rappel avant chaque date : tu sais quand tu viens,
 
 ## Pauses et charge
 
-Si l'événement protège les pauses et la charge et que ton programme ne respecte plus ses limites (par exemple après une annulation qui laisse une longue attente entre deux missions), l'encadré **Pauses et charge** le dit en toutes lettres. Tant que c'est le cas, tu ne peux pas ajouter de créneau qui aggrave la situation ; tu peux retirer un créneau, ou écrire à l'organisation pour trouver un autre arrangement.
+Si l'événement protège les pauses et la charge et que ton programme ne respecte plus ses limites (par exemple après une annulation qui laisse une longue attente entre deux missions), l'encadré **Pauses et charge** le dit en toutes lettres. Tu peux retirer un créneau, ou écrire à l'organisation pour trouver un autre arrangement. D'ici là, un créneau qui chargerait encore plus ton programme ne peut pas s'ajouter.
 
 Sur un événement protégé, **Mes limites** te permet aussi de demander des limites plus strictes que celles de l'événement (durée sans vraie pause, pause minimale, durée par journée de service, sur tout l'événement, repos entre deux journées), sans donner de raison : laisse vide pour garder celle de l'événement. Aucune mission ne pourra alors te faire dépasser tes limites. Tu peux les changer ou les retirer quand tu veux. Si l'organisation a fixé des limites pour toi, elles sont affichées et c'est la plus stricte qui compte ; elle seule peut changer les siennes. Des limites que ton programme actuel dépasse déjà sont refusées, avec le détail.
 
@@ -87,7 +87,7 @@ Si ton accord porte sur un texte précédent, qui ne parlait que des bénévoles
 
 Si tu as coché la case à l'inscription, l'interrupteur reste éteint avec l'état « À confirmer » : un seul toucher le confirme, et ton nom n'apparaît qu'après cette confirmation, parce que n'importe qui peut taper une adresse email dans le formulaire alors que ta page **Mes inscriptions** s'ouvre avec le lien envoyé à cette adresse. C'est aussi le cas si tu t'inscris à d'autres créneaux sans passer par ta page **Mes inscriptions**. Si tu t'es inscrit avant que l'organisation active ce paramètre, ton nom reste masqué tant que tu ne choisis pas de l'afficher : aucun email ne te le signale, l'encadré apparaît simplement sur ta page la prochaine fois que tu l'ouvres (voir [Je me suis inscrit avant que l'organisation montre qui est inscrit : pourquoi mon nom n'apparaît pas ?](#je-me-suis-inscrit-avant-que-l-organisation-montre-qui-est-inscrit-pourquoi-mon-nom-n-apparait-pas)). Le nom d'un bénévole de moins de 18 ans n'est jamais montré.
 
-Ton lien personnel donne accès à ces noms : ne le partage pas.
+Ton lien personnel donne accès à ces noms : garde-le pour toi.
 
 ## Tâches de mes créneaux
 
@@ -103,7 +103,7 @@ Sur un poste où les équipes se suivent, tu peux laisser une info pratique aux 
 - **Écrire** : dès le début de ton créneau et jusqu'à 7 jours après, sous **Laisser un mot à l'équipe**, puis **Laisser ce mot**. Un mot fait 500 caractères au plus.
 - **Supprimer** : **Supprimer**, sous ton mot, l'efface pour tout le monde.
 
-Toutes les personnes confirmées sur le même poste, même pour une date plus lointaine, et les organisateurs peuvent lire ton mot. N'y écris rien de personnel ou de sensible sur quelqu'un. Il est signé de ton prénom ; si tu as moins de 18 ans et que l'organisation connaît ta date de naissance, ton prénom n'est pas montré aux autres bénévoles, mais les organisateurs voient ton nom. Ton mot est effacé après 90 jours, et personne n'est prévenu par email : on le lit en ouvrant la page.
+Toutes les personnes confirmées sur le même poste, même pour une date plus lointaine, et les organisateurs peuvent lire ton mot. Il est signé de ton prénom ; si tu as moins de 18 ans et que l'organisation connaît ta date de naissance, ton prénom n'est pas montré aux autres bénévoles, mais les organisateurs voient ton nom. Ton mot est effacé après 90 jours, et personne n'est prévenu par email : on le lit en ouvrant la page.
 
 En vidéo : [Laisser un mot à l'équipe suivante](/videos/TEAM_NOTES).
 
@@ -132,7 +132,7 @@ Tu peux modifier tes réponses aussi longtemps que tu peux annuler un de tes cr�
 - **Refuser la place**, pour une place qui t'est proposée : elle passe à la personne suivante ;
 - **Retirer ma demande**, pour une demande sur un créneau sur validation.
 
-Pour une place confirmée ou une demande, la confirmation propose un champ facultatif « Un mot pour l'organisation ? » (300 caractères maximum) : un message comme « Paul peut me remplacer » est transmis par email à l'organisation et aux responsables du poste, mais n'est pas conservé une fois l'email envoyé. N'y écris pas d'informations de santé ni d'autres détails sensibles.
+Pour une place confirmée ou une demande, la confirmation propose un champ facultatif « Un mot pour l'organisation ? » (300 caractères maximum) : un message comme « Paul peut me remplacer » est transmis par email à l'organisation et aux responsables du poste, mais n'est pas conservé une fois l'email envoyé. Pas besoin de te justifier.
 
 Chaque annulation, retrait de demande, sortie de liste d'attente ou refus d'une place proposée t'est confirmé par email : ce qui a été fait, quand, et sur quel créneau. Si tu en fais plusieurs à la suite pour le même événement, tu reçois un seul email qui les liste toutes, quelques minutes après la dernière. Si ce n'était pas toi, réponds à cet email : ta réponse va à l'organisation, qui saura que quelqu'un d'autre utilise ton lien.
 

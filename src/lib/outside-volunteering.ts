@@ -15,7 +15,7 @@ export const OUTSIDE_VOLUNTEERING_LABEL = "Hors bénévolat"
 export const OUTSIDE_VOLUNTEERING_CERTIFICATE_NOTE = "Les créneaux tenus hors bénévolat (emploi, stage, service civique) ne figurent pas sur cette attestation."
 
 /** Said to the person on their own pages, « tu » like the rest of them. */
-export const OUTSIDE_VOLUNTEERING_PERSON_NOTE = "Hors bénévolat : ces heures ne figurent pas sur ton attestation de bénévolat."
+export const OUTSIDE_VOLUNTEERING_PERSON_NOTE = "Ces heures ne sont pas comptées comme du bénévolat."
 
 /** The sentence after the bulk action. `changed`: rows the server changed, out of `requested`. */
 export function outsideVolunteeringMessage(outside: boolean, requested: number, changed: number): string {

@@ -267,7 +267,7 @@ export async function recordWorkloadProtection(options: Options) {
     await tap(page, page.getByRole("button", { name: /^Continuer/ }).filter({ visible: true }).first())
     await page.getByRole("heading", { name: "Tes informations", exact: true }).waitFor()
     await at("Avant même de confirmer")
-    const recap = page.getByText("Ces créneaux dépassent les limites de l'événement", { exact: true }).filter({ visible: true }).first()
+    const recap = page.getByText("Ton programme serait trop chargé", { exact: true }).filter({ visible: true }).first()
     await recap.scrollIntoViewIfNeeded()
     await at("Emma remplit tout de même")
     // This complete form follows the recap sentence. Direct input keeps the
@@ -286,7 +286,7 @@ export async function recordWorkloadProtection(options: Options) {
     assert.equal((await response).status(), 409)
     await at("L'inscription est refusée")
     const failure = page.locator("#signup-failure")
-    await failure.getByText(/^Inscription impossible : les pauses et limites de charge de cet événement ne seraient pas respectées\./).waitFor()
+    await failure.getByText(/^Avec ces créneaux, ton programme serait trop chargé ou manquerait de pauses\./).waitFor()
     await failure.scrollIntoViewIfNeeded()
   })
 

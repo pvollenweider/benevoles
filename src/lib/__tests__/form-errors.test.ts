@@ -66,7 +66,7 @@ describe("describeSignupFailure", () => {
   it("explains a replaced link by the server's flag and points to the newest link, not the planning", () => {
     const refusal = staleLinkRefusal()
     const stale = describeSignupFailure({ status: refusal.status, body: refusal.body })
-    expect(stale).toMatchObject({ kind: "stale_link", title: "Ce lien n'est plus valable", message: STALE_LINK_MESSAGE, retryable: false, maybeRecorded: false })
+    expect(stale).toMatchObject({ kind: "stale_link", title: "Ce lien ne fonctionne plus", message: STALE_LINK_MESSAGE, retryable: false, maybeRecorded: false })
     expect(stale.hint).toContain("dernier lien reçu par email")
     expect(stale.hint).not.toContain("planning")
     expect(describeSignupFailure({ status: 409, body: { staleLink: true } }).message).toContain("remplacé")

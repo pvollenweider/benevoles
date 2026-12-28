@@ -65,12 +65,12 @@ describe("the email of a placement by the organiser", () => {
 
   it("marks a date during a declared absence, and says once what to do", () => {
     const one = render(data([true]))
-    expect(one.text).toContain("(pendant ton absence déclarée)")
-    expect(one.text).toContain("L'organisation sait que tu as déclaré une absence ce jour-là. Si tu ne peux pas venir, annule ce créneau ou réponds à cet email.")
-    expect(one.html).toContain("absence déclarée")
+    expect(one.text).toContain("(pendant ton absence)")
+    expect(one.text).toContain("Tu avais indiqué une absence ce jour-là. Si tu ne peux pas venir, annule ce créneau ou réponds à cet email.")
+    expect(one.html).toContain("pendant ton absence")
     const several = render(data([false, true]))
     expect(several.text).toContain("aux dates marquées")
-    expect(several.text.match(/pendant ton absence déclarée/g)).toHaveLength(1)
+    expect(several.text.match(/pendant ton absence/g)).toHaveLength(1)
   })
 
   it("says nothing of absences otherwise", () => {

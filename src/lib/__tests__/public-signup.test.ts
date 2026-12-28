@@ -116,7 +116,9 @@ describe("validateSignup", () => {
   it("age-gated shifts need a birth date old enough on the shift's date", () => {
     const gated = [shift("bar", { label: "Bar", minAge: 18, date: "2030-06-01T00:00:00.000Z" })]
     expect(validateSignup({ ...base, ageGatedShifts: gated })).toContain("Date de naissance")
-    expect(validateSignup({ ...base, ageGatedShifts: gated, form: { ...ok, birthDate: "2015-01-01" } })).toContain("Bar (18 ans min.)")
+    expect(validateSignup({ ...base, ageGatedShifts: gated, form: { ...ok, birthDate: "2015-01-01" } })).toBe("Le créneau « Bar » est ouvert à partir de 18 ans.")
+    const both = [...gated, shift("loto", { label: "Loto", minAge: 16, date: "2030-06-01T00:00:00.000Z" })]
+    expect(validateSignup({ ...base, ageGatedShifts: both, form: { ...ok, birthDate: "2015-01-01" } })).toBe("Ces créneaux ont un âge minimum : Bar (18 ans), Loto (16 ans).")
     expect(validateSignup({ ...base, ageGatedShifts: gated, form: { ...ok, birthDate: "2000-01-01" } })).toBeNull()
   })
 

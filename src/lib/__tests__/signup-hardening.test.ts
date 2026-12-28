@@ -107,7 +107,7 @@ describe("the notice of a sign-up not recorded", () => {
     expect(signupConflictReason({ kind: "duplicate", shift: "Bar" })).toBe("tu as déjà une inscription ou une place en liste d'attente pour « Bar »")
     expect(signupConflictReason({ kind: "duplicate", shift: null })).toContain("l'un de ces créneaux")
     expect(signupConflictReason({ kind: "role_limit", roleName: "Loge", max: 1 })).toBe("cette demande dépasserait la limite de 1 créneau pour le poste « Loge »")
-    expect(signupConflictReason({ kind: "workload" })).toContain("pauses et limites de charge")
+    expect(signupConflictReason({ kind: "workload" })).toBe("avec ces créneaux, ton programme serait trop chargé ou manquerait de pauses")
     const held = [{ shift: { label: "Accueil", date: day("2030-06-01"), startTime: "15:00", endTime: "17:00" } }]
     const asked = [{ label: "Bar", date: day("2030-06-01"), startTime: "14:00", endTime: "16:00" }]
     expect(overlapConflict(held, asked)).toEqual({ kind: "overlap", shift: "Bar", held: "Accueil" })

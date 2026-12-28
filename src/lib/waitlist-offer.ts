@@ -59,7 +59,7 @@ export const WAITLIST_OFFER_PAGE_TITLES: Record<WaitlistOfferView | TooManyAttem
   expired: "Lien expiré",
   active: "Place déjà confirmée",
   requested: "Demande déjà envoyée",
-  invalid: "Lien expiré ou invalide",
+  invalid: "Ce lien ne fonctionne plus",
   unavailable: "Espace indisponible",
   confirmed: "Place confirmée",
   requestSent: "Demande envoyée",

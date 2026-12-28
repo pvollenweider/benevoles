@@ -84,7 +84,7 @@ describe("GET /api/public/member-invite/[token] — answers", () => {
     bodies.push(JSON.stringify(await (await call(get("tok", { slug: "other-event" }))).json()))
     m.orgHeader.value = "org-b-slug"
     bodies.push(JSON.stringify(await (await call(get("tok"))).json()))
-    expect(new Set(bodies)).toEqual(new Set(['{"error":"Lien invalide"}']))
+    expect(new Set(bodies)).toEqual(new Set(['{"error":"Ce lien ne fonctionne plus."}']))
   })
 })
 

@@ -73,7 +73,7 @@ export async function recordTeamNotes({ page, base, title, scene, tap, settle }:
   })
 
   await scene("post", async at => {
-    await reveal(card.getByText("N'écris rien de personnel ou de sensible sur quelqu'un."), "center")
+    await reveal(card.getByText(/^Ton mot sera signé/), "center")
     await at("Son mot sera signé")
     await at(0.7) /* once « signé de son prénom » is said: the note must be seen in the list before the cut */
     await tap(page, card.getByRole("button", { name: /^Laisser ce mot/ }))

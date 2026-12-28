@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { shiftsTooYoungFor } from "./utils"
+import { minimumAgeText, shiftsTooYoungFor } from "./utils"
 import { shiftsClash } from "./shift-overlap"
 import { shiftsOverlap } from "./utils"
 import { tooLongSignupField } from "./signup-limits"
@@ -189,7 +189,7 @@ export function validateSignup(input: {
     if (!form.birthDate) return "Date de naissance requise pour au moins un des créneaux sélectionnés."
     const tooYoungFor = shiftsTooYoungFor(form.birthDate, input.ageGatedShifts)
     if (tooYoungFor.length > 0) {
-      return `Âge minimum non atteint pour : ${tooYoungFor.map((s) => `${s.label} (${s.minAge} ans min.)`).join(", ")}.`
+      return minimumAgeText(tooYoungFor)
     }
   }
   return signupAnswerConditionRefusal(input.reservedAnswerShifts ?? [], input.answers)

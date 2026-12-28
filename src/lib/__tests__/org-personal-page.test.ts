@@ -113,6 +113,6 @@ describe("buildOrgPageData", () => {
     expect(data.registrations).toEqual([])
     expect(data.nextId).toBeNull()
     expect(data.scopeSentence).toBe(ORG_SCOPE_SENTENCE("Asso"))
-    expect(data.scopeSentence).toContain("Ne le partage pas.")
+    expect(data.scopeSentence).toBe("Ce lien personnel permet de voir, modifier et annuler toutes tes inscriptions auprès de Asso.")
   })
 })

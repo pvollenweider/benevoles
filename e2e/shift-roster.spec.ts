@@ -83,7 +83,7 @@ test("on by default, sign up with the notice, confirm, seen on the event page by
   await page.getByLabel(/J.accepte que l.association/).check()
   const box = page.getByLabel(/J.accepte que les bénévoles confirmés et les membres invités par l.organisation/)
   await expect(box).not.toBeChecked()
-  await expect(box).toHaveAccessibleDescription(/Facultatif, sans effet sur ton inscription/)
+  await expect(box).toHaveAccessibleDescription(/Facultatif, et sans effet sur ton inscription/)
   await box.check()
   await page.getByRole("button", { name: "Confirmer mon inscription" }).click()
   await expect(page).toHaveURL(new RegExp(`/${event.slug}/success`))
