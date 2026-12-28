@@ -140,14 +140,14 @@ export async function resolveAddedShiftsConfirmation(payload: NotificationPayloa
     select: {
       ...registrationToken.select,
       shift: { select: { label: true, roleName: true, date: true, startTime: true, endTime: true, locationDetails: true, contactName: true, contactPhone: true, instructions: true, latitude: true, longitude: true } },
-      event: { select: { latitude: true, longitude: true } },
+      event: { select: { latitude: true, longitude: true, organization: { select: { name: true } } } },
     },
   })
   if (regs.length === 0 || !payload.volunteerId) return null
   const sorted = [...regs].sort((a, b) => a.shift.date.getTime() - b.shift.date.getTime() || a.shift.startTime.localeCompare(b.shift.startTime))
   // The places still held at delivery that fall during an absence (#1923), as the email lists them.
   const away = await absenceRanges(prisma, payload.volunteerId, sorted[0].shift.date)
-  const absenceNotice = signupAbsenceNotice("active", signupAbsenceHits(sorted.map((r) => absenceDayKey(r.shift.date)), away))
+  const absenceNotice = signupAbsenceNotice("active", signupAbsenceHits(sorted.map((r) => absenceDayKey(r.shift.date)), away), sorted[0].event.organization.name)
   return {
     ...payload,
     data: {

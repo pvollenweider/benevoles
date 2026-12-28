@@ -35,7 +35,7 @@ export function renderOrgPersonalLink(p: NotificationPayload): RenderedEmail {
   const text = [
     `Hello ${d.firstName} !`,
     ``,
-    `Voici ton lien personnel pour toutes tes inscriptions auprès de ${d.organizationName} :`,
+    `Voici ton lien personnel pour toutes tes inscriptions chez ${d.organizationName} :`,
     d.url,
     ``,
     d.scope,
@@ -47,12 +47,12 @@ export function renderOrgPersonalLink(p: NotificationPayload): RenderedEmail {
 
   const html = wrap(`
     <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(d.firstName)} ! 👋</h2>
-    <p style="color:#555;margin:0 0 1.25em">Voici ton lien personnel pour toutes tes inscriptions auprès de <strong>${escapeHtml(d.organizationName)}</strong>.</p>
+    <p style="color:#555;margin:0 0 1.25em">Voici ton lien personnel pour toutes tes inscriptions chez <strong>${escapeHtml(d.organizationName)}</strong>.</p>
     <p style="margin-top:1.5em">${btn(d.url, "Voir mes inscriptions")}</p>
     <p style="color:#555;font-size:0.9em;margin-top:1.5em">${escapeHtml(d.scope)}</p>
     <p style="color:#666;font-size:0.85em;margin-top:1em">Tu peux y annuler un créneau, dans les mêmes délais que sur la page de chaque événement.</p>
     <p style="color:#666;font-size:0.85em;margin-top:2em">À très vite !</p>
-  `, `Tes inscriptions auprès de ${d.organizationName}, en un seul lien.`)
+  `, `Tes inscriptions chez ${d.organizationName}, en un seul lien.`)
 
   return { subject, html, text }
 }
@@ -64,7 +64,7 @@ export function renderOrgPersonalLinkRenewed(p: NotificationPayload): RenderedEm
   const text = [
     `Hello ${d.firstName} !`,
     ``,
-    `Ton lien personnel pour toutes tes inscriptions auprès de ${d.organizationName} a été renouvelé :`,
+    `Voici ton nouveau lien personnel pour toutes tes inscriptions chez ${d.organizationName} :`,
     d.url,
     ``,
     `L'ancien lien ne fonctionne plus.`,
@@ -78,13 +78,13 @@ export function renderOrgPersonalLinkRenewed(p: NotificationPayload): RenderedEm
 
   const html = wrap(`
     <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(d.firstName)} ! 👋</h2>
-    <p style="color:#555;margin:0 0 1.25em">Ton lien personnel pour toutes tes inscriptions auprès de <strong>${escapeHtml(d.organizationName)}</strong> a été renouvelé.</p>
+    <p style="color:#555;margin:0 0 1.25em">Voici ton nouveau lien personnel pour toutes tes inscriptions chez <strong>${escapeHtml(d.organizationName)}</strong>.</p>
     <p style="margin-top:1.5em">${btn(d.url, "Voir mes inscriptions")}</p>
     <p style="color:#555;font-size:0.9em;margin-top:1em"><strong>L'ancien lien ne fonctionne plus.</strong></p>
     <p style="color:#555;font-size:0.9em;margin-top:1.5em">${escapeHtml(d.scope)}</p>
     <p style="color:#666;font-size:0.85em;margin-top:1em">Tu peux y annuler un créneau, dans les mêmes délais que sur la page de chaque événement.</p>
     <p style="color:#666;font-size:0.85em;margin-top:2em">À très vite !</p>
-  `, `Ton nouveau lien pour tes inscriptions auprès de ${d.organizationName}.`)
+  `, `Ton nouveau lien pour tes inscriptions chez ${d.organizationName}.`)
 
   return { subject, html, text }
 }

@@ -6,7 +6,7 @@
 import type { NotificationPayload } from "../types"
 import { shiftDay, shiftHours, shiftName, type OpenShift } from "../../open-shifts"
 import { REPLACEMENT_CALL_SUBJECT } from "../../replacement-send"
-import { escapeHtml, btn, wrap, type RenderedEmail } from "./shared"
+import { escapeHtml, btn, wrap, teamName, type RenderedEmail } from "./shared"
 
 export type ReplacementCallEmailData = {
   volunteerName: string
@@ -33,8 +33,8 @@ export function renderReplacementCall(p: NotificationPayload): RenderedEmail {
   const how = `Ouvrir le lien ne t'engage à rien. ${
     d.requiresApproval
       ? several
-        ? "Les premières personnes qui demandent une place passent en premier, puis l'organisation accepte ou refuse. S'il n'y en a plus, ce sera indiqué."
-        : "La première personne qui demande la place passe en premier, puis l'organisation accepte ou refuse. Si quelqu'un l'a déjà demandée, ce sera indiqué."
+        ? `Les premières personnes qui demandent une place passent en premier. Les demandes sont ensuite acceptées ou refusées par ${teamName(d)}. S'il n'y en a plus, ce sera indiqué.`
+        : `La première personne qui demande la place passe en premier. Sa demande est ensuite acceptée ou refusée par ${teamName(d)}. Si quelqu'un l'a déjà demandée, ce sera indiqué.`
       : several
         ? "Les premières personnes qui confirment ont les places. S'il n'y en a plus, ce sera indiqué."
         : "La première personne qui confirme a la place. Si elle est déjà prise, ce sera indiqué."

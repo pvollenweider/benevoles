@@ -21,14 +21,14 @@ import type { CalendarFeedUrls } from "./calendar-card-copy"
 import { todayInZone, type AbsenceView } from "./volunteer-absence"
 
 export const ORG_SCOPE_SENTENCE = (organizationName: string) =>
-  `Ce lien personnel permet de voir, modifier et annuler toutes tes inscriptions auprès de ${organizationName}.`
+  `Ce lien personnel permet de voir, modifier et annuler toutes tes inscriptions chez ${organizationName}.`
 
 /**
  * The shorter sentence of the general emails (#1429, lot B): one line under the « Mes inscriptions »
  * button, stating the scope and the privacy rule without repeating the page's own wording.
  */
 export const ORG_EMAIL_SCOPE_SENTENCE = (organizationName: string) =>
-  `Ce lien personnel ouvre toutes tes inscriptions auprès de ${organizationName}.`
+  `Ce lien personnel ouvre toutes tes inscriptions chez ${organizationName}.`
 
 /** The words of a registration's state on the organisation page. Never colour alone. */
 export function orgRegistrationStatusLabel(status: string, waitingPosition?: number | null): string {

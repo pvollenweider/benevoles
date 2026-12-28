@@ -120,7 +120,7 @@ describe("words", () => {
 
   it("states the policy only when an earlier deadline is set", () => {
     expect(cancelPolicySentence({})).toBeNull()
-    expect(cancelPolicySentence({ cancelDeadlineDays: 2 })).toBe("Tu peux annuler toi-même jusqu'à 2 jours avant le début de chaque créneau. Passé ce délai, préviens l'organisation.")
+    expect(cancelPolicySentence({ cancelDeadlineDays: 2 }, "Les Amis du Parc")).toBe("Tu peux annuler toi-même jusqu'à 2 jours avant le début de chaque créneau. Passé ce délai, préviens Les Amis du Parc.")
   })
 
   it("says the date in the organisation's zone", () => {
@@ -137,7 +137,7 @@ describe("words", () => {
 
   it("words the reminder: the date while ahead, the contacts once past, nothing by default", () => {
     expect(reminderCancelNotice(shift, {}, ZH, at("2026-07-02T06:00:00Z"))).toBeNull()
-    expect(reminderCancelNotice(shift, { cancelDeadlineDays: 1 }, ZH, at("2026-07-02T08:00:00Z"))).toBe("Tu peux annuler toi-même jusqu'au vendredi 3 juillet à 10:00. Passé ce délai, préviens l'organisation.")
+    expect(reminderCancelNotice(shift, { cancelDeadlineDays: 1 }, ZH, at("2026-07-02T08:00:00Z"), "Les Amis du Parc")).toBe("Tu peux annuler toi-même jusqu'au vendredi 3 juillet à 10:00. Passé ce délai, préviens Les Amis du Parc.")
     expect(reminderCancelNotice(shift, { cancelDeadlineDays: 2 }, ZH, at("2026-07-03T08:00:00Z"))).toContain("est passé")
   })
 })

@@ -1647,3 +1647,7 @@ Les textes ont changé à l'écran, pas les parcours. Les sélecteurs et contrô
 ## Écart connu : choix « Visibilité » (28 décembre 2026)
 
 **SHIFT_ROSTER_VISIBILITY** : la case facultative du formulaire et l'interrupteur « Afficher mon nom aux autres bénévoles » n'existent plus ; deux boutons radio, « Aline M. » et « Bénévole anonyme », les remplacent, avec « Enregistrer » sur « Mes inscriptions ». La narration des segments `roster-signup`, `roster-confirm` et `roster-withdraw` ne correspond plus. À refaire (voix et image) une fois l'écran en ligne ; sélecteurs du script de capture et étapes de la fiche à jour. Les autres vidéos qui montrent un formulaire d'inscription d'un événement avec « Qui est inscrit » : narrations justes, leurs scripts répondent à ce nouveau champ obligatoire (`videos/lib/visibility.ts`).
+
+## Écart connu : nom de l'association dans les emails (28 décembre 2026)
+
+Les emails aux bénévoles écrivent le nom de l'association au lieu de « l'organisation ». Les vidéos qui montrent un email gardent l'ancienne phrase à l'image, par exemple « Colette Jensen, de Association des Rencontres du Val d'Orsel, t'a inscrit·e » dans **ASSIGNMENT_PUBLICATION** et « toutes tes inscriptions auprès de » dans **VOLUNTEER_ORG_REGISTRATIONS**. Narrations justes, à refaire au prochain tournage ; contrôles des scripts de capture à jour.

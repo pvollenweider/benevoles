@@ -76,7 +76,7 @@ describe("loadOrgPage", () => {
     expect(loaded.data.registrations.map((r) => r.event.publicStatus)).toEqual(["archived", "unpublished"])
     expect(loaded.data.registrations.map((r) => r.id)).toEqual(["archived", "draft"])
     expect(loaded.data.orgHomeUrl).toBe("https://asso.example")
-    expect(loaded.data.scopeSentence).toContain("auprès de Asso")
+    expect(loaded.data.scopeSentence).toContain("chez Asso")
     // The organisation calendar feed (#1429, lot C): a read-only address derived from the link,
     // never the organisation link itself, plus its one-off file.
     expect(loaded.data.calendarFeed?.https).toMatch(/^https:\/\/asso\.example\/api\/public\/mes-inscriptions\/v1-1[0-9a-f]+\/calendar\.ics$/)

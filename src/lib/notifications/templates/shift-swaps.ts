@@ -10,7 +10,7 @@
 
 import { spokenShift } from "../../spoken-time"
 import type { NotificationPayload } from "../types"
-import { BASE_URL, myPageUrl, escapeHtml, btn, wrap, type RenderedEmail } from "./shared"
+import { BASE_URL, myPageUrl, escapeHtml, btn, wrap, teamName, type RenderedEmail } from "./shared"
 
 type SwapShiftPart = { roleName: string; label?: string | null; date: string; startTime: string; endTime: string; locationDetails?: string | null; instructions?: string | null }
 
@@ -66,11 +66,11 @@ export function renderShiftSwapApplied(p: NotificationPayload): RenderedEmail {
 type EndedOutcome = "expired" | "impossible" | "refused" | "cancelled" | "withdrawn" | "declined"
 
 /** What happened, in one sentence, for each way a request ends without a swap. */
-export function swapEndedSentence(outcome: EndedOutcome, reason: string | null): string {
+export function swapEndedSentence(outcome: EndedOutcome, reason: string | null, team = "l'équipe"): string {
   switch (outcome) {
     case "expired": return "Le délai pour terminer l'échange est passé."
-    case "refused": return "L'organisation n'a pas validé l'échange."
-    case "cancelled": return "L'organisation a désactivé les échanges de créneaux pour cet événement."
+    case "refused": return `L'échange n'a pas été validé par ${team}.`
+    case "cancelled": return `Les échanges de créneaux ont été désactivés par ${team} pour cet événement.`
     case "withdrawn": return "L'échange a été retiré."
     case "declined": return "Ta proposition d'échange n'a pas été retenue."
     case "impossible": return `L'échange ne peut plus être effectué${reason ? ` : ${reason.replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase())}` : ""}.`
@@ -78,10 +78,10 @@ export function swapEndedSentence(outcome: EndedOutcome, reason: string | null):
 }
 
 export function renderShiftSwapEnded(p: NotificationPayload): RenderedEmail {
-  const d = p.data as { volunteerName: string; eventTitle: string; orgSlug?: string; outcome: EndedOutcome; reason?: string | null; kept: SwapShiftPart; editToken: string }
+  const d = p.data as { volunteerName: string; eventTitle: string; orgSlug?: string; organizationName?: string; outcome: EndedOutcome; reason?: string | null; kept: SwapShiftPart; editToken: string }
   const firstName = d.volunteerName.split(" ")[0]
   const linkUrl = myPageUrl(d.orgSlug, d.editToken)
-  const what = swapEndedSentence(d.outcome, d.reason ?? null)
+  const what = swapEndedSentence(d.outcome, d.reason ?? null, teamName(d))
   const subject = `Échange non effectué : ${d.eventTitle}`
   const keep = "Tu conserves ton créneau :"
   const text = [

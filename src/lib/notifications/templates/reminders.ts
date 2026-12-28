@@ -414,7 +414,7 @@ export function renderManualReminder(p: NotificationPayload): RenderedEmail {
 
   const preheader = d.customMessage
     ? d.customMessage.slice(0, 100) + (d.customMessage.length > 100 ? "…" : "")
-    : `Un message de ${d.organizationName} concernant ${d.eventTitle}.`
+    : `Message envoyé par ${d.organizationName} au sujet de ${d.eventTitle}.`
   const html = wrap(`
     <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(firstName)} ! 👋</h2>
     ${d.customMessage ? `<div style="background:#f3f4f6;padding:14px;border-radius:10px;white-space:pre-wrap;margin-bottom:1.25em">${escapeHtml(d.customMessage)}</div>` : ""}
@@ -473,7 +473,7 @@ export function renderTargetedMessage(p: NotificationPayload): RenderedEmail {
   const preheader = d.message.slice(0, 100) + (d.message.length > 100 ? "…" : "")
   const html = wrap(`
     <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(firstName)} ! 👋</h2>
-    <p style="color:#555;margin:0 0 1em">Un message de <strong>${escapeHtml(d.organizationName)}</strong> au sujet de <strong>${escapeHtml(d.eventTitle)}</strong>.</p>
+    <p style="color:#555;margin:0 0 1em">Message envoyé par <strong>${escapeHtml(d.organizationName)}</strong> au sujet de <strong>${escapeHtml(d.eventTitle)}</strong>.</p>
     <div style="background:#f3f4f6;padding:14px;border-radius:10px;white-space:pre-wrap;margin-bottom:1.25em">${escapeHtml(d.message)}</div>
     ${d.shifts.length > 0 ? `
     <p style="color:#555">Tes créneaux concernés :</p>

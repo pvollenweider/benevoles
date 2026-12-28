@@ -52,7 +52,7 @@ describe("what the volunteer reads", () => {
     expect(req.text).toContain("/my/tok")
     const data = { volunteerName: "Marc D", eventTitle: "Fête", shiftLabel: "Navette", orgSlug: "asso", eventSlug: "fete" }
     const bare = render({ kind: "registration_refused", recipient: { email: "a@b.c" }, data })
-    expect(bare.text).not.toContain("Message de l'organisation")
+    expect(bare.text).not.toContain("Un mot pour toi")
     const noted = render({ kind: "registration_refused", recipient: { email: "a@b.c" }, data: { ...data, note: "<b>Permis</b> requis" } })
     expect(noted.text).toContain("<b>Permis</b> requis")
     expect(noted.html).toContain("&lt;b&gt;Permis&lt;/b&gt; requis")

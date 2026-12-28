@@ -79,7 +79,7 @@ export function renderMemberInvite(p: NotificationPayload): RenderedEmail {
     `L'équipe ${organizationName}`,
   ].filter(Boolean).join("\n")
 
-  const preheader = `${organizationName} t'invite à rejoindre ${inviteTeam(word)} — inscris-toi en un clic.`
+  const preheader = `Tu es invité·e par ${organizationName} à rejoindre ${inviteTeam(word)} : inscris-toi en un clic.`
   const html = wrap(`
     <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(firstName)} ! 👋</h2>
     <p style="margin:0 0 1em;color:#555">${inviteLead(word)} <strong>${escapeHtml(eventTitle)}</strong> !</p>

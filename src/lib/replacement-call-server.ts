@@ -130,7 +130,7 @@ export async function acceptReplacementCall(input: { token: string; conventionHa
       if (!live) throw new LinkWithdrawnError()
       if (!result.created) return result
       const [event, shift, volunteer] = await Promise.all([
-        tx.event.findUniqueOrThrow({ where: { id: eventId }, include: { organization: { select: { slug: true } } } }),
+        tx.event.findUniqueOrThrow({ where: { id: eventId }, include: { organization: { select: { name: true, slug: true } } } }),
         tx.shift.findUniqueOrThrow({ where: { id: shiftId } }),
         tx.volunteer.findUniqueOrThrow({ where: { id: volunteerId }, select: { id: true, email: true, firstName: true, lastName: true } }),
       ])

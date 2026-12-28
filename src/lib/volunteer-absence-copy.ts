@@ -185,7 +185,8 @@ export function signupAbsenceHits(days: readonly string[], ranges: readonly Abse
 }
 
 // Where the absences are, named as the guide names it: the emails' button differs by email.
-const ABSENCE_PLACE = "dans la section «\u00a0Tes absences\u00a0» de ta page pour toutes tes inscriptions auprès de l'organisation"
+const absencePlace = (organizationName?: string | null) =>
+  `dans la section «\u00a0Tes absences\u00a0» de ta page pour toutes tes inscriptions ${organizationName ? `chez ${organizationName}` : "auprès de l'organisation"}`
 
 const listFr = (parts: string[]) => (parts.length <= 1 ? parts.join("") : `${parts.slice(0, -1).join(", ")} et ${parts[parts.length - 1]}`)
 
@@ -210,19 +211,19 @@ function absenceFacts(hits: readonly SignupAbsenceHit[], waiting: boolean): stri
  * an absence, src/lib/waitlist.ts), then what to do if they come back earlier. The sign-up stands
  * (the person decides); nothing changes the absence. Empty when no day is concerned.
  */
-export function signupAbsenceParagraphs(groups: { held: readonly SignupAbsenceHit[]; waiting: readonly SignupAbsenceHit[] }): string[] {
+export function signupAbsenceParagraphs(groups: { held: readonly SignupAbsenceHit[]; waiting: readonly SignupAbsenceHit[] }, organizationName?: string | null): string[] {
   const out: string[] = []
-  if (groups.held.length > 0) out.push(`${absenceFacts(groups.held, false)} Si tu ne peux pas venir, retire-toi ou préviens l'organisation.`)
+  if (groups.held.length > 0) out.push(`${absenceFacts(groups.held, false)} Si tu ne peux pas venir, retire-toi ou préviens ${organizationName || "l'organisation"}.`)
   if (groups.waiting.length > 0) {
     const many = groups.waiting.reduce((n, h) => n + h.days.length, 0) > 1
     out.push(`${absenceFacts(groups.waiting, true)} Tant que ton absence dure, aucune place ne te sera proposée sur ${many ? "ces créneaux" : "ce créneau"}.`)
   }
-  if (out.length > 0) out.push(`Si tu reviens plus tôt, change les dates de ton absence ${ABSENCE_PLACE}.`)
+  if (out.length > 0) out.push(`Si tu reviens plus tôt, change les dates de ton absence ${absencePlace(organizationName)}.`)
   return out
 }
 
 /** The same in one paragraph, for an email about one kind of sign-up. Null when no day is concerned. */
-export function signupAbsenceNotice(status: SignupAbsenceStatus, hits: readonly SignupAbsenceHit[]): string | null {
-  const parts = signupAbsenceParagraphs(status === "waiting" ? { held: [], waiting: hits } : { held: hits, waiting: [] })
+export function signupAbsenceNotice(status: SignupAbsenceStatus, hits: readonly SignupAbsenceHit[], organizationName?: string | null): string | null {
+  const parts = signupAbsenceParagraphs(status === "waiting" ? { held: [], waiting: hits } : { held: hits, waiting: [] }, organizationName)
   return parts.length > 0 ? parts.join(" ") : null
 }

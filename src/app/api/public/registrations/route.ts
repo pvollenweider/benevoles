@@ -176,7 +176,7 @@ type SignupAfterCommitInput = {
 
 type SignupPreflightContext = {
   parsed: { data: z.infer<typeof schema> }
-  event: Event & { organization: Pick<Organization, "slug" | "timeZone" | "volunteerCharter" | "hasOrgInsurance" | "volunteerConventionEnabled"> }
+  event: Event & { organization: Pick<Organization, "slug" | "timeZone" | "volunteerCharter" | "hasOrgInsurance" | "name" | "volunteerConventionEnabled"> }
   conventionAsked: boolean
   refuse: (refusal: SignupRefusal) => NextResponse
   shiftShareLink: Pick<ShiftShareLink, "id" | "shiftId" | "acceptsAfterClose"> | null
@@ -644,7 +644,7 @@ export async function POST(req: Request) {
               eventTitle: event.title,
               orgSlug: event.organization.slug,
               confirmationMessage: event.confirmationMessage ?? undefined,
-              cancelNotice: cancelPolicySentence(event),
+              cancelNotice: cancelPolicySentence(event, event.organization.name),
               eventId,
             },
             registrationIds: activeCreated.map((r) => r.id),
@@ -809,7 +809,7 @@ async function prepareSignupPreflight(req: Request): Promise<SignupPreflightResu
   const orgSlug = req.headers.get(ORG_HEADER)
   const event = await prisma.event.findFirst({
     where: { id: eventId, publicStatus: "published", organization: { ...PUBLIC_ORG_WHERE, ...(orgSlug ? { slug: orgSlug } : {}) } },
-    include: { organization: { select: { slug: true, timeZone: true, volunteerCharter: true, hasOrgInsurance: true, volunteerConventionEnabled: true } } },
+    include: { organization: { select: { name: true, slug: true, timeZone: true, volunteerCharter: true, hasOrgInsurance: true, volunteerConventionEnabled: true } } },
   })
   if (!event) return notFoundResponse("Événement introuvable")
   // The organisation may ask for no convention at all (#1468): then an acceptance is neither

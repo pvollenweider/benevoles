@@ -34,7 +34,7 @@ export type SignupEvent = CancelDeadlineSetting & {
   id: string
   title: string
   organizationId: string
-  organization: { slug: string }
+  organization: { name: string; slug: string }
   confirmationMessage: string | null
   latitude?: number | null
   longitude?: number | null
@@ -88,7 +88,7 @@ export async function buildSignupNotifications(
   const firstDay = shifts.reduce<Date | null>((min, s) => (!min || s.date < min ? s.date : min), null)
   const away = firstDay ? await absenceRanges(prisma, volunteerId, firstDay) : []
   const absenceNotice = (status: SignupAbsenceStatus, regs: CreatedRegistration[]) => away.length === 0 ? null
-    : signupAbsenceNotice(status, signupAbsenceHits(shifts.filter((s) => regs.some((r) => r.shiftId === s.id)).map((s) => absenceDayKey(s.date)), away))
+    : signupAbsenceNotice(status, signupAbsenceHits(shifts.filter((s) => regs.some((r) => r.shiftId === s.id)).map((s) => absenceDayKey(s.date)), away), event.organization.name)
   const outbox = collectNotifications()
   if (activeRegs.length > 0 && !input.groupedConfirmation) {
     await sendConfirmationEmail({
@@ -100,7 +100,7 @@ export async function buildSignupNotifications(
       editToken,
       orgSlug: event.organization.slug,
       confirmationMessage: event.confirmationMessage ?? undefined,
-      cancelNotice: cancelPolicySentence(event),
+      cancelNotice: cancelPolicySentence(event, event.organization.name),
       absenceNotice: absenceNotice("active", activeRegs),
       volunteerId,
       organizationId: event.organizationId,

@@ -60,7 +60,7 @@ export async function decideRequest(db: OrgScopedPrisma, actor: LogActor, id: st
     include: {
       volunteer: true,
       shift: true,
-      event: { include: { organization: { select: { slug: true } } } },
+      event: { include: { organization: { select: { name: true, slug: true } } } },
     },
   })
   if (!reg) return { ok: false, httpStatus: 404, error: "Non trouvé" }
@@ -135,7 +135,7 @@ export async function decideRequest(db: OrgScopedPrisma, actor: LogActor, id: st
                 eventTitle: reg.event.title,
                 orgSlug: reg.event.organization.slug,
                 confirmationMessage: reg.event.confirmationMessage ?? undefined,
-                cancelNotice: cancelPolicySentence(reg.event),
+                cancelNotice: cancelPolicySentence(reg.event, reg.event.organization.name),
                 eventId: reg.eventId,
               },
               registrationIds: [id],

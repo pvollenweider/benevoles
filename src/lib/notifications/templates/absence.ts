@@ -5,7 +5,7 @@ import type { NotificationPayload } from "../types"
 import { clockTime } from "../../gantt-utils"
 import { escapeHtml } from "@/lib/html-escape"
 import { absenceDayWithYear } from "../../volunteer-absence-copy"
-import { btn, orgLinkInEmail, orgLinkScopeHtml, ORG_LINK_BUTTON_LABEL, wrap, type RenderedEmail } from "./shared"
+import { btn, orgLinkInEmail, orgLinkScopeHtml, ORG_LINK_BUTTON_LABEL, teamName, wrap, type RenderedEmail } from "./shared"
 
 /** One date of the email: cancelled, or kept because its cancellation deadline has passed. */
 export type AbsenceEmailDate = { day: string; eventTitle: string; roleName: string; startTime: string; endTime: string }
@@ -47,16 +47,16 @@ export function renderAbsenceRecorded(p: NotificationPayload): RenderedEmail {
   const kept = sort(d.kept)
   const org = orgLinkInEmail(d)
   const lead = d.changed
-    ? `${d.organizationName} a modifié les dates de ton absence : désormais ${range}.`
-    : `${d.organizationName} a enregistré ton absence ${range}.`
+    ? `Les dates de ton absence ont été modifiées par ${teamName(d)} : désormais ${range}.`
+    : `Ton absence ${range} a été enregistrée par ${teamName(d)}.`
   const cancelledTitle = cancelled.length === 0
     ? "Tu n'avais aucune inscription à annuler sur ces dates."
     : cancelled.length === 1 ? "Cette inscription a été annulée :" : `Ces ${cancelled.length} inscriptions ont été annulées :`
   const keptTitle = kept.length === 1
-    ? "Celle-ci reste, son délai d'annulation est passé. Si tu ne peux pas venir, préviens l'organisation :"
-    : "Celles-ci restent, leur délai d'annulation est passé. Si tu ne peux pas venir, préviens l'organisation :"
+    ? `Celle-ci reste, son délai d'annulation est passé. Si tu ne peux pas venir, préviens ${teamName(d)} :`
+    : `Celles-ci restent, leur délai d'annulation est passé. Si tu ne peux pas venir, préviens ${teamName(d)} :`
   const series = "Pendant ton absence, tes inscriptions à toutes les dates d'un créneau n'ajoutent pas de date ; elles reprennent seules après."
-  const wrong = "Une erreur ? Réponds à cet email pour prévenir l'organisation."
+  const wrong = `Une erreur ? Réponds à cet email pour prévenir ${teamName(d)}.`
   const subject = `${d.changed ? "Absence modifiée" : "Absence enregistrée"} : ${d.organizationName}`
 
   const text = [
