@@ -161,7 +161,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ token:
   // Link back to the offer that made this possible, itself already linked to whatever
   // cancellation freed the spot — closes the causal chain for narrative mode.
   const offerLog = await prisma.eventLog.findFirst({
-    where: { entityType: "Registration", entityId: reg.id, action: "registration.waitlist_offered" },
+    where: { eventId: reg.eventId, entityType: "Registration", entityId: reg.id, action: "registration.waitlist_offered" },
     orderBy: { createdAt: "desc" },
     select: { id: true },
   })

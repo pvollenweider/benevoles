@@ -33,6 +33,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Informations légales sur les pages ouvertes depuis un email** : confirmer une inscription, prendre une place libérée, répondre à un appel ou dire « Je ne peux pas » montrent en bas de page un lien discret vers les CGU, la confidentialité et l'accessibilité.
 - **Confirmer son inscription avec un lecteur d'écran** : après « Confirmer mon inscription », le résultat est annoncé.
 - **Deux vidéos refilmées** sur l'écran actuel de création : « Préparer, publier et partager un planning bénévole » et « Des bénévoles chaque semaine, sans refaire le planning » montrent le choix entre un événement ponctuel et une activité régulière.
+- **Index de la base de données** : la fiche, l'export, la fusion et l'effacement d'un membre, ainsi que la suppression d'un créneau, ne relisent plus des tables entières (six index ajoutés). Six index en double sont retirés. <!-- interne -->
 
 ### Sécurité
 

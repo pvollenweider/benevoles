@@ -299,5 +299,7 @@ describe("conditional transitions", () => {
     expect(await res.json()).toMatchObject({ success: true, requested: true })
     expect(m.regUpdateMany.mock.calls[0][0].data.status).toBe("requested")
     expect(enqueueNotifications.mock.calls[0][0][0].kind).toBe("registration_requested")
+    // The offer is looked up within its event, which the journal's index covers.
+    expect(m.eventLogFindFirst.mock.calls.at(-1)![0].where).toMatchObject({ eventId: "evt-1", entityId: "r1", action: "registration.waitlist_offered" })
   })
 })
