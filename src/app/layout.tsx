@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { connection } from "next/server"
+import { getLocale } from "next-intl/server"
 import "./globals.css"
 import { CLEAN_PATH_SCRIPT } from "@/lib/clean-path"
 import { apexBaseUrl, orgPageFooterSite } from "@/lib/urls"
@@ -23,9 +24,9 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className="h-full" suppressHydrationWarning>
+    <html lang={await getLocale()} className="h-full" suppressHydrationWarning>
       <head>
         {/* Before the router starts: `//events` would crash it (#474). See src/lib/clean-path.ts. */}
         <script dangerouslySetInnerHTML={{ __html: CLEAN_PATH_SCRIPT }} />

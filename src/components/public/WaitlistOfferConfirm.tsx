@@ -4,8 +4,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useId, useLayoutEffect, useRef, useState } from "react"
+import { useLocale, useTranslations } from "next-intl"
 import Link from "next/link"
-import { WAITLIST_OFFER_PAGE_TITLES, type WaitlistOfferPageState, type WaitlistOfferView as View } from "@/lib/waitlist-offer"
+import Untranslated from "@/i18n/Untranslated"
+import { frenchLang } from "@/i18n/locales"
+import { type WaitlistOfferPageState, type WaitlistOfferView as View } from "@/lib/waitlist-offer"
 import { isOrgUnavailable, orgUnavailableContact } from "@/lib/org-lifecycle"
 import { OrgUnavailableText } from "@/components/public/OrgUnavailableNotice"
 
@@ -22,28 +25,16 @@ export type WaitlistOfferDetails = {
   requiresApproval: boolean
 }
 
-const TITLES: Record<View, string> = {
-  offered: "Une place s'est libérée",
-  expired: "Lien expiré",
-  active: "Place déjà confirmée",
-  requested: "Demande déjà envoyée",
-  invalid: "Ce lien ne fonctionne plus",
-  unavailable: "Espace indisponible",
-  confirmed: "Place confirmée !",
-  requestSent: "Demande envoyée",
-  gone: "Place plus disponible",
-}
+/** The server's refusals this page has its own text for; any other comes in French, and says so. */
+const ERROR_CODES = ["offer_gone", "offer_expired", "rate_limited"] as const
+type ErrorCode = (typeof ERROR_CODES)[number] | "network"
+type Refusal = { code: ErrorCode } | { french: string }
 
-const TEXTS: Partial<Record<View, string>> = {
-  expired: "Le délai pour prendre cette place est passé : elle est proposée à la personne suivante.",
-  active: "Cette place est déjà à toi : il n'y a rien d'autre à faire.",
-  requested: "Tu recevras la réponse par email. La place t'est réservée d'ici là.",
-  invalid: "Le délai est peut-être passé, ou la place a déjà reçu une réponse.",
-  confirmed: "Ton inscription est maintenant active. Tu vas recevoir un email de confirmation. À très vite\u00a0!",
-  requestSent: "Ce créneau est sur validation : la place t'est réservée en attendant la réponse, que tu recevras par email.",
+const refusalOf = (data: { code?: string; error?: string }, fallback: ErrorCode): Refusal => {
+  const code = ERROR_CODES.find((c) => c === data.code)
+  if (code) return { code }
+  return data.error ? { french: data.error } : { code: fallback }
 }
-
-const NETWORK_ERROR = "La confirmation n'a pas pu être envoyée. Vérifie ta connexion et réessaie."
 
 const LINK_CLASS = "inline-flex min-h-11 items-center text-sm font-medium text-blue-700 underline underline-offset-2 rounded hover:text-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 
@@ -54,10 +45,15 @@ const LINK_CLASS = "inline-flex min-h-11 items-center text-sm font-medium text-b
  */
 export default function WaitlistOfferConfirm({ token, state, details, contact = null }: { token: string; state: WaitlistOfferPageState; details: WaitlistOfferDetails | null; /** The instance's contact address, for the unavailable view. */ contact?: string | null }) {
   const id = useId()
+  const t = useTranslations("waitlistOffer.page")
+  const tError = useTranslations("waitlistOffer.errors")
+  const locale = useLocale()
+  // Texts written by the organisation, and the refusals without a text of their own here.
+  const fr = frenchLang(locale)
   const [view, setView] = useState<View>(state)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [goneMessage, setGoneMessage] = useState<string | null>(null)
+  const [error, setError] = useState<Refusal | null>(null)
+  const [goneMessage, setGoneMessage] = useState<Refusal | null>(null)
   const [contactAddress, setContactAddress] = useState(contact)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const initialView = useRef<View>(state)
@@ -66,9 +62,9 @@ export default function WaitlistOfferConfirm({ token, state, details, contact = 
   // and keep the tab title in step. Not on the first render, where the heading is the page itself.
   useLayoutEffect(() => {
     if (view === initialView.current) return
-    document.title = WAITLIST_OFFER_PAGE_TITLES[view]
+    document.title = t(`views.${view}.tab`)
     headingRef.current?.focus()
-  }, [view])
+  }, [view, t])
 
   async function accept(e: React.FormEvent) {
     e.preventDefault()
@@ -77,7 +73,7 @@ export default function WaitlistOfferConfirm({ token, state, details, contact = 
     setError(null)
     try {
       const res = await fetch(`/api/public/waitlist/${encodeURIComponent(token)}/confirm`, { method: "POST" })
-      const data = await res.json().catch(() => ({})) as { success?: boolean; requested?: boolean; error?: string }
+      const data = await res.json().catch(() => ({})) as { success?: boolean; requested?: boolean; error?: string; code?: string }
       if (res.ok && data.success) {
         setView(data.requested ? "requestSent" : "confirmed")
       } else if (res.status === 403 && isOrgUnavailable(data)) {
@@ -86,57 +82,59 @@ export default function WaitlistOfferConfirm({ token, state, details, contact = 
         setView("unavailable")
       } else if (res.status === 404 || res.status === 410) {
         // The offer is gone (expired, already taken): the button could only fail again.
-        setGoneMessage(data.error ?? TEXTS.invalid!)
+        setGoneMessage(refusalOf(data, "offer_gone"))
         setView("gone")
       } else {
-        setError(data.error ?? NETWORK_ERROR)
+        setError(refusalOf(data, "network"))
       }
     } catch {
-      setError(NETWORK_ERROR)
+      setError({ code: "network" })
     } finally {
       setBusy(false)
     }
   }
 
+  const refusalText = (r: Refusal) => ("code" in r ? tError(r.code) : <span lang={fr}>{r.french}</span>)
+
   const heading = (
-    <h1 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 mb-2 outline-none">
-      {TITLES[view]}
+    <h1 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 mb-2 outline-none break-words">
+      {t(`views.${view}.title`)}
     </h1>
   )
   const myLink = view === "invalid"
-    ? <Link href="/" className={LINK_CLASS}>Retour à l&apos;accueil</Link>
-    : <Link href={`/my/${encodeURIComponent(token)}`} className={LINK_CLASS}>Accéder à mon inscription</Link>
+    ? <Link href="/" className={LINK_CLASS}>{t("home")}</Link>
+    : <Link href={`/my/${encodeURIComponent(token)}`} className={LINK_CLASS}>{t("mySignup")}</Link>
 
   if (view === "offered" && details) {
     return (
       <form onSubmit={accept} className="text-left">
         {heading}
         <p className="text-sm text-gray-700 mb-4">
-          Pour <strong className="text-gray-900">{details.eventTitle}</strong> : elle est à toi si tu la prends.
+          {t.rich("intro", { eventTitle: details.eventTitle, event: (chunks) => <strong lang={fr} className="text-gray-900 break-words">{chunks}</strong> })}
         </p>
-        <dl className="rounded-xl bg-gray-50 border border-gray-200 px-4 py-3 text-sm grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 mb-4">
-          <dt className="text-gray-700">Créneau</dt>
-          <dd className="font-medium text-gray-900 break-words">{details.shiftLabel}</dd>
-          <dt className="text-gray-700">Date</dt>
+        <dl className="rounded-xl bg-gray-50 border border-gray-200 px-4 py-3 text-sm grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 mb-4">
+          <dt className="text-gray-700">{t("shift")}</dt>
+          <dd lang={fr} className="font-medium text-gray-900 break-words">{details.shiftLabel}</dd>
+          <dt className="text-gray-700">{t("date")}</dt>
           <dd className="font-medium text-gray-900">{details.day}</dd>
-          <dt className="text-gray-700">Horaire</dt>
+          <dt className="text-gray-700">{t("time")}</dt>
           <dd className="font-medium text-gray-900">{details.time}</dd>
         </dl>
         {details.deadline && <p className="text-sm text-amber-900 mb-3">{details.deadline}</p>}
         {details.requiresApproval && (
-          <p className="text-sm text-gray-700 mb-3">Ce créneau est sur validation : en prenant la place, tu envoies une demande. Tu recevras la réponse par email.</p>
+          <p className="text-sm text-gray-700 mb-3">{t("approval")}</p>
         )}
-        <p id={`${id}-error`} role="alert" className={`text-sm font-medium text-red-700 ${error ? "mb-3 bg-red-50 border border-red-200 rounded-xl px-3 py-2" : "sr-only"}`}>{error ?? ""}</p>
+        <p id={`${id}-error`} role="alert" className={`text-sm font-medium text-red-700 ${error ? "mb-3 bg-red-50 border border-red-200 rounded-xl px-3 py-2" : "sr-only"}`}>{error ? refusalText(error) : ""}</p>
         <button
           type="submit"
           aria-disabled={busy || undefined}
           aria-describedby={error ? `${id}-error` : undefined}
           className="w-full min-h-11 bg-blue-600 text-white rounded-xl py-3 text-sm font-medium hover:bg-blue-700 aria-disabled:opacity-90 aria-disabled:cursor-wait transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800"
         >
-          {busy ? "Confirmation…" : "Prendre la place"}
+          {t(busy ? "submitting" : "submit")}
         </button>
         <p className="text-sm text-gray-700 mt-4">
-          Tu ne peux plus venir ? Tu peux refuser la place depuis ta page « Mes inscriptions ».
+          {t("decline")}
         </p>
         <p>{myLink}</p>
       </form>
@@ -148,12 +146,12 @@ export default function WaitlistOfferConfirm({ token, state, details, contact = 
     return (
       <div className="text-center">
         {heading}
-        <OrgUnavailableText audience="volunteer" contact={contactAddress} />
+        <Untranslated locale={locale}><OrgUnavailableText audience="volunteer" contact={contactAddress} /></Untranslated>
       </div>
     )
   }
 
-  const text = view === "gone" ? goneMessage : TEXTS[view]
+  const text = view === "gone" ? goneMessage && refusalText(goneMessage) : view === "offered" ? null : t(`views.${view}.text`)
   return (
     <div className="text-center">
       {view === "confirmed" && <span aria-hidden="true" className="text-5xl block mb-4">🎉</span>}

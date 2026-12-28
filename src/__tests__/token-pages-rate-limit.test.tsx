@@ -24,6 +24,7 @@ vi.mock("react", async (importOriginal) => {
   }
   return { ...actual, cache, default: { ...actual, cache } }
 })
+vi.mock("next-intl/server", async () => (await import("@/i18n/testing")).frenchServer)
 vi.mock("next/headers", () => ({ headers: async () => request.headers }))
 vi.mock("@/lib/notifications/outbox", () => ({ enqueueNotifications: vi.fn(), deliverAfterResponse: vi.fn() }))
 vi.mock("@/lib/env", () => ({ env: { AUTH_SECRET: "a".repeat(32) } }))

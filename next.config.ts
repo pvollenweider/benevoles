@@ -5,6 +5,7 @@ import { STATIC_CACHE_HEADERS } from "./src/lib/static-cache-headers"
 import { IMAGE_LOCAL_PATTERNS } from "./src/lib/image-local-patterns"
 import { IMAGE_DISK_CACHE_MAX_BYTES } from "./src/lib/image-disk-cache"
 import { PERSONAL_API_HEADER_RULES } from "./src/lib/personal-api-headers"
+import createNextIntlPlugin from "next-intl/plugin"
 import pkg from "./package.json"
 
 const nextConfig: NextConfig = {
@@ -43,7 +44,9 @@ const nextConfig: NextConfig = {
   },
 }
 
-export default withSentryConfig(nextConfig, {
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts")
+
+export default withSentryConfig(withNextIntl(nextConfig), {
   org: "benevolapp",
   project: "benevoles",
   authToken: process.env.SENTRY_AUTH_TOKEN,

@@ -182,10 +182,12 @@ src/
     auth-guard.ts           # requireOrgSession(level), requireSuperAdmin, getOrgContext
     permissions.ts          # Matrice PERMISSIONS (Organisateur / Propriétaire)
     env.ts                  # Validation des variables d'environnement
+  i18n/                     # Catalogue de textes : langue d'une page, fichiers convertis, fausse langue de test
   proxy.ts                  # Auth /admin et /super-admin, en-tête x-org-slug, redirections vers www, variante .md (convention Proxy de Next 16)
   __tests__/                # Tests de routes ; security/ : isolation cross-tenant
   __integration__/          # Tests contre un vrai Postgres (*.int.test.ts)
   generated/prisma/         # Client Prisma (généré, ne pas éditer)
+messages/                   # Textes de l'interface et des emails, par langue et par zone (docs/textes-et-langues.md)
 prisma/                     # schema.prisma, migrations/, seed.ts
 e2e/                        # Specs Playwright (dont accessibility.spec.ts), helpers/
 scripts/                    # check-*.mjs (CI), seed-demo.ts, screenshots.mjs, retention-docs.ts
@@ -235,6 +237,10 @@ En local : `node scripts/check-migrations.mjs origin/main`.
 ## Erreurs d'API
 
 Toutes les routes répondent en erreur avec `{ error: string, details?: … }` : `error` est un message en français affichable tel quel, `details` porte des données structurées si utile. Pour un échec de validation zod, utiliser `validationError(parsed.error)` (`src/lib/api-error.ts`), jamais `{ error: parsed.error.flatten() }`. Pour un 404 ou un 429, utiliser `notFoundResponse(message?)` et `tooManyRequestsResponse(message?, opts?)` du même module, sans changer le texte du message.
+
+## Textes de l'interface
+
+Les textes passent zone par zone dans un catalogue (`messages/fr/`). Dans un fichier déjà converti, ESLint refuse un texte écrit en dur. Règles et marche à suivre : [docs/textes-et-langues.md](docs/textes-et-langues.md).
 
 ## Paramètres et limites par organisation
 

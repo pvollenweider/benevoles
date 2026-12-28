@@ -3,9 +3,13 @@
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react"
+import { render as renderBare, screen, fireEvent, cleanup, waitFor } from "@testing-library/react"
 
+import { NextIntlClientProvider } from "next-intl"
+import { messagesFor } from "@/i18n/messages"
 import WaitlistOfferConfirm, { type WaitlistOfferDetails } from "../public/WaitlistOfferConfirm"
+
+const render = (ui: React.ReactElement) => renderBare(<NextIntlClientProvider locale="fr" messages={messagesFor("fr")} timeZone="Europe/Zurich">{ui}</NextIntlClientProvider>)
 
 // The waitlist offer page (#1044): opening the email's link changes nothing, only the button
 // accepts the offer.
