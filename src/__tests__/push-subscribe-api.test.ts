@@ -53,7 +53,7 @@ describe("POST /api/public/push", () => {
     const { POST } = await import("@/app/api/public/push/route")
     const res = await POST(post({ editToken: "tok", ...sub, endpoint }))
     expect(res.status).toBe(400)
-    expect(await res.json()).toEqual({ error: "Données invalides" })
+    expect(await res.json()).toEqual({ error: "Quelque chose n'a pas marché. Recharge la page, puis réessaie." })
     expect(findFirst).not.toHaveBeenCalled()
     expect(upsert).not.toHaveBeenCalled()
   })

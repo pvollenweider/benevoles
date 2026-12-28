@@ -1060,7 +1060,7 @@ export const WORKLOAD_BIRTHDATE_REQUIRED = "Cet événement protège les moins d
 export const WORKLOAD_POLICY_INCOMPLETE = "La protection des pauses et de la charge de cet événement est incomplète : aucune nouvelle inscription n'est possible tant que l'organisation ne l'a pas complétée."
 
 /** Public sign-up without proof of the address, when the finding involves registrations already held. */
-export const WORKLOAD_PRIVATE_REFUSAL = "Avec les inscriptions déjà enregistrées à cette adresse, ces créneaux ne respecteraient pas les pauses et limites de charge de cet événement. Ouvre ton lien personnel pour voir le détail."
+export const WORKLOAD_PRIVATE_REFUSAL = "Avec les inscriptions déjà enregistrées à cette adresse, ton programme serait trop chargé ou manquerait de pauses. Ouvre ton lien personnel pour voir le détail."
 
 /** Examples of the boundary, shown before saving it: which service day typical missions belong to. */
 export function serviceDayExamples(serviceDayStart: string): string[] {

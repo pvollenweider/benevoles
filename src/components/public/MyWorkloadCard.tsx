@@ -11,16 +11,16 @@ export default function MyWorkloadCard({ messages, contactEmail }: { messages: s
   return (
     <section aria-labelledby="my-workload-title" className="bg-amber-50 border border-amber-300 rounded-2xl p-4 text-sm text-amber-950 space-y-2" data-my-workload="1">
       <h2 id="my-workload-title" className="text-sm font-semibold text-gray-900">Pauses et charge</h2>
-      <p>Ton programme ne respecte plus les limites de pauses et de charge de cet événement :</p>
+      <p>Ton programme est trop chargé, ou manque de pauses :</p>
       <ul role="list" className="list-disc pl-5 space-y-0.5">
         {messages.map((m) => <li key={m}>{m}</li>)}
       </ul>
       <p>
-        Tant que c&apos;est le cas, tu ne peux pas ajouter de créneau qui aggrave la situation. Tu peux retirer un créneau ci-dessous, ou{" "}
+        Tu peux retirer un créneau ci-dessous, ou{" "}
         {contactEmail
           ? <a href={`mailto:${contactEmail}`} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">écrire à l&apos;organisation</a>
           : "en parler à l'organisation"}
-        {" "}pour trouver un autre arrangement.
+        {" "}pour trouver un autre arrangement. D&apos;ici là, certains créneaux ne pourront pas s&apos;ajouter.
       </p>
     </section>
   )

@@ -44,6 +44,6 @@ export function signupConflictReason(c: SignupConflict): string {
     case "role_limit":
       return `cette demande dépasserait la limite de ${shiftsWord(c.max)} pour le poste « ${c.roleName} »`
     case "workload":
-      return "cette demande ne respecterait pas les pauses et limites de charge applicables à tes inscriptions"
+      return "avec ces créneaux, ton programme serait trop chargé ou manquerait de pauses"
   }
 }

@@ -50,7 +50,7 @@ export default async function EventQuestionsPage({ params }: { params: Promise<{
           Jusqu&apos;à {QUESTION_LIMIT} questions ajoutées au formulaire d&apos;inscription (taille de t-shirt, permis, régime…). Chaque bénévole y répond une fois pour l&apos;événement ; les réponses apparaissent dans les inscriptions et les exports.
         </p>
         <p className="text-sm text-gray-700 mt-2">
-          <strong>Ne demandez que ce qui est nécessaire</strong> à l&apos;organisation, et pas d&apos;information sensible (santé, religion, opinions…) : les réponses sont des données personnelles, conservées et supprimées avec l&apos;événement.
+          <strong>Demandez juste ce qui vous sert.</strong> Les réponses sont conservées et supprimées avec l&apos;événement.
         </p>
       </div>
       <QuestionsEditor

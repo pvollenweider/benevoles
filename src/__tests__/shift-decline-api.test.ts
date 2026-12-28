@@ -161,7 +161,7 @@ describe("POST shift-declines — the two existing secrets (#1303)", () => {
     bodies.push(JSON.stringify(await (await callRegistration("gone")).json()))
     m.orgHeader.value = "org-b-slug"
     bodies.push(JSON.stringify(await (await callInvite()).json()))
-    expect(new Set(bodies)).toEqual(new Set(['{"error":"Lien invalide"}']))
+    expect(new Set(bodies)).toEqual(new Set(['{"error":"Ce lien ne fonctionne plus."}']))
     expect(m.create).not.toHaveBeenCalled()
   })
 

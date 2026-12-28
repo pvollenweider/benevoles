@@ -399,12 +399,12 @@ export function renderRegistrationAddedByOrganizer(p: NotificationPayload): Rend
   }
   const firstName = d.volunteerName.split(" ")[0]
   // A date during the person's declared absence (#1923): marked, and said once below the list.
-  const lines = d.shifts.map((s) => `${spokenShift(s)}${s.duringAbsence ? " (pendant ton absence déclarée)" : ""}`)
+  const lines = d.shifts.map((s) => `${spokenShift(s)}${s.duringAbsence ? " (pendant ton absence)" : ""}`)
   const duringAbsence = d.shifts.some((s) => s.duringAbsence)
   const absenceNote = duringAbsence
     ? d.shifts.length > 1
-      ? "L'organisation sait que tu as déclaré une absence aux dates marquées. Si tu ne peux pas venir, annule ces créneaux ou réponds à cet email."
-      : "L'organisation sait que tu as déclaré une absence ce jour-là. Si tu ne peux pas venir, annule ce créneau ou réponds à cet email."
+      ? "Une absence est notée pour toi aux dates marquées. Si tu ne peux pas venir, annule ces créneaux ou réponds à cet email."
+      : "Une absence est notée pour toi ce jour-là. Si tu ne peux pas venir, annule ce créneau ou réponds à cet email."
     : null
   const several = lines.length > 1
   const who = d.organizerName ? `${d.organizerName}, de ${d.organizationName},` : `L'organisation ${d.organizationName}`

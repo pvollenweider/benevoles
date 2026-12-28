@@ -130,7 +130,7 @@ describe("GET /api/public/member-invite/[token]/roster", () => {
       Object.assign(db.events.get("ev-a")!, more)
       const res = await get("inv-guest")
       expect(res.status).toBe(404)
-      expect(await res.json()).toEqual({ error: "Lien invalide" })
+      expect(await res.json()).toEqual({ error: "Ce lien ne fonctionne plus." })
     }
   })
 
@@ -145,7 +145,7 @@ describe("GET /api/public/member-invite/[token]/roster", () => {
     for (const res of answers) {
       expect(res.status).toBe(404)
       expect(res.headers.get("Cache-Control")).toBe("private, no-store")
-      expect(await res.json()).toEqual({ error: "Lien invalide" })
+      expect(await res.json()).toEqual({ error: "Ce lien ne fonctionne plus." })
     }
     // Each refusal counts against the client's address.
     expect(rateLimit).toHaveBeenCalledWith("1.2.3.4", "member-invite-roster-miss", 20, 3600000)

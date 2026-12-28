@@ -13,7 +13,7 @@ import { linkToken } from "@/lib/token-vault"
 import { logEvent } from "@/lib/event-log"
 
 /** One answer for every refusal: an unknown, revoked or foreign invitation looks the same (#541). */
-const invalid = () => notFoundResponse("Lien invalide")
+const invalid = () => notFoundResponse("Ce lien ne fonctionne plus.")
 
 /** A handful of confirmations per hour is plenty for one real person; above that, token guessing. */
 const MEMBER_INVITE_DECLINE_PER_HOUR = 10

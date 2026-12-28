@@ -4,6 +4,7 @@
 import type { Metadata } from "next"
 import { cache } from "react"
 import { headers } from "next/headers"
+import EmailLinkPage from "@/components/public/EmailLinkPage"
 import ReplacementCallPage from "@/components/public/ReplacementCallPage"
 import TooManyAttemptsNotice from "@/components/public/TooManyAttemptsNotice"
 import { loadReplacementCall, type ReplacementCall } from "@/lib/replacement-call-server"
@@ -45,12 +46,10 @@ export default async function Page({ params }: { params: Promise<{ token: string
   const { token } = await params
   const call = await load(token)
   return (
-    <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-8">
-      <div className="max-w-md w-full min-w-0 bg-white rounded-2xl border border-gray-200 p-6 sm:p-8">
-        {call
-          ? <ReplacementCallPage token={token} state={call.state} details={call.details} contact={call.contact} siteContact={contactEmail()} />
-          : <TooManyAttemptsNotice />}
-      </div>
-    </main>
+    <EmailLinkPage>
+      {call
+        ? <ReplacementCallPage token={token} state={call.state} details={call.details} contact={call.contact} siteContact={contactEmail()} />
+        : <TooManyAttemptsNotice />}
+    </EmailLinkPage>
   )
 }

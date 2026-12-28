@@ -27,7 +27,7 @@ import { loadShiftRoster } from "@/lib/roster-read"
 
 const NO_STORE = { "Cache-Control": "private, no-store" }
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: NO_STORE })
-const invalid = () => json({ error: "Lien invalide" }, 404)
+const invalid = () => json({ error: "Ce lien ne fonctionne plus." }, 404)
 const HOUR = 60 * 60 * 1000
 
 /** Refusals per IP per hour (unknown, other event's or closed invitation, roster closed), then refused. */

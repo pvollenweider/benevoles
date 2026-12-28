@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, test } from "vitest"
-import { TEAM_NOTE_POSTED, TEAM_NOTE_SUBMIT, TEAM_NOTE_WARNING, TEAM_NOTES_SETTING_LABEL, TEAM_NOTES_TITLE } from "../../../src/lib/team-notes-copy"
+import { TEAM_NOTE_POSTED, TEAM_NOTE_SUBMIT, TEAM_NOTES_SETTING_LABEL, TEAM_NOTES_TITLE } from "../../../src/lib/team-notes-copy"
 import { teamNoteProblem, teamNoteRoles } from "../../../src/lib/team-notes"
 import { surnameOf } from "../fixture-names"
 import { estimateSentences, sentenceFor } from "../sentence-timing"
@@ -38,7 +38,7 @@ describe("TEAM_NOTES", () => {
   })
 
   test("the recorder looks for the product's own labels", () => {
-    for (const label of [TEAM_NOTES_SETTING_LABEL, TEAM_NOTES_TITLE, TEAM_NOTE_SUBMIT, TEAM_NOTE_WARNING, TEAM_NOTE_POSTED]) expect(recorder).toContain(label)
+    for (const label of [TEAM_NOTES_SETTING_LABEL, TEAM_NOTES_TITLE, TEAM_NOTE_SUBMIT, TEAM_NOTE_POSTED]) expect(recorder).toContain(label)
   })
 })
 

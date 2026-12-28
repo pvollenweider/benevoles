@@ -28,7 +28,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ token:
   })
   if (!registration) {
     await recordTokenMiss(req)
-    return notFoundResponse("Lien invalide ou inscription annulée.")
+    return notFoundResponse("Ce lien ne fonctionne plus, ou ton inscription a été annulée.")
   }
   if (!orgLinksOpen(registration.event.organization)) return orgUnavailableResponse()
   if (!(await tokenUseAllowed(token, "availability"))) return tooManyRequestsResponse()
@@ -37,7 +37,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ token:
   // but this request already resolved one) is never written to. Postgres re-checks the condition
   // on the row once the erasure's lock is released, so the two can't interleave.
   const { count } = await prisma.volunteer.updateMany({ where: { id: registration.volunteerId, erasedAt: null }, data: parsed.data })
-  if (count === 0) return notFoundResponse("Lien invalide ou inscription annulée.")
+  if (count === 0) return notFoundResponse("Ce lien ne fonctionne plus, ou ton inscription a été annulée.")
   const volunteer = await prisma.volunteer.findUniqueOrThrow({
     where: { id: registration.volunteerId },
     select: { availabilityPeriods: true, availabilityNote: true },

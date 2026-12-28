@@ -33,7 +33,7 @@ export function renderAvailabilityRequest(p: NotificationPayload): RenderedEmail
     : `Pour préparer ${d.eventTitle}, ${d.datesLabel}, ${d.organizationName} aimerait savoir quand tu es libre.`
   const how = "Pour chaque date, indique les heures où tu es libre (un horaire du soir peut finir le lendemain matin) ou « pas disponible ». Pas besoin de compte : le lien suffit."
   const deadline = d.deadlineLabel ? `Merci de répondre avant le ${d.deadlineLabel}. Tu peux changer tes réponses jusque-là.` : "Tu peux changer tes réponses à tout moment."
-  const notice = "Ce lien est personnel : ne le transmets pas. Seule l'organisation voit tes réponses."
+  const notice = "Ce lien personnel permet de voir et modifier tes disponibilités. Seule l'organisation voit tes réponses."
   const text = [
     `Bonjour ${d.firstName},`,
     ``,

@@ -156,7 +156,7 @@ export default function ReplacementCallPanel({ eventId, shifts, poolSize, initia
         <p className="text-sm text-gray-700">Personne n&apos;a encore coché «&nbsp;Je peux dépanner&nbsp;». Les bénévoles inscrits à cet événement trouvent cette case sur leur page «&nbsp;Mes inscriptions&nbsp;».</p>
       ) : (
         <>
-          <p className="text-sm text-gray-700">Seules les personnes qui ont coché «&nbsp;Je peux dépanner&nbsp;» reçoivent l&apos;email. {outcome} Vous restez responsable de trouver quelqu&apos;un.</p>
+          <p className="text-sm text-gray-700">Seules les personnes qui ont coché «&nbsp;Je peux dépanner&nbsp;» reçoivent l&apos;email. {outcome} Sans réponse, cherchez aussi parmi vos membres.</p>
           <p role="status" aria-atomic="true" className="sr-only">{announced}</p>
           <div>
             <label htmlFor={`${id}-shift`} className="block text-sm font-medium text-gray-700 mb-1">Créneau à compléter</label>

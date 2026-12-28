@@ -11,6 +11,7 @@ import {
 } from "@/lib/shift-declines"
 import { guardTokenLookup, pageClient } from "@/lib/token-page-guard"
 import { TOO_MANY_ATTEMPTS_TITLE } from "@/lib/too-many-attempts"
+import EmailLinkPage from "@/components/public/EmailLinkPage"
 import ShiftDeclineConfirm from "@/components/public/ShiftDeclineConfirm"
 import OrgUnavailableNotice from "@/components/public/OrgUnavailableNotice"
 import TooManyAttemptsNotice from "@/components/public/TooManyAttemptsNotice"
@@ -61,26 +62,26 @@ export default async function ShiftDeclinePage({ params }: { params: ParamsPromi
   const view = await loadDecline(segment, token, shiftId)
   if (view.blocked) {
     return (
-      <Card>
+      <EmailLinkPage>
         <TooManyAttemptsNotice />
-      </Card>
+      </EmailLinkPage>
     )
   }
   const { secret, lookup } = view
   if (!secret) {
     return (
-      <Card>
+      <EmailLinkPage>
         <ShiftDeclineConfirm secret="invitation" token={token} shiftId={shiftId} state="invalid" />
-      </Card>
+      </EmailLinkPage>
     )
   }
 
   if (lookup.kind === "org_unavailable") return <OrgUnavailableNotice audience="volunteer" contact={contactEmail()} />
   if (lookup.kind === "invalid") {
     return (
-      <Card>
+      <EmailLinkPage>
         <ShiftDeclineConfirm secret={secret} token={token} shiftId={shiftId} state="invalid" />
-      </Card>
+      </EmailLinkPage>
     )
   }
 
@@ -89,7 +90,7 @@ export default async function ShiftDeclinePage({ params }: { params: ParamsPromi
   const declinedOn = target.declinedAt?.toLocaleDateString("fr-FR", { timeZone: target.timeZone, day: "numeric", month: "long", year: "numeric" })
 
   return (
-    <Card>
+    <EmailLinkPage>
       <ShiftDeclineConfirm
         secret={secret}
         token={token}
@@ -101,14 +102,6 @@ export default async function ShiftDeclinePage({ params }: { params: ParamsPromi
         shiftHours={shift ? shiftDeclineHours(shift) : undefined}
         declinedOn={declinedOn}
       />
-    </Card>
-  )
-}
-
-function Card({ children }: { children: React.ReactNode }) {
-  return (
-    <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-8">
-      <div className="w-full max-w-md bg-white rounded-2xl border border-gray-200 p-6 sm:p-8">{children}</div>
-    </main>
+    </EmailLinkPage>
   )
 }

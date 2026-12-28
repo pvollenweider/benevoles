@@ -61,7 +61,7 @@ Une question peut n'être posée qu'après une réponse donnée à une autre que
 - Tant qu'une question a une question de suivi, elle reste une question oui / non ou à choix et garde les réponses qui l'affichent. Une question de suivi qui a déjà des réponses garde sa question : vous pouvez seulement ajouter des réponses qui l'affichent, ou la poser sans condition.
 - Les questions de suivi comptent dans la limite de 5 questions. Une copie de l'événement les reprend avec leur condition.
 
-Ne demandez que ce qui est nécessaire à l'organisation, et pas d'information sensible (santé, religion, opinions…) : les réponses sont des données personnelles.
+Demandez juste ce qui vous sert : le formulaire reste court, et les réponses sont conservées et supprimées avec l'événement.
 
 ## Réserver un poste selon une réponse
 

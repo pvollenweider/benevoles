@@ -163,7 +163,7 @@ export default function QuestionsEditor({ eventId, initialQuestions, roles = [] 
   const storedNobody = effectiveCurrent?.displayScope === SCOPE_ROLES && (effectiveCurrent.displayRoleNames ?? []).length === 0
   const showNobody = storedNobody && draft.scope === SCOPE_ROLES && draft.scopeRoles.length === 0
   const clearScopeError = () => { if (editor.invalidField === "roles") editor.reset() }
-  const describedBy = (field: string, extra: string) => [extra, editor.invalidField === field ? `${id}-editor-error` : null].filter(Boolean).join(" ") || undefined
+  const describedBy = (field: string, extra?: string) => [extra, editor.invalidField === field ? `${id}-editor-error` : null].filter(Boolean).join(" ") || undefined
 
   /** One question of the list: its label, its details, and its actions. */
   function row(q: Q) {
@@ -260,8 +260,7 @@ export default function QuestionsEditor({ eventId, initialQuestions, roles = [] 
           <p aria-hidden="true" className="text-xs text-gray-600">Les champs marqués d&apos;un astérisque (*) sont obligatoires.</p>
           <div>
             <label htmlFor={`${id}-label`} className="block text-sm font-medium text-gray-800 mb-1">Question posée aux bénévoles<RequiredMark /></label>
-            <input id={`${id}-label`} type="text" required maxLength={120} value={draft.label} onChange={(e) => setDraft((d) => ({ ...d, label: e.target.value }))} aria-invalid={editor.isInvalid("label")} aria-describedby={describedBy("label", `${id}-label-hint`)} className="input" placeholder="ex. Taille de t-shirt" />
-            <p id={`${id}-label-hint`} className="text-xs text-gray-600 mt-1">Seulement le nécessaire, rien de sensible (santé, religion, opinions…).</p>
+            <input id={`${id}-label`} type="text" required maxLength={120} value={draft.label} onChange={(e) => setDraft((d) => ({ ...d, label: e.target.value }))} aria-invalid={editor.isInvalid("label")} aria-describedby={describedBy("label")} className="input" placeholder="ex. Taille de t-shirt" />
           </div>
           <div>
             <label htmlFor={`${id}-type`} className="block text-sm font-medium text-gray-800 mb-1">Type de réponse</label>

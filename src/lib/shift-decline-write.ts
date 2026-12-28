@@ -92,7 +92,7 @@ export async function postShiftDecline(
   // One answer for every refusal: unknown, revoked or foreign link (#541).
   if (lookup.kind === "invalid") {
     if (personal) await recordTokenMiss(req)
-    return notFoundResponse("Lien invalide")
+    return notFoundResponse("Ce lien ne fonctionne plus.")
   }
   if (lookup.kind === "org_unavailable") return orgUnavailableResponse()
 

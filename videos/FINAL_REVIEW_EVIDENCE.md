@@ -1635,3 +1635,11 @@ Chaque poste a un bouton de plus, « Tâches », entre « Accès » et « Cumul 
 ## Écart connu : mot de l'organisation dans « Jour J » (#1928, 27 décembre 2026)
 
 **TEAM_NOTES** : la section « Mots entre équipes » de Jour J a un bouton de plus, « Écrire un mot à un poste », et une phrase d'introduction plus longue. Sélecteurs inchangés, narration exacte. À refaire avec le prochain tournage de cette vidéo.
+
+## Écart connu : phrases plus simples (28 décembre 2026)
+
+Les textes ont changé à l'écran, pas les parcours. Les sélecteurs et contrôles des scripts de capture sont à jour ; les narrations restent celles des vidéos en ligne, parce que le site les affiche comme transcription.
+
+- **TEAM_NOTES** : la narration dit « La page le rappelle : rien de personnel ou de sensible sur quelqu'un » ; la page ne le dit plus. À refaire (segment `post`, voix et image).
+- **WORKLOAD_PROTECTION** : la narration cite « Ces créneaux dépassent les limites de l'événement » ; le récapitulatif dit « Ton programme serait trop chargé ». À refaire (segment de l'inscription d'Emma, voix et image).
+- **VOLUNTEER_EVENT_AVAILABILITY**, **VOLUNTEER_PERSONAL_REGISTRATIONS**, **SHIFT_ROSTER_VISIBILITY** et les vidéos qui montrent un email : phrase sur le lien personnel ou sur l'affichage du nom à l'ancienne version. Narrations justes, à refaire au prochain tournage.

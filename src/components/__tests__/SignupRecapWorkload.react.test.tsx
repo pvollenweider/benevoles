@@ -37,7 +37,7 @@ describe("SignupRecap — workload protection", () => {
 
   it("says the sign-up will be refused, with the limit, instead of the #465 warning", () => {
     render(<SignupRecap {...props} workload={mode} shifts={[shift("a", "14:00", "20:00"), { ...shift("b", "01:00", "03:00"), date: "2026-07-05" }]} />)
-    const box = screen.getByText("Ces créneaux dépassent les limites de l'événement").parentElement!
+    const box = screen.getByText("Ton programme serait trop chargé").parentElement!
     expect(box).toHaveTextContent("laissent 5 h entre elles, de 20 h à 1 h")
     expect(box).toHaveTextContent("Retire ou change un créneau pour pouvoir confirmer.")
     expect(screen.queryByText("Journée chargée")).toBeNull()
@@ -46,7 +46,7 @@ describe("SignupRecap — workload protection", () => {
   it("never blocks on what is already held and unchanged, only on what the selection adds", () => {
     const held = [{ id: "h1", date: "2026-07-04", startTime: "08:00", endTime: "10:00" }, { id: "h2", date: "2026-07-04", startTime: "16:00", endTime: "18:00" }]
     render(<SignupRecap {...props} workload={mode} heldShifts={held} shifts={[{ ...shift("x", "10:00", "11:00"), date: "2026-07-06" }]} />)
-    expect(screen.queryByText("Ces créneaux dépassent les limites de l'événement")).toBeNull()
+    expect(screen.queryByText("Ton programme serait trop chargé")).toBeNull()
   })
 
   it("an unreadable protection says nothing can be booked", () => {

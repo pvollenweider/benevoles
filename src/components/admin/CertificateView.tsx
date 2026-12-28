@@ -173,7 +173,7 @@ export default function CertificateView({ memberId, memberName, organizationName
           />
           <div>
             <label htmlFor={`${id}-planned`} className="text-sm font-medium text-gray-800">Inclure les heures prévues sans présence saisie</label>
-            <p id={`${id}-planned-hint`} className="text-xs text-gray-600 mt-0.5">Décoché par défaut : seules les heures attestées par une présence enregistrée valent comme preuve. Si coché, les créneaux confirmés sans présence apparaissent en plus, clairement distingués.</p>
+            <p id={`${id}-planned-hint`} className="text-xs text-gray-600 mt-0.5">Par défaut, seules les heures pointées sont comptées. Si vous cochez, les créneaux confirmés sans présence apparaissent en plus, à part.</p>
           </div>
         </div>
 

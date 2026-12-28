@@ -158,10 +158,11 @@ function FooterAnchor({ link }: { link: FooterLink }) {
  * src/components/public/site-container.ts), whose width it takes, so its edges line up with the
  * header and the content; `event` at `max-w-xl`, with `px-4` when the page has no container.
  */
-export default function PublicFooter({ variant = "event", site }: { variant?: "site" | "event" | "embed"; site?: FooterSite }) {
+export default function PublicFooter({ variant = "event", site }: { variant?: "site" | "event" | "embed" | "legal"; site?: FooterSite }) {
   const apexBase = site?.apexBase ?? null
   const hosted = site?.hosted ?? isHostedService()
   if (variant === "embed") return <EmbedFooter apexBase={apexBase} name={site?.name ?? siteName()} hosted={hosted} />
+  if (variant === "legal") return <LegalFooter apexBase={apexBase} hosted={hosted} />
   const columns = variant === "site" ? footerSiteColumns() : footerEventColumns(apexBase, hosted)
   const width = variant === "site" ? "w-full" : "max-w-xl"
   return (
@@ -189,6 +190,24 @@ export default function PublicFooter({ variant = "event", site }: { variant?: "s
           </a>
         </p>
       )}
+    </footer>
+  )
+}
+
+/**
+ * The short pages opened from an email (confirm a sign-up, take a freed place, stand in, « Je ne
+ * peux pas »): the legal links only, on one quiet line, in the same tab.
+ */
+function LegalFooter({ apexBase, hosted }: { apexBase: string | null; hosted: boolean }) {
+  return (
+    <footer className="px-4 pb-6 text-xs text-gray-600">
+      <nav aria-label="Liens utiles">
+        <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+          {onApex(legalColumn(hosted).links, apexBase).map((l) => (
+            <li key={l.href}><FooterAnchor link={l} /></li>
+          ))}
+        </ul>
+      </nav>
     </footer>
   )
 }

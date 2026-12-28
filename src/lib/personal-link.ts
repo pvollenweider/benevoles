@@ -8,7 +8,7 @@
  */
 
 export const PERSONAL_LINK_NOTICE =
-  "Ce lien est personnel : il donne accès à tes inscriptions et permet de les annuler. Ne le partage pas."
+  "Ce lien personnel permet de voir, modifier et annuler tes inscriptions."
 
 /** « Dernier email contenant ce lien : samedi 4 juillet à 10:30 » or null when never recorded. */
 export function lastLinkEmailLabel(at: string | Date | null | undefined, timeZone: string): string | null {

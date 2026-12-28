@@ -104,7 +104,7 @@ describe("VOLUNTEER_EVENT_AVAILABILITY fixture", () => {
     const text = norm(mail.text)
     expect(text).toContain(`Bonjour ${VA_TYPED.firstName},`)
     expect(text).toContain(`${VA_EXPECTED.emailDeadlineLead}${formatMoment(deadline, VA_TIME_ZONE)}.`)
-    expect(text).toContain("Ce lien est personnel : ne le transmets pas.")
+    expect(text).toContain("Ce lien personnel permet de voir et modifier tes disponibilités.")
     expect(AVAILABILITY_LINK_LABEL).toBe(VA_EXPECTED.linkLabel)
     expect(mail.html).toContain(`>${VA_EXPECTED.linkLabel}</a>`)
     // The recorder reads the link path from the text version.

@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { dayLabel, spokenTimeRange } from "@/lib/spoken-time"
 import { confirmRefusedState, type SignupConfirmationPageState } from "@/lib/signup-confirmation"
 
@@ -59,6 +59,9 @@ export default function SignupEmailConfirmation({ token, state: initial, details
   const [counts, setCounts] = useState<Counts | null>(details?.counts ?? null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
+  // The button that was pressed is gone with its state: focus moves to the result's heading.
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  useEffect(() => { if (state !== initial) headingRef.current?.focus() }, [state, initial])
 
   const eventHref = details ? `/${encodeURIComponent(details.eventSlug)}` : "/"
   const eventLink = <a href={eventHref} className={LINK}>Revenir à l&apos;événement</a>
@@ -89,7 +92,7 @@ export default function SignupEmailConfirmation({ token, state: initial, details
   if (state === "unavailable") {
     return (
       <>
-        <h1 className="text-xl font-bold text-gray-900 mb-2">Espace indisponible</h1>
+        <h1 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 mb-2 focus:outline-none">Espace indisponible</h1>
         <p className="text-sm text-gray-700">L&apos;espace de cette organisation n&apos;est pas disponible : ce lien ne permet plus de confirmer une inscription.</p>
       </>
     )
@@ -99,7 +102,7 @@ export default function SignupEmailConfirmation({ token, state: initial, details
     const c = counts ?? { active: 0, requested: 0, waiting: 0 }
     return (
       <>
-        <h1 className="text-xl font-bold text-gray-900 mb-2">Inscription confirmée</h1>
+        <h1 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 mb-2 focus:outline-none">Inscription confirmée</h1>
         <p className="text-sm text-gray-700 mb-4">Ton adresse est confirmée pour {details?.eventTitle ?? "cet événement"}.</p>
         <div className="bg-green-50 border border-green-200 rounded-xl p-4 text-sm text-green-900 mb-4">
           {c.active > 0 && <p>{c.active} place{c.active > 1 ? "s" : ""} confirmée{c.active > 1 ? "s" : ""}.</p>}
@@ -116,7 +119,7 @@ export default function SignupEmailConfirmation({ token, state: initial, details
   if (state === "expired") {
     return (
       <>
-        <h1 className="text-xl font-bold text-gray-900 mb-2">Ce lien a expiré</h1>
+        <h1 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 mb-2 focus:outline-none">Ce lien a expiré</h1>
         <p className="text-sm text-gray-700 mb-4">Tes places provisoires ont été remises à disposition. Tu peux refaire une demande depuis la page de l&apos;événement : les places encore libres seront de nouveau réservées le temps de confirmer.</p>
         {eventLink}
       </>
@@ -126,7 +129,7 @@ export default function SignupEmailConfirmation({ token, state: initial, details
   if (state === "replaced") {
     return (
       <>
-        <h1 className="text-xl font-bold text-gray-900 mb-2">Cette demande a été remplacée</h1>
+        <h1 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 mb-2 focus:outline-none">Cette demande a été remplacée</h1>
         <p className="text-sm text-gray-700 mb-4">Une nouvelle demande pour la même adresse a pris sa place. Ouvre le dernier email reçu pour confirmer.</p>
         {eventLink}
       </>
@@ -136,7 +139,7 @@ export default function SignupEmailConfirmation({ token, state: initial, details
   if (state === "cancelled" || state === "invalid") {
     return (
       <>
-        <h1 className="text-xl font-bold text-gray-900 mb-2">{state === "cancelled" ? "Cette demande a été annulée" : "Ce lien n'est plus valable"}</h1>
+        <h1 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 mb-2 focus:outline-none">{state === "cancelled" ? "Cette demande a été annulée" : "Ce lien ne fonctionne plus"}</h1>
         <p className="text-sm text-gray-700 mb-4">Refais une demande depuis la page de l&apos;événement si tu veux t&apos;inscrire.</p>
         {eventLink}
       </>
@@ -145,9 +148,9 @@ export default function SignupEmailConfirmation({ token, state: initial, details
 
   return (
     <>
-      <h1 className="text-xl font-bold text-gray-900 mb-2">Confirme ton inscription</h1>
+      <h1 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 mb-2 focus:outline-none">Confirme ton inscription</h1>
       <p className="text-sm text-gray-700 mb-4">
-        {details?.organizationName} a reçu ta demande pour <strong>{details?.eventTitle}</strong>. Confirme tes places avec le bouton ci-dessous : ouvrir ce lien ne confirme rien.
+        {details?.organizationName} a bien reçu ta demande pour <strong>{details?.eventTitle}</strong>. Plus qu&apos;un clic pour confirmer tes places.
       </p>
       {details && <ShiftList shifts={details.firstShifts} />}
       {details && details.identity.length > 0 && (
@@ -156,7 +159,7 @@ export default function SignupEmailConfirmation({ token, state: initial, details
           <ul role="list" className="mt-1">
             {details.identity.map((line) => <li key={line} className="font-medium text-gray-900">{line}</li>)}
           </ul>
-          <p className="mt-1 text-xs text-gray-600">Ce n&apos;est pas toi qui as fait cette demande ? Ne confirme pas : les places seront libérées à l&apos;échéance.</p>
+          <p className="mt-1 text-xs text-gray-600">Ce n&apos;est pas toi qui as fait cette demande ? Tu n&apos;as rien à faire : les places se libéreront toutes seules.</p>
         </div>
       )}
       {details?.deadlineLabel && (

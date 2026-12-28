@@ -67,7 +67,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
   const { response } = await open(req, token, "handoverAction")
   if (response) return response
   const parsed = bodySchema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return json({ error: "Requête invalide." }, 400)
+  if (!parsed.success) return json({ error: "Quelque chose n'a pas marché. Recharge la page, puis réessaie." }, 400)
   const now = new Date()
   const body = parsed.data
   if (body.action === "refuse") return json({ kind: (await refuseHandover({ token, now })) ? "refused_by_you" : "gone" })

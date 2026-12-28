@@ -122,7 +122,7 @@ export default function MyAvailabilityPage() {
 
   useEffect(() => {
     if (view) document.title = titleWithSiteName(myAvailabilityTitle(view.event.title))
-    else if (failure?.kind === "not_found") document.title = titleWithSiteName("Lien introuvable")
+    else if (failure?.kind === "not_found") document.title = titleWithSiteName("Ce lien ne fonctionne plus")
     else if (failure?.kind === "too_many") document.title = titleWithSiteName("Trop de tentatives")
     else if (failure?.kind === "unavailable") document.title = titleWithSiteName(UNAVAILABLE_TITLE)
     else if (failure?.kind === "offline") document.title = titleWithSiteName("Connexion impossible")
@@ -168,7 +168,7 @@ export default function MyAvailabilityPage() {
   if (orgUnavailable) return <OrgUnavailableNotice audience="volunteer" contact={orgUnavailable.contact} focusHeading={retried} />
   if (failure || !view) {
     const f: Failure = failure ?? { kind: "not_found", organizationName: null }
-    const title = f.kind === "not_found" ? "Lien introuvable" : f.kind === "too_many" ? "Trop de tentatives" : f.kind === "unavailable" ? UNAVAILABLE_TITLE : "Connexion impossible"
+    const title = f.kind === "not_found" ? "Ce lien ne fonctionne plus" : f.kind === "too_many" ? "Trop de tentatives" : f.kind === "unavailable" ? UNAVAILABLE_TITLE : "Connexion impossible"
     return (
       <>
         <main className="flex-1 bg-gray-50 flex items-center justify-center px-4 py-12">
@@ -230,7 +230,7 @@ export default function MyAvailabilityPage() {
             {/* Said once: after a deadline that just passed, the sentence under « Tes réponses » says it. */}
             {deadline && !closedNow && <p className="font-medium text-gray-900">{deadline}</p>}
             {published && view.open && <p data-availability-correction="1">{CORRECTION_NOTICE}</p>}
-            <p className="text-gray-700">{view.open ? AVAILABILITY_LINK_NOTICE : "Ce lien est personnel : ne le transmets pas. Seule l'organisation voit tes réponses."}</p>
+            <p className="text-gray-700">{view.open ? AVAILABILITY_LINK_NOTICE : "Ce lien personnel ouvre tes disponibilités. Seule l'organisation voit tes réponses."}</p>
           </div>
           <section aria-labelledby="my-availability-answers" className="bg-white border border-gray-200 rounded-2xl p-4 space-y-3">
             <h2 id="my-availability-answers" className="text-base font-semibold text-gray-900">Tes réponses</h2>

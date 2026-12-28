@@ -33,7 +33,7 @@ describe("signup recap", () => {
     expect(gapAfter(rows, 2)).toEqual({ kind: "break", minutes: 90 })
     expect(gapAfter(rows, 3)).toEqual({ kind: "other_day" })
     expect(gapAfter(rows, 4)).toBeNull()
-    expect(gapLabel({ kind: "overlap", minutes: 30 })).toBe("Ces deux créneaux se chevauchent de 30 min : l'inscription sera refusée.")
+    expect(gapLabel({ kind: "overlap", minutes: 30 })).toBe("Ces deux créneaux se chevauchent de 30 min : garde celui que tu préfères.")
     expect(gapLabel({ kind: "break", minutes: 90 })).toBe("Pause de 1 h 30 avant le suivant.")
     expect(gapLabel({ kind: "other_day" })).toBeNull()
     expect(hasOverlap(rows)).toBe(true)

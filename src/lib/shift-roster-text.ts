@@ -31,8 +31,8 @@ import type { RosterAction, RosterViewerState, ShiftRosterEntry } from "./shift-
  */
 export const rosterSignupLabel = (word: RegistrantWord) => `J'accepte que ${audience(word)} voient mon prénom et l'initiale de mon nom (par exemple « Aline M. ») sur mes créneaux confirmés.`
 /** Said wherever a volunteer learns about the roster: the count needs no choice (#1068 follow-up). */
-export const rosterCountNotice = (word: RegistrantWord) => `Même si ton nom reste masqué, ta place confirmée est comptée dans le nombre de ${registrantForms(word).many} affiché sur chaque créneau.`
-export const rosterSignupHint = (word: RegistrantWord) => `Ces personnes le voient, même sans créneau commun avec toi, jusqu'à la fin de l'événement, pour choisir leurs créneaux et savoir avec qui elles seront. Facultatif, sans effet sur ton inscription. Tu pourras le confirmer, ou le masquer à tout moment, sur ta page « Mes inscriptions ». ${rosterCountNotice(word)}`
+export const rosterCountNotice = (word: RegistrantWord) => `Même sans ton nom, ta place confirmée compte dans le nombre de ${registrantForms(word).many} affiché sur chaque créneau.`
+export const rosterSignupHint = (word: RegistrantWord) => `Facultatif, et sans effet sur ton inscription. Ces personnes le verront jusqu'à la fin de l'événement, même sans créneau commun avec toi, pour choisir leurs créneaux et savoir avec qui elles seront. Tu peux changer d'avis quand tu veux sur ta page « Mes inscriptions ». ${rosterCountNotice(word)}`
 /** The sign-up form's sentence for a known minor, instead of the box. */
 export const rosterMinorText = (word: RegistrantWord) => `Les noms des ${registrantForms(word).many} de moins de 18 ans ne sont jamais montrés aux autres ${registrantForms(word).many}. ${rosterCountNotice(word)}`
 
@@ -132,7 +132,7 @@ export function rosterChoiceText(state: RosterViewerState, displayName: string |
     case "visible": return `Sur tes créneaux confirmés, ${audience(word)} voient ${shown}. Tu peux le masquer à tout moment avec cet interrupteur.`
     case "visible_confirmed": return `Sur tes créneaux confirmés, les ${confirmedOnly(word)} voient ${shown}. Tu peux le masquer à tout moment avec cet interrupteur.`
     case "pending":
-    case "hidden": return `Si tu l'affiches, ${audience(word)} verront ${shown} sur tes créneaux confirmés, même sans créneau commun avec toi, jusqu'à la fin de l'événement, pour choisir leurs créneaux et savoir avec qui ils seront. C'est facultatif, sans effet sur ton inscription. Tu peux le masquer à tout moment avec cet interrupteur.`
+    case "hidden": return `Si tu l'affiches, ${audience(word)} verront ${shown} sur tes créneaux confirmés jusqu'à la fin de l'événement, même sans créneau commun avec toi, pour choisir leurs créneaux et savoir avec qui ils seront. C'est facultatif, sans effet sur ton inscription, et tu peux changer d'avis quand tu veux.`
     case "minor": return `Ton nom n'est pas montré aux autres ${registrantForms(word).many} (moins de 18 ans).`
   }
 }

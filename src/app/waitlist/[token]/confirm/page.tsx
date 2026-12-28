@@ -11,6 +11,7 @@ import { orgTimeZone } from "@/lib/time-zone"
 import { offerDeadline } from "@/lib/waitlist-copy"
 import { dayLabel, spokenTimeRange } from "@/lib/spoken-time"
 import { WAITLIST_OFFER_PAGE_TITLES, waitlistOfferPageState } from "@/lib/waitlist-offer"
+import EmailLinkPage from "@/components/public/EmailLinkPage"
 import WaitlistOfferConfirm, { type WaitlistOfferDetails } from "@/components/public/WaitlistOfferConfirm"
 import TooManyAttemptsNotice from "@/components/public/TooManyAttemptsNotice"
 import { guardTokenLookup, pageClient } from "@/lib/token-page-guard"
@@ -71,12 +72,10 @@ export default async function WaitlistConfirmPage({ params }: { params: Promise<
   const { token } = await params
   const { state, details } = await loadOffer(token)
   return (
-    <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-8">
-      <div className="max-w-md w-full bg-white rounded-2xl border border-gray-200 p-6 sm:p-8">
-        {state === TOO_MANY_ATTEMPTS
-          ? <TooManyAttemptsNotice />
-          : <WaitlistOfferConfirm token={token} state={state} details={details} contact={contactEmail()} />}
-      </div>
-    </main>
+    <EmailLinkPage>
+      {state === TOO_MANY_ATTEMPTS
+        ? <TooManyAttemptsNotice />
+        : <WaitlistOfferConfirm token={token} state={state} details={details} contact={contactEmail()} />}
+    </EmailLinkPage>
   )
 }

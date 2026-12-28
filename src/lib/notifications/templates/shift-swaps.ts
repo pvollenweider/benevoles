@@ -68,7 +68,7 @@ type EndedOutcome = "expired" | "impossible" | "refused" | "cancelled" | "withdr
 /** What happened, in one sentence, for each way a request ends without a swap. */
 export function swapEndedSentence(outcome: EndedOutcome, reason: string | null): string {
   switch (outcome) {
-    case "expired": return "La demande d'échange a expiré."
+    case "expired": return "Le délai pour terminer l'échange est passé."
     case "refused": return "L'organisation n'a pas validé l'échange."
     case "cancelled": return "L'organisation a désactivé les échanges de créneaux pour cet événement."
     case "withdrawn": return "L'échange a été retiré."

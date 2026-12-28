@@ -105,7 +105,7 @@ async function spendMisses(ip: string) {
   const waitlist = await pages.waitlist()
   db.registrationFindFirst.mockResolvedValue(null)
   for (let i = 0; i < TOKEN_MISS_LIMIT; i++) {
-    expect(await titleOf(waitlist, { token: `unknown${i}` }, ip)).toBe("Lien expiré ou invalide")
+    expect(await titleOf(waitlist, { token: `unknown${i}` }, ip)).toBe("Ce lien ne fonctionne plus")
   }
   db.registrationFindFirst.mockResolvedValue(offer)
 }
@@ -174,7 +174,7 @@ describe("personal-link pages: failed-lookup limit", () => {
     // 20 full views (title and page) of unknown links: the 20th is still answered normally.
     for (let i = 0; i < TOKEN_MISS_LIMIT; i++) {
       const view = await open(waitlist, { token: `unknown${i}` }, ip)
-      expect(view.title).toBe("Lien expiré ou invalide")
+      expect(view.title).toBe("Ce lien ne fonctionne plus")
     }
     expect(db.registrationFindFirst).toHaveBeenCalledTimes(TOKEN_MISS_LIMIT)
     expect((await open(waitlist, { token: "unknown-next" }, ip)).title).toBe("Réessaie dans une heure")

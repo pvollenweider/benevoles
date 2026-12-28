@@ -132,7 +132,7 @@ describe("ReplacementCallPage (#1927)", () => {
     show()
     fireEvent.click(screen.getByRole("button", { name: "Je ne veux plus recevoir ces propositions" }))
     fireEvent.click(screen.getByRole("button", { name: "Ne plus en recevoir" }))
-    expect(await h1("Ce lien ne marche plus")).toHaveFocus()
+    expect(await h1("Ce lien ne fonctionne plus")).toHaveFocus()
   })
 
   it("keeps the confirmation open while the request to stop is on its way", () => {
@@ -154,7 +154,7 @@ describe("ReplacementCallPage (#1927)", () => {
 
   it("shows nothing of the event for a dead link", () => {
     render(<ReplacementCallPage token="tok" state="gone" details={null} contact={null} siteContact={null} />)
-    expect(screen.getByRole("heading", { level: 1, name: "Ce lien ne marche plus" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { level: 1, name: "Ce lien ne fonctionne plus" })).toBeInTheDocument()
     expect(screen.queryByRole("button")).toBeNull()
   })
 })

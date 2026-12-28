@@ -24,7 +24,7 @@ export function myAvailabilityTitle(eventTitle: string): string {
   return `Mes disponibilités pour ${eventTitle}`
 }
 
-export const AVAILABILITY_LINK_NOTICE = "Ce lien est personnel : il permet de modifier tes disponibilités. Ne le transmets pas."
+export const AVAILABILITY_LINK_NOTICE = "Ce lien personnel permet de voir et modifier tes disponibilités."
 
 /** The deadline in words, for the person asked: open until, or closed since. */
 export function deadlineSentence(deadline: Date | string | null, open: boolean, timeZone: string): string | null {

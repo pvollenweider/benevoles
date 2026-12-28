@@ -15,7 +15,7 @@ import { publicShifts } from "@/lib/role-assignment"
 import { myAnswerRows, myAnswersQuery } from "@/lib/my-answers"
 
 /** One answer for every refusal: an unknown, revoked or foreign invitation looks the same (#541). */
-const invalid = () => notFoundResponse("Lien invalide")
+const invalid = () => notFoundResponse("Ce lien ne fonctionne plus.")
 
 /** The event page reads it once per load; above this, someone is trying tokens. */
 const MEMBER_INVITE_READS_PER_HOUR = 30

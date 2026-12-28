@@ -351,7 +351,7 @@ describe("POST /api/public/registrations — request, validation, and early refu
     for (const raw of ["not json{", JSON.stringify("just-a-string"), JSON.stringify(null)]) {
       const res = await POST(makeRequest(raw))
       expect(res.status).toBe(400)
-      expect(await res.json()).toEqual({ error: "Données invalides." })
+      expect(await res.json()).toEqual({ error: "Quelque chose n'a pas marché. Recharge la page, puis réessaie." })
     }
   })
 
@@ -540,7 +540,7 @@ describe("POST /api/public/registrations — workload protection branches (#1703
     expect(res.status).toBe(409)
     const data = await res.json()
     expect(data.code).toBe("workload")
-    expect(data.error).toContain("Inscription impossible")
+    expect(data.error).toContain("ton programme serait trop chargé")
     expect(data.workload.length).toBeGreaterThan(0)
   })
 
@@ -630,7 +630,7 @@ describe("POST /api/public/registrations — workload protection branches (#1703
     expect(res.status).toBe(409)
     const data = await res.json()
     expect(data.code).toBe("workload")
-    expect(data.error).toContain("Inscription impossible")
+    expect(data.error).toContain("ton programme serait trop chargé")
   })
 })
 

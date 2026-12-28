@@ -90,8 +90,7 @@ describe("POST /api/public/registrations — minimum age (#192)", () => {
     const res = await POST(post({ ...baseBody, birthDate: "2015-01-01" }))
     expect(res.status).toBe(403)
     const data = await res.json()
-    expect(data.error).toContain("Âge minimum non atteint")
-    expect(data.error).toContain("Bar")
+    expect(data.error).toMatch(/« Bar[^»]*» est ouvert à partir de \d+ ans/)
   })
 
   it("refuses an invalid or future birth date before any age check (audit: NaN passed the gate)", async () => {
@@ -140,7 +139,7 @@ describe("POST /api/public/registrations — minimum age (#192)", () => {
     expect(res.status).toBe(409)
     const data = await res.json()
     expect(data.error).not.toContain("Date de naissance")
-    expect(data.error).not.toContain("Âge minimum")
+    expect(data.error).not.toMatch(/âge minimum|ouvert à partir de/)
   })
 
   describe("age is checked on the shift's date, not today (#265)", () => {

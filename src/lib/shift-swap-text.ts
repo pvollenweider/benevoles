@@ -79,7 +79,7 @@ export function swapStateText(m: Pick<MySwap, "side" | "status" | "deadline" | "
     case "applied": return "Voici ton nouvel horaire : il est aussi dans « Tous mes créneaux »."
     case "withdrawn":
     case "refused": return m.endMessage ? `${m.endMessage} Tu conserves ton créneau.` : "L'échange n'a pas eu lieu. Tu conserves ton créneau."
-    case "expired": return "La demande a expiré. Tu conserves ton créneau."
+    case "expired": return "Le délai pour terminer l'échange est passé. Tu conserves ton créneau."
     case "impossible": return `L'échange ne peut plus être effectué${m.endMessage ? ` : ${m.endMessage.replace(/^./, (c) => c.toLowerCase()).replace(/\.$/, "")}` : ""}. Tu conserves ton créneau.`
     case "cancelled": return "L'organisation a désactivé les échanges pour cet événement. Tu conserves ton créneau."
   }

@@ -36,13 +36,13 @@ describe("MyAvailabilityPage", () => {
   it("names the organisation of the site on a dead link, without any address", async () => {
     vi.stubGlobal("fetch", vi.fn(() => res({ error: "Lien introuvable ou plus valable.", organizationName: "Les Amis du Parc" }, 404)))
     render(<MyAvailabilityPage />)
-    expect(await screen.findByRole("heading", { level: 1, name: "Lien introuvable" })).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { level: 1, name: "Ce lien ne fonctionne plus" })).toBeInTheDocument()
     expect(screen.getByText("Pour une correction ou un nouveau lien, réponds à l'email de Les Amis du Parc qui contenait ce lien.")).toBeInTheDocument()
     expect(screen.queryByRole("link", { name: /@/ })).toBeNull()
     expect(screen.getByText("pied")).toBeInTheDocument()
   })
 
-  it("says « Trop de tentatives », not « Lien introuvable », on a 429", async () => {
+  it("says « Trop de tentatives », not « Ce lien ne fonctionne plus », on a 429", async () => {
     vi.stubGlobal("fetch", vi.fn(() => res({ error: "Trop de tentatives." }, 429)))
     render(<MyAvailabilityPage />)
     expect(await screen.findByRole("heading", { level: 1, name: "Trop de tentatives" })).toBeInTheDocument()
@@ -55,7 +55,7 @@ describe("MyAvailabilityPage", () => {
     render(<MyAvailabilityPage />)
     expect(await screen.findByRole("heading", { level: 1, name: "Page indisponible pour le moment" })).toBeInTheDocument()
     expect(screen.getByText(/Le problème ne vient pas de ton lien, garde-le/)).toBeInTheDocument()
-    expect(screen.queryByText(/Lien introuvable/)).toBeNull()
+    expect(screen.queryByText(/Ce lien ne fonctionne plus/)).toBeNull()
     expect(screen.queryByText(/connexion à internet/)).toBeNull()
     // Still failing: said in the status, focus stays on the button.
     fireEvent.click(screen.getByRole("button", { name: "Réessayer" }))

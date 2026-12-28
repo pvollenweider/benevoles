@@ -25,7 +25,7 @@ export const TOO_MANY_ATTEMPTS_TITLE = "Réessaie dans une heure"
  * and « wifi coupé » works from a computer as well as from a phone.
  */
 export const TOO_MANY_ATTEMPTS_PARAGRAPHS = [
-  "Cette page est bloquée pendant une heure. Cela arrive quand trop de liens sont ouverts depuis le même réseau. Ta réponse n'a pas été enregistrée.",
+  "Petite pause : beaucoup de liens ont été ouverts depuis le même réseau. Ta réponse n'a pas été enregistrée.",
   "Dans une heure, clique à nouveau sur le lien reçu par email.",
   "C'est urgent ? Ouvre le lien sur ton téléphone, wifi coupé. Sinon, contacte l'organisation de l'événement.",
 ] as const

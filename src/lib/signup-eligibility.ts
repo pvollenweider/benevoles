@@ -14,7 +14,7 @@ import { acceptsRegistrations, refusalMessage, registrationState, type Registrat
 import { memberMayTake, reservationRefusal } from "./role-reservation"
 import { orgTimeZone } from "./time-zone"
 import { endedShift } from "./shift-ended"
-import { shiftsTooYoungFor } from "./utils"
+import { minimumAgeText, shiftsTooYoungFor } from "./utils"
 import { shiftsClash, type OverlapShift } from "./shift-overlap"
 
 /** The HTTP answer to a refused sign-up: its status and JSON body. */
@@ -161,7 +161,7 @@ export function minimumAgeRefusal(
   }
   const tooYoungFor = shiftsTooYoungFor(birthDate, ageGated)
   if (tooYoungFor.length > 0) {
-    return { status: 403, body: { error: `Âge minimum non atteint pour : ${tooYoungFor.map((s) => `${s.label} (${s.minAge} ans min.)`).join(", ")}.` } }
+    return { status: 403, body: { error: minimumAgeText(tooYoungFor) } }
   }
   return null
 }
@@ -203,7 +203,7 @@ export function duplicateSignupRefusal(): SignupRefusal {
  * starts again from the newest link they received. Same answer for both kinds of link.
  */
 export const STALE_LINK_MESSAGE =
-  "Le lien avec lequel tu t'inscris n'est plus valable : il a été remplacé. Rien n'a été enregistré."
+  "Le lien avec lequel tu t'inscris ne fonctionne plus : il a été remplacé. Rien n'a été enregistré."
 
 export function staleLinkRefusal(): SignupRefusal {
   return { status: 409, body: { error: STALE_LINK_MESSAGE, staleLink: true } }

@@ -206,6 +206,29 @@ describe("PublicFooter", () => {
     })
   })
 
+  describe("legal (pages opened from an email)", () => {
+    it("holds the legal links only, on the site's own address, in the same tab", () => {
+      vi.stubEnv("HOSTED_SERVICE", "true")
+      try {
+        render(<PublicFooter variant="legal" site={{ apexBase: "https://www.benevol.app", name: "benevol.app", hosted: true }} />)
+        const links = within(screen.getByRole("contentinfo")).getAllByRole("link")
+        expect(links.map((l) => l.textContent)).toEqual(expect.arrayContaining(["CGU", "Confidentialité"]))
+        for (const l of links) {
+          expect(l).toHaveAttribute("href", expect.stringMatching(/^https:\/\/www\.benevol\.app\//))
+          expect(l).not.toHaveAttribute("target")
+        }
+      } finally {
+        vi.unstubAllEnvs()
+      }
+    })
+
+    it("links the operator's page on a self-hosted instance", () => {
+      render(<PublicFooter variant="legal" site={{ apexBase: null, name: "Bénévoles", hosted: false }} />)
+      expect(screen.getByRole("link", { name: "Exploitant de cette instance" })).toHaveAttribute("href", "/legal/exploitant")
+      expect(screen.queryByRole("link", { name: "CGU" })).toBeNull()
+    })
+  })
+
   // A « · » between wrapped links dangles at a line's end on a phone: titled lists instead.
   it.each(["site", "event"] as const)("draws no separator character (%s)", (variant) => {
     render(<PublicFooter variant={variant} />)

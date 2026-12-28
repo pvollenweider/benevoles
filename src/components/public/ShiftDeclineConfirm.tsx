@@ -23,7 +23,7 @@ type Props = {
 }
 
 const HEADINGS: Record<Exclude<State, "open">, string> = {
-  invalid: "Lien introuvable",
+  invalid: "Ce lien ne fonctionne plus",
   deleted: "Créneau introuvable",
   cancelled: "Créneau annulé",
   full: "Créneau complet",
@@ -110,7 +110,7 @@ export default function ShiftDeclineConfirm({ secret, token, shiftId, state, eve
     <>
       <h1 className="text-xl font-bold text-gray-900 break-words">{HEADINGS[state as Exclude<State, "open">]}</h1>
       <p className="mt-3 text-sm text-gray-700">
-        {state === "invalid" && "Ce lien n'est plus valable. Vérifie l'adresse du lien reçu par email, ou demande-le à nouveau à l'organisation."}
+        {state === "invalid" && "Vérifie l'adresse du lien reçu par email, ou demande-le à nouveau à l'organisation."}
         {state === "deleted" && "Ce créneau n'existe plus. L'organisation a peut-être modifié son planning."}
         {state === "cancelled" && "Ce créneau a été annulé. Tu n'as rien à confirmer."}
         {state === "full" && "Ce créneau est déjà complet. Tu n'as rien à confirmer."}

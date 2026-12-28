@@ -13,7 +13,7 @@ describe("personal link copy", () => {
 
   it("never confirms whether an address is registered, and says the link is private", () => {
     expect(LINK_REQUEST_RESPONSE).toMatch(/^Demande enregistrée\. Si une inscription existe/)
-    expect(PERSONAL_LINK_NOTICE).toContain("Ne le partage pas")
+    expect(PERSONAL_LINK_NOTICE).toBe("Ce lien personnel permet de voir, modifier et annuler tes inscriptions.")
     expect(INVALID_LINK_STEPS).toHaveLength(3)
     expect(LINK_REQUEST_LIMIT).toBe(3)
   })

@@ -81,7 +81,7 @@ export default function SignupRecap({ shifts, requirePhone, phoneGiven, commentG
       {workload.length > 0 && (blocks ? (
         // A protected event (#1171): the server refuses this sign-up, said before confirming.
         <div className={`${dense ? "mx-4 mb-2" : ""} rounded-lg bg-red-50 border border-red-300 px-3 py-2 text-xs text-red-800`}>
-          <p className="font-semibold">Ces créneaux dépassent les limites de l&apos;événement</p>
+          <p className="font-semibold">Ton programme serait trop chargé</p>
           <ul role="list" className="mt-1 space-y-0.5">
             {workload.map((w) => <li key={w.key}>{w.text}</li>)}
           </ul>

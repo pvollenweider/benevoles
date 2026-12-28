@@ -26,7 +26,7 @@ import { formatNumericCalendarDay } from "@/lib/utils"
  */
 export async function POST(_req: Request, { params }: { params: Promise<{ token: string }> }) {
   const rl = await rateLimit(getClientIp(_req), "waitlist-confirm", 10, 60 * 60 * 1000)
-  if (!rl.ok) return tooManyRequestsResponse("Trop de requêtes.")
+  if (!rl.ok) return tooManyRequestsResponse("Trop d'essais en peu de temps. Réessaie dans un moment.")
 
   const { token } = await params
 
@@ -40,7 +40,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ token:
   })
 
   if (!reg) {
-    return notFoundResponse("Lien invalide, déjà confirmé ou expiré.")
+    return notFoundResponse("Ce lien ne fonctionne plus : la réponse est déjà donnée, ou le délai est passé.")
   }
   if (!orgLinksOpen(reg.event.organization)) return orgUnavailableResponse()
 
@@ -150,12 +150,12 @@ export async function POST(_req: Request, { params }: { params: Promise<{ token:
     // or is declined; nothing changed.
     if (e instanceof WaitlistOverlapError) return NextResponse.json(overlapWithExisting(e.label).body, { status: 409 })
     if (e instanceof WorkloadRefusalError) {
-      return NextResponse.json(workloadRefusalBody(e.verdict, "Tu ne peux pas prendre cette place : les pauses et limites de charge de cet événement ne seraient pas respectées."), { status: 409 })
+      return NextResponse.json(workloadRefusalBody(e.verdict, "Avec ce créneau, ton programme serait trop chargé ou manquerait de pauses."), { status: 409 })
     }
     throw e
   }
   if (!outboxIds) {
-    return notFoundResponse("Lien invalide, déjà confirmé ou expiré.")
+    return notFoundResponse("Ce lien ne fonctionne plus : la réponse est déjà donnée, ou le délai est passé.")
   }
 
   // Link back to the offer that made this possible, itself already linked to whatever

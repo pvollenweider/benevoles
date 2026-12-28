@@ -50,8 +50,8 @@ const REASONS: Record<SeriesRefusalReason, string> = {
   full: "complet",
   overlap: "tu as déjà un créneau à cette heure-là",
   role_limit: "nombre maximum de créneaux pour ce poste atteint",
-  workload: "les pauses et limites de charge ne seraient pas respectées",
-  minimum_age: "âge minimum non atteint",
+  workload: "ton programme serait trop chargé ou manquerait de pauses",
+  minimum_age: "ce poste a un âge minimum",
   reserved: "poste réservé",
   assigned_only: "créneau attribué par l'organisation",
 }

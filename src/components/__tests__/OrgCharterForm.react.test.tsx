@@ -165,12 +165,11 @@ describe("OrgCharterForm convention switch", () => {
     expect(screen.queryByText("Les bénévoles lisent et acceptent ce texte en s'inscrivant.")).toBeNull()
     expect(screen.queryByRole("switch", { name: "Assurance RC fournie par l'organisation" })).toBeNull()
     expect(screen.getByText("Aucune convention n'est demandée à l'inscription.")).toBeInTheDocument()
-    const warning = screen.getByText(/les bénévoles s'inscriront sans accepter de convention/).closest("p")!
+    const warning = screen.getByText(/^Les bénévoles s'inscriront sans convention/)
     expect(warning).toHaveClass("text-sm")
     expect(warning).not.toHaveClass("text-xs")
     expect(warning).toHaveClass("text-gray-800")
-    expect(within(warning).getByText("Attention :")).toHaveClass("font-semibold")
-    expect(toggle).toHaveAccessibleDescription(/^Aucune convention n'est demandée à l'inscription\. Attention : les bénévoles s'inscriront sans accepter de convention/)
+    expect(toggle).toHaveAccessibleDescription(/^Aucune convention n'est demandée à l'inscription\. Les bénévoles s'inscriront sans convention/)
     expect(await screen.findByText("Convention désactivée. Enregistrez pour l'appliquer.")).toBeInTheDocument()
 
     fireEvent.click(toggle)
@@ -192,8 +191,8 @@ describe("OrgCharterForm convention switch", () => {
   it("starts off when the organisation already asks for no convention, with the warning on load", () => {
     render(<OrgCharterForm initialCharter={null} initialHasOrgInsurance={true} initialVolunteerConventionEnabled={false} />)
     expect(conventionSwitch()).toHaveAttribute("aria-checked", "false")
-    expect(conventionSwitch()).toHaveAccessibleDescription(/^Aucune convention n'est demandée à l'inscription\. Attention :/)
-    expect(screen.getByText(/^Attention :/)).toBeInTheDocument()
+    expect(conventionSwitch()).toHaveAccessibleDescription(/^Aucune convention n'est demandée à l'inscription\. Les bénévoles s'inscriront sans convention/)
+    expect(screen.getByText(/^Les bénévoles s'inscriront sans convention/)).toBeInTheDocument()
     expect(screen.queryByRole("textbox")).toBeNull()
   })
 

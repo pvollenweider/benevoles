@@ -143,7 +143,7 @@ describe.skipIf(!url)("workload protection on Postgres (#1171)", () => {
       const notice = (await prisma.notificationOutbox.findMany({ where: { organizationId: orgId } }))
         .map((r) => openPayload(r.payload))
         .find((p) => p.kind === "registration_link_resend" && p.recipient.email === email)
-      expect(notice?.data.notRecorded.reason).toContain("pauses et limites de charge")
+      expect(notice?.data.notRecorded.reason).toContain("ton programme serait trop chargé ou manquerait de pauses")
     })
 
     it("from the personal link (« Mes inscriptions »), the details are given", async () => {
@@ -246,7 +246,7 @@ describe.skipIf(!url)("workload protection on Postgres (#1171)", () => {
       await prisma.registration.update({ where: { id: w2.id }, data: { ...registrationToken.data(token), waitingExpiresAt: new Date(Date.now() + 3600_000) } })
       const res = await waitlistConfirm(new Request(`http://localhost/api/public/waitlist/${token}/confirm`, { method: "POST", headers: { "x-forwarded-for": `${tag}-ip-${ip++}` } }), { params: Promise.resolve({ token }) })
       expect(res.status).toBe(409)
-      expect((await res.json()).error).toContain("Tu ne peux pas prendre cette place")
+      expect((await res.json()).error).toContain("Avec ce créneau, ton programme serait trop chargé")
       expect((await prisma.registration.findUniqueOrThrow({ where: { id: w2.id } })).status).toBe("offered")
     })
 

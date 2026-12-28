@@ -59,7 +59,7 @@ describe("workloadByPerson", () => {
 
 describe("describeSignupFailure", () => {
   it("names a workload refusal and sends back to the planning", () => {
-    const f = describeSignupFailure({ status: 409, body: { error: "Inscription impossible : …", code: "workload" } })
-    expect(f).toMatchObject({ kind: "conflict", title: "Ces créneaux dépassent les limites de l'événement", message: "Inscription impossible : …" })
+    const f = describeSignupFailure({ status: 409, body: { error: "Avec ces créneaux, …", code: "workload" } })
+    expect(f).toMatchObject({ kind: "conflict", title: "Ton programme serait trop chargé", message: "Avec ces créneaux, …" })
   })
 })
