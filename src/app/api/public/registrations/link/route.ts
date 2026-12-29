@@ -16,7 +16,10 @@ import { reportError } from "@/lib/report-error"
 import { withResponseFloor } from "@/lib/response-floor"
 import { emailEqualsInsensitive } from "@/lib/email-lookup"
 
-const schema = z.object({ email: z.string().trim().toLowerCase().email().max(200) })
+// Stricter than the form's own check, which says itself that an address is incomplete: what is
+// refused here is mostly an accent before the @.
+const REFUSED = "Cette adresse email n'est pas acceptée. Vérifie qu'elle est écrite sans accent ni espace."
+const schema = z.object({ email: z.string(REFUSED).trim().toLowerCase().max(200, REFUSED).email(REFUSED) }, REFUSED)
 
 /**
  * « Je n'ai plus mon lien » (#376, organisation-wide since #1429): given an email, send ONE email

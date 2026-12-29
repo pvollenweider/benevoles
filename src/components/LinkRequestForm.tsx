@@ -4,8 +4,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useId, useRef, useState } from "react"
+import { flushSync } from "react-dom"
 import { useLocale, useTranslations } from "next-intl"
 import { frenchLang } from "@/i18n/locales"
+import { announce } from "@/lib/announce"
 import { looksLikeEmail } from "@/lib/email-format"
 
 /**
@@ -30,6 +32,8 @@ export default function LinkRequestForm({ variant = "invalid", scrollClass = "" 
   const [failed, setFailed] = useState(false)
   // Errors show once the field was left or the form submitted, never while typing the first characters.
   const [touched, setTouched] = useState(false)
+  /** The field's error, voiced when the field cannot say it: Enter was pressed in it, so it already has the focus. */
+  const [spokenError, setSpokenError] = useState("")
   const inputRef = useRef<HTMLInputElement>(null)
 
   // The length first: the route accepts 200 characters, and the pattern gets slow on a very long
@@ -42,7 +46,14 @@ export default function LinkRequestForm({ variant = "invalid", scrollClass = "" 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     if (busy) return
-    if (!valid) { setTouched(true); inputRef.current?.focus(); return }
+    if (!valid) {
+      // Shown before the focus moves: the field then has its error to say. The last answer is over.
+      flushSync(() => { setTouched(true); setMessage(null); setFailed(false) })
+      if (document.activeElement === inputRef.current) announce(setSpokenError, errorText)
+      else inputRef.current?.focus()
+      return
+    }
+    setSpokenError("")
     setBusy(true)
     setMessage(null)
     setFailed(false)
@@ -87,12 +98,13 @@ export default function LinkRequestForm({ variant = "invalid", scrollClass = "" 
           autoComplete="email"
           inputMode="email"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          onBlur={() => setTouched(true)}
+          onChange={(e) => { setEmail(e.target.value); setSpokenError("") }}
+          onBlur={() => { setTouched(true); setSpokenError("") }}
           aria-invalid={showError ? true : undefined}
           aria-describedby={showError ? `${id}-error` : undefined}
           className={`w-full border border-gray-500 rounded-xl px-3 py-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500 ${scrollClass}`}
         />
+        <p role="status" className="sr-only">{spokenError}</p>
         {showError && <p id={`${id}-error`} className="text-sm text-red-700">{errorText}</p>}
         <button
           type="submit"

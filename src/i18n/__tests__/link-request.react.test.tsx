@@ -19,6 +19,8 @@ const pseudo = { wrapper: textsIn("fr-x-pseudo") }
 const french = { wrapper: textsIn("fr") }
 // No second language yet: the French texts under a German locale show where `lang` is set.
 const german = { wrapper: textsIn("de" as AppLocale) }
+/** The answer to the request; the other status region voices the field's error. */
+const answerRegion = () => screen.getAllByRole("status").at(-1)!
 const answer = (status: number, body: unknown) => vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(body), { status })))
 const send = (address = "lea@example.org") => {
   fireEvent.change(screen.getByRole("textbox"), { target: { value: address } })
@@ -38,6 +40,42 @@ describe("the request of a personal link, outside the catalogue", () => {
     }
   })
 
+  it.each([["", "Indique l'adresse email utilisée pour t'inscrire."], ["lea@", "Indique une adresse email complète."]])("voices the error of « %s » when Enter is pressed in the field, which already has the focus", async (address, error) => {
+    render(<LinkRequestForm />, french)
+    const field = screen.getByRole("textbox")
+    fireEvent.change(field, { target: { value: address } })
+    field.focus()
+    fireEvent.submit(field.closest("form")!)
+    await waitFor(() => expect(screen.getAllByRole("status")[0]).toHaveTextContent(error))
+    expect(field).toHaveFocus()
+    expect(field).toHaveAccessibleDescription(error)
+    // Corrected: nothing stale is left to read.
+    fireEvent.change(field, { target: { value: "lea@example.org" } })
+    for (const status of screen.getAllByRole("status")) expect(status).toBeEmptyDOMElement()
+  })
+
+  it("removes the last answer once a new address is refused", async () => {
+    answer(200, { ok: true, message: LINK_REQUEST_RESPONSE })
+    render(<LinkRequestForm />, french)
+    send()
+    await waitFor(() => expect(answerRegion()).toHaveTextContent(/^Demande enregistrée/))
+    send("lea@")
+    expect(answerRegion()).toBeEmptyDOMElement()
+  })
+
+  it("lets the field say its error when the button was pressed: focus goes to it", async () => {
+    render(<LinkRequestForm />, french)
+    const field = screen.getByRole("textbox")
+    let described: string | null = null
+    field.addEventListener("focus", () => { described = field.getAttribute("aria-describedby") })
+    screen.getByRole("button").focus()
+    fireEvent.click(screen.getByRole("button"))
+    expect(field).toHaveFocus()
+    expect(described, "the error is there when the focus arrives").not.toBeNull()
+    await new Promise((resolve) => requestAnimationFrame(resolve))
+    for (const status of screen.getAllByRole("status")) expect(status).toBeEmptyDOMElement()
+  })
+
   it("while it is sent, once accepted, and without a network: nothing", async () => {
     let give!: (r: Response) => void
     vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>((resolve) => { give = resolve })))
@@ -45,10 +83,10 @@ describe("the request of a personal link, outside the catalogue", () => {
     send()
     expect(textsOutsideCatalogue([])).toEqual([])
     give(new Response(JSON.stringify({ ok: true, message: LINK_REQUEST_RESPONSE })))
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(/^\[.+\]$/))
+    await waitFor(() => expect(answerRegion()).toHaveTextContent(/^\[.+\]$/))
     vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("offline") }))
     send()
-    await waitFor(() => expect(screen.getByRole("status")).toHaveClass("text-red-700"))
+    await waitFor(() => expect(answerRegion()).toHaveClass("text-red-700"))
     expect(textsOutsideCatalogue([])).toEqual([])
   })
 
@@ -56,25 +94,27 @@ describe("the request of a personal link, outside the catalogue", () => {
     answer(429, { error: "Trop de tentatives. Réessaie dans une heure." })
     render(<LinkRequestForm />, german)
     send()
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Trop de tentatives. Réessaie dans une heure."))
-    expect(screen.getByRole("status")).toHaveAttribute("lang", "fr")
+    await waitFor(() => expect(answerRegion()).toHaveTextContent("Trop de tentatives. Réessaie dans une heure."))
+    expect(answerRegion()).toHaveAttribute("lang", "fr")
     answer(500, {})
     send()
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("La demande n'a pas abouti. Réessaie plus tard."))
-    expect(screen.getByRole("status")).not.toHaveAttribute("lang")
+    await waitFor(() => expect(answerRegion()).toHaveTextContent("La demande n'a pas abouti. Réessaie plus tard."))
+    expect(answerRegion()).not.toHaveAttribute("lang")
   })
 
   it("says in French the very answer of the server", async () => {
     answer(200, { ok: true, message: LINK_REQUEST_RESPONSE })
     render(<LinkRequestForm />, french)
     send()
-    await waitFor(() => expect(screen.getByRole("status").textContent).toBe(LINK_REQUEST_RESPONSE))
+    await waitFor(() => expect(answerRegion().textContent).toBe(LINK_REQUEST_RESPONSE))
   })
 })
 
 describe("« Ce lien ne fonctionne pas », outside the catalogue", () => {
   it("nothing with its own reason", () => {
+    document.title = "Mes inscriptions"
     render(<LinkNotWorking token="tok" message={null} stoppable={[]} />, pseudo)
+    expect(document.title).toMatch(/^\[Ce lien ne fonctionne pas\]/)
     expect(textsOutsideCatalogue([])).toEqual([])
   })
 

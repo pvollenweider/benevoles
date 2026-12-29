@@ -73,6 +73,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Entretien du code après un audit** : les accès à la base de la fusion de membres, des postes et des questions sont de nouveau contrôlés par TypeScript ; les seuils de couverture des tests suivent la mesure (78 / 73 / 77 / 80 %) ; les dates du plan du site sont écrites en UTC ; le test des sauvegardes est ignoré sans GnuPG, sauf en CI ; ESLint ne donne plus aucun avertissement. <!-- interne -->
 - **Audit du connecteur MCP** : le rapport interne et le cahier des charges de l'audit disent que les constats A3 et A4 sont corrigés, avec un renvoi vers les preuves. <!-- interne -->
 - **« Toutes mes inscriptions » au clavier** : quand le lien est renouvelé, la carte du calendrier et les boutons des créneaux disparaissent. La position au clavier va maintenant au titre de la page au lieu de se perdre.
+- **Demander un nouveau lien** : une adresse refusée par le serveur, par exemple « léa@exemple.org », affichait un message en anglais. Un lecteur d'écran annonce maintenant l'erreur quand on valide avec Entrée, et l'onglet de la page « Ce lien ne fonctionne pas » porte ce titre.
 
 ### Sécurité
 

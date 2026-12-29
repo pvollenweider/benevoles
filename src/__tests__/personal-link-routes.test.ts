@@ -106,7 +106,12 @@ describe("POST /api/public/registrations/link", () => {
 
   it("rejects a malformed address and sends nothing without the proxy header (a ?org= alone is ignored)", async () => {
     const { POST } = await import("@/app/api/public/registrations/link/route")
-    expect((await POST(post({ email: "not-an-email" }))).status).toBe(400)
+    // The form accepts an accent before the @, this check does not: the answer is in French (#648).
+    for (const email of ["not-an-email", "léa@example.org", `${"a".repeat(200)}@x.ch`, undefined]) {
+      const refused = await POST(post({ email }))
+      expect(refused.status).toBe(400)
+      expect((await refused.json()).error).toBe("Cette adresse email n'est pas acceptée. Vérifie qu'elle est écrite sans accent ni espace.")
+    }
     m.headers.mockResolvedValue(new Headers())
     const spoof = new Request("http://localhost/api/public/registrations/link?org=other", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: "a@x.ch" }) })
     expect((await POST(spoof)).status).toBe(200)
