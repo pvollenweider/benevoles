@@ -167,3 +167,33 @@ export function seriesDefaultEveWarning(gap: "rules" | "organisation"): string {
 
 /** In the first recap of a series: where to put the dates in a calendar. */
 export const SERIES_CALENDAR_HINT = "Sur ta page, la carte « Mon calendrier » t'aide à ajouter tes dates à ton agenda (téléphone, Google ou Outlook)."
+
+/**
+ * The registrations that get a card of their own on the page: those no series card shows. A date
+ * kept from a stopped series, then followed again, still names the old series but is a date of the
+ * new one: it shows there only.
+ */
+export function registrationsOutsideSeries<R extends { id: string; seriesId?: string | null }>(registrations: R[], series: Pick<PageSeries, "id" | "dates">[]): R[] {
+  const shown = new Set(series.flatMap((s) => s.dates.flatMap((d) => (d.registration ? [d.registration.id] : []))))
+  return registrations.filter((r) => !shown.has(r.id) && !series.some((s) => s.id === r.seriesId))
+}
+
+/**
+ * The link the page goes on with once a series is stopped: its own while its registration is still
+ * held, else one of a registration the stop left (another slot, a past date, one too late to
+ * cancel). Null when the stop cancelled every registration the page knows.
+ */
+export function linkAfterStop(
+  page: { registrations: { id: string; editToken: string; seriesId?: string | null; shift: { date: string } }[]; series?: Pick<PageSeries, "id" | "dates">[] },
+  seriesId: string, kept: string[], link: string,
+): string | null {
+  const past = new Set((page.series ?? []).filter((s) => s.id === seriesId).flatMap((s) => s.dates.flatMap((d) => (d.past && d.registration ? [d.registration.id] : []))))
+  const left = page.registrations.filter((r) => r.seriesId !== seriesId || past.has(r.id) || kept.includes(r.shift.date.slice(0, 10)))
+  return left.find((r) => r.editToken === link)?.editToken ?? left[0]?.editToken ?? null
+}
+
+/** The series with the date of this registration shown cancelled. */
+export const withDateCancelled = (series: PageSeries, registrationId: string): PageSeries => ({
+  ...series,
+  dates: series.dates.map((d) => (d.registration?.id === registrationId ? { ...d, registration: { ...d.registration, status: "cancelled" } } : d)),
+})
