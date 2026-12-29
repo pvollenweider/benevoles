@@ -3,7 +3,7 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@/i18n/testing-render"
 import TeamNotesCard from "@/components/public/TeamNotesCard"
 import TeamNotesPanel from "@/components/admin/TeamNotesPanel"
 import type { TeamNotesData, TeamNoteView } from "@/lib/team-notes"

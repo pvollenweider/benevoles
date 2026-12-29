@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from "vitest"
 import { cleanTeamNote, groupTeamNotes, newestNotes, noteMessage, noteMessageHref, TEAM_NOTE_MAX, teamNoteProblem, teamNoteRoles, teamNoteWhen, type TeamNoteShift } from "@/lib/team-notes"
-import { teamNoteHint } from "@/lib/team-notes-copy"
+import { textsOf } from "@/i18n/testing"
 
 /** Notes between teams (#1928): who reads and writes on which poste, and what a note may be. */
 
@@ -55,8 +55,10 @@ it("groups the organisers' notes by poste and dates them in the organisation's z
 })
 
 it("says how the note is signed, or that the first name is not shown", () => {
-  expect(teamNoteHint("Léa")).toBe("Ton mot sera signé « Léa », puis effacé après 90 jours.")
-  expect(teamNoteHint(null)).toMatch(/^Ton prénom ne sera pas montré aux autres bénévoles ; les organisateurs verront ton nom\./)
+  const t = textsOf("teamNotes")
+  const left = { days: "90", length: "12", max: "500" }
+  expect(t("hint.signed", { name: "Léa", ...left })).toBe("Ton mot sera signé « Léa », puis effacé après 90 jours. 12/500 caractères.")
+  expect(t("hint.unsigned", { word: "benevole", ...left })).toMatch(/^Ton prénom ne sera pas montré aux autres bénévoles ; les organisateurs verront ton nom\./)
 })
 
 it("mixes the teams' and the organisation's notes, newest first, up to the limit", () => {

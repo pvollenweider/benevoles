@@ -4,15 +4,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useRegistrantWord } from "@/components/public/RegistrantWordContext"
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
+import { useLocale, useTranslations } from "next-intl"
+import { frenchLang } from "@/i18n/locales"
+import { refusalOf } from "@/i18n/refusal"
 import { announce } from "@/lib/announce"
 import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/focus-return"
 import { requireTokenPath } from "@/lib/token-path"
-import { TEAM_NOTE_ERRORS, TEAM_NOTE_MAX, teamNoteProblem, teamNoteWhen, type TeamNotesData, type TeamNoteView } from "@/lib/team-notes"
-import {
-  TEAM_NOTE_DELETE_FAILED, TEAM_NOTE_DELETED, TEAM_NOTE_FAILED, TEAM_NOTE_LABEL, TEAM_NOTE_LATER, TEAM_NOTE_POSTED, TEAM_NOTE_SUBMIT,
-  TEAM_NOTE_UNNAMED, TEAM_NOTES_EMPTY, TEAM_NOTES_INTRO, TEAM_NOTES_TITLE, teamNoteHint,
-} from "@/lib/team-notes-copy"
+import { TEAM_NOTE_MAX, teamNoteProblem, teamNoteWhen, type TeamNotesData, type TeamNoteView } from "@/lib/team-notes"
+import { RETENTION_DAYS } from "@/lib/retention"
 
 /**
  * « Les mots de l'équipe » (#1928) on the personal page: for each poste of the person, the latest
@@ -27,11 +27,11 @@ const PRIMARY = "min-h-11 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium t
 const SECONDARY = "min-h-11 rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-50 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 const DANGER = "min-h-11 rounded-xl bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-800 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
 
-/** Voiced only: the button and the confirmation already show it. */
-const SENDING = "Envoi en cours…"
-const DELETING = "Suppression en cours…"
+/** The refusals the card has its own text for (messages/fr/team-notes.json, `error`). */
+const REFUSALS = ["empty", "too_long", "closed", "gone"] as const
 
 const byId = (id: string) => () => document.getElementById(id)
+const srOnly = (chunks: ReactNode) => <span className="sr-only">{chunks}</span>
 const deleteId = (noteId: string) => `team-note-delete-${noteId}`
 const isData = (v: unknown): v is TeamNotesData => {
   const x = v as { available?: unknown; roles?: unknown } | null
@@ -45,6 +45,9 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
   refreshKey?: number
 }) {
   const word = useRegistrantWord()
+  const t = useTranslations("teamNotes")
+  /** On the postes, which the association named. */
+  const ownLang = frenchLang(useLocale())
   const [data, setData] = useState<TeamNotesData | null>(null)
   const [drafts, setDrafts] = useState<Record<string, string>>({})
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
@@ -52,6 +55,9 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
   const [busy, setBusy] = useState<string | null>(null)
   const [status, setStatus] = useState("")
   const [error, setError] = useState("")
+  /** The last sentence of the server the card has no text for: French, and marked so where it is shown. */
+  const [serverText, setServerText] = useState<string | null>(null)
+  const langOf = (text: string) => (text && text === serverText ? ownLang : undefined)
   // Only the latest answer lands: an older read never brings back a note deleted since.
   const seq = useRef(0)
 
@@ -72,6 +78,8 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
       .catch(() => {})
   }, [token, refreshKey])
 
+  const errorText = (code: (typeof REFUSALS)[number]) => t(`error.${code}`, { max: String(TEAM_NOTE_MAX) })
+
   async function send(method: "POST" | "DELETE", body: object): Promise<{ data: TeamNotesData } | { error: string | null }> {
     const n = ++seq.current
     try {
@@ -83,7 +91,13 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
         if (n === seq.current) setData(answer)
         return { data: answer }
       }
-      return { error: res.status < 500 && typeof answer?.error === "string" ? answer.error : null }
+      if (res.status >= 500) return { error: null }
+      const refusal = refusalOf(answer, [...REFUSALS, "none"], "none")
+      if ("french" in refusal) {
+        setServerText(refusal.french)
+        return { error: refusal.french }
+      }
+      return { error: refusal.code === "none" ? null : errorText(refusal.code) }
     } catch {
       return { error: null }
     }
@@ -94,24 +108,24 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
     const fieldId = `team-note-${shiftId}`
     const fail = (text: string) => {
       setFieldErrors((e) => ({ ...e, [shiftId]: "" }))
-      setFocusRequest({ candidates: [byId(fieldId)], after: () => announce((t) => setFieldErrors((e) => ({ ...e, [shiftId]: t })), text) })
+      setFocusRequest({ candidates: [byId(fieldId)], after: () => announce((said) => setFieldErrors((e) => ({ ...e, [shiftId]: said })), text) })
     }
     setStatus("")
     setError("")
     const text = drafts[shiftId] ?? ""
     const problem = teamNoteProblem(text)
-    if (problem) return fail(TEAM_NOTE_ERRORS[problem])
+    if (problem) return fail(errorText(problem))
     setBusy(shiftId)
-    announce(setStatus, SENDING)
+    announce(setStatus, t("sending"))
     const result = await send("POST", { shiftId, text })
     setBusy(null)
     if ("error" in result) {
       setStatus("")
-      return fail(result.error ?? TEAM_NOTE_FAILED)
+      return fail(result.error ?? t("error.notPosted"))
     }
     setFieldErrors((e) => ({ ...e, [shiftId]: "" }))
     setDrafts((d) => ({ ...d, [shiftId]: "" }))
-    setFocusRequest({ candidates: [byId(fieldId), byId(TITLE_ID)], after: () => announce(setStatus, TEAM_NOTE_POSTED) })
+    setFocusRequest({ candidates: [byId(fieldId), byId(TITLE_ID)], after: () => announce(setStatus, t("posted")) })
   }
 
   async function remove(note: TeamNoteView, mine: string[]) {
@@ -119,18 +133,18 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
     setStatus("")
     setError("")
     setBusy(note.id)
-    announce(setStatus, DELETING)
+    announce(setStatus, t("deleting"))
     const i = mine.indexOf(note.id)
     const result = await send("DELETE", { noteId: note.id })
     setBusy(null)
     setConfirming(null)
     if ("error" in result) {
       setStatus("")
-      setFocusRequest({ candidates: [byId(deleteId(note.id)), byId(TITLE_ID)], after: () => announce(setError, result.error ?? TEAM_NOTE_DELETE_FAILED) })
+      setFocusRequest({ candidates: [byId(deleteId(note.id)), byId(TITLE_ID)], after: () => announce(setError, result.error ?? t("error.notDeleted")) })
       return
     }
     const neighbours = [mine[i + 1], mine[i - 1]].filter((id): id is string => !!id)
-    setFocusRequest({ candidates: [...neighbours.map((id) => byId(deleteId(id))), byId(TITLE_ID)], after: () => announce(setStatus, TEAM_NOTE_DELETED) })
+    setFocusRequest({ candidates: [...neighbours.map((id) => byId(deleteId(id))), byId(TITLE_ID)], after: () => announce(setStatus, t("deleted")) })
   }
 
   function keep(noteId: string) {
@@ -139,16 +153,21 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
     setFocusRequest({ candidates: [byId(deleteId(noteId))] })
   }
 
+  const limits = (draft: string) => ({ days: String(RETENTION_DAYS.teamNote), length: String(draft.length), max: String(TEAM_NOTE_MAX) })
+  /** The poste is named, for screen readers only, when there are several. */
+  const submitText = (sending: boolean, role: string | null) =>
+    role === null ? t(sending ? "sending" : "submit") : t.rich(sending ? "sendingFor" : "submitFor", { role, sr: srOnly })
+
   return (
     // Without a box while there is nothing to show: an empty one would widen the page's spacing.
     <div id={REGION_ID} className={data?.available || status || error ? "scroll-mt-4" : "contents"}>
-      <p role="status" className={status && status !== SENDING && status !== DELETING ? "mb-2 text-sm text-green-800" : "sr-only"}>{status}</p>
-      <p role="alert" className={error ? "mb-2 text-sm text-red-800" : "sr-only"}>{error}</p>
+      <p role="status" className={status && status !== t("sending") && status !== t("deleting") ? "mb-2 text-sm text-green-800" : "sr-only"}>{status}</p>
+      <p role="alert" lang={langOf(error)} className={error ? "mb-2 text-sm text-red-800" : "sr-only"}>{error}</p>
       {data?.available && (
         <section aria-labelledby={TITLE_ID} className="space-y-4 rounded-xl border border-gray-200 bg-white p-4">
           <div>
-            <h2 id={TITLE_ID} tabIndex={-1} className="text-sm font-semibold text-gray-900 focus:outline-none">{TEAM_NOTES_TITLE}</h2>
-            <p className="mt-1 text-sm text-gray-700">{TEAM_NOTES_INTRO}</p>
+            <h2 id={TITLE_ID} tabIndex={-1} className="text-sm font-semibold text-gray-900 focus:outline-none">{t("title")}</h2>
+            <p className="mt-1 text-sm text-gray-700">{t("intro")}</p>
           </div>
           {data.roles.map((role) => {
             const shiftId = role.writeShiftId
@@ -157,8 +176,8 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
             const mine = role.notes.filter((n) => n.mine).map((n) => n.id)
             return (
               <div key={role.roleName} className="space-y-3 border-t border-gray-100 pt-3">
-                <h3 className="break-words text-sm font-semibold text-gray-900">{role.roleName}</h3>
-                {role.notes.length === 0 && <p className="text-sm text-gray-700">{TEAM_NOTES_EMPTY}</p>}
+                <h3 lang={ownLang} className="break-words text-sm font-semibold text-gray-900">{role.roleName}</h3>
+                {role.notes.length === 0 && <p className="text-sm text-gray-700">{t("empty")}</p>}
                 {role.notes.length > 0 && (
                   <ul role="list" className="space-y-3">
                     {role.notes.map((note) => {
@@ -167,7 +186,7 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
                       return (
                         <li key={note.id} className="rounded-lg border border-gray-200 bg-gray-50 p-3">
                           <p className="break-words text-xs text-gray-700">
-                            <span className="font-semibold text-gray-900">{note.mine ? "Toi" : note.author ?? TEAM_NOTE_UNNAMED}</span>, <time dateTime={note.createdAt}>{when}</time>
+                            <span className="font-semibold text-gray-900">{note.mine ? t("you") : note.author ?? t("unnamed")}</span>, <time dateTime={note.createdAt}>{when}</time>
                           </p>
                           <p className="mt-1 whitespace-pre-line break-words text-sm text-gray-900">{note.text}</p>
                           {note.mine && (
@@ -180,7 +199,7 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
                               onClick={() => { if (busy) return; setConfirming(note.id); setFocusRequest({ candidates: [byId(`team-note-keep-${note.id}`)] }) }}
                               className="-ml-2 mt-1 min-h-11 rounded-xl px-2 text-sm font-medium text-red-700 underline underline-offset-2 hover:text-red-800 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
                             >
-                              Supprimer{" "}<span className="sr-only">ton mot, {when}, poste {role.roleName}</span>
+                              {t.rich("delete", { when, role: role.roleName, sr: srOnly })}
                             </button>
                           )}
                           {open && (
@@ -191,12 +210,12 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
                               onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); keep(note.id) } }}
                               className="mt-2 space-y-2 rounded-lg border border-red-200 bg-red-50 p-3"
                             >
-                              <p id={`team-note-confirm-title-${note.id}`} className="text-sm font-medium text-red-800">Supprimer ce mot pour tout le monde ?</p>
+                              <p id={`team-note-confirm-title-${note.id}`} className="text-sm font-medium text-red-800">{t("confirm.question")}</p>
                               <div className="flex flex-col gap-2 sm:flex-row">
-                                <button type="button" onClick={() => remove(note, mine)} aria-disabled={busy !== null || undefined} className={DANGER}>Oui, supprimer</button>
-                                <button id={`team-note-keep-${note.id}`} type="button" onClick={() => keep(note.id)} aria-disabled={busy !== null || undefined} className={SECONDARY}>Non, garder ce mot</button>
+                                <button type="button" onClick={() => remove(note, mine)} aria-disabled={busy !== null || undefined} className={DANGER}>{t("confirm.yes")}</button>
+                                <button id={`team-note-keep-${note.id}`} type="button" onClick={() => keep(note.id)} aria-disabled={busy !== null || undefined} className={SECONDARY}>{t("confirm.no")}</button>
                               </div>
-                              {busy === note.id && <p className="text-xs text-red-800">{DELETING}</p>}
+                              {busy === note.id && <p className="text-xs text-red-800">{t("deleting")}</p>}
                             </div>
                           )}
                         </li>
@@ -207,7 +226,7 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
                 {shiftId ? (
                   <form noValidate onSubmit={(e) => { e.preventDefault(); void post(shiftId) }} className="space-y-2">
                     <label htmlFor={`team-note-${shiftId}`} className="block text-sm font-medium text-gray-900">
-                      {TEAM_NOTE_LABEL}{data.roles.length > 1 && <>{" "}<span className="sr-only">du poste {role.roleName}</span></>}
+                      {data.roles.length > 1 ? t.rich("labelFor", { role: role.roleName, sr: srOnly }) : t("label")}
                     </label>
                     <textarea
                       id={`team-note-${shiftId}`}
@@ -220,12 +239,12 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
                       aria-describedby={`${fieldError ? `team-note-error-${shiftId} ` : ""}team-note-hint-${shiftId}`}
                       className="block w-full min-w-0 rounded-lg border border-gray-500 px-3 py-2 text-base text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                     />
-                    <p id={`team-note-error-${shiftId}`} role="alert" className={fieldError ? "text-sm text-red-800" : "sr-only"}>{fieldError ?? ""}</p>
-                    <p id={`team-note-hint-${shiftId}`} className="text-xs text-gray-700">{teamNoteHint(data.signedAs, word)} {draft.length}/{TEAM_NOTE_MAX} caractères.</p>
-                    <button type="submit" aria-disabled={busy !== null || undefined} className={PRIMARY}>{busy === shiftId ? SENDING : TEAM_NOTE_SUBMIT}{data.roles.length > 1 && <span className="sr-only">, poste {role.roleName}</span>}</button>
+                    <p id={`team-note-error-${shiftId}`} role="alert" lang={langOf(fieldError ?? "")} className={fieldError ? "text-sm text-red-800" : "sr-only"}>{fieldError ?? ""}</p>
+                    <p id={`team-note-hint-${shiftId}`} className="text-xs text-gray-700">{data.signedAs ? t("hint.signed", { name: data.signedAs, ...limits(draft) }) : t("hint.unsigned", { word, ...limits(draft) })}</p>
+                    <button type="submit" aria-disabled={busy !== null || undefined} className={PRIMARY}>{submitText(busy === shiftId, data.roles.length > 1 ? role.roleName : null)}</button>
                   </form>
                 ) : (
-                  <p className="text-sm text-gray-700">{TEAM_NOTE_LATER}</p>
+                  <p className="text-sm text-gray-700">{t("later")}</p>
                 )}
               </div>
             )

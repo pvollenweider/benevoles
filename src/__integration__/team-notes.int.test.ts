@@ -75,7 +75,10 @@ describe.skipIf(!url)("notes between teams on Postgres (#1928)", () => {
 
   it("refuses a note from a shift not started, not theirs or empty, and an unknown link", async () => {
     expect((await call("Marc", "POST", { shiftId: shifts.demain, text: "x" })).status).toBe(409)
-    expect((await call("Autre", "POST", { shiftId: shifts.hier, text: "x" })).status).toBe(409)
+    const closed = await call("Autre", "POST", { shiftId: shifts.hier, text: "x" })
+    expect(closed.status).toBe(409)
+    // The code the card has its own text for (#648).
+    expect((await closed.json()).code).toBe("closed")
     expect((await call("Lea", "POST", { shiftId: shifts.hier, text: "  " })).status).toBe(422)
     expect((await call("inconnu", "GET")).status).toBe(404)
     expect(await prisma.teamNote.count({ where: { eventId } })).toBe(1)
@@ -110,7 +113,9 @@ describe.skipIf(!url)("notes between teams on Postgres (#1928)", () => {
     const { id } = await prisma.posteNote.findFirstOrThrow({ where: { eventId } })
     expect(await loadAdminTeamNotes(db, eventId, { roleName: { in: ["Bar"] } }, now)).toMatchObject([{ id, author: tag, byOrganisation: true }])
     // Nobody's link deletes it, and only its organisation reads or deletes it.
-    expect((await call("Autre", "DELETE", { noteId: id })).status).toBe(404)
+    const gone = await call("Autre", "DELETE", { noteId: id })
+    expect(gone.status).toBe(404)
+    expect((await gone.json()).code).toBe("gone")
     expect(await readPosteNote(getOrgClient("another-org"), eventId, id, now)).toBeNull()
     expect(await deleteAnyNote(getOrgClient("another-org"), eventId, id)).toBe(false)
     await renamePosteNotes(db, eventId, "Bar", "Buvette")
