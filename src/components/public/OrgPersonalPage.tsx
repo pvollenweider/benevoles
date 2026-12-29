@@ -202,15 +202,22 @@ export default function OrgPersonalPage({ token, data }: Props) {
       const res = await fetch(`/api/public/mes-inscriptions/${encodeURIComponent(token)}/renouveler`, { method: "POST" })
       const body = await res.json().catch(() => ({}))
       if (res.ok) {
-        // The buttons of the absences go away with the old link: a focus there goes to their title.
-        if (document.getElementById("org-absence")?.contains(document.activeElement)) {
-          setFocusRequest({ candidates: [byId("org-absence-title")], regionId: "org-absence" })
-        }
+        const message = typeof body.message === "string" ? body.message : t("link.renewed")
+        const text = hadCalendar ? `${message} ${tCalendar("renewed")}` : message
+        // What only worked with the old link goes away (calendar card, shift and absence actions): a
+        // focus on it goes to the title of the absences or of the page. The result is said after that
+        // move, which could cut it off.
+        const held = document.activeElement
+        const inAbsences = !!document.getElementById("org-absence")?.contains(held)
+        const titleId = inAbsences ? "org-absence-title" : "org-page-title"
+        setFocusRequest({
+          candidates: [() => (held?.isConnected ? null : document.getElementById(titleId))],
+          regionId: inAbsences ? "org-absence" : titleId,
+          after: () => announce(setRenewMessage, text),
+        })
         setRenewed(true)
         setRenewedWithCalendar(hadCalendar)
         setPendingId(null)
-        const message = typeof body.message === "string" ? body.message : t("link.renewed")
-        setRenewMessage(hadCalendar ? `${message} ${tCalendar("renewed")}` : message)
       } else {
         setRenewFailed(true)
         setRenewMessage(typeof body.error === "string" ? body.error : t("link.failed"))
