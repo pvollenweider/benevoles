@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { teamNameOf } from "./team-name"
 import { dayLabel } from "@/lib/spoken-time"
 import { plural } from "@/lib/plural"
 import { absenceLengthDays, isAbsenceRangeInOrder, type AbsenceRange } from "@/lib/volunteer-absence"
@@ -94,8 +93,11 @@ export function absenceLengthSummary(range: { fromDay: string; untilDay: string 
 /** The days of a sign-up that fall in one of the person's absences (#1923), by absence. */
 export type SignupAbsenceHit = AbsenceRange & { days: string[] }
 
-/** What the reminder is about: a place, a request waiting for the organisation, a waiting list. */
-export type SignupAbsenceStatus = "active" | "requested" | "waiting"
+/**
+ * What the reminder is about: the places and requests, and the waiting list, with the association's
+ * name. Data only: its sentences are in the catalogue (signup-absence-texts.ts, #648).
+ */
+export type SignupAbsence = { held: SignupAbsenceHit[]; waiting: SignupAbsenceHit[]; organizationName: string | null }
 
 /** The sign-up's days (« YYYY-MM-DD ») that fall in these absences, grouped by absence, in order. */
 export function signupAbsenceHits(days: readonly string[], ranges: readonly AbsenceRange[]): SignupAbsenceHit[] {
@@ -106,46 +108,9 @@ export function signupAbsenceHits(days: readonly string[], ranges: readonly Abse
     .filter((h) => h.days.length > 0)
 }
 
-// Where the absences are, named as the guide names it: the emails' button differs by email.
-const absencePlace = (organizationName?: string | null) =>
-  `dans la section «\u00a0Tes absences\u00a0» de ta page pour toutes tes inscriptions ${organizationName ? `chez ${organizationName}` : "auprès de cette association"}`
-
-const listFr = (parts: string[]) => (parts.length <= 1 ? parts.join("") : `${parts.slice(0, -1).join(", ")} et ${parts[parts.length - 1]}`)
-
-/** « du mardi 3 mars 2031 au vendredi 20 mars 2031 », « du mardi 3 mars 2031 » for one day. */
-function absenceSpan(r: AbsenceRange): string {
-  return r.fromDay === r.untilDay
-    ? `du ${absenceDayWithYear(r.fromDay)}`
-    : `du ${absenceDayWithYear(r.fromDay)} au ${absenceDayWithYear(r.untilDay)}`
-}
-
-function absenceFacts(hits: readonly SignupAbsenceHit[], waiting: boolean): string {
-  return hits.map((h) => {
-    const days = listFr(h.days.map((d) => `le ${absenceDayWithYear(d)}`))
-    const what = `${days.charAt(0).toUpperCase()}${days.slice(1)}${waiting ? " (liste d'attente)" : ""}`
-    return `${what} ${h.days.length > 1 ? "tombent" : "tombe"} pendant ton absence ${absenceSpan(h)}.`
-  }).join(" ")
-}
-
-/**
- * The reminder of a sign-up made on days the person said they would be away (#1923), one
- * paragraph per situation: the places and requests, the waiting list (no place is offered during
- * an absence, src/lib/waitlist.ts), then what to do if they come back earlier. The sign-up stands
- * (the person decides); nothing changes the absence. Empty when no day is concerned.
- */
-export function signupAbsenceParagraphs(groups: { held: readonly SignupAbsenceHit[]; waiting: readonly SignupAbsenceHit[] }, organizationName?: string | null): string[] {
-  const out: string[] = []
-  if (groups.held.length > 0) out.push(`${absenceFacts(groups.held, false)} Si tu ne peux pas venir, retire-toi ou préviens ${teamNameOf(organizationName)}.`)
-  if (groups.waiting.length > 0) {
-    const many = groups.waiting.reduce((n, h) => n + h.days.length, 0) > 1
-    out.push(`${absenceFacts(groups.waiting, true)} Tant que ton absence dure, aucune place ne te sera proposée sur ${many ? "ces créneaux" : "ce créneau"}.`)
-  }
-  if (out.length > 0) out.push(`Si tu reviens plus tôt, change les dates de ton absence ${absencePlace(organizationName)}.`)
-  return out
-}
-
-/** The same in one paragraph, for an email about one kind of sign-up. Null when no day is concerned. */
-export function signupAbsenceNotice(status: SignupAbsenceStatus, hits: readonly SignupAbsenceHit[], organizationName?: string | null): string | null {
-  const parts = signupAbsenceParagraphs(status === "waiting" ? { held: [], waiting: hits } : { held: hits, waiting: [] }, organizationName)
-  return parts.length > 0 ? parts.join(" ") : null
+/** The reminder's data; null when no day is concerned. */
+export function signupAbsence(days: { held?: readonly string[]; waiting?: readonly string[] }, away: readonly AbsenceRange[], organizationName: string | null): SignupAbsence | null {
+  const held = signupAbsenceHits(days.held ?? [], away)
+  const waiting = signupAbsenceHits(days.waiting ?? [], away)
+  return held.length + waiting.length > 0 ? { held, waiting, organizationName } : null
 }

@@ -66,6 +66,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Catalogue de textes, page « Toutes mes inscriptions »** (#648) : l'état d'une inscription, la portée du lien et la réponse au renouvellement viennent du catalogue et non plus du serveur, sans un mot changé. <!-- interne -->
 - **Catalogue de textes, emails des activités régulières** (#648) : nouvelles dates, demande de confirmation, récapitulatif mensuel et passation à une autre personne prennent leurs textes dans le catalogue, sans un mot changé. <!-- interne -->
 - **Catalogue de textes, « Je ne suis pas disponible »** (#648) : ce bouton, sa confirmation et le message d'une page d'événement qui n'a pas fini de se charger prennent leurs textes dans le catalogue, sans un mot changé. <!-- interne -->
+- **Catalogue de textes, rappel d'une absence** (#648) : quand une inscription tombe pendant une absence, le rappel de la page de confirmation et des emails vient du catalogue, sans un mot changé. <!-- interne -->
 - **Index de la base de données** : la fiche, l'export, la fusion et l'effacement d'un membre, ainsi que la suppression d'un créneau, ne relisent plus des tables entières (six index ajoutés). Six index en double sont retirés. <!-- interne -->
 
 ### Corrigé

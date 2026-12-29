@@ -14,14 +14,16 @@ vi.mock("next/navigation", () => ({
 }))
 
 import SuccessPageClient from "@/app/[eventSlug]/success/SuccessPageClient"
+import type { SignupAbsence } from "@/lib/volunteer-absence-copy"
 import { textsOutsideCatalogue } from "../outside-catalogue"
 import { textsIn } from "../testing"
 
 // The page after a sign-up (#648): every state in the pseudo-language, and its French sentences.
 
 const HTML = "<p>Écrit par eux</p>"
-const ABSENCE = ["Première date pendant ton absence.", "Deuxième date."]
-type Details = { confirmationHtml?: string | null; absenceNotice?: string[] | null }
+const AWAY = { fromDay: "2031-03-10", untilDay: "2031-03-20" }
+const ABSENCE: SignupAbsence = { held: [{ ...AWAY, days: ["2031-03-11"] }], waiting: [{ ...AWAY, days: ["2031-03-18"] }], organizationName: null }
+type Details = { confirmationHtml?: string | null; absence?: SignupAbsence | null }
 
 /** The address of a sign-up whose personal link is known. */
 const own = (rest = "") => `token=example${rest && `&${rest}`}`
@@ -36,7 +38,7 @@ const states: [string, string, Details?][] = [
   ["email to confirm, no readable deadline", "confirm=1&held=1&expires=demain"],
   ["confirmed", own()],
   ["confirmed, the association's message", own(), { confirmationHtml: HTML }],
-  ["confirmed, dates during an absence", own(), { absenceNotice: ABSENCE }],
+  ["confirmed, dates during an absence", own(), { absence: ABSENCE }],
   ["confirmed, email to confirm", own("confirm=1&held=1")],
   ["one request", own("requested=1&active=0")],
   ["requests", own("requested=3&active=0")],
@@ -75,7 +77,7 @@ describe("the page after a sign-up, outside the catalogue", () => {
   it.each(states)("%s: nothing", async (_name, address, details) => {
     await show(address, details, "fr-x-pseudo")
     expect(screen.getByRole("heading", { level: 1 }).textContent).toMatch(/^\[.+\]$/)
-    expect(textsOutsideCatalogue(["Écrit par eux", ...ABSENCE, "mardi 12 novembre", "benevol.app v", "benevol.app", "Bénévoles"])).toEqual([])
+    expect(textsOutsideCatalogue(["Écrit par eux", "lundi 10 mars 2031", "mardi 11 mars 2031", "mardi 18 mars 2031", "jeudi 20 mars 2031", "mardi 12 novembre", "benevol.app v", "benevol.app", "Bénévoles"])).toEqual([])
   })
 })
 
