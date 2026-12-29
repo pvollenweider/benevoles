@@ -1,7 +1,8 @@
 "use client"
 
 import { useTranslations } from "next-intl"
-import { useLayoutEffect, useState } from "react"
+import { useLayoutEffect, useRef, useState } from "react"
+import { isFocusDropped } from "@/lib/focus-return"
 import { requireTokenPath } from "@/lib/token-path"
 import { absenceDay } from "@/lib/volunteer-absence-copy"
 import type { PageSeries } from "@/lib/registration-series-copy"
@@ -37,6 +38,9 @@ export default function SeriesHandoverBlock({ token, series, slotHint, otherOpen
   const [open, setOpen] = useState(false)
   const [email, setEmail] = useState("")
   const [fieldError, setFieldError] = useState("")
+  // No focus move reads the error (Enter in the field, or the focus is elsewhere): it is an alert. A new number per refusal, so the same words are voiced again.
+  const [spokenRefusal, setSpokenRefusal] = useState<number | null>(null)
+  const refusals = useRef(0)
   const [alert, setAlert] = useState("")
   const [status, setStatus] = useState("")
   const [busy, setBusy] = useState(false)
@@ -52,16 +56,49 @@ export default function SeriesHandoverBlock({ token, series, slotHint, otherOpen
     setSeenHandover(series.handover)
     setPending(series.handover ?? null)
     setJustSent(null)
+    // The form gives way to the proposal, and does not come back open once it is gone.
+    if (series.handover && open) {
+      setOpen(false)
+      setEmail("")
+      setFieldError("")
+      setAlert("")
+    }
   }
   // The stop panel opened: this form closes; the focus is already there.
   const [seenOther, setSeenOther] = useState(otherOpen)
   if (seenOther !== otherOpen) {
     setSeenOther(otherOpen)
-    if (otherOpen) setOpen(false)
+    if (otherOpen) {
+      setOpen(false)
+      setAlert("")
+    }
   }
   useLayoutEffect(() => {
     if (focusRequest) document.getElementById(focusRequest.id)?.focus()
   }, [focusRequest])
+  // A reload may swap the form and the pending proposal under the focus: it stays in the block.
+  const hadFocus = useRef(false)
+  const pendingId = pending?.id
+  useLayoutEffect(() => {
+    if (hadFocus.current && isFocusDropped(document.activeElement)) document.getElementById(pendingId ? ids.pending : ids.opener)?.focus()
+  }, [pendingId, ids.pending, ids.opener])
+
+  // An answer may arrive once the person has moved on: it never takes the focus from elsewhere.
+  const block = useRef<HTMLDivElement>(null)
+  const focusIsHere = () => isFocusDropped(document.activeElement) || !!block.current?.contains(document.activeElement)
+  const focusAfterAnswer = (target: string) => { if (focusIsHere()) setFocusTo(target) }
+
+  function refuseField(message: string) {
+    if (!document.getElementById(ids.field)) {
+      // The stop panel closed the form meanwhile.
+      setAlert(message)
+      return
+    }
+    const read = focusIsHere() && document.activeElement?.id !== ids.field
+    setSpokenRefusal(read ? null : ++refusals.current)
+    setFieldError(message)
+    focusAfterAnswer(ids.field)
+  }
 
   function openForm() {
     onOpen()
@@ -75,6 +112,7 @@ export default function SeriesHandoverBlock({ token, series, slotHint, otherOpen
     if (busy) return
     setOpen(false)
     setFieldError("")
+    setAlert("")
     setFocusTo(ids.opener)
   }
 
@@ -83,8 +121,7 @@ export default function SeriesHandoverBlock({ token, series, slotHint, otherOpen
     setFieldError("")
     setAlert("")
     if (!email.trim()) {
-      setFieldError(t("handover.empty"))
-      setFocusTo(ids.field)
+      refuseField(t("handover.empty"))
       return
     }
     setBusy(true)
@@ -101,15 +138,14 @@ export default function SeriesHandoverBlock({ token, series, slotHint, otherOpen
         setJustSent(body.emailQueued !== false)
         setOpen(false)
         setEmail("")
-        setFocusTo(ids.pending)
+        focusAfterAnswer(ids.pending)
         return
       }
       const message = typeof body?.error === "string" && res.status !== 500 ? body.error : t("handover.failed")
       if (body?.code === "nothing_ahead" || body?.code === "exists" || res.status === 404 || res.status === 429) {
         setAlert(message)
       } else {
-        setFieldError(message)
-        setFocusTo(ids.field)
+        refuseField(message)
       }
     } catch {
       setStatus("")
@@ -123,6 +159,7 @@ export default function SeriesHandoverBlock({ token, series, slotHint, otherOpen
     if (busy || !pending) return
     setBusy(true)
     setAlert("")
+    setStatus(t("sending"))
     try {
       const res = await fetch(requireTokenPath("/api/public/registrations", token, `/series/${encodeURIComponent(id)}/handover?handover=${encodeURIComponent(pending.id)}`), { method: "DELETE" })
       const body = await res.json().catch(() => null)
@@ -131,11 +168,13 @@ export default function SeriesHandoverBlock({ token, series, slotHint, otherOpen
         setPending(null)
         setJustSent(null)
         setStatus(res.ok ? t("handover.withdrawn") : (typeof body?.error === "string" ? body.error : t("handover.withdrawn")))
-        setFocusTo(ids.opener)
+        focusAfterAnswer(ids.opener)
         return
       }
+      setStatus("")
       setAlert(typeof body?.error === "string" && res.status !== 500 ? body.error : t("handover.failed"))
     } catch {
+      setStatus("")
       setAlert(t("offline"))
     } finally {
       setBusy(false)
@@ -145,7 +184,7 @@ export default function SeriesHandoverBlock({ token, series, slotHint, otherOpen
   const describedBy = fieldError ? `${ids.hint} ${ids.error}` : ids.hint
 
   return (
-    <div className="border-t border-gray-200 pt-3 space-y-2">
+    <div ref={block} onFocus={() => { hadFocus.current = true }} onBlur={() => { hadFocus.current = false }} className="border-t border-gray-200 pt-3 space-y-2">
       {pending ? (
         <div className="space-y-2">
           <p id={ids.pending} tabIndex={-1} className="text-sm text-gray-900 focus:outline-none">
@@ -196,7 +235,7 @@ export default function SeriesHandoverBlock({ token, series, slotHint, otherOpen
                     className="mt-1 block w-full min-h-11 rounded-lg border border-gray-500 bg-white px-3 text-base sm:text-sm text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 aria-[invalid=true]:border-red-700"
                   />
                   <p id={ids.hint} className="mt-1 text-xs text-gray-700">{t("handover.hint")}</p>
-                  {fieldError && <p id={ids.error} className="mt-1 text-sm text-red-700">{t("handover.error", { message: fieldError })}</p>}
+                  {fieldError && <p key={spokenRefusal} id={ids.error} role={spokenRefusal === null ? undefined : "alert"} className="mt-1 text-sm text-red-700">{t("handover.error", { message: fieldError })}</p>}
                 </div>
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <button type="submit" aria-disabled={busy || undefined} className={`${button} bg-blue-700 text-white hover:bg-blue-800`}>
