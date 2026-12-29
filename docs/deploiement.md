@@ -217,7 +217,7 @@ Vérifier après application :
 kubectl -n kube-system get svc traefik -o jsonpath='{.spec.externalTrafficPolicy}'   # Local
 ```
 
-Dans la table `RateLimit`, les clés doivent ensuite contenir des adresses publiques, plus `10.42.0.1`.
+Dans la table `RateLimit`, les clés doivent ensuite contenir des adresses publiques, plus `10.42.0.1`. La page **Santé du service** le surveille aussi : ouverte depuis Internet, sa ligne « Adresse des visiteurs » passe à « À surveiller » si la personne qui la lit arrive avec une adresse interne.
 
 ### Compression
 

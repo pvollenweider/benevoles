@@ -25,6 +25,7 @@ vi.mock("next/navigation", () => ({
     throw new Error(`NEXT_REDIRECT:${url}`)
   }),
 }))
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ "x-forwarded-for": "203.0.113.9, 198.51.100.7" }) }))
 vi.mock("@/lib/usage-stats", () => ({ loadPlatformUsage: mocks.loadPlatformUsage, loadSignupFacts: mocks.loadSignupFacts, loadSignupSources: mocks.loadSignupSources }))
 vi.mock("@/lib/signup-indicators", () => ({ signupIndicatorRows: vi.fn(() => []) }))
 vi.mock("@/lib/signup-source", () => ({ signupSourceRows: vi.fn(() => []) }))
@@ -280,6 +281,8 @@ describe("the health page's server section", () => {
 
     mocks.auth.mockResolvedValueOnce({ user: { id: "sa-1", role: "super_admin", organizationId: null } })
     const tree = await HealthPage()
+    // The address our own proxy saw, never the one the client wrote before it.
+    expect(mocks.loadHealth).toHaveBeenCalledExactlyOnceWith("198.51.100.7")
     render(tree)
     expect(screen.getByRole("heading", { name: "Serveur" })).toBeInTheDocument()
     expect(screen.getByText("Mémoire de l'application")).toBeInTheDocument()

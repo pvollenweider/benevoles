@@ -204,7 +204,7 @@ Ce que fait ce fichier, et pourquoi :
 ### Avec un autre proxy
 
 - Transmettre l'en-tête `Host` d'origine : l'organisation se déduit du nom d'hôte.
-- Remplacer `X-Forwarded-For` par l'adresse du visiteur, sans garder la valeur envoyée par le client : les limites de débit en dépendent. Caddy le fait par défaut. Si un second proxy ou un répartiteur de charge ajoute sa propre entrée, régler `TRUSTED_PROXY_HOPS` ([deploiement.md](deploiement.md#exposition-et-adresse-des-visiteurs)).
+- Remplacer `X-Forwarded-For` par l'adresse du visiteur, sans garder la valeur envoyée par le client : les limites de débit en dépendent. Caddy le fait par défaut. Si un second proxy ou un répartiteur de charge ajoute sa propre entrée, régler `TRUSTED_PROXY_HOPS` ([deploiement.md](deploiement.md#exposition-et-adresse-des-visiteurs)). Pour vérifier, ouvrir la page **Santé du service** depuis Internet : la ligne « Adresse des visiteurs » doit être à « OK ».
 - Ne jamais publier le port 3000 sur une interface publique. Pour un proxy installé sur une autre machine, voir [Exposition et adresse des visiteurs](deploiement.md#exposition-et-adresse-des-visiteurs).
 - Écarter du journal d'accès les mêmes chemins et paramètres que dans l'exemple, et les en-têtes.
 

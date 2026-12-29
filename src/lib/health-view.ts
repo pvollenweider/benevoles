@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { canonicalIp, isInternalAddress } from "./ip-address"
+
 /**
  * Super-admin health page (#383): how each fact reads as ok / warn / error, with a plain sentence.
  * Pure; the loader gathers the facts (database, outbox, job runs, migrations, configuration).
@@ -215,6 +217,20 @@ export function assessDatabase(latencyMs: number | null): HealthItem {
   const label = "Base de données"
   if (latencyMs === null) return { id, label, level: "error", detail: "Injoignable." }
   return { id, label, level: latencyMs > 500 ? "warn" : "ok", detail: `Répond en ${latencyMs} ms.` }
+}
+
+/**
+ * How the reverse proxy passes on the visitors' addresses, judged on the address of the person who
+ * reads the page: when the proxy hides it, everybody arrives with the same internal address and
+ * shares one set of rate limits (docs/deploiement.md, « Adresse des visiteurs »). Someone on the
+ * server's own network has an internal address too, so this is a warning, never an error.
+ */
+export function assessVisitorAddress(address: string): HealthItem {
+  const id = "config:visitor-address"
+  const label = "Adresse des visiteurs"
+  if (!canonicalIp(address)) return { id, label, level: "warn", detail: "Le proxy ne transmet pas l'adresse des visiteurs : ils partagent tous les mêmes limites de débit." }
+  if (isInternalAddress(address)) return { id, label, level: "warn", detail: `Vous arrivez avec une adresse interne (${address}). C'est normal depuis le réseau du serveur. Sinon, tous les visiteurs partagent les mêmes limites de débit : vérifier le réglage du proxy.` }
+  return { id, label, level: "ok", detail: "Transmise par le proxy." }
 }
 
 export type ConfigFacts = { smtp: boolean; push: boolean; cronSecret: boolean; tokenEncryption: boolean; sentry: boolean }

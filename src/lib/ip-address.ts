@@ -74,3 +74,19 @@ export function rateLimitGroup(raw: string): string {
   if (!canonical.includes(":")) return canonical
   return `${canonical.split(":").slice(0, 4).join(":")}::/64`
 }
+
+/**
+ * Whether an address belongs to an internal network (private, loopback, link-local or shared
+ * address space, RFC 1918, 6598, 4193 and 4291): never the address of a visitor coming from the
+ * Internet. False for text that is not an address.
+ */
+export function isInternalAddress(raw: string): boolean {
+  const address = canonicalIp(raw)
+  if (!address) return false
+  if (address.includes(":")) {
+    const groups = address.split(":").map((g) => Number.parseInt(g, 16))
+    return (groups[0] & 0xfe00) === 0xfc00 || (groups[0] & 0xffc0) === 0xfe80 || address === "0:0:0:0:0:0:0:1"
+  }
+  const [a, b] = address.split(".").map(Number)
+  return a === 10 || a === 127 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 169 && b === 254) || (a === 100 && b >= 64 && b <= 127)
+}

@@ -9,7 +9,7 @@ import { env, releaseCheckEnabled } from "./env"
 import { outboxHealth } from "./notifications/outbox"
 import { JOBS, loadJobRuns, type JobName } from "./job-runs"
 import {
-  assessConfig, assessDatabase, assessDeferredBounces, assessPendingSpaces, assessJob, assessMigrations, assessOutbox, assessReleaseCheck, assessRestoreTest, type HealthItem, type MigrationFacts,
+  assessConfig, assessDatabase, assessDeferredBounces, assessPendingSpaces, assessJob, assessMigrations, assessOutbox, assessReleaseCheck, assessRestoreTest, assessVisitorAddress, type HealthItem, type MigrationFacts,
 } from "./health-view"
 import { bounceMailboxConfigured } from "./bounce-mailbox-config"
 import { isNewerVersion } from "./release-check"
@@ -19,9 +19,10 @@ import pkg from "../../package.json"
 
 /**
  * Facts for the super-admin health page (#383), each gathered independently so one failing
- * probe (the database first of all) doesn't hide the others.
+ * probe (the database first of all) doesn't hide the others. `visitorAddress` is the address of
+ * the person reading the page, as the reverse proxy passes it on; it is shown to them only.
  */
-export async function loadHealth(now: Date = new Date()) {
+export async function loadHealth(visitorAddress: string, now: Date = new Date()) {
   // The resource probe reads cgroup files and samples the event loop; it runs beside the first
   // database probe and never fails the page (missing files → « non disponible »).
   const [database, server] = await Promise.all([probeDatabase(), loadServerMetrics().catch(() => null)])
@@ -66,6 +67,7 @@ export async function loadHealth(now: Date = new Date()) {
       tokenEncryption: !!env.TOKEN_ENCRYPTION_KEY?.trim(),
       sentry: !!process.env.NEXT_PUBLIC_SENTRY_DSN,
     }),
+    assessVisitorAddress(visitorAddress),
     ...assessServerMetrics(server ?? FAILED_SERVER_METRICS),
   ]
   return { items, version, gitSha: env.GIT_SHA ?? null, migrations, checkedAt: now }
