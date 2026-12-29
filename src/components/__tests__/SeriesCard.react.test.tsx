@@ -4,6 +4,9 @@
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
 import { render, screen, fireEvent, waitFor, cleanup, within } from "@/i18n/testing-render"
+import { textsOutsideCatalogue } from "@/i18n/outside-catalogue"
+import { PSEUDO_LOCALE } from "@/i18n/locales"
+import { textsIn } from "@/i18n/testing"
 import SeriesOfferPanel from "@/components/public/SeriesOfferPanel"
 import MySeriesCard from "@/components/public/MySeriesCard"
 import SignupSeriesOption from "@/components/public/SignupSeriesOption"
@@ -264,5 +267,17 @@ describe("series asked without proof of the address (#1921)", () => {
     const choice = { key: "rule1", shiftId: "s1", offer: { key: "rule1", weekdays: [2], everyWeeks: 1, monthWeeks: [], until: "2031-05-06" }, slot: { roleName: "Caisse", startTime: "17:00", endTime: "20:00" } }
     render(<SignupSeriesOption choices={[choice]} confirmByEmail checked={new Set()} onChange={() => undefined} />)
     expect(screen.getByRole("checkbox", { name: /Venir chaque mardi/ })).toHaveAccessibleDescription(/Tu la confirmeras depuis un email séparé/)
+  })
+})
+
+describe("texts of a series in the catalogue (#648)", () => {
+  it("the panel and the form's boxes write nothing outside it", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => json({ preview: { total: 3, free: 2, waiting: 0, full: 0, mine: 1 } })))
+    const choice = (key: string) => ({ key, shiftId: "s1", offer: { key, weekdays: [2], everyWeeks: 1, monthWeeks: [], until: "2031-05-06" }, slot: { roleName: "Caisse", startTime: "17:00", endTime: "20:00" } })
+    const Pseudo = textsIn(PSEUDO_LOCALE)
+    const { container } = render(<Pseudo><SeriesOfferPanel token={TOKEN} offer={offer} arrival onClose={() => undefined} onCreated={() => undefined} /><SignupSeriesOption choices={[choice("a"), choice("b")]} checked={new Set()} onChange={() => undefined} /></Pseudo>)
+    await waitFor(() => expect(container.textContent).toContain("3"))
+    fireEvent.click(screen.getAllByRole("button")[0])
+    expect(textsOutsideCatalogue([])).toEqual([])
   })
 })

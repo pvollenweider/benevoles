@@ -83,5 +83,12 @@
       "comment": "ton commentaire",
       "answer": "ta réponse à « {question} »"
     }
+  },
+  "series": {
+    "legend": "Revenir régulièrement ?",
+    "action": "Venir {rhythm}",
+    "slot": "({role}, {start}–{end})",
+    "hint": "Toutes les dates jusqu'au {day}, une inscription pour chaque date. Tu pourras arrêter quand tu veux depuis ta page.",
+    "hintByEmail": "Toutes les dates jusqu'au {day}, une inscription pour chaque date. Tu la confirmeras depuis un email séparé. Tu pourras arrêter quand tu veux depuis ta page."
   }
 }

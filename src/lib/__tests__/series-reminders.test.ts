@@ -12,7 +12,7 @@ import {
   legacyReminderKept,
   parseSeriesReminderMode,
 } from "../series-reminders"
-import { SERIES_CALENDAR_HINT, SERIES_DEFAULT_HINT, seriesDefaultEveWarning, SERIES_REMINDER_OPTIONS, seriesReminderDone, seriesReminderHelp, seriesReminderLine } from "../registration-series-copy"
+import { SERIES_CALENDAR_HINT, SERIES_DEFAULT_HINT, seriesDefaultEveWarning, seriesReminderLine } from "../registration-series-copy"
 
 const oneOff = { series: null }
 const series = (reminderMode: string | null) => ({ series: { reminderMode } })
@@ -82,20 +82,6 @@ describe("series reminders (#1933)", () => {
 })
 
 describe("series reminder copy (#1933)", () => {
-  const slot = { roleName: "Caisse", startTime: "17:00", endTime: "20:00" }
-  it("offers the three choices, says what each does, and names the slot once saved", () => {
-    expect(SERIES_REMINDER_OPTIONS.map((o) => o.value)).toEqual(["none", "eve", "monthly"])
-    expect(seriesReminderHelp("none")).toMatch(/agenda.*enregistré dès que tu le changes/)
-    expect(seriesReminderHelp("eve")).toMatch(/la veille de chaque date/)
-    expect(seriesReminderHelp("monthly")).toMatch(/Un seul email par mois/)
-    expect(seriesReminderDone("eve", slot)).toBe("Rappel la veille activé (Caisse, 17:00–20:00).")
-    expect(seriesReminderDone("monthly", slot)).toBe("Récapitulatif mensuel activé (Caisse, 17:00–20:00).")
-    expect(seriesReminderDone("none", slot)).toBe("Rappels avant tes dates coupés (Caisse, 17:00–20:00).")
-  })
-  it("with the event's reminders off, the choice is kept without promising an email", () => {
-    expect(seriesReminderHelp("eve", true)).toMatch(/rappels automatiques sont coupés.*s'appliquera/)
-    expect(seriesReminderDone("monthly", slot, true)).toBe("Choix enregistré (Caisse, 17:00–20:00).")
-  })
   it("the recap email tells the default and where to change it", () => {
     expect(seriesReminderLine("none")).toMatch(/^Pas de rappel avant chaque date/)
     expect(seriesReminderLine("eve")).toMatch(/la veille/)
@@ -129,25 +115,12 @@ describe("eveReminderUnavailable (#1933)", () => {
 })
 
 describe("texts when « la veille » sends nothing (#1933)", () => {
-  const slot = { roleName: "Accueil", startTime: "14:00", endTime: "17:00" }
 
   it("the email line does not promise an email", () => {
     const line = seriesReminderLine("eve", true)
     expect(line).toMatch(/cet événement n'en envoie pas\. Pour ne pas oublier tes dates/)
     expect(line).not.toMatch(/Tu reçois/)
     expect(seriesReminderLine("none", true)).toBe(seriesReminderLine("none"))
-  })
-
-  it("the page help says no email will go, and keeps the choice", () => {
-    expect(seriesReminderHelp("eve", false, true)).toMatch(/tu ne recevras donc pas ce rappel/)
-    expect(seriesReminderHelp("monthly", false, true)).toBe(seriesReminderHelp("monthly"))
-    // Reminders cut for the whole event: that message wins.
-    expect(seriesReminderHelp("eve", true, true)).toBe(seriesReminderHelp("eve", true))
-  })
-
-  it("the saved status does not say « activé »", () => {
-    expect(seriesReminderDone("eve", slot, false, true)).toBe("Choix enregistré (Accueil, 14:00–17:00). Cet événement n'envoie pas de rappel la veille.")
-    expect(seriesReminderDone("eve", slot)).toMatch(/^Rappel la veille activé/)
   })
 
   it("the calendar hint points to the page's calendar card", () => {
