@@ -107,5 +107,22 @@
     "eve": "Rappel la veille activé {slot}.",
     "monthly": "Récapitulatif mensuel activé {slot}.",
     "none": "Rappels avant tes dates coupés {slot}."
+  },
+  "handover": {
+    "title": "Passer la série à quelqu'un d'autre",
+    "intro": "La personne reçoit un email avec un lien pour accepter. Tant qu'elle n'a pas accepté, la série reste à toi. Sans réponse, la proposition expire au bout de 7 jours.",
+    "label": "Adresse email de la personne",
+    "hint": "Elle doit pouvoir lire les emails de cette adresse.",
+    "send": "Envoyer la proposition",
+    "cancel": "Annuler",
+    "empty": "Indique l'adresse email de la personne.",
+    "failed": "La proposition n'a pas pu être envoyée. Réessaie.",
+    "error": "Erreur : {message}",
+    "withdraw": "Retirer la proposition à {email}",
+    "withdrawn": "Proposition retirée.",
+    "sent": "Proposition envoyée.",
+    "notEmailed": "La proposition est enregistrée, mais l'email n'a pas pu partir. Retire-la et réessaie plus tard.",
+    "open": "Proposée à {email}, en attente de sa réponse jusqu'au {day}. D'ici là, les dates restent à toi.",
+    "approval": "{email} a accepté de reprendre la série ; la passation doit encore être validée. D'ici là, les dates restent à toi."
   }
 }

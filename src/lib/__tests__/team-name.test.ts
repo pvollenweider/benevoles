@@ -22,7 +22,9 @@ describe("the volunteers' pages", () => {
   const files = [
     ...["src/components/public", "src/app/my", "src/app/disponibilites", "src/app/passation", "src/app/mes-inscriptions", "src/app/remplacement", "src/app/ne-peux-pas", "src/app/waitlist", "src/app/confirmation"].flatMap(tsx),
     "src/components/AvailabilityForm.tsx", "src/components/PersonalLinkPanel.tsx", "src/app/[eventSlug]/EventPageClient.tsx",
-    ...["cancel-deadline", "my-answers", "personal-link", "registration-series-copy", "replacement-call", "replacement-pool", "series-handover-copy", "series-handover-page", "shift-info", "shift-swap-text", "signup-outcome", "signup-recap", "too-many-attempts", "volunteer-absence-copy", "volunteer-withdraw", "waitlist-copy"].map((f) => `src/lib/${f}.ts`),
+    ...["cancel-deadline", "my-answers", "personal-link", "registration-series-copy", "replacement-call", "replacement-pool", "series-handover-page", "shift-info", "shift-swap-text", "signup-outcome", "signup-recap", "too-many-attempts", "volunteer-absence-copy", "volunteer-withdraw", "waitlist-copy"].map((f) => `src/lib/${f}.ts`),
+    // Their texts in the catalogue (#648), but the page of an unavailable organisation.
+    ...readdirSync("messages/fr").filter((f) => f !== "org-unavailable.json").map((f) => join("messages/fr", f)),
   ].filter((f) => !SITE.test(f))
 
   it("never say « l'organisation »", () => {
