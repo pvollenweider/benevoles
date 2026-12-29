@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, waitFor, cleanup, within } from "@/i18n/testing-render"
+import { act, render, screen, fireEvent, waitFor, cleanup, within } from "@/i18n/testing-render"
 
 import OrgPersonalPage from "@/components/public/OrgPersonalPage"
 import { textsOf } from "@/i18n/testing"
@@ -313,8 +313,11 @@ describe("OrgPersonalPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Renouveler mon lien" }))
     await waitFor(() => expect(screen.queryByRole("region", { name: "Mon calendrier" })).not.toBeInTheDocument())
     // The blue notice and the renewal status region both carry the sentence.
-    const mentions = screen.getAllByText(calendarText("renewed"), { exact: false })
-    expect(mentions).toHaveLength(2)
+    const mentions = await waitFor(() => {
+      const found = screen.getAllByText(calendarText("renewed"), { exact: false })
+      expect(found).toHaveLength(2)
+      return found
+    })
     expect(mentions.filter((el) => el.getAttribute("role") === "status")).toHaveLength(1)
   })
 
@@ -362,6 +365,58 @@ describe("OrgPersonalPage", () => {
     const fetchMock = stubFetch((_url, init) => new Promise((resolve) => { answers[init?.method ?? "GET"] = resolve }))
     return { answers, fetchMock }
   }
+
+  describe("where the focus goes once the link is renewed", () => {
+    const calendarFeed = { https: "https://asso.example/f/calendar.ics", webcal: "webcal://asso.example/f/calendar.ics", download: "https://asso.example/f/calendar.ics?download=1" }
+    async function renewWhileOn(target: () => HTMLElement) {
+      const { answers } = pendingRequests()
+      render(<OrgPersonalPage token="tok" data={{ ...base, calendarFeed }} />)
+      fireEvent.click(screen.getByRole("button", { name: "Renouveler mon lien" }))
+      const held = target()
+      held.focus()
+      expect(held).toHaveFocus()
+      answers.POST(json({ message: "Lien renouvelé." }))
+      await screen.findByText(/^Lien renouvelé\./)
+      return held
+    }
+
+    it.each<[string, () => HTMLElement]>([
+      ["the calendar card", () => screen.getByRole("link", { name: "S'abonner avec l'agenda de cet appareil" })],
+      ["a shift's cancel button", () => screen.getByRole("button", { name: /Annuler le créneau Bar/ })],
+      ["« Indiquer une absence » in the list", () => screen.getByRole("link", { name: "Indiquer une absence" })],
+    ])("goes to the page's title from %s, which is removed", async (_name, target) => {
+      const held = await renewWhileOn(target)
+      expect(held).not.toBeInTheDocument()
+      expect(screen.getByRole("heading", { level: 1, name: "Toutes mes inscriptions" })).toHaveFocus()
+    })
+
+    it("goes to the title of the absences from their button", async () => {
+      await renewWhileOn(() => screen.getByRole("button", { name: "Indiquer une absence" }))
+      expect(document.getElementById("org-absence-title")).toHaveFocus()
+    })
+
+    it.each<[string, () => HTMLElement]>([
+      ["a link of the page", () => screen.getByRole("link", { name: "Retour à la page d'accueil" })],
+      ["a link of the absences", () => within(document.getElementById("org-absence")!).getAllByRole("link")[0]],
+      ["the page itself, as Safari does after a click", () => { const main = screen.getByRole("main"); main.tabIndex = -1; return main }],
+    ])("stays on %s, which is still there", async (_name, target) => {
+      expect(await renewWhileOn(target)).toHaveFocus()
+    })
+
+    it("says the result after the focus has moved", async () => {
+      const frames: FrameRequestCallback[] = []
+      vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => frames.push(cb))
+      const { answers } = pendingRequests()
+      render(<OrgPersonalPage token="tok" data={{ ...base, calendarFeed }} />)
+      fireEvent.click(screen.getByRole("button", { name: "Renouveler mon lien" }))
+      screen.getByRole("link", { name: "S'abonner avec l'agenda de cet appareil" }).focus()
+      answers.POST(json({ message: "Lien renouvelé." }))
+      await waitFor(() => expect(screen.getByRole("heading", { level: 1 })).toHaveFocus())
+      expect(screen.queryByText(/^Lien renouvelé\./)).toBeNull()
+      act(() => frames.forEach((cb) => cb(0)))
+      expect(screen.getByText(/^Lien renouvelé\./)).toHaveAttribute("role", "status")
+    })
+  })
 
   it("a refusal that arrives once the person has moved on is said, and the focus stays", async () => {
     const { answers } = pendingRequests()
