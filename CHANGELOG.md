@@ -45,6 +45,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Créneau complet lu par un lecteur d'écran** : sur la frise, un créneau complet avec liste d'attente, aux mêmes heures qu'un créneau déjà choisi, affichait « Complet » sans que le lecteur d'écran le dise. Il le dit maintenant, puis donne la raison.
 - **Disponibilités d'un événement raccourci** : une personne qui avait répondu pour une date retirée depuis ne pouvait plus rien enregistrer, sans message. Ses réponses s'enregistrent de nouveau, comme la correction par l'organisation, et un refus est toujours affiché.
 - **Aperçu de l'email dans la boîte de réception** : dans deux emails sur le lien personnel, un événement dont le nom contient « & » s'affichait avec « `&amp;` ». Le nom s'affiche maintenant normalement.
 - **Aperçu des rappels dans la boîte de réception** : un poste dont le nom contient « & » s'affichait avec « `&amp;` » dans le rappel deux jours avant et dans le rappel au délai choisi.

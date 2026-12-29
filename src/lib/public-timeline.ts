@@ -115,6 +115,8 @@ export function barText({ shift, held, selected, reserved, locked, conflict = fa
     if (reserved) return t("bar.reserved", { word: t("word.reserved"), role, time: timeSpoken })
     if (unavail && !selected) return t("bar.unavailable", { word: t(isEnded ? "word.ended" : isClosed ? "word.closed" : "word.full"), role, time: timeSpoken, notes })
     // A disabled bar must not offer an action: it says why it can't be chosen.
+    // A full shift with a waitlist shows « Complet », like one without.
+    if (conflict && !selected && isFull) return t("bar.conflictFull", { word: t("word.full"), role, time: timeSpoken, notes })
     if (conflict && !selected) return t("bar.conflict", { time: timeShown, count, role, notes })
     // Registrations closed (#1075): the reason in the name, in the list view's words; a bar's name is
     // what a screen reader says on focus, the schedule's description is not.
