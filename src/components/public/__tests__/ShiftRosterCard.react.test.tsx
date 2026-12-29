@@ -7,7 +7,9 @@ import { render, screen, cleanup, within, fireEvent, waitFor } from "@/i18n/test
 
 import ShiftRosterCard, { type RosterData } from "../ShiftRosterCard"
 import type { RosterViewerState, ShiftRosterEntry } from "@/lib/shift-roster"
-import { ROSTER_EMPTY_TEXT } from "@/lib/shift-roster-text"
+import { textsOf } from "@/i18n/testing"
+
+const ROSTER_EMPTY_TEXT = textsOf("shiftRoster")("none")
 
 // « Qui est inscrit » (#1068): names, then the number of the others without their names; the
 // volunteer's own choice is two radios (« Visibilité »), saved by a button.

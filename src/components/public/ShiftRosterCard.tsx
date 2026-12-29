@@ -4,7 +4,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { flushSync } from "react-dom"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
+import { frenchLang } from "@/i18n/locales"
+import { refusalOf } from "@/i18n/refusal"
 import { useRegistrantWord } from "@/components/public/RegistrantWordContext"
 import { useRef, useState } from "react"
 import { fmtRange } from "@/lib/gantt-utils"
@@ -12,11 +14,7 @@ import { announce } from "@/lib/announce"
 import {
   ROSTER_NOTICE_VERSION, rosterEventHref, savedVisibility, type RosterAction, type RosterViewerState, type RosterVisibility, type ShiftRosterEntry,
 } from "@/lib/shift-roster"
-import {
-  ROSTER_CHOICE_MISSING, ROSTER_DOC_LINKS, ROSTER_EMPTY_TEXT, ROSTER_FAILURE_TEXT, ROSTER_NOBODY_TEXT,
-  ROSTER_PENDING_TEXT, ROSTER_SAVE_LABEL, ROSTER_SEE_OTHERS_LABEL, ROSTER_UNCHANGED_TEXT, ROSTER_WIDEN_LABEL, ROSTER_WIDEN_TEXT,
-  rosterDoneText, rosterOthersText,
-} from "@/lib/shift-roster-text"
+import { ROSTER_DOC_LINKS, rosterNameParts } from "@/lib/shift-roster-text"
 import { RosterName } from "./RosterName"
 import RosterVisibilityChoice from "./RosterVisibilityChoice"
 import { requireTokenPath } from "@/lib/token-path"
@@ -28,6 +26,8 @@ export type RosterData =
 
 const CHOICE_ID = "roster-visibility"
 const WIDEN_ID = "roster-widen"
+/** The refusals the card has its own text for (messages/fr/shift-roster.json, `error`). */
+const REFUSALS = ["closed", "minor", "failed"] as const
 
 /** A printed text and its spoken form, each read once (the printed one hidden from screen readers). */
 function Spoken({ printed, spoken }: { printed: string; spoken: string }) {
@@ -60,7 +60,10 @@ export default function ShiftRosterCard({ token, data, beginChange, eventPageUrl
   /** The event's public page, while published: the link to the other shifts. */
   eventPageUrl?: string | null
 }) {
-  const t = useTranslations("signupFields")
+  const t = useTranslations("shiftRoster")
+  const tFields = useTranslations("signupFields")
+  /** On what the association named, and on a sentence of the server. */
+  const ownLang = frenchLang(useLocale())
   const word = useRegistrantWord()
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState("")
@@ -69,7 +72,9 @@ export default function ShiftRosterCard({ token, data, beginChange, eventPageUrl
   const [picked, setPicked] = useState<RosterVisibility | null>(null)
   const saved = savedVisibility(data.state)
   const choice = picked ?? saved
-  const missing = failure === ROSTER_CHOICE_MISSING
+  const missing = failure === t("error.choice")
+  /** The failure is a sentence of the server the card has no text for: French. */
+  const [frenchFailure, setFrenchFailure] = useState(false)
   const group = useRef<HTMLFormElement>(null)
 
   async function change(action: RosterAction) {
@@ -80,7 +85,7 @@ export default function ShiftRosterCard({ token, data, beginChange, eventPageUrl
     setStatus("")
     const apply = beginChange()
     let next: RosterData | null = null
-    let error: string | null = null
+    let refusal: ReturnType<typeof refusalOf<(typeof REFUSALS)[number]>> = { code: "failed" }
     try {
       const res = await fetch(requireTokenPath("/api/public/registrations", token, "/roster"), {
         method: "PATCH",
@@ -90,19 +95,20 @@ export default function ShiftRosterCard({ token, data, beginChange, eventPageUrl
       })
       const body = await res.json().catch(() => null)
       if (res.ok && body && typeof body.available === "boolean") next = body as RosterData
-      else error = typeof body?.error === "string" && res.status !== 500 ? body.error : ROSTER_FAILURE_TEXT
+      else if (res.status !== 500) refusal = refusalOf(body, REFUSALS, "failed")
     } catch {
-      error = ROSTER_FAILURE_TEXT
+      // No answer: the text says to check the connection.
     }
     setBusy(false)
     if (next) {
-      announce(setStatus, rosterDoneText(action))
+      announce(setStatus, t(`done.${action}`))
       apply(next)
       setPicked(null)
       // The button unmounts with its state: focus to the choice.
       if (action === "widen") requestAnimationFrame(() => group.current?.querySelector<HTMLInputElement>("input:checked")?.focus())
     } else {
-      announce(setFailure, error ?? ROSTER_FAILURE_TEXT)
+      setFrenchFailure("french" in refusal)
+      announce(setFailure, "french" in refusal ? refusal.french : t(`error.${refusal.code}`))
     }
   }
 
@@ -111,25 +117,31 @@ export default function ShiftRosterCard({ token, data, beginChange, eventPageUrl
     if (busy) return
     if (!choice) {
       // On the field before the focus lands on it: read with the radio, not after.
-      flushSync(() => { setStatus(""); setFailure(ROSTER_CHOICE_MISSING) })
+      flushSync(() => { setStatus(""); setFailure(t("error.choice")) })
       group.current?.querySelector<HTMLInputElement>("input")?.focus()
       return
     }
     if (choice === saved) {
       setFailure("")
-      announce(setStatus, ROSTER_UNCHANGED_TEXT)
+      announce(setStatus, t("unchanged"))
       return
     }
     void change(choice === "name" ? "show" : "hide")
+  }
+
+  /** « Aline, initiale M »: « M. » alone is read « Monsieur » by French voices. */
+  function spokenName(name: string): string {
+    const parts = rosterNameParts(name)
+    return parts ? t("spokenName", parts) : name
   }
 
   const mine = data.shifts.filter((s) => s.own)
 
   return (
     <section id="roster-title-region" aria-labelledby="roster-title" className="bg-white rounded-xl border border-gray-200 p-4 space-y-3">
-      <h2 id="roster-title" className="text-sm font-semibold text-gray-900">Qui est inscrit</h2>
+      <h2 id="roster-title" className="text-sm font-semibold text-gray-900">{t("title")}</h2>
 
-      {mine.length === 0 && <p className="text-sm text-gray-600">{ROSTER_EMPTY_TEXT}</p>}
+      {mine.length === 0 && <p className="text-sm text-gray-600">{t("none")}</p>}
       {mine.map((shift) => {
         // Shift dates are calendar days at midnight UTC: read them in UTC, whatever the visitor's zone.
         // Printed short (« jeu. 22 oct. »), spoken whole: « jeu. » alone is read as a word.
@@ -137,36 +149,36 @@ export default function ShiftRosterCard({ token, data, beginChange, eventPageUrl
         const shortDate = day.toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
         const longDate = day.toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
         // After the list, not a list item: the list's count stays the number of people named.
-        const others = rosterOthersText(shift.othersCount, shift.names.length > 0, word)
+        const others = shift.othersCount > 0 && t(shift.names.length > 0 ? "othersAfterNames" : "othersAlone", { count: shift.othersCount, word })
         return (
           <div key={shift.shiftId}>
             <h3 className="text-sm text-gray-900 break-words">
-              <span className="font-semibold">{shift.label}</span>{" "}
+              <span lang={ownLang} className="font-semibold">{shift.label}</span>{" "}
               <span className="text-gray-600">· <Spoken printed={shortDate} spoken={longDate} /> · <span className="whitespace-nowrap">{fmtRange(shift.startTime, shift.endTime)}</span></span>
             </h3>
             {shift.names.length > 0 && (
               <ul role="list" className="mt-1 space-y-0.5 text-sm text-gray-700">
-                {shift.names.map((name, i) => <li key={i} className="break-words"><RosterName name={name} /></li>)}
+                {shift.names.map((name, i) => <li key={i} className="break-words"><RosterName name={name} spoken={spokenName(name)} /></li>)}
               </ul>
             )}
             {others && <p className={`${shift.names.length > 0 ? "mt-0.5" : "mt-1"} text-sm text-gray-700 break-words`}>{others}</p>}
-            {!others && shift.names.length === 0 && <p className="mt-1 text-sm text-gray-700">{ROSTER_NOBODY_TEXT}</p>}
+            {!others && shift.names.length === 0 && <p className="mt-1 text-sm text-gray-700">{t("nobody")}</p>}
           </div>
         )
       })}
 
       {eventPageUrl && (
         <p className="text-sm">
-          <a href={rosterEventHref(eventPageUrl)} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{ROSTER_SEE_OTHERS_LABEL}</a>
+          <a href={rosterEventHref(eventPageUrl)} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{t("seeOthers")}</a>
         </p>
       )}
 
       <div className="border-t border-gray-100 pt-3 space-y-2">
         {data.state === "minor" ? (
-          <p className="text-sm text-gray-700">{t("visibility.minor", { word })}</p>
+          <p className="text-sm text-gray-700">{tFields("visibility.minor", { word })}</p>
         ) : (
           <form ref={group} onSubmit={save} noValidate className="space-y-2">
-            {data.state === "pending" && <p className="text-sm text-gray-900">{ROSTER_PENDING_TEXT}</p>}
+            {data.state === "pending" && <p className="text-sm text-gray-900">{t("pending")}</p>}
             <RosterVisibilityChoice
               id={CHOICE_ID}
               value={choice}
@@ -177,7 +189,7 @@ export default function ShiftRosterCard({ token, data, beginChange, eventPageUrl
             />
             {data.state === "visible_confirmed" && (
               <p className="flex flex-wrap items-center gap-x-3 text-sm text-gray-700">
-                <span id={WIDEN_ID}>{ROSTER_WIDEN_TEXT}</span>
+                <span id={WIDEN_ID}>{t("widen")}</span>
                 <button
                   type="button"
                   onClick={() => change("widen")}
@@ -185,7 +197,7 @@ export default function ShiftRosterCard({ token, data, beginChange, eventPageUrl
                   aria-disabled={busy || undefined}
                   className="min-h-11 rounded-xl px-2 -mx-2 text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 aria-disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                 >
-                  {ROSTER_WIDEN_LABEL}
+                  {t("widenAction")}
                 </button>
               </p>
             )}
@@ -194,13 +206,13 @@ export default function ShiftRosterCard({ token, data, beginChange, eventPageUrl
               aria-disabled={busy || undefined}
               className="min-h-11 rounded-xl border border-blue-600 bg-white px-4 text-sm font-medium text-blue-700 hover:bg-blue-50 aria-disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
-              {busy ? "Enregistrement…" : ROSTER_SAVE_LABEL}
+              {busy ? t("saving") : t("save")}
             </button>
           </form>
         )}
         {/* Always mounted, so that the next text is voiced (announce). A missing choice is said on
             the field, which takes the focus. */}
-        <p role="alert" className={failure && !missing ? "text-sm text-red-700" : "sr-only"}>{missing ? "" : failure}</p>
+        <p role="alert" lang={failure && !missing && frenchFailure ? ownLang : undefined} className={failure && !missing ? "text-sm text-red-700" : "sr-only"}>{missing ? "" : failure}</p>
         <p role="status" className={status ? "text-sm text-green-800" : "sr-only"}>{status}</p>
       </div>
     </section>

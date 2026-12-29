@@ -20,6 +20,7 @@ import frMyAnswers from "../../messages/fr/my-answers.json"
 import frMyWorkload from "../../messages/fr/my-workload.json"
 import frReplacementPool from "../../messages/fr/replacement-pool.json"
 import frTeamNotes from "../../messages/fr/team-notes.json"
+import frShiftRoster from "../../messages/fr/shift-roster.json"
 import frOrgPage from "../../messages/fr/org-page.json"
 import frOrgUnavailable from "../../messages/fr/org-unavailable.json"
 import frPush from "../../messages/fr/push.json"
@@ -62,6 +63,7 @@ const fr = {
   myWorkload: frMyWorkload,
   replacementPool: frReplacementPool,
   teamNotes: frTeamNotes,
+  shiftRoster: frShiftRoster,
   orgPage: frOrgPage,
   orgUnavailable: frOrgUnavailable,
   push: frPush,

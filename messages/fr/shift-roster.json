@@ -1,0 +1,26 @@
+{
+  "title": "Qui est inscrit",
+  "none": "Aucun créneau confirmé pour l'instant.",
+  "nobody": "Personne d'autre pour l'instant.",
+  "othersAfterNames": "et {word, select, membre {{count, plural, =1 {# autre membre} other {# autres membres}}} other {{count, plural, =1 {# autre bénévole} other {# autres bénévoles}}}}",
+  "othersAlone": "{word, select, membre {{count, plural, =1 {# autre membre} other {# autres membres}}} other {{count, plural, =1 {# autre bénévole} other {# autres bénévoles}}}}, sans nom affiché",
+  "spokenName": "{name}, initiale {initial}",
+  "seeOthers": "Voir qui est inscrit sur les autres créneaux",
+  "pending": "Ton nom n'est pas affiché pour l'instant. Fais ton choix, puis enregistre.",
+  "widen": "Les membres invités ne le voient pas encore.",
+  "widenAction": "Le leur montrer aussi",
+  "save": "Enregistrer",
+  "saving": "Enregistrement…",
+  "unchanged": "C'est déjà ton choix.",
+  "done": {
+    "show": "C'est enregistré : les autres voient ton nom.",
+    "hide": "C'est enregistré : les autres ne voient plus ton nom.",
+    "widen": "C'est enregistré : les membres invités voient aussi ton nom."
+  },
+  "error": {
+    "choice": "Choisis comment les autres te voient.",
+    "closed": "Les noms ne sont pas affichés pour cet événement.",
+    "minor": "Les noms des personnes de moins de 18 ans ne sont jamais montrés.",
+    "failed": "Ton choix n'a pas pu être enregistré. Vérifie ta connexion, puis réessaie."
+  }
+}

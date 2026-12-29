@@ -1,14 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { registrantForms, type RegistrantWord } from "./registrant-word"
-import type { RosterAction } from "./shift-roster"
-
 /**
- * What volunteers and organisers read about the shift roster (#1068): the consent texts and
- * notices, the settings' wording, the sentences of the personal page and the event page, and the
- * display name's format (« Aline M. », printed and spoken). The rules (who may see, who is named,
- * the counts, the consent texts' versions and audiences) are in src/lib/shift-roster.ts.
+ * What organisers read about the shift roster (#1068): the record of the consent texts, the
+ * settings' wording, and the display name's format (« Aline M. », printed and spoken). The
+ * volunteers' texts are in messages/fr: shift-roster.json, signup-fields.json and
+ * event-schedule.json. The rules (who may see, who is named, the counts, the consent texts'
+ * versions and audiences) are in src/lib/shift-roster.ts.
  *
  * Pure and client-safe (no Prisma).
  */
@@ -31,8 +29,6 @@ import type { RosterAction } from "./shift-roster"
  * and « anonyme ». Who sees it, where, until when, minors and the count are in the guide linked
  * under it (ROSTER_DOC_LINKS). The organisation's word (#1919) changes « Bénévole anonyme » only.
  */
-/** The choice not made, on the sign-up form and on the personal page. */
-export const ROSTER_CHOICE_MISSING = "Choisis comment les autres te voient."
 
 // --- The organisers' side ---
 
@@ -98,41 +94,3 @@ export function rosterNameParts(displayName: string): { name: string; initial: s
   const m = displayName.match(/^(.*) (\S)\.$/u)
   return m && { name: m[1], initial: m[2] }
 }
-
-// --- The personal page ---
-
-/** Asked at sign-up, or suspended by a sign-up without proof of the address: nothing shown until chosen here. */
-export const ROSTER_PENDING_TEXT = "Ton nom n'est pas affiché pour l'instant. Fais ton choix, puis enregistre."
-export const ROSTER_SAVE_LABEL = "Enregistrer"
-export const ROSTER_UNCHANGED_TEXT = "C'est déjà ton choix."
-
-/** A name shown under the first text (confirmed volunteers only): the offer to accept the current one. */
-export const ROSTER_WIDEN_TEXT = "Les membres invités ne le voient pas encore."
-export const ROSTER_WIDEN_LABEL = "Le leur montrer aussi"
-/** What the card says once a choice is saved. */
-export function rosterDoneText(action: RosterAction): string {
-  if (action === "hide") return "C'est enregistré\u00a0: les autres ne voient plus ton nom."
-  if (action === "widen") return "C'est enregistré\u00a0: les membres invités voient aussi ton nom."
-  return "C'est enregistré\u00a0: les autres voient ton nom."
-}
-/** The card's empty state, its failure. */
-export const ROSTER_EMPTY_TEXT = "Aucun créneau confirmé pour l'instant."
-export const ROSTER_NOBODY_TEXT = "Personne d'autre pour l'instant."
-export const ROSTER_FAILURE_TEXT = "Ton choix n'a pas pu être enregistré. Vérifie ta connexion, puis réessaie."
-
-// --- A shift's line (personal page and event page) ---
-
-/**
- * After a shift's names, or alone when none is shown: « et 3 autres bénévoles », « 1 autre
- * bénévole, sans nom affiché ». « autre » = other than the viewer, who is never counted. Null for 0.
- */
-export function rosterOthersText(count: number, withNames: boolean, word: RegistrantWord = "benevole"): string | null {
-  if (!(count > 0)) return null
-  const n = `${count} ${count === 1 ? `autre ${registrantForms(word).one}` : `autres ${registrantForms(word).many}`}`
-  return withNames ? `et ${n}` : `${n}, sans nom affiché`
-}
-
-// --- The event page ---
-
-/** The personal page's link to the event page, the switch on. */
-export const ROSTER_SEE_OTHERS_LABEL = "Voir qui est inscrit sur les autres créneaux"
