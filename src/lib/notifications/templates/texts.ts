@@ -58,6 +58,9 @@ export function emailTexts(p: Pick<NotificationPayload, "locale">) {
       const range = `${clockTime(start)}–${clockTime(end)}`
       return crossesMidnight(start, end) ? say("emails.rangeNextDay", { range }) : { text: range, html: escapeHtml(range) }
     },
+    /** « de 22:00 à 02:00 le lendemain ». */
+    hours: ({ startTime, endTime }: { startTime: string; endTime: string }): Said =>
+      say(crossesMidnight(startTime, endTime) ? "emails.hoursNextDay" : "common.timeRange", { start: clockTime(startTime), end: clockTime(endTime) }),
     /** « Bar, Soir, samedi 4 juillet, de 10h à 12h ». */
     shift: (s: SpokenShift): Said => {
       const { nextDay, ...hours } = shiftHours(s.startTime, s.endTime)

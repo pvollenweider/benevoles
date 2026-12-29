@@ -9,8 +9,9 @@ import { messagesFor } from "../../../src/i18n/messages"
 import { BETA_CAPABILITIES } from "../../../src/lib/beta-capabilities"
 import { addRange, chooseDay, copyPreviousDay, editorFrom, editorSubmission, setRangeTime, type EditorState } from "../../../src/lib/availability-editor"
 import { answerState, applySubmission, availabilityDates, nextDate } from "../../../src/lib/event-availability"
-import { AVAILABILITY_LINK_LABEL, answersOpen, eventDatesLabel } from "../../../src/lib/event-availability-text"
+import { answersOpen, eventDatesLabel } from "../../../src/lib/event-availability-text"
 import { renderAvailabilityRequest, type AvailabilityRequestData } from "../../../src/lib/notifications/templates/availability"
+import volunteerEmails from "../../../messages/fr/volunteer-emails.json"
 import { formatMoment } from "../../../src/lib/registration-window"
 import { addDays } from "../../../src/lib/shift-series"
 import { dayLabel } from "../../../src/lib/spoken-time"
@@ -108,7 +109,7 @@ describe("VOLUNTEER_EVENT_AVAILABILITY fixture", () => {
     expect(text).toContain(`Bonjour ${VA_TYPED.firstName},`)
     expect(text).toContain(`${VA_EXPECTED.emailDeadlineLead}${formatMoment(deadline, VA_TIME_ZONE)}.`)
     expect(text).toContain("Ce lien personnel permet de voir et modifier tes disponibilités.")
-    expect(AVAILABILITY_LINK_LABEL).toBe(VA_EXPECTED.linkLabel)
+    expect(volunteerEmails.availability.button).toBe(VA_EXPECTED.linkLabel)
     expect(mail.html).toContain(`>${VA_EXPECTED.linkLabel}</a>`)
     // The recorder reads the link path from the text version.
     expect(/https?:\/\/\S+?(\/disponibilites\/[A-Za-z0-9_-]+)/.exec(mail.text)?.[1]).toBe(`/disponibilites/${"x".repeat(43)}`)

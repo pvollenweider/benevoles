@@ -31,7 +31,8 @@ import { renderAvailabilityChanged } from "./availability-changed"
 import { renderSeriesHandoverApprovalNeeded, renderSeriesHandoverDone, renderSeriesHandoverEnded, renderSeriesHandoverOffer, renderSeriesHandoverPending } from "./series-handover"
 import { renderAbsenceRecorded } from "./absence"
 import { renderSeriesConfirm, renderSeriesDigest, renderSeriesRecap } from "./series"
-import { renderShiftSwapApplied, renderShiftSwapApprovalNeeded, renderShiftSwapEnded, renderShiftSwapOffered } from "./shift-swaps"
+import { renderShiftSwapApplied, renderShiftSwapEnded, renderShiftSwapOffered } from "./shift-swaps"
+import { renderShiftSwapApprovalNeeded } from "./shift-swap-approval"
 
 export type { RenderedEmail } from "./shared"
 

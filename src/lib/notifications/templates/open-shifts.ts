@@ -9,7 +9,6 @@
 
 import type { NotificationPayload } from "../types"
 import { shiftDay, shiftName, type OpenShift } from "../../open-shifts"
-import { clockTime, crossesMidnight } from "../../gantt-utils"
 import { myPageUrl, escapeHtml, btn, wrap, type RenderedEmail } from "./shared"
 import { emailTexts } from "./texts"
 
@@ -51,7 +50,7 @@ function takeLabel(s: OpenShift): string {
 
 export function renderOpenShifts(p: NotificationPayload): RenderedEmail {
   const d = p.data as OpenShiftsEmailData
-  const { locale, say, own } = emailTexts(p)
+  const { locale, say, own, hours } = emailTexts(p)
   const event = { eventTitle: own(d.eventTitle), count: d.shifts.length }
   const several = d.shifts.length > 1
   const editUrl = d.editToken ? myPageUrl(d.orgSlug, d.editToken) : null
@@ -59,10 +58,7 @@ export function renderOpenShifts(p: NotificationPayload): RenderedEmail {
   const lead = say("invitationEmails.openShifts.lead", event)
   const titles = say("invitationEmails.openShifts.shifts", event)
   const thanks = say("invitationEmails.openShifts.thanks")
-  const lines = d.shifts.map((s) => {
-    const hours = say(crossesMidnight(s.startTime, s.endTime) ? "emails.hoursNextDay" : "common.timeRange", { start: clockTime(s.startTime), end: clockTime(s.endTime) })
-    return say("invitationEmails.openShifts.shift", { name: own(shiftName(s)), day: shiftDay(s.date), hours, places: s.placesLeft })
-  })
+  const lines = d.shifts.map((s) => say("invitationEmails.openShifts.shift", { name: own(shiftName(s)), day: shiftDay(s.date), hours: hours(s), places: s.placesLeft }))
   const note = d.note?.trim()
 
   const text = [

@@ -1,0 +1,87 @@
+{
+  "availability": {
+    "subject": "[{organizationName}] Tes disponibilités pour {eventTitle}",
+    "subjectReminder": "[{organizationName}] Rappel\u00a0: tes disponibilités pour {eventTitle}",
+    "lead": "Nous préparons {eventTitle}, {dates}. Quand es-tu libre\u00a0?",
+    "leadReminder": "Petit rappel\u00a0: nous n'avons pas encore tes disponibilités pour {eventTitle}, {dates}.",
+    "how": "Pour chaque date, indique les heures où tu es libre (un horaire du soir peut finir le lendemain matin) ou «\u00a0pas disponible\u00a0». Pas besoin de compte\u00a0: le lien suffit.",
+    "deadline": "Merci de répondre avant le {deadline}. Tu peux changer tes réponses jusque-là.",
+    "anytime": "Tu peux changer tes réponses à tout moment.",
+    "notice": "Ce lien personnel permet de voir et modifier tes disponibilités. Tes réponses restent entre toi et {team}.",
+    "button": "Indiquer mes disponibilités",
+    "buttonText": "Indiquer mes disponibilités\u00a0:",
+    "thanks": "Merci\u00a0!"
+  },
+  "replacement": {
+    "subject": "{eventTitle} : peux-tu dépanner ?",
+    "lead": "Tu as indiqué que tu peux dépanner pour « {eventTitle} ». {count, plural, one {Une place est libre} other {Des places sont libres}} :",
+    "shift": "{name}, {day}, {hours}",
+    "shiftAt": "{name}, {day}, {hours}, {place}",
+    "confirm": "Ouvrir le lien ne t'engage à rien. {count, plural, one {La première personne qui confirme a la place. Si elle est déjà prise, ce sera indiqué.} other {Les premières personnes qui confirment ont les places. S'il n'y en a plus, ce sera indiqué.}}",
+    "request": "Ouvrir le lien ne t'engage à rien. {count, plural, one {La première personne qui demande la place passe en premier. Sa demande est ensuite acceptée ou refusée par {team}. Si quelqu'un l'a déjà demandée, ce sera indiqué.} other {Les premières personnes qui demandent une place passent en premier. Les demandes sont ensuite acceptées ou refusées par {team}. S'il n'y en a plus, ce sera indiqué.}}",
+    "button": "Voir le créneau et répondre",
+    "buttonText": "Voir le créneau et répondre : {url}",
+    "cannot": "Tu ne peux pas ? Ignore simplement ce message.",
+    "stop": "Pour ne plus recevoir ces propositions pour cet événement, ouvre le lien : l'option est en bas de la page.",
+    "thanks": "Merci !"
+  },
+  "absence": {
+    "subject": "Absence enregistrée : {organizationName}",
+    "subjectChanged": "Absence modifiée : {organizationName}",
+    "oneDay": "le {day}",
+    "range": "du {from} au {until}",
+    "lead": "Ton absence {range} a été enregistrée par {team}.",
+    "leadChanged": "Les dates de ton absence ont été modifiées par {team} : désormais {range}.",
+    "cancelled": "{count, plural, =0 {Tu n'avais aucune inscription à annuler sur ces dates.} one {Cette inscription a été annulée :} other {Ces # inscriptions ont été annulées :}}",
+    "kept": "{count, plural, one {Celle-ci reste, son délai d'annulation est passé.} other {Celles-ci restent, leur délai d'annulation est passé.}} Si tu ne peux pas venir, préviens {team} :",
+    "series": "Pendant ton absence, tes inscriptions à toutes les dates d'un créneau n'ajoutent pas de date ; elles reprennent seules après.",
+    "page": "Mes inscriptions :",
+    "wrong": "Une erreur ? Réponds à cet email pour prévenir {team}."
+  },
+  "allSignups": {
+    "subject": "Ton lien pour toutes tes inscriptions — {organizationName}",
+    "subjectNew": "Ton nouveau lien pour toutes tes inscriptions — {organizationName}",
+    "leadText": "Voici ton lien personnel pour toutes tes inscriptions chez {organizationName} :",
+    "leadTextNew": "Voici ton nouveau lien personnel pour toutes tes inscriptions chez {organizationName} :",
+    "leadHtml": "Voici ton lien personnel pour toutes tes inscriptions chez <strong>{organizationName}</strong>.",
+    "leadHtmlNew": "Voici ton nouveau lien personnel pour toutes tes inscriptions chez <strong>{organizationName}</strong>.",
+    "oldLink": "L'ancien lien ne fonctionne plus.",
+    "scope": "Ce lien personnel permet de voir, modifier et annuler toutes tes inscriptions chez {organizationName}.",
+    "cancel": "Tu peux y annuler un créneau, dans les mêmes délais que sur la page de chaque événement.",
+    "soon": "À très vite !",
+    "button": "Voir mes inscriptions",
+    "preheader": "Tes inscriptions chez {organizationName}, en un seul lien.",
+    "preheaderNew": "Ton nouveau lien pour tes inscriptions chez {organizationName}."
+  },
+  "swap": {
+    "receive": "Tu reçois :",
+    "give": "Tu cèdes :",
+    "keep": "Tu conserves ton créneau :",
+    "button": "Voir mes inscriptions",
+    "link": "Ton lien personnel pour voir et gérer tes inscriptions :",
+    "done": {
+      "subject": "Échange effectué : {eventTitle}",
+      "lead": "Ton échange de créneaux pour {eventTitle} est fait. Voici ton nouvel horaire.",
+      "preheader": "Échange effectué : {shift}."
+    },
+    "ended": {
+      "subject": "Échange non effectué : {eventTitle}",
+      "lead": "{what} Rien n'a changé dans tes inscriptions pour {eventTitle}.",
+      "preheader": "{what} Tu conserves ton créneau.",
+      "expired": "Le délai pour terminer l'échange est passé.",
+      "refused": "L'échange n'a pas été validé par {team}.",
+      "cancelled": "Les échanges de créneaux ont été désactivés par {team} pour cet événement.",
+      "withdrawn": "L'échange a été retiré.",
+      "declined": "Ta proposition d'échange n'a pas été retenue.",
+      "impossible": "L'échange ne peut plus être effectué.",
+      "impossibleWhy": "L'échange ne peut plus être effectué : {reason}."
+    },
+    "offer": {
+      "subject": "Proposition d'échange : {eventTitle}",
+      "lead": "{who} te propose d'échanger ton créneau pour {eventTitle}.",
+      "leadUnknown": "Une autre personne te propose d'échanger ton créneau pour {eventTitle}.",
+      "answer": "Réponds avant le {deadline} depuis ta page « Mes inscriptions ». Rien ne change tant que tu n'as pas accepté.",
+      "button": "Voir la proposition"
+    }
+  }
+}
