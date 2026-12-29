@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, cleanup, fireEvent, waitFor } from "@testing-library/react"
+import { render, screen, cleanup, fireEvent, waitFor } from "@/i18n/testing-render"
 
 // The page of a handover link (#1923, lot 5d-3b): each state with its own heading and focus on it,
 // the outcome in one region (replaced, focus on its heading), the error summary with links to the

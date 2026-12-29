@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Metadata } from "next"
+import { NextIntlClientProvider } from "next-intl"
+import { getLocale, getMessages } from "next-intl/server"
 import { VOLUNTEER_MANIFEST_PATH } from "@/lib/volunteer-manifest"
 
 // The page is a client component: its title comes from here, the name the emails' buttons and the
@@ -16,6 +18,8 @@ export const metadata: Metadata = {
   appleWebApp: { title: "Mes inscriptions" },
 }
 
-export default function MyRegistrationsLayout({ children }: { children: React.ReactNode }) {
-  return children
+/** Not converted yet: only the texts of the fields shared with the sign-up form (#648). */
+export default async function MyRegistrationsLayout({ children }: { children: React.ReactNode }) {
+  const { signupFields } = await getMessages()
+  return <NextIntlClientProvider locale={await getLocale()} messages={{ signupFields }}>{children}</NextIntlClientProvider>
 }

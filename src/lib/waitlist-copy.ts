@@ -18,11 +18,6 @@ export const WAITLIST_OFFER_HOURS = 24
 /** The French steps of the catalogue, for the pages not converted yet (#648). */
 export const WAITLIST_STEPS: readonly string[] = Object.values(frWaitlistSteps).map((step) => step.replace("{hours}", String(WAITLIST_OFFER_HOURS)))
 
-/** Short version for a recap line or a card, such as the sign-up recap. */
-export const WAITLIST_SHORT = `Complet : liste d'attente. Si une place se libère, tu recevras un email et tu auras ${WAITLIST_OFFER_HOURS} heures pour la prendre.`
-/** Recap note under requests (#484). */
-export const REQUEST_SHORT = "Sur validation : ton inscription sera une demande. Tu recevras la réponse par email ; la place t'est réservée d'ici là."
-
 export type WaitlistState = { status: string; waitingPosition?: number | null; waitingExpiresAt?: string | Date | null }
 
 /** The label of a registration's waitlist state, or null when it's a firm registration. */

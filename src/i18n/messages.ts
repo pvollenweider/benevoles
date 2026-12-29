@@ -6,6 +6,8 @@ import frAvailabilityForm from "../../messages/fr/availability-form.json"
 import frCommon from "../../messages/fr/common.json"
 import frEmails from "../../messages/fr/emails.json"
 import frEventPage from "../../messages/fr/event-page.json"
+import frSignupFields from "../../messages/fr/signup-fields.json"
+import frSignupForm from "../../messages/fr/signup-form.json"
 import frEventSchedule from "../../messages/fr/event-schedule.json"
 import frFooter from "../../messages/fr/footer.json"
 import frInvitationEmails from "../../messages/fr/invitation-emails.json"
@@ -34,6 +36,8 @@ const fr = {
   common: frCommon,
   emails: frEmails,
   eventPage: frEventPage,
+  signupFields: frSignupFields,
+  signupForm: frSignupForm,
   eventSchedule: frEventSchedule,
   footer: frFooter,
   invitationEmails: frInvitationEmails,

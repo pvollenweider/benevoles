@@ -13,7 +13,6 @@ import { MonthPicker } from "@/components/public/MonthPicker"
 import { RegistrantWordProvider } from "@/components/public/RegistrantWordContext"
 import ShiftRow from "@/components/public/ShiftRow"
 import { answerNote, type HeldKind, type TimelineShift } from "@/lib/public-timeline"
-import { answerConditionMention } from "@/lib/role-answer"
 import { shiftDetails } from "@/lib/shift-details"
 import type { ShiftRosterEntry } from "@/lib/shift-roster"
 import { withdrawCopy } from "@/lib/volunteer-withdraw"
@@ -111,6 +110,6 @@ describe("sentences shared with parts not converted yet", () => {
   it("stay the same", () => {
     for (const status of ["active", "requested", "waiting", "offered"] as const) expect(t(`row.withdraw.${status}`, { shift: "Bar" })).toBe(withdrawCopy(status, "Bar").ariaLabel)
     const reservedAnswer = { questionLabel: "Véhicules", answers: ["Voiture", "Vélo", "Moto"] }
-    expect(answerNote({ reservedAnswer }, t)).toBe(answerConditionMention(reservedAnswer.questionLabel, reservedAnswer.answers))
+    expect(answerNote({ reservedAnswer }, t)).toBe("Réponse requise : Véhicules, Voiture ou Vélo ou Moto")
   })
 })

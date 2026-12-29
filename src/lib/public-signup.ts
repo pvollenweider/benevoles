@@ -248,14 +248,6 @@ export function proposedShiftState(
   return shift.status === "full" ? "waitlist" : "offer"
 }
 
-/** The hint under the birth date field: the shifts with a minimum age, and the minors' protection. */
-export function birthDateHint(ageGated: { label: string; minAge: number | null }[], minorsProtected: boolean): string {
-  const shifts = ageGated.map((s) => `${s.label} (${s.minAge} ans min.)`).join(", ")
-  if (shifts && minorsProtected) return `Requise : ${shifts} ; cet événement protège aussi les moins de 18 ans (pauses et charge).`
-  if (minorsProtected) return "Requise : cet événement protège les moins de 18 ans (pauses et charge)."
-  return `Requis : ${shifts}`
-}
-
 /**
  * The token the device remembers as this event's session, after one registration was withdrawn.
  * The session is one registration's token: when that very registration goes, its token is dead

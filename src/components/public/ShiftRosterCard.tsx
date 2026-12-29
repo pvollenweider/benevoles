@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { flushSync } from "react-dom"
+import { useTranslations } from "next-intl"
 import { useRegistrantWord } from "@/components/public/RegistrantWordContext"
 import { useRef, useState } from "react"
 import { fmtRange } from "@/lib/gantt-utils"
@@ -12,7 +13,7 @@ import {
   ROSTER_NOTICE_VERSION, rosterEventHref, savedVisibility, type RosterAction, type RosterViewerState, type RosterVisibility, type ShiftRosterEntry,
 } from "@/lib/shift-roster"
 import {
-  ROSTER_CHOICE_MISSING, ROSTER_DOC_LINKS, ROSTER_EMPTY_TEXT, ROSTER_FAILURE_TEXT, rosterMinorText, ROSTER_NOBODY_TEXT,
+  ROSTER_CHOICE_MISSING, ROSTER_DOC_LINKS, ROSTER_EMPTY_TEXT, ROSTER_FAILURE_TEXT, ROSTER_NOBODY_TEXT,
   ROSTER_PENDING_TEXT, ROSTER_SAVE_LABEL, ROSTER_SEE_OTHERS_LABEL, ROSTER_UNCHANGED_TEXT, ROSTER_WIDEN_LABEL, ROSTER_WIDEN_TEXT,
   rosterDoneText, rosterOthersText,
 } from "@/lib/shift-roster-text"
@@ -59,6 +60,7 @@ export default function ShiftRosterCard({ token, data, beginChange, eventPageUrl
   /** The event's public page, while published: the link to the other shifts. */
   eventPageUrl?: string | null
 }) {
+  const t = useTranslations("signupFields")
   const word = useRegistrantWord()
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState("")
@@ -161,7 +163,7 @@ export default function ShiftRosterCard({ token, data, beginChange, eventPageUrl
 
       <div className="border-t border-gray-100 pt-3 space-y-2">
         {data.state === "minor" ? (
-          <p className="text-sm text-gray-700">{rosterMinorText(word)}</p>
+          <p className="text-sm text-gray-700">{t("visibility.minor", { word })}</p>
         ) : (
           <form ref={group} onSubmit={save} noValidate className="space-y-2">
             {data.state === "pending" && <p className="text-sm text-gray-900">{ROSTER_PENDING_TEXT}</p>}

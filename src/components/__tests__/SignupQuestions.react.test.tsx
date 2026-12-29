@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, within, fireEvent, cleanup } from "@testing-library/react"
+import { render, screen, within, fireEvent, cleanup } from "@/i18n/testing-render"
 
 import SignupQuestions from "../public/SignupQuestions"
 

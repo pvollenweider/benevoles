@@ -67,11 +67,6 @@ export function numberRangeText(q: { minValue?: number | null; maxValue?: number
   return min === 0 ? `${max} au plus` : `de ${min} à ${max}`
 }
 
-/** The hint under a number field, for volunteers: « Un nombre entier, de 1 à 10. » */
-export function numberHint(q: { minValue?: number | null; maxValue?: number | null }): string {
-  return `Un nombre entier, ${numberRangeText(q)}.`
-}
-
 /**
  * A typed number: its value, null when empty, NaN when not a whole number. Spaces are ignored
  * (« 1 000 »); a sign is read so that « -2 » is refused for its value, not its spelling.

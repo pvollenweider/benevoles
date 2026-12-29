@@ -4,7 +4,8 @@ import { conflictingShiftIds, type SignupShift } from "../public-signup"
 import { addConflictMessage, allowedOverlapMarks, chosenOverlapMessage, overlappingShiftIds, type ShiftRef } from "../registrations-list"
 import { mergeConflicts, type MemberMergeInput, type ShiftMeta } from "../member-merge"
 import { findCandidates, type EventShiftRef } from "../open-shifts"
-import { gapAfter, gapLabel, hasOverlap, recapShifts, type RecapShiftInput } from "../signup-recap"
+import { gapAfter, hasOverlap, recapShifts, type RecapShiftInput } from "../signup-recap"
+import { gapText } from "../signup-form-texts"
 import { copiedShift } from "../event-duplicate"
 import { describeChanges } from "../event-log-narrative"
 import { textsOf } from "@/i18n/testing"
@@ -144,7 +145,7 @@ describe("sign-up recap (signup-recap)", () => {
     const rows = recapShifts([input("buvette", "10:00", "14:00"), input("secours", "09:00", "17:00", true)])
     const gap = gapAfter(rows, 0)
     expect(gap).toEqual({ kind: "parallel", minutes: 240 })
-    expect(gapLabel(gap!)).toBe("En même temps que le créneau suivant pendant 4 h : c'est possible, l'un des deux postes se cumule avec un autre créneau.")
+    expect(gapText(gap!, textsOf("signupForm"))).toBe("En même temps que le créneau suivant pendant 4 h : c'est possible, l'un des deux postes se cumule avec un autre créneau.")
     expect(hasOverlap(rows)).toBe(false)
   })
 

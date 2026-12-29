@@ -3,9 +3,7 @@
 
 import { crossesMidnight, fmtRange, toMin, toMinEnd } from "./gantt-utils"
 import { shiftsOverlap } from "./utils"
-import { answerConditionMention } from "./role-answer"
 import { shiftsClash } from "./shift-overlap"
-import { unionLength } from "./interval-union"
 
 /**
  * The recap shown before « Confirmer mon inscription » (#373): each selected shift with its day
@@ -44,8 +42,6 @@ export type RecapShift = {
   /** A request for the organizer to accept, not a place (#484). Never true with `waitlist`. */
   request: boolean
   minAge: number | null
-  /** « Réponse requise : Permis de conduire, Oui » (#962), or null. */
-  answerMention: string | null
   /** The shift's day and hours as given, for the overlap rule (src/lib/shift-overlap.ts). */
   date: string
   startTime: string
@@ -99,7 +95,6 @@ export function recapShifts(shifts: RecapShiftInput[]): RecapShift[] {
         waitlist: isWaitlistShift(s),
         request: !isWaitlistShift(s) && (s.requiresApproval ?? false),
         minAge: s.minAge,
-        answerMention: s.reservedAnswer ? answerConditionMention(s.reservedAnswer.questionLabel, s.reservedAnswer.answers) : null,
         date: s.date,
         startTime: s.startTime,
         endTime: s.endTime,
@@ -126,17 +121,6 @@ export function gapAfter(sorted: RecapShift[], i: number, eventOverlapsAllowed =
   // A night between them isn't a « pause »: the next shift starts on a later calendar day.
   if (Math.floor(b.startAbs / DAY) > Math.floor((a.endAbs - 1) / DAY)) return { kind: "other_day" }
   return { kind: "break", minutes: gap }
-}
-
-export function gapLabel(g: Gap): string | null {
-  switch (g.kind) {
-    case "overlap": return `Ces deux créneaux se chevauchent de ${fmtDuration(g.minutes)} : garde celui que tu préfères.`
-    case "allowed_overlap": return `En même temps que le créneau suivant pendant ${fmtDuration(g.minutes)}.`
-    case "parallel": return `En même temps que le créneau suivant pendant ${fmtDuration(g.minutes)} : c'est possible, l'un des deux postes se cumule avec un autre créneau.`
-    case "back_to_back": return "Enchaîné avec le suivant, sans pause."
-    case "break": return `Pause de ${fmtDuration(g.minutes)} avant le suivant.`
-    case "other_day": return null
-  }
 }
 
 /**
@@ -188,42 +172,4 @@ export function allowedOverlapNotices(sorted: RecapShift[], held: RecapHeldShift
     }
   }
   return out
-}
-
-/**
- * What the volunteer is asked to do about allowed overlaps (#1467), said once in the block however
- * many overlaps there are: a recap that repeats it per pair is not read.
- */
-export const allowedOverlapAdvice = (team: string) => `Tu peux quand même t'inscrire. Vérifie que tu peux faire les deux. Si quelqu'un te remplace, préviens ${team}.`
-
-/** One allowed overlap as a short fact (#1467), naming the shifts, without the advice. */
-export function allowedOverlapFact(n: AllowedOverlapNotice): string {
-  const during = `pendant ${fmtDuration(n.minutes)}`
-  if (n.kind === "held") return `Un de ces créneaux a lieu en même temps que ton créneau « ${n.label} » ${during}.`
-  const [a, b] = n.names
-  return a === b
-    ? `Deux créneaux « ${a} » ont lieu en même temps ${during}.`
-    : `« ${a} » et « ${b} » ont lieu en même temps ${during}.`
-}
-
-/** The personal data the form will send, worded for the volunteer. */
-export function personalDataLines(opts: { requirePhone: boolean; phoneGiven: boolean; needsBirthDate: boolean; commentGiven: boolean; answeredQuestions?: string[] }): string[] {
-  const lines = ["prénom et nom", "adresse email"]
-  if (opts.requirePhone || opts.phoneGiven) lines.push("numéro de téléphone")
-  if (opts.needsBirthDate) lines.push("date de naissance (créneau avec âge minimum)")
-  if (opts.commentGiven) lines.push("ton commentaire")
-  // Custom questions answered (#483), by their label.
-  for (const q of opts.answeredQuestions ?? []) lines.push(`ta réponse à « ${q} »`)
-  return lines
-}
-
-/** « 2 créneaux, 5 h au total »: time on two shifts at once (a cumulable role, #986) counts once. */
-/** The recap's heading (#1596): when the volunteer already holds shifts, it lists only the ones being added and says so. */
-export function recapHeading(holdsShifts: boolean): string {
-  return holdsShifts ? "Créneaux que tu ajoutes" : "Tes créneaux"
-}
-
-export function totalLabel(sorted: RecapShift[]): string {
-  const minutes = unionLength(sorted.map((s) => ({ start: s.startAbs, end: s.endAbs })))
-  return `${sorted.length} créneau${sorted.length > 1 ? "x" : ""}, ${fmtDuration(minutes)} au total`
 }
