@@ -78,6 +78,7 @@ Deux pages : `/my/[token]` (un événement) et `/mes-inscriptions/[token]` (tout
 - Fait : « Les mots de l'équipe » (`team-notes.json`). La route nomme ses refus par un code (`empty`, `too_long`, `closed`, `gone`) ; pour un autre, la carte montre la phrase du serveur, marquée `lang="fr"`. Les textes de l'organisateur restent dans `team-notes-copy.ts`.
 - Fait : « Qui est inscrit » (`shift-roster.json`). La route nomme ses refus par un code (`closed`, `minor`). Les textes de l'organisateur et la mémoire des anciens consentements restent dans `shift-roster-text.ts`.
 - Fait : « Échanger un créneau » (`shift-swaps.json`). Les raisons d'un échange impossible ou refusé restent des phrases du serveur, marquées en français : les emails et l'écran des organisateurs les partagent.
+- Fait : « Ton lien personnel », « Retrouver toutes mes inscriptions » et « Mes disponibilités » (`my-page.json`). Les réponses neutres des routes restent des phrases du serveur, marquées en français. Reste sur cette page : les tâches, « Mes limites » et les phrases de la page elle-même.
 - Reste pour les activités régulières : le rythme (« chaque mardi », `describeWeekdays`) et les dates, encore en français, et les phrases venues d'autres fichiers (position en liste d'attente, « Hors bénévolat »).
 - Reste : tout le reste de `/my/[token]` et les parties communes, dont les noms des contacts à prévenir (`cancelContacts`).
 

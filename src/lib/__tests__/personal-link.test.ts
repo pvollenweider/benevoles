@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest"
-import { lastLinkEmailLabel, LINK_REQUEST_LIMIT, LINK_REQUEST_RESPONSE, LINK_RESENT_RESPONSE, PERSONAL_LINK_DOC_LINKS, PERSONAL_LINK_NOTICE, showsLostLinkEntry } from "../personal-link"
+import { lastLinkEmailMoment, LINK_REQUEST_LIMIT, LINK_REQUEST_RESPONSE, LINK_RESENT_RESPONSE, PERSONAL_LINK_DOC_LINKS, showsLostLinkEntry } from "../personal-link"
+import frMyPage from "../../../messages/fr/my-page.json"
 import frLinkRequest from "../../../messages/fr/link-request.json"
 import { readDocUnits } from "../doc-units"
 import { renderDocUnit } from "../public-content"
@@ -7,14 +8,14 @@ import { renderDocUnit } from "../public-content"
 // The personal link explained (#376).
 describe("personal link copy", () => {
   it("dates the last email in the organization's time zone, nothing when unknown", () => {
-    expect(lastLinkEmailLabel("2026-07-04T08:30:00Z", "Europe/Zurich")).toBe("Dernier email contenant ce lien : samedi 4 juillet à 10:30.")
-    expect(lastLinkEmailLabel(null, "Europe/Zurich")).toBeNull()
-    expect(lastLinkEmailLabel("nope", "Europe/Zurich")).toBeNull()
+    expect(lastLinkEmailMoment("2026-07-04T08:30:00Z", "Europe/Zurich")).toBe("samedi 4 juillet à 10:30")
+    expect(lastLinkEmailMoment(null, "Europe/Zurich")).toBeNull()
+    expect(lastLinkEmailMoment("nope", "Europe/Zurich")).toBeNull()
   })
 
   it("never confirms whether an address is registered, and says the link is private", () => {
     expect(LINK_REQUEST_RESPONSE).toMatch(/^Demande enregistrée\. Si une inscription existe/)
-    expect(PERSONAL_LINK_NOTICE).toBe("Ce lien personnel permet de voir, modifier et annuler tes inscriptions.")
+    expect(frMyPage.link.text).toBe("Ce lien personnel permet de voir, modifier et annuler tes inscriptions.")
     expect(LINK_REQUEST_LIMIT).toBe(3)
   })
 })
