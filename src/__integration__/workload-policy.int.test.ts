@@ -1,3 +1,6 @@
+import { textsOf } from "@/i18n/testing"
+import { workloadFactText } from "@/lib/workload-texts"
+import type { WorkloadFact } from "@/lib/workload-view"
 import { describe, it, expect, vi, beforeAll, afterAll } from "vitest"
 
 /**
@@ -394,7 +397,8 @@ describe.skipIf(!url)("workload protection on Postgres (#1171)", () => {
       await prisma.registration.update({ where: { id: gone.id }, data: { status: "cancelled" } })
       const res = await personalPage(new Request(`http://localhost/api/public/registrations/${token}`, { headers: { "x-forwarded-for": `${tag}-ip-${ip++}` } }), { params: Promise.resolve({ token }) })
       expect(res.status).toBe(200)
-      expect((await res.json()).workload).toEqual([expect.stringContaining("ces deux missions laissent 6 h entre elles, de 10 h à 16 h")])
+      const { workloadFacts } = await res.json()
+      expect(workloadFacts.map((f: WorkloadFact) => workloadFactText(f, textsOf("workload")))).toEqual([expect.stringContaining("ces deux missions laissent 6 h entre elles, de 10 h à 16 h")])
       const items = await loadAttention(getOrgClient(orgId), orgId, NOW, { eventId: e.id })
       expect(items.find((i) => i.id === `workload:${e.id}`)).toMatchObject({ severity: "high" })
     })

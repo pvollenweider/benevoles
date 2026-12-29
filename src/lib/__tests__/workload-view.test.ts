@@ -34,7 +34,7 @@ describe("workloadNotices", () => {
   })
 
   it("says an unreadable protection once", () => {
-    expect(workloadNotices([day], { kind: "incomplete" })).toEqual([{ key: "incomplete", text: WORKLOAD_POLICY_INCOMPLETE, shiftIds: ["day"] }])
+    expect(workloadNotices([day], { kind: "incomplete" })).toEqual([{ key: "incomplete", text: WORKLOAD_POLICY_INCOMPLETE, fact: { kind: "incomplete" }, shiftIds: ["day"] }])
     expect(workloadByPerson([{ volunteerId: "v", status: "active", shift: day }], { kind: "incomplete" }).size).toBe(0)
   })
 })

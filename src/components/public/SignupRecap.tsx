@@ -10,6 +10,7 @@ import { allowedOverlapText, gapText, sharedDataText, totalText } from "@/lib/si
 import { allowedOverlapNotices, gapAfter, hasOverlap, recapShifts, type RecapHeldShift, type RecapShiftInput } from "@/lib/signup-recap"
 import type { ShiftInfo } from "@/lib/shift-info"
 import type { WorkloadShift } from "@/lib/workload"
+import { workloadFactText } from "@/lib/workload-texts"
 import { blocksWorkload, recapWorkloadNotices, workloadNeedsBirthDate, type WorkloadMode } from "@/lib/workload-view"
 
 type Props = {
@@ -41,6 +42,7 @@ type Props = {
 export default function SignupRecap({ shifts, requirePhone, phoneGiven, commentGiven, answeredQuestions = [], heldShifts = [], timeZone, workload: mode = { kind: "warnings", timeZone }, birthDate, variant, eventOverlapsAllowed = false }: Props) {
   const t = useTranslations("signupForm")
   const tSchedule = useTranslations("eventSchedule")
+  const tWorkload = useTranslations("workload")
   const team = useTeamName()
   const rows = recapShifts(shifts)
   const heading = t(heldShifts.length > 0 ? "recap.added" : "recap.yours")
@@ -90,7 +92,7 @@ export default function SignupRecap({ shifts, requirePhone, phoneGiven, commentG
         <div className={`${dense ? "mx-4 mb-2" : ""} rounded-lg bg-red-50 border border-red-300 px-3 py-2 text-xs text-red-800`}>
           <p className="font-semibold">{t("recap.tooMuch.title")}</p>
           <ul role="list" className="mt-1 space-y-0.5">
-            {workload.map((w) => <li key={w.key}>{w.text}</li>)}
+            {workload.map((w) => <li key={w.key}>{workloadFactText(w.fact, tWorkload)}</li>)}
           </ul>
           <p className="mt-1">{t("recap.tooMuch.advice")}</p>
         </div>
@@ -98,7 +100,7 @@ export default function SignupRecap({ shifts, requirePhone, phoneGiven, commentG
         <div className={`${dense ? "mx-4 mb-2" : ""} rounded-lg bg-amber-50 border border-amber-300 px-3 py-2 text-xs text-amber-950`}>
           <p className="font-semibold">{t("recap.busyDay.title")}</p>
           <ul role="list" className="mt-1 space-y-0.5">
-            {workload.map((w) => <li key={w.key}>{w.text}</li>)}
+            {workload.map((w) => <li key={w.key}>{workloadFactText(w.fact, tWorkload)}</li>)}
           </ul>
           <p className="mt-1">{t("recap.busyDay.advice")}</p>
         </div>

@@ -32,7 +32,7 @@ type Props = {
   answers: { label: string; text: string }[]
   /** Workload warnings (#465) of this volunteer. */
   /** The person's workload notices (#465 warnings, or #1171 protection findings when `workloadBlocks`). */
-  workload: WorkloadNotice[]
+  workload: Omit<WorkloadNotice, "fact">[]
   /** The event's protection is on (#1171): the notices are limits the event enforces, not warnings. */
   workloadBlocks?: boolean
   /** The other shift of an overlap the rule lets through (#986, #1467), same wording for both causes. */

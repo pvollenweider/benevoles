@@ -4,7 +4,7 @@
 import { registrantWordOf } from "@/lib/registrant-word"
 import { NextResponse } from "next/server"
 import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
-import { blocksWorkload, workloadModeOf, workloadNotices, type WorkloadMode } from "@/lib/workload-view"
+import { blocksWorkload, workloadModeOf, workloadNotices, type WorkloadFact, type WorkloadMode } from "@/lib/workload-view"
 import { orgTimeZone } from "@/lib/time-zone"
 import { prisma } from "@/lib/prisma"
 import { ORG_LIFECYCLE_SELECT, orgLinksOpen } from "@/lib/org-lifecycle"
@@ -36,11 +36,11 @@ import { pageSeries } from "@/lib/registration-series-page"
 const tooManyAttempts = () => tooManyRequestsResponse()
 
 /** The personal page's workload notices (#1171): protected events only, committed missions only. */
-async function personalWorkload(regs: { status: string; shift: { id: string; date: Date; startTime: string; endTime: string; status: string; placeId?: string | null } }[], mode: WorkloadMode, eventId: string, volunteerId: string): Promise<string[]> {
+async function personalWorkload(regs: { status: string; shift: { id: string; date: Date; startTime: string; endTime: string; status: string; placeId?: string | null } }[], mode: WorkloadMode, eventId: string, volunteerId: string): Promise<WorkloadFact[]> {
   if (!blocksWorkload(mode)) return []
   const held = regs.filter((r) => (r.status === "active" || r.status === "requested") && r.shift.status !== "cancelled").map((r) => r.shift)
   // The places' names for the travel messages, the person's birth date and own limits (#1171, lot 2).
-  return workloadNotices(await withPlaceNames(prisma, held), mode, await readWorkloadPerson(prisma, eventId, volunteerId)).map((n) => n.text)
+  return workloadNotices(await withPlaceNames(prisma, held), mode, await readWorkloadPerson(prisma, eventId, volunteerId)).map((n) => n.fact)
 }
 
 async function personalAbsence(regs: { status: string; shift: { date: Date } }[], volunteerId: string, today: string, organizationName: string): Promise<SignupAbsence | null> {
@@ -174,7 +174,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
     // Workload protection (#1171): the limits the person's own programme no longer respects (left
     // by a cancellation, say), from their confirmed places and pending requests. Their own data,
     // behind their link; nothing for an event without protection.
-    workload: await personalWorkload(allRegistrations, workloadModeOf(event, timeZone), registration.eventId, registration.volunteerId),
+    workloadFacts: await personalWorkload(allRegistrations, workloadModeOf(event, timeZone), registration.eventId, registration.volunteerId),
     // The calendar subscription of this link (#961): a read-only address of its own, never the link.
     calendarFeed: feedKey ? calendarFeedUrls(baseUrl, calendarFeedToken(registration.id, registration.editTokenHash, feedKey)) : null,
     // The newest email carrying the link, across the volunteer's registrations on this event (#376).

@@ -8,6 +8,7 @@ import frCalendar from "../../messages/fr/calendar.json"
 import frCommon from "../../messages/fr/common.json"
 import frEmails from "../../messages/fr/emails.json"
 import frEventPage from "../../messages/fr/event-page.json"
+import frWorkload from "../../messages/fr/workload.json"
 import frRhythm from "../../messages/fr/rhythm.json"
 import frSignupAbsence from "../../messages/fr/signup-absence.json"
 import frSignupErrors from "../../messages/fr/signup-errors.json"
@@ -58,6 +59,7 @@ const fr = {
   emails: frEmails,
   eventPage: frEventPage,
   rhythm: frRhythm,
+  workload: frWorkload,
   signupAbsence: frSignupAbsence,
   signupErrors: frSignupErrors,
   signupFields: frSignupFields,

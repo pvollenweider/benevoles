@@ -1,0 +1,41 @@
+{
+  "incomplete": "La protection des pauses et de la charge de cet événement est incomplète : aucune nouvelle inscription n'est possible tant qu'elle n'est pas complétée.",
+  "warning": {
+    "continuous": "{day} : {duration} d''affilée, de {start} à {end}, sans pause d''au moins {minutes} minutes.",
+    "daily": "{day} : {duration} de créneaux dans la journée."
+  },
+  "finding": {
+    "continuous": "Journée de service du {day} : {duration} de missions d''affilée, de {start} à {end}, sans vraie pause. {limitSentence}",
+    "idle": "Journée de service du {day} : ces deux missions laissent {duration} entre elles, de {start} à {end}. La limite de cet événement est de {limit}{meal, select, yes {, pause repas comprise} other {}}.",
+    "places": "Journée de service du {day} : deux missions en même temps à deux lieux différents, « {first} » et « {second} », de {start} à {end}. Une personne ne peut pas être à deux endroits à la fois.",
+    "travel": "Journée de service du {day} : seulement {duration} entre une mission à « {first} » qui finit à {firstEnd} et une mission à « {second} » qui commence à {secondStart}. Cet événement demande {limit} entre deux lieux différents.",
+    "travelNone": "Journée de service du {day} : aucun temps entre une mission à « {first} » qui finit à {firstEnd} et une mission à « {second} » qui commence à {secondStart}. Cet événement demande {limit} entre deux lieux différents.",
+    "meal": "Journée de service du {day} : pas de pause repas de {limit} entre {start} et {end} (au plus {duration} sans mission dans cette plage). Cet événement demande {limit} de repas dans cette plage, ou une mission où le repas sur le pouce est possible.",
+    "mealNone": "Journée de service du {day} : pas de pause repas de {limit} entre {start} et {end} (aucun moment sans mission dans cette plage). Cet événement demande {limit} de repas dans cette plage, ou une mission où le repas sur le pouce est possible.",
+    "rest": "Journée de service du {day} : seulement {duration} de repos avant la journée suivante, de {start} à {end}. {limitSentence}",
+    "daily": "Journée de service du {day} : {duration} de missions. {limitSentence}",
+    "event": "Sur tout l''événement : {duration} de missions. {limitSentence}",
+    "offday": "Du {from} au {to} : seulement {count, plural, =1 {# jour} other {# jours}} sans mission. {ask}",
+    "offdayWindow": "Du {from} au {to} : seulement {count, plural, =1 {# jour} other {# jours}} sans mission sur {window, plural, =1 {# journée} other {# journées}} de service d''affilée. {ask}",
+    "offdayNone": "Du {from} au {to} : {days, plural, =1 {# journée} other {# journées}} de service d''affilée, toutes avec une mission. {ask}"
+  },
+  "limit": {
+    "event": "La limite de cet événement est de {limit}.",
+    "minor": "La limite de cet événement pour les moins de 18 ans est de {limit}.",
+    "personal": "La limite personnelle de cette personne est de {limit}."
+  },
+  "dailyLimit": {
+    "event": "La limite de cet événement est de {limit} par journée de service.",
+    "minor": "La limite de cet événement pour les moins de 18 ans est de {limit} par journée de service.",
+    "personal": "La limite personnelle de cette personne est de {limit} par journée de service."
+  },
+  "restLimit": {
+    "event": "Le repos minimum de cet événement est de {limit}.",
+    "minor": "Le repos minimum de cet événement pour les moins de 18 ans est de {limit}.",
+    "personal": "Le repos minimum personnel de cette personne est de {limit}."
+  },
+  "offdayAsk": "Cet événement demande au moins {count, plural, =1 {# jour} other {# jours}} sans mission.",
+  "offdayAskWindow": "Cet événement demande au moins {count, plural, =1 {# jour} other {# jours}} sans mission sur {window, plural, =1 {# journée} other {# journées}} de service.",
+  "place": "un lieu",
+  "otherPlace": "un autre lieu"
+}
