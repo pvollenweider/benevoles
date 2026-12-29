@@ -7,12 +7,14 @@ import { useLocale, useTranslations } from "next-intl"
 import { frenchLang } from "@/i18n/locales"
 import { fmt } from "@/lib/gantt-utils"
 import { answerNote } from "@/lib/public-timeline"
+import { withdrawWhen } from "@/lib/withdraw-texts"
 
 /** What a selected-shift row shows of a shift. */
 export type ShiftRowShift = {
   id: string
   roleName: string
   label: string
+  date: string
   startTime: string
   endTime: string
   status: string
@@ -59,6 +61,7 @@ type Props = {
  */
 export default function ShiftRow({ shift: s, compact = false, registered: isReg, status = "active", cancellable = true, personalHref, newTab = false, selected, onCancel, onRemove, notice }: Props) {
   const t = useTranslations("eventSchedule")
+  const tWithdraw = useTranslations("withdrawal")
   // What the organisation wrote is French, whatever the page's language.
   const ownLang = frenchLang(useLocale())
   const isWaitlistPending = !isReg && s.status === "full" && (s.waitlistEnabled ?? false)
@@ -104,7 +107,7 @@ export default function ShiftRow({ shift: s, compact = false, registered: isReg,
           data-withdraw-trigger={s.id}
           onClick={(e) => onCancel(e.currentTarget as HTMLButtonElement)}
           className="-mt-0.5 -mr-1 min-h-6 min-w-6 inline-flex items-center justify-center rounded-md text-sm leading-none flex-shrink-0 text-green-800 hover:text-red-700 hover:bg-green-100 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-700"
-          aria-label={t(`row.withdraw.${status === "requested" || status === "waiting" || status === "offered" ? status : "active"}`, { shift: name })}
+          aria-label={t(`row.withdraw.${status === "requested" || status === "waiting" || status === "offered" ? status : "active"}`, { shift: name, ...withdrawWhen(s, tWithdraw) })}
         ><span aria-hidden="true">✕</span></button>
       ) : (
         <button

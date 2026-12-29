@@ -65,13 +65,13 @@ function stubFetch(del: () => Promise<unknown>) {
 async function renderPage(del: () => Promise<unknown> = () => Promise.resolve(json({ success: true }))) {
   const calls = stubFetch(del)
   render(<EventPageClient orgSlug="org" eventSlug="fete" />)
-  await screen.findAllByRole("button", { name: "Annuler le créneau Bar" })
+  await screen.findAllByRole("button", { name: "Annuler le créneau Bar, samedi 6 juillet 2030, de 10h à 12h" })
   return calls
 }
 
 // Both lists (mobile card and desktop sidebar) are in the DOM; jsdom applies no CSS. The first one.
-const barX = () => screen.getAllByRole("button", { name: "Annuler le créneau Bar" })[0]
-const accueilX = () => screen.getAllByRole("button", { name: "Quitter la liste d'attente du créneau Accueil" })[0]
+const barX = () => screen.getAllByRole("button", { name: "Annuler le créneau Bar, samedi 6 juillet 2030, de 10h à 12h" })[0]
+const accueilX = () => screen.getAllByRole("button", { name: "Quitter la liste d'attente du créneau Accueil, samedi 6 juillet 2030, de 14h à 16h" })[0]
 const keep = () => screen.getByRole("button", { name: "Non, garder" })
 const notice = () => document.getElementById("action-notice")!
 
@@ -98,7 +98,7 @@ describe("EventPageClient — withdrawing a held shift", () => {
     const dialog = open(barX())
     expect(dialog).toHaveAttribute("aria-modal", "true")
     expect(dialog).toHaveAccessibleName("Confirmer l'annulation ?")
-    expect(dialog).toHaveAccessibleDescription("Tu veux annuler le créneau Bar ?")
+    expect(dialog).toHaveAccessibleDescription("Tu veux annuler le créneau Bar du samedi 6 juillet 2030, de 10h à 12h ?")
     expect(keep()).toHaveFocus()
   })
 
@@ -196,7 +196,7 @@ describe("EventPageClient — withdrawing a held shift", () => {
     open(barX())
     confirm()
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
-    expect(screen.queryAllByRole("button", { name: "Annuler le créneau Bar" })).toHaveLength(0)
+    expect(screen.queryAllByRole("button", { name: "Annuler le créneau Bar, samedi 6 juillet 2030, de 10h à 12h" })).toHaveLength(0)
     expect(accueilX()).toHaveFocus()
     await waitFor(() => expect(notice()).toHaveTextContent("Créneau annulé : Bar, samedi 6 juillet 2030, de 10h à 12h."))
     // The bar is offered again.

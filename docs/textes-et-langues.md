@@ -71,7 +71,7 @@ Deux pages : `/my/[token]` (un événement) et `/mes-inscriptions/[token]` (tout
 - Fait : la page `/mes-inscriptions/[token]` elle-même et son lien qui ne fonctionne plus (`org-page.json`). Ses parties communes avec `/my/[token]` restent à convertir : le calendrier, la demande de lien perdu. Les phrases préparées par le serveur aussi : état d'une inscription, portée du lien, réponse au renouvellement.
 - Fait : « Tes absences » (`absence.json`, choisie dans `src/lib/absence-texts.ts`). L'écran de l'organisateur et le serveur gardent leurs phrases ; un test vérifie qu'elles disent la même chose. Reste : le rappel d'une absence dans les emails et sur la page de confirmation (`signupAbsenceParagraphs`).
 - Reste pour les activités régulières : le rythme (« chaque mardi », `describeWeekdays`) et les dates, encore en français, et les phrases venues d'autres fichiers (position en liste d'attente, « Hors bénévolat »).
-- Reste : tout le reste de `/my/[token]` et les parties communes, dont les noms des contacts à prévenir (`cancelContacts`) et l'heure en mots passée à l'annulation (`spokenTimeRange`).
+- Reste : tout le reste de `/my/[token]` et les parties communes, dont les noms des contacts à prévenir (`cancelContacts`).
 
 ## Reste à convertir dans les emails aux bénévoles
 

@@ -59,7 +59,7 @@ const db = {
   deliveryOutcome: { findMany: mocks.findMany, findFirst: mocks.findFirst, create: mocks.create },
 } as unknown as PrismaClient
 
-const analyze = async (name: string) => analyzeBounceDsn(await parseBounceDsn(fixture(name)), { host: HOST, secret: SECRET, db })
+const analyze = async (name: string) => analyzeBounceDsn(await parseBounceDsn(fixture(name)), { host: HOST, secret: SECRET, db, now: LEGACY_NOW })
 
 /** A parsed direct-send DSN; the real-shaped Outlook fixture covers the parsing side. */
 const directParsed = (over: Partial<ParsedBounce> = {}): ParsedBounce => ({
@@ -71,7 +71,7 @@ const directParsed = (over: Partial<ParsedBounce> = {}): ParsedBounce => ({
   ],
   ...over,
 })
-const analyzeDirect = (over: Partial<ParsedBounce> = {}) => analyzeBounceDsn(directParsed(over), { host: HOST, secret: SECRET, db })
+const analyzeDirect = (over: Partial<ParsedBounce> = {}) => analyzeBounceDsn(directParsed(over), { host: HOST, secret: SECRET, db, now: LEGACY_NOW })
 
 /** A DSN whose original Message-ID is not one of this deployment's two forms (a pre-fix send). */
 const legacyParsed = (over: Partial<ParsedBounce> = {}): ParsedBounce =>

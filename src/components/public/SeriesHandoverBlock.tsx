@@ -194,7 +194,7 @@ export default function SeriesHandoverBlock({ token, series, slotHint, otherOpen
               : t("handover.open", { email: pending.recipientEmail, day: absenceDay(pending.expiresDay, new Date().toISOString().slice(0, 10)) })}
           </p>
           <button type="button" onClick={withdraw} aria-disabled={busy || undefined} className={`${button} w-full sm:w-auto border border-gray-300 bg-white text-gray-800 hover:bg-gray-50`}>
-            {t("handover.withdraw", { email: pending.recipientEmail })}
+            {t("handover.withdraw", { email: pending.recipientEmail })}<span className="sr-only">{slotHint}</span>
           </button>
         </div>
       ) : (

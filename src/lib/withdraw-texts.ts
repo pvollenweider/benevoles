@@ -17,12 +17,17 @@ export type WithdrawKind = "active" | "requested" | "waiting" | "offered"
 export const withdrawKind = (status: string): WithdrawKind =>
   status === "requested" || status === "waiting" || status === "offered" ? status : "active"
 
+/** « samedi 4 juillet » and « de 10h à 12h », « de 22h à 2h le lendemain »: which shift is left, in every sentence. */
+export function withdrawWhen(s: { date: string; startTime: string; endTime: string }, t: WithdrawTexts): { day: string; time: string } {
+  const { nextDay, ...hours } = shiftHours(s.startTime, s.endTime)
+  return { day: shiftDayInSentence(s.date), time: t(nextDay ? "hoursNextDay" : "hours", hours) }
+}
+
 type WithdrawnShift = { label: string; date: string; startTime: string; endTime: string }
 
 /** The page status after a withdrawal; the event is named when the page lists several of them (#1429). */
 export function withdrawDoneText(status: string, s: WithdrawnShift, t: WithdrawTexts, event?: string): string {
-  const { start, end } = shiftHours(s.startTime, s.endTime)
-  const values = { shift: s.label, day: shiftDayInSentence(s.date), start, end }
+  const values = { shift: s.label, ...withdrawWhen(s, t) }
   const kind = withdrawKind(status)
   return event ? t(`${kind}.doneForEvent`, { ...values, event }) : t(`${kind}.done`, values)
 }

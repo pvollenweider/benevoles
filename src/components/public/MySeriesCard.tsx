@@ -13,7 +13,7 @@ import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import type { CancelContact } from "@/lib/cancel-deadline"
 import { seriesDay, seriesUntil, type PageSeries, type PageSeriesDate } from "@/lib/registration-series-copy"
 import {
-  seriesDateStateText, seriesReminderDoneText, seriesReminderHelpText, seriesSlotText, seriesStopSentence, seriesSummaryText, seriesTitleText,
+  seriesDateStateText, seriesHoursText, seriesReminderDoneText, seriesReminderHelpText, seriesSlotText, seriesStopSentence, seriesSummaryText, seriesTitleText,
 } from "@/lib/series-texts"
 
 /**
@@ -208,7 +208,7 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
   return (
     <article id={`series-card-${series.id}`} aria-labelledby={titleId} className="bg-white rounded-xl border border-gray-200 p-4 space-y-3">
       <div>
-        <h3 id={titleId} tabIndex={-1} className="font-medium text-gray-900 text-sm focus:outline-none">{seriesTitleText(series.pattern, series.roleName, t)}</h3>
+        <h3 id={titleId} tabIndex={-1} className="font-medium text-gray-900 text-sm focus:outline-none">{seriesTitleText(series.pattern, series.roleName, t)}<span className="sr-only">, {seriesHoursText(series, t)}</span></h3>
         <p className="text-xs text-gray-700 mt-0.5">{t("until", { hours: fmtRange(series.startTime, series.endTime), day: seriesUntil(series.untilDay) })}</p>
         {next && <p className="text-xs text-gray-700">{t("next", { day: seriesDay(next.day) })}</p>}
         {summary && <p className="text-xs text-gray-900 mt-1">{summary}</p>}

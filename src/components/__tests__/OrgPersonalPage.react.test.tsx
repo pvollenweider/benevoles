@@ -74,10 +74,10 @@ describe("OrgPersonalPage", () => {
 
   it("puts the list dates in h3, keeps the next card's date a paragraph, and adds the year when it differs", () => {
     render(<OrgPersonalPage token="tok" data={base} />)
-    const dates = screen.getAllByRole("heading", { level: 3, name: /Vendredi 2 mai 2031/ })
+    const dates = screen.getAllByRole("heading", { level: 3, name: "Vendredi 2 mai 2031, de 10h à 12h" })
     expect(dates).toHaveLength(1)
     // The next-shift preview keeps <p>: the same date is there, but not as a heading.
-    expect(screen.getAllByText("Vendredi 2 mai 2031")).toHaveLength(2)
+    expect(screen.getAllByText(/^Vendredi 2 mai 2031/)).toHaveLength(2)
   })
 
   it("tells the person which place is held outside volunteering (#1929), and says nothing otherwise", () => {
@@ -117,6 +117,18 @@ describe("OrgPersonalPage", () => {
     fireEvent.click(screen.getByRole("button", { name: /Annuler le créneau Bar.*Fête/ }))
     const dialog = screen.getByRole("alertdialog", { name: "Confirmer l'annulation ?" })
     expect(dialog).toHaveTextContent("Tu veux annuler le créneau Bar du vendredi 2 mai 2031, de 10h à 12h, pour Fête ?")
+  })
+
+  it("says that a night shift ends the next day, from the heading to the result", async () => {
+    stubFetch(() => json({ success: true }))
+    const night = reg({ id: "r1", status: "active", date: "2031-05-02", title: "Fête" })
+    night.shift = { ...night.shift, startTime: "22:00", endTime: "02:00" }
+    render(<OrgPersonalPage token="tok" data={{ ...base, nextId: null, registrations: [night] }} />)
+    expect(screen.getByRole("heading", { level: 3, name: "Vendredi 2 mai 2031, de 22h à 2h le lendemain" })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "Annuler le créneau Bar, vendredi 2 mai 2031, de 22h à 2h le lendemain, pour Fête" }))
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("Tu veux annuler le créneau Bar du vendredi 2 mai 2031, de 22h à 2h le lendemain, pour Fête ?")
+    fireEvent.click(confirmButton())
+    await waitFor(() => expect(screen.getAllByText("Créneau annulé : Bar, vendredi 2 mai 2031, de 22h à 2h le lendemain, pour Fête.").length).toBeGreaterThan(0))
   })
 
   it("opens a confirmation with « Non, garder » focused, Escape returns to the trigger", async () => {

@@ -25,8 +25,12 @@ describe("the same words on the page, in the form, in the emails and for the org
       expect(seriesStopLabelText(p, t)).toBe(seriesStopLabel(p))
       expect(seriesTitleText(p, "Caisse", t)).toBe(seriesTitle(p, "Caisse"))
     }
-    expect(` ${seriesSlotText(slot, t)}`).toBe(seriesSlotHint(slot))
-    expect(form("series.slot", { role: "Caisse", start: "17:00", end: "20:00" })).toBe(seriesSlotText(slot, t))
+    expect(` ${form("series.slot", { role: "Caisse", start: "17:00", end: "20:00" })}`).toBe(seriesSlotHint(slot))
+  })
+
+  it("says the hours in words on the card, where only a screen reader reads the slot", () => {
+    expect(seriesSlotText(slot, t)).toBe("(Caisse, de 17h à 20h)")
+    expect(seriesSlotText({ ...slot, startTime: "22:00", endTime: "02:00" }, t)).toBe("(Caisse, de 22h à 2h le lendemain)")
   })
 
   it("gives the same reason for a refused date", () => {
@@ -100,18 +104,18 @@ describe("the series card", () => {
     expect(seriesReminderHelpText("none", on, t)).toMatch(/agenda.*enregistré dès que tu le changes/)
     expect(seriesReminderHelpText("eve", on, t)).toMatch(/la veille de chaque date/)
     expect(seriesReminderHelpText("monthly", on, t)).toMatch(/Un seul email par mois/)
-    expect(seriesReminderDoneText("eve", on, t)).toBe("Rappel la veille activé (Caisse, 17:00–20:00).")
-    expect(seriesReminderDoneText("monthly", on, t)).toBe("Récapitulatif mensuel activé (Caisse, 17:00–20:00).")
-    expect(seriesReminderDoneText("none", on, t)).toBe("Rappels avant tes dates coupés (Caisse, 17:00–20:00).")
+    expect(seriesReminderDoneText("eve", on, t)).toBe("Rappel la veille activé (Caisse, de 17h à 20h).")
+    expect(seriesReminderDoneText("monthly", on, t)).toBe("Récapitulatif mensuel activé (Caisse, de 17h à 20h).")
+    expect(seriesReminderDoneText("none", on, t)).toBe("Rappels avant tes dates coupés (Caisse, de 17h à 20h).")
   })
 
   it("never promises a reminder that will not go: the event's reminders off come first", () => {
     const off = { ...slot, remindersOff: true, eveUnavailable: true }
     const noEve = { ...slot, remindersOff: false, eveUnavailable: true }
     expect(seriesReminderHelpText("eve", off, t)).toMatch(/rappels automatiques sont coupés.*s'appliquera/)
-    expect(seriesReminderDoneText("monthly", off, t)).toBe("Choix enregistré (Caisse, 17:00–20:00).")
+    expect(seriesReminderDoneText("monthly", off, t)).toBe("Choix enregistré (Caisse, de 17h à 20h).")
     expect(seriesReminderHelpText("eve", noEve, t)).toMatch(/tu ne recevras donc pas ce rappel/)
     expect(seriesReminderHelpText("monthly", noEve, t)).toMatch(/Un seul email par mois/)
-    expect(seriesReminderDoneText("eve", noEve, t)).toBe("Choix enregistré (Caisse, 17:00–20:00). Cet événement n'envoie pas de rappel la veille.")
+    expect(seriesReminderDoneText("eve", noEve, t)).toBe("Choix enregistré (Caisse, de 17h à 20h). Cet événement n'envoie pas de rappel la veille.")
   })
 })

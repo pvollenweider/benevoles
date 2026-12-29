@@ -7,13 +7,15 @@ import { useId, useRef } from "react"
 import { useTranslations } from "next-intl"
 import ModalShell from "@/components/admin/ModalShell"
 import WithdrawMessageField from "./WithdrawMessageField"
-import { withdrawKind } from "@/lib/withdraw-texts"
+import { withdrawKind, withdrawWhen } from "@/lib/withdraw-texts"
 
 type Props = {
   /** The registration's status: it chooses the words. */
   status: string
   /** The shift's name, in bold in the description. */
   label: string
+  /** Its day and hours, said with the name: two shifts may share a name. */
+  shift: { date: string; startTime: string; endTime: string }
   /** The withdrawal request is running: the dialog stays, its buttons do nothing. */
   busy: boolean
   /** Why the last attempt failed (nothing was withdrawn), or null. */
@@ -43,7 +45,7 @@ type Props = {
  * Not ConfirmActionModal: it voices « Action en cours… » (a second announcement for one action,
  * the page announces the result) and its « Annuler » would be ambiguous next to a cancellation.
  */
-export default function WithdrawDialog({ status, label, busy, error, message, onMessageChange, onConfirm, onKeep, confirmRef, closed = false, keepRef: keepRefProp }: Props) {
+export default function WithdrawDialog({ status, label, shift, busy, error, message, onMessageChange, onConfirm, onKeep, confirmRef, closed = false, keepRef: keepRefProp }: Props) {
   const t = useTranslations("withdrawal")
   const tCommon = useTranslations("common")
   const kind = withdrawKind(status)
@@ -65,7 +67,7 @@ export default function WithdrawDialog({ status, label, busy, error, message, on
       panelClassName="max-w-sm"
     >
       <p id={descId} className="text-sm text-gray-700">
-        {t.rich(`${kind}.text`, { shift: label, strong: (name) => <strong className="font-semibold text-gray-900">{name}</strong> })}
+        {t.rich(`${kind}.text`, { shift: label, ...withdrawWhen(shift, t), strong: (name) => <strong className="font-semibold text-gray-900">{name}</strong> })}
       </p>
       {/* Always mounted, so that its text is voiced when it arrives. */}
       <p role="alert" className={error ? "mt-3 text-sm text-red-800 bg-red-50 border border-red-200 rounded-xl px-3 py-2" : "sr-only"}>

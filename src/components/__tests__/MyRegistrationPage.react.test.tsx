@@ -14,7 +14,7 @@ import MyRegistrationPage from "@/app/my/[token]/page"
 // neighbouring card; a failure keeps the page and says under the card that nothing was withdrawn.
 
 const shift = (label: string, startTime: string, endTime: string) => ({
-  label, date: "2026-07-04T00:00:00.000Z", startTime, endTime,
+  label, date: "2030-07-06T00:00:00.000Z", startTime, endTime,
 })
 
 const bar = { id: "r-bar", editToken: "tok-bar", status: "active", shift: shift("Bar", "10:00", "12:00") }
@@ -61,8 +61,8 @@ async function renderPage(registrations: unknown[], del: () => Promise<unknown> 
 
 // The page's own status region (the push button and the link panel have theirs).
 const pageStatus = () => document.getElementById("withdraw-status")!
-const barTrigger = () => screen.getByRole("button", { name: "Annuler le créneau Bar" })
-const accueilTrigger = () => screen.getByRole("button", { name: "Quitter la liste d'attente du créneau Accueil" })
+const barTrigger = () => screen.getByRole("button", { name: "Annuler le créneau Bar, samedi 6 juillet 2030, de 10h à 12h" })
+const accueilTrigger = () => screen.getByRole("button", { name: "Quitter la liste d'attente du créneau Accueil, samedi 6 juillet 2030, de 14h à 16h" })
 
 /** Opens Bar's confirmation as a keyboard user does: focus on the trigger, then activate it. */
 function openBar() {
@@ -88,7 +88,7 @@ describe("MyRegistrationPage — withdrawal", () => {
     expect(barTrigger()).toBeInTheDocument()
     expect(barTrigger()).toHaveAttribute("aria-expanded", "true")
     expect(barTrigger()).toHaveAttribute("aria-controls", dialog.id)
-    expect(dialog).toHaveAccessibleDescription("Tu veux annuler le créneau Bar ?")
+    expect(dialog).toHaveAccessibleDescription("Tu veux annuler le créneau Bar du samedi 6 juillet 2030, de 10h à 12h ?")
     expect(screen.getByRole("button", { name: "Non, garder" })).toHaveFocus()
     // Pressed again while open: focus goes back into the confirmation, which stays open.
     act(() => barTrigger().focus())
@@ -161,9 +161,9 @@ describe("MyRegistrationPage — withdrawal", () => {
     await renderPage([bar, accueil])
     openBar()
     confirmBar()
-    await waitFor(() => expect(screen.queryByRole("button", { name: "Annuler le créneau Bar" })).toBeNull())
+    await waitFor(() => expect(screen.queryByRole("button", { name: /^Annuler le créneau Bar, / })).toBeNull())
     expect(accueilTrigger()).toHaveFocus()
-    await waitFor(() => expect(pageStatus()).toHaveTextContent("Créneau annulé : Bar, samedi 4 juillet, de 10h à 12h."))
+    await waitFor(() => expect(pageStatus()).toHaveTextContent("Créneau annulé : Bar, samedi 6 juillet 2030, de 10h à 12h."))
   })
 
   it("focuses the previous card's trigger when the last card of the list goes", async () => {
@@ -183,7 +183,7 @@ describe("MyRegistrationPage — withdrawal", () => {
     expect(title).toHaveFocus()
     // Same region node across the switch of views, so its text is voiced.
     expect(pageStatus()).toBe(status)
-    await waitFor(() => expect(status).toHaveTextContent("Créneau annulé : Bar, samedi 4 juillet, de 10h à 12h."))
+    await waitFor(() => expect(status).toHaveTextContent("Créneau annulé : Bar, samedi 6 juillet 2030, de 10h à 12h."))
   })
 
   for (const [what, del, message] of [
@@ -218,7 +218,7 @@ describe("MyRegistrationPage — withdrawal", () => {
     const elsewhere = screen.getByRole("link", { name: "Retour à l'accueil" })
     act(() => elsewhere.focus())
     await act(async () => held.resolve(json({ success: true })))
-    await waitFor(() => expect(screen.queryByRole("button", { name: "Annuler le créneau Bar" })).toBeNull())
+    await waitFor(() => expect(screen.queryByRole("button", { name: /^Annuler le créneau Bar, / })).toBeNull())
     expect(elsewhere).toHaveFocus()
     await waitFor(() => expect(pageStatus()).toHaveTextContent("Créneau annulé"))
   })
@@ -336,7 +336,7 @@ describe("MyRegistrationPage — browser storage refused", () => {
     const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new DOMException("refused", "SecurityError") })
     await renderPage([bar])
     expect(setItem).toHaveBeenCalled()
-    expect(screen.getByText("Bar")).toBeInTheDocument()
+    expect(barTrigger()).toBeInTheDocument()
     expect(screen.queryByText("Une erreur est survenue. Réessaie.")).toBeNull()
   })
 })
@@ -355,7 +355,7 @@ describe("MyRegistrationPage — a date of a series with an earlier deadline", (
       }] },
     )
     // Inside the folded list of dates.
-    const trigger = screen.getByRole("button", { name: /^Annuler le créneau Bar du /, hidden: true })
+    const trigger = screen.getByRole("button", { name: /^Annuler le créneau Bar, mardi 4 mars 2031, de 10h à 12h$/, hidden: true })
     expect(trigger).toHaveAccessibleDescription("Tu peux annuler toi-même jusqu'au dimanche 2 mars à 10:00.")
     expect(screen.getAllByText(/^Tu peux annuler toi-même/)).toHaveLength(1)
   })
@@ -387,11 +387,11 @@ describe("MyRegistrationPage — the link of a cancelled registration", () => {
   it("stops the activity through the link, says it once and shows it, the focus on what is left", async () => {
     const fetchMock = await open([activity("s1", "Caisse"), activity("s2", "Bar")])
     openStop("Caisse")
-    const dialog = screen.getByRole("alertdialog", { name: "Ne plus venir chaque mardi ?" })
+    const dialog = screen.getByRole("alertdialog", { name: /^Ne plus venir chaque mardi ?\(Caisse, de 17h à 20h\) \?$/ })
     expect(dialog).toHaveAccessibleDescription("Plus aucune date de la série ne sera ajoutée.")
     expect(within(dialog).getByRole("button", { name: "Garder la série" })).toHaveFocus()
     fireEvent.click(within(dialog).getByRole("button", { name: "Arrêter la série" }))
-    await waitFor(() => expect(screen.getByRole("heading", { level: 2, name: "Chaque mardi · Bar" })).toHaveFocus())
+    await waitFor(() => expect(screen.getByRole("heading", { level: 2, name: "Chaque mardi · Bar, de 17h à 20h" })).toHaveFocus())
     expect(fetchMock.mock.calls.filter(([, init]) => init?.method === "POST").map(([url]) => url)).toEqual(["/api/public/registrations/tok-bar/series/s1/stop"])
     await waitFor(() => expect(screen.getAllByRole("status").map((e) => e.textContent)).toContain("Série arrêtée."))
     expect(screen.getAllByText("Série arrêtée.")).toHaveLength(2)
@@ -494,7 +494,7 @@ describe("MyRegistrationPage — the cards of a series", () => {
     await screen.findByRole("heading", { level: 1, name: "Mes inscriptions" })
     stopIt()
     await waitFor(() => expect(document.getElementById("series-card-s1")).toBeNull())
-    expect(screen.getByRole("button", { name: "Annuler le créneau Accueil" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: /^Annuler le créneau Accueil, / })).toBeInTheDocument()
     await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Mes inscriptions" })).toHaveFocus())
     const after = fetchMock.mock.calls.map(([url]) => url)
     expect(after.slice(after.findIndex((u) => u.endsWith("/stop")) + 1).filter((u) => u.includes("/tok-bar"))).toEqual([])
@@ -537,14 +537,14 @@ describe("MyRegistrationPage — the cards of a series", () => {
     }))
     render(<MyRegistrationPage />)
     await screen.findByRole("heading", { level: 1, name: "Mes inscriptions" })
-    for (const name of [/^Annuler le créneau Bar/, "Annuler le créneau Accueil"]) {
+    for (const name of [/^Annuler le créneau Bar/, /^Annuler le créneau Accueil, /]) {
       fireEvent.click(screen.getByRole("button", { name, hidden: true }))
       fireEvent.click(screen.getByRole("button", { name: "Oui, annuler", hidden: true }))
       await waitFor(() => expect(screen.queryByRole("button", { name, hidden: true })).toBeNull())
     }
     await act(async () => slow.resolve(json(pageData([other, third], { timeZone: "Europe/Zurich", series: [] }))))
-    expect(screen.queryByRole("button", { name: "Annuler le créneau Accueil" })).toBeNull()
-    expect(screen.getByRole("button", { name: "Annuler le créneau Tri" })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /^Annuler le créneau Accueil, / })).toBeNull()
+    expect(screen.getByRole("button", { name: /^Annuler le créneau Tri, / })).toBeInTheDocument()
   })
 
   it("a stop that failed is no longer said once the confirmation opens again", async () => {

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { useTranslations } from "next-intl"
+import { shiftHours } from "@/i18n/format"
 import type { SeriesPanelTexts } from "@/components/public/SeriesPanel"
 import { seriesDay, seriesRhythm, seriesUntil, type PageSeries, type PageSeriesDate, type PreviewCounts, type SeriesOffer, type SeriesPattern } from "./registration-series-copy"
 import type { SeriesArrival } from "./series-arrival"
@@ -21,7 +22,13 @@ const listed = (parts: (string | false)[], separator: string) => parts.filter(Bo
 
 export const seriesActionText = (p: SeriesPattern, t: SeriesTexts): string => t("action", { rhythm: seriesRhythm(p) })
 export const seriesStopLabelText = (p: SeriesPattern, t: SeriesTexts): string => t("stop", { rhythm: seriesRhythm(p) })
-export const seriesSlotText = (s: Slot, t: SeriesTexts): string => t("slot", { role: s.roleName, start: s.startTime, end: s.endTime })
+
+/** « de 17h à 20h », « de 22h à 2h le lendemain »: said to a screen reader where the page shows « 17h–20h ». */
+export function seriesHoursText(s: Pick<Slot, "startTime" | "endTime">, t: SeriesTexts): string {
+  const { nextDay, ...hours } = shiftHours(s.startTime, s.endTime)
+  return t(nextDay ? "hoursNextDay" : "hours", hours)
+}
+export const seriesSlotText = (s: Slot, t: SeriesTexts): string => t("slot", { role: s.roleName, hours: seriesHoursText(s, t) })
 
 export function seriesTitleText(p: SeriesPattern, roleName: string, t: SeriesTexts): string {
   const title = t("title", { rhythm: seriesRhythm(p), role: roleName })
