@@ -5,12 +5,13 @@
 
 import Link from "next/link"
 import { useLocale, useTranslations } from "next-intl"
-import { useLayoutEffect, useState } from "react"
+import { useEffect, useLayoutEffect, useState } from "react"
 import DocMoreLink from "@/components/DocMoreLink"
 import LinkRequestForm from "@/components/LinkRequestForm"
 import SeriesStop, { seriesStopKeepId, seriesStopTriggerId, type StopResult } from "@/components/public/SeriesStop"
 import { frenchLang } from "@/i18n/locales"
 import { announce } from "@/lib/announce"
+import { titleWithSiteName } from "@/lib/document-title"
 import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/focus-return"
 import { fmtRange } from "@/lib/gantt-utils"
 import { SECTION_DOC_LINKS, docHref } from "@/lib/help-links"
@@ -33,6 +34,8 @@ export default function LinkNotWorking({ token, message, stoppable }: { token: s
   const t = useTranslations("series")
   const tLink = useTranslations("linkRequest.notWorking")
   const locale = useLocale()
+  // The tab opened as « Mes inscriptions » (the route's layout).
+  useEffect(() => { document.title = titleWithSiteName(tLink("title")) }, [tLink])
   const [activities, setActivities] = useState(stoppable)
   const [openFor, setOpenFor] = useState<string | null>(null)
   const [stopped, setStopped] = useState("")
