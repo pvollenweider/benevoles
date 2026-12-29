@@ -101,8 +101,11 @@ export default function OrgPersonalPage({ token, data }: Props) {
   const next = registrations.find((r) => r.status === "active") ?? null
   const all = registrations
   const empty = all.length === 0
-  // One request at a time: a renewal ends the link a withdrawal is using, and would hide its failure.
-  const locked = cancellingId !== null || renewing
+  // One request at a time: a renewal ends the link a withdrawal or an absence is using, and would
+  // hide its failure.
+  const [absenceBusy, setAbsenceBusy] = useState(false)
+  const lockedHere = cancellingId !== null || renewing
+  const locked = lockedHere || absenceBusy
   // « Mon calendrier » (#1429, lot C): one subscription for every confirmed shift of the
   // organisation, shown only while the link's feed is still the current one.
   const calendar = !renewed && data.calendarFeed
@@ -198,6 +201,10 @@ export default function OrgPersonalPage({ token, data }: Props) {
       const res = await fetch(`/api/public/mes-inscriptions/${encodeURIComponent(token)}/renouveler`, { method: "POST" })
       const body = await res.json().catch(() => ({}))
       if (res.ok) {
+        // The buttons of the absences go away with the old link: a focus there goes to their title.
+        if (document.getElementById("org-absence")?.contains(document.activeElement)) {
+          setFocusRequest({ candidates: [byId("org-absence-title")], regionId: "org-absence" })
+        }
         setRenewed(true)
         setRenewedWithCalendar(hadCalendar)
         setPendingId(null)
@@ -331,12 +338,15 @@ export default function OrgPersonalPage({ token, data }: Props) {
             line={absenceLine}
             hasSeries={data.hasSeries}
             renewed={renewed}
+            locked={lockedHere}
+            onBusy={setAbsenceBusy}
             contactEmail={data.contactEmail}
             onCancelled={(ids) => {
               if (ids.length === 0) return
               const gone = new Set(ids)
               setRemovedNotice(null)
-              setPendingId(null)
+              // The confirmation open on another shift stays.
+              setPendingId((id) => (id && gone.has(id) ? null : id))
               setRegistrations((rows) => rows.filter((r) => !gone.has(r.id)))
             }}
           />

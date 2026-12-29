@@ -8,6 +8,7 @@ import { useEffect, useLayoutEffect, useState, type ReactNode } from "react"
 import { useTranslations } from "next-intl"
 import AbsenceLineItem from "@/components/AbsenceLineItem"
 import DocMoreLink from "@/components/DocMoreLink"
+import { announce } from "@/lib/announce"
 import { focusFirstAvailable, type FocusCandidate } from "@/lib/focus-return"
 import {
   absenceLastDay, absencesOverlap, checkAbsenceRange,
@@ -28,6 +29,10 @@ type Props<R extends Registration> = {
   /** Whether the person has regular sign-ups (a series): only then are they mentioned. */
   hasSeries?: boolean
   renewed: boolean
+  /** Another request of the page is on its way (a withdrawal, the renewal of the link): none starts here. */
+  locked?: boolean
+  /** Tells the page that a request of this section is on its way, for the same reason. */
+  onBusy?: (busy: boolean) => void
   contactEmail: string | null
   /** The registrations the server cancelled: removed from the page's list. */
   onCancelled: (ids: string[]) => void
@@ -69,10 +74,11 @@ const hidden = (text: ReactNode) => <span className="sr-only">{text}</span>
  * what goes before confirming, change or end an absence. Inline, never a modal; the dates are
  * native date fields checked with the server's own rules (src/lib/volunteer-absence.ts), and the
  * result says what the server really did. Each outcome is said once, by moving the focus to it:
- * the result, or the field that has an error; never a live region on top, which would say it twice.
+ * the result, or the field that has an error. The status region speaks only when the focus did not
+ * move: it was already on that field, or the person had gone elsewhere on the page.
  */
 export default function AbsenceSection<R extends Registration>({
-  token, today, initialAbsences, registrations, line, hasSeries = false, renewed, contactEmail, onCancelled,
+  token, today, initialAbsences, registrations, line, hasSeries = false, renewed, locked = false, onBusy, contactEmail, onCancelled,
 }: Props<R>) {
   const t = useTranslations("absence")
   const team = useTeamName()
@@ -81,18 +87,42 @@ export default function AbsenceSection<R extends Registration>({
   const [from, setFrom] = useState("")
   const [until, setUntil] = useState("")
   const [errors, setErrors] = useState<FieldErrors>({})
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusyHere] = useState(false)
+  const [status, setStatus] = useState("")
   const [result, setResult] = useState<{ text: string; kept: string[]; error?: boolean } | null>(null)
   const [ending, setEnding] = useState<string | null>(null)
-  const [focusRequest, setFocusRequest] = useState<FocusCandidate[] | null>(null)
+  const [focusRequest, setFocusRequest] = useState<{ candidates: FocusCandidate[]; text?: string } | null>(null)
   const [summary, setSummary] = useState<{ text: string; warning: string | null } | null>(null)
 
   useLayoutEffect(() => {
     if (!focusRequest) return
     const active = document.activeElement
     const inRegion = !active || active === document.body || !!document.getElementById(REGION_ID)?.contains(active)
-    if (inRegion) focusFirstAvailable(focusRequest)
+    if (inRegion) focusFirstAvailable(focusRequest.candidates)
+    if (focusRequest.text && (!inRegion || document.activeElement === active)) announce(setStatus, focusRequest.text)
   }, [focusRequest])
+
+  /** Moves the focus; `text` is what the element it lands on says, for when it does not move. */
+  function focusOn(candidates: FocusCandidate[], text?: string) {
+    // What was said before is over: read later under the title, it would be out of date.
+    setStatus("")
+    setFocusRequest({ candidates, text })
+  }
+  function setBusy(on: boolean) {
+    setBusyHere(on)
+    onBusy?.(on)
+  }
+
+  // The link was renewed: it no longer saves anything, what was open closes with its buttons. The
+  // page moves the focus to the title if it was in the section.
+  const [closedFor, setClosedFor] = useState(renewed)
+  if (closedFor !== renewed) {
+    setClosedFor(renewed)
+    if (renewed) {
+      setStep({ kind: "closed" })
+      setEnding(null)
+    }
+  }
 
   const editing = step.kind !== "closed" && step.absenceId ? absences.find((a) => a.id === step.absenceId) ?? null : null
   const startedEdit = !!editing && absenceStarted(editing, today)
@@ -103,24 +133,26 @@ export default function AbsenceSection<R extends Registration>({
     return () => clearTimeout(id)
   }, [fromValue, until, today, step.kind, t])
   const disabled = renewed
+  const waiting = busy || locked
 
   function open(absence: AbsenceView | null) {
-    if (disabled || busy) return
+    if (disabled || waiting) return
     setErrors({})
+    setSummary(null)
     setResult(null)
     setEnding(null)
     setFrom(absence?.fromDay ?? "")
     setUntil(absence?.untilDay ?? "")
     setStep({ kind: "form", absenceId: absence?.id ?? null })
     const started = !!absence && absenceStarted(absence, today)
-    setFocusRequest([byId(started ? UNTIL_ID : FROM_ID)])
+    focusOn([byId(started ? UNTIL_ID : FROM_ID)])
   }
 
   function close() {
     const absenceId = step.kind !== "closed" ? step.absenceId : null
     setStep({ kind: "closed" })
     setErrors({})
-    setFocusRequest([byId(absenceId ? changeId(absenceId) : OPEN_ID), byId(OPEN_ID), byId(SECTION_TITLE_ID)])
+    focusOn([byId(absenceId ? changeId(absenceId) : OPEN_ID), byId(OPEN_ID), byId(SECTION_TITLE_ID)])
   }
 
   /** The same rules as the server, said under the field concerned. */
@@ -137,14 +169,15 @@ export default function AbsenceSection<R extends Registration>({
     } else {
       const range = startedEdit && editing ? { fromDay: editing.fromDay, untilDay: checked.untilDay } : checked
       const overlap = absences.some((a) => a.id !== editing?.id && absencesOverlap(range, a))
-      if (overlap) fieldErrors.from = t("refused.overlap")
+      if (overlap) fieldErrors[startedEdit ? "until" : "from"] = t("refused.overlap")
       else {
         setErrors({})
         return range
       }
     }
     setErrors(fieldErrors)
-    setFocusRequest([byId(fieldErrors.from && !startedEdit ? FROM_ID : UNTIL_ID)])
+    const message = startedEdit ? fieldErrors.until : fieldErrors.from ?? fieldErrors.until
+    focusOn([byId(fieldErrors.from && !startedEdit ? FROM_ID : UNTIL_ID)], message && t("error", { message }))
     return null
   }
 
@@ -154,17 +187,17 @@ export default function AbsenceSection<R extends Registration>({
     const range = check()
     if (!range) return
     setStep({ kind: "preview", absenceId: step.absenceId, range })
-    setFocusRequest([byId(PREVIEW_TITLE_ID)])
+    focusOn([byId(PREVIEW_TITLE_ID)])
   }
 
   function back() {
     if (step.kind !== "preview" || busy) return
     setStep({ kind: "form", absenceId: step.absenceId })
-    setFocusRequest([byId(startedEdit ? UNTIL_ID : FROM_ID)])
+    focusOn([byId(startedEdit ? UNTIL_ID : FROM_ID)])
   }
 
   async function confirm() {
-    if (step.kind !== "preview" || busy || disabled) return
+    if (step.kind !== "preview" || waiting || disabled) return
     setBusy(true)
     setErrors({})
     let answer: { absence?: AbsenceView; cancelledIds?: string[]; kept?: { registrationId: string }[]; error?: string } | null = null
@@ -184,8 +217,9 @@ export default function AbsenceSection<R extends Registration>({
     if (failed || !answer?.absence) {
       // Back to the dates, the reason under them: the person corrects or tries again.
       setStep({ kind: "form", absenceId: step.absenceId })
-      setErrors({ form: failed ?? undefined })
-      setFocusRequest([byId(startedEdit ? UNTIL_ID : FROM_ID)])
+      const message = failed ?? t("refused.failed")
+      setErrors({ form: message })
+      focusOn([byId(startedEdit ? UNTIL_ID : FROM_ID)], t("error", { message }))
       return
     }
     const saved = answer.absence
@@ -197,24 +231,24 @@ export default function AbsenceSection<R extends Registration>({
     setStep({ kind: "closed" })
     setResult({ text, kept })
     onCancelled(cancelledIds)
-    setFocusRequest([byId(RESULT_ID), byId(SECTION_TITLE_ID)])
+    focusOn([byId(RESULT_ID), byId(SECTION_TITLE_ID)], [text, ...kept].join(" "))
   }
 
   function askEnd(absence: AbsenceView) {
-    if (disabled || busy) return
+    if (disabled || waiting) return
     setResult(null)
     setEnding(absence.id)
-    setFocusRequest([byId(keepId(absence.id))])
+    focusOn([byId(keepId(absence.id))])
   }
 
   function keepAbsence(absence: AbsenceView) {
     if (busy) return
     setEnding(null)
-    setFocusRequest([byId(endId(absence.id)), byId(SECTION_TITLE_ID)])
+    focusOn([byId(endId(absence.id)), byId(SECTION_TITLE_ID)])
   }
 
   async function endIt(absence: AbsenceView) {
-    if (busy || disabled) return
+    if (waiting || disabled) return
     const started = absenceStarted(absence, today)
     setBusy(true)
     let failed: string | null = null
@@ -235,13 +269,13 @@ export default function AbsenceSection<R extends Registration>({
     setEnding(null)
     if (failed) {
       setResult({ text: failed, kept: [], error: true })
-      setFocusRequest([byId(RESULT_ID), byId(endId(absence.id))])
+      focusOn([byId(RESULT_ID), byId(endId(absence.id))], t("error", { message: failed }))
       return
     }
     const text = t(`end.${started ? "ongoing" : "coming"}.done`)
     setAbsences((rows) => rows.filter((a) => a.id !== absence.id))
     setResult({ text, kept: [] })
-    setFocusRequest([byId(RESULT_ID), byId(OPEN_ID), byId(SECTION_TITLE_ID)])
+    focusOn([byId(RESULT_ID), byId(OPEN_ID), byId(SECTION_TITLE_ID)], text)
   }
 
   const plan = step.kind === "preview" ? absencePreview(registrations, step.range) : null
@@ -250,6 +284,7 @@ export default function AbsenceSection<R extends Registration>({
   return (
     <section id={REGION_ID} aria-labelledby={SECTION_TITLE_ID} className="bg-white rounded-xl border border-gray-200 p-4">
       <h2 id={SECTION_TITLE_ID} tabIndex={-1} className="text-lg font-bold text-gray-900 focus:outline-none">{t("title")}</h2>
+      <p role="status" className="sr-only">{status}</p>
 
       {result && (
         <div id={RESULT_ID} tabIndex={-1} className={`mt-3 rounded-lg border p-3 text-sm focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-blue-600 forced-colors:border-[CanvasText] ${result.error ? "border-red-200 bg-red-50 text-red-900" : "border-green-200 bg-green-50 text-green-900"}`}>
@@ -280,7 +315,7 @@ export default function AbsenceSection<R extends Registration>({
                 {absence.createdByType === "admin" && <p className="text-xs text-gray-700 mt-0.5">{t("byTeam", { team })}</p>}
                 {!disabled && step.kind === "closed" && (
                   <div className="mt-2 flex flex-wrap gap-2">
-                    <button id={changeId(absence.id)} type="button" onClick={() => open(absence)} aria-disabled={busy || undefined} className={quietButton}>
+                    <button id={changeId(absence.id)} type="button" onClick={() => open(absence)} aria-disabled={waiting || undefined} className={quietButton}>
                       {t.rich("change", { range, hidden })}
                     </button>
                     <button
@@ -289,7 +324,7 @@ export default function AbsenceSection<R extends Registration>({
                       onClick={() => askEnd(absence)}
                       aria-expanded={asking}
                       aria-controls={asking ? `org-absence-confirm-${absence.id}` : undefined}
-                      aria-disabled={busy || undefined}
+                      aria-disabled={waiting || undefined}
                       className={`inline-flex items-center justify-center min-h-11 text-sm text-red-700 border border-red-300 rounded-lg px-3 py-1.5 hover:bg-red-50 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700`}
                     >
                       {t.rich(`end.${end}.named`, { range, hidden })}
@@ -311,7 +346,7 @@ export default function AbsenceSection<R extends Registration>({
                       <button
                         type="button"
                         onClick={() => endIt(absence)}
-                        aria-disabled={busy || undefined}
+                        aria-disabled={waiting || undefined}
                         aria-busy={busy || undefined}
                         className="flex-1 inline-flex items-center justify-center min-h-11 bg-red-700 text-white rounded-lg py-1.5 text-sm font-medium hover:bg-red-800 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
                       >
@@ -334,7 +369,7 @@ export default function AbsenceSection<R extends Registration>({
           {absences.length === 0 && <p className="text-sm text-gray-700 mt-2 max-w-prose">{t(hasSeries ? "introSeries" : "intro")}</p>}
           <p className="text-sm mt-1"><DocMoreLink href={ABSENCE_DOC_LINK}>{t.rich("guide", { hidden })}</DocMoreLink></p>
           {!disabled && (
-            <button id={OPEN_ID} type="button" onClick={() => open(null)} aria-disabled={busy || undefined} className={`mt-3 ${secondaryButton}`}>
+            <button id={OPEN_ID} type="button" onClick={() => open(null)} aria-disabled={waiting || undefined} className={`mt-3 ${secondaryButton}`}>
               {t(absences.length === 0 ? "open" : "openAnother")}
             </button>
           )}
@@ -383,8 +418,9 @@ export default function AbsenceSection<R extends Registration>({
               {errors.until && <p id={`${UNTIL_ID}-error`} className="text-sm text-red-800 mt-1">{t("error", { message: errors.until })}</p>}
             </div>
           </fieldset>
-          {/* The length and the range in words, said once the dates settle (critique F6). */}
-          <p role="status" className="text-sm text-gray-800 empty:hidden">
+          {/* The length and the range in words, said once the dates settle (critique F6). Kept
+              rendered while empty: a region that appears with its text may not be voiced. */}
+          <p role="status" className={summary ? "text-sm text-gray-800" : "sr-only"}>
             {summary && <>{summary.text}{summary.warning && <> <span className="block font-semibold text-gray-900">{summary.warning}</span></>}</>}
           </p>
           {/* No live region: the focus goes to « Du », whose description reads this (said once). */}
@@ -419,12 +455,12 @@ export default function AbsenceSection<R extends Registration>({
           )}
           {plan.cancel.length > 0 && <p id={`${PREVIEW_TITLE_ID}-warning`} className="text-sm text-gray-800">{t("preview.warning", { count: plan.cancel.length, team })}</p>}
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={confirm} aria-describedby={plan.cancel.length > 0 ? `${PREVIEW_TITLE_ID}-warning` : undefined} aria-disabled={busy || undefined} aria-busy={busy || undefined} className={primaryButton}>
+            <button type="button" onClick={confirm} aria-describedby={plan.cancel.length > 0 ? `${PREVIEW_TITLE_ID}-warning` : undefined} aria-disabled={waiting || undefined} aria-busy={busy || undefined} className={primaryButton}>
               {t(busy ? "preview.saving" : "preview.confirm")}
             </button>
             <button type="button" onClick={back} aria-disabled={busy || undefined} className={quietButton}>{t("preview.back")}</button>
           </div>
-          <p role="status" className="text-sm text-gray-700 empty:hidden">{busy ? t("preview.progress", { count: plan.cancel.length }) : ""}</p>
+          <p role="status" className={busy ? "text-sm text-gray-700" : "sr-only"}>{busy ? t("preview.progress", { count: plan.cancel.length }) : ""}</p>
         </div>
       )}
     </section>
