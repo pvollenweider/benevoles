@@ -69,6 +69,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Aperçu des rappels dans la boîte de réception** : un poste dont le nom contient « & » s'affichait avec « `&amp;` » dans le rappel deux jours avant et dans le rappel au délai choisi.
 - **Recherche dans la documentation par un assistant IA** : chaque recherche relisait et préparait toutes les pages publiques, ce qui pouvait ralentir le site quand il y en avait beaucoup à la fois. Les pages sont maintenant préparées une seule fois, avec les mêmes résultats. <!-- interne -->
 - **Entretien du code après un audit** : les accès à la base de la fusion de membres, des postes et des questions sont de nouveau contrôlés par TypeScript ; les seuils de couverture des tests suivent la mesure (78 / 73 / 77 / 80 %) ; les dates du plan du site sont écrites en UTC ; le test des sauvegardes est ignoré sans GnuPG, sauf en CI ; ESLint ne donne plus aucun avertissement. <!-- interne -->
+- **Audit du connecteur MCP** : le rapport interne et le cahier des charges de l'audit disent que les constats A3 et A4 sont corrigés, avec un renvoi vers les preuves. <!-- interne -->
 
 ### Sécurité
 
