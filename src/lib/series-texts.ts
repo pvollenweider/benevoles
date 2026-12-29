@@ -6,7 +6,6 @@ import { shiftHours } from "@/i18n/format"
 import type { SeriesPanelTexts } from "@/components/public/SeriesPanel"
 import { seriesDay, seriesRhythm, seriesUntil, type PageSeries, type PageSeriesDate, type PreviewCounts, type SeriesOffer, type SeriesPattern } from "./registration-series-copy"
 import type { SeriesArrival } from "./series-arrival"
-import { waitlistLabel } from "./waitlist-copy"
 
 /**
  * Which sentence of messages/fr/series.json « Mes inscriptions » says about a series of dates
@@ -46,7 +45,8 @@ export function seriesDateStateText(d: Pick<PageSeriesDate, "outcome" | "reason"
   if (r.status === "cancelled") return t("state.cancelled")
   if (r.status === "active") return t("state.active")
   if (r.status === "requested" || r.status === "unconfirmed") return t("state.requested")
-  if (r.status === "waiting" || r.status === "offered") return waitlistLabel(r) ?? t("state.waiting")
+  if (r.status === "offered") return t("state.offered")
+  if (r.status === "waiting") return r.waitingPosition ? t("state.waitingAt", { position: String(r.waitingPosition) }) : t("state.waiting")
   return t("state.gone")
 }
 

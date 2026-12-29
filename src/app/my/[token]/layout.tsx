@@ -3,7 +3,7 @@
 
 import type { Metadata } from "next"
 import { NextIntlClientProvider } from "next-intl"
-import { getLocale, getMessages } from "next-intl/server"
+import { getLocale, getMessages, getTranslations } from "next-intl/server"
 import { VOLUNTEER_MANIFEST_PATH } from "@/lib/volunteer-manifest"
 
 // The page is a client component: its title comes from here, the name the emails' buttons and the
@@ -11,15 +11,13 @@ import { VOLUNTEER_MANIFEST_PATH } from "@/lib/volunteer-manifest"
 // from this page only: it is the one page of the site meant to be installed, and its manifest has
 // no start address, so the installed app opens the page it was installed from (see
 // src/lib/volunteer-manifest.ts). The Home Screen name on iPhone comes from appleWebApp.title.
-export const metadata: Metadata = {
-  title: "Mes inscriptions",
-  robots: { index: false },
-  manifest: VOLUNTEER_MANIFEST_PATH,
-  appleWebApp: { title: "Mes inscriptions" },
+export async function generateMetadata(): Promise<Metadata> {
+  const title = (await getTranslations("myPage.page"))("title")
+  return { title, robots: { index: false }, manifest: VOLUNTEER_MANIFEST_PATH, appleWebApp: { title } }
 }
 
-/** Not converted yet: only the texts of a link that does not work, of the fields shared with the sign-up form, of the calendar card, of « Avant ta mission » and the practical info, of « Mes réponses », of « Pauses et charge », of « Dépanner l'équipe », of « Les mots de l'équipe », of « Qui est inscrit », of « Échanger un créneau », of the personal links, « Mes disponibilités », « Mes limites » and the tasks, of a withdrawal and of the series of dates (#648). */
+/** Only the texts the page reads. */
 export default async function MyRegistrationsLayout({ children }: { children: React.ReactNode }) {
-  const { calendar, linkRequest, missionBrief, myAnswers, myPage, myWorkload, replacementPool, series, shiftInfo, shiftRoster, shiftSwaps, signupErrors, signupFields, teamNotes, withdrawal } = await getMessages()
-  return <NextIntlClientProvider locale={await getLocale()} messages={{ calendar, linkRequest, missionBrief, myAnswers, myPage, myWorkload, replacementPool, series, shiftInfo, shiftRoster, shiftSwaps, signupErrors: { answer: signupErrors.answer }, signupFields, teamNotes, withdrawal }}>{children}</NextIntlClientProvider>
+  const { calendar, common, footer, linkRequest, missionBrief, myAnswers, myPage, myWorkload, orgUnavailable, push, registrationState, replacementPool, series, shiftInfo, shiftRoster, shiftSwaps, signupErrors, signupFields, teamNotes, waitlistSteps, withdrawal } = await getMessages()
+  return <NextIntlClientProvider locale={await getLocale()} messages={{ calendar, common: { team: common.team }, footer, linkRequest, missionBrief, myAnswers, myPage, myWorkload, orgUnavailable, push, registrationState, replacementPool, series, shiftInfo, shiftRoster, shiftSwaps, signupErrors: { answer: signupErrors.answer }, signupFields, teamNotes, waitlistSteps, withdrawal }}>{children}</NextIntlClientProvider>
 }

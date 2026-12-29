@@ -4,19 +4,21 @@ import { TeamNameProvider } from "@/components/public/TeamNameContext"
 import { teamNameOf } from "@/lib/team-name"
 import { RegistrantWordProvider } from "@/components/public/RegistrantWordContext"
 import { registrantWordOf } from "@/lib/registrant-word"
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import PersonalLinkPanel from "@/components/PersonalLinkPanel"
 import AllRegistrationsLinkCard from "@/components/public/AllRegistrationsLinkCard"
 import DocMoreLink from "@/components/DocMoreLink"
 import { SECTION_DOC_LINKS, docHref } from "@/lib/help-links"
-import { offerDeadline, WAITLIST_STEPS, waitlistLabel } from "@/lib/waitlist-copy"
+import { WAITLIST_OFFER_HOURS } from "@/lib/waitlist-copy"
+import { offerDeadlineText, waitlistStateText } from "@/lib/registration-state-texts"
 import { fmtRange } from "@/lib/gantt-utils"
 import { useParams } from "next/navigation"
 import Link from "next/link"
-import { useTranslations } from "next-intl"
+import { useLocale, useMessages, useTranslations } from "next-intl"
+import { frenchLang } from "@/i18n/locales"
 import OrgPageFooter from "@/components/OrgPageFooter"
 import OrgUnavailableNotice from "@/components/public/OrgUnavailableNotice"
-import { isOrgUnavailable, orgUnavailableContact } from "@/lib/org-lifecycle"
+import { isOrgUnavailable, orgUnavailableContact, orgUnavailableCopy } from "@/lib/org-lifecycle"
 import PushSubscribeButton from "@/components/PushSubscribeButton"
 import ShiftInfoList from "@/components/ShiftInfoList"
 import AvailabilityForm from "@/components/AvailabilityForm"
@@ -27,7 +29,6 @@ import { removeStored, writeStored } from "@/lib/device-storage"
 import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/focus-return"
 import MissionBriefCard from "@/components/public/MissionBriefCard"
 import CalendarSubscribeCard from "@/components/public/CalendarSubscribeCard"
-import { OUTSIDE_VOLUNTEERING_PERSON_NOTE } from "@/lib/outside-volunteering"
 import { calendarCard, type CalendarFeedUrls } from "@/lib/calendar-card-copy"
 import MyAnswersCard from "@/components/public/MyAnswersCard"
 import ShiftRosterCard, { type RosterData } from "@/components/public/ShiftRosterCard"
@@ -41,7 +42,7 @@ import type { KeptAnswerRow, MyAnswerRow } from "@/lib/my-answers"
 import type { AnswersEditState } from "@/lib/answer-changes"
 import { MISSION_BRIEF_ID, nextConfirmedRegistration, type BriefEvent } from "@/lib/mission-brief"
 import { APP_TIME_ZONE } from "@/lib/time-zone"
-import { SIGN_UP_MORE_LABEL, bottomLink, emptyPageLink } from "@/lib/personal-page-links"
+import { bottomLink, emptyPageLink } from "@/lib/personal-page-links"
 import { cancelContacts, type SelfCancelReason } from "@/lib/cancel-deadline"
 import { isTokenShaped, requireTokenPath, tokenPath } from "@/lib/token-path"
 import LinkNotWorking from "@/components/public/LinkNotWorking"
@@ -123,6 +124,9 @@ type PageData = {
   seriesOffers?: SeriesOffer[]
 }
 
+const WAITLIST_STEPS = ["notConfirmed", "order", "offer", "accept", "noAnswer"] as const
+const srOnly = (chunks: ReactNode) => <span className="sr-only">{chunks}</span>
+
 const LIST_TITLE_ID = "my-registrations-title"
 const EMPTY_TITLE_ID = "my-registrations-empty-title"
 const byId = (id: string) => () => document.getElementById(id)
@@ -150,6 +154,14 @@ async function fetchRoster(token: string): Promise<RosterData | null> {
 export default function MyRegistrationPage() {
   const params = useParams()
   const token = params.token as string
+  const t = useTranslations("myPage.page")
+  const tLink = useTranslations("myPage.link")
+  const tState = useTranslations("registrationState")
+  const tStep = useTranslations("waitlistSteps")
+  const tUnavailable = useTranslations("orgUnavailable")
+  const { common, footer, push, shiftInfo } = useMessages()
+  /** On what the association wrote, and on the dates. */
+  const ownLang = frenchLang(useLocale())
   const tWithdraw = useTranslations("withdrawal")
   const tSeries = useTranslations("series")
   const tBrief = useTranslations("missionBrief")
@@ -157,7 +169,9 @@ export default function MyRegistrationPage() {
   const [data, setData] = useState<PageData | null>(null)
   // Not shaped like a token: no request, the page says the link is invalid straight away.
   const [loading, setLoading] = useState(() => isTokenShaped(token))
+  // The server's reason, or no answer at all.
   const [error, setError] = useState<string | null>(null)
+  const [loadFailed, setLoadFailed] = useState(false)
   // What a cancelled registration's link may still stop (cancelled-link-series.ts).
   const [stoppable, setStoppable] = useState<StoppableSeries[]>([])
   // The organisation is deactivated or suspended: a page of its own, without any registration.
@@ -267,7 +281,7 @@ export default function MyRegistrationPage() {
         setLoading(false)
       })
       .catch(() => {
-        setError("Une erreur est survenue. Réessaie.")
+        setLoadFailed(true)
         setLoading(false)
       })
   }, [token])
@@ -362,6 +376,11 @@ export default function MyRegistrationPage() {
         after: () => announce(setStatusText, seriesStoppedText(result, tSeries)),
       })
     }, link ? { link } : { gone: (d) => ({ ...d, registrations: [], series: (d.series ?? []).filter((s) => s.id !== seriesId) }) })
+  }
+
+  /** Whom to tell when a shift can't be cancelled online any more. */
+  function contactsOf(reg: RegistrationItem) {
+    return cancelContacts(reg.shift, data!.contactEmail, { ...shiftInfo, organisation: tLink("contact", { team: teamNameOf(data!.organizationName, common.team) }) })
   }
 
   function setWithdrawError(regId: string, text: string | null) {
@@ -493,7 +512,7 @@ export default function MyRegistrationPage() {
     const busy = cancelling === reg.editToken
     const withdrawError = withdrawErrors[reg.id]
     const closed = reg.selfCancel?.allowed === false
-    const contacts = closed && reg.selfCancel?.reason !== "ended" ? cancelContacts(reg.shift, data!.contactEmail, teamNameOf(data!.organizationName)) : []
+    const contacts = closed && reg.selfCancel?.reason !== "ended" ? contactsOf(reg) : []
     // Stays mounted while its confirmation is open, and focusable during the request
     // (aria-disabled): focus comes back here when the confirmation closes. Gone once the
     // volunteer can't cancel online any more (#946): the contacts below instead.
@@ -594,11 +613,11 @@ export default function MyRegistrationPage() {
     return { trigger, until, panels }
   }
 
-  if (loading) return <div role="status" className="flex items-center justify-center min-h-screen text-gray-500">Chargement…</div>
+  if (loading) return <div role="status" className="flex items-center justify-center min-h-screen text-gray-500">{t("loading")}</div>
 
-  if (orgUnavailable) return <OrgUnavailableNotice audience="volunteer" contact={orgUnavailable.contact} focusHeading={orgUnavailable.afterLoad} />
+  if (orgUnavailable) return <OrgUnavailableNotice audience="volunteer" contact={orgUnavailable.contact} copy={orgUnavailableCopy("volunteer", tUnavailable)} focusHeading={orgUnavailable.afterLoad} />
 
-  if (error || !data) return <LinkNotWorking token={token} message={error} stoppable={stoppable} />
+  if (error || !data) return <LinkNotWorking token={token} message={error} loadFailed={loadFailed} stoppable={stoppable} />
 
   // « Avant ta mission » (#560): the next confirmed shift not over yet, read on the visitor's clock.
   const next = nextConfirmedRegistration(data.registrations, new Date(), data.timeZone ?? APP_TIME_ZONE)
@@ -617,14 +636,14 @@ export default function MyRegistrationPage() {
   if (data.registrations.length === 0 && !(data.series ?? []).length) {
     const empty = emptyPageLink(links)
     return (
-      <TeamNameProvider value={data.organizationName}><RegistrantWordProvider value={word}>
+      <TeamNameProvider value={teamNameOf(data.organizationName, common.team)}><RegistrantWordProvider value={word}>
         {status}
         <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
           <div className="max-w-md w-full bg-white rounded-2xl border border-gray-200 p-8 text-center">
             <span aria-hidden="true" className="text-4xl block mb-4">✓</span>
-            <h1 id={EMPTY_TITLE_ID} tabIndex={-1} className="text-lg font-bold text-gray-900 mb-2 focus:outline-none">Toutes tes inscriptions ont été annulées</h1>
+            <h1 id={EMPTY_TITLE_ID} tabIndex={-1} className="text-lg font-bold text-gray-900 mb-2 focus:outline-none">{t("allCancelled")}</h1>
             {/* The sign-up page while a sign-up is possible (#988), else the event page or the organisation's home. */}
-            <Link href={empty.href} className="mt-4 inline-block text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{empty.label}</Link>
+            <Link href={empty.href} className="mt-4 inline-block text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{t(`go.${empty.to}`)}</Link>
           </div>
         </main>
       </RegistrantWordProvider></TeamNameProvider>
@@ -632,17 +651,17 @@ export default function MyRegistrationPage() {
   }
 
   return (
-    <TeamNameProvider value={data.organizationName}><RegistrantWordProvider value={word}>
+    <TeamNameProvider value={teamNameOf(data.organizationName, common.team)}><RegistrantWordProvider value={word}>
     {status}
     <main className="flex-1 bg-gray-50 px-4 py-10 wrap-anywhere">
       <div className="max-w-md mx-auto space-y-4">
         <div>
-          <h1 id={LIST_TITLE_ID} tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">Mes inscriptions</h1>
-          <p className="text-sm text-gray-600 mt-1">{data.event.title}</p>
+          <h1 id={LIST_TITLE_ID} tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{t("title")}</h1>
+          <p lang={ownLang} className="text-sm text-gray-600 mt-1">{data.event.title}</p>
           <p className="text-sm text-gray-500">
             {data.volunteer.firstName} {data.volunteer.lastName} · {data.volunteer.email}
           </p>
-          <p className="text-sm text-gray-700">Comment fonctionne cette page : <DocMoreLink href={docHref(SECTION_DOC_LINKS.benevole.personalPage)} about="ta page « Mes inscriptions »" /></p>
+          <p className="text-sm text-gray-700">{t.rich("guide", { link: (chunks) => <DocMoreLink href={docHref(SECTION_DOC_LINKS.benevole.personalPage)}>{chunks}</DocMoreLink>, hidden: srOnly })}</p>
         </div>
 
         {/* Voiced by the status region above; shown here for everyone else (#1921). */}
@@ -656,14 +675,14 @@ export default function MyRegistrationPage() {
         {calendar && <CalendarSubscribeCard {...calendar} />}
 
         {/* The caveat of the one-shift calendar links (the card above only shows with several shifts). */}
-        <p id="calendar-hint-shift" className="sr-only">Fichier pour l&apos;agenda de ton téléphone ou ordinateur. Il ne se met pas à jour : si un horaire change, tu recevras un email. Pour un agenda qui se met à jour tout seul, voir « Mon calendrier ».</p>
+        <p id="calendar-hint-shift" className="sr-only">{t("calendarHint")}</p>
 
         <MyWorkloadCard messages={data.workload ?? []} contactEmail={data.contactEmail ?? null} />
         <MyWorkloadLimits token={liveToken} />
 
         <section aria-labelledby="shifts-title" className="space-y-3">
-          <h2 id="shifts-title" className="text-sm font-semibold text-gray-900">Tous mes créneaux</h2>
-          <p className="text-sm text-gray-700">Annuler ou changer un créneau : <DocMoreLink href={docHref(SECTION_DOC_LINKS.benevole.cancelShift)} about="l'annulation d'un créneau" /></p>
+          <h2 id="shifts-title" className="text-sm font-semibold text-gray-900">{t("shifts")}</h2>
+          <p className="text-sm text-gray-700">{t.rich("shiftsGuide", { link: (chunks) => <DocMoreLink href={docHref(SECTION_DOC_LINKS.benevole.cancelShift)}>{chunks}</DocMoreLink>, hidden: srOnly })}</p>
           {/* Series of dates (#1921): one card each, in place of their dates' cards. */}
           {(data.series ?? []).map((s) => (
             <MySeriesCard
@@ -679,7 +698,7 @@ export default function MyRegistrationPage() {
               }}
               contactsFor={(regId) => {
                 const reg = data.registrations.find((r) => r.id === regId)
-                return reg ? cancelContacts(reg.shift, data.contactEmail, teamNameOf(data.organizationName)) : []
+                return reg ? contactsOf(reg) : []
               }}
               stopOnly={data.registrations.length === 0}
               stopOpen={stopOpenFor === s.id}
@@ -702,6 +721,7 @@ export default function MyRegistrationPage() {
             const date = new Date(reg.shift.date).toLocaleDateString("fr-FR", {
               timeZone: "UTC", weekday: "long", day: "numeric", month: "long",
             })
+            const state = waitlistStateText(reg, tState)
             const controls = withdrawControls(reg)
             // The next date of a repeated slot (#1921): offered as a series, once per slot.
             const offer = (data.seriesOffers ?? []).find((o) => o.registrationId === reg.id)
@@ -712,21 +732,21 @@ export default function MyRegistrationPage() {
                 <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                   <div className="sm:flex-1 min-w-0">
                     <p className="font-medium text-gray-900 text-sm">
-                      {reg.shift.label}
-                      {waitlistLabel(reg) && <span className="ml-2 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">{waitlistLabel(reg)}</span>}
+                      {ownLang ? <span lang={ownLang}>{reg.shift.label}</span> : reg.shift.label}
+                      {state && <span className="ml-2 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">{state}</span>}
                     </p>
-                    <p className="text-xs text-gray-500 mt-0.5">{date} · {fmtRange(reg.shift.startTime, reg.shift.endTime)}</p>
-                    {reg.outsideVolunteering && <p className="text-xs text-gray-700 mt-1">{OUTSIDE_VOLUNTEERING_PERSON_NOTE}</p>}
+                    <p lang={ownLang} className="text-xs text-gray-500 mt-0.5">{date} · {fmtRange(reg.shift.startTime, reg.shift.endTime)}</p>
+                    {reg.outsideVolunteering && <p className="text-xs text-gray-700 mt-1">{tState("outsideVolunteering")}</p>}
                     {reg.status === "offered" && (
                       <p className="text-xs text-amber-900 mt-1">
-                        {offerDeadline(reg.waitingExpiresAt, data.timeZone ?? APP_TIME_ZONE)}{" "}
-                        <Link href={`/waitlist/${encodeURIComponent(reg.editToken)}/confirm`} aria-label={`Prendre la place : ${reg.shift.label}`} className="font-medium underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-900">Prendre la place</Link>
+                        {offerDeadlineText(reg.waitingExpiresAt, data.timeZone ?? APP_TIME_ZONE, tState)}{" "}
+                        <Link href={`/waitlist/${encodeURIComponent(reg.editToken)}/confirm`} aria-label={t("takePlaceNamed", { shift: reg.shift.label })} className="font-medium underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-900">{t("takePlace")}</Link>
                       </p>
                     )}
                     {/* An earlier deadline still ahead (#946): said under a confirmed shift. */}
                     {controls.until}
                     {reg.status === "requested" && (
-                      <p className="text-xs text-amber-900 mt-1">Créneau sur validation : ta demande sera acceptée ou refusée, et tu recevras la réponse par email. La place t&apos;est réservée d&apos;ici là.</p>
+                      <p className="text-xs text-amber-900 mt-1">{t("requested")}</p>
                     )}
                     {/* The next shift's practical info is in « Avant ta mission »: not twice. */}
                     {reg.id === next?.id
@@ -739,7 +759,7 @@ export default function MyRegistrationPage() {
                         aria-describedby="calendar-hint-shift"
                         className="mt-1 py-1 inline-block text-xs font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                       >
-                        Ajouter à mon calendrier <span aria-hidden="true">(.ics)</span><span className="sr-only"> : {reg.shift.label}, {date} (fichier .ics)</span>
+                        {t.rich("calendar", { shift: reg.shift.label, day: date, file: (chunks) => <span aria-hidden="true">{chunks}</span>, hidden: srOnly })}
                       </a>
                     )}
                     {offer && (
@@ -777,8 +797,8 @@ export default function MyRegistrationPage() {
               return of a withdrawal never lands on it. */}
           {data.signUpUrl && (
             <div className="bg-white rounded-xl border border-gray-200 p-4">
-              <p className="text-sm text-gray-700">Encore un peu de temps ?</p>
-              <Link href={data.signUpUrl} className="mt-1 inline-block text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{SIGN_UP_MORE_LABEL}</Link>
+              <p className="text-sm text-gray-700">{t("more")}</p>
+              <Link href={data.signUpUrl} className="mt-1 inline-block text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{t("go.signUp")}</Link>
             </div>
           )}
         </section>
@@ -805,7 +825,7 @@ export default function MyRegistrationPage() {
             // Turned off or over since the page loaded: the card goes, say so and keep the focus on the page.
             if (!next.available) {
               setFocusRequest({ candidates: [byId(LIST_TITLE_ID)], regionId: "roster-title-region" })
-              announce(setStatusText, "La liste des inscrits n'est plus disponible pour cet événement.")
+              announce(setStatusText, t("rosterGone"))
             }
             replaceRoster(next)
           }
@@ -828,9 +848,9 @@ export default function MyRegistrationPage() {
 
         {data.registrations.some((r) => r.status !== "active") && (
           <section aria-labelledby="waitlist-how" className="bg-amber-50 border border-amber-100 rounded-xl p-4 text-sm text-amber-900">
-            <h2 id="waitlist-how" className="font-medium mb-2">Liste d&apos;attente : comment ça marche</h2>
+            <h2 id="waitlist-how" className="font-medium mb-2">{t("waitlist")}</h2>
             <ol className="list-decimal pl-5 space-y-1">
-              {WAITLIST_STEPS.map((step) => <li key={step}>{step}</li>)}
+              {WAITLIST_STEPS.map((step) => <li key={step}>{tStep(step, { hours: String(WAITLIST_OFFER_HOURS) })}</li>)}
             </ol>
           </section>
         )}
@@ -839,8 +859,9 @@ export default function MyRegistrationPage() {
           const html = data.confirmationHtml
           return (
             <div>
-              <h2 className="text-xs font-semibold text-gray-600 mb-2">Informations pratiques</h2>
+              <h2 className="text-xs font-semibold text-gray-600 mb-2">{t("practical")}</h2>
               <div
+                lang={ownLang}
                 className="bg-blue-50 border border-blue-100 rounded-xl p-4 text-sm text-blue-900"
                 dangerouslySetInnerHTML={{ __html: html }}
               />
@@ -852,17 +873,17 @@ export default function MyRegistrationPage() {
 
         {/* Before the way out (the back link ends the page): the push button, or on an iPhone or
             iPad in a tab the steps to add the page to the Home Screen (#593), full width. */}
-        <PushSubscribeButton editToken={liveToken} installHint />
+        <PushSubscribeButton editToken={liveToken} installHint texts={push} />
 
         {back && (
           <div className="pt-2">
-            <Link href={back.href} className="text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{back.label}</Link>
+            <Link href={back.href} className="text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{t(`go.${back.to}`)}</Link>
           </div>
         )}
       </div>
     </main>
     {/* After </main>: a footer inside main loses its contentinfo role. */}
-    <div className="px-4"><OrgPageFooter /></div>
+    <div className="px-4"><OrgPageFooter texts={footer} /></div>
     </RegistrantWordProvider></TeamNameProvider>
   )
 }

@@ -22,6 +22,7 @@
     "title": "Ce lien ne fonctionne pas",
     "invalid": "Ce lien est invalide ou a déjà été annulé.",
     "guide": "En savoir plus <hidden>sur ton lien personnel (ouvre dans un nouvel onglet)</hidden>",
-    "home": "Retour à l'accueil"
+    "home": "Retour à l'accueil",
+    "loadFailed": "Une erreur est survenue. Réessaie."
   }
 }

@@ -4,10 +4,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { TeamNameProvider } from "@/components/public/TeamNameContext"
-import { OUTSIDE_VOLUNTEERING_PERSON_NOTE } from "@/lib/outside-volunteering"
 import { Fragment, useLayoutEffect, useState } from "react"
 import Link from "next/link"
-import { useTranslations } from "next-intl"
+import { useMessages, useTranslations } from "next-intl"
 import OrgPageFooter from "@/components/OrgPageFooter"
 import CalendarSubscribeCard from "@/components/public/CalendarSubscribeCard"
 import AbsenceSection from "@/components/public/AbsenceSection"
@@ -17,7 +16,7 @@ import { fmtRange } from "@/lib/gantt-utils"
 import { dayLabelWithYear, spokenTimeRange } from "@/lib/spoken-time"
 import { cancelUntil, withdrawDoneText, withdrawFailureText, withdrawKind, withdrawWhen, type WithdrawFailure } from "@/lib/withdraw-texts"
 import type { SelfCancelReason } from "@/lib/cancel-deadline"
-import { offerDeadline } from "@/lib/waitlist-copy"
+import { offerDeadlineText } from "@/lib/registration-state-texts"
 import { announce } from "@/lib/announce"
 import { focusFirstAvailable, type FocusCandidate } from "@/lib/focus-return"
 import type { OrgPageData, OrgPageRegistration } from "@/lib/org-personal-page"
@@ -68,6 +67,7 @@ function absenceLine(reg: OrgPageRegistration): AbsenceLine {
  * status region is screen-reader-only while a short visible answer takes the removed card's place.
  */
 export default function OrgPersonalPage({ token, data }: Props) {
+  const footerTexts = useMessages().footer
   const t = useTranslations("orgPage")
   const tWithdraw = useTranslations("withdrawal")
   const tCalendar = useTranslations("calendar")
@@ -381,7 +381,7 @@ export default function OrgPersonalPage({ token, data }: Props) {
           </p>
         </div>
       </main>
-      <div className="px-4"><OrgPageFooter /></div>
+      <div className="px-4"><OrgPageFooter texts={footerTexts} /></div>
     </TeamNameProvider>
   )
 }
@@ -428,6 +428,7 @@ function ShiftSummary({
   const role = roleOf(reg)
   const t = useTranslations("withdrawal")
   const tPage = useTranslations("orgPage")
+  const tState = useTranslations("registrationState")
   const kind = withdrawKind(reg.status)
   const date = dateLabel(reg.shift.date)
   const spokenDate = lowerFirst(date)
@@ -437,7 +438,7 @@ function ShiftSummary({
   const closed = reg.selfCancel.allowed === false || !!refusal
   const closedReason: SelfCancelReason | null = refusal?.reason ?? (reg.selfCancel.allowed === false ? reg.selfCancel.reason : null)
   const deadline = !closed && reg.selfCancel.allowed && reg.selfCancel.deadline ? cancelUntil(new Date(reg.selfCancel.deadline), timeZone, t) : null
-  const offer = reg.status === "offered" ? offerDeadline(reg.waitingExpiresAt, timeZone) : null
+  const offer = reg.status === "offered" ? offerDeadlineText(reg.waitingExpiresAt, timeZone, tState) : null
 
   const triggerElementId = `${triggerId(reg.id)}${idSuffix}`
   const closedElementId = `${closedId(reg.id)}${idSuffix}`
@@ -460,7 +461,7 @@ function ShiftSummary({
       <p className="mt-1">
         <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${reg.statusClass}`}>{reg.statusLabel}</span>
       </p>
-      {reg.outsideVolunteering && <p className="text-xs text-gray-700 mt-1">{OUTSIDE_VOLUNTEERING_PERSON_NOTE}</p>}
+      {reg.outsideVolunteering && <p className="text-xs text-gray-700 mt-1">{tState("outsideVolunteering")}</p>}
       {offer && <p className="text-xs text-amber-900 mt-1">{offer}</p>}
       {deadline && <p id={untilElementId} className="text-xs text-gray-700 mt-1">{deadline}</p>}
 

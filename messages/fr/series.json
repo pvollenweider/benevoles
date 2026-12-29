@@ -23,7 +23,9 @@
     "cancelled": "Annulée",
     "active": "Place confirmée",
     "requested": "Demande envoyée · en attente de réponse",
-    "waiting": "Liste d'attente"
+    "waiting": "Liste d'attente",
+    "waitingAt": "Liste d''attente · position {position}",
+    "offered": "Une place t'est proposée"
   },
   "reason": {
     "full": "complet",

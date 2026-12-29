@@ -4,7 +4,7 @@
 import { teamNameOf } from "./team-name"
 import { toMin, toMinEnd } from "./gantt-utils"
 import { localDateTimeToUtc } from "./time-zone"
-import { contactText, onSiteContact, orgContactLabel, sectorLeaderLabel, telHref, type ShiftInfo } from "./shift-info"
+import { contactText, onSiteContact, telHref, type ShiftInfo, type ShiftInfoTexts } from "./shift-info"
 import { plural } from "./plural"
 
 /**
@@ -140,19 +140,22 @@ export function cancelUntilText(deadline: Date, timeZone: string): string {
 
 export type CancelContact = { label: string; text: string; href?: string }
 
+/** The contacts' labels in the page's language; `organisation` is « Contacter Les Amis du Parc ». */
+export type CancelContactTexts = Pick<ShiftInfoTexts, "leader" | "leaders" | "contact" | "dayContact"> & { organisation: string }
+
 /**
  * Whom to tell when the volunteer can't cancel online any more (#946), in this order: the role's
  * sector leaders (by name only, #560), the shift's or the day-of contact, the organisation's email.
  * Only what the personal page already has: a waitlist entry or a pending request gets the email.
  */
-export function cancelContacts(info: ShiftInfo, contactEmail: string | null | undefined, team: string): CancelContact[] {
+export function cancelContacts(info: ShiftInfo, contactEmail: string | null | undefined, texts: CancelContactTexts): CancelContact[] {
   const out: CancelContact[] = []
   const leaders = (info.sectorLeaderNames ?? []).map((n) => n.trim()).filter(Boolean)
-  if (leaders.length) out.push({ label: sectorLeaderLabel(leaders.length), text: leaders.join(", ") })
+  if (leaders.length) out.push({ label: leaders.length > 1 ? texts.leaders : texts.leader, text: leaders.join(", ") })
   const onSite = onSiteContact(info)
-  if (onSite) out.push({ label: onSite.label, text: contactText(onSite), ...(onSite.phone ? { href: telHref(onSite.phone) } : {}) })
+  if (onSite) out.push({ label: onSite.kind === "shift" ? texts.contact : texts.dayContact, text: contactText(onSite), ...(onSite.phone ? { href: telHref(onSite.phone) } : {}) })
   const email = contactEmail?.trim()
-  if (email) out.push({ label: orgContactLabel(team), text: email, href: `mailto:${email}` })
+  if (email) out.push({ label: texts.organisation, text: email, href: `mailto:${email}` })
   return out
 }
 

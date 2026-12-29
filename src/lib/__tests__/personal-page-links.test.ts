@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest"
 import {
-  EVENT_PAGE_LABEL, ORG_HOME_LABEL, SIGN_UP_MORE_LABEL,
   bottomLink, emptyPageLink, signUpUrl, volunteerGroupCode,
 } from "../personal-page-links"
 
@@ -82,16 +81,16 @@ describe("bottomLink and emptyPageLink", () => {
   })
 
   it("the event page when sign-ups are closed but the event is published", () => {
-    expect(bottomLink({ signUpUrl: null, eventPageUrl: URL_PROD, orgHomeUrl })).toEqual({ href: URL_PROD, label: EVENT_PAGE_LABEL })
+    expect(bottomLink({ signUpUrl: null, eventPageUrl: URL_PROD, orgHomeUrl })).toEqual({ href: URL_PROD, to: "eventPage" })
   })
 
   it("the organisation's home once the event is no longer published", () => {
-    expect(bottomLink({ signUpUrl: null, eventPageUrl: null, orgHomeUrl })).toEqual({ href: orgHomeUrl, label: ORG_HOME_LABEL })
+    expect(bottomLink({ signUpUrl: null, eventPageUrl: null, orgHomeUrl })).toEqual({ href: orgHomeUrl, to: "home" })
   })
 
   it("after the last withdrawal: sign up again while possible, else the same fallback", () => {
-    expect(emptyPageLink({ signUpUrl: URL_PROD, eventPageUrl: URL_PROD, orgHomeUrl })).toEqual({ href: URL_PROD, label: SIGN_UP_MORE_LABEL })
-    expect(emptyPageLink({ signUpUrl: null, eventPageUrl: URL_PROD, orgHomeUrl }).label).toBe(EVENT_PAGE_LABEL)
-    expect(emptyPageLink({ signUpUrl: null, eventPageUrl: null, orgHomeUrl }).label).toBe(ORG_HOME_LABEL)
+    expect(emptyPageLink({ signUpUrl: URL_PROD, eventPageUrl: URL_PROD, orgHomeUrl })).toEqual({ href: URL_PROD, to: "signUp" })
+    expect(emptyPageLink({ signUpUrl: null, eventPageUrl: URL_PROD, orgHomeUrl }).to).toBe("eventPage")
+    expect(emptyPageLink({ signUpUrl: null, eventPageUrl: null, orgHomeUrl }).to).toBe("home")
   })
 })

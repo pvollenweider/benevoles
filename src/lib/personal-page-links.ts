@@ -15,10 +15,6 @@
 import { groupLinkUrl } from "./group-links"
 import { registrationState, type RegistrationWindow } from "./registration-window"
 
-export const SIGN_UP_MORE_LABEL = "S'inscrire à d'autres créneaux"
-export const EVENT_PAGE_LABEL = "Voir la page d'inscription"
-export const ORG_HOME_LABEL = "Retour à l'accueil"
-
 const isoDay = (d: Date | string) => (d instanceof Date ? d : new Date(d)).toISOString().slice(0, 10)
 const localDay = (instant: Date, timeZone: string) => instant.toLocaleDateString("sv-SE", { timeZone })
 
@@ -57,7 +53,8 @@ export function volunteerGroupCode(registrations: RegistrationWithGroup[], opene
   return latest?.groupLink?.code ?? null
 }
 
-export type PageLink = { href: string; label: string }
+/** `to` names the link's text: messages/fr/my-page.json, `page.go`. */
+export type PageLink = { href: string; to: "signUp" | "eventPage" | "home" }
 
 /**
  * The link at the bottom of the page. None while the sign-up link is shown (it goes to the same
@@ -66,13 +63,13 @@ export type PageLink = { href: string; label: string }
  */
 export function bottomLink(links: { signUpUrl?: string | null; eventPageUrl?: string | null; orgHomeUrl: string }): PageLink | null {
   if (links.signUpUrl) return null
-  if (links.eventPageUrl) return { href: links.eventPageUrl, label: EVENT_PAGE_LABEL }
-  return { href: links.orgHomeUrl, label: ORG_HOME_LABEL }
+  if (links.eventPageUrl) return { href: links.eventPageUrl, to: "eventPage" }
+  return { href: links.orgHomeUrl, to: "home" }
 }
 
 /** The page after the last withdrawal: the same sign-up link while possible (one name for one
  * destination), else the bottom link. */
 export function emptyPageLink(links: { signUpUrl?: string | null; eventPageUrl?: string | null; orgHomeUrl: string }): PageLink {
-  if (links.signUpUrl) return { href: links.signUpUrl, label: SIGN_UP_MORE_LABEL }
+  if (links.signUpUrl) return { href: links.signUpUrl, to: "signUp" }
   return bottomLink(links)!
 }

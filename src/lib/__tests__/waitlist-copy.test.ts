@@ -1,5 +1,12 @@
 import { describe, it, expect } from "vitest"
-import { offerDeadline, WAITLIST_OFFER_HOURS, WAITLIST_STEPS, waitlistLabel } from "../waitlist-copy"
+import { WAITLIST_OFFER_HOURS } from "../waitlist-copy"
+import { offerDeadlineText, waitlistStateText } from "../registration-state-texts"
+import steps from "../../../messages/fr/waitlist-steps.json"
+import { textsOf } from "@/i18n/testing"
+
+const tStep = textsOf("waitlistSteps")
+const WAITLIST_STEPS = (Object.keys(steps) as (keyof typeof steps)[]).map((step) => tStep(step, { hours: String(WAITLIST_OFFER_HOURS) }))
+const t = textsOf("registrationState")
 
 // The waitlist explained (#374): five points, always the same, and the 24 h everywhere.
 describe("waitlist copy", () => {
@@ -16,15 +23,15 @@ describe("waitlist copy", () => {
   })
 
   it("labels a registration's state, nothing for a firm one", () => {
-    expect(waitlistLabel({ status: "waiting", waitingPosition: 3 })).toBe("Liste d'attente · position 3")
-    expect(waitlistLabel({ status: "waiting", waitingPosition: null })).toBe("Liste d'attente")
-    expect(waitlistLabel({ status: "offered" })).toBe("Une place t'est proposée")
-    expect(waitlistLabel({ status: "active" })).toBeNull()
+    expect(waitlistStateText({ status: "waiting", waitingPosition: 3 }, t)).toBe("Liste d'attente · position 3")
+    expect(waitlistStateText({ status: "waiting", waitingPosition: null }, t)).toBe("Liste d'attente")
+    expect(waitlistStateText({ status: "offered" }, t)).toBe("Une place t'est proposée")
+    expect(waitlistStateText({ status: "active" }, t)).toBeNull()
   })
 
   it("words the offer deadline in the organization's time zone", () => {
-    expect(offerDeadline("2026-07-04T10:30:00Z", "Europe/Zurich")).toBe("Confirme avant samedi 4 juillet à 12:30, sinon la place passe à la personne suivante.")
-    expect(offerDeadline(null, "Europe/Zurich")).toBeNull()
-    expect(offerDeadline("nope", "Europe/Zurich")).toBeNull()
+    expect(offerDeadlineText("2026-07-04T10:30:00Z", "Europe/Zurich", t)).toBe("Confirme avant samedi 4 juillet à 12:30, sinon la place passe à la personne suivante.")
+    expect(offerDeadlineText(null, "Europe/Zurich", t)).toBeNull()
+    expect(offerDeadlineText("nope", "Europe/Zurich", t)).toBeNull()
   })
 })

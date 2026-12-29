@@ -78,10 +78,10 @@ Deux pages : `/my/[token]` (un événement) et `/mes-inscriptions/[token]` (tout
 - Fait : « Les mots de l'équipe » (`team-notes.json`). La route nomme ses refus par un code (`empty`, `too_long`, `closed`, `gone`) ; pour un autre, la carte montre la phrase du serveur, marquée `lang="fr"`. Les textes de l'organisateur restent dans `team-notes-copy.ts`.
 - Fait : « Qui est inscrit » (`shift-roster.json`). La route nomme ses refus par un code (`closed`, `minor`). Les textes de l'organisateur et la mémoire des anciens consentements restent dans `shift-roster-text.ts`.
 - Fait : « Échanger un créneau » (`shift-swaps.json`). Les raisons d'un échange impossible ou refusé restent des phrases du serveur, marquées en français : les emails et l'écran des organisateurs les partagent.
-- Fait : « Ton lien personnel », « Retrouver toutes mes inscriptions » et « Mes disponibilités » (`my-page.json`). Les réponses neutres des routes restent des phrases du serveur, marquées en français. Reste sur cette page : les phrases de la page elle-même.
+- Fait : « Ton lien personnel », « Retrouver toutes mes inscriptions » et « Mes disponibilités » (`my-page.json`). Les réponses neutres des routes restent des phrases du serveur, marquées en français.
 - Fait : les tâches des créneaux et « Mes limites » (`my-page.json`). Leurs composants sont partagés avec les organisateurs, dont les textes restent dans le code.
-- Reste pour les activités régulières : le rythme (« chaque mardi », `describeWeekdays`) et les dates, encore en français, et les phrases venues d'autres fichiers (position en liste d'attente, « Hors bénévolat »).
-- Reste : tout le reste de `/my/[token]` et les parties communes, dont les noms des contacts à prévenir (`cancelContacts`).
+- Fait : les phrases de la page `/my/[token]` elle-même, son titre d'onglet et son nom sur l'écran d'accueil (`my-page.json`), et ce que les deux pages disent d'une place (`registration-state.json`, choisi dans `src/lib/registration-state-texts.ts`) : position en liste d'attente, délai pour accepter, heures hors bénévolat. Les deux pages donnent aussi leurs textes au pied de page et à « Espace indisponible » ; `/my/[token]` donne les siens au bouton des rappels et le nom « l'équipe » aux cartes.
+- Reste pour les activités régulières : le rythme (« chaque mardi », `describeWeekdays`) et les dates, encore en français, et les phrases venues d'autres fichiers (« Hors bénévolat »).
 
 ## Reste à convertir dans les emails aux bénévoles
 
@@ -95,7 +95,7 @@ Deux pages : `/my/[token]` (un événement) et `/mes-inscriptions/[token]` (tout
 - Écrire les jours et les heures dans la langue de la page (`src/i18n/format.ts`, `dayLabel`, `datesLabel`) : ils sont encore en français partout.
 - Page d'événement : le « +1 » d'un créneau de nuit, écrit dans `DayTimeline.tsx`, doit venir de la même clé que le nom de la barre ; ajouter `lang` aux textes de l'association mêlés à d'autres dans une phrase (titre d'un créneau de la liste, ligne sous la frise, réponse requise).
 - Questions de l'inscription et « Mes réponses » : marquer `lang` sur les questions et les choix dans les champs (`SignupQuestions.tsx`), sur les réponses conservées qui sont des choix, sur la question citée dans un message d'erreur, et sur la phrase du serveur quand une réponse refusée arrive sans code.
-- « Mes inscriptions » : donner à `TeamNameProvider` le texte `common.team` du catalogue quand l'association n'a pas de nom ; « l'équipe » vient encore de `teamNameOf`.
+- « Mes inscriptions » : marquer `lang` sur le créneau et la date dans le nom des liens « Prendre la place » et « Ajouter à mon calendrier », et sur le jour dans le délai pour accepter une place ; sur le créneau dans la confirmation d'une annulation, sur le poste d'une activité à arrêter (`LinkNotWorking.tsx`), et sur `/mes-inscriptions/[token]` sur l'événement, le poste, l'état, le nom de l'association et les phrases du serveur. Une traduction garde les mots visibles au début du nom d'un lien.
 - Infos pratiques d'un créneau : marquer `lang` sur le titre des pages « À lire avant ton créneau » et prendre leur « : » dans le catalogue (`ReadBeforeLinks.tsx`), et marquer le lieu dans le nom du lien vers la carte (`MapLink.tsx`).
 - « Les mots de l'équipe » : marquer le nom du poste dans le nom des boutons et du champ. Une traduction garde les mots visibles ensemble et hors de `<sr>`.
 - « Qui est inscrit » : traduire `spokenName` comme dans `signup-fields.json`, et garder `error.choice` différent des autres erreurs (la carte le reconnaît à son texte).

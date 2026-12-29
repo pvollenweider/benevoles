@@ -6,6 +6,8 @@ import { notFound, redirect } from "next/navigation"
 import { loadOrgEventTarget } from "@/lib/org-personal-page-load"
 import TooManyAttemptsNotice from "@/components/public/TooManyAttemptsNotice"
 import OrgUnavailableNotice from "@/components/public/OrgUnavailableNotice"
+import { getTranslations } from "next-intl/server"
+import { orgUnavailableCopy } from "@/lib/org-lifecycle"
 
 /** A token-bearing page: always rendered per request, never cached. */
 export const dynamic = "force-dynamic"
@@ -34,7 +36,7 @@ export default async function OrgEventPage({ params }: { params: Promise<{ token
       </main>
     )
   }
-  if (loaded.state === "unavailable") return <OrgUnavailableNotice audience="volunteer" contact={loaded.contact} />
+  if (loaded.state === "unavailable") return <OrgUnavailableNotice audience="volunteer" contact={loaded.contact} copy={orgUnavailableCopy("volunteer", await getTranslations("orgUnavailable"))} />
   if (loaded.state === "redirect") redirect(`/my/${encodeURIComponent(loaded.editToken)}`)
   notFound()
 }

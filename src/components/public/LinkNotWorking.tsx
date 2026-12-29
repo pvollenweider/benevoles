@@ -22,7 +22,7 @@ import { seriesHoursText, seriesStoppedText, seriesTitleText } from "@/lib/serie
  * « Ce lien ne fonctionne pas » on the personal page: why, and how to get a new link. The link of a
  * cancelled registration also shows the regular activities it may still stop (#1921), and nothing
  * else of the person: `stoppable`, empty for every other link. `message` is the server's reason, in
- * French; null for the page's own.
+ * French; null for the page's own, about the link or, with `loadFailed`, about the connection.
  */
 
 const TITLE_ID = "link-not-working-title"
@@ -30,7 +30,7 @@ const activityId = (id: string) => `stoppable-${id}`
 const activityTitleId = (id: string) => `stoppable-title-${id}`
 const byId = (id: string) => () => document.getElementById(id)
 
-export default function LinkNotWorking({ token, message, stoppable }: { token: string; message: string | null; stoppable: StoppableSeries[] }) {
+export default function LinkNotWorking({ token, message, loadFailed = false, stoppable }: { token: string; message: string | null; loadFailed?: boolean; stoppable: StoppableSeries[] }) {
   const t = useTranslations("series")
   const tLink = useTranslations("linkRequest.notWorking")
   const locale = useLocale()
@@ -80,7 +80,7 @@ export default function LinkNotWorking({ token, message, stoppable }: { token: s
       <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-10 wrap-anywhere">
         <div className="max-w-md w-full bg-white rounded-2xl border border-gray-200 p-8 text-center">
           <h1 id={TITLE_ID} tabIndex={-1} className="text-lg font-semibold text-gray-900 mb-2 focus:outline-none">{tLink("title")}</h1>
-          <p lang={message === null ? undefined : frenchLang(locale)} className="text-sm text-gray-700 mb-4">{message ?? tLink("invalid")}</p>
+          <p lang={message === null ? undefined : frenchLang(locale)} className="text-sm text-gray-700 mb-4">{message ?? tLink(loadFailed ? "loadFailed" : "invalid")}</p>
           <LinkRequestForm />
           <p className="mt-4 text-sm"><DocMoreLink href={docHref(SECTION_DOC_LINKS.benevole.brokenLink)}>{tLink.rich("guide", { hidden: (chunks) => <span className="sr-only">{chunks}</span> })}</DocMoreLink></p>
           {activities.map((s) => (

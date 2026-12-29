@@ -95,10 +95,13 @@ export default function SeriesStop({ token, series, open, onOpen, onKeep, onStop
               <ul className="mt-1 space-y-0.5">
                 {contacts.map((c) => (
                   <li key={c.label}>
-                    {c.label} :{" "}
-                    {c.href
-                      ? <a href={c.href} className="inline-block py-1 font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{c.text}</a>
-                      : <span className="font-medium">{c.text}</span>}
+                    {tWithdraw.rich("contacts.line", {
+                      label: c.label,
+                      text: c.text,
+                      value: (value) => c.href
+                        ? <a href={c.href} className="inline-block py-1 font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{value}</a>
+                        : <span className="font-medium">{value}</span>,
+                    })}
                   </li>
                 ))}
               </ul>
