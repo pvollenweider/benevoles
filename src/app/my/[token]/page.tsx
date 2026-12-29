@@ -552,7 +552,7 @@ export default function MyRegistrationPage() {
                     label: c.label,
                     text: c.text,
                     value: (text) => c.href
-                      ? <a href={c.href} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{text}</a>
+                      ? <a href={c.href} className="inline-block py-1 font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{text}</a>
                       : <span className="font-medium">{text}</span>,
                   })}
                 </li>

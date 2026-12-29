@@ -116,7 +116,8 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
     const problem = teamNoteProblem(text)
     if (problem) return fail(errorText(problem))
     setBusy(shiftId)
-    announce(setStatus, t("sending"))
+    // At once, not a frame later: it would stay after a request that failed immediately.
+    setStatus(t("sending"))
     const result = await send("POST", { shiftId, text })
     setBusy(null)
     if ("error" in result) {
@@ -125,7 +126,7 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
     }
     setFieldErrors((e) => ({ ...e, [shiftId]: "" }))
     setDrafts((d) => ({ ...d, [shiftId]: "" }))
-    setFocusRequest({ candidates: [byId(fieldId), byId(TITLE_ID)], after: () => announce(setStatus, t("posted")) })
+    setFocusRequest({ candidates: [byId(fieldId), byId(TITLE_ID), byId(REGION_ID)], after: () => setStatus(t("posted")) })
   }
 
   async function remove(note: TeamNoteView, mine: string[]) {
@@ -133,7 +134,7 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
     setStatus("")
     setError("")
     setBusy(note.id)
-    announce(setStatus, t("deleting"))
+    setStatus(t("deleting"))
     const i = mine.indexOf(note.id)
     const result = await send("DELETE", { noteId: note.id })
     setBusy(null)
@@ -144,7 +145,7 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
       return
     }
     const neighbours = [mine[i + 1], mine[i - 1]].filter((id): id is string => !!id)
-    setFocusRequest({ candidates: [...neighbours.map((id) => byId(deleteId(id))), byId(TITLE_ID)], after: () => announce(setStatus, t("deleted")) })
+    setFocusRequest({ candidates: [...neighbours.map((id) => byId(deleteId(id))), byId(TITLE_ID), byId(REGION_ID)], after: () => setStatus(t("deleted")) })
   }
 
   function keep(noteId: string) {
@@ -160,7 +161,10 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
 
   return (
     // Without a box while there is nothing to show: an empty one would widen the page's spacing.
-    <div id={REGION_ID} className={data?.available || status || error ? "scroll-mt-4" : "contents"}>
+    // It takes focus itself when the notes were turned off meanwhile: nothing else of the card is left.
+    // The results are then set without announce(): an empty status, even for a frame, would remove
+    // the box (« contents ») and the focus with it.
+    <div id={REGION_ID} tabIndex={-1} className={data?.available || status || error ? "scroll-mt-4 focus:outline-none" : "contents"}>
       <p role="status" className={status && status !== t("sending") && status !== t("deleting") ? "mb-2 text-sm text-green-800" : "sr-only"}>{status}</p>
       <p role="alert" lang={langOf(error)} className={error ? "mb-2 text-sm text-red-800" : "sr-only"}>{error}</p>
       {data?.available && (

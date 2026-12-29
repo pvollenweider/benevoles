@@ -53,7 +53,7 @@ describe("« Mes disponibilités », outside the catalogue", () => {
     const clean = () => expect(textsOutsideCatalogue([...known, "[Matin]", "[Soir]"])).toEqual([])
     clean()
     fireEvent.submit(form)
-    expect(screen.getByRole("status")).toHaveTextContent("[Aucune modification à enregistrer.]")
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("[Aucune modification à enregistrer.]"))
     fireEvent.click(screen.getByRole("checkbox", { name: "[Soir]" }))
     fireEvent.submit(form)
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("[Disponibilités enregistrées : [Matin], [Soir] · sauf mardi.]"))
@@ -77,7 +77,7 @@ const serve = (read: unknown, status: number, body: unknown) => vi.stubGlobal("f
   init?.method ? new Response(JSON.stringify(body), { status }) : new Response(JSON.stringify(read))))
 
 describe("« Mes limites » and the tasks, outside the catalogue", () => {
-  it.each([[200, myLimits, "status"], [200, { available: false }, "status"], [500, {}, "alert"]])("« Mes limites » (answer %i, %o): nothing", async (status, body, role) => {
+  it.each([[200, myLimits, "status"], [500, {}, "alert"]])("« Mes limites » (answer %i, %o): nothing", async (status, body, role) => {
     serve(myLimits, status, body)
     const c = show(limits)
     await waitFor(() => expect(c.querySelector("form")).toBeInTheDocument())
@@ -85,6 +85,16 @@ describe("« Mes limites » and the tasks, outside the catalogue", () => {
     fireEvent.submit(c.querySelector("form")!)
     await waitFor(() => expect(screen.getByRole(role)).toHaveTextContent(/^\[/))
     expect(textsOutsideCatalogue([...known, "8 h", "45 min"])).toEqual([])
+  })
+
+  it("« Mes limites » turned off meanwhile: nothing", async () => {
+    serve(myLimits, 200, { available: false })
+    const c = show(limits)
+    await waitFor(() => expect(c.querySelector("form")).toBeInTheDocument())
+    fireEvent.submit(c.querySelector("form")!)
+    await waitFor(() => expect(c.querySelector("form")).toBeNull())
+    expect(c).not.toBeEmptyDOMElement()
+    expect(textsOutsideCatalogue(known)).toEqual([])
   })
 
   it.each([200, 500])("the tasks (answer %i): nothing but what the association wrote", async (status) => {
@@ -114,7 +124,7 @@ describe("in another language", () => {
     await waitFor(() => expect(c.querySelector("form")).toBeInTheDocument())
     fireEvent.submit(c.querySelector("form")!)
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("À corriger."))
-    expect(screen.getByRole("alert")).toHaveAttribute("lang", "fr")
+    expect(screen.getByText("À corriger.")).toHaveAttribute("lang", "fr")
     expect(screen.getByText("Trop long.")).toHaveAttribute("lang", "fr")
   })
 

@@ -67,6 +67,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **« Mes inscriptions » avec un lecteur d'écran** : les raisons d'un refus dans « Mes limites » sont lues avec l'erreur, la position du clavier n'est plus perdue quand une carte est désactivée entre-temps, et le choix oublié d'un échange est lu avec le champ. Les liens vers les contacts sont plus faciles à toucher quand un créneau ne peut plus être annulé en ligne.
 - **« Tes absences »** : on ne peut plus renouveler son lien pendant l'enregistrement d'une absence, ni l'inverse, et un formulaire ouvert se ferme quand le lien est renouvelé. Prolonger une absence en cours sur une autre affiche l'erreur sous la bonne date. Au lecteur d'écran, une erreur ou un résultat est annoncé même si le curseur était déjà sur le champ ou si on est passé à autre chose. La confirmation d'annulation ouverte sur un autre créneau reste ouverte.
 - **Arrêter une activité régulière après avoir annulé ses dates** : quand on n'avait plus aucun créneau à venir, plus aucun lien ne permettait d'arrêter l'activité, et de nouvelles dates pouvaient s'ajouter. Le lien d'une inscription annulée permet maintenant de l'arrêter, et rien d'autre. « Renouveler mon lien » désactive aussi les liens des inscriptions annulées.
 - **« Toutes mes inscriptions »** : on ne peut plus renouveler son lien pendant une annulation, ce qui pouvait cacher son échec. Au lecteur d'écran, un refus d'annuler est annoncé même si on est passé à autre chose, et le renouvellement dit qu'il est en cours.

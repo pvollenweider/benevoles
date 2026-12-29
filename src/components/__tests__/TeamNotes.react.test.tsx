@@ -65,6 +65,23 @@ describe("TeamNotesCard", () => {
     expect(field).toHaveFocus()
   })
 
+  it("the notes turned off during a deletion: focus stays on what is left, and the result is said", async () => {
+    show(page([note("1", { mine: true })]), { body: { available: false } })
+    fireEvent.click(await screen.findByRole("button", { name: /Supprimer/ }))
+    const region = document.getElementById("team-notes")!
+    // Without a box (« contents »), even for a frame, a browser drops the focus; jsdom does not.
+    const boxes: string[] = []
+    const seen = new MutationObserver(() => boxes.push(region.className))
+    fireEvent.click(screen.getAllByRole("button", { name: /supprimer/i }).at(-1)!)
+    seen.observe(region, { attributes: true, attributeFilter: ["class"] })
+    await waitFor(() => expect(screen.queryByRole("heading")).toBeNull())
+    expect(region).toHaveFocus()
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(/supprimé/))
+    await new Promise((r) => setTimeout(r, 40))
+    seen.disconnect()
+    expect([...boxes, region.className]).not.toContain("contents")
+  })
+
   it("sends nothing for an empty field", async () => {
     const f = show(page([]))
     fireEvent.click(await screen.findByRole("button", { name: "Laisser ce mot" }))

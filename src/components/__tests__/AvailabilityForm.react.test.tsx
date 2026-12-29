@@ -19,14 +19,18 @@ describe("AvailabilityForm", () => {
     vi.unstubAllGlobals()
   })
 
-  it("starts from the saved values and only lets you save once something changed", () => {
+  it("starts from the saved values and only lets you save once something changed", async () => {
     render(<AvailabilityForm token="tok" initialPeriods={["morning"]} initialNote="pas le dimanche" />)
     expect(screen.getByRole("checkbox", { name: "Matin" })).toBeChecked()
     expect(screen.getByRole("checkbox", { name: "Soir" })).not.toBeChecked()
     expect(screen.getByLabelText(/Sauf…/)).toHaveValue("pas le dimanche")
     const save = screen.getByRole("button", { name: "Enregistrer mes disponibilités" })
     fireEvent.click(save)
-    expect(screen.getByRole("status")).toHaveTextContent("Aucune modification à enregistrer.")
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Aucune modification à enregistrer."))
+    // Pressed again: the region empties first, so that the same sentence is said again.
+    fireEvent.click(save)
+    expect(screen.getByRole("status")).toBeEmptyDOMElement()
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Aucune modification à enregistrer."))
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
