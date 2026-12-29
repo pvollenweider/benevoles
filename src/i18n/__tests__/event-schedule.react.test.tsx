@@ -30,7 +30,7 @@ const shifts = [
   shift("open"),
   shift("night", { label: "Caisse", startTime: "22:00", endTime: "02:00", minAge: 16, requiresApproval: true, reservedAnswer: { questionId: "q", questionLabel: "Permis", answers: ["Voiture", "Vélo"] } }),
   shift("full", full), shift("queue", { ...full, waitlistEnabled: true }), shift("closed", { status: "closed" }), shift("ended", { status: "ended" }),
-  shift("selected"), shift("selectedQueue", { ...full, waitlistEnabled: true }), shift("conflict"), shift("reserved"),
+  shift("selected"), shift("selectedQueue", { ...full, waitlistEnabled: true }), shift("conflict"), shift("conflictQueue", { ...full, waitlistEnabled: true }), shift("reserved"),
   shift("active"), shift("requested"), shift("waiting"), shift("offered"),
   shift("limit", { roleName: "Scène", label: "Scène", sectorId: "nord" }),
 ]
@@ -40,7 +40,7 @@ const view = {
   shows: [{ name: "Opéra", date: "2026-07-04", startTime: "20:00", endTime: "21:30" }],
   selected: new Set(["selected", "selectedQueue"]),
   held: new Map<string, HeldKind>([["active", "active"], ["requested", "requested"], ["waiting", "waiting"], ["offered", "offered"]]),
-  conflicts: new Set(["conflict"]),
+  conflicts: new Set(["conflict", "conflictQueue"]),
   reservedShiftIds: new Set(["reserved"]),
   limitReachedRoles: new Map([["Scène", 2]]),
   sectors: [{ id: "nord", name: "Nord" }],
@@ -97,7 +97,7 @@ describe("the bars' names", () => {
     const { container } = render(<DayTimeline {...view} />, { wrapper: textsIn(locale) })
     const t = textsOf("eventSchedule", locale)
     const bar = (id: string) => container.querySelector(`[data-shift-id="${id}"]`)!
-    for (const [id, word] of [["full", "full"], ["closed", "closed"], ["ended", "ended"], ["reserved", "reserved"], ["selectedQueue", "waiting"]] as const) {
+    for (const [id, word] of [["full", "full"], ["closed", "closed"], ["ended", "ended"], ["reserved", "reserved"], ["selectedQueue", "waiting"], ["conflictQueue", "full"]] as const) {
       expect(bar(id).textContent, id).toContain(t(`word.${word}`))
       expect(bar(id).getAttribute("aria-label"), id).toContain(t(`word.${word}`))
     }

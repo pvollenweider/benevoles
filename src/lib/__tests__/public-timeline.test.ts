@@ -123,6 +123,15 @@ describe("barText for a conflicting shift", () => {
   })
 })
 
+// The bar shows « Complet »: its name said only the hours and the overlap (WCAG 2.5.3).
+describe("barText for a full shift with a waitlist that overlaps a chosen one", () => {
+  const queue = shift({ status: "full", waitlistEnabled: true, registered: 5, spotsLeft: 0 })
+  it("starts with the word the bar shows, then says why it can't be chosen", () => {
+    expect(text({ shift: queue, conflict: true }).ariaLabel).toBe("Complet, Bar 10h–12h : chevauche un créneau déjà choisi")
+    expect(text({ shift: { ...queue, minAge: 16, startTime: "22:00", endTime: "02:00" }, conflict: true }).ariaLabel).toBe("Complet, Bar 22h–02h, jusqu'au lendemain (16 ans minimum) : chevauche un créneau déjà choisi")
+  })
+})
+
 // The role's limit per person reached (#466): said under the bar too, not only in its name (#1023).
 describe("barText when the role's limit per person is reached", () => {
   it("words the limit, singular and plural", () => {

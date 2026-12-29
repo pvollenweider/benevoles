@@ -49,6 +49,7 @@
     "reserved": "{word}, {role} {time} : réservé à certains membres",
     "unavailable": "{word}, {role} {time}{notes}",
     "conflict": "{time} {count}, {role}{notes} : chevauche un créneau déjà choisi",
+    "conflictFull": "{word}, {role} {time}{notes} : chevauche un créneau déjà choisi",
     "locked": "{time} {count}, {role}{notes}{places} : inscriptions fermées",
     "leaveQueue": "{word} {count}, {role} {time} : retirer de la file d'attente{notes}",
     "joinQueue": "{time} {count}, {role}{notes} : rejoindre la file d'attente{limit}",
