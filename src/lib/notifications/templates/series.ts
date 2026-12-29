@@ -187,7 +187,7 @@ export function renderSeriesDigest(p: NotificationPayload): RenderedEmail {
     <h2 style="margin:0 0 0.5em">${hello.html}</h2>
     <p style="color:#333">${lead.html}</p>
     ${sections.map((s) => `
-    <p style="color:#333;margin:1.25em 0 0.25em">${say("seriesEmails.digest.section", { title: own(s.title), hours: s.hours }).html}</p>
+    <h3 style="font-size:1em;font-weight:400;color:#333;margin:1.25em 0 0.25em">${say("seriesEmails.digest.section", { title: own(s.title), hours: s.hours }).html}</h3>
     <ul style="color:#333;padding-left:1.25em;margin-top:0.25em">
       ${s.lines.map((l) => `<li style="margin:0.4em 0">${line(l).html}</li>`).join("")}
     </ul>`).join("")}

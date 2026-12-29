@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useId, useLayoutEffect, useRef, useState } from "react"
+import { useCallback, useId, useLayoutEffect, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
 import ModalShell from "@/components/admin/ModalShell"
 import { useHydrated } from "@/lib/use-hydrated"
@@ -22,6 +22,8 @@ type Props = {
    * registration (#773 a11y review).
    */
   fallbackFocusOnClose?: () => HTMLElement | null
+  /** The « this page did not start » notice, while the button cannot answer (#1343). */
+  describedBy?: string
 }
 
 /**
@@ -31,7 +33,7 @@ type Props = {
  * dialog, focus on « Non, annuler » first) but its own component: a different action, a different
  * audience state (declined vs. withdrawn), and no message field.
  */
-export default function DeclineInvite({ token, eventSlug, initialDeclined, autoOpen, fallbackFocusOnClose }: Props) {
+export default function DeclineInvite({ token, eventSlug, initialDeclined, autoOpen, fallbackFocusOnClose, describedBy }: Props) {
   const t = useTranslations("eventPage.decline")
   const tCommon = useTranslations("common")
   // `initialDeclined` arrives asynchronously (the parent's own GET to member-invite resolves after
@@ -57,14 +59,17 @@ export default function DeclineInvite({ token, eventSlug, initialDeclined, autoO
   const cancelRef = useRef<HTMLButtonElement>(null)
   const resultRef = useRef<HTMLParagraphElement>(null)
   // Focus moves onto the acknowledgement only when it replaces something the visitor was using
-  // (#558 a11y review): a decline confirmed here, or the dialog (e.g. the ?decline=1 one) still open
+  // (#558 a11y review): a decline confirmed here, the button if it had the focus, or the dialog (e.g. the ?decline=1 one) still open
   // when the member-invite GET answers "already declined", whose unmount must not leave focus on
   // <body>. That GET answering on a plain page load (the page is server-rendered with the button,
   // #773) swaps the button for the acknowledgement without taking focus.
   const wasDeclined = useRef(declined)
+  // Read as the button goes, just before the browser drops its focus on <body>.
+  const buttonHadFocus = useRef(false)
+  const buttonRef = useCallback((button: HTMLButtonElement) => () => { buttonHadFocus.current = document.activeElement === button }, [])
 
   useLayoutEffect(() => {
-    if (declined && !wasDeclined.current && (confirmedHere || confirming)) resultRef.current?.focus()
+    if (declined && !wasDeclined.current && (confirmedHere || confirming || buttonHadFocus.current)) resultRef.current?.focus()
     wasDeclined.current = declined
   }, [declined, confirmedHere, confirming])
 
@@ -96,7 +101,9 @@ export default function DeclineInvite({ token, eventSlug, initialDeclined, autoO
     <div className="rounded-2xl border border-gray-200 bg-white px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <p className="text-sm text-gray-700">{t("question")}</p>
       <button
+        ref={buttonRef}
         type="button"
+        aria-describedby={describedBy}
         onClick={() => setConfirming(true)}
         className="min-h-11 text-sm font-medium text-gray-700 border border-gray-300 rounded-xl px-3 py-1.5 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
       >
@@ -112,7 +119,8 @@ export default function DeclineInvite({ token, eventSlug, initialDeclined, autoO
           initialFocusRef={cancelRef}
           fallbackFocusOnClose={fallbackFocusOnClose}
           closeOnBackdrop={false}
-          onClose={() => { if (!busy) setConfirming(false) }}
+          busy={busy}
+          onClose={() => setConfirming(false)}
           panelClassName="max-w-sm"
         >
           <p id={descId} className="text-sm text-gray-700">
