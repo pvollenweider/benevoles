@@ -29,11 +29,11 @@ describe("placement on a « Sur validation » shift", () => {
 describe("what the volunteer reads", () => {
   it("success page: a request never reads like a confirmed place", () => {
     const only = readOutcome(new URLSearchParams("requested=1&active=0"))
-    expect(outcomeHeading(only)).toBe("Demande envoyée")
-    expect(requestNotice(only)).toContain("pas encore une inscription confirmée")
+    expect(outcomeHeading(only)).toBe("requested")
+    expect(requestNotice(only)).toBe("all")
     const mixed = readOutcome(new URLSearchParams("requested=2&active=1"))
-    expect(outcomeHeading(mixed)).toBe("Inscription confirmée !")
-    expect(requestNotice(mixed)).toMatch(/^2 de tes créneaux sont sur validation/)
+    expect(outcomeHeading(mixed)).toBe("confirmed")
+    expect(requestNotice(mixed)).toBe("some")
     expect(requestNotice(readOutcome(new URLSearchParams("")))).toBeNull()
     expect(readOutcome(new URLSearchParams("requested=abc")).requested).toBe(0)
   })

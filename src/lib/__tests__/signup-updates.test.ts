@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest"
-import { contactChanges, readUpdatedParams, sessionFormNote, setUpdatedParams, updatedNotice } from "../signup-updates"
+import { contactChanges, readUpdatedParams, sessionFormNote, setUpdatedParams } from "../signup-updates"
 
 // More shifts from the personal page (#1013): what changed in the contact details, and the
-// confirmation's line saying what was updated.
+// confirmation's parameters (its line: src/i18n/__tests__/signup-success.react.test.tsx).
 
 describe("contactChanges", () => {
   const stored = { firstName: "Julie", lastName: "Martin", phone: "079 111 11 11" }
@@ -29,20 +29,6 @@ describe("contactChanges", () => {
   })
 })
 
-describe("updatedNotice", () => {
-  it("names what was updated, answers counted with the right plural", () => {
-    expect(updatedNotice({ contact: ["phone"], answers: 1 })).toBe("Modifications enregistrées : ton téléphone et 1 réponse.")
-    expect(updatedNotice({ contact: ["phone", "firstName"], answers: 2 })).toBe("Modifications enregistrées : ton prénom, ton téléphone et 2 réponses.")
-    expect(updatedNotice({ contact: [], answers: 3 })).toBe("Modifications enregistrées : 3 réponses.")
-    expect(updatedNotice({ contact: ["lastName"], answers: 0 })).toBe("Modifications enregistrées : ton nom.")
-  })
-
-  it("nothing updated, or no update at all: no line", () => {
-    expect(updatedNotice({ contact: [], answers: 0 })).toBeNull()
-    expect(updatedNotice(null)).toBeNull()
-  })
-})
-
 describe("the confirmation's parameters", () => {
   it("round-trip field keys and the count, never values", () => {
     const p = new URLSearchParams()
@@ -59,7 +45,7 @@ describe("the confirmation's parameters", () => {
   })
 
   it("ignores anything unknown or malformed", () => {
-    expect(readUpdatedParams(new URLSearchParams("updated=email,phone,<b>&updatedAnswers=-1"))).toEqual({ contact: ["phone"], answers: 0 })
+    expect(readUpdatedParams(new URLSearchParams("updated=email,phone,<b>,lastName&updatedAnswers=-1"))).toEqual({ contact: ["lastName", "phone"], answers: 0 })
     expect(readUpdatedParams(new URLSearchParams("updatedAnswers=1.5"))).toEqual({ contact: [], answers: 0 })
   })
 })

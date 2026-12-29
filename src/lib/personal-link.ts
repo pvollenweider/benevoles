@@ -88,10 +88,6 @@ export const LINK_REQUEST_SUBMIT = {
 
 export type LinkRequestVariant = keyof typeof LINK_REQUEST_SUBMIT
 
-/** Said on the confirmation when the link went out by email only (#1097, #285), and in the embedded one (#948). */
-export const PERSONAL_LINK_EMAIL_NOTE =
-  "L'email de confirmation contient ton lien personnel : garde-le pour modifier ou annuler ton inscription."
-
 /** The guide pages behind these texts (content/guide/lien-personnel.md, checked by its test). */
 export const PERSONAL_LINK_DOC_LINKS = {
   personalLink: "/doc/lien-personnel",

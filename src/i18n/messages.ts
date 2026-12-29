@@ -8,12 +8,14 @@ import frEmails from "../../messages/fr/emails.json"
 import frFooter from "../../messages/fr/footer.json"
 import frInvitationEmails from "../../messages/fr/invitation-emails.json"
 import frOrgUnavailable from "../../messages/fr/org-unavailable.json"
+import frPush from "../../messages/fr/push.json"
 import frRegistrationEmails from "../../messages/fr/registration-emails.json"
 import frReminderEmails from "../../messages/fr/reminder-emails.json"
 import frReplacementCall from "../../messages/fr/replacement-call.json"
 import frShiftDecline from "../../messages/fr/shift-decline.json"
 import frShiftInfo from "../../messages/fr/shift-info.json"
 import frSignupConfirmation from "../../messages/fr/signup-confirmation.json"
+import frSignupSuccess from "../../messages/fr/signup-success.json"
 import frVolunteerEmails from "../../messages/fr/volunteer-emails.json"
 import frWaitlistOffer from "../../messages/fr/waitlist-offer.json"
 import frWaitlistSteps from "../../messages/fr/waitlist-steps.json"
@@ -32,12 +34,14 @@ const fr = {
   footer: frFooter,
   invitationEmails: frInvitationEmails,
   orgUnavailable: frOrgUnavailable,
+  push: frPush,
   registrationEmails: frRegistrationEmails,
   reminderEmails: frReminderEmails,
   replacementCall: frReplacementCall,
   shiftDecline: frShiftDecline,
   shiftInfo: frShiftInfo,
   signupConfirmation: frSignupConfirmation,
+  signupSuccess: frSignupSuccess,
   volunteerEmails: frVolunteerEmails,
   waitlistOffer: frWaitlistOffer,
   waitlistSteps: frWaitlistSteps,

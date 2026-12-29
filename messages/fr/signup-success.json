@@ -1,0 +1,54 @@
+{
+  "heading": {
+    "checkEmails": "Vérifie tes emails",
+    "waitlist": "Tu es sur la liste d'attente !",
+    "requested": "{count, plural, one {Demande envoyée} other {Demandes envoyées}}",
+    "confirmed": "Inscription confirmée !",
+    "received": "Demande d'inscription reçue"
+  },
+  "received": {
+    "text": "Merci pour ton engagement. Vérifie tes emails, y compris les courriers indésirables\u00a0: tu y trouveras la suite donnée à ta demande.",
+    "retry": "Si tu viens de réessayer, consulte aussi les emails déjà reçus."
+  },
+  "confirmByEmail": {
+    "text": "Nous t'avons envoyé un email pour confirmer ton inscription. Ouvre-le et clique sur « Confirmer mon inscription » : c'est ce clic qui enregistre tes créneaux.",
+    "deadline": "Tes places sont réservées jusqu'au {day} à {time}. Passé ce délai, elles redeviendront disponibles.",
+    "waitlistBeside": "Les créneaux complets ne réservent rien avant ta confirmation : tu entreras en liste d'attente à ce moment-là.",
+    "waitlistOnly": "Aucune place n'est réservée pour l'instant : les créneaux choisis sont complets, tu entreras en liste d'attente au moment de ta confirmation."
+  },
+  "request": {
+    "all": "{count, plural, one {Ce créneau est sur validation} other {# créneaux sont sur validation}} : ce n'est pas encore une inscription confirmée. La place t'est réservée en attendant la réponse, que tu recevras par email.",
+    "some": "{count, plural, one {Un de tes créneaux est sur validation} other {# de tes créneaux sont sur validation}} : ce n'est pas encore une inscription confirmée. La place t'est réservée en attendant la réponse, que tu recevras par email."
+  },
+  "waitlisted": "{count, plural, one {Un de tes créneaux est complet : pour ce créneau, tu es sur la liste d'attente, ce n'est pas encore une place confirmée.} other {# de tes créneaux sont complets : pour ces créneaux, tu es sur la liste d'attente, ce ne sont pas encore des places confirmées.}} Si une place se libère, tu recevras un email et tu auras {hours} heures pour la prendre.",
+  "updated": {
+    "line": "Modifications enregistrées : {list}.",
+    "firstName": "ton prénom",
+    "lastName": "ton nom",
+    "phone": "ton téléphone",
+    "answers": "{count, plural, one {# réponse} other {# réponses}}"
+  },
+  "series": {
+    "pending": "Une fois ton inscription confirmée par email, tes prochaines dates de la série seront ajoutées.",
+    "link": "Ta série n'est pas encore en place : tu vas recevoir un second email pour la confirmer. Sans cela, seule la date choisie ici est retenue.",
+    "inPlace": "{count, plural, =0 {Série en place : les prochaines dates seront ajoutées quand elles ouvrent.} one {Série en place : # autre date ajoutée, à retrouver sur ta page.} other {Série en place : # autres dates ajoutées, à retrouver sur ta page.}}"
+  },
+  "absence": {
+    "prefix": "Attention\u00a0: ",
+    "guide": "En savoir plus <hidden>sur les absences (ouvre dans un nouvel onglet)</hidden>"
+  },
+  "howItWorks": "Comment ça marche",
+  "loading": "Chargement des détails",
+  "thanks": "Merci pour ton engagement. Un email de confirmation a été envoyé.",
+  "personalLink": {
+    "inEmail": "L'email de confirmation contient ton lien personnel : garde-le pour modifier ou annuler ton inscription.",
+    "guide": "En savoir plus <hidden>sur ton lien personnel (ouvre dans un nouvel onglet)</hidden>",
+    "title": "Lien pour modifier ou annuler",
+    "open": "Accéder à mon inscription",
+    "openNewTab": "Accéder à mon inscription <hidden>(ouvre dans un nouvel onglet)</hidden>"
+  },
+  "back": {
+    "event": "Revenir à l'événement",
+    "schedule": "Revenir au planning"
+  }
+}

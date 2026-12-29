@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 "use client"
 
+import type { ReactNode } from "react"
 import DocIcon from "@/components/DocIcon"
 import { useApexHref } from "@/components/OrgPageFooter"
 
@@ -13,8 +14,9 @@ import { useApexHref } from "@/components/OrgPageFooter"
  * Never inside the text a field's aria-describedby points to: the field would read the link too.
  * Client-safe (no doc-units loading), unlike HelpLink. On an organisation's host the link carries
  * the site's address (useApexHref): callers pass the plain /doc/... path.
+ * A page whose texts are in the catalogue passes the link's whole text as children, topic included (#648).
  */
-export default function DocMoreLink({ href, about, className = "" }: { href: string; about: string; className?: string }) {
+export default function DocMoreLink({ href, about, children, className = "" }: { href: string; className?: string } & ({ about: string; children?: undefined } | { about?: undefined; children: ReactNode })) {
   return (
     <a
       href={useApexHref(href)}
@@ -23,7 +25,7 @@ export default function DocMoreLink({ href, about, className = "" }: { href: str
       className={`inline-block py-0.5 font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${className}`}
     >
       <DocIcon />
-      En savoir plus{" "}<span className="sr-only">sur {about} (ouvre dans un nouvel onglet)</span>{" "}
+      {children ?? <>En savoir plus{" "}<span className="sr-only">sur {about} (ouvre dans un nouvel onglet)</span></>}{" "}
       <span aria-hidden="true" className="font-normal">↗</span>
     </a>
   )

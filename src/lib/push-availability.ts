@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import french from "../../messages/fr/push.json"
+
 /**
  * States of the push reminder button (#534). Client-safe: no server import.
  *
@@ -25,24 +27,8 @@ export type PushState =
   | "unavailable"
   | "install-needed"
 
-export const PUSH_UNAVAILABLE_TEXT = "Les rappels push ne sont pas disponibles pour le moment."
-export const PUSH_FAILURE_TEXT = "Les rappels n'ont pas pu être activés. Réessaie dans un moment."
-export const PUSH_SUBSCRIBED_TEXT = "Rappels push activés"
-export const PUSH_DENIED_TEXT = "Notifications bloquées dans les paramètres du navigateur."
-/** The button's label, also named by the install steps' last step. */
-export const PUSH_BUTTON_LABEL = "Recevoir des rappels push"
-
-/** A French quotation, with the non-breaking spaces that keep « and » on their word's line. */
-const q = (text: string) => `«\u00a0${text}\u00a0»`
-
-/** The steps to add the personal page to the Home Screen on iPhone or iPad (#593). */
-export const PUSH_INSTALL_TITLE = "Recevoir les rappels sur iPhone ou iPad"
-export const PUSH_INSTALL_INTRO = "Ajoute d'abord cette page à ton écran d'accueil\u00a0:"
-export const PUSH_INSTALL_STEPS: readonly string[] = [
-  `Touche le bouton Partager\u00a0: un carré avec une flèche vers le haut. Si tu ne le vois pas, touche d'abord le bouton ${q("…")} (trois points).`,
-  `Choisis ${q("Sur l'écran d'accueil")} (ou ${q("Ajouter à l'écran d'accueil")}), puis ${q("Ajouter")}.`,
-  `Ouvre la page avec la nouvelle icône, puis touche ${q(PUSH_BUTTON_LABEL)}.`,
-]
+/** The texts of the button, in the catalogue: the personal page, not converted yet, reads them in French (#648). */
+export type PushTexts = typeof french
 
 /** Initial state, decided synchronously from what the browser offers. */
 export function pushStateFromEnvironment(env: { serviceWorker: boolean; pushManager: boolean }): "unsupported" | "checking" {
@@ -100,11 +86,11 @@ export function pushRendersNothing(state: PushState): boolean {
 }
 
 /** Text of the status region for a state that ends the flow; empty otherwise. */
-export function pushStatusText(state: PushState): string {
+export function pushStatusText(state: PushState, texts: PushTexts): string {
   switch (state) {
-    case "subscribed": return PUSH_SUBSCRIBED_TEXT
-    case "denied": return PUSH_DENIED_TEXT
-    case "unavailable": return PUSH_UNAVAILABLE_TEXT
+    case "subscribed": return texts.subscribed
+    case "denied": return texts.denied
+    case "unavailable": return texts.unavailable
     default: return ""
   }
 }

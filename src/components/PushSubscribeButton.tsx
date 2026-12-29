@@ -6,11 +6,6 @@
 import { useEffect, useRef, useState } from "react"
 import { announce } from "@/lib/announce"
 import {
-  PUSH_BUTTON_LABEL,
-  PUSH_FAILURE_TEXT,
-  PUSH_INSTALL_INTRO,
-  PUSH_INSTALL_STEPS,
-  PUSH_INSTALL_TITLE,
   isAppleMobileDevice,
   iosVersionFromUserAgent,
   needsHomeScreenInstall,
@@ -19,14 +14,16 @@ import {
   pushStateFromKey,
   pushStatusText,
   type PushState,
+  type PushTexts,
 } from "@/lib/push-availability"
+import french from "../../messages/fr/push.json"
 
 /**
  * `installHint` (#593): on an iPhone or iPad in a browser tab, where iOS offers no push, the steps
  * to add the page to the Home Screen instead of nothing. Only on the personal page, the one page
  * that links a web app manifest (src/lib/volunteer-manifest.ts).
  */
-export default function PushSubscribeButton({ editToken, installHint = false }: { editToken: string; installHint?: boolean }) {
+export default function PushSubscribeButton({ editToken, installHint = false, texts = french }: { editToken: string; installHint?: boolean; /** In the page's language, on a converted page; French otherwise. */ texts?: PushTexts }) {
   // Decided once, on the client: the device and how the page is open don't change while it is.
   const [installNeeded] = useState(() => installHint && typeof window !== "undefined" && homeScreenInstallNeeded())
   const [state, setState] = useState<PushState>(() => {
@@ -104,10 +101,10 @@ export default function PushSubscribeButton({ editToken, installHint = false }: 
   if (state === "install-needed") {
     return (
       <section aria-labelledby="push-install-title" className="bg-white rounded-xl border border-gray-200 p-4 text-sm text-gray-700">
-        <h2 id="push-install-title" className="text-sm font-semibold text-gray-900">{PUSH_INSTALL_TITLE}</h2>
-        <p className="mt-1">{PUSH_INSTALL_INTRO}</p>
+        <h2 id="push-install-title" className="text-sm font-semibold text-gray-900">{texts.install.title}</h2>
+        <p className="mt-1">{texts.install.intro}</p>
         <ol className="mt-1 list-decimal pl-5 space-y-1">
-          {PUSH_INSTALL_STEPS.map((step) => <li key={step}>{step}</li>)}
+          {Object.values(texts.install.steps).map((step) => <li key={step}>{step}</li>)}
         </ol>
       </section>
     )
@@ -145,7 +142,7 @@ export default function PushSubscribeButton({ editToken, installHint = false }: 
     } catch {
       movedFromButton.current = false
       setState("idle")
-      announce(setFailure, PUSH_FAILURE_TEXT)
+      announce(setFailure, texts.failed)
     } finally {
       busy.current = false
     }
@@ -168,7 +165,7 @@ export default function PushSubscribeButton({ editToken, installHint = false }: 
           <svg aria-hidden="true" className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
           </svg>
-          {loading ? "Activation…" : PUSH_BUTTON_LABEL}
+          {loading ? texts.loading : texts.button}
         </button>
       )}
       <p
@@ -178,8 +175,8 @@ export default function PushSubscribeButton({ editToken, installHint = false }: 
         className={`text-xs flex items-center gap-1 focus:outline-none ${state === "subscribed" ? "text-green-700" : "text-gray-600"}`}
       >
         {state === "subscribed"
-          ? <><span aria-hidden="true">✓</span> {pushStatusText(state)}</>
-          : pushStatusText(state) || (showButton ? failure : "")}
+          ? <><span aria-hidden="true">✓</span> {pushStatusText(state, texts)}</>
+          : pushStatusText(state, texts) || (showButton ? failure : "")}
       </p>
     </div>
   )

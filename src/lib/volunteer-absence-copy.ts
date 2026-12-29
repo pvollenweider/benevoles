@@ -126,8 +126,6 @@ export function absenceSavedMessage(range: AbsenceRange, today: string, cancelle
 
 /** The guide's section on absences, for a page that cannot link to the organisation page itself. */
 export const ABSENCE_DOC_LINK = "/doc/ma-page-personnelle#indiquer-une-absence"
-/** Before the reminder, so it does not rest on the colour of its box (WCAG 1.4.1). */
-export const SIGNUP_ABSENCE_PREFIX = "Attention\u00a0: "
 
 /**
  * One registration of an absence preview, in parts (critique F3): the date on its own line, then

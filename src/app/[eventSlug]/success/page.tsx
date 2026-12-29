@@ -1,4 +1,6 @@
 import type { Metadata } from "next"
+import { NextIntlClientProvider } from "next-intl"
+import { getLocale, getMessages, getTranslations } from "next-intl/server"
 import { successHeading } from "@/lib/registration-success"
 import { siteName } from "@/lib/site"
 import SuccessPageClient from "./SuccessPageClient"
@@ -12,9 +14,17 @@ export async function generateMetadata({ searchParams }: {
 }): Promise<Metadata> {
   const query = await searchParams
   const first = (name: string) => { const v = query[name]; return (Array.isArray(v) ? v[0] : v) ?? null }
-  return { title: `${successHeading({ get: first })} — ${siteName()}` }
+  const { key, count } = successHeading({ get: first })
+  const t = await getTranslations("signupSuccess.heading")
+  return { title: `${t(key, { count })} — ${siteName()}` }
 }
 
-export default function SuccessPage() {
-  return <SuccessPageClient />
+export default async function SuccessPage() {
+  // Only this page's texts reach the browser.
+  const { footer, push, signupSuccess, waitlistSteps } = await getMessages()
+  return (
+    <NextIntlClientProvider locale={await getLocale()} messages={{ footer, push, signupSuccess, waitlistSteps }}>
+      <SuccessPageClient />
+    </NextIntlClientProvider>
+  )
 }

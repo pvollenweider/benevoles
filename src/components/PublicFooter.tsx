@@ -15,7 +15,6 @@ import french from "../../messages/fr/footer.json"
 const linkClass =
   "inline-flex items-center min-h-6 max-w-full [overflow-wrap:anywhere] rounded underline underline-offset-2 decoration-gray-300 dark:decoration-gray-600 hover:decoration-current hover:text-gray-900 dark:hover:text-gray-100 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400"
 
-const NEW_TAB = "(ouvre dans un nouvel onglet)"
 const REPOSITORY_URL = "https://github.com/pvollenweider/benevoles"
 const STATUS_URL = "https://statut.benevol.app"
 
@@ -35,7 +34,7 @@ function onApex(links: readonly FooterLink[], apexBase: string | null): FooterLi
   return links.map((l) => (l.external ? l : { ...l, href: apexHref(l.href, apexBase) }))
 }
 
-/** The texts of the `legal` and `event` variants, in the catalogue: the pages not converted yet read them in French (#648). */
+/** The texts of the `legal`, `event` and `embed` variants, in the catalogue: the pages not converted yet read them in French (#648). */
 export type FooterTexts = typeof french
 
 /** The hosted service's legal pages, or the instance's operator page elsewhere (#760). */
@@ -117,15 +116,15 @@ function footerEventColumns(apexBase: string | null, hosted: boolean, texts: Foo
 }
 
 /** The embedded sign-up (#948): legal links only, each in a new tab, the flow stays in the frame. */
-function footerEmbedLinks(apexBase: string | null = null, hosted: boolean = isHostedService()): readonly FooterLink[] {
-  return onApex(legalColumn(hosted).links, apexBase).map((l) => ({ ...l, newTab: true }))
+function footerEmbedLinks(apexBase: string | null, hosted: boolean, texts: FooterTexts): readonly FooterLink[] {
+  return onApex(legalColumn(hosted, texts).links, apexBase).map((l) => ({ ...l, newTab: true }))
 }
 
-function FooterAnchor({ link }: { link: FooterLink }) {
+function FooterAnchor({ link, texts }: { link: FooterLink; texts: FooterTexts }) {
   if (link.newTab) {
     return (
       <a href={link.href} target="_blank" rel="noopener" className={linkClass}>
-        {link.label}{" "}<span className="sr-only">{NEW_TAB}</span>
+        {link.label}{" "}<span className="sr-only">{texts.newTab}</span>
       </a>
     )
   }
@@ -136,7 +135,7 @@ function FooterAnchor({ link }: { link: FooterLink }) {
     <a href={link.href} target="_blank" rel="noopener noreferrer" className={`${linkClass} gap-1.5`}>
       {link.github && <GitHubMark className="w-3.5 h-3.5" />}
       {link.label}{" "}
-      <span className="sr-only">{link.github ? `sur GitHub ${NEW_TAB}` : NEW_TAB}</span>
+      <span className="sr-only">{link.github ? texts.onGitHub : texts.newTab}</span>
     </a>
   )
 }
@@ -162,10 +161,10 @@ function FooterAnchor({ link }: { link: FooterLink }) {
  * src/components/public/site-container.ts), whose width it takes, so its edges line up with the
  * header and the content; `event` at `max-w-xl`, with `px-4` when the page has no container.
  */
-export default function PublicFooter({ variant = "event", site, texts = french }: { variant?: "site" | "event" | "embed" | "legal"; site?: FooterSite; /** The texts of the `legal` and `event` variants, in the page's language. */ texts?: FooterTexts }) {
+export default function PublicFooter({ variant = "event", site, texts = french }: { variant?: "site" | "event" | "embed" | "legal"; site?: FooterSite; /** The texts of the `legal`, `event` and `embed` variants, in the page's language. */ texts?: FooterTexts }) {
   const apexBase = site?.apexBase ?? null
   const hosted = site?.hosted ?? isHostedService()
-  if (variant === "embed") return <EmbedFooter apexBase={apexBase} name={site?.name ?? siteName()} hosted={hosted} />
+  if (variant === "embed") return <EmbedFooter apexBase={apexBase} name={site?.name ?? siteName()} hosted={hosted} texts={texts} />
   if (variant === "legal") return <LegalFooter apexBase={apexBase} hosted={hosted} texts={texts} />
   const columns = variant === "site" ? footerSiteColumns() : footerEventColumns(apexBase, hosted, texts)
   const width = variant === "site" ? "w-full" : "max-w-xl"
@@ -177,7 +176,7 @@ export default function PublicFooter({ variant = "event", site, texts = french }
             <p id={`footer-${variant}-${col.id}`} className="font-semibold text-gray-900 dark:text-gray-100 [overflow-wrap:anywhere]">{col.title}</p>
             <ul className="mt-2 space-y-1">
               {col.links.map((l) => (
-                <li key={l.href}><FooterAnchor link={l} /></li>
+                <li key={l.href}><FooterAnchor link={l} texts={texts} /></li>
               ))}
             </ul>
           </div>
@@ -208,7 +207,7 @@ function LegalFooter({ apexBase, hosted, texts }: { apexBase: string | null; hos
       <nav aria-label={texts.nav}>
         <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
           {onApex(legalColumn(hosted, texts).links, apexBase).map((l) => (
-            <li key={l.href}><FooterAnchor link={l} /></li>
+            <li key={l.href}><FooterAnchor link={l} texts={texts} /></li>
           ))}
         </ul>
       </nav>
@@ -222,19 +221,19 @@ function LegalFooter({ apexBase, hosted, texts }: { apexBase: string | null; hos
  * site around the frame stays where it is). Still one `<footer>` and one `<nav>` « Liens utiles », after the
  * `</main>`.
  */
-function EmbedFooter({ apexBase, name, hosted }: { apexBase: string | null; name: string; hosted: boolean }) {
+function EmbedFooter({ apexBase, name, hosted, texts }: { apexBase: string | null; name: string; hosted: boolean; texts: FooterTexts }) {
   const links: readonly FooterLink[] = [
-    ...footerEmbedLinks(apexBase, hosted),
-    { href: apexHomeHref(apexBase), label: `Propulsé par ${name}`, newTab: true },
+    ...footerEmbedLinks(apexBase, hosted, texts),
+    { href: apexHomeHref(apexBase), label: texts.event.poweredBy.replace("{name}", () => name), newTab: true },
     // The source offer stays on the page itself (AGPL-3.0 §13): a volunteer may only ever see the frame.
-    { href: REPOSITORY_URL, label: "Code source", external: true, github: true },
+    { href: REPOSITORY_URL, label: texts.sourceCode, external: true, github: true },
   ]
   return (
     <footer className="max-w-6xl mx-auto mt-6 pt-4 pb-4 border-t border-gray-200 text-xs text-gray-600">
-      <nav aria-label="Liens utiles">
+      <nav aria-label={texts.nav}>
         <ul className="flex flex-wrap items-center gap-x-4 gap-y-1">
           {links.map((l) => (
-            <li key={l.href}><FooterAnchor link={l} /></li>
+            <li key={l.href}><FooterAnchor link={l} texts={texts} /></li>
           ))}
         </ul>
       </nav>

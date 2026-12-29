@@ -39,6 +39,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Catalogue de textes, emails d'inscription** (#648) : confirmation, demande reçue ou refusée, liste d'attente, retrait, inscription ajoutée ou rétablie, horaire modifié, créneau annulé et lien personnel prennent leurs textes dans le catalogue, sans un mot changé. Chaque cas est vérifié. <!-- interne -->
 - **Catalogue de textes, rappels et invitations** (#648) : les rappels automatiques et manuels, l'invitation d'un membre et l'email des places libres prennent leurs textes dans le catalogue, sans un mot changé. Chaque cas est vérifié. <!-- interne -->
 - **Catalogue de textes, autres emails aux bénévoles** (#648) : la demande de disponibilités, « Peux-tu dépanner ? », l'absence enregistrée, le lien vers toutes les inscriptions et les échanges prennent leurs textes dans le catalogue, sans un mot changé. Chaque cas est vérifié. <!-- interne -->
+- **Catalogue de textes, page après l'inscription** (#648) : la page qui dit ce qu'est devenue une inscription, aussi quand le formulaire est intégré à un autre site, prend ses textes dans le catalogue, sans un mot changé. Chaque état est vérifié. <!-- interne -->
 - **Index de la base de données** : la fiche, l'export, la fusion et l'effacement d'un membre, ainsi que la suppression d'un créneau, ne relisent plus des tables entières (six index ajoutés). Six index en double sont retirés. <!-- interne -->
 
 ### Corrigé

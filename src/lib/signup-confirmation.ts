@@ -166,18 +166,11 @@ export function confirmationIdentity(input: { firstName: string; lastName: strin
 }
 export type ConfirmationIdentity = { name: string | null; phone: string | null }
 
-/** What the result page says after a sign-up waiting for its email confirmation (#1253). */
-export function confirmationRequestNotice(input: { held: number; waiting: number; deadline: string | null }): { heading: string; text: string; deadline: string | null; waitlist: string | null } {
-  const held = Math.max(0, input.held)
-  const waiting = Math.max(0, input.waiting)
-  return {
-    heading: "Vérifie tes emails",
-    text: "Nous t'avons envoyé un email pour confirmer ton inscription. Ouvre-le et clique sur « Confirmer mon inscription » : c'est ce clic qui enregistre tes créneaux.",
-    deadline: held > 0 && input.deadline ? `Tes places sont réservées jusqu'au ${input.deadline}. Passé ce délai, elles redeviendront disponibles.` : null,
-    waitlist: waiting > 0
-      ? held > 0
-        ? "Les créneaux complets ne réservent rien avant ta confirmation : tu entreras en liste d'attente à ce moment-là."
-        : "Aucune place n'est réservée pour l'instant : les créneaux choisis sont complets, tu entreras en liste d'attente au moment de ta confirmation."
-      : null,
-  }
+/**
+ * What the result page adds after a sign-up waiting for its email confirmation (#1253): the deadline
+ * of the held places, and which waiting-list sentence (`signupSuccess.confirmByEmail`).
+ */
+export function confirmationRequestNotice(input: { held: number; waiting: number }): { deadline: boolean; waitlist: "waitlistBeside" | "waitlistOnly" | null } {
+  const held = input.held > 0
+  return { deadline: held, waitlist: input.waiting > 0 ? (held ? "waitlistBeside" : "waitlistOnly") : null }
 }

@@ -1,22 +1,25 @@
 "use client"
 
 import { useParams, useSearchParams } from "next/navigation"
-import { WAITLIST_STEPS } from "@/lib/waitlist-copy"
-import { readOutcome, requestNotice, waitlistNotice, UNPROVEN_RETRY_TEXT, UNPROVEN_TEXT } from "@/lib/signup-outcome"
-import { confirmationDeadlineLabel, confirmationRequestNotice } from "@/lib/signup-confirmation"
+import { useFormatter, useLocale, useMessages, useTranslations } from "next-intl"
+import { instantParts } from "@/i18n/format"
+import { frenchLang } from "@/i18n/locales"
+import { WAITLIST_OFFER_HOURS } from "@/lib/waitlist-copy"
+import { readOutcome, requestNotice, showsWaitlistNotice } from "@/lib/signup-outcome"
+import { confirmationRequestNotice } from "@/lib/signup-confirmation"
 import Link from "next/link"
-import { Suspense, useEffect, useRef, useState } from "react"
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react"
 import OrgPageFooter from "@/components/OrgPageFooter"
 import PushSubscribeButton from "@/components/PushSubscribeButton"
 import EmbedFrame from "@/components/public/EmbedFrame"
-import { readUpdatedParams, updatedNotice } from "@/lib/signup-updates"
-import { EMBED_PARAM, NEW_TAB_HINT, isEmbedMode, markReturnToSchedule } from "@/lib/embed"
-import { PERSONAL_LINK_DOC_LINKS, PERSONAL_LINK_EMAIL_NOTE } from "@/lib/personal-link"
+import { readUpdatedParams } from "@/lib/signup-updates"
+import { EMBED_PARAM, isEmbedMode, markReturnToSchedule } from "@/lib/embed"
+import { PERSONAL_LINK_DOC_LINKS } from "@/lib/personal-link"
 import { showsPersonalLinkEmailNote, successBackLink, successHeading } from "@/lib/registration-success"
 import DocMoreLink from "@/components/DocMoreLink"
 import { tokenOrNull, tokenPath } from "@/lib/token-path"
-import { readSignupSeriesOutcome, signupSeriesNotice } from "@/lib/registration-series-copy"
-import { ABSENCE_DOC_LINK, SIGNUP_ABSENCE_PREFIX } from "@/lib/volunteer-absence-copy"
+import { readSignupSeriesOutcome } from "@/lib/registration-series-copy"
+import { ABSENCE_DOC_LINK } from "@/lib/volunteer-absence-copy"
 
 type RegistrationData = {
   volunteer: { firstName: string; email: string }
@@ -27,7 +30,17 @@ type RegistrationData = {
   absenceNotice?: string[] | null
 }
 
+const WAITLIST_STEPS = ["notConfirmed", "order", "offer", "accept", "noAnswer"] as const
+
+const hidden = (text: ReactNode) => <span className="sr-only">{text}</span>
+
 function SuccessContent() {
+  const t = useTranslations("signupSuccess")
+  const tStep = useTranslations("waitlistSteps")
+  const { footer, push } = useMessages()
+  const format = useFormatter()
+  // What the server or the association wrote, in French.
+  const french = frenchLang(useLocale())
   const params = useSearchParams()
   const { eventSlug } = useParams<{ eventSlug: string }>()
   // Only a value shaped like a token is used: anything else is as if the address had none.
@@ -41,31 +54,36 @@ function SuccessContent() {
   const isWaitlist = outcome.waitlist
   // Only requests, no place yet (#484): no celebration, no confirmation message.
   const onlyRequests = outcome.requested > 0 && outcome.active === 0
-  const notice = requestNotice(outcome)
+  const request = requestNotice(outcome)
+  const notice = request && t(`request.${request}`, { count: outcome.requested })
   // Places on some shifts, the waiting list on others: said under the heading, as a request is.
-  const waitNotice = waitlistNotice(outcome)
+  const waitNotice = showsWaitlistNotice(outcome) ? t("waitlisted", { count: outcome.waitlisted, hours: WAITLIST_OFFER_HOURS }) : null
   // A request waiting for the address's confirmation (#1253): no place is firm yet, and the page
   // says which email to open and until when the places are held.
   const confirmationNotice = outcome.emailConfirmation
-    ? confirmationRequestNotice({
-        held: outcome.held,
-        waiting: outcome.waiting,
-        deadline: confirmationDeadlineLabel(outcome.expiresAt, outcome.timeZone ?? "Europe/Zurich"),
-      })
+    ? confirmationRequestNotice(outcome)
+    : null
+  const expiresAt = outcome.expiresAt ? new Date(outcome.expiresAt) : null
+  const deadline = confirmationNotice?.deadline && expiresAt && !Number.isNaN(expiresAt.getTime())
+    ? t("confirmByEmail.deadline", instantParts(expiresAt, outcome.timeZone ?? "Europe/Zurich"))
     : null
   // What a sign-up from the personal page updated (#1013), from the address: there at first render.
-  const updatedLine = updatedNotice(readUpdatedParams(params))
+  const updates = readUpdatedParams(params)
+  const updated = [...updates.contact.map((field) => t(`updated.${field}`)), ...(updates.answers > 0 ? [t("updated.answers", { count: updates.answers })] : [])]
+  const updatedLine = updated.length > 0 ? t("updated.line", { list: format.list(updated) }) : null
   // « Venir chaque mardi » (#1921): one more static line, read with the outcome it belongs to.
-  const seriesLine = signupSeriesNotice(readSignupSeriesOutcome(params.get("series")))
+  const series = readSignupSeriesOutcome(params.get("series"))
+  const seriesLine = series === null ? null : typeof series === "number" ? t("series.inPlace", { count: series }) : t(`series.${series}`)
   // No dead end (#1097): back to the event, and where the personal link is when the page has
   // none to show (a public sign-up: the link only goes out by email, #285).
   const back = successBackLink(eventSlug, params, embed)
   const emailNote = !outcome.emailConfirmation && showsPersonalLinkEmailNote({ hasToken: !!token, embed, waitlistOnly: isWaitlist })
 
-  // The same string as the tab title (#1707, page.tsx). Focus goes to it on arrival: the page is
+  // The same text as the tab title (#1707, page.tsx). Focus goes to it on arrival: the page is
   // reached without a full load, and a screen reader then says the outcome instead of nothing;
   // embedded, that also brings the confirmation into view in the site around the frame.
-  const heading = successHeading(params)
+  const { key, count } = successHeading(params)
+  const heading = t(`heading.${key}`, { count })
   useEffect(() => {
     headingRef.current?.focus()
   }, [heading])
@@ -93,21 +111,21 @@ function SuccessContent() {
     confirmationNotice ? (
       <>
         <h1 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 mb-2 focus:outline-none">{heading}</h1>
-        <p className="text-gray-700 text-sm mb-3">{confirmationNotice.text}</p>
-        {confirmationNotice.deadline && (
-          <p className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900 text-left mb-3">{confirmationNotice.deadline}</p>
+        <p className="text-gray-700 text-sm mb-3">{t("confirmByEmail.text")}</p>
+        {deadline && (
+          <p className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900 text-left mb-3">{deadline}</p>
         )}
-        {confirmationNotice.waitlist && <p className="text-gray-700 text-sm mb-6">{confirmationNotice.waitlist}</p>}
+        {confirmationNotice.waitlist && <p className="text-gray-700 text-sm mb-6">{t(`confirmByEmail.${confirmationNotice.waitlist}`)}</p>}
         {seriesLine && <p className="text-gray-700 text-sm mb-6">{seriesLine}</p>}
       </>
     ) : (
       <>
         <h1 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 mb-2 focus:outline-none">{heading}</h1>
-        <p className="text-gray-700 text-sm mb-3">{UNPROVEN_TEXT}</p>
+        <p className="text-gray-700 text-sm mb-3">{t("received.text")}</p>
         {seriesLine && <p className="text-gray-700 text-sm mb-3">{seriesLine}</p>}
         <p className="text-gray-700 text-sm mb-6">
-          {UNPROVEN_RETRY_TEXT}{" "}
-          <DocMoreLink href={PERSONAL_LINK_DOC_LINKS.personalLink} about="ton lien personnel" />
+          {t("received.retry")}{" "}
+          <DocMoreLink href={PERSONAL_LINK_DOC_LINKS.personalLink}>{t.rich("personalLink.guide", { hidden })}</DocMoreLink>
         </p>
       </>
     )
@@ -137,25 +155,26 @@ function SuccessContent() {
           )}
           {updatedLine && <p className="text-sm text-gray-700 mb-4">{updatedLine}</p>}
           {seriesLine && <p className="text-sm text-gray-700 mb-4">{seriesLine}</p>}
+          {/* « Attention » before it: the reminder does not rest on the colour of its box (WCAG 1.4.1). */}
           {regData?.absenceNotice && regData.absenceNotice.length > 0 && (
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900 text-left mb-4 space-y-2">
               {regData.absenceNotice.map((text, i) => (
-                <p key={i}>{i === 0 && <strong>{SIGNUP_ABSENCE_PREFIX}</strong>}{text}</p>
+                <p key={i}>{i === 0 && <strong>{t("absence.prefix")}</strong>}<span lang={french}>{text}</span></p>
               ))}
-              <p><DocMoreLink href={ABSENCE_DOC_LINK} about="les absences" /></p>
+              <p><DocMoreLink href={ABSENCE_DOC_LINK}>{t.rich("absence.guide", { hidden })}</DocMoreLink></p>
             </div>
           )}
 
           {isWaitlist ? (
             <div className="bg-amber-50 border border-amber-100 rounded-xl p-4 text-sm text-amber-900 text-left mb-6">
-              <h2 className="font-medium mb-2">Comment ça marche</h2>
+              <h2 className="font-medium mb-2">{t("howItWorks")}</h2>
               <ol className="list-decimal pl-5 space-y-1">
-                {WAITLIST_STEPS.map((step) => <li key={step}>{step}</li>)}
+                {WAITLIST_STEPS.map((step) => <li key={step}>{tStep(step, { hours: WAITLIST_OFFER_HOURS })}</li>)}
               </ol>
             </div>
           ) : fetching ? (
             <div className="flex justify-center py-4">
-              <span className="sr-only">Chargement des détails</span>
+              <span className="sr-only">{t("loading")}</span>
               <svg
                 aria-hidden="true"
                 className="h-5 w-5 text-blue-400 motion-safe:animate-spin"
@@ -169,26 +188,27 @@ function SuccessContent() {
             </div>
           ) : onlyRequests ? null : confirmationHtml ? (
             <div
+              lang={french}
               className="bg-blue-50 border border-blue-100 rounded-xl p-4 text-sm text-blue-900 text-left mb-6"
               dangerouslySetInnerHTML={{ __html: confirmationHtml }}
             />
           ) : (
             <p className="text-gray-500 text-sm mb-6">
-              Merci pour ton engagement. Un email de confirmation a été envoyé.
+              {t("thanks")}
             </p>
           )}
 
           {emailNote && (
             <p className="text-gray-700 text-sm mb-6">
-              {PERSONAL_LINK_EMAIL_NOTE}{" "}
-              <DocMoreLink href={PERSONAL_LINK_DOC_LINKS.personalLink} about="ton lien personnel" />
+              {t("personalLink.inEmail")}{" "}
+              <DocMoreLink href={PERSONAL_LINK_DOC_LINKS.personalLink}>{t.rich("personalLink.guide", { hidden })}</DocMoreLink>
             </p>
           )}
 
           {token && (
             <div className="bg-gray-50 rounded-xl p-4 mb-6 space-y-3">
               <div>
-                <p className="text-xs text-gray-500 mb-2">Lien pour modifier ou annuler</p>
+                <p className="text-xs text-gray-500 mb-2">{t("personalLink.title")}</p>
                 {embed ? (
                   <a
                     href={`/my/${encodeURIComponent(token)}`}
@@ -196,19 +216,19 @@ function SuccessContent() {
                     rel="noopener"
                     className="text-blue-600 text-sm font-medium underline break-all"
                   >
-                    Accéder à mon inscription{" "}<span className="sr-only">{NEW_TAB_HINT}</span>
+                    {t.rich("personalLink.openNewTab", { hidden })}
                   </a>
                 ) : (
                   <Link
                     href={`/my/${encodeURIComponent(token)}`}
                     className="text-blue-600 text-sm font-medium underline break-all"
                   >
-                    Accéder à mon inscription
+                    {t("personalLink.open")}
                   </Link>
                 )}
               </div>
               {regData && !isWaitlist && !onlyRequests && !embed && (
-                <PushSubscribeButton editToken={token} />
+                <PushSubscribeButton editToken={token} texts={push} />
               )}
             </div>
           )}
@@ -225,13 +245,13 @@ function SuccessContent() {
             onClick={embed ? markReturnToSchedule : undefined}
             className="block w-full bg-gray-900 text-white rounded-xl py-3 text-sm font-medium hover:bg-gray-800 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            {back.label}
+            {t(`back.${back.label}`)}
           </Link>
         </div>
       </div>
     </main>
     {/* After </main>: a footer inside main loses its contentinfo role. */}
-    <div className="px-4"><OrgPageFooter variant={embed ? "embed" : "event"} /></div>
+    <div className="px-4"><OrgPageFooter variant={embed ? "embed" : "event"} texts={footer} /></div>
     </>
   )
   return embed ? <EmbedFrame>{content}</EmbedFrame> : content

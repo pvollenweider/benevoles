@@ -87,16 +87,11 @@ describe("opening the link changes nothing, the button decides", () => {
 
 describe("what the volunteer reads", () => {
   it("the result page says an email was sent, and until when the places hold", () => {
-    const notice = confirmationRequestNotice({ held: 2, waiting: 1, deadline: "mercredi 11 novembre à 11:00" })
-    expect(notice.heading).toBe("Vérifie tes emails")
-    expect(notice.text).toContain("Confirmer mon inscription")
-    expect(notice.deadline).toContain("mercredi 11 novembre à 11:00")
-    expect(notice.waitlist).toContain("liste d'attente")
+    const notice = confirmationRequestNotice({ held: 2, waiting: 1 })
+    expect(notice).toEqual({ deadline: true, waitlist: "waitlistBeside" })
   })
   it("a waitlist-only request reserves nothing and says so", () => {
-    const notice = confirmationRequestNotice({ held: 0, waiting: 2, deadline: null })
-    expect(notice.deadline).toBeNull()
-    expect(notice.waitlist).toContain("Aucune place n'est réservée")
+    expect(confirmationRequestNotice({ held: 0, waiting: 2 })).toEqual({ deadline: false, waitlist: "waitlistOnly" })
   })
   it("the success URL carries the confirmation state", () => {
     const path = successPath("fete", {
@@ -109,7 +104,7 @@ describe("what the volunteer reads", () => {
     expect(path).toContain("tz=Europe%2FZurich")
     const outcome = readOutcome(new URL(path, "https://x.test").searchParams)
     expect(outcome.emailConfirmation).toBe(true)
-    expect(outcomeHeading(outcome)).toBe("Vérifie tes emails")
+    expect(outcomeHeading(outcome)).toBe("checkEmails")
   })
   it("the email lists the shifts and the deadline, with the link button", () => {
     const email = render({

@@ -11,8 +11,7 @@
  */
 import { embedFlowParams } from "./embed"
 import { setUpdatedParams, type SignupUpdates } from "./signup-updates"
-import { outcomeHeading, readOutcome, UNPROVEN_HEADING } from "./signup-outcome"
-import { confirmationRequestNotice } from "./signup-confirmation"
+import { outcomeHeading, readOutcome } from "./signup-outcome"
 import { tokenOrNull } from "./token-path"
 import type { SignupSeriesOutcome } from "./registration-series-copy"
 
@@ -70,10 +69,10 @@ export function successPath(eventSlug: string, result: SignupResult, current: UR
  * the organisation of the page (`?org=`, no subdomain), nothing else of the address (the token
  * stays out).
  */
-export function successBackLink(eventSlug: string, current: URLSearchParams, embed: boolean): { href: string; label: string } {
-  if (embed) return { href: `/${eventSlug}?${embedFlowParams(current)}`, label: "Revenir au planning" }
+export function successBackLink(eventSlug: string, current: URLSearchParams, embed: boolean): { href: string; label: "schedule" | "event" } {
+  if (embed) return { href: `/${eventSlug}?${embedFlowParams(current)}`, label: "schedule" }
   const org = current.get("org")
-  return { href: `/${eventSlug}${org ? `?${new URLSearchParams({ org })}` : ""}`, label: "Revenir à l'événement" }
+  return { href: `/${eventSlug}${org ? `?${new URLSearchParams({ org })}` : ""}`, label: "event" }
 }
 
 /**
@@ -87,12 +86,14 @@ export function showsPersonalLinkEmailNote(o: { hasToken: boolean; embed: boolea
 
 /**
  * The heading of the confirmation page, from its address (#1707): the page's h1 and its tab title
- * are this one string, so a screen reader hears the outcome on arrival, not the site's name.
+ * are this one text (`signupSuccess.heading`), so a screen reader hears the outcome on arrival, not the site's name.
  * Without a personal link in the address (a public sign-up without proof of the address), the
- * heading stays the neutral one, or asks to check the emails when a confirmation is awaited.
+ * heading stays the neutral one, or asks to check the emails when a confirmation is awaited: the page
+ * can't say what happened, the server answers the same whether the sign-up was recorded or not
+ * (AUTHZ-01). The emails say it.
  */
-export function successHeading(params: { get(name: string): string | null }): string {
+export function successHeading(params: { get(name: string): string | null }): { key: ReturnType<typeof outcomeHeading> | "received"; count: number } {
   const outcome = readOutcome(params)
-  if (tokenOrNull(params.get("token"))) return outcomeHeading(outcome)
-  return outcome.emailConfirmation ? confirmationRequestNotice({ held: outcome.held, waiting: outcome.waiting, deadline: null }).heading : UNPROVEN_HEADING
+  const proven = !!tokenOrNull(params.get("token")) || outcome.emailConfirmation
+  return { key: proven ? outcomeHeading(outcome) : "received", count: outcome.requested }
 }
