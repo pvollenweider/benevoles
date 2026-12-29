@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { useTeamName } from "@/components/public/TeamNameContext"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import SeriesHandoverBlock from "./SeriesHandoverBlock"
@@ -8,7 +9,7 @@ import { fmtRange } from "@/lib/gantt-utils"
 import { OUTSIDE_VOLUNTEERING_LABEL } from "@/lib/outside-volunteering"
 import { requireTokenPath } from "@/lib/token-path"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
-import { CANCEL_CONTACTS_INTRO, type CancelContact } from "@/lib/cancel-deadline"
+import type { CancelContact } from "@/lib/cancel-deadline"
 import {
   SERIES_REMINDER_FAILURE, SERIES_REMINDER_LEGEND, SERIES_REMINDER_OPTIONS, SERIES_EVE_UNAVAILABLE_DETAIL, seriesReminderDone, seriesReminderHelp,
   seriesDateState, seriesDay, seriesSlotHint, seriesStopLabel, seriesStopText, seriesSummary, seriesTitle, seriesUntil,
@@ -70,6 +71,7 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
   onStopClose?: () => void
   onStopped: (result: StopResult) => void
 }) {
+  const tWithdraw = useTranslations("withdrawal")
   const team = useTeamName()
   const [stopping, setStopping] = useState(false)
   const [stopError, setStopError] = useState("")
@@ -299,7 +301,7 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
             <p id={`series-stop-desc-${series.id}`} className="text-xs text-red-800">{stopText}</p>
             {keptContacts.length > 0 && (
               <div className="text-xs text-red-800">
-                <p>{CANCEL_CONTACTS_INTRO}</p>
+                <p>{tWithdraw("contacts.intro")}</p>
                 <ul className="mt-1 space-y-0.5">
                   {keptContacts.map((c) => (
                     <li key={c.label}>

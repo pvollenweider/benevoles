@@ -4,13 +4,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useId, useRef } from "react"
+import { useTranslations } from "next-intl"
 import ModalShell from "@/components/admin/ModalShell"
 import WithdrawMessageField from "./WithdrawMessageField"
-import type { WithdrawCopy } from "@/lib/volunteer-withdraw"
+import { withdrawKind } from "@/lib/withdraw-texts"
 
 type Props = {
-  /** The words for the registration's status, from `withdrawCopy(status, label)`. */
-  copy: WithdrawCopy
+  /** The registration's status: it chooses the words. */
+  status: string
   /** The shift's name, in bold in the description. */
   label: string
   /** The withdrawal request is running: the dialog stays, its buttons do nothing. */
@@ -42,7 +43,10 @@ type Props = {
  * Not ConfirmActionModal: it voices « Action en cours… » (a second announcement for one action,
  * the page announces the result) and its « Annuler » would be ambiguous next to a cancellation.
  */
-export default function WithdrawDialog({ copy, label, busy, error, message, onMessageChange, onConfirm, onKeep, confirmRef, closed = false, keepRef: keepRefProp }: Props) {
+export default function WithdrawDialog({ status, label, busy, error, message, onMessageChange, onConfirm, onKeep, confirmRef, closed = false, keepRef: keepRefProp }: Props) {
+  const t = useTranslations("withdrawal")
+  const tCommon = useTranslations("common")
+  const kind = withdrawKind(status)
   const descId = useId()
   const messageId = useId()
   const ownKeepRef = useRef<HTMLButtonElement>(null)
@@ -51,7 +55,8 @@ export default function WithdrawDialog({ copy, label, busy, error, message, onMe
   return (
     <ModalShell
       role="alertdialog"
-      title={copy.confirmTitle}
+      title={t(`${kind}.title`)}
+      closeLabel={tCommon("close")}
       describedBy={descId}
       initialFocusRef={keepRef}
       closeOnBackdrop={false}
@@ -59,7 +64,7 @@ export default function WithdrawDialog({ copy, label, busy, error, message, onMe
       panelClassName="max-w-sm"
     >
       <p id={descId} className="text-sm text-gray-700">
-        {copy.confirmBefore}<strong className="font-semibold text-gray-900">{label}</strong>{copy.confirmAfter}
+        {t.rich(`${kind}.text`, { shift: label, strong: (name) => <strong className="font-semibold text-gray-900">{name}</strong> })}
       </p>
       {/* Always mounted, so that its text is voiced when it arrives. */}
       <p role="alert" className={error ? "mt-3 text-sm text-red-800 bg-red-50 border border-red-200 rounded-xl px-3 py-2" : "sr-only"}>
@@ -74,7 +79,7 @@ export default function WithdrawDialog({ copy, label, busy, error, message, onMe
           aria-disabled={busy || undefined}
           className="flex-1 min-h-11 border border-gray-300 text-gray-800 rounded-xl px-4 py-2 text-sm font-medium hover:bg-gray-50 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         >
-          {closed ? "J'ai compris" : "Non, garder"}
+          {t(closed ? "understood" : "keep")}
         </button>
         {!closed && <button
           ref={confirmRef}
@@ -84,12 +89,12 @@ export default function WithdrawDialog({ copy, label, busy, error, message, onMe
           aria-busy={busy || undefined}
           className="flex-1 min-h-11 bg-red-700 text-white border border-transparent rounded-xl px-4 py-2 text-sm font-semibold hover:bg-red-800 aria-disabled:opacity-50 aria-disabled:cursor-wait focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
         >
-          {copy.confirmButton}
+          {t(`${kind}.confirm`)}
         </button>}
       </div>
       {/* Visible only: opacity alone must not carry the busy state (DESIGN.md), and the result is
           announced once by the page, so this is not a live region. */}
-      {busy && <p className="mt-2 text-xs text-gray-700">Envoi en cours…</p>}
+      {busy && <p className="mt-2 text-xs text-gray-700">{t("sending")}</p>}
     </ModalShell>
   )
 }

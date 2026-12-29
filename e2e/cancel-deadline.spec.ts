@@ -142,13 +142,13 @@ test("the public withdraw dialog after a refusal: no confirm button, « J'ai com
   await waitForHydration(cancelX)
   await page.route("**/api/public/registrations/*", (route) =>
     route.request().method() === "DELETE"
-      ? route.fulfill({ status: 409, contentType: "application/json", body: JSON.stringify({ error: "Le délai pour annuler toi-même ce créneau est passé : rien n'a été annulé.", code: "cancel_closed", reason: "deadline" }) })
+      ? route.fulfill({ status: 409, contentType: "application/json", body: JSON.stringify({ error: "Le délai pour annuler toi-même ce créneau est passé : rien n'a été annulé. Préviens directement l'équipe ou le responsable du poste.", code: "cancel_closed", reason: "deadline" }) })
       : route.fallback(),
   )
   await cancelX.click()
   const dialog = page.getByRole("alertdialog")
   await dialog.getByRole("button", { name: "Oui, annuler" }).click()
-  await expect(dialog.getByRole("alert")).toHaveText("Le délai pour annuler toi-même ce créneau est passé : rien n'a été annulé.")
+  await expect(dialog.getByRole("alert")).toHaveText("Le délai pour annuler toi-même ce créneau est passé : rien n'a été annulé. Préviens directement l'équipe ou le responsable du poste.")
   await expect(dialog.getByRole("button", { name: "J'ai compris" })).toBeFocused()
   await expect(dialog.getByRole("button", { name: "Oui, annuler" })).toHaveCount(0)
   await page.keyboard.press("Enter")

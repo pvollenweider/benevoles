@@ -3,7 +3,8 @@
 
 import type { Metadata } from "next"
 import Link from "next/link"
-import { getTranslations } from "next-intl/server"
+import { NextIntlClientProvider } from "next-intl"
+import { getLocale, getMessages, getTranslations } from "next-intl/server"
 import { loadOrgPage } from "@/lib/org-personal-page-load"
 import TooManyAttemptsNotice from "@/components/public/TooManyAttemptsNotice"
 import OrgUnavailableNotice from "@/components/public/OrgUnavailableNotice"
@@ -52,5 +53,11 @@ export default async function OrgPersonalPageRoute({ params }: { params: Promise
       </main>
     )
   }
-  return <OrgPersonalPage token={token} data={loaded.data} />
+  // Not converted yet: only the texts of a withdrawal (#648).
+  const { withdrawal } = await getMessages()
+  return (
+    <NextIntlClientProvider locale={await getLocale()} messages={{ withdrawal }}>
+      <OrgPersonalPage token={token} data={loaded.data} />
+    </NextIntlClientProvider>
+  )
 }

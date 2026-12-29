@@ -3,7 +3,7 @@
 
 import { crossesMidnight, toMin } from "@/lib/gantt-utils"
 import { fmtHour } from "@/lib/registrations-list"
-import { dayLabel } from "@/lib/spoken-time"
+import { dayLabel, dayLabelWithYear } from "@/lib/spoken-time"
 
 /**
  * Dates and times as values for a catalogue sentence: the words around them (« de … à … ») belong
@@ -26,6 +26,12 @@ export function instantParts(at: Date, timeZone: string): { day: string; time: s
 /** « samedi 4 juillet », for a civil date (YYYY-MM-DD) inside a sentence. */
 export function dayInSentence(date: string): string {
   const label = dayLabel(date)
+  return label.charAt(0).toLowerCase() + label.slice(1)
+}
+
+/** The same with the year when it is not the current one, for the day of a shift as the API sends it (midnight UTC). */
+export function shiftDayInSentence(date: string): string {
+  const label = dayLabelWithYear(date.slice(0, 10))
   return label.charAt(0).toLowerCase() + label.slice(1)
 }
 

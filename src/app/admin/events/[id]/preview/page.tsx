@@ -26,9 +26,9 @@ export default async function EventPreviewPage({ params }: { params: Promise<{ i
   })
   if (!event) notFound()
 
-  const { eventPage, eventSchedule, footer, signupErrors, signupFields, signupForm } = await getMessages()
+  const { common, eventPage, eventSchedule, footer, signupErrors, signupFields, signupForm, withdrawal } = await getMessages()
   return (
-    <NextIntlClientProvider locale={await getLocale()} messages={{ eventPage, eventSchedule, footer, signupErrors, signupFields, signupForm }}>
+    <NextIntlClientProvider locale={await getLocale()} messages={{ common, eventPage, eventSchedule, footer, signupErrors, signupFields, signupForm, withdrawal }}>
       <EventPageClient
         privacyHref={consentPrivacyHref()}
         orgSlug={event.organization.slug}

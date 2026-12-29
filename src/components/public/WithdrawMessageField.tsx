@@ -3,8 +3,9 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useTeamName } from "@/components/public/TeamNameContext"
-import { withdrawalMessageLabel, WITHDRAWAL_MESSAGE_MAX, withdrawalMessageHint } from "@/lib/volunteer-withdraw"
+import { WITHDRAWAL_MESSAGE_MAX } from "@/lib/volunteer-withdraw"
 
 type Props = {
   id: string
@@ -21,12 +22,13 @@ type Props = {
  * screen reader visits the field, never announced on every keystroke.
  */
 export default function WithdrawMessageField({ id, value, onChange, disabled }: Props) {
+  const t = useTranslations("withdrawal.message")
   const team = useTeamName()
   const hintId = `${id}-hint`
   return (
     <div className="mt-3 wrap-anywhere">
       <label htmlFor={id} className="block text-xs font-medium text-gray-700 mb-1">
-        {withdrawalMessageLabel(team)}
+        {t("label", { team })}
       </label>
       <textarea
         id={id}
@@ -39,7 +41,7 @@ export default function WithdrawMessageField({ id, value, onChange, disabled }: 
         className="w-full border border-gray-500 rounded-lg px-3 py-1.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50"
       />
       <p id={hintId} className="text-xs text-gray-600 mt-1">
-        {withdrawalMessageHint(value.length, team)}
+        {t("hint", { team, length: String(value.length), max: String(WITHDRAWAL_MESSAGE_MAX) })}
       </p>
     </div>
   )

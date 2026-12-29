@@ -18,8 +18,8 @@ export const metadata: Metadata = {
   appleWebApp: { title: "Mes inscriptions" },
 }
 
-/** Not converted yet: only the texts of the fields shared with the sign-up form (#648). */
+/** Not converted yet: only the texts of the fields shared with the sign-up form, and of a withdrawal (#648). */
 export default async function MyRegistrationsLayout({ children }: { children: React.ReactNode }) {
-  const { signupFields } = await getMessages()
-  return <NextIntlClientProvider locale={await getLocale()} messages={{ signupFields }}>{children}</NextIntlClientProvider>
+  const { signupFields, withdrawal } = await getMessages()
+  return <NextIntlClientProvider locale={await getLocale()} messages={{ signupFields, withdrawal }}>{children}</NextIntlClientProvider>
 }

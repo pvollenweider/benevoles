@@ -45,6 +45,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Catalogue de textes, formulaire d'inscription** (#648) : les champs, le récapitulatif des créneaux, les questions de l'événement, « Visibilité » et les cases à accepter prennent leurs textes dans le catalogue, sans un mot changé. <!-- interne -->
 - **Catalogue de textes, erreurs du formulaire d'inscription** (#648) : les champs à corriger, les réponses refusées et les explications d'un envoi qui échoue prennent leurs textes dans le catalogue, sans un mot changé. <!-- interne -->
 - **Catalogue de textes, refus du serveur à l'inscription** (#648) : la réponse porte un code et ses valeurs en plus de la phrase, et la page choisit son texte dans le catalogue, sans un mot changé. <!-- interne -->
+- **Catalogue de textes, annulation d'un créneau** (#648) : le bouton, la confirmation, le résultat, le délai pour annuler soi-même et le mot laissé à l'équipe prennent leurs textes dans le catalogue, sur la page d'un événement et sur les deux pages personnelles, sans un mot changé. <!-- interne -->
 - **Index de la base de données** : la fiche, l'export, la fusion et l'effacement d'un membre, ainsi que la suppression d'un créneau, ne relisent plus des tables entières (six index ajoutés). Six index en double sont retirés. <!-- interne -->
 
 ### Corrigé

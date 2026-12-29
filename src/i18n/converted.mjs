@@ -30,6 +30,8 @@ export const CONVERTED_FILES = [
   "src/components/public/SignupRecap.tsx",
   "src/components/public/TooManyAttemptsNotice.tsx",
   "src/components/public/WaitlistOfferConfirm.tsx",
+  "src/components/public/WithdrawDialog.tsx",
+  "src/components/public/WithdrawMessageField.tsx",
   "src/lib/event-page-texts.ts",
   "src/lib/frise-keyboard.ts",
   "src/lib/notifications/templates/absence.ts",
@@ -49,6 +51,7 @@ export const CONVERTED_FILES = [
   "src/lib/shift-roster-sentence.ts",
   "src/lib/signup-error-texts.ts",
   "src/lib/signup-form-texts.ts",
+  "src/lib/withdraw-texts.ts",
 ]
 
 const MESSAGE = "This file's texts are in the catalogue: add this one to messages/fr and read it with t() (docs/textes-et-langues.md)."

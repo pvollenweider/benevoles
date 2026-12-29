@@ -133,20 +133,10 @@ export function deadlineMoment(at: Date, timeZone: string): string {
   return `${day} à ${time}`
 }
 
-/** Under a confirmed shift with an earlier deadline still ahead. */
+/** In the reminder emails; the pages read the same sentence in the catalogue (withdraw-texts.ts). */
 export function cancelUntilText(deadline: Date, timeZone: string): string {
   return `Tu peux annuler toi-même jusqu'au ${deadlineMoment(deadline, timeZone)}.`
 }
-
-/** Why the cancel button is gone, on the personal page. */
-export function cancelClosedText(reason: SelfCancelReason): string {
-  if (reason === "ended") return "Ce créneau est terminé."
-  if (reason === "started") return "Ce créneau a commencé : il ne peut plus être annulé en ligne."
-  return "Le délai pour annuler toi-même ce créneau est passé."
-}
-
-/** The line before the contacts, when the volunteer can't cancel online any more. */
-export const CANCEL_CONTACTS_INTRO = "Si tu ne peux pas venir, préviens directement :"
 
 export type CancelContact = { label: string; text: string; href?: string }
 
@@ -166,7 +156,7 @@ export function cancelContacts(info: ShiftInfo, contactEmail: string | null | un
   return out
 }
 
-/** The refusal of the DELETE route (409), for a page loaded before the deadline or the start. */
+/** The refusal of the DELETE route (409), for a page loaded before the deadline or the start: the pages say the catalogue's text for the reason. */
 export function cancelRefusedError(reason: SelfCancelReason): string {
   if (reason === "deadline") return "Le délai pour annuler toi-même ce créneau est passé : rien n'a été annulé. Préviens directement l'équipe ou le responsable du poste."
   if (reason === "ended") return "Ce créneau est terminé : rien n'a été annulé."

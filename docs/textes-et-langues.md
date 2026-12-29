@@ -55,12 +55,19 @@ Convertie par parties ; son chemin ne rejoint `TRANSLATED_PATHS` qu'avec la dern
 - Fait : le formulaire et son récapitulatif (`signup-form.json`, choisis dans `src/lib/signup-form-texts.ts`), les questions de l'événement et la visibilité (`signup-fields.json`, que « Mes inscriptions » et `/passation` reçoivent aussi par leur `layout.tsx`).
 - Fait : les messages d'erreur que la page écrit elle-même (`signup-errors.json`). `validateSignup` et `checkAnswers` rendent un code et ses valeurs, `src/lib/signup-error-texts.ts` choisit la phrase.
 - Fait : les refus du serveur. À côté de sa phrase française (`error`), la réponse porte `refusal` : un code et ses valeurs (`src/lib/signup-refusal.ts`), jamais plus que ce que dit la phrase. La page choisit son texte ; pour un code qu'elle ne connaît pas, elle montre la phrase, marquée `lang="fr"`.
-- Reste : les refus « Données invalides (…) » et ceux de la protection contre la surcharge, encore en français ; le texte de la convention ; les avertissements de charge (`workload.ts`, `workload-policy.ts`), communs aux écrans des organisateurs ; puis avec « Mes inscriptions » les éléments partagés (« Venir chaque mardi », `ShiftInfoList`, la demande de lien perdu, l'annulation, « Je ne suis pas disponible », le message d'une page qui n'a pas démarré).
+- Reste : les refus « Données invalides (…) » et ceux de la protection contre la surcharge, encore en français ; le texte de la convention ; les avertissements de charge (`workload.ts`, `workload-policy.ts`), communs aux écrans des organisateurs ; puis avec « Mes inscriptions » les éléments partagés (« Venir chaque mardi », `ShiftInfoList`, la demande de lien perdu, « Je ne suis pas disponible », le message d'une page qui n'a pas démarré).
 - L'aperçu de l'organisateur (« vous ») passera avec les écrans des organisateurs, dans un fichier à part.
 - Les raisons d'inscriptions fermées sont aussi dans `closedMessage` (`src/lib/registration-window.ts`), pour le refus de l'API : un test vérifie que les deux disent la même chose.
 - Une phrase qui cite un bouton (« Frise », « Voir qui est inscrit », « Réservé ») reçoit son libellé en variable : une traduction ne peut pas les séparer.
 - Le mot affiché sur un créneau (« Complet », « Réservé ») et le nom lu par les lecteurs d'écran viennent de la même clé (`word.*`) : une traduction ne peut pas les séparer.
 - Dans un test, `render` de `src/i18n/testing-render.tsx` met le catalogue français autour du composant.
+
+## « Mes inscriptions », en cours
+
+Deux pages : `/my/[token]` (un événement) et `/mes-inscriptions/[token]` (toutes les inscriptions). Converties par parties, comme la page d'événement.
+
+- Fait : l'annulation d'un créneau (`withdrawal.json`, choisie dans `src/lib/withdraw-texts.ts`), commune aux deux pages et à la page d'événement. Une phrase par situation de l'inscription et par page, jamais assemblée. Trop tard pour annuler : la page dit son texte pour la raison (`reason`) que le serveur renvoie ; un test vérifie que c'est la même phrase.
+- Reste : tout le reste des deux pages, dont les noms des contacts à prévenir (`cancelContacts`) et l'heure en mots passée à l'annulation (`spokenTimeRange`).
 
 ## Reste à convertir dans les emails aux bénévoles
 
