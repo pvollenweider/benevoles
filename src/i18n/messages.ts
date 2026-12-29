@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import frAbsence from "../../messages/fr/absence.json"
 import frAvailability from "../../messages/fr/availability.json"
 import frAvailabilityForm from "../../messages/fr/availability-form.json"
 import frCommon from "../../messages/fr/common.json"
@@ -35,6 +36,7 @@ import { pseudoMessages } from "./pseudo"
  * keys are the type every other language must have.
  */
 const fr = {
+  absence: frAbsence,
   availability: frAvailability,
   availabilityForm: frAvailabilityForm,
   common: frCommon,

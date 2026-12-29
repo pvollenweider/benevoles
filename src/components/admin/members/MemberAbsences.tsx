@@ -107,7 +107,7 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
   const fromValue = startedEdit && editing ? editing.fromDay : from
   // Settles before it is said: a native date field changes with every digit typed.
   useEffect(() => {
-    const id = setTimeout(() => setSummary(step.kind === "form" ? absenceLengthSummary({ fromDay: fromValue, untilDay: until }, today, "vous") : null), 700)
+    const id = setTimeout(() => setSummary(step.kind === "form" ? absenceLengthSummary({ fromDay: fromValue, untilDay: until }, today) : null), 700)
     return () => clearTimeout(id)
   }, [fromValue, until, today, step.kind])
 
