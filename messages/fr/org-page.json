@@ -1,0 +1,33 @@
+{
+  "title": "Toutes mes inscriptions",
+  "pageTitle": "Toutes mes inscriptions – {organization}",
+  "next": {
+    "title": "Ton prochain créneau",
+    "none": "Aucun créneau confirmé à venir pour le moment."
+  },
+  "empty": {
+    "title": "Aucun créneau à venir",
+    "text": "Tu n'as pas d'inscription à venir chez {organization}. Ce lien reste valable pour tes prochaines inscriptions.",
+    "events": "Voir les événements"
+  },
+  "list": {
+    "title": "Tous tes créneaux à venir",
+    "away": "Tu pars quelque temps ? <link>Indiquer une absence</link>"
+  },
+  "view": "Voir l'événement<more> : {event}, {day}, {time}</more>",
+  "link": {
+    "title": "Ton lien personnel",
+    "renew": "Renouveler mon lien",
+    "renewing": "Renouvellement…",
+    "renewed": "Ton lien a été renouvelé. Un email avec le nouveau lien vient de partir.",
+    "old": "L'ancien lien ne fonctionne plus. Cette page reste affichée, mais les actions sont désactivées : ouvre l'email qui vient de partir pour retrouver tes inscriptions.",
+    "failed": "Le renouvellement n'a pas abouti. Réessaie plus tard.",
+    "offline": "Connexion impossible. Vérifie ton réseau et réessaie."
+  },
+  "home": "Retour à la page d'accueil",
+  "invalid": {
+    "title": "Ce lien ne fonctionne pas",
+    "text": "Ce lien est invalide ou a été remplacé par un nouveau.",
+    "home": "Retour à l'accueil"
+  }
+}

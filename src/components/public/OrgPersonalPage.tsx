@@ -68,6 +68,7 @@ function absenceLine(reg: OrgPageRegistration): AbsenceLine {
  * status region is screen-reader-only while a short visible answer takes the removed card's place.
  */
 export default function OrgPersonalPage({ token, data }: Props) {
+  const t = useTranslations("orgPage")
   const tWithdraw = useTranslations("withdrawal")
   const [registrations, setRegistrations] = useState(data.registrations)
   const [pendingId, setPendingId] = useState<string | null>(null)
@@ -192,15 +193,15 @@ export default function OrgPersonalPage({ token, data }: Props) {
         setRenewed(true)
         setRenewedWithCalendar(hadCalendar)
         setPendingId(null)
-        const message = typeof body.message === "string" ? body.message : "Ton lien a été renouvelé. Un email avec le nouveau lien vient de partir."
+        const message = typeof body.message === "string" ? body.message : t("link.renewed")
         setRenewMessage(hadCalendar ? `${message} ${ORG_CALENDAR_RENEWED_NOTICE}` : message)
       } else {
         setRenewFailed(true)
-        setRenewMessage(typeof body.error === "string" ? body.error : "Le renouvellement n'a pas abouti. Réessaie plus tard.")
+        setRenewMessage(typeof body.error === "string" ? body.error : t("link.failed"))
       }
     } catch {
       setRenewFailed(true)
-      setRenewMessage("Connexion impossible. Vérifie ton réseau et réessaie.")
+      setRenewMessage(t("link.offline"))
     } finally {
       setRenewing(false)
     }
@@ -218,7 +219,7 @@ export default function OrgPersonalPage({ token, data }: Props) {
         <div className="max-w-xl mx-auto space-y-5">
           <header>
             <p className="text-sm text-gray-600">{data.organization.name}</p>
-            <h1 id="org-page-title" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">Toutes mes inscriptions</h1>
+            <h1 id="org-page-title" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{t("title")}</h1>
             <p className="text-sm text-gray-700 mt-1">{data.volunteer.firstName} {data.volunteer.lastName}</p>
           </header>
 
@@ -227,13 +228,13 @@ export default function OrgPersonalPage({ token, data }: Props) {
 
           {renewed && (
             <p className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
-              L&apos;ancien lien ne fonctionne plus. Cette page reste affichée, mais les actions sont désactivées : ouvre l&apos;email qui vient de partir pour retrouver tes inscriptions.
+              {t("link.old")}
               {renewedWithCalendar && <>{" "}{ORG_CALENDAR_RENEWED_NOTICE}</>}
             </p>
           )}
 
           <section aria-labelledby="org-next-title" className="bg-white rounded-xl border border-gray-200 p-4">
-            <h2 id="org-next-title" className="text-sm font-semibold text-gray-900">Ton prochain créneau</h2>
+            <h2 id="org-next-title" className="text-sm font-semibold text-gray-900">{t("next.title")}</h2>
             {next ? (
               <ShiftSummary
                 reg={next}
@@ -247,7 +248,7 @@ export default function OrgPersonalPage({ token, data }: Props) {
                 showClosed={false}
               />
             ) : (
-              <p className="text-sm text-gray-700 mt-2">Aucun créneau confirmé à venir pour le moment.</p>
+              <p className="text-sm text-gray-700 mt-2">{t("next.none")}</p>
             )}
           </section>
 
@@ -257,23 +258,22 @@ export default function OrgPersonalPage({ token, data }: Props) {
 
           {empty ? (
             <section aria-labelledby="org-empty-title" className="bg-white rounded-xl border border-gray-200 p-4">
-              <h2 id="org-empty-title" tabIndex={-1} className="text-lg font-bold text-gray-900 focus:outline-none">Aucun créneau à venir</h2>
+              <h2 id="org-empty-title" tabIndex={-1} className="text-lg font-bold text-gray-900 focus:outline-none">{t("empty.title")}</h2>
               {removedNotice && <p className="mt-2 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-900">{removedNotice.text}</p>}
               <p className="text-sm text-gray-700 mt-2">
-                Tu n&apos;as pas d&apos;inscription à venir chez {data.organization.name}. Ce lien reste valable pour tes prochaines inscriptions.
+                {t("empty.text", { organization: data.organization.name })}
               </p>
               <Link href={data.orgHomeUrl} className="mt-3 inline-flex items-center min-h-11 text-sm font-medium text-blue-700 underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                Voir les événements
+                {t("empty.events")}
               </Link>
             </section>
           ) : (
             <section aria-labelledby="org-list-title" className="bg-white rounded-xl border border-gray-200 p-4">
-              <h2 id="org-list-title" tabIndex={-1} className="text-lg font-bold text-gray-900 focus:outline-none">Tous tes créneaux à venir</h2>
+              <h2 id="org-list-title" tabIndex={-1} className="text-lg font-bold text-gray-900 focus:outline-none">{t("list.title")}</h2>
               {/* A way to the absences, which replace many « Annuler » at once (critique F5): a link
                   that moves the focus to their heading, never one that opens the form. */}
               {!renewed && <p className="text-sm text-gray-700 mt-1">
-                Tu pars quelque temps ?{" "}
-                <a
+                {t.rich("list.away", { link: (label) => <a
                   href="#org-absence"
                   onClick={(e) => {
                     const title = document.getElementById("org-absence-title")
@@ -283,8 +283,8 @@ export default function OrgPersonalPage({ token, data }: Props) {
                   }}
                   className="inline-block py-0.5 font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                 >
-                  Indiquer une absence
-                </a>
+                  {label}
+                </a> })}
               </p>}
               <ul role="list" className="mt-3 space-y-3">
                 {all.map((reg, index) => (
@@ -332,7 +332,7 @@ export default function OrgPersonalPage({ token, data }: Props) {
           />
 
           <section aria-labelledby="org-renew-title" className="bg-white rounded-xl border border-gray-200 p-4 space-y-2">
-            <h2 id="org-renew-title" className="text-sm font-semibold text-gray-900">Ton lien personnel</h2>
+            <h2 id="org-renew-title" className="text-sm font-semibold text-gray-900">{t("link.title")}</h2>
             <p className="text-sm text-gray-700">{data.scopeSentence}</p>
             <button
               type="button"
@@ -341,14 +341,14 @@ export default function OrgPersonalPage({ token, data }: Props) {
               aria-busy={renewing || undefined}
               className="inline-flex items-center min-h-11 text-sm font-medium text-blue-700 border border-blue-600 rounded-lg px-3 py-1.5 hover:bg-blue-50 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
-              {renewing ? "Renouvellement…" : "Renouveler mon lien"}
+              {renewing ? t("link.renewing") : t("link.renew")}
             </button>
             <p role="status" aria-live="polite" className={`text-sm ${renewFailed ? "text-red-800" : "text-gray-700"}`}>{renewMessage}</p>
           </section>
 
           <p className="text-sm">
             <Link href={data.orgHomeUrl} className="inline-flex items-center min-h-11 text-blue-700 underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-              Retour à la page d&apos;accueil
+              {t("home")}
             </Link>
           </p>
         </div>
@@ -396,6 +396,7 @@ function ShiftSummary({
 }) {
   const role = roleOf(reg)
   const t = useTranslations("withdrawal")
+  const tPage = useTranslations("orgPage")
   const kind = withdrawKind(reg.status)
   const date = dateLabel(reg.shift.date)
   const spokenDate = lowerFirst(date)
@@ -454,7 +455,7 @@ function ShiftSummary({
             href={orgPersonalEventPath(token, reg.event.id)}
             className="inline-flex items-center min-h-11 text-sm font-medium text-blue-700 underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            Voir l&apos;événement<span className="sr-only"> : {reg.event.title}, {spokenDate}, {time}</span>
+            {tPage.rich("view", { event: reg.event.title, day: spokenDate, time, more: (text) => <span className="sr-only">{text}</span> })}
           </a>
         </div>
       )}
