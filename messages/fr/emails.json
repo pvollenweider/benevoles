@@ -1,0 +1,12 @@
+{
+  "hello": "Hello {firstName} !",
+  "helloComma": "Hello {firstName},",
+  "shift": "{name}, {day}, {hours}",
+  "absence": "<strong>Attention\u00a0: </strong>{notice}",
+  "mySignups": "Mes inscriptions",
+  "manage": "Gérer mes inscriptions",
+  "seeShifts": "Voir les créneaux",
+  "yourPage": "Ta page « Mes inscriptions » :",
+  "yourLink": "Ton lien personnel pour gérer tes inscriptions :",
+  "orgScope": "Ce lien personnel ouvre toutes tes inscriptions chez {organizationName}."
+}

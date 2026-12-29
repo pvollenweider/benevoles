@@ -20,6 +20,9 @@ export const CONVERTED_FILES = [
   "src/components/public/SignupEmailConfirmation.tsx",
   "src/components/public/TooManyAttemptsNotice.tsx",
   "src/components/public/WaitlistOfferConfirm.tsx",
+  "src/lib/notifications/templates/registration.ts",
+  "src/lib/notifications/templates/texts.ts",
+  "src/lib/notifications/templates/waitlist.ts",
   "src/lib/notifications/templates/waitlist-offer.ts",
 ]
 

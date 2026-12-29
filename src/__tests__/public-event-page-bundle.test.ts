@@ -55,10 +55,11 @@ describe("the public event page's client modules", () => {
     expect(zod).toEqual([])
   })
 
-  it("never imports a JSON file such as package.json, only the footer's few labels (#648)", () => {
+  it("never imports a JSON file such as package.json, only a few labels of the catalogue (#648)", () => {
     const json = [...graph.packages.keys()].filter((spec) => spec.endsWith(".json"))
-    expect(json).toEqual(["../../messages/fr/footer.json"])
-    expect(statSync(path.join(root, "messages/fr/footer.json")).size).toBeLessThan(700)
+    const names = [...new Set(json.map((spec) => spec.replace(/^(\.\.\/)+/, "")))].sort()
+    expect(names).toEqual(["messages/fr/footer.json", "messages/fr/shift-info.json", "messages/fr/waitlist-steps.json"])
+    expect(names.reduce((bytes, name) => bytes + statSync(path.join(root, name)).size, 0)).toBeLessThan(2500)
   })
 
   it("never imports Prisma", () => {

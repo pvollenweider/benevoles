@@ -36,11 +36,13 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Catalogue de textes, première étape** (#648) : les textes de la page « Une place s'est libérée » et de son email sont dans un fichier à part, sans changement à l'écran. Des tests repèrent un texte oublié dans les parties converties. C'est la base pour d'autres langues et d'autres types d'événements. <!-- interne -->
 - **Catalogue de textes, pages ouvertes depuis un email** (#648) : la confirmation d'inscription, « Je ne peux pas », la place d'un remplaçant, l'espace indisponible, « Réessaie dans une heure » et leur pied de page prennent leurs textes dans le catalogue, sans un mot changé. Chaque état de ces pages est vérifié. <!-- interne -->
 - **Catalogue de textes, « Mes disponibilités »** (#648) : la page, son formulaire et le pied de page des événements prennent leurs textes dans le catalogue, sans un mot changé. La correction par l'organisation garde le même formulaire, avec ses phrases en « vous ». <!-- interne -->
+- **Catalogue de textes, emails d'inscription** (#648) : confirmation, demande reçue ou refusée, liste d'attente, retrait, inscription ajoutée ou rétablie, horaire modifié, créneau annulé et lien personnel prennent leurs textes dans le catalogue, sans un mot changé. Chaque cas est vérifié. <!-- interne -->
 - **Index de la base de données** : la fiche, l'export, la fusion et l'effacement d'un membre, ainsi que la suppression d'un créneau, ne relisent plus des tables entières (six index ajoutés). Six index en double sont retirés. <!-- interne -->
 
 ### Corrigé
 
 - **Disponibilités d'un événement raccourci** : une personne qui avait répondu pour une date retirée depuis ne pouvait plus rien enregistrer, sans message. Ses réponses s'enregistrent de nouveau, comme la correction par l'organisation, et un refus est toujours affiché.
+- **Aperçu de l'email dans la boîte de réception** : dans deux emails sur le lien personnel, un événement dont le nom contient « & » s'affichait avec « `&amp;` ». Le nom s'affiche maintenant normalement.
 
 ### Sécurité
 

@@ -4,12 +4,16 @@
 import frAvailability from "../../messages/fr/availability.json"
 import frAvailabilityForm from "../../messages/fr/availability-form.json"
 import frCommon from "../../messages/fr/common.json"
+import frEmails from "../../messages/fr/emails.json"
 import frFooter from "../../messages/fr/footer.json"
 import frOrgUnavailable from "../../messages/fr/org-unavailable.json"
+import frRegistrationEmails from "../../messages/fr/registration-emails.json"
 import frReplacementCall from "../../messages/fr/replacement-call.json"
 import frShiftDecline from "../../messages/fr/shift-decline.json"
+import frShiftInfo from "../../messages/fr/shift-info.json"
 import frSignupConfirmation from "../../messages/fr/signup-confirmation.json"
 import frWaitlistOffer from "../../messages/fr/waitlist-offer.json"
+import frWaitlistSteps from "../../messages/fr/waitlist-steps.json"
 import { PSEUDO_LOCALE, type AppLocale } from "./locales"
 import { pseudoMessages } from "./pseudo"
 
@@ -21,12 +25,16 @@ const fr = {
   availability: frAvailability,
   availabilityForm: frAvailabilityForm,
   common: frCommon,
+  emails: frEmails,
   footer: frFooter,
   orgUnavailable: frOrgUnavailable,
+  registrationEmails: frRegistrationEmails,
   replacementCall: frReplacementCall,
   shiftDecline: frShiftDecline,
+  shiftInfo: frShiftInfo,
   signupConfirmation: frSignupConfirmation,
   waitlistOffer: frWaitlistOffer,
+  waitlistSteps: frWaitlistSteps,
 }
 export type Messages = typeof fr
 

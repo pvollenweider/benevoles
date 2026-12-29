@@ -1,0 +1,16 @@
+{
+  "place": "Lieu",
+  "meetingPoint": "Point de rendez-vous",
+  "map": "Voir sur la carte",
+  "mapInEmail": "Voir sur la carte (OpenStreetMap)",
+  "contact": "Contact pour ce créneau",
+  "dayContact": "Contact le jour J",
+  "leader": "Responsable du poste",
+  "leaders": "Responsables du poste",
+  "instructions": "À savoir",
+  "meal": "Repas",
+  "mealOnTheGo": "sur le pouce possible pendant cette mission",
+  "readBefore": "À lire avant ton créneau",
+  "colon": " : ",
+  "emergency": "En cas d'urgence, appelle les numéros d'urgence officiels : ce contact ne les remplace pas."
+}

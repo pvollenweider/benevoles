@@ -1,0 +1,124 @@
+{
+  "confirmed": {
+    "subject": "Inscription confirmée — {eventTitle} 🎉",
+    "lead": "Super, ton inscription pour <strong>{eventTitle}</strong> est confirmée !",
+    "shifts": "Tes créneaux :",
+    "manage": "Un empêchement ? Tu peux gérer tes inscriptions ici :",
+    "guide": "Comment fonctionne ta page « Mes inscriptions »",
+    "guideText": "Comment fonctionne ta page « Mes inscriptions » :",
+    "thanks": "Un grand M E R C I et à très vite !",
+    "preheader": "{count, plural, one {# créneau confirmé} other {# créneaux confirmés}} — on a hâte de te retrouver !"
+  },
+  "requested": {
+    "subject": "Demande reçue — {eventTitle}",
+    "lead": "Ta demande pour <strong>{eventTitle}</strong> est bien reçue. {count, plural, one {Ce créneau est} other {Ces créneaux sont}} <strong>sur validation</strong> : ce n'est pas encore une inscription confirmée.",
+    "held": "La place t'est réservée en attendant la réponse, que tu recevras par email.",
+    "follow": "Pour suivre ou annuler ta demande :",
+    "button": "Suivre ma demande",
+    "thanks": "Merci !",
+    "preheader": "Demande reçue : tu auras la réponse par email."
+  },
+  "refused": {
+    "subject": "Ta demande pour {eventTitle}",
+    "lead": "Merci pour ta demande pour le créneau <quoted>{shiftLabel}</quoted> de <strong>{eventTitle}</strong>. Elle n'a pas pu être retenue cette fois-ci.",
+    "note": "Un mot pour toi :",
+    "others": "D'autres créneaux sont peut-être ouverts :",
+    "thanks": "Merci pour ton envie de donner un coup de main !",
+    "preheader": "Ta demande n'a pas pu être retenue cette fois-ci."
+  },
+  "removed": {
+    "subject": "Inscription annulée : {eventTitle}",
+    "lead": "Ton inscription {count, plural, one {à ce créneau} other {à ces créneaux}} pour <strong>{eventTitle}</strong> a été annulée par {team} :",
+    "othersHere": "Tes autres inscriptions sont toujours là. Tu peux les voir ou les gérer ici :",
+    "othersLink": "Tes autres inscriptions sont toujours là. Ton lien personnel pour les voir ou les gérer :",
+    "open": "D'autres créneaux sont peut-être encore ouverts :",
+    "thanks": "Merci pour ton engagement !",
+    "preheaderOne": "Créneau annulé : {what}.",
+    "preheaderMany": "{count} créneaux annulés pour {eventTitle}."
+  },
+  "withdrawn": {
+    "subject": "{what} : {eventTitle}",
+    "lead": "{what}, {when}, depuis ton lien personnel :",
+    "item": "<strong>{eventTitle}</strong>, {shift}",
+    "preheader": "{what} : {eventTitle}.",
+    "subjectMany": "{count} retraits effectués depuis ton lien personnel : {eventTitle}",
+    "leadMany": "{count} retraits effectués depuis ton lien personnel pour <strong>{eventTitle}</strong> :",
+    "itemMany": "{what}, {when} : {shift}",
+    "preheaderMany": "{count} retraits effectués depuis ton lien personnel : {eventTitle}.",
+    "notYou": "Ce n'était pas toi ? Réponds à cet email pour prévenir {team}."
+  },
+  "restored": {
+    "subject": "Inscription rétablie : {eventTitle}",
+    "subjectRequest": "Demande rétablie : {eventTitle}",
+    "lead": "Ton inscription pour {eventTitle} a été rétablie par {team} :",
+    "leadRequest": "Ta demande d'inscription pour {eventTitle} a été rétablie par {team}. Elle attend une réponse :",
+    "newLink": "Ton lien personnel a été renouvelé : l'ancien ne fonctionne plus. Utilise maintenant celui de cet email.",
+    "unwantedPage": "Tu ne veux plus de ce créneau ? Annule-le depuis ta page « Mes inscriptions », ou réponds à cet email.",
+    "unwantedLink": "Tu ne veux plus de ce créneau ? Annule-le depuis ton lien personnel, ou réponds à cet email.",
+    "preheader": "Inscription rétablie : {shift}.",
+    "preheaderRequest": "Demande rétablie : {shift}."
+  },
+  "added": {
+    "subject": "Tu es inscrit·e : {eventTitle}",
+    "lead": "Tu as été inscrit·e à {eventTitle}{count, plural, one {} other {, sur # créneaux,}} par {who} :",
+    "duringAbsence": "{shift} (pendant ton absence)",
+    "absence": "{count, plural, one {Une absence est notée pour toi ce jour-là. Si tu ne peux pas venir, annule ce créneau ou réponds à cet email.} other {Une absence est notée pour toi aux dates marquées. Si tu ne peux pas venir, annule ces créneaux ou réponds à cet email.}}",
+    "unwantedPage": "{count, plural, one {Ce créneau} other {Un créneau}} ne te convient pas ? Annule-le depuis ta page « Mes inscriptions », ou réponds à cet email.",
+    "unwantedLink": "{count, plural, one {Ce créneau} other {Un créneau}} ne te convient pas ? Annule-le depuis ton lien personnel, ou réponds à cet email.",
+    "preheaderOne": "Inscrit·e : {what}.",
+    "preheaderMany": "Inscrit·e sur {count} créneaux : {eventTitle}."
+  },
+  "moved": {
+    "subject": "Info : changement d'horaire — {eventTitle}",
+    "lead": "Petite info : le créneau <quoted>{shiftLabel}</quoted> pour <strong>{eventTitle}</strong> a changé d'horaire.",
+    "before": "Avant  : {when}",
+    "after": "Nouveau : {when}",
+    "manageText": "Si ces nouveaux horaires ne te conviennent pas, tu peux gérer ton inscription ici :",
+    "manageHtml": "Si ces nouveaux horaires ne te conviennent pas, tu peux gérer ton inscription ci-dessous.",
+    "preheader": "Nouvel horaire : {when} (était {oldHours})"
+  },
+  "cancelled": {
+    "subject": "Info : créneau annulé — {eventTitle}",
+    "lead": "Le créneau <quoted>{shiftLabel}</quoted> du {date} pour <strong>{eventTitle}</strong> a malheureusement été annulé.",
+    "others": "D'autres créneaux sont peut-être disponibles, jette un œil ici :",
+    "button": "Voir les créneaux disponibles",
+    "sorry": "Merci pour ta compréhension et toutes nos excuses pour la gêne occasionnée !",
+    "preheader": "Toutes nos excuses — d'autres créneaux restent peut-être disponibles."
+  },
+  "link": {
+    "subject": "Ton lien pour gérer tes inscriptions — {eventTitle}",
+    "leadText": "Voici ton lien personnel pour gérer tes inscriptions à {eventTitle} :",
+    "leadHtml": "Voici ton lien personnel pour gérer tes inscriptions à <strong>{eventTitle}</strong>.",
+    "soon": "À très vite !",
+    "preheader": "Ton lien pour {eventTitle}"
+  },
+  "notRecorded": {
+    "subject": "Demande d'inscription non enregistrée — {eventTitle}",
+    "hello": "Bonjour {firstName},",
+    "lead": "Une demande d'inscription à <strong>{eventTitle}</strong> a été faite avec ton adresse email. Elle n'a pas été enregistrée\u00a0: {reason}.",
+    "ifYouLink": "Si c'était toi, utilise ton lien personnel pour consulter tes inscriptions et choisir d'autres créneaux\u00a0:",
+    "ifYou": "Si c'était toi, choisis d'autres créneaux sur la page de l'événement.",
+    "ifNot": "Si ce n'était pas toi, tu n'as rien à faire\u00a0: cette demande n'a rien changé.",
+    "preheader": "Demande d'inscription non enregistrée pour {eventTitle}"
+  },
+  "confirmAddress": {
+    "subject": "Confirme ton inscription — {eventTitle}",
+    "lead": "Nous avons bien reçu ta demande pour <strong>{eventTitle}</strong>. Ouvre ce lien et clique sur « Confirmer mon inscription » : c'est ce clic qui enregistre tes créneaux.",
+    "shifts": "Tes créneaux :",
+    "toWaitlist": "{shift} (liste d'attente à confirmer)",
+    "toApprove": "{shift} (demande à valider)",
+    "button": "Confirmer mon inscription",
+    "held": "Tes places sont réservées jusqu'au <strong>{expiresAt}</strong>. Passé ce délai, elles redeviendront disponibles.",
+    "full": "Les créneaux complets ne réservent rien avant ta confirmation : tu entreras en liste d'attente à ce moment-là.",
+    "preheader": "Un email pour confirmer ton inscription — places réservées jusqu'au {expiresAt}."
+  },
+  "waitlisted": {
+    "subject": "Liste d'attente — {eventTitle}",
+    "leadText": "Tu es sur la liste d'attente pour le créneau \"{shiftLabel}\" ({when}).",
+    "leadHtml": "Tu es sur la liste d'attente pour <strong>{eventTitle}</strong>.",
+    "position": "Position : {position}",
+    "howText": "Comment ça marche :",
+    "howHtml": "Comment ça marche",
+    "preheader": "Tu es en position #{position} — on te prévient dès qu'une place se libère."
+  }
+}
