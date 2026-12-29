@@ -17,7 +17,7 @@
  */
 
 import { isPlausibleBirthDate } from "@/lib/civil-date"
-import { checkAnswers, type Question } from "@/lib/event-questions"
+import { checkAnswers, refusedAnswerMessages, type Question } from "@/lib/event-questions"
 import { SIGNUP_PHONE_MAX } from "@/lib/signup-limits"
 
 /** As the public sign-up bounds them. */
@@ -142,7 +142,7 @@ export function readHandoverProfile(
     const sent = Object.fromEntries(Object.entries(raw).filter(([id]) => shown.has(id)))
     for (const id of shown) if (!Object.hasOwn(sent, id)) sent[id] = undefined
     const check = checkAnswers(asked, sent, { keep: stored })
-    if (!check.ok) errors.push(...check.errors)
+    if (!check.ok) errors.push(...refusedAnswerMessages(check.errors))
     else for (const [id, values] of check.values) if (shown.has(id)) given.answers.set(id, values)
   }
   if (needs.convention && input.conventionAccepted !== true) errors.push({ field: "convention", message: HANDOVER_PROFILE_ERRORS.convention })

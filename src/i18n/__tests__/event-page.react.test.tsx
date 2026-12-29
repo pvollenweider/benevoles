@@ -144,8 +144,6 @@ describe("the sign-up form, outside the catalogue", () => {
   ]
   /** What people wrote; « (jusqu'au lendemain) » and the dates come with the languages of the hours. */
   const typed = ["Permis", "Voiture", "Vélo"]
-  /** Not converted yet: the messages of a refused field, and the text of the convention. */
-  const refused = ["Indique ton prénom."]
 
   const form = async (event: object, session = false) => {
     const click = await open({ event }, { session })
@@ -154,7 +152,7 @@ describe("the sign-up form, outside the catalogue", () => {
     expect(document.querySelector("form #reg-firstname")).not.toBeNull()
     return click
   }
-  const left = () => outside().filter((text) => /\p{L}/u.test([...typed, ...refused, ...known].reduce((rest, k) => rest.replaceAll(k, ""), text).replace(/^[\w-]+: /, "").replace(/\[[^\]]*\]/g, "").replace(dates, "")))
+  const left = () => outside().filter((text) => /\p{L}/u.test([...typed, ...known].reduce((rest, k) => rest.replaceAll(k, ""), text).replace(/^[\w-]+: /, "").replace(/\[[^\]]*\]/g, "").replace(dates, "")))
 
   it.each([
     ["simple", { shiftRosterEnabled: false }], ["with a phone and the roster", { requirePhone: true }], ["for members", { registrantWord: "membre" }],
@@ -187,6 +185,45 @@ describe("the sign-up form, outside the catalogue", () => {
     fireEvent.change(document.getElementById("reg-birthdate")!, { target: { value: "2020-01-01" } })
     await settle()
     expect(left()).toEqual([])
+  })
+
+  it("each error of the form, then a cut connection: nothing", async () => {
+    await form({ requirePhone: true, questions: [question("n1", "number", { minValue: 1, maxValue: 9 })], shifts: [shift("s1", { minAge: 16 })] })
+    const element = document.querySelector("form")!
+    const field = (id: string) => document.getElementById(id) as HTMLInputElement
+    const fill = (id: string, value: string) => fireEvent.change(field(id), { target: { value } })
+    const refusals = new Set<string>()
+    const send = async () => {
+      fireEvent.submit(element)
+      await settle()
+      refusals.add(document.getElementById("signup-error")?.textContent ?? document.getElementById("signup-failure")?.textContent ?? "")
+      expect(left()).toEqual([])
+    }
+    fireEvent.invalid(field("reg-firstname"))
+    await settle()
+    expect(document.getElementById("reg-firstname-error")).not.toBeNull()
+    expect(left()).toEqual([])
+    await send()
+    fireEvent.click(field("reg-charter"))
+    await send()
+    fireEvent.click(field("reg-consent"))
+    await send()
+    fill("reg-firstname", "Léa"); fill("reg-lastname", "Dor"); fill("reg-email", "lea@example.org")
+    await send()
+    fill("reg-phone", "1".repeat(60))
+    await send()
+    fill("reg-phone", "079")
+    await send()
+    fill("reg-birthdate", "2020-01-01")
+    await send()
+    fill("reg-birthdate", "1990-01-01"); fill("q-n1", "50")
+    await send()
+    fill("q-n1", "5")
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("cut") }))
+    await send()
+    expect(document.getElementById("signup-failure")).not.toBeNull()
+    expect(refusals.size).toBe(9)
+    expect([...refusals]).not.toContain("")
   })
 
   it("the convention's dialog, apart from its text: nothing", async () => {

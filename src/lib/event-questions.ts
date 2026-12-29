@@ -81,13 +81,39 @@ export function parseWholeNumber(v: unknown): number | null {
 }
 
 /** Why a number answer is refused, or null when it fits the question. */
-function numberProblem(q: Question, n: number): string | null {
-  if (Number.isNaN(n)) return `« ${q.label} » : indique un nombre entier, sans virgule.`
+function numberProblem(q: Question, n: number): AnswerProblem | null {
+  if (Number.isNaN(n)) return { code: "whole" }
   const { min, max } = numberBounds(q)
   const top = max ?? NUMBER_ANSWER_MAX
   if (n >= min && n <= top) return null
-  if (max !== null) return min === 0 ? `« ${q.label} » : au plus ${max}.` : `« ${q.label} » : entre ${min} et ${max}.`
-  return n < min ? `« ${q.label} » : au moins ${min}.` : `« ${q.label} » : au plus ${NUMBER_ANSWER_MAX}.`
+  if (max !== null) return min === 0 ? { code: "atMost", max } : { code: "between", min, max }
+  return n < min ? { code: "atLeast", min } : { code: "atMost", max: NUMBER_ANSWER_MAX }
+}
+
+/** Why an answer is refused, for a page that has its own text for it (#648). */
+export type AnswerProblem =
+  | { code: "yesno" | "unknown" | "whole" | "required" }
+  | { code: "tooLong" | "atMost"; max: number }
+  | { code: "atLeast"; min: number }
+  | { code: "between"; min: number; max: number }
+
+/** `message` is the French sentence, for the API and the pages not converted yet. */
+export type RefusedAnswer = { questionId: string; message: string; problem: AnswerProblem }
+
+/** What the routes answer with: the sentence of each refused answer, without its code. */
+export const refusedAnswerMessages = (errors: RefusedAnswer[]) => errors.map(({ questionId, message }) => ({ questionId, message }))
+
+function answerProblemMessage(label: string, p: AnswerProblem): string {
+  switch (p.code) {
+    case "tooLong": return `« ${label} » : ${p.max} caractères au plus.`
+    case "yesno": return `« ${label} » : réponds oui ou non.`
+    case "unknown": return `« ${label} » : choix inconnu.`
+    case "whole": return `« ${label} » : indique un nombre entier, sans virgule.`
+    case "between": return `« ${label} » : entre ${p.min} et ${p.max}.`
+    case "atLeast": return `« ${label} » : au moins ${p.min}.`
+    case "atMost": return `« ${label} » : au plus ${p.max}.`
+    case "required": return `« ${label} » est obligatoire.`
+  }
 }
 
 
@@ -167,7 +193,7 @@ export type RawAnswers = Record<string, unknown>
  * `hidden`: the follow-ups (#1016) not asked for these answers. They are never refused nor
  * required, nothing of them is in `values`, and the callers clear what they had stored.
  */
-export type AnswerCheck = { ok: true; values: Map<string, string[]>; hidden: string[] } | { ok: false; errors: { questionId: string; message: string }[] }
+export type AnswerCheck = { ok: true; values: Map<string, string[]>; hidden: string[] } | { ok: false; errors: RefusedAnswer[] }
 
 /**
  * The answers the server stores, or what is wrong with them. Unknown question ids are ignored.
@@ -179,7 +205,8 @@ export type AnswerCheck = { ok: true; values: Map<string, string[]>; hidden: str
  */
 export function checkAnswers(questions: Question[], raw: RawAnswers | undefined, opts: { keep?: Map<string, string[]> } = {}): AnswerCheck {
   const values = new Map<string, string[]>()
-  const errors: { questionId: string; message: string }[] = []
+  const errors: RefusedAnswer[] = []
+  const refuse = (q: Question, problem: AnswerProblem) => errors.push({ questionId: q.id, message: answerProblemMessage(q.label, problem), problem })
   const hidden: string[] = []
   const ids = new Set(questions.map((q) => q.id))
   const order = new Map(questions.map((q, i) => [q.id, i]))
@@ -196,31 +223,31 @@ export function checkAnswers(questions: Question[], raw: RawAnswers | undefined,
     let vals: string[] = []
     if (q.type === "text") {
       const t = typeof v === "string" ? v.trim() : ""
-      if (t.length > TEXT_ANSWER_MAX) { errors.push({ questionId: q.id, message: `« ${q.label} » : ${TEXT_ANSWER_MAX} caractères au plus.` }); continue }
+      if (t.length > TEXT_ANSWER_MAX) { refuse(q, { code: "tooLong", max: TEXT_ANSWER_MAX }); continue }
       vals = t ? [t] : []
     } else if (q.type === "yesno") {
       if (v === YES || v === true) vals = [YES]
       else if (v === NO || v === false) vals = [NO]
-      else if (v !== undefined && v !== null && v !== "") { errors.push({ questionId: q.id, message: `« ${q.label} » : réponds oui ou non.` }); continue }
+      else if (v !== undefined && v !== null && v !== "") { refuse(q, { code: "yesno" }); continue }
     } else if (q.type === "single") {
       if (typeof v === "string" && v !== "") {
-        if (!q.options.includes(v)) { errors.push({ questionId: q.id, message: `« ${q.label} » : choix inconnu.` }); continue }
+        if (!q.options.includes(v)) { refuse(q, { code: "unknown" }); continue }
         vals = [v]
       }
     } else if (q.type === "multiple") {
       const list = Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []
-      if (list.some((x) => !q.options.includes(x))) { errors.push({ questionId: q.id, message: `« ${q.label} » : choix inconnu.` }); continue }
+      if (list.some((x) => !q.options.includes(x))) { refuse(q, { code: "unknown" }); continue }
       vals = q.options.filter((o) => list.includes(o))
     } else if (q.type === "number") {
       const n = parseWholeNumber(v)
       if (n !== null) {
         const problem = numberProblem(q, n)
-        if (problem) { errors.push({ questionId: q.id, message: problem }); continue }
+        if (problem) { refuse(q, problem); continue }
         // Stored in one spelling, « 3 » whatever was typed (« 03 », « 3 »): the sum reads it back.
         vals = [String(n)]
       }
     }
-    if (q.required && vals.length === 0) { errors.push({ questionId: q.id, message: `« ${q.label} » est obligatoire.` }); continue }
+    if (q.required && vals.length === 0) { refuse(q, { code: "required" }); continue }
     if (vals.length > 0) values.set(q.id, vals)
   }
   errors.sort((a, b) => order.get(a.questionId)! - order.get(b.questionId)!)

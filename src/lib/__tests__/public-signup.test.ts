@@ -1,3 +1,5 @@
+import { textsOf } from "@/i18n/testing"
+import { nativeInvalidText, signupProblemText } from "../signup-error-texts"
 import { describe, it, expect } from "vitest"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -14,12 +16,19 @@ import {
   shiftsByDay,
   toMyRegistrations,
   signupAnswerConditionProblems,
-  validateSignup,
+  validateSignup as problemOf,
   type SignupShift,
   proposedShiftState,
   fieldLabelName,
-  nativeInvalidMessage,
 } from "../public-signup"
+
+const t = textsOf("signupErrors")
+/** What the form says: the problem found, in its French sentence. */
+const validateSignup = (input: Parameters<typeof problemOf>[0]) => {
+  const problem = problemOf(input)
+  return problem && signupProblemText(problem, t)
+}
+const nativeInvalidMessage = (control: Parameters<typeof nativeInvalidText>[0]) => nativeInvalidText(control, t)
 
 const shift = (id: string, over: Partial<SignupShift> = {}): SignupShift => ({
   id, label: id, date: "2030-06-01T00:00:00.000Z", startTime: "10:00", endTime: "12:00",
@@ -202,7 +211,6 @@ describe("proposedShiftState", () => {
 // #1171 lot 2: the minors' protection asks the birth date too.
 describe("birth date for the minors' protection", () => {
   it("is required", async () => {
-    const { validateSignup } = await import("../public-signup")
     const form = { firstName: "A", lastName: "B", email: "a@b.c", phone: "", birthDate: "", comment: "", consent: true }
     expect(validateSignup({ form, charterAccepted: true, requirePhone: false, ageGatedShifts: [], minorsProtected: true } as never)).toContain("protège les moins de 18 ans")
   })

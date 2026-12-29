@@ -45,7 +45,6 @@ import {
   type SignupForm,
   type SignupTextField,
   withSignupFieldFlag,
-  nativeInvalidMessage,
 } from "@/lib/public-signup"
 import { roleLimitBreaches, roleLimits } from "@/lib/role-limit"
 import { spokenShift } from "@/lib/spoken-time"
@@ -59,7 +58,7 @@ import DeclineInvite from "@/components/public/DeclineInvite"
 import SignupQuestions, { type Answers } from "@/components/public/SignupQuestions"
 import { checkAnswers, visibleQuestions, type Question } from "@/lib/event-questions"
 import { askedQuestions } from "@/lib/question-scope"
-import { answerConditionRefusal } from "@/lib/role-answer"
+import { answerConditionText, answerProblemText, nativeInvalidText, signupProblemText } from "@/lib/signup-error-texts"
 import DayTimeline from "@/components/DayTimeline"
 import ShiftDayList from "@/components/ShiftDayList"
 import { useHydrated } from "@/lib/use-hydrated"
@@ -233,6 +232,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   const tSchedule = useTranslations("eventSchedule")
   const tForm = useTranslations("signupForm")
   const tFields = useTranslations("signupFields")
+  const tErrors = useTranslations("signupErrors")
   const optional = (text: React.ReactNode) => <span className="text-gray-500 font-normal">{text}</span>
   const footerTexts = useMessages().footer
   const hidden = (text: React.ReactNode) => <span className="sr-only">{text}</span>
@@ -533,7 +533,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     const el = e.target as HTMLInputElement
     const question = formQuestions.find((q) => el.id === `q-${q.id}` || el.id.startsWith(`q-${q.id}-`))
     const label = question?.label ?? el.labels?.[0]?.textContent ?? ""
-    const message = nativeInvalidMessage({ id: el.id, type: el.type, label, validity: el.validity })
+    const message = nativeInvalidText({ id: el.id, type: el.type, label, validity: el.validity }, tErrors)
     if (question) { setNativeError(null); setQuestionErrors(new Map([[question.id, message]])) }
     else setNativeError({ field: el.id, message })
   }
@@ -776,13 +776,12 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
       answers,
     })
     if (invalid) {
-      setFailure(null); setQuestionErrors(new Map()); setAnswerShiftErrors(new Map()); setError(invalid)
+      setFailure(null); setQuestionErrors(new Map()); setAnswerShiftErrors(new Map()); setError(signupProblemText(invalid, tErrors))
       const first = answerProblems[0]
-      const conditionMessage = first ? answerConditionRefusal(first.questionLabel, first.condition.answers) : null
       // Only when nothing more basic is wrong: the form's own order decides which field to show first.
-      if (conditionMessage && invalid === conditionMessage) {
-        setQuestionErrors(new Map([[first.condition.questionId, conditionMessage]]))
-        setAnswerShiftErrors(new Map(answerProblems.map((p) => [p.shiftId, answerConditionRefusal(p.questionLabel, p.condition.answers)])))
+      if (first && invalid.code === "answerCondition") {
+        setQuestionErrors(new Map([[first.condition.questionId, signupProblemText(invalid, tErrors)]]))
+        setAnswerShiftErrors(new Map(answerProblems.map((p) => [p.shiftId, answerConditionText(p.questionLabel, p.condition.answers, tErrors)])))
         requestAnimationFrame(() => document.getElementById(`q-${first.condition.questionId}`)?.focus())
         return
       }
@@ -804,8 +803,9 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     const answerCheck = checkAnswers(formQuestions, answers)
     if (!answerCheck.ok) {
       setFailure(null)
-      setQuestionErrors(new Map(answerCheck.errors.map((e) => [e.questionId, e.message])))
-      setError(answerCheck.errors.map((e) => e.message).join(" "))
+      const refused = answerCheck.errors.map((e) => [e.questionId, answerProblemText(formQuestions.find((q) => q.id === e.questionId)!.label, e.problem, tErrors)] as const)
+      setQuestionErrors(new Map(refused))
+      setError(refused.map(([, text]) => text).join(" "))
       const first = answerCheck.errors[0].questionId
       requestAnimationFrame(() => (document.getElementById(`q-${first}`) ?? document.getElementById(`q-${first}-0`))?.focus())
       return
@@ -867,7 +867,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
       })
     } catch {
       // Everything typed stays in place; retrying is safe, the server re-sends the link instead of duplicating.
-      setFailure(describeSignupFailure({ network: true }))
+      setFailure(describeSignupFailure({ network: true }, tErrors))
       setSubmitting(false)
       requestAnimationFrame(() => failureRef.current?.focus())
       return
@@ -877,7 +877,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     try {
       data = await res.json()
     } catch {
-      setFailure(describeSignupFailure({ status: res.status, network: !res.ok }))
+      setFailure(describeSignupFailure({ status: res.status, network: !res.ok }, tErrors))
       setSubmitting(false)
       requestAnimationFrame(() => failureRef.current?.focus())
       return
@@ -897,7 +897,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
         }
       }
       // Errors never carry a management token (#285): the owner gets it by email instead.
-      setFailure(describeSignupFailure({ status: res.status, body: data }))
+      setFailure(describeSignupFailure({ status: res.status, body: data }, tErrors))
       // The server refused the convention (#569): back to the checkbox, the alert is still announced.
       if (data.field === "charterAccepted") {
         // Stale page (#1468): the convention was turned on after this page loaded, so there is
