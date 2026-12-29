@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useId, useLayoutEffect, useRef, useState } from "react"
+import { useTranslations } from "next-intl"
 import ModalShell from "@/components/admin/ModalShell"
 import { useHydrated } from "@/lib/use-hydrated"
 import { requireTokenPath } from "@/lib/token-path"
@@ -31,6 +32,8 @@ type Props = {
  * audience state (declined vs. withdrawn), and no message field.
  */
 export default function DeclineInvite({ token, eventSlug, initialDeclined, autoOpen, fallbackFocusOnClose }: Props) {
+  const t = useTranslations("eventPage.decline")
+  const tCommon = useTranslations("common")
   // `initialDeclined` arrives asynchronously (the parent's own GET to member-invite resolves after
   // mount), so it is read on every render rather than only to seed useState: capturing it once
   // would freeze this component on its first value (false, before the fetch resolves) and ignore
@@ -75,7 +78,7 @@ export default function DeclineInvite({ token, eventSlug, initialDeclined, autoO
       setConfirming(false)
       setConfirmedHere(true)
     } catch {
-      setError("La confirmation n'a pas pu être envoyée. Réessaie.")
+      setError(t("failed"))
     } finally {
       setBusy(false)
     }
@@ -84,26 +87,27 @@ export default function DeclineInvite({ token, eventSlug, initialDeclined, autoO
   if (declined) {
     return (
       <p ref={resultRef} tabIndex={-1} role="status" className="rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700 focus:outline-none">
-        Tu as indiqué ne pas être disponible pour cet événement. Tu peux changer d&apos;avis et t&apos;inscrire à tout moment depuis ce lien.
+        {t("done")}
       </p>
     )
   }
 
   return (
     <div className="rounded-2xl border border-gray-200 bg-white px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <p className="text-sm text-gray-700">Tu ne peux pas participer cette fois ?</p>
+      <p className="text-sm text-gray-700">{t("question")}</p>
       <button
         type="button"
         onClick={() => setConfirming(true)}
         className="min-h-11 text-sm font-medium text-gray-700 border border-gray-300 rounded-xl px-3 py-1.5 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
       >
-        Je ne suis pas disponible pour cet événement
+        {t("button")}
       </button>
 
       {confirming && (
         <ModalShell
           role="alertdialog"
-          title="Confirmer que tu n'es pas disponible ?"
+          title={t("title")}
+          closeLabel={tCommon("close")}
           describedBy={descId}
           initialFocusRef={cancelRef}
           fallbackFocusOnClose={fallbackFocusOnClose}
@@ -112,7 +116,7 @@ export default function DeclineInvite({ token, eventSlug, initialDeclined, autoO
           panelClassName="max-w-sm"
         >
           <p id={descId} className="text-sm text-gray-700">
-            Tu ne recevras plus de relance pour cet événement. Tu pourras toujours t&apos;inscrire plus tard depuis ce même lien.
+            {t("text")}
           </p>
           <p role="alert" className={error ? "mt-3 text-sm text-red-800 bg-red-50 border border-red-200 rounded-xl px-3 py-2" : "sr-only"}>
             {error ?? ""}
@@ -125,7 +129,7 @@ export default function DeclineInvite({ token, eventSlug, initialDeclined, autoO
               aria-disabled={busy || undefined}
               className="flex-1 min-h-11 border border-gray-300 text-gray-800 rounded-xl px-4 py-2 text-sm font-medium hover:bg-gray-50 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
-              Non, annuler
+              {t("keep")}
             </button>
             <button
               type="button"
@@ -134,10 +138,10 @@ export default function DeclineInvite({ token, eventSlug, initialDeclined, autoO
               aria-busy={busy || undefined}
               className="flex-1 min-h-11 bg-gray-800 text-white border border-transparent rounded-xl px-4 py-2 text-sm font-semibold hover:bg-gray-900 aria-disabled:opacity-50 aria-disabled:cursor-wait focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-800"
             >
-              Confirmer
+              {t("confirm")}
             </button>
           </div>
-          {busy && <p className="mt-2 text-xs text-gray-700">Envoi en cours…</p>}
+          {busy && <p className="mt-2 text-xs text-gray-700">{t("sending")}</p>}
         </ModalShell>
       )}
     </div>

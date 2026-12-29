@@ -240,6 +240,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   const tWithdraw = useTranslations("withdrawal")
   const optional = (text: React.ReactNode) => <span className="text-gray-500 font-normal">{text}</span>
   const footerTexts = useMessages().footer
+  const notStarted = { lead: t("notStarted.lead"), text: t("notStarted.text"), guide: t("notStarted.guide") }
   const hidden = (text: React.ReactNode) => <span className="sr-only">{text}</span>
   const previewEventId = preview?.eventId ?? null
   const [previewResult, setPreviewResult] = useState<PreviewResult | null>(null)
@@ -696,7 +697,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   // page that never started (#1343) belongs here too.
   if (loading) return (
     <div className="flex flex-col items-center justify-center min-h-screen px-4">
-      {!preview && <HydrationNotice kind="event" id="page-not-started" className="max-w-xl" />}
+      {!preview && <HydrationNotice texts={notStarted} id="page-not-started" className="max-w-xl" />}
       <div role="status" className="text-gray-500">{t("loading")}</div>
     </div>
   )
@@ -1186,7 +1187,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
         {accepting && windowLine && <p id="shifts-window-msg" className="text-sm text-gray-700">{windowLine}</p>}
         {/* A page that never started (#1343): shifts cannot be chosen. Not in the organiser's
             preview, not when nothing can be chosen anyway. */}
-        {!preview && accepting && <HydrationNotice kind="event" id="page-not-started" />}
+        {!preview && accepting && <HydrationNotice texts={notStarted} id="page-not-started" />}
         {reservedShiftIds.size > 0 && (
           <p id="reserved-roles-msg" className="text-sm text-gray-700">{t("reservedRoles", { reserved: tSchedule("word.reserved") })}</p>
         )}

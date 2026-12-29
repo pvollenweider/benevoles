@@ -37,6 +37,7 @@ export const CONVERTED_FILES = [
   "src/components/public/MyShiftTaskLists.tsx",
   "src/components/public/MyWorkloadCard.tsx",
   "src/components/public/MyWorkloadLimits.tsx",
+  "src/components/public/DeclineInvite.tsx",
   "src/components/public/OrgUnavailableNotice.tsx",
   "src/components/public/ReplacementCallPage.tsx",
   "src/components/public/ReplacementPoolCard.tsx",
