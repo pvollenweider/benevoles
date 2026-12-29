@@ -280,7 +280,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   // shifts, so what the volunteer changes in the form (name, phone, answers) is saved.
   const [sessionToken, setSessionToken] = useState<string | null>(null)
   // The withdrawal confirmation of a held shift (#584), its request and its failure.
-  const [pendingCancel, setPendingCancel] = useState<{ token: string; shiftId: string; label: string; status: string } | null>(null)
+  const [pendingCancel, setPendingCancel] = useState<{ token: string; shiftId: string; label: string; status: string; when: { date: string; startTime: string; endTime: string } } | null>(null)
   const [withdrawing, setWithdrawing] = useState(false)
   const withdrawingRef = useRef(false)
   const [withdrawError, setWithdrawError] = useState<string | null>(null)
@@ -1010,7 +1010,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     withdrawFrom.current = { trigger, list, index }
     setWithdrawError(null)
     setWithdrawMessage("")
-    setPendingCancel({ token: reg.token, shiftId: s.id, label: s.label || s.roleName, status: reg.status })
+    setPendingCancel({ token: reg.token, shiftId: s.id, label: s.label || s.roleName, status: reg.status, when: { date: s.date, startTime: s.startTime, endTime: s.endTime } })
   }
 
   const shiftBar = (shiftId: string) => () => document.querySelector<HTMLElement>(`[data-shift-id="${CSS.escape(shiftId)}"]`)
@@ -1930,6 +1930,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
         <WithdrawDialog
           status={pendingCancel.status}
           label={pendingCancel.label}
+          shift={pendingCancel.when}
           busy={withdrawing}
           error={withdrawError}
           message={withdrawMessage}

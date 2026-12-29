@@ -78,9 +78,9 @@ describe("the schedule, outside the catalogue", () => {
   })
   it("chosen and held shifts: nothing", () => {
     render(<>
-      {shifts.map((s) => <ShiftRow key={s.id} shift={{ ...s, minAge: s.minAge ?? null, waitlistEnabled: !!s.waitlistEnabled }} registered={false} selected onCancel={() => {}} onRemove={() => {}} />)}
-      {["active", "requested", "waiting", "offered"].map((status) => <ShiftRow key={status} shift={{ ...shifts[0], minAge: null, waitlistEnabled: false }} registered status={status} selected={false} onCancel={() => {}} onRemove={() => {}} />)}
-      {[undefined, "/my/x"].map((href) => <ShiftRow key={href ?? ""} shift={{ ...shifts[0], minAge: null, waitlistEnabled: false }} registered cancellable={false} personalHref={href} newTab selected={false} onCancel={() => {}} onRemove={() => {}} />)}
+      {shifts.map((s) => <ShiftRow key={s.id} shift={{ ...s, date: "2030-07-06", minAge: s.minAge ?? null, waitlistEnabled: !!s.waitlistEnabled }} registered={false} selected onCancel={() => {}} onRemove={() => {}} />)}
+      {["active", "requested", "waiting", "offered"].map((status) => <ShiftRow key={status} shift={{ ...shifts[0], date: "2030-07-06", minAge: null, waitlistEnabled: false }} registered status={status} selected={false} onCancel={() => {}} onRemove={() => {}} />)}
+      {[undefined, "/my/x"].map((href) => <ShiftRow key={href ?? ""} shift={{ ...shifts[0], date: "2030-07-06", minAge: null, waitlistEnabled: false }} registered cancellable={false} personalHref={href} newTab selected={false} onCancel={() => {}} onRemove={() => {}} />)}
     </>, { wrapper: textsIn("fr-x-pseudo") })
     expect(outside()).toEqual([])
   })
@@ -107,7 +107,8 @@ describe("the bars' names", () => {
 describe("sentences shared with parts not converted yet", () => {
   const t = textsOf("eventSchedule")
   it("stay the same", () => {
-    for (const status of ["active", "requested", "waiting", "offered"] as const) expect(t(`row.withdraw.${status}`, { shift: "Bar" })).toBe(textsOf("withdrawal")(`${status}.name`, { shift: "Bar" }))
+    const which = { shift: "Bar", day: "samedi 6 juillet", time: "de 10h à 12h" }
+    for (const status of ["active", "requested", "waiting", "offered"] as const) expect(t(`row.withdraw.${status}`, which)).toBe(textsOf("withdrawal")(`${status}.name`, which))
     const reservedAnswer = { questionLabel: "Véhicules", answers: ["Voiture", "Vélo", "Moto"] }
     expect(answerNote({ reservedAnswer }, t)).toBe("Réponse requise : Véhicules, Voiture ou Vélo ou Moto")
   })

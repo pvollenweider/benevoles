@@ -1655,3 +1655,7 @@ Les emails aux bénévoles écrivent le nom de l'association au lieu de « l'org
 Même changement sur les pages des bénévoles : « Contacter » et « Partagé avec », suivis du nom de l'association, remplacent « Écrire à l'organisation » et « Transmis à l'organisation » ; « En attente de validation » remplace « En attente de la validation de l'organisation ». Les vidéos **EVENT_QUESTIONS**, **BETA_FEATURES**, **ASSIGNMENT_PUBLICATION**, **VOLUNTEER_EVENT_AVAILABILITY** et celles du lien personnel montrent l'ancienne version. Narrations inchangées, à refaire au prochain tournage ; sélecteurs des scripts de capture à jour.
 
 Convention par défaut réécrite (« tu » et « nous », trois parties) : la vidéo **ORG_TIMEZONE_CHARTER** montre l'ancien texte par défaut avant qu'il soit personnalisé. Narration toujours juste ; image à refaire au prochain tournage.
+
+## Écart connu : jour et heure dans les annulations (29 décembre 2026)
+
+La question « Confirmer l'annulation ? » dit maintenant le jour et les heures du créneau. **VOLUNTEER_PERSONAL_REGISTRATIONS**, **ASSIGNMENT_PUBLICATION**, **LAST_MINUTE_CHANGES** et **WORKLOAD_PROTECTION** peuvent montrer l'ancienne question, sans le jour. Sélecteurs de capture à jour, narrations justes ; image à refaire au prochain tournage.

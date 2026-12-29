@@ -95,10 +95,10 @@
     "closedOnlineNewTab": "Plus annulable en ligne : qui prévenir est indiqué sur <link>ta page « Mes inscriptions » <hidden>(ouvre dans un nouvel onglet)</hidden></link>.",
     "remove": "Retirer {shift} de la sélection",
     "withdraw": {
-      "active": "Annuler le créneau {shift}",
-      "requested": "Retirer ma demande pour le créneau {shift}",
-      "waiting": "Quitter la liste d'attente du créneau {shift}",
-      "offered": "Refuser la place proposée sur le créneau {shift}"
+      "active": "Annuler le créneau {shift}, {day}, {time}",
+      "requested": "Retirer ma demande pour le créneau {shift}, {day}, {time}",
+      "waiting": "Quitter la liste d'attente du créneau {shift}, {day}, {time}",
+      "offered": "Refuser la place proposée sur le créneau {shift}, {day}, {time}"
     }
   }
 }

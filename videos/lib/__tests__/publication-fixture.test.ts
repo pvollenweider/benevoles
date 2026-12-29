@@ -131,7 +131,7 @@ describe("assignment publication video fixture (scripts/seed-video-publication.t
   test("Noah may cancel his car park himself, with a word for the organisation; the organisers are told a few minutes later", () => {
     const copy = textsOf("withdrawal")
     expect(copy("active.button")).toBe(PB_EXPECTED.cancel)
-    expect(copy("active.name", { shift: "Parking" })).toBe("Annuler le créneau Parking")
+    expect(copy("active.name", { shift: "Parking", day: "dimanche 6 juin", time: "de 8h à 12h" })).toMatch(/^Annuler le créneau Parking, /)
     expect(copy("active.title")).toBe(PB_EXPECTED.cancelTitle)
     expect(copy("active.confirm")).toBe(PB_EXPECTED.cancelConfirm)
     expect(copy("message.label", { team: "Association des Rencontres du Val d'Orsel" })).toBe(PB_EXPECTED.cancelMessage)

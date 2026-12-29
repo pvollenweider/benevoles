@@ -20,7 +20,7 @@ import { isOrgUnavailable, orgUnavailableContact } from "@/lib/org-lifecycle"
 import PushSubscribeButton from "@/components/PushSubscribeButton"
 import ShiftInfoList from "@/components/ShiftInfoList"
 import AvailabilityForm from "@/components/AvailabilityForm"
-import { cancelUntil, withdrawDoneText, withdrawFailureText, withdrawKind, type WithdrawFailure } from "@/lib/withdraw-texts"
+import { cancelUntil, withdrawDoneText, withdrawFailureText, withdrawKind, withdrawWhen, type WithdrawFailure } from "@/lib/withdraw-texts"
 import WithdrawMessageField from "@/components/public/WithdrawMessageField"
 import { announce } from "@/lib/announce"
 import { removeStored, writeStored } from "@/lib/device-storage"
@@ -483,12 +483,11 @@ export default function MyRegistrationPage() {
    * it (too late to cancel online, the error, the confirmation). Shared by the registration cards
    * and the dates of a series card (#1921), so a date of a series is cancelled the same way.
    */
-  function withdrawControls(reg: RegistrationItem, opts: { day?: string } = {}) {
+  function withdrawControls(reg: RegistrationItem, opts: { ofSeries?: boolean } = {}) {
     const isPending = pendingCancel?.editToken === reg.editToken
-    // In a series card every date has the same label: the day names the one cancelled (#1921).
     const kind = withdrawKind(reg.status)
-    const shift = reg.shift.label
-    const { day } = opts
+    // Two shifts may share a label, and every date of a series does: the day and the hours tell them apart.
+    const which = { shift: reg.shift.label, ...withdrawWhen(reg.shift, tWithdraw) }
     const busy = cancelling === reg.editToken
     const withdrawError = withdrawErrors[reg.id]
     const closed = reg.selfCancel?.allowed === false
@@ -501,7 +500,7 @@ export default function MyRegistrationPage() {
       id={triggerId(reg.editToken)}
       type="button"
       onClick={() => openConfirm(reg)}
-      aria-label={day ? tWithdraw(`${kind}.nameOnDay`, { shift, day }) : tWithdraw(`${kind}.name`, { shift })}
+      aria-label={tWithdraw(`${kind}.name`, which)}
       aria-describedby={reg.selfCancel?.deadline ? `cancel-until-${reg.id}` : undefined}
       aria-expanded={isPending}
       aria-controls={isPending ? `cancel-${reg.id}` : undefined}
@@ -560,9 +559,7 @@ export default function MyRegistrationPage() {
       >
         <p id={`cancel-title-${reg.id}`} className="text-sm font-medium text-red-800">{tWithdraw(`${kind}.title`)}</p>
         <p id={`cancel-desc-${reg.id}`} className="text-xs text-red-800">
-          {day
-            ? tWithdraw.rich(`${kind}.textOnDay`, { shift, day, strong: (name) => <strong>{name}</strong> })
-            : tWithdraw.rich(`${kind}.text`, { shift, strong: (name) => <strong>{name}</strong> })}
+          {tWithdraw.rich(opts.ofSeries ? `${kind}.textOnDay` : `${kind}.text`, { ...which, strong: (name) => <strong>{name}</strong> })}
         </p>
         <WithdrawMessageField id={`cancel-message-${reg.id}`} value={withdrawMessage} onChange={setWithdrawMessage} disabled={busy} />
         <div className="flex gap-2 pt-1">
@@ -676,7 +673,7 @@ export default function MyRegistrationPage() {
               rowId={cardId}
               controlsFor={(regId) => {
                 const reg = data.registrations.find((r) => r.id === regId)
-                return reg ? withdrawControls(reg, { day: seriesDay(reg.shift.date) }) : null
+                return reg ? withdrawControls(reg, { ofSeries: true }) : null
               }}
               contactsFor={(regId) => {
                 const reg = data.registrations.find((r) => r.id === regId)

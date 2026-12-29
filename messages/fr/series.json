@@ -1,7 +1,9 @@
 {
   "action": "Venir {rhythm}",
   "stop": "Ne plus venir {rhythm}",
-  "slot": "({role}, {start}–{end})",
+  "hours": "de {start} à {end}",
+  "hoursNextDay": "de {start} à {end} le lendemain",
+  "slot": "({role}, {hours})",
   "title": "{rhythm} · {role}",
   "until": "{hours} · jusqu'au {day}",
   "next": "Prochaine : {day}",
@@ -69,7 +71,7 @@
     "open": "Ta demande de série est ouverte plus bas, sous ta date : vérifie les dates, puis confirme."
   },
   "stopping": {
-    "title": "{action} ?",
+    "title": "{action}<hidden> {slot}</hidden> ?",
     "none": "Plus aucune date de la série ne sera ajoutée.",
     "cancelled": "Plus aucune date ne sera ajoutée, et {count, plural, =1 {# prochaine date sera annulée} other {# prochaines dates seront annulées}}.",
     "waitlist": "Tu quittes la liste d'attente pour {count, plural, =1 {# date} other {# dates}}.",

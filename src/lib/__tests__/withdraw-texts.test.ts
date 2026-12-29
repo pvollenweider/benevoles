@@ -2,34 +2,34 @@ import { describe, expect, it } from "vitest"
 import { textsOf } from "@/i18n/testing"
 import { cancelRefusedError, cancelUntilText } from "../cancel-deadline"
 import { WITHDRAWABLE_STATUSES } from "../volunteer-withdraw"
-import { cancelUntil, withdrawDoneText, withdrawFailureText, withdrawKind } from "../withdraw-texts"
+import { cancelUntil, withdrawDoneText, withdrawFailureText, withdrawKind, withdrawWhen } from "../withdraw-texts"
 
 const t = textsOf("withdrawal")
 // The shift as /my receives it: the calendar day is an ISO timestamp at midnight UTC.
 const bar = { label: "Bar", date: "2030-07-04T00:00:00.000Z", startTime: "10:00", endTime: "12:00" }
 const strong = (text: unknown) => String(text)
+const which = { shift: "Bar", ...withdrawWhen(bar, t) }
 const values = { shift: "Bar", day: "jeudi 4 juillet 2030", time: "de 10h à 12h", event: "Fête" }
 
 describe("the button and its confirmation", () => {
   it.each([
-    ["active", "Annuler", "Annuler le créneau Bar", "Confirmer l'annulation ?", "Tu veux annuler le créneau Bar ?", "Oui, annuler"],
-    ["requested", "Retirer ma demande", "Retirer ma demande pour le créneau Bar", "Retirer ta demande ?", "Tu retires ta demande pour le créneau Bar : la place qui t'était réservée est libérée.", "Oui, retirer"],
-    ["waiting", "Quitter la liste d'attente", "Quitter la liste d'attente du créneau Bar", "Quitter la liste d'attente ?", "Tu ne recevras plus de message si une place se libère sur le créneau Bar.", "Oui, quitter"],
-    ["offered", "Refuser la place", "Refuser la place proposée sur le créneau Bar", "Refuser la place ?", "La place proposée sur le créneau Bar passe à la personne suivante, et tu quittes la liste d'attente.", "Oui, refuser"],
+    ["active", "Annuler", "Annuler le créneau Bar, jeudi 4 juillet 2030, de 10h à 12h", "Confirmer l'annulation ?", "Tu veux annuler le créneau Bar du jeudi 4 juillet 2030, de 10h à 12h ?", "Oui, annuler"],
+    ["requested", "Retirer ma demande", "Retirer ma demande pour le créneau Bar, jeudi 4 juillet 2030, de 10h à 12h", "Retirer ta demande ?", "Tu retires ta demande pour le créneau Bar du jeudi 4 juillet 2030, de 10h à 12h : la place qui t'était réservée est libérée.", "Oui, retirer"],
+    ["waiting", "Quitter la liste d'attente", "Quitter la liste d'attente du créneau Bar, jeudi 4 juillet 2030, de 10h à 12h", "Quitter la liste d'attente ?", "Tu ne recevras plus de message si une place se libère sur le créneau Bar du jeudi 4 juillet 2030, de 10h à 12h.", "Oui, quitter"],
+    ["offered", "Refuser la place", "Refuser la place proposée sur le créneau Bar, jeudi 4 juillet 2030, de 10h à 12h", "Refuser la place ?", "La place proposée sur le créneau Bar du jeudi 4 juillet 2030, de 10h à 12h, passe à la personne suivante, et tu quittes la liste d'attente.", "Oui, refuser"],
   ] as const)("say what is left: %s", (status, button, name, title, text, confirm) => {
     const kind = withdrawKind(status)
-    expect([t(`${kind}.button`), t(`${kind}.name`, { shift: "Bar" }), t(`${kind}.title`), t.markup(`${kind}.text`, { shift: "Bar", strong: strong }), t(`${kind}.confirm`)]).toEqual([button, name, title, text, confirm])
+    expect([t(`${kind}.button`), t(`${kind}.name`, which), t(`${kind}.title`), t.markup(`${kind}.text`, { ...which, strong }), t(`${kind}.confirm`)]).toEqual([button, name, title, text, confirm])
   })
 
   it.each(WITHDRAWABLE_STATUSES)("every accessible name starts with the visible words: %s", (status) => {
     const kind = withdrawKind(status)
     const button = t(`${kind}.button`)
-    for (const name of [t(`${kind}.name`, values), t(`${kind}.nameOnDay`, values), t(`${kind}.nameForEvent`, values)]) expect(name.startsWith(button)).toBe(true)
+    for (const name of [t(`${kind}.name`, values), t(`${kind}.nameForEvent`, values)]) expect(name.startsWith(button)).toBe(true)
   })
 
   it("names the date in a series, and the event on the page of every registration", () => {
-    expect(t("active.nameOnDay", values)).toBe("Annuler le créneau Bar du jeudi 4 juillet 2030")
-    expect(t.markup("active.textOnDay", { ...values, strong })).toBe("Tu veux annuler le créneau Bar, jeudi 4 juillet 2030 ? Seule cette date est annulée : la série continue.")
+    expect(t.markup("active.textOnDay", { ...values, strong })).toBe("Tu veux annuler le créneau Bar du jeudi 4 juillet 2030, de 10h à 12h ? Seule cette date est annulée : la série continue.")
     expect(t("active.nameForEvent", values)).toBe("Annuler le créneau Bar, jeudi 4 juillet 2030, de 10h à 12h, pour Fête")
     expect(t.markup("active.textForEvent", { ...values, strong })).toBe("Tu veux annuler le créneau Bar du jeudi 4 juillet 2030, de 10h à 12h, pour Fête ?")
   })
@@ -44,6 +44,12 @@ describe("the result", () => {
     ["waiting", "Tu as quitté la liste d'attente : Bar, jeudi 4 juillet 2030, de 10h à 12h."],
     ["offered", "Place refusée : Bar, jeudi 4 juillet 2030, de 10h à 12h. Elle passe à la personne suivante."],
   ])("says what was left: %s", (status, text) => expect(withdrawDoneText(status, bar, t)).toBe(text))
+
+  it("says that a night shift ends the next day, before and after", () => {
+    const night = { ...bar, startTime: "22:00", endTime: "02:00" }
+    expect(t.markup("active.text", { shift: "Bar", ...withdrawWhen(night, t), strong })).toBe("Tu veux annuler le créneau Bar du jeudi 4 juillet 2030, de 22h à 2h le lendemain ?")
+    expect(withdrawDoneText("active", night, t)).toBe("Créneau annulé : Bar, jeudi 4 juillet 2030, de 22h à 2h le lendemain.")
+  })
 
   it("names the event when the page lists several, and reads minutes", () => {
     expect(withdrawDoneText("active", { ...bar, startTime: "18:30", endTime: "23:00" }, t, "Fête")).toBe("Créneau annulé : Bar, jeudi 4 juillet 2030, de 18h30 à 23h, pour Fête.")

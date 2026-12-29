@@ -1874,7 +1874,7 @@ async function main() {
         await page.getByRole("button", { name: "Prendre la place", exact: true }).focus()
         await at("Refuser la place conserve une réponse explicite")
         await page.goto(`${baseUrl}/my/demo-waitlist-camille-0001`); await settle(page)
-        await offeredCard.getByRole("button", { name: `Refuser la place proposée sur le créneau ${waitlistShift.label}`, exact: true }).focus()
+        await offeredCard.getByRole("button", { name: `Refuser la place proposée sur le créneau ${waitlistShift.label},` }).focus()
       })
 
       await scene("expiry", async (at) => {
@@ -2397,7 +2397,7 @@ async function main() {
         await at("les autres plages restent visibles")
         await limited.focus()
         await at("Elle doit d’abord annuler une")
-        const cancel = page.getByRole("button", { name: "Annuler le créneau Buvette", exact: true }).first()
+        const cancel = page.getByRole("button", { name: "Annuler le créneau Buvette," }).first()
         await cancel.scrollIntoViewIfNeeded()
         await cancel.focus()
       })
@@ -2501,14 +2501,14 @@ async function main() {
         await page.getByText(/Manon Aebi/).first().scrollIntoViewIfNeeded()
       })
       await scene("states", async (at) => {
-        await page.getByRole("button", { name: "Quitter la liste d'attente du créneau Buvette", exact: true }).scrollIntoViewIfNeeded()
+        await page.getByRole("button", { name: "Quitter la liste d'attente du créneau Buvette," }).scrollIntoViewIfNeeded()
         await at("Une place proposée affiche une")
         await page.getByRole("link", { name: "Prendre la place : Buvette", exact: true }).scrollIntoViewIfNeeded()
         await at("Une demande sur validation attend")
         await page.getByText(/Créneau sur validation/).scrollIntoViewIfNeeded()
       })
       await scene("cancel", async (at) => {
-        const button = page.getByRole("button", { name: "Annuler le créneau Accueil", exact: true })
+        const button = page.getByRole("button", { name: "Annuler le créneau Accueil," })
         await tap(page, button)
         await at("Tu peux encore choisir Non,")
         await tap(page, page.getByRole("alertdialog").getByRole("button", { name: "Non, garder", exact: true }))
@@ -2519,20 +2519,20 @@ async function main() {
         await button.waitFor({ state: "hidden" })
       })
       const withdraw = async (at: Cue, buttonName: string, confirmName: string, beforeConfirm?: () => Promise<void>) => {
-        const button = page.getByRole("button", { name: buttonName, exact: true })
+        const button = page.getByRole("button", { name: buttonName })
         await tap(page, button)
         if (beforeConfirm) await beforeConfirm()
         else await at(0.50) /* shared helper: scene-independent */
         await tap(page, page.getByRole("alertdialog").getByRole("button", { name: confirmName, exact: true }))
         await button.waitFor({ state: "hidden" })
       }
-      await scene("waiting", async at => withdraw(at, "Quitter la liste d'attente du créneau Buvette", "Oui, quitter", async () => {
+      await scene("waiting", async at => withdraw(at, "Quitter la liste d'attente du créneau Buvette,", "Oui, quitter", async () => {
         await at("Confirme uniquement si c'est ce")
       }))
-      await scene("offer", async at => withdraw(at, "Refuser la place proposée sur le créneau Buvette", "Oui, refuser", async () => { await at("Après confirmation, cette offre disparaît.") }))
+      await scene("offer", async at => withdraw(at, "Refuser la place proposée sur le créneau Buvette,", "Oui, refuser", async () => { await at("Après confirmation, cette offre disparaît.") }))
       await scene("request", async at => {
         await at("Retirer ma demande ouvre sa")
-        await withdraw(at, "Retirer ma demande pour le créneau Navette du dimanche", "Oui, retirer", async () => { await at("En confirmant, tu retires cette") })
+        await withdraw(at, "Retirer ma demande pour le créneau Navette du dimanche,", "Oui, retirer", async () => { await at("En confirmant, tu retires cette") })
         await page.getByRole("heading", { name: "Toutes tes inscriptions ont été annulées" }).waitFor()
         if (!process.env.DATABASE_URL?.includes("benevoles_video")) throw new Error("Refusing personal state verification outside video DB")
         const { PrismaClient } = await import("../../src/generated/prisma/client")

@@ -11,6 +11,7 @@ import ShiftRow, { type ShiftRowShift } from "../public/ShiftRow"
 const shift = (over: Partial<ShiftRowShift> = {}): ShiftRowShift => ({
   id: "s1",
   roleName: "Bar",
+  date: "2030-07-06",
   label: "Bar",
   startTime: "18:00",
   endTime: "20:30",
@@ -73,7 +74,7 @@ describe("ShiftRow", () => {
     const { onCancel, onRemove, row } = renderRow({ registered: true })
     expect(row).toHaveClass("bg-green-50")
     expect(screen.queryByRole("button", { name: /de la sélection/ })).toBeNull()
-    const button = screen.getByRole("button", { name: "Annuler le créneau Bar" })
+    const button = screen.getByRole("button", { name: "Annuler le créneau Bar, samedi 6 juillet 2030, de 18h à 20h30" })
     expect(button).toHaveAttribute("data-withdraw-trigger", "s1")
     fireEvent.click(button)
     expect(onCancel).toHaveBeenCalledWith(button)
@@ -82,10 +83,10 @@ describe("ShiftRow", () => {
 
   it("names the cancel button after what it withdraws, by the registration's status (#584)", () => {
     const names: Record<string, string> = {
-      active: "Annuler le créneau Bar",
-      waiting: "Quitter la liste d'attente du créneau Bar",
-      offered: "Refuser la place proposée sur le créneau Bar",
-      requested: "Retirer ma demande pour le créneau Bar",
+      active: "Annuler le créneau Bar, samedi 6 juillet 2030, de 18h à 20h30",
+      waiting: "Quitter la liste d'attente du créneau Bar, samedi 6 juillet 2030, de 18h à 20h30",
+      offered: "Refuser la place proposée sur le créneau Bar, samedi 6 juillet 2030, de 18h à 20h30",
+      requested: "Retirer ma demande pour le créneau Bar, samedi 6 juillet 2030, de 18h à 20h30",
     }
     for (const [status, name] of Object.entries(names)) {
       const { unmount } = renderRow({ registered: true, status })
@@ -102,7 +103,7 @@ describe("ShiftRow", () => {
   // 2.5.8 and 1.4.11: the icon-only ✕ is at least 24 px and dark enough against its pale row.
   it("gives both ✕ buttons a 24 px target and an icon colour that contrasts with the row", () => {
     const { unmount } = renderRow({ registered: true })
-    const cancel = screen.getByRole("button", { name: "Annuler le créneau Bar" })
+    const cancel = screen.getByRole("button", { name: "Annuler le créneau Bar, samedi 6 juillet 2030, de 18h à 20h30" })
     expect(cancel).toHaveClass("min-h-6", "min-w-6", "text-green-800")
     expect(cancel.className).not.toMatch(/text-green-[1-4]00\b/)
     unmount()
@@ -154,7 +155,7 @@ describe("ShiftRow focus return", () => {
 
   it("keeps the same button across the parent re-render, so focus can come back to it", () => {
     render(<Harness />)
-    const cancel = screen.getByRole("button", { name: "Annuler le créneau Bar" })
+    const cancel = screen.getByRole("button", { name: "Annuler le créneau Bar, samedi 6 juillet 2030, de 18h à 20h30" })
     fireEvent.click(cancel)
     fireEvent.click(screen.getByRole("button", { name: "Annuler" }))
     expect(cancel.isConnected).toBe(true)

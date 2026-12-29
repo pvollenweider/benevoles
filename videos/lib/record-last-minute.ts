@@ -77,7 +77,7 @@ export async function recordLastMinute(options: { page: Page; base: string; dire
     await scene("withdrawal", async at => {
       const prior = new Set((await inbox()).map(mail => mail.ID))
       await go(`${base}/my/${registrationToken.reveal(aline)}`)
-      await at("Depuis son lien personnel"); await tap(page, page.getByRole("button", { name: "Annuler le créneau Accueil du matin", exact: true }))
+      await at("Depuis son lien personnel"); await tap(page, page.getByRole("button", { name: "Annuler le créneau Accueil du matin," }))
       const withdrawal = page.waitForResponse(response => response.url().includes("/api/public/registrations/") && response.request().method() === "DELETE")
       await at("C'est un retrait individuel"); await tap(page, page.getByRole("alertdialog").getByRole("button", { name: "Oui, annuler", exact: true }))
       if (!(await withdrawal).ok()) throw new Error("Actual public withdrawal failed")

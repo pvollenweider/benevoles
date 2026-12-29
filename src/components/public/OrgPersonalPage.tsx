@@ -15,7 +15,7 @@ import type { AbsenceLine } from "@/lib/volunteer-absence-copy"
 import { calendarCard, ORG_CALENDAR_CARD_DESCRIPTION, ORG_CALENDAR_RENEWED_NOTICE } from "@/lib/calendar-card-copy"
 import { fmtRange } from "@/lib/gantt-utils"
 import { dayLabelWithYear, spokenTimeRange } from "@/lib/spoken-time"
-import { cancelUntil, withdrawDoneText, withdrawFailureText, withdrawKind, type WithdrawFailure } from "@/lib/withdraw-texts"
+import { cancelUntil, withdrawDoneText, withdrawFailureText, withdrawKind, withdrawWhen, type WithdrawFailure } from "@/lib/withdraw-texts"
 import type { SelfCancelReason } from "@/lib/cancel-deadline"
 import { offerDeadline } from "@/lib/waitlist-copy"
 import { announce } from "@/lib/announce"
@@ -423,7 +423,7 @@ function ShiftSummary({
   const kind = withdrawKind(reg.status)
   const date = dateLabel(reg.shift.date)
   const spokenDate = lowerFirst(date)
-  const time = spokenTime(reg)
+  const { time } = withdrawWhen(reg.shift, t)
   const timeVisible = timeLabel(reg)
   const withdrawn = { shift: role, day: spokenDate, time, event: reg.event.title }
   const closed = reg.selfCancel.allowed === false || !!refusal
@@ -444,7 +444,7 @@ function ShiftSummary({
       {next ? (
         <p className="text-lg font-semibold text-gray-900 mt-1">{date}</p>
       ) : (
-        <h3 className="text-base font-semibold text-gray-900 mt-1">{date}</h3>
+        <h3 className="text-base font-semibold text-gray-900 mt-1">{date}<span className="sr-only">, {time}</span></h3>
       )}
       <p className="text-sm font-medium text-gray-900">{timeVisible}</p>
       <p className="text-sm text-gray-900 mt-1 break-words">{reg.event.title}</p>

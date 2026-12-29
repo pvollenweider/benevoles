@@ -16,7 +16,7 @@ import { textsIn } from "../testing"
 const nothing = () => {}
 const open = (props: Partial<Parameters<typeof WithdrawDialog>[0]>) => render(
   <TeamNameProvider value="Asso">
-    <WithdrawDialog status="active" label="Bar" busy={false} error={null} message="" onMessageChange={nothing} onConfirm={nothing} onKeep={nothing} {...props} />
+    <WithdrawDialog status="active" label="Bar" shift={{ date: "2030-07-06", startTime: "22:00", endTime: "02:00" }} busy={false} error={null} message="" onMessageChange={nothing} onConfirm={nothing} onKeep={nothing} {...props} />
   </TeamNameProvider>,
   { wrapper: textsIn("fr-x-pseudo") },
 )

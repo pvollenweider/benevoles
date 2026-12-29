@@ -14,7 +14,7 @@ import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/
 import { fmtRange } from "@/lib/gantt-utils"
 import { SECTION_DOC_LINKS, docHref } from "@/lib/help-links"
 import { seriesUntil, type StoppableSeries } from "@/lib/registration-series-copy"
-import { seriesStoppedText, seriesTitleText } from "@/lib/series-texts"
+import { seriesHoursText, seriesStoppedText, seriesTitleText } from "@/lib/series-texts"
 
 /**
  * « Ce lien ne fonctionne pas » on the personal page: why, and how to get a new link. The link of a
@@ -79,7 +79,7 @@ export default function LinkNotWorking({ token, message, stoppable }: { token: s
           {activities.map((s) => (
             <article key={s.id} id={activityId(s.id)} aria-labelledby={activityTitleId(s.id)} className="mt-6 border-t border-gray-200 pt-4 space-y-3 text-left">
               <div>
-                <h2 id={activityTitleId(s.id)} tabIndex={-1} className="font-medium text-gray-900 text-sm focus:outline-none">{seriesTitleText(s.pattern, s.roleName, t)}</h2>
+                <h2 id={activityTitleId(s.id)} tabIndex={-1} className="font-medium text-gray-900 text-sm focus:outline-none">{seriesTitleText(s.pattern, s.roleName, t)}<span className="sr-only">, {seriesHoursText(s, t)}</span></h2>
                 <p className="text-xs text-gray-700 mt-0.5">{t("until", { hours: fmtRange(s.startTime, s.endTime), day: seriesUntil(s.untilDay) })}</p>
               </div>
               <SeriesStop

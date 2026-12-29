@@ -86,7 +86,7 @@ describe("SeriesHandoverBlock", () => {
     const fetch = vi.fn(() => json({ withdrawn: true }))
     vi.stubGlobal("fetch", fetch)
     setup({ series: series({ id: "h-1", recipientEmail: "sofia.rossi@example.org", status: "open", expiresDay: "2031-03-08" }) })
-    fireEvent.click(screen.getByRole("button", { name: "Retirer la proposition à sofia.rossi@example.org" }))
+    fireEvent.click(screen.getByRole("button", { name: /^Retirer la proposition à sofia\.rossi@example\.org ?\(Bar, le mardi\)$/ }))
     await waitFor(() => expect(opener()).toHaveFocus())
     expect(screen.getByRole("status")).toHaveTextContent("Proposition retirée.")
     expect(fetch).toHaveBeenCalledWith(`/api/public/registrations/${TOKEN}/series/ser-1/handover?handover=h-1`, { method: "DELETE" })
@@ -138,7 +138,7 @@ describe("SeriesHandoverBlock", () => {
     let fail!: (e: unknown) => void
     vi.stubGlobal("fetch", vi.fn(() => new Promise((_, reject) => { fail = reject })))
     setup({ series: series({ id: "h-1", recipientEmail: "sofia@example.org", status: "open", expiresDay: "2031-03-08" }) })
-    fireEvent.click(screen.getByRole("button", { name: "Retirer la proposition à sofia@example.org" }))
+    fireEvent.click(screen.getByRole("button", { name: /^Retirer la proposition à sofia@example\.org ?\(Bar, le mardi\)$/ }))
     expect(screen.getByRole("status")).toHaveTextContent("Envoi en cours…")
     fail(new TypeError("Failed to fetch"))
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(/Connexion impossible/))

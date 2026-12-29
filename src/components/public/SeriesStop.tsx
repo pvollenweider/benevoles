@@ -87,7 +87,7 @@ export default function SeriesStop({ token, series, open, onOpen, onKeep, onStop
           onKeyDown={(e) => { if (e.key === "Escape" && !stopping) { e.preventDefault(); onKeep() } }}
           className="mt-3 bg-red-50 border border-red-200 rounded-lg p-3 space-y-2"
         >
-          <p id={`series-stop-title-${id}`} className="text-sm font-medium text-red-800">{t("stopping.title", { action: stopLabel })}</p>
+          <p id={`series-stop-title-${id}`} className="text-sm font-medium text-red-800">{t.rich("stopping.title", { action: stopLabel, slot: seriesSlotText(series, t), hidden: (text) => <span className="sr-only">{text}</span> })}</p>
           <p id={`series-stop-desc-${id}`} className="text-xs text-red-800">{text}</p>
           {contacts.length > 0 && (
             <div className="text-xs text-red-800">

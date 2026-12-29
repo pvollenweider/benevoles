@@ -298,7 +298,7 @@ export async function recordWorkloadProtection(options: Options) {
     await at("Dimanche, Sarah est inscrite")
     await page.getByRole("heading", { level: 2, name: "Tous mes créneaux", exact: true }).scrollIntoViewIfNeeded()
     await at("Sur sa page Mes inscriptions")
-    const cancel = page.getByRole("button", { name: "Annuler le créneau Accueil Chapiteau", exact: true })
+    const cancel = page.getByRole("button", { name: "Annuler le créneau Accueil Chapiteau," })
     await cancel.scrollIntoViewIfNeeded()
     await tap(page, cancel)
     const confirm = page.getByRole("alertdialog", { name: "Confirmer l'annulation ?" })
