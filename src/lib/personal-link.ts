@@ -2,22 +2,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /**
- * The personal link explained (#376): what it gives access to, that it must stay private, when
- * it was last emailed, how to get a fresh one, and what to do when it doesn't work. Pure; the
- * personal page and its API use these words and rules.
+ * The personal link (#376): when it was last emailed, what its API answers, and the rules of a
+ * request. Pure. What the personal page says of it is in messages/fr/my-page.json.
  */
 
-export const PERSONAL_LINK_NOTICE =
-  "Ce lien personnel permet de voir, modifier et annuler tes inscriptions."
-
-/** « Dernier email contenant ce lien : samedi 4 juillet à 10:30 » or null when never recorded. */
-export function lastLinkEmailLabel(at: string | Date | null | undefined, timeZone: string): string | null {
+/** When the link was last emailed, « samedi 4 juillet à 10:30 », or null when never recorded. */
+export function lastLinkEmailMoment(at: string | Date | null | undefined, timeZone: string): string | null {
   if (!at) return null
   const d = new Date(at)
   if (Number.isNaN(d.getTime())) return null
   const day = d.toLocaleDateString("fr-FR", { timeZone, weekday: "long", day: "numeric", month: "long" })
   const time = d.toLocaleTimeString("fr-FR", { timeZone, hour: "2-digit", minute: "2-digit" })
-  return `Dernier email contenant ce lien : ${day} à ${time}.`
+  return `${day} à ${time}`
 }
 
 /**

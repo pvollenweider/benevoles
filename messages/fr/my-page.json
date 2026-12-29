@@ -1,0 +1,42 @@
+{
+  "link": {
+    "title": "Ton lien personnel",
+    "text": "Ce lien personnel permet de voir, modifier et annuler tes inscriptions.",
+    "last": "Dernier email contenant ce lien : {when}.",
+    "sentAtSignup": "Ce lien t'a été envoyé par email à l'inscription.",
+    "send": "Recevoir ce lien par email",
+    "sending": "Envoi…",
+    "contact": "Contacter {team}",
+    "sent": "Demande enregistrée.",
+    "failed": "L'email n'a pas pu être envoyé. Réessaie plus tard.",
+    "offline": "Connexion impossible. Vérifie ton réseau et réessaie."
+  },
+  "allLink": {
+    "title": "Retrouver toutes mes inscriptions",
+    "text": "Un seul lien pour toutes tes inscriptions chez {team}, tous événements confondus.",
+    "send": "Recevoir ce lien par email",
+    "sending": "Envoi…",
+    "sent": "Demande enregistrée.",
+    "failed": "La demande n'a pas abouti. Réessaie plus tard.",
+    "offline": "Connexion impossible. Vérifie ton réseau et réessaie."
+  },
+  "availability": {
+    "title": "Mes disponibilités",
+    "text": "Utile si on doit te proposer un autre créneau. Tu choisis toujours tes créneaux toi-même.",
+    "usually": "Je suis en général disponible",
+    "optional": "(facultatif)",
+    "period": {
+      "morning": "Matin",
+      "afternoon": "Après-midi",
+      "evening": "Soir"
+    },
+    "except": "Sauf…",
+    "exceptHint": "Une phrase courte, par exemple « pas le dimanche ». {length}/{max} caractères.",
+    "save": "Enregistrer mes disponibilités",
+    "saving": "Enregistrement…",
+    "unchanged": "Aucune modification à enregistrer.",
+    "saved": "Disponibilités enregistrées : {availability}.",
+    "cleared": "Disponibilités effacées.",
+    "failed": "Enregistrement impossible. Réessaie plus tard."
+  }
+}
