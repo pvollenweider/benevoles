@@ -22,14 +22,18 @@ export default function ReplacementPoolCard({ token }: { token: string }) {
   const [error, setError] = useState("")
   const saver = useRef<ChoiceSaver | null>(null)
   const url = requireTokenPath("/api/public/registrations", token, "/replacement-pool")
+  // The choice is the person's: read once, then saved through the link the page goes on with.
+  const [firstUrl] = useState(url)
+  const saveUrl = useRef(url)
+  useEffect(() => { saveUrl.current = url }, [url])
 
   useEffect(() => {
     let live = true
-    fetch(url).then((r) => (r.ok ? r.json() : null)).then((s: { available: boolean; joined?: boolean } | null) => {
+    fetch(firstUrl).then((r) => (r.ok ? r.json() : null)).then((s: { available: boolean; joined?: boolean } | null) => {
       if (!live || !s?.available) return
       saver.current = choiceSaver(!!s.joined, async (value) => {
         try {
-          return (await fetch(url, { method: value ? "PUT" : "DELETE", keepalive: true })).status
+          return (await fetch(saveUrl.current, { method: value ? "PUT" : "DELETE", keepalive: true })).status
         } catch {
           return null
         }
@@ -43,7 +47,7 @@ export default function ReplacementPoolCard({ token }: { token: string }) {
     const leave = () => saver.current?.leave()
     window.addEventListener("pagehide", leave)
     return () => { live = false; window.removeEventListener("pagehide", leave) }
-  }, [url])
+  }, [firstUrl])
 
   if (joined === null) return null
 

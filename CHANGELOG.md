@@ -51,6 +51,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Activités régulières sur « Mes inscriptions »** : une date gardée après un arrêt, puis reprise dans la même activité, ne s'affiche plus deux fois. Quand l'inscription dont on a ouvert le lien est annulée, la page se met à jour et ses autres cartes continuent de fonctionner. Au clavier et au lecteur d'écran, arrêter sa dernière activité mène au titre de la page. Un ancien message d'échec ne reste plus affiché quand on rouvre la confirmation d'arrêt.
 - **Annuler un créneau** : sur la page de toutes les inscriptions, une annulation qui échoue le dit maintenant à l'écran, sous le créneau, et plus seulement au lecteur d'écran. Quand l'événement fixe un délai pour annuler, il est aussi écrit sous chaque date d'une activité régulière.
 - **Erreurs du formulaire d'inscription au clavier et au lecteur d'écran** : quand un envoi est refusé, le curseur va sur le champ à corriger, relié au message, y compris pour un nom, un téléphone, un commentaire, un âge ou la réponse demandée par un créneau. La même erreur est donc relue à chaque envoi. Fermer le message d'erreur ramène au titre de l'événement, et chaque créneau refusé dit sa propre raison.
 - **Disponibilités d'un événement raccourci** : une personne qui avait répondu pour une date retirée depuis ne pouvait plus rien enregistrer, sans message. Ses réponses s'enregistrent de nouveau, comme la correction par l'organisation, et un refus est toujours affiché.

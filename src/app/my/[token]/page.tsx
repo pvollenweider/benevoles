@@ -24,7 +24,7 @@ import AvailabilityForm from "@/components/AvailabilityForm"
 import { cancelUntil, withdrawDoneText, withdrawFailureText, withdrawKind, type WithdrawFailure } from "@/lib/withdraw-texts"
 import WithdrawMessageField from "@/components/public/WithdrawMessageField"
 import { announce } from "@/lib/announce"
-import { writeStored } from "@/lib/device-storage"
+import { removeStored, writeStored } from "@/lib/device-storage"
 import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/focus-return"
 import MissionBriefCard from "@/components/public/MissionBriefCard"
 import CalendarSubscribeCard from "@/components/public/CalendarSubscribeCard"
@@ -50,7 +50,7 @@ import SeriesOfferPanel from "@/components/public/SeriesOfferPanel"
 import { seriesPanelId } from "@/components/public/SeriesPanel"
 import { SERIES_ARRIVAL_PARAM, seriesArrival } from "@/lib/series-arrival"
 import { seriesActionText, seriesArrivalText, seriesCreatedText, seriesSlotText, seriesStoppedText } from "@/lib/series-texts"
-import { seriesDay, type PageSeries, type SeriesOffer } from "@/lib/registration-series-copy"
+import { linkAfterStop, registrationsOutsideSeries, seriesDay, withDateCancelled, type PageSeries, type SeriesOffer } from "@/lib/registration-series-copy"
 
 type ShiftRef = {
   label: string
@@ -168,9 +168,17 @@ export default function MyRegistrationPage() {
   const [statusText, setStatusText] = useState("")
   // « Qui est inscrit » (#1068), loaded once the page is; null = nothing to show.
   const [roster, setRoster] = useState<RosterData | null>(null)
-  // The link the roster card reads and writes through: the page's own, or a live one of the same
-  // volunteer once the page's registration was withdrawn.
-  const [rosterToken, setRosterToken] = useState(token)
+  // The link every card reads and writes through: the page's own, or a live one of the same
+  // volunteer once the page's registration was withdrawn (a cancelled link opens nothing).
+  const [liveToken, setLiveToken] = useState(token)
+  /** The page goes on through this link, or none is left: the event page finds it on this device too. */
+  function goOnWith(link: string | null) {
+    const key = `benevoles_token_${data?.event.slug}`
+    if (link === null) { removeStored(key); return }
+    if (link === liveToken) return
+    setLiveToken(link)
+    writeStored(key, link)
+  }
   // Only the latest roster request may land: an older answer never brings back what a withdrawal
   // or a choice made since replaced.
   const rosterSeq = useRef(0)
@@ -265,26 +273,40 @@ export default function MyRegistrationPage() {
   /**
    * `after` runs once the new data is in, to move focus and say what changed (#1921). The action
    * it follows already succeeded: a superseded reload hands it to the next one, a failed one still
-   * runs it (on the data the page has).
+   * runs it (on the data the page has). `gone` replaces that data when the link opens nothing any
+   * more: the action cancelled the person's last registrations. It waits with `after`.
    */
   const afterReload = useRef<(() => void)[]>([])
-  function reloadPage(after?: () => void) {
-    const url = tokenPath("/api/public/registrations", token)
+  const goneAfterReload = useRef<((d: PageData) => PageData) | null>(null)
+  const reloading = useRef(false)
+  function reloadPage(after?: () => void, { link = liveToken, gone }: { link?: string; gone?: (d: PageData) => PageData } = {}) {
+    const url = tokenPath("/api/public/registrations", link)
     if (!url) { after?.(); return }
     if (after) afterReload.current.push(after)
+    if (gone) goneAfterReload.current = gone
     const n = ++pageSeq.current
+    reloading.current = true
     const flush = () => {
+      reloading.current = false
+      goneAfterReload.current = null
       const pending = afterReload.current
       afterReload.current = []
       for (const fn of pending) fn()
     }
-    void fetch(url).then((r) => r.json()).then((d) => {
+    void fetch(url).then(async (r) => ({ status: r.status, d: await r.json() })).then(({ status: code, d }) => {
       if (n !== pageSeq.current) return
+      const nothingLeft = goneAfterReload.current
+      if (code === 404 && nothingLeft) {
+        setData((prev) => prev ? nothingLeft(prev) : prev)
+        replaceRoster(null)
+        flush()
+        return
+      }
       if (d?.error || isOrgUnavailable(d)) { flush(); return }
       // A confirmation open on a registration still there stays open.
       setPendingCancel((p) => (p && (d.registrations ?? []).some((r: RegistrationItem) => r.editToken === p.editToken) ? p : null))
       setData(d)
-      reloadRoster(rosterToken)
+      reloadRoster(link)
       flush()
     }).catch(() => { if (n === pageSeq.current) flush() })
   }
@@ -323,13 +345,17 @@ export default function MyRegistrationPage() {
   function seriesStopped(seriesId: string, result: { cancelled: number; kept: string[] }) {
     setSwapsKey((k) => k + 1)
     setStopOpenFor(null)
+    // The stop may have cancelled the page's own link: the page goes on through one still live.
+    const link = data ? linkAfterStop(data, seriesId, result.kept, liveToken) : null
+    goOnWith(link)
     reloadPage(() => {
       setFocusRequest({
-        candidates: [byId(LIST_TITLE_ID)],
+        // The stop may cancel the person's last registrations: the page then has its empty view.
+        candidates: [byId(LIST_TITLE_ID), byId(EMPTY_TITLE_ID)],
         regionId: `series-card-${seriesId}`,
         after: () => announce(setStatusText, seriesStoppedText(result, tSeries)),
       })
-    })
+    }, link ? { link } : { gone: (d) => ({ ...d, registrations: [], series: (d.series ?? []).filter((s) => s.id !== seriesId) }) })
   }
 
   function setWithdrawError(regId: string, text: string | null) {
@@ -417,25 +443,29 @@ export default function MyRegistrationPage() {
       return
     }
 
-    setData((d) => d ? { ...d, registrations: d.registrations.filter((r) => r.editToken !== reg.editToken) } : d)
-    // A date of a series (#1921): its card shows the date cancelled once the page reads again.
-    if (reg.seriesId) reloadPage()
+    // A date of a series (#1921): its card shows it cancelled at once, then the page reads again.
+    const inSeries = (data.series ?? []).find((s) => s.dates.some((date) => date.registration?.id === reg.id))
+    setData((d) => d ? { ...d, registrations: d.registrations.filter((r) => r.editToken !== reg.editToken), series: d.series?.map((s) => withDateCancelled(s, reg.id)) } : d)
     // The swap card reads again (#1174): the withdrawn place can no longer be published or swapped.
     setSwapsKey((k) => k + 1)
     // The roster needs a confirmed place (#1068): reloaded once one is withdrawn, through a link
     // still live (the page's own may be the one just cancelled), or gone with the last one.
     const remaining = list.filter((r) => r.editToken !== reg.editToken)
-    if (remaining.length === 0) replaceRoster(null)
-    else {
-      const link = reg.editToken === rosterToken ? remaining[0].editToken : rosterToken
-      if (link !== rosterToken) setRosterToken(link)
-      if (reg.status === "active" || link !== rosterToken) reloadRoster(link)
+    if (remaining.length === 0) {
+      goOnWith(null)
+      replaceRoster(null)
+    } else {
+      const link = reg.editToken === liveToken ? remaining[0].editToken : liveToken
+      goOnWith(link)
+      // Also when a reload is on its way: asked before this withdrawal, it would bring the card back.
+      if (inSeries || reloading.current) reloadPage(undefined, { link })
+      else if (reg.status === "active" || link !== liveToken) reloadRoster(link)
     }
     setFocusRequest({
       candidates: [
         next && byId(triggerId(next)),
         prev && byId(triggerId(prev)),
-        reg.seriesId ? byId(seriesTitleId(reg.seriesId)) : null,
+        inSeries ? byId(seriesTitleId(inSeries.id)) : null,
         byId(LIST_TITLE_ID),
         byId(EMPTY_TITLE_ID),
       ].filter((c): c is () => HTMLElement | null => !!c),
@@ -581,7 +611,7 @@ export default function MyRegistrationPage() {
 
   // « Avant ta mission » (#560): the next confirmed shift not over yet, read on the visitor's clock.
   const next = nextConfirmedRegistration(data.registrations, new Date(), data.timeZone ?? APP_TIME_ZONE)
-  const calendar = calendarCard(data.registrations, data.calendarFeed, `/api/public/registrations/${encodeURIComponent(token)}/calendar`)
+  const calendar = calendarCard(data.registrations, data.calendarFeed, `/api/public/registrations/${encodeURIComponent(liveToken)}/calendar`)
 
   const word = registrantWordOf(data.registrantWord)
   // The status region is the provider's first child in both views below, so React keeps the same
@@ -638,7 +668,7 @@ export default function MyRegistrationPage() {
         <p id="calendar-hint-shift" className="sr-only">Fichier pour l&apos;agenda de ton téléphone ou ordinateur. Il ne se met pas à jour : si un horaire change, tu recevras un email. Pour un agenda qui se met à jour tout seul, voir « Mon calendrier ».</p>
 
         <MyWorkloadCard messages={data.workload ?? []} contactEmail={data.contactEmail ?? null} />
-        <MyWorkloadLimits token={token} />
+        <MyWorkloadLimits token={liveToken} />
 
         <section aria-labelledby="shifts-title" className="space-y-3">
           <h2 id="shifts-title" className="text-sm font-semibold text-gray-900">Tous mes créneaux</h2>
@@ -647,7 +677,7 @@ export default function MyRegistrationPage() {
           {(data.series ?? []).map((s) => (
             <MySeriesCard
               key={s.id}
-              token={token}
+              token={liveToken}
               series={s}
               open={seriesOpen[s.id] ?? { ahead: false, past: false }}
               onToggle={(part, isOpen) => setSeriesOpen((o) => ({ ...o, [s.id]: { ...(o[s.id] ?? { ahead: false, past: false }), [part]: isOpen } }))}
@@ -675,7 +705,7 @@ export default function MyRegistrationPage() {
               onStopped={(result) => seriesStopped(s.id, result)}
             />
           ))}
-          {data.registrations.filter((reg) => !reg.seriesId || !(data.series ?? []).some((s) => s.id === reg.seriesId)).map((reg) => {
+          {registrationsOutsideSeries(data.registrations, data.series ?? []).map((reg) => {
             // Shift dates are calendar days at midnight UTC: read them in UTC, whatever the visitor's zone.
             const date = new Date(reg.shift.date).toLocaleDateString("fr-FR", {
               timeZone: "UTC", weekday: "long", day: "numeric", month: "long",
@@ -712,7 +742,7 @@ export default function MyRegistrationPage() {
                       : <ShiftInfoList info={reg.shift} className="mt-2 text-xs text-gray-700" />}
                     {reg.status === "active" && (
                       <a
-                        href={`/api/public/registrations/${encodeURIComponent(token)}/calendar?registration=${encodeURIComponent(reg.id)}`}
+                        href={`/api/public/registrations/${encodeURIComponent(liveToken)}/calendar?registration=${encodeURIComponent(reg.id)}`}
                         download
                         aria-describedby="calendar-hint-shift"
                         className="mt-1 py-1 inline-block text-xs font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
@@ -740,7 +770,7 @@ export default function MyRegistrationPage() {
 
                 {offer && offerOpen && (
                   <SeriesOfferPanel
-                    token={token}
+                    token={liveToken}
                     offer={offer}
                     arrival={arrivalFor === reg.id}
                     focusOnMount={arrivalFor === reg.id ? arrivalFocus : true}
@@ -762,19 +792,19 @@ export default function MyRegistrationPage() {
         </section>
 
         {/* Tasks of the shifts (#1928): renders nothing while no poste of the person has some. */}
-        <ShiftTaskLists url={requireTokenPath("/api/public/registrations", token, "/tasks")} voice="mine" timeZone={data.timeZone ?? APP_TIME_ZONE} refreshKey={swapsKey} />
+        <ShiftTaskLists url={requireTokenPath("/api/public/registrations", liveToken, "/tasks")} voice="mine" timeZone={data.timeZone ?? APP_TIME_ZONE} refreshKey={swapsKey} />
 
         {/* « Je peux dépanner » (#1927): renders nothing while the event doesn't offer it. */}
-        <ReplacementPoolCard token={token} />
+        <ReplacementPoolCard token={liveToken} />
 
         {/* Notes between teams (#1928): renders nothing while the event has them off. */}
-        <TeamNotesCard token={token} timeZone={data.timeZone ?? APP_TIME_ZONE} refreshKey={swapsKey} />
+        <TeamNotesCard token={liveToken} timeZone={data.timeZone ?? APP_TIME_ZONE} refreshKey={swapsKey} />
 
         {/* Shift swaps (#1174): renders nothing while the event has none and the person no request. */}
-        <ShiftSwapsCard token={token} timeZone={data.timeZone ?? APP_TIME_ZONE} onShiftsChanged={reloadPage} refreshKey={swapsKey} />
+        <ShiftSwapsCard token={liveToken} timeZone={data.timeZone ?? APP_TIME_ZONE} onShiftsChanged={() => reloadPage()} refreshKey={swapsKey} />
 
         {/* Who else is signed up (#1068): only when the event has the roster on. */}
-        {roster?.available && <ShiftRosterCard token={rosterToken} data={roster} eventPageUrl={data.eventPageUrl} beginChange={() => {
+        {roster?.available && <ShiftRosterCard token={liveToken} data={roster} eventPageUrl={data.eventPageUrl} beginChange={() => {
           // Taken when the change is sent: an answer arriving after a withdrawal or a reload
           // replaced the roster is dropped, like an older GET.
           const n = rosterSeq.current
@@ -791,10 +821,10 @@ export default function MyRegistrationPage() {
 
         {/* The answers to the event's questions (#984), under the registrations: editable while
             the volunteer can still withdraw online. */}
-        <MyAnswersCard rows={data.answers ?? []} kept={data.keptAnswers ?? []} edit={data.answersEdit} token={token} contactEmail={data.contactEmail ?? null} eventTitle={data.event.title} />
+        <MyAnswersCard rows={data.answers ?? []} kept={data.keptAnswers ?? []} edit={data.answersEdit} token={liveToken} contactEmail={data.contactEmail ?? null} eventTitle={data.event.title} />
 
         <PersonalLinkPanel
-          token={token}
+          token={liveToken}
           linkEmailedAt={data.linkEmailedAt ?? null}
           timeZone={data.timeZone ?? APP_TIME_ZONE}
           contactEmail={data.contactEmail ?? null}
@@ -802,7 +832,7 @@ export default function MyRegistrationPage() {
         />
 
         {/* One link for every event of the organisation (#1429): emailed, never shown here. */}
-        <AllRegistrationsLinkCard token={token} />
+        <AllRegistrationsLinkCard token={liveToken} />
 
         {data.registrations.some((r) => r.status !== "active") && (
           <section aria-labelledby="waitlist-how" className="bg-amber-50 border border-amber-100 rounded-xl p-4 text-sm text-amber-900">
@@ -826,11 +856,11 @@ export default function MyRegistrationPage() {
           )
         })()}
 
-        <AvailabilityForm token={token} initialPeriods={data.volunteer.availabilityPeriods ?? []} initialNote={data.volunteer.availabilityNote ?? null} />
+        <AvailabilityForm token={liveToken} initialPeriods={data.volunteer.availabilityPeriods ?? []} initialNote={data.volunteer.availabilityNote ?? null} />
 
         {/* Before the way out (the back link ends the page): the push button, or on an iPhone or
             iPad in a tab the steps to add the page to the Home Screen (#593), full width. */}
-        <PushSubscribeButton editToken={token} installHint />
+        <PushSubscribeButton editToken={liveToken} installHint />
 
         {back && (
           <div className="pt-2">

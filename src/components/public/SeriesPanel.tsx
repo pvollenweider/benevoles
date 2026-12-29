@@ -170,7 +170,7 @@ export default function SeriesPanel({ offer, endpoint, texts, arrival = false, f
       {!customEnd ? (
         <p className="text-xs text-gray-700">
           {texts.toTheEnd(seriesUntil(offer.ruleUntil))}{" "}
-          <button ref={chooseEndRef} type="button" aria-expanded={false} onClick={openCustomEnd} className={`py-1 font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded ${focusRing}`}>
+          <button ref={chooseEndRef} type="button" onClick={openCustomEnd} className={`py-1 font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded ${focusRing}`}>
             {texts.chooseEnd}
           </button>
         </p>

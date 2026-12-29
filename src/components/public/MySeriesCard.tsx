@@ -88,6 +88,9 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
   // Leaving the page (or the card going away) before the pause ends still saves the last choice:
   // a request that outlives the page, without any state to update.
   const reminderPath = requireTokenPath("/api/public/registrations", token, `/series/${encodeURIComponent(series.id)}/reminder`)
+  // A ref: the page may go on through another link while a choice is in its pause.
+  const reminderUrl = useRef(reminderPath)
+  useEffect(() => { reminderUrl.current = reminderPath }, [reminderPath])
   useEffect(() => {
     const flush = () => {
       // Pending: a choice still in its pause, or one other than the request on its way (two requests
@@ -96,11 +99,11 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
       reminderTimer.current = null
       const against = reminderInFlight.current ?? savedReminder.current
       if (wantedReminder.current === against) return
-      void fetch(reminderPath, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: wantedReminder.current }) }).catch(() => {})
+      void fetch(reminderUrl.current, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: wantedReminder.current }) }).catch(() => {})
     }
     window.addEventListener("pagehide", flush)
     return () => { window.removeEventListener("pagehide", flush); flush() }
-  }, [reminderPath])
+  }, [])
   const [reminderStatus, setReminderStatus] = useState("")
   const [reminderError, setReminderError] = useState("")
   const titleId = seriesTitleId(series.id)
@@ -167,7 +170,7 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
     setReminderBusy(true)
     let error: string | null = null
     try {
-      const res = await fetch(reminderPath, {
+      const res = await fetch(reminderUrl.current, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mode }),
@@ -292,7 +295,7 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
         <button
           id={seriesStopTriggerId(series.id)}
           type="button"
-          onClick={stopOpen ? onStopKeep : onStopOpen}
+          onClick={stopOpen ? onStopKeep : () => { setStopError(""); onStopOpen() }}
           aria-expanded={stopOpen}
           aria-controls={stopOpen ? `series-stop-panel-${series.id}` : undefined}
           className="w-full sm:w-auto text-xs text-red-700 border border-red-300 rounded-lg px-3 py-1.5 text-left transition-colors hover:text-red-800 hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
