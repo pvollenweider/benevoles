@@ -39,6 +39,7 @@ import {
   shiftsByDay as groupShiftsByDay,
   signupAnswerConditionProblems,
   toMyRegistrations,
+  signupProblemField,
   validateSignup,
   birthDateToSend,
   sessionTokenAfterWithdrawal,
@@ -388,6 +389,13 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   // A structured failure of the sign-up itself (#375): kind, what to do, whether to retry.
   const [failure, setFailure] = useState<Failure | null>(null)
   const failureRef = useRef<HTMLDivElement>(null)
+  // Focused once it is on the page: after a request, the next frame may come before React shows it.
+  const focusFailure = useRef(false)
+  useEffect(() => {
+    if (!failure || !focusFailure.current) return
+    focusFailure.current = false
+    failureRef.current?.focus()
+  }, [failure])
   // « Quitter la session » removes itself: the focus lands on the title instead of the body.
   const titleRef = useRef<HTMLHeadingElement>(null)
   const [charterAccepted, setCharterAccepted] = useState(false)
@@ -514,7 +522,6 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   // Minors protected by the event's workload protection (#1171, lot 2): the birth date is asked too.
   const minorsProtected = !!event?.workload && workloadNeedsBirthDate(event.workload)
   const asksBirthDate = ageGatedSelectedShifts.length > 0 || minorsProtected
-  const [birthDateInvalid, setBirthDateInvalid] = useState(false)
   // The text fields the browser refused at the last send (`invalid` event), or the form itself (a
   // phone of spaces only). Said with an explicit aria-invalid, "false" included: without it WebKit
   // reads an empty required field as invalid before anyone typed in it (VoiceOver: « invalid data »).
@@ -528,7 +535,16 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   // capture on the form). A custom question shows it through its own error line.
   const [nativeError, setNativeError] = useState<{ field: string; message: string } | null>(null)
   const nativeInvalidSeen = useRef(false)
-  const fieldChanged = (id: string) => setNativeError((n) => (n?.field === id ? null : n))
+  // The field the form's own check refused: marked invalid and described by the message at the end
+  // of the form (signup-error), until it is corrected.
+  const [refusedField, setRefusedField] = useState<string | null>(null)
+  // Counts the refused sends: the message is a new element each time, so the same one is announced
+  // again even when focus is already on the field (Enter pressed in it).
+  const [refusals, setRefusals] = useState(0)
+  const fieldChanged = (id: string) => {
+    setNativeError((n) => (n?.field === id ? null : n))
+    setRefusedField((f) => (f === id ? null : f))
+  }
   function handleNativeInvalid(e: React.FormEvent<HTMLFormElement>) {
     if (nativeInvalidSeen.current) return
     nativeInvalidSeen.current = true
@@ -540,10 +556,17 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     if (question) { setNativeError(null); setQuestionErrors(new Map([[question.id, message]])) }
     else setNativeError({ field: el.id, message })
   }
+  /** A text or number question is one field; in a group of choices, the chosen one takes focus, or the first. */
+  const focusQuestion = (id: string) =>
+    requestAnimationFrame(() => {
+      const choices = Array.from(document.getElementsByName(`q-${id}`)) as HTMLInputElement[]
+      const target = document.getElementById(`q-${id}`) ?? choices.find((c) => c.checked) ?? choices[0]
+      target?.focus()
+    })
   const nativeErrorLine = (id: string) =>
     nativeError?.field === id ? <p id={`${id}-error`} className="text-xs text-red-700 mt-1">{nativeError.message}</p> : null
   const describedBy = (id: string, ...others: (string | false | undefined)[]) =>
-    [...others, nativeError?.field === id && `${id}-error`].filter(Boolean).join(" ") || undefined
+    [...others, nativeError?.field === id && `${id}-error`, !!error && refusedField === id && "signup-error"].filter(Boolean).join(" ") || undefined
 
   // The shift roster's box (#1068): shown when the event has the roster, replaced by a sentence
   // when the birth date asked (age-gated shift, minors protected) says under 18.
@@ -779,41 +802,38 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
       answers,
     })
     if (invalid) {
+      setRefusals((n) => n + 1); setInvalidCheckbox(null); setRefusedField(null)
       setFailure(null); setQuestionErrors(new Map()); setAnswerShiftErrors(new Map()); setError(signupProblemText(invalid, tErrors))
       const first = answerProblems[0]
       // Only when nothing more basic is wrong: the form's own order decides which field to show first.
       if (first && invalid.code === "answerCondition") {
         setQuestionErrors(new Map([[first.condition.questionId, signupProblemText(invalid, tErrors)]]))
         setAnswerShiftErrors(new Map(answerProblems.map((p) => [p.shiftId, answerConditionText(p.questionLabel, p.condition.answers, tErrors)])))
-        requestAnimationFrame(() => document.getElementById(`q-${first.condition.questionId}`)?.focus())
+        focusQuestion(first.condition.questionId)
         return
       }
-      const box = conventionAsked && !charterAccepted ? "charter" : !form.consent ? "consent" : null
-      setInvalidCheckbox(box)
-      // A missing birth date (minimum age, minors' protection) is said on its field, which takes focus.
-      const birth = !box && asksBirthDate && !form.birthDate
-      setBirthDateInvalid(birth)
-      // A required phone of spaces only passes the browser's own check: marked and focused here.
-      const blankPhone = !box && !birth && (event?.requirePhone ?? false) && !form.phone.trim()
-      if (blankPhone) flagField("phone", true)
-      if (box) requestAnimationFrame(() => document.getElementById(`reg-${box}`)?.focus())
-      else if (birth) requestAnimationFrame(() => document.getElementById("reg-birthdate")?.focus())
-      else if (blankPhone) requestAnimationFrame(() => document.getElementById("reg-phone")?.focus())
+      setInvalidCheckbox(invalid.code === "charter" || invalid.code === "consent" ? invalid.code : null)
+      const field = signupProblemField(invalid, form)
+      setRefusedField(field)
+      if (field) requestAnimationFrame(() => document.getElementById(field)?.focus())
       return
     }
     setInvalidCheckbox(null)
+    setRefusedField(null)
     // Custom questions (#483): the same check as the server, the first refused field focused.
     const answerCheck = checkAnswers(formQuestions, answers)
     if (!answerCheck.ok) {
+      setRefusals((n) => n + 1)
       setFailure(null)
       const refused = answerCheck.errors.map((e) => [e.questionId, answerProblemText(formQuestions.find((q) => q.id === e.questionId)!.label, e.problem, tErrors)] as const)
       setQuestionErrors(new Map(refused))
       setError(refused.map(([, text]) => text).join(" "))
-      const first = answerCheck.errors[0].questionId
-      requestAnimationFrame(() => (document.getElementById(`q-${first}`) ?? document.getElementById(`q-${first}-0`))?.focus())
+      setAnswerShiftErrors(new Map())
+      focusQuestion(answerCheck.errors[0].questionId)
       return
     }
     setQuestionErrors(new Map())
+    setAnswerShiftErrors(new Map())
     if (submitting) return
 
     setSubmitting(true)
@@ -872,7 +892,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
       // Everything typed stays in place; retrying is safe, the server re-sends the link instead of duplicating.
       setFailure(describeSignupFailure({ network: true }, tErrors, t))
       setSubmitting(false)
-      requestAnimationFrame(() => failureRef.current?.focus())
+      focusFailure.current = true
       return
     }
 
@@ -882,7 +902,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     } catch {
       setFailure(describeSignupFailure({ status: res.status, network: !res.ok }, tErrors, t))
       setSubmitting(false)
-      requestAnimationFrame(() => failureRef.current?.focus())
+      focusFailure.current = true
       return
     }
     setSubmitting(false)
@@ -898,7 +918,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
         // #962: the refused rows say the same, next to the shift.
         const ids = (data as unknown as { reservedAnswerShiftIds?: unknown }).reservedAnswerShiftIds
         if (Array.isArray(ids) && typeof rows[0]?.message === "string") {
-          setAnswerShiftErrors(new Map(ids.filter((id): id is string => typeof id === "string").map((id) => [id, rows[0].message])))
+          setAnswerShiftErrors(new Map(ids.filter((id): id is string => typeof id === "string").map((id, i) => [id, (rows[i] ?? rows[0]).message])))
         }
       }
       // Errors never carry a management token (#285): the owner gets it by email instead.
@@ -914,11 +934,11 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
           requestAnimationFrame(() => box.focus())
         } else {
           setInvalidCheckbox(null)
-          requestAnimationFrame(() => failureRef.current?.focus())
+          focusFailure.current = true
         }
         return
       }
-      requestAnimationFrame(() => failureRef.current?.focus())
+      focusFailure.current = true
       return
     }
 
@@ -1124,7 +1144,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                 <button
                   type="button"
                   onClick={quitSession}
-                  className={`text-xs transition-colors border rounded-lg px-2 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 ${accent ? `border-white/70 hover:bg-white/15 ${accent.focus}` : "text-gray-500 hover:text-red-500 border-gray-200 focus-visible:outline-blue-600"}`}
+                  className={`text-xs transition-colors border rounded-lg px-2 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 ${accent ? `border-white/70 hover:bg-white/15 ${accent.focus}` : "text-gray-500 hover:text-red-700 border-gray-200 focus-visible:outline-blue-600"}`}
                 >
                   {t("header.quitSession")}
                 </button>
@@ -1241,7 +1261,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
             {error && (
               <div role="alert" className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700 flex items-start gap-2">
                 <span className="flex-1">{error}</span>
-                <button onClick={() => setError(null)} aria-label={t("closeError")} className="text-red-700 hover:text-red-900 flex-shrink-0"><span aria-hidden="true">✕</span></button>
+                <button type="button" onClick={() => { setError(null); titleRef.current?.focus() }} aria-label={t("closeError")} className="min-h-6 min-w-6 text-red-700 hover:text-red-900 flex-shrink-0"><span aria-hidden="true">✕</span></button>
               </div>
             )}
 
@@ -1655,7 +1675,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                       required
                       autoComplete="given-name"
                       value={form.firstName}
-                      aria-invalid={invalidFields.has("firstName")}
+                      aria-invalid={invalidFields.has("firstName") || refusedField === "reg-firstname"}
                       aria-describedby={describedBy("reg-firstname")}
                       onInvalid={() => flagField("firstName", true)}
                       onChange={(e) => { setForm((f) => ({ ...f, firstName: e.target.value })); flagField("firstName", false); fieldChanged("reg-firstname") }}
@@ -1671,7 +1691,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                       required
                       autoComplete="family-name"
                       value={form.lastName}
-                      aria-invalid={invalidFields.has("lastName")}
+                      aria-invalid={invalidFields.has("lastName") || refusedField === "reg-lastname"}
                       aria-describedby={describedBy("reg-lastname")}
                       onInvalid={() => flagField("lastName", true)}
                       onChange={(e) => { setForm((f) => ({ ...f, lastName: e.target.value })); flagField("lastName", false); fieldChanged("reg-lastname") }}
@@ -1689,7 +1709,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                     autoComplete="email"
                     aria-describedby={describedBy("reg-email", inSession && "reg-email-hint")}
                     value={form.email}
-                    aria-invalid={invalidFields.has("email")}
+                    aria-invalid={invalidFields.has("email") || refusedField === "reg-email"}
                     onInvalid={() => flagField("email", true)}
                     onChange={(e) => { setForm((f) => ({ ...f, email: e.target.value })); flagField("email", false); fieldChanged("reg-email") }}
                     className="w-full border border-gray-500 rounded-xl px-3 py-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
@@ -1710,7 +1730,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                     autoComplete="tel"
                     maxLength={SIGNUP_PHONE_MAX}
                     value={form.phone}
-                    aria-invalid={invalidFields.has("phone")}
+                    aria-invalid={invalidFields.has("phone") || refusedField === "reg-phone"}
                     aria-describedby={describedBy("reg-phone")}
                     onInvalid={() => flagField("phone", true)}
                     onChange={(e) => { setForm((f) => ({ ...f, phone: e.target.value })); flagField("phone", false); fieldChanged("reg-phone") }}
@@ -1727,9 +1747,9 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                       required
                       autoComplete="bday"
                       aria-describedby={describedBy("reg-birthdate", "reg-birthdate-hint")}
-                      aria-invalid={(birthDateInvalid && !form.birthDate) || nativeError?.field === "reg-birthdate"}
+                      aria-invalid={refusedField === "reg-birthdate" || nativeError?.field === "reg-birthdate"}
                       value={form.birthDate}
-                      onChange={(e) => { setForm((f) => ({ ...f, birthDate: e.target.value })); setBirthDateInvalid(false); fieldChanged("reg-birthdate") }}
+                      onChange={(e) => { setForm((f) => ({ ...f, birthDate: e.target.value })); fieldChanged("reg-birthdate") }}
                       className="w-full border border-gray-500 rounded-xl px-3 py-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                     />
                     {nativeErrorLine("reg-birthdate")}
@@ -1758,7 +1778,9 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                     rows={2}
                     maxLength={SIGNUP_COMMENT_MAX}
                     value={form.comment}
-                    onChange={(e) => setForm((f) => ({ ...f, comment: e.target.value }))}
+                    aria-invalid={refusedField === "reg-comment"}
+                    aria-describedby={describedBy("reg-comment")}
+                    onChange={(e) => { setForm((f) => ({ ...f, comment: e.target.value })); fieldChanged("reg-comment") }}
                     className="w-full border border-gray-500 rounded-xl px-3 py-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500 resize-none"
                   />
                 </div>
@@ -1789,7 +1811,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                       checked={charterAccepted}
                       aria-labelledby="reg-charter-text"
                       aria-invalid={invalidCheckbox === "charter" || undefined}
-                      aria-describedby={invalidCheckbox === "charter" ? (failure ? "signup-failure" : "signup-error") : undefined}
+                      aria-describedby={invalidCheckbox === "charter" ? (failure ? "signup-failure" : error ? "signup-error" : undefined) : undefined}
                       onChange={(e) => { setCharterAccepted(e.target.checked); if (e.target.checked && invalidCheckbox === "charter") setInvalidCheckbox(null) }}
                       className="mt-0.5 h-4 w-4 rounded border-gray-500 text-blue-600 cursor-pointer"
                     />
@@ -1829,7 +1851,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                     type="checkbox"
                     checked={form.consent}
                     aria-invalid={invalidCheckbox === "consent" || undefined}
-                    aria-describedby={invalidCheckbox === "consent" ? "signup-error" : undefined}
+                    aria-describedby={invalidCheckbox === "consent" && error ? "signup-error" : undefined}
                     onChange={(e) => { const checked = e.target.checked; setForm((f) => ({ ...f, consent: checked })); if (checked && invalidCheckbox === "consent") setInvalidCheckbox(null) }}
                     className="mt-0.5 h-4 w-4 rounded border-gray-500 text-blue-600"
                   />
@@ -1845,7 +1867,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                 </p>
 
                 {error && (
-                  <div id="signup-error" role="alert" className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700">
+                  <div key={refusals} id="signup-error" role="alert" className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700">
                     {error}
                   </div>
                 )}

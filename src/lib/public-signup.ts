@@ -152,6 +152,32 @@ export type SignupProblem =
   | { code: "tooYoung"; shifts: { label: string; minAge: number | null }[] }
   | { code: "answerCondition"; questionLabel: string; answers: string[] }
 
+/**
+ * The field to correct for a problem, by its element id: it takes focus, is marked invalid and is
+ * described by the message, so a refusal sent twice is heard twice. An answer condition is on its
+ * question, not here.
+ */
+export function signupProblemField(p: SignupProblem, form: Pick<SignupForm, "firstName" | "lastName">): string | null {
+  switch (p.code) {
+    case "charter":
+    case "consent":
+      return `reg-${p.code}`
+    case "contact":
+      return !form.firstName ? "reg-firstname" : !form.lastName ? "reg-lastname" : "reg-email"
+    case "phone":
+    case "phoneTooLong":
+      return "reg-phone"
+    case "commentTooLong":
+      return "reg-comment"
+    case "birthDateMinors":
+    case "birthDateShifts":
+    case "tooYoung":
+      return "reg-birthdate"
+    case "answerCondition":
+      return null
+  }
+}
+
 /** First blocking problem with the form, or null. Mirrors the server's own checks (courtesy only). */
 export function validateSignup(input: {
   form: SignupForm
