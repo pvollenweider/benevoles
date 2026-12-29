@@ -75,6 +75,24 @@ describe("searchPublicPages", () => {
     expect(searchPublicPages(s, "benevoles", 3).length).toBeLessThanOrEqual(3)
     expect(searchPublicPages(s, "benevoles", 500).length).toBeLessThanOrEqual(10)
   })
+
+  it("prepares the pages once: later searches and lists read no page again", () => {
+    let reads = 0
+    const counted: LlmsSources = new Proxy(mcpTestSources(), { get: (target, key, self) => { reads++; return Reflect.get(target, key, self) } })
+    const first = searchPublicPages(counted, "tarifs")
+    expect(reads).toBeGreaterThan(0)
+    reads = 0
+    expect(searchPublicPages(counted, "tarifs")).toEqual(first)
+    searchPublicPages(counted, "liste d'attente", 10)
+    mcpPublicCatalogue(counted)
+    expect(reads).toBe(0)
+  })
+
+  it("keeps each set of sources apart", () => {
+    const other: LlmsSources = { ...mcpTestSources(), posts: [] }
+    expect(mcpPublicCatalogue(s).some((e) => e.kind === "blog")).toBe(true)
+    expect(mcpPublicCatalogue(other).some((e) => e.kind === "blog")).toBe(false)
+  })
 })
 
 describe("readPublicPage", () => {
