@@ -23,6 +23,7 @@ const TRANSLATED_PATHS = [
   /^\/ne-peux-pas\/[^/]+\/[^/]+\/[^/]+\/?$/,
   /^\/remplacement\/[^/]+\/?$/,
   /^\/waitlist\/[^/]+\/confirm\/?$/,
+  /^\/[^/]+\/success\/?$/,
 ]
 export const isTranslatedPath = (pathname: string): boolean => TRANSLATED_PATHS.some((p) => p.test(pathname))
 

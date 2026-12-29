@@ -30,7 +30,7 @@ Bibliothèque : `next-intl` pour les pages, `use-intl/core` (la même, sans Reac
 5. Ajouter le chemin à `TRANSLATED_PATHS` et les fichiers à `CONVERTED_FILES`.
 6. Vérifier en fausse langue : chaque état de la page dans un test Vitest (modèle : `src/i18n/__tests__/email-pages.react.test.tsx`), la vraie page dans un test E2E (`e2e/helpers/pseudo-locale.ts`), un email dans un test Vitest (modèle : `src/i18n/__tests__/registration-emails.test.ts`).
 
-Un composant partagé avec des pages pas encore converties n'appelle pas `useTranslations`, qui y échouerait : il reçoit ses textes, et lit le français du catalogue par défaut (modèles : `orgUnavailableCopy`, le pied de page). Autre solution, pour un grand composant : l'écran pas encore converti l'entoure d'un `NextIntlClientProvider` en français (modèle : `OrganiserAvailabilityEditor`).
+Un composant partagé avec des pages pas encore converties n'appelle pas `useTranslations`, qui y échouerait : il reçoit ses textes, et lit le français du catalogue par défaut (modèles : `orgUnavailableCopy`, le pied de page, `PushSubscribeButton`). Le lien « En savoir plus » (`DocMoreLink`) reçoit son texte entier entre ses balises. Autre solution, pour un grand composant : l'écran pas encore converti l'entoure d'un `NextIntlClientProvider` en français (modèle : `OrganiserAvailabilityEditor`).
 
 **Un même écran pour deux publics** (« tu » et « vous ») : un fichier complet, et un petit fichier avec les seules phrases qui changent, posé par-dessus (`availability-form.json` et `availability-form-organiser.json`). Un test vérifie qu'aucun « tu » ne reste.
 

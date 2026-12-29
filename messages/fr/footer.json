@@ -1,5 +1,8 @@
 {
   "nav": "Liens utiles",
+  "newTab": "(ouvre dans un nouvel onglet)",
+  "onGitHub": "sur GitHub (ouvre dans un nouvel onglet)",
+  "sourceCode": "Code source",
   "legal": {
     "privacy": "Confidentialité",
     "terms": "CGU",

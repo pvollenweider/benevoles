@@ -1,0 +1,17 @@
+{
+  "button": "Recevoir des rappels push",
+  "loading": "Activation…",
+  "subscribed": "Rappels push activés",
+  "denied": "Notifications bloquées dans les paramètres du navigateur.",
+  "unavailable": "Les rappels push ne sont pas disponibles pour le moment.",
+  "failed": "Les rappels n'ont pas pu être activés. Réessaie dans un moment.",
+  "install": {
+    "title": "Recevoir les rappels sur iPhone ou iPad",
+    "intro": "Ajoute d'abord cette page à ton écran d'accueil\u00a0:",
+    "steps": {
+      "share": "Touche le bouton Partager\u00a0: un carré avec une flèche vers le haut. Si tu ne le vois pas, touche d'abord le bouton «\u00a0…\u00a0» (trois points).",
+      "add": "Choisis «\u00a0Sur l'écran d'accueil\u00a0» (ou «\u00a0Ajouter à l'écran d'accueil\u00a0»), puis «\u00a0Ajouter\u00a0».",
+      "open": "Ouvre la page avec la nouvelle icône, puis touche «\u00a0Recevoir des rappels push\u00a0»."
+    }
+  }
+}

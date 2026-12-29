@@ -11,6 +11,8 @@ vi.mock("next/navigation", () => ({
   useParams: () => ({ eventSlug: "fete" }),
 }))
 
+vi.mock("next-intl/server", async () => (await import("@/i18n/testing")).frenchServer)
+
 import SuccessPage from "@/app/[eventSlug]/success/page"
 
 // A sign-up on days the person said they would be away (#1923): the confirmation recalls it, only
@@ -33,7 +35,7 @@ describe("success page — sign-up during an absence (#1923)", () => {
   it("recalls the absence once the details load, under the heading, with a word before the colour", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(registration([NOTICE, "Si tu reviens plus tôt, change les dates."])))))
     search = "token=tok-1"
-    render(<SuccessPage />)
+    render(await SuccessPage())
     const text = await screen.findByText(NOTICE)
     expect(text.closest("p")).toHaveTextContent(/^Attention\s:\sLe mardi 3 juin 2031/)
     // The prefix opens the first paragraph only.
@@ -46,7 +48,7 @@ describe("success page — sign-up during an absence (#1923)", () => {
   it("shows nothing when no date is concerned", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(registration(null)))))
     search = "token=tok-1"
-    render(<SuccessPage />)
+    render(await SuccessPage())
     await waitFor(() => expect(screen.queryByText("Chargement des détails")).not.toBeInTheDocument())
     expect(screen.queryByText(/Attention/)).not.toBeInTheDocument()
   })
@@ -54,7 +56,7 @@ describe("success page — sign-up during an absence (#1923)", () => {
   it("never asks without the link: the public confirmation stays neutral", async () => {
     const fetch = vi.fn()
     vi.stubGlobal("fetch", fetch)
-    render(<SuccessPage />)
+    render(await SuccessPage())
     expect(await screen.findByRole("heading", { level: 1 })).toBeInTheDocument()
     expect(fetch).not.toHaveBeenCalled()
     expect(screen.queryByText(/absence/)).not.toBeInTheDocument()

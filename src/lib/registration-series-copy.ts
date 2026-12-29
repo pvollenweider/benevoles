@@ -230,14 +230,6 @@ export const SIGNUP_SERIES_LEGEND = "Revenir régulièrement ?"
  */
 export type SignupSeriesOutcome = number | "pending" | "link"
 
-export function signupSeriesNotice(o: SignupSeriesOutcome | null): string | null {
-  if (o === null) return null
-  if (o === "pending") return "Une fois ton inscription confirmée par email, tes prochaines dates de la série seront ajoutées."
-  if (o === "link") return "Ta série n'est pas encore en place : tu vas recevoir un second email pour la confirmer. Sans cela, seule la date choisie ici est retenue."
-  if (o === 0) return "Série en place : les prochaines dates seront ajoutées quand elles ouvrent."
-  return `Série en place : ${o === 1 ? "1 autre date ajoutée" : `${o} autres dates ajoutées`}, à retrouver sur ta page.`
-}
-
 /** Read back from the confirmation page's address: never more than what the form could set. */
 export function readSignupSeriesOutcome(raw: string | null): SignupSeriesOutcome | null {
   if (raw === "pending" || raw === "link") return raw

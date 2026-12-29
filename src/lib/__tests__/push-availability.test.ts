@@ -1,20 +1,15 @@
 import { describe, it, expect } from "vitest"
 import {
-  PUSH_FAILURE_TEXT,
-  PUSH_UNAVAILABLE_TEXT,
   isAppleMobileDevice,
   iosVersionFromUserAgent,
   needsHomeScreenInstall,
-  PUSH_BUTTON_LABEL,
-  PUSH_INSTALL_INTRO,
-  PUSH_INSTALL_STEPS,
-  PUSH_INSTALL_TITLE,
   pushRendersNothing,
   pushStateFromEnvironment,
   pushStateFromKey,
   pushStatusText,
   type PushState,
 } from "../push-availability"
+import texts from "../../../messages/fr/push.json"
 
 // Push reminder button without VAPID keys, and its failure text (#534).
 describe("pushStateFromEnvironment", () => {
@@ -48,15 +43,15 @@ describe("pushRendersNothing", () => {
 
 describe("pushStatusText", () => {
   it("says the outcome of a press, nothing while checking or idle", () => {
-    expect(pushStatusText("subscribed")).toBe("Rappels push activés")
-    expect(pushStatusText("denied")).toBe("Notifications bloquées dans les paramètres du navigateur.")
-    expect(pushStatusText("unavailable")).toBe("Les rappels push ne sont pas disponibles pour le moment.")
-    for (const s of ["checking", "idle", "loading"] as PushState[]) expect(pushStatusText(s)).toBe("")
+    expect(pushStatusText("subscribed", texts)).toBe("Rappels push activés")
+    expect(pushStatusText("denied", texts)).toBe("Notifications bloquées dans les paramètres du navigateur.")
+    expect(pushStatusText("unavailable", texts)).toBe("Les rappels push ne sont pas disponibles pour le moment.")
+    for (const s of ["checking", "idle", "loading"] as PushState[]) expect(pushStatusText(s, texts)).toBe("")
   })
 
   it("addresses the volunteer with « tu », without middle dot or em-dash", () => {
-    expect(PUSH_FAILURE_TEXT).toBe("Les rappels n'ont pas pu être activés. Réessaie dans un moment.")
-    for (const text of [PUSH_FAILURE_TEXT, PUSH_UNAVAILABLE_TEXT]) {
+    expect(texts.failed).toBe("Les rappels n'ont pas pu être activés. Réessaie dans un moment.")
+    for (const text of [texts.failed, texts.unavailable]) {
       expect(text).not.toMatch(/·|—|\bvous\b|\bvotre\b/)
     }
   })
@@ -85,12 +80,12 @@ describe("needsHomeScreenInstall", () => {
 
   it("is rendered (not one of the silent states), with no status text", () => {
     expect(pushRendersNothing("install-needed")).toBe(false)
-    expect(pushStatusText("install-needed")).toBe("")
+    expect(pushStatusText("install-needed", texts)).toBe("")
   })
 
   it("names the button by its own label in the last step, in « tu », without middle dot or em-dash", () => {
-    expect(PUSH_INSTALL_STEPS.at(-1)).toContain(`«\u00a0${PUSH_BUTTON_LABEL}\u00a0»`)
-    for (const text of [PUSH_INSTALL_TITLE, PUSH_INSTALL_INTRO, ...PUSH_INSTALL_STEPS]) {
+    expect(texts.install.steps.open).toContain(`«\u00a0${texts.button}\u00a0»`)
+    for (const text of [texts.install.title, texts.install.intro, ...Object.values(texts.install.steps)]) {
       expect(text).not.toMatch(/·|—|\bvous\b|\bvotre\b/)
     }
   })

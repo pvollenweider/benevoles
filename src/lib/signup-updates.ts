@@ -43,21 +43,6 @@ export function contactChanges(stored: Contact, submitted: Contact): ContactChan
 /** What a sign-up from the personal page updated, as the API answers it. */
 export type SignupUpdates = { contact: ContactField[]; answers: number }
 
-const FIELD_TEXT: Record<ContactField, string> = { firstName: "ton prénom", lastName: "ton nom", phone: "ton téléphone" }
-
-const joinFr = (parts: string[]) => (parts.length <= 1 ? parts.join("") : `${parts.slice(0, -1).join(", ")} et ${parts[parts.length - 1]}`)
-
-/**
- * The confirmation's line: « Modifications enregistrées : ton téléphone et 1 réponse. »; null when
- * nothing was updated, so the confirmation says nothing about it.
- */
-export function updatedNotice(updates: SignupUpdates | null | undefined): string | null {
-  if (!updates) return null
-  const parts = CONTACT_FIELDS.filter((f) => updates.contact.includes(f)).map((f) => FIELD_TEXT[f])
-  if (updates.answers > 0) parts.push(updates.answers === 1 ? "1 réponse" : `${updates.answers} réponses`)
-  return parts.length > 0 ? `Modifications enregistrées : ${joinFr(parts)}.` : null
-}
-
 /** The confirmation page's parameters: `updated=phone,lastName` and `updatedAnswers=2`. */
 export const UPDATED_PARAM = "updated"
 export const UPDATED_ANSWERS_PARAM = "updatedAnswers"
@@ -71,7 +56,8 @@ export function setUpdatedParams(params: URLSearchParams, updates: SignupUpdates
 
 /** Read back from the confirmation's address; anything unknown is ignored. */
 export function readUpdatedParams(params: URLSearchParams): SignupUpdates {
-  const contact = (params.get(UPDATED_PARAM) ?? "").split(",").filter((f): f is ContactField => (CONTACT_FIELDS as string[]).includes(f))
+  const sent = (params.get(UPDATED_PARAM) ?? "").split(",")
+  const contact = CONTACT_FIELDS.filter((f) => sent.includes(f))
   const n = Number(params.get(UPDATED_ANSWERS_PARAM))
   return { contact, answers: Number.isInteger(n) && n > 0 && n < 1000 ? n : 0 }
 }

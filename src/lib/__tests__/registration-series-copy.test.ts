@@ -3,7 +3,7 @@
 import { describe, it, expect } from "vitest"
 import {
   seriesActionLabel, seriesDateState, seriesPreviewText, seriesSlotHint, seriesStopLabel, seriesStopText, seriesSummary, seriesTitle, seriesUntil, seriesCommitText,
-  signupSeriesHint, signupSeriesNotice, readSignupSeriesOutcome,
+  signupSeriesHint, readSignupSeriesOutcome,
 } from "../registration-series-copy"
 
 // The words of a series of dates on « Mes inscriptions » (#1921).
@@ -93,16 +93,6 @@ describe("public form series copy (#1921)", () => {
     expect(signupSeriesHint("2027-02-23", { confirmByEmail: true, now: new Date("2026-12-21T00:00:00Z") })).toBe(
       "Toutes les dates jusqu'au 23 février 2027, une inscription pour chaque date. Tu la confirmeras depuis un email séparé. Tu pourras arrêter quand tu veux depuis ta page.",
     )
-  })
-
-  it("tells each outcome on the confirmation page", () => {
-    expect(signupSeriesNotice(null)).toBeNull()
-    expect(signupSeriesNotice(0)).toBe("Série en place : les prochaines dates seront ajoutées quand elles ouvrent.")
-    expect(signupSeriesNotice(1)).toBe("Série en place : 1 autre date ajoutée, à retrouver sur ta page.")
-    expect(signupSeriesNotice(8)).toBe("Série en place : 8 autres dates ajoutées, à retrouver sur ta page.")
-    expect(signupSeriesNotice("pending")).toContain("confirmée par email")
-    expect(signupSeriesNotice("link")).toContain("pas encore en place")
-    expect(signupSeriesNotice("link")).toContain("second email")
   })
 
   it("reads back only what the form can set", () => {
