@@ -1,8 +1,9 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { useLayoutEffect, useState } from "react"
 import { requireTokenPath } from "@/lib/token-path"
-import { handoverPendingText, HANDOVER_FORM, handoverSentText, handoverWithdrawLabel } from "@/lib/series-handover-copy"
+import { absenceDay } from "@/lib/volunteer-absence-copy"
 import type { PageSeries } from "@/lib/registration-series-copy"
 
 type Pending = NonNullable<PageSeries["handover"]>
@@ -18,13 +19,14 @@ const button = "min-h-11 rounded-lg px-3 text-sm font-medium focus-visible:outli
 export default function SeriesHandoverBlock({ token, series, slotHint, otherOpen, onOpen }: {
   token: string
   series: PageSeries
-  /** The sr-only slot of the card's buttons (seriesSlotHint). */
+  /** The sr-only slot of the card's buttons (seriesSlotText). */
   slotHint: string
   /** The stop panel is open: this one closes, without moving the focus. */
   otherOpen: boolean
   /** This one opens: the stop panel closes, without moving the focus. */
   onOpen: () => void
 }) {
+  const t = useTranslations("series")
   const id = series.id
   const ids = {
     opener: `series-handover-${id}`, panel: `series-handover-panel-${id}`, title: `series-handover-title-${id}`,
@@ -81,12 +83,12 @@ export default function SeriesHandoverBlock({ token, series, slotHint, otherOpen
     setFieldError("")
     setAlert("")
     if (!email.trim()) {
-      setFieldError(HANDOVER_FORM.empty)
+      setFieldError(t("handover.empty"))
       setFocusTo(ids.field)
       return
     }
     setBusy(true)
-    setStatus(HANDOVER_FORM.sending)
+    setStatus(t("sending"))
     try {
       const res = await fetch(requireTokenPath("/api/public/registrations", token, `/series/${encodeURIComponent(id)}/handover`), {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email.trim() }),
@@ -102,7 +104,7 @@ export default function SeriesHandoverBlock({ token, series, slotHint, otherOpen
         setFocusTo(ids.pending)
         return
       }
-      const message = typeof body?.error === "string" && res.status !== 500 ? body.error : HANDOVER_FORM.failed
+      const message = typeof body?.error === "string" && res.status !== 500 ? body.error : t("handover.failed")
       if (body?.code === "nothing_ahead" || body?.code === "exists" || res.status === 404 || res.status === 429) {
         setAlert(message)
       } else {
@@ -111,7 +113,7 @@ export default function SeriesHandoverBlock({ token, series, slotHint, otherOpen
       }
     } catch {
       setStatus("")
-      setAlert(HANDOVER_FORM.offline)
+      setAlert(t("offline"))
     } finally {
       setBusy(false)
     }
@@ -128,13 +130,13 @@ export default function SeriesHandoverBlock({ token, series, slotHint, otherOpen
         // Gone either way: withdrawn now, or answered or expired meanwhile.
         setPending(null)
         setJustSent(null)
-        setStatus(res.ok ? HANDOVER_FORM.withdrawn : (typeof body?.error === "string" ? body.error : HANDOVER_FORM.withdrawn))
+        setStatus(res.ok ? t("handover.withdrawn") : (typeof body?.error === "string" ? body.error : t("handover.withdrawn")))
         setFocusTo(ids.opener)
         return
       }
-      setAlert(typeof body?.error === "string" && res.status !== 500 ? body.error : HANDOVER_FORM.failed)
+      setAlert(typeof body?.error === "string" && res.status !== 500 ? body.error : t("handover.failed"))
     } catch {
-      setAlert(HANDOVER_FORM.offline)
+      setAlert(t("offline"))
     } finally {
       setBusy(false)
     }
@@ -147,11 +149,13 @@ export default function SeriesHandoverBlock({ token, series, slotHint, otherOpen
       {pending ? (
         <div className="space-y-2">
           <p id={ids.pending} tabIndex={-1} className="text-sm text-gray-900 focus:outline-none">
-            {justSent !== null && <>{handoverSentText(justSent)} </>}
-            {handoverPendingText(pending, new Date().toISOString().slice(0, 10))}
+            {justSent !== null && <>{justSent ? t("handover.sent") : t("handover.notEmailed")} </>}
+            {pending.status === "approval"
+              ? t("handover.approval", { email: pending.recipientEmail })
+              : t("handover.open", { email: pending.recipientEmail, day: absenceDay(pending.expiresDay, new Date().toISOString().slice(0, 10)) })}
           </p>
           <button type="button" onClick={withdraw} aria-disabled={busy || undefined} className={`${button} w-full sm:w-auto border border-gray-300 bg-white text-gray-800 hover:bg-gray-50`}>
-            {handoverWithdrawLabel(pending.recipientEmail)}
+            {t("handover.withdraw", { email: pending.recipientEmail })}
           </button>
         </div>
       ) : (
@@ -164,7 +168,7 @@ export default function SeriesHandoverBlock({ token, series, slotHint, otherOpen
             aria-controls={open ? ids.panel : undefined}
             className={`${button} w-full sm:w-auto border border-blue-300 bg-white text-blue-800 hover:bg-blue-50 text-left`}
           >
-            {HANDOVER_FORM.title}<span className="sr-only">{slotHint}</span>
+            {t("handover.title")}<span className="sr-only">{slotHint}</span>
           </button>
           {open && (
             <div
@@ -174,11 +178,11 @@ export default function SeriesHandoverBlock({ token, series, slotHint, otherOpen
               onKeyDown={(e) => { if (e.key === "Escape" && !busy) { e.preventDefault(); close() } }}
               className="rounded-lg border border-blue-200 bg-blue-50 p-3 space-y-2"
             >
-              <p id={ids.title} className="text-sm font-medium text-gray-900">{HANDOVER_FORM.title}</p>
-              <p className="text-sm text-gray-800">{HANDOVER_FORM.intro}</p>
+              <p id={ids.title} className="text-sm font-medium text-gray-900">{t("handover.title")}</p>
+              <p className="text-sm text-gray-800">{t("handover.intro")}</p>
               <form noValidate onSubmit={(e) => { e.preventDefault(); void send() }} className="space-y-2">
                 <div>
-                  <label htmlFor={ids.field} className="block text-sm font-medium text-gray-900">{HANDOVER_FORM.label}</label>
+                  <label htmlFor={ids.field} className="block text-sm font-medium text-gray-900">{t("handover.label")}</label>
                   <input
                     id={ids.field}
                     type="email"
@@ -191,15 +195,15 @@ export default function SeriesHandoverBlock({ token, series, slotHint, otherOpen
                     aria-describedby={describedBy}
                     className="mt-1 block w-full min-h-11 rounded-lg border border-gray-500 bg-white px-3 text-base sm:text-sm text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 aria-[invalid=true]:border-red-700"
                   />
-                  <p id={ids.hint} className="mt-1 text-xs text-gray-700">{HANDOVER_FORM.hint}</p>
-                  {fieldError && <p id={ids.error} className="mt-1 text-sm text-red-700">Erreur : {fieldError}</p>}
+                  <p id={ids.hint} className="mt-1 text-xs text-gray-700">{t("handover.hint")}</p>
+                  {fieldError && <p id={ids.error} className="mt-1 text-sm text-red-700">{t("handover.error", { message: fieldError })}</p>}
                 </div>
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <button type="submit" aria-disabled={busy || undefined} className={`${button} bg-blue-700 text-white hover:bg-blue-800`}>
-                    {HANDOVER_FORM.send}
+                    {t("handover.send")}
                   </button>
                   <button type="button" onClick={close} aria-disabled={busy || undefined} className={`${button} border border-gray-300 bg-white text-gray-800 hover:bg-gray-50`}>
-                    {HANDOVER_FORM.cancel}
+                    {t("handover.cancel")}
                   </button>
                 </div>
               </form>
@@ -208,7 +212,7 @@ export default function SeriesHandoverBlock({ token, series, slotHint, otherOpen
         </>
       )}
       {/* Always mounted, so that a new text is voiced. */}
-      <p id={ids.alert} role="alert" className={alert ? "text-sm text-red-700" : "sr-only"}>{alert ? `Erreur : ${alert}` : ""}</p>
+      <p id={ids.alert} role="alert" className={alert ? "text-sm text-red-700" : "sr-only"}>{alert && t("handover.error", { message: alert })}</p>
       <p role="status" className={status ? "text-xs text-gray-700" : "sr-only"}>{status}</p>
     </div>
   )

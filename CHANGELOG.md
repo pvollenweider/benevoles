@@ -47,6 +47,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Catalogue de textes, refus du serveur à l'inscription** (#648) : la réponse porte un code et ses valeurs en plus de la phrase, et la page choisit son texte dans le catalogue, sans un mot changé. <!-- interne -->
 - **Catalogue de textes, annulation d'un créneau** (#648) : le bouton, la confirmation, le résultat, le délai pour annuler soi-même et le mot laissé à l'équipe prennent leurs textes dans le catalogue, sur la page d'un événement et sur les deux pages personnelles, sans un mot changé. <!-- interne -->
 - **Catalogue de textes, activités régulières** (#648) : « Venir chaque mardi » dans le formulaire et sur « Mes inscriptions », la carte et ses dates, l'arrêt et le choix des rappels prennent leurs textes dans le catalogue, sans un mot changé. <!-- interne -->
+- **Catalogue de textes, passer une activité régulière** (#648) : la proposition à une autre personne, sur « Mes inscriptions », prend ses textes dans le catalogue, sans un mot changé. <!-- interne -->
 - **Index de la base de données** : la fiche, l'export, la fusion et l'effacement d'un membre, ainsi que la suppression d'un créneau, ne relisent plus des tables entières (six index ajoutés). Six index en double sont retirés. <!-- interne -->
 
 ### Corrigé

@@ -67,8 +67,8 @@ Convertie par parties ; son chemin ne rejoint `TRANSLATED_PATHS` qu'avec la dern
 Deux pages : `/my/[token]` (un événement) et `/mes-inscriptions/[token]` (toutes les inscriptions). Converties par parties, comme la page d'événement.
 
 - Fait : l'annulation d'un créneau (`withdrawal.json`, choisie dans `src/lib/withdraw-texts.ts`), commune aux deux pages et à la page d'événement. Une phrase par situation de l'inscription et par page, jamais assemblée. Trop tard pour annuler : la page dit son texte pour la raison (`reason`) que le serveur renvoie ; un test vérifie que c'est la même phrase.
-- Fait : les activités régulières (`series.json`, choisies dans `src/lib/series-texts.ts`) : la carte, l'inscription à toutes les dates, l'arrêt, les rappels ; la case « Venir chaque mardi » du formulaire est dans `signup-form.json`. Le panneau (`SeriesPanel`) reçoit tous ses textes, car l'écran de l'organisateur l'utilise avec les siens. Un test garde les phrases communes avec les emails identiques.
-- Reste pour les activités régulières : la proposition à une autre personne (`SeriesHandoverBlock`), le rythme (« chaque mardi », `describeWeekdays`) et les dates, encore en français, et les phrases venues d'autres fichiers (position en liste d'attente, « Hors bénévolat »).
+- Fait : les activités régulières (`series.json`, choisies dans `src/lib/series-texts.ts`) : la carte, l'inscription à toutes les dates, l'arrêt, les rappels, la proposition à une autre personne ; la case « Venir chaque mardi » du formulaire est dans `signup-form.json`. Le panneau (`SeriesPanel`) reçoit tous ses textes, car l'écran de l'organisateur l'utilise avec les siens. Un test garde les phrases communes avec les emails identiques.
+- Reste pour les activités régulières : le rythme (« chaque mardi », `describeWeekdays`) et les dates, encore en français, et les phrases venues d'autres fichiers (position en liste d'attente, « Hors bénévolat »).
 - Reste : tout le reste des deux pages, dont les noms des contacts à prévenir (`cancelContacts`) et l'heure en mots passée à l'annulation (`spokenTimeRange`).
 
 ## Reste à convertir dans les emails aux bénévoles

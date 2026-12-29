@@ -24,6 +24,7 @@ export const CONVERTED_FILES = [
   "src/components/public/ReplacementCallPage.tsx",
   "src/components/public/RosterName.tsx",
   "src/components/public/RosterVisibilityChoice.tsx",
+  "src/components/public/SeriesHandoverBlock.tsx",
   "src/components/public/SeriesOfferPanel.tsx",
   "src/components/public/SeriesPanel.tsx",
   "src/components/public/ShiftDeclineConfirm.tsx",
