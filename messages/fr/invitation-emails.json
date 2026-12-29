@@ -1,0 +1,35 @@
+{
+  "member": {
+    "subject": "[{organizationName}] On a besoin de toi — {eventTitle} 🙌",
+    "lead": "{word, select, membre {On a besoin de toi pour} other {On a besoin de bénévoles géniaux comme toi pour}} <strong>{eventTitle}</strong> !",
+    "signUp": "Consulte les missions disponibles et inscris-toi ici :",
+    "button": "Voir les missions et m'inscrire",
+    "guide": "Comment s'inscrire, pas à pas",
+    "guideText": "Comment s'inscrire, pas à pas :",
+    "declineText": "Tu ne peux pas participer cette fois ? Indiquer que je ne suis pas disponible :",
+    "declineHtml": "Tu ne peux pas participer cette fois ? <link>Indiquer que je ne suis pas disponible</link>.",
+    "bye": "Un grand merci d'avance, une grosse bise et à très vite !",
+    "team": "L'équipe {organizationName}",
+    "preheader": "Tu es invité·e par {organizationName} à rejoindre {word, select, membre {l'équipe} other {l'équipe bénévole}} : inscris-toi en un clic."
+  },
+  "openShifts": {
+    "subject": "{eventTitle} : on cherche encore du monde",
+    "lead": "{count, plural, one {Il reste des places sur un créneau de {eventTitle}, et nous avons pensé à toi. S'il te convient, inscris-toi avec le lien ci-dessous.} other {Il reste des places sur quelques créneaux de {eventTitle}, et nous avons pensé à toi. Si l'un d'eux te convient, inscris-toi avec le lien ci-dessous.}}",
+    "shifts": "{count, plural, one {Le créneau à compléter :} other {Les créneaux à compléter :}}",
+    "shift": "{name} : {day}, {hours}, {places, plural, one {# place libre} other {# places libres}}",
+    "take": "Je prends ce créneau",
+    "takeOne": "Je prends ce créneau ({shift})",
+    "takeText": "Je prends ce créneau : {url}",
+    "cannot": "Je ne peux pas",
+    "cannotText": "Je ne peux pas : {url}",
+    "allText": "Tous les créneaux : {url}",
+    "signUpText": "T'inscrire : {url}",
+    "all": "Voir tous les créneaux",
+    "choose": "Choisir mon créneau",
+    "signupsText": "Voir tes inscriptions : {url}",
+    "signups": "Voir mes inscriptions",
+    "declineText": "Pas disponible cette fois ? Tu peux le dire ici : {url}",
+    "declineHtml": "Pas disponible cette fois ? <link>Indiquer que je ne suis pas disponible</link>.",
+    "thanks": "Merci d'avance !"
+  }
+}

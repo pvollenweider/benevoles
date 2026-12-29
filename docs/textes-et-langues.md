@@ -18,7 +18,7 @@ Bibliothèque : `next-intl` pour les pages, `use-intl/core` (la même, sans Reac
 - « tu » pour les bénévoles, « vous » pour les organisateurs : jamais dans le même fichier.
 - Dates et heures : une valeur préparée par `src/i18n/format.ts`, les mots autour dans le catalogue.
 - Une route qui refuse une demande d'une page convertie renvoie un `code` stable en plus de `error` ; la page affiche son propre texte pour ce code (`src/i18n/refusal.ts`), et la phrase française du serveur, marquée comme telle, pour un code inconnu. Si le refus dépend de valeurs (date, heures), la route les envoie dans `details`, sans les mettre en mots (modèle : `src/app/disponibilites/[token]/refusal-text.ts`, qui dans une autre langue remplace la phrase d'un code inconnu par une phrase générale traduite).
-- Email : `emailTexts(p)` (`src/lib/notifications/templates/texts.ts`) donne chaque phrase pour les deux versions, texte et HTML, et échappe les valeurs dans le HTML. Une seule clé suffit : `<strong>` ne paraît que dans le HTML, `<quoted>` met des guillemets dans le texte et du gras dans le HTML. Ce que l'association a écrit passe par `own`.
+- Email : `emailTexts(p)` (`src/lib/notifications/templates/texts.ts`) donne chaque phrase pour les deux versions, texte et HTML, et échappe les valeurs dans le HTML. Une seule clé suffit : `<strong>` ne paraît que dans le HTML, `<quoted>` met des guillemets dans le texte et du gras dans le HTML. Un lien au milieu d'une phrase est une balise passée à part (`tags`), pour le HTML seulement. Ce que l'association a écrit passe par `own`.
 - Un libellé partagé avec du code pas encore converti reste dans le catalogue, et l'ancien module l'y lit (modèle : `shift-info.json`, lu par `src/lib/shift-info.ts`).
 
 ## Convertir une page ou un email
@@ -45,6 +45,11 @@ Tests : `src/i18n/testing.tsx` fournit le catalogue à une page serveur (`french
 ## La langue d'une page
 
 Dans l'ordre : langue imposée par l'organisation, choix de la personne, langues du navigateur, français. Seul le français est disponible : la langue imposée et le choix visible n'existent pas encore, et les pages non converties restent toujours en français.
+
+## Reste à convertir dans les emails aux bénévoles
+
+- Le message ciblé (`targeted-message.ts`) : l'aperçu d'un modèle de message l'exécute dans le navigateur de l'organisateur, qui recevrait tout le catalogue. Produire d'abord cet aperçu côté serveur.
+- Demande de disponibilités, appel à remplaçants, absence enregistrée, lien vers toutes les inscriptions, échanges et inscriptions à toutes les dates.
 
 ## Avant une deuxième langue
 

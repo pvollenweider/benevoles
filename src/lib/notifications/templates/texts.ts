@@ -5,6 +5,7 @@ import { createTranslator } from "use-intl/core"
 import { frenchLang, resolveLocale } from "@/i18n/locales"
 import { messagesFor, type Messages } from "@/i18n/messages"
 import { dayInSentence, shiftHours } from "@/i18n/format"
+import { clockTime, crossesMidnight } from "@/lib/gantt-utils"
 import { spokenShiftName } from "@/lib/spoken-time"
 import type { NotificationPayload } from "../types"
 import { escapeHtml, orgPersonalPageUrl } from "./shared"
@@ -20,7 +21,7 @@ type SpokenShift = { roleName: string; label?: string | null; date: string; star
 /**
  * The catalogue for one email (#648), in the recipient's language. One message serves both versions:
  * its <strong> only shows in the HTML, its <quoted> is quotes in the text and bold in the HTML. A
- * plain string given as a value is escaped in the HTML; the message's own tags are the only markup.
+ * other tag (a link) goes in `tags`, for the HTML only. A plain string given as a value is escaped in the HTML; the message's own tags are the only markup.
  */
 export function emailTexts(p: Pick<NotificationPayload, "locale">) {
   const locale = resolveLocale({ chosen: p.locale })
@@ -29,13 +30,14 @@ export function emailTexts(p: Pick<NotificationPayload, "locale">) {
   const t = createTranslator({ locale, messages }) as unknown as { markup(key: string, values: Record<string, unknown>): string }
   const lang = frenchLang(locale)
 
-  const say = (key: MessageKey, values: Record<string, string | number | Said> = {}): Said => {
+  const say = (key: MessageKey, values: Record<string, string | number | Said> = {}, tags: Record<string, (chunks: string) => string> = {}): Said => {
     const of = (version: "text" | "html") => Object.fromEntries(Object.entries(values).map(([name, v]) =>
       [name, typeof v === "object" ? v[version] : typeof v === "string" && version === "html" ? escapeHtml(v) : v]))
+    const plain = Object.fromEntries(Object.keys(tags).map((name) => [name, (chunks: string) => chunks]))
     const bold = (chunks: string) => `<strong>${chunks}</strong>`
     return {
-      text: t.markup(key, { ...of("text"), strong: (chunks: string) => chunks, quoted: (chunks: string) => `"${chunks}"` }),
-      html: t.markup(key, { ...of("html"), strong: bold, quoted: bold }),
+      text: t.markup(key, { ...plain, ...of("text"), strong: (chunks: string) => chunks, quoted: (chunks: string) => `"${chunks}"` }),
+      html: t.markup(key, { ...tags, ...of("html"), strong: bold, quoted: bold }),
     }
   }
   /** What the association wrote (an event, a shift), marked as French in an email in another language. */
@@ -50,6 +52,11 @@ export function emailTexts(p: Pick<NotificationPayload, "locale">) {
     team: (organizationName: string | null | undefined): Said => {
       const name = organizationName?.trim()
       return name ? { text: name, html: escapeHtml(name) } : say("common.team")
+    },
+    /** « 22:00–02:00 (jusqu'au lendemain) ». */
+    range: (start: string, end: string): Said => {
+      const range = `${clockTime(start)}–${clockTime(end)}`
+      return crossesMidnight(start, end) ? say("emails.rangeNextDay", { range }) : { text: range, html: escapeHtml(range) }
     },
     /** « Bar, Soir, samedi 4 juillet, de 10h à 12h ». */
     shift: (s: SpokenShift): Said => {

@@ -6,8 +6,10 @@ import frAvailabilityForm from "../../messages/fr/availability-form.json"
 import frCommon from "../../messages/fr/common.json"
 import frEmails from "../../messages/fr/emails.json"
 import frFooter from "../../messages/fr/footer.json"
+import frInvitationEmails from "../../messages/fr/invitation-emails.json"
 import frOrgUnavailable from "../../messages/fr/org-unavailable.json"
 import frRegistrationEmails from "../../messages/fr/registration-emails.json"
+import frReminderEmails from "../../messages/fr/reminder-emails.json"
 import frReplacementCall from "../../messages/fr/replacement-call.json"
 import frShiftDecline from "../../messages/fr/shift-decline.json"
 import frShiftInfo from "../../messages/fr/shift-info.json"
@@ -27,8 +29,10 @@ const fr = {
   common: frCommon,
   emails: frEmails,
   footer: frFooter,
+  invitationEmails: frInvitationEmails,
   orgUnavailable: frOrgUnavailable,
   registrationEmails: frRegistrationEmails,
+  reminderEmails: frReminderEmails,
   replacementCall: frReplacementCall,
   shiftDecline: frShiftDecline,
   shiftInfo: frShiftInfo,

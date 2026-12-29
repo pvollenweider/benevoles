@@ -2,14 +2,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /**
- * Messages to registered volunteers: automatic reminders (J-2, J-1, same day), manual
- * reminder and targeted message.
+ * Reminders to registered volunteers: automatic (J-2, J-1, same day, an event's own delay) and
+ * manual. Their texts are in the catalogue (messages/<language>/reminder-emails.json).
  */
 
 import type { NotificationPayload } from "../types"
-import { clockTime, fmtRange } from "../../gantt-utils"
+import { clockTime } from "../../gantt-utils"
 import { emergencyNoteFor, shiftInfoText, withReadBeforeOnce, type ShiftInfo } from "../../shift-info"
-import { myPageUrl, escapeHtml, shiftInfoHtml, btn, wrap, orgLinkInEmail, orgLinkScopeHtml, ORG_LINK_BUTTON_LABEL, type RenderedEmail } from "./shared"
+import { myPageUrl, escapeHtml, shiftInfoHtml, btn, wrap, type RenderedEmail } from "./shared"
+import { emailTexts, type MessageKey, type Said } from "./texts"
 
 // ── Rappels auto (#672 : un email par bénévole, événement et jour) ──────────
 
@@ -34,348 +35,198 @@ type ReminderData = {
   orgToken?: string
 }
 
-/** The self-cancellation line (#946), only when the event sets an earlier deadline. */
-const cancelText = (d: ReminderData): string[] => (d.cancelNotice ? [d.cancelNotice] : [])
-const cancelHtml = (d: ReminderData): string => (d.cancelNotice ? `<p style="color:#555;font-size:0.9em;margin-top:1.25em">${escapeHtml(d.cancelNotice)}</p>` : "")
+/** The lines of the text version, empty ones left out: the emails about one shift are written without blanks. */
+const compact = (lines: string[]) => lines.filter(Boolean)
 
-/**
- * The lead line of a reminder, before its page link (#1429, lot B). With the organisation-wide
- * link it names the page the button opens; without it, the historical wording stays, and the
- * same-day reminder gains the line it lacked.
- */
-function reminderLeadText(d: ReminderData, kind: "j2" | "j1" | "dd", orgLink: boolean): string {
-  if (orgLink) {
-    if (kind === "j1" || kind === "dd") return "Un empêchement de dernière minute ? Préviens-nous vite depuis ta page « Mes inscriptions »."
-    if (d.cancelClosed) return "Un empêchement ? Vois qui prévenir sur ta page « Mes inscriptions »."
-    return "Un empêchement ? Préviens-nous le plus vite possible depuis ta page « Mes inscriptions »."
-  }
-  if (kind === "j2") return "Un empêchement ? Préviens-nous le plus vite possible :"
-  return "Un empêchement de dernière minute ? Préviens-nous vite :"
-}
-
-/** The same line in HTML, only when the button opens the organisation-wide page. */
-function reminderLeadHtml(d: ReminderData, kind: "j2" | "j1" | "dd", orgLink: boolean): string {
-  if (!orgLink) return ""
-  return `<p style="color:#555;font-size:0.9em;margin-top:1.25em">${escapeHtml(reminderLeadText(d, kind, true))}</p>`
-}
-
-// Role and label joined like the rest of the emails (administration.ts, signup-recap.ts): no
-// em-dash, "·" between role and variant only — never between a time and a role (below).
-const roleLine = (s: ReminderShift) => (s.label && s.label !== s.roleName ? `${s.roleName} · ${s.label}` : s.roleName)
-
-/** The emergency note once per email, when a shift shows the event's day-of contact (#560). */
-const noteText = (shifts: ReminderShift[]): string[] => {
-  const note = emergencyNoteFor(shifts)
-  return note ? [note] : []
-}
-const noteHtml = (shifts: ReminderShift[]): string => {
-  const note = emergencyNoteFor(shifts)
-  return note ? `<p style="color:#111;font-weight:600;font-size:0.9em;border-left:4px solid #9ca3af;padding-left:8px;margin:0.75em 0 0">${escapeHtml(note)}</p>` : ""
-}
-
-/** Plain-text block for one shift of a group, indented so it reads as a sub-item. */
-function shiftBlockText(s: ReminderShift): string[] {
-  return [
-    `  • ${fmtRange(s.startTime, s.endTime)} : ${roleLine(s)}`,
-    ...shiftInfoText(s).map((l) => `      ${l}`),
-  ]
-}
-
-/** One shift of a group as a list item (screen readers announce the list and its items, #672). */
-function shiftBlockHtml(s: ReminderShift): string {
-  return `
-    <li style="list-style:none;padding:6px 0;border-bottom:1px solid #e5e7eb">
-      <strong>${escapeHtml(fmtRange(s.startTime, s.endTime))}</strong>
-      <span style="color:#666;font-size:0.9em"> : ${escapeHtml(roleLine(s))}</span>
-      ${shiftInfoHtml(s)}
-    </li>`
-}
-
-export function renderReminderJ2(p: NotificationPayload): RenderedEmail {
+/** What the four automatic reminders share: the shifts, then the way to say one cannot come, then the signature. */
+function reminder(p: NotificationPayload, kind: "soon" | "tomorrow" | "today" | "rule") {
   const d = p.data as ReminderData
-  const org = orgLinkInEmail(d)
+  const texts = emailTexts(p)
+  const { say, own, range, orgLink, shiftInfo } = texts
+  const org = orgLink(d)
   const editUrl = org?.url ?? myPageUrl(d.orgSlug, d.editToken)
-  const firstName = d.volunteerName.split(" ")[0]
   // A page attached to a poste once in the group, even when several shifts are on it (#1324).
   const shifts = withReadBeforeOnce(d.shifts)
-  const first = shifts[0]
-  const subject = `J-2 — On se retrouve bientôt ! ${d.eventTitle}`
+  const single = shifts.length === 1
+  const late = kind === "tomorrow" || kind === "today"
 
-  const text = d.shifts.length === 1
-    ? [
-        `Hello ${firstName} !`,
-        ``,
-        `Plus que 2 jours avant ${d.eventTitle}, on se réjouit de te retrouver !`,
-        ``,
-        `Ton créneau :`,
-        `📅 ${first.date}`,
-        `🕐 ${fmtRange(first.startTime, first.endTime)}`,
-        `Mission : ${roleLine(first)}`,
-        ...shiftInfoText(first),
-        ...noteText(d.shifts),
-        ``,
-        reminderLeadText(d, "j2", !!org),
-        editUrl,
-        ...(org ? [org.scope] : []),
-        ...cancelText(d),
-        ``,
-        `Une grosse bise et à très vite !`,
-        d.organizationName,
-      ].filter(Boolean).join("\n")
-    : [
-        `Hello ${firstName} !`,
-        ``,
-        `Plus que 2 jours avant ${d.eventTitle}, on se réjouit de te retrouver !`,
-        ``,
-        `Tes créneaux du ${first.date} :`,
-        ...shifts.flatMap(shiftBlockText),
-        ...noteText(d.shifts),
-        ``,
-        reminderLeadText(d, "j2", !!org),
-        editUrl,
-        ...(org ? [org.scope] : []),
-        ...cancelText(d),
-        ``,
-        `Une grosse bise et à très vite !`,
-        d.organizationName,
-      ].join("\n")
+  // The lead line before the page link (#1429, lot B): with the organisation-wide link it names the
+  // page the button opens; without it, only the text version has one, right above the link.
+  const problem = say(
+    org
+      ? late ? "reminderEmails.problem.lateOnPage" : d.cancelClosed ? "reminderEmails.problem.closed" : "reminderEmails.problem.page"
+      : late ? "reminderEmails.problem.lateByLink" : "reminderEmails.problem.link",
+  )
+  const button: MessageKey = org ? "emails.mySignups"
+    : kind === "tomorrow" ? "emails.manage"
+    : kind === "today" ? "reminderEmails.seeSignups"
+    : d.cancelClosed ? "reminderEmails.whoToTell"
+    : single ? "reminderEmails.cancel" : "reminderEmails.cancelOne"
+  const bye = say(`reminderEmails.${kind}.bye`)
+  // The emergency note once per email, when a shift shows the event's day-of contact (#560).
+  const note = emergencyNoteFor(d.shifts) ? shiftInfo.emergency : null
+  // Role and label joined like the rest of the emails: "·" between role and variant only.
+  const role = (s: ReminderShift): Said => own(s.label && s.label !== s.roleName ? `${s.roleName} · ${s.label}` : s.roleName)
 
-  const html = d.shifts.length === 1
-    ? wrap(`
-    <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(firstName)} ! 👋</h2>
-    <p style="color:#555;margin:0 0 1.25em">Plus que 2 jours avant <strong>${escapeHtml(d.eventTitle)}</strong>, on se réjouit de te retrouver !</p>
-    <div style="background:#f9fafb;border-radius:10px;padding:14px 16px;line-height:2">
-      <div>📅 ${escapeHtml(first.date)}</div>
-      <div>🕐 ${escapeHtml(fmtRange(first.startTime, first.endTime))}</div>
-      <div>Mission : <strong>${escapeHtml(roleLine(first))}</strong></div>
-      ${shiftInfoHtml(first)}
-    </div>${noteHtml(d.shifts)}
-    ${cancelHtml(d)}${reminderLeadHtml(d, "j2", !!org)}<p style="margin-top:1.5em">${btn(editUrl, org ? ORG_LINK_BUTTON_LABEL : d.cancelClosed ? "Voir qui prévenir si je ne peux plus venir" : "Annuler si je ne peux plus venir")}</p>${org ? orgLinkScopeHtml(org) : ""}
-    <p style="color:#666;font-size:0.85em;margin-top:2em">Une grosse bise et à très vite !<br><strong>${escapeHtml(d.organizationName)}</strong></p>
-  `, `${escapeHtml(roleLine(first))} · ${escapeHtml(first.date)} · ${escapeHtml(fmtRange(first.startTime, first.endTime))}`)
-    : wrap(`
-    <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(firstName)} ! 👋</h2>
-    <p style="color:#555;margin:0 0 1.25em">Plus que 2 jours avant <strong>${escapeHtml(d.eventTitle)}</strong>, on se réjouit de te retrouver !</p>
-    <p style="color:#555;margin:0 0 0.5em">Tes créneaux du <strong>${escapeHtml(first.date)}</strong> :</p>
-    <ul style="list-style:none;margin:0;padding:14px 16px;background:#f9fafb;border-radius:10px">
-      ${shifts.map(shiftBlockHtml).join("")}
-    </ul>${noteHtml(d.shifts)}
-    ${cancelHtml(d)}${reminderLeadHtml(d, "j2", !!org)}<p style="margin-top:1.5em">${btn(editUrl, org ? ORG_LINK_BUTTON_LABEL : d.cancelClosed ? "Voir qui prévenir si je ne peux plus venir" : "Annuler un créneau si je ne peux plus venir")}</p>${org ? orgLinkScopeHtml(org) : ""}
-    <p style="color:#666;font-size:0.85em;margin-top:2em">Une grosse bise et à très vite !<br><strong>${escapeHtml(d.organizationName)}</strong></p>
-  `, `${d.shifts.length} créneaux le ${escapeHtml(first.date)}`)
+  return {
+    ...texts, d, shifts, single, role,
+    first: shifts[0],
+    firstName: d.volunteerName.split(" ")[0],
+    event: { eventTitle: own(d.eventTitle) },
+    /** Every shift of the group, each with its practical information. */
+    listText: shifts.flatMap((s) => [
+      `  • ${range(s.startTime, s.endTime).text}${shiftInfo.colon}${role(s).text}`,
+      ...shiftInfoText(s, shiftInfo).map((l) => `      ${l}`),
+    ]),
+    // A list, so that screen readers announce it and its items (#672).
+    listHtml: `<ul style="list-style:none;margin:0;padding:14px 16px;background:#f9fafb;border-radius:10px">
+      ${shifts.map((s) => `
+    <li style="list-style:none;padding:6px 0;border-bottom:1px solid #e5e7eb">
+      <strong>${range(s.startTime, s.endTime).html}</strong>
+      <span style="color:#666;font-size:0.9em">${shiftInfo.colon}${role(s).html}</span>
+      ${shiftInfoHtml(s, shiftInfo)}
+    </li>`).join("")}
+    </ul>`,
+    endText: [
+      ...(note ? [note] : []),
+      ``,
+      problem.text,
+      editUrl,
+      ...(org ? [org.scope] : []),
+      // The self-cancellation line (#946), only when the event sets an earlier deadline.
+      ...(d.cancelNotice ? [d.cancelNotice] : []),
+      ``,
+      bye.text,
+      d.organizationName,
+    ],
+    endHtml: `${note ? `<p style="color:#111;font-weight:600;font-size:0.9em;border-left:4px solid #9ca3af;padding-left:8px;margin:0.75em 0 0">${escapeHtml(note)}</p>` : ""}
+    ${d.cancelNotice ? `<p style="color:#555;font-size:0.9em;margin-top:1.25em">${own(d.cancelNotice).html}</p>` : ""}${org ? `<p style="color:#555;font-size:0.9em;margin-top:1.25em">${problem.html}</p>` : ""}<p style="margin-top:1.5em">${btn(editUrl, say(button).html)}</p>${org?.scopeHtml ?? ""}
+    <p style="color:#666;font-size:0.85em;margin-top:2em">${bye.html}<br><strong>${escapeHtml(d.organizationName)}</strong></p>
+  `,
+  }
+}
 
-  return { subject, html, text }
+/** The email about one shift: its day (unless it is today), its hours and its mission in one block. */
+function shiftCard({ first, range, role, say, shiftInfo }: ReturnType<typeof reminder>, today = false): Said {
+  const hours = today ? clockTime(first.startTime) : range(first.startTime, first.endTime)
+  const { text, html } = typeof hours === "string" ? { text: hours, html: escapeHtml(hours) } : hours
+  const mission = say("reminderEmails.mission", { role: role(first) })
+  return {
+    text: [...(today ? [] : [`📅 ${first.date}`]), `🕐 ${text}`, mission.text, ...shiftInfoText(first, shiftInfo)].join("\n"),
+    html: `<div style="background:#f9fafb;border-radius:10px;padding:14px 16px;line-height:2">${today ? "" : `
+      <div>📅 ${escapeHtml(first.date)}</div>`}
+      <div>🕐 ${html}</div>
+      <div>${mission.html}</div>
+      ${shiftInfoHtml(first, shiftInfo)}
+    </div>`,
+  }
+}
+
+const H2 = (hello: string) => `<h2 style="margin:0 0 0.25em">${hello}</h2>`
+const P = (html: string, bottom = "1.25em") => `<p style="color:#555;margin:0 0 ${bottom}">${html}</p>`
+
+/** « Bar · 10 juillet · 10:00–12:00 »: the preheader of an email about one shift. */
+const shiftSummary = ({ first, range, role }: ReturnType<typeof reminder>) => `${role(first).text} · ${first.date} · ${range(first.startTime, first.endTime).text}`
+
+export function renderReminderJ2(p: NotificationPayload): RenderedEmail {
+  const r = reminder(p, "soon")
+  const { say, event, first, single } = r
+  const hello = say("emails.hello", { firstName: r.firstName })
+  const lead = say("reminderEmails.soon.lead", event)
+  const titles = say("reminderEmails.soon.shifts", { date: first.date })
+  const card = shiftCard(r)
+  const intro = [hello.text, ``, lead.text, ``]
+
+  const text = (single
+    ? compact([...intro, say("reminderEmails.yourShift").text, card.text, ...r.endText])
+    : [...intro, titles.text, ...r.listText, ...r.endText]).join("\n")
+
+  const html = wrap(`
+    ${H2(`${hello.html} 👋`)}
+    ${P(lead.html)}
+    ${single ? card.html : `${P(titles.html, "0.5em")}
+    ${r.listHtml}`}${r.endHtml}`, single ? shiftSummary(r) : say("reminderEmails.preheaderMany", { count: r.shifts.length, date: first.date }).text, r.locale)
+
+  return { subject: say("reminderEmails.soon.subject", event).text, html, text }
 }
 
 export function renderReminderJ1(p: NotificationPayload): RenderedEmail {
-  const d = p.data as ReminderData
-  const org = orgLinkInEmail(d)
-  const editUrl = org?.url ?? myPageUrl(d.orgSlug, d.editToken)
-  const firstName = d.volunteerName.split(" ")[0]
-  // A page attached to a poste once in the group, even when several shifts are on it (#1324).
-  const shifts = withReadBeforeOnce(d.shifts)
-  const first = shifts[0]
-  const subject = `Demain c'est le jour J — ${d.eventTitle} !`
+  const r = reminder(p, "tomorrow")
+  const { say, own, event, first, single } = r
+  const hello = say("emails.hello", { firstName: r.firstName })
+  const place = first.locationDetails ? own(first.locationDetails) : null
+  const values = { ...event, time: clockTime(first.startTime), date: first.date, role: r.role(first), count: r.shifts.length, ...(place ? { place } : {}) }
+  const does = say("reminderEmails.tomorrow.role", values)
 
-  const text = d.shifts.length === 1
-    ? [
-        `Hello ${firstName} !`,
-        ``,
-        `C'est demain ! ${d.eventTitle} à ${clockTime(first.startTime)}${first.locationDetails ? `, à ${first.locationDetails}` : ""}.`,
-        `Tu fais : ${roleLine(first)}`,
-        ...shiftInfoText(first),
-        ...noteText(d.shifts),
-        ``,
-        reminderLeadText(d, "j1", !!org),
-        editUrl,
-        ...(org ? [org.scope] : []),
-        ...cancelText(d),
-        ``,
-        `On se réjouit de te retrouver !`,
-        d.organizationName,
-      ].join("\n")
-    : [
-        `Hello ${firstName} !`,
-        ``,
-        `C'est demain ! Tes créneaux du ${first.date} pour ${d.eventTitle} :`,
-        ...shifts.flatMap(shiftBlockText),
-        ...noteText(d.shifts),
-        ``,
-        reminderLeadText(d, "j1", !!org),
-        editUrl,
-        ...(org ? [org.scope] : []),
-        ...cancelText(d),
-        ``,
-        `On se réjouit de te retrouver !`,
-        d.organizationName,
-      ].join("\n")
+  const text = [
+    hello.text,
+    ``,
+    ...(single
+      ? [say(place ? "reminderEmails.tomorrow.textAt" : "reminderEmails.tomorrow.text", values).text, does.text, ...shiftInfoText(first, r.shiftInfo)]
+      : [say("reminderEmails.tomorrow.textMany", values).text, ...r.listText]),
+    ...r.endText,
+  ].join("\n")
 
-  const html = d.shifts.length === 1
-    ? wrap(`
-    <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(firstName)} ! C'est demain ! 🙌</h2>
-    <p style="color:#555;margin:0 0 1.25em"><strong>${escapeHtml(d.eventTitle)}</strong> demain à ${escapeHtml(clockTime(first.startTime))}${first.locationDetails ? `, à ${escapeHtml(first.locationDetails)}` : ""}.</p>
-    <p>Tu fais : <strong>${escapeHtml(roleLine(first))}</strong></p>
-    ${shiftInfoHtml(first)}${noteHtml(d.shifts)}
-    ${cancelHtml(d)}${reminderLeadHtml(d, "j1", !!org)}<p style="margin-top:1.5em">${btn(editUrl, org ? ORG_LINK_BUTTON_LABEL : "Gérer mes inscriptions")}</p>${org ? orgLinkScopeHtml(org) : ""}
-    <p style="color:#666;font-size:0.85em;margin-top:2em">On se réjouit de te retrouver !<br><strong>${escapeHtml(d.organizationName)}</strong></p>
-  `, `RDV demain à ${clockTime(first.startTime)}${first.locationDetails ? ` · ${first.locationDetails}` : ""} — mission : ${roleLine(first)}`)
-    : wrap(`
-    <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(firstName)} ! C'est demain ! 🙌</h2>
-    <p style="color:#555;margin:0 0 0.5em"><strong>${escapeHtml(d.eventTitle)}</strong> demain : tes créneaux du <strong>${escapeHtml(first.date)}</strong> :</p>
-    <ul style="list-style:none;margin:0;padding:14px 16px;background:#f9fafb;border-radius:10px">
-      ${shifts.map(shiftBlockHtml).join("")}
-    </ul>${noteHtml(d.shifts)}
-    ${cancelHtml(d)}${reminderLeadHtml(d, "j1", !!org)}<p style="margin-top:1.5em">${btn(editUrl, org ? ORG_LINK_BUTTON_LABEL : "Gérer mes inscriptions")}</p>${org ? orgLinkScopeHtml(org) : ""}
-    <p style="color:#666;font-size:0.85em;margin-top:2em">On se réjouit de te retrouver !<br><strong>${escapeHtml(d.organizationName)}</strong></p>
-  `, `${d.shifts.length} créneaux demain`)
+  const html = wrap(`
+    ${H2(`${say("reminderEmails.tomorrow.hello", { firstName: r.firstName }).html} 🙌`)}
+    ${single
+      ? `${P(say(place ? "reminderEmails.tomorrow.htmlAt" : "reminderEmails.tomorrow.html", values).html)}
+    <p>${does.html}</p>
+    ${shiftInfoHtml(first, r.shiftInfo)}`
+      : `${P(say("reminderEmails.tomorrow.htmlMany", values).html, "0.5em")}
+    ${r.listHtml}`}${r.endHtml}`, say(!single ? "reminderEmails.tomorrow.preheaderMany" : place ? "reminderEmails.tomorrow.preheaderAt" : "reminderEmails.tomorrow.preheader", values).text, r.locale)
 
-  return { subject, html, text }
+  return { subject: say("reminderEmails.tomorrow.subject", event).text, html, text }
 }
 
 export function renderReminderDd(p: NotificationPayload): RenderedEmail {
-  const d = p.data as ReminderData
-  const org = orgLinkInEmail(d)
-  const editUrl = org?.url ?? myPageUrl(d.orgSlug, d.editToken)
-  const firstName = d.volunteerName.split(" ")[0]
-  // A page attached to a poste once in the group, even when several shifts are on it (#1324).
-  const shifts = withReadBeforeOnce(d.shifts)
-  const first = shifts[0]
-  const hoursLabel = d.hoursUntil && d.hoursUntil > 0 ? `dans ${d.hoursUntil}h` : "très bientôt"
-  const subject = `C'est aujourd'hui — RDV ${hoursLabel} ! ${d.eventTitle}`
+  const r = reminder(p, "today")
+  const { say, own, event, first, single } = r
+  const hello = say("emails.hello", { firstName: r.firstName })
+  const place = first.locationDetails ? own(first.locationDetails) : null
+  // 0 reads « très bientôt ».
+  const values = { ...event, hours: Math.max(0, r.d.hoursUntil ?? 0), role: r.role(first), count: r.shifts.length, ...(place ? { place } : {}) }
+  const card = shiftCard(r, true)
 
-  const text = d.shifts.length === 1
-    ? [
-        `Hello ${firstName} !`,
-        ``,
-        `C'est aujourd'hui ! RDV ${hoursLabel} pour ${d.eventTitle}.`,
-        `🕐 ${clockTime(first.startTime)}`,
-        `Mission : ${roleLine(first)}`,
-        ...shiftInfoText(first),
-        ...noteText(d.shifts),
-        ``,
-        reminderLeadText(d, "dd", !!org),
-        editUrl,
-        ...(org ? [org.scope] : []),
-        ...cancelText(d),
-        ``,
-        `On se réjouit de te retrouver !`,
-        d.organizationName,
-      ].filter(Boolean).join("\n")
-    : [
-        `Hello ${firstName} !`,
-        ``,
-        `C'est aujourd'hui ! RDV ${hoursLabel} pour le premier de tes ${d.shifts.length} créneaux de ${d.eventTitle} :`,
-        ...shifts.flatMap(shiftBlockText),
-        ...noteText(d.shifts),
-        ``,
-        reminderLeadText(d, "dd", !!org),
-        editUrl,
-        ...(org ? [org.scope] : []),
-        ...cancelText(d),
-        ``,
-        `On se réjouit de te retrouver !`,
-        d.organizationName,
-      ].join("\n")
+  const text = (single
+    ? compact([hello.text, say("reminderEmails.today.text", values).text, card.text, ...r.endText])
+    : [hello.text, ``, say("reminderEmails.today.textMany", values).text, ...r.listText, ...r.endText]).join("\n")
 
-  const html = d.shifts.length === 1
-    ? wrap(`
-    <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(firstName)} ! C'est aujourd'hui 🎉</h2>
-    <p style="color:#555;margin:0 0 1.25em">RDV <strong>${hoursLabel}</strong> pour <strong>${escapeHtml(d.eventTitle)}</strong> !</p>
-    <div style="background:#f9fafb;border-radius:10px;padding:14px 16px;line-height:2">
-      <div>🕐 ${escapeHtml(clockTime(first.startTime))}</div>
-      <div>Mission : <strong>${escapeHtml(roleLine(first))}</strong></div>
-      ${shiftInfoHtml(first)}
-    </div>${noteHtml(d.shifts)}
-    ${cancelHtml(d)}${reminderLeadHtml(d, "dd", !!org)}<p style="margin-top:1.5em">${btn(editUrl, org ? ORG_LINK_BUTTON_LABEL : "Voir mes inscriptions")}</p>${org ? orgLinkScopeHtml(org) : ""}
-    <p style="color:#666;font-size:0.85em;margin-top:2em">On se réjouit de te retrouver !<br><strong>${escapeHtml(d.organizationName)}</strong></p>
-  `, `${roleLine(first)} · RDV ${hoursLabel}${first.locationDetails ? ` à ${first.locationDetails}` : ""}`)
-    : wrap(`
-    <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(firstName)} ! C'est aujourd'hui 🎉</h2>
-    <p style="color:#555;margin:0 0 0.5em">RDV <strong>${hoursLabel}</strong> pour le premier de tes <strong>${d.shifts.length} créneaux</strong> de <strong>${escapeHtml(d.eventTitle)}</strong> :</p>
-    <ul style="list-style:none;margin:0;padding:14px 16px;background:#f9fafb;border-radius:10px">
-      ${shifts.map(shiftBlockHtml).join("")}
-    </ul>${noteHtml(d.shifts)}
-    ${cancelHtml(d)}${reminderLeadHtml(d, "dd", !!org)}<p style="margin-top:1.5em">${btn(editUrl, org ? ORG_LINK_BUTTON_LABEL : "Voir mes inscriptions")}</p>${org ? orgLinkScopeHtml(org) : ""}
-    <p style="color:#666;font-size:0.85em;margin-top:2em">On se réjouit de te retrouver !<br><strong>${escapeHtml(d.organizationName)}</strong></p>
-  `, `${d.shifts.length} créneaux aujourd'hui, RDV ${hoursLabel}`)
+  const html = wrap(`
+    ${H2(`${say("reminderEmails.today.hello", { firstName: r.firstName }).html} 🎉`)}
+    ${single
+      ? `${P(say("reminderEmails.today.html", values).html)}
+    ${card.html}`
+      : `${P(say("reminderEmails.today.htmlMany", values).html, "0.5em")}
+    ${r.listHtml}`}${r.endHtml}`, say(!single ? "reminderEmails.today.preheaderMany" : place ? "reminderEmails.today.preheaderAt" : "reminderEmails.today.preheader", values).text, r.locale)
 
-  return { subject, html, text }
+  return { subject: say("reminderEmails.today.subject", values).text, html, text }
 }
 
 /**
- * Custom delay of one event (#1139): the same grouped content as the legacy reminders, with
- * neutral copy since the delay is not necessarily 48 h, 24 h or a few hours. The location,
- * contacts, sector leaders, attached pages and self-cancellation deadline come from the same
- * helpers as the legacy templates.
+ * Custom delay of one event (#1139): the same grouped content as the other reminders, with
+ * neutral copy since the delay is not necessarily 48 h, 24 h or a few hours.
  */
 export function renderReminderRule(p: NotificationPayload): RenderedEmail {
-  const d = p.data as ReminderData
-  const org = orgLinkInEmail(d)
-  const editUrl = org?.url ?? myPageUrl(d.orgSlug, d.editToken)
-  const firstName = d.volunteerName.split(" ")[0]
-  const shifts = withReadBeforeOnce(d.shifts)
-  const first = shifts[0]
-  const subject = `Rappel — ${d.eventTitle}`
+  const r = reminder(p, "rule")
+  const { say, event, first, single } = r
+  const hello = say("emails.hello", { firstName: r.firstName })
+  const many = say("reminderEmails.rule.many", { ...event, date: first.date })
+  const card = shiftCard(r)
 
-  const text = d.shifts.length === 1
-    ? [
-        `Hello ${firstName} !`,
-        ``,
-        `Petit rappel pour ton créneau de ${d.eventTitle} :`,
-        `📅 ${first.date}`,
-        `🕐 ${fmtRange(first.startTime, first.endTime)}`,
-        `Mission : ${roleLine(first)}`,
-        ...shiftInfoText(first),
-        ...noteText(d.shifts),
-        ``,
-        reminderLeadText(d, "j2", !!org),
-        editUrl,
-        ...(org ? [org.scope] : []),
-        ...cancelText(d),
-        ``,
-        `À très vite !`,
-        d.organizationName,
-      ].filter(Boolean).join("\n")
-    : [
-        `Hello ${firstName} !`,
-        ``,
-        `Petit rappel pour tes créneaux du ${first.date} de ${d.eventTitle} :`,
-        ...shifts.flatMap(shiftBlockText),
-        ...noteText(d.shifts),
-        ``,
-        reminderLeadText(d, "j2", !!org),
-        editUrl,
-        ...(org ? [org.scope] : []),
-        ...cancelText(d),
-        ``,
-        `À très vite !`,
-        d.organizationName,
-      ].join("\n")
+  const text = (single
+    ? compact([hello.text, say("reminderEmails.rule.text", event).text, card.text, ...r.endText])
+    : [hello.text, ``, many.text, ...r.listText, ...r.endText]).join("\n")
 
-  const html = d.shifts.length === 1
-    ? wrap(`
-    <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(firstName)} ! 👋</h2>
-    <p style="color:#555;margin:0 0 1.25em">Petit rappel pour ton créneau de <strong>${escapeHtml(d.eventTitle)}</strong>.</p>
-    <div style="background:#f9fafb;border-radius:10px;padding:14px 16px;line-height:2">
-      <div>📅 ${escapeHtml(first.date)}</div>
-      <div>🕐 ${escapeHtml(fmtRange(first.startTime, first.endTime))}</div>
-      <div>Mission : <strong>${escapeHtml(roleLine(first))}</strong></div>
-      ${shiftInfoHtml(first)}
-    </div>${noteHtml(d.shifts)}
-    ${cancelHtml(d)}${reminderLeadHtml(d, "j2", !!org)}<p style="margin-top:1.5em">${btn(editUrl, org ? ORG_LINK_BUTTON_LABEL : d.cancelClosed ? "Voir qui prévenir si je ne peux plus venir" : "Annuler si je ne peux plus venir")}</p>${org ? orgLinkScopeHtml(org) : ""}
-    <p style="color:#666;font-size:0.85em;margin-top:2em">À très vite !<br><strong>${escapeHtml(d.organizationName)}</strong></p>
-  `, `${escapeHtml(roleLine(first))} · ${escapeHtml(first.date)} · ${escapeHtml(fmtRange(first.startTime, first.endTime))}`)
-    : wrap(`
-    <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(firstName)} ! 👋</h2>
-    <p style="color:#555;margin:0 0 0.5em">Petit rappel pour tes créneaux du <strong>${escapeHtml(first.date)}</strong> de <strong>${escapeHtml(d.eventTitle)}</strong> :</p>
-    <ul style="list-style:none;margin:0;padding:14px 16px;background:#f9fafb;border-radius:10px">
-      ${shifts.map(shiftBlockHtml).join("")}
-    </ul>${noteHtml(d.shifts)}
-    ${cancelHtml(d)}${reminderLeadHtml(d, "j2", !!org)}<p style="margin-top:1.5em">${btn(editUrl, org ? ORG_LINK_BUTTON_LABEL : d.cancelClosed ? "Voir qui prévenir si je ne peux plus venir" : "Annuler un créneau si je ne peux plus venir")}</p>${org ? orgLinkScopeHtml(org) : ""}
-    <p style="color:#666;font-size:0.85em;margin-top:2em">À très vite !<br><strong>${escapeHtml(d.organizationName)}</strong></p>
-  `, `${d.shifts.length} créneaux le ${escapeHtml(first.date)}`)
+  const html = wrap(`
+    ${H2(`${hello.html} 👋`)}
+    ${single
+      ? `${P(say("reminderEmails.rule.html", event).html)}
+    ${card.html}`
+      : `${P(many.html, "0.5em")}
+    ${r.listHtml}`}${r.endHtml}`, single ? shiftSummary(r) : say("reminderEmails.preheaderMany", { count: r.shifts.length, date: first.date }).text, r.locale)
 
-  return { subject, html, text }
+  return { subject: say("reminderEmails.rule.subject", event).text, html, text }
 }
 
 // ── Rappel manuel ─────────────────────────────────────────────────────────────
@@ -391,103 +242,47 @@ export function renderManualReminder(p: NotificationPayload): RenderedEmail {
     orgSlug?: string
     orgToken?: string
   }
-  const org = orgLinkInEmail(d)
+  const { locale, say, own, orgLink } = emailTexts(p)
+  const event = { eventTitle: own(d.eventTitle) }
+  const org = orgLink(d)
   const editUrl = org?.url ?? myPageUrl(d.orgSlug, d.editToken)
-  const firstName = d.volunteerName.split(" ")[0]
-  const subject = `Rappel — ${d.eventTitle}`
+  const hello = say("emails.hello", { firstName: d.volunteerName.split(" ")[0] })
+  const titles = say("reminderEmails.manual.shifts", event)
+  const bye = say("reminderEmails.manual.bye")
 
   const text = [
-    `Hello ${firstName} !`,
+    hello.text,
     ``,
     d.customMessage,
     ``,
-    `Tes créneaux pour ${d.eventTitle} :`,
+    titles.text,
     ...d.shifts.map((s) => `  • ${s.date} · ${s.label} · ${clockTime(s.startTime)}–${clockTime(s.endTime)}`),
     ``,
-    org ? "Ta page « Mes inscriptions » :" : "Gérer tes inscriptions :",
+    say(org ? "emails.yourPage" : "reminderEmails.manageText").text,
     editUrl,
     ...(org ? [org.scope] : []),
     ``,
-    `Un grand M E R C I, une grosse bise et à très vite !`,
+    bye.text,
     d.organizationName,
   ].join("\n")
 
   const preheader = d.customMessage
     ? d.customMessage.slice(0, 100) + (d.customMessage.length > 100 ? "…" : "")
-    : `Message envoyé par ${d.organizationName} au sujet de ${d.eventTitle}.`
+    : say("reminderEmails.manual.from", { ...event, organizationName: d.organizationName }).text
   const html = wrap(`
-    <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(firstName)} ! 👋</h2>
-    ${d.customMessage ? `<div style="background:#f3f4f6;padding:14px;border-radius:10px;white-space:pre-wrap;margin-bottom:1.25em">${escapeHtml(d.customMessage)}</div>` : ""}
-    <p style="color:#555">Tes créneaux pour <strong>${escapeHtml(d.eventTitle)}</strong> :</p>
+    ${H2(`${hello.html} 👋`)}
+    ${d.customMessage ? `<div style="background:#f3f4f6;padding:14px;border-radius:10px;white-space:pre-wrap;margin-bottom:1.25em">${own(d.customMessage).html}</div>` : ""}
+    <p style="color:#555">${titles.html}</p>
     <div style="background:#f9fafb;border-radius:10px;padding:14px 16px">
       ${d.shifts.map((s) => `
         <div style="padding:6px 0;border-bottom:1px solid #e5e7eb">
-          <strong>${escapeHtml(s.label)}</strong>
+          <strong>${own(s.label).html}</strong>
           <span style="color:#666;font-size:0.9em"> · ${escapeHtml(s.date)} · ${escapeHtml(clockTime(s.startTime))}–${escapeHtml(clockTime(s.endTime))}</span>
         </div>`).join("")}
     </div>
-    <p style="margin-top:1.5em">${btn(editUrl, org ? ORG_LINK_BUTTON_LABEL : "Gérer mes inscriptions")}</p>${org ? orgLinkScopeHtml(org) : ""}
-    <p style="color:#666;font-size:0.85em;margin-top:2em">Un grand M E R C I, une grosse bise et à très vite !<br><strong>${escapeHtml(d.organizationName)}</strong></p>
-  `, preheader)
+    <p style="margin-top:1.5em">${btn(editUrl, say(org ? "emails.mySignups" : "emails.manage").html)}</p>${org?.scopeHtml ?? ""}
+    <p style="color:#666;font-size:0.85em;margin-top:2em">${bye.html}<br><strong>${escapeHtml(d.organizationName)}</strong></p>
+  `, preheader, locale)
 
-  return { subject, html, text }
-}
-
-// ── Message ciblé (#396) ─────────────────────────────────────────────────────
-
-export function renderTargetedMessage(p: NotificationPayload): RenderedEmail {
-  const d = p.data as {
-    volunteerName: string
-    organizationName: string
-    eventTitle: string
-    subject: string
-    message: string
-    /** The volunteer's shifts in the audience; empty for a waitlist message. */
-    shifts: { label: string; date: string; startTime: string; endTime: string }[]
-    /** Absent for the waitlist: the personal page only opens confirmed registrations. */
-    editToken?: string
-    orgSlug?: string
-    /** Invited without a shift (#481): their invitation link, to choose shifts. */
-    signupUrl?: string
-    orgToken?: string
-  }
-  const org = orgLinkInEmail(d)
-  const editUrl = d.editToken ? (org?.url ?? myPageUrl(d.orgSlug, d.editToken)) : null
-  const firstName = d.volunteerName.split(" ")[0]
-  const subject = `${d.subject} — ${d.eventTitle}`
-
-  const text = [
-    `Hello ${firstName} !`,
-    ``,
-    d.message,
-    ``,
-    ...(d.shifts.length > 0
-      ? [`Tes créneaux concernés pour ${d.eventTitle} :`, ...d.shifts.map((s) => `  • ${s.date} · ${s.label} · ${clockTime(s.startTime)}–${clockTime(s.endTime)}`), ``]
-      : []),
-    ...(editUrl ? [org ? "Ta page « Mes inscriptions » :" : "Gérer tes inscriptions :", editUrl, ...(org ? [org.scope] : []), ``] : []),
-    ...(d.signupUrl ? [`Choisir tes créneaux : ${d.signupUrl}`, ``] : []),
-    `À très vite !`,
-    d.organizationName,
-  ].join("\n")
-
-  const preheader = d.message.slice(0, 100) + (d.message.length > 100 ? "…" : "")
-  const html = wrap(`
-    <h2 style="margin:0 0 0.25em">Hello ${escapeHtml(firstName)} ! 👋</h2>
-    <p style="color:#555;margin:0 0 1em">Message envoyé par <strong>${escapeHtml(d.organizationName)}</strong> au sujet de <strong>${escapeHtml(d.eventTitle)}</strong>.</p>
-    <div style="background:#f3f4f6;padding:14px;border-radius:10px;white-space:pre-wrap;margin-bottom:1.25em">${escapeHtml(d.message)}</div>
-    ${d.shifts.length > 0 ? `
-    <p style="color:#555">Tes créneaux concernés :</p>
-    <div style="background:#f9fafb;border-radius:10px;padding:14px 16px">
-      ${d.shifts.map((s) => `
-        <div style="padding:6px 0;border-bottom:1px solid #e5e7eb">
-          <strong>${escapeHtml(s.label)}</strong>
-          <span style="color:#666;font-size:0.9em"> · ${escapeHtml(s.date)} · ${escapeHtml(clockTime(s.startTime))}–${escapeHtml(clockTime(s.endTime))}</span>
-        </div>`).join("")}
-    </div>` : ""}
-    ${editUrl ? `<p style="margin-top:1.5em">${btn(editUrl, org ? ORG_LINK_BUTTON_LABEL : "Gérer mes inscriptions")}</p>${org ? orgLinkScopeHtml(org) : ""}` : ""}
-    ${d.signupUrl ? `<p style="margin-top:1.5em">${btn(d.signupUrl, "Choisir mes créneaux")}</p>` : ""}
-    <p style="color:#666;font-size:0.85em;margin-top:2em">À très vite !<br><strong>${escapeHtml(d.organizationName)}</strong></p>
-  `, preheader)
-
-  return { subject, html, text }
+  return { subject: say("reminderEmails.manual.subject", event).text, html, text }
 }

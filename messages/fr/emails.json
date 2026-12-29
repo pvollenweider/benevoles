@@ -2,6 +2,8 @@
   "hello": "Hello {firstName} !",
   "helloComma": "Hello {firstName},",
   "shift": "{name}, {day}, {hours}",
+  "rangeNextDay": "{range} (jusqu'au lendemain)",
+  "hoursNextDay": "de {start} à {end} le lendemain",
   "absence": "<strong>Attention\u00a0: </strong>{notice}",
   "mySignups": "Mes inscriptions",
   "manage": "Gérer mes inscriptions",
