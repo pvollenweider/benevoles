@@ -46,9 +46,11 @@ import { SIGN_UP_MORE_LABEL, bottomLink, emptyPageLink } from "@/lib/personal-pa
 import { cancelContacts, type SelfCancelReason } from "@/lib/cancel-deadline"
 import { isTokenShaped, requireTokenPath, tokenPath } from "@/lib/token-path"
 import MySeriesCard, { seriesStopTriggerId, seriesTitleId } from "@/components/public/MySeriesCard"
-import SeriesOfferPanel, { seriesPanelId } from "@/components/public/SeriesOfferPanel"
-import { SERIES_ARRIVAL_PARAM, seriesArrival, seriesArrivalNote } from "@/lib/series-arrival"
-import { seriesActionLabel, seriesCreatedMessage, seriesDay, seriesSlotHint, seriesStoppedMessage, type PageSeries, type SeriesOffer } from "@/lib/registration-series-copy"
+import SeriesOfferPanel from "@/components/public/SeriesOfferPanel"
+import { seriesPanelId } from "@/components/public/SeriesPanel"
+import { SERIES_ARRIVAL_PARAM, seriesArrival } from "@/lib/series-arrival"
+import { seriesActionText, seriesArrivalText, seriesCreatedText, seriesSlotText, seriesStoppedText } from "@/lib/series-texts"
+import { seriesDay, type PageSeries, type SeriesOffer } from "@/lib/registration-series-copy"
 
 type ShiftRef = {
   label: string
@@ -148,6 +150,7 @@ export default function MyRegistrationPage() {
   const params = useParams()
   const token = params.token as string
   const tWithdraw = useTranslations("withdrawal")
+  const tSeries = useTranslations("series")
 
   const [data, setData] = useState<PageData | null>(null)
   // Not shaped like a token: no request, the page says the link is invalid straight away.
@@ -220,7 +223,7 @@ export default function MyRegistrationPage() {
       setArrivalFor(arrival.registrationId)
       setOfferOpenFor(arrival.registrationId)
     }
-    const note = seriesArrivalNote(arrival, focused)
+    const note = seriesArrivalText(arrival, focused, tSeries)
     if (note) {
       setArrivalNote(note)
       announce(setStatusText, note)
@@ -313,7 +316,7 @@ export default function MyRegistrationPage() {
       setFocusRequest({
         candidates: [byId(seriesTitleId(created.seriesId)), byId(LIST_TITLE_ID)],
         regionId: cardId(regId),
-        after: () => announce(setStatusText, seriesCreatedMessage(created.produced)),
+        after: () => announce(setStatusText, seriesCreatedText(created.produced, tSeries)),
       })
     })
   }
@@ -324,7 +327,7 @@ export default function MyRegistrationPage() {
       setFocusRequest({
         candidates: [byId(LIST_TITLE_ID)],
         regionId: `series-card-${seriesId}`,
-        after: () => announce(setStatusText, seriesStoppedMessage(result)),
+        after: () => announce(setStatusText, seriesStoppedText(result, tSeries)),
       })
     })
   }
@@ -726,7 +729,7 @@ export default function MyRegistrationPage() {
                         aria-controls={offerOpen ? seriesPanelId(reg.id) : undefined}
                         className="mt-2 block text-xs font-medium text-blue-700 border border-blue-300 rounded-lg px-3 py-1.5 text-left transition-colors hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                       >
-                        {seriesActionLabel(offer.pattern)}<span className="sr-only">{seriesSlotHint(offer)}</span>
+                        {seriesActionText(offer.pattern, tSeries)}<span className="sr-only"> {seriesSlotText(offer, tSeries)}</span>
                       </button>
                     )}
                   </div>

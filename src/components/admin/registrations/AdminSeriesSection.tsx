@@ -6,7 +6,7 @@
 import { useLayoutEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { announce } from "@/lib/announce"
-import SeriesOfferPanel, { type SeriesCreated } from "@/components/public/SeriesOfferPanel"
+import SeriesPanel, { type SeriesCreated } from "@/components/public/SeriesPanel"
 import type { AdminSeriesItem, AdminSeriesOffer, AdminSeriesView } from "@/lib/registration-series-admin"
 import {
   adminCommitText, adminCreatedMessage, adminOfferLine, adminOfferTitle, adminPreviewText, adminRemoveAheadLabel,
@@ -154,8 +154,7 @@ export default function AdminSeriesSection({ eventId, initial }: { eventId: stri
                           </button>
                         </div>
                         {isOpen && (
-                          <SeriesOfferPanel
-                            token=""
+                          <SeriesPanel
                             offer={o}
                             endpoint={`/api/admin/events/${encodeURIComponent(eventId)}/series`}
                             texts={{
@@ -163,11 +162,19 @@ export default function AdminSeriesSection({ eventId, initial }: { eventId: stri
                               commit: (until) => adminCommitText(o, until),
                               preview: adminPreviewText,
                               confirm: adminSeriesActionLabel(o.pattern),
+                              calculating: "Calcul des dates…",
+                              toTheEnd: (day) => `Jusqu'à la fin, le ${day}.`,
+                              chooseEnd: "Choisir une autre date de fin",
+                              lastDate: "Dernière date",
+                              range: (a, b) => `Entre le ${a} et le ${b}.`,
+                              backToEnd: "Revenir à la fin des créneaux",
+                              notNow: "Pas maintenant",
+                              sending: "Envoi en cours…",
                               later: "Les dates suivantes s'ajouteront quand elles ouvrent ; un email dit à la personne lesquelles.",
                               saveFailed: "La série n'a pas pu être enregistrée. Réessayez.",
                               offline: NETWORK_ERROR,
                               previewFailed: "Les dates n'ont pas pu être calculées. Réessayez en rouvrant ce panneau.",
-                              endRange: (a, b) => `Choisissez une date entre le ${a} et le ${b}.`,
+                              outOfRange: (a, b) => `Choisissez une date entre le ${a} et le ${b}.`,
                             }}
                             onClose={() => closeTo(offerTriggerId(o.registrationId))}
                             onCreated={(made) => created(o, made)}

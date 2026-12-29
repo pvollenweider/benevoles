@@ -17,6 +17,7 @@ import frPush from "../../messages/fr/push.json"
 import frRegistrationEmails from "../../messages/fr/registration-emails.json"
 import frReminderEmails from "../../messages/fr/reminder-emails.json"
 import frReplacementCall from "../../messages/fr/replacement-call.json"
+import frSeries from "../../messages/fr/series.json"
 import frShiftDecline from "../../messages/fr/shift-decline.json"
 import frShiftInfo from "../../messages/fr/shift-info.json"
 import frSignupConfirmation from "../../messages/fr/signup-confirmation.json"
@@ -49,6 +50,7 @@ const fr = {
   registrationEmails: frRegistrationEmails,
   reminderEmails: frReminderEmails,
   replacementCall: frReplacementCall,
+  series: frSeries,
   shiftDecline: frShiftDecline,
   shiftInfo: frShiftInfo,
   signupConfirmation: frSignupConfirmation,

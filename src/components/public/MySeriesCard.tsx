@@ -10,11 +10,10 @@ import { OUTSIDE_VOLUNTEERING_LABEL } from "@/lib/outside-volunteering"
 import { requireTokenPath } from "@/lib/token-path"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import type { CancelContact } from "@/lib/cancel-deadline"
+import { seriesDay, seriesUntil, type PageSeries, type PageSeriesDate } from "@/lib/registration-series-copy"
 import {
-  SERIES_REMINDER_FAILURE, SERIES_REMINDER_LEGEND, SERIES_REMINDER_OPTIONS, SERIES_EVE_UNAVAILABLE_DETAIL, seriesReminderDone, seriesReminderHelp,
-  seriesDateState, seriesDay, seriesSlotHint, seriesStopLabel, seriesStopText, seriesSummary, seriesTitle, seriesUntil,
-  type PageSeries, type PageSeriesDate,
-} from "@/lib/registration-series-copy"
+  seriesDateStateText, seriesReminderDoneText, seriesReminderHelpText, seriesSlotText, seriesStopLabelText, seriesStopSentence, seriesSummaryText, seriesTitleText,
+} from "@/lib/series-texts"
 
 /**
  * One series of dates on « Mes inscriptions » (#1921): its rhythm, slot and end, a one-line
@@ -72,6 +71,7 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
   onStopClose?: () => void
   onStopped: (result: StopResult) => void
 }) {
+  const t = useTranslations("series")
   const tWithdraw = useTranslations("withdrawal")
   const team = useTeamName()
   const [stopping, setStopping] = useState(false)
@@ -107,7 +107,7 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
   const ahead = series.dates.filter((d) => !d.past)
   const past = series.dates.filter((d) => d.past)
   const next = ahead.find((d) => liveMine(d))
-  const summary = seriesSummary(ahead.map(kindOf).filter((k): k is Kind => !!k).map((kind) => ({ kind })))
+  const summary = seriesSummaryText(ahead.map(kindOf).filter((k): k is Kind => !!k), t)
 
   // What the stop does, from the dates as the page knows them; the server decides again.
   // Only the dates the stop really cancels: registrations of this series (a date already held before
@@ -116,7 +116,14 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
   const cancellable = ahead.filter((d) => ofThis(d) && d.registration!.selfCancel.allowed)
   const waitlisted = cancellable.filter((d) => d.registration!.status !== "active" && d.registration!.status !== "requested").length
   const keptDates = ahead.filter((d) => ofThis(d) && !d.registration!.selfCancel.allowed)
-  const stopText = seriesStopText({ cancellable: cancellable.length, waitlisted, kept: keptDates.map((d) => seriesDay(d.day)), team })
+  const stopText = seriesStopSentence({ cancellable: cancellable.length, waitlisted, kept: keptDates.map((d) => seriesDay(d.day)), team }, t)
+  const slot = seriesSlotText(series, t)
+  const stopLabel = seriesStopLabelText(series.pattern, t)
+  const reminderOptions = [
+    { value: "none", detail: null },
+    { value: "eve", detail: series.eveUnavailable && !series.remindersOff ? t("reminder.eveUnavailable") : null },
+    { value: "monthly", detail: t("reminder.monthlyDetail") },
+  ] as const
   const keptContacts = keptDates.length > 0 ? contactsFor(keptDates[0].registration!.id) : []
 
   async function stop() {
@@ -130,9 +137,9 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
         onStopped({ cancelled: body?.cancelled ?? 0, kept: Array.isArray(body?.kept) ? body.kept : [] })
         return
       }
-      setStopError(typeof body?.error === "string" ? body.error : "La série n'a pas pu être arrêtée. Réessaie.")
+      setStopError(typeof body?.error === "string" ? body.error : t("stopping.failed"))
     } catch {
-      setStopError("Connexion impossible. Vérifie ta connexion et réessaie.")
+      setStopError(t("offline"))
     } finally {
       setStopping(false)
     }
@@ -166,9 +173,9 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
         body: JSON.stringify({ mode }),
       })
       const body = await res.json().catch(() => null)
-      if (!res.ok) error = typeof body?.error === "string" && res.status !== 500 ? body.error : SERIES_REMINDER_FAILURE
+      if (!res.ok) error = typeof body?.error === "string" && res.status !== 500 ? body.error : t("reminder.failed")
     } catch {
-      error = SERIES_REMINDER_FAILURE
+      error = t("reminder.failed")
     }
     reminderInFlight.current = null
     // Changed again while this one was failing: the newer choice still goes out, and only its
@@ -191,7 +198,7 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
       return
     }
     setReminderBusy(false)
-    announce(setReminderStatus, seriesReminderDone(mode, series, series.remindersOff, series.eveUnavailable))
+    announce(setReminderStatus, seriesReminderDoneText(mode, series, t))
   }
 
   const reminderHintId = `series-reminder-hint-${series.id}`
@@ -206,7 +213,7 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
           <div className="min-w-0">
             <p className="text-sm text-gray-900">
               <span>{seriesDay(d.day)}</span>
-              <span className="block text-xs text-gray-700">{seriesDateState(d)}</span>
+              <span className="block text-xs text-gray-700">{seriesDateStateText(d, t)}</span>
               {reg && liveMine(d) && isOutsideVolunteering(reg.id) && <span className="block text-xs text-gray-700">{OUTSIDE_VOLUNTEERING_LABEL}</span>}
             </p>
             {controls?.until}
@@ -221,16 +228,16 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
   return (
     <article id={`series-card-${series.id}`} aria-labelledby={titleId} className="bg-white rounded-xl border border-gray-200 p-4 space-y-3">
       <div>
-        <h3 id={titleId} tabIndex={-1} className="font-medium text-gray-900 text-sm focus:outline-none">{seriesTitle(series.pattern, series.roleName)}</h3>
-        <p className="text-xs text-gray-700 mt-0.5">{fmtRange(series.startTime, series.endTime)} · jusqu&apos;au {seriesUntil(series.untilDay)}</p>
-        {next && <p className="text-xs text-gray-700">Prochaine : {seriesDay(next.day)}</p>}
+        <h3 id={titleId} tabIndex={-1} className="font-medium text-gray-900 text-sm focus:outline-none">{seriesTitleText(series.pattern, series.roleName, t)}</h3>
+        <p className="text-xs text-gray-700 mt-0.5">{t("until", { hours: fmtRange(series.startTime, series.endTime), day: seriesUntil(series.untilDay) })}</p>
+        {next && <p className="text-xs text-gray-700">{t("next", { day: seriesDay(next.day) })}</p>}
         {summary && <p className="text-xs text-gray-900 mt-1">{summary}</p>}
       </div>
 
       {ahead.length > 0 && (
         <details open={open.ahead} onToggle={(e) => onToggle("ahead", e.currentTarget.open)} className="group">
           <summary className={`cursor-pointer py-2 text-sm font-medium text-blue-700 hover:text-blue-900 rounded ${focusRing}`}>
-            {ahead.length === 1 ? "La date à venir" : `Les ${ahead.length} dates à venir`}
+            {t("ahead", { count: ahead.length })}
           </summary>
           <ul className="mt-1 divide-y divide-gray-200 border-t border-gray-200 pt-2">{ahead.map(dateRow)}</ul>
         </details>
@@ -238,7 +245,7 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
       {past.length > 0 && (
         <details open={open.past} onToggle={(e) => onToggle("past", e.currentTarget.open)}>
           <summary className={`cursor-pointer py-2 text-sm font-medium text-blue-700 hover:text-blue-900 rounded ${focusRing}`}>
-            Dates passées ({past.length})
+            {t("past", { count: past.length })}
           </summary>
           <ul className="mt-1 divide-y divide-gray-200 border-t border-gray-200 pt-2">{past.map(dateRow)}</ul>
         </details>
@@ -250,12 +257,12 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
           data-series-reminder-choice
         >
           <legend className="text-sm font-medium text-gray-900">
-            {SERIES_REMINDER_LEGEND}<span className="sr-only">{seriesSlotHint(series)}</span>
+            {t("reminder.legend")}<span className="sr-only"> {slot}</span>
             {/* Visible only: the result is said once by the status line below. */}
-            {reminderBusy && <span aria-hidden="true" className="ml-2 font-normal text-gray-700">Enregistrement…</span>}
+            {reminderBusy && <span aria-hidden="true" className="ml-2 font-normal text-gray-700">{t("reminder.saving")}</span>}
           </legend>
           <div className="mt-1 flex flex-col">
-            {SERIES_REMINDER_OPTIONS.map((o) => ({ ...o, detail: o.value === "eve" && series.eveUnavailable && !series.remindersOff ? SERIES_EVE_UNAVAILABLE_DETAIL : o.detail })).map((o) => (
+            {reminderOptions.map((o) => (
               <label key={o.value} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-1 text-sm text-gray-800 hover:bg-gray-50">
                 <input
                   type="radio"
@@ -266,20 +273,20 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
                   className="h-5 w-5 shrink-0 accent-blue-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                 />
                 <span className="min-w-0 break-words">
-                  {o.label}
-                  {o.detail && <span className="text-gray-700"> ({o.detail})</span>}
+                  {t(`reminder.${o.value}`)}
+                  {o.detail && <span className="text-gray-700"> {o.detail}</span>}
                 </span>
               </label>
             ))}
           </div>
         </fieldset>
-        <p id={reminderHintId} className="text-xs text-gray-600">{seriesReminderHelp(reminder, series.remindersOff, series.eveUnavailable)}</p>
+        <p id={reminderHintId} className="text-xs text-gray-600">{seriesReminderHelpText(reminder, series, t)}</p>
         {/* Always mounted, so that the next text is voiced (announce). */}
         <p id={reminderErrorId} role="alert" className={reminderError ? "text-xs text-red-700" : "sr-only"}>{reminderError}</p>
         <p role="status" className="sr-only">{reminderStatus}</p>
       </div>
 
-      <SeriesHandoverBlock token={token} series={series} slotHint={seriesSlotHint(series)} otherOpen={stopOpen} onOpen={onStopClose} />
+      <SeriesHandoverBlock token={token} series={series} slotHint={` ${slot}`} otherOpen={stopOpen} onOpen={onStopClose} />
 
       <div className="border-t border-gray-200 pt-3">
         <button
@@ -290,7 +297,7 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
           aria-controls={stopOpen ? `series-stop-panel-${series.id}` : undefined}
           className="w-full sm:w-auto text-xs text-red-700 border border-red-300 rounded-lg px-3 py-1.5 text-left transition-colors hover:text-red-800 hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
         >
-          {seriesStopLabel(series.pattern)}<span className="sr-only">{seriesSlotHint(series)}</span>
+          {stopLabel}<span className="sr-only"> {slot}</span>
         </button>
         {stopOpen && (
           <div
@@ -301,7 +308,7 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
             onKeyDown={(e) => { if (e.key === "Escape" && !stopping) { e.preventDefault(); onStopKeep() } }}
             className="mt-3 bg-red-50 border border-red-200 rounded-lg p-3 space-y-2"
           >
-            <p id={`series-stop-title-${series.id}`} className="text-sm font-medium text-red-800">{seriesStopLabel(series.pattern)} ?</p>
+            <p id={`series-stop-title-${series.id}`} className="text-sm font-medium text-red-800">{t("stopping.title", { action: stopLabel })}</p>
             <p id={`series-stop-desc-${series.id}`} className="text-xs text-red-800">{stopText}</p>
             {keptContacts.length > 0 && (
               <div className="text-xs text-red-800">
@@ -326,7 +333,7 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
                 aria-busy={stopping || undefined}
                 className="sm:flex-1 bg-red-700 text-white rounded-lg px-3 py-1.5 text-xs font-medium hover:bg-red-800 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
               >
-                {cancellable.length > 0 ? "Arrêter et annuler mes prochaines dates" : "Arrêter la série"}
+                {cancellable.length > 0 ? t("stopping.confirmDates") : t("stopping.confirm")}
               </button>
               <button
                 id={`series-stop-keep-${series.id}`}
@@ -335,10 +342,10 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
                 aria-disabled={stopping || undefined}
                 className="sm:flex-1 border border-gray-200 bg-white text-gray-700 rounded-lg px-3 py-1.5 text-xs font-medium hover:bg-gray-50 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
               >
-                Garder la série
+                {t("stopping.keep")}
               </button>
             </div>
-            {stopping && <p className="text-xs text-red-800">Envoi en cours…</p>}
+            {stopping && <p className="text-xs text-red-800">{t("sending")}</p>}
             <p role="alert" className={stopError ? "text-xs text-red-800" : "sr-only"}>{stopError}</p>
           </div>
         )}

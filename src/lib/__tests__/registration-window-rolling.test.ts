@@ -51,9 +51,11 @@ describe("rolling window elsewhere (#1922)", () => {
   })
 
   it("the series preview says when later dates start, never how they will turn out", async () => {
-    const { seriesPreviewText, seriesLaterText } = await import("@/lib/registration-series-copy")
+    const { seriesLaterText } = await import("@/lib/registration-series-copy")
+    const { seriesPreviewSentence } = await import("@/lib/series-texts")
+    const t = (await import("@/i18n/testing")).textsOf("series")
     expect(seriesLaterText(null)).toBeNull()
-    expect(seriesPreviewText({ total: 2, free: 1, waiting: 0, full: 0, mine: 1, laterFrom: "2027-04-13" })).toBe("2 dates : 1 avec une place libre, 1 déjà dans tes créneaux. Les dates à partir du mardi 13 avril ne sont pas encore ouvertes : elles seront traitées à leur ouverture.")
-    expect(seriesPreviewText({ total: 0, free: 0, waiting: 0, full: 0, mine: 0, laterFrom: "2027-04-13" })).toBe("Aucune date ouverte pour l'instant. Les dates à partir du mardi 13 avril ne sont pas encore ouvertes : elles seront traitées à leur ouverture.")
+    expect(seriesPreviewSentence({ total: 2, free: 1, waiting: 0, full: 0, mine: 1, laterFrom: "2027-04-13" }, t)).toBe("2 dates : 1 avec une place libre, 1 déjà dans tes créneaux. Les dates à partir du mardi 13 avril ne sont pas encore ouvertes : elles seront traitées à leur ouverture.")
+    expect(seriesPreviewSentence({ total: 0, free: 0, waiting: 0, full: 0, mine: 0, laterFrom: "2027-04-13" }, t)).toBe("Aucune date ouverte pour l'instant. Les dates à partir du mardi 13 avril ne sont pas encore ouvertes : elles seront traitées à leur ouverture.")
   })
 })

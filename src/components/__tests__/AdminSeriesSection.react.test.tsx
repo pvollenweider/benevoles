@@ -66,6 +66,33 @@ describe("AdminSeriesSection", () => {
     expect(refresh).toHaveBeenCalled()
   })
 
+  it("offers a series in the organiser's words, on the organiser's route", async () => {
+    const fetchMock = vi.fn((_url: string, init?: RequestInit) => JSON.parse(String(init?.body)).preview
+      ? json({ preview: { total: 3, free: 2, waiting: 0, full: 0, mine: 1 } })
+      : Promise.reject(new TypeError("Failed to fetch")))
+    vi.stubGlobal("fetch", fetchMock)
+    render(<AdminSeriesSection eventId="ev-1" initial={view()} />)
+    fireEvent.click(screen.getByRole("button", { name: /Inscrire quelqu'un à toutes les dates/ }))
+    fireEvent.click(screen.getByRole("button", { name: /^Inscrire chaque mardi\W+Karim Benali/ }))
+    const panel = screen.getByRole("region", { name: "Inscrire chaque mardi : Karim Benali" })
+    expect(within(panel).getByRole("heading", { level: 3 })).toHaveFocus()
+    expect(within(panel).getByText("Calcul des dates…")).toBeInTheDocument()
+    expect(await within(panel).findByText("3 dates : 2 avec une place libre, 1 où la personne est déjà inscrite.")).toBeInTheDocument()
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/admin/events/ev-1/series")
+    expect(within(panel).getByText(/^Jusqu'à la fin, le 24 juin 2031\./)).toBeInTheDocument()
+    expect(within(panel).getByRole("button", { name: "Pas maintenant" })).toBeInTheDocument()
+    fireEvent.click(within(panel).getByRole("button", { name: "Inscrire chaque mardi" }))
+    await waitFor(() => expect(within(panel).getAllByRole("alert").map((e) => e.textContent).join("")).toMatch(/connexion/i))
+    fireEvent.click(within(panel).getByRole("button", { name: "Choisir une autre date de fin" }))
+    const end = within(panel).getByLabelText("Dernière date")
+    expect(end).toHaveAccessibleDescription("Entre le 4 mars 2031 et le 24 juin 2031.")
+    fireEvent.change(end, { target: { value: "2031-12-31" } })
+    expect(within(panel).getByText("Choisissez une date entre le 4 mars 2031 et le 24 juin 2031.")).toHaveAttribute("role", "alert")
+    expect(within(panel).getByRole("button", { name: "Revenir à la fin des créneaux" })).toBeInTheDocument()
+    // The panel is shared with the volunteer's page: none of its « tu » here.
+    expect(panel.textContent).not.toMatch(/\b(tu|ton|tes|te|Réessaie|Choisis)\b/)
+  })
+
   it("keeps the panel open and says why when the stop is refused", async () => {
     vi.stubGlobal("fetch", vi.fn(() => json({ error: "Cette série est déjà arrêtée." }, false)))
     render(<AdminSeriesSection eventId="ev-1" initial={view()} />)
