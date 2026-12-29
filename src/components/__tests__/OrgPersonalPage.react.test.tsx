@@ -6,8 +6,10 @@ import "@testing-library/jest-dom/vitest"
 import { render, screen, fireEvent, waitFor, cleanup, within } from "@/i18n/testing-render"
 
 import OrgPersonalPage from "@/components/public/OrgPersonalPage"
-import { CALENDAR_COPIED, ORG_CALENDAR_CARD_DESCRIPTION, ORG_CALENDAR_RENEWED_NOTICE } from "@/lib/calendar-card-copy"
+import { textsOf } from "@/i18n/testing"
 import type { OrgPageData, OrgPageRegistration } from "@/lib/org-personal-page"
+
+const calendarText = textsOf("calendar")
 
 const reg = (over: Partial<OrgPageRegistration> & { id: string; status: string; date: string; title: string }): OrgPageRegistration => ({
   id: over.id,
@@ -276,7 +278,7 @@ describe("OrgPersonalPage", () => {
     expect(within(card).getByText(/tous tes créneaux confirmés chez Asso/)).toBeInTheDocument()
     expect(within(card).getByText(/Retire cet ancien abonnement/)).toBeInTheDocument()
     // Two paragraphs: the subscription, then the duplicate warning.
-    for (const paragraph of ORG_CALENDAR_CARD_DESCRIPTION("Asso")) {
+    for (const paragraph of [calendarText("intro.organization", { organization: "Asso" }), calendarText("intro.duplicate")]) {
       expect(within(card).getByText(paragraph)).toHaveClass("text-sm", "text-gray-700")
     }
     expect(within(card).getByRole("link", { name: "S'abonner avec l'agenda de cet appareil" })).toHaveAttribute("href", feed.webcal)
@@ -311,7 +313,7 @@ describe("OrgPersonalPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Renouveler mon lien" }))
     await waitFor(() => expect(screen.queryByRole("region", { name: "Mon calendrier" })).not.toBeInTheDocument())
     // The blue notice and the renewal status region both carry the sentence.
-    const mentions = screen.getAllByText(ORG_CALENDAR_RENEWED_NOTICE, { exact: false })
+    const mentions = screen.getAllByText(calendarText("renewed"), { exact: false })
     expect(mentions).toHaveLength(2)
     expect(mentions.filter((el) => el.getAttribute("role") === "status")).toHaveLength(1)
   })
@@ -332,7 +334,7 @@ describe("OrgPersonalPage", () => {
     expect(screen.queryByRole("region", { name: "Mon calendrier" })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "Renouveler mon lien" }))
     await waitFor(() => expect(screen.getByText("Renouvelé.")).toBeInTheDocument())
-    expect(screen.queryByText(ORG_CALENDAR_RENEWED_NOTICE, { exact: false })).not.toBeInTheDocument()
+    expect(screen.queryByText(calendarText("renewed"), { exact: false })).not.toBeInTheDocument()
   })
 
   it("copies the organisation subscription address, with the same visible and announced feedback", async () => {
@@ -347,7 +349,7 @@ describe("OrgPersonalPage", () => {
       render(<OrgPersonalPage token="tok" data={{ ...base, calendarFeed: feed }} />)
       const card = screen.getByRole("region", { name: "Mon calendrier" })
       fireEvent.click(within(card).getByRole("button", { name: "Copier l'adresse de l'abonnement" }))
-      await waitFor(() => expect(within(card).getByRole("status")).toHaveTextContent(CALENDAR_COPIED))
+      await waitFor(() => expect(within(card).getByRole("status")).toHaveTextContent(calendarText("online.copied")))
       expect(writeText).toHaveBeenCalledWith(feed.https)
     } finally {
       Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true, writable: true })

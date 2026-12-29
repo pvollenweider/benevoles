@@ -3,10 +3,12 @@
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, cleanup, waitFor, within } from "@testing-library/react"
+import { render, screen, fireEvent, cleanup, waitFor, within } from "@/i18n/testing-render"
+import { render as renderAlone } from "@testing-library/react"
+import { textsIn } from "@/i18n/testing"
+import { textsOutsideCatalogue } from "@/i18n/outside-catalogue"
 
 import CalendarSubscribeCard from "../public/CalendarSubscribeCard"
-import { CALENDAR_CARD_DESCRIPTION, CALENDAR_COPIED, CALENDAR_COPY_FAILED, ORG_CALENDAR_CARD_DESCRIPTION } from "@/lib/calendar-card-copy"
 
 // « Mon calendrier » on the personal page (#961).
 const HTTPS = "https://fete.benevol.app/api/public/registrations/cmreg0000001-1abc/calendar.ics"
@@ -47,7 +49,7 @@ describe("CalendarSubscribeCard", () => {
     const copy = screen.getByRole("button", { name: "Copier l'adresse de l'abonnement" })
     expect(copy).toHaveClass("min-h-11")
     fireEvent.click(copy)
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(CALENDAR_COPIED))
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Adresse copiée."))
     expect(writeText).toHaveBeenCalledWith(HTTPS)
     expect(screen.getByRole("status")).not.toHaveClass("sr-only")
   })
@@ -56,21 +58,20 @@ describe("CalendarSubscribeCard", () => {
     setClipboard({ writeText: vi.fn().mockRejectedValue(new Error("denied")) })
     render(<CalendarSubscribeCard webcalUrl={WEBCAL} httpsUrl={HTTPS} downloadHref={null} />)
     fireEvent.click(screen.getByRole("button", { name: "Copier l'adresse de l'abonnement" }))
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(CALENDAR_COPY_FAILED))
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Copie impossible : appuie longuement sur l'adresse pour la copier, ou sélectionne-la."))
     expect(window.getSelection()?.toString()).toBe(HTTPS)
   })
 
   it("keeps the per-event introduction as one paragraph", () => {
     render(<CalendarSubscribeCard webcalUrl={WEBCAL} httpsUrl={HTTPS} downloadHref={null} />)
-    expect(screen.getByText(CALENDAR_CARD_DESCRIPTION)).toHaveClass("text-sm", "text-gray-700")
+    expect(screen.getByText(/^Abonne ton agenda à tes créneaux confirmés : .*parfois un jour\)\.$/)).toHaveClass("text-sm", "text-gray-700")
+    expect(screen.queryByText(/ancien abonnement/)).toBeNull()
   })
 
-  it("renders each description string as its own paragraph for the organisation card", () => {
-    const description = ORG_CALENDAR_CARD_DESCRIPTION("Asso")
-    render(<CalendarSubscribeCard webcalUrl={WEBCAL} httpsUrl={HTTPS} downloadHref={null} description={description} />)
+  it("says every event of the association, then the duplicate warning, as two paragraphs", () => {
+    render(<CalendarSubscribeCard webcalUrl={WEBCAL} httpsUrl={HTTPS} downloadHref={null} organizationName="Asso" />)
     const card = screen.getByRole("region", { name: "Mon calendrier" })
-    expect(description).toHaveLength(2)
-    for (const paragraph of description) {
+    for (const paragraph of [/^Abonne ton agenda à tous tes créneaux confirmés chez Asso\. /, /^Tu t'es déjà abonné au calendrier d'un seul événement \?/]) {
       expect(within(card).getByText(paragraph)).toHaveClass("text-sm", "text-gray-700")
     }
   })
@@ -82,5 +83,13 @@ describe("CalendarSubscribeCard", () => {
     expect(file).toHaveAttribute("download")
     expect(file).toHaveClass("min-h-11")
     expect(file).toHaveAccessibleDescription("Ouvre ce fichier avec ton agenda pour y ajouter tes créneaux une seule fois. Il ne se met pas à jour : l'abonnement ci-dessus, oui.")
+  })
+
+  it.each([undefined, "Asso"])("takes every text from the catalogue (organisation: %s)", async (organizationName) => {
+    setClipboard({ writeText: vi.fn().mockResolvedValue(undefined) })
+    renderAlone(<CalendarSubscribeCard webcalUrl={WEBCAL} httpsUrl={HTTPS} downloadHref="/dl" organizationName={organizationName} />, { wrapper: textsIn("fr-x-pseudo") })
+    expect(textsOutsideCatalogue([HTTPS])).toEqual([])
+    fireEvent.click(screen.getByRole("button", { name: /Copier/ }))
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("[Adresse copiée.]"))
   })
 })

@@ -1,0 +1,26 @@
+{
+  "title": "Mon calendrier",
+  "intro": {
+    "event": "Abonne ton agenda à tes créneaux confirmés : il se met à jour tout seul si un horaire change, si un créneau est annulé ou ajouté (selon l'agenda, après quelques heures, parfois un jour).",
+    "organization": "Abonne ton agenda à tous tes créneaux confirmés chez {organization}. Il se met à jour tout seul si un créneau change, est annulé ou ajouté. Selon l'agenda, cela prend quelques heures, parfois un jour.",
+    "duplicate": "Tu t'es déjà abonné au calendrier d'un seul événement ? Retire cet ancien abonnement de ton agenda, sinon certains créneaux risquent d'y apparaître deux fois."
+  },
+  "device": {
+    "link": "S'abonner avec l'agenda de cet appareil",
+    "hint": "Pour iPhone, iPad, Mac, Outlook ou Thunderbird. Sur un téléphone Android, passe plutôt par Google Agenda, ci-dessous."
+  },
+  "online": {
+    "title": "Google Agenda ou autre agenda en ligne",
+    "steps": "Sur un ordinateur, ouvre Google Agenda dans ton navigateur, choisis « Autres agendas », puis « À partir de l'URL », et colle cette adresse. L'agenda apparaît ensuite aussi sur ton téléphone.",
+    "address": "Adresse de l''abonnement : <url>{address}</url>",
+    "private": "Cette adresse montre seulement tes créneaux confirmés, sans permettre de les modifier. Garde-la pour toi.",
+    "copy": "Copier l'adresse de l'abonnement",
+    "copied": "Adresse copiée.",
+    "copyFailed": "Copie impossible : appuie longuement sur l'adresse pour la copier, ou sélectionne-la."
+  },
+  "file": {
+    "link": "Télécharger tout mon planning (fichier pour agenda)",
+    "hint": "Ouvre ce fichier avec ton agenda pour y ajouter tes créneaux une seule fois. Il ne se met pas à jour : l'abonnement ci-dessus, oui."
+  },
+  "renewed": "Ton abonnement d'agenda ne se met plus à jour : depuis le nouveau lien, abonne-toi de nouveau, puis retire l'ancien abonnement de ton agenda."
+}

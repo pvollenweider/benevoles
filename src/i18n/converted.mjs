@@ -18,6 +18,7 @@ export const CONVERTED_FILES = [
   "src/components/OrgPageFooter.tsx",
   "src/components/PushSubscribeButton.tsx",
   "src/components/ShiftDayList.tsx",
+  "src/components/public/CalendarSubscribeCard.tsx",
   "src/components/public/EmailLinkPage.tsx",
   "src/components/public/MonthPicker.tsx",
   "src/components/public/MySeriesCard.tsx",

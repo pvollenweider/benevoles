@@ -12,7 +12,7 @@ import OrgPageFooter from "@/components/OrgPageFooter"
 import CalendarSubscribeCard from "@/components/public/CalendarSubscribeCard"
 import AbsenceSection from "@/components/public/AbsenceSection"
 import type { AbsenceLine } from "@/lib/volunteer-absence-copy"
-import { calendarCard, ORG_CALENDAR_CARD_DESCRIPTION, ORG_CALENDAR_RENEWED_NOTICE } from "@/lib/calendar-card-copy"
+import { calendarCard } from "@/lib/calendar-card-copy"
 import { fmtRange } from "@/lib/gantt-utils"
 import { dayLabelWithYear, spokenTimeRange } from "@/lib/spoken-time"
 import { cancelUntil, withdrawDoneText, withdrawFailureText, withdrawKind, withdrawWhen, type WithdrawFailure } from "@/lib/withdraw-texts"
@@ -70,6 +70,7 @@ function absenceLine(reg: OrgPageRegistration): AbsenceLine {
 export default function OrgPersonalPage({ token, data }: Props) {
   const t = useTranslations("orgPage")
   const tWithdraw = useTranslations("withdrawal")
+  const tCalendar = useTranslations("calendar")
   const [registrations, setRegistrations] = useState(data.registrations)
   const [pendingId, setPendingId] = useState<string | null>(null)
   const [cancellingId, setCancellingId] = useState<string | null>(null)
@@ -209,7 +210,7 @@ export default function OrgPersonalPage({ token, data }: Props) {
         setRenewedWithCalendar(hadCalendar)
         setPendingId(null)
         const message = typeof body.message === "string" ? body.message : t("link.renewed")
-        setRenewMessage(hadCalendar ? `${message} ${ORG_CALENDAR_RENEWED_NOTICE}` : message)
+        setRenewMessage(hadCalendar ? `${message} ${tCalendar("renewed")}` : message)
       } else {
         setRenewFailed(true)
         setRenewMessage(typeof body.error === "string" ? body.error : t("link.failed"))
@@ -244,7 +245,7 @@ export default function OrgPersonalPage({ token, data }: Props) {
           {renewed && (
             <p className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
               {t("link.old")}
-              {renewedWithCalendar && <>{" "}{ORG_CALENDAR_RENEWED_NOTICE}</>}
+              {renewedWithCalendar && <>{" "}{tCalendar("renewed")}</>}
             </p>
           )}
 
@@ -269,7 +270,7 @@ export default function OrgPersonalPage({ token, data }: Props) {
           </section>
 
           {calendar && (
-            <CalendarSubscribeCard {...calendar} description={ORG_CALENDAR_CARD_DESCRIPTION(data.organization.name)} />
+            <CalendarSubscribeCard {...calendar} organizationName={data.organization.name} />
           )}
 
           {empty ? (
