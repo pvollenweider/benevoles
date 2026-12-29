@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { myAnswerRows, myAnswersQuery, NO_ANSWER_TEXT, startingAnswers, type MyAnswerQuestion } from "../my-answers"
+import { myAnswerRows, myAnswersQuery, startingAnswers, type MyAnswerQuestion } from "../my-answers"
 
 // « Mes réponses » on the personal page (#984): the volunteer's own answers, in form order.
 
@@ -26,7 +26,6 @@ describe("myAnswerRows", () => {
     expect(myAnswerRows([q("a", 0)])).toEqual([{ id: "a", label: "Question a ?", answer: null, type: "text", options: [], required: false, minValue: null, maxValue: null, parentId: null, showIfValues: [], values: [] }])
     expect(myAnswerRows([q("a", 0, [])])[0].answer).toBeNull()
     expect(myAnswerRows([q("a", 0, ["  "])])[0].answer).toBeNull()
-    expect(NO_ANSWER_TEXT).toBe("Pas de réponse")
   })
 
   it("shows each type of answer as people read it", () => {

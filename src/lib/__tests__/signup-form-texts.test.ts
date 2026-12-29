@@ -3,7 +3,6 @@ import { textsOf } from "@/i18n/testing"
 import fields from "../../../messages/fr/signup-fields.json"
 import form from "../../../messages/fr/signup-form.json"
 import { NO, YES } from "../event-questions"
-import { NO_ANSWER_TEXT } from "../my-answers"
 import { rosterSpokenName } from "../shift-roster-text"
 import { answerNote } from "../public-timeline"
 import { allowedOverlapText, birthDateText, gapText, sharedDataText, totalText } from "../signup-form-texts"
@@ -68,7 +67,7 @@ describe("the catalogue files", () => {
   })
   it("say the same answers as the parts not converted yet", () => {
     // The stored answer is « Oui » or « Non » in every language; only its display follows the page.
-    expect([fields.yes, fields.no, fields.noAnswer]).toEqual([YES, NO, NO_ANSWER_TEXT])
+    expect([fields.yes, fields.no, fields.noAnswer]).toEqual([YES, NO, textsOf("myAnswers")("none")])
     expect(textsOf("signupFields")("visibility.spokenName", { name: "Aline", initial: "M" })).toBe(rosterSpokenName("Aline M."))
   })
 })

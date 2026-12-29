@@ -23,6 +23,7 @@ export const CONVERTED_FILES = [
   "src/components/public/EmailLinkPage.tsx",
   "src/components/public/LinkNotWorking.tsx",
   "src/components/public/MonthPicker.tsx",
+  "src/components/public/MyAnswersCard.tsx",
   "src/components/public/MySeriesCard.tsx",
   "src/components/public/OrgUnavailableNotice.tsx",
   "src/components/public/ReplacementCallPage.tsx",

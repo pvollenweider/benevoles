@@ -5,14 +5,13 @@
 
 import { useTeamName } from "@/components/public/TeamNameContext"
 import { useLayoutEffect, useState } from "react"
+import { useLocale, useTranslations } from "next-intl"
+import { frenchLang } from "@/i18n/locales"
 import { orgContactHref } from "@/lib/mission-brief"
-import { KEPT_ANSWERS_NOTE, KEPT_ANSWERS_TITLE, MY_ANSWERS_TITLE, NO_ANSWER_TEXT, shownRows, startingAnswers, type KeptAnswerRow, type MyAnswerRow } from "@/lib/my-answers"
-import { orgContactLabel } from "@/lib/shift-info"
-import { checkAnswers, visibleQuestions, type Question } from "@/lib/event-questions"
-import {
-  ANSWERS_SAVED_TEXT, ANSWERS_SAVE_FAILED_TEXT, ANSWERS_UNCHANGED_TEXT, EDIT_ANSWERS_LABEL, answersClosedText,
-  type AnswersEditState,
-} from "@/lib/answer-changes"
+import { shownRows, startingAnswers, type KeptAnswerRow, type MyAnswerRow } from "@/lib/my-answers"
+import { checkAnswers, visibleQuestions, type AnswerProblem, type Question } from "@/lib/event-questions"
+import type { AnswersEditState } from "@/lib/answer-changes"
+import { answerProblemText } from "@/lib/signup-error-texts"
 import { announce } from "@/lib/announce"
 import { focusFirstAvailable, type FocusCandidate } from "@/lib/focus-return"
 import type { SelfCancelReason } from "@/lib/cancel-deadline"
@@ -26,6 +25,19 @@ const FORM_TITLE_ID = "my-answers-form-title"
 const CLOSED_ID = "my-answers-closed"
 
 const asQuestions = (rows: MyAnswerRow[]): Question[] => rows.map((r) => ({ id: r.id, label: r.label, type: r.type, options: r.options, required: r.required, minValue: r.minValue, maxValue: r.maxValue, parentId: r.parentId, showIfValues: r.showIfValues }))
+
+/**
+ * The answers the server refused, in this page's words: `refusal` gives each problem in the order of
+ * `questionErrors`; without it (an older server), the server's own sentence, in French.
+ */
+function refusedBy(body: { questionErrors?: unknown; refusal?: { answers?: { question: string; problem: AnswerProblem }[] } }, say: (question: string, problem: AnswerProblem) => string): { questionId: string; message: string }[] {
+  if (!Array.isArray(body.questionErrors)) return []
+  return body.questionErrors.flatMap((x, i) => {
+    if (typeof x?.questionId !== "string" || typeof x?.message !== "string") return []
+    const why = body.refusal?.answers?.[i]
+    return [{ questionId: x.questionId, message: why ? say(why.question, why.problem) : x.message }]
+  })
+}
 
 /** The field a question's focus goes to: the text field, the checked choice, or the first one. */
 function fieldOf(id: string): () => HTMLElement | null {
@@ -55,6 +67,10 @@ export default function MyAnswersCard({ rows: initialRows, kept = [], edit: init
   eventTitle: string
 }) {
   const team = useTeamName()
+  const t = useTranslations("myAnswers")
+  const tErrors = useTranslations("signupErrors")
+  /** On what the association wrote: the questions and their choices. */
+  const ownLang = frenchLang(useLocale())
   const [rows, setRows] = useState(initialRows)
   const [closedReason, setClosedReason] = useState<SelfCancelReason | null>(initialEdit?.allowed ? null : (initialEdit?.reason ?? "ended"))
   // A save refused because editing closed meanwhile: said in the closed note, which takes focus.
@@ -65,6 +81,8 @@ export default function MyAnswersCard({ rows: initialRows, kept = [], edit: init
   const [saving, setSaving] = useState(false)
   const [status, setStatus] = useState("")
   const [failure, setFailure] = useState("")
+  /** The failure is the server's sentence (« Trop de tentatives »), in French. */
+  const [frenchFailure, setFrenchFailure] = useState(false)
   // Focus to move once React has committed the render it goes with; `after` runs once it moved.
   const [focusRequest, setFocusRequest] = useState<{ candidates: FocusCandidate[]; after?: () => void } | null>(null)
   useLayoutEffect(() => {
@@ -91,6 +109,11 @@ export default function MyAnswersCard({ rows: initialRows, kept = [], edit: init
     setFocusRequest({ candidates: [() => document.getElementById(EDIT_BUTTON_ID)], after })
   }
 
+  function fail(text: string, french = false) {
+    setFrenchFailure(french)
+    announce(setFailure, text)
+  }
+
   /** Marks the refused fields and puts focus on the first; their message is read with the field. */
   function refuse(list: { questionId: string; message: string }[]) {
     setErrors(new Map(list.map((e) => [e.questionId, e.message])))
@@ -100,7 +123,7 @@ export default function MyAnswersCard({ rows: initialRows, kept = [], edit: init
     const target = first ? fieldOf(first.questionId) : () => document.getElementById(`${FORM_ID}-submit`)
     // Focus already there (Enter in the refused field): moving it would voice nothing, the alert does.
     const already = target() === document.activeElement
-    setFocusRequest({ candidates: [target], after: already ? () => announce(setFailure, (first ?? list[0])?.message ?? ANSWERS_SAVE_FAILED_TEXT) : undefined })
+    setFocusRequest({ candidates: [target], after: already ? () => fail((first ?? list[0])?.message ?? t("failed")) : undefined })
   }
 
   async function save(e: React.FormEvent) {
@@ -109,10 +132,10 @@ export default function MyAnswersCard({ rows: initialRows, kept = [], edit: init
     if (saving) return
     setFailure("")
     const check = checkAnswers(asQuestions(rows), answers)
-    if (!check.ok) return refuse(check.errors)
+    if (!check.ok) return refuse(check.errors.map((e) => ({ questionId: e.questionId, message: answerProblemText(e.question, e.problem, tErrors) })))
     setErrors(new Map())
     setSaving(true)
-    let body: { answers?: MyAnswerRow[]; changed?: number; error?: string; questionErrors?: unknown; reason?: SelfCancelReason } = {}
+    let body: { answers?: MyAnswerRow[]; changed?: number; error?: string; questionErrors?: unknown; refusal?: { answers?: { question: string; problem: AnswerProblem }[] }; reason?: SelfCancelReason } = {}
     let statusCode = 0
     try {
       const res = await fetch(requireTokenPath("/api/public/registrations", token, "/answers"), {
@@ -129,13 +152,13 @@ export default function MyAnswersCard({ rows: initialRows, kept = [], edit: init
 
     if (statusCode === 200 && Array.isArray(body.answers)) {
       setRows(body.answers)
-      const text = body.changed ? ANSWERS_SAVED_TEXT : ANSWERS_UNCHANGED_TEXT
+      const text = body.changed ? t("saved") : t("unchanged")
       // Focus back on the button first, then the status: a move announced after it would cut it.
       close(() => announce(setStatus, text))
       return
     }
-    if (statusCode === 400 && Array.isArray(body.questionErrors)) {
-      const list = body.questionErrors.filter((x): x is { questionId: string; message: string } => typeof x?.questionId === "string" && typeof x?.message === "string")
+    if (statusCode === 400) {
+      const list = refusedBy(body, (question, problem) => answerProblemText(question, problem, tErrors))
       if (list.some((x) => rows.some((r) => r.id === x.questionId))) return refuse(list)
     }
     if (statusCode === 409) {
@@ -147,19 +170,19 @@ export default function MyAnswersCard({ rows: initialRows, kept = [], edit: init
       return
     }
     // Rate limit, network, server error: the typed answers stay, the alert says what to do.
-    announce(setFailure, statusCode === 429 && body.error ? body.error : ANSWERS_SAVE_FAILED_TEXT)
+    if (statusCode === 429 && body.error) fail(body.error, true)
+    else fail(t("failed"))
   }
 
   const closedNote = closedReason && (
     <div id={CLOSED_ID} tabIndex={-1} className="text-sm text-gray-700 space-y-1 focus:outline-none">
       <p>
-        {notSaved && <>Tes modifications n&apos;ont pas été enregistrées. </>}
-        {answersClosedText(closedReason)}
+        {notSaved && <>{t("notSaved")}{" "}</>}
+        {t(`closed.${closedReason}`)}
       </p>
       {contactEmail && (
         <p>
-          Pour changer une réponse :{" "}
-          <a href={orgContactHref(contactEmail, eventTitle)} className={linkCls}>{orgContactLabel(team)}</a>.
+          {t.rich("contact", { team, link: (chunks) => <a href={orgContactHref(contactEmail, eventTitle)} className={linkCls}>{chunks}</a> })}
         </p>
       )}
     </div>
@@ -168,17 +191,17 @@ export default function MyAnswersCard({ rows: initialRows, kept = [], edit: init
   return (
     <section aria-labelledby="my-answers-title" className="bg-white rounded-xl border border-gray-200 p-4 space-y-3">
       <div>
-        <h2 id="my-answers-title" className="text-sm font-semibold text-gray-900">{MY_ANSWERS_TITLE}</h2>
+        <h2 id="my-answers-title" className="text-sm font-semibold text-gray-900">{t("title")}</h2>
         <p className="text-sm text-gray-700 mt-0.5">
-          {editing ? "Modifie tes réponses, puis enregistre." : rows.length > 0 ? "Ce que tu as répondu aux questions de l’inscription." : "Aucune question ne concerne tes créneaux actuels."}
+          {editing ? t("intro.editing") : rows.length > 0 ? t("intro.answers") : t("intro.nothing")}
         </p>
       </div>
       {editing ? (
         <form id={FORM_ID} aria-labelledby={FORM_TITLE_ID} noValidate onSubmit={save} className="space-y-4">
-          <p id={FORM_TITLE_ID} className="sr-only">{EDIT_ANSWERS_LABEL}</p>
+          <p id={FORM_TITLE_ID} className="sr-only">{t("edit")}</p>
           <SignupQuestions questions={asQuestions(rows)} answers={answers} onChange={(id, v) => { if (!saving) setAnswers((a) => ({ ...a, [id]: v })) }} errors={errors} clearable />
           {/* Always mounted, so a second identical failure is voiced again (announce). */}
-          <p role="alert" className={failure ? "text-sm text-red-700" : "sr-only"}>{failure}</p>
+          <p role="alert" lang={failure && frenchFailure ? ownLang : undefined} className={failure ? "text-sm text-red-700" : "sr-only"}>{failure}</p>
           <div className="flex flex-wrap gap-2">
             <button
               id={`${FORM_ID}-submit`}
@@ -186,7 +209,7 @@ export default function MyAnswersCard({ rows: initialRows, kept = [], edit: init
               aria-disabled={saving || undefined}
               className="bg-blue-600 text-white rounded-xl px-4 py-2 text-sm font-medium transition-colors hover:bg-blue-700 aria-disabled:opacity-50"
             >
-              {saving ? "Enregistrement…" : "Enregistrer"}
+              {saving ? t("saving") : t("save")}
             </button>
             <button
               type="button"
@@ -194,7 +217,7 @@ export default function MyAnswersCard({ rows: initialRows, kept = [], edit: init
               aria-disabled={saving || undefined}
               className="border border-blue-600 text-blue-600 rounded-xl px-4 py-2 text-sm font-medium transition-colors hover:bg-blue-50 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
-              Annuler
+              {t("cancel")}
             </button>
           </div>
         </form>
@@ -204,8 +227,8 @@ export default function MyAnswersCard({ rows: initialRows, kept = [], edit: init
             {/* A follow-up (#1016) only when the answer to its parent shows it, set in under it. */}
             {shownRows(rows).map((row) => (
               <div key={row.id} className={row.parentId ? "pl-5 sm:pl-6" : undefined}>
-                <dt className="font-medium text-gray-900 break-words">{row.label}</dt>
-                <dd className="break-words">{row.answer ?? <span className="italic text-gray-600">{NO_ANSWER_TEXT}</span>}</dd>
+                <dt lang={ownLang} className="font-medium text-gray-900 break-words">{row.label}</dt>
+                <dd lang={row.answer !== null && row.type !== "text" ? ownLang : undefined} className="break-words">{row.answer ?? <span className="italic text-gray-600">{t("none")}</span>}</dd>
               </div>
             ))}
           </dl>
@@ -216,7 +239,7 @@ export default function MyAnswersCard({ rows: initialRows, kept = [], edit: init
               onClick={open}
               className="border border-blue-600 text-blue-600 rounded-xl px-4 py-2 text-sm font-medium transition-colors hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
-              {EDIT_ANSWERS_LABEL}
+              {t("edit")}
             </button>
           )}
         </>
@@ -224,13 +247,13 @@ export default function MyAnswersCard({ rows: initialRows, kept = [], edit: init
       {!editing && kept.length > 0 && (
         <details className="text-sm text-gray-800">
           <summary className="cursor-pointer font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded min-h-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-            {KEPT_ANSWERS_TITLE} ({kept.length})
+            {t("kept.title", { count: String(kept.length) })}
           </summary>
-          <p className="text-gray-700 mt-2">{KEPT_ANSWERS_NOTE}</p>
+          <p className="text-gray-700 mt-2">{t("kept.note")}</p>
           <dl className="space-y-2 mt-2">
             {kept.map((row) => (
               <div key={row.id}>
-                <dt className="font-medium text-gray-900 break-words">{row.label}</dt>
+                <dt lang={ownLang} className="font-medium text-gray-900 break-words">{row.label}</dt>
                 <dd className="break-words">{row.answer}</dd>
               </div>
             ))}

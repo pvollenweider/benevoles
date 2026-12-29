@@ -256,12 +256,14 @@ test("changing an answer: saved, shown, focus back on the button, the organisers
 })
 
 test("a required answer can't be cleared: the field says why and takes focus (#984, part 2)", async ({ page }) => {
+  const errors: string[] = []
+  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()) })
   const [, size] = event.questions
   await openMyPage(page)
   // The organiser makes a question required after the sign-up: the form asks for it.
   await page.route("**/api/public/registrations/*/answers", (route) => route.fulfill({
     status: 400, contentType: "application/json",
-    body: JSON.stringify({ error: "« Taille de t-shirt ? » est obligatoire.", questionErrors: [{ questionId: size.id, message: "« Taille de t-shirt ? » est obligatoire." }] }),
+    body: JSON.stringify({ error: "« Taille de t-shirt ? » est obligatoire.", questionErrors: [{ questionId: size.id, message: "En français." }], refusal: { code: "answers", answers: [{ question: "Taille de t-shirt ?", problem: { code: "required" } }] } }),
   }))
   const answers = page.getByRole("region", { name: "Mes réponses" })
   await answers.getByRole("button", { name: "Modifier mes réponses" }).click()
@@ -271,6 +273,8 @@ test("a required answer can't be cleared: the field says why and takes focus (#9
   await expect(first).toBeFocused()
   await expect(first).toHaveAccessibleDescription("« Taille de t-shirt ? » est obligatoire.")
   await expect(answers.getByRole("form")).toBeVisible()
+  // The route gives the page only the texts it reads (#648): a missing one is reported in the console.
+  expect(errors.filter((e) => /MISSING_MESSAGE|IntlError/.test(e))).toEqual([])
 })
 
 test("a question attached to a poste: its change goes to the poste's leader, the others to the organisers (#984, part 3)", async ({ page, browser }) => {
