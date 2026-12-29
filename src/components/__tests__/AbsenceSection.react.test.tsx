@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, waitFor, cleanup, within } from "@/i18n/testing-render"
+import { render, screen, fireEvent, waitFor, cleanup, within, act } from "@/i18n/testing-render"
 
 import OrgPersonalPage from "@/components/public/OrgPersonalPage"
 import type { OrgPageData, OrgPageRegistration } from "@/lib/org-personal-page"
@@ -204,9 +204,166 @@ describe("AbsenceSection on the organisation page", () => {
     render(<OrgPersonalPage token="tok" data={base} />)
     openForm()
     setDates("2031-03-10", "2031-03-31")
-    const status = within(section()).getByRole("status")
+    const status = within(section()).getAllByRole("status")[1]
     await waitFor(() => expect(status).toHaveTextContent("22 jours, du lundi 10 mars au lundi 31 mars."), { timeout: 2000 })
     setDates("2031-03-10", "2032-03-01")
     await waitFor(() => expect(status).toHaveTextContent(/Plus de deux mois\s:\svérifie l'année\./), { timeout: 2000 })
   })
 })
+
+describe("AbsenceSection: what is said, and one request at a time", () => {
+  afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
+
+  const started = { id: "a1", fromDay: "2031-02-20", untilDay: "2031-03-20", createdByType: "volunteer" }
+  const later = { id: "a2", fromDay: "2031-04-10", untilDay: "2031-04-20", createdByType: "volunteer" }
+  const statusOf = () => within(section()).getAllByRole("status")[0]
+  const see = () => fireEvent.click(screen.getByRole("button", { name: "Voir ce qui sera annulé" }))
+  const renewButton = () => screen.getByRole("button", { name: /Renouvel/ })
+  /** An answer the test gives when it wants. */
+  function held() {
+    let give!: (answer: unknown) => void
+    const promise = new Promise((r) => { give = r })
+    return { promise, give: (answer: unknown) => act(async () => give(answer)) }
+  }
+
+  it("puts the overlap of a started absence under « Au », the only date that can change, and says it", async () => {
+    render(<OrgPersonalPage token="tok" data={{ ...base, absences: [started, later] }} />)
+    fireEvent.click(screen.getAllByRole("button", { name: /Changer les dates/ })[0])
+    const until = screen.getByLabelText("Au")
+    await waitFor(() => expect(until).toHaveFocus())
+    fireEvent.change(until, { target: { value: "2031-04-12" } })
+    see()
+    const message = "Erreur : Une absence couvre déjà une partie de ces dates : modifie-la plutôt."
+    expect(until).toHaveAttribute("aria-invalid", "true")
+    expect(document.getElementById("org-absence-until-error")).toHaveTextContent(message)
+    expect(screen.getByLabelText("Du")).not.toHaveAttribute("aria-invalid")
+    // The focus was already there: nothing would read the error.
+    await waitFor(() => expect(statusOf()).toHaveTextContent(message))
+  })
+
+  it("stays silent when the focus moves to the field: its description says the error", async () => {
+    render(<OrgPersonalPage token="tok" data={base} />)
+    openForm()
+    act(() => screen.getByLabelText("Au").focus())
+    see()
+    await waitFor(() => expect(screen.getByLabelText("Du")).toHaveFocus())
+    await act(async () => { await new Promise((r) => setTimeout(r, 50)) })
+    expect(statusOf()).toHaveTextContent("")
+  })
+
+  it("says the result when the person went elsewhere, and leaves the focus and the other confirmation alone", async () => {
+    const answer = held()
+    stubFetch(() => answer.promise)
+    render(<OrgPersonalPage token="tok" data={base} />)
+    fireEvent.click(document.getElementById("org-withdraw-r4") ?? screen.getAllByRole("button", { name: /^Annuler le créneau Caisse, mardi 22 avril/ })[0])
+    const keep = screen.getByRole("button", { name: "Non, garder" })
+    openForm()
+    setDates("2031-03-10", "2031-03-12")
+    see()
+    fireEvent.click(screen.getByRole("button", { name: "Confirmer l'absence" }))
+    act(() => keep.focus())
+    await answer.give(json({ absence: { id: "a9", fromDay: "2031-03-10", untilDay: "2031-03-12", createdByType: "volunteer" }, cancelledIds: ["r2"], kept: [] }))
+    await waitFor(() => expect(statusOf()).toHaveTextContent(/^Absence notée du lundi 10 mars/))
+    expect(document.getElementById("org-registration-r2")).toBeNull()
+    expect(keep).toBeInTheDocument()
+    expect(keep).toHaveFocus()
+  })
+
+  it("neither a renewal nor a withdrawal starts while an absence is being saved", async () => {
+    const answer = held()
+    const fetchMock = stubFetch(() => answer.promise)
+    render(<OrgPersonalPage token="tok" data={base} />)
+    openForm()
+    setDates("2031-05-10", "2031-05-12")
+    see()
+    fireEvent.click(screen.getByRole("button", { name: "Confirmer l'absence" }))
+    expect(renewButton()).toHaveAttribute("aria-disabled", "true")
+    fireEvent.click(renewButton())
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    await answer.give(json({ error: "x" }, 500))
+    expect(renewButton()).not.toHaveAttribute("aria-disabled")
+  })
+
+  it("no absence is saved while the link is being renewed, and the open form closes with the old link", async () => {
+    const answer = held()
+    const fetchMock = stubFetch(() => answer.promise)
+    render(<OrgPersonalPage token="tok" data={base} />)
+    openForm()
+    setDates("2031-03-10", "2031-03-12")
+    see()
+    act(() => renewButton().focus())
+    fireEvent.click(renewButton())
+    const confirm = screen.getByRole("button", { name: "Confirmer l'absence" })
+    expect(confirm).toHaveAttribute("aria-disabled", "true")
+    fireEvent.click(confirm)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    await answer.give(json({ message: "Lien renouvelé." }))
+    expect(screen.queryByRole("button", { name: "Confirmer l'absence" })).toBeNull()
+    expect(renewButton()).toHaveFocus()
+  })
+
+  it("gives the focus to the section's title when the renewal closes what had it", async () => {
+    const answer = held()
+    stubFetch(() => answer.promise)
+    render(<OrgPersonalPage token="tok" data={{ ...base, absences: [later] }} />)
+    fireEvent.click(renewButton())
+    fireEvent.click(screen.getByRole("button", { name: "Indiquer une autre absence" }))
+    expect(screen.queryByLabelText("Du")).toBeNull()
+    await answer.give(json({ error: "x" }, 500))
+    fireEvent.click(screen.getByRole("button", { name: "Indiquer une autre absence" }))
+    const second = held()
+    stubFetch(() => second.promise)
+    fireEvent.click(renewButton())
+    act(() => screen.getByLabelText("Au").focus())
+    await second.give(json({ message: "Lien renouvelé." }))
+    expect(screen.getByRole("heading", { level: 2, name: "Tes absences" })).toHaveFocus()
+  })
+
+  it("leaves the page where it is when a renewal pressed without focus closes the form", async () => {
+    const answer = held()
+    stubFetch(() => answer.promise)
+    render(<OrgPersonalPage token="tok" data={base} />)
+    openForm()
+    // Safari does not focus a button pressed with a finger or the mouse.
+    act(() => (document.activeElement as HTMLElement).blur())
+    fireEvent.click(renewButton())
+    await answer.give(json({ message: "Lien renouvelé." }))
+    expect(screen.queryByLabelText("Du")).toBeNull()
+    expect(document.body).toHaveFocus()
+  })
+
+  it("keeps the focus in the section when the renewal removes the button that had it", async () => {
+    const answer = held()
+    stubFetch(() => answer.promise)
+    render(<OrgPersonalPage token="tok" data={base} />)
+    fireEvent.click(renewButton())
+    act(() => screen.getByRole("button", { name: "Indiquer une absence" }).focus())
+    await answer.give(json({ message: "Lien renouvelé." }))
+    expect(screen.getByRole("heading", { level: 2, name: "Tes absences" })).toHaveFocus()
+  })
+
+  it("forgets what it said once the next step moves the focus", async () => {
+    render(<OrgPersonalPage token="tok" data={{ ...base, absences: [started, later] }} />)
+    fireEvent.click(screen.getAllByRole("button", { name: /Changer les dates/ })[0])
+    fireEvent.change(screen.getByLabelText("Au"), { target: { value: "2031-04-12" } })
+    see()
+    await waitFor(() => expect(statusOf()).toHaveTextContent(/^Erreur/))
+    fireEvent.change(screen.getByLabelText("Au"), { target: { value: "2031-03-25" } })
+    see()
+    await waitFor(() => expect(document.getElementById("org-absence-preview-title")).toHaveFocus())
+    expect(statusOf()).toHaveTextContent("")
+  })
+
+  it("keeps the summary's region rendered while empty, and forgets the last one on reopening", async () => {
+    render(<OrgPersonalPage token="tok" data={base} />)
+    openForm()
+    const summary = () => within(section()).getAllByRole("status")[1]
+    expect(summary()).toHaveClass("sr-only")
+    setDates("2031-03-10", "2031-03-12")
+    await waitFor(() => expect(summary()).toHaveTextContent(/^3 jours/), { timeout: 2000 })
+    fireEvent.click(screen.getByRole("button", { name: "Fermer" }))
+    openForm()
+    expect(summary()).toHaveTextContent("")
+  })
+})
+
