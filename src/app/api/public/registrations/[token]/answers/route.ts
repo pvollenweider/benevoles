@@ -80,7 +80,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ token:
   const submitted = new Set(questions.filter((q) => Object.hasOwn(raw, q.id)).map((q) => q.id))
   const check = checkAnswers(questions, raw, { keep: storedAnswers(questions) })
   if (!check.ok) {
-    return NextResponse.json({ error: check.errors.map((e) => e.message).join(" "), questionErrors: refusedAnswerMessages(check.errors) }, { status: 400 })
+    return NextResponse.json({ error: check.errors.map((e) => e.message).join(" "), questionErrors: refusedAnswerMessages(check.errors), refusal: { code: "answers", answers: check.errors.map(({ question, problem }) => ({ question, problem })) } }, { status: 400 })
   }
 
   const changes = answerChanges(questions, new Set([...submitted, ...check.hidden]), check.values)

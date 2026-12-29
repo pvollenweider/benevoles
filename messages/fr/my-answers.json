@@ -1,0 +1,27 @@
+{
+  "title": "Mes réponses",
+  "intro": {
+    "answers": "Ce que tu as répondu aux questions de l’inscription.",
+    "editing": "Modifie tes réponses, puis enregistre.",
+    "nothing": "Aucune question ne concerne tes créneaux actuels."
+  },
+  "none": "Pas de réponse",
+  "edit": "Modifier mes réponses",
+  "save": "Enregistrer",
+  "saving": "Enregistrement…",
+  "cancel": "Annuler",
+  "saved": "Réponses enregistrées.",
+  "unchanged": "Aucune modification à enregistrer.",
+  "failed": "Enregistrement impossible. Réessaie plus tard.",
+  "notSaved": "Tes modifications n'ont pas été enregistrées.",
+  "closed": {
+    "deadline": "Tu ne peux plus modifier tes réponses en ligne : le délai pour changer ton inscription est passé.",
+    "started": "Tu ne peux plus modifier tes réponses en ligne : ta mission a commencé.",
+    "ended": "Tu ne peux plus modifier tes réponses en ligne : l'événement est terminé."
+  },
+  "contact": "Pour changer une réponse : <link>Contacter {team}</link>.",
+  "kept": {
+    "title": "Réponses conservées pour tes anciens postes ({count})",
+    "note": "Ces questions ne concernent plus tes créneaux actuels. Tes réponses sont conservées, et redeviennent modifiables si tu reprends un créneau de ces postes."
+  }
+}

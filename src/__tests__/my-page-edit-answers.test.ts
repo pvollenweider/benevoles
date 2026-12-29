@@ -160,6 +160,8 @@ describe("PATCH /api/public/registrations/[token]/answers", () => {
     expect(res.status).toBe(400)
     const body = await res.json()
     expect(body.questionErrors).toEqual([{ questionId: "size", message: "« Taille ? » est obligatoire." }])
+    // The same refusals as codes, for a page in another language (#648).
+    expect(body.refusal).toEqual({ code: "answers", answers: [{ question: "Taille ?", problem: { code: "required" } }] })
     expect(upsert).not.toHaveBeenCalled()
     expect(logEvent).not.toHaveBeenCalled()
     expect(queueAnswerChangeNotifications).not.toHaveBeenCalled()

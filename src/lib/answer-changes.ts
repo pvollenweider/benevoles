@@ -36,18 +36,12 @@ export function answersEditState(input: {
   return { allowed: false, reason: "deadline" }
 }
 
-export const EDIT_ANSWERS_LABEL = "Modifier mes réponses"
-
-/** Why the answers can't change online any more, for the personal page and the API's refusal. */
+/** Why the answers can't change online any more: the API's refusal. The page says the same from messages/fr/my-answers.json. */
 export function answersClosedText(reason: SelfCancelReason): string {
   if (reason === "deadline") return "Tu ne peux plus modifier tes réponses en ligne : le délai pour changer ton inscription est passé."
   if (reason === "started") return "Tu ne peux plus modifier tes réponses en ligne : ta mission a commencé."
   return "Tu ne peux plus modifier tes réponses en ligne : l'événement est terminé."
 }
-
-export const ANSWERS_SAVED_TEXT = "Réponses enregistrées."
-export const ANSWERS_UNCHANGED_TEXT = "Aucune modification à enregistrer."
-export const ANSWERS_SAVE_FAILED_TEXT = "Enregistrement impossible. Réessaie plus tard."
 
 // ── What changed ────────────────────────────────────────────────────────────
 

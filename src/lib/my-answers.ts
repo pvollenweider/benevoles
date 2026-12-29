@@ -10,9 +10,6 @@
  */
 import { NO, YES, answerText, formOrder } from "./event-questions"
 
-export const MY_ANSWERS_TITLE = "Mes réponses"
-export const NO_ANSWER_TEXT = "Pas de réponse"
-
 export type MyAnswerQuestion = {
   id: string
   label: string
@@ -92,16 +89,13 @@ export function myAnswerRows(questions: MyAnswerQuestion[]): MyAnswerRow[] {
   })
 }
 
+export type KeptAnswerRow = { id: string; label: string; answer: string }
+
 /**
  * « Réponses conservées » (#1140): the answers kept for questions no longer asked to the volunteer
  * (asked to postes they no longer hold), read-only, in form order. Only those with an answer: a
  * question they were never asked says nothing to them.
  */
-export const KEPT_ANSWERS_TITLE = "Réponses conservées pour tes anciens postes"
-export const KEPT_ANSWERS_NOTE = "Ces questions ne concernent plus tes créneaux actuels. Tes réponses sont conservées, et redeviennent modifiables si tu reprends un créneau de ces postes."
-
-export type KeptAnswerRow = { id: string; label: string; answer: string }
-
 export function keptAnswerRows(outOfScope: MyAnswerQuestion[]): KeptAnswerRow[] {
   return myAnswerRows(outOfScope).filter((r) => r.answer !== null).map((r) => ({ id: r.id, label: r.label, answer: r.answer! }))
 }
