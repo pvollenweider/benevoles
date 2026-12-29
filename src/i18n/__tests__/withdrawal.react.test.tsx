@@ -30,6 +30,11 @@ describe("the withdrawal dialog, outside the catalogue", () => {
     expect(textsOutsideCatalogue(["Bar", "Asso"])).toEqual([])
   })
 
+  it("while the request runs, « Fermer » reads as unavailable like the other buttons", () => {
+    open({ busy: true })
+    for (const button of screen.getAllByRole("button")) expect(button).toHaveAttribute("aria-disabled", "true")
+  })
+
   it("too late to cancel online: nothing", () => {
     open({ closed: true })
     expect(screen.queryByRole("textbox")).toBeNull()

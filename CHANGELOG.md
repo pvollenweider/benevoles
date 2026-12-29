@@ -50,6 +50,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Annuler un créneau** : sur la page de toutes les inscriptions, une annulation qui échoue le dit maintenant à l'écran, sous le créneau, et plus seulement au lecteur d'écran. Quand l'événement fixe un délai pour annuler, il est aussi écrit sous chaque date d'une activité régulière.
 - **Erreurs du formulaire d'inscription au clavier et au lecteur d'écran** : quand un envoi est refusé, le curseur va sur le champ à corriger, relié au message, y compris pour un nom, un téléphone, un commentaire, un âge ou la réponse demandée par un créneau. La même erreur est donc relue à chaque envoi. Fermer le message d'erreur ramène au titre de l'événement, et chaque créneau refusé dit sa propre raison.
 - **Disponibilités d'un événement raccourci** : une personne qui avait répondu pour une date retirée depuis ne pouvait plus rien enregistrer, sans message. Ses réponses s'enregistrent de nouveau, comme la correction par l'organisation, et un refus est toujours affiché.
 - **Aperçu de l'email dans la boîte de réception** : dans deux emails sur le lien personnel, un événement dont le nom contient « & » s'affichait avec « `&amp;` ». Le nom s'affiche maintenant normalement.

@@ -474,6 +474,10 @@ export default function MyRegistrationPage() {
       {tWithdraw(`${kind}.button`)}
     </button>
     )
+    // The trigger's description: shown wherever the trigger is.
+    const until = !closed && reg.selfCancel?.deadline
+      ? <p id={`cancel-until-${reg.id}`} className="text-xs text-gray-700 mt-1">{cancelUntil(new Date(reg.selfCancel.deadline), data!.timeZone ?? APP_TIME_ZONE, tWithdraw)}</p>
+      : null
     const panels = (
       <>
     {/* Past the deadline or the start (#946): why, and whom to tell instead. A focus
@@ -551,7 +555,7 @@ export default function MyRegistrationPage() {
     )}
       </>
     )
-    return { closed, trigger, panels }
+    return { trigger, until, panels }
   }
 
   if (loading) return <div role="status" className="flex items-center justify-center min-h-screen text-gray-500">Chargement…</div>
@@ -674,7 +678,6 @@ export default function MyRegistrationPage() {
               timeZone: "UTC", weekday: "long", day: "numeric", month: "long",
             })
             const controls = withdrawControls(reg)
-            const closed = controls.closed
             // The next date of a repeated slot (#1921): offered as a series, once per slot.
             const offer = (data.seriesOffers ?? []).find((o) => o.registrationId === reg.id)
             const offerOpen = offerOpenFor === reg.id
@@ -696,9 +699,7 @@ export default function MyRegistrationPage() {
                       </p>
                     )}
                     {/* An earlier deadline still ahead (#946): said under a confirmed shift. */}
-                    {!closed && reg.selfCancel?.deadline && (
-                      <p id={`cancel-until-${reg.id}`} className="text-xs text-gray-700 mt-1">{cancelUntil(new Date(reg.selfCancel.deadline), data.timeZone ?? APP_TIME_ZONE, tWithdraw)}</p>
-                    )}
+                    {controls.until}
                     {reg.status === "requested" && (
                       <p className="text-xs text-amber-900 mt-1">Créneau sur validation : ta demande sera acceptée ou refusée, et tu recevras la réponse par email. La place t&apos;est réservée d&apos;ici là.</p>
                     )}

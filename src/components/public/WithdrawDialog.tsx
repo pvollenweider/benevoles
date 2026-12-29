@@ -60,7 +60,8 @@ export default function WithdrawDialog({ status, label, busy, error, message, on
       describedBy={descId}
       initialFocusRef={keepRef}
       closeOnBackdrop={false}
-      onClose={() => { if (!busy) onKeep() }}
+      busy={busy}
+      onClose={onKeep}
       panelClassName="max-w-sm"
     >
       <p id={descId} className="text-sm text-gray-700">

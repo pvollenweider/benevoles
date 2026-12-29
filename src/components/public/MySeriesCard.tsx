@@ -28,7 +28,8 @@ const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:o
 export const seriesTitleId = (seriesId: string) => `series-title-${seriesId}`
 export const seriesStopTriggerId = (seriesId: string) => `series-stop-${seriesId}`
 
-type Controls = { closed: boolean; trigger: ReactNode; panels: ReactNode }
+/** `until`: the deadline to cancel by oneself, which describes the trigger. */
+type Controls = { trigger: ReactNode; until: ReactNode; panels: ReactNode }
 
 export type StopResult = { cancelled: number; kept: string[] }
 
@@ -202,11 +203,14 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
     return (
       <li key={d.day} id={reg ? rowId(reg.id) : undefined} className="py-2 first:pt-0 last:pb-0">
         <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-          <p className="text-sm text-gray-900 min-w-0">
-            <span>{seriesDay(d.day)}</span>
-            <span className="block text-xs text-gray-700">{seriesDateState(d)}</span>
-            {reg && liveMine(d) && isOutsideVolunteering(reg.id) && <span className="block text-xs text-gray-700">{OUTSIDE_VOLUNTEERING_LABEL}</span>}
-          </p>
+          <div className="min-w-0">
+            <p className="text-sm text-gray-900">
+              <span>{seriesDay(d.day)}</span>
+              <span className="block text-xs text-gray-700">{seriesDateState(d)}</span>
+              {reg && liveMine(d) && isOutsideVolunteering(reg.id) && <span className="block text-xs text-gray-700">{OUTSIDE_VOLUNTEERING_LABEL}</span>}
+            </p>
+            {controls?.until}
+          </div>
           {controls?.trigger}
         </div>
         {controls?.panels}

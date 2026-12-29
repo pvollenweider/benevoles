@@ -340,3 +340,21 @@ describe("MyRegistrationPage — browser storage refused", () => {
     expect(screen.queryByText("Une erreur est survenue. Réessaie.")).toBeNull()
   })
 })
+
+describe("MyRegistrationPage — a date of a series with an earlier deadline", () => {
+  it("shows the deadline under the date, and describes its button with it", async () => {
+    const day = "2031-03-04"
+    await renderPage(
+      [{ ...bar, seriesId: "s1", selfCancel: { allowed: true, deadline: "2031-03-02T09:00:00.000Z" }, shift: { ...bar.shift, date: `${day}T00:00:00.000Z` } }],
+      undefined,
+      { timeZone: "Europe/Zurich", series: [{
+        id: "s1", pattern: { weekdays: [2], everyWeeks: 1, monthWeeks: [] }, roleName: "Bar", startTime: "10:00", endTime: "12:00", untilDay: "2031-05-06", reminder: "none", remindersOff: false, eveUnavailable: false,
+        dates: [{ day, past: false, outcome: "registered", registration: { id: "r-bar", status: "active", volunteerIsMine: true, selfCancel: { allowed: true, deadline: "2031-03-02T09:00:00.000Z" } } }],
+      }] },
+    )
+    // Inside the folded list of dates.
+    const trigger = screen.getByRole("button", { name: /^Annuler le créneau Bar du /, hidden: true })
+    expect(trigger).toHaveAccessibleDescription("Tu peux annuler toi-même jusqu'au dimanche 2 mars à 10:00.")
+    expect(screen.getAllByText(/^Tu peux annuler toi-même/)).toHaveLength(1)
+  })
+})

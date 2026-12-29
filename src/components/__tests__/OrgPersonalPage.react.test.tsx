@@ -161,6 +161,43 @@ describe("OrgPersonalPage", () => {
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
   })
 
+  it("a failed withdrawal is shown and voiced once under its card, focus back on the button, and goes with the next try", async () => {
+    stubFetch((url, init) => init?.method === "DELETE" ? json({ error: "x" }, 500) : json({}))
+    render(<OrgPersonalPage token="tok" data={base} />)
+    fireEvent.click(screen.getByRole("button", { name: /Annuler le créneau Bar/ }))
+    fireEvent.click(confirmButton())
+    const text = "L'annulation n'a pas abouti : rien n'a été annulé. Réessaie dans un moment."
+    const said = await screen.findByText(text)
+    expect(said).toHaveAttribute("role", "alert")
+    expect(said).not.toHaveClass("sr-only")
+    expect(document.getElementById("org-registration-r1")).toContainElement(said)
+    expect(document.getElementById("org-status")).toBeEmptyDOMElement()
+    expect(screen.getByRole("button", { name: /Annuler le créneau Bar/ })).toHaveFocus()
+    fireEvent.click(screen.getByRole("button", { name: /Annuler le créneau Bar/ }))
+    expect(screen.queryByText(text)).toBeNull()
+  })
+
+  it("a failed withdrawal's message goes once the link is renewed: its button is gone too", async () => {
+    stubFetch((url, init) => init?.method === "DELETE" ? json({ error: "x" }, 500) : json({ message: "Lien renouvelé." }))
+    render(<OrgPersonalPage token="tok" data={base} />)
+    fireEvent.click(screen.getByRole("button", { name: /Annuler le créneau Bar/ }))
+    fireEvent.click(confirmButton())
+    await screen.findByText(/^L'annulation n'a pas abouti/)
+    fireEvent.click(screen.getByRole("button", { name: "Renouveler mon lien" }))
+    await screen.findByText("Lien renouvelé.")
+    expect(screen.queryByText(/^L'annulation n'a pas abouti/)).toBeNull()
+  })
+
+  it("the highlighted card stops saying « Tu peux annuler » once the server refused", async () => {
+    stubFetch((url, init) => init?.method === "DELETE" ? json({ error: "x", code: "cancel_closed", reason: "deadline" }, 409) : json({}))
+    render(<OrgPersonalPage token="tok" data={{ ...base, registrations: [reg({ id: "r1", status: "active", date: "2031-05-02", title: "Fête", selfCancel: { allowed: true, deadline: "2031-05-01T08:00:00.000Z" } })] }} />)
+    expect(screen.getAllByText(/^Tu peux annuler toi-même/)).toHaveLength(2)
+    fireEvent.click(screen.getByRole("button", { name: /Annuler le créneau Bar/ }))
+    fireEvent.click(confirmButton())
+    await waitFor(() => expect(document.getElementById("org-cancel-closed-r1")).toHaveFocus())
+    expect(screen.queryByText(/^Tu peux annuler toi-même/)).toBeNull()
+  })
+
   it("does not duplicate ids when the next shift is already closed: the preview leaves the closed group to the list", () => {
     const closedNext: OrgPageData = {
       ...base,
