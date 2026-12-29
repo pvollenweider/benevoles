@@ -1,5 +1,6 @@
 {
   "hello": "Hello {firstName} !",
+  "bonjour": "Bonjour {firstName},",
   "helloComma": "Hello {firstName},",
   "shift": "{name}, {day}, {hours}",
   "rangeNextDay": "{range} (jusqu'au lendemain)",

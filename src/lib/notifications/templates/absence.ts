@@ -3,9 +3,9 @@
 
 import type { NotificationPayload } from "../types"
 import { clockTime } from "../../gantt-utils"
-import { escapeHtml } from "@/lib/html-escape"
 import { absenceDayWithYear } from "../../volunteer-absence-copy"
-import { btn, orgLinkInEmail, orgLinkScopeHtml, ORG_LINK_BUTTON_LABEL, teamName, wrap, type RenderedEmail } from "./shared"
+import { btn, wrap, type RenderedEmail } from "./shared"
+import { emailTexts } from "./texts"
 
 /** One date of the email: cancelled, or kept because its cancellation deadline has passed. */
 export type AbsenceEmailDate = { day: string; eventTitle: string; roleName: string; startTime: string; endTime: string }
@@ -26,13 +26,6 @@ export type AbsenceRecordedData = {
 const dateLine = (x: AbsenceEmailDate) =>
   `${absenceDayWithYear(x.day)}, ${clockTime(x.startTime)}–${clockTime(x.endTime)}, ${x.eventTitle}, ${x.roleName}`
 
-/** « du lundi 10 mars 2031 au mardi 15 avril 2031 », « le lundi 10 mars 2031 ». */
-export function absenceEmailRange(fromDay: string, untilDay: string): string {
-  return fromDay === untilDay
-    ? `le ${absenceDayWithYear(fromDay)}`
-    : `du ${absenceDayWithYear(fromDay)} au ${absenceDayWithYear(untilDay)}`
-}
-
 /**
  * An absence the organisation recorded for the person (#1923): one email for every event, in
  * place of the per-event withdrawal confirmations, so the person learns why the dates went and
@@ -40,51 +33,49 @@ export function absenceEmailRange(fromDay: string, untilDay: string): string {
  */
 export function renderAbsenceRecorded(p: NotificationPayload): RenderedEmail {
   const d = p.data as AbsenceRecordedData
-  const firstName = String(d.volunteerName ?? "").split(" ")[0]
-  const range = absenceEmailRange(d.fromDay, d.untilDay)
+  const { locale, say, own, team: teamOf, orgLink } = emailTexts(p)
+  const team = teamOf(d.organizationName)
+  const hello = say("emails.bonjour", { firstName: String(d.volunteerName ?? "").split(" ")[0] })
+  // « du lundi 10 mars 2031 au mardi 15 avril 2031 », « le lundi 10 mars 2031 ».
+  const range = d.fromDay === d.untilDay
+    ? say("volunteerEmails.absence.oneDay", { day: absenceDayWithYear(d.fromDay) })
+    : say("volunteerEmails.absence.range", { from: absenceDayWithYear(d.fromDay), until: absenceDayWithYear(d.untilDay) })
   const sort = (xs: AbsenceEmailDate[]) => [...(xs ?? [])].sort((a, b) => a.day.localeCompare(b.day) || a.startTime.localeCompare(b.startTime))
   const cancelled = sort(d.cancelled)
   const kept = sort(d.kept)
-  const org = orgLinkInEmail(d)
-  const lead = d.changed
-    ? `Les dates de ton absence ont été modifiées par ${teamName(d)} : désormais ${range}.`
-    : `Ton absence ${range} a été enregistrée par ${teamName(d)}.`
-  const cancelledTitle = cancelled.length === 0
-    ? "Tu n'avais aucune inscription à annuler sur ces dates."
-    : cancelled.length === 1 ? "Cette inscription a été annulée :" : `Ces ${cancelled.length} inscriptions ont été annulées :`
-  const keptTitle = kept.length === 1
-    ? `Celle-ci reste, son délai d'annulation est passé. Si tu ne peux pas venir, préviens ${teamName(d)} :`
-    : `Celles-ci restent, leur délai d'annulation est passé. Si tu ne peux pas venir, préviens ${teamName(d)} :`
-  const series = "Pendant ton absence, tes inscriptions à toutes les dates d'un créneau n'ajoutent pas de date ; elles reprennent seules après."
-  const wrong = `Une erreur ? Réponds à cet email pour prévenir ${teamName(d)}.`
-  const subject = `${d.changed ? "Absence modifiée" : "Absence enregistrée"} : ${d.organizationName}`
+  const org = orgLink(d)
+  const lead = say(d.changed ? "volunteerEmails.absence.leadChanged" : "volunteerEmails.absence.lead", { range, team })
+  const cancelledTitle = say("volunteerEmails.absence.cancelled", { count: cancelled.length })
+  const keptTitle = say("volunteerEmails.absence.kept", { count: kept.length, team })
+  const series = say("volunteerEmails.absence.series")
+  const wrong = say("volunteerEmails.absence.wrong", { team })
 
   const text = [
-    `Bonjour ${firstName},`,
+    hello.text,
     ``,
-    lead,
+    lead.text,
     ``,
-    cancelledTitle,
+    cancelledTitle.text,
     ...cancelled.map((x) => `- ${dateLine(x)}`),
-    ...(kept.length > 0 ? [``, keptTitle, ...kept.map((x) => `- ${dateLine(x)}`)] : []),
+    ...(kept.length > 0 ? [``, keptTitle.text, ...kept.map((x) => `- ${dateLine(x)}`)] : []),
     ``,
-    series,
-    ...(org ? [``, `${ORG_LINK_BUTTON_LABEL} :`, org.url, org.scope] : []),
+    series.text,
+    ...(org ? [``, say("volunteerEmails.absence.page").text, org.url, org.scope] : []),
     ``,
-    wrong,
+    wrong.text,
   ].join("\n")
 
-  const list = (xs: AbsenceEmailDate[]) => `<ul style="color:#333;padding-left:1.25em">${xs.map((x) => `<li style="margin:0.4em 0">${escapeHtml(dateLine(x))}</li>`).join("")}</ul>`
+  const list = (xs: AbsenceEmailDate[]) => `<ul style="color:#333;padding-left:1.25em">${xs.map((x) => `<li style="margin:0.4em 0">${own(dateLine(x)).html}</li>`).join("")}</ul>`
   const html = wrap(`
-    <h2 style="margin:0 0 0.5em">Bonjour ${escapeHtml(firstName)},</h2>
-    <p style="color:#333">${escapeHtml(lead)}</p>
-    <p style="color:#555">${escapeHtml(cancelledTitle)}</p>
+    <h2 style="margin:0 0 0.5em">${hello.html}</h2>
+    <p style="color:#333">${lead.html}</p>
+    <p style="color:#555">${cancelledTitle.html}</p>
     ${cancelled.length > 0 ? list(cancelled) : ""}
-    ${kept.length > 0 ? `<p style="color:#555">${escapeHtml(keptTitle)}</p>${list(kept)}` : ""}
-    <p style="color:#555;margin-top:1.25em">${escapeHtml(series)}</p>
-    ${org ? `<p style="margin-top:1.5em">${btn(org.url, ORG_LINK_BUTTON_LABEL)}</p>${orgLinkScopeHtml(org)}` : ""}
-    <p style="color:#555;margin-top:1.25em">${escapeHtml(wrong)}</p>
-  `, lead)
+    ${kept.length > 0 ? `<p style="color:#555">${keptTitle.html}</p>${list(kept)}` : ""}
+    <p style="color:#555;margin-top:1.25em">${series.html}</p>
+    ${org ? `<p style="margin-top:1.5em">${btn(org.url, say("emails.mySignups").html)}</p>${org.scopeHtml}` : ""}
+    <p style="color:#555;margin-top:1.25em">${wrong.html}</p>
+  `, lead.text, locale)
 
-  return { subject, html, text }
+  return { subject: say(d.changed ? "volunteerEmails.absence.subjectChanged" : "volunteerEmails.absence.subject", { organizationName: d.organizationName }).text, html, text }
 }

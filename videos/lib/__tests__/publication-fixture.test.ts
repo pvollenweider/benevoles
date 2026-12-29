@@ -12,9 +12,9 @@ import { isLateWithdrawal, selfCancelState, shiftStartsAt } from "../../../src/l
 import { availabilityDates } from "../../../src/lib/event-availability"
 import { renderWithdrawalAdminNotice } from "../../../src/lib/notifications/templates/administration"
 import { renderAvailabilityRequest } from "../../../src/lib/notifications/templates/availability"
+import volunteerEmails from "../../../messages/fr/volunteer-emails.json"
 import { renderRegistrationAddedByOrganizer } from "../../../src/lib/notifications/templates/registration"
 import type { NotificationPayload } from "../../../src/lib/notifications/types"
-import { AVAILABILITY_LINK_LABEL } from "../../../src/lib/event-availability-text"
 import { addDays } from "../../../src/lib/shift-series"
 import { planVolunteerWithdraw, withdrawCopy, withdrawalMessageLabel, WITHDRAWAL_MESSAGE_MAX } from "../../../src/lib/volunteer-withdraw"
 import { activePolicy, buildPolicy, evaluateWorkload, type DutyShift } from "../../../src/lib/workload-policy"
@@ -164,7 +164,7 @@ describe("assignment publication video fixture (scripts/seed-video-publication.t
     })))
     expect(request.subject).toBe(PB_EXPECTED.availabilitySubject)
     expect(request.text).toContain("Bonjour Emma,")
-    expect(AVAILABILITY_LINK_LABEL).toBe(PB_EXPECTED.availabilityButton)
+    expect(volunteerEmails.availability.button).toBe(PB_EXPECTED.availabilityButton)
     // No deadline: open, and the page says a correction cancels nothing since she holds a published mission.
     const until = correctionUntil(shifts.map((s) => ({ date: addDays(FIRST_DAY, s.day), startTime: s.start, endTime: s.end, status: "open" })), PR_TIME_ZONE)
     expect(answersEditable({ deadline: null, published: true, until, now: new Date(`${TODAY}T15:00:00Z`) })).toMatchObject({ open: true, published: true })

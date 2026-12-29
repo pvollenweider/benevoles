@@ -582,7 +582,7 @@ export function renderRegistrationLinkResend(p: NotificationPayload): RenderedEm
 /** The notice of a sign-up not recorded (AUTHZ-01): what, why, and the personal link if any. */
 function renderNotRecorded({ locale, say, own }: ReturnType<typeof emailTexts>, o: { firstName: string; eventTitle: string; reason: string; editUrl: string | null }): RenderedEmail {
   const event = { eventTitle: own(o.eventTitle) }
-  const hello = say("registrationEmails.notRecorded.hello", { firstName: o.firstName })
+  const hello = say("emails.bonjour", { firstName: o.firstName })
   const lead = say("registrationEmails.notRecorded.lead", { ...event, reason: own(o.reason) })
   const ifYou = say(o.editUrl ? "registrationEmails.notRecorded.ifYouLink" : "registrationEmails.notRecorded.ifYou")
   const ifNot = say("registrationEmails.notRecorded.ifNot")

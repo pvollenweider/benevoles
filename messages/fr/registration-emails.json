@@ -94,7 +94,6 @@
   },
   "notRecorded": {
     "subject": "Demande d'inscription non enregistrée — {eventTitle}",
-    "hello": "Bonjour {firstName},",
     "lead": "Une demande d'inscription à <strong>{eventTitle}</strong> a été faite avec ton adresse email. Elle n'a pas été enregistrée\u00a0: {reason}.",
     "ifYouLink": "Si c'était toi, utilise ton lien personnel pour consulter tes inscriptions et choisir d'autres créneaux\u00a0:",
     "ifYou": "Si c'était toi, choisis d'autres créneaux sur la page de l'événement.",

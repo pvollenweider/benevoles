@@ -17,7 +17,6 @@ export const AVAILABILITY_OPTION_HINT =
   "Chaque membre à qui vous le demandez reçoit un lien personnel pour indiquer, date par date, les heures où il est libre ou « pas disponible ». Les inscriptions restent ouvertes comme d'habitude ; vous seuls voyez les réponses."
 export const AVAILABILITY_NOT_ADOPTABLE = "Cette fonction bêta n'est pas disponible pour votre organisation."
 export const AVAILABILITY_PAGE_TITLE = "Disponibilités"
-export const AVAILABILITY_LINK_LABEL = "Indiquer mes disponibilités"
 
 /**
  * Whether a deadline typed in the event's zone (« 2026-11-10T20:00 ») is already past: saving it

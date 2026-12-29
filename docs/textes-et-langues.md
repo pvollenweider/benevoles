@@ -49,7 +49,7 @@ Dans l'ordre : langue imposée par l'organisation, choix de la personne, langues
 ## Reste à convertir dans les emails aux bénévoles
 
 - Le message ciblé (`targeted-message.ts`) : l'aperçu d'un modèle de message l'exécute dans le navigateur de l'organisateur, qui recevrait tout le catalogue. Produire d'abord cet aperçu côté serveur.
-- Demande de disponibilités, appel à remplaçants, absence enregistrée, lien vers toutes les inscriptions, échanges et inscriptions à toutes les dates.
+- Les inscriptions à toutes les dates (`series.ts`, `series-handover.ts`) : à convertir avec « Mes inscriptions », qui a les mêmes phrases (`registration-series-copy.ts`).
 
 ## Avant une deuxième langue
 

@@ -14,6 +14,7 @@ import frReplacementCall from "../../messages/fr/replacement-call.json"
 import frShiftDecline from "../../messages/fr/shift-decline.json"
 import frShiftInfo from "../../messages/fr/shift-info.json"
 import frSignupConfirmation from "../../messages/fr/signup-confirmation.json"
+import frVolunteerEmails from "../../messages/fr/volunteer-emails.json"
 import frWaitlistOffer from "../../messages/fr/waitlist-offer.json"
 import frWaitlistSteps from "../../messages/fr/waitlist-steps.json"
 import { PSEUDO_LOCALE, type AppLocale } from "./locales"
@@ -37,6 +38,7 @@ const fr = {
   shiftDecline: frShiftDecline,
   shiftInfo: frShiftInfo,
   signupConfirmation: frSignupConfirmation,
+  volunteerEmails: frVolunteerEmails,
   waitlistOffer: frWaitlistOffer,
   waitlistSteps: frWaitlistSteps,
 }
