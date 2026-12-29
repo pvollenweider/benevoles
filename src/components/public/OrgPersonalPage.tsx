@@ -7,6 +7,7 @@ import { TeamNameProvider } from "@/components/public/TeamNameContext"
 import { OUTSIDE_VOLUNTEERING_PERSON_NOTE } from "@/lib/outside-volunteering"
 import { Fragment, useLayoutEffect, useState } from "react"
 import Link from "next/link"
+import { useTranslations } from "next-intl"
 import OrgPageFooter from "@/components/OrgPageFooter"
 import CalendarSubscribeCard from "@/components/public/CalendarSubscribeCard"
 import AbsenceSection from "@/components/public/AbsenceSection"
@@ -14,8 +15,8 @@ import type { AbsenceLine } from "@/lib/volunteer-absence-copy"
 import { calendarCard, ORG_CALENDAR_CARD_DESCRIPTION, ORG_CALENDAR_RENEWED_NOTICE } from "@/lib/calendar-card-copy"
 import { fmtRange } from "@/lib/gantt-utils"
 import { dayLabelWithYear, spokenTimeRange } from "@/lib/spoken-time"
-import { withdrawCopy, withdrawDoneMessage, withdrawFailureMessage } from "@/lib/volunteer-withdraw"
-import { CANCEL_CONTACTS_INTRO, cancelClosedText, cancelUntilText, type SelfCancelReason } from "@/lib/cancel-deadline"
+import { cancelUntil, withdrawDoneText, withdrawFailureText, withdrawKind, type WithdrawFailure } from "@/lib/withdraw-texts"
+import type { SelfCancelReason } from "@/lib/cancel-deadline"
 import { offerDeadline } from "@/lib/waitlist-copy"
 import { announce } from "@/lib/announce"
 import { focusFirstAvailable, type FocusCandidate } from "@/lib/focus-return"
@@ -43,11 +44,6 @@ function dateLabel(date: string): string {
   return dayLabelWithYear(date.slice(0, 10))
 }
 
-/** The date in a sentence: « du vendredi 2 mai », with the year when it is not the current one. */
-function datePhrase(date: string): string {
-  return `du ${lowerFirst(dateLabel(date))}`
-}
-
 function timeLabel(reg: OrgPageRegistration): string {
   return fmtRange(reg.shift.startTime, reg.shift.endTime)
 }
@@ -72,6 +68,7 @@ function absenceLine(reg: OrgPageRegistration): AbsenceLine {
  * status region is screen-reader-only while a short visible answer takes the removed card's place.
  */
 export default function OrgPersonalPage({ token, data }: Props) {
+  const tWithdraw = useTranslations("withdrawal")
   const [registrations, setRegistrations] = useState(data.registrations)
   const [pendingId, setPendingId] = useState<string | null>(null)
   const [cancellingId, setCancellingId] = useState<string | null>(null)
@@ -123,7 +120,7 @@ export default function OrgPersonalPage({ token, data }: Props) {
     const after = all[index + 1]?.id
     const before = all[index - 1]?.id
     setCancellingId(reg.id)
-    let failure: { status?: number; network?: boolean; error?: string; reason?: SelfCancelReason } | null = null
+    let failure: WithdrawFailure | null = null
     try {
       const res = await fetch(`/api/public/mes-inscriptions/${encodeURIComponent(token)}`, {
         method: "DELETE",
@@ -142,18 +139,18 @@ export default function OrgPersonalPage({ token, data }: Props) {
 
     if (failure?.status === 409) {
       const reason: SelfCancelReason = failure.reason ?? "deadline"
-      const text = withdrawFailureMessage(failure)
+      const text = withdrawFailureText(failure, tWithdraw)
       setRefusals((prev) => ({ ...prev, [reg.id]: { text, reason } }))
       setFocusRequest({ candidates: [byId(closedId(reg.id)), byId("org-list-title"), byId("org-empty-title")], regionId: cardId(reg.id) })
       return
     }
     if (failure) {
-      announce(setStatusText, withdrawFailureMessage(failure))
+      announce(setStatusText, withdrawFailureText(failure, tWithdraw))
       setFocusRequest({ candidates: [byId(triggerId(reg.id)), byId(viewId(reg.id)), byId("org-list-title"), byId("org-empty-title")], regionId: cardId(reg.id) })
       return
     }
 
-    const text = withdrawDoneMessage(reg.status, { ...reg.shift, label: roleOf(reg) }, reg.event.title)
+    const text = withdrawDoneText(reg.status, { ...reg.shift, label: roleOf(reg) }, tWithdraw, reg.event.title)
     setRemovedNotice({ text, index })
     setRegistrations((rows) => rows.filter((r) => r.id !== reg.id))
     // The neighbours first (their cancel button, then their event link), recorded before the list
@@ -384,15 +381,16 @@ function ShiftSummary({
   onWithdraw?: () => void
 }) {
   const role = roleOf(reg)
-  const copy = withdrawCopy(reg.status, role)
+  const t = useTranslations("withdrawal")
+  const kind = withdrawKind(reg.status)
   const date = dateLabel(reg.shift.date)
   const spokenDate = lowerFirst(date)
   const time = spokenTime(reg)
   const timeVisible = timeLabel(reg)
-  const accessible = `${copy.ariaLabel}, ${spokenDate}, ${time}, pour ${reg.event.title}`
+  const withdrawn = { shift: role, day: spokenDate, time, event: reg.event.title }
   const closed = reg.selfCancel.allowed === false || !!refusal
   const closedReason: SelfCancelReason | null = refusal?.reason ?? (reg.selfCancel.allowed === false ? reg.selfCancel.reason : null)
-  const deadline = !closed && reg.selfCancel.allowed && reg.selfCancel.deadline ? cancelUntilText(new Date(reg.selfCancel.deadline), timeZone) : null
+  const deadline = !closed && reg.selfCancel.allowed && reg.selfCancel.deadline ? cancelUntil(new Date(reg.selfCancel.deadline), timeZone, t) : null
   const offer = reg.status === "offered" ? offerDeadline(reg.waitingExpiresAt, timeZone) : null
 
   const triggerElementId = `${triggerId(reg.id)}${idSuffix}`
@@ -427,14 +425,14 @@ function ShiftSummary({
               id={triggerElementId}
               type="button"
               onClick={onAsk}
-              aria-label={accessible}
+              aria-label={t(`${kind}.nameForEvent`, withdrawn)}
               aria-describedby={deadline ? untilElementId : undefined}
               aria-expanded={pending}
               aria-controls={pending ? confirmElementId : undefined}
               aria-disabled={cancelling || undefined}
               className="inline-flex items-center min-h-11 text-xs text-left text-red-700 border border-red-300 rounded-lg px-3 py-1.5 hover:bg-red-50 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
             >
-              {copy.button}
+              {t(`${kind}.button`)}
             </button>
           )}
           <a
@@ -449,13 +447,15 @@ function ShiftSummary({
 
       {closed && showClosed && (
         <div id={closedElementId} role="group" aria-labelledby={`${closedElementId}-title`} tabIndex={-1} className="mt-3 rounded-lg border border-gray-200 bg-gray-50 p-3 text-xs text-gray-800 focus:outline-none">
-          <p id={`${closedElementId}-title`} className="font-medium">{refusal?.text ?? cancelClosedText(reg.selfCancel.allowed === false ? reg.selfCancel.reason : "deadline")}</p>
+          <p id={`${closedElementId}-title`} className="font-medium">{refusal?.text ?? t(`closed.${reg.selfCancel.allowed === false ? reg.selfCancel.reason : "deadline"}`)}</p>
           {contactEmail && closedReason && closedReason !== "ended" && (
             <>
-              <p className="mt-1">{CANCEL_CONTACTS_INTRO}</p>
+              <p className="mt-1">{t("contacts.intro")}</p>
               <p className="mt-0.5">
-                Email :{" "}
-                <a href={`mailto:${contactEmail}`} className="font-medium text-blue-700 underline underline-offset-2 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{contactEmail}</a>
+                {t.rich("contacts.email", {
+                  text: contactEmail,
+                  value: (email) => <a href={`mailto:${contactEmail}`} className="font-medium text-blue-700 underline underline-offset-2 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{email}</a>,
+                })}
               </p>
             </>
           )}
@@ -471,9 +471,9 @@ function ShiftSummary({
           onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); onKeep?.() } }}
           className="mt-3 bg-red-50 border border-red-200 rounded-lg p-3 space-y-2"
         >
-          <p id={`org-confirm-title-${reg.id}${idSuffix}`} className="text-sm font-medium text-red-800">{copy.confirmTitle}</p>
+          <p id={`org-confirm-title-${reg.id}${idSuffix}`} className="text-sm font-medium text-red-800">{t(`${kind}.title`)}</p>
           <p id={`org-confirm-desc-${reg.id}${idSuffix}`} className="text-xs text-red-800">
-            {copy.confirmBefore}<strong>{role}</strong> {datePhrase(reg.shift.date)}, {time}, pour {reg.event.title}{copy.confirmAfter}
+            {t.rich(`${kind}.textForEvent`, { ...withdrawn, strong: (name) => <strong>{name}</strong> })}
           </p>
           <div className="flex gap-2 pt-1">
             <button
@@ -483,7 +483,7 @@ function ShiftSummary({
               aria-busy={cancelling || undefined}
               className="flex-1 inline-flex items-center justify-center min-h-11 bg-red-700 text-white rounded-lg py-1.5 text-xs font-medium hover:bg-red-800 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
             >
-              {copy.confirmButton}
+              {t(`${kind}.confirm`)}
             </button>
             <button
               id={keepElementId}
@@ -492,10 +492,10 @@ function ShiftSummary({
               aria-disabled={cancelling || undefined}
               className="flex-1 inline-flex items-center justify-center min-h-11 border border-gray-300 text-gray-700 rounded-lg py-1.5 text-xs font-medium hover:bg-gray-50 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
-              Non, garder
+              {t("keep")}
             </button>
           </div>
-          {cancelling && <p className="text-xs text-red-800">Envoi en cours…</p>}
+          {cancelling && <p className="text-xs text-red-800">{t("sending")}</p>}
         </div>
       )}
     </>

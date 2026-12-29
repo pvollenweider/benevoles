@@ -24,6 +24,7 @@ import frSignupSuccess from "../../messages/fr/signup-success.json"
 import frVolunteerEmails from "../../messages/fr/volunteer-emails.json"
 import frWaitlistOffer from "../../messages/fr/waitlist-offer.json"
 import frWaitlistSteps from "../../messages/fr/waitlist-steps.json"
+import frWithdrawal from "../../messages/fr/withdrawal.json"
 import { PSEUDO_LOCALE, type AppLocale } from "./locales"
 import { pseudoMessages } from "./pseudo"
 
@@ -55,6 +56,7 @@ const fr = {
   volunteerEmails: frVolunteerEmails,
   waitlistOffer: frWaitlistOffer,
   waitlistSteps: frWaitlistSteps,
+  withdrawal: frWithdrawal,
 }
 export type Messages = typeof fr
 

@@ -14,13 +14,14 @@ import { offerDeadline, WAITLIST_STEPS, waitlistLabel } from "@/lib/waitlist-cop
 import { fmtRange } from "@/lib/gantt-utils"
 import { useParams } from "next/navigation"
 import Link from "next/link"
+import { useTranslations } from "next-intl"
 import OrgPageFooter from "@/components/OrgPageFooter"
 import OrgUnavailableNotice from "@/components/public/OrgUnavailableNotice"
 import { isOrgUnavailable, orgUnavailableContact } from "@/lib/org-lifecycle"
 import PushSubscribeButton from "@/components/PushSubscribeButton"
 import ShiftInfoList from "@/components/ShiftInfoList"
 import AvailabilityForm from "@/components/AvailabilityForm"
-import { withdrawCopy, withdrawDoneMessage, withdrawFailureMessage } from "@/lib/volunteer-withdraw"
+import { cancelUntil, withdrawDoneText, withdrawFailureText, withdrawKind, type WithdrawFailure } from "@/lib/withdraw-texts"
 import WithdrawMessageField from "@/components/public/WithdrawMessageField"
 import { announce } from "@/lib/announce"
 import { writeStored } from "@/lib/device-storage"
@@ -42,7 +43,7 @@ import type { AnswersEditState } from "@/lib/answer-changes"
 import { MISSION_BRIEF_ID, MISSION_BRIEF_TITLE, nextConfirmedRegistration, type BriefEvent } from "@/lib/mission-brief"
 import { APP_TIME_ZONE } from "@/lib/time-zone"
 import { SIGN_UP_MORE_LABEL, bottomLink, emptyPageLink } from "@/lib/personal-page-links"
-import { CANCEL_CONTACTS_INTRO, cancelClosedText, cancelContacts, cancelUntilText, type SelfCancelReason } from "@/lib/cancel-deadline"
+import { cancelContacts, type SelfCancelReason } from "@/lib/cancel-deadline"
 import { isTokenShaped, requireTokenPath, tokenPath } from "@/lib/token-path"
 import MySeriesCard, { seriesStopTriggerId, seriesTitleId } from "@/components/public/MySeriesCard"
 import SeriesOfferPanel, { seriesPanelId } from "@/components/public/SeriesOfferPanel"
@@ -146,6 +147,7 @@ async function fetchRoster(token: string): Promise<RosterData | null> {
 export default function MyRegistrationPage() {
   const params = useParams()
   const token = params.token as string
+  const tWithdraw = useTranslations("withdrawal")
 
   const [data, setData] = useState<PageData | null>(null)
   // Not shaped like a token: no request, the page says the link is invalid straight away.
@@ -366,7 +368,7 @@ export default function MyRegistrationPage() {
     setCancelling(reg.editToken)
 
     // The page-level error is for the initial load only: a failed withdrawal keeps the page.
-    let failure: { status?: number; network?: boolean; error?: string; reason?: SelfCancelReason } | null = null
+    let failure: WithdrawFailure | null = null
     try {
       const res = await fetch(requireTokenPath("/api/public/registrations", reg.editToken), {
         method: "DELETE",
@@ -394,7 +396,7 @@ export default function MyRegistrationPage() {
     // the refusal and the contacts to tell, a group named by the refusal that takes focus, so the
     // refusal is read on focus and the contacts follow (no alert talking over it).
     if (failure?.status === 409) {
-      const refused = withdrawFailureMessage(failure)
+      const refused = withdrawFailureText(failure, tWithdraw)
       const reason: SelfCancelReason = failure.reason ?? "deadline"
       setData((d) => d ? { ...d, registrations: d.registrations.map((r) => r.id === reg.id ? { ...r, selfCancel: { allowed: false, reason, refused } } : r) } : d)
       setFocusRequest({ candidates: [byId(closedId(reg.id)), byId(LIST_TITLE_ID)], regionId: cardId(reg.id) })
@@ -402,7 +404,7 @@ export default function MyRegistrationPage() {
     }
 
     if (failure) {
-      const message = withdrawFailureMessage(failure)
+      const message = withdrawFailureText(failure, tWithdraw)
       // The alert is filled once focus is back on the trigger, so it is not cut off by the move.
       setFocusRequest({
         candidates: [byId(triggerId(reg.editToken)), byId(LIST_TITLE_ID)],
@@ -436,7 +438,7 @@ export default function MyRegistrationPage() {
       ].filter((c): c is () => HTMLElement | null => !!c),
       regionId: cardId(reg.id),
     })
-    announce(setStatusText, withdrawDoneMessage(reg.status, reg.shift))
+    announce(setStatusText, withdrawDoneText(reg.status, reg.shift, tWithdraw))
   }
 
   /**
@@ -447,7 +449,9 @@ export default function MyRegistrationPage() {
   function withdrawControls(reg: RegistrationItem, opts: { day?: string } = {}) {
     const isPending = pendingCancel?.editToken === reg.editToken
     // In a series card every date has the same label: the day names the one cancelled (#1921).
-    const copy = withdrawCopy(reg.status, opts.day ? `${reg.shift.label} du ${opts.day}` : reg.shift.label)
+    const kind = withdrawKind(reg.status)
+    const shift = reg.shift.label
+    const { day } = opts
     const busy = cancelling === reg.editToken
     const withdrawError = withdrawErrors[reg.id]
     const closed = reg.selfCancel?.allowed === false
@@ -460,14 +464,14 @@ export default function MyRegistrationPage() {
       id={triggerId(reg.editToken)}
       type="button"
       onClick={() => openConfirm(reg)}
-      aria-label={copy.ariaLabel}
+      aria-label={day ? tWithdraw(`${kind}.nameOnDay`, { shift, day }) : tWithdraw(`${kind}.name`, { shift })}
       aria-describedby={reg.selfCancel?.deadline ? `cancel-until-${reg.id}` : undefined}
       aria-expanded={isPending}
       aria-controls={isPending ? `cancel-${reg.id}` : undefined}
       aria-disabled={busy || undefined}
       className="text-xs text-red-700 border border-red-300 rounded-lg px-3 py-1.5 text-left sm:shrink-0 transition-colors hover:text-red-800 hover:bg-red-50 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
     >
-      {copy.button}
+      {tWithdraw(`${kind}.button`)}
     </button>
     )
     const panels = (
@@ -476,17 +480,20 @@ export default function MyRegistrationPage() {
         target after a refused withdrawal, never a control. */}
     {closed && (
       <div id={closedId(reg.id)} role="group" aria-labelledby={`${closedId(reg.id)}-title`} tabIndex={-1} className="mt-3 rounded-lg border border-gray-200 bg-gray-50 p-3 text-xs text-gray-800 focus:outline-none">
-        <p id={`${closedId(reg.id)}-title`} className="font-medium">{reg.selfCancel?.refused ?? cancelClosedText(reg.selfCancel?.reason ?? "deadline")}</p>
+        <p id={`${closedId(reg.id)}-title`} className="font-medium">{reg.selfCancel?.refused ?? tWithdraw(`closed.${reg.selfCancel?.reason ?? "deadline"}`)}</p>
         {contacts.length > 0 && (
           <>
-            <p className="mt-1">{CANCEL_CONTACTS_INTRO}</p>
+            <p className="mt-1">{tWithdraw("contacts.intro")}</p>
             <ul className="mt-1 space-y-0.5">
               {contacts.map((c) => (
                 <li key={c.label}>
-                  {c.label} :{" "}
-                  {c.href
-                    ? <a href={c.href} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{c.text}</a>
-                    : <span className="font-medium">{c.text}</span>}
+                  {tWithdraw.rich("contacts.line", {
+                    label: c.label,
+                    text: c.text,
+                    value: (text) => c.href
+                      ? <a href={c.href} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{text}</a>
+                      : <span className="font-medium">{text}</span>,
+                  })}
                 </li>
               ))}
             </ul>
@@ -510,9 +517,11 @@ export default function MyRegistrationPage() {
         onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); keep(reg) } }}
         className="mt-3 bg-red-50 border border-red-200 rounded-lg p-3 space-y-2"
       >
-        <p id={`cancel-title-${reg.id}`} className="text-sm font-medium text-red-800">{copy.confirmTitle}</p>
+        <p id={`cancel-title-${reg.id}`} className="text-sm font-medium text-red-800">{tWithdraw(`${kind}.title`)}</p>
         <p id={`cancel-desc-${reg.id}`} className="text-xs text-red-800">
-          {copy.confirmBefore}<strong>{opts.day ? `${reg.shift.label}, ${opts.day}` : reg.shift.label}</strong>{copy.confirmAfter}{opts.day ? " Seule cette date est annulée : la série continue." : ""}
+          {day
+            ? tWithdraw.rich(`${kind}.textOnDay`, { shift, day, strong: (name) => <strong>{name}</strong> })
+            : tWithdraw.rich(`${kind}.text`, { shift, strong: (name) => <strong>{name}</strong> })}
         </p>
         <WithdrawMessageField id={`cancel-message-${reg.id}`} value={withdrawMessage} onChange={setWithdrawMessage} disabled={busy} />
         <div className="flex gap-2 pt-1">
@@ -523,7 +532,7 @@ export default function MyRegistrationPage() {
             aria-busy={busy || undefined}
             className="flex-1 bg-red-700 text-white rounded-lg py-1.5 text-xs font-medium hover:bg-red-800 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
           >
-            {copy.confirmButton}
+            {tWithdraw(`${kind}.confirm`)}
           </button>
           <button
             id={`cancel-keep-${reg.id}`}
@@ -532,12 +541,12 @@ export default function MyRegistrationPage() {
             aria-disabled={busy || undefined}
             className="flex-1 border border-gray-200 text-gray-700 rounded-lg py-1.5 text-xs font-medium hover:bg-gray-50 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            Non, garder
+            {tWithdraw("keep")}
           </button>
         </div>
         {/* Visible only: opacity alone must not carry the busy state (DESIGN.md), and the
             result is announced once by the page status, so this is not a live region. */}
-        {busy && <p className="text-xs text-red-800">Envoi en cours…</p>}
+        {busy && <p className="text-xs text-red-800">{tWithdraw("sending")}</p>}
       </div>
     )}
       </>
@@ -688,7 +697,7 @@ export default function MyRegistrationPage() {
                     )}
                     {/* An earlier deadline still ahead (#946): said under a confirmed shift. */}
                     {!closed && reg.selfCancel?.deadline && (
-                      <p id={`cancel-until-${reg.id}`} className="text-xs text-gray-700 mt-1">{cancelUntilText(new Date(reg.selfCancel.deadline), data.timeZone ?? APP_TIME_ZONE)}</p>
+                      <p id={`cancel-until-${reg.id}`} className="text-xs text-gray-700 mt-1">{cancelUntil(new Date(reg.selfCancel.deadline), data.timeZone ?? APP_TIME_ZONE, tWithdraw)}</p>
                     )}
                     {reg.status === "requested" && (
                       <p className="text-xs text-amber-900 mt-1">Créneau sur validation : ta demande sera acceptée ou refusée, et tu recevras la réponse par email. La place t&apos;est réservée d&apos;ici là.</p>

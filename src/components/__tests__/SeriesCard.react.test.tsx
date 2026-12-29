@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, waitFor, cleanup, within } from "@testing-library/react"
+import { render, screen, fireEvent, waitFor, cleanup, within } from "@/i18n/testing-render"
 import SeriesOfferPanel from "@/components/public/SeriesOfferPanel"
 import MySeriesCard from "@/components/public/MySeriesCard"
 import SignupSeriesOption from "@/components/public/SignupSeriesOption"

@@ -1,0 +1,82 @@
+{
+  "keep": "Non, garder",
+  "understood": "J'ai compris",
+  "sending": "Envoi en cours…",
+  "active": {
+    "button": "Annuler",
+    "name": "Annuler le créneau {shift}",
+    "nameOnDay": "Annuler le créneau {shift} du {day}",
+    "nameForEvent": "Annuler le créneau {shift}, {day}, {time}, pour {event}",
+    "title": "Confirmer l'annulation ?",
+    "text": "Tu veux annuler le créneau <strong>{shift}</strong> ?",
+    "textOnDay": "Tu veux annuler le créneau <strong>{shift}, {day}</strong> ? Seule cette date est annulée : la série continue.",
+    "textForEvent": "Tu veux annuler le créneau <strong>{shift}</strong> du {day}, {time}, pour {event} ?",
+    "confirm": "Oui, annuler",
+    "done": "Créneau annulé : {shift}, {day}, de {start} à {end}.",
+    "doneForEvent": "Créneau annulé : {shift}, {day}, de {start} à {end}, pour {event}."
+  },
+  "requested": {
+    "button": "Retirer ma demande",
+    "name": "Retirer ma demande pour le créneau {shift}",
+    "nameOnDay": "Retirer ma demande pour le créneau {shift} du {day}",
+    "nameForEvent": "Retirer ma demande pour le créneau {shift}, {day}, {time}, pour {event}",
+    "title": "Retirer ta demande ?",
+    "text": "Tu retires ta demande pour le créneau <strong>{shift}</strong> : la place qui t'était réservée est libérée.",
+    "textOnDay": "Tu retires ta demande pour le créneau <strong>{shift}, {day}</strong> : la place qui t'était réservée est libérée. Seule cette date est annulée : la série continue.",
+    "textForEvent": "Tu retires ta demande pour le créneau <strong>{shift}</strong> du {day}, {time}, pour {event} : la place qui t'était réservée est libérée.",
+    "confirm": "Oui, retirer",
+    "done": "Demande retirée : {shift}, {day}, de {start} à {end}.",
+    "doneForEvent": "Demande retirée : {shift}, {day}, de {start} à {end}, pour {event}."
+  },
+  "waiting": {
+    "button": "Quitter la liste d'attente",
+    "name": "Quitter la liste d'attente du créneau {shift}",
+    "nameOnDay": "Quitter la liste d'attente du créneau {shift} du {day}",
+    "nameForEvent": "Quitter la liste d'attente du créneau {shift}, {day}, {time}, pour {event}",
+    "title": "Quitter la liste d'attente ?",
+    "text": "Tu ne recevras plus de message si une place se libère sur le créneau <strong>{shift}</strong>.",
+    "textOnDay": "Tu ne recevras plus de message si une place se libère sur le créneau <strong>{shift}, {day}</strong>. Seule cette date est annulée : la série continue.",
+    "textForEvent": "Tu ne recevras plus de message si une place se libère sur le créneau <strong>{shift}</strong> du {day}, {time}, pour {event}.",
+    "confirm": "Oui, quitter",
+    "done": "Tu as quitté la liste d'attente : {shift}, {day}, de {start} à {end}.",
+    "doneForEvent": "Tu as quitté la liste d'attente : {shift}, {day}, de {start} à {end}, pour {event}."
+  },
+  "offered": {
+    "button": "Refuser la place",
+    "name": "Refuser la place proposée sur le créneau {shift}",
+    "nameOnDay": "Refuser la place proposée sur le créneau {shift} du {day}",
+    "nameForEvent": "Refuser la place proposée sur le créneau {shift}, {day}, {time}, pour {event}",
+    "title": "Refuser la place ?",
+    "text": "La place proposée sur le créneau <strong>{shift}</strong> passe à la personne suivante, et tu quittes la liste d'attente.",
+    "textOnDay": "La place proposée sur le créneau <strong>{shift}, {day}</strong> passe à la personne suivante, et tu quittes la liste d'attente. Seule cette date est annulée : la série continue.",
+    "textForEvent": "La place proposée sur le créneau <strong>{shift}</strong> du {day}, {time}, pour {event} passe à la personne suivante, et tu quittes la liste d'attente.",
+    "confirm": "Oui, refuser",
+    "done": "Place refusée : {shift}, {day}, de {start} à {end}. Elle passe à la personne suivante.",
+    "doneForEvent": "Place refusée : {shift}, {day}, de {start} à {end}, pour {event}. Elle passe à la personne suivante."
+  },
+  "message": {
+    "label": "Un mot pour {team} ? (facultatif)",
+    "hint": "Vu par {team} et les responsables du poste. Pas besoin de te justifier. {length}/{max} caractères."
+  },
+  "until": "Tu peux annuler toi-même jusqu'au {day} à {time}.",
+  "closed": {
+    "ended": "Ce créneau est terminé.",
+    "started": "Ce créneau a commencé : il ne peut plus être annulé en ligne.",
+    "deadline": "Le délai pour annuler toi-même ce créneau est passé."
+  },
+  "contacts": {
+    "intro": "Si tu ne peux pas venir, préviens directement :",
+    "line": "{label} : <value>{text}</value>",
+    "email": "Email : <value>{text}</value>"
+  },
+  "failure": {
+    "network": "La connexion a échoué : l'annulation n'a peut-être pas été enregistrée. Recharge la page pour vérifier.",
+    "notFound": "Ce créneau était déjà annulé ou n'existe plus. Recharge la page pour voir tes inscriptions à jour.",
+    "tooMany": "Trop de tentatives : rien n'a été annulé. Réessaie dans une heure.",
+    "other": "L'annulation n'a pas abouti : rien n'a été annulé. Réessaie dans un moment.",
+    "closed": "Ce créneau ne peut plus être annulé en ligne : rien n'a été annulé. Préviens directement l'équipe.",
+    "ended": "Ce créneau est terminé : rien n'a été annulé.",
+    "started": "Ce créneau a déjà commencé : rien n'a été annulé. Préviens directement l'équipe ou le responsable du poste.",
+    "deadline": "Le délai pour annuler toi-même ce créneau est passé : rien n'a été annulé. Préviens directement l'équipe ou le responsable du poste."
+  }
+}

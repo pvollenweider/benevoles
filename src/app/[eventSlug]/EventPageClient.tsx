@@ -53,7 +53,7 @@ import { spokenShift } from "@/lib/spoken-time"
 import { announce } from "@/lib/announce"
 import { forgetRememberedContact, loadRememberedContact, saveRememberedContact } from "@/lib/remembered-contact"
 import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/focus-return"
-import { withdrawCopy, withdrawDoneMessage, withdrawFailureMessage } from "@/lib/volunteer-withdraw"
+import { withdrawDoneText, withdrawFailureText, type WithdrawFailure } from "@/lib/withdraw-texts"
 import ModalShell from "@/components/admin/ModalShell"
 import WithdrawDialog from "@/components/public/WithdrawDialog"
 import DeclineInvite from "@/components/public/DeclineInvite"
@@ -237,6 +237,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   const tForm = useTranslations("signupForm")
   const tFields = useTranslations("signupFields")
   const tErrors = useTranslations("signupErrors")
+  const tWithdraw = useTranslations("withdrawal")
   const optional = (text: React.ReactNode) => <span className="text-gray-500 font-normal">{text}</span>
   const footerTexts = useMessages().footer
   const hidden = (text: React.ReactNode) => <span className="sr-only">{text}</span>
@@ -1035,7 +1036,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     withdrawingRef.current = true
     setWithdrawing(true)
     setWithdrawError(null)
-    let failure: { status?: number; network?: boolean; error?: string } | null = null
+    let failure: WithdrawFailure | null = null
     const url = tokenPath("/api/public/registrations", pending.token)
     try {
       // Not a token (never from the server): nothing to cancel, said like an unknown link.
@@ -1048,7 +1049,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
       else if (!res.ok) {
         // Too late to cancel online (#946): the server says why, in words for the volunteer.
         const body = res.status === 409 ? await res.json().catch(() => null) : null
-        failure = { status: res.status, error: typeof body?.error === "string" ? body.error : undefined }
+        failure = { status: res.status, error: typeof body?.error === "string" ? body.error : undefined, reason: body?.reason }
       }
     } catch {
       failure = { network: true }
@@ -1058,7 +1059,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
 
     if (failure) {
       if (failure.status === 409) setMyRegistrations((prev) => prev.map((r) => (r.token === pending.token ? { ...r, cancellable: false } : r)))
-      setWithdrawError(withdrawFailureMessage(failure))
+      setWithdrawError(withdrawFailureText(failure, tWithdraw))
       // Already there after a keyboard press; WebKit leaves a tapped button unfocused. Refused for
       // good (#946): the confirm button goes, focus on « J'ai compris ».
       setFocusRequest({ candidates: [() => (failure?.status === 409 ? withdrawKeepRef.current : withdrawConfirmRef.current)] })
@@ -1079,7 +1080,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     setMyRegistrations((prev) => prev.filter((r) => r.token !== pending.token))
     setSelectedShifts((prev) => { const next = new Set(prev); next.delete(pending.shiftId); return next })
     setPendingCancel(null)
-    if (shift) announce(setActionNotice, withdrawDoneMessage(pending.status, { ...shift, label: pending.label }))
+    if (shift) announce(setActionNotice, withdrawDoneText(pending.status, { ...shift, label: pending.label }, tWithdraw))
     setFocusRequest({
       candidates: [
         () => {
@@ -1927,7 +1928,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
 
       {pendingCancel && (
         <WithdrawDialog
-          copy={withdrawCopy(pendingCancel.status, pendingCancel.label)}
+          status={pendingCancel.status}
           label={pendingCancel.label}
           busy={withdrawing}
           error={withdrawError}

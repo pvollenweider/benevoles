@@ -3,10 +3,9 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, waitFor, cleanup, within } from "@testing-library/react"
+import { render, screen, fireEvent, waitFor, cleanup, within } from "@/i18n/testing-render"
 
 import OrgPersonalPage from "@/components/public/OrgPersonalPage"
-import { CANCEL_CONTACTS_INTRO } from "@/lib/cancel-deadline"
 import { CALENDAR_COPIED, ORG_CALENDAR_CARD_DESCRIPTION, ORG_CALENDAR_RENEWED_NOTICE } from "@/lib/calendar-card-copy"
 import type { OrgPageData, OrgPageRegistration } from "@/lib/org-personal-page"
 
@@ -152,11 +151,11 @@ describe("OrgPersonalPage", () => {
   })
 
   it("shows a refusal in place, focuses its group after the 409, and keeps the shift", async () => {
-    stubFetch((url, init) => init?.method === "DELETE" ? json({ error: "Le délai est passé.", reason: "deadline" }, 409) : json({}))
+    stubFetch((url, init) => init?.method === "DELETE" ? json({ error: "x", code: "cancel_closed", reason: "deadline" }, 409) : json({}))
     render(<OrgPersonalPage token="tok" data={base} />)
     fireEvent.click(screen.getByRole("button", { name: /Annuler le créneau Bar/ }))
     fireEvent.click(confirmButton())
-    await waitFor(() => expect(screen.getByText("Le délai est passé.")).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText(/^Le délai pour annuler toi-même ce créneau est passé : rien n'a été annulé\./)).toBeInTheDocument())
     await waitFor(() => expect(document.getElementById("org-cancel-closed-r1")).toHaveFocus())
     expect(screen.getAllByText("Confirmé").length).toBeGreaterThan(0)
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
@@ -171,7 +170,7 @@ describe("OrgPersonalPage", () => {
     expect(document.querySelectorAll("#org-cancel-closed-r1")).toHaveLength(1)
     expect(document.querySelectorAll("#org-view-r1")).toHaveLength(1)
     expect(document.querySelectorAll("#org-view-r1-next")).toHaveLength(1)
-    expect(screen.getByText(CANCEL_CONTACTS_INTRO)).toBeInTheDocument()
+    expect(screen.getByText("Si tu ne peux pas venir, préviens directement :")).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "contact@example.ch" })).toHaveAttribute("href", "mailto:contact@example.ch")
   })
 
