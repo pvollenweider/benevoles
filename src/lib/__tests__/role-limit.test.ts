@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { roleLimitAdminMessage, roleLimitBreaches, roleLimitMessage, roleLimitSelectionMessage, roleLimits } from "../role-limit"
+import { roleLimitAdminMessage, roleLimitBreaches, roleLimitMessage, roleLimits } from "../role-limit"
 
 const loge = (max: number | null = 2) => ({ roleName: "Loge", maxPerVolunteer: max })
 const bar = { roleName: "Bar", maxPerVolunteer: null }
@@ -33,7 +33,6 @@ describe("messages", () => {
     expect(roleLimitMessage({ roleName: "Loge", max: 2, held: 0, asked: 3 })).toBe("Au plus 2 créneaux « Loge » par personne : tu en as choisi 3, retires-en 1.")
     expect(roleLimitMessage({ roleName: "Loge", max: 2, held: 1, asked: 2 })).toBe("Au plus 2 créneaux « Loge » par personne : tu en as déjà 1, tu peux en ajouter 1.")
     expect(roleLimitMessage({ roleName: "Loge", max: 1, held: 1, asked: 1 })).toBe("Tu as déjà 1 créneau « Loge », le maximum pour ce poste.")
-    expect(roleLimitSelectionMessage({ roleName: "Loge", max: 2, held: 2, asked: 1 })).toBe("Au plus 2 créneaux « Loge » par personne : ce créneau n'est pas ajouté.")
     expect(roleLimitAdminMessage({ roleName: "Loge", max: 2, held: 2, asked: 1 }, "Alice Martin")).toBe("Alice Martin a déjà 2 créneaux « Loge », pour un maximum de 2 par personne.")
   })
 })

@@ -139,27 +139,6 @@ export function shiftsForGroup<S extends FilterableShift>(shifts: S[], filter: G
   return shifts.filter((s) => keep.has(s.id) || (roles.has(s.roleName) && !(filter.hideFull && s.status === "full")))
 }
 
-/** The visible line of a filtered page, e.g. « Lien de l'Amicale des pompiers : seuls ses postes sont affichés. » */
-export function groupFilterLine(name: string, roleCount: number): string {
-  return roleCount > 1
-    ? `Lien « ${name} » : seuls ses ${roleCount} postes sont affichés.`
-    : `Lien « ${name} » : seul son poste est affiché.`
-}
-
-/** Said when the filter can't apply: a short notice, never an error page. */
-export function groupFilterNotice(filter: GroupFilter): string | null {
-  if (filter.kind === "unknown") return "Ce lien de groupe n'existe plus : tous les postes de l'événement sont affichés."
-  if (filter.kind === "empty") return `Les postes du lien « ${filter.name} » ne sont plus au planning : tous les postes de l'événement sont affichés.`
-  return null
-}
-
-/**
- * Announced after « Voir tous les postes » or « Revenir aux postes du lien ». No count: past days
- * and the month view of long events make any total differ from what is on screen.
- */
-export function groupToggleAnnouncement(showAll: boolean, name: string): string {
-  return showAll ? "Tous les postes de l'événement sont affichés." : `Seuls les postes du lien « ${name} » sont affichés.`
-}
 
 /** Sign-ups a link brought: live registrations and distinct people. */
 export function groupLinkStats(registrations: { groupLinkId: string | null; volunteerId: string }[]): Map<string, { registrations: number; people: number }> {

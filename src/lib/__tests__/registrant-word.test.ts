@@ -6,7 +6,7 @@ import { dataConsentText, lookingFor, orgHomeTitle, registrantForms, registrantW
 import { REGISTRANT_WORDS } from "../statuses"
 import { textsOf } from "@/i18n/testing"
 import { rosterSentence } from "../shift-roster-sentence"
-import { rosterAnonymousLabel, rosterMinorText, rosterOthersText, rosterSwitchExplain } from "../shift-roster-text"
+import { rosterAnonymousLabel, rosterMinorText, rosterOthersText } from "../shift-roster-text"
 import { eventShareDescription, orgHomeDescription } from "../event-share"
 import { embedFrameTitle, embedSnippet } from "../embed"
 import { swapsOffersTitle } from "../shift-swap-text"
@@ -24,7 +24,7 @@ const event = { title: "Fête", description: null, startDate: new Date("2026-06-
 /** Every sentence that follows the word. */
 const everySentence = (word: "benevole" | "membre") => [
   registrantForms(word).one, registrantForms(word).many, orgHomeTitle(word), dataConsentText(word), lookingFor(word), wantedOn(word, "le 1 juin"),
-  rosterAnonymousLabel(word), rosterMinorText(word), rosterSwitchExplain(word),
+  rosterAnonymousLabel(word), rosterMinorText(word), textsOf("eventPage")("roster.explain", { word }),
   rosterOthersText(1, false, word), rosterOthersText(3, true, word), rosterSentence({ names: ["Aline M."], othersCount: 2 }, "printed", false, word, textsOf("eventSchedule")),
   eventShareDescription({ ...event, registrantWord: word }), eventShareDescription({ ...event, description: "Une belle fête.", registrantWord: word }), orgHomeDescription("Le Club", word),
   embedFrameTitle("Fête", word), embedSnippet({ url: "https://x.test/fete", eventTitle: "Fête", frameId: "f", word }),

@@ -1,0 +1,80 @@
+{
+  "loading": "Chargement…",
+  "notFound": "Événement introuvable.",
+  "newTab": "(ouvre dans un nouvel onglet)",
+  "header": {
+    "back": "Retour",
+    "session": "<hidden>Session ouverte au nom de </hidden>{name}",
+    "quitSession": "Quitter la session",
+    "meetingPoint": "Point de rendez-vous",
+    "map": "Voir sur la carte<hidden> (OpenStreetMap, ouvre dans un nouvel onglet)</hidden>",
+    "pages": "Pages de l'événement"
+  },
+  "window": {
+    "notYet": "Les inscriptions ouvrent le {moment}. Le planning est déjà consultable.",
+    "ended": "Les inscriptions sont terminées. Si tu as déjà des créneaux, ton lien personnel reste valable.",
+    "closed": "Les inscriptions sont fermées pour le moment. Si tu as déjà des créneaux, ton lien personnel reste valable.",
+    "notPublished": "Cet événement n'accepte pas d'inscription.",
+    "until": "Inscriptions ouvertes jusqu'au {moment}.",
+    "rolling": "Les créneaux ouvrent {weeks, plural, one {# semaine} other {# semaines}} à l'avance : les suivants, à partir du {day}, s'ouvriront au fil des jours."
+  },
+  "reservedRoles": "Les postes marqués « {reserved} » sont réservés à certains membres. Si tu en fais partie, inscris-toi avec le lien personnel reçu par email.",
+  "closeError": "Fermer le message d'erreur",
+  "overlapAllowed": "Ce créneau est en même temps que « {shift} ». C'est autorisé.",
+  "roleLimit": "Au plus {max, plural, one {# créneau} other {# créneaux}} « {role} » par personne : ce créneau n'est pas ajouté.",
+  "shared": {
+    "heading": "On cherche du monde sur ce créneau.",
+    "afterClose": "Les inscriptions de l'événement sont fermées, mais ce créneau reste ouvert tant qu'il reste une place et qu'il n'a pas commencé.",
+    "unavailable": "Ce créneau est complet ou déjà commencé. Voici les autres créneaux de l'événement."
+  },
+  "proposed": {
+    "offer": "On te propose ce créneau : {shift}.",
+    "waitlist": "Plus de place libre sur ce créneau : {shift}. Tu peux rejoindre sa liste d'attente.",
+    "selected": "Créneau choisi : {shift}. Continue pour confirmer ton inscription.",
+    "selected_waitlist": "Liste d'attente choisie : {shift}. Continue pour confirmer ton inscription sur la liste d'attente.",
+    "held": "Tu es déjà inscrit·e sur ce créneau : {shift}.",
+    "unavailable": "Le créneau proposé n'est plus disponible. D'autres créneaux sont peut-être encore ouverts ci-dessous.",
+    "take": "Je prends ce créneau",
+    "join": "Rejoindre la liste d'attente"
+  },
+  "group": {
+    "line": "{count, plural, one {Lien « {name} » : seul son poste est affiché.} other {Lien « {name} » : seuls ses # postes sont affichés.}}",
+    "all": "Tous les postes de l'événement sont affichés.",
+    "only": "Seuls les postes du lien « {name} » sont affichés.",
+    "backToGroup": "Revenir aux postes de « {name} »",
+    "showAll": "Voir tous les postes",
+    "unknown": "Ce lien de groupe n'existe plus : tous les postes de l'événement sont affichés.",
+    "empty": "Les postes du lien « {name} » ne sont plus au planning : tous les postes de l'événement sont affichés."
+  },
+  "view": {
+    "label": "Affichage des créneaux",
+    "frise": "Frise",
+    "liste": "Liste",
+    "rotate": "Pour voir la journée en frise, tourne le téléphone ou touche « {frise} ».",
+    "scroll": "Fais défiler pour voir toutes les plages",
+    "guide": "Comment lire le planning et choisir tes créneaux : <link>En savoir plus <hidden>sur la lecture du planning (ouvre dans un nouvel onglet)</hidden></link>"
+  },
+  "roster": {
+    "switch": "Voir qui est inscrit",
+    "explain": "{word, select, membre {Prénom et initiale des personnes inscrites qui ont accepté de les montrer ; les autres sont comptées, sans leur nom.} other {Prénom et initiale des bénévoles confirmés qui l'ont accepté ; les autres sont comptés, sans leur nom.}}",
+    "loading": "Chargement…",
+    "loaded": "Les inscrits sont affichés sur les créneaux.",
+    "failed": "Impossible d'afficher qui est inscrit pour l'instant. Désactive puis réactive « {switch} » pour réessayer.",
+    "unavailable": "Qui est inscrit n'est pas disponible pour cet événement."
+  },
+  "monthShown": "{month} : {count, plural, one {# date affichée} other {# dates affichées}}.",
+  "noDate": "Plus aucune date à venir.",
+  "noShift": {
+    "ended": "Tous les créneaux sont terminés.",
+    "full": "Tous les créneaux sont complets.",
+    "groupEnded": "Tous les créneaux de ces postes sont terminés.",
+    "groupFull": "Tous les créneaux de ces postes sont complets.",
+    "thanks": "Merci pour ton intérêt !"
+  },
+  "chosenShifts": "Créneaux sélectionnés",
+  "continue": "{count, plural, one {Continuer (# nouveau créneau)} other {Continuer (# nouveaux créneaux)}}",
+  "lostLink": {
+    "summary": "J'ai perdu mon lien personnel",
+    "guide": "En savoir plus <hidden>sur le lien personnel perdu (ouvre dans un nouvel onglet)</hidden>"
+  }
+}

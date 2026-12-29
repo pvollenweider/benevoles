@@ -11,7 +11,7 @@ vi.mock("next/navigation", () => ({
 }))
 
 import EventPageClient, { type EventData } from "@/app/[eventSlug]/EventPageClient"
-import { SHIFT_SHARE_AFTER_CLOSE_HINT, SHIFT_SHARE_HEADING, SHIFT_SHARE_UNAVAILABLE_NOTICE } from "@/lib/shift-share-links"
+import texts from "../../../messages/fr/event-page.json"
 
 // Public page opened with a shift share link (#1386): one shift while it is bookable, the whole
 // event with a short notice once it is not, and nothing revealed for an unknown code.
@@ -36,7 +36,7 @@ afterEach(() => { cleanup(); localStorage.clear() })
 describe("EventPageClient — shift share link (#1386)", () => {
   it("shows only the link's shift, with a line saying this is the shift the organisation needs", () => {
     renderPage({ kind: "bookable", code: "abcd2345", shiftId: "s1" })
-    expect(screen.getByText(SHIFT_SHARE_HEADING)).toBeInTheDocument()
+    expect(screen.getByText(texts.shared.heading)).toBeInTheDocument()
     expect(screen.queryByText("Cuisine")).toBeNull()
     expect(screen.getByRole("button", { name: /Bar/ })).toBeInTheDocument()
   })
@@ -50,19 +50,19 @@ describe("EventPageClient — shift share link (#1386)", () => {
         shiftShare={{ kind: "bookable", code: "abcd2345", shiftId: "s1" }}
       />,
     )
-    expect(screen.getByText(SHIFT_SHARE_AFTER_CLOSE_HINT)).toBeInTheDocument()
+    expect(screen.getByText(texts.shared.afterClose)).toBeInTheDocument()
   })
 
   it("shows the whole event with one notice when the shift is no longer bookable", () => {
     renderPage({ kind: "unavailable" })
-    expect(screen.getByText(SHIFT_SHARE_UNAVAILABLE_NOTICE)).toBeInTheDocument()
+    expect(screen.getByText(texts.shared.unavailable)).toBeInTheDocument()
     expect(screen.getByRole("button", { name: /Cuisine/ })).toBeInTheDocument()
   })
 
   it("shows the page normally for an unknown code (no notice, whole event)", () => {
     renderPage({ kind: "none" })
-    expect(screen.queryByText(SHIFT_SHARE_UNAVAILABLE_NOTICE)).toBeNull()
-    expect(screen.queryByText(SHIFT_SHARE_HEADING)).toBeNull()
+    expect(screen.queryByText(texts.shared.unavailable)).toBeNull()
+    expect(screen.queryByText(texts.shared.heading)).toBeNull()
     expect(screen.getByRole("button", { name: /Cuisine/ })).toBeInTheDocument()
   })
 })

@@ -3641,10 +3641,6 @@ exports[`shift roster characterization (#1068) > exports the same names and the 
   "ROSTER_SETTING_HINT",
   "ROSTER_SETTING_LABEL",
   "ROSTER_SETTING_LINK",
-  "ROSTER_SWITCH_FAILURE",
-  "ROSTER_SWITCH_LABEL",
-  "ROSTER_SWITCH_LOADED",
-  "ROSTER_SWITCH_UNAVAILABLE",
   "ROSTER_UNCHANGED_TEXT",
   "ROSTER_VISIBILITY_LEAD",
   "ROSTER_VISIBILITY_TITLE",
@@ -3668,7 +3664,6 @@ exports[`shift roster characterization (#1068) > exports the same names and the 
   "rosterOthersText",
   "rosterSentence",
   "rosterSpokenName",
-  "rosterSwitchExplain",
   "rosterVisibleName",
   "savedVisibility",
   "signupNoticeVersion",
@@ -3703,10 +3698,6 @@ exports[`shift roster characterization (#1068) > exports the same names and the 
   "ROSTER_SETTING_HINT": "Les bénévoles confirmés et les membres invités voient le prénom et l'initiale de ceux qui l'acceptent.",
   "ROSTER_SETTING_LABEL": "Montrer aux bénévoles qui est inscrit",
   "ROSTER_SETTING_LINK": "Modifier le paramètre « Qui est inscrit »",
-  "ROSTER_SWITCH_FAILURE": "Impossible d'afficher qui est inscrit pour l'instant. Désactive puis réactive « Voir qui est inscrit » pour réessayer.",
-  "ROSTER_SWITCH_LABEL": "Voir qui est inscrit",
-  "ROSTER_SWITCH_LOADED": "Les inscrits sont affichés sur les créneaux.",
-  "ROSTER_SWITCH_UNAVAILABLE": "Qui est inscrit n'est pas disponible pour cet événement.",
   "ROSTER_UNCHANGED_TEXT": "C'est déjà ton choix.",
   "ROSTER_VISIBILITY_LEAD": "Sur le planning, les autres me voient comme :",
   "ROSTER_VISIBILITY_TITLE": "Visibilité",
@@ -3715,7 +3706,7 @@ exports[`shift roster characterization (#1068) > exports the same names and the 
 }
 `;
 
-exports[`shift roster characterization (#1068) > exports the same names and the same texts and numbers 3`] = `"44e2f3998cb531cb3d2504427d33878ecd5e8441381e5c361b453be50f13532e"`;
+exports[`shift roster characterization (#1068) > exports the same names and the same texts and numbers 3`] = `"0c429c9fbcffa15b33a2a6a572ca7e900b4f0790c6d97d3d2f471ff221dac37b"`;
 
 exports[`shift roster characterization (#1068) > minors, the sign-up box, the roster's opening and who may look 1`] = `
 {

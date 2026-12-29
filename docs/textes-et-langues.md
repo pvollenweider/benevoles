@@ -51,7 +51,11 @@ Dans l'ordre : langue imposée par l'organisation, choix de la personne, langues
 Convertie par parties ; son chemin ne rejoint `TRANSLATED_PATHS` qu'avec la dernière, pour ne jamais mélanger deux langues.
 
 - Fait : la frise, la liste, le choix du mois, les créneaux choisis (`event-schedule.json`). La page et l'aperçu de l'organisateur donnent ces textes.
-- Reste : les messages autour du programme et `ShiftInfoList` (« Lieu », « À savoir »), puis le formulaire d'inscription.
+- Fait : l'en-tête et les messages autour du programme (`event-page.json`, choisis dans `src/lib/event-page-texts.ts`).
+- Reste : le formulaire d'inscription, puis avec « Mes inscriptions » les éléments partagés (`ShiftInfoList`, la demande de lien perdu, l'annulation, « Je ne suis pas disponible », le message d'une page qui n'a pas démarré).
+- L'aperçu de l'organisateur (« vous ») passera avec les écrans des organisateurs, dans un fichier à part.
+- Les raisons d'inscriptions fermées sont aussi dans `closedMessage` (`src/lib/registration-window.ts`), pour le refus de l'API : un test vérifie que les deux disent la même chose.
+- Une phrase qui cite un bouton (« Frise », « Voir qui est inscrit », « Réservé ») reçoit son libellé en variable : une traduction ne peut pas les séparer.
 - Le mot affiché sur un créneau (« Complet », « Réservé ») et le nom lu par les lecteurs d'écran viennent de la même clé (`word.*`) : une traduction ne peut pas les séparer.
 - Dans un test, `render` de `src/i18n/testing-render.tsx` met le catalogue français autour du composant.
 
