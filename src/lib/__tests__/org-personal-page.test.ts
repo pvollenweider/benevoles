@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest"
-import { buildOrgPageData, orgCancelContactEmail, ORG_SCOPE_SENTENCE, orgRegistrationStatusLabel, type OrgPageRegistrationInput } from "../org-personal-page"
+import { orgStatusText } from "../registration-state-texts"
+import { textsOf } from "@/i18n/testing"
+import { buildOrgPageData, orgCancelContactEmail, type OrgPageRegistrationInput } from "../org-personal-page"
 
 const TZ = "Europe/Zurich"
 const NOW = new Date("2031-05-01T08:00:00Z") // 10:00 in Zurich
@@ -55,13 +57,17 @@ describe("orgCancelContactEmail", () => {
   })
 })
 
-describe("orgRegistrationStatusLabel", () => {
+describe("orgStatusText", () => {
+  const t = textsOf("orgPage")
+  it("says the same state inside a line of the absence preview", () => {
+    for (const r of [{ status: "waiting", waitingPosition: 2 }, { status: "waiting", waitingPosition: null }, { status: "offered", waitingPosition: null }, { status: "requested", waitingPosition: null }]) expect(orgStatusText(r, t, true)).toBe(orgStatusText(r, t).toLowerCase())
+  })
   it("names only the states a registration can have", () => {
-    expect(orgRegistrationStatusLabel("active")).toBe("Confirmé")
-    expect(orgRegistrationStatusLabel("waiting", 2)).toBe("Liste d'attente, position 2")
-    expect(orgRegistrationStatusLabel("waiting")).toBe("Liste d'attente")
-    expect(orgRegistrationStatusLabel("offered")).toBe("Place proposée")
-    expect(orgRegistrationStatusLabel("requested")).toBe("Demande en attente de validation")
+    expect(orgStatusText({ status: "active", waitingPosition: null }, t)).toBe("Confirmé")
+    expect(orgStatusText({ status: "waiting", waitingPosition: 2 }, t)).toBe("Liste d'attente, position 2")
+    expect(orgStatusText({ status: "waiting", waitingPosition: null }, t)).toBe("Liste d'attente")
+    expect(orgStatusText({ status: "offered", waitingPosition: null }, t)).toBe("Place proposée")
+    expect(orgStatusText({ status: "requested", waitingPosition: null }, t)).toBe("Demande en attente de validation")
   })
 })
 
@@ -78,7 +84,7 @@ describe("buildOrgPageData", () => {
     expect(data.registrations.map((r) => r.id)).toEqual(["offered-may", "requested-may", "waiting-may", "active-june"])
     expect(data.registrations.map((r) => r.event.publicStatus)).toContain("archived")
     expect(data.registrations.map((r) => r.event.publicStatus)).toContain("unpublished")
-    expect(data.registrations.find((r) => r.id === "waiting-may")?.statusLabel).toBe("Liste d'attente, position 3")
+    expect(data.registrations.find((r) => r.id === "waiting-may")?.waitingPosition).toBe(3)
   })
 
   it("highlights the first upcoming confirmed shift, not a waitlist or a request", () => {
@@ -108,11 +114,9 @@ describe("buildOrgPageData", () => {
     expect(data.registrations[0].selfCancel).toEqual({ allowed: true, deadline: new Date("2031-05-31T08:00:00Z").toISOString() })
   })
 
-  it("carries the scope sentence with the organisation's name", () => {
+  it("is empty without registrations", () => {
     const data = build([])
     expect(data.registrations).toEqual([])
     expect(data.nextId).toBeNull()
-    expect(data.scopeSentence).toBe(ORG_SCOPE_SENTENCE("Asso"))
-    expect(data.scopeSentence).toBe("Ce lien personnel permet de voir, modifier et annuler toutes tes inscriptions chez Asso.")
   })
 })

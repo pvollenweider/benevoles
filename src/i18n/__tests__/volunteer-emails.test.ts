@@ -6,9 +6,9 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { render } from "@/lib/notifications/templates"
-import { ORG_EMAIL_SCOPE_SENTENCE, ORG_SCOPE_SENTENCE } from "@/lib/org-personal-page"
+import { ORG_EMAIL_SCOPE_SENTENCE } from "@/lib/org-personal-page"
 import { REPLACEMENT_CALL_SUBJECT } from "@/lib/replacement-send"
-import { emailTextsOutside } from "../testing"
+import { emailTextsOutside, textsOf } from "../testing"
 
 /** Every state of the other emails to volunteers (#648), as [name, kind, data]. */
 const s = (over: object = {}) => ({ roleName: "Bar", label: "Soir", date: "2026-07-14", startTime: "10:00", endTime: "12:30", ...over })
@@ -55,7 +55,7 @@ describe("the other emails to volunteers in the pseudo-language", () => {
 
 describe("the other emails to volunteers in French", () => {
   it("say the same thing as the pages and the history not converted yet", () => {
-    expect(only("org_personal_link 0").text).toContain(ORG_SCOPE_SENTENCE("Les Amis & Co"))
+    expect(only("org_personal_link 0").text).toContain(textsOf("orgPage")("link.scope", { organization: "Les Amis & Co" }))
     expect(only("absence_recorded 1").text).toContain(ORG_EMAIL_SCOPE_SENTENCE("Les Amis & Co"))
     expect(only("replacement_call 0").subject.toLowerCase()).toBe(`fête & cie : ${REPLACEMENT_CALL_SUBJECT.toLowerCase()}`)
   })

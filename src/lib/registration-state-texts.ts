@@ -16,6 +16,19 @@ export function waitlistStateText(r: { status: string; waitingPosition?: number 
   return null
 }
 
+type OrgPageTexts = ReturnType<typeof useTranslations<"orgPage">>
+
+/** The state of a registration on the page of the whole organisation; `inList`, inside a line of the absence preview. */
+export function orgStatusText(r: { status: string; waitingPosition: number | null }, t: OrgPageTexts, inList = false): string {
+  const group = inList ? "statusInList" : "status"
+  switch (r.status) {
+    case "waiting": return r.waitingPosition ? t(`${group}.waitingAt`, { position: String(r.waitingPosition) }) : t(`${group}.waiting`)
+    case "offered":
+    case "requested": return t(`${group}.${r.status}`)
+    default: return t("status.active")
+  }
+}
+
 /** « Confirme avant … » for an offered spot, in the organisation's time zone; null without a deadline. */
 export function offerDeadlineText(expiresAt: string | Date | null | undefined, timeZone: string, t: RegistrationStateTexts): string | null {
   if (!expiresAt) return null

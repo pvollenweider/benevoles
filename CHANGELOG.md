@@ -63,6 +63,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Catalogue de textes, liens personnels et « Mes disponibilités »** (#648) : ces trois cartes de « Mes inscriptions » prennent leurs textes dans le catalogue, sans un mot changé. <!-- interne -->
 - **Catalogue de textes, tâches et « Mes limites »** (#648) : ces deux cartes de « Mes inscriptions » prennent leurs textes dans le catalogue, sans un mot changé. <!-- interne -->
 - **Catalogue de textes, page « Mes inscriptions »** (#648) : les phrases de la page elle-même, l'état d'une place et les contacts à prévenir viennent du catalogue, sans un mot changé. <!-- interne -->
+- **Catalogue de textes, page « Toutes mes inscriptions »** (#648) : l'état d'une inscription, la portée du lien et la réponse au renouvellement viennent du catalogue et non plus du serveur, sans un mot changé. <!-- interne -->
 - **Index de la base de données** : la fiche, l'export, la fusion et l'effacement d'un membre, ainsi que la suppression d'un créneau, ne relisent plus des tables entières (six index ajoutés). Six index en double sont retirés. <!-- interne -->
 
 ### Corrigé

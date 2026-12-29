@@ -20,31 +20,12 @@ import { LIVE_STATUSES } from "./registration-capacity"
 import type { CalendarFeedUrls } from "./calendar-card-copy"
 import { todayInZone, type AbsenceView } from "./volunteer-absence"
 
-export const ORG_SCOPE_SENTENCE = (organizationName: string) =>
-  `Ce lien personnel permet de voir, modifier et annuler toutes tes inscriptions chez ${organizationName}.`
-
 /**
  * The shorter sentence of the general emails (#1429, lot B): one line under the « Mes inscriptions »
  * button, stating the scope and the privacy rule without repeating the page's own wording.
  */
 export const ORG_EMAIL_SCOPE_SENTENCE = (organizationName: string) =>
   `Ce lien personnel ouvre toutes tes inscriptions chez ${organizationName}.`
-
-/** The words of a registration's state on the organisation page. Never colour alone. */
-export function orgRegistrationStatusLabel(status: string, waitingPosition?: number | null): string {
-  switch (status) {
-    case "active":
-      return "Confirmé"
-    case "waiting":
-      return waitingPosition ? `Liste d'attente, position ${waitingPosition}` : "Liste d'attente"
-    case "offered":
-      return "Place proposée"
-    case "requested":
-      return "Demande en attente de validation"
-    default:
-      return status
-  }
-}
 
 /** The status badge classes of DESIGN.md, with the word always next to them. */
 export function orgRegistrationStatusClass(status: string): string {
@@ -108,7 +89,6 @@ export type OrgPageShift = {
 export type OrgPageRegistration = {
   id: string
   status: string
-  statusLabel: string
   statusClass: string
   waitingPosition: number | null
   waitingExpiresAt: string | null
@@ -128,7 +108,6 @@ export type OrgPageData = {
   registrations: OrgPageRegistration[]
   orgHomeUrl: string
   contactEmail: string | null
-  scopeSentence: string
   /**
    * The organisation-wide calendar subscription (#1429, lot C): a read-only address of its own,
    * never the organisation link, plus the one-off file. Null when no feed can be issued.
@@ -197,7 +176,6 @@ export function buildOrgPageData(input: OrgPageBuildInput): OrgPageData {
     return {
       id: r.id,
       status: r.status,
-      statusLabel: orgRegistrationStatusLabel(r.status, r.waitingPosition),
       statusClass: orgRegistrationStatusClass(r.status),
       waitingPosition: r.waitingPosition,
       waitingExpiresAt: iso(r.waitingExpiresAt),
@@ -225,7 +203,6 @@ export function buildOrgPageData(input: OrgPageBuildInput): OrgPageData {
     registrations,
     orgHomeUrl: input.orgHomeUrl,
     contactEmail: input.contactEmail ?? null,
-    scopeSentence: ORG_SCOPE_SENTENCE(input.organization.name),
     calendarFeed: input.calendarFeed ?? null,
     absences: input.absences ?? [],
     hasSeries: input.hasSeries ?? false,

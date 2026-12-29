@@ -15,11 +15,25 @@
     "away": "Tu pars quelque temps ? <link>Indiquer une absence</link>"
   },
   "view": "Voir l'événement<more> : {event}, {day}, {time}</more>",
+  "status": {
+    "active": "Confirmé",
+    "waiting": "Liste d'attente",
+    "waitingAt": "Liste d''attente, position {position}",
+    "offered": "Place proposée",
+    "requested": "Demande en attente de validation"
+  },
+  "statusInList": {
+    "waiting": "liste d'attente",
+    "waitingAt": "liste d''attente, position {position}",
+    "offered": "place proposée",
+    "requested": "demande en attente de validation"
+  },
   "link": {
     "title": "Ton lien personnel",
+    "scope": "Ce lien personnel permet de voir, modifier et annuler toutes tes inscriptions chez {organization}.",
     "renew": "Renouveler mon lien",
     "renewing": "Renouvellement…",
-    "renewed": "Ton lien a été renouvelé. Un email avec le nouveau lien vient de partir.",
+    "renewed": "Ton lien a été renouvelé : un email avec le nouveau lien vient de partir. L'ancien lien ne fonctionne plus.",
     "old": "L'ancien lien ne fonctionne plus. Cette page reste affichée, mais les actions sont désactivées : ouvre l'email qui vient de partir pour retrouver tes inscriptions.",
     "failed": "Le renouvellement n'a pas abouti. Réessaie plus tard.",
     "offline": "Connexion impossible. Vérifie ton réseau et réessaie."

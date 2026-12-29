@@ -15,7 +15,6 @@ const reg = (over: Partial<OrgPageRegistration> & { id: string; status: string; 
   id: over.id,
   status: over.status,
   outsideVolunteering: over.outsideVolunteering ?? false,
-  statusLabel: over.statusLabel ?? (over.status === "active" ? "Confirmé" : "Liste d'attente"),
   statusClass: over.statusClass ?? "bg-green-100 text-green-700",
   waitingPosition: over.waitingPosition ?? null,
   waitingExpiresAt: over.waitingExpiresAt ?? null,
@@ -42,7 +41,6 @@ const base: OrgPageData = {
   ],
   orgHomeUrl: "https://asso.example",
   contactEmail: "contact@example.ch",
-  scopeSentence: "Ce lien personnel permet de voir, modifier et annuler toutes tes inscriptions auprès de Asso.",
   calendarFeed: null,
   absences: [],
   hasSeries: true,
@@ -67,7 +65,7 @@ describe("OrgPersonalPage", () => {
     render(<OrgPersonalPage token="tok" data={base} />)
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1)
     expect(screen.getByRole("heading", { level: 1, name: "Toutes mes inscriptions" })).toBeInTheDocument()
-    expect(screen.getAllByText(/permet de voir, modifier et annuler toutes tes inscriptions auprès de Asso/)).toHaveLength(1)
+    expect(screen.getAllByText("Ce lien personnel permet de voir, modifier et annuler toutes tes inscriptions chez Asso.")).toHaveLength(1)
     expect(within(screen.getAllByRole("list")[0]).getAllByRole("listitem")).toHaveLength(2)
     expect(screen.getAllByText("Confirmé").length).toBeGreaterThan(0)
     expect(screen.getByText("Liste d'attente")).toBeInTheDocument()
@@ -192,13 +190,13 @@ describe("OrgPersonalPage", () => {
   })
 
   it("a failed withdrawal's message goes once the link is renewed: its button is gone too", async () => {
-    stubFetch((url, init) => init?.method === "DELETE" ? json({ error: "x" }, 500) : json({ message: "Lien renouvelé." }))
+    stubFetch((url, init) => init?.method === "DELETE" ? json({ error: "x" }, 500) : json({ ok: true }))
     render(<OrgPersonalPage token="tok" data={base} />)
     fireEvent.click(screen.getByRole("button", { name: /Annuler le créneau Bar/ }))
     fireEvent.click(confirmButton())
     await screen.findByText(/^L'annulation n'a pas abouti/)
     fireEvent.click(screen.getByRole("button", { name: "Renouveler mon lien" }))
-    await screen.findByText("Lien renouvelé.")
+    await screen.findByText(/^Ton lien a été renouvelé :/)
     expect(screen.queryByText(/^L'annulation n'a pas abouti/)).toBeNull()
   })
 
@@ -229,7 +227,7 @@ describe("OrgPersonalPage", () => {
     const offered: OrgPageData = {
       ...base,
       nextId: null,
-      registrations: [reg({ id: "r1", status: "offered", date: "2031-05-02", title: "Fête", waitingExpiresAt: "2031-05-01T10:00:00.000Z", statusLabel: "Place proposée" })],
+      registrations: [reg({ id: "r1", status: "offered", date: "2031-05-02", title: "Fête", waitingExpiresAt: "2031-05-01T10:00:00.000Z" })],
     }
     render(<OrgPersonalPage token="tok" data={offered} />)
     expect(screen.getByText(/Confirme avant/)).toBeInTheDocument()
@@ -299,7 +297,7 @@ describe("OrgPersonalPage", () => {
   })
 
   it("removes the calendar card after a renewal, and says in the visible notice and the live region that the agenda must be subscribed again", async () => {
-    stubFetch((url, init) => init?.method === "POST" ? json({ ok: true, message: "Renouvelé." }) : json({}))
+    stubFetch((url, init) => init?.method === "POST" ? json({ ok: true }) : json({}))
     const withFeed: OrgPageData = {
       ...base,
       calendarFeed: {
@@ -322,7 +320,7 @@ describe("OrgPersonalPage", () => {
   })
 
   it("does not mention the calendar subscription after a renewal when no calendar card was shown", async () => {
-    stubFetch((url, init) => init?.method === "POST" ? json({ ok: true, message: "Renouvelé." }) : json({}))
+    stubFetch((url, init) => init?.method === "POST" ? json({ ok: true }) : json({}))
     const withoutConfirmed: OrgPageData = {
       ...base,
       nextId: null,
@@ -336,7 +334,7 @@ describe("OrgPersonalPage", () => {
     render(<OrgPersonalPage token="tok" data={withoutConfirmed} />)
     expect(screen.queryByRole("region", { name: "Mon calendrier" })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "Renouveler mon lien" }))
-    await waitFor(() => expect(screen.getByText("Renouvelé.")).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText(/^Ton lien a été renouvelé :/)).toBeInTheDocument())
     expect(screen.queryByText(calendarText("renewed"), { exact: false })).not.toBeInTheDocument()
   })
 
@@ -375,8 +373,8 @@ describe("OrgPersonalPage", () => {
       const held = target()
       held.focus()
       expect(held).toHaveFocus()
-      answers.POST(json({ message: "Lien renouvelé." }))
-      await screen.findByText(/^Lien renouvelé\./)
+      answers.POST(json({ ok: true }))
+      await screen.findByText(/^Ton lien a été renouvelé :/)
       return held
     }
 
@@ -410,11 +408,11 @@ describe("OrgPersonalPage", () => {
       render(<OrgPersonalPage token="tok" data={{ ...base, calendarFeed }} />)
       fireEvent.click(screen.getByRole("button", { name: "Renouveler mon lien" }))
       screen.getByRole("link", { name: "S'abonner avec l'agenda de cet appareil" }).focus()
-      answers.POST(json({ message: "Lien renouvelé." }))
+      answers.POST(json({ ok: true }))
       await waitFor(() => expect(screen.getByRole("heading", { level: 1 })).toHaveFocus())
-      expect(screen.queryByText(/^Lien renouvelé\./)).toBeNull()
+      expect(screen.queryByText(/^Ton lien a été renouvelé :/)).toBeNull()
       act(() => frames.forEach((cb) => cb(0)))
-      expect(screen.getByText(/^Lien renouvelé\./)).toHaveAttribute("role", "status")
+      expect(screen.getByText(/^Ton lien a été renouvelé :/)).toHaveAttribute("role", "status")
     })
   })
 
