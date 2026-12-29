@@ -2,8 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { AnswerProblem } from "./event-questions"
+import { windowClosedText, type EventPageTexts } from "./event-page-texts"
 import type { SignupErrorTexts } from "./form-errors"
 import { fieldLabelName, type NativeValidity, type SignupProblem } from "./public-signup"
+import { formatDay } from "./registration-window"
+import type { SignupRefusalReason } from "./signup-refusal"
 
 /** Which sentence of messages/fr/signup-errors.json the sign-up form says for a problem (#648). */
 
@@ -42,6 +45,61 @@ export function answerProblemText(question: string, p: AnswerProblem, t: SignupE
       return t("answer.between", { question, min: String(p.min), max: String(p.max) })
     default:
       return t(`answer.${p.code}`, { question })
+  }
+}
+
+/**
+ * What the server refused, one sentence per refused answer and otherwise a single one; null for a
+ * code this page does not know (a page left open since an older version), or none.
+ */
+export function refusalSentences(r: SignupRefusalReason | undefined, t: SignupErrorTexts, tPage: EventPageTexts): string[] | null {
+  if (!r) return null
+  switch (r.code) {
+    case "answers":
+      return r.answers.map((a) => answerProblemText(a.question, a.problem, t))
+    case "conditions":
+      return r.conditions.map((c) => (c.question === null ? t("refusal.conditionGone") : answerConditionText(c.question, c.answers, t)))
+    case "window": {
+      const text = windowClosedText({ open: false, reason: r.reason, opensAt: r.opensAt ? new Date(r.opensAt) : null, closesAt: null }, r.timeZone, tPage)
+      return text ? [text] : null
+    }
+    case "phone":
+    case "phoneTooLong":
+    case "commentTooLong":
+    case "tooYoung":
+      return [signupProblemText(r, t)]
+    case "birthDate":
+      return [t("refusal.birthDate", { shifts: r.shifts.map((s) => t("refusal.birthDateShift", { shift: s.label, age: String(s.minAge) })).join(", ") })]
+    case "shiftFull":
+    case "shiftEnded":
+    case "shiftStarted":
+      return [t(`refusal.${r.code}`, { shift: r.shift })]
+    case "shiftNotOpenYet":
+      return [t("refusal.shiftNotOpenYet", { shift: r.shift, day: formatDay(r.opensOn) })]
+    case "overlap":
+      return [t("refusal.overlap", { first: r.first, second: r.second })]
+    case "overlapHeld":
+      return [r.shift === null ? t("refusal.overlapHeldUnnamed") : t("refusal.overlapHeld", { shift: r.shift })]
+    case "reservedRole":
+      return [t(r.invited ? "refusal.reservedRoleInvited" : "refusal.reservedRole", { role: r.role })]
+    case "roleLimit": {
+      const { role, max, held, asked } = r
+      if (held >= max) return [t("refusal.roleLimit.reached", { role, held })]
+      if (held === 0) return [t("refusal.roleLimit.asked", { role, max, asked: String(asked), extra: String(asked - max) })]
+      return [t("refusal.roleLimit.held", { role, max, held: String(held), left: String(max - held) })]
+    }
+    case "duplicate":
+    case "staleLink":
+    case "busy":
+    case "unreadable":
+    case "charter":
+    case "invalidShifts":
+    case "notFound":
+    case "tooMany":
+    case "tooManyAddress":
+      return [t(`refusal.${r.code}`)]
+    default:
+      return r satisfies never, null
   }
 }
 

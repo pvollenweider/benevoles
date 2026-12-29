@@ -4,6 +4,7 @@
 import { NextResponse } from "next/server"
 import type { z } from "zod"
 import { firstIssueMessage } from "./shift-time"
+import type { SignupRefusalReason } from "./signup-refusal"
 import { TOO_LONG_MESSAGE } from "./text-limits"
 
 /**
@@ -43,8 +44,8 @@ export function notFoundResponse(message = "Non trouvé", code?: string) {
  * Return a 429 "Too many requests" JSON response.
  * If `message` is provided, use it as the `error` value;
  * otherwise default to `"Trop de tentatives."`. `opts.headers` carries
- * extra headers such as `Retry-After`, unchanged; `opts.code` a stable code for a page of the catalogue (#648).
+ * extra headers such as `Retry-After`, unchanged; `opts.code` a stable code for a page of the catalogue (#648), `opts.refusal` the sign-up's.
  */
-export function tooManyRequestsResponse(message = "Trop de tentatives.", opts: { headers?: HeadersInit; code?: string } = {}) {
-  return NextResponse.json({ error: message, code: opts.code }, { status: 429, headers: opts.headers })
+export function tooManyRequestsResponse(message = "Trop de tentatives.", opts: { headers?: HeadersInit; code?: string; refusal?: SignupRefusalReason } = {}) {
+  return NextResponse.json({ error: message, code: opts.code, refusal: opts.refusal }, { status: 429, headers: opts.headers })
 }

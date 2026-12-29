@@ -98,7 +98,7 @@ export type AnswerProblem =
   | { code: "between"; min: number; max: number }
 
 /** `message` is the French sentence, for the API and the pages not converted yet. */
-export type RefusedAnswer = { questionId: string; message: string; problem: AnswerProblem }
+export type RefusedAnswer = { questionId: string; question: string; message: string; problem: AnswerProblem }
 
 /** What the routes answer with: the sentence of each refused answer, without its code. */
 export const refusedAnswerMessages = (errors: RefusedAnswer[]) => errors.map(({ questionId, message }) => ({ questionId, message }))
@@ -206,7 +206,7 @@ export type AnswerCheck = { ok: true; values: Map<string, string[]>; hidden: str
 export function checkAnswers(questions: Question[], raw: RawAnswers | undefined, opts: { keep?: Map<string, string[]> } = {}): AnswerCheck {
   const values = new Map<string, string[]>()
   const errors: RefusedAnswer[] = []
-  const refuse = (q: Question, problem: AnswerProblem) => errors.push({ questionId: q.id, message: answerProblemMessage(q.label, problem), problem })
+  const refuse = (q: Question, problem: AnswerProblem) => errors.push({ questionId: q.id, question: q.label, message: answerProblemMessage(q.label, problem), problem })
   const hidden: string[] = []
   const ids = new Set(questions.map((q) => q.id))
   const order = new Map(questions.map((q, i) => [q.id, i]))

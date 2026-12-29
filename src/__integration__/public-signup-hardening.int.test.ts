@@ -100,7 +100,7 @@ describe.skipIf(!url)("public sign-up hardening", () => {
     release()
     await holder
     expect(Date.now() - started).toBeLessThan(5_000)
-    expect(await answer(res)).toEqual({ status: 409, body: { error: "Plusieurs inscriptions sont en cours en même temps. Cette tentative n'a pas été enregistrée.", busy: true } })
+    expect(await answer(res)).toEqual({ status: 409, body: { error: "Plusieurs inscriptions sont en cours en même temps. Cette tentative n'a pas été enregistrée.", busy: true, refusal: { code: "busy" } } })
     expect(await prisma.volunteer.count({ where: { email: `${tag}-waiting@example.org` } })).toBe(0)
   })
 
@@ -282,7 +282,7 @@ describe.skipIf(!url)("public sign-up hardening", () => {
   it("an event of another organisation than the request's answers like an unknown one", async () => {
     const other = await prisma.organization.create({ data: { name: "Autre", slug: `${tag}-other`, timeZone: "Europe/Zurich", publicationApprovedAt: new Date() } })
     try {
-      expect(await answer(await signup([ids.montage], `${tag}-cross@example.org`, eventId, other.slug))).toEqual({ status: 404, body: { error: "Événement introuvable" } })
+      expect(await answer(await signup([ids.montage], `${tag}-cross@example.org`, eventId, other.slug))).toEqual({ status: 404, body: { error: "Événement introuvable", refusal: { code: "notFound" } } })
       expect(await prisma.volunteer.count({ where: { email: `${tag}-cross@example.org` } })).toBe(0)
       expect((await signup([ids.montage], `${tag}-same@example.org`, eventId, `${tag}-org`)).status).toBe(201)
     } finally {
@@ -304,7 +304,7 @@ describe.skipIf(!url)("public sign-up hardening", () => {
     expect(localDateTimeToUtc(new Date(`${today}T00:00:00Z`), "24:00", zone).getTime()).toBeGreaterThan(now.getTime())
 
     const refused = await answer(await signup([over.id], `${tag}-late@example.org`, past.id))
-    expect(refused).toEqual({ status: 409, body: { error: 'Le créneau "Rangement" est terminé. Recharge la page.' } })
+    expect(refused).toEqual({ status: 409, body: { error: 'Le créneau "Rangement" est terminé. Recharge la page.', refusal: { code: "shiftEnded", shift: "Rangement" } } })
     expect(await prisma.registration.count({ where: { shiftId: over.id } })).toBe(0)
     expect((await signup([running.id], `${tag}-night@example.org`, past.id)).status).toBe(201)
   })

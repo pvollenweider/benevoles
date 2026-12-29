@@ -5,7 +5,7 @@ import { BUSY_SIGNUP_MESSAGE, busySignupRefusal, STALE_LINK_MESSAGE, staleLinkRe
 
 const t = textsOf("signupErrors")
 const SIGNUP_RETRY_HINT = t("failure.retry")
-const describeSignupFailure = (i: FailureInput) => describe_(i, t)
+const describeSignupFailure = (i: FailureInput) => describe_(i, t, textsOf("eventPage"))
 
 // Error recovery on important forms (#375).
 describe("describeSignupFailure", () => {
@@ -46,7 +46,7 @@ describe("describeSignupFailure", () => {
   it("a 500 is unchanged: retryable, with the connection hint, maybe recorded", () => {
     expect(describeSignupFailure({ status: 500, body: { error: "Erreur" } })).toEqual({
       kind: "server", title: "Ton inscription n'a pas pu être enregistrée", message: "Erreur",
-      hint: SIGNUP_RETRY_HINT, retryable: true, maybeRecorded: true,
+      hint: SIGNUP_RETRY_HINT, retryable: true, maybeRecorded: true, french: true,
     })
   })
 

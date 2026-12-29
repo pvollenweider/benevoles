@@ -10,15 +10,16 @@
 
 import { refusedAnswerMessages, type AnswerCheck } from "./event-questions"
 import { normalizeEmail } from "./email-address"
-import { acceptsRegistrations, refusalMessage, registrationState, type RegistrationWindow } from "./registration-window"
+import { acceptsRegistrations, notOpenYetMessage, refusalMessage, registrationState, type RegistrationWindow } from "./registration-window"
 import { memberMayTake, reservationRefusal } from "./role-reservation"
+import type { SignupRefusalReason } from "./signup-refusal"
 import { orgTimeZone } from "./time-zone"
 import { endedShift } from "./shift-ended"
 import { minimumAgeText, shiftsTooYoungFor } from "./utils"
 import { shiftsClash, type OverlapShift } from "./shift-overlap"
 
 /** The HTTP answer to a refused sign-up: its status and JSON body. */
-export type SignupRefusal = { status: number; body: { error: string } & Record<string, unknown> }
+export type SignupRefusal = { status: number; body: { error: string; refusal?: SignupRefusalReason } & Record<string, unknown> }
 
 /**
  * Registration window (#463): the page may have been opened before registrations closed. The
@@ -29,13 +30,21 @@ export function registrationWindowRefusal(
 ): SignupRefusal | null {
   const signupWindow = { ...event, publicStatus: "published" }
   if (acceptsRegistrations(signupWindow)) return null
-  return { status: 409, body: { error: refusalMessage(registrationState(signupWindow), orgTimeZone(event.organization)) } }
+  const state = registrationState(signupWindow)
+  const timeZone = orgTimeZone(event.organization)
+  return {
+    status: 409,
+    body: {
+      error: refusalMessage(state, timeZone),
+      ...(state.open ? {} : { refusal: { code: "window", reason: state.reason, opensAt: state.reason === "not_yet" ? state.opensAt!.toISOString() : null, timeZone } }),
+    },
+  }
 }
 
 /** Authoritative check: the form marks the field required too, but only as a courtesy. */
 export function requiredPhoneRefusal(requirePhone: boolean, phone: string | undefined): SignupRefusal | null {
   if (requirePhone && !phone?.trim()) {
-    return { status: 400, body: { error: "Le téléphone est obligatoire pour cet événement." } }
+    return { status: 400, body: { error: "Le téléphone est obligatoire pour cet événement.", refusal: { code: "phone" } } }
   }
   return null
 }
@@ -53,7 +62,12 @@ export function fullShiftRefusal(
 }
 
 export function fullShift(shiftId: string, label: string): SignupRefusal {
-  return { status: 409, body: { error: `Le créneau "${label}" est complet. Recharge la page.`, fullShiftId: shiftId } }
+  return { status: 409, body: { error: `Le créneau "${label}" est complet. Recharge la page.`, fullShiftId: shiftId, refusal: { code: "shiftFull", shift: label } } }
+}
+
+/** The rolling window (#1922) holds this shift back until `opensOn`. */
+export function notOpenYetRefusal(label: string, opensOn: string): SignupRefusal {
+  return { status: 409, body: { error: notOpenYetMessage(label, opensOn), refusal: { code: "shiftNotOpenYet", shift: label, opensOn } } }
 }
 
 /** Two of the asked shifts overlap each other, neither of a cumulable role (#986). */
@@ -61,7 +75,7 @@ export function selectionOverlapRefusal(shifts: (OverlapShift & { label: string 
   for (let i = 0; i < shifts.length; i++) {
     for (let j = i + 1; j < shifts.length; j++) {
       if (shiftsClash(shifts[i], shifts[j], eventOverlapsAllowed)) {
-        return { status: 400, body: { error: `Les créneaux "${shifts[i].label}" et "${shifts[j].label}" se chevauchent.` } }
+        return { status: 400, body: { error: `Les créneaux "${shifts[i].label}" et "${shifts[j].label}" se chevauchent.`, refusal: { code: "overlap", first: shifts[i].label, second: shifts[j].label } } }
       }
     }
   }
@@ -95,7 +109,7 @@ export function findOverlap(
 }
 
 export function overlapWithExisting(label: string | null): SignupRefusal {
-  return { status: 409, body: { error: label === null ? "Ce créneau chevauche une inscription existante." : `Ce créneau chevauche une inscription existante (${label}).` } }
+  return { status: 409, body: { error: label === null ? "Ce créneau chevauche une inscription existante." : `Ce créneau chevauche une inscription existante (${label}).`, refusal: { code: "overlapHeld", shift: label } } }
 }
 
 /** Overlap with one of the volunteer's live registrations of the event. */
@@ -131,7 +145,7 @@ export async function reservedRoleRefusal(params: {
   const proven = !!invite && invite.volunteer.active && normalizeEmail(invite.volunteer.email ?? "") === params.email
   for (const role of reservedAsked) {
     if (!proven || !memberMayTake(invite!.volunteer.tags, params.reserved.get(role)!)) {
-      return { status: 403, body: { error: reservationRefusal(role, proven), reservedRole: role } }
+      return { status: 403, body: { error: reservationRefusal(role, proven), reservedRole: role, refusal: { code: "reservedRole", role, invited: proven } } }
     }
   }
   return null
@@ -142,9 +156,11 @@ export function answersRefusal(check: AnswerCheck): SignupRefusal | null {
   if (check.ok) return null
   return {
     status: 400,
-    body: { error: check.errors.map((e) => e.message).join(" "), questionIds: check.errors.map((e) => e.questionId), questionErrors: refusedAnswerMessages(check.errors) },
+    body: { error: check.errors.map((e) => e.message).join(" "), questionIds: check.errors.map((e) => e.questionId), questionErrors: refusedAnswerMessages(check.errors), refusal: { code: "answers", answers: check.errors.map((e) => ({ question: e.question, problem: e.problem })) } },
   }
 }
+
+const ages = (shifts: { label: string; minAge: number | null }[]) => shifts.map(({ label, minAge }) => ({ label, minAge }))
 
 /**
  * Minimum age (#192), authoritative: the client-side check in EventPageClient.tsx is only a
@@ -157,11 +173,11 @@ export function minimumAgeRefusal(
   const ageGated = shifts.filter((s) => s.minAge != null)
   if (ageGated.length === 0) return null
   if (!birthDate) {
-    return { status: 400, body: { error: `Date de naissance requise pour : ${ageGated.map((s) => `${s.label} (${s.minAge} ans min.)`).join(", ")}.` } }
+    return { status: 400, body: { error: `Date de naissance requise pour : ${ageGated.map((s) => `${s.label} (${s.minAge} ans min.)`).join(", ")}.`, refusal: { code: "birthDate", shifts: ages(ageGated) } } }
   }
   const tooYoungFor = shiftsTooYoungFor(birthDate, ageGated)
   if (tooYoungFor.length > 0) {
-    return { status: 403, body: { error: minimumAgeText(tooYoungFor) } }
+    return { status: 403, body: { error: minimumAgeText(tooYoungFor), refusal: { code: "tooYoung", shifts: ages(tooYoungFor) } } }
   }
   return null
 }
@@ -177,7 +193,7 @@ export function pastShiftRefusal(
   timeZone: string,
 ): SignupRefusal | null {
   const ended = endedShift(shifts, now, timeZone)
-  return ended ? { status: 409, body: { error: `Le créneau "${ended.label}" est terminé. Recharge la page.` } } : null
+  return ended ? { status: 409, body: { error: `Le créneau "${ended.label}" est terminé. Recharge la page.`, refusal: { code: "shiftEnded", shift: ended.label } } } : null
 }
 
 /**
@@ -193,7 +209,7 @@ export const DUPLICATE_SIGNUP_MESSAGE =
   "Vérifie ta boîte de réception et les courriers indésirables."
 
 export function duplicateSignupRefusal(): SignupRefusal {
-  return { status: 409, body: { error: DUPLICATE_SIGNUP_MESSAGE, duplicate: true } }
+  return { status: 409, body: { error: DUPLICATE_SIGNUP_MESSAGE, duplicate: true, refusal: { code: "duplicate" } } }
 }
 
 /**
@@ -206,7 +222,7 @@ export const STALE_LINK_MESSAGE =
   "Le lien avec lequel tu t'inscris ne fonctionne plus : il a été remplacé. Rien n'a été enregistré."
 
 export function staleLinkRefusal(): SignupRefusal {
-  return { status: 409, body: { error: STALE_LINK_MESSAGE, staleLink: true } }
+  return { status: 409, body: { error: STALE_LINK_MESSAGE, staleLink: true, refusal: { code: "staleLink" } } }
 }
 
 /**
@@ -216,5 +232,5 @@ export function staleLinkRefusal(): SignupRefusal {
 export const BUSY_SIGNUP_MESSAGE = "Plusieurs inscriptions sont en cours en même temps. Cette tentative n'a pas été enregistrée."
 
 export function busySignupRefusal(): SignupRefusal {
-  return { status: 409, body: { error: BUSY_SIGNUP_MESSAGE, busy: true } }
+  return { status: 409, body: { error: BUSY_SIGNUP_MESSAGE, busy: true, refusal: { code: "busy" } } }
 }

@@ -8,7 +8,8 @@ import { RegistrantWordProvider } from "@/components/public/RegistrantWordContex
 import { registrantWordOf } from "@/lib/registrant-word"
 import { hasShortShift, shiftDetailsById } from "@/lib/shift-details"
 import type { PublicSector } from "@/lib/sectors"
-import { useMessages, useTranslations } from "next-intl"
+import { useLocale, useMessages, useTranslations } from "next-intl"
+import { frenchLang } from "@/i18n/locales"
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo } from "react"
 import { registrationState } from "@/lib/registration-window"
 import { eventAccent } from "@/lib/event-accent"
@@ -58,7 +59,8 @@ import DeclineInvite from "@/components/public/DeclineInvite"
 import SignupQuestions, { type Answers } from "@/components/public/SignupQuestions"
 import { checkAnswers, visibleQuestions, type Question } from "@/lib/event-questions"
 import { askedQuestions } from "@/lib/question-scope"
-import { answerConditionText, answerProblemText, nativeInvalidText, signupProblemText } from "@/lib/signup-error-texts"
+import type { SignupRefusalReason } from "@/lib/signup-refusal"
+import { answerConditionText, answerProblemText, nativeInvalidText, refusalSentences, signupProblemText } from "@/lib/signup-error-texts"
 import DayTimeline from "@/components/DayTimeline"
 import ShiftDayList from "@/components/ShiftDayList"
 import { useHydrated } from "@/lib/use-hydrated"
@@ -229,6 +231,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   footerSite?: FooterSite
 }) {
   const t = useTranslations("eventPage")
+  const locale = useLocale()
   const tSchedule = useTranslations("eventSchedule")
   const tForm = useTranslations("signupForm")
   const tFields = useTranslations("signupFields")
@@ -867,7 +870,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
       })
     } catch {
       // Everything typed stays in place; retrying is safe, the server re-sends the link instead of duplicating.
-      setFailure(describeSignupFailure({ network: true }, tErrors))
+      setFailure(describeSignupFailure({ network: true }, tErrors, t))
       setSubmitting(false)
       requestAnimationFrame(() => failureRef.current?.focus())
       return
@@ -877,7 +880,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     try {
       data = await res.json()
     } catch {
-      setFailure(describeSignupFailure({ status: res.status, network: !res.ok }, tErrors))
+      setFailure(describeSignupFailure({ status: res.status, network: !res.ok }, tErrors, t))
       setSubmitting(false)
       requestAnimationFrame(() => failureRef.current?.focus())
       return
@@ -888,7 +891,9 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
       // A refused answer (#483) marks its field, like the page's own check.
       const refused = (data as unknown as { questionErrors?: unknown }).questionErrors
       if (Array.isArray(refused)) {
+        const said = refusalSentences((data as { refusal?: SignupRefusalReason }).refusal, tErrors, t)
         const rows = refused.filter((x): x is { questionId: string; message: string } => typeof x?.questionId === "string" && typeof x?.message === "string")
+          .map((x, i) => ({ ...x, message: said?.[i] ?? x.message }))
         setQuestionErrors(new Map(rows.map((x) => [x.questionId, x.message])))
         // #962: the refused rows say the same, next to the shift.
         const ids = (data as unknown as { reservedAnswerShiftIds?: unknown }).reservedAnswerShiftIds
@@ -897,7 +902,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
         }
       }
       // Errors never carry a management token (#285): the owner gets it by email instead.
-      setFailure(describeSignupFailure({ status: res.status, body: data }, tErrors))
+      setFailure(describeSignupFailure({ status: res.status, body: data }, tErrors, t))
       // The server refused the convention (#569): back to the checkbox, the alert is still announced.
       if (data.field === "charterAccepted") {
         // Stale page (#1468): the convention was turned on after this page loaded, so there is
@@ -1848,7 +1853,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                   // Focused when it appears: the submit button lost the focus while the request ran.
                   <div id="signup-failure" ref={failureRef} tabIndex={-1} role="alert" className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-800 space-y-1 focus:outline-none">
                     <p className="font-semibold">{failure.title}</p>
-                    <p>{failure.message}</p>
+                    <p lang={failure.french ? frenchLang(locale) : undefined}>{failure.message}</p>
                     <p className="text-red-700">{failure.hint}</p>
                     {(failure.kind === "conflict" || failure.kind === "duplicate") && (
                       <button type="button" onClick={() => { setFailure(null); stepFocus.current = "select"; setStep("select") }} className="mt-1 text-sm font-medium text-red-800 underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700">

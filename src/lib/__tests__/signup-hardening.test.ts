@@ -18,7 +18,7 @@ describe("a shift that is over", () => {
   const bar = { date: day("2026-07-04"), startTime: "10:00", endTime: "12:00", label: "Bar" }
 
   it("is refused on a short event the day after", () => {
-    expect(pastShiftRefusal([bar], new Date("2026-07-05T08:00:00Z"), ZH)).toEqual({ status: 409, body: { error: 'Le créneau "Bar" est terminé. Recharge la page.' } })
+    expect(pastShiftRefusal([bar], new Date("2026-07-05T08:00:00Z"), ZH)).toEqual({ status: 409, body: { error: 'Le créneau "Bar" est terminé. Recharge la page.', refusal: { code: "shiftEnded", shift: "Bar" } } })
   })
 
   it("is refused the same day, once its end has passed (12:00 in Zurich is 10:00 UTC in summer)", () => {
@@ -152,7 +152,7 @@ describe("contention on the sign-up's locks", () => {
   })
 
   it("answers 409 busy, nothing recorded", () => {
-    expect(busySignupRefusal()).toEqual({ status: 409, body: { error: "Plusieurs inscriptions sont en cours en même temps. Cette tentative n'a pas été enregistrée.", busy: true } })
+    expect(busySignupRefusal()).toEqual({ status: 409, body: { error: "Plusieurs inscriptions sont en cours en même temps. Cette tentative n'a pas été enregistrée.", busy: true, refusal: { code: "busy" } } })
   })
 })
 

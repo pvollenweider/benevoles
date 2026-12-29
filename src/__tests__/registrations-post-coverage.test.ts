@@ -343,7 +343,7 @@ describe("POST /api/public/registrations — request, validation, and early refu
     const blocked = await POST(makeRequest(VALID_BODY, { "x-forwarded-for": fixedIp }))
     expect(blocked.status).toBe(429)
     expect(blocked.headers.get("Retry-After")).toBeTruthy()
-    expect(await blocked.json()).toEqual({ error: "Trop de tentatives. Réessaie dans quelques minutes." })
+    expect(await blocked.json()).toEqual({ error: "Trop de tentatives. Réessaie dans quelques minutes.", refusal: { code: "tooMany" } })
   })
 
   it("returns 400 when the body is invalid JSON or not an object", async () => {
@@ -351,7 +351,7 @@ describe("POST /api/public/registrations — request, validation, and early refu
     for (const raw of ["not json{", JSON.stringify("just-a-string"), JSON.stringify(null)]) {
       const res = await POST(makeRequest(raw))
       expect(res.status).toBe(400)
-      expect(await res.json()).toEqual({ error: "Quelque chose n'a pas marché. Recharge la page, puis réessaie." })
+      expect(await res.json()).toEqual({ error: "Quelque chose n'a pas marché. Recharge la page, puis réessaie.", refusal: { code: "unreadable" } })
     }
   })
 
@@ -360,7 +360,7 @@ describe("POST /api/public/registrations — request, validation, and early refu
     m.eventFindFirst.mockResolvedValue(null)
     const res = await POST(makeRequest(VALID_BODY, { "x-org-slug": "autre-org" }))
     expect(res.status).toBe(404)
-    expect(await res.json()).toEqual({ error: "Événement introuvable" })
+    expect(await res.json()).toEqual({ error: "Événement introuvable", refusal: { code: "notFound" } })
     expect(m.eventFindFirst).toHaveBeenCalledWith(expect.objectContaining({
       where: expect.objectContaining({
         id: "evt-1",
@@ -457,6 +457,8 @@ describe("POST /api/public/registrations — inactive reserved questions (#1774)
     const data = await res.json()
     expect(data.reservedAnswerShiftIds).toEqual(["s1"])
     expect(data.error).toContain("question qui n’est plus disponible")
+    // The sentence does not name the accepted answers: neither does the code (#648).
+    expect(data.refusal).toEqual({ code: "conditions", conditions: [{ question: null }] })
     expect(data.questionErrors[0]).toMatchObject({
       questionId: "q-missing",
       message: expect.stringContaining("question qui n’est plus disponible"),
@@ -481,7 +483,7 @@ describe("POST /api/public/registrations — email confirmation edge paths (#170
     const blocked = await POST(makeRequest({ ...VALID_BODY, email }, { "x-forwarded-for": fixedIp }))
     expect(blocked.status).toBe(429)
     expect(blocked.headers.get("Retry-After")).toBeTruthy()
-    expect(await blocked.json()).toEqual({ error: "Trop de demandes pour cette adresse. Réessaie dans une heure." })
+    expect(await blocked.json()).toEqual({ error: "Trop de demandes pour cette adresse. Réessaie dans une heure.", refusal: { code: "tooManyAddress" } })
   })
 
   it("stores custom answers, logs groupLink, promotes released shifts, and falls back to locale deadline label", async () => {

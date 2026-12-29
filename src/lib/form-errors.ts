@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { useTranslations } from "next-intl"
+import type { EventPageTexts } from "./event-page-texts"
+import { refusalSentences } from "./signup-error-texts"
+import type { SignupRefusalReason } from "./signup-refusal"
 
 /**
  * How an important form explains a failure (#375): what kind it is (their input, a business
@@ -16,6 +19,8 @@ export type Failure = {
   title: string
   /** The server's own sentence when it has one, else a generic one. */
   message: string
+  /** The message is the server's sentence, in French whatever the page's language (#648). */
+  french?: boolean
   /** What to do now. */
   hint: string
   retryable: boolean
@@ -26,7 +31,7 @@ export type Failure = {
 export type FailureInput = {
   /** HTTP status; absent when the request never got an answer. */
   status?: number
-  body?: { error?: unknown; duplicate?: unknown; staleLink?: unknown; busy?: unknown; code?: unknown } | null
+  body?: { error?: unknown; duplicate?: unknown; staleLink?: unknown; busy?: unknown; code?: unknown; refusal?: unknown } | null
   /** fetch threw, or the answer wasn't JSON. */
   network?: boolean
 }
@@ -41,8 +46,13 @@ export type SignupErrorTexts = ReturnType<typeof useTranslations<"signupErrors">
  * duplicating. Without proof of the address the answer can't say whether the first attempt went
  * through (AUTHZ-01): the emails do, and the hint says so.
  */
-export function describeSignupFailure(i: FailureInput, t: SignupErrorTexts): Failure {
-  const msg = serverMessage(i.body)
+export function describeSignupFailure(i: FailureInput, t: SignupErrorTexts, tPage: EventPageTexts): Failure {
+  const own = refusalSentences(i.body?.refusal as SignupRefusalReason | undefined, t, tPage)?.join(" ") ?? null
+  const failure = describeWith(i, own ?? serverMessage(i.body), t)
+  return own === null && failure.message === serverMessage(i.body) ? { ...failure, french: true } : failure
+}
+
+function describeWith(i: FailureInput, msg: string | null, t: SignupErrorTexts): Failure {
   if (i.network || i.status === undefined) {
     return {
       kind: "network", title: t("failure.network.title"),
