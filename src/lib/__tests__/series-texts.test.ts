@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from "vitest"
 import { textsOf } from "@/i18n/testing"
-import { seriesActionLabel, seriesRecapState, seriesSlotHint, seriesStopLabel, seriesTitle, seriesUntil } from "../registration-series-copy"
+import { seriesRhythm, seriesTitle, seriesUntil } from "../registration-series-copy"
 import {
   seriesActionText, seriesArrivalText, seriesCreatedText, seriesDateStateText, seriesPanelTexts, seriesPreviewSentence, seriesReminderDoneText, seriesReminderHelpText,
   seriesSlotText, seriesStopLabelText, seriesStoppedText, seriesStopSentence, seriesSummaryText, seriesTitleText,
@@ -13,6 +13,7 @@ import {
 
 const t = textsOf("series")
 const form = textsOf("signupForm")
+const emails = textsOf("seriesEmails")
 const tuesdays = { weekdays: [2], everyWeeks: 1, monthWeeks: [] }
 const slot = { roleName: "Caisse", startTime: "17:00", endTime: "20:00" }
 const patterns = [tuesdays, { ...tuesdays, everyWeeks: 2 }, { weekdays: [6], everyWeeks: 1, monthWeeks: [1] }]
@@ -20,12 +21,14 @@ const patterns = [tuesdays, { ...tuesdays, everyWeeks: 2 }, { weekdays: [6], eve
 describe("the same words on the page, in the form, in the emails and for the organiser", () => {
   it("names the action, the stop, the title and the slot", () => {
     for (const p of patterns) {
-      expect(seriesActionText(p, t)).toBe(seriesActionLabel(p))
-      expect(form("series.action", { rhythm: seriesActionLabel(p).replace("Venir ", "") })).toBe(seriesActionLabel(p))
-      expect(seriesStopLabelText(p, t)).toBe(seriesStopLabel(p))
+      const rhythm = seriesRhythm(p)
+      expect(seriesActionText(p, t)).toBe(`Venir ${rhythm}`)
+      expect(form("series.action", { rhythm })).toBe(`Venir ${rhythm}`)
+      expect(emails("confirm.button", { rhythm })).toBe(`Confirmer : venir ${rhythm}`)
+      expect(seriesStopLabelText(p, t)).toBe(`Ne plus venir ${rhythm}`)
       expect(seriesTitleText(p, "Caisse", t)).toBe(seriesTitle(p, "Caisse"))
     }
-    expect(` ${form("series.slot", { role: "Caisse", start: "17:00", end: "20:00" })}`).toBe(seriesSlotHint(slot))
+    expect(form("series.slot", { role: "Caisse", start: "17:00", end: "20:00" })).toBe("(Caisse, 17:00–20:00)")
   })
 
   it("says the hours in words on the card, where only a screen reader reads the slot", () => {
@@ -35,7 +38,7 @@ describe("the same words on the page, in the form, in the emails and for the org
 
   it("gives the same reason for a refused date", () => {
     for (const reason of ["full", "overlap", "role_limit", "workload", "minimum_age", "reserved", "assigned_only", "unknown", null]) {
-      expect(seriesDateStateText({ outcome: "refused", reason, registration: null }, t).toLowerCase()).toBe(seriesRecapState({ outcome: "refused", reason }))
+      expect(seriesDateStateText({ outcome: "refused", reason, registration: null }, t).toLowerCase()).toBe(emails("state.refused", { reason: t(`reason.${reason && reason !== "unknown" ? reason as "full" : "other"}`) }))
     }
   })
 })

@@ -1,24 +1,19 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect } from "vitest"
-import { linkAfterStop, registrationsOutsideSeries, readSignupSeriesOutcome, seriesActionLabel, seriesSlotHint, seriesStopLabel, seriesTitle, seriesUntil } from "../registration-series-copy"
+import { linkAfterStop, registrationsOutsideSeries, readSignupSeriesOutcome, seriesRhythm, seriesTitle, seriesUntil } from "../registration-series-copy"
 
 // The words of a series of dates in the emails and for the organiser (#1921).
 
 const tuesdays = { weekdays: [2], everyWeeks: 1, monthWeeks: [] }
 const firstSaturday = { weekdays: [6], everyWeeks: 1, monthWeeks: [1] }
 
-describe("series actions and title", () => {
-  it("says the rhythm of the rule in the action, the stop and the title", () => {
-    expect(seriesActionLabel(tuesdays)).toBe("Venir chaque mardi")
-    expect(seriesStopLabel(tuesdays)).toBe("Ne plus venir chaque mardi")
-    expect(seriesActionLabel({ ...tuesdays, everyWeeks: 2 })).toBe("Venir un mardi sur deux")
-    expect(seriesActionLabel(firstSaturday)).toBe("Venir le 1er samedi du mois")
+describe("series rhythm and title", () => {
+  it("says the rhythm of the rule, and in the title", () => {
+    expect(seriesRhythm(tuesdays)).toBe("chaque mardi")
+    expect(seriesRhythm({ ...tuesdays, everyWeeks: 2 })).toBe("un mardi sur deux")
+    expect(seriesRhythm(firstSaturday)).toBe("le 1er samedi du mois")
     expect(seriesTitle(tuesdays, "Caisse")).toBe("Chaque mardi · Caisse")
-  })
-
-  it("tells two offers of the same day apart for a screen reader", () => {
-    expect(seriesSlotHint({ roleName: "Bar", startTime: "18:00", endTime: "22:00" })).toBe(" (Bar, 18:00–22:00)")
   })
 
   it("gives the end date, with the year only when it is another one", () => {

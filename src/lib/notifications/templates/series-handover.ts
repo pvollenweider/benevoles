@@ -5,7 +5,8 @@ import type { NotificationPayload } from "../types"
 import { clockTime } from "../../gantt-utils"
 import { escapeHtml } from "@/lib/html-escape"
 import { absenceDayWithYear } from "../../volunteer-absence-copy"
-import { BASE_URL, ORG_LINK_BUTTON_LABEL, btn, myPageUrl, wrap, teamName, type RenderedEmail } from "./shared"
+import { BASE_URL, btn, myPageUrl, wrap, type RenderedEmail } from "./shared"
+import { emailTexts, type Said } from "./texts"
 import { compareCodeUnits } from "@/lib/sort-order"
 
 export type SeriesHandoverOfferData = {
@@ -25,6 +26,19 @@ export type SeriesHandoverOfferData = {
 /** How many dates the email lists before « et N autres ». */
 const LISTED = 8
 
+type Texts = ReturnType<typeof emailTexts>
+
+/** What every sentence here says of the slot. */
+const slotOf = (d: { roleName: string; startTime: string; endTime: string; eventTitle: string }, own: Texts["own"]) =>
+  ({ role: own(d.roleName), hours: `${clockTime(d.startTime)}–${clockTime(d.endTime)}`, eventTitle: own(d.eventTitle) })
+
+function dayList(days: string[], say: Texts["say"], title: "seriesEmails.handover.dates" | "seriesEmails.handover.offer.dates" = "seriesEmails.handover.dates"): { title: Said; items: Said[] } {
+  const sorted = [...days].sort(compareCodeUnits)
+  const items = sorted.slice(0, LISTED).map((day) => absenceDayWithYear(day)).map((day) => ({ text: day, html: escapeHtml(day) }))
+  if (sorted.length > LISTED) items.push(say("seriesEmails.handover.more", { count: sorted.length - LISTED }))
+  return { title: say(title, { count: days.length }), items }
+}
+
 /**
  * The person a volunteer names to take over their series (#1923, lot 5d). Addressed to whoever
  * holds the address, member or not: it says nothing of the organisation's records, only who asks
@@ -32,48 +46,44 @@ const LISTED = 8
  */
 export function renderSeriesHandoverOffer(p: NotificationPayload): RenderedEmail {
   const d = p.data as SeriesHandoverOfferData
-  const days = [...(d.days ?? [])].sort(compareCodeUnits)
-  const hours = `${clockTime(d.startTime)}–${clockTime(d.endTime)}`
-  const subject = `${d.holderName} te propose de reprendre son créneau : ${d.eventTitle}`
-  const lead = `${d.holderName} est inscrit·e à toutes les dates du créneau ${d.roleName} (${hours}) de ${d.eventTitle}, chez ${d.organizationName}, et te propose de le reprendre.`
-  const listTitle = days.length === 1 ? "La date qui passerait à toi :" : `Les ${days.length} dates confirmées qui passeraient à toi :`
-  const shown = days.slice(0, LISTED).map((day) => absenceDayWithYear(day))
-  const more = days.length > LISTED ? `et ${days.length - LISTED} autre${days.length - LISTED > 1 ? "s" : ""}` : null
-  const how = "Ouvre la proposition pour voir les détails et accepter. Rien ne change tant que tu n'as pas accepté ; les dates suivantes s'ajouteront ensuite comme pour toute inscription à toutes les dates."
-  const expiry = `Le lien fonctionne jusqu'au ${absenceDayWithYear(d.expiresDay)}.`
-  const notYou = "Tu ne veux pas, ou tu ne connais pas cette personne ? Ignore cet email, ou refuse depuis le lien : personne ne sera inscrit à ta place."
-  const label = "Voir la proposition"
+  const { locale, say, own } = emailTexts(p)
+  const values = { ...slotOf(d, own), holder: d.holderName, organizationName: d.organizationName }
+  const hello = say("seriesEmails.hello")
+  const lead = say("seriesEmails.handover.offer.lead", values)
+  const list = dayList(d.days ?? [], say, "seriesEmails.handover.offer.dates")
+  const how = say("seriesEmails.handover.offer.how")
+  const expiry = say("seriesEmails.handover.offer.expiry", { day: absenceDayWithYear(d.expiresDay) })
+  const notYou = say("seriesEmails.handover.offer.ignore")
 
   const text = [
-    `Bonjour,`,
+    hello.text,
     ``,
-    lead,
+    lead.text,
     ``,
-    listTitle,
-    ...shown.map((s) => `- ${s}`),
-    ...(more ? [`- ${more}`] : []),
+    list.title.text,
+    ...list.items.map((s) => `- ${s.text}`),
     ``,
-    how,
+    how.text,
     ``,
-    `${label} :`,
+    say("seriesEmails.handover.offer.buttonLink").text,
     d.url,
-    expiry,
+    expiry.text,
     ``,
-    notYou,
+    notYou.text,
   ].join("\n")
 
   const html = wrap(`
-    <h2 style="margin:0 0 0.5em">Bonjour,</h2>
-    <p style="color:#333">${escapeHtml(lead)}</p>
-    <p style="color:#555">${escapeHtml(listTitle)}</p>
-    <ul style="color:#333;padding-left:1.25em">${shown.map((s) => `<li style="margin:0.4em 0">${escapeHtml(s)}</li>`).join("")}${more ? `<li style="margin:0.4em 0">${escapeHtml(more)}</li>` : ""}</ul>
-    <p style="color:#333">${escapeHtml(how)}</p>
-    <p style="margin-top:1.5em">${btn(d.url, label)}</p>
-    <p style="color:#555">${escapeHtml(expiry)}</p>
-    <p style="color:#555;margin-top:1.25em">${escapeHtml(notYou)}</p>
-  `, lead)
+    <h2 style="margin:0 0 0.5em">${hello.html}</h2>
+    <p style="color:#333">${lead.html}</p>
+    <p style="color:#555">${list.title.html}</p>
+    <ul style="color:#333;padding-left:1.25em">${list.items.map((s) => `<li style="margin:0.4em 0">${s.html}</li>`).join("")}</ul>
+    <p style="color:#333">${how.html}</p>
+    <p style="margin-top:1.5em">${btn(d.url, say("seriesEmails.handover.offer.button").html)}</p>
+    <p style="color:#555">${expiry.html}</p>
+    <p style="color:#555;margin-top:1.25em">${notYou.html}</p>
+  `, lead.text, locale)
 
-  return { subject, html, text }
+  return { subject: say("seriesEmails.handover.offer.subject", values).text, html, text }
 }
 
 // ── Outcomes (#1923, lot 5d-3) ──────────────────────────────────────────────
@@ -116,137 +126,113 @@ export type SeriesHandoverApprovalData = {
   days: string[]
 }
 
-const hoursOf = (d: { startTime: string; endTime: string }) => `${clockTime(d.startTime)}–${clockTime(d.endTime)}`
-const slot = (d: { roleName: string; startTime: string; endTime: string }) => `${d.roleName} (${hoursOf(d)})`
-
-function dayList(days: string[]): { title: (n: number) => string; items: string[] } {
-  const sorted = [...days].sort(compareCodeUnits)
-  const items = sorted.slice(0, LISTED).map((day) => absenceDayWithYear(day))
-  if (sorted.length > LISTED) items.push(`et ${sorted.length - LISTED} autre${sorted.length - LISTED > 1 ? "s" : ""}`)
-  return { title: (n) => (n === 1 ? "La date :" : `Les ${n} dates :`), items }
-}
+type OutcomeEmail = { subject: Said; greeting: Said; paragraphs: Said[]; list?: { title: Said; items: Said[] }; after?: Said[]; link?: { url: string; label: Said; labelText: Said } }
 
 /** One email: a greeting, paragraphs, an optional list and an optional button. */
-function outcomeEmail(o: { subject: string; greeting: string; paragraphs: string[]; list?: { title: string; items: string[] }; after?: string[]; link?: { url: string; label: string } }): RenderedEmail {
+function outcomeEmail(locale: string, o: OutcomeEmail): RenderedEmail {
   const text = [
-    o.greeting, ``,
-    ...o.paragraphs.flatMap((p) => [p, ``]),
-    ...(o.list && o.list.items.length > 0 ? [o.list.title, ...o.list.items.map((i) => `- ${i}`), ``] : []),
-    ...(o.after ?? []).flatMap((p) => [p, ``]),
-    ...(o.link ? [`${o.link.label} :`, o.link.url] : []),
+    o.greeting.text, ``,
+    ...o.paragraphs.flatMap((p) => [p.text, ``]),
+    ...(o.list && o.list.items.length > 0 ? [o.list.title.text, ...o.list.items.map((i) => `- ${i.text}`), ``] : []),
+    ...(o.after ?? []).flatMap((p) => [p.text, ``]),
+    ...(o.link ? [o.link.labelText.text, o.link.url] : []),
   ].join("\n").trimEnd()
   const html = wrap(`
-    <h2 style="margin:0 0 0.5em">${escapeHtml(o.greeting)}</h2>
-    ${o.paragraphs.map((p) => `<p style="color:#333">${escapeHtml(p)}</p>`).join("")}
-    ${o.list && o.list.items.length > 0 ? `<p style="color:#555">${escapeHtml(o.list.title)}</p><ul style="color:#333;padding-left:1.25em">${o.list.items.map((i) => `<li style="margin:0.4em 0">${escapeHtml(i)}</li>`).join("")}</ul>` : ""}
-    ${(o.after ?? []).map((p) => `<p style="color:#555">${escapeHtml(p)}</p>`).join("")}
-    ${o.link ? `<p style="margin-top:1.5em">${btn(o.link.url, o.link.label)}</p>` : ""}
-  `, o.paragraphs[0])
-  return { subject: o.subject, html, text }
+    <h2 style="margin:0 0 0.5em">${o.greeting.html}</h2>
+    ${o.paragraphs.map((p) => `<p style="color:#333">${p.html}</p>`).join("")}
+    ${o.list && o.list.items.length > 0 ? `<p style="color:#555">${o.list.title.html}</p><ul style="color:#333;padding-left:1.25em">${o.list.items.map((i) => `<li style="margin:0.4em 0">${i.html}</li>`).join("")}</ul>` : ""}
+    ${(o.after ?? []).map((p) => `<p style="color:#555">${p.html}</p>`).join("")}
+    ${o.link ? `<p style="margin-top:1.5em">${btn(o.link.url, o.link.label.html)}</p>` : ""}
+  `, o.paragraphs[0].text, locale)
+  return { subject: o.subject.text, html, text }
 }
 
-const greet = (name: string) => (name.trim() ? `Bonjour ${name.trim().split(/\s+/)[0]},` : "Bonjour,")
-const personal = (d: HandoverOutcomeBase) => (d.editToken ? { url: myPageUrl(d.orgSlug, d.editToken), label: ORG_LINK_BUTTON_LABEL } : undefined)
-const someone = (name: string) => name.trim() || "La personne que tu as proposée"
+/** What the three outcome emails share: the catalogue, the values of their sentences, the greeting and the link. */
+function outcomeTexts(p: NotificationPayload, d: HandoverOutcomeBase) {
+  const texts = emailTexts(p)
+  const { say, own, team } = texts
+  const name = (d.audience === "recipient" ? d.recipientName : d.holderName).trim()
+  return {
+    ...texts,
+    values: {
+      ...slotOf(d, own), holder: d.holderName, recipient: d.recipientName.trim() || say("seriesEmails.handover.someone"),
+      organizationName: d.organizationName, team: team(d.organizationName),
+    },
+    greeting: name ? say("emails.bonjour", { firstName: name.split(/\s+/)[0] }) : say("seriesEmails.hello"),
+    link: d.editToken ? { url: myPageUrl(d.orgSlug, d.editToken), label: say("emails.mySignups"), labelText: say("seriesEmails.mySignupsLink") } : undefined,
+  }
+}
 
 /** The handover is done: the person has the dates, the holder no longer has them. */
 export function renderSeriesHandoverDone(p: NotificationPayload): RenderedEmail {
   const d = p.data as SeriesHandoverDoneData
-  const list = dayList(d.days)
+  const { locale, say, values, greeting, link } = outcomeTexts(p, d)
+  const list = dayList(d.days, say)
   if (d.audience === "recipient") {
-    return outcomeEmail({
-      subject: `Tu as repris le créneau ${d.roleName} : ${d.eventTitle}`,
-      greeting: greet(d.recipientName),
-      paragraphs: [`C'est fait : tu es inscrit·e à toutes les dates du créneau ${slot(d)} de ${d.eventTitle}, chez ${d.organizationName}, à la place de ${d.holderName}.`],
-      list: { title: list.title(d.days.length), items: list.items },
-      after: ["Les dates suivantes s'ajouteront comme pour toute inscription à toutes les dates. Ta page personnelle montre tes créneaux et permet d'en annuler un."],
-      link: personal(d),
+    return outcomeEmail(locale, {
+      subject: say("seriesEmails.handover.done.recipientSubject", values),
+      greeting,
+      paragraphs: [say("seriesEmails.handover.done.recipientLead", values)],
+      list,
+      after: [say("seriesEmails.handover.done.recipientAfter")],
+      link,
     })
   }
-  const kept = dayList(d.kept)
-  return outcomeEmail({
-    subject: `${someone(d.recipientName)} a repris ton créneau : ${d.eventTitle}`,
-    greeting: greet(d.holderName),
-    paragraphs: [`${someone(d.recipientName)} a accepté de reprendre ton créneau ${slot(d)} de ${d.eventTitle}. Tu n'es plus inscrit·e à ces dates, et ton inscription à toutes les dates s'arrête.`],
-    list: { title: list.title(d.days.length), items: list.items },
-    after: d.kept.length > 0 ? [`Trop proches pour être annulées, ces dates restent à toi : ${kept.items.join(", ")}.`] : [],
-    link: personal(d),
+  const kept = dayList(d.kept, say).items
+  return outcomeEmail(locale, {
+    subject: say("seriesEmails.handover.done.holderSubject", values),
+    greeting,
+    paragraphs: [say("seriesEmails.handover.done.holderLead", values)],
+    list,
+    after: kept.length > 0 ? [say("seriesEmails.handover.done.holderKept", { days: { text: kept.map((k) => k.text).join(", "), html: kept.map((k) => k.html).join(", ") } })] : [],
+    link,
   })
 }
 
 /** Accepted by the person; an organiser decides. Nothing changes meanwhile. */
 export function renderSeriesHandoverPending(p: NotificationPayload): RenderedEmail {
   const d = p.data as SeriesHandoverPendingData
-  const list = dayList(d.days)
-  const wait = `La passation doit encore être validée par ${teamName(d)}. D'ici là, rien ne change : ${d.audience === "recipient" ? `les dates restent à ${d.holderName}` : "tu restes inscrit·e à ces dates"}.`
-  if (d.audience === "recipient") {
-    return outcomeEmail({
-      subject: `Passation en attente de validation : ${d.eventTitle}`,
-      greeting: greet(d.recipientName),
-      paragraphs: [`Tu as accepté de reprendre le créneau ${slot(d)} de ${d.eventTitle}, chez ${d.organizationName}, à la place de ${d.holderName}.`, wait],
-      list: { title: list.title(d.days.length), items: list.items },
-      after: ["Tu recevras un email dès que la décision sera prise."],
-    })
-  }
-  return outcomeEmail({
-    subject: `Passation en attente de validation : ${d.eventTitle}`,
-    greeting: greet(d.holderName),
-    paragraphs: [`${someone(d.recipientName)} a accepté de reprendre ton créneau ${slot(d)} de ${d.eventTitle}.`, wait],
-    list: { title: list.title(d.days.length), items: list.items },
-    after: ["Tu recevras un email dès que la décision sera prise."],
-    link: personal(d),
+  const { locale, say, values, greeting, link } = outcomeTexts(p, d)
+  return outcomeEmail(locale, {
+    subject: say("seriesEmails.handover.pending.subject", values),
+    greeting,
+    paragraphs: [say(`seriesEmails.handover.pending.${d.audience}Lead`, values), say(`seriesEmails.handover.pending.${d.audience}Wait`, values)],
+    list: dayList(d.days, say),
+    after: [say("seriesEmails.handover.pending.after")],
+    // The person has no page to open before the approval.
+    link: d.audience === "holder" ? link : undefined,
   })
-}
-
-const ENDED_FOR_HOLDER: Record<HandoverEndOutcome, (who: string, team: string) => string> = {
-  withdrawn: () => "Tu as retiré ta proposition.",
-  refused: (who) => `${who} a refusé de reprendre ton créneau.`,
-  expired: (who) => `${who} n'a pas répondu à temps.`,
-  approval_expired: () => "La passation n'a pas été validée à temps : elle n'a pas eu lieu.",
-  declined: (_who, team) => `La passation n'a pas été validée par ${team}.`,
-  impossible: () => "La passation n'a pas pu se faire.",
-}
-const ENDED_FOR_RECIPIENT: Record<HandoverEndOutcome, (holder: string, team: string) => string> = {
-  withdrawn: (holder) => `${holder} a retiré sa proposition : le lien reçu ne fonctionne plus.`,
-  refused: () => "Tu as refusé la proposition.",
-  expired: () => "Le délai pour répondre est passé.",
-  approval_expired: () => "La passation n'a pas été validée à temps : elle n'a pas eu lieu.",
-  declined: (_who, team) => `La passation n'a pas été validée par ${team}.`,
-  impossible: () => "La passation n'a pas pu se faire.",
 }
 
 /** A proposal that ends without a handover, told to whoever did not end it. */
 export function renderSeriesHandoverEnded(p: NotificationPayload): RenderedEmail {
   const d = p.data as SeriesHandoverEndedData
-  const reason = d.reason?.trim() ? [d.reason.trim()] : []
-  if (d.audience === "recipient") {
-    return outcomeEmail({
-      subject: `Passation annulée : ${d.eventTitle}`,
-      greeting: greet(d.recipientName),
-      paragraphs: [`${ENDED_FOR_RECIPIENT[d.outcome](d.holderName, teamName(d))} Tu n'es pas inscrit·e au créneau ${slot(d)} de ${d.eventTitle}.`, ...reason],
-    })
-  }
-  return outcomeEmail({
-    subject: `Passation annulée : ${d.eventTitle}`,
-    greeting: greet(d.holderName),
-    paragraphs: [`${ENDED_FOR_HOLDER[d.outcome](someone(d.recipientName), teamName(d))} Tu restes inscrit·e à toutes les dates du créneau ${slot(d)} de ${d.eventTitle}.`, ...reason, "Pour proposer le créneau à quelqu'un d'autre, ouvre ta page personnelle."],
-    link: personal(d),
+  const { locale, say, own, values, greeting, link } = outcomeTexts(p, d)
+  const outcome = say(`seriesEmails.handover.ended.${d.audience}.${d.outcome}`, values)
+  const lead = say("seriesEmails.handover.ended.lead", { outcome, now: say(`seriesEmails.handover.ended.${d.audience}Now`, values) })
+  // The reason is a sentence of the server, or an organiser's.
+  const reason = d.reason?.trim() ? [own(d.reason.trim())] : []
+  return outcomeEmail(locale, {
+    subject: say("seriesEmails.handover.ended.subject", values),
+    greeting,
+    paragraphs: [lead, ...reason, ...(d.audience === "holder" ? [say("seriesEmails.handover.ended.holderAfter")] : [])],
+    link: d.audience === "holder" ? link : undefined,
   })
 }
 
 /** To each organiser: a handover accepted by the person waits for approval. */
 export function renderSeriesHandoverApprovalNeeded(p: NotificationPayload): RenderedEmail {
   const d = p.data as SeriesHandoverApprovalData
-  const url = `${BASE_URL}/admin/events/${encodeURIComponent(d.eventId)}/registrations#passations`
-  const list = dayList(d.days)
-  return outcomeEmail({
-    subject: `Passation à valider : ${d.eventTitle}`,
-    greeting: "Bonjour,",
-    paragraphs: [
-      `${d.recipientName} a accepté de reprendre le créneau ${slot(d)} de ${d.holderName}, à toutes ses dates, pour ${d.eventTitle}.`,
-      "La passation attend votre validation ; rien ne change d'ici là. Toutes les règles des postes sont vérifiées à nouveau quand vous validez.",
-    ],
-    list: { title: list.title(d.days.length), items: list.items },
-    link: { url, label: "Valider ou refuser la passation" },
+  const { locale, say, own } = emailTexts(p)
+  const values = { ...slotOf(d, own), holder: d.holderName, recipient: d.recipientName }
+  return outcomeEmail(locale, {
+    subject: say("seriesEmails.handover.approval.subject", values),
+    greeting: say("seriesEmails.hello"),
+    paragraphs: [say("seriesEmails.handover.approval.lead", values), say("seriesEmails.handover.approval.wait")],
+    list: dayList(d.days, say),
+    link: {
+      url: `${BASE_URL}/admin/events/${encodeURIComponent(d.eventId)}/registrations#passations`,
+      label: say("seriesEmails.handover.approval.button"), labelText: say("seriesEmails.handover.approval.buttonLink"),
+    },
   })
 }

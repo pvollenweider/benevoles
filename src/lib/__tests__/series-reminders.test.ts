@@ -12,7 +12,10 @@ import {
   legacyReminderKept,
   parseSeriesReminderMode,
 } from "../series-reminders"
-import { SERIES_CALENDAR_HINT, SERIES_DEFAULT_HINT, seriesDefaultEveWarning, seriesReminderLine } from "../registration-series-copy"
+import { SERIES_DEFAULT_HINT, seriesDefaultEveWarning } from "../registration-series-copy"
+import { textsOf } from "@/i18n/testing"
+
+const emails = textsOf("seriesEmails")
 
 const oneOff = { series: null }
 const series = (reminderMode: string | null) => ({ series: { reminderMode } })
@@ -83,9 +86,9 @@ describe("series reminders (#1933)", () => {
 
 describe("series reminder copy (#1933)", () => {
   it("the recap email tells the default and where to change it", () => {
-    expect(seriesReminderLine("none")).toMatch(/^Pas de rappel avant chaque date/)
-    expect(seriesReminderLine("eve")).toMatch(/la veille/)
-    expect(seriesReminderLine("monthly")).toMatch(/Vers le 25/)
+    expect(emails("reminder.none")).toMatch(/^Pas de rappel avant chaque date/)
+    expect(emails("reminder.eve")).toMatch(/la veille/)
+    expect(emails("reminder.monthly")).toMatch(/Vers le 25/)
   })
 })
 
@@ -117,14 +120,13 @@ describe("eveReminderUnavailable (#1933)", () => {
 describe("texts when « la veille » sends nothing (#1933)", () => {
 
   it("the email line does not promise an email", () => {
-    const line = seriesReminderLine("eve", true)
+    const line = emails("reminder.eveUnavailable")
     expect(line).toMatch(/cet événement n'en envoie pas\. Pour ne pas oublier tes dates/)
     expect(line).not.toMatch(/Tu reçois/)
-    expect(seriesReminderLine("none", true)).toBe(seriesReminderLine("none"))
   })
 
   it("the calendar hint points to the page's calendar card", () => {
-    expect(SERIES_CALENDAR_HINT).toMatch(/« Mon calendrier »/)
+    expect(emails("recap.calendar")).toMatch(/« Mon calendrier »/)
   })
 })
 

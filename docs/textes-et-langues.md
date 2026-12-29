@@ -67,7 +67,7 @@ Convertie par parties ; son chemin ne rejoint `TRANSLATED_PATHS` qu'avec la dern
 Deux pages : `/my/[token]` (un événement) et `/mes-inscriptions/[token]` (toutes les inscriptions). Converties par parties, comme la page d'événement.
 
 - Fait : l'annulation d'un créneau (`withdrawal.json`, choisie dans `src/lib/withdraw-texts.ts`), commune aux deux pages et à la page d'événement. Une phrase par situation de l'inscription et par page, jamais assemblée. Trop tard pour annuler : la page dit son texte pour la raison (`reason`) que le serveur renvoie ; un test vérifie que c'est la même phrase.
-- Fait : les activités régulières (`series.json`, choisies dans `src/lib/series-texts.ts`) : la carte, l'inscription à toutes les dates, l'arrêt, les rappels, la proposition à une autre personne ; la case « Venir chaque mardi » du formulaire est dans `signup-form.json`. Le panneau (`SeriesPanel`) reçoit tous ses textes, car l'écran de l'organisateur l'utilise avec les siens. Un test garde les phrases communes avec les emails identiques.
+- Fait : les activités régulières (`series.json`, choisies dans `src/lib/series-texts.ts`) : la carte, l'inscription à toutes les dates, l'arrêt, les rappels, la proposition à une autre personne ; la case « Venir chaque mardi » du formulaire est dans `signup-form.json`. Le panneau (`SeriesPanel`) reçoit tous ses textes, car l'écran de l'organisateur l'utilise avec les siens. Leurs emails sont dans `series-emails.json`, y compris celui qui demande à l'organisateur de valider une passation ; ils prennent les raisons d'un refus et l'action d'arrêt dans `series.json`.
 - Fait : la page `/mes-inscriptions/[token]` elle-même et son lien qui ne fonctionne plus (`org-page.json`). L'état d'une inscription, la portée du lien et la réponse au renouvellement y sont aussi : le serveur n'envoie plus que les données. Les refus restent ses phrases, marquées en français.
 - Fait : « Tes absences » (`absence.json`, choisie dans `src/lib/absence-texts.ts`). L'écran de l'organisateur et le serveur gardent leurs phrases ; un test vérifie qu'elles disent la même chose. Reste : le rappel d'une absence dans les emails et sur la page de confirmation (`signupAbsenceParagraphs`).
 - Fait : la carte « Mon calendrier » (`calendar.json`), commune aux deux pages. Les libellés de Google Agenda cités dans ses consignes (« Autres agendas », « À partir de l'URL ») sont à reprendre tels que Google les traduit.
@@ -86,7 +86,6 @@ Deux pages : `/my/[token]` (un événement) et `/mes-inscriptions/[token]` (tout
 ## Reste à convertir dans les emails aux bénévoles
 
 - Le message ciblé (`targeted-message.ts`) : l'aperçu d'un modèle de message l'exécute dans le navigateur de l'organisateur, qui recevrait tout le catalogue. Produire d'abord cet aperçu côté serveur.
-- Les inscriptions à toutes les dates (`series.ts`, `series-handover.ts`) : à convertir avec « Mes inscriptions », qui a les mêmes phrases (`registration-series-copy.ts`).
 
 ## Avant une deuxième langue
 
@@ -101,5 +100,6 @@ Deux pages : `/my/[token]` (un événement) et `/mes-inscriptions/[token]` (tout
 - « Qui est inscrit » : traduire `spokenName` comme dans `signup-fields.json`, et garder `error.choice` différent des autres erreurs (la carte le reconnaît à son texte).
 - « Échanger un créneau » : donner à la carte ses propres textes pour les raisons du serveur (`swapRefusalMessage`), et marquer en français le créneau dans l'annonce « ton créneau est maintenant … », les dates limites (`{until}`) et le nom de l'association.
 - Tâches des créneaux : marquer en français le nom de la tâche et la raison du serveur dans l'erreur d'une case.
+- Récapitulatif mensuel d'une activité régulière : son titre (« Chaque mardi · Caisse ») est écrit en français à la mise en file ; le mois suit « de » sans élision (« de août »).
 - Fixer la langue du navigateur dans `playwright.config.ts`.
 - Faire relire chaque traduction par une personne de langue maternelle, surtout le consentement aux données.
