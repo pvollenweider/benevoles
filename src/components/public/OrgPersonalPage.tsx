@@ -85,13 +85,14 @@ export default function OrgPersonalPage({ token, data }: Props) {
   const [renewedWithCalendar, setRenewedWithCalendar] = useState(false)
   const [renewMessage, setRenewMessage] = useState<string | null>(null)
   const [renewFailed, setRenewFailed] = useState(false)
-  const [focusRequest, setFocusRequest] = useState<{ candidates: FocusCandidate[]; regionId: string; after?: () => void } | null>(null)
+  const [focusRequest, setFocusRequest] = useState<{ candidates: FocusCandidate[]; regionId: string; after?: () => void; elsewhere?: () => void } | null>(null)
 
   useLayoutEffect(() => {
     if (!focusRequest) return
     const active = document.activeElement
     const inRegion = !active || active === document.body || active.matches("main, [role=main]") || !!document.getElementById(focusRequest.regionId)?.contains(active)
     if (inRegion) focusFirstAvailable(focusRequest.candidates)
+    else focusRequest.elsewhere?.()
     focusRequest.after?.()
   }, [focusRequest])
 
@@ -100,6 +101,8 @@ export default function OrgPersonalPage({ token, data }: Props) {
   const next = registrations.find((r) => r.status === "active") ?? null
   const all = registrations
   const empty = all.length === 0
+  // One request at a time: a renewal ends the link a withdrawal is using, and would hide its failure.
+  const locked = cancellingId !== null || renewing
   // « Mon calendrier » (#1429, lot C): one subscription for every confirmed shift of the
   // organisation, shown only while the link's feed is still the current one.
   const calendar = !renewed && data.calendarFeed
@@ -107,7 +110,7 @@ export default function OrgPersonalPage({ token, data }: Props) {
     : null
 
   function openConfirm(reg: OrgPageRegistration) {
-    if (cancellingId || renewed) return
+    if (locked || renewed) return
     setWithdrawErrors((prev) => ({ ...prev, [reg.id]: "" }))
     setPendingId(reg.id)
     setFocusRequest({ candidates: [byId(`org-keep-${reg.id}`), byId(triggerId(reg.id))], regionId: cardId(reg.id) })
@@ -120,7 +123,7 @@ export default function OrgPersonalPage({ token, data }: Props) {
   }
 
   async function withdraw(reg: OrgPageRegistration) {
-    if (cancellingId || renewed) return
+    if (locked || renewed) return
     const index = all.findIndex((r) => r.id === reg.id)
     const after = all[index + 1]?.id
     const before = all[index - 1]?.id
@@ -146,7 +149,12 @@ export default function OrgPersonalPage({ token, data }: Props) {
       const reason: SelfCancelReason = failure.reason ?? "deadline"
       const text = withdrawFailureText(failure, tWithdraw)
       setRefusals((prev) => ({ ...prev, [reg.id]: { text, reason } }))
-      setFocusRequest({ candidates: [byId(closedId(reg.id)), byId("org-list-title"), byId("org-empty-title")], regionId: cardId(reg.id) })
+      setFocusRequest({
+        candidates: [byId(closedId(reg.id)), byId("org-list-title"), byId("org-empty-title")],
+        regionId: cardId(reg.id),
+        // The person has moved on: the focus stays there, so the refusal is said instead of read.
+        elsewhere: () => announce(setStatusText, text),
+      })
       return
     }
     if (failure) {
@@ -180,7 +188,7 @@ export default function OrgPersonalPage({ token, data }: Props) {
   }
 
   async function renew() {
-    if (renewing || renewed) return
+    if (locked || renewed) return
     // Read before the state update: the card and its feed disappear once the link is renewed.
     const hadCalendar = calendar !== null
     setRenewing(true)
@@ -237,6 +245,7 @@ export default function OrgPersonalPage({ token, data }: Props) {
             <h2 id="org-next-title" className="text-sm font-semibold text-gray-900">{t("next.title")}</h2>
             {next ? (
               <ShiftSummary
+                key={next.id}
                 reg={next}
                 token={token}
                 renewed={renewed}
@@ -299,6 +308,7 @@ export default function OrgPersonalPage({ token, data }: Props) {
                         contactEmail={data.contactEmail}
                         pending={pendingId === reg.id}
                         cancelling={cancellingId === reg.id}
+                        locked={locked}
                         refusal={refusals[reg.id]}
                         error={renewed ? undefined : withdrawErrors[reg.id]}
                         onAsk={() => openConfirm(reg)}
@@ -337,13 +347,13 @@ export default function OrgPersonalPage({ token, data }: Props) {
             <button
               type="button"
               onClick={renew}
-              aria-disabled={renewing || renewed || undefined}
+              aria-disabled={locked || renewed || undefined}
               aria-busy={renewing || undefined}
               className="inline-flex items-center min-h-11 text-sm font-medium text-blue-700 border border-blue-600 rounded-lg px-3 py-1.5 hover:bg-blue-50 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
               {renewing ? t("link.renewing") : t("link.renew")}
             </button>
-            <p role="status" aria-live="polite" className={`text-sm ${renewFailed ? "text-red-800" : "text-gray-700"}`}>{renewMessage}</p>
+            <p role="status" aria-live="polite" className={`text-sm ${renewFailed ? "text-red-800" : "text-gray-700"}`}>{renewing ? <span className="sr-only">{t("link.renewing")}</span> : renewMessage}</p>
           </section>
 
           <p className="text-sm">
@@ -369,6 +379,7 @@ function ShiftSummary({
   showClosed = true,
   pending = false,
   cancelling = false,
+  locked = false,
   refusal,
   error,
   onAsk,
@@ -387,6 +398,8 @@ function ShiftSummary({
   showClosed?: boolean
   pending?: boolean
   cancelling?: boolean
+  /** A withdrawal or the renewal of the link is on its way: no other can start. */
+  locked?: boolean
   refusal?: { text: string; reason: SelfCancelReason }
   /** Why the last withdrawal failed: nothing was cancelled, the card stays. */
   error?: string
@@ -444,7 +457,7 @@ function ShiftSummary({
               aria-describedby={deadline ? untilElementId : undefined}
               aria-expanded={pending}
               aria-controls={pending ? confirmElementId : undefined}
-              aria-disabled={cancelling || undefined}
+              aria-disabled={locked || undefined}
               className="inline-flex items-center min-h-11 text-xs text-left text-red-700 border border-red-300 rounded-lg px-3 py-1.5 hover:bg-red-50 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
             >
               {t(`${kind}.button`)}
@@ -497,7 +510,7 @@ function ShiftSummary({
             <button
               type="button"
               onClick={onWithdraw}
-              aria-disabled={cancelling || undefined}
+              aria-disabled={locked || undefined}
               aria-busy={cancelling || undefined}
               className="flex-1 inline-flex items-center justify-center min-h-11 bg-red-700 text-white rounded-lg py-1.5 text-xs font-medium hover:bg-red-800 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
             >
@@ -513,6 +526,7 @@ function ShiftSummary({
               {t("keep")}
             </button>
           </div>
+          {/* Visible only, as on /my: the result is what is announced, once. */}
           {cancelling && <p className="text-xs text-red-800">{t("sending")}</p>}
         </div>
       )}

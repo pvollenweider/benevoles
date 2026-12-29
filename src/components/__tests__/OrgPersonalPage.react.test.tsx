@@ -342,6 +342,79 @@ describe("OrgPersonalPage", () => {
     }
   })
 
+  /** A DELETE and a POST answered by hand. */
+  function pendingRequests() {
+    const answers: Record<string, (response: unknown) => void> = {}
+    const fetchMock = stubFetch((_url, init) => new Promise((resolve) => { answers[init?.method ?? "GET"] = resolve }))
+    return { answers, fetchMock }
+  }
+
+  it("a refusal that arrives once the person has moved on is said, and the focus stays", async () => {
+    const { answers } = pendingRequests()
+    render(<OrgPersonalPage token="tok" data={base} />)
+    fireEvent.click(screen.getByRole("button", { name: /Annuler le créneau Bar/ }))
+    fireEvent.click(confirmButton())
+    const home = screen.getByRole("link", { name: "Retour à la page d'accueil" })
+    home.focus()
+    answers.DELETE(json({ error: "x", code: "cancel_closed", reason: "deadline" }, 409))
+    await waitFor(() => expect(document.getElementById("org-status")).toHaveTextContent(/^Le délai pour annuler toi-même ce créneau est passé/))
+    expect(home).toHaveFocus()
+  })
+
+  it("a refusal read by the focus is not said a second time", async () => {
+    stubFetch(() => json({ error: "x", code: "cancel_closed", reason: "deadline" }, 409))
+    render(<OrgPersonalPage token="tok" data={base} />)
+    fireEvent.click(screen.getByRole("button", { name: /Annuler le créneau Bar/ }))
+    fireEvent.click(confirmButton())
+    await waitFor(() => expect(document.getElementById("org-cancel-closed-r1")).toHaveFocus())
+    await new Promise((r) => requestAnimationFrame(r))
+    expect(document.getElementById("org-status")).toBeEmptyDOMElement()
+  })
+
+  it("during a withdrawal, neither the renewal nor another withdrawal starts", async () => {
+    const { answers, fetchMock } = pendingRequests()
+    render(<OrgPersonalPage token="tok" data={base} />)
+    const renew = screen.getByRole("button", { name: "Renouveler mon lien" })
+    const other = screen.getByRole("button", { name: /Quitter la liste d'attente.*Café/ })
+    fireEvent.click(screen.getByRole("button", { name: /Annuler le créneau Bar/ }))
+    fireEvent.click(confirmButton())
+    for (const button of [renew, other]) {
+      expect(button).toHaveAttribute("aria-disabled", "true")
+      fireEvent.click(button)
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    answers.DELETE(json({ error: "x" }, 500))
+    expect(await screen.findByText(/^L'annulation n'a pas abouti/)).toBeVisible()
+    for (const button of [renew, other]) expect(button).not.toHaveAttribute("aria-disabled")
+  })
+
+  it("during a renewal: its progress is said, and no withdrawal starts", async () => {
+    const { answers, fetchMock } = pendingRequests()
+    render(<OrgPersonalPage token="tok" data={base} />)
+    fireEvent.click(screen.getByRole("button", { name: /Annuler le créneau Bar/ }))
+    fireEvent.click(screen.getByRole("button", { name: "Renouveler mon lien" }))
+    expect(screen.getAllByRole("status").some((region) => region.textContent === "Renouvellement…")).toBe(true)
+    expect(confirmButton()).toHaveAttribute("aria-disabled", "true")
+    fireEvent.click(confirmButton())
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    answers.POST(json({ error: "Réessaie." }, 429))
+    expect(await screen.findByText("Réessaie.")).toBeInTheDocument()
+    expect(confirmButton()).not.toHaveAttribute("aria-disabled")
+  })
+
+  it("the highlighted card's link never changes shift under the focus", async () => {
+    const { answers } = pendingRequests()
+    render(<OrgPersonalPage token="tok" data={{ ...base, registrations: [base.registrations[0], reg({ id: "r2", status: "active", date: "2031-05-03", title: "Café" })] }} />)
+    fireEvent.click(screen.getByRole("button", { name: /Annuler le créneau Bar.*Fête/ }))
+    fireEvent.click(confirmButton())
+    const link = document.getElementById("org-view-r1-next")!
+    link.focus()
+    answers.DELETE(json({ success: true }))
+    await waitFor(() => expect(document.getElementById("org-view-r2-next")).not.toBeNull())
+    expect(link).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: /Annuler le créneau Bar.*Café/ })).toHaveFocus()
+  })
+
   it("shows the renewal failure text with its next step", async () => {
     stubFetch((url, init) => init?.method === "POST"
       ? json({ error: "Trop de tentatives. Réessaie dans une heure." }, 429)
