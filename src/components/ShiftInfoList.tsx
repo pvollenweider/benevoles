@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useLocale, useMessages } from "next-intl"
+import { frenchLang } from "@/i18n/locales"
 import { onSiteContact, readBeforePages, shiftInfoLines, showsDayContact, type ShiftInfo } from "@/lib/shift-info"
-import { READ_BEFORE_LABEL } from "@/lib/event-page-postes"
 import PhoneLink from "@/components/PhoneLink"
 import ReadBeforeLinks from "@/components/ReadBeforeLinks"
 import MapLink from "@/components/MapLink"
@@ -15,16 +16,20 @@ import EmergencyNote from "@/components/EmergencyNote"
  * note; the role's sector leaders are named, never with their contact details.
  */
 export default function ShiftInfoList({ info, className = "" }: { info: ShiftInfo; className?: string }) {
-  const lines = shiftInfoLines(info)
+  const texts = useMessages().shiftInfo
+  const ownLang = frenchLang(useLocale())
+  const lines = shiftInfoLines(info, texts)
   const pages = readBeforePages(info)
   if (lines.length === 0 && pages.length === 0) return null
   const contact = onSiteContact(info)
+  /** The place and the instructions are the association's own words. */
+  const own = (text: string) => (ownLang && text !== texts.meetingPoint ? <span lang={ownLang}>{text}</span> : text)
   return (
     <div className={className}>
       <dl className="space-y-0.5">
         {lines.map((l) => (
           <div key={l.kind} className="flex flex-wrap gap-x-1">
-            <dt className="font-medium">{l.label} :</dt>
+            <dt className="font-medium">{l.label}{texts.colon.trimEnd()}</dt>
             <dd className="min-w-0 break-words">
               {(l.kind === "contact" || l.kind === "dayContact") && contact?.phone ? (
                 <>
@@ -33,16 +38,16 @@ export default function ShiftInfoList({ info, className = "" }: { info: ShiftInf
                 </>
               ) : l.href ? (
                 <>
-                  {l.text}{" "}
+                  {own(l.text)}{" "}
                   <MapLink href={l.href} place={l.text} />
                 </>
-              ) : l.text}
+              ) : l.kind === "place" || l.kind === "instructions" ? own(l.text) : l.text}
             </dd>
           </div>
         ))}
       </dl>
       {/* The pages attached to the shift's poste (#1324), after the practical info, never a dt/dd. */}
-      <ReadBeforeLinks pages={pages} label={READ_BEFORE_LABEL} className="mt-1" />
+      <ReadBeforeLinks pages={pages} label={texts.readBefore} className="mt-1" />
       {showsDayContact(lines) && <EmergencyNote className="mt-1" />}
     </div>
   )

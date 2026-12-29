@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react"
+import { render, screen, fireEvent, waitFor, cleanup } from "@/i18n/testing-render"
 import ShiftSwapsCard from "@/components/public/ShiftSwapsCard"
 import type { VolunteerSwapView } from "@/lib/shift-swap-view"
 

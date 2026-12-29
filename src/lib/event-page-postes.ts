@@ -13,11 +13,6 @@
  * the surfaces reached with a personal or leader link, and for emails.
  */
 
-import frShiftInfo from "../../messages/fr/shift-info.json"
-
-/** The sentence naming the link everywhere a volunteer reads it. */
-export const READ_BEFORE_LABEL = frShiftInfo.readBefore
-
 /** A page as the attachment rule needs it, ordered as the event's pages are. */
 export type AttachablePage = {
   title: string

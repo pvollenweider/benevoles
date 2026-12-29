@@ -5,7 +5,6 @@ import {
   pagesForPostes,
   pagesToReadBeforeShift,
   posteChoiceLabel,
-  READ_BEFORE_LABEL,
   removeRoleFromPage,
   renameRoleInPage,
 } from "../event-page-postes"
@@ -89,7 +88,6 @@ describe("admin attachment helpers (#1324)", () => {
     expect(pagePostesLine([])).toBeNull()
     expect(pagePostesLine(["Bar"])).toBe("Pour le poste Bar")
     expect(pagePostesLine(["Bar", "Accueil", "Caisse"])).toBe("Pour 3 postes : Bar, Accueil, Caisse")
-    expect(READ_BEFORE_LABEL).toBe("À lire avant ton créneau")
   })
 
   it("marks a stored name no live poste carries", () => {

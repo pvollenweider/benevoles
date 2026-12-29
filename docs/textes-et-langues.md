@@ -74,6 +74,7 @@ Deux pages : `/my/[token]` (un événement) et `/mes-inscriptions/[token]` (tout
 - Fait : la demande de lien perdu, commune à la page d'événement, et la page « Ce lien ne fonctionne pas » (`link-request.json`). La page dit elle-même qu'une demande est acceptée ; un test vérifie que c'est la phrase du serveur. Ses refus et la raison d'un lien refusé restent ses phrases, marquées `lang="fr"`.
 - Fait : « Mes réponses » (`my-answers.json`). Les réponses refusées portent `refusal`, comme à l'inscription ; `/my/[token]` ne reçoit que la partie `answer` de `signup-errors.json`.
 - Fait : « Pauses et charge » (`my-workload.json`) et « Dépanner l'équipe » (`replacement-pool.json`). Les constats de « Pauses et charge » restent les phrases du serveur, marquées `lang="fr"`.
+- Fait : « Avant ta mission » (`mission-brief.json`) et les infos pratiques d'un créneau, communes à la page d'événement (`shift-info.json`, déjà lu par les emails) : lieu, carte, contact, consigne, repas, numéros d'urgence.
 - Reste pour les activités régulières : le rythme (« chaque mardi », `describeWeekdays`) et les dates, encore en français, et les phrases venues d'autres fichiers (position en liste d'attente, « Hors bénévolat »).
 - Reste : tout le reste de `/my/[token]` et les parties communes, dont les noms des contacts à prévenir (`cancelContacts`).
 
@@ -90,5 +91,6 @@ Deux pages : `/my/[token]` (un événement) et `/mes-inscriptions/[token]` (tout
 - Page d'événement : le « +1 » d'un créneau de nuit, écrit dans `DayTimeline.tsx`, doit venir de la même clé que le nom de la barre ; ajouter `lang` aux textes de l'association mêlés à d'autres dans une phrase (titre d'un créneau de la liste, ligne sous la frise, réponse requise).
 - Questions de l'inscription et « Mes réponses » : marquer `lang` sur les questions et les choix dans les champs (`SignupQuestions.tsx`), sur les réponses conservées qui sont des choix, sur la question citée dans un message d'erreur, et sur la phrase du serveur quand une réponse refusée arrive sans code.
 - « Mes inscriptions » : donner à `TeamNameProvider` le texte `common.team` du catalogue quand l'association n'a pas de nom ; « l'équipe » vient encore de `teamNameOf`.
+- Infos pratiques d'un créneau : marquer `lang` sur le titre des pages « À lire avant ton créneau » et prendre leur « : » dans le catalogue (`ReadBeforeLinks.tsx`), et marquer le lieu dans le nom du lien vers la carte (`MapLink.tsx`).
 - Fixer la langue du navigateur dans `playwright.config.ts`.
 - Faire relire chaque traduction par une personne de langue maternelle, surtout le consentement aux données.

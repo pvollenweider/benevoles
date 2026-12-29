@@ -56,6 +56,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Catalogue de textes, lien perdu** (#648) : la demande d'un nouveau lien et la page « Ce lien ne fonctionne pas » prennent leurs textes dans le catalogue, sans un mot changé. <!-- interne -->
 - **Catalogue de textes, « Mes réponses »** (#648) : la carte pour relire et modifier ses réponses prend ses textes dans le catalogue, sans un mot changé. <!-- interne -->
 - **Catalogue de textes, deux cartes de « Mes inscriptions »** (#648) : « Pauses et charge » et « Dépanner l'équipe » prennent leurs textes dans le catalogue, sans un mot changé. <!-- interne -->
+- **Catalogue de textes, « Avant ta mission »** (#648) : la carte et les infos pratiques d'un créneau prennent leurs textes dans le catalogue, sans un mot changé, sur « Mes inscriptions » et sur la page d'événement. <!-- interne -->
 - **Index de la base de données** : la fiche, l'export, la fusion et l'effacement d'un membre, ainsi que la suppression d'un créneau, ne relisent plus des tables entières (six index ajoutés). Six index en double sont retirés. <!-- interne -->
 
 ### Corrigé

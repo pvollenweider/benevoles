@@ -321,6 +321,7 @@ describe("MyRegistrationPage — pages to read before a shift (#1324)", () => {
       { event: { id: "e1", title: "Fête d'été", slug: "fete", pages: [page, { title: "Accès", url: "https://asso.example/fete/acces" }] } },
     )
     const brief = screen.getByRole("region", { name: "Avant ta mission" })
+    expect(screen.getByRole("link", { name: "voir « Avant ta mission »" }).closest("p")).toHaveTextContent(/^Infos pratiques : voir « Avant ta mission »\.$/)
     expect(within(brief).getByRole("link", { name: "À lire avant ton créneau : Tenir la caisse" })).toHaveAttribute("href", page.url)
     // Once as « À lire avant ton créneau », not again under « Infos de l'événement ».
     expect(within(brief).getAllByRole("link", { name: /Tenir la caisse/ })).toHaveLength(1)
