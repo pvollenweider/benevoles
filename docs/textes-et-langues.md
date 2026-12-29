@@ -73,6 +73,7 @@ Deux pages : `/my/[token]` (un événement) et `/mes-inscriptions/[token]` (tout
 - Fait : la carte « Mon calendrier » (`calendar.json`), commune aux deux pages. Les libellés de Google Agenda cités dans ses consignes (« Autres agendas », « À partir de l'URL ») sont à reprendre tels que Google les traduit.
 - Fait : la demande de lien perdu, commune à la page d'événement, et la page « Ce lien ne fonctionne pas » (`link-request.json`). La page dit elle-même qu'une demande est acceptée ; un test vérifie que c'est la phrase du serveur. Ses refus et la raison d'un lien refusé restent ses phrases, marquées `lang="fr"`.
 - Fait : « Mes réponses » (`my-answers.json`). Les réponses refusées portent `refusal`, comme à l'inscription ; `/my/[token]` ne reçoit que la partie `answer` de `signup-errors.json`.
+- Fait : « Pauses et charge » (`my-workload.json`) et « Dépanner l'équipe » (`replacement-pool.json`). Les constats de « Pauses et charge » restent les phrases du serveur, marquées `lang="fr"`.
 - Reste pour les activités régulières : le rythme (« chaque mardi », `describeWeekdays`) et les dates, encore en français, et les phrases venues d'autres fichiers (position en liste d'attente, « Hors bénévolat »).
 - Reste : tout le reste de `/my/[token]` et les parties communes, dont les noms des contacts à prévenir (`cancelContacts`).
 
@@ -88,5 +89,6 @@ Deux pages : `/my/[token]` (un événement) et `/mes-inscriptions/[token]` (tout
 - Écrire les jours et les heures dans la langue de la page (`src/i18n/format.ts`, `dayLabel`, `datesLabel`) : ils sont encore en français partout.
 - Page d'événement : le « +1 » d'un créneau de nuit, écrit dans `DayTimeline.tsx`, doit venir de la même clé que le nom de la barre ; ajouter `lang` aux textes de l'association mêlés à d'autres dans une phrase (titre d'un créneau de la liste, ligne sous la frise, réponse requise).
 - Questions de l'inscription et « Mes réponses » : marquer `lang` sur les questions et les choix dans les champs (`SignupQuestions.tsx`), sur les réponses conservées qui sont des choix, sur la question citée dans un message d'erreur, et sur la phrase du serveur quand une réponse refusée arrive sans code.
+- « Mes inscriptions » : donner à `TeamNameProvider` le texte `common.team` du catalogue quand l'association n'a pas de nom ; « l'équipe » vient encore de `teamNameOf`.
 - Fixer la langue du navigateur dans `playwright.config.ts`.
 - Faire relire chaque traduction par une personne de langue maternelle, surtout le consentement aux données.

@@ -16,6 +16,8 @@ import frFooter from "../../messages/fr/footer.json"
 import frInvitationEmails from "../../messages/fr/invitation-emails.json"
 import frLinkRequest from "../../messages/fr/link-request.json"
 import frMyAnswers from "../../messages/fr/my-answers.json"
+import frMyWorkload from "../../messages/fr/my-workload.json"
+import frReplacementPool from "../../messages/fr/replacement-pool.json"
 import frOrgPage from "../../messages/fr/org-page.json"
 import frOrgUnavailable from "../../messages/fr/org-unavailable.json"
 import frPush from "../../messages/fr/push.json"
@@ -54,6 +56,8 @@ const fr = {
   invitationEmails: frInvitationEmails,
   linkRequest: frLinkRequest,
   myAnswers: frMyAnswers,
+  myWorkload: frMyWorkload,
+  replacementPool: frReplacementPool,
   orgPage: frOrgPage,
   orgUnavailable: frOrgUnavailable,
   push: frPush,

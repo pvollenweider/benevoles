@@ -4,9 +4,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useEffect, useRef, useState } from "react"
+import { useTranslations } from "next-intl"
 import { announce } from "@/lib/announce"
 import { requireTokenPath } from "@/lib/token-path"
-import { choiceSaver, REPLACEMENT_POOL_HINT, REPLACEMENT_POOL_LABEL, replacementPoolDone, replacementPoolFailure, type ChoiceSaver } from "@/lib/replacement-pool"
+import { choiceSaver, replacementPoolFailure, type ChoiceSaver, type ReplacementPoolFailure } from "@/lib/replacement-pool"
 
 const ID = "replacement-pool"
 
@@ -16,10 +17,11 @@ const ID = "replacement-pool"
  * event doesn't offer it, or when the current choice can't be read (never a false « unchecked »).
  */
 export default function ReplacementPoolCard({ token }: { token: string }) {
+  const t = useTranslations("replacementPool")
   const [joined, setJoined] = useState<boolean | null>(null)
   const [busy, setBusy] = useState(false)
-  const [status, setStatus] = useState("")
-  const [error, setError] = useState("")
+  const [done, setDone] = useState<"joined" | "left" | "">("")
+  const [failure, setFailure] = useState<ReplacementPoolFailure | "">("")
   const saver = useRef<ChoiceSaver | null>(null)
   const url = requireTokenPath("/api/public/registrations", token, "/replacement-pool")
   // The choice is the person's: read once, then saved through the link the page goes on with.
@@ -38,8 +40,8 @@ export default function ReplacementPoolCard({ token }: { token: string }) {
           return null
         }
       }, {
-        saved: (value) => { if (live) { setBusy(false); announce(setStatus, replacementPoolDone(value)) } },
-        failed: (code, back) => { if (live) { setBusy(false); setJoined(back); announce(setError, replacementPoolFailure(code)) } },
+        saved: (value) => { if (live) { setBusy(false); announce(setDone, value ? "joined" : "left") } },
+        failed: (code, back) => { if (live) { setBusy(false); setJoined(back); announce(setFailure, replacementPoolFailure(code)) } },
       })
       setJoined(!!s.joined)
     }).catch(() => {})
@@ -54,28 +56,28 @@ export default function ReplacementPoolCard({ token }: { token: string }) {
   function choose(value: boolean) {
     setJoined(value)
     setBusy(true)
-    setStatus("")
-    setError("")
+    setDone("")
+    setFailure("")
     saver.current?.want(value)
   }
 
   return (
     <section aria-labelledby={`${ID}-title`} className="bg-white border border-gray-200 rounded-2xl p-4 text-sm text-gray-800 space-y-2">
-      <h2 id={`${ID}-title`} className="text-sm font-semibold text-gray-900">Dépanner l&apos;équipe</h2>
+      <h2 id={`${ID}-title`} className="text-sm font-semibold text-gray-900">{t("title")}</h2>
       <label className="flex min-h-11 cursor-pointer items-start gap-3 py-2">
         <input
           type="checkbox"
           checked={joined}
           onChange={(e) => choose(e.target.checked)}
-          aria-describedby={error ? `${ID}-hint ${ID}-error` : `${ID}-hint`}
+          aria-describedby={failure ? `${ID}-hint ${ID}-error` : `${ID}-hint`}
           className="mt-0.5 h-5 w-5 shrink-0 accent-blue-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         />
-        <span className="min-w-0 break-words">{REPLACEMENT_POOL_LABEL}</span>
+        <span className="min-w-0 break-words">{t("label")}</span>
       </label>
-      <p id={`${ID}-hint`} className="text-gray-700">{REPLACEMENT_POOL_HINT}</p>
-      {busy && <p aria-hidden="true" className="text-gray-700">Enregistrement…</p>}
-      <p role="status" className={status ? "text-green-800" : "sr-only"}>{status}</p>
-      <p id={`${ID}-error`} role="alert" className={error ? "text-red-700" : "sr-only"}>{error}</p>
+      <p id={`${ID}-hint`} className="text-gray-700">{t("hint")}</p>
+      {busy && <p aria-hidden="true" className="text-gray-700">{t("saving")}</p>}
+      <p role="status" className={done ? "text-green-800" : "sr-only"}>{done && t(done)}</p>
+      <p id={`${ID}-error`} role="alert" className={failure ? "text-red-700" : "sr-only"}>{failure && t(`failure.${failure}`)}</p>
     </section>
   )
 }

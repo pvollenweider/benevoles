@@ -3,6 +3,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useLocale, useTranslations } from "next-intl"
+import { frenchLang } from "@/i18n/locales"
 import { useTeamName } from "@/components/public/TeamNameContext"
 
 /**
@@ -12,20 +14,21 @@ import { useTeamName } from "@/components/public/TeamNameContext"
  */
 export default function MyWorkloadCard({ messages, contactEmail }: { messages: string[]; contactEmail: string | null }) {
   const team = useTeamName()
+  const t = useTranslations("myWorkload")
+  /** The findings are still the server's sentences, in French. */
+  const serverLang = frenchLang(useLocale())
   if (messages.length === 0) return null
   return (
     <section aria-labelledby="my-workload-title" className="bg-amber-50 border border-amber-300 rounded-2xl p-4 text-sm text-amber-950 space-y-2" data-my-workload="1">
-      <h2 id="my-workload-title" className="text-sm font-semibold text-gray-900">Pauses et charge</h2>
-      <p>Ton programme est trop chargé, ou manque de pauses :</p>
+      <h2 id="my-workload-title" className="text-sm font-semibold text-gray-900">{t("title")}</h2>
+      <p>{t("intro")}</p>
       <ul role="list" className="list-disc pl-5 space-y-0.5">
-        {messages.map((m) => <li key={m}>{m}</li>)}
+        {messages.map((m) => <li key={m} lang={serverLang}>{m}</li>)}
       </ul>
       <p>
-        Tu peux retirer un créneau ci-dessous, ou{" "}
         {contactEmail
-          ? <a href={`mailto:${contactEmail}`} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">contacter {team}</a>
-          : `en parler avec ${team}`}
-        {" "}pour trouver un autre arrangement. D&apos;ici là, certains créneaux ne pourront pas s&apos;ajouter.
+          ? t.rich("contact", { team, link: (chunks) => <a href={`mailto:${contactEmail}`} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{chunks}</a> })
+          : t("talk", { team })}
       </p>
     </section>
   )

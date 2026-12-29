@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, expect, it, vi } from "vitest"
-import { choiceSaver, REPLACEMENT_POOL_HINT, REPLACEMENT_POOL_LABEL, replacementPoolFailure } from "@/lib/replacement-pool"
+import { textsOf } from "@/i18n/testing"
+import { choiceSaver, replacementPoolFailure } from "@/lib/replacement-pool"
 
 /** « Je peux dépanner » (#1927): the approved words, and one request at a time with the last choice winning. */
 
@@ -18,15 +19,17 @@ function harness(initial: boolean) {
 }
 
 describe("the words", () => {
+  const t = textsOf("replacementPool")
+  const failure = (status: number | null) => t(`failure.${replacementPoolFailure(status)}`)
   it("are the approved ones", () => {
-    expect(`${REPLACEMENT_POOL_LABEL} ${REPLACEMENT_POOL_HINT}`).toBe("Je peux dépanner : je veux bien recevoir un email quand une place se libère. Je peux changer d'avis à tout moment.")
+    expect(`${t("label")} ${t("hint")}`).toBe("Je peux dépanner : je veux bien recevoir un email quand une place se libère. Je peux changer d'avis à tout moment.")
   })
 
   it("never tell someone to retry with a link that is gone, nor claim a lost answer saved nothing", () => {
-    expect(replacementPoolFailure(404)).toContain("nouveau lien")
-    expect(replacementPoolFailure(404)).not.toContain("Réessaie")
-    expect(replacementPoolFailure(null)).toContain("peut-être")
-    for (const s of [429, 500]) expect(replacementPoolFailure(s)).toContain("n'a pas été enregistré")
+    expect(failure(404)).toContain("nouveau lien")
+    expect(failure(404)).not.toContain("Réessaie")
+    expect(failure(null)).toContain("peut-être")
+    for (const s of [429, 500]) expect(failure(s)).toContain("n'a pas été enregistré")
   })
 })
 
