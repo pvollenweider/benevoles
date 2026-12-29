@@ -55,6 +55,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **« Tes absences »** : on ne peut plus renouveler son lien pendant l'enregistrement d'une absence, ni l'inverse, et un formulaire ouvert se ferme quand le lien est renouvelé. Prolonger une absence en cours sur une autre affiche l'erreur sous la bonne date. Au lecteur d'écran, une erreur ou un résultat est annoncé même si le curseur était déjà sur le champ ou si on est passé à autre chose. La confirmation d'annulation ouverte sur un autre créneau reste ouverte.
 - **Arrêter une activité régulière après avoir annulé ses dates** : quand on n'avait plus aucun créneau à venir, plus aucun lien ne permettait d'arrêter l'activité, et de nouvelles dates pouvaient s'ajouter. Le lien d'une inscription annulée permet maintenant de l'arrêter, et rien d'autre. « Renouveler mon lien » désactive aussi les liens des inscriptions annulées.
 - **« Toutes mes inscriptions »** : on ne peut plus renouveler son lien pendant une annulation, ce qui pouvait cacher son échec. Au lecteur d'écran, un refus d'annuler est annoncé même si on est passé à autre chose, et le renouvellement dit qu'il est en cours.
 - **« Passer la série à quelqu'un d'autre »** : au lecteur d'écran, une adresse refusée est annoncée aussi quand on valide avec Entrée, et le retrait d'une proposition dit qu'il est en cours. Un message d'erreur disparaît avec le formulaire, et le clavier garde sa place quand la page se met à jour.
