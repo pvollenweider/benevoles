@@ -3624,7 +3624,6 @@ exports[`shift roster characterization (#1068) > exports the same names and the 
   "ROSTER_EMPTY_TEXT",
   "ROSTER_ENABLE_REMINDER",
   "ROSTER_FAILURE_TEXT",
-  "ROSTER_FRISE_PROMPT",
   "ROSTER_MIN_AGE",
   "ROSTER_NAME_PLACEHOLDER",
   "ROSTER_NOBODY_TEXT",
@@ -3663,12 +3662,12 @@ exports[`shift roster characterization (#1068) > exports the same names and the 
   "rosterDisplayName",
   "rosterDoneText",
   "rosterEventHref",
-  "rosterLead",
   "rosterMinorText",
+  "rosterNameParts",
   "rosterOpen",
   "rosterOthersText",
+  "rosterSentence",
   "rosterSpokenName",
-  "rosterSummary",
   "rosterSwitchExplain",
   "rosterVisibleName",
   "savedVisibility",
@@ -3687,7 +3686,6 @@ exports[`shift roster characterization (#1068) > exports the same names and the 
   "ROSTER_EMPTY_TEXT": "Aucun créneau confirmé pour l'instant.",
   "ROSTER_ENABLE_REMINDER": "Informez vos bénévoles, y compris les personnes déjà inscrites : leur place confirmée est comptée même si leur nom reste masqué.",
   "ROSTER_FAILURE_TEXT": "Ton choix n'a pas pu être enregistré. Vérifie ta connexion, puis réessaie.",
-  "ROSTER_FRISE_PROMPT": "Touche, survole ou sélectionne au clavier un créneau pour voir qui est inscrit. La vue Liste affiche tous les noms.",
   "ROSTER_MIN_AGE": 18,
   "ROSTER_NAME_PLACEHOLDER": "Mon prénom et l'initiale de mon nom",
   "ROSTER_NOBODY_TEXT": "Personne d'autre pour l'instant.",
@@ -3717,7 +3715,7 @@ exports[`shift roster characterization (#1068) > exports the same names and the 
 }
 `;
 
-exports[`shift roster characterization (#1068) > exports the same names and the same texts and numbers 3`] = `"82cf4fb67b47b252f24967b50f412ae7c6ade7d760b405c96f7d4d3a24b3f297"`;
+exports[`shift roster characterization (#1068) > exports the same names and the same texts and numbers 3`] = `"44e2f3998cb531cb3d2504427d33878ecd5e8441381e5c361b453be50f13532e"`;
 
 exports[`shift roster characterization (#1068) > minors, the sign-up box, the roster's opening and who may look 1`] = `
 {
@@ -4543,10 +4541,6 @@ exports[`shift roster characterization (#1068) > names, counts and the shift's s
       "visible": "Aline  M.",
     },
   ],
-  "leads": [
-    "Avec toi",
-    "Sur ce créneau",
-  ],
   "others": [
     {
       "c": -1,
@@ -4619,105 +4613,10 @@ exports[`shift roster characterization (#1068) > names, counts and the shift's s
       "w": false,
     },
   ],
-  "summaries": [
-    {
-      "e": undefined,
-      "plain": "personne d'autre pour l'instant",
-      "spoken": "personne d'autre pour l'instant",
-      "visible": "personne d'autre pour l'instant",
-    },
-    {
-      "e": {
-        "names": [],
-        "othersCount": 0,
-      },
-      "plain": "personne d'autre pour l'instant",
-      "spoken": "personne d'autre pour l'instant",
-      "visible": "personne d'autre pour l'instant",
-    },
-    {
-      "e": {
-        "names": [],
-        "othersCount": 1,
-      },
-      "plain": "1 autre bénévole, sans nom affiché",
-      "spoken": "1 autre bénévole, sans nom affiché",
-      "visible": "1 autre bénévole, sans nom affiché",
-    },
-    {
-      "e": {
-        "names": [],
-        "othersCount": 3,
-      },
-      "plain": "3 autres bénévoles, sans nom affiché",
-      "spoken": "3 autres bénévoles, sans nom affiché",
-      "visible": "3 autres bénévoles, sans nom affiché",
-    },
-    {
-      "e": {
-        "names": [
-          "Aline M.",
-        ],
-        "othersCount": 0,
-      },
-      "plain": "Aline M.",
-      "spoken": "Aline, initiale M",
-      "visible": "Aline M.",
-    },
-    {
-      "e": {
-        "names": [
-          "Aline M.",
-        ],
-        "othersCount": 1,
-      },
-      "plain": "Aline M. et 1 autre bénévole",
-      "spoken": "Aline, initiale M et 1 autre bénévole",
-      "visible": "Aline M. et 1 autre bénévole",
-    },
-    {
-      "e": {
-        "names": [
-          "Aline M.",
-          "Luc D.",
-        ],
-        "othersCount": 0,
-      },
-      "plain": "Aline M. et Luc D.",
-      "spoken": "Aline, initiale M et Luc, initiale D",
-      "visible": "Aline M. et Luc D.",
-    },
-    {
-      "e": {
-        "names": [
-          "Aline M.",
-          "Luc D.",
-          "Solo",
-        ],
-        "othersCount": 0,
-      },
-      "plain": "Aline M., Luc D. et Solo",
-      "spoken": "Aline, initiale M, Luc, initiale D et Solo",
-      "visible": "Aline M., Luc D. et Solo",
-    },
-    {
-      "e": {
-        "names": [
-          "Aline M.",
-          "Luc D.",
-          "Zoé É.",
-        ],
-        "othersCount": 2,
-      },
-      "plain": "Aline M., Luc D., Zoé É. et 2 autres bénévoles",
-      "spoken": "Aline, initiale M, Luc, initiale D, Zoé, initiale É et 2 autres bénévoles",
-      "visible": "Aline M., Luc D., Zoé É. et 2 autres bénévoles",
-    },
-  ],
 }
 `;
 
-exports[`shift roster characterization (#1068) > names, counts and the shift's sentence, printed and spoken 2`] = `"0415899a58127d74b6d477ffb518b9040f05114d59d49a77c9b694a175fc3efa"`;
+exports[`shift roster characterization (#1068) > names, counts and the shift's sentence, printed and spoken 2`] = `"c9f10394cc8c5a8072ce8dff9a3ef4edda5d7f49b0f3e0e842b8afa4e0129e93"`;
 
 exports[`shift roster characterization (#1068) > the viewer's state and its sentences, switch states and messages 1`] = `
 {

@@ -4,7 +4,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest"
 import { useRef, useState } from "react"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, cleanup } from "@testing-library/react"
+import { render, screen, fireEvent, cleanup } from "@/i18n/testing-render"
 
 import ShiftRow, { type ShiftRowShift } from "../public/ShiftRow"
 

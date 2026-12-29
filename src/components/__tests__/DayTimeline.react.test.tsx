@@ -3,10 +3,10 @@
  */
 import { describe, it, expect, afterEach, vi } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, cleanup, fireEvent } from "@testing-library/react"
+import { render, screen, cleanup, fireEvent } from "@/i18n/testing-render"
 
 import DayTimeline, { type TimelineShift } from "../DayTimeline"
-import { act } from "@testing-library/react"
+import { act } from "@/i18n/testing-render"
 import { shiftDetailsById, DETAILS_HOVER_DELAY_MS } from "@/lib/shift-details"
 import type { ShiftRosterEntry } from "@/lib/shift-roster"
 

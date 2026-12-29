@@ -3,6 +3,8 @@
 
 import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
+import { NextIntlClientProvider } from "next-intl"
+import { getLocale, getMessages } from "next-intl/server"
 import { getOrgContext } from "@/lib/auth-guard"
 import EventPageClient from "@/app/[eventSlug]/EventPageClient"
 import { consentPrivacyHref } from "@/lib/public-signup"
@@ -24,12 +26,15 @@ export default async function EventPreviewPage({ params }: { params: Promise<{ i
   })
   if (!event) notFound()
 
+  const { eventSchedule } = await getMessages()
   return (
-    <EventPageClient
-      privacyHref={consentPrivacyHref()}
-      orgSlug={event.organization.slug}
-      eventSlug={event.slug}
-      preview={{ eventId: event.id, adminEventUrl: `/admin/events/${event.id}`, helpLink: <HelpLink route="/admin/events/[id]/preview" /> }}
-    />
+    <NextIntlClientProvider locale={await getLocale()} messages={{ eventSchedule }}>
+      <EventPageClient
+        privacyHref={consentPrivacyHref()}
+        orgSlug={event.organization.slug}
+        eventSlug={event.slug}
+        preview={{ eventId: event.id, adminEventUrl: `/admin/events/${event.id}`, helpLink: <HelpLink route="/admin/events/[id]/preview" /> }}
+      />
+    </NextIntlClientProvider>
   )
 }

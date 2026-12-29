@@ -37,8 +37,6 @@ export function allowedReservedRoles(reserved: Map<string, string[]>, memberTags
   return [...reserved].filter(([, tags]) => memberMayTake(memberTags, tags)).map(([role]) => role)
 }
 
-export const RESERVED_LABEL = "réservé à certains membres"
-
 export function reservationRefusal(roleName: string, withInvite: boolean): string {
   return withInvite
     ? `Le poste « ${roleName} » est réservé à certains membres, et ton invitation n'y donne pas accès.`

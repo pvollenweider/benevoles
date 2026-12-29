@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, it, expect } from "vitest"
-import { barDetailsText, detailsButtonName, hasShortShift, shiftDetails, shiftDetailsById } from "../shift-details"
+import { textsOf } from "@/i18n/testing"
+import { barDetailsText, hasShortShift, shiftDetails, shiftDetailsById } from "../shift-details"
+
+const t = textsOf("eventSchedule")
 
 describe("shiftDetails (#1471)", () => {
   it("keeps the description and the public practical info, never a contact", () => {
@@ -30,13 +33,15 @@ describe("shiftDetails (#1471)", () => {
 
 describe("names and descriptions", () => {
   it("starts the button's name with its visible word", () => {
-    expect(detailsButtonName("09h–11h · Accueil")).toBe("Détails : 09h–11h · Accueil")
+    const name = t("details.buttonNamed", { shift: "09h–11h · Accueil" })
+    expect(name).toBe("Détails : 09h–11h · Accueil")
+    expect(name.startsWith(t("details.button"))).toBe(true)
   })
   it("tells a screen-reader user the place and where the rest is", () => {
-    expect(barDetailsText(shiftDetails({ locationDetails: "Entrée B", instructions: "Gilet" })!)).toBe("Lieu : Entrée B. Détails sous le planning.")
-    expect(barDetailsText(shiftDetails({ locationDetails: "Entrée B" })!)).toBe("Lieu : Entrée B.")
-    expect(barDetailsText(shiftDetails({ description: "Servir" })!)).toBe("Détails sous le planning.")
-    expect(barDetailsText(shiftDetails({ instructions: "Gilet", latitude: 46.2, longitude: 6.1 })!)).toBe("Lieu : Point de rendez-vous. Détails sous le planning.")
+    expect(barDetailsText(shiftDetails({ locationDetails: "Entrée B", instructions: "Gilet" })!, t)).toBe("Lieu : Entrée B. Détails sous le planning.")
+    expect(barDetailsText(shiftDetails({ locationDetails: "Entrée B" })!, t)).toBe("Lieu : Entrée B.")
+    expect(barDetailsText(shiftDetails({ description: "Servir" })!, t)).toBe("Détails sous le planning.")
+    expect(barDetailsText(shiftDetails({ instructions: "Gilet", latitude: 46.2, longitude: 6.1 })!, t)).toBe("Lieu : Point de rendez-vous. Détails sous le planning.")
   })
 })
 

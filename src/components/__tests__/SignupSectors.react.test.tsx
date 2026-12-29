@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, afterEach, vi } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, cleanup, fireEvent, within } from "@testing-library/react"
+import { render, screen, cleanup, fireEvent, within } from "@/i18n/testing-render"
 
 import DayTimeline, { type TimelineShift } from "../DayTimeline"
 import ShiftDayList from "../ShiftDayList"

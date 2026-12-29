@@ -3,11 +3,10 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { NEW_TAB_HINT } from "@/lib/embed"
+import { useLocale, useTranslations } from "next-intl"
+import { frenchLang } from "@/i18n/locales"
 import { fmt } from "@/lib/gantt-utils"
-import { withdrawCopy } from "@/lib/volunteer-withdraw"
-import { CANCEL_CLOSED_LINK, CANCEL_CLOSED_SHORT } from "@/lib/cancel-deadline"
-import { answerConditionMention } from "@/lib/role-answer"
+import { answerNote } from "@/lib/public-timeline"
 
 /** What a selected-shift row shows of a shift. */
 export type ShiftRowShift = {
@@ -59,6 +58,9 @@ type Props = {
  * sidebar.
  */
 export default function ShiftRow({ shift: s, compact = false, registered: isReg, status = "active", cancellable = true, personalHref, newTab = false, selected, onCancel, onRemove, notice }: Props) {
+  const t = useTranslations("eventSchedule")
+  // What the organisation wrote is French, whatever the page's language.
+  const ownLang = frenchLang(useLocale())
   const isWaitlistPending = !isReg && s.status === "full" && (s.waitlistEnabled ?? false)
   const name = s.label && s.label !== s.roleName ? s.label : s.roleName
   return (
@@ -67,30 +69,32 @@ export default function ShiftRow({ shift: s, compact = false, registered: isReg,
         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
       </svg>
       <div className="flex-1 min-w-0">
-        <p className={`text-xs font-medium leading-snug ${isReg ? "text-green-900" : "text-gray-900"}`}>{name}</p>
+        <p lang={ownLang} className={`text-xs font-medium leading-snug ${isReg ? "text-green-900" : "text-gray-900"}`}>{name}</p>
         <p className="text-[11px] text-gray-500 mt-0.5 font-mono">{fmt(s.startTime)}–{fmt(s.endTime)}</p>
         {s.minAge != null && (
-          <p className="text-[11px] text-amber-700 mt-0.5 font-medium">{s.minAge} ans minimum</p>
+          <p className="text-[11px] text-amber-700 mt-0.5 font-medium">{t("note.minAge", { age: s.minAge })}</p>
         )}
         {s.reservedAnswer && (
-          <p className="text-[11px] text-amber-700 mt-0.5 font-medium">{answerConditionMention(s.reservedAnswer.questionLabel, s.reservedAnswer.answers)}</p>
+          <p className="text-[11px] text-amber-700 mt-0.5 font-medium">{answerNote(s, t)}</p>
         )}
         {isWaitlistPending && (
-          <p className="text-[11px] text-gray-500 mt-0.5">Complet · liste d&apos;attente si place libérée</p>
+          <p className="text-[11px] text-gray-500 mt-0.5">{t("row.full")}</p>
         )}
         {!isReg && notice && (
           <p className="text-xs text-red-700 mt-0.5">{notice}</p>
         )}
         {isReg && !cancellable && (
           <p className="text-xs text-gray-700 mt-0.5">
-            {CANCEL_CLOSED_SHORT}{" "}
-            {personalHref
-              ? <a href={personalHref} {...(newTab ? { target: "_blank", rel: "noopener" } : {})} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-700">{CANCEL_CLOSED_LINK}{newTab && <>{" "}<span className="sr-only">{NEW_TAB_HINT}</span></>}</a>
-              : CANCEL_CLOSED_LINK}.
+            {t.rich(personalHref && newTab ? "row.closedOnlineNewTab" : "row.closedOnline", {
+              link: (text) => personalHref
+                ? <a href={personalHref} {...(newTab ? { target: "_blank", rel: "noopener" } : {})} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-700">{text}</a>
+                : text,
+              hidden: (text) => <span className="sr-only">{text}</span>,
+            })}
           </p>
         )}
         {!isReg && !isWaitlistPending && s.requiresApproval && (
-          <p className="text-xs text-amber-800 mt-0.5 font-medium">Sur validation · ta demande doit être acceptée</p>
+          <p className="text-xs text-amber-800 mt-0.5 font-medium">{t("row.approval")}</p>
         )}
       </div>
       {/* Icon-only ✕: at least 24 × 24 px (2.5.8), the icon at least 3:1 against its row (1.4.11). */}
@@ -100,14 +104,14 @@ export default function ShiftRow({ shift: s, compact = false, registered: isReg,
           data-withdraw-trigger={s.id}
           onClick={(e) => onCancel(e.currentTarget as HTMLButtonElement)}
           className="-mt-0.5 -mr-1 min-h-6 min-w-6 inline-flex items-center justify-center rounded-md text-sm leading-none flex-shrink-0 text-green-800 hover:text-red-700 hover:bg-green-100 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-700"
-          aria-label={withdrawCopy(status, name).ariaLabel}
+          aria-label={t(`row.withdraw.${status === "requested" || status === "waiting" || status === "offered" ? status : "active"}`, { shift: name })}
         ><span aria-hidden="true">✕</span></button>
       ) : (
         <button
           type="button"
           onClick={() => onRemove()}
           className="-mt-0.5 -mr-1 min-h-6 min-w-6 inline-flex items-center justify-center rounded-md text-sm leading-none flex-shrink-0 text-blue-700 hover:text-red-700 hover:bg-blue-100 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-700"
-          aria-label={`Retirer ${name} de la sélection`}
+          aria-label={t("row.remove", { shift: name })}
         ><span aria-hidden="true">✕</span></button>
       )}
     </div>

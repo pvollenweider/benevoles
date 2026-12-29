@@ -2,6 +2,8 @@ import type { Metadata } from "next"
 import { headers } from "next/headers"
 import { notFound, redirect } from "next/navigation"
 import { cache } from "react"
+import { NextIntlClientProvider } from "next-intl"
+import { getLocale, getMessages } from "next-intl/server"
 import { prisma } from "@/lib/prisma"
 import { resolveOrgSlug } from "@/lib/resolve-org"
 import { eventPageMetadata } from "@/lib/event-share"
@@ -116,17 +118,20 @@ export default async function EventPage({ params, searchParams }: {
     : { kind: "none" }
 
   const footerSite = orgPageFooterSite()
+  const { eventSchedule } = await getMessages()
   return (
-    <EventPageClient
-      // On the organisation's host, the privacy page is linked on the site's address (no 308).
-      privacyHref={apexHref(consentPrivacyHref(), footerSite.apexBase)}
-      footerSite={footerSite}
-      orgSlug={resolved.org.slug}
-      eventSlug={eventSlug}
-      initialEvent={publicEventPayload(event) as EventData}
-      groupFilter={groupFilter}
-      shiftShare={shiftShare}
-      embed={embed}
-    />
+    <NextIntlClientProvider locale={await getLocale()} messages={{ eventSchedule }}>
+      <EventPageClient
+        // On the organisation's host, the privacy page is linked on the site's address (no 308).
+        privacyHref={apexHref(consentPrivacyHref(), footerSite.apexBase)}
+        footerSite={footerSite}
+        orgSlug={resolved.org.slug}
+        eventSlug={eventSlug}
+        initialEvent={publicEventPayload(event) as EventData}
+        groupFilter={groupFilter}
+        shiftShare={shiftShare}
+        embed={embed}
+      />
+    </NextIntlClientProvider>
   )
 }

@@ -1,3 +1,5 @@
+import { textsOf } from "@/i18n/testing"
+import { rosterSentence } from "../shift-roster-sentence"
 import { describe, it, expect } from "vitest"
 import {
   buildShiftRoster, choiceAfterSignup, isKnownMinor, rosterOpen, signupRosterBox, viewerState, type RosterAudience,
@@ -7,7 +9,7 @@ import {
 import {
   ROSTER_DOC_LINKS, ROSTER_ORG_DEFAULT_HINT, rosterDisplayName, rosterSpokenName, rosterOthersText, rosterVisibleName,
   ROSTER_EMPTY_TEXT, ROSTER_ENABLE_REMINDER, rosterMinorText, ROSTER_SETTING_HINT,
-  rosterSummary, ROSTER_PUBLISH_NOTE_ON, ROSTER_PUBLISH_NOTE, rosterDoneText,
+  ROSTER_PUBLISH_NOTE_ON, ROSTER_PUBLISH_NOTE, rosterDoneText,
 } from "../shift-roster-text"
 
 // Shift roster between volunteers (#1068): pure visibility and format rules.
@@ -408,13 +410,26 @@ describe("what an invitation may see", () => {
 })
 
 describe("a shift's roster in one sentence", () => {
+  const t = textsOf("eventSchedule")
+  const say = (names: string[], othersCount: number, form: "printed" | "spoken" = "printed", own = false, word: "benevole" | "membre" = "benevole") => rosterSentence({ names, othersCount }, form, own, word, t)
   it("names, then the others; the others alone; nobody", () => {
-    expect(rosterSummary({ names: ["Aline M.", "Luc D."], othersCount: 2 })).toBe("Aline M., Luc D. et 2 autres bénévoles")
-    expect(rosterSummary({ names: ["Aline M.", "Luc D.", "Zoé R."], othersCount: 0 })).toBe("Aline M., Luc D. et Zoé R.")
-    expect(rosterSummary({ names: ["Aline M."], othersCount: 1 })).toBe("Aline M. et 1 autre bénévole")
-    expect(rosterSummary({ names: [], othersCount: 3 })).toBe("3 autres bénévoles, sans nom affiché")
-    expect(rosterSummary(undefined)).toBe("personne d'autre pour l'instant")
-    expect(rosterSummary({ names: ["Aline M."], othersCount: 0 }, rosterSpokenName)).toBe("Aline, initiale M")
+    expect(say(["Aline M.", "Luc D."], 2)).toBe("Sur ce créneau : Aline\u00a0M., Luc\u00a0D. et 2 autres bénévoles.")
+    expect(say(["Aline M.", "Luc D.", "Zoé R."], 0)).toBe("Sur ce créneau : Aline\u00a0M., Luc\u00a0D. et Zoé\u00a0R.")
+    expect(say(["Aline M."], 1)).toBe("Sur ce créneau : Aline\u00a0M. et 1 autre bénévole.")
+    expect(say([], 3)).toBe("Sur ce créneau : 3 autres bénévoles, sans nom affiché.")
+    expect(say([], 1, "printed", true)).toBe("Avec toi : 1 autre bénévole, sans nom affiché.")
+    expect(rosterSentence(undefined, "printed", false, "benevole", t)).toBe("Sur ce créneau : personne d'autre pour l'instant.")
+  })
+  it("reads an initial aloud as such, and ends once", () => {
+    expect(say(["Aline M."], 0, "spoken", true)).toBe("Avec toi : Aline, initiale M.")
+    expect(say(["Aline"], 0, "spoken")).toBe("Sur ce créneau : Aline.")
+    expect(say(["Aline M.", "Luc D."], 2, "spoken")).toBe("Sur ce créneau : Aline, initiale M, Luc, initiale D et 2 autres bénévoles.")
+  })
+  it("counts with the organisation's word, like the personal page's card", () => {
+    for (const word of ["benevole", "membre"] as const) for (const n of [1, 3]) {
+      expect(say([], n, "printed", false, word)).toBe(`Sur ce créneau : ${rosterOthersText(n, false, word)}.`)
+      expect(say(["Aline"], n, "printed", false, word)).toBe(`Sur ce créneau : Aline ${rosterOthersText(n, true, word)}.`)
+    }
   })
   it("the personal page's link turns the switch on, keeping the URL's query", () => {
     expect(rosterEventHref("https://club.benevol.app/fete")).toBe("https://club.benevol.app/fete?inscrits=1")

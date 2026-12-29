@@ -3,17 +3,19 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useLocale, useTranslations } from "next-intl"
+import { frenchLang } from "@/i18n/locales"
 import { getBarClasses } from "@/lib/roles"
 import { toMin, toMinEnd, fmt, assignLanes, crossesMidnight, hourLabel, showSpan, type GanttShow } from "@/lib/gantt-utils"
 import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent } from "react"
 import { barText, shiftListText, shiftViewState, type HeldKind, type TimelineShift } from "@/lib/public-timeline"
 import type { ShiftRosterEntry } from "@/lib/shift-roster"
-import { ROSTER_FRISE_PROMPT } from "@/lib/shift-roster-text"
+import { rosterSentence } from "@/lib/shift-roster-sentence"
 import ShiftInfoList from "@/components/ShiftInfoList"
-import { barDetailsText, DETAILS_HOVER_DELAY_MS, FRISE_DETAILS_PROMPT, FRISE_DETAILS_ROSTER_PROMPT, FRISE_SHORT_PROMPT, type ShiftDetails } from "@/lib/shift-details"
+import { barDetailsText, DETAILS_HOVER_DELAY_MS, type ShiftDetails } from "@/lib/shift-details"
 import { useRegistrantWord } from "@/components/public/RegistrantWordContext"
-import { RosterSummary, rosterSpokenSummary } from "@/components/public/RosterName"
-import { FRISE_KEYS_SHOWN, FRISE_KEYS_SPOKEN, friseKey, friseTabStop, friseTarget, type FriseRows } from "@/lib/frise-keyboard"
+import { RosterSummary } from "@/components/public/RosterName"
+import { friseKey, friseTabStop, friseTarget, type FriseRows } from "@/lib/frise-keyboard"
 import { chartMinWidth, daySpan, LABEL_W, MAX_PX_PER_MIN, MIN_BAR_W } from "@/lib/frise-geometry"
 import { sectorRowGroups, type PublicSector } from "@/lib/sectors"
 
@@ -97,6 +99,9 @@ export default function DayTimeline({
    */
   sectors?: PublicSector[]
 }) {
+  const t = useTranslations("eventSchedule")
+  // What the organisation wrote is French, whatever the page's language.
+  const ownLang = frenchLang(useLocale())
   const [detailId, setDetailId] = useState<string | null>(null)
   // With details (#1471), the line follows a pointer only after it rests on a bar: on its way down
   // to a link of the line, the pointer crosses other bars, which must not replace it; nor does a
@@ -255,7 +260,7 @@ export default function DayTimeline({
           reserved: isReserved,
           locked,
           limitReached: limitReachedRoles?.get(shift.roleName),
-        })
+        }, t)
         const showSubLabel    = !!tag || !!subLabel
 
         return (
@@ -313,7 +318,7 @@ export default function DayTimeline({
                       <path fillRule="evenodd" d="M10 2a4 4 0 00-4 4v2H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-1V6a4 4 0 00-4-4zm2 6V6a2 2 0 10-4 0v2h4z" clipRule="evenodd" />
                     </svg>
                   )}
-                  <span className="hidden @min-[64px]:inline">{isReserved ? "Réservé" : isEnded ? "Terminé" : isFull ? "Complet" : isClosed ? "Fermé" : ""}</span>
+                  <span className="hidden @min-[64px]:inline">{isReserved ? t("word.reserved") : isEnded ? t("word.ended") : isFull ? t("word.full") : isClosed ? t("word.closed") : ""}</span>
                 </span>
               ) : (
                 <div className="flex flex-col items-center justify-center gap-0.5 px-1.5 max-w-full overflow-hidden">
@@ -334,7 +339,7 @@ export default function DayTimeline({
                         className="hidden @min-[68px]:inline text-white text-xs font-bold truncate leading-none"
                         style={{ textShadow: "0 1px 2px rgba(0,0,0,0.25)" }}
                       >
-                        En attente
+                        {t("word.waiting")}
                       </span>
                     ) : (
                       <>
@@ -377,8 +382,8 @@ export default function DayTimeline({
                 </div>
               )}
             </button>
-            {details?.get(shift.id) && <span id={`details-bar-${shift.id}`} className="sr-only">{barDetailsText(details.get(shift.id)!)}</span>}
-              {roster && <span id={`roster-bar-${shift.id}`} className="sr-only">{rosterSpokenSummary(roster.get(shift.id), roster.get(shift.id)?.own ?? false, word)}</span>}
+            {details?.get(shift.id) && <span id={`details-bar-${shift.id}`} className="sr-only">{barDetailsText(details.get(shift.id)!, t)}</span>}
+              {roster && <span id={`roster-bar-${shift.id}`} className="sr-only">{rosterSentence(roster.get(shift.id), "spoken", roster.get(shift.id)?.own ?? false, word, t)}</span>}
             {showSubLabel && (
               <span
                 className="absolute inset-x-0 bottom-0 text-[10px] text-gray-600 truncate text-center pointer-events-none"
@@ -416,12 +421,12 @@ export default function DayTimeline({
     <>
     <div
       role="region"
-      aria-label={dayLabel ? `Planning du ${dayLabel}` : "Planning de la journée"}
+      aria-label={dayLabel ? t("day.timeline", { day: dayLabel }) : t("day.timelineNoDay")}
       aria-describedby={[hintId, describedBy].filter(Boolean).join(" ")}
       className="peer mb-5 rounded-xl border border-gray-100 bg-white overflow-x-auto select-none"
     >
       {/* First in the region: read on entering it; the visible form is under the chart. */}
-      <p id={hintId} className="sr-only">{FRISE_KEYS_SPOKEN}</p>
+      <p id={hintId} className="sr-only">{t("keys.spoken")}</p>
       {/* Fluid width; the min-width only sets the point where the card starts to scroll. */}
       <div className="p-3" style={{ minWidth: chartMinWidth(span) }}>
         <div className="relative">
@@ -441,6 +446,7 @@ export default function DayTimeline({
                     <span
                       className="text-[10px] text-gray-600 line-clamp-2 leading-tight text-right"
                       title={role}
+                      lang={ownLang}
                     >
                       {role.split(" &")[0].split(" —")[0].trim()}
                     </span>
@@ -474,7 +480,7 @@ export default function DayTimeline({
                   className="absolute z-20 flex items-end border-b border-gray-300 bg-white pb-1 pl-1 forced-colors:border-[CanvasText]"
                   style={{ top: groupTop[g] - BAND_H, height: BAND_H, left: -LABEL_W, right: 0 }}
                 >
-                  <span id={bandId(g)} className="line-clamp-2 text-xs font-semibold leading-[14px] text-gray-800 break-words">{group.name}</span>
+                  <span id={bandId(g)} className="line-clamp-2 text-xs font-semibold leading-[14px] text-gray-800 break-words" lang={group.id === null ? undefined : ownLang}>{group.id === null ? t("day.noSector") : group.name}</span>
                 </div>
                 <div role="group" aria-labelledby={bandId(g)} className="absolute inset-x-0" style={{ top: groupTop[g], height: groupHeight[g] }}>
                   {group.roles.map((role) => renderRole(role, groupTop[g]))}
@@ -496,7 +502,7 @@ export default function DayTimeline({
                     width: `${pctW(showSpan(show).start, showSpan(show).end)}%`,
                   }}
                 >
-                  <span className="text-xs text-indigo-700 font-medium truncate whitespace-nowrap">
+                  <span lang={ownLang} className="text-xs text-indigo-700 font-medium truncate whitespace-nowrap">
                     <span aria-hidden="true">🎪 </span>{show.name}
                   </span>
                 </div>
@@ -530,7 +536,7 @@ export default function DayTimeline({
           <>
             {/* The list's own words (#1470): what a bar too narrow for its text cannot show. */}
             {(() => {
-              const text = shiftListText(detailShift, viewOf(detailShift), { locked: locked && !selected.has(detailShift.id), limitReached: selected.has(detailShift.id) ? undefined : limitReachedRoles?.get(detailShift.roleName) })
+              const text = shiftListText(detailShift, viewOf(detailShift), { locked: locked && !selected.has(detailShift.id), limitReached: selected.has(detailShift.id) ? undefined : limitReachedRoles?.get(detailShift.roleName) }, t)
               return (
                 <>
                   <p className="font-medium text-gray-900">{text.title}</p>
@@ -538,15 +544,15 @@ export default function DayTimeline({
                 </>
               )
             })()}
-            {detailInfo?.description && <p className="mt-0.5 whitespace-pre-line">{detailInfo.description}</p>}
+            {detailInfo?.description && <p lang={ownLang} className="mt-0.5 whitespace-pre-line">{detailInfo.description}</p>}
             {detailInfo && <ShiftInfoList info={detailInfo.info} className="mt-0.5" />}
             {roster && <p className="mt-0.5"><RosterSummary entry={detailEntry} own={detailEntry?.own ?? false} /></p>}
           </>
-        ) : <p>{hasDetails ? (roster ? FRISE_DETAILS_ROSTER_PROMPT : FRISE_DETAILS_PROMPT) : roster ? ROSTER_FRISE_PROMPT : FRISE_SHORT_PROMPT}</p>}
+        ) : <p>{t(hasDetails ? (roster ? "details.promptRoster" : "details.prompt") : roster ? "details.promptRosterOnly" : "details.promptShort")}</p>}
       </div>
     )}
     {/* Only while a bar has the keyboard focus (never for a mouse or a touch): the keys, in short. */}
-    <p aria-hidden="true" data-frise-keys className="hidden peer-has-[:focus-visible]:block -mt-3 mb-5 text-sm text-balance text-gray-600">{FRISE_KEYS_SHOWN}</p>
+    <p aria-hidden="true" data-frise-keys className="hidden peer-has-[:focus-visible]:block -mt-3 mb-5 text-sm text-balance text-gray-600">{t("keys.shown")}</p>
     </>
   )
 }

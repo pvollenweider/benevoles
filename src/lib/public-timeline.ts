@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { fmt, crossesMidnight } from "@/lib/gantt-utils"
-import { RESERVED_LABEL } from "@/lib/role-reservation"
-import { answerConditionMention } from "@/lib/role-answer"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
-import { ROLE_LIMIT_REACHED_SHORT, roleLimitReachedText } from "@/lib/role-limit"
+import type { useTranslations } from "next-intl"
+
+/** The schedule's texts, messages/fr/event-schedule.json (#648). */
+export type ScheduleTexts = ReturnType<typeof useTranslations<"eventSchedule">>
 
 /** One shift as the public timeline (DayTimeline) draws it. */
 export type TimelineShift = {
@@ -44,22 +45,6 @@ export function heldKinds(registrations: { shiftId: string; status: string }[]):
   return held
 }
 
-/** End of the bar's name for a held shift: said after the role and the hours. */
-const HELD_NAME: Record<HeldKind, string> = {
-  active: "inscription confirmée",
-  requested: "demande envoyée, en attente de validation",
-  waiting: "en liste d'attente",
-  offered: "place proposée, à accepter sur ta page « Mes inscriptions »",
-}
-
-/** Visible tag under a held bar, first in its sub-label. */
-const HELD_TAG: Record<HeldKind, string> = {
-  active: "Ton créneau",
-  requested: "Demande envoyée",
-  waiting: "En liste d'attente",
-  offered: "Place proposée",
-}
-
 export type BarTextInput = {
   shift: TimelineShift
   /** Held by the visitor: wins over selected, full, waitlist, conflict and reserved. */
@@ -90,22 +75,17 @@ export type BarText = {
  * state word (« Complet », « Fermé », « Réservé », « En attente »), then the role and what a press
  * does. A narrow bar shows only the start time, which the name contains too.
  */
-export function barText({ shift, held, selected, reserved, locked, conflict = false, limitReached }: BarTextInput): BarText {
+export function barText({ shift, held, selected, reserved, locked, conflict = false, limitReached }: BarTextInput, t: ScheduleTexts): BarText {
   const hasLabel = shift.label !== shift.roleName
-  const roleLabel = hasLabel ? `${shift.roleName} (${shift.label})` : shift.roleName
-  const timeRange = `${fmt(shift.startTime)}–${fmt(shift.endTime)}`
+  const role = hasLabel ? `${shift.roleName} (${shift.label})` : shift.roleName
+  const range = `${fmt(shift.startTime)}–${fmt(shift.endTime)}`
   const overnight = crossesMidnight(shift.startTime, shift.endTime)
   // The +1 mark is shown; the name also spells it out.
-  const timeShown = overnight ? `${timeRange} +1 (jusqu'au lendemain)` : timeRange
-  const timeSpoken = overnight ? `${timeRange}, jusqu'au lendemain` : timeRange
+  const timeShown = overnight ? t("bar.nextDayShown", { range }) : range
+  const timeSpoken = overnight ? t("bar.nextDay", { range }) : range
 
   if (held) {
-    return {
-      ariaLabel: `${timeShown}, ${roleLabel} : ${HELD_NAME[held]}`,
-      tag: HELD_TAG[held],
-      tagShort: null,
-      subLabel: hasLabel ? shift.label : null,
-    }
+    return { ariaLabel: t("bar.held", { time: timeShown, role, status: held }), tag: t(`held.${held}`), tagShort: null, subLabel: hasLabel ? shift.label : null }
   }
 
   const isFull = shift.status === "full"
@@ -117,44 +97,51 @@ export function barText({ shift, held, selected, reserved, locked, conflict = fa
   // Informational only: we don't know a first-time visitor's age until the form, so this never
   // blocks selection here; real enforcement is server-side at submit (see #192). Said in the name
   // since the visual sub-label is aria-hidden.
-  const hasMinAge = shift.minAge != null
   const needsApproval = shift.requiresApproval ?? false
   // #962: the shift stays selectable; the condition is a readable mention, checked at submit.
-  const answerMention = shift.reservedAnswer ? answerConditionMention(shift.reservedAnswer.questionLabel, shift.reservedAnswer.answers) : null
-  const minAgeSuffix = (hasMinAge ? ` (${shift.minAge} ans minimum)` : "") + (needsApproval ? " (sur validation)" : "") + (answerMention ? ` (${answerMention})` : "")
-  // Skipped once full: the « Complet » / waitlist wording already says all that matters.
-  const spotsSuffix = unavail ? "" : ` (${shift.spotsLeft} place${shift.spotsLeft > 1 ? "s" : ""} libre${shift.spotsLeft > 1 ? "s" : ""} sur ${shift.capacity})`
+  const answer = answerNote(shift, t)
+  const inName = (note: string | null) => (note ? ` (${note})` : "")
+  const notes = inName(shift.minAge != null ? t("note.minAge", { age: shift.minAge }) : null) + inName(needsApproval ? t("note.approvalInName") : null) + inName(answer)
   // Said only where the bar can otherwise be taken: a bar that can't says its own reason.
   const limitShown = !selected && !reserved && !unavail && !conflict && !locked && limitReached !== undefined
-  const limitText = limitShown ? roleLimitReachedText(limitReached) : null
-  const limitSuffix = limitText ? ` (${limitText.charAt(0).toLowerCase()}${limitText.slice(1)})` : ""
+  const limit = inName(limitShown ? t("note.limitInName", { max: limitReached }) : null)
+  const places = () => inName(t("note.places", { free: shift.spotsLeft, capacity: shift.capacity }))
   // The « inscrits/places » count the bar shows while it can still be taken.
   const count = `${shift.registered}/${shift.capacity}`
 
-  let ariaLabel: string
-  if (reserved) ariaLabel = `Réservé, ${roleLabel} ${timeSpoken} : ${RESERVED_LABEL}`
-  else if (unavail && !selected) ariaLabel = `${isEnded ? "Terminé" : isClosed ? "Fermé" : "Complet"}, ${roleLabel} ${timeSpoken}${minAgeSuffix}`
-  // A disabled bar must not offer an action: it says why it can't be chosen.
-  else if (conflict && !selected) ariaLabel = `${timeShown} ${count}, ${roleLabel}${minAgeSuffix} : chevauche un créneau déjà choisi`
-  // Registrations closed (#1075): the reason in the name, in the list view's words; a bar's name is
-  // what a screen reader says on focus, the schedule's description is not.
-  else if (locked && !selected) ariaLabel = `${timeShown} ${count}, ${roleLabel}${minAgeSuffix}${spotsSuffix} : inscriptions fermées`
-  else if (isWaitlistable) {
-    ariaLabel = selected
-      ? `En attente ${count}, ${roleLabel} ${timeSpoken} : retirer de la file d'attente${minAgeSuffix}`
-      : `${timeShown} ${count}, ${roleLabel}${minAgeSuffix} : rejoindre la file d'attente${limitSuffix}`
-  } else {
-    ariaLabel = `${timeShown} ${count}, ${roleLabel}${minAgeSuffix} : ${selected ? "désélectionner" : "sélectionner"}${spotsSuffix}${limitSuffix}`
+  // Each name takes the word the bar shows (`word.*`) and the same hours and count, so a
+  // translation cannot separate the name from the visible text (WCAG 2.5.3).
+  const name = () => {
+    if (reserved) return t("bar.reserved", { word: t("word.reserved"), role, time: timeSpoken })
+    if (unavail && !selected) return t("bar.unavailable", { word: t(isEnded ? "word.ended" : isClosed ? "word.closed" : "word.full"), role, time: timeSpoken, notes })
+    // A disabled bar must not offer an action: it says why it can't be chosen.
+    if (conflict && !selected) return t("bar.conflict", { time: timeShown, count, role, notes })
+    // Registrations closed (#1075): the reason in the name, in the list view's words; a bar's name is
+    // what a screen reader says on focus, the schedule's description is not.
+    if (locked && !selected) return t("bar.locked", { time: timeShown, count, role, notes, places: places() })
+    if (isWaitlistable) {
+      return selected
+        ? t("bar.leaveQueue", { word: t("word.waiting"), count, role, time: timeSpoken, notes })
+        : t("bar.joinQueue", { time: timeShown, count, role, notes, limit })
+    }
+    // No places once full or closed (a selected shift that filled up meanwhile).
+    return t(selected ? "bar.deselect" : "bar.select", { time: timeShown, count, role, notes, places: unavail ? "" : places(), limit })
   }
 
   const details = [
-    isWaitlistable && !selected ? "Complet · file d'attente" : hasLabel ? shift.label : null,
-    hasMinAge ? `${shift.minAge}+` : null,
-    needsApproval ? "Sur validation" : null,
-    answerMention,
+    isWaitlistable && !selected ? t("note.fullQueue") : hasLabel ? shift.label : null,
+    shift.minAge != null ? t("note.minAgeShort", { age: shift.minAge }) : null,
+    needsApproval ? t("note.approval") : null,
+    answer,
   ].filter(Boolean).join(" · ")
 
-  return { ariaLabel, tag: limitText, tagShort: limitText ? ROLE_LIMIT_REACHED_SHORT : null, subLabel: details || null }
+  return { ariaLabel: name(), tag: limitShown ? t("note.limit", { max: limitReached }) : null, tagShort: limitShown ? t("note.limitShort") : null, subLabel: details || null }
+}
+
+/** « Réponse requise : Permis de conduire, Oui », or null for a shift open to every answer. */
+export function answerNote(shift: { reservedAnswer?: { questionLabel: string; answers: string[] } | null }, t: ScheduleTexts): string | null {
+  const condition = shift.reservedAnswer
+  return condition ? t("note.answer", { question: condition.questionLabel, answers: condition.answers.join(t("note.or")) }) : null
 }
 
 /** What the visitor can do with one shift (#808): the same answer for the timeline and the list. */
@@ -200,34 +187,27 @@ export function shiftViewState({ shift, held, selected, conflict, reserved, lock
 }
 
 /** The lines of one item of the list view (#808): its visible text is its accessible name. */
-export function shiftListText(shift: TimelineShift, view: ShiftViewState, opts: { locked: boolean; limitReached?: number }): { title: string; status: string; details: string | null } {
-  const roleLabel = shift.label !== shift.roleName ? `${shift.roleName} (${shift.label})` : shift.roleName
+export function shiftListText(shift: TimelineShift, view: ShiftViewState, opts: { locked: boolean; limitReached?: number }, t: ScheduleTexts): { title: string; status: string; details: string | null } {
+  const role = shift.label !== shift.roleName ? `${shift.roleName} (${shift.label})` : shift.roleName
   const range = `${fmt(shift.startTime)}–${fmt(shift.endTime)}`
-  const time = crossesMidnight(shift.startTime, shift.endTime) ? `${range} (jusqu'au lendemain)` : range
-  const places = `${shift.spotsLeft} place${shift.spotsLeft > 1 ? "s" : ""} libre${shift.spotsLeft > 1 ? "s" : ""} sur ${shift.capacity}`
-  const status = view.held
-    ? HELD_TAG[view.held]
-    : view.selected
-      ? (view.waitlistable ? "En attente, sélectionné pour la file d'attente" : "Sélectionné")
-      : view.ended
-        ? "Terminé"
-      : view.conflict
-        ? "Chevauche un créneau choisi"
-        : view.reserved
-          ? RESERVED_LABEL
-          : view.closed
-            ? "Fermé"
-            : view.full
-              ? (view.waitlistable ? "Complet · file d'attente" : "Complet")
-              : opts.locked
-                ? `Inscriptions fermées · ${places}`
-                : opts.limitReached !== undefined
-                  ? `${roleLimitReachedText(opts.limitReached)} · ${places}`
-                  : places
+  const time = crossesMidnight(shift.startTime, shift.endTime) ? t("list.nextDay", { range }) : range
+  const status = () => {
+    if (view.held) return t(`held.${view.held}`)
+    if (view.selected) return t(view.waitlistable ? "list.selectedQueue" : "list.selected")
+    if (view.ended) return t("word.ended")
+    if (view.conflict) return t("list.conflict")
+    if (view.reserved) return t("list.reserved")
+    if (view.closed) return t("word.closed")
+    if (view.full) return t(view.waitlistable ? "note.fullQueue" : "word.full")
+    const places = t("note.places", { free: shift.spotsLeft, capacity: shift.capacity })
+    if (opts.locked) return t("list.locked", { places })
+    if (opts.limitReached !== undefined) return t("list.limit", { limit: t("note.limit", { max: opts.limitReached }), places })
+    return places
+  }
   const details = [
-    shift.minAge != null ? `${shift.minAge} ans minimum` : null,
-    shift.requiresApproval ? "Sur validation" : null,
-    shift.reservedAnswer ? answerConditionMention(shift.reservedAnswer.questionLabel, shift.reservedAnswer.answers) : null,
+    shift.minAge != null ? t("note.minAge", { age: shift.minAge }) : null,
+    shift.requiresApproval ? t("note.approval") : null,
+    answerNote(shift, t),
   ].filter(Boolean).join(" · ")
-  return { title: `${time} · ${roleLabel}`, status, details: details || null }
+  return { title: `${time} · ${role}`, status: status(), details: details || null }
 }

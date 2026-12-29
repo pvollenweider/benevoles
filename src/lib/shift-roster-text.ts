@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { registrantForms, type RegistrantWord } from "./registrant-word"
-import type { RosterAction, RosterViewerState, ShiftRosterEntry } from "./shift-roster"
+import type { RosterAction, RosterViewerState } from "./shift-roster"
 
 /**
  * What volunteers and organisers read about the shift roster (#1068): the consent texts and
@@ -97,8 +97,14 @@ export function rosterVisibleName(displayName: string): string {
 
 /** How a screen reader should say a display name: « M. » alone is read « Monsieur » by French voices. */
 export function rosterSpokenName(displayName: string): string {
+  const parts = rosterNameParts(displayName)
+  return parts ? `${parts.name}, initiale ${parts.initial}` : displayName
+}
+
+/** « Aline M. » as its two parts; null for a first name alone. */
+export function rosterNameParts(displayName: string): { name: string; initial: string } | null {
   const m = displayName.match(/^(.*) (\S)\.$/u)
-  return m ? `${m[1]}, initiale ${m[2]}` : displayName
+  return m && { name: m[1], initial: m[2] }
 }
 
 // --- The personal page ---
@@ -134,23 +140,6 @@ export function rosterOthersText(count: number, withNames: boolean, word: Regist
   return withNames ? `et ${n}` : `${n}, sans nom affiché`
 }
 
-/**
- * One shift's roster in a sentence, for the event page (list line, frise detail, a bar's
- * description): « Aline M., Luc D. et 2 autres bénévoles », « Aline M. et Luc D. », « 3 autres
- * bénévoles, sans nom affiché », « personne d'autre pour l'instant ». `name` formats each display
- * name (printed or spoken form). No entry = nobody else confirmed there.
- */
-export function rosterSummary(entry: Pick<ShiftRosterEntry, "names" | "othersCount"> | undefined, name: (n: string) => string = (n) => n, word: RegistrantWord = "benevole"): string {
-  const names = (entry?.names ?? []).map(name)
-  const others = entry?.othersCount ?? 0
-  if (names.length === 0) return others > 0 ? rosterOthersText(others, false, word)! : "personne d'autre pour l'instant"
-  if (others > 0) return `${names.join(", ")} ${rosterOthersText(others, true, word)}`
-  return names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} et ${names[names.length - 1]}`
-}
-
-/** The lead of a shift's line: « Avec toi » on the viewer's own shift, « Sur ce créneau » otherwise. */
-export const rosterLead = (own: boolean) => (own ? "Avec toi" : "Sur ce créneau")
-
 // --- The event page ---
 
 /** The event page's switch (#1068): its label, the sentence while on, its messages. */
@@ -160,6 +149,5 @@ export const rosterSwitchExplain = (word: RegistrantWord) =>
 export const ROSTER_SWITCH_LOADED = "Les inscrits sont affichés sur les créneaux."
 export const ROSTER_SWITCH_FAILURE = "Impossible d'afficher qui est inscrit pour l'instant. Désactive puis réactive « Voir qui est inscrit » pour réessayer."
 export const ROSTER_SWITCH_UNAVAILABLE = "Qui est inscrit n'est pas disponible pour cet événement."
-export const ROSTER_FRISE_PROMPT = "Touche, survole ou sélectionne au clavier un créneau pour voir qui est inscrit. La vue Liste affiche tous les noms."
 /** The personal page's link to the event page, the switch on. */
 export const ROSTER_SEE_OTHERS_LABEL = "Voir qui est inscrit sur les autres créneaux"

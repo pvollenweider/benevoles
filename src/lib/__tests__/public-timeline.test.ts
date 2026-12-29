@@ -1,11 +1,13 @@
 import { describe, it, expect } from "vitest"
-import { roleLimitReachedText } from "../role-limit"
+import { textsOf } from "@/i18n/testing"
 import { barText, heldKinds, type BarTextInput, type HeldKind, type TimelineShift } from "../public-timeline"
 
+const texts = textsOf("eventSchedule")
+const limitText = (max: number) => texts("note.limit", { max })
 const shift = (over: Partial<TimelineShift> = {}): TimelineShift => ({
   id: "a", roleName: "Bar", label: "Bar", startTime: "10:00", endTime: "12:00", status: "open", capacity: 5, registered: 2, spotsLeft: 3, ...over,
 })
-const text = (over: Partial<BarTextInput> = {}) => barText({ shift: shift(), selected: false, reserved: false, locked: false, ...over })
+const text = (over: Partial<BarTextInput> = {}) => barText({ shift: shift(), selected: false, reserved: false, locked: false, ...over }, texts)
 
 // A shift the visitor already holds is named and tagged as theirs (#534), never offered.
 describe("barText for a held shift", () => {
@@ -116,16 +118,16 @@ describe("heldKinds", () => {
 describe("barText for a conflicting shift", () => {
   it("says why it can't be chosen, and keeps « Complet » when full", () => {
     const shift = { id: "s", roleName: "Bar", label: "Bar", startTime: "10:00", endTime: "12:00", status: "open", capacity: 3, registered: 1, spotsLeft: 2 }
-    expect(barText({ shift, selected: false, reserved: false, locked: false, conflict: true }).ariaLabel).toBe("10h–12h 1/3, Bar : chevauche un créneau déjà choisi")
-    expect(barText({ shift: { ...shift, status: "full", registered: 3, spotsLeft: 0 }, selected: false, reserved: false, locked: false, conflict: true }).ariaLabel).toBe("Complet, Bar 10h–12h")
+    expect(barText({ shift, selected: false, reserved: false, locked: false, conflict: true }, texts).ariaLabel).toBe("10h–12h 1/3, Bar : chevauche un créneau déjà choisi")
+    expect(barText({ shift: { ...shift, status: "full", registered: 3, spotsLeft: 0 }, selected: false, reserved: false, locked: false, conflict: true }, texts).ariaLabel).toBe("Complet, Bar 10h–12h")
   })
 })
 
 // The role's limit per person reached (#466): said under the bar too, not only in its name (#1023).
 describe("barText when the role's limit per person is reached", () => {
   it("words the limit, singular and plural", () => {
-    expect(roleLimitReachedText(1)).toBe("Limite de 1 créneau par personne atteinte")
-    expect(roleLimitReachedText(2)).toBe("Limite de 2 créneaux par personne atteinte")
+    expect(limitText(1)).toBe("Limite de 1 créneau par personne atteinte")
+    expect(limitText(2)).toBe("Limite de 2 créneaux par personne atteinte")
   })
 
   it("shows the limit first under the bar, with the same words as the name", () => {
@@ -176,7 +178,7 @@ describe("barText when the role's limit per person is reached", () => {
       { shift: shift({ status: "full", waitlistEnabled: true, spotsLeft: 0 }) }, { shift: shift({ status: "closed" }) }]
     for (const over of states) {
       const t = text({ limitReached: 3, ...over })
-      expect(t.tag === roleLimitReachedText(3), JSON.stringify(over)).toBe(t.ariaLabel.endsWith("(limite de 3 créneaux par personne atteinte)"))
+      expect(t.tag === limitText(3), JSON.stringify(over)).toBe(t.ariaLabel.endsWith("(limite de 3 créneaux par personne atteinte)"))
     }
   })
 })
