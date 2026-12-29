@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest"
 import { LIBRARY_CATEGORIES, TEMPLATE_CATEGORIES } from "../message-template-category"
 import { LIBRARY_AUDIENCE_LABELS, LIBRARY_TEMPLATES, libraryByCategory, type LibraryTemplate } from "../message-template-library"
-import { templateProblems, templateSchema, variablesIn, VARIABLES } from "../message-template"
-import { renderLibraryPreview, splitPlaceholders } from "../message-template-preview"
+import { splitPlaceholders, templateProblems, templateSchema, variablesIn, VARIABLES } from "../message-template"
+import { renderLibraryPreview, renderLibraryPreviews } from "../message-template-preview"
 
 // The ready-made library (#1414).
 const byId = (id: string): LibraryTemplate => {
@@ -113,6 +113,13 @@ describe("library preview", () => {
     expect(preview.html).toContain("Choisir mes créneaux")
     expect(preview.html).not.toContain("Gérer mes inscriptions")
     expect(preview.html).toContain("https://fete.benevol.app/inscription?invitation=apercu")
+  })
+
+  it("prepares every template for the dialog", () => {
+    const previews = renderLibraryPreviews("Club", "https://club.benevol.app")
+    expect(Object.keys(previews)).toEqual(LIBRARY_TEMPLATES.map((t) => t.id))
+    const { subject, html } = renderLibraryPreview(byId("alerte-meteo-pluie"), "Club", "https://club.benevol.app")
+    expect(previews["alerte-meteo-pluie"]).toEqual({ subject, html })
   })
 
   it("splits a text around each placeholder for a text renderer", () => {

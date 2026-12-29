@@ -83,5 +83,14 @@
       "answer": "Réponds avant le {deadline} depuis ta page « Mes inscriptions ». Rien ne change tant que tu n'as pas accepté.",
       "button": "Voir la proposition"
     }
+  },
+  "targeted": {
+    "sentBy": "Message envoyé par <strong>{organizationName}</strong> au sujet de <strong>{eventTitle}</strong>.",
+    "shiftsFor": "Tes créneaux concernés pour {eventTitle} :",
+    "shifts": "Tes créneaux concernés :",
+    "manage": "Gérer tes inscriptions :",
+    "choose": "Choisir tes créneaux : {url}",
+    "chooseButton": "Choisir mes créneaux",
+    "bye": "À très vite !"
   }
 }

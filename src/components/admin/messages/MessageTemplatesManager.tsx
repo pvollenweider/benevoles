@@ -8,10 +8,10 @@ import FormStatus from "@/components/FormStatus"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import ModalShell from "@/components/admin/ModalShell"
 import { useSubmit } from "@/lib/use-submit"
-import { TEMPLATE_LIMIT, TEMPLATE_NAME_MAX, unknownVariables, VARIABLES } from "@/lib/message-template"
+import { splitPlaceholders, TEMPLATE_LIMIT, TEMPLATE_NAME_MAX, unknownVariables, VARIABLES } from "@/lib/message-template"
 import { OTHER_CATEGORY, TEMPLATE_CATEGORIES } from "@/lib/message-template-category"
 import { LIBRARY_AUDIENCE_LABELS, libraryByCategory, type LibraryTemplate } from "@/lib/message-template-library"
-import { renderLibraryPreview, splitPlaceholders } from "@/lib/message-template-preview"
+import type { LibraryPreviews } from "@/lib/message-template-preview"
 import { MESSAGE_BODY_MAX, MESSAGE_SUBJECT_MAX } from "@/lib/targeted-message"
 import RequiredMark from "@/components/RequiredMark"
 
@@ -35,7 +35,7 @@ function PlaceholderText({ text }: { text: string }) {
  * ready-made library (#1414). The library is opt-in: nothing is copied until « Ajouter à mes
  * modèles »; each entry shows the email as the volunteer receives it, with sample values.
  */
-export default function MessageTemplatesManager({ initialTemplates, organizationName, previewBaseUrl }: { initialTemplates: Template[]; organizationName: string; previewBaseUrl?: string }) {
+export default function MessageTemplatesManager({ initialTemplates, libraryPreviews }: { initialTemplates: Template[]; libraryPreviews: LibraryPreviews }) {
   const [templates, setTemplates] = useState(initialTemplates)
   const [editing, setEditing] = useState<string | "new" | null>(null)
   const [editingName, setEditingName] = useState("")
@@ -294,7 +294,7 @@ export default function MessageTemplatesManager({ initialTemplates, organization
                     {group.templates.map((entry) => {
                       const added = alreadyAdded(entry)
                       const previewOpen = previewId === entry.id
-                      const preview = previewOpen ? renderLibraryPreview(entry, organizationName, previewBaseUrl) : null
+                      const preview = previewOpen ? libraryPreviews[entry.id] : null
                       return (
                         <li key={entry.id} className="border border-gray-200 rounded-xl p-3 bg-gray-50">
                           <div className="flex flex-wrap items-start justify-between gap-2">

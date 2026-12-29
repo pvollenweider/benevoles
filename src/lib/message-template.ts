@@ -96,3 +96,22 @@ export const templateSchema = z.object({
    */
   category: z.enum(TEMPLATE_CATEGORIES, { error: "Choisissez une catégorie dans la liste." }).default(OTHER_CATEGORY),
 })
+
+/** A fact the organiser still has to fill in, in a library template (#1414). */
+export const PLACEHOLDER_PART = /\[à compléter[^\]]*\]/g
+
+/** Text split around the `[à compléter : …]` parts, for a React renderer that marks them. */
+export type PlaceholderPart = { text: string; placeholder: boolean }
+
+export function splitPlaceholders(text: string): PlaceholderPart[] {
+  const parts: PlaceholderPart[] = []
+  let last = 0
+  for (const match of text.matchAll(PLACEHOLDER_PART)) {
+    const index = match.index ?? 0
+    if (index > last) parts.push({ text: text.slice(last, index), placeholder: false })
+    parts.push({ text: match[0], placeholder: true })
+    last = index + match[0].length
+  }
+  if (last < text.length) parts.push({ text: text.slice(last), placeholder: false })
+  return parts
+}
