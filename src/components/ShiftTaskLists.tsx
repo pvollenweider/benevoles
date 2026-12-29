@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { announce } from "@/lib/announce"
 import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/focus-return"
 import { repeatedTaskLabels, shiftTaskHeadings, type ShiftTasksView, type ShiftTaskView } from "@/lib/poste-tasks"
@@ -16,18 +16,24 @@ import { teamNoteWhen } from "@/lib/team-notes"
  * renders nothing while there is no list. The two live regions stay mounted.
  */
 
-const COPY = {
-  mine: {
-    title: "Tâches de mes créneaux",
-    intro: "La liste est commune à toute l'équipe du créneau. Tes coches sont enregistrées tout de suite.",
-    retry: "Réessaie.",
-  },
-  team: {
-    title: "Tâches des équipes",
-    intro: "Une liste par créneau, commune à toute l'équipe et sans nom. Une case vide ne veut pas dire que la tâche n'a pas été faite : elle n'a peut-être pas été cochée.",
-    retry: "Réessayez.",
-  },
-} as const
+export type TaskTexts = {
+  title: string
+  intro: string
+  /** « Tu pourras cocher à partir du … », around the date. */
+  opens: (time: ReactNode) => ReactNode
+  saved: string
+  /** A box not saved, back to what it was; `reason` is the server's sentence, when it gave one. */
+  failed: (task: string, wanted: boolean, reason: string | null) => string
+}
+
+/** The organisers' words; the volunteer's come from the catalogue (MyShiftTaskLists). */
+const TEAM: TaskTexts = {
+  title: "Tâches des équipes",
+  intro: "Une liste par créneau, commune à toute l'équipe et sans nom. Une case vide ne veut pas dire que la tâche n'a pas été faite : elle n'a peut-être pas été cochée.",
+  opens: (time) => <>Tu pourras cocher à partir du {time}.</>,
+  saved: "Enregistré.",
+  failed: (task, wanted, reason) => `Impossible d'enregistrer « ${task} ». La case reste ${wanted ? "décochée" : "cochée"}. ${reason ?? "Réessayez."}`,
+}
 
 const LINK = "min-h-11 rounded text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 
@@ -37,17 +43,19 @@ const byId = (id: string) => () => document.getElementById(id)
 
 const isLists = (v: unknown): v is { shifts: ShiftTasksView[] } => Array.isArray((v as { shifts?: unknown } | null)?.shifts)
 
-export default function ShiftTaskLists({ url, voice, timeZone, refreshKey = 0, onForbidden }: {
+export default function ShiftTaskLists({ url, voice, texts = TEAM, ownLang, timeZone, refreshKey = 0, onForbidden }: {
   /** The API of the lists: GET reads them, POST saves one box. */
   url: string
-  voice: keyof typeof COPY
+  voice: "mine" | "team"
+  texts?: TaskTexts
+  /** The language of what the association wrote and of the server's sentences, when the page has another one. */
+  ownLang?: string
   timeZone: string
   /** Bumped by the page after a change of its registrations: the lists are read again. */
   refreshKey?: number
   /** The front desk's access ended (403). */
   onForbidden?: () => void
 }) {
-  const copy = COPY[voice]
   const regionId = `shift-tasks-${voice}`
   const titleId = `${regionId}-title`
   const [shifts, setShifts] = useState<ShiftTasksView[]>([])
@@ -131,7 +139,7 @@ export default function ShiftTaskLists({ url, voice, timeZone, refreshKey = 0, o
     busyRef.current.delete(key)
     setBusy(new Set(busyRef.current))
     if (readAgain.current && busyRef.current.size === 0) { readAgain.current = false; void load() }
-    if (res?.ok) { announce(setStatus, "Enregistré."); return }
+    if (res?.ok) { announce(setStatus, texts.saved); return }
     mark(shift.shiftId, task.id, !done)
     setStatus("")
     if (res?.status === 403 && forbidden.current) { forbidden.current(); return }
@@ -142,7 +150,7 @@ export default function ShiftTaskLists({ url, voice, timeZone, refreshKey = 0, o
       setFocusRequest({ candidates: [byId(headingId(shift.shiftId)), byId(titleId), byId(regionId)], after: () => announce(setError, reason) })
       return
     }
-    setRowErrors((e) => ({ ...e, [key]: `Impossible d'enregistrer « ${task.label} ». La case reste ${done ? "décochée" : "cochée"}. ${reason ?? copy.retry}` }))
+    setRowErrors((e) => ({ ...e, [key]: texts.failed(task.label, done, reason) }))
   }
 
   async function refresh() {
@@ -152,7 +160,7 @@ export default function ShiftTaskLists({ url, voice, timeZone, refreshKey = 0, o
     const ok = await load()
     setRefreshing(false)
     if (ok) setFocusRequest({ candidates: [byId(titleId), byId(regionId)], after: () => announce(setStatus, "Tâches actualisées.") })
-    else { setStatus(""); announce(setError, `Les tâches n'ont pas pu être actualisées. ${copy.retry}`) }
+    else { setStatus(""); announce(setError, "Les tâches n'ont pas pu être actualisées. Réessayez.") }
   }
 
   const headings = shiftTaskHeadings(shifts)
@@ -165,12 +173,12 @@ export default function ShiftTaskLists({ url, voice, timeZone, refreshKey = 0, o
     const left = s.tasks.filter((t) => !t.done).length
     return (
       <div key={s.shiftId} className="space-y-1 border-t border-gray-100 pt-3">
-        <h3 id={headingId(s.shiftId)} tabIndex={-1} className="break-words text-sm font-semibold text-gray-900 focus:outline-none">{heading}</h3>
-        {s.state === "before" && <p className="text-sm text-gray-700">Tu pourras cocher à partir du <time dateTime={s.opensAt}>{teamNoteWhen(s.opensAt, timeZone)}</time>.</p>}
+        <h3 id={headingId(s.shiftId)} lang={ownLang} tabIndex={-1} className="break-words text-sm font-semibold text-gray-900 focus:outline-none">{heading}</h3>
+        {s.state === "before" && <p className="text-sm text-gray-700">{texts.opens(<time dateTime={s.opensAt} lang={ownLang}>{teamNoteWhen(s.opensAt, timeZone)}</time>)}</p>}
         {s.state === "open" && voice === "team" && <p className="text-sm text-gray-700">{left === 0 ? "Toutes les tâches sont cochées." : `Non cochées : ${left} sur ${s.tasks.length}.`}</p>}
         <ul role="list" aria-labelledby={headingId(s.shiftId)} className={s.state === "before" ? "list-disc space-y-1 pl-5" : undefined}>
           {s.tasks.map((t) => {
-            if (s.state !== "open") return <li key={t.id} className="break-words text-sm text-gray-900">{t.label}</li>
+            if (s.state !== "open") return <li key={t.id} lang={ownLang} className="break-words text-sm text-gray-900">{t.label}</li>
             const key = boxId(s.shiftId, t.id)
             return (
               <li key={t.id}>
@@ -185,7 +193,7 @@ export default function ShiftTaskLists({ url, voice, timeZone, refreshKey = 0, o
                     aria-describedby={rowErrors[key] ? `${key}-error` : undefined}
                     className="h-5 w-5 shrink-0 accent-blue-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                   />
-                  <span className="min-w-0 break-words">{t.label}{repeated.has(t.label) && <span className="sr-only">, {heading}</span>}</span>
+                  <span lang={ownLang} className="min-w-0 break-words">{t.label}{repeated.has(t.label) && <span className="sr-only">, {heading}</span>}</span>
                 </label>
                 {rowErrors[key] && <p id={`${key}-error`} role="alert" className="pb-2 pl-9 text-sm text-red-800">{rowErrors[key]}</p>}
               </li>
@@ -201,12 +209,12 @@ export default function ShiftTaskLists({ url, voice, timeZone, refreshKey = 0, o
     // Without a box while there is nothing to show: an empty one would widen the page's spacing.
     <div id={regionId} tabIndex={-1} className={shown || error || everShown ? "scroll-mt-4 focus:outline-none" : "contents"}>
       <p role="status" className="sr-only">{status}</p>
-      <p role="alert" className={error ? "mb-2 text-sm text-red-800" : "sr-only"}>{error}</p>
+      <p role="alert" lang={error ? ownLang : undefined} className={error ? "mb-2 text-sm text-red-800" : "sr-only"}>{error}</p>
       {shown && (
         <section aria-labelledby={titleId} className="space-y-3 rounded-xl border border-gray-200 bg-white p-4">
           <div>
-            <h2 id={titleId} tabIndex={-1} className={`${voice === "team" ? "text-base" : "text-sm"} font-semibold text-gray-900 focus:outline-none`}>{copy.title}</h2>
-            <p className="mt-1 text-sm text-gray-700">{copy.intro}</p>
+            <h2 id={titleId} tabIndex={-1} className={`${voice === "team" ? "text-base" : "text-sm"} font-semibold text-gray-900 focus:outline-none`}>{texts.title}</h2>
+            <p className="mt-1 text-sm text-gray-700">{texts.intro}</p>
           </div>
           {voice === "team" && <button type="button" onClick={() => void refresh()} aria-disabled={refreshing || busy.size > 0 || undefined} className={LINK}>Actualiser les tâches</button>}
           {recent.map(renderShift)}

@@ -5,12 +5,14 @@
 
 import { useTeamName } from "@/components/public/TeamNameContext"
 import { useEffect, useRef, useState } from "react"
+import { useLocale, useTranslations } from "next-intl"
+import { frenchLang } from "@/i18n/locales"
 import { flushSync } from "react-dom"
 import { announce } from "@/lib/announce"
-import { personalLimitsLines } from "@/lib/workload-personal"
+import { fmtDuration } from "@/lib/signup-recap"
 import { personalFormFrom, personalValuesFromForm, type PersonalFormState } from "@/lib/workload-policy-form"
-import type { PersonalField, PersonalLimits } from "@/lib/workload-policy"
-import PersonalLimitsFields, { personalInputId } from "@/components/workload/PersonalLimitsFields"
+import { isMinimumField, PERSONAL_FIELDS, type PersonalField, type PersonalLimits } from "@/lib/workload-policy"
+import PersonalLimitsFields, { personalInputId, type PersonalLimitsTexts } from "@/components/workload/PersonalLimitsFields"
 
 type State = { available: false } | { available: true; event: Record<PersonalField, number>; mine: PersonalLimits | null; organisation: PersonalLimits | null }
 
@@ -24,11 +26,27 @@ const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:o
  * style: nothing is wrong here.
  */
 export default function MyWorkloadLimits({ token }: { token: string }) {
+  const t = useTranslations("myPage.limits")
+  const ownLang = frenchLang(useLocale())
   const team = useTeamName()
+  const texts: PersonalLimitsTexts = {
+    field: {
+      maxContinuousMinutes: t("field.maxContinuousMinutes"),
+      minBreakMinutes: t("field.minBreakMinutes"),
+      maxDailyMinutes: t("field.maxDailyMinutes"),
+      minRestMinutes: t("field.minRestMinutes"),
+      maxEventMinutes: t("field.maxEventMinutes"),
+    },
+    hours: t("hours"),
+    minutes: t("minutes"),
+    event: (duration, atLeast) => t(atLeast ? "event.atLeast" : "event.atMost", { duration }),
+  }
   const [state, setState] = useState<State | null>(null)
   const [form, setForm] = useState<PersonalFormState>(() => personalFormFrom(null))
   const [errors, setErrors] = useState<Map<string, string>>(new Map())
   const [error, setError] = useState("")
+  /** The failure is a sentence of the server: French. */
+  const [frenchFailure, setFrenchFailure] = useState(false)
   const [findings, setFindings] = useState<string[]>([])
   const [status, setStatus] = useState("")
   const [busy, setBusy] = useState(false)
@@ -51,7 +69,7 @@ export default function MyWorkloadLimits({ token }: { token: string }) {
   if (!state) return null
   if (!state.available) {
     // Turned off while the page was open: said in place, never a section that vanishes under focus.
-    return status ? <p role="status" tabIndex={-1} className="text-sm text-gray-700">La protection des pauses et de la charge n&apos;est plus active sur cet événement.</p> : null
+    return status ? <p role="status" tabIndex={-1} className="text-sm text-gray-700">{t("off")}</p> : null
   }
 
   async function send(method: "PUT" | "DELETE") {
@@ -68,7 +86,9 @@ export default function MyWorkloadLimits({ token }: { token: string }) {
       flushSync(() => { setErrors(new Map(problems.map((p) => [p.field, p.message]))); setFindings(Array.isArray(data.workload) ? data.workload : []) })
       const first = problems.find((p) => p.field.startsWith("personal"))
       if (first) document.getElementById(personalInputId(ID, first.field))?.focus()
-      announce(setError, typeof data.error === "string" ? data.error : res ? "Tes limites n'ont pas pu être enregistrées. Réessaie." : "La connexion a échoué : rien n'a été enregistré. Réessaie.")
+      const french = typeof data.error === "string"
+      setFrenchFailure(french)
+      announce(setError, french ? data.error : t(res ? "failed" : "offline"))
       return
     }
     // « Retirer mes limites » disappears: focus goes to « Enregistrer mes limites ».
@@ -78,35 +98,39 @@ export default function MyWorkloadLimits({ token }: { token: string }) {
       setErrors(new Map())
     })
     if (method === "DELETE") saveRef.current?.focus()
-    announce(setStatus, method === "DELETE" ? "Tes limites sont retirées : celles de l'événement s'appliquent." : "Tes limites sont enregistrées.")
+    announce(setStatus, t(method === "DELETE" ? "removed" : "saved"))
   }
+
+  /** « Durée maximale par journée de service : 8 h au plus », one line per limit set. */
+  const organisationLimits = (limits: PersonalLimits) => PERSONAL_FIELDS.filter((f) => limits[f] !== undefined)
+    .map((f) => t(isMinimumField(f) ? "atLeast" : "atMost", { field: texts.field[f], duration: fmtDuration(limits[f]!) }))
 
   return (
     <section aria-labelledby={`${ID}-title`} className="bg-white border border-gray-200 rounded-2xl p-4 text-sm text-gray-800 space-y-3" data-my-workload-limits="1">
-      <h2 id={`${ID}-title`} className="text-sm font-semibold text-gray-900">Mes limites</h2>
+      <h2 id={`${ID}-title`} className="text-sm font-semibold text-gray-900">{t("title")}</h2>
       <p>
-        Tu peux demander moins que l&apos;événement, sans donner de raison : aucune mission ne pourra alors te faire dépasser tes limites. Laisse vide pour garder celle de l&apos;événement.
+        {t("text")}
       </p>
       {state.organisation && (
         <div>
-          <p className="font-medium">Fixées par {team} (tu ne peux pas les changer ici) :</p>
-          <ul role="list" className="list-disc pl-5">{personalLimitsLines(state.organisation).map((l) => <li key={l}>{l}</li>)}</ul>
+          <p className="font-medium">{t("organisation", { team })}</p>
+          <ul role="list" className="list-disc pl-5">{organisationLimits(state.organisation).map((l) => <li key={l}>{l}</li>)}</ul>
         </div>
       )}
       <form noValidate onSubmit={(e) => { e.preventDefault(); void send("PUT") }} className="space-y-3">
-        <PersonalLimitsFields idPrefix={ID} form={form} onChange={(next) => { setForm(next); setErrors(new Map()) }} errors={errors} event={state.event} />
+        <PersonalLimitsFields idPrefix={ID} form={form} onChange={(next) => { setForm(next); setErrors(new Map()) }} errors={errors} event={state.event} texts={texts} errorLang={ownLang} />
         <div className="flex flex-wrap gap-2">
           <button ref={saveRef} type="submit" aria-disabled={busy || undefined} className={`min-h-11 sm:min-h-6 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 ${busy ? "opacity-50" : ""} ${focusRing}`}>
-            {busy ? "Enregistrement…" : "Enregistrer mes limites"}
+            {busy ? t("saving") : t("save")}
           </button>
           {state.mine && (
-            <button type="button" onClick={() => void send("DELETE")} aria-disabled={busy || undefined} className={`min-h-11 sm:min-h-6 px-3 py-2 text-sm font-medium text-red-700 hover:text-red-900 ${focusRing}`}>Retirer mes limites</button>
+            <button type="button" onClick={() => void send("DELETE")} aria-disabled={busy || undefined} className={`min-h-11 sm:min-h-6 px-3 py-2 text-sm font-medium text-red-700 hover:text-red-900 ${focusRing}`}>{t("remove")}</button>
           )}
         </div>
       </form>
-      <p role="alert" className={error ? "text-sm text-red-700" : "sr-only"}>{error}</p>
+      <p role="alert" lang={error && frenchFailure ? ownLang : undefined} className={error ? "text-sm text-red-700" : "sr-only"}>{error}</p>
       {findings.length > 0 && (
-        <ul role="list" className="list-disc pl-5 space-y-0.5">{findings.map((f) => <li key={f}>{f}</li>)}</ul>
+        <ul role="list" lang={ownLang} className="list-disc pl-5 space-y-0.5">{findings.map((f) => <li key={f}>{f}</li>)}</ul>
       )}
       <p role="status" className={status ? "text-sm text-green-800" : "sr-only"}>{status}</p>
     </section>

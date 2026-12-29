@@ -38,5 +38,44 @@
     "saved": "Disponibilités enregistrées : {availability}.",
     "cleared": "Disponibilités effacées.",
     "failed": "Enregistrement impossible. Réessaie plus tard."
+  },
+  "tasks": {
+    "title": "Tâches de mes créneaux",
+    "intro": "La liste est commune à toute l'équipe du créneau. Tes coches sont enregistrées tout de suite.",
+    "opens": "Tu pourras cocher à partir du <time></time>.",
+    "saved": "Enregistré.",
+    "failed": {
+      "tick": "Impossible d''enregistrer « {task} ». La case reste décochée. {reason}",
+      "untick": "Impossible d''enregistrer « {task} ». La case reste cochée. {reason}"
+    },
+    "retry": "Réessaie."
+  },
+  "limits": {
+    "title": "Mes limites",
+    "text": "Tu peux demander moins que l'événement, sans donner de raison : aucune mission ne pourra alors te faire dépasser tes limites. Laisse vide pour garder celle de l'événement.",
+    "off": "La protection des pauses et de la charge n'est plus active sur cet événement.",
+    "organisation": "Fixées par {team} (tu ne peux pas les changer ici) :",
+    "field": {
+      "maxContinuousMinutes": "Durée maximale sans vraie pause",
+      "minBreakMinutes": "Durée minimale d'une vraie pause",
+      "maxDailyMinutes": "Durée maximale par journée de service",
+      "minRestMinutes": "Repos minimum entre deux journées de service",
+      "maxEventMinutes": "Durée maximale sur tout l'événement"
+    },
+    "hours": "heures",
+    "minutes": "minutes",
+    "atMost": "{field} : {duration} au plus",
+    "atLeast": "{field} : {duration} au moins",
+    "event": {
+      "atMost": "Événement : {duration} au plus",
+      "atLeast": "Événement : {duration} au moins"
+    },
+    "save": "Enregistrer mes limites",
+    "saving": "Enregistrement…",
+    "remove": "Retirer mes limites",
+    "saved": "Tes limites sont enregistrées.",
+    "removed": "Tes limites sont retirées : celles de l'événement s'appliquent.",
+    "failed": "Tes limites n'ont pas pu être enregistrées. Réessaie.",
+    "offline": "La connexion a échoué : rien n'a été enregistré. Réessaie."
   }
 }

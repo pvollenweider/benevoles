@@ -32,7 +32,7 @@ import { calendarCard, type CalendarFeedUrls } from "@/lib/calendar-card-copy"
 import MyAnswersCard from "@/components/public/MyAnswersCard"
 import ShiftRosterCard, { type RosterData } from "@/components/public/ShiftRosterCard"
 import ReplacementPoolCard from "@/components/public/ReplacementPoolCard"
-import ShiftTaskLists from "@/components/ShiftTaskLists"
+import MyShiftTaskLists from "@/components/public/MyShiftTaskLists"
 import TeamNotesCard from "@/components/public/TeamNotesCard"
 import ShiftSwapsCard from "@/components/public/ShiftSwapsCard"
 import MyWorkloadCard from "@/components/public/MyWorkloadCard"
@@ -784,7 +784,7 @@ export default function MyRegistrationPage() {
         </section>
 
         {/* Tasks of the shifts (#1928): renders nothing while no poste of the person has some. */}
-        <ShiftTaskLists url={requireTokenPath("/api/public/registrations", liveToken, "/tasks")} voice="mine" timeZone={data.timeZone ?? APP_TIME_ZONE} refreshKey={swapsKey} />
+        <MyShiftTaskLists url={requireTokenPath("/api/public/registrations", liveToken, "/tasks")} timeZone={data.timeZone ?? APP_TIME_ZONE} refreshKey={swapsKey} />
 
         {/* « Je peux dépanner » (#1927): renders nothing while the event doesn't offer it. */}
         <ReplacementPoolCard token={liveToken} />
