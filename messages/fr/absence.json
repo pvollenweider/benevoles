@@ -1,0 +1,99 @@
+{
+  "title": "Tes absences",
+  "intro": "Tu pars quelque temps ? Indique tes dates : tes inscriptions de cette période sont annulées en une fois.",
+  "introSeries": "Tu pars quelque temps ? Indique tes dates : tes inscriptions de cette période sont annulées en une fois, et tes inscriptions régulières n'ajoutent pas de date tant que dure l'absence.",
+  "guide": "En savoir plus <hidden>sur les absences (ouvre dans un nouvel onglet)</hidden>",
+  "open": "Indiquer une absence",
+  "openAnother": "Indiquer une autre absence",
+  "range": {
+    "ongoing": "En cours, jusqu'au {until}",
+    "one": "Le {from}",
+    "span": "Du {from} au {until}"
+  },
+  "byTeam": "Enregistrée par {team}.",
+  "change": "Changer les dates<hidden> : {range}</hidden>",
+  "error": "Erreur : {message}",
+  "offline": "Connexion impossible. Vérifie ton réseau et réessaie.",
+  "form": {
+    "hint": "Jours compris. Aucun motif à donner.",
+    "dates": "Dates de l'absence",
+    "from": "Du",
+    "until": "Au",
+    "started": "L'absence a commencé : seule la fin peut changer.",
+    "preview": "Voir ce qui sera annulé",
+    "close": "Fermer",
+    "length": {
+      "ongoing": "{days, plural, =1 {# jour} other {# jours}}, en cours, jusqu'au {until}.",
+      "one": "{days, plural, =1 {# jour} other {# jours}}, le {from}.",
+      "span": "{days, plural, =1 {# jour} other {# jours}}, du {from} au {until}."
+    },
+    "long": "Plus de deux mois : vérifie l'année."
+  },
+  "refused": {
+    "from": "Indique la date de début.",
+    "until": "Indique la date de fin.",
+    "invalid": "Indique une date de début et une date de fin.",
+    "past": "La date de début ne peut pas être passée.",
+    "order": "La date de fin doit être le même jour que la date de début ou après.",
+    "too_long": "Une absence dure au plus un an.",
+    "overlap": "Une absence couvre déjà une partie de ces dates : modifie-la plutôt.",
+    "failed": "L'absence n'a pas pu être enregistrée. Réessaie plus tard."
+  },
+  "preview": {
+    "new": {
+      "ongoing": "Nouvelle absence : en cours, jusqu'au {until}",
+      "one": "Nouvelle absence : le {from}",
+      "span": "Nouvelle absence : du {from} au {until}"
+    },
+    "changed": {
+      "ongoing": "Nouvelles dates : en cours, jusqu'au {until}",
+      "one": "Nouvelles dates : le {from}",
+      "span": "Nouvelles dates : du {from} au {until}"
+    },
+    "effects": "Pendant ces jours, aucune place en liste d'attente ne t'est proposée.",
+    "effectsSeries": "Pendant ces jours, tes inscriptions régulières n'ajoutent pas de date et aucune place en liste d'attente ne t'est proposée.",
+    "title": "{count, plural, =0 {Rien à annuler sur ces dates} other {Inscriptions qui seront annulées (#)}}",
+    "empty": "Aucune inscription sur ces dates. L'absence est quand même notée : tes inscriptions régulières n'ajouteront pas de date pendant cette période.",
+    "keep": "Restent : délai d'annulation passé",
+    "keepContact": "Préviens {team} pour ces dates.",
+    "warning": "{count, plural, =1 {Cette date sera annulée, et un message préviendra {team}. Sa place pourra être reprise : elle ne revient pas si tu supprimes l'absence ensuite.} other {Ces # dates seront annulées, et un message préviendra {team}. Leur place pourra être reprise : elles ne reviennent pas si tu supprimes l'absence ensuite.}}",
+    "confirm": "Confirmer l'absence",
+    "back": "Modifier les dates",
+    "saving": "Enregistrement…",
+    "progress": "{count, plural, =0 {Enregistrement de l'absence…} =1 {Enregistrement de l'absence : # inscription à annuler…} other {Enregistrement de l'absence : # inscriptions à annuler…}}"
+  },
+  "saved": {
+    "new": {
+      "one": "Absence notée le {from}.",
+      "span": "Absence notée du {from} au {until}."
+    },
+    "changed": {
+      "one": "Absence modifiée le {from}.",
+      "span": "Absence modifiée du {from} au {until}."
+    },
+    "cancelled": "{count, plural, =0 {Aucune inscription à annuler sur ces dates.} =1 {# date annulée : un message prévient {team}.} other {# dates annulées : un message prévient {team}.}}",
+    "kept": "{count, plural, =1 {# date reste : délai d'annulation passé, préviens {team}.} other {# dates restent : délai d'annulation passé, préviens {team}.}}",
+    "contact": "Email : <link>{email}</link>"
+  },
+  "end": {
+    "keep": "Non, garder",
+    "sending": "Envoi en cours…",
+    "failed": "L'absence n'a pas pu être modifiée. Réessaie plus tard.",
+    "ongoing": {
+      "button": "Terminer l'absence",
+      "named": "Terminer l'absence<hidden> : {range}</hidden>",
+      "title": "Terminer cette absence aujourd'hui ?",
+      "text": "Elle se termine dès aujourd'hui. Les dates déjà annulées ne reviennent pas.",
+      "textSeries": "Elle se termine dès aujourd'hui. Les dates déjà annulées ne reviennent pas ; tes inscriptions régulières peuvent de nouveau ajouter des dates sur cette période.",
+      "done": "Absence terminée."
+    },
+    "coming": {
+      "button": "Supprimer l'absence",
+      "named": "Supprimer l'absence<hidden> : {range}</hidden>",
+      "title": "Supprimer cette absence ?",
+      "text": "Elle est retirée. Les dates déjà annulées ne reviennent pas.",
+      "textSeries": "Elle est retirée. Les dates déjà annulées ne reviennent pas ; tes inscriptions régulières peuvent de nouveau ajouter des dates sur cette période.",
+      "done": "Absence supprimée."
+    }
+  }
+}
