@@ -43,6 +43,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Catalogue de textes, créneaux de la page d'événement** (#648) : la frise, la liste, le choix du mois et les créneaux choisis prennent leurs textes dans le catalogue, sans un mot changé. Chaque état d'un créneau est vérifié. <!-- interne -->
 - **Catalogue de textes, messages autour du programme** (#648) : l'en-tête de la page d'événement, l'ouverture et la fermeture des inscriptions, les liens de partage et de groupe, « Voir qui est inscrit » et le bouton « Continuer » prennent leurs textes dans le catalogue, sans un mot changé. <!-- interne -->
 - **Catalogue de textes, formulaire d'inscription** (#648) : les champs, le récapitulatif des créneaux, les questions de l'événement, « Visibilité » et les cases à accepter prennent leurs textes dans le catalogue, sans un mot changé. <!-- interne -->
+- **Catalogue de textes, erreurs du formulaire d'inscription** (#648) : les champs à corriger, les réponses refusées et les explications d'un envoi qui échoue prennent leurs textes dans le catalogue, sans un mot changé. <!-- interne -->
 - **Index de la base de données** : la fiche, l'export, la fusion et l'effacement d'un membre, ainsi que la suppression d'un créneau, ne relisent plus des tables entières (six index ajoutés). Six index en double sont retirés. <!-- interne -->
 
 ### Corrigé

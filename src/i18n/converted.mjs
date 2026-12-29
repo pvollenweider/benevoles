@@ -47,6 +47,7 @@ export const CONVERTED_FILES = [
   "src/lib/public-timeline.ts",
   "src/lib/shift-details.ts",
   "src/lib/shift-roster-sentence.ts",
+  "src/lib/signup-error-texts.ts",
   "src/lib/signup-form-texts.ts",
 ]
 

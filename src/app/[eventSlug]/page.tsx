@@ -118,9 +118,9 @@ export default async function EventPage({ params, searchParams }: {
     : { kind: "none" }
 
   const footerSite = orgPageFooterSite()
-  const { eventPage, eventSchedule, footer, signupFields, signupForm } = await getMessages()
+  const { eventPage, eventSchedule, footer, signupErrors, signupFields, signupForm } = await getMessages()
   return (
-    <NextIntlClientProvider locale={await getLocale()} messages={{ eventPage, eventSchedule, footer, signupFields, signupForm }}>
+    <NextIntlClientProvider locale={await getLocale()} messages={{ eventPage, eventSchedule, footer, signupErrors, signupFields, signupForm }}>
       <EventPageClient
         // On the organisation's host, the privacy page is linked on the site's address (no 308).
         privacyHref={apexHref(consentPrivacyHref(), footerSite.apexBase)}

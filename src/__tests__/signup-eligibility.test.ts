@@ -147,7 +147,7 @@ describe("answersRefusal", () => {
     if (check.ok) return
     expect(answersRefusal(check)).toEqual({
       status: 400,
-      body: { error: check.errors.map((e) => e.message).join(" "), questionIds: ["q1"], questionErrors: check.errors },
+      body: { error: check.errors.map((e) => e.message).join(" "), questionIds: ["q1"], questionErrors: [{ questionId: "q1", message: check.errors[0].message }] },
     })
   })
 })

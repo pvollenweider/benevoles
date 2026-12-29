@@ -50,7 +50,7 @@ describe("which follow-up is asked", () => {
 describe("checkAnswers with a follow-up", () => {
   it("requires a visible follow-up and stores its number", () => {
     const missing = checkAnswers([meal, count], { meal: "Oui" })
-    expect(missing).toEqual({ ok: false, errors: [{ questionId: "count", message: "« Combien de personnes ? » est obligatoire." }] })
+    expect(missing).toMatchObject({ ok: false, errors: [{ questionId: "count", message: "« Combien de personnes ? » est obligatoire." }] })
     expect(checkAnswers([meal, count], { meal: "Oui", count: "3" })).toEqual({ ok: true, values: new Map([["meal", ["Oui"]], ["count", ["3"]]]), hidden: [] })
   })
 

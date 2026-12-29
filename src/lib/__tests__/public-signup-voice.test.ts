@@ -1,3 +1,5 @@
+import { textsOf } from "@/i18n/testing"
+import { signupProblemText } from "../signup-error-texts"
 import { describe, it, expect } from "vitest"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -56,7 +58,7 @@ describe("public sign-up copy uses « tu », without inclusive writing", () => {
   })
 
   it("sign-up failures, every kind", () => {
-    const failures = [{ network: true }, { status: 400 }, { status: 409 }, { status: 429 }, { status: 500 }].map((i) => describeSignupFailure(i))
+    const failures = [{ network: true }, { status: 400 }, { status: 409 }, { status: 429 }, { status: 500 }].map((i) => describeSignupFailure(i, textsOf("signupErrors")))
     expectTu(failures.flatMap((f) => [f.title, f.message, f.hint]))
   })
 
@@ -68,7 +70,7 @@ describe("public sign-up copy uses « tu », without inclusive writing", () => {
       validateSignup({ ...base, form: { ...ok, consent: false } }),
       validateSignup({ ...base, form: { ...ok, email: "" } }),
       validateSignup({ ...base, requirePhone: true }),
-    ])
+    ].map((p) => signupProblemText(p!, textsOf("signupErrors"))))
     const check = checkAnswers([{ id: "p", label: "Permis", type: "yesno", options: [], required: true }], { p: "peut-être" })
     expectTu(check.ok ? [] : check.errors.map((e) => e.message))
     expectTu([String(fullShift("a", "Bar").body.error)])

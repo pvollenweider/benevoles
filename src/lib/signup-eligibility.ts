@@ -8,7 +8,7 @@
  * in the route (#264, #285); these give the friendly early answer.
  */
 
-import type { AnswerCheck } from "./event-questions"
+import { refusedAnswerMessages, type AnswerCheck } from "./event-questions"
 import { normalizeEmail } from "./email-address"
 import { acceptsRegistrations, refusalMessage, registrationState, type RegistrationWindow } from "./registration-window"
 import { memberMayTake, reservationRefusal } from "./role-reservation"
@@ -142,7 +142,7 @@ export function answersRefusal(check: AnswerCheck): SignupRefusal | null {
   if (check.ok) return null
   return {
     status: 400,
-    body: { error: check.errors.map((e) => e.message).join(" "), questionIds: check.errors.map((e) => e.questionId), questionErrors: check.errors },
+    body: { error: check.errors.map((e) => e.message).join(" "), questionIds: check.errors.map((e) => e.questionId), questionErrors: refusedAnswerMessages(check.errors) },
   }
 }
 

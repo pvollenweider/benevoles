@@ -1,6 +1,11 @@
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
-import { describeBulkFailure, describeSignupFailure, mergeFailureMessage, partialOutcome, SIGNUP_RETRY_HINT } from "../form-errors"
+import { describeBulkFailure, describeSignupFailure as describe_, mergeFailureMessage, partialOutcome, type FailureInput } from "../form-errors"
 import { BUSY_SIGNUP_MESSAGE, busySignupRefusal, STALE_LINK_MESSAGE, staleLinkRefusal } from "../signup-eligibility"
+
+const t = textsOf("signupErrors")
+const SIGNUP_RETRY_HINT = t("failure.retry")
+const describeSignupFailure = (i: FailureInput) => describe_(i, t)
 
 // Error recovery on important forms (#375).
 describe("describeSignupFailure", () => {

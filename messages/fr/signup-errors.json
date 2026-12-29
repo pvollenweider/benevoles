@@ -1,0 +1,96 @@
+{
+  "or": "{first} ou {second}",
+  "form": {
+    "charter": "Accepte la convention des bénévoles.",
+    "consent": "Coche la case d'accord sur tes données pour t'inscrire.",
+    "contact": "Prénom, nom et email sont obligatoires.",
+    "phone": "Le téléphone est obligatoire pour cet événement.",
+    "phoneTooLong": "Le téléphone ne peut pas dépasser {max} caractères. Raccourcis-le, puis confirme à nouveau.",
+    "commentTooLong": "Le commentaire ne peut pas dépasser {max} caractères. Raccourcis-le, puis confirme à nouveau.",
+    "birthDateMinors": "Date de naissance requise : cet événement protège les moins de 18 ans (pauses et charge).",
+    "birthDateShifts": "Date de naissance requise pour au moins un des créneaux sélectionnés.",
+    "tooYoung": "Le créneau « {shift} » est ouvert à partir de {age} ans.",
+    "tooYoungMany": "Ces créneaux ont un âge minimum : {shifts}.",
+    "shiftAge": "{shift} ({age} ans)",
+    "answerCondition": "Ce poste est réservé aux personnes qui répondent {answers} à « {question} »."
+  },
+  "field": {
+    "reg-firstname": "Indique ton prénom.",
+    "reg-lastname": "Indique ton nom.",
+    "reg-email": "Indique ton adresse email.",
+    "reg-phone": "Indique ton numéro de téléphone.",
+    "reg-birthdate": "Indique ta date de naissance.",
+    "reg-visibility-name": "Choisis comment les autres te voient.",
+    "missing": "Remplis le champ « {field} ».",
+    "missingUnnamed": "Remplis ce champ.",
+    "email": "L'adresse email n'est pas valide (exemple : nom@domaine.ch).",
+    "invalid": "Le champ « {field} » n'est pas valide.",
+    "invalidUnnamed": "Ce champ n'est pas valide."
+  },
+  "answer": {
+    "tooLong": "« {question} » : {max} caractères au plus.",
+    "yesno": "« {question} » : réponds oui ou non.",
+    "unknown": "« {question} » : choix inconnu.",
+    "whole": "« {question} » : indique un nombre entier, sans virgule.",
+    "between": "« {question} » : entre {min} et {max}.",
+    "atLeast": "« {question} » : au moins {min}.",
+    "atMost": "« {question} » : au plus {max}.",
+    "required": "« {question} » est obligatoire."
+  },
+  "failure": {
+    "retry": "Vérifie ta connexion puis confirme à nouveau : cela ne créera pas de doublon sur les mêmes créneaux. Consulte aussi tes emails, y compris les courriers indésirables.",
+    "network": {
+      "title": "Connexion interrompue",
+      "message": "Ton inscription n'a peut-être pas été reçue."
+    },
+    "validation": {
+      "title": "Un champ est à corriger",
+      "message": "Certaines informations sont invalides.",
+      "hint": "Corrige l'information signalée ci-dessus ; tes autres réponses sont conservées."
+    },
+    "duplicate": {
+      "title": "Inscription déjà enregistrée",
+      "message": "Cette adresse a déjà une inscription pour l'un de ces créneaux. Le lien pour gérer tes inscriptions se trouve dans tes emails.",
+      "hint": "Pour choisir d'autres créneaux, reviens au planning ; tes informations restent remplies."
+    },
+    "staleLink": {
+      "title": "Ce lien ne fonctionne plus",
+      "message": "Le lien avec lequel tu t'inscris a été remplacé.",
+      "hint": "Ouvre le dernier lien reçu par email, puis recommence ton inscription."
+    },
+    "busy": {
+      "title": "Beaucoup d'inscriptions en même temps",
+      "message": "Plusieurs inscriptions sont en cours en même temps. Cette tentative n'a pas été enregistrée.",
+      "hint": "Confirme à nouveau dans quelques secondes ; tes informations restent remplies."
+    },
+    "workload": {
+      "title": "Ton programme serait trop chargé",
+      "message": "Avec ces créneaux, ton programme serait trop chargé ou manquerait de pauses.",
+      "hint": "Reviens au planning pour retirer ou changer un créneau ; tes informations restent remplies."
+    },
+    "conflict": {
+      "title": "Ta sélection n'est plus disponible",
+      "message": "Un créneau choisi n'est plus disponible.",
+      "hint": "Reviens au planning pour ajuster ton choix ; tes informations restent remplies."
+    },
+    "forbidden": {
+      "title": "Inscription impossible sur ces créneaux",
+      "message": "Ces créneaux ne sont pas ouverts à ton inscription.",
+      "hint": "Reviens au planning pour changer ton choix, ou vérifie ta réponse ; tes informations restent remplies."
+    },
+    "unavailable": {
+      "title": "Cet événement n'est plus ouvert aux inscriptions",
+      "message": "Événement introuvable.",
+      "hint": "Recharge la page : l'événement a peut-être été retiré ou modifié. Rien n'a été enregistré."
+    },
+    "rateLimit": {
+      "title": "Trop de tentatives",
+      "message": "Trop de tentatives en peu de temps.",
+      "hint": "Patiente quelques minutes, puis confirme à nouveau."
+    },
+    "server": {
+      "title": "Ton inscription n'a pas pu être enregistrée",
+      "message": "Une erreur est survenue de notre côté."
+    }
+  }
+}
