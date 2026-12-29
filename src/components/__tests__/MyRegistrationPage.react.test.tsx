@@ -334,7 +334,10 @@ describe("MyRegistrationPage — arriving from the email of a series (#1921)", (
   it("says once that there is nothing to confirm, cleans the address, and reads the page once", async () => {
     window.history.replaceState(null, "", "/my/tok-bar?serie=r-gone")
     await renderPage([bar, accueil])
-    expect(await screen.findByText("Cette série n'est plus proposée : la date est passée, l'inscription a été annulée ou les inscriptions sont fermées.")).toBeInTheDocument()
+    const text = "Cette série n'est plus proposée : la date est passée, l'inscription a été annulée ou les inscriptions sont fermées."
+    // Shown on the page, and said by its status region a frame later.
+    await waitFor(() => expect(pageStatus()).toHaveTextContent(text))
+    expect(screen.getAllByText(text)).toHaveLength(2)
     expect(window.location.search).toBe("")
     // Later renders neither load the page again nor repeat the arrival.
     openBar()
