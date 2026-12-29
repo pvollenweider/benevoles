@@ -35,6 +35,8 @@ const shift = {
 }
 
 const json = (body: unknown, status = 200) => ({ ok: status < 400, status, json: async () => body })
+// The board's status region says the same words a frame later: only the visible notice is looked for.
+const VISIBLE = { ignore: "script, style, [role=status]" }
 const emptyBoard: Board = { inProgress: [], upcoming: [], earlier: [], laterCount: 0 }
 
 const renderPanel = (over: { registrationsOpen?: boolean; assignedOnly?: boolean } = {}) => {
@@ -249,7 +251,7 @@ describe("AddNeedPanel", () => {
       .mockResolvedValueOnce(json({ board: freshBoard, today: shift.date, refreshedAt: "14h01" }))
     submitOnBoard()
 
-    expect(await screen.findByText("Le créneau est affiché sur le tableau.")).toBeInTheDocument()
+    expect(await screen.findByText("Le créneau est affiché sur le tableau.", VISIBLE)).toBeInTheDocument()
     expect(screen.getByRole("heading", { name: "Buvette", level: 4 })).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Ajouter le créneau" })).not.toBeInTheDocument()
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
@@ -279,7 +281,7 @@ describe("AddNeedPanel", () => {
     expect(screen.queryByRole("button", { name: "Ajouter le créneau" })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "Vérifier le tableau" }))
 
-    expect(await screen.findByText("Le créneau est affiché sur le tableau.")).toBeInTheDocument()
+    expect(await screen.findByText("Le créneau est affiché sur le tableau.", VISIBLE)).toBeInTheDocument()
     expect(screen.getByRole("heading", { name: "Buvette", level: 4 })).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Ajouter le créneau" })).not.toBeInTheDocument()
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([

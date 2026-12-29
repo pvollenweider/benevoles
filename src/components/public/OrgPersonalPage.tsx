@@ -73,6 +73,8 @@ export default function OrgPersonalPage({ token, data }: Props) {
   const [pendingId, setPendingId] = useState<string | null>(null)
   const [cancellingId, setCancellingId] = useState<string | null>(null)
   const [refusals, setRefusals] = useState<Record<string, { text: string; reason: SelfCancelReason }>>({})
+  /** Why the last withdrawal of a shift failed, shown and voiced under its card. */
+  const [withdrawErrors, setWithdrawErrors] = useState<Record<string, string>>({})
   const [statusText, setStatusText] = useState("")
   /** The short visible answer, at the index the removed card occupied. */
   const [removedNotice, setRemovedNotice] = useState<{ text: string; index: number } | null>(null)
@@ -82,13 +84,14 @@ export default function OrgPersonalPage({ token, data }: Props) {
   const [renewedWithCalendar, setRenewedWithCalendar] = useState(false)
   const [renewMessage, setRenewMessage] = useState<string | null>(null)
   const [renewFailed, setRenewFailed] = useState(false)
-  const [focusRequest, setFocusRequest] = useState<{ candidates: FocusCandidate[]; regionId: string } | null>(null)
+  const [focusRequest, setFocusRequest] = useState<{ candidates: FocusCandidate[]; regionId: string; after?: () => void } | null>(null)
 
   useLayoutEffect(() => {
     if (!focusRequest) return
     const active = document.activeElement
     const inRegion = !active || active === document.body || active.matches("main, [role=main]") || !!document.getElementById(focusRequest.regionId)?.contains(active)
     if (inRegion) focusFirstAvailable(focusRequest.candidates)
+    focusRequest.after?.()
   }, [focusRequest])
 
   // Recomputed from the remaining rows: cancelling the highlighted shift moves the card to the
@@ -104,6 +107,7 @@ export default function OrgPersonalPage({ token, data }: Props) {
 
   function openConfirm(reg: OrgPageRegistration) {
     if (cancellingId || renewed) return
+    setWithdrawErrors((prev) => ({ ...prev, [reg.id]: "" }))
     setPendingId(reg.id)
     setFocusRequest({ candidates: [byId(`org-keep-${reg.id}`), byId(triggerId(reg.id))], regionId: cardId(reg.id) })
   }
@@ -145,8 +149,13 @@ export default function OrgPersonalPage({ token, data }: Props) {
       return
     }
     if (failure) {
-      announce(setStatusText, withdrawFailureText(failure, tWithdraw))
-      setFocusRequest({ candidates: [byId(triggerId(reg.id)), byId(viewId(reg.id)), byId("org-list-title"), byId("org-empty-title")], regionId: cardId(reg.id) })
+      const text = withdrawFailureText(failure, tWithdraw)
+      // The alert is filled once focus is back on the trigger, so it is not cut off by the move.
+      setFocusRequest({
+        candidates: [byId(triggerId(reg.id)), byId(viewId(reg.id)), byId("org-list-title"), byId("org-empty-title")],
+        regionId: cardId(reg.id),
+        after: () => announce((said) => setWithdrawErrors((prev) => ({ ...prev, [reg.id]: said })), text),
+      })
       return
     }
 
@@ -232,6 +241,7 @@ export default function OrgPersonalPage({ token, data }: Props) {
                 renewed={renewed}
                 timeZone={data.timeZone}
                 contactEmail={data.contactEmail}
+                refusal={refusals[next.id]}
                 next
                 idSuffix="-next"
                 showClosed={false}
@@ -290,6 +300,7 @@ export default function OrgPersonalPage({ token, data }: Props) {
                         pending={pendingId === reg.id}
                         cancelling={cancellingId === reg.id}
                         refusal={refusals[reg.id]}
+                        error={renewed ? undefined : withdrawErrors[reg.id]}
                         onAsk={() => openConfirm(reg)}
                         onKeep={() => keep(reg)}
                         onWithdraw={() => withdraw(reg)}
@@ -359,6 +370,7 @@ function ShiftSummary({
   pending = false,
   cancelling = false,
   refusal,
+  error,
   onAsk,
   onKeep,
   onWithdraw,
@@ -376,6 +388,8 @@ function ShiftSummary({
   pending?: boolean
   cancelling?: boolean
   refusal?: { text: string; reason: SelfCancelReason }
+  /** Why the last withdrawal failed: nothing was cancelled, the card stays. */
+  error?: string
   onAsk?: () => void
   onKeep?: () => void
   onWithdraw?: () => void
@@ -461,6 +475,9 @@ function ShiftSummary({
           )}
         </div>
       )}
+
+      {/* Always mounted, so that its text is voiced when it arrives. */}
+      {onAsk && <p role="alert" className={error ? "mt-2 text-xs text-red-800" : "sr-only"}>{error ?? ""}</p>}
 
       {pending && (
         <div

@@ -81,7 +81,7 @@ const series: PageSeries = {
 function renderCard(over: Partial<Parameters<typeof MySeriesCard>[0]> = {}) {
   const props: Parameters<typeof MySeriesCard>[0] = {
     token: TOKEN, series, open: { ahead: true, past: false }, onToggle: vi.fn(), rowId: (id) => `card-${id}`,
-    controlsFor: (id) => ({ closed: false, trigger: <button type="button">Annuler {id}</button>, panels: null }),
+    controlsFor: (id) => ({ until: null, trigger: <button type="button">Annuler {id}</button>, panels: null }),
     contactsFor: () => [{ label: "Organisation", text: "contact@example.org", href: "mailto:contact@example.org" }],
     seriesOf: () => "s1", stopOpen: false, onStopOpen: vi.fn(), onStopKeep: vi.fn(), onStopped: vi.fn(), ...over,
   }
