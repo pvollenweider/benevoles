@@ -47,6 +47,8 @@ export default function RosterVisibilityChoice({ id, value, onChange, displayNam
           <div className="mt-1 flex flex-wrap gap-x-5">
             {options.map((o) => (
               <label key={o.value} htmlFor={`${id}-${o.value}`} className="flex min-h-8 min-w-0 cursor-pointer items-center gap-2 text-sm text-gray-900">
+                {/* On the radio, which takes the focus on an error, not on the group: see AvailabilityEditor. */}
+                {/* eslint-disable-next-line jsx-a11y/role-supports-aria-props */}
                 <input
                   id={`${id}-${o.value}`}
                   type="radio"

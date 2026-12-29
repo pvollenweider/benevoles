@@ -2,18 +2,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, it, expect } from "vitest"
-import { execFileSync } from "node:child_process"
+import { execFileSync, spawnSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import path from "node:path"
 
 const root = process.cwd()
+
+// A computer without GnuPG skips the script; CI never does, or a runner that lost gpg would stop
+// checking the backups without a word.
+const skipScript = !process.env.CI && spawnSync("gpg", ["--version"]).status !== 0
 
 // The nightly dump and its off-site copy (#524) are shell inside CronJobs, so their logic is tested
 // by an offline shell script with a fake rclone and a fake pg_dump, and the real gpg and openssl.
 // Running it here puts it in CI with the rest of the suite.
 describe("off-site backup CronJob (#524)", () => {
   // Some twenty real key derivations (gpg, openssl): a few seconds, more on a loaded machine.
-  it("passes the offline backup, rotation, provider, dry-run and restore tests", { timeout: 120_000 }, () => {
+  it.skipIf(skipScript)("passes the offline backup, rotation, provider, dry-run and restore tests", { timeout: 120_000 }, () => {
     const out = execFileSync("sh", [path.join(root, "scripts/test-offsite-backup.sh")], {
       cwd: root,
       encoding: "utf8",

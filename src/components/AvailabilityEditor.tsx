@@ -196,7 +196,7 @@ export default function AvailabilityEditor({ idPrefix, dates, initialDays, submi
                 <div className="flex flex-wrap gap-x-4 gap-y-1">
                   {(["available", "unavailable"] as const).map((choice, i) => (
                     <label key={choice} className="flex min-h-11 items-center gap-2 text-sm text-gray-900 cursor-pointer">
-                      {/* Both radios carry the date's error (an ARIA 1.2 global state, read on a radio by NVDA, JAWS and VoiceOver), not only the first. */}
+                      {/* Both radios carry the date's error (deprecated on a radio in ARIA 1.2, kept on purpose: the focus lands on the radio), not only the first. */}
                       {/* eslint-disable-next-line jsx-a11y/role-supports-aria-props */}
                       <input
                         type="radio"

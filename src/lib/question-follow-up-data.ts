@@ -35,9 +35,8 @@ export async function normalisePositions(db: OrgDb, eventId: string, ids?: strin
  * The same, inside an interactive transaction (an assistant's proposal applied, #1742 lot 5c):
  * one update after another, since a transaction cannot open a batch of its own.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function normalisePositionsInTx(tx: any, eventId: string): Promise<void> {
-  const active: { id: string; parentId: string | null; position: number }[] = await tx.eventQuestion.findMany({ where: { eventId, archivedAt: null }, orderBy: [{ position: "asc" }, { createdAt: "asc" }], select: followUpSelect })
+export async function normalisePositionsInTx(tx: Pick<OrgDb, "eventQuestion">, eventId: string): Promise<void> {
+  const active = await tx.eventQuestion.findMany({ where: { eventId, archivedAt: null }, orderBy: [{ position: "asc" }, { createdAt: "asc" }], select: followUpSelect })
   const byId = new Map(active.map((q) => [q.id, q]))
   const order = normalisedOrder(active)
   for (const [position, id] of order.entries()) {

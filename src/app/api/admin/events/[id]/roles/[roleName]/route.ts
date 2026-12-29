@@ -4,6 +4,7 @@
 import { deletePosteNotes, renamePosteNotes } from "@/lib/team-notes-server"
 import { lockPosteTasks, renamePosteTasks, retirePosteTasks } from "@/lib/poste-tasks-server"
 import { NextResponse } from "next/server"
+import type { OrgScopedPrisma } from "@/lib/prisma-org"
 import { NOTIFIED_COMMITTED_STATUSES } from "@/lib/registration-capacity"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { z } from "zod"
@@ -27,18 +28,20 @@ import { checkScheduleEdit, scheduleEditRefusalBody, ScheduleEditRefusalError } 
 import { validationError, notFoundResponse } from "@/lib/api-error"
 import { SHIFT_LABEL_MAX, SHIFT_ROLE_NAME_MAX, tooLongMessage } from "@/lib/text-limits"
 
+/** What the three functions below need: the scoped client, or a transaction of it. */
+type RoleNamesDb = Pick<OrgScopedPrisma, "eventGroupLink" | "eventPage" | "eventQuestion">
+
 /**
  * Share links per group (#947) name their roles: a rename or a deletion is carried into every link
  * of the event that shows the role, so the link keeps its other roles and survives the rename.
  */
 async function updateGroupLinks(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  db: any,
+  db: RoleNamesDb,
   eventId: string,
   role: string,
   next: (roleNames: string[]) => string[],
 ) {
-  const links: { id: string; roleNames: string[] }[] = await db.eventGroupLink.findMany({
+  const links = await db.eventGroupLink.findMany({
     where: { eventId, roleNames: { has: role } },
     select: { id: true, roleNames: true },
   })
@@ -50,13 +53,12 @@ async function updateGroupLinks(
  * the name, exactly like a group link. The attachment is never public (src/lib/public-event.ts).
  */
 async function updatePagePostes(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  db: any,
+  db: RoleNamesDb,
   eventId: string,
   role: string,
   next: (roleNames: string[]) => string[],
 ) {
-  const pages: { id: string; roleNames: string[] }[] = await db.eventPage.findMany({
+  const pages = await db.eventPage.findMany({
     where: { eventId, roleNames: { has: role } },
     select: { id: true, roleNames: true },
   })
@@ -69,13 +71,12 @@ async function updatePagePostes(
  * question, never to the poste, so they stay whatever happens to it.
  */
 async function updateQuestionScopes(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  db: any,
+  db: RoleNamesDb,
   eventId: string,
   role: string,
   next: (roleNames: string[]) => string[],
 ) {
-  const questions: { id: string; displayRoleNames: string[] }[] = await db.eventQuestion.findMany({
+  const questions = await db.eventQuestion.findMany({
     where: { eventId, displayRoleNames: { has: role } },
     select: { id: true, displayRoleNames: true },
   })

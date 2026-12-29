@@ -328,6 +328,22 @@ describe("MyRegistrationPage — pages to read before a shift (#1324)", () => {
   })
 })
 
+describe("MyRegistrationPage — arriving from the email of a series (#1921)", () => {
+  afterEach(() => { window.history.replaceState(null, "", "/"); cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
+
+  it("says once that there is nothing to confirm, cleans the address, and reads the page once", async () => {
+    window.history.replaceState(null, "", "/my/tok-bar?serie=r-gone")
+    await renderPage([bar, accueil])
+    expect(await screen.findByText("Cette série n'est plus proposée : la date est passée, l'inscription a été annulée ou les inscriptions sont fermées.")).toBeInTheDocument()
+    expect(window.location.search).toBe("")
+    // Later renders neither load the page again nor repeat the arrival.
+    openBar()
+    fireEvent.click(screen.getByRole("button", { name: "Non, garder" }))
+    const reads = vi.mocked(fetch).mock.calls.filter(([url]) => url === "/api/public/registrations/tok-bar")
+    expect(reads).toHaveLength(1)
+  })
+})
+
 // #1556: a browser that refuses site storage used to turn a loaded page into the error screen.
 describe("MyRegistrationPage — browser storage refused", () => {
   afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks() })

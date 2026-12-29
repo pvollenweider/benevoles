@@ -3,7 +3,7 @@
 
 import type { JWT } from "next-auth/jwt"
 import { prisma } from "./prisma"
-import { isRateLimited, rateLimit, releaseHit, reserveHit, type RateLimitStore } from "./rate-limit"
+import { isRateLimited, releaseHit, reserveHit, type RateLimitStore } from "./rate-limit"
 import { organizationAllowsSignIn } from "./admin-sign-in"
 import { claimLoginSlot, type LoginSlotStore } from "./login-slot"
 import { sessionHardExpiry } from "./session-lifetime"

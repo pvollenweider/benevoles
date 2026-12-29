@@ -63,7 +63,7 @@ export const LASTMOD_SKIP_TRAILER = "Doc-Lastmod: skip"
 const [TRAILER_KEY, TRAILER_VALUE] = LASTMOD_SKIP_TRAILER.split(": ")
 
 /**
- * Committer date (ISO 8601) of the last commit touching each file, following it across renames
+ * Committer date (ISO 8601, UTC) of the last commit touching each file, following it across renames
  * and passing over the commits that carry LASTMOD_SKIP_TRAILER (unless every commit carries it, as
  * in a shallow clone); files without history are skipped.
  * @param {string[]} sources
@@ -82,7 +82,8 @@ export function docLastmod(sources, root = ROOT) {
       .filter(([d]) => d)
     // Every commit skipped (a shallow clone that only has the move): the last commit, as before.
     const date = (commits.find(([, trailer]) => trailer?.trim() !== TRAILER_VALUE) ?? commits[0])?.[0]
-    if (date) map[source] = date
+    // In UTC, written one way: git gives the committer's offset, and « +00:00 » or « Z » by version.
+    if (date) map[source] = new Date(date).toISOString()
   }
   return map
 }
