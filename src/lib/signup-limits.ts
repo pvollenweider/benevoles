@@ -29,6 +29,10 @@ export const SIGNUP_ADDRESS_LIMIT = { max: 5, windowMs: 60 * 60 * 1000 } as cons
 // Its rate-limit key is built in src/lib/signup-address-limit.ts, a server-only module: this file
 // is also loaded by the public page in the browser and must not import Node's crypto.
 
+/** The same refusal as a code, for the page's own text (#648). */
+export const tooLongProblem = (field: "phone" | "comment") =>
+  field === "phone" ? { code: "phoneTooLong" as const, max: SIGNUP_PHONE_MAX } : { code: "commentTooLong" as const, max: SIGNUP_COMMENT_MAX }
+
 /**
  * A phone or comment over its limit, in words the volunteer can act on. A phone saved before the
  * limit existed can be longer and comes back pre-filled (remembered contact, personal page,

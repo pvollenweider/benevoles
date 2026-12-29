@@ -17,6 +17,7 @@
  * stays readable, and no new code format is invented.
  */
 
+import type { SignupRefusal } from "./signup-eligibility"
 import { parseGroupCode } from "./group-links"
 import { registrationState, shiftOpenForSignup, type RegistrationWindow } from "./registration-window"
 import { shiftStartsAt } from "./cancel-deadline"
@@ -112,8 +113,8 @@ export function shiftShareView(booking: ShiftShareBooking, code: string, shiftId
 }
 
 /** The refusal the sign-up route answers for a shift that has already started. */
-export function shiftShareStartedRefusal(label: string) {
-  return { status: 409, body: { error: `Le créneau "${label}" a déjà commencé. Recharge la page.` } }
+export function shiftShareStartedRefusal(label: string): SignupRefusal {
+  return { status: 409, body: { error: `Le créneau "${label}" a déjà commencé. Recharge la page.`, refusal: { code: "shiftStarted", shift: label } } }
 }
 
 /** A link as the admin panel shows it: its URL, its option and the sign-ups it brought. */

@@ -4,13 +4,13 @@
 import type { Prisma } from "@/generated/prisma/client"
 import { BOOKED_STATUSES, COMMITTED_STATUSES, ShiftFullError, lockShifts, planPlacement } from "@/lib/registration-capacity"
 import { placementCounts, type PlacementCountsDb } from "@/lib/signup-placement-counts"
-import { findOverlap, pastShiftRefusal, type SignupRefusal } from "@/lib/signup-eligibility"
+import { findOverlap, notOpenYetRefusal, pastShiftRefusal, type SignupRefusal } from "@/lib/signup-eligibility"
 import { RoleLimitError, roleLimitBreaches, roleLimits } from "@/lib/role-limit"
 import { assignedOnlyRoles, asksAssignedOnly } from "@/lib/role-assignment"
 import { overlapConflict, type SignupConflict } from "@/lib/signup-conflict"
 import { shiftShareStartedRefusal } from "@/lib/shift-share-links"
 import { shiftStartsAt } from "@/lib/cancel-deadline"
-import { notOpenYetMessage, shiftOpenForSignup, shiftOpensOn } from "@/lib/registration-window"
+import { shiftOpenForSignup, shiftOpensOn } from "@/lib/registration-window"
 import { judgeDutyChange, lockWorkloadShared, readWorkloadGate, readWorkloadPerson, withPlaceNames, WorkloadRefusalError } from "@/lib/workload-guard"
 import type { DutyShift, WorkloadPerson } from "@/lib/workload-policy"
 
@@ -137,7 +137,7 @@ export async function lockSignupShifts<S extends { id: string }>(tx: SignupTx, i
   const windowRows = await tx.$queryRaw<{ openWeeksAhead: number | null }[]>`SELECT "openWeeksAhead" FROM "Event" WHERE id = ${eventId}`
   const openWeeksAhead = input.beyondWindow ? null : windowRows?.[0]?.openWeeksAhead ?? null
   const notYet = openWeeksAhead == null ? undefined : current.find((s) => !shiftOpenForSignup(s.date, now, openWeeksAhead, timeZone))
-  if (notYet) throw new SignupRefusalError({ status: 409, body: { error: notOpenYetMessage(notYet.label, shiftOpensOn(notYet.date, openWeeksAhead!)) } })
+  if (notYet) throw new SignupRefusalError(notOpenYetRefusal(notYet.label, shiftOpensOn(notYet.date, openWeeksAhead!)))
   return { workloadGate, current }
 }
 

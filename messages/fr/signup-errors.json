@@ -92,5 +92,33 @@
       "title": "Ton inscription n'a pas pu être enregistrée",
       "message": "Une erreur est survenue de notre côté."
     }
+  },
+  "refusal": {
+    "duplicate": "Cette adresse a déjà une inscription ou une place en liste d'attente pour l'un de ces créneaux. Si c'est la tienne, le lien pour gérer tes inscriptions est dans ton email de confirmation, et on essaie de te le renvoyer (trois fois par heure au plus). Vérifie ta boîte de réception et les courriers indésirables.",
+    "staleLink": "Le lien avec lequel tu t'inscris ne fonctionne plus : il a été remplacé. Rien n'a été enregistré.",
+    "busy": "Plusieurs inscriptions sont en cours en même temps. Cette tentative n'a pas été enregistrée.",
+    "unreadable": "Quelque chose n'a pas marché. Recharge la page, puis réessaie.",
+    "charter": "Coche « J'ai lu et j'accepte la convention des bénévoles », puis confirme à nouveau. Si la case n'apparaît pas, recharge la page.",
+    "invalidShifts": "Un ou plusieurs créneaux sont invalides ou fermés. Recharge la page.",
+    "notFound": "Événement introuvable",
+    "tooMany": "Trop de tentatives. Réessaie dans quelques minutes.",
+    "tooManyAddress": "Trop de demandes pour cette adresse. Réessaie dans une heure.",
+    "shiftFull": "Le créneau \"{shift}\" est complet. Recharge la page.",
+    "shiftEnded": "Le créneau \"{shift}\" est terminé. Recharge la page.",
+    "shiftStarted": "Le créneau \"{shift}\" a déjà commencé. Recharge la page.",
+    "shiftNotOpenYet": "Le créneau \"{shift}\" n'est pas encore ouvert aux inscriptions : il ouvre le {day}. Recharge la page.",
+    "overlap": "Les créneaux \"{first}\" et \"{second}\" se chevauchent.",
+    "overlapHeld": "Ce créneau chevauche une inscription existante ({shift}).",
+    "overlapHeldUnnamed": "Ce créneau chevauche une inscription existante.",
+    "reservedRole": "Le poste « {role} » est réservé aux membres invités : utilise le lien personnel reçu par email.",
+    "reservedRoleInvited": "Le poste « {role} » est réservé à certains membres, et ton invitation n'y donne pas accès.",
+    "birthDate": "Date de naissance requise pour : {shifts}.",
+    "birthDateShift": "{shift} ({age} ans min.)",
+    "conditionGone": "Ce poste est réservé selon la réponse à une question qui n’est plus disponible.",
+    "roleLimit": {
+      "reached": "Tu as déjà {held, plural, one {# créneau} other {# créneaux}} « {role} », le maximum pour ce poste.",
+      "asked": "Au plus {max, plural, one {# créneau} other {# créneaux}} « {role} » par personne : tu en as choisi {asked}, retires-en {extra}.",
+      "held": "Au plus {max, plural, one {# créneau} other {# créneaux}} « {role} » par personne : tu en as déjà {held}, tu peux en ajouter {left}."
+    }
   }
 }

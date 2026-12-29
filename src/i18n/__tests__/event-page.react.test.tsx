@@ -15,6 +15,7 @@ vi.mock("next/navigation", () => ({
 import EventPageClient, { type EventData } from "@/app/[eventSlug]/EventPageClient"
 import type { GroupFilter } from "@/lib/group-links"
 import { textsOutsideCatalogue } from "../outside-catalogue"
+import type { AppLocale } from "../locales"
 import { textsIn } from "../testing"
 
 // The event page (#648), in the pseudo-language: its header, the messages around the schedule, the
@@ -52,7 +53,7 @@ const outside = () => textsOutsideCatalogue(known).filter((text) => !later.some(
 const settle = async () => { for (let i = 0; i < 3; i++) await act(async () => { await new Promise((done) => setTimeout(done, 20)) }) }
 const json = (body: unknown, status = 200) => ({ ok: status < 400, status, json: async () => body })
 
-async function open(props: Partial<Parameters<typeof EventPageClient>[0]> & { event?: object | null } = {}, { url = "/fete", session = false, roster = () => json({ available: false }) }: { url?: string; session?: boolean; roster?: () => unknown } = {}) {
+async function open(props: Partial<Parameters<typeof EventPageClient>[0]> & { event?: object | null } = {}, { url = "/fete", session = false, locale = "fr-x-pseudo", roster = () => json({ available: false }) }: { url?: string; session?: boolean; locale?: string; roster?: () => unknown } = {}) {
   window.history.replaceState(null, "", url)
   if (session) localStorage.setItem("benevoles_token_fete", TOKEN)
   vi.stubGlobal("fetch", vi.fn(async (address: string) => {
@@ -61,7 +62,7 @@ async function open(props: Partial<Parameters<typeof EventPageClient>[0]> & { ev
     return json({ error: "unknown" }, 404)
   }))
   const { event = {}, ...rest } = props
-  const { container } = render(<EventPageClient orgSlug="asso" eventSlug="fete" {...(event ? { initialEvent: { ...base, ...event } } : {})} {...rest} />, { wrapper: textsIn("fr-x-pseudo") })
+  const { container } = render(<EventPageClient orgSlug="asso" eventSlug="fete" {...(event ? { initialEvent: { ...base, ...event } } : {})} {...rest} />, { wrapper: textsIn(locale as AppLocale) })
   await settle()
   return async (selector: string) => {
     const target = container.querySelector(selector)
@@ -145,8 +146,8 @@ describe("the sign-up form, outside the catalogue", () => {
   /** What people wrote; « (jusqu'au lendemain) » and the dates come with the languages of the hours. */
   const typed = ["Permis", "Voiture", "Vélo"]
 
-  const form = async (event: object, session = false) => {
-    const click = await open({ event }, { session })
+  const form = async (event: object, session = false, locale?: string) => {
+    const click = await open({ event }, { session, locale })
     for (const id of ["s1", "s2", "s3"]) if (!(session && id === "s1") && document.querySelector(`[data-shift-id="${id}"]`)) await click(`[data-shift-id="${id}"]`)
     await click("[data-continue]")
     expect(document.querySelector("form #reg-firstname")).not.toBeNull()
@@ -224,6 +225,41 @@ describe("the sign-up form, outside the catalogue", () => {
     expect(document.getElementById("signup-failure")).not.toBeNull()
     expect(refusals.size).toBe(9)
     expect([...refusals]).not.toContain("")
+  })
+
+  describe("a refusal of the server", () => {
+    const refused = async (body: object, status = 409, locale?: string) => {
+      await form({ questions: [question("q1", "text")] }, false, locale)
+      const type = (id: string, value: string) => fireEvent.change(document.getElementById(id)!, { target: { value } })
+      type("reg-firstname", "Léa"); type("reg-lastname", "Dor"); type("reg-email", "lea@example.org")
+      fireEvent.click(document.getElementById("reg-charter")!)
+      fireEvent.click(document.getElementById("reg-consent")!)
+      vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false, status, json: async () => body })))
+      fireEvent.submit(document.querySelector("form")!)
+      await settle()
+      return document.getElementById("signup-failure")!
+    }
+
+    it.each([
+      ["a full shift", { code: "shiftFull", shift: "Permis" }], ["registrations closed", { code: "window", reason: "closed", opensAt: null, timeZone: "Europe/Zurich" }],
+      ["a duplicate", { code: "duplicate" }],
+    ])("%s, by its code: nothing", async (_, refusal) => {
+      const alert = await refused({ error: "Une phrase en français.", refusal })
+      expect(alert.textContent).not.toContain("Une phrase en français.")
+      expect(alert.querySelector("[lang]")).toBeNull()
+      expect(left()).toEqual([])
+    })
+
+    it("refused answers are said on their own field too", async () => {
+      await refused({ error: "En français.", questionErrors: [{ questionId: "q1", message: "En français." }], refusal: { code: "answers", answers: [{ question: "Permis", problem: { code: "required" } }] } }, 400)
+      expect(document.getElementById("q-q1-error")!.textContent).toMatch(/^\[/)
+      expect(left()).toEqual([])
+    })
+
+    it("an unknown code, on a page in another language: the server's sentence, marked as French", async () => {
+      const alert = await refused({ error: "Une phrase en français.", refusal: { code: "later" } }, 409, "de")
+      expect(alert.querySelector('[lang="fr"]')!.textContent).toBe("Une phrase en français.")
+    })
   })
 
   it("the convention's dialog, apart from its text: nothing", async () => {

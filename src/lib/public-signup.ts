@@ -4,7 +4,7 @@
 import { shiftsTooYoungFor } from "./utils"
 import { shiftsClash } from "./shift-overlap"
 import { shiftsOverlap } from "./utils"
-import { SIGNUP_COMMENT_MAX, SIGNUP_PHONE_MAX, tooLongSignupField } from "./signup-limits"
+import { tooLongProblem, tooLongSignupField } from "./signup-limits"
 import { answerConditionProblems, rawAnswerValues, type ReservedAnswerCondition } from "./role-answer"
 import { INSTANCE_OPERATOR_PATH, isHostedService } from "@/lib/site"
 import { isVolunteerConventionAsked } from "./volunteer-charter"
@@ -177,7 +177,7 @@ export function validateSignup(input: {
   if (input.requirePhone && !form.phone.trim()) return { code: "phone" }
   // #1047: a phone saved before the limit may come back pre-filled, longer than the field allows.
   const tooLong = tooLongSignupField(form)
-  if (tooLong) return tooLong.field === "phone" ? { code: "phoneTooLong", max: SIGNUP_PHONE_MAX } : { code: "commentTooLong", max: SIGNUP_COMMENT_MAX }
+  if (tooLong) return tooLongProblem(tooLong.field)
   if (input.minorsProtected && !form.birthDate) return { code: "birthDateMinors" }
   if (input.ageGatedShifts.length > 0) {
     if (!form.birthDate) return { code: "birthDateShifts" }
