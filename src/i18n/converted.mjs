@@ -67,6 +67,7 @@ export const CONVERTED_FILES = [
   "src/lib/absence-texts.ts",
   "src/lib/signup-absence-texts.ts",
   "src/lib/notifications/templates/absence.ts",
+  "src/lib/notifications/templates/targeted-message.ts",
   "src/lib/notifications/templates/availability.ts",
   "src/lib/notifications/templates/member-invite.ts",
   "src/lib/notifications/templates/open-shifts.ts",

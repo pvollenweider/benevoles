@@ -10,10 +10,11 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: 
 import MessageTemplatesManager from "../admin/messages/MessageTemplatesManager"
 import TargetedMessageForm from "../admin/TargetedMessageForm"
 import { LIBRARY_TEMPLATES } from "@/lib/message-template-library"
+import { renderLibraryPreviews } from "@/lib/message-template-preview"
 
 // Message templates (#482), library and categories (#1414).
 const templates = [{ id: "t1", name: "Merci", category: "Après", subject: "Merci {prénom}", body: "Merci pour {événement} !" }]
-const organizationName = "Fête du quartier asbl"
+const libraryPreviews = renderLibraryPreviews("Fête du quartier asbl")
 const pluie = LIBRARY_TEMPLATES.find((entry) => entry.id === "alerte-meteo-pluie")!
 
 describe("MessageTemplatesManager", () => {
@@ -23,7 +24,7 @@ describe("MessageTemplatesManager", () => {
 
   it("asks before deleting, and deletes only on confirmation", async () => {
     fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ ok: true }) })
-    render(<MessageTemplatesManager initialTemplates={templates} organizationName={organizationName} />)
+    render(<MessageTemplatesManager initialTemplates={templates} libraryPreviews={libraryPreviews} />)
     expect(screen.getByText("Catégorie :")).toHaveClass("sr-only")
     fireEvent.click(screen.getByRole("button", { name: "Supprimer le modèle « Merci »" }))
     expect(fetchMock).not.toHaveBeenCalled()
@@ -34,7 +35,7 @@ describe("MessageTemplatesManager", () => {
   })
 
   it("flags an unknown variable on its field before saving", () => {
-    render(<MessageTemplatesManager initialTemplates={[]} organizationName={organizationName} />)
+    render(<MessageTemplatesManager initialTemplates={[]} libraryPreviews={libraryPreviews} />)
     fireEvent.click(screen.getByRole("button", { name: "Nouveau modèle" }))
     fireEvent.change(screen.getByLabelText("Objet *"), { target: { value: "Bonjour {nom}" } })
     expect(screen.getByLabelText("Objet *")).toHaveAttribute("aria-invalid", "true")
@@ -42,7 +43,7 @@ describe("MessageTemplatesManager", () => {
   })
 
   it("offers a category on the form, with the library categories and « Autres »", () => {
-    render(<MessageTemplatesManager initialTemplates={[]} organizationName={organizationName} />)
+    render(<MessageTemplatesManager initialTemplates={[]} libraryPreviews={libraryPreviews} />)
     fireEvent.click(screen.getByRole("button", { name: "Nouveau modèle" }))
     const category = screen.getByLabelText("Catégorie")
     expect(within(category).getAllByRole("option").map((o) => o.textContent)).toEqual([
@@ -58,7 +59,7 @@ describe("MessageTemplatesManager", () => {
       status: 201,
       json: async () => ({ id: "lib-pluie", name: pluie.name, category: pluie.category, subject: pluie.subject, body: pluie.body }),
     })
-    render(<MessageTemplatesManager initialTemplates={[]} organizationName={organizationName} />)
+    render(<MessageTemplatesManager initialTemplates={[]} libraryPreviews={libraryPreviews} />)
 
     fireEvent.click(screen.getByRole("button", { name: "Ajouter des modèles" }))
     const dialog = screen.getByRole("dialog", { name: "Ajouter des modèles" })
@@ -90,7 +91,7 @@ describe("MessageTemplatesManager", () => {
 
   it("respects the limit of 100 with a clear message and disabled add buttons", () => {
     const full = Array.from({ length: 100 }, (_, index) => ({ id: `t${index}`, name: `Modèle ${index}`, category: "Autres", subject: "Sujet", body: "Corps" }))
-    render(<MessageTemplatesManager initialTemplates={full} organizationName={organizationName} />)
+    render(<MessageTemplatesManager initialTemplates={full} libraryPreviews={libraryPreviews} />)
     fireEvent.click(screen.getByRole("button", { name: "Ajouter des modèles" }))
     const dialog = screen.getByRole("dialog", { name: "Ajouter des modèles" })
     expect(within(dialog).getByText("100 modèles au plus : supprimez-en un pour en ajouter un autre.")).toBeInTheDocument()

@@ -84,9 +84,9 @@ Deux pages : `/my/[token]` (un événement) et `/mes-inscriptions/[token]` (tout
 - Fait : les phrases de la page `/my/[token]` elle-même, son titre d'onglet et son nom sur l'écran d'accueil (`my-page.json`), et ce que les deux pages disent d'une place (`registration-state.json`, choisi dans `src/lib/registration-state-texts.ts`) : position en liste d'attente, délai pour accepter, heures hors bénévolat. Les deux pages donnent aussi leurs textes au pied de page et à « Espace indisponible » ; `/my/[token]` donne les siens au bouton des rappels et le nom « l'équipe » aux cartes.
 - Reste pour les activités régulières : le rythme (« chaque mardi », `describeWeekdays`) et les dates, encore en français, et les phrases venues d'autres fichiers (« Hors bénévolat »).
 
-## Reste à convertir dans les emails aux bénévoles
+## Emails aux bénévoles
 
-- Le message ciblé (`targeted-message.ts`) : l'aperçu d'un modèle de message l'exécute dans le navigateur de l'organisateur, qui recevrait tout le catalogue. Produire d'abord cet aperçu côté serveur.
+Tous leurs modèles sont dans le catalogue. Le message ciblé (`targeted-message.ts`) l'était en dernier : l'aperçu d'un modèle de message l'exécutait dans le navigateur de l'organisateur, qui aurait reçu tout le catalogue. La page « Modèles de messages » prépare maintenant ces aperçus côté serveur (`renderLibraryPreviews`).
 
 ## Avant une deuxième langue
 

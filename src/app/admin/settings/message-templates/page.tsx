@@ -7,6 +7,7 @@ import Link from "next/link"
 import { getOrgContext } from "@/lib/auth-guard"
 import MessageTemplatesManager from "@/components/admin/messages/MessageTemplatesManager"
 import HelpLink from "@/components/admin/HelpLink"
+import { renderLibraryPreviews } from "@/lib/message-template-preview"
 import { orgBaseUrl } from "@/lib/urls"
 
 export const dynamic = "force-dynamic"
@@ -33,7 +34,7 @@ export default async function MessageTemplatesPage() {
           Les messages que vous envoyez souvent (infos pratiques, convocation, remerciements), classés par catégorie. Ajoutez-en un depuis la bibliothèque ou écrivez le vôtre. Dans « Écrire aux bénévoles », « Partir d&apos;un modèle » remplit l&apos;objet et le message, que vous pouvez encore modifier avant l&apos;envoi.
         </p>
       </div>
-      <MessageTemplatesManager initialTemplates={templates} organizationName={organization?.name ?? "Votre organisation"} previewBaseUrl={organization ? orgBaseUrl(organization.slug) : undefined} />
+      <MessageTemplatesManager initialTemplates={templates} libraryPreviews={renderLibraryPreviews(organization?.name ?? "Votre organisation", organization ? orgBaseUrl(organization.slug) : undefined)} />
     </div>
   )
 }

@@ -6,11 +6,12 @@
  * targeted message, with sample values for the variables, one sample shift and the personal link
  * (or the invitation link for the invited audience). `[à compléter : …]` is wrapped in a `<mark>`
  * in the HTML; the text itself already says what to fill in, so the highlight never relies on
- * colour alone. Pure: imported by the client dialog and by tests.
+ * colour alone. For the server: it renders with the whole text catalogue (#648), so the page prepares
+ * the previews and hands them to the dialog.
  */
 
-import { renderVariables } from "./message-template"
-import type { LibraryTemplate } from "./message-template-library"
+import { PLACEHOLDER_PART, renderVariables } from "./message-template"
+import { LIBRARY_TEMPLATES, type LibraryTemplate } from "./message-template-library"
 import { renderTargetedMessage } from "./notifications/templates/targeted-message"
 import { BASE_URL } from "./notifications/templates/shared"
 import { trimEndChars } from "./trim-chars"
@@ -22,27 +23,9 @@ export const PREVIEW_ROLE = "Buvette"
 export const PREVIEW_SHIFT = "Buvette · sam. 20 juin, 18h–22h"
 export const PREVIEW_SHIFT_DATE = "sam. 20 juin"
 
-const PLACEHOLDER = /\[à compléter[^\]]*\]/g
-
-/** Text split around the `[à compléter : …]` parts, for a React renderer that marks them. */
-export type PlaceholderPart = { text: string; placeholder: boolean }
-
-export function splitPlaceholders(text: string): PlaceholderPart[] {
-  const parts: PlaceholderPart[] = []
-  let last = 0
-  for (const match of text.matchAll(PLACEHOLDER)) {
-    const index = match.index ?? 0
-    if (index > last) parts.push({ text: text.slice(last, index), placeholder: false })
-    parts.push({ text: match[0], placeholder: true })
-    last = index + match[0].length
-  }
-  if (last < text.length) parts.push({ text: text.slice(last), placeholder: false })
-  return parts
-}
-
 /** The rendered HTML with each `[à compléter : …]` visibly marked (inline style: the email iframe has no CSS). */
 export function highlightPlaceholders(html: string): string {
-  return html.replace(PLACEHOLDER, (match) => `<mark style="background:#fde68a;color:#111827;font-weight:600;padding:0 2px;border-radius:2px">${match}</mark>`)
+  return html.replace(PLACEHOLDER_PART, (match) => `<mark style="background:#fde68a;color:#111827;font-weight:600;padding:0 2px;border-radius:2px">${match}</mark>`)
 }
 
 /**
@@ -78,4 +61,15 @@ export function renderLibraryPreview(template: LibraryTemplate, organizationName
   // renderTargetedMessage builds the personal link on BASE_URL; swap in the organisation's base.
   const withBase = (text: string) => (base === BASE_URL ? text : text.split(BASE_URL).join(base))
   return { subject: email.subject, html: highlightPlaceholders(withBase(email.html)), text: withBase(email.text) }
+}
+
+/** What the dialog shows of each preview. */
+export type LibraryPreviews = Record<string, { subject: string; html: string }>
+
+/** The preview of every library template, by id. */
+export function renderLibraryPreviews(organizationName: string, previewBaseUrl?: string): LibraryPreviews {
+  return Object.fromEntries(LIBRARY_TEMPLATES.map((template) => {
+    const { subject, html } = renderLibraryPreview(template, organizationName, previewBaseUrl)
+    return [template.id, { subject, html }]
+  }))
 }

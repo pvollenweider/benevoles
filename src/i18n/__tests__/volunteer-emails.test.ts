@@ -30,6 +30,8 @@ const detailed = s({ ...night, locationDetails: " Entrée <B> ", instructions: "
 add("shift_swap_applied", { gave: s(), received: detailed })
 add("shift_swap_ended", ...["expired", "refused", "cancelled", "withdrawn", "declined", "impossible"].map((outcome) => ({ outcome, kept: s() })), { outcome: "impossible", reason: "Ce créneau est complet.", kept: detailed }, { outcome: "refused", organizationName: undefined, kept: s({ label: null }) })
 add("shift_swap_offered", { otherName: "Max <D.>", gives: s(), receives: detailed, deadline: "lundi à 10h" }, { otherName: " ", gives: s(), receives: s(), deadline: "lundi à 10h" })
+const targeted = { subject: "Infos <pratiques>", message: "Le parking P2 est fermé.", shifts: [] }
+add("targeted_message", { ...targeted, shifts: [{ label: "Bar", date: "sam. 20 juin", ...night }] }, { ...targeted, ...org }, { ...targeted, editToken: undefined, signupUrl: "https://a.example/i?a=1&b=2" })
 
 const emailOf = (kind: string, data: object, locale?: string) => render({ kind, locale, recipient: { email: "a@example.org", name: "Julie" }, data } as never)
 const only = (name: string) => {
@@ -44,7 +46,7 @@ describe("the other emails to volunteers in the pseudo-language", () => {
   /** What people wrote, dates prepared before the email is rendered, the site's name. */
   const KNOWN = [
     "Les Amis & Co", "Fête & Cie", "Salut <toi>", "Entrée <B>", "Viens <tôt>", "ce créneau est complet", "Max <D.>", "Bar", "du 10 au 12 juillet",
-    "dimanche 28 juin à 23h59", "lundi à 10h", "lundi 10 mars 2031", "mardi 11 mars 2031", "mardi 18 mars 2031", "mardi 15 avril 2031", "benevol.app",
+    "dimanche 28 juin à 23h59", "Infos <pratiques>", "Le parking P2 est fermé.", "sam. 20 juin", "lundi à 10h", "lundi 10 mars 2031", "mardi 11 mars 2031", "mardi 18 mars 2031", "mardi 15 avril 2031", "benevol.app",
   ]
   it.each(cases)("%s: has no text outside the catalogue", (_, kind, data) => {
     const email = emailOf(kind, data, "fr-x-pseudo")
