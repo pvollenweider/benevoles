@@ -14,6 +14,7 @@ import frSignupForm from "../../messages/fr/signup-form.json"
 import frEventSchedule from "../../messages/fr/event-schedule.json"
 import frFooter from "../../messages/fr/footer.json"
 import frInvitationEmails from "../../messages/fr/invitation-emails.json"
+import frLinkRequest from "../../messages/fr/link-request.json"
 import frOrgPage from "../../messages/fr/org-page.json"
 import frOrgUnavailable from "../../messages/fr/org-unavailable.json"
 import frPush from "../../messages/fr/push.json"
@@ -50,6 +51,7 @@ const fr = {
   eventSchedule: frEventSchedule,
   footer: frFooter,
   invitationEmails: frInvitationEmails,
+  linkRequest: frLinkRequest,
   orgPage: frOrgPage,
   orgUnavailable: frOrgUnavailable,
   push: frPush,

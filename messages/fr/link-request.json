@@ -1,0 +1,27 @@
+{
+  "intro": "Si une inscription existe à cette adresse, ton lien personnel pour toutes tes inscriptions auprès de cette association t'est envoyé par email.",
+  "steps": {
+    "cut": "Le lien a peut-être été coupé par la messagerie : ouvre-le depuis l'email plutôt que de le recopier.",
+    "cancelled": "Si toutes tes inscriptions à cet événement ont été annulées, le lien ne mène plus nulle part.",
+    "new": "Tu peux recevoir un nouveau lien : indique l'adresse email utilisée pour t'inscrire dans le formulaire ci-dessous."
+  },
+  "email": {
+    "label": "Adresse email utilisée pour t'inscrire",
+    "missing": "Indique l'adresse email utilisée pour t'inscrire.",
+    "incomplete": "Indique une adresse email complète."
+  },
+  "submit": {
+    "invalid": "Recevoir un nouveau lien",
+    "lost": "Recevoir mon lien par email",
+    "sending": "Envoi…"
+  },
+  "sent": "Demande enregistrée. Si une inscription existe à cette adresse, tu recevras un email avec ton lien personnel pour toutes tes inscriptions auprès de cette association. Rien reçu ? Regarde dans tes indésirables. Le dernier lien reçu reste valable. Après plusieurs demandes, attends une heure avant de redemander.",
+  "failed": "La demande n'a pas abouti. Réessaie plus tard.",
+  "offline": "Connexion impossible. Vérifie ton réseau et réessaie.",
+  "notWorking": {
+    "title": "Ce lien ne fonctionne pas",
+    "invalid": "Ce lien est invalide ou a déjà été annulé.",
+    "guide": "En savoir plus <hidden>sur ton lien personnel (ouvre dans un nouvel onglet)</hidden>",
+    "home": "Retour à l'accueil"
+  }
+}

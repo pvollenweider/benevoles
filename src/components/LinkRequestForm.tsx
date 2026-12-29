@@ -4,7 +4,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useId, useRef, useState } from "react"
-import { INVALID_LINK_STEPS, LINK_REQUEST_SUBMIT, LOST_LINK_INTRO, type LinkRequestVariant } from "@/lib/personal-link"
+import { useLocale, useTranslations } from "next-intl"
+import { frenchLang } from "@/i18n/locales"
 import { looksLikeEmail } from "@/lib/email-format"
 
 /**
@@ -14,14 +15,18 @@ import { looksLikeEmail } from "@/lib/email-format"
  * « why it fails » list, its own short line instead. `scrollClass` keeps its controls clear of a
  * fixed bar at the bottom of the screen when they take the focus (WCAG 2.4.11).
  */
+type LinkRequestVariant = "invalid" | "lost"
+
 /** The longest address the request route accepts. */
 const EMAIL_MAX = 200
 
 export default function LinkRequestForm({ variant = "invalid", scrollClass = "" }: { variant?: LinkRequestVariant; scrollClass?: string } = {}) {
+  const t = useTranslations("linkRequest")
+  const locale = useLocale()
   const id = useId()
   const [email, setEmail] = useState("")
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState<string | null>(null)
+  const [message, setMessage] = useState<{ text: string; french?: boolean } | null>(null)
   const [failed, setFailed] = useState(false)
   // Errors show once the field was left or the form submitted, never while typing the first characters.
   const [touched, setTouched] = useState(false)
@@ -32,7 +37,7 @@ export default function LinkRequestForm({ variant = "invalid", scrollClass = "" 
   const address = email.trim()
   const valid = address.length <= EMAIL_MAX && looksLikeEmail(address)
   const showError = touched && !valid
-  const errorText = email.trim().length === 0 ? "Indique l'adresse email utilisée pour t'inscrire." : "Indique une adresse email complète."
+  const errorText = email.trim().length === 0 ? t("email.missing") : t("email.incomplete")
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -49,12 +54,15 @@ export default function LinkRequestForm({ variant = "invalid", scrollClass = "" 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim() }),
       })
-      const data = await res.json().catch(() => ({}))
+      const data = await res.json().catch(() => null)
       setFailed(!res.ok)
-      setMessage(data.message ?? data.error ?? (res.ok ? "Demande enregistrée." : "La demande n'a pas abouti. Réessaie plus tard."))
+      // The answer to an accepted request never varies (LINK_REQUEST_RESPONSE): the page says it itself.
+      // A refusal is still the server's sentence, in French.
+      if (res.ok) setMessage({ text: t("sent") })
+      else setMessage(typeof data?.error === "string" && data.error ? { text: data.error, french: true } : { text: t("failed") })
     } catch {
       setFailed(true)
-      setMessage("Connexion impossible. Vérifie ton réseau et réessaie.")
+      setMessage({ text: t("offline") })
     } finally {
       setBusy(false)
     }
@@ -63,14 +71,14 @@ export default function LinkRequestForm({ variant = "invalid", scrollClass = "" 
   return (
     <div className="text-left space-y-4">
       {variant === "lost" ? (
-        <p className="text-sm text-gray-700">{LOST_LINK_INTRO}</p>
+        <p className="text-sm text-gray-700">{t("intro")}</p>
       ) : (
         <ol className="list-decimal pl-5 space-y-1 text-sm text-gray-700">
-          {INVALID_LINK_STEPS.map((s) => <li key={s}>{s}</li>)}
+          {(["cut", "cancelled", "new"] as const).map((step) => <li key={step}>{t(`steps.${step}`)}</li>)}
         </ol>
       )}
       <form onSubmit={submit} noValidate className="space-y-2">
-        <label htmlFor={`${id}-email`} className="block text-sm font-medium text-gray-700">Adresse email utilisée pour t&apos;inscrire <span aria-hidden="true">*</span></label>
+        <label htmlFor={`${id}-email`} className="block text-sm font-medium text-gray-700">{t("email.label")} <span aria-hidden="true">*</span></label>
         <input
           id={`${id}-email`}
           ref={inputRef}
@@ -91,10 +99,10 @@ export default function LinkRequestForm({ variant = "invalid", scrollClass = "" 
           aria-disabled={busy || undefined}
           className={`w-full bg-blue-600 text-white rounded-xl py-3 text-sm font-semibold hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${busy ? "opacity-70 cursor-not-allowed" : ""} ${scrollClass}`}
         >
-          {busy ? "Envoi…" : LINK_REQUEST_SUBMIT[variant]}
+          {busy ? t("submit.sending") : t(`submit.${variant}`)}
         </button>
       </form>
-      <p role="status" aria-live="polite" className={`text-sm ${failed ? "text-red-700" : "text-gray-700"}`}>{message}</p>
+      <p role="status" aria-live="polite" lang={message?.french ? frenchLang(locale) : undefined} className={`text-sm ${failed ? "text-red-700" : "text-gray-700"}`}>{message?.text}</p>
     </div>
   )
 }

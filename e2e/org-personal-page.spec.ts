@@ -62,10 +62,18 @@ test("the page of every registration, then a withdrawal that empties it", async 
 })
 
 test("a link that does not work", async ({ page }) => {
+  const errors: string[] = []
+  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()) })
   await page.setExtraHTTPHeaders({ "x-forwarded-for": randomIp() })
   await page.goto("/mes-inscriptions/e2e-no-such-link-648")
   await expect(page).toHaveTitle(/^Ce lien ne fonctionne pas/)
   await expect(page.getByRole("heading", { level: 1, name: "Ce lien ne fonctionne pas" })).toBeVisible()
   await expect(page.getByText("Ce lien est invalide ou a été remplacé par un nouveau.")).toBeVisible()
   await expect(page.getByRole("link", { name: "Retour à l'accueil" })).toBeVisible()
+  const request = page.getByRole("button", { name: "Recevoir mon lien par email" })
+  await waitForHydration(request)
+  await request.click()
+  await expect(page.getByRole("textbox", { name: /^Adresse email utilisée pour t'inscrire/ })).toBeFocused()
+  await expect(page.getByText("Indique l'adresse email utilisée pour t'inscrire.")).toBeVisible()
+  expect(errors.filter((e) => /MISSING_MESSAGE|IntlError/.test(e))).toEqual([])
 })
