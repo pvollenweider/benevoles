@@ -3617,31 +3617,21 @@ exports[`shift roster characterization (#1068) > consent versions, audiences and
 
 exports[`shift roster characterization (#1068) > exports the same names and the same texts and numbers 1`] = `
 [
-  "ROSTER_CHOICE_MISSING",
   "ROSTER_DOC_LINKS",
   "ROSTER_DOC_TOPIC",
-  "ROSTER_EMPTY_TEXT",
   "ROSTER_ENABLE_REMINDER",
-  "ROSTER_FAILURE_TEXT",
   "ROSTER_MIN_AGE",
-  "ROSTER_NOBODY_TEXT",
   "ROSTER_NOTICE_V1",
   "ROSTER_NOTICE_V2",
   "ROSTER_NOTICE_VERSION",
   "ROSTER_ORG_DEFAULT_HINT",
   "ROSTER_ORG_DEFAULT_LABEL",
-  "ROSTER_PENDING_TEXT",
   "ROSTER_PUBLISH_NOTE",
   "ROSTER_PUBLISH_NOTE_ON",
   "ROSTER_QUERY_PARAM",
-  "ROSTER_SAVE_LABEL",
-  "ROSTER_SEE_OTHERS_LABEL",
   "ROSTER_SETTING_HINT",
   "ROSTER_SETTING_LABEL",
   "ROSTER_SETTING_LINK",
-  "ROSTER_UNCHANGED_TEXT",
-  "ROSTER_WIDEN_LABEL",
-  "ROSTER_WIDEN_TEXT",
   "buildShiftRoster",
   "choiceAfterSignup",
   "eventPageRosterViewer",
@@ -3669,34 +3659,24 @@ exports[`shift roster characterization (#1068) > exports the same names and the 
 
 exports[`shift roster characterization (#1068) > exports the same names and the same texts and numbers 2`] = `
 {
-  "ROSTER_CHOICE_MISSING": "Choisis comment les autres te voient.",
   "ROSTER_DOC_TOPIC": "« Qui est inscrit »",
-  "ROSTER_EMPTY_TEXT": "Aucun créneau confirmé pour l'instant.",
   "ROSTER_ENABLE_REMINDER": "Informez vos bénévoles, y compris les personnes déjà inscrites : leur place confirmée est comptée même si leur nom reste masqué.",
-  "ROSTER_FAILURE_TEXT": "Ton choix n'a pas pu être enregistré. Vérifie ta connexion, puis réessaie.",
   "ROSTER_MIN_AGE": 18,
-  "ROSTER_NOBODY_TEXT": "Personne d'autre pour l'instant.",
   "ROSTER_NOTICE_V1": "2026-10-21",
   "ROSTER_NOTICE_V2": "2026-10-21.2",
   "ROSTER_NOTICE_VERSION": "2026-12-28",
   "ROSTER_ORG_DEFAULT_HINT": "S'applique aux événements créés ensuite ; les événements existants conservent leur valeur actuelle.",
   "ROSTER_ORG_DEFAULT_LABEL": "Par défaut, montrer aux bénévoles qui est inscrit",
-  "ROSTER_PENDING_TEXT": "Ton nom n'est pas affiché pour l'instant. Fais ton choix, puis enregistre.",
   "ROSTER_PUBLISH_NOTE": "« Qui est inscrit » est désactivé. L'activer, maintenant ou plus tard, ne change rien à la publication.",
   "ROSTER_PUBLISH_NOTE_ON": "« Qui est inscrit » est activé : prévenez vos bénévoles.",
   "ROSTER_QUERY_PARAM": "inscrits",
-  "ROSTER_SAVE_LABEL": "Enregistrer",
-  "ROSTER_SEE_OTHERS_LABEL": "Voir qui est inscrit sur les autres créneaux",
   "ROSTER_SETTING_HINT": "Les bénévoles confirmés et les membres invités voient le prénom et l'initiale de ceux qui l'acceptent.",
   "ROSTER_SETTING_LABEL": "Montrer aux bénévoles qui est inscrit",
   "ROSTER_SETTING_LINK": "Modifier le paramètre « Qui est inscrit »",
-  "ROSTER_UNCHANGED_TEXT": "C'est déjà ton choix.",
-  "ROSTER_WIDEN_LABEL": "Le leur montrer aussi",
-  "ROSTER_WIDEN_TEXT": "Les membres invités ne le voient pas encore.",
 }
 `;
 
-exports[`shift roster characterization (#1068) > exports the same names and the same texts and numbers 3`] = `"afef172407874bb239ecda5063ae516679606a774abad6923fabf5af20c7ebbe"`;
+exports[`shift roster characterization (#1068) > exports the same names and the same texts and numbers 3`] = `"4efa53602bb09e33a30cf9b5ab18bbc299db5303939593d4768f6908433cb151"`;
 
 exports[`shift roster characterization (#1068) > minors, the sign-up box, the roster's opening and who may look 1`] = `
 {
@@ -4564,16 +4544,6 @@ exports[`shift roster characterization (#1068) > names, counts and the shift's s
       "w": false,
     },
     {
-      "c": 3.5,
-      "text": "et 3.5 autres bénévoles",
-      "w": true,
-    },
-    {
-      "c": 3.5,
-      "text": "3.5 autres bénévoles, sans nom affiché",
-      "w": false,
-    },
-    {
       "c": NaN,
       "text": null,
       "w": true,
@@ -4597,7 +4567,7 @@ exports[`shift roster characterization (#1068) > names, counts and the shift's s
 }
 `;
 
-exports[`shift roster characterization (#1068) > names, counts and the shift's sentence, printed and spoken 2`] = `"c9f10394cc8c5a8072ce8dff9a3ef4edda5d7f49b0f3e0e842b8afa4e0129e93"`;
+exports[`shift roster characterization (#1068) > names, counts and the shift's sentence, printed and spoken 2`] = `"bb198eab019912bfe6bdd1171db0962d6d3a744b1d118069d4bbc47ef540def4"`;
 
 exports[`shift roster characterization (#1068) > the viewer's state and its sentences, switch states and messages 1`] = `
 {

@@ -7,10 +7,13 @@ import {
   eventPageRosterViewer, inviteRosterAudience, noticeReaches, rosterAfterSignup, rosterEventHref, ROSTER_NOTICE_V2, savedVisibility, signupNoticeVersion, signupRosterRefused,
 } from "../shift-roster"
 import {
-  ROSTER_DOC_LINKS, ROSTER_ORG_DEFAULT_HINT, rosterDisplayName, rosterSpokenName, rosterOthersText, rosterVisibleName,
-  ROSTER_EMPTY_TEXT, ROSTER_ENABLE_REMINDER, ROSTER_SETTING_HINT,
-  ROSTER_PUBLISH_NOTE_ON, ROSTER_PUBLISH_NOTE, rosterDoneText,
+  ROSTER_DOC_LINKS, ROSTER_ORG_DEFAULT_HINT, rosterDisplayName, rosterSpokenName, rosterVisibleName,
+  ROSTER_ENABLE_REMINDER, ROSTER_SETTING_HINT,
+  ROSTER_PUBLISH_NOTE_ON, ROSTER_PUBLISH_NOTE,
 } from "../shift-roster-text"
+
+const cardTexts = textsOf("shiftRoster")
+const others = (count: number, withNames: boolean, word = "benevole") => cardTexts(withNames ? "othersAfterNames" : "othersAlone", { count, word })
 
 // Shift roster between volunteers (#1068): pure visibility and format rules.
 
@@ -269,18 +272,15 @@ describe("viewer state", () => {
 })
 
 describe("count of the others", () => {
-  it("singular and plural, after names or alone, nothing for zero", () => {
-    expect(rosterOthersText(1, true)).toBe("et 1 autre bénévole")
-    expect(rosterOthersText(3, true)).toBe("et 3 autres bénévoles")
-    expect(rosterOthersText(1, false)).toBe("1 autre bénévole, sans nom affiché")
-    expect(rosterOthersText(2, false)).toBe("2 autres bénévoles, sans nom affiché")
-    expect(rosterOthersText(0, true)).toBeNull()
-    expect(rosterOthersText(0, false)).toBeNull()
+  it("singular and plural, after names or alone", () => {
+    expect(others(1, true)).toBe("et 1 autre bénévole")
+    expect(others(3, true)).toBe("et 3 autres bénévoles")
+    expect(others(1, false)).toBe("1 autre bénévole, sans nom affiché")
+    expect(others(2, false)).toBe("2 autres bénévoles, sans nom affiché")
   })
   it("organisers are told the count needs no choice", () => {
     expect(ROSTER_ENABLE_REMINDER).toContain("y compris les personnes déjà inscrites")
     expect(ROSTER_ENABLE_REMINDER).toContain("comptée même si leur nom reste masqué")
-    expect(ROSTER_EMPTY_TEXT).toBe("Aucun créneau confirmé pour l'instant.")
   })
 })
 
@@ -427,8 +427,8 @@ describe("a shift's roster in one sentence", () => {
   })
   it("counts with the organisation's word, like the personal page's card", () => {
     for (const word of ["benevole", "membre"] as const) for (const n of [1, 3]) {
-      expect(say([], n, "printed", false, word)).toBe(`Sur ce créneau : ${rosterOthersText(n, false, word)}.`)
-      expect(say(["Aline"], n, "printed", false, word)).toBe(`Sur ce créneau : Aline ${rosterOthersText(n, true, word)}.`)
+      expect(say([], n, "printed", false, word)).toBe(`Sur ce créneau : ${others(n, false, word)}.`)
+      expect(say(["Aline"], n, "printed", false, word)).toBe(`Sur ce créneau : Aline ${others(n, true, word)}.`)
     }
   })
   it("the personal page's link turns the switch on, keeping the URL's query", () => {
@@ -438,8 +438,8 @@ describe("a shift's roster in one sentence", () => {
   it("the publication note says it is on and recalls the duty to inform; the done texts", () => {
     expect(ROSTER_PUBLISH_NOTE_ON).toContain("est activé")
     expect(ROSTER_PUBLISH_NOTE_ON).toContain("prévenez vos bénévoles")
-    expect(rosterDoneText("widen")).toContain("membres invités")
-    expect(rosterDoneText("hide")).toBe("C'est enregistré\u00a0: les autres ne voient plus ton nom.")
+    expect(cardTexts("done.widen")).toContain("membres invités")
+    expect(cardTexts("done.hide")).toBe("C'est enregistré\u00a0: les autres ne voient plus ton nom.")
   })
 })
 

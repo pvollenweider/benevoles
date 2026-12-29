@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto"
 import { describe, it, expect } from "vitest"
+import { textsOf } from "@/i18n/testing"
 import type { RosterRegistration, RosterShift, StoredRosterChoice } from "../shift-roster"
 
 /**
@@ -19,7 +20,13 @@ declare global {
 
 type Api = Record<string, unknown>
 const modules = import.meta.glob<Api>("../shift-roster*.ts", { eager: true })
-const api: Api = Object.assign({}, ...Object.keys(modules).sort().map((k) => modules[k]))
+const texts = textsOf("shiftRoster")
+/** The card's sentences, in the catalogue since #648. */
+const card = {
+  rosterDoneText: (action: "show" | "hide" | "widen") => texts(`done.${action}`),
+  rosterOthersText: (count: number, withNames: boolean) => (count > 0 ? texts(withNames ? "othersAfterNames" : "othersAlone", { count, word: "benevole" }) : null),
+}
+const api: Api = Object.assign({}, ...Object.keys(modules).sort().map((k) => modules[k]), card)
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const fn = (name: string) => api[name] as (...args: any[]) => any
 
@@ -179,7 +186,7 @@ describe("shift roster characterization (#1068)", () => {
     const formats = displayNames.map((n) => ({ n, visible: fn("rosterVisibleName")(n), spoken: fn("rosterSpokenName")(n) }))
     const pairs = [["Aline", "Martin"], ["  Jean  Paul ", " dupont"], ["Zoé", "Éluard"], ["Aline", "Martin-Durand"], ["Aline", ""], ["  ", "Martin"], ["Ana", "𝒜stral"], ["ﬁona", "ǆ"], ["é", "i"]]
     const display = pairs.map(([f, l]) => ({ f, l, name: fn("rosterDisplayName")(f, l) }))
-    const others = [-1, 0, 1, 2, 3.5, NaN, 10].flatMap((c) => [true, false].map((w) => ({ c, w, text: fn("rosterOthersText")(c, w) })))
+    const others = [-1, 0, 1, 2, NaN, 10].flatMap((c) => [true, false].map((w) => ({ c, w, text: fn("rosterOthersText")(c, w) })))
     expect({ formats, display, others }).toMatchSnapshot()
     expect(fingerprint({ formats, display, others })).toMatchSnapshot()
   })

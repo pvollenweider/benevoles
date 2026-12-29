@@ -3,7 +3,6 @@ import { textsOf } from "@/i18n/testing"
 import { checkAnswers, NUMBER_ANSWER_MAX, type RefusedAnswer } from "../event-questions"
 import { EMPTY_SIGNUP_FORM, validateSignup } from "../public-signup"
 import { answerConditionRefusal } from "../role-answer"
-import { ROSTER_CHOICE_MISSING } from "../shift-roster-text"
 import { answerConditionText, answerProblemText, nativeInvalidText, signupProblemText } from "../signup-error-texts"
 import { requiredPhoneRefusal } from "../signup-eligibility"
 import { SIGNUP_COMMENT_MAX, SIGNUP_PHONE_MAX, tooLongSignupField } from "../signup-limits"
@@ -60,6 +59,6 @@ describe("answerProblemText", () => {
 
 describe("nativeInvalidText", () => {
   it("the choice of visibility says the same as the card « Qui est inscrit »", () => {
-    expect(nativeInvalidText({ id: "reg-visibility-name", label: "x", validity: { valueMissing: true } }, t)).toBe(ROSTER_CHOICE_MISSING)
+    expect(nativeInvalidText({ id: "reg-visibility-name", label: "x", validity: { valueMissing: true } }, t)).toBe(textsOf("shiftRoster")("error.choice"))
   })
 })

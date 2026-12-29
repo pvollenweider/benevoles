@@ -6,7 +6,6 @@ import { lookingFor, orgHomeTitle, registrantForms, registrantWordOf, wantedOn }
 import { REGISTRANT_WORDS } from "../statuses"
 import { textsOf } from "@/i18n/testing"
 import { rosterSentence } from "../shift-roster-sentence"
-import { rosterOthersText } from "../shift-roster-text"
 import { eventShareDescription, orgHomeDescription } from "../event-share"
 import { embedFrameTitle, embedSnippet } from "../embed"
 import { swapsOffersTitle } from "../shift-swap-text"
@@ -24,7 +23,7 @@ const event = { title: "Fête", description: null, startDate: new Date("2026-06-
 const everySentence = (word: "benevole" | "membre") => [
   registrantForms(word).one, registrantForms(word).many, orgHomeTitle(word), textsOf("signupForm")("consent", { word }), lookingFor(word), wantedOn(word, "le 1 juin"),
   textsOf("signupFields")("visibility.anonymous", { word }), textsOf("signupFields")("visibility.minor", { word }), textsOf("eventPage")("roster.explain", { word }),
-  rosterOthersText(1, false, word), rosterOthersText(3, true, word), rosterSentence({ names: ["Aline M."], othersCount: 2 }, "printed", false, word, textsOf("eventSchedule")),
+  textsOf("shiftRoster")("othersAlone", { count: 1, word }), textsOf("shiftRoster")("othersAfterNames", { count: 3, word }), rosterSentence({ names: ["Aline M."], othersCount: 2 }, "printed", false, word, textsOf("eventSchedule")),
   eventShareDescription({ ...event, registrantWord: word }), eventShareDescription({ ...event, description: "Une belle fête.", registrantWord: word }), orgHomeDescription("Le Club", word),
   embedFrameTitle("Fête", word), embedSnippet({ url: "https://x.test/fete", eventTitle: "Fête", frameId: "f", word }),
   swapsOffersTitle(word), textsOf("teamNotes")("hint.unsigned", { word, days: "90", length: "0", max: "500" }),
@@ -50,7 +49,7 @@ describe("sentences that follow the word", () => {
     expect(textsOf("signupForm")("consent", { word: "benevole" })).toBe("J'accepte que l'association qui organise cet événement utilise mes données pour gérer ses bénévoles, pour cet événement et les suivants.")
     expect(textsOf("signupFields")("visibility.anonymous", { word: "benevole" })).toBe("Bénévole anonyme")
     expect(textsOf("signupFields")("visibility.anonymous", { word: "membre" })).toBe("Membre anonyme")
-    expect(rosterOthersText(1, false)).toBe("1 autre bénévole, sans nom affiché")
+    expect(textsOf("shiftRoster")("othersAlone", { count: 1, word: "benevole" })).toBe("1 autre bénévole, sans nom affiché")
     expect(eventShareDescription(event)).toContain("Le Club cherche des bénévoles pour Fête, ")
     expect(orgHomeDescription("Le Club")).toMatch(/^Le Club cherche des bénévoles : /)
     expect(embedFrameTitle("Fête")).toBe("Inscription bénévoles – Fête")
