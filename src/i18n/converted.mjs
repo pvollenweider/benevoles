@@ -44,6 +44,7 @@ export const CONVERTED_FILES = [
   "src/components/public/ShiftDeclineConfirm.tsx",
   "src/components/public/ShiftRosterCard.tsx",
   "src/components/public/ShiftRow.tsx",
+  "src/components/public/ShiftSwapsCard.tsx",
   "src/components/public/SignupEmailConfirmation.tsx",
   "src/components/public/SignupQuestions.tsx",
   "src/components/public/SignupRecap.tsx",

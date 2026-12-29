@@ -8,7 +8,6 @@ import { textsOf } from "@/i18n/testing"
 import { rosterSentence } from "../shift-roster-sentence"
 import { eventShareDescription, orgHomeDescription } from "../event-share"
 import { embedFrameTitle, embedSnippet } from "../embed"
-import { swapsOffersTitle } from "../shift-swap-text"
 import { memberInvitePayload, type MemberInviteEmailData } from "../notification-helpers"
 import { renderMemberInvite } from "../notifications/templates/member-invite"
 
@@ -26,7 +25,7 @@ const everySentence = (word: "benevole" | "membre") => [
   textsOf("shiftRoster")("othersAlone", { count: 1, word }), textsOf("shiftRoster")("othersAfterNames", { count: 3, word }), rosterSentence({ names: ["Aline M."], othersCount: 2 }, "printed", false, word, textsOf("eventSchedule")),
   eventShareDescription({ ...event, registrantWord: word }), eventShareDescription({ ...event, description: "Une belle fête.", registrantWord: word }), orgHomeDescription("Le Club", word),
   embedFrameTitle("Fête", word), embedSnippet({ url: "https://x.test/fete", eventTitle: "Fête", frameId: "f", word }),
-  swapsOffersTitle(word), textsOf("teamNotes")("hint.unsigned", { word, days: "90", length: "0", max: "500" }),
+  textsOf("shiftSwaps")("offers.title", { word }), textsOf("teamNotes")("hint.unsigned", { word, days: "90", length: "0", max: "500" }),
 ]
 
 describe("registrantWordOf", () => {

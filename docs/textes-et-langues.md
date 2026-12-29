@@ -77,6 +77,7 @@ Deux pages : `/my/[token]` (un événement) et `/mes-inscriptions/[token]` (tout
 - Fait : « Avant ta mission » (`mission-brief.json`) et les infos pratiques d'un créneau, communes à la page d'événement (`shift-info.json`, déjà lu par les emails) : lieu, carte, contact, consigne, repas, numéros d'urgence.
 - Fait : « Les mots de l'équipe » (`team-notes.json`). La route nomme ses refus par un code (`empty`, `too_long`, `closed`, `gone`) ; pour un autre, la carte montre la phrase du serveur, marquée `lang="fr"`. Les textes de l'organisateur restent dans `team-notes-copy.ts`.
 - Fait : « Qui est inscrit » (`shift-roster.json`). La route nomme ses refus par un code (`closed`, `minor`). Les textes de l'organisateur et la mémoire des anciens consentements restent dans `shift-roster-text.ts`.
+- Fait : « Échanger un créneau » (`shift-swaps.json`). Les raisons d'un échange impossible ou refusé restent des phrases du serveur, marquées en français : les emails et l'écran des organisateurs les partagent.
 - Reste pour les activités régulières : le rythme (« chaque mardi », `describeWeekdays`) et les dates, encore en français, et les phrases venues d'autres fichiers (position en liste d'attente, « Hors bénévolat »).
 - Reste : tout le reste de `/my/[token]` et les parties communes, dont les noms des contacts à prévenir (`cancelContacts`).
 
@@ -96,5 +97,6 @@ Deux pages : `/my/[token]` (un événement) et `/mes-inscriptions/[token]` (tout
 - Infos pratiques d'un créneau : marquer `lang` sur le titre des pages « À lire avant ton créneau » et prendre leur « : » dans le catalogue (`ReadBeforeLinks.tsx`), et marquer le lieu dans le nom du lien vers la carte (`MapLink.tsx`).
 - « Les mots de l'équipe » : marquer le nom du poste dans le nom des boutons et du champ. Une traduction garde les mots visibles ensemble et hors de `<sr>`.
 - « Qui est inscrit » : traduire `spokenName` comme dans `signup-fields.json`, et garder `error.choice` différent des autres erreurs (la carte le reconnaît à son texte).
+- « Échanger un créneau » : donner à la carte ses propres textes pour les raisons du serveur (`swapRefusalMessage`), et marquer en français le créneau dans l'annonce « ton créneau est maintenant … », les dates limites (`{until}`) et le nom de l'association.
 - Fixer la langue du navigateur dans `playwright.config.ts`.
 - Faire relire chaque traduction par une personne de langue maternelle, surtout le consentement aux données.
