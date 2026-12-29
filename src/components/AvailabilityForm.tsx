@@ -8,6 +8,7 @@ import { frenchLang } from "@/i18n/locales"
 import { useState } from "react"
 import AvailabilityFields, { type AvailabilityTexts } from "./AvailabilityFields"
 import { AVAILABILITY_NOTE_MAX, AVAILABILITY_PERIODS, type AvailabilityPeriod } from "@/lib/availability"
+import { announce } from "@/lib/announce"
 import { requireTokenPath } from "@/lib/token-path"
 
 type Props = { token: string; initialPeriods: string[]; initialNote: string | null }
@@ -39,7 +40,7 @@ export default function AvailabilityForm({ token, initialPeriods, initialNote }:
     setError(null)
     setMessage(null)
     // The button stays usable: pressing it with nothing changed says so instead of doing nothing.
-    if (!dirty) { setMessage(t("unchanged")); return }
+    if (!dirty) { announce(setMessage, t("unchanged")); return }
     setSaving(true)
     try {
       const res = await fetch(requireTokenPath("/api/public/registrations", token, "/availability"), {

@@ -169,8 +169,9 @@ export default function MyAnswersCard({ rows: initialRows, kept = [], edit: init
       setFocusRequest({ candidates: [() => document.getElementById(CLOSED_ID)] })
       return
     }
-    // Rate limit, network, server error: the typed answers stay, the alert says what to do.
-    if (statusCode === 429 && body.error) fail(body.error, true)
+    // Rate limit, link or organisation no longer available: the server says why. Network, server
+    // error: the card's own sentence. The typed answers stay.
+    if ([403, 404, 429].includes(statusCode) && typeof body.error === "string") fail(body.error, true)
     else fail(t("failed"))
   }
 

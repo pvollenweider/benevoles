@@ -209,8 +209,9 @@ export default function ShiftSwapsCard({ token, timeZone, onShiftsChanged, refre
     setError("")
     setItemErrors({})
     setFrenchFailure(false)
-    // Voiced while the request runs; replaced by the result.
-    announce(setStatus, t("sending"))
+    // Voiced while the request runs; replaced by the result. Set at once: a frame later, it could
+    // land after a request that failed immediately, and stay.
+    setStatus(t("sending"))
     let res: Response | null = null
     let data: { ok?: boolean; requestId?: string; status?: string; error?: string; code?: string } = {}
     try {
@@ -226,6 +227,7 @@ export default function ShiftSwapsCard({ token, timeZone, onShiftsChanged, refre
     setBusy(null)
     setConfirming(null)
     if (!res) {
+      setStatus("")
       setFocusRequest({ candidates: [opts.trigger ? byId(opts.trigger) : null, byId(TITLE_ID)], after: () => announce(setError, t("error.network")) })
       return
     }
@@ -390,13 +392,14 @@ export default function ShiftSwapsCard({ token, timeZone, onShiftsChanged, refre
                   {single ? (
                     <p className="mt-2 text-sm text-gray-800">{t.rich("offers.give", { shift: () => <OwnShift shift={giving} /> })}</p>
                   ) : (
-                    <fieldset className="mt-2" aria-describedby={choiceErrors[o.requestId] ? errorId : undefined}>
+                    <fieldset className="mt-2">
                       <legend className="text-sm font-medium text-gray-800">{t("offers.choose")}</legend>
                       {o.registrationIds.map((id) => {
                         const s = view.ownShifts[id]
                         return (
                           <label key={id} className="mt-1 flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 text-sm text-gray-800 hover:bg-white">
                             <input type="radio" name={`swap-give-${o.requestId}`} value={id} required checked={choices[o.requestId] === id} className="h-5 w-5"
+                              aria-describedby={choiceErrors[o.requestId] ? errorId : undefined}
                               onChange={() => { setChoices((c) => ({ ...c, [o.requestId]: id })); setChoiceErrors((e) => ({ ...e, [o.requestId]: "" })) }} />
                             <span className="min-w-0 break-words"><OwnShift shift={s} /></span>
                           </label>

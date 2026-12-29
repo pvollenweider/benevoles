@@ -108,6 +108,15 @@ describe("ShiftSwapsCard (#1174)", () => {
     expect(screen.getByRole("button", { name: /^Accepter l'échange/ })).toHaveAccessibleDescription(/La proposition a changé/)
   })
 
+  it("no answer from the server: the alert says so, and « Envoi en cours » does not stay", async () => {
+    stub([view({ publishable: [{ registrationId: "r-bar", deadline: "2030-07-04T08:00:00.000Z", shift: bar }] })], () => { throw new Error("offline") })
+    renderCard()
+    fireEvent.click(await screen.findByRole("button", { name: /^Je cherche à échanger ce créneau/ }))
+    await waitFor(() => expect(screen.getByRole("alert")).not.toBeEmptyDOMElement())
+    await new Promise((r) => setTimeout(r, 40))
+    expect(screen.getByRole("status")).toBeEmptyDOMElement()
+  })
+
   it("publishes a shift by its named button", async () => {
     const { posts } = stub([view({ publishable: [{ registrationId: "r-bar", deadline: "2030-07-04T08:00:00.000Z", shift: bar }] })], () => ({ body: { ok: true, requestId: "q9", status: "open" } }))
     renderCard()
@@ -124,7 +133,8 @@ describe("ShiftSwapsCard (#1174)", () => {
     expect(screen.getAllByRole("radio").every((r) => !(r as HTMLInputElement).checked)).toBe(true)
     fireEvent.click(button)
     expect(await screen.findByText("Choisis le créneau que tu cèdes.")).toBeInTheDocument()
-    expect(screen.getByRole("group", { name: "Tu cèdes :" })).toHaveAccessibleDescription("Choisis le créneau que tu cèdes.")
+    // On each radio: the message is read with the one that takes the focus.
+    for (const r of screen.getAllByRole("radio")) expect(r).toHaveAccessibleDescription("Choisis le créneau que tu cèdes.")
     expect(screen.getAllByRole("radio")[0]).toHaveFocus()
     expect(posts).toEqual([])
     fireEvent.click(screen.getByRole("radio", { name: /vendredi 5 juillet/ }))

@@ -51,6 +51,9 @@ export default function MyWorkloadLimits({ token }: { token: string }) {
   const [status, setStatus] = useState("")
   const [busy, setBusy] = useState(false)
   const saveRef = useRef<HTMLButtonElement>(null)
+  /** Turned off by the answer to a change: the sentence that replaces the card takes focus, which reads it. */
+  const offRef = useRef<HTMLParagraphElement>(null)
+  const [turnedOff, setTurnedOff] = useState(false)
   const url = `/api/public/registrations/${token}/workload-limits`
   // Read once: another link of the same person (after a withdrawal) holds the same limits, and
   // reading again would replace what is being typed.
@@ -69,12 +72,12 @@ export default function MyWorkloadLimits({ token }: { token: string }) {
   if (!state) return null
   if (!state.available) {
     // Turned off while the page was open: said in place, never a section that vanishes under focus.
-    return status ? <p role="status" tabIndex={-1} className="text-sm text-gray-700">{t("off")}</p> : null
+    return turnedOff ? <p ref={offRef} tabIndex={-1} className="text-sm text-gray-700 focus:outline-none">{t("off")}</p> : null
   }
 
   async function send(method: "PUT" | "DELETE") {
     if (busy) return
-    setBusy(true); setError(""); setFindings([])
+    setBusy(true); setError(""); setFindings([]); setStatus("")
     let res: Response | null = null
     try {
       res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: method === "PUT" ? JSON.stringify({ limits: personalValuesFromForm(form) }) : undefined })
@@ -83,12 +86,19 @@ export default function MyWorkloadLimits({ token }: { token: string }) {
     setBusy(false)
     if (!res || !res.ok) {
       const problems: { field: string; message: string }[] = Array.isArray(data.problems) ? data.problems : []
-      flushSync(() => { setErrors(new Map(problems.map((p) => [p.field, p.message]))); setFindings(Array.isArray(data.workload) ? data.workload : []) })
+      const reasons: string[] = Array.isArray(data.workload) ? data.workload : []
+      flushSync(() => setErrors(new Map(problems.map((p) => [p.field, p.message]))))
       const first = problems.find((p) => p.field.startsWith("personal"))
       if (first) document.getElementById(personalInputId(ID, first.field))?.focus()
       const french = typeof data.error === "string"
       setFrenchFailure(french)
-      announce(setError, french ? data.error : t(res ? "failed" : "offline"))
+      // The reasons arrive with the sentence they explain: one announcement, in the same alert.
+      announce((text) => { setError(text); setFindings(text ? reasons : []) }, french ? data.error : t(res ? "failed" : "offline"))
+      return
+    }
+    if (!(data as State).available) {
+      flushSync(() => { setState(data as State); setTurnedOff(true) })
+      offRef.current?.focus()
       return
     }
     // « Retirer mes limites » disappears: focus goes to « Enregistrer mes limites ».
@@ -128,10 +138,12 @@ export default function MyWorkloadLimits({ token }: { token: string }) {
           )}
         </div>
       </form>
-      <p role="alert" lang={error && frenchFailure ? ownLang : undefined} className={error ? "text-sm text-red-700" : "sr-only"}>{error}</p>
-      {findings.length > 0 && (
-        <ul role="list" lang={ownLang} className="list-disc pl-5 space-y-0.5">{findings.map((f) => <li key={f}>{f}</li>)}</ul>
-      )}
+      <div role="alert" className={error ? "space-y-3" : "sr-only"}>
+        {error && <p lang={frenchFailure ? ownLang : undefined} className="text-sm text-red-700">{error}</p>}
+        {findings.length > 0 && (
+          <ul role="list" lang={ownLang} className="list-disc pl-5 space-y-0.5">{findings.map((f) => <li key={f}>{f}</li>)}</ul>
+        )}
+      </div>
       <p role="status" className={status ? "text-sm text-green-800" : "sr-only"}>{status}</p>
     </section>
   )

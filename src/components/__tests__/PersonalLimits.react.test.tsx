@@ -81,5 +81,20 @@ describe("MyWorkloadLimits", () => {
     // The focus moves at once, the status text one frame later (announce): wait for it too.
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Tes limites sont retirées : celles de l'événement s'appliquent."))
     expect(screen.queryByRole("button", { name: "Retirer mes limites" })).toBeNull()
+
+    // Refused after a success: the alert holds the reasons too, and the earlier success goes.
+    fetchMock.mockResolvedValueOnce(ok({ error: "Ces limites ne sont pas respectées.", workload: ["Samedi 4 juillet : 6 h de missions."] }, 409))
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer mes limites" }))
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Ces limites ne sont pas respectées."))
+    expect(within(screen.getByRole("alert")).getByRole("listitem")).toHaveTextContent("Samedi 4 juillet : 6 h de missions.")
+    expect(screen.getByRole("status")).toBeEmptyDOMElement()
+  })
+
+  it("protection turned off while the page is open: the sentence that replaces the card takes focus", async () => {
+    fetchMock.mockResolvedValueOnce(ok({ available: true, event: EVENT, mine: null, organisation: null }))
+    render(<MyWorkloadLimits token={LINK} />)
+    fetchMock.mockResolvedValueOnce(ok({ available: false }))
+    fireEvent.click(await screen.findByRole("button", { name: "Enregistrer mes limites" }))
+    await waitFor(() => expect(screen.getByText("La protection des pauses et de la charge n'est plus active sur cet événement.")).toHaveFocus())
   })
 })

@@ -136,6 +136,14 @@ describe("MyAnswersCard", () => {
     expect(screen.getByRole("radio", { name: "Non" })).toBeChecked()
   })
 
+  it("a link that no longer works: the server's reason, not « Réessaie plus tard »", async () => {
+    vi.stubGlobal("fetch", reply(404, { error: "Inscription introuvable ou déjà annulée." }))
+    card()
+    fireEvent.click(editButton())
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }))
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Inscription introuvable ou déjà annulée."))
+  })
+
   it("closed meanwhile (409): the form goes, the note says nothing was saved and takes focus", async () => {
     vi.stubGlobal("fetch", reply(409, { error: "x", code: "answers_closed", reason: "deadline" }))
     card()
