@@ -36,7 +36,3 @@ export function dataConsentText(word: RegistrantWord): string {
 /** « {organisation} cherche … »: « cherche des membres » would read as a membership drive. */
 export const lookingFor = (word: RegistrantWord) => (word === "membre" ? "cherche du monde" : "cherche des bénévoles")
 export const wantedOn = (word: RegistrantWord, dates: string) => (word === "membre" ? `On cherche du monde ${dates}.` : `Bénévoles recherchés ${dates}.`)
-
-/** The invitation email's first sentence (up to the event's title) and its preheader. */
-export const inviteLead = (word: RegistrantWord) => (word === "membre" ? "On a besoin de toi pour" : "On a besoin de bénévoles géniaux comme toi pour")
-export const inviteTeam = (word: RegistrantWord) => (word === "membre" ? "l'équipe" : "l'équipe bénévole")

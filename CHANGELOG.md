@@ -37,12 +37,14 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Catalogue de textes, pages ouvertes depuis un email** (#648) : la confirmation d'inscription, « Je ne peux pas », la place d'un remplaçant, l'espace indisponible, « Réessaie dans une heure » et leur pied de page prennent leurs textes dans le catalogue, sans un mot changé. Chaque état de ces pages est vérifié. <!-- interne -->
 - **Catalogue de textes, « Mes disponibilités »** (#648) : la page, son formulaire et le pied de page des événements prennent leurs textes dans le catalogue, sans un mot changé. La correction par l'organisation garde le même formulaire, avec ses phrases en « vous ». <!-- interne -->
 - **Catalogue de textes, emails d'inscription** (#648) : confirmation, demande reçue ou refusée, liste d'attente, retrait, inscription ajoutée ou rétablie, horaire modifié, créneau annulé et lien personnel prennent leurs textes dans le catalogue, sans un mot changé. Chaque cas est vérifié. <!-- interne -->
+- **Catalogue de textes, rappels et invitations** (#648) : les rappels automatiques et manuels, l'invitation d'un membre et l'email des places libres prennent leurs textes dans le catalogue, sans un mot changé. Chaque cas est vérifié. <!-- interne -->
 - **Index de la base de données** : la fiche, l'export, la fusion et l'effacement d'un membre, ainsi que la suppression d'un créneau, ne relisent plus des tables entières (six index ajoutés). Six index en double sont retirés. <!-- interne -->
 
 ### Corrigé
 
 - **Disponibilités d'un événement raccourci** : une personne qui avait répondu pour une date retirée depuis ne pouvait plus rien enregistrer, sans message. Ses réponses s'enregistrent de nouveau, comme la correction par l'organisation, et un refus est toujours affiché.
 - **Aperçu de l'email dans la boîte de réception** : dans deux emails sur le lien personnel, un événement dont le nom contient « & » s'affichait avec « `&amp;` ». Le nom s'affiche maintenant normalement.
+- **Aperçu des rappels dans la boîte de réception** : un poste dont le nom contient « & » s'affichait avec « `&amp;` » dans le rappel deux jours avant et dans le rappel au délai choisi.
 
 ### Sécurité
 

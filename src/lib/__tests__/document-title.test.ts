@@ -29,6 +29,7 @@ describe("no old product name in the visible texts (#1340)", () => {
       "src/lib/notifications/channels/email.ts",
       "src/lib/notifications/templates/administration.ts",
       "src/lib/notifications/templates/invitations.ts",
+      "messages/fr/invitation-emails.json",
       "src/app/disponibilites/[token]/page.tsx",
       "src/app/leader/[token]/page.tsx",
       "src/app/ne-peux-pas/[kind]/[token]/[shiftId]/page.tsx",

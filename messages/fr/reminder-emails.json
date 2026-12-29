@@ -1,0 +1,63 @@
+{
+  "yourShift": "Ton créneau :",
+  "mission": "Mission : <strong>{role}</strong>",
+  "seeSignups": "Voir mes inscriptions",
+  "manageText": "Gérer tes inscriptions :",
+  "cancel": "Annuler si je ne peux plus venir",
+  "cancelOne": "Annuler un créneau si je ne peux plus venir",
+  "whoToTell": "Voir qui prévenir si je ne peux plus venir",
+  "problem": {
+    "page": "Un empêchement ? Préviens-nous le plus vite possible depuis ta page « Mes inscriptions ».",
+    "link": "Un empêchement ? Préviens-nous le plus vite possible :",
+    "closed": "Un empêchement ? Vois qui prévenir sur ta page « Mes inscriptions ».",
+    "lateOnPage": "Un empêchement de dernière minute ? Préviens-nous vite depuis ta page « Mes inscriptions ».",
+    "lateByLink": "Un empêchement de dernière minute ? Préviens-nous vite :"
+  },
+  "preheaderMany": "{count} créneaux le {date}",
+  "soon": {
+    "subject": "J-2 — On se retrouve bientôt ! {eventTitle}",
+    "lead": "Plus que 2 jours avant <strong>{eventTitle}</strong>, on se réjouit de te retrouver !",
+    "shifts": "Tes créneaux du <strong>{date}</strong> :",
+    "bye": "Une grosse bise et à très vite !"
+  },
+  "tomorrow": {
+    "subject": "Demain c'est le jour J — {eventTitle} !",
+    "hello": "Hello {firstName} ! C'est demain !",
+    "text": "C'est demain ! {eventTitle} à {time}.",
+    "textAt": "C'est demain ! {eventTitle} à {time}, à {place}.",
+    "textMany": "C'est demain ! Tes créneaux du {date} pour {eventTitle} :",
+    "html": "<strong>{eventTitle}</strong> demain à {time}.",
+    "htmlAt": "<strong>{eventTitle}</strong> demain à {time}, à {place}.",
+    "htmlMany": "<strong>{eventTitle}</strong> demain : tes créneaux du <strong>{date}</strong> :",
+    "role": "Tu fais : <strong>{role}</strong>",
+    "bye": "On se réjouit de te retrouver !",
+    "preheader": "RDV demain à {time} — mission : {role}",
+    "preheaderAt": "RDV demain à {time} · {place} — mission : {role}",
+    "preheaderMany": "{count} créneaux demain"
+  },
+  "today": {
+    "subject": "C'est aujourd'hui — RDV {hours, plural, =0 {très bientôt} other {dans #h}} ! {eventTitle}",
+    "hello": "Hello {firstName} ! C'est aujourd'hui",
+    "text": "C'est aujourd'hui ! RDV {hours, plural, =0 {très bientôt} other {dans #h}} pour {eventTitle}.",
+    "textMany": "C'est aujourd'hui ! RDV {hours, plural, =0 {très bientôt} other {dans #h}} pour le premier de tes {count} créneaux de {eventTitle} :",
+    "html": "RDV <strong>{hours, plural, =0 {très bientôt} other {dans #h}}</strong> pour <strong>{eventTitle}</strong> !",
+    "htmlMany": "RDV <strong>{hours, plural, =0 {très bientôt} other {dans #h}}</strong> pour le premier de tes <strong>{count} créneaux</strong> de <strong>{eventTitle}</strong> :",
+    "bye": "On se réjouit de te retrouver !",
+    "preheader": "{role} · RDV {hours, plural, =0 {très bientôt} other {dans #h}}",
+    "preheaderAt": "{role} · RDV {hours, plural, =0 {très bientôt} other {dans #h}} à {place}",
+    "preheaderMany": "{count} créneaux aujourd'hui, RDV {hours, plural, =0 {très bientôt} other {dans #h}}"
+  },
+  "rule": {
+    "subject": "Rappel — {eventTitle}",
+    "text": "Petit rappel pour ton créneau de {eventTitle} :",
+    "html": "Petit rappel pour ton créneau de <strong>{eventTitle}</strong>.",
+    "many": "Petit rappel pour tes créneaux du <strong>{date}</strong> de <strong>{eventTitle}</strong> :",
+    "bye": "À très vite !"
+  },
+  "manual": {
+    "subject": "Rappel — {eventTitle}",
+    "shifts": "Tes créneaux pour <strong>{eventTitle}</strong> :",
+    "bye": "Un grand M E R C I, une grosse bise et à très vite !",
+    "from": "Message envoyé par {organizationName} au sujet de {eventTitle}."
+  }
+}

@@ -11,7 +11,7 @@
 
 import { renderVariables } from "./message-template"
 import type { LibraryTemplate } from "./message-template-library"
-import { renderTargetedMessage } from "./notifications/templates/reminders"
+import { renderTargetedMessage } from "./notifications/templates/targeted-message"
 import { BASE_URL } from "./notifications/templates/shared"
 import { trimEndChars } from "./trim-chars"
 

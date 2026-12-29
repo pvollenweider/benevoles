@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, it, expect, vi } from "vitest"
-import { dataConsentText, inviteLead, inviteTeam, lookingFor, orgHomeTitle, registrantForms, registrantWordOf, wantedOn } from "../registrant-word"
+import { dataConsentText, lookingFor, orgHomeTitle, registrantForms, registrantWordOf, wantedOn } from "../registrant-word"
 import { REGISTRANT_WORDS } from "../statuses"
 import { rosterAnonymousLabel, rosterMinorText, rosterOthersText, rosterSummary, rosterSwitchExplain } from "../shift-roster-text"
 import { eventShareDescription, orgHomeDescription } from "../event-share"
@@ -10,7 +10,7 @@ import { embedFrameTitle, embedSnippet } from "../embed"
 import { swapsOffersTitle } from "../shift-swap-text"
 import { teamNoteHint } from "../team-notes-copy"
 import { memberInvitePayload, type MemberInviteEmailData } from "../notification-helpers"
-import { renderMemberInvite } from "../notifications/templates/invitations"
+import { renderMemberInvite } from "../notifications/templates/member-invite"
 
 vi.mock("@/lib/prisma", () => ({ prisma: {} }))
 vi.mock("@/lib/env", () => ({ env: {} }))
@@ -22,7 +22,6 @@ const event = { title: "Fête", description: null, startDate: new Date("2026-06-
 /** Every sentence that follows the word. */
 const everySentence = (word: "benevole" | "membre") => [
   registrantForms(word).one, registrantForms(word).many, orgHomeTitle(word), dataConsentText(word), lookingFor(word), wantedOn(word, "le 1 juin"),
-  inviteLead(word), inviteTeam(word),
   rosterAnonymousLabel(word), rosterMinorText(word), rosterSwitchExplain(word),
   rosterOthersText(1, false, word), rosterOthersText(3, true, word), rosterSummary({ names: ["Aline M."], othersCount: 2 }, undefined, word),
   eventShareDescription({ ...event, registrantWord: word }), eventShareDescription({ ...event, description: "Une belle fête.", registrantWord: word }), orgHomeDescription("Le Club", word),
