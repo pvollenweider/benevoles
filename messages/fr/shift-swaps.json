@@ -1,0 +1,86 @@
+{
+  "title": "Échanger un créneau",
+  "intro": "Tu ne peux plus venir ? Propose d'échanger ton créneau avec une personne inscrite sur le même poste. Rien ne change tant que l'échange n'est pas effectué.",
+  "introSectors": "Tu ne peux plus venir ? Propose d'échanger ton créneau avec une personne inscrite sur un poste où tu peux aller. Rien ne change tant que l'échange n'est pas effectué.",
+  "guide": "Comment ça marche : <link>En savoir plus <hidden>sur l''échange de créneaux (ouvre dans un nouvel onglet)</hidden></link>",
+  "sending": "Envoi en cours…",
+  "gives": "Tu cèdes",
+  "receives": "Tu reçois",
+  "someShift": "un de tes créneaux",
+  "answerBefore": ", réponse avant le {until}",
+  "mine": {
+    "title": "Mes échanges",
+    "heading": "<state></state> : <shift></shift>",
+    "accept": "Accepter l'échange",
+    "refuse": "Refuser",
+    "withdraw": "Retirer ma demande",
+    "withdrawOffer": "Retirer ma proposition"
+  },
+  "confirm": {
+    "title": "Faire l'échange ?",
+    "shifts": "Tu cèdes <gives></gives>. Tu reçois <receives></receives>.",
+    "approval": "L''échange devra encore être validé par {team}.",
+    "now": "L'échange se fait tout de suite.",
+    "yes": "Oui, échanger",
+    "no": "Non, garder mon créneau"
+  },
+  "publish": {
+    "title": "Proposer un échange",
+    "action": "Je cherche à échanger ce créneau"
+  },
+  "offers": {
+    "title": "Échanges proposés par d''autres {word, select, membre {membres} other {bénévoles}}",
+    "heading": "Quelqu''un cède : <shift></shift>",
+    "give": "Tu cèdes : <shift></shift>",
+    "choose": "Tu cèdes :",
+    "terms": "Si la personne accepte avant le {until}, l''échange se fait : tu reçois ce créneau à la place du tien.",
+    "action": "Proposer cet échange"
+  },
+  "ended": {
+    "title": "Échanges terminés",
+    "item": "<state></state> : <shift></shift>.",
+    "received": "Tu reçois <shift></shift>."
+  },
+  "state": {
+    "someone": "l'autre personne",
+    "open": "En attente d'une proposition",
+    "offeredToYou": "<name></name> te propose un échange",
+    "offeredByYou": "En attente de la réponse de <name></name>",
+    "approval": "En attente de validation",
+    "applied": "Échange effectué",
+    "withdrawn": "Retiré",
+    "refused": "Échange non validé",
+    "expired": "Expiré",
+    "impossible": "Devenu impossible",
+    "cancelled": "Échange annulé"
+  },
+  "next": {
+    "open": "Les personnes inscrites sur un autre créneau de ce poste peuvent te proposer le leur, jusqu''au {until}. Ton créneau ne change pas d''ici là.",
+    "offeredToYou": "Relis les deux créneaux, puis accepte ou refuse avant le {until}. Tes créneaux restent inchangés d''ici là.",
+    "offeredByYou": "Tes créneaux restent inchangés tant que la réponse n''est pas arrivée, au plus tard le {until}.",
+    "approval": "Vous êtes d''accord tous les deux. L''échange doit encore être validé avant le {until}. Ton planning n''a pas changé.",
+    "applied": "Voici ton nouvel horaire : il est aussi dans « Tous mes créneaux ».",
+    "notDone": "L'échange n'a pas eu lieu. Tu conserves ton créneau.",
+    "notDoneWhy": "<reason></reason> Tu conserves ton créneau.",
+    "expired": "Le délai pour terminer l'échange est passé. Tu conserves ton créneau.",
+    "impossible": "L'échange ne peut plus être effectué. Tu conserves ton créneau.",
+    "impossibleWhy": "L''échange ne peut plus être effectué : <reason></reason>. Tu conserves ton créneau.",
+    "cancelled": "Les échanges sont désactivés pour cet événement. Tu conserves ton créneau."
+  },
+  "done": {
+    "publish": "Demande publiée : les personnes du même poste peuvent te proposer un échange.",
+    "offer": "Proposition envoyée : l'autre personne doit maintenant répondre.",
+    "applied": "Échange effectué.",
+    "appliedShift": "Échange effectué : ton créneau est maintenant {shift}.",
+    "approval": "Échange accepté : il doit maintenant être validé.",
+    "decline": "Proposition refusée : tu conserves ton créneau.",
+    "withdraw_offer": "Proposition retirée : tu conserves ton créneau.",
+    "withdraw": "Demande retirée : tu conserves ton créneau."
+  },
+  "error": {
+    "choice": "Choisis le créneau que tu cèdes.",
+    "revision": "La proposition a changé : relis les deux créneaux avant de confirmer.",
+    "failed": "L'échange n'a pas pu être enregistré. Réessaie.",
+    "network": "La connexion a échoué : rien n'a été fait. Réessaie."
+  }
+}
