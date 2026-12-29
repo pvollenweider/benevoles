@@ -1,0 +1,7 @@
+{
+  "every": "chaque {days}",
+  "everyOther": "un {days} sur deux",
+  "monthly": "{positions} {days} du mois",
+  "position": "{position, select, 1 {le 1er} 2 {le 2e} 3 {le 3e} 4 {le 4e} other {le dernier}}",
+  "day": "{day, select, 1 {lundi} 2 {mardi} 3 {mercredi} 4 {jeudi} 5 {vendredi} 6 {samedi} other {dimanche}}"
+}

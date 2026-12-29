@@ -8,10 +8,14 @@ import {
   seriesActionText, seriesArrivalText, seriesCreatedText, seriesDateStateText, seriesPanelTexts, seriesPreviewSentence, seriesReminderDoneText, seriesReminderHelpText,
   seriesSlotText, seriesStopLabelText, seriesStoppedText, seriesStopSentence, seriesSummaryText, seriesTitleText,
 } from "../series-texts"
+import { OUTSIDE_VOLUNTEERING_LABEL } from "../outside-volunteering"
+import { rhythmIn } from "../rhythm-texts"
 
 // The sentences of a series of dates on « Mes inscriptions » (#1921, #648), chosen in the catalogue.
 
 const t = textsOf("series")
+const tRhythm = textsOf("rhythm")
+const rhythmOf = rhythmIn((key, values) => tRhythm(key, values as never), "fr")
 const form = textsOf("signupForm")
 const emails = textsOf("seriesEmails")
 const tuesdays = { weekdays: [2], everyWeeks: 1, monthWeeks: [] }
@@ -22,11 +26,11 @@ describe("the same words on the page, in the form, in the emails and for the org
   it("names the action, the stop, the title and the slot", () => {
     for (const p of patterns) {
       const rhythm = seriesRhythm(p)
-      expect(seriesActionText(p, t)).toBe(`Venir ${rhythm}`)
+      expect(seriesActionText(p, t, rhythmOf)).toBe(`Venir ${rhythm}`)
       expect(form("series.action", { rhythm })).toBe(`Venir ${rhythm}`)
       expect(emails("confirm.button", { rhythm })).toBe(`Confirmer : venir ${rhythm}`)
-      expect(seriesStopLabelText(p, t)).toBe(`Ne plus venir ${rhythm}`)
-      expect(seriesTitleText(p, "Caisse", t)).toBe(seriesTitle(p, "Caisse"))
+      expect(seriesStopLabelText(p, t, rhythmOf)).toBe(`Ne plus venir ${rhythm}`)
+      expect(seriesTitleText(p, "Caisse", t, rhythmOf)).toBe(seriesTitle(p, "Caisse"))
     }
     expect(form("series.slot", { role: "Caisse", start: "17:00", end: "20:00" })).toBe("(Caisse, 17:00–20:00)")
   })
@@ -46,12 +50,12 @@ describe("the same words on the page, in the form, in the emails and for the org
 describe("the sign-up panel", () => {
   it("says what the confirmation does, and why it opened only from the email", () => {
     const offer = { pattern: tuesdays, firstDay: "2031-03-04", ...slot }
-    const texts = seriesPanelTexts(offer, true, t)
+    const texts = seriesPanelTexts(offer, true, t, rhythmOf)
     expect(texts.title).toBe("Venir chaque mardi")
     expect(texts.confirm).toBe("M'inscrire chaque mardi")
     expect(texts.commit("2031-06-30")).toBe(`On t'inscrit chaque mardi de 17:00 à 20:00 (Caisse), jusqu'au ${seriesUntil("2031-06-30")}.`)
     expect(texts.intro).toBe("Tu l'as demandé en t'inscrivant pour le mardi 4 mars. Rien n'est réservé après cette date tant que tu ne confirmes pas.")
-    expect(seriesPanelTexts(offer, false, t).intro).toBeUndefined()
+    expect(seriesPanelTexts(offer, false, t, rhythmOf).intro).toBeUndefined()
   })
 
   it("previews only the parts that have dates", () => {
@@ -120,5 +124,22 @@ describe("the series card", () => {
     expect(seriesReminderHelpText("eve", noEve, t)).toMatch(/tu ne recevras donc pas ce rappel/)
     expect(seriesReminderHelpText("monthly", noEve, t)).toMatch(/Un seul email par mois/)
     expect(seriesReminderDoneText("eve", noEve, t)).toBe("Choix enregistré (Caisse, de 17h à 20h). Cet événement n'envoie pas de rappel la veille.")
+  })
+})
+
+describe("the rhythm of a regular activity", () => {
+  /** Every subset of `items`. */
+  const subsets = (items: number[]) => Array.from({ length: 2 ** items.length }, (_, mask) => items.filter((_, i) => mask & (1 << i)))
+
+  it("reads the same as on the organiser's screens, whatever the days and the positions", () => {
+    for (const weekdays of subsets([7, 1, 2, 3, 4, 5, 6])) for (const monthWeeks of subsets([-1, 1, 2, 3, 4])) for (const everyWeeks of [1, 2]) {
+      const pattern = { weekdays, everyWeeks, monthWeeks }
+      if (rhythmOf(pattern) !== seriesRhythm(pattern)) expect(rhythmOf(pattern), JSON.stringify(pattern)).toBe(seriesRhythm(pattern))
+    }
+    expect(rhythmOf({ weekdays: [6], everyWeeks: 1, monthWeeks: [-1, 1, 3] })).toBe("le 1er, le 3e et le dernier samedi du mois")
+  })
+
+  it("names a place outside volunteering as the organiser does", () => {
+    expect(t("outsideVolunteering")).toBe(OUTSIDE_VOLUNTEERING_LABEL)
   })
 })

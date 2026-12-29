@@ -4,7 +4,8 @@
 import type { useTranslations } from "next-intl"
 import { shiftHours } from "@/i18n/format"
 import type { SeriesPanelTexts } from "@/components/public/SeriesPanel"
-import { seriesDay, seriesRhythm, seriesUntil, type PageSeries, type PageSeriesDate, type PreviewCounts, type SeriesOffer, type SeriesPattern } from "./registration-series-copy"
+import { seriesDay, seriesUntil, type PageSeries, type PageSeriesDate, type PreviewCounts, type SeriesOffer, type SeriesPattern } from "./registration-series-copy"
+import type { Rhythm } from "./rhythm-texts"
 import type { SeriesArrival } from "./series-arrival"
 
 /**
@@ -19,8 +20,8 @@ type Slot = { roleName: string; startTime: string; endTime: string }
 /** « 7 avec une place libre, 1 complète »: only the parts that have dates. */
 const listed = (parts: (string | false)[], separator: string) => parts.filter(Boolean).join(separator)
 
-export const seriesActionText = (p: SeriesPattern, t: SeriesTexts): string => t("action", { rhythm: seriesRhythm(p) })
-export const seriesStopLabelText = (p: SeriesPattern, t: SeriesTexts): string => t("stop", { rhythm: seriesRhythm(p) })
+export const seriesActionText = (p: SeriesPattern, t: SeriesTexts, rhythm: Rhythm): string => t("action", { rhythm: rhythm(p) })
+export const seriesStopLabelText = (p: SeriesPattern, t: SeriesTexts, rhythm: Rhythm): string => t("stop", { rhythm: rhythm(p) })
 
 /** « de 17h à 20h », « de 22h à 2h le lendemain »: said to a screen reader where the page shows « 17h–20h ». */
 export function seriesHoursText(s: Pick<Slot, "startTime" | "endTime">, t: SeriesTexts): string {
@@ -29,8 +30,8 @@ export function seriesHoursText(s: Pick<Slot, "startTime" | "endTime">, t: Serie
 }
 export const seriesSlotText = (s: Slot, t: SeriesTexts): string => t("slot", { role: s.roleName, hours: seriesHoursText(s, t) })
 
-export function seriesTitleText(p: SeriesPattern, roleName: string, t: SeriesTexts): string {
-  const title = t("title", { rhythm: seriesRhythm(p), role: roleName })
+export function seriesTitleText(p: SeriesPattern, roleName: string, t: SeriesTexts, rhythm: Rhythm): string {
+  const title = t("title", { rhythm: rhythm(p), role: roleName })
   return title.charAt(0).toUpperCase() + title.slice(1)
 }
 
@@ -68,8 +69,8 @@ export function seriesPreviewSentence(c: PreviewCounts, t: SeriesTexts): string 
 }
 
 /** Every text of the volunteer's sign-up panel. */
-export function seriesPanelTexts(offer: Pick<SeriesOffer, "pattern" | "firstDay"> & Slot, arrival: boolean, t: SeriesTexts): SeriesPanelTexts {
-  const rhythm = seriesRhythm(offer.pattern)
+export function seriesPanelTexts(offer: Pick<SeriesOffer, "pattern" | "firstDay"> & Slot, arrival: boolean, t: SeriesTexts, rhythmOf: Rhythm): SeriesPanelTexts {
+  const rhythm = rhythmOf(offer.pattern)
   return {
     title: t("action", { rhythm }),
     intro: arrival ? t("arrival.intro", { day: seriesDay(offer.firstDay) }) : undefined,

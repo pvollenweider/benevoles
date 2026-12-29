@@ -16,6 +16,7 @@ import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/
 import { fmtRange } from "@/lib/gantt-utils"
 import { SECTION_DOC_LINKS, docHref } from "@/lib/help-links"
 import { seriesUntil, type StoppableSeries } from "@/lib/registration-series-copy"
+import { useRhythm } from "@/components/public/useRhythm"
 import { seriesHoursText, seriesStoppedText, seriesTitleText } from "@/lib/series-texts"
 
 /**
@@ -32,6 +33,7 @@ const byId = (id: string) => () => document.getElementById(id)
 
 export default function LinkNotWorking({ token, message, loadFailed = false, stoppable }: { token: string; message: string | null; loadFailed?: boolean; stoppable: StoppableSeries[] }) {
   const t = useTranslations("series")
+  const rhythm = useRhythm()
   const tLink = useTranslations("linkRequest.notWorking")
   const locale = useLocale()
   // The tab opened as « Mes inscriptions » (the route's layout).
@@ -86,7 +88,7 @@ export default function LinkNotWorking({ token, message, loadFailed = false, sto
           {activities.map((s) => (
             <article key={s.id} id={activityId(s.id)} aria-labelledby={activityTitleId(s.id)} className="mt-6 border-t border-gray-200 pt-4 space-y-3 text-left">
               <div>
-                <h2 id={activityTitleId(s.id)} tabIndex={-1} className="font-medium text-gray-900 text-sm focus:outline-none">{seriesTitleText(s.pattern, s.roleName, t)}<span className="sr-only">, {seriesHoursText(s, t)}</span></h2>
+                <h2 id={activityTitleId(s.id)} tabIndex={-1} className="font-medium text-gray-900 text-sm focus:outline-none">{seriesTitleText(s.pattern, s.roleName, t, rhythm)}<span className="sr-only">, {seriesHoursText(s, t)}</span></h2>
                 <p className="text-xs text-gray-700 mt-0.5">{t("until", { hours: fmtRange(s.startTime, s.endTime), day: seriesUntil(s.untilDay) })}</p>
               </div>
               <SeriesStop

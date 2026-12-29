@@ -8,6 +8,7 @@ import { useState } from "react"
 import type { CancelContact } from "@/lib/cancel-deadline"
 import type { StoppableSeries } from "@/lib/registration-series-copy"
 import { seriesSlotText, seriesStopLabelText } from "@/lib/series-texts"
+import { useRhythm } from "@/components/public/useRhythm"
 import { requireTokenPath } from "@/lib/token-path"
 
 /**
@@ -44,7 +45,7 @@ export default function SeriesStop({ token, series, open, onOpen, onKeep, onStop
   const tWithdraw = useTranslations("withdrawal")
   const [stopping, setStopping] = useState(false)
   const [stopError, setStopError] = useState("")
-  const stopLabel = seriesStopLabelText(series.pattern, t)
+  const stopLabel = seriesStopLabelText(series.pattern, t, useRhythm())
   const id = series.id
 
   async function stop() {

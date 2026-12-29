@@ -4,7 +4,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useTranslations } from "next-intl"
-import { seriesRhythm, seriesUntil } from "@/lib/registration-series-copy"
+import { useRhythm } from "@/components/public/useRhythm"
+import { seriesUntil } from "@/lib/registration-series-copy"
 import type { SignupSeriesChoice } from "@/lib/public-series-offer"
 
 /**
@@ -21,6 +22,7 @@ export default function SignupSeriesOption({ choices, confirmByEmail = false, ch
   onChange: (key: string, on: boolean) => void
 }) {
   const t = useTranslations("signupForm.series")
+  const rhythm = useRhythm()
   if (choices.length === 0) return null
   const boxes = choices.map((c) => {
     const id = `reg-series-${c.key.replace(/[^A-Za-z0-9_-]/g, "-")}`
@@ -36,7 +38,7 @@ export default function SignupSeriesOption({ choices, confirmByEmail = false, ch
             className="mt-0.5 h-4 w-4 rounded border-gray-500 text-blue-600"
           />
           <span className="text-sm text-gray-700">
-            {t("action", { rhythm: seriesRhythm(c.offer) })}
+            {t("action", { rhythm: rhythm(c.offer) })}
             <span className="text-gray-600"> {t("slot", { role: c.slot.roleName, start: c.slot.startTime, end: c.slot.endTime })}</span>
           </span>
         </label>

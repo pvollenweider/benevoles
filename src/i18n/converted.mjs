@@ -66,6 +66,7 @@ export const CONVERTED_FILES = [
   "src/lib/frise-keyboard.ts",
   "src/lib/absence-texts.ts",
   "src/lib/signup-absence-texts.ts",
+  "src/lib/rhythm-texts.ts",
   "src/lib/notifications/templates/absence.ts",
   "src/lib/notifications/templates/targeted-message.ts",
   "src/lib/notifications/templates/availability.ts",
