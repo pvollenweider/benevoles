@@ -11,7 +11,8 @@ vi.mock("next/navigation", () => ({
 }))
 
 import EventPageClient, { type EventData } from "@/app/[eventSlug]/EventPageClient"
-import { INVALID_LINK_STEPS, LINK_REQUEST_RESPONSE, LOST_LINK_INTRO } from "@/lib/personal-link"
+import { LINK_REQUEST_RESPONSE } from "@/lib/personal-link"
+import frLinkRequest from "../../../messages/fr/link-request.json"
 
 // « J'ai perdu mon lien personnel » on the event page (#1097): the request of the « Ce lien ne
 // fonctionne pas » page, for a visitor without a session; the neutral answer only, no link.
@@ -36,8 +37,8 @@ describe("EventPageClient — lost link (#1097)", () => {
     const details = summary()!.closest("details")!
     expect(details).not.toHaveAttribute("open")
     expect(summary()!.closest("summary")).toBeInTheDocument()
-    expect(details).toHaveTextContent(LOST_LINK_INTRO)
-    expect(details).not.toHaveTextContent(INVALID_LINK_STEPS[0])
+    expect(details).toHaveTextContent(frLinkRequest.intro)
+    expect(details).not.toHaveTextContent(frLinkRequest.steps.cut)
     expect(screen.getByRole("link", { name: /En savoir plus sur le lien personnel perdu/, hidden: true }))
       .toHaveAttribute("href", "/doc/lien-personnel#je-n-ai-plus-le-lien-vers-mes-inscriptions")
   })

@@ -402,6 +402,8 @@ test("a cancelled registration's link stops the regular activity, and shows noth
   await page.goto("/my/cancelled-link")
 
   await expect(page.getByRole("heading", { level: 1, name: "Ce lien ne fonctionne pas" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Recevoir un nouveau lien" })).toBeVisible()
+  await expect(page.getByRole("link", { name: /^En savoir plus sur ton lien personnel/ })).toBeVisible()
   await expect(page.getByRole("heading", { level: 2, name: /^Chaque mardi · Caisse ?, de 17h à 20h$/ })).toBeVisible()
   const stop = page.getByRole("button", { name: "Ne plus venir chaque mardi (Caisse, de 17h à 20h)" })
   await stop.focus()

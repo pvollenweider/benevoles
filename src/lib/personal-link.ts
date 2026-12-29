@@ -24,7 +24,8 @@ export function lastLinkEmailLabel(at: string | Date | null | undefined, timeZon
  * Same answer whether the address is known or not: the page never confirms who is registered.
  * Nor does it claim an email left: a request over the per-volunteer throttle (LINK_REQUEST_LIMIT)
  * or the per-address cap (src/lib/notifications/send-limits.ts) sends nothing, silently. The
- * personal link is not replaced by a request, so the last one received keeps working.
+ * personal link is not replaced by a request, so the last one received keeps working. The form says
+ * the same sentence from the catalogue (a test compares them; the event page must not load that file here).
  */
 export const LINK_REQUEST_RESPONSE =
   "Demande enregistrée. Si une inscription existe à cette adresse, tu recevras un email avec ton lien personnel pour toutes tes inscriptions auprès de cette association. Rien reçu ? Regarde dans tes indésirables. Le dernier lien reçu reste valable. Après plusieurs demandes, attends une heure avant de redemander."
@@ -59,32 +60,9 @@ export const LINK_RESENT_RESPONSE =
 export const LINK_THROTTLED_RESPONSE =
   "Un email avec ton lien est déjà parti il y a peu. Vérifie ta boîte de réception et les courriers indésirables, puis réessaie dans une heure."
 
-/** Why a link can stop working, and what to do. */
-export const INVALID_LINK_STEPS: readonly string[] = [
-  "Le lien a peut-être été coupé par la messagerie : ouvre-le depuis l'email plutôt que de le recopier.",
-  "Si toutes tes inscriptions à cet événement ont été annulées, le lien ne mène plus nulle part.",
-  "Tu peux recevoir un nouveau lien : indique l'adresse email utilisée pour t'inscrire dans le formulaire ci-dessous.",
-] as const
-
 /** Requests per address and per hour; the same throttle as the re-send from the sign-up form. */
 export const LINK_REQUEST_LIMIT = 3
 export const LINK_REQUEST_WINDOW_MS = 60 * 60 * 1000
-
-/**
- * « J'ai perdu mon lien » on the event page (#1097): the same request as on the « Ce lien ne
- * fonctionne pas » page (same route, same limits, same answer whether the address is known or
- * not), for a volunteer who has no link at all. Never returns a link on screen (#285).
- */
-export const LOST_LINK_INTRO =
-  "Si une inscription existe à cette adresse, ton lien personnel pour toutes tes inscriptions auprès de cette association t'est envoyé par email."
-
-/** The request form's button: a fresh copy on the « Ce lien ne fonctionne pas » page, the link itself when lost. */
-export const LINK_REQUEST_SUBMIT = {
-  invalid: "Recevoir un nouveau lien",
-  lost: "Recevoir mon lien par email",
-} as const
-
-export type LinkRequestVariant = keyof typeof LINK_REQUEST_SUBMIT
 
 /** The guide pages behind these texts (content/guide/lien-personnel.md, checked by its test). */
 export const PERSONAL_LINK_DOC_LINKS = {

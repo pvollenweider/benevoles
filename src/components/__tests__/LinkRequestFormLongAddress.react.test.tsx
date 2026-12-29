@@ -6,7 +6,7 @@
 
 import { describe, it, expect, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, cleanup } from "@testing-library/react"
+import { render, screen, fireEvent, cleanup } from "@/i18n/testing-render"
 import LinkRequestForm from "../LinkRequestForm"
 
 afterEach(cleanup)

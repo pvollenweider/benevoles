@@ -4,11 +4,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import Link from "next/link"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { useLayoutEffect, useState } from "react"
 import DocMoreLink from "@/components/DocMoreLink"
 import LinkRequestForm from "@/components/LinkRequestForm"
 import SeriesStop, { seriesStopKeepId, seriesStopTriggerId, type StopResult } from "@/components/public/SeriesStop"
+import { frenchLang } from "@/i18n/locales"
 import { announce } from "@/lib/announce"
 import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/focus-return"
 import { fmtRange } from "@/lib/gantt-utils"
@@ -19,7 +20,8 @@ import { seriesHoursText, seriesStoppedText, seriesTitleText } from "@/lib/serie
 /**
  * « Ce lien ne fonctionne pas » on the personal page: why, and how to get a new link. The link of a
  * cancelled registration also shows the regular activities it may still stop (#1921), and nothing
- * else of the person: `stoppable`, empty for every other link.
+ * else of the person: `stoppable`, empty for every other link. `message` is the server's reason, in
+ * French; null for the page's own.
  */
 
 const TITLE_ID = "link-not-working-title"
@@ -27,8 +29,10 @@ const activityId = (id: string) => `stoppable-${id}`
 const activityTitleId = (id: string) => `stoppable-title-${id}`
 const byId = (id: string) => () => document.getElementById(id)
 
-export default function LinkNotWorking({ token, message, stoppable }: { token: string; message: string; stoppable: StoppableSeries[] }) {
+export default function LinkNotWorking({ token, message, stoppable }: { token: string; message: string | null; stoppable: StoppableSeries[] }) {
   const t = useTranslations("series")
+  const tLink = useTranslations("linkRequest.notWorking")
+  const locale = useLocale()
   const [activities, setActivities] = useState(stoppable)
   const [openFor, setOpenFor] = useState<string | null>(null)
   const [stopped, setStopped] = useState("")
@@ -72,10 +76,10 @@ export default function LinkNotWorking({ token, message, stoppable }: { token: s
       <p role="status" className="sr-only">{status}</p>
       <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-10 wrap-anywhere">
         <div className="max-w-md w-full bg-white rounded-2xl border border-gray-200 p-8 text-center">
-          <h1 id={TITLE_ID} tabIndex={-1} className="text-lg font-semibold text-gray-900 mb-2 focus:outline-none">Ce lien ne fonctionne pas</h1>
-          <p className="text-sm text-gray-700 mb-4">{message}</p>
+          <h1 id={TITLE_ID} tabIndex={-1} className="text-lg font-semibold text-gray-900 mb-2 focus:outline-none">{tLink("title")}</h1>
+          <p lang={message === null ? undefined : frenchLang(locale)} className="text-sm text-gray-700 mb-4">{message ?? tLink("invalid")}</p>
           <LinkRequestForm />
-          <p className="mt-4 text-sm"><DocMoreLink href={docHref(SECTION_DOC_LINKS.benevole.brokenLink)} about="ton lien personnel" /></p>
+          <p className="mt-4 text-sm"><DocMoreLink href={docHref(SECTION_DOC_LINKS.benevole.brokenLink)}>{tLink.rich("guide", { hidden: (chunks) => <span className="sr-only">{chunks}</span> })}</DocMoreLink></p>
           {activities.map((s) => (
             <article key={s.id} id={activityId(s.id)} aria-labelledby={activityTitleId(s.id)} className="mt-6 border-t border-gray-200 pt-4 space-y-3 text-left">
               <div>
@@ -90,7 +94,7 @@ export default function LinkNotWorking({ token, message, stoppable }: { token: s
           ))}
           {/* Voiced by the status region above; shown here for everyone else. */}
           {stopped && <p className="mt-6 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-left text-sm text-gray-900">{stopped}</p>}
-          <Link href="/" className="inline-block mt-6 text-blue-700 text-sm underline underline-offset-2">Retour à l&apos;accueil</Link>
+          <Link href="/" className="inline-block mt-6 text-blue-700 text-sm underline underline-offset-2">{tLink("home")}</Link>
         </div>
       </main>
     </>

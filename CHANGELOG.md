@@ -53,6 +53,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Catalogue de textes, toutes mes inscriptions** (#648) : la page qui réunit les inscriptions d'une personne dans une association prend ses propres textes dans le catalogue, sans un mot changé. <!-- interne -->
 - **Catalogue de textes, tes absences** (#648) : indiquer, changer ou terminer une absence prend ses textes dans le catalogue, sans un mot changé. <!-- interne -->
 - **Catalogue de textes, « Mon calendrier »** (#648) : la carte pour retrouver ses créneaux dans son agenda prend ses textes dans le catalogue, sans un mot changé. <!-- interne -->
+- **Catalogue de textes, lien perdu** (#648) : la demande d'un nouveau lien et la page « Ce lien ne fonctionne pas » prennent leurs textes dans le catalogue, sans un mot changé. <!-- interne -->
 - **Index de la base de données** : la fiche, l'export, la fusion et l'effacement d'un membre, ainsi que la suppression d'un créneau, ne relisent plus des tables entières (six index ajoutés). Six index en double sont retirés. <!-- interne -->
 
 ### Corrigé

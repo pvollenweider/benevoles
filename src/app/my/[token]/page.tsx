@@ -597,7 +597,7 @@ export default function MyRegistrationPage() {
 
   if (orgUnavailable) return <OrgUnavailableNotice audience="volunteer" contact={orgUnavailable.contact} focusHeading={orgUnavailable.afterLoad} />
 
-  if (error || !data) return <LinkNotWorking token={token} message={error ?? "Ce lien est invalide ou a déjà été annulé."} stoppable={stoppable} />
+  if (error || !data) return <LinkNotWorking token={token} message={error} stoppable={stoppable} />
 
   // « Avant ta mission » (#560): the next confirmed shift not over yet, read on the visitor's clock.
   const next = nextConfirmedRegistration(data.registrations, new Date(), data.timeZone ?? APP_TIME_ZONE)

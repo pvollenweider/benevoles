@@ -42,12 +42,15 @@ export default async function OrgPersonalPageRoute({ params }: { params: Promise
   if (loaded.state === "unavailable") return <OrgUnavailableNotice audience="volunteer" contact={loaded.contact} />
   if (loaded.state === "invalid") {
     const t = await getTranslations("orgPage.invalid")
+    const { linkRequest } = await getMessages()
     return (
       <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-8">
         <div className="max-w-md w-full bg-white rounded-2xl border border-gray-200 p-8 text-center">
           <h1 className="text-lg font-semibold text-gray-900 mb-2">{t("title")}</h1>
           <p className="text-sm text-gray-700 mb-4">{t("text")}</p>
-          <LinkRequestForm variant="lost" />
+          <NextIntlClientProvider locale={await getLocale()} messages={{ linkRequest }}>
+            <LinkRequestForm variant="lost" />
+          </NextIntlClientProvider>
           <Link href="/" className="inline-block mt-6 text-blue-700 text-sm underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
             {t("home")}
           </Link>

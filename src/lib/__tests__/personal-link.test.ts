@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest"
-import { INVALID_LINK_STEPS, lastLinkEmailLabel, LINK_REQUEST_LIMIT, LINK_REQUEST_RESPONSE, LINK_REQUEST_SUBMIT, LINK_RESENT_RESPONSE, LOST_LINK_INTRO, PERSONAL_LINK_DOC_LINKS, PERSONAL_LINK_NOTICE, showsLostLinkEntry } from "../personal-link"
+import { lastLinkEmailLabel, LINK_REQUEST_LIMIT, LINK_REQUEST_RESPONSE, LINK_RESENT_RESPONSE, PERSONAL_LINK_DOC_LINKS, PERSONAL_LINK_NOTICE, showsLostLinkEntry } from "../personal-link"
+import frLinkRequest from "../../../messages/fr/link-request.json"
 import { readDocUnits } from "../doc-units"
 import { renderDocUnit } from "../public-content"
 
@@ -14,7 +15,6 @@ describe("personal link copy", () => {
   it("never confirms whether an address is registered, and says the link is private", () => {
     expect(LINK_REQUEST_RESPONSE).toMatch(/^Demande enregistrée\. Si une inscription existe/)
     expect(PERSONAL_LINK_NOTICE).toBe("Ce lien personnel permet de voir, modifier et annuler tes inscriptions.")
-    expect(INVALID_LINK_STEPS).toHaveLength(3)
     expect(LINK_REQUEST_LIMIT).toBe(3)
   })
 })
@@ -41,9 +41,9 @@ describe("lost link entry", () => {
   })
 
   it("promises nothing about the address and names no gender (#582)", () => {
-    expect(LOST_LINK_INTRO).toMatch(/^Si une inscription existe à cette adresse/)
-    for (const text of [LOST_LINK_INTRO, LINK_REQUEST_SUBMIT.lost]) expect(text).not.toMatch(/·|\(e\)/)
-    expect(LINK_REQUEST_SUBMIT.invalid).toBe("Recevoir un nouveau lien")
+    expect(frLinkRequest.intro).toMatch(/^Si une inscription existe à cette adresse/)
+    for (const text of [frLinkRequest.submit.lost]) expect(text).not.toMatch(/·|\(e\)/)
+    expect(frLinkRequest.submit.invalid).toBe("Recevoir un nouveau lien")
   })
 
   it.each(Object.entries(PERSONAL_LINK_DOC_LINKS))("%s opens an existing page and heading of content/guide/", (_name, href) => {

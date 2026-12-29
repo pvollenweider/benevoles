@@ -18,8 +18,8 @@ export const metadata: Metadata = {
   appleWebApp: { title: "Mes inscriptions" },
 }
 
-/** Not converted yet: only the texts of the fields shared with the sign-up form, of the calendar card, of a withdrawal and of the series of dates (#648). */
+/** Not converted yet: only the texts of a link that does not work, of the fields shared with the sign-up form, of the calendar card, of a withdrawal and of the series of dates (#648). */
 export default async function MyRegistrationsLayout({ children }: { children: React.ReactNode }) {
-  const { calendar, series, signupFields, withdrawal } = await getMessages()
-  return <NextIntlClientProvider locale={await getLocale()} messages={{ calendar, series, signupFields, withdrawal }}>{children}</NextIntlClientProvider>
+  const { calendar, linkRequest, series, signupFields, withdrawal } = await getMessages()
+  return <NextIntlClientProvider locale={await getLocale()} messages={{ calendar, linkRequest, series, signupFields, withdrawal }}>{children}</NextIntlClientProvider>
 }
