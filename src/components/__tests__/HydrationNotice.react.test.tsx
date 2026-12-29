@@ -9,26 +9,30 @@ import { cleanup, render, screen } from "@testing-library/react"
 import HydrationNotice from "@/components/HydrationNotice"
 import { FooterSiteProvider } from "@/components/OrgPageFooter"
 import SignupForm from "@/components/public/signup/SignupForm"
-import { HYDRATION_NOTICE_DOC_HREF, HYDRATION_NOTICE_DOC_LABEL, HYDRATION_NOTICE_LEAD, hydrationNoticeId, hydrationNoticeText } from "@/lib/hydration-notice"
+import { HYDRATION_NOTICE_DOC_HREF, SIGNUP_NOT_STARTED, hydrationNoticeId } from "@/lib/hydration-notice"
+import fr from "../../../messages/fr/event-page.json"
 import { loadDocUnits } from "@/lib/doc-units"
+
+/** The volunteer's, from the catalogue (#648). */
+const onEvent = fr.notStarted
 
 afterEach(() => cleanup())
 
 describe("HydrationNotice (#1343)", () => {
   it("is in the server HTML, as a status hidden by its class", () => {
-    const html = renderToString(<HydrationNotice kind="signup" id="n" />)
+    const html = renderToString(<HydrationNotice texts={SIGNUP_NOT_STARTED} id="n" />)
     expect(html).toContain('role="status" class="hydration-notice')
-    expect(html).toContain(HYDRATION_NOTICE_LEAD.replaceAll("'", "&#x27;"))
+    expect(html).toContain(SIGNUP_NOT_STARTED.lead.replaceAll("'", "&#x27;"))
     // With scripts turned off, the rule in <noscript> shows it at once.
     expect(html).toMatch(/<noscript><style>\.hydration-notice\{[^}]*visibility:visible/)
   })
 
   // The button's description is the text alone; the link, a plain <a> that needs no script, comes after it.
   it("links to the documentation page of that name, outside the described text", () => {
-    const html = renderToString(<HydrationNotice kind="signup" id="n" />)
+    const html = renderToString(<HydrationNotice texts={SIGNUP_NOT_STARTED} id="n" />)
     expect(html).toMatch(/<span id="n">.*<\/span> <a href="\/doc\/navigateurs-compatibles"[^>]*>Navigateurs compatibles<\/a>/)
     const unit = loadDocUnits().find((u) => `/doc/${u.slug}` === HYDRATION_NOTICE_DOC_HREF)
-    expect(unit?.title).toBe(HYDRATION_NOTICE_DOC_LABEL)
+    for (const texts of [SIGNUP_NOT_STARTED, onEvent]) expect(texts.guide).toBe(unit?.title)
     expect(unit?.roles).toEqual(["admin", "benevole"])
   })
 
@@ -36,23 +40,23 @@ describe("HydrationNotice (#1343)", () => {
   it("links to the site's address in the server HTML of an organisation's page", () => {
     const html = renderToString(
       <FooterSiteProvider site={{ apexBase: "https://www.benevol.app", name: "benevol.app", hosted: true }}>
-        <HydrationNotice kind="event" id="n" />
+        <HydrationNotice texts={onEvent} id="n" />
       </FooterSiteProvider>,
     )
     expect(html).toContain('href="https://www.benevol.app/doc/navigateurs-compatibles"')
   })
 
   it("is gone once the page has started", () => {
-    render(<HydrationNotice kind="event" id="n" />)
+    render(<HydrationNotice texts={onEvent} id="n" />)
     expect(screen.queryByRole("status")).not.toBeInTheDocument()
   })
 
   it("speaks to the organiser in « vous » and to the volunteer in « tu »", () => {
-    expect(hydrationNoticeText("signup")).toContain("votre navigateur")
-    expect(hydrationNoticeText("signup")).not.toMatch(/\b(tu|ton)\b/i)
-    expect(hydrationNoticeText("event")).toContain("ton navigateur")
-    expect(hydrationNoticeText("event")).toContain("demande à l'équipe de t'inscrire")
-    for (const kind of ["signup", "event"] as const) expect(hydrationNoticeText(kind)).not.toMatch(/javascript/i)
+    expect(SIGNUP_NOT_STARTED.text).toContain("votre navigateur")
+    expect(SIGNUP_NOT_STARTED.text).not.toMatch(/\b(tu|ton)\b/i)
+    expect(onEvent.text).toContain("ton navigateur")
+    expect(onEvent.text).toContain("demande à l'équipe de t'inscrire")
+    for (const { text } of [SIGNUP_NOT_STARTED, onEvent]) expect(text).not.toMatch(/javascript/i)
   })
 
   it("gives the control its description only until the page has started", () => {
@@ -87,7 +91,7 @@ describe("SignupForm before the page has started (#1343)", () => {
 
   it("drops the notice and the description once started", () => {
     render(form)
-    expect(screen.queryByText(HYDRATION_NOTICE_LEAD)).not.toBeInTheDocument()
+    expect(screen.queryByText(SIGNUP_NOT_STARTED.lead)).not.toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Créer mon espace" })).not.toHaveAttribute("aria-describedby")
   })
 

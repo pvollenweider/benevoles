@@ -9,7 +9,7 @@ import { useSubmit } from "@/lib/use-submit"
 import FormStatus from "@/components/FormStatus"
 import HydrationNotice from "@/components/HydrationNotice"
 import { useHydrated } from "@/lib/use-hydrated"
-import { hydrationNoticeId } from "@/lib/hydration-notice"
+import { SIGNUP_NOT_STARTED, hydrationNoticeId } from "@/lib/hydration-notice"
 import { DESCRIPTION_LONG_MESSAGE, DESCRIPTION_SHORT_MESSAGE, SIGNUP_ACCEPTED_MESSAGE, SIGNUP_DESCRIPTION_MAX, SIGNUP_DESCRIPTION_MIN } from "@/lib/signup"
 import { cleanSourceDetail, SIGNUP_SOURCE_DETAIL_MAX, SIGNUP_SOURCES, SOURCE_DETAIL_LONG_MESSAGE } from "@/lib/signup-source"
 import { looksLikeEmail } from "@/lib/email-format"
@@ -94,7 +94,7 @@ export default function SignupForm({ open, closedMessage = "Les inscriptions son
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
       {/* Before the first field (#1343): met before the effort of filling the form is spent. */}
-      <HydrationNotice kind="signup" id={`${id}-not-started`} />
+      <HydrationNotice texts={SIGNUP_NOT_STARTED} id={`${id}-not-started`} />
       <p className="text-sm text-gray-700 dark:text-gray-300">Tous les champs sont obligatoires, sauf ceux marqués « facultatif ».</p>
       <div>
         <label htmlFor={`${id}-org`} className={labelClass}>Nom de l&apos;association</label>

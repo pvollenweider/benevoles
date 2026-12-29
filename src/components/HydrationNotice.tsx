@@ -5,7 +5,7 @@
 
 import { useApexHref } from "@/components/OrgPageFooter"
 import { useHydrated } from "@/lib/use-hydrated"
-import { HYDRATION_NOTICE_DOC_HREF, HYDRATION_NOTICE_DOC_LABEL, HYDRATION_NOTICE_LEAD, hydrationNoticeText, type HydrationNoticeKind } from "@/lib/hydration-notice"
+import { HYDRATION_NOTICE_DOC_HREF, type HydrationNoticeTexts } from "@/lib/hydration-notice"
 
 /**
  * « This page did not start » (#1343). On a browser too old for the site's scripts, nothing
@@ -20,7 +20,7 @@ import { HYDRATION_NOTICE_DOC_HREF, HYDRATION_NOTICE_DOC_LABEL, HYDRATION_NOTICE
  * not end with the link's words. The link to the documentation is a plain <a>: it must work on a
  * page whose scripts never started.
  */
-export default function HydrationNotice({ kind, id, className = "" }: { kind: HydrationNoticeKind; id: string; className?: string }) {
+export default function HydrationNotice({ texts, id, className = "" }: { texts: HydrationNoticeTexts; id: string; className?: string }) {
   const hydrated = useHydrated()
   const docHref = useApexHref(HYDRATION_NOTICE_DOC_HREF)
   if (hydrated) return null
@@ -29,8 +29,8 @@ export default function HydrationNotice({ kind, id, className = "" }: { kind: Hy
       <noscript><style>{".hydration-notice{animation:none;visibility:visible;max-height:none}"}</style></noscript>
       <div role="status" className={`hydration-notice ${className}`}>
         <p className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-left text-sm text-amber-950 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
-          <span id={id}><strong className="font-semibold">{HYDRATION_NOTICE_LEAD}</strong> {hydrationNoticeText(kind)}</span>{" "}
-          <a href={docHref} className="text-amber-950 underline underline-offset-2 dark:text-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400">{HYDRATION_NOTICE_DOC_LABEL}</a>
+          <span id={id}><strong className="font-semibold">{texts.lead}</strong> {texts.text}</span>{" "}
+          <a href={docHref} className="text-amber-950 underline underline-offset-2 dark:text-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400">{texts.guide}</a>
         </p>
       </div>
     </>
