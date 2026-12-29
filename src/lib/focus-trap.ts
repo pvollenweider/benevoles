@@ -8,7 +8,7 @@ import { canTakeFocus } from "./focus-return"
  * Pure DOM reads, no listener: `ModalShell` owns the keydown handler.
  */
 
-const CANDIDATES = 'a[href], button, input, select, textarea, summary, [tabindex]'
+const CANDIDATES = 'a[href], button, input, select, textarea, summary, iframe, [tabindex]'
 
 /**
  * Elements Tab reaches inside `root`, in document order: natively focusable or with a `tabindex`

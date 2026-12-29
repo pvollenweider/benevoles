@@ -254,3 +254,44 @@ describe("ModalShell backdrop (#1805)", () => {
     expect(onClose).not.toHaveBeenCalled()
   })
 })
+
+describe("ModalShell ending with a frame (an email preview)", () => {
+  afterEach(cleanup)
+  const show = () => {
+    render(<><button>Derrière</button><ModalShell title="Aperçu" onClose={() => {}}><iframe title="Email" /></ModalShell></>)
+    return { behind: screen.getByText("Derrière"), frame: screen.getByTitle("Email"), dialog: screen.getByRole("dialog") }
+  }
+
+  it("brings back the focus that Tab moves from the frame to the page behind", () => {
+    const { behind, frame, dialog } = show()
+    frame.focus()
+    fireEvent(window, new Event("blur"))
+    behind.focus()
+    expect(dialog).toContainElement(document.activeElement as HTMLElement)
+    expect(frame).not.toHaveFocus()
+  })
+
+  it("lets a second dialog opened meanwhile take the focus", () => {
+    const { frame } = show()
+    frame.focus()
+    fireEvent(window, new Event("blur"))
+    render(<ModalShell title="Seconde" onClose={() => {}}><p>Texte</p></ModalShell>)
+    expect(screen.getByRole("dialog", { name: "Seconde" })).toContainElement(document.activeElement as HTMLElement)
+  })
+
+  it("forgets the frame after a click elsewhere in the page", () => {
+    const { behind, frame } = show()
+    frame.focus()
+    fireEvent(window, new Event("blur"))
+    fireEvent.pointerDown(document.body)
+    behind.focus()
+    expect(behind).toHaveFocus()
+  })
+
+  it("catches nothing else: focus moved behind by the page itself stays", () => {
+    const { behind } = show()
+    fireEvent(window, new Event("blur"))
+    behind.focus()
+    expect(behind).toHaveFocus()
+  })
+})

@@ -130,7 +130,6 @@ export default function ModalShell({
     measureEmbedBand()
     const preferred = initialFocusRef?.current
     const target = canTakeFocus(preferred) ? preferred : tabbables(el)[0]
-    target?.focus()
 
     const below = openDialogs[openDialogs.length - 1]
     if (below && !below.contains(el) && !below.hasAttribute("inert")) {
@@ -138,6 +137,8 @@ export default function ModalShell({
       madeInert.current = below
     }
     openDialogs.push(el)
+    // Once this dialog is the topmost one: the one below no longer brings a focus back to itself.
+    target?.focus()
 
     function onKeyDown(e: KeyboardEvent) {
       // Only the topmost dialog handles keys: two open dialogs would otherwise fight over focus
@@ -157,9 +158,32 @@ export default function ModalShell({
       next?.focus()
     }
 
+    // Keys pressed inside a frame (an email preview) never reach this page, so Tab leaves a frame
+    // that ends the dialog for the page behind it: bring that focus back to the start. The window
+    // loses the focus when a frame takes it. Only then, so that nothing else is caught.
+    let inFrame = false
+    function onWindowBlur() {
+      inFrame = document.activeElement instanceof HTMLIFrameElement && !!el?.contains(document.activeElement)
+    }
+    function onPointerDown() {
+      inFrame = false
+    }
+    function onFocusIn(e: FocusEvent) {
+      const left = inFrame
+      inFrame = false
+      if (!left || !el || openDialogs[openDialogs.length - 1] !== el || el.contains(e.target as Node)) return
+      tabbables(el)[0]?.focus()
+    }
+
     document.addEventListener("keydown", onKeyDown)
+    document.addEventListener("focusin", onFocusIn)
+    document.addEventListener("pointerdown", onPointerDown, true)
+    window.addEventListener("blur", onWindowBlur)
     return () => {
       document.removeEventListener("keydown", onKeyDown)
+      document.removeEventListener("focusin", onFocusIn)
+      document.removeEventListener("pointerdown", onPointerDown, true)
+      window.removeEventListener("blur", onWindowBlur)
       const i = openDialogs.lastIndexOf(el)
       if (i !== -1) openDialogs.splice(i, 1)
     }
