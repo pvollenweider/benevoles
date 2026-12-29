@@ -59,6 +59,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Catalogue de textes, « Avant ta mission »** (#648) : la carte et les infos pratiques d'un créneau prennent leurs textes dans le catalogue, sans un mot changé, sur « Mes inscriptions » et sur la page d'événement. <!-- interne -->
 - **Catalogue de textes, « Les mots de l'équipe »** (#648) : la carte prend ses textes dans le catalogue, sans un mot changé. <!-- interne -->
 - **Catalogue de textes, « Qui est inscrit »** (#648) : la carte de « Mes inscriptions » prend ses textes dans le catalogue, sans un mot changé. <!-- interne -->
+- **Catalogue de textes, « Échanger un créneau »** (#648) : la carte de « Mes inscriptions » prend ses textes dans le catalogue, sans un mot changé. <!-- interne -->
 - **Index de la base de données** : la fiche, l'export, la fusion et l'effacement d'un membre, ainsi que la suppression d'un créneau, ne relisent plus des tables entières (six index ajoutés). Six index en double sont retirés. <!-- interne -->
 
 ### Corrigé
