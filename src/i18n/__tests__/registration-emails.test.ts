@@ -19,10 +19,11 @@ const org = { organizationName: "Les Amis & Co", orgToken: "example" }
 const named = { organizationName: "Les Amis & Co" }
 const cases: [string, string, object][] = []
 const add = (kind: string, ...variants: object[]) => variants.forEach((v, i) => cases.push([`${kind} ${i}`, kind, { ...base, ...v }]))
-const absence = "Le mardi 14 juillet tombe pendant ton absence."
+const away = { fromDay: "2031-03-10", untilDay: "2031-03-20", days: ["2031-03-11", "2031-03-18"] }
+const absence = { held: [away], waiting: [], organizationName: "Les Amis & Co" }
 const cancel = "Tu peux annuler jusqu'au lundi."
-add("registration_confirmation", { shifts: [c()] }, { ...org, shifts: [c(info), c({ ...info2, ...night })], confirmationMessage: "Salut {prénom}, **{créneau}** {date} {heure}", cancelNotice: cancel, absenceNotice: absence }, { ...named, shifts: [c()], cancelNotice: cancel }, { shifts: [] })
-add("registration_requested", { shifts: [c()] }, { ...named, shifts: [c(), c(night)], absenceNotice: absence })
+add("registration_confirmation", { shifts: [c()] }, { ...org, shifts: [c(info), c({ ...info2, ...night })], confirmationMessage: "Salut {prénom}, **{créneau}** {date} {heure}", cancelNotice: cancel, absence }, { ...named, shifts: [c()], cancelNotice: cancel }, { shifts: [] })
+add("registration_requested", { shifts: [c()] }, { ...named, shifts: [c(), c(night)], absence })
 add("registration_refused", { shiftLabel: "Bar <x>" }, { ...named, shiftLabel: "Bar", note: " Désolé & merci " })
 add("registration_removed", { shifts: [s()], editToken: null }, { ...named, shifts: [s(), s(night)] }, { ...org, shifts: [s({ label: null })] }, { shifts: [], editToken: null })
 const item = (what: string, over = {}) => ({ what, when: "le 4 juillet à 10h", shift: s(over) })
@@ -35,7 +36,7 @@ add("shift_cancelled", { shiftLabel: "Bar & co", shiftDate: "14/07/2026" })
 add("registration_link_resend", {}, { editToken: null }, { notRecorded: { reason: "ce créneau en chevauche un autre" } }, { editToken: null, notRecorded: { reason: "ce créneau en chevauche un autre" } })
 add("signup_email_confirmation", { confirmUrl: "https://a.example/c", expiresAt: "lundi à 10:00", shifts: [c()] }, { confirmUrl: "https://a.example/c", expiresAt: "lundi à 10:00", shifts: [c({ waitlist: true }), c({ requiresApproval: true }), c(night)] })
 const wait = { shiftLabel: "Bar", shiftDate: "14 juillet", shiftStart: "10:00", shiftEnd: "12:00" }
-add("waitlist_confirmation", { ...wait, waitingPosition: 1 }, { ...named, ...wait, waitingPosition: 3, absenceNotice: absence })
+add("waitlist_confirmation", { ...wait, waitingPosition: 1 }, { ...named, ...wait, waitingPosition: 3, absence: { held: [], waiting: [away, { ...away, untilDay: "2031-03-10", days: ["2031-03-10"] }], organizationName: null } })
 
 const emailOf = (kind: string, data: object, locale?: string) => render({ kind, locale, recipient: { email: "a@example.org", name: "Julie" }, data } as never)
 const only = (kind: string, n = 0) => emailOf(kind, cases.find(([name]) => name === `${kind} ${n}`)![2])
@@ -46,7 +47,7 @@ describe("the registration emails in the pseudo-language", () => {
   beforeEach(() => vi.stubEnv("I18N_PSEUDO", "true"))
   /** What people wrote, sentences and dates prepared before the email is rendered, links, the site's name. */
   const KNOWN = [
-    absence, cancel, "ce créneau en chevauche un autre", "Inscription annulée", "Demande retirée", "le 4 juillet à 10h", "lundi à 10:00",
+    "lundi 10 mars 2031", "mardi 11 mars 2031", "mardi 18 mars 2031", "jeudi 20 mars 2031", cancel, "ce créneau en chevauche un autre", "Inscription annulée", "Demande retirée", "le 4 juillet à 10h", "lundi à 10:00",
     "Salut Julie<b>, **Bar · Soir** mardi 14 juillet 10:00", "Salut Julie<b>, Bar · Soir mardi 14 juillet 10:00", "Désolé & merci", "14 juillet",
     "Les Amis & Co", "Fête & Cie", "Max", "Bar · Soir", "Bar & co", "Bar <x>", "Bar", "Entrée B", "Léa", "Ana", "Bob", "Zoé", "Viens <tôt>", "Caisse", "benevol.app",
   ]

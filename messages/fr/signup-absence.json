@@ -1,0 +1,11 @@
+{
+  "day": "le {day}",
+  "span": "du {from} au {until}",
+  "oneDay": "du {from}",
+  "held": "{days} {count, plural, =1 {tombe} other {tombent}} pendant ton absence {span}.",
+  "waiting": "{days} (liste d''attente) {count, plural, =1 {tombe} other {tombent}} pendant ton absence {span}.",
+  "heldAdvice": "{facts} Si tu ne peux pas venir, retire-toi ou préviens {team}.",
+  "waitingAdvice": "{facts} Tant que ton absence dure, aucune place ne te sera proposée sur {count, plural, =1 {ce créneau} other {ces créneaux}}.",
+  "backEarlier": "Si tu reviens plus tôt, change les dates de ton absence dans la section «\u00a0Tes absences\u00a0» de ta page pour toutes tes inscriptions chez {organizationName}.",
+  "backEarlierUnnamed": "Si tu reviens plus tôt, change les dates de ton absence dans la section «\u00a0Tes absences\u00a0» de ta page pour toutes tes inscriptions auprès de cette association."
+}

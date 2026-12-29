@@ -83,17 +83,18 @@ describe("buildSignupNotifications", () => {
       registrations: [reg("r1", "s1", "active"), reg("r2", "s2", "requested"), reg("r3", "s3", "waiting", 1), reg("r4", "s4", "active")],
     }))
     expect(m.absenceFindMany).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ volunteerId: "vol-1" }) }))
-    const notice = (kind: string) => (out.find((p) => p.kind === kind)!.data as { absenceNotice?: string }).absenceNotice?.replace(/\u00a0/g, " ")
-    expect(notice("registration_confirmation")).toMatch(/^Le mardi 14 juillet 2026 tombe pendant ton absence du vendredi 10 juillet 2026 au lundi 20 juillet 2026\. Si tu ne peux pas venir/)
-    expect(notice("registration_requested")).toMatch(/^Le mardi 14 juillet 2026 tombe/)
-    expect(notice("waitlist_confirmation")).toMatch(/aucune place ne te sera proposée sur ce créneau/)
-    expect(notice("registration_confirmation")).not.toMatch(/25 juillet/)
+    const absence = (kind: string) => (out.find((p) => p.kind === kind)!.data as { absence?: unknown }).absence
+    const organizationName = input().event.organization.name
+    const hit = { fromDay: "2026-07-10", untilDay: "2026-07-20", days: ["2026-07-14"] }
+    expect(absence("registration_confirmation")).toEqual({ held: [hit], waiting: [], organizationName })
+    expect(absence("registration_requested")).toEqual({ held: [hit], waiting: [], organizationName })
+    expect(absence("waitlist_confirmation")).toEqual({ held: [], waiting: [hit], organizationName })
   })
 
   it("adds nothing when no date falls during an absence", async () => {
     m.absenceFindMany.mockResolvedValue([{ fromDay: new Date("2026-08-01T00:00:00Z"), untilDay: new Date("2026-08-10T00:00:00Z") }])
     const out = await buildSignupNotifications(input())
-    expect(out.find((p) => p.kind === "registration_confirmation")!.data).not.toHaveProperty("absenceNotice")
+    expect(out.find((p) => p.kind === "registration_confirmation")!.data).not.toHaveProperty("absence")
   })
 
   // #1191: shifts added where the volunteer already holds a place: confirmed by the grouped email.

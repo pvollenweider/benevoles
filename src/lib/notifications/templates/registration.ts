@@ -19,6 +19,8 @@ import { shiftInfoText, withReadBeforeOnce, type ShiftInfo } from "../../shift-i
 import { myPageUrl, docUrl, escapeHtml, shiftInfoHtml, btn, wrap, signature, type RenderedEmail } from "./shared"
 import { emailTexts, type Said } from "./texts"
 import { SECTION_DOC_LINKS } from "@/lib/help-links"
+import { signupAbsenceTexts } from "@/lib/signup-absence-texts"
+import type { SignupAbsence } from "@/lib/volunteer-absence-copy"
 
 /** « samedi 10 octobre » from the « 10/10/2026 » the senders format, for {date} mid-sentence; as given otherwise. */
 function spokenDay(date: string): string {
@@ -30,6 +32,19 @@ function spokenDay(date: string): string {
 
 // ── Inscription confirmée ────────────────────────────────────────────────────
 
+/** `absenceNotice`: the French sentence of an email queued before the reminder was written on delivery (#648). */
+export type AbsenceReminder = { absence?: SignupAbsence | null; absenceNotice?: string }
+
+/** The reminder in one paragraph, in the recipient's language; null when no day is concerned. */
+export function absenceReminder(d: AbsenceReminder, { say, own, team, locale }: ReturnType<typeof emailTexts>): Said | null {
+  if (d.absence) {
+    const { organizationName } = d.absence
+    const text = signupAbsenceTexts(d.absence, (key, values) => say(`signupAbsence.${key}`, values).text, locale, team(organizationName).text).join(" ")
+    return say("emails.absence", { notice: text })
+  }
+  return d.absenceNotice ? say("emails.absence", { notice: own(d.absenceNotice) }) : null
+}
+
 /** The reminder of a sign-up during an absence (#1923): text first, the colour only adds to it. `notice` is HTML. */
 export function absenceNoticeHtml(notice: string): string {
   return `<p style="background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:12px 14px;margin-top:1em;color:#78350f;font-size:0.9em">${notice}</p>`
@@ -38,7 +53,7 @@ export function absenceNoticeHtml(notice: string): string {
 const H2 = (hello: string) => `<h2 style="margin:0 0 0.25em">${hello}</h2>`
 
 export function renderConfirmation(p: NotificationPayload): RenderedEmail {
-  const { volunteerName, eventTitle, shifts, editToken, orgSlug, confirmationMessage, cancelNotice, orgToken, organizationName, absenceNotice } = p.data as {
+  const { volunteerName, eventTitle, shifts, editToken, orgSlug, confirmationMessage, cancelNotice, orgToken, organizationName } = p.data as {
     volunteerName: string
     eventTitle: string
     shifts: ({ label: string; date: string; startTime: string; endTime: string } & ShiftInfo)[]
@@ -51,9 +66,9 @@ export function renderConfirmation(p: NotificationPayload): RenderedEmail {
     orgToken?: string
     organizationName?: string
     /** Some dates fall during the person's absence (#1923). */
-    absenceNotice?: string
   }
-  const { locale, say, own, orgLink, shiftInfo } = emailTexts(p)
+  const texts = emailTexts(p)
+  const { locale, say, own, orgLink, shiftInfo } = texts
   const org = orgLink({ orgToken, orgSlug, organizationName })
   const editUrl = org?.url ?? myPageUrl(orgSlug, editToken)
   const firstName = volunteerName.split(" ")[0]
@@ -71,7 +86,7 @@ export function renderConfirmation(p: NotificationPayload): RenderedEmail {
   const event = { eventTitle: own(eventTitle) }
   const hello = say("emails.hello", { firstName })
   const lead = say("registrationEmails.confirmed.lead", event)
-  const absence = absenceNotice ? say("emails.absence", { notice: own(absenceNotice) }) : null
+  const absence = absenceReminder(p.data as AbsenceReminder, texts)
   const thanks = say("registrationEmails.confirmed.thanks")
 
   const text = [
@@ -126,16 +141,16 @@ export function renderRegistrationRequested(p: NotificationPayload): RenderedEma
     shifts: { label: string; date: string; startTime: string; endTime: string }[]
     editToken: string
     orgSlug?: string
-    absenceNotice?: string
     organizationName?: string
   }
-  const { locale, say, own } = emailTexts(p)
+  const texts = emailTexts(p)
+  const { locale, say, own } = texts
   const editUrl = myPageUrl(d.orgSlug, d.editToken)
   const sign = signature(d, say("registrationEmails.requested.thanks").text)
   const event = { eventTitle: own(d.eventTitle) }
   const hello = say("emails.hello", { firstName: d.volunteerName.split(" ")[0] })
   const lead = say("registrationEmails.requested.lead", { ...event, count: d.shifts.length })
-  const absence = d.absenceNotice ? say("emails.absence", { notice: own(d.absenceNotice) }) : null
+  const absence = absenceReminder(p.data as AbsenceReminder, texts)
   const held = say("registrationEmails.requested.held")
 
   const text = [

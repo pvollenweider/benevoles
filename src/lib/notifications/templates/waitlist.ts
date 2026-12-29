@@ -9,7 +9,7 @@ import type { NotificationPayload } from "../types"
 import { WAITLIST_OFFER_HOURS } from "../../waitlist-copy"
 import { clockTime } from "../../gantt-utils"
 import { escapeHtml, wrap, type RenderedEmail } from "./shared"
-import { absenceNoticeHtml } from "./registration"
+import { absenceNoticeHtml, absenceReminder, type AbsenceReminder } from "./registration"
 import { emailTexts } from "./texts"
 
 // ── Liste d'attente : confirmation ───────────────────────────────────────────
@@ -25,15 +25,15 @@ export function renderWaitlistConfirmation(p: NotificationPayload): RenderedEmai
     waitingPosition: number
     orgSlug?: string
     eventSlug?: string
-    /** The shift falls during the person's absence (#1923): no place is offered meanwhile. */
-    absenceNotice?: string
   }
-  const { locale, say, own } = emailTexts(p)
+  const texts = emailTexts(p)
+  const { locale, say, own } = texts
   const event = { eventTitle: own(d.eventTitle) }
   const hello = say("emails.hello", { firstName: d.volunteerName.split(" ")[0] })
   const hours = `${clockTime(d.shiftStart)}–${clockTime(d.shiftEnd)}`
   const position = say("registrationEmails.waitlisted.position", { position: { text: `${d.waitingPosition}`, html: `<strong>#${d.waitingPosition}</strong>` } })
-  const absence = d.absenceNotice ? say("emails.absence", { notice: own(d.absenceNotice) }) : null
+  // The shift falls during the person's absence (#1923): no place is offered meanwhile.
+  const absence = absenceReminder(p.data as AbsenceReminder, texts)
   const steps = (["notConfirmed", "order", "offer", "accept", "noAnswer"] as const).map((step) => say(`waitlistSteps.${step}`, { hours: WAITLIST_OFFER_HOURS }))
   const text = [
     hello.text,

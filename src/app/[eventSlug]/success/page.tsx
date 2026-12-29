@@ -21,9 +21,9 @@ export async function generateMetadata({ searchParams }: {
 
 export default async function SuccessPage() {
   // Only this page's texts reach the browser.
-  const { footer, push, signupSuccess, waitlistSteps } = await getMessages()
+  const { common, footer, push, signupAbsence, signupSuccess, waitlistSteps } = await getMessages()
   return (
-    <NextIntlClientProvider locale={await getLocale()} messages={{ footer, push, signupSuccess, waitlistSteps }}>
+    <NextIntlClientProvider locale={await getLocale()} messages={{ common, footer, push, signupAbsence, signupSuccess, waitlistSteps }}>
       <SuccessPageClient />
     </NextIntlClientProvider>
   )

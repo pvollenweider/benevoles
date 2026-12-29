@@ -19,7 +19,9 @@ import { showsPersonalLinkEmailNote, successBackLink, successHeading } from "@/l
 import DocMoreLink from "@/components/DocMoreLink"
 import { tokenOrNull, tokenPath } from "@/lib/token-path"
 import { readSignupSeriesOutcome } from "@/lib/registration-series-copy"
-import { ABSENCE_DOC_LINK } from "@/lib/volunteer-absence-copy"
+import { teamNameOf } from "@/lib/team-name"
+import { signupAbsenceTexts } from "@/lib/signup-absence-texts"
+import { ABSENCE_DOC_LINK, type SignupAbsence } from "@/lib/volunteer-absence-copy"
 
 type RegistrationData = {
   volunteer: { firstName: string; email: string }
@@ -27,7 +29,7 @@ type RegistrationData = {
   /** Sanitised by the server (#1864). */
   confirmationHtml: string | null
   /** Dates of theirs during an absence they declared (#1923); only behind their link. */
-  absenceNotice?: string[] | null
+  absence?: SignupAbsence | null
 }
 
 const WAITLIST_STEPS = ["notConfirmed", "order", "offer", "accept", "noAnswer"] as const
@@ -40,7 +42,10 @@ function SuccessContent() {
   const { footer, push } = useMessages()
   const format = useFormatter()
   // What the server or the association wrote, in French.
-  const french = frenchLang(useLocale())
+  const locale = useLocale()
+  const french = frenchLang(locale)
+  const tAbsence = useTranslations("signupAbsence")
+  const team = useTranslations("common")("team")
   const params = useSearchParams()
   const { eventSlug } = useParams<{ eventSlug: string }>()
   // Only a value shaped like a token is used: anything else is as if the address had none.
@@ -156,10 +161,10 @@ function SuccessContent() {
           {updatedLine && <p className="text-sm text-gray-700 mb-4">{updatedLine}</p>}
           {seriesLine && <p className="text-sm text-gray-700 mb-4">{seriesLine}</p>}
           {/* « Attention » before it: the reminder does not rest on the colour of its box (WCAG 1.4.1). */}
-          {regData?.absenceNotice && regData.absenceNotice.length > 0 && (
+          {regData?.absence && (
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900 text-left mb-4 space-y-2">
-              {regData.absenceNotice.map((text, i) => (
-                <p key={i}>{i === 0 && <strong>{t("absence.prefix")}</strong>}<span lang={french}>{text}</span></p>
+              {signupAbsenceTexts(regData.absence, (key, values) => tAbsence(key, values as never), locale, teamNameOf(regData.absence.organizationName, team)).map((text, i) => (
+                <p key={i}>{i === 0 && <strong>{t("absence.prefix")}</strong>}{text}</p>
               ))}
               <p><DocMoreLink href={ABSENCE_DOC_LINK}>{t.rich("absence.guide", { hidden })}</DocMoreLink></p>
             </div>
