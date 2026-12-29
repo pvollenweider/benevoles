@@ -109,14 +109,6 @@ export function digestSections(series: readonly DigestSeriesInput[]): DigestSect
   return sections.length > 0 ? sections : null
 }
 
-/** One date of the digest, in the person's words. */
-export function digestStateText(state: DigestState): string {
-  if (state === "place") return "place confirmée"
-  if (state === "waiting") return "en liste d'attente"
-  if (state === "request") return "demande envoyée, en attente de réponse"
-  return "pas encore ouverte, ajoutée dès qu'elle ouvre (place non garantie)"
-}
-
 /**
  * Whether a scheduled pass emails what it added (#1933): a predictable date given a place needs no
  * email (the person has her page, her calendar, and her reminder choice); a date refused or put on

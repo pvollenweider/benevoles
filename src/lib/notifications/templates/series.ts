@@ -4,9 +4,20 @@
 import type { NotificationPayload } from "../types"
 import { clockTime } from "../../gantt-utils"
 import { escapeHtml } from "@/lib/html-escape"
-import { SERIES_CALENDAR_HINT, seriesActionLabel, seriesDay, seriesReminderLine, seriesRhythm, seriesRecapState, seriesSlotHint, seriesStopLabel, seriesTitle, seriesUntil, type SeriesPattern } from "../../registration-series-copy"
+import { seriesDay, seriesRhythm, seriesTitle, seriesUntil, type SeriesPattern } from "../../registration-series-copy"
 import { btn, myPageUrl, wrap, type RenderedEmail } from "./shared"
-import { digestMonthName, digestStateText, type DigestLine, type DigestSection } from "../../series-digest"
+import { emailTexts, type Said } from "./texts"
+import { digestMonthName, type DigestLine, type DigestSection, type DigestState } from "../../series-digest"
+
+type Say = ReturnType<typeof emailTexts>["say"]
+
+const REASONS = ["full", "overlap", "role_limit", "workload", "minimum_age", "reserved", "assigned_only"] as const
+
+/** One date of the recap: « place confirmée », « pas de place : complet ». The page gives the same reasons. */
+function recapState(d: { outcome: string; reason: string | null }, say: Say): Said {
+  if (d.outcome === "refused") return say("seriesEmails.state.refused", { reason: say(`series.reason.${REASONS.find((r) => r === d.reason) ?? "other"}`) })
+  return say(`seriesEmails.state.${d.outcome === "waiting" || d.outcome === "requested" ? d.outcome : "registered"}`)
+}
 
 /**
  * Recap of one scheduled pass of a series (#1921): the dates it added or could not add, oldest
@@ -25,44 +36,46 @@ export function renderSeriesRecap(p: NotificationPayload): RenderedEmail {
     /** The series' first recap: say where to put the dates in a calendar. */
     calendarHint?: boolean
   }
-  const firstName = String(d.volunteerName ?? "").split(" ")[0]
-  const title = seriesTitle(d.pattern, d.roleName)
-  const hours = `${clockTime(d.startTime)}–${clockTime(d.endTime)}`
+  const { locale, say, own } = emailTexts(p)
+  const hello = say("emails.bonjour", { firstName: String(d.volunteerName ?? "").split(" ")[0] })
   const dates = [...d.dates].sort((a, b) => a.day.localeCompare(b.day))
-  const n = dates.length
-  const subject = `${title} : ${n} ${n === 1 ? "nouvelle date" : "nouvelles dates"} — ${d.eventTitle}`
+  const values = {
+    title: own(seriesTitle(d.pattern, d.roleName)), hours: `${clockTime(d.startTime)}–${clockTime(d.endTime)}`,
+    eventTitle: own(d.eventTitle), count: dates.length,
+  }
   const url = d.editToken ? myPageUrl(d.orgSlug, d.editToken) : null
-  const line = (x: RecapDate) => `${seriesDay(x.day)} : ${seriesRecapState(x)}`
-  const stop = `Pour ne plus venir, « ${seriesStopLabel(d.pattern)} » sur ta page.`
-  const reminder = d.reminder ? seriesReminderLine(d.reminder, d.eveUnavailable === true) : null
-  const calendar = d.calendarHint && url ? SERIES_CALENDAR_HINT : null
+  const lead = say("seriesEmails.recap.lead", values)
+  const lines = dates.map((x) => say("seriesEmails.line", { day: seriesDay(x.day), state: recapState(x, say) }))
+  const stop = say("seriesEmails.recap.stop", { stop: say("series.stop", { rhythm: seriesRhythm(d.pattern) }) })
+  const reminder = d.reminder ? say(`seriesEmails.reminder.${d.reminder === "eve" && d.eveUnavailable === true ? "eveUnavailable" : d.reminder}`) : null
+  const calendar = d.calendarHint && url ? say("seriesEmails.recap.calendar") : null
 
   const text = [
-    `Bonjour ${firstName},`,
+    hello.text,
     ``,
-    `${n === 1 ? "Une nouvelle date de ta série" : `${n} nouvelles dates de ta série`} « ${title} » (${hours}) pour ${d.eventTitle} :`,
+    lead.text,
     ``,
-    ...dates.map((x) => `- ${line(x)}`),
+    ...lines.map((x) => `- ${x.text}`),
     ``,
-    ...(url ? [`Voir mes dates :`, url, ``] : []),
-    ...(calendar ? [calendar, ``] : []),
-    ...(reminder ? [reminder, ``] : []),
-    stop,
+    ...(url ? [say("seriesEmails.seeDatesLink").text, url, ``] : []),
+    ...(calendar ? [calendar.text, ``] : []),
+    ...(reminder ? [reminder.text, ``] : []),
+    stop.text,
   ].join("\n")
 
   const html = wrap(`
-    <h2 style="margin:0 0 0.5em">Bonjour ${escapeHtml(firstName)},</h2>
-    <p style="color:#555">${n === 1 ? "Une nouvelle date de ta série" : `${n} nouvelles dates de ta série`} <strong>« ${escapeHtml(title)} »</strong> (${escapeHtml(hours)}) pour <strong>${escapeHtml(d.eventTitle)}</strong> :</p>
+    <h2 style="margin:0 0 0.5em">${hello.html}</h2>
+    <p style="color:#555">${lead.html}</p>
     <ul style="color:#333;padding-left:1.25em">
-      ${dates.map((x) => `<li style="margin:0.4em 0">${escapeHtml(line(x))}</li>`).join("")}
+      ${lines.map((x) => `<li style="margin:0.4em 0">${x.html}</li>`).join("")}
     </ul>
-    ${url ? `<p style="margin-top:1.25em">${btn(url, "Voir mes dates")}</p>` : ""}
-    ${calendar ? `<p style="color:#555;margin-top:1.25em">${escapeHtml(calendar)}</p>` : ""}
-    ${reminder ? `<p style="color:#555;margin-top:1.25em">${escapeHtml(reminder)}</p>` : ""}
-    <p style="color:#555;margin-top:1.25em">${escapeHtml(stop)}</p>
-  `, `${title} : ${n} ${n === 1 ? "nouvelle date" : "nouvelles dates"}.`)
+    ${url ? `<p style="margin-top:1.25em">${btn(url, say("seriesEmails.seeDates").html)}</p>` : ""}
+    ${calendar ? `<p style="color:#555;margin-top:1.25em">${calendar.html}</p>` : ""}
+    ${reminder ? `<p style="color:#555;margin-top:1.25em">${reminder.html}</p>` : ""}
+    <p style="color:#555;margin-top:1.25em">${stop.html}</p>
+  `, say("seriesEmails.recap.preheader", values).text, locale)
 
-  return { subject, html, text }
+  return { subject: say("seriesEmails.recap.subject", values).text, html, text }
 }
 
 /** Where the email's button lands: the personal page, the series panel of that registration open. */
@@ -85,58 +98,59 @@ type ConfirmItem = {
  */
 export function renderSeriesConfirm(p: NotificationPayload): RenderedEmail {
   const d = p.data as { volunteerName: string; eventTitle: string; orgSlug?: string; items: ConfirmItem[] }
-  const firstName = String(d.volunteerName ?? "").split(" ")[0]
+  const { locale, say, own } = emailTexts(p)
+  const hello = say("emails.bonjour", { firstName: String(d.volunteerName ?? "").split(" ")[0] })
   const items = d.items ?? []
   const several = items.length > 1
-  const first = items[0]
-  const action = first ? seriesActionLabel(first.pattern).toLowerCase() : "venir régulièrement"
-  const subject = `Confirme : ${several ? "venir régulièrement" : action} — ${d.eventTitle}`
-  const slot = (x: ConfirmItem) => {
+  const only = items.length === 1 ? { eventTitle: own(d.eventTitle), rhythm: seriesRhythm(items[0].pattern) } : null
+  const event = { eventTitle: own(d.eventTitle) }
+  const lead = only ? say("seriesEmails.confirm.lead", only) : say("seriesEmails.confirm.leadSeveral", event)
+  const subject = only ? say("seriesEmails.confirm.subject", only) : say("seriesEmails.confirm.subjectSeveral", event)
+  const slots = items.map((x) => {
     const rhythm = seriesRhythm(x.pattern)
-    return `${rhythm[0].toUpperCase()}${rhythm.slice(1)} de ${x.startTime} à ${x.endTime} (${x.roleName}), jusqu'au ${seriesUntil(x.until, EPOCH)}.`
-  }
-  const label = (x: ConfirmItem) => `Confirmer : ${seriesActionLabel(x.pattern).toLowerCase()}${several ? seriesSlotHint(x) : ""}`
-  const intro = several
-    ? `En t'inscrivant pour ${d.eventTitle}, tu as demandé à revenir régulièrement.`
-    : `En t'inscrivant pour ${d.eventTitle}, tu as demandé à ${first ? seriesActionLabel(first.pattern).toLowerCase() : "revenir régulièrement"}.`
-  const note = several
-    ? "Pour l'instant, seules les dates choisies sur le formulaire sont retenues. Chaque bouton ouvre ta page : vérifie les dates, puis confirme."
-    : "Pour l'instant, seule la date choisie sur le formulaire est retenue. Le bouton ouvre ta page : vérifie les dates, puis confirme."
-  const ignore = "Ce n'est pas toi, ou tu as changé d'avis ? Ignore cet email : rien d'autre ne sera réservé."
+    const role = own(x.roleName)
+    return {
+      url: seriesConfirmUrl(d.orgSlug, x.editToken, x.registrationId),
+      slot: say("seriesEmails.confirm.slot", { rhythm: `${rhythm[0].toUpperCase()}${rhythm.slice(1)}`, start: x.startTime, end: x.endTime, role, day: seriesUntil(x.until, EPOCH) }),
+      button: say(several ? "seriesEmails.confirm.buttonSlot" : "seriesEmails.confirm.button", several ? { rhythm, role, hours: `${x.startTime}–${x.endTime}` } : { rhythm }),
+    }
+  })
+  const note = say(several ? "seriesEmails.confirm.noteSeveral" : "seriesEmails.confirm.note")
+  const ignore = say("seriesEmails.confirm.ignore")
 
   const text = [
-    `Bonjour ${firstName},`,
+    hello.text,
     ``,
-    intro,
+    lead.text,
     ``,
-    ...items.flatMap((x) => [
-      slot(x),
-      `${label(x)} :`,
-      seriesConfirmUrl(d.orgSlug, x.editToken, x.registrationId),
+    ...slots.flatMap((x) => [
+      x.slot.text,
+      say("seriesEmails.confirm.buttonLink", { button: x.button }).text,
+      x.url,
       ``,
     ]),
-    note,
+    note.text,
     ``,
-    ignore,
+    ignore.text,
   ].join("\n")
 
   const html = wrap(`
-    <h2 style="margin:0 0 0.5em">Bonjour ${escapeHtml(firstName)},</h2>
-    <p style="color:#333">${escapeHtml(intro)}</p>
-    ${items.map((x) => {
-      const url = seriesConfirmUrl(d.orgSlug, x.editToken, x.registrationId)
-      return `<div style="margin:1.25em 0">
-      <p style="color:#333;margin:0 0 0.75em">${escapeHtml(slot(x))}</p>
-      <p style="margin:0">${btn(url, escapeHtml(label(x)))}</p>
+    <h2 style="margin:0 0 0.5em">${hello.html}</h2>
+    <p style="color:#333">${lead.html}</p>
+    ${slots.map(({ url, slot, button }) => `<div style="margin:1.25em 0">
+      <p style="color:#333;margin:0 0 0.75em">${slot.html}</p>
+      <p style="margin:0">${btn(url, button.html)}</p>
       <p style="color:#555;font-size:12px;margin:0.5em 0 0;word-break:break-all"><a href="${escapeHtml(url)}" style="color:#1d4ed8;text-decoration:underline">${escapeHtml(url)}</a></p>
-    </div>`
-    }).join("")}
-    <p style="color:#555">${escapeHtml(note)}</p>
-    <p style="color:#555">${escapeHtml(ignore)}</p>
-  `, `${intro} Confirme depuis ta page.`)
+    </div>`).join("")}
+    <p style="color:#555">${note.html}</p>
+    <p style="color:#555">${ignore.html}</p>
+  `, say("seriesEmails.confirm.preheader", { lead }).text, locale)
 
-  return { subject, html, text }
+  return { subject: subject.text, html, text }
 }
+
+/** The digest's states, in the words of the recap. */
+const DIGEST_STATE = { place: "registered", waiting: "waiting", request: "requested", expected: "expected" } as const satisfies Record<DigestState, string>
 
 /**
  * The monthly digest of a person's series for one event (#1933): « Tes créneaux de janvier ».
@@ -147,37 +161,39 @@ export function renderSeriesDigest(p: NotificationPayload): RenderedEmail {
   const d = p.data as {
     volunteerName: string; eventTitle: string; month: string; sections: DigestSection[]; orgSlug?: string; editToken?: string | null
   }
-  const firstName = String(d.volunteerName ?? "").split(" ")[0]
-  const monthName = digestMonthName(d.month)
+  const { locale, say, own } = emailTexts(p)
+  const hello = say("emails.bonjour", { firstName: String(d.volunteerName ?? "").split(" ")[0] })
   const sections = d.sections ?? []
-  const count = sections.reduce((n, s) => n + s.lines.length, 0)
-  const subject = `Tes créneaux de ${monthName} — ${d.eventTitle}`
+  const values = { month: digestMonthName(d.month), eventTitle: own(d.eventTitle), count: sections.reduce((n, s) => n + s.lines.length, 0) }
   const url = d.editToken ? myPageUrl(d.orgSlug, d.editToken) : null
-  const intro = `Voici tes dates de ${monthName} pour ${d.eventTitle} (${count} ${count === 1 ? "date" : "dates"}).`
-  const line = (l: DigestLine) => `${seriesDay(l.day)}${l.hours ? ` (${l.hours})` : ""} : ${digestStateText(l.state)}`
-  const after = "Tu reçois ce récapitulatif chaque mois au lieu d'un rappel avant chaque date. Si une date change ou est annulée, tu reçois un email à part. Tu peux changer ce choix sur ta page."
+  const lead = say("seriesEmails.digest.lead", values)
+  const line = (l: DigestLine) => {
+    const said = { day: seriesDay(l.day), state: say(`seriesEmails.state.${DIGEST_STATE[l.state]}`) }
+    return l.hours ? say("seriesEmails.lineHours", { ...said, hours: l.hours }) : say("seriesEmails.line", said)
+  }
+  const after = say("seriesEmails.digest.after")
 
   const text = [
-    `Bonjour ${firstName},`,
+    hello.text,
     ``,
-    intro,
+    lead.text,
     ``,
-    ...sections.flatMap((s) => [`${s.title} (${s.hours}) :`, ...s.lines.map((l) => `- ${line(l)}`), ``]),
-    ...(url ? [`Voir mes dates :`, url, ``] : []),
-    after,
+    ...sections.flatMap((s) => [say("seriesEmails.digest.sectionText", { title: own(s.title), hours: s.hours }).text, ...s.lines.map((l) => `- ${line(l).text}`), ``]),
+    ...(url ? [say("seriesEmails.seeDatesLink").text, url, ``] : []),
+    after.text,
   ].join("\n")
 
   const html = wrap(`
-    <h2 style="margin:0 0 0.5em">Bonjour ${escapeHtml(firstName)},</h2>
-    <p style="color:#333">${escapeHtml(intro)}</p>
+    <h2 style="margin:0 0 0.5em">${hello.html}</h2>
+    <p style="color:#333">${lead.html}</p>
     ${sections.map((s) => `
-    <p style="color:#333;margin:1.25em 0 0.25em"><strong>${escapeHtml(s.title)}</strong> (${escapeHtml(s.hours)})</p>
+    <p style="color:#333;margin:1.25em 0 0.25em">${say("seriesEmails.digest.section", { title: own(s.title), hours: s.hours }).html}</p>
     <ul style="color:#333;padding-left:1.25em;margin-top:0.25em">
-      ${s.lines.map((l) => `<li style="margin:0.4em 0">${escapeHtml(line(l))}</li>`).join("")}
+      ${s.lines.map((l) => `<li style="margin:0.4em 0">${line(l).html}</li>`).join("")}
     </ul>`).join("")}
-    ${url ? `<p style="margin-top:1.25em">${btn(url, "Voir mes dates")}</p>` : ""}
-    <p style="color:#555;margin-top:1.25em">${escapeHtml(after)}</p>
-  `, `${intro}`)
+    ${url ? `<p style="margin-top:1.25em">${btn(url, say("seriesEmails.seeDates").html)}</p>` : ""}
+    <p style="color:#555;margin-top:1.25em">${after.html}</p>
+  `, lead.text, locale)
 
-  return { subject, html, text }
+  return { subject: say("seriesEmails.digest.subject", values).text, html, text }
 }

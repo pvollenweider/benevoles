@@ -1,0 +1,110 @@
+{
+  "hello": "Bonjour,",
+  "seeDates": "Voir mes dates",
+  "seeDatesLink": "Voir mes dates :",
+  "mySignupsLink": "Mes inscriptions :",
+  "line": "{day} : {state}",
+  "lineHours": "{day} ({hours}) : {state}",
+  "state": {
+    "registered": "place confirmée",
+    "waiting": "en liste d'attente",
+    "requested": "demande envoyée, en attente de réponse",
+    "refused": "pas de place : {reason}",
+    "expected": "pas encore ouverte, ajoutée dès qu'elle ouvre (place non garantie)"
+  },
+  "recap": {
+    "subject": "{title} : {count, plural, =1 {# nouvelle date} other {# nouvelles dates}} — {eventTitle}",
+    "lead": "{count, plural, =1 {Une nouvelle date de ta série} other {# nouvelles dates de ta série}} <strong>« {title} »</strong> ({hours}) pour <strong>{eventTitle}</strong> :",
+    "stop": "Pour ne plus venir, « {stop} » sur ta page.",
+    "calendar": "Sur ta page, la carte « Mon calendrier » t'aide à ajouter tes dates à ton agenda (téléphone, Google ou Outlook).",
+    "preheader": "{title} : {count, plural, =1 {# nouvelle date} other {# nouvelles dates}}."
+  },
+  "reminder": {
+    "none": "Pas de rappel avant chaque date : elles sont sur ta page, et tu peux les ajouter à ton agenda. Si tu préfères un rappel la veille ou un récapitulatif chaque mois, choisis-le sur ta page.",
+    "eve": "Tu reçois un rappel par email la veille de chaque date. Tu peux changer ce choix sur ta page.",
+    "eveUnavailable": "Tu as choisi un rappel la veille, mais cet événement n'en envoie pas. Pour ne pas oublier tes dates, ajoute-les à ton agenda depuis ta page.",
+    "monthly": "Vers le 25 de chaque mois, tu reçois un email avec tes dates du mois suivant, sans rappel avant chaque date. Tu peux changer ce choix sur ta page."
+  },
+  "confirm": {
+    "subject": "Confirme : venir {rhythm} — {eventTitle}",
+    "subjectSeveral": "Confirme : venir régulièrement — {eventTitle}",
+    "lead": "En t''inscrivant pour {eventTitle}, tu as demandé à venir {rhythm}.",
+    "leadSeveral": "En t''inscrivant pour {eventTitle}, tu as demandé à revenir régulièrement.",
+    "slot": "{rhythm} de {start} à {end} ({role}), jusqu''au {day}.",
+    "button": "Confirmer : venir {rhythm}",
+    "buttonSlot": "Confirmer : venir {rhythm} ({role}, {hours})",
+    "buttonLink": "{button} :",
+    "note": "Pour l'instant, seule la date choisie sur le formulaire est retenue. Le bouton ouvre ta page : vérifie les dates, puis confirme.",
+    "noteSeveral": "Pour l'instant, seules les dates choisies sur le formulaire sont retenues. Chaque bouton ouvre ta page : vérifie les dates, puis confirme.",
+    "ignore": "Ce n'est pas toi, ou tu as changé d'avis ? Ignore cet email : rien d'autre ne sera réservé.",
+    "preheader": "{lead} Confirme depuis ta page."
+  },
+  "digest": {
+    "subject": "Tes créneaux de {month} — {eventTitle}",
+    "lead": "Voici tes dates de {month} pour {eventTitle} ({count, plural, =1 {# date} other {# dates}}).",
+    "section": "<strong>{title}</strong> ({hours})",
+    "sectionText": "{title} ({hours}) :",
+    "after": "Tu reçois ce récapitulatif chaque mois au lieu d'un rappel avant chaque date. Si une date change ou est annulée, tu reçois un email à part. Tu peux changer ce choix sur ta page."
+  },
+  "handover": {
+    "someone": "La personne que tu as proposée",
+    "dates": "{count, plural, =1 {La date :} other {Les # dates :}}",
+    "more": "et {count, plural, =1 {# autre} other {# autres}}",
+    "offer": {
+      "subject": "{holder} te propose de reprendre son créneau : {eventTitle}",
+      "lead": "{holder} est inscrit·e à toutes les dates du créneau {role} ({hours}) de {eventTitle}, chez {organizationName}, et te propose de le reprendre.",
+      "dates": "{count, plural, =1 {La date qui passerait à toi :} other {Les # dates confirmées qui passeraient à toi :}}",
+      "how": "Ouvre la proposition pour voir les détails et accepter. Rien ne change tant que tu n'as pas accepté ; les dates suivantes s'ajouteront ensuite comme pour toute inscription à toutes les dates.",
+      "button": "Voir la proposition",
+      "buttonLink": "Voir la proposition :",
+      "expiry": "Le lien fonctionne jusqu''au {day}.",
+      "ignore": "Tu ne veux pas, ou tu ne connais pas cette personne ? Ignore cet email, ou refuse depuis le lien : personne ne sera inscrit à ta place."
+    },
+    "done": {
+      "recipientSubject": "Tu as repris le créneau {role} : {eventTitle}",
+      "recipientLead": "C''est fait : tu es inscrit·e à toutes les dates du créneau {role} ({hours}) de {eventTitle}, chez {organizationName}, à la place de {holder}.",
+      "recipientAfter": "Les dates suivantes s'ajouteront comme pour toute inscription à toutes les dates. Ta page personnelle montre tes créneaux et permet d'en annuler un.",
+      "holderSubject": "{recipient} a repris ton créneau : {eventTitle}",
+      "holderLead": "{recipient} a accepté de reprendre ton créneau {role} ({hours}) de {eventTitle}. Tu n''es plus inscrit·e à ces dates, et ton inscription à toutes les dates s''arrête.",
+      "holderKept": "Trop proches pour être annulées, ces dates restent à toi : {days}."
+    },
+    "pending": {
+      "subject": "Passation en attente de validation : {eventTitle}",
+      "recipientLead": "Tu as accepté de reprendre le créneau {role} ({hours}) de {eventTitle}, chez {organizationName}, à la place de {holder}.",
+      "recipientWait": "La passation doit encore être validée par {team}. D''ici là, rien ne change : les dates restent à {holder}.",
+      "holderLead": "{recipient} a accepté de reprendre ton créneau {role} ({hours}) de {eventTitle}.",
+      "holderWait": "La passation doit encore être validée par {team}. D''ici là, rien ne change : tu restes inscrit·e à ces dates.",
+      "after": "Tu recevras un email dès que la décision sera prise."
+    },
+    "ended": {
+      "subject": "Passation annulée : {eventTitle}",
+      "lead": "{outcome} {now}",
+      "recipientNow": "Tu n''es pas inscrit·e au créneau {role} ({hours}) de {eventTitle}.",
+      "holderNow": "Tu restes inscrit·e à toutes les dates du créneau {role} ({hours}) de {eventTitle}.",
+      "holderAfter": "Pour proposer le créneau à quelqu'un d'autre, ouvre ta page personnelle.",
+      "recipient": {
+        "withdrawn": "{holder} a retiré sa proposition : le lien reçu ne fonctionne plus.",
+        "refused": "Tu as refusé la proposition.",
+        "expired": "Le délai pour répondre est passé.",
+        "approval_expired": "La passation n'a pas été validée à temps : elle n'a pas eu lieu.",
+        "declined": "La passation n''a pas été validée par {team}.",
+        "impossible": "La passation n'a pas pu se faire."
+      },
+      "holder": {
+        "withdrawn": "Tu as retiré ta proposition.",
+        "refused": "{recipient} a refusé de reprendre ton créneau.",
+        "expired": "{recipient} n''a pas répondu à temps.",
+        "approval_expired": "La passation n'a pas été validée à temps : elle n'a pas eu lieu.",
+        "declined": "La passation n''a pas été validée par {team}.",
+        "impossible": "La passation n'a pas pu se faire."
+      }
+    },
+    "approval": {
+      "subject": "Passation à valider : {eventTitle}",
+      "lead": "{recipient} a accepté de reprendre le créneau {role} ({hours}) de {holder}, à toutes ses dates, pour {eventTitle}.",
+      "wait": "La passation attend votre validation ; rien ne change d'ici là. Toutes les règles des postes sont vérifiées à nouveau quand vous validez.",
+      "button": "Valider ou refuser la passation",
+      "buttonLink": "Valider ou refuser la passation :"
+    }
+  }
+}

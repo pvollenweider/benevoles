@@ -72,6 +72,8 @@ export const CONVERTED_FILES = [
   "src/lib/notifications/templates/registration.ts",
   "src/lib/notifications/templates/reminders.ts",
   "src/lib/notifications/templates/replacement-call.ts",
+  "src/lib/notifications/templates/series.ts",
+  "src/lib/notifications/templates/series-handover.ts",
   "src/lib/notifications/templates/shift-swaps.ts",
   "src/lib/notifications/templates/texts.ts",
   "src/lib/notifications/templates/waitlist.ts",

@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, expect, it } from "vitest"
+import { textsOf } from "@/i18n/testing"
 import {
-  digestMonthDue, digestMonthName, digestSections, digestState, digestStateText, monthDays, nextMonth, routineRecapNeeded,
+  digestMonthDue, digestMonthName, digestSections, digestState, monthDays, nextMonth, routineRecapNeeded,
 } from "../series-digest"
 
 describe("digestMonthDue", () => {
@@ -114,8 +115,9 @@ describe("digest states", () => {
   })
 
   it("never presents a date to come as a place", () => {
-    expect(digestStateText("expected")).toContain("place non garantie")
-    expect(digestStateText("place")).toBe("place confirmée")
+    const t = textsOf("seriesEmails")
+    expect(t("state.expected")).toContain("place non garantie")
+    expect(t("state.registered")).toBe("place confirmée")
   })
 })
 
