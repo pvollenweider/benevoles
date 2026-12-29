@@ -27,12 +27,6 @@ export const registrantForms = (word: RegistrantWord) => FORMS[word]
 /** The title of the organisation's page, unless it has its own. */
 export const orgHomeTitle = (word: RegistrantWord) => (word === "membre" ? "Nos événements" : "Bénévoles")
 
-/** The data consent of the sign-up form. For « membre »: the shifts, never the membership itself. */
-export function dataConsentText(word: RegistrantWord): string {
-  const start = "J'accepte que l'association qui organise cet événement utilise mes données pour"
-  return word === "membre" ? `${start} organiser ma participation à cet événement et aux suivants.` : `${start} gérer ses bénévoles, pour cet événement et les suivants.`
-}
-
 /** « {organisation} cherche … »: « cherche des membres » would read as a membership drive. */
 export const lookingFor = (word: RegistrantWord) => (word === "membre" ? "cherche du monde" : "cherche des bénévoles")
 export const wantedOn = (word: RegistrantWord, dates: string) => (word === "membre" ? `On cherche du monde ${dates}.` : `Bénévoles recherchés ${dates}.`)

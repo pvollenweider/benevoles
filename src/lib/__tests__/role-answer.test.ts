@@ -3,7 +3,6 @@
 
 import { describe, expect, it } from "vitest"
 import {
-  answerConditionMention,
   answerConditionProblems,
   answerConditionQuestions,
   answerConditionRefusal,
@@ -81,9 +80,7 @@ describe("answerConditionProblems", () => {
 })
 
 describe("texts", () => {
-  it("says the mention and the refusal with the question and stored answers", () => {
-    expect(answerConditionMention("Permis de conduire", ["Oui"])).toBe("Réponse requise : Permis de conduire, Oui")
-    expect(answerConditionMention("Véhicules", ["Voiture", "Vélo"])).toBe("Réponse requise : Véhicules, Voiture ou Vélo")
+  it("says the refusal with the question and stored answers", () => {
     expect(answerConditionRefusal("Permis de conduire", ["Oui"])).toBe("Ce poste est réservé aux personnes qui répondent Oui à « Permis de conduire ».")
   })
 })

@@ -5,7 +5,7 @@
 
 import { TeamNameProvider } from "@/components/public/TeamNameContext"
 import { RegistrantWordProvider } from "@/components/public/RegistrantWordContext"
-import { dataConsentText, registrantWordOf } from "@/lib/registrant-word"
+import { registrantWordOf } from "@/lib/registrant-word"
 import { hasShortShift, shiftDetailsById } from "@/lib/shift-details"
 import type { PublicSector } from "@/lib/sectors"
 import { useMessages, useTranslations } from "next-intl"
@@ -39,7 +39,6 @@ import {
   signupAnswerConditionProblems,
   toMyRegistrations,
   validateSignup,
-  birthDateHint,
   birthDateToSend,
   sessionTokenAfterWithdrawal,
   type MyRegistration,
@@ -77,7 +76,7 @@ import {
   ROSTER_NOTICE_VERSION, ROSTER_QUERY_PARAM, eventPageRosterViewer, signupRosterBox, type RosterVisibility, type ShiftRosterEntry,
 } from "@/lib/shift-roster"
 import {
-  rosterDisplayName, rosterMinorText, ROSTER_DOC_LINKS, ROSTER_DOC_TOPIC,
+  rosterDisplayName, ROSTER_DOC_LINKS, ROSTER_DOC_TOPIC,
 } from "@/lib/shift-roster-text"
 import RosterVisibilityChoice from "@/components/public/RosterVisibilityChoice"
 import Switch from "@/components/public/Switch"
@@ -94,7 +93,8 @@ import { attributionCode, shiftsForGroup, type GroupFilter } from "@/lib/group-l
 import type { ShiftShareView } from "@/lib/shift-share-links"
 import RequiredMark from "@/components/RequiredMark"
 import { startingAnswers, type MyAnswerRow } from "@/lib/my-answers"
-import { SESSION_EMAIL_HINT, sessionFormNote, type SignupUpdates } from "@/lib/signup-updates"
+import type { SignupUpdates } from "@/lib/signup-updates"
+import { birthDateText } from "@/lib/signup-form-texts"
 import { groupNoticeText, noShiftText, rollingWindowText, windowClosedText as closedText, windowUntilText as untilText } from "@/lib/event-page-texts"
 import { signupSeriesChoices, type PublicSeriesOffer } from "@/lib/public-series-offer"
 import type { SignupSeriesOutcome } from "@/lib/registration-series-copy"
@@ -231,6 +231,9 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
 }) {
   const t = useTranslations("eventPage")
   const tSchedule = useTranslations("eventSchedule")
+  const tForm = useTranslations("signupForm")
+  const tFields = useTranslations("signupFields")
+  const optional = (text: React.ReactNode) => <span className="text-gray-500 font-normal">{text}</span>
   const footerTexts = useMessages().footer
   const hidden = (text: React.ReactNode) => <span className="sr-only">{text}</span>
   const previewEventId = preview?.eventId ?? null
@@ -958,7 +961,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     setUsedRemembered(false)
     setForm((f) => ({ ...f, firstName: "", lastName: "", email: "", phone: "" }))
     setRosterVisibility(null)
-    announce(setActionNotice, "Coordonnées effacées de cet appareil.")
+    announce(setActionNotice, tForm("remembered.forgotten"))
     requestAnimationFrame(() => document.getElementById("reg-firstname")?.focus())
   }
 
@@ -1598,8 +1601,8 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
             {/* Form */}
             <div className="bg-white rounded-2xl border border-blue-200 p-5 lg:col-start-1 lg:row-start-1">
               <div className="flex items-center gap-2 mb-5">
-                <button onClick={() => { stepFocus.current = "select"; setStep("select") }} className="text-blue-600 text-sm"><span aria-hidden="true">← </span>Retour</button>
-                <h2 ref={formHeadingRef} tabIndex={-1} className="text-base font-semibold text-gray-800 focus:outline-none">Tes informations</h2>
+                <button onClick={() => { stepFocus.current = "select"; setStep("select") }} className="text-blue-600 text-sm"><span aria-hidden="true">← </span>{t("header.back")}</button>
+                <h2 ref={formHeadingRef} tabIndex={-1} className="text-base font-semibold text-gray-800 focus:outline-none">{tForm("title")}</h2>
               </div>
 
               {/* Mobile: the recap inside the form card (#373); the desktop sidebar shows the same. */}
@@ -1620,27 +1623,27 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
               </div>
 
               {/* Above the form (#1096): not a Tab stop between its fields. */}
-              <p className="mb-4 text-sm"><DocMoreLink href={docHref(SECTION_DOC_LINKS.benevole.signUp)} about="l'inscription" /></p>
+              <p className="mb-4 text-sm"><DocMoreLink href={docHref(SECTION_DOC_LINKS.benevole.signUp)}>{tForm.rich("guide", { hidden })}</DocMoreLink></p>
               <form onSubmit={handleSubmit} onInvalidCapture={handleNativeInvalid} className="space-y-4">
-                <p aria-hidden="true" className="text-xs text-gray-600">Les champs marqués d&apos;un astérisque (*) sont obligatoires.</p>
+                <p aria-hidden="true" className="text-xs text-gray-600">{tForm("requiredFields")}</p>
                 {inSession && (
-                  <p className="rounded-xl bg-gray-50 border border-gray-200 px-3 py-2 text-sm text-gray-700">{sessionFormNote(formQuestions.length > 0)}</p>
+                  <p className="rounded-xl bg-gray-50 border border-gray-200 px-3 py-2 text-sm text-gray-700">{tForm(formQuestions.length > 0 ? "session.noteWithAnswers" : "session.note")}</p>
                 )}
                 {usedRemembered && myRegistrations.length === 0 && (
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-gray-50 border border-gray-200 px-3 py-2">
-                    <p className="text-sm text-gray-700">Coordonnées reprises de ta dernière inscription sur cet appareil.</p>
+                    <p className="text-sm text-gray-700">{tForm("remembered.note")}</p>
                     <button
                       type="button"
                       onClick={forgetContact}
                       className="text-sm text-blue-700 underline underline-offset-2 rounded min-h-11 sm:min-h-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                     >
-                      Ce n&apos;est pas moi, effacer
+                      {tForm("remembered.forget")}
                     </button>
                   </div>
                 )}
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="reg-firstname" className="block text-sm font-medium text-gray-700 mb-1">Prénom<RequiredMark /></label>
+                    <label htmlFor="reg-firstname" className="block text-sm font-medium text-gray-700 mb-1">{tForm("firstName")}<RequiredMark /></label>
                     <input
                       id="reg-firstname"
                       type="text"
@@ -1656,7 +1659,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                     {nativeErrorLine("reg-firstname")}
                   </div>
                   <div>
-                    <label htmlFor="reg-lastname" className="block text-sm font-medium text-gray-700 mb-1">Nom<RequiredMark /></label>
+                    <label htmlFor="reg-lastname" className="block text-sm font-medium text-gray-700 mb-1">{tForm("lastName")}<RequiredMark /></label>
                     <input
                       id="reg-lastname"
                       type="text"
@@ -1673,7 +1676,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="reg-email" className="block text-sm font-medium text-gray-700 mb-1">Email<RequiredMark /></label>
+                  <label htmlFor="reg-email" className="block text-sm font-medium text-gray-700 mb-1">{tForm("email")}<RequiredMark /></label>
                   <input
                     id="reg-email"
                     type="email"
@@ -1687,13 +1690,13 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                     className="w-full border border-gray-500 rounded-xl px-3 py-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                   />
                   {nativeErrorLine("reg-email")}
-                  {inSession && <p id="reg-email-hint" className="text-xs text-gray-600 mt-1">{SESSION_EMAIL_HINT}</p>}
+                  {inSession && <p id="reg-email-hint" className="text-xs text-gray-600 mt-1">{tForm("session.emailHint")}</p>}
                 </div>
                 <div>
                   <label htmlFor="reg-phone" className="block text-sm font-medium text-gray-700 mb-1">
                     {event?.requirePhone
-                      ? <>Téléphone<RequiredMark /></>
-                      : <>Téléphone <span className="text-gray-500 font-normal">(facultatif, mais super utile)</span></>}
+                      ? <>{tForm("phone")}<RequiredMark /></>
+                      : tForm.rich("phoneOptional", { optional })}
                   </label>
                   <input
                     id="reg-phone"
@@ -1712,7 +1715,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                 </div>
                 {asksBirthDate && (
                   <div>
-                    <label htmlFor="reg-birthdate" className="block text-sm font-medium text-gray-700 mb-1">Date de naissance<RequiredMark /></label>
+                    <label htmlFor="reg-birthdate" className="block text-sm font-medium text-gray-700 mb-1">{tForm("birthDate.label")}<RequiredMark /></label>
                     <input
                       id="reg-birthdate"
                       type="date"
@@ -1726,7 +1729,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                     />
                     {nativeErrorLine("reg-birthdate")}
                     <p id="reg-birthdate-hint" className="text-xs text-gray-500 mt-1">
-                      {birthDateHint(ageGatedSelectedShifts, minorsProtected)}
+                      {birthDateText(ageGatedSelectedShifts, minorsProtected, tForm)}
                     </p>
                   </div>
                 )}
@@ -1744,7 +1747,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                   clearable={inSession}
                 />
                 <div>
-                  <label htmlFor="reg-comment" className="block text-sm font-medium text-gray-700 mb-1">Commentaire <span className="text-gray-500 font-normal">(facultatif)</span></label>
+                  <label htmlFor="reg-comment" className="block text-sm font-medium text-gray-700 mb-1">{tForm.rich("comment", { optional })}</label>
                   <textarea
                     id="reg-comment"
                     rows={2}
@@ -1768,7 +1771,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                     required
                   />
                 )}
-                {rosterBox === "minor" && <p className="text-sm text-gray-600">{rosterMinorText(word)}</p>}
+                {rosterBox === "minor" && <p className="text-sm text-gray-600">{tFields("visibility.minor", { word })}</p>}
                 {/* No convention asked (#1468): only the data consent remains, and no modal is reachable. */}
                 {conventionAsked && (
                   // Not one <label> around it all: the button inside would take the sentence as its
@@ -1786,16 +1789,20 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                       className="mt-0.5 h-4 w-4 rounded border-gray-500 text-blue-600 cursor-pointer"
                     />
                     <span id="reg-charter-text" className="text-sm text-gray-600">
-                      <label htmlFor="reg-charter" className="cursor-pointer">J&apos;ai lu et j&apos;accepte la</label>{" "}
-                      <button
-                        ref={charterTriggerRef}
-                        type="button"
-                        // Same WebKit fallback to <main> as for the ✕: ModalShell restores its opener.
-                        onClick={() => setShowCharter(true)}
-                        className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
-                      >
-                        convention des bénévoles
-                      </button>
+                      {tForm.rich("convention.accept", {
+                        label: (text) => <label htmlFor="reg-charter" className="cursor-pointer">{text}</label>,
+                        button: (text) => (
+                          <button
+                            ref={charterTriggerRef}
+                            type="button"
+                            // Same WebKit fallback to <main> as for the ✕: ModalShell restores its opener.
+                            onClick={() => setShowCharter(true)}
+                            className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
+                          >
+                            {text}
+                          </button>
+                        ),
+                      })}
                       {/* Hidden from assistive technology (#1719): VoiceOver read it as an item of its own. */}
                       <span aria-hidden="true">.</span>
                     </span>
@@ -1822,13 +1829,13 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                     className="mt-0.5 h-4 w-4 rounded border-gray-500 text-blue-600"
                   />
                   <span className="text-sm text-gray-600">
-                    {dataConsentText(word)}
+                    {tForm("consent", { word })}
                   </span>
                 </label>
                 {/* Outside the label, so the checkbox name stays the sentence; a new tab, so the form is kept (#706). */}
                 <p className="pl-7 -mt-2 text-sm">
                   <Link href={privacyHref} target="_blank" className="text-blue-600 underline underline-offset-2 hover:text-blue-800 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                    Mes droits et combien de temps mes données sont gardées<span className="sr-only"> (ouvre dans un nouvel onglet)</span>
+                    {tForm.rich("privacy", { hidden })}
                   </Link>
                 </p>
 
@@ -1845,13 +1852,13 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                     <p className="text-red-700">{failure.hint}</p>
                     {(failure.kind === "conflict" || failure.kind === "duplicate") && (
                       <button type="button" onClick={() => { setFailure(null); stepFocus.current = "select"; setStep("select") }} className="mt-1 text-sm font-medium text-red-800 underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700">
-                        Revenir au planning
+                        {tForm("backToSchedule")}
                       </button>
                     )}
                   </div>
                 )}
 
-                {workloadBlocked && <p id="signup-workload-blocked" className="sr-only">Avec ces créneaux, ton programme serait trop chargé ou manquerait de pauses : retire ou change un créneau.</p>}
+                {workloadBlocked && <p id="signup-workload-blocked" className="sr-only">{tForm("workloadBlocked")}</p>}
                 <button
                   ref={submitButtonRef}
                   type="submit"
@@ -1859,7 +1866,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                   aria-describedby={workloadBlocked ? "signup-workload-blocked" : allowedOverlapShown ? "signup-recap-allowed-overlaps" : undefined}
                   className={`w-full bg-blue-600 text-white rounded-2xl py-4 text-base font-semibold hover:bg-blue-700 motion-safe:active:scale-[0.98] transition-all ${submitting ? "opacity-50 cursor-not-allowed" : ""}`}
                 >
-                  {submitting ? "Envoi en cours…" : preview ? "Voir la confirmation (aperçu)" : "Confirmer mon inscription"}
+                  {submitting ? tForm("sending") : preview ? "Voir la confirmation (aperçu)" : tForm("confirm")}
                 </button>
               </form>
             </div>
@@ -1870,7 +1877,8 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
 
       {conventionAsked && showCharter && (
         <ModalShell
-          title="Convention des bénévoles"
+          title={tForm("convention.title")}
+          closeLabel={tForm("convention.close")}
           onClose={closeCharter}
           closeOnBackdrop={false}
           panelClassName="max-w-lg"
@@ -1884,7 +1892,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
               onClick={() => { setCharterAccepted(true); closeCharter() }}
               className="w-full bg-blue-600 text-white rounded-xl py-2.5 text-sm font-medium hover:bg-blue-700 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
-              J&apos;ai lu et j&apos;accepte
+              {tForm("convention.confirm")}
             </button>
           </div>
         </ModalShell>

@@ -31,16 +31,8 @@ import type { RosterAction, RosterViewerState } from "./shift-roster"
  * and « anonyme ». Who sees it, where, until when, minors and the count are in the guide linked
  * under it (ROSTER_DOC_LINKS). The organisation's word (#1919) changes « Bénévole anonyme » only.
  */
-export const ROSTER_VISIBILITY_TITLE = "Visibilité"
-export const ROSTER_VISIBILITY_LEAD = "Sur le planning, les autres me voient comme\u00a0:"
-/** The first option while the name is not typed yet. */
-export const ROSTER_NAME_PLACEHOLDER = "Mon prénom et l'initiale de mon nom"
-export const rosterAnonymousLabel = (word: RegistrantWord) => (word === "membre" ? "Membre anonyme" : "Bénévole anonyme")
-export const ROSTER_CHANGE_ANYTIME = "Tu peux changer d'avis quand tu veux."
 /** The choice not made, on the sign-up form and on the personal page. */
 export const ROSTER_CHOICE_MISSING = "Choisis comment les autres te voient."
-/** A known minor, instead of the choice, on the form and on the personal page. */
-export const rosterMinorText = (word: RegistrantWord) => `Les noms des ${registrantForms(word).many} de moins de 18 ans ne sont jamais montrés aux autres ${registrantForms(word).many}.`
 
 // --- The organisers' side ---
 

@@ -1,4 +1,3 @@
-import { dataConsentText } from "../registrant-word"
 import { describe, it, expect } from "vitest"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -164,13 +163,6 @@ describe("toMyRegistrations / prefillContact", () => {
 describe("sign-up consent (#706)", () => {
   const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8")
 
-  it("says the organising association keeps using the data for later events", () => {
-    // The sentence itself, with each of the organisation's words: registrant-word.test.ts (#1919).
-    expect(read("src/app/[eventSlug]/EventPageClient.tsx")).toContain("{dataConsentText(word)}")
-    expect(dataConsentText("benevole")).toContain("pour cet événement et les suivants.")
-    expect(dataConsentText("membre")).toContain("à cet événement et aux suivants.")
-  })
-
   it("links to a section that exists on the privacy policy", () => {
     const [path, anchor] = CONSENT_PRIVACY_HREF.split("#")
     expect(path).toBe("/legal/privacy")
@@ -209,12 +201,10 @@ describe("proposedShiftState", () => {
 
 // #1171 lot 2: the minors' protection asks the birth date too.
 describe("birth date for the minors' protection", () => {
-  it("is required, and the hint says why, with the minimum ages when any", async () => {
-    const { birthDateHint, validateSignup } = await import("../public-signup")
+  it("is required", async () => {
+    const { validateSignup } = await import("../public-signup")
     const form = { firstName: "A", lastName: "B", email: "a@b.c", phone: "", birthDate: "", comment: "", consent: true }
     expect(validateSignup({ form, charterAccepted: true, requirePhone: false, ageGatedShifts: [], minorsProtected: true } as never)).toContain("protège les moins de 18 ans")
-    expect(birthDateHint([], true)).toBe("Requise : cet événement protège les moins de 18 ans (pauses et charge).")
-    expect(birthDateHint([{ label: "Bar", minAge: 16 }], true)).toBe("Requise : Bar (16 ans min.) ; cet événement protège aussi les moins de 18 ans (pauses et charge).")
   })
 })
 

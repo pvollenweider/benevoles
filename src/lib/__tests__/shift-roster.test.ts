@@ -8,7 +8,7 @@ import {
 } from "../shift-roster"
 import {
   ROSTER_DOC_LINKS, ROSTER_ORG_DEFAULT_HINT, rosterDisplayName, rosterSpokenName, rosterOthersText, rosterVisibleName,
-  ROSTER_EMPTY_TEXT, ROSTER_ENABLE_REMINDER, rosterMinorText, ROSTER_SETTING_HINT,
+  ROSTER_EMPTY_TEXT, ROSTER_ENABLE_REMINDER, ROSTER_SETTING_HINT,
   ROSTER_PUBLISH_NOTE_ON, ROSTER_PUBLISH_NOTE, rosterDoneText,
 } from "../shift-roster-text"
 

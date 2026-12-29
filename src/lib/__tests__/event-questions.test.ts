@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { answerText, checkAnswers, numberHint, numberRangeText, parseWholeNumber, questionChangeProblem, planAnswerWrites, NUMBER_ANSWER_MAX } from "../event-questions"
+import { answerText, checkAnswers, numberRangeText, parseWholeNumber, questionChangeProblem, planAnswerWrites, NUMBER_ANSWER_MAX } from "../event-questions"
 import { questionSchema } from "../event-questions-schema"
 
 // Custom sign-up questions (#483).
@@ -88,7 +88,6 @@ describe("number questions (#1015)", () => {
     expect(numberRangeText({ minValue: 2 })).toBe("2 ou plus")
     expect(numberRangeText({ minValue: 0, maxValue: 5 })).toBe("5 au plus")
     expect(numberRangeText({ minValue: 1, maxValue: 10 })).toBe("de 1 à 10")
-    expect(numberHint({ minValue: 1, maxValue: 10 })).toBe("Un nombre entier, de 1 à 10.")
   })
 
   it("bounds can't leave out an answer already given", () => {

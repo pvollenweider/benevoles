@@ -22,9 +22,12 @@ export const CONVERTED_FILES = [
   "src/components/public/OrgUnavailableNotice.tsx",
   "src/components/public/ReplacementCallPage.tsx",
   "src/components/public/RosterName.tsx",
+  "src/components/public/RosterVisibilityChoice.tsx",
   "src/components/public/ShiftDeclineConfirm.tsx",
   "src/components/public/ShiftRow.tsx",
   "src/components/public/SignupEmailConfirmation.tsx",
+  "src/components/public/SignupQuestions.tsx",
+  "src/components/public/SignupRecap.tsx",
   "src/components/public/TooManyAttemptsNotice.tsx",
   "src/components/public/WaitlistOfferConfirm.tsx",
   "src/lib/event-page-texts.ts",
@@ -44,6 +47,7 @@ export const CONVERTED_FILES = [
   "src/lib/public-timeline.ts",
   "src/lib/shift-details.ts",
   "src/lib/shift-roster-sentence.ts",
+  "src/lib/signup-form-texts.ts",
 ]
 
 const MESSAGE = "This file's texts are in the catalogue: add this one to messages/fr and read it with t() (docs/textes-et-langues.md)."

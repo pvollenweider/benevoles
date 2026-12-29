@@ -52,7 +52,8 @@ Convertie par parties ; son chemin ne rejoint `TRANSLATED_PATHS` qu'avec la dern
 
 - Fait : la frise, la liste, le choix du mois, les créneaux choisis (`event-schedule.json`). La page et l'aperçu de l'organisateur donnent ces textes.
 - Fait : l'en-tête et les messages autour du programme (`event-page.json`, choisis dans `src/lib/event-page-texts.ts`).
-- Reste : le formulaire d'inscription, puis avec « Mes inscriptions » les éléments partagés (`ShiftInfoList`, la demande de lien perdu, l'annulation, « Je ne suis pas disponible », le message d'une page qui n'a pas démarré).
+- Fait : le formulaire et son récapitulatif (`signup-form.json`, choisis dans `src/lib/signup-form-texts.ts`), les questions de l'événement et la visibilité (`signup-fields.json`, que « Mes inscriptions » et `/passation` reçoivent aussi par leur `layout.tsx`).
+- Reste : les messages d'erreur du formulaire et les refus du serveur ; le texte de la convention ; les avertissements de charge (`workload.ts`, `workload-policy.ts`), communs aux écrans des organisateurs ; puis avec « Mes inscriptions » les éléments partagés (« Venir chaque mardi », `ShiftInfoList`, la demande de lien perdu, l'annulation, « Je ne suis pas disponible », le message d'une page qui n'a pas démarré).
 - L'aperçu de l'organisateur (« vous ») passera avec les écrans des organisateurs, dans un fichier à part.
 - Les raisons d'inscriptions fermées sont aussi dans `closedMessage` (`src/lib/registration-window.ts`), pour le refus de l'API : un test vérifie que les deux disent la même chose.
 - Une phrase qui cite un bouton (« Frise », « Voir qui est inscrit », « Réservé ») reçoit son libellé en variable : une traduction ne peut pas les séparer.

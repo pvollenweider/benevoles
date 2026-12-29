@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, afterEach, vi } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, cleanup, within, fireEvent, waitFor } from "@testing-library/react"
+import { render, screen, cleanup, within, fireEvent, waitFor } from "@/i18n/testing-render"
 
 import ShiftRosterCard, { type RosterData } from "../ShiftRosterCard"
 import type { RosterViewerState, ShiftRosterEntry } from "@/lib/shift-roster"

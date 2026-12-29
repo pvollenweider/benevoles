@@ -1,0 +1,87 @@
+{
+  "title": "Tes informations",
+  "guide": "En savoir plus <hidden>sur l'inscription (ouvre dans un nouvel onglet)</hidden>",
+  "requiredFields": "Les champs marqués d'un astérisque (*) sont obligatoires.",
+  "session": {
+    "note": "Ton nom et ton téléphone sont repris de ton inscription à cet événement. Si tu les modifies ici, ils seront mis à jour pour tous tes créneaux.",
+    "noteWithAnswers": "Ton nom, ton téléphone et tes réponses sont repris de ton inscription à cet événement. Si tu les modifies ici, ils seront mis à jour pour tous tes créneaux.",
+    "emailHint": "C'est l'adresse de ton inscription. Avec une autre adresse, ce serait une nouvelle inscription, séparée de la tienne."
+  },
+  "remembered": {
+    "note": "Coordonnées reprises de ta dernière inscription sur cet appareil.",
+    "forget": "Ce n'est pas moi, effacer",
+    "forgotten": "Coordonnées effacées de cet appareil."
+  },
+  "firstName": "Prénom",
+  "lastName": "Nom",
+  "email": "Email",
+  "phone": "Téléphone",
+  "phoneOptional": "Téléphone <optional>(facultatif, mais super utile)</optional>",
+  "birthDate": {
+    "label": "Date de naissance",
+    "forShifts": "Requis : {shifts}",
+    "forShiftsAndMinors": "Requise : {shifts} ; cet événement protège aussi les moins de 18 ans (pauses et charge).",
+    "forMinors": "Requise : cet événement protège les moins de 18 ans (pauses et charge).",
+    "shift": "{shift} ({age} ans min.)"
+  },
+  "comment": "Commentaire <optional>(facultatif)</optional>",
+  "convention": {
+    "accept": "<label>J'ai lu et j'accepte la</label> <button>convention des bénévoles</button>",
+    "title": "Convention des bénévoles",
+    "close": "Fermer",
+    "confirm": "J'ai lu et j'accepte"
+  },
+  "consent": "{word, select, membre {J'accepte que l'association qui organise cet événement utilise mes données pour organiser ma participation à cet événement et aux suivants.} other {J'accepte que l'association qui organise cet événement utilise mes données pour gérer ses bénévoles, pour cet événement et les suivants.}}",
+  "privacy": "Mes droits et combien de temps mes données sont gardées<hidden> (ouvre dans un nouvel onglet)</hidden>",
+  "workloadBlocked": "Avec ces créneaux, ton programme serait trop chargé ou manquerait de pauses : retire ou change un créneau.",
+  "backToSchedule": "Revenir au planning",
+  "sending": "Envoi en cours…",
+  "confirm": "Confirmer mon inscription",
+  "recap": {
+    "yours": "Tes créneaux",
+    "added": "Créneaux que tu ajoutes",
+    "total": "{count, plural, one {# créneau} other {# créneaux}}, {duration} au total",
+    "overlap": "<strong>Attention :</strong> deux de tes créneaux se chevauchent, retires-en un avant de confirmer.",
+    "check": "<strong>À vérifier :</strong> {fact}",
+    "checkSeveral": "<strong>À vérifier :</strong> plusieurs de ces créneaux ont lieu en même temps.",
+    "fact": {
+      "held": "Un de ces créneaux a lieu en même temps que ton créneau « {shift} » pendant {duration}.",
+      "same": "Deux créneaux « {shift} » ont lieu en même temps pendant {duration}.",
+      "two": "« {first} » et « {second} » ont lieu en même temps pendant {duration}."
+    },
+    "advice": "Tu peux quand même t'inscrire. Vérifie que tu peux faire les deux. Si quelqu'un te remplace, préviens {team}.",
+    "tooMuch": {
+      "title": "Ton programme serait trop chargé",
+      "advice": "Retire ou change un créneau pour pouvoir confirmer."
+    },
+    "busyDay": {
+      "title": "Journée chargée",
+      "advice": "Ces créneaux restent possibles : tu peux confirmer."
+    },
+    "gap": {
+      "overlap": "Ces deux créneaux se chevauchent de {duration} : garde celui que tu préfères.",
+      "allowed_overlap": "En même temps que le créneau suivant pendant {duration}.",
+      "parallel": "En même temps que le créneau suivant pendant {duration} : c'est possible, l'un des deux postes se cumule avec un autre créneau.",
+      "back_to_back": "Enchaîné avec le suivant, sans pause.",
+      "break": "Pause de {duration} avant le suivant."
+    },
+    "state": {
+      "waitlist": "Liste d'attente",
+      "request": "Sur validation",
+      "free": "Place disponible"
+    },
+    "minAge": "{age} ans minimum",
+    "waitlist": "Complet : liste d'attente. Si une place se libère, tu recevras un email et tu auras {hours} heures pour la prendre.",
+    "request": "Sur validation : ton inscription sera une demande. Tu recevras la réponse par email ; la place t'est réservée d'ici là.",
+    "shared": {
+      "with": "Partagé avec {team}",
+      "only": "{list}. Rien d'autre.",
+      "name": "prénom et nom",
+      "email": "adresse email",
+      "phone": "numéro de téléphone",
+      "birthDate": "date de naissance (créneau avec âge minimum)",
+      "comment": "ton commentaire",
+      "answer": "ta réponse à « {question} »"
+    }
+  }
+}
