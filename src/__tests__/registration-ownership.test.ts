@@ -301,7 +301,7 @@ describe("POST /api/public/registrations — ownership of the email (#285)", () 
     const { status, body } = await duplicateAnswer("vol-dup-active", "active")
     expect(status).toBe(409)
     expect(JSON.stringify(body)).not.toContain("victims-tok")
-    expect(body).toEqual({ error: DUPLICATE_SIGNUP_MESSAGE, duplicate: true })
+    expect(body).toEqual({ error: DUPLICATE_SIGNUP_MESSAGE, duplicate: true, refusal: { code: "duplicate" } })
     expect(m.sendNotification).toHaveBeenCalledWith(expect.objectContaining({
       kind: "registration_link_resend",
       volunteerId: "vol-dup-active",
@@ -319,7 +319,7 @@ describe("POST /api/public/registrations — ownership of the email (#285)", () 
       answers.push(await duplicateAnswer(`vol-dup-${st}`, st))
       expect(m.sendNotification).toHaveBeenCalledTimes(1)
     }
-    for (const a of answers) expect(a).toEqual({ status: 409, body: { error: DUPLICATE_SIGNUP_MESSAGE, duplicate: true } })
+    for (const a of answers) expect(a).toEqual({ status: 409, body: { error: DUPLICATE_SIGNUP_MESSAGE, duplicate: true, refusal: { code: "duplicate" } } })
   })
 
   it("the same answer when the link email is throttled, fails or throws", async () => {
@@ -355,9 +355,9 @@ describe("POST /api/public/registrations — ownership of the email (#285)", () 
     const { POST } = await import("@/app/api/public/registrations/route")
     const phone = await POST(post({ phone: "1".repeat(SIGNUP_PHONE_MAX + 1) }))
     expect(phone.status).toBe(400)
-    expect(await phone.json()).toEqual({ error: expect.stringContaining("Le téléphone ne peut pas dépasser 50 caractères"), field: "phone" })
+    expect(await phone.json()).toEqual({ error: expect.stringContaining("Le téléphone ne peut pas dépasser 50 caractères"), field: "phone", refusal: { code: "phoneTooLong", max: 50 } })
     const comment = await POST(post({ comment: "x".repeat(SIGNUP_COMMENT_MAX + 1) }))
-    expect(await comment.json()).toEqual({ error: expect.stringContaining("Le commentaire ne peut pas dépasser 2000 caractères"), field: "comment" })
+    expect(await comment.json()).toEqual({ error: expect.stringContaining("Le commentaire ne peut pas dépasser 2000 caractères"), field: "comment", refusal: { code: "commentTooLong", max: 2000 } })
     for (const extra of [{ inviteToken: "t".repeat(201) }, { eventId: "e".repeat(101) }]) {
       const res = await POST(post(extra))
       expect(res.status).toBe(400)

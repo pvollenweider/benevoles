@@ -4,7 +4,9 @@ import {
 } from "../volunteer-hours"
 import { eventSummary } from "../event-summary"
 import { workloadWarnings } from "../workload"
-import { recapShifts, totalLabel } from "../signup-recap"
+import { recapShifts } from "../signup-recap"
+import { totalText } from "../signup-form-texts"
+import { textsOf } from "@/i18n/testing"
 
 // Parallel shifts (#986): a person's total is the union of their shifts' time, counted once; two
 // people at the same time still give twice the time; one shift's own duration never changes.
@@ -141,10 +143,10 @@ describe("sign-up recap total counts parallel time once", () => {
   })
 
   it("says « 2 créneaux, 8 h au total » for coffee within first aid", () => {
-    expect(totalLabel(recapShifts([input("buvette", "10:00", "14:00"), input("secours", "09:00", "17:00", true)]))).toBe("2 créneaux, 8 h au total")
+    expect(totalText(recapShifts([input("buvette", "10:00", "14:00"), input("secours", "09:00", "17:00", true)]), textsOf("signupForm"))).toBe("2 créneaux, 8 h au total")
   })
 
   it("still adds separate shifts", () => {
-    expect(totalLabel(recapShifts([input("a", "10:00", "12:00"), input("b", "14:00", "15:30")]))).toBe("2 créneaux, 3 h 30 au total")
+    expect(totalText(recapShifts([input("a", "10:00", "12:00"), input("b", "14:00", "15:30")]), textsOf("signupForm"))).toBe("2 créneaux, 3 h 30 au total")
   })
 })

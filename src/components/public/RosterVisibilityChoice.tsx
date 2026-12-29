@@ -3,12 +3,11 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import RequiredMark from "@/components/RequiredMark"
 import DocMoreLink from "@/components/DocMoreLink"
 import { useRegistrantWord } from "@/components/public/RegistrantWordContext"
-import {
-  rosterAnonymousLabel, ROSTER_CHANGE_ANYTIME, ROSTER_DOC_TOPIC, ROSTER_NAME_PLACEHOLDER, ROSTER_VISIBILITY_LEAD, ROSTER_VISIBILITY_TITLE,
-} from "@/lib/shift-roster-text"
+import { rosterNameParts } from "@/lib/shift-roster-text"
 import type { RosterVisibility } from "@/lib/shift-roster"
 import { RosterName } from "./RosterName"
 
@@ -28,10 +27,12 @@ export default function RosterVisibilityChoice({ id, value, onChange, displayNam
   error?: string | null
   required?: boolean
 }) {
+  const t = useTranslations("signupFields.visibility")
   const word = useRegistrantWord()
+  const parts = displayName ? rosterNameParts(displayName) : null
   const options: { value: RosterVisibility; label: React.ReactNode }[] = [
-    { value: "name", label: displayName ? <RosterName name={displayName} /> : ROSTER_NAME_PLACEHOLDER },
-    { value: "anonymous", label: rosterAnonymousLabel(word) },
+    { value: "name", label: displayName ? <RosterName name={displayName} spoken={parts ? t("spokenName", parts) : displayName} /> : t("namePlaceholder") },
+    { value: "anonymous", label: t("anonymous", { word }) },
   ]
   return (
     <div>
@@ -39,8 +40,8 @@ export default function RosterVisibilityChoice({ id, value, onChange, displayNam
       <div className={error ? "rounded-xl border border-red-600 p-2" : undefined}>
         <fieldset className="min-w-0">
           <legend className="text-sm text-gray-700">
-            <span className="block font-medium">{ROSTER_VISIBILITY_TITLE}{required && <RequiredMark />}</span>
-            <span className="block">{ROSTER_VISIBILITY_LEAD}</span>
+            <span className="block font-medium">{t("title")}{required && <RequiredMark />}</span>
+            <span className="block">{t("lead")}</span>
           </legend>
           {/* Side by side, as the event's own questions (SignupQuestions); a long name wraps them. */}
           <div className="mt-1 flex flex-wrap gap-x-5">
@@ -65,7 +66,7 @@ export default function RosterVisibilityChoice({ id, value, onChange, displayNam
           {error && <p id={`${id}-error`} className="text-xs text-red-700">{error}</p>}
         </fieldset>
       </div>
-      <p className="text-xs text-gray-600">{ROSTER_CHANGE_ANYTIME} <DocMoreLink href={docHref} about={ROSTER_DOC_TOPIC} /></p>
+      <p className="text-xs text-gray-600">{t("changeAnytime")} <DocMoreLink href={docHref}>{t.rich("guide", { hidden: (text) => <span className="sr-only">{text}</span> })}</DocMoreLink></p>
     </div>
   )
 }

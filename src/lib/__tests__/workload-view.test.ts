@@ -1,3 +1,4 @@
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import { blocksWorkload, newWorkloadNotices, recapWorkloadNotices, workloadByPerson, workloadModeOf, workloadNotices } from "../workload-view"
 import { activePolicy, buildPolicy, WORKLOAD_POLICY_INCOMPLETE } from "../workload-policy"
@@ -59,7 +60,7 @@ describe("workloadByPerson", () => {
 
 describe("describeSignupFailure", () => {
   it("names a workload refusal and sends back to the planning", () => {
-    const f = describeSignupFailure({ status: 409, body: { error: "Avec ces créneaux, …", code: "workload" } })
+    const f = describeSignupFailure({ status: 409, body: { error: "Avec ces créneaux, …", code: "workload" } }, textsOf("signupErrors"), textsOf("eventPage"))
     expect(f).toMatchObject({ kind: "conflict", title: "Ton programme serait trop chargé", message: "Avec ces créneaux, …" })
   })
 })

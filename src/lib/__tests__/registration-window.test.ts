@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { acceptsRegistrations, closedMessage, formatMoment, isValidWindow, localWindowOrderInvalid, openUntilMessage, registrationState } from "../registration-window"
+import { acceptsRegistrations, closedMessage, formatMoment, isValidWindow, localWindowOrderInvalid, registrationState } from "../registration-window"
 
 const TZ = "Europe/Zurich"
 const published = { publicStatus: "published", registrationsOpen: true }
@@ -45,13 +45,6 @@ describe("messages", () => {
     expect(closedMessage(registrationState({ ...published, registrationsOpen: false }), TZ)).toContain("fermées pour le moment")
     expect(closedMessage(registrationState({ ...published, registrationClosesAt: opensAt }, new Date("2026-07-01T00:00:00Z")), TZ)).toContain("terminées")
     expect(closedMessage(registrationState(published), TZ)).toBeNull()
-  })
-
-  it("says until when while open with a closing time", () => {
-    const closesAt = new Date("2026-06-30T21:59:00Z")
-    expect(openUntilMessage(registrationState({ ...published, registrationClosesAt: closesAt }, new Date("2026-06-10T00:00:00Z")), TZ))
-      .toBe("Inscriptions ouvertes jusqu'au mardi 30 juin à 23h59.")
-    expect(openUntilMessage(registrationState(published), TZ)).toBeNull()
   })
 })
 

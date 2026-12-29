@@ -94,6 +94,7 @@ describe("public sign-up to a poste reserved to an answer (#962)", () => {
       expect(body.error).toBe("Ce poste est réservé aux personnes qui répondent Oui à « Permis de conduire ».")
       expect(body.reservedAnswerShiftIds).toEqual(["s1"])
       expect(body.questionErrors).toEqual([{ questionId: "q1", message: body.error }])
+      expect(body.refusal).toEqual({ code: "conditions", conditions: [{ question: "Permis de conduire", answers: ["Oui"] }] })
       expect(m.txCreate).not.toHaveBeenCalled()
     }
   })

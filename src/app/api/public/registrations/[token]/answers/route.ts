@@ -11,7 +11,7 @@ import { recordTokenMiss, tokenLookupsBlocked, tokenUseAllowed } from "@/lib/tok
 import { registrationToken } from "@/lib/token-vault"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { orgTimeZone } from "@/lib/time-zone"
-import { checkAnswers } from "@/lib/event-questions"
+import { checkAnswers, refusedAnswerMessages } from "@/lib/event-questions"
 import { myAnswerRows, myAnswersQuery, storedAnswers } from "@/lib/my-answers"
 import { askedQuestions } from "@/lib/question-scope"
 import { answerChanges, answersClosedText, answersEditState } from "@/lib/answer-changes"
@@ -80,7 +80,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ token:
   const submitted = new Set(questions.filter((q) => Object.hasOwn(raw, q.id)).map((q) => q.id))
   const check = checkAnswers(questions, raw, { keep: storedAnswers(questions) })
   if (!check.ok) {
-    return NextResponse.json({ error: check.errors.map((e) => e.message).join(" "), questionErrors: check.errors }, { status: 400 })
+    return NextResponse.json({ error: check.errors.map((e) => e.message).join(" "), questionErrors: refusedAnswerMessages(check.errors) }, { status: 400 })
   }
 
   const changes = answerChanges(questions, new Set([...submitted, ...check.hidden]), check.values)

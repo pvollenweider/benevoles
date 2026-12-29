@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { contactChanges, readUpdatedParams, sessionFormNote, setUpdatedParams } from "../signup-updates"
+import { contactChanges, readUpdatedParams, setUpdatedParams } from "../signup-updates"
 
 // More shifts from the personal page (#1013): what changed in the contact details, and the
 // confirmation's parameters (its line: src/i18n/__tests__/signup-success.react.test.tsx).
@@ -47,12 +47,5 @@ describe("the confirmation's parameters", () => {
   it("ignores anything unknown or malformed", () => {
     expect(readUpdatedParams(new URLSearchParams("updated=email,phone,<b>,lastName&updatedAnswers=-1"))).toEqual({ contact: ["lastName", "phone"], answers: 0 })
     expect(readUpdatedParams(new URLSearchParams("updatedAnswers=1.5"))).toEqual({ contact: [], answers: 0 })
-  })
-})
-
-describe("sessionFormNote", () => {
-  it("names the answers only when the event asks questions", () => {
-    expect(sessionFormNote(true)).toContain("tes réponses")
-    expect(sessionFormNote(false)).not.toContain("réponses")
   })
 })

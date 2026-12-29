@@ -11,8 +11,11 @@ import { rosterSpokenName, rosterVisibleName } from "@/lib/shift-roster-text"
  * « Aline M. » shown (never wrapped before « M. »), « Aline, initiale M » spoken: French voices
  * read « M. » alone as « Monsieur » (#1068).
  */
-export function RosterName({ name }: { name: string }) {
-  const spoken = rosterSpokenName(name)
+export function RosterName({ name, spoken = rosterSpokenName(name) }: {
+  name: string
+  /** The spoken form in the page's language; French on the pages not converted yet (#648). */
+  spoken?: string
+}) {
   if (spoken === name) return <>{name}</>
   return (
     <>

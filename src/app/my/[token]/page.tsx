@@ -14,16 +14,17 @@ import { offerDeadline, WAITLIST_STEPS, waitlistLabel } from "@/lib/waitlist-cop
 import { fmtRange } from "@/lib/gantt-utils"
 import { useParams } from "next/navigation"
 import Link from "next/link"
+import { useTranslations } from "next-intl"
 import OrgPageFooter from "@/components/OrgPageFooter"
 import OrgUnavailableNotice from "@/components/public/OrgUnavailableNotice"
 import { isOrgUnavailable, orgUnavailableContact } from "@/lib/org-lifecycle"
 import PushSubscribeButton from "@/components/PushSubscribeButton"
 import ShiftInfoList from "@/components/ShiftInfoList"
 import AvailabilityForm from "@/components/AvailabilityForm"
-import { withdrawCopy, withdrawDoneMessage, withdrawFailureMessage } from "@/lib/volunteer-withdraw"
+import { cancelUntil, withdrawDoneText, withdrawFailureText, withdrawKind, type WithdrawFailure } from "@/lib/withdraw-texts"
 import WithdrawMessageField from "@/components/public/WithdrawMessageField"
 import { announce } from "@/lib/announce"
-import { writeStored } from "@/lib/device-storage"
+import { removeStored, writeStored } from "@/lib/device-storage"
 import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/focus-return"
 import MissionBriefCard from "@/components/public/MissionBriefCard"
 import CalendarSubscribeCard from "@/components/public/CalendarSubscribeCard"
@@ -42,12 +43,14 @@ import type { AnswersEditState } from "@/lib/answer-changes"
 import { MISSION_BRIEF_ID, MISSION_BRIEF_TITLE, nextConfirmedRegistration, type BriefEvent } from "@/lib/mission-brief"
 import { APP_TIME_ZONE } from "@/lib/time-zone"
 import { SIGN_UP_MORE_LABEL, bottomLink, emptyPageLink } from "@/lib/personal-page-links"
-import { CANCEL_CONTACTS_INTRO, cancelClosedText, cancelContacts, cancelUntilText, type SelfCancelReason } from "@/lib/cancel-deadline"
+import { cancelContacts, type SelfCancelReason } from "@/lib/cancel-deadline"
 import { isTokenShaped, requireTokenPath, tokenPath } from "@/lib/token-path"
 import MySeriesCard, { seriesStopTriggerId, seriesTitleId } from "@/components/public/MySeriesCard"
-import SeriesOfferPanel, { seriesPanelId } from "@/components/public/SeriesOfferPanel"
-import { SERIES_ARRIVAL_PARAM, seriesArrival, seriesArrivalNote } from "@/lib/series-arrival"
-import { seriesActionLabel, seriesCreatedMessage, seriesDay, seriesSlotHint, seriesStoppedMessage, type PageSeries, type SeriesOffer } from "@/lib/registration-series-copy"
+import SeriesOfferPanel from "@/components/public/SeriesOfferPanel"
+import { seriesPanelId } from "@/components/public/SeriesPanel"
+import { SERIES_ARRIVAL_PARAM, seriesArrival } from "@/lib/series-arrival"
+import { seriesActionText, seriesArrivalText, seriesCreatedText, seriesSlotText, seriesStoppedText } from "@/lib/series-texts"
+import { linkAfterStop, registrationsOutsideSeries, seriesDay, withDateCancelled, type PageSeries, type SeriesOffer } from "@/lib/registration-series-copy"
 
 type ShiftRef = {
   label: string
@@ -146,6 +149,8 @@ async function fetchRoster(token: string): Promise<RosterData | null> {
 export default function MyRegistrationPage() {
   const params = useParams()
   const token = params.token as string
+  const tWithdraw = useTranslations("withdrawal")
+  const tSeries = useTranslations("series")
 
   const [data, setData] = useState<PageData | null>(null)
   // Not shaped like a token: no request, the page says the link is invalid straight away.
@@ -163,9 +168,17 @@ export default function MyRegistrationPage() {
   const [statusText, setStatusText] = useState("")
   // « Qui est inscrit » (#1068), loaded once the page is; null = nothing to show.
   const [roster, setRoster] = useState<RosterData | null>(null)
-  // The link the roster card reads and writes through: the page's own, or a live one of the same
-  // volunteer once the page's registration was withdrawn.
-  const [rosterToken, setRosterToken] = useState(token)
+  // The link every card reads and writes through: the page's own, or a live one of the same
+  // volunteer once the page's registration was withdrawn (a cancelled link opens nothing).
+  const [liveToken, setLiveToken] = useState(token)
+  /** The page goes on through this link, or none is left: the event page finds it on this device too. */
+  function goOnWith(link: string | null) {
+    const key = `benevoles_token_${data?.event.slug}`
+    if (link === null) { removeStored(key); return }
+    if (link === liveToken) return
+    setLiveToken(link)
+    writeStored(key, link)
+  }
   // Only the latest roster request may land: an older answer never brings back what a withdrawal
   // or a choice made since replaced.
   const rosterSeq = useRef(0)
@@ -218,7 +231,7 @@ export default function MyRegistrationPage() {
       setArrivalFor(arrival.registrationId)
       setOfferOpenFor(arrival.registrationId)
     }
-    const note = seriesArrivalNote(arrival, focused)
+    const note = seriesArrivalText(arrival, focused, tSeries)
     if (note) {
       setArrivalNote(note)
       announce(setStatusText, note)
@@ -260,26 +273,40 @@ export default function MyRegistrationPage() {
   /**
    * `after` runs once the new data is in, to move focus and say what changed (#1921). The action
    * it follows already succeeded: a superseded reload hands it to the next one, a failed one still
-   * runs it (on the data the page has).
+   * runs it (on the data the page has). `gone` replaces that data when the link opens nothing any
+   * more: the action cancelled the person's last registrations. It waits with `after`.
    */
   const afterReload = useRef<(() => void)[]>([])
-  function reloadPage(after?: () => void) {
-    const url = tokenPath("/api/public/registrations", token)
+  const goneAfterReload = useRef<((d: PageData) => PageData) | null>(null)
+  const reloading = useRef(false)
+  function reloadPage(after?: () => void, { link = liveToken, gone }: { link?: string; gone?: (d: PageData) => PageData } = {}) {
+    const url = tokenPath("/api/public/registrations", link)
     if (!url) { after?.(); return }
     if (after) afterReload.current.push(after)
+    if (gone) goneAfterReload.current = gone
     const n = ++pageSeq.current
+    reloading.current = true
     const flush = () => {
+      reloading.current = false
+      goneAfterReload.current = null
       const pending = afterReload.current
       afterReload.current = []
       for (const fn of pending) fn()
     }
-    void fetch(url).then((r) => r.json()).then((d) => {
+    void fetch(url).then(async (r) => ({ status: r.status, d: await r.json() })).then(({ status: code, d }) => {
       if (n !== pageSeq.current) return
+      const nothingLeft = goneAfterReload.current
+      if (code === 404 && nothingLeft) {
+        setData((prev) => prev ? nothingLeft(prev) : prev)
+        replaceRoster(null)
+        flush()
+        return
+      }
       if (d?.error || isOrgUnavailable(d)) { flush(); return }
       // A confirmation open on a registration still there stays open.
       setPendingCancel((p) => (p && (d.registrations ?? []).some((r: RegistrationItem) => r.editToken === p.editToken) ? p : null))
       setData(d)
-      reloadRoster(rosterToken)
+      reloadRoster(link)
       flush()
     }).catch(() => { if (n === pageSeq.current) flush() })
   }
@@ -311,20 +338,24 @@ export default function MyRegistrationPage() {
       setFocusRequest({
         candidates: [byId(seriesTitleId(created.seriesId)), byId(LIST_TITLE_ID)],
         regionId: cardId(regId),
-        after: () => announce(setStatusText, seriesCreatedMessage(created.produced)),
+        after: () => announce(setStatusText, seriesCreatedText(created.produced, tSeries)),
       })
     })
   }
   function seriesStopped(seriesId: string, result: { cancelled: number; kept: string[] }) {
     setSwapsKey((k) => k + 1)
     setStopOpenFor(null)
+    // The stop may have cancelled the page's own link: the page goes on through one still live.
+    const link = data ? linkAfterStop(data, seriesId, result.kept, liveToken) : null
+    goOnWith(link)
     reloadPage(() => {
       setFocusRequest({
-        candidates: [byId(LIST_TITLE_ID)],
+        // The stop may cancel the person's last registrations: the page then has its empty view.
+        candidates: [byId(LIST_TITLE_ID), byId(EMPTY_TITLE_ID)],
         regionId: `series-card-${seriesId}`,
-        after: () => announce(setStatusText, seriesStoppedMessage(result)),
+        after: () => announce(setStatusText, seriesStoppedText(result, tSeries)),
       })
-    })
+    }, link ? { link } : { gone: (d) => ({ ...d, registrations: [], series: (d.series ?? []).filter((s) => s.id !== seriesId) }) })
   }
 
   function setWithdrawError(regId: string, text: string | null) {
@@ -366,7 +397,7 @@ export default function MyRegistrationPage() {
     setCancelling(reg.editToken)
 
     // The page-level error is for the initial load only: a failed withdrawal keeps the page.
-    let failure: { status?: number; network?: boolean; error?: string; reason?: SelfCancelReason } | null = null
+    let failure: WithdrawFailure | null = null
     try {
       const res = await fetch(requireTokenPath("/api/public/registrations", reg.editToken), {
         method: "DELETE",
@@ -394,7 +425,7 @@ export default function MyRegistrationPage() {
     // the refusal and the contacts to tell, a group named by the refusal that takes focus, so the
     // refusal is read on focus and the contacts follow (no alert talking over it).
     if (failure?.status === 409) {
-      const refused = withdrawFailureMessage(failure)
+      const refused = withdrawFailureText(failure, tWithdraw)
       const reason: SelfCancelReason = failure.reason ?? "deadline"
       setData((d) => d ? { ...d, registrations: d.registrations.map((r) => r.id === reg.id ? { ...r, selfCancel: { allowed: false, reason, refused } } : r) } : d)
       setFocusRequest({ candidates: [byId(closedId(reg.id)), byId(LIST_TITLE_ID)], regionId: cardId(reg.id) })
@@ -402,7 +433,7 @@ export default function MyRegistrationPage() {
     }
 
     if (failure) {
-      const message = withdrawFailureMessage(failure)
+      const message = withdrawFailureText(failure, tWithdraw)
       // The alert is filled once focus is back on the trigger, so it is not cut off by the move.
       setFocusRequest({
         candidates: [byId(triggerId(reg.editToken)), byId(LIST_TITLE_ID)],
@@ -412,31 +443,35 @@ export default function MyRegistrationPage() {
       return
     }
 
-    setData((d) => d ? { ...d, registrations: d.registrations.filter((r) => r.editToken !== reg.editToken) } : d)
-    // A date of a series (#1921): its card shows the date cancelled once the page reads again.
-    if (reg.seriesId) reloadPage()
+    // A date of a series (#1921): its card shows it cancelled at once, then the page reads again.
+    const inSeries = (data.series ?? []).find((s) => s.dates.some((date) => date.registration?.id === reg.id))
+    setData((d) => d ? { ...d, registrations: d.registrations.filter((r) => r.editToken !== reg.editToken), series: d.series?.map((s) => withDateCancelled(s, reg.id)) } : d)
     // The swap card reads again (#1174): the withdrawn place can no longer be published or swapped.
     setSwapsKey((k) => k + 1)
     // The roster needs a confirmed place (#1068): reloaded once one is withdrawn, through a link
     // still live (the page's own may be the one just cancelled), or gone with the last one.
     const remaining = list.filter((r) => r.editToken !== reg.editToken)
-    if (remaining.length === 0) replaceRoster(null)
-    else {
-      const link = reg.editToken === rosterToken ? remaining[0].editToken : rosterToken
-      if (link !== rosterToken) setRosterToken(link)
-      if (reg.status === "active" || link !== rosterToken) reloadRoster(link)
+    if (remaining.length === 0) {
+      goOnWith(null)
+      replaceRoster(null)
+    } else {
+      const link = reg.editToken === liveToken ? remaining[0].editToken : liveToken
+      goOnWith(link)
+      // Also when a reload is on its way: asked before this withdrawal, it would bring the card back.
+      if (inSeries || reloading.current) reloadPage(undefined, { link })
+      else if (reg.status === "active" || link !== liveToken) reloadRoster(link)
     }
     setFocusRequest({
       candidates: [
         next && byId(triggerId(next)),
         prev && byId(triggerId(prev)),
-        reg.seriesId ? byId(seriesTitleId(reg.seriesId)) : null,
+        inSeries ? byId(seriesTitleId(inSeries.id)) : null,
         byId(LIST_TITLE_ID),
         byId(EMPTY_TITLE_ID),
       ].filter((c): c is () => HTMLElement | null => !!c),
       regionId: cardId(reg.id),
     })
-    announce(setStatusText, withdrawDoneMessage(reg.status, reg.shift))
+    announce(setStatusText, withdrawDoneText(reg.status, reg.shift, tWithdraw))
   }
 
   /**
@@ -447,7 +482,9 @@ export default function MyRegistrationPage() {
   function withdrawControls(reg: RegistrationItem, opts: { day?: string } = {}) {
     const isPending = pendingCancel?.editToken === reg.editToken
     // In a series card every date has the same label: the day names the one cancelled (#1921).
-    const copy = withdrawCopy(reg.status, opts.day ? `${reg.shift.label} du ${opts.day}` : reg.shift.label)
+    const kind = withdrawKind(reg.status)
+    const shift = reg.shift.label
+    const { day } = opts
     const busy = cancelling === reg.editToken
     const withdrawError = withdrawErrors[reg.id]
     const closed = reg.selfCancel?.allowed === false
@@ -460,33 +497,40 @@ export default function MyRegistrationPage() {
       id={triggerId(reg.editToken)}
       type="button"
       onClick={() => openConfirm(reg)}
-      aria-label={copy.ariaLabel}
+      aria-label={day ? tWithdraw(`${kind}.nameOnDay`, { shift, day }) : tWithdraw(`${kind}.name`, { shift })}
       aria-describedby={reg.selfCancel?.deadline ? `cancel-until-${reg.id}` : undefined}
       aria-expanded={isPending}
       aria-controls={isPending ? `cancel-${reg.id}` : undefined}
       aria-disabled={busy || undefined}
       className="text-xs text-red-700 border border-red-300 rounded-lg px-3 py-1.5 text-left sm:shrink-0 transition-colors hover:text-red-800 hover:bg-red-50 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
     >
-      {copy.button}
+      {tWithdraw(`${kind}.button`)}
     </button>
     )
+    // The trigger's description: shown wherever the trigger is.
+    const until = !closed && reg.selfCancel?.deadline
+      ? <p id={`cancel-until-${reg.id}`} className="text-xs text-gray-700 mt-1">{cancelUntil(new Date(reg.selfCancel.deadline), data!.timeZone ?? APP_TIME_ZONE, tWithdraw)}</p>
+      : null
     const panels = (
       <>
     {/* Past the deadline or the start (#946): why, and whom to tell instead. A focus
         target after a refused withdrawal, never a control. */}
     {closed && (
       <div id={closedId(reg.id)} role="group" aria-labelledby={`${closedId(reg.id)}-title`} tabIndex={-1} className="mt-3 rounded-lg border border-gray-200 bg-gray-50 p-3 text-xs text-gray-800 focus:outline-none">
-        <p id={`${closedId(reg.id)}-title`} className="font-medium">{reg.selfCancel?.refused ?? cancelClosedText(reg.selfCancel?.reason ?? "deadline")}</p>
+        <p id={`${closedId(reg.id)}-title`} className="font-medium">{reg.selfCancel?.refused ?? tWithdraw(`closed.${reg.selfCancel?.reason ?? "deadline"}`)}</p>
         {contacts.length > 0 && (
           <>
-            <p className="mt-1">{CANCEL_CONTACTS_INTRO}</p>
+            <p className="mt-1">{tWithdraw("contacts.intro")}</p>
             <ul className="mt-1 space-y-0.5">
               {contacts.map((c) => (
                 <li key={c.label}>
-                  {c.label} :{" "}
-                  {c.href
-                    ? <a href={c.href} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{c.text}</a>
-                    : <span className="font-medium">{c.text}</span>}
+                  {tWithdraw.rich("contacts.line", {
+                    label: c.label,
+                    text: c.text,
+                    value: (text) => c.href
+                      ? <a href={c.href} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{text}</a>
+                      : <span className="font-medium">{text}</span>,
+                  })}
                 </li>
               ))}
             </ul>
@@ -510,9 +554,11 @@ export default function MyRegistrationPage() {
         onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); keep(reg) } }}
         className="mt-3 bg-red-50 border border-red-200 rounded-lg p-3 space-y-2"
       >
-        <p id={`cancel-title-${reg.id}`} className="text-sm font-medium text-red-800">{copy.confirmTitle}</p>
+        <p id={`cancel-title-${reg.id}`} className="text-sm font-medium text-red-800">{tWithdraw(`${kind}.title`)}</p>
         <p id={`cancel-desc-${reg.id}`} className="text-xs text-red-800">
-          {copy.confirmBefore}<strong>{opts.day ? `${reg.shift.label}, ${opts.day}` : reg.shift.label}</strong>{copy.confirmAfter}{opts.day ? " Seule cette date est annulée : la série continue." : ""}
+          {day
+            ? tWithdraw.rich(`${kind}.textOnDay`, { shift, day, strong: (name) => <strong>{name}</strong> })
+            : tWithdraw.rich(`${kind}.text`, { shift, strong: (name) => <strong>{name}</strong> })}
         </p>
         <WithdrawMessageField id={`cancel-message-${reg.id}`} value={withdrawMessage} onChange={setWithdrawMessage} disabled={busy} />
         <div className="flex gap-2 pt-1">
@@ -523,7 +569,7 @@ export default function MyRegistrationPage() {
             aria-busy={busy || undefined}
             className="flex-1 bg-red-700 text-white rounded-lg py-1.5 text-xs font-medium hover:bg-red-800 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
           >
-            {copy.confirmButton}
+            {tWithdraw(`${kind}.confirm`)}
           </button>
           <button
             id={`cancel-keep-${reg.id}`}
@@ -532,17 +578,17 @@ export default function MyRegistrationPage() {
             aria-disabled={busy || undefined}
             className="flex-1 border border-gray-200 text-gray-700 rounded-lg py-1.5 text-xs font-medium hover:bg-gray-50 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            Non, garder
+            {tWithdraw("keep")}
           </button>
         </div>
         {/* Visible only: opacity alone must not carry the busy state (DESIGN.md), and the
             result is announced once by the page status, so this is not a live region. */}
-        {busy && <p className="text-xs text-red-800">Envoi en cours…</p>}
+        {busy && <p className="text-xs text-red-800">{tWithdraw("sending")}</p>}
       </div>
     )}
       </>
     )
-    return { closed, trigger, panels }
+    return { trigger, until, panels }
   }
 
   if (loading) return <div role="status" className="flex items-center justify-center min-h-screen text-gray-500">Chargement…</div>
@@ -565,7 +611,7 @@ export default function MyRegistrationPage() {
 
   // « Avant ta mission » (#560): the next confirmed shift not over yet, read on the visitor's clock.
   const next = nextConfirmedRegistration(data.registrations, new Date(), data.timeZone ?? APP_TIME_ZONE)
-  const calendar = calendarCard(data.registrations, data.calendarFeed, `/api/public/registrations/${encodeURIComponent(token)}/calendar`)
+  const calendar = calendarCard(data.registrations, data.calendarFeed, `/api/public/registrations/${encodeURIComponent(liveToken)}/calendar`)
 
   const word = registrantWordOf(data.registrantWord)
   // The status region is the provider's first child in both views below, so React keeps the same
@@ -622,7 +668,7 @@ export default function MyRegistrationPage() {
         <p id="calendar-hint-shift" className="sr-only">Fichier pour l&apos;agenda de ton téléphone ou ordinateur. Il ne se met pas à jour : si un horaire change, tu recevras un email. Pour un agenda qui se met à jour tout seul, voir « Mon calendrier ».</p>
 
         <MyWorkloadCard messages={data.workload ?? []} contactEmail={data.contactEmail ?? null} />
-        <MyWorkloadLimits token={token} />
+        <MyWorkloadLimits token={liveToken} />
 
         <section aria-labelledby="shifts-title" className="space-y-3">
           <h2 id="shifts-title" className="text-sm font-semibold text-gray-900">Tous mes créneaux</h2>
@@ -631,7 +677,7 @@ export default function MyRegistrationPage() {
           {(data.series ?? []).map((s) => (
             <MySeriesCard
               key={s.id}
-              token={token}
+              token={liveToken}
               series={s}
               open={seriesOpen[s.id] ?? { ahead: false, past: false }}
               onToggle={(part, isOpen) => setSeriesOpen((o) => ({ ...o, [s.id]: { ...(o[s.id] ?? { ahead: false, past: false }), [part]: isOpen } }))}
@@ -659,13 +705,12 @@ export default function MyRegistrationPage() {
               onStopped={(result) => seriesStopped(s.id, result)}
             />
           ))}
-          {data.registrations.filter((reg) => !reg.seriesId || !(data.series ?? []).some((s) => s.id === reg.seriesId)).map((reg) => {
+          {registrationsOutsideSeries(data.registrations, data.series ?? []).map((reg) => {
             // Shift dates are calendar days at midnight UTC: read them in UTC, whatever the visitor's zone.
             const date = new Date(reg.shift.date).toLocaleDateString("fr-FR", {
               timeZone: "UTC", weekday: "long", day: "numeric", month: "long",
             })
             const controls = withdrawControls(reg)
-            const closed = controls.closed
             // The next date of a repeated slot (#1921): offered as a series, once per slot.
             const offer = (data.seriesOffers ?? []).find((o) => o.registrationId === reg.id)
             const offerOpen = offerOpenFor === reg.id
@@ -687,9 +732,7 @@ export default function MyRegistrationPage() {
                       </p>
                     )}
                     {/* An earlier deadline still ahead (#946): said under a confirmed shift. */}
-                    {!closed && reg.selfCancel?.deadline && (
-                      <p id={`cancel-until-${reg.id}`} className="text-xs text-gray-700 mt-1">{cancelUntilText(new Date(reg.selfCancel.deadline), data.timeZone ?? APP_TIME_ZONE)}</p>
-                    )}
+                    {controls.until}
                     {reg.status === "requested" && (
                       <p className="text-xs text-amber-900 mt-1">Créneau sur validation : ta demande sera acceptée ou refusée, et tu recevras la réponse par email. La place t&apos;est réservée d&apos;ici là.</p>
                     )}
@@ -699,7 +742,7 @@ export default function MyRegistrationPage() {
                       : <ShiftInfoList info={reg.shift} className="mt-2 text-xs text-gray-700" />}
                     {reg.status === "active" && (
                       <a
-                        href={`/api/public/registrations/${encodeURIComponent(token)}/calendar?registration=${encodeURIComponent(reg.id)}`}
+                        href={`/api/public/registrations/${encodeURIComponent(liveToken)}/calendar?registration=${encodeURIComponent(reg.id)}`}
                         download
                         aria-describedby="calendar-hint-shift"
                         className="mt-1 py-1 inline-block text-xs font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
@@ -716,7 +759,7 @@ export default function MyRegistrationPage() {
                         aria-controls={offerOpen ? seriesPanelId(reg.id) : undefined}
                         className="mt-2 block text-xs font-medium text-blue-700 border border-blue-300 rounded-lg px-3 py-1.5 text-left transition-colors hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                       >
-                        {seriesActionLabel(offer.pattern)}<span className="sr-only">{seriesSlotHint(offer)}</span>
+                        {seriesActionText(offer.pattern, tSeries)}<span className="sr-only"> {seriesSlotText(offer, tSeries)}</span>
                       </button>
                     )}
                   </div>
@@ -727,7 +770,7 @@ export default function MyRegistrationPage() {
 
                 {offer && offerOpen && (
                   <SeriesOfferPanel
-                    token={token}
+                    token={liveToken}
                     offer={offer}
                     arrival={arrivalFor === reg.id}
                     focusOnMount={arrivalFor === reg.id ? arrivalFocus : true}
@@ -749,19 +792,19 @@ export default function MyRegistrationPage() {
         </section>
 
         {/* Tasks of the shifts (#1928): renders nothing while no poste of the person has some. */}
-        <ShiftTaskLists url={requireTokenPath("/api/public/registrations", token, "/tasks")} voice="mine" timeZone={data.timeZone ?? APP_TIME_ZONE} refreshKey={swapsKey} />
+        <ShiftTaskLists url={requireTokenPath("/api/public/registrations", liveToken, "/tasks")} voice="mine" timeZone={data.timeZone ?? APP_TIME_ZONE} refreshKey={swapsKey} />
 
         {/* « Je peux dépanner » (#1927): renders nothing while the event doesn't offer it. */}
-        <ReplacementPoolCard token={token} />
+        <ReplacementPoolCard token={liveToken} />
 
         {/* Notes between teams (#1928): renders nothing while the event has them off. */}
-        <TeamNotesCard token={token} timeZone={data.timeZone ?? APP_TIME_ZONE} refreshKey={swapsKey} />
+        <TeamNotesCard token={liveToken} timeZone={data.timeZone ?? APP_TIME_ZONE} refreshKey={swapsKey} />
 
         {/* Shift swaps (#1174): renders nothing while the event has none and the person no request. */}
-        <ShiftSwapsCard token={token} timeZone={data.timeZone ?? APP_TIME_ZONE} onShiftsChanged={reloadPage} refreshKey={swapsKey} />
+        <ShiftSwapsCard token={liveToken} timeZone={data.timeZone ?? APP_TIME_ZONE} onShiftsChanged={() => reloadPage()} refreshKey={swapsKey} />
 
         {/* Who else is signed up (#1068): only when the event has the roster on. */}
-        {roster?.available && <ShiftRosterCard token={rosterToken} data={roster} eventPageUrl={data.eventPageUrl} beginChange={() => {
+        {roster?.available && <ShiftRosterCard token={liveToken} data={roster} eventPageUrl={data.eventPageUrl} beginChange={() => {
           // Taken when the change is sent: an answer arriving after a withdrawal or a reload
           // replaced the roster is dropped, like an older GET.
           const n = rosterSeq.current
@@ -778,10 +821,10 @@ export default function MyRegistrationPage() {
 
         {/* The answers to the event's questions (#984), under the registrations: editable while
             the volunteer can still withdraw online. */}
-        <MyAnswersCard rows={data.answers ?? []} kept={data.keptAnswers ?? []} edit={data.answersEdit} token={token} contactEmail={data.contactEmail ?? null} eventTitle={data.event.title} />
+        <MyAnswersCard rows={data.answers ?? []} kept={data.keptAnswers ?? []} edit={data.answersEdit} token={liveToken} contactEmail={data.contactEmail ?? null} eventTitle={data.event.title} />
 
         <PersonalLinkPanel
-          token={token}
+          token={liveToken}
           linkEmailedAt={data.linkEmailedAt ?? null}
           timeZone={data.timeZone ?? APP_TIME_ZONE}
           contactEmail={data.contactEmail ?? null}
@@ -789,7 +832,7 @@ export default function MyRegistrationPage() {
         />
 
         {/* One link for every event of the organisation (#1429): emailed, never shown here. */}
-        <AllRegistrationsLinkCard token={token} />
+        <AllRegistrationsLinkCard token={liveToken} />
 
         {data.registrations.some((r) => r.status !== "active") && (
           <section aria-labelledby="waitlist-how" className="bg-amber-50 border border-amber-100 rounded-xl p-4 text-sm text-amber-900">
@@ -813,11 +856,11 @@ export default function MyRegistrationPage() {
           )
         })()}
 
-        <AvailabilityForm token={token} initialPeriods={data.volunteer.availabilityPeriods ?? []} initialNote={data.volunteer.availabilityNote ?? null} />
+        <AvailabilityForm token={liveToken} initialPeriods={data.volunteer.availabilityPeriods ?? []} initialNote={data.volunteer.availabilityNote ?? null} />
 
         {/* Before the way out (the back link ends the page): the push button, or on an iPhone or
             iPad in a tab the steps to add the page to the Home Screen (#593), full width. */}
-        <PushSubscribeButton editToken={token} installHint />
+        <PushSubscribeButton editToken={liveToken} installHint />
 
         {back && (
           <div className="pt-2">

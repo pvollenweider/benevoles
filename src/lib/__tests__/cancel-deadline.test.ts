@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
 import {
-  cancelClosedText, cancelContacts, cancelDeadlineFormErrors, cancelDeadlineFormFrom, cancelDeadlineLabel, cancelDeadlinePayload,
+  cancelContacts, cancelDeadlineFormErrors, cancelDeadlineFormFrom, cancelDeadlineLabel, cancelDeadlinePayload,
   cancelPolicySentence, cancelRefusedError, cancelUntilText, hasEarlierDeadline, isLateWithdrawal, reminderCancelNotice,
   selfCancelDeadline, selfCancelState, shiftEndsAt, shiftStartsAt,
 } from "../cancel-deadline"
@@ -127,10 +127,7 @@ describe("words", () => {
     expect(cancelUntilText(at("2026-07-02T08:00:00Z"), ZH)).toBe("Tu peux annuler toi-même jusqu'au jeudi 2 juillet à 10:00.")
   })
 
-  it("explains why the button is gone and why the server refused", () => {
-    expect(cancelClosedText("started")).toContain("a commencé")
-    expect(cancelClosedText("ended")).toBe("Ce créneau est terminé.")
-    expect(cancelClosedText("deadline")).toContain("délai")
+  it("explains why the server refused", () => {
     expect(cancelRefusedError("deadline")).toContain("rien n'a été annulé")
     expect(cancelRefusedError("started")).toContain("a déjà commencé")
   })

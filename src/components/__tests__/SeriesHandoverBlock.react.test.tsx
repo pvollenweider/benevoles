@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, waitFor } from "@/i18n/testing-render"
 import SeriesHandoverBlock from "@/components/public/SeriesHandoverBlock"
 import type { PageSeries } from "@/lib/registration-series-copy"
 
@@ -95,6 +95,103 @@ describe("SeriesHandoverBlock", () => {
   it("says an accepted proposal waits for the organisation", () => {
     setup({ series: series({ id: "h-1", recipientEmail: "sofia.rossi@example.org", status: "approval", expiresDay: "2031-03-08" }) })
     expect(screen.getByText(/sofia\.rossi@example\.org a accepté de reprendre la série ; la passation doit encore être validée/)).toBeInTheDocument()
+  })
+
+  it("says the field's error when Enter leaves the focus in it, again for the same error, and not twice when focus moves", async () => {
+    vi.stubGlobal("fetch", vi.fn())
+    setup()
+    fireEvent.click(opener())
+    await waitFor(() => expect(field()).toHaveFocus())
+    fireEvent.submit(field().closest("form")!)
+    const said = screen.getByText("Erreur : Indique l'adresse email de la personne.")
+    expect(said).toHaveAttribute("role", "alert")
+    fireEvent.submit(field().closest("form")!)
+    const again = screen.getByText("Erreur : Indique l'adresse email de la personne.")
+    expect(again).not.toBe(said)
+    expect(again).toHaveAttribute("role", "alert")
+
+    const send = screen.getByRole("button", { name: "Envoyer la proposition" })
+    send.focus()
+    fireEvent.click(send)
+    await waitFor(() => expect(field()).toHaveFocus())
+    expect(screen.getByText("Erreur : Indique l'adresse email de la personne.")).not.toHaveAttribute("role")
+  })
+
+  it("an error goes with the form, closed by hand or by the stop panel", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new TypeError("Failed to fetch"))))
+    const fail = async () => {
+      fireEvent.click(opener())
+      fireEvent.change(field(), { target: { value: "sofia@example.org" } })
+      fireEvent.click(screen.getByRole("button", { name: "Envoyer la proposition" }))
+      await screen.findByText(/^Erreur : Connexion impossible/)
+    }
+    const { rerender } = setup()
+    await fail()
+    fireEvent.click(screen.getByRole("button", { name: "Annuler" }))
+    expect(screen.queryByText(/^Erreur/)).toBeNull()
+    await fail()
+    rerender(<SeriesHandoverBlock token={TOKEN} series={series()} slotHint="" otherOpen onOpen={() => {}} />)
+    expect(screen.queryByText(/^Erreur/)).toBeNull()
+  })
+
+  it("says a withdrawal is on its way, and no longer once it failed", async () => {
+    let fail!: (e: unknown) => void
+    vi.stubGlobal("fetch", vi.fn(() => new Promise((_, reject) => { fail = reject })))
+    setup({ series: series({ id: "h-1", recipientEmail: "sofia@example.org", status: "open", expiresDay: "2031-03-08" }) })
+    fireEvent.click(screen.getByRole("button", { name: "Retirer la proposition à sofia@example.org" }))
+    expect(screen.getByRole("status")).toHaveTextContent("Envoi en cours…")
+    fail(new TypeError("Failed to fetch"))
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(/Connexion impossible/))
+    expect(screen.getByRole("status")).toBeEmptyDOMElement()
+  })
+
+  it("keeps the focus in the block when a reload brings or removes a proposal, and never takes it from elsewhere", async () => {
+    const waiting = series({ id: "h-1", recipientEmail: "sofia@example.org", status: "open", expiresDay: "2031-03-08" })
+    const block = (s: PageSeries) => <><button type="button">ailleurs</button><SeriesHandoverBlock token={TOKEN} series={s} slotHint="" otherOpen={false} onOpen={() => {}} /></>
+    const { rerender } = render(block(series()))
+    fireEvent.click(opener())
+    await waitFor(() => expect(field()).toHaveFocus())
+    rerender(block(waiting))
+    expect(screen.getByText(/^Proposée à sofia@example\.org/)).toHaveFocus()
+    screen.getByRole("button", { name: "Retirer la proposition à sofia@example.org" }).focus()
+    rerender(block(series()))
+    expect(opener()).toHaveFocus()
+    expect(opener()).toHaveAttribute("aria-expanded", "false")
+    screen.getByRole("button", { name: "ailleurs" }).focus()
+    rerender(block(waiting))
+    expect(screen.getByRole("button", { name: "ailleurs" })).toHaveFocus()
+  })
+
+  it.each([
+    ["a refused address", () => json({ error: "Cette adresse ne convient pas.", code: "own_address" }, 422), "Erreur : Cette adresse ne convient pas."],
+    ["a proposal sent", () => json({ handover: { id: "h-1", recipientEmail: "sofia@example.org", status: "open", expiresDay: "2031-03-08" }, emailQueued: true }), "Proposition envoyée. Proposée à sofia@example.org"],
+  ])("the stop panel opened during the send: %s is shown and the focus stays there", async (_, answer, shown) => {
+    let respond!: (r: Promise<Response>) => void
+    vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve) => { respond = resolve })))
+    const view = (otherOpen: boolean) => <><button type="button">ailleurs</button><SeriesHandoverBlock token={TOKEN} series={still} slotHint="" otherOpen={otherOpen} onOpen={() => {}} /></>
+    const still = series()
+    const { rerender, container } = render(view(false))
+    fireEvent.click(opener())
+    fireEvent.change(field(), { target: { value: "sofia@example.org" } })
+    fireEvent.click(screen.getByRole("button", { name: "Envoyer la proposition" }))
+    screen.getByRole("button", { name: "ailleurs" }).focus()
+    rerender(view(true))
+    respond(answer())
+    await waitFor(() => expect(container).toHaveTextContent(shown))
+    expect(screen.getByRole("button", { name: "ailleurs" })).toHaveFocus()
+  })
+
+  it("an address refused once the focus has left the form is an alert, and the focus stays", async () => {
+    let respond!: (r: Promise<Response>) => void
+    vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve) => { respond = resolve })))
+    render(<><button type="button">ailleurs</button><SeriesHandoverBlock token={TOKEN} series={series()} slotHint="" otherOpen={false} onOpen={() => {}} /></>)
+    fireEvent.click(opener())
+    fireEvent.change(field(), { target: { value: "sofia@example.org" } })
+    fireEvent.click(screen.getByRole("button", { name: "Envoyer la proposition" }))
+    screen.getByRole("button", { name: "ailleurs" }).focus()
+    respond(json({ error: "Cette adresse ne convient pas.", code: "own_address" }, 422))
+    expect(await screen.findByText("Erreur : Cette adresse ne convient pas.")).toHaveAttribute("role", "alert")
+    expect(screen.getByRole("button", { name: "ailleurs" })).toHaveFocus()
   })
 
   it("closes when the stop panel opens", () => {

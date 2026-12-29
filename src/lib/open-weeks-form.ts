@@ -40,9 +40,3 @@ export function openWeeksHint(f: OpenWeeksForm, now: Date, timeZone: string): st
   if (weeks == null) return null
   return `Aujourd'hui, les créneaux jusqu'au ${formatDay(openHorizonDay(now, weeks, timeZone)!)} sont ouverts aux inscriptions.`
 }
-
-/** The public page's line when shifts are held back: how far ahead, and from which date. */
-export function rollingWindowLine(w: { weeks: number; hiddenFrom: string | null } | null | undefined): string | null {
-  if (!w?.hiddenFrom) return null
-  return `Les créneaux ouvrent ${w.weeks} semaine${w.weeks > 1 ? "s" : ""} à l'avance : les suivants, à partir du ${formatDay(w.hiddenFrom)}, s'ouvriront au fil des jours.`
-}

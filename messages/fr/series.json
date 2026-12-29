@@ -1,0 +1,128 @@
+{
+  "action": "Venir {rhythm}",
+  "stop": "Ne plus venir {rhythm}",
+  "slot": "({role}, {start}–{end})",
+  "title": "{rhythm} · {role}",
+  "until": "{hours} · jusqu'au {day}",
+  "next": "Prochaine : {day}",
+  "ahead": "{count, plural, =1 {La date à venir} other {Les # dates à venir}}",
+  "past": "Dates passées ({count})",
+  "sending": "Envoi en cours…",
+  "offline": "Connexion impossible. Vérifie ta connexion et réessaie.",
+  "summary": {
+    "place": "{count, plural, =1 {# place confirmée} other {# places confirmées}}",
+    "request": "{count} sur validation",
+    "waiting": "{count} en liste d'attente",
+    "refused": "{count} sans place"
+  },
+  "state": {
+    "refused": "Pas de place : {reason}",
+    "gone": "Plus dans tes créneaux",
+    "cancelled": "Annulée",
+    "active": "Place confirmée",
+    "requested": "Demande envoyée · en attente de réponse",
+    "waiting": "Liste d'attente"
+  },
+  "reason": {
+    "full": "complet",
+    "overlap": "tu as déjà un créneau à cette heure-là",
+    "role_limit": "nombre maximum de créneaux pour ce poste atteint",
+    "workload": "ton programme serait trop chargé ou manquerait de pauses",
+    "minimum_age": "ce poste a un âge minimum",
+    "reserved": "poste réservé",
+    "assigned_only": "créneau attribué directement, sans inscription en ligne",
+    "other": "inscription impossible"
+  },
+  "offer": {
+    "commit": "On t'inscrit {rhythm} de {start} à {end} ({role}), jusqu'au {day}.",
+    "calculating": "Calcul des dates…",
+    "previewFailed": "Les dates n'ont pas pu être calculées. Tu peux réessayer en rouvrant ce panneau.",
+    "previewNone": "Aucune date ouverte pour l'instant.",
+    "preview": "{count, plural, =1 {# date} other {# dates}} : {parts}.",
+    "free": "{count} avec une place libre",
+    "waiting": "{count} en liste d'attente",
+    "full": "{count, plural, =1 {# complète} other {# complètes}}",
+    "mine": "{count} déjà dans tes créneaux",
+    "notOpen": "Les dates à partir du {day} ne sont pas encore ouvertes : elles seront traitées à leur ouverture.",
+    "later": "Les dates suivantes seront ajoutées quand elles ouvrent, et un email te dira lesquelles.",
+    "toTheEnd": "Jusqu'à la fin, le {day}.",
+    "chooseEnd": "Choisir une autre date de fin",
+    "lastDate": "Dernière date",
+    "range": "Entre le {from} et le {to}.",
+    "outOfRange": "Choisis une date entre le {from} et le {to}.",
+    "backToEnd": "Revenir à la fin des créneaux",
+    "confirm": "M'inscrire {rhythm}",
+    "notNow": "Pas maintenant",
+    "failed": "La série n'a pas pu être enregistrée. Réessaie."
+  },
+  "created": {
+    "text": "C'est noté : {parts}.",
+    "registered": "{count, plural, =1 {# date ajoutée} other {# dates ajoutées}}",
+    "requested": "{count} sur validation",
+    "waiting": "{count} en liste d'attente",
+    "refused": "{count} sans place"
+  },
+  "arrival": {
+    "intro": "Tu l'as demandé en t'inscrivant pour le {day}. Rien n'est réservé après cette date tant que tu ne confirmes pas.",
+    "inPlace": "Ta série est déjà en place : tu la retrouves dans tes créneaux.",
+    "gone": "Cette série n'est plus proposée : la date est passée, l'inscription a été annulée ou les inscriptions sont fermées.",
+    "open": "Ta demande de série est ouverte plus bas, sous ta date : vérifie les dates, puis confirme."
+  },
+  "stopping": {
+    "title": "{action} ?",
+    "none": "Plus aucune date de la série ne sera ajoutée.",
+    "cancelled": "Plus aucune date ne sera ajoutée, et {count, plural, =1 {# prochaine date sera annulée} other {# prochaines dates seront annulées}}.",
+    "waitlist": "Tu quittes la liste d'attente pour {count, plural, =1 {# date} other {# dates}}.",
+    "kept": "{count, plural, =1 {Reste} other {Restent}} {days} : trop tard pour annuler en ligne, préviens {team}.",
+    "confirm": "Arrêter la série",
+    "confirmDates": "Arrêter et annuler mes prochaines dates",
+    "keep": "Garder la série",
+    "failed": "La série n'a pas pu être arrêtée. Réessaie."
+  },
+  "stopped": {
+    "text": "Série arrêtée.",
+    "cancelled": "Série arrêtée : {count, plural, =1 {# date annulée} other {# dates annulées}}.",
+    "kept": "{count, plural, =1 {# date reste} other {# dates restent}} dans tes créneaux."
+  },
+  "reminder": {
+    "legend": "Rappels avant tes dates",
+    "saving": "Enregistrement…",
+    "none": "Pas de rappel",
+    "eve": "La veille de chaque date",
+    "monthly": "Un récapitulatif chaque mois",
+    "monthlyDetail": "(vers le 25, un email avec tes dates du mois suivant)",
+    "eveUnavailable": "(aucun rappel la veille pour cet événement)",
+    "failed": "Le choix n'a pas pu être enregistré. Réessaie."
+  },
+  "reminderHelp": {
+    "off": "Les rappels automatiques sont coupés pour cet événement. Ton choix est enregistré et s'appliquera s'ils sont réactivés.",
+    "eveUnavailable": "Cet événement n'envoie pas de rappel la veille : tu ne recevras donc pas ce rappel avant tes dates. Ton choix est enregistré : il s'appliquera si un rappel la veille est ajouté.",
+    "eve": "Tu reçois un email la veille de chaque date. Ton choix est enregistré dès que tu le changes.",
+    "monthly": "Un seul email par mois, et aucun rappel avant chaque date. Ton choix est enregistré dès que tu le changes.",
+    "none": "Pas d'email avant tes dates : elles sont sur cette page, et tu peux les ajouter à ton agenda. Ton choix est enregistré dès que tu le changes."
+  },
+  "reminderDone": {
+    "off": "Choix enregistré {slot}.",
+    "eveUnavailable": "Choix enregistré {slot}. Cet événement n'envoie pas de rappel la veille.",
+    "eve": "Rappel la veille activé {slot}.",
+    "monthly": "Récapitulatif mensuel activé {slot}.",
+    "none": "Rappels avant tes dates coupés {slot}."
+  },
+  "handover": {
+    "title": "Passer la série à quelqu'un d'autre",
+    "intro": "La personne reçoit un email avec un lien pour accepter. Tant qu'elle n'a pas accepté, la série reste à toi. Sans réponse, la proposition expire au bout de 7 jours.",
+    "label": "Adresse email de la personne",
+    "hint": "Elle doit pouvoir lire les emails de cette adresse.",
+    "send": "Envoyer la proposition",
+    "cancel": "Annuler",
+    "empty": "Indique l'adresse email de la personne.",
+    "failed": "La proposition n'a pas pu être envoyée. Réessaie.",
+    "error": "Erreur : {message}",
+    "withdraw": "Retirer la proposition à {email}",
+    "withdrawn": "Proposition retirée.",
+    "sent": "Proposition envoyée.",
+    "notEmailed": "La proposition est enregistrée, mais l'email n'a pas pu partir. Retire-la et réessaie plus tard.",
+    "open": "Proposée à {email}, en attente de sa réponse jusqu'au {day}. D'ici là, les dates restent à toi.",
+    "approval": "{email} a accepté de reprendre la série ; la passation doit encore être validée. D'ici là, les dates restent à toi."
+  }
+}

@@ -3,7 +3,7 @@ import { shiftHasEnded, endedShift } from "../shift-ended"
 import { pastShiftRefusal, busySignupRefusal } from "../signup-eligibility"
 import { textsOf } from "@/i18n/testing"
 import { barText, shiftListText, shiftViewState, type TimelineShift } from "../public-timeline"
-import { hasAvailableShift, isShiftSelectable, noAvailableShiftText, type SignupShift } from "../public-signup"
+import { hasAvailableShift, isShiftSelectable, type SignupShift } from "../public-signup"
 import { overlapConflict, signupConflictReason } from "../signup-conflict"
 import { isSignupContention } from "../registration-capacity"
 import { render } from "../notifications/templates"
@@ -18,7 +18,7 @@ describe("a shift that is over", () => {
   const bar = { date: day("2026-07-04"), startTime: "10:00", endTime: "12:00", label: "Bar" }
 
   it("is refused on a short event the day after", () => {
-    expect(pastShiftRefusal([bar], new Date("2026-07-05T08:00:00Z"), ZH)).toEqual({ status: 409, body: { error: 'Le créneau "Bar" est terminé. Recharge la page.' } })
+    expect(pastShiftRefusal([bar], new Date("2026-07-05T08:00:00Z"), ZH)).toEqual({ status: 409, body: { error: 'Le créneau "Bar" est terminé. Recharge la page.', refusal: { code: "shiftEnded", shift: "Bar" } } })
   })
 
   it("is refused the same day, once its end has passed (12:00 in Zurich is 10:00 UTC in summer)", () => {
@@ -92,13 +92,10 @@ describe("« Terminé » on the public schedule", () => {
     expect(view.unavailable).toBe(false)
   })
 
-  it("the page says when everything is over rather than full", () => {
+  it("a shift that is over can no longer be taken", () => {
     const s = (status: string): SignupShift => ({ id: status, label: "Bar", date: "2026-07-04", startTime: "10:00", endTime: "12:00", status, waitlistEnabled: true, minAge: null })
     expect(isShiftSelectable(s("ended"), new Set())).toBe(false)
     expect(hasAvailableShift([s("ended")])).toBe(false)
-    expect(noAvailableShiftText([s("ended"), s("ended")], false)).toBe("Tous les créneaux sont terminés.")
-    expect(noAvailableShiftText([s("ended")], true)).toBe("Tous les créneaux de ces postes sont terminés.")
-    expect(noAvailableShiftText([s("ended"), { ...s("full"), waitlistEnabled: false }], false)).toBe("Tous les créneaux sont complets.")
   })
 })
 
@@ -155,7 +152,7 @@ describe("contention on the sign-up's locks", () => {
   })
 
   it("answers 409 busy, nothing recorded", () => {
-    expect(busySignupRefusal()).toEqual({ status: 409, body: { error: "Plusieurs inscriptions sont en cours en même temps. Cette tentative n'a pas été enregistrée.", busy: true } })
+    expect(busySignupRefusal()).toEqual({ status: 409, body: { error: "Plusieurs inscriptions sont en cours en même temps. Cette tentative n'a pas été enregistrée.", busy: true, refusal: { code: "busy" } } })
   })
 })
 

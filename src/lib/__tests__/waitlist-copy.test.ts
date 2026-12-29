@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { offerDeadline, WAITLIST_OFFER_HOURS, WAITLIST_SHORT, WAITLIST_STEPS, waitlistLabel } from "../waitlist-copy"
+import { offerDeadline, WAITLIST_OFFER_HOURS, WAITLIST_STEPS, waitlistLabel } from "../waitlist-copy"
 
 // The waitlist explained (#374): five points, always the same, and the 24 h everywhere.
 describe("waitlist copy", () => {
@@ -13,7 +13,6 @@ describe("waitlist copy", () => {
     expect(WAITLIST_STEPS[3]).toContain("puis sur le bouton « Prendre la place »")
     expect(WAITLIST_STEPS[4]).toContain("personne suivante")
     expect(WAITLIST_STEPS[4]).toContain(`${WAITLIST_OFFER_HOURS} heures`)
-    expect(WAITLIST_SHORT).toContain("24 heures")
   })
 
   it("labels a registration's state, nothing for a firm one", () => {

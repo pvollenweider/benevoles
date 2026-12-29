@@ -34,16 +34,19 @@ export default function MyWorkloadLimits({ token }: { token: string }) {
   const [busy, setBusy] = useState(false)
   const saveRef = useRef<HTMLButtonElement>(null)
   const url = `/api/public/registrations/${token}/workload-limits`
+  // Read once: another link of the same person (after a withdrawal) holds the same limits, and
+  // reading again would replace what is being typed.
+  const [firstUrl] = useState(url)
 
   useEffect(() => {
     let live = true
-    fetch(url).then((r) => (r.ok ? r.json() : { available: false })).then((s: State) => {
+    fetch(firstUrl).then((r) => (r.ok ? r.json() : { available: false })).then((s: State) => {
       if (!live) return
       setState(s)
       if (s.available) setForm(personalFormFrom(s.mine))
     }).catch(() => { if (live) setState({ available: false }) })
     return () => { live = false }
-  }, [url])
+  }, [firstUrl])
 
   if (!state) return null
   if (!state.available) {

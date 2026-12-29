@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { INVALID_LINK_STEPS, lastLinkEmailLabel, LINK_REQUEST_LIMIT, LINK_REQUEST_RESPONSE, LINK_REQUEST_SUBMIT, LINK_RESENT_RESPONSE, LOST_LINK_INTRO, LOST_LINK_SUMMARY, PERSONAL_LINK_DOC_LINKS, PERSONAL_LINK_NOTICE, showsLostLinkEntry } from "../personal-link"
+import { INVALID_LINK_STEPS, lastLinkEmailLabel, LINK_REQUEST_LIMIT, LINK_REQUEST_RESPONSE, LINK_REQUEST_SUBMIT, LINK_RESENT_RESPONSE, LOST_LINK_INTRO, PERSONAL_LINK_DOC_LINKS, PERSONAL_LINK_NOTICE, showsLostLinkEntry } from "../personal-link"
 import { readDocUnits } from "../doc-units"
 import { renderDocUnit } from "../public-content"
 
@@ -42,7 +42,7 @@ describe("lost link entry", () => {
 
   it("promises nothing about the address and names no gender (#582)", () => {
     expect(LOST_LINK_INTRO).toMatch(/^Si une inscription existe à cette adresse/)
-    for (const text of [LOST_LINK_SUMMARY, LOST_LINK_INTRO, LINK_REQUEST_SUBMIT.lost]) expect(text).not.toMatch(/·|\(e\)/)
+    for (const text of [LOST_LINK_INTRO, LINK_REQUEST_SUBMIT.lost]) expect(text).not.toMatch(/·|\(e\)/)
     expect(LINK_REQUEST_SUBMIT.invalid).toBe("Recevoir un nouveau lien")
   })
 

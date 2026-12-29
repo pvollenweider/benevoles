@@ -1,0 +1,23 @@
+{
+  "optional": "(facultatif)",
+  "oneOrMore": "(un choix ou plus)",
+  "several": "(plusieurs choix possibles)",
+  "yes": "Oui",
+  "no": "Non",
+  "noAnswer": "Pas de réponse",
+  "number": {
+    "atLeast": "Un nombre entier, {min} ou plus.",
+    "atMost": "Un nombre entier, {max} au plus.",
+    "between": "Un nombre entier, de {min} à {max}."
+  },
+  "visibility": {
+    "title": "Visibilité",
+    "lead": "Sur le planning, les autres me voient comme :",
+    "spokenName": "{name}, initiale {initial}",
+    "namePlaceholder": "Mon prénom et l'initiale de mon nom",
+    "anonymous": "{word, select, membre {Membre anonyme} other {Bénévole anonyme}}",
+    "changeAnytime": "Tu peux changer d'avis quand tu veux.",
+    "guide": "En savoir plus <hidden>sur « Qui est inscrit » (ouvre dans un nouvel onglet)</hidden>",
+    "minor": "{word, select, membre {Les noms des membres de moins de 18 ans ne sont jamais montrés aux autres membres.} other {Les noms des bénévoles de moins de 18 ans ne sont jamais montrés aux autres bénévoles.}}"
+  }
+}

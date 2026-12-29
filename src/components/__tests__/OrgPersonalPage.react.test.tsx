@@ -3,10 +3,9 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, waitFor, cleanup, within } from "@testing-library/react"
+import { render, screen, fireEvent, waitFor, cleanup, within } from "@/i18n/testing-render"
 
 import OrgPersonalPage from "@/components/public/OrgPersonalPage"
-import { CANCEL_CONTACTS_INTRO } from "@/lib/cancel-deadline"
 import { CALENDAR_COPIED, ORG_CALENDAR_CARD_DESCRIPTION, ORG_CALENDAR_RENEWED_NOTICE } from "@/lib/calendar-card-copy"
 import type { OrgPageData, OrgPageRegistration } from "@/lib/org-personal-page"
 
@@ -152,14 +151,51 @@ describe("OrgPersonalPage", () => {
   })
 
   it("shows a refusal in place, focuses its group after the 409, and keeps the shift", async () => {
-    stubFetch((url, init) => init?.method === "DELETE" ? json({ error: "Le délai est passé.", reason: "deadline" }, 409) : json({}))
+    stubFetch((url, init) => init?.method === "DELETE" ? json({ error: "x", code: "cancel_closed", reason: "deadline" }, 409) : json({}))
     render(<OrgPersonalPage token="tok" data={base} />)
     fireEvent.click(screen.getByRole("button", { name: /Annuler le créneau Bar/ }))
     fireEvent.click(confirmButton())
-    await waitFor(() => expect(screen.getByText("Le délai est passé.")).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText(/^Le délai pour annuler toi-même ce créneau est passé : rien n'a été annulé\./)).toBeInTheDocument())
     await waitFor(() => expect(document.getElementById("org-cancel-closed-r1")).toHaveFocus())
     expect(screen.getAllByText("Confirmé").length).toBeGreaterThan(0)
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
+  })
+
+  it("a failed withdrawal is shown and voiced once under its card, focus back on the button, and goes with the next try", async () => {
+    stubFetch((url, init) => init?.method === "DELETE" ? json({ error: "x" }, 500) : json({}))
+    render(<OrgPersonalPage token="tok" data={base} />)
+    fireEvent.click(screen.getByRole("button", { name: /Annuler le créneau Bar/ }))
+    fireEvent.click(confirmButton())
+    const text = "L'annulation n'a pas abouti : rien n'a été annulé. Réessaie dans un moment."
+    const said = await screen.findByText(text)
+    expect(said).toHaveAttribute("role", "alert")
+    expect(said).not.toHaveClass("sr-only")
+    expect(document.getElementById("org-registration-r1")).toContainElement(said)
+    expect(document.getElementById("org-status")).toBeEmptyDOMElement()
+    expect(screen.getByRole("button", { name: /Annuler le créneau Bar/ })).toHaveFocus()
+    fireEvent.click(screen.getByRole("button", { name: /Annuler le créneau Bar/ }))
+    expect(screen.queryByText(text)).toBeNull()
+  })
+
+  it("a failed withdrawal's message goes once the link is renewed: its button is gone too", async () => {
+    stubFetch((url, init) => init?.method === "DELETE" ? json({ error: "x" }, 500) : json({ message: "Lien renouvelé." }))
+    render(<OrgPersonalPage token="tok" data={base} />)
+    fireEvent.click(screen.getByRole("button", { name: /Annuler le créneau Bar/ }))
+    fireEvent.click(confirmButton())
+    await screen.findByText(/^L'annulation n'a pas abouti/)
+    fireEvent.click(screen.getByRole("button", { name: "Renouveler mon lien" }))
+    await screen.findByText("Lien renouvelé.")
+    expect(screen.queryByText(/^L'annulation n'a pas abouti/)).toBeNull()
+  })
+
+  it("the highlighted card stops saying « Tu peux annuler » once the server refused", async () => {
+    stubFetch((url, init) => init?.method === "DELETE" ? json({ error: "x", code: "cancel_closed", reason: "deadline" }, 409) : json({}))
+    render(<OrgPersonalPage token="tok" data={{ ...base, registrations: [reg({ id: "r1", status: "active", date: "2031-05-02", title: "Fête", selfCancel: { allowed: true, deadline: "2031-05-01T08:00:00.000Z" } })] }} />)
+    expect(screen.getAllByText(/^Tu peux annuler toi-même/)).toHaveLength(2)
+    fireEvent.click(screen.getByRole("button", { name: /Annuler le créneau Bar/ }))
+    fireEvent.click(confirmButton())
+    await waitFor(() => expect(document.getElementById("org-cancel-closed-r1")).toHaveFocus())
+    expect(screen.queryByText(/^Tu peux annuler toi-même/)).toBeNull()
   })
 
   it("does not duplicate ids when the next shift is already closed: the preview leaves the closed group to the list", () => {
@@ -171,7 +207,7 @@ describe("OrgPersonalPage", () => {
     expect(document.querySelectorAll("#org-cancel-closed-r1")).toHaveLength(1)
     expect(document.querySelectorAll("#org-view-r1")).toHaveLength(1)
     expect(document.querySelectorAll("#org-view-r1-next")).toHaveLength(1)
-    expect(screen.getByText(CANCEL_CONTACTS_INTRO)).toBeInTheDocument()
+    expect(screen.getByText("Si tu ne peux pas venir, préviens directement :")).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "contact@example.ch" })).toHaveAttribute("href", "mailto:contact@example.ch")
   })
 
@@ -304,6 +340,79 @@ describe("OrgPersonalPage", () => {
     } finally {
       Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true, writable: true })
     }
+  })
+
+  /** A DELETE and a POST answered by hand. */
+  function pendingRequests() {
+    const answers: Record<string, (response: unknown) => void> = {}
+    const fetchMock = stubFetch((_url, init) => new Promise((resolve) => { answers[init?.method ?? "GET"] = resolve }))
+    return { answers, fetchMock }
+  }
+
+  it("a refusal that arrives once the person has moved on is said, and the focus stays", async () => {
+    const { answers } = pendingRequests()
+    render(<OrgPersonalPage token="tok" data={base} />)
+    fireEvent.click(screen.getByRole("button", { name: /Annuler le créneau Bar/ }))
+    fireEvent.click(confirmButton())
+    const home = screen.getByRole("link", { name: "Retour à la page d'accueil" })
+    home.focus()
+    answers.DELETE(json({ error: "x", code: "cancel_closed", reason: "deadline" }, 409))
+    await waitFor(() => expect(document.getElementById("org-status")).toHaveTextContent(/^Le délai pour annuler toi-même ce créneau est passé/))
+    expect(home).toHaveFocus()
+  })
+
+  it("a refusal read by the focus is not said a second time", async () => {
+    stubFetch(() => json({ error: "x", code: "cancel_closed", reason: "deadline" }, 409))
+    render(<OrgPersonalPage token="tok" data={base} />)
+    fireEvent.click(screen.getByRole("button", { name: /Annuler le créneau Bar/ }))
+    fireEvent.click(confirmButton())
+    await waitFor(() => expect(document.getElementById("org-cancel-closed-r1")).toHaveFocus())
+    await new Promise((r) => requestAnimationFrame(r))
+    expect(document.getElementById("org-status")).toBeEmptyDOMElement()
+  })
+
+  it("during a withdrawal, neither the renewal nor another withdrawal starts", async () => {
+    const { answers, fetchMock } = pendingRequests()
+    render(<OrgPersonalPage token="tok" data={base} />)
+    const renew = screen.getByRole("button", { name: "Renouveler mon lien" })
+    const other = screen.getByRole("button", { name: /Quitter la liste d'attente.*Café/ })
+    fireEvent.click(screen.getByRole("button", { name: /Annuler le créneau Bar/ }))
+    fireEvent.click(confirmButton())
+    for (const button of [renew, other]) {
+      expect(button).toHaveAttribute("aria-disabled", "true")
+      fireEvent.click(button)
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    answers.DELETE(json({ error: "x" }, 500))
+    expect(await screen.findByText(/^L'annulation n'a pas abouti/)).toBeVisible()
+    for (const button of [renew, other]) expect(button).not.toHaveAttribute("aria-disabled")
+  })
+
+  it("during a renewal: its progress is said, and no withdrawal starts", async () => {
+    const { answers, fetchMock } = pendingRequests()
+    render(<OrgPersonalPage token="tok" data={base} />)
+    fireEvent.click(screen.getByRole("button", { name: /Annuler le créneau Bar/ }))
+    fireEvent.click(screen.getByRole("button", { name: "Renouveler mon lien" }))
+    expect(screen.getAllByRole("status").some((region) => region.textContent === "Renouvellement…")).toBe(true)
+    expect(confirmButton()).toHaveAttribute("aria-disabled", "true")
+    fireEvent.click(confirmButton())
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    answers.POST(json({ error: "Réessaie." }, 429))
+    expect(await screen.findByText("Réessaie.")).toBeInTheDocument()
+    expect(confirmButton()).not.toHaveAttribute("aria-disabled")
+  })
+
+  it("the highlighted card's link never changes shift under the focus", async () => {
+    const { answers } = pendingRequests()
+    render(<OrgPersonalPage token="tok" data={{ ...base, registrations: [base.registrations[0], reg({ id: "r2", status: "active", date: "2031-05-03", title: "Café" })] }} />)
+    fireEvent.click(screen.getByRole("button", { name: /Annuler le créneau Bar.*Fête/ }))
+    fireEvent.click(confirmButton())
+    const link = document.getElementById("org-view-r1-next")!
+    link.focus()
+    answers.DELETE(json({ success: true }))
+    await waitFor(() => expect(document.getElementById("org-view-r2-next")).not.toBeNull())
+    expect(link).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: /Annuler le créneau Bar.*Café/ })).toHaveFocus()
   })
 
   it("shows the renewal failure text with its next step", async () => {

@@ -17,6 +17,7 @@
  * stays readable, and no new code format is invented.
  */
 
+import type { SignupRefusal } from "./signup-eligibility"
 import { parseGroupCode } from "./group-links"
 import { registrationState, shiftOpenForSignup, type RegistrationWindow } from "./registration-window"
 import { shiftStartsAt } from "./cancel-deadline"
@@ -111,20 +112,9 @@ export function shiftShareView(booking: ShiftShareBooking, code: string, shiftId
     : { kind: "none" }
 }
 
-/** Said when the shift is no longer bookable: the whole event is shown instead. */
-export const SHIFT_SHARE_UNAVAILABLE_NOTICE =
-  "Ce créneau est complet ou déjà commencé. Voici les autres créneaux de l'événement."
-
-/** The line above the only shift a bookable link shows. */
-export const SHIFT_SHARE_HEADING = "On cherche du monde sur ce créneau."
-
-/** Said when the link accepts after the event's window closed (option b). */
-export const SHIFT_SHARE_AFTER_CLOSE_HINT =
-  "Les inscriptions de l'événement sont fermées, mais ce créneau reste ouvert tant qu'il reste une place et qu'il n'a pas commencé."
-
 /** The refusal the sign-up route answers for a shift that has already started. */
-export function shiftShareStartedRefusal(label: string) {
-  return { status: 409, body: { error: `Le créneau "${label}" a déjà commencé. Recharge la page.` } }
+export function shiftShareStartedRefusal(label: string): SignupRefusal {
+  return { status: 409, body: { error: `Le créneau "${label}" a déjà commencé. Recharge la page.`, refusal: { code: "shiftStarted", shift: label } } }
 }
 
 /** A link as the admin panel shows it: its URL, its option and the sign-ups it brought. */

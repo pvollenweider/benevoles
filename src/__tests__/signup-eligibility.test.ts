@@ -52,7 +52,7 @@ describe("requiredPhoneRefusal", () => {
     expect(requiredPhoneRefusal(false, undefined)).toBeNull()
     expect(requiredPhoneRefusal(true, "079 123 45 67")).toBeNull()
     for (const phone of [undefined, "", "   "]) {
-      expect(requiredPhoneRefusal(true, phone)).toEqual({ status: 400, body: { error: "Le téléphone est obligatoire pour cet événement." } })
+      expect(requiredPhoneRefusal(true, phone)).toEqual({ status: 400, body: { error: "Le téléphone est obligatoire pour cet événement.", refusal: { code: "phone" } } })
     }
   })
 })
@@ -67,9 +67,9 @@ describe("fullShiftRefusal", () => {
   it("refuses the first full shift without a waitlist with 409 and its id", () => {
     expect(fullShiftRefusal([s("a", 2, 1), s("b", 1, 1), s("c", 1, 2)])).toEqual({
       status: 409,
-      body: { error: `Le créneau "Créneau b" est complet. Recharge la page.`, fullShiftId: "b" },
+      body: { error: `Le créneau "Créneau b" est complet. Recharge la page.`, fullShiftId: "b", refusal: { code: "shiftFull", shift: "Créneau b" } },
     })
-    expect(fullShift("x", "X")).toEqual({ status: 409, body: { error: `Le créneau "X" est complet. Recharge la page.`, fullShiftId: "x" } })
+    expect(fullShift("x", "X")).toEqual({ status: 409, body: { error: `Le créneau "X" est complet. Recharge la page.`, fullShiftId: "x", refusal: { code: "shiftFull", shift: "X" } } })
   })
 })
 
@@ -81,7 +81,7 @@ describe("selectionOverlapRefusal", () => {
   it("refuses two asked shifts that overlap with 400, naming both", () => {
     expect(selectionOverlapRefusal([slot("A", "08:00", "10:00"), slot("B", "12:00", "14:00"), slot("C", "09:00", "11:00")])).toEqual({
       status: 400,
-      body: { error: `Les créneaux "A" et "C" se chevauchent.` },
+      body: { error: `Les créneaux "A" et "C" se chevauchent.`, refusal: { code: "overlap", first: "A", second: "C" } },
     })
   })
 })
@@ -97,7 +97,7 @@ describe("existingOverlapRefusal", () => {
     expect(findOverlap(existing, [slot("A", "10:00", "12:00")])).toEqual({ label: "Déjà" })
     expect(existingOverlapRefusal(existing, [slot("A", "10:00", "12:00")])).toEqual({
       status: 409,
-      body: { error: "Ce créneau chevauche une inscription existante (Déjà)." },
+      body: { error: "Ce créneau chevauche une inscription existante (Déjà).", refusal: { code: "overlapHeld", shift: "Déjà" } },
     })
     expect(overlapWithExisting("Déjà")).toEqual(existingOverlapRefusal(existing, [slot("A", "10:00", "12:00")]))
   })
@@ -119,7 +119,7 @@ describe("reservedRoleRefusal", () => {
   })
 
   it("refuses with 403 without a valid invitation for this email", async () => {
-    const noInvite = { status: 403, body: { error: expect.stringContaining("membres invités"), reservedRole: "Sécurité" } }
+    const noInvite = { status: 403, body: { error: expect.stringContaining("membres invités"), reservedRole: "Sécurité", refusal: { code: "reservedRole", role: "Sécurité", invited: false } } }
     for (const invite of [null, member({ email: "other@example.org" }), member({ active: false })]) {
       expect(await reservedRoleRefusal({ shifts: [{ roleName: "Sécurité" }], reserved, email: "ana@example.org", loadInvite: async () => invite })).toEqual(noInvite)
     }
@@ -127,7 +127,7 @@ describe("reservedRoleRefusal", () => {
 
   it("refuses with 403 an invited member without the tag", async () => {
     const r = await reservedRoleRefusal({ shifts: [{ roleName: "Sécurité" }], reserved, email: "ana@example.org", loadInvite: async () => member({ tags: ["cuisine"] }) })
-    expect(r).toEqual({ status: 403, body: { error: expect.stringContaining("ton invitation n'y donne pas accès"), reservedRole: "Sécurité" } })
+    expect(r).toEqual({ status: 403, body: { error: expect.stringContaining("ton invitation n'y donne pas accès"), reservedRole: "Sécurité", refusal: { code: "reservedRole", role: "Sécurité", invited: true } } })
   })
 })
 
@@ -147,7 +147,7 @@ describe("answersRefusal", () => {
     if (check.ok) return
     expect(answersRefusal(check)).toEqual({
       status: 400,
-      body: { error: check.errors.map((e) => e.message).join(" "), questionIds: ["q1"], questionErrors: check.errors },
+      body: { error: check.errors.map((e) => e.message).join(" "), questionIds: ["q1"], questionErrors: [{ questionId: "q1", message: check.errors[0].message }], refusal: { code: "answers", answers: [{ question: "Taille de t-shirt", problem: { code: "required" } }] } },
     })
   })
 })
@@ -160,11 +160,11 @@ describe("minimumAgeRefusal", () => {
   })
 
   it("requires a birth date with 400, listing the gated shifts", () => {
-    expect(minimumAgeRefusal(shifts, undefined)).toEqual({ status: 400, body: { error: "Date de naissance requise pour : Bar (18 ans min.)." } })
+    expect(minimumAgeRefusal(shifts, undefined)).toEqual({ status: 400, body: { error: "Date de naissance requise pour : Bar (18 ans min.).", refusal: { code: "birthDate", shifts: [{ label: "Bar", minAge: 18 }] } } })
   })
 
   it("refuses with 403 a volunteer too young on the shift's day", () => {
-    expect(minimumAgeRefusal(shifts, "2010-01-01")).toEqual({ status: 403, body: { error: "Le créneau « Bar » est ouvert à partir de 18 ans." } })
+    expect(minimumAgeRefusal(shifts, "2010-01-01")).toEqual({ status: 403, body: { error: "Le créneau « Bar » est ouvert à partir de 18 ans.", refusal: { code: "tooYoung", shifts: [{ label: "Bar", minAge: 18 }] } } })
   })
 
   it("lets an old enough volunteer through", () => {
@@ -175,7 +175,7 @@ describe("minimumAgeRefusal", () => {
 // #1047: one answer for every duplicate, which says how to get the link back by email.
 describe("duplicateSignupRefusal", () => {
   it("is a flagged 409 that names neither the status nor whether an email went out", () => {
-    expect(duplicateSignupRefusal()).toEqual({ status: 409, body: { error: DUPLICATE_SIGNUP_MESSAGE, duplicate: true } })
+    expect(duplicateSignupRefusal()).toEqual({ status: 409, body: { error: DUPLICATE_SIGNUP_MESSAGE, duplicate: true, refusal: { code: "duplicate" } } })
     expect(DUPLICATE_SIGNUP_MESSAGE).toContain("inscription ou une place en liste d'attente")
     expect(DUPLICATE_SIGNUP_MESSAGE).toContain("boîte de réception")
     expect(DUPLICATE_SIGNUP_MESSAGE).not.toMatch(/a été envoyé|vient de partir|on vient de/)

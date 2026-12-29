@@ -140,11 +140,6 @@ export function rawAnswerValues(value: unknown): string[] {
   return typeof value === "string" && value !== "" ? [value] : []
 }
 
-/** « Réponse requise : Permis de conduire, Oui »: the mention under a reserved shift. */
-export function answerConditionMention(questionLabel: string, answers: string[]): string {
-  return `Réponse requise : ${questionLabel}, ${answers.join(" ou ")}`
-}
-
 /** « Ce poste est réservé aux personnes qui répondent Oui à « Permis de conduire ». » */
 export function answerConditionRefusal(questionLabel: string, answers: string[]): string {
   return `Ce poste est réservé aux personnes qui répondent ${answers.join(" ou ")} à « ${questionLabel} ».`

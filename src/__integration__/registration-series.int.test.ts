@@ -141,6 +141,23 @@ describe.skipIf(!url)("series of dates on Postgres (#1921)", () => {
     expect(await prisma.registration.count({ where: { volunteerId: lea.id } })).toBe(1)
   })
 
+  it("takes over a date kept from a stopped series, never one of a series still active", async () => {
+    const { event, rule, shifts } = await weekly(["2031-03-04", "2031-03-11"])
+    const ana = await member()
+    const [kept, other] = [await hold(event.id, shifts[0].id, ana.id), await hold(event.id, shifts[1].id, ana.id)]
+    const stopped = await series(event.id, rule.id, ana.id, { status: "stopped" })
+    const otherRule = await weekly([])
+    const live = await series(otherRule.event.id, otherRule.rule.id, ana.id)
+    await prisma.registration.update({ where: { id: kept.id }, data: { seriesId: stopped.id } })
+    await prisma.registration.update({ where: { id: other.id }, data: { seriesId: live.id } })
+
+    const s = await series(event.id, rule.id, ana.id)
+    await materializeSeries(s.id, { now: NOW })
+    const seriesOf = async (id: string) => (await prisma.registration.findUniqueOrThrow({ where: { id } })).seriesId
+    expect(await seriesOf(kept.id)).toBe(s.id)
+    expect(await seriesOf(other.id)).toBe(live.id)
+  })
+
   it("refuses a date of a poste reserved to a tag the member no longer has", async () => {
     const { event, rule } = await weekly(["2031-03-04"], { reservedTags: ["caisse"] })
     const s = await series(event.id, rule.id, (await member(orgId, { tags: [] })).id)

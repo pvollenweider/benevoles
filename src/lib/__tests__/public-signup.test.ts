@@ -1,4 +1,5 @@
-import { dataConsentText } from "../registrant-word"
+import { textsOf } from "@/i18n/testing"
+import { nativeInvalidText, signupProblemText } from "../signup-error-texts"
 import { describe, it, expect } from "vitest"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -15,13 +16,19 @@ import {
   shiftsByDay,
   toMyRegistrations,
   signupAnswerConditionProblems,
-  validateSignup,
+  validateSignup as problemOf,
   type SignupShift,
   proposedShiftState,
-  proposedShiftText,
   fieldLabelName,
-  nativeInvalidMessage,
 } from "../public-signup"
+
+const t = textsOf("signupErrors")
+/** What the form says: the problem found, in its French sentence. */
+const validateSignup = (input: Parameters<typeof problemOf>[0]) => {
+  const problem = problemOf(input)
+  return problem && signupProblemText(problem, t)
+}
+const nativeInvalidMessage = (control: Parameters<typeof nativeInvalidText>[0]) => nativeInvalidText(control, t)
 
 const shift = (id: string, over: Partial<SignupShift> = {}): SignupShift => ({
   id, label: id, date: "2030-06-01T00:00:00.000Z", startTime: "10:00", endTime: "12:00",
@@ -165,13 +172,6 @@ describe("toMyRegistrations / prefillContact", () => {
 describe("sign-up consent (#706)", () => {
   const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8")
 
-  it("says the organising association keeps using the data for later events", () => {
-    // The sentence itself, with each of the organisation's words: registrant-word.test.ts (#1919).
-    expect(read("src/app/[eventSlug]/EventPageClient.tsx")).toContain("{dataConsentText(word)}")
-    expect(dataConsentText("benevole")).toContain("pour cet événement et les suivants.")
-    expect(dataConsentText("membre")).toContain("à cet événement et aux suivants.")
-  })
-
   it("links to a section that exists on the privacy policy", () => {
     const [path, anchor] = CONSENT_PRIVACY_HREF.split("#")
     expect(path).toBe("/legal/privacy")
@@ -197,7 +197,6 @@ describe("proposedShiftState", () => {
     expect(proposedShiftState(shift(), { ...ctx, selected: new Set(["s1"]) })).toBe("selected")
     expect(proposedShiftState(shift(), { ...ctx, myShiftIds: new Set(["s1"]) })).toBe("held")
     expect(proposedShiftState(shift({ status: "full", waitlistEnabled: true }), { ...ctx, selected: new Set(["s1"]) })).toBe("selected_waitlist")
-    expect(proposedShiftText("selected_waitlist", "Bar")).toBe("Liste d'attente choisie : Bar. Continue pour confirmer ton inscription sur la liste d'attente.")
   })
 
   it("is unavailable when gone, full without waitlist, reserved, closed or out of the window", () => {
@@ -207,21 +206,13 @@ describe("proposedShiftState", () => {
     expect(proposedShiftState(shift(), { ...ctx, reservedIds: new Set(["s1"]) })).toBe("unavailable")
     expect(proposedShiftState(shift(), { ...ctx, accepting: false })).toBe("unavailable")
   })
-
-  it("words each state", () => {
-    expect(proposedShiftText("offer", "Bar, samedi 4 juillet, de 10 h à 12 h")).toBe("On te propose ce créneau : Bar, samedi 4 juillet, de 10 h à 12 h.")
-    expect(proposedShiftText("unavailable", "")).toBe("Le créneau proposé n'est plus disponible. D'autres créneaux sont peut-être encore ouverts ci-dessous.")
-  })
 })
 
 // #1171 lot 2: the minors' protection asks the birth date too.
 describe("birth date for the minors' protection", () => {
-  it("is required, and the hint says why, with the minimum ages when any", async () => {
-    const { birthDateHint, validateSignup } = await import("../public-signup")
+  it("is required", async () => {
     const form = { firstName: "A", lastName: "B", email: "a@b.c", phone: "", birthDate: "", comment: "", consent: true }
     expect(validateSignup({ form, charterAccepted: true, requirePhone: false, ageGatedShifts: [], minorsProtected: true } as never)).toContain("protège les moins de 18 ans")
-    expect(birthDateHint([], true)).toBe("Requise : cet événement protège les moins de 18 ans (pauses et charge).")
-    expect(birthDateHint([{ label: "Bar", minAge: 16 }], true)).toBe("Requise : Bar (16 ans min.) ; cet événement protège aussi les moins de 18 ans (pauses et charge).")
   })
 })
 
@@ -276,7 +267,6 @@ describe("withSignupFieldFlag", () => {
     expect([...withSignupFieldFlag(new Set(), "email", false)]).toEqual([])
   })
 })
-
 
 // #1719: the sentence shown under a field the browser refused, in the page's language.
 describe("nativeInvalidMessage", () => {

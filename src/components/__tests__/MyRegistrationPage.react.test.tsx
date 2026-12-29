@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, waitFor, cleanup, act, within } from "@testing-library/react"
+import { render, screen, fireEvent, waitFor, cleanup, act, within } from "@/i18n/testing-render"
 
 vi.mock("next/navigation", () => ({ useParams: () => ({ token: "tok-bar" }) }))
 
@@ -338,5 +338,137 @@ describe("MyRegistrationPage — browser storage refused", () => {
     expect(setItem).toHaveBeenCalled()
     expect(screen.getByText("Bar")).toBeInTheDocument()
     expect(screen.queryByText("Une erreur est survenue. Réessaie.")).toBeNull()
+  })
+})
+
+describe("MyRegistrationPage — a date of a series with an earlier deadline", () => {
+  afterEach(() => { cleanup(); vi.unstubAllGlobals() })
+
+  it("shows the deadline under the date, and describes its button with it", async () => {
+    const day = "2031-03-04"
+    await renderPage(
+      [{ ...bar, seriesId: "s1", selfCancel: { allowed: true, deadline: "2031-03-02T09:00:00.000Z" }, shift: { ...bar.shift, date: `${day}T00:00:00.000Z` } }],
+      undefined,
+      { timeZone: "Europe/Zurich", series: [{
+        id: "s1", pattern: { weekdays: [2], everyWeeks: 1, monthWeeks: [] }, roleName: "Bar", startTime: "10:00", endTime: "12:00", untilDay: "2031-05-06", reminder: "none", remindersOff: false, eveUnavailable: false,
+        dates: [{ day, past: false, outcome: "registered", registration: { id: "r-bar", status: "active", volunteerIsMine: true, selfCancel: { allowed: true, deadline: "2031-03-02T09:00:00.000Z" } } }],
+      }] },
+    )
+    // Inside the folded list of dates.
+    const trigger = screen.getByRole("button", { name: /^Annuler le créneau Bar du /, hidden: true })
+    expect(trigger).toHaveAccessibleDescription("Tu peux annuler toi-même jusqu'au dimanche 2 mars à 10:00.")
+    expect(screen.getAllByText(/^Tu peux annuler toi-même/)).toHaveLength(1)
+  })
+})
+
+describe("MyRegistrationPage — the cards of a series", () => {
+  afterEach(() => { cleanup(); vi.unstubAllGlobals() })
+
+  const day = "2031-03-04"
+  const held = { ...bar, seriesId: "s1", selfCancel: { allowed: true, deadline: null }, shift: { ...bar.shift, date: `${day}T00:00:00.000Z` } }
+  const series = (id: string) => ({
+    id, pattern: { weekdays: [2], everyWeeks: 1, monthWeeks: [] }, roleName: "Bar", startTime: "10:00", endTime: "12:00", untilDay: "2031-05-06", reminder: "none", remindersOff: false, eveUnavailable: false,
+    dates: [{ day, past: false, outcome: "registered", reason: null, registration: { id: "r-bar", status: "active", waitingPosition: null, volunteerIsMine: true, selfCancel: { allowed: true, deadline: null } } }],
+  })
+  const stopIt = () => {
+    fireEvent.click(screen.getByRole("button", { name: /^Ne plus venir chaque mardi/ }))
+    fireEvent.click(screen.getByRole("button", { name: "Arrêter et annuler mes prochaines dates" }))
+  }
+  /** The page's data before and after the stop; the stop answers with `stop`. */
+  async function renderSeries(stop: () => Promise<unknown>, seriesId = "s1") {
+    let stopped = false
+    vi.stubGlobal("fetch", vi.fn((url: string, init?: RequestInit) => {
+      if (init?.method === "POST" && url.endsWith("/stop")) return stop().then((r) => { stopped = (r as { ok: boolean }).ok; return r })
+      if (url === "/api/public/registrations/tok-bar") return Promise.resolve(stopped ? json({ error: "Inscription introuvable ou déjà annulée." }, 404) : json(pageData([{ ...held, seriesId }], { timeZone: "Europe/Zurich", series: [series("s1")] })))
+      return Promise.resolve(json({}))
+    }))
+    render(<MyRegistrationPage />)
+    await screen.findByRole("heading", { level: 1, name: "Mes inscriptions" })
+  }
+
+  it("stopping the last series gives focus to the title of the empty page", async () => {
+    await renderSeries(() => Promise.resolve(json({ cancelled: 1, kept: [] })))
+    stopIt()
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Toutes tes inscriptions ont été annulées" })).toHaveFocus())
+  })
+
+  it("goes on through a registration still held when the stop cancelled the page's own", async () => {
+    const other = { ...accueil, status: "active", seriesId: null, shift: { ...accueil.shift, date: `${day}T00:00:00.000Z` } }
+    let stopped = false
+    const fetchMock = vi.fn((url: string, init?: RequestInit) => {
+      if (init?.method === "POST" && url.endsWith("/stop")) { stopped = true; return Promise.resolve(json({ cancelled: 1, kept: [] })) }
+      if (stopped && url.includes("/tok-bar")) return Promise.resolve(json({ error: "Inscription introuvable ou déjà annulée." }, 404))
+      if (url === "/api/public/registrations/tok-bar") return Promise.resolve(json(pageData([held, other], { timeZone: "Europe/Zurich", series: [series("s1")] })))
+      if (url === "/api/public/registrations/tok-accueil") return Promise.resolve(json(pageData([other], { timeZone: "Europe/Zurich", series: [] })))
+      return Promise.resolve(json({}))
+    })
+    vi.stubGlobal("fetch", fetchMock)
+    render(<MyRegistrationPage />)
+    await screen.findByRole("heading", { level: 1, name: "Mes inscriptions" })
+    stopIt()
+    await waitFor(() => expect(document.getElementById("series-card-s1")).toBeNull())
+    expect(screen.getByRole("button", { name: "Annuler le créneau Accueil" })).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Mes inscriptions" })).toHaveFocus())
+    const after = fetchMock.mock.calls.map(([url]) => url)
+    expect(after.slice(after.findIndex((u) => u.endsWith("/stop")) + 1).filter((u) => u.includes("/tok-bar"))).toEqual([])
+    // The event page recognises the person through the same link.
+    expect(localStorage.getItem("benevoles_token_fete")).toBe("tok-accueil")
+  })
+
+  it("a date withdrawn through the page's own link shows cancelled in its series", async () => {
+    let gone = false
+    vi.stubGlobal("fetch", vi.fn((url: string, init?: RequestInit) => {
+      if (init?.method === "DELETE") { gone = true; return Promise.resolve(json({ success: true })) }
+      if (url === "/api/public/registrations/tok-bar") return Promise.resolve(gone ? json({ error: "x" }, 404) : json(pageData([held], { timeZone: "Europe/Zurich", series: [series("s1")] })))
+      return Promise.resolve(json({}))
+    }))
+    render(<MyRegistrationPage />)
+    await screen.findByRole("heading", { level: 1, name: "Mes inscriptions" })
+    fireEvent.click(screen.getByRole("button", { name: /^Annuler le créneau Bar/, hidden: true }))
+    fireEvent.click(screen.getByRole("button", { name: "Oui, annuler", hidden: true }))
+    expect(await screen.findByText("Annulée")).toBeInTheDocument()
+    expect(screen.queryByText("Place confirmée")).toBeNull()
+  })
+
+  it("a reload asked before a withdrawal never brings the withdrawn card back", async () => {
+    const other = { ...accueil, status: "active", seriesId: null, shift: { ...accueil.shift, date: `${day}T00:00:00.000Z` } }
+    const third = { ...other, id: "r-tri", editToken: "tok-tri", shift: { ...other.shift, label: "Tri" } }
+    const slow = deferred<unknown>()
+    let reads = 0
+    vi.stubGlobal("fetch", vi.fn((url: string, init?: RequestInit) => {
+      if (init?.method === "DELETE") return Promise.resolve(json({ success: true }))
+      if (/registrations\/tok-(bar|accueil|tri)$/.test(url)) {
+        reads++
+        if (reads === 1) return Promise.resolve(json(pageData([held, other, third], { timeZone: "Europe/Zurich", series: [series("s1")] })))
+        return reads === 2 ? slow.promise : Promise.resolve(json(pageData([third], { timeZone: "Europe/Zurich", series: [] })))
+      }
+      return Promise.resolve(json({}))
+    }))
+    render(<MyRegistrationPage />)
+    await screen.findByRole("heading", { level: 1, name: "Mes inscriptions" })
+    for (const name of [/^Annuler le créneau Bar/, "Annuler le créneau Accueil"]) {
+      fireEvent.click(screen.getByRole("button", { name, hidden: true }))
+      fireEvent.click(screen.getByRole("button", { name: "Oui, annuler", hidden: true }))
+      await waitFor(() => expect(screen.queryByRole("button", { name, hidden: true })).toBeNull())
+    }
+    await act(async () => slow.resolve(json(pageData([other, third], { timeZone: "Europe/Zurich", series: [] }))))
+    expect(screen.queryByRole("button", { name: "Annuler le créneau Accueil" })).toBeNull()
+    expect(screen.getByRole("button", { name: "Annuler le créneau Tri" })).toBeInTheDocument()
+  })
+
+  it("a stop that failed is no longer said once the confirmation opens again", async () => {
+    await renderSeries(() => Promise.resolve(json({}, 500)))
+    stopIt()
+    await screen.findByText("La série n'a pas pu être arrêtée. Réessaie.")
+    fireEvent.click(screen.getByRole("button", { name: "Garder la série" }))
+    fireEvent.click(screen.getByRole("button", { name: /^Ne plus venir chaque mardi/ }))
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument()
+    expect(screen.queryByText("La série n'a pas pu être arrêtée. Réessaie.")).toBeNull()
+  })
+
+  it("a date kept from a stopped series and followed again shows once", async () => {
+    await renderSeries(() => Promise.resolve(json({})), "stopped-before")
+    expect(document.querySelectorAll("#series-card-s1")).toHaveLength(1)
+    expect(screen.getAllByRole("button", { name: /^Annuler le créneau Bar/, hidden: true })).toHaveLength(1)
   })
 })

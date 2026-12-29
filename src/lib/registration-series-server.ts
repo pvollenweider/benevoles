@@ -218,13 +218,14 @@ async function produceDate(tx: SignupTx, input: {
     return { day, shiftId: shift.id, ...result }
   }
 
-  // Already on this shift (taken on its own before): the series links it, no second registration.
+  // Already on this shift (taken on its own before, or kept from a series stopped since): it becomes
+  // a date of this series, which a later stop cancels with the others. No second registration.
   const held = await tx.registration.findFirst({
     where: { shiftId: shift.id, volunteerId: member.id, status: { in: [...LIVE_STATUSES, "unconfirmed"] } },
-    select: { id: true, status: true, seriesId: true },
+    select: { id: true, status: true, seriesId: true, series: { select: { status: true } } },
   })
   if (held) {
-    if (!held.seriesId) await tx.registration.update({ where: { id: held.id }, data: { seriesId: series.id } })
+    if (!held.seriesId || held.series?.status === "stopped") await tx.registration.update({ where: { id: held.id }, data: { seriesId: series.id } })
     return write({ outcome: outcomeOfStatus(held.status), registrationId: held.id })
   }
 

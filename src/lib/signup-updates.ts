@@ -61,13 +61,3 @@ export function readUpdatedParams(params: URLSearchParams): SignupUpdates {
   const n = Number(params.get(UPDATED_ANSWERS_PARAM))
   return { contact, answers: Number.isInteger(n) && n > 0 && n < 1000 ? n : 0 }
 }
-
-/** At the top of the form when the volunteer comes with their session (#1013). */
-export function sessionFormNote(hasQuestions: boolean): string {
-  return hasQuestions
-    ? "Ton nom, ton téléphone et tes réponses sont repris de ton inscription à cet événement. Si tu les modifies ici, ils seront mis à jour pour tous tes créneaux."
-    : "Ton nom et ton téléphone sont repris de ton inscription à cet événement. Si tu les modifies ici, ils seront mis à jour pour tous tes créneaux."
-}
-
-/** Under the email field in that case: another address is someone else's sign-up. */
-export const SESSION_EMAIL_HINT = "C'est l'adresse de ton inscription. Avec une autre adresse, ce serait une nouvelle inscription, séparée de la tienne."

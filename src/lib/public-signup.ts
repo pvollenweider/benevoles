@@ -1,12 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { minimumAgeText, shiftsTooYoungFor } from "./utils"
-import { ROSTER_CHOICE_MISSING } from "./shift-roster-text"
+import { shiftsTooYoungFor } from "./utils"
 import { shiftsClash } from "./shift-overlap"
 import { shiftsOverlap } from "./utils"
-import { tooLongSignupField } from "./signup-limits"
-import { answerConditionProblems, answerConditionRefusal, rawAnswerValues, type ReservedAnswerCondition } from "./role-answer"
+import { tooLongProblem, tooLongSignupField } from "./signup-limits"
+import { answerConditionProblems, rawAnswerValues, type ReservedAnswerCondition } from "./role-answer"
 import { INSTANCE_OPERATOR_PATH, isHostedService } from "@/lib/site"
 import { isVolunteerConventionAsked } from "./volunteer-charter"
 
@@ -50,12 +49,6 @@ function conditionsOf(shifts: SignupShift[]): Map<string, ReservedAnswerConditio
 export function signupAnswerConditionProblems(shifts: SignupShift[], answers: Record<string, unknown> | undefined) {
   const values = new Map(Object.entries(answers ?? {}).map(([id, v]) => [id, rawAnswerValues(v)]))
   return answerConditionProblems(shifts.map((s) => ({ ...s, roleName: s.roleName ?? "" })), conditionsOf(shifts), values)
-}
-
-/** The first refusal to show for the answer conditions, or null. */
-export function signupAnswerConditionRefusal(shifts: SignupShift[], answers: Record<string, unknown> | undefined): string | null {
-  const [problem] = signupAnswerConditionProblems(shifts, answers)
-  return problem ? answerConditionRefusal(problem.questionLabel, problem.condition.answers) : null
 }
 
 export type MyRegistration = {
@@ -143,13 +136,6 @@ export function hasAvailableShift(shifts: SignupShift[]): boolean {
   )
 }
 
-/** What the page says when no shift can be taken: over, or full (#866: a published event that is over). */
-export function noAvailableShiftText(shifts: SignupShift[], ofTheseRoles: boolean): string {
-  const ended = shifts.length > 0 && shifts.every((s) => s.status === "ended")
-  if (ofTheseRoles) return ended ? "Tous les créneaux de ces postes sont terminés." : "Tous les créneaux de ces postes sont complets."
-  return ended ? "Tous les créneaux sont terminés." : "Tous les créneaux sont complets."
-}
-
 /** Shifts grouped by calendar day (YYYY-MM-DD), in their original order. */
 export function shiftsByDay<S extends { date: string }>(shifts: S[]): Record<string, S[]> {
   return shifts.reduce<Record<string, S[]>>((acc, shift) => {
@@ -157,6 +143,39 @@ export function shiftsByDay<S extends { date: string }>(shifts: S[]): Record<str
     ;(acc[day] ??= []).push(shift)
     return acc
   }, {})
+}
+
+/** What the form's own check refuses; src/lib/signup-error-texts.ts says it. */
+export type SignupProblem =
+  | { code: "charter" | "consent" | "contact" | "phone" | "birthDateMinors" | "birthDateShifts" }
+  | { code: "phoneTooLong" | "commentTooLong"; max: number }
+  | { code: "tooYoung"; shifts: { label: string; minAge: number | null }[] }
+  | { code: "answerCondition"; questionLabel: string; answers: string[] }
+
+/**
+ * The field to correct for a problem, by its element id: it takes focus, is marked invalid and is
+ * described by the message, so a refusal sent twice is heard twice. An answer condition is on its
+ * question, not here.
+ */
+export function signupProblemField(p: SignupProblem, form: Pick<SignupForm, "firstName" | "lastName">): string | null {
+  switch (p.code) {
+    case "charter":
+    case "consent":
+      return `reg-${p.code}`
+    case "contact":
+      return !form.firstName ? "reg-firstname" : !form.lastName ? "reg-lastname" : "reg-email"
+    case "phone":
+    case "phoneTooLong":
+      return "reg-phone"
+    case "commentTooLong":
+      return "reg-comment"
+    case "birthDateMinors":
+    case "birthDateShifts":
+    case "tooYoung":
+      return "reg-birthdate"
+    case "answerCondition":
+      return null
+  }
 }
 
 /** First blocking problem with the form, or null. Mirrors the server's own checks (courtesy only). */
@@ -173,27 +192,28 @@ export function validateSignup(input: {
   reservedAnswerShifts?: SignupShift[]
   /** The answers being typed, and the volunteer's stored answers (#962). */
   answers?: Record<string, unknown>
-}): string | null {
+}): SignupProblem | null {
   const { form } = input
   if (isVolunteerConventionAsked(input.volunteerConventionEnabled) && !input.charterAccepted) {
-    return "Accepte la convention des bénévoles."
+    return { code: "charter" }
   }
-  if (!form.consent) return "Coche la case d'accord sur tes données pour t'inscrire."
-  if (!form.firstName || !form.lastName || !form.email) return "Prénom, nom et email sont obligatoires."
+  if (!form.consent) return { code: "consent" }
+  if (!form.firstName || !form.lastName || !form.email) return { code: "contact" }
   // `required` already blocks an empty field; this catches a whitespace-only one.
-  if (input.requirePhone && !form.phone.trim()) return "Le téléphone est obligatoire pour cet événement."
+  if (input.requirePhone && !form.phone.trim()) return { code: "phone" }
   // #1047: a phone saved before the limit may come back pre-filled, longer than the field allows.
   const tooLong = tooLongSignupField(form)
-  if (tooLong) return tooLong.message
-  if (input.minorsProtected && !form.birthDate) return "Date de naissance requise : cet événement protège les moins de 18 ans (pauses et charge)."
+  if (tooLong) return tooLongProblem(tooLong.field)
+  if (input.minorsProtected && !form.birthDate) return { code: "birthDateMinors" }
   if (input.ageGatedShifts.length > 0) {
-    if (!form.birthDate) return "Date de naissance requise pour au moins un des créneaux sélectionnés."
+    if (!form.birthDate) return { code: "birthDateShifts" }
     const tooYoungFor = shiftsTooYoungFor(form.birthDate, input.ageGatedShifts)
     if (tooYoungFor.length > 0) {
-      return minimumAgeText(tooYoungFor)
+      return { code: "tooYoung", shifts: tooYoungFor }
     }
   }
-  return signupAnswerConditionRefusal(input.reservedAnswerShifts ?? [], input.answers)
+  const [problem] = signupAnswerConditionProblems(input.reservedAnswerShifts ?? [], input.answers)
+  return problem ? { code: "answerCondition", questionLabel: problem.questionLabel, answers: problem.condition.answers } : null
 }
 
 type ApiRegistration = {
@@ -255,26 +275,6 @@ export function proposedShiftState(
   return shift.status === "full" ? "waitlist" : "offer"
 }
 
-/** What the banner says for that state; `name` is the spoken shift (« Bar, samedi 4 juillet, de 10 h à 12 h »). */
-export function proposedShiftText(state: ProposedShiftState, name: string): string {
-  switch (state) {
-    case "offer": return `On te propose ce créneau : ${name}.`
-    case "waitlist": return `Plus de place libre sur ce créneau : ${name}. Tu peux rejoindre sa liste d'attente.`
-    case "selected": return `Créneau choisi : ${name}. Continue pour confirmer ton inscription.`
-    case "selected_waitlist": return `Liste d'attente choisie : ${name}. Continue pour confirmer ton inscription sur la liste d'attente.`
-    case "held": return `Tu es déjà inscrit·e sur ce créneau : ${name}.`
-    case "unavailable": return "Le créneau proposé n'est plus disponible. D'autres créneaux sont peut-être encore ouverts ci-dessous."
-  }
-}
-
-/** The hint under the birth date field: the shifts with a minimum age, and the minors' protection. */
-export function birthDateHint(ageGated: { label: string; minAge: number | null }[], minorsProtected: boolean): string {
-  const shifts = ageGated.map((s) => `${s.label} (${s.minAge} ans min.)`).join(", ")
-  if (shifts && minorsProtected) return `Requise : ${shifts} ; cet événement protège aussi les moins de 18 ans (pauses et charge).`
-  if (minorsProtected) return "Requise : cet événement protège les moins de 18 ans (pauses et charge)."
-  return `Requis : ${shifts}`
-}
-
 /**
  * The token the device remembers as this event's session, after one registration was withdrawn.
  * The session is one registration's token: when that very registration goes, its token is dead
@@ -310,28 +310,7 @@ export function withSignupFieldFlag(current: ReadonlySet<SignupTextField>, field
 /** What the browser found wrong with a control at a refused send (a subset of ValidityState). */
 export type NativeValidity = { valueMissing?: boolean; typeMismatch?: boolean }
 
-const MISSING_FIELD: Record<string, string> = {
-  "reg-firstname": "Indique ton prénom.",
-  "reg-lastname": "Indique ton nom.",
-  "reg-email": "Indique ton adresse email.",
-  "reg-phone": "Indique ton numéro de téléphone.",
-  "reg-birthdate": "Indique ta date de naissance.",
-  "reg-visibility-name": ROSTER_CHOICE_MISSING,
-}
-
 /** A field's label as a name to quote: without the required mark or the « (facultatif) » note. */
 export function fieldLabelName(text: string): string {
   return text.replace(/\*/g, "").replace(/\(facultatif[^)]*\)/gi, "").replace(/\s+/g, " ").trim()
-}
-
-/**
- * The sentence shown under a field the browser refused (#1719). The browser's own bubble is in
- * the browser's language and does not name the field: a screen reader heard « Fill out this
- * field », or nothing. This one is in the page's language, tied to the field, and says what to do.
- */
-export function nativeInvalidMessage(control: { id: string; type?: string; label: string; validity: NativeValidity }): string {
-  const name = fieldLabelName(control.label)
-  if (control.validity.valueMissing) return MISSING_FIELD[control.id] ?? (name ? `Remplis le champ « ${name} ».` : "Remplis ce champ.")
-  if (control.validity.typeMismatch && control.type === "email") return "L'adresse email n'est pas valide (exemple : nom@domaine.ch)."
-  return name ? `Le champ « ${name} » n'est pas valide.` : "Ce champ n'est pas valide."
 }

@@ -4,9 +4,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { Fragment } from "react"
-import { NO, TEXT_ANSWER_MAX, YES, numberHint, visibleQuestions, type Question } from "@/lib/event-questions"
+import { useTranslations } from "next-intl"
+import { NO, TEXT_ANSWER_MAX, YES, numberBounds, visibleQuestions, type Question } from "@/lib/event-questions"
 import RequiredMark from "@/components/RequiredMark"
-import { NO_ANSWER_TEXT } from "@/lib/my-answers"
 
 export type Answers = Record<string, string | string[]>
 
@@ -30,13 +30,14 @@ export default function SignupQuestions({ questions, answers, onChange, errors, 
    */
   clearable?: boolean
 }) {
+  const t = useTranslations("signupFields")
   if (questions.length === 0) return null
   // The « * » is decorative (#1003): a text field and a radio group say « obligatoire » through
   // `required`; a checkbox group has no such state (required on each box would demand all of them),
   // so its legend says it in visible words: « (un choix ou plus) » instead of « (plusieurs choix
   // possibles) ».
   const star = (q: Question) => (q.required ? <RequiredMark /> : null)
-  const optional = (q: Question) => (q.required ? null : <>{" "}<span className="text-gray-500 font-normal">(facultatif)</span></>)
+  const optional = (q: Question) => (q.required ? null : <>{" "}<span className="text-gray-500 font-normal">{t("optional")}</span></>)
   return (
     <>
       {visibleQuestions(questions, answers).map((q) => {
@@ -49,6 +50,13 @@ export default function SignupQuestions({ questions, answers, onChange, errors, 
       })}
     </>
   )
+
+  /** The accepted range of a number field: « Un nombre entier, de 1 à 10. » */
+  function numberHint(q: Question) {
+    const { min, max } = numberBounds(q)
+    if (max === null) return t("number.atLeast", { min: String(min) })
+    return min === 0 ? t("number.atMost", { max: String(max) }) : t("number.between", { min: String(min), max: String(max) })
+  }
 
   function renderField(q: Question) {
         const fieldId = `q-${q.id}`
@@ -98,7 +106,7 @@ export default function SignupQuestions({ questions, answers, onChange, errors, 
         const current = answers[q.id]
         return (
           <fieldset key={q.id} className={bad ? "rounded-xl border border-red-600 p-2" : ""}>
-            <legend className="block text-sm font-medium text-gray-700 mb-1">{q.label}{star(q)}{optional(q)}{multiple && <>{" "}<span className="text-gray-500 font-normal">{q.required ? "(un choix ou plus)" : "(plusieurs choix possibles)"}</span></>}</legend>
+            <legend className="block text-sm font-medium text-gray-700 mb-1">{q.label}{star(q)}{optional(q)}{multiple && <>{" "}<span className="text-gray-500 font-normal">{t(q.required ? "oneOrMore" : "several")}</span></>}</legend>
             <div className="flex flex-wrap gap-x-4 gap-y-2">
               {[...choices, ...(withNone ? [""] : [])].map((c, i) => {
                 const checked = multiple ? Array.isArray(current) && current.includes(c) : c === "" ? !current : current === c
@@ -119,7 +127,7 @@ export default function SignupQuestions({ questions, answers, onChange, errors, 
                       }}
                       className="h-4 w-4 border-gray-500 text-blue-600"
                     />
-                    {c || NO_ANSWER_TEXT}
+                    {c === "" ? t("noAnswer") : q.type === "yesno" ? t(c === YES ? "yes" : "no") : c}
                   </label>
                 )
               })}

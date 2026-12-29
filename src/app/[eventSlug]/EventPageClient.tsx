@@ -5,16 +5,17 @@
 
 import { TeamNameProvider } from "@/components/public/TeamNameContext"
 import { RegistrantWordProvider } from "@/components/public/RegistrantWordContext"
-import { dataConsentText, registrantWordOf } from "@/lib/registrant-word"
-import { rollingWindowLine } from "@/lib/open-weeks-form"
+import { registrantWordOf } from "@/lib/registrant-word"
 import { hasShortShift, shiftDetailsById } from "@/lib/shift-details"
 import type { PublicSector } from "@/lib/sectors"
+import { useLocale, useMessages, useTranslations } from "next-intl"
+import { frenchLang } from "@/i18n/locales"
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo } from "react"
-import { closedMessage, openUntilMessage, registrationState } from "@/lib/registration-window"
+import { registrationState } from "@/lib/registration-window"
 import { eventAccent } from "@/lib/event-accent"
 import type { OrgLogo } from "@/lib/org-logo"
 import OrgLogoImage from "@/components/OrgLogoImage"
-import { coordinatesOf, MAP_LINK_LABEL, MAP_LINK_SR_SUFFIX, osmLink } from "@/lib/map-link"
+import { coordinatesOf, osmLink } from "@/lib/map-link"
 import { describeSignupFailure, type Failure } from "@/lib/form-errors"
 import { SIGNUP_COMMENT_MAX, SIGNUP_PHONE_MAX } from "@/lib/signup-limits"
 import SignupRecap from "@/components/public/SignupRecap"
@@ -32,37 +33,35 @@ import {
   hasAvailableShift as anyShiftAvailable,
   isShiftSelectable,
   splitSessionSelection,
-  noAvailableShiftText,
   overlappingTakenLabel,
   prefillContact,
   proposedShiftState,
-  proposedShiftText,
   shiftsByDay as groupShiftsByDay,
   signupAnswerConditionProblems,
   toMyRegistrations,
+  signupProblemField,
   validateSignup,
-  birthDateHint,
   birthDateToSend,
   sessionTokenAfterWithdrawal,
   type MyRegistration,
   type SignupForm,
   type SignupTextField,
   withSignupFieldFlag,
-  nativeInvalidMessage,
 } from "@/lib/public-signup"
-import { roleLimitBreaches, roleLimitSelectionMessage, roleLimits } from "@/lib/role-limit"
+import { roleLimitBreaches, roleLimits } from "@/lib/role-limit"
 import { spokenShift } from "@/lib/spoken-time"
 import { announce } from "@/lib/announce"
 import { forgetRememberedContact, loadRememberedContact, saveRememberedContact } from "@/lib/remembered-contact"
 import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/focus-return"
-import { withdrawCopy, withdrawDoneMessage, withdrawFailureMessage } from "@/lib/volunteer-withdraw"
+import { withdrawDoneText, withdrawFailureText, type WithdrawFailure } from "@/lib/withdraw-texts"
 import ModalShell from "@/components/admin/ModalShell"
 import WithdrawDialog from "@/components/public/WithdrawDialog"
 import DeclineInvite from "@/components/public/DeclineInvite"
 import SignupQuestions, { type Answers } from "@/components/public/SignupQuestions"
 import { checkAnswers, visibleQuestions, type Question } from "@/lib/event-questions"
 import { askedQuestions } from "@/lib/question-scope"
-import { answerConditionRefusal } from "@/lib/role-answer"
+import type { SignupRefusalReason } from "@/lib/signup-refusal"
+import { answerConditionText, answerProblemText, nativeInvalidText, refusalSentences, signupProblemText } from "@/lib/signup-error-texts"
 import DayTimeline from "@/components/DayTimeline"
 import ShiftDayList from "@/components/ShiftDayList"
 import { useHydrated } from "@/lib/use-hydrated"
@@ -79,26 +78,26 @@ import {
   ROSTER_NOTICE_VERSION, ROSTER_QUERY_PARAM, eventPageRosterViewer, signupRosterBox, type RosterVisibility, type ShiftRosterEntry,
 } from "@/lib/shift-roster"
 import {
-  rosterDisplayName, rosterMinorText, rosterSwitchExplain, ROSTER_SWITCH_FAILURE, ROSTER_SWITCH_LABEL,
-  ROSTER_SWITCH_LOADED, ROSTER_SWITCH_UNAVAILABLE, ROSTER_DOC_LINKS, ROSTER_DOC_TOPIC,
+  rosterDisplayName, ROSTER_DOC_LINKS, ROSTER_DOC_TOPIC,
 } from "@/lib/shift-roster-text"
 import RosterVisibilityChoice from "@/components/public/RosterVisibilityChoice"
 import Switch from "@/components/public/Switch"
 import DocMoreLink from "@/components/DocMoreLink"
 import { SECTION_DOC_LINKS, docHref } from "@/lib/help-links"
 import LinkRequestForm from "@/components/LinkRequestForm"
-import { LOST_LINK_SUMMARY, PERSONAL_LINK_DOC_LINKS, showsLostLinkEntry } from "@/lib/personal-link"
+import { PERSONAL_LINK_DOC_LINKS, showsLostLinkEntry } from "@/lib/personal-link"
 import { readStored, removeStored, writeStored } from "@/lib/device-storage"
 import { tokenOrNull, tokenPath } from "@/lib/token-path"
-import { NEW_TAB_HINT, takeReturnToSchedule } from "@/lib/embed"
+import { takeReturnToSchedule } from "@/lib/embed"
 import { successPath } from "@/lib/registration-success"
 import EmbedFrame from "@/components/public/EmbedFrame"
-import { attributionCode, groupFilterLine, groupFilterNotice, groupToggleAnnouncement, shiftsForGroup, type GroupFilter } from "@/lib/group-links"
-import { SHIFT_SHARE_AFTER_CLOSE_HINT, SHIFT_SHARE_HEADING, SHIFT_SHARE_UNAVAILABLE_NOTICE, type ShiftShareView } from "@/lib/shift-share-links"
+import { attributionCode, shiftsForGroup, type GroupFilter } from "@/lib/group-links"
+import type { ShiftShareView } from "@/lib/shift-share-links"
 import RequiredMark from "@/components/RequiredMark"
 import { startingAnswers, type MyAnswerRow } from "@/lib/my-answers"
-import { SESSION_EMAIL_HINT, sessionFormNote, type SignupUpdates } from "@/lib/signup-updates"
-import { continueLabel } from "@/lib/continue-label"
+import type { SignupUpdates } from "@/lib/signup-updates"
+import { birthDateText } from "@/lib/signup-form-texts"
+import { groupNoticeText, noShiftText, rollingWindowText, windowClosedText as closedText, windowUntilText as untilText } from "@/lib/event-page-texts"
 import { signupSeriesChoices, type PublicSeriesOffer } from "@/lib/public-series-offer"
 import type { SignupSeriesOutcome } from "@/lib/registration-series-copy"
 import SignupSeriesOption from "@/components/public/SignupSeriesOption"
@@ -232,6 +231,16 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   /** The footer's links to the site's pages and its name, from the server (src/lib/urls.ts, `orgPageFooterSite`). */
   footerSite?: FooterSite
 }) {
+  const t = useTranslations("eventPage")
+  const locale = useLocale()
+  const tSchedule = useTranslations("eventSchedule")
+  const tForm = useTranslations("signupForm")
+  const tFields = useTranslations("signupFields")
+  const tErrors = useTranslations("signupErrors")
+  const tWithdraw = useTranslations("withdrawal")
+  const optional = (text: React.ReactNode) => <span className="text-gray-500 font-normal">{text}</span>
+  const footerTexts = useMessages().footer
+  const hidden = (text: React.ReactNode) => <span className="sr-only">{text}</span>
   const previewEventId = preview?.eventId ?? null
   const [previewResult, setPreviewResult] = useState<PreviewResult | null>(null)
   const router = useRouter()
@@ -381,6 +390,13 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   // A structured failure of the sign-up itself (#375): kind, what to do, whether to retry.
   const [failure, setFailure] = useState<Failure | null>(null)
   const failureRef = useRef<HTMLDivElement>(null)
+  // Focused once it is on the page: after a request, the next frame may come before React shows it.
+  const focusFailure = useRef(false)
+  useEffect(() => {
+    if (!failure || !focusFailure.current) return
+    focusFailure.current = false
+    failureRef.current?.focus()
+  }, [failure])
   // « Quitter la session » removes itself: the focus lands on the title instead of the body.
   const titleRef = useRef<HTMLHeadingElement>(null)
   const [charterAccepted, setCharterAccepted] = useState(false)
@@ -393,8 +409,9 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   const [rosterOn, setRosterOn] = useState(searchParams.get(ROSTER_QUERY_PARAM) === "1")
   // The last answer, for the link and the visitor's shifts it was read with (see rosterKey).
   const [rosterResult, setRosterResult] = useState<{ key: string; shifts: Map<string, ShiftRosterEntry> | null } | null>(null)
-  const [rosterStatus, setRosterStatus] = useState("")
-  const [rosterFailure, setRosterFailure] = useState("")
+  // Which message, worded when shown: the effect that reads the roster does not depend on the texts.
+  const [rosterStatus, setRosterStatus] = useState<"" | "loaded">("")
+  const [rosterFailure, setRosterFailure] = useState<"" | "failed" | "unavailable">("")
   // Only a press of the switch is announced: on at load (`?inscrits=1`), the page's title is read first.
   const rosterPressed = useRef(false)
   // Which consent checkbox the last refusal was about (#569): marked invalid and focused.
@@ -506,7 +523,6 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   // Minors protected by the event's workload protection (#1171, lot 2): the birth date is asked too.
   const minorsProtected = !!event?.workload && workloadNeedsBirthDate(event.workload)
   const asksBirthDate = ageGatedSelectedShifts.length > 0 || minorsProtected
-  const [birthDateInvalid, setBirthDateInvalid] = useState(false)
   // The text fields the browser refused at the last send (`invalid` event), or the form itself (a
   // phone of spaces only). Said with an explicit aria-invalid, "false" included: without it WebKit
   // reads an empty required field as invalid before anyone typed in it (VoiceOver: « invalid data »).
@@ -520,7 +536,16 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   // capture on the form). A custom question shows it through its own error line.
   const [nativeError, setNativeError] = useState<{ field: string; message: string } | null>(null)
   const nativeInvalidSeen = useRef(false)
-  const fieldChanged = (id: string) => setNativeError((n) => (n?.field === id ? null : n))
+  // The field the form's own check refused: marked invalid and described by the message at the end
+  // of the form (signup-error), until it is corrected.
+  const [refusedField, setRefusedField] = useState<string | null>(null)
+  // Counts the refused sends: the message is a new element each time, so the same one is announced
+  // again even when focus is already on the field (Enter pressed in it).
+  const [refusals, setRefusals] = useState(0)
+  const fieldChanged = (id: string) => {
+    setNativeError((n) => (n?.field === id ? null : n))
+    setRefusedField((f) => (f === id ? null : f))
+  }
   function handleNativeInvalid(e: React.FormEvent<HTMLFormElement>) {
     if (nativeInvalidSeen.current) return
     nativeInvalidSeen.current = true
@@ -528,14 +553,21 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     const el = e.target as HTMLInputElement
     const question = formQuestions.find((q) => el.id === `q-${q.id}` || el.id.startsWith(`q-${q.id}-`))
     const label = question?.label ?? el.labels?.[0]?.textContent ?? ""
-    const message = nativeInvalidMessage({ id: el.id, type: el.type, label, validity: el.validity })
+    const message = nativeInvalidText({ id: el.id, type: el.type, label, validity: el.validity }, tErrors)
     if (question) { setNativeError(null); setQuestionErrors(new Map([[question.id, message]])) }
     else setNativeError({ field: el.id, message })
   }
+  /** A text or number question is one field; in a group of choices, the chosen one takes focus, or the first. */
+  const focusQuestion = (id: string) =>
+    requestAnimationFrame(() => {
+      const choices = Array.from(document.getElementsByName(`q-${id}`)) as HTMLInputElement[]
+      const target = document.getElementById(`q-${id}`) ?? choices.find((c) => c.checked) ?? choices[0]
+      target?.focus()
+    })
   const nativeErrorLine = (id: string) =>
     nativeError?.field === id ? <p id={`${id}-error`} className="text-xs text-red-700 mt-1">{nativeError.message}</p> : null
   const describedBy = (id: string, ...others: (string | false | undefined)[]) =>
-    [...others, nativeError?.field === id && `${id}-error`].filter(Boolean).join(" ") || undefined
+    [...others, nativeError?.field === id && `${id}-error`, !!error && refusedField === id && "signup-error"].filter(Boolean).join(" ") || undefined
 
   // The shift roster's box (#1068): shown when the event has the roster, replaced by a sentence
   // when the birth date asked (age-gated shift, minors protected) says under 18.
@@ -642,17 +674,17 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
         if (!current) return
         if (ok && body?.available === true && Array.isArray(body.shifts)) {
           setRosterResult({ key: rosterKey, shifts: new Map((body.shifts as ShiftRosterEntry[]).map((e) => [e.shiftId, e])) })
-          if (rosterPressed.current) announce(setRosterStatus, ROSTER_SWITCH_LOADED)
+          if (rosterPressed.current) announce(setRosterStatus, "loaded")
         } else {
           setRosterResult({ key: rosterKey, shifts: null })
           // Refused (nothing to show for this link now): said as such, not as a failure to retry.
-          announce(setRosterFailure, (ok && body?.available === false) || status === 404 ? ROSTER_SWITCH_UNAVAILABLE : ROSTER_SWITCH_FAILURE)
+          announce(setRosterFailure, (ok && body?.available === false) || status === 404 ? "unavailable" : "failed")
         }
       })
       .catch(() => {
         if (!current) return
         setRosterResult({ key: rosterKey, shifts: null })
-        announce(setRosterFailure, ROSTER_SWITCH_FAILURE)
+        announce(setRosterFailure, "failed")
       })
     return () => { current = false }
   }, [rosterOn, rosterUrl, rosterKey])
@@ -665,10 +697,10 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   if (loading) return (
     <div className="flex flex-col items-center justify-center min-h-screen px-4">
       {!preview && <HydrationNotice kind="event" id="page-not-started" className="max-w-xl" />}
-      <div role="status" className="text-gray-500">Chargement…</div>
+      <div role="status" className="text-gray-500">{t("loading")}</div>
     </div>
   )
-  if (!event) return <div role="alert" className="flex items-center justify-center min-h-screen text-gray-500">Événement introuvable.</div>
+  if (!event) return <div role="alert" className="flex items-center justify-center min-h-screen text-gray-500">{t("notFound")}</div>
 
   // Registration window (#463). This page only shows published events, or a preview of what
   // volunteers will see once published: either way, the window decides. A shift share link (#1386)
@@ -677,16 +709,16 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   const shiftShareBookable = shiftShare.kind === "bookable"
   const windowState = registrationState({ ...event, publicStatus: "published" })
   const accepting = windowState.open || shiftShareBookable
-  const windowLine = shiftShareBookable ? null : rollingWindowLine(event.rollingWindow)
-  const windowClosedText = shiftShareBookable ? null : closedMessage(windowState, event.timeZone)
-  const windowUntilText = shiftShareBookable ? null : openUntilMessage(windowState, event.timeZone)
+  const windowLine = shiftShareBookable ? null : rollingWindowText(event.rollingWindow, t)
+  const windowClosedText = shiftShareBookable ? null : closedText(windowState, event.timeZone, t)
+  const windowUntilText = shiftShareBookable ? null : untilText(windowState, event.timeZone, t)
   // A group link (#947) shows its roles only; the visitor's held and selected shifts always stay.
   // A shift share link takes precedence and is not a group filter.
   const groupFiltered = groupFilter.kind === "filtered" && !shiftShareBookable
   const keptShiftIds = new Set([...myShiftIds, ...selectedShifts])
   const sharedShifts = shiftShareBookable ? event.shifts.filter((s) => s.id === shiftShare.shiftId) : null
   const shownShifts = sharedShifts ?? (groupFiltered && !showAllRoles ? shiftsForGroup(event.shifts, groupFilter, keptShiftIds) : event.shifts)
-  const groupNotice = shiftShareBookable ? null : groupFilterNotice(groupFilter)
+  const groupNotice = shiftShareBookable ? null : groupNoticeText(groupFilter, t)
   const shiftsByDay = groupShiftsByDay(shownShifts)
   // A season of permanences (#866): past days left out, one month at a time from 8 dates on.
   // « Today » in the organisation's zone; the server answers the same for the days it renders.
@@ -714,7 +746,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     if (groupFilter.kind !== "filtered") return
     const next = !showAllRoles
     setShowAllRoles(next)
-    announce(setGroupNote, groupToggleAnnouncement(next, groupFilter.name))
+    announce(setGroupNote, next ? t("group.all") : t("group.only", { name: groupFilter.name }))
   }
 
   /** Selects or unselects a shift; false when refused (the reason is said where it applies). */
@@ -732,7 +764,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
       const [breach] = roleLimitBreaches([...asked, target], held, roleLimits(event.shifts))
       if (breach) {
         setLimitNoticeDay(target.date.slice(0, 10))
-        announce(setLimitNotice, roleLimitSelectionMessage(breach))
+        announce(setLimitNotice, t("roleLimit", { max: breach.max, role: breach.roleName }))
         return false
       }
     }
@@ -743,7 +775,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     if (target && event?.overlapsAllowed && !selectedShifts.has(id)) {
       const taken = event.shifts.filter((s) => s.id !== id && (selectedShifts.has(s.id) || myShiftIds.has(s.id)))
       const label = overlappingTakenLabel(target, taken)
-      if (label) announce(setLimitNotice, `Ce créneau est en même temps que « ${label} ». C'est autorisé.`)
+      if (label) announce(setLimitNotice, t("overlapAllowed", { shift: label }))
     }
     setSelectedShifts((prev) => {
       const next = new Set(prev)
@@ -771,41 +803,38 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
       answers,
     })
     if (invalid) {
-      setFailure(null); setQuestionErrors(new Map()); setAnswerShiftErrors(new Map()); setError(invalid)
+      setRefusals((n) => n + 1); setInvalidCheckbox(null); setRefusedField(null)
+      setFailure(null); setQuestionErrors(new Map()); setAnswerShiftErrors(new Map()); setError(signupProblemText(invalid, tErrors))
       const first = answerProblems[0]
-      const conditionMessage = first ? answerConditionRefusal(first.questionLabel, first.condition.answers) : null
       // Only when nothing more basic is wrong: the form's own order decides which field to show first.
-      if (conditionMessage && invalid === conditionMessage) {
-        setQuestionErrors(new Map([[first.condition.questionId, conditionMessage]]))
-        setAnswerShiftErrors(new Map(answerProblems.map((p) => [p.shiftId, answerConditionRefusal(p.questionLabel, p.condition.answers)])))
-        requestAnimationFrame(() => document.getElementById(`q-${first.condition.questionId}`)?.focus())
+      if (first && invalid.code === "answerCondition") {
+        setQuestionErrors(new Map([[first.condition.questionId, signupProblemText(invalid, tErrors)]]))
+        setAnswerShiftErrors(new Map(answerProblems.map((p) => [p.shiftId, answerConditionText(p.questionLabel, p.condition.answers, tErrors)])))
+        focusQuestion(first.condition.questionId)
         return
       }
-      const box = conventionAsked && !charterAccepted ? "charter" : !form.consent ? "consent" : null
-      setInvalidCheckbox(box)
-      // A missing birth date (minimum age, minors' protection) is said on its field, which takes focus.
-      const birth = !box && asksBirthDate && !form.birthDate
-      setBirthDateInvalid(birth)
-      // A required phone of spaces only passes the browser's own check: marked and focused here.
-      const blankPhone = !box && !birth && (event?.requirePhone ?? false) && !form.phone.trim()
-      if (blankPhone) flagField("phone", true)
-      if (box) requestAnimationFrame(() => document.getElementById(`reg-${box}`)?.focus())
-      else if (birth) requestAnimationFrame(() => document.getElementById("reg-birthdate")?.focus())
-      else if (blankPhone) requestAnimationFrame(() => document.getElementById("reg-phone")?.focus())
+      setInvalidCheckbox(invalid.code === "charter" || invalid.code === "consent" ? invalid.code : null)
+      const field = signupProblemField(invalid, form)
+      setRefusedField(field)
+      if (field) requestAnimationFrame(() => document.getElementById(field)?.focus())
       return
     }
     setInvalidCheckbox(null)
+    setRefusedField(null)
     // Custom questions (#483): the same check as the server, the first refused field focused.
     const answerCheck = checkAnswers(formQuestions, answers)
     if (!answerCheck.ok) {
+      setRefusals((n) => n + 1)
       setFailure(null)
-      setQuestionErrors(new Map(answerCheck.errors.map((e) => [e.questionId, e.message])))
-      setError(answerCheck.errors.map((e) => e.message).join(" "))
-      const first = answerCheck.errors[0].questionId
-      requestAnimationFrame(() => (document.getElementById(`q-${first}`) ?? document.getElementById(`q-${first}-0`))?.focus())
+      const refused = answerCheck.errors.map((e) => [e.questionId, answerProblemText(formQuestions.find((q) => q.id === e.questionId)!.label, e.problem, tErrors)] as const)
+      setQuestionErrors(new Map(refused))
+      setError(refused.map(([, text]) => text).join(" "))
+      setAnswerShiftErrors(new Map())
+      focusQuestion(answerCheck.errors[0].questionId)
       return
     }
     setQuestionErrors(new Map())
+    setAnswerShiftErrors(new Map())
     if (submitting) return
 
     setSubmitting(true)
@@ -862,9 +891,9 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
       })
     } catch {
       // Everything typed stays in place; retrying is safe, the server re-sends the link instead of duplicating.
-      setFailure(describeSignupFailure({ network: true }))
+      setFailure(describeSignupFailure({ network: true }, tErrors, t))
       setSubmitting(false)
-      requestAnimationFrame(() => failureRef.current?.focus())
+      focusFailure.current = true
       return
     }
 
@@ -872,9 +901,9 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     try {
       data = await res.json()
     } catch {
-      setFailure(describeSignupFailure({ status: res.status, network: !res.ok }))
+      setFailure(describeSignupFailure({ status: res.status, network: !res.ok }, tErrors, t))
       setSubmitting(false)
-      requestAnimationFrame(() => failureRef.current?.focus())
+      focusFailure.current = true
       return
     }
     setSubmitting(false)
@@ -883,16 +912,18 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
       // A refused answer (#483) marks its field, like the page's own check.
       const refused = (data as unknown as { questionErrors?: unknown }).questionErrors
       if (Array.isArray(refused)) {
+        const said = refusalSentences((data as { refusal?: SignupRefusalReason }).refusal, tErrors, t)
         const rows = refused.filter((x): x is { questionId: string; message: string } => typeof x?.questionId === "string" && typeof x?.message === "string")
+          .map((x, i) => ({ ...x, message: said?.[i] ?? x.message }))
         setQuestionErrors(new Map(rows.map((x) => [x.questionId, x.message])))
         // #962: the refused rows say the same, next to the shift.
         const ids = (data as unknown as { reservedAnswerShiftIds?: unknown }).reservedAnswerShiftIds
         if (Array.isArray(ids) && typeof rows[0]?.message === "string") {
-          setAnswerShiftErrors(new Map(ids.filter((id): id is string => typeof id === "string").map((id) => [id, rows[0].message])))
+          setAnswerShiftErrors(new Map(ids.filter((id): id is string => typeof id === "string").map((id, i) => [id, (rows[i] ?? rows[0]).message])))
         }
       }
       // Errors never carry a management token (#285): the owner gets it by email instead.
-      setFailure(describeSignupFailure({ status: res.status, body: data }))
+      setFailure(describeSignupFailure({ status: res.status, body: data }, tErrors, t))
       // The server refused the convention (#569): back to the checkbox, the alert is still announced.
       if (data.field === "charterAccepted") {
         // Stale page (#1468): the convention was turned on after this page loaded, so there is
@@ -904,11 +935,11 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
           requestAnimationFrame(() => box.focus())
         } else {
           setInvalidCheckbox(null)
-          requestAnimationFrame(() => failureRef.current?.focus())
+          focusFailure.current = true
         }
         return
       }
-      requestAnimationFrame(() => failureRef.current?.focus())
+      focusFailure.current = true
       return
     }
 
@@ -956,7 +987,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     setUsedRemembered(false)
     setForm((f) => ({ ...f, firstName: "", lastName: "", email: "", phone: "" }))
     setRosterVisibility(null)
-    announce(setActionNotice, "Coordonnées effacées de cet appareil.")
+    announce(setActionNotice, tForm("remembered.forgotten"))
     requestAnimationFrame(() => document.getElementById("reg-firstname")?.focus())
   }
 
@@ -1005,7 +1036,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     withdrawingRef.current = true
     setWithdrawing(true)
     setWithdrawError(null)
-    let failure: { status?: number; network?: boolean; error?: string } | null = null
+    let failure: WithdrawFailure | null = null
     const url = tokenPath("/api/public/registrations", pending.token)
     try {
       // Not a token (never from the server): nothing to cancel, said like an unknown link.
@@ -1018,7 +1049,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
       else if (!res.ok) {
         // Too late to cancel online (#946): the server says why, in words for the volunteer.
         const body = res.status === 409 ? await res.json().catch(() => null) : null
-        failure = { status: res.status, error: typeof body?.error === "string" ? body.error : undefined }
+        failure = { status: res.status, error: typeof body?.error === "string" ? body.error : undefined, reason: body?.reason }
       }
     } catch {
       failure = { network: true }
@@ -1028,7 +1059,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
 
     if (failure) {
       if (failure.status === 409) setMyRegistrations((prev) => prev.map((r) => (r.token === pending.token ? { ...r, cancellable: false } : r)))
-      setWithdrawError(withdrawFailureMessage(failure))
+      setWithdrawError(withdrawFailureText(failure, tWithdraw))
       // Already there after a keyboard press; WebKit leaves a tapped button unfocused. Refused for
       // good (#946): the confirm button goes, focus on « J'ai compris ».
       setFocusRequest({ candidates: [() => (failure?.status === 409 ? withdrawKeepRef.current : withdrawConfirmRef.current)] })
@@ -1049,7 +1080,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     setMyRegistrations((prev) => prev.filter((r) => r.token !== pending.token))
     setSelectedShifts((prev) => { const next = new Set(prev); next.delete(pending.shiftId); return next })
     setPendingCancel(null)
-    if (shift) announce(setActionNotice, withdrawDoneMessage(pending.status, { ...shift, label: pending.label }))
+    if (shift) announce(setActionNotice, withdrawDoneText(pending.status, { ...shift, label: pending.label }, tWithdraw))
     setFocusRequest({
       candidates: [
         () => {
@@ -1104,19 +1135,19 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
               href={preview ? preview.adminEventUrl : "/"}
               className={`text-sm rounded focus-visible:outline-2 focus-visible:outline-offset-2 ${accent ? `underline underline-offset-2 ${accent.focus}` : "text-blue-600 focus-visible:outline-blue-600"}`}
             >
-              <span aria-hidden="true">← </span>Retour
+              <span aria-hidden="true">← </span>{t("header.back")}
             </Link>}
             {myRegistrations.length > 0 && (
               <div className="flex items-center gap-2">
                 <span className={`text-sm font-medium ${accent ? "" : "text-gray-600"}`}>
-                  <span className="sr-only">Session ouverte au nom de </span>{form.firstName} {form.lastName}
+                  {t.rich("header.session", { name: `${form.firstName} ${form.lastName}`, hidden })}
                 </span>
                 <button
                   type="button"
                   onClick={quitSession}
-                  className={`text-xs transition-colors border rounded-lg px-2 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 ${accent ? `border-white/70 hover:bg-white/15 ${accent.focus}` : "text-gray-500 hover:text-red-500 border-gray-200 focus-visible:outline-blue-600"}`}
+                  className={`text-xs transition-colors border rounded-lg px-2 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 ${accent ? `border-white/70 hover:bg-white/15 ${accent.focus}` : "text-gray-500 hover:text-red-700 border-gray-200 focus-visible:outline-blue-600"}`}
                 >
-                  Quitter la session
+                  {t("header.quitSession")}
                 </button>
               </div>
             )}
@@ -1132,12 +1163,12 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
           <h1 id="event-title" ref={titleRef} tabIndex={-1} className={`text-xl font-bold focus:outline-none ${accent ? "" : "text-gray-900"}`}>{event.title}</h1>
           {(event.location || coordinatesOf(event)) && (
             <p className={`text-sm ${accent ? accent.soft : "text-gray-500"}`}>
-              <span aria-hidden="true">📍 </span>{event.location || "Point de rendez-vous"}
+              <span aria-hidden="true">📍 </span>{event.location || t("header.meetingPoint")}
               {coordinatesOf(event) && (
                 <>
                   {" "}
                   <a href={osmLink(coordinatesOf(event)!)} target="_blank" rel="noopener noreferrer" className={`underline underline-offset-2 whitespace-nowrap rounded focus-visible:outline-2 focus-visible:outline-offset-2 ${accent ? accent.focus : "text-blue-700 focus-visible:outline-blue-600"}`}>
-                    {MAP_LINK_LABEL}<span className="sr-only">{MAP_LINK_SR_SUFFIX}</span>
+                    {t.rich("header.map", { hidden })}
                   </a>
                 </>
               )}
@@ -1157,7 +1188,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
             preview, not when nothing can be chosen anyway. */}
         {!preview && accepting && <HydrationNotice kind="event" id="page-not-started" />}
         {reservedShiftIds.size > 0 && (
-          <p id="reserved-roles-msg" className="text-sm text-gray-700">Les postes marqués « Réservé » sont réservés à certains membres. Si tu en fais partie, inscris-toi avec le lien personnel reçu par email.</p>
+          <p id="reserved-roles-msg" className="text-sm text-gray-700">{t("reservedRoles", { reserved: tSchedule("word.reserved") })}</p>
         )}
         {event.publicInstructions && (
           <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 text-sm text-blue-800">
@@ -1173,7 +1204,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
         )}
 
         {event.pages.length > 0 && (
-          <nav aria-label="Pages de l'événement" className="flex flex-wrap gap-2">
+          <nav aria-label={t("header.pages")} className="flex flex-wrap gap-2">
             {event.pages.map((p) => (
               <Link
                 key={p.slug}
@@ -1182,7 +1213,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                 className="text-sm text-blue-600 border border-blue-200 px-3 py-1.5 rounded-full hover:bg-blue-50 transition-colors"
               >
                 {p.title}
-                {embed && <>{" "}<span className="sr-only">{NEW_TAB_HINT}</span></>}
+                {embed && <>{" "}<span className="sr-only">{t("newTab")}</span></>}
               </Link>
             ))}
           </nav>
@@ -1231,7 +1262,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
             {error && (
               <div role="alert" className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700 flex items-start gap-2">
                 <span className="flex-1">{error}</span>
-                <button onClick={() => setError(null)} aria-label="Fermer le message d'erreur" className="text-red-700 hover:text-red-900 flex-shrink-0"><span aria-hidden="true">✕</span></button>
+                <button type="button" onClick={() => { setError(null); titleRef.current?.focus() }} aria-label={t("closeError")} className="min-h-6 min-w-6 text-red-700 hover:text-red-900 flex-shrink-0"><span aria-hidden="true">✕</span></button>
               </div>
             )}
 
@@ -1239,18 +1270,18 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                 the notice that it is no longer bookable and the whole event is shown instead. */}
             {shiftShareBookable && (
               <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-950">
-                <p>{SHIFT_SHARE_HEADING}</p>
-                {!windowState.open && <p className="mt-1">{SHIFT_SHARE_AFTER_CLOSE_HINT}</p>}
+                <p>{t("shared.heading")}</p>
+                {!windowState.open && <p className="mt-1">{t("shared.afterClose")}</p>}
               </div>
             )}
             {shiftShare.kind === "unavailable" && (
-              <p className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">{SHIFT_SHARE_UNAVAILABLE_NOTICE}</p>
+              <p className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">{t("shared.unavailable")}</p>
             )}
 
             {proposedShiftId && (() => {
               const proposed = event.shifts.find((s) => s.id === proposedShiftId)
               const state = proposedShiftState(proposed, { myShiftIds, selected: selectedShifts, reservedIds: reservedShiftIds, accepting })
-              const text = proposedShiftText(state, proposed ? spokenShift(proposed) : "")
+              const text = t(`proposed.${state}`, { shift: proposed ? spokenShift(proposed) : "" })
               return (
                 <div className={`rounded-xl border p-4 text-sm ${state === "unavailable" ? "border-amber-300 bg-amber-50 text-amber-950" : "border-blue-200 bg-blue-50 text-blue-950"}`}>
                   {/* Focused after « Je prends ce créneau »: the button is gone, this says what happened. */}
@@ -1263,7 +1294,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                       }}
                       className="mt-3 min-h-11 rounded-xl bg-blue-700 px-4 font-medium text-white hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                     >
-                      {state === "offer" ? "Je prends ce créneau" : "Rejoindre la liste d'attente"}
+                      {t(state === "offer" ? "proposed.take" : "proposed.join")}
                     </button>
                   )}
                 </div>
@@ -1275,14 +1306,14 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
             {groupFiltered && (
               <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-950 flex flex-wrap items-center justify-between gap-3">
                 <p className="min-w-0 break-words">
-                  {showAllRoles ? "Tous les postes de l'événement sont affichés." : groupFilterLine(groupFilter.name, groupFilter.roleNames.length)}
+                  {showAllRoles ? t("group.all") : t("group.line", { name: groupFilter.name, count: groupFilter.roleNames.length })}
                 </p>
                 <button
                   type="button"
                   onClick={toggleGroupFilter}
                   className="min-h-11 rounded-xl border border-blue-700 bg-white px-4 font-medium text-blue-800 hover:bg-blue-100 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                 >
-                  {showAllRoles ? `Revenir aux postes de « ${groupFilter.name} »` : "Voir tous les postes"}
+                  {showAllRoles ? t("group.backToGroup", { name: groupFilter.name }) : t("group.showAll")}
                 </button>
               </div>
             )}
@@ -1299,7 +1330,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                 the two words alone were easy to miss on a phone. While the width is unknown
                 (« auto »), the look of the pressed button follows the CSS breakpoint. */}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span id="shift-view-label" className="text-sm text-gray-700">Affichage des créneaux</span>
+            <span id="shift-view-label" className="text-sm text-gray-700">{t("view.label")}</span>
             <div
               role="group"
               aria-labelledby="shift-view-label"
@@ -1317,7 +1348,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                   className={`inline-flex min-h-11 items-center gap-2 px-4 font-medium transition-colors first:rounded-l-[11px] last:rounded-r-[11px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 forced-colors:aria-pressed:bg-[Highlight] ${SHIFT_VIEW_BUTTON_LOOK[shiftViewButtonLook(view, shiftView)]} ${view === "frise" && hintActive && shiftView === "liste" ? "shift-view-hint" : ""}`}
                 >
                   <ShiftViewIcon view={view} />
-                  {view === "frise" ? "Frise" : "Liste"}
+                  {t(`view.${view}`)}
                 </button>
               ))}
             </div>
@@ -1331,7 +1362,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                 onToggle={() => { rosterPressed.current = true; setRosterOn((on) => !on); setRosterResult(null); setRosterStatus(""); setRosterFailure("") }}
                 data-roster-switch
               >
-                {ROSTER_SWITCH_LABEL}
+                {t("roster.switch")}
               </Switch>
             )}
             </div>
@@ -1346,22 +1377,22 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                 not tied to the group. */}
             {!preview && !embed && fromWidth !== null && fromWidth > 0 && shiftView !== "frise" && (
               <div className="event-shift-rotate-narrow">
-                <p className={`text-sm text-gray-700 ${rotateHint ? "" : "invisible"}`}>Pour voir la journée en frise, tourne le téléphone ou touche « Frise ».</p>
+                <p className={`text-sm text-gray-700 ${rotateHint ? "" : "invisible"}`}>{t("view.rotate", { frise: t("view.frise") })}</p>
               </div>
             )}
             {/* The guide's page on reading the schedule (#1096); in a sentence, not beside the switches. */}
-            <p className="text-sm text-gray-700">Comment lire le planning et choisir tes créneaux : <DocMoreLink href={docHref(SECTION_DOC_LINKS.benevole.chooseShifts)} about="la lecture du planning" /></p>
+            <p className="text-sm text-gray-700">{t.rich("view.guide", { hidden, link: (text) => <DocMoreLink href={docHref(SECTION_DOC_LINKS.benevole.chooseShifts)}>{text}</DocMoreLink> })}</p>
             {rosterUrl && rosterOn && (
               <p id="roster-switch-explain" className="text-sm text-gray-700">
-                {rosterSwitchExplain(word)}
+                {t("roster.explain", { word })}
                 {/* Visible only: the result is said once by the status line below (DESIGN.md). */}
-                {rosterLoading && <span className="ml-1 text-gray-600">Chargement…</span>}
+                {rosterLoading && <span className="ml-1 text-gray-600">{t("roster.loading")}</span>}
               </p>
             )}
             {rosterUrl && (
               <>
-                <p role="status" className="sr-only">{rosterStatus}</p>
-                <p role="alert" className={rosterFailure && rosterOn ? "rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-950" : "sr-only"}>{rosterOn ? rosterFailure : ""}</p>
+                <p role="status" className="sr-only">{rosterStatus && t(`roster.${rosterStatus}`)}</p>
+                <p role="alert" className={rosterFailure && rosterOn ? "rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-950" : "sr-only"}>{rosterOn && rosterFailure ? t(`roster.${rosterFailure}`, { switch: t("roster.switch") }) : ""}</p>
               </>
             )}
 
@@ -1379,13 +1410,13 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                       if (!m) return
                       setChosenMonth(m.key)
                       // The list already reads its new option: only a button choice is said again.
-                      setMonthNote(source === "list" ? "" : `${m.label} : ${m.days.length} date${m.days.length > 1 ? "s" : ""} affichée${m.days.length > 1 ? "s" : ""}.`)
+                      setMonthNote(source === "list" ? "" : t("monthShown", { month: m.label, count: m.days.length }))
                     }}
                   />
                 )}
                 {months && <p aria-live="polite" className="sr-only">{monthNote}</p>}
                 {longEvent && shownDays.length === 0 && (
-                  <p className="text-center py-8 text-gray-700">Plus aucune date à venir.</p>
+                  <p className="text-center py-8 text-gray-700">{t("noDate")}</p>
                 )}
                 {daysOnPage.map((day) => [day, shiftsByDay[day]] as const).map(([day, dayShifts]) => {
                   const dayShows = (event.showSchedule ?? []).filter((s) => s.date === day)
@@ -1402,7 +1433,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                       </h2>
                       {shiftView === "frise" && chartOverflows && (
                         <p className="text-[11px] text-gray-500 text-center mb-1.5">
-                          <span aria-hidden="true">← </span>Fais défiler pour voir toutes les plages<span aria-hidden="true"> →</span>
+                          <span aria-hidden="true">← </span>{t("view.scroll")}<span aria-hidden="true"> →</span>
                         </p>
                       )}
                       {/* « auto » (#1407): both views, split by this event's own breakpoint (the
@@ -1459,8 +1490,8 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
 
                 {!hasAvailableShift && (
                   <div className="text-center py-8 text-gray-500">
-                    <p className="text-lg font-medium">{noAvailableShiftText(shownShifts, groupFiltered && !showAllRoles)}</p>
-                    <p className="text-sm mt-1">Merci pour ton intérêt !</p>
+                    <p className="text-lg font-medium">{noShiftText(shownShifts, groupFiltered && !showAllRoles, t)}</p>
+                    <p className="text-sm mt-1">{t("noShift.thanks")}</p>
                   </div>
                 )}
 
@@ -1495,7 +1526,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                   {allSelectedShifts.length > 0 && (
                     <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
                       <p className="px-4 pt-3 pb-2 text-xs font-semibold text-gray-500 border-b border-gray-100">
-                        Créneaux sélectionnés
+                        {t("chosenShifts")}
                       </p>
                       <div data-shift-list className="divide-y divide-gray-100">
                         {allSelectedShifts.map((s) => <ShiftRow key={s.id} shift={s} compact registered={myShiftIds.has(s.id)} status={myStatus.get(s.id)} cancellable={!closedShiftIds.has(s.id)} personalHref={myTokenByShift.get(s.id)} newTab={embed} selected={selectedShifts.has(s.id)} onCancel={(trigger) => requestCancel(s, trigger)} onRemove={() => toggleShift(s.id)} notice={answerShiftErrors.get(s.id)} />)}
@@ -1507,7 +1538,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                             onClick={openForm}
                             className="w-full bg-blue-600 text-white rounded-xl py-3 text-sm font-semibold hover:bg-blue-700 motion-safe:active:scale-[0.98] transition-all"
                           >
-                            {continueLabel(newShiftIds.size)}
+                            {t("continue", { count: newShiftIds.size })}
                           </button>
                         </div>
                       )}
@@ -1526,11 +1557,11 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                 <summary className="inline-flex min-h-11 lg:min-h-6 cursor-pointer list-none items-center gap-1 rounded py-0.5 text-sm font-medium text-blue-700 hover:text-blue-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 scroll-mb-32 lg:scroll-mb-0 [&::-webkit-details-marker]:hidden">
                   {/* Underline on the words only: on the summary it would turn with the ▸ once open. */}
                   <span aria-hidden="true" className="inline-block motion-safe:transition-transform group-open:rotate-90">▸</span>
-                  <span className="underline underline-offset-2">{LOST_LINK_SUMMARY}</span>
+                  <span className="underline underline-offset-2">{t("lostLink.summary")}</span>
                 </summary>
                 <div className="mt-3 max-w-md rounded-2xl border border-gray-200 bg-white p-4 space-y-3">
                   <LinkRequestForm variant="lost" scrollClass="scroll-mb-32 lg:scroll-mb-0" />
-                  <p className="text-xs"><DocMoreLink href={PERSONAL_LINK_DOC_LINKS.lostLink} about="le lien personnel perdu" className="scroll-mb-32 lg:scroll-mb-0" /></p>
+                  <p className="text-xs"><DocMoreLink href={PERSONAL_LINK_DOC_LINKS.lostLink} className="scroll-mb-32 lg:scroll-mb-0">{t.rich("lostLink.guide", { hidden })}</DocMoreLink></p>
                 </div>
               </details>
             )}
@@ -1543,7 +1574,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                   onClick={openForm}
                   className="w-full bg-blue-600 text-white rounded-2xl py-4 text-base font-semibold hover:bg-blue-700 motion-safe:active:scale-[0.98] transition-all"
                 >
-                  {continueLabel(newShiftIds.size)}
+                  {t("continue", { count: newShiftIds.size })}
                 </button>
               </div>
             )}
@@ -1560,7 +1591,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                     onClick={openForm}
                     className="w-full bg-blue-600 text-white rounded-2xl py-4 text-base font-semibold shadow-xl hover:bg-blue-700 motion-safe:active:scale-[0.98] transition-all pointer-events-auto"
                   >
-                    {continueLabel(newShiftIds.size)}
+                    {t("continue", { count: newShiftIds.size })}
                   </button>
                 </div>
               </div>
@@ -1596,8 +1627,8 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
             {/* Form */}
             <div className="bg-white rounded-2xl border border-blue-200 p-5 lg:col-start-1 lg:row-start-1">
               <div className="flex items-center gap-2 mb-5">
-                <button onClick={() => { stepFocus.current = "select"; setStep("select") }} className="text-blue-600 text-sm"><span aria-hidden="true">← </span>Retour</button>
-                <h2 ref={formHeadingRef} tabIndex={-1} className="text-base font-semibold text-gray-800 focus:outline-none">Tes informations</h2>
+                <button onClick={() => { stepFocus.current = "select"; setStep("select") }} className="text-blue-600 text-sm"><span aria-hidden="true">← </span>{t("header.back")}</button>
+                <h2 ref={formHeadingRef} tabIndex={-1} className="text-base font-semibold text-gray-800 focus:outline-none">{tForm("title")}</h2>
               </div>
 
               {/* Mobile: the recap inside the form card (#373); the desktop sidebar shows the same. */}
@@ -1618,34 +1649,34 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
               </div>
 
               {/* Above the form (#1096): not a Tab stop between its fields. */}
-              <p className="mb-4 text-sm"><DocMoreLink href={docHref(SECTION_DOC_LINKS.benevole.signUp)} about="l'inscription" /></p>
+              <p className="mb-4 text-sm"><DocMoreLink href={docHref(SECTION_DOC_LINKS.benevole.signUp)}>{tForm.rich("guide", { hidden })}</DocMoreLink></p>
               <form onSubmit={handleSubmit} onInvalidCapture={handleNativeInvalid} className="space-y-4">
-                <p aria-hidden="true" className="text-xs text-gray-600">Les champs marqués d&apos;un astérisque (*) sont obligatoires.</p>
+                <p aria-hidden="true" className="text-xs text-gray-600">{tForm("requiredFields")}</p>
                 {inSession && (
-                  <p className="rounded-xl bg-gray-50 border border-gray-200 px-3 py-2 text-sm text-gray-700">{sessionFormNote(formQuestions.length > 0)}</p>
+                  <p className="rounded-xl bg-gray-50 border border-gray-200 px-3 py-2 text-sm text-gray-700">{tForm(formQuestions.length > 0 ? "session.noteWithAnswers" : "session.note")}</p>
                 )}
                 {usedRemembered && myRegistrations.length === 0 && (
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-gray-50 border border-gray-200 px-3 py-2">
-                    <p className="text-sm text-gray-700">Coordonnées reprises de ta dernière inscription sur cet appareil.</p>
+                    <p className="text-sm text-gray-700">{tForm("remembered.note")}</p>
                     <button
                       type="button"
                       onClick={forgetContact}
                       className="text-sm text-blue-700 underline underline-offset-2 rounded min-h-11 sm:min-h-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                     >
-                      Ce n&apos;est pas moi, effacer
+                      {tForm("remembered.forget")}
                     </button>
                   </div>
                 )}
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="reg-firstname" className="block text-sm font-medium text-gray-700 mb-1">Prénom<RequiredMark /></label>
+                    <label htmlFor="reg-firstname" className="block text-sm font-medium text-gray-700 mb-1">{tForm("firstName")}<RequiredMark /></label>
                     <input
                       id="reg-firstname"
                       type="text"
                       required
                       autoComplete="given-name"
                       value={form.firstName}
-                      aria-invalid={invalidFields.has("firstName")}
+                      aria-invalid={invalidFields.has("firstName") || refusedField === "reg-firstname"}
                       aria-describedby={describedBy("reg-firstname")}
                       onInvalid={() => flagField("firstName", true)}
                       onChange={(e) => { setForm((f) => ({ ...f, firstName: e.target.value })); flagField("firstName", false); fieldChanged("reg-firstname") }}
@@ -1654,14 +1685,14 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                     {nativeErrorLine("reg-firstname")}
                   </div>
                   <div>
-                    <label htmlFor="reg-lastname" className="block text-sm font-medium text-gray-700 mb-1">Nom<RequiredMark /></label>
+                    <label htmlFor="reg-lastname" className="block text-sm font-medium text-gray-700 mb-1">{tForm("lastName")}<RequiredMark /></label>
                     <input
                       id="reg-lastname"
                       type="text"
                       required
                       autoComplete="family-name"
                       value={form.lastName}
-                      aria-invalid={invalidFields.has("lastName")}
+                      aria-invalid={invalidFields.has("lastName") || refusedField === "reg-lastname"}
                       aria-describedby={describedBy("reg-lastname")}
                       onInvalid={() => flagField("lastName", true)}
                       onChange={(e) => { setForm((f) => ({ ...f, lastName: e.target.value })); flagField("lastName", false); fieldChanged("reg-lastname") }}
@@ -1671,7 +1702,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="reg-email" className="block text-sm font-medium text-gray-700 mb-1">Email<RequiredMark /></label>
+                  <label htmlFor="reg-email" className="block text-sm font-medium text-gray-700 mb-1">{tForm("email")}<RequiredMark /></label>
                   <input
                     id="reg-email"
                     type="email"
@@ -1679,19 +1710,19 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                     autoComplete="email"
                     aria-describedby={describedBy("reg-email", inSession && "reg-email-hint")}
                     value={form.email}
-                    aria-invalid={invalidFields.has("email")}
+                    aria-invalid={invalidFields.has("email") || refusedField === "reg-email"}
                     onInvalid={() => flagField("email", true)}
                     onChange={(e) => { setForm((f) => ({ ...f, email: e.target.value })); flagField("email", false); fieldChanged("reg-email") }}
                     className="w-full border border-gray-500 rounded-xl px-3 py-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                   />
                   {nativeErrorLine("reg-email")}
-                  {inSession && <p id="reg-email-hint" className="text-xs text-gray-600 mt-1">{SESSION_EMAIL_HINT}</p>}
+                  {inSession && <p id="reg-email-hint" className="text-xs text-gray-600 mt-1">{tForm("session.emailHint")}</p>}
                 </div>
                 <div>
                   <label htmlFor="reg-phone" className="block text-sm font-medium text-gray-700 mb-1">
                     {event?.requirePhone
-                      ? <>Téléphone<RequiredMark /></>
-                      : <>Téléphone <span className="text-gray-500 font-normal">(facultatif, mais super utile)</span></>}
+                      ? <>{tForm("phone")}<RequiredMark /></>
+                      : tForm.rich("phoneOptional", { optional })}
                   </label>
                   <input
                     id="reg-phone"
@@ -1700,7 +1731,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                     autoComplete="tel"
                     maxLength={SIGNUP_PHONE_MAX}
                     value={form.phone}
-                    aria-invalid={invalidFields.has("phone")}
+                    aria-invalid={invalidFields.has("phone") || refusedField === "reg-phone"}
                     aria-describedby={describedBy("reg-phone")}
                     onInvalid={() => flagField("phone", true)}
                     onChange={(e) => { setForm((f) => ({ ...f, phone: e.target.value })); flagField("phone", false); fieldChanged("reg-phone") }}
@@ -1710,21 +1741,21 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                 </div>
                 {asksBirthDate && (
                   <div>
-                    <label htmlFor="reg-birthdate" className="block text-sm font-medium text-gray-700 mb-1">Date de naissance<RequiredMark /></label>
+                    <label htmlFor="reg-birthdate" className="block text-sm font-medium text-gray-700 mb-1">{tForm("birthDate.label")}<RequiredMark /></label>
                     <input
                       id="reg-birthdate"
                       type="date"
                       required
                       autoComplete="bday"
                       aria-describedby={describedBy("reg-birthdate", "reg-birthdate-hint")}
-                      aria-invalid={(birthDateInvalid && !form.birthDate) || nativeError?.field === "reg-birthdate"}
+                      aria-invalid={refusedField === "reg-birthdate" || nativeError?.field === "reg-birthdate"}
                       value={form.birthDate}
-                      onChange={(e) => { setForm((f) => ({ ...f, birthDate: e.target.value })); setBirthDateInvalid(false); fieldChanged("reg-birthdate") }}
+                      onChange={(e) => { setForm((f) => ({ ...f, birthDate: e.target.value })); fieldChanged("reg-birthdate") }}
                       className="w-full border border-gray-500 rounded-xl px-3 py-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                     />
                     {nativeErrorLine("reg-birthdate")}
                     <p id="reg-birthdate-hint" className="text-xs text-gray-500 mt-1">
-                      {birthDateHint(ageGatedSelectedShifts, minorsProtected)}
+                      {birthDateText(ageGatedSelectedShifts, minorsProtected, tForm)}
                     </p>
                   </div>
                 )}
@@ -1742,13 +1773,15 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                   clearable={inSession}
                 />
                 <div>
-                  <label htmlFor="reg-comment" className="block text-sm font-medium text-gray-700 mb-1">Commentaire <span className="text-gray-500 font-normal">(facultatif)</span></label>
+                  <label htmlFor="reg-comment" className="block text-sm font-medium text-gray-700 mb-1">{tForm.rich("comment", { optional })}</label>
                   <textarea
                     id="reg-comment"
                     rows={2}
                     maxLength={SIGNUP_COMMENT_MAX}
                     value={form.comment}
-                    onChange={(e) => setForm((f) => ({ ...f, comment: e.target.value }))}
+                    aria-invalid={refusedField === "reg-comment"}
+                    aria-describedby={describedBy("reg-comment")}
+                    onChange={(e) => { setForm((f) => ({ ...f, comment: e.target.value })); fieldChanged("reg-comment") }}
                     className="w-full border border-gray-500 rounded-xl px-3 py-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500 resize-none"
                   />
                 </div>
@@ -1766,7 +1799,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                     required
                   />
                 )}
-                {rosterBox === "minor" && <p className="text-sm text-gray-600">{rosterMinorText(word)}</p>}
+                {rosterBox === "minor" && <p className="text-sm text-gray-600">{tFields("visibility.minor", { word })}</p>}
                 {/* No convention asked (#1468): only the data consent remains, and no modal is reachable. */}
                 {conventionAsked && (
                   // Not one <label> around it all: the button inside would take the sentence as its
@@ -1779,21 +1812,25 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                       checked={charterAccepted}
                       aria-labelledby="reg-charter-text"
                       aria-invalid={invalidCheckbox === "charter" || undefined}
-                      aria-describedby={invalidCheckbox === "charter" ? (failure ? "signup-failure" : "signup-error") : undefined}
+                      aria-describedby={invalidCheckbox === "charter" ? (failure ? "signup-failure" : error ? "signup-error" : undefined) : undefined}
                       onChange={(e) => { setCharterAccepted(e.target.checked); if (e.target.checked && invalidCheckbox === "charter") setInvalidCheckbox(null) }}
                       className="mt-0.5 h-4 w-4 rounded border-gray-500 text-blue-600 cursor-pointer"
                     />
                     <span id="reg-charter-text" className="text-sm text-gray-600">
-                      <label htmlFor="reg-charter" className="cursor-pointer">J&apos;ai lu et j&apos;accepte la</label>{" "}
-                      <button
-                        ref={charterTriggerRef}
-                        type="button"
-                        // Same WebKit fallback to <main> as for the ✕: ModalShell restores its opener.
-                        onClick={() => setShowCharter(true)}
-                        className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
-                      >
-                        convention des bénévoles
-                      </button>
+                      {tForm.rich("convention.accept", {
+                        label: (text) => <label htmlFor="reg-charter" className="cursor-pointer">{text}</label>,
+                        button: (text) => (
+                          <button
+                            ref={charterTriggerRef}
+                            type="button"
+                            // Same WebKit fallback to <main> as for the ✕: ModalShell restores its opener.
+                            onClick={() => setShowCharter(true)}
+                            className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
+                          >
+                            {text}
+                          </button>
+                        ),
+                      })}
                       {/* Hidden from assistive technology (#1719): VoiceOver read it as an item of its own. */}
                       <span aria-hidden="true">.</span>
                     </span>
@@ -1815,23 +1852,23 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                     type="checkbox"
                     checked={form.consent}
                     aria-invalid={invalidCheckbox === "consent" || undefined}
-                    aria-describedby={invalidCheckbox === "consent" ? "signup-error" : undefined}
+                    aria-describedby={invalidCheckbox === "consent" && error ? "signup-error" : undefined}
                     onChange={(e) => { const checked = e.target.checked; setForm((f) => ({ ...f, consent: checked })); if (checked && invalidCheckbox === "consent") setInvalidCheckbox(null) }}
                     className="mt-0.5 h-4 w-4 rounded border-gray-500 text-blue-600"
                   />
                   <span className="text-sm text-gray-600">
-                    {dataConsentText(word)}
+                    {tForm("consent", { word })}
                   </span>
                 </label>
                 {/* Outside the label, so the checkbox name stays the sentence; a new tab, so the form is kept (#706). */}
                 <p className="pl-7 -mt-2 text-sm">
                   <Link href={privacyHref} target="_blank" className="text-blue-600 underline underline-offset-2 hover:text-blue-800 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                    Mes droits et combien de temps mes données sont gardées<span className="sr-only"> (ouvre dans un nouvel onglet)</span>
+                    {tForm.rich("privacy", { hidden })}
                   </Link>
                 </p>
 
                 {error && (
-                  <div id="signup-error" role="alert" className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700">
+                  <div key={refusals} id="signup-error" role="alert" className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700">
                     {error}
                   </div>
                 )}
@@ -1839,17 +1876,17 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                   // Focused when it appears: the submit button lost the focus while the request ran.
                   <div id="signup-failure" ref={failureRef} tabIndex={-1} role="alert" className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-800 space-y-1 focus:outline-none">
                     <p className="font-semibold">{failure.title}</p>
-                    <p>{failure.message}</p>
+                    <p lang={failure.french ? frenchLang(locale) : undefined}>{failure.message}</p>
                     <p className="text-red-700">{failure.hint}</p>
                     {(failure.kind === "conflict" || failure.kind === "duplicate") && (
                       <button type="button" onClick={() => { setFailure(null); stepFocus.current = "select"; setStep("select") }} className="mt-1 text-sm font-medium text-red-800 underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700">
-                        Revenir au planning
+                        {tForm("backToSchedule")}
                       </button>
                     )}
                   </div>
                 )}
 
-                {workloadBlocked && <p id="signup-workload-blocked" className="sr-only">Avec ces créneaux, ton programme serait trop chargé ou manquerait de pauses : retire ou change un créneau.</p>}
+                {workloadBlocked && <p id="signup-workload-blocked" className="sr-only">{tForm("workloadBlocked")}</p>}
                 <button
                   ref={submitButtonRef}
                   type="submit"
@@ -1857,7 +1894,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                   aria-describedby={workloadBlocked ? "signup-workload-blocked" : allowedOverlapShown ? "signup-recap-allowed-overlaps" : undefined}
                   className={`w-full bg-blue-600 text-white rounded-2xl py-4 text-base font-semibold hover:bg-blue-700 motion-safe:active:scale-[0.98] transition-all ${submitting ? "opacity-50 cursor-not-allowed" : ""}`}
                 >
-                  {submitting ? "Envoi en cours…" : preview ? "Voir la confirmation (aperçu)" : "Confirmer mon inscription"}
+                  {submitting ? tForm("sending") : preview ? "Voir la confirmation (aperçu)" : tForm("confirm")}
                 </button>
               </form>
             </div>
@@ -1868,7 +1905,8 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
 
       {conventionAsked && showCharter && (
         <ModalShell
-          title="Convention des bénévoles"
+          title={tForm("convention.title")}
+          closeLabel={tForm("convention.close")}
           onClose={closeCharter}
           closeOnBackdrop={false}
           panelClassName="max-w-lg"
@@ -1882,7 +1920,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
               onClick={() => { setCharterAccepted(true); closeCharter() }}
               className="w-full bg-blue-600 text-white rounded-xl py-2.5 text-sm font-medium hover:bg-blue-700 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
-              J&apos;ai lu et j&apos;accepte
+              {tForm("convention.confirm")}
             </button>
           </div>
         </ModalShell>
@@ -1890,7 +1928,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
 
       {pendingCancel && (
         <WithdrawDialog
-          copy={withdrawCopy(pendingCancel.status, pendingCancel.label)}
+          status={pendingCancel.status}
           label={pendingCancel.label}
           busy={withdrawing}
           error={withdrawError}
@@ -1910,7 +1948,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
       {/* Below lg the fixed « Continuer » bar covers the bottom of the page: room under the
           footer so a focused footer link is never hidden behind it (WCAG 2.4.11). */}
       <div className={`px-4 ${fixedMobileCta ? "pb-28 lg:pb-0" : ""}`}>
-        <PublicFooter variant={embed ? "embed" : "event"} site={footerSite} />
+        <PublicFooter variant={embed ? "embed" : "event"} site={footerSite} texts={footerTexts} />
       </div>
     </div>
   )

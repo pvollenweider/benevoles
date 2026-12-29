@@ -5,14 +5,20 @@ import frAvailability from "../../messages/fr/availability.json"
 import frAvailabilityForm from "../../messages/fr/availability-form.json"
 import frCommon from "../../messages/fr/common.json"
 import frEmails from "../../messages/fr/emails.json"
+import frEventPage from "../../messages/fr/event-page.json"
+import frSignupErrors from "../../messages/fr/signup-errors.json"
+import frSignupFields from "../../messages/fr/signup-fields.json"
+import frSignupForm from "../../messages/fr/signup-form.json"
 import frEventSchedule from "../../messages/fr/event-schedule.json"
 import frFooter from "../../messages/fr/footer.json"
 import frInvitationEmails from "../../messages/fr/invitation-emails.json"
+import frOrgPage from "../../messages/fr/org-page.json"
 import frOrgUnavailable from "../../messages/fr/org-unavailable.json"
 import frPush from "../../messages/fr/push.json"
 import frRegistrationEmails from "../../messages/fr/registration-emails.json"
 import frReminderEmails from "../../messages/fr/reminder-emails.json"
 import frReplacementCall from "../../messages/fr/replacement-call.json"
+import frSeries from "../../messages/fr/series.json"
 import frShiftDecline from "../../messages/fr/shift-decline.json"
 import frShiftInfo from "../../messages/fr/shift-info.json"
 import frSignupConfirmation from "../../messages/fr/signup-confirmation.json"
@@ -20,6 +26,7 @@ import frSignupSuccess from "../../messages/fr/signup-success.json"
 import frVolunteerEmails from "../../messages/fr/volunteer-emails.json"
 import frWaitlistOffer from "../../messages/fr/waitlist-offer.json"
 import frWaitlistSteps from "../../messages/fr/waitlist-steps.json"
+import frWithdrawal from "../../messages/fr/withdrawal.json"
 import { PSEUDO_LOCALE, type AppLocale } from "./locales"
 import { pseudoMessages } from "./pseudo"
 
@@ -32,14 +39,20 @@ const fr = {
   availabilityForm: frAvailabilityForm,
   common: frCommon,
   emails: frEmails,
+  eventPage: frEventPage,
+  signupErrors: frSignupErrors,
+  signupFields: frSignupFields,
+  signupForm: frSignupForm,
   eventSchedule: frEventSchedule,
   footer: frFooter,
   invitationEmails: frInvitationEmails,
+  orgPage: frOrgPage,
   orgUnavailable: frOrgUnavailable,
   push: frPush,
   registrationEmails: frRegistrationEmails,
   reminderEmails: frReminderEmails,
   replacementCall: frReplacementCall,
+  series: frSeries,
   shiftDecline: frShiftDecline,
   shiftInfo: frShiftInfo,
   signupConfirmation: frSignupConfirmation,
@@ -47,6 +60,7 @@ const fr = {
   volunteerEmails: frVolunteerEmails,
   waitlistOffer: frWaitlistOffer,
   waitlistSteps: frWaitlistSteps,
+  withdrawal: frWithdrawal,
 }
 export type Messages = typeof fr
 

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { notOpenYetMessage, shiftOpensOn } from "@/lib/registration-window"
+import { shiftOpensOn } from "@/lib/registration-window"
 import { PUBLIC_ORG_WHERE } from "@/lib/org-approval"
 import { ORG_HEADER } from "@/lib/org-subdomain"
 import { NextResponse } from "next/server"
@@ -26,12 +26,13 @@ import {
   isUniqueViolation,
 } from "@/lib/registration-capacity"
 import { z } from "zod"
-import { SIGNUP_ADDRESS_LIMIT, SIGNUP_COMMENT_MAX, SIGNUP_ID_MAX, SIGNUP_PHONE_MAX, SIGNUP_SHIFTS_MAX, tooLongSignupField } from "@/lib/signup-limits"
+import { SIGNUP_ADDRESS_LIMIT, SIGNUP_COMMENT_MAX, SIGNUP_ID_MAX, SIGNUP_PHONE_MAX, SIGNUP_SHIFTS_MAX, tooLongProblem, tooLongSignupField } from "@/lib/signup-limits"
 import { signupAddressLimitKey } from "@/lib/signup-address-limit"
 import { linkTargetInclude } from "@/lib/personal-link-send"
 import { sendNotification } from "@/lib/notifications"
 import { linkToken, registrationToken } from "@/lib/token-vault"
-import { notFoundResponse, tooManyRequestsResponse, validationError } from "@/lib/api-error"
+import type { SignupRefusalReason } from "@/lib/signup-refusal"
+import { tooManyRequestsResponse, validationError } from "@/lib/api-error"
 import { checkAnswers, consistentAdditions, planAnswerWrites } from "@/lib/event-questions"
 import { askedQuestions } from "@/lib/question-scope"
 import { reservedRoles } from "@/lib/role-reservation"
@@ -43,7 +44,7 @@ import {
   fullShift,
   fullShiftRefusal,
   minimumAgeRefusal,
-  overlapWithExisting,
+  notOpenYetRefusal, overlapWithExisting,
   registrationWindowRefusal,
   requiredPhoneRefusal,
   reservedRoleRefusal,
@@ -303,6 +304,7 @@ export async function POST(req: Request) {
     const addressLimit = await rateLimit(address, "signup-email-confirm-address", SIGNUP_ADDRESS_LIMIT.max, SIGNUP_ADDRESS_LIMIT.windowMs)
     if (!addressLimit.ok) {
       return tooManyRequestsResponse("Trop de demandes pour cette adresse. Réessaie dans une heure.", {
+        refusal: { code: "tooManyAddress" },
         headers: { "Retry-After": String(addressLimit.retryAfter) },
       })
     }
@@ -363,6 +365,10 @@ export async function POST(req: Request) {
         error: messages.join(" "),
         reservedAnswerShiftIds: answerProblems.map((p) => p.shiftId),
         questionErrors: answerProblems.map((p) => ({ questionId: p.condition.questionId, message: messageForProblem(p) })),
+        refusal: { code: "conditions", conditions: answerProblems.map((p) => {
+          const question = labels.get(p.condition.questionId)
+          return question?.trim() ? { question, answers: p.condition.answers } : { question: null }
+        }) },
       },
     })
   }
@@ -736,12 +742,13 @@ export async function POST(req: Request) {
       if (isSignupContention(e)) return refuse(busySignupRefusal())
       if (e instanceof ShiftFullError) return refuse(fullShift(e.shiftId, e.label))
       if (e instanceof RoleLimitError) {
-        return NextResponse.json({ error: roleLimitMessage(e.breach), roleLimit: e.breach.roleName }, { status: 409 })
+        const { roleName: role, max, held, asked } = e.breach
+        return refuse({ status: 409, body: { error: roleLimitMessage(e.breach), roleLimit: role, refusal: { code: "roleLimit", role, max, held, asked } } })
       }
       if (e instanceof OverlapError) return refuse(overlapWithExisting(e.label))
       if (e instanceof SignupWorkloadError) return NextResponse.json(signupWorkloadBody(e), { status: 409 })
       if (e instanceof StaleProofError) return refuse(staleLinkRefusal())
-      if (e instanceof AssignedOnlyError) return NextResponse.json({ error: INVALID_SHIFTS }, { status: 409 })
+      if (e instanceof AssignedOnlyError) return refuse(invalidShiftsRefusal())
       if (isUniqueViolation(e)) {
         // Our transaction rolled back; the duplicate belongs to a volunteer that exists
         // independently of it (created before, or by a concurrent sign-up).
@@ -786,16 +793,17 @@ async function prepareSignupPreflight(req: Request): Promise<SignupPreflightResu
   const rl = await rateLimit(getClientIp(req), "registrations", 20, 60 * 60 * 1000)
   if (!rl.ok) {
     return tooManyRequestsResponse("Trop de tentatives. Réessaie dans quelques minutes.", {
+      refusal: { code: "tooMany" },
       headers: { "Retry-After": String(rl.retryAfter) },
     })
   }
 
   const body = await req.json().catch(() => null)
-  if (!body || typeof body !== "object") return NextResponse.json({ error: "Quelque chose n'a pas marché. Recharge la page, puis réessaie." }, { status: 400 })
+  if (!body || typeof body !== "object") return NextResponse.json({ error: "Quelque chose n'a pas marché. Recharge la page, puis réessaie.", refusal: { code: "unreadable" } satisfies SignupRefusalReason }, { status: 400 })
   // Over-long phone or comment (#1047): named, so a volunteer whose older phone came back
   // pre-filled knows what to shorten.
   const tooLong = tooLongSignupField(body ?? {})
-  if (tooLong) return NextResponse.json({ error: tooLong.message, field: tooLong.field }, { status: 400 })
+  if (tooLong) return NextResponse.json({ error: tooLong.message, field: tooLong.field, refusal: tooLongProblem(tooLong.field) satisfies SignupRefusalReason }, { status: 400 })
   const parsed = schema.safeParse(body)
   if (!parsed.success) {
     return validationError(parsed.error)
@@ -811,7 +819,7 @@ async function prepareSignupPreflight(req: Request): Promise<SignupPreflightResu
     where: { id: eventId, publicStatus: "published", organization: { ...PUBLIC_ORG_WHERE, ...(orgSlug ? { slug: orgSlug } : {}) } },
     include: { organization: { select: { name: true, slug: true, timeZone: true, volunteerCharter: true, hasOrgInsurance: true, volunteerConventionEnabled: true } } },
   })
-  if (!event) return notFoundResponse("Événement introuvable")
+  if (!event) return NextResponse.json({ error: "Événement introuvable", refusal: { code: "notFound" } satisfies SignupRefusalReason }, { status: 404 })
   // The organisation may ask for no convention at all (#1468): then an acceptance is neither
   // required nor read, even from a page that still sends one.
   const conventionAsked = isVolunteerConventionAsked(event.organization.volunteerConventionEnabled)
@@ -820,12 +828,12 @@ async function prepareSignupPreflight(req: Request): Promise<SignupPreflightResu
     // the page brings the current form. A page loaded while no convention was asked has no box
     // either; the same message says to reload.
     return NextResponse.json(
-      { error: "Coche « J'ai lu et j'accepte la convention des bénévoles », puis confirme à nouveau. Si la case n'apparaît pas, recharge la page.", field: "charterAccepted" },
+      { error: "Coche « J'ai lu et j'accepte la convention des bénévoles », puis confirme à nouveau. Si la case n'apparaît pas, recharge la page.", field: "charterAccepted", refusal: { code: "charter" } satisfies SignupRefusalReason },
       { status: 400 },
     )
   }
   const refuse = (r: SignupRefusal) => NextResponse.json(r.body, { status: r.status })
-  const invalidShifts = () => NextResponse.json({ error: INVALID_SHIFTS }, { status: 409 })
+  const invalidShifts = () => refuse(invalidShiftsRefusal())
 
   // Share link for one shift (#1386): the sign-up is for exactly that shift and counts for the
   // link. An unknown, malformed or other event's code is ignored, like a group link's: the sign-up
@@ -891,7 +899,7 @@ async function prepareSignupPreflight(req: Request): Promise<SignupPreflightResu
     if (!booking.bookable) {
       if (booking.reason === "started") return refuse(shiftShareStartedRefusal(shifts[0].label))
       if (booking.reason === "full") return refuse(fullShift(shifts[0].id, shifts[0].label))
-      if (booking.reason === "beyond_window") return refuse({ status: 409, body: { error: notOpenYetMessage(shifts[0].label, shiftOpensOn(shifts[0].date, event.openWeeksAhead!)) } })
+      if (booking.reason === "beyond_window") return refuse(notOpenYetRefusal(shifts[0].label, shiftOpensOn(shifts[0].date, event.openWeeksAhead!)))
       if (booking.reason === "not_yet" || booking.reason === "window_closed") return windowRefusal ? refuse(windowRefusal) : invalidShifts()
       return invalidShifts()
     }
@@ -1181,6 +1189,7 @@ function unprovenAnswer() {
 
 /** Unknown, closed or not public (#1145): one answer for all, which reveals no role. */
 const INVALID_SHIFTS = "Un ou plusieurs créneaux sont invalides ou fermés. Recharge la page."
+const invalidShiftsRefusal = (): SignupRefusal => ({ status: 409, body: { error: INVALID_SHIFTS, refusal: { code: "invalidShifts" } } })
 
 const SIGNUP_WORKLOAD_LEAD = "Avec ces créneaux, ton programme serait trop chargé ou manquerait de pauses."
 

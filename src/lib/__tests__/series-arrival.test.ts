@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, expect, it } from "vitest"
-import { seriesArrival, seriesArrivalNote } from "@/lib/series-arrival"
+import { seriesArrival } from "@/lib/series-arrival"
 
 const reg = (id: string, startTime = "17:00", seriesId: string | null = null, recurrenceId = "rule-caisse") => ({ id, seriesId, shift: { startTime, recurrenceId } })
 const offer = (registrationId: string, startTime = "17:00", ruleId = "rule-caisse") => ({ registrationId, ruleId, startTime })
@@ -35,12 +35,5 @@ describe("arriving from « Confirme : venir chaque mardi » (#1921)", () => {
   it("says it is gone for an unknown, cancelled or past registration", () => {
     expect(seriesArrival("nope", { registrations: [reg("r1")], seriesOffers: [offer("r1")] })).toEqual({ kind: "gone" })
     expect(seriesArrival("r1", { registrations: [] })).toEqual({ kind: "gone" })
-  })
-
-  it("tells why when nothing opens, and where when it opens without focus", () => {
-    expect(seriesArrivalNote({ kind: "open", registrationId: "r1" }, true)).toBeNull()
-    expect(seriesArrivalNote({ kind: "open", registrationId: "r1" }, false)).toContain("ouverte plus bas")
-    expect(seriesArrivalNote({ kind: "in_place" }, true)).toContain("déjà en place")
-    expect(seriesArrivalNote({ kind: "gone" }, true)).toContain("n'est plus proposée")
   })
 })

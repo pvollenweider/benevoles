@@ -1,0 +1,48 @@
+// SPDX-FileCopyrightText: 2026 Philippe Vollenweider
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import type { useTranslations } from "next-intl"
+import { instantParts, shiftDayInSentence, shiftHours } from "@/i18n/format"
+import type { SelfCancelReason } from "./cancel-deadline"
+
+/**
+ * Which sentence of messages/fr/withdrawal.json a page says when a volunteer withdraws (#648):
+ * shared by the event page, the event's personal page and the page of every registration.
+ */
+export type WithdrawTexts = ReturnType<typeof useTranslations<"withdrawal">>
+
+/** The words depend on what the registration was: a place, a request, the waitlist or an offered place. */
+export type WithdrawKind = "active" | "requested" | "waiting" | "offered"
+
+export const withdrawKind = (status: string): WithdrawKind =>
+  status === "requested" || status === "waiting" || status === "offered" ? status : "active"
+
+type WithdrawnShift = { label: string; date: string; startTime: string; endTime: string }
+
+/** The page status after a withdrawal; the event is named when the page lists several of them (#1429). */
+export function withdrawDoneText(status: string, s: WithdrawnShift, t: WithdrawTexts, event?: string): string {
+  const { start, end } = shiftHours(s.startTime, s.endTime)
+  const values = { shift: s.label, day: shiftDayInSentence(s.date), start, end }
+  const kind = withdrawKind(status)
+  return event ? t(`${kind}.doneForEvent`, { ...values, event }) : t(`${kind}.done`, values)
+}
+
+export type WithdrawFailure = { status?: number; network?: boolean; error?: string; reason?: SelfCancelReason }
+
+const isReason = (r: unknown): r is SelfCancelReason => r === "ended" || r === "started" || r === "deadline"
+
+/**
+ * Why a withdrawal failed. Each one says that nothing was withdrawn, since the card stays; a 404
+ * means the registration is already gone, so reloading is the way forward. Past the deadline or the
+ * shift's start (409, #946) the server gives a reason: its own sentence is only for one unknown here.
+ */
+export function withdrawFailureText(i: WithdrawFailure, t: WithdrawTexts): string {
+  if (i.status === 409) return isReason(i.reason) ? t(`failure.${i.reason}`) : i.error?.trim() || t("failure.closed")
+  if (i.network) return t("failure.network")
+  if (i.status === 404) return t("failure.notFound")
+  if (i.status === 429) return t("failure.tooMany")
+  return t("failure.other")
+}
+
+/** Under a confirmed shift with an earlier deadline still ahead. */
+export const cancelUntil = (deadline: Date, timeZone: string, t: WithdrawTexts): string => t("until", instantParts(deadline, timeZone))

@@ -16,7 +16,8 @@ import volunteerEmails from "../../../messages/fr/volunteer-emails.json"
 import { renderRegistrationAddedByOrganizer } from "../../../src/lib/notifications/templates/registration"
 import type { NotificationPayload } from "../../../src/lib/notifications/types"
 import { addDays } from "../../../src/lib/shift-series"
-import { planVolunteerWithdraw, withdrawCopy, withdrawalMessageLabel, WITHDRAWAL_MESSAGE_MAX } from "../../../src/lib/volunteer-withdraw"
+import { textsOf } from "../../../src/i18n/testing"
+import { planVolunteerWithdraw, WITHDRAWAL_MESSAGE_MAX } from "../../../src/lib/volunteer-withdraw"
 import { activePolicy, buildPolicy, evaluateWorkload, type DutyShift } from "../../../src/lib/workload-policy"
 import { fullNameOf } from "../fixture-names"
 import { PB_EXPECTED, PB_TYPED, PUBLICATION_OWNER_EMAIL } from "../record-assignment-publication"
@@ -128,12 +129,12 @@ describe("assignment publication video fixture (scripts/seed-video-publication.t
   })
 
   test("Noah may cancel his car park himself, with a word for the organisation; the organisers are told a few minutes later", () => {
-    const copy = withdrawCopy("active", "Parking")
-    expect(copy.button).toBe(PB_EXPECTED.cancel)
-    expect(copy.ariaLabel).toBe("Annuler le créneau Parking")
-    expect(copy.confirmTitle).toBe(PB_EXPECTED.cancelTitle)
-    expect(copy.confirmButton).toBe(PB_EXPECTED.cancelConfirm)
-    expect(withdrawalMessageLabel("Association des Rencontres du Val d'Orsel")).toBe(PB_EXPECTED.cancelMessage)
+    const copy = textsOf("withdrawal")
+    expect(copy("active.button")).toBe(PB_EXPECTED.cancel)
+    expect(copy("active.name", { shift: "Parking" })).toBe("Annuler le créneau Parking")
+    expect(copy("active.title")).toBe(PB_EXPECTED.cancelTitle)
+    expect(copy("active.confirm")).toBe(PB_EXPECTED.cancelConfirm)
+    expect(copy("message.label", { team: "Association des Rencontres du Val d'Orsel" })).toBe(PB_EXPECTED.cancelMessage)
     expect(PB_TYPED.message.length).toBeLessThanOrEqual(WITHDRAWAL_MESSAGE_MAX)
     expect(planVolunteerWithdraw("active")).toEqual({ releasesSpot: true, notifiesOrganizers: true })
     // No earlier deadline on the event: until the shift starts; two weeks ahead, never a late withdrawal.

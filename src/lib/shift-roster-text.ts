@@ -31,16 +31,8 @@ import type { RosterAction, RosterViewerState } from "./shift-roster"
  * and « anonyme ». Who sees it, where, until when, minors and the count are in the guide linked
  * under it (ROSTER_DOC_LINKS). The organisation's word (#1919) changes « Bénévole anonyme » only.
  */
-export const ROSTER_VISIBILITY_TITLE = "Visibilité"
-export const ROSTER_VISIBILITY_LEAD = "Sur le planning, les autres me voient comme\u00a0:"
-/** The first option while the name is not typed yet. */
-export const ROSTER_NAME_PLACEHOLDER = "Mon prénom et l'initiale de mon nom"
-export const rosterAnonymousLabel = (word: RegistrantWord) => (word === "membre" ? "Membre anonyme" : "Bénévole anonyme")
-export const ROSTER_CHANGE_ANYTIME = "Tu peux changer d'avis quand tu veux."
 /** The choice not made, on the sign-up form and on the personal page. */
 export const ROSTER_CHOICE_MISSING = "Choisis comment les autres te voient."
-/** A known minor, instead of the choice, on the form and on the personal page. */
-export const rosterMinorText = (word: RegistrantWord) => `Les noms des ${registrantForms(word).many} de moins de 18 ans ne sont jamais montrés aux autres ${registrantForms(word).many}.`
 
 // --- The organisers' side ---
 
@@ -142,12 +134,5 @@ export function rosterOthersText(count: number, withNames: boolean, word: Regist
 
 // --- The event page ---
 
-/** The event page's switch (#1068): its label, the sentence while on, its messages. */
-export const ROSTER_SWITCH_LABEL = "Voir qui est inscrit"
-export const rosterSwitchExplain = (word: RegistrantWord) =>
-  word === "membre" ? "Prénom et initiale des personnes inscrites qui ont accepté de les montrer ; les autres sont comptées, sans leur nom." : "Prénom et initiale des bénévoles confirmés qui l'ont accepté ; les autres sont comptés, sans leur nom."
-export const ROSTER_SWITCH_LOADED = "Les inscrits sont affichés sur les créneaux."
-export const ROSTER_SWITCH_FAILURE = "Impossible d'afficher qui est inscrit pour l'instant. Désactive puis réactive « Voir qui est inscrit » pour réessayer."
-export const ROSTER_SWITCH_UNAVAILABLE = "Qui est inscrit n'est pas disponible pour cet événement."
 /** The personal page's link to the event page, the switch on. */
 export const ROSTER_SEE_OTHERS_LABEL = "Voir qui est inscrit sur les autres créneaux"

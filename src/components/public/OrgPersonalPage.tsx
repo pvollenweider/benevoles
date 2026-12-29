@@ -7,6 +7,7 @@ import { TeamNameProvider } from "@/components/public/TeamNameContext"
 import { OUTSIDE_VOLUNTEERING_PERSON_NOTE } from "@/lib/outside-volunteering"
 import { Fragment, useLayoutEffect, useState } from "react"
 import Link from "next/link"
+import { useTranslations } from "next-intl"
 import OrgPageFooter from "@/components/OrgPageFooter"
 import CalendarSubscribeCard from "@/components/public/CalendarSubscribeCard"
 import AbsenceSection from "@/components/public/AbsenceSection"
@@ -14,8 +15,8 @@ import type { AbsenceLine } from "@/lib/volunteer-absence-copy"
 import { calendarCard, ORG_CALENDAR_CARD_DESCRIPTION, ORG_CALENDAR_RENEWED_NOTICE } from "@/lib/calendar-card-copy"
 import { fmtRange } from "@/lib/gantt-utils"
 import { dayLabelWithYear, spokenTimeRange } from "@/lib/spoken-time"
-import { withdrawCopy, withdrawDoneMessage, withdrawFailureMessage } from "@/lib/volunteer-withdraw"
-import { CANCEL_CONTACTS_INTRO, cancelClosedText, cancelUntilText, type SelfCancelReason } from "@/lib/cancel-deadline"
+import { cancelUntil, withdrawDoneText, withdrawFailureText, withdrawKind, type WithdrawFailure } from "@/lib/withdraw-texts"
+import type { SelfCancelReason } from "@/lib/cancel-deadline"
 import { offerDeadline } from "@/lib/waitlist-copy"
 import { announce } from "@/lib/announce"
 import { focusFirstAvailable, type FocusCandidate } from "@/lib/focus-return"
@@ -43,11 +44,6 @@ function dateLabel(date: string): string {
   return dayLabelWithYear(date.slice(0, 10))
 }
 
-/** The date in a sentence: « du vendredi 2 mai », with the year when it is not the current one. */
-function datePhrase(date: string): string {
-  return `du ${lowerFirst(dateLabel(date))}`
-}
-
 function timeLabel(reg: OrgPageRegistration): string {
   return fmtRange(reg.shift.startTime, reg.shift.endTime)
 }
@@ -72,10 +68,14 @@ function absenceLine(reg: OrgPageRegistration): AbsenceLine {
  * status region is screen-reader-only while a short visible answer takes the removed card's place.
  */
 export default function OrgPersonalPage({ token, data }: Props) {
+  const t = useTranslations("orgPage")
+  const tWithdraw = useTranslations("withdrawal")
   const [registrations, setRegistrations] = useState(data.registrations)
   const [pendingId, setPendingId] = useState<string | null>(null)
   const [cancellingId, setCancellingId] = useState<string | null>(null)
   const [refusals, setRefusals] = useState<Record<string, { text: string; reason: SelfCancelReason }>>({})
+  /** Why the last withdrawal of a shift failed, shown and voiced under its card. */
+  const [withdrawErrors, setWithdrawErrors] = useState<Record<string, string>>({})
   const [statusText, setStatusText] = useState("")
   /** The short visible answer, at the index the removed card occupied. */
   const [removedNotice, setRemovedNotice] = useState<{ text: string; index: number } | null>(null)
@@ -85,13 +85,15 @@ export default function OrgPersonalPage({ token, data }: Props) {
   const [renewedWithCalendar, setRenewedWithCalendar] = useState(false)
   const [renewMessage, setRenewMessage] = useState<string | null>(null)
   const [renewFailed, setRenewFailed] = useState(false)
-  const [focusRequest, setFocusRequest] = useState<{ candidates: FocusCandidate[]; regionId: string } | null>(null)
+  const [focusRequest, setFocusRequest] = useState<{ candidates: FocusCandidate[]; regionId: string; after?: () => void; elsewhere?: () => void } | null>(null)
 
   useLayoutEffect(() => {
     if (!focusRequest) return
     const active = document.activeElement
     const inRegion = !active || active === document.body || active.matches("main, [role=main]") || !!document.getElementById(focusRequest.regionId)?.contains(active)
     if (inRegion) focusFirstAvailable(focusRequest.candidates)
+    else focusRequest.elsewhere?.()
+    focusRequest.after?.()
   }, [focusRequest])
 
   // Recomputed from the remaining rows: cancelling the highlighted shift moves the card to the
@@ -99,6 +101,8 @@ export default function OrgPersonalPage({ token, data }: Props) {
   const next = registrations.find((r) => r.status === "active") ?? null
   const all = registrations
   const empty = all.length === 0
+  // One request at a time: a renewal ends the link a withdrawal is using, and would hide its failure.
+  const locked = cancellingId !== null || renewing
   // « Mon calendrier » (#1429, lot C): one subscription for every confirmed shift of the
   // organisation, shown only while the link's feed is still the current one.
   const calendar = !renewed && data.calendarFeed
@@ -106,7 +110,8 @@ export default function OrgPersonalPage({ token, data }: Props) {
     : null
 
   function openConfirm(reg: OrgPageRegistration) {
-    if (cancellingId || renewed) return
+    if (locked || renewed) return
+    setWithdrawErrors((prev) => ({ ...prev, [reg.id]: "" }))
     setPendingId(reg.id)
     setFocusRequest({ candidates: [byId(`org-keep-${reg.id}`), byId(triggerId(reg.id))], regionId: cardId(reg.id) })
   }
@@ -118,12 +123,12 @@ export default function OrgPersonalPage({ token, data }: Props) {
   }
 
   async function withdraw(reg: OrgPageRegistration) {
-    if (cancellingId || renewed) return
+    if (locked || renewed) return
     const index = all.findIndex((r) => r.id === reg.id)
     const after = all[index + 1]?.id
     const before = all[index - 1]?.id
     setCancellingId(reg.id)
-    let failure: { status?: number; network?: boolean; error?: string; reason?: SelfCancelReason } | null = null
+    let failure: WithdrawFailure | null = null
     try {
       const res = await fetch(`/api/public/mes-inscriptions/${encodeURIComponent(token)}`, {
         method: "DELETE",
@@ -142,18 +147,28 @@ export default function OrgPersonalPage({ token, data }: Props) {
 
     if (failure?.status === 409) {
       const reason: SelfCancelReason = failure.reason ?? "deadline"
-      const text = withdrawFailureMessage(failure)
+      const text = withdrawFailureText(failure, tWithdraw)
       setRefusals((prev) => ({ ...prev, [reg.id]: { text, reason } }))
-      setFocusRequest({ candidates: [byId(closedId(reg.id)), byId("org-list-title"), byId("org-empty-title")], regionId: cardId(reg.id) })
+      setFocusRequest({
+        candidates: [byId(closedId(reg.id)), byId("org-list-title"), byId("org-empty-title")],
+        regionId: cardId(reg.id),
+        // The person has moved on: the focus stays there, so the refusal is said instead of read.
+        elsewhere: () => announce(setStatusText, text),
+      })
       return
     }
     if (failure) {
-      announce(setStatusText, withdrawFailureMessage(failure))
-      setFocusRequest({ candidates: [byId(triggerId(reg.id)), byId(viewId(reg.id)), byId("org-list-title"), byId("org-empty-title")], regionId: cardId(reg.id) })
+      const text = withdrawFailureText(failure, tWithdraw)
+      // The alert is filled once focus is back on the trigger, so it is not cut off by the move.
+      setFocusRequest({
+        candidates: [byId(triggerId(reg.id)), byId(viewId(reg.id)), byId("org-list-title"), byId("org-empty-title")],
+        regionId: cardId(reg.id),
+        after: () => announce((said) => setWithdrawErrors((prev) => ({ ...prev, [reg.id]: said })), text),
+      })
       return
     }
 
-    const text = withdrawDoneMessage(reg.status, { ...reg.shift, label: roleOf(reg) }, reg.event.title)
+    const text = withdrawDoneText(reg.status, { ...reg.shift, label: roleOf(reg) }, tWithdraw, reg.event.title)
     setRemovedNotice({ text, index })
     setRegistrations((rows) => rows.filter((r) => r.id !== reg.id))
     // The neighbours first (their cancel button, then their event link), recorded before the list
@@ -173,7 +188,7 @@ export default function OrgPersonalPage({ token, data }: Props) {
   }
 
   async function renew() {
-    if (renewing || renewed) return
+    if (locked || renewed) return
     // Read before the state update: the card and its feed disappear once the link is renewed.
     const hadCalendar = calendar !== null
     setRenewing(true)
@@ -186,15 +201,15 @@ export default function OrgPersonalPage({ token, data }: Props) {
         setRenewed(true)
         setRenewedWithCalendar(hadCalendar)
         setPendingId(null)
-        const message = typeof body.message === "string" ? body.message : "Ton lien a été renouvelé. Un email avec le nouveau lien vient de partir."
+        const message = typeof body.message === "string" ? body.message : t("link.renewed")
         setRenewMessage(hadCalendar ? `${message} ${ORG_CALENDAR_RENEWED_NOTICE}` : message)
       } else {
         setRenewFailed(true)
-        setRenewMessage(typeof body.error === "string" ? body.error : "Le renouvellement n'a pas abouti. Réessaie plus tard.")
+        setRenewMessage(typeof body.error === "string" ? body.error : t("link.failed"))
       }
     } catch {
       setRenewFailed(true)
-      setRenewMessage("Connexion impossible. Vérifie ton réseau et réessaie.")
+      setRenewMessage(t("link.offline"))
     } finally {
       setRenewing(false)
     }
@@ -212,7 +227,7 @@ export default function OrgPersonalPage({ token, data }: Props) {
         <div className="max-w-xl mx-auto space-y-5">
           <header>
             <p className="text-sm text-gray-600">{data.organization.name}</p>
-            <h1 id="org-page-title" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">Toutes mes inscriptions</h1>
+            <h1 id="org-page-title" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{t("title")}</h1>
             <p className="text-sm text-gray-700 mt-1">{data.volunteer.firstName} {data.volunteer.lastName}</p>
           </header>
 
@@ -221,26 +236,28 @@ export default function OrgPersonalPage({ token, data }: Props) {
 
           {renewed && (
             <p className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
-              L&apos;ancien lien ne fonctionne plus. Cette page reste affichée, mais les actions sont désactivées : ouvre l&apos;email qui vient de partir pour retrouver tes inscriptions.
+              {t("link.old")}
               {renewedWithCalendar && <>{" "}{ORG_CALENDAR_RENEWED_NOTICE}</>}
             </p>
           )}
 
           <section aria-labelledby="org-next-title" className="bg-white rounded-xl border border-gray-200 p-4">
-            <h2 id="org-next-title" className="text-sm font-semibold text-gray-900">Ton prochain créneau</h2>
+            <h2 id="org-next-title" className="text-sm font-semibold text-gray-900">{t("next.title")}</h2>
             {next ? (
               <ShiftSummary
+                key={next.id}
                 reg={next}
                 token={token}
                 renewed={renewed}
                 timeZone={data.timeZone}
                 contactEmail={data.contactEmail}
+                refusal={refusals[next.id]}
                 next
                 idSuffix="-next"
                 showClosed={false}
               />
             ) : (
-              <p className="text-sm text-gray-700 mt-2">Aucun créneau confirmé à venir pour le moment.</p>
+              <p className="text-sm text-gray-700 mt-2">{t("next.none")}</p>
             )}
           </section>
 
@@ -250,23 +267,22 @@ export default function OrgPersonalPage({ token, data }: Props) {
 
           {empty ? (
             <section aria-labelledby="org-empty-title" className="bg-white rounded-xl border border-gray-200 p-4">
-              <h2 id="org-empty-title" tabIndex={-1} className="text-lg font-bold text-gray-900 focus:outline-none">Aucun créneau à venir</h2>
+              <h2 id="org-empty-title" tabIndex={-1} className="text-lg font-bold text-gray-900 focus:outline-none">{t("empty.title")}</h2>
               {removedNotice && <p className="mt-2 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-900">{removedNotice.text}</p>}
               <p className="text-sm text-gray-700 mt-2">
-                Tu n&apos;as pas d&apos;inscription à venir chez {data.organization.name}. Ce lien reste valable pour tes prochaines inscriptions.
+                {t("empty.text", { organization: data.organization.name })}
               </p>
               <Link href={data.orgHomeUrl} className="mt-3 inline-flex items-center min-h-11 text-sm font-medium text-blue-700 underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                Voir les événements
+                {t("empty.events")}
               </Link>
             </section>
           ) : (
             <section aria-labelledby="org-list-title" className="bg-white rounded-xl border border-gray-200 p-4">
-              <h2 id="org-list-title" tabIndex={-1} className="text-lg font-bold text-gray-900 focus:outline-none">Tous tes créneaux à venir</h2>
+              <h2 id="org-list-title" tabIndex={-1} className="text-lg font-bold text-gray-900 focus:outline-none">{t("list.title")}</h2>
               {/* A way to the absences, which replace many « Annuler » at once (critique F5): a link
                   that moves the focus to their heading, never one that opens the form. */}
               {!renewed && <p className="text-sm text-gray-700 mt-1">
-                Tu pars quelque temps ?{" "}
-                <a
+                {t.rich("list.away", { link: (label) => <a
                   href="#org-absence"
                   onClick={(e) => {
                     const title = document.getElementById("org-absence-title")
@@ -276,8 +292,8 @@ export default function OrgPersonalPage({ token, data }: Props) {
                   }}
                   className="inline-block py-0.5 font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                 >
-                  Indiquer une absence
-                </a>
+                  {label}
+                </a> })}
               </p>}
               <ul role="list" className="mt-3 space-y-3">
                 {all.map((reg, index) => (
@@ -292,7 +308,9 @@ export default function OrgPersonalPage({ token, data }: Props) {
                         contactEmail={data.contactEmail}
                         pending={pendingId === reg.id}
                         cancelling={cancellingId === reg.id}
+                        locked={locked}
                         refusal={refusals[reg.id]}
+                        error={renewed ? undefined : withdrawErrors[reg.id]}
                         onAsk={() => openConfirm(reg)}
                         onKeep={() => keep(reg)}
                         onWithdraw={() => withdraw(reg)}
@@ -324,23 +342,23 @@ export default function OrgPersonalPage({ token, data }: Props) {
           />
 
           <section aria-labelledby="org-renew-title" className="bg-white rounded-xl border border-gray-200 p-4 space-y-2">
-            <h2 id="org-renew-title" className="text-sm font-semibold text-gray-900">Ton lien personnel</h2>
+            <h2 id="org-renew-title" className="text-sm font-semibold text-gray-900">{t("link.title")}</h2>
             <p className="text-sm text-gray-700">{data.scopeSentence}</p>
             <button
               type="button"
               onClick={renew}
-              aria-disabled={renewing || renewed || undefined}
+              aria-disabled={locked || renewed || undefined}
               aria-busy={renewing || undefined}
               className="inline-flex items-center min-h-11 text-sm font-medium text-blue-700 border border-blue-600 rounded-lg px-3 py-1.5 hover:bg-blue-50 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
-              {renewing ? "Renouvellement…" : "Renouveler mon lien"}
+              {renewing ? t("link.renewing") : t("link.renew")}
             </button>
-            <p role="status" aria-live="polite" className={`text-sm ${renewFailed ? "text-red-800" : "text-gray-700"}`}>{renewMessage}</p>
+            <p role="status" aria-live="polite" className={`text-sm ${renewFailed ? "text-red-800" : "text-gray-700"}`}>{renewing ? <span className="sr-only">{t("link.renewing")}</span> : renewMessage}</p>
           </section>
 
           <p className="text-sm">
             <Link href={data.orgHomeUrl} className="inline-flex items-center min-h-11 text-blue-700 underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-              Retour à la page d&apos;accueil
+              {t("home")}
             </Link>
           </p>
         </div>
@@ -361,7 +379,9 @@ function ShiftSummary({
   showClosed = true,
   pending = false,
   cancelling = false,
+  locked = false,
   refusal,
+  error,
   onAsk,
   onKeep,
   onWithdraw,
@@ -378,21 +398,27 @@ function ShiftSummary({
   showClosed?: boolean
   pending?: boolean
   cancelling?: boolean
+  /** A withdrawal or the renewal of the link is on its way: no other can start. */
+  locked?: boolean
   refusal?: { text: string; reason: SelfCancelReason }
+  /** Why the last withdrawal failed: nothing was cancelled, the card stays. */
+  error?: string
   onAsk?: () => void
   onKeep?: () => void
   onWithdraw?: () => void
 }) {
   const role = roleOf(reg)
-  const copy = withdrawCopy(reg.status, role)
+  const t = useTranslations("withdrawal")
+  const tPage = useTranslations("orgPage")
+  const kind = withdrawKind(reg.status)
   const date = dateLabel(reg.shift.date)
   const spokenDate = lowerFirst(date)
   const time = spokenTime(reg)
   const timeVisible = timeLabel(reg)
-  const accessible = `${copy.ariaLabel}, ${spokenDate}, ${time}, pour ${reg.event.title}`
+  const withdrawn = { shift: role, day: spokenDate, time, event: reg.event.title }
   const closed = reg.selfCancel.allowed === false || !!refusal
   const closedReason: SelfCancelReason | null = refusal?.reason ?? (reg.selfCancel.allowed === false ? reg.selfCancel.reason : null)
-  const deadline = !closed && reg.selfCancel.allowed && reg.selfCancel.deadline ? cancelUntilText(new Date(reg.selfCancel.deadline), timeZone) : null
+  const deadline = !closed && reg.selfCancel.allowed && reg.selfCancel.deadline ? cancelUntil(new Date(reg.selfCancel.deadline), timeZone, t) : null
   const offer = reg.status === "offered" ? offerDeadline(reg.waitingExpiresAt, timeZone) : null
 
   const triggerElementId = `${triggerId(reg.id)}${idSuffix}`
@@ -427,14 +453,14 @@ function ShiftSummary({
               id={triggerElementId}
               type="button"
               onClick={onAsk}
-              aria-label={accessible}
+              aria-label={t(`${kind}.nameForEvent`, withdrawn)}
               aria-describedby={deadline ? untilElementId : undefined}
               aria-expanded={pending}
               aria-controls={pending ? confirmElementId : undefined}
-              aria-disabled={cancelling || undefined}
+              aria-disabled={locked || undefined}
               className="inline-flex items-center min-h-11 text-xs text-left text-red-700 border border-red-300 rounded-lg px-3 py-1.5 hover:bg-red-50 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
             >
-              {copy.button}
+              {t(`${kind}.button`)}
             </button>
           )}
           <a
@@ -442,25 +468,30 @@ function ShiftSummary({
             href={orgPersonalEventPath(token, reg.event.id)}
             className="inline-flex items-center min-h-11 text-sm font-medium text-blue-700 underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            Voir l&apos;événement<span className="sr-only"> : {reg.event.title}, {spokenDate}, {time}</span>
+            {tPage.rich("view", { event: reg.event.title, day: spokenDate, time, more: (text) => <span className="sr-only">{text}</span> })}
           </a>
         </div>
       )}
 
       {closed && showClosed && (
         <div id={closedElementId} role="group" aria-labelledby={`${closedElementId}-title`} tabIndex={-1} className="mt-3 rounded-lg border border-gray-200 bg-gray-50 p-3 text-xs text-gray-800 focus:outline-none">
-          <p id={`${closedElementId}-title`} className="font-medium">{refusal?.text ?? cancelClosedText(reg.selfCancel.allowed === false ? reg.selfCancel.reason : "deadline")}</p>
+          <p id={`${closedElementId}-title`} className="font-medium">{refusal?.text ?? t(`closed.${reg.selfCancel.allowed === false ? reg.selfCancel.reason : "deadline"}`)}</p>
           {contactEmail && closedReason && closedReason !== "ended" && (
             <>
-              <p className="mt-1">{CANCEL_CONTACTS_INTRO}</p>
+              <p className="mt-1">{t("contacts.intro")}</p>
               <p className="mt-0.5">
-                Email :{" "}
-                <a href={`mailto:${contactEmail}`} className="font-medium text-blue-700 underline underline-offset-2 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{contactEmail}</a>
+                {t.rich("contacts.email", {
+                  text: contactEmail,
+                  value: (email) => <a href={`mailto:${contactEmail}`} className="font-medium text-blue-700 underline underline-offset-2 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{email}</a>,
+                })}
               </p>
             </>
           )}
         </div>
       )}
+
+      {/* Always mounted, so that its text is voiced when it arrives. */}
+      {onAsk && <p role="alert" className={error ? "mt-2 text-xs text-red-800" : "sr-only"}>{error ?? ""}</p>}
 
       {pending && (
         <div
@@ -471,19 +502,19 @@ function ShiftSummary({
           onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); onKeep?.() } }}
           className="mt-3 bg-red-50 border border-red-200 rounded-lg p-3 space-y-2"
         >
-          <p id={`org-confirm-title-${reg.id}${idSuffix}`} className="text-sm font-medium text-red-800">{copy.confirmTitle}</p>
+          <p id={`org-confirm-title-${reg.id}${idSuffix}`} className="text-sm font-medium text-red-800">{t(`${kind}.title`)}</p>
           <p id={`org-confirm-desc-${reg.id}${idSuffix}`} className="text-xs text-red-800">
-            {copy.confirmBefore}<strong>{role}</strong> {datePhrase(reg.shift.date)}, {time}, pour {reg.event.title}{copy.confirmAfter}
+            {t.rich(`${kind}.textForEvent`, { ...withdrawn, strong: (name) => <strong>{name}</strong> })}
           </p>
           <div className="flex gap-2 pt-1">
             <button
               type="button"
               onClick={onWithdraw}
-              aria-disabled={cancelling || undefined}
+              aria-disabled={locked || undefined}
               aria-busy={cancelling || undefined}
               className="flex-1 inline-flex items-center justify-center min-h-11 bg-red-700 text-white rounded-lg py-1.5 text-xs font-medium hover:bg-red-800 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
             >
-              {copy.confirmButton}
+              {t(`${kind}.confirm`)}
             </button>
             <button
               id={keepElementId}
@@ -492,10 +523,11 @@ function ShiftSummary({
               aria-disabled={cancelling || undefined}
               className="flex-1 inline-flex items-center justify-center min-h-11 border border-gray-300 text-gray-700 rounded-lg py-1.5 text-xs font-medium hover:bg-gray-50 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
-              Non, garder
+              {t("keep")}
             </button>
           </div>
-          {cancelling && <p className="text-xs text-red-800">Envoi en cours…</p>}
+          {/* Visible only, as on /my: the result is what is announced, once. */}
+          {cancelling && <p className="text-xs text-red-800">{t("sending")}</p>}
         </div>
       )}
     </>

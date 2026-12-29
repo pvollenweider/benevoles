@@ -3,7 +3,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { seriesActionLabel, seriesSlotHint, signupSeriesHint, SIGNUP_SERIES_LEGEND } from "@/lib/registration-series-copy"
+import { useTranslations } from "next-intl"
+import { seriesRhythm, seriesUntil } from "@/lib/registration-series-copy"
 import type { SignupSeriesChoice } from "@/lib/public-series-offer"
 
 /**
@@ -19,6 +20,7 @@ export default function SignupSeriesOption({ choices, confirmByEmail = false, ch
   checked: Set<string>
   onChange: (key: string, on: boolean) => void
 }) {
+  const t = useTranslations("signupForm.series")
   if (choices.length === 0) return null
   const boxes = choices.map((c) => {
     const id = `reg-series-${c.key.replace(/[^A-Za-z0-9_-]/g, "-")}`
@@ -34,18 +36,18 @@ export default function SignupSeriesOption({ choices, confirmByEmail = false, ch
             className="mt-0.5 h-4 w-4 rounded border-gray-500 text-blue-600"
           />
           <span className="text-sm text-gray-700">
-            {seriesActionLabel(c.offer)}
-            <span className="text-gray-600">{seriesSlotHint(c.slot)}</span>
+            {t("action", { rhythm: seriesRhythm(c.offer) })}
+            <span className="text-gray-600"> {t("slot", { role: c.slot.roleName, start: c.slot.startTime, end: c.slot.endTime })}</span>
           </span>
         </label>
-        <p id={`${id}-hint`} className="pl-7 mt-1 text-xs text-gray-600">{signupSeriesHint(c.offer.until, { confirmByEmail })}</p>
+        <p id={`${id}-hint`} className="pl-7 mt-1 text-xs text-gray-600">{t(confirmByEmail ? "hintByEmail" : "hint", { day: seriesUntil(c.offer.until) })}</p>
       </div>
     )
   })
   if (choices.length === 1) return <div data-series-option>{boxes}</div>
   return (
     <fieldset data-series-option className="space-y-3">
-      <legend className="text-sm font-medium text-gray-800 mb-2">{SIGNUP_SERIES_LEGEND}</legend>
+      <legend className="text-sm font-medium text-gray-800 mb-2">{t("legend")}</legend>
       {boxes}
     </fieldset>
   )

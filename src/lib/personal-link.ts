@@ -75,8 +75,6 @@ export const LINK_REQUEST_WINDOW_MS = 60 * 60 * 1000
  * fonctionne pas » page (same route, same limits, same answer whether the address is known or
  * not), for a volunteer who has no link at all. Never returns a link on screen (#285).
  */
-export const LOST_LINK_SUMMARY = "J'ai perdu mon lien personnel"
-
 export const LOST_LINK_INTRO =
   "Si une inscription existe à cette adresse, ton lien personnel pour toutes tes inscriptions auprès de cette association t'est envoyé par email."
 
