@@ -14,7 +14,6 @@ const reg = (id: string, date: string, title: string, over: Partial<OrgPageRegis
   id,
   status: "active",
   outsideVolunteering: false,
-  statusLabel: "Confirmé",
   statusClass: "bg-green-100 text-green-700",
   waitingPosition: null,
   waitingExpiresAt: null,
@@ -37,7 +36,6 @@ const base: OrgPageData = {
   ],
   orgHomeUrl: "https://epicerie.example",
   contactEmail: "contact@example.ch",
-  scopeSentence: "Ce lien personnel permet de voir, modifier et annuler toutes tes inscriptions auprès de Épicerie solidaire.",
   calendarFeed: null,
   absences: [],
   hasSeries: true,
@@ -297,7 +295,7 @@ describe("AbsenceSection: what is said, and one request at a time", () => {
     expect(confirm).toHaveAttribute("aria-disabled", "true")
     fireEvent.click(confirm)
     expect(fetchMock).toHaveBeenCalledTimes(1)
-    await answer.give(json({ message: "Lien renouvelé." }))
+    await answer.give(json({ ok: true }))
     expect(screen.queryByRole("button", { name: "Confirmer l'absence" })).toBeNull()
     expect(renewButton()).toHaveFocus()
   })
@@ -315,7 +313,7 @@ describe("AbsenceSection: what is said, and one request at a time", () => {
     stubFetch(() => second.promise)
     fireEvent.click(renewButton())
     act(() => screen.getByLabelText("Au").focus())
-    await second.give(json({ message: "Lien renouvelé." }))
+    await second.give(json({ ok: true }))
     expect(screen.getByRole("heading", { level: 2, name: "Tes absences" })).toHaveFocus()
   })
 
@@ -327,7 +325,7 @@ describe("AbsenceSection: what is said, and one request at a time", () => {
     // Safari does not focus a button pressed with a finger or the mouse.
     act(() => (document.activeElement as HTMLElement).blur())
     fireEvent.click(renewButton())
-    await answer.give(json({ message: "Lien renouvelé." }))
+    await answer.give(json({ ok: true }))
     expect(screen.queryByLabelText("Du")).toBeNull()
     expect(document.body).toHaveFocus()
   })
@@ -338,7 +336,7 @@ describe("AbsenceSection: what is said, and one request at a time", () => {
     render(<OrgPersonalPage token="tok" data={base} />)
     fireEvent.click(renewButton())
     act(() => screen.getByRole("button", { name: "Indiquer une absence" }).focus())
-    await answer.give(json({ message: "Lien renouvelé." }))
+    await answer.give(json({ ok: true }))
     expect(screen.getByRole("heading", { level: 2, name: "Tes absences" })).toHaveFocus()
   })
 

@@ -9,9 +9,12 @@ import { PrismaClient } from "../../src/generated/prisma/client"
 import { pgAdapter } from "../../src/lib/prisma-adapter"
 import { linkToken, registrationToken } from "../../src/lib/token-vault"
 import { LINK_REQUEST_RESPONSE } from "../../src/lib/personal-link"
-import { ORG_EMAIL_SCOPE_SENTENCE, ORG_SCOPE_SENTENCE } from "../../src/lib/org-personal-page"
+import { ORG_EMAIL_SCOPE_SENTENCE } from "../../src/lib/org-personal-page"
+import orgPage from "../../messages/fr/org-page.json"
 import { showMembersCsv } from "./show-export-files"
 import type { Cue } from "./sentence-timing"
+
+const orgScope = (organization: string) => orgPage.link.scope.replace("{organization}", organization)
 import { PUBLIC_APP_URL } from "./public-hosts"
 const MAILPIT = process.env.VIDEO_MAILPIT_URL ?? "http://localhost:48026"
 import { fullNameOf, surnameOf } from "./fixture-names"
@@ -90,7 +93,7 @@ export async function recordPrivacy(options: { page: Page; base: string; directo
     if (kind === "personal") {
       const button = (await link.innerText()).trim()
       const orgName = "Formation — confidentialité A"
-      const scope = button === "Mes inscriptions" ? ORG_EMAIL_SCOPE_SENTENCE(orgName) : ORG_SCOPE_SENTENCE(orgName)
+      const scope = button === "Mes inscriptions" ? ORG_EMAIL_SCOPE_SENTENCE(orgName) : orgScope(orgName)
       await page.frameLocator("iframe").getByText(scope, { exact: true }).waitFor()
     }
     return { mailId: found.ID, localPath: `${target.pathname}${target.search}` }
@@ -158,7 +161,7 @@ export async function recordPrivacy(options: { page: Page; base: string; directo
       await at("Le panneau Ton lien personnel")
       const renew = page.getByRole("button", { name: "Renouveler mon lien", exact: true })
       await renew.scrollIntoViewIfNeeded()
-      await page.getByText(ORG_SCOPE_SENTENCE("Formation — confidentialité A"), { exact: true }).waitFor()
+      await page.getByText(orgScope("Formation — confidentialité A"), { exact: true }).waitFor()
       await at("Si Jules pense avoir partagé")
       await tap(page, renew)
       await page.getByText(/^Ton lien a été renouvelé/).waitFor()
@@ -304,7 +307,7 @@ export async function recordPrivacy(options: { page: Page; base: string; directo
     await go(personalPath)
     await scene("result", async at => {
       await page.getByRole("heading", { name: "Ton lien personnel", exact: true }).scrollIntoViewIfNeeded()
-      await page.getByText(ORG_SCOPE_SENTENCE("Formation — confidentialité A"), { exact: true }).waitFor()
+      await page.getByText(orgScope("Formation — confidentialité A"), { exact: true }).waitFor()
       await at("Pour recruter, partagez la page"); await go("/fete-des-liens?org=formation-confidentialite-a")
       await page.getByRole("heading", { name: "Fête des liens — organisation A", exact: true }).waitFor()
       await at("Pour gérer ses inscriptions auprès"); await go(personalPath)

@@ -6,7 +6,8 @@
 import { TeamNameProvider } from "@/components/public/TeamNameContext"
 import { Fragment, useLayoutEffect, useState } from "react"
 import Link from "next/link"
-import { useMessages, useTranslations } from "next-intl"
+import { useLocale, useMessages, useTranslations } from "next-intl"
+import { frenchLang } from "@/i18n/locales"
 import OrgPageFooter from "@/components/OrgPageFooter"
 import CalendarSubscribeCard from "@/components/public/CalendarSubscribeCard"
 import AbsenceSection from "@/components/public/AbsenceSection"
@@ -16,7 +17,7 @@ import { fmtRange } from "@/lib/gantt-utils"
 import { dayLabelWithYear, spokenTimeRange } from "@/lib/spoken-time"
 import { cancelUntil, withdrawDoneText, withdrawFailureText, withdrawKind, withdrawWhen, type WithdrawFailure } from "@/lib/withdraw-texts"
 import type { SelfCancelReason } from "@/lib/cancel-deadline"
-import { offerDeadlineText } from "@/lib/registration-state-texts"
+import { offerDeadlineText, orgStatusText } from "@/lib/registration-state-texts"
 import { announce } from "@/lib/announce"
 import { focusFirstAvailable, type FocusCandidate } from "@/lib/focus-return"
 import type { OrgPageData, OrgPageRegistration } from "@/lib/org-personal-page"
@@ -52,8 +53,8 @@ function spokenTime(reg: OrgPageRegistration): string {
 }
 
 /** One line of the absence preview (#1923): date, time in words, event, poste, and the state when it is not a place. */
-function absenceLine(reg: OrgPageRegistration): AbsenceLine {
-  return { date: dateLabel(reg.shift.date), details: [spokenTime(reg), reg.event.title, roleOf(reg)], status: reg.status === "active" ? null : reg.statusLabel.toLowerCase() }
+function absenceLine(reg: OrgPageRegistration, t: Parameters<typeof orgStatusText>[1]): AbsenceLine {
+  return { date: dateLabel(reg.shift.date), details: [spokenTime(reg), reg.event.title, roleOf(reg)], status: reg.status === "active" ? null : orgStatusText(reg, t, true) }
 }
 
 /**
@@ -68,6 +69,8 @@ function absenceLine(reg: OrgPageRegistration): AbsenceLine {
  */
 export default function OrgPersonalPage({ token, data }: Props) {
   const footerTexts = useMessages().footer
+  /** On what the association wrote, and on the sentences of the server. */
+  const ownLang = frenchLang(useLocale())
   const t = useTranslations("orgPage")
   const tWithdraw = useTranslations("withdrawal")
   const tCalendar = useTranslations("calendar")
@@ -86,6 +89,8 @@ export default function OrgPersonalPage({ token, data }: Props) {
   const [renewedWithCalendar, setRenewedWithCalendar] = useState(false)
   const [renewMessage, setRenewMessage] = useState<string | null>(null)
   const [renewFailed, setRenewFailed] = useState(false)
+  /** The refusal is a sentence of the server: French. */
+  const [frenchRefusal, setFrenchRefusal] = useState(false)
   const [focusRequest, setFocusRequest] = useState<{ candidates: FocusCandidate[]; regionId: string; after?: () => void; elsewhere?: () => void } | null>(null)
 
   useLayoutEffect(() => {
@@ -198,12 +203,12 @@ export default function OrgPersonalPage({ token, data }: Props) {
     setRenewing(true)
     setRenewMessage(null)
     setRenewFailed(false)
+    setFrenchRefusal(false)
     try {
       const res = await fetch(`/api/public/mes-inscriptions/${encodeURIComponent(token)}/renouveler`, { method: "POST" })
       const body = await res.json().catch(() => ({}))
       if (res.ok) {
-        const message = typeof body.message === "string" ? body.message : t("link.renewed")
-        const text = hadCalendar ? `${message} ${tCalendar("renewed")}` : message
+        const text = hadCalendar ? `${t("link.renewed")} ${tCalendar("renewed")}` : t("link.renewed")
         // What only worked with the old link goes away (calendar card, shift and absence actions): a
         // focus on it goes to the title of the absences or of the page. The result is said after that
         // move, which could cut it off.
@@ -220,7 +225,9 @@ export default function OrgPersonalPage({ token, data }: Props) {
         setPendingId(null)
       } else {
         setRenewFailed(true)
-        setRenewMessage(typeof body.error === "string" ? body.error : t("link.failed"))
+        const french = typeof body.error === "string"
+        setFrenchRefusal(french)
+        setRenewMessage(french ? body.error : t("link.failed"))
       }
     } catch {
       setRenewFailed(true)
@@ -241,7 +248,7 @@ export default function OrgPersonalPage({ token, data }: Props) {
       <main className="min-h-screen bg-gray-50 px-4 py-8 wrap-anywhere">
         <div className="max-w-xl mx-auto space-y-5">
           <header>
-            <p className="text-sm text-gray-600">{data.organization.name}</p>
+            <p lang={ownLang} className="text-sm text-gray-600">{data.organization.name}</p>
             <h1 id="org-page-title" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{t("title")}</h1>
             <p className="text-sm text-gray-700 mt-1">{data.volunteer.firstName} {data.volunteer.lastName}</p>
           </header>
@@ -343,7 +350,7 @@ export default function OrgPersonalPage({ token, data }: Props) {
             today={data.today}
             initialAbsences={data.absences}
             registrations={registrations}
-            line={absenceLine}
+            line={(reg) => absenceLine(reg, t)}
             hasSeries={data.hasSeries}
             renewed={renewed}
             locked={lockedHere}
@@ -361,7 +368,7 @@ export default function OrgPersonalPage({ token, data }: Props) {
 
           <section aria-labelledby="org-renew-title" className="bg-white rounded-xl border border-gray-200 p-4 space-y-2">
             <h2 id="org-renew-title" className="text-sm font-semibold text-gray-900">{t("link.title")}</h2>
-            <p className="text-sm text-gray-700">{data.scopeSentence}</p>
+            <p className="text-sm text-gray-700">{t("link.scope", { organization: data.organization.name })}</p>
             <button
               type="button"
               onClick={renew}
@@ -371,7 +378,7 @@ export default function OrgPersonalPage({ token, data }: Props) {
             >
               {renewing ? t("link.renewing") : t("link.renew")}
             </button>
-            <p role="status" aria-live="polite" className={`text-sm ${renewFailed ? "text-red-800" : "text-gray-700"}`}>{renewing ? <span className="sr-only">{t("link.renewing")}</span> : renewMessage}</p>
+            <p role="status" aria-live="polite" lang={frenchRefusal ? ownLang : undefined} className={`text-sm ${renewFailed ? "text-red-800" : "text-gray-700"}`}>{renewing ? <span className="sr-only">{t("link.renewing")}</span> : renewMessage}</p>
           </section>
 
           <p className="text-sm">
@@ -429,6 +436,7 @@ function ShiftSummary({
   const t = useTranslations("withdrawal")
   const tPage = useTranslations("orgPage")
   const tState = useTranslations("registrationState")
+  const ownLang = frenchLang(useLocale())
   const kind = withdrawKind(reg.status)
   const date = dateLabel(reg.shift.date)
   const spokenDate = lowerFirst(date)
@@ -456,10 +464,10 @@ function ShiftSummary({
         <h3 className="text-base font-semibold text-gray-900 mt-1">{date}<span className="sr-only">, {time}</span></h3>
       )}
       <p className="text-sm font-medium text-gray-900">{timeVisible}</p>
-      <p className="text-sm text-gray-900 mt-1 break-words">{reg.event.title}</p>
-      <p className="text-sm text-gray-600 break-words">{role}</p>
+      <p lang={ownLang} className="text-sm text-gray-900 mt-1 break-words">{reg.event.title}</p>
+      <p lang={ownLang} className="text-sm text-gray-600 break-words">{role}</p>
       <p className="mt-1">
-        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${reg.statusClass}`}>{reg.statusLabel}</span>
+        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${reg.statusClass}`}>{orgStatusText(reg, tPage)}</span>
       </p>
       {reg.outsideVolunteering && <p className="text-xs text-gray-700 mt-1">{tState("outsideVolunteering")}</p>}
       {offer && <p className="text-xs text-amber-900 mt-1">{offer}</p>}
