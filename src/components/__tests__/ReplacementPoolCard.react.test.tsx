@@ -4,7 +4,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, waitFor } from "@/i18n/testing-render"
 import ReplacementPoolCard from "@/components/public/ReplacementPoolCard"
 
 /** « Je peux dépanner » (#1927): unchecked by default, saved at once, back to the saved choice on a failure. */

@@ -1,0 +1,15 @@
+{
+  "title": "Dépanner l'équipe",
+  "label": "Je peux dépanner : je veux bien recevoir un email quand une place se libère.",
+  "hint": "Je peux changer d'avis à tout moment.",
+  "saving": "Enregistrement…",
+  "joined": "C'est noté : tu pourras recevoir un email quand une place se libère.",
+  "left": "C'est noté : tu ne recevras plus d'email pour dépanner.",
+  "failure": {
+    "network": "Connexion impossible : ton choix n'est peut-être pas enregistré. Vérifie ta connexion et réessaie.",
+    "link": "Ce lien ne fonctionne plus : ton choix n'a pas été enregistré. Demande un nouveau lien à l'équipe.",
+    "closed": "Ce choix n'est plus proposé pour cet événement.",
+    "tooMany": "Trop de changements d'un coup : ton choix n'a pas été enregistré. Réessaie dans une heure.",
+    "other": "Ton choix n'a pas été enregistré. Réessaie."
+  }
+}
