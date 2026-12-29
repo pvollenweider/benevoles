@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, expect, it } from "vitest"
-import { OPEN_WEEKS_ERROR, openWeeksError, openWeeksFormFrom, openWeeksHint, openWeeksPayload, rollingWindowLine } from "@/lib/open-weeks-form"
+import { OPEN_WEEKS_ERROR, openWeeksError, openWeeksFormFrom, openWeeksHint, openWeeksPayload } from "@/lib/open-weeks-form"
 
 describe("rolling window in the event form (#1922)", () => {
   it("starts off with six weeks ready, or from the saved value", () => {
@@ -25,12 +25,5 @@ describe("rolling window in the event form (#1922)", () => {
     expect(openWeeksHint({ on: true, weeks: "6" }, now, "Europe/Zurich")).toBe("Aujourd'hui, les créneaux jusqu'au lundi 12 avril sont ouverts aux inscriptions.")
     expect(openWeeksHint({ on: true, weeks: "0" }, now, "Europe/Zurich")).toBeNull()
     expect(openWeeksHint({ on: false, weeks: "6" }, now, "Europe/Zurich")).toBeNull()
-  })
-
-  it("the public line says how far ahead, only when dates are held back", () => {
-    expect(rollingWindowLine(null)).toBeNull()
-    expect(rollingWindowLine({ weeks: 6, hiddenFrom: null })).toBeNull()
-    expect(rollingWindowLine({ weeks: 6, hiddenFrom: "2027-04-13" })).toBe("Les créneaux ouvrent 6 semaines à l'avance : les suivants, à partir du mardi 13 avril, s'ouvriront au fil des jours.")
-    expect(rollingWindowLine({ weeks: 1, hiddenFrom: "2027-04-13" })).toMatch(/^Les créneaux ouvrent 1 semaine à l'avance/)
   })
 })

@@ -142,12 +142,5 @@ export function rosterOthersText(count: number, withNames: boolean, word: Regist
 
 // --- The event page ---
 
-/** The event page's switch (#1068): its label, the sentence while on, its messages. */
-export const ROSTER_SWITCH_LABEL = "Voir qui est inscrit"
-export const rosterSwitchExplain = (word: RegistrantWord) =>
-  word === "membre" ? "Prénom et initiale des personnes inscrites qui ont accepté de les montrer ; les autres sont comptées, sans leur nom." : "Prénom et initiale des bénévoles confirmés qui l'ont accepté ; les autres sont comptés, sans leur nom."
-export const ROSTER_SWITCH_LOADED = "Les inscrits sont affichés sur les créneaux."
-export const ROSTER_SWITCH_FAILURE = "Impossible d'afficher qui est inscrit pour l'instant. Désactive puis réactive « Voir qui est inscrit » pour réessayer."
-export const ROSTER_SWITCH_UNAVAILABLE = "Qui est inscrit n'est pas disponible pour cet événement."
 /** The personal page's link to the event page, the switch on. */
 export const ROSTER_SEE_OTHERS_LABEL = "Voir qui est inscrit sur les autres créneaux"

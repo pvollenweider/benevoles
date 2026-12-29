@@ -49,11 +49,6 @@ export function roleLimitMessage(b: RoleLimitBreach): string {
   return `Au plus ${shiftsWord(b.max)} « ${b.roleName} » par personne : tu en as déjà ${b.held}, tu peux en ajouter ${b.max - b.held}.`
 }
 
-/** On the public page, when one more shift of the role is refused at selection. */
-export function roleLimitSelectionMessage(b: RoleLimitBreach): string {
-  return `Au plus ${shiftsWord(b.max)} « ${b.roleName} » par personne : ce créneau n'est pas ajouté.`
-}
-
 /** The organiser's warning before exceeding it by hand. */
 export function roleLimitAdminMessage(b: RoleLimitBreach, name: string): string {
   return `${name} a déjà ${shiftsWord(b.held)} « ${b.roleName} », pour un maximum de ${b.max} par personne.`

@@ -47,7 +47,7 @@ export function formatMoment(d: Date, timeZone: string): string {
   return `${day} à ${fmtHour(`${get("hour")}:${get("minute")}`)}`
 }
 
-/** What the public page says instead of the sign-up form; null when registrations are open. */
+/** Why registrations are closed, for the API's refusal; the page says the same from the catalogue (src/lib/event-page-texts.ts). */
 export function closedMessage(state: RegistrationState, timeZone: string): string | null {
   if (state.open) return null
   switch (state.reason) {
@@ -65,11 +65,6 @@ export function closedMessage(state: RegistrationState, timeZone: string): strin
 /** The refusal the API sends when a sign-up arrives while registrations are not open. */
 export function refusalMessage(state: RegistrationState, timeZone: string): string {
   return closedMessage(state, timeZone) ?? "Les inscriptions sont fermées."
-}
-
-/** « jusqu'au samedi 30 juin à 23h59 », shown while open with a closing time. */
-export function openUntilMessage(state: RegistrationState, timeZone: string): string | null {
-  return state.open && state.closesAt ? `Inscriptions ouvertes jusqu'au ${formatMoment(state.closesAt, timeZone)}.` : null
 }
 
 /** A schedule is in order when it closes after it opens (either may be absent). */

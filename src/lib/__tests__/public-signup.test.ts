@@ -18,7 +18,6 @@ import {
   validateSignup,
   type SignupShift,
   proposedShiftState,
-  proposedShiftText,
   fieldLabelName,
   nativeInvalidMessage,
 } from "../public-signup"
@@ -197,7 +196,6 @@ describe("proposedShiftState", () => {
     expect(proposedShiftState(shift(), { ...ctx, selected: new Set(["s1"]) })).toBe("selected")
     expect(proposedShiftState(shift(), { ...ctx, myShiftIds: new Set(["s1"]) })).toBe("held")
     expect(proposedShiftState(shift({ status: "full", waitlistEnabled: true }), { ...ctx, selected: new Set(["s1"]) })).toBe("selected_waitlist")
-    expect(proposedShiftText("selected_waitlist", "Bar")).toBe("Liste d'attente choisie : Bar. Continue pour confirmer ton inscription sur la liste d'attente.")
   })
 
   it("is unavailable when gone, full without waitlist, reserved, closed or out of the window", () => {
@@ -206,11 +204,6 @@ describe("proposedShiftState", () => {
     expect(proposedShiftState(shift({ status: "cancelled" }), ctx)).toBe("unavailable")
     expect(proposedShiftState(shift(), { ...ctx, reservedIds: new Set(["s1"]) })).toBe("unavailable")
     expect(proposedShiftState(shift(), { ...ctx, accepting: false })).toBe("unavailable")
-  })
-
-  it("words each state", () => {
-    expect(proposedShiftText("offer", "Bar, samedi 4 juillet, de 10 h à 12 h")).toBe("On te propose ce créneau : Bar, samedi 4 juillet, de 10 h à 12 h.")
-    expect(proposedShiftText("unavailable", "")).toBe("Le créneau proposé n'est plus disponible. D'autres créneaux sont peut-être encore ouverts ci-dessous.")
   })
 })
 
@@ -276,7 +269,6 @@ describe("withSignupFieldFlag", () => {
     expect([...withSignupFieldFlag(new Set(), "email", false)]).toEqual([])
   })
 })
-
 
 // #1719: the sentence shown under a field the browser refused, in the page's language.
 describe("nativeInvalidMessage", () => {

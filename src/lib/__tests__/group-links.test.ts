@@ -9,13 +9,10 @@ import {
   attributionCode,
   cleanRoleNames,
   generateGroupCode,
-  groupFilterLine,
-  groupFilterNotice,
   groupLinkStats,
   groupLinkStatsText,
   groupLinkUrl,
   groupQrFileStem,
-  groupToggleAnnouncement,
   matchesGroupFilter,
   sameGroupName,
   missingRoles,
@@ -87,7 +84,6 @@ describe("resolveGroupFilter: unknown code, deleted role, renamed role", () => {
   it("unknown code (or malformed, passed as \"\"): the whole event, with a notice", () => {
     expect(resolveGroupFilter("zzzz2222", null, ["Bar"])).toEqual({ kind: "unknown" })
     expect(resolveGroupFilter("", null, ["Bar"])).toEqual({ kind: "unknown" })
-    expect(groupFilterNotice({ kind: "unknown" })).toMatch(/n'existe plus : tous les postes/)
   })
 
   it("a link whose code differs from the one asked is not used", () => {
@@ -113,12 +109,6 @@ describe("resolveGroupFilter: unknown code, deleted role, renamed role", () => {
   it("no role left: the whole event with a short notice naming the link", () => {
     const f = resolveGroupFilter("abcd2345", link, ["Accueil"])
     expect(f).toEqual({ kind: "empty", code: "abcd2345", name: "Amicale des pompiers" })
-    expect(groupFilterNotice(f)).toBe("Les postes du lien « Amicale des pompiers » ne sont plus au planning : tous les postes de l'événement sont affichés.")
-  })
-
-  it("no notice when the filter applies or when there is no parameter", () => {
-    expect(groupFilterNotice({ kind: "none" })).toBeNull()
-    expect(groupFilterNotice(resolveGroupFilter("abcd2345", link, ["Bar"]))).toBeNull()
   })
 })
 
@@ -177,14 +167,6 @@ describe("shiftsForGroup", () => {
 })
 
 describe("texts", () => {
-  it("says which group the page is for", () => {
-    expect(groupFilterLine("Amicale des pompiers", 2)).toBe("Lien « Amicale des pompiers » : seuls ses 2 postes sont affichés.")
-    expect(groupFilterLine("Fanfare", 1)).toBe("Lien « Fanfare » : seul son poste est affiché.")
-  })
-  it("announces the toggle", () => {
-    expect(groupToggleAnnouncement(true, "Fanfare")).toBe("Tous les postes de l'événement sont affichés.")
-    expect(groupToggleAnnouncement(false, "Fanfare")).toBe("Seuls les postes du lien « Fanfare » sont affichés.")
-  })
   it("QR file names are slugs of the event and the link", () => {
     expect(groupQrFileStem("fete-du-village", "Amicale des pompiers")).toBe("fete-du-village-amicale-des-pompiers-qr")
     expect(groupQrFileStem("fete", "Gym’ Club Écureuils !")).toBe("fete-gym-club-ecureuils-qr")

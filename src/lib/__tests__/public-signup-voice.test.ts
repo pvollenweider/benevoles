@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
-import { closedMessage, openUntilMessage, refusalMessage, registrationState } from "../registration-window"
-import { roleLimitMessage, roleLimitSelectionMessage } from "../role-limit"
+import { closedMessage, refusalMessage, registrationState } from "../registration-window"
+import { roleLimitMessage } from "../role-limit"
 import { reservationRefusal } from "../role-reservation"
 import { gapLabel, personalDataLines } from "../signup-recap"
 import { describeSignupFailure } from "../form-errors"
@@ -39,7 +39,6 @@ const states = [
 describe("public sign-up copy uses « tu », without inclusive writing", () => {
   it("registration window messages", () => {
     expectTu(states.flatMap((s) => [closedMessage(s, TZ), refusalMessage(s, TZ)]))
-    expectTu([openUntilMessage(registrationState({ ...published, registrationClosesAt: closesAt }, opensAt), TZ)])
     expect(closedMessage(states[0], TZ)).toBe("Les inscriptions sont fermées pour le moment. Si tu as déjà des créneaux, ton lien personnel reste valable.")
   })
 
@@ -49,7 +48,7 @@ describe("public sign-up copy uses « tu », without inclusive writing", () => {
       { roleName: "Loge", max: 2, held: 0, asked: 3 },
       { roleName: "Loge", max: 2, held: 1, asked: 2 },
     ]
-    expectTu(breaches.flatMap((b) => [roleLimitMessage(b), roleLimitSelectionMessage(b)]))
+    expectTu(breaches.map(roleLimitMessage))
     expectTu([reservationRefusal("Sécurité", true), reservationRefusal("Sécurité", false)])
   })
 
@@ -98,7 +97,6 @@ describe("public sign-up copy uses « tu », without inclusive writing", () => {
     expect(recapLib).toContain("Créneaux que tu ajoutes")
     const page = readFileSync(join(process.cwd(), "src/app/[eventSlug]/EventPageClient.tsx"), "utf8")
     expect(page).toContain("Tes informations")
-    expect(page).toContain("Session ouverte au nom de ")
     expect(page).not.toMatch(INCLUSIVE)
     // The organizer preview keeps « vous »: its only string is skipped, every other text tutoies.
     const volunteerText = page.replace("Aperçu indisponible. Vérifiez votre connexion et réessayez.", "").replaceAll("rendez-vous", "")

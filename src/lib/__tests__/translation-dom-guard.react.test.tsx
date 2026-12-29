@@ -4,7 +4,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest"
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
-import { continueLabel } from "../continue-label"
+import { textsOf } from "@/i18n/testing"
 import { installTranslationDomGuard, MAX_REPORTS } from "../translation-dom-guard"
 
 // React warns when act() runs outside a test environment it recognises.
@@ -52,7 +52,7 @@ function PiecesButton({ n }: { n: number }) {
 }
 
 function OneStringButton({ n }: { n: number }) {
-  return <button>{continueLabel(n)}</button>
+  return <button>{textsOf("eventPage")("continue", { count: n })}</button>
 }
 
 /** Text shown or hidden next to other text: React removes the bare text node. */

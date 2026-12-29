@@ -143,13 +143,6 @@ export function hasAvailableShift(shifts: SignupShift[]): boolean {
   )
 }
 
-/** What the page says when no shift can be taken: over, or full (#866: a published event that is over). */
-export function noAvailableShiftText(shifts: SignupShift[], ofTheseRoles: boolean): string {
-  const ended = shifts.length > 0 && shifts.every((s) => s.status === "ended")
-  if (ofTheseRoles) return ended ? "Tous les créneaux de ces postes sont terminés." : "Tous les créneaux de ces postes sont complets."
-  return ended ? "Tous les créneaux sont terminés." : "Tous les créneaux sont complets."
-}
-
 /** Shifts grouped by calendar day (YYYY-MM-DD), in their original order. */
 export function shiftsByDay<S extends { date: string }>(shifts: S[]): Record<string, S[]> {
   return shifts.reduce<Record<string, S[]>>((acc, shift) => {
@@ -253,18 +246,6 @@ export function proposedShiftState(
   if (ctx.selected.has(shift.id)) return shift.status === "full" ? "selected_waitlist" : "selected"
   if (!ctx.accepting || ctx.reservedIds.has(shift.id) || !isShiftSelectable(shift, ctx.myShiftIds)) return "unavailable"
   return shift.status === "full" ? "waitlist" : "offer"
-}
-
-/** What the banner says for that state; `name` is the spoken shift (« Bar, samedi 4 juillet, de 10 h à 12 h »). */
-export function proposedShiftText(state: ProposedShiftState, name: string): string {
-  switch (state) {
-    case "offer": return `On te propose ce créneau : ${name}.`
-    case "waitlist": return `Plus de place libre sur ce créneau : ${name}. Tu peux rejoindre sa liste d'attente.`
-    case "selected": return `Créneau choisi : ${name}. Continue pour confirmer ton inscription.`
-    case "selected_waitlist": return `Liste d'attente choisie : ${name}. Continue pour confirmer ton inscription sur la liste d'attente.`
-    case "held": return `Tu es déjà inscrit·e sur ce créneau : ${name}.`
-    case "unavailable": return "Le créneau proposé n'est plus disponible. D'autres créneaux sont peut-être encore ouverts ci-dessous."
-  }
 }
 
 /** The hint under the birth date field: the shifts with a minimum age, and the minors' protection. */

@@ -27,6 +27,7 @@ export const CONVERTED_FILES = [
   "src/components/public/SignupEmailConfirmation.tsx",
   "src/components/public/TooManyAttemptsNotice.tsx",
   "src/components/public/WaitlistOfferConfirm.tsx",
+  "src/lib/event-page-texts.ts",
   "src/lib/frise-keyboard.ts",
   "src/lib/notifications/templates/absence.ts",
   "src/lib/notifications/templates/availability.ts",
