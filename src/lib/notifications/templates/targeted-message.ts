@@ -51,13 +51,13 @@ export function renderTargetedMessage(p: NotificationPayload): RenderedEmail {
     <div style="background:#f3f4f6;padding:14px;border-radius:10px;white-space:pre-wrap;margin-bottom:1.25em">${own(d.message).html}</div>
     ${d.shifts.length > 0 ? `
     <p style="color:#555">${say("volunteerEmails.targeted.shifts").html}</p>
-    <div style="background:#f9fafb;border-radius:10px;padding:14px 16px">
+    <div style="background:#f9fafb;border-radius:10px;padding:14px 16px"><ul role="list" style="list-style:none;margin:0;padding:0">
       ${d.shifts.map((s) => `
-        <div style="padding:6px 0;border-bottom:1px solid #e5e7eb">
+        <li style="margin:0;padding:6px 0;border-bottom:1px solid #e5e7eb">
           <strong>${own(s.label).html}</strong>
           <span style="color:#666;font-size:0.9em"> · ${own(s.date).html} · ${escapeHtml(clockTime(s.startTime))}–${escapeHtml(clockTime(s.endTime))}</span>
-        </div>`).join("")}
-    </div>` : ""}
+        </li>`).join("")}
+    </ul></div>` : ""}
     ${editUrl ? `<p style="margin-top:1.5em">${btn(editUrl, say(org ? "emails.mySignups" : "emails.manage").html)}</p>${org ? org.scopeHtml : ""}` : ""}
     ${d.signupUrl ? `<p style="margin-top:1.5em">${btn(d.signupUrl, say("volunteerEmails.targeted.chooseButton").html)}</p>` : ""}
     <p style="color:#666;font-size:0.85em;margin-top:2em">${bye.html}<br><strong>${escapeHtml(d.organizationName)}</strong></p>

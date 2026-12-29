@@ -32,9 +32,10 @@ describe("tabbables", () => {
       <a data-n="no-href">pas un lien</a>
       <button aria-disabled="true" data-n="aria-disabled">En cours</button>
       <div tabindex="0" data-n="region">Tableau</div>
+      <iframe data-n="frame" title="Aperçu"></iframe>
       <details><summary data-n="summary">Plus</summary><button data-n="closed">x</button></details>
     `)
-    expect(names(tabbables(root))).toEqual(["a", "aria-disabled", "region", "summary"])
+    expect(names(tabbables(root))).toEqual(["a", "aria-disabled", "region", "frame", "summary"])
   })
 
   it("keeps one stop per radio group: the checked radio, else the first", () => {
