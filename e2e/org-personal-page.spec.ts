@@ -35,6 +35,18 @@ test("the page of every registration, then a withdrawal that empties it", async 
   await expect(page.getByRole("link", { name: new RegExp(`^Voir l'événement : ${title}, .+, de 10h à 12h$`) }).first()).toBeVisible()
   expect(await seriousViolations(page)).toEqual([])
 
+  const away = page.getByRole("region", { name: "Tes absences" })
+  const open = away.getByRole("button", { name: "Indiquer une absence" })
+  await waitForHydration(open)
+  await open.click()
+  await expect(away.getByLabel("Du", { exact: true })).toBeFocused()
+  await away.getByLabel("Du", { exact: true }).fill(event.date)
+  await away.getByLabel("Au", { exact: true }).fill(event.date)
+  await away.getByRole("button", { name: "Voir ce qui sera annulé" }).click()
+  await expect(away.getByRole("heading", { level: 3, name: "Inscriptions qui seront annulées (1)" })).toBeFocused()
+  await away.getByRole("button", { name: "Modifier les dates" }).click()
+  await away.getByRole("button", { name: "Fermer" }).click()
+
   const cancel = page.getByRole("button", { name: /^Annuler le créneau Bar/ })
   await waitForHydration(cancel)
   await cancel.click()

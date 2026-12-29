@@ -76,6 +76,11 @@ export function absenceLastDay(fromDay: string): string {
   return addDays(fromDay, ABSENCE_MAX_DAYS - 1)
 }
 
+/** Both days complete (a date field is empty while it is typed) and in order. */
+export function isAbsenceRangeInOrder(range: AbsenceRange): boolean {
+  return isDayKey(range.fromDay) && isDayKey(range.untilDay) && range.fromDay <= range.untilDay
+}
+
 export const ABSENCE_RANGE_ERRORS: Record<AbsenceRangeError | "overlap", string> = {
   invalid: "Indique une date de début et une date de fin.",
   past: "La date de début ne peut pas être passée.",
