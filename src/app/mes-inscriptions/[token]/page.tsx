@@ -55,10 +55,10 @@ export default async function OrgPersonalPageRoute({ params }: { params: Promise
       </main>
     )
   }
-  // Only what the page reads: the calendar card is not converted yet (#648).
-  const { absence, orgPage, withdrawal } = await getMessages()
+  // Only what the page reads.
+  const { absence, calendar, orgPage, withdrawal } = await getMessages()
   return (
-    <NextIntlClientProvider locale={await getLocale()} messages={{ absence, orgPage, withdrawal }}>
+    <NextIntlClientProvider locale={await getLocale()} messages={{ absence, calendar, orgPage, withdrawal }}>
       <OrgPersonalPage token={token} data={loaded.data} />
     </NextIntlClientProvider>
   )

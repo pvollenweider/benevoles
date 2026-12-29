@@ -33,6 +33,10 @@ test("the page of every registration, then a withdrawal that empties it", async 
   await expect(page.getByRole("heading", { level: 2, name: "Ton prochain créneau" })).toBeVisible()
   await expect(page.getByRole("link", { name: "Indiquer une absence" })).toBeVisible()
   await expect(page.getByRole("link", { name: new RegExp(`^Voir l'événement : ${title}, .+, de 10h à 12h$`) }).first()).toBeVisible()
+  const calendar = page.getByRole("region", { name: "Mon calendrier" })
+  await expect(calendar.getByText(/^Abonne ton agenda à tous tes créneaux confirmés chez /)).toBeVisible()
+  await expect(calendar.getByText(/^Tu t'es déjà abonné au calendrier d'un seul événement \?/)).toBeVisible()
+  await expect(calendar.getByRole("link", { name: "Télécharger tout mon planning (fichier pour agenda)" })).toBeVisible()
   expect(await seriousViolations(page)).toEqual([])
 
   const away = page.getByRole("region", { name: "Tes absences" })

@@ -4,13 +4,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useRef, useState } from "react"
+import { useTranslations } from "next-intl"
 import { announce } from "@/lib/announce"
-import {
-  CALENDAR_CARD_DESCRIPTION,
-  CALENDAR_COPIED,
-  CALENDAR_COPY_FAILED,
-  CALENDAR_CARD_TITLE,
-} from "@/lib/calendar-card-copy"
 
 const linkClass =
   "inline-flex min-h-11 items-center text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
@@ -33,18 +28,19 @@ export default function CalendarSubscribeCard({
   webcalUrl,
   httpsUrl,
   downloadHref,
-  description = CALENDAR_CARD_DESCRIPTION,
+  organizationName,
 }: {
   webcalUrl: string
   httpsUrl: string
   downloadHref: string | null
-  /** One paragraph, or one paragraph per string (the organisation-wide card says every event and warns about a former per-event subscription). */
-  description?: string | string[]
+  /** On the page of every registration: the card says every event and warns about a former per-event subscription (some calendar apps do not deduplicate). */
+  organizationName?: string
 }) {
+  const t = useTranslations("calendar")
   const [message, setMessage] = useState("")
   const [failed, setFailed] = useState(false)
   const urlRef = useRef<HTMLSpanElement>(null)
-  const paragraphs = Array.isArray(description) ? description : [description]
+  const paragraphs = organizationName === undefined ? [t("intro.event")] : [t("intro.organization", { organization: organizationName }), t("intro.duplicate")]
 
   function show(text: string, isFailure = false) {
     setFailed(isFailure)
@@ -54,47 +50,49 @@ export default function CalendarSubscribeCard({
   async function copy() {
     try {
       await navigator.clipboard.writeText(httpsUrl)
-      show(CALENDAR_COPIED)
+      show(t("online.copied"))
     } catch {
       if (urlRef.current) window.getSelection()?.selectAllChildren(urlRef.current)
-      show(CALENDAR_COPY_FAILED, true)
+      show(t("online.copyFailed"), true)
     }
   }
 
   return (
     <section aria-labelledby={CALENDAR_TITLE_ID} className="bg-white rounded-xl border border-gray-200 p-4 space-y-3">
-      <h2 id={CALENDAR_TITLE_ID} className="text-sm font-semibold text-gray-900">{CALENDAR_CARD_TITLE}</h2>
+      <h2 id={CALENDAR_TITLE_ID} className="text-sm font-semibold text-gray-900">{t("title")}</h2>
       {paragraphs.map((paragraph) => (
         <p key={paragraph} className="text-sm text-gray-700">{paragraph}</p>
       ))}
 
       <div>
         <a href={webcalUrl} aria-describedby="calendar-webcal-hint" className={linkClass}>
-          S&apos;abonner avec l&apos;agenda de cet appareil
+          {t("device.link")}
         </a>
         <p id="calendar-webcal-hint" className="text-xs text-gray-600">
-          Pour iPhone, iPad, Mac, Outlook ou Thunderbird. Sur un téléphone Android, passe plutôt par Google Agenda, ci-dessous.
+          {t("device.hint")}
         </p>
       </div>
 
       <details className="group">
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-medium text-gray-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 [&::-webkit-details-marker]:hidden">
           <span aria-hidden="true" className="size-1.5 shrink-0 -rotate-45 border-b border-r border-current group-open:rotate-45" />
-          Google Agenda ou autre agenda en ligne
+          {t("online.title")}
         </summary>
         <div className="mt-2 space-y-2">
           <p className="text-sm text-gray-700">
-            Sur un ordinateur, ouvre Google Agenda dans ton navigateur, choisis « Autres agendas », puis « À partir de l&apos;URL », et colle cette adresse. L&apos;agenda apparaît ensuite aussi sur ton téléphone.
+            {t("online.steps")}
           </p>
           <p className="text-sm text-gray-700">
-            Adresse de l&apos;abonnement :{" "}
-            <span ref={urlRef} translate="no" className="font-medium text-gray-900 break-all select-all">{httpsUrl}</span>
+            {t.rich("online.address", {
+              address: httpsUrl,
+              url: (address) => <span ref={urlRef} translate="no" className="font-medium text-gray-900 break-all select-all">{address}</span>,
+            })}
           </p>
           <p className="text-xs text-gray-600">
-            Cette adresse montre seulement tes créneaux confirmés, sans permettre de les modifier. Garde-la pour toi.
+            {t("online.private")}
           </p>
           <button type="button" onClick={() => void copy()} className={buttonClass}>
-            Copier l&apos;adresse de l&apos;abonnement
+            {t("online.copy")}
           </button>
           <p role="status" className={message ? `text-sm ${failed ? "text-red-800" : "text-green-800"}` : "sr-only"}>
             {message}
@@ -105,10 +103,10 @@ export default function CalendarSubscribeCard({
       {downloadHref && (
         <div>
           <a href={downloadHref} download aria-describedby="calendar-download-hint" className={linkClass}>
-            Télécharger tout mon planning (fichier pour agenda)
+            {t("file.link")}
           </a>
           <p id="calendar-download-hint" className="text-xs text-gray-600">
-            Ouvre ce fichier avec ton agenda pour y ajouter tes créneaux une seule fois. Il ne se met pas à jour : l&apos;abonnement ci-dessus, oui.
+            {t("file.hint")}
           </p>
         </div>
       )}
