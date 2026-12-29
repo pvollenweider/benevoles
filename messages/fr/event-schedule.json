@@ -1,0 +1,103 @@
+{
+  "day": {
+    "timeline": "Planning du {day}",
+    "timelineNoDay": "Planning de la journée",
+    "shifts": "Créneaux du {day}",
+    "shows": "Spectacles du {day}",
+    "sectorShifts": "Créneaux {sector}, {day}",
+    "noSector": "Autres postes",
+    "show": "Spectacle : <own>{name}</own>, {hours}"
+  },
+  "months": {
+    "choose": "Choisir le mois",
+    "dates": "{count, plural, one {# date} other {# dates}}",
+    "previous": "Mois précédent",
+    "previousNamed": "Mois précédent : {month}",
+    "next": "Mois suivant",
+    "nextNamed": "Mois suivant : {month}"
+  },
+  "word": {
+    "full": "Complet",
+    "closed": "Fermé",
+    "ended": "Terminé",
+    "reserved": "Réservé",
+    "waiting": "En attente"
+  },
+  "held": {
+    "active": "Ton créneau",
+    "requested": "Demande envoyée",
+    "waiting": "En liste d'attente",
+    "offered": "Place proposée"
+  },
+  "note": {
+    "minAge": "{age} ans minimum",
+    "minAgeShort": "{age}+",
+    "approval": "Sur validation",
+    "approvalInName": "sur validation",
+    "answer": "Réponse requise : {question}, {answers}",
+    "or": " ou ",
+    "places": "{free, plural, one {# place libre} other {# places libres}} sur {capacity}",
+    "limit": "Limite de {max, plural, one {# créneau} other {# créneaux}} par personne atteinte",
+    "limitInName": "limite de {max, plural, one {# créneau} other {# créneaux}} par personne atteinte",
+    "limitShort": "Limite atteinte",
+    "fullQueue": "Complet · file d'attente"
+  },
+  "bar": {
+    "nextDayShown": "{range} +1 (jusqu'au lendemain)",
+    "nextDay": "{range}, jusqu'au lendemain",
+    "held": "{time}, {role} : {status, select, active {inscription confirmée} requested {demande envoyée, en attente de validation} waiting {en liste d'attente} other {place proposée, à accepter sur ta page « Mes inscriptions »}}",
+    "reserved": "{word}, {role} {time} : réservé à certains membres",
+    "unavailable": "{word}, {role} {time}{notes}",
+    "conflict": "{time} {count}, {role}{notes} : chevauche un créneau déjà choisi",
+    "locked": "{time} {count}, {role}{notes}{places} : inscriptions fermées",
+    "leaveQueue": "{word} {count}, {role} {time} : retirer de la file d'attente{notes}",
+    "joinQueue": "{time} {count}, {role}{notes} : rejoindre la file d'attente{limit}",
+    "select": "{time} {count}, {role}{notes} : sélectionner{places}{limit}",
+    "deselect": "{time} {count}, {role}{notes} : désélectionner{places}{limit}"
+  },
+  "list": {
+    "nextDay": "{range} (jusqu'au lendemain)",
+    "selected": "Sélectionné",
+    "selectedQueue": "En attente, sélectionné pour la file d'attente",
+    "conflict": "Chevauche un créneau choisi",
+    "reserved": "réservé à certains membres",
+    "locked": "Inscriptions fermées · {places}",
+    "limit": "{limit} · {places}"
+  },
+  "details": {
+    "button": "Détails",
+    "buttonNamed": "Détails : {shift}",
+    "place": "Lieu : {place}.",
+    "meetingPoint": "Point de rendez-vous",
+    "below": "Détails sous le planning.",
+    "prompt": "Pointe ou parcours un créneau pour voir ses détails ici. Sur un téléphone, toucher un créneau le choisit : la vue « Liste » montre les détails sans choisir.",
+    "promptRoster": "Pointe ou parcours un créneau pour voir ici ses détails et qui est inscrit. Sur un téléphone, toucher un créneau le choisit : la vue « Liste » montre les détails et tous les noms sans choisir.",
+    "promptRosterOnly": "Touche, survole ou sélectionne au clavier un créneau pour voir qui est inscrit. La vue Liste affiche tous les noms.",
+    "promptShort": "Pointe ou parcours un créneau pour voir ici son nom, ses horaires et ses places. La vue « Liste » les montre tous en entier."
+  },
+  "keys": {
+    "spoken": "Flèches gauche et droite : créneaux du même poste. Flèches haut et bas : poste voisin. Début et Fin : bouts de la ligne. Entrée ou Espace choisit un créneau disponible.",
+    "shown": "← → : même poste · ↑ ↓ : poste voisin · Tab : quitter le planning"
+  },
+  "roster": {
+    "names": "{own, select, true {Avec toi} other {Sur ce créneau}} : {names}",
+    "namesAndOthers": "{own, select, true {Avec toi} other {Sur ce créneau}} : {names} et {word, select, membre {{count, plural, one {# autre membre} other {# autres membres}}} other {{count, plural, one {# autre bénévole} other {# autres bénévoles}}}}",
+    "others": "{own, select, true {Avec toi} other {Sur ce créneau}} : {word, select, membre {{count, plural, one {# autre membre} other {# autres membres}}} other {{count, plural, one {# autre bénévole} other {# autres bénévoles}}}}, sans nom affiché",
+    "nobody": "{own, select, true {Avec toi} other {Sur ce créneau}} : personne d'autre pour l'instant",
+    "lastName": "{names} et {last}",
+    "spokenName": "{name}, initiale {initial}"
+  },
+  "row": {
+    "full": "Complet · liste d'attente si place libérée",
+    "approval": "Sur validation · ta demande doit être acceptée",
+    "closedOnline": "Plus annulable en ligne : qui prévenir est indiqué sur <link>ta page « Mes inscriptions »</link>.",
+    "closedOnlineNewTab": "Plus annulable en ligne : qui prévenir est indiqué sur <link>ta page « Mes inscriptions » <hidden>(ouvre dans un nouvel onglet)</hidden></link>.",
+    "remove": "Retirer {shift} de la sélection",
+    "withdraw": {
+      "active": "Annuler le créneau {shift}",
+      "requested": "Retirer ma demande pour le créneau {shift}",
+      "waiting": "Quitter la liste d'attente du créneau {shift}",
+      "offered": "Refuser la place proposée sur le créneau {shift}"
+    }
+  }
+}

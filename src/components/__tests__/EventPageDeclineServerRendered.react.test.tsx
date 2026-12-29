@@ -3,8 +3,9 @@
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, cleanup, waitFor, act } from "@testing-library/react"
+import { render, screen, cleanup, waitFor, act } from "@/i18n/testing-render"
 import { renderToString } from "react-dom/server"
+import { inFrench } from "@/i18n/testing"
 
 // « Je ne suis pas disponible » (#558) on the server-rendered event page (#773): the button is in
 // the first HTML, before the member-invite GET answers. That answer must not take focus on a
@@ -59,7 +60,7 @@ describe("DeclineInvite on the server-rendered event page (#773)", () => {
   it("keeps the ?decline=1 dialog out of the server HTML and opens it once mounted", async () => {
     search = new URLSearchParams({ token: "inv-1", decline: "1" })
     vi.stubGlobal("fetch", vi.fn((url: string) => Promise.resolve(json(url.startsWith("/api/public/member-invite/") ? { member, reservedRolesAllowed: [], declined: false } : {}))))
-    const html = renderToString(<EventPageClient orgSlug="org" eventSlug="fete" initialEvent={event} />)
+    const html = renderToString(inFrench(<EventPageClient orgSlug="org" eventSlug="fete" initialEvent={event} />))
     expect(html).not.toContain("alertdialog")
     expect(html).toContain("Je ne suis pas disponible pour cet événement")
 

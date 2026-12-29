@@ -135,6 +135,8 @@ test("on by default, sign up with the notice, confirm, seen on the event page by
   await expect(buvette).toHaveAccessibleDescription("Sur ce créneau : Aline, initiale M.")
   await expect(bruno.getByRole("button", { name: /^14h–16h · Caisse/ })).not.toHaveAttribute("aria-describedby", /roster/)
   await expect(bruno.locator("main")).not.toContainText("Martin")
+  // The two buttons change colour over a moment: measured once they are done.
+  await bruno.getByRole("group", { name: "Affichage des créneaux" }).evaluate((g) => Promise.all(g.getAnimations({ subtree: true }).map((a) => a.finished)))
   expect(await seriousViolations(bruno)).toEqual([])
   // Frise: the bars are unchanged, the line under the day says who is on the bar focused.
   await bruno.getByRole("button", { name: "Frise", exact: true }).click()

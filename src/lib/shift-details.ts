@@ -4,6 +4,7 @@
 import { coordinatesOf } from "./map-link"
 import { toMin, toMinEnd } from "./gantt-utils"
 import { type ShiftInfo } from "./shift-info"
+import type { ScheduleTexts } from "./public-timeline"
 
 /**
  * What a volunteer can read about a shift before choosing it (#1471): its description and its
@@ -52,31 +53,20 @@ export function shiftDetailsById<S extends ShiftDetailsSource & { id: string }>(
   return out
 }
 
-/** Name of the list's « Détails » button: it starts with the visible word (WCAG 2.5.3). */
-export function detailsButtonName(title: string): string {
-  return `Détails : ${title}`
-}
-
 /**
  * What a frise bar's screen-reader description adds (#1471): the place when there is one, and
  * where the rest is. A screen-reader user moving bar to bar hears it; the full details are in the
  * line under the frise, reached with Tab.
  */
-export function barDetailsText(details: ShiftDetails): string {
-  const place = clean(details.info.locationDetails) || (coordinatesOf(details.info) ? "Point de rendez-vous" : null)
+export function barDetailsText(details: ShiftDetails, t: ScheduleTexts): string {
+  const place = clean(details.info.locationDetails) || (coordinatesOf(details.info) ? t("details.meetingPoint") : null)
   const more = !!details.description || !!clean(details.info.instructions) || !!details.info.mealOnTheGo || !!coordinatesOf(details.info)
-  return [place ? `Lieu : ${place}.` : null, more ? "Détails sous le planning." : null].filter(Boolean).join(" ")
+  return [place ? t("details.place", { place }) : null, more ? t("details.below") : null].filter(Boolean).join(" ")
 }
 
 /** A pointer must rest this long on a bar before the line under the frise follows it: moving
  * from a bar down to a link of the line crosses other bars, which must not replace it. */
 export const DETAILS_HOVER_DELAY_MS = 400
-
-/** Said in the line under the frise before any bar was pointed at, focused or touched. */
-export const FRISE_DETAILS_PROMPT = "Pointe ou parcours un créneau pour voir ses détails ici. Sur un téléphone, toucher un créneau le choisit : la vue « Liste » montre les détails sans choisir."
-
-/** The same, when « Voir qui est inscrit » is on too: the line says both. */
-export const FRISE_DETAILS_ROSTER_PROMPT = "Pointe ou parcours un créneau pour voir ici ses détails et qui est inscrit. Sur un téléphone, toucher un créneau le choisit : la vue « Liste » montre les détails et tous les noms sans choisir."
 
 /** A shift this short (#1470) is a bar too narrow to read on a phone: on an event that has one,
  * the line under the frise says the name, hours and places of the bar pointed at, on every day. */
@@ -87,6 +77,3 @@ export const SHORT_SHIFT_MINUTES = 60
 export function hasShortShift(shifts: { startTime: string; endTime: string; status?: string }[]): boolean {
   return shifts.some((s) => s.status !== "cancelled" && toMinEnd(s.endTime, s.startTime) - toMin(s.startTime) <= SHORT_SHIFT_MINUTES)
 }
-
-/** Said in the line under the frise when it is there only for short shifts. */
-export const FRISE_SHORT_PROMPT = "Pointe ou parcours un créneau pour voir ici son nom, ses horaires et ses places. La vue « Liste » les montre tous en entier."

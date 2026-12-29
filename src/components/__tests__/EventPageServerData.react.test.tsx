@@ -3,8 +3,9 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, cleanup, fireEvent } from "@testing-library/react"
+import { render, screen, cleanup, fireEvent } from "@/i18n/testing-render"
 import { renderToString } from "react-dom/server"
+import { inFrench } from "@/i18n/testing"
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
@@ -30,7 +31,7 @@ describe("EventPageClient — server-rendered data", () => {
   afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); localStorage.clear() })
 
   it("renders the event and its schedule in the server HTML, without « Chargement… »", () => {
-    const html = renderToString(<EventPageClient orgSlug="org" eventSlug="fete" initialEvent={event} />)
+    const html = renderToString(inFrench(<EventPageClient orgSlug="org" eventSlug="fete" initialEvent={event} />))
     expect(html).toContain("Fête d&#x27;été")
     expect(html).toContain("Rendez-vous à l&#x27;entrée.")
     expect(html).toContain("samedi 1 juin")

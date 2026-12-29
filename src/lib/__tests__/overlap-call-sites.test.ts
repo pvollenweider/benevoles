@@ -7,6 +7,7 @@ import { findCandidates, type EventShiftRef } from "../open-shifts"
 import { gapAfter, gapLabel, hasOverlap, recapShifts, type RecapShiftInput } from "../signup-recap"
 import { copiedShift } from "../event-duplicate"
 import { describeChanges } from "../event-log-narrative"
+import { textsOf } from "@/i18n/testing"
 import { shiftListText, shiftViewState } from "../public-timeline"
 
 // Every place that refuses or flags an overlap applies the rule of shift-overlap.ts (#986): a
@@ -62,7 +63,7 @@ describe("public sign-up page (public-signup, public-timeline)", () => {
     const view = shiftViewState({ shift: secours, held: undefined, selected: false, conflict: conflicts.has("secours"), reserved: false, locked: false })
     expect(view.clickable).toBe(true)
     expect(view.conflict).toBe(false)
-    expect(shiftListText(secours, view, { locked: false }).status).not.toMatch(/Chevauche/)
+    expect(shiftListText(secours, view, { locked: false }, textsOf("eventSchedule")).status).not.toMatch(/Chevauche/)
   })
 })
 
@@ -191,7 +192,7 @@ describe("the event setting, at each call site (#1467)", () => {
     const row = { ...shifts[1], roleName: "Accueil", capacity: 2, registered: 0, spotsLeft: 2, displayOrder: 0, colorKey: null }
     const view = shiftViewState({ shift: row, held: undefined, selected: false, conflict: false, reserved: false, locked: false })
     expect(view.clickable).toBe(true)
-    expect(shiftListText(row, view, { locked: false }).status).not.toMatch(/Chevauche/)
+    expect(shiftListText(row, view, { locked: false }, textsOf("eventSchedule")).status).not.toMatch(/Chevauche/)
   })
 
   it("manual placement: no warning for an allowed overlap", () => {

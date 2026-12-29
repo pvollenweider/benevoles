@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest"
+import { textsOf } from "@/i18n/testing"
 import { shiftListText, shiftViewState, type TimelineShift } from "../public-timeline"
 import {
   readShiftView,
@@ -32,7 +33,7 @@ describe("one rule for the timeline and the list (#808)", () => {
   })
 
   it("writes the list item in plain words", () => {
-    const text = (s: TimelineShift, over = {}, opts: { locked: boolean; limitReached?: number } = { locked: false }) => shiftListText(s, state({ shift: s, ...over }), opts)
+    const text = (s: TimelineShift, over = {}, opts: { locked: boolean; limitReached?: number } = { locked: false }) => shiftListText(s, state({ shift: s, ...over }), opts, textsOf("eventSchedule"))
     expect(text(shift({ label: "Comptoir" }))).toEqual({ title: "10h–12h · Bar (Comptoir)", status: "2 places libres sur 3", details: null })
     expect(text(shift({ startTime: "22:00", endTime: "02:00", minAge: 18, requiresApproval: true }))).toMatchObject({ title: "22h–02h (jusqu'au lendemain) · Bar", details: "18 ans minimum · Sur validation" })
     expect(text(shift(), { held: "requested" }).status).toBe("Demande envoyée")

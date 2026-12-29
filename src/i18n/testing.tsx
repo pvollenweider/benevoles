@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { ReactNode } from "react"
-import { NextIntlClientProvider } from "next-intl"
+import { NextIntlClientProvider, type useTranslations } from "next-intl"
 import { createTranslator } from "use-intl/core"
 import type { AppLocale } from "./locales"
-import { messagesFor } from "./messages"
+import { messagesFor, type Messages } from "./messages"
 
 /** next-intl/server in French for a server page's test: `vi.mock("next-intl/server", async () => (await import("@/i18n/testing")).frenchServer)`. */
 export const frenchServer = {
@@ -14,9 +14,19 @@ export const frenchServer = {
   getTranslations: async (namespace: string) => createTranslator({ locale: "fr", messages: messagesFor("fr"), namespace: namespace as "waitlistOffer.page" }),
 }
 
+/** One area's texts, for a function that takes them: `barText(input, textsOf("eventSchedule"))`. */
+export const textsOf = <N extends keyof Messages>(namespace: N, locale: AppLocale = "fr") =>
+  createTranslator({ locale, messages: messagesFor(locale), namespace }) as unknown as ReturnType<typeof useTranslations<N>>
+
 /** A component's texts, for its test: `render(<Page />, { wrapper: textsIn("fr") })`. */
 export const textsIn = (locale: AppLocale) => function Texts({ children }: { children: ReactNode }) {
   return <NextIntlClientProvider locale={locale} messages={messagesFor(locale)} timeZone="Europe/Zurich">{children}</NextIntlClientProvider>
+}
+
+/** An element with the French catalogue around it, for a render without Testing Library (server, hydration). */
+export const inFrench = (ui: ReactNode) => {
+  const Texts = textsIn("fr")
+  return <Texts>{ui}</Texts>
 }
 
 /**

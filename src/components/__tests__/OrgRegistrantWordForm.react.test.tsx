@@ -4,7 +4,7 @@
 
 import "@testing-library/jest-dom/vitest"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, waitFor } from "@/i18n/testing-render"
 import OrgRegistrantWordForm from "@/components/admin/OrgRegistrantWordForm"
 import { RegistrantWordProvider } from "@/components/public/RegistrantWordContext"
 import { RosterSummary } from "@/components/public/RosterName"

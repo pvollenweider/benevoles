@@ -3,9 +3,10 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, cleanup, fireEvent, within, act, waitFor } from "@testing-library/react"
+import { render, screen, cleanup, fireEvent, within, act, waitFor } from "@/i18n/testing-render"
 import { hydrateRoot, type Root } from "react-dom/client"
 import { renderToString } from "react-dom/server"
+import { inFrench } from "@/i18n/testing"
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
@@ -31,7 +32,7 @@ describe("EventPageClient — Frise / Liste (#808)", () => {
   afterEach(() => { cleanup(); localStorage.clear(); Reflect.deleteProperty(window, "matchMedia"); vi.unstubAllGlobals(); vi.restoreAllMocks() })
 
   it("renders both views in the server HTML, CSS showing the one for the screen", () => {
-    const html = renderToString(<EventPageClient orgSlug="org" eventSlug="fete" initialEvent={event} />)
+    const html = renderToString(inFrench(<EventPageClient orgSlug="org" eventSlug="fete" initialEvent={event} />))
     // The two wrappers and the toggle look share one media query, computed from this event.
     expect(html).toContain("event-shift-view-narrow")
     expect(html).toContain("event-shift-view-wide")
@@ -110,7 +111,7 @@ describe("EventPageClient — Frise / Liste (#808)", () => {
 
   it("follows the event's setting « Frise » on every width, without the « auto » double render", () => {
     const friseEvent = { ...event, publicShiftView: "frise" as const }
-    const html = renderToString(<EventPageClient orgSlug="org" eventSlug="fete" initialEvent={friseEvent} />)
+    const html = renderToString(inFrench(<EventPageClient orgSlug="org" eventSlug="fete" initialEvent={friseEvent} />))
     // One view only, and its button is pressed without waiting for the width.
     expect(html).toContain("Planning du")
     expect(html).not.toContain("Créneaux du")
@@ -168,12 +169,12 @@ describe("EventPageClient — Frise / Liste (#808)", () => {
   it("computes the automatic breakpoint from the event's shifts, capped at 640 px", () => {
     // 10–11 and 13–14: span 240 min, shortest 60 min -> 150 + 256 = 406 px.
     const narrow = { ...event, shifts: [shift("a", { startTime: "10:00", endTime: "11:00" }), shift("b", { startTime: "13:00", endTime: "14:00" })] }
-    const narrowHtml = renderToString(<EventPageClient orgSlug="org" eventSlug="fete" initialEvent={narrow} />)
+    const narrowHtml = renderToString(inFrench(<EventPageClient orgSlug="org" eventSlug="fete" initialEvent={narrow} />))
     expect(narrowHtml).toContain("@media (min-width:406px)")
     // 08:00–08:30 and 20:00–20:30 are 30 min shifts: no width makes them readable (60 px at most),
     // so the day is never the default and the 640 px cap applies.
     const wide = { ...event, shifts: [shift("a", { startTime: "08:00", endTime: "08:30" }), shift("b", { startTime: "20:00", endTime: "20:30" })] }
-    const wideHtml = renderToString(<EventPageClient orgSlug="org" eventSlug="fete" initialEvent={wide} />)
+    const wideHtml = renderToString(inFrench(<EventPageClient orgSlug="org" eventSlug="fete" initialEvent={wide} />))
     expect(wideHtml).toContain("@media (min-width:640px)")
   })
   // ── The measured column (#1407): a sentence that follows the real card width ──────────────
@@ -226,7 +227,7 @@ describe("EventPageClient — Frise / Liste (#808)", () => {
   const flushFrame = () => act(async () => { await new Promise((resolve) => setTimeout(resolve, 30)) })
 
   it("reserves the rotate sentence's line in the server HTML, hidden from the accessibility tree", () => {
-    const html = renderToString(<EventPageClient orgSlug="org" eventSlug="fete" initialEvent={event} />)
+    const html = renderToString(inFrench(<EventPageClient orgSlug="org" eventSlug="fete" initialEvent={event} />))
     expect(html).toContain("event-shift-rotate-narrow")
     expect(html).toContain("Pour voir la journée en frise, tourne le téléphone ou touche « Frise ».")
     expect(html).toContain("invisible")
@@ -247,7 +248,7 @@ describe("EventPageClient — Frise / Liste (#808)", () => {
   it("renders no rotate sentence when the threshold is not a positive number", () => {
     const long = { ...event, startDate: "2030-06-01T00:00:00.000Z", endDate: "2030-10-31T00:00:00.000Z" }
     for (const e of [{ ...event, publicShiftView: "frise" as const }, { ...event, publicShiftView: "liste" as const }, long]) {
-      const html = renderToString(<EventPageClient orgSlug="org" eventSlug="x" initialEvent={e} />)
+      const html = renderToString(inFrench(<EventPageClient orgSlug="org" eventSlug="x" initialEvent={e} />))
       expect(html).not.toContain("Pour voir la journée en frise, tourne le téléphone ou touche « Frise ».")
       expect(html).not.toContain("event-shift-rotate-narrow")
     }
@@ -338,7 +339,7 @@ describe("EventPageClient — Frise / Liste (#808)", () => {
   ])("hydrates the server HTML for %s without a recoverable error", async (_label, initialEvent) => {
     const container = document.createElement("div")
     document.body.appendChild(container)
-    container.innerHTML = renderToString(<EventPageClient orgSlug="org" eventSlug="fete" initialEvent={initialEvent} />)
+    container.innerHTML = renderToString(inFrench(<EventPageClient orgSlug="org" eventSlug="fete" initialEvent={initialEvent} />))
     const errors: string[] = []
     const recoverable: unknown[] = []
     const spy = vi.spyOn(console, "error").mockImplementation((...args: unknown[]) => { errors.push(args.map(String).join(" ")) })
@@ -346,7 +347,7 @@ describe("EventPageClient — Frise / Liste (#808)", () => {
     act(() => {
       root = hydrateRoot(
         container,
-        <EventPageClient orgSlug="org" eventSlug="fete" initialEvent={initialEvent} />,
+        inFrench(<EventPageClient orgSlug="org" eventSlug="fete" initialEvent={initialEvent} />),
         // React reports a server/client mismatch here even when console.error is quiet about it.
         { onRecoverableError: (error) => { recoverable.push(error) } },
       )

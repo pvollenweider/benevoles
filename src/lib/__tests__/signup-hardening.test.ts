@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { shiftHasEnded, endedShift } from "../shift-ended"
 import { pastShiftRefusal, busySignupRefusal } from "../signup-eligibility"
+import { textsOf } from "@/i18n/testing"
 import { barText, shiftListText, shiftViewState, type TimelineShift } from "../public-timeline"
 import { hasAvailableShift, isShiftSelectable, noAvailableShiftText, type SignupShift } from "../public-signup"
 import { overlapConflict, signupConflictReason } from "../signup-conflict"
@@ -74,16 +75,16 @@ describe("« Terminé » on the public schedule", () => {
   it("is never selectable, its name and list text say « Terminé »", () => {
     const view = shiftViewState({ shift: shift(), selected: false, conflict: false, reserved: false, locked: false })
     expect(view).toMatchObject({ ended: true, unavailable: true, clickable: false, look: "unavailable" })
-    expect(barText({ shift: shift(), selected: false, reserved: false, locked: false }).ariaLabel).toBe("Terminé, Bar 10h–12h")
-    expect(shiftListText(shift(), view, { locked: false }).status).toBe("Terminé")
+    expect(barText({ shift: shift(), selected: false, reserved: false, locked: false }, textsOf("eventSchedule")).ariaLabel).toBe("Terminé, Bar 10h–12h")
+    expect(shiftListText(shift(), view, { locked: false }, textsOf("eventSchedule")).status).toBe("Terminé")
     // Over and full: « Terminé », no waitlist to join.
     const fullEnded = shift({ waitlistEnabled: true })
-    expect(shiftListText(fullEnded, shiftViewState({ shift: fullEnded, selected: false, conflict: false, reserved: false, locked: false }), { locked: false }).status).toBe("Terminé")
+    expect(shiftListText(fullEnded, shiftViewState({ shift: fullEnded, selected: false, conflict: false, reserved: false, locked: false }), { locked: false }, textsOf("eventSchedule")).status).toBe("Terminé")
   })
 
   it("the list says « Terminé » before an overlap, like the bar", () => {
     const view = shiftViewState({ shift: shift(), selected: false, conflict: true, reserved: false, locked: false })
-    expect(shiftListText(shift(), view, { locked: false }).status).toBe("Terminé")
+    expect(shiftListText(shift(), view, { locked: false }, textsOf("eventSchedule")).status).toBe("Terminé")
   })
 
   it("a shift the visitor holds keeps its own state", () => {

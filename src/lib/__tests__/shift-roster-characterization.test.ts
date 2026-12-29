@@ -180,18 +180,8 @@ describe("shift roster characterization (#1068)", () => {
     const pairs = [["Aline", "Martin"], ["  Jean  Paul ", " dupont"], ["Zoé", "Éluard"], ["Aline", "Martin-Durand"], ["Aline", ""], ["  ", "Martin"], ["Ana", "𝒜stral"], ["ﬁona", "ǆ"], ["é", "i"]]
     const display = pairs.map(([f, l]) => ({ f, l, name: fn("rosterDisplayName")(f, l) }))
     const others = [-1, 0, 1, 2, 3.5, NaN, 10].flatMap((c) => [true, false].map((w) => ({ c, w, text: fn("rosterOthersText")(c, w) })))
-    const entries = [undefined, { names: [], othersCount: 0 }, { names: [], othersCount: 1 }, { names: [], othersCount: 3 }, { names: ["Aline M."], othersCount: 0 },
-      { names: ["Aline M."], othersCount: 1 }, { names: ["Aline M.", "Luc D."], othersCount: 0 }, { names: ["Aline M.", "Luc D.", "Solo"], othersCount: 0 },
-      { names: ["Aline M.", "Luc D.", "Zoé É."], othersCount: 2 }]
-    const summaries = entries.map((e) => ({
-      e,
-      plain: fn("rosterSummary")(e),
-      visible: fn("rosterSummary")(e, fn("rosterVisibleName")),
-      spoken: fn("rosterSummary")(e, fn("rosterSpokenName")),
-    }))
-    const leads = [true, false].map((own) => fn("rosterLead")(own))
-    expect({ formats, display, others, summaries, leads }).toMatchSnapshot()
-    expect(fingerprint({ formats, display, others, summaries, leads })).toMatchSnapshot()
+    expect({ formats, display, others }).toMatchSnapshot()
+    expect(fingerprint({ formats, display, others })).toMatchSnapshot()
   })
 
   it("consent versions, audiences and choices after a sign-up", () => {

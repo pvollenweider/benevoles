@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, waitFor, cleanup, act } from "@testing-library/react"
+import { render, screen, fireEvent, waitFor, cleanup, act } from "@/i18n/testing-render"
 
 // « Je ne suis pas disponible pour cet événement » (#558): a visible button from an invitation
 // link, a confirmation step, then an acknowledgement with focus moved onto it. Never a state

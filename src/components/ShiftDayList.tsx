@@ -4,8 +4,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useState } from "react"
+import { useLocale, useTranslations } from "next-intl"
+import { frenchLang } from "@/i18n/locales"
 import ShiftInfoList from "@/components/ShiftInfoList"
-import { detailsButtonName, type ShiftDetails } from "@/lib/shift-details"
+import type { ShiftDetails } from "@/lib/shift-details"
 import { fmt, toMin } from "@/lib/gantt-utils"
 import { shiftListText, shiftViewState, type HeldKind, type TimelineShift } from "@/lib/public-timeline"
 import type { ShiftRosterEntry } from "@/lib/shift-roster"
@@ -75,6 +77,9 @@ export default function ShiftDayList({
   /** The sectors the event groups its shifts by (#1469), in order; empty or absent = no grouping. */
   sectors?: PublicSector[]
 }) {
+  const t = useTranslations("eventSchedule")
+  // What the organisation wrote is French, whatever the page's language.
+  const ownLang = frenchLang(useLocale())
   const [openDetails, setOpenDetails] = useState<Set<string>>(() => new Set())
   const visible = shifts
     .filter((s) => s.status !== "cancelled")
@@ -93,7 +98,7 @@ export default function ShiftDayList({
       locked,
     })
     const textOpts = { locked: locked && !view.selected, limitReached: view.selected ? undefined : limitReachedRoles?.get(shift.roleName) }
-    const text = shiftListText(shift, view, textOpts)
+    const text = shiftListText(shift, view, textOpts, t)
     const look = shiftListRowLook({ view, roleName: shift.roleName, colorKey: shift.colorKey, limitReached: textOpts.limitReached })
     const rosterEntry = roster?.get(shift.id)
     const rosterId = rosterEntry && (rosterEntry.names.length > 0 || rosterEntry.othersCount > 0) ? `roster-list-${shift.id}` : undefined
@@ -154,7 +159,7 @@ export default function ShiftDayList({
                 type="button"
                 aria-expanded={open}
                 aria-controls={panelId}
-                aria-label={detailsButtonName(text.title)}
+                aria-label={t("details.buttonNamed", { shift: text.title })}
                 onClick={() => setOpenDetails((prev) => {
                   const next = new Set(prev)
                   if (next.has(shift.id)) next.delete(shift.id)
@@ -166,10 +171,10 @@ export default function ShiftDayList({
                 <svg aria-hidden="true" className={`h-3.5 w-3.5 transition-transform motion-reduce:transition-none ${open ? "rotate-90" : ""}`} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
-                Détails
+                {t("details.button")}
               </button>
               <div id={panelId} hidden={!open} className="mt-1 px-1 text-sm text-gray-700 break-words">
-                {info.description && <p className="whitespace-pre-line">{info.description}</p>}
+                {info.description && <p lang={ownLang} className="whitespace-pre-line">{info.description}</p>}
                 <ShiftInfoList info={info.info} className={info.description ? "mt-1" : ""} />
               </div>
             </>
@@ -183,29 +188,30 @@ export default function ShiftDayList({
     : after ? "mt-2" : ""
   const showItems = shows.map((show, i) => (
     <li key={`show-${i}`} className={`rounded-xl bg-indigo-50 px-4 py-2 text-sm text-indigo-950 break-words ${i > 0 ? "mt-2" : ""}`}>
-      Spectacle : {show.name}, {fmt(show.startTime)}–{fmt(show.endTime)}
+      {t.rich("day.show", { name: show.name, hours: `${fmt(show.startTime)}–${fmt(show.endTime)}`, own: (name) => (ownLang ? <span lang={ownLang}>{name}</span> : name) })}
     </li>
   ))
 
   const groups = groupShiftsBySector(rows.map((r) => ({ ...r, sectorId: r.shift.sectorId })), sectors ?? [])
   if (!groups || (groups.length === 1 && groups[0].id === null)) {
     return (
-      <ul aria-label={`Créneaux du ${dayLabel}`} className="mb-5">
+      <ul aria-label={t("day.shifts", { day: dayLabel })} className="mb-5">
         {showItems}
         {rows.map((row, i) => renderRow(row, gapOf(rows, i, shows.length > 0)))}
       </ul>
     )
   }
 
+  const sectorTitle = (group: { id: string | null; name: string }) => (group.id === null ? t("day.noSector") : group.name)
   return (
     <div className="mb-5">
-      {shows.length > 0 && <ul aria-label={`Spectacles du ${dayLabel}`}>{showItems}</ul>}
+      {shows.length > 0 && <ul aria-label={t("day.shows", { day: dayLabel })}>{showItems}</ul>}
       {groups.map((group, g) => (
         <section key={group.id ?? "none"} className={g > 0 || shows.length > 0 ? "mt-4" : undefined}>
           {/* Under the day's <h2> and visibly below it (smaller, groups closer than days); never
               truncated: a sector name is at most 60 characters. */}
-          <h3 className="mb-2 border-b border-gray-200 pb-1 text-xs font-semibold text-gray-600 break-words">{group.name}</h3>
-          <ul aria-label={`Créneaux ${group.name}, ${dayLabel}`}>
+          <h3 lang={group.id === null ? undefined : ownLang} className="mb-2 border-b border-gray-200 pb-1 text-xs font-semibold text-gray-600 break-words">{sectorTitle(group)}</h3>
+          <ul aria-label={t("day.sectorShifts", { sector: sectorTitle(group), day: dayLabel })}>
             {group.shifts.map((row, i) => renderRow(row, gapOf(group.shifts, i, false)))}
           </ul>
         </section>

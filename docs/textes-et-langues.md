@@ -46,6 +46,15 @@ Tests : `src/i18n/testing.tsx` fournit le catalogue à une page serveur (`french
 
 Dans l'ordre : langue imposée par l'organisation, choix de la personne, langues du navigateur, français. Seul le français est disponible : la langue imposée et le choix visible n'existent pas encore, et les pages non converties restent toujours en français.
 
+## La page d'événement, en cours
+
+Convertie par parties ; son chemin ne rejoint `TRANSLATED_PATHS` qu'avec la dernière, pour ne jamais mélanger deux langues.
+
+- Fait : la frise, la liste, le choix du mois, les créneaux choisis (`event-schedule.json`). La page et l'aperçu de l'organisateur donnent ces textes.
+- Reste : les messages autour du programme et `ShiftInfoList` (« Lieu », « À savoir »), puis le formulaire d'inscription.
+- Le mot affiché sur un créneau (« Complet », « Réservé ») et le nom lu par les lecteurs d'écran viennent de la même clé (`word.*`) : une traduction ne peut pas les séparer.
+- Dans un test, `render` de `src/i18n/testing-render.tsx` met le catalogue français autour du composant.
+
 ## Reste à convertir dans les emails aux bénévoles
 
 - Le message ciblé (`targeted-message.ts`) : l'aperçu d'un modèle de message l'exécute dans le navigateur de l'organisateur, qui recevrait tout le catalogue. Produire d'abord cet aperçu côté serveur.
@@ -56,5 +65,6 @@ Dans l'ordre : langue imposée par l'organisation, choix de la personne, langues
 - Enregistrer la langue à l'inscription, et écrire au moment de l'envoi les dates des emails et les phrases préparées à la mise en file : délai d'annulation, absence, raison d'un refus, action et heure d'un retrait.
 - Charger entièrement la page suivante quand sa langue peut changer : une navigation interne garde l'ancien `lang`.
 - Écrire les jours et les heures dans la langue de la page (`src/i18n/format.ts`, `dayLabel`, `datesLabel`) : ils sont encore en français partout.
+- Page d'événement : le « +1 » d'un créneau de nuit, écrit dans `DayTimeline.tsx`, doit venir de la même clé que le nom de la barre ; ajouter `lang` aux textes de l'association mêlés à d'autres dans une phrase (titre d'un créneau de la liste, ligne sous la frise, réponse requise).
 - Fixer la langue du navigateur dans `playwright.config.ts`.
 - Faire relire chaque traduction par une personne de langue maternelle, surtout le consentement aux données.
