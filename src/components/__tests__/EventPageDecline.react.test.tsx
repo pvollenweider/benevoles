@@ -111,6 +111,35 @@ describe("DeclineInvite on the public event page (#558)", () => {
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
   })
 
+  it.each([true, false])("the button goes with an earlier decline: the focus follows only if it was there (%s)", async (focused) => {
+    let resolveInvite!: (v: unknown) => void
+    const invitePromise = new Promise((res) => { resolveInvite = res })
+    vi.stubGlobal("fetch", vi.fn((url: string) => {
+      if (url.startsWith("/api/public/fete")) return Promise.resolve(json(event))
+      if (url.startsWith("/api/public/member-invite/")) return invitePromise
+      return Promise.resolve(json({}))
+    }))
+    render(<EventPageClient orgSlug="org" eventSlug="fete" />)
+    const button = await screen.findByRole("button", { name: "Je ne suis pas disponible pour cet événement" })
+    if (focused) act(() => button.focus())
+    resolveInvite(json({ member: { firstName: "Léa", lastName: "M", email: "lea@x.ch", phone: "" }, reservedRolesAllowed: [], declined: true }))
+    const result = await screen.findByText(/Tu as indiqué ne pas être disponible pour cet événement\./)
+    if (focused) expect(result).toHaveFocus()
+    else expect(result).not.toHaveFocus()
+  })
+
+  it("the dialog's « Fermer » says it does nothing while the answer is being sent", async () => {
+    stubFetch({ declinePost: () => new Promise(() => {}) })
+    render(<EventPageClient orgSlug="org" eventSlug="fete" />)
+    fireEvent.click(await screen.findByRole("button", { name: "Je ne suis pas disponible pour cet événement" }))
+    const close = await screen.findByRole("button", { name: "Fermer" })
+    expect(close).not.toHaveAttribute("aria-disabled")
+    fireEvent.click(screen.getByRole("button", { name: "Confirmer" }))
+    expect(close).toHaveAttribute("aria-disabled", "true")
+    fireEvent.click(close)
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument()
+  })
+
   it("is not offered once the visitor already has a registration on this event", async () => {
     // A session token in localStorage with a live registration hides the button: per the open
     // question, declining is not offered again once the invite led to a registration.

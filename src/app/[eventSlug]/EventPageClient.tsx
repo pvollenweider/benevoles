@@ -66,6 +66,7 @@ import DayTimeline from "@/components/DayTimeline"
 import ShiftDayList from "@/components/ShiftDayList"
 import { useHydrated } from "@/lib/use-hydrated"
 import HydrationNotice from "@/components/HydrationNotice"
+import { hydrationNoticeId } from "@/lib/hydration-notice"
 import { groupDaysByMonth, isLongEvent, usesMonthView, visibleDays } from "@/lib/long-event"
 import { readShiftView, readShiftViewHintPlayed, saveShiftView, saveShiftViewHintPlayed, shiftViewButtonLook, shiftViewSetting, shownShiftView, showsRotateHint, wideShiftViewQuery, type ShiftView, type ShiftViewButtonLook, type ShiftViewSetting } from "@/lib/shift-view"
 import { chartMinWidth, daySpan, friseFromWidth, friseReadableWidth, type FriseDay } from "@/lib/frise-geometry"
@@ -1201,7 +1202,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
             registration on this event — the open question answers "no" to offering it again once
             every shift has been withdrawn, and this page only ever sees the current session. */}
         {inviteToken && !preview && myRegistrations.length === 0 && !previewResult && (
-          <DeclineInvite token={inviteToken} eventSlug={eventSlug} initialDeclined={declined} autoOpen={autoOpenDecline} fallbackFocusOnClose={() => titleRef.current} />
+          <DeclineInvite token={inviteToken} eventSlug={eventSlug} initialDeclined={declined} autoOpen={autoOpenDecline} fallbackFocusOnClose={() => titleRef.current} describedBy={accepting ? hydrationNoticeId(hydrated, "page-not-started") : undefined} />
         )}
 
         {event.pages.length > 0 && (
@@ -1335,6 +1336,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
             <div
               role="group"
               aria-labelledby="shift-view-label"
+              aria-describedby={!preview && accepting ? hydrationNoticeId(hydrated, "page-not-started") : undefined}
               className="inline-flex rounded-xl border border-gray-300 text-sm"
               // The one-time hint (part C) stops on the first interaction with these buttons.
               onPointerDown={() => setHintActive(false)}

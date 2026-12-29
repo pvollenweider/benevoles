@@ -57,6 +57,20 @@ describe("DeclineInvite on the server-rendered event page (#773)", () => {
     expect(document.activeElement).toBe(document.body)
   })
 
+  // The notice shows by CSS, which is not reliably announced: the controls it explains name it (#1343).
+  it("ties the « page did not start » notice to the controls that wait for it, until the page has started", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => json(url.startsWith("/api/public/member-invite/") ? { member, reservedRolesAllowed: [], declined: false } : {})))
+    const server = document.createElement("div")
+    server.innerHTML = renderToString(inFrench(<EventPageClient orgSlug="org" eventSlug="fete" initialEvent={event} />))
+    const described = [...server.querySelectorAll('[aria-describedby="page-not-started"]')]
+    expect(described.map((el) => el.getAttribute("role") ?? el.textContent)).toEqual(["Je ne suis pas disponible pour cet événement", "group"])
+    expect(server.querySelector("#page-not-started")).toHaveTextContent("Cette page n'a pas fini de se charger.")
+
+    const { container } = render(<EventPageClient orgSlug="org" eventSlug="fete" initialEvent={event} />)
+    await act(async () => {})
+    expect(container.querySelector('[aria-describedby="page-not-started"]')).toBeNull()
+  })
+
   it("keeps the ?decline=1 dialog out of the server HTML and opens it once mounted", async () => {
     search = new URLSearchParams({ token: "inv-1", decline: "1" })
     vi.stubGlobal("fetch", vi.fn((url: string) => Promise.resolve(json(url.startsWith("/api/public/member-invite/") ? { member, reservedRolesAllowed: [], declined: false } : {}))))
