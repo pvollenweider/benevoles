@@ -30,6 +30,7 @@ import { confirmationHtml } from "@/lib/confirmation-html"
 import { absenceRanges } from "@/lib/volunteer-absence-db"
 import { absenceDayDate, absenceDayKey, todayInZone } from "@/lib/volunteer-absence"
 import { signupAbsenceHits, signupAbsenceParagraphs } from "@/lib/volunteer-absence-copy"
+import { cancelledLinkSeries } from "@/lib/cancelled-link-series"
 import { pageSeries } from "@/lib/registration-series-page"
 
 const tooManyAttempts = () => tooManyRequestsResponse()
@@ -84,6 +85,14 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
   })
 
   if (!registration) {
+    // A cancelled registration's link opens nothing, but may still stop the person's regular
+    // activities. A 404 all the same: every other reader of this route forgets the link.
+    const stoppable = await cancelledLinkSeries(token, new Date())
+    if (stoppable) {
+      if (!orgLinksOpen(stoppable.organization)) return orgUnavailableResponse()
+      if (!(await tokenUseAllowed(token, "read"))) return tooManyAttempts()
+      return NextResponse.json({ error: "Inscription introuvable ou déjà annulée.", stoppable: stoppable.series }, { status: 404 })
+    }
     await recordTokenMiss(req)
     return notFoundResponse("Inscription introuvable ou déjà annulée.")
   }

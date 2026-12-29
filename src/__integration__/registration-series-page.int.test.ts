@@ -20,7 +20,10 @@ vi.mock("@/lib/notifications/outbox", async (orig) => ({
 import { prisma } from "@/lib/prisma"
 import { POST as seriesPost } from "@/app/api/public/registrations/[token]/series/route"
 import { POST as stopPost } from "@/app/api/public/registrations/[token]/series/[id]/stop/route"
-import { GET as pageGet } from "@/app/api/public/registrations/[token]/route"
+import { POST as reminderPost } from "@/app/api/public/registrations/[token]/series/[id]/reminder/route"
+import { POST as handoverPost } from "@/app/api/public/registrations/[token]/series/[id]/handover/route"
+import { stopSeries } from "@/lib/registration-series-page"
+import { GET as pageGet, DELETE as pageDelete } from "@/app/api/public/registrations/[token]/route"
 import { registrationToken } from "@/lib/token-vault"
 import { generateToken } from "@/lib/utils"
 
@@ -148,5 +151,98 @@ describe.skipIf(!url)("series from the personal page (#1921)", () => {
 
     const again = await stopPost(new Request("http://localhost/x", { method: "POST" }), { params: Promise.resolve({ token, id: created.seriesId }) })
     expect(again.status).toBe(404)
+  })
+
+  // The link of a cancelled registration: it stops the person's regular activity while they hold
+  // nothing ahead on the event, and does nothing else.
+  describe("the link of a cancelled registration", () => {
+    const read = async (token: string) => {
+      const res = await pageGet(new Request("http://localhost/x"), { params: Promise.resolve({ token }) })
+      return { status: res.status, body: await res.json() }
+    }
+    const stop = (token: string, id: string) => stopPost(new Request("http://localhost/x", { method: "POST" }), { params: Promise.resolve({ token, id }) })
+    const statusOf = async (id: string) => (await prisma.registrationSeries.findUniqueOrThrow({ where: { id } })).status
+
+    /** A followed activity whose every date the person has cancelled; the link is the first one's. */
+    async function allCancelled() {
+      const s = await setup()
+      const { seriesId } = await (await call(s.token, { registrationId: s.first.id })).json()
+      await prisma.registration.updateMany({ where: { volunteerId: s.claire.id }, data: { status: "cancelled" } })
+      return { ...s, seriesId: seriesId as string }
+    }
+
+    it("names the activity and nothing else, still as a 404, then stops it", async () => {
+      const { token, seriesId } = await allCancelled()
+      const page = await read(token)
+      expect(page.status).toBe(404)
+      expect(page.body).toEqual({
+        error: "Inscription introuvable ou déjà annulée.",
+        stoppable: [{
+          id: seriesId, pattern: { weekdays: [2], everyWeeks: 1, monthWeeks: [] }, roleName: "Caisse", startTime: "17:00", endTime: "20:00",
+          untilDay: tuesday(4).toISOString().slice(0, 10),
+        }],
+      })
+      const res = await stop(token, seriesId)
+      expect(res.status).toBe(200)
+      expect(await res.json()).toEqual({ cancelled: 0, kept: [] })
+      expect(await statusOf(seriesId)).toBe("stopped")
+      // Nothing left to stop: a link that does not work, as any other.
+      expect((await read(token)).body).toEqual({ error: "Inscription introuvable ou déjà annulée." })
+      expect((await stop(token, seriesId)).status).toBe(404)
+    })
+
+    it("does nothing while the person holds a place ahead, which has its own working link", async () => {
+      const { token, seriesId, claire, shifts } = await allCancelled()
+      await prisma.registration.updateMany({ where: { volunteerId: claire.id, shiftId: shifts[3].id }, data: { status: "active" } })
+      expect((await read(token)).body).toEqual({ error: "Inscription introuvable ou déjà annulée." })
+      expect((await stop(token, seriesId)).status).toBe(404)
+      expect(await statusOf(seriesId)).toBe("active")
+      expect(await prisma.registration.count({ where: { volunteerId: claire.id, status: "active" } })).toBe(1)
+    })
+
+    it("refuses under the series lock when a place came in after the link was read", async () => {
+      const { seriesId, claire, event, shifts } = await allCancelled()
+      await prisma.registration.updateMany({ where: { volunteerId: claire.id, shiftId: shifts[3].id }, data: { status: "active" } })
+      const out = await stopSeries({ volunteerId: claire.id, eventId: event.id }, seriesId, "Europe/Zurich", new Date(), { onlyIfNothingAhead: true })
+      expect(out).toEqual({ kind: "not_found" })
+      expect(await statusOf(seriesId)).toBe("active")
+    })
+
+    it("still works when what the person holds is over", async () => {
+      const { token, seriesId, claire, event } = await allCancelled()
+      const past = await prisma.shift.create({ data: { eventId: event.id, roleName: "Caisse", label: "Avant", date: tuesday(-3), startTime: "17:00", endTime: "20:00", capacity: 2 } })
+      await prisma.registration.create({ data: { eventId: event.id, shiftId: past.id, volunteerId: claire.id, status: "active", source: "public_form", ...registrationToken.data(generateToken()) } })
+      expect((await read(token)).body.stoppable).toHaveLength(1)
+      expect((await stop(token, seriesId)).status).toBe(200)
+    })
+
+    it("never reaches another person's or another event's activity", async () => {
+      const a = await allCancelled()
+      const b = await allCancelled()
+      expect((await stop(a.token, b.seriesId)).status).toBe(404)
+      expect(await statusOf(b.seriesId)).toBe("active")
+      expect((await read(a.token)).body.stoppable.map((x: { id: string }) => x.id)).toEqual([a.seriesId])
+    })
+
+    it("shows nothing once the activity is over, or for an erased person", async () => {
+      const over = await allCancelled()
+      await prisma.registrationSeries.update({ where: { id: over.seriesId }, data: { untilDay: tuesday(-3) } })
+      expect((await read(over.token)).body.stoppable).toBeUndefined()
+      const erased = await allCancelled()
+      await prisma.volunteer.update({ where: { id: erased.claire.id }, data: { erasedAt: new Date() } })
+      expect((await read(erased.token)).body.stoppable).toBeUndefined()
+      expect((await stop(erased.token, erased.seriesId)).status).toBe(404)
+    })
+
+    it("opens no other action: reminder, handover, sign-up to an activity, withdrawal", async () => {
+      const { token, seriesId, first } = await allCancelled()
+      const params = { params: Promise.resolve({ token, id: seriesId }) }
+      const send = (method: string, body: unknown) => new Request("http://localhost/x", { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
+      expect((await reminderPost(send("POST", { mode: "eve" }), params)).status).toBe(404)
+      expect((await handoverPost(send("POST", { email: "x@example.org" }), params))!.status).toBe(404)
+      expect((await call(token, { registrationId: first.id, preview: true })).status).toBe(404)
+      expect((await pageDelete(send("DELETE", {}), { params: Promise.resolve({ token }) })).status).toBe(404)
+      expect(await statusOf(seriesId)).toBe("active")
+    })
   })
 })

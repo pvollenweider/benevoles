@@ -138,18 +138,30 @@ export async function setSeriesReminder(who: Who, seriesId: string, mode: Series
   return count > 0
 }
 
+/** Whether the person holds anything not started yet on the event: a place, a request, a waitlist entry. */
+export async function hasLiveAhead(db: Pick<typeof prisma, "registration">, who: Who, timeZone: string, now: Date): Promise<boolean> {
+  const held = await db.registration.findMany({
+    where: { ...who, status: { in: [...LIVE_STATUSES] } },
+    select: { shift: { select: { date: true, startTime: true } } },
+  })
+  return held.some((r) => shiftStartsAt(r.shift, timeZone).getTime() > now.getTime())
+}
+
 /**
  * Stops the series and cancels its dates still ahead, each through the usual self-cancellation
  * (#946 deadlines, waitlist promotion, the organisation told). The stop commits first, under the
  * series lock the production takes too: no date is produced after it. A date past its deadline stays.
+ * `onlyIfNothingAhead`: refused, under that lock, once the person holds anything ahead on the event
+ * (the link of a cancelled registration, which may stop the series but cancel nothing).
  */
-export async function stopSeries(who: Who, seriesId: string, timeZone: string, now: Date): Promise<StopSeriesResult> {
+export async function stopSeries(who: Who, seriesId: string, timeZone: string, now: Date, { onlyIfNothingAhead = false } = {}): Promise<StopSeriesResult> {
   const stopped = await prisma.$transaction(async (tx) => {
     const [row] = await tx.$queryRaw<{ id: string }[]>`
       SELECT id FROM "RegistrationSeries"
       WHERE id = ${seriesId} AND "volunteerId" = ${who.volunteerId} AND "eventId" = ${who.eventId} AND status = 'active'
       FOR UPDATE`
     if (!row) return false
+    if (onlyIfNothingAhead && await hasLiveAhead(tx, who, timeZone, now)) return false
     await tx.registrationSeries.update({ where: { id: seriesId }, data: { status: "stopped", stoppedAt: now } })
     // Dates a pass logged but never told: the person just stopped and sees them on the page, an
     // email about them now would only confuse. The hourly pass takes active series only.

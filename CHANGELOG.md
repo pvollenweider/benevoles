@@ -54,6 +54,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Arrêter une activité régulière après avoir annulé ses dates** : quand on n'avait plus aucun créneau à venir, plus aucun lien ne permettait d'arrêter l'activité, et de nouvelles dates pouvaient s'ajouter. Le lien d'une inscription annulée permet maintenant de l'arrêter, et rien d'autre. « Renouveler mon lien » désactive aussi les liens des inscriptions annulées.
 - **« Toutes mes inscriptions »** : on ne peut plus renouveler son lien pendant une annulation, ce qui pouvait cacher son échec. Au lecteur d'écran, un refus d'annuler est annoncé même si on est passé à autre chose, et le renouvellement dit qu'il est en cours.
 - **« Passer la série à quelqu'un d'autre »** : au lecteur d'écran, une adresse refusée est annoncée aussi quand on valide avec Entrée, et le retrait d'une proposition dit qu'il est en cours. Un message d'erreur disparaît avec le formulaire, et le clavier garde sa place quand la page se met à jour.
 - **Activités régulières sur « Mes inscriptions »** : une date gardée après un arrêt, puis reprise dans la même activité, ne s'affiche plus deux fois. Quand l'inscription dont on a ouvert le lien est annulée, la page se met à jour et ses autres cartes continuent de fonctionner. Au clavier et au lecteur d'écran, arrêter sa dernière activité mène au titre de la page. Un ancien message d'échec ne reste plus affiché quand on rouvre la confirmation d'arrêt.

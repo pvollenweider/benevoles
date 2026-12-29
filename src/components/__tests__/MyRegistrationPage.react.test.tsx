@@ -361,6 +361,93 @@ describe("MyRegistrationPage — a date of a series with an earlier deadline", (
   })
 })
 
+describe("MyRegistrationPage — the link of a cancelled registration", () => {
+  afterEach(() => { cleanup(); vi.unstubAllGlobals() })
+
+  const activity = (id: string, roleName: string) => ({ id, pattern: { weekdays: [2], everyWeeks: 1, monthWeeks: [] }, roleName, startTime: "17:00", endTime: "20:00", untilDay: "2031-06-30" })
+  async function open(stoppable: unknown, stop: () => Promise<unknown> = () => Promise.resolve(json({ cancelled: 0, kept: [] }))) {
+    const fetchMock = vi.fn((url: string, init?: RequestInit) => init?.method === "POST"
+      ? stop()
+      : Promise.resolve(json({ error: "Inscription introuvable ou déjà annulée.", stoppable }, 404)))
+    vi.stubGlobal("fetch", fetchMock)
+    render(<MyRegistrationPage />)
+    await screen.findByRole("heading", { level: 1, name: "Ce lien ne fonctionne pas" })
+    return fetchMock
+  }
+  const trigger = (role: string) => screen.getByRole("button", { name: new RegExp(`^Ne plus venir chaque mardi ?\\(${role}`) })
+  const openStop = (role: string) => { act(() => trigger(role).focus()); fireEvent.click(trigger(role)) }
+
+  it("shows no activity for any other link", async () => {
+    await open(undefined)
+    expect(screen.queryByRole("article")).toBeNull()
+    expect(screen.queryByRole("button", { name: /Ne plus venir/ })).toBeNull()
+    expect(screen.getByRole("button", { name: "Recevoir un nouveau lien" })).toBeInTheDocument()
+  })
+
+  it("stops the activity through the link, says it once and shows it, the focus on what is left", async () => {
+    const fetchMock = await open([activity("s1", "Caisse"), activity("s2", "Bar")])
+    openStop("Caisse")
+    const dialog = screen.getByRole("alertdialog", { name: "Ne plus venir chaque mardi ?" })
+    expect(dialog).toHaveAccessibleDescription("Plus aucune date de la série ne sera ajoutée.")
+    expect(within(dialog).getByRole("button", { name: "Garder la série" })).toHaveFocus()
+    fireEvent.click(within(dialog).getByRole("button", { name: "Arrêter la série" }))
+    await waitFor(() => expect(screen.getByRole("heading", { level: 2, name: "Chaque mardi · Bar" })).toHaveFocus())
+    expect(fetchMock.mock.calls.filter(([, init]) => init?.method === "POST").map(([url]) => url)).toEqual(["/api/public/registrations/tok-bar/series/s1/stop"])
+    await waitFor(() => expect(screen.getAllByRole("status").map((e) => e.textContent)).toContain("Série arrêtée."))
+    expect(screen.getAllByText("Série arrêtée.")).toHaveLength(2)
+
+    openStop("Bar")
+    fireEvent.click(screen.getByRole("button", { name: "Arrêter la série" }))
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Ce lien ne fonctionne pas" })).toHaveFocus())
+    expect(screen.queryByRole("article")).toBeNull()
+  })
+
+  it("« Garder la série » and Escape give the focus back to the button", async () => {
+    await open([activity("s1", "Caisse")])
+    openStop("Caisse")
+    fireEvent.click(screen.getByRole("button", { name: "Garder la série" }))
+    expect(trigger("Caisse")).toHaveFocus()
+    openStop("Caisse")
+    fireEvent.keyDown(screen.getByRole("alertdialog"), { key: "Escape" })
+    expect(screen.queryByRole("alertdialog")).toBeNull()
+    expect(trigger("Caisse")).toHaveFocus()
+  })
+
+  it("a refused stop keeps the activity and never says it is already over", async () => {
+    await open([activity("s1", "Caisse")], () => Promise.resolve(json({ error: "Inscription introuvable ou déjà annulée." }, 404)))
+    openStop("Caisse")
+    fireEvent.click(screen.getByRole("button", { name: "Arrêter la série" }))
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("La série n'a pas pu être arrêtée. Réessaie."))
+    expect(screen.getByRole("article")).toBeInTheDocument()
+  })
+
+  it("two stops on their way at once: none comes back", async () => {
+    const answers = [deferred<unknown>(), deferred<unknown>()]
+    let n = 0
+    await open([activity("s1", "Caisse"), activity("s2", "Bar")], () => answers[n++].promise)
+    for (const role of ["Caisse", "Bar"]) {
+      openStop(role)
+      fireEvent.click(screen.getByRole("button", { name: "Arrêter la série" }))
+    }
+    await act(async () => answers[0].resolve(json({ cancelled: 0, kept: [] })))
+    expect(screen.getAllByRole("article")).toHaveLength(1)
+    await act(async () => answers[1].resolve(json({ cancelled: 0, kept: [] })))
+    expect(screen.queryByRole("article")).toBeNull()
+  })
+
+  it("leaves the focus in the address being typed", async () => {
+    const answer = deferred<unknown>()
+    await open([activity("s1", "Caisse")], () => answer.promise)
+    openStop("Caisse")
+    fireEvent.click(screen.getByRole("button", { name: "Arrêter la série" }))
+    const email = screen.getByRole("textbox", { name: /Adresse email/ })
+    act(() => email.focus())
+    await act(async () => answer.resolve(json({ cancelled: 0, kept: [] })))
+    expect(screen.queryByRole("article")).toBeNull()
+    expect(email).toHaveFocus()
+  })
+})
+
 describe("MyRegistrationPage — the cards of a series", () => {
   afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
@@ -428,6 +515,10 @@ describe("MyRegistrationPage — the cards of a series", () => {
     fireEvent.click(screen.getByRole("button", { name: "Oui, annuler", hidden: true }))
     expect(await screen.findByText("Annulée")).toBeInTheDocument()
     expect(screen.queryByText("Place confirmée")).toBeNull()
+    // The cancelled link only stops the activity: what it can no longer do is not offered.
+    expect(screen.getByRole("button", { name: /^Ne plus venir chaque mardi/ })).toBeInTheDocument()
+    expect(screen.queryByRole("group", { name: /Rappels/ })).toBeNull()
+    expect(screen.queryByRole("button", { name: /Passer la série/ })).toBeNull()
   })
 
   it("a reload asked before a withdrawal never brings the withdrawn card back", async () => {

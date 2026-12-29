@@ -7,7 +7,6 @@ import { registrantWordOf } from "@/lib/registrant-word"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import PersonalLinkPanel from "@/components/PersonalLinkPanel"
 import AllRegistrationsLinkCard from "@/components/public/AllRegistrationsLinkCard"
-import LinkRequestForm from "@/components/LinkRequestForm"
 import DocMoreLink from "@/components/DocMoreLink"
 import { SECTION_DOC_LINKS, docHref } from "@/lib/help-links"
 import { offerDeadline, WAITLIST_STEPS, waitlistLabel } from "@/lib/waitlist-copy"
@@ -45,12 +44,14 @@ import { APP_TIME_ZONE } from "@/lib/time-zone"
 import { SIGN_UP_MORE_LABEL, bottomLink, emptyPageLink } from "@/lib/personal-page-links"
 import { cancelContacts, type SelfCancelReason } from "@/lib/cancel-deadline"
 import { isTokenShaped, requireTokenPath, tokenPath } from "@/lib/token-path"
-import MySeriesCard, { seriesStopTriggerId, seriesTitleId } from "@/components/public/MySeriesCard"
+import LinkNotWorking from "@/components/public/LinkNotWorking"
+import MySeriesCard, { seriesTitleId } from "@/components/public/MySeriesCard"
+import { seriesStopKeepId, seriesStopTriggerId } from "@/components/public/SeriesStop"
 import SeriesOfferPanel from "@/components/public/SeriesOfferPanel"
 import { seriesPanelId } from "@/components/public/SeriesPanel"
 import { SERIES_ARRIVAL_PARAM, seriesArrival } from "@/lib/series-arrival"
 import { seriesActionText, seriesArrivalText, seriesCreatedText, seriesSlotText, seriesStoppedText } from "@/lib/series-texts"
-import { linkAfterStop, registrationsOutsideSeries, seriesDay, withDateCancelled, type PageSeries, type SeriesOffer } from "@/lib/registration-series-copy"
+import { linkAfterStop, registrationsOutsideSeries, seriesDay, withDateCancelled, type PageSeries, type SeriesOffer, type StoppableSeries } from "@/lib/registration-series-copy"
 
 type ShiftRef = {
   label: string
@@ -156,6 +157,8 @@ export default function MyRegistrationPage() {
   // Not shaped like a token: no request, the page says the link is invalid straight away.
   const [loading, setLoading] = useState(() => isTokenShaped(token))
   const [error, setError] = useState<string | null>(null)
+  // What a cancelled registration's link may still stop (cancelled-link-series.ts).
+  const [stoppable, setStoppable] = useState<StoppableSeries[]>([])
   // The organisation is deactivated or suspended: a page of its own, without any registration.
   const [orgUnavailable, setOrgUnavailable] = useState<{ contact: string | null; afterLoad?: boolean } | null>(null)
   const [cancelling, setCancelling] = useState<string | null>(null)
@@ -246,6 +249,7 @@ export default function MyRegistrationPage() {
         if (isOrgUnavailable(d)) {
           setOrgUnavailable({ contact: orgUnavailableContact(d) })
         } else if (d.error) {
+          setStoppable(Array.isArray(d.stoppable) ? d.stoppable : [])
           setError(d.error)
         } else {
           setData(d)
@@ -595,19 +599,7 @@ export default function MyRegistrationPage() {
 
   if (orgUnavailable) return <OrgUnavailableNotice audience="volunteer" contact={orgUnavailable.contact} focusHeading={orgUnavailable.afterLoad} />
 
-  if (error || !data) {
-    return (
-      <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-        <div className="max-w-md w-full bg-white rounded-2xl border border-gray-200 p-8 text-center">
-          <h1 className="text-lg font-semibold text-gray-900 mb-2">Ce lien ne fonctionne pas</h1>
-          <p className="text-sm text-gray-700 mb-4">{error ?? "Ce lien est invalide ou a déjà été annulé."}</p>
-          <LinkRequestForm />
-          <p className="mt-4 text-sm"><DocMoreLink href={docHref(SECTION_DOC_LINKS.benevole.brokenLink)} about="ton lien personnel" /></p>
-          <Link href={data?.eventUrl ?? data?.orgHomeUrl ?? "/"} className="inline-block mt-6 text-blue-700 text-sm underline underline-offset-2">Retour à l&apos;accueil</Link>
-        </div>
-      </main>
-    )
-  }
+  if (error || !data) return <LinkNotWorking token={token} message={error ?? "Ce lien est invalide ou a déjà été annulé."} stoppable={stoppable} />
 
   // « Avant ta mission » (#560): the next confirmed shift not over yet, read on the visitor's clock.
   const next = nextConfirmedRegistration(data.registrations, new Date(), data.timeZone ?? APP_TIME_ZONE)
@@ -690,12 +682,13 @@ export default function MyRegistrationPage() {
                 const reg = data.registrations.find((r) => r.id === regId)
                 return reg ? cancelContacts(reg.shift, data.contactEmail, teamNameOf(data.organizationName)) : []
               }}
+              stopOnly={data.registrations.length === 0}
               stopOpen={stopOpenFor === s.id}
               isOutsideVolunteering={(regId) => data.registrations.find((r) => r.id === regId)?.outsideVolunteering ?? false}
               seriesOf={(regId) => data.registrations.find((r) => r.id === regId)?.seriesId ?? null}
               onStopOpen={() => {
                 setStopOpenFor(s.id)
-                setFocusRequest({ candidates: [byId(`series-stop-keep-${s.id}`), byId(seriesStopTriggerId(s.id))], regionId: seriesStopTriggerId(s.id) })
+                setFocusRequest({ candidates: [byId(seriesStopKeepId(s.id)), byId(seriesStopTriggerId(s.id))], regionId: seriesStopTriggerId(s.id) })
               }}
               onStopKeep={() => {
                 setStopOpenFor(null)

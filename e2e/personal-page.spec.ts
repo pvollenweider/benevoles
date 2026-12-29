@@ -391,3 +391,31 @@ test("a link of a closed organisation shows « Espace indisponible », nothing o
   await expect(page.getByText(/écrivez à/)).toBeVisible()
   expect.soft(await seriousViolations(page)).toEqual([])
 })
+
+// The link of a cancelled registration opens nothing, but still stops the person's regular
+// activity. The rules are tested with a database (registration-series-page.int.test.ts).
+test("a cancelled registration's link stops the regular activity, and shows nothing else", async ({ page }) => {
+  const activity = { id: "serie-1", pattern: { weekdays: [2], everyWeeks: 1, monthWeeks: [] }, roleName: "Caisse", startTime: "17:00", endTime: "20:00", untilDay: "2031-06-30" }
+  await page.route("**/api/public/registrations/cancelled-link", (route) => route.fulfill({ status: 404, json: { error: "Inscription introuvable ou déjà annulée.", stoppable: [activity] } }))
+  await page.route("**/api/public/registrations/cancelled-link/series/serie-1/stop", (route) => route.fulfill({ json: { cancelled: 0, kept: [] } }))
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto("/my/cancelled-link")
+
+  await expect(page.getByRole("heading", { level: 1, name: "Ce lien ne fonctionne pas" })).toBeVisible()
+  await expect(page.getByRole("heading", { level: 2, name: "Chaque mardi · Caisse" })).toBeVisible()
+  const stop = page.getByRole("button", { name: "Ne plus venir chaque mardi (Caisse, 17:00–20:00)" })
+  await stop.focus()
+  await page.keyboard.press("Enter")
+  await expect(page.getByRole("alertdialog", { name: "Ne plus venir chaque mardi ?" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Garder la série" })).toBeFocused()
+  expect.soft(await seriousViolations(page)).toEqual([])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+
+  await page.keyboard.press("Shift+Tab")
+  await page.keyboard.press("Enter")
+  await expect(page.getByText("Série arrêtée.").and(page.locator(":not([role=status])"))).toBeVisible()
+  await expect(page.getByRole("status").filter({ hasText: "Série arrêtée." })).toHaveCount(1)
+  await expect(page.getByRole("heading", { level: 1, name: "Ce lien ne fonctionne pas" })).toBeFocused()
+  await expect(stop).toHaveCount(0)
+  expect.soft(await seriousViolations(page)).toEqual([])
+})

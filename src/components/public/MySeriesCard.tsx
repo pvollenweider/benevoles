@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl"
 import { useTeamName } from "@/components/public/TeamNameContext"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import SeriesHandoverBlock from "./SeriesHandoverBlock"
+import SeriesStop, { type StopResult } from "./SeriesStop"
 import { announce } from "@/lib/announce"
 import { fmtRange } from "@/lib/gantt-utils"
 import { OUTSIDE_VOLUNTEERING_LABEL } from "@/lib/outside-volunteering"
@@ -12,7 +13,7 @@ import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import type { CancelContact } from "@/lib/cancel-deadline"
 import { seriesDay, seriesUntil, type PageSeries, type PageSeriesDate } from "@/lib/registration-series-copy"
 import {
-  seriesDateStateText, seriesReminderDoneText, seriesReminderHelpText, seriesSlotText, seriesStopLabelText, seriesStopSentence, seriesSummaryText, seriesTitleText,
+  seriesDateStateText, seriesReminderDoneText, seriesReminderHelpText, seriesSlotText, seriesStopSentence, seriesSummaryText, seriesTitleText,
 } from "@/lib/series-texts"
 
 /**
@@ -25,12 +26,9 @@ import {
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 
 export const seriesTitleId = (seriesId: string) => `series-title-${seriesId}`
-export const seriesStopTriggerId = (seriesId: string) => `series-stop-${seriesId}`
 
 /** `until`: the deadline to cancel by oneself, which describes the trigger. */
 type Controls = { trigger: ReactNode; until: ReactNode; panels: ReactNode }
-
-export type StopResult = { cancelled: number; kept: string[] }
 
 type Kind = "place" | "waiting" | "request" | "refused"
 function kindOf(d: PageSeriesDate): Kind | null {
@@ -48,7 +46,7 @@ const LIVE = new Set<string>(LIVE_STATUSES)
 const REMINDER_SETTLE_MS = 500
 const liveMine = (d: PageSeriesDate) => !!d.registration?.volunteerIsMine && LIVE.has(d.registration.status)
 
-export default function MySeriesCard({ token, series, open, onToggle, rowId, controlsFor, contactsFor, seriesOf, isOutsideVolunteering = () => false, stopOpen, onStopOpen, onStopKeep, onStopClose = () => {}, onStopped }: {
+export default function MySeriesCard({ token, series, open, onToggle, rowId, controlsFor, contactsFor, seriesOf, isOutsideVolunteering = () => false, stopOnly = false, stopOpen, onStopOpen, onStopKeep, onStopClose = () => {}, onStopped }: {
   token: string
   series: PageSeries
   /** Whether the dates are unfolded: held by the page, so a refresh keeps it. */
@@ -64,6 +62,8 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
   seriesOf: (registrationId: string) => string | null
   /** Whether a date is held outside volunteering (#1929), said under it. */
   isOutsideVolunteering?: (registrationId: string) => boolean
+  /** No registration is left: the links are all cancelled, and they only stop the series (cancelled-link-series.ts). */
+  stopOnly?: boolean
   stopOpen: boolean
   onStopOpen: () => void
   onStopKeep: () => void
@@ -72,10 +72,7 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
   onStopped: (result: StopResult) => void
 }) {
   const t = useTranslations("series")
-  const tWithdraw = useTranslations("withdrawal")
   const team = useTeamName()
-  const [stopping, setStopping] = useState(false)
-  const [stopError, setStopError] = useState("")
   // Reminders before the dates (#1933): the option shown is the one chosen; it is saved half a second
   // after the last change (arrow keys walk through the options), one request at a time, and the
   // last saved choice comes back on a failure.
@@ -121,32 +118,12 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
   const keptDates = ahead.filter((d) => ofThis(d) && !d.registration!.selfCancel.allowed)
   const stopText = seriesStopSentence({ cancellable: cancellable.length, waitlisted, kept: keptDates.map((d) => seriesDay(d.day)), team }, t)
   const slot = seriesSlotText(series, t)
-  const stopLabel = seriesStopLabelText(series.pattern, t)
   const reminderOptions = [
     { value: "none", detail: null },
     { value: "eve", detail: series.eveUnavailable && !series.remindersOff ? t("reminder.eveUnavailable") : null },
     { value: "monthly", detail: t("reminder.monthlyDetail") },
   ] as const
   const keptContacts = keptDates.length > 0 ? contactsFor(keptDates[0].registration!.id) : []
-
-  async function stop() {
-    if (stopping) return
-    setStopping(true)
-    setStopError("")
-    try {
-      const res = await fetch(requireTokenPath("/api/public/registrations", token, `/series/${encodeURIComponent(series.id)}/stop`), { method: "POST" })
-      const body = await res.json().catch(() => null)
-      if (res.ok) {
-        onStopped({ cancelled: body?.cancelled ?? 0, kept: Array.isArray(body?.kept) ? body.kept : [] })
-        return
-      }
-      setStopError(typeof body?.error === "string" ? body.error : t("stopping.failed"))
-    } catch {
-      setStopError(t("offline"))
-    } finally {
-      setStopping(false)
-    }
-  }
 
   function chooseReminder(mode: PageSeries["reminder"]) {
     setReminder(mode)
@@ -254,7 +231,7 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
         </details>
       )}
 
-      <div className="border-t border-gray-200 pt-3 space-y-1">
+      {!stopOnly && <div className="border-t border-gray-200 pt-3 space-y-1">
         <fieldset
           aria-describedby={reminderError ? `${reminderHintId} ${reminderErrorId}` : reminderHintId}
           data-series-reminder-choice
@@ -287,72 +264,14 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
         {/* Always mounted, so that the next text is voiced (announce). */}
         <p id={reminderErrorId} role="alert" className={reminderError ? "text-xs text-red-700" : "sr-only"}>{reminderError}</p>
         <p role="status" className="sr-only">{reminderStatus}</p>
-      </div>
+      </div>}
 
-      <SeriesHandoverBlock token={token} series={series} slotHint={` ${slot}`} otherOpen={stopOpen} onOpen={onStopClose} />
+      {!stopOnly && <SeriesHandoverBlock token={token} series={series} slotHint={` ${slot}`} otherOpen={stopOpen} onOpen={onStopClose} />}
 
-      <div className="border-t border-gray-200 pt-3">
-        <button
-          id={seriesStopTriggerId(series.id)}
-          type="button"
-          onClick={stopOpen ? onStopKeep : () => { setStopError(""); onStopOpen() }}
-          aria-expanded={stopOpen}
-          aria-controls={stopOpen ? `series-stop-panel-${series.id}` : undefined}
-          className="w-full sm:w-auto text-xs text-red-700 border border-red-300 rounded-lg px-3 py-1.5 text-left transition-colors hover:text-red-800 hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
-        >
-          {stopLabel}<span className="sr-only"> {slot}</span>
-        </button>
-        {stopOpen && (
-          <div
-            id={`series-stop-panel-${series.id}`}
-            role="alertdialog"
-            aria-labelledby={`series-stop-title-${series.id}`}
-            aria-describedby={`series-stop-desc-${series.id}`}
-            onKeyDown={(e) => { if (e.key === "Escape" && !stopping) { e.preventDefault(); onStopKeep() } }}
-            className="mt-3 bg-red-50 border border-red-200 rounded-lg p-3 space-y-2"
-          >
-            <p id={`series-stop-title-${series.id}`} className="text-sm font-medium text-red-800">{t("stopping.title", { action: stopLabel })}</p>
-            <p id={`series-stop-desc-${series.id}`} className="text-xs text-red-800">{stopText}</p>
-            {keptContacts.length > 0 && (
-              <div className="text-xs text-red-800">
-                <p>{tWithdraw("contacts.intro")}</p>
-                <ul className="mt-1 space-y-0.5">
-                  {keptContacts.map((c) => (
-                    <li key={c.label}>
-                      {c.label} :{" "}
-                      {c.href
-                        ? <a href={c.href} className="inline-block py-1 font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{c.text}</a>
-                        : <span className="font-medium">{c.text}</span>}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            <div className="flex flex-col gap-2 pt-1 sm:flex-row">
-              <button
-                type="button"
-                onClick={stop}
-                aria-disabled={stopping || undefined}
-                aria-busy={stopping || undefined}
-                className="sm:flex-1 bg-red-700 text-white rounded-lg px-3 py-1.5 text-xs font-medium hover:bg-red-800 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
-              >
-                {cancellable.length > 0 ? t("stopping.confirmDates") : t("stopping.confirm")}
-              </button>
-              <button
-                id={`series-stop-keep-${series.id}`}
-                type="button"
-                onClick={() => { if (!stopping) onStopKeep() }}
-                aria-disabled={stopping || undefined}
-                className="sm:flex-1 border border-gray-200 bg-white text-gray-700 rounded-lg px-3 py-1.5 text-xs font-medium hover:bg-gray-50 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-              >
-                {t("stopping.keep")}
-              </button>
-            </div>
-            {stopping && <p className="text-xs text-red-800">{t("sending")}</p>}
-            <p role="alert" className={stopError ? "text-xs text-red-800" : "sr-only"}>{stopError}</p>
-          </div>
-        )}
-      </div>
+      <SeriesStop
+        token={token} series={series} open={stopOpen} onOpen={onStopOpen} onKeep={onStopKeep} onStopped={onStopped}
+        text={stopText} cancelsDates={cancellable.length > 0} contacts={keptContacts}
+      />
     </article>
   )
 }

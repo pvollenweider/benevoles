@@ -61,8 +61,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
     // « Voir l'événement » hands out the event links of these registrations: whoever held the old
     // organisation link may have opened them. Renewing is the answer to a leak, so those event
     // links are rotated in the same transaction; the new organisation link reaches every event.
+    // Cancelled ones too: such a link still stops a regular activity (cancelled-link-series.ts).
     const live = await tx.registration.findMany({
-      where: { volunteerId: target.id, status: { in: [...LIVE_STATUSES] }, event: { organizationId: target.organizationId } },
+      where: { volunteerId: target.id, status: { in: [...LIVE_STATUSES, "cancelled"] }, event: { organizationId: target.organizationId } },
       select: { id: true },
     })
     for (const r of live) await tx.registration.update({ where: { id: r.id }, data: registrationToken.data(generateToken()) })

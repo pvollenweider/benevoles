@@ -160,13 +160,15 @@ describe("POST /api/public/mes-inscriptions/[token]/renouveler", () => {
     expect(m.lookupOrgLink).not.toHaveBeenCalled()
   })
 
-  it("also rotates the event links of the volunteer's live registrations in this organisation (they were reachable from the old link)", async () => {
+  it("also rotates the event links of the volunteer's live and cancelled registrations in this organisation (they were reachable from the old link)", async () => {
     const { POST } = await import("@/app/api/public/mes-inscriptions/[token]/renouveler/route")
     const res = await POST(post(), { params: Promise.resolve({ token: "tok" }) })
     expect(res.status).toBe(200)
     expect(m.regFindMany).toHaveBeenCalledWith(expect.objectContaining({
       where: expect.objectContaining({ volunteerId: "v1", event: { organizationId: "org-a" } }),
     }))
+    // A cancelled registration's link still stops a regular activity: a leaked one must die too.
+    expect(m.regFindMany.mock.calls[0][0].where.status.in).toEqual(expect.arrayContaining(["active", "cancelled"]))
     expect(m.regUpdate.mock.calls.map((c) => c[0].where.id)).toEqual(["r1", "r2"])
     for (const c of m.regUpdate.mock.calls) expect(c[0].data.editTokenHash).toEqual(expect.any(String))
   })
