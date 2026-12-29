@@ -11,6 +11,8 @@ import MyRegistrationsLayout from "@/app/my/[token]/layout"
 import AvailabilityForm from "@/components/AvailabilityForm"
 import PersonalLinkPanel from "@/components/PersonalLinkPanel"
 import AllRegistrationsLinkCard from "@/components/public/AllRegistrationsLinkCard"
+import MyShiftTaskLists from "@/components/public/MyShiftTaskLists"
+import MyWorkloadLimits from "@/components/public/MyWorkloadLimits"
 import { TeamNameProvider } from "@/components/public/TeamNameContext"
 import type { AppLocale } from "../locales"
 import { textsOutsideCatalogue } from "../outside-catalogue"
@@ -18,7 +20,7 @@ import { textsIn } from "../testing"
 
 vi.mock("next-intl/server", async () => (await import("../testing")).frenchServer)
 
-// The personal links and « Mes disponibilités » on the personal page (#648).
+// The personal links, « Mes disponibilités », « Mes limites » and the tasks on the personal page (#648).
 const link = "t".repeat(16)
 const panel = (linkEmailedAt: string | null) => <TeamNameProvider value="Les Amis"><PersonalLinkPanel token={link} linkEmailedAt={linkEmailedAt} timeZone="Europe/Zurich" contactEmail="contact@example.org" eventTitle="Fête" /></TeamNameProvider>
 const all = <TeamNameProvider value="Les Amis"><AllRegistrationsLinkCard token={link} /></TeamNameProvider>
@@ -64,7 +66,58 @@ describe("« Mes disponibilités », outside the catalogue", () => {
   })
 })
 
+const limits = <TeamNameProvider value="Les Amis"><MyWorkloadLimits token={link} /></TeamNameProvider>
+const tasks = <MyShiftTaskLists url="/api/tasks" timeZone="Europe/Zurich" />
+const event = { maxContinuousMinutes: 360, minBreakMinutes: 30, maxDailyMinutes: 600, maxEventMinutes: 2400, minRestMinutes: 600 }
+const myLimits = { available: true, event, mine: { minRestMinutes: 720 }, organisation: { maxDailyMinutes: 480, minBreakMinutes: 45 } }
+const shift = (shiftId: string, state: string) => ({ shiftId, roleName: "Bar", label: "Bar", date: "2026-07-04", startTime: "18:00", endTime: "22:00", state, opensAt: "2026-07-04T15:30:00.000Z", earlier: false, tasks: [{ id: "a", label: "Ouvrir la caisse", done: false }] })
+const myTasks = { shifts: [shift("s1", "open"), shift("s2", "before")] }
+/** Reads answer `read`, changes answer `status` and `body`. */
+const serve = (read: unknown, status: number, body: unknown) => vi.stubGlobal("fetch", vi.fn(async (_url: string, init?: RequestInit) =>
+  init?.method ? new Response(JSON.stringify(body), { status }) : new Response(JSON.stringify(read))))
+
+describe("« Mes limites » and the tasks, outside the catalogue", () => {
+  it.each([[200, myLimits, "status"], [200, { available: false }, "status"], [500, {}, "alert"]])("« Mes limites » (answer %i, %o): nothing", async (status, body, role) => {
+    serve(myLimits, status, body)
+    const c = show(limits)
+    await waitFor(() => expect(c.querySelector("form")).toBeInTheDocument())
+    expect(textsOutsideCatalogue([...known, "8 h", "45 min"])).toEqual([])
+    fireEvent.submit(c.querySelector("form")!)
+    await waitFor(() => expect(screen.getByRole(role)).toHaveTextContent(/^\[/))
+    expect(textsOutsideCatalogue([...known, "8 h", "45 min"])).toEqual([])
+  })
+
+  it.each([200, 500])("the tasks (answer %i): nothing but what the association wrote", async (status) => {
+    serve(myTasks, status, {})
+    show(tasks)
+    fireEvent.click(await screen.findByRole("checkbox"))
+    await waitFor(() => expect(screen.getAllByRole(status === 200 ? "status" : "alert").map((e) => e.textContent).join("")).toMatch(/^\[/))
+    expect(textsOutsideCatalogue(["Ouvrir la caisse", "Bar", "samedi 4 juillet", "à 17h30", "18:00 à 22:00"])).toEqual([])
+  })
+})
+
 describe("in another language", () => {
+  it("the tasks: marks what the association wrote and the server's refusal", async () => {
+    serve(myTasks, 409, { error: "Cette tâche a été retirée de la liste.", code: "no_task" })
+    const c = show(tasks, "de")
+    fireEvent.click(await screen.findByRole("checkbox"))
+    const alert = () => [...c.querySelectorAll('[role="alert"]')].find((e) => e.textContent)
+    await waitFor(() => expect(alert()).toHaveTextContent("Cette tâche a été retirée de la liste."))
+    expect(alert()).toHaveAttribute("lang", "fr")
+    expect(screen.getAllByRole("heading", { level: 3 })[0]).toHaveAttribute("lang", "fr")
+    expect(screen.getByRole("heading", { level: 2 }).closest("[lang]")?.getAttribute("lang")).not.toBe("fr")
+  })
+
+  it("« Mes limites »: marks the server's refusal and its problems", async () => {
+    serve(myLimits, 400, { error: "À corriger.", problems: [{ field: "personalMaxDailyMinutes", message: "Trop long." }] })
+    const c = show(limits, "de")
+    await waitFor(() => expect(c.querySelector("form")).toBeInTheDocument())
+    fireEvent.submit(c.querySelector("form")!)
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("À corriger."))
+    expect(screen.getByRole("alert")).toHaveAttribute("lang", "fr")
+    expect(screen.getByText("Trop long.")).toHaveAttribute("lang", "fr")
+  })
+
   it.each([["personal link", panel(null)], ["all registrations", all]])("%s: marks the server's sentence, not the card's own", async (_name, ui) => {
     answer(200, { message: "Demande enregistrée : tu vas recevoir ce lien." })
     const c = show(ui, "de")
@@ -87,7 +140,8 @@ describe("in another language", () => {
 })
 
 it("the personal page's layout gives them their texts", async () => {
-  const { container } = render(await MyRegistrationsLayout({ children: <>{panel(null)}{all}{availability}</> }))
-  for (const name of ["Ton lien personnel", "Retrouver toutes mes inscriptions", "Mes disponibilités"]) expect(screen.getByRole("heading", { name })).toBeInTheDocument()
+  vi.stubGlobal("fetch", vi.fn(async (url: string) => new Response(JSON.stringify(url === "/api/tasks" ? myTasks : myLimits))))
+  const { container } = render(await MyRegistrationsLayout({ children: <>{panel(null)}{all}{availability}{limits}{tasks}</> }))
+  for (const name of ["Ton lien personnel", "Retrouver toutes mes inscriptions", "Mes disponibilités", "Mes limites", "Tâches de mes créneaux"]) expect(await screen.findByRole("heading", { name })).toBeInTheDocument()
   expect(container.innerHTML).not.toMatch(/myPage\./)
 })

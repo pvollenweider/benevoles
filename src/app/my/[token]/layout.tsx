@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   appleWebApp: { title: "Mes inscriptions" },
 }
 
-/** Not converted yet: only the texts of a link that does not work, of the fields shared with the sign-up form, of the calendar card, of « Avant ta mission » and the practical info, of « Mes réponses », of « Pauses et charge », of « Dépanner l'équipe », of « Les mots de l'équipe », of « Qui est inscrit », of « Échanger un créneau », of the personal links and « Mes disponibilités », of a withdrawal and of the series of dates (#648). */
+/** Not converted yet: only the texts of a link that does not work, of the fields shared with the sign-up form, of the calendar card, of « Avant ta mission » and the practical info, of « Mes réponses », of « Pauses et charge », of « Dépanner l'équipe », of « Les mots de l'équipe », of « Qui est inscrit », of « Échanger un créneau », of the personal links, « Mes disponibilités », « Mes limites » and the tasks, of a withdrawal and of the series of dates (#648). */
 export default async function MyRegistrationsLayout({ children }: { children: React.ReactNode }) {
   const { calendar, linkRequest, missionBrief, myAnswers, myPage, myWorkload, replacementPool, series, shiftInfo, shiftRoster, shiftSwaps, signupErrors, signupFields, teamNotes, withdrawal } = await getMessages()
   return <NextIntlClientProvider locale={await getLocale()} messages={{ calendar, linkRequest, missionBrief, myAnswers, myPage, myWorkload, replacementPool, series, shiftInfo, shiftRoster, shiftSwaps, signupErrors: { answer: signupErrors.answer }, signupFields, teamNotes, withdrawal }}>{children}</NextIntlClientProvider>
