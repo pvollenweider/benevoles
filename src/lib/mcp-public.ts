@@ -25,12 +25,35 @@ export const MCP_PAGE_MAX_CHARS = 60_000
 export const MCP_SEARCH_MAX_RESULTS = 10
 export const MCP_QUERY_MAX_CHARS = 200
 
+/** A page ready to be searched: its text, and its title, summary and text already normalised. */
+type IndexedPage = { entry: McpPageEntry; markdown: string; title: string; summary: string; body: string }
+
+/**
+ * The pages prepared once per set of sources, which each route reads once per process: preparing
+ * about a megabyte of text for every search took most of its time, on the one processor that also
+ * serves the site (#1742, audit A2).
+ */
+const indexes = new WeakMap<LlmsSources, IndexedPage[]>()
+
+function indexOf(s: LlmsSources): IndexedPage[] {
+  let index = indexes.get(s)
+  if (!index) {
+    index = readableEntries(s).map(({ entry, markdown }) => ({
+      entry, markdown, title: normaliseForSearch(entry.title), summary: normaliseForSearch(entry.summary), body: normaliseForSearch(markdown),
+    }))
+    indexes.set(s, index)
+  }
+  return index
+}
+
 /**
  * Every public page that has a Markdown text, in the order of /llms-full.txt: the site's pages,
  * the documentation units, the practical guides, the blog posts. A page without a Markdown source
  * (rendered by its own component) is left out: there is nothing to read.
  */
-export function mcpPublicCatalogue(s: LlmsSources): McpPageEntry[] {
+export const mcpPublicCatalogue = (s: LlmsSources): McpPageEntry[] => indexOf(s).map((p) => p.entry)
+
+function readableEntries(s: LlmsSources): { entry: McpPageEntry; markdown: string }[] {
   const entries: McpPageEntry[] = [{ path: "/", title: "Questions fréquentes (page d'accueil)", summary: s.summary, kind: "page" }]
   for (const page of PUBLIC_PAGES) {
     if (page.path === "/" || !pageAvailable(page)) continue
@@ -40,10 +63,11 @@ export function mcpPublicCatalogue(s: LlmsSources): McpPageEntry[] {
   for (const guide of s.ressources ?? []) entries.push({ path: `/ressources/${guide.slug}`, title: guide.title, summary: guide.summary, kind: "ressource" })
   for (const post of s.posts ?? []) entries.push({ path: blogPostPath(post), title: post.title, summary: post.summary, kind: "blog" })
   const seen = new Set<string>()
-  return entries.filter((e) => {
-    if (seen.has(e.path) || markdownForPath(e.path, s) === null) return false
-    seen.add(e.path)
-    return true
+  return entries.flatMap((entry) => {
+    const markdown = seen.has(entry.path) ? null : markdownForPath(entry.path, s)
+    if (markdown === null) return []
+    seen.add(entry.path)
+    return [{ entry, markdown }]
   })
 }
 
@@ -83,24 +107,24 @@ export type McpSearchHit = McpPageEntry & { excerpt: string; score: number }
 export function searchPublicPages(s: LlmsSources, query: string, limit = 5): McpSearchHit[] {
   const terms = searchTerms(query)
   if (terms.length === 0) return []
-  const hits: McpSearchHit[] = []
-  for (const entry of mcpPublicCatalogue(s)) {
-    const markdown = markdownForPath(entry.path, s) ?? ""
-    const title = normaliseForSearch(entry.title)
-    const summary = normaliseForSearch(entry.summary)
-    const body = normaliseForSearch(markdown)
+  const hits: { page: IndexedPage; score: number }[] = []
+  for (const page of indexOf(s)) {
     let score = 0
     let all = true
     for (const term of terms) {
-      const inTitle = occurrences(title, term)
-      const inSummary = occurrences(summary, term)
-      const inBody = occurrences(body, term)
+      const inTitle = occurrences(page.title, term)
+      const inSummary = occurrences(page.summary, term)
+      const inBody = occurrences(page.body, term)
       if (inTitle + inSummary + inBody === 0) { all = false; break }
       score += inTitle * 10 + inSummary * 4 + Math.min(inBody, 10)
     }
-    if (all) hits.push({ ...entry, score, excerpt: excerptAround(splitTitle(markdown).body, terms) })
+    if (all) hits.push({ page, score })
   }
-  return hits.sort((a, b) => b.score - a.score || a.path.localeCompare(b.path)).slice(0, Math.max(1, Math.min(limit, MCP_SEARCH_MAX_RESULTS)))
+  return hits
+    .sort((a, b) => b.score - a.score || a.page.entry.path.localeCompare(b.page.entry.path))
+    .slice(0, Math.max(1, Math.min(limit, MCP_SEARCH_MAX_RESULTS)))
+    // The excerpt reads the whole page again: only for the pages returned.
+    .map(({ page, score }) => ({ ...page.entry, score, excerpt: excerptAround(splitTitle(page.markdown).body, terms) }))
 }
 
 export type McpPageRead = { found: true; path: string; markdown: string; truncated: boolean } | { found: false }
