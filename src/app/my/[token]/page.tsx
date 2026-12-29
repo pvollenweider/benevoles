@@ -39,7 +39,7 @@ import MyWorkloadCard from "@/components/public/MyWorkloadCard"
 import MyWorkloadLimits from "@/components/public/MyWorkloadLimits"
 import type { KeptAnswerRow, MyAnswerRow } from "@/lib/my-answers"
 import type { AnswersEditState } from "@/lib/answer-changes"
-import { MISSION_BRIEF_ID, MISSION_BRIEF_TITLE, nextConfirmedRegistration, type BriefEvent } from "@/lib/mission-brief"
+import { MISSION_BRIEF_ID, nextConfirmedRegistration, type BriefEvent } from "@/lib/mission-brief"
 import { APP_TIME_ZONE } from "@/lib/time-zone"
 import { SIGN_UP_MORE_LABEL, bottomLink, emptyPageLink } from "@/lib/personal-page-links"
 import { cancelContacts, type SelfCancelReason } from "@/lib/cancel-deadline"
@@ -152,6 +152,7 @@ export default function MyRegistrationPage() {
   const token = params.token as string
   const tWithdraw = useTranslations("withdrawal")
   const tSeries = useTranslations("series")
+  const tBrief = useTranslations("missionBrief")
 
   const [data, setData] = useState<PageData | null>(null)
   // Not shaped like a token: no request, the page says the link is invalid straight away.
@@ -729,7 +730,7 @@ export default function MyRegistrationPage() {
                     )}
                     {/* The next shift's practical info is in « Avant ta mission »: not twice. */}
                     {reg.id === next?.id
-                      ? <p className="mt-2 text-xs text-gray-700">Infos pratiques : <a href={`#${MISSION_BRIEF_ID}`} className="text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">voir « {MISSION_BRIEF_TITLE} »</a>.</p>
+                      ? <p className="mt-2 text-xs text-gray-700">{tBrief.rich("see", { link: (chunks) => <a href={`#${MISSION_BRIEF_ID}`} className="text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{chunks}</a> })}</p>
                       : <ShiftInfoList info={reg.shift} className="mt-2 text-xs text-gray-700" />}
                     {reg.status === "active" && (
                       <a

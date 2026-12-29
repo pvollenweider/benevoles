@@ -74,6 +74,8 @@ async function openMyPage(page: Page) {
 }
 
 test("the next shift with the event's place, instructions and pages, and the day-of contact", async ({ page }) => {
+  const errors: string[] = []
+  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()) })
   const brief = await openMyPage(page)
   await expect(brief.getByRole("heading", { level: 2, name: "Avant ta mission" })).toBeVisible()
   await expect(brief.getByText("Bar", { exact: true })).toBeVisible()
@@ -101,6 +103,8 @@ test("the next shift with the event's place, instructions and pages, and the day
   await expect(toBrief).toHaveAttribute("href", "#avant-ta-mission")
 
   expect(await seriousViolations(page)).toEqual([])
+  // The event page and this one give only the texts they read (#648): a missing one is reported in the console.
+  expect(errors.filter((e) => /MISSING_MESSAGE|IntlError/.test(e))).toEqual([])
 })
 
 test("the day-of contact never reaches the public page, the public API or the metadata", async ({ page }) => {

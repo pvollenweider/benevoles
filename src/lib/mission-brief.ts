@@ -11,9 +11,8 @@
 
 import { shiftInstants } from "./ics"
 import { coordinatesOf, osmLink } from "./map-link"
-import { onSiteContact, readBeforePages, type ReadBeforePage, type OnSiteContact, type ShiftInfo } from "./shift-info"
+import { onSiteContact, readBeforePages, type ReadBeforePage, type OnSiteContact, type ShiftInfo, type ShiftInfoTexts } from "./shift-info"
 
-export const MISSION_BRIEF_TITLE = "Avant ta mission"
 /** Anchor of the block, for the link from its shift's card. */
 export const MISSION_BRIEF_ID = "avant-ta-mission"
 
@@ -36,8 +35,8 @@ export type BriefShift = ShiftInfo & {
 }
 
 export type MissionBrief = {
-  /** Text of the place and its map link; the shift's place first, else the event's. */
-  place: { text: string; href: string | null } | null
+  /** Text of the place and its map link; the shift's place first, else the event's. `own`: the association wrote it. */
+  place: { text: string; href: string | null; own: boolean } | null
   contact: OnSiteContact | null
   /** Names of the role's sector leaders (#560), never their contact details. */
   leaders: string[]
@@ -80,14 +79,15 @@ export function nextConfirmedRegistration<T extends { status: string; shift: Pic
  * place of its own takes the event's. The instruction is the shift's, else the event's public
  * instructions. The contact is the shift's, else the day-of contact (`onSiteContact`).
  */
-export function missionBrief(shift: BriefShift, event: BriefEvent): MissionBrief {
+export function missionBrief(shift: BriefShift, event: BriefEvent, texts: Pick<ShiftInfoTexts, "meetingPoint">): MissionBrief {
   const ownPlace = clean(shift.locationDetails)
   const coords = coordinatesOf(shift) ?? coordinatesOf(event)
-  const placeText = ownPlace || clean(event.location) || (coords ? "Point de rendez-vous" : "")
+  const written = ownPlace || clean(event.location)
+  const placeText = written || (coords ? texts.meetingPoint : "")
   const readBefore = readBeforePages(shift)
   const shown = new Set(readBefore.map((p) => p.url))
   return {
-    place: placeText ? { text: placeText, href: coords ? osmLink(coords) : null } : null,
+    place: placeText ? { text: placeText, href: coords ? osmLink(coords) : null, own: !!written } : null,
     contact: onSiteContact(shift),
     leaders: (shift.sectorLeaderNames ?? []).map(clean).filter(Boolean),
     instructions: clean(shift.instructions) || clean(event.publicInstructions) || null,

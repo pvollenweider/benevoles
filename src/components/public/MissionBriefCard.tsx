@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useLocale, useMessages, useTranslations } from "next-intl"
+import { frenchLang } from "@/i18n/locales"
 import { useTeamName } from "@/components/public/TeamNameContext"
 import { fmtRange } from "@/lib/gantt-utils"
-import { MISSION_BRIEF_ID, MISSION_BRIEF_TITLE, missionBrief, orgContactHref, type BriefEvent, type BriefShift } from "@/lib/mission-brief"
-import { orgContactLabel, sectorLeaderLabel } from "@/lib/shift-info"
+import { MISSION_BRIEF_ID, missionBrief, orgContactHref, type BriefEvent, type BriefShift } from "@/lib/mission-brief"
 import ReadBeforeLinks from "@/components/ReadBeforeLinks"
-import { READ_BEFORE_LABEL } from "@/lib/event-page-postes"
 import PhoneLink from "@/components/PhoneLink"
 import MapLink from "@/components/MapLink"
 import EmergencyNote from "@/components/EmergencyNote"
@@ -25,25 +25,29 @@ export default function MissionBriefCard({ shift, event, eventTitle, contactEmai
   contactEmail: string | null
 }) {
   const team = useTeamName()
-  const brief = missionBrief(shift, event)
+  const t = useTranslations("missionBrief")
+  const texts = useMessages().shiftInfo
+  /** On what the association wrote: the shift, the place, the instructions, the pages. */
+  const ownLang = frenchLang(useLocale())
+  const brief = missionBrief(shift, event, texts)
   // Shift dates are calendar days at midnight UTC: read them in UTC, whatever the visitor's zone.
   const date = new Date(shift.date).toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
   return (
     <section id={MISSION_BRIEF_ID} aria-labelledby="mission-brief-title" className="bg-white rounded-xl border border-gray-200 p-4 space-y-3">
       <div>
-        <h2 id="mission-brief-title" className="text-base font-semibold text-gray-900">{MISSION_BRIEF_TITLE}</h2>
-        <p className="text-sm font-medium text-gray-900 mt-0.5 break-words">{shift.label}</p>
+        <h2 id="mission-brief-title" className="text-base font-semibold text-gray-900">{t("title")}</h2>
+        <p lang={ownLang} className="text-sm font-medium text-gray-900 mt-0.5 break-words">{shift.label}</p>
       </div>
       <dl className="space-y-2 text-sm text-gray-800">
         <div>
-          <dt className="font-medium text-gray-900">Quand</dt>
+          <dt className="font-medium text-gray-900">{t("when")}</dt>
           <dd>{date}, {fmtRange(shift.startTime, shift.endTime)}</dd>
         </div>
         {brief.place && (
           <div>
-            <dt className="font-medium text-gray-900">Lieu</dt>
+            <dt className="font-medium text-gray-900">{texts.place}</dt>
             <dd className="break-words">
-              {brief.place.text}
+              {ownLang && brief.place.own ? <span lang={ownLang}>{brief.place.text}</span> : brief.place.text}
               {brief.place.href && (
                 <>
                   {" "}
@@ -55,7 +59,7 @@ export default function MissionBriefCard({ shift, event, eventTitle, contactEmai
         )}
         {brief.contact && (
           <div>
-            <dt className="font-medium text-gray-900">{brief.contact.label}</dt>
+            <dt className="font-medium text-gray-900">{brief.contact.kind === "day" ? texts.dayContact : texts.contact}</dt>
             <dd className="break-words">
               {brief.contact.name}
               {brief.contact.name && brief.contact.phone && ", "}
@@ -66,32 +70,32 @@ export default function MissionBriefCard({ shift, event, eventTitle, contactEmai
         )}
         {brief.leaders.length > 0 && (
           <div>
-            <dt className="font-medium text-gray-900">{sectorLeaderLabel(brief.leaders.length)}</dt>
+            <dt className="font-medium text-gray-900">{brief.leaders.length > 1 ? texts.leaders : texts.leader}</dt>
             <dd className="break-words">{brief.leaders.join(", ")}</dd>
           </div>
         )}
         {brief.instructions && (
           <div>
-            <dt className="font-medium text-gray-900">À savoir</dt>
-            <dd className="whitespace-pre-line break-words">{brief.instructions}</dd>
+            <dt className="font-medium text-gray-900">{texts.instructions}</dt>
+            <dd lang={ownLang} className="whitespace-pre-line break-words">{brief.instructions}</dd>
           </div>
         )}
       </dl>
       {/* The pages attached to the next shift's poste (#1324): after the <dl>, not inside it. */}
-      <ReadBeforeLinks pages={brief.readBefore} label={READ_BEFORE_LABEL} />
+      <ReadBeforeLinks pages={brief.readBefore} label={texts.readBefore} />
       {brief.pages.length > 0 && (
         <div>
-          <h3 className="text-sm font-semibold text-gray-900">Infos de l&apos;événement</h3>
+          <h3 className="text-sm font-semibold text-gray-900">{t("pages")}</h3>
           <ul className="mt-1 space-y-1 text-sm">
             {brief.pages.map((p) => (
-              <li key={p.url}><a href={p.url} className={linkCls}>{p.title}</a></li>
+              <li key={p.url}><a href={p.url} lang={ownLang} className={linkCls}>{p.title}</a></li>
             ))}
           </ul>
         </div>
       )}
       {contactEmail && (
         <p className="text-sm">
-          <a href={orgContactHref(contactEmail, eventTitle)} className={linkCls}>{orgContactLabel(team)}</a>
+          <a href={orgContactHref(contactEmail, eventTitle)} className={linkCls}>{t("contact", { team })}</a>
         </p>
       )}
     </section>
