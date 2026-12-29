@@ -1,0 +1,8 @@
+{
+  "waiting": "Liste d'attente",
+  "waitingAt": "Liste d''attente · position {position}",
+  "offered": "Une place t'est proposée",
+  "requested": "Demande envoyée · en attente de réponse",
+  "offerDeadline": "Confirme avant {day} à {time}, sinon la place passe à la personne suivante.",
+  "outsideVolunteering": "Ces heures ne sont pas comptées comme du bénévolat."
+}

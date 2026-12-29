@@ -4,6 +4,7 @@ import {
   cancelPolicySentence, cancelRefusedError, cancelUntilText, hasEarlierDeadline, isLateWithdrawal, reminderCancelNotice,
   selfCancelDeadline, selfCancelState, shiftEndsAt, shiftStartsAt,
 } from "../cancel-deadline"
+import frShiftInfo from "../../../messages/fr/shift-info.json"
 import { cancelDeadlineSchema } from "../cancel-deadline-schema"
 import { z } from "zod"
 
@@ -140,8 +141,9 @@ describe("words", () => {
 })
 
 describe("cancelContacts", () => {
+  const texts = { ...frShiftInfo, organisation: "Contacter Les Amis du Parc" }
   it("lists the sector leaders, then the on-site contact, then the organisation's email", () => {
-    expect(cancelContacts({ sectorLeaderNames: ["Paul"], dayContactName: "Léa", dayContactPhone: "079 000 00 00" }, "orga@example.org", "Les Amis du Parc")).toEqual([
+    expect(cancelContacts({ sectorLeaderNames: ["Paul"], dayContactName: "Léa", dayContactPhone: "079 000 00 00" }, "orga@example.org", texts)).toEqual([
       { label: "Responsable du poste", text: "Paul" },
       { label: "Contact le jour J", text: "Léa, 079 000 00 00", href: "tel:0790000000" },
       { label: "Contacter Les Amis du Parc", text: "orga@example.org", href: "mailto:orga@example.org" },
@@ -149,7 +151,7 @@ describe("cancelContacts", () => {
   })
 
   it("is empty without any contact", () => {
-    expect(cancelContacts({}, null, "Les Amis du Parc")).toEqual([])
+    expect(cancelContacts({}, null, texts)).toEqual([])
   })
 })
 

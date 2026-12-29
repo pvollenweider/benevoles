@@ -17,9 +17,6 @@ export const SHIFT_INSTRUCTIONS_MAX = 500
  */
 export const SHIFT_CONTACT_LABEL = frShiftInfo.contact
 export const DAY_CONTACT_LABEL = frShiftInfo.dayContact
-export const orgContactLabel = (team: string) => `Contacter ${team}`
-/** The sector leaders of the shift's role (#560), by name only: never their email or phone. */
-export const sectorLeaderLabel = (count: number) => (count > 1 ? frShiftInfo.leaders : frShiftInfo.leader)
 /** Next to the day-of contact: it never stands in for the emergency services (#560). */
 export const EMERGENCY_NOTE = frShiftInfo.emergency
 

@@ -1,4 +1,26 @@
 {
+  "page": {
+    "title": "Mes inscriptions",
+    "loading": "Chargement…",
+    "allCancelled": "Toutes tes inscriptions ont été annulées",
+    "guide": "Comment fonctionne cette page : <link>En savoir plus <hidden>sur ta page « Mes inscriptions » (ouvre dans un nouvel onglet)</hidden></link>",
+    "shifts": "Tous mes créneaux",
+    "shiftsGuide": "Annuler ou changer un créneau : <link>En savoir plus <hidden>sur l''annulation d''un créneau (ouvre dans un nouvel onglet)</hidden></link>",
+    "takePlace": "Prendre la place",
+    "takePlaceNamed": "Prendre la place : {shift}",
+    "requested": "Créneau sur validation : ta demande sera acceptée ou refusée, et tu recevras la réponse par email. La place t'est réservée d'ici là.",
+    "calendar": "Ajouter à mon calendrier <file>(.ics)</file><hidden> : {shift}, {day} (fichier .ics)</hidden>",
+    "calendarHint": "Fichier pour l'agenda de ton téléphone ou ordinateur. Il ne se met pas à jour : si un horaire change, tu recevras un email. Pour un agenda qui se met à jour tout seul, voir « Mon calendrier ».",
+    "more": "Encore un peu de temps ?",
+    "go": {
+      "signUp": "S'inscrire à d'autres créneaux",
+      "eventPage": "Voir la page d'inscription",
+      "home": "Retour à l'accueil"
+    },
+    "rosterGone": "La liste des inscrits n'est plus disponible pour cet événement.",
+    "waitlist": "Liste d'attente : comment ça marche",
+    "practical": "Informations pratiques"
+  },
   "link": {
     "title": "Ton lien personnel",
     "text": "Ce lien personnel permet de voir, modifier et annuler tes inscriptions.",

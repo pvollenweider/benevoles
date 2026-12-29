@@ -26,6 +26,7 @@ import frShiftRoster from "../../messages/fr/shift-roster.json"
 import frOrgPage from "../../messages/fr/org-page.json"
 import frOrgUnavailable from "../../messages/fr/org-unavailable.json"
 import frPush from "../../messages/fr/push.json"
+import frRegistrationState from "../../messages/fr/registration-state.json"
 import frRegistrationEmails from "../../messages/fr/registration-emails.json"
 import frReminderEmails from "../../messages/fr/reminder-emails.json"
 import frReplacementCall from "../../messages/fr/replacement-call.json"
@@ -71,6 +72,7 @@ const fr = {
   orgPage: frOrgPage,
   orgUnavailable: frOrgUnavailable,
   push: frPush,
+  registrationState: frRegistrationState,
   registrationEmails: frRegistrationEmails,
   reminderEmails: frReminderEmails,
   replacementCall: frReplacementCall,

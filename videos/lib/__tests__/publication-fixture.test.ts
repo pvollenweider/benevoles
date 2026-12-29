@@ -143,7 +143,8 @@ describe("assignment publication video fixture (scripts/seed-video-publication.t
     expect(selfCancelState({ status: "active", shift: parking, setting: null, timeZone: PR_TIME_ZONE, now })).toEqual({ allowed: true, deadline: null })
     expect(isLateWithdrawal(shiftStartsAt(parking, PR_TIME_ZONE), now)).toBe(false)
     expect(source("src/lib/withdrawal-notifications.ts")).toContain("export const WITHDRAWAL_DIGEST_DELAY_MS = 5 * 60 * 1000")
-    expect(myPage).toContain(">Tous mes créneaux<")
+    expect(myPage).toContain('t("shifts")')
+    expect(JSON.parse(source("messages/fr/my-page.json")).page.shifts).toBe("Tous mes créneaux")
   })
 
   test("the organiser's withdrawal email: who, which shift, the word left, the place missing, « Trouver un remplaçant »", () => {

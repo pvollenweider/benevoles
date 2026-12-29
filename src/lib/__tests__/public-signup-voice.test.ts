@@ -9,7 +9,7 @@ import { reservationRefusal } from "../role-reservation"
 import { describeSignupFailure } from "../form-errors"
 import { EMPTY_SIGNUP_FORM, validateSignup } from "../public-signup"
 import { checkAnswers } from "../event-questions"
-import { WAITLIST_STEPS } from "../waitlist-copy"
+import waitlistSteps from "../../../messages/fr/waitlist-steps.json"
 import { DUPLICATE_SIGNUP_MESSAGE, fullShift } from "../signup-eligibility"
 
 // The public sign-up addresses volunteers with « tu » (PRODUCT.md) and writes without the
@@ -54,7 +54,7 @@ describe("public sign-up copy uses « tu », without inclusive writing", () => {
   })
 
   it("waitlist steps", () => {
-    expectTu(WAITLIST_STEPS.slice())
+    expectTu(Object.values(waitlistSteps))
   })
 
   it("sign-up failures, every kind", () => {

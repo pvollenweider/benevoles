@@ -8,6 +8,7 @@ import { getLocale, getMessages, getTranslations } from "next-intl/server"
 import { loadOrgPage } from "@/lib/org-personal-page-load"
 import TooManyAttemptsNotice from "@/components/public/TooManyAttemptsNotice"
 import OrgUnavailableNotice from "@/components/public/OrgUnavailableNotice"
+import { orgUnavailableCopy } from "@/lib/org-lifecycle"
 import LinkRequestForm from "@/components/LinkRequestForm"
 import OrgPersonalPage from "@/components/public/OrgPersonalPage"
 
@@ -39,7 +40,7 @@ export default async function OrgPersonalPageRoute({ params }: { params: Promise
       </main>
     )
   }
-  if (loaded.state === "unavailable") return <OrgUnavailableNotice audience="volunteer" contact={loaded.contact} />
+  if (loaded.state === "unavailable") return <OrgUnavailableNotice audience="volunteer" contact={loaded.contact} copy={orgUnavailableCopy("volunteer", await getTranslations("orgUnavailable"))} />
   if (loaded.state === "invalid") {
     const t = await getTranslations("orgPage.invalid")
     const { linkRequest } = await getMessages()
@@ -59,9 +60,9 @@ export default async function OrgPersonalPageRoute({ params }: { params: Promise
     )
   }
   // Only what the page reads.
-  const { absence, calendar, orgPage, withdrawal } = await getMessages()
+  const { absence, calendar, footer, orgPage, registrationState, withdrawal } = await getMessages()
   return (
-    <NextIntlClientProvider locale={await getLocale()} messages={{ absence, calendar, orgPage, withdrawal }}>
+    <NextIntlClientProvider locale={await getLocale()} messages={{ absence, calendar, footer, orgPage, registrationState, withdrawal }}>
       <OrgPersonalPage token={token} data={loaded.data} />
     </NextIntlClientProvider>
   )

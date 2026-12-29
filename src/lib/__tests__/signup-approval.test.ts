@@ -2,7 +2,8 @@ import { describe, it, expect } from "vitest"
 import { COMMITTED_STATUSES, LIVE_STATUSES, OCCUPYING_STATUSES, planPlacement } from "../registration-capacity"
 import { outcomeHeading, readOutcome, requestNotice } from "../signup-outcome"
 import { recapShifts } from "../signup-recap"
-import { waitlistLabel } from "../waitlist-copy"
+import { waitlistStateText } from "../registration-state-texts"
+import { textsOf } from "@/i18n/testing"
 import { attentionItems } from "../attention"
 import { filterRegistrations } from "../registrations-list"
 import { acceptRequestRecap, refuseRequestRecap } from "../action-recap"
@@ -43,7 +44,7 @@ describe("what the volunteer reads", () => {
     expect(recapShifts([{ ...shift, status: "full" }])[0]).toMatchObject({ request: false, waitlist: true })
   })
   it("personal page labels the request in words", () => {
-    expect(waitlistLabel({ status: "requested" })).toBe("Demande envoyée · en attente de réponse")
+    expect(waitlistStateText({ status: "requested" }, textsOf("registrationState"))).toBe("Demande envoyée · en attente de réponse")
   })
   it("emails: the request says it's not confirmed yet; a refusal gives no reason unless written, escaped", () => {
     const req = render({ kind: "registration_requested", recipient: { email: "a@b.c" }, data: { volunteerName: "Marc D", eventTitle: "Fête", shifts: [{ label: "Navette", date: "04.07.2026", startTime: "08:00", endTime: "12:00" }], editToken: "tok", orgSlug: "asso" } })
