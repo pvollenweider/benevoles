@@ -208,7 +208,7 @@ Mêmes données, même acteur et mêmes requêtes que les preuves de A1 et A2 : 
   - L'accès `bv-pentest` d'`org-admin` est resté avec ses droits d'origine, sans jeton valide.
   - L'accès direct au pod est fermé.
 
-A3 et A4 restent ouverts. Ils sont soumis à l'auditeur indépendant prévu avant la mise en production.
+A3 et A4 étaient encore ouverts à la fin de cette contre-vérification. Ils ont été corrigés le même jour, puis vérifiés sur le staging : corrections, preuves et cas non couverts dans `docs/mcp/pentest-2026-12-15.md`, section « Audit interne du 16 décembre (A1 à A4) ».
 
 ## Nettoyage du staging
 
