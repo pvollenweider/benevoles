@@ -38,7 +38,7 @@ describe("loadHealth server section", () => {
     mocks.findPendingOrgs.mockResolvedValue([])
     mocks.loadServerMetrics.mockRejectedValue(new Error("probe broke"))
 
-    const { items } = await loadHealth(new Date("2026-11-19T08:00:00Z"))
+    const { items } = await loadHealth("10.42.0.1", new Date("2026-11-19T08:00:00Z"))
 
     const server = items.filter((item) => item.id.startsWith("server:"))
     expect(server.map((item) => item.id)).toEqual(["server:memory", "server:cpu", "server:event-loop", "server:uptime", "server:database"])
@@ -46,5 +46,6 @@ describe("loadHealth server section", () => {
     expect(server.every((item) => item.detail === "Non disponible (mesure impossible).")).toBe(true)
     expect(server.some((item) => item.detail.includes("fichiers cgroup absents"))).toBe(false)
     expect(items.find((item) => item.id === "deferred-bounces")).toMatchObject({ level: "unknown", detail: "Inconnu : la boîte des avis de non-remise n'est pas configurée, les rejets différés ne sont pas lus." })
+    expect(items.find((item) => item.id === "config:visitor-address")).toMatchObject({ level: "warn" })
   })
 })

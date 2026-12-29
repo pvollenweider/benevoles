@@ -2,7 +2,9 @@
 
 ## Versions supportées
 
-Seule la dernière version publiée reçoit des correctifs de sécurité.
+Seule la dernière version publiée reçoit des correctifs de sécurité. Il n'y a pas de correctif pour une version plus ancienne, même récente : pour rester protégée, une installation passe à la dernière version.
+
+Une installation 2.x passe donc à la version 3. Avec `docker-compose.yml`, la base se copie une fois de PostgreSQL 16 à 19 avant la mise à jour : [marche à suivre](docs/migrer-vers-postgresql-19.md).
 
 | Version | Supportée |
 |---------|-----------|

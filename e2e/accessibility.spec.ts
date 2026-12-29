@@ -383,6 +383,18 @@ test.describe("super admin", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
     expect.soft(await seriousViolations(page), "health").toEqual([])
 
+    // A proxy that hides the visitors' addresses: the row says so, and a long address wraps at 320 px.
+    await page.setExtraHTTPHeaders({ "x-forwarded-for": "fd12:3456:789a:1111:abcd:ef01:2345:6789" })
+    const viewport = page.viewportSize()
+    await page.setViewportSize({ width: 320, height: 700 })
+    await page.reload()
+    const visitors = page.getByRole("listitem").filter({ hasText: "Adresse des visiteurs" })
+    await expect(visitors).toContainText("adresse interne (fd12:3456:789a:1111:abcd:ef01:2345:6789)")
+    await expect(visitors).toContainText("À surveiller")
+    expect.soft(await visitors.evaluate((row) => row.scrollWidth <= row.clientWidth), "the address stays in its row").toBe(true)
+    await page.setExtraHTTPHeaders({})
+    if (viewport) await page.setViewportSize(viewport)
+
     // #646: answers to « Cette vidéo vous a-t-elle été utile ? », per video and revision.
     await page.goto("/super-admin/video-feedback")
     await expect(page.getByRole("heading", { level: 1, name: "Avis sur les vidéos" })).toBeVisible()

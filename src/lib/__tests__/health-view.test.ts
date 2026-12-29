@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 import {
   ago, assessConfig, assessDatabase, assessDeferredBounces, assessJob, assessPendingSpaces, assessMigrations, assessOutbox,
-  assessReleaseCheck, assessRestoreTest, deferredBounceCounts, healthHeadline, uncorrelatedInLastDay, worstLevel,
+  assessReleaseCheck, assessRestoreTest, deferredBounceCounts, assessVisitorAddress, healthHeadline, uncorrelatedInLastDay, worstLevel,
 } from "../health-view"
 
 const now = new Date("2026-07-10T12:00:00Z")
@@ -195,5 +195,22 @@ describe("assessDeferredBounces (#602)", () => {
       ],
     }, now)).toBe(5)
     expect(uncorrelatedInLastDay(null, now)).toBe(0)
+  })
+})
+
+// A proxy that hides the visitors' addresses puts everybody in one rate limit, and nothing said so.
+describe("assessVisitorAddress", () => {
+  it("is fine with a public address, which it does not repeat", () => {
+    for (const ip of ["198.51.100.7", "2001:db8::1"]) expect(assessVisitorAddress(ip)).toEqual({ id: "config:visitor-address", label: "Adresse des visiteurs", level: "ok", detail: "Transmise par le proxy." })
+  })
+
+  it("warns about an internal address, normal on the server's own network", () => {
+    const item = assessVisitorAddress("10.42.0.1")
+    expect(item.level).toBe("warn")
+    expect(item.detail).toBe("Vous arrivez avec une adresse interne (10.42.0.1). C'est normal depuis le réseau du serveur. Sinon, tous les visiteurs partagent les mêmes limites de débit : vérifier le réglage du proxy.")
+  })
+
+  it("warns when no address is passed on", () => {
+    expect(assessVisitorAddress("unknown")).toMatchObject({ level: "warn", detail: "Le proxy ne transmet pas l'adresse des visiteurs : ils partagent tous les mêmes limites de débit." })
   })
 })
