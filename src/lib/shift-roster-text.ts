@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { registrantForms, type RegistrantWord } from "./registrant-word"
-import type { RosterAction, RosterViewerState } from "./shift-roster"
+import type { RosterAction } from "./shift-roster"
 
 /**
  * What volunteers and organisers read about the shift roster (#1068): the consent texts and

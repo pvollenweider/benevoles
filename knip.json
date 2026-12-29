@@ -11,6 +11,7 @@
     "videos/evidence/**"
   ],
   "ignoreBinaries": [
+    "gpg",
     "kubectl"
   ],
   "ignoreDependencies": [

@@ -25,6 +25,13 @@ const eslintConfig = defineConfig([
     },
   },
   {
+    // A name starting with « _ » is unused on purpose: an ignored argument, or a field left out.
+    files: ["**/*.ts", "**/*.tsx"],
+    rules: {
+      "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_", varsIgnorePattern: "^_", destructuredArrayIgnorePattern: "^_" }],
+    },
+  },
+  {
     // Texts of the converted files come from the catalogue (#648).
     files: CONVERTED_FILES,
     rules: { "no-restricted-syntax": ["error", ...NO_HARD_CODED_TEXT] },

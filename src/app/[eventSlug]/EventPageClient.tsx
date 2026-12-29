@@ -78,7 +78,7 @@ import {
   ROSTER_NOTICE_VERSION, ROSTER_QUERY_PARAM, eventPageRosterViewer, signupRosterBox, type RosterVisibility, type ShiftRosterEntry,
 } from "@/lib/shift-roster"
 import {
-  rosterDisplayName, ROSTER_DOC_LINKS, ROSTER_DOC_TOPIC,
+  rosterDisplayName, ROSTER_DOC_LINKS,
 } from "@/lib/shift-roster-text"
 import RosterVisibilityChoice from "@/components/public/RosterVisibilityChoice"
 import Switch from "@/components/public/Switch"

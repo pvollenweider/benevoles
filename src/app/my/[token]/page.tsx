@@ -4,7 +4,7 @@ import { TeamNameProvider } from "@/components/public/TeamNameContext"
 import { teamNameOf } from "@/lib/team-name"
 import { RegistrantWordProvider } from "@/components/public/RegistrantWordContext"
 import { registrantWordOf } from "@/lib/registrant-word"
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react"
 import PersonalLinkPanel from "@/components/PersonalLinkPanel"
 import AllRegistrationsLinkCard from "@/components/public/AllRegistrationsLinkCard"
 import DocMoreLink from "@/components/DocMoreLink"
@@ -51,7 +51,7 @@ import SeriesOfferPanel from "@/components/public/SeriesOfferPanel"
 import { seriesPanelId } from "@/components/public/SeriesPanel"
 import { SERIES_ARRIVAL_PARAM, seriesArrival } from "@/lib/series-arrival"
 import { seriesActionText, seriesArrivalText, seriesCreatedText, seriesSlotText, seriesStoppedText } from "@/lib/series-texts"
-import { linkAfterStop, registrationsOutsideSeries, seriesDay, withDateCancelled, type PageSeries, type SeriesOffer, type StoppableSeries } from "@/lib/registration-series-copy"
+import { linkAfterStop, registrationsOutsideSeries, withDateCancelled, type PageSeries, type SeriesOffer, type StoppableSeries } from "@/lib/registration-series-copy"
 
 type ShiftRef = {
   label: string
@@ -217,8 +217,9 @@ export default function MyRegistrationPage() {
   const [arrivalFocus, setArrivalFocus] = useState(true)
   const [arrivalNote, setArrivalNote] = useState<string | null>(null)
   const arrivalApplied = useRef(false)
-  // Called with the first data the page loads (not on the reloads after an action).
-  function applyArrival(data: PageData) {
+  // Called with the first data the page loads (not on the reloads after an action). An effect event:
+  // as a dependency of the load below, it would fetch the page again after every render.
+  const applyArrival = useEffectEvent((data: PageData) => {
     if (arrivalApplied.current) return
     arrivalApplied.current = true
     const url = new URL(window.location.href)
@@ -239,7 +240,7 @@ export default function MyRegistrationPage() {
       setArrivalNote(note)
       announce(setStatusText, note)
     }
-  }
+  })
   useEffect(() => {
     const url = tokenPath("/api/public/registrations", token)
     if (!url) return

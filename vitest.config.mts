@@ -19,10 +19,10 @@ export default defineConfig({
       include: ["src/lib/**", "src/app/api/**", "src/components/**", "videos/lib/**"],
       exclude: ["**/__tests__/**", "videos/lib/record-*"],
       reporter: ["text", "lcov"],
-      // Floors just under the measured baseline (2026-11-08: 75.7 / 70.9 / 75.0 / 78.6, after
-      // excluding the video capture scripts), so a drop fails CI (#317). Raise them as coverage
+      // Floors just under the measured baseline (2026-12-29: 79.2 / 74.5 / 78.9 / 81.9,
+      // without the video capture scripts), so a drop fails CI (#317). Raise them as coverage
       // grows; never lower them to make CI pass.
-      thresholds: { statements: 70, branches: 65, functions: 70, lines: 73 },
+      thresholds: { statements: 78, branches: 73, functions: 77, lines: 80 },
     },
   },
   resolve: {

@@ -14,6 +14,7 @@ import { sendMemberInvite } from "@/lib/notification-helpers"
 import { reportError } from "@/lib/report-error"
 import { personWorkloadReport } from "@/lib/workload-policy-data"
 import { formatCalendarDay } from "@/lib/utils"
+import type { OrgScopedPrisma } from "@/lib/prisma-org"
 
 /**
  * Executes a member merge (#600): one transaction (src/lib/member-merge-transaction.ts), then —
@@ -79,8 +80,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   })
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-async function sendMergedLinks(db: any, keepId: string, moved: { registrationIds: string[]; inviteIds: string[] }): Promise<{ sent: number; failed: number }> {
+async function sendMergedLinks(db: OrgScopedPrisma, keepId: string, moved: { registrationIds: string[]; inviteIds: string[] }): Promise<{ sent: number; failed: number }> {
   let sent = 0, failed = 0
   const keep = await db.volunteer.findFirst({ where: { id: keepId }, select: { firstName: true, lastName: true, email: true } })
   if (!keep?.email) return { sent, failed }
