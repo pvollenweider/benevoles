@@ -83,7 +83,7 @@ describe.skipIf(!url)("monthly digest of the series on Postgres (#1933)", () => 
     expect(payload.data.month).toBe("2031-03")
     expect(payload.data.editToken).toBe(s.token)
     // February and April stay out; the March Tuesdays are places.
-    expect(payload.data.sections).toEqual([{ title: "Chaque mardi · Caisse", hours: "17:00–20:00", lines: [
+    expect(payload.data.sections).toEqual([{ title: "Chaque mardi · Caisse", series: { pattern: { weekdays: [2], everyWeeks: 1, monthWeeks: [] }, roleName: "Caisse" }, hours: "17:00–20:00", lines: [
       { day: "2031-03-04", state: "place" },
       { day: "2031-03-11", state: "place" },
     ] }])

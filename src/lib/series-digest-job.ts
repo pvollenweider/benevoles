@@ -153,8 +153,10 @@ export async function sendSeriesDigest(group: Group, now: Date): Promise<"sent" 
           now,
         }).map((sh) => ({ day: dayKey(sh.date), hours: span(sh) }))
       }
+      const pattern = { weekdays: rule.weekdays, everyWeeks: rule.everyWeeks, monthWeeks: rule.monthWeeks }
       inputs.push({
-        title: seriesTitle({ weekdays: rule.weekdays, everyWeeks: rule.everyWeeks, monthWeeks: rule.monthWeeks }, rule.roleName),
+        title: seriesTitle(pattern, rule.roleName),
+        series: { pattern, roleName: rule.roleName },
         held,
         expected,
       })

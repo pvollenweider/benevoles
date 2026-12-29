@@ -4,7 +4,7 @@
 import type { NotificationPayload } from "../types"
 import { clockTime } from "../../gantt-utils"
 import { escapeHtml } from "@/lib/html-escape"
-import { seriesDay, seriesRhythm, seriesTitle, seriesUntil, type SeriesPattern } from "../../registration-series-copy"
+import { seriesDay, seriesUntil, type SeriesPattern } from "../../registration-series-copy"
 import { btn, myPageUrl, wrap, type RenderedEmail } from "./shared"
 import { emailTexts, type Said } from "./texts"
 import { digestMonthName, type DigestLine, type DigestSection, type DigestState } from "../../series-digest"
@@ -36,17 +36,17 @@ export function renderSeriesRecap(p: NotificationPayload): RenderedEmail {
     /** The series' first recap: say where to put the dates in a calendar. */
     calendarHint?: boolean
   }
-  const { locale, say, own } = emailTexts(p)
+  const { locale, say, own, rhythm, seriesTitle } = emailTexts(p)
   const hello = say("emails.bonjour", { firstName: String(d.volunteerName ?? "").split(" ")[0] })
   const dates = [...d.dates].sort((a, b) => a.day.localeCompare(b.day))
   const values = {
-    title: own(seriesTitle(d.pattern, d.roleName)), hours: `${clockTime(d.startTime)}–${clockTime(d.endTime)}`,
+    title: seriesTitle(d.pattern, d.roleName), hours: `${clockTime(d.startTime)}–${clockTime(d.endTime)}`,
     eventTitle: own(d.eventTitle), count: dates.length,
   }
   const url = d.editToken ? myPageUrl(d.orgSlug, d.editToken) : null
   const lead = say("seriesEmails.recap.lead", values)
   const lines = dates.map((x) => say("seriesEmails.line", { day: seriesDay(x.day), state: recapState(x, say) }))
-  const stop = say("seriesEmails.recap.stop", { stop: say("series.stop", { rhythm: seriesRhythm(d.pattern) }) })
+  const stop = say("seriesEmails.recap.stop", { stop: say("series.stop", { rhythm: rhythm(d.pattern) }) })
   const reminder = d.reminder ? say(`seriesEmails.reminder.${d.reminder === "eve" && d.eveUnavailable === true ? "eveUnavailable" : d.reminder}`) : null
   const calendar = d.calendarHint && url ? say("seriesEmails.recap.calendar") : null
 
@@ -98,21 +98,21 @@ type ConfirmItem = {
  */
 export function renderSeriesConfirm(p: NotificationPayload): RenderedEmail {
   const d = p.data as { volunteerName: string; eventTitle: string; orgSlug?: string; items: ConfirmItem[] }
-  const { locale, say, own } = emailTexts(p)
+  const { locale, say, own, rhythm } = emailTexts(p)
   const hello = say("emails.bonjour", { firstName: String(d.volunteerName ?? "").split(" ")[0] })
   const items = d.items ?? []
   const several = items.length > 1
-  const only = items.length === 1 ? { eventTitle: own(d.eventTitle), rhythm: seriesRhythm(items[0].pattern) } : null
+  const only = items.length === 1 ? { eventTitle: own(d.eventTitle), rhythm: rhythm(items[0].pattern) } : null
   const event = { eventTitle: own(d.eventTitle) }
   const lead = only ? say("seriesEmails.confirm.lead", only) : say("seriesEmails.confirm.leadSeveral", event)
   const subject = only ? say("seriesEmails.confirm.subject", only) : say("seriesEmails.confirm.subjectSeveral", event)
   const slots = items.map((x) => {
-    const rhythm = seriesRhythm(x.pattern)
+    const said = rhythm(x.pattern)
     const role = own(x.roleName)
     return {
       url: seriesConfirmUrl(d.orgSlug, x.editToken, x.registrationId),
-      slot: say("seriesEmails.confirm.slot", { rhythm: `${rhythm[0].toUpperCase()}${rhythm.slice(1)}`, start: x.startTime, end: x.endTime, role, day: seriesUntil(x.until, EPOCH) }),
-      button: say(several ? "seriesEmails.confirm.buttonSlot" : "seriesEmails.confirm.button", several ? { rhythm, role, hours: `${x.startTime}–${x.endTime}` } : { rhythm }),
+      slot: say("seriesEmails.confirm.slot", { rhythm: `${said[0].toUpperCase()}${said.slice(1)}`, start: x.startTime, end: x.endTime, role, day: seriesUntil(x.until, EPOCH) }),
+      button: say(several ? "seriesEmails.confirm.buttonSlot" : "seriesEmails.confirm.button", several ? { rhythm: said, role, hours: `${x.startTime}–${x.endTime}` } : { rhythm: said }),
     }
   })
   const note = say(several ? "seriesEmails.confirm.noteSeveral" : "seriesEmails.confirm.note")
@@ -161,7 +161,7 @@ export function renderSeriesDigest(p: NotificationPayload): RenderedEmail {
   const d = p.data as {
     volunteerName: string; eventTitle: string; month: string; sections: DigestSection[]; orgSlug?: string; editToken?: string | null
   }
-  const { locale, say, own } = emailTexts(p)
+  const { locale, say, own, seriesTitle } = emailTexts(p)
   const hello = say("emails.bonjour", { firstName: String(d.volunteerName ?? "").split(" ")[0] })
   const sections = d.sections ?? []
   const values = { month: digestMonthName(d.month), eventTitle: own(d.eventTitle), count: sections.reduce((n, s) => n + s.lines.length, 0) }
@@ -171,6 +171,8 @@ export function renderSeriesDigest(p: NotificationPayload): RenderedEmail {
     const said = { day: seriesDay(l.day), state: say(`seriesEmails.state.${DIGEST_STATE[l.state]}`) }
     return l.hours ? say("seriesEmails.lineHours", { ...said, hours: l.hours }) : say("seriesEmails.line", said)
   }
+  // A digest queued before its sections carried the series has the French title only.
+  const titleOf = (s: DigestSection) => (s.series ? seriesTitle(s.series.pattern, s.series.roleName) : own(s.title))
   const after = say("seriesEmails.digest.after")
 
   const text = [
@@ -178,7 +180,7 @@ export function renderSeriesDigest(p: NotificationPayload): RenderedEmail {
     ``,
     lead.text,
     ``,
-    ...sections.flatMap((s) => [say("seriesEmails.digest.sectionText", { title: own(s.title), hours: s.hours }).text, ...s.lines.map((l) => `- ${line(l).text}`), ``]),
+    ...sections.flatMap((s) => [say("seriesEmails.digest.sectionText", { title: titleOf(s), hours: s.hours }).text, ...s.lines.map((l) => `- ${line(l).text}`), ``]),
     ...(url ? [say("seriesEmails.seeDatesLink").text, url, ``] : []),
     after.text,
   ].join("\n")
@@ -187,7 +189,7 @@ export function renderSeriesDigest(p: NotificationPayload): RenderedEmail {
     <h2 style="margin:0 0 0.5em">${hello.html}</h2>
     <p style="color:#333">${lead.html}</p>
     ${sections.map((s) => `
-    <h3 style="font-size:1em;font-weight:400;color:#333;margin:1.25em 0 0.25em">${say("seriesEmails.digest.section", { title: own(s.title), hours: s.hours }).html}</h3>
+    <h3 style="font-size:1em;font-weight:400;color:#333;margin:1.25em 0 0.25em">${say("seriesEmails.digest.section", { title: titleOf(s), hours: s.hours }).html}</h3>
     <ul style="color:#333;padding-left:1.25em;margin-top:0.25em">
       ${s.lines.map((l) => `<li style="margin:0.4em 0">${line(l).html}</li>`).join("")}
     </ul>`).join("")}

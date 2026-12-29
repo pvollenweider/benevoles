@@ -82,7 +82,7 @@ Deux pages : `/my/[token]` (un événement) et `/mes-inscriptions/[token]` (tout
 - Fait : « Ton lien personnel », « Retrouver toutes mes inscriptions » et « Mes disponibilités » (`my-page.json`). Les réponses neutres des routes restent des phrases du serveur, marquées en français.
 - Fait : les tâches des créneaux et « Mes limites » (`my-page.json`). Leurs composants sont partagés avec les organisateurs, dont les textes restent dans le code.
 - Fait : les phrases de la page `/my/[token]` elle-même, son titre d'onglet et son nom sur l'écran d'accueil (`my-page.json`), et ce que les deux pages disent d'une place (`registration-state.json`, choisi dans `src/lib/registration-state-texts.ts`) : position en liste d'attente, délai pour accepter, heures hors bénévolat. Les deux pages donnent aussi leurs textes au pied de page et à « Espace indisponible » ; `/my/[token]` donne les siens au bouton des rappels et le nom « l'équipe » aux cartes.
-- Reste pour les activités régulières : le rythme (« chaque mardi », `describeWeekdays`) et les dates, encore en français, et les phrases venues d'autres fichiers (« Hors bénévolat »).
+- Fait : le rythme d'une activité régulière (« chaque mardi », « le 1er samedi du mois »), dans `rhythm.json` (`src/lib/rhythm-texts.ts`, `useRhythm`), pour les pages et les emails, et « Hors bénévolat » sur ses dates. Les écrans des organisateurs lisent encore `describeWeekdays` : un test vérifie que les mots sont les mêmes. Reste : les dates, encore en français partout.
 
 ## Emails aux bénévoles
 
@@ -101,6 +101,7 @@ Tous leurs modèles sont dans le catalogue. Le message ciblé (`targeted-message
 - « Qui est inscrit » : traduire `spokenName` comme dans `signup-fields.json`, et garder `error.choice` différent des autres erreurs (la carte le reconnaît à son texte).
 - « Échanger un créneau » : donner à la carte ses propres textes pour les raisons du serveur (`swapRefusalMessage`), et marquer en français le créneau dans l'annonce « ton créneau est maintenant … », les dates limites (`{until}`) et le nom de l'association.
 - Tâches des créneaux : marquer en français le nom de la tâche et la raison du serveur dans l'erreur d'une case.
-- Récapitulatif mensuel d'une activité régulière : son titre (« Chaque mardi · Caisse ») est écrit en français à la mise en file ; le mois suit « de » sans élision (« de août »).
+- Récapitulatif mensuel d'une activité régulière : le mois suit « de » sans élision (« de août »).
+- Rythme d'une activité régulière (`rhythm.json`) : pour une langue où les mots autour du jour s'accordent avec lui (italien « il lunedì », « la domenica »), passer aussi le numéro du jour à la phrase.
 - Fixer la langue du navigateur dans `playwright.config.ts`.
 - Faire relire chaque traduction par une personne de langue maternelle, surtout le consentement aux données.

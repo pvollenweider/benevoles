@@ -7,7 +7,7 @@ import SeriesHandoverBlock from "./SeriesHandoverBlock"
 import SeriesStop, { type StopResult } from "./SeriesStop"
 import { announce } from "@/lib/announce"
 import { fmtRange } from "@/lib/gantt-utils"
-import { OUTSIDE_VOLUNTEERING_LABEL } from "@/lib/outside-volunteering"
+import { useRhythm } from "@/components/public/useRhythm"
 import { requireTokenPath } from "@/lib/token-path"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import type { CancelContact } from "@/lib/cancel-deadline"
@@ -72,6 +72,7 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
   onStopped: (result: StopResult) => void
 }) {
   const t = useTranslations("series")
+  const rhythm = useRhythm()
   const team = useTeamName()
   // Reminders before the dates (#1933): the option shown is the one chosen; it is saved half a second
   // after the last change (arrow keys walk through the options), one request at a time, and the
@@ -194,7 +195,7 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
             <p className="text-sm text-gray-900">
               <span>{seriesDay(d.day)}</span>
               <span className="block text-xs text-gray-700">{seriesDateStateText(d, t)}</span>
-              {reg && liveMine(d) && isOutsideVolunteering(reg.id) && <span className="block text-xs text-gray-700">{OUTSIDE_VOLUNTEERING_LABEL}</span>}
+              {reg && liveMine(d) && isOutsideVolunteering(reg.id) && <span className="block text-xs text-gray-700">{t("outsideVolunteering")}</span>}
             </p>
             {controls?.until}
           </div>
@@ -208,7 +209,7 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
   return (
     <article id={`series-card-${series.id}`} aria-labelledby={titleId} className="bg-white rounded-xl border border-gray-200 p-4 space-y-3">
       <div>
-        <h3 id={titleId} tabIndex={-1} className="font-medium text-gray-900 text-sm focus:outline-none">{seriesTitleText(series.pattern, series.roleName, t)}<span className="sr-only">, {seriesHoursText(series, t)}</span></h3>
+        <h3 id={titleId} tabIndex={-1} className="font-medium text-gray-900 text-sm focus:outline-none">{seriesTitleText(series.pattern, series.roleName, t, rhythm)}<span className="sr-only">, {seriesHoursText(series, t)}</span></h3>
         <p className="text-xs text-gray-700 mt-0.5">{t("until", { hours: fmtRange(series.startTime, series.endTime), day: seriesUntil(series.untilDay) })}</p>
         {next && <p className="text-xs text-gray-700">{t("next", { day: seriesDay(next.day) })}</p>}
         {summary && <p className="text-xs text-gray-900 mt-1">{summary}</p>}

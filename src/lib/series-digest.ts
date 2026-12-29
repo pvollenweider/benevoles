@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { SeriesPattern } from "./registration-series-copy"
+
 /**
  * The monthly digest of a series (#1933, lot 4b): a person who chose « un récapitulatif chaque
  * mois » gets, from the 25th of the month before, one email per event listing her dates of the
@@ -62,9 +64,13 @@ export function digestMonthName(month: string): string {
 /** A date of the digest: a place, a waiting list, a request, or a date to come (not produced yet). */
 export type DigestState = "place" | "waiting" | "request" | "expected"
 
+type DigestSeriesName = { pattern: SeriesPattern; roleName: string }
+
 export type DigestSeriesInput = {
   /** « Chaque mardi · Accueil », as the other series emails write it. */
   title: string
+  /** The same as data: the email writes its title in the reader's language (#648). */
+  series?: DigestSeriesName
   /** The series' dates of the month it holds, with the registration's status now and its hours. */
   held: { day: string; status: string; hours: string }[]
   /** The rule's dates of the month the series will add when they open, with their hours. */
@@ -74,7 +80,7 @@ export type DigestSeriesInput = {
 /** `hours` only on a date whose hours differ from its section's (a permanence whose hours changed). */
 export type DigestLine = { day: string; state: DigestState; hours?: string }
 /** `hours`: those of the section's first date, « 17:00–20:00 ». */
-export type DigestSection = { title: string; hours: string; lines: DigestLine[] }
+export type DigestSection = { title: string; series?: DigestSeriesName; hours: string; lines: DigestLine[] }
 
 /** A registration status as the digest says it; null when the date is no longer the person's. */
 export function digestState(status: string): Exclude<DigestState, "expected"> | null {
@@ -103,7 +109,7 @@ export function digestSections(series: readonly DigestSeriesInput[]): DigestSect
     dated.sort((a, b) => a.day.localeCompare(b.day))
     const hours = dated[0].hours
     const lines = dated.map((d): DigestLine => (d.hours === hours ? { day: d.day, state: d.state } : { day: d.day, state: d.state, hours: d.hours }))
-    sections.push({ title: s.title, hours, lines })
+    sections.push({ title: s.title, ...(s.series ? { series: s.series } : {}), hours, lines })
   }
   sections.sort((a, b) => a.lines[0].day.localeCompare(b.lines[0].day) || a.title.localeCompare(b.title))
   return sections.length > 0 ? sections : null

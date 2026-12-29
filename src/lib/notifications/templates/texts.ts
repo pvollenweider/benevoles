@@ -7,6 +7,8 @@ import { messagesFor, type Messages } from "@/i18n/messages"
 import { dayInSentence, shiftHours } from "@/i18n/format"
 import { clockTime, crossesMidnight } from "@/lib/gantt-utils"
 import { spokenShiftName } from "@/lib/spoken-time"
+import type { SeriesPattern } from "@/lib/registration-series-copy"
+import { rhythmIn } from "@/lib/rhythm-texts"
 import type { NotificationPayload } from "../types"
 import { escapeHtml, orgPersonalPageUrl } from "./shared"
 
@@ -43,8 +45,17 @@ export function emailTexts(p: Pick<NotificationPayload, "locale">) {
   /** What the association wrote (an event, a shift), marked as French in an email in another language. */
   const own = (text: string): Said => ({ text, html: lang ? `<span lang="${lang}">${escapeHtml(text)}</span>` : escapeHtml(text) })
 
+  const rhythm = rhythmIn((key, values) => say(`rhythm.${key}`, values).text, locale)
+
   return {
     locale,
+    /** « chaque mardi », « le 1er samedi du mois ». */
+    rhythm,
+    /** « Chaque mardi · Accueil ». */
+    seriesTitle: (pattern: SeriesPattern, roleName: string): Said => {
+      const said = rhythm(pattern)
+      return say("series.title", { rhythm: `${said.charAt(0).toUpperCase()}${said.slice(1)}`, role: own(roleName) })
+    },
     shiftInfo: messages.shiftInfo,
     say,
     own,

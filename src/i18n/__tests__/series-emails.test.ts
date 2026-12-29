@@ -25,7 +25,7 @@ add("series_recap",
 const item = { registrationId: "r1", editToken: "example", pattern: tuesday, until: "2032-06-29", ...slot }
 add("series_confirm", { items: [item] }, { items: [item, { ...item, registrationId: "r2" }] })
 const lines = ["place", "waiting", "request", "expected"].map((state, i) => ({ day: "2031-03-11", state, ...(i === 1 ? { hours: "18:00–21:00" } : {}) }))
-add("series_digest", { month: "2031-03", sections: [{ title: "Chaque mardi · Bar", hours: "17:00–20:00", lines }] }, { month: "2031-03", sections: [{ title: "Chaque mardi · Bar", hours: "17:00–20:00", lines: lines.slice(0, 1) }], editToken: null })
+add("series_digest", { month: "2031-03", sections: [{ title: "Titre en français", series: { pattern: tuesday, roleName: "Bar" }, hours: "17:00–20:00", lines }] }, { month: "2031-03", sections: [{ title: "Chaque mardi · Bar", hours: "17:00–20:00", lines: lines.slice(0, 1) }], editToken: null })
 const names = { holderName: "Max <D.>", recipientName: "Zoé R." }
 const days = (n: number) => Array.from({ length: n }, () => "2031-03-11")
 add("series_handover_offer", ...[1, 2, 9, 10].map((n) => ({ ...names, days: days(n), expiresDay: "2031-03-11", url: "https://a.example/p?a=1&b=2" })))
@@ -45,8 +45,8 @@ afterEach(() => vi.unstubAllEnvs())
 
 describe("the emails of a series of dates in the pseudo-language", () => {
   beforeEach(() => vi.stubEnv("I18N_PSEUDO", "true"))
-  /** What people wrote, dates and rhythm still in French, the site's name, the addresses written in full. */
-  const KNOWN = ["Les Amis & Co", "Fête & Cie", "Ce créneau est complet.", "Max <D.>", "Zoé R.", "Chaque mardi · Bar", "Chaque mardi", "chaque mardi", "mardi 11 mars 2031", "mardi 11 mars", "29 juin 2032", "mars", "Bar", "benevol.app", "http://localhost:3000/my/example?serie=r1", "http://localhost:3000/my/example?serie=r2"]
+  /** What people wrote, dates still in French, the title of a digest queued before #648 reached it, the site's name, the addresses written in full. */
+  const KNOWN = ["Les Amis & Co", "Fête & Cie", "Ce créneau est complet.", "Max <D.>", "Zoé R.", "Chaque mardi · Bar", "mardi 11 mars 2031", "mardi 11 mars", "29 juin 2032", "mars", "Bar", "benevol.app", "http://localhost:3000/my/example?serie=r1", "http://localhost:3000/my/example?serie=r2"]
   it.each(cases)("%s: has no text outside the catalogue", (_, kind, data) => {
     const email = emailOf(kind, data, "fr-x-pseudo")
     expect(email.html).toContain('<html lang="fr-x-pseudo">')

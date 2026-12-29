@@ -8,6 +8,7 @@
   "until": "{hours} · jusqu'au {day}",
   "next": "Prochaine : {day}",
   "ahead": "{count, plural, =1 {La date à venir} other {Les # dates à venir}}",
+  "outsideVolunteering": "Hors bénévolat",
   "past": "Dates passées ({count})",
   "sending": "Envoi en cours…",
   "offline": "Connexion impossible. Vérifie ta connexion et réessaie.",

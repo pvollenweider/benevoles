@@ -51,6 +51,7 @@ import { seriesStopKeepId, seriesStopTriggerId } from "@/components/public/Serie
 import SeriesOfferPanel from "@/components/public/SeriesOfferPanel"
 import { seriesPanelId } from "@/components/public/SeriesPanel"
 import { SERIES_ARRIVAL_PARAM, seriesArrival } from "@/lib/series-arrival"
+import { useRhythm } from "@/components/public/useRhythm"
 import { seriesActionText, seriesArrivalText, seriesCreatedText, seriesSlotText, seriesStoppedText } from "@/lib/series-texts"
 import { linkAfterStop, registrationsOutsideSeries, withDateCancelled, type PageSeries, type SeriesOffer, type StoppableSeries } from "@/lib/registration-series-copy"
 
@@ -164,6 +165,7 @@ export default function MyRegistrationPage() {
   const ownLang = frenchLang(useLocale())
   const tWithdraw = useTranslations("withdrawal")
   const tSeries = useTranslations("series")
+  const rhythm = useRhythm()
   const tBrief = useTranslations("missionBrief")
 
   const [data, setData] = useState<PageData | null>(null)
@@ -771,7 +773,7 @@ export default function MyRegistrationPage() {
                         aria-controls={offerOpen ? seriesPanelId(reg.id) : undefined}
                         className="mt-2 block text-xs font-medium text-blue-700 border border-blue-300 rounded-lg px-3 py-1.5 text-left transition-colors hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                       >
-                        {seriesActionText(offer.pattern, tSeries)}<span className="sr-only"> {seriesSlotText(offer, tSeries)}</span>
+                        {seriesActionText(offer.pattern, tSeries, rhythm)}<span className="sr-only"> {seriesSlotText(offer, tSeries)}</span>
                       </button>
                     )}
                   </div>
