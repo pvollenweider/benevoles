@@ -105,6 +105,8 @@ export type PageSeries = {
   /** A live handover proposal (#1923, lot 5d): to whom, and until when (the last day it works). */
   handover?: { id: string; recipientEmail: string; status: "open" | "approval"; expiresDay: string } | null
 }
+/** What the link of a cancelled registration receives (cancelled-link-series.ts): enough to name an activity and stop it. */
+export type StoppableSeries = Pick<PageSeries, "id" | "pattern" | "roleName" | "startTime" | "endTime" | "untilDay">
 export type SeriesOffer = {
   registrationId: string
   /** The rule followed: with startTime, the slot the offer is for. */

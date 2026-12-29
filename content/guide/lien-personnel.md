@@ -40,6 +40,8 @@ L'espace de l'organisation sur la plateforme n'est pas disponible en ce moment. 
 
 Le lien a pu être coupé par ta messagerie (ouvre-le depuis l'email plutôt que de le recopier), l'inscription qu'il ouvrait a été annulée (« Inscription introuvable ou déjà annulée »), ou l'organisation a corrigé ton adresse email : tes liens ont alors été renouvelés et les nouveaux ont été envoyés à ta nouvelle adresse, pour l'organisation et pour chaque événement à venir. La page propose de recevoir un nouveau lien : indique l'adresse email utilisée pour t'inscrire ; si une inscription existe à cette adresse dans cette organisation, **un seul email** part avec ton lien pour toutes tes inscriptions auprès de l'organisation. La réponse affichée, « Demande enregistrée », est la même dans tous les cas, pour que personne ne puisse vérifier qui est inscrit. Rien reçu ? Regarde dans tes indésirables : le dernier lien reçu reste valable. Après plusieurs demandes en une heure, plus rien ne part : attends une heure avant de redemander.
 
+Tu as annulé toutes tes dates d'une activité régulière, mais tu la suis toujours ? Le lien d'une inscription annulée permet encore de l'arrêter : la page affiche l'activité et le bouton **Ne plus venir chaque mardi** (avec ton rythme). Ce lien ne montre rien d'autre et ne permet rien d'autre. Si tu as encore un créneau à venir sur l'événement, arrête l'activité depuis le lien de ce créneau.
+
 ![Page « Ce lien ne fonctionne pas » : « Inscription introuvable ou déjà annulée. », trois explications numérotées, le champ « Adresse email utilisée pour t'inscrire » et le bouton « Recevoir un nouveau lien »](/doc-img/public-link-invalid.png)
 
 ## Tu n'as plus le lien

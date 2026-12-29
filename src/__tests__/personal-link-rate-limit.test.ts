@@ -79,12 +79,13 @@ describe("personal-link API rate limits", () => {
     const ip = freshIp()
     findFirst.mockResolvedValue(null)
     for (let i = 0; i < 20; i++) expect((await GET(request("GET", ip), params(`guess-${i}`))).status).toBe(404)
+    const lookups = findFirst.mock.calls.length
     expect((await GET(request("GET", ip), params("guess-21"))).status).toBe(429)
     findFirst.mockResolvedValue(page)
     expect((await GET(request("GET", ip), params("real"))).status).toBe(429)
     expect((await DELETE(request("DELETE", ip), params("real"))).status).toBe(429)
     // The block does not touch the database lookup any more.
-    expect(findFirst).toHaveBeenCalledTimes(20)
+    expect(findFirst).toHaveBeenCalledTimes(lookups)
     // Another connection is not affected.
     expect((await GET(request("GET", freshIp()), params("real"))).status).toBe(200)
   })
