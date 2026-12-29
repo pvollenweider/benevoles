@@ -10,7 +10,6 @@ import { rosterOthersText } from "../shift-roster-text"
 import { eventShareDescription, orgHomeDescription } from "../event-share"
 import { embedFrameTitle, embedSnippet } from "../embed"
 import { swapsOffersTitle } from "../shift-swap-text"
-import { teamNoteHint } from "../team-notes-copy"
 import { memberInvitePayload, type MemberInviteEmailData } from "../notification-helpers"
 import { renderMemberInvite } from "../notifications/templates/member-invite"
 
@@ -28,7 +27,7 @@ const everySentence = (word: "benevole" | "membre") => [
   rosterOthersText(1, false, word), rosterOthersText(3, true, word), rosterSentence({ names: ["Aline M."], othersCount: 2 }, "printed", false, word, textsOf("eventSchedule")),
   eventShareDescription({ ...event, registrantWord: word }), eventShareDescription({ ...event, description: "Une belle fête.", registrantWord: word }), orgHomeDescription("Le Club", word),
   embedFrameTitle("Fête", word), embedSnippet({ url: "https://x.test/fete", eventTitle: "Fête", frameId: "f", word }),
-  swapsOffersTitle(word), teamNoteHint(null, word),
+  swapsOffersTitle(word), textsOf("teamNotes")("hint.unsigned", { word, days: "90", length: "0", max: "500" }),
 ]
 
 describe("registrantWordOf", () => {

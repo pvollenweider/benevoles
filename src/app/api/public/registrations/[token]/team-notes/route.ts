@@ -66,7 +66,7 @@ export async function POST(req: Request, { params }: Ctx) {
   if ("response" in resolved) return resolved.response
   const now = new Date()
   const result = resolved.open ? await addTeamNote(resolved.holder, parsed.data, now) : "closed"
-  if (result === "closed") return json({ error: "Tu ne peux plus laisser de mot pour ce poste." }, 409)
+  if (result === "closed") return json({ error: "Tu ne peux plus laisser de mot pour ce poste.", code: "closed" }, 409)
   return json(await readTeamNotes(resolved.holder, now), 201)
 }
 
@@ -78,6 +78,6 @@ export async function DELETE(req: Request, { params }: Ctx) {
   if (!parsed.success) return invalid()
   const resolved = await resolve(req, (await params).token, "teamNote")
   if ("response" in resolved) return resolved.response
-  if (!(await deleteOwnTeamNote(resolved.holder, parsed.data.noteId))) return json({ error: "Ce mot n'existe plus." }, 404)
+  if (!(await deleteOwnTeamNote(resolved.holder, parsed.data.noteId))) return json({ error: "Ce mot n'existe plus.", code: "gone" }, 404)
   return json(resolved.open ? await readTeamNotes(resolved.holder, new Date()) : { available: false })
 }

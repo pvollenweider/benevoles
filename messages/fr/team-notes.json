@@ -1,0 +1,35 @@
+{
+  "title": "Les mots de l'équipe",
+  "intro": "Une info pratique à partager entre les équipes d'un même poste. Toutes les personnes confirmées sur le poste et les organisateurs peuvent lire ces mots.",
+  "empty": "Aucun mot pour l'instant.",
+  "you": "Toi",
+  "unnamed": "Une personne de l'équipe",
+  "later": "Tu pourras laisser un mot dès le début de ton créneau.",
+  "label": "Laisser un mot à l'équipe",
+  "labelFor": "Laisser un mot à l''équipe <sr>du poste {role}</sr>",
+  "hint": {
+    "signed": "Ton mot sera signé « {name} », puis effacé après {days} jours. {length}/{max} caractères.",
+    "unsigned": "Ton prénom ne sera pas montré aux autres {word, select, membre {membres} other {bénévoles}} ; les organisateurs verront ton nom. Le mot sera effacé après {days} jours. {length}/{max} caractères."
+  },
+  "submit": "Laisser ce mot",
+  "submitFor": "Laisser ce mot<sr>, poste {role}</sr>",
+  "sending": "Envoi en cours…",
+  "sendingFor": "Envoi en cours…<sr>, poste {role}</sr>",
+  "posted": "Ton mot est enregistré.",
+  "delete": "Supprimer <sr>ton mot, {when}, poste {role}</sr>",
+  "confirm": {
+    "question": "Supprimer ce mot pour tout le monde ?",
+    "yes": "Oui, supprimer",
+    "no": "Non, garder ce mot"
+  },
+  "deleting": "Suppression en cours…",
+  "deleted": "Ton mot est supprimé.",
+  "error": {
+    "empty": "Écris d'abord ton mot.",
+    "too_long": "Ton mot est trop long : {max} caractères au plus.",
+    "closed": "Tu ne peux plus laisser de mot pour ce poste.",
+    "gone": "Ce mot n'existe plus.",
+    "notPosted": "Ton mot n'a pas pu être enregistré. Il est toujours dans le champ : réessaie.",
+    "notDeleted": "Ce mot n'a pas pu être supprimé. Réessaie."
+  }
+}

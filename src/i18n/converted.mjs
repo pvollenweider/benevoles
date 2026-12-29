@@ -47,6 +47,7 @@ export const CONVERTED_FILES = [
   "src/components/public/SignupQuestions.tsx",
   "src/components/public/SignupRecap.tsx",
   "src/components/public/SignupSeriesOption.tsx",
+  "src/components/public/TeamNotesCard.tsx",
   "src/components/public/TooManyAttemptsNotice.tsx",
   "src/components/public/WaitlistOfferConfirm.tsx",
   "src/components/public/WithdrawDialog.tsx",

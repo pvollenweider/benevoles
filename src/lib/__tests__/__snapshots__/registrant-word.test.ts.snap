@@ -20,7 +20,7 @@ exports[`sentences that follow the word > are recorded in full (benevole) 1`] = 
   "Inscription bénévoles – Fête",
   "<iframe id="f" src="https://x.test/fete" title="Inscription bénévoles – Fête" width="100%" height="900" loading="lazy" style="border:0;width:100%;max-width:100%"></iframe>",
   "Échanges proposés par d'autres bénévoles",
-  "Ton prénom ne sera pas montré aux autres bénévoles ; les organisateurs verront ton nom. Le mot sera effacé après 90 jours.",
+  "Ton prénom ne sera pas montré aux autres bénévoles ; les organisateurs verront ton nom. Le mot sera effacé après 90 jours. 0/500 caractères.",
 ]
 `;
 
@@ -44,6 +44,6 @@ exports[`sentences that follow the word > are recorded in full (membre) 1`] = `
   "Inscription – Fête",
   "<iframe id="f" src="https://x.test/fete" title="Inscription – Fête" width="100%" height="900" loading="lazy" style="border:0;width:100%;max-width:100%"></iframe>",
   "Échanges proposés par d'autres membres",
-  "Ton prénom ne sera pas montré aux autres membres ; les organisateurs verront ton nom. Le mot sera effacé après 90 jours.",
+  "Ton prénom ne sera pas montré aux autres membres ; les organisateurs verront ton nom. Le mot sera effacé après 90 jours. 0/500 caractères.",
 ]
 `;
