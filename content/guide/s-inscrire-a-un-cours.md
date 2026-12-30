@@ -29,4 +29,4 @@ Tu reçois un email avec tes séances et ton lien personnel. Ce lien ouvre ta pa
 
 ## Si tu ne peux pas venir
 
-Ouvre **Mes inscriptions** et annule la séance : ta place va à quelqu'un d'autre. S'il est trop tard pour annuler en ligne, la page te dit qui prévenir.
+Ouvre **Mes inscriptions** et annule la séance : ta place se libère pour quelqu'un d'autre. S'il est trop tard pour annuler en ligne, la page te dit qui prévenir.

@@ -31,7 +31,7 @@ Les mots de vos écrans restent les mêmes : un **poste** est ce que l'on suit (
 3. Indiquez le nombre de places, et activez la [liste d'attente](liste-d-attente.md) si vous attendez du monde.
 4. Publiez, puis [partagez le lien](partager-le-lien.md).
 
-Les personnes s'inscrivent à une séance ou à toutes les dates, sans créer de compte.
+Les personnes choisissent leurs séances sans créer de compte. Pour une permanence récurrente, le formulaire leur propose aussi de venir à toutes les dates.
 
 ## Ce qui n'existe pas pour une activité
 

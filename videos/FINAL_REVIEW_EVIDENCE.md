@@ -1659,3 +1659,7 @@ Convention par défaut réécrite (« tu » et « nous », trois parties) : la v
 ## Écart connu : jour et heure dans les annulations (29 décembre 2026)
 
 La question « Confirmer l'annulation ? » dit maintenant le jour et les heures du créneau. **VOLUNTEER_PERSONAL_REGISTRATIONS**, **ASSIGNMENT_PUBLICATION**, **LAST_MINUTE_CHANGES** et **WORKLOAD_PROTECTION** peuvent montrer l'ancienne question, sans le jour. Sélecteurs de capture à jour, narrations justes ; image à refaire au prochain tournage.
+
+## Écart connu : type d'événement (30 décembre 2026)
+
+Le formulaire « Nouvel événement » (page blanche) a un choix de plus sous le titre, **Type d'événement** (« Bénévolat » choisi d'avance), et la page Informations d'un événement comme les Paramètres ont une carte du même nom. Les vidéos qui montrent ces pages, dont **EVENT_CREATE_PUBLISH_OVERVIEW** et **ORG_TIMEZONE_CHARTER**, ne l'ont pas à l'image. Narrations justes, sélecteurs de capture inchangés ; image à refaire au prochain tournage.
