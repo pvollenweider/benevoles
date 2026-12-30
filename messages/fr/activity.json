@@ -65,11 +65,11 @@
   "invitationEmails": {
     "member": {
       "subject": "[{organizationName}] Invitation : {eventTitle}",
-      "lead": "Tu es invité·e par {organizationName} à participer à <strong>{eventTitle}</strong>.",
+      "lead": "Voici une invitation envoyée par {organizationName} : <strong>{eventTitle}</strong>.",
       "signUp": "Consulte les créneaux disponibles et inscris-toi ici :",
       "button": "Voir les créneaux et m'inscrire",
       "bye": "À très vite !",
-      "preheader": "Tu es invité·e par {organizationName} : inscris-toi en un clic."
+      "preheader": "Une invitation envoyée par {organizationName} : inscris-toi en un clic."
     },
     "openShifts": {
       "subject": "{eventTitle} : il reste des places",
