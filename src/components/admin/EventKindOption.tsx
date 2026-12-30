@@ -48,7 +48,7 @@ export default function EventKindOption({ eventId, initialKind }: { eventId: str
         setError(typeof d.error === "string" ? d.error : "Le type n'a pas pu être enregistré. Réessayez.")
       }
     } catch {
-      setError("La connexion a échoué : rien n'a été changé. Réessayez.")
+      setError("La connexion a échoué. Vérifiez-la, puis réessayez.")
     }
     setSaving(false)
   }

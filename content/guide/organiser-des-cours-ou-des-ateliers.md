@@ -11,7 +11,7 @@ added: 2026-12-30
 
 # Organiser des cours ou des ateliers
 
-Un cours de yoga, un atelier de réparation, une sortie : les personnes viennent participer, pas aider. Choisissez le type **Activité**, et la page d'inscription, « Mes inscriptions » et les emails parlent d'activités et de personnes inscrites, jamais de bénévoles ni de missions.
+Pour inscrire des personnes à un cours, un atelier ou une sortie, choisissez le type **Activité**. Les textes de l'application, sur la page d'inscription, sur « Mes inscriptions » et dans les emails, parlent alors d'activités et de personnes inscrites, plus de bénévoles ni de missions.
 
 ## Choisir le type d'un événement
 
@@ -24,14 +24,14 @@ Si vous organisez surtout des cours, un propriétaire peut choisir **Activité**
 
 ## Préparer un cours
 
-Les mots de vos écrans restent les mêmes : un **poste** est ce que l'on suit (« Yoga doux »), un **créneau** est une séance avec son jour, ses heures et ses places.
+Vos écrans gardent leurs mots habituels : créez un **poste** par cours (« Yoga doux »), puis un **créneau** par séance, avec son jour, ses heures et ses places.
 
 1. Créez l'événement, avec les dates de la période (une saison, un trimestre).
-2. Ajoutez un poste par cours, puis ses créneaux. Pour un cours qui revient chaque semaine, créez une [permanence récurrente](permanences-recurrentes.md).
+2. Ajoutez les postes, puis leurs créneaux. Pour un cours qui revient chaque semaine, créez une [permanence récurrente](permanences-recurrentes.md).
 3. Indiquez le nombre de places, et activez la [liste d'attente](liste-d-attente.md) si vous attendez du monde.
 4. Publiez, puis [partagez le lien](partager-le-lien.md).
 
-Les personnes choisissent leurs séances sans créer de compte. Pour une permanence récurrente, le formulaire leur propose aussi de venir à toutes les dates.
+Les personnes choisissent leurs séances sans créer de compte. Pour une permanence récurrente, le formulaire peut aussi leur proposer toutes les dates.
 
 ## Ce qui n'existe pas pour une activité
 

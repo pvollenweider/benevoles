@@ -62,7 +62,7 @@ describe("EventKindOption (#2049)", () => {
     fireEvent.click(radio("Activité"))
     fireEvent.click(button("Enregistrer le type"))
     fireEvent.click(button("Passer en « Activité »"))
-    expect(await screen.findByText("La connexion a échoué : rien n'a été changé. Réessayez.")).toBeInTheDocument()
+    expect(await screen.findByText("La connexion a échoué. Vérifiez-la, puis réessayez.")).toBeInTheDocument()
     expect(screen.getByRole("dialog")).toBeInTheDocument()
   })
 })

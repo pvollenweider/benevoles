@@ -8,7 +8,8 @@ import type { NotificationPayload } from "../types"
 import { eventPublicUrl } from "@/lib/urls"
 import { docUrl, escapeHtml, btn, wrap, type RenderedEmail } from "./shared"
 import { emailTexts } from "./texts"
-import { SECTION_DOC_LINKS } from "@/lib/help-links"
+import { signUpGuide } from "@/lib/help-links"
+import { eventKindOf } from "@/lib/event-kind"
 
 export function renderMemberInvite(p: NotificationPayload): RenderedEmail {
   const {
@@ -53,7 +54,7 @@ export function renderMemberInvite(p: NotificationPayload): RenderedEmail {
   const lead = say("invitationEmails.member.lead", values)
   const bye = say("invitationEmails.member.bye")
   // How signing up works (#1096): the guide's page, a text link under the button.
-  const guideUrl = docUrl(SECTION_DOC_LINKS.benevole.signUp)
+  const guideUrl = docUrl(signUpGuide(eventKindOf(p.eventKind)))
 
   const text = [
     hello.text,

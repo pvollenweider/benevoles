@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 import fs from "node:fs"
 import path from "node:path"
-import { ADMIN_HELP_LINKS, FEEDBACK_SECTION, SECTION_DOC_LINKS, adminHelpLink, docHref, type AdminHelpRoute, type AdminHelpTarget } from "../help-links"
+import { ADMIN_HELP_LINKS, FEEDBACK_SECTION, SECTION_DOC_LINKS, adminHelpLink, docHref, signUpGuide, type AdminHelpRoute, type AdminHelpTarget } from "../help-links"
 import { readDocUnits, type DocUnit } from "../doc-units"
 import { renderDocUnit, renderPublicSource } from "../public-content"
 import { CONTACT_EMAIL, REPOSITORY_URL } from "../landing-seo"
@@ -105,6 +105,11 @@ describe("SECTION_DOC_LINKS", () => {
   it("points the broken-link page and the cancel button to their own sections", () => {
     expect(docHref(SECTION_DOC_LINKS.benevole.brokenLink)).toBe("/doc/lien-personnel#la-page-ce-lien-ne-fonctionne-pas-s-affiche")
     expect(docHref(SECTION_DOC_LINKS.benevole.cancelShift)).toBe("/doc/ma-page-personnelle#annuler-un-creneau")
+  })
+
+  it("opens the guide of the event's kind (#2049)", () => {
+    expect(docHref(signUpGuide("benevolat"))).toBe("/doc/s-inscrire")
+    expect(docHref(signUpGuide("activite"))).toBe("/doc/s-inscrire-a-un-cours")
   })
 })
 

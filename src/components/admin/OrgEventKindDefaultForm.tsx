@@ -49,7 +49,7 @@ export default function OrgEventKindDefaultForm({ initialValue }: { initialValue
       <EventKindRadios
         id="org-event-kind"
         legend="Type des nouveaux événements"
-        hint="Vos événements existants ne changent pas : chacun garde son type. La page publique de votre organisation suit ce choix."
+        hint="Vos événements existants ne changent pas : chacun garde son type. Ce choix adapte aussi les textes par défaut de votre page publique."
         value={value}
         onChange={(k) => { if (!saving) { setValue(k); setStatus(""); setError("") } }}
       />
