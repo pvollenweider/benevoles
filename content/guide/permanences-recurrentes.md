@@ -19,7 +19,7 @@ L'événement porte la période : pour une saison de septembre à juin, donnez �
 
 ## Partir d'un exemple
 
-Quatre modèles d'activité régulière créent un événement d'un an déjà rempli de permanences, à ajuster ensuite (en créant un événement, choisissez **Activité régulière**, puis le modèle sous **Comment commencer ?**) :
+Quatre modèles de permanences régulières créent un événement d'un an déjà rempli de permanences, à ajuster ensuite (en créant un événement, choisissez **Permanences régulières**, puis le modèle sous **Comment commencer ?**) :
 
 | Modèle | Permanences |
 |--------|-------------|

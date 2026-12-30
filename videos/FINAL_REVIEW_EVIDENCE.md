@@ -1663,3 +1663,5 @@ La question « Confirmer l'annulation ? » dit maintenant le jour et les heures 
 ## Écart connu : type d'événement (30 décembre 2026)
 
 Le formulaire « Nouvel événement » (page blanche) a un choix de plus sous le titre, **Type d'événement** (« Bénévolat » choisi d'avance), et la page Informations d'un événement comme les Paramètres ont une carte du même nom. Les vidéos qui montrent ces pages, dont **EVENT_CREATE_PUBLISH_OVERVIEW** et **ORG_TIMEZONE_CHARTER**, ne l'ont pas à l'image. Narrations justes, sélecteurs de capture inchangés ; image à refaire au prochain tournage.
+
+Sur la même page, la carte « Activité régulière » s'appelle maintenant « Permanences régulières ». La vidéo **RECURRING_PRESENTATION** montre l'ancien nom. Sélecteur de capture à jour ; image à refaire au prochain tournage.

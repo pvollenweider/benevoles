@@ -21,7 +21,7 @@ La création se fait en trois étapes, indiquées en haut de page : **1. Informa
 En haut de la page, **Que préparez-vous ?** propose deux points de départ :
 
 - **Événement ponctuel** (choisi d'avance) : une fête, un festival, une course. Modèles proposés : festival sur plusieurs jours, buvette, manifestation sportive, fête de village, montage / exploitation / démontage.
-- **Activité régulière** : une saison ou toute l'année. Modèles proposés : épicerie participative, distribution alimentaire, permanence d'accueil, repair café (voir [Permanences récurrentes](permanences-recurrentes.md)). La case **Ouvrir les créneaux au fil des semaines** est déjà cochée, avec 6 semaines à l'avance : gardez-la, changez le nombre ou décochez-la (voir [Ouvrir les créneaux au fil des semaines](ouvrir-et-fermer-les-inscriptions.md#ouvrir-les-creneaux-au-fil-des-semaines)).
+- **Permanences régulières** : une saison ou toute l'année. Modèles proposés : épicerie participative, distribution alimentaire, permanence d'accueil, repair café (voir [Permanences récurrentes](permanences-recurrentes.md)). La case **Ouvrir les créneaux au fil des semaines** est déjà cochée, avec 6 semaines à l'avance : gardez-la, changez le nombre ou décochez-la (voir [Ouvrir les créneaux au fil des semaines](ouvrir-et-fermer-les-inscriptions.md#ouvrir-les-creneaux-au-fil-des-semaines)).
 
 Ce choix ne sert qu'à vous proposer les bons modèles et ce réglage. Il ne bloque rien : toutes les fonctions restent disponibles dans les deux cas.
 

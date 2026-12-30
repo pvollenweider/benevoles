@@ -91,7 +91,7 @@ export async function recordRecurringPresentation(options: Options) {
   // The creation page is open: a regular activity (#1918) is chosen before its template is named.
   await scene("r-season-hook", async () => {
     await page.screencast.showChapter("Une fois pour toute la saison", { description: "Le modèle Repair café", duration: 600 })
-    await tap(page, page.getByRole("radio", { name: /^Activité régulière/ }))
+    await tap(page, page.getByRole("radio", { name: /^Permanences régulières/ }))
   })
   await scene("r-season", async at => {
     await at("Il part du modèle Repair café")
