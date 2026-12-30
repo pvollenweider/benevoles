@@ -234,3 +234,15 @@ export const BUSY_SIGNUP_MESSAGE = "Plusieurs inscriptions sont en cours en mêm
 export function busySignupRefusal(): SignupRefusal {
   return { status: 409, body: { error: BUSY_SIGNUP_MESSAGE, busy: true, refusal: { code: "busy" } } }
 }
+
+const UNREADABLE_FIELD = {
+  email: "L'adresse email n'est pas valide (exemple : nom@domaine.ch).",
+  birthDate: "La date de naissance n'est pas valide. Vérifie l'année.",
+  other: "Certaines informations sont invalides.",
+}
+
+/** The first field the server cannot read, named in the person's words, never the schema's. */
+export function unreadableFieldRefusal(paths: readonly PropertyKey[][]): SignupRefusal {
+  const field = (["email", "birthDate"] as const).find((f) => paths.some((p) => p[0] === f)) ?? "other"
+  return { status: 400, body: { error: UNREADABLE_FIELD[field], refusal: { code: "invalid", field } } }
+}

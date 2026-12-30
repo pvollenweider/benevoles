@@ -58,7 +58,8 @@ Convertie par parties ; son chemin ne rejoint `TRANSLATED_PATHS` qu'avec la dern
 - Fait : « Je ne suis pas disponible pour cet événement » et le message d'une page qui n'a pas démarré (`event-page.json`, `decline` et `notStarted`). La page « Créer un espace » garde le sien, en « vous », dans `src/lib/hydration-notice.ts`.
 - Fait : les refus de la protection contre la surcharge (`workload.json`), à l'inscription, à la prise d'une place proposée et dans « Mes limites ». Les données envoyées (`src/lib/workload-refusal.ts`) ne nomment ni les créneaux ni une heure absente de la phrase.
 - Fait : les erreurs sous les champs de « Mes limites » (`my-page.json`, `src/lib/personal-limit-texts.ts`). Si une raison est inconnue, toutes les erreurs restent les phrases du serveur, marquées en français.
-- Reste : les refus « Données invalides (…) », encore en français ; le texte de la convention.
+- Fait : un champ que le serveur ne peut pas lire (« lea@exemple », que le navigateur accepte) est nommé par la page (`refusal.invalid`), jamais par son nom technique.
+- Reste : le texte de la convention. Il est comparé à celui de chaque organisation et sert à retrouver ce que chaque personne a accepté : une traduction est une nouvelle convention, à relire et à faire accepter.
 - L'aperçu de l'organisateur (« vous ») passera avec les écrans des organisateurs, dans un fichier à part.
 - Les raisons d'inscriptions fermées sont aussi dans `closedMessage` (`src/lib/registration-window.ts`), pour le refus de l'API : un test vérifie que les deux disent la même chose.
 - Une phrase qui cite un bouton (« Frise », « Voir qui est inscrit », « Réservé ») reçoit son libellé en variable : une traduction ne peut pas les séparer.

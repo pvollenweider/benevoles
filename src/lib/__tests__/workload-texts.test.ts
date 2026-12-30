@@ -19,7 +19,7 @@ describe("workloadFactText", () => {
     const rules: WorkloadFinding["rule"][] = ["continuous", "idle", "places", "travel", "meal", "rest", "daily", "event", "offday"]
     const start = Date.parse("2031-07-05T06:00:00Z")
     let cases = 0
-    for (const policy of policies) for (const rule of rules) for (const scope of [undefined, "minor", "personal"] as const)
+    for (const policy of policies) for (const rule of rules) for (const scope of [undefined, "minor"] as const)
       for (const minutes of [0, 1, 2, 45, 60, 605]) for (const limit of [1, 2, 30, 180]) for (const end of [null, Date.parse("2031-07-12T22:30:00Z")])
         for (const places of [undefined, ["Salle {A} <b>", "L'entrée"] as [string, string]]) {
           // A rest-day finding always ends, and spans two service days at least.
@@ -29,7 +29,16 @@ describe("workloadFactText", () => {
           const said = workloadFactText({ kind: "finding", finding, policy }, t)
           if (said !== workloadFindingMessage(finding, policy)) expect(said, JSON.stringify(finding)).toBe(workloadFindingMessage(finding, policy))
         }
-    expect(cases).toBe(12240)
+    expect(cases).toBe(8160)
+  })
+
+  it("speaks to the person about their own limits, where the organiser reads about them", () => {
+    const policy = { timeZone: "Europe/Zurich" }
+    const said = (rule: WorkloadFinding["rule"]) => workloadFactText({ kind: "finding", policy, finding: { rule, serviceDay: "2031-07-05", start: Date.parse("2031-07-05T06:00:00Z"), end: Date.parse("2031-07-05T14:00:00Z"), minutes: 480, limit: 360, shiftIds: [], scope: "personal" } }, t)
+    expect(said("daily")).toMatch(/ Ta limite personnelle est de 6 h par journée de service\.$/)
+    expect(said("event")).toMatch(/ Ta limite personnelle est de 6 h\.$/)
+    expect(said("continuous")).toMatch(/ Ta limite personnelle est de 6 h\.$/)
+    expect(said("rest")).toMatch(/ Ton repos minimum personnel est de 6 h\.$/)
   })
 
   it("reads as the organiser's warning without protection, and when the protection is incomplete", () => {

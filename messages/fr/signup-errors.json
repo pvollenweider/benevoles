@@ -94,6 +94,11 @@
     }
   },
   "refusal": {
+    "invalid": {
+      "email": "L'adresse email n'est pas valide (exemple : nom@domaine.ch).",
+      "birthDate": "La date de naissance n'est pas valide. Vérifie l'année.",
+      "other": "Certaines informations sont invalides."
+    },
     "duplicate": "Cette adresse a déjà une inscription ou une place en liste d'attente pour l'un de ces créneaux. Si c'est la tienne, le lien pour gérer tes inscriptions est dans ton email de confirmation, et on essaie de te le renvoyer (trois fois par heure au plus). Vérifie ta boîte de réception et les courriers indésirables.",
     "staleLink": "Le lien avec lequel tu t'inscris ne fonctionne plus : il a été remplacé. Rien n'a été enregistré.",
     "busy": "Plusieurs inscriptions sont en cours en même temps. Cette tentative n'a pas été enregistrée.",

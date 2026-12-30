@@ -361,7 +361,10 @@ describe("POST /api/public/registrations — ownership of the email (#285)", () 
     for (const extra of [{ inviteToken: "t".repeat(201) }, { eventId: "e".repeat(101) }]) {
       const res = await POST(post(extra))
       expect(res.status).toBe(400)
-      expect((await res.json()).error).toContain(Object.keys(extra)[0])
+      // The schema's own name of the field goes in `details`, never in the sentence.
+      const body = await res.json()
+      expect(body.error).toBe("Certaines informations sont invalides.")
+      expect(Object.keys(body.details.fieldErrors)).toEqual(Object.keys(extra))
     }
     expect(m.volFindFirst).not.toHaveBeenCalled()
     m.volFindFirst.mockResolvedValue(null)

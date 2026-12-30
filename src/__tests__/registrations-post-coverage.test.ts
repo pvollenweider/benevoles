@@ -573,6 +573,18 @@ describe("POST /api/public/registrations — workload protection branches (#1703
     expect(await res.json()).toEqual({ error: WORKLOAD_PRIVATE_REFUSAL, code: "workload", workload: [], refusal: { code: "workload", reason: "private" } })
   })
 
+  it("names a field it cannot read in the person's words, never the schema's", async () => {
+    const { POST } = await import("@/app/api/public/registrations/route")
+    for (const [over, field, sentence] of [
+      [{ email: "lea@exemple" }, "email", "L'adresse email n'est pas valide (exemple : nom@domaine.ch)."],
+      [{ birthDate: "2999-01-01" }, "birthDate", "La date de naissance n'est pas valide. Vérifie l'année."],
+    ] as const) {
+      const res = await POST(makeRequest({ ...VALID_BODY, ...over }))
+      expect(res.status).toBe(400)
+      expect(await res.json()).toMatchObject({ error: sentence, refusal: { code: "invalid", field } })
+    }
+  })
+
   it("refuses with WORKLOAD_POLICY_INCOMPLETE when the event workload gate is incomplete", async () => {
     const { POST } = await import("@/app/api/public/registrations/route")
     m.readWorkloadGate.mockResolvedValue({ kind: "incomplete" })

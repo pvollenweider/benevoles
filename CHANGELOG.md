@@ -76,6 +76,8 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Inscription avec une adresse incomplète** (« lea@exemple ») ou une date de naissance impossible : le message dit quoi corriger, au lieu de « Données invalides (email) ».
+- **« Mes limites »** : les messages s'adressent à la personne (« Ta limite personnelle est de 6 h »).
 - **Aperçu d'un email au clavier** : dans « Ajouter des modèles », la touche Tab atteint l'aperçu quand il est le dernier élément de la fenêtre, et on peut le faire défiler sans souris. Dans l'email d'« Écrire aux bénévoles », les créneaux sont lus comme une liste par un lecteur d'écran.
 - **« Mes inscriptions » avec un lecteur d'écran** : les raisons d'un refus dans « Mes limites » sont lues avec l'erreur, la position du clavier n'est plus perdue quand une carte est désactivée entre-temps, et le choix oublié d'un échange est lu avec le champ. Les liens vers les contacts sont plus faciles à toucher quand un créneau ne peut plus être annulé en ligne.
 - **« Tes absences »** : on ne peut plus renouveler son lien pendant l'enregistrement d'une absence, ni l'inverse, et un formulaire ouvert se ferme quand le lien est renouvelé. Prolonger une absence en cours sur une autre affiche l'erreur sous la bonne date. Au lecteur d'écran, une erreur ou un résultat est annoncé même si le curseur était déjà sur le champ ou si on est passé à autre chose. La confirmation d'annulation ouverte sur un autre créneau reste ouverte.

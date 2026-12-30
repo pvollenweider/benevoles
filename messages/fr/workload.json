@@ -22,17 +22,17 @@
   "limit": {
     "event": "La limite de cet événement est de {limit}.",
     "minor": "La limite de cet événement pour les moins de 18 ans est de {limit}.",
-    "personal": "La limite personnelle de cette personne est de {limit}."
+    "personal": "Ta limite personnelle est de {limit}."
   },
   "dailyLimit": {
     "event": "La limite de cet événement est de {limit} par journée de service.",
     "minor": "La limite de cet événement pour les moins de 18 ans est de {limit} par journée de service.",
-    "personal": "La limite personnelle de cette personne est de {limit} par journée de service."
+    "personal": "Ta limite personnelle est de {limit} par journée de service."
   },
   "restLimit": {
     "event": "Le repos minimum de cet événement est de {limit}.",
     "minor": "Le repos minimum de cet événement pour les moins de 18 ans est de {limit}.",
-    "personal": "Le repos minimum personnel de cette personne est de {limit}."
+    "personal": "Ton repos minimum personnel est de {limit}."
   },
   "offdayAsk": "Cet événement demande au moins {count, plural, =1 {# jour} other {# jours}} sans mission.",
   "offdayAskWindow": "Cet événement demande au moins {count, plural, =1 {# jour} other {# jours}} sans mission sur {window, plural, =1 {# journée} other {# journées}} de service.",
