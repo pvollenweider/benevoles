@@ -1003,11 +1003,21 @@ export function clockLabel(ms: number, timeZone: string): string {
 
 const lowerFirst = (s: string) => s.charAt(0).toLocaleLowerCase("fr-FR") + s.slice(1)
 
+/** The first and last service days of an « offday » finding, and how many they are. */
+export function offDaySpan(f: Pick<WorkloadFinding, "serviceDay" | "end">, timeZone: string): { from: string; to: string; days: number } {
+  const to = f.end === null ? (f.serviceDay ?? "") : addDays(localParts(f.end, timeZone).date, -1)
+  const from = f.serviceDay ?? to
+  return { from, to, days: daysBetween(from, to) + 1 }
+}
+
+/** What a sentence about a finding needs of the policy. */
+export type FindingPolicy = Pick<WorkloadPolicy, "timeZone" | "offDay" | "meal"> & Partial<Pick<WorkloadPolicy, "maxIdleGapMinutes">>
+
 /**
  * One sentence per finding, the same on every page (no « tu » nor « vous »): the rule, the service
  * day, the times, what was measured and the event's limit.
  */
-export function workloadFindingMessage(f: WorkloadFinding, policy: Pick<WorkloadPolicy, "timeZone" | "offDay" | "meal"> & Partial<Pick<WorkloadPolicy, "maxIdleGapMinutes">>): string {
+export function workloadFindingMessage(f: WorkloadFinding, policy: FindingPolicy): string {
   const day = f.serviceDay ? `Journée de service du ${lowerFirst(fmtDay(f.serviceDay))}` : ""
   const at = (ms: number | null) => (ms === null ? "" : clockLabel(ms, policy.timeZone))
   // Whose limit: the event's, the minors' or the person's own.
@@ -1040,13 +1050,12 @@ export function workloadFindingMessage(f: WorkloadFinding, policy: Pick<Workload
     case "event":
       return `Sur tout l'événement : ${fmtDuration(f.minutes)} de missions. ${of} est de ${fmtDuration(f.limit)}.`
     case "offday": {
-      const lastDay = f.end === null ? (f.serviceDay ?? "") : addDays(localParts(f.end, policy.timeZone).date, -1)
-      const from = f.serviceDay ?? lastDay
+      const { from, to: lastDay, days } = offDaySpan(f, policy.timeZone)
       const span = `Du ${lowerFirst(fmtDay(from))} au ${lowerFirst(fmtDay(lastDay))}`
       const window = policy.offDay?.apply ? policy.offDay.windowDays : null
       const per = window === null ? "" : ` sur ${window}`
       const ask = `Cet événement demande au moins ${f.limit} jour${f.limit > 1 ? "s" : ""} sans mission${per}${window === null ? "" : " journées de service"}.`
-      if (f.minutes === 0) return `${span} : ${daysBetween(from, lastDay) + 1} journées de service d'affilée, toutes avec une mission. ${ask}`
+      if (f.minutes === 0) return `${span} : ${days} journées de service d'affilée, toutes avec une mission. ${ask}`
       return `${span} : seulement ${f.minutes} jour${f.minutes > 1 ? "s" : ""} sans mission${window === null ? "" : ` sur ${window} journées de service d'affilée`}. ${ask}`
     }
   }

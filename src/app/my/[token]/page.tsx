@@ -51,6 +51,7 @@ import { seriesStopKeepId, seriesStopTriggerId } from "@/components/public/Serie
 import SeriesOfferPanel from "@/components/public/SeriesOfferPanel"
 import { seriesPanelId } from "@/components/public/SeriesPanel"
 import { SERIES_ARRIVAL_PARAM, seriesArrival } from "@/lib/series-arrival"
+import type { WorkloadFact } from "@/lib/workload-view"
 import { useRhythm } from "@/components/public/useRhythm"
 import { seriesActionText, seriesArrivalText, seriesCreatedText, seriesSlotText, seriesStoppedText } from "@/lib/series-texts"
 import { linkAfterStop, registrationsOutsideSeries, withDateCancelled, type PageSeries, type SeriesOffer, type StoppableSeries } from "@/lib/registration-series-copy"
@@ -119,7 +120,7 @@ type PageData = {
   /** Whether they can still change from this page (#984): the withdrawals' lock. */
   answersEdit?: AnswersEditState
   /** Workload protection (#1171): the event's limits this programme no longer respects. */
-  workload?: string[]
+  workloadFacts?: WorkloadFact[]
   /** Series of dates (#1921): the live ones, and the repeated slots the person could follow. */
   series?: PageSeries[]
   seriesOffers?: SeriesOffer[]
@@ -679,7 +680,7 @@ export default function MyRegistrationPage() {
         {/* The caveat of the one-shift calendar links (the card above only shows with several shifts). */}
         <p id="calendar-hint-shift" className="sr-only">{t("calendarHint")}</p>
 
-        <MyWorkloadCard messages={data.workload ?? []} contactEmail={data.contactEmail ?? null} />
+        <MyWorkloadCard facts={data.workloadFacts ?? []} contactEmail={data.contactEmail ?? null} />
         <MyWorkloadLimits token={liveToken} />
 
         <section aria-labelledby="shifts-title" className="space-y-3">

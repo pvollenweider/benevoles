@@ -18,6 +18,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Only the texts the page reads. */
 export default async function MyRegistrationsLayout({ children }: { children: React.ReactNode }) {
-  const { calendar, common, footer, linkRequest, missionBrief, myAnswers, myPage, myWorkload, orgUnavailable, push, registrationState, replacementPool, rhythm, series, shiftInfo, shiftRoster, shiftSwaps, signupErrors, signupFields, teamNotes, waitlistSteps, withdrawal } = await getMessages()
-  return <NextIntlClientProvider locale={await getLocale()} messages={{ calendar, common: { team: common.team }, footer, linkRequest, missionBrief, myAnswers, myPage, myWorkload, orgUnavailable, push, registrationState, replacementPool, rhythm, series, shiftInfo, shiftRoster, shiftSwaps, signupErrors: { answer: signupErrors.answer }, signupFields, teamNotes, waitlistSteps, withdrawal }}>{children}</NextIntlClientProvider>
+  const { calendar, common, footer, linkRequest, missionBrief, myAnswers, myPage, myWorkload, orgUnavailable, push, registrationState, replacementPool, rhythm, series, shiftInfo, shiftRoster, shiftSwaps, signupErrors, signupFields, teamNotes, waitlistSteps, withdrawal, workload } = await getMessages()
+  return <NextIntlClientProvider locale={await getLocale()} messages={{ calendar, common: { team: common.team }, footer, linkRequest, missionBrief, myAnswers, myPage, myWorkload, orgUnavailable, push, registrationState, replacementPool, rhythm, series, shiftInfo, shiftRoster, shiftSwaps, signupErrors: { answer: signupErrors.answer }, signupFields, teamNotes, waitlistSteps, withdrawal, workload }}>{children}</NextIntlClientProvider>
 }

@@ -7,8 +7,8 @@
  * policy's evaluator instead, so the same situation is never reported twice in two vocabularies.
  * Pure and Prisma-free (the sign-up page, the organiser lists and the personal page read it).
  */
-import { workloadMessage, workloadWarnings } from "./workload"
-import { evaluateWorkload, findingKey, workloadFindingMessage, WORKLOAD_POLICY_INCOMPLETE, type ActivePolicy, type DutyShift, type WorkloadPerson } from "./workload-policy"
+import { workloadMessage, workloadWarnings, type WorkloadWarning } from "./workload"
+import { evaluateWorkload, findingKey, workloadFindingMessage, WORKLOAD_POLICY_INCOMPLETE, type ActivePolicy, type DutyShift, type FindingPolicy, type WorkloadFinding, type WorkloadPerson } from "./workload-policy"
 import { workloadGateOf } from "./workload-guard"
 
 /** How an event judges workload: #465 warnings, its protection policy, or a protection that does not parse. */
@@ -28,14 +28,22 @@ export function workloadModeOf(event: { workloadProtectionEnabled?: boolean | nu
 /** Whether the mode blocks (a protected event) rather than warns. */
 export const blocksWorkload = (mode: WorkloadMode) => mode.kind !== "warnings"
 
-/** One sentence to show, with a stable key and the shifts it is about. */
-export type WorkloadNotice = { key: string; text: string; shiftIds: string[] }
+/** What a notice says, as data: the volunteers' pages write it in their language (workload-texts.ts, #648). */
+export type WorkloadFact =
+  | { kind: "incomplete" }
+  | { kind: "warning"; warning: WorkloadWarning }
+  | { kind: "finding"; finding: WorkloadFinding; policy: FindingPolicy }
+
+/** One thing to show, with a stable key and the shifts it is about. `text`: the organiser's sentence. */
+export type WorkloadNotice = { key: string; text: string; fact: WorkloadFact; shiftIds: string[] }
+
+const findingPolicy = ({ timeZone, offDay, meal, maxIdleGapMinutes }: ActivePolicy): FindingPolicy => ({ timeZone, offDay, meal, maxIdleGapMinutes })
 
 /** The notices of a schedule. */
 export function workloadNotices(shifts: DutyShift[], mode: WorkloadMode, person?: WorkloadPerson | null): WorkloadNotice[] {
-  if (mode.kind === "incomplete") return shifts.length > 0 ? [{ key: "incomplete", text: WORKLOAD_POLICY_INCOMPLETE, shiftIds: shifts.map((x) => x.id) }] : []
-  if (mode.kind === "policy") return evaluateWorkload(shifts, mode.policy, person).map((f) => ({ key: findingKey(f), text: workloadFindingMessage(f, mode.policy), shiftIds: f.shiftIds }))
-  return workloadWarnings(shifts, mode.timeZone).map((w) => ({ key: `${w.kind}|${w.day}|${w.shiftIds.join()}|${w.minutes}`, text: workloadMessage(w), shiftIds: w.shiftIds }))
+  if (mode.kind === "incomplete") return shifts.length > 0 ? [{ key: "incomplete", text: WORKLOAD_POLICY_INCOMPLETE, fact: { kind: "incomplete" }, shiftIds: shifts.map((x) => x.id) }] : []
+  if (mode.kind === "policy") return evaluateWorkload(shifts, mode.policy, person).map((f) => ({ key: findingKey(f), text: workloadFindingMessage(f, mode.policy), fact: { kind: "finding" as const, finding: f, policy: findingPolicy(mode.policy) }, shiftIds: f.shiftIds }))
+  return workloadWarnings(shifts, mode.timeZone).map((w) => ({ key: `${w.kind}|${w.day}|${w.shiftIds.join()}|${w.minutes}`, text: workloadMessage(w), fact: { kind: "warning" as const, warning: w }, shiftIds: w.shiftIds }))
 }
 
 /** The notices a change adds: those of the schedule after it that the schedule before did not have. */

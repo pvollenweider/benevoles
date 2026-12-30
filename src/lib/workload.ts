@@ -87,7 +87,8 @@ export function workloadWarnings(shifts: WorkloadShift[], timeZone: string, limi
   return warnings.sort((a, b) => a.day.localeCompare(b.day) || (a.kind === "continuous" ? -1 : 1))
 }
 
-const clock = (t: string) => {
+/** « 17 h 30 », from the « 17:30 » of a shift. */
+export const clockOf = (t: string) => {
   const [h, m] = t.split(":")
   const hour = ((Number.parseInt(h, 10) % 24) + 24) % 24
   return m === "00" ? `${hour} h` : `${hour} h ${m}`
@@ -97,7 +98,7 @@ const clock = (t: string) => {
 export function workloadMessage(w: WorkloadWarning): string {
   const day = fmtDay(w.day)
   if (w.kind === "continuous") {
-    return `${day} : ${fmtDuration(w.minutes)} d'affilée, de ${clock(w.startTime)} à ${clock(w.endTime)}, sans pause d'au moins ${WORKLOAD_LIMITS.shortBreakMinutes} minutes.`
+    return `${day} : ${fmtDuration(w.minutes)} d'affilée, de ${clockOf(w.startTime)} à ${clockOf(w.endTime)}, sans pause d'au moins ${WORKLOAD_LIMITS.shortBreakMinutes} minutes.`
   }
   return `${day} : ${fmtDuration(w.minutes)} de créneaux dans la journée.`
 }
