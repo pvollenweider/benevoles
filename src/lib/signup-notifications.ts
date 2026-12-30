@@ -33,6 +33,7 @@ export type SignupShift = ShiftInfo & {
 export type SignupEvent = CancelDeadlineSetting & {
   id: string
   title: string
+  kind: string
   organizationId: string
   organization: { name: string; slug: string }
   confirmationMessage: string | null
@@ -94,6 +95,7 @@ export async function buildSignupNotifications(
     await sendConfirmationEmail({
       to: email,
       volunteerName: `${firstName} ${lastName}`,
+      eventKind: event.kind,
       eventTitle: event.title,
       eventId: event.id,
       shifts: activeShiftData,

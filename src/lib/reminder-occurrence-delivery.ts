@@ -35,6 +35,7 @@ export const CUSTOM_REMINDER_KIND = "reminder_rule" as const
 /** Fields the email and the resolver need from the event; one select for both. */
 export const customReminderEventSelect = {
   id: true,
+  kind: true,
   organizationId: true,
   title: true,
   publicStatus: true,
@@ -135,6 +136,7 @@ export function buildCustomReminderPayload(input: {
     recipient: { email: first.volunteer.email, name: first.volunteer.firstName },
     volunteerId: group.volunteerId,
     organizationId: event.organizationId,
+    eventKind: event.kind,
     data: {
       occurrenceId,
       ruleId: rule.id,

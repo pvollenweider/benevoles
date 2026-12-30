@@ -123,7 +123,7 @@ async function queueRemovalEmails(tx: CancelTx, ids: string[], send: Send): Prom
       eventId: true,
       volunteer: { select: { firstName: true, lastName: true, email: true } },
       shift: { select: { roleName: true, label: true, date: true, startTime: true, endTime: true } },
-      event: { select: { title: true, slug: true, organizationId: true, organization: { select: { slug: true } } } },
+      event: { select: { title: true, slug: true, kind: true, organizationId: true, organization: { select: { slug: true } } } },
     },
     orderBy: [{ shift: { date: "asc" } }, { shift: { startTime: "asc" } }],
   })
@@ -146,6 +146,7 @@ async function queueRemovalEmails(tx: CancelTx, ids: string[], send: Send): Prom
       recipient: { email: volunteer.email, name },
       volunteerId,
       organizationId: event.organizationId,
+      eventKind: event.kind,
       data: {
         volunteerName: name,
         eventTitle: event.title,

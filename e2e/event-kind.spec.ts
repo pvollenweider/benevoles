@@ -35,6 +35,8 @@ test("from the schedule to « Mes inscriptions », an activity never speaks of v
 
   await page.goto(`/${event.slug}?org=default`)
   await expect(page.getByRole("link", { name: "Guide d'inscription" })).toBeVisible()
+  // What a shared link shows.
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", /^Yoga du mardi .*, avec /)
   await page.getByRole("button", { name: /Yoga doux[^:]* : sélectionner/ }).first().click()
   await page.getByRole("button", { name: /^Continuer/ }).filter({ visible: true }).first().click()
   await expect(page.getByRole("checkbox", { name: /organiser ma participation à cette activité et aux suivantes/ })).toBeVisible()

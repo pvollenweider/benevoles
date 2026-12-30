@@ -4,6 +4,7 @@
 import { createTranslator } from "use-intl/core"
 import { frenchLang, resolveLocale } from "@/i18n/locales"
 import { messagesFor, type Messages } from "@/i18n/messages"
+import { eventKindOf } from "@/lib/event-kind"
 import { dayInSentence, shiftHours } from "@/i18n/format"
 import { clockTime, crossesMidnight } from "@/lib/gantt-utils"
 import { spokenShiftName } from "@/lib/spoken-time"
@@ -25,9 +26,9 @@ type SpokenShift = { roleName: string; label?: string | null; date: string; star
  * its <strong> only shows in the HTML, its <quoted> is quotes in the text and bold in the HTML. A
  * other tag (a link) goes in `tags`, for the HTML only. A plain string given as a value is escaped in the HTML; the message's own tags are the only markup.
  */
-export function emailTexts(p: Pick<NotificationPayload, "locale">) {
+export function emailTexts(p: Pick<NotificationPayload, "locale" | "eventKind">) {
   const locale = resolveLocale({ chosen: p.locale })
-  const messages = messagesFor(locale)
+  const messages = messagesFor(locale, eventKindOf(p.eventKind))
   // Typed by MessageKey here: the values of a key chosen at run time cannot be.
   const t = createTranslator({ locale, messages }) as unknown as { markup(key: string, values: Record<string, unknown>): string }
   const lang = frenchLang(locale)

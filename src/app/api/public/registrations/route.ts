@@ -647,6 +647,7 @@ export async function POST(req: Request) {
             volunteerId,
             organizationId: event.organizationId,
             recipient: { email, name: `${firstName} ${lastName}` },
+            eventKind: event.kind,
             data: {
               volunteerName: `${firstName} ${lastName}`,
               eventTitle: event.title,

@@ -112,7 +112,7 @@ async function sendMergedLinks(db: OrgScopedPrisma, keepId: string, moved: { reg
       where: { id: { in: moved.inviteIds } },
       select: {
         id: true, volunteerId: true, ...linkToken.select,
-        event: { select: { title: true, slug: true, startDate: true, location: true, organizationId: true, organization: { select: { name: true, slug: true, registrantWord: true } } } },
+        event: { select: { kind: true, title: true, slug: true, startDate: true, location: true, organizationId: true, organization: { select: { name: true, slug: true, registrantWord: true } } } },
       },
     })
     for (const i of rows) {
@@ -122,6 +122,7 @@ async function sendMergedLinks(db: OrgScopedPrisma, keepId: string, moved: { reg
           memberName: keep.firstName,
           organizationName: i.event.organization.name,
           registrantWord: i.event.organization.registrantWord,
+          eventKind: i.event.kind,
           eventTitle: i.event.title,
           eventDate: formatCalendarDay(i.event.startDate),
           eventLocation: i.event.location,

@@ -15,6 +15,7 @@ const loadEvent = cache((organizationId: string, slug: string) =>
     where: { slug, organizationId },
     select: {
       id: true,
+      kind: true,
       title: true,
       description: true,
       startDate: true,

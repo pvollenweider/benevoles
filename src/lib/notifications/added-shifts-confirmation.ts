@@ -81,6 +81,8 @@ export async function queueAddedShiftsConfirmation(tx: OutboxTx, input: {
   volunteerId: string
   organizationId: string
   recipient: { email: string; name: string }
+  /** `Event.kind` (#2049). */
+  eventKind: string
   data: Omit<AddedShiftsData, "addedShifts" | "registrationIds">
   registrationIds: string[]
   now: Date
@@ -95,7 +97,7 @@ export async function queueAddedShiftsConfirmation(tx: OutboxTx, input: {
   // the sign-up's transaction; a pending row is rewritten with the token current now.
   const orgLink = await ensureOrgLinkForEmail(tx as unknown as OrgLinkEmailDb, input.volunteerId, input.organizationId, input.now, input.data.organizationName)
   const orgData = orgLink ? { orgToken: orgLink.token, organizationName: orgLink.organizationName } : {}
-  const base = { kind: KIND, recipient: input.recipient, volunteerId: input.volunteerId, organizationId: input.organizationId }
+  const base = { kind: KIND, recipient: input.recipient, volunteerId: input.volunteerId, organizationId: input.organizationId, eventKind: input.eventKind }
   const pending = await tx.notificationOutbox.findFirst({
     where: { status: "pending", attempts: 0, dedupeKey: { startsWith: prefix } },
     select: { id: true, payload: true },

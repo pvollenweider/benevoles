@@ -62,7 +62,7 @@ export default async function AdminsSettingsPage() {
       },
       orderBy: { createdAt: "asc" },
     }),
-    db.organization.findUnique({ where: { id: organizationId }, select: { name: true, slug: true, outboundEmailApprovedAt: true, volunteerCharter: true, hasOrgInsurance: true, volunteerConventionEnabled: true, shiftRosterDefault: true, registrantWord: true, sectorsDefault: true, shiftSwapsDefault: true, workloadPolicyDefault: true, publicTitle: true, timeZone: true, volunteerHourRateCents: true, volunteerHourRateCurrency: true, volunteerHourRateSetAt: true, betaOptInAt: true, betaOptInById: true, mcpEnabled: true, logo: ORG_LOGO_SELECT } }),
+    db.organization.findUnique({ where: { id: organizationId }, select: { name: true, slug: true, outboundEmailApprovedAt: true, volunteerCharter: true, hasOrgInsurance: true, volunteerConventionEnabled: true, shiftRosterDefault: true, registrantWord: true, eventKindDefault: true, sectorsDefault: true, shiftSwapsDefault: true, workloadPolicyDefault: true, publicTitle: true, timeZone: true, volunteerHourRateCents: true, volunteerHourRateCurrency: true, volunteerHourRateSetAt: true, betaOptInAt: true, betaOptInById: true, mcpEnabled: true, logo: ORG_LOGO_SELECT } }),
     db.orgSlugHistory.findMany({
       where: { organizationId },
       orderBy: { createdAt: "desc" },
@@ -151,7 +151,7 @@ export default async function AdminsSettingsPage() {
 
       {org && isOwner && <OrgLogoForm initialLogo={logo} organizationName={org.name} />}
 
-      {org && isOwner && <OrgPublicTitleForm initialTitle={org.publicTitle ?? ""} defaultTitle={orgHomeTitle(registrantWordOf(org.registrantWord))} />}
+      {org && isOwner && <OrgPublicTitleForm initialTitle={org.publicTitle ?? ""} defaultTitle={orgHomeTitle(registrantWordOf(org.registrantWord), org.eventKindDefault)} />}
 
       {org && isOwner && (
         <OrgSlugForm
