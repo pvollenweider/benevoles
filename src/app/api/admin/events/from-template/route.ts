@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { eventKindOf } from "@/lib/event-kind"
 import { eventSlugFromTitle } from "@/lib/event-slug"
 import { NextResponse } from "next/server"
 import { civilDateSchema } from "@/lib/civil-date"
@@ -46,7 +47,7 @@ export async function POST(req: Request) {
   if (existing) slug = `${slug}-${Date.now()}`
 
   // « Qui est inscrit » (#1068): a new event starts with the organisation's default.
-  const org = await db.organization.findUnique({ where: { id: organizationId }, select: { shiftRosterDefault: true, sectorsDefault: true, shiftSwapsDefault: true, workloadPolicyDefault: true, timeZone: true } })
+  const org = await db.organization.findUnique({ where: { id: organizationId }, select: { shiftRosterDefault: true, sectorsDefault: true, shiftSwapsDefault: true, workloadPolicyDefault: true, eventKindDefault: true, timeZone: true } })
   // Sectors (#1147): the organisation's default, only while the organisation is available.
   const sectorsEnabled = await newEventSectorsEnabled(organizationId, org?.sectorsDefault)
   // Shift swaps (#1174, beta): the organisation's default, only while the capability can be adopted.
@@ -60,6 +61,7 @@ export async function POST(req: Request) {
         title: draft.title,
         ...workload,
         shiftRosterEnabled: org?.shiftRosterDefault ?? true,
+        kind: eventKindOf(org?.eventKindDefault),
         sectorsEnabled,
         shiftSwapsEnabled,
         slug,

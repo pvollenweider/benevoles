@@ -34,6 +34,8 @@ Un composant partagé avec des pages pas encore converties n'appelle pas `useTra
 
 **Un même écran pour deux publics** (« tu » et « vous ») : un fichier complet, et un petit fichier avec les seules phrases qui changent, posé par-dessus (`availability-form.json` et `availability-form-organiser.json`). Un test vérifie qu'aucun « tu » ne reste.
 
+**Bénévolat ou activité** : `messages/fr/activity.json` contient seulement les phrases qui changent pour un événement de type « Activité » (cours, atelier), rangées par zone comme dans `src/i18n/messages.ts`. Toutes les autres viennent du catalogue. `messagesFor(langue, type)` donne le tout. Une phrase ajoutée au catalogue avec « bénévole », « poste » ou « mission » demande sa version « Activité » : `src/i18n/__tests__/activity.test.ts` échoue sinon.
+
 **Une partie de phrase lue seulement par les lecteurs d'écran** reste dans le même message, dans une balise : `"Début<hidden> de l'horaire {number}, {day}</hidden>"`.
 
 Tests : `src/i18n/testing.tsx` fournit le catalogue à une page serveur (`frenchServer`) et à un composant (`textsIn`).

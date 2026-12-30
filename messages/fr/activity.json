@@ -1,0 +1,189 @@
+{
+  "availability": {
+    "deadline": {
+      "correction": "La date limite est passée, mais comme des créneaux t'ont été confiés, tu peux encore corriger tes disponibilités jusqu'au {day} à {time}."
+    },
+    "correctionNotice": "Tu peux corriger tes disponibilités. Cela ne modifie ni n'annule tes créneaux. En cas de difficulté, préviens aussi {team}.",
+    "saved": {
+      "correction": "C'est enregistré. Si tes disponibilités ont changé, l'équipe est prévenue ; tes créneaux restent les mêmes. Tu peux fermer cette page."
+    }
+  },
+  "eventPage": {
+    "reservedRoles": "Les activités marquées « {reserved} » sont réservées à certaines personnes. Si tu en fais partie, inscris-toi avec le lien personnel reçu par email.",
+    "shared": {
+      "heading": "Il reste des places sur ce créneau."
+    },
+    "group": {
+      "line": "{count, plural, one {Lien « {name} » : seule son activité est affichée.} other {Lien « {name} » : seules ses # activités sont affichées.}}",
+      "all": "Toutes les activités de l'événement sont affichées.",
+      "unknown": "Ce lien de groupe n'existe plus : toutes les activités de l'événement sont affichées.",
+      "only": "Seules les activités du lien « {name} » sont affichées.",
+      "backToGroup": "Revenir aux activités de « {name} »",
+      "showAll": "Voir toutes les activités",
+      "empty": "Les activités du lien « {name} » ne sont plus au planning : toutes les activités de l'événement sont affichées."
+    },
+    "roster": {
+      "explain": "Prénom et initiale des personnes inscrites qui ont accepté de les montrer ; les autres sont comptées, sans leur nom."
+    },
+    "noShift": {
+      "groupEnded": "Tous les créneaux de ces activités sont terminés.",
+      "groupFull": "Tous les créneaux de ces activités sont complets."
+    }
+  },
+  "eventSchedule": {
+    "day": {
+      "noSector": "Autres activités"
+    },
+    "keys": {
+      "spoken": "Flèches gauche et droite : créneaux de la même activité. Flèches haut et bas : activité voisine. Début et Fin : bouts de la ligne. Entrée ou Espace choisit un créneau disponible.",
+      "shown": "← → : même activité · ↑ ↓ : activité voisine · Tab : quitter le planning"
+    },
+    "roster": {
+      "namesAndOthers": "{own, select, true {Avec toi} other {Sur ce créneau}} : {names} et {count, plural, one {# autre personne} other {# autres personnes}}",
+      "others": "{own, select, true {Avec toi} other {Sur ce créneau}} : {count, plural, one {# autre personne} other {# autres personnes}}, sans nom affiché"
+    },
+    "bar": {
+      "reserved": "{word}, {role} {time} : réservé à certaines personnes"
+    },
+    "list": {
+      "reserved": "réservé à certaines personnes"
+    }
+  },
+  "shiftRoster": {
+    "othersAfterNames": "et {count, plural, =1 {# autre personne} other {# autres personnes}}",
+    "othersAlone": "{count, plural, =1 {# autre personne} other {# autres personnes}}, sans nom affiché",
+    "widen": "Les personnes invitées ne le voient pas encore.",
+    "done": {
+      "widen": "C'est enregistré : les personnes invitées voient aussi ton nom."
+    }
+  },
+  "footer": {
+    "event": {
+      "guide": "Guide d'inscription"
+    }
+  },
+  "invitationEmails": {
+    "member": {
+      "subject": "[{organizationName}] Invitation : {eventTitle}",
+      "lead": "Tu es invité·e par {organizationName} à participer à <strong>{eventTitle}</strong>.",
+      "signUp": "Consulte les créneaux disponibles et inscris-toi ici :",
+      "button": "Voir les créneaux et m'inscrire",
+      "bye": "À très vite !",
+      "preheader": "Tu es invité·e par {organizationName} : inscris-toi en un clic."
+    },
+    "openShifts": {
+      "subject": "{eventTitle} : il reste des places",
+      "shifts": "{count, plural, one {Le créneau où il reste des places :} other {Les créneaux où il reste des places :}}",
+      "thanks": "À bientôt !"
+    }
+  },
+  "missionBrief": {
+    "title": "Avant ton activité",
+    "see": "Infos pratiques : <link>voir « Avant ton activité »</link>."
+  },
+  "myAnswers": {
+    "closed": {
+      "started": "Tu ne peux plus modifier tes réponses en ligne : ton activité a commencé."
+    },
+    "kept": {
+      "title": "Réponses conservées pour tes anciennes activités ({count})",
+      "note": "Ces questions ne concernent plus tes créneaux actuels. Tes réponses sont conservées, et redeviennent modifiables si tu reprends un créneau de ces activités."
+    }
+  },
+  "registrationEmails": {
+    "confirmed": {
+      "thanks": "À très vite !"
+    },
+    "refused": {
+      "thanks": "Merci pour ton intérêt !"
+    },
+    "removed": {
+      "thanks": "À une prochaine fois !"
+    }
+  },
+  "reminderEmails": {
+    "mission": "Activité : <strong>{role}</strong>",
+    "tomorrow": {
+      "preheader": "RDV demain à {time} — activité : {role}",
+      "preheaderAt": "RDV demain à {time} · {place} — activité : {role}"
+    },
+    "manual": {
+      "bye": "À très vite !"
+    },
+    "soon": {
+      "bye": "À très vite !"
+    }
+  },
+  "series": {
+    "reason": {
+      "role_limit": "nombre maximum de créneaux pour cette activité atteint",
+      "minimum_age": "cette activité a un âge minimum",
+      "reserved": "activité réservée"
+    }
+  },
+  "shiftInfo": {
+    "leader": "Responsable de l'activité",
+    "leaders": "Responsables de l'activité",
+    "mealOnTheGo": "sur le pouce possible pendant cette activité"
+  },
+  "shiftSwaps": {
+    "intro": "Tu ne peux plus venir ? Propose d'échanger ton créneau avec une personne inscrite à la même activité. Rien ne change tant que l'échange n'est pas effectué.",
+    "introSectors": "Tu ne peux plus venir ? Propose d'échanger ton créneau avec une personne inscrite à une activité où tu peux aller. Rien ne change tant que l'échange n'est pas effectué.",
+    "next": {
+      "open": "Les personnes inscrites sur un autre créneau de cette activité peuvent te proposer le leur, jusqu''au {until}. Ton créneau ne change pas d''ici là."
+    },
+    "done": {
+      "publish": "Demande publiée : les personnes inscrites à la même activité peuvent te proposer un échange."
+    },
+    "offers": {
+      "title": "Échanges proposés par d'autres personnes"
+    }
+  },
+  "signupConfirmation": {
+    "errors": {
+      "reserved_answer": "Cette activité est réservée aux personnes qui ont répondu à une question de l'inscription. Modifie ta réponse ou choisis un autre créneau, puis refais une demande."
+    }
+  },
+  "signupErrors": {
+    "form": {
+      "answerCondition": "Cette activité est réservée aux personnes qui répondent {answers} à « {question} »."
+    },
+    "refusal": {
+      "reservedRole": "L'activité « {role} » est réservée aux personnes invitées : utilise le lien personnel reçu par email.",
+      "reservedRoleInvited": "L'activité « {role} » est réservée à certaines personnes, et ton invitation n'y donne pas accès.",
+      "conditionGone": "Cette activité est réservée selon la réponse à une question qui n’est plus disponible.",
+      "roleLimit": {
+        "reached": "Tu as déjà {held, plural, one {# créneau} other {# créneaux}} « {role} », le maximum pour cette activité."
+      }
+    }
+  },
+  "signupFields": {
+    "visibility": {
+      "anonymous": "Personne anonyme",
+      "minor": "Les noms des personnes de moins de 18 ans ne sont jamais montrés aux autres."
+    }
+  },
+  "signupForm": {
+    "consent": "J'accepte que l'association qui organise cet événement utilise mes données pour organiser ma participation à cette activité et aux suivantes.",
+    "recap": {
+      "gap": {
+        "parallel": "En même temps que le créneau suivant pendant {duration} : c'est possible, l'une des deux activités se cumule avec un autre créneau."
+      }
+    }
+  },
+  "signupSuccess": {
+    "received": {
+      "text": "Ta demande est enregistrée. Vérifie tes emails, y compris les courriers indésirables : tu y trouveras la suite donnée à ta demande."
+    },
+    "thanks": "Ton inscription est enregistrée. Un email de confirmation a été envoyé."
+  },
+  "withdrawal": {
+    "message": {
+      "hint": "Vu par {team} et les responsables de l'activité. Pas besoin de te justifier. {length}/{max} caractères."
+    },
+    "failure": {
+      "started": "Ce créneau a déjà commencé : rien n'a été annulé. Préviens directement {team}.",
+      "deadline": "Le délai pour annuler toi-même ce créneau est passé : rien n'a été annulé. Préviens directement {team}."
+    }
+  }
+}

@@ -11,6 +11,7 @@ import { leadersForCopy } from "./leader-postes"
 import { buildPolicy, parseWorkloadPolicy, policyValues, type WorkloadPolicy } from "./workload-policy"
 import { cleanPageRoleNames } from "./event-page-postes"
 import type { ShiftViewSetting } from "./shift-view"
+import { eventKindOf } from "./event-kind"
 import { compareCodeUnits } from "./sort-order"
 
 /**
@@ -118,6 +119,8 @@ export type DuplicableEvent = {
   minimumAlertDays?: number | null
   /** Notes between teams (#1928): the setting is copied with the settings, never a note. */
   teamNotesEnabled?: boolean
+  /** The kind (#2049) is what the event is, not a setting: it always follows. */
+  kind?: string
   replacementCallsEnabled?: boolean
   /** Shift roster between volunteers (#1068): the setting is copied with the settings, never anyone's choice. */
   shiftRosterEnabled?: boolean
@@ -312,6 +315,7 @@ export function duplicatePlan(source: DuplicableEvent, options: DuplicateOptions
     posteTasks: (source.posteTasks ?? []).filter((t) => copiedRoles.has(t.roleName)).map(({ roleName, label, position }) => ({ roleName, label, position })),
     event: {
       title: options.title ?? `${source.title} (copie)`,
+      kind: eventKindOf(source.kind),
       description: source.description,
       location: source.location,
       startDate: shiftDate(source.startDate, offsetDays),

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import frAbsence from "../../messages/fr/absence.json"
+import frActivity from "../../messages/fr/activity.json"
 import frAvailability from "../../messages/fr/availability.json"
 import frAvailabilityForm from "../../messages/fr/availability-form.json"
 import frCalendar from "../../messages/fr/calendar.json"
@@ -43,6 +44,7 @@ import frVolunteerEmails from "../../messages/fr/volunteer-emails.json"
 import frWaitlistOffer from "../../messages/fr/waitlist-offer.json"
 import frWaitlistSteps from "../../messages/fr/waitlist-steps.json"
 import frWithdrawal from "../../messages/fr/withdrawal.json"
+import type { EventKind } from "@/lib/event-kind"
 import { PSEUDO_LOCALE, type AppLocale } from "./locales"
 import { pseudoMessages } from "./pseudo"
 
@@ -96,4 +98,21 @@ const fr = {
 }
 export type Messages = typeof fr
 
-export const messagesFor = (locale: AppLocale): Messages => (locale === PSEUDO_LOCALE ? pseudoMessages(fr) : fr)
+type Changes<T> = { [K in keyof T]?: T[K] extends string ? string : Changes<T[K]> }
+
+/** The catalogue with a few texts replaced; everything else is the very same text. */
+function withChanges<T extends object>(texts: T, changes: Changes<T>): T {
+  const changed = Object.entries(changes).map(([key, change]) => {
+    const text = texts[key as keyof T]
+    return [key, typeof text === "string" ? change : withChanges(text as object, change as object)]
+  })
+  return { ...texts, ...Object.fromEntries(changed) }
+}
+
+/** An « Activité » (#2049): messages/fr/activity.json holds only what differs from « Bénévolat ». */
+const activityChanges: Changes<Messages> = frActivity
+const frenchTexts: Record<EventKind, Messages> = { benevolat: fr, activite: withChanges(fr, activityChanges) }
+
+/** The texts of a page or an email, in its language and for the kind of its event. */
+export const messagesFor = (locale: AppLocale, kind: EventKind = "benevolat"): Messages =>
+  locale === PSEUDO_LOCALE ? pseudoMessages(frenchTexts[kind]) : frenchTexts[kind]
