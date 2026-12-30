@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest"
 import fs from "node:fs"
 import path from "node:path"
+import { PAST_EVENT_RETENTION_YEARS } from "../past-event-retention"
 import { RETENTION, RETENTION_DAYS, RETENTION_GUIDE_SOURCE, retentionGuideTable, retentionMatrixTable, TABLE_END, TABLE_START } from "../retention"
 
 // A stated retention period must match what actually deletes the data (#486).
@@ -13,6 +14,16 @@ describe("retention policy", () => {
     expect(RETENTION_GUIDE_SOURCE).toMatch(/^content\/guide\/[a-z0-9-]+\.md$/)
     expect(section(read(RETENTION_GUIDE_SOURCE))).toBe(retentionGuideTable())
     expect(section(read("docs/retention.md"))).toBe(retentionMatrixTable())
+  })
+
+  it("states the policy's durations in the short version above the table", () => {
+    const guide = read(RETENTION_GUIDE_SOURCE)
+    const short = guide.slice(guide.indexOf("En bref :"), guide.indexOf(TABLE_START))
+    expect(short).toContain(`plus de ${PAST_EVENT_RETENTION_YEARS} ans`)
+    expect(short).toContain(`effacé ${RETENTION_DAYS.deactivatedOrganization} jours plus tard`)
+    expect(short).toContain(`jusqu'à ${Math.max(RETENTION_DAYS.localBackup, RETENTION_DAYS.offsiteBackup)} jours`)
+    // A duration added there needs its own line above.
+    expect(short.match(/\d+ (jours|ans|mois)/g)).toHaveLength(3)
   })
 
   it("drives the cleanup cron: no hard-coded duration left there", () => {

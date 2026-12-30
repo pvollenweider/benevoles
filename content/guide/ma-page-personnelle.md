@@ -12,11 +12,12 @@ aliases: []
 
 <!-- video: VOLUNTEER_PERSONAL_REGISTRATIONS -->
 
-Ta page **Mes inscriptions** s'ouvre avec ton **lien personnel**, reçu par email (voir [Ton lien personnel](lien-personnel.md)). L'email de confirmation et les rappels mènent à la page de toutes tes inscriptions auprès de l'organisation ; les liens déjà reçus pour un événement ouvrent la page de cet événement :
+Ta page **Mes inscriptions** s'ouvre avec ton **lien personnel**, reçu par email (voir [Ton lien personnel](lien-personnel.md)). Il y a deux pages, chacune avec son adresse :
 
-```
-https://[organisation].benevol.app/my/[token]
-```
+- **toutes tes inscriptions auprès de l'organisation** : la page qu'ouvrent l'email de confirmation et les rappels, `https://[organisation].benevol.app/mes-inscriptions/[token]` ;
+- **un seul événement** : la page qu'ouvre **Voir l'événement**, ou un lien déjà reçu pour cet événement, `https://[organisation].benevol.app/my/[token]`.
+
+À la place de `[token]`, ton lien contient une suite de caractères qui n'appartient qu'à toi.
 
 ![Page « Mes inscriptions » : la carte « Avant ta mission » (poste, horaire, lieu, responsable, consignes et pages de l'événement), puis la carte « Mon calendrier » : s'abonner avec l'agenda de cet appareil, Google Agenda ou autre agenda en ligne, et le lien « Télécharger tout mon planning (fichier pour agenda) »](/doc-img/public-my-page.png)
 
