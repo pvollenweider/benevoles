@@ -54,7 +54,8 @@ export function eventSummary(
   leaderRoles: string[],
   timeZone: string,
 ): EventSummary {
-  const entries = volunteerHourEntries(registrations, timeZone)
+  // An event's own figures count its people whatever its kind (#2049).
+  const entries = volunteerHourEntries(registrations.map((r) => ({ ...r, event: { ...r.event, kind: "benevolat" } })), timeZone)
   const volunteerIds = new Set(entries.map((e) => e.volunteerId!))
   const returningCount = [...volunteerIds].filter((id) => returningVolunteerIds.has(id)).length
   // An early departure is a recorded presence: never "sans présence enregistrée".

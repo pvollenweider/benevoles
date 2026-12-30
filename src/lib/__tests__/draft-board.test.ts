@@ -92,7 +92,7 @@ describe("buildBoard", () => {
   })
 
   it("judges the workload protection on the projection with every draft, as a finding of the row", () => {
-    const gate = workloadGateOf({ workloadProtectionEnabled: true, workloadPolicy: buildPolicy({ serviceDayStart: "06:00", maxContinuousMinutes: 6 * 60, minBreakMinutes: 30, maxDailyMinutes: 8 * 60, maxEventMinutes: 40 * 60, minRestMinutes: 10 * 60, maxIdleGapMinutes: 4 * 60 }, TZ), startDate: "2031-07-10", endDate: "2031-07-11" })
+    const gate = workloadGateOf({ kind: "benevolat", workloadProtectionEnabled: true, workloadPolicy: buildPolicy({ serviceDayStart: "06:00", maxContinuousMinutes: 6 * 60, minBreakMinutes: 30, maxDailyMinutes: 8 * 60, maxEventMinutes: 40 * 60, minRestMinutes: 10 * 60, maxIdleGapMinutes: 4 * 60 }, TZ), startDate: "2031-07-10", endDate: "2031-07-11" })
     expect(gate.kind).toBe("on")
     const evening = shift("s3", "2031-07-11", "15:00", "20:00", { roleName: "Accueil", label: "Accueil" })
     const nadia = person("v-n", "Nadia", "Rochat", { held: [{ id: "r1", status: "active", shift: bar }] })

@@ -61,7 +61,7 @@ export async function scanEventWorkload(db: Db, eventId: string, policy: ActiveP
 }
 
 /** The event row a policy is read with: protection, dates, organisation zone. */
-const EVENT_SELECT = { workloadProtectionEnabled: true, workloadPolicy: true, startDate: true, endDate: true, organization: { select: { timeZone: true } } } as const
+const EVENT_SELECT = { kind: true, workloadProtectionEnabled: true, workloadPolicy: true, startDate: true, endDate: true, organization: { select: { timeZone: true } } } as const
 type EventRow = WorkloadEventRow & { organization: { timeZone: string | null } }
 
 /** What the organiser's page reads: the state, the values, the suggestions and the current findings. */
@@ -269,7 +269,7 @@ export async function personWorkloadReport(db: Db, volunteerId: string, eventIds
   if (eventIds.length === 0) return []
   const events: ({ id: string; title: string } & WorkloadEventRow)[] = await db.event.findMany({
     where: { id: { in: [...new Set(eventIds)] }, workloadProtectionEnabled: true },
-    select: { id: true, title: true, workloadProtectionEnabled: true, workloadPolicy: true, startDate: true, endDate: true },
+    select: { id: true, title: true, kind: true, workloadProtectionEnabled: true, workloadPolicy: true, startDate: true, endDate: true },
   })
   const out: { eventId: string; eventTitle: string; messages: string[] }[] = []
   for (const event of events) {

@@ -7,7 +7,7 @@ import { describeSignupFailure } from "../form-errors"
 // #1171: one entry point for every surface; the #465 warnings stay for events without protection.
 const TZ = "Europe/Zurich"
 const STORED = buildPolicy({ serviceDayStart: "08:00", maxContinuousMinutes: 360, minBreakMinutes: 30, maxDailyMinutes: 600, maxEventMinutes: 2400, minRestMinutes: 600, maxIdleGapMinutes: 120 }, TZ)
-const DATES = { startDate: "2026-07-01", endDate: "2026-07-10" }
+const DATES = { kind: "benevolat", startDate: "2026-07-01", endDate: "2026-07-10" }
 const POLICY = activePolicy(STORED, DATES)
 const s = (id: string, date: string, startTime: string, endTime: string) => ({ id, date, startTime, endTime })
 const day = s("day", "2026-07-04", "14:00", "20:00"), night = s("night", "2026-07-05", "01:00", "03:00")

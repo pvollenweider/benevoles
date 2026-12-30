@@ -90,6 +90,8 @@ type Props = {
   hasRepeatedShifts?: boolean
   /** Why « la veille » would send nothing for this event (#1933), said under the series default; null when it goes out. */
   seriesEveGap?: "rules" | "organisation" | null
+  /** False for an activity (#2049): the settings only volunteering has are not shown. */
+  volunteering?: boolean
 }
 
 const defaultData: EventFormData = {
@@ -149,7 +151,7 @@ const OVERLAPS_ALLOW_RECAP: ActionRecap = {
   lines: [],
 }
 
-export default function EventForm({ initialData, createdHref, timeZone = "Europe/Zurich", hasRepeatedShifts = false, seriesEveGap = null }: Props) {
+export default function EventForm({ initialData, createdHref, timeZone = "Europe/Zurich", hasRepeatedShifts = false, seriesEveGap = null, volunteering = true }: Props) {
   const router = useRouter()
   const isEdit = !!initialData?.id
 
@@ -849,7 +851,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
           </div>
         )}
 
-        {isEdit && (
+        {isEdit && volunteering && (
           <div className="flex items-start gap-2">
             <input
               id="event-team-notes"
@@ -866,7 +868,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
           </div>
         )}
 
-        {isEdit && (
+        {isEdit && volunteering && (
           <div className="flex items-start gap-2">
             <input
               id="event-replacement-calls"

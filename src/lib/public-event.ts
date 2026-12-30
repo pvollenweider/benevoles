@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { eventAsksConvention } from "./volunteer-charter"
 import { publicSeriesOffers } from "./public-series-offer"
 import { openHorizonDay } from "./registration-window"
 import type { Prisma } from "@/generated/prisma/client"
@@ -216,8 +217,8 @@ export function toPublicEvent(event: PublicEventRow, now: Date = new Date()) {
     // Both needed to show the exact charter text the sign-up route hashes (#569): resolveCharterText.
     volunteerCharter: event.organization.volunteerCharter,
     hasOrgInsurance: event.organization.hasOrgInsurance,
-    // Whether the sign-up asks for the volunteer convention at all (#1468): isVolunteerConventionAsked.
-    volunteerConventionEnabled: event.organization.volunteerConventionEnabled,
+    // Whether the sign-up asks for the volunteer convention at all (#1468): eventAsksConvention.
+    volunteerConventionEnabled: eventAsksConvention(event, event.organization),
     shifts,
     // The sectors the shifts are grouped by (#1469), in order; empty unless the event chose it.
     // Only those a published shift is in: a sector holding only postes assigned by the organisation

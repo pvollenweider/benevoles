@@ -23,7 +23,7 @@ const tag = `int-counts-${Date.now()}`
 describe.skipIf(!url)("count queries on Postgres (#1840)", () => {
   let orgId = ""
   let otherOrgId = ""
-  const ev: Record<string, { id: string; startDate: Date }> = {}
+  const ev: Record<string, { id: string; kind: string; startDate: Date }> = {}
   const vol: Record<string, string> = {}
   const sh: Record<string, string> = {}
 

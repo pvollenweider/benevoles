@@ -59,6 +59,15 @@ describe.skipIf(!url)("notes between teams on Postgres (#1928)", () => {
     await prisma.$disconnect()
   })
 
+  it("is not offered on an activity (#2049), and writes nothing even past the route", async () => {
+    await prisma.event.update({ where: { id: eventId }, data: { kind: "activite" } })
+    try {
+      expect(await (await call("Lea", "GET")).json()).toEqual({ available: false })
+      expect((await call("Lea", "POST", { shiftId: shifts.hier, text: "Penser au tapis." })).status).toBeGreaterThanOrEqual(400)
+      expect(await prisma.teamNote.count({ where: { eventId } })).toBe(0)
+    } finally { await prisma.event.update({ where: { id: eventId }, data: { kind: "benevolat" } }) }
+  })
+
   it("passes a note from the team before to the next one, and to nobody else", async () => {
     const note = { shiftId: shifts.hier, text: " Surveiller que le chat mange. " }
     // A double tap makes one note.

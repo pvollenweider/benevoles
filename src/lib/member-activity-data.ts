@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { volunteeringOnly } from "./event-kind"
 import type { OrgScopedPrisma } from "./prisma-org"
 import type { ActivitySources } from "./member-activity"
 import { emailEqualsInsensitive } from "@/lib/email-lookup"
@@ -13,7 +14,7 @@ import { emailEqualsInsensitive } from "@/lib/email-lookup"
 export async function loadMemberActivity(db: OrgScopedPrisma, volunteerId: string): Promise<{ member: { id: string; firstName: string; lastName: string; email: string | null; active: boolean }; sources: ActivitySources } | null> {
   const member = await db.volunteer.findFirst({ where: { id: volunteerId }, select: { id: true, firstName: true, lastName: true, email: true, active: true } })
   if (!member) return null
-  const event = { select: { id: true, title: true } }
+  const event = { select: { id: true, title: true, kind: true } }
   // A member merge (#600) reassigns every row, so the usual `volunteerId: volunteerId` query
   // already covers everything moved in. The only thing it misses is history that stays keyed to
   // an absorbed record's own id on purpose (EventLog/OrgLog never rewrite history) — read that
@@ -37,7 +38,7 @@ export async function loadMemberActivity(db: OrgScopedPrisma, volunteerId: strin
     sources: {
       invites,
       shiftDeclines: shiftDeclines.map((d) => ({ declinedAt: d.declinedAt, shift: d.shift, event: d.shift.event })),
-      registrations,
+      registrations: registrations.map((r) => ({ ...r, outsideVolunteering: volunteeringOnly(r.event, r.outsideVolunteering) })),
       leaders,
       orgLog,
     },

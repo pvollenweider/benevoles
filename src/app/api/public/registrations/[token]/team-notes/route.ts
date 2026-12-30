@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { volunteeringOnly } from "@/lib/event-kind"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
@@ -32,7 +33,7 @@ async function resolve(req: Request, token: string, use: TokenUse): Promise<{ re
       volunteerId: true,
       eventId: true,
       volunteer: { select: { firstName: true, birthDate: true, erasedAt: true, mergedIntoId: true } },
-      event: { select: { teamNotesEnabled: true, personalDataAnonymizedAt: true, startDate: true, organization: { select: { timeZone: true, ...ORG_LIFECYCLE_SELECT } } } },
+      event: { select: { kind: true, teamNotesEnabled: true, personalDataAnonymizedAt: true, startDate: true, organization: { select: { timeZone: true, ...ORG_LIFECYCLE_SELECT } } } },
     },
   })
   if (!row) {
@@ -43,7 +44,7 @@ async function resolve(req: Request, token: string, use: TokenUse): Promise<{ re
   if (!(await tokenUseAllowed(token, use))) return { response: tooManyAttempts() }
   return {
     holder: { volunteerId: row.volunteerId, eventId: row.eventId, volunteer: row.volunteer, event: row.event, timeZone: orgTimeZone(row.event.organization) },
-    open: row.event.teamNotesEnabled && !row.event.personalDataAnonymizedAt && !row.volunteer.erasedAt && !row.volunteer.mergedIntoId,
+    open: volunteeringOnly(row.event, row.event.teamNotesEnabled) && !row.event.personalDataAnonymizedAt && !row.volunteer.erasedAt && !row.volunteer.mergedIntoId,
   }
 }
 

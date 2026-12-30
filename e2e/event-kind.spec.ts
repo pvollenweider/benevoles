@@ -20,12 +20,12 @@ async function setKind(eventId: string, kind: string) {
   }
 }
 
-/** Every text shown or read aloud, without the convention, still asked of everyone for now. */
-const said = async (page: Page) => (await page.evaluate(() => [
+/** Every text shown or read aloud. */
+const said = async (page: Page) => page.evaluate(() => [
   document.title,
   document.body.innerText,
   ...[...document.body.querySelectorAll("[aria-label],[title],[alt],[placeholder]")].flatMap((e) => ["aria-label", "title", "alt", "placeholder"].map((a) => e.getAttribute(a) ?? "")),
-].join("\n"))).replaceAll(/convention des bénévoles/gi, "")
+].join("\n"))
 
 test.beforeEach(async ({ page }) => { await page.setExtraHTTPHeaders({ "x-forwarded-for": randomIp() }) })
 
@@ -40,6 +40,8 @@ test("from the schedule to « Mes inscriptions », an activity never speaks of v
   await page.getByRole("button", { name: /Yoga doux[^:]* : sélectionner/ }).first().click()
   await page.getByRole("button", { name: /^Continuer/ }).filter({ visible: true }).first().click()
   await expect(page.getByRole("checkbox", { name: /organiser ma participation à cette activité et aux suivantes/ })).toBeVisible()
+  // Volunteering only: no convention to accept.
+  await expect(page.locator("#reg-charter")).toHaveCount(0)
   expect(await said(page)).not.toMatch(NOT_FOR_AN_ACTIVITY)
 
   await page.getByLabel(/^Prénom/).fill("Aline")

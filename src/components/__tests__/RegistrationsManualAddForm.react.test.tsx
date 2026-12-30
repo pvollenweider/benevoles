@@ -63,6 +63,12 @@ describe("ManualAddForm", () => {
     expect(reg.shift).toMatchObject({ id: "s1", date: "2026-07-04", capacity: 3, registrationCount: 2 })
   })
 
+  it("has no « Hors bénévolat » box for an activity, whose hours never count (#2049)", () => {
+    render(<ManualAddForm volunteering={false} eventId="evt-1" shifts={[]} registrations={[]} timeZone="Europe/Zurich" form={EMPTY_ADD_FORM} onFormChange={() => {}} onAdded={() => {}} onCancel={() => {}} />)
+    expect(screen.queryByRole("checkbox", { name: "Hors bénévolat" })).toBeNull()
+    expect(screen.getByRole("button", { name: "Ajouter" })).toBeInTheDocument()
+  })
+
   it("sends « Hors bénévolat » only when ticked, with its explanation as a description (#1929)", async () => {
     fetchMock.mockReturnValue(new Promise(() => {}))
     render(<Harness initial={{ ...EMPTY_ADD_FORM, firstName: "Chloé", lastName: "Roy", shiftId: "s1" }} />)

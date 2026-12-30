@@ -1,3 +1,4 @@
+import { isVolunteering } from "@/lib/event-kind"
 import { readEventTaskLists } from "@/lib/poste-tasks-server"
 import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
@@ -46,7 +47,9 @@ export default async function ShiftsPage({ params, searchParams }: { params: Pro
   })
 
   if (!event) notFound()
-  const initialTasks = await readEventTaskLists(db, id)
+  // Tasks, places and « Repas sur le pouce » are for volunteering only (#2049).
+  const volunteering = isVolunteering(event)
+  const initialTasks = volunteering ? await readEventTaskLists(db, id) : null
 
   type Show = { name: string; date: string; startTime: string; endTime: string }
   const showSchedule = (event.showSchedule as Show[]) ?? []
@@ -54,7 +57,7 @@ export default async function ShiftsPage({ params, searchParams }: { params: Pro
   const shiftCount = event.shifts.filter((s) => s.status !== "cancelled").length
   // « Repas sur le pouce possible » (#1171, lot 2): offered where the workload protection can be
   // used (as its card is), so pages of other organisations do not change.
-  const mealOnTheGoShown = event.workloadProtectionEnabled || await canAdoptBeta(event.organizationId, "workloadProtection")
+  const mealOnTheGoShown = volunteering && (event.workloadProtectionEnabled || await canAdoptBeta(event.organizationId, "workloadProtection"))
 
   return (
     <div className="space-y-6">

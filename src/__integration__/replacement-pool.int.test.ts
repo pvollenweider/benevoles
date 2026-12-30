@@ -52,6 +52,14 @@ describe.skipIf(!url)("replacement pool on Postgres (#1927)", () => {
     expect(await actions(who.eventId)).toEqual(["replacement_pool.joined", "replacement_pool.left"])
   })
 
+  it("is closed on an activity (#2049), and open again once the event is volunteering", async () => {
+    const { who, token } = await setup("activity")
+    await prisma.event.update({ where: { id: who.eventId }, data: { kind: "activite" } })
+    expect(await joinReplacementPool({ ...who, token })).toBe("closed")
+    await prisma.event.update({ where: { id: who.eventId }, data: { kind: "benevolat" } })
+    expect(await joinReplacementPool({ ...who, token })).toBe("joined")
+  })
+
   it("ends with the address it was given for, and the old link can't agree again", async () => {
     const { who, token } = await setup("address")
     await joinReplacementPool({ ...who, token })

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { volunteeringOnly } from "./event-kind"
 import { attendanceStateOf, ATTENDANCE_LABELS } from "@/lib/attendance-state"
 import { attendanceSummary, attendanceTotals } from "@/lib/attendance"
 import { leaderRoleNamesOf } from "@/lib/leader-scope"
@@ -156,7 +157,7 @@ const SHIFT_FIELDS = { id: true, roleName: true, label: true, date: true, startT
 
 async function ownEvent(organizationId: string, eventId: string) {
   const db = getOrgClient(organizationId)
-  const event = await db.event.findFirst({ where: { id: eventId }, select: { id: true, title: true, personalDataAnonymizedAt: true } })
+  const event = await db.event.findFirst({ where: { id: eventId }, select: { id: true, title: true, kind: true, personalDataAnonymizedAt: true } })
   if (!event) throw new McpToolError("Événement introuvable dans votre organisation.")
   return { db, event }
 }
@@ -270,7 +271,7 @@ export async function listRegistrations(organizationId: string, eventId: string,
       offerExpiresAt: r.status === "offered" ? r.waitingExpiresAt?.toISOString() ?? null : null,
       attendance: r.status === "active" ? ATTENDANCE_LABELS[attendanceStateOf(r)] : null,
       // An employee, an intern, a civic-service volunteer (#1929): never to be called a volunteer.
-      outsideVolunteering: r.outsideVolunteering,
+      outsideVolunteering: volunteeringOnly(event, r.outsideVolunteering),
       shift: { shiftId: r.shift.id, role: r.shift.roleName, label: r.shift.label || null, date: day(r.shift.date), start: r.shift.startTime, end: r.shift.endTime },
     }
   })

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { volunteeringOnly } from "@/lib/event-kind"
 import { NextResponse } from "next/server"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
@@ -27,7 +28,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const event = await guard.db.event.findFirst({
     where: { id },
     select: {
-      id: true, title: true, slug: true,
+      id: true, kind: true, title: true, slug: true,
       organization: { select: { timeZone: true } },
       // Custom questions (#483), archived ones included: their answers stay until the event goes.
       questions: { orderBy: [{ archivedAt: "asc" }, { position: "asc" }], select: { id: true, label: true, archivedAt: true, answers: { select: { volunteerId: true, values: true } } } },
@@ -58,7 +59,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       endTime: r.shift.endTime,
       checkedInAt: r.checkedInAt,
       attendanceStatus: r.attendanceStatus,
-      outsideVolunteering: r.outsideVolunteering,
+      outsideVolunteering: volunteeringOnly(event, r.outsideVolunteering),
       answers: questions.map((q) => answerText(q.answers.find((a) => a.volunteerId === r.volunteerId)?.values)),
     })),
     orgTimeZone(event.organization),

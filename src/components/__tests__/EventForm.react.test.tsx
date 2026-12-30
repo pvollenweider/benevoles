@@ -36,6 +36,19 @@ async function debounce() {
 const saveAlert = () => screen.getAllByRole("alert").find((el) => el.textContent?.includes("enregistrées"))
 
 
+describe("EventForm of an activity (#2049)", () => {
+  afterEach(cleanup)
+
+  it("does not show the settings only volunteering has", () => {
+    const names = ["Mots entre équipes", "Appels aux remplaçants"]
+    const { unmount } = renderForm()
+    for (const name of names) expect(screen.getByRole("checkbox", { name })).toBeInTheDocument()
+    unmount()
+    render(<EventForm initialData={initialData} volunteering={false} />)
+    for (const name of names) expect(screen.queryByRole("checkbox", { name })).toBeNull()
+  })
+})
+
 describe("EventForm autosave status (#616)", () => {
   afterEach(() => {
     cleanup()

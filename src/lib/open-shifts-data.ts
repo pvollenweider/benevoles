@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { volunteeringOnly } from "./event-kind"
 import type { OrgScopedPrisma } from "./prisma-org"
 import { LIVE_STATUSES } from "./registration-capacity"
 import { reservedRoles } from "./role-reservation"
@@ -18,7 +19,7 @@ import type { AbsenceRef, EventShiftRef, InviteRef, LiveRegistration, OpenShift,
  * registrations and invitations on this event. Everything through the organization-scoped client.
  */
 export async function loadOpenShiftsContext(db: OrgScopedPrisma, eventId: string) {
-  const event = await db.event.findFirst({
+  const stored = await db.event.findFirst({
     where: { id: eventId },
     select: {
       id: true, title: true, slug: true, organizationId: true,
@@ -34,7 +35,8 @@ export async function loadOpenShiftsContext(db: OrgScopedPrisma, eventId: string
       },
     },
   })
-  if (!event) return null
+  if (!stored) return null
+  const event = { ...stored, replacementCallsEnabled: volunteeringOnly(stored, stored.replacementCallsEnabled) }
 
   const [volunteers, invites, declines, answers, absences, pool, calls] = await Promise.all([
     // Merged records (#600) are tombstones, not members.

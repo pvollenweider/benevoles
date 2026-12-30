@@ -7,6 +7,7 @@
  * policy's evaluator instead, so the same situation is never reported twice in two vocabularies.
  * Pure and Prisma-free (the sign-up page, the organiser lists and the personal page read it).
  */
+import { isVolunteering } from "./event-kind"
 import { workloadMessage, workloadWarnings, type WorkloadWarning } from "./workload"
 import { evaluateWorkload, findingKey, workloadFindingMessage, WORKLOAD_POLICY_INCOMPLETE, type ActivePolicy, type DutyShift, type FindingPolicy, type WorkloadFinding, type WorkloadPerson } from "./workload-policy"
 import { workloadGateOf } from "./workload-guard"
@@ -16,17 +17,20 @@ export type WorkloadMode =
   | { kind: "warnings"; timeZone: string }
   | { kind: "policy"; policy: ActivePolicy }
   | { kind: "incomplete" }
+  /** An activity (#2049): nothing is judged nor said. */
+  | { kind: "off" }
 
 /** The mode of a stored event; the zone is the organisation's, used by the #465 warnings only. */
-export function workloadModeOf(event: { workloadProtectionEnabled?: boolean | null; workloadPolicy?: unknown; startDate: Date | string; endDate: Date | string }, timeZone: string): WorkloadMode {
-  const gate = workloadGateOf({ workloadProtectionEnabled: !!event.workloadProtectionEnabled, workloadPolicy: event.workloadPolicy, startDate: event.startDate, endDate: event.endDate })
+export function workloadModeOf(event: { kind: string; workloadProtectionEnabled?: boolean | null; workloadPolicy?: unknown; startDate: Date | string; endDate: Date | string }, timeZone: string): WorkloadMode {
+  if (!isVolunteering(event)) return { kind: "off" }
+  const gate = workloadGateOf({ kind: event.kind, workloadProtectionEnabled: !!event.workloadProtectionEnabled, workloadPolicy: event.workloadPolicy, startDate: event.startDate, endDate: event.endDate })
   if (gate.kind === "on") return { kind: "policy", policy: gate.policy }
   if (gate.kind === "incomplete") return { kind: "incomplete" }
   return { kind: "warnings", timeZone }
 }
 
 /** Whether the mode blocks (a protected event) rather than warns. */
-export const blocksWorkload = (mode: WorkloadMode) => mode.kind !== "warnings"
+export const blocksWorkload = (mode: WorkloadMode) => mode.kind === "policy" || mode.kind === "incomplete"
 
 /** What a notice says, as data: the volunteers' pages write it in their language (workload-texts.ts, #648). */
 export type WorkloadFact =
@@ -41,6 +45,7 @@ export const findingPolicy = ({ timeZone, offDay, meal, maxIdleGapMinutes }: Act
 
 /** The notices of a schedule. */
 export function workloadNotices(shifts: DutyShift[], mode: WorkloadMode, person?: WorkloadPerson | null): WorkloadNotice[] {
+  if (mode.kind === "off") return []
   if (mode.kind === "incomplete") return shifts.length > 0 ? [{ key: "incomplete", text: WORKLOAD_POLICY_INCOMPLETE, fact: { kind: "incomplete" }, shiftIds: shifts.map((x) => x.id) }] : []
   if (mode.kind === "policy") return evaluateWorkload(shifts, mode.policy, person).map((f) => ({ key: findingKey(f), text: workloadFindingMessage(f, mode.policy), fact: { kind: "finding" as const, finding: f, policy: findingPolicy(mode.policy) }, shiftIds: f.shiftIds }))
   return workloadWarnings(shifts, mode.timeZone).map((w) => ({ key: `${w.kind}|${w.day}|${w.shiftIds.join()}|${w.minutes}`, text: workloadMessage(w), fact: { kind: "warning" as const, warning: w }, shiftIds: w.shiftIds }))

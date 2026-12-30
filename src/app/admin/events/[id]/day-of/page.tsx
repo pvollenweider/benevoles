@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { isVolunteering, volunteeringOnly } from "@/lib/event-kind"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
@@ -54,10 +55,13 @@ export default async function DayOfPage({ params, searchParams }: { params: Prom
   const base = `/admin/events/${event.id}`
   // Notes between teams (#1928): shown while the setting is on, and as long as some are left to delete.
   const [notesSetting, teamNotes, postes] = await Promise.all([
-    ctx.db.event.findFirst({ where: { id }, select: { teamNotesEnabled: true, organization: { select: { name: true } } } }),
+    ctx.db.event.findFirst({ where: { id }, select: { kind: true, teamNotesEnabled: true, organization: { select: { name: true } } } }),
     loadAdminTeamNotes(ctx.db, id, sector.shiftWhere, now),
     noteablePostes(ctx.db, id, sector.shiftWhere, now),
   ])
+  // An activity (#2049): no tasks, and no notes beyond those left to delete.
+  const volunteering = !!notesSetting && isVolunteering(notesSetting)
+  const notesOn = !!notesSetting && volunteeringOnly(notesSetting, notesSetting.teamNotesEnabled)
   const sectorValue = sectorFilterValue(sector.filter)
   const eventDay = isEventDay({ startDate: event.startDate.toISOString(), endDate: event.endDate.toISOString() }, now, timeZone)
   // « Accès accueil » (#1142): owners only, at the bottom of the page. Organisers see the page as before.
@@ -110,10 +114,10 @@ export default async function DayOfPage({ params, searchParams }: { params: Prom
       />
 
       {/* Tasks of the postes (#1928): nothing on the page while no shift has some to tick. */}
-      <ShiftTaskLists key={`tasks-${sectorValue}`} url={withSectorFilter(`/api/admin/events/${event.id}/tasks`, sector.filter)} voice="team" timeZone={timeZone} />
+      {volunteering && <ShiftTaskLists key={`tasks-${sectorValue}`} url={withSectorFilter(`/api/admin/events/${event.id}/tasks`, sector.filter)} voice="team" timeZone={timeZone} />}
 
-      {(notesSetting?.teamNotesEnabled || teamNotes.length > 0) && (
-        <TeamNotesPanel eventId={event.id} orgName={notesSetting?.organization.name ?? ""} initialNotes={teamNotes} timeZone={timeZone} postes={notesSetting?.teamNotesEnabled ? postes : null} />
+      {(notesOn || teamNotes.length > 0) && (
+        <TeamNotesPanel eventId={event.id} orgName={notesSetting?.organization.name ?? ""} initialNotes={teamNotes} timeZone={timeZone} postes={notesOn ? postes : null} />
       )}
 
       {owner && <FrontDeskAccessPanel eventId={event.id} initialAccesses={frontDeskAccesses} />}

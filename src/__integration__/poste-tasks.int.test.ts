@@ -62,6 +62,12 @@ describe.skipIf(!url)("tasks of a poste on Postgres (#1928)", () => {
     await prisma.$disconnect()
   })
 
+  it("shows none on an activity (#2049), and keeps the lists for later", async () => {
+    await prisma.event.update({ where: { id: eventId }, data: { kind: "activite" } })
+    try { expect(await listOf("Lea") ?? []).toEqual([]) } finally { await prisma.event.update({ where: { id: eventId }, data: { kind: "benevolat" } }) }
+    expect((await listOf("Lea")).length).toBeGreaterThan(0)
+  })
+
   it("shows the holder their open shift and the next one, and nothing to a waiting or another person", async () => {
     const seen = await listOf("Lea")
     expect(seen.map((s) => [s.shiftId, s.state])).toEqual([[shifts.hier, "open"], [shifts.demain, "before"]])

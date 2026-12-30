@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { volunteeringOnly } from "@/lib/event-kind"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { ORG_LIFECYCLE_SELECT, orgLinksOpen } from "@/lib/org-lifecycle"
@@ -26,7 +27,7 @@ async function resolve(req: Request, token: string, use: TokenUse) {
   if (await tokenLookupsBlocked(req)) return { response: tooManyAttempts() }
   const row = await prisma.registration.findFirst({
     where: { ...registrationToken.where(token), status: { in: [...LIVE_STATUSES] } },
-    select: { volunteerId: true, eventId: true, event: { select: { replacementCallsEnabled: true, personalDataAnonymizedAt: true, organization: { select: ORG_LIFECYCLE_SELECT } } } },
+    select: { volunteerId: true, eventId: true, event: { select: { kind: true, replacementCallsEnabled: true, personalDataAnonymizedAt: true, organization: { select: ORG_LIFECYCLE_SELECT } } } },
   })
   if (!row) {
     await recordTokenMiss(req)
@@ -34,7 +35,7 @@ async function resolve(req: Request, token: string, use: TokenUse) {
   }
   if (!orgLinksOpen(row.event.organization)) return { response: orgUnavailableResponse() }
   if (!(await tokenUseAllowed(token, use))) return { response: tooManyAttempts() }
-  return { who: { eventId: row.eventId, volunteerId: row.volunteerId }, open: row.event.replacementCallsEnabled && !row.event.personalDataAnonymizedAt }
+  return { who: { eventId: row.eventId, volunteerId: row.volunteerId }, open: volunteeringOnly(row.event, row.event.replacementCallsEnabled) && !row.event.personalDataAnonymizedAt }
 }
 
 export async function GET(req: Request, { params }: Ctx) {

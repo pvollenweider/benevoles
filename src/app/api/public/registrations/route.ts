@@ -57,7 +57,7 @@ import {
   type SignupRefusal,
 } from "@/lib/signup-eligibility"
 import { RoleLimitError, roleLimitMessage } from "@/lib/role-limit"
-import { isVolunteerConventionAsked, resolveCharterText } from "@/lib/volunteer-charter"
+import { eventAsksConvention, resolveCharterText } from "@/lib/volunteer-charter"
 import { hashCharterText } from "@/lib/charter-hash"
 import { lockSignupVolunteer, SignupMatchMovedError } from "@/lib/signup-volunteer"
 import { touchOrgActivity } from "@/lib/org-activity"
@@ -826,7 +826,7 @@ async function prepareSignupPreflight(req: Request): Promise<SignupPreflightResu
   if (!event) return NextResponse.json({ error: "Événement introuvable", refusal: { code: "notFound" } satisfies SignupRefusalReason }, { status: 404 })
   // The organisation may ask for no convention at all (#1468): then an acceptance is neither
   // required nor read, even from a page that still sends one.
-  const conventionAsked = isVolunteerConventionAsked(event.organization.volunteerConventionEnabled)
+  const conventionAsked = eventAsksConvention(event, event.organization)
   if (conventionAsked && body.charterAccepted !== true) {
     // A page opened before the checkbox was sent with the form doesn't send it at all: reloading
     // the page brings the current form. A page loaded while no convention was asked has no box
