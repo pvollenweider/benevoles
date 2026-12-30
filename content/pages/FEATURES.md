@@ -29,13 +29,14 @@ Le service est hébergé en France. Il convient aussi bien à une [fête de vill
 - **Une place pour toute la saison** : un bénévole s'inscrit d'un clic à toutes les dates d'une permanence, ou l'organisation l'y inscrit. S'il s'absente quelques semaines, ses dates se libèrent en une fois ; s'il arrête, il passe toute sa série à quelqu'un d'autre, qui l'accepte depuis un lien.
 - **Une liste de tâches par poste** : « Ouvrir la caisse », « Fermer la chambre froide ». L'équipe coche sur sa page pendant le créneau, et vous voyez dans Jour J ce qui n'est pas coché.
 - **Un mot d'une équipe à l'autre**, si vous l'activez : « Plus de lait, commande passée pour jeudi. » Les personnes confirmées sur le même poste le lisent depuis leur page, et il s'efface après 90 jours.
-- **Un bon départ** : des modèles d'événement (festival, buvette, manifestation sportive, fête de village) et d'activités régulières (épicerie participative, distribution alimentaire, permanence d'accueil, repair café), ou l'événement de l'an dernier dupliqué avec toutes ses dates décalées.
+- **Un bon départ** : des modèles d'événement (festival, buvette, manifestation sportive, fête de village) et de permanences régulières (épicerie participative, distribution alimentaire, permanence d'accueil, repair café), ou l'événement de l'an dernier dupliqué avec toutes ses dates décalées.
+- **Des cours et des ateliers aussi** : choisissez le type « Activité », et la page d'inscription et les emails parlent d'activités, plus de bénévoles. Ce qui ne sert qu'au bénévolat, comme la convention ou l'attestation d'heures, disparaît.
 - **Un brouillon, puis la publication**, après une page de vérification qui signale ce qui manque : un créneau sans lieu ou sans contact, des inscriptions fermées sans date d'ouverture.
 - **Des secteurs**, quand un événement compte beaucoup de postes : « Parking Nord » et « Parking Sud » se regroupent dans le secteur « Parking ». Le planning, les filtres, les documents à imprimer et les messages suivent vos secteurs. Les bénévoles ne les voient que si vous le choisissez.
 
 <!-- video: EVENT_CREATE_PUBLISH_OVERVIEW -->
 
-En savoir plus : [créer un événement](../guide/creer-un-evenement.md), [configurer les créneaux](../guide/configurer-les-creneaux.md), [organiser les postes par secteurs](../guide/gerer-les-postes.md#organiser-les-postes-par-secteurs), [publier un événement](../guide/publier-un-evenement.md).
+En savoir plus : [créer un événement](../guide/creer-un-evenement.md), [organiser des cours ou des ateliers](../guide/organiser-des-cours-ou-des-ateliers.md), [configurer les créneaux](../guide/configurer-les-creneaux.md), [organiser les postes par secteurs](../guide/gerer-les-postes.md#organiser-les-postes-par-secteurs), [publier un événement](../guide/publier-un-evenement.md).
 
 ## Inscrire les bénévoles
 
@@ -227,7 +228,7 @@ Pour rester simple, benevol.app s'en tient au planning des bénévoles. Il ne g�
 
 - **l'argent** : ni paiement, ni billetterie, ni cotisations, ni dons, ni comptabilité ;
 - **la vie administrative de l'association** : ni adhésions, ni assemblées générales, ni signature électronique ;
-- **les cours et les familles** : ni inscriptions à la saison, ni garde d'enfants ;
+- **les écoles et les familles** : ni paiement des cours, ni suivi des élèves, ni garde d'enfants ;
 - **la logistique** : ni réservation de salles, ni stock de matériel, ni covoiturage, ni repas, ni hébergement, ni accréditations ou zones d'accès ;
 - **les discussions** : ni messagerie de groupe, ni SMS, ni sondage pour trouver une date. Les messages partent par email, et les notifications sur les appareils abonnés ;
 - **le classement des bénévoles** : ni points, ni note de fiabilité.

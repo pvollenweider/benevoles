@@ -85,7 +85,8 @@ import {
 import RosterVisibilityChoice from "@/components/public/RosterVisibilityChoice"
 import Switch from "@/components/public/Switch"
 import DocMoreLink from "@/components/DocMoreLink"
-import { SECTION_DOC_LINKS, docHref } from "@/lib/help-links"
+import type { EventKind } from "@/lib/event-kind"
+import { SECTION_DOC_LINKS, docHref, signUpGuide } from "@/lib/help-links"
 import LinkRequestForm from "@/components/LinkRequestForm"
 import { PERSONAL_LINK_DOC_LINKS, showsLostLinkEntry } from "@/lib/personal-link"
 import { readStored, removeStored, writeStored } from "@/lib/device-storage"
@@ -219,7 +220,9 @@ type PreviewResult = { subject: string; html: string; confirmationMessage: strin
  * « Continuer » bar is not fixed (a resized frame is as tall as its content) and the page's height
  * is posted to the site around it (EmbedFrame).
  */
-export default function EventPageClient({ orgSlug, eventSlug, preview, initialEvent, privacyHref = CONSENT_PRIVACY_HREF, groupFilter = { kind: "none" }, shiftShare = { kind: "none" }, embed = false, footerSite }: {
+export default function EventPageClient({ orgSlug, eventSlug, preview, initialEvent, privacyHref = CONSENT_PRIVACY_HREF, groupFilter = { kind: "none" }, shiftShare = { kind: "none" }, embed = false, footerSite, kind = "benevolat" }: {
+  /** The kind of the event (#2049): its guide on signing up. */
+  kind?: EventKind
   /** The consent's privacy link, from the server (#760: the operator page on another instance). */
   privacyHref?: string
   orgSlug: string
@@ -1666,7 +1669,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
               </div>
 
               {/* Above the form (#1096): not a Tab stop between its fields. */}
-              <p className="mb-4 text-sm"><DocMoreLink href={docHref(SECTION_DOC_LINKS.benevole.signUp)}>{tForm.rich("guide", { hidden })}</DocMoreLink></p>
+              <p className="mb-4 text-sm"><DocMoreLink href={docHref(signUpGuide(kind))}>{tForm.rich("guide", { hidden })}</DocMoreLink></p>
               <form onSubmit={handleSubmit} onInvalidCapture={handleNativeInvalid} className="space-y-4">
                 <p aria-hidden="true" className="text-xs text-gray-600">{tForm("requiredFields")}</p>
                 {inSession && (

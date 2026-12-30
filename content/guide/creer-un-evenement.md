@@ -21,7 +21,7 @@ La création se fait en trois étapes, indiquées en haut de page : **1. Informa
 En haut de la page, **Que préparez-vous ?** propose deux points de départ :
 
 - **Événement ponctuel** (choisi d'avance) : une fête, un festival, une course. Modèles proposés : festival sur plusieurs jours, buvette, manifestation sportive, fête de village, montage / exploitation / démontage.
-- **Activité régulière** : une saison ou toute l'année. Modèles proposés : épicerie participative, distribution alimentaire, permanence d'accueil, repair café (voir [Permanences récurrentes](permanences-recurrentes.md)). La case **Ouvrir les créneaux au fil des semaines** est déjà cochée, avec 6 semaines à l'avance : gardez-la, changez le nombre ou décochez-la (voir [Ouvrir les créneaux au fil des semaines](ouvrir-et-fermer-les-inscriptions.md#ouvrir-les-creneaux-au-fil-des-semaines)).
+- **Permanences régulières** : une saison ou toute l'année. Modèles proposés : épicerie participative, distribution alimentaire, permanence d'accueil, repair café (voir [Permanences récurrentes](permanences-recurrentes.md)). La case **Ouvrir les créneaux au fil des semaines** est déjà cochée, avec 6 semaines à l'avance : gardez-la, changez le nombre ou décochez-la (voir [Ouvrir les créneaux au fil des semaines](ouvrir-et-fermer-les-inscriptions.md#ouvrir-les-creneaux-au-fil-des-semaines)).
 
 Ce choix ne sert qu'à vous proposer les bons modèles et ce réglage. Il ne bloque rien : toutes les fonctions restent disponibles dans les deux cas.
 
@@ -32,6 +32,7 @@ Ensuite, **Comment commencer ?** propose une page blanche ou un modèle. Un mod�
 | Champ | Description |
 |-------|-------------|
 | Titre | Nom affiché publiquement. L'adresse de la page d'inscription (`festival-2025`) en est tirée automatiquement à la création. Un titre qui donnerait une adresse du site lui-même (`tarifs`, `blog`, `admin`…) est refusé : ajoutez-y un mot, par exemple l'année |
+| Type d'événement | **Bénévolat** (des personnes viennent aider) ou **Activité** (un cours, un atelier, une sortie). Un nouvel événement reprend le choix par défaut de votre organisation. Le type décide des mots de la page d'inscription et des emails, et masque sur une activité ce qui ne sert qu'au bénévolat (voir [Organiser des cours ou des ateliers](organiser-des-cours-ou-des-ateliers.md)). Se change ensuite dans la section **Type d'événement**, sous le formulaire |
 | Dates | Date de début et de fin de l'événement. Chaque créneau tombe entre ces deux dates : changer les dates est refusé tant qu'un créneau non annulé tomberait en dehors, et le message donne les jours concernés ; déplacez ou annulez d'abord ces créneaux |
 | Lieu | Affiché sur la page d'inscription |
 | Coordonnées GPS ou lien de carte | Collez un lien OpenStreetMap ou Google Maps, ou une paire « latitude, longitude » : les bénévoles ont alors un lien **Voir sur la carte** (OpenStreetMap, aucune requête vers un service tiers tant qu'ils ne cliquent pas) sur la page d'inscription, dans les emails et sur leur page **Mes inscriptions**. Un créneau peut avoir ses propres coordonnées dans ses infos pratiques ; sinon celles de l'événement sont utilisées |

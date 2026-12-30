@@ -16,9 +16,13 @@ Mettre en place l'événement : créneaux, règles d'inscription, questions, pub
 |---|---|---|---|---|---|---|
 | Assistant de création | Trois étapes guidées : informations, créneaux, vérification. | Organisateur | Disponible | Planning | [fiche](../guide/creer-son-premier-evenement.md#2-creer-l-evenement) | |
 | Modèles d'événement | Festival, buvette, manifestation sportive, fête de village, montage-démontage, avec postes et créneaux prêts. | Organisateur | Disponible | Planning | [fiche](../guide/creer-un-evenement.md#partir-d-un-modele) | |
-| Événement ponctuel ou activité régulière | À la création, les modèles adaptés et, pour une activité régulière, l'ouverture 6 semaines à l'avance déjà proposée. | Organisateur | Disponible | Planning | [fiche](../guide/creer-un-evenement.md#partir-d-un-modele) | 2026-12-24 |
-| Modèles d'activités régulières | Épicerie participative, distribution alimentaire, permanence d'accueil, repair café. | Organisateur | Disponible | Planning | [fiche](../guide/permanences-recurrentes.md#partir-d-un-exemple) | |
+| Événement ponctuel ou permanences régulières | À la création, les modèles adaptés et, pour des permanences régulières, l'ouverture 6 semaines à l'avance déjà proposée. | Organisateur | Disponible | Planning | [fiche](../guide/creer-un-evenement.md#partir-d-un-modele) | 2026-12-24 |
+| Modèles de permanences régulières | Épicerie participative, distribution alimentaire, permanence d'accueil, repair café. | Organisateur | Disponible | Planning | [fiche](../guide/permanences-recurrentes.md#partir-d-un-exemple) | |
 | Page blanche | Créer un événement de zéro, toujours d'abord en brouillon. | Organisateur | Disponible | Planning | [fiche](../guide/creer-un-evenement.md#page-blanche) | |
+| Type d'événement | « Bénévolat » ou « Activité » (cours, atelier, sortie) : la page d'inscription et les emails prennent les mots qui conviennent. | Organisateur | Option | Planning | [fiche](../guide/organiser-des-cours-ou-des-ateliers.md#choisir-le-type-d-un-evenement) | 2026-12-30 |
+| Préparer un cours | Un poste par cours, un créneau par séance, chaque semaine s'il le faut ; on s'inscrit à une séance ou à toutes. | Organisateur | Disponible | Planning | [fiche](../guide/organiser-des-cours-ou-des-ateliers.md#preparer-un-cours) | 2026-12-30 |
+| Fonctions masquées pour une activité | Convention, remplaçants, tâches, mots entre équipes, limites de charge et heures de bénévolat ne sont pas proposés. | Organisateur | Disponible | Planning | [fiche](../guide/organiser-des-cours-ou-des-ateliers.md#ce-qui-n-existe-pas-pour-une-activite) | 2026-12-30 |
+| Changer le type d'un événement | À tout moment, après un résumé de ce qui change ; les réglages masqués reviennent avec « Bénévolat ». | Organisateur | Disponible | Planning | [fiche](../guide/organiser-des-cours-ou-des-ateliers.md#changer-d-avis) | 2026-12-30 |
 | Duplication avec choix | Copier une édition en décalant toutes les dates ; créneaux, messages, pages et responsables cochés au choix. | Organisateur | Disponible | Planning | [fiche](../guide/dupliquer-un-evenement.md) | |
 | Duplication d'une saison | Les permanences récurrentes sont recréées sur la nouvelle période, jours fériés recalculés. | Organisateur | Disponible | Planning | [fiche](../guide/permanences-recurrentes.md#dupliquer-une-saison) | |
 
@@ -161,6 +165,9 @@ Diffuser le lien, inviter les membres, et ce que vit le bénévole qui choisit s
 | Fonctionnalité | Ce que ça fait | Pour qui | Statut | Type | Fiche | Depuis |
 |---|---|---|---|---|---|---|
 | Inscription sans compte | Choisir ses créneaux et confirmer, sans compte ni mot de passe. | Bénévole | Disponible | Inscription | [fiche](../guide/s-inscrire.md) | |
+| Inscription à un cours | Choisir une séance, ou toutes les dates d'un cours qui revient, et s'inscrire sans compte. | Bénévole | Disponible | Inscription | [fiche](../guide/s-inscrire-a-un-cours.md#choisir-et-t-inscrire) | 2026-12-30 |
+| Après l'inscription à un cours | Un email avec les séances et le lien vers « Mes inscriptions » : adresse, infos pratiques et calendrier. | Bénévole | Disponible | Suivi | [fiche](../guide/s-inscrire-a-un-cours.md#apres-l-inscription) | 2026-12-30 |
+| Annuler une séance | Depuis « Mes inscriptions » ; la place va à quelqu'un d'autre. | Bénévole | Disponible | Suivi | [fiche](../guide/s-inscrire-a-un-cours.md#si-tu-ne-peux-pas-venir) | 2026-12-30 |
 | Planning en frise | Une ligne par poste, places affichées dans chaque barre, défilement tactile. | Bénévole | Disponible | Inscription | [fiche](../guide/choisir-ses-creneaux.md#lire-le-planning) | |
 | Frise ou liste | Bascule entre frise et liste ; automatique selon la largeur d'écran, choix gardé sur l'appareil. | Bénévole | Disponible | Inscription | [fiche](../guide/choisir-ses-creneaux.md#lire-le-planning) | |
 | Saisons longues | Dès quatre semaines : jours passés masqués ; à partir de huit dates, lecture mois par mois. | Bénévole | Disponible | Inscription | [fiche](../guide/choisir-ses-creneaux.md#un-evenement-sur-toute-une-saison) | |
@@ -395,6 +402,7 @@ L'espace, l'équipe, les paramètres par défaut, les fiches et les données per
 | Logo | PNG ou JPEG, affiché sur les pages publiques. | Organisateur | Disponible | Paramètres | [fiche](../guide/personnaliser-l-organisation.md#logo-de-l-organisation) | |
 | Titre de la page publique | Le titre en haut de la page de l'organisation. | Organisateur | Disponible | Paramètres | [fiche](../guide/personnaliser-l-organisation.md#titre-de-la-page-publique) | |
 | « Bénévoles » ou « membres » | Le mot utilisé pour les personnes qui s'inscrivent, sur leurs pages et dans leurs emails. | Organisateur | Disponible | Paramètres | [fiche](../guide/personnaliser-l-organisation.md#benevoles-ou-membres) | 2026-12-27 |
+| Type des nouveaux événements | « Bénévolat » ou « Activité » par défaut, pour les nouveaux événements et la page publique de l'organisation. | Organisateur | Option | Paramètres | [fiche](../guide/personnaliser-l-organisation.md#type-d-evenement) | 2026-12-30 |
 | Fuseau horaire | Pour que rappels, horaires et échéances tombent juste. | Organisateur | Disponible | Paramètres | [fiche](../guide/personnaliser-l-organisation.md#fuseau-horaire) | |
 | Convention par défaut | Texte éditable, assurance RC de l'organisation ou de chaque bénévole. | Organisateur | Disponible | Paramètres | [fiche](../guide/convention-des-benevoles.md) | |
 | « Qui est inscrit » par défaut | Réglage par défaut pour les nouveaux événements. | Organisateur | Disponible | Paramètres | [fiche](../guide/personnaliser-l-organisation.md#qui-est-inscrit-parametre-par-defaut) | |

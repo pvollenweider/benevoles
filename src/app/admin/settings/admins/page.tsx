@@ -8,6 +8,9 @@ import OrgLogoForm from "@/components/admin/OrgLogoForm"
 import { ORG_LOGO_SELECT, orgLogoOf } from "@/lib/org-logo"
 import { orgHomeTitle, registrantForms, registrantWordOf } from "@/lib/registrant-word"
 import OrgRegistrantWordForm from "@/components/admin/OrgRegistrantWordForm"
+import OrgEventKindDefaultForm from "@/components/admin/OrgEventKindDefaultForm"
+import { eventKindOf } from "@/lib/event-kind"
+import { eventKindLabel } from "@/lib/event-kind-copy"
 import OrgPublicTitleForm from "@/components/admin/OrgPublicTitleForm"
 import OrgSlugForm from "@/components/admin/OrgSlugForm"
 import OrgTimeZoneForm from "@/components/admin/OrgTimeZoneForm"
@@ -137,6 +140,7 @@ export default async function AdminsSettingsPage() {
             <dt className="text-gray-600">Fuseau horaire</dt><dd className="text-gray-900">{org.timeZone || APP_TIME_ZONE}</dd>
             <dt className="text-gray-600">Convention des bénévoles</dt><dd className="text-gray-900">{charterStatusLabel(org.volunteerCharter, org.volunteerConventionEnabled)}</dd>
             <dt className="text-gray-600">Mot pour les personnes inscrites</dt><dd className="text-gray-900">{registrantForms(registrantWordOf(org.registrantWord)).one}</dd>
+            <dt className="text-gray-600">Type des nouveaux événements</dt><dd className="text-gray-900">{eventKindLabel(eventKindOf(org.eventKindDefault))}</dd>
             <dt className="text-gray-600">Qui est inscrit, nouveaux événements</dt><dd className="text-gray-900">{org.shiftRosterDefault ? "activé" : "désactivé"}</dd>
             <dt className="text-gray-600">Taux horaire de valorisation</dt><dd className="text-gray-900">{hourRate ? hourRateLabel(hourRate) : "aucun"}</dd>
             {showSwapsDefault && <><dt className="text-gray-600">Échanges de créneaux, nouveaux événements</dt><dd className="text-gray-900">{org.shiftSwapsDefault ? "activé" : "désactivé"}</dd></>}
@@ -179,6 +183,8 @@ export default async function AdminsSettingsPage() {
       )}
 
       {org && isOwner && <OrgRegistrantWordForm initialValue={registrantWordOf(org.registrantWord)} />}
+
+      {org && isOwner && <OrgEventKindDefaultForm initialValue={eventKindOf(org.eventKindDefault)} />}
 
       {org && isOwner && <OrgRosterDefaultForm initialValue={org.shiftRosterDefault} />}
 

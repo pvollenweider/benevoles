@@ -1,4 +1,4 @@
-import { isVolunteering } from "@/lib/event-kind"
+import { eventKindOf, isVolunteering } from "@/lib/event-kind"
 import { notFound, redirect } from "next/navigation"
 import { openWeeksFormFrom } from "@/lib/open-weeks-form"
 import { utcToLocalInput } from "@/lib/registration-window"
@@ -18,6 +18,7 @@ import { DELETE_SECTION_ID } from "@/lib/event-nav"
 import EventSectorsOption from "@/components/admin/EventSectorsOption"
 import EventShiftSwapsOption from "@/components/admin/EventShiftSwapsOption"
 import EventWorkloadPolicyCard from "@/components/admin/EventWorkloadPolicyCard"
+import EventKindOption from "@/components/admin/EventKindOption"
 import EventAvailabilityOption from "@/components/admin/EventAvailabilityOption"
 import { loadAvailabilityOption } from "@/lib/event-availability-server"
 import { loadWorkloadPolicyState } from "@/lib/workload-policy-data"
@@ -123,6 +124,7 @@ export default async function EditEventPage({ params, searchParams }: { params: 
       </div>
       <EventForm volunteering={volunteering} initialData={initialData} timeZone={timeZone} hasRepeatedShifts={(event._count?.shiftRecurrences ?? 0) > 0}
         seriesEveGap={eveReminderGap(event.reminderRules, parseNotificationSettings(event.organization.notificationSettings).reminders.j1)} />
+      <EventKindOption eventId={event.id} initialKind={eventKindOf(event.kind)} />
       {swapsOffered && <EventShiftSwapsOption eventId={event.id} initialEnabled={event.shiftSwapsEnabled} initialApproval={event.shiftSwapsApproval} />}
       {volunteering && workload?.adoptable && (
         <EventWorkloadPolicyCard

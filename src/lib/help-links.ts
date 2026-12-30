@@ -3,6 +3,7 @@
 
 import { slugifyHeading } from "@/lib/heading-anchors"
 import type { DocUnit } from "@/lib/doc-units"
+import type { EventKind } from "@/lib/event-kind"
 
 /**
  * Contextual help (#568): the main admin pages link to the page of the documentation that explains
@@ -78,12 +79,16 @@ export const SECTION_DOC_LINKS = {
   benevole: {
     chooseShifts: { unit: "choisir-ses-creneaux" },
     signUp: { unit: "s-inscrire" },
+    signUpActivity: { unit: "s-inscrire-a-un-cours" },
     personalPage: { unit: "ma-page-personnelle" },
     cancelShift: { unit: "ma-page-personnelle", heading: "Annuler un créneau" },
     swapShift: { unit: "ma-page-personnelle", heading: "Échanger un créneau" },
     brokenLink: { unit: "lien-personnel", heading: "La page « Ce lien ne fonctionne pas » s'affiche" },
   },
 } as const satisfies Record<"admin" | "benevole", Record<string, AdminHelpTarget>>
+
+/** The guide on signing up, for the kind of the event (#2049). */
+export const signUpGuide = (kind: EventKind): AdminHelpTarget => SECTION_DOC_LINKS.benevole[kind === "activite" ? "signUpActivity" : "signUp"]
 
 /** The unit on asking for help and sending feedback, at its section on feedback. */
 export const FEEDBACK_SECTION: AdminHelpTarget = { unit: "aide-et-retours", heading: "Signaler un problème ou proposer une amélioration" }

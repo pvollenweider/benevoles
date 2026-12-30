@@ -133,6 +133,7 @@ export default async function EventPage({ params, searchParams }: {
         groupFilter={groupFilter}
         shiftShare={shiftShare}
         embed={embed}
+        kind={eventKindOf(event.kind)}
       />
     </NextIntlClientProvider>
   )

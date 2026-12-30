@@ -41,6 +41,7 @@ Après avoir ajouté, renommé ou retiré une page, mettre à jour la liste ci-d
 - [Trouver la page d'inscription](trouver-la-page-d-inscription.md) : Ouvrir la page d'inscription d'un événement depuis le lien de l'organisation, ou depuis ton invitation personnelle. Pour : bénévoles.
 - [Choisir ses créneaux](choisir-ses-creneaux.md) : Lire le planning d'un événement, comprendre les couleurs des créneaux et en sélectionner un ou plusieurs avant de t'inscrire. Pour : bénévoles.
 - [S'inscrire](s-inscrire.md) : Remplir le formulaire, relire le récapitulatif de tes créneaux, recevoir ta confirmation par email, et quoi faire si elle n'arrive pas. Pour : bénévoles.
+- [S'inscrire à un cours](s-inscrire-a-un-cours.md) : T'inscrire à un cours, un atelier ou une sortie, venir à une séance ou à toutes, et prévenir si tu ne peux pas venir. Pour : bénévoles.
 
 ### Après l'inscription
 
@@ -71,6 +72,7 @@ Après avoir ajouté, renommé ou retiré une page, mettre à jour la liste ci-d
 - [Dupliquer un événement](dupliquer-un-evenement.md) : Repartir d'un événement existant pour l'édition suivante, avec ses créneaux et paramètres décalés à la nouvelle date. Pour : organisateurs.
 - [Configurer les créneaux](configurer-les-creneaux.md) : Poser les créneaux d'un événement sur le planning : poste, horaires, places, infos pratiques et notes internes. Pour : organisateurs.
 - [Créer une série de créneaux](creer-une-serie-de-creneaux.md) : Couvrir une plage horaire avec des créneaux qui se suivent, de même durée, en une seule saisie avec un aperçu. Pour : organisateurs.
+- [Organiser des cours ou des ateliers](organiser-des-cours-ou-des-ateliers.md) : Ouvrir les inscriptions à un cours, un atelier ou une sortie, avec des pages et des emails qui ne parlent pas de bénévoles. Pour : organisateurs.
 - [Permanences récurrentes](permanences-recurrentes.md) : Une permanence qui revient chaque semaine ou certains jours du mois se décrit une fois ; toutes ses dates sont créées, jours fériés et fermetures exclus. Pour : organisateurs.
 - [Présences et tâches : savoir qui fait quoi](presences-et-taches.md) : Un poste par tâche, en plus des créneaux de présence, pour lire sur le planning qui fait quoi. Pour : organisateurs.
 - [Horaires et créneaux de nuit](horaires-et-nuit.md) : Saisir les horaires d'un créneau de 00:00 à 23:59, et poser un créneau qui passe minuit ou commence après minuit. Pour : organisateurs.
@@ -120,7 +122,7 @@ Après avoir ajouté, renommé ou retiré une page, mettre à jour la liste ci-d
 - [Gérer l'équipe d'organisation](equipe-d-organisation.md) : Deux rôles, propriétaire et organisateur, et comment inviter un organisateur, changer son rôle ou le retirer de l'équipe. Pour : organisateurs.
 - [Exporter et conserver ses données](exporter-et-conserver-ses-donnees.md) : Exporter un événement, les membres ou le journal à tout moment, et savoir combien de temps chaque donnée est conservée. Pour : organisateurs.
 - [Journal d'activité de l'organisation](journal-d-activite-de-l-organisation.md) : La liste chronologique de ce qui concerne l'organisation plutôt qu'un événement : membres, comptes organisateurs, emails, paramètres. Pour : organisateurs.
-- [Personnaliser l'organisation](personnaliser-l-organisation.md) : Nom, adresse, logo, titre public, « bénévole » ou « membre », fuseau horaire et taux horaire du bénévolat. Pour : organisateurs.
+- [Personnaliser l'organisation](personnaliser-l-organisation.md) : Nom, adresse, logo, titre public, « bénévole » ou « membre », type d'événement, fuseau horaire et taux horaire du bénévolat. Pour : organisateurs.
 - [Convention des bénévoles](convention-des-benevoles.md) : Personnaliser la convention que les bénévoles acceptent avant de s'inscrire, ou choisir de ne pas en demander, et retrouver la preuve d'acceptation. Pour : organisateurs.
 - [Assistants IA](assistants-ia.md) : Autoriser un assistant IA comme Claude à lire votre organisation, relire ses messages et changements proposés, et lui retirer l'accès. Pour : organisateurs.
 

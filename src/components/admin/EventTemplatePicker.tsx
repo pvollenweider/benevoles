@@ -11,7 +11,7 @@ import OpenWeeksFields, { NewEventOpenWeeks, OPEN_WEEKS_COUNT_ID } from "@/compo
 
 const STARTS: { id: EventStart; name: string; description: string; announced: string }[] = [
   { id: "one_off", name: "Événement ponctuel", description: "Une fête, un festival, une course : un ou quelques jours.", announced: "Modèles d'événement ponctuel affichés, page blanche sélectionnée." },
-  { id: "regular", name: "Activité régulière", description: "Une épicerie, une permanence, un repair café : une saison ou toute l'année.", announced: "Modèles d'activité régulière et réglage proposé affichés, page blanche sélectionnée." },
+  { id: "regular", name: "Permanences régulières", description: "Une épicerie, une permanence, un repair café : une saison ou toute l'année.", announced: "Modèles de permanences régulières et réglage proposé affichés, page blanche sélectionnée." },
 ]
 
 /** One radio drawn as a card. */
@@ -105,7 +105,7 @@ export default function EventTemplatePicker({ children }: { children: React.Reac
 
       {regular && (
         <section aria-labelledby={`${id}-regular`} className="bg-white rounded-2xl border border-gray-200 p-5">
-          <h2 id={`${id}-regular`} className="text-sm font-semibold text-gray-900">Réglage proposé pour une activité régulière</h2>
+          <h2 id={`${id}-regular`} className="text-sm font-semibold text-gray-900">Réglage proposé pour des permanences régulières</h2>
           <p className="text-xs text-gray-600 mt-0.5 mb-3">Déjà coché, à garder ou à changer. Il se retrouve ensuite dans les paramètres de l&apos;événement.</p>
           <OpenWeeksFields value={openWeeks} onChange={setOpenWeeks} />
         </section>

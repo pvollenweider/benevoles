@@ -20,7 +20,8 @@ import { checkPolicyValues, WRITE_SECTIONS } from "@/lib/workload-policy"
 import { Prisma } from "@/generated/prisma/client"
 import { MARKDOWN_TEXT_MAX, tooLongMessage } from "@/lib/text-limits"
 import { adminActor, logOrgEvent } from "@/lib/org-log"
-import { REGISTRANT_WORDS, type RegistrantWord } from "@/lib/statuses"
+import { EVENT_KINDS, REGISTRANT_WORDS, type RegistrantWord } from "@/lib/statuses"
+import type { EventKind } from "@/lib/event-kind"
 import { LOGGED_ORGANIZATION_SETTINGS, organizationSettingsChanges } from "@/lib/org-settings-log"
 
 const SLUG_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/
@@ -35,7 +36,7 @@ export async function PATCH(req: Request) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return NextResponse.json({ error: "Aucune modification." }, { status: 400 })
   }
-  const updates: { name?: string; slug?: string; volunteerCharter?: string | null; hasOrgInsurance?: boolean; volunteerConventionEnabled?: boolean; shiftRosterDefault?: boolean; registrantWord?: RegistrantWord; sectorsDefault?: boolean; shiftSwapsDefault?: boolean; publicTitle?: string | null; timeZone?: string | null; onboardingDismissedAt?: Date | null; volunteerHourRateCents?: number | null; volunteerHourRateCurrency?: string | null; volunteerHourRateSetAt?: Date | null; workloadPolicyDefault?: Prisma.InputJsonValue | typeof Prisma.DbNull } = {}
+  const updates: { name?: string; slug?: string; volunteerCharter?: string | null; hasOrgInsurance?: boolean; volunteerConventionEnabled?: boolean; shiftRosterDefault?: boolean; registrantWord?: RegistrantWord; eventKindDefault?: EventKind; sectorsDefault?: boolean; shiftSwapsDefault?: boolean; publicTitle?: string | null; timeZone?: string | null; onboardingDismissedAt?: Date | null; volunteerHourRateCents?: number | null; volunteerHourRateCurrency?: string | null; volunteerHourRateSetAt?: Date | null; workloadPolicyDefault?: Prisma.InputJsonValue | typeof Prisma.DbNull } = {}
   let oldSlug: string | null = null
 
   if (typeof body.name === "string") {
@@ -110,6 +111,14 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: "Choisissez « bénévole » ou « membre »." }, { status: 400 })
     }
     updates.registrantWord = body.registrantWord as RegistrantWord
+  }
+
+  // The kind a new event starts with (#2049); no existing event changes.
+  if (body.eventKindDefault !== undefined) {
+    if (!(EVENT_KINDS as readonly unknown[]).includes(body.eventKindDefault)) {
+      return NextResponse.json({ error: "Choisissez « Bénévolat » ou « Activité »." }, { status: 400 })
+    }
+    updates.eventKindDefault = body.eventKindDefault as EventKind
   }
 
   // Sectors for the next new events (#1147): turning it on needs the organisation available;

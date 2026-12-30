@@ -32,6 +32,7 @@ export default async function EventPreviewPage({ params }: { params: Promise<{ i
   return (
     <NextIntlClientProvider locale={await getLocale()} messages={{ common, eventPage, eventSchedule, footer, rhythm, shiftInfo, signupErrors, signupFields, signupForm, withdrawal, workload }}>
       <EventPageClient
+        kind={eventKindOf(event.kind)}
         privacyHref={consentPrivacyHref()}
         orgSlug={event.organization.slug}
         eventSlug={event.slug}

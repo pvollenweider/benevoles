@@ -1,23 +1,30 @@
-import { test, expect, type Page } from "@playwright/test"
-import { Client } from "pg"
+import { test, expect, type Browser, type Page } from "@playwright/test"
 import { createPublicEvent, publicSignUp, randomIp } from "./helpers/public-signup"
 
 /**
  * An activity (#2049): a course or a workshop, whose pages never speak of volunteering. In a
- * browser and on the real server, because the kind is read by each page on its own. Raw `pg`: no
- * screen offers the choice yet.
+ * browser and on the real server, because the kind is read by each page on its own.
  */
 
 const NOT_FOR_AN_ACTIVITY = /bénévol|mission|(?<!\p{L})postes?(?!\p{L})|engagement|cherche (encore )?du monde/iu
 
-async function setKind(eventId: string, kind: string) {
-  const db = new Client({ connectionString: process.env.DATABASE_URL })
-  await db.connect()
-  try {
-    await db.query('UPDATE "Event" SET kind = $2 WHERE id = $1', [eventId, kind])
-  } finally {
-    await db.end()
-  }
+/** The organiser's own path: the card of the event's information page, then its confirmation. */
+async function makeActivity(browser: Browser, eventId: string) {
+  const page = await browser.newPage()
+  await page.goto("/admin/login")
+  await page.getByLabel("Email").fill(process.env.ORG_ADMIN_EMAIL ?? "org-admin@localhost")
+  await page.getByLabel("Mot de passe").fill(process.env.ORG_ADMIN_PASSWORD ?? "e2e-org-admin-password")
+  await page.getByRole("button", { name: "Se connecter" }).click()
+  await expect(page).toHaveURL(/\/admin\/dashboard/)
+  await page.goto(`/admin/events/${eventId}/edit`)
+  await expect(page.getByRole("checkbox", { name: "Appels aux remplaçants" })).toBeVisible()
+  await page.getByRole("radio", { name: "Activité", exact: true }).check()
+  await page.getByRole("button", { name: "Enregistrer le type" }).click()
+  await page.getByRole("dialog").getByRole("button", { name: "Passer en « Activité »" }).click()
+  await expect(page.getByText("Type enregistré : « Activité ».")).toBeVisible()
+  // The settings only volunteering has leave the page.
+  await expect(page.getByRole("checkbox", { name: "Appels aux remplaçants" })).toHaveCount(0)
+  await page.close()
 }
 
 /** Every text shown or read aloud. */
@@ -31,7 +38,7 @@ test.beforeEach(async ({ page }) => { await page.setExtraHTTPHeaders({ "x-forwar
 
 test("from the schedule to « Mes inscriptions », an activity never speaks of volunteering", async ({ page, browser }) => {
   const event = await createPublicEvent(browser, `Yoga du mardi ${Date.now()}`, [{ label: "Yoga doux", startTime: "18:00", endTime: "19:00" }, { label: "Yoga dynamique", startTime: "19:30", endTime: "20:30" }])
-  await setKind(event.eventId, "activite")
+  await makeActivity(browser, event.eventId)
 
   await page.goto(`/${event.slug}?org=default`)
   await expect(page.getByRole("link", { name: "Guide d'inscription" })).toBeVisible()

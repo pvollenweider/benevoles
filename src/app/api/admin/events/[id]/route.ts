@@ -23,7 +23,7 @@ import { frontDeskExpiryRealignment } from "@/lib/front-desk-access"
 import { cappedText } from "@/lib/text-limits-schema"
 import { showScheduleSchema } from "@/lib/show-schedule-schema"
 import { EVENT_LOCATION_MAX, EVENT_TITLE_MAX, MARKDOWN_TEXT_MAX } from "@/lib/text-limits"
-import { EVENT_PUBLIC_STATUSES } from "@/lib/statuses"
+import { EVENT_KINDS, EVENT_PUBLIC_STATUSES } from "@/lib/statuses"
 import { isPublishing, publishBlocker } from "@/lib/event-publish"
 import { dayContactSchema } from "@/lib/day-contact"
 import { cancelDeadlineSchema } from "@/lib/cancel-deadline-schema"
@@ -39,6 +39,8 @@ class EventDatesRefusal extends Error {
 
 const schema = z.object({
   title: cappedText(EVENT_TITLE_MAX, "Le titre").min(1).optional(),
+  /** « Bénévolat » or « Activité » (#2049): what only volunteering has is hidden, never erased. Logged. */
+  kind: z.enum(EVENT_KINDS).optional(),
   description: cappedText(MARKDOWN_TEXT_MAX, "La description").optional().nullable(),
   location: cappedText(EVENT_LOCATION_MAX, "Le lieu").optional().nullable(),
   startDate: civilDateSchema.optional(),
@@ -118,7 +120,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   const owned = await db.event.findFirst({
     where: { id },
-    select: { id: true, title: true, publicStatus: true, isListed: true, startDate: true, endDate: true, publicInstructions: true, remindersEnabled: true, requirePhone: true, requireEmailConfirmation: true, shiftRosterEnabled: true, publicShiftView: true, overlapsAllowed: true, cancelDeadlineDays: true, cancelDeadlineHours: true, registrationsOpen: true, registrationOpensAt: true, registrationClosesAt: true, openWeeksAhead: true, seriesReminderDefault: true, minimumAlertDays: true, teamNotesEnabled: true, replacementCallsEnabled: true, organization: { select: { timeZone: true, publicationApprovedAt: true } } },
+    select: { id: true, title: true, kind: true, publicStatus: true, isListed: true, startDate: true, endDate: true, publicInstructions: true, remindersEnabled: true, requirePhone: true, requireEmailConfirmation: true, shiftRosterEnabled: true, publicShiftView: true, overlapsAllowed: true, cancelDeadlineDays: true, cancelDeadlineHours: true, registrationsOpen: true, registrationOpensAt: true, registrationClosesAt: true, openWeeksAhead: true, seriesReminderDefault: true, minimumAlertDays: true, teamNotesEnabled: true, replacementCallsEnabled: true, organization: { select: { timeZone: true, publicationApprovedAt: true } } },
   })
   if (!owned) return notFoundResponse()
 
@@ -169,11 +171,11 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         }
         return updated
       })
-      : data.openWeeksAhead !== undefined
+      : data.openWeeksAhead !== undefined || data.kind !== undefined
         // The window (#1922), sent at all, is written under the workload's exclusive lock: a
         // sign-up running now judged the old one and commits first, the next one reads the new
         // one. Whether it changes is not judged on the value read before: a concurrent edit may
-        // have changed it since.
+        // have changed it since. The kind (#2049) turns the workload limits off and on: same lock.
         ? await db.$transaction(async (tx) => {
           await lockWorkloadExclusive(tx, id)
           return tx.event.update({ where: { id }, data: updateData })
@@ -184,6 +186,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     void _ownedOrg
     const eventChanges = diffFields(ownedFields, event, [
       "title",
+      "kind",
       "publicStatus",
       "startDate",
       "endDate",

@@ -22,6 +22,7 @@ export type NewEventData = {
   startDate: string
   endDate: string
   shiftRosterEnabled?: boolean
+  kind?: string
   showSchedule?: unknown[]
   [field: string]: unknown
 }
@@ -60,8 +61,8 @@ export async function createEventRecord(db: Db, organizationId: string, data: Ne
       ...workload,
       // « Qui est inscrit » (#1068): what the form sent, else the organisation's default for new events.
       shiftRosterEnabled: data.shiftRosterEnabled ?? org?.shiftRosterDefault ?? true,
-      // The kind (#2049): the organisation's default for new events.
-      kind: eventKindOf(org?.eventKindDefault),
+      // The kind (#2049): what the form sent, else the organisation's default for new events.
+      kind: eventKindOf(data.kind ?? org?.eventKindDefault),
       sectorsEnabled,
       shiftSwapsEnabled,
       slug,

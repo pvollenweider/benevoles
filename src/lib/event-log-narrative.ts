@@ -96,6 +96,7 @@ const FIELD_LABELS: Record<string, string> = {
   source: "origine",
   comment: "commentaire",
   title: "titre",
+  kind: "type d'événement",
   publicStatus: "statut de publication",
   startDate: "date de début",
   endDate: "date de fin",
