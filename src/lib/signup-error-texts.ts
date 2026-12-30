@@ -69,6 +69,8 @@ export function refusalSentences(r: SignupRefusalReason | undefined, t: SignupEr
     case "commentTooLong":
     case "tooYoung":
       return [signupProblemText(r, t)]
+    case "invalid":
+      return [t(`refusal.invalid.${r.field}`)]
     case "birthDate":
       return [t("refusal.birthDate", { shifts: r.shifts.map((s) => t("refusal.birthDateShift", { shift: s.label, age: String(s.minAge) })).join(", ") })]
     case "shiftFull":

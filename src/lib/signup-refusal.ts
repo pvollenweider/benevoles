@@ -14,6 +14,8 @@ import type { WorkloadRefusal } from "./workload-refusal"
 export type SignupRefusalReason =
   | { code: "duplicate" | "staleLink" | "busy" | "unreadable" | "charter" | "invalidShifts" | "notFound" | "tooMany" | "tooManyAddress" }
   | { code: "phone" }
+  /** A field the server cannot read, that the browser let through: « lea@exemple ». */
+  | { code: "invalid"; field: "email" | "birthDate" | "other" }
   | { code: "phoneTooLong" | "commentTooLong"; max: number }
   | { code: "window"; reason: Extract<RegistrationState, { open: false }>["reason"]; opensAt: string | null; timeZone: string }
   | { code: "shiftFull" | "shiftEnded" | "shiftStarted"; shift: string }

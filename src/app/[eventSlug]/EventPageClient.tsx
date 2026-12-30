@@ -925,6 +925,18 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
           setAnswerShiftErrors(new Map(ids.filter((id): id is string => typeof id === "string").map((id, i) => [id, (rows[i] ?? rows[0]).message])))
         }
       }
+      // A field only the server refuses (« lea@exemple » passes the browser's check): said under it,
+      // where the focus goes, like a field the browser refuses.
+      const refusal = (data as { refusal?: SignupRefusalReason }).refusal
+      const fieldId = refusal?.code !== "invalid" ? null : refusal.field === "email" ? "reg-email" : refusal.field === "birthDate" ? "reg-birthdate" : null
+      const field = fieldId && document.getElementById(fieldId)
+      const fieldText = field && refusalSentences(refusal, tErrors, t, tWorkload)?.[0]
+      if (field && fieldText) {
+        setNativeError({ field: field.id, message: fieldText })
+        setRefusedField(field.id)
+        requestAnimationFrame(() => field.focus())
+        return
+      }
       // Errors never carry a management token (#285): the owner gets it by email instead.
       setFailure(describeSignupFailure({ status: res.status, body: data }, tErrors, t, tWorkload))
       // The server refused the convention (#569): back to the checkbox, the alert is still announced.

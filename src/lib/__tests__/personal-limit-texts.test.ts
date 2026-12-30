@@ -11,7 +11,7 @@ import { PERSONAL_FIELDS } from "../workload-policy"
 const t = createTranslator({ locale: "fr", messages: messagesFor("fr"), namespace: "myPage.limits" }) as unknown as Parameters<typeof limitProblemText>[1]
 const EVENT = { maxContinuousMinutes: 360, minBreakMinutes: 30, maxDailyMinutes: 600, minRestMinutes: 600, maxEventMinutes: 2400 }
 
-// #648: the volunteer's page says each problem itself, in the server's very words.
+// #648: the volunteer's page says each problem itself, in the server's words (which speak to an organiser, « vous »).
 describe("limitProblemText", () => {
   it("reads as the server's sentence for every problem of a typed limit", () => {
     const typed: Record<string, unknown>[] = [{}, { reason: "x" }, { maxContinuousMinutes: 300, maxDailyMinutes: 240 }]
@@ -22,7 +22,7 @@ describe("limitProblemText", () => {
       if (checked.ok) throw new Error(`accepted: ${JSON.stringify(value)}`)
       for (const p of checked.problems) {
         codes.add(p.reason!.code)
-        expect(limitProblemText(p.reason, t)).toBe(p.message)
+        expect(limitProblemText(p.reason, t)).toBe(p.reason!.code === "none" ? p.message.replace("Indiquez", "Indique") : p.message)
       }
     }
     expect([...codes].sort()).toEqual(["continuousOverDaily", "looser", "none", "range", "unknown"])

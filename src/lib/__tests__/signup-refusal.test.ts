@@ -6,7 +6,7 @@ import { roleLimitMessage } from "../role-limit"
 import { refusalSentences } from "../signup-error-texts"
 import {
   answersRefusal, busySignupRefusal, duplicateSignupRefusal, fullShift, minimumAgeRefusal, notOpenYetRefusal, overlapWithExisting, pastShiftRefusal,
-  registrationWindowRefusal, requiredPhoneRefusal, reservedRoleRefusal, selectionOverlapRefusal, staleLinkRefusal, type SignupRefusal,
+  registrationWindowRefusal, requiredPhoneRefusal, reservedRoleRefusal, selectionOverlapRefusal, staleLinkRefusal, unreadableFieldRefusal, type SignupRefusal,
 } from "../signup-eligibility"
 import { shiftShareStartedRefusal } from "../shift-share-links"
 import { orgTimeZone } from "../time-zone"
@@ -43,6 +43,9 @@ describe("the page says what the server refused", () => {
     ["birth date missing", () => minimumAgeRefusal([shift(), shift({ label: "Bar", minAge: 16 })], undefined)],
     ["too young", () => minimumAgeRefusal([shift()], "2020-01-01")],
     ["duplicate", duplicateSignupRefusal], ["replaced link", staleLinkRefusal], ["busy", busySignupRefusal],
+    ["email the browser let through", () => unreadableFieldRefusal([["phone"], ["email"]])],
+    ["birth date", () => unreadableFieldRefusal([["birthDate"]])],
+    ["another field", () => unreadableFieldRefusal([["shiftIds", 0]])],
     ["refused answers", () => answersRefusal(checkAnswers([{ id: "a", label: LABEL, type: "text", options: [], required: true }, { id: "b", label: "Âge", type: "number", options: [], required: false }], { b: "1,5" }))],
   ]
   it.each(cases)("%s", async (_, refuse) => {

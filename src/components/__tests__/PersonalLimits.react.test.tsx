@@ -86,7 +86,7 @@ describe("MyWorkloadLimits", () => {
     fetchMock.mockResolvedValueOnce(ok({ error: "Ces limites ne sont pas respectées.", facts: [{ kind: "finding", policy: { timeZone: "Europe/Zurich" }, finding: { rule: "daily", serviceDay: "2026-07-04", start: null, end: null, minutes: 360, limit: 300, shiftIds: [], scope: "personal" } }] }, 409))
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer mes limites" }))
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Ces limites ne sont pas respectées par le programme actuel : rien n'a été enregistré."))
-    expect(within(screen.getByRole("alert")).getByRole("listitem")).toHaveTextContent("Journée de service du samedi 4 juillet : 6 h de missions. La limite personnelle de cette personne est de 5 h par journée de service.")
+    expect(within(screen.getByRole("alert")).getByRole("listitem")).toHaveTextContent("Journée de service du samedi 4 juillet : 6 h de missions. Ta limite personnelle est de 5 h par journée de service.")
     expect(screen.getByRole("status")).toBeEmptyDOMElement()
   })
 

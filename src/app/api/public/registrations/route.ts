@@ -32,7 +32,7 @@ import { linkTargetInclude } from "@/lib/personal-link-send"
 import { sendNotification } from "@/lib/notifications"
 import { linkToken, registrationToken } from "@/lib/token-vault"
 import type { SignupRefusalReason } from "@/lib/signup-refusal"
-import { tooManyRequestsResponse, validationError } from "@/lib/api-error"
+import { tooManyRequestsResponse } from "@/lib/api-error"
 import { checkAnswers, consistentAdditions, planAnswerWrites } from "@/lib/event-questions"
 import { askedQuestions } from "@/lib/question-scope"
 import { reservedRoles } from "@/lib/role-reservation"
@@ -53,6 +53,7 @@ import {
   duplicateSignupRefusal,
   staleLinkRefusal,
   busySignupRefusal,
+  unreadableFieldRefusal,
   type SignupRefusal,
 } from "@/lib/signup-eligibility"
 import { RoleLimitError, roleLimitMessage } from "@/lib/role-limit"
@@ -807,7 +808,8 @@ async function prepareSignupPreflight(req: Request): Promise<SignupPreflightResu
   if (tooLong) return NextResponse.json({ error: tooLong.message, field: tooLong.field, refusal: tooLongProblem(tooLong.field) satisfies SignupRefusalReason }, { status: 400 })
   const parsed = schema.safeParse(body)
   if (!parsed.success) {
-    return validationError(parsed.error)
+    const { status, body: refused } = unreadableFieldRefusal(parsed.error.issues.map((i) => i.path))
+    return NextResponse.json({ ...refused, details: parsed.error.flatten() }, { status })
   }
 
   const { eventId, shiftIds, email, phone, birthDate, inviteToken } = parsed.data
