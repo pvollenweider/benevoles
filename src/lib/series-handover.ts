@@ -157,6 +157,14 @@ export const HANDOVER_REFUSAL_TEXT: Record<HandoverRefusal, string> = {
   absent: "Tu as déclaré une absence à l'une de ces dates. Raccourcis-la depuis ta page personnelle si tu peux finalement venir.",
 }
 
+/** The reasons an activity says with its own words (#2049). */
+export const HANDOVER_REFUSAL_ACTIVITY_TEXT: Partial<Record<HandoverRefusal, string>> = {
+  role_limit: "Tu as déjà atteint le nombre de créneaux permis pour cette activité.",
+  minimum_age: "Cette activité a un âge minimum, que tu n'as pas encore d'après ta date de naissance.",
+  reserved: "Cette activité est réservée à d'autres personnes.",
+  assigned_only: "Cette activité est attribuée directement, sans inscription en ligne.",
+}
+
 /** Refusals of a proposal, for the holder (tu). Never about whether the address is a member's. */
 export const HANDOVER_PROPOSE_ERRORS = {
   invalid_email: "Cette adresse email n'est pas valide.",

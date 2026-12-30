@@ -22,6 +22,7 @@
  * or an organiser must decide first: what the person reads is exactly what would happen.
  */
 
+import { eventKindOf, type EventKind } from "@/lib/event-kind"
 import type { Prisma } from "@/generated/prisma/client"
 import { prisma } from "@/lib/prisma"
 import { generateToken } from "@/lib/utils"
@@ -537,6 +538,8 @@ export type HandoverOffer =
       kind: "offer"
       holderName: string
       eventTitle: string
+      /** Which refusal texts the page says (#2049). */
+      eventKind: EventKind
       organizationName: string
       roleName: string
       startTime: string
@@ -563,7 +566,7 @@ export async function loadHandoverOffer(input: { token: string; now: Date }): Pr
     select: {
       ...LOADED_SELECT,
       holder: { select: { firstName: true, lastName: true } },
-      event: { select: { ...EVENT_SELECT, title: true, organization: { select: { ...EVENT_SELECT.organization.select, name: true } } } },
+      event: { select: { ...EVENT_SELECT, title: true, kind: true, organization: { select: { ...EVENT_SELECT.organization.select, name: true } } } },
     },
   })
   if (!h || handoversClosed(h.event)) return { kind: "gone" }
@@ -587,6 +590,7 @@ export async function loadHandoverOffer(input: { token: string; now: Date }): Pr
     kind: "offer",
     holderName: `${h.holder.firstName} ${h.holder.lastName}`.trim(),
     eventTitle: h.event.title,
+    eventKind: eventKindOf(h.event.kind),
     organizationName: org.name,
     roleName: first.roleName,
     startTime: first.startTime,

@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import Link from "next/link"
 import { useParams } from "next/navigation"
+import type { EventKind } from "@/lib/event-kind"
 import OrgPageFooter from "@/components/OrgPageFooter"
 import ModalShell from "@/components/admin/ModalShell"
 import SignupQuestions, { type Answers } from "@/components/public/SignupQuestions"
@@ -25,6 +26,7 @@ type Offer = {
   kind: "offer"
   holderName: string
   eventTitle: string
+  eventKind: EventKind
   organizationName: string
   roleName: string
   startTime: string
@@ -425,7 +427,7 @@ export default function HandoverPage() {
             {/* The outcome, always in the page so an alert placed in it is read. */}
             <div data-handover-result={result?.kind ?? "none"}>
               <div role="alert">
-                {result?.kind === "refused" && <p className="text-sm text-red-800 font-medium">{refusalText(result.reason)}</p>}
+                {result?.kind === "refused" && <p className="text-sm text-red-800 font-medium">{refusalText(result.reason, offer?.eventKind)}</p>}
                 {failure?.at === "answer" && <p className="text-sm text-red-800 font-medium">{failure.text}</p>}
               </div>
               {result?.kind === "errors" && result.errors.length > 0 && (

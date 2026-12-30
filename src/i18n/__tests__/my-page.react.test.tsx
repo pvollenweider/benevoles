@@ -18,6 +18,7 @@ import type { AppLocale } from "../locales"
 import { textsOutsideCatalogue } from "../outside-catalogue"
 import { textsIn } from "../testing"
 
+vi.mock("@/lib/event-kind-server", () => ({ kindOfPersonalLink: async () => "benevolat" }))
 vi.mock("next-intl/server", async () => (await import("../testing")).frenchServer)
 
 // The personal links, « Mes disponibilités », « Mes limites » and the tasks on the personal page (#648).
@@ -160,7 +161,7 @@ describe("in another language", () => {
 
 it("the personal page's layout gives them their texts", async () => {
   vi.stubGlobal("fetch", vi.fn(async (url: string) => new Response(JSON.stringify(url === "/api/tasks" ? myTasks : myLimits))))
-  const { container } = render(await MyRegistrationsLayout({ children: <>{panel(null)}{all}{availability}{limits}{tasks}</> }))
+  const { container } = render(await MyRegistrationsLayout({ params: Promise.resolve({ token: "t".repeat(16) }), children: <>{panel(null)}{all}{availability}{limits}{tasks}</> }))
   for (const name of ["Ton lien personnel", "Retrouver toutes mes inscriptions", "Mes disponibilités", "Mes limites", "Tâches de mes créneaux"]) expect(await screen.findByRole("heading", { name })).toBeInTheDocument()
   expect(container.innerHTML).not.toMatch(/myPage\./)
 })

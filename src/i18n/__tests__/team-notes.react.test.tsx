@@ -14,6 +14,7 @@ import type { AppLocale } from "../locales"
 import { textsOutsideCatalogue } from "../outside-catalogue"
 import { textsIn, textsOf } from "../testing"
 
+vi.mock("@/lib/event-kind-server", () => ({ kindOfPersonalLink: async () => "benevolat" }))
 vi.mock("next-intl/server", async () => (await import("../testing")).frenchServer)
 
 // « Les mots de l'équipe » on the personal page (#648).
@@ -81,6 +82,6 @@ it("the card and the server refuse a note with the same words", () => {
 
 it("the personal page's layout gives the card its texts", async () => {
   answers(page("Marc"))
-  render(await MyRegistrationsLayout({ children: card }))
+  render(await MyRegistrationsLayout({ params: Promise.resolve({ token: "t".repeat(16) }), children: card }))
   expect(await screen.findByRole("heading", { name: "Les mots de l'équipe" })).toBeInTheDocument()
 })

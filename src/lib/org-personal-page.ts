@@ -16,6 +16,7 @@
  */
 
 import { selfCancelState, shiftStartsAt, type CancelDeadlineSetting, type SelfCancelReason } from "./cancel-deadline"
+import { eventKindOf, type EventKind } from "./event-kind"
 import { LIVE_STATUSES } from "./registration-capacity"
 import type { CalendarFeedUrls } from "./calendar-card-copy"
 import { todayInZone, type AbsenceView } from "./volunteer-absence"
@@ -57,6 +58,7 @@ export type OrgPageEventInput = {
   title: string
   slug: string
   publicStatus: string
+  kind?: string
   cancelDeadlineDays: number | null
   cancelDeadlineHours: number | null
 }
@@ -96,12 +98,13 @@ export type OrgPageRegistration = {
   /** A place held outside volunteering (#1929): said to the person, who can report a mistake. */
   outsideVolunteering: boolean
   shift: OrgPageShift
-  event: { id: string; title: string; slug: string; publicStatus: string }
+  event: { id: string; title: string; slug: string; publicStatus: string; kind: EventKind }
 }
 
 export type OrgPageData = {
   volunteer: { firstName: string; lastName: string; email: string | null }
-  organization: { name: string; slug: string }
+  /** `kind`: the one its new events start with, for the texts of the page itself (#2049). */
+  organization: { name: string; slug: string; kind: EventKind }
   timeZone: string
   /** Id of the first upcoming confirmed registration, highlighted above the list. */
   nextId: string | null
@@ -126,7 +129,7 @@ export type OrgCalendarFeed = CalendarFeedUrls & { download: string }
 
 export type OrgPageBuildInput = {
   volunteer: { firstName: string; lastName: string; email: string | null }
-  organization: { name: string; slug: string; timeZone: string | null }
+  organization: { name: string; slug: string; timeZone: string | null; eventKindDefault?: string }
   registrations: OrgPageRegistrationInput[]
   now: Date
   timeZone: string
@@ -191,13 +194,13 @@ export function buildOrgPageData(input: OrgPageBuildInput): OrgPageData {
         startTime: r.shift.startTime,
         endTime: r.shift.endTime,
       },
-      event: { id: r.event.id, title: r.event.title, slug: r.event.slug, publicStatus: r.event.publicStatus },
+      event: { id: r.event.id, title: r.event.title, slug: r.event.slug, publicStatus: r.event.publicStatus, kind: eventKindOf(r.event.kind) },
     }
   })
 
   return {
     volunteer: input.volunteer,
-    organization: { name: input.organization.name, slug: input.organization.slug },
+    organization: { name: input.organization.name, slug: input.organization.slug, kind: eventKindOf(input.organization.eventKindDefault) },
     timeZone,
     nextId: registrations.find((r) => r.status === "active")?.id ?? null,
     registrations,

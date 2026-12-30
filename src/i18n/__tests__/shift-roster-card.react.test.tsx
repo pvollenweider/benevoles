@@ -14,6 +14,7 @@ import type { AppLocale } from "../locales"
 import { textsOutsideCatalogue } from "../outside-catalogue"
 import { textsIn } from "../testing"
 
+vi.mock("@/lib/event-kind-server", () => ({ kindOfPersonalLink: async () => "benevolat" }))
 vi.mock("next-intl/server", async () => (await import("../testing")).frenchServer)
 
 // « Qui est inscrit » on the personal page (#648).
@@ -74,7 +75,7 @@ describe("« Qui est inscrit » in another language", () => {
 })
 
 it("the personal page's layout gives the card its texts", async () => {
-  const { container } = render(await MyRegistrationsLayout({ children: card("visible") }))
+  const { container } = render(await MyRegistrationsLayout({ params: Promise.resolve({ token: "t".repeat(16) }), children: card("visible") }))
   expect(screen.getByRole("heading", { name: "Qui est inscrit" })).toBeInTheDocument()
   expect(container).toHaveTextContent("et 2 autres bénévoles")
   expect(container.innerHTML).not.toMatch(/shiftRoster\.|signupFields\./)

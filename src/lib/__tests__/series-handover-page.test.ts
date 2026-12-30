@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest"
 import {
   datesHeading, datesWithChanges, documentTitleFor, droppedSentence, keptSentence, previewSentences, refusalText, refuseQuestion, slotLine,
 } from "../series-handover-page"
+import { HANDOVER_REFUSAL_TEXT } from "../series-handover"
 
 // The words of the handover page (#1923, lot 5d-3b).
 
@@ -45,6 +46,11 @@ describe("series handover page words", () => {
 
   it("falls back to a neutral refusal for an unknown reason, and titles each state", () => {
     expect(refusalText("nope" as never)).toBe("Cette proposition n'est plus possible.")
+    // An activity (#2049) has no « poste »; its other reasons are the usual ones.
+    expect(refusalText("reserved")).toBe("Ce poste est réservé à d'autres personnes.")
+    expect(refusalText("reserved", "activite")).toBe("Cette activité est réservée à d'autres personnes.")
+    for (const reason of Object.keys(HANDOVER_REFUSAL_TEXT) as (keyof typeof HANDOVER_REFUSAL_TEXT)[]) expect(refusalText(reason, "activite")).not.toMatch(/poste|mission|bénévole/)
+    expect(refusalText("overlap", "activite")).toBe(refusalText("overlap"))
     expect(documentTitleFor("offer", "Thomas Weber")).toBe("Proposition de Thomas Weber")
     expect(documentTitleFor("gone")).toBe("Cette proposition est terminée")
   })

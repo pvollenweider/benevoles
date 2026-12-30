@@ -3,7 +3,9 @@ import { headers } from "next/headers"
 import { notFound, redirect } from "next/navigation"
 import { cache } from "react"
 import { NextIntlClientProvider } from "next-intl"
-import { getLocale, getMessages } from "next-intl/server"
+import { getLocale } from "next-intl/server"
+import { eventMessages } from "@/i18n/event-messages"
+import { eventKindOf } from "@/lib/event-kind"
 import { prisma } from "@/lib/prisma"
 import { resolveOrgSlug } from "@/lib/resolve-org"
 import { eventPageMetadata } from "@/lib/event-share"
@@ -118,7 +120,7 @@ export default async function EventPage({ params, searchParams }: {
     : { kind: "none" }
 
   const footerSite = orgPageFooterSite()
-  const { common, eventPage, eventSchedule, footer, linkRequest, rhythm, shiftInfo, signupErrors, signupFields, signupForm, withdrawal, workload } = await getMessages()
+  const { common, eventPage, eventSchedule, footer, linkRequest, rhythm, shiftInfo, signupErrors, signupFields, signupForm, withdrawal, workload } = await eventMessages(eventKindOf(event.kind))
   return (
     <NextIntlClientProvider locale={await getLocale()} messages={{ common, eventPage, eventSchedule, footer, linkRequest, rhythm, shiftInfo, signupErrors, signupFields, signupForm, withdrawal, workload }}>
       <EventPageClient

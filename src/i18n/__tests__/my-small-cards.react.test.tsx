@@ -16,6 +16,7 @@ import { textsOutsideCatalogue } from "../outside-catalogue"
 import { textsIn } from "../testing"
 import MyRegistrationsLayout from "@/app/my/[token]/layout"
 
+vi.mock("@/lib/event-kind-server", () => ({ kindOfPersonalLink: async () => "benevolat" }))
 vi.mock("next-intl/server", async () => (await import("../testing")).frenchServer)
 
 // « Pauses et charge » and « Dépanner l'équipe » on the personal page (#648).
@@ -54,7 +55,7 @@ describe("« Dépanner l'équipe »", () => {
 
 it("the page's layout gives both cards their texts", async () => {
   vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ available: true, joined: false }))))
-  render(await MyRegistrationsLayout({ children: <><MyWorkloadCard facts={facts} contactEmail={null} /><ReplacementPoolCard token={"t".repeat(16)} /></> }))
+  render(await MyRegistrationsLayout({ params: Promise.resolve({ token: "t".repeat(16) }), children: <><MyWorkloadCard facts={facts} contactEmail={null} /><ReplacementPoolCard token={"t".repeat(16)} /></> }))
   expect(await screen.findByRole("heading", { name: "Dépanner l'équipe" })).toBeInTheDocument()
   expect(screen.getByRole("heading", { name: "Pauses et charge" })).toBeInTheDocument()
 })

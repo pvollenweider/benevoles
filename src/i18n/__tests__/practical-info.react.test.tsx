@@ -16,6 +16,7 @@ import type { AppLocale } from "../locales"
 import { textsOutsideCatalogue } from "../outside-catalogue"
 import { textsIn } from "../testing"
 
+vi.mock("@/lib/event-kind-server", () => ({ kindOfPersonalLink: async () => "benevolat" }))
 vi.mock("next-intl/server", async () => (await import("../testing")).frenchServer)
 
 // « Avant ta mission » and the practical info of a shift (#648).
@@ -54,7 +55,7 @@ describe("the practical info of a shift", () => {
   })
 
   it("the personal page's layout gives their texts", async () => {
-    render(await MyRegistrationsLayout({ children: brief(full) }))
+    render(await MyRegistrationsLayout({ params: Promise.resolve({ token: "t".repeat(16) }), children: brief(full) }))
     expect(screen.getByRole("heading", { name: "Avant ta mission" })).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "079 111 11 11, appeler Coordination" })).toBeInTheDocument()
     expect(screen.getByRole("link", { name: /^Voir sur la carte ?, Entrée B \(OpenStreetMap, ouvre dans un nouvel onglet\)$/ })).toBeInTheDocument()

@@ -8,7 +8,8 @@
 
 import { clockTime } from "@/lib/gantt-utils"
 import { absenceDay } from "@/lib/volunteer-absence-copy"
-import { HANDOVER_REFUSAL_TEXT, type HandoverRefusal } from "@/lib/series-handover"
+import type { EventKind } from "@/lib/event-kind"
+import { HANDOVER_REFUSAL_ACTIVITY_TEXT, HANDOVER_REFUSAL_TEXT, type HandoverRefusal } from "@/lib/series-handover"
 import { compareCodeUnits } from "@/lib/sort-order"
 
 export type HandoverPageState = "loading" | "offer" | "waiting" | "applied" | "refused_by_you" | "gone" | "too_many" | "offline"
@@ -111,8 +112,8 @@ export function previewSentences(p: { count: number; holderName: string; needsAp
   return out
 }
 
-export function refusalText(reason: HandoverRefusal): string {
-  return HANDOVER_REFUSAL_TEXT[reason] ?? HANDOVER_REFUSAL_TEXT.member_gone
+export function refusalText(reason: HandoverRefusal, kind: EventKind = "benevolat"): string {
+  return (kind === "activite" ? HANDOVER_REFUSAL_ACTIVITY_TEXT[reason] : undefined) ?? HANDOVER_REFUSAL_TEXT[reason] ?? HANDOVER_REFUSAL_TEXT.member_gone
 }
 
 /** The dates after a change: each marked when it is new or no longer passes (never color alone). */
