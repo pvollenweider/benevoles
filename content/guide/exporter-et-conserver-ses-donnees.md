@@ -28,6 +28,16 @@ Les fichiers CSV s'ouvrent tels quels dans Excel ou LibreOffice (UTF-8, point-vi
 
 ## Durées de conservation
 
+En bref :
+
+- **Votre espace est actif** : vos membres, vos événements et leurs inscriptions restent.
+- **Un événement est terminé depuis plus de 3 ans** : le nom, l'adresse email et le téléphone des bénévoles disparaissent de ses inscriptions, si l'opérateur du service applique cette règle.
+- **Vous supprimez un événement, ou vous effacez les données d'un membre** : c'est effacé tout de suite.
+- **Vous faites désactiver votre espace** : tout est effacé 30 jours plus tard.
+- **Les sauvegardes** : une donnée effacée peut y rester jusqu'à 90 jours.
+
+Le tableau donne le détail, donnée par donnée.
+
 <!-- retention:start (généré depuis src/lib/retention.ts, npm run retention:docs) -->
 | Données | Conservation |
 |---|---|

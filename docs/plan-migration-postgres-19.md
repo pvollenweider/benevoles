@@ -1,6 +1,6 @@
 # Plan : passer PostgreSQL de 16 à 19
 
-État : **la production est en PostgreSQL 19 depuis le 2026-12-23** (étapes 1 à 4, #1956). Restent la suppression du serveur 16 après 90 jours (étape 4.10) et l'auto-hébergement (étape 5). Déclencheur : les PR Dependabot #1936 (Compose) et #1937 (`k8s/postgres.yaml`), qui ne changent que l'étiquette de l'image. Elles ne doivent pas être fusionnées. Plan relu par Codex le 2026-12-22 ; ses 11 remarques sont intégrées.
+État : **la production est en PostgreSQL 19 depuis le 2026-12-23** (étapes 1 à 4, #1956). L'auto-hébergement (étape 5) est passé en 19 avec la version 3.0.0 du 2026-12-25 : la procédure à suivre est [Passer une installation existante à PostgreSQL 19](migrer-vers-postgresql-19.md). Restent la suppression du serveur 16 de production après 90 jours (étape 4.10) et les fichiers Compose de développement, d'E2E et de vidéo, encore en 16. Déclencheur : les PR Dependabot #1936 (Compose) et #1937 (`k8s/postgres.yaml`), qui ne changent que l'étiquette de l'image. Elles ne doivent pas être fusionnées. Plan relu par Codex le 2026-12-22 ; ses 11 remarques sont intégrées.
 
 ## Pourquoi on ne change pas seulement l'image
 

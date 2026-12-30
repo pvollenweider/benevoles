@@ -1,5 +1,7 @@
 # Plan technique : activités régulières
 
+État au 2026-12-30 : **les lots 0 à 5 sont livrés** dans la version 3.0.0 du 2026-12-25. Ce document garde les choix de modèle et leurs raisons ; le fonctionnement actuel est décrit dans [`fonctionnalites.md`](fonctionnalites.md). Restent ouverts, dans l'epic #1916, la qualification par créneau (#1925) et l'astreinte (#1926).
+
 Plan d'ensemble de l'epic #1916, pour que les tickets s'emboîtent au lieu de s'empiler. Le cadre produit est dans [`types-d-activite.md`](types-d-activite.md). Ce document fixe les choix de modèle et l'ordre des lots ; chaque lot reste une PR relue et testée.
 
 ## Branche d'intégration
