@@ -12,6 +12,7 @@
   "event": {
     "help": "Aide",
     "guide": "Guide bénévole",
+    "guidePage": "benevole",
     "organisers": "Espace organisateur",
     "legal": "Informations légales",
     "poweredBy": "Propulsé par {name}",

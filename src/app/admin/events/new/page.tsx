@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation"
 import EventForm from "@/components/admin/EventForm"
 import { getOrgContext } from "@/lib/auth-guard"
+import { eventKindOf } from "@/lib/event-kind"
 import { orgTimeZone } from "@/lib/time-zone"
 import EventTemplatePicker from "@/components/admin/EventTemplatePicker"
 import WizardSteps from "@/components/admin/WizardSteps"
@@ -14,7 +15,7 @@ export default async function NewEventPage() {
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   // The registration window is typed in the organisation's time zone, as on the edit page.
-  const org = await ctx.db.organization.findUnique({ where: { id: ctx.organizationId }, select: { timeZone: true, shiftRosterDefault: true } })
+  const org = await ctx.db.organization.findUnique({ where: { id: ctx.organizationId }, select: { timeZone: true, shiftRosterDefault: true, eventKindDefault: true } })
   return (
     <div className="max-w-2xl space-y-6">
       <WizardSteps current={1} eventId={null} />
@@ -23,7 +24,7 @@ export default async function NewEventPage() {
         <HelpLink route="/admin/events/new" />
       </div>
       <EventTemplatePicker>
-        <EventForm createdHref={wizardHrefs("{id}")[2]} timeZone={orgTimeZone(org)} initialData={{ shiftRosterEnabled: org?.shiftRosterDefault ?? true }} />
+        <EventForm createdHref={wizardHrefs("{id}")[2]} timeZone={orgTimeZone(org)} initialData={{ kind: eventKindOf(org?.eventKindDefault), shiftRosterEnabled: org?.shiftRosterDefault ?? true }} />
       </EventTemplatePicker>
     </div>
   )

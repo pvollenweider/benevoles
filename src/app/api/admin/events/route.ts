@@ -5,6 +5,7 @@ import { MINIMUM_ALERT_MAX_DAYS, MINIMUM_ALERT_MIN_DAYS } from "@/lib/minimum-al
 import { SERIES_REMINDER_CHOICES } from "@/lib/series-reminders"
 import { OPEN_WEEKS_MAX, OPEN_WEEKS_MIN } from "@/lib/registration-window"
 import { NextResponse } from "next/server"
+import { EVENT_KINDS } from "@/lib/statuses"
 import { civilDateSchema, DATE_ORDER_ERROR, isOrderedPeriod } from "@/lib/civil-date"
 import { COORDINATE_PAIR_ERROR, isCoordinatePair } from "@/lib/map-link"
 import { ACCENT_KEYS } from "@/lib/event-accent"
@@ -29,6 +30,8 @@ const schema = z.object({
   publicInstructions: cappedText(MARKDOWN_TEXT_MAX, "Les informations pratiques").optional(),
   confirmationMessage: cappedText(MARKDOWN_TEXT_MAX, "Le message de confirmation").optional(),
   showSchedule: showScheduleSchema.optional(),
+  /** « Bénévolat » or « Activité » (#2049); the organisation's default when absent. */
+  kind: z.enum(EVENT_KINDS).optional(),
   requirePhone: z.boolean().optional(),
   requireEmailConfirmation: z.boolean().optional(),
   shiftRosterEnabled: z.boolean().optional(),

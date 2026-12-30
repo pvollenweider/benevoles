@@ -2,7 +2,7 @@
 roles: [admin]
 group: organisation
 order: 40
-summary: Nom, adresse, logo, titre public, « bénévole » ou « membre », fuseau horaire et taux horaire du bénévolat.
+summary: Nom, adresse, logo, titre public, « bénévole » ou « membre », type d'événement, fuseau horaire et taux horaire du bénévolat.
 related: [convention-des-benevoles, equipe-d-organisation, premiers-pas]
 legacy: [admin#nom-et-adresse-de-l-organisation, admin#logo-de-l-organisation, admin#titre-de-la-page-publique, admin#fuseau-horaire]
 aliases: []
@@ -47,6 +47,12 @@ Section **Bénévoles ou membres**. Choisissez comment appeler les personnes qui
 - **Ce qui change** : les pages que ces personnes voient (inscription, « Mes inscriptions », page publique de l'organisation), leurs emails et l'aperçu de vos liens partagés. Si vous n'avez pas choisi de titre pour la page publique, il devient « Nos événements ».
 - **Ce qui ne change pas** : vos écrans, les guides, les PDF et l'attestation d'heures, qui gardent « bénévole », et le nom de la convention des bénévoles. Les textes que vous avez écrits (descriptions, pages, messages) restent tels quels, tout comme les emails déjà préparés.
 - **Sur votre site** : si vous y avez intégré l'inscription, le code déjà collé garde son ancien titre, lu par les lecteurs d'écran. Copiez à nouveau le code depuis **Liens à partager** pour le mettre à jour.
+
+## Type d'événement
+
+Section **Type d'événement**. **Bénévolat** (par défaut) ou **Activité**, pour des cours, des ateliers ou des sorties : ce choix donne le type de départ de vos nouveaux événements. Choisissez, puis **Enregistrer**. Les événements existants gardent leur type, qui se change dans les paramètres de chacun (voir [Organiser des cours ou des ateliers](organiser-des-cours-ou-des-ateliers.md)).
+
+La page publique de votre organisation suit aussi ce choix : avec **Activité**, son titre par défaut devient « Nos activités ».
 
 ## Fuseau horaire
 

@@ -9,6 +9,7 @@
  *
  * Only display: the stored log and its CSV/JSON exports keep the raw values.
  */
+import type { EventKind } from "./event-kind"
 import type { SwapEndReason } from "./shift-swaps"
 import type { EventPublicStatus, RegistrationSource, RegistrationStatus, ShiftStatus } from "./statuses"
 
@@ -41,6 +42,12 @@ export const EVENT_PUBLIC_STATUS_LOG_LABELS: Record<EventPublicStatus, string> =
   draft: "brouillon",
   published: "publié",
   archived: "archivé",
+}
+
+/** The kind of an event (#2049), « type d'événement : bénévolat → activité ». */
+export const EVENT_KIND_LOG_LABELS: Record<EventKind, string> = {
+  benevolat: "bénévolat",
+  activite: "activité",
 }
 
 /** The default view of the shifts on an event's public page (#1407). */
@@ -127,6 +134,8 @@ function lookup(map: Record<string, string>, value: string): string | undefined 
 export function logValueLabel(field: string, value: unknown, entityType?: string): string | undefined {
   if (typeof value !== "string") return undefined
   switch (field) {
+    case "kind":
+      return lookup(EVENT_KIND_LOG_LABELS, value)
     case "status":
       if (entityType === "Shift") return lookup(SHIFT_STATUS_LOG_LABELS, value)
       if (entityType === "Registration") return lookup(REGISTRATION_STATUS_LOG_LABELS, value)

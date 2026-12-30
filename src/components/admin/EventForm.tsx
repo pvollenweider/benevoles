@@ -27,11 +27,16 @@ import { SERIES_REMINDER_CHOICES, type SeriesReminderChoice } from "@/lib/series
 import { MINIMUM_ALERT_CHOICES, minimumAlertDaysFrom, minimumAlertValue } from "@/lib/minimum-alert"
 import { REPLACEMENT_SETTING_HINT, REPLACEMENT_SETTING_LABEL } from "@/lib/replacement-send"
 import { TEAM_NOTES_SETTING_HINT, TEAM_NOTES_SETTING_LABEL } from "@/lib/team-notes-copy"
+import EventKindRadios from "@/components/admin/EventKindRadios"
+import { EVENT_KIND_TITLE } from "@/lib/event-kind-copy"
+import type { EventKind } from "@/lib/event-kind"
 import { SERIES_DEFAULT_HINT, seriesDefaultEveWarning } from "@/lib/registration-series-copy"
 
 type Show = { name: string; date: string; startTime: string; endTime: string }
 
 type EventFormData = {
+  /** « Bénévolat » or « Activité » (#2049): chosen here at the creation, then in its own card. */
+  kind?: EventKind
   title: string
   description: string
   location: string
@@ -446,6 +451,10 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
           <label htmlFor="event-title" className="block text-sm font-medium text-gray-700 mb-1">Titre<RequiredMark /></label>
           <input id="event-title" type="text" required maxLength={EVENT_TITLE_MAX} value={form.title} onChange={(e) => set("title", e.target.value)} className={inputCls} />
         </div>
+
+        {!isEdit && (
+          <EventKindRadios id="event-kind" legend={EVENT_KIND_TITLE} value={form.kind ?? "benevolat"} onChange={(kind) => setForm((f) => ({ ...f, kind }))} />
+        )}
 
         <div>
           <label htmlFor="event-description" className="block text-sm font-medium text-gray-700 mb-1">Description</label>

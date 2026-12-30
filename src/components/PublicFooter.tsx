@@ -108,7 +108,8 @@ function footerEventColumns(apexBase: string | null, hosted: boolean, texts: Foo
     id: "help",
     title: texts.event.help,
     links: [
-      { href: "/doc/benevole", label: texts.event.guide },
+      // `guidePage` is a page of the documentation, not a text: an activity (#2049) has its own guide.
+      { href: `/doc/${texts.event.guidePage}`, label: texts.event.guide },
       { href: "/admin/login", label: texts.event.organisers },
     ],
   }
