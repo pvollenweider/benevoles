@@ -70,6 +70,10 @@ export const REMINDER_OCCURRENCE_STATUSES = ["pending", "queued", "sent", "cance
 export const REGISTRANT_WORDS = ["benevole", "membre"] as const
 export type RegistrantWord = (typeof REGISTRANT_WORDS)[number]
 
+/** What an event is (#2049): src/lib/event-kind.ts. */
+export const EVENT_KINDS = ["benevolat", "activite"] as const
+export type EventKind = (typeof EVENT_KINDS)[number]
+
 /** Reminders of series dates (#1933), src/lib/series-reminders.ts. */
 export const SERIES_REMINDER_MODES = ["none", "eve", "monthly"] as const
 /** Handover of a series (#1923, lot 5d), src/lib/series-handover.ts. */
@@ -77,6 +81,8 @@ export const SERIES_HANDOVER_STATUSES = ["open", "approval", "applied", "withdra
 
 export const CHECKED_COLUMNS = {
   "Organization.registrantWord": REGISTRANT_WORDS,
+  "Organization.eventKindDefault": EVENT_KINDS,
+  "Event.kind": EVENT_KINDS,
   "Registration.status": REGISTRATION_STATUSES,
   "Registration.source": REGISTRATION_SOURCES,
   "Shift.status": SHIFT_STATUSES,

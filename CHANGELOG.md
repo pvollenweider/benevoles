@@ -72,6 +72,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Catalogue de textes, pauses et charge** (#648) : les avertissements du récapitulatif d'inscription et de la carte « Pauses et charge » viennent du catalogue, sans un mot changé. <!-- interne -->
 - **Catalogue de textes, refus pour surcharge** (#648) : la page écrit elle-même pourquoi une inscription, une place proposée ou des limites personnelles sont refusées, sans un mot changé. <!-- interne -->
 - **Catalogue de textes, erreurs de « Mes limites »** (#648) : la page écrit elle-même ce qui ne va pas dans une limite saisie, sans un mot changé. <!-- interne -->
+- **Type d'un événement, préparation** (#2049) : un événement est du bénévolat ou une activité (cours, atelier). Le type et sa valeur par défaut dans l'organisation sont enregistrés, et les phrases propres aux activités sont écrites. Rien ne change à l'écran : tous les événements restent du bénévolat, et le choix n'est pas encore proposé. <!-- interne -->
 - **Index de la base de données** : la fiche, l'export, la fusion et l'effacement d'un membre, ainsi que la suppression d'un créneau, ne relisent plus des tables entières (six index ajoutés). Six index en double sont retirés. <!-- interne -->
 
 ### Corrigé

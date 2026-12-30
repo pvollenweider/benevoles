@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { eventKindOf } from "@/lib/event-kind"
 import { eventSlugFromTitle } from "@/lib/event-slug"
 import { newEventShiftSwapsEnabled } from "@/lib/shift-swap-data"
 import { newEventWorkload } from "@/lib/workload-policy-data"
@@ -25,11 +26,11 @@ export type NewEventData = {
   [field: string]: unknown
 }
 
-export type OrgEventDefaults = { shiftRosterDefault: boolean | null; sectorsDefault: boolean | null; shiftSwapsDefault: boolean | null; timeZone: string | null; [field: string]: unknown }
+export type OrgEventDefaults = { shiftRosterDefault: boolean | null; sectorsDefault: boolean | null; shiftSwapsDefault: boolean | null; eventKindDefault: string | null; timeZone: string | null; [field: string]: unknown }
 
 /** The organisation's defaults for a new event: whether its sectors would be on, for a proposal's checks too. */
 export async function newEventDefaults(db: Db, organizationId: string): Promise<{ org: OrgEventDefaults | null; sectorsEnabled: boolean }> {
-  const org: OrgEventDefaults | null = await db.organization.findUnique({ where: { id: organizationId }, select: { shiftRosterDefault: true, sectorsDefault: true, shiftSwapsDefault: true, workloadPolicyDefault: true, timeZone: true } })
+  const org: OrgEventDefaults | null = await db.organization.findUnique({ where: { id: organizationId }, select: { shiftRosterDefault: true, sectorsDefault: true, shiftSwapsDefault: true, workloadPolicyDefault: true, eventKindDefault: true, timeZone: true } })
   // Sectors (#1147): the organisation's default, only while the organisation is available.
   return { org, sectorsEnabled: await newEventSectorsEnabled(organizationId, org?.sectorsDefault) }
 }
@@ -59,6 +60,8 @@ export async function createEventRecord(db: Db, organizationId: string, data: Ne
       ...workload,
       // « Qui est inscrit » (#1068): what the form sent, else the organisation's default for new events.
       shiftRosterEnabled: data.shiftRosterEnabled ?? org?.shiftRosterDefault ?? true,
+      // The kind (#2049): the organisation's default for new events.
+      kind: eventKindOf(org?.eventKindDefault),
       sectorsEnabled,
       shiftSwapsEnabled,
       slug,

@@ -41,6 +41,9 @@ model Organization {
   // How the people who sign up are called on their pages and in their emails (#1919): « benevole » or
   // « membre » (src/lib/registrant-word.ts). Organiser screens, PDFs and the certificate never change.
   registrantWord             String    @default("benevole")
+  // The kind a NEW event of this organisation starts with (Event.kind, #2049): « benevolat » or
+  // « activite ». Existing events keep their own value.
+  eventKindDefault           String    @default("benevolat")
   publicTitle                String? // headline of the public events page; null = "Bénévoles"
   // IANA time zone of the organization's events (#344): shift times are local wall-clock times in
   // this zone (reminders, emails, event log, PDF export). null = deployment default (APP_TIME_ZONE).
@@ -202,6 +205,9 @@ model Event {
   // a public sign-up without proof of the address reserves its places provisionally and only
   // becomes a registration once its email link is confirmed (src/lib/signup-confirmation.ts).
   requireEmailConfirmation  Boolean   @default(false)
+  // What the event is (#2049, src/lib/event-kind.ts): « benevolat » (default, every existing event)
+  // or « activite » (a course, a workshop), whose pages and emails use other words.
+  kind                      String    @default("benevolat")
   // Accent colour of the public page (#300, part 1): a key of the curated palette
   // (src/lib/event-accent.ts), never a free value, so the header stays readable.
   accentColorKey            String?
