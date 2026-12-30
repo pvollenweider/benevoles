@@ -39,7 +39,7 @@ describe("isAddedShiftsConfirmation", () => {
 
 describe("queueAddedShiftsConfirmation", () => {
   const data = { volunteerName: "Ana Rossi", eventTitle: "Fête", orgSlug: "village", eventId: "ev1" }
-  const base = { volunteerId: "v1", organizationId: "org1", recipient: { email: "ana@example.org", name: "Ana Rossi" }, data, now: new Date("2026-07-01T10:00:00Z"), delayMs: 300_000 }
+  const base = { volunteerId: "v1", organizationId: "org1", eventKind: "benevolat", recipient: { email: "ana@example.org", name: "Ana Rossi" }, data, now: new Date("2026-07-01T10:00:00Z"), delayMs: 300_000 }
 
   function tx(pending: { id: string; payload: unknown } | null, updated = 1) {
     const orgLink = orgLinkTokenData("org-tok")

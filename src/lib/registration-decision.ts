@@ -130,6 +130,7 @@ export async function decideRequest(db: OrgScopedPrisma, actor: LogActor, id: st
               volunteerId: reg.volunteerId,
               organizationId: reg.event.organizationId,
               recipient: { email: reg.volunteer.email, name },
+              eventKind: reg.event.kind,
               data: {
                 volunteerName: name,
                 eventTitle: reg.event.title,
@@ -155,6 +156,7 @@ export async function decideRequest(db: OrgScopedPrisma, actor: LogActor, id: st
           recipient: { email: reg.volunteer.email, name },
           volunteerId: reg.volunteerId,
           organizationId: reg.event.organizationId,
+          eventKind: reg.event.kind,
           dedupeKey: `registration_refused:${id}`,
           data: {
             volunteerName: name,

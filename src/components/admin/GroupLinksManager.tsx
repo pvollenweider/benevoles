@@ -47,7 +47,7 @@ export default function GroupLinksManager({ eventId, roles, initialLinks, publis
   roles: string[]
   initialLinks: AdminGroupLink[]
   published: boolean
-  embed?: { publicUrl: string; eventTitle: string; eventSlug: string; registrantWord?: RegistrantWord }
+  embed?: { publicUrl: string; eventTitle: string; eventSlug: string; eventKind?: string; registrantWord?: RegistrantWord }
 }) {
   const [links, setLinks] = useState(initialLinks)
   // "new" for the creation form, a link id for its edit form, null when no form is open.

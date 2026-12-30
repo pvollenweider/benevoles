@@ -107,6 +107,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
           memberName: invite.volunteer.firstName,
           organizationName: event.organization.name,
           registrantWord: event.organization.registrantWord,
+          eventKind: event.kind,
           eventTitle: event.title,
           eventDate,
           eventLocation: event.location,

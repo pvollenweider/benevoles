@@ -22,7 +22,7 @@ export async function loadOpenShiftsContext(db: OrgScopedPrisma, eventId: string
     where: { id: eventId },
     select: {
       id: true, title: true, slug: true, organizationId: true,
-      publicStatus: true, registrationsOpen: true, registrationOpensAt: true, registrationClosesAt: true, overlapsAllowed: true, openWeeksAhead: true, replacementCallsEnabled: true, location: true,
+      kind: true, publicStatus: true, registrationsOpen: true, registrationOpensAt: true, registrationClosesAt: true, overlapsAllowed: true, openWeeksAhead: true, replacementCallsEnabled: true, location: true,
       organization: { select: { name: true, slug: true, timeZone: true } },
       shifts: {
         where: { status: { not: "cancelled" } },

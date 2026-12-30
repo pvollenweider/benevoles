@@ -199,7 +199,7 @@ export async function confirmSignupConfirmation(token: string, now: Date = new D
         where: { id: row.id },
         select: {
           ...CONFIRMATION_SELECT,
-          event: { select: { id: true, title: true, organizationId: true, confirmationMessage: true, cancelDeadlineDays: true, cancelDeadlineHours: true, latitude: true, longitude: true, shiftRosterEnabled: true, startDate: true, organization: { select: { name: true, slug: true, timeZone: true } } } },
+          event: { select: { id: true, title: true, kind: true, organizationId: true, confirmationMessage: true, cancelDeadlineDays: true, cancelDeadlineHours: true, latitude: true, longitude: true, shiftRosterEnabled: true, startDate: true, organization: { select: { name: true, slug: true, timeZone: true } } } },
           registrations: { select: REGISTRATION_FOR_CONFIRMATION },
         },
       })
@@ -417,7 +417,7 @@ export async function confirmSignupConfirmation(token: string, now: Date = new D
           }))
         const payloads = await buildSignupNotifications({
           event: {
-            id: current.event.id, title: current.event.title, organizationId: current.event.organizationId,
+            id: current.event.id, title: current.event.title, kind: current.event.kind, organizationId: current.event.organizationId,
             organization: { name: current.event.organization.name, slug: current.event.organization.slug }, confirmationMessage: current.event.confirmationMessage,
             cancelDeadlineDays: current.event.cancelDeadlineDays, cancelDeadlineHours: current.event.cancelDeadlineHours,
             latitude: current.event.latitude, longitude: current.event.longitude,

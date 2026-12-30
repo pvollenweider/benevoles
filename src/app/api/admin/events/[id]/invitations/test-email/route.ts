@@ -44,6 +44,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     memberName: "Prénom Nom",
     organizationName: event.organization.name,
     registrantWord: event.organization.registrantWord,
+    eventKind: event.kind,
     eventTitle: event.title,
     eventDate: formatCalendarDay(event.startDate),
     eventLocation: event.location,

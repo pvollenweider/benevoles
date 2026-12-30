@@ -71,6 +71,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const email = render({
     kind: "registration_confirmation",
     recipient: { email: "apercu@exemple.ch", name: volunteerName },
+    eventKind: event.kind,
     data: {
       volunteerName,
       eventTitle: event.title,

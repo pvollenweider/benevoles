@@ -7,6 +7,8 @@ vi.hoisted(() => {
   process.env.NEXT_PUBLIC_APP_URL = "https://www.benevol.app"
 })
 
+import { globSync, readFileSync } from "node:fs"
+import ts from "typescript"
 import { render } from "../templates"
 import type { NotificationKind, NotificationPayload } from "../types"
 
@@ -1158,5 +1160,62 @@ describe("render — snapshot of every notification kind", () => {
     }
     const covered = new Set(cases.map(([, p]) => p.kind))
     expect([...covered].sort()).toEqual(Object.keys(all).sort())
+  })
+})
+
+// An activity (#2049): a course or a workshop has its own words in the emails that need them.
+describe("render — the emails of an activity", () => {
+  const all = (payload: NotificationPayload) => { const { subject, text, html } = render(payload); return `${subject}\n${text}\n${html}` }
+  const WORDED = ["member_invite", "manual_reminder", "open_shifts", "registration_confirmation", "registration_refused", "registration_removed", "reminder_dd", "reminder_j1", "reminder_j2", "reminder_rule"]
+
+  /** Files whose kind is only known at run time, and is never one of those. */
+  const OTHER_KINDS: Record<string, string> = {
+    "src/lib/notifications/digest.ts": "summaries of changes: withdrawals, answers",
+    "src/lib/org-link-send.ts": "the link to « Toutes mes inscriptions », about no event",
+  }
+
+  it("differ from volunteering for these kinds only", () => {
+    const differs = cases.filter(([, payload]) => all(payload) !== all({ ...payload, eventKind: "activite" })).map(([, payload]) => payload.kind)
+    expect([...new Set(differs)].sort()).toEqual([...WORDED].sort())
+  })
+
+  it("never speak of volunteering", () => {
+    for (const [name, payload] of cases.filter(([, p]) => WORDED.includes(p.kind))) {
+      expect(all({ ...payload, eventKind: "activite" }), name).not.toMatch(/bénévol|mission|(?<!\p{L})postes?(?!\p{L})|M E R C I|grosse bise|besoin de toi|du monde/iu)
+    }
+  })
+
+  it("stay as they were for volunteering, and for an email queued before the kind existed", () => {
+    for (const [name, payload] of cases) expect(all({ ...payload, eventKind: "benevolat" }), name).toBe(all(payload))
+  })
+
+  it("are always prepared with the kind of their event", () => {
+    const missing: string[] = []
+    let found = 0
+    for (const file of globSync("src/**/*.{ts,tsx}").filter((f) => !/__tests__|__integration__/.test(f))) {
+      const code = readFileSync(file, "utf8")
+      if (!code.includes("recipient")) continue
+      const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true)
+      const visit = (node: ts.Node) => {
+        if (ts.isObjectLiteralExpression(node)) {
+          const named = new Map(node.properties.flatMap((p) => (p.name ? [[p.name.getText(source), p] as const] : [])))
+          const kind = named.get("kind")
+          if (kind && named.has("recipient") && named.has("data") && ts.isPropertyAssignment(kind)) {
+            // A kind chosen at run time (`win.kind`, a constant) may be one of them.
+            const value = ts.isAsExpression(kind.initializer) ? kind.initializer.expression : kind.initializer
+            if (!ts.isStringLiteralLike(value) || WORDED.includes(value.text)) {
+              found++
+              if (!named.has("eventKind")) missing.push(`${file}:${source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1}`)
+            }
+          }
+        }
+        ts.forEachChild(node, visit)
+      }
+      visit(source)
+    }
+    expect(found).toBeGreaterThan(8)
+    expect(missing.filter((m) => !Object.keys(OTHER_KINDS).some((f) => m.startsWith(`${f}:`)))).toEqual([])
+    // A file listed for nothing is taken off the list.
+    expect(Object.keys(OTHER_KINDS).filter((f) => !missing.some((m) => m.startsWith(`${f}:`)))).toEqual([])
   })
 })

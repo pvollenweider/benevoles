@@ -131,6 +131,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ token:
       return enqueueNotifications([{
         kind: "registration_confirmation",
         organizationId: reg.event.organizationId,
+        eventKind: reg.event.kind,
         volunteerId: reg.volunteerId,
         dedupeKey: `waitlist_confirmed:${reg.id}`,
         recipient: { email: reg.volunteer.email, name: reg.volunteer.firstName },

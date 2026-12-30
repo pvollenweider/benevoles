@@ -74,6 +74,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Catalogue de textes, erreurs de « Mes limites »** (#648) : la page écrit elle-même ce qui ne va pas dans une limite saisie, sans un mot changé. <!-- interne -->
 - **Type d'un événement, préparation** (#2049) : un événement est du bénévolat ou une activité (cours, atelier). Le type et sa valeur par défaut dans l'organisation sont enregistrés, et les phrases propres aux activités sont écrites. Rien ne change à l'écran : tous les événements restent du bénévolat, et le choix n'est pas encore proposé. <!-- interne -->
 - **Type d'un événement, pages** (#2049) : la page d'inscription, la confirmation, « Mes inscriptions », « Mes disponibilités », la reprise d'une activité régulière et l'aperçu de l'organisateur prennent les phrases du type de leur événement. Sans effet pour l'instant : le choix n'est pas encore proposé. <!-- interne -->
+- **Type d'un événement, emails et partage** (#2049) : les emails sur un événement, la page de l'association et l'aperçu d'un lien partagé prennent les phrases du type de l'événement. Sans effet pour l'instant : le choix n'est pas encore proposé. <!-- interne -->
 - **Index de la base de données** : la fiche, l'export, la fusion et l'effacement d'un membre, ainsi que la suppression d'un créneau, ne relisent plus des tables entières (six index ajoutés). Six index en double sont retirés. <!-- interne -->
 
 ### Corrigé

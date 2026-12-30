@@ -203,6 +203,7 @@ async function run(req: Request) {
           recipient: { email: recipient.email, name: first.volunteer.firstName },
           volunteerId: first.volunteerId,
           organizationId: first.event.organizationId,
+          eventKind: first.event.kind,
           data: {
             volunteerName: first.volunteer.firstName,
             eventTitle: first.event.title,

@@ -31,7 +31,7 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
 
   const event = await db.event.findFirst({
     where: { id },
-    select: { id: true, slug: true, title: true, publicStatus: true, isListed: true, organization: { select: { slug: true, registrantWord: true } } },
+    select: { id: true, slug: true, title: true, kind: true, publicStatus: true, isListed: true, organization: { select: { slug: true, registrantWord: true } } },
   })
   if (!event) notFound()
 
@@ -85,7 +85,7 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
               roles={roles}
               initialLinks={groupLinks}
               published={published}
-              embed={{ publicUrl, eventTitle: event.title, eventSlug: event.slug, registrantWord: registrantWordOf(event.organization.registrantWord) }}
+              embed={{ publicUrl, eventTitle: event.title, eventSlug: event.slug, eventKind: event.kind, registrantWord: registrantWordOf(event.organization.registrantWord) }}
             />
           </section>
         </>

@@ -20,6 +20,8 @@ import type { ShiftInfo } from "./shift-info"
 import { ORG_ACCOUNT_ROLE_WHERE } from "./permissions"
 
 type RegistrationEmailData = {
+  /** `Event.kind` (#2049). */
+  eventKind: string
   to: string
   volunteerName: string
   eventTitle: string
@@ -44,6 +46,7 @@ export async function sendConfirmationEmail(data: RegistrationEmailData, send: S
     recipient: { email: data.to, name: data.volunteerName },
     volunteerId: data.volunteerId,
     organizationId: data.organizationId,
+    eventKind: data.eventKind,
     data: {
       volunteerName: data.volunteerName,
       eventTitle: data.eventTitle,
@@ -59,6 +62,8 @@ export async function sendConfirmationEmail(data: RegistrationEmailData, send: S
 }
 
 export type MemberInviteEmailData = {
+  /** `Event.kind` (#2049). */
+  eventKind: string
   to: string
   memberName: string
   organizationName: string
@@ -88,6 +93,7 @@ export function memberInvitePayload(data: MemberInviteEmailData, dedupeKey?: str
     ...(dedupeKey ? { dedupeKey } : {}),
     volunteerId: data.volunteerId,
     organizationId: data.organizationId,
+    eventKind: data.eventKind,
     data: {
       memberName: data.memberName,
       organizationName: data.organizationName,

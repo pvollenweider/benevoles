@@ -116,6 +116,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     recipient: { email: t.email, name: t.firstName },
     volunteerId: t.volunteerId,
     organizationId: event.organizationId,
+    eventKind: event.kind,
     data: {
       volunteerName: t.firstName,
       organizationName: event.organization.name,

@@ -1,4 +1,4 @@
-import { orgHomeTitle, registrantWordOf } from "@/lib/registrant-word"
+import { orgHomeInvite, orgHomeTitle, placesLeft, registrantWordOf } from "@/lib/registrant-word"
 import Link from "next/link"
 import { headers } from "next/headers"
 import { notFound, redirect } from "next/navigation"
@@ -58,7 +58,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const robots = orgHomeRobots(shownEvents)
   return {
     ...orgHomeMetadata(
-      { name: resolved.org.name, title: resolved.org.publicTitle?.trim() || orgHomeTitle(registrantWordOf(resolved.org.registrantWord)), registrantWord: resolved.org.registrantWord },
+      { name: resolved.org.name, title: resolved.org.publicTitle?.trim() || orgHomeTitle(registrantWordOf(resolved.org.registrantWord), resolved.org.eventKindDefault), registrantWord: resolved.org.registrantWord, eventKindDefault: resolved.org.eventKindDefault },
       { canonicalUrl: `${orgBaseUrl(resolved.org.slug)}/`, imageUrl: `${apexBaseUrl()}/og-image.png` },
     ),
     ...(robots && { robots }),
@@ -71,6 +71,7 @@ export default async function HomePage() {
   let orgSlug = rawOrgSlug
   let orgName: string | null = null
   let orgTitle = DEFAULT_TITLE
+  let orgInvite = orgHomeInvite()
   let orgLogo: OrgLogo | null = null
   if (rawOrgSlug) {
     const resolved = await resolveOrgSlug(rawOrgSlug)
@@ -81,7 +82,8 @@ export default async function HomePage() {
     else {
       orgSlug = resolved.org.slug
       orgName = resolved.org.name
-      orgTitle = resolved.org.publicTitle?.trim() || orgHomeTitle(registrantWordOf(resolved.org.registrantWord))
+      orgTitle = resolved.org.publicTitle?.trim() || orgHomeTitle(registrantWordOf(resolved.org.registrantWord), resolved.org.eventKindDefault)
+      orgInvite = orgHomeInvite(resolved.org.eventKindDefault)
       // The organization's logo (#300): its metadata only, the image comes from its own URL.
       const logo = await prisma.organizationLogo.findUnique({ where: { organizationId: resolved.org.id }, ...ORG_LOGO_SELECT })
       orgLogo = orgLogoOf(resolved.org.id, logo)
@@ -127,7 +129,7 @@ export default async function HomePage() {
           <div className="min-w-0 basis-60 grow">
             {orgName && orgName !== orgTitle && <p className="text-sm text-gray-600 break-words">{orgName}</p>}
             <h1 className="text-2xl font-bold text-gray-900 break-words">{orgTitle}</h1>
-            <p className="text-gray-500 text-sm mt-1">Inscrivez-vous pour aider lors de nos événements</p>
+            <p className="text-gray-500 text-sm mt-1">{orgInvite}</p>
           </div>
         </div>
       </header>
@@ -159,7 +161,7 @@ export default async function HomePage() {
                   <div className="flex items-center gap-3">
                     {event.spotsLeft > 0 ? (
                       <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">
-                        {event.spotsLeft} place{event.spotsLeft > 1 ? "s" : ""} à pourvoir
+                        {placesLeft(event.spotsLeft, event.kind)}
                       </span>
                     ) : (
                       <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">

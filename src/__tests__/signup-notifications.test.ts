@@ -29,6 +29,7 @@ import { COLETTE, ELODIE, SAMI, adminsMatching, teamOf } from "@/__tests__/helpe
 const event = {
   id: "ev1",
   title: "Fête du village",
+  kind: "benevolat",
   organizationId: "org1",
   organization: { name: "Club", slug: "village" },
   confirmationMessage: "Merci !",
