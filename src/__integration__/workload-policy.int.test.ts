@@ -1,5 +1,5 @@
 import { textsOf } from "@/i18n/testing"
-import { workloadFactText } from "@/lib/workload-texts"
+import { workloadFactText, workloadRefusalText } from "@/lib/workload-texts"
 import type { WorkloadFact } from "@/lib/workload-view"
 import { describe, it, expect, vi, beforeAll, afterAll } from "vitest"
 
@@ -123,6 +123,9 @@ describe.skipIf(!url)("workload protection on Postgres (#1171)", () => {
       const body = await res.json()
       expect(body.code).toBe("workload")
       expect(body.error).toContain("laissent 5 h entre elles, de 20 h à 1 h")
+      // The page says it itself (#648), without the shifts' ids.
+      expect(workloadRefusalText(body.refusal, "signup", textsOf("workload"))).toBe(body.error)
+      expect(JSON.stringify(body)).not.toContain(night.id)
       expect(await prisma.registration.count({ where: { eventId: e.id } })).toBe(0)
       // Rolled back with the registrations: no member record left behind (#309).
       expect(await prisma.volunteer.count({ where: { organizationId: orgId, email } })).toBe(0)

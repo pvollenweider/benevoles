@@ -53,6 +53,14 @@ describe("WaitlistOfferConfirm", () => {
     expect(screen.getByRole("link", { name: "Accéder à mon inscription" })).toHaveAttribute("href", "/my/tok")
   })
 
+  it("says a workload refusal with the page's own text, not marked as French", async () => {
+    fetchMock.mockResolvedValue({ ok: false, status: 409, json: async () => ({ error: "Phrase du serveur.", code: "workload", refusal: { code: "workload", reason: "incomplete" } }) })
+    render(<WaitlistOfferConfirm token="tok" state="offered" details={details} />)
+    fireEvent.click(screen.getByRole("button", { name: "Prendre la place" }))
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("La protection des pauses et de la charge de cet événement est incomplète"))
+    expect(screen.getByRole("alert").querySelector("[lang]")).toBeNull()
+  })
+
   it("says a request was sent on a « Sur validation » shift", async () => {
     fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ success: true, editToken: "tok", requested: true }) })
     render(<WaitlistOfferConfirm token="tok" state="offered" details={{ ...details, requiresApproval: true }} />)

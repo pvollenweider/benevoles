@@ -56,7 +56,8 @@ Convertie par parties ; son chemin ne rejoint `TRANSLATED_PATHS` qu'avec la dern
 - Fait : les messages d'erreur que la page écrit elle-même (`signup-errors.json`). `validateSignup` et `checkAnswers` rendent un code et ses valeurs, `src/lib/signup-error-texts.ts` choisit la phrase.
 - Fait : les refus du serveur. À côté de sa phrase française (`error`), la réponse porte `refusal` : un code et ses valeurs (`src/lib/signup-refusal.ts`), jamais plus que ce que dit la phrase. La page choisit son texte ; pour un code qu'elle ne connaît pas, elle montre la phrase, marquée `lang="fr"`.
 - Fait : « Je ne suis pas disponible pour cet événement » et le message d'une page qui n'a pas démarré (`event-page.json`, `decline` et `notStarted`). La page « Créer un espace » garde le sien, en « vous », dans `src/lib/hydration-notice.ts`.
-- Reste : les refus « Données invalides (…) » et ceux de la protection contre la surcharge, encore en français ; le texte de la convention.
+- Fait : les refus de la protection contre la surcharge (`workload.json`), à l'inscription, à la prise d'une place proposée et dans « Mes limites ». Les données envoyées (`src/lib/workload-refusal.ts`) ne nomment ni les créneaux ni une heure absente de la phrase.
+- Reste : les refus « Données invalides (…) » et les erreurs sous les champs de « Mes limites », encore en français ; le texte de la convention.
 - L'aperçu de l'organisateur (« vous ») passera avec les écrans des organisateurs, dans un fichier à part.
 - Les raisons d'inscriptions fermées sont aussi dans `closedMessage` (`src/lib/registration-window.ts`), pour le refus de l'API : un test vérifie que les deux disent la même chose.
 - Une phrase qui cite un bouton (« Frise », « Voir qui est inscrit », « Réservé ») reçoit son libellé en variable : une traduction ne peut pas les séparer.

@@ -11,13 +11,15 @@ import {
 import { shiftShareStartedRefusal } from "../shift-share-links"
 import { orgTimeZone } from "../time-zone"
 import type { SignupRefusalReason } from "../signup-refusal"
+import { WORKLOAD_PRIVATE_REFUSAL } from "../workload-policy"
 
 // #648: a refusal goes out as a French sentence and as a code with its values. The page says the
 // code's text: in French, the very same sentence.
 const t = textsOf("signupErrors")
 const tPage = textsOf("eventPage")
+const tWorkload = textsOf("workload")
 const LABEL = `L'accueil <b> {x} "nord"`
-const said = (r: SignupRefusal) => refusalSentences(r.body.refusal, t, tPage)?.join(" ")
+const said = (r: SignupRefusal) => refusalSentences(r.body.refusal, t, tPage, tWorkload)?.join(" ")
 const shift = (o: object = {}) => ({ label: LABEL, date: "2030-06-01", startTime: "10:00", endTime: "12:00", minAge: 18, ...o })
 const organization = { timeZone: "Europe/Zurich" }
 const role = (invite: object | null) => reservedRoleRefusal({ shifts: [{ roleName: LABEL }], reserved: new Map([[LABEL, ["vip"]]]), email: "a@b.ch", loadInvite: async () => invite as never })
@@ -50,13 +52,13 @@ describe("the page says what the server refused", () => {
   })
 
   it.each([[2, 2, 1], [1, 1, 1], [2, 0, 4], [1, 0, 2], [3, 1, 3]])("a role limit: %i at most, %i held, %i asked", (max, held, asked) => {
-    expect(refusalSentences({ code: "roleLimit", role: LABEL, max, held, asked }, t, tPage)).toEqual([roleLimitMessage({ roleName: LABEL, max, held, asked })])
+    expect(refusalSentences({ code: "roleLimit", role: LABEL, max, held, asked }, t, tPage, tWorkload)).toEqual([roleLimitMessage({ roleName: LABEL, max, held, asked })])
   })
 })
 
 describe("answer conditions", () => {
   it("one sentence per refused shift, in order, also when the question is gone", () => {
-    expect(refusalSentences({ code: "conditions", conditions: [{ question: "Permis", answers: ["Oui"] }, { question: null }] }, t, tPage)).toEqual([
+    expect(refusalSentences({ code: "conditions", conditions: [{ question: "Permis", answers: ["Oui"] }, { question: null }] }, t, tPage, tWorkload)).toEqual([
       "Ce poste est réservé aux personnes qui répondent Oui à « Permis ».", "Ce poste est réservé selon la réponse à une question qui n’est plus disponible.",
     ])
   })
@@ -78,11 +80,15 @@ describe("what goes out with the sentence", () => {
 })
 
 describe("describeSignupFailure", () => {
-  const describe_ = (body: object, status = 409) => describeSignupFailure({ status, body }, t, tPage)
+  const describe_ = (body: object, status = 409) => describeSignupFailure({ status, body }, t, tPage, tWorkload)
 
   it("says the code's text, not marked as French", () => {
     expect(describe_({ error: "Autre phrase.", refusal: { code: "busy" }, busy: true })).toMatchObject({ kind: "busy", message: busySignupRefusal().body.error })
     expect(describe_({ error: "Autre phrase.", refusal: { code: "busy" } }).french).toBeUndefined()
+  })
+
+  it("says a workload refusal with the page's text", () => {
+    expect(describe_({ error: "Autre phrase.", code: "workload", refusal: { code: "workload", reason: "private" } }).message).toBe(WORKLOAD_PRIVATE_REFUSAL)
   })
 
   it("falls back to the server's sentence, marked as French, for an unknown or absent code", () => {
@@ -91,6 +97,6 @@ describe("describeSignupFailure", () => {
 
   it("a text of the page is never marked as French", () => {
     expect(describe_({}).french).toBeUndefined()
-    expect(describeSignupFailure({ network: true }, t, tPage).french).toBeUndefined()
+    expect(describeSignupFailure({ network: true }, t, tPage, tWorkload).french).toBeUndefined()
   })
 })

@@ -37,5 +37,13 @@
   "offdayAsk": "Cet événement demande au moins {count, plural, =1 {# jour} other {# jours}} sans mission.",
   "offdayAskWindow": "Cet événement demande au moins {count, plural, =1 {# jour} other {# jours}} sans mission sur {window, plural, =1 {# journée} other {# journées}} de service.",
   "place": "un lieu",
-  "otherPlace": "un autre lieu"
+  "otherPlace": "un autre lieu",
+  "refusal": {
+    "signup": "Avec ces créneaux, ton programme serait trop chargé ou manquerait de pauses.",
+    "offer": "Avec ce créneau, ton programme serait trop chargé ou manquerait de pauses.",
+    "one": "{lead} {first}",
+    "several": "{lead} {first} (et {count, plural, =1 {# autre limite} other {# autres limites}})",
+    "birthdate": "Cet événement protège les moins de 18 ans : une date de naissance est nécessaire pour cette inscription.",
+    "private": "Avec les inscriptions déjà enregistrées à cette adresse, ton programme serait trop chargé ou manquerait de pauses. Ouvre ton lien personnel pour voir le détail."
+  }
 }

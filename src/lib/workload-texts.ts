@@ -5,6 +5,7 @@ import type { useTranslations } from "next-intl"
 import { fmtDay, fmtDuration } from "./signup-recap"
 import { clockOf, WORKLOAD_LIMITS } from "./workload"
 import { clockLabel, offDaySpan } from "./workload-policy"
+import type { WorkloadRefusal } from "./workload-refusal"
 import type { WorkloadFact } from "./workload-view"
 
 /**
@@ -59,5 +60,23 @@ export function workloadFactText(fact: WorkloadFact, t: WorkloadTexts): string {
       if (f.minutes === 0) return t("finding.offdayNone", { ...span, days })
       return window === null ? t("finding.offday", { ...span, count: f.minutes }) : t("finding.offdayWindow", { ...span, count: f.minutes, window })
     }
+  }
+}
+
+/** What refused a sign-up, or the place of an offer; null for a reason this page does not know. */
+export function workloadRefusalText(r: WorkloadRefusal, what: "signup" | "offer", t: WorkloadTexts): string | null {
+  switch (r.reason) {
+    case "incomplete":
+      return t("incomplete")
+    case "birthdate":
+    case "private":
+      return t(`refusal.${r.reason}`)
+    case "findings": {
+      if (r.facts.length === 0) return null
+      const said = { lead: t(`refusal.${what}`), first: workloadFactText(r.facts[0], t) }
+      return r.facts.length === 1 ? t("refusal.one", said) : t("refusal.several", { ...said, count: r.facts.length - 1 })
+    }
+    default:
+      return r satisfies never, null
   }
 }

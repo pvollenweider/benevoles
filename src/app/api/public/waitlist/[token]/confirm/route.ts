@@ -14,6 +14,7 @@ import { pickShiftInfo } from "@/lib/shift-info"
 import { COMMITTED_STATUSES, lockShifts } from "@/lib/registration-capacity"
 import { findOverlap, overlapWithExisting } from "@/lib/signup-eligibility"
 import { checkDutyChange, lockVolunteerRows, lockWorkloadShared, readWorkloadGate, workloadRefusalBody, WorkloadRefusalError } from "@/lib/workload-guard"
+import { workloadRefusalOf } from "@/lib/workload-refusal"
 import { clearShiftDeclines } from "@/lib/shift-decline-clear"
 import { answerConditionRefusal, answerValuesMatch, reservedAnswerConditions } from "@/lib/role-answer"
 import { formatNumericCalendarDay } from "@/lib/utils"
@@ -149,7 +150,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ token:
     // or is declined; nothing changed.
     if (e instanceof WaitlistOverlapError) return NextResponse.json(overlapWithExisting(e.label).body, { status: 409 })
     if (e instanceof WorkloadRefusalError) {
-      return NextResponse.json(workloadRefusalBody(e.verdict, "Avec ce créneau, ton programme serait trop chargé ou manquerait de pauses."), { status: 409 })
+      return NextResponse.json({ ...workloadRefusalBody(e.verdict, "Avec ce créneau, ton programme serait trop chargé ou manquerait de pauses."), refusal: workloadRefusalOf(e.verdict) }, { status: 409 })
     }
     throw e
   }

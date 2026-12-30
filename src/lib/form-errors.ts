@@ -5,6 +5,7 @@ import type { useTranslations } from "next-intl"
 import type { EventPageTexts } from "./event-page-texts"
 import { refusalSentences } from "./signup-error-texts"
 import type { SignupRefusalReason } from "./signup-refusal"
+import type { WorkloadTexts } from "./workload-texts"
 
 /**
  * How an important form explains a failure (#375): what kind it is (their input, a business
@@ -46,8 +47,8 @@ export type SignupErrorTexts = ReturnType<typeof useTranslations<"signupErrors">
  * duplicating. Without proof of the address the answer can't say whether the first attempt went
  * through (AUTHZ-01): the emails do, and the hint says so.
  */
-export function describeSignupFailure(i: FailureInput, t: SignupErrorTexts, tPage: EventPageTexts): Failure {
-  const own = refusalSentences(i.body?.refusal as SignupRefusalReason | undefined, t, tPage)?.join(" ") ?? null
+export function describeSignupFailure(i: FailureInput, t: SignupErrorTexts, tPage: EventPageTexts, tWorkload: WorkloadTexts): Failure {
+  const own = refusalSentences(i.body?.refusal as SignupRefusalReason | undefined, t, tPage, tWorkload)?.join(" ") ?? null
   const failure = describeWith(i, own ?? serverMessage(i.body), t)
   return own === null && failure.message === serverMessage(i.body) ? { ...failure, french: true } : failure
 }

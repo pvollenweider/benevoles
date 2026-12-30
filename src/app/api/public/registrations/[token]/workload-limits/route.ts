@@ -69,7 +69,7 @@ async function write(req: Request, params: Promise<{ token: string }>, remove: b
   if (response) return response
   const body = remove ? null : ((await req.json().catch(() => null)) as { limits?: unknown } | null)?.limits ?? {}
   const result = await setPersonalLimits(prisma, h.eventId, h.volunteerId, body, "volunteer")
-  if (!result.ok) return json({ error: result.error, problems: result.problems, workload: result.workload }, result.status)
+  if (!result.ok) return json({ error: result.error, problems: result.problems, workload: result.workload, facts: result.facts }, result.status)
   if (result.changed) {
     await logEvent({ eventId: h.eventId, actor: { type: "volunteer", id: h.volunteerId }, action: remove ? "workload.personal_limits_removed" : "workload.personal_limits_set", entityType: "Event", entityId: h.eventId })
   }

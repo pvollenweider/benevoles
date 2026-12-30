@@ -37,7 +37,7 @@ export type WorkloadFact =
 /** One thing to show, with a stable key and the shifts it is about. `text`: the organiser's sentence. */
 export type WorkloadNotice = { key: string; text: string; fact: WorkloadFact; shiftIds: string[] }
 
-const findingPolicy = ({ timeZone, offDay, meal, maxIdleGapMinutes }: ActivePolicy): FindingPolicy => ({ timeZone, offDay, meal, maxIdleGapMinutes })
+export const findingPolicy = ({ timeZone, offDay, meal, maxIdleGapMinutes }: ActivePolicy): FindingPolicy => ({ timeZone, offDay, meal, maxIdleGapMinutes })
 
 /** The notices of a schedule. */
 export function workloadNotices(shifts: DutyShift[], mode: WorkloadMode, person?: WorkloadPerson | null): WorkloadNotice[] {

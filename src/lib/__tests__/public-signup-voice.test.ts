@@ -58,7 +58,7 @@ describe("public sign-up copy uses « tu », without inclusive writing", () => {
   })
 
   it("sign-up failures, every kind", () => {
-    const failures = [{ network: true }, { status: 400 }, { status: 409 }, { status: 429 }, { status: 500 }].map((i) => describeSignupFailure(i, textsOf("signupErrors"), textsOf("eventPage")))
+    const failures = [{ network: true }, { status: 400 }, { status: 409 }, { status: 429 }, { status: 500 }].map((i) => describeSignupFailure(i, textsOf("signupErrors"), textsOf("eventPage"), textsOf("workload")))
     expectTu(failures.flatMap((f) => [f.title, f.message, f.hint]))
   })
 

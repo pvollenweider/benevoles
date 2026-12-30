@@ -5,7 +5,7 @@ import { BUSY_SIGNUP_MESSAGE, busySignupRefusal, STALE_LINK_MESSAGE, staleLinkRe
 
 const t = textsOf("signupErrors")
 const SIGNUP_RETRY_HINT = t("failure.retry")
-const describeSignupFailure = (i: FailureInput) => describe_(i, t, textsOf("eventPage"))
+const describeSignupFailure = (i: FailureInput) => describe_(i, t, textsOf("eventPage"), textsOf("workload"))
 
 // Error recovery on important forms (#375).
 describe("describeSignupFailure", () => {

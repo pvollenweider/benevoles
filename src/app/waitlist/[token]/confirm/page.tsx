@@ -81,13 +81,13 @@ export default async function WaitlistConfirmPage({ params }: { params: Promise<
   const { state, details } = await loadOffer(token)
   const locale = await getLocale()
   // Only this page's texts reach the browser.
-  const { waitlistOffer, orgUnavailable } = await getMessages()
+  const { waitlistOffer, orgUnavailable, workload } = await getMessages()
   return (
     <EmailLinkPage>
       {state === TOO_MANY_ATTEMPTS
         ? <TooManyAttemptsNotice />
         : (
-          <NextIntlClientProvider locale={locale} messages={{ waitlistOffer, orgUnavailable }}>
+          <NextIntlClientProvider locale={locale} messages={{ waitlistOffer, orgUnavailable, workload }}>
             <WaitlistOfferConfirm token={token} state={state} details={details} contact={contactEmail()} />
           </NextIntlClientProvider>
         )}

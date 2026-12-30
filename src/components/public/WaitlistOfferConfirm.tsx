@@ -11,6 +11,8 @@ import { frenchLang } from "@/i18n/locales"
 import { refusalOf, type Refusal } from "@/i18n/refusal"
 import { type WaitlistOfferPageState, type WaitlistOfferView as View } from "@/lib/waitlist-offer"
 import { isOrgUnavailable, orgUnavailableContact, orgUnavailableCopy } from "@/lib/org-lifecycle"
+import type { WorkloadRefusal } from "@/lib/workload-refusal"
+import { workloadRefusalText } from "@/lib/workload-texts"
 import { OrgUnavailableText } from "@/components/public/OrgUnavailableNotice"
 
 export type WaitlistOfferDetails = {
@@ -41,13 +43,14 @@ export default function WaitlistOfferConfirm({ token, state, details, contact = 
   const id = useId()
   const t = useTranslations("waitlistOffer.page")
   const tError = useTranslations("waitlistOffer.errors")
+  const tWorkload = useTranslations("workload")
   const tUnavailable = useTranslations("orgUnavailable")
   const locale = useLocale()
   // Texts written by the organisation, and the refusals without a text of their own here.
   const fr = frenchLang(locale)
   const [view, setView] = useState<View>(state)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<Refusal<ErrorCode> | null>(null)
+  const [error, setError] = useState<Refusal<ErrorCode> | { said: string } | null>(null)
   const [goneMessage, setGoneMessage] = useState<Refusal<ErrorCode> | null>(null)
   const [contactAddress, setContactAddress] = useState(contact)
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -68,7 +71,7 @@ export default function WaitlistOfferConfirm({ token, state, details, contact = 
     setError(null)
     try {
       const res = await fetch(`/api/public/waitlist/${encodeURIComponent(token)}/confirm`, { method: "POST" })
-      const data = await res.json().catch(() => ({})) as { success?: boolean; requested?: boolean; error?: string; code?: string }
+      const data = await res.json().catch(() => ({})) as { success?: boolean; requested?: boolean; error?: string; code?: string; refusal?: WorkloadRefusal }
       if (res.ok && data.success) {
         setView(data.requested ? "requestSent" : "confirmed")
       } else if (res.status === 403 && isOrgUnavailable(data)) {
@@ -80,7 +83,8 @@ export default function WaitlistOfferConfirm({ token, state, details, contact = 
         setGoneMessage(refusalOf(data, ERROR_CODES, "offer_gone"))
         setView("gone")
       } else {
-        setError(refusalOf(data, ERROR_CODES, "network"))
+        const said = data.refusal?.code === "workload" ? workloadRefusalText(data.refusal, "offer", tWorkload) : null
+        setError(said === null ? refusalOf(data, ERROR_CODES, "network") : { said })
       }
     } catch {
       setError({ code: "network" })
@@ -89,7 +93,7 @@ export default function WaitlistOfferConfirm({ token, state, details, contact = 
     }
   }
 
-  const refusalText = (r: Refusal<ErrorCode>) => ("code" in r ? tError(r.code) : <French locale={locale}>{r.french}</French>)
+  const refusalText = (r: Refusal<ErrorCode> | { said: string }) => ("said" in r ? r.said : "code" in r ? tError(r.code) : <French locale={locale}>{r.french}</French>)
 
   const heading = (
     <h1 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 mb-2 outline-none break-words">
