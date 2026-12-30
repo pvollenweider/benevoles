@@ -118,6 +118,15 @@ describe("in another language", () => {
     expect(screen.getByRole("heading", { level: 2 }).closest("[lang]")?.getAttribute("lang")).not.toBe("fr")
   })
 
+  it("« Mes limites »: says a known problem itself, without marking it", async () => {
+    serve(myLimits, 400, { error: "À corriger.", problems: [{ field: "personalMaxDailyMinutes", message: "Trop long.", reason: { code: "looser", limit: "maxDailyMinutes", event: 480 } }] })
+    const c = show(limits, "de")
+    fireEvent.click(await screen.findByRole("button", { name: "Enregistrer mes limites" }))
+    // In the alert, and under its field.
+    await waitFor(() => expect(screen.getAllByText(/jamais moins stricte que la limite de l'événement \(8 h\)/)).toHaveLength(2))
+    expect(c.querySelector('form [lang], [role="alert"] [lang]')).toBeNull()
+  })
+
   it("« Mes limites »: marks the server's refusal and its problems", async () => {
     serve(myLimits, 400, { error: "À corriger.", problems: [{ field: "personalMaxDailyMinutes", message: "Trop long." }] })
     const c = show(limits, "de")

@@ -228,7 +228,13 @@ export const WORKLOAD_BENCHMARKS: WorkloadBenchmark[] = [
   { id: "minors", text: "Moins de 18 ans (France) : 8 h au plus par journée de service, une pause d'au moins 30 min avant 4 h 30 d'affilée, 12 h de repos entre deux journées.", source: "Code du travail français pour les travailleurs de moins de 18 ans : 8 h par jour, une pause de 30 min dès 4 h 30 de travail continu, 12 h de repos (14 h avant 16 ans).", action: "Utiliser les repères pour les moins de 18 ans", minors: { apply: true, maxDailyMinutes: 8 * 60, maxContinuousMinutes: 4 * 60 + 30, minBreakMinutes: 30, minRestMinutes: 12 * 60 } },
 ]
 
-export type PolicyProblem = { field: WorkloadField | "timeZone" | "version"; message: string }
+/** Why a personal limit is refused. */
+export type LimitReason =
+  | { code: "range"; limit: PersonalField; min: number; max: number }
+  | { code: "looser"; limit: PersonalField; event: number }
+  | { code: "unknown" | "none" | "continuousOverDaily" }
+
+export type PolicyProblem = { field: WorkloadField | "timeZone" | "version"; message: string; /** The same as `message`, as data: the volunteer's page says it itself (#648). */ reason?: LimitReason }
 
 const isInt = (n: unknown): n is number => typeof n === "number" && Number.isInteger(n)
 
@@ -385,9 +391,9 @@ export function stricterProblems(values: Partial<Record<PersonalField, unknown>>
     }
     const range = WORKLOAD_LIMIT_FIELDS.find((x) => x.key === f)!
     if (!isInt(v) || v < range.min || v > range.max) {
-      problems.push({ field: fieldOf(f) as WorkloadField, message: `${who} — ${STRICTER_LABELS[f]} : entre ${fmtDuration(range.min)} et ${fmtDuration(range.max)}.` })
+      problems.push({ field: fieldOf(f) as WorkloadField, message: `${who} — ${STRICTER_LABELS[f]} : entre ${fmtDuration(range.min)} et ${fmtDuration(range.max)}.`, reason: { code: "range", limit: f, min: range.min, max: range.max } })
     } else if (isMinimumField(f) ? v < event[f] : v > event[f]) {
-      problems.push({ field: fieldOf(f) as WorkloadField, message: `${who} — ${STRICTER_LABELS[f]} : jamais moins stricte que la limite de l'événement (${fmtDuration(event[f])}).` })
+      problems.push({ field: fieldOf(f) as WorkloadField, message: `${who} — ${STRICTER_LABELS[f]} : jamais moins stricte que la limite de l'événement (${fmtDuration(event[f])}).`, reason: { code: "looser", limit: f, event: event[f] } })
     }
   }
   return problems
