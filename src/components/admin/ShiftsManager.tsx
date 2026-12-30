@@ -57,7 +57,7 @@ export default function ShiftsManager({
   eventStartDate: string
   eventEndDate:   string
   /** The tasks of the postes (#1928), for « Gérer les postes ». */
-  initialTasks?:  { roleName: string; tasks: PosteTaskRow[] }[]
+  initialTasks?:  { roleName: string; tasks: PosteTaskRow[] }[] | null
   initialShifts:  RawShift[]
   showSchedule?:  Show[]
   /** Public holidays suggested for a recurring permanence (#866), from the organisation's zone. */

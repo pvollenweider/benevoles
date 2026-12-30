@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { isVolunteering } from "@/lib/event-kind"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { notFoundResponse, validationError } from "@/lib/api-error"
@@ -18,8 +19,8 @@ import { orgTimeZone } from "@/lib/time-zone"
 type Ctx = { params: Promise<{ id: string }> }
 
 async function openEvent(db: OrgScopedPrisma, id: string) {
-  const event = await db.event.findFirst({ where: { id }, select: { publicStatus: true, personalDataAnonymizedAt: true, organization: { select: { timeZone: true } } } })
-  return event && { timeZone: orgTimeZone(event.organization), open: event.publicStatus !== "archived" && !event.personalDataAnonymizedAt }
+  const event = await db.event.findFirst({ where: { id }, select: { kind: true, publicStatus: true, personalDataAnonymizedAt: true, organization: { select: { timeZone: true } } } })
+  return event && { timeZone: orgTimeZone(event.organization), open: isVolunteering(event) && event.publicStatus !== "archived" && !event.personalDataAnonymizedAt }
 }
 
 export async function GET(req: Request, ctx: Ctx) {

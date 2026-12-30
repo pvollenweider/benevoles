@@ -43,7 +43,7 @@ export type AttentionEvent = {
    * How the event judges workload (#1171): the #465 warnings (default), its protection policy (the
    * people counted break a limit the event enforces), or a protection that does not parse.
    */
-  workloadMode?: "warnings" | "policy" | "incomplete"
+  workloadMode?: "warnings" | "policy" | "incomplete" | "off"
   /** Sign-up requests waiting for a decision on « Sur validation » shifts (#484). */
   pendingRequests?: number
 }

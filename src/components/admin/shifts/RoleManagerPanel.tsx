@@ -100,8 +100,8 @@ export default function RoleManagerPanel({
   questions?: RoleManagerQuestion[]
   /** The event allows overlapping shifts (#1467): the per-poste « Cumul » is replaced by one sentence. */
   overlapsAllowed?: boolean
-  /** The tasks of the postes that have some (#1928). */
-  initialTasks?: { roleName: string; tasks: PosteTaskRow[] }[]
+  /** The tasks of the postes that have some (#1928); null for an activity (#2049), which has none. */
+  initialTasks?: { roleName: string; tasks: PosteTaskRow[] }[] | null
 }) {
   const [dragRoleIdx, setDragRoleIdx]     = useState<number | null>(null)
   const [savingOrder, setSavingOrder]     = useState(false)
@@ -136,7 +136,7 @@ export default function RoleManagerPanel({
   const [mealValue, setMealValue] = useState<boolean | null>(null)
   const mealBtnRefs = useRef(new Map<string, HTMLButtonElement>())
   // « Tâches » (#1928): the saved lists by poste, and the one being edited.
-  const [taskLists, setTaskLists] = useState(() => new Map(initialTasks.map((l) => [l.roleName, l.tasks])))
+  const [taskLists, setTaskLists] = useState(() => new Map((initialTasks ?? []).map((l) => [l.roleName, l.tasks])))
   const [tasksRole, setTasksRole] = useState<string | null>(null)
   // What is typed and not saved, by poste: kept until « Enregistrer » or « Annuler ».
   const [taskEditors, setTaskEditors] = useState(() => new Map<string, TaskEditor>())
@@ -631,7 +631,7 @@ export default function RoleManagerPanel({
                     {/* A long list of tags wraps, whole (#606). */}
                     {assignedOnly ? "Accès : par l'organisation" : answerCondition ? "Accès : réponse" : reservedTags.length === 0 ? "Accès : tous" : `Accès : ${reservedTags.join(", ")}`}
                   </button>
-                  <button
+                  {initialTasks && <button
                     ref={(el) => setRoleButton(tasksBtnRefs.current, role, el)}
                     type="button"
                     onClick={() => startTasks(role)}
@@ -642,7 +642,7 @@ export default function RoleManagerPanel({
                     className="min-h-6 text-xs text-gray-600 hover:text-blue-600 disabled:opacity-50 flex-shrink-0"
                   >
                     {taskCount === 0 ? "Tâches" : `Tâches : ${taskCount}`}
-                  </button>
+                  </button>}
                   {!overlapsAllowed && (
                     <button
                       ref={(el) => setRoleButton(overlapBtnRefs.current, role, el)}
@@ -849,7 +849,7 @@ export default function RoleManagerPanel({
       <div>
         {/* Focused by code only, when the row whose button should get focus back is gone. */}
         <h2 ref={headingRef} tabIndex={-1} className="font-semibold text-gray-800 focus:outline-none">{managePostesLabel(sectorsState ? { sectorsEnabled: sectorsState.enabled, sectorsAdoptedAt: sectorsState.adoptedAt } : null)}</h2>
-        <p className="text-xs text-gray-500 mt-0.5">Réordonnez avec les flèches Monter et Descendre ou par glisser-déposer, puis enregistrez l&apos;ordre. Vous pouvez aussi renommer un poste, lui donner une liste de tâches, limiter le nombre de créneaux par personne, réserver un poste à certains membres ou à l&apos;organisation{overlapsAllowed ? "" : ", le rendre cumulable avec un autre créneau"} ou le supprimer (avec tous ses créneaux).</p>
+        <p className="text-xs text-gray-500 mt-0.5">Réordonnez avec les flèches Monter et Descendre ou par glisser-déposer, puis enregistrez l&apos;ordre. Vous pouvez aussi renommer un poste, {initialTasks ? "lui donner une liste de tâches, " : ""}limiter le nombre de créneaux par personne, réserver un poste à certains membres ou à l&apos;organisation{overlapsAllowed ? "" : ", le rendre cumulable avec un autre créneau"} ou le supprimer (avec tous ses créneaux).</p>
       </div>
       {/* The « Cumul » control is replaced, once for the whole panel (#1467): every shift of the
           event may overlap. The per-poste values stay stored and come back once it is off. */}

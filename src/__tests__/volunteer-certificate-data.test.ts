@@ -23,6 +23,6 @@ describe("loadVolunteerHourData", () => {
     const select = d.registration.findMany.mock.calls[0][0].select
     expect(select).toMatchObject({ id: true, status: true, checkedInAt: true })
     expect(select.shift.select).toMatchObject({ id: true, roleName: true, label: true, date: true, startTime: true, endTime: true, status: true })
-    expect(select.event.select).toEqual({ id: true, title: true })
+    expect(select.event.select).toEqual({ id: true, title: true, kind: true })
   })
 })

@@ -1,3 +1,4 @@
+import { isVolunteering, volunteeringOnly } from "@/lib/event-kind"
 import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
 import { getOrgContext } from "@/lib/auth-guard"
@@ -169,6 +170,7 @@ export default async function RegistrationsPage({
         eventId={id}
         timeZone={orgTimeZone(event.organization)}
         workloadMode={workloadMode}
+        volunteering={isVolunteering(event)}
         personalLimits={personalLimits}
         organizerEmail={ctx.session.user?.email ?? null}
         answersByVolunteer={answersByVolunteer(event.questions)}
@@ -196,7 +198,7 @@ export default async function RegistrationsPage({
             : null,
           checkedInAt: r.checkedInAt?.toISOString() ?? null,
           attendanceStatus: r.attendanceStatus ?? null,
-          outsideVolunteering: r.outsideVolunteering,
+          outsideVolunteering: volunteeringOnly(event, r.outsideVolunteering),
           charterAcceptance: r.charterAcceptedAt
             ? charterAcceptanceLabel({ acceptedAt: r.charterAcceptedAt, hash: r.charterAcceptedHash, currentHash: currentCharterHash, timeZone: orgTimeZone(event.organization) })
             : null,

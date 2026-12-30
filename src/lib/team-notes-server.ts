@@ -159,7 +159,7 @@ export async function addPosteNote(eventId: string, input: { roleName: string; t
   const text = cleanTeamNote(input.text)
   return prisma.$transaction(async (tx) => {
     await lockPosteTasks(tx, eventId)
-    if (!(await tx.event.findFirst({ where: { id: eventId, teamNotesEnabled: true, personalDataAnonymizedAt: null }, select: { id: true } }))) return { status: "off" }
+    if (!(await tx.event.findFirst({ where: { id: eventId, kind: "benevolat", teamNotesEnabled: true, personalDataAnonymizedAt: null }, select: { id: true } }))) return { status: "off" }
     if (!(await tx.shift.findFirst({ where: { eventId, roleName: input.roleName, ...readableShifts(now) }, select: { id: true } }))) return { status: "no_poste" }
     const repeated = await tx.posteNote.findFirst({
       where: { eventId, roleName: input.roleName, text, createdAt: { gte: new Date(now.getTime() - REPEAT_MS) } },

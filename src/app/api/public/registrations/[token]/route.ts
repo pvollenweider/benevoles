@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { volunteeringOnly } from "@/lib/event-kind"
 import { registrantWordOf } from "@/lib/registrant-word"
 import { NextResponse } from "next/server"
 import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
@@ -71,7 +72,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
           dayContactName: true, dayContactPhone: true,
           cancelDeadlineDays: true, cancelDeadlineHours: true,
           // Workload protection (#1171): the limits this person's own programme is judged against.
-          workloadProtectionEnabled: true, workloadPolicy: true, startDate: true,
+          kind: true, workloadProtectionEnabled: true, workloadPolicy: true, startDate: true,
           // Whether a sign-up for more shifts is possible (#988).
           endDate: true, registrationsOpen: true, registrationOpensAt: true, registrationClosesAt: true,
           pages: { select: { slug: true, title: true, roleNames: true }, orderBy: { displayOrder: "asc" } },
@@ -199,7 +200,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
       status: r.status,
       // The series this date belongs to (#1921): shown in the series card, not twice.
       seriesId: r.seriesId,
-      outsideVolunteering: r.outsideVolunteering,
+      outsideVolunteering: volunteeringOnly(event, r.outsideVolunteering),
       waitingPosition: r.waitingPosition,
       waitingExpiresAt: r.waitingExpiresAt,
       // Whether the volunteer can still cancel it by themself (#946), as of this answer: the

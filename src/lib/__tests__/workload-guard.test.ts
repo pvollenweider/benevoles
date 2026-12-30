@@ -7,7 +7,7 @@ import { duplicatedWorkload } from "../event-duplicate"
 const STORED = buildPolicy({
   serviceDayStart: "08:00", maxContinuousMinutes: 360, minBreakMinutes: 30, maxDailyMinutes: 600, maxEventMinutes: 2400, minRestMinutes: 600, maxIdleGapMinutes: 120,
 }, "Europe/Zurich")
-const DATES = { startDate: "2031-07-01", endDate: "2031-07-10" }
+const DATES = { kind: "benevolat", startDate: "2031-07-01", endDate: "2031-07-10" }
 const POLICY = activePolicy(STORED, DATES)
 const s = (id: string, date: string, startTime: string, endTime: string): DutyShift => ({ id, date, startTime, endTime })
 const day = s("day", "2031-07-04", "14:00", "20:00")

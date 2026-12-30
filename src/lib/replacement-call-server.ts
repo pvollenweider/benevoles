@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { volunteeringOnly } from "./event-kind"
 import { shiftStartsAt } from "@/lib/cancel-deadline"
 import { hashCharterText } from "@/lib/charter-hash"
 import { logEvent } from "@/lib/event-log"
@@ -18,7 +19,7 @@ import { orgTimeZone } from "@/lib/time-zone"
 import { hashToken } from "@/lib/token-hash"
 import { isTokenShaped } from "@/lib/token-path"
 import { generateToken } from "@/lib/utils"
-import { isVolunteerConventionAsked, resolveCharterText } from "@/lib/volunteer-charter"
+import { eventAsksConvention, resolveCharterText } from "@/lib/volunteer-charter"
 
 /**
  * The link of a replacement call (#1927): reading it changes nothing (mail scanners open links),
@@ -44,7 +45,7 @@ function readLink(token: string) {
       shift: { select: { label: true, roleName: true, date: true, startTime: true, endTime: true, status: true, capacity: true, requiresApproval: true, place: { select: { name: true } } } },
       event: {
         select: {
-          organizationId: true, title: true, location: true, publicStatus: true, replacementCallsEnabled: true,
+          organizationId: true, title: true, location: true, kind: true, publicStatus: true, replacementCallsEnabled: true,
           organization: { select: { name: true, timeZone: true, replyToEmail: true, volunteerConventionEnabled: true, volunteerCharter: true, hasOrgInsurance: true, ...ORG_LIFECYCLE_SELECT } },
         },
       },
@@ -55,7 +56,7 @@ type Link = NonNullable<Awaited<ReturnType<typeof readLink>>>
 
 function conventionOf(link: Link): { text: string; hash: string } | null {
   const org = link.event.organization
-  if (!isVolunteerConventionAsked(org.volunteerConventionEnabled)) return null
+  if (!eventAsksConvention(link.event, org)) return null
   const text = resolveCharterText(org.volunteerCharter, org.hasOrgInsurance)
   return { text, hash: hashCharterText(text) }
 }
@@ -75,7 +76,7 @@ export async function loadReplacementCall(token: string, now: Date): Promise<Rep
   const state = replacementPageState({
     found: true,
     orgOpen: orgLinksOpen(event.organization),
-    callable: event.publicStatus === "published" && event.replacementCallsEnabled && shift.status === "open" && shiftStartsAt(shift, orgTimeZone(event.organization)) > now,
+    callable: event.publicStatus === "published" && volunteeringOnly(event, event.replacementCallsEnabled) && shift.status === "open" && shiftStartsAt(shift, orgTimeZone(event.organization)) > now,
     mine: mine?.status ?? null,
     free: occupied < shift.capacity && waiting === 0,
   })

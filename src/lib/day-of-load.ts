@@ -6,6 +6,7 @@
  * for the refresh route the page polls (#1141): one query, the same facts both ways. Server only.
  */
 
+import { volunteeringOnly } from "./event-kind"
 import type { OrgScopedPrisma } from "./prisma-org"
 import { orgTimeZone } from "./time-zone"
 import { contactPhone } from "./contact-phone"
@@ -61,7 +62,7 @@ export async function loadDayOf(
   const event = await db.event.findFirst({
     where: { id: eventId },
     select: {
-      id: true, startDate: true, endDate: true,
+      id: true, kind: true, startDate: true, endDate: true,
       ...(withRegistrationWindow
         ? { publicStatus: true, registrationsOpen: true, registrationOpensAt: true, registrationClosesAt: true, overlapsAllowed: true }
         : {}),
@@ -95,7 +96,7 @@ export async function loadDayOf(
         phone: contactPhone(r),
         checkedInAt: r.checkedInAt?.toISOString() ?? null,
         attendanceStatus: r.attendanceStatus ?? null,
-        ...(withOutsideVolunteering ? { outsideVolunteering: r.outsideVolunteering } : {}),
+        ...(withOutsideVolunteering ? { outsideVolunteering: volunteeringOnly(event, r.outsideVolunteering) } : {}),
       }))
       .sort((a, b) => a.lastName.localeCompare(b.lastName, "fr") || a.firstName.localeCompare(b.firstName, "fr")),
   }))

@@ -1,3 +1,4 @@
+import { isVolunteering } from "@/lib/event-kind"
 import { notFound, redirect } from "next/navigation"
 import { openWeeksFormFrom } from "@/lib/open-weeks-form"
 import { utcToLocalInput } from "@/lib/registration-window"
@@ -43,6 +44,8 @@ export default async function EditEventPage({ params, searchParams }: { params: 
     reminderRules: { select: { id: true, unit: true, value: true, enabled: true, archivedAt: true } },
   } })
   if (!event) notFound()
+  // Settings only volunteering has (#2049): kept, not shown, on an activity.
+  const volunteering = isVolunteering(event)
   const timeZone = orgTimeZone(event.organization)
   // Sectors (#1147): offered while the organisation can adopt them, or once the event has them.
   // The gate is read only for an event that has neither.
@@ -118,10 +121,10 @@ export default async function EditEventPage({ params, searchParams }: { params: 
           </Link>
         )}
       </div>
-      <EventForm initialData={initialData} timeZone={timeZone} hasRepeatedShifts={(event._count?.shiftRecurrences ?? 0) > 0}
+      <EventForm volunteering={volunteering} initialData={initialData} timeZone={timeZone} hasRepeatedShifts={(event._count?.shiftRecurrences ?? 0) > 0}
         seriesEveGap={eveReminderGap(event.reminderRules, parseNotificationSettings(event.organization.notificationSettings).reminders.j1)} />
       {swapsOffered && <EventShiftSwapsOption eventId={event.id} initialEnabled={event.shiftSwapsEnabled} initialApproval={event.shiftSwapsApproval} />}
-      {workload?.adoptable && (
+      {volunteering && workload?.adoptable && (
         <EventWorkloadPolicyCard
           eventId={event.id}
           initialEnabled={workload.enabled}

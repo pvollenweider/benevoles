@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { isVolunteering } from "@/lib/event-kind"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
@@ -30,7 +31,7 @@ async function resolve(req: Request, token: string, use: TokenUse): Promise<{ re
       volunteerId: true,
       eventId: true,
       volunteer: { select: { erasedAt: true, mergedIntoId: true } },
-      event: { select: { publicStatus: true, personalDataAnonymizedAt: true, organization: { select: { timeZone: true, ...ORG_LIFECYCLE_SELECT } } } },
+      event: { select: { kind: true, publicStatus: true, personalDataAnonymizedAt: true, organization: { select: { timeZone: true, ...ORG_LIFECYCLE_SELECT } } } },
     },
   })
   if (!row) {
@@ -41,7 +42,7 @@ async function resolve(req: Request, token: string, use: TokenUse): Promise<{ re
   if (!(await tokenUseAllowed(token, use))) return { response: tooManyAttempts() }
   return {
     holder: { volunteerId: row.volunteerId, eventId: row.eventId, timeZone: orgTimeZone(row.event.organization) },
-    open: row.event.publicStatus !== "archived" && !row.event.personalDataAnonymizedAt && !row.volunteer.erasedAt && !row.volunteer.mergedIntoId,
+    open: isVolunteering(row.event) && row.event.publicStatus !== "archived" && !row.event.personalDataAnonymizedAt && !row.volunteer.erasedAt && !row.volunteer.mergedIntoId,
   }
 }
 

@@ -16,7 +16,7 @@
  */
 
 import { selfCancelState, shiftStartsAt, type CancelDeadlineSetting, type SelfCancelReason } from "./cancel-deadline"
-import { eventKindOf, type EventKind } from "./event-kind"
+import { eventKindOf, volunteeringOnly, type EventKind } from "./event-kind"
 import { LIVE_STATUSES } from "./registration-capacity"
 import type { CalendarFeedUrls } from "./calendar-card-copy"
 import { todayInZone, type AbsenceView } from "./volunteer-absence"
@@ -182,7 +182,7 @@ export function buildOrgPageData(input: OrgPageBuildInput): OrgPageData {
       statusClass: orgRegistrationStatusClass(r.status),
       waitingPosition: r.waitingPosition,
       waitingExpiresAt: iso(r.waitingExpiresAt),
-      outsideVolunteering: r.outsideVolunteering ?? false,
+      outsideVolunteering: volunteeringOnly({ kind: eventKindOf(r.event.kind) }, r.outsideVolunteering ?? false),
       selfCancel: state.allowed
         ? { allowed: true, deadline: state.deadline ? state.deadline.toISOString() : null }
         : { allowed: false, reason: state.reason },

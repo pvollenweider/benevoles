@@ -46,10 +46,12 @@ type Props = {
   onCancel: () => void
   /** The event allows overlapping shifts (#1467): no warning for an overlap the rule lets through. */
   eventOverlapsAllowed?: boolean
+  /** False for an activity (#2049): no « Hors bénévolat » box. */
+  volunteering?: boolean
 }
 
 // ── Manual registration by the organizer ─────────────────────────────────────
-export default function ManualAddForm({ eventId, shifts, registrations, timeZone, workloadMode, organizerEmail = null, availability = false, form: addForm, onFormChange: setAddForm, onAdded, onCancel, eventOverlapsAllowed = false }: Props) {
+export default function ManualAddForm({ eventId, shifts, registrations, timeZone, workloadMode, organizerEmail = null, availability = false, form: addForm, onFormChange: setAddForm, onAdded, onCancel, eventOverlapsAllowed = false, volunteering = true }: Props) {
   // The request the role-limit warning is about: the override only applies to that exact form.
   const [overLimitFor, setOverLimitFor] = useState<string | null>(null)
   // Manual addition: what this shift would add to the workload of a volunteer already registered.
@@ -575,7 +577,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
         </button>
       )}
       {/* Outside volunteering (#1929): the hint is a sibling, so the name stays the two words. */}
-      <div>
+      {volunteering && <div>
         <div className="flex items-center gap-2 min-h-11">
           <input
             id="add-outside"
@@ -588,7 +590,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
           <label htmlFor="add-outside" className="text-sm text-gray-900">{OUTSIDE_VOLUNTEERING_LABEL}</label>
         </div>
         <p id="add-outside-hint" className="text-xs text-gray-700">Pour un emploi, un stage ou un service civique&nbsp;: la place compte dans le créneau, mais ces heures ne comptent pas comme du bénévolat et ne figurent pas sur l&apos;attestation. La case vaut pour tous les créneaux ajoutés avec ce formulaire.</p>
-      </div>
+      </div>}
       <div>
         <label htmlFor="add-comment" className="block text-xs font-medium text-gray-600 mb-1">Note</label>
         <input id="add-comment" type="text" value={addForm.comment} onChange={(e) => setAddForm((f) => ({ ...f, comment: e.target.value }))} className="input" placeholder="ex. Inscrit par téléphone" />

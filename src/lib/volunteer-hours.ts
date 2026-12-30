@@ -42,6 +42,7 @@
  * their sum (`personMinutes`), so the time is counted once; per-shift lines (one entry, one export
  * row) keep each shift's own duration, and an event's total is the sum of its volunteers' totals.
  */
+import { isVolunteering } from "./event-kind"
 import { shiftInstants } from "./ics"
 import { unionLength, type Interval } from "./interval-union"
 import { attendanceStateOf } from "./attendance-state"
@@ -68,7 +69,8 @@ export type HourRegistration = {
     endTime: string
     status: string
   }
-  event: { id: string; title: string }
+  /** `kind`: an activity (#2049) gives no volunteer hours. Required for the same reason. */
+  event: { id: string; title: string; kind: string }
 }
 
 export type Period = { from: string; to: string }
@@ -119,10 +121,10 @@ export type EventHourSummary = {
 
 /**
  * Only `active` registrations on a shift that was never cancelled count (owner decisions on #556),
- * and never a place held outside volunteering (#1929).
+ * and never a place held outside volunteering (#1929), nor any of an activity (#2049).
  */
-export function registrationCounts(r: Pick<HourRegistration, "status" | "shift" | "outsideVolunteering">): boolean {
-  return r.status === "active" && r.shift.status !== "cancelled" && !r.outsideVolunteering
+export function registrationCounts(r: Pick<HourRegistration, "status" | "shift" | "outsideVolunteering" | "event">): boolean {
+  return r.status === "active" && r.shift.status !== "cancelled" && !r.outsideVolunteering && isVolunteering(r.event)
 }
 
 export function withinPeriod(localDate: string, period: Period): boolean {

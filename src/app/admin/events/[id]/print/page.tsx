@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { isVolunteering, volunteeringOnly } from "@/lib/event-kind"
 import { loadReturningVolunteerIds } from "@/lib/returning-volunteers"
 import { leaderRoleNamesOf } from "@/lib/leader-scope"
 import type { Metadata } from "next"
@@ -46,7 +47,7 @@ export default async function ReportsPage({ params, searchParams }: { params: Pr
     ctx.db.event.findFirst({
       where: { id },
       select: {
-        id: true, title: true, startDate: true, endDate: true,
+        id: true, kind: true, title: true, startDate: true, endDate: true,
         shifts: {
           where: { status: { not: "cancelled" }, ...sector.shiftWhere },
           orderBy: { displayOrder: "asc" },
@@ -93,9 +94,9 @@ export default async function ReportsPage({ params, searchParams }: { params: Pr
         status: r.status,
         checkedInAt: r.checkedInAt,
         attendanceStatus: r.attendanceStatus,
-        outsideVolunteering: r.outsideVolunteering,
+        outsideVolunteering: volunteeringOnly(event, r.outsideVolunteering),
         shift: { id: s.id, roleName: s.roleName, label: s.label, date: s.date, startTime: s.startTime, endTime: s.endTime, status: s.status },
-        event: { id: event.id, title: event.title },
+        event: { id: event.id, title: event.title, kind: event.kind },
       })),
   )
   // The first-time/returning split (#557), read for this event's volunteers only.
@@ -105,7 +106,7 @@ export default async function ReportsPage({ params, searchParams }: { params: Pr
   // and registrations may still change until then.
   const provisional = event.endDate.getTime() > new Date().getTime()
   // Valuing volunteer work (#867): only with the organisation's hourly rate, from the same minutes.
-  const hourRate = hourRateOf(org)
+  const hourRate = isVolunteering(event) ? hourRateOf(org) : null
   const valuation = hourRate ? hoursValuation(summary, hourRate) : null
 
   // A report opens in a new tab and is printed from there; a download saves a file (#384).

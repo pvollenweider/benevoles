@@ -52,7 +52,7 @@ import {
 import { dayKey } from "@/lib/registration-series"
 import { localDay } from "@/lib/day-of"
 import { askedQuestions } from "@/lib/question-scope"
-import { isVolunteerConventionAsked, resolveCharterText } from "@/lib/volunteer-charter"
+import { eventAsksConvention, resolveCharterText } from "@/lib/volunteer-charter"
 import { hashCharterText } from "@/lib/charter-hash"
 import { asksNothing, handoverNeeds, readHandoverProfile, type HandoverGiven, type HandoverNeeds, type HandoverProfileError, type HandoverProfileInput } from "@/lib/series-handover-profile"
 import {
@@ -65,7 +65,7 @@ type Tx = Prisma.TransactionClient
 const isUniqueViolation = (e: unknown) => (e as { code?: unknown })?.code === "P2002"
 
 const EVENT_SELECT = {
-  id: true, organizationId: true, overlapsAllowed: true, shiftSwapsApproval: true, publicStatus: true,
+  id: true, organizationId: true, kind: true, overlapsAllowed: true, shiftSwapsApproval: true, publicStatus: true,
   cancelDeadlineDays: true, cancelDeadlineHours: true, requirePhone: true,
   organization: { select: { timeZone: true, active: true, suspendedAt: true, volunteerConventionEnabled: true, volunteerCharter: true, hasOrgInsurance: true } },
 } as const
@@ -222,7 +222,7 @@ type Loaded = {
   id: string; eventId: string; seriesId: string; volunteerId: string; recipientEmail: string; recipientId: string | null
   status: string; expiresAt: Date; termsHash: string | null; acceptedTerms?: unknown; charterAcceptedHash: string | null; charterAcceptedAt: Date | null
   event: {
-    id: string; organizationId: string; overlapsAllowed: boolean; shiftSwapsApproval: boolean; publicStatus: string; cancelDeadlineDays: number | null; cancelDeadlineHours: number | null; requirePhone: boolean
+    id: string; organizationId: string; kind: string; overlapsAllowed: boolean; shiftSwapsApproval: boolean; publicStatus: string; cancelDeadlineDays: number | null; cancelDeadlineHours: number | null; requirePhone: boolean
     organization: { timeZone: string | null; active: boolean; suspendedAt: Date | null; volunteerConventionEnabled: boolean; volunteerCharter: string | null; hasOrgInsurance: boolean }
   }
 }
@@ -246,7 +246,7 @@ async function profileNeeds(db: DbRead, h: Loaded, record: { id: string; phone: 
   const stored = new Map(rows.filter((r) => r.values.length > 0).map((r) => [r.questionId, r.values]))
   const needs = handoverNeeds({
     record, requirePhone: h.event.requirePhone, roles: shifts, asked, answered: new Set(stored.keys()),
-    conventionAsked: isVolunteerConventionAsked(h.event.organization.volunteerConventionEnabled),
+    conventionAsked: eventAsksConvention(h.event, h.event.organization),
   })
   return { needs, asked, stored }
 }
@@ -649,7 +649,7 @@ export type AcceptResult = Public<Exclude<Outcome, { kind: "preview" }>>
  */
 async function conventionProof(h: Loaded, profile: HandoverProfile | null, now: Date): Promise<{ hash: string; at: Date } | null> {
   const org = h.event.organization
-  if (!isVolunteerConventionAsked(org.volunteerConventionEnabled) || profile?.conventionAccepted !== true) return null
+  if (!eventAsksConvention(h.event, org) || profile?.conventionAccepted !== true) return null
   const text = resolveCharterText(org.volunteerCharter, org.hasOrgInsurance)
   const hash = hashCharterText(text)
   try {

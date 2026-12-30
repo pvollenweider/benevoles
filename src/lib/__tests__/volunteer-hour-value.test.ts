@@ -85,7 +85,7 @@ describe("valuation (#867)", () => {
     const reg = (id: string, start: string, end: string, checkedInAt: Date | null): HourRegistration => ({
       id, volunteerId: id, status: "active", checkedInAt, outsideVolunteering: false,
       shift: { id, roleName: "Bar", label: "Bar", date: "2026-07-04", startTime: start, endTime: end, status: "open" },
-      event: { id: "e1", title: "Fête" },
+      event: { id: "e1", title: "Fête", kind: "benevolat" },
     })
     const entries = volunteerHourEntries([reg("a", "10:00", "14:00", new Date()), reg("b", "18:00", "20:30", null)], "Europe/Zurich")
     expect(hoursValuation(splitMinutes(entries), rate(2000, "EUR"))).toEqual({ plannedCents: 13000, attestedCents: 8000 })

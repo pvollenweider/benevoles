@@ -28,7 +28,7 @@ export async function loadVolunteerHourData(
       attendanceStatus: true,
       outsideVolunteering: true,
       shift: { select: { id: true, roleName: true, label: true, date: true, startTime: true, endTime: true, status: true } },
-      event: { select: { id: true, title: true } },
+      event: { select: { id: true, title: true, kind: true } },
     },
   })
   return { member, registrations }

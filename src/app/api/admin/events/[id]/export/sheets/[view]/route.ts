@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { volunteeringOnly } from "@/lib/event-kind"
 import { NextResponse } from "next/server"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
@@ -29,6 +30,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     where: { id },
     select: {
       title: true,
+      kind: true,
       // Day-of contact (#560): on the individual sheet, handed to the volunteers, for a shift without a contact.
       dayContactName: true,
       dayContactPhone: true,
@@ -81,7 +83,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       registrations: s.registrations.map((r) => ({
         id: r.volunteer.id, firstName: r.volunteer.firstName, lastName: r.volunteer.lastName, email: r.volunteer.email,
         phone: contactPhone({ phone: r.phone, volunteer: r.volunteer }), comment: r.comment, checkedIn: !!r.checkedInAt,
-        outsideVolunteering: r.outsideVolunteering,
+        outsideVolunteering: volunteeringOnly(event, r.outsideVolunteering),
       })),
     }, event), s.roleName, event.sectorLeaders)),
   })

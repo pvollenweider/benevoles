@@ -16,7 +16,7 @@ export async function loadOrganisationReport(db: OrgScopedPrisma, period: Period
     select: {
       id: true, volunteerId: true, status: true, checkedInAt: true, attendanceStatus: true, outsideVolunteering: true,
       shift: { select: { id: true, roleName: true, label: true, date: true, startTime: true, endTime: true, status: true } },
-      event: { select: { id: true, title: true, location: true, startDate: true, endDate: true } },
+      event: { select: { id: true, title: true, kind: true, location: true, startDate: true, endDate: true } },
     },
   })
   const events = new Map(registrations.map((r) => [r.event.id, {

@@ -63,7 +63,7 @@ describe.skipIf(!RUN)("places outside volunteering", () => {
     })())
     expect(report).toBe(alone)
 
-    const returning = await loadReturningVolunteerIds(db, { id: nextEvent, startDate: new Date("2026-04-06T00:00:00Z") }, [employee, volunteer])
+    const returning = await loadReturningVolunteerIds(db, { id: nextEvent, kind: "benevolat", startDate: new Date("2026-04-06T00:00:00Z") }, [employee, volunteer])
     expect([...returning]).toEqual([volunteer])
 
     const stats = await loadDashboardStats(db, new Date("2026-03-01T00:00:00Z"))
@@ -71,6 +71,22 @@ describe.skipIf(!RUN)("places outside volunteering", () => {
     // The place is really held: two people on two places.
     expect(stats.totalRegistered).toBe(2)
     expect(stats.fillRate).toBe(100)
+  })
+
+  it("gives no volunteer hours, report line, nor returning volunteer from an activity (#2049)", async () => {
+    const db = getOrgClient(orgId)
+    const report = async () => loadOrganisationReport(db, { from: "2026-01-01", to: "2026-12-31" }, TZ)
+    const next = { id: nextEvent, startDate: new Date("2026-04-06T00:00:00Z") }
+    await prisma.event.update({ where: { id: firstEvent }, data: { kind: "activite" } })
+    try {
+      expect(volunteerHourEntries((await loadVolunteerHourData(db, volunteer))!.registrations, TZ)).toEqual([])
+      expect((await report()).total).toMatchObject({ events: 0, plannedMinutes: 0 })
+      expect((await loadDashboardStats(db, new Date("2026-03-01T00:00:00Z"))).totalVolunteers).toBe(0)
+      expect(await loadReturningVolunteerIds(db, { ...next, kind: "benevolat" }, [volunteer])).toEqual(new Set())
+      // Someone who came to an activity is returning to the next one.
+      expect(await loadReturningVolunteerIds(db, { ...next, kind: "activite" }, [volunteer])).toEqual(new Set([volunteer]))
+    } finally { await prisma.event.update({ where: { id: firstEvent }, data: { kind: "benevolat" } }) }
+    expect((await report()).total.events).toBe(1)
   })
 
   it("counts again once the marker is removed", async () => {

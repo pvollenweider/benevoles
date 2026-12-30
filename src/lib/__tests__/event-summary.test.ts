@@ -15,7 +15,7 @@ const reg = (over: RegOverrides = {}): EventSummaryRegistration => ({
   status: "active",
   checkedInAt: new Date("2026-05-02T19:00:00Z"),
   outsideVolunteering: false,
-  event: { id: "event-1", title: "Fête du village" },
+  event: { id: "event-1", title: "Fête du village", kind: "benevolat" },
   ...over,
   shift: { id: "shift-1", roleName: "Bar", label: "Bar", date: "2026-05-02", startTime: "18:00", endTime: "22:00", status: "full", ...over.shift },
 })

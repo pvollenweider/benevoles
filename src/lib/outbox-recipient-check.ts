@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { volunteeringOnly } from "./event-kind"
 import { prisma } from "./prisma"
 import { hashToken } from "./token-hash"
 import { shiftStartsAt } from "./cancel-deadline"
@@ -71,13 +72,13 @@ export async function outboxRecipientVerdict(payload: NotificationPayload): Prom
             shiftId: true,
             eventId: true,
             poolMember: { select: { volunteerId: true } },
-            event: { select: { publicStatus: true, replacementCallsEnabled: true, organization: { select: { timeZone: true } } } },
+            event: { select: { kind: true, publicStatus: true, replacementCallsEnabled: true, organization: { select: { timeZone: true } } } },
             shift: { select: { date: true, startTime: true, status: true, capacity: true } },
           },
         })
       : null
     if (!call) return REPLACEMENT_LINK_REVOKED_REASON
-    const over = call.event.publicStatus !== "published" || !call.event.replacementCallsEnabled || call.shift.status !== "open"
+    const over = call.event.publicStatus !== "published" || !volunteeringOnly(call.event, call.event.replacementCallsEnabled) || call.shift.status !== "open"
       || shiftStartsAt(call.shift, orgTimeZone(call.event.organization)) <= new Date()
       || await prisma.registration.count({ where: { shiftId: call.shiftId, status: { in: [...OCCUPYING_STATUSES] } } }) >= call.shift.capacity
     if (over) return REPLACEMENT_CALL_OVER_REASON

@@ -24,7 +24,7 @@ export async function inReplacementPool(who: Who): Promise<boolean> {
  */
 export async function joinReplacementPool({ eventId, volunteerId, token }: Who & { token: string }): Promise<"joined" | "already" | "closed"> {
   return prisma.$transaction(async (tx) => {
-    const open = await tx.$queryRaw<{ id: string }[]>`SELECT "id" FROM "Event" WHERE "id" = ${eventId} AND "replacementCallsEnabled" AND "personalDataAnonymizedAt" IS NULL FOR SHARE`
+    const open = await tx.$queryRaw<{ id: string }[]>`SELECT "id" FROM "Event" WHERE "id" = ${eventId} AND "kind" = 'benevolat' AND "replacementCallsEnabled" AND "personalDataAnonymizedAt" IS NULL FOR SHARE`
     if (open.length === 0) return "closed"
     const live = await tx.$queryRaw<{ id: string }[]>`SELECT "id" FROM "Volunteer" WHERE "id" = ${volunteerId} AND "erasedAt" IS NULL AND "mergedIntoId" IS NULL FOR UPDATE`
     if (live.length === 0) return "closed"

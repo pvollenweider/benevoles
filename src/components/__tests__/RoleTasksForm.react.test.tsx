@@ -32,6 +32,14 @@ describe("« Tâches » of a poste in « Gérer les postes » (#1928)", () => {
   beforeEach(() => { fetchMock.mockReset(); onAnnounce.mockReset(); vi.stubGlobal("fetch", fetchMock) })
   afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
+  it("has no « Tâches » button on an activity, which has none (#2049)", () => {
+    render(<RoleManagerPanel open panelId="p" eventId="evt-1" shifts={[shift("s1", "Bar")]} setShifts={noop} roles={["Bar"]} setRoles={noop} initialTasks={null}
+      onClose={noop} onAnnounce={onAnnounce} onRequestDelete={noop} onDeletingChange={noop} onDeleteError={noop} onRoleDeleted={noop} />)
+    expect(screen.queryByRole("button", { name: /^Tâches/ })).toBeNull()
+    expect(screen.queryByText(/liste de tâches/)).toBeNull()
+    expect(button("Renommer le poste Bar")).toBeInTheDocument()
+  })
+
   it("says when a poste has no task, and opens on the first field", () => {
     open()
     expect(button("Tâches : aucune, poste « Accueil »")).toHaveTextContent("Tâches")

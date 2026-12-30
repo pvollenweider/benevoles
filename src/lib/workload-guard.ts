@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { volunteeringOnly } from "./event-kind"
 import { COMMITTED_STATUSES, lockShifts } from "./registration-capacity"
 import {
   activePolicy, evaluateWorkload, findingKey, minorsApply, parseWorkloadPolicy, workloadChange, workloadFindingMessage, WORKLOAD_BIRTHDATE_REQUIRED, WORKLOAD_POLICY_INCOMPLETE,
@@ -49,17 +50,17 @@ export async function lockWorkloadExclusive(tx: Tx, eventId: string): Promise<vo
 export type WorkloadGate = { kind: "off" } | { kind: "on"; policy: ActivePolicy } | { kind: "incomplete" }
 
 /** The event fields a gate is built from: the protection and the dates (the days-off rule's horizon). */
-export type WorkloadEventRow = { workloadProtectionEnabled: boolean; workloadPolicy: unknown; startDate: Date | string; endDate: Date | string }
+export type WorkloadEventRow = { kind: string; workloadProtectionEnabled: boolean; workloadPolicy: unknown; startDate: Date | string; endDate: Date | string }
 
 /** The gate of a stored event row. Enabled with a policy that does not parse: closed, never open. */
 export function workloadGateOf(event: WorkloadEventRow | null | undefined): WorkloadGate {
-  if (!event?.workloadProtectionEnabled) return { kind: "off" }
+  if (!event || !volunteeringOnly(event, event.workloadProtectionEnabled)) return { kind: "off" }
   const parsed = parseWorkloadPolicy(event.workloadPolicy)
   return parsed.ok ? { kind: "on", policy: activePolicy(parsed.policy, event) } : { kind: "incomplete" }
 }
 
 /** What a gate reads of the event row. */
-export const WORKLOAD_EVENT_SELECT = { workloadProtectionEnabled: true, workloadPolicy: true, startDate: true, endDate: true } as const
+export const WORKLOAD_EVENT_SELECT = { kind: true, workloadProtectionEnabled: true, workloadPolicy: true, startDate: true, endDate: true } as const
 
 /** The gate read inside the transaction, after the shared lock. */
 export async function readWorkloadGate(tx: Tx, eventId: string): Promise<WorkloadGate> {

@@ -30,7 +30,7 @@ const reg = (over: RegOverrides = {}): HourRegistration => ({
   status: "active",
   checkedInAt: new Date("2026-05-01T20:00:00Z"),
   outsideVolunteering: false,
-  event: { id: "event-1", title: "Fête du village" },
+  event: { id: "event-1", title: "Fête du village", kind: "benevolat" },
   ...over,
   shift: { id: "shift-1", roleName: "Bar", label: "Bar", date: "2026-05-02", startTime: "18:00", endTime: "22:00", status: "full", ...over.shift },
 })
@@ -321,7 +321,7 @@ describe("memberHourTotals (#557)", () => {
   it("groups entries per volunteer with distinct event count, shift count and the planned/attested split", () => {
     const entries: HourEntry[] = [
       ...volunteerHourEntries([reg({ volunteerId: "vol-1" })], TZ),
-      ...volunteerHourEntries([reg({ id: "reg-2", volunteerId: "vol-1", checkedInAt: null, event: { id: "event-2", title: "Marché de Noël" }, shift: { id: "s2", date: "2026-05-03" } })], TZ),
+      ...volunteerHourEntries([reg({ id: "reg-2", volunteerId: "vol-1", checkedInAt: null, event: { id: "event-2", title: "Marché de Noël", kind: "benevolat" }, shift: { id: "s2", date: "2026-05-03" } })], TZ),
       ...volunteerHourEntries([reg({ id: "reg-3", volunteerId: "vol-2", shift: { id: "s3" } })], TZ),
     ]
     const totals = memberHourTotals(entries)

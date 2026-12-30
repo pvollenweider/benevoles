@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { volunteeringOnly } from "./event-kind"
+
 // Imported by a client component (OrgCharterForm): no Prisma, no Node built-ins here.
 
 /**
@@ -209,6 +211,10 @@ export function resolveCharterText(organizationCharter: string | null | undefine
 export function isVolunteerConventionAsked(volunteerConventionEnabled: boolean | null | undefined): boolean {
   return volunteerConventionEnabled !== false
 }
+
+/** Whether this event asks for it: never an activity (#2049), whatever the organisation's setting. */
+export const eventAsksConvention = (event: { kind: string }, organization: { volunteerConventionEnabled?: boolean | null } | null | undefined): boolean =>
+  volunteeringOnly(event, isVolunteerConventionAsked(organization?.volunteerConventionEnabled))
 
 /**
  * Read-only settings summary: a null charter is not missing, volunteers see the default text.

@@ -107,7 +107,7 @@ const protectedCtx = (s = { ...shift("2030-07-11", "14:00", "20:00"), name: "Bar
   eventId: "evt", shift: s, eventDates: DATES, timeZone: TZ, gate: { kind: "on", policy }, mode: { kind: "policy", policy },
 })
 const warningsCtx = (s = { ...shift("2030-07-11", "14:00", "20:00"), name: "Bar" }): AssistContext => ({
-  eventId: "evt", shift: s, eventDates: DATES, timeZone: TZ, gate: { kind: "off" }, mode: workloadModeOf({ workloadProtectionEnabled: false, ...EVENT }, TZ),
+  eventId: "evt", shift: s, eventDates: DATES, timeZone: TZ, gate: { kind: "off" }, mode: workloadModeOf({ kind: "benevolat", workloadProtectionEnabled: false, ...EVENT }, TZ),
 })
 const held = (id: string, date: string, start: string, end: string, kind: HeldMission["kind"] = "confirmed"): HeldMission => ({ id, date, startTime: start, endTime: end, kind, name: `Poste ${id}` })
 const person = (lastName: string, extra: Partial<CandidateInput> = {}): CandidateInput => ({ volunteerId: `v-${lastName}`, firstName: "Léa", lastName, answer: null, held: [], ...extra })

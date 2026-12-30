@@ -56,6 +56,8 @@ type Props = {
   timeZone: string
   /** How the event judges workload (#465 warnings, or its #1171 protection); warnings by default. */
   workloadMode?: WorkloadMode
+  /** False for an activity (#2049): no « Hors bénévolat », as its hours never count. */
+  volunteering?: boolean
   /** Personal workload limits by volunteer (#1171, lot 2), for the rows' findings. */
   personalLimits?: Record<string, PersonalLimits>
   /** Answers to the event's custom questions (#483), by volunteer. */
@@ -75,7 +77,7 @@ type Props = {
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
-export default function RegistrationsManager({ eventId, initialRegistrations, shifts, initialShiftFilter, initialSearch, initialRequestsOnly = false, timeZone, workloadMode, personalLimits, answersByVolunteer = {}, organizerEmail = null, groupLinks = [], initialGroupFilter = "", sectorFilter = null, availability = false, eventOverlapsAllowed = false }: Props) {
+export default function RegistrationsManager({ eventId, initialRegistrations, shifts, initialShiftFilter, initialSearch, initialRequestsOnly = false, timeZone, workloadMode, personalLimits, answersByVolunteer = {}, organizerEmail = null, groupLinks = [], initialGroupFilter = "", sectorFilter = null, availability = false, eventOverlapsAllowed = false, volunteering = true }: Props) {
   const [registrations, setRegistrations] = useState<Registration[]>(initialRegistrations)
   // Workload per volunteer, from the registrations shown here: the non-blocking #465 warnings, or,
   // on a protected event (#1171), the limits it enforces that a programme no longer respects.
@@ -650,6 +652,7 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
       {showAddForm && (
         <ManualAddForm
           key={addFormOpenings}
+          volunteering={volunteering}
           eventId={eventId}
           shifts={shifts}
           registrations={registrations}
@@ -674,8 +677,8 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
           toUndoAbsentCount={selectedToUndoAbsent.length}
           toMarkLeftEarlyCount={selectedToUndo.length}
           toUndoLeftEarlyCount={selectedToUndoLeftEarly.length}
-          toMarkOutsideCount={selectedToMarkOutside.length}
-          toUnmarkOutsideCount={selectedToUnmarkOutside.length}
+          toMarkOutsideCount={volunteering ? selectedToMarkOutside.length : 0}
+          toUnmarkOutsideCount={volunteering ? selectedToUnmarkOutside.length : 0}
           activeCount={selectedCancellableRegs.length}
           noneWithEmail={selectedRegs.every((r) => !r.volunteer.email)}
           noActiveWithEmail={selectedActiveRegs.every((r) => !r.volunteer.email)}

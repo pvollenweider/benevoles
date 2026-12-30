@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { volunteeringOnly } from "./event-kind"
 import { absenceRanges } from "@/lib/volunteer-absence-db"
 import { dayInAbsences } from "@/lib/volunteer-absence"
 import { hashCharterText } from "@/lib/charter-hash"
@@ -18,7 +19,7 @@ import {
 } from "@/lib/signup-transaction"
 import { orgTimeZone } from "@/lib/time-zone"
 import { registrationToken } from "@/lib/token-vault"
-import { isVolunteerConventionAsked, resolveCharterText } from "@/lib/volunteer-charter"
+import { eventAsksConvention, resolveCharterText } from "@/lib/volunteer-charter"
 
 /**
  * Giving a freed place to someone who answers a replacement call (#1927), in the caller's
@@ -108,12 +109,12 @@ export async function takeReplacementPlace(tx: SignupTx, input: {
   const settings = await tx.event.findUniqueOrThrow({
     where: { id: eventId },
     select: {
-      publicStatus: true, replacementCallsEnabled: true, personalDataAnonymizedAt: true, requirePhone: true, overlapsAllowed: true,
+      kind: true, publicStatus: true, replacementCallsEnabled: true, personalDataAnonymizedAt: true, requirePhone: true, overlapsAllowed: true,
       organization: { select: { volunteerConventionEnabled: true, volunteerCharter: true, hasOrgInsurance: true } },
       questions: { where: { archivedAt: null }, orderBy: { position: "asc" } },
     },
   })
-  if (settings.publicStatus !== "published" || !settings.replacementCallsEnabled || settings.personalDataAnonymizedAt) return refuse("closed")
+  if (settings.publicStatus !== "published" || !volunteeringOnly(settings, settings.replacementCallsEnabled) || settings.personalDataAnonymizedAt) return refuse("closed")
   const agreed = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM "ReplacementPoolMember" WHERE "eventId" = ${eventId} AND "volunteerId" = ${volunteerId} FOR SHARE`
   const present = await tx.registration.findFirst({ where: { eventId, volunteerId, status: { in: [...LIVE_STATUSES] } }, orderBy: [{ phone: { sort: "desc", nulls: "last" } }, { id: "asc" }], select: { phone: true } })
   if (agreed.length === 0 || !present) return refuse("not_in_pool")
@@ -130,7 +131,7 @@ export async function takeReplacementPlace(tx: SignupTx, input: {
     if (!storedAnswersComplete(asked, new Map(stored.map((a) => [a.questionId, a.values])))) return refuse("incomplete")
   }
   const org = settings.organization
-  const conventionAsked = isVolunteerConventionAsked(org?.volunteerConventionEnabled)
+  const conventionAsked = eventAsksConvention(settings, org)
   if (conventionAsked && charter?.hash !== hashCharterText(resolveCharterText(org?.volunteerCharter, org?.hasOrgInsurance))) return refuse("convention")
 
   let planned
