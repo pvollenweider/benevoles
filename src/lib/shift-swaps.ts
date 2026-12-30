@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { eventKindOf } from "./event-kind"
 import { selfCancelDeadline, type CancelDeadlineSetting, type ShiftWhen } from "./cancel-deadline"
 import { roleLimitBreaches } from "./role-limit"
 import { memberMayTake } from "./role-reservation"
@@ -251,6 +252,16 @@ export function agreementTerms(requesterShift: SwapShift, counterShift: SwapShif
 
 // ── Words ───────────────────────────────────────────────────────────────────
 
+/** The reasons that name a poste, in the words of an activity (#2049). */
+const ACTIVITY_REFUSALS: Partial<Record<SwapEndReason, string>> = {
+  role_limit: "Cet échange dépasse le nombre de créneaux autorisé par personne pour cette activité.",
+  shift_changed: "L'un des deux créneaux a changé (horaire, lieu, activité ou conditions).",
+  assigned_only: "Cette activité est attribuée directement : elle ne s'échange pas.",
+  other_poste: "Ces deux créneaux ne sont pas de la même activité : ils ne peuvent pas s'échanger.",
+  other_sector: "Ces deux activités ne permettent pas un échange de créneaux.",
+  sector_changed: "La répartition des activités a changé : cet échange n'est plus possible.",
+}
+
 /**
  * Why a swap cannot happen, in the volunteers' register. Never names the other person's mission
  * nor which of the two plans breaks a rule: « Cet échange crée un conflit d'horaire » is enough.
@@ -258,7 +269,9 @@ export function agreementTerms(requesterShift: SwapShift, counterShift: SwapShif
 /** An offer the requester's own situation stops (AUTHZ-08): said to the offerer, without why. */
 export const SWAP_OFFER_NOT_POSSIBLE = "Cet échange n'est pas possible avec ce créneau. Propose un autre de tes créneaux."
 
-export function swapRefusalMessage(code: SwapEndReason): string {
+export function swapRefusalMessage(code: SwapEndReason, kind?: string | null): string {
+  const activity = eventKindOf(kind) === "activite" ? ACTIVITY_REFUSALS[code] : undefined
+  if (activity) return activity
   switch (code) {
     case "overlap":
       return "Cet échange crée un conflit d'horaire."

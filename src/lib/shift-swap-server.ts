@@ -166,7 +166,7 @@ const REG_SELECT = {
 } as const
 
 const EVENT_SELECT = {
-  id: true, title: true, organizationId: true, publicStatus: true, shiftSwapsEnabled: true, shiftSwapsApproval: true, overlapsAllowed: true,
+  id: true, title: true, organizationId: true, publicStatus: true, kind: true, shiftSwapsEnabled: true, shiftSwapsApproval: true, overlapsAllowed: true,
   cancelDeadlineDays: true, cancelDeadlineHours: true,
   organization: { select: { slug: true, timeZone: true, active: true, suspendedAt: true } },
 } as const
@@ -361,7 +361,7 @@ function endedPayload(event: LoadedEvent, req: LockedRequest, person: LoadedRegi
     dedupeKey: `shift_swap_ended:${req.id}:${req.revision}:${person.volunteerId}:${outcome}`,
     data: {
       volunteerName: nameOf(person), eventTitle: event.title, orgSlug: event.organization.slug,
-      outcome, reason: reason ? swapRefusalMessage(reason) : null, kept: shiftPart(person.shift), editToken,
+      outcome, reason: reason ? swapRefusalMessage(reason, event.kind) : null, kept: shiftPart(person.shift), editToken,
     },
   }
 }
@@ -430,13 +430,13 @@ export async function publishSwapRequest(db: SwapDbLike, input: { registrationId
       const [reg, event] = await Promise.all([loadRegistration(tx, input.registrationId), loadEvent(tx, pre.eventId)])
       if (!reg || !event || reg.volunteerId !== input.volunteerId) return notFound()
       if (eventUnavailable(event) || !event.shiftSwapsEnabled) return unavailable()
-      if (reg.status !== "active" || reg.shiftId !== pre.shiftId) return { ok: false, httpStatus: 409, error: swapRefusalMessage("not_confirmed"), code: "not_confirmed" }
-      if (reg.shift.status === "cancelled") return { ok: false, httpStatus: 409, error: swapRefusalMessage("shift_cancelled"), code: "shift_cancelled" }
+      if (reg.status !== "active" || reg.shiftId !== pre.shiftId) return { ok: false, httpStatus: 409, error: swapRefusalMessage("not_confirmed", event.kind), code: "not_confirmed" }
+      if (reg.shift.status === "cancelled") return { ok: false, httpStatus: 409, error: swapRefusalMessage("shift_cancelled", event.kind), code: "shift_cancelled" }
       const hidden = assignedOnlyRoles(await tx.shift.findMany({ where: { eventId: event.id, status: { not: "cancelled" }, assignedOnly: true }, select: { roleName: true, assignedOnly: true } }))
-      if (reg.shift.assignedOnly || hidden.has(reg.shift.roleName)) return { ok: false, httpStatus: 409, error: swapRefusalMessage("assigned_only"), code: "assigned_only" }
+      if (reg.shift.assignedOnly || hidden.has(reg.shift.roleName)) return { ok: false, httpStatus: 409, error: swapRefusalMessage("assigned_only", event.kind), code: "assigned_only" }
       const deadline = selfCancelDeadline(reg.shift, event, orgTimeZone(event.organization))
       const expiresAt = input.expiresAt && input.expiresAt < deadline ? input.expiresAt : deadline
-      if (!beforeSwapDeadline(now, expiresAt)) return { ok: false, httpStatus: 409, error: swapRefusalMessage("deadline"), code: "deadline" }
+      if (!beforeSwapDeadline(now, expiresAt)) return { ok: false, httpStatus: 409, error: swapRefusalMessage("deadline", event.kind), code: "deadline" }
       if (await registrationBusy(tx, reg.id)) return { ok: false, httpStatus: 409, error: SWAP_BUSY, code: "busy" }
       const created = await tx.shiftSwapRequest.create({
         data: { eventId: event.id, registrationId: reg.id, volunteerId: reg.volunteerId, shiftId: reg.shiftId, shiftHash: shiftHashOf(reg.shift), expiresAt },
@@ -481,22 +481,22 @@ export async function offerSwap(db: SwapDbLike, input: { requestId: string; regi
       if (!event) return notFound()
       if (eventUnavailable(event)) return unavailable()
       if (req.status !== "open") return stateError(req.status)
-      if (req.volunteerId === input.volunteerId) return { ok: false, httpStatus: 409, error: swapRefusalMessage("same_person"), code: "same_person" }
+      if (req.volunteerId === input.volunteerId) return { ok: false, httpStatus: 409, error: swapRefusalMessage("same_person", event.kind), code: "same_person" }
       if (req.declinedVolunteerIds.includes(input.volunteerId)) return { ok: false, httpStatus: 409, error: SWAP_ALREADY_DECLINED, code: "declined" }
       const [mine, theirs] = await Promise.all([loadRegistration(tx, req.registrationId), loadRegistration(tx, input.registrationId)])
       if (!theirs || theirs.volunteerId !== input.volunteerId) return notFound()
-      if (theirs.status !== "active" || theirs.shiftId !== preReg.shiftId) return { ok: false, httpStatus: 409, error: swapRefusalMessage("not_confirmed"), code: "not_confirmed" }
+      if (theirs.status !== "active" || theirs.shiftId !== preReg.shiftId) return { ok: false, httpStatus: 409, error: swapRefusalMessage("not_confirmed", event.kind), code: "not_confirmed" }
       if (await registrationBusy(tx, theirs.id, req.id)) return { ok: false, httpStatus: 409, error: SWAP_BUSY, code: "busy" }
       // Pierre's side or the request itself can no longer work: it ends, and he is told.
       const own = requesterSide(req, event, mine, now)
       if (!own.ok) {
         outboxIds = await endRequest(tx, req, event, own.end, own.reason, { type: "system" }, now)
-        return { ok: false, httpStatus: 409, error: swapRefusalMessage(own.reason), status: own.end, code: own.reason }
+        return { ok: false, httpStatus: 409, error: swapRefusalMessage(own.reason, event.kind), status: own.end, code: own.reason }
       }
       // Anything else is about this offer: refused, the request stays open for another one.
       const proposed: LockedRequest = { ...req, counterRegistrationId: theirs.id, counterVolunteerId: theirs.volunteerId, counterShiftId: theirs.shiftId }
       const verdict = await evaluateSwap(tx, proposed, event, mine, theirs, now, { terms: false, viewer: "offerer" })
-      if (!verdict.ok) return { ok: false, httpStatus: 409, error: verdict.reason === "not_possible" ? SWAP_OFFER_NOT_POSSIBLE : swapRefusalMessage(verdict.reason), status: "open", code: verdict.reason }
+      if (!verdict.ok) return { ok: false, httpStatus: 409, error: verdict.reason === "not_possible" ? SWAP_OFFER_NOT_POSSIBLE : swapRefusalMessage(verdict.reason, event.kind), status: "open", code: verdict.reason }
       const revision = req.revision + 1
       await tx.shiftSwapRequest.update({
         where: { id: req.id },
@@ -623,7 +623,7 @@ export async function confirmSwap(db: SwapDbLike, input: { requestId: string; vo
     const verdict = await evaluateSwap(tx, req, event, mine, theirs, now, { terms: true, viewer: "requester" })
     if (!verdict.ok) {
       outboxIds = await endRequest(tx, req, event, verdict.end, verdict.reason, { type: "volunteer", id: input.volunteerId }, now)
-      return { ok: false, httpStatus: 409, error: swapRefusalMessage(verdict.reason), status: verdict.end, code: verdict.reason }
+      return { ok: false, httpStatus: 409, error: swapRefusalMessage(verdict.reason, event.kind), status: verdict.end, code: verdict.reason }
     }
     if (verdict.approval) {
       await tx.shiftSwapRequest.update({ where: { id: req.id }, data: { status: "approval", confirmedAt: now } })
@@ -693,7 +693,7 @@ async function decideSwapIn(db: SwapDbLike, input: { organizationId: string; req
     const verdict = await evaluateSwap(tx, req, event, mine, theirs, now, { terms: true })
     if (!verdict.ok) {
       outboxIds = await endRequest(tx, req, event, verdict.end, verdict.reason, actor, now)
-      return { ok: false, httpStatus: 409, error: swapRefusalMessage(verdict.reason), status: verdict.end, code: verdict.reason }
+      return { ok: false, httpStatus: 409, error: swapRefusalMessage(verdict.reason, event.kind), status: verdict.end, code: verdict.reason }
     }
     // Dated availability (#1146, lot B), once every rule passed (the workload protection
     // included): each person's received shift, on their answer read under the locks of

@@ -215,11 +215,16 @@ describe("swap states and words", () => {
 
   it("never names the other person's mission in a refusal", () => {
     expect(swapRefusalMessage("overlap")).toBe("Cet échange crée un conflit d'horaire.")
+    expect(swapRefusalMessage("other_poste", "activite")).toBe("Ces deux créneaux ne sont pas de la même activité : ils ne peuvent pas s'échanger.")
+    expect(swapRefusalMessage("other_poste", "benevolat")).toBe(swapRefusalMessage("other_poste"))
   })
 
   it("has a message and a log label for every reason", () => {
     for (const code of Object.keys(SWAP_REASON_LOG_LABELS) as SwapEndReason[]) {
       expect(swapRefusalMessage(code)).toMatch(/\.$/)
+      // An activity (#2049) has no « poste ».
+      expect(swapRefusalMessage(code, "activite")).toMatch(/\.$/)
+      expect(swapRefusalMessage(code, "activite")).not.toMatch(/poste/)
     }
   })
 })

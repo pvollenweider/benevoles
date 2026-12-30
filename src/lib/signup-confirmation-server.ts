@@ -7,6 +7,7 @@
  * the registrations and queues the usual emails.
  */
 
+import { eventKindOf, type EventKind } from "./event-kind"
 import { instantParts } from "@/i18n/format"
 import { randomBytes } from "node:crypto"
 import { prisma } from "@/lib/prisma"
@@ -84,7 +85,7 @@ export async function loadSignupConfirmation(token: string) {
     where: signupConfirmationTokenWhere(token),
     select: {
       ...CONFIRMATION_SELECT,
-      event: { select: { id: true, title: true, slug: true, publicStatus: true, organization: { select: { name: true, slug: true, timeZone: true, ...ORG_LIFECYCLE_SELECT } } } },
+      event: { select: { id: true, title: true, slug: true, kind: true, publicStatus: true, organization: { select: { name: true, slug: true, timeZone: true, ...ORG_LIFECYCLE_SELECT } } } },
       registrations: { select: REGISTRATION_FOR_CONFIRMATION },
     },
   })
@@ -108,6 +109,8 @@ export type SignupConfirmationView = {
   details: {
     eventTitle: string
     eventSlug: string
+    /** Which texts the page says (#2049). */
+    eventKind: EventKind
     organizationName: string
     firstShifts: { label: string; roleName: string; date: Date; startTime: string; endTime: string; waitlist: boolean; requiresApproval: boolean }[]
     /** While the request waits; null otherwise. */
@@ -139,6 +142,7 @@ export async function signupConfirmationView(token: string, now: Date = new Date
     details: {
       eventTitle: row.event.title,
       eventSlug: row.event.slug,
+      eventKind: eventKindOf(row.event.kind),
       organizationName: row.event.organization.name,
       firstShifts: [...new Set([...row.waitlistShiftIds, ...row.registrations.map((r) => r.shiftId)])]
         .map((id) => byId.get(id))

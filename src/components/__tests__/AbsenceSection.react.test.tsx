@@ -19,13 +19,13 @@ const reg = (id: string, date: string, title: string, over: Partial<OrgPageRegis
   waitingExpiresAt: null,
   selfCancel: { allowed: true, deadline: null },
   shift: { id: `s-${id}`, roleName: "Caisse", label: "Caisse", date: `${date}T00:00:00.000Z`, startTime: "17:00", endTime: "20:00" },
-  event: { id: `e-${id}`, title, slug: "epicerie", publicStatus: "published" },
+  event: { id: `e-${id}`, title, slug: "epicerie", publicStatus: "published", kind: "benevolat" },
   ...over,
 })
 
 const base: OrgPageData = {
   volunteer: { firstName: "Marie", lastName: "Dubois", email: "marie.dubois@example.ch" },
-  organization: { name: "Épicerie solidaire", slug: "epicerie" },
+  organization: { name: "Épicerie solidaire", slug: "epicerie", kind: "benevolat" },
   timeZone: "Europe/Zurich",
   nextId: "r1",
   registrations: [

@@ -453,7 +453,7 @@ export default function MyRegistrationPage() {
     // the refusal and the contacts to tell, a group named by the refusal that takes focus, so the
     // refusal is read on focus and the contacts follow (no alert talking over it).
     if (failure?.status === 409) {
-      const refused = withdrawFailureText(failure, tWithdraw)
+      const refused = withdrawFailureText(failure, tWithdraw, teamNameOf(data?.organizationName, common.team))
       const reason: SelfCancelReason = failure.reason ?? "deadline"
       setData((d) => d ? { ...d, registrations: d.registrations.map((r) => r.id === reg.id ? { ...r, selfCancel: { allowed: false, reason, refused } } : r) } : d)
       setFocusRequest({ candidates: [byId(closedId(reg.id)), byId(LIST_TITLE_ID)], regionId: cardId(reg.id) })
@@ -461,7 +461,7 @@ export default function MyRegistrationPage() {
     }
 
     if (failure) {
-      const message = withdrawFailureText(failure, tWithdraw)
+      const message = withdrawFailureText(failure, tWithdraw, teamNameOf(data?.organizationName, common.team))
       // The alert is filled once focus is back on the trigger, so it is not cut off by the move.
       setFocusRequest({
         candidates: [byId(triggerId(reg.editToken)), byId(LIST_TITLE_ID)],

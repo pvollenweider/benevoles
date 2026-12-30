@@ -58,19 +58,19 @@ describe("the result", () => {
 
 describe("a failure", () => {
   it("says whether something was cancelled and what to do", () => {
-    expect(withdrawFailureText({ network: true }, t)).toBe("La connexion a échoué : l'annulation n'a peut-être pas été enregistrée. Recharge la page pour vérifier.")
-    expect(withdrawFailureText({ status: 404 }, t)).toBe("Ce créneau était déjà annulé ou n'existe plus. Recharge la page pour voir tes inscriptions à jour.")
-    expect(withdrawFailureText({ status: 429 }, t)).toBe("Trop de tentatives : rien n'a été annulé. Réessaie dans une heure.")
-    expect(withdrawFailureText({ status: 500 }, t)).toBe("L'annulation n'a pas abouti : rien n'a été annulé. Réessaie dans un moment.")
+    expect(withdrawFailureText({ network: true }, t, "Les Amis")).toBe("La connexion a échoué : l'annulation n'a peut-être pas été enregistrée. Recharge la page pour vérifier.")
+    expect(withdrawFailureText({ status: 404 }, t, "Les Amis")).toBe("Ce créneau était déjà annulé ou n'existe plus. Recharge la page pour voir tes inscriptions à jour.")
+    expect(withdrawFailureText({ status: 429 }, t, "Les Amis")).toBe("Trop de tentatives : rien n'a été annulé. Réessaie dans une heure.")
+    expect(withdrawFailureText({ status: 500 }, t, "Les Amis")).toBe("L'annulation n'a pas abouti : rien n'a été annulé. Réessaie dans un moment.")
   })
 
   it.each(["ended", "started", "deadline"] as const)("too late (%s): the same words as the server", (reason) => {
-    expect(withdrawFailureText({ status: 409, reason, error: "other" }, t)).toBe(cancelRefusedError(reason))
+    expect(withdrawFailureText({ status: 409, reason, error: "other" }, t, "Les Amis")).toBe(cancelRefusedError(reason))
   })
 
   it("a reason unknown here shows the server's sentence, else a general one", () => {
-    expect(withdrawFailureText({ status: 409, reason: "new" as never, error: " Phrase du serveur. " }, t)).toBe("Phrase du serveur.")
-    expect(withdrawFailureText({ status: 409 }, t)).toBe("Ce créneau ne peut plus être annulé en ligne : rien n'a été annulé. Préviens directement l'équipe.")
+    expect(withdrawFailureText({ status: 409, reason: "new" as never, error: " Phrase du serveur. " }, t, "Les Amis")).toBe("Phrase du serveur.")
+    expect(withdrawFailureText({ status: 409 }, t, "Les Amis")).toBe("Ce créneau ne peut plus être annulé en ligne : rien n'a été annulé. Préviens directement l'équipe.")
   })
 })
 

@@ -72,7 +72,7 @@ export type ViewRequest = {
 export type VolunteerSwapInput = {
   now: Date
   timeZone: string
-  event: CancelDeadlineSetting & { shiftSwapsEnabled: boolean; shiftSwapsApproval: boolean; overlapsAllowed?: boolean; sectorsAdoptedAt?: Date | string | null }
+  event: CancelDeadlineSetting & { kind?: string; shiftSwapsEnabled: boolean; shiftSwapsApproval: boolean; overlapsAllowed?: boolean; sectorsAdoptedAt?: Date | string | null }
   me: string
   /** Each person concerned (me and the requesters of open requests), by volunteer id. */
   persons: Map<string, SwapPerson>
@@ -123,7 +123,7 @@ export function buildVolunteerSwapView(input: VolunteerSwapInput): VolunteerSwap
       needsApproval: !!other && needsSwapApproval(own, other, event),
       gives: shiftView(own),
       receives: other ? shiftView(other) : null,
-      endMessage: !isLiveSwapStatus(r.status) && !PERSONAL_ENDS.has(r.status) && r.endReason ? swapRefusalMessage(r.endReason as SwapEndReason) : null,
+      endMessage: !isLiveSwapStatus(r.status) && !PERSONAL_ENDS.has(r.status) && r.endReason ? swapRefusalMessage(r.endReason as SwapEndReason, event.kind) : null,
       otherName: r.counterVolunteerId ? input.names?.get(side === "requester" ? r.counterVolunteerId : r.volunteerId) ?? null : null,
     })
   }

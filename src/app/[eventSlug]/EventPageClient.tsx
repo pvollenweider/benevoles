@@ -6,6 +6,7 @@
 import { TeamNameProvider } from "@/components/public/TeamNameContext"
 import { RegistrantWordProvider } from "@/components/public/RegistrantWordContext"
 import { registrantWordOf } from "@/lib/registrant-word"
+import { teamNameOf } from "@/lib/team-name"
 import { hasShortShift, shiftDetailsById } from "@/lib/shift-details"
 import type { PublicSector } from "@/lib/sectors"
 import { useLocale, useMessages, useTranslations } from "next-intl"
@@ -1074,7 +1075,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
 
     if (failure) {
       if (failure.status === 409) setMyRegistrations((prev) => prev.map((r) => (r.token === pending.token ? { ...r, cancellable: false } : r)))
-      setWithdrawError(withdrawFailureText(failure, tWithdraw))
+      setWithdrawError(withdrawFailureText(failure, tWithdraw, teamNameOf(event?.organizationName)))
       // Already there after a keyboard press; WebKit leaves a tapped button unfocused. Refused for
       // good (#946): the confirm button goes, focus on « J'ai compris ».
       setFocusRequest({ candidates: [() => (failure?.status === 409 ? withdrawKeepRef.current : withdrawConfirmRef.current)] })

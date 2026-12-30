@@ -1,6 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
+import { messagesFor } from "@/i18n/messages"
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
 import { act, render, screen, fireEvent, waitFor, cleanup, within } from "@/i18n/testing-render"
@@ -27,12 +28,12 @@ const reg = (over: Partial<OrgPageRegistration> & { id: string; status: string; 
     startTime: "10:00",
     endTime: "12:00",
   },
-  event: { id: `e-${over.id}`, title: over.title, slug: `fete`, publicStatus: "published" },
+  event: { id: `e-${over.id}`, title: over.title, slug: `fete`, publicStatus: "published", kind: "benevolat" },
 })
 
 const base: OrgPageData = {
   volunteer: { firstName: "Léa", lastName: "M", email: "lea@example.ch" },
-  organization: { name: "Asso", slug: "asso" },
+  organization: { name: "Asso", slug: "asso", kind: "benevolat" },
   timeZone: "Europe/Zurich",
   nextId: "r1",
   registrations: [
@@ -129,6 +130,19 @@ describe("OrgPersonalPage", () => {
     expect(screen.getByRole("alertdialog")).toHaveTextContent("Tu veux annuler le créneau Bar du vendredi 2 mai 2031, de 22h à 2h le lendemain, pour Fête ?")
     fireEvent.click(confirmButton())
     await waitFor(() => expect(screen.getAllByText("Créneau annulé : Bar, vendredi 2 mai 2031, de 22h à 2h le lendemain, pour Fête.").length).toBeGreaterThan(0))
+  })
+
+  // The page lists events of both kinds (#2049).
+  it("says a refused withdrawal with the words of each event", async () => {
+    stubFetch(() => json({ error: "x", reason: "deadline" }, 409))
+    const course = reg({ id: "r2", status: "active", date: "2031-05-03", title: "Yoga" })
+    course.event.kind = "activite"
+    render(<OrgPersonalPage token="tok" data={{ ...base, nextId: null, registrations: [base.registrations[0], course] }} activityWithdrawal={messagesFor("fr", "activite").withdrawal} />)
+    for (const [title, end] of [["Yoga", "Préviens directement Asso."], ["Fête", "Préviens directement l'équipe ou le responsable du poste."]]) {
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(`Annuler le créneau Bar.*${title}`) }))
+      fireEvent.click(confirmButton())
+      await waitFor(() => expect(screen.getAllByText((text) => text.startsWith("Le délai pour annuler toi-même") && text.endsWith(end)).length).toBeGreaterThan(0))
+    }
   })
 
   it("opens a confirmation with « Non, garder » focused, Escape returns to the trigger", async () => {

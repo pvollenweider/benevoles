@@ -14,6 +14,7 @@ import type { AppLocale } from "../locales"
 import { textsOutsideCatalogue } from "../outside-catalogue"
 import { textsIn } from "../testing"
 
+vi.mock("@/lib/event-kind-server", () => ({ kindOfPersonalLink: async () => "benevolat" }))
 vi.mock("next-intl/server", async () => (await import("../testing")).frenchServer)
 
 // « Échanger un créneau » on the personal page (#648).
@@ -107,7 +108,7 @@ describe("« Échanger un créneau » in another language", () => {
 it("the personal page's layout gives the card its texts", async () => {
   const v = view([swap("offered")], others)
   serve(v)
-  const { container } = render(await MyRegistrationsLayout({ children: card }))
+  const { container } = render(await MyRegistrationsLayout({ params: Promise.resolve({ token: "t".repeat(16) }), children: card }))
   expect(await screen.findByRole("heading", { name: "Échanger un créneau" })).toBeInTheDocument()
   expect(screen.getByRole("heading", { name: /^Jean, initiale D te propose un échange\s: Bar, Soir/ })).toBeInTheDocument()
   expect(container.innerHTML).not.toMatch(/shiftSwaps\.|shiftRoster\./)

@@ -4,7 +4,9 @@
 import type { Metadata } from "next"
 import { cache } from "react"
 import { NextIntlClientProvider } from "next-intl"
-import { getLocale, getMessages, getTranslations } from "next-intl/server"
+import { getLocale, getTranslations } from "next-intl/server"
+import { eventMessages } from "@/i18n/event-messages"
+import { eventKindOf } from "@/lib/event-kind"
 import EmailLinkPage from "@/components/public/EmailLinkPage"
 import SignupEmailConfirmation from "@/components/public/SignupEmailConfirmation"
 import { signupConfirmationView } from "@/lib/signup-confirmation-server"
@@ -45,7 +47,7 @@ export default async function SignupEmailConfirmationPage({ params }: { params: 
   const { state, details } = await loadConfirmation(token)
   const locale = await getLocale()
   // Only this page's texts reach the browser.
-  const { common, signupConfirmation } = await getMessages()
+  const { common, signupConfirmation } = await eventMessages(details?.eventKind ?? eventKindOf(null))
   return (
     <EmailLinkPage>
       {state === TOO_MANY_ATTEMPTS

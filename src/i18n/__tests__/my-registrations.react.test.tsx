@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 
 const link = "t".repeat(16)
+vi.mock("@/lib/event-kind-server", () => ({ kindOfPersonalLink: async () => "benevolat" }))
 vi.mock("next/navigation", () => ({ useParams: () => ({ token: "t".repeat(16) }) }))
 vi.mock("next-intl/server", async () => (await import("../testing")).frenchServer)
 
@@ -85,7 +86,7 @@ describe("the layout", () => {
   it("gives the page its texts, and the tab and Home Screen their name", async () => {
     serve(200, page(every))
     const errors = vi.spyOn(console, "error")
-    const { container } = render(await MyRegistrationsLayout({ children: <MyRegistrationPage /> }))
+    const { container } = render(await MyRegistrationsLayout({ params: Promise.resolve({ token: "t".repeat(16) }), children: <MyRegistrationPage /> }))
     await screen.findByRole("heading", { level: 1, name: "Mes inscriptions" })
     expect(screen.getByText("Liste d'attente · position 3")).toBeInTheDocument()
     expect(screen.getByText("Confirme avant vendredi 4 juillet à 10:30, sinon la place passe à la personne suivante.")).toBeInTheDocument()

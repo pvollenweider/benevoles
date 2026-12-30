@@ -5,6 +5,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { NextIntlClientProvider } from "next-intl"
 import { getLocale, getMessages, getTranslations } from "next-intl/server"
+import { eventMessages } from "@/i18n/event-messages"
 import { loadOrgPage } from "@/lib/org-personal-page-load"
 import TooManyAttemptsNotice from "@/components/public/TooManyAttemptsNotice"
 import OrgUnavailableNotice from "@/components/public/OrgUnavailableNotice"
@@ -59,11 +60,14 @@ export default async function OrgPersonalPageRoute({ params }: { params: Promise
       </main>
     )
   }
-  // Only what the page reads.
-  const { absence, calendar, footer, orgPage, registrationState, withdrawal } = await getMessages()
+  // Only what the page reads. The page itself follows the organisation's default kind, and each
+  // registration the kind of its own event (#2049).
+  const { absence, calendar, footer, orgPage, registrationState } = await eventMessages(loaded.data.organization.kind)
+  const { withdrawal } = await eventMessages("benevolat")
+  const activityWithdrawal = loaded.data.registrations.some((r) => r.event.kind === "activite") ? (await eventMessages("activite")).withdrawal : undefined
   return (
     <NextIntlClientProvider locale={await getLocale()} messages={{ absence, calendar, footer, orgPage, registrationState, withdrawal }}>
-      <OrgPersonalPage token={token} data={loaded.data} />
+      <OrgPersonalPage token={token} data={loaded.data} activityWithdrawal={activityWithdrawal} />
     </NextIntlClientProvider>
   )
 }

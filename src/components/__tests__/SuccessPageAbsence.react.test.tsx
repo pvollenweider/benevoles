@@ -11,6 +11,7 @@ vi.mock("next/navigation", () => ({
   useParams: () => ({ eventSlug: "fete" }),
 }))
 
+vi.mock("@/lib/event-kind-server", () => ({ kindOfPublicEvent: async () => "benevolat" }))
 vi.mock("next-intl/server", async () => (await import("@/i18n/testing")).frenchServer)
 
 import type { SignupAbsence } from "@/lib/volunteer-absence-copy"
@@ -37,7 +38,7 @@ describe("success page — sign-up during an absence (#1923)", () => {
   it("recalls the absence once the details load, under the heading, with a word before the colour", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(registration(ABSENCE)))))
     search = "token=tok-1"
-    render(await SuccessPage())
+    render(await SuccessPage({ params: Promise.resolve({ eventSlug: "fete" }) }))
     const text = await screen.findByText(NOTICE)
     expect(text.closest("p")).toHaveTextContent(/^Attention\s:\sLe mardi 3 juin 2031/)
     // The prefix opens the first paragraph only.
@@ -50,7 +51,7 @@ describe("success page — sign-up during an absence (#1923)", () => {
   it("shows nothing when no date is concerned", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(registration(null)))))
     search = "token=tok-1"
-    render(await SuccessPage())
+    render(await SuccessPage({ params: Promise.resolve({ eventSlug: "fete" }) }))
     await waitFor(() => expect(screen.queryByText("Chargement des détails")).not.toBeInTheDocument())
     expect(screen.queryByText(/Attention/)).not.toBeInTheDocument()
   })
@@ -58,7 +59,7 @@ describe("success page — sign-up during an absence (#1923)", () => {
   it("never asks without the link: the public confirmation stays neutral", async () => {
     const fetch = vi.fn()
     vi.stubGlobal("fetch", fetch)
-    render(await SuccessPage())
+    render(await SuccessPage({ params: Promise.resolve({ eventSlug: "fete" }) }))
     expect(await screen.findByRole("heading", { level: 1 })).toBeInTheDocument()
     expect(fetch).not.toHaveBeenCalled()
     expect(screen.queryByText(/absence/)).not.toBeInTheDocument()

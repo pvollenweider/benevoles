@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import { NextIntlClientProvider } from "next-intl"
-import { getLocale, getMessages, getTranslations } from "next-intl/server"
+import { getLocale, getTranslations } from "next-intl/server"
+import { eventMessages } from "@/i18n/event-messages"
+import { kindOfPublicEvent } from "@/lib/event-kind-server"
 import { successHeading } from "@/lib/registration-success"
 import { siteName } from "@/lib/site"
 import SuccessPageClient from "./SuccessPageClient"
@@ -19,9 +21,9 @@ export async function generateMetadata({ searchParams }: {
   return { title: `${t(key, { count })} — ${siteName()}` }
 }
 
-export default async function SuccessPage() {
-  // Only this page's texts reach the browser.
-  const { common, footer, push, signupAbsence, signupSuccess, waitlistSteps } = await getMessages()
+export default async function SuccessPage({ params }: { params: Promise<{ eventSlug: string }> }) {
+  // Only this page's texts reach the browser, for the kind of its event (#2049).
+  const { common, footer, push, signupAbsence, signupSuccess, waitlistSteps } = await eventMessages(await kindOfPublicEvent((await params).eventSlug))
   return (
     <NextIntlClientProvider locale={await getLocale()} messages={{ common, footer, push, signupAbsence, signupSuccess, waitlistSteps }}>
       <SuccessPageClient />

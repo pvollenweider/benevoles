@@ -6,7 +6,8 @@
 import { TeamNameProvider } from "@/components/public/TeamNameContext"
 import { Fragment, useLayoutEffect, useState } from "react"
 import Link from "next/link"
-import { useLocale, useMessages, useTranslations } from "next-intl"
+import { createTranslator, useLocale, useMessages, useTranslations } from "next-intl"
+import type { Messages } from "@/i18n/messages"
 import { frenchLang } from "@/i18n/locales"
 import OrgPageFooter from "@/components/OrgPageFooter"
 import CalendarSubscribeCard from "@/components/public/CalendarSubscribeCard"
@@ -15,7 +16,7 @@ import type { AbsenceLine } from "@/lib/volunteer-absence-copy"
 import { calendarCard } from "@/lib/calendar-card-copy"
 import { fmtRange } from "@/lib/gantt-utils"
 import { dayLabelWithYear, spokenTimeRange } from "@/lib/spoken-time"
-import { cancelUntil, withdrawDoneText, withdrawFailureText, withdrawKind, withdrawWhen, type WithdrawFailure } from "@/lib/withdraw-texts"
+import { cancelUntil, withdrawDoneText, withdrawFailureText, withdrawKind, withdrawWhen, type WithdrawFailure, type WithdrawTexts } from "@/lib/withdraw-texts"
 import type { SelfCancelReason } from "@/lib/cancel-deadline"
 import { offerDeadlineText, orgStatusText } from "@/lib/registration-state-texts"
 import { announce } from "@/lib/announce"
@@ -23,7 +24,7 @@ import { focusFirstAvailable, type FocusCandidate } from "@/lib/focus-return"
 import type { OrgPageData, OrgPageRegistration } from "@/lib/org-personal-page"
 import { orgPersonalEventPath } from "@/lib/org-link-paths"
 
-type Props = { token: string; data: OrgPageData }
+type Props = { token: string; data: OrgPageData; /** For the registrations of an activity (#2049), when there is one: the page lists events of both kinds. */ activityWithdrawal?: Messages["withdrawal"] }
 
 const cardId = (registrationId: string) => `org-registration-${registrationId}`
 const triggerId = (registrationId: string) => `org-cancel-${registrationId}`
@@ -67,12 +68,15 @@ function absenceLine(reg: OrgPageRegistration, t: Parameters<typeof orgStatusTex
  * confirmation says the shift, its date, its time and the event in one sentence; and the page's
  * status region is screen-reader-only while a short visible answer takes the removed card's place.
  */
-export default function OrgPersonalPage({ token, data }: Props) {
-  const footerTexts = useMessages().footer
+export default function OrgPersonalPage({ token, data, activityWithdrawal }: Props) {
+  const messages = useMessages()
+  const footerTexts = messages.footer
   /** On what the association wrote, and on the sentences of the server. */
-  const ownLang = frenchLang(useLocale())
+  const locale = useLocale()
+  const ownLang = frenchLang(locale)
   const t = useTranslations("orgPage")
   const tWithdraw = useTranslations("withdrawal")
+  const tWithdrawActivity: WithdrawTexts = createTranslator({ locale, messages: { withdrawal: activityWithdrawal ?? messages.withdrawal }, namespace: "withdrawal" })
   const tCalendar = useTranslations("calendar")
   const [registrations, setRegistrations] = useState(data.registrations)
   const [pendingId, setPendingId] = useState<string | null>(null)
@@ -156,7 +160,7 @@ export default function OrgPersonalPage({ token, data }: Props) {
 
     if (failure?.status === 409) {
       const reason: SelfCancelReason = failure.reason ?? "deadline"
-      const text = withdrawFailureText(failure, tWithdraw)
+      const text = withdrawFailureText(failure, reg.event.kind === "activite" ? tWithdrawActivity : tWithdraw, data.organization.name)
       setRefusals((prev) => ({ ...prev, [reg.id]: { text, reason } }))
       setFocusRequest({
         candidates: [byId(closedId(reg.id)), byId("org-list-title"), byId("org-empty-title")],
@@ -167,7 +171,7 @@ export default function OrgPersonalPage({ token, data }: Props) {
       return
     }
     if (failure) {
-      const text = withdrawFailureText(failure, tWithdraw)
+      const text = withdrawFailureText(failure, reg.event.kind === "activite" ? tWithdrawActivity : tWithdraw, data.organization.name)
       // The alert is filled once focus is back on the trigger, so it is not cut off by the move.
       setFocusRequest({
         candidates: [byId(triggerId(reg.id)), byId(viewId(reg.id)), byId("org-list-title"), byId("org-empty-title")],

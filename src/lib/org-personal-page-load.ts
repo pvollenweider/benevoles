@@ -64,7 +64,7 @@ export const loadOrgPage = cache(async (token: string): Promise<OrgPageLoaded> =
       waitingExpiresAt: true,
       outsideVolunteering: true,
       shift: { select: { id: true, roleName: true, label: true, date: true, startTime: true, endTime: true } },
-      event: { select: { id: true, title: true, slug: true, publicStatus: true, cancelDeadlineDays: true, cancelDeadlineHours: true } },
+      event: { select: { id: true, title: true, slug: true, publicStatus: true, kind: true, cancelDeadlineDays: true, cancelDeadlineHours: true } },
     },
     orderBy: [{ shift: { date: "asc" } }, { shift: { startTime: "asc" } }],
   })
@@ -81,7 +81,7 @@ export const loadOrgPage = cache(async (token: string): Promise<OrgPageLoaded> =
 
   const data = buildOrgPageData({
     volunteer: { firstName: target.firstName, lastName: target.lastName, email: target.email },
-    organization: { name: target.organization.name, slug: target.organization.slug, timeZone: target.organization.timeZone },
+    organization: { name: target.organization.name, slug: target.organization.slug, timeZone: target.organization.timeZone, eventKindDefault: target.organization.eventKindDefault },
     registrations,
     now: new Date(),
     timeZone,

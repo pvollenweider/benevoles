@@ -40,9 +40,10 @@ const isReason = (r: unknown): r is SelfCancelReason => r === "ended" || r === "
  * Why a withdrawal failed. Each one says that nothing was withdrawn, since the card stays; a 404
  * means the registration is already gone, so reloading is the way forward. Past the deadline or the
  * shift's start (409, #946) the server gives a reason: its own sentence is only for one unknown here.
+ * `team` is the association's name (« préviens directement Les Amis »), said for an activity (#2049).
  */
-export function withdrawFailureText(i: WithdrawFailure, t: WithdrawTexts): string {
-  if (i.status === 409) return isReason(i.reason) ? t(`failure.${i.reason}`) : i.error?.trim() || t("failure.closed")
+export function withdrawFailureText(i: WithdrawFailure, t: WithdrawTexts, team: string): string {
+  if (i.status === 409) return isReason(i.reason) ? t(`failure.${i.reason}`, { team }) : i.error?.trim() || t("failure.closed")
   if (i.network) return t("failure.network")
   if (i.status === 404) return t("failure.notFound")
   if (i.status === 429) return t("failure.tooMany")
