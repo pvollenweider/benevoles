@@ -7,6 +7,7 @@ import { escapeHtml } from "@/lib/html-escape"
 import { seriesDay, seriesUntil, type SeriesPattern } from "../../registration-series-copy"
 import { btn, myPageUrl, wrap, type RenderedEmail } from "./shared"
 import { emailTexts, type Said } from "./texts"
+import { elidesBefore } from "../../french-elision"
 import { digestMonthName, type DigestLine, type DigestSection, type DigestState } from "../../series-digest"
 
 type Say = ReturnType<typeof emailTexts>["say"]
@@ -164,7 +165,8 @@ export function renderSeriesDigest(p: NotificationPayload): RenderedEmail {
   const { locale, say, own, seriesTitle } = emailTexts(p)
   const hello = say("emails.bonjour", { firstName: String(d.volunteerName ?? "").split(" ")[0] })
   const sections = d.sections ?? []
-  const values = { month: digestMonthName(d.month), eventTitle: own(d.eventTitle), count: sections.reduce((n, s) => n + s.lines.length, 0) }
+  const month = digestMonthName(d.month)
+  const values = { month, elides: elidesBefore(month) ? "yes" : "no", eventTitle: own(d.eventTitle), count: sections.reduce((n, s) => n + s.lines.length, 0) }
   const url = d.editToken ? myPageUrl(d.orgSlug, d.editToken) : null
   const lead = say("seriesEmails.digest.lead", values)
   const line = (l: DigestLine) => {

@@ -40,8 +40,8 @@
     "preheader": "{lead} Confirme depuis ta page."
   },
   "digest": {
-    "subject": "Tes créneaux de {month} — {eventTitle}",
-    "lead": "Voici tes dates de {month} pour {eventTitle} ({count, plural, =1 {# date} other {# dates}}).",
+    "subject": "Tes créneaux {elides, select, yes {d''} other {de }}{month} — {eventTitle}",
+    "lead": "Voici tes dates {elides, select, yes {d''} other {de }}{month} pour {eventTitle} ({count, plural, =1 {# date} other {# dates}}).",
     "section": "<strong>{title}</strong> ({hours})",
     "sectionText": "{title} ({hours}) :",
     "after": "Tu reçois ce récapitulatif chaque mois au lieu d'un rappel avant chaque date. Si une date change ou est annulée, tu reçois un email à part. Tu peux changer ce choix sur ta page."

@@ -81,6 +81,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Récapitulatif du mois** : l'email écrit « Tes créneaux d'août », et non « de août » ; de même pour avril et octobre.
 - **Documentation** : le guide « Mes inscriptions » donne les deux adresses, celle de toutes tes inscriptions et celle d'un seul événement. « Exporter et conserver ses données » résume les durées de conservation en cinq lignes, au-dessus du tableau complet.
 - **Plans techniques** : l'état du passage à PostgreSQL 19 et celui des activités régulières sont à jour. <!-- interne -->
 - **Inscription avec une adresse incomplète** (« lea@exemple ») ou une date de naissance impossible : le message dit quoi corriger, au lieu de « Données invalides (email) ».
