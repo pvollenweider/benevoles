@@ -65,15 +65,15 @@ export function storedPersonalLayers(layers: PersonalLayers): { version: number;
 export function checkPersonalLimits(value: unknown, event: Pick<WorkloadLimitsV1, PersonalField>): { ok: true; limits: PersonalLimits } | { ok: false; problems: PolicyProblem[] } {
   const v = (value && typeof value === "object" ? value : {}) as Record<string, unknown>
   if (Object.keys(v).some((k) => !(PERSONAL_FIELDS as readonly string[]).includes(k))) {
-    return { ok: false, problems: [{ field: "version", message: "Limite inconnue." }] }
+    return { ok: false, problems: [{ field: "version", message: "Limite inconnue.", reason: { code: "unknown" } }] }
   }
   const problems = stricterProblems(v, event, (f) => `personal${f.charAt(0).toUpperCase()}${f.slice(1)}`, "Limite personnelle", false)
   if (problems.length > 0) return { ok: false, problems }
   const limits: PersonalLimits = {}
   for (const f of PERSONAL_FIELDS) if (typeof v[f] === "number") limits[f] = v[f] as number
-  if (Object.keys(limits).length === 0) return { ok: false, problems: [{ field: "version", message: "Indiquez au moins une limite, plus stricte que celle de l'événement." }] }
+  if (Object.keys(limits).length === 0) return { ok: false, problems: [{ field: "version", message: "Indiquez au moins une limite, plus stricte que celle de l'événement.", reason: { code: "none" } }] }
   const cont = limits.maxContinuousMinutes, daily = limits.maxDailyMinutes ?? event.maxDailyMinutes
-  if (cont !== undefined && cont > daily) return { ok: false, problems: [{ field: "personalMaxContinuousMinutes" as PolicyProblem["field"], message: "Limite personnelle — la durée sans vraie pause ne peut pas dépasser la durée par journée." }] }
+  if (cont !== undefined && cont > daily) return { ok: false, problems: [{ field: "personalMaxContinuousMinutes" as PolicyProblem["field"], message: "Limite personnelle — la durée sans vraie pause ne peut pas dépasser la durée par journée.", reason: { code: "continuousOverDaily" } }] }
   return { ok: true, limits }
 }
 

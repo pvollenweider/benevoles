@@ -98,6 +98,13 @@
     "saved": "Tes limites sont enregistrées.",
     "removed": "Tes limites sont retirées : celles de l'événement s'appliquent.",
     "notRespected": "Ces limites ne sont pas respectées par le programme actuel : rien n'a été enregistré. Il faut d'abord retirer ou déplacer des missions.",
+    "problem": {
+      "range": "Limite personnelle — {field} : entre {min} et {max}.",
+      "looser": "Limite personnelle — {field} : jamais moins stricte que la limite de l''événement ({event}).",
+      "unknown": "Limite inconnue.",
+      "none": "Indiquez au moins une limite, plus stricte que celle de l'événement.",
+      "continuousOverDaily": "Limite personnelle — la durée sans vraie pause ne peut pas dépasser la durée par journée."
+    },
     "failed": "Tes limites n'ont pas pu être enregistrées. Réessaie.",
     "offline": "La connexion a échoué : rien n'a été enregistré. Réessaie."
   }

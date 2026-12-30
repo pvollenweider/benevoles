@@ -13,7 +13,8 @@ import { fmtDuration } from "@/lib/signup-recap"
 import { workloadFactText } from "@/lib/workload-texts"
 import type { WorkloadFact } from "@/lib/workload-view"
 import { personalFormFrom, personalValuesFromForm, type PersonalFormState } from "@/lib/workload-policy-form"
-import { isMinimumField, PERSONAL_FIELDS, type PersonalField, type PersonalLimits } from "@/lib/workload-policy"
+import { limitProblemText } from "@/lib/personal-limit-texts"
+import { isMinimumField, PERSONAL_FIELDS, type PersonalField, type PersonalLimits, type PolicyProblem } from "@/lib/workload-policy"
 import PersonalLimitsFields, { personalInputId, type PersonalLimitsTexts } from "@/components/workload/PersonalLimitsFields"
 
 type State = { available: false } | { available: true; event: Record<PersonalField, number>; mine: PersonalLimits | null; organisation: PersonalLimits | null }
@@ -50,6 +51,8 @@ export default function MyWorkloadLimits({ token }: { token: string }) {
   const [error, setError] = useState("")
   /** The failure is a sentence of the server: French. */
   const [frenchFailure, setFrenchFailure] = useState(false)
+  /** So are the errors under the fields. */
+  const [frenchProblems, setFrenchProblems] = useState(false)
   const [findings, setFindings] = useState<string[]>([])
   const [status, setStatus] = useState("")
   const [busy, setBusy] = useState(false)
@@ -88,16 +91,22 @@ export default function MyWorkloadLimits({ token }: { token: string }) {
     const data = res ? await res.json().catch(() => ({})) : {}
     setBusy(false)
     if (!res || !res.ok) {
-      const problems: { field: string; message: string }[] = Array.isArray(data.problems) ? data.problems : []
+      const sent: PolicyProblem[] = Array.isArray(data.problems) ? data.problems : []
+      // Said by the page when it knows every reason, else all by the server: one language at a time.
+      const own = sent.map((p) => limitProblemText(p.reason, t))
+      const known = own.every((text) => text !== null)
+      const problems = sent.map((p, i) => ({ field: p.field as string, message: (known ? own[i] : null) ?? p.message }))
+      const said = known ? problems[0]?.message : undefined
       const facts: WorkloadFact[] = Array.isArray(data.facts) ? data.facts : []
       const reasons = facts.map((f) => workloadFactText(f, tWorkload))
       flushSync(() => setErrors(new Map(problems.map((p) => [p.field, p.message]))))
       const first = problems.find((p) => p.field.startsWith("personal"))
       if (first) document.getElementById(personalInputId(ID, first.field))?.focus()
-      const french = facts.length === 0 && typeof data.error === "string"
+      const french = facts.length === 0 && said === undefined && typeof data.error === "string"
       setFrenchFailure(french)
+      setFrenchProblems(!known)
       // The reasons arrive with the sentence they explain: one announcement, in the same alert.
-      announce((text) => { setError(text); setFindings(text ? reasons : []) }, french ? data.error : t(facts.length > 0 ? "notRespected" : res ? "failed" : "offline"))
+      announce((text) => { setError(text); setFindings(text ? reasons : []) }, french ? data.error : said ?? t(facts.length > 0 ? "notRespected" : res ? "failed" : "offline"))
       return
     }
     if (!(data as State).available) {
@@ -132,7 +141,7 @@ export default function MyWorkloadLimits({ token }: { token: string }) {
         </div>
       )}
       <form noValidate onSubmit={(e) => { e.preventDefault(); void send("PUT") }} className="space-y-3">
-        <PersonalLimitsFields idPrefix={ID} form={form} onChange={(next) => { setForm(next); setErrors(new Map()) }} errors={errors} event={state.event} texts={texts} errorLang={ownLang} />
+        <PersonalLimitsFields idPrefix={ID} form={form} onChange={(next) => { setForm(next); setErrors(new Map()) }} errors={errors} event={state.event} texts={texts} errorLang={frenchProblems ? ownLang : undefined} />
         <div className="flex flex-wrap gap-2">
           <button ref={saveRef} type="submit" aria-disabled={busy || undefined} className={`min-h-11 sm:min-h-6 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 ${busy ? "opacity-50" : ""} ${focusRing}`}>
             {busy ? t("saving") : t("save")}
