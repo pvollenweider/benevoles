@@ -570,7 +570,7 @@ describe("POST /api/public/registrations — workload protection branches (#1703
 
     const res = await POST(makeRequest())
     expect(res.status).toBe(409)
-    expect(await res.json()).toEqual({ error: WORKLOAD_PRIVATE_REFUSAL, code: "workload", workload: [] })
+    expect(await res.json()).toEqual({ error: WORKLOAD_PRIVATE_REFUSAL, code: "workload", workload: [], refusal: { code: "workload", reason: "private" } })
   })
 
   it("refuses with WORKLOAD_POLICY_INCOMPLETE when the event workload gate is incomplete", async () => {
@@ -582,6 +582,7 @@ describe("POST /api/public/registrations — workload protection branches (#1703
       error: WORKLOAD_POLICY_INCOMPLETE,
       code: "workload",
       workload: [WORKLOAD_POLICY_INCOMPLETE],
+      refusal: { code: "workload", reason: "incomplete" },
     })
   })
 

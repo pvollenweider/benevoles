@@ -238,6 +238,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   const tForm = useTranslations("signupForm")
   const tFields = useTranslations("signupFields")
   const tErrors = useTranslations("signupErrors")
+  const tWorkload = useTranslations("workload")
   const tWithdraw = useTranslations("withdrawal")
   const optional = (text: React.ReactNode) => <span className="text-gray-500 font-normal">{text}</span>
   const footerTexts = useMessages().footer
@@ -893,7 +894,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
       })
     } catch {
       // Everything typed stays in place; retrying is safe, the server re-sends the link instead of duplicating.
-      setFailure(describeSignupFailure({ network: true }, tErrors, t))
+      setFailure(describeSignupFailure({ network: true }, tErrors, t, tWorkload))
       setSubmitting(false)
       focusFailure.current = true
       return
@@ -903,7 +904,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     try {
       data = await res.json()
     } catch {
-      setFailure(describeSignupFailure({ status: res.status, network: !res.ok }, tErrors, t))
+      setFailure(describeSignupFailure({ status: res.status, network: !res.ok }, tErrors, t, tWorkload))
       setSubmitting(false)
       focusFailure.current = true
       return
@@ -914,7 +915,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
       // A refused answer (#483) marks its field, like the page's own check.
       const refused = (data as unknown as { questionErrors?: unknown }).questionErrors
       if (Array.isArray(refused)) {
-        const said = refusalSentences((data as { refusal?: SignupRefusalReason }).refusal, tErrors, t)
+        const said = refusalSentences((data as { refusal?: SignupRefusalReason }).refusal, tErrors, t, tWorkload)
         const rows = refused.filter((x): x is { questionId: string; message: string } => typeof x?.questionId === "string" && typeof x?.message === "string")
           .map((x, i) => ({ ...x, message: said?.[i] ?? x.message }))
         setQuestionErrors(new Map(rows.map((x) => [x.questionId, x.message])))
@@ -925,7 +926,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
         }
       }
       // Errors never carry a management token (#285): the owner gets it by email instead.
-      setFailure(describeSignupFailure({ status: res.status, body: data }, tErrors, t))
+      setFailure(describeSignupFailure({ status: res.status, body: data }, tErrors, t, tWorkload))
       // The server refused the convention (#569): back to the checkbox, the alert is still announced.
       if (data.field === "charterAccepted") {
         // Stale page (#1468): the convention was turned on after this page loaded, so there is

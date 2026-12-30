@@ -88,6 +88,7 @@ import {
 } from "@/lib/signup-transaction"
 import { clearShiftDeclines } from "@/lib/shift-decline-clear"
 import { WORKLOAD_PRIVATE_REFUSAL, type WorkloadFinding } from "@/lib/workload-policy"
+import { workloadRefusalOf, type WorkloadRefusal } from "@/lib/workload-refusal"
 import { emailEqualsInsensitive } from "@/lib/email-lookup"
 
 const schema = z.object({
@@ -1199,9 +1200,9 @@ function signupWorkloadBody(e: SignupWorkloadError) {
   // and only from public inputs): never a person's own limits, nor an age read from their record.
   const publicFinding = (f: WorkloadFinding) => f.scope !== "personal" && (f.scope !== "minor" || e.typedBirthDate)
   if (v.reason === "findings" && !e.proven && !v.findings.every((f) => publicFinding(f) && reproducibleFrom(f, e.submitted, v.policy, { birthDate: e.person?.birthDate }))) {
-    return { error: WORKLOAD_PRIVATE_REFUSAL, code: "workload" as const, workload: [] as string[] }
+    return { error: WORKLOAD_PRIVATE_REFUSAL, code: "workload" as const, workload: [] as string[], refusal: { code: "workload", reason: "private" } satisfies WorkloadRefusal }
   }
-  return workloadRefusalBody(v, SIGNUP_WORKLOAD_LEAD)
+  return { ...workloadRefusalBody(v, SIGNUP_WORKLOAD_LEAD), refusal: workloadRefusalOf(v) }
 }
 
 /**

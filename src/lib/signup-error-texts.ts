@@ -7,6 +7,7 @@ import type { SignupErrorTexts } from "./form-errors"
 import { fieldLabelName, type NativeValidity, type SignupProblem } from "./public-signup"
 import { formatDay } from "./registration-window"
 import type { SignupRefusalReason } from "./signup-refusal"
+import { workloadRefusalText, type WorkloadTexts } from "./workload-texts"
 
 /** Which sentence of messages/fr/signup-errors.json the sign-up form says for a problem (#648). */
 
@@ -52,7 +53,7 @@ export function answerProblemText(question: string, p: AnswerProblem, t: SignupE
  * What the server refused, one sentence per refused answer and otherwise a single one; null for a
  * code this page does not know (a page left open since an older version), or none.
  */
-export function refusalSentences(r: SignupRefusalReason | undefined, t: SignupErrorTexts, tPage: EventPageTexts): string[] | null {
+export function refusalSentences(r: SignupRefusalReason | undefined, t: SignupErrorTexts, tPage: EventPageTexts, tWorkload: WorkloadTexts): string[] | null {
   if (!r) return null
   switch (r.code) {
     case "answers":
@@ -87,6 +88,10 @@ export function refusalSentences(r: SignupRefusalReason | undefined, t: SignupEr
       if (held >= max) return [t("refusal.roleLimit.reached", { role, held })]
       if (held === 0) return [t("refusal.roleLimit.asked", { role, max, asked: String(asked), extra: String(asked - max) })]
       return [t("refusal.roleLimit.held", { role, max, held: String(held), left: String(max - held) })]
+    }
+    case "workload": {
+      const text = workloadRefusalText(r, "signup", tWorkload)
+      return text === null ? null : [text]
     }
     case "duplicate":
     case "staleLink":

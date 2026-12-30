@@ -10,6 +10,8 @@ import { frenchLang } from "@/i18n/locales"
 import { flushSync } from "react-dom"
 import { announce } from "@/lib/announce"
 import { fmtDuration } from "@/lib/signup-recap"
+import { workloadFactText } from "@/lib/workload-texts"
+import type { WorkloadFact } from "@/lib/workload-view"
 import { personalFormFrom, personalValuesFromForm, type PersonalFormState } from "@/lib/workload-policy-form"
 import { isMinimumField, PERSONAL_FIELDS, type PersonalField, type PersonalLimits } from "@/lib/workload-policy"
 import PersonalLimitsFields, { personalInputId, type PersonalLimitsTexts } from "@/components/workload/PersonalLimitsFields"
@@ -27,6 +29,7 @@ const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:o
  */
 export default function MyWorkloadLimits({ token }: { token: string }) {
   const t = useTranslations("myPage.limits")
+  const tWorkload = useTranslations("workload")
   const ownLang = frenchLang(useLocale())
   const team = useTeamName()
   const texts: PersonalLimitsTexts = {
@@ -86,14 +89,15 @@ export default function MyWorkloadLimits({ token }: { token: string }) {
     setBusy(false)
     if (!res || !res.ok) {
       const problems: { field: string; message: string }[] = Array.isArray(data.problems) ? data.problems : []
-      const reasons: string[] = Array.isArray(data.workload) ? data.workload : []
+      const facts: WorkloadFact[] = Array.isArray(data.facts) ? data.facts : []
+      const reasons = facts.map((f) => workloadFactText(f, tWorkload))
       flushSync(() => setErrors(new Map(problems.map((p) => [p.field, p.message]))))
       const first = problems.find((p) => p.field.startsWith("personal"))
       if (first) document.getElementById(personalInputId(ID, first.field))?.focus()
-      const french = typeof data.error === "string"
+      const french = facts.length === 0 && typeof data.error === "string"
       setFrenchFailure(french)
       // The reasons arrive with the sentence they explain: one announcement, in the same alert.
-      announce((text) => { setError(text); setFindings(text ? reasons : []) }, french ? data.error : t(res ? "failed" : "offline"))
+      announce((text) => { setError(text); setFindings(text ? reasons : []) }, french ? data.error : t(facts.length > 0 ? "notRespected" : res ? "failed" : "offline"))
       return
     }
     if (!(data as State).available) {
@@ -141,7 +145,7 @@ export default function MyWorkloadLimits({ token }: { token: string }) {
       <div role="alert" className={error ? "space-y-3" : "sr-only"}>
         {error && <p lang={frenchFailure ? ownLang : undefined} className="text-sm text-red-700">{error}</p>}
         {findings.length > 0 && (
-          <ul role="list" lang={ownLang} className="list-disc pl-5 space-y-0.5">{findings.map((f) => <li key={f}>{f}</li>)}</ul>
+          <ul role="list" className="list-disc pl-5 space-y-0.5">{findings.map((f) => <li key={f}>{f}</li>)}</ul>
         )}
       </div>
       <p role="status" className={status ? "text-sm text-green-800" : "sr-only"}>{status}</p>

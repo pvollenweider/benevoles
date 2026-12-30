@@ -97,6 +97,7 @@
     "remove": "Retirer mes limites",
     "saved": "Tes limites sont enregistrées.",
     "removed": "Tes limites sont retirées : celles de l'événement s'appliquent.",
+    "notRespected": "Ces limites ne sont pas respectées par le programme actuel : rien n'a été enregistré. Il faut d'abord retirer ou déplacer des missions.",
     "failed": "Tes limites n'ont pas pu être enregistrées. Réessaie.",
     "offline": "La connexion a échoué : rien n'a été enregistré. Réessaie."
   }
