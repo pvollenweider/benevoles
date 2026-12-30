@@ -9,7 +9,7 @@
 
 const VOWEL = /^[aeiouàâäéèêëîïôöùûüœæ]/i
 
-/** Whether a word elides before `next`. */
+/** Whether a word elides before `next`: a first name, or a month (« d'août »). */
 export const elidesBefore = (next: string) => VOWEL.test(next.trim())
 
 /** « qu'Aline », « que Lucas ». */
