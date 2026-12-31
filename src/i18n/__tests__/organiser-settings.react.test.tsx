@@ -113,7 +113,11 @@ const screens: [string, ReactNode, RegExp[]][] = [
 ]
 
 /** A date, and a sentence put together by a shared module (beta-capabilities.ts). */
-const prepared = ["5 janv., 11:00", "Votre organisation participe à la bêta depuis le 5 janvier 2031 (activée par Alix Roy)."]
+const prepared = [
+  // Said in the time of the computer that shows it: CI runs in UTC.
+  new Date("2031-01-05T10:00:00.000Z").toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }),
+  "Votre organisation participe à la bêta depuis le 5 janvier 2031 (activée par Alix Roy).",
+]
 const left = () => outside([...prepared, ...names])
 
 it.each(screens)("%s: no text outside the catalogue, panel by panel", async (_name, ui, buttons) => {
