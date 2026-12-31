@@ -87,7 +87,7 @@ function State({ m }: { m: MySwap }) {
 function StateText({ m, timeZone }: { m: MySwap; timeZone: string }) {
   const t = useTranslations("shiftSwaps")
   const until = deadlineMoment(new Date(m.deadline), timeZone)
-  const own = swapReasonText(m.endReason, t)
+  const own = m.endReason && t.has(`reason.${m.endReason}`) ? t(`reason.${m.endReason}`) : null
   const why = own ?? m.endMessage
   const reason = (text: string) => (own ? text : <French>{text}</French>)
   switch (m.status) {

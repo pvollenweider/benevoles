@@ -8,6 +8,7 @@ import {
   type HeldRegistration, type SwapEndReason, type SwapPerson, type SwapShift, type SwapStatus,
 } from "./shift-swaps"
 import { swapRefusalMessage } from "./shift-swap-refusal"
+import { swapReasonKey, type SwapReasonKey } from "./shift-swap-reasons"
 
 /**
  * What a volunteer's personal page shows of the shift swaps of their event (#1174), built from rows
@@ -38,8 +39,8 @@ export type MySwap = {
   receives: SwapShiftView | null
   /** Why it ended, in the volunteers' words; null while live, or ended by a person's choice. */
   endMessage: string | null
-  /** The same reason, for a page that has its own text for it (src/lib/shift-swap-reasons.ts). */
-  endReason?: SwapEndReason | null
+  /** The key of that sentence in the catalogue, never the reason's code (src/lib/shift-swap-reasons.ts). */
+  endReason?: SwapReasonKey | null
   /**
    * The other person, « Jean D. », once an offer exists, and only for the two of them (owner
    * decision, 2026-10-27); null before any offer. Open requests of others never carry a name.
@@ -127,7 +128,7 @@ export function buildVolunteerSwapView(input: VolunteerSwapInput): VolunteerSwap
       gives: shiftView(own),
       receives: other ? shiftView(other) : null,
       endMessage: !isLiveSwapStatus(r.status) && !PERSONAL_ENDS.has(r.status) && r.endReason ? swapRefusalMessage(r.endReason as SwapEndReason, event.kind) : null,
-      endReason: !isLiveSwapStatus(r.status) && !PERSONAL_ENDS.has(r.status) ? (r.endReason as SwapEndReason | null) : null,
+      endReason: !isLiveSwapStatus(r.status) && !PERSONAL_ENDS.has(r.status) ? swapReasonKey(r.endReason) : null,
       otherName: r.counterVolunteerId ? input.names?.get(side === "requester" ? r.counterVolunteerId : r.volunteerId) ?? null : null,
     })
   }

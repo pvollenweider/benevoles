@@ -50,6 +50,17 @@ export const SWAP_REASON_TEXTS = {
   workload_birthdate: "workload_birthdate",
 } as const satisfies Record<SwapEndReason, string>
 
+export type SwapReasonKey = (typeof SWAP_REASON_TEXTS)[SwapEndReason]
+
+/**
+ * What a volunteer's page receives of the reason a request ended: the sentence's key, never the
+ * code. « conditions » covers a minimum age and a reserved poste on purpose: the code would tell
+ * which one stopped the other person.
+ */
+export function swapReasonKey(code: string | null): SwapReasonKey | null {
+  return code !== null && Object.hasOwn(SWAP_REASON_TEXTS, code) ? SWAP_REASON_TEXTS[code as SwapEndReason] : null
+}
+
 /** The page's sentence for a reason the server names; null for one it does not know. */
 export function swapReasonText(code: unknown, t: SwapTexts): string | null {
   return typeof code === "string" && Object.hasOwn(SWAP_REASON_TEXTS, code) ? t(`reason.${SWAP_REASON_TEXTS[code as SwapEndReason]}`) : null

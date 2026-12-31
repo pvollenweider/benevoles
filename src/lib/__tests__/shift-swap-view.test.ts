@@ -68,6 +68,11 @@ describe("buildVolunteerSwapView (#1174)", () => {
     const ended = buildVolunteerSwapView(input({ me: "vp", requests: [request({ status: "impossible", endReason: "overlap" }), request({ id: "q2", status: "withdrawn", endReason: null })] }))
     expect(ended.mine.map((m) => m.endMessage)).toEqual(["Cet échange crée un conflit d'horaire.", null])
     expect(ended.mine.map((m) => m.endReason)).toEqual(["overlap", null])
+    // The sentence covers several reasons on purpose: the code that tells them apart never leaves the server.
+    const why = (endReason: string) => { const m = buildVolunteerSwapView(input({ me: "vp", requests: [request({ status: "impossible", endReason })] })).mine[0]; return [m.endReason, m.endMessage] }
+    expect(why("min_age")).toEqual(why("reserved"))
+    expect(why("volunteer_gone")).toEqual(why("not_confirmed"))
+    expect(JSON.stringify(why("min_age"))).not.toContain("min_age")
   })
 
   it("with swaps off: the person's own requests only, nothing to publish or answer", () => {
